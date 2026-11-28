@@ -6,11 +6,12 @@ package net.force2dev.fysix2.sim.api;
  * <p>Humans, bots, replays and remote players all reach the simulation as this record, so a bot
  * cannot do anything a player cannot (FX_R12.01).
  *
- * @param turn rotation command from -1 (full left) to +1 (full right)
+ * @param turn rotation command from -1 (full left, counter-clockwise) to +1 (full right, clockwise)
  * @param thrust throttle from 0 (off) to 1 (full)
  * @param buttons bit set of held action buttons, see the {@code BUTTON_} constants
- * @param aimAngle desired heading in radians for "point there" steering, or {@link Float#NaN} when
- *     the player steers with {@code turn}
+ * @param aimAngle desired heading in radians for "point there" steering, counter-clockwise from the
+ *     positive x axis; {@link Float#NaN} when the player steers with {@code turn}. When set, {@code
+ *     turn} is ignored
  */
 public record PlayerInput(float turn, float thrust, int buttons, float aimAngle) {
 
@@ -50,5 +51,14 @@ public record PlayerInput(float turn, float thrust, int buttons, float aimAngle)
    */
   public boolean isHeld(int button) {
     return (buttons & button) != 0;
+  }
+
+  /**
+   * Tells whether the player steers by pointing.
+   *
+   * @return true when {@link #aimAngle} is set
+   */
+  public boolean hasAim() {
+    return !Float.isNaN(aimAngle);
   }
 }

@@ -94,7 +94,7 @@ Planeten ska inte bara vara en fara att undvika. Den ska vara något man använd
 | FX_R01.04 | Spelet ska kunna spelas av flera spelare vid samma dator. | Ska | W3 | FS-2007 | planerad |
 | FX_R01.05 | Banor ska kunna byggas i en inbyggd editor utan programmering. | Ska | W5 | Önskemål | planerad |
 | FX_R01.06 | Där fysikalisk korrekthet och spelkänsla står mot varandra ska spelkänslan gå före. Simuleringen ska inte vara skalenlig. | Ska | W1 | Önskemål | planerad |
-| FX_R01.07 | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvecklingsläge medan spelet körs. | Ska | W1 | Förebild | planerad |
+| FX_R01.07 | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvecklingsläge medan spelet körs. | Ska | W1 | Förebild | pågår |
 | FX_R01.08 | Varje bana ska ge gravitationen en uttalad roll (slunga, skydd, hinder, resurs eller ingen), angiven i banans beskrivning. | Bör | W5 | Förslag | planerad |
 | FX_R01.09 | Spelet ska kunna spelas ensam, mot datorstyrda skepp och i uppdrag. | Ska | W7 | FS-2007 | planerad |
 | FX_R01.10 | Spelet ska kunna spelas över nätverk. | Ska | W10 | FS-2007 | planerad |
@@ -126,9 +126,9 @@ Förslag på styrning (allt går att ändra):
 <!-- KRAV-TABELL kapitel=02 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R02.01 | Rotation ska styras direkt: vinkelhastigheten når skeppsklassens maxvärde inom 0,1 s och upphör inom 0,05 s när tangenten släpps. Ingen rotationströghet som förval. | Ska | W1 | Förebild | planerad |
-| FX_R02.02 | Gas ska lägga en kraft i skeppets riktning som adderas till hastigheten. Hastigheten får aldrig skrivas över av styrningen. | Ska | W1 | Förebild | planerad |
-| FX_R02.03 | Rotation och alla andra rörelser ska räknas per sekund i simuleringens tidssteg, aldrig per bildruta. | Ska | W1 | Fysix | planerad |
+| FX_R02.01 | Rotation ska styras direkt: vinkelhastigheten når skeppsklassens maxvärde inom 0,1 s och upphör inom 0,05 s när tangenten släpps. Ingen rotationströghet som förval. | Ska | W1 | Förebild | klar |
+| FX_R02.02 | Gas ska lägga en kraft i skeppets riktning som adderas till hastigheten. Hastigheten får aldrig skrivas över av styrningen. | Ska | W1 | Förebild | klar |
+| FX_R02.03 | Rotation och alla andra rörelser ska räknas per sekund i simuleringens tidssteg, aldrig per bildruta. | Ska | W1 | Fysix | klar |
 | FX_R02.04 | Handkontroll ska ge steglös gas, och ska kunna styra antingen med vänster/höger eller med "peka dit", där skeppet vrider sig mot spakens riktning med klassens maxfart. | Ska | W3 | Förslag | planerad |
 | FX_R02.05 | Alla tangenter och knappar ska gå att ändra i inställningarna, per spelare. | Ska | W3 | FS-2007 | planerad |
 | FX_R02.06 | Två spelare ska kunna dela ett tangentbord, och upp till fyra ska kunna spela lokalt med handkontroller. | Ska | W3 | FS-2007 | planerad |
@@ -221,35 +221,35 @@ Planeter och månar går i fasta banor och kan inte knuffas, men allt annat mås
 <!-- KRAV-TABELL kapitel=04 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R04.01 | Simuleringen ska gå med fast tidssteg, 120 steg per sekund, oberoende av bildfrekvensen, med högst 8 steg per ritad bildruta och utjämnad ritning mellan stegen. | Ska | W1 | Fysix | planerad |
-| FX_R04.02 | Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten. | Ska | W1 | Förebild | planerad |
-| FX_R04.03 | Simuleringen ska vara deterministisk: samma startläge och samma indata ska ge exakt samma förlopp i samma programversion på macOS, Windows och Linux. Den får inte läsa datorns klocka eller använda slump utan angivet frö. | Ska | W1 | Förebild | planerad |
-| FX_R04.04 | Positioner ska lagras med dubbel precision, och världen ska kunna vara minst 100 000 e bred. | Ska | W1 | FS-2007 | planerad |
-| FX_R04.05 | Varje gravitationskälla ska ha ytradie, ytgravitation, avtagande (0–3) och räckvidd, och dra enligt formeln ovan. | Ska | W1 | Önskemål | planerad |
-| FX_R04.06 | Gravitationens acceleration ska vara oberoende av det påverkade föremålets massa. Varje föremålstyp ska ha en gravitationsfaktor (0–2) som skalar dragningen. | Ska | W1 | Förslag | planerad |
-| FX_R04.07 | Dragningen från en källa får aldrig överstiga dess ytgravitation. Källor utan fast yta ska ha en kärnradie där dragningen planar ut. | Ska | W1 | Fysix | planerad |
-| FX_R04.08 | Dragningen ska tonas till noll över de sista 20 procenten av räckvidden. Den ska vara kontinuerlig och exakt noll vid räckviddens slut. | Ska | W1 | Fysix | planerad |
-| FX_R04.09 | Dragningen från alla källor inom räckvidd ska läggas ihop. | Ska | W1 | Förebild | planerad |
+| FX_R04.01 | Simuleringen ska gå med fast tidssteg, 120 steg per sekund, oberoende av bildfrekvensen, med högst 8 steg per ritad bildruta och utjämnad ritning mellan stegen. | Ska | W1 | Fysix | pågår |
+| FX_R04.02 | Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten. | Ska | W1 | Förebild | klar |
+| FX_R04.03 | Simuleringen ska vara deterministisk: samma startläge och samma indata ska ge exakt samma förlopp i samma programversion på macOS, Windows och Linux. Den får inte läsa datorns klocka eller använda slump utan angivet frö. | Ska | W1 | Förebild | pågår |
+| FX_R04.04 | Positioner ska lagras med dubbel precision, och världen ska kunna vara minst 100 000 e bred. | Ska | W1 | FS-2007 | klar |
+| FX_R04.05 | Varje gravitationskälla ska ha ytradie, ytgravitation, avtagande (0–3) och räckvidd, och dra enligt formeln ovan. | Ska | W1 | Önskemål | klar |
+| FX_R04.06 | Gravitationens acceleration ska vara oberoende av det påverkade föremålets massa. Varje föremålstyp ska ha en gravitationsfaktor (0–2) som skalar dragningen. | Ska | W1 | Förslag | klar |
+| FX_R04.07 | Dragningen från en källa får aldrig överstiga dess ytgravitation. Källor utan fast yta ska ha en kärnradie där dragningen planar ut. | Ska | W1 | Fysix | pågår |
+| FX_R04.08 | Dragningen ska tonas till noll över de sista 20 procenten av räckvidden. Den ska vara kontinuerlig och exakt noll vid räckviddens slut. | Ska | W1 | Fysix | klar |
+| FX_R04.09 | Dragningen från alla källor inom räckvidd ska läggas ihop. | Ska | W1 | Förebild | klar |
 | FX_R04.10 | En bana ska kunna ha en jämn gravitation i en fast riktning, för grottbanor i Gravity Force-stil. | Ska | W3 | FS-2007 | planerad |
-| FX_R04.11 | Kroppar med fast yta ska gå att kollidera med, studsa mot och landa på. | Ska | W1 | Fysix | planerad |
-| FX_R04.12 | Planeter och månar ska kunna gå i fasta banor runt en punkt eller en annan kropp, angivna med radie, omloppstid och startläge. Kroppens läge ska vara en ren funktion av speltiden. | Ska | W1 | Förslag | planerad |
-| FX_R04.13 | En passage förbi en kropp i rörelse ska ändra skeppets fart i världen på det sätt som följer av kroppens rörelse. Ett test ska visa att en passage bakom en måne ökar farten. | Ska | W1 | Önskemål | planerad |
+| FX_R04.11 | Kroppar med fast yta ska gå att kollidera med, studsa mot och landa på. | Ska | W1 | Fysix | pågår |
+| FX_R04.12 | Planeter och månar ska kunna gå i fasta banor runt en punkt eller en annan kropp, angivna med radie, omloppstid och startläge. Kroppens läge ska vara en ren funktion av speltiden. | Ska | W1 | Förslag | klar |
+| FX_R04.13 | En passage förbi en kropp i rörelse ska ändra skeppets fart i världen på det sätt som följer av kroppens rörelse. Ett test ska visa att en passage bakom en måne ökar farten. | Ska | W1 | Önskemål | klar |
 | FX_R04.14 | Varje kropp ska kunna ha en slungbonus (0–50 %): en fartökning i färdriktningen när skeppet lämnar kroppens närzon, som är området inom två ytradier från ytan. Bonusen ska stå i proportion till den vinkel passagen svepte, högst 180°, ges högst en gång per passage, och kräva att skeppet kom in i minst halva kroppens flykthastighet. Förval 0 på landbara kroppar. | Bör | W2 | Önskemål | planerad |
 | FX_R04.15 | Skepp och andra föremål i nivå A ska ha ett mjukt fartak: när farten överstiger takfarten plus den lokala flykthastigheten ska ett motstånd föra farten tillbaka mot den gränsen med en tidskonstant på 3 s. Taket får inte minska farten under en passage förbi en kropp. Föremål i nivå B och C ska inte ha något mjukt tak. Ett hårt tak ska gälla alla föremål som säkerhetsgräns. | Ska | W2 | Förslag | planerad |
 | FX_R04.16 | Motstånd i rymden ska vara noll som förval och kunna anges per bana och per zon, som ett värde per sekund. | Ska | W5 | FS-2007 | planerad |
-| FX_R04.17 | Kollisionsformer ska vara cirkel, kapsel och konvex polygon. Väggar ska vara polygoner. | Ska | W1 | Förslag | planerad |
-| FX_R04.18 | Inget föremål ska kunna passera genom en vägg eller en fast kropp, oavsett fart upp till det hårda taket och oavsett väggens tjocklek. Rörelsen ska testas längs hela sträckan i steget. | Ska | W1 | Fysix | planerad |
-| FX_R04.19 | Vid kontakt ska föremålet först flyttas ut ur väggen längs dess normal och därefter få ny hastighet, med studs och friktion enligt väggens material. Ett föremål får aldrig vara kvar inne i en vägg efter ett steg. | Ska | W1 | Fysix | planerad |
+| FX_R04.17 | Kollisionsformer ska vara cirkel, kapsel och konvex polygon. Väggar ska vara polygoner. | Ska | W1 | Förslag | pågår |
+| FX_R04.18 | Inget föremål ska kunna passera genom en vägg eller en fast kropp, oavsett fart upp till det hårda taket och oavsett väggens tjocklek. Rörelsen ska testas längs hela sträckan i steget. | Ska | W1 | Fysix | klar |
+| FX_R04.19 | Vid kontakt ska föremålet först flyttas ut ur väggen längs dess normal och därefter få ny hastighet, med studs och friktion enligt väggens material. Ett föremål får aldrig vara kvar inne i en vägg efter ett steg. | Ska | W1 | Fysix | pågår |
 | FX_R04.20 | Krockar mellan rörliga föremål ska lösas med rörelsemängd och massa, så att det tunga rubbas mindre än det lätta. | Ska | W3 | FS-2007 | planerad |
 | FX_R04.21 | Simuleringen ska kunna räkna fram ett föremåls väntade bana under gravitation ett antal sekunder framåt, för banprognos på skärmen, i editorn och för datorstyrda skepp. | Ska | W2 | Förslag | planerad |
-| FX_R04.22 | Sökningen efter möjliga krockar ska använda ett rutnät som också kontrollerar grannrutor. | Ska | W1 | Fysix | planerad |
-| FX_R04.23 | Fria föremål (asteroider, last, skrot) ska kunna gå i bana. Ett test ska visa att en cirkelbana på två ytradiers avstånd håller sig inom 5 % i tio minuter. | Ska | W1 | Fysix | planerad |
+| FX_R04.22 | Sökningen efter möjliga krockar ska använda ett rutnät som också kontrollerar grannrutor. | Ska | W1 | Fysix | klar |
+| FX_R04.23 | Fria föremål (asteroider, last, skrot) ska kunna gå i bana. Ett test ska visa att en cirkelbana på två ytradiers avstånd håller sig inom 5 % i tio minuter. | Ska | W1 | Fysix | klar |
 | FX_R04.24 | En vajer ska kunna koppla ihop skepp och last, med längd, styvhet och brottgräns, så att lasten svänger och drar i skeppet. | Bör | W7 | Förebild | planerad |
 | FX_R04.25 | Fria föremål ska kunna rotera och få vridning av krockar. | Bör | W9 | Förslag | planerad |
 | FX_R04.26 | Krock, studs och landning mot en kropp i rörelse ska räknas mot ytans egen hastighet i kontaktpunkten. | Ska | W2 | Granskning | planerad |
 | FX_R04.27 | Ett landat skepp ska sitta fast på kroppen och följa dess rörelse tills spelaren gasar. Ett test ska visa att ett skepp som står landat på en måne i bana i tio minuter varken tar skada eller rör sig mot ytan. | Ska | W2 | Granskning | planerad |
 | FX_R04.28 | Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras. | Ska | W2 | Granskning | planerad |
-| FX_R04.29 | Simuleringen ska använda en enda konvention för enheter och koordinater: längd i e, tid i sekunder, vinklar i radianer moturs från x-axeln, y-axeln uppåt. Konventionen ska vara dokumenterad. | Ska | W1 | Granskning | planerad |
+| FX_R04.29 | Simuleringen ska använda en enda konvention för enheter och koordinater: längd i e, tid i sekunder, vinklar i radianer moturs från x-axeln, y-axeln uppåt. Konventionen ska vara dokumenterad. | Ska | W1 | Granskning | klar |
 | FX_R04.30 | Kroppar ska kunna ha en atmosfär: ett skal med motstånd som bromsar. | Bör | W8 | Förslag | planerad |
 <!-- /KRAV-TABELL -->
 
@@ -368,11 +368,11 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.01 | En bana ska ange storlek, kantbeteende, global gravitation, globalt motstånd, bränsleläge, tillåtna spellägen och gravitationens roll. | Ska | W5 | FS-2007 | planerad |
 | FX_R07.02 | Banor ska kunna vara från en skärm stora upp till minst 100 000 e breda, och spelas på samma sätt oavsett storlek. | Ska | W5 | FS-2007 | planerad |
 | FX_R07.03 | Föremålen i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
-| FX_R07.03.01 | Föremålet planet, måne ska finnas: gravitationskälla med fast yta. Egenskaper: radie, ytgravitation, avtagande, räckvidd, bana, slungbonus, atmosfär. | Ska | W1 | FS-2007 | planerad |
+| FX_R07.03.01 | Föremålet planet, måne ska finnas: gravitationskälla med fast yta. Egenskaper: radie, ytgravitation, avtagande, räckvidd, bana, slungbonus, atmosfär. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.02 | Föremålet stjärna ska finnas: stark källa med dödlig yta, lyser. Egenskaper: som planet, plus skada vid närhet. | Ska | W6 | FS-2007 | planerad |
 | FX_R07.03.03 | Föremålet gravitationspunkt ska finnas: källa utan kropp; dragande eller stötande. Egenskaper: kärnradie, styrka (även negativ), räckvidd. | Ska | W5 | FS-2007 | planerad |
 | FX_R07.03.04 | Föremålet asteroid ska finnas: fri kropp som kan knuffas och gå i bana. Egenskaper: massa, form, skrov, starthastighet. | Ska | W4 | FS-2007 | planerad |
-| FX_R07.03.05 | Föremålet vägg ska finnas: fast polygon. Egenskaper: material: studs, friktion, skada, förstörbar. | Ska | W1 | FS-2007 | planerad |
+| FX_R07.03.05 | Föremålet vägg ska finnas: fast polygon. Egenskaper: material: studs, friktion, skada, förstörbar. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.06 | Föremålet dörr, sluss ska finnas: vägg som öppnas och stängs av händelser. Egenskaper: tillstånd, fart. | Ska | W7 | FS-2007 | planerad |
 | FX_R07.03.07 | Föremålet kanontorn ska finnas: fast vapen som siktar själv. Egenskaper: vapen, synfält, lag. | Ska | W6 | FS-2007 | planerad |
 | FX_R07.03.08 | Föremålet platta, station ska finnas: landningsplats: tanka, laga, byta utrustning, kontrollpunkt. Egenskaper: ägare (lag eller alla), tjänster. | Ska | W5 | FS-2007 | planerad |
@@ -383,7 +383,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.03.13 | Föremålet flagga, boll, kristall ska finnas: spelföremål för lägena i kapitel 9. Egenskaper: massa, hemmabas. | Ska | W8 | FS-2007 | planerad |
 | FX_R07.03.14 | Föremålet explosiv behållare ska finnas: sprängs av skada eller tryckvåg. Egenskaper: styrka. | Ska | W6 | FS-2007 | planerad |
 | FX_R07.03.15 | Föremålet maskhål ska finnas: par som flyttar föremål med bibehållen hastighet. Egenskaper: par, radie. | Kan | W8 | FS-2007 | planerad |
-| FX_R07.03.16 | Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning. | Ska | W1 | FS-2007 | planerad |
+| FX_R07.03.16 | Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.17 | Föremålet moderskepp ska finnas: stort skepp i delar. Egenskaper: delar, vapen, beteende. | Ska | W8 | FS-2007 | planerad |
 | FX_R07.03.18 | Föremålet dekor ska finnas: bakgrund och förgrund utan fysik. Egenskaper: lager, parallax. | Bör | W9 | FS-2007 | planerad |
 | FX_R07.04 | Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma. | Ska | W5 | Fysix | planerad |
@@ -391,7 +391,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.06 | Väggar ska ha material som anger studs, friktion och skada. | Ska | W5 | Förebild | planerad |
 | FX_R07.07 | Förstörbar terräng: väggar som nöts bort av skott, explosioner och skepp. | Kan | W8 | Förebild | planerad |
 | FX_R07.08 | Plattor ska kunna tillhöra ett lag eller vara öppna för alla. | Ska | W5 | Förebild | planerad |
-| FX_R07.09 | Startpunkter ska kontrolleras när banan laddas: en startpunkt inne i en vägg eller kropp, eller där dragningen överstiger Fighterns acceleration, ska ge ett fel och inte en ospelbar bana. | Ska | W1 | Fysix | planerad |
+| FX_R07.09 | Startpunkter ska kontrolleras när banan laddas: en startpunkt inne i en vägg eller kropp, eller där dragningen överstiger Fighterns acceleration, ska ge ett fel och inte en ospelbar bana. | Ska | W1 | Fysix | klar |
 | FX_R07.10 | Om en banfil saknas eller är trasig ska spelet visa filens namn och felet och gå tillbaka till menyn. Ingen tyst reservbana. | Ska | W1 | Fysix | planerad |
 | FX_R07.11 | Dekor i bakgrund och förgrund ska kunna läggas i lager som rör sig olika fort mot kameran. | Bör | W9 | FS-2007 | planerad |
 | FX_R07.12 | Stora skepp ska kunna ha en egen svag gravitation. | Kan | W8 | Förslag | planerad |
@@ -637,7 +637,7 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.11 | Mål och händelser ska byggas i formulär med rullistor, där föremål väljs genom att klicka på dem i banan. | Ska | W7 | Önskemål | planerad |
 | FX_R11.12 | Editorn ska kontrollera banan och lista fel: startpunkt i vägg eller kropp, för stark dragning vid start, mål som pekar på föremål eller zoner som saknas, zon som ligger helt i en vägg, läge utan nödvändiga föremål. | Ska | W5 | Fysix | planerad |
 | FX_R11.13 | Ett urval ska kunna sparas som byggblock och återanvändas i andra banor. | Bör | W9 | Förslag | planerad |
-| FX_R11.14 | Banfilen ska vara läsbar JSON med versionsnummer. Äldre versioner ska läsas in och föras över; okända fält ska ge ett fel som anger fältets namn. | Ska | W1 | Fysix | planerad |
+| FX_R11.14 | Banfilen ska vara läsbar JSON med versionsnummer. Äldre versioner ska läsas in och föras över; okända fält ska ge ett fel som anger fältets namn. | Ska | W1 | Fysix | pågår |
 | FX_R11.15 | En bana ska kunna lämnas ut som en enda fil och läsas in av någon annan. | Ska | W5 | Förslag | planerad |
 | FX_R11.16 | Provspel ska visa tid, bränsle, högsta fart och skada, som underlag för stjärngränser och rekord. | Bör | W7 | Förslag | planerad |
 | FX_R11.17 | Editorn ska ha fri panorering och zoom, översiktskarta och tangentbordsgenvägar för de vanligaste verktygen. | Ska | W5 | Förslag | planerad |
@@ -835,10 +835,10 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 | FX_R18.01 | Spelet ska skrivas i Java 21 och byggas med Gradle. Ett kommando ska bygga och köra spelet. Det som dokumentationen säger om bygget ska stämma. | Ska | W0 | Fysix | klar |
 | FX_R18.02 | Grafik, ljud, indata och fönster ska gå genom libGDX. | Ska | W3 | Önskemål | pågår |
 | FX_R18.03 | Koden ska delas i moduler enligt tabellen i kapitel 18. Spelmodulerna utan libGDX får inte bero på libGDX eller annan grafik- eller ljudkod; bygget ska hindra det. | Ska | W0 | Fysix | klar |
-| FX_R18.04 | Fysiken ska vara egen kod i modulen sim. | Ska | W1 | Förslag | planerad |
-| FX_R18.05 | Simuleringen ska använda `StrictMath` för matematiska funktioner, fast ordning vid genomgång av föremål och slumptal med angivet frö. | Ska | W1 | Förslag | planerad |
+| FX_R18.04 | Fysiken ska vara egen kod i modulen sim. | Ska | W1 | Förslag | pågår |
+| FX_R18.05 | Simuleringen ska använda `StrictMath` för matematiska funktioner, fast ordning vid genomgång av föremål och slumptal med angivet frö. | Ska | W1 | Förslag | klar |
 | FX_R18.06 | Ritningen ska gå i stegen värld till minnesbild, förvrängning, glöd, skärm och sist gränssnitt. Kedjan ska finnas från W0, även om stegen är tomma. | Ska | W0 | Önskemål | klar |
-| FX_R18.07 | Skepp, vapen, material, effekter, regeluppsättningar och avstämningsvärden ska ligga i JSON-filer i en datakatalog, och i utvecklingsläge läsas om när de ändras. | Ska | W1 | Förebild | planerad |
+| FX_R18.07 | Skepp, vapen, material, effekter, regeluppsättningar och avstämningsvärden ska ligga i JSON-filer i en datakatalog, och i utvecklingsläge läsas om när de ändras. | Ska | W1 | Förebild | pågår |
 | FX_R18.08 | Simuleringen ska ha enhetstester som körs utan grafik vid varje bygge, och minst täcka listan nedan. | Ska | W1 | Fysix | planerad |
 | FX_R18.09 | En match ska kunna spelas in som startläge, frö och indata, och spelas upp med samma resultat. | Ska | W1 | Förslag | planerad |
 | FX_R18.10 | All loggning ska gå genom ett loggbibliotek. Fel får inte sväljas tyst. | Ska | W1 | Fysix | planerad |
@@ -850,8 +850,8 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 | FX_R18.16 | Stegtid, rittid och antal föremål ska mätas och kunna visas och loggas. | Ska | W1 | Förslag | planerad |
 | FX_R18.17 | Simuleringens steg ska inte skapa nya objekt i minnet per föremål och steg, där mätning visar att det spelar roll. | Bör | W4 | Fysix | planerad |
 | FX_R18.18 | Namn i koden ska vara på engelska. | Bör | W0 | Förslag | pågår |
-| FX_R18.19 | Simuleringen ska efter varje steg lämna en lista av händelser (föremål skapat, träff, explosion, landning, mål uppfyllt, text att visa). Händelserna och den skrivskyddade vyn ska vara enda vägen ut ur simuleringen. | Ska | W1 | Granskning | planerad |
-| FX_R18.20 | Sandlådans åtgärder, editorns ingrepp och ändrade avstämningsvärden ska gå in i simuleringen som kommandon som spelas in tillsammans med reglagen. | Ska | W1 | Granskning | planerad |
+| FX_R18.19 | Simuleringen ska efter varje steg lämna en lista av händelser (föremål skapat, träff, explosion, landning, mål uppfyllt, text att visa). Händelserna och den skrivskyddade vyn ska vara enda vägen ut ur simuleringen. | Ska | W1 | Granskning | pågår |
+| FX_R18.20 | Sandlådans åtgärder, editorns ingrepp och ändrade avstämningsvärden ska gå in i simuleringen som kommandon som spelas in tillsammans med reglagen. | Ska | W1 | Granskning | pågår |
 | FX_R18.21 | Varje krav ska kunna spåras till de tester som visar det. Bygget ska fallera när ett krav är märkt klart utan test eller noterad mänsklig kontroll, när ett test åberopar ett krav som inte finns, och när de genererade kravdokumenten inte stämmer. | Ska | W0 | Önskemål | klar |
 | FX_R18.22 | Varje commit ska ha klarat formatkontroll, snabba tester, arkitekturregler och kravkontroll, och dess meddelande ska ange vilka krav den rör. | Ska | W0 | Önskemål | klar |
 | FX_R18.23 | En inspelad match ska bära programversion och kontrollsummor för bana och datafiler, och vägra spelas upp när de inte stämmer. | Ska | W1 | Granskning | planerad |
@@ -884,7 +884,7 @@ Prestandatalen är mål. De mäts första gången i W1 och W4 och justeras däre
 | FX_R19.02 | Ett simuleringssteg ska i snitt ta högst 4 ms vid samma last. | Ska | W4 | Förslag | planerad |
 | FX_R19.03 | Tiden från tangenttryck till verkan i simuleringen ska vara högst ett steg. | Ska | W1 | Förslag | planerad |
 | FX_R19.04 | Spelet ska nå huvudmenyn inom 5 s och ladda en bana inom 2 s. | Bör | W5 | Förslag | planerad |
-| FX_R19.05 | Felaktiga datafiler ska ge ett felmeddelande som anger fil och fält, inte en krasch. | Ska | W1 | Fysix | planerad |
+| FX_R19.05 | Felaktiga datafiler ska ge ett felmeddelande som anger fil och fält, inte en krasch. | Ska | W1 | Fysix | klar |
 | FX_R19.06 | Ett fel i spelslingan ska loggas en gång och föra spelaren till menyn, inte upprepas varje bildruta. | Ska | W1 | Fysix | planerad |
 | FX_R19.07 | Spelet ska kunna spelas utan nätverksanslutning. | Ska | W1 | Förslag | planerad |
 | FX_R19.08 | Spelet ska kunna lämnas ut som ett paket med egen Java-miljö, så att användaren inte behöver installera Java. | Ska | W9 | Förslag | planerad |

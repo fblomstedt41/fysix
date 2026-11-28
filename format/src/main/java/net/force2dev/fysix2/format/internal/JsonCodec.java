@@ -1,0 +1,130 @@
+package net.force2dev.fysix2.format.internal;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
+import java.util.List;
+import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.Migration;
+
+/** Strict JSON reading with migration, and readable JSON writing. */
+public final class JsonCodec {
+
+  private static final ObjectMapper MAPPER =
+      new ObjectMapper()
+          .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+          .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
+          .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+          .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+          .enable(SerializationFeature.INDENT_OUTPUT);
+
+  private JsonCodec() {}
+
+  /**
+   * Reads a versioned document, migrating it to the current version first.
+   *
+   * @param in the JSON text
+   * @param source name used in error messages
+   * @param type the record type of the current version
+   * @param migrations the migrations available, one per old version
+   * @param <T> the record type
+   * @return the document as a record
+   * @throws FormatException naming the source and the field when the document cannot be used
+   */
+  public static <T> T read(
+      InputStream in, String source, Class<T> type, List<Migration> migrations) {
+    return read(in, source, type, migrations, FormatVersion.CURRENT);
+  }
+
+  /** As {@link #read(InputStream, String, Class, List)}, with the current version given. */
+  static <T> T read(
+      InputStream in, String source, Class<T> type, List<Migration> migrations, int current) {
+    try {
+      JsonNode tree = MAPPER.readTree(in);
+      if (tree == null || !tree.isObject()) {
+        throw new FormatException(source, "the file must contain a JSON object");
+      }
+      JsonNode versionNode = tree.get("formatVersion");
+      if (versionNode == null || !versionNode.isInt()) {
+        throw new FormatException(source, "formatVersion: missing or not a whole number");
+      }
+      int version = versionNode.asInt();
+      if (version < 1) {
+        throw new FormatException(source, "formatVersion: " + version + " is not a version");
+      }
+      if (version > current) {
+        throw new FormatException(
+            source,
+            "formatVersion: the file is version "
+                + version
+                + " but this game reads up to version "
+                + current
+                + "; it was made by a newer game");
+      }
+      while (version < current) {
+        tree = migrate(tree, version, migrations, source);
+        version++;
+      }
+      return MAPPER.treeToValue(tree, type);
+    } catch (JsonMappingException e) {
+      throw new FormatException(source, fieldPath(e) + shortMessage(e));
+    } catch (JsonProcessingException e) {
+      throw new FormatException(source, "not valid JSON: " + shortMessage(e));
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  private static JsonNode migrate(
+      JsonNode tree, int version, List<Migration> migrations, String source) {
+    for (Migration migration : migrations) {
+      if (migration.from() == version) {
+        return migration.apply(tree);
+      }
+    }
+    throw new FormatException(
+        source, "formatVersion: no migration from version " + version + " is available");
+  }
+
+  private static String fieldPath(JsonMappingException e) {
+    StringBuilder path = new StringBuilder();
+    for (JsonMappingException.Reference reference : e.getPath()) {
+      if (reference.getFieldName() != null) {
+        if (path.length() > 0) {
+          path.append('.');
+        }
+        path.append(reference.getFieldName());
+      } else {
+        path.append('[').append(reference.getIndex()).append(']');
+      }
+    }
+    return path.length() == 0 ? "" : path + ": ";
+  }
+
+  private static String shortMessage(JsonProcessingException e) {
+    String message = e.getOriginalMessage();
+    return message == null ? e.getClass().getSimpleName() : message;
+  }
+
+  /**
+   * Writes a record as indented JSON.
+   *
+   * @param value the record
+   * @param out receives the JSON text
+   */
+  public static void write(Object value, OutputStream out) {
+    try {
+      MAPPER.writeValue(out, value);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+}

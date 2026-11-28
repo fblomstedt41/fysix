@@ -1,0 +1,174 @@
+package net.force2dev.fysix2.sim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+class ShipControlTest {
+
+  private static final double TURN_RATE = Math.toRadians(300);
+
+  /** Empty space, no gravity, ship in the middle pointing right. */
+  private static Simulation space() {
+    LevelDef level = TestWorlds.level(100_000, 100_000).spawn(50_000, 50_000, 0).build();
+    return Simulations.create(level, TestWorlds.tuning(), 1);
+  }
+
+  private static ShipState ship(Simulation sim) {
+    return sim.view().ship(0);
+  }
+
+  @Test
+  @Krav("FX_R02.01")
+  void turningReachesFullRateWithinATenthOfASecondAndStopsWithinAHalfTenth() {
+    Simulation sim = space();
+    TestWorlds.run(sim, 11, TestWorlds.turn(1f));
+    assertTrue(
+        Math.abs(ship(sim).turnRate()) < TURN_RATE, "should still be ramping after 11 steps");
+    TestWorlds.run(sim, 1, TestWorlds.turn(1f));
+    assertEquals(-TURN_RATE, ship(sim).turnRate(), 1e-9, "full rate after 12 steps = 0.1 s");
+    TestWorlds.run(sim, 60, TestWorlds.turn(1f));
+    assertEquals(-TURN_RATE, ship(sim).turnRate(), 1e-9, "the rate never exceeds its maximum");
+    TestWorlds.coast(sim, 6);
+    assertEquals(0.0, ship(sim).turnRate(), 1e-9, "stopped 6 steps = 0.05 s after release");
+  }
+
+  @Test
+  @Krav({"FX_R02.01", "FX_R04.29"})
+  void rightIsClockwiseAndLeftIsCounterClockwise() {
+    Simulation right = space();
+    TestWorlds.run(right, 30, TestWorlds.turn(1f));
+    assertTrue(ship(right).heading() < 0, "turning right decreases the angle");
+    Simulation left = space();
+    TestWorlds.run(left, 30, TestWorlds.turn(-1f));
+    assertEquals(-ship(right).heading(), ship(left).heading(), 1e-12);
+  }
+
+  @Test
+  @Krav("FX_R02.03")
+  void rotationIsMeasuredPerSecondOfGameTime() {
+    Simulation sim = space();
+    // One second of full turn: 300 degrees, less what the 0.1 s ramp-up loses (about 13.75).
+    TestWorlds.run(sim, 120, TestWorlds.turn(-1f));
+    double heading = Math.toDegrees(ship(sim).heading());
+    double unwrapped = heading < 0 ? heading + 360 : heading;
+    assertEquals(300 - 13.75, unwrapped, 0.01);
+  }
+
+  @Test
+  @Krav("FX_R02.02")
+  void thrustIsAddedToTheVelocityAndNeverReplacesIt() {
+    Simulation sim = space();
+    // Get moving to the right, then turn to point straight up and thrust again.
+    TestWorlds.run(sim, 120, TestWorlds.thrust());
+    double sideways = ship(sim).velocityX();
+    assertEquals(200.0, sideways, 1e-9, "one second at 200 e/s² from rest");
+    TestWorlds.run(sim, 90, new PlayerInput(0f, 0f, 0, (float) (Math.PI / 2)));
+    assertEquals(Math.PI / 2, ship(sim).heading(), 1e-4);
+    TestWorlds.run(sim, 60, new PlayerInput(0f, 1f, 0, (float) (Math.PI / 2)));
+    assertEquals(sideways, ship(sim).velocityX(), 1e-3, "the old motion is kept");
+    assertEquals(100.0, ship(sim).velocityY(), 1e-3, "half a second of thrust upward is added");
+  }
+
+  @Test
+  @Krav("FX_R04.02")
+  void positionMovesWithTheNewVelocity() {
+    Simulation sim = space();
+    TestWorlds.run(sim, 1, TestWorlds.thrust());
+    double dt = 1.0 / 120.0;
+    assertEquals(200.0 * dt, ship(sim).velocityX(), 1e-12);
+    // Semi-implicit Euler: the first step already moves with the velocity it just gained.
+    assertEquals(50_000 + 200.0 * dt * dt, ship(sim).x(), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R02.01")
+  void pointThereSteeringTurnsTheShortWayAndSettlesOnTheAim() {
+    Simulation sim = space();
+    float aim = (float) Math.toRadians(-150);
+    TestWorlds.run(sim, 120, new PlayerInput(0f, 0f, 0, aim));
+    assertEquals(aim, ship(sim).heading(), 1e-4);
+    assertEquals(0.0, ship(sim).turnRate(), 1e-3, "no wobble once on the aim");
+    Simulation other = space();
+    TestWorlds.run(other, 20, new PlayerInput(0f, 0f, 0, aim));
+    assertTrue(ship(other).heading() < 0, "the short way to -150 degrees is clockwise");
+  }
+
+  @Test
+  @Krav("FX_R04.04")
+  void aFieldAHundredThousandWideKeepsFullPrecisionAtItsFarEdge() {
+    LevelDef level = TestWorlds.level(100_000, 100_000).spawn(99_990, 99_990, 0).build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    double before = ship(sim).x();
+    TestWorlds.run(sim, 1, TestWorlds.thrust());
+    // The first step moves the ship 200 / 120² = 0.0139 e. In single precision at 100 000 the
+    // smallest step is 0.0078 e; in double it is exact to many more digits.
+    assertEquals(200.0 / 14400.0, ship(sim).x() - before, 1e-10);
+  }
+
+  @Test
+  void speedNeverExceedsTheHardCap() {
+    LevelDef level = TestWorlds.level(100_000, 100_000).spawn(1000, 50_000, 0).build();
+    Simulation sim =
+        Simulations.create(level, TestWorlds.tuning().with("ship.thrustAccel", 5000.0), 1);
+    TestWorlds.run(sim, 240, TestWorlds.thrust());
+    assertEquals(1500.0, ship(sim).speed(), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R18.20")
+  void aTuningCommandTakesEffectFromItsStepAndIsPartOfTheInput() {
+    Simulation sim = space();
+    sim.step(
+        new TickInput(
+            0,
+            List.of(TestWorlds.thrust()),
+            List.of(new Command.SetTuning("ship.thrustAccel", 480))),
+        event -> {});
+    assertEquals(480.0 / 120.0, ship(sim).velocityX(), 1e-12);
+  }
+
+  @Test
+  @Krav("FX_R18.20")
+  void aBadStepIsRefusedAndLeavesTheWorldUnchanged() {
+    Simulation sim = space();
+    TestWorlds.run(sim, 5, TestWorlds.thrust());
+    long hash = sim.stateHash();
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> sim.step(new TickInput(3, List.of(PlayerInput.NONE), List.of()), event -> {}));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            sim.step(
+                new TickInput(5, List.of(PlayerInput.NONE, PlayerInput.NONE), List.of()),
+                event -> {}));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            sim.step(
+                new TickInput(
+                    5,
+                    List.of(PlayerInput.NONE),
+                    List.of(
+                        new Command.SetTuning("ship.thrustAccel", 1),
+                        new Command.SetTuning("camera.zoom", 2))),
+                event -> {}));
+    assertEquals(hash, sim.stateHash());
+    assertEquals(5, sim.tick());
+    TestWorlds.run(sim, 1, TestWorlds.thrust());
+    assertEquals(
+        200.0 * 6 / 120.0, ship(sim).velocityX(), 1e-9, "the refused tuning was not applied");
+  }
+}

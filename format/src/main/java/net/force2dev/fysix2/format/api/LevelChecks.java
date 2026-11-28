@@ -1,0 +1,96 @@
+package net.force2dev.fysix2.format.api;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Checks that a level is well formed: the things that are wrong whatever the game rules are.
+ * Whether a level is playable (a start point inside a wall, gravity too strong to lift from) is
+ * decided by the simulation, which knows the rules.
+ */
+public final class LevelChecks {
+
+  private LevelChecks() {}
+
+  /**
+   * Rejects a malformed level.
+   *
+   * @param level the level to check
+   * @param source name used in the error message
+   * @return the same level
+   * @throws FormatException naming the first problem found
+   */
+  public static LevelDef structure(LevelDef level, String source) {
+    if (!(level.width() > 0) || !(level.height() > 0)) {
+      throw new FormatException(source, "width, height: the playing field must have a size");
+    }
+    List<String> ids = new ArrayList<>();
+    for (WallDef wall : level.walls()) {
+      unique(ids, wall.id(), "walls", source);
+      if (wall.points().size() < 3) {
+        throw new FormatException(source, "walls[" + wall.id() + "].points: at least three");
+      }
+    }
+    List<String> bodyIds = new ArrayList<>();
+    for (BodyDef body : level.bodies()) {
+      unique(ids, body.id(), "bodies", source);
+      bodyIds.add(body.id());
+      String where = "bodies[" + body.id() + "].";
+      require(body.radius() > 0, source, where + "radius: must be positive");
+      require(body.surfaceGravity() >= 0, source, where + "surfaceGravity: must not be negative");
+      require(
+          body.falloff() >= 0 && body.falloff() <= 3, source, where + "falloff: must be 0 to 3");
+      require(body.range() > body.radius(), source, where + "range: must be beyond the surface");
+    }
+    for (BodyDef body : level.bodies()) {
+      OrbitDef orbit = body.orbit();
+      if (orbit == null) {
+        continue;
+      }
+      String where = "bodies[" + body.id() + "].orbit.";
+      require(orbit.radius() > 0, source, where + "radius: must be positive");
+      require(orbit.periodSeconds() != 0, source, where + "periodSeconds: must not be zero");
+      if (orbit.around() != null) {
+        require(
+            bodyIds.contains(orbit.around()),
+            source,
+            where + "around: no body named '" + orbit.around() + "'");
+        requireNoCycle(level, body, source);
+      }
+    }
+    for (FreeBodyDef free : level.freeBodies()) {
+      unique(ids, free.id(), "freeBodies", source);
+      String where = "freeBodies[" + free.id() + "].";
+      require(free.radius() > 0, source, where + "radius: must be positive");
+      require(free.mass() > 0, source, where + "mass: must be positive");
+    }
+    require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
+    return level;
+  }
+
+  private static void requireNoCycle(LevelDef level, BodyDef start, String source) {
+    BodyDef current = start;
+    for (int steps = 0; steps <= level.bodies().size(); steps++) {
+      if (current.orbit() == null || current.orbit().around() == null) {
+        return;
+      }
+      String parent = current.orbit().around();
+      current =
+          level.bodies().stream().filter(b -> b.id().equals(parent)).findFirst().orElseThrow();
+    }
+    throw new FormatException(
+        source, "bodies[" + start.id() + "].orbit.around: the bodies circle each other");
+  }
+
+  private static void unique(List<String> seen, String id, String list, String source) {
+    require(id != null && !id.isBlank(), source, list + ": every entry needs an id");
+    require(!seen.contains(id), source, list + "[" + id + "].id: used more than once");
+    seen.add(id);
+  }
+
+  private static void require(boolean ok, String source, String problem) {
+    if (!ok) {
+      throw new FormatException(source, problem);
+    }
+  }
+}

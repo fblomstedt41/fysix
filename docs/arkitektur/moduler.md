@@ -18,13 +18,13 @@ Tre slag av moduler (se `docs/adr/0007`):
 - Reglerna för spelmoduler kontrolleras av `archtest`, med ett planterat fel per förbud. `archtest` kan inte se libGDX-modulerna; dem bedömer agenten `arkitekturvakt`.
 - En modul skapas i den våg som först behöver den.
 
-## Moduler som finns (W0)
+## Moduler som finns
 
 | Modul | libGDX | Ansvar | Beror på | Innehåll i dag |
 |---|---|---|---|---|
-| `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll | – | `FormatVersion` |
-| `sim` | nej | Simuleringen: fysik, regler, händelser | – (format från W1) | Gränssnitten i `sim.api` (utkast); ingen implementation |
-| `testkit` | nej | Hjälp för tester i alla moduler | – | `@Krav` |
+| `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll av att filen är välformad | – | Banformat version 1 (`LevelDef` m.fl.), `TuningSet`, `ShipDef`, `Formats` (läsa och skriva), `Migration`, `LevelChecks` |
+| `sim` | nej | Simuleringen: fysik, regler, händelser; kontroll av att en bana är spelbar | format | `sim.api` (utkast, fryses vid W1-grinden). `sim.internal`: gravitation, kroppar i banor, väggar med rutnät, svepta krockar, skepp, fria föremål, tillståndssumma |
+| `testkit` | nej | Hjälp för tester i alla moduler | – | `@Krav`, `Props` (slumpade fall med frö) |
 | `kravtool` | nej | Kravspårning; körs av bygget, ingår inte i spelet | – | Register, testsökning, matris, tabeller, kontroll |
 | `archtest` | nej | Arkitekturregler; bara tester | format, sim, testkit | Nio regler, var och en med planterade fel som måste rapporteras med namn |
 | `client-gdx` | ja | Tunna adaptrar mot libGDX | – (senare client-core, editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`, provscen. Bland testerna: ritprovet och bildjämförelsen |

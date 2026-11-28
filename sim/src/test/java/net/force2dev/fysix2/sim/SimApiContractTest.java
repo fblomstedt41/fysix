@@ -51,7 +51,7 @@ class SimApiContractTest {
     TickInput input = new TickInput(7, players, commands);
 
     players.add(PlayerInput.NONE);
-    commands.add(new Command() {});
+    commands.add(new Command.SetTuning("ship.radius", 6));
 
     assertEquals(1, input.players().size());
     assertEquals(0, input.commands().size());

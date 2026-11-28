@@ -7,7 +7,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | Våg | Krav | Klara | Med test | Strukna |
 |---|---|---|---|---|
 | W0 | 10 | 9 | 3 | 0 |
-| W1 | 55 | 0 | 3 | 0 |
+| W1 | 55 | 18 | 28 | 0 |
 | W2 | 18 | 0 | 0 | 0 |
 | W3 | 59 | 0 | 0 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
@@ -41,56 +41,56 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R01.01 | Ska | planerad | – | – |
 | FX_R01.02 | Ska | planerad | – | – |
 | FX_R01.06 | Ska | planerad | – | – |
-| FX_R01.07 | Ska | planerad | – | – |
-| FX_R02.01 | Ska | planerad | – | – |
-| FX_R02.02 | Ska | planerad | – | – |
-| FX_R02.03 | Ska | planerad | – | – |
+| FX_R01.07 | Ska | pågår | `FormatsTest.tuningValuesAreLookedUpByNameAndAMissingNameIsAnError` | – |
+| FX_R02.01 | Ska | klar | `ShipControlTest.turningReachesFullRateWithinATenthOfASecondAndStopsWithinAHalfTenth`, `ShipControlTest.rightIsClockwiseAndLeftIsCounterClockwise`, `ShipControlTest.pointThereSteeringTurnsTheShortWayAndSettlesOnTheAim` | – |
+| FX_R02.02 | Ska | klar | `ShipControlTest.thrustIsAddedToTheVelocityAndNeverReplacesIt` | – |
+| FX_R02.03 | Ska | klar | `ShipControlTest.rotationIsMeasuredPerSecondOfGameTime` | – |
 | FX_R03.11 | Ska | planerad | – | – |
-| FX_R04.01 | Ska | planerad | `SimApiContractTest.simulationRunsAt120StepsPerSecond` | – |
-| FX_R04.02 | Ska | planerad | – | – |
-| FX_R04.03 | Ska | planerad | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.wallClockRuleCatchesEveryPlantedViolation`, `ArchitectureTest.threadRuleCatchesEveryPlantedViolation`, `ArchitectureTest.staticStateRuleCatchesThePlantedViolation` | – |
-| FX_R04.04 | Ska | planerad | – | – |
-| FX_R04.05 | Ska | planerad | – | – |
-| FX_R04.06 | Ska | planerad | – | – |
-| FX_R04.07 | Ska | planerad | – | – |
-| FX_R04.08 | Ska | planerad | – | – |
-| FX_R04.09 | Ska | planerad | – | – |
-| FX_R04.11 | Ska | planerad | – | – |
-| FX_R04.12 | Ska | planerad | – | – |
-| FX_R04.13 | Ska | planerad | – | – |
-| FX_R04.17 | Ska | planerad | – | – |
-| FX_R04.18 | Ska | planerad | – | – |
-| FX_R04.19 | Ska | planerad | – | – |
-| FX_R04.22 | Ska | planerad | – | – |
-| FX_R04.23 | Ska | planerad | – | – |
-| FX_R04.29 | Ska | planerad | – | – |
+| FX_R04.01 | Ska | pågår | `SimApiContractTest.simulationRunsAt120StepsPerSecond` | – |
+| FX_R04.02 | Ska | klar | `ShipControlTest.positionMovesWithTheNewVelocity` | – |
+| FX_R04.03 | Ska | pågår | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.wallClockRuleCatchesEveryPlantedViolation`, `ArchitectureTest.threadRuleCatchesEveryPlantedViolation`, `ArchitectureTest.staticStateRuleCatchesThePlantedViolation`, `DeterminismTest.theSameInputsGiveExactlyTheSameCourseOfEvents`, `DeterminismTest.differentInputsGiveADifferentState`, `DeterminismTest.theStateAfterAFixedScriptMatchesTheRecordedReference` | – |
+| FX_R04.04 | Ska | klar | `ShipControlTest.aFieldAHundredThousandWideKeepsFullPrecisionAtItsFarEdge` | – |
+| FX_R04.05 | Ska | klar | `GravityTest.pullFollowsSurfaceGravityRadiusAndFalloff`, `GravityTest.pullPointsAtTheBody` | – |
+| FX_R04.06 | Ska | klar | `GravityTest.objectsFallAlikeWhateverTheirMass`, `GravityTest.theGravityFactorScalesThePull` | – |
+| FX_R04.07 | Ska | pågår | `GravityTest.pullNeverExceedsSurfaceGravityAndFadesSmoothlyToZero` | – |
+| FX_R04.08 | Ska | klar | `GravityTest.pullNeverExceedsSurfaceGravityAndFadesSmoothlyToZero` | – |
+| FX_R04.09 | Ska | klar | `GravityTest.pullFromSeveralBodiesIsAdded` | – |
+| FX_R04.11 | Ska | pågår | `CollisionTest.anObjectFallingOnABodyBouncesAndStaysOutside`, `CollisionTest.aMovingBodyPushesWhatIsInItsWayAndNeverSwallowsIt` | – |
+| FX_R04.12 | Ska | klar | `RailsTest.aBodyStartsWhereItsPhaseSaysAndFollowsItsCircle`, `RailsTest.aMoonCirclesAMovingPlanetAndANegativePeriodRunsClockwise`, `RailsTest.positionsDependOnlyOnGameTime`, `RailsTest.aBodysVelocityIsItsMotionOverTheComingStep` | – |
+| FX_R04.13 | Ska | klar | `SlingshotTest.passingBehindAMovingMoonGainsSpeed`, `SlingshotTest.passingInFrontOfAMovingMoonLosesSpeed`, `SlingshotTest.passingABodyThatStandsStillKeepsTheSpeed` | – |
+| FX_R04.17 | Ska | pågår | – | – |
+| FX_R04.18 | Ska | klar | `CollisionTest.nothingIsEverLeftInsideAWallAtAnySpeedOrAngle`, `CollisionTest.aWallOneUnitThinStopsAnObjectAtTheHardSpeedCap` | – |
+| FX_R04.19 | Ska | pågår | `CollisionTest.nothingIsEverLeftInsideAWallAtAnySpeedOrAngle`, `CollisionTest.aBounceReflectsTheVelocityAndLosesSpeed`, `CollisionTest.slidingAlongAWallLosesSpeedToFriction` | – |
+| FX_R04.22 | Ska | klar | `WallsTest.anEdgeJustAcrossACellBorderIsFound`, `WallsTest.anEdgeSpanningManyCellsIsReportedOnce`, `WallsTest.queriesOutsideTheFieldAreClampedNotLost` | – |
+| FX_R04.23 | Ska | klar | `GravityTest.aCircularOrbitAtTwoSurfaceRadiiHoldsForTenMinutes` | – |
+| FX_R04.29 | Ska | klar | `ShipControlTest.rightIsClockwiseAndLeftIsCounterClockwise` | – |
 | FX_R05.06 | Ska | planerad | – | – |
 | FX_R05.15 | Ska | planerad | – | – |
-| FX_R07.03.01 | Ska | planerad | – | – |
-| FX_R07.03.05 | Ska | planerad | – | – |
-| FX_R07.03.16 | Ska | planerad | – | – |
-| FX_R07.09 | Ska | planerad | – | – |
+| FX_R07.03.01 | Ska | pågår | – | – |
+| FX_R07.03.05 | Ska | pågår | – | – |
+| FX_R07.03.16 | Ska | pågår | – | – |
+| FX_R07.09 | Ska | klar | `LevelRulesTest.aPlayableLevelHasNoProblems`, `LevelRulesTest.aStartPointInsideOrTouchingAWallIsAnError`, `LevelRulesTest.aStartPointInsideABodyIsAnError`, `LevelRulesTest.aStartPointWhereGravityBeatsTheEngineIsAnError`, `LevelRulesTest.aStartPointInTheWayOfAMovingBodyIsAnError`, `LevelRulesTest.aStartPointOutsideTheFieldAndTooFewStartPointsAreErrors`, `LevelRulesTest.aLooseObjectStartingInsideAWallIsAnError`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning` | – |
 | FX_R07.10 | Ska | planerad | – | – |
 | FX_R08.01 | Ska | planerad | – | – |
-| FX_R11.14 | Ska | planerad | – | – |
+| FX_R11.14 | Ska | pågår | `FormatsTest.aVersionOneLevelIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
 | FX_R14.07 | Ska | planerad | – | – |
 | FX_R14.09 | Ska | planerad | – | – |
 | FX_R14.19 | Ska | planerad | – | – |
 | FX_R16.07 | Ska | planerad | – | – |
 | FX_R16.11 | Ska | planerad | – | – |
-| FX_R18.04 | Ska | planerad | – | – |
-| FX_R18.05 | Ska | planerad | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesEveryPlantedViolation`, `ArchitectureTest.seededRandomRuleCatchesEveryPlantedViolation`, `ArchitectureTest.iterationOrderRuleCatchesEveryPlantedViolation` | – |
-| FX_R18.07 | Ska | planerad | – | – |
+| FX_R18.04 | Ska | pågår | – | – |
+| FX_R18.05 | Ska | klar | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesEveryPlantedViolation`, `ArchitectureTest.seededRandomRuleCatchesEveryPlantedViolation`, `ArchitectureTest.iterationOrderRuleCatchesEveryPlantedViolation` | – |
+| FX_R18.07 | Ska | pågår | `FormatsTest.theShippedDataFilesAreValid`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning` | – |
 | FX_R18.08 | Ska | planerad | – | – |
 | FX_R18.09 | Ska | planerad | – | – |
 | FX_R18.10 | Ska | planerad | – | – |
 | FX_R18.16 | Ska | planerad | – | – |
-| FX_R18.19 | Ska | planerad | – | – |
-| FX_R18.20 | Ska | planerad | – | – |
+| FX_R18.19 | Ska | pågår | `CollisionTest.aCollisionIsReportedWithWhatHitWhatAndHowHard`, `CollisionTest.freeFlightReportsNothing` | – |
+| FX_R18.20 | Ska | pågår | `ShipControlTest.aTuningCommandTakesEffectFromItsStepAndIsPartOfTheInput`, `ShipControlTest.aBadStepIsRefusedAndLeavesTheWorldUnchanged` | – |
 | FX_R18.23 | Ska | planerad | – | – |
 | FX_R18.24 | Ska | planerad | – | – |
 | FX_R19.03 | Ska | planerad | – | – |
-| FX_R19.05 | Ska | planerad | – | – |
+| FX_R19.05 | Ska | klar | `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aMissingOrMistypedFieldIsAnErrorThatNamesTheField`, `FormatsTest.brokenJsonIsAnErrorNotACrash`, `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `FormatsTest.bodiesThatCircleEachOtherAreRejected` | – |
 | FX_R19.06 | Ska | planerad | – | – |
 | FX_R19.07 | Ska | planerad | – | – |
 

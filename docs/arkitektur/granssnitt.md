@@ -5,22 +5,28 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | Gränssnitt | Modul | Status | Syfte |
 |---|---|---|---|
 | `Simulation` | sim.api | utkast, fryses W1 | `step(TickInput, EventSink)` tar ett steg på 1/120 s; `view()`, `tick()`, `stateHash()` |
-| `TickInput` | sim.api | utkast, fryses W1 | Stegets nummer, reglage per spelarplats, kommandon |
-| `PlayerInput` | sim.api | utkast, fryses W1 | Sväng −1…1, gas 0…1, knappar, önskad riktning |
-| `Command` | sim.api | utkast, fryses W1 | Ändring av världen som inte är reglage; spelas in |
-| `SimEvent`, `EventSink` | sim.api | utkast, fryses W1 | Händelser ut ur simuleringen, i ordning |
-| `WorldView` | sim.api | utkast, fryses W1 | Skrivskyddad vy; har i dag bara `tick()` |
+| `Simulations` | sim.api | utkast, fryses W1 | `create(bana, värden, spelare)` och `check(...)`, som listar varför en bana inte går att spela |
+| `TickInput` | sim.api | utkast, fryses W1 | Stegets nummer, ett `PlayerInput` per spelarplats, kommandon |
+| `PlayerInput` | sim.api | utkast, fryses W1 | Sväng −1…1 (+1 är höger, medurs), gas 0…1, knappar, önskad riktning |
+| `Command` | sim.api | utkast, fryses W1 | Förseglat; i dag `SetTuning(namn, värde)` |
+| `SimEvent`, `EventSink` | sim.api | utkast, fryses W1 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt) |
+| `WorldView` | sim.api | utkast, fryses W1 | Skrivskyddad vy: skepp, kroppar, fria föremål, väggar, `gravityAt` |
+| `ShipState`, `BodyState`, `FreeBodyState`, `Vec2` | sim.api | utkast, fryses W1 | Oföränderliga ögonblicksvärden ur vyn |
 | `SimConstants` | sim.api | utkast, fryses W1 | 120 steg per sekund |
+| `LevelDef`, `WallDef`, `BodyDef`, `OrbitDef`, `FreeBodyDef`, `SpawnDef`, `Point` | format.api | utkast, fryses W1 | Banformat version 1 |
+| `TuningSet`, `ShipDef` | format.api | utkast, fryses W1 | Namngivna avstämningsvärden; skeppets form |
+| `Formats`, `Migration`, `LevelChecks`, `FormatException` | format.api | utkast, fryses W1 | Läsa och skriva; versionsbyte; välformadhet; fel med fil och fält |
 | `FormatVersion` | format.api | gäller | Filformatens versionsnummer |
 | `RenderStage` | client-gdx | utkast, fryses W2 | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
 | `RenderPipeline.InterfacePainter` | client-gdx | utkast, fryses W2 | Ritar gränssnittet sist, ovanpå den färdiga bilden |
 | `FrameContext`, `Ring` | client-gdx (flyttar till client-core i W1) | utkast, fryses W2 | Bildrutans storlek och vågfronter, högst åtta |
 
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`.
+
 ## Kommer
 
 | Gränssnitt | Modul | Våg |
 |---|---|---|
-| `LevelCodec`, `Migration`, `Validator` | format.api | W1 |
 | `InputSource`, `ReplayHeader` | session | W1 |
 | `SceneBuilder` (ritlista ur `WorldView`) | client-core | W2 |
 | `InputMapper` | client-core | W3 |

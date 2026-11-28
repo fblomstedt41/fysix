@@ -47,8 +47,8 @@ tasks.named("check") {
 // It catches mistakes, not intent: a dependency given as a jar file is not seen.
 val allowedModuleDependencies =
     mapOf(
-        ":format" to (setOf<String>() to setOf<String>()),
-        ":sim" to (setOf<String>() to setOf(":testkit")),
+        ":format" to (setOf<String>() to setOf(":testkit")),
+        ":sim" to (setOf(":format") to setOf(":testkit")),
         ":testkit" to (setOf<String>() to setOf<String>()),
         ":kravtool" to (setOf<String>() to setOf(":testkit")),
         ":archtest" to (setOf<String>() to setOf(":format", ":sim", ":testkit")),

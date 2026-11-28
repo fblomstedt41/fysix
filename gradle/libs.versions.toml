@@ -6,6 +6,7 @@ errorprone = "2.53.0"
 googleJavaFormat = "1.28.0"
 gdx = "1.14.2"
 snakeyamlEngine = "3.2"
+jackson = "2.23.0"
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
@@ -16,4 +17,5 @@ errorprone-core = { module = "com.google.errorprone:error_prone_core", version.r
 gdx = { module = "com.badlogicgames.gdx:gdx", version.ref = "gdx" }
 gdx-backend-lwjgl3 = { module = "com.badlogicgames.gdx:gdx-backend-lwjgl3", version.ref = "gdx" }
 gdx-platform = { module = "com.badlogicgames.gdx:gdx-platform", version.ref = "gdx" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
 snakeyaml-engine = { module = "org.snakeyaml:snakeyaml-engine", version.ref = "snakeyamlEngine" }

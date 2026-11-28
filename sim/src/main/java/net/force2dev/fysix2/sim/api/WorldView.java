@@ -1,5 +1,8 @@
 package net.force2dev.fysix2.sim.api;
 
+import java.util.List;
+import net.force2dev.fysix2.format.api.WallDef;
+
 /**
  * Read-only view of the simulated world, for rendering, particles, the camera, bots and the editor.
  *
@@ -15,4 +18,80 @@ public interface WorldView {
    * @return the tick number of the state this view shows
    */
   long tick();
+
+  /**
+   * Width of the playing field.
+   *
+   * @return the width in e
+   */
+  double width();
+
+  /**
+   * Height of the playing field.
+   *
+   * @return the height in e
+   */
+  double height();
+
+  /**
+   * Number of ships, one per player slot.
+   *
+   * @return the number of ships
+   */
+  int shipCount();
+
+  /**
+   * The ship of a player slot.
+   *
+   * @param slot 0 to {@link #shipCount()} - 1
+   * @return the ship's current state
+   */
+  ShipState ship(int slot);
+
+  /**
+   * Number of planets and moons.
+   *
+   * @return the number of bodies
+   */
+  int bodyCount();
+
+  /**
+   * A planet or moon.
+   *
+   * @param index 0 to {@link #bodyCount()} - 1, in level order
+   * @return the body's current state
+   */
+  BodyState body(int index);
+
+  /**
+   * Number of loose objects.
+   *
+   * @return the number of free bodies
+   */
+  int freeBodyCount();
+
+  /**
+   * A loose object.
+   *
+   * @param index 0 to {@link #freeBodyCount()} - 1, in level order
+   * @return the object's current state
+   */
+  FreeBodyState freeBody(int index);
+
+  /**
+   * The walls of the level. They do not move.
+   *
+   * @return the walls, in level order
+   */
+  List<WallDef> walls();
+
+  /**
+   * The acceleration that gravity gives any object at a point right now, before the object's own
+   * gravity factor.
+   *
+   * @param x x of the point
+   * @param y y of the point
+   * @return the summed pull of every body in range, in e/s²
+   */
+  Vec2 gravityAt(double x, double y);
 }
