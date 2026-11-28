@@ -53,6 +53,7 @@ final class SlingshotScene implements Scene {
     level.probe("probe", CENTRE + ORBIT + LEAD, CENTRE - offset + lead, -entrySpeed, 0);
     Simulation sim = Worlds.start(level, tuning);
     Track track = new Track();
+    track.offset = offset;
     boolean entered = false;
     for (int tick = 0; tick < 120 * 40 && !track.completed && !track.collided; tick++) {
       FreeBodyState probe = sim.view().freeBody(0);
@@ -72,6 +73,50 @@ final class SlingshotScene implements Scene {
       track.collided = Worlds.step(sim);
     }
     return track;
+  }
+
+  /**
+   * Makes the same pass as {@link #pass} past the moving moon and goes on afterwards: the probe's
+   * speed a number of seconds after it left the moon's range, for each of the times given.
+   */
+  static double[] speedsAfter(
+      TuningSet tuning, double offset, double entrySpeed, double... seconds) {
+    double period = 2 * Math.PI * ORBIT / Worlds.MOON_SPEED;
+    Worlds.Builder level =
+        Worlds.level()
+            .orbiting(
+                "moon",
+                Worlds.MOON_RADIUS,
+                Worlds.MOON_GRAVITY,
+                Worlds.MOON_RANGE,
+                CENTRE,
+                CENTRE,
+                ORBIT,
+                period,
+                0);
+    double lead = Worlds.MOON_SPEED * (LEAD / entrySpeed);
+    level.probe("probe", CENTRE + ORBIT + LEAD, CENTRE - offset + lead, -entrySpeed, 0);
+    Simulation sim = Worlds.start(level, tuning);
+    boolean entered = false;
+    long left = -1;
+    double[] speeds = new double[seconds.length];
+    for (int tick = 0; tick < 120 * 80; tick++) {
+      FreeBodyState probe = sim.view().freeBody(0);
+      BodyState moon = sim.view().body(0);
+      double apart = Math.hypot(probe.x() - moon.x(), probe.y() - moon.y());
+      if (apart < Worlds.MOON_RANGE) {
+        entered = true;
+      } else if (entered && left < 0) {
+        left = tick;
+      }
+      for (int i = 0; i < seconds.length; i++) {
+        if (left >= 0 && tick == left + (long) (seconds[i] * 120)) {
+          speeds[i] = Math.hypot(probe.velocityX(), probe.velocityY());
+        }
+      }
+      Worlds.step(sim);
+    }
+    return speeds;
   }
 
   /** The cleanest pass behind the moving moon with the largest gain of speed. */

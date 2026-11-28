@@ -13,6 +13,7 @@ import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.EventSink;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -25,6 +26,8 @@ import net.force2dev.fysix2.sim.api.WorldView;
 public final class World implements Simulation {
 
   private static final double DT = SimConstants.TICK_SECONDS;
+  private static final int NOT_LANDED = -1;
+  private static final int ON_WALL = -2;
 
   private final LevelDef level;
   private final Tuning tuning;
@@ -41,6 +44,16 @@ public final class World implements Simulation {
   private final double[] shipHeading;
   private final double[] shipTurnRate;
   private final double[] shipThrust;
+
+  /** What each ship sits landed on: NOT_LANDED, ON_WALL, or the index of a body. */
+  private final int[] shipLandedOn;
+
+  /** A landed ship's place relative to the body it sits on, or its fixed place on a wall. */
+  private final double[] shipRestX;
+
+  private final double[] shipRestY;
+  private final boolean[] shipCrushed;
+  private final boolean[] freeCrushed;
 
   private final FreeBodyDef[] freeDefs;
   private final double[] freeX;
@@ -77,7 +90,12 @@ public final class World implements Simulation {
     shipHeading = new double[players];
     shipTurnRate = new double[players];
     shipThrust = new double[players];
+    shipLandedOn = new int[players];
+    shipRestX = new double[players];
+    shipRestY = new double[players];
+    shipCrushed = new boolean[players];
     for (int i = 0; i < players; i++) {
+      shipLandedOn[i] = NOT_LANDED;
       SpawnDef spawn = level.spawns().get(i);
       shipX[i] = spawn.x();
       shipY[i] = spawn.y();
@@ -89,6 +107,7 @@ public final class World implements Simulation {
     freeY = new double[freeDefs.length];
     freeVx = new double[freeDefs.length];
     freeVy = new double[freeDefs.length];
+    freeCrushed = new boolean[freeDefs.length];
     for (int i = 0; i < freeDefs.length; i++) {
       freeX[i] = freeDefs[i].x();
       freeY[i] = freeDefs[i].y();
@@ -146,17 +165,32 @@ public final class World implements Simulation {
     for (int i = 0; i < ships; i++) {
       final int slot = i;
       steer(i, input.players().get(i));
+      if (shipLandedOn[i] != NOT_LANDED) {
+        if (shipThrust[i] > 0) {
+          // The engine lets go of the surface; the ship leaves with the surface's own velocity.
+          shipLandedOn[i] = NOT_LANDED;
+        } else {
+          rideAlong(i);
+          continue;
+        }
+      }
       bodies.gravityAt(shipX[i], shipY[i], gravity);
+      double gx = gravity[0] * tuning.gravityShipFactor;
+      double gy = gravity[1] * tuning.gravityShipFactor;
       double thrust = shipThrust[i] * tuning.shipThrustAccel;
-      double ax = StrictMath.cos(shipHeading[i]) * thrust + gravity[0] * tuning.gravityShipFactor;
-      double ay = StrictMath.sin(shipHeading[i]) * thrust + gravity[1] * tuning.gravityShipFactor;
+      double tx = StrictMath.cos(shipHeading[i]) * thrust;
+      double ty = StrictMath.sin(shipHeading[i]) * thrust;
       // Velocity first, then position with the new velocity (FX_R04.02). Thrust and gravity are
       // added to the velocity; nothing ever overwrites it (FX_R02.02).
-      mover.vx = shipVx[i] + ax * DT;
-      mover.vy = shipVy[i] + ay * DT;
+      mover.vx = shipVx[i] + gx * DT;
+      mover.vy = shipVy[i] + gy * DT;
       mover.x = shipX[i];
       mover.y = shipY[i];
+      addThrustUpToTheSoftCap(tx * DT, ty * DT);
+      fallBackTowardTheSoftCap();
       capSpeed();
+      double ax = gx + tx;
+      double ay = gy + ty;
       mover.move(
           tuning.shipRadius,
           StrictMath.sqrt(ax * ax + ay * ay) * DT,
@@ -166,6 +200,12 @@ public final class World implements Simulation {
       shipY[i] = mover.y;
       shipVx[i] = mover.vx;
       shipVy[i] = mover.vy;
+      landIfTouchingDownSoftly(i, now);
+      if (mover.crushedBy != Mover.NONE && !shipCrushed[i]) {
+        happened.add(
+            new SimEvent.Crushed(now, SimEvent.Mover.SHIP, i, bodies.defs[mover.crushedBy].id()));
+      }
+      shipCrushed[i] = mover.crushedBy != Mover.NONE;
     }
     for (int i = 0; i < freeDefs.length; i++) {
       final int index = i;
@@ -176,6 +216,7 @@ public final class World implements Simulation {
       mover.vy = freeVy[i] + ay * DT;
       mover.x = freeX[i];
       mover.y = freeY[i];
+      fallBackTowardTheSoftCap();
       capSpeed();
       mover.move(
           freeDefs[i].radius(),
@@ -187,9 +228,110 @@ public final class World implements Simulation {
       freeY[i] = mover.y;
       freeVx[i] = mover.vx;
       freeVy[i] = mover.vy;
+      if (mover.crushedBy != Mover.NONE && !freeCrushed[i]) {
+        happened.add(
+            new SimEvent.Crushed(
+                now, SimEvent.Mover.FREE_BODY, i, bodies.defs[mover.crushedBy].id()));
+      }
+      freeCrushed[i] = mover.crushedBy != Mover.NONE;
     }
     tick++;
     bodies.update(tick);
+  }
+
+  /** A landed ship sits where it landed and has the velocity of what it sits on (FX_R04.27). */
+  private void rideAlong(int i) {
+    int on = shipLandedOn[i];
+    if (on == ON_WALL) {
+      shipX[i] = shipRestX[i];
+      shipY[i] = shipRestY[i];
+      shipVx[i] = 0;
+      shipVy[i] = 0;
+    } else {
+      shipX[i] = bodies.nextX[on] + shipRestX[i];
+      shipY[i] = bodies.nextY[on] + shipRestY[i];
+      shipVx[i] = bodies.vx[on];
+      shipVy[i] = bodies.vy[on];
+    }
+  }
+
+  /**
+   * Lands the ship if, in the step just moved, it met a surface slowly enough, stood upright enough
+   * on it and did not use its engine (FX_R02.11). The speed and the tilt are measured against the
+   * surface: its own velocity and its normal where the ship touched (FX_R04.26).
+   */
+  private void landIfTouchingDownSoftly(int i, long now) {
+    boolean touched = mover.touchedWall || mover.touchedBody != Mover.NONE;
+    if (!touched || shipThrust[i] > 0 || mover.touchSpeed > tuning.landingSpeed) {
+      return;
+    }
+    double upright =
+        StrictMath.cos(shipHeading[i]) * mover.touchNormalX
+            + StrictMath.sin(shipHeading[i]) * mover.touchNormalY;
+    if (upright < StrictMath.cos(tuning.landingTilt)) {
+      return;
+    }
+    if (mover.touchedWall) {
+      shipLandedOn[i] = ON_WALL;
+      shipRestX[i] = mover.touchX;
+      shipRestY[i] = mover.touchY;
+      happened.add(
+          new SimEvent.Landed(
+              now,
+              i,
+              SimEvent.Surface.WALL,
+              level.walls().get(mover.touchedWallIndex).id(),
+              mover.touchSpeed));
+    } else {
+      int on = mover.touchedBody;
+      double reach = bodies.defs[on].radius() + tuning.shipRadius;
+      shipLandedOn[i] = on;
+      shipRestX[i] = mover.touchNormalX * reach;
+      shipRestY[i] = mover.touchNormalY * reach;
+      happened.add(
+          new SimEvent.Landed(
+              now, i, SimEvent.Surface.BODY, bodies.defs[on].id(), mover.touchSpeed));
+    }
+    rideAlong(i);
+  }
+
+  /**
+   * Adds the engine's push for this step, but lets it raise the speed no higher than the soft cap
+   * plus the escape speed where the ship is (FX_R04.15). Above that the engine can still turn the
+   * velocity; only gravity can make the ship faster.
+   */
+  private void addThrustUpToTheSoftCap(double pushX, double pushY) {
+    if (pushX == 0 && pushY == 0) {
+      return;
+    }
+    double before = StrictMath.sqrt(mover.vx * mover.vx + mover.vy * mover.vy);
+    double vx = mover.vx + pushX;
+    double vy = mover.vy + pushY;
+    double after = StrictMath.sqrt(vx * vx + vy * vy);
+    double limit = tuning.softSpeedCap + bodies.escapeSpeedAt(mover.x, mover.y);
+    double allowed = StrictMath.max(before, limit);
+    if (after > allowed) {
+      vx *= allowed / after;
+      vy *= allowed / after;
+    }
+    mover.vx = vx;
+    mover.vy = vy;
+  }
+
+  /**
+   * In open space, where no body pulls, speed above the soft cap falls back toward it with the time
+   * constant of the tuning values. Inside a body's range nothing is taken, so a passage is never
+   * braked (FX_R04.15).
+   */
+  private void fallBackTowardTheSoftCap() {
+    double speed = StrictMath.sqrt(mover.vx * mover.vx + mover.vy * mover.vy);
+    if (speed <= tuning.softSpeedCap || bodies.inAnyRange(mover.x, mover.y)) {
+      return;
+    }
+    double keep = tuning.softCapSeconds > 0 ? StrictMath.exp(-DT / tuning.softCapSeconds) : 0;
+    double eased = tuning.softSpeedCap + (speed - tuning.softSpeedCap) * keep;
+    mover.vx *= eased / speed;
+    mover.vy *= eased / speed;
   }
 
   /** Turns the ship: the turn rate ramps quickly to its maximum and stops quickly (FX_R02.01). */
@@ -277,6 +419,9 @@ public final class World implements Simulation {
       hash = mix(hash, Double.doubleToLongBits(shipVy[i]));
       hash = mix(hash, Double.doubleToLongBits(shipHeading[i]));
       hash = mix(hash, Double.doubleToLongBits(shipTurnRate[i]));
+      hash = mix(hash, shipLandedOn[i]);
+      hash = mix(hash, Double.doubleToLongBits(shipRestX[i]));
+      hash = mix(hash, Double.doubleToLongBits(shipRestY[i]));
     }
     for (int i = 0; i < freeDefs.length; i++) {
       hash = mix(hash, Double.doubleToLongBits(freeX[i]));
@@ -317,7 +462,8 @@ public final class World implements Simulation {
         shipHeading[slot],
         shipTurnRate[slot],
         shipThrust[slot],
-        tuning.shipRadius);
+        tuning.shipRadius,
+        shipLandedOn[slot] != NOT_LANDED);
   }
 
   private int bodyCount() {
@@ -355,6 +501,71 @@ public final class World implements Simulation {
 
   private List<WallDef> walls() {
     return level.walls();
+  }
+
+  private double escapeSpeedAt(double x, double y) {
+    return bodies.escapeSpeedAt(x, y);
+  }
+
+  private PredictedPath predictPath(
+      double x, double y, double velocityX, double velocityY, double seconds, int points) {
+    if (points < 1 || !(seconds > 0)) {
+      throw new IllegalArgumentException("a path needs at least one point and some time");
+    }
+    int steps = (int) StrictMath.ceil(seconds / DT);
+    int every = StrictMath.max(1, steps / points);
+    List<Vec2> path = new ArrayList<>();
+    double px = x;
+    double py = y;
+    double vx = velocityX;
+    double vy = velocityY;
+    String endsOn = "";
+    for (int step = 1; step <= steps && endsOn.isEmpty(); step++) {
+      long at = tick + step - 1;
+      double ax = 0;
+      double ay = 0;
+      boolean inRange = false;
+      for (int b = 0; b < bodies.count; b++) {
+        double dx = bodies.positionX(b, at) - px;
+        double dy = bodies.positionY(b, at) - py;
+        double distance = StrictMath.sqrt(dx * dx + dy * dy);
+        double pull = Bodies.pull(bodies.defs[b], distance);
+        if (pull > 0 && distance > 0) {
+          ax += dx / distance * pull;
+          ay += dy / distance * pull;
+        }
+        inRange |= distance < bodies.defs[b].range();
+      }
+      vx += ax * tuning.gravityShipFactor * DT;
+      vy += ay * tuning.gravityShipFactor * DT;
+      double speed = StrictMath.sqrt(vx * vx + vy * vy);
+      if (!inRange && speed > tuning.softSpeedCap && tuning.softCapSeconds > 0) {
+        double eased =
+            tuning.softSpeedCap
+                + (speed - tuning.softSpeedCap) * StrictMath.exp(-DT / tuning.softCapSeconds);
+        vx *= eased / speed;
+        vy *= eased / speed;
+        speed = eased;
+      }
+      if (speed > tuning.hardSpeedCap) {
+        vx *= tuning.hardSpeedCap / speed;
+        vy *= tuning.hardSpeedCap / speed;
+      }
+      px += vx * DT;
+      py += vy * DT;
+      for (int b = 0; b < bodies.count; b++) {
+        double dx = bodies.positionX(b, at + 1) - px;
+        double dy = bodies.positionY(b, at + 1) - py;
+        double reach = bodies.defs[b].radius() + tuning.shipRadius;
+        if (dx * dx + dy * dy < reach * reach) {
+          endsOn = bodies.defs[b].id();
+        }
+      }
+      if (step % every == 0 || !endsOn.isEmpty()) {
+        path.add(new Vec2(px, py));
+      }
+    }
+    return new PredictedPath(path, every * DT, endsOn);
   }
 
   private Vec2 gravityAt(double x, double y) {
@@ -419,6 +630,17 @@ public final class World implements Simulation {
     @Override
     public Vec2 gravityAt(double x, double y) {
       return World.this.gravityAt(x, y);
+    }
+
+    @Override
+    public double escapeSpeedAt(double x, double y) {
+      return World.this.escapeSpeedAt(x, y);
+    }
+
+    @Override
+    public PredictedPath predictPath(
+        double x, double y, double velocityX, double velocityY, double seconds, int points) {
+      return World.this.predictPath(x, y, velocityX, velocityY, seconds, points);
     }
   }
 }

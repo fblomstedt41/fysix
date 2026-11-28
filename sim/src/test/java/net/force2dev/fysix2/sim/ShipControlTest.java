@@ -118,12 +118,54 @@ class ShipControlTest {
   }
 
   @Test
+  @Krav("FX_R04.15")
   void speedNeverExceedsTheHardCap() {
+    // With the soft cap out of the way, the hard cap is what stops a very strong engine.
     LevelDef level = TestWorlds.level(100_000, 100_000).spawn(1000, 50_000, 0).build();
     Simulation sim =
-        Simulations.create(level, TestWorlds.tuning().with("ship.thrustAccel", 5000.0), 1);
+        Simulations.create(
+            level,
+            TestWorlds.tuning().with("ship.thrustAccel", 5000.0).with("speed.softCap", 9000.0),
+            1);
     TestWorlds.run(sim, 240, TestWorlds.thrust());
     assertEquals(1500.0, ship(sim).speed(), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R04.15")
+  void inOpenSpaceTheEngineTakesTheShipToTheSoftCapAndNoFurther() {
+    Simulation sim = space();
+    TestWorlds.run(sim, 120 * 10, TestWorlds.thrust());
+    assertEquals(450.0, ship(sim).speed(), 1e-9, "ten seconds at 200 e/s² would give 2000");
+    // The engine can still turn the velocity: thrust across the motion keeps the speed and bends
+    // the course.
+    double before = Math.atan2(ship(sim).velocityY(), ship(sim).velocityX());
+    TestWorlds.run(sim, 120, new PlayerInput(0f, 1f, 0, (float) (Math.PI / 2)));
+    assertEquals(450.0, ship(sim).speed(), 1e-9);
+    double after = Math.atan2(ship(sim).velocityY(), ship(sim).velocityX());
+    assertTrue(after - before > 0.2, "the course turned from " + before + " to " + after);
+    // And it can brake: thrust against the motion is not held back.
+    TestWorlds.run(sim, 120, new PlayerInput(0f, 1f, 0, (float) (after + Math.PI)));
+    assertTrue(ship(sim).speed() < 330, "braking for a second: " + ship(sim).speed());
+  }
+
+  @Test
+  @Krav("FX_R04.15")
+  void speedAboveTheSoftCapInOpenSpaceFallsBackWithTheTimeConstant() {
+    // A loose object starts at 750 e/s in empty space: 300 over the cap. After three seconds, one
+    // time constant, 300/e is left; it never goes below the cap.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .free("fast", 10_000, 50_000, 750, 0, 5)
+            .free("slow", 10_000, 60_000, 400, 0, 5)
+            .spawn(1000, 1000, 0)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 360);
+    assertEquals(450 + 300 / Math.E, sim.view().freeBody(0).velocityX(), 0.01);
+    assertEquals(400.0, sim.view().freeBody(1).velocityX(), 0.0, "below the cap nothing is taken");
+    TestWorlds.coast(sim, 120 * 60);
+    assertEquals(450.0, sim.view().freeBody(0).velocityX(), 1e-6);
   }
 
   @Test

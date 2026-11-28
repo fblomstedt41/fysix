@@ -8,7 +8,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 32 | 47 | 1 |
-| W2 | 18 | 0 | 0 | 0 |
+| W2 | 18 | 3 | 6 | 0 |
 | W3 | 59 | 0 | 1 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
@@ -99,14 +99,14 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
-| FX_R02.11 | Ska | planerad | – | – |
+| FX_R02.11 | Ska | pågår | `LandingTest.aSlowUprightTouchdownLandsTheShipAndItStaysWhereItTouched`, `LandingTest.aHardTouchdownBouncesInsteadOfLanding`, `LandingTest.aShipLeaningMoreThanTwentyDegreesFromTheSurfaceDoesNotLand`, `LandingTest.aShipCanLandOnAWallToo`, `LandingTest.aShipUsingItsEngineDoesNotLand` | – |
 | FX_R02.15 | Bör | planerad | – | – |
 | FX_R04.14 | Bör | planerad | – | – |
-| FX_R04.15 | Ska | planerad | – | – |
-| FX_R04.21 | Ska | planerad | – | – |
-| FX_R04.26 | Ska | planerad | – | – |
-| FX_R04.27 | Ska | planerad | – | – |
-| FX_R04.28 | Ska | planerad | – | – |
+| FX_R04.15 | Ska | pågår | `ContactTest.insideABodysRangeTheSoftCapTakesNothingSoAPassageIsNeverBraked`, `ContactTest.closeToABodyTheEngineMayTakeTheShipAsFarAboveTheCapAsTheEscapeSpeedThere`, `ShipControlTest.speedNeverExceedsTheHardCap`, `ShipControlTest.inOpenSpaceTheEngineTakesTheShipToTheSoftCapAndNoFurther`, `ShipControlTest.speedAboveTheSoftCapInOpenSpaceFallsBackWithTheTimeConstant` | – |
+| FX_R04.21 | Ska | klar | `PredictionTest.inEmptySpaceThePathIsAStraightLineOfEvenlySpacedPoints`, `PredictionTest.thePredictedPathIsThePathTheShipThenTakesWithTheEngineOff`, `PredictionTest.aPathThatRunsIntoABodyEndsThereAndNamesIt`, `PredictionTest.aPathNeedsSomeTimeAndAtLeastOnePoint` | – |
+| FX_R04.26 | Ska | klar | `LandingTest.aShipLandedOnAMoonInOrbitRidesAlongForTenMinutesWithoutMovingOnIt` | – |
+| FX_R04.27 | Ska | klar | `LandingTest.aLandedShipStaysUntilTheEngineIsUsedAndThenLifts`, `LandingTest.aShipLandedOnAMoonInOrbitRidesAlongForTenMinutesWithoutMovingOnIt` | – |
+| FX_R04.28 | Ska | pågår | `ContactTest.anObjectSqueezedAgainstAWallIsMovedAlongItToWhereThereIsRoom`, `ContactTest.anObjectWithNowhereToGoIsReportedAsCrushedOnceAndStaysOutOfTheWalls` | – |
 | FX_R08.02 | Ska | planerad | – | – |
 | FX_R08.03 | Ska | planerad | – | – |
 | FX_R08.05 | Ska | planerad | – | – |

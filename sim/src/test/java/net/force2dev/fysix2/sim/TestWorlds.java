@@ -38,6 +38,10 @@ public final class TestWorlds {
     values.put("body.restitution", 0.3);
     values.put("body.friction", 0.2);
     values.put("speed.hardCap", 1500.0);
+    values.put("speed.softCap", 450.0);
+    values.put("speed.softCapTime", 3.0);
+    values.put("landing.maxSpeed", 60.0);
+    values.put("landing.maxTilt", 20.0);
     return new TuningSet(1, values);
   }
 

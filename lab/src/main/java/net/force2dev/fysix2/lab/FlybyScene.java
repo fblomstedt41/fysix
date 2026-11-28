@@ -96,10 +96,19 @@ final class FlybyScene implements Scene {
               "1",
               Measurement.Kind.REQUIREMENT,
               track.clean()));
-      double entrySpeed = track.samples.get(0).speed();
+      // The speed is compared where the body's pull begins and ends: outside it, in open space,
+      // the soft speed cap is at work and has nothing to do with the passage.
+      double entrySpeed = Double.NaN;
+      double exitSpeed = Double.NaN;
       double closest = Double.POSITIVE_INFINITY;
       double fastest = 0;
       for (Track.Sample sample : track.samples) {
+        if (sample.distance() < Worlds.GIANT_RANGE) {
+          if (Double.isNaN(entrySpeed)) {
+            entrySpeed = sample.speed();
+          }
+          exitSpeed = sample.speed();
+        }
         closest = Math.min(closest, sample.distance());
         fastest = Math.max(fastest, sample.speed());
       }
@@ -119,11 +128,11 @@ final class FlybyScene implements Scene {
       measurements.add(
           Measurement.near(
               name + ": fart ut jämfört med fart in",
-              track.exitSpeed - entrySpeed,
+              exitSpeed - entrySpeed,
               "e/s",
               0,
               1.0,
-              "FX_R04.13"));
+              "FX_R04.13, FX_R04.15"));
       double turn = Math.abs(track.exitDirectionDegrees - track.entryDirectionDegrees);
       turn = turn > 180 ? 360 - turn : turn;
       measurements.add(Measurement.guide(name + ": sväng", turn, "grader", c[1], 0.2, "kap. 21"));

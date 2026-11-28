@@ -4,152 +4,96 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.Simulation;
-import net.force2dev.fysix2.sim.api.WorldView;
+import net.force2dev.fysix2.sim.api.TickInput;
 
 /**
- * Technical spike for wave W2: would the soft speed limit of FX_R04.15 brake a pass? The limit is
- * not built yet; this scene computes, along passes the simulation really makes, how far the speed
- * is from the limit of 450 e/s above the local escape speed.
+ * The soft speed cap of FX_R04.15 as it is built: the engine takes a ship to the cap and no
+ * further, speed above the cap falls back in open space, and nothing is taken inside a body's
+ * range, so a passage is never braked.
  */
 final class SpeedCapScene implements Scene {
 
-  /** Escape speed by whole distance from a lone body, from the measured pull. */
-  private static double[] escapeTable(WorldView view, double x, double y, double range) {
-    double[] table = new double[(int) range + 2];
-    double fallen = 0;
-    double step = 0.25;
-    double previous = 0;
-    int whole = (int) range;
-    for (double r = range; r >= 1; r -= step) {
-      double pull = view.gravityAt(x + r, y).length();
-      fallen += (previous + pull) / 2 * step;
-      previous = pull;
-      if (r <= whole) {
-        table[whole] = Math.sqrt(2 * fallen);
-        whole--;
-      }
-    }
-    return table;
-  }
+  /** A cap so far away that it never acts: the comparison for "not braked". */
+  private static final double NO_CAP = 9000;
 
-  /**
-   * The smallest distance to the limit along the part of a track that lies within {@code within} of
-   * the body; negative means the limit would brake there.
-   */
-  private static double smallestMargin(Track track, double[] escape, double within) {
-    double smallest = Double.POSITIVE_INFINITY;
-    for (Track.Sample s : track.samples) {
-      if (s.distance() <= within) {
-        int r = (int) Math.min(s.distance(), escape.length - 1);
-        smallest = Math.min(smallest, Worlds.SOFT_CAP + escape[r] - s.speed());
-      }
-    }
-    return smallest;
-  }
-
-  private static Measurement inside(String name, double value) {
-    return new Measurement(
-        name,
-        value,
-        "e/s",
-        "minst 0, annars bromsar taket nära kroppen (FX_R04.15, W2)",
-        Measurement.Kind.GUIDE,
-        value >= 0);
-  }
-
-  private static Measurement outside(String name, double speed) {
-    double margin = Worlds.SOFT_CAP - speed;
-    return Measurement.info(
-        name,
-        margin,
-        "e/s",
-        margin >= 0 ? "taket rör inte farten" : "taket bromsar ner mot 450 e/s");
+  private static double speedOf(FreeBodyState body) {
+    return Math.hypot(body.velocityX(), body.velocityY());
   }
 
   @Override
   public SceneResult run(TuningSet tuning, Path assets) {
+    double cap = tuning.value("speed.softCap");
+    double seconds = tuning.value("speed.softCapTime");
     List<Measurement> measurements = new ArrayList<>();
-    Simulation giant =
-        Worlds.start(
-            Worlds.level()
-                .body(
-                    "giant",
-                    50_000,
-                    50_000,
-                    Worlds.GIANT_RADIUS,
-                    Worlds.GIANT_GRAVITY,
-                    Worlds.GIANT_RANGE),
-            tuning);
-    double[] giantEscape = escapeTable(giant.view(), 50_000, 50_000, Worlds.GIANT_RANGE);
-    for (double approach : new double[] {250, 500}) {
-      Track track = FlybyScene.pass(tuning, approach);
-      String name =
-          "Slungkroppen, infart " + Measurement.number(approach) + " e/s (kap. 21:s energi)";
-      measurements.add(outside(name + ": marginal i fri rymd före och efter", track.exitSpeed));
-      measurements.add(
-          inside(
-              name + ": minsta marginal innanför halva räckvidden",
-              smallestMargin(track, giantEscape, Worlds.GIANT_RANGE / 2)));
+
+    // The engine alone, in open space.
+    Simulation engine = Worlds.start(Worlds.level(), tuning);
+    PlayerInput thrust = new PlayerInput(0f, 1f, 0, Float.NaN);
+    for (int tick = 0; tick < 120 * 10; tick++) {
+      engine.step(new TickInput(tick, List.of(thrust), List.of()), event -> {});
     }
-    Simulation moon =
-        Worlds.start(
-            Worlds.level()
-                .body(
-                    "moon",
-                    50_000,
-                    50_000,
-                    Worlds.MOON_RADIUS,
-                    Worlds.MOON_GRAVITY,
-                    Worlds.MOON_RANGE),
-            tuning);
-    double[] moonEscape = escapeTable(moon.view(), 50_000, 50_000, Worlds.MOON_RANGE);
     measurements.add(
-        Measurement.info(
-            "Slungmånens flykthastighet vid ytan",
-            moonEscape[(int) Worlds.MOON_RADIUS],
+        Measurement.near(
+            "Gasen i botten i tio sekunder i fri rymd: fart",
+            engine.view().ship(0).speed(),
             "e/s",
-            "kap. 21: cirka 245"));
+            cap,
+            1e-6,
+            "FX_R04.15; utan tak 2 000"));
+
+    // An object already above the cap, in open space.
+    Simulation fast =
+        Worlds.start(Worlds.level().probe("fast", 20_000, 50_000, cap + 300, 0), tuning);
+    for (int tick = 0; tick < (int) (seconds * 120); tick++) {
+      Worlds.step(fast);
+    }
+    measurements.add(
+        Measurement.near(
+            "Föremål 300 e/s över taket i fri rymd, efter en tidskonstant: fart över taket",
+            speedOf(fast.view().freeBody(0)) - cap,
+            "e/s",
+            300 / Math.E,
+            0.5,
+            "FX_R04.15"));
+
+    // Passes behind the moon: the same pass with the cap and with the cap far away must leave the
+    // moon's range at exactly the same speed. Afterwards, in open space, the excess falls away.
+    TuningSet uncapped = tuning.with("speed.softCap", NO_CAP);
     for (double entry : new double[] {250, 400, 450}) {
       Track best = SlingshotScene.bestPass(tuning, entry);
+      Track same = SlingshotScene.pass(uncapped, best.offset, true, entry);
       String name = "Slungmånen, infart " + Measurement.number(entry) + " e/s";
       measurements.add(
-          Measurement.info(name + ": fart efter bästa passagen", best.exitSpeed, "e/s"));
+          Measurement.info(name + ": fart ut ur månens räckvidd", best.exitSpeed, "e/s"));
       measurements.add(
-          inside(
-              name + ": minsta marginal innanför halva räckvidden",
-              smallestMargin(best, moonEscape, Worlds.MOON_RANGE / 2)));
-      measurements.add(outside(name + ": marginal i fri rymd efter slungan", best.exitSpeed));
+          Measurement.near(
+              name + ": fart ut med tak jämfört med utan tak",
+              best.exitSpeed - same.exitSpeed,
+              "e/s",
+              0,
+              1e-9,
+              "FX_R04.15: taket bromsar inte under passagen"));
+      double[] later = SlingshotScene.speedsAfter(tuning, best.offset, entry, 3, 10);
+      measurements.add(
+          Measurement.info(name + ": fart tre sekunder efter slungan", later[0], "e/s"));
+      measurements.add(
+          Measurement.info(
+              name + ": fart tio sekunder efter slungan",
+              later[1],
+              "e/s",
+              "över taket faller farten tillbaka mot " + Measurement.number(cap)));
     }
-    // How often a pass at the limit speed goes over the limit while still inside the moon's field,
-    // where the rule says the limit must not take speed away.
-    int passes = 0;
-    int over = 0;
-    for (double offset = -800; offset <= 800; offset += 12.5) {
-      Track track = SlingshotScene.pass(tuning, offset, true, Worlds.SOFT_CAP);
-      if (track.clean()) {
-        passes++;
-        over += smallestMargin(track, moonEscape, Worlds.MOON_RANGE) < 0 ? 1 : 0;
-      }
-    }
-    measurements.add(
-        new Measurement(
-            "Slungmånen, infart 450 e/s: andel passager över gränsen redan inne i fältet",
-            passes == 0 ? 0 : (double) over / passes,
-            "",
-            "0, annars bromsar taket under passagen (FX_R04.15, W2); " + passes + " passager",
-            Measurement.Kind.GUIDE,
-            over == 0));
     return new SceneResult(
         "fartak",
-        "Tekniskt prov: det mjuka fartaket (inför W2)",
-        "FX_R04.15 säger att fart över 450 e/s plus den lokala flykthastigheten ska bromsas, men att"
-            + " taket inte får minska farten under en passage. Taket är inte byggt än. Här räknas,"
-            + " längs passager som simuleringen verkligen gör, hur långt farten är från gränsen:"
-            + " dels nära kroppen, där flykthastigheten höjer gränsen, dels i fri rymd, där gränsen"
-            + " är 450 e/s. Negativ marginal betyder att taket skulle bromsa där. Negativ marginal i"
-            + " fri rymd efter en slunga betyder att taket sedan tar tillbaka den delen av vinsten"
-            + " med tidskonstanten 3 s.",
+        "Det mjuka fartaket",
+        "FX_R04.15 som det är byggt i W2 (`docs/adr/0016`): motorn tar skeppet till taket plus den"
+            + " lokala flykthastigheten och inte längre; fart över taket faller i fri rymd"
+            + " tillbaka mot det med tidskonstanten; inne i en kropps räckvidd tas ingenting, så"
+            + " att en passage aldrig bromsas. Fart som en slunga gett över taket får alltså"
+            + " behållas en stund och sjunker sedan.",
         measurements,
         List.of());
   }

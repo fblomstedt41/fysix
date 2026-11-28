@@ -33,6 +33,10 @@ public final class Fixtures {
     v.put("body.restitution", 0.3);
     v.put("body.friction", 0.2);
     v.put("speed.hardCap", 1500.0);
+    v.put("speed.softCap", 450.0);
+    v.put("speed.softCapTime", 3.0);
+    v.put("landing.maxSpeed", 60.0);
+    v.put("landing.maxTilt", 20.0);
     return new TuningSet(1, v);
   }
 

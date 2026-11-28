@@ -18,6 +18,10 @@ public final class Tuning {
   double bodyRestitution;
   double bodyFriction;
   double hardSpeedCap;
+  double softSpeedCap;
+  double softCapSeconds;
+  double landingSpeed;
+  double landingTilt;
 
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
@@ -32,6 +36,10 @@ public final class Tuning {
     bodyRestitution = set.value("body.restitution");
     bodyFriction = set.value("body.friction");
     hardSpeedCap = set.value("speed.hardCap");
+    softSpeedCap = set.value("speed.softCap");
+    softCapSeconds = set.value("speed.softCapTime");
+    landingSpeed = set.value("landing.maxSpeed");
+    landingTilt = StrictMath.toRadians(set.value("landing.maxTilt"));
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -51,7 +59,11 @@ public final class Tuning {
           "wall.friction",
           "body.restitution",
           "body.friction",
-          "speed.hardCap");
+          "speed.hardCap",
+          "speed.softCap",
+          "speed.softCapTime",
+          "landing.maxSpeed",
+          "landing.maxTilt");
 
   /**
    * The names of the values the simulation uses.
@@ -106,6 +118,10 @@ public final class Tuning {
       case "body.restitution" -> bodyRestitution;
       case "body.friction" -> bodyFriction;
       case "speed.hardCap" -> hardSpeedCap;
+      case "speed.softCap" -> softSpeedCap;
+      case "speed.softCapTime" -> softCapSeconds;
+      case "landing.maxSpeed" -> landingSpeed;
+      case "landing.maxTilt" -> StrictMath.toDegrees(landingTilt);
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -125,6 +141,10 @@ public final class Tuning {
       case "body.restitution" -> bodyRestitution = value;
       case "body.friction" -> bodyFriction = value;
       case "speed.hardCap" -> hardSpeedCap = value;
+      case "speed.softCap" -> softSpeedCap = value;
+      case "speed.softCapTime" -> softCapSeconds = value;
+      case "landing.maxSpeed" -> landingSpeed = value;
+      case "landing.maxTilt" -> landingTilt = StrictMath.toRadians(value);
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

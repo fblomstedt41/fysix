@@ -23,14 +23,14 @@ class ContactTest {
   void aShipPressedAgainstAWallAtAnAngleSlidesAlongIt() {
     // Full throttle 45 degrees down into the floor: half the push is along the wall. Friction 0.1
     // takes a tenth of what presses the ship against the wall, so it gains about 127 e/s each
-    // second along the wall.
+    // second along the wall. Three seconds keeps it under the soft speed cap.
     LevelDef level =
         TestWorlds.level(40_000, 2000).box("floor", 0, 0, 40_000, 40).spawn(500, 46, -45).build();
     Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
-    TestWorlds.run(sim, 120 * 5, TestWorlds.thrust());
+    TestWorlds.run(sim, 120 * 3, TestWorlds.thrust());
     ShipState ship = sim.view().ship(0);
     double along = 200 * Math.cos(Math.toRadians(45));
-    assertEquals((along - 0.1 * along) * 5, ship.velocityX(), 1.0);
+    assertEquals((along - 0.1 * along) * 3, ship.velocityX(), 1.0);
     assertEquals(46.0, ship.y(), 1e-6, "it stays on the wall");
   }
 
@@ -228,5 +228,152 @@ class ContactTest {
     }
     assertEquals(List.of(), events, "riding on the moon is not colliding with it");
     assertTrue(worst < 0.05, "the stone left the surface by " + worst);
+  }
+
+  private static int crushed(List<SimEvent> events) {
+    int n = 0;
+    for (SimEvent event : events) {
+      n += event instanceof SimEvent.Crushed ? 1 : 0;
+    }
+    return n;
+  }
+
+  @Test
+  @Krav("FX_R04.28")
+  void anObjectSqueezedAgainstAWallIsMovedAlongItToWhereThereIsRoom() {
+    // A long wall with the moon sweeping past, 2 e from it where it is closest. A ship-sized
+    // object lying against the wall has the whole length of the wall to get away along: it is
+    // pushed along the wall and never run over.
+    double period = 2 * Math.PI * 2000 / 120;
+    TestWorlds.Builder world =
+        TestWorlds.level(12_000, 12_000)
+            .box("wall", 8152, 3000, 8153, 9000)
+            .orbiting("moon", 150, 0, 900, 6000, 6000, 2000, period, -30)
+            .spawn(100, 100, 0);
+    for (int i = 0; i < 9; i++) {
+      world.free("s" + i, 8146, 5600 + i * 100, 0, 0, 6);
+    }
+    Simulation sim = Simulations.create(world.build(), TestWorlds.tuning(), 1);
+    List<SimEvent> events = new java.util.ArrayList<>();
+    double deepest = 0;
+    for (int tick = 0; tick < 120 * 25; tick++) {
+      events.addAll(TestWorlds.coast(sim, 1));
+      for (int i = 0; i < 9; i++) {
+        FreeBodyState stone = sim.view().freeBody(i);
+        double depth =
+            156
+                - Math.hypot(
+                    stone.x() - sim.view().body(0).x(), stone.y() - sim.view().body(0).y());
+        deepest = Math.max(deepest, depth);
+        assertFalse(stone.x() > 8146 + 1e-9, "object " + i + " went into the wall at tick " + tick);
+      }
+    }
+    assertEquals(0, crushed(events), "nothing was run over: " + events);
+    assertTrue(deepest < 0.5, "deepest inside the moon: " + deepest);
+    double moved = 0;
+    for (int i = 0; i < 9; i++) {
+      moved = Math.max(moved, Math.abs(sim.view().freeBody(i).y() - (5600 + i * 100)));
+    }
+    assertTrue(moved > 50, "the moon pushed objects along the wall: " + moved);
+  }
+
+  @Test
+  @Krav("FX_R04.28")
+  void anObjectWithNowhereToGoIsReportedAsCrushedOnceAndStaysOutOfTheWalls() {
+    // A pocket: the wall, with a block on either side of the object. The moon closes the pocket.
+    double period = 2 * Math.PI * 2000 / 120;
+    LevelDef level =
+        TestWorlds.level(12_000, 12_000)
+            .box("wall", 8152, 3000, 8153, 9000)
+            .box("above", 8100, 6010, 8152, 6020)
+            .box("below", 8100, 5980, 8152, 5990)
+            .orbiting("moon", 150, 0, 900, 6000, 6000, 2000, period, -20)
+            .free("caught", 8146, 6000, 0, 0, 6)
+            .spawn(100, 100, 0)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    List<SimEvent> events = new java.util.ArrayList<>();
+    for (int tick = 0; tick < 120 * 25; tick++) {
+      events.addAll(TestWorlds.coast(sim, 1));
+      FreeBodyState stone = sim.view().freeBody(0);
+      assertFalse(stone.x() > 8146 + 1e-9, "into the wall at tick " + tick);
+      assertTrue(
+          stone.y() < 6004 + 1e-9 && stone.y() > 5996 - 1e-9, "into a block at tick " + tick);
+    }
+    assertEquals(1, crushed(events), events.toString());
+    for (SimEvent event : events) {
+      if (event instanceof SimEvent.Crushed crush) {
+        assertEquals("moon", crush.bodyId());
+        assertEquals(SimEvent.Mover.FREE_BODY, crush.mover());
+      }
+    }
+  }
+
+  @Test
+  @Krav("FX_R04.15")
+  void insideABodysRangeTheSoftCapTakesNothingSoAPassageIsNeverBraked() {
+    // A pass close by the giant at 700 e/s where it is fastest: well above the cap of 450. With
+    // the cap far away the path must be exactly the same for as long as the object is in range.
+    TestWorlds.Builder world =
+        TestWorlds.level(40_000, 40_000)
+            .body("giant", 20_000, 20_000, 500, 250, 4000)
+            .free("probe", 20_600, 20_000, 0, 700, 3)
+            .spawn(100, 100, 0);
+    Simulation capped = Simulations.create(world.build(), TestWorlds.tuning(), 1);
+    Simulation free =
+        Simulations.create(world.build(), TestWorlds.tuning().with("speed.softCap", 9000.0), 1);
+    int inRange = 0;
+    while (Math.hypot(free.view().freeBody(0).x() - 20_000, free.view().freeBody(0).y() - 20_000)
+        < 4000) {
+      TestWorlds.coast(capped, 1);
+      TestWorlds.coast(free, 1);
+      assertEquals(free.view().freeBody(0), capped.view().freeBody(0), "tick " + inRange);
+      inRange++;
+    }
+    assertTrue(inRange > 300, "steps in range: " + inRange);
+    double leaving =
+        Math.hypot(capped.view().freeBody(0).velocityX(), capped.view().freeBody(0).velocityY());
+    assertTrue(leaving > 500, "it leaves the range faster than the cap: " + leaving);
+    // Out in open space the excess then falls away.
+    TestWorlds.coast(capped, 120 * 30);
+    assertEquals(
+        450.0,
+        Math.hypot(capped.view().freeBody(0).velocityX(), capped.view().freeBody(0).velocityY()),
+        0.1);
+  }
+
+  @Test
+  @Krav("FX_R04.15")
+  void closeToABodyTheEngineMayTakeTheShipAsFarAboveTheCapAsTheEscapeSpeedThere() {
+    // Skimming the giant's surface the escape speed is over 400 e/s: the engine can push the ship
+    // well past 450 there, though it could not in open space.
+    LevelDef level =
+        TestWorlds.level(40_000, 40_000)
+            .body("giant", 20_000, 20_000, 500, 250, 4000)
+            .spawn(20_000, 20_000 + 520, 0)
+            .build();
+    // The engine is made strong enough to start so close to the giant.
+    Simulation sim =
+        Simulations.create(
+            level,
+            TestWorlds.tuning().with("body.friction", 0.0).with("ship.thrustAccel", 400.0),
+            1);
+    double fastest = 0;
+    for (int tick = 0; tick < 120 * 8; tick++) {
+      ShipState ship = sim.view().ship(0);
+      // Keep the nose along the direction of travel around the giant.
+      float along = (float) (Math.atan2(ship.y() - 20_000, ship.x() - 20_000) - Math.PI / 2);
+      TestWorlds.run(sim, 1, new PlayerInput(0f, 1f, 0, along));
+      ShipState now = sim.view().ship(0);
+      // The engine never takes the ship past the limit where it is. Above the limit only gravity
+      // adds speed: at most 250 e/s² here, for one step.
+      double limit = 450 + sim.view().escapeSpeedAt(ship.x(), ship.y());
+      assertTrue(
+          now.speed() <= Math.max(limit, ship.speed()) + 250.0 / 120 + 1e-6,
+          "tick " + tick + ": from " + ship.speed() + " to " + now.speed() + ", limit " + limit);
+      assertFalse(now.landed());
+      fastest = Math.max(fastest, now.speed());
+    }
+    assertTrue(fastest > 600, "fastest near the giant: " + fastest);
   }
 }

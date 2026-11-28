@@ -32,6 +32,9 @@ final class Mover {
 
   private static final int PUSH_OUT_PASSES = 4;
 
+  /** Left this deep inside a body after every push, an object had no room: it is crushed. */
+  private static final double CRUSH_DEPTH = 0.5;
+
   /**
    * Closing on a surface more slowly than this, in e/s, is not closing on it. Without the limit an
    * object lying against a surface, whose speed toward it is zero but for rounding, would be found
@@ -53,6 +56,36 @@ final class Mover {
   // The earliest contact found by the current search.
   /** The speed the object gained from gravity and thrust in this step. */
   private double forceSpeed;
+
+  // The last surface touched during the step just moved, for landing. NONE when nothing was.
+  static final int NONE = -1;
+
+  /** Index of the body last touched, or NONE. */
+  int touchedBody;
+
+  /** True when the last surface touched was a wall. */
+  boolean touchedWall;
+
+  /** Index of the wall last touched; meaningful when {@code touchedWall}. */
+  int touchedWallIndex;
+
+  /** The surface normal at the last contact, pointing from the surface to the object. */
+  double touchNormalX;
+
+  double touchNormalY;
+
+  /** The fastest the object met a surface during the step, measured across the surface. */
+  double touchSpeed;
+
+  /** Where the object was at the last contact. */
+  double touchX;
+
+  double touchY;
+
+  /**
+   * Index of a body the object is still inside after the step, with no room to get out; or NONE.
+   */
+  int crushedBy;
 
   private double hitTime;
   private double hitNormalX;
@@ -76,6 +109,10 @@ final class Mover {
    */
   void move(double radius, double forceSpeed, ContactListener listener) {
     this.forceSpeed = forceSpeed;
+    touchedBody = NONE;
+    touchedWall = false;
+    touchSpeed = 0;
+    crushedBy = NONE;
     double remaining = SimConstants.TICK_SECONDS;
     double elapsed = 0;
     for (int contact = 0; contact <= MAX_CONTACTS_PER_STEP && remaining > 0; contact++) {
@@ -219,6 +256,14 @@ final class Mover {
       return;
     }
     double impact = -normalSpeed;
+    touchedBody = hitIsBody ? hitIndex : NONE;
+    touchedWall = !hitIsBody;
+    touchedWallIndex = hitIsBody ? touchedWallIndex : walls.wallOf[hitIndex];
+    touchNormalX = hitNormalX;
+    touchNormalY = hitNormalY;
+    touchSpeed = StrictMath.max(touchSpeed, impact);
+    touchX = x;
+    touchY = y;
     boolean resting = impact <= RESTING_FACTOR * forceSpeed;
     double bounceSpeed = resting ? 0 : restitution * impact;
     // Friction takes from the speed along the surface in proportion to how hard the object is
@@ -266,7 +311,15 @@ final class Mover {
         moved |= pushAwayFrom(walls.ax[edge] + ex * u, walls.ay[edge] + ey * u, radius, 0, 0);
       }
       if (!moved) {
-        return;
+        break;
+      }
+    }
+    for (int b = 0; b < bodies.count; b++) {
+      double dx = x - bodies.nextX[b];
+      double dy = y - bodies.nextY[b];
+      double depth = radius + bodies.defs[b].radius() - StrictMath.sqrt(dx * dx + dy * dy);
+      if (depth > CRUSH_DEPTH) {
+        crushedBy = b;
       }
     }
   }
@@ -307,6 +360,40 @@ final class Mover {
     double share = StrictMath.min(1.0, hitTime);
     x += vx * share;
     y += vy * share;
+    if (share < 1.0) {
+      // A wall is in the way. The object goes along the wall instead, to the nearest place where
+      // it touches both the wall and the body: toward where there is room (FX_R04.28).
+      double tangentX = -hitNormalY;
+      double tangentY = hitNormalX;
+      double fromX = x - cx;
+      double fromY = y - cy;
+      double along = fromX * tangentX + fromY * tangentY;
+      double inside = distance * distance - (fromX * fromX + fromY * fromY);
+      if (inside > 0) {
+        // Ahead of the body's centre it goes ahead, behind it behind; dead level it goes the way
+        // the body is moving.
+        double side = along != 0 ? along : bodies.vx[b] * tangentX + bodies.vy[b] * tangentY;
+        double root = StrictMath.sqrt(along * along + inside);
+        double slide = side >= 0 ? -along + root : -along - root;
+        vx = tangentX * slide;
+        vy = tangentY * slide;
+        hitTime = Double.POSITIVE_INFINITY;
+        int m =
+            walls.query(
+                StrictMath.min(x, x + vx) - radius,
+                StrictMath.min(y, y + vy) - radius,
+                StrictMath.max(x, x + vx) + radius,
+                StrictMath.max(y, y + vy) + radius,
+                nearby);
+        for (int i = 0; i < m; i++) {
+          sweepAgainstEdge(nearby[i], radius);
+        }
+        double part = StrictMath.min(1.0, hitTime);
+        x += vx * part;
+        y += vy * part;
+        share += part;
+      }
+    }
     vx = keepVx;
     vy = keepVy;
     double inward = (vx - bodies.vx[b]) * nx + (vy - bodies.vy[b]) * ny;

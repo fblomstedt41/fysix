@@ -36,6 +36,10 @@ final class ClientFixtures {
     v.put("body.restitution", 0.3);
     v.put("body.friction", 0.2);
     v.put("speed.hardCap", 1500.0);
+    v.put("speed.softCap", 450.0);
+    v.put("speed.softCapTime", 3.0);
+    v.put("landing.maxSpeed", 60.0);
+    v.put("landing.maxTilt", 20.0);
     v.put("camera.zoom", 1.0);
     v.put("exhaust.rate", 240.0);
     v.put("exhaust.speed", 220.0);

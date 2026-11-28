@@ -137,7 +137,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R02.12
     text: "Ett landat skepp på en platta ska tankas, lagas och kunna byta utrustning."
     prio: Ska
@@ -347,7 +347,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R04.16
     text: "Motstånd i rymden ska vara noll som förval och kunna anges per bana och per zon, som ett värde per sekund."
     prio: Ska
@@ -383,7 +383,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R04.22
     text: "Sökningen efter möjliga krockar ska använda ett rutnät som också kontrollerar grannrutor."
     prio: Ska
@@ -413,19 +413,19 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R04.27
     text: "Ett landat skepp ska sitta fast på kroppen och följa dess rörelse tills spelaren gasar. Ett test ska visa att ett skepp som står landat på en måne i bana i tio minuter varken tar skada eller rör sig mot ytan."
     prio: Ska
     vag: W2
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R04.28
     text: "Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras."
     prio: Ska
     vag: W2
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R04.29
     text: "Simuleringen ska använda en enda konvention för enheter och koordinater: längd i e, tid i sekunder, vinklar i radianer moturs från x-axeln, y-axeln uppåt. Konventionen ska vara dokumenterad."
     prio: Ska

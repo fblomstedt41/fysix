@@ -94,4 +94,30 @@ public interface WorldView {
    * @return the summed pull of every body in range, in e/s²
    */
   Vec2 gravityAt(double x, double y);
+
+  /**
+   * The escape speed at a point right now: the speed an object needs there to leave the pull of
+   * every body in range. Zero where no body pulls.
+   *
+   * @param x x of the point
+   * @param y y of the point
+   * @return the escape speed, in e/s
+   */
+  double escapeSpeedAt(double x, double y);
+
+  /**
+   * Works out where a ship would go from a given state with the engine off: under gravity only,
+   * with the bodies moving as they will (FX_R04.21). Walls are not considered. Nothing in the world
+   * is changed.
+   *
+   * @param x x of the start
+   * @param y y of the start
+   * @param velocityX velocity to the right at the start, in e/s
+   * @param velocityY velocity upward at the start, in e/s
+   * @param seconds how far ahead to look
+   * @param points how many positions to return, at least 1
+   * @return the expected path; shorter than asked for when it runs into a body
+   */
+  PredictedPath predictPath(
+      double x, double y, double velocityX, double velocityY, double seconds, int points);
 }

@@ -40,9 +40,6 @@ final class Worlds {
   static final double MOON_RANGE = 900;
   static final double MOON_SPEED = 120;
 
-  /** The soft speed limit of chapter 21, above the local escape speed (FX_R04.15, wave W2). */
-  static final double SOFT_CAP = 450;
-
   /** Radius of the measuring probes. */
   static final double PROBE_RADIUS = 3;
 

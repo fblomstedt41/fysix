@@ -30,6 +30,12 @@ final class Bodies {
 
   final double[] vy;
 
+  /**
+   * For each body, the work its pull does on an object falling in from the edge of its range to a
+   * whole number of units from its centre: half the square of the escape speed from there.
+   */
+  private final double[][] fallen;
+
   Bodies(List<BodyDef> bodies) {
     count = bodies.size();
     defs = bodies.toArray(new BodyDef[0]);
@@ -40,6 +46,10 @@ final class Bodies {
     nextY = new double[count];
     vx = new double[count];
     vy = new double[count];
+    fallen = new double[count][];
+    for (int i = 0; i < count; i++) {
+      fallen[i] = fallenTable(defs[i]);
+    }
     for (int i = 0; i < count; i++) {
       parent[i] = -1;
       OrbitDef orbit = defs[i].orbit();
@@ -51,6 +61,57 @@ final class Bodies {
         }
       }
     }
+  }
+
+  private static double[] fallenTable(BodyDef body) {
+    int size = (int) StrictMath.ceil(body.range()) + 1;
+    double[] table = new double[size];
+    double step = 0.25;
+    double sum = 0;
+    double previous = 0;
+    int whole = size - 1;
+    for (double r = size - 1; r >= 0; r -= step) {
+      double pull = pull(body, r);
+      sum += (previous + pull) / 2 * step;
+      previous = pull;
+      if (r <= whole) {
+        table[whole] = sum;
+        whole--;
+      }
+    }
+    return table;
+  }
+
+  /**
+   * The escape speed at a point: the speed an object needs there to leave the pull of every body in
+   * range, the bodies being where they are at the current tick.
+   */
+  double escapeSpeedAt(double px, double py) {
+    double sum = 0;
+    for (int i = 0; i < count; i++) {
+      double dx = x[i] - px;
+      double dy = y[i] - py;
+      double distance = StrictMath.sqrt(dx * dx + dy * dy);
+      double[] table = fallen[i];
+      if (distance < table.length - 1) {
+        int below = (int) distance;
+        double part = distance - below;
+        sum += table[below] * (1 - part) + table[below + 1] * part;
+      }
+    }
+    return StrictMath.sqrt(2 * sum);
+  }
+
+  /** Tells whether any body pulls at a point. */
+  boolean inAnyRange(double px, double py) {
+    for (int i = 0; i < count; i++) {
+      double dx = x[i] - px;
+      double dy = y[i] - py;
+      if (dx * dx + dy * dy < defs[i].range() * defs[i].range()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Computes where every body is at {@code tick} and at {@code tick + 1}. */

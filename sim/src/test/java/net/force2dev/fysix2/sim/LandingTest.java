@@ -1,0 +1,178 @@
+package net.force2dev.fysix2.sim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** Coming down on a surface and staying there (FX_R02.11, FX_R04.26, FX_R04.27). */
+class LandingTest {
+
+  /** The landable planet of chapter 21 with the ship a given height above its top, nose up. */
+  private static Simulation above(double height, double headingDegrees) {
+    LevelDef level =
+        TestWorlds.level(10_000, 10_000)
+            .body("planet", 5000, 5000, 300, 80, 1500)
+            .spawn(5000, 5306 + height, headingDegrees)
+            .build();
+    return Simulations.create(level, TestWorlds.tuning(), 1);
+  }
+
+  private static List<SimEvent.Landed> landings(List<SimEvent> events) {
+    List<SimEvent.Landed> found = new ArrayList<>();
+    for (SimEvent event : events) {
+      if (event instanceof SimEvent.Landed landed) {
+        found.add(landed);
+      }
+    }
+    return found;
+  }
+
+  @Test
+  @Krav("FX_R02.11")
+  void aSlowUprightTouchdownLandsTheShipAndItStaysWhereItTouched() {
+    // Ten units up: it meets the ground at about 40 e/s, under the limit of 60.
+    Simulation sim = above(10, 90);
+    List<SimEvent> events = TestWorlds.coast(sim, 120 * 3);
+    List<SimEvent.Landed> landed = landings(events);
+    assertEquals(1, landed.size(), events.toString());
+    assertEquals("planet", landed.get(0).surfaceId());
+    assertEquals(SimEvent.Surface.BODY, landed.get(0).surface());
+    assertTrue(landed.get(0).speed() > 30 && landed.get(0).speed() < 60, landed.toString());
+    ShipState ship = sim.view().ship(0);
+    assertTrue(ship.landed());
+    assertEquals(5306.0, ship.y(), 1e-9, "it sits on the surface");
+    assertEquals(0.0, ship.speed(), 0.0);
+    assertEquals(List.of(), TestWorlds.coast(sim, 120 * 60), "and nothing more happens");
+  }
+
+  @Test
+  @Krav("FX_R02.11")
+  void aHardTouchdownBouncesInsteadOfLanding() {
+    // A hundred units up: about 126 e/s at the ground, twice the limit.
+    Simulation sim = above(100, 90);
+    List<SimEvent> events = new ArrayList<>();
+    while (events.isEmpty() && sim.tick() < 600) {
+      events.addAll(TestWorlds.coast(sim, 1));
+    }
+    assertEquals(1, events.size(), events.toString());
+    SimEvent.Collided hit = (SimEvent.Collided) events.get(0);
+    assertTrue(hit.impactSpeed() > 90, "impact speed " + hit.impactSpeed());
+    assertFalse(sim.view().ship(0).landed());
+    assertTrue(sim.view().ship(0).velocityY() > 20, "it bounced: " + sim.view().ship(0));
+    // The bounce is slower than the limit, so the next touchdown is a landing.
+    List<SimEvent> later = TestWorlds.coast(sim, 120 * 20);
+    assertEquals(1, landings(later).size(), later.toString());
+    assertTrue(sim.view().ship(0).landed());
+  }
+
+  @Test
+  @Krav("FX_R02.11")
+  void aShipLeaningMoreThanTwentyDegreesFromTheSurfaceDoesNotLand() {
+    Simulation leaning = above(5, 90 - 25);
+    TestWorlds.coast(leaning, 120 * 5);
+    assertFalse(leaning.view().ship(0).landed(), "25 degrees off the normal");
+    Simulation within = above(5, 90 - 15);
+    TestWorlds.coast(within, 120 * 5);
+    assertTrue(within.view().ship(0).landed(), "15 degrees off the normal");
+    // A ship on its side rights itself with the steering and then lands.
+    TestWorlds.run(leaning, 120, new PlayerInput(0f, 0f, 0, (float) (Math.PI / 2)));
+    assertTrue(leaning.view().ship(0).landed());
+  }
+
+  @Test
+  @Krav("FX_R04.27")
+  void aLandedShipStaysUntilTheEngineIsUsedAndThenLifts() {
+    Simulation sim = above(0, 90);
+    TestWorlds.coast(sim, 10);
+    assertTrue(sim.view().ship(0).landed(), "standing on the surface at the start is landed");
+    // Turning does not let go.
+    TestWorlds.run(sim, 60, TestWorlds.turn(1f));
+    assertTrue(sim.view().ship(0).landed());
+    TestWorlds.run(sim, 120, new PlayerInput(0f, 0f, 0, (float) (Math.PI / 2)));
+    TestWorlds.run(sim, 60, TestWorlds.thrust());
+    ShipState ship = sim.view().ship(0);
+    assertFalse(ship.landed());
+    // Half a second at 200 e/s² upward against a pull of 80 that weakens with height.
+    assertTrue(ship.velocityY() > 59 && ship.velocityY() < 66, "speed up: " + ship.velocityY());
+    assertTrue(ship.y() > 5306 + 10);
+  }
+
+  @Test
+  @Krav({"FX_R04.27", "FX_R04.26"})
+  void aShipLandedOnAMoonInOrbitRidesAlongForTenMinutesWithoutMovingOnIt() {
+    // The moon of chapter 21: radius 150, moving at 120 e/s. The ship starts at rest on the
+    // moon's outer side, nose out, and the moon's surface slides past it at 120 e/s. Friction
+    // carries it along until it lies still on the surface; the landing is then measured against
+    // the moon's own motion, not against the world.
+    double period = 2 * Math.PI * 1600 / 120;
+    LevelDef level =
+        TestWorlds.level(12_000, 12_000)
+            .orbiting("moon", 150, 200, 900, 6000, 6000, 1600, period, 0)
+            .spawn(7600 + 156, 6000, 0)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    List<SimEvent> first = TestWorlds.coast(sim, 120);
+    assertEquals(1, landings(first).size(), first.toString());
+    assertTrue(landings(first).get(0).speed() < 60, "measured against the moon, not the world");
+    BodyState moon = sim.view().body(0);
+    ShipState ship = sim.view().ship(0);
+    double restX = ship.x() - moon.x();
+    double restY = ship.y() - moon.y();
+    assertEquals(156.0, Math.hypot(restX, restY), 1e-9);
+    List<SimEvent> events = new ArrayList<>();
+    for (int tick = 0; tick < 120 * 600; tick++) {
+      events.addAll(TestWorlds.coast(sim, 1));
+      moon = sim.view().body(0);
+      ship = sim.view().ship(0);
+      assertEquals(restX, ship.x() - moon.x(), 1e-9, "tick " + tick);
+      assertEquals(restY, ship.y() - moon.y(), 1e-9, "tick " + tick);
+    }
+    assertEquals(List.of(), events, "ten minutes without a single event");
+    assertTrue(ship.landed());
+    assertEquals(120.0, ship.speed(), 0.01, "it has the moon's speed");
+    // The moon has gone more than five times around and the ship with it.
+    assertTrue(Math.hypot(ship.x() - 7756, ship.y() - 6000) > 100);
+  }
+
+  @Test
+  @Krav("FX_R02.11")
+  void aShipCanLandOnAWallToo() {
+    // A floor, and a pull toward it from a body far below.
+    LevelDef level =
+        TestWorlds.level(4000, 6000)
+            .box("floor", 0, 3000, 4000, 3040)
+            .body("below", 2000, 1000, 300, 80, 3000)
+            .spawn(2000, 3056, 90)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    List<SimEvent> events = TestWorlds.coast(sim, 120 * 5);
+    List<SimEvent.Landed> landed = landings(events);
+    assertEquals(1, landed.size(), events.toString());
+    assertEquals(SimEvent.Surface.WALL, landed.get(0).surface());
+    assertEquals("floor", landed.get(0).surfaceId());
+    assertEquals(3046.0, sim.view().ship(0).y(), 1e-9);
+    assertEquals(List.of(), TestWorlds.coast(sim, 120 * 30));
+  }
+
+  @Test
+  @Krav("FX_R02.11")
+  void aShipUsingItsEngineDoesNotLand() {
+    // Thrusting straight down into the planet: pressed against it, but not landed.
+    Simulation sim = above(0, -90);
+    TestWorlds.run(sim, 240, TestWorlds.thrust());
+    assertFalse(sim.view().ship(0).landed());
+    assertEquals(5306.0, sim.view().ship(0).y(), 1e-6);
+  }
+}

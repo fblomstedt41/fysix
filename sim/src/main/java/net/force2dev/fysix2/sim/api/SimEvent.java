@@ -8,7 +8,7 @@ package net.force2dev.fysix2.sim.api;
  * (FX_R18.19). The set of events is closed: every event is one of the records below. New records
  * may be added; existing ones do not change meaning.
  */
-public sealed interface SimEvent permits SimEvent.Collided {
+public sealed interface SimEvent permits SimEvent.Collided, SimEvent.Landed, SimEvent.Crushed {
 
   /**
    * The step in which the event happened.
@@ -56,4 +56,29 @@ public sealed interface SimEvent permits SimEvent.Collided {
       double y,
       double impactSpeed)
       implements SimEvent {}
+
+  /**
+   * A ship came down softly and upright enough to stay where it touched (FX_R02.11). It then sits
+   * on the surface and follows it until the engine is used.
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param surface what kind of thing it landed on
+   * @param surfaceId the id of the wall or body
+   * @param speed speed toward the surface at touchdown, measured against the surface's own motion,
+   *     in e/s
+   */
+  record Landed(long tick, int slot, Surface surface, String surfaceId, double speed)
+      implements SimEvent {}
+
+  /**
+   * A ship or loose object was caught between a moving body and a wall with no room to get out of
+   * the way, and is now inside the body (FX_R04.28). Reported once, in the step where it begins.
+   *
+   * @param tick the step in which it happened
+   * @param mover what kind of object was caught
+   * @param moverIndex the ship's slot or the free body's index
+   * @param bodyId the id of the body that ran over it
+   */
+  record Crushed(long tick, Mover mover, int moverIndex, String bodyId) implements SimEvent {}
 }

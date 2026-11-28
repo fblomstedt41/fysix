@@ -29,6 +29,9 @@ final class Track {
   double exitDirectionDegrees = Double.NaN;
   double entryDirectionDegrees = Double.NaN;
 
+  /** For a pass of the moon: how far behind its centre the probe was aimed. */
+  double offset = Double.NaN;
+
   /** A pass counts when the probe went in, came out again and touched nothing. */
   boolean clean() {
     return completed && !collided;
