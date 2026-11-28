@@ -32,7 +32,7 @@ final class PipelineDemo extends ApplicationAdapter {
     }
     width = newWidth;
     height = newHeight;
-    pipeline = RenderPipeline.standard(width, height, new ProbeScene(), 0.6f);
+    pipeline = RenderPipeline.standard(width, height, new ProbeScene());
   }
 
   @Override

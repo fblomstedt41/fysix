@@ -63,7 +63,7 @@ class ArchitectureTest {
   void gameModulesShowOnlyTheirApi() {
     for (String root : GAME_MODULES) {
       ArchitectureRules.onlyApiAndInternalPackages(root).check(production);
-      ArchitectureRules.internalsStayInside(root, ROOT).allowEmptyShould(true).check(production);
+      ArchitectureRules.internalsStayInside(root, ROOT).check(production);
     }
   }
 
@@ -89,7 +89,9 @@ class ArchitectureTest {
         "callsCurrentTimeMillis",
         "referencesNanoTime",
         "usesDate",
-        "usesInstant");
+        "usesInstant",
+        "usesGregorianCalendar",
+        "readsFileTime");
   }
 
   @Test
@@ -106,7 +108,9 @@ class ArchitectureTest {
         ArchitectureRules.seededRandomOnly(PLANTED + ".sim"),
         "usesRandom",
         "usesUnseededSplittableRandom",
-        "usesShuffleWithoutRandom");
+        "usesShuffleWithoutRandom",
+        "usesDefaultGenerator",
+        "usesRandomUuid");
   }
 
   @Test
@@ -117,14 +121,20 @@ class ArchitectureTest {
         "usesHashMap",
         "usesSetOf",
         "usesMapOf",
-        "usesCollectorsToSet");
+        "usesCollectorsToSet",
+        "usesProperties",
+        "usesIdentityHashCode");
   }
 
   @Test
   @Krav("FX_R04.03")
   void threadRuleCatchesEveryPlantedViolation() {
     assertReportsEach(
-        ArchitectureRules.singleThreaded(PLANTED + ".sim"), "usesThread", "usesConcurrentMap");
+        ArchitectureRules.singleThreaded(PLANTED + ".sim"),
+        "usesThread",
+        "usesConcurrentMap",
+        "usesParallelStream",
+        "usesParallelSort");
   }
 
   @Test

@@ -108,19 +108,22 @@ public final class RenderPipeline implements Disposable {
     ui.paint(targetWidth, targetHeight);
   }
 
+  /** Glow of the standard chain. Becomes a tuning value in a data file with the W9 glow. */
+  public static final float STANDARD_GLOW = 0.6f;
+
   /**
    * The chain the program uses: world, distortion, glow. Tests render through this same chain.
    *
    * @param width width of the off-screen targets in pixels
    * @param height height of the off-screen targets in pixels
    * @param world draws the world
-   * @param glow how much glow is added, 0 for none
    * @return the pipeline; the caller disposes it
    */
-  public static RenderPipeline standard(
-      int width, int height, WorldStage.Painter world, float glow) {
+  public static RenderPipeline standard(int width, int height, WorldStage.Painter world) {
     return new RenderPipeline(
-        width, height, List.of(new WorldStage(world), new DistortionStage(), new GlowStage(glow)));
+        width,
+        height,
+        List.of(new WorldStage(world), new DistortionStage(), new GlowStage(STANDARD_GLOW)));
   }
 
   /**

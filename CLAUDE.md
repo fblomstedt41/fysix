@@ -4,7 +4,7 @@ Det här repot byggs i vågor enligt `docs/genomforandeplan.md`, mot kraven i `d
 
 ## Tre regler som inte bryts
 
-1. **Inget är klart utan bevis.** Sätt aldrig ett krav till `klar` utan ett test märkt `@Krav("FX_R…")` som visar hela kravet, eller en mänsklig kontroll som en person har skrivit under i dokumentet som `manuell:` pekar på. Det du själv har kört men som väntar på underskrift har status `pågår`. **En rad "godkänt av …" är beställarens ord.** Den skrivs av beställaren, eller förs in av dig först när beställaren uttryckligen har godkänt just den saken; ange då i dokumentet var och när beskedet gavs och återge beställarens egna ord. Tolka aldrig tystnad, ett allmänt "fortsätt" eller ditt eget omdöme som ett godkännande. Märk bara ett test med krav som det visar en del av; märk aldrig i förväg. Skriv aldrig i README eller en rapport att något fungerar om det inte är visat.
+1. **Inget är klart utan bevis.** Sätt aldrig ett krav till `klar` utan ett test märkt `@Krav("FX_R…")` som visar hela kravet, eller en mänsklig kontroll som en person har skrivit under i dokumentet som `manuell:` pekar på. Det du själv har kört men som väntar på underskrift har status `pågår`. **En rad "godkänt av …" är beställarens ord.** Den skrivs av beställaren, eller förs in av dig först när beställaren uttryckligen har godkänt just den saken. Då gäller (`docs/adr/0009`): återge frågan och svaret ordagrant; för inte in mer än svaret täcker, och skriv obekräftade punkter som obekräftade; skriv "utan egen kontroll" när beställaren godtar något på din redovisning; berätta för beställaren att det är infört och var. Tolka aldrig tystnad, ett allmänt "fortsätt" eller ditt eget omdöme som ett godkännande. **Den här regeln ändrar du aldrig utan beställarens besked.** Märk bara ett test med krav som det visar en del av; märk aldrig i förväg. Skriv aldrig i README eller en rapport att något fungerar om det inte är visat.
 2. **Varje commit är testad.** Krokarna kör `./gradlew quick`. Hoppa aldrig över dem (`--no-verify` är spärrat). Fallerar kroken: rätta orsaken.
 3. **Det du inte kan verifiera säger du.** Du kan inte höra ljud, känna styrningen eller avgöra om spelet är roligt. Skriv det i rapporten och lämna det till den mänskliga kontrollen.
 
@@ -32,10 +32,10 @@ Typer: `feat fix docs test refactor perf build chore golden`. Skriv `Krav: inga`
 
 - **Logik i rena moduler** (`format`, `sim`, och senare `ai`, `session`, `client-core`, `editor-core`). De har inte libGDX på klassvägen.
 - **`client-gdx` är tunna adaptrar.** Om du skriver ett `if` som handlar om spelregler där, hör det hemma i en ren modul.
-- **Simuleringen (`sim`) och `format`** får inte läsa klockan, använda `Math` (använd `StrictMath`), `Random`, `HashMap`, `HashSet`, `Set.of`, `Map.of`, trådar eller statiska fält som inte är `final` (använd `SplittableRandom` med frö, `LinkedHashMap`, `List.of`). `archtest` stoppar det.
+- **Simuleringen (`sim`) och `format`** får inte läsa klockan, använda `Math` (använd `StrictMath`), `Random`, `HashMap`, `HashSet`, `Set.of`, `Map.of`, parallella strömmar, trådar eller statiska fält som inte är `final` (använd `SplittableRandom` med frö, `LinkedHashMap`, `List.of`). `archtest` stoppar det mesta; hela listan står i `ArchitectureRules`.
 - **Enda vägen in i simuleringen** är `Simulation.step(TickInput, …)`; enda vägen ut är händelserna och `WorldView`.
 - **Publikt i `api`-paketet**, allt annat i `internal`. Varje publik typ och metod i `api` har Javadoc.
-- **Inget i förväg.** Lägg inte in kod, uppgifter eller beroenden som inget använder än.
+- **Inget i förväg.** Lägg inte in hjälpklasser, uppgifter eller beroenden som inget använder än. Överenskomna gränssnitt som nästa våg ska fylla är undantagna.
 - **Avstämningsvärden i datafiler**, aldrig som tal i koden.
 - **Enheter:** e, sekunder, radianer moturs från x-axeln, y uppåt (`docs/adr/0004-enheter-och-koordinater.md`).
 
@@ -45,6 +45,7 @@ Typer: `feat fix docs test refactor perf build chore golden`. Skriv `Krav: inga`
 |---|---|
 | Ett `api`-paket eller ett filformat | En beslutsnotering i `docs/adr/` (kroken kräver det), och `docs/arkitektur/granssnitt.md` |
 | En moduls ansvar eller beroenden | `docs/arkitektur/moduler.md`, och tabellen `allowedModuleDependencies` i rotens `build.gradle.kts` |
+| En ny spelmodul | Lägg den i `archtest`:s byggfil och i dess regler, så att `internal` och determinismen vaktas |
 | Ett krav eller ett test med `@Krav` | `./gradlew kravGenerate` |
 | Ett filformats version | Versionsbyte (`Migration`) och en exempelfil i gamla versionen |
 | En referensbild eller annan referensfil | Egen commit av typen `golden`, efter att `bildgranskare` godkänt |

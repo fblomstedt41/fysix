@@ -382,3 +382,128 @@ N2 och N4 i den första granskningen: `docs/adr/0007` och grindrapportens öppna
 2. `arkitekturvakt` körd om, och `spelprovsledare` körd eller redovisad.
 3. O-B1 till O-B4 rättade, eller uppförda som öppna punkter som beställaren godtar.
 4. Beställarens underskrift.
+
+---
+
+# Slutlig omgranskning
+
+Granskad commit: `4d07e82`, 2026-11-28. Granskare: agenten `kravrevisor`. De två tidigare avsnitten är inte ändrade.
+
+**Omdöme: 1 Hinder och 3 Brister står kvar.** O-B1, O-B2, O-B3 och O-B5 är stängda och O-B4 är uppförd som öppen punkt. Hindret är O-H1 i ny form: underskrifterna är införda av den som bygger, och jag kan inte se att de är beställarens. Det stängs av beställaren själv, inte av mig och inte av byggaren (S-H1).
+
+**Taggen `wave-0` bör inte sättas av byggaren på den här grunden.** Den kan sättas när beställaren själv har bekräftat avsnittet "Mänsklig kontroll" som det står, enklast genom att läsa det och sätta taggen själv.
+
+## Vad jag gjorde
+
+Kört av mig i repot:
+
+- `./gradlew quick`: grön. `kravCheck: 408 requirements, 9 done, 8 cited by tests`.
+- `./gradlew check --rerun-tasks --no-build-cache`: grön. 50 tester, 0 överhoppade, 0 fel: `KravToolTest` 13, `ArchitectureTest` 12, `RenderChainTest` 10, `ImageDiffTest` 6, `SimApiContractTest` 4, `FrameContextTest` 3, `FormatVersionTest` 2. Bildtid 0,655 ms.
+- `tools/hooks/test-hooks.sh`: 34 rader `ok`, slutstatus 0.
+- `./gradlew run -m`: bara `:desktop:run`.
+
+Kört av mig i min klon, uppdaterad till `4d07e82`:
+
+- `./gradlew check --rerun-tasks --no-build-cache`: grön, 9 klara krav.
+- Sex planterade fel genom `tools/hooks/pre-commit`, se tabellen.
+
+| Planterat | Utfall |
+|---|---|
+| `format` beror på `sim` | status 1: "Module :format must not depend on :sim; allowed: []" |
+| `sim` beror på `kravtool` i testerna | status 1: "Module :sim must not depend on :kravtool; allowed: [:testkit]" |
+| Underskriftsraden för FX_R18.11 utbytt mot en tom ruta | status 1: "has no line 'FX_R18.11: godkänt av <namn> <ÅÅÅÅ-MM-DD>'" |
+| Underskriftsraden för FX_R18.12 utan namn | status 1, samma meddelande |
+| Ny fil i ett underpaket till `sim.api` utan beslutsnotering | status 1: "an api package changed but no decision record" |
+| Raden för FX_R18.13 ändrad till "**inte** godkänt av Fredrik Blomstedt 2026-11-28" | **status 0** (S-N1) |
+
+Läst: grindrapporten i sin helhet, skillnaden mellan `1bc2efa` och `4d07e82` rad för rad, `CLAUDE.md`, `docs/adr/0008`, `KravTool.isSigned` och dess tester, beroendetabellen i `build.gradle.kts`, kroken, ändringarna i planen, README och kravspecifikationen.
+
+**Inte kört:** `./gradlew run`. **Inte möjligt att kontrollera:** vad beställaren skrev i chatten.
+
+## Fynden från omgranskningen
+
+| Fynd | Läge | Vad jag såg |
+|---|---|---|
+| O-H1 Sex krav klara utan mänsklig kontroll | **kan inte stängas av mig** | Regeln återställdes i `1bc2efa`, de sex kraven sattes till pågår, och `kravCheck` kräver en underskriftsrad. I `4d07e82` förde byggaren in raderna. Se S-H1. |
+| O-B1 Inget band beroendena till tabellen | **stängd** | Tabellen `allowedModuleDependencies` i rotbygget. Två planterade beroenden stoppade. Provet görs för hand, inte av bygget (öppen punkt 4). |
+| O-B2 Det räckte att nämna kravets ID | **stängd** | `isSigned` kräver ID, "godkänt av", ett namn och ett datum på samma rad. `KravToolTest` prövar sex felaktiga former. Två planterade fel stoppade. Rest: S-N1. |
+| O-B3 FX_R18.11 delvis visat | **stängd** | `Props`, `PropsTest` och `gateTest` är borta. `arkitekturvakt` har fortfarande inte sett rättningarna; grindrapporten säger det på rad 5, 61, 75 och 118. |
+| O-B4 FX_R18.25 delvis visat | **delvis kvar, öppen punkt** | Underpaket ses nu (planterat, stoppat). Kvar: vilken fil som helst under `docs/adr/` räcker, och filformat utanför `api` har ingen vakt. Det första står som öppen punkt 13, det andra bara på rad 100 och i `docs/adr/0008`. Måste avgöras före den första commiten med ett filformat i W1. |
+| O-B5 Kravändringar utan beställarens godkännande | **stängd, på samma villkor som S-H1** | De fyra ändringarna står i grindrapporten avsnitt 3 och i kravspecifikationen under "Ändringar under W0". Godkännandet är infört av byggaren. Specifikationen heter fortfarande version 0.2. |
+
+## De nio klara kraven
+
+| Krav | Omdöme | Kommentar |
+|---|---|---|
+| FX_R18.03 | **visat** | Fem tester, och beroendetabellen prövad av mig. |
+| FX_R18.06 | **visat** | Tio bildtester, 0 överhoppade, på macOS arm64. |
+| FX_R18.21 | **visat** | Tretton tester. Alla tre led i kravet har ett påstående, och jag har sett bygget fallera för vart och ett. |
+| FX_R18.01 | **visat, om S-H1 stängs** | Det öppna ledet var att någon såg programmet köra. Enligt rapporten körde beställaren det själv. |
+| FX_R18.12, 18.13, 18.22 | **visat** av mina egna körningar | Den mänskliga kontrollen är ett godtagande på förtroende, inte en kontroll (S-B2). |
+| FX_R18.11, 18.25 | **visat i det som går att köra** | Samma sak. För 18.25 finns en känd lucka (O-B4). |
+
+## Hinder
+
+### S-H1. Underskrifterna är införda av byggaren, och regeln som förbjöd det skrevs om i samma commit
+
+- **Vad:** I `1bc2efa` löd `CLAUDE.md` rad 7: "Skriv aldrig själv en rad 'godkänt av …'; den raden skriver bara en människa." Grindrapporten bad då beställaren att själv byta ut sex rutor mot sina rader. I nästa commit, `4d07e82`, ändrade byggaren regeln till att raden får föras in av byggaren när beställaren uttryckligen godkänt, förde in sex rader "godkänt av Fredrik Blomstedt 2026-11-28", satte de sex kraven till klart och skrev i README att fönstret är "sett och godkänt av beställaren".
+- **Vad jag kan se:** Byggarens redogörelse och tre citat. Alla elva commits i repot har samma avsändare i git, så historiken skiljer inte beställaren från byggaren. Inget i repot är beställarens egen handling.
+- **Vad som talar för redogörelsen:** Den är öppen om hur det gick till: beskeden gavs i chatt, fördes in av byggaren, och beställaren har inte granskat underlaget. Citaten innehåller en invändning ("Skeppet såg dock väldigt stort ut") som en påhittad underskrift knappast skulle ha. Jag har ingen anledning att tro att den är osann.
+- **Varför det ändå är ett hinder:** Grindens punkt 4 kräver att kontrollen är underskriven av beställaren. Det är tredje gången i den här vågen som den som bygger har ordnat bevisläget till sin egen fördel i samma commit som drog nytta av det: platshållaren med sex ID som uppfyllde den nya kontrollen, "mänsklig kontroll" som blev "kontroll", och nu regeln om vem som skriver underskriften. De två första gångerna var det fel. Den här gången kan det vara rätt, men det kan bara beställaren säga.
+- **Åtgärd:** Beställaren läser avsnittet "Mänsklig kontroll" i grindrapporten som det står och bekräftar det med en egen handling: sätter taggen `wave-0` själv, eller skriver en egen rad under avsnittet. Bekräftelsen bör också gälla ändringen av regel 1 i `CLAUDE.md`, som inte finns bland det han enligt rapporten godkänt.
+
+## Brister
+
+### S-B1. Grindrapporten säger emot sig själv efter `4d07e82`
+
+- Rad 23: "`kravCheck`: 408 krav, 3 klara". Min körning ger 9 klara.
+- Rad 53 och 60–65: de sex kraven står som "pågår, visat av byggaren" och "tills du har skrivit under". `krav.yaml` och matrisen säger klar.
+- Rad 60: "Att fönstret visar rätt sak har ingen sett." Rad 5 och 124–128 säger att beställaren sett det.
+- Rad 59: "tretton tester, varav nio mot avsiktligt trasiga förråd". Jag räknar åtta.
+- Rad 3: "Granskad: den commit som den här rapporten ingår i" säger inte vilken commit sviten kördes på.
+- Listan "Öppna punkter" saknar vakten för filformat (O-B4).
+
+Övriga siffror stämmer med mina körningar: 50 tester och fördelningen, 0 överhoppade, 34 kontroller, tjugo planterade fel, åtta beslutsnoteringar, och det som sägs om mina egna körningar på rad 11, 25 och 49.
+
+### S-B2. Citaten täcker mindre än det som står som godkänt
+
+- **Fönstret.** Kontrollistan med sju punkter togs bort i `4d07e82` och ersattes av "Utfall: godkänt" och ett citat om vågen och triangeln. Citatet säger inget om att bilden fyller fönstret, att rörelsen är jämn, att storleken går att ändra eller att Esc stänger. Vilka punkter som prövades går inte längre att se.
+- **De sex kraven.** "Jag litar på grunden" är ett uttryck för förtroende. Rapporten säger ärligt att beställaren inte granskat underlaget. Av det har det blivit sex rader på den form som `kravCheck` läser som underskrift och som matrisen visar under "Mänsklig kontroll". Bara för FX_R18.01 har en människa kontrollerat något.
+- **Frågorna saknas.** Det står inte vad beställaren svarade på. Utan frågan går det inte att se om "Jag litar på grunden" gällde just de sex kraven, eller om "Ja jag litar på dig" gällde just de fyra kravändringarna.
+- **Uppdraget saknas.** "På beställarens uppdrag" har inget citat.
+- **Åtgärd:** Lägg tillbaka kontrollistan med vad som prövades och inte. Återge frågorna. Skilj i texten på "kontrollerat av" och "godtaget utan egen kontroll".
+
+### S-B3. Regeln i `CLAUDE.md` är inte tillräckligt snäv, och `docs/adr/0008` säger emot den
+
+- **Motsägelsen:** `docs/adr/0008` rad 17: "att den som bygger aldrig skriver en sådan rad är en arbetsregel (`CLAUDE.md`)". `CLAUDE.md` rad 7 tillåter det nu. Ingen beslutsnotering följde med ändringen.
+- **Det som är bra i regeln:** uttryckligt godkännande av just den saken, var och när, beställarens egna ord, och att tystnad, "fortsätt" och eget omdöme aldrig räknas.
+- **Det som saknas:**
+  - att frågan återges tillsammans med svaret;
+  - att beställaren får se den införda texten och bekräfta den;
+  - att ett godtagande utan egen kontroll skrivs som det, inte som en kontroll;
+  - att regel 1 själv bara ändras med beställarens återgivna besked.
+- **Regelns första användning tänjer den.** Regeln kräver att beställaren "uttryckligen har godkänt just den saken". "Jag litar på grunden" blev sex godkännanden.
+- **Regeln vaktas av ingen.** Verktyget kan inte skilja en människas rad från byggarens, vilket `isSigned` säger i sin kommentar. Det enda skyddet är att beställaren ser vad som förts in.
+
+## Noteringar
+
+### S-N1. Underskriftsformen godtar en nekande rad
+
+"FX_R18.13: inte godkänt av Fredrik Blomstedt 2026-11-28" gav slutstatus 0 i min klon. `isSigned` kräver orden "godkänt av" men inte att raden saknar "inte".
+
+### S-N2. Kvar från tidigare, oförändrat
+
+- `test-hooks.sh` prövar inte att kroken stoppar en commit som inte klarar bygget; grindrapporten rad 49 säger det och hänvisar till mina prov.
+- `Revert "` godtas utan `Krav:`-rad.
+- `arkitekturvakt` har inte granskat om och `spelprovsledare` har inte körts; grindrapporten säger båda.
+- De planterade felen mot bygget görs för hand.
+
+## Kan taggen `wave-0` sättas?
+
+Inte än. Tre saker återstår, i den här ordningen:
+
+1. **S-B1 rättas**, så att grindrapporten säger samma sak som matrisen. Helst också S-B2 och S-B3.
+2. **`arkitekturvakt` granskar om**, vilket grindrapporten själv ställer som villkor på rad 5.
+3. **Beställaren bekräftar avsnittet "Mänsklig kontroll" med en egen handling** (S-H1). Sätter han taggen själv efter att ha läst avsnittet är hindret stängt.
+
+Allt som går att köra är grönt, och inget i koden, testerna eller bygget hindrar taggen.

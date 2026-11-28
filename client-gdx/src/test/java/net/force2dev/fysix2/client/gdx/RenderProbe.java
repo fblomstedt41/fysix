@@ -103,7 +103,7 @@ public final class RenderProbe extends ApplicationAdapter {
     save("world.png", calm, List.of(new WorldStage(new ProbeScene())));
     save("norings.png", calm, List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
     save("distorted.png", wave, List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
-    RenderPipeline standard = RenderPipeline.standard(WIDTH, HEIGHT, new ProbeScene(), 0.6f);
+    RenderPipeline standard = RenderPipeline.standard(WIDTH, HEIGHT, new ProbeScene());
     try {
       standard.render(wave);
       write("chain.png", standard.readPixels());
@@ -187,7 +187,7 @@ public final class RenderProbe extends ApplicationAdapter {
       rings.add(new Ring(width * (i + 1) / 9f, height / 2f, 120f + 40f * i, 24f, 16f));
     }
     FrameContext context = new FrameContext(width, height, rings);
-    RenderPipeline pipeline = RenderPipeline.standard(width, height, new ProbeScene(), 0.6f);
+    RenderPipeline pipeline = RenderPipeline.standard(width, height, new ProbeScene());
     try {
       for (int i = 0; i < 10; i++) {
         pipeline.render(context);

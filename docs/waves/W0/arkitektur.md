@@ -263,3 +263,114 @@ Ingen regel är avstängd i smyg, och koden har inga `@SuppressWarnings`. Det h�
 - `docs/genomforandeplan.md` rad 15 och 197 säger att W0 är klar. `docs/waves/W0/grindrapport.md` säger att vågen pågår, och tre Ska-krav i W0 har status pågår.
 - Fyra krav (FX_R18.01, 18.12, 18.13, 18.22) är klara med hänvisning till en mänsklig kontroll i grindrapporten, som i dag är tre rader utan någon kontroll.
 - FX_R18.01 kräver ett kommando som ger ett körbart paket. `README.md` nämner inget sådant, och planen lägger paketering i W9. Läst i `desktop/build.gradle.kts`, inte kört: `application`-pluginens paket får inte med `assets/`, och startflaggan för macOS sätts bara på `run` (rad 17–22). Antaget: paketet startar därför inte utanför repot.
+
+## Omgranskning
+
+Datum: 2026-11-28. Granskad commit: `4d07e82` (sju commits efter `baaa757`). Texten ovan är oförändrad.
+
+**Omdöme: 0 Hinder. Fem av sju Brister är stängda, två är delvis kvar (B2, B3). Inget står i vägen för taggen `wave-0` från min sida, om resten av B2 förs upp som öppen punkt.**
+
+### Vad jag kontrollerade
+
+Kört:
+
+- `./gradlew quick`: godkänd, 40 snabba tester. `./gradlew check`: godkänd.
+- `./gradlew :client-gdx:renderTest --rerun-tasks`, eftersom `check` annars återanvände en tidigare körning: ritprovet kördes på nytt och alla tio bildtester gick igenom. Bildtid 0,64 ms. Jag har tittat på `screen.png`: rutnätet böjs runt vågen och gränssnittsmarkören ligger rak mitt på vågfronten.
+- `tools/hooks/test-hooks.sh`: 34 kontroller godkända, däribland att kroken vägrar ett ändrat `api`-paket utan beslutsnotering.
+- 64 små klasser utanför repot mot de byggda reglerna i `archtest`, som förra gången: de 30 gamla och 34 nya.
+- Sex prov av bygget med tillfälliga init-skript: beroenden som tabellen inte tillåter, libGDX på `:sim`, ett beroende som fil, och ett beroende som läggs till sent.
+
+Läst: alla ändrade filer i `archtest`, `build-logic`, rotbygget, `client-gdx`, `desktop` och krokarna, beslutsnoteringarna 0007 och 0008, `docs/arkitektur/`, grindrapporten och ändringarna i `CLAUDE.md`.
+
+Inte prövat: att rotbygget stoppar en modul utan angivet slag. Det går inte att prova utan att ändra en fil; jag har läst koden (`build.gradle.kts` rad 62–66) och grindrapporten säger att det är planterat för hand.
+
+### Bristerna
+
+| Brist | Läge | Underlag |
+|---|---|---|
+| B1 Planterade fel | **Stängd** | `assertReportsEach` kräver varje planterat fel med namn (`ArchitectureTest.java` rad 74–81). Kontrollerat: en regel mot en tom import fallerar nu. Tjugo planterade fel, räknade. Se O4 om en kvarleva. |
+| B2 Determinismreglerna | **Delvis kvar** | Det som är lätt att skriva av misstag är stängt. En mindre grupp går fortfarande igenom, se nedan. |
+| B3 `internal`-regeln | **Delvis kvar**, förd som öppen punkt 6 | Regeln om `api` och `internal` finns och har ett planterat fel. Att klientmodulerna inte syns är kvar, se nedan. |
+| B4 FX_R18.03 | **Stängd**, resten förd som öppna punkter 4 och 5 | Modulslag och beroendetabell i rotbygget; bildjämförelsen flyttad; `testkit` har bara `@Krav` kvar och omfattas av regeln mot grafikkod. Kontrollerat: `format` → `sim` och `sim` → `client-gdx` stoppas av tabellen, libGDX på `:sim` stoppas som förut. |
+| B5 JaCoCo | **Stängd** | Borta ur `fysix.java-base`. |
+| B6 FX_R18.25 | **Stängd**, resten förd som öppen punkt 13 | Kroken finns och är prövad. Avvikelsen i historiken står i grindrapporten. Sedan dess har ett gränssnitt ändrats en gång (`RenderPipeline` i `ff9a285`), med notering 0007 i samma commit. De äldre noteringarna är orörda. |
+| B7 `api`-paket | **Stängd** | Preciserat i 0007 och `moduler.md` rad 7–18; planen rad 107 säger samma sak. |
+
+**B2, det som är stängt.** Kontrollerat med egna klasser: klockan som metodreferens, `Date`, `Calendar.getInstance()`, `new SplittableRandom()`, `Collections.shuffle(list)`, `Set.of`, `Set.copyOf`, `Map.of`, `Map.ofEntries`, `Collectors.toSet/toMap/groupingBy`, `Hashtable`, `WeakHashMap`, `ConcurrentHashMap`, `Thread`, `ThreadLocalRandom`, `SecureRandom` och statiska fält som inte är `final` fångas alla.
+
+Inga falska larm: `LinkedHashMap`, `LinkedHashSet`, `TreeMap`, `List.of`, `StrictMath`, `SplittableRandom(frö)`, `Collections.shuffle(list, slumpkälla)`, poster, enum, `switch` över enum, `assert`, lambda och mönster-`switch` går igenom. Det är viktigt för W1: regeln om statiska fält stör inte det kompilatorn själv lägger till.
+
+**B2, det som fortfarande går igenom.** Kontrollerat, ett brott per klass:
+
+| Hot | Går igenom |
+|---|---|
+| Klocka | `new GregorianCalendar()`, `File.lastModified()`, `ManagementFactory.getRuntimeMXBean().getUptime()` |
+| Slump utan frö | `RandomGenerator.getDefault()`, `RandomGenerator.of(...)`, `RandomGeneratorFactory`, `UUID.randomUUID()`, frö taget ur `System.identityHashCode` |
+| Trådar | `parallelStream()`, `stream.parallel()`, `Arrays.parallelSort` |
+| Ordning | `Collectors.groupingByConcurrent`, `new Properties()`, sortering på `Object::hashCode`, `File.list()` |
+| Miljö | `System.getenv`, `System.getProperty`, `Runtime.availableProcessors()`, `String.format` utan angivet språk, `WeakReference` |
+
+Parallella strömmar är det jag skulle rätta först. Regeln mot trådar ser bara typer, och en parallell ström nämner ingen trådtyp. En flyttalssumma i en parallell ström delas upp efter antalet kärnor (antaget, ur hur JDK delar arbetet; inte mätt här), och det är just den sortens optimering någon kan tänkas göra i W4.
+
+Noteringen 0007 säger att reglerna "ser användning, inte beteende" och nämner två saker de inte kan se. Raderna ovan är användning som reglerna skulle kunna se, så listan i 0007 är inte hela sanningen, och `CLAUDE.md` säger fortfarande att `archtest` stoppar ofröad slump och trådar utan förbehåll. Anrop genom reflektion går också igenom; det går inte att hindra och hör till granskningen.
+
+Det mesta är en rad var i `ArchitectureRules`: paketet `java.util.random` och `UUID.randomUUID` i slumpregeln, åtkomst till `parallel`, `parallelStream` och `Arrays.parallel*` i trådregeln, `groupingByConcurrent`, `toConcurrentMap` och `Properties` i ordningsregeln, `System.identityHashCode` som förbjuden åtkomst, och `Calendar` med `isAssignableTo` i stället för exakt namn. Det sista går inte att göra för `HashMap`, eftersom `LinkedHashMap` ärver den. Vitlistan jag föreslog förra gången valdes bort; med en svartlista kommer listan att behöva fyllas på igen.
+
+Ingen kod bryter mot något av detta, eftersom `sim` saknar implementation. Därför räknar jag resten som något som ska stå bland de öppna punkterna och rättas i W1:s första commit i `sim`, inte som ett hinder för W0. I dag står det bara här.
+
+**B3, det som är kvar.** `ArchitectureTest` importerar `sim`, `format` och `testkit` (rad 33). Öppen punkt 6 beskriver luckan som att libGDX-modulerna "hålls tunna" efter bedömning. Den lucka jag pekade på är en annan: att en modul utanför `sim` använder `sim.internal`, vilket är det som gör FX_R05.15 sant. Det gäller dessutom de rena modulerna `session` och `client-core` i W1, som måste läggas till för hand i både importen och `GAME_MODULES`. Punkten bör säga att regeln ska nå varje modul som beror på `sim` innan den första sådana modulen skapas. Beroendetabellen hjälper inte här: den styr vilka moduler som får anges, inte vilka paket i dem som används.
+
+### De nya delarna
+
+**O1. Beroendetabellen skiljer inte på test och produktion.** `build.gradle.kts` rad 47–56 och 71–79. Kontrollerat: `:sim` med `implementation(project(":testkit"))` går igenom, eftersom `:testkit` står i raden för `:sim`. `moduler.md` rad 50 säger att `testkit` bara används i tester. Förslag: två mängder per modul, eller en regel att verktygsmoduler bara får stå i testkonfigurationer.
+
+**O2. Tabellen stoppar misstag, inte uppsåt.** Kontrollen körs när modulen är färdigläst. Kontrollerat: ett beroende som läggs till senare, och ett som anges som fil, går igenom. Det är samma slags skydd som spärren mot `--no-verify` och räcker för sitt syfte; det bör stå i 0008.
+
+**O3. Tabellen och `moduler.md` säger samma sak i dag.** Jämfört rad för rad för alla sju moduler. Inget kontrollerar att de fortsätter göra det. Planens tabell (rad 91–94) anger fortfarande målbilden för `sim`, `testkit` och `archtest`, vilket är i sin ordning men bör sägas.
+
+**O4. `allowEmptyShould(true)` behövs inte.** `ArchitectureTest.java` rad 66. Skälet som angavs, att inga `internal`-paket finns, stämmer inte med vad flaggan gör: den gäller urvalet av klasser som granskas, och det är inte tomt. Kontrollerat: regeln går igenom utan flaggan för både `sim` och `format`. Ta bort den, så finns ingen lättnad kvar i `archtest`.
+
+**O5. Det egna villkoret i `ArchitectureRules`** (rad 154–180) är rätt tänkt: det går igenom alla åtkomster, alltså anrop, metodreferenser, konstruktorer och fält, och alla direkta beroenden. Två saker att känna till:
+
+- `toMap` och `groupingBy` förbjuds även när de får en `LinkedHashMap` att fylla, vilket ger stabil ordning. Det är strängare än nödvändigt men enkelt, och bör stå i `CLAUDE.md` så att ingen letar efter felet.
+- `noMutableStaticState` fallerar med "failed to check any classes" för en spelmodul utan statiska fält. Det drabbar den första commiten i en ny modul.
+
+Av förbuden saknar `Calendar`, `Timer`, `copyOf`, `ofEntries`, `toMap` och `groupingBy` egna planterade fel. De delar villkor med sådana som har det, så jag räknar inte det som en brist.
+
+**O6. `RenderPipeline.standard` och `present`.** Båda är tunn adapterkod. `present` sätter vyn, kopierar bilden och anropar sedan gränssnittet, så ordningen följer av koden och inte av en kommentar som förut. Testet jämför varje bildpunkt utanför markören med kedjans bild och kräver ren markörfärg innanför. Tre småsaker:
+
+- Glödens styrka 0,6 står på tre ställen (`PipelineDemo.java` rad 35, `RenderProbe.java` rad 106 och 190). Programmet och testerna går genom samma kedja men med var sitt tal; ändras programmets tal testas det gamla.
+- `Shaders.fullscreenPass` lägger `#define MAX_RINGS` först i varje fragmentshader, även glödens. En shader som börjar med `#version` skulle sluta kompilera, eftersom den raden måste stå först.
+- `standard` skapar tre steg i en lista. Kastar det andra eller tredje läcker de tidigare. Det ryms i öppen punkt 2.
+
+**O7. Javadoc.** `-Xdoclint:all/protected` gäller nu all produktionskod (`fysix.java-base.gradle.kts` rad 33), vilket är mer än jag föreslog. N9 är stängd.
+
+**O8. `failOnNoDiscoveredTests = false` är kvar** (rad 49) för alla testuppgifter. Skälet var `gateTest`, som är borttagen. Antaget, inte prövat: raden kan tas bort utan att något fallerar, och då stoppas ett filter som av misstag väljer bort allt.
+
+### FX_R18.11
+
+Det jag pekade ut är borta: JaCoCo, `gateTest`, `Props`, `sim`:s beroende på `format`, och `application` i `kravtool`. Alla poster i `gradle/libs.versions.toml` används, och varje beroende på `testkit` motsvaras av en `@Krav` i modulens tester. Kontrollerat med sökning. `fysix.gdx-module` har nu en uppgift, eftersom rotbygget kräver ett angivet slag.
+
+Jag hittar inget oanvänt som bör hindra att kravet är klart. En sak bör sägas rakt ut: `FormatVersion` och typerna i `sim.api` används bara av sina egna tester, precis som `Props` gjorde. De är vågens uttalade leverans, ett skelett att bygga på, och jag anmärkte inte på dem förra gången. Men 0008 och `CLAUDE.md` säger nu "inget i förväg" utan undantag. Skriv in undantaget, annars säger regeln en sak och repot en annan.
+
+Mindre: `java-library` läggs på alla moduler men bara `client-gdx` använder `api(...)`.
+
+### Dokumenten
+
+0007, 0008 och `docs/arkitektur/` stämmer med koden på de punkter jag kunnat pröva: nio regler, tjugo planterade fel, modulslagen, tabellen, bildjämförelsens plats, `standard`, `present` och `MAX_RINGS`. Avvikelser:
+
+- 0007 "Att avgöra före frysning" tar upp fem av frågorna i N1 och N2. Kvar bara i den här rapporten: antalet spelarplatser, att `view()` är levande, vad `stateHash()` lovar mellan plattformar, att oföränderligheten i `TickInput` är ytlig, tecknet på `turn`, okända knappbitar, och att `package-info.java` i `sim.api` kallar `EventSink` enda vägen ut. Gå igenom N1 och N2 här när `sim.api` fryses.
+- Beroendefiguren i `moduler.md` rad 45–51 har kvar pilen från `editor-core` mot `client-gdx` (N11).
+- `fysix.pure-module` rad 1 säger fortfarande att grafik och ljud inte finns på klassvägen.
+- Grindrapporten rad 23 anger 3 klara krav; `kravCheck` säger 9 efter underskriften. Rad 75 och öppen punkt 12 säger att jag inte sett rättningarna; det gäller inte längre.
+
+N3, N7, N10 (utom O8), N12 och N13 är som förut eller hör till `kravrevisor`. FX_R18.18 är ett Bör-krav med status pågår och hindrar inte grinden.
+
+### Taggen
+
+Inget Hinder. För min del kan `wave-0` sättas när:
+
+1. resten av B2 står som öppen punkt i grindrapporten, eller är rättad;
+2. öppen punkt 6 säger vad som ska göras och när (se B3).
+
+Båda är text i grindrapporten och ändrar ingen kod. `kravrevisor` granskar om samtidigt; `docs/waves/W0/krav.md` ändrades under min körning och jag har inte läst den.

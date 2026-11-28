@@ -112,6 +112,8 @@ class KravToolTest {
           "FX_R01.01 är INTE kontrollerat.\n",
           "- FX_R01.01: godkänt av ______ ÅÅÅÅ-MM-DD\n",
           "- FX_R01.01: godkänt av 2026-12-01\n".replace("av 2026", "av\n2026"),
+          "- FX_R01.01: inte godkänt av Anna Andersson 2026-12-01\n",
+          "- FX_R01.01: Ej godkänt av Anna Andersson 2026-12-01\n",
           "- FX_R01.011: godkänt av Anna Andersson 2026-12-01\n",
           "- FX_R01.01.02: godkänt av Anna Andersson 2026-12-01\n"
         }) {

@@ -1,19 +1,25 @@
 package net.force2dev.fysix2.archtest.planted.sim;
 
 import java.awt.Color;
+import java.io.File;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Random;
 import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.LongSupplier;
+import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 
 /**
@@ -91,6 +97,38 @@ public final class Violations {
 
   static Map<String, Integer> usesConcurrentMap() {
     return new ConcurrentHashMap<>();
+  }
+
+  static long usesGregorianCalendar() {
+    return new GregorianCalendar().getTimeInMillis();
+  }
+
+  static long readsFileTime(File file) {
+    return file.lastModified();
+  }
+
+  static int usesDefaultGenerator() {
+    return RandomGenerator.getDefault().nextInt();
+  }
+
+  static String usesRandomUuid() {
+    return UUID.randomUUID().toString();
+  }
+
+  static Properties usesProperties() {
+    return new Properties();
+  }
+
+  static int usesIdentityHashCode(Object o) {
+    return System.identityHashCode(o);
+  }
+
+  static long usesParallelStream(List<Integer> list) {
+    return list.parallelStream().count();
+  }
+
+  static void usesParallelSort(int[] values) {
+    Arrays.parallelSort(values);
   }
 
   static int usesPresentationCode() {

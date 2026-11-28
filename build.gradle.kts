@@ -41,18 +41,19 @@ tasks.named("check") {
   subprojects.forEach { sub -> dependsOn(sub.tasks.matching { it.name == "check" }) }
 }
 
-// Which modules a module may depend on, tests included. This table is the architecture
-// (docs/arkitektur/moduler.md); a dependency that is not listed here fails the build, and a new
-// module must be added here before it can be built (FX_R18.03).
+// Which modules a module may depend on: first in production code, then additionally in tests.
+// This table is the architecture (docs/arkitektur/moduler.md); a dependency that is not listed
+// here fails the build, and a new module must be added here before it can be built (FX_R18.03).
+// It catches mistakes, not intent: a dependency given as a jar file is not seen.
 val allowedModuleDependencies =
     mapOf(
-        ":format" to setOf<String>(),
-        ":sim" to setOf(":testkit"),
-        ":testkit" to setOf(),
-        ":kravtool" to setOf(":testkit"),
-        ":archtest" to setOf(":format", ":sim", ":testkit"),
-        ":client-gdx" to setOf(":testkit"),
-        ":desktop" to setOf(":client-gdx"),
+        ":format" to (setOf<String>() to setOf<String>()),
+        ":sim" to (setOf<String>() to setOf(":testkit")),
+        ":testkit" to (setOf<String>() to setOf<String>()),
+        ":kravtool" to (setOf<String>() to setOf(":testkit")),
+        ":archtest" to (setOf<String>() to setOf(":format", ":sim", ":testkit")),
+        ":client-gdx" to (setOf<String>() to setOf(":testkit")),
+        ":desktop" to (setOf(":client-gdx") to setOf<String>()),
     )
 
 subprojects {
@@ -64,15 +65,16 @@ subprojects {
       throw GradleException(
           "Module $path must apply exactly one of fysix.pure-module and fysix.gdx-module")
     }
-    val allowed =
+    val (production, testOnly) =
         allowedModuleDependencies[path]
             ?: throw GradleException(
                 "Module $path is not in the module dependency table in the root build.gradle.kts")
     configurations.forEach { configuration ->
+      val allowed = if (configuration.name.startsWith("test")) production + testOnly else production
       configuration.dependencies.withType<ProjectDependency>().forEach { dependency ->
         if (dependency.path !in allowed) {
           throw GradleException(
-              "Module $path must not depend on ${dependency.path}; " +
+              "Module $path must not depend on ${dependency.path} in ${configuration.name}; " +
                   "allowed: $allowed (root build.gradle.kts, FX_R18.03)")
         }
       }

@@ -35,10 +35,18 @@ final class ArchitectureRules {
           "java.util.HashSet",
           "java.util.IdentityHashMap",
           "java.util.Hashtable",
+          "java.util.Properties",
           "java.util.WeakHashMap");
 
   private static final Set<String> UNORDERED_COLLECTORS =
-      Set.of("toSet", "toMap", "groupingBy", "toUnmodifiableSet", "toUnmodifiableMap");
+      Set.of(
+          "toSet",
+          "toMap",
+          "groupingBy",
+          "groupingByConcurrent",
+          "toConcurrentMap",
+          "toUnmodifiableSet",
+          "toUnmodifiableMap");
 
   private ArchitectureRules() {}
 
@@ -49,11 +57,12 @@ final class ArchitectureRules {
         "read the clock (FX_R04.03)",
         access ->
             targets(access, "java.lang.System", "currentTimeMillis")
-                || targets(access, "java.lang.System", "nanoTime"),
+                || targets(access, "java.lang.System", "nanoTime")
+                || targets(access, "java.io.File", "lastModified"),
         type ->
             type.getPackageName().startsWith("java.time")
                 || type.getName().equals("java.util.Date")
-                || type.getName().equals("java.util.Calendar")
+                || type.isAssignableTo(java.util.Calendar.class)
                 || type.getName().equals("java.util.Timer"));
   }
 
@@ -74,8 +83,11 @@ final class ArchitectureRules {
         access ->
             (targets(access, "java.util.SplittableRandom", "<init>") && parameterCount(access) == 0)
                 || (targets(access, "java.util.Collections", "shuffle")
-                    && parameterCount(access) == 1),
-        type -> type.isAssignableTo(java.util.Random.class));
+                    && parameterCount(access) == 1)
+                || targets(access, "java.util.UUID", "randomUUID"),
+        type ->
+            type.isAssignableTo(java.util.Random.class)
+                || type.getPackageName().equals("java.util.random"));
   }
 
   /** Collections whose iteration order can differ between runs are banned (FX_R18.05). */
@@ -88,7 +100,8 @@ final class ArchitectureRules {
                 || (ownedBy(access, "java.util.Map")
                     && isOneOf(access, "of", "ofEntries", "copyOf"))
                 || (ownedBy(access, "java.util.stream.Collectors")
-                    && UNORDERED_COLLECTORS.contains(access.getName())),
+                    && UNORDERED_COLLECTORS.contains(access.getName()))
+                || targets(access, "java.lang.System", "identityHashCode"),
         type -> HASH_ORDERED.contains(type.getName()));
   }
 
@@ -97,7 +110,9 @@ final class ArchitectureRules {
     return rule(
         root,
         "use threads or concurrent utilities (FX_R04.03)",
-        access -> false,
+        access ->
+            isOneOf(access, "parallelStream", "parallel")
+                || (ownedBy(access, "java.util.Arrays") && access.getName().startsWith("parallel")),
         type ->
             type.getName().equals("java.lang.Thread")
                 || type.getPackageName().startsWith("java.util.concurrent"));

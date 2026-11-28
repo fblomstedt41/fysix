@@ -154,7 +154,14 @@ public final class KravTool {
                 + Pattern.quote(id)
                 + "(?![.\\d])[^\\n]*\\bgodkänt av\\s+\\S[^\\n]*\\b\\d{4}-\\d{2}-\\d{2}\\b",
             Pattern.UNICODE_CHARACTER_CLASS);
-    return signature.matcher(document).find();
+    java.util.regex.Matcher line = signature.matcher(document);
+    while (line.find()) {
+      String text = line.group().toLowerCase(java.util.Locale.ROOT);
+      if (!text.contains("inte godkänt") && !text.contains("ej godkänt")) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static String read(Path path) {
