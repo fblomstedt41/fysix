@@ -7,8 +7,6 @@ import net.force2dev.fysix2.format.api.TuningSet;
 public final class ClientTuning {
 
   private double cameraZoom;
-  private double cameraLookAhead;
-  private double cameraLookAheadLimit;
   private double exhaustRate;
   private double exhaustSpeed;
   private double exhaustSpread;
@@ -23,8 +21,6 @@ public final class ClientTuning {
   public static List<String> names() {
     return List.of(
         "camera.zoom",
-        "camera.lookAhead",
-        "camera.lookAheadLimit",
         "exhaust.rate",
         "exhaust.speed",
         "exhaust.spread",
@@ -39,8 +35,6 @@ public final class ClientTuning {
    */
   public ClientTuning(TuningSet set) {
     cameraZoom = set.value("camera.zoom");
-    cameraLookAhead = set.value("camera.lookAhead");
-    cameraLookAheadLimit = set.value("camera.lookAheadLimit");
     exhaustRate = set.value("exhaust.rate");
     exhaustSpeed = set.value("exhaust.speed");
     exhaustSpread = set.value("exhaust.spread");
@@ -58,8 +52,6 @@ public final class ClientTuning {
   public boolean set(String name, double value) {
     switch (name) {
       case "camera.zoom" -> cameraZoom = value;
-      case "camera.lookAhead" -> cameraLookAhead = value;
-      case "camera.lookAheadLimit" -> cameraLookAheadLimit = value;
       case "exhaust.rate" -> exhaustRate = value;
       case "exhaust.speed" -> exhaustSpeed = value;
       case "exhaust.spread" -> exhaustSpread = value;
@@ -80,25 +72,6 @@ public final class ClientTuning {
    */
   public double cameraZoom() {
     return cameraZoom;
-  }
-
-  /**
-   * How many seconds of travel the camera looks ahead.
-   *
-   * @return seconds
-   */
-  public double cameraLookAhead() {
-    return cameraLookAhead;
-  }
-
-  /**
-   * How far from the centre of the screen looking ahead may move the ship, as a share of the
-   * distance from the centre to the top edge.
-   *
-   * @return 0 (the ship stays in the centre) to 1 (the ship may reach the edge)
-   */
-  public double cameraLookAheadLimit() {
-    return cameraLookAheadLimit;
   }
 
   /**

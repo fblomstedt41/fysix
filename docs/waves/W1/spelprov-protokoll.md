@@ -47,7 +47,7 @@ Det finns inga vapen, ingen skada, inga motståndare och inget ljud än. Bilden 
 3. Märktes gravitationen tydligt, och kunde du använda den: falla, landa, gå i bana, byta kurs runt en planet, få fart av månen? (ja / märktes men gick inte att använda / märktes knappt)
 4. Kändes det som ett spel eller som en simulator? (spel / simulator / mittemellan)
 5. Var skeppet lagom stort i bild, med den zoom du trivdes bäst med? (lagom / för stort / för litet)
-6. Såg du tillräckligt långt framåt när det gick fort, och syntes det på stjärnorna åt vilket håll du rörde dig när ingen planet var i bild? (ja / såg för lite framåt / stjärnorna hjälpte inte)
+6. Stod skeppet mitt i bilden som du ville, och stannade bilden vid banans ytterkant så att skeppet fick gå ut mot kanten? Syntes det på stjärnorna åt vilket håll du rörde dig när ingen planet var i bild? (ja / kameran gjorde inte så / stjärnorna hjälpte inte)
 7. Gick det att byta mellan fönster och helskärm med F, utan att skärmen blev svart en stund eller bytte upplösning? (ja / nej / tangenten gjorde något annat)
 8. Flöt bilden jämnt hela tiden, utan ryck? (ja / nej, det ryckte när …)
 9. Vad saknade du mest, eller störde dig mest på? (en mening räcker)
@@ -67,9 +67,9 @@ Förra gången fick vi inte ditt uttryckliga svar på tre saker om fönstret.
 
 14. Är det okej att resten av de arton kraven följer med till senare vågor enligt tabellen? (ja / nej)
 
-**Fyra ställen där det byggda skiljer sig från kravets ord.** (a) Bilden flyttas framåt i färdriktningen med farten, men bara upp till en gräns, så att skeppet aldrig hamnar utanför bilden. (b) Zoom 1 betyder att 720 enheter av världen ryms på höjden på alla skärmar, i stället för en enhet per bildpunkt. (c) Ett tangenttryck börjar verka inom en sextiondels sekund i stället för en hundratjugondel, eftersom tangenterna läses en gång per bildruta. (d) Ett föremål som ligger mot en vägg när en måne i rörelse kommer emot det blir överkört: det ligger inne i månen tills den har passerat. Det trycks aldrig genom väggen, och vad som ska hända med klämda föremål bestäms i nästa våg.
+**Tre ställen där det byggda skiljer sig från kravets ord.** Punkt (a), om kameran, är besvarad 2026-11-28: beställaren ville ha skeppet mitt i bilden, och kameran är ombyggd så (`docs/adr/0015`). Kvar är tre: (b) Zoom 1 betyder att 720 enheter av världen ryms på höjden på alla skärmar, i stället för en enhet per bildpunkt. (c) Ett tangenttryck börjar verka inom en sextiondels sekund i stället för en hundratjugondel, eftersom tangenterna läses en gång per bildruta. (d) Ett föremål som ligger mot en vägg när en måne i rörelse kommer emot det blir överkört: det ligger inne i månen tills den har passerat. Det trycks aldrig genom väggen, och vad som ska hända med klämda föremål bestäms i nästa våg.
 
-15. Är det okej att kraven skrivs om så att de säger det som är byggt? (ja / nej: säg vilken av a, b, c och d)
+15. Är det okej att kraven skrivs om så att de säger det som är byggt? (ja / nej: säg vilken av b, c och d)
 
 ## 6. Inför nästa våg
 
@@ -101,7 +101,7 @@ Vilken fråga som hör till vilket krav. "Väntar" betyder att kravet inte kan b
 | 3 | FX_R04.11 (studs mot kropp och vila på den; landning som tillstånd återstår) | Pågår, se fråga 14 |
 | 4 | FX_R01.06 (spelkänsla före korrekthet) | Väntar |
 | 5 | Underlag till W2: FX_R08.02, FX_R08.03, FX_R08.10. Frågan noterades i W0:s grindrapport, avsnitt Mänsklig kontroll, punkt 1. `bildgranskare` N1 | Planerade |
-| 6 | FX_R08.01 (kameran följer och ser framåt, med tak) | Pågår, se fråga 15 |
+| 6 | FX_R08.18 (skeppet mitt i bilden; bilden stannar vid banans kant), beställarens besked 2026-11-28, `docs/adr/0015` | Test; beställaren ser själv om det blev som han menade |
 | 6 | FX_R14.09 (stjärnbakgrunden visar fart och riktning). `kravrevisor` N6 | Test |
 | 7 | FX_R16.07 (fönster och helskärm utan byte av upplösning) | Väntar |
 | 8 | FX_R04.01 (utjämnad ritning mellan stegen), FX_R18.16 (mätvärden visas) | Test |
@@ -110,7 +110,7 @@ Vilken fråga som hör till vilket krav. "Väntar" betyder att kravet inte kan b
 | 10 | FX_R01.07, FX_R18.20 (pågår); FX_R16.11, FX_R18.09 (test); startvärdena i kapitel 21. Underlaget är filerna i `flygningar/` | Underlag |
 | 11, 12, 13 | W0:s grindrapport, öppen punkt 12: fönstret fylls, storleken går att ändra, Esc stänger. Fråga 12 stöder också FX_R16.07 | Obekräftat sedan W0 |
 | 14 | FX_R01.07, FX_R04.03, FX_R04.07, FX_R04.11, FX_R04.17, FX_R04.19, FX_R05.06, FX_R07.03.01, FX_R07.03.05, FX_R07.03.16, FX_R07.10, FX_R11.14, FX_R14.19, FX_R18.07, FX_R18.08, FX_R18.19, FX_R18.20, FX_R19.06 | Pågår; tabellen "Större än vågen" i `omfang.md` |
-| 15 | (a) FX_R08.01; (b) enheterna i kapitel 3 och `docs/adr/0011`; (c) FX_R19.03 | Pågår; tabellen "Preciserade av byggaren" i `omfang.md` |
+| 15 | (a) besvarad, se fråga 6; (b) enheterna i kapitel 3 och `docs/adr/0011`; (c) FX_R19.03 | Pågår; tabellen "Preciserade av byggaren" i `omfang.md` |
 | 15 | (d) FX_R04.18 (inget passerar genom en vägg eller en fast kropp), med undantaget för klämda föremål; vad klämning ska betyda avgörs av FX_R04.28 i W2. `docs/adr/0014`, Klämning | Står som klart på tester; undantaget väntar på beskedet |
 | 16 | FX_R04.15 (mjukt fartak, W2). Underlag: `flyglabb.md`, avsnitt 5 | Planerat; avgör inte W1 |
 

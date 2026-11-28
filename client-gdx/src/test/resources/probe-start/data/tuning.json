@@ -14,8 +14,6 @@
     "body.friction" : 0.2,
     "speed.hardCap" : 1500,
     "camera.zoom" : 1.0,
-    "camera.lookAhead" : 0.25,
-    "camera.lookAheadLimit" : 0.5,
     "exhaust.rate" : 240,
     "exhaust.speed" : 220,
     "exhaust.spread" : 12,

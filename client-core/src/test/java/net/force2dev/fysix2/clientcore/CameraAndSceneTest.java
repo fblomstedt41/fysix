@@ -22,54 +22,60 @@ class CameraAndSceneTest {
   private static final int W = 1280;
   private static final int H = 720;
 
-  /** No limit on how far the camera looks ahead. */
-  private static final double FAR = Double.POSITIVE_INFINITY;
-
   private static ShipState moving(double vx, double vy) {
     return new ShipState(1000, 2000, vx, vy, 0, 0, 0, 6);
   }
 
   @Test
-  @Krav("FX_R08.01")
-  void theCameraFollowsTheShipAndLooksAheadInProportionToItsSpeed() {
-    assertEquals(new CameraState(1000, 2000, 1.5), Camera.follow(moving(0, 0), 0, 0.25, FAR, 1.5));
-    CameraState slow = Camera.follow(moving(100, 0), 0, 0.25, FAR, 1);
-    CameraState fast = Camera.follow(moving(400, 0), 0, 0.25, FAR, 1);
-    assertEquals(1025.0, slow.x(), 1e-9);
-    assertEquals(1100.0, fast.x(), 1e-9, "four times the speed looks four times as far ahead");
-    CameraState diagonal = Camera.follow(moving(0, -200), 0, 0.25, FAR, 1);
-    assertEquals(1950.0, diagonal.y(), 1e-9, "ahead means in the direction of travel");
+  @Krav("FX_R08.18")
+  void inOpenSpaceTheShipIsAlwaysInTheMiddleOfTheScreenHoweverFastItGoes() {
+    Simulation sim = ClientFixtures.simulation();
+    for (double[] velocity : new double[][] {{0, 0}, {400, 0}, {0, -1500}, {-900, 1200}}) {
+      ShipState ship = new ShipState(50_000, 50_000, velocity[0], velocity[1], 0, 0, 0, 6);
+      CameraState camera = Camera.follow(ship, 0, ClientFixtures.clientTuning(), sim.view(), W, H);
+      assertEquals(640f, camera.screenX(ship.x(), W), 0f);
+      assertEquals(360f, camera.screenY(ship.y(), H), 0f);
+    }
   }
 
   @Test
-  @Krav("FX_R08.01")
-  void howeverFastTheShipGoesItStaysOnTheScreen() {
-    // Zoom 2 on a 720 pixel screen shows 180 e from the centre to the top edge; the limit is half.
+  @Krav("FX_R08.18")
+  void atTheEdgeOfTheWorldTheViewStopsAndTheShipMovesOutFromTheMiddle() {
+    // The world of the fixture is 100 000 wide and high; at zoom 1 the view is 1280 by 720.
+    Simulation sim = ClientFixtures.simulation();
     ClientTuning tuning = ClientFixtures.clientTuning();
-    tuning.set("camera.zoom", 2.0);
-    CameraState slow = Camera.follow(moving(0, 200), 0, tuning, H);
-    assertEquals(2050.0, slow.y(), 1e-9, "below the limit the shift is in proportion");
-    assertEquals(2.0, slow.zoom(), 0.0);
-    for (double speed : new double[] {360, 720, 1500}) {
-      CameraState fast = Camera.follow(moving(0, speed), 0, tuning, H);
-      assertEquals(2090.0, fast.y(), 1e-9, "at " + speed + " e/s the shift stops at 90 e");
-      float shipOnScreen = fast.screenY(2000, H);
-      assertEquals(180f, shipOnScreen, 1e-3f, "the ship is a quarter of the screen from the edge");
-    }
-    CameraState diagonal = Camera.follow(moving(900, -1200), 0, tuning, H);
-    assertEquals(1000 + 54.0, diagonal.x(), 1e-9, "the limit is on the distance, not per axis");
-    assertEquals(2000 - 72.0, diagonal.y(), 1e-9);
-    // The same on a denser screen: the same share of the screen.
-    CameraState dense = Camera.follow(moving(0, 1500), 0, tuning, 2 * H);
-    assertEquals(2090.0, dense.y(), 1e-9);
-    assertEquals(4.0, dense.zoom(), 0.0);
+    // 300 from the left edge: the edge of the world lies along the left side of the screen.
+    ShipState nearLeft = new ShipState(300, 50_000, -200, 0, 0, 0, 0, 6);
+    CameraState stopped = Camera.follow(nearLeft, 0, tuning, sim.view(), W, H);
+    assertEquals(0f, stopped.screenX(0, W), 0f, "the world's edge is the screen's edge");
+    assertEquals(300f, stopped.screenX(nearLeft.x(), W), 0f, "the ship is left of the middle");
+    assertEquals(360f, stopped.screenY(nearLeft.y(), H), 0f, "and still in the middle up and down");
+    // Going back, the ship is in the middle again as soon as there is room.
+    ShipState back = new ShipState(641, 50_000, 200, 0, 0, 0, 0, 6);
+    assertEquals(640f, Camera.follow(back, 0, tuning, sim.view(), W, H).screenX(641, W), 0f);
+    // The same at the top right corner, on both axes at once.
+    ShipState corner = new ShipState(99_900, 99_950, 0, 0, 0, 0, 0, 6);
+    CameraState atCorner = Camera.follow(corner, 0, tuning, sim.view(), W, H);
+    assertEquals(1280f, atCorner.screenX(100_000, W), 0f);
+    assertEquals(720f, atCorner.screenY(100_000, H), 0f);
+    assertEquals(1180f, atCorner.screenX(corner.x(), W), 0f);
+    assertEquals(670f, atCorner.screenY(corner.y(), H), 0f);
+  }
+
+  @Test
+  @Krav("FX_R08.18")
+  void aWorldSmallerThanTheViewIsShownInTheMiddle() {
+    CameraState wide = Camera.withinWorld(new CameraState(100, 100, 0.5), W, H, 1000, 5000);
+    assertEquals(500.0, wide.x(), 0.0, "the view is 2560 wide and the world 1000: centred");
+    assertEquals(720.0, wide.y(), 0.0, "the view is 1440 high and the world 5000: stopped");
+    assertEquals(0.5, wide.zoom(), 0.0);
   }
 
   @Test
   @Krav("FX_R04.01")
   void betweenStepsTheCameraMovesOnWithTheShip() {
-    CameraState atStep = Camera.follow(moving(240, 0), 0, 0, FAR, 1);
-    CameraState halfway = Camera.follow(moving(240, 0), 0.5, 0, FAR, 1);
+    CameraState atStep = Camera.follow(moving(240, 0), 0, 1);
+    CameraState halfway = Camera.follow(moving(240, 0), 0.5, 1);
     assertEquals(1.0, halfway.x() - atStep.x(), 1e-9, "half a step at 240 e/s is 1 e");
   }
 
@@ -90,7 +96,7 @@ class CameraAndSceneTest {
   @Krav("FX_R18.24")
   void theShipIsDrawnAtTheCentreWhereverItIsInTheWorld() {
     Simulation sim = ClientFixtures.simulation();
-    CameraState camera = Camera.follow(sim.view().ship(0), 0, 0, FAR, 2);
+    CameraState camera = Camera.follow(sim.view().ship(0), 0, 2);
     DrawList list =
         SceneBuilder.build(
             sim.view(), 0, camera, new Particles(10, 1), ClientFixtures.ship(), W, H);
@@ -126,7 +132,7 @@ class CameraAndSceneTest {
     Particles particles = new Particles(100, 1);
     ClientFixtures.step(sim, 30, new PlayerInput(0f, 1f, 0, Float.NaN));
     particles.emitExhaust(sim.view().ship(0), 0.1, ClientFixtures.clientTuning());
-    CameraState camera = Camera.follow(sim.view().ship(0), 0, 0, FAR, 0.5);
+    CameraState camera = Camera.follow(sim.view().ship(0), 0, 0.5);
     List<DrawList.Shape> shapes =
         SceneBuilder.build(sim.view(), 0, camera, particles, ClientFixtures.ship(), W, H).shapes();
     int lastStar = -1;
@@ -162,8 +168,11 @@ class CameraAndSceneTest {
     particles.emitExhaust(sim.view().ship(0), 0.1, ClientFixtures.clientTuning());
     assertEquals(0.5, Camera.pixelsPerUnit(0.5, 720), 0.0);
     assertEquals(1.0, Camera.pixelsPerUnit(0.5, 1440), 0.0);
-    CameraState normal = Camera.follow(sim.view().ship(0), 0, ClientFixtures.clientTuning(), H);
-    CameraState dense = Camera.follow(sim.view().ship(0), 0, ClientFixtures.clientTuning(), 2 * H);
+    CameraState normal =
+        Camera.follow(sim.view().ship(0), 0, ClientFixtures.clientTuning(), sim.view(), W, H);
+    CameraState dense =
+        Camera.follow(
+            sim.view().ship(0), 0, ClientFixtures.clientTuning(), sim.view(), 2 * W, 2 * H);
     DrawList one =
         SceneBuilder.build(sim.view(), 0, normal, particles, ClientFixtures.ship(), W, H);
     DrawList two =
@@ -241,7 +250,7 @@ class CameraAndSceneTest {
       particles.emitExhaust(sim.view().ship(0), 1.0 / 120, ClientFixtures.clientTuning());
       particles.update(sim.view(), 1.0 / 120, ClientFixtures.clientTuning());
     }
-    CameraState camera = Camera.follow(sim.view().ship(0), 0, 0, FAR, 2);
+    CameraState camera = Camera.follow(sim.view().ship(0), 0, 2);
     List<DrawList.Shape> shapes =
         SceneBuilder.build(sim.view(), 0, camera, particles, ClientFixtures.ship(), W, H).shapes();
     // The particles are the dots just before the ship, in the order of the store.

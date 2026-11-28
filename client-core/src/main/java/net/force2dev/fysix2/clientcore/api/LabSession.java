@@ -410,7 +410,13 @@ public final class LabSession {
       return new DrawList();
     }
     CameraState camera =
-        Camera.follow(match.view().ship(0), match.alpha(), clientTuning, screenHeight);
+        Camera.follow(
+            match.view().ship(0),
+            match.alpha(),
+            clientTuning,
+            match.view(),
+            screenWidth,
+            screenHeight);
     return SceneBuilder.build(
         match.view(), match.alpha(), camera, particles, ship, screenWidth, screenHeight);
   }

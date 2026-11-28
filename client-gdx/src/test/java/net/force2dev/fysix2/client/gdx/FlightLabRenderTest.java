@@ -263,9 +263,10 @@ class FlightLabRenderTest {
     for (int y = 0; y < image.getHeight(); y++) {
       for (int x = 0; x < image.getWidth(); x++) {
         int argb = image.getRGB(x, y);
-        // The tint: about a fifth of the body colour (204, 158, 89).
-        if (red(argb) >= 25
-            && red(argb) <= 60
+        // The tint: about a fifth of the body colour (204, 158, 89), clearly lighter than the faint
+        // ring that marks the reach of the planet's pull.
+        if (red(argb) >= 45
+            && red(argb) <= 75
             && green(argb) >= 18
             && green(argb) < red(argb)
             && blue(argb) < green(argb)) {

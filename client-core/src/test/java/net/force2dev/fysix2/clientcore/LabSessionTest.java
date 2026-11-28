@@ -124,7 +124,7 @@ class LabSessionTest {
     rig.lab.controls().set(Control.THRUST, true);
     rig.press(Control.PANEL_TOGGLE);
     int rows = rig.lab.panelNames().size();
-    assertEquals(20, rows, "the twelve values of the simulation and the eight of the client");
+    assertEquals(18, rows, "the twelve values of the simulation and the six of the client");
     for (int row = 0; row < rows; row++) {
       assertTrue(rig.lab.panelNames().get(row).startsWith("> "), "row " + row + " is selected");
       String before = rig.lab.panelValues().get(row);
@@ -340,7 +340,7 @@ class LabSessionTest {
         rig.flights.get(1).replay().steps().get(0).commands().isEmpty(),
         "the second flight begins by setting the value that was tuned in the first");
     List<String> values = rig.flights.get(1).tuning();
-    assertEquals(20, values.size());
+    assertEquals(18, values.size());
     assertTrue(values.contains("ship.thrustAccel = 210.0   (startvärde 200.0)"), values.toString());
     assertTrue(values.contains("ship.radius = 6.0"), values.toString());
   }
@@ -497,7 +497,7 @@ class LabSessionTest {
     assertEquals(240, Replay.read(Files.readString(first)).steps().size());
     List<String> values =
         Files.readAllLines(directory.resolve("flygningar/flygning-20261128-1-varden.txt"));
-    assertEquals(20, values.size());
+    assertEquals(18, values.size());
     assertEquals("ship.radius = 6.0", values.get(0));
     assertEquals(2, log.count("INFO Flygningen sparad i "));
   }

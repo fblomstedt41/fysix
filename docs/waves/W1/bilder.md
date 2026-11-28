@@ -371,3 +371,110 @@ Listan i första rapporten gäller, med två tillägg:
 
 11. Startvyn: att skeppet på planeten syns och går att läsa på den täta skärmen innan man gasar (B7).
 12. Att zooma ut med Z tills skeppet försvinner, och om det går att hitta tillbaka (N1).
+
+---
+
+# Nya referensbilder efter ändrad kamera, 2026-11-28
+
+Granskare: `bildgranskare`. Plattform: macOS, Apple M1 (`macos-aarch64`). Granskat: arbetskatalogen ovanpå `ade1d9a`, med den ännu inte committade kameraändringen (skeppet mitt i bilden, bilden stannar vid banans kant; FX_R08.18).
+
+**Besked: alla tre bilderna är godkända som nya referenser. Toleransen 0,02 % står kvar. 0 Hinder, 0 Brister, 3 nya Noteringar.**
+
+## Besked per bild
+
+| Bild | Besked | SHA-256 |
+|---|---|---|
+| `lab.png` | **Godkänd** | `45ddbe1eea3c4fd65d1ab8582a55372f67260863ad3ee5e292b46d5714050bdf` |
+| `lab-wide.png` | **Godkänd** | `e195caa9b66f15330f6e5a106a8cb339e25f3bcd7561a445666e7206d56d7591` |
+| `lab-screen.png` | **Godkänd** | `3e96561d1afc63b9e0f94138d179414623d100a2e63678c3dba38e2f280b3d7a` |
+
+De ersätter `fd5fa549…`, `b2aaca55…` och `cd5e812d…`, som ligger i referenskatalogen i dag och är bit för bit de bilder jag godkände förra gången. Commiten av typen `golden` ska lägga in just kontrollsummorna ovan. Ändras något mer i arbetskatalogen före den commiten ska bilderna ritas om och summorna jämföras.
+
+| Bild | Skäl |
+|---|---|
+| `lab.png` | Skeppets mitt ligger i (640, rad 360), exakt mitt i bilden. Konturen är densamma som förut. Stoftet är samma korn, flyttade lika långt som skeppet. Räckviddsringen syns nu som en lång båge till vänster. Alfa 255. |
+| `lab-wide.png` | Bilden har stannat vid banans vänsterkant: banans x = 0 ligger i skärmens x = 0 och inget utanför banan visas. Skeppet står till vänster om mitten, (322, rad 360), och mitt i höjdled. Planeten är utan stjärnor. Hela räckviddsringen, portens två väggar och kanten av jättens räckvidd syns. Alfa 255. Se N15–N17. |
+| `lab-screen.png` | Världen bakom är bit för bit nya `lab.png`. Texten är densamma som i den gamla referensen, bildpunkt för bildpunkt, utom att panelens två kamerarader är borta och raderna under har flyttat upp. 18 panelrader. Alfa 255. |
+
+De fyra övriga, som inte är referenser:
+
+| Bild | Omdöme | SHA-256 |
+|---|---|---|
+| `lab-dense.png` | Samma bild som `lab.png` i dubbel storlek; skeppet x 1255–1291, rad 694–745. | `83833e96…143e` |
+| `lab-start.png` | Skeppet står på planeten mitt i bilden, x 635–644, rad 353–365. Oförändrat läge; skeppet stod stilla och låg redan i mitten. | `2b73e582…bc98f` |
+| `lab-start-dense.png` | Samma i dubbel storlek, x 1270–1289, rad 706–730. | `e887404b…fa5e` |
+| `lab-liftoff.png` | Skeppet mitt i bilden med stoftet ned mot planetens yta. | `2ce38a45…8ac9` |
+
+## Vad jag kontrollerade
+
+**Kört:**
+
+- `./gradlew :client-gdx:renderProbe --rerun` tre gånger, var och en med slutkod 0 och `BUILD SUCCESSFUL`. `lab.png` skrevs om varje gång (16:42:02, 16:42:06, 16:42:11). Alla bilder fick samma kontrollsummor alla tre gångerna, och de är de summor samordnaren angav.
+- `./gradlew :client-gdx:renderTest`: 23 tester, 20 godkända, 3 fallerade. De tre är referensjämförelserna för `lab.png` (13 073 avvikande bildpunkter), `lab-wide.png` (63 613) och `lab-screen.png` (19 097). Inget annat faller. W0-bilderna är bit för bit lika med sina referenser.
+
+**Läst:** ändringen i `Camera.java`, `LabSession.java`, `ClientTuning.java`, `FlightLabRenderTest.java` och de tre `tuning.json` (levererad, `probe`, `probe-start`). I datafilerna är bara `camera.lookAhead` och `camera.lookAheadLimit` borta. Ritkoden i `client-gdx/src/main`, ritprovets program, banorna och shaders är oförändrade. Kamerans tester i `CameraAndSceneTest` har jag inte granskat.
+
+**Står skeppet mitt i bilden?**
+
+| Vad | Uträknat | Uppmätt |
+|---|---|---|
+| `lab.png`, skeppets tillstånd som förut: läge (1286,9; 4069,9), riktning 67,5° | Mitt (640, rad 360), nos (645,4; rad 347,1), vingspetsar (627,9; rad 365,8) och (644,5; rad 372,7) | Skeppets färg x 628–645, rad 347–372 |
+| `lab-wide.png`, zoom 0,25, bilden 5 120 e bred, kameran stannar i x = 2 560 | Skeppet i x 321,7; innerkanten av vänster ram i x 15,0; planetens mitt i x 625,0; portens väggar i x 1 162,5 och 1 212,5 | Skeppet x 321–323, rad 358–361; vägglinje i kolumn 14; planetens kant x 550–699 (mitt 624,5); portens linjer i kolumn 1 162 och 1 212 |
+| `lab-start.png`, `lab-liftoff.png` | Mitt i bilden | x 635–644, rad 353–365 i båda |
+
+**Är något annat ändrat?**
+
+| Vad | Resultat |
+|---|---|
+| Skeppets kontur, `lab.png` mot gamla referensen | Samma form, flyttad (102, −80). 60 bildpunkter mot 62; 26 skiljer efter flytten. Jag har sett båda förstorade: samma pil, men trappstegen i de sneda kanterna hamnar olika, eftersom skeppet förut låg på en bråkdels bildpunkt och nu på en hel. |
+| Stoftet | 139 partiklar i båda (mätraden). Den gamla bilden flyttad (102, −80) täcker 785 av 948 stoftpunkter; resten är korn som avrundas en bildpunkt åt sidan. Uträknad flytt (101,7; −79,7). 420 vitgula och 528 röda mot 408 och 533. |
+| Stjärnorna | Andra lägen, vilket följer av kameran: varje lager flyttas en egen andel av kamerans flytt. 76 ljusa stjärnor mot 77. |
+| Texten i `lab-screen.png` | Mätrader, rubrik och tangenthjälp: 0 avvikande bildpunkter mot gamla referensen där bakgrunden är svart i båda. Panelens rader till och med `camera.zoom`: 0. Raderna `exhaust.*`: 0 när de jämförs med gamla rader två steg längre ned. |
+| `lab-wide.png` | Allt som lyser är redovisat: väggar, planet, två räckviddsringar, sten, skepp med stoft, stjärnor. Inuti planeten avviker ingen bildpunkt från ytans färg (56, 43, 32). |
+| Alfa | 255 i varje bildpunkt i alla åtta flyglabbsbilderna. |
+
+**Inte gjort:** `./gradlew run` och `./gradlew check`. Jag har inte sett fönstret och ingen rörelse. Inga filer i repot är ändrade utom den här rapporten; inga bilder är kopierade till referenskatalogen; inga commits.
+
+## Tolerans
+
+0,02 % (184 bildpunkter) och 8 nivåer per kanal står kvar. Mätt på de nya bilderna:
+
+| Ändring | Avvikande bildpunkter | Märks? |
+|---|---|---|
+| Skeppet borta ur `lab.png` | 580 | Ja |
+| Skeppet flyttat en bildpunkt åt höger / nedåt | 422 / 236 | Ja |
+| Skepp och stoft borta ur `lab-wide.png` | 350 | Ja |
+| Vänster vägglinje en kolumn åt sidan i `lab-wide.png` | 1 440 | Ja |
+| En mätrad / en panelrad borta ur `lab-screen.png` | 1 132 / 869 | Ja |
+| Stenen borta ur `lab-wide.png` | 92 | Nej |
+
+## Fynd
+
+### N15. Banans yttersta linje ligger på skärmkanten och syns inte till vänster (Notering)
+
+- **Vad:** När bilden stannar vid banans kant hamnar ramens ytterlinje exakt på skärmens kant. I `lab-wide.png` är kolumn 0 svart; det som markerar kanten är ramens innerlinje i kolumn 14. Förut syntes ramen som två linjer.
+- **Var:** `lab-wide.png`, x 0–15, hela höjden; `Camera.java` rad 81–86.
+- **Varför:** Det stämmer med beställarens besked: kanten ligger längs skärmens kant och inget utanför banan visas. Men om ytterlinjen syns eller inte avgörs av en avrundning på en halv bildpunkt, och det kan bli olika vid olika kanter och zoom. Jag har bara sett vänsterkanten vid zoom 0,25.
+- **Åtgärd:** En människa avgör i spel om banans kant ser rätt ut vid alla fyra kanterna.
+
+### N16. `lab-wide.png` har nu linjer exakt på gränsen mellan två bildpunkter (Notering)
+
+- **Vad:** Med kameran stilla i x = 2 560 och zoom 0,25 hamnar ramens innerlinje i x = 15,0, mitt mellan kolumn 14 och 15. Här ritas den i kolumn 14. I den gamla referensen låg linjerna på bråkdelar och hade ingen sådan tvekan.
+- **Varför:** Ett annat grafikkort kan välja kolumn 15. Det ger 1 440 avvikande bildpunkter och fäller jämförelsen utan fel i ritkoden. Jag kan inte pröva det; på den här datorn är bilden bit för bit lika tre gånger av tre.
+- **Åtgärd:** Ingen nu. Faller `lab-wide.png` på en annan Mac med ungefär 1 440 bildpunkter i kolumn 14–15 är detta orsaken. Rätta då provets scen så att linjen inte ligger på en gräns; höj inte toleransen.
+
+### N17. Räckviddsringen har ett ljusare streck längst till höger (Notering)
+
+- **Vad:** I `lab-wide.png` är ringen 2,6 gånger ljusare på åtta bildpunkter, (999, rad 369–376): (70, 55, 31) mot (27, 21, 12) i resten.
+- **Var:** `DrawListPainter.java` rad 64.
+- **Antaget, inte läst i bibliotekets kod:** att cirkelns första sträcka ritas flera gånger där ringen sluts, och att det syns för att ringen är halvgenomskinlig. Ritkoden är oförändrad; strecket syns nu för att ringens högra punkt har kommit in i bild.
+- **Varför:** Ett litet skönhetsfel som låses i referensen. Åtta bildpunkter ligger under toleransen, så en rättning kräver ingen ny referens.
+- **Åtgärd:** Ingen i W1.
+
+## Vad en människa behöver se
+
+Tillägg till listorna ovan:
+
+13. Hur det ser ut och känns när bilden stannar vid banans kant och skeppet rör sig ut från mitten, och när den släpper igen. Jag har sett ett stillastående läge vid en kant.
+14. Banans kant vid alla fyra sidor och i hörnen, vid programmets zoom (N15).
+15. Om fart och riktning går att bedöma nu när skeppet alltid står mitt i bilden och bara stjärnorna rör sig.

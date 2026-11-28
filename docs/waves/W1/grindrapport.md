@@ -1,8 +1,8 @@
 # Grindrapport W1 Flyglabb A
 
-Datum: 2026-11-28. Granskad commit: `f04fd19`. Dator: Apple M1, macOS, 2560 × 1600.
+Datum: 2026-11-28. Granskad commit: `f04fd19`; därefter är kameran ombyggd efter beställarens besked (se "Beställarens svar"). Dator: Apple M1, macOS, 2560 × 1600.
 
-**Läge: byggd, granskad två gånger, inget hinder kvar. Grinden väntar på beställarens provflygning.** Ingen människa har ännu sett fönstret eller flugit skeppet. Vågens fråga, om det är roligt att flyga i ett gravitationsfält, kan bara beställaren svara på.
+**Läge: byggd, granskad två gånger, inget hinder kvar. Beställaren har svarat på tre av frågorna. Grinden väntar på beställarens provflygning.** Ingen människa har ännu sett fönstret eller flugit skeppet. Vågens fråga, om det är roligt att flyga i ett gravitationsfält, kan bara beställaren svara på.
 
 Allt nedan är kört av den AI-agent som byggde vågen, om inget annat sägs.
 
@@ -35,18 +35,21 @@ Programmet (`./gradlew run`) är startat av byggaren två gånger och gick 13–
 
 ## Kravmatrisen för vågen
 
-55 krav, alla Ska. Se `docs/krav/matris.md`, avsnitt W1, och `omfang.md`.
+56 krav, alla Ska, varav ett struket. Se `docs/krav/matris.md`, avsnitt W1, och `omfang.md`.
 
 | Läge | Antal | Vad som krävs |
 |---|---|---|
-| Klara, visade av tester | 31 | – |
+| Klara, visade av tester | 32 | – |
 | Väntar på provflygningen | 4 | Beställarens svar på fråga 2, 3, 4 och 7 nedan |
-| Preciserade av byggaren | 2 | Beställarens besked på fråga 15 |
-| Större än vågen | 18 | Beställarens besked på fråga 14 |
+| Preciserat av byggaren | 1 | Beställarens besked på fråga 15 c |
+| Större än vågen | 18 | Beställaren har svarat ja på fråga 14; de står kvar som påbörjade |
+| Struket | 1 | FX_R08.01, ersatt av FX_R08.18 på beställarens besked |
+
+Efter granskningarna har kameran byggts om (FX_R08.18, `docs/adr/0015`); det kravet är visat av tre tester och har inte gåtts igenom av `kravrevisor`.
 
 `kravrevisor` bedömer 30 av de 31 klara som visade och ett som delvis visat (FX_R18.16, där rittiden mättes i otestad kod). Det är rättat efter revisorns rapport: mätningen görs nu av `FrameTimer`, som har test. Revisorn har inte granskat den rättningen.
 
-Planen säger att varje Ska-krav i vågen ska vara klart vid grinden. Det är 31 av 55. De övriga 24 kan inte bli klara utan beställarens besked, och 18 av dem inte förrän i senare vågor.
+Planen säger att varje Ska-krav i vågen ska vara klart vid grinden. Det är 32 av 55 som gäller. Fem väntar på beställarens provflygning och besked, och 18 kan inte bli klara förrän i senare vågor.
 
 ## Granskarna
 
@@ -107,7 +110,7 @@ Frågorna, som de står i protokollet:
 3. Märktes gravitationen tydligt, och kunde du använda den: falla, landa, gå i bana, byta kurs runt en planet, få fart av månen? (ja / märktes men gick inte att använda / märktes knappt)
 4. Kändes det som ett spel eller som en simulator? (spel / simulator / mittemellan)
 5. Var skeppet lagom stort i bild, med den zoom du trivdes bäst med? (lagom / för stort / för litet)
-6. Såg du tillräckligt långt framåt när det gick fort, och syntes det på stjärnorna åt vilket håll du rörde dig när ingen planet var i bild? (ja / såg för lite framåt / stjärnorna hjälpte inte)
+6. Stod skeppet mitt i bilden som du ville, och stannade bilden vid banans ytterkant så att skeppet fick gå ut mot kanten? Syntes det på stjärnorna åt vilket håll du rörde dig när ingen planet var i bild? (ja / kameran gjorde inte så / stjärnorna hjälpte inte) *Omformulerad 2026-11-28, när kameran byggts om efter svaret på 15 a. Förut: "Såg du tillräckligt långt framåt när det gick fort, och syntes det på stjärnorna …"*
 7. Gick det att byta mellan fönster och helskärm med F, utan att skärmen blev svart en stund eller bytte upplösning? (ja / nej / tangenten gjorde något annat)
 8. Flöt bilden jämnt hela tiden, utan ryck? (ja / nej, det ryckte när …)
 9. Vad saknade du mest, eller störde dig mest på? (en mening räcker)
@@ -130,6 +133,28 @@ Frågorna, som de står i protokollet:
 
 ### Beställarens svar
 
-*Inget svar är infört än. Svaren förs in här ordagrant, med datum och var de gavs, enligt `docs/adr/0009`: inte mer än svaret täcker, obekräftade punkter som obekräftade, och "utan egen kontroll" där beställaren godtar något på byggarens redovisning (det gäller fråga 14 om tabellen inte är läst, och punkt 15 d, som inte kan inträffa i den medföljande banan).*
+Införda av byggaren enligt `docs/adr/0009`. Frågorna ställdes i chatten 2026-11-28 med samma ord som ovan, utom fråga 14 och 15, som löd så här:
+
+> 14. Arton av vågens krav rymmer mer än den här vågen bygger. Kravet om väggar säger till exempel också att de ska kunna gå sönder. Är det okej att resten av dem följer med till senare vågor? Tabellen står i `docs/waves/W1/omfang.md`.
+>
+> 15. På fyra ställen skiljer sig det byggda från kravets ord. Är det okej att kraven skrivs om efter det byggda? Svara ja, eller säg vilken punkt du inte godtar: a) Bilden flyttas framåt med farten bara upp till en gräns, så att skeppet aldrig hamnar utanför bilden. b) Zoom 1 visar 720 enheter på höjden på alla skärmar. c) Ett tangenttryck verkar inom en sextiondels sekund i stället för en hundratjugondel. d) Ett föremål som ligger mot en vägg när månen kommer emot det blir överkört och ligger inne i månen tills den passerat. Det trycks aldrig genom väggen. Det kan inte hända i den här banan, så du kan inte se det själv.
+
+**Svar 2026-11-28, i chatten, ordagrant:**
+
+> 14. Ja, om det exploderar, eller mycket skott så ska det kunna gå sönder.
+> 15. a) Om man är i en "rymd" som skeppet kan förflytta sig inom så ska skeppet alltid vara centrerat. Om man kommer mot en "kant" där skeppet inte kan åka igenom så kan man "frysa" kanten i ytterkant av skärmen och skeppet kan åka mot skärmen, om man åker åt andra hållet så appliceras "centreringen". Förstår du?
+> 16.B
+>
+> Är det okej svar, eller är jag otydlig?
+
+Vad svaren täcker, och vad de inte täcker:
+
+| Fråga | Läge | Anmärkning |
+|---|---|---|
+| 1–13 | **Obesvarade.** | Provflygningen är inte gjord, såvitt byggaren vet. |
+| 14 | **Ja.** | Beställaren har inte sagt om han läst tabellen i `omfang.md`; svaret räknas som givet utan egen kontroll av tabellen. Tillägget säger att väggar ska kunna gå sönder av explosioner och av många skott. Det är den del av FX_R07.03.05 som återstår; explosioner byggs i W4 och förstörbara väggar i W5 enligt planen. |
+| 15 a | **Besvarad med ett annat beteende än det byggda.** | Skeppet ska stå mitt i bilden, och bilden ska stanna vid en kant skeppet inte kan passera. Byggaren har tolkat kanten som banans ytterkant och byggt om kameran (`docs/adr/0015`): FX_R08.01 är struket och FX_R08.18 har beställarens beteende. Om tolkningen är rätt ser beställaren i provflygningen (fråga 6). |
+| 15 b, c, d | **Obesvarade.** | Skärmskalan, tangenttryckets fördröjning och undantaget för klämda föremål. |
+| 16 | **B.** | 450 är farten skeppet sakta faller tillbaka till. Följdfrågan om gas i fri rymd är inte ställd än. Avgör inte den här grinden. |
 
 Grinden är passerad när fråga 1 är besvarad med "fortsätt" och svaren är införda här. Vid "tänk om" eller tvekan byggs inget nytt förrän beställaren och byggaren har talats vid.

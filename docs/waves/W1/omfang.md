@@ -14,13 +14,13 @@ Mål: svara på frågan om det är roligt att flyga i ett gravitationsfält. Vå
 | Fysiklabbet: nio scener med mätvärden och rapport, `./gradlew labb` | `lab` | cbd85ac |
 | Banan "Flyglabbet": en landbar planet, en slungkropp, en måne i bana, en sten i bana, väggar | `assets` | 170963b |
 
-Besluten står i `docs/adr/0010`, `0011`, `0012` och, efter granskningarna, `0013` och `0014`.
+Besluten står i `docs/adr/0010`, `0011`, `0012` och, efter granskningarna, `0013` och `0014`. Kameran är ändrad efter beställarens besked (`0015`).
 
 ## Kraven i vågen
 
-55 krav, alla med prioritet Ska. Aktuell status och tester står i `docs/krav/matris.md`, avsnitt W1.
+56 krav, alla med prioritet Ska; ett av dem är struket (FX_R08.01, ersatt av FX_R08.18 på beställarens besked, `docs/adr/0015`). Aktuell status och tester står i `docs/krav/matris.md`, avsnitt W1.
 
-**Klara (31).** Var och en har tester som åberopar kravet; `kravrevisor` har gått igenom dem (`krav.md`), och det revisorn fann ofullständigt är kompletterat eller flyttat till listorna nedan.
+**Klara (32).** Var och en har tester som åberopar kravet; `kravrevisor` har gått igenom dem (`krav.md`), och det revisorn fann ofullständigt är kompletterat eller flyttat till listorna nedan.
 
 **Väntar på beställarens provflygning (4).** Det här kan bara en människa avgöra:
 
@@ -31,11 +31,10 @@ Besluten står i `docs/adr/0010`, `0011`, `0012` och, efter granskningarna, `001
 | FX_R01.06 | Känns det som ett spel och inte som en simulator? |
 | FX_R16.07 | Fungerar fönster och helskärm utan att skärmen byter upplösning? |
 
-**Preciserade av byggaren, väntar på beställarens besked (2 som står som påbörjade, och två preciseringar till).** Det som är byggt avviker från kravets ordalydelse på en punkt, och testerna visar det byggda.
+**Preciserade av byggaren, väntar på beställarens besked (1 som står som påbörjat, och två preciseringar till).** Det som är byggt avviker från kravets ordalydelse på en punkt, och testerna visar det byggda.
 
 | Krav | Kravet säger | Byggt | Varför |
 |---|---|---|---|
-| FX_R08.01 | Kameran förskjuts i färdriktningen i proportion till farten | I proportion upp till ett tak (halva avståndet från bildens mitt till överkanten), därefter konstant | Med fast zoom lämnade skeppet annars bilden vid 360 e/s. Automatisk zoom kommer i W2 |
 | FX_R19.03 | Tiden från tangenttryck till verkan i simuleringen är högst ett steg | Tangenterna läses en gång per bildruta och verkar i den bildrutans första steg | Vid 60 bilder per sekund går två steg per bildruta; ett tryck kan alltså vänta upp till en bildruta på att bli läst |
 
 Till samma besked hör två preciseringar till:

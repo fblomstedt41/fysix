@@ -899,7 +899,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: struken
   - id: FX_R08.02
     text: "Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal."
     prio: Ska
@@ -996,6 +996,12 @@ krav:
     vag: W9
     ursprung: FS-2007
     status: planerad
+  - id: FX_R08.18
+    text: "Det egna skeppet ska alltid stå i bildens mitt. Vid banans ytterkant ska bilden stanna, så att kanten ligger längs skärmens kant och skeppet rör sig ut från mitten mot den; på väg därifrån ska skeppet stå i mitten igen så snart bilden får plats."
+    prio: Ska
+    vag: W1
+    ursprung: Önskemål
+    status: klar
   - id: FX_R09.01
     text: "Lägena i tabellen ska finnas, i de milstolpar som anges."
     prio: Ska

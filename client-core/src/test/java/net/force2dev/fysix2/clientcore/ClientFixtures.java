@@ -37,8 +37,6 @@ final class ClientFixtures {
     v.put("body.friction", 0.2);
     v.put("speed.hardCap", 1500.0);
     v.put("camera.zoom", 1.0);
-    v.put("camera.lookAhead", 0.25);
-    v.put("camera.lookAheadLimit", 0.5);
     v.put("exhaust.rate", 240.0);
     v.put("exhaust.speed", 220.0);
     v.put("exhaust.spread", 12.0);

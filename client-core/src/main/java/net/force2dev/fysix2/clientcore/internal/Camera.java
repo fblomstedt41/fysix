@@ -2,8 +2,9 @@ package net.force2dev.fysix2.clientcore.internal;
 
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.WorldView;
 
-/** Decides where the camera looks. In wave W1 it follows one ship at a fixed zoom. */
+/** Decides where the camera looks. In wave W1 it keeps one ship in the middle of the screen. */
 public final class Camera {
 
   /**
@@ -39,48 +40,70 @@ public final class Camera {
   }
 
   /**
-   * Follows a ship, looking ahead in the direction it travels: the faster it goes, the more of what
-   * lies ahead is shown (FX_R08.01). The shift is in proportion to the speed up to a limit, so that
-   * the ship itself never leaves the screen.
+   * Keeps a ship in the middle of the screen (FX_R08.18).
    *
    * @param ship the ship to follow
    * @param alpha how far real time has come into the next step, 0 to 1
-   * @param lookAheadSeconds how many seconds of travel the view is shifted ahead
-   * @param maxLookAhead the longest shift, in world units
    * @param zoom screen pixels per world unit, see {@link #pixelsPerUnit}
    * @return where the camera looks
    */
-  public static CameraState follow(
-      ShipState ship, double alpha, double lookAheadSeconds, double maxLookAhead, double zoom) {
+  public static CameraState follow(ShipState ship, double alpha, double zoom) {
     double between = alpha * SimConstants.TICK_SECONDS;
-    double aheadX = ship.velocityX() * lookAheadSeconds;
-    double aheadY = ship.velocityY() * lookAheadSeconds;
-    double length = Math.hypot(aheadX, aheadY);
-    if (length > maxLookAhead) {
-      aheadX *= maxLookAhead / length;
-      aheadY *= maxLookAhead / length;
-    }
     return new CameraState(
-        ship.x() + ship.velocityX() * between + aheadX,
-        ship.y() + ship.velocityY() * between + aheadY,
-        zoom);
+        ship.x() + ship.velocityX() * between, ship.y() + ship.velocityY() * between, zoom);
   }
 
   /**
-   * Follows a ship with the zoom and look-ahead of the tuning values, on a screen of a given
-   * height.
+   * Stops the camera at the edges of the world: the view never shows anything outside it. Near an
+   * edge the edge lies along the side of the screen, and the ship moves out from the middle toward
+   * it; going the other way the ship is in the middle again (FX_R08.18). Where the world is smaller
+   * than the view, the world is shown in the middle.
+   *
+   * @param camera where the camera would look
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @param worldWidth width of the world
+   * @param worldHeight height of the world
+   * @return where the camera looks
+   */
+  public static CameraState withinWorld(
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double worldWidth,
+      double worldHeight) {
+    return new CameraState(
+        within(camera.x(), screenWidth / 2.0 / camera.zoom(), worldWidth),
+        within(camera.y(), screenHeight / 2.0 / camera.zoom(), worldHeight),
+        camera.zoom());
+  }
+
+  private static double within(double centre, double halfView, double worldSize) {
+    if (2 * halfView >= worldSize) {
+      return worldSize / 2;
+    }
+    return Math.max(halfView, Math.min(worldSize - halfView, centre));
+  }
+
+  /**
+   * Follows a ship with the zoom of the tuning values, stopping at the edges of the world.
    *
    * @param ship the ship to follow
    * @param alpha how far real time has come into the next step, 0 to 1
    * @param tuning the client's tuning values
+   * @param view the world, for its size
+   * @param screenWidth width of the screen in pixels
    * @param screenHeight height of the screen in pixels
    * @return where the camera looks
    */
   public static CameraState follow(
-      ShipState ship, double alpha, ClientTuning tuning, int screenHeight) {
-    double zoom = pixelsPerUnit(tuning.cameraZoom(), screenHeight);
-    // The limit is a share of the distance from the centre of the screen to its top edge.
-    double maxLookAhead = tuning.cameraLookAheadLimit() * (screenHeight / 2.0) / zoom;
-    return follow(ship, alpha, tuning.cameraLookAhead(), maxLookAhead, zoom);
+      ShipState ship,
+      double alpha,
+      ClientTuning tuning,
+      WorldView view,
+      int screenWidth,
+      int screenHeight) {
+    CameraState centred = follow(ship, alpha, pixelsPerUnit(tuning.cameraZoom(), screenHeight));
+    return withinWorld(centred, screenWidth, screenHeight, view.width(), view.height());
   }
 }
