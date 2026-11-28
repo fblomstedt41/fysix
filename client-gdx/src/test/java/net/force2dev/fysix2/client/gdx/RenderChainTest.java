@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Properties;
 import javax.imageio.ImageIO;
+import net.force2dev.fysix2.client.gdx.render.ProbeScene;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -133,13 +134,13 @@ class RenderChainTest {
   }
 
   @Test
-  void worldImageIsUprightAndNotEmpty() {
+  void worldImageIsNotEmptyAndNotMirroredSideways() {
     BufferedImage world = rendered("world.png");
     int centre = world.getRGB(world.getWidth() / 2, world.getHeight() / 2) & 0xFFFFFF;
     int corner = world.getRGB(2, 2) & 0xFFFFFF;
     assertTrue(centre != 0, "the centre of the image is black; the scene was not drawn");
     assertTrue(corner == 0, "the corner should be empty background");
-    // The ship's nose points right: the hull colour reaches further right than left of centre.
+    // The ship's nose points right: the hull reaches further right than left of centre.
     int right = brightColumns(world, world.getWidth() / 2, world.getWidth());
     int left = brightColumns(world, 0, world.getWidth() / 2);
     assertTrue(right > left, "the ship should extend further to the right: " + left + "/" + right);
@@ -156,6 +157,56 @@ class RenderChainTest {
       }
     }
     return count;
+  }
+
+  /** True when the pixel has the bright hull colour of the orientation square. */
+  private static boolean isHull(BufferedImage image, int x, int y) {
+    return ((image.getRGB(x, y) >> 8) & 0xFF) > 200;
+  }
+
+  @Test
+  void everyImageIsTheRightWayUp() {
+    // The scene has a square high up on the left. Image rows run top to bottom, so it must be
+    // found near the top, and its mirror positions must not hold it.
+    for (String name : new String[] {"world.png", "norings.png", "screen.png"}) {
+      BufferedImage image = rendered(name);
+      int w = image.getWidth();
+      int h = image.getHeight();
+      int x = Math.round(w * ProbeScene.BEACON_X);
+      int fromTop = Math.round(h * (1f - ProbeScene.BEACON_Y));
+      assertTrue(isHull(image, x, fromTop), name + ": the square is missing from the upper left");
+      assertTrue(!isHull(image, x, h - 1 - fromTop), name + " is upside down");
+      assertTrue(!isHull(image, w - 1 - x, fromTop), name + " is mirrored sideways");
+    }
+  }
+
+  @Test
+  @Krav("FX_R14.03")
+  void theShockwaveBendsTheImageAroundItsOwnCentre() {
+    BufferedImage world = rendered("world.png");
+    BufferedImage distorted = rendered("distorted.png");
+    long count = 0;
+    long sumX = 0;
+    long sumY = 0;
+    for (int y = 0; y < world.getHeight(); y++) {
+      for (int x = 0; x < world.getWidth(); x++) {
+        if (world.getRGB(x, y) != distorted.getRGB(x, y)) {
+          count++;
+          sumX += x;
+          sumY += y;
+        }
+      }
+    }
+    assertTrue(count > 500, "the shockwave changed only " + count + " pixels");
+    double centreX = (double) sumX / count;
+    double centreFromTop = (double) sumY / count;
+    double expectedFromTop = world.getHeight() - RenderProbe.RING_Y;
+    assertTrue(
+        Math.abs(centreX - RenderProbe.RING_X) < 12,
+        "the changed pixels centre on x=" + centreX + ", expected " + RenderProbe.RING_X);
+    assertTrue(
+        Math.abs(centreFromTop - expectedFromTop) < 12,
+        "the changed pixels centre on row " + centreFromTop + ", expected " + expectedFromTop);
   }
 
   @Test

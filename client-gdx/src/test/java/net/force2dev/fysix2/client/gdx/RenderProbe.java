@@ -35,6 +35,7 @@ import net.force2dev.fysix2.client.gdx.render.WorldStage;
  * <ul>
  *   <li>{@code world.png}: the scene after the world stage only
  *   <li>{@code norings.png}: world and distortion with no shockwave fronts
+ *   <li>{@code distorted.png}: world and distortion with one front, without glow
  *   <li>{@code chain.png}: the program's standard chain (world, distortion, glow) with one front
  *   <li>{@code screen.png}: the same frame presented at screen size with an interface marker drawn
  *       last, right on the shockwave front
@@ -97,11 +98,11 @@ public final class RenderProbe extends ApplicationAdapter {
   private void renderImages() {
     FrameContext calm = new FrameContext(WIDTH, HEIGHT, List.of());
     FrameContext wave =
-        new FrameContext(
-            WIDTH, HEIGHT, List.of(new Ring(WIDTH / 2f, HEIGHT / 2f, HEIGHT / 3f, 18f, 14f)));
+        new FrameContext(WIDTH, HEIGHT, List.of(new Ring(RING_X, RING_Y, RING_RADIUS, 18f, 14f)));
 
     save("world.png", calm, List.of(new WorldStage(new ProbeScene())));
     save("norings.png", calm, List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
+    save("distorted.png", wave, List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
     RenderPipeline standard = RenderPipeline.standard(WIDTH, HEIGHT, new ProbeScene(), 0.6f);
     try {
       standard.render(wave);
@@ -112,11 +113,20 @@ public final class RenderProbe extends ApplicationAdapter {
     }
   }
 
-  /** Where the interface marker is drawn: on the shockwave front, where distortion is largest. */
-  static final int MARKER_X = WIDTH / 2 + HEIGHT / 3 - 20;
+  /**
+   * Centre of the shockwave front, above the middle of the image so that a front drawn at the wrong
+   * height, or an image turned upside down, shows.
+   */
+  static final int RING_X = WIDTH / 2;
 
-  static final int MARKER_Y = HEIGHT / 2 - 20;
+  static final int RING_Y = HEIGHT * 3 / 5;
+  static final int RING_RADIUS = HEIGHT / 3;
+
+  /** Where the interface marker is drawn: on the shockwave front, where distortion is largest. */
   static final int MARKER_SIZE = 40;
+
+  static final int MARKER_X = RING_X + RING_RADIUS - MARKER_SIZE / 2;
+  static final int MARKER_Y = RING_Y - MARKER_SIZE / 2;
 
   /** Presents the frame into an off-screen stand-in for the screen and reads it back. */
   private static Pixmap presented(RenderPipeline pipeline) {

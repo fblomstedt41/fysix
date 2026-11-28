@@ -10,7 +10,7 @@ Bildtesterna jämför mot referensbilder, men någon måste avgöra att referens
 
 ## Gör så här
 
-1. Kör `./gradlew :client-gdx:renderProbe` och öppna bilderna i `client-gdx/build/render/`. Skärmen måste vara vaken; bygget väcker den på macOS.
+1. Kör `./gradlew :client-gdx:renderProbe --rerun` och öppna bilderna i `client-gdx/build/render/`. Utan `--rerun` kan bygget svara att bilderna redan är aktuella och inte rita något. Skärmen måste vara vaken; bygget väcker den på macOS.
 2. Öppna motsvarande referensbilder under `client-gdx/src/test/resources/golden/`.
 3. Bedöm varje bild mot kraven i kapitel 8, 14 och 16:
    - Är bilden rättvänd och fullständig, utan svarta eller trasiga ytor?

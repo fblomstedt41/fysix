@@ -206,7 +206,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R08.15 | Ska | planerad | – | – |
 | FX_R14.01 | Ska | planerad | – | – |
 | FX_R14.02 | Ska | planerad | – | – |
-| FX_R14.03 | Ska | planerad | `RenderChainTest.interfaceIsDrawnLastAndIsNotDistorted` | – |
+| FX_R14.03 | Ska | planerad | `RenderChainTest.interfaceIsDrawnLastAndIsNotDistorted`, `RenderChainTest.theShockwaveBendsTheImageAroundItsOwnCentre` | – |
 | FX_R14.04 | Ska | planerad | `FrameContextTest.acceptsUpToEightShockwaveFronts` | – |
 | FX_R14.05 | Ska | planerad | – | – |
 | FX_R14.13 | Ska | planerad | – | – |
