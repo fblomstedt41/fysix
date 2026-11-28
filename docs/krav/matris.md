@@ -6,7 +6,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | Våg | Krav | Klara | Med test | Strukna |
 |---|---|---|---|---|
-| W0 | 10 | 3 | 3 | 0 |
+| W0 | 10 | 9 | 3 | 0 |
 | W1 | 55 | 0 | 3 | 0 |
 | W2 | 18 | 0 | 0 | 0 |
 | W3 | 59 | 0 | 0 | 0 |
@@ -23,16 +23,16 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
-| FX_R18.01 | Ska | pågår | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.01 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 | FX_R18.03 | Ska | klar | `ArchitectureTest.pureModulesHaveNoPresentationCode`, `ArchitectureTest.gameModulesShowOnlyTheirApi`, `ArchitectureTest.presentationRuleCatchesThePlantedViolation`, `ArchitectureTest.packageLayoutRuleCatchesThePlantedViolation`, `ArchitectureTest.internalPackageRuleCatchesThePlantedViolation` | – |
 | FX_R18.06 | Ska | klar | `RenderChainTest` | – |
-| FX_R18.11 | Ska | pågår | – | `docs/waves/W0/grindrapport.md` |
-| FX_R18.12 | Ska | pågår | – | `docs/waves/W0/grindrapport.md` |
-| FX_R18.13 | Ska | pågår | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.11 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.12 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.13 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 | FX_R18.18 | Bör | pågår | – | – |
 | FX_R18.21 | Ska | klar | `KravToolTest` | – |
-| FX_R18.22 | Ska | pågår | – | `docs/waves/W0/grindrapport.md` |
-| FX_R18.25 | Ska | pågår | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.22 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.25 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 
 ## W1
 

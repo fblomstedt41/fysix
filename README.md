@@ -6,20 +6,15 @@ Spelet byggs i vågor. **Läget just nu: våg W0 (grunden) är byggd; inget av s
 
 ## Det här fungerar
 
-Bara sådant som en testkörning har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`.
+Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`.
 
 | Våg | Vad | Bevis |
 |---|---|---|
 | W0 | Bygget, kontrollerna vid varje commit och kravspårningen | `./gradlew check`; `tools/hooks/test-hooks.sh` |
 | W0 | Ritkedjan: värld, förvrängning och glöd till en bild i minnet, som sedan presenteras med gränssnittet ritat sist och oförvrängt | Bildtesterna i `client-gdx` (`./gradlew check`) |
+| W0 | Ett fönster med provscenen och en tryckvåg som breder ut sig | `./gradlew run`; sett och godkänt av beställaren 2026-11-28 |
 
 Allt är prövat på macOS med Apple M1. Windows och Linux är inte prövade.
-
-## Väntar på mänsklig kontroll
-
-| Våg | Vad | Så provar du |
-|---|---|---|
-| W0 | Ett fönster öppnas med provscenen och en tryckvåg som breder ut sig | `./gradlew run` |
 
 ## Bygga och köra
 

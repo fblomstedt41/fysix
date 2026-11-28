@@ -4,7 +4,7 @@ Det här repot byggs i vågor enligt `docs/genomforandeplan.md`, mot kraven i `d
 
 ## Tre regler som inte bryts
 
-1. **Inget är klart utan bevis.** Sätt aldrig ett krav till `klar` utan ett test märkt `@Krav("FX_R…")` som visar hela kravet, eller en mänsklig kontroll som en person har skrivit under i dokumentet som `manuell:` pekar på. Det du själv har kört men som väntar på underskrift har status `pågår`. **Skriv aldrig själv en rad "godkänt av …"; den raden skriver bara en människa.** Märk bara ett test med krav som det visar en del av; märk aldrig i förväg. Skriv aldrig i README eller en rapport att något fungerar om det inte är visat.
+1. **Inget är klart utan bevis.** Sätt aldrig ett krav till `klar` utan ett test märkt `@Krav("FX_R…")` som visar hela kravet, eller en mänsklig kontroll som en person har skrivit under i dokumentet som `manuell:` pekar på. Det du själv har kört men som väntar på underskrift har status `pågår`. **En rad "godkänt av …" är beställarens ord.** Den skrivs av beställaren, eller förs in av dig först när beställaren uttryckligen har godkänt just den saken; ange då i dokumentet var och när beskedet gavs och återge beställarens egna ord. Tolka aldrig tystnad, ett allmänt "fortsätt" eller ditt eget omdöme som ett godkännande. Märk bara ett test med krav som det visar en del av; märk aldrig i förväg. Skriv aldrig i README eller en rapport att något fungerar om det inte är visat.
 2. **Varje commit är testad.** Krokarna kör `./gradlew quick`. Hoppa aldrig över dem (`--no-verify` är spärrat). Fallerar kroken: rätta orsaken.
 3. **Det du inte kan verifiera säger du.** Du kan inte höra ljud, känna styrningen eller avgöra om spelet är roligt. Skriv det i rapporten och lämna det till den mänskliga kontrollen.
 

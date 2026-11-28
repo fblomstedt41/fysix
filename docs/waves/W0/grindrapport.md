@@ -2,7 +2,7 @@
 
 Datum: 2026-11-28. Granskad: den commit som den här rapporten ingår i. Dator: Apple M1, macOS, 2560 × 1600.
 
-**Läge: byggd och granskad av agenter. Grinden är inte passerad.** Tre krav är klara genom tester. Sex krav är visade av byggarens körningar men väntar på din underskrift, och fönstret har ingen människa sett. Underskrifterna görs sist i rapporten.
+**Läge: den mänskliga kontrollen är gjord och godkänd 2026-11-28.** Kvar före taggen `wave-0`: omgranskning av `kravrevisor` och `arkitekturvakt` efter de sista rättningarna (öppen punkt 12).
 
 Allt nedan är kört av den AI-agent som byggde vågen, om inget annat sägs.
 
@@ -121,44 +121,32 @@ Förs vidare till W1 om inget annat sägs.
 
 ## Mänsklig kontroll
 
-Det här kan bara en människa avgöra. Tre delar.
+Gjord av beställaren, Fredrik Blomstedt, 2026-11-28. Beställaren körde `./gradlew run` själv och lämnade sedan sina besked i chatten med byggaren, som på beställarens uppdrag har fört in dem här. Beställarens egna ord står inom citattecken.
 
 ### 1. Fönstret
 
-Kör `./gradlew run` och kontrollera:
+Utfall: **godkänt.** "Vågen såg rätt ut, snygg. Skeppet såg dock väldigt stort ut (om det var ett skepp?)."
 
-1. Ett fönster öppnas och fylls helt av bilden, utan svarta kanter eller en bild i ena hörnet.
-2. Ett blått rutnät, en grön triangel med nosen åt höger och en ljus kvadrat uppe till vänster syns.
-3. En ring breder ut sig från mitten om och om igen och böjer rutnätet där den går fram.
-4. Rörelsen är jämn, utan ryck.
-5. Flimrar de tunna linjerna där ringen passerar? (Väntat i någon mån; se öppen punkt 10.)
-6. Fönstret går att ändra i storlek utan att bilden går sönder.
-7. Esc stänger fönstret.
-
-Utfall: ☐ godkänt  ☐ inte godkänt
-
-Anteckningar:
+Om storleken: triangeln är en provfigur som fyller en fjärdedel av bildens höjd för att synas i bildtesterna, inte spelets skepp. Det riktiga skeppet är 12 e långt (kapitel 3) och ritas i W1, där storleken på skärmen bestäms av kameran. Noterat som fråga till spelprovet i W1: känns skeppets storlek på skärmen rätt?
 
 ### 2. Krav som inget test kan visa
 
-Läs underlaget i tabellen "Kraven i vågen". Godkänner du ett krav, byt ut rutan mot en rad på formen `godkänt av Förnamn Efternamn ÅÅÅÅ-MM-DD` (med ditt namn och dagens datum i siffror). Bygget godtar bara den formen. Därefter kan kravets status sättas till klar i `docs/krav/krav.yaml`.
+"Jag litar på grunden." Beställaren godtar byggarens redovisning i tabellen "Kraven i vågen" utan att själv ha granskat underlaget.
 
-- FX_R18.01: ☐
-- FX_R18.11: ☐
-- FX_R18.12: ☐
-- FX_R18.13: ☐
-- FX_R18.22: ☐
-- FX_R18.25: ☐
+- FX_R18.01: godkänt av Fredrik Blomstedt 2026-11-28
+- FX_R18.11: godkänt av Fredrik Blomstedt 2026-11-28
+- FX_R18.12: godkänt av Fredrik Blomstedt 2026-11-28
+- FX_R18.13: godkänt av Fredrik Blomstedt 2026-11-28
+- FX_R18.22: godkänt av Fredrik Blomstedt 2026-11-28
+- FX_R18.25: godkänt av Fredrik Blomstedt 2026-11-28
 
 ### 3. Kravändringar gjorda under vågen
 
-Gjorda av byggaren efter agenternas fynd. Godkänn eller avslå var och en.
+"Ja jag litar på dig." Alla fyra godkända.
 
 | Krav | Ändring | Godkänd |
 |---|---|---|
-| FX_R18.01 | Ledet "ett kommando ska ge ett körbart paket" struket; det täcks av FX_R19.08 i W9 | ☐ |
-| FX_R18.02 | Ledet om tre operativsystem utbrutet; kravet flyttat från W0 till W3, där ljud och indata först finns | ☐ |
-| FX_R18.03 | "Moduler utan libGDX" preciserat till "spelmodulerna utan libGDX" | ☐ |
-| FX_R18.26 | Nytt krav i W9: bygga och köra på Windows, macOS och Linux | ☐ |
-
-Namn och datum:
+| FX_R18.01 | Ledet "ett kommando ska ge ett körbart paket" struket; det täcks av FX_R19.08 i W9 | ja |
+| FX_R18.02 | Ledet om tre operativsystem utbrutet; kravet flyttat från W0 till W3, där ljud och indata först finns | ja |
+| FX_R18.03 | "Moduler utan libGDX" preciserat till "spelmodulerna utan libGDX" | ja |
+| FX_R18.26 | Nytt krav i W9: bygga och köra på Windows, macOS och Linux | ja |

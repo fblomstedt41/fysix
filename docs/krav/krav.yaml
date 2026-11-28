@@ -2240,7 +2240,7 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Fysix
-    status: pågår
+    status: klar
     manuell: docs/waves/W0/grindrapport.md
   - id: FX_R18.02
     text: "Grafik, ljud, indata och fönster ska gå genom libGDX."
@@ -2301,21 +2301,21 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Fysix
-    status: pågår
+    status: klar
     manuell: docs/waves/W0/grindrapport.md
   - id: FX_R18.12
     text: "Projektet ska ha en README som säger hur man bygger och kör och vad som fungerar, uppdaterad vid varje milstolpe."
     prio: Ska
     vag: W0
     ursprung: Fysix
-    status: pågår
+    status: klar
     manuell: docs/waves/W0/grindrapport.md
   - id: FX_R18.13
     text: "Koden ska ligga i ett git-repo, och bygge och tester ska köras automatiskt vid varje commit."
     prio: Ska
     vag: W0
     ursprung: Förslag
-    status: pågår
+    status: klar
     manuell: docs/waves/W0/grindrapport.md
   - id: FX_R18.14
     text: "Medföljande banor ska läsas ur programpaketet och egna banor ur en katalog i användarens hemkatalog, oberoende av varifrån spelet startas."
@@ -2370,7 +2370,7 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/waves/W0/grindrapport.md
   - id: FX_R18.23
     text: "En inspelad match ska bära programversion och kontrollsummor för bana och datafiler, och vägra spelas upp när de inte stämmer."
@@ -2389,7 +2389,7 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Önskemål
-    status: pågår
+    status: klar
     manuell: docs/waves/W0/grindrapport.md
   - id: FX_R18.26
     text: "Spelet ska gå att bygga och köra på Windows, macOS och Linux."
