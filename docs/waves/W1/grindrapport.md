@@ -165,10 +165,21 @@ Vad svaret täcker, och vad det inte täcker:
 
 | Fråga | Läge | Anmärkning |
 |---|---|---|
-| 1 | **Fortsätt.** | "bygg klart allt" är beskedet att bygga vidare. Beställaren säger inte uttryckligen att han har flugit; "detta funkar bra" läser byggaren som att han har startat och prövat programmet, men det är byggarens läsning. Ingen flygning fanns sparad i `flygningar/` när svaret fördes in. |
+| 1 | **Fortsätt.** | "bygg klart allt" är beskedet att bygga vidare. Beställaren säger inte uttryckligen att han har flugit, men det har han: `flygningar/` innehåller fyra flygningar sparade 22:05–22:06 samma kväll, se "Vad inspelningarna visar" nedan. |
 | 2–13 | **Obesvarade.** | Styrning, gravitation, spel eller simulator, skeppets storlek, kameran, helskärm, jämn bild, vad som saknas, reglagevärden, och de tre fönsterfrågorna från W0. De fyra krav som vilar på fråga 2, 3, 4 och 7 (FX_R01.01, FX_R01.02, FX_R01.06, FX_R16.07) står därför kvar som påbörjade, inte klara. |
 | 15 b, c, d | **Obesvarade.** | Byggaren bygger vidare på det som är byggt. FX_R19.03 står kvar som påbörjat. |
 | Följdfråga till 16 B | **Obesvarad.** | Byggaren väljer ett förval för W2 och redovisar det i W2:s beslutsnotering, så att beställaren kan ändra det. |
+
+**Vad inspelningarna visar** (lästa av byggaren ur `flygningar/`, som ligger utanför git):
+
+| Flygning | Längd | Steg med gas | Steg med sväng | Ändrade värden när den tog slut |
+|---|---|---|---|---|
+| 22:05:58, nr 1 | 78 s | 1 007 | 441 | `camera.zoom` 2,03 (inzoomat med Z); `ship.radius` 5,714 (ett steg ned i panelen) |
+| 22:06:02, nr 2 | 4 s | 80 | 0 | samma |
+| 22:06:50, nr 1 | 18 s | 764 | 276 | inga |
+| 22:06:56, nr 2 | 5 s | 0 | 0 | inga |
+
+Det är sammanlagt knappt två minuter i luften, inte protokollets tio, och ingen av dem prövar reglagen mer än ett steg. Inspelningarna säger inte vad beställaren tyckte; det gör bara hans ord. Att han zoomade in till det dubbla i den längsta flygningen talar för att skeppet är för litet i startvyn (fråga 5), och tas med till den automatiska zoomen i W2.
 
 Beskedet "bygg klart allt" läser byggaren också som att de kommande vågorna ska byggas utan att vänta på beställaren vid varje grind. Det som bara en människa kan bedöma samlas i varje vågs grindrapport som obekräftat, och inget sådant krav sätts till klart utan beställarens uttryckliga ord om just det.
 
