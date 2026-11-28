@@ -29,13 +29,28 @@ val renderProbe =
         jvmArgs("-XstartOnFirstThread")
       }
       // A sleeping display has no monitor for the window system to open a window on, and the probe
-      // then fails. On macOS, declare user activity so the display wakes for the test.
-      // Turn off with -Pfysix.wakeDisplay=false.
+      // then fails. On macOS, wake the display, wait until it reports awake, and keep it awake
+      // while the probe runs. Turn off with -Pfysix.wakeDisplay=false.
+      var keepAwake: Process? = null
       doFirst {
         if (onMac && wakeDisplay) {
-          ProcessBuilder("caffeinate", "-u", "-t", "2").inheritIO().start().waitFor()
+          keepAwake = ProcessBuilder("caffeinate", "-d", "-u", "-t", "60").start()
+          val deadline = System.nanoTime() + 20_000_000_000L
+          while (System.nanoTime() < deadline) {
+            val query =
+                ProcessBuilder("system_profiler", "SPDisplaysDataType")
+                    .redirectErrorStream(true)
+                    .start()
+            val report = query.inputStream.bufferedReader().readText()
+            query.waitFor()
+            if (!report.contains("Display Asleep: Yes")) {
+              break
+            }
+            Thread.sleep(500)
+          }
         }
       }
+      doLast { keepAwake?.destroy() }
       inputs.dir(assetsDir.dir("shaders"))
       outputs.dir(renderDir)
     }

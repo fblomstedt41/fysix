@@ -175,7 +175,7 @@ Ett fryst gränssnitt ändras bara med en beslutsnotering och nya referensfiler.
 
 ### Bildtester har ett villkor
 
-Ritprovet öppnar ett dolt fönster, och det kräver en inloggad skrivbordssession med vaken skärm. En sovande skärm rapporterar ingen bildskärm och provet fallerar. På macOS väcker bygget skärmen före provet (`-Pfysix.wakeDisplay=false` stänger av det). Referensbilder förs per plattform, eftersom grafikdrivare avrundar olika. Bildtest på Linux utan skärm är inte prövat.
+Ritprovet öppnar ett dolt fönster, och det kräver en inloggad skrivbordssession med vaken skärm. En sovande skärm rapporterar ingen bildskärm och provet fallerar. På macOS väcker bygget skärmen, väntar tills den rapporterar vaken och håller den vaken medan provet körs (`-Pfysix.wakeDisplay=false` stänger av det). Referensbilder förs per plattform, eftersom grafikdrivare avrundar olika. Bildtest på Linux utan skärm är inte prövat.
 
 ## 5. Dokumentation som följer koden
 
