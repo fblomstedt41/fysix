@@ -1,4 +1,4 @@
-package net.force2dev.fysix2.clientcore.api;
+package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,22 +100,11 @@ public final class LabHud {
   }
 
   /**
-   * What is shown instead of the lab when it cannot run: the problem, which names the file and what
-   * is wrong with it, and the way out (FX_R07.10).
-   *
-   * @param problem the message of the error
-   * @return the lines, top to bottom
-   */
-  public static List<String> failure(String problem) {
-    return List.of("Flyglabbet kan inte startas:", problem, "", "Esc avslutar.");
-  }
-
-  /**
    * The key help shown at the bottom of the screen.
    *
    * @return one line
    */
   public static String help() {
-    return "pilar: sväng och gas   Tab: reglage   R: börja om   F11: helskärm   Esc: avsluta";
+    return "pilar: sväng och gas   Z/X: zooma in/ut   Tab: reglage   R: börja om   F: helskärm   Esc: avsluta";
   }
 }

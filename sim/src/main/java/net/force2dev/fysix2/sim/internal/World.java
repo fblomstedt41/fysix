@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.sim.internal;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
@@ -21,7 +22,7 @@ import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /** The simulated world: ships, loose objects, bodies on their paths, and walls. */
-public final class World implements Simulation, WorldView {
+public final class World implements Simulation {
 
   private static final double DT = SimConstants.TICK_SECONDS;
 
@@ -47,6 +48,10 @@ public final class World implements Simulation, WorldView {
   private final double[] freeVx;
   private final double[] freeVy;
 
+  private final long seed;
+  private final WorldView view = new View();
+  private final List<SimEvent> happened = new ArrayList<>();
+  private boolean busy;
   private long tick;
 
   /**
@@ -55,9 +60,11 @@ public final class World implements Simulation, WorldView {
    * @param level the level
    * @param tuningSet the tuning values
    * @param players the number of player slots
+   * @param seed the seed of everything random in the match
    */
-  public World(LevelDef level, TuningSet tuningSet, int players) {
+  public World(LevelDef level, TuningSet tuningSet, int players, long seed) {
     this.level = level;
+    this.seed = seed;
     this.tuning = new Tuning(tuningSet);
     this.bodies = new Bodies(level.bodies());
     this.walls = new Walls(level.walls(), level.width(), level.height());
@@ -101,11 +108,35 @@ public final class World implements Simulation, WorldView {
       throw new IllegalArgumentException(
           "expected input for " + ships + " player slots, got " + input.players().size());
     }
+    if (busy) {
+      throw new IllegalStateException(
+          "step was called while a step was in progress or its events were being delivered");
+    }
+    // Everything is checked before anything is changed: a refused step leaves the world as it was.
     for (Command command : input.commands()) {
-      if (command instanceof Command.SetTuning set && !Tuning.isSimulationValue(set.name())) {
-        throw new IllegalArgumentException("unknown tuning value '" + set.name() + "'");
+      switch (command) {
+        case Command.SetTuning set -> {
+          String problem = Tuning.problem(set.name(), set.value());
+          if (problem != null) {
+            throw new IllegalArgumentException(problem);
+          }
+        }
       }
     }
+    busy = true;
+    try {
+      advance(input);
+      // The step is complete before anyone is told what happened in it (FX_R18.19).
+      for (SimEvent event : happened) {
+        out.accept(event);
+      }
+    } finally {
+      happened.clear();
+      busy = false;
+    }
+  }
+
+  private void advance(TickInput input) {
     for (Command command : input.commands()) {
       switch (command) {
         case Command.SetTuning set -> tuning.set(set.name(), set.value());
@@ -117,23 +148,20 @@ public final class World implements Simulation, WorldView {
       steer(i, input.players().get(i));
       bodies.gravityAt(shipX[i], shipY[i], gravity);
       double thrust = shipThrust[i] * tuning.shipThrustAccel;
+      double ax = StrictMath.cos(shipHeading[i]) * thrust + gravity[0] * tuning.gravityShipFactor;
+      double ay = StrictMath.sin(shipHeading[i]) * thrust + gravity[1] * tuning.gravityShipFactor;
       // Velocity first, then position with the new velocity (FX_R04.02). Thrust and gravity are
       // added to the velocity; nothing ever overwrites it (FX_R02.02).
-      mover.vx =
-          shipVx[i]
-              + (StrictMath.cos(shipHeading[i]) * thrust + gravity[0] * tuning.gravityShipFactor)
-                  * DT;
-      mover.vy =
-          shipVy[i]
-              + (StrictMath.sin(shipHeading[i]) * thrust + gravity[1] * tuning.gravityShipFactor)
-                  * DT;
+      mover.vx = shipVx[i] + ax * DT;
+      mover.vy = shipVy[i] + ay * DT;
       mover.x = shipX[i];
       mover.y = shipY[i];
       capSpeed();
       mover.move(
           tuning.shipRadius,
+          StrictMath.sqrt(ax * ax + ay * ay) * DT,
           (body, index, x, y, speed) ->
-              out.accept(collided(now, SimEvent.Mover.SHIP, slot, body, index, x, y, speed)));
+              happened.add(collided(now, SimEvent.Mover.SHIP, slot, body, index, x, y, speed)));
       shipX[i] = mover.x;
       shipY[i] = mover.y;
       shipVx[i] = mover.vx;
@@ -142,15 +170,18 @@ public final class World implements Simulation, WorldView {
     for (int i = 0; i < freeDefs.length; i++) {
       final int index = i;
       bodies.gravityAt(freeX[i], freeY[i], gravity);
-      mover.vx = freeVx[i] + gravity[0] * tuning.gravityFreeBodyFactor * DT;
-      mover.vy = freeVy[i] + gravity[1] * tuning.gravityFreeBodyFactor * DT;
+      double ax = gravity[0] * tuning.gravityFreeBodyFactor;
+      double ay = gravity[1] * tuning.gravityFreeBodyFactor;
+      mover.vx = freeVx[i] + ax * DT;
+      mover.vy = freeVy[i] + ay * DT;
       mover.x = freeX[i];
       mover.y = freeY[i];
       capSpeed();
       mover.move(
           freeDefs[i].radius(),
+          StrictMath.sqrt(ax * ax + ay * ay) * DT,
           (body, surface, x, y, speed) ->
-              out.accept(
+              happened.add(
                   collided(now, SimEvent.Mover.FREE_BODY, index, body, surface, x, y, speed)));
       freeX[i] = mover.x;
       freeY[i] = mover.y;
@@ -222,7 +253,7 @@ public final class World implements Simulation, WorldView {
 
   @Override
   public WorldView view() {
-    return this;
+    return view;
   }
 
   @Override
@@ -234,6 +265,11 @@ public final class World implements Simulation, WorldView {
   public long stateHash() {
     long hash = 0xcbf29ce484222325L;
     hash = mix(hash, tick);
+    hash = mix(hash, seed);
+    // The tuning values decide what happens next, so they are part of the state.
+    for (String name : Tuning.NAMES) {
+      hash = mix(hash, Double.doubleToLongBits(tuning.get(name)));
+    }
     for (int i = 0; i < ships; i++) {
       hash = mix(hash, Double.doubleToLongBits(shipX[i]));
       hash = mix(hash, Double.doubleToLongBits(shipY[i]));
@@ -260,23 +296,19 @@ public final class World implements Simulation, WorldView {
     return h;
   }
 
-  @Override
-  public double width() {
+  private double width() {
     return level.width();
   }
 
-  @Override
-  public double height() {
+  private double height() {
     return level.height();
   }
 
-  @Override
-  public int shipCount() {
+  private int shipCount() {
     return ships;
   }
 
-  @Override
-  public ShipState ship(int slot) {
+  private ShipState ship(int slot) {
     return new ShipState(
         shipX[slot],
         shipY[slot],
@@ -288,13 +320,11 @@ public final class World implements Simulation, WorldView {
         tuning.shipRadius);
   }
 
-  @Override
-  public int bodyCount() {
+  private int bodyCount() {
     return bodies.count;
   }
 
-  @Override
-  public BodyState body(int index) {
+  private BodyState body(int index) {
     BodyDef def = bodies.defs[index];
     return new BodyState(
         def.id(),
@@ -307,13 +337,11 @@ public final class World implements Simulation, WorldView {
         def.range());
   }
 
-  @Override
-  public int freeBodyCount() {
+  private int freeBodyCount() {
     return freeDefs.length;
   }
 
-  @Override
-  public FreeBodyState freeBody(int index) {
+  private FreeBodyState freeBody(int index) {
     FreeBodyDef def = freeDefs[index];
     return new FreeBodyState(
         def.id(),
@@ -325,15 +353,72 @@ public final class World implements Simulation, WorldView {
         def.mass());
   }
 
-  @Override
-  public List<WallDef> walls() {
+  private List<WallDef> walls() {
     return level.walls();
   }
 
-  @Override
-  public Vec2 gravityAt(double x, double y) {
+  private Vec2 gravityAt(double x, double y) {
     double[] pull = new double[2];
     bodies.gravityAt(x, y, pull);
     return new Vec2(pull[0], pull[1]);
+  }
+
+  /** The read-only view. A separate object, so that it cannot be turned back into the world. */
+  private final class View implements WorldView {
+
+    @Override
+    public long tick() {
+      return tick;
+    }
+
+    @Override
+    public double width() {
+      return World.this.width();
+    }
+
+    @Override
+    public double height() {
+      return World.this.height();
+    }
+
+    @Override
+    public int shipCount() {
+      return World.this.shipCount();
+    }
+
+    @Override
+    public ShipState ship(int slot) {
+      return World.this.ship(slot);
+    }
+
+    @Override
+    public int bodyCount() {
+      return World.this.bodyCount();
+    }
+
+    @Override
+    public BodyState body(int index) {
+      return World.this.body(index);
+    }
+
+    @Override
+    public int freeBodyCount() {
+      return World.this.freeBodyCount();
+    }
+
+    @Override
+    public FreeBodyState freeBody(int index) {
+      return World.this.freeBody(index);
+    }
+
+    @Override
+    public List<WallDef> walls() {
+      return World.this.walls();
+    }
+
+    @Override
+    public Vec2 gravityAt(double x, double y) {
+      return World.this.gravityAt(x, y);
+    }
   }
 }

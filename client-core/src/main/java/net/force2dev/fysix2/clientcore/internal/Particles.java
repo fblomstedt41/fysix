@@ -1,6 +1,7 @@
-package net.force2dev.fysix2.clientcore.api;
+package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.SplittableRandom;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;

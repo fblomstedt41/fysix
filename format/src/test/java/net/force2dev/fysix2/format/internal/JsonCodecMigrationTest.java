@@ -10,7 +10,6 @@ import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import net.force2dev.fysix2.format.api.FormatException;
-import net.force2dev.fysix2.format.api.Migration;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 

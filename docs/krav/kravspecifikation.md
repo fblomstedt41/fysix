@@ -420,7 +420,7 @@ När skeppet blir litet på skärmen blir dess riktning svår att se, och den ä
 <!-- KRAV-TABELL kapitel=08 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R08.01 | Kameran ska följa det egna skeppet och förskjutas i färdriktningen i proportion till farten. | Ska | W1 | Fysix | klar |
+| FX_R08.01 | Kameran ska följa det egna skeppet och förskjutas i färdriktningen i proportion till farten. | Ska | W1 | Fysix | pågår |
 | FX_R08.02 | Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal. | Ska | W2 | Önskemål | planerad |
 | FX_R08.03 | När skeppet är närmare en stor kropps yta än tre ytradier, eller dragningen från den överstiger ett tröskelvärde, ska kameran zooma ut så att både skeppet och kroppen syns. | Ska | W2 | Önskemål | planerad |
 | FX_R08.04 | När ett fiendeskepp som är minst fem gånger längre än det egna är inom stridsavstånd ska kameran zooma ut så att hela det skeppet syns. | Ska | W8 | Önskemål | planerad |
@@ -882,7 +882,7 @@ Prestandatalen är mål. De mäts första gången i W1 och W4 och justeras däre
 |---|---|---|---|---|---|
 | FX_R19.01 | Spelet ska hålla 60 bildrutor per sekund i 1920 × 1080 på referensdatorn (Apple M1 med inbyggd grafik) i en stressbana med 200 kroppar, 2 000 lätta föremål, 20 000 partiklar och 8 tryckvågor: under en minut får högst 1 % av bildrutorna ta längre än 16,7 ms. | Ska | W9 | Förslag | planerad |
 | FX_R19.02 | Ett simuleringssteg ska i snitt ta högst 4 ms vid samma last. | Ska | W4 | Förslag | planerad |
-| FX_R19.03 | Tiden från tangenttryck till verkan i simuleringen ska vara högst ett steg. | Ska | W1 | Förslag | klar |
+| FX_R19.03 | Tiden från tangenttryck till verkan i simuleringen ska vara högst ett steg. | Ska | W1 | Förslag | pågår |
 | FX_R19.04 | Spelet ska nå huvudmenyn inom 5 s och ladda en bana inom 2 s. | Bör | W5 | Förslag | planerad |
 | FX_R19.05 | Felaktiga datafiler ska ge ett felmeddelande som anger fil och fält, inte en krasch. | Ska | W1 | Fysix | klar |
 | FX_R19.06 | Ett fel i spelslingan ska loggas en gång och föra spelaren till menyn, inte upprepas varje bildruta. | Ska | W1 | Fysix | pågår |

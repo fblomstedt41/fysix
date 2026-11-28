@@ -1,4 +1,7 @@
-package net.force2dev.fysix2.clientcore.api;
+package net.force2dev.fysix2.clientcore.internal;
+
+import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.Palette;
 
 /**
  * A distant star background in layers that move at different fractions of the camera's motion, so

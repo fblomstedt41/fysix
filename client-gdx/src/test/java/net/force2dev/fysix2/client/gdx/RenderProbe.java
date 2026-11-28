@@ -10,9 +10,10 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -27,25 +28,10 @@ import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.RenderStage;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.client.gdx.render.WorldStage;
-import net.force2dev.fysix2.clientcore.api.Camera;
-import net.force2dev.fysix2.clientcore.api.CameraState;
-import net.force2dev.fysix2.clientcore.api.ClientTuning;
-import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
-import net.force2dev.fysix2.clientcore.api.LabHud;
-import net.force2dev.fysix2.clientcore.api.Particles;
+import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.Ring;
-import net.force2dev.fysix2.clientcore.api.SceneBuilder;
-import net.force2dev.fysix2.clientcore.api.TuningPanel;
-import net.force2dev.fysix2.format.api.Formats;
-import net.force2dev.fysix2.format.api.LevelDef;
-import net.force2dev.fysix2.format.api.ShipDef;
-import net.force2dev.fysix2.format.api.TuningSet;
-import net.force2dev.fysix2.sim.api.PlayerInput;
-import net.force2dev.fysix2.sim.api.SimConstants;
-import net.force2dev.fysix2.sim.api.Simulation;
-import net.force2dev.fysix2.sim.api.Simulations;
-import net.force2dev.fysix2.sim.api.TickInput;
 
 /**
  * Renders fixed scenes through the real pipeline in a hidden window and writes them as PNG files,
@@ -60,10 +46,11 @@ import net.force2dev.fysix2.sim.api.TickInput;
  *   <li>{@code chain.png}: the program's standard chain (world, distortion, glow) with one front
  *   <li>{@code screen.png}: the same frame presented at screen size with an interface marker drawn
  *       last, right on the shockwave front
- *   <li>{@code lab.png}, {@code lab-wide.png}, {@code lab-dense.png}: the flight lab as the program
- *       draws it, at the shipped zoom, zoomed out, and on a screen twice as dense
+ *   <li>{@code lab.png}, {@code lab-dense.png}, {@code lab-wide.png}: the flight lab drawn by the
+ *       program's own code from the probe's frozen data: at the start zoom, on a screen twice as
+ *       dense, and zoomed out with the zoom key
  *   <li>{@code lab-screen.png}: the lab's whole screen with measurements and the tuning panel
- *   <li>{@code lab-failure.png}: the message shown when the lab cannot start
+ *   <li>{@code lab-failure.png}: what the lab shows when its level file is missing
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  * </ul>
  */
@@ -185,6 +172,11 @@ public final class RenderProbe extends ApplicationAdapter {
       pipeline.present(width, height, ui);
       Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
       screen.end();
+      // What is on a screen has no transparency: blended text must not leave any in the file.
+      ByteBuffer bytes = pixels.getPixels();
+      for (int i = 3; i < bytes.limit(); i += 4) {
+        bytes.put(i, (byte) 0xFF);
+      }
       return pixels;
     } finally {
       screen.dispose();
@@ -213,113 +205,115 @@ public final class RenderProbe extends ApplicationAdapter {
     }
   }
 
+  /** Frames of a 120th of a second: one simulation step each. */
+  private static final double FRAME = 1.0 / 120;
+
   /**
-   * The flight lab as the program draws it: the shipped level, a ship that has thrust for a second
-   * and a half so that it has left a trail, drawn through the standard chain.
+   * Reads the probe's own frozen copies of the level, the tuning values and the ship, so that the
+   * images change only when the drawing does, not when a shipped value is tuned.
+   */
+  @SuppressWarnings("ReturnsNullCollection") // LabSession.Assets: null means no such file.
+  private static byte[] frozen(String path) {
+    try (InputStream in = RenderProbe.class.getResourceAsStream("/probe/" + path)) {
+      return in == null ? null : in.readAllBytes();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  /** Opens the lab as the program does, with a clock that says every step takes 0.02 ms. */
+  private static LabSession openLab(LabSession.Assets assets) {
+    long[] nanos = {0};
+    return LabSession.open(
+        assets,
+        new LabSession.Environment(
+            "probe",
+            () -> nanos[0] += 20_000,
+            System.getLogger(RenderProbe.class.getName()),
+            flight -> {}));
+  }
+
+  private static void frames(LabSession lab, int count) {
+    for (int i = 0; i < count; i++) {
+      lab.frame(FRAME);
+    }
+  }
+
+  /** Flies for a second and a half: straight, then a quarter of a second of left turn, straight. */
+  private static void fly(LabSession lab) {
+    lab.controls().set(Control.THRUST, true);
+    frames(lab, 60);
+    lab.controls().set(Control.TURN_LEFT, true);
+    frames(lab, 30);
+    lab.controls().set(Control.TURN_LEFT, false);
+    frames(lab, 90);
+  }
+
+  /**
+   * The flight lab drawn by the program's own code: at the start zoom, on a screen twice as dense,
+   * zoomed out with the zoom key, with the tuning panel open, and stopped on a missing level.
    */
   private void renderFlightLab() {
-    LevelDef level = Formats.readLevel(asset("levels/flyglabb.json"), "flyglabb.json");
-    TuningSet tuning = Formats.readTuning(asset("data/tuning.json"), "tuning.json");
-    ShipDef ship = Formats.readShip(asset("data/ships/fighter.json"), "fighter.json");
-    ClientTuning clientTuning = new ClientTuning(tuning);
-    Simulation simulation = Simulations.create(level, tuning, 1);
-    Particles particles = new Particles(20_000, 1L);
-    PlayerInput thrustAndTurn = new PlayerInput(-0.4f, 1f, 0, Float.NaN);
-    for (int tick = 0; tick < 180; tick++) {
-      simulation.step(new TickInput(tick, List.of(thrustAndTurn), List.of()), event -> {});
-      particles.emitExhaust(simulation.view().ship(0), SimConstants.TICK_SECONDS, clientTuning);
-      particles.update(simulation.view(), SimConstants.TICK_SECONDS, clientTuning);
-    }
-    renderFlightLab(simulation, particles, ship, clientTuning, 1280, 720, "lab.png");
-    // The same view on a screen twice as dense, as on a laptop with a high-resolution display.
-    renderFlightLab(simulation, particles, ship, clientTuning, 2560, 1440, "lab-dense.png");
-    renderLabScreen(simulation, particles, ship, clientTuning, tuning);
-    clientTuning.set("camera.zoom", 0.25);
-    renderFlightLab(simulation, particles, ship, clientTuning, 1280, 720, "lab-wide.png");
+    LabSession lab = openLab(RenderProbe::frozen);
+    fly(lab);
+    lab.measured(60, 1.5);
+    renderLab(lab, 1280, 720, "lab.png", false);
+    renderLab(lab, 2560, 1440, "lab-dense.png", false);
+    lab.controls().set(Control.THRUST, false);
+    lab.controls().set(Control.PANEL_TOGGLE, true);
+    lab.frame(0);
+    renderLab(lab, 1280, 720, "lab-screen.png", true);
+
+    LabSession wide = openLab(RenderProbe::frozen);
+    wide.controls().set(Control.ZOOM_OUT, true);
+    frames(wide, 216);
+    wide.controls().set(Control.ZOOM_OUT, false);
+    fly(wide);
+    renderLab(wide, 1280, 720, "lab-wide.png", false);
+
+    LabSession stopped = openLab(path -> path.equals(LabSession.LEVEL_FILE) ? null : frozen(path));
+    renderLab(stopped, 1280, 720, "lab-failure.png", true);
   }
 
-  private void renderFlightLab(
-      Simulation simulation,
-      Particles particles,
-      ShipDef ship,
-      ClientTuning clientTuning,
-      int width,
-      int height,
-      String file) {
-    {
-      CameraState camera = Camera.follow(simulation.view().ship(0), 0, clientTuning, height);
-      DrawListPainter painter = new DrawListPainter();
-      painter.show(
-          SceneBuilder.build(simulation.view(), 0, camera, particles, ship, width, height));
-      RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
-      try {
-        pipeline.render(new FrameContext(width, height, List.of()));
-        write(file, pipeline.readPixels());
-      } finally {
-        pipeline.dispose();
-      }
-    }
-  }
-
-  /**
-   * The whole screen of the lab with the tuning panel open, and the message shown when the lab
-   * cannot start.
-   */
-  private void renderLabScreen(
-      Simulation simulation,
-      Particles particles,
-      ShipDef ship,
-      ClientTuning clientTuning,
-      TuningSet tuning) {
-    int width = 1280;
-    int height = 720;
+  private void renderLab(
+      LabSession lab, int width, int height, String file, boolean withInterface) {
     DrawListPainter painter = new DrawListPainter();
-    CameraState camera = Camera.follow(simulation.view().ship(0), 0, clientTuning, height);
-    painter.show(SceneBuilder.build(simulation.view(), 0, camera, particles, ship, width, height));
+    painter.show(lab.scene(width, height));
     RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
     TextPainter text = new TextPainter();
     try {
       pipeline.render(new FrameContext(width, height, List.of()));
-      LabHud.Timing timing = new LabHud.Timing(60, 0.02, 1.5);
-      TuningPanel panel = new TuningPanel(tuning);
-      write(
-          "lab-screen.png",
-          presented(
-              pipeline,
-              width,
-              height,
-              (w, h) ->
-                  LabInterface.paint(
-                      text,
-                      w,
-                      h,
-                      LabHud.status(simulation.view(), particles, timing),
-                      LabHud.panel(panel),
-                      LabHud.panelValues(panel),
-                      LabHud.help())));
-      painter.show(new DrawList());
-      pipeline.render(new FrameContext(width, height, List.of()));
-      write(
-          "lab-failure.png",
-          presented(
-              pipeline,
-              width,
-              height,
-              (w, h) ->
-                  LabInterface.paintFailure(
-                      text,
-                      w,
-                      h,
-                      LabHud.failure(
-                          "levels/flyglabb.json: walls[0].points: the field is missing"))));
+      if (!withInterface) {
+        write(file, pipeline.readPixels());
+      } else if (lab.stopped()) {
+        write(
+            file,
+            presented(
+                pipeline,
+                width,
+                height,
+                (w, h) -> LabInterface.paintFailure(text, w, h, lab.failureLines())));
+      } else {
+        write(
+            file,
+            presented(
+                pipeline,
+                width,
+                height,
+                (w, h) ->
+                    LabInterface.paint(
+                        text,
+                        w,
+                        h,
+                        lab.statusLines(),
+                        lab.panelNames(),
+                        lab.panelValues(),
+                        lab.help())));
+      }
     } finally {
       text.dispose();
       pipeline.dispose();
     }
-  }
-
-  private static ByteArrayInputStream asset(String path) {
-    return new ByteArrayInputStream(Gdx.files.internal(path).readBytes());
   }
 
   /** Technical spike S2: what the full chain costs with the largest number of fronts. */

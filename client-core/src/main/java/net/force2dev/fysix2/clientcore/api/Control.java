@@ -18,6 +18,10 @@ public enum Control {
   PANEL_LESS,
   /** Raise the selected tuning value. */
   PANEL_MORE,
+  /** Show less of the world, larger; acts for as long as it is held. */
+  ZOOM_IN,
+  /** Show more of the world, smaller; acts for as long as it is held. */
+  ZOOM_OUT,
   /** Put the ship back at the start point. */
   RESTART,
   /** Switch between window and full screen. */

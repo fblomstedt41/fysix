@@ -4,18 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.ResourceBundle;
-import net.force2dev.fysix2.clientcore.api.CameraState;
-import net.force2dev.fysix2.clientcore.api.ClientTuning;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.Controls;
 import net.force2dev.fysix2.clientcore.api.DrawList;
-import net.force2dev.fysix2.clientcore.api.LabHud;
-import net.force2dev.fysix2.clientcore.api.Particles;
-import net.force2dev.fysix2.clientcore.api.Starfield;
-import net.force2dev.fysix2.clientcore.api.TuningPanel;
+import net.force2dev.fysix2.clientcore.internal.CameraState;
+import net.force2dev.fysix2.clientcore.internal.ClientTuning;
+import net.force2dev.fysix2.clientcore.internal.LabHud;
+import net.force2dev.fysix2.clientcore.internal.Particles;
+import net.force2dev.fysix2.clientcore.internal.Starfield;
+import net.force2dev.fysix2.clientcore.internal.TuningPanel;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.testkit.Krav;
@@ -63,7 +61,7 @@ class ControlsAndPanelTest {
     assertEquals("ship.thrustAccel", panel.name(panel.selected()));
     assertEquals(new TuningPanel.Change("ship.thrustAccel", 210.0), panel.adjust(1));
     assertEquals(210.0, panel.value(1));
-    assertEquals(new TuningPanel.Change("ship.thrustAccel", 199.5), panel.adjust(-1));
+    assertEquals(new TuningPanel.Change("ship.thrustAccel", 200.0), panel.adjust(-1));
     panel.up();
     panel.up();
     assertEquals(19, panel.selected(), "the selection wraps around");
@@ -73,10 +71,27 @@ class ControlsAndPanelTest {
 
   @Test
   @Krav("FX_R16.11")
-  void aValueNearZeroStillMovesByAUsefulNotch() {
+  void aNotchIsFivePercentSoASmallValueCanBeTunedAndNeverReachesZero() {
+    TuningPanel panel = new TuningPanel(ClientFixtures.tuning().with("ship.radius", 0.05));
+    assertEquals(0.0525, panel.adjust(1).value(), 1e-12);
+    assertEquals(0.05, panel.adjust(-1).value(), 1e-12);
+    double value = 0.05;
+    for (int i = 0; i < 400; i++) {
+      double next = panel.adjust(-1).value();
+      assertTrue(next > 0 && next < value, "from " + value + " to " + next);
+      value = next;
+    }
+  }
+
+  @Test
+  @Krav("FX_R16.11")
+  void aValueThatIsZeroCanBeRaisedAndPutBack() {
     TuningPanel panel = new TuningPanel(ClientFixtures.tuning().with("ship.radius", 0.0));
-    assertEquals(0.05, panel.adjust(1).value(), 1e-12);
-    assertEquals(0.1, panel.adjust(1).value(), 1e-12);
+    assertEquals(0.0, panel.adjust(-1).value(), 0.0, "zero is the floor");
+    assertEquals(0.01, panel.adjust(1).value(), 0.0);
+    assertEquals(0.0105, panel.adjust(1).value(), 1e-12);
+    panel.adjust(-1);
+    assertEquals(0.0, panel.adjust(-1).value(), 0.0);
   }
 
   @Test
@@ -98,36 +113,11 @@ class ControlsAndPanelTest {
     assertEquals(tuningPanel.size(), LabHud.panelValues(tuningPanel).size());
   }
 
-  /** A logger that keeps what it is given. */
-  private static final class Kept implements System.Logger {
-    final List<String> lines = new ArrayList<>();
-
-    @Override
-    public String getName() {
-      return "kept";
-    }
-
-    @Override
-    public boolean isLoggable(Level level) {
-      return true;
-    }
-
-    @Override
-    public void log(Level level, ResourceBundle bundle, String message, Throwable thrown) {
-      lines.add(level + " " + message);
-    }
-
-    @Override
-    public void log(Level level, ResourceBundle bundle, String format, Object... params) {
-      lines.add(level + " " + format);
-    }
-  }
-
   @Test
   @Krav("FX_R18.16")
   void theMeasurementsCanBeWrittenToTheLogAsOneLine() {
     Simulation sim = ClientFixtures.simulation();
-    Kept log = new Kept();
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
     LabHud.log(log, sim.view(), new Particles(10, 1), new LabHud.Timing(59.6, 0.0123, 1.5));
     assertEquals(
         List.of(
@@ -158,20 +148,34 @@ class ControlsAndPanelTest {
     assertEquals(here.shapes(), again.shapes(), "the same place shows the same stars");
     // Moving the camera 100 e right shifts each layer left by 8, 20 and 45 pixels: every star
     // seen from the first place and still on screen is found again that much to the left.
+    assertTrue(
+        found(here, there, -1, 0) > here.shapes().size() * 0.8,
+        found(here, there, -1, 0) + " of " + here.shapes().size());
+    // And moving it 100 e up shifts them as much downward.
+    DrawList above = new DrawList();
+    Starfield.draw(new CameraState(50_000, 50_100, 1), 1280, 720, above);
+    assertTrue(
+        found(here, above, 0, -1) > here.shapes().size() * 0.8,
+        found(here, above, 0, -1) + " of " + here.shapes().size());
+    assertTrue(found(here, above, -1, 0) < here.shapes().size() * 0.2, "not sideways this time");
+  }
+
+  /** How many stars of one view are found again in another, shifted by their layer's parallax. */
+  private static int found(DrawList from, DrawList to, int directionX, int directionY) {
     int matched = 0;
-    for (DrawList.Shape shape : here.shapes()) {
+    for (DrawList.Shape shape : from.shapes()) {
       DrawList.Dot star = (DrawList.Dot) shape;
       float shift = star.size() == 1f ? 8f : star.size() == 1.5f ? 20f : 45f;
-      for (DrawList.Shape other : there.shapes()) {
+      for (DrawList.Shape other : to.shapes()) {
         DrawList.Dot moved = (DrawList.Dot) other;
         if (moved.size() == star.size()
-            && Math.abs(moved.x() - (star.x() - shift)) < 0.01
-            && Math.abs(moved.y() - star.y()) < 0.01) {
+            && Math.abs(moved.x() - (star.x() + directionX * shift)) < 0.01
+            && Math.abs(moved.y() - (star.y() + directionY * shift)) < 0.01) {
           matched++;
           break;
         }
       }
     }
-    assertTrue(matched > here.shapes().size() * 0.8, matched + " of " + here.shapes().size());
+    return matched;
   }
 }

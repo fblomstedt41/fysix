@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.session;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -16,6 +17,7 @@ import net.force2dev.fysix2.session.api.ReplayHeader;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +28,8 @@ class ReplayTest {
           "test-build",
           Replay.checksum("level".getBytes(StandardCharsets.UTF_8)),
           Replay.checksum("data".getBytes(StandardCharsets.UTF_8)),
-          1);
+          1,
+          0L);
 
   /** Plays twenty seconds with awkward float values and a tuning change, and records it. */
   private static Replay record() {
@@ -55,7 +58,7 @@ class ReplayTest {
       }
       match.step(event -> {});
     }
-    return recorder.finish(match.simulation().stateHash());
+    return recorder.finish(match.stateHash());
   }
 
   @Test
@@ -89,17 +92,17 @@ class ReplayTest {
     String otherSum = Replay.checksum("other".getBytes(StandardCharsets.UTF_8));
     assertRefused(
         recorded,
-        new ReplayHeader("newer", HEADER.levelChecksum(), HEADER.dataChecksum(), 1),
+        new ReplayHeader("newer", HEADER.levelChecksum(), HEADER.dataChecksum(), 1, 0L),
         "program version");
     assertRefused(
-        recorded, new ReplayHeader("test-build", otherSum, HEADER.dataChecksum(), 1), "level");
+        recorded, new ReplayHeader("test-build", otherSum, HEADER.dataChecksum(), 1, 0L), "level");
     assertRefused(
         recorded,
-        new ReplayHeader("test-build", HEADER.levelChecksum(), otherSum, 1),
+        new ReplayHeader("test-build", HEADER.levelChecksum(), otherSum, 1, 0L),
         "tuning data");
     assertRefused(
         recorded,
-        new ReplayHeader("test-build", HEADER.levelChecksum(), HEADER.dataChecksum(), 2),
+        new ReplayHeader("test-build", HEADER.levelChecksum(), HEADER.dataChecksum(), 2, 0L),
         "player slots");
   }
 
@@ -132,5 +135,59 @@ class ReplayTest {
     assertThrows(
         ReplayException.class, () -> Replay.read(text.replaceFirst("\nt 5 \\| ", "\nt five | ")));
     assertThrows(ReplayException.class, () -> Replay.read(text.replace("players 1", "players 2")));
+  }
+
+  @Test
+  @Krav("FX_R18.09")
+  void damagedValuesAndStepsOutOfOrderAreReportedAsADamagedRecording() {
+    String text = record().write();
+    // A turn of 8 is outside what a control can give.
+    String badValue = text.replaceFirst("\nt 5 \\| \\S+ ", "\nt 5 | 0x1.0p3 ");
+    assertNotEquals(text, badValue);
+    assertThrows(ReplayException.class, () -> Replay.read(badValue));
+    String outOfOrder = text.replaceFirst("\nt 6 \\| ", "\nt 9 | ");
+    assertNotEquals(text, outOfOrder);
+    assertThrows(ReplayException.class, () -> Replay.read(outOfOrder));
+    String badCommand =
+        text.replaceFirst("\nc tuning ship.thrustAccel ", "\nc tuning ship.thrustAccel x");
+    assertNotEquals(text, badCommand);
+    assertThrows(ReplayException.class, () -> Replay.read(badCommand));
+  }
+
+  @Test
+  @Krav("FX_R18.09")
+  void aRecordingThatCouldNotBeReadBackCannotBeMade() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new ReplayHeader("two\nlines", HEADER.levelChecksum(), HEADER.dataChecksum(), 1, 0L));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new ReplayHeader("build", "", HEADER.dataChecksum(), 1, 0L));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new ReplayHeader("build", HEADER.levelChecksum(), HEADER.dataChecksum(), 0, 0L));
+    TickInput withSpace =
+        new TickInput(
+            0, List.of(PlayerInput.NONE), List.of(new Command.SetTuning("ship thrust", 1.0)));
+    assertThrows(IllegalArgumentException.class, () -> new Replay(HEADER, List.of(withSpace), 0L));
+    TickInput wrongNumber = new TickInput(3, List.of(PlayerInput.NONE), List.of());
+    assertThrows(
+        IllegalArgumentException.class, () -> new Replay(HEADER, List.of(wrongNumber), 0L));
+  }
+
+  @Test
+  @Krav("FX_R18.09")
+  void aStepTheSimulationRefusedIsNotPartOfTheRecording() {
+    Match match = new Match(Fixtures.simulation(), List.of((tick, view) -> PlayerInput.NONE));
+    Recorder recorder = new Recorder(HEADER);
+    match.addInputListener(recorder);
+    match.submit(new Command.SetTuning("no.such.value", 1.0));
+    assertThrows(IllegalArgumentException.class, () -> match.step(event -> {}));
+    assertEquals(0, match.tick());
+    match.step(event -> {});
+    match.step(event -> {});
+    Replay replay = recorder.finish(match.stateHash());
+    assertEquals(2, replay.steps().size());
+    Playback.run(Replay.read(replay.write()), HEADER, Fixtures.simulation(), event -> {});
   }
 }

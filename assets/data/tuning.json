@@ -1,7 +1,6 @@
 {
   "formatVersion" : 1,
   "values" : {
-    "ship.mass" : 100,
     "ship.radius" : 6,
     "ship.thrustAccel" : 200,
     "ship.turnRate" : 300,
@@ -14,7 +13,7 @@
     "body.restitution" : 0.3,
     "body.friction" : 0.2,
     "speed.hardCap" : 1500,
-    "camera.zoom" : 2.0,
+    "camera.zoom" : 1.0,
     "camera.lookAhead" : 0.25,
     "camera.lookAheadLimit" : 0.5,
     "exhaust.rate" : 240,

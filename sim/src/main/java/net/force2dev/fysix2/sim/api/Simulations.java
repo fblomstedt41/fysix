@@ -4,6 +4,7 @@ import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.sim.internal.LevelRules;
+import net.force2dev.fysix2.sim.internal.Tuning;
 import net.force2dev.fysix2.sim.internal.World;
 
 /** Creates simulations and checks that a level can be played. */
@@ -26,21 +27,47 @@ public final class Simulations {
   }
 
   /**
-   * Creates a simulation at tick 0, with one ship per player slot at the level's start points.
+   * The names of the tuning values the simulation uses. A value with any other name is refused.
+   *
+   * @return the names, in a fixed order
+   */
+  public static List<String> tuningNames() {
+    return Tuning.names();
+  }
+
+  /**
+   * Creates a simulation at tick 0 with the seed 0. See {@link #create(LevelDef, TuningSet, int,
+   * long)}.
    *
    * @param level the level
    * @param tuning the tuning values
    * @param players the number of player slots, at least 1
    * @return the simulation
+   * @throws IllegalArgumentException listing every problem when {@link #check} finds any
+   */
+  public static Simulation create(LevelDef level, TuningSet tuning, int players) {
+    return create(level, tuning, players, 0L);
+  }
+
+  /**
+   * Creates a simulation at tick 0, with one ship per player slot at the level's start points.
+   *
+   * @param level the level
+   * @param tuning the tuning values
+   * @param players the number of player slots, at least 1
+   * @param seed the seed of everything random in the match; the same level, tuning values, seed and
+   *     input always give the same course (FX_R18.09). Nothing in the simulation is random yet, but
+   *     the seed is part of its state from the start so that recordings carry it.
+   * @return the simulation
    * @throws IllegalArgumentException listing every problem when {@link #check} finds any, so that
    *     an unplayable level never starts
    */
-  public static Simulation create(LevelDef level, TuningSet tuning, int players) {
+  public static Simulation create(LevelDef level, TuningSet tuning, int players, long seed) {
     List<String> problems = check(level, tuning, players);
     if (!problems.isEmpty()) {
       throw new IllegalArgumentException(
           "level '" + level.name() + "' cannot be played: " + String.join("; ", problems));
     }
-    return new World(level, tuning, players);
+    return new World(level, tuning, players, seed);
   }
 }

@@ -152,7 +152,9 @@ class CollisionTest {
     Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
     TestWorlds.coast(sim, 60);
     FreeBodyState probe = sim.view().freeBody(0);
-    assertEquals(360.0, probe.velocityX(), 1e-9, "friction 0.1 should take a tenth of the slide");
+    // The speed across the wall changes by 40 + 20 = 60; friction 0.1 takes a tenth of that from
+    // the slide, however fast the slide is.
+    assertEquals(394.0, probe.velocityX(), 1e-9);
     assertEquals(20.0, probe.velocityY(), 1e-9);
   }
 

@@ -1,0 +1,464 @@
+package net.force2dev.fysix2.clientcore.api;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.LongSupplier;
+import net.force2dev.fysix2.clientcore.internal.Camera;
+import net.force2dev.fysix2.clientcore.internal.CameraState;
+import net.force2dev.fysix2.clientcore.internal.ClientTuning;
+import net.force2dev.fysix2.clientcore.internal.LabHud;
+import net.force2dev.fysix2.clientcore.internal.Particles;
+import net.force2dev.fysix2.clientcore.internal.SceneBuilder;
+import net.force2dev.fysix2.clientcore.internal.TuningPanel;
+import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.session.api.Match;
+import net.force2dev.fysix2.session.api.Recorder;
+import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.session.api.ReplayHeader;
+import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.WorldView;
+
+/**
+ * The flight lab of wave W1 as the program runs it: one ship in the level "Flyglabbet", a panel for
+ * changing the tuning values while flying, and a recording of every flight.
+ *
+ * <p>The window program feeds it elapsed time and controls and draws what it returns; everything
+ * the lab decides is decided here, where it can be tested without a window.
+ */
+public final class LabSession {
+
+  /** The level the lab flies in, relative to the assets directory. */
+  public static final String LEVEL_FILE = "levels/flyglabb.json";
+
+  /** The tuning values, relative to the assets directory. */
+  public static final String TUNING_FILE = "data/tuning.json";
+
+  /** The ship's outline, relative to the assets directory. */
+  public static final String SHIP_FILE = "data/ships/fighter.json";
+
+  /** Reads the lab's files. */
+  @FunctionalInterface
+  public interface Assets {
+
+    /**
+     * Reads a file.
+     *
+     * @param path the path relative to the assets directory
+     * @return the content, or null when there is no such file
+     */
+    @SuppressWarnings("ReturnsNullCollection")
+    byte[] read(String path);
+  }
+
+  /**
+   * One flight, from the start point until the player started over, the lab stopped or the program
+   * was closed.
+   *
+   * @param replay the recording of the flight
+   * @param tuning the tuning values in use when the flight ended, one line per value, with the
+   *     start value noted where it was changed
+   */
+  public record Flight(Replay replay, List<String> tuning) {
+
+    /** Copies the list. */
+    public Flight {
+      tuning = List.copyOf(tuning);
+    }
+  }
+
+  /**
+   * What the lab needs from the program around it.
+   *
+   * @param build the program version, written into recordings
+   * @param nanoClock a clock in nanoseconds, used only to measure how long a step takes
+   * @param logger where measurements and errors are logged
+   * @param flights is given every finished flight
+   */
+  public record Environment(
+      String build, LongSupplier nanoClock, System.Logger logger, Consumer<Flight> flights) {}
+
+  private static final int MAX_PARTICLES = 20_000;
+
+  /** Nothing in the lab is random yet; every flight has the same seed. */
+  private static final long SEED = 0L;
+
+  /** Seconds between two lines of measurements in the log. */
+  private static final double LOG_INTERVAL = 10.0;
+
+  /** How fast the zoom keys change the zoom: a doubling or halving in this many seconds. */
+  private static final double ZOOM_DOUBLING_SECONDS = 0.6;
+
+  private static final double MIN_ZOOM = 0.05;
+  private static final double MAX_ZOOM = 16.0;
+
+  private final Environment environment;
+  private final Controls controls = new Controls();
+
+  private LevelDef level;
+  private ShipDef ship;
+  private TuningSet startTuning;
+  private TuningSet tuning;
+  private ClientTuning clientTuning;
+  private TuningPanel panel;
+  private ReplayHeader header;
+  private Match match;
+  private Recorder recorder;
+  private Particles particles;
+  private boolean panelOpen;
+
+  /** What is shown instead of the lab when it cannot run; empty while it runs. */
+  private List<String> failure = List.of();
+
+  /** True when the lab could not even start, so that starting over cannot help. */
+  private boolean startFailed;
+
+  private double stepMillis;
+  private double framesPerSecond;
+  private double drawMillis;
+  private double sinceLogged;
+
+  private LabSession(Environment environment) {
+    this.environment = environment;
+  }
+
+  /**
+   * Opens the lab. Never throws for a missing or broken file: the lab then opens stopped, with a
+   * message that names the file and what is wrong with it, and no stand-in level (FX_R07.10).
+   *
+   * @param assets reads the level, the tuning values and the ship
+   * @param environment what the lab needs from the program around it
+   * @return the lab, running or stopped
+   */
+  public static LabSession open(Assets assets, Environment environment) {
+    LabSession lab = new LabSession(environment);
+    try {
+      lab.load(assets);
+      lab.start();
+    } catch (FormatException | IllegalArgumentException e) {
+      lab.startFailed = true;
+      lab.fail("Flyglabbet kan inte startas:", "Esc avslutar.", e);
+    }
+    return lab;
+  }
+
+  private static byte[] required(Assets assets, String path) {
+    byte[] content = assets.read(path);
+    if (content == null) {
+      throw new FormatException(path, "the file is missing");
+    }
+    return content;
+  }
+
+  private void load(Assets assets) {
+    byte[] levelBytes = required(assets, LEVEL_FILE);
+    byte[] tuningBytes = required(assets, TUNING_FILE);
+    byte[] shipBytes = required(assets, SHIP_FILE);
+    level = Formats.readLevel(new ByteArrayInputStream(levelBytes), LEVEL_FILE);
+    startTuning = Formats.readTuning(new ByteArrayInputStream(tuningBytes), TUNING_FILE);
+    ship = Formats.readShip(new ByteArrayInputStream(shipBytes), SHIP_FILE);
+    // Every value in the file must be one the game uses, and every value the game uses must be
+    // there: a misspelt name would otherwise be a dead row in the panel and a missing one a crash.
+    List<String> known = new ArrayList<>(Simulations.tuningNames());
+    known.addAll(ClientTuning.names());
+    for (String name : startTuning.values().keySet()) {
+      if (!known.contains(name)) {
+        throw new FormatException(TUNING_FILE, "values." + name + ": no part of the game uses it");
+      }
+    }
+    for (String name : known) {
+      if (!startTuning.values().containsKey(name)) {
+        throw new FormatException(TUNING_FILE, "values." + name + ": the value is missing");
+      }
+    }
+    ByteArrayOutputStream data = new ByteArrayOutputStream();
+    data.writeBytes(tuningBytes);
+    data.writeBytes(shipBytes);
+    header =
+        new ReplayHeader(
+            environment.build(),
+            Replay.checksum(levelBytes),
+            Replay.checksum(data.toByteArray()),
+            1,
+            SEED);
+    resetTuning();
+  }
+
+  private void resetTuning() {
+    tuning = startTuning;
+    clientTuning = new ClientTuning(tuning);
+    panel = new TuningPanel(tuning);
+  }
+
+  /**
+   * Starts a flight from the start point with the tuning values as they are now. The simulation is
+   * always created from the values in the file, and those the player has changed are sent as
+   * commands in the first step, so that the recording alone reproduces the flight.
+   */
+  private void start() {
+    match = new Match(Simulations.create(level, startTuning, 1, SEED), List.of(controls));
+    recorder = new Recorder(header);
+    match.addInputListener(recorder);
+    for (String name : Simulations.tuningNames()) {
+      if (tuning.value(name) != startTuning.value(name)) {
+        match.submit(new Command.SetTuning(name, tuning.value(name)));
+      }
+    }
+    particles = new Particles(MAX_PARTICLES, 1L);
+  }
+
+  /**
+   * The controls the ship is flown with. The program reports key presses and releases here.
+   *
+   * @return the controls; the same object for as long as the lab lives
+   */
+  public Controls controls() {
+    return controls;
+  }
+
+  /**
+   * Carries the lab forward by the time of one frame: acts on the controls, steps the simulation
+   * and moves the particles. An error stops the lab, is logged once and is shown from then on; it
+   * is not tried again frame after frame (FX_R19.06).
+   *
+   * @param seconds the time since the previous frame
+   */
+  public void frame(double seconds) {
+    Controls now = controls;
+    // One-off presses are always taken, so that a press made while it has no meaning is not
+    // carried out later.
+    boolean restart = now.takePress(Control.RESTART);
+    boolean toggle = now.takePress(Control.PANEL_TOGGLE);
+    boolean up = now.takePress(Control.PANEL_UP);
+    boolean down = now.takePress(Control.PANEL_DOWN);
+    boolean less = now.takePress(Control.PANEL_LESS);
+    boolean more = now.takePress(Control.PANEL_MORE);
+    if (startFailed) {
+      return;
+    }
+    try {
+      if (!failure.isEmpty()) {
+        if (restart) {
+          // Whatever was changed may be what stopped the lab: go back to the values in the file.
+          resetTuning();
+          failure = List.of();
+          start();
+        }
+        return;
+      }
+      if (restart) {
+        finishFlight();
+        start();
+      }
+      if (toggle) {
+        panelOpen = !panelOpen;
+      }
+      if (panelOpen) {
+        if (up) {
+          panel.up();
+        }
+        if (down) {
+          panel.down();
+        }
+        if (less) {
+          apply(panel.adjust(-1));
+        }
+        if (more) {
+          apply(panel.adjust(1));
+        }
+      }
+      zoom(now, seconds);
+      long before = environment.nanoClock().getAsLong();
+      int steps = match.advance(seconds, event -> {});
+      if (steps > 0) {
+        double millis = (environment.nanoClock().getAsLong() - before) / 1_000_000.0 / steps;
+        stepMillis += (millis - stepMillis) * 0.05;
+      }
+      particles.emitExhaust(match.view().ship(0), seconds, clientTuning);
+      particles.update(match.view(), seconds, clientTuning);
+      sinceLogged += seconds;
+      if (sinceLogged >= LOG_INTERVAL) {
+        sinceLogged = 0;
+        LabHud.log(environment.logger(), match.view(), particles, timing());
+      }
+    } catch (RuntimeException e) {
+      fail("Flyglabbet stannade:", "R börjar om med startvärdena. Esc avslutar.", e);
+    }
+  }
+
+  private void zoom(Controls now, double seconds) {
+    int direction = (now.isHeld(Control.ZOOM_IN) ? 1 : 0) - (now.isHeld(Control.ZOOM_OUT) ? 1 : 0);
+    if (direction == 0 || seconds <= 0) {
+      return;
+    }
+    double factor = Math.pow(2.0, direction * seconds / ZOOM_DOUBLING_SECONDS);
+    double zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, clientTuning.cameraZoom() * factor));
+    tuning = tuning.with("camera.zoom", zoom);
+    clientTuning.set("camera.zoom", zoom);
+    panel.show("camera.zoom", zoom);
+  }
+
+  /** A change from the panel goes to the client, or to the simulation as a recorded command. */
+  private void apply(TuningPanel.Change change) {
+    tuning = tuning.with(change.name(), change.value());
+    if (!clientTuning.set(change.name(), change.value())) {
+      match.submit(new Command.SetTuning(change.name(), change.value()));
+    }
+    environment
+        .logger()
+        .log(
+            System.Logger.Level.INFO,
+            String.format(Locale.ROOT, "reglage: %s = %s", change.name(), change.value()));
+  }
+
+  private void fail(String heading, String wayOut, RuntimeException e) {
+    environment.logger().log(System.Logger.Level.ERROR, heading, e);
+    String problem = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+    failure = List.of(heading, problem, "", wayOut);
+    if (!startFailed) {
+      finishFlight();
+    }
+  }
+
+  private void finishFlight() {
+    if (recorder == null || match == null || match.tick() == 0) {
+      return;
+    }
+    Replay replay = recorder.finish(match.stateHash());
+    recorder = null;
+    environment.flights().accept(new Flight(replay, tuningLines()));
+  }
+
+  /**
+   * Ends the flight in progress and hands it to the receiver of flights. Called when the program
+   * closes.
+   */
+  public void close() {
+    if (!startFailed && failure.isEmpty()) {
+      finishFlight();
+    }
+  }
+
+  private List<String> tuningLines() {
+    List<String> lines = new ArrayList<>();
+    for (Map.Entry<String, Double> entry : tuning.values().entrySet()) {
+      double start = startTuning.value(entry.getKey());
+      String line = String.format(Locale.ROOT, "%s = %s", entry.getKey(), entry.getValue());
+      if (start != entry.getValue()) {
+        line += String.format(Locale.ROOT, "   (startvärde %s)", start);
+      }
+      lines.add(line);
+    }
+    return lines;
+  }
+
+  /**
+   * Tells the lab what the program measured while drawing the previous frame, for the readout and
+   * the log.
+   *
+   * @param framesPerSecond frames drawn per second
+   * @param drawMillis mean time drawing one frame takes, in milliseconds
+   */
+  public void measured(double framesPerSecond, double drawMillis) {
+    this.framesPerSecond = framesPerSecond;
+    this.drawMillis = drawMillis;
+  }
+
+  private LabHud.Timing timing() {
+    return new LabHud.Timing(framesPerSecond, stepMillis, drawMillis);
+  }
+
+  /**
+   * Tells whether the lab has stopped on an error.
+   *
+   * @return true when {@link #failureLines()} is to be shown instead of the lab
+   */
+  public boolean stopped() {
+    return !failure.isEmpty();
+  }
+
+  /**
+   * What is to be drawn of the world this frame.
+   *
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @return the shapes in drawing order; empty when the lab has stopped
+   */
+  public DrawList scene(int screenWidth, int screenHeight) {
+    if (stopped()) {
+      return new DrawList();
+    }
+    CameraState camera =
+        Camera.follow(match.view().ship(0), match.alpha(), clientTuning, screenHeight);
+    return SceneBuilder.build(
+        match.view(), match.alpha(), camera, particles, ship, screenWidth, screenHeight);
+  }
+
+  /**
+   * The measurement lines shown in the corner of the screen.
+   *
+   * @return the lines, top to bottom; empty when the lab has stopped
+   */
+  public List<String> statusLines() {
+    return stopped() ? List.of() : LabHud.status(match.view(), particles, timing());
+  }
+
+  /**
+   * The names in the tuning panel, with a marker at the selected one.
+   *
+   * @return one line per value; empty when the panel is closed or the lab has stopped
+   */
+  public List<String> panelNames() {
+    return stopped() || !panelOpen ? List.of() : LabHud.panel(panel);
+  }
+
+  /**
+   * The values in the tuning panel.
+   *
+   * @return one line per value, in the order of {@link #panelNames()}; empty when the panel is
+   *     closed or the lab has stopped
+   */
+  public List<String> panelValues() {
+    return stopped() || !panelOpen ? List.of() : LabHud.panelValues(panel);
+  }
+
+  /**
+   * The key help shown at the bottom of the screen.
+   *
+   * @return one line
+   */
+  public String help() {
+    return LabHud.help();
+  }
+
+  /**
+   * What is shown instead of the lab when it has stopped: what stopped it, and the way out.
+   *
+   * @return the lines, top to bottom; empty while the lab runs
+   */
+  public List<String> failureLines() {
+    return failure;
+  }
+
+  /**
+   * The world of the flight in progress, read-only.
+   *
+   * @return the view
+   * @throws IllegalStateException when the lab could not start
+   */
+  public WorldView view() {
+    if (match == null) {
+      throw new IllegalStateException("the lab did not start");
+    }
+    return match.view();
+  }
+}

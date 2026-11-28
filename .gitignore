@@ -12,3 +12,6 @@ out/
 
 # Local Claude Code state (the shared agents, skills and settings.json are tracked)
 .claude/settings.local.json
+
+# Recordings of flights made with ./gradlew run
+flygningar/

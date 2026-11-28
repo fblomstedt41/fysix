@@ -20,7 +20,12 @@ final class Keys {
     controls.set(Control.PANEL_LESS, Gdx.input.isKeyPressed(Input.Keys.A));
     controls.set(Control.PANEL_MORE, Gdx.input.isKeyPressed(Input.Keys.D));
     controls.set(Control.RESTART, Gdx.input.isKeyPressed(Input.Keys.R));
-    controls.set(Control.FULLSCREEN, Gdx.input.isKeyPressed(Input.Keys.F11));
+    controls.set(Control.ZOOM_IN, Gdx.input.isKeyPressed(Input.Keys.Z));
+    controls.set(Control.ZOOM_OUT, Gdx.input.isKeyPressed(Input.Keys.X));
+    // F11 belongs to the system on many keyboards; F always reaches the program.
+    controls.set(
+        Control.FULLSCREEN,
+        Gdx.input.isKeyPressed(Input.Keys.F) || Gdx.input.isKeyPressed(Input.Keys.F11));
     controls.set(Control.QUIT, Gdx.input.isKeyPressed(Input.Keys.ESCAPE));
   }
 }

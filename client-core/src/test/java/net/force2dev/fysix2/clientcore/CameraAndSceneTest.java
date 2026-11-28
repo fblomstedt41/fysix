@@ -4,13 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import net.force2dev.fysix2.clientcore.api.Camera;
-import net.force2dev.fysix2.clientcore.api.CameraState;
-import net.force2dev.fysix2.clientcore.api.ClientTuning;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
-import net.force2dev.fysix2.clientcore.api.Particles;
-import net.force2dev.fysix2.clientcore.api.SceneBuilder;
+import net.force2dev.fysix2.clientcore.internal.Camera;
+import net.force2dev.fysix2.clientcore.internal.CameraState;
+import net.force2dev.fysix2.clientcore.internal.ClientTuning;
+import net.force2dev.fysix2.clientcore.internal.Particles;
+import net.force2dev.fysix2.clientcore.internal.SceneBuilder;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.Simulation;
@@ -193,6 +193,81 @@ class CameraAndSceneTest {
         }
       }
     }
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsEverythingThatMovesIsDrawnFurtherAlongItsWay() {
+    Simulation sim = ClientFixtures.simulation();
+    ClientFixtures.step(sim, 120, new PlayerInput(0f, 1f, 0, Float.NaN));
+    double speed = sim.view().ship(0).velocityX();
+    assertTrue(speed > 100, "the ship should be moving right: " + speed);
+    // The camera stands still, so the ship's own motion between two steps shows.
+    CameraState camera = new CameraState(sim.view().ship(0).x(), sim.view().ship(0).y(), 4);
+    Particles none = new Particles(10, 1);
+    DrawList atStep = SceneBuilder.build(sim.view(), 0, camera, none, ClientFixtures.ship(), W, H);
+    DrawList halfway =
+        SceneBuilder.build(sim.view(), 0.5, camera, none, ClientFixtures.ship(), W, H);
+    DrawList.Polyline before = (DrawList.Polyline) atStep.shapes().get(atStep.shapes().size() - 1);
+    DrawList.Polyline after = (DrawList.Polyline) halfway.shapes().get(halfway.shapes().size() - 1);
+    // Half a step at this speed, at 4 pixels per unit.
+    assertEquals(speed / 240 * 4, after.x(0) - before.x(0), 1e-3);
+    // It is also falling a little toward the planet below.
+    double falling = sim.view().ship(0).velocityY();
+    assertTrue(falling < 0);
+    assertEquals(falling / 240 * 4, after.y(0) - before.y(0), 1e-3);
+  }
+
+  @Test
+  @Krav("FX_R14.07")
+  void everyExhaustParticleIsDrawnWithTheColourAndStrengthOfItsAge() {
+    Simulation sim = ClientFixtures.simulation();
+    Particles particles = new Particles(1000, 1);
+    for (int i = 0; i < 60; i++) {
+      ClientFixtures.step(sim, 1, new PlayerInput(0f, 1f, 0, Float.NaN));
+      particles.emitExhaust(sim.view().ship(0), 1.0 / 120, ClientFixtures.clientTuning());
+      particles.update(sim.view(), 1.0 / 120, ClientFixtures.clientTuning());
+    }
+    CameraState camera = Camera.follow(sim.view().ship(0), 0, 0, FAR, 2);
+    List<DrawList.Shape> shapes =
+        SceneBuilder.build(sim.view(), 0, camera, particles, ClientFixtures.ship(), W, H).shapes();
+    // The particles are the dots just before the ship, in the order of the store.
+    int first = shapes.size() - 1 - particles.count();
+    boolean fresh = false;
+    boolean faded = false;
+    for (int i = 0; i < particles.count(); i++) {
+      DrawList.Dot dot = (DrawList.Dot) shapes.get(first + i);
+      double age = particles.ageFraction(i);
+      assertEquals(Particles.colourAt(age), dot.colour());
+      assertEquals(Particles.strengthAt(age), dot.strength(), 0f);
+      fresh |= dot.strength() > 0.9f;
+      faded |= dot.strength() < 0.5f;
+    }
+    assertTrue(fresh && faded, "half a second of exhaust holds both new and fading particles");
+  }
+
+  @Test
+  void aBodyHidesTheStarsBehindIt() {
+    Simulation sim = ClientFixtures.simulation();
+    // Looking straight at the planet: its disc is first painted in the background colour, at full
+    // strength, and only then tinted.
+    CameraState camera = new CameraState(99_000, 49_000, 1);
+    List<DrawList.Shape> shapes =
+        SceneBuilder.build(sim.view(), 0, camera, new Particles(10, 1), ClientFixtures.ship(), W, H)
+            .shapes();
+    int cover = -1;
+    int lastStar = -1;
+    for (int i = 0; i < shapes.size(); i++) {
+      if (shapes.get(i) instanceof DrawList.Disc disc && disc.colour() == Palette.BACKGROUND) {
+        assertTrue(disc.filled());
+        assertEquals(1f, disc.strength(), 0f);
+        assertEquals(300f, disc.radius(), 1e-3f);
+        cover = i;
+      } else if (shapes.get(i) instanceof DrawList.Dot dot && dot.colour() == Palette.LIGHT) {
+        lastStar = i;
+      }
+    }
+    assertTrue(cover > lastStar && lastStar >= 0, "the cover is drawn after every star");
   }
 
   @Test

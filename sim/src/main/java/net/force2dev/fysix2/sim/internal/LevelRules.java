@@ -24,6 +24,16 @@ public final class LevelRules {
    */
   public static List<String> problems(LevelDef level, TuningSet tuningSet, int players) {
     List<String> problems = new ArrayList<>();
+    for (String name : Tuning.NAMES) {
+      String problem = Tuning.problem(name, tuningSet.value(name));
+      if (problem != null) {
+        problems.add(problem);
+      }
+    }
+    if (!problems.isEmpty()) {
+      // Nothing more can be judged with values the simulation has no meaning for.
+      return problems;
+    }
     Tuning tuning = new Tuning(tuningSet);
     Walls walls = new Walls(level.walls(), level.width(), level.height());
     Bodies bodies = new Bodies(level.bodies());

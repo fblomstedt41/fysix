@@ -1,13 +1,18 @@
 package net.force2dev.fysix2.sim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
@@ -116,8 +121,8 @@ class GravityTest {
     LevelDef level =
         TestWorlds.level(6000, 6000)
             .body("p", 3000, 3000, 300, 80, 2500)
-            .free("light", 3000, 4000, 0, 0, 5)
-            .free("heavy", 4000, 3000, 0, 0, 5)
+            .free("light", 3000, 4000, 0, 0, 5, 1)
+            .free("heavy", 4000, 3000, 0, 0, 5, 5000)
             .spawn(100, 100, 0)
             .build();
     Simulation sim = world(level);
@@ -127,6 +132,78 @@ class GravityTest {
     // Both started 1000 e from the centre; they must have fallen equally far.
     assertEquals(4000 - light.y(), 4000 - heavy.x(), 1e-9);
     assertTrue(4000 - light.y() > 1.0, "the objects should have fallen");
+    assertEquals(1.0, light.mass(), 0.0);
+    assertEquals(5000.0, heavy.mass(), 0.0);
+  }
+
+  @Test
+  @Krav("FX_R04.06")
+  void theShipHasItsOwnGravityFactor() {
+    LevelDef level =
+        TestWorlds.level(6000, 6000)
+            .body("p", 3000, 3000, 300, 80, 2500)
+            .free("stone", 4000, 3000, 0, 0, 5)
+            .spawn(3000, 4000, 0)
+            .build();
+    Simulation normal = Simulations.create(level, TestWorlds.tuning(), 1);
+    Simulation halved =
+        Simulations.create(level, TestWorlds.tuning().with("gravity.shipFactor", 0.5), 1);
+    TestWorlds.coast(normal, 1);
+    TestWorlds.coast(halved, 1);
+    double pull = normal.view().gravityAt(3000, 4000).length();
+    assertEquals(-pull / 120, normal.view().ship(0).velocityY(), 1e-12);
+    assertEquals(-pull / 240, halved.view().ship(0).velocityY(), 1e-12);
+    assertEquals(
+        normal.view().freeBody(0).velocityX(),
+        halved.view().freeBody(0).velocityX(),
+        0.0,
+        "the ship's factor does not touch loose objects");
+  }
+
+  @Test
+  @Krav("FX_R04.06")
+  void aGravityFactorOutsideZeroToTwoIsRefused() {
+    LevelDef level =
+        TestWorlds.level(6000, 6000)
+            .body("p", 3000, 3000, 300, 80, 2500)
+            .spawn(100, 100, 0)
+            .build();
+    for (String name : new String[] {"gravity.shipFactor", "gravity.freeBodyFactor"}) {
+      for (double bad : new double[] {-0.1, 2.01, Double.NaN}) {
+        IllegalArgumentException atStart =
+            assertThrows(
+                IllegalArgumentException.class,
+                () -> Simulations.create(level, TestWorlds.tuning().with(name, bad), 1));
+        assertTrue(atStart.getMessage().contains(name), atStart.getMessage());
+        Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+        long before = sim.stateHash();
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                sim.step(
+                    new TickInput(
+                        0, List.of(PlayerInput.NONE), List.of(new Command.SetTuning(name, bad))),
+                    event -> {}));
+        assertEquals(before, sim.stateHash(), "a refused step leaves the world as it was");
+      }
+      Simulations.create(level, TestWorlds.tuning().with(name, 0.0), 1);
+      Simulations.create(level, TestWorlds.tuning().with(name, 2.0), 1);
+    }
+  }
+
+  @Test
+  @Krav("FX_R04.08")
+  void theFadeCoversExactlyTheLastFifthOfTheRange() {
+    // Range 1500: the formula holds untouched up to 1200, and halfway through the fade, at 1350,
+    // exactly half of it is left.
+    double unfaded1200 = 80.0 * (300.0 / 1200) * (300.0 / 1200);
+    double unfaded1350 = 80.0 * (300.0 / 1350) * (300.0 / 1350);
+    assertEquals(unfaded1200, pullAt(2, 1200), 1e-12);
+    assertEquals(80.0 * (300.0 / 1199) * (300.0 / 1199), pullAt(2, 1199), 1e-12);
+    assertTrue(pullAt(2, 1201) < 80.0 * (300.0 / 1201) * (300.0 / 1201), "fading has begun");
+    assertEquals(unfaded1350 / 2, pullAt(2, 1350), 1e-12);
+    assertTrue(pullAt(2, 1499.9) > 0, "still pulling just inside the range");
+    assertEquals(0.0, pullAt(2, 1500), 0.0);
   }
 
   @Test

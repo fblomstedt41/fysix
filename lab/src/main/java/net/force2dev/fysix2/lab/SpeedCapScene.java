@@ -82,10 +82,11 @@ final class SpeedCapScene implements Scene {
                     Worlds.GIANT_RANGE),
             tuning);
     double[] giantEscape = escapeTable(giant.view(), 50_000, 50_000, Worlds.GIANT_RANGE);
-    for (double approach : new double[] {250, 450, 600}) {
-      Track track = FlybyScene.outgoingHalf(tuning, approach);
-      String name = "Slungkroppen, infart " + Measurement.number(approach) + " e/s";
-      measurements.add(outside(name + ": marginal i fri rymd före och efter", approach));
+    for (double approach : new double[] {250, 500}) {
+      Track track = FlybyScene.pass(tuning, approach);
+      String name =
+          "Slungkroppen, infart " + Measurement.number(approach) + " e/s (kap. 21:s energi)";
+      measurements.add(outside(name + ": marginal i fri rymd före och efter", track.exitSpeed));
       measurements.add(
           inside(
               name + ": minsta marginal innanför halva räckvidden",
@@ -120,6 +121,25 @@ final class SpeedCapScene implements Scene {
               smallestMargin(best, moonEscape, Worlds.MOON_RANGE / 2)));
       measurements.add(outside(name + ": marginal i fri rymd efter slungan", best.exitSpeed));
     }
+    // How often a pass at the limit speed goes over the limit while still inside the moon's field,
+    // where the rule says the limit must not take speed away.
+    int passes = 0;
+    int over = 0;
+    for (double offset = -800; offset <= 800; offset += 12.5) {
+      Track track = SlingshotScene.pass(tuning, offset, true, Worlds.SOFT_CAP);
+      if (track.clean()) {
+        passes++;
+        over += smallestMargin(track, moonEscape, Worlds.MOON_RANGE) < 0 ? 1 : 0;
+      }
+    }
+    measurements.add(
+        new Measurement(
+            "Slungmånen, infart 450 e/s: andel passager över gränsen redan inne i fältet",
+            passes == 0 ? 0 : (double) over / passes,
+            "",
+            "0, annars bromsar taket under passagen (FX_R04.15, W2); " + passes + " passager",
+            Measurement.Kind.GUIDE,
+            over == 0));
     return new SceneResult(
         "fartak",
         "Tekniskt prov: det mjuka fartaket (inför W2)",

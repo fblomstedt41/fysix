@@ -109,9 +109,13 @@ final class SlingshotScene implements Scene {
       if (still.clean()) {
         largestStillChange = Math.max(largestStillChange, Math.abs(still.exitSpeed - ENTRY));
         stillCurve.add(new double[] {offset, still.exitSpeed - ENTRY});
+      } else {
+        stillCurve.add(new double[] {offset, Double.NaN});
       }
       if (!moving.clean()) {
         collided += moving.collided ? 1 : 0;
+        // No value here: the line in the diagram is broken, not drawn across.
+        movingCurve.add(new double[] {offset, Double.NaN});
         continue;
       }
       double gain = moving.exitSpeed - ENTRY;

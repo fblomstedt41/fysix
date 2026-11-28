@@ -1,5 +1,7 @@
-package net.force2dev.fysix2.clientcore.api;
+package net.force2dev.fysix2.clientcore.internal;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +21,12 @@ public final class TuningPanel {
    * @param value the new value
    */
   public record Change(String name, double value) {}
+
+  /** One notch is five percent. */
+  private static final double NOTCH = 1.05;
+
+  /** The first notch up from zero. */
+  private static final double ZERO_NOTCH = 0.01;
 
   private final List<String> names = new ArrayList<>();
   private final List<Double> values = new ArrayList<>();
@@ -47,17 +55,41 @@ public final class TuningPanel {
   }
 
   /**
-   * Changes the selected value by one notch: a twentieth of its size, or 0.05 for values near zero.
+   * Changes the selected value by one notch: five percent up or down, kept to four significant
+   * digits. A value never reaches zero or changes sign this way, so the panel cannot produce a
+   * value the game has no meaning for. A value that is zero goes to 0.01 and back.
    *
    * @param direction +1 to raise, -1 to lower
    * @return the change to carry out
    */
   public Change adjust(int direction) {
     double current = values.get(selected);
-    double notch = Math.max(Math.abs(current) * 0.05, 0.05);
-    double changed = Math.round((current + direction * notch) * 1000.0) / 1000.0;
+    double changed;
+    if (current == 0) {
+      changed = direction > 0 ? ZERO_NOTCH : 0;
+    } else if (current == ZERO_NOTCH && direction < 0) {
+      changed = 0;
+    } else {
+      double raw = direction > 0 ? current * NOTCH : current / NOTCH;
+      changed = new BigDecimal(raw).round(new MathContext(4)).doubleValue();
+    }
     values.set(selected, changed);
     return new Change(names.get(selected), changed);
+  }
+
+  /**
+   * Sets a value that was changed some other way than through the panel, so that the panel shows
+   * what is in use.
+   *
+   * @param name the name of the value
+   * @param value the value now in use
+   */
+  public void show(String name, double value) {
+    int index = names.indexOf(name);
+    if (index < 0) {
+      throw new IllegalArgumentException("the panel has no value named " + name);
+    }
+    values.set(index, value);
   }
 
   /**

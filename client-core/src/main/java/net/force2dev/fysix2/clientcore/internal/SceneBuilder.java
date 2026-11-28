@@ -1,6 +1,8 @@
-package net.force2dev.fysix2.clientcore.api;
+package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.List;
+import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WallDef;
@@ -53,6 +55,8 @@ public final class SceneBuilder {
       float x = camera.screenX(body.x() + body.velocityX() * ahead, screenWidth);
       float y = camera.screenY(body.y() + body.velocityY() * ahead, screenHeight);
       float radius = (float) (body.radius() * camera.zoom());
+      // A body is solid: it hides the stars behind it before it is tinted.
+      out.add(new DrawList.Disc(x, y, radius, true, Palette.BACKGROUND, 1f));
       out.add(new DrawList.Disc(x, y, radius, true, Palette.BODY, 0.18f));
       out.add(new DrawList.Disc(x, y, radius, false, Palette.BODY, 1f));
       // The edge of the body's pull, faint, so the field can be read.

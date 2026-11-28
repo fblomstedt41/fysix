@@ -81,8 +81,11 @@ class DeterminismTest {
    * The state after one minute of a fixed script, as computed when this test was written (macOS on
    * Apple M1, Java 21). Any platform, and any later change that is not meant to alter the physics,
    * must give the same value.
+   *
+   * <p>Recorded anew at the W1 gate, when the sum began to cover the tuning values and the seed and
+   * friction and resting contact were corrected (docs/adr/0013).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x49b37554f7260b37L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x4284238db2ce6089L;
 
   @Test
   @Krav("FX_R04.03")

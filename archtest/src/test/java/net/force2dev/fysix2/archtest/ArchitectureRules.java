@@ -48,6 +48,14 @@ final class ArchitectureRules {
           "toUnmodifiableSet",
           "toUnmodifiableMap");
 
+  private static final Set<String> NETWORK_CHANNELS =
+      Set.of(
+          "java.nio.channels.SocketChannel",
+          "java.nio.channels.ServerSocketChannel",
+          "java.nio.channels.DatagramChannel",
+          "java.nio.channels.AsynchronousSocketChannel",
+          "java.nio.channels.AsynchronousServerSocketChannel");
+
   private ArchitectureRules() {}
 
   /** No wall clock: the simulation's only time is its tick counter (FX_R04.03). */
@@ -156,7 +164,9 @@ final class ArchitectureRules {
 
   /**
    * Messages go through a logger, never straight to the console, and an exception is never just
-   * printed and forgotten (FX_R18.10).
+   * printed and forgotten (FX_R18.10). The window library's own log calls write to the console too
+   * and are banned with the rest. Calls are recognised by name, because the window library's types
+   * are not on this module's class path.
    */
   static ArchRule noConsoleOutput(String root) {
     return rule(
@@ -165,8 +175,13 @@ final class ArchitectureRules {
         access ->
             targets(access, "java.lang.System", "out")
                 || targets(access, "java.lang.System", "err")
-                || (access.getName().equals("printStackTrace")
-                    && access.getTargetOwner().isAssignableTo(Throwable.class)),
+                || targets(access, "java.lang.System", "console")
+                || targets(access, "java.io.FileDescriptor", "out")
+                || targets(access, "java.io.FileDescriptor", "err")
+                || targets(access, "java.lang.Thread", "dumpStack")
+                || access.getName().equals("printStackTrace")
+                || (ownedBy(access, "com.badlogic.gdx.Application")
+                    && isOneOf(access, "log", "error", "debug")),
         type -> false);
   }
 
@@ -191,7 +206,11 @@ final class ArchitectureRules {
         root,
         "use the network (FX_R19.07)",
         access -> false,
-        type -> type.getPackageName().startsWith("java.net"));
+        type ->
+            startsWithAny(
+                    type.getPackageName(), List.of("java.net", "javax.net", "com.badlogic.gdx.net"))
+                || type.getName().equals("com.badlogic.gdx.Net")
+                || NETWORK_CHANNELS.contains(type.getName()));
   }
 
   /** The pure modules must not touch graphics, audio or windowing (FX_R18.03). */

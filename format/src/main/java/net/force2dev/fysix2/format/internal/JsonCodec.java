@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -13,7 +15,6 @@ import java.io.UncheckedIOException;
 import java.util.List;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
-import net.force2dev.fysix2.format.api.Migration;
 
 /** Strict JSON reading with migration, and readable JSON writing. */
 public final class JsonCodec {
@@ -74,6 +75,18 @@ public final class JsonCodec {
         version++;
       }
       return MAPPER.treeToValue(tree, type);
+    } catch (UnrecognizedPropertyException e) {
+      throw new FormatException(
+          source, fieldPath(e) + "unknown field '" + e.getPropertyName() + "'");
+    } catch (MismatchedInputException e) {
+      // The library's own wording names its classes and settings; say it in the file's terms.
+      String message = shortMessage(e);
+      throw new FormatException(
+          source,
+          fieldPath(e)
+              + (message.startsWith("Missing creator property")
+                  ? "the field is missing"
+                  : "the value is of the wrong kind"));
     } catch (JsonMappingException e) {
       throw new FormatException(source, fieldPath(e) + shortMessage(e));
     } catch (JsonProcessingException e) {

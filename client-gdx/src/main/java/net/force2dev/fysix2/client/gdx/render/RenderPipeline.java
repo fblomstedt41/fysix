@@ -77,9 +77,6 @@ public final class RenderPipeline implements Disposable {
   @FunctionalInterface
   public interface InterfacePainter {
 
-    /** Draws nothing: the interface of wave W0. */
-    InterfacePainter NONE = (width, height) -> {};
-
     /**
      * Draws the interface into the bound target.
      *
@@ -96,7 +93,7 @@ public final class RenderPipeline implements Disposable {
    *
    * @param targetWidth width of the bound target (normally the back buffer) in pixels
    * @param targetHeight height of the bound target in pixels
-   * @param ui draws the interface; use {@link InterfacePainter#NONE} for none
+   * @param ui draws the interface
    */
   public void present(int targetWidth, int targetHeight, InterfacePainter ui) {
     Gdx.gl.glViewport(0, 0, targetWidth, targetHeight);

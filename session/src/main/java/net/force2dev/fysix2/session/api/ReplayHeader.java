@@ -8,5 +8,31 @@ package net.force2dev.fysix2.session.api;
  * @param levelChecksum checksum of the level file
  * @param dataChecksum checksum of the tuning data
  * @param players the number of player slots
+ * @param seed the seed the simulation was created with; a recording is played back with the same
  */
-public record ReplayHeader(String build, String levelChecksum, String dataChecksum, int players) {}
+public record ReplayHeader(
+    String build, String levelChecksum, String dataChecksum, int players, long seed) {
+
+  /**
+   * Checks that the header can be written as lines of text.
+   *
+   * @throws IllegalArgumentException when a text is empty or holds a line break, or when there is
+   *     no player slot
+   */
+  public ReplayHeader {
+    requireLine(build, "build");
+    requireLine(levelChecksum, "level checksum");
+    requireLine(dataChecksum, "data checksum");
+    if (players < 1) {
+      throw new IllegalArgumentException("a match has at least one player slot: " + players);
+    }
+  }
+
+  private static void requireLine(String value, String what) {
+    if (value.isBlank()
+        || !value.equals(value.strip())
+        || value.chars().anyMatch(c -> c < 0x20 || c == 0x2028 || c == 0x2029 || c == 0x85)) {
+      throw new IllegalArgumentException(what + " must be one line of text: '" + value + "'");
+    }
+  }
+}

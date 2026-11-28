@@ -91,9 +91,9 @@ class FlightLabRenderTest {
         nearCentre,
         countAll(lab, FlightLabRenderTest::isShip),
         "nothing else on the screen has the ship's colour");
-    // An outline, not a filled shape: a filled triangle 26 by 18 e at this zoom would have
-    // about 900 pixels.
-    assertTrue(nearCentre < 500, "the ship is an outline: " + nearCentre);
+    // An outline, not a filled shape: the outline is about 70 pixels with its glow, a filled ship
+    // about 180.
+    assertTrue(nearCentre < 120, "the ship is an outline: " + nearCentre);
   }
 
   @Test
@@ -106,23 +106,76 @@ class FlightLabRenderTest {
     assertTrue(ember >= 20, "red pixels of older exhaust: " + ember);
   }
 
+  /** A star: light with a touch of blue, unlike the yellow-white of fresh exhaust. */
+  private static boolean isStar(int argb) {
+    return red(argb) > 120 && green(argb) > 120 && blue(argb) >= red(argb);
+  }
+
   @Test
-  @Krav("FX_R14.19")
+  @Krav({"FX_R14.19", "FX_R14.09"})
   void theBackgroundIsDarkWithStars() {
-    BufferedImage lab = rendered("lab-wide.png");
+    // At the start zoom nothing but the ship, its exhaust and a faint ring is in view, so what is
+    // light and bluish here can only be stars.
+    BufferedImage lab = rendered("lab.png");
     int dark = 0;
-    int bright = 0;
     for (int y = 0; y < lab.getHeight(); y++) {
       for (int x = 0; x < lab.getWidth(); x++) {
         int argb = lab.getRGB(x, y);
-        int sum = red(argb) + green(argb) + blue(argb);
-        dark += sum < 60 ? 1 : 0;
-        bright += sum > 300 ? 1 : 0;
+        dark += red(argb) + green(argb) + blue(argb) < 60 ? 1 : 0;
       }
     }
     int total = lab.getWidth() * lab.getHeight();
-    assertTrue(dark > total * 0.8, "dark pixels: " + dark + " of " + total);
-    assertTrue(bright > 100, "bright pixels (stars, lines): " + bright);
+    assertTrue(dark > total * 0.95, "dark pixels: " + dark + " of " + total);
+    int stars = countAll(lab, FlightLabRenderTest::isStar);
+    assertTrue(stars >= 60, "star pixels: " + stars);
+    // Spread over the screen, not gathered in one place.
+    for (int quarter = 0; quarter < 4; quarter++) {
+      int x0 = quarter % 2 * 640;
+      int y0 = quarter / 2 * 360;
+      int here = count(lab, FlightLabRenderTest::isStar, x0, y0, x0 + 640, y0 + 360);
+      assertTrue(here >= 8, "star pixels in quarter " + quarter + ": " + here);
+    }
+  }
+
+  @Test
+  void aPlanetHidesTheStarsBehindIt() {
+    // Zoomed out the home planet is a disc about 150 pixels across. Inside it, away from its edge,
+    // nothing may be as light as a star.
+    BufferedImage wide = rendered("lab-wide.png");
+    int[] centre = planetCentre(wide);
+    int inside =
+        count(
+            wide,
+            FlightLabRenderTest::isStar,
+            centre[0] - 40,
+            centre[1] - 40,
+            centre[0] + 40,
+            centre[1] + 40);
+    assertEquals(0, inside, "star pixels inside the planet at " + centre[0] + ", " + centre[1]);
+  }
+
+  /** The middle of the planet's tinted disc: the mean place of its dim, warm pixels. */
+  private static int[] planetCentre(BufferedImage image) {
+    long sumX = 0;
+    long sumY = 0;
+    int n = 0;
+    for (int y = 0; y < image.getHeight(); y++) {
+      for (int x = 0; x < image.getWidth(); x++) {
+        int argb = image.getRGB(x, y);
+        // The tint: about a fifth of the body colour (204, 158, 89).
+        if (red(argb) >= 25
+            && red(argb) <= 60
+            && green(argb) >= 18
+            && green(argb) < red(argb)
+            && blue(argb) < green(argb)) {
+          sumX += x;
+          sumY += y;
+          n++;
+        }
+      }
+    }
+    assertTrue(n > 5000, "the planet's disc should be in view: " + n + " pixels");
+    return new int[] {(int) (sumX / n), (int) (sumY / n)};
   }
 
   /** Anything clearly lighter than the background. */
@@ -146,10 +199,12 @@ class FlightLabRenderTest {
     assertTrue(bright(screen, 0, 0, 340, 90) > 600, "measurement lines");
     assertTrue(bright(screen, 10, 120, 200, 500) > 1500, "the names of the tuning values");
     assertTrue(bright(screen, 220, 120, 330, 500) > 800, "the values, in their own column");
-    // The key help is drawn at half strength, so it is counted with a lower limit.
-    int help = count(screen, FlightLabRenderTest::isLit, 0, 680, 540, 710);
+    // The key help is drawn at half strength, so it is counted with a lower limit; the exhaust
+    // trail may pass through the same part of the screen, so it is the difference that counts.
+    int help =
+        count(screen, FlightLabRenderTest::isLit, 0, 680, 640, 710)
+            - count(plain, FlightLabRenderTest::isLit, 0, 680, 640, 710);
     assertTrue(help > 300, "key help along the bottom: " + help);
-    assertTrue(count(plain, FlightLabRenderTest::isLit, 0, 680, 540, 710) < 60, "not there before");
     // The interface is drawn on top, not instead: the ship is still there.
     assertEquals(
         countAll(plain, FlightLabRenderTest::isShip),

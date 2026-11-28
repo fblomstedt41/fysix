@@ -230,7 +230,11 @@ class ArchitectureTest {
         ArchitectureRules.noConsoleOutput(PLANTED + ".sim"),
         "printsToStandardOut",
         "printsToStandardError",
-        "printsAStackTrace");
+        "printsAStackTrace",
+        "asksForTheConsole",
+        "writesToTheOutputDescriptor",
+        "dumpsTheStack",
+        "logsThroughTheWindowLibrary");
   }
 
   @Test
@@ -243,7 +247,12 @@ class ArchitectureTest {
   @Test
   @Krav("FX_R19.07")
   void networkRuleCatchesThePlantedViolation() {
-    assertReportsEach(ArchitectureRules.noNetwork(PLANTED + ".sim"), "usesTheNetwork");
+    assertReportsEach(
+        ArchitectureRules.noNetwork(PLANTED + ".sim"),
+        "usesTheNetwork",
+        "opensASocketChannel",
+        "usesSecureSockets",
+        "usesTheWindowLibrarysNetwork");
   }
 
   @Test

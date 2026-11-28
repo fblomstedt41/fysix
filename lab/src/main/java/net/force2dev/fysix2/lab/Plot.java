@@ -71,6 +71,9 @@ final class Plot {
     double maxY = Double.NEGATIVE_INFINITY;
     for (Series s : series) {
       for (double[] point : s.points()) {
+        if (Double.isNaN(point[1])) {
+          continue;
+        }
         minX = Math.min(minX, point[0]);
         maxX = Math.max(maxX, point[0]);
         minY = Math.min(minY, point[1]);
@@ -97,6 +100,10 @@ final class Plot {
       scaleX = Math.min(scaleX, scaleY);
       scaleY = scaleX;
     }
+    // What the far ends of the frame stand for; with equal aspect one axis shows more than the
+    // data spans.
+    maxX = minX + plotWidth / scaleX;
+    maxY = minY + plotHeight / scaleY;
     StringBuilder out = new StringBuilder();
     out.append(
         String.format(
@@ -142,8 +149,23 @@ final class Plot {
     for (int k = 0; k < series.size(); k++) {
       Series s = series.get(k);
       String colour = COLOURS[k % COLOURS.length];
+      // A point without a value breaks the line: the parts on either side are not joined.
       StringBuilder points = new StringBuilder();
-      for (double[] point : s.points()) {
+      for (int i = 0; i <= s.points().size(); i++) {
+        boolean gap = i == s.points().size() || Double.isNaN(s.points().get(i)[1]);
+        if (gap) {
+          if (points.length() > 0) {
+            out.append(
+                String.format(
+                    Locale.ROOT,
+                    "<polyline fill=\"none\" stroke=\"%s\" stroke-width=\"1.5\" points=\"%s\"/>%n",
+                    colour,
+                    points.toString().strip()));
+            points.setLength(0);
+          }
+          continue;
+        }
+        double[] point = s.points().get(i);
         points.append(
             String.format(
                 Locale.ROOT,
@@ -151,12 +173,6 @@ final class Plot {
                 LEFT + (point[0] - minX) * scaleX,
                 HEIGHT - BOTTOM - (point[1] - minY) * scaleY));
       }
-      out.append(
-          String.format(
-              Locale.ROOT,
-              "<polyline fill=\"none\" stroke=\"%s\" stroke-width=\"1.5\" points=\"%s\"/>%n",
-              colour,
-              points.toString().strip()));
       out.append(text(LEFT + 10 + k * 170, TOP + 16, "start", colour, "— " + s.name(), 12));
     }
     out.append("</svg>\n");

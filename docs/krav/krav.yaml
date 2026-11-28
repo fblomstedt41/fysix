@@ -896,7 +896,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R08.02
     text: "Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal."
     prio: Ska
@@ -2414,7 +2414,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R19.04
     text: "Spelet ska nå huvudmenyn inom 5 s och ladda en bana inom 2 s."
     prio: Bör

@@ -27,6 +27,7 @@ final class Track {
   boolean completed;
   double exitSpeed = Double.NaN;
   double exitDirectionDegrees = Double.NaN;
+  double entryDirectionDegrees = Double.NaN;
 
   /** A pass counts when the probe went in, came out again and touched nothing. */
   boolean clean() {

@@ -143,6 +143,34 @@ public final class Violations {
     e.printStackTrace();
   }
 
+  static Object asksForTheConsole() {
+    return System.console();
+  }
+
+  static Object writesToTheOutputDescriptor() {
+    return java.io.FileDescriptor.out;
+  }
+
+  static void dumpsTheStack() {
+    Thread.dumpStack();
+  }
+
+  static void logsThroughTheWindowLibrary(com.badlogic.gdx.Application app) {
+    app.log("planted", "planted");
+  }
+
+  static Object opensASocketChannel() throws java.io.IOException {
+    return java.nio.channels.SocketChannel.open();
+  }
+
+  static Object usesSecureSockets() throws java.security.NoSuchAlgorithmException {
+    return javax.net.ssl.SSLContext.getDefault();
+  }
+
+  static boolean usesTheWindowLibrarysNetwork(com.badlogic.gdx.Net net) {
+    return net.openURI("http://localhost");
+  }
+
   static Object usesALibraryFromOutside() {
     return org.junit.jupiter.api.Assertions.class;
   }

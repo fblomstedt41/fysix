@@ -45,8 +45,7 @@ class MatchTest {
         match.advance(frame, event -> {});
       }
       assertTrue(
-          Math.abs(match.simulation().tick() - 120) <= 1,
-          "frame " + frame + " gave " + match.simulation().tick() + " steps");
+          Math.abs(match.tick() - 120) <= 1, "frame " + frame + " gave " + match.tick() + " steps");
     }
   }
 
@@ -56,13 +55,13 @@ class MatchTest {
     Match slow = playThreeSeconds(1.0 / 30);
     Match fast = playThreeSeconds(1.0 / 240);
     // Rounding of the frame lengths may leave the two a step apart; bring them level.
-    while (slow.simulation().tick() < fast.simulation().tick()) {
+    while (slow.tick() < fast.tick()) {
       slow.step(event -> {});
     }
-    while (fast.simulation().tick() < slow.simulation().tick()) {
+    while (fast.tick() < slow.tick()) {
       fast.step(event -> {});
     }
-    assertEquals(slow.simulation().stateHash(), fast.simulation().stateHash());
+    assertEquals(slow.stateHash(), fast.stateHash());
   }
 
   @Test
@@ -70,7 +69,7 @@ class MatchTest {
   void atMostEightStepsAreTakenPerFrameAndTheBacklogIsDropped() {
     Match match = match();
     assertEquals(8, match.advance(2.0, event -> {}));
-    assertEquals(8, match.simulation().tick());
+    assertEquals(8, match.tick());
     // The two seconds are gone: the next normal frame takes a normal number of steps.
     assertEquals(2, match.advance(1.0 / 60, event -> {}));
   }
@@ -80,7 +79,7 @@ class MatchTest {
   void alphaTellsHowFarIntoTheNextStepRealTimeHasCome() {
     Match match = match();
     match.advance(1.5 / 120, event -> {});
-    assertEquals(1, match.simulation().tick());
+    assertEquals(1, match.tick());
     assertEquals(0.5, match.alpha(), 1e-9);
     match.advance(-5, event -> {});
     assertEquals(0.5, match.alpha(), 1e-9, "negative time counts as none");
@@ -97,12 +96,12 @@ class MatchTest {
                 (tick, view) ->
                     thrusting[0] ? new PlayerInput(0f, 1f, 0, Float.NaN) : PlayerInput.NONE));
     match.step(event -> {});
-    double before = match.simulation().view().ship(0).velocityX();
+    double before = match.view().ship(0).velocityX();
     thrusting[0] = true;
     match.step(event -> {});
     assertEquals(
         200.0 / 120.0,
-        match.simulation().view().ship(0).velocityX() - before,
+        match.view().ship(0).velocityX() - before,
         0.05,
         "the step after the key went down already has the thrust");
   }
@@ -117,11 +116,20 @@ class MatchTest {
     match.step(event -> {});
     match.step(event -> {});
     assertEquals(1, commandsSeen[0]);
-    assertEquals((400.0 + 400.0) / 120.0, match.simulation().view().ship(0).velocityX(), 0.2);
+    assertEquals((400.0 + 400.0) / 120.0, match.view().ship(0).velocityX(), 0.2);
   }
 
   @Test
   void aMatchNeedsOneInputSourcePerPlayerSlot() {
     assertThrows(IllegalArgumentException.class, () -> new Match(Fixtures.simulation(), List.of()));
+  }
+
+  @Test
+  void aTimeThatIsNotANumberIsRefusedAndTheMatchGoesOn() {
+    Match match = match();
+    assertThrows(IllegalArgumentException.class, () -> match.advance(Double.NaN, event -> {}));
+    assertThrows(
+        IllegalArgumentException.class, () -> match.advance(Double.POSITIVE_INFINITY, event -> {}));
+    assertEquals(2, match.advance(2.0 / 120 + 1e-9, event -> {}));
   }
 }

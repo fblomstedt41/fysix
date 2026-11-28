@@ -52,7 +52,8 @@ val renderProbe =
         }
       }
       doLast { keepAwake?.destroy() }
-      inputs.dir(assetsDir)
+      inputs.dir(assetsDir.dir("shaders"))
+      inputs.files(sourceSets.test.get().runtimeClasspath)
       outputs.dir(renderDir)
     }
 

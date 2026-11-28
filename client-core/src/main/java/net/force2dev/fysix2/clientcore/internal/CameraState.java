@@ -1,4 +1,4 @@
-package net.force2dev.fysix2.clientcore.api;
+package net.force2dev.fysix2.clientcore.internal;
 
 /**
  * Where the camera looks.

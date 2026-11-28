@@ -12,21 +12,27 @@ public interface Simulation {
   /**
    * Advances the world by one step of {@link SimConstants#TICK_SECONDS}.
    *
-   * <p>Events are handed to {@code out} during the call, in the order they happen. The sink must
-   * not call back into the simulation. Events are immutable and may be kept.
+   * <p>The step is completed first; then its events are handed to {@code out}, in the order they
+   * happened (FX_R18.19). When the sink is called the world is already at the next tick, and {@link
+   * SimEvent#tick()} tells in which step the event happened. The sink may read the view but cannot
+   * step the simulation. If the sink throws, the step still stands and the remaining events of that
+   * step are lost. Events are immutable and may be kept.
    *
    * @param input controls and commands for this step
    * @param out receives the events of the step
    * @throws IllegalArgumentException when {@code input.tick()} is not {@link #tick()}, when the
    *     number of player inputs is not the number of player slots, or when a command names a tuning
-   *     value that does not exist. The world is unchanged in that case.
+   *     value that does not exist or gives it a value the simulation has no meaning for. The world
+   *     is unchanged in that case.
+   * @throws IllegalStateException when called from the sink of a step in progress
    */
   void step(TickInput input, EventSink out);
 
   /**
    * Gives read-only access to the current state.
    *
-   * @return a view that stays valid and reflects each new step
+   * @return a view that stays valid and reflects each new step; it is not the simulation and cannot
+   *     be used to change it
    */
   WorldView view();
 

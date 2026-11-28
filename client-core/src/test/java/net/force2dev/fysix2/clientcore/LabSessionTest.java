@@ -1,0 +1,370 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.Control;
+import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.LabSession;
+import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.session.api.Playback;
+import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** The flight lab as the program runs it, with the files that ship with the game. */
+class LabSessionTest {
+
+  private static final double FRAME = 1.0 / 60;
+
+  /** The shipped files, with single files replaced or removed for a test. */
+  private static final class Files2 implements LabSession.Assets {
+    private final Map<String, byte[]> replaced = new LinkedHashMap<>();
+
+    Files2 with(String path, String content) {
+      replaced.put(path, content == null ? null : content.getBytes(StandardCharsets.UTF_8));
+      return this;
+    }
+
+    static String shipped(String path) {
+      try {
+        return Files.readString(Path.of(System.getProperty("fysix.assets")).resolve(path));
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
+    }
+
+    @Override
+    @SuppressWarnings("ReturnsNullCollection")
+    public byte[] read(String path) {
+      if (replaced.containsKey(path)) {
+        return replaced.get(path);
+      }
+      return shipped(path).getBytes(StandardCharsets.UTF_8);
+    }
+  }
+
+  /** A lab with a logger and a flight receiver that keep what they get, and a clock to steer. */
+  private static final class Rig {
+    final ClientFixtures.Kept log = new ClientFixtures.Kept();
+    final List<LabSession.Flight> flights = new ArrayList<>();
+    long nanosPerReading = 20_000;
+    int clockFailsAtReading = Integer.MAX_VALUE;
+    private long nanos;
+    private int readings;
+    final LabSession lab;
+
+    Rig(LabSession.Assets assets) {
+      lab =
+          LabSession.open(
+              assets, new LabSession.Environment("test-build", this::clock, log, flights::add));
+    }
+
+    private long clock() {
+      if (++readings >= clockFailsAtReading) {
+        clockFailsAtReading = Integer.MAX_VALUE;
+        throw new IllegalStateException("the clock broke");
+      }
+      nanos += nanosPerReading;
+      return nanos;
+    }
+
+    void frames(int count) {
+      for (int i = 0; i < count; i++) {
+        lab.frame(FRAME);
+      }
+    }
+
+    void press(Control control) {
+      lab.controls().set(control, true);
+      lab.frame(FRAME);
+      lab.controls().set(control, false);
+      lab.frame(FRAME);
+    }
+
+    /** The value shown in the panel for a name; the panel must be open. */
+    double shown(String name) {
+      List<String> names = lab.panelNames();
+      for (int i = 0; i < names.size(); i++) {
+        if (names.get(i).substring(2).strip().equals(name)) {
+          return Double.parseDouble(lab.panelValues().get(i));
+        }
+      }
+      throw new AssertionError("no row " + name + " in " + names);
+    }
+  }
+
+  private static Rig shipped() {
+    return new Rig(new Files2());
+  }
+
+  @Test
+  @Krav({"FX_R16.11", "FX_R01.07", "FX_R18.20"})
+  void everyRowOfThePanelCanBeChangedBothWaysWhileFlying() {
+    Rig rig = shipped();
+    assertFalse(rig.lab.stopped(), String.join(" ", rig.lab.failureLines()));
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.press(Control.PANEL_TOGGLE);
+    int rows = rig.lab.panelNames().size();
+    assertEquals(20, rows, "the twelve values of the simulation and the eight of the client");
+    for (int row = 0; row < rows; row++) {
+      assertTrue(rig.lab.panelNames().get(row).startsWith("> "), "row " + row + " is selected");
+      String before = rig.lab.panelValues().get(row);
+      rig.press(Control.PANEL_MORE);
+      assertNotEquals(before, rig.lab.panelValues().get(row), rig.lab.panelNames().get(row));
+      rig.press(Control.PANEL_LESS);
+      rig.press(Control.PANEL_LESS);
+      rig.frames(30);
+      assertFalse(
+          rig.lab.stopped(),
+          rig.lab.panelNames() + " stopped the lab: " + String.join(" ", rig.lab.failureLines()));
+      rig.press(Control.PANEL_DOWN);
+    }
+    assertTrue(rig.lab.view().tick() > rows * 30L, "the flight went on all the while");
+    assertEquals(rows * 3, rig.log.count("INFO reglage: "), "every change is logged");
+  }
+
+  @Test
+  @Krav({"FX_R01.07", "FX_R18.20"})
+  void aChangeInThePanelReachesTheSimulationAndTheDrawing() {
+    Rig tuned = shipped();
+    Rig plain = shipped();
+    tuned.press(Control.PANEL_TOGGLE);
+    plain.frames(2);
+    while (!tuned.lab.panelNames().get(1).startsWith("> ")) {
+      tuned.press(Control.PANEL_DOWN);
+      plain.frames(2);
+    }
+    assertEquals("> ship.thrustAccel", tuned.lab.panelNames().get(1));
+    tuned.press(Control.PANEL_MORE);
+    plain.frames(2);
+    tuned.lab.controls().set(Control.THRUST, true);
+    plain.lab.controls().set(Control.THRUST, true);
+    tuned.frames(60);
+    plain.frames(60);
+    double ratio = tuned.lab.view().ship(0).speed() / plain.lab.view().ship(0).speed();
+    // Lifting straight up from the home planet: (210 - 80) against (200 - 80).
+    assertEquals(130.0 / 120.0, ratio, 0.01, "five percent more thrust");
+  }
+
+  @Test
+  void keysPressedWhileThePanelIsClosedAreForgotten() {
+    Rig rig = shipped();
+    rig.press(Control.PANEL_MORE);
+    rig.press(Control.PANEL_DOWN);
+    rig.press(Control.PANEL_TOGGLE);
+    assertTrue(rig.lab.panelNames().get(0).startsWith("> "), "the first row is still selected");
+    assertEquals(6.0, rig.shown("ship.radius"), 0.0, "and its value is untouched");
+    rig.press(Control.PANEL_TOGGLE);
+    assertEquals(List.of(), rig.lab.panelNames(), "a closed panel shows nothing");
+  }
+
+  @Test
+  void theZoomKeysChangeTheZoomSmoothlyAndThePanelShowsIt() {
+    Rig rig = shipped();
+    rig.press(Control.PANEL_TOGGLE);
+    double start = rig.shown("camera.zoom");
+    DrawList before = rig.lab.scene(1280, 720);
+    rig.lab.controls().set(Control.ZOOM_OUT, true);
+    rig.frames(36);
+    rig.lab.controls().set(Control.ZOOM_OUT, false);
+    assertEquals(start / 2, rig.shown("camera.zoom"), 0.002, "0.6 seconds halve the zoom");
+    rig.lab.controls().set(Control.ZOOM_IN, true);
+    rig.frames(72);
+    rig.lab.controls().set(Control.ZOOM_IN, false);
+    assertEquals(start * 2, rig.shown("camera.zoom"), 0.005);
+    DrawList after = rig.lab.scene(1280, 720);
+    assertTrue(shipLength(after) > shipLength(before) * 1.9, "the ship is drawn twice as large");
+    // Held for a long time the zoom stops at its limits instead of running away.
+    rig.frames(1);
+    rig.lab.controls().set(Control.ZOOM_OUT, true);
+    rig.frames(60 * 30);
+    assertEquals(0.05, rig.shown("camera.zoom"), 1e-9);
+  }
+
+  private static double shipLength(DrawList list) {
+    DrawList.Polyline ship = (DrawList.Polyline) list.shapes().get(list.shapes().size() - 1);
+    assertEquals(Palette.SHIP, ship.colour());
+    double longest = 0;
+    for (int i = 0; i < ship.size(); i++) {
+      for (int k = 0; k < ship.size(); k++) {
+        longest = Math.max(longest, Math.hypot(ship.x(i) - ship.x(k), ship.y(i) - ship.y(k)));
+      }
+    }
+    return longest;
+  }
+
+  @Test
+  @Krav({"FX_R07.10", "FX_R19.05"})
+  void aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel() {
+    Rig missing = new Rig(new Files2().with(LabSession.LEVEL_FILE, null));
+    assertTrue(missing.lab.stopped());
+    assertEquals("Flyglabbet kan inte startas:", missing.lab.failureLines().get(0));
+    assertEquals("levels/flyglabb.json: the file is missing", missing.lab.failureLines().get(1));
+    assertEquals(List.of(), missing.lab.scene(1280, 720).shapes(), "nothing is drawn in its place");
+    assertEquals(List.of(), missing.lab.statusLines());
+
+    String level = Files2.shipped(LabSession.LEVEL_FILE);
+    Rig broken =
+        new Rig(new Files2().with(LabSession.LEVEL_FILE, level.replace("\"walls\"", "\"wals\"")));
+    assertTrue(broken.lab.stopped());
+    String problem = broken.lab.failureLines().get(1);
+    assertEquals("levels/flyglabb.json: walls: the field is missing", problem);
+
+    // A start point inside the home planet: the level reads but cannot be played.
+    Rig unplayable =
+        new Rig(
+            new Files2()
+                .with(
+                    LabSession.LEVEL_FILE,
+                    level.replace("\"x\" : 2500, \"y\" : 4306", "\"x\" : 2500, \"y\" : 4000")));
+    assertTrue(unplayable.lab.stopped());
+    assertTrue(unplayable.lab.failureLines().get(1).contains("spawns[0]"));
+  }
+
+  @Test
+  @Krav({"FX_R19.05", "FX_R01.07"})
+  void aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue() {
+    String tuning = Files2.shipped(LabSession.TUNING_FILE);
+    Rig unused =
+        new Rig(
+            new Files2()
+                .with(
+                    LabSession.TUNING_FILE,
+                    tuning.replace(
+                        "\"ship.radius\"", "\"ship.mass\" : 100,\n    \"ship.radius\"")));
+    assertTrue(unused.lab.stopped());
+    assertEquals(
+        "data/tuning.json: values.ship.mass: no part of the game uses it",
+        unused.lab.failureLines().get(1));
+    Rig missing =
+        new Rig(
+            new Files2()
+                .with(LabSession.TUNING_FILE, tuning.replace("\"exhaust.life\" : 0.6,", "")));
+    assertTrue(missing.lab.stopped());
+    assertEquals(
+        "data/tuning.json: values.exhaust.life: the value is missing",
+        missing.lab.failureLines().get(1));
+  }
+
+  @Test
+  @Krav("FX_R19.06")
+  void aLabThatCouldNotStartLogsItOnceAndIsNotTriedAgain() {
+    Rig rig = new Rig(new Files2().with(LabSession.SHIP_FILE, "not json"));
+    assertTrue(rig.lab.stopped());
+    rig.lab.controls().set(Control.RESTART, true);
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(600);
+    rig.lab.close();
+    assertTrue(rig.lab.stopped(), "starting over cannot help when the files are wrong");
+    assertEquals(1, rig.log.count("ERROR "), rig.log.lines.toString());
+    assertEquals("Esc avslutar.", rig.lab.failureLines().get(3));
+    assertEquals(List.of(), rig.flights);
+  }
+
+  @Test
+  @Krav("FX_R19.06")
+  void anErrorWhileFlyingIsLoggedOnceShownAndNotRepeatedEveryFrame() {
+    Rig rig = shipped();
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(120);
+    rig.clockFailsAtReading = 0;
+    rig.frames(1);
+    assertTrue(rig.lab.stopped());
+    assertEquals("Flyglabbet stannade:", rig.lab.failureLines().get(0));
+    assertEquals("the clock broke", rig.lab.failureLines().get(1));
+    long tick = rig.flights.get(0).replay().steps().size();
+    rig.frames(600);
+    assertEquals(1, rig.log.count("ERROR "), "logged once, not six hundred times");
+    assertEquals(1, rig.flights.size(), "the flight up to the error is handed over");
+    assertEquals(tick, rig.flights.get(0).replay().steps().size());
+    assertEquals(List.of(), rig.lab.scene(1280, 720).shapes());
+
+    // R starts over, with the values of the file.
+    rig.lab.controls().set(Control.THRUST, false);
+    rig.press(Control.RESTART);
+    assertFalse(rig.lab.stopped());
+    assertEquals(List.of(), rig.lab.failureLines());
+    assertTrue(rig.lab.view().tick() <= 4, "a new flight from the start point");
+  }
+
+  @Test
+  @Krav({"FX_R18.09", "FX_R18.20", "FX_R18.23"})
+  void everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues() throws IOException {
+    Rig rig = shipped();
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(90);
+    rig.press(Control.PANEL_TOGGLE);
+    rig.press(Control.PANEL_DOWN);
+    rig.press(Control.PANEL_MORE);
+    rig.lab.controls().set(Control.TURN_LEFT, true);
+    rig.frames(200);
+    // Starting over ends the first flight; the tuned value stays for the second.
+    rig.press(Control.RESTART);
+    rig.frames(150);
+    rig.lab.close();
+    assertEquals(2, rig.flights.size());
+    for (LabSession.Flight flight : rig.flights) {
+      Replay read = Replay.read(flight.replay().write());
+      assertEquals("test-build", read.header().build());
+      Simulation fresh =
+          Simulations.create(
+              Formats.readLevel(
+                  new ByteArrayInputStream(new Files2().read(LabSession.LEVEL_FILE)), "level"),
+              Formats.readTuning(
+                  new ByteArrayInputStream(new Files2().read(LabSession.TUNING_FILE)), "tuning"),
+              1,
+              read.header().seed());
+      Playback.run(read, read.header(), fresh, event -> {});
+    }
+    assertTrue(rig.flights.get(0).replay().steps().size() > 300);
+    assertFalse(
+        rig.flights.get(1).replay().steps().get(0).commands().isEmpty(),
+        "the second flight begins by setting the value that was tuned in the first");
+    List<String> values = rig.flights.get(1).tuning();
+    assertEquals(20, values.size());
+    assertTrue(values.contains("ship.thrustAccel = 210.0   (startvärde 200.0)"), values.toString());
+    assertTrue(values.contains("ship.radius = 6.0"), values.toString());
+  }
+
+  @Test
+  @Krav("FX_R18.16")
+  void stepTimeIsMeasuredAndTheMeasurementsAreLoggedEveryTenSeconds() {
+    Rig rig = shipped();
+    rig.lab.measured(59.6, 1.5);
+    rig.frames(60 * 25);
+    assertEquals(2, rig.log.count("INFO  60 bilder/s") + rig.log.count("INFO 60 bilder/s"));
+    String status = String.join("\n", rig.lab.statusLines());
+    // The clock of the rig says a frame's two steps take 0.02 ms together.
+    assertTrue(status.contains("steg 0.010 ms"), status);
+    assertTrue(status.contains("ritning 1.50 ms"), status);
+    assertTrue(status.contains("skepp 1   fria föremål 1   kroppar 3"), status);
+  }
+
+  @Test
+  @Krav("FX_R19.03")
+  void aControlHeldWhenAFrameBeginsActsInThatFramesFirstStep() {
+    Rig rig = shipped();
+    rig.lab.frame(FRAME);
+    double before = rig.lab.view().ship(0).velocityY();
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.lab.frame(1.0 / 120 + 1e-9);
+    // The ship stands nose up on the home planet: one step of thrust less one step of gravity.
+    assertEquals((200.0 - 80.0) / 120, rig.lab.view().ship(0).velocityY() - before, 0.05);
+  }
+}

@@ -4,32 +4,30 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 
 | Gränssnitt | Modul | Status | Syfte |
 |---|---|---|---|
-| `Simulation` | sim.api | utkast, fryses W1 | `step(TickInput, EventSink)` tar ett steg på 1/120 s; `view()`, `tick()`, `stateHash()` |
-| `Simulations` | sim.api | utkast, fryses W1 | `create(bana, värden, spelare)` och `check(...)`, som listar varför en bana inte går att spela |
-| `TickInput` | sim.api | utkast, fryses W1 | Stegets nummer, ett `PlayerInput` per spelarplats, kommandon |
-| `PlayerInput` | sim.api | utkast, fryses W1 | Sväng −1…1 (+1 är höger, medurs), gas 0…1, knappar, önskad riktning |
-| `Command` | sim.api | utkast, fryses W1 | Förseglat; i dag `SetTuning(namn, värde)` |
-| `SimEvent`, `EventSink` | sim.api | utkast, fryses W1 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt) |
-| `WorldView` | sim.api | utkast, fryses W1 | Skrivskyddad vy: skepp, kroppar, fria föremål, väggar, `gravityAt` |
-| `ShipState`, `BodyState`, `FreeBodyState`, `Vec2` | sim.api | utkast, fryses W1 | Oföränderliga ögonblicksvärden ur vyn |
-| `SimConstants` | sim.api | utkast, fryses W1 | 120 steg per sekund |
-| `LevelDef`, `WallDef`, `BodyDef`, `OrbitDef`, `FreeBodyDef`, `SpawnDef`, `Point` | format.api | utkast, fryses W1 | Banformat version 1 |
-| `TuningSet`, `ShipDef` | format.api | utkast, fryses W1 | Namngivna avstämningsvärden; skeppets form |
-| `Formats`, `Migration`, `LevelChecks`, `FormatException` | format.api | utkast, fryses W1 | Läsa och skriva; versionsbyte; välformadhet; fel med fil och fält |
+| `Simulation` | sim.api | fryses vid W1-grinden | `step(TickInput, EventSink)` tar ett steg på 1/120 s och lämnar sedan stegets händelser; `view()`, `tick()`, `stateHash()` |
+| `Simulations` | sim.api | fryses vid W1-grinden | `create(bana, värden, spelare, frö)`; `check(...)` listar varför en bana inte går att spela; `tuningNames()` |
+| `TickInput`, `PlayerInput`, `EventSink`, `SimConstants` | sim.api | fryses vid W1-grinden | Stegets nummer, ett `PlayerInput` per spelarplats, kommandon; sväng −1…1 (+1 är höger, medurs), gas 0…1, knappar, önskad riktning; 120 steg per sekund |
+| `Command` | sim.api | utkast till W4 | Förseglat; i dag `SetTuning(namn, värde)` |
+| `SimEvent` | sim.api | utkast till W4 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt) |
+| `WorldView`, `ShipState`, `BodyState`, `FreeBodyState`, `Vec2` | sim.api | utkast till W4 | Skrivskyddad vy med oföränderliga ögonblicksvärden; ett eget objekt, inte simuleringen |
+| `LevelDef`, `WallDef`, `BodyDef`, `OrbitDef`, `FreeBodyDef`, `SpawnDef`, `Point` | format.api | fryses vid W1-grinden | Banformat version 1 |
+| `TuningSet`, `ShipDef` | format.api | fryses vid W1-grinden | Namngivna avstämningsvärden; skeppets form |
+| `Formats`, `LevelChecks`, `FormatException` | format.api | fryses vid W1-grinden | Läsa och skriva; välformadhet; fel med fil och fält |
 | `FormatVersion` | format.api | gäller | Filformatens versionsnummer |
-| `Match` | session.api | utkast, fryses W1 | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)` |
-| `InputSource` | session.api | utkast, fryses W1 | Lämnar ett `PlayerInput` per steg; människa, repris, senare bot och fjärrspelare |
-| `Replay`, `ReplayHeader`, `Recorder`, `Playback`, `ReplayException` | session.api | utkast, fryses W1 | Inspelning och uppspelning; huvudet bär programversion och kontrollsummor och vägrar när de inte stämmer |
-| `Camera`, `CameraState` | clientcore.api | utkast, fryses W2 | Var kameran tittar; zoom och skärmskala |
-| `SceneBuilder`, `DrawList`, `Palette` | clientcore.api | utkast, fryses W2 | Världen som en lista av former i ritordning, i skärmens bildpunkter |
-| `Particles`, `Starfield` | clientcore.api | utkast, fryses W2 | Motorstoft och stjärnbakgrund; läser `WorldView` |
+| `InputSource` | session.api | fryses vid W1-grinden | Lämnar ett `PlayerInput` per steg; människa, senare bot och fjärrspelare |
+| `ReplayHeader` | session.api | fryses vid W1-grinden | Programversion, kontrollsummor för bana och data, antal spelare, frö |
+| `Match` | session.api | utkast till W3 | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma |
+| `Replay`, `Recorder`, `Playback`, `ReplayException` | session.api | utkast till W3 | Inspelning och uppspelning; vägrar fel programversion, bana eller data, och en inspelning som inte leder till sin slutsumma |
+| `LabSession` | clientcore.api | gäller för W1–W2 | Flyglabbet som programmet kör det: `open`, `frame`, `scene`, textrader, `close` |
 | `Control`, `Controls` | clientcore.api | utkast, fryses W3 | Hållna tangenter blir reglage och engångstryck; `Controls` är en `InputSource` |
-| `ClientTuning`, `TuningPanel`, `LabHud` | clientcore.api | utkast | Klientens avstämningsvärden, reglagepanelen och mätvärdena som data och text |
+| `DrawList`, `Palette` | clientcore.api | utkast, fryses W2 | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
 | `FrameContext`, `Ring` | clientcore.api | utkast, fryses W2 | Bildrutans storlek och vågfronter, högst åtta |
 | `RenderStage` | client-gdx | utkast, fryses W2 | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
 | `RenderPipeline.InterfacePainter` | client-gdx | utkast, fryses W2 | Ritar gränssnittet sist, ovanpå den färdiga bilden |
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`.
+Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
+
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`.
 
 ## Kommer
 
@@ -42,7 +40,7 @@ Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom
 ## Ritkedjan
 
 ```
-WorldView → SceneBuilder → DrawList → DrawListPainter (i WorldStage)
+LabSession.scene(…) → DrawList → DrawListPainter (i WorldStage)
 
 WorldStage → DistortionStage → GlowStage → present(…, gränssnitt)
   världen      böjer bilden       glöd        kopierar till målet, ritar sedan gränssnittet

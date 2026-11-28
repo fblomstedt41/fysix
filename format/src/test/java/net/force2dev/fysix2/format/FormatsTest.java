@@ -155,7 +155,7 @@ class FormatsTest {
     try (InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {
       TuningSet tuning = Formats.readTuning(in, "tuning.json");
       assertEquals(200.0, tuning.value("ship.thrustAccel"));
-      assertEquals("ship.mass", tuning.values().keySet().iterator().next());
+      assertEquals("ship.radius", tuning.values().keySet().iterator().next());
     }
     try (InputStream in = Files.newInputStream(ASSETS.resolve("data/ships/fighter.json"))) {
       ShipDef ship = Formats.readShip(in, "fighter.json");
@@ -177,5 +177,57 @@ class FormatsTest {
     assertEquals(2.0, tuning.value("b"), "with() must not change the original");
     FormatException error = assertThrows(FormatException.class, () -> tuning.value("c"));
     assertTrue(error.getMessage().contains("'c'"), error.getMessage());
+  }
+
+  private static ByteArrayInputStream text(String json) {
+    return new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8));
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aBrokenTuningFileIsAnErrorThatNamesTheFileAndTheField() {
+    FormatException unknown =
+        assertThrows(
+            FormatException.class,
+            () ->
+                Formats.readTuning(
+                    text("{ \"formatVersion\" : 1, \"values\" : {}, \"extra\" : 1 }"),
+                    "data/tuning.json"));
+    assertTrue(unknown.getMessage().startsWith("data/tuning.json: "), unknown.getMessage());
+    assertTrue(unknown.getMessage().contains("extra"), unknown.getMessage());
+    FormatException mistyped =
+        assertThrows(
+            FormatException.class,
+            () ->
+                Formats.readTuning(
+                    text("{ \"formatVersion\" : 1, \"values\" : { \"a\" : \"fast\" } }"),
+                    "data/tuning.json"));
+    assertTrue(mistyped.getMessage().startsWith("data/tuning.json: "), mistyped.getMessage());
+    assertTrue(mistyped.getMessage().contains("values"), mistyped.getMessage());
+    assertThrows(
+        FormatException.class, () -> Formats.readTuning(text("{ \"values\" : {} }"), "t.json"));
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aBrokenShipFileIsAnErrorThatNamesTheFileAndTheField() {
+    FormatException tooFew =
+        assertThrows(
+            FormatException.class,
+            () ->
+                Formats.readShip(
+                    text(
+                        "{ \"formatVersion\" : 1, \"id\" : \"x\", \"shape\" :"
+                            + " [ { \"x\" : 0, \"y\" : 0 }, { \"x\" : 1, \"y\" : 0 } ] }"),
+                    "data/ships/x.json"));
+    assertTrue(tooFew.getMessage().startsWith("data/ships/x.json: shape"), tooFew.getMessage());
+    FormatException missing =
+        assertThrows(
+            FormatException.class,
+            () ->
+                Formats.readShip(
+                    text("{ \"formatVersion\" : 1, \"id\" : \"x\" }"), "data/ships/x.json"));
+    assertTrue(missing.getMessage().contains("shape"), missing.getMessage());
+    assertThrows(FormatException.class, () -> Formats.readShip(text("not json"), "x.json"));
   }
 }

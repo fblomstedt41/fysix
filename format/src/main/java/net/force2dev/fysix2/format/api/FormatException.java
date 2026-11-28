@@ -8,8 +8,6 @@ public final class FormatException extends RuntimeException {
 
   private static final long serialVersionUID = 1L;
 
-  private final String source;
-
   /**
    * Creates the exception.
    *
@@ -18,15 +16,5 @@ public final class FormatException extends RuntimeException {
    */
   public FormatException(String source, String problem) {
     super(source + ": " + problem);
-    this.source = source;
-  }
-
-  /**
-   * The file or other source the data came from.
-   *
-   * @return the source name
-   */
-  public String source() {
-    return source;
   }
 }

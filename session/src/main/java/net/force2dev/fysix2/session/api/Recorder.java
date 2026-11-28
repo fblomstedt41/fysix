@@ -20,7 +20,7 @@ public final class Recorder implements Match.InputListener {
   }
 
   @Override
-  public void stepping(TickInput input) {
+  public void stepped(TickInput input) {
     steps.add(input);
   }
 

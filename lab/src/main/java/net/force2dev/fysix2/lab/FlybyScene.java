@@ -26,32 +26,56 @@ final class FlybyScene implements Scene {
             "giant", CENTRE, CENTRE, Worlds.GIANT_RADIUS, Worlds.GIANT_GRAVITY, Worlds.GIANT_RANGE);
   }
 
-  /**
-   * Simulates the outgoing half of a pass: the probe starts at its closest point, moving straight
-   * up, at the speed an object has there after coming in from outside the range at {@code
-   * approachSpeed}. The field does not change, so the incoming half is the mirror image.
-   */
-  static Track outgoingHalf(TuningSet tuning, double approachSpeed) {
-    Simulation empty = Worlds.start(giant(), tuning);
-    double fallen = Worlds.potential(empty.view(), CENTRE, CENTRE, CLOSEST, Worlds.GIANT_RANGE);
-    double speedAtClosest = Math.sqrt(approachSpeed * approachSpeed + 2 * fallen);
-    Simulation sim =
-        Worlds.start(giant().probe("probe", CENTRE + CLOSEST, CENTRE, 0, speedAtClosest), tuning);
+  private static Track run(Simulation sim) {
     Track track = new Track();
-    for (int tick = 0; tick < 120 * 120 && !track.completed; tick++) {
+    boolean entered = false;
+    for (int tick = 0; tick < 120 * 240 && !track.completed; tick++) {
       FreeBodyState probe = sim.view().freeBody(0);
       BodyState body = sim.view().body(0);
       double speed = Math.hypot(probe.velocityX(), probe.velocityY());
-      track.samples.add(new Track.Sample(probe.x(), probe.y(), speed, body.x(), body.y()));
-      if (Math.hypot(probe.x() - body.x(), probe.y() - body.y()) > Worlds.GIANT_RANGE) {
+      Track.Sample sample = new Track.Sample(probe.x(), probe.y(), speed, body.x(), body.y());
+      track.samples.add(sample);
+      if (sample.distance() < Worlds.GIANT_RANGE) {
+        entered = true;
+      } else if (entered) {
         track.completed = true;
         track.exitSpeed = speed;
         track.exitDirectionDegrees =
             Math.toDegrees(Math.atan2(probe.velocityY(), probe.velocityX()));
-      } else {
-        track.collided |= Worlds.step(sim);
+        break;
       }
+      track.collided |= Worlds.step(sim);
     }
+    return track;
+  }
+
+  /**
+   * A whole pass that grazes the surface, with the energy chapter 21 counts with: the speed at the
+   * closest point is what an object has there after coming in at {@code approachSpeed} from far
+   * away, if the body pulled as far as that.
+   *
+   * <p>The way in is found by first simulating the way out from the closest point; the field does
+   * not change, so the way in is its mirror image. The whole pass is then simulated from there.
+   */
+  static Track pass(TuningSet tuning, double approachSpeed) {
+    double escapeSquared =
+        2 * Worlds.GIANT_GRAVITY * Worlds.GIANT_RADIUS * Worlds.GIANT_RADIUS / CLOSEST;
+    double speedAtClosest = Math.sqrt(approachSpeed * approachSpeed + escapeSquared);
+    Simulation outward =
+        Worlds.start(giant().probe("probe", CENTRE + CLOSEST, CENTRE, 0, speedAtClosest), tuning);
+    FreeBodyState out = outward.view().freeBody(0);
+    // One step outside the range, so that the pass begins where the body does not pull.
+    while (Math.hypot(out.x() - CENTRE, out.y() - CENTRE) <= Worlds.GIANT_RANGE + 20) {
+      Worlds.step(outward);
+      out = outward.view().freeBody(0);
+    }
+    Simulation whole =
+        Worlds.start(
+            giant()
+                .probe("probe", out.x(), 2 * CENTRE - out.y(), -out.velocityX(), out.velocityY()),
+            tuning);
+    Track track = run(whole);
+    track.entryDirectionDegrees = Math.toDegrees(Math.atan2(out.velocityY(), -out.velocityX()));
     return track;
   }
 
@@ -62,9 +86,8 @@ final class FlybyScene implements Scene {
     plot.circle("slungkropp", CENTRE, CENTRE, Worlds.GIANT_RADIUS);
     double[][] cases = {{250, 85}, {500, 40}};
     for (double[] c : cases) {
-      double approach = c[0];
-      Track track = outgoingHalf(tuning, approach);
-      String name = "Infart " + Measurement.number(approach) + " e/s";
+      Track track = pass(tuning, c[0]);
+      String name = "Infart " + Measurement.number(c[0]) + " e/s (kap. 21:s energi)";
       measurements.add(
           new Measurement(
               name + ": passagen fullföljd utan krock",
@@ -73,34 +96,51 @@ final class FlybyScene implements Scene {
               "1",
               Measurement.Kind.REQUIREMENT,
               track.clean()));
+      double entrySpeed = track.samples.get(0).speed();
+      double closest = Double.POSITIVE_INFINITY;
+      double fastest = 0;
+      for (Track.Sample sample : track.samples) {
+        closest = Math.min(closest, sample.distance());
+        fastest = Math.max(fastest, sample.speed());
+      }
       measurements.add(
-          Measurement.info(name + ": fart närmast ytan", track.samples.get(0).speed(), "e/s"));
+          Measurement.info(
+              name + ": fart vid räckviddens kant",
+              entrySpeed,
+              "e/s",
+              "fältet tar slut vid 4 000 e"));
+      measurements.add(Measurement.info(name + ": högsta fart", fastest, "e/s"));
+      measurements.add(
+          Measurement.info(
+              name + ": minsta avstånd till ytan",
+              closest - Worlds.GIANT_RADIUS,
+              "e",
+              "sondens radie är 3"));
       measurements.add(
           Measurement.near(
-              name + ": fart ut ur räckvidden",
-              track.exitSpeed,
+              name + ": fart ut jämfört med fart in",
+              track.exitSpeed - entrySpeed,
               "e/s",
-              approach,
+              0,
               1.0,
               "FX_R04.13"));
-      // The probe starts straight up (90 degrees); the whole pass turns twice what this half does.
-      double turn = 2 * (track.exitDirectionDegrees - 90);
+      double turn = Math.abs(track.exitDirectionDegrees - track.entryDirectionDegrees);
+      turn = turn > 180 ? 360 - turn : turn;
       measurements.add(Measurement.guide(name + ": sväng", turn, "grader", c[1], 0.2, "kap. 21"));
       List<double[]> path = new ArrayList<>();
-      for (int i = track.samples.size() - 1; i >= 0; i -= 4) {
-        path.add(new double[] {track.samples.get(i).x(), 2 * CENTRE - track.samples.get(i).y()});
-      }
       for (int i = 0; i < track.samples.size(); i += 4) {
         path.add(new double[] {track.samples.get(i).x(), track.samples.get(i).y()});
       }
-      plot.line(name, path);
+      plot.line("infart " + Measurement.number(c[0]) + " e/s", path);
     }
     return new SceneResult(
         "passage",
         "Passage förbi en stillastående kropp",
         "En sond passerar tätt över ytan på slungkroppen i kapitel 21 (radie 500, ytgravitation 250,"
-            + " räckvidd 4 000). Farten ut ska vara densamma som farten in, eftersom kroppen står"
-            + " still. Svängen jämförs med kapitel 21, som räknade med oändlig räckvidd.",
+            + " räckvidd 4 000). Kapitel 21 räknar infarten som farten långt bort, om kroppen drog"
+            + " hur långt som helst; här har sonden samma energi, vilket ger en högre fart vid"
+            + " räckviddens kant. Farten ut ska vara densamma som farten in, eftersom kroppen står"
+            + " still.",
         measurements,
         List.of(plot));
   }

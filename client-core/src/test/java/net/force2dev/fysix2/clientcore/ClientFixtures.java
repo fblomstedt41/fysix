@@ -3,7 +3,7 @@ package net.force2dev.fysix2.clientcore;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.force2dev.fysix2.clientcore.api.ClientTuning;
+import net.force2dev.fysix2.clientcore.internal.ClientTuning;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -80,6 +80,40 @@ final class ClientFixtures {
   static void step(Simulation sim, int ticks, PlayerInput input) {
     for (int i = 0; i < ticks; i++) {
       sim.step(new TickInput(sim.tick(), List.of(input), List.of()), event -> {});
+    }
+  }
+
+  /** A logger that keeps what it is given. */
+  static final class Kept implements System.Logger {
+    final List<String> lines = new java.util.ArrayList<>();
+
+    @Override
+    public String getName() {
+      return "kept";
+    }
+
+    @Override
+    public boolean isLoggable(Level level) {
+      return true;
+    }
+
+    @Override
+    public void log(
+        Level level, java.util.ResourceBundle bundle, String message, Throwable thrown) {
+      lines.add(level + " " + message);
+    }
+
+    @Override
+    public void log(Level level, java.util.ResourceBundle bundle, String format, Object... params) {
+      lines.add(level + " " + format);
+    }
+
+    int count(String start) {
+      int n = 0;
+      for (String line : lines) {
+        n += line.startsWith(start) ? 1 : 0;
+      }
+      return n;
     }
   }
 }

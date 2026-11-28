@@ -1,5 +1,6 @@
-package net.force2dev.fysix2.clientcore.api;
+package net.force2dev.fysix2.clientcore.internal;
 
+import java.util.List;
 import net.force2dev.fysix2.format.api.TuningSet;
 
 /** The tuning values the client uses. The simulation never sees them. */
@@ -13,6 +14,23 @@ public final class ClientTuning {
   private double exhaustSpread;
   private double exhaustLife;
   private double exhaustGravityFactor;
+
+  /**
+   * The names of the values the client uses.
+   *
+   * @return the names
+   */
+  public static List<String> names() {
+    return List.of(
+        "camera.zoom",
+        "camera.lookAhead",
+        "camera.lookAheadLimit",
+        "exhaust.rate",
+        "exhaust.speed",
+        "exhaust.spread",
+        "exhaust.life",
+        "exhaust.gravityFactor");
+  }
 
   /**
    * Reads the client's values.

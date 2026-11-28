@@ -8,6 +8,7 @@ import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
  * Drives a simulation at its fixed pace of 120 steps per second, whatever the frame rate of the
@@ -27,11 +28,11 @@ public final class Match {
   public interface InputListener {
 
     /**
-     * Called before each step is taken.
+     * Called after each step the simulation has taken.
      *
      * @param input the input of the step
      */
-    void stepping(TickInput input);
+    void stepped(TickInput input);
   }
 
   private final Simulation simulation;
@@ -85,6 +86,9 @@ public final class Match {
    * @return the number of steps taken, 0 to {@link #MAX_STEPS_PER_ADVANCE}
    */
   public int advance(double seconds, EventSink events) {
+    if (!Double.isFinite(seconds)) {
+      throw new IllegalArgumentException("elapsed time must be a finite number: " + seconds);
+    }
     unspent += StrictMath.max(0, seconds);
     int steps = 0;
     while (unspent >= SimConstants.TICK_SECONDS && steps < MAX_STEPS_PER_ADVANCE) {
@@ -113,10 +117,11 @@ public final class Match {
     }
     TickInput input = new TickInput(tick, inputs, pending);
     pending.clear();
-    for (InputListener listener : listeners) {
-      listener.stepping(input);
-    }
     simulation.step(input, events);
+    // Only a step the simulation accepted is part of the match.
+    for (InputListener listener : listeners) {
+      listener.stepped(input);
+    }
   }
 
   /**
@@ -129,11 +134,29 @@ public final class Match {
   }
 
   /**
-   * The simulation being driven.
+   * The read-only view of the world being simulated.
    *
-   * @return the simulation
+   * @return the view
    */
-  public Simulation simulation() {
-    return simulation;
+  public WorldView view() {
+    return simulation.view();
+  }
+
+  /**
+   * The number of steps taken.
+   *
+   * @return the step counter of the simulation
+   */
+  public long tick() {
+    return simulation.tick();
+  }
+
+  /**
+   * The simulation's checksum of its state, for recordings and comparisons.
+   *
+   * @return the checksum
+   */
+  public long stateHash() {
+    return simulation.stateHash();
   }
 }

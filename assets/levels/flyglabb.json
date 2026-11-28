@@ -23,6 +23,6 @@
     { "id" : "sten", "x" : 2500, "y" : 4600, "velocityX" : -109.5, "velocityY" : 0, "radius" : 14, "mass" : 400 }
   ],
   "spawns" : [
-    { "x" : 1100, "y" : 4000, "headingDegrees" : 0 }
+    { "x" : 2500, "y" : 4306, "headingDegrees" : 90 }
   ]
 }

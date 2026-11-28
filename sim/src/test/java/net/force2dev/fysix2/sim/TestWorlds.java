@@ -113,6 +113,13 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a loose object of a given mass. */
+    public Builder free(
+        String id, double x, double y, double vx, double vy, double radius, double mass) {
+      free.add(new FreeBodyDef(id, x, y, vx, vy, radius, mass));
+      return this;
+    }
+
     /** Adds a start point. */
     public Builder spawn(double x, double y, double headingDegrees) {
       spawns.add(new SpawnDef(x, y, headingDegrees));

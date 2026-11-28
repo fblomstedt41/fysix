@@ -20,8 +20,17 @@ final class Mover {
   private static final int MAX_CONTACTS_PER_STEP = 6;
   private static final double OVERLAP_TOLERANCE = 1e-9;
 
-  /** Impacts slower than this are resting contact and are not reported. */
+  /** Impacts slower than this are never reported. */
   static final double REPORT_SPEED = 1.0;
+
+  /**
+   * An impact no faster than this many times the speed the object gained from forces during the
+   * step is the object lying against the surface, not hitting it: it does not bounce and is not
+   * reported.
+   */
+  private static final double RESTING_FACTOR = 2.0;
+
+  private static final int PUSH_OUT_PASSES = 4;
 
   private final Walls walls;
   private final Bodies bodies;
@@ -35,6 +44,9 @@ final class Mover {
   double vy;
 
   // The earliest contact found by the current search.
+  /** The speed the object gained from gravity and thrust in this step. */
+  private double forceSpeed;
+
   private double hitTime;
   private double hitNormalX;
   private double hitNormalY;
@@ -48,8 +60,15 @@ final class Mover {
     this.nearby = new int[walls.edgeCount];
   }
 
-  /** Moves the circle for one step, starting from and leaving the result in the fields. */
-  void move(double radius, ContactListener listener) {
+  /**
+   * Moves the circle for one step, starting from and leaving the result in the fields.
+   *
+   * @param radius the radius of the circle
+   * @param forceSpeed the speed gravity and thrust added to the velocity in this step
+   * @param listener is told of every real impact
+   */
+  void move(double radius, double forceSpeed, ContactListener listener) {
+    this.forceSpeed = forceSpeed;
     double remaining = SimConstants.TICK_SECONDS;
     double elapsed = 0;
     for (int contact = 0; contact <= MAX_CONTACTS_PER_STEP && remaining > 0; contact++) {
@@ -191,24 +210,45 @@ final class Mover {
     if (normalSpeed >= 0) {
       return;
     }
+    double impact = -normalSpeed;
+    boolean resting = impact <= RESTING_FACTOR * forceSpeed;
+    double bounceSpeed = resting ? 0 : restitution * impact;
+    // Friction takes from the speed along the surface in proportion to how hard the object is
+    // pressed against it: the change of its speed across the surface. A glancing blow or an object
+    // lying still loses little; it can never be turned around.
     double tangentX = rvx - normalSpeed * hitNormalX;
     double tangentY = rvy - normalSpeed * hitNormalY;
-    double keep = 1.0 - friction;
-    vx = surfaceVx + tangentX * keep - restitution * normalSpeed * hitNormalX;
-    vy = surfaceVy + tangentY * keep - restitution * normalSpeed * hitNormalY;
-    if (-normalSpeed >= REPORT_SPEED) {
-      listener.contact(
-          hitIsBody, hitIsBody ? hitIndex : walls.wallOf[hitIndex], x, y, -normalSpeed);
+    double tangentSpeed = StrictMath.sqrt(tangentX * tangentX + tangentY * tangentY);
+    double loss = StrictMath.min(tangentSpeed, friction * (impact + bounceSpeed));
+    double keep = tangentSpeed > 0 ? (tangentSpeed - loss) / tangentSpeed : 0;
+    vx = surfaceVx + tangentX * keep + bounceSpeed * hitNormalX;
+    vy = surfaceVy + tangentY * keep + bounceSpeed * hitNormalY;
+    if (!resting && impact >= REPORT_SPEED) {
+      listener.contact(hitIsBody, hitIsBody ? hitIndex : walls.wallOf[hitIndex], x, y, impact);
     }
   }
 
   /**
    * Moves the circle out of anything it still overlaps at the end of the step, bodies being where
    * they are at the next tick, and removes any velocity into the surface.
+   *
+   * <p>Walls are handled after bodies in every pass, so a wall always has the last word: an object
+   * caught between a moving body and a wall is never pushed into or through the wall. If it cannot
+   * slide out of the way it is left inside the body until the body has passed. What being crushed
+   * means for the object is decided by FX_R04.28 in wave W2.
    */
   private void pushOutOfOverlaps(double radius) {
-    for (int pass = 0; pass < 3; pass++) {
+    for (int pass = 0; pass < PUSH_OUT_PASSES; pass++) {
       boolean moved = false;
+      for (int b = 0; b < bodies.count; b++) {
+        moved |=
+            pushAwayFrom(
+                bodies.nextX[b],
+                bodies.nextY[b],
+                radius + bodies.defs[b].radius(),
+                bodies.vx[b],
+                bodies.vy[b]);
+      }
       int n = walls.query(x - radius, y - radius, x + radius, y + radius, nearby);
       for (int i = 0; i < n; i++) {
         int edge = nearby[i];
@@ -221,15 +261,6 @@ final class Mover {
         double u = ((x - walls.ax[edge]) * ex + (y - walls.ay[edge]) * ey) / lengthSquared;
         u = StrictMath.max(0, StrictMath.min(1, u));
         moved |= pushAwayFrom(walls.ax[edge] + ex * u, walls.ay[edge] + ey * u, radius, 0, 0);
-      }
-      for (int b = 0; b < bodies.count; b++) {
-        moved |=
-            pushAwayFrom(
-                bodies.nextX[b],
-                bodies.nextY[b],
-                radius + bodies.defs[b].radius(),
-                bodies.vx[b],
-                bodies.vy[b]);
       }
       if (!moved) {
         return;

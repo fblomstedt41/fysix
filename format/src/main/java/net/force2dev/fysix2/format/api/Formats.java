@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
 import net.force2dev.fysix2.format.internal.JsonCodec;
+import net.force2dev.fysix2.format.internal.Migration;
 
 /**
  * Reads and writes the game's data files.

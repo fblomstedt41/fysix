@@ -1,9 +1,10 @@
 package net.force2dev.fysix2.sim.internal;
 
+import java.util.List;
 import net.force2dev.fysix2.format.api.TuningSet;
 
 /** The tuning values the simulation uses, read once and updated by commands. */
-final class Tuning {
+public final class Tuning {
 
   double shipRadius;
   double shipThrustAccel;
@@ -33,10 +34,13 @@ final class Tuning {
     hardSpeedCap = set.value("speed.hardCap");
   }
 
-  /** Tells whether the simulation uses a value with this name. */
-  static boolean isSimulationValue(String name) {
-    return switch (name) {
-      case "ship.radius",
+  /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
+  private static final double MAX_GRAVITY_FACTOR = 2.0;
+
+  /** The names of the values the simulation uses, in a fixed order. */
+  static final List<String> NAMES =
+      List.of(
+          "ship.radius",
           "ship.thrustAccel",
           "ship.turnRate",
           "ship.turnRamp",
@@ -47,9 +51,58 @@ final class Tuning {
           "wall.friction",
           "body.restitution",
           "body.friction",
-          "speed.hardCap" ->
-          true;
-      default -> false;
+          "speed.hardCap");
+
+  /**
+   * The names of the values the simulation uses.
+   *
+   * @return the names, in a fixed order
+   */
+  public static List<String> names() {
+    return NAMES;
+  }
+
+  /** Tells whether the simulation uses a value with this name. */
+  static boolean isSimulationValue(String name) {
+    return NAMES.contains(name);
+  }
+
+  /**
+   * Says what is wrong with giving a value to a name, or null when nothing is: the name must be one
+   * the simulation uses, and the value one it has a meaning for.
+   */
+  static String problem(String name, double value) {
+    if (!isSimulationValue(name)) {
+      return "unknown tuning value '" + name + "'";
+    }
+    if (!Double.isFinite(value) || value < 0) {
+      return "tuning value '" + name + "' must be a number that is not negative: " + value;
+    }
+    if (name.startsWith("gravity.") && value > MAX_GRAVITY_FACTOR) {
+      return "tuning value '" + name + "' must be within 0 to 2 (FX_R04.06): " + value;
+    }
+    if ((name.equals("ship.radius") || name.equals("speed.hardCap")) && value == 0) {
+      return "tuning value '" + name + "' must be greater than zero";
+    }
+    return null;
+  }
+
+  /** Reads one value, in the unit of the data file. */
+  double get(String name) {
+    return switch (name) {
+      case "ship.radius" -> shipRadius;
+      case "ship.thrustAccel" -> shipThrustAccel;
+      case "ship.turnRate" -> StrictMath.toDegrees(shipTurnRate);
+      case "ship.turnRamp" -> shipTurnRamp;
+      case "ship.turnStop" -> shipTurnStop;
+      case "gravity.shipFactor" -> gravityShipFactor;
+      case "gravity.freeBodyFactor" -> gravityFreeBodyFactor;
+      case "wall.restitution" -> wallRestitution;
+      case "wall.friction" -> wallFriction;
+      case "body.restitution" -> bodyRestitution;
+      case "body.friction" -> bodyFriction;
+      case "speed.hardCap" -> hardSpeedCap;
+      default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
 

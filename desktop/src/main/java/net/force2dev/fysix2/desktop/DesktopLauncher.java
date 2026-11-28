@@ -5,6 +5,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.graphics.glutils.HdpiMode;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
+import java.nio.file.Path;
 
 /** Starts the game in a desktop window. */
 public final class DesktopLauncher {
@@ -25,7 +26,10 @@ public final class DesktopLauncher {
     config.setHdpiMode(HdpiMode.Pixels);
     config.useVsync(true);
     try {
-      new Lwjgl3Application(new FlightLab(), config);
+      // The Gradle task `run` says where flights are saved; started any other way, none are.
+      String flightDir = System.getProperty("fysix.flightDir");
+      FlightFiles flights = new FlightFiles(flightDir == null ? null : Path.of(flightDir));
+      new Lwjgl3Application(new FlightLab(flights), config);
     } catch (RuntimeException e) {
       // Most often there is no display to open a window on: the screen is asleep, or the program
       // was started without a desktop session.

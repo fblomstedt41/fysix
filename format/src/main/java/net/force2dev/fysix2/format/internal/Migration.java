@@ -1,4 +1,4 @@
-package net.force2dev.fysix2.format.api;
+package net.force2dev.fysix2.format.internal;
 
 import com.fasterxml.jackson.databind.JsonNode;
 

@@ -6,3 +6,10 @@ dependencies {
   api(project(":session"))
   testImplementation(project(":testkit"))
 }
+
+val assets = rootDir.resolve("assets")
+
+tasks.test {
+  inputs.dir(assets).withPathSensitivity(PathSensitivity.RELATIVE)
+  systemProperty("fysix.assets", assets.absolutePath)
+}
