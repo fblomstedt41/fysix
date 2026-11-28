@@ -38,9 +38,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
-| FX_R01.01 | Ska | pågår | – | – |
-| FX_R01.02 | Ska | pågår | – | – |
-| FX_R01.06 | Ska | pågår | – | – |
+| FX_R01.01 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
+| FX_R01.02 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
+| FX_R01.06 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
 | FX_R01.07 | Ska | pågår | `ControlsAndPanelTest.clientValuesAreChangedByNameAndOthersAreLeftForTheSimulation`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.aChangeInThePanelReachesTheSimulationAndTheDrawing`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `FormatsTest.tuningValuesAreLookedUpByNameAndAMissingNameIsAnError`, `SimApiContractTest.theSimulationNamesTheTuningValuesItUsesAndRefusesOthers` | – |
 | FX_R02.01 | Ska | klar | `ShipControlTest.turningReachesFullRateWithinATenthOfASecondAndStopsWithinAHalfTenth`, `ShipControlTest.rightIsClockwiseAndLeftIsCounterClockwise`, `ShipControlTest.pointThereSteeringTurnsTheShortWayAndSettlesOnTheAim` | – |
 | FX_R02.02 | Ska | klar | `ShipControlTest.thrustIsAddedToTheVelocityAndNeverReplacesIt` | – |
@@ -76,7 +76,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R14.07 | Ska | klar | `CameraAndSceneTest.everyExhaustParticleIsDrawnWithTheColourAndStrengthOfItsAge`, `ParticlesTest.exhaustGoesFromWhiteYellowOverRedToGreyAndFadesAway`, `ParticlesTest.aParticleIsGoneWhenItsLifeIsOver`, `FlightLabRenderTest.theExhaustTrailShowsBothFreshAndOldParticles`, `FlightLabRenderTest.aSecondOfThrustLiftsTheShipAndLeavesExhaustDownToThePlanet` | – |
 | FX_R14.09 | Ska | klar | `ControlsAndPanelTest.starsMoveAgainstTheCameraSlowerTheFartherAwayAndAreAlwaysTheSame`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
 | FX_R14.19 | Ska | pågår | `CameraAndSceneTest.theSceneIsDrawnBackToFrontWithTheShipLast`, `CameraAndSceneTest.thePaletteHasEightBaseColours`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
-| FX_R16.07 | Ska | pågår | – | – |
+| FX_R16.07 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
 | FX_R16.11 | Ska | klar | `ControlsAndPanelTest.thePanelListsEveryTuningValueAndChangesTheSelectedOne`, `ControlsAndPanelTest.aNotchIsFivePercentSoASmallValueCanBeTunedAndNeverReachesZero`, `ControlsAndPanelTest.aValueThatIsZeroCanBeRaisedAndPutBack`, `ControlsAndPanelTest.theReadoutShowsFrameRateStepTimeAndObjectCounts`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `FlightLabRenderTest.theLabScreenWithMeasurementsAndPanelMatchesItsReference`, `FlightLabRenderTest.measurementsAndTheTuningPanelAreDrawnOnTopOfTheLab` | – |
 | FX_R18.04 | Ska | klar | `ArchitectureTest.theSimulationIsBuiltOnNothingButJavaAndTheGamesOwnCode`, `ArchitectureTest.ownCodeRuleCatchesThePlantedViolation` | – |
 | FX_R18.05 | Ska | klar | `ArchitectureTest.simulationFormatAndSessionAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesEveryPlantedViolation`, `ArchitectureTest.seededRandomRuleCatchesEveryPlantedViolation`, `ArchitectureTest.iterationOrderRuleCatchesEveryPlantedViolation` | – |

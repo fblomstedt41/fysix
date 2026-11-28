@@ -40,7 +40,7 @@ Besluten står i `docs/adr/0010`, `0011`, `0012` och, efter granskningarna, `001
 
 Till samma besked hör två preciseringar till:
 
-- **FX_R04.18** (inget föremål passerar genom en vägg eller en fast kropp) står som klart, med ett undantag: ett föremål som kläms mellan en kropp i rörelse och en vägg, och inte kan glida undan, blir kvar inne i kroppen tills den passerat. Det trycks aldrig in i eller genom väggen. Vad klämning ska betyda för föremålet avgörs av FX_R04.28 i W2. I den medföljande banan kan det inte inträffa (månens väg går som närmast 718 e från en vägg).
+- **FX_R04.18** (inget föremål passerar genom en vägg eller en fast kropp) står som klart, med ett undantag: ett föremål som ligger an mot en vägg när en kropp i rörelse kommer emot det blir överkört: det ligger inne i kroppen tills den passerat (ungefär en och en halv sekund för månen), också när det hade fri väg längs väggen. Det trycks aldrig in i eller genom väggen. Vad klämning ska betyda för föremålet avgörs av FX_R04.28 i W2. I den medföljande banan kan det inte inträffa (månens väg går som närmast 718 e från en vägg).
 - Enheterna i kapitel 3: "1 e är en bildpunkt vid zoom 1,0" gäller på en skärm som är 720 bildpunkter hög; på andra skärmar ritas allt större eller mindre i samma mån (`docs/adr/0011`).
 
 **Större än vågen (18).** Kravet som helhet rymmer mer än W1 bygger. Den del som hör till W1 är byggd; resten kommer i den våg som anges. Statusen är `pågår`, och förslaget är att beställaren godkänner att resten följer med till den vågen.

@@ -415,3 +415,95 @@ Föremålet darrar inte längre: farten mot ytan är 0,000 e/s på en stillastå
 - Fönstret, tangenterna Z, X och F, och hur något ser ut eller känns.
 - `LabSession` och reprisen utöver att jag läst testnamnen.
 - Orsaken till B6 och till skillnaden mellan utsida och insida i B4 är lästa ur koden, inte bevisade steg för steg.
+
+---
+
+# Slutkontroll 2026-11-28, commit f04fd19
+
+Samma roll och regler. De två avsnitten ovanför är oförändrade. Kontrollen gäller de två bristerna från omgranskningen (B4 och B6) och det rättningarna kan ha rubbat. Jag har läst `git diff eaad823..f04fd19 -- sim` och `docs/adr/0014`, byggt om klasserna och kört om mina prov (Exp2, Exp3, Exp5–Exp9) plus två nya (Exp10, Exp11), alla utanför repot.
+
+**Utfall: 0 Hinder, 0 Brister. B4 och B6 är åtgärdade. En ny notering (N17).**
+
+**Grinden kan för min del gå vidare till provflygningen.**
+
+## B6: glidning tappar steg – åtgärdad
+
+*Ändringen:* `APPROACH_LIMIT = 1e-9` i `Mover.java` (rad 40, 152, 194).
+
+| Fall | eaad823 | f04fd19 |
+|---|---|---|
+| Glid på landbar planet från 60 e/s: steg utan förflyttning | 17 av 491 | 0 av 494 |
+| Samma: väg mot fart × tid | 114,1 mot 125,7 e | 126,7 mot 126,7 e |
+| Glid på landbar planet från 120 e/s | 35 av 1 217; 634,7 mot 690,1 e | 0 av 1 257; 723,0 mot 722,9 e |
+| Glid på slungkroppen från 200 e/s | 42 av 547; 411,0 mot 480,6 e | 0 av 557; 493,8 mot 493,7 e |
+| Stoppsträcka från 20 / 60 / 120 e/s mot räknat med friktion i proportion till trycket (13,1 / 127,0 / 724,3 e) | 11,5 / 114,1 / 634,7 e | 13,0 / 126,7 / 723,0 e |
+| Fritt föremål som glider på måne i bana från 60 e/s | hopp 0,96 e; 20 händelser, störst 18,7 e/s | hopp 0,0008 e; 0 händelser |
+| Skepp på "slungan", halv gas rakt ut, tre sidor | 28, 0 och 62 händelser | 0, 0 och 0; högsta höjd 0,0001 e |
+| Skepp på "slungan", full gas längs ytan, sex körningar | 29 händelser sammanlagt, störst 24 e/s | 2 sammanlagt (3,7 och 16,0 e/s), båda på samma sida |
+| Svag måne (30 e/s²), minut 2–6 | cirka 250 händelser i minuten | 0; höjd högst 0,0001 e |
+
+De två kvarvarande händelserna vid full gas längs månens yta kan vara riktiga stötar när skeppet lättar; jag har inte utrett dem.
+
+## B4: klämning mot vägg – åtgärdad vad gäller väggen
+
+*Ändringen:* `pushOutOfBody` (`Mover.java` rad 279) sveper utflyttningen mot väggarna.
+
+| Prov | eaad823 | f04fd19 |
+|---|---|---|
+| Radie 2, spalt 0,5 e, 120 e/s, mur 1 e på utsidan | 2 av 41 rakt igenom | 0 |
+| Radie 2, spalt 0,5 e, 120 e/s, mur 50 e på utsidan | 10 av 41 fast i muren | 0 |
+| Radie 6, spalt 7 e, 400 e/s, mur 1 e på insidan | 11 av 41 rakt igenom | 0 |
+| Radie 6, spalt 3 e, 400 e/s, mur 50 e på utsidan | 1 fast i muren | 0 |
+| Radie 0,5, spalt 0,2 e, 120 e/s, mur 1 e på insidan | 31 fast, 10 igenom | 0 |
+| Alla 16 uppställningar från omgranskningen | 6 med fel | 0 med fel |
+| Rutnät: radie 0,5 / 2 / 6 / 14; spalt 0,1 / 0,5 / 1,0 / 1,5 / 1,9 radier; 120 / 400 / 800 e/s; mur 1 / 50 e; utsida / insida; månens dragning 0 / 200. 480 uppställningar × 41 föremål | – | 0 föremål i eller genom muren; djupast i någon vägg 10⁻¹² e; inget NaN |
+| Slumpprov, 6 frön × 300 föremål × 120 s | inget i vägg | inget i vägg; ett klämt föremål 1,1 e inne i en måne i 4 steg |
+
+"I eller genom" är räknat strängt som förut: mittpunkten inne i muren i något steg, eller på ena sidan i ett steg och andra sidan i nästa, inom murens längd.
+
+## Nytt efter rättningarna
+
+**N17 (notering). Ett föremål som ligger an mot en vägg blir nu överkört av månen i stället för skjutet framför den.**
+*Var:* `pushOutOfBody`: när utflyttningen rakt ut från kroppen har någon del in mot väggen stannar den helt, också den del som går längs väggen (läst).
+*Vad:* Kört, måne 120 e/s utan egen dragning, föremål med radie 6 (behöver 12 e) mot en mur:
+
+| Spalt | Djupast inne i månen | eaad823 |
+|---|---|---|
+| 11 e | 1,00 e | – |
+| 9 e | 3,00 e | – |
+| 6 e | 6,00 e | – |
+| 3 e | 9,00 e | – |
+| 1 e | 11,00 e | 0,95 e |
+
+Djupet är precis det utrymme som saknas: föremålet ligger kvar vid väggen och månen går över det, ungefär 1,5 s per föremål. Förut pressades föremålet undan längs väggen. Med månens dragning 200 e/s² drogs föremålen i samma prov loss från väggen före passagen och blev inte överkörda (0 steg inne i månen). I en annan uppställning med samma mått och dragning blev de det (9,6 e), och likaså i 400 e/s (9,00 e). Medan ett föremål ligger inne i en måne utan dragning rapporteras ungefär en krockhändelse per steg.
+*Det som håller:* i fri rymd blir inget kvar inne i en kropp. I alla 480 uppställningar och sex slumpprov fanns inget steg där ett föremål låg inne i en kropp utan att samtidigt ligga mot en vägg.
+*Varför notering och inte brist:* 0014 skriver ut undantaget och för det till beställaren, och FX_R04.28 i W2 ska säga vad klämning betyder. Men 0014:s ord "det föremål som inte får plats" täcker mindre än det som händer: också ett föremål som hade fri väg längs väggen blir överkört. Det bör stå så när undantaget läggs fram. I den medföljande banan kan det inte hända (718 e till närmaste vägg).
+
+**Krypfart mot en yta: inget fel.** Kört i tio minuter mot en vägg och mot en kropp utan dragning: i 5·10⁻¹⁰ och 9·10⁻¹⁰ e/s (under gränsen) sjunker föremålet in högst 1,0·10⁻⁹ e, som är simuleringens tolerans, och stannar; i 2·10⁻⁹ e/s och fortare studsar det som vanligt utan inträngning.
+
+**N16 (kilen) är mildare.** Med 1° halv öppning visar skeppet nu högst 67 e/s (förut 94) och ger inga händelser de sista tio sekunderna (förut 486).
+
+## Det som prövades utan fynd förra gången håller
+
+| Kontroll | Kört nu |
+|---|---|
+| Stående skepp i startpunkten | 0 e och 0 händelser på en minut och på en timme |
+| Lyft och fall tillbaka, 0,5 s gas | topp 46,6 e; stötar 78,7 → 23,7 → 7,6 → 2,8 e/s; stilla efter 3,7 s (samma tal) |
+| Mjuklandning med motorbroms | en stöt på 2,3 e/s, sedan stilla |
+| Svag gas från vila på "hemma" | 0,38 står still, 0,39 lyfter |
+| Vila i 590 s på planet, slungkropp och måne i bana | 0 händelser; fart mot ytan 0,000 respektive 0,075 e/s; höjd −10⁻¹² e |
+| Skepp på "slungan" i två varv | 0 händelser, glider 0,00° |
+| Full gas 45° mot vägg i 10 s | 1 272,8 e/s |
+| Skepp som trycker rakt mot en vägg, 10 s | 2 händelser |
+| Bana runt "hemma"; bana i två timmar | 323–457 e; 599,544–600,457 e |
+| "jätten" | rakt ut från vila: 0,0002 e. Längs ytan: lättar efter 2,3–3,0 s |
+| Energi, 200 föremål utan motor i 300 s, två frön | största ökning 193 (e/s)², samma som förut |
+| Kilar 45°, 20°, 5° | ingen inträngning, inga händelser i slutet |
+
+**Samma summa två gånger:** `0x279e5d8e59fe0180` i båda körningarna av `./gradlew labb`; `matvarden.csv` skiljer sig bara på stegtiderna. Summan och alla mätvärden är också desamma som vid `eaad823`: de två rättningarna rör inte labbets flygningar. Labbets enda "avviker" är fortfarande andelen 0,50 vid 450 e/s, som är frågan till beställaren om fartaket.
+
+## Inte kontrollerat
+
+- Fönstret och hur något ser ut eller känns.
+- Annat än de två punkterna och det de kan ha rubbat; noteringarna N1, N2, N5–N7, N9, N12, N14 och N15 står kvar som i omgranskningen.
+- De två nya testerna för B6 och det nya för B4 har jag läst till namn och uppställning, inte kört med ändrad gräns.

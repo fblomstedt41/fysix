@@ -9,12 +9,14 @@ krav:
     vag: W1
     ursprung: FS-2007
     status: pågår
+    manuell: docs/waves/W1/grindrapport.md
   - id: FX_R01.02
     text: "Gravitation från kroppar i världen ska vara den mekanik som mest påverkar hur man flyger, och ska kunna utnyttjas för att vinna fart och ändra kurs."
     prio: Ska
     vag: W1
     ursprung: Önskemål
     status: pågår
+    manuell: docs/waves/W1/grindrapport.md
   - id: FX_R01.03
     text: "Allt som syns i spelvärlden och rör sig ska ha massa och hastighet och kunna påverka annat enligt kapitel 5."
     prio: Ska
@@ -39,6 +41,7 @@ krav:
     vag: W1
     ursprung: Önskemål
     status: pågår
+    manuell: docs/waves/W1/grindrapport.md
   - id: FX_R01.07
     text: "Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvecklingsläge medan spelet körs."
     prio: Ska
@@ -2067,6 +2070,7 @@ krav:
     vag: W1
     ursprung: Fysix
     status: pågår
+    manuell: docs/waves/W1/grindrapport.md
   - id: FX_R16.08
     text: "En kartvy ska visa hela banan med kroppar, banor, mål och den egna positionen."
     prio: Bör
