@@ -1,0 +1,54 @@
+package net.force2dev.fysix2.sim.api;
+
+/**
+ * The controls of one player for one simulation step.
+ *
+ * <p>Humans, bots, replays and remote players all reach the simulation as this record, so a bot
+ * cannot do anything a player cannot (FX_R12.01).
+ *
+ * @param turn rotation command from -1 (full left) to +1 (full right)
+ * @param thrust throttle from 0 (off) to 1 (full)
+ * @param buttons bit set of held action buttons, see the {@code BUTTON_} constants
+ * @param aimAngle desired heading in radians for "point there" steering, or {@link Float#NaN} when
+ *     the player steers with {@code turn}
+ */
+public record PlayerInput(float turn, float thrust, int buttons, float aimAngle) {
+
+  /** Primary weapon. */
+  public static final int BUTTON_FIRE = 1;
+
+  /** Secondary weapon. */
+  public static final int BUTTON_SECONDARY = 1 << 1;
+
+  /** Ability: brake, afterburner or jump, depending on the loadout. */
+  public static final int BUTTON_ABILITY = 1 << 2;
+
+  /** Tether or tractor beam. */
+  public static final int BUTTON_TETHER = 1 << 3;
+
+  /** No controls touched. */
+  public static final PlayerInput NONE = new PlayerInput(0f, 0f, 0, Float.NaN);
+
+  /** Rejects values outside the documented ranges, so bad input fails at the boundary. */
+  public PlayerInput {
+    if (!(turn >= -1f && turn <= 1f)) {
+      throw new IllegalArgumentException("turn must be within [-1, 1]: " + turn);
+    }
+    if (!(thrust >= 0f && thrust <= 1f)) {
+      throw new IllegalArgumentException("thrust must be within [0, 1]: " + thrust);
+    }
+    if (Float.isInfinite(aimAngle)) {
+      throw new IllegalArgumentException("aimAngle must be finite or NaN");
+    }
+  }
+
+  /**
+   * Tells whether a button is held.
+   *
+   * @param button one of the {@code BUTTON_} constants
+   * @return true when the bit is set
+   */
+  public boolean isHeld(int button) {
+    return (buttons & button) != 0;
+  }
+}

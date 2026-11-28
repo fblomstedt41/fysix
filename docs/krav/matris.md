@@ -1,0 +1,487 @@
+# Kravmatris
+
+Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märkning. Ändra inte för hand.
+
+## Läget per våg
+
+| Våg | Krav | Klara | Med test | Strukna |
+|---|---|---|---|---|
+| W0 | 11 | 7 | 3 | 0 |
+| W1 | 55 | 0 | 5 | 0 |
+| W2 | 18 | 0 | 0 | 0 |
+| W3 | 58 | 0 | 1 | 0 |
+| W4 | 30 | 0 | 1 | 0 |
+| W5 | 50 | 0 | 0 | 0 |
+| W6 | 15 | 0 | 0 | 0 |
+| W7 | 80 | 0 | 0 | 0 |
+| W8 | 40 | 0 | 0 | 0 |
+| W9 | 24 | 0 | 0 | 0 |
+| W10 | 22 | 0 | 0 | 0 |
+| Senare | 4 | 0 | 0 | 0 |
+
+## W0
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R18.01 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.02 | Ska | pågår | – | – |
+| FX_R18.03 | Ska | klar | `ArchitectureTest.pureModulesHaveNoPresentationCodeAndKeepInternalsPrivate`, `ArchitectureTest.internalPackageRuleCatchesAPlantedViolation`, `ArchitectureTest.presentationRuleCatchesAPlantedViolation` | – |
+| FX_R18.06 | Ska | klar | `RenderChainTest` | – |
+| FX_R18.11 | Ska | pågår | – | – |
+| FX_R18.12 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.13 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.18 | Bör | pågår | – | – |
+| FX_R18.21 | Ska | klar | `KravToolTest` | – |
+| FX_R18.22 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
+| FX_R18.25 | Ska | pågår | – | – |
+
+## W1
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R01.01 | Ska | planerad | – | – |
+| FX_R01.02 | Ska | planerad | – | – |
+| FX_R01.06 | Ska | planerad | – | – |
+| FX_R01.07 | Ska | planerad | – | – |
+| FX_R02.01 | Ska | planerad | – | – |
+| FX_R02.02 | Ska | planerad | – | – |
+| FX_R02.03 | Ska | planerad | – | – |
+| FX_R03.11 | Ska | planerad | – | – |
+| FX_R04.01 | Ska | planerad | `SimApiContractTest.simulationRunsAt120StepsPerSecond` | – |
+| FX_R04.02 | Ska | planerad | – | – |
+| FX_R04.03 | Ska | planerad | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.wallClockRuleCatchesAPlantedViolation` | – |
+| FX_R04.04 | Ska | planerad | – | – |
+| FX_R04.05 | Ska | planerad | – | – |
+| FX_R04.06 | Ska | planerad | – | – |
+| FX_R04.07 | Ska | planerad | – | – |
+| FX_R04.08 | Ska | planerad | – | – |
+| FX_R04.09 | Ska | planerad | – | – |
+| FX_R04.11 | Ska | planerad | – | – |
+| FX_R04.12 | Ska | planerad | – | – |
+| FX_R04.13 | Ska | planerad | – | – |
+| FX_R04.17 | Ska | planerad | – | – |
+| FX_R04.18 | Ska | planerad | – | – |
+| FX_R04.19 | Ska | planerad | – | – |
+| FX_R04.22 | Ska | planerad | – | – |
+| FX_R04.23 | Ska | planerad | – | – |
+| FX_R04.29 | Ska | planerad | – | – |
+| FX_R05.06 | Ska | planerad | – | – |
+| FX_R05.15 | Ska | planerad | – | – |
+| FX_R07.03.01 | Ska | planerad | – | – |
+| FX_R07.03.05 | Ska | planerad | – | – |
+| FX_R07.03.16 | Ska | planerad | – | – |
+| FX_R07.09 | Ska | planerad | – | – |
+| FX_R07.10 | Ska | planerad | – | – |
+| FX_R08.01 | Ska | planerad | – | – |
+| FX_R11.14 | Ska | planerad | `FormatVersionTest.currentAndOlderVersionsAreReadable`, `FormatVersionTest.newerAndInvalidVersionsAreRejected` | – |
+| FX_R14.07 | Ska | planerad | – | – |
+| FX_R14.09 | Ska | planerad | – | – |
+| FX_R14.19 | Ska | planerad | – | – |
+| FX_R16.07 | Ska | planerad | – | – |
+| FX_R16.11 | Ska | planerad | – | – |
+| FX_R18.04 | Ska | planerad | – | – |
+| FX_R18.05 | Ska | planerad | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesAPlantedViolation`, `ArchitectureTest.randomAndHashOrderRuleCatchesAPlantedViolation` | – |
+| FX_R18.07 | Ska | planerad | – | – |
+| FX_R18.08 | Ska | planerad | – | – |
+| FX_R18.09 | Ska | planerad | – | – |
+| FX_R18.10 | Ska | planerad | – | – |
+| FX_R18.16 | Ska | planerad | – | – |
+| FX_R18.19 | Ska | planerad | – | – |
+| FX_R18.20 | Ska | planerad | `SimApiContractTest.tickInputCannotChangeAfterItIsCreated` | – |
+| FX_R18.23 | Ska | planerad | – | – |
+| FX_R18.24 | Ska | planerad | – | – |
+| FX_R19.03 | Ska | planerad | – | – |
+| FX_R19.05 | Ska | planerad | – | – |
+| FX_R19.06 | Ska | planerad | – | – |
+| FX_R19.07 | Ska | planerad | – | – |
+
+## W2
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R02.11 | Ska | planerad | – | – |
+| FX_R02.15 | Bör | planerad | – | – |
+| FX_R04.14 | Bör | planerad | – | – |
+| FX_R04.15 | Ska | planerad | – | – |
+| FX_R04.21 | Ska | planerad | – | – |
+| FX_R04.26 | Ska | planerad | – | – |
+| FX_R04.27 | Ska | planerad | – | – |
+| FX_R04.28 | Ska | planerad | – | – |
+| FX_R08.02 | Ska | planerad | – | – |
+| FX_R08.03 | Ska | planerad | – | – |
+| FX_R08.05 | Ska | planerad | – | – |
+| FX_R08.06 | Bör | planerad | – | – |
+| FX_R08.08 | Ska | planerad | – | – |
+| FX_R08.09 | Ska | planerad | – | – |
+| FX_R08.10 | Ska | planerad | – | – |
+| FX_R09.13 | Ska | planerad | – | – |
+| FX_R16.02 | Ska | planerad | – | – |
+| FX_R16.03 | Ska | planerad | – | – |
+
+## W3
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R01.04 | Ska | planerad | – | – |
+| FX_R02.04 | Ska | planerad | – | – |
+| FX_R02.05 | Ska | planerad | – | – |
+| FX_R02.06 | Ska | planerad | – | – |
+| FX_R02.07 | Ska | planerad | – | – |
+| FX_R02.08 | Ska | planerad | – | – |
+| FX_R02.09 | Ska | planerad | – | – |
+| FX_R02.10 | Ska | planerad | – | – |
+| FX_R02.13 | Ska | planerad | – | – |
+| FX_R02.14 | Ska | planerad | – | – |
+| FX_R03.01 | Ska | planerad | – | – |
+| FX_R03.02 | Ska | planerad | – | – |
+| FX_R03.03 | Ska | planerad | – | – |
+| FX_R03.08 | Ska | planerad | – | – |
+| FX_R04.10 | Ska | planerad | – | – |
+| FX_R04.20 | Ska | planerad | – | – |
+| FX_R05.11 | Ska | planerad | – | – |
+| FX_R05.12 | Ska | planerad | – | – |
+| FX_R06.01 | Ska | planerad | – | – |
+| FX_R06.02 | Ska | planerad | – | – |
+| FX_R06.03 | Ska | planerad | – | – |
+| FX_R06.04.01 | Ska | planerad | – | – |
+| FX_R06.04.09 | Ska | planerad | – | – |
+| FX_R06.04.10 | Ska | planerad | – | – |
+| FX_R06.05 | Ska | planerad | – | – |
+| FX_R06.06 | Bör | planerad | – | – |
+| FX_R06.08 | Bör | planerad | – | – |
+| FX_R06.09 | Ska | planerad | – | – |
+| FX_R07.14 | Ska | planerad | – | – |
+| FX_R08.11 | Ska | planerad | – | – |
+| FX_R08.12 | Ska | planerad | – | – |
+| FX_R08.16 | Bör | planerad | – | – |
+| FX_R09.01.01 | Ska | planerad | – | – |
+| FX_R09.04 | Ska | planerad | – | – |
+| FX_R09.10 | Ska | planerad | – | – |
+| FX_R09.14 | Ska | planerad | – | – |
+| FX_R09.15 | Bör | planerad | – | – |
+| FX_R12.01 | Ska | planerad | `SimApiContractTest.playerInputRejectsValuesOutsideTheControlRanges`, `SimApiContractTest.playerInputReportsHeldButtons` | – |
+| FX_R12.10 | Ska | planerad | – | – |
+| FX_R12.13 | Ska | planerad | – | – |
+| FX_R13.01 | Ska | planerad | – | – |
+| FX_R13.02 | Ska | planerad | – | – |
+| FX_R13.03 | Bör | planerad | – | – |
+| FX_R15.01 | Ska | planerad | – | – |
+| FX_R15.02 | Ska | planerad | – | – |
+| FX_R15.03 | Ska | planerad | – | – |
+| FX_R15.07 | Ska | planerad | – | – |
+| FX_R15.08 | Ska | planerad | – | – |
+| FX_R15.09 | Ska | planerad | – | – |
+| FX_R15.10 | Bör | planerad | – | – |
+| FX_R15.11 | Ska | planerad | – | – |
+| FX_R15.12 | Ska | planerad | – | – |
+| FX_R16.01 | Ska | planerad | – | – |
+| FX_R16.04 | Ska | planerad | – | – |
+| FX_R16.05 | Ska | planerad | – | – |
+| FX_R16.06 | Ska | planerad | – | – |
+| FX_R16.14 | Bör | planerad | – | – |
+| FX_R16.15 | Bör | planerad | – | – |
+
+## W4
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R01.03 | Ska | planerad | – | – |
+| FX_R05.01 | Ska | planerad | – | – |
+| FX_R05.01.01 | Ska | planerad | – | – |
+| FX_R05.01.02 | Ska | planerad | – | – |
+| FX_R05.01.03 | Ska | planerad | – | – |
+| FX_R05.02 | Ska | planerad | – | – |
+| FX_R05.03 | Ska | planerad | – | – |
+| FX_R05.04 | Bör | planerad | – | – |
+| FX_R05.05 | Ska | planerad | – | – |
+| FX_R05.08 | Ska | planerad | – | – |
+| FX_R05.09 | Ska | planerad | – | – |
+| FX_R05.13 | Ska | planerad | – | – |
+| FX_R05.14 | Ska | planerad | – | – |
+| FX_R05.16 | Ska | planerad | – | – |
+| FX_R06.04.07 | Ska | planerad | – | – |
+| FX_R06.07 | Ska | planerad | – | – |
+| FX_R07.03.04 | Ska | planerad | – | – |
+| FX_R08.14 | Ska | planerad | – | – |
+| FX_R08.15 | Ska | planerad | – | – |
+| FX_R14.01 | Ska | planerad | – | – |
+| FX_R14.02 | Ska | planerad | – | – |
+| FX_R14.03 | Ska | planerad | – | – |
+| FX_R14.04 | Ska | planerad | `FrameContextTest.acceptsUpToEightShockwaveFronts` | – |
+| FX_R14.05 | Ska | planerad | – | – |
+| FX_R14.13 | Ska | planerad | – | – |
+| FX_R14.14 | Bör | planerad | – | – |
+| FX_R14.16 | Ska | planerad | – | – |
+| FX_R14.17 | Ska | planerad | – | – |
+| FX_R18.17 | Bör | planerad | – | – |
+| FX_R19.02 | Ska | planerad | – | – |
+
+## W5
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R01.05 | Ska | planerad | – | – |
+| FX_R01.08 | Bör | planerad | – | – |
+| FX_R02.12 | Ska | planerad | – | – |
+| FX_R03.05 | Bör | planerad | – | – |
+| FX_R03.06 | Ska | planerad | – | – |
+| FX_R03.07 | Ska | planerad | – | – |
+| FX_R03.09 | Ska | planerad | – | – |
+| FX_R03.15 | Ska | planerad | – | – |
+| FX_R04.16 | Ska | planerad | – | – |
+| FX_R07.01 | Ska | planerad | – | – |
+| FX_R07.02 | Ska | planerad | – | – |
+| FX_R07.03.03 | Ska | planerad | – | – |
+| FX_R07.03.08 | Ska | planerad | – | – |
+| FX_R07.03.09 | Ska | planerad | – | – |
+| FX_R07.03.10 | Ska | planerad | – | – |
+| FX_R07.04 | Ska | planerad | – | – |
+| FX_R07.05 | Ska | planerad | – | – |
+| FX_R07.06 | Ska | planerad | – | – |
+| FX_R07.08 | Ska | planerad | – | – |
+| FX_R08.07 | Ska | planerad | – | – |
+| FX_R09.01.02 | Ska | planerad | – | – |
+| FX_R09.02 | Ska | planerad | – | – |
+| FX_R09.03 | Ska | planerad | – | – |
+| FX_R09.05 | Ska | planerad | – | – |
+| FX_R09.11 | Ska | planerad | – | – |
+| FX_R11.01 | Ska | planerad | – | – |
+| FX_R11.02 | Ska | planerad | – | – |
+| FX_R11.03 | Ska | planerad | – | – |
+| FX_R11.04 | Ska | planerad | – | – |
+| FX_R11.05 | Ska | planerad | – | – |
+| FX_R11.06 | Ska | planerad | – | – |
+| FX_R11.07 | Ska | planerad | – | – |
+| FX_R11.08 | Ska | planerad | – | – |
+| FX_R11.09 | Ska | planerad | – | – |
+| FX_R11.10 | Bör | planerad | – | – |
+| FX_R11.12 | Ska | planerad | – | – |
+| FX_R11.15 | Ska | planerad | – | – |
+| FX_R11.17 | Ska | planerad | – | – |
+| FX_R11.24 | Ska | planerad | – | – |
+| FX_R11.25 | Bör | planerad | – | – |
+| FX_R11.26 | Ska | planerad | – | – |
+| FX_R11.27 | Ska | planerad | – | – |
+| FX_R13.04 | Ska | planerad | – | – |
+| FX_R13.09 | Ska | planerad | – | – |
+| FX_R16.09 | Ska | planerad | – | – |
+| FX_R18.14 | Ska | planerad | – | – |
+| FX_R18.15 | Bör | planerad | – | – |
+| FX_R19.04 | Bör | planerad | – | – |
+| FX_R19.09 | Ska | planerad | – | – |
+| FX_R19.10 | Ska | planerad | – | – |
+
+## W6
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R05.10 | Bör | planerad | – | – |
+| FX_R06.04.06 | Ska | planerad | – | – |
+| FX_R06.10 | Ska | planerad | – | – |
+| FX_R07.03.02 | Ska | planerad | – | – |
+| FX_R07.03.07 | Ska | planerad | – | – |
+| FX_R07.03.11 | Ska | planerad | – | – |
+| FX_R07.03.14 | Ska | planerad | – | – |
+| FX_R09.01.04 | Ska | planerad | – | – |
+| FX_R11.22 | Ska | planerad | – | – |
+| FX_R11.23 | Ska | planerad | – | – |
+| FX_R12.02 | Ska | planerad | – | – |
+| FX_R12.03 | Ska | planerad | – | – |
+| FX_R12.04 | Ska | planerad | – | – |
+| FX_R12.06 | Ska | planerad | – | – |
+| FX_R12.07 | Ska | planerad | – | – |
+
+## W7
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R01.09 | Ska | planerad | – | – |
+| FX_R01.11 | Ska | planerad | – | – |
+| FX_R02.16 | Ska | planerad | – | – |
+| FX_R04.24 | Bör | planerad | – | – |
+| FX_R06.04.08 | Ska | planerad | – | – |
+| FX_R07.03.06 | Ska | planerad | – | – |
+| FX_R07.03.12 | Ska | planerad | – | – |
+| FX_R07.13 | Ska | planerad | – | – |
+| FX_R07.15 | Ska | planerad | – | – |
+| FX_R08.13 | Bör | planerad | – | – |
+| FX_R09.01.03 | Ska | planerad | – | – |
+| FX_R09.16 | Ska | planerad | – | – |
+| FX_R10.01 | Ska | planerad | – | – |
+| FX_R10.02 | Ska | planerad | – | – |
+| FX_R10.02.01 | Ska | planerad | – | – |
+| FX_R10.02.02 | Ska | planerad | – | – |
+| FX_R10.02.03 | Ska | planerad | – | – |
+| FX_R10.02.04 | Ska | planerad | – | – |
+| FX_R10.02.05 | Ska | planerad | – | – |
+| FX_R10.02.06 | Ska | planerad | – | – |
+| FX_R10.02.07 | Ska | planerad | – | – |
+| FX_R10.02.08 | Ska | planerad | – | – |
+| FX_R10.02.09 | Ska | planerad | – | – |
+| FX_R10.03 | Ska | planerad | – | – |
+| FX_R10.04 | Ska | planerad | – | – |
+| FX_R10.04.01 | Ska | planerad | – | – |
+| FX_R10.04.02 | Ska | planerad | – | – |
+| FX_R10.04.03 | Ska | planerad | – | – |
+| FX_R10.04.04 | Ska | planerad | – | – |
+| FX_R10.04.05 | Ska | planerad | – | – |
+| FX_R10.04.06 | Ska | planerad | – | – |
+| FX_R10.04.07 | Ska | planerad | – | – |
+| FX_R10.04.08 | Ska | planerad | – | – |
+| FX_R10.04.09 | Ska | planerad | – | – |
+| FX_R10.04.10 | Ska | planerad | – | – |
+| FX_R10.04.11 | Ska | planerad | – | – |
+| FX_R10.04.12 | Ska | planerad | – | – |
+| FX_R10.04.13 | Ska | planerad | – | – |
+| FX_R10.04.14 | Ska | planerad | – | – |
+| FX_R10.04.15 | Ska | planerad | – | – |
+| FX_R10.04.16 | Ska | planerad | – | – |
+| FX_R10.04.17 | Ska | planerad | – | – |
+| FX_R10.04.18 | Ska | planerad | – | – |
+| FX_R10.04.19 | Ska | planerad | – | – |
+| FX_R10.04.20 | Ska | planerad | – | – |
+| FX_R10.04.21 | Ska | planerad | – | – |
+| FX_R10.04.22 | Ska | planerad | – | – |
+| FX_R10.04.23 | Ska | planerad | – | – |
+| FX_R10.04.24 | Ska | planerad | – | – |
+| FX_R10.04.25 | Ska | planerad | – | – |
+| FX_R10.04.26 | Ska | planerad | – | – |
+| FX_R10.04.27 | Ska | planerad | – | – |
+| FX_R10.04.28 | Ska | planerad | – | – |
+| FX_R10.04.29 | Ska | planerad | – | – |
+| FX_R10.04.30 | Ska | planerad | – | – |
+| FX_R10.04.31 | Ska | planerad | – | – |
+| FX_R10.04.32 | Ska | planerad | – | – |
+| FX_R10.04.33 | Ska | planerad | – | – |
+| FX_R10.04.34 | Ska | planerad | – | – |
+| FX_R10.04.35 | Ska | planerad | – | – |
+| FX_R10.04.36 | Ska | planerad | – | – |
+| FX_R10.04.37 | Ska | planerad | – | – |
+| FX_R10.05 | Ska | planerad | – | – |
+| FX_R10.06 | Ska | planerad | – | – |
+| FX_R10.07 | Bör | planerad | – | – |
+| FX_R10.08 | Ska | planerad | – | – |
+| FX_R10.09 | Ska | planerad | – | – |
+| FX_R10.10 | Bör | planerad | – | – |
+| FX_R10.11 | Ska | planerad | – | – |
+| FX_R10.12 | Ska | planerad | – | – |
+| FX_R10.13 | Ska | planerad | – | – |
+| FX_R10.14 | Ska | planerad | – | – |
+| FX_R11.11 | Ska | planerad | – | – |
+| FX_R11.16 | Bör | planerad | – | – |
+| FX_R11.19 | Bör | planerad | – | – |
+| FX_R11.21 | Ska | planerad | – | – |
+| FX_R11.28 | Bör | planerad | – | – |
+| FX_R13.05 | Bör | planerad | – | – |
+| FX_R13.06 | Bör | planerad | – | – |
+| FX_R16.08 | Bör | planerad | – | – |
+
+## W8
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R03.04 | Ska | planerad | – | – |
+| FX_R03.10 | Kan | planerad | – | – |
+| FX_R03.12 | Ska | planerad | – | – |
+| FX_R03.13 | Kan | planerad | – | – |
+| FX_R03.14 | Kan | planerad | – | – |
+| FX_R04.30 | Bör | planerad | – | – |
+| FX_R06.04 | Ska | planerad | – | – |
+| FX_R06.04.02 | Ska | planerad | – | – |
+| FX_R06.04.03 | Ska | planerad | – | – |
+| FX_R06.04.04 | Ska | planerad | – | – |
+| FX_R06.04.05 | Ska | planerad | – | – |
+| FX_R06.04.11 | Ska | planerad | – | – |
+| FX_R06.04.12 | Ska | planerad | – | – |
+| FX_R06.11 | Kan | planerad | – | – |
+| FX_R06.12 | Kan | planerad | – | – |
+| FX_R07.03 | Ska | planerad | – | – |
+| FX_R07.03.13 | Ska | planerad | – | – |
+| FX_R07.03.15 | Kan | planerad | – | – |
+| FX_R07.03.17 | Ska | planerad | – | – |
+| FX_R07.07 | Kan | planerad | – | – |
+| FX_R07.12 | Kan | planerad | – | – |
+| FX_R08.04 | Ska | planerad | – | – |
+| FX_R09.01 | Ska | planerad | – | – |
+| FX_R09.01.05 | Ska | planerad | – | – |
+| FX_R09.01.06 | Ska | planerad | – | – |
+| FX_R09.01.07 | Ska | planerad | – | – |
+| FX_R09.01.08 | Ska | planerad | – | – |
+| FX_R09.01.09 | Ska | planerad | – | – |
+| FX_R09.07 | Ska | planerad | – | – |
+| FX_R09.08 | Ska | planerad | – | – |
+| FX_R09.09 | Ska | planerad | – | – |
+| FX_R09.12 | Bör | planerad | – | – |
+| FX_R09.17 | Ska | planerad | – | – |
+| FX_R11.20 | Kan | planerad | – | – |
+| FX_R12.05 | Kan | planerad | – | – |
+| FX_R12.08 | Ska | planerad | – | – |
+| FX_R12.09 | Bör | planerad | – | – |
+| FX_R13.07 | Bör | planerad | – | – |
+| FX_R13.10 | Ska | planerad | – | – |
+| FX_R13.11 | Ska | planerad | – | – |
+
+## W9
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R04.25 | Bör | planerad | – | – |
+| FX_R05.07 | Bör | planerad | – | – |
+| FX_R07.03.18 | Bör | planerad | – | – |
+| FX_R07.11 | Bör | planerad | – | – |
+| FX_R08.17 | Kan | planerad | – | – |
+| FX_R09.06 | Bör | planerad | – | – |
+| FX_R11.13 | Bör | planerad | – | – |
+| FX_R11.18 | Bör | planerad | – | – |
+| FX_R13.12 | Bör | planerad | – | – |
+| FX_R14.06 | Bör | planerad | – | – |
+| FX_R14.08 | Ska | planerad | – | – |
+| FX_R14.10 | Bör | planerad | – | – |
+| FX_R14.11 | Kan | planerad | – | – |
+| FX_R14.12 | Bör | planerad | – | – |
+| FX_R14.15 | Bör | planerad | – | – |
+| FX_R14.18 | Kan | planerad | – | – |
+| FX_R14.20 | Ska | planerad | – | – |
+| FX_R15.04 | Bör | planerad | – | – |
+| FX_R15.05 | Bör | planerad | – | – |
+| FX_R15.06 | Bör | planerad | – | – |
+| FX_R16.10 | Bör | planerad | – | – |
+| FX_R16.13 | Kan | planerad | – | – |
+| FX_R19.01 | Ska | planerad | – | – |
+| FX_R19.08 | Ska | planerad | – | – |
+
+## W10
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R01.10 | Ska | planerad | – | – |
+| FX_R13.08 | Bör | planerad | – | – |
+| FX_R16.12 | Bör | planerad | – | – |
+| FX_R17.01 | Ska | planerad | – | – |
+| FX_R17.02 | Ska | planerad | – | – |
+| FX_R17.03 | Ska | planerad | – | – |
+| FX_R17.04 | Ska | planerad | – | – |
+| FX_R17.05 | Ska | planerad | – | – |
+| FX_R17.06 | Bör | planerad | – | – |
+| FX_R17.07 | Ska | planerad | – | – |
+| FX_R17.08 | Ska | planerad | – | – |
+| FX_R17.09 | Ska | planerad | – | – |
+| FX_R17.10 | Ska | planerad | – | – |
+| FX_R17.11 | Ska | planerad | – | – |
+| FX_R17.12 | Ska | planerad | – | – |
+| FX_R17.13 | Bör | planerad | – | – |
+| FX_R17.14 | Ska | planerad | – | – |
+| FX_R17.15 | Ska | planerad | – | – |
+| FX_R17.17 | Bör | planerad | – | – |
+| FX_R17.18 | Ska | planerad | – | – |
+| FX_R17.19 | Ska | planerad | – | – |
+| FX_R17.20 | Ska | planerad | – | – |
+
+## Senare
+
+| ID | Prio | Status | Tester | Mänsklig kontroll |
+|---|---|---|---|---|
+| FX_R10.15 | Kan | planerad | – | – |
+| FX_R12.11 | Kan | planerad | – | – |
+| FX_R12.12 | Kan | planerad | – | – |
+| FX_R17.16 | Kan | planerad | – | – |

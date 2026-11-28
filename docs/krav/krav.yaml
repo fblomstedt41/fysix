@@ -1,0 +1,2451 @@
+# Kravregister för nya Fysix. Källan för alla krav: ändra här och kör ./gradlew kravGenerate.
+# Fält: id, text, prio (Ska|Bör|Kan), vag (W0..W10|Senare), ursprung, status (planerad|pågår|klar|struken),
+# manuell (valfri: sökväg till noterad mänsklig kontroll).
+version: "0.2"
+krav:
+  - id: FX_R01.01
+    text: "Spelet ska vara ett 2D-spel där spelaren styr ett skepp med rotation och dragkraft under tröghet."
+    prio: Ska
+    vag: W1
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R01.02
+    text: "Gravitation från kroppar i världen ska vara den mekanik som mest påverkar hur man flyger, och ska kunna utnyttjas för att vinna fart och ändra kurs."
+    prio: Ska
+    vag: W1
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R01.03
+    text: "Allt som syns i spelvärlden och rör sig ska ha massa och hastighet och kunna påverka annat enligt kapitel 5."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R01.04
+    text: "Spelet ska kunna spelas av flera spelare vid samma dator."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R01.05
+    text: "Banor ska kunna byggas i en inbyggd editor utan programmering."
+    prio: Ska
+    vag: W5
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R01.06
+    text: "Där fysikalisk korrekthet och spelkänsla står mot varandra ska spelkänslan gå före. Simuleringen ska inte vara skalenlig."
+    prio: Ska
+    vag: W1
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R01.07
+    text: "Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvecklingsläge medan spelet körs."
+    prio: Ska
+    vag: W1
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R01.08
+    text: "Varje bana ska ge gravitationen en uttalad roll (slunga, skydd, hinder, resurs eller ingen), angiven i banans beskrivning."
+    prio: Bör
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R01.09
+    text: "Spelet ska kunna spelas ensam, mot datorstyrda skepp och i uppdrag."
+    prio: Ska
+    vag: W7
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R01.10
+    text: "Spelet ska kunna spelas över nätverk."
+    prio: Ska
+    vag: W10
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R01.11
+    text: "Uppdrag ska kunna byggas i den inbyggda editorn utan programmering."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R02.01
+    text: "Rotation ska styras direkt: vinkelhastigheten når skeppsklassens maxvärde inom 0,1 s och upphör inom 0,05 s när tangenten släpps. Ingen rotationströghet som förval."
+    prio: Ska
+    vag: W1
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R02.02
+    text: "Gas ska lägga en kraft i skeppets riktning som adderas till hastigheten. Hastigheten får aldrig skrivas över av styrningen."
+    prio: Ska
+    vag: W1
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R02.03
+    text: "Rotation och alla andra rörelser ska räknas per sekund i simuleringens tidssteg, aldrig per bildruta."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R02.04
+    text: "Handkontroll ska ge steglös gas, och ska kunna styra antingen med vänster/höger eller med \"peka dit\", där skeppet vrider sig mot spakens riktning med klassens maxfart."
+    prio: Ska
+    vag: W3
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R02.05
+    text: "Alla tangenter och knappar ska gå att ändra i inställningarna, per spelare."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R02.06
+    text: "Två spelare ska kunna dela ett tangentbord, och upp till fyra ska kunna spela lokalt med handkontroller."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R02.07
+    text: "Menyerna ska visa de tangenter som faktiskt gäller."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R02.08
+    text: "Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R02.09
+    text: "En bana ska kunna ange dödliga väggar, där all väggkontakt förstör skeppet."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R02.10
+    text: "Ett förstört skepp ska återuppstå efter 2 s vid sin bas eller senaste kontrollpunkt, med 2 s osårbarhet som bryts när spelaren skjuter."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R02.11
+    text: "Landning ska lyckas på plattor och fasta ytor när farten mot ytan är under gränsvärdet och skeppet lutar högst 20° från ytans normal. Hårdare landning ger studs och skada."
+    prio: Ska
+    vag: W2
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R02.12
+    text: "Ett landat skepp på en platta ska tankas, lagas och kunna byta utrustning."
+    prio: Ska
+    vag: W5
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R02.13
+    text: "Paus ska stoppa all speltid. Alla tidräknare i spelet ska gå på simuleringens tid, inte datorns klocka."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R02.14
+    text: "Paus, menyval och andra engångshandlingar ska utlösas en gång per tryck, oavsett hur länge tangenten hålls."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R02.15
+    text: "En flyghjälp ska kunna slås på: banprognos (krav FX_R04.21) och en \"vänd mot färdriktningen\"-tangent som vrider skeppet rakt bakåt mot hastigheten för bromsning."
+    prio: Bör
+    vag: W2
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R02.16
+    text: "Ett övningsuppdrag ska lära ut rotation, gas, broms, svävning, bana runt en planet och slunga, ett moment i taget."
+    prio: Ska
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R03.01
+    text: "Varje skepp ska ha egenskaperna massa, form, motorkraft, rotationsfart, skrov, sköld, energi, bränslekapacitet och vapenfästen, angivna i en datafil per klass."
+    prio: Ska
+    vag: W3
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R03.02
+    text: "Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last."
+    prio: Ska
+    vag: W3
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R03.03
+    text: "Skeppets storlek ska avgöra träffyta, kollisionsform, hur det syns på radarn och hur kameran ramar in det."
+    prio: Ska
+    vag: W3
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R03.04
+    text: "Spelet ska ha minst klasserna Scout, Fighter, Bomber och Defender som spelbara. Mellan två klasser ska acceleration eller rotationsfart skilja minst 25 %."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R03.05
+    text: "HUD ska visa aktuell massa och förhållandet mellan motorkraft och massa, så att spelaren ser varför skeppet känns tyngre."
+    prio: Bör
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R03.06
+    text: "Utrustning och ammunition ska väga, så att valet av last är en avvägning mot kvickhet."
+    prio: Ska
+    vag: W5
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R03.07
+    text: "Utrustning ska väljas före match och kunna bytas när skeppet står landat på en platta."
+    prio: Ska
+    vag: W5
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R03.08
+    text: "Skeppet ska ha resurserna skrov (lagas på platta), sköld (laddas själv efter en paus) och energi (laddas själv, driver sköld och energivapen)."
+    prio: Ska
+    vag: W3
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R03.09
+    text: "En bana ska kunna ange bränsle som obegränsat, rikligt eller knappt. Med knappt bränsle ska gravitationsslungan vara det billigaste sättet att få fart."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R03.10
+    text: "Plock i världen ska kunna ändra skeppets massa eller storlek tillfälligt (lättare, tyngre, mindre, större), med synlig förändring av skeppet."
+    prio: Kan
+    vag: W8
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R03.11
+    text: "Skeppens former ska vara polygoner i datafiler, ritade som linjegrafik."
+    prio: Ska
+    vag: W1
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R03.12
+    text: "Moderskepp ska bestå av delar (skrovsektioner, kanontorn, sköldgenerator, motor, kärna) med eget skrov, som kan förstöras var för sig."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R03.13
+    text: "Ett moderskepp ska kunna flygas av två spelare, en som styr och en som sköter vapnen."
+    prio: Kan
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R03.14
+    text: "Sidomotorer vars kraft inte går genom masscentrum ska kunna ge skeppet vridning som bieffekt."
+    prio: Kan
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R03.15
+    text: "Skeppet ska ha resursen bränsle, som förbrukas av gas och tankas på platta eller plockas upp."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R04.01
+    text: "Simuleringen ska gå med fast tidssteg, 120 steg per sekund, oberoende av bildfrekvensen, med högst 8 steg per ritad bildruta och utjämnad ritning mellan stegen."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R04.02
+    text: "Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten."
+    prio: Ska
+    vag: W1
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R04.03
+    text: "Simuleringen ska vara deterministisk: samma startläge och samma indata ska ge exakt samma förlopp i samma programversion på macOS, Windows och Linux. Den får inte läsa datorns klocka eller använda slump utan angivet frö."
+    prio: Ska
+    vag: W1
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R04.04
+    text: "Positioner ska lagras med dubbel precision, och världen ska kunna vara minst 100 000 e bred."
+    prio: Ska
+    vag: W1
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R04.05
+    text: "Varje gravitationskälla ska ha ytradie, ytgravitation, avtagande (0–3) och räckvidd, och dra enligt formeln ovan."
+    prio: Ska
+    vag: W1
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R04.06
+    text: "Gravitationens acceleration ska vara oberoende av det påverkade föremålets massa. Varje föremålstyp ska ha en gravitationsfaktor (0–2) som skalar dragningen."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R04.07
+    text: "Dragningen från en källa får aldrig överstiga dess ytgravitation. Källor utan fast yta ska ha en kärnradie där dragningen planar ut."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R04.08
+    text: "Dragningen ska tonas till noll över de sista 20 procenten av räckvidden. Den ska vara kontinuerlig och exakt noll vid räckviddens slut."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R04.09
+    text: "Dragningen från alla källor inom räckvidd ska läggas ihop."
+    prio: Ska
+    vag: W1
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R04.10
+    text: "En bana ska kunna ha en jämn gravitation i en fast riktning, för grottbanor i Gravity Force-stil."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R04.11
+    text: "Kroppar med fast yta ska gå att kollidera med, studsa mot och landa på."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R04.12
+    text: "Planeter och månar ska kunna gå i fasta banor runt en punkt eller en annan kropp, angivna med radie, omloppstid och startläge. Kroppens läge ska vara en ren funktion av speltiden."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R04.13
+    text: "En passage förbi en kropp i rörelse ska ändra skeppets fart i världen på det sätt som följer av kroppens rörelse. Ett test ska visa att en passage bakom en måne ökar farten."
+    prio: Ska
+    vag: W1
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R04.14
+    text: "Varje kropp ska kunna ha en slungbonus (0–50 %): en fartökning i färdriktningen när skeppet lämnar kroppens närzon, som är området inom två ytradier från ytan. Bonusen ska stå i proportion till den vinkel passagen svepte, högst 180°, ges högst en gång per passage, och kräva att skeppet kom in i minst halva kroppens flykthastighet. Förval 0 på landbara kroppar."
+    prio: Bör
+    vag: W2
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R04.15
+    text: "Skepp och andra föremål i nivå A ska ha ett mjukt fartak: när farten överstiger takfarten plus den lokala flykthastigheten ska ett motstånd föra farten tillbaka mot den gränsen med en tidskonstant på 3 s. Taket får inte minska farten under en passage förbi en kropp. Föremål i nivå B och C ska inte ha något mjukt tak. Ett hårt tak ska gälla alla föremål som säkerhetsgräns."
+    prio: Ska
+    vag: W2
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R04.16
+    text: "Motstånd i rymden ska vara noll som förval och kunna anges per bana och per zon, som ett värde per sekund."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R04.17
+    text: "Kollisionsformer ska vara cirkel, kapsel och konvex polygon. Väggar ska vara polygoner."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R04.18
+    text: "Inget föremål ska kunna passera genom en vägg eller en fast kropp, oavsett fart upp till det hårda taket och oavsett väggens tjocklek. Rörelsen ska testas längs hela sträckan i steget."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R04.19
+    text: "Vid kontakt ska föremålet först flyttas ut ur väggen längs dess normal och därefter få ny hastighet, med studs och friktion enligt väggens material. Ett föremål får aldrig vara kvar inne i en vägg efter ett steg."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R04.20
+    text: "Krockar mellan rörliga föremål ska lösas med rörelsemängd och massa, så att det tunga rubbas mindre än det lätta."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R04.21
+    text: "Simuleringen ska kunna räkna fram ett föremåls väntade bana under gravitation ett antal sekunder framåt, för banprognos på skärmen, i editorn och för datorstyrda skepp."
+    prio: Ska
+    vag: W2
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R04.22
+    text: "Sökningen efter möjliga krockar ska använda ett rutnät som också kontrollerar grannrutor."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R04.23
+    text: "Fria föremål (asteroider, last, skrot) ska kunna gå i bana. Ett test ska visa att en cirkelbana på två ytradiers avstånd håller sig inom 5 % i tio minuter."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R04.24
+    text: "En vajer ska kunna koppla ihop skepp och last, med längd, styvhet och brottgräns, så att lasten svänger och drar i skeppet."
+    prio: Bör
+    vag: W7
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R04.25
+    text: "Fria föremål ska kunna rotera och få vridning av krockar."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R04.26
+    text: "Krock, studs och landning mot en kropp i rörelse ska räknas mot ytans egen hastighet i kontaktpunkten."
+    prio: Ska
+    vag: W2
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R04.27
+    text: "Ett landat skepp ska sitta fast på kroppen och följa dess rörelse tills spelaren gasar. Ett test ska visa att ett skepp som står landat på en måne i bana i tio minuter varken tar skada eller rör sig mot ytan."
+    prio: Ska
+    vag: W2
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R04.28
+    text: "Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras."
+    prio: Ska
+    vag: W2
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R04.29
+    text: "Simuleringen ska använda en enda konvention för enheter och koordinater: längd i e, tid i sekunder, vinklar i radianer moturs från x-axeln, y-axeln uppåt. Konventionen ska vara dokumenterad."
+    prio: Ska
+    vag: W1
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R04.30
+    text: "Kroppar ska kunna ha en atmosfär: ett skal med motstånd som bromsar."
+    prio: Bör
+    vag: W8
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R05.01
+    text: "Föremål ska delas i nivåerna A, B och C enligt tabellen, med angivna högsta antal som ska klaras i 60 bildrutor per sekund."
+    prio: Ska
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R05.01.01
+    text: "Nivå A (skepp, last, asteroider, minor, skeppsdelar) ska klara 200 föremål samtidigt i 60 bildrutor per sekund."
+    prio: Ska
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R05.01.02
+    text: "Nivå B (skott, missiler, skrot, splitter) ska klara 2 000 föremål samtidigt i 60 bildrutor per sekund."
+    prio: Ska
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R05.01.03
+    text: "Nivå C (motorstoft, gnistor, rök, stjärnstoft) ska klara 20 000 föremål samtidigt i 60 bildrutor per sekund."
+    prio: Ska
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R05.02
+    text: "Alla tre nivåerna ska påverkas av gravitation (med sin gravitationsfaktor), tryckvågor och zoners motstånd."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R05.03
+    text: "Ett föremål i nivå B som träffar ett föremål i nivå A ska överföra sin rörelsemängd, utöver eventuell skada. Med startvärdena ska en kanonträff ändra en Fighters fart med minst 2 e/s."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R05.04
+    text: "Ett skepp som skjuter ska få en rekyl motsvarande skottets rörelsemängd."
+    prio: Bör
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R05.05
+    text: "Varje skepp som gasar ska ha en motorstråle: en kon bakom skeppet, med räckvidd och styrka i proportion till motorkraften, som trycker undan föremål i nivå A och B."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R05.06
+    text: "Motorstoftet ska födas med skeppets hastighet plus utblåsets, och därefter röra sig fritt under gravitation, tryckvågor och andra motorstrålar."
+    prio: Ska
+    vag: W1
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R05.07
+    text: "Partiklar ska studsa mot eller dö vid väggar och fasta kroppar, och virvla undan för kroppar som passerar."
+    prio: Bör
+    vag: W9
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R05.08
+    text: "En tryckvåg ska ge alla föremål den passerar en knuff utåt från centrum, i omvänd proportion till föremålets massa (kapitel 14)."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R05.09
+    text: "En explosion ska kasta ut splitter i nivå B med massa, som skadar och knuffar det som träffas."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R05.10
+    text: "Minor, bränslebehållare och andra explosiva föremål ska kunna utlösas av skada och tryckvågor, så att kedjereaktioner uppstår."
+    prio: Bör
+    vag: W6
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R05.11
+    text: "Skott ska röra sig i gravitationsfältet, så att de kröker runt kroppar och kan gå i bana tills livstiden tar slut."
+    prio: Ska
+    vag: W3
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R05.12
+    text: "Skepp som krockar ska studsa efter massa, och skadan ska bero på den inbördes rörelseenergin över en tröskel."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R05.13
+    text: "Asteroider och annan lös materia ska kunna flyttas med skott, motorstråle, tryckvåg och knuff, och kunna användas som vapen eller verktyg."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R05.14
+    text: "När antalet partiklar når taket ska de äldsta partiklarna tas bort först. Föremål i nivå A och B får aldrig tas bort av prestandaskäl."
+    prio: Ska
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R05.15
+    text: "Partiklar i nivå C får inte ändra tillståndet hos föremål i nivå A eller B."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R05.16
+    text: "När taket för antal föremål i nivå B är nått ska det äldsta skottet eller splittret upphöra i förtid när ett nytt skapas. När taket för nivå A är nått ska nya föremål från vapen och händelser nekas, och det ska loggas."
+    prio: Ska
+    vag: W4
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R06.01
+    text: "Skott ska födas med skeppets hastighet plus vapnets mynningsfart i nosens riktning."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R06.02
+    text: "Varje vapen ska i datafil ange mynningsfart, eldhastighet, skottets massa, skada, livstid, gravitationsfaktor, energi- eller ammunitionskostnad och högsta antal levande skott."
+    prio: Ska
+    vag: W3
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R06.03
+    text: "Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen)."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R06.04
+    text: "Vapnen och förmågorna i tabellen ska finnas, i de milstolpar som anges."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.04.01
+    text: "Kanon ska finnas: Snabba, lätta skott. Grundvapen."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.04.02
+    text: "Spridare ska finnas: Flera skott i solfjäder, kort räckvidd."
+    prio: Ska
+    vag: W8
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R06.04.03
+    text: "Raket ska finnas: Ostyrd, tung, exploderar med liten tryckvåg."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.04.04
+    text: "Målsökande missil ska finnas: Svänger mot målet med begränsad rotationsfart; faller i gravitation och kan luras runt en kropp."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.04.05
+    text: "Laser ska finnas: Träffar direkt, drar mycket energi, lång laddtid. Böjs inte av gravitation."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.04.06
+    text: "Mina ska finnas: Läggs ut, faller i gravitation eller ankras; utlöses av närhet."
+    prio: Ska
+    vag: W6
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.04.07
+    text: "Bomb ska finnas: Exploderar med stor tryckvåg som knuffar mer än den skadar."
+    prio: Ska
+    vag: W4
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R06.04.08
+    text: "Vajer ska finnas: Kopplar last eller annat skepp till det egna (krav FX_R04.24)."
+    prio: Ska
+    vag: W7
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R06.04.09
+    text: "Efterbrännare ska finnas: Kort stöt av dubbel motorkraft, drar bränsle."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.04.10
+    text: "Broms ska finnas: Motorkraft mot färdriktningen utan att vända skeppet."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R06.04.11
+    text: "Hopp ska finnas: Flyttar skeppet en kort sträcka i nosens riktning, lång laddtid."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.04.12
+    text: "Sköldstöt ska finnas: Tömmer skölden i en liten tryckvåg runt skeppet."
+    prio: Ska
+    vag: W8
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R06.05
+    text: "Skölden ska ta skada före skrovet och laddas om efter en paus utan skada. Påfyllnaden ska räknas med decimaler så att den fungerar vid alla tidssteg."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R06.06
+    text: "Skada ska bestå av vapnets grundskada plus ett tillägg efter rörelseenergin i träffen."
+    prio: Bör
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.07
+    text: "Ett skepp vars skrov når noll ska explodera med splitter och en tryckvåg vars styrka växer med skeppets massa."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R06.08
+    text: "Egna skott ska kunna träffa det egna skeppet efter 0,5 s. En bana ska kunna stänga av det, liksom skada mellan lagkamrater."
+    prio: Bör
+    vag: W3
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R06.09
+    text: "Varje träff, avlossat skott och förstört skepp ska bokföras på rätt spelare."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R06.10
+    text: "Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad."
+    prio: Ska
+    vag: W6
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.11
+    text: "Sköld i riktningar (fram, sidor, bak) som kan slås ut var för sig."
+    prio: Kan
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R06.12
+    text: "Ett läge där alla bara har laser och en träff förstör skeppet."
+    prio: Kan
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.01
+    text: "En bana ska ange storlek, kantbeteende, global gravitation, globalt motstånd, bränsleläge, tillåtna spellägen och gravitationens roll."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.02
+    text: "Banor ska kunna vara från en skärm stora upp till minst 100 000 e breda, och spelas på samma sätt oavsett storlek."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03
+    text: "Föremålen i tabellen ska finnas, i de milstolpar som anges."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.01
+    text: "Föremålet planet, måne ska finnas: gravitationskälla med fast yta. Egenskaper: radie, ytgravitation, avtagande, räckvidd, bana, slungbonus, atmosfär."
+    prio: Ska
+    vag: W1
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.02
+    text: "Föremålet stjärna ska finnas: stark källa med dödlig yta, lyser. Egenskaper: som planet, plus skada vid närhet."
+    prio: Ska
+    vag: W6
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.03
+    text: "Föremålet gravitationspunkt ska finnas: källa utan kropp; dragande eller stötande. Egenskaper: kärnradie, styrka (även negativ), räckvidd."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.04
+    text: "Föremålet asteroid ska finnas: fri kropp som kan knuffas och gå i bana. Egenskaper: massa, form, skrov, starthastighet."
+    prio: Ska
+    vag: W4
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.05
+    text: "Föremålet vägg ska finnas: fast polygon. Egenskaper: material: studs, friktion, skada, förstörbar."
+    prio: Ska
+    vag: W1
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.06
+    text: "Föremålet dörr, sluss ska finnas: vägg som öppnas och stängs av händelser. Egenskaper: tillstånd, fart."
+    prio: Ska
+    vag: W7
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.07
+    text: "Föremålet kanontorn ska finnas: fast vapen som siktar själv. Egenskaper: vapen, synfält, lag."
+    prio: Ska
+    vag: W6
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.08
+    text: "Föremålet platta, station ska finnas: landningsplats: tanka, laga, byta utrustning, kontrollpunkt. Egenskaper: ägare (lag eller alla), tjänster."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.09
+    text: "Föremålet zon ska finnas: område med egna regler. Egenskaper: gravitation, motstånd, ström, skada, eldförbud, utlösare."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.10
+    text: "Föremålet port ska finnas: passage som räknas. Egenskaper: nummer, riktning, bredd."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.11
+    text: "Föremålet plock ska finnas: föremål som tas upp vid beröring. Egenskaper: bränsle, energi, vapen, massa- eller storleksändring."
+    prio: Ska
+    vag: W6
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.12
+    text: "Föremålet last ska finnas: kropp som bärs med vajer. Egenskaper: massa, skörhet."
+    prio: Ska
+    vag: W7
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.13
+    text: "Föremålet flagga, boll, kristall ska finnas: spelföremål för lägena i kapitel 9. Egenskaper: massa, hemmabas."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.14
+    text: "Föremålet explosiv behållare ska finnas: sprängs av skada eller tryckvåg. Egenskaper: styrka."
+    prio: Ska
+    vag: W6
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.15
+    text: "Föremålet maskhål ska finnas: par som flyttar föremål med bibehållen hastighet. Egenskaper: par, radie."
+    prio: Kan
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.16
+    text: "Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning."
+    prio: Ska
+    vag: W1
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.17
+    text: "Föremålet moderskepp ska finnas: stort skepp i delar. Egenskaper: delar, vapen, beteende."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.03.18
+    text: "Föremålet dekor ska finnas: bakgrund och förgrund utan fysik. Egenskaper: lager, parallax."
+    prio: Bör
+    vag: W9
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.04
+    text: "Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma."
+    prio: Ska
+    vag: W5
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R07.05
+    text: "Banans kant ska kunna vara vägg, runtgång (ut på ena sidan, in på andra) eller mjuk gräns, där en växande kraft och en varning för skeppet tillbaka."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R07.06
+    text: "Väggar ska ha material som anger studs, friktion och skada."
+    prio: Ska
+    vag: W5
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R07.07
+    text: "Förstörbar terräng: väggar som nöts bort av skott, explosioner och skepp."
+    prio: Kan
+    vag: W8
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R07.08
+    text: "Plattor ska kunna tillhöra ett lag eller vara öppna för alla."
+    prio: Ska
+    vag: W5
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R07.09
+    text: "Startpunkter ska kontrolleras när banan laddas: en startpunkt inne i en vägg eller kropp, eller där dragningen överstiger Fighterns acceleration, ska ge ett fel och inte en ospelbar bana."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R07.10
+    text: "Om en banfil saknas eller är trasig ska spelet visa filens namn och felet och gå tillbaka till menyn. Ingen tyst reservbana."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R07.11
+    text: "Dekor i bakgrund och förgrund ska kunna läggas i lager som rör sig olika fort mot kameran."
+    prio: Bör
+    vag: W9
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R07.12
+    text: "Stora skepp ska kunna ha en egen svag gravitation."
+    prio: Kan
+    vag: W8
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R07.13
+    text: "Föremål som ett läge eller uppdrag behöver (flagga, boll, last, uppdragsföremål) ska återställas till sin utgångsplats när de förstörs eller lämnar banan."
+    prio: Ska
+    vag: W7
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R07.14
+    text: "Är en startpunkt upptagen när ett skepp ska återuppstå ska nästa lediga startpunkt för laget användas; finns ingen ska det som står i vägen knuffas undan."
+    prio: Ska
+    vag: W3
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R07.15
+    text: "Föremål ska kunna ha egenskaperna ankrad (kan inte knuffas) och återställs (flyttas tillbaka enligt FX_R07.13)."
+    prio: Ska
+    vag: W7
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R08.01
+    text: "Kameran ska följa det egna skeppet och förskjutas i färdriktningen i proportion till farten."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R08.02
+    text: "Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal."
+    prio: Ska
+    vag: W2
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R08.03
+    text: "När skeppet är närmare en stor kropps yta än tre ytradier, eller dragningen från den överstiger ett tröskelvärde, ska kameran zooma ut så att både skeppet och kroppen syns."
+    prio: Ska
+    vag: W2
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R08.04
+    text: "När ett fiendeskepp som är minst fem gånger längre än det egna är inom stridsavstånd ska kameran zooma ut så att hela det skeppet syns."
+    prio: Ska
+    vag: W8
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R08.05
+    text: "Utan stora föremål i närheten ska kameran zooma in när närmaste vägg är nära, och ut i öppen rymd."
+    prio: Ska
+    vag: W2
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R08.06
+    text: "Kameran ska zooma ut med ökande fart."
+    prio: Bör
+    vag: W2
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R08.07
+    text: "Varje bana ska ange minsta och största zoom. Kan en kropp inte rymmas inom minsta zoom ska kameran visa så mycket som går och radarn resten."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R08.08
+    text: "Zoomen ska ändras utan översläng: en utzoomning ska vara klar inom 0,5 s och en inzoomning inom 2 s."
+    prio: Ska
+    vag: W2
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R08.09
+    text: "Gränserna för när ett föremål börjar och slutar räknas ska skilja minst 20 %, så att kameran inte pendlar. Ett test ska visa att zoomen inte byter riktning mer än en gång när skeppet ligger still på en gräns."
+    prio: Ska
+    vag: W2
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R08.10
+    text: "När det egna skeppet är mindre än 12 bildpunkter på skärmen ska en ring med riktningspil ritas runt det. Skeppet ska aldrig ritas mindre än 6 bildpunkter."
+    prio: Ska
+    vag: W2
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R08.11
+    text: "Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R08.12
+    text: "Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R08.13
+    text: "Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den."
+    prio: Bör
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R08.14
+    text: "En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende."
+    prio: Ska
+    vag: W4
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R08.15
+    text: "Skärmskak ska läggas på kameran som en förskjutning som avtar i tiden, och skalas med en inställning från 0 till 100 %."
+    prio: Ska
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R08.16
+    text: "Medan spelaren skjuter ska zoomen ändras högst hälften så fort som annars."
+    prio: Bör
+    vag: W3
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R08.17
+    text: "Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra."
+    prio: Kan
+    vag: W9
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.01
+    text: "Lägena i tabellen ska finnas, i de milstolpar som anges."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.01.01
+    text: "Läget Duell ska finnas (2–4 lokalt): sista skepp kvar; var och en har ett antal liv."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R09.01.02
+    text: "Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.01.03
+    text: "Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10)."
+    prio: Ska
+    vag: W7
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.01.04
+    text: "Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall."
+    prio: Ska
+    vag: W6
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R09.01.05
+    text: "Läget Strid ska finnas (2–16, alla mot alla eller lag): flest poäng när tiden är ute, eller först till ett antal."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.01.06
+    text: "Läget Erövra flaggan ska finnas (Två lag): hämta motståndarens flagga och ta hem den medan den egna står kvar."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.01.07
+    text: "Läget Samlarkamp ska finnas (2–8, ensam eller lag): flest kristaller hemburna till basen; den som bär är tyngre."
+    prio: Ska
+    vag: W8
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R09.01.08
+    text: "Läget Boll ska finnas (Två lag): dra en tung boll i vajer till motståndarens mål."
+    prio: Ska
+    vag: W8
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R09.01.09
+    text: "Läget Håll zonen ska finnas (2–8): poäng för varje sekund i en zon, till exempel en bana runt en måne."
+    prio: Ska
+    vag: W8
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R09.02
+    text: "Banan ska ange vilka lägen den stöder, och spelet ska bara erbjuda dem."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.03
+    text: "Alla lägen ska kunna ha tidsgräns."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.04
+    text: "I Duell ska antalet liv gå att ställa in per spelare, som handikapp."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R09.05
+    text: "I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas."
+    prio: Ska
+    vag: W5
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R09.06
+    text: "I Lopp ska en skugga av det egna bästa varvet kunna visas."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R09.07
+    text: "I Erövra flaggan ska ett lag få poäng när motståndarens flagga förs till den egna basen medan den egna flaggan står där. En tappad flagga ska ligga kvar som ett föremål i världen tills den tas eller återförs."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.08
+    text: "Flaggor, kristaller och bollar ska vara föremål i nivå A med massa, så att de faller i gravitation, kan knuffas och gör bäraren tyngre."
+    prio: Ska
+    vag: W8
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R09.09
+    text: "Lediga platser i flerspelarlägen ska kunna fyllas med datorstyrda skepp."
+    prio: Ska
+    vag: W8
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R09.10
+    text: "Regler för en match (liv, tid, vapen, skada, gravitation, bränsle) ska sparas som namngivna regeluppsättningar, med en standard per läge."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R09.11
+    text: "Spelet ska levereras med minst 5 duellbanor, varav minst 2 grottbanor med jämn gravitation, och minst 5 loppbanor. Alla ska gå att öppna i editorn."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R09.12
+    text: "Uppdrag ska kunna spelas av 2–4 spelare tillsammans."
+    prio: Bör
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R09.13
+    text: "Läget Sandlåda ska finnas: fri flygning utan mål, där spelaren kan ställa ut föremål och utlösa explosioner medan spelet pågår."
+    prio: Ska
+    vag: W2
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R09.14
+    text: "Regeluppsättningarna Modern (banprognos, förlåtande väggar, automatisk zoom, slungbonus enligt banan) och Klassisk (dödliga väggar, fast skala, ingen banprognos, ingen slungbonus, inget mjukt fartak) ska medfölja."
+    prio: Ska
+    vag: W3
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R09.15
+    text: "Regeluppsättningen ska kunna ange spelhastighet från 50 till 150 %."
+    prio: Bör
+    vag: W3
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R09.16
+    text: "Spelet ska levereras med ett övningsuppdrag och en kampanj på minst 10 uppdrag, byggda i den egna editorn."
+    prio: Ska
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R09.17
+    text: "Spelet ska levereras med minst 3 banor för varje lagläge."
+    prio: Ska
+    vag: W8
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R10.01
+    text: "Ett uppdrag ska bestå av en bana, en lista av mål, en lista av händelser, startutrustning och texter, lagrat i banfilen."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02
+    text: "Måltyperna i tabellen ska finnas, var och en med sina inställningar."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02.01
+    text: "Måltypen Nå plats ska finnas: uppfyllt när skeppet är i en zon eller har passerat en port. Inställningar: zon, minsta eller högsta fart, måste landa."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02.02
+    text: "Måltypen Förstör ska finnas: uppfyllt när angivna föremål är förstörda. Inställningar: vilka, antal av en grupp."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02.03
+    text: "Måltypen Skydda ska finnas: uppfyllt när angivet föremål finns kvar när uppdraget slutar. Inställningar: vilket, lägsta skrov."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02.04
+    text: "Måltypen Leverera ska finnas: uppfyllt när en last har lämnats i en zon. Inställningar: last, zon, högsta skada."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02.05
+    text: "Måltypen Samla ska finnas: uppfyllt när ett antal plock har tagits eller burits hem. Inställningar: antal, bas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02.06
+    text: "Måltypen Överlev ska finnas: uppfyllt när en tid har gått. Inställningar: tid."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02.07
+    text: "Måltypen Håll ska finnas: uppfyllt när skeppet har varit i en zon en sammanlagd tid. Inställningar: zon, tid."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02.08
+    text: "Måltypen Flygkonst ska finnas: uppfyllt när en fart, en bana eller en slunga har uppnåtts. Inställningar: minsta fart, antal varv runt en kropp, slunga förbi en viss kropp."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.02.09
+    text: "Måltypen Osedd ska finnas: uppfyllt när ingen vakt har upptäckt skeppet. Inställningar: vilka vakter."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.03
+    text: "Ett uppdrag ska vara vunnet när alla obligatoriska mål är uppfyllda, och förlorat när ett obligatoriskt mål misslyckas eller spelaren saknar liv."
+    prio: Ska
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R10.04
+    text: "Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.01
+    text: "Utlösaren »uppdraget börjar« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.02
+    text: "Utlösaren »en tid har gått« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.03
+    text: "Utlösaren »ett föremål går in i eller ut ur en zon« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.04
+    text: "Utlösaren »ett föremål förstörs« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.05
+    text: "Utlösaren »ett föremåls skrov går under en gräns« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.06
+    text: "Utlösaren »en last lämnas« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.07
+    text: "Utlösaren »ett plock tas« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.08
+    text: "Utlösaren »en räknare når ett värde« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.09
+    text: "Utlösaren »ett mål uppfylls eller misslyckas« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.10
+    text: "Utlösaren »spelaren landar« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.11
+    text: "Utlösaren »spelaren förstörs« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.12
+    text: "Utlösaren »en fart uppnås i en zon« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.13
+    text: "Utlösaren »en tryckvåg når en zon« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.14
+    text: "Villkoret »en räknare jämförs med ett värde« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.15
+    text: "Villkoret »en flagga är satt« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.16
+    text: "Villkoret »ett föremål finns kvar« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.17
+    text: "Villkoret »spelaren har ett visst plock eller en viss last« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.18
+    text: "Villkoret »tiden är före eller efter en gräns« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.19
+    text: "Villkoret »svårighetsgraden är en viss« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.20
+    text: "Åtgärden »visa text« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.21
+    text: "Åtgärden »visa eller dölj ett mål« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.22
+    text: "Åtgärden »sätt ett mål som uppfyllt eller misslyckat« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.23
+    text: "Åtgärden »skicka in en grupp skepp« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.24
+    text: "Åtgärden »öppna eller stäng en dörr« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.25
+    text: "Åtgärden »slå på eller av en gravitationskälla eller ändra dess styrka« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.26
+    text: "Åtgärden »starta eller stoppa en kropps bana« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.27
+    text: "Åtgärden »utlös en explosion eller tryckvåg« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.28
+    text: "Åtgärden »ge eller ta ett plock« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.29
+    text: "Åtgärden »ändra en räknare eller flagga« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.30
+    text: "Åtgärden »starta en tidräknare« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.31
+    text: "Åtgärden »flytta kameran« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.32
+    text: "Åtgärden »spela ett ljud eller byt musik« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.33
+    text: "Åtgärden »spara kontrollpunkt« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.34
+    text: "Åtgärden »flytta ett föremål« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.35
+    text: "Åtgärden »byt lag på ett torn« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.36
+    text: "Åtgärden »avsluta uppdraget som vunnet eller förlorat« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.04.37
+    text: "Utlösaren »ett föremål som uppdraget behöver går förlorat« ska finnas."
+    prio: Ska
+    vag: W7
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R10.05
+    text: "Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar."
+    prio: Ska
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R10.06
+    text: "Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.07
+    text: "Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget."
+    prio: Bör
+    vag: W7
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R10.08
+    text: "Aktuella mål ska visas på skärmen, med markering i världen och på radarn."
+    prio: Ska
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R10.09
+    text: "Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån."
+    prio: Ska
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R10.10
+    text: "Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada."
+    prio: Bör
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R10.11
+    text: "Uppdrag ska kunna ordnas i en kampanj, där ett uppdrag låses upp av ett eller flera andra. Framstegen ska sparas."
+    prio: Ska
+    vag: W7
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R10.12
+    text: "Mål och händelser ska peka på föremål med de namn de fått i editorn. Byter ett föremål namn ska alla hänvisningar följa med; tas det bort ska editorn varna."
+    prio: Ska
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R10.13
+    text: "Uppdragslogiken ska köras i simuleringen och vara deterministisk."
+    prio: Ska
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R10.14
+    text: "Inget i ett uppdrag ska kräva programmering."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R10.15
+    text: "Egna skript som komplement för avancerade byggare."
+    prio: Kan
+    vag: Senare
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.01
+    text: "Editorn ska vara inbyggd i spelet. Man ska kunna gå från redigering till provspel och tillbaka på under två sekunder, och börja provspelet på valfri plats."
+    prio: Ska
+    vag: W5
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R11.02
+    text: "Man ska kunna skapa, öppna, spara och spara som, och ange banans namn, byggare, beskrivning, lägen och inställningar enligt FX_R07.01."
+    prio: Ska
+    vag: W5
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R11.03
+    text: "Väggar ska ritas som polygoner: lägga till, flytta och ta bort punkter, med fästning mot rutnät och vinklar, och val av material."
+    prio: Ska
+    vag: W5
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R11.04
+    text: "Alla föremål som finns i spelet ska kunna placeras, flyttas, vridas, skalas, kopieras och tas bort, ett eller flera åt gången."
+    prio: Ska
+    vag: W5
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R11.05
+    text: "Ångra och gör om ska finnas i minst 100 steg."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.06
+    text: "En egenskapspanel ska visa alla egenskaper hos det markerade, med enhet och förval."
+    prio: Ska
+    vag: W5
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R11.07
+    text: "Gravitationsfältet ska kunna visas ovanpå banan, med räckvidd per källa och den gräns där dragningen är lika med Fighterns acceleration."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.08
+    text: "Fasta banor för planeter och månar ska ritas ut, och en tidsreglage ska visa var kropparna är vid en viss speltid."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.09
+    text: "Man ska kunna släppa en provkropp med vald hastighet och se dess väntade bana, med hänsyn till kroppar som rör sig."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.10
+    text: "Ett spegelverktyg ska kunna hålla en bana symmetrisk i två eller fyra delar, för rättvisa flerspelarbanor."
+    prio: Bör
+    vag: W5
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R11.11
+    text: "Mål och händelser ska byggas i formulär med rullistor, där föremål väljs genom att klicka på dem i banan."
+    prio: Ska
+    vag: W7
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R11.12
+    text: "Editorn ska kontrollera banan och lista fel: startpunkt i vägg eller kropp, för stark dragning vid start, mål som pekar på föremål eller zoner som saknas, zon som ligger helt i en vägg, läge utan nödvändiga föremål."
+    prio: Ska
+    vag: W5
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R11.13
+    text: "Ett urval ska kunna sparas som byggblock och återanvändas i andra banor."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.14
+    text: "Banfilen ska vara läsbar JSON med versionsnummer. Äldre versioner ska läsas in och föras över; okända fält ska ge ett fel som anger fältets namn."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R11.15
+    text: "En bana ska kunna lämnas ut som en enda fil och läsas in av någon annan."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.16
+    text: "Provspel ska visa tid, bränsle, högsta fart och skada, som underlag för stjärngränser och rekord."
+    prio: Bör
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.17
+    text: "Editorn ska ha fri panorering och zoom, översiktskarta och tangentbordsgenvägar för de vanligaste verktygen."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.18
+    text: "Dekor ska kunna läggas i lager bakom och framför spelplanet."
+    prio: Bör
+    vag: W9
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R11.19
+    text: "Kampanjer ska sättas ihop i editorn: ordning, upplåsning och texter."
+    prio: Bör
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.20
+    text: "En editor för skeppsformer och skeppsklasser."
+    prio: Kan
+    vag: W8
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R11.21
+    text: "Provspelet ska ha en panel som visar utlösta händelser i ordning, räknarnas värden och målens läge, och där en händelse kan utlösas för hand."
+    prio: Ska
+    vag: W7
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R11.22
+    text: "Editorn ska ha ett verktyg för att sätta ihop grupper av skepp som en händelse kan skicka in."
+    prio: Ska
+    vag: W6
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R11.23
+    text: "Editorn ska ha ett verktyg för att rita vägar som skepp kan följa."
+    prio: Ska
+    vag: W6
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R11.24
+    text: "Editorn ska ha en lista över banans föremål med sökning på namn och möjlighet att gå till föremålet."
+    prio: Ska
+    vag: W5
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R11.25
+    text: "Editorn ska vid markören visa flykthastighet, fart för cirkelbana och hur många grader en passage i angiven fart svänger."
+    prio: Bör
+    vag: W5
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R11.26
+    text: "Varje medföljande bana och uppdrag ska kunna öppnas i editorn och sparas som eget."
+    prio: Ska
+    vag: W5
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R11.27
+    text: "Editorn ska varna när en kropps bana korsar en vägg eller en annan kropps bana."
+    prio: Ska
+    vag: W5
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R11.28
+    text: "Provspel ska kunna börja från en kontrollpunkt med dess sparade uppdragsläge."
+    prio: Bör
+    vag: W7
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R12.01
+    text: "Datorstyrda skepp ska styras genom samma indata som en spelare (rotera, gasa, skjuta) och lyda samma fysik."
+    prio: Ska
+    vag: W3
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R12.02
+    text: "Beteendet ska väljas i prioritetsordning: undvik krock, undvik skott, tanka eller laga vid behov, utför uppgift eller anfall, annars patrullera."
+    prio: Ska
+    vag: W6
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R12.03
+    text: "Datorstyrda skepp ska använda banprognosen (FX_R04.21) för att inte falla in i kroppar eller flyga in i väggar, och ska kunna sväva och hålla en bana."
+    prio: Ska
+    vag: W6
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R12.04
+    text: "Minst tre svårighetsgrader ska finnas, som skiljer i reaktionstid, siktfel, anfallslust och om sikten tar hänsyn till gravitationen."
+    prio: Ska
+    vag: W6
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R12.05
+    text: "På högsta svårighetsgrad ska datorstyrda skepp kunna använda slungor och krökta skott."
+    prio: Kan
+    vag: W8
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R12.06
+    text: "Fiendetyperna drönare, jaktskepp, bombare, minläggare och kanontorn ska finnas."
+    prio: Ska
+    vag: W6
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R12.07
+    text: "Byggaren ska i editorn kunna ge varje skepp ett beteende: följ en väg, vakta en zon, eskortera, jaga, fly."
+    prio: Ska
+    vag: W6
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R12.08
+    text: "Ett moderskepp ska röra sig trögt, låta tornen sikta var för sig, kunna släppa jaktskepp, och ändra beteende när delar slås ut."
+    prio: Ska
+    vag: W8
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R12.09
+    text: "Datorstyrda motståndare i flerspelarlägen ska ha namn och personlighet (anfallslust, försiktighet) och minnas vem som senast sköt ned dem."
+    prio: Bör
+    vag: W8
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R12.10
+    text: "Datorstyrda skepp ska inte skjuta på ett skepp som har osårbarhet efter återuppståndelse."
+    prio: Ska
+    vag: W3
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R12.11
+    text: "Svårighet som anpassar sig efter hur spelaren klarar sig."
+    prio: Kan
+    vag: Senare
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R12.12
+    text: "Datorstyrda skepp som lär sig av hur de blir nedskjutna."
+    prio: Kan
+    vag: Senare
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R12.13
+    text: "En enkel datorstyrd motståndare ska kunna väljas i Duell."
+    prio: Ska
+    vag: W3
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R13.01
+    text: "Per spelare och match ska följande räknas: avlossade skott, träffar, förstörda skepp, förluster, egna krascher, flygtid, bränsle, högsta fart och antal slungor."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R13.02
+    text: "En resultatskärm ska visas efter varje match och uppdrag."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R13.03
+    text: "Duell ska kunna spelas i serie, först till ett antal vunna matcher."
+    prio: Bör
+    vag: W3
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R13.04
+    text: "Rekord ska sparas per bana och regeluppsättning. Ett rekord satt med andra regler än banans standard ska märkas \"Ändrade regler\"."
+    prio: Ska
+    vag: W5
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R13.05
+    text: "Flygkonst ska ge poäng och synligt erkännande: slunga, nära passage, fullt varv i bana, träff med krökt skott, landning på rörlig kropp."
+    prio: Bör
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R13.06
+    text: "Uppdrag ska ge stjärnor enligt FX_R10.10 och kampanjen ska visa dem."
+    prio: Bör
+    vag: W7
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R13.07
+    text: "En turnering för upp till åtta lokala spelare ska kunna spelas, alla mot alla, med 3 poäng för vinst och 1 för oavgjort."
+    prio: Bör
+    vag: W8
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R13.08
+    text: "I Strid ska poängen för ett nedskjutet skepp bero på skillnaden i poäng mellan de två, så att den som ligger under tjänar mer."
+    prio: Bör
+    vag: W10
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R13.09
+    text: "En spelarprofil ska spara namn, färg, tangenter, framsteg och statistik."
+    prio: Ska
+    vag: W5
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R13.10
+    text: "I flerspelarlägen ska alla skepp och vapen vara tillgängliga från början."
+    prio: Ska
+    vag: W8
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R13.11
+    text: "En lokal ranglista mellan profiler ska bestå mellan spelomgångar och uppdateras efter varje match."
+    prio: Ska
+    vag: W8
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R13.12
+    text: "Utseenden som inte påverkar spelet (skeppsform, motorflammans färg, explosionsstil) ska kunna låsas upp av stjärnor och flygkonst."
+    prio: Bör
+    vag: W9
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R14.01
+    text: "En tryckvåg ska vara en händelse i simuleringen med centrum, energi, frontfart, frontbredd och största radie. Den ska skapas en gång per explosion."
+    prio: Ska
+    vag: W4
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R14.02
+    text: "När fronten passerar ett föremål ska det få en knuff utåt, en gång per våg, som avtar med avståndet och delas med föremålets massa. Nära centrum ska vågen också skada."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R14.03
+    text: "Allt som ritas i världen (bakgrund, kroppar, väggar, skepp, skott, partiklar) ska förvrängas av vågfronten när den passerar. Gränssnittet ska inte förvrängas."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R14.04
+    text: "Minst åtta vågor ska kunna förvränga bilden samtidigt."
+    prio: Ska
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R14.05
+    text: "Vågor ska finnas i storlekarna liten, medel och stor. Explosionens storlek ska följa det förstörda föremålets massa."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R14.06
+    text: "Knuffen från en våg ska dämpas bakom väggar och fasta kroppar."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R14.07
+    text: "Motorstoftet ska byta färg med åldern, från vitt och gult vid munstycket över rött till grått, och tona till genomskinligt under sin livstid."
+    prio: Ska
+    vag: W1
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R14.08
+    text: "Stjärnstoft, glesa partiklar i spelvärlden, ska dras mot kroppar, virvla runt dem och knuffas av skepp, motorstrålar och tryckvågor. Tätheten ska anges per bana."
+    prio: Ska
+    vag: W9
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R14.09
+    text: "En fjärran stjärnbakgrund i lager ska röra sig mot kameran så att egen fart och riktning går att bedöma även i tom rymd."
+    prio: Ska
+    vag: W1
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R14.10
+    text: "Ett bakgrundsnät ska kunna visas, som buktar in mot kroppar i proportion till dragningen och krusas av tryckvågor, så att gravitationen syns."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R14.11
+    text: "Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar."
+    prio: Kan
+    vag: W9
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R14.12
+    text: "Linjegrafiken ska ha glöd, och ljuskällor (motorer, explosioner, stjärnor) ska lysa upp det som är nära."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R14.13
+    text: "En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa."
+    prio: Ska
+    vag: W4
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R14.14
+    text: "Väggkontakt ska ge gnistor i proportion till farten, och en sköldträff ska visa från vilket håll den kom."
+    prio: Bör
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R14.15
+    text: "En lyckad slunga och fart över det mjuka taket ska synas och höras, till exempel som fartstreck och en stigande ton."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R14.16
+    text: "Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0."
+    prio: Ska
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R14.17
+    text: "Skepp och skott ska alltid ritas ovanpå partiklar och rök och aldrig döljas av effekter."
+    prio: Ska
+    vag: W4
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R14.18
+    text: "Kort tidsfördröjning vid mycket stora explosioner i enspelarläge."
+    prio: Kan
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R14.19
+    text: "Bildstilen ska vara linjegrafik mot mörk bakgrund med högst åtta grundfärger. Spelare och lag ska skiljas åt med både färg och form."
+    prio: Ska
+    vag: W1
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R14.20
+    text: "En världsvåg, som når hela banan, ska finnas och kunna utlösas av uppdrag."
+    prio: Ska
+    vag: W9
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R15.01
+    text: "Motorn ska ha ett oavbrutet ljud som följer gaspådraget i styrka och ton, och vara spelets djupaste ljud."
+    prio: Ska
+    vag: W3
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R15.02
+    text: "Varje händelse ska ha ett eget ljud: skott, sköldträff, skrovträff, väggkontakt, explosion i varje storlek, plock, landning, tankning, målsökning och varningar för lågt bränsle och skrov. Inga två ska dela ljud."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R15.03
+    text: "Ljud ska placeras i sidled och dämpas efter avståndet till kameran."
+    prio: Ska
+    vag: W3
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R15.04
+    text: "Gravitationen ska höras: en låg ton som växer med dragningen där skeppet är."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R15.05
+    text: "När en tryckvåg passerar kameran ska en duns höras, och övrigt ljud ska sänkas i styrka och ton en kort stund."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R15.06
+    text: "Musik ska finnas i lager som följer läget: lugn, spänning, strid. Banan ska välja musik."
+    prio: Bör
+    vag: W9
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R15.07
+    text: "Ljudstyrka ska ställas in var för sig för allt, effekter, musik och gränssnitt."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R15.08
+    text: "Minst 32 ljud ska kunna spelas samtidigt. När alla röster är upptagna ska det minst viktiga ljudet ge plats för ett viktigare, enligt en angiven förtursordning. Ljudresurser ska återanvändas och frigöras; ljud får inte laddas eller skapas i spelslingan."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R15.09
+    text: "Ljudfel ska loggas och inte tystas ned."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R15.10
+    text: "Alla ljud ska ligga som filer som går att byta ut."
+    prio: Bör
+    vag: W3
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R15.11
+    text: "Ljudeffekter och musik ska skapas ur parameterfiler i projektet (syntes), så att varje ljud går att återskapa och ändra."
+    prio: Ska
+    vag: W3
+    ursprung: Önskemål
+    status: planerad
+  - id: FX_R15.12
+    text: "Projektet ska ha en förteckning över allt ljud-, bild- och textmaterial med källa och licens."
+    prio: Ska
+    vag: W3
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R16.01
+    text: "HUD ska visa skrov, sköld, energi, bränsle, fart, valt vapen med ammunition, liv eller poäng och aktuellt mål."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R16.02
+    text: "Runt skeppet ska en pil kunna visa färdriktning och fart, och en annan den sammanlagda gravitationens riktning och styrka."
+    prio: Ska
+    vag: W2
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R16.03
+    text: "Banprognosen ska kunna visas som en linje framför skeppet. Regeluppsättningen ska avgöra om den är tillåten; den ska vara på som förval i Modern och av i Klassisk."
+    prio: Ska
+    vag: W2
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R16.04
+    text: "Menyerna ska omfatta huvudmeny (Spela, Editor, Inställningar, Avsluta), val av läge, bana, skepp och utrustning, paus och resultat."
+    prio: Ska
+    vag: W3
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R16.05
+    text: "Esc ska pausa under spel och gå tillbaka i menyer. Programmet ska avslutas från menyn."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R16.06
+    text: "Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan."
+    prio: Ska
+    vag: W3
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R16.07
+    text: "Spelet ska kunna köras i fönster och i helskärm utan att byta skärmens upplösning."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R16.08
+    text: "En kartvy ska visa hela banan med kroppar, banor, mål och den egna positionen."
+    prio: Bör
+    vag: W7
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R16.09
+    text: "Gränssnittet ska finnas på svenska och engelska, med texterna i resursfiler."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R16.10
+    text: "Gränssnittet ska ha färgval som fungerar vid nedsatt färgseende, möjlighet att minska blixtar, och val mellan att hålla och växla för gas och förmågor."
+    prio: Bör
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R16.11
+    text: "I utvecklingsläge ska en panel visa bildfrekvens, stegtid, antal föremål per nivå och reglage för avstämningsvärden."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R16.12
+    text: "Spelare ska kunna chatta med varandra i nätverksspel."
+    prio: Bör
+    vag: W10
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R16.13
+    text: "En förevisning som spelar upp en inspelad match bakom huvudmenyn, samt eftertexter."
+    prio: Kan
+    vag: W9
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R16.14
+    text: "Inställningarna ska ha en tangenttestare som visar vilka tangenter som går att hålla nere samtidigt."
+    prio: Bör
+    vag: W3
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R16.15
+    text: "Textstorleken i gränssnittet ska gå att ställa in."
+    prio: Bör
+    vag: W3
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R17.01
+    text: "Servern ska äga simuleringen. Klienter skickar bara sina reglage och får aldrig bestämma positioner eller träffar."
+    prio: Ska
+    vag: W10
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R17.02
+    text: "Speldata ska skickas över UDP. Sådant som måste komma fram (anslutning, banfil, händelser, chatt) ska gå på en tillförlitlig kanal."
+    prio: Ska
+    vag: W10
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R17.03
+    text: "Klienten ska skicka hela sitt reglageläge med löpnummer 30–60 gånger per sekund och upprepa det tills servern kvitterat."
+    prio: Ska
+    vag: W10
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R17.04
+    text: "Servern ska skicka världens läge minst 30 gånger per sekund, begränsat till det som är nära klientens synfält, och bara det som ändrats."
+    prio: Ska
+    vag: W10
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R17.05
+    text: "Klienten ska rita andra skepp och föremål utjämnat mellan två mottagna lägen, 100 ms bakåt i tiden som förval."
+    prio: Ska
+    vag: W10
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R17.06
+    text: "Det egna skeppet ska förutsägas i klienten och rättas mot serverns svar över högst 0,2 s."
+    prio: Bör
+    vag: W10
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R17.07
+    text: "Spelet ska vara spelbart vid 150 ms tur och retur, 2 % tappade paket och 20 ms variation: åtta klienter ska kunna fullfölja en match under de villkoren. Fördröjningen ska visas för spelaren."
+    prio: Ska
+    vag: W10
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R17.08
+    text: "Kroppar i fasta banor ska räknas ur den gemensamma speltiden och inte skickas."
+    prio: Ska
+    vag: W10
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R17.09
+    text: "Partiklar ska räknas i varje klient. Skott och splitter ska skickas som födelsehändelser och därefter räknas på båda sidor."
+    prio: Ska
+    vag: W10
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R17.10
+    text: "Servern ska kunna köras fristående utan grafik från kommandoraden, och startas inifrån spelet av den som bjuder in."
+    prio: Ska
+    vag: W10
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R17.11
+    text: "Servrar i det lokala nätet ska hittas automatiskt. Det ska också gå att ansluta med adress."
+    prio: Ska
+    vag: W10
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R17.12
+    text: "Minst 8 spelare ska kunna spela samtidigt, med 16 som mål."
+    prio: Ska
+    vag: W10
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R17.13
+    text: "Spelare ska kunna ansluta och lämna under pågående match, och datorstyrda skepp ska fylla luckorna."
+    prio: Bör
+    vag: W10
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R17.14
+    text: "En klient som saknar banan ska få den från servern, med kontrollsumma."
+    prio: Ska
+    vag: W10
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R17.15
+    text: "Protokollet ska ha versionsnummer, och klienter med annan version ska nekas med ett besked som anger båda versionerna."
+    prio: Ska
+    vag: W10
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R17.16
+    text: "Träffbedömning som tar hänsyn till skyttens fördröjning."
+    prio: Kan
+    vag: Senare
+    ursprung: FS-2007
+    status: planerad
+  - id: FX_R17.17
+    text: "Det ska gå att ansluta till en server över internet, genom en öppnad port eller en mellanserver."
+    prio: Bör
+    vag: W10
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R17.18
+    text: "Servern ska kunna rätta och ta bort skott och splitter som klienten räknat fel."
+    prio: Ska
+    vag: W10
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R17.19
+    text: "När en spelare tappar anslutningen ska en datorstyrd spelare ta över skeppet eller skeppet tas bort, enligt regeluppsättningen. Paus ska inte finnas i nätverksspel."
+    prio: Ska
+    vag: W10
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R17.20
+    text: "Utvecklingsläget ska ha en inbyggd simulator för fördröjning, tappade paket och variation."
+    prio: Ska
+    vag: W10
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R18.01
+    text: "Spelet ska skrivas i Java 21 och byggas med Gradle. Ett kommando ska bygga och köra spelet, och ett ska ge ett körbart paket. Det som dokumentationen säger om bygget ska stämma."
+    prio: Ska
+    vag: W0
+    ursprung: Fysix
+    status: klar
+    manuell: docs/waves/W0/grindrapport.md
+  - id: FX_R18.02
+    text: "Grafik, ljud, indata och fönster ska gå genom libGDX med skrivbordsstöd för Windows, macOS och Linux."
+    prio: Ska
+    vag: W0
+    ursprung: Önskemål
+    status: pågår
+  - id: FX_R18.03
+    text: "Koden ska delas i moduler enligt tabellen i kapitel 18. Moduler utan libGDX får inte bero på libGDX eller annan grafik- eller ljudkod; bygget ska hindra det."
+    prio: Ska
+    vag: W0
+    ursprung: Fysix
+    status: klar
+  - id: FX_R18.04
+    text: "Fysiken ska vara egen kod i modulen sim."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R18.05
+    text: "Simuleringen ska använda `StrictMath` för matematiska funktioner, fast ordning vid genomgång av föremål och slumptal med angivet frö."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R18.06
+    text: "Ritningen ska gå i stegen värld till minnesbild, förvrängning, glöd, skärm och sist gränssnitt. Kedjan ska finnas från W0, även om stegen är tomma."
+    prio: Ska
+    vag: W0
+    ursprung: Önskemål
+    status: klar
+  - id: FX_R18.07
+    text: "Skepp, vapen, material, effekter, regeluppsättningar och avstämningsvärden ska ligga i JSON-filer i en datakatalog, och i utvecklingsläge läsas om när de ändras."
+    prio: Ska
+    vag: W1
+    ursprung: Förebild
+    status: planerad
+  - id: FX_R18.08
+    text: "Simuleringen ska ha enhetstester som körs utan grafik vid varje bygge, och minst täcka listan nedan."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R18.09
+    text: "En match ska kunna spelas in som startläge, frö och indata, och spelas upp med samma resultat."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R18.10
+    text: "All loggning ska gå genom ett loggbibliotek. Fel får inte sväljas tyst."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R18.11
+    text: "Projektet får inte innehålla beroenden eller kod som inte används."
+    prio: Ska
+    vag: W0
+    ursprung: Fysix
+    status: pågår
+  - id: FX_R18.12
+    text: "Projektet ska ha en README som säger hur man bygger och kör och vad som fungerar, uppdaterad vid varje milstolpe."
+    prio: Ska
+    vag: W0
+    ursprung: Fysix
+    status: klar
+    manuell: docs/waves/W0/grindrapport.md
+  - id: FX_R18.13
+    text: "Koden ska ligga i ett git-repo, och bygge och tester ska köras automatiskt vid varje commit."
+    prio: Ska
+    vag: W0
+    ursprung: Förslag
+    status: klar
+    manuell: docs/waves/W0/grindrapport.md
+  - id: FX_R18.14
+    text: "Medföljande banor ska läsas ur programpaketet och egna banor ur en katalog i användarens hemkatalog, oberoende av varifrån spelet startas."
+    prio: Ska
+    vag: W5
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R18.15
+    text: "Editorns gränssnitt ska byggas med libGDX eget gränssnittsbibliotek (scene2d.ui) med VisUI."
+    prio: Bör
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R18.16
+    text: "Stegtid, rittid och antal föremål ska mätas och kunna visas och loggas."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R18.17
+    text: "Simuleringens steg ska inte skapa nya objekt i minnet per föremål och steg, där mätning visar att det spelar roll."
+    prio: Bör
+    vag: W4
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R18.18
+    text: "Namn i koden ska vara på engelska."
+    prio: Bör
+    vag: W0
+    ursprung: Förslag
+    status: pågår
+  - id: FX_R18.19
+    text: "Simuleringen ska efter varje steg lämna en lista av händelser (föremål skapat, träff, explosion, landning, mål uppfyllt, text att visa). Händelserna och den skrivskyddade vyn ska vara enda vägen ut ur simuleringen."
+    prio: Ska
+    vag: W1
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R18.20
+    text: "Sandlådans åtgärder, editorns ingrepp och ändrade avstämningsvärden ska gå in i simuleringen som kommandon som spelas in tillsammans med reglagen."
+    prio: Ska
+    vag: W1
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R18.21
+    text: "Varje krav ska kunna spåras till de tester som visar det. Bygget ska fallera när ett krav är märkt klart utan test eller noterad mänsklig kontroll, när ett test åberopar ett krav som inte finns, och när de genererade kravdokumenten inte stämmer."
+    prio: Ska
+    vag: W0
+    ursprung: Önskemål
+    status: klar
+  - id: FX_R18.22
+    text: "Varje commit ska ha klarat formatkontroll, snabba tester, arkitekturregler och kravkontroll, och dess meddelande ska ange vilka krav den rör."
+    prio: Ska
+    vag: W0
+    ursprung: Önskemål
+    status: klar
+    manuell: docs/waves/W0/grindrapport.md
+  - id: FX_R18.23
+    text: "En inspelad match ska bära programversion och kontrollsummor för bana och datafiler, och vägra spelas upp när de inte stämmer."
+    prio: Ska
+    vag: W1
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R18.24
+    text: "Ritningen ska räknas relativt kameran, så att precisionen är densamma överallt i en stor bana."
+    prio: Ska
+    vag: W1
+    ursprung: Granskning
+    status: planerad
+  - id: FX_R18.25
+    text: "En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit."
+    prio: Ska
+    vag: W0
+    ursprung: Önskemål
+    status: pågår
+  - id: FX_R19.01
+    text: "Spelet ska hålla 60 bildrutor per sekund i 1920 × 1080 på referensdatorn (Apple M1 med inbyggd grafik) i en stressbana med 200 kroppar, 2 000 lätta föremål, 20 000 partiklar och 8 tryckvågor: under en minut får högst 1 % av bildrutorna ta längre än 16,7 ms."
+    prio: Ska
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R19.02
+    text: "Ett simuleringssteg ska i snitt ta högst 4 ms vid samma last."
+    prio: Ska
+    vag: W4
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R19.03
+    text: "Tiden från tangenttryck till verkan i simuleringen ska vara högst ett steg."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R19.04
+    text: "Spelet ska nå huvudmenyn inom 5 s och ladda en bana inom 2 s."
+    prio: Bör
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R19.05
+    text: "Felaktiga datafiler ska ge ett felmeddelande som anger fil och fält, inte en krasch."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R19.06
+    text: "Ett fel i spelslingan ska loggas en gång och föra spelaren till menyn, inte upprepas varje bildruta."
+    prio: Ska
+    vag: W1
+    ursprung: Fysix
+    status: planerad
+  - id: FX_R19.07
+    text: "Spelet ska kunna spelas utan nätverksanslutning."
+    prio: Ska
+    vag: W1
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R19.08
+    text: "Spelet ska kunna lämnas ut som ett paket med egen Java-miljö, så att användaren inte behöver installera Java."
+    prio: Ska
+    vag: W9
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R19.09
+    text: "Inställningar, profiler, rekord, framsteg och egna banor ska sparas i användarens hemkatalog och överleva en uppdatering av spelet."
+    prio: Ska
+    vag: W5
+    ursprung: Förslag
+    status: planerad
+  - id: FX_R19.10
+    text: "En trasig inställnings-, profil- eller sparfil ska sparas undan och ersättas med förval, med ett besked till spelaren."
+    prio: Ska
+    vag: W5
+    ursprung: Granskning
+    status: planerad

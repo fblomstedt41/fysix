@@ -1,0 +1,187 @@
+package net.force2dev.fysix2.kravtool;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Runs the tool against small repositories, most of them broken on purpose. */
+@Krav("FX_R18.21")
+class KravToolTest {
+
+  private static final String HEADER = "version: \"0.2\"\nkrav:\n";
+
+  /** Built at run time so that this file itself contains no line that looks like a citation. */
+  private static final String ANNOTATION = "@" + "Krav";
+
+  private static String citing(String ids) {
+    return "  @Test\n  " + ANNOTATION + "(" + ids + ")\n  void works() {}\n";
+  }
+
+  @TempDir Path root;
+
+  private static String entry(String id, String status) {
+    return "  - id: "
+        + id
+        + "\n    text: \"Spelet ska göra något.\"\n    prio: Ska\n    vag: W1\n"
+        + "    ursprung: Förslag\n    status: "
+        + status
+        + "\n";
+  }
+
+  private void registry(String... entries) throws IOException {
+    Files.createDirectories(root.resolve("docs/krav"));
+    Files.writeString(root.resolve(KravTool.REGISTRY), HEADER + String.join("", entries));
+  }
+
+  private void testSource(String name, String body) throws IOException {
+    Path dir = root.resolve("sim/src/test/java/x");
+    Files.createDirectories(dir);
+    Files.writeString(
+        dir.resolve(name + ".java"), "package x;\nclass " + name + " {\n" + body + "}\n");
+  }
+
+  private void specification(String content) throws IOException {
+    Files.writeString(root.resolve(KravTool.SPECIFICATION), content);
+  }
+
+  private List<String> check() {
+    ByteArrayOutputStream sink = new ByteArrayOutputStream();
+    return KravTool.check(root, new PrintStream(sink, true, StandardCharsets.UTF_8));
+  }
+
+  private static void assertOneProblemContaining(List<String> problems, String fragment) {
+    assertEquals(1, problems.size(), problems.toString());
+    assertTrue(problems.get(0).contains(fragment), problems.toString());
+  }
+
+  @Test
+  void aConsistentRepositoryPasses() throws IOException {
+    registry(entry("FX_R01.01", "klar"), entry("FX_R01.02", "planerad"));
+    testSource("ATest", citing("\"FX_R01.01\""));
+    specification("# Spec\n\n<!-- KRAV-TABELL kapitel=01 -->\n<!-- /KRAV-TABELL -->\n");
+    assertEquals(List.of(), KravTool.generate(root));
+    assertEquals(List.of(), check());
+
+    String matrix = Files.readString(root.resolve(KravTool.MATRIX));
+    assertTrue(matrix.contains("| FX_R01.01 | Ska | klar | `ATest.works` | – |"), matrix);
+    assertTrue(matrix.contains("| W1 | 2 | 1 | 1 | 0 |"), matrix);
+    String spec = Files.readString(root.resolve(KravTool.SPECIFICATION));
+    assertTrue(
+        spec.contains("| FX_R01.02 | Spelet ska göra något. | Ska | W1 | Förslag | planerad |"),
+        spec);
+  }
+
+  @Test
+  void aDoneRequirementWithoutTestOrHumanCheckFails() throws IOException {
+    registry(entry("FX_R01.01", "klar"));
+    KravTool.generate(root);
+    assertOneProblemContaining(check(), "FX_R01.01: status is 'klar' but no test cites it");
+  }
+
+  @Test
+  void aDoneRequirementWithARecordedHumanCheckPasses() throws IOException {
+    registry(entry("FX_R01.01", "klar") + "    manuell: docs/waves/W0/kontroll.md\n");
+    Files.createDirectories(root.resolve("docs/waves/W0"));
+    Files.writeString(root.resolve("docs/waves/W0/kontroll.md"), "Kontrollerat.\n");
+    KravTool.generate(root);
+    assertEquals(List.of(), check());
+  }
+
+  @Test
+  void aHumanCheckThatPointsToAMissingFileFails() throws IOException {
+    registry(entry("FX_R01.01", "klar") + "    manuell: docs/waves/W0/saknas.md\n");
+    KravTool.generate(root);
+    assertOneProblemContaining(check(), "manuell points to a missing file");
+  }
+
+  @Test
+  void aTestCitingAnUnknownRequirementFails() throws IOException {
+    registry(entry("FX_R01.01", "planerad"));
+    testSource("ATest", citing("{\"FX_R01.01\", \"FX_R09.99\"}"));
+    KravTool.generate(root);
+    assertOneProblemContaining(check(), "cites unknown requirement FX_R09.99");
+  }
+
+  @Test
+  void aTestCitingADroppedRequirementFails() throws IOException {
+    registry(entry("FX_R01.01", "struken"));
+    testSource("ATest", citing("\"FX_R01.01\""));
+    KravTool.generate(root);
+    assertOneProblemContaining(check(), "cites dropped requirement FX_R01.01");
+  }
+
+  @Test
+  void duplicateAndMalformedEntriesFail() throws IOException {
+    registry(
+        entry("FX_R01.01", "planerad"),
+        entry("FX_R01.01", "planerad"),
+        entry("FX-1", "planerad"),
+        entry("FX_R01.02", "nästan"),
+        entry("FX_R01.03.01", "planerad"),
+        entry("FX_R01.04", "planerad").replace("vag: W1", "vag: M3"));
+    List<String> problems =
+        Registry.parse(Files.readString(root.resolve(KravTool.REGISTRY))).problems();
+    assertEquals(5, problems.size(), problems.toString());
+    assertTrue(problems.get(0).contains("FX_R01.01: duplicate id"), problems.toString());
+    assertTrue(problems.get(1).contains("invalid requirement id 'FX-1'"), problems.toString());
+    assertTrue(problems.get(2).contains("FX_R01.02: unknown status"), problems.toString());
+    assertTrue(problems.get(3).contains("FX_R01.04: vag must be one of"), problems.toString());
+    assertTrue(
+        problems.get(4).contains("FX_R01.03.01: parent requirement FX_R01.03 does not exist"),
+        problems.toString());
+  }
+
+  @Test
+  void staleGeneratedDocumentsFail() throws IOException {
+    registry(entry("FX_R01.01", "planerad"));
+    specification("<!-- KRAV-TABELL kapitel=01 -->\n<!-- /KRAV-TABELL -->\n");
+    KravTool.generate(root);
+    registry(entry("FX_R01.01", "pågår"));
+    List<String> problems = check();
+    assertEquals(2, problems.size(), problems.toString());
+    assertTrue(problems.get(0).contains("matris.md is out of date"), problems.toString());
+    assertTrue(problems.get(1).contains("has stale tables"), problems.toString());
+  }
+
+  @Test
+  void aChapterWithRequirementsButNoTableInTheSpecificationFails() throws IOException {
+    registry(entry("FX_R01.01", "planerad"), entry("FX_R02.01", "planerad"));
+    specification("<!-- KRAV-TABELL kapitel=01 -->\n<!-- /KRAV-TABELL -->\n");
+    KravTool.generate(root);
+    assertOneProblemContaining(check(), "has no table block for chapter 2");
+  }
+
+  @Test
+  void annotationsOnClassesAndMethodsAreBothFound() throws IOException {
+    registry(entry("FX_R01.01", "klar"), entry("FX_R01.02", "klar"));
+    Path dir = root.resolve("format/src/test/java/y");
+    Files.createDirectories(dir);
+    Files.writeString(
+        dir.resolve("BTest.java"),
+        """
+        package y;
+        %1$s("FX_R01.02")
+        class BTest {
+          @Test
+          %1$s("FX_R01.01")
+          void first() {}
+        }
+        """
+            .formatted(ANNOTATION));
+    KravTool.generate(root);
+    assertEquals(List.of(), check());
+    String matrix = Files.readString(root.resolve(KravTool.MATRIX));
+    assertTrue(matrix.contains("| FX_R01.01 | Ska | klar | `BTest.first` |"), matrix);
+    assertTrue(matrix.contains("| FX_R01.02 | Ska | klar | `BTest` |"), matrix);
+  }
+}

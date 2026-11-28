@@ -1,0 +1,78 @@
+# Arbetsregler för fysix2
+
+Det här repot byggs i vågor enligt `docs/genomforandeplan.md`, mot kraven i `docs/krav/krav.yaml`. Läs planens avsnitt om den våg du arbetar i innan du börjar.
+
+## Tre regler som inte bryts
+
+1. **Inget är klart utan bevis.** Sätt aldrig ett krav till `klar` utan ett test märkt `@Krav("FX_R…")` som visar hela kravet, eller en mänsklig kontroll noterad i `manuell:`. Skriv aldrig i README eller en rapport att något fungerar om det inte är visat.
+2. **Varje commit är testad.** Krokarna kör `./gradlew quick`. Hoppa aldrig över dem (`--no-verify` är spärrat). Fallerar kroken: rätta orsaken.
+3. **Det du inte kan verifiera säger du.** Du kan inte höra ljud, känna styrningen eller avgöra om spelet är roligt. Skriv det i rapporten och lämna det till den mänskliga kontrollen.
+
+## Arbetsgång för en skiva
+
+1. Välj krav ur vågen i `docs/krav/krav.yaml`; sätt status `pågår`.
+2. Skriv testet först, märkt med kravet. Se det fallera.
+3. Bygg det minsta som får det att gå igenom.
+4. `./gradlew spotlessApply quick`.
+5. Uppdatera dokumenten i samma commit (se nedan), kör `./gradlew kravGenerate`.
+6. Sätt kravet till `klar` när hela kravet är visat.
+7. Lägg till alla filer (`git add -A`; kroken vägrar ospårade och ostadgade filer) och committa.
+
+Commit-meddelande, på engelska:
+
+```
+feat(sim): gravity fades to zero at the edge of its range
+
+Krav: FX_R04.08
+```
+
+Typer: `feat fix docs test refactor perf build chore golden`. Skriv `Krav: inga` när ingen krav berörs.
+
+## Var saker hör hemma
+
+- **Logik i rena moduler** (`format`, `sim`, och senare `ai`, `session`, `client-core`, `editor-core`). De har inte libGDX på klassvägen.
+- **`client-gdx` är tunna adaptrar.** Om du skriver ett `if` som handlar om spelregler där, hör det hemma i en ren modul.
+- **Simuleringen (`sim`)** får inte läsa klockan, använda `Math` (använd `StrictMath`), `Random`, `HashMap` eller `HashSet` (använd `SplittableRandom` med frö och `LinkedHashMap`). `archtest` stoppar det.
+- **Enda vägen in i simuleringen** är `Simulation.step(TickInput, …)`; enda vägen ut är händelserna och `WorldView`.
+- **Publikt i `api`-paketet**, allt annat i `internal`. Varje publik typ och metod i `api` har Javadoc.
+- **Avstämningsvärden i datafiler**, aldrig som tal i koden.
+- **Enheter:** e, sekunder, radianer moturs från x-axeln, y uppåt (`docs/adr/0004-enheter-och-koordinater.md`).
+
+## Dokument som ska följa med
+
+| Du ändrar | Uppdatera i samma commit |
+|---|---|
+| Ett `api`-paket eller ett filformat | En beslutsnotering i `docs/adr/`, och `docs/arkitektur/granssnitt.md` |
+| En moduls ansvar eller beroenden | `docs/arkitektur/moduler.md` |
+| Ett krav eller ett test med `@Krav` | `./gradlew kravGenerate` |
+| Ett filformats version | Versionsbyte (`Migration`) och en exempelfil i gamla versionen |
+| En referensbild eller annan referensfil | Egen commit av typen `golden`, efter att `bildgranskare` godkänt |
+
+Krav ändras i `docs/krav/krav.yaml`, aldrig i tabellerna i `kravspecifikation.md` (de genereras). Ett ID byter aldrig betydelse; ett krav som utgår får status `struken`.
+
+## Tester
+
+- Snabba tester körs vid varje commit och ska hållas snabba (`quick` under 90 s). Märk långsamma tester `@Tag("slow")` och bildtester `@Tag("render")`.
+- Ett test visar ett beteende och heter efter det (`shieldRechargesAtTheSimulationStep`).
+- Slumpade fall görs med `testkit.Props.forAll`, som anger fröet vid fel.
+- Bildtester kräver vaken skärm. Bygget väcker den på macOS.
+- En regel i `archtest` ska ha ett planterat fel som visar att den biter.
+
+## Granskning
+
+Agenterna i `.claude/agents/` granskar; de bygger inte. Anropa den som passar när du:
+
+- ändrat simulering eller avstämningsvärden → `flyglabb-domare`
+- ändrat en referensbild → `bildgranskare`
+- ändrat ett gränssnitt eller bygget → `arkitekturvakt`
+- satt krav till klart → `kravrevisor`
+
+Vid slutet av en våg: `/vaggrind W<N>`. Grinden är passerad först när beställaren skrivit under den mänskliga kontrollen.
+
+## Kommandon
+
+```
+./gradlew quick | check | run | spotlessApply | kravGenerate | kravCheck
+./gradlew :client-gdx:renderProbe     rendera provbilderna till client-gdx/build/render
+tools/hooks/test-hooks.sh             visa att krokarna avvisar det de ska
+```

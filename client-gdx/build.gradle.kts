@@ -1,0 +1,55 @@
+import org.gradle.internal.os.OperatingSystem
+
+// Thin libGDX adapters: render stages, shaders and (later) scene2d views, audio and controllers.
+plugins { id("fysix.gdx-module") }
+
+dependencies {
+  api(libs.gdx)
+  testImplementation(project(":testkit"))
+  testImplementation(libs.gdx.backend.lwjgl3)
+  testRuntimeOnly(variantOf(libs.gdx.platform) { classifier("natives-desktop") })
+}
+
+val renderDir = layout.buildDirectory.dir("render")
+val assetsDir = rootProject.layout.projectDirectory.dir("assets")
+
+// Renders the probe scenes through the real pipeline in a hidden window and writes PNG files.
+// It runs outside the test worker because GLFW must own the first thread on macOS.
+val renderProbe =
+    tasks.register<JavaExec>("renderProbe") {
+      description = "Renders the probe scenes to build/render for the render tests."
+      group = "verification"
+      classpath = sourceSets.test.get().runtimeClasspath
+      mainClass = "net.force2dev.fysix2.client.gdx.RenderProbe"
+      workingDir = assetsDir.asFile
+      args(renderDir.get().asFile.absolutePath)
+      val onMac = OperatingSystem.current().isMacOsX
+      val wakeDisplay = (findProperty("fysix.wakeDisplay") ?: "true") == "true"
+      if (onMac) {
+        jvmArgs("-XstartOnFirstThread")
+      }
+      // A sleeping display has no monitor for the window system to open a window on, and the probe
+      // then fails. On macOS, declare user activity so the display wakes for the test.
+      // Turn off with -Pfysix.wakeDisplay=false.
+      doFirst {
+        if (onMac && wakeDisplay) {
+          ProcessBuilder("caffeinate", "-u", "-t", "2").inheritIO().start().waitFor()
+        }
+      }
+      inputs.dir(assetsDir.dir("shaders"))
+      outputs.dir(renderDir)
+    }
+
+val renderTest =
+    tasks.register<Test>("renderTest") {
+      description = "Compares the probe images with the reference images (tag \"render\")."
+      group = "verification"
+      dependsOn(renderProbe)
+      testClassesDirs = sourceSets.test.get().output.classesDirs
+      classpath = sourceSets.test.get().runtimeClasspath
+      useJUnitPlatform { includeTags("render") }
+      systemProperty("fysix.renderDir", renderDir.get().asFile.absolutePath)
+      inputs.dir(renderDir)
+    }
+
+tasks.named("check") { dependsOn(renderTest) }
