@@ -88,22 +88,45 @@ class KravToolTest {
     assertOneProblemContaining(check(), "FX_R01.01: status is 'klar' but no test cites it");
   }
 
-  @Test
-  void aDoneRequirementWithARecordedHumanCheckPasses() throws IOException {
-    registry(entry("FX_R01.01", "klar") + "    manuell: docs/waves/W0/kontroll.md\n");
+  private void humanCheck(String content) throws IOException {
     Files.createDirectories(root.resolve("docs/waves/W0"));
-    Files.writeString(root.resolve("docs/waves/W0/kontroll.md"), "FX_R01.01 kontrollerat.\n");
+    Files.writeString(root.resolve("docs/waves/W0/kontroll.md"), content);
+  }
+
+  private static final String MANUAL = "    manuell: docs/waves/W0/kontroll.md\n";
+
+  @Test
+  void aDoneRequirementWithASignedHumanCheckPasses() throws IOException {
+    registry(entry("FX_R01.01", "klar") + MANUAL);
+    humanCheck("- FX_R01.01: godkänt av Anna Andersson 2026-12-01\n");
     KravTool.generate(root);
     assertEquals(List.of(), check());
   }
 
   @Test
-  void aRecordedCheckThatDoesNotNameTheRequirementFails() throws IOException {
-    registry(entry("FX_R01.01", "klar") + "    manuell: docs/waves/W0/kontroll.md\n");
-    Files.createDirectories(root.resolve("docs/waves/W0"));
-    Files.writeString(root.resolve("docs/waves/W0/kontroll.md"), "");
+  void aDoneRequirementWhoseHumanCheckIsNotSignedFails() throws IOException {
+    registry(entry("FX_R01.01", "klar") + MANUAL);
+    for (String unsigned :
+        new String[] {
+          "",
+          "FX_R01.01 är INTE kontrollerat.\n",
+          "- FX_R01.01: godkänt av ______ ÅÅÅÅ-MM-DD\n",
+          "- FX_R01.01: godkänt av 2026-12-01\n".replace("av 2026", "av\n2026"),
+          "- FX_R01.011: godkänt av Anna Andersson 2026-12-01\n",
+          "- FX_R01.01.02: godkänt av Anna Andersson 2026-12-01\n"
+        }) {
+      humanCheck(unsigned);
+      KravTool.generate(root);
+      assertOneProblemContaining(check(), "has no line 'FX_R01.01: godkänt av");
+    }
+  }
+
+  @Test
+  void aRequirementInProgressMayPointToAnUnsignedHumanCheck() throws IOException {
+    registry(entry("FX_R01.01", "pågår") + MANUAL);
+    humanCheck("- FX_R01.01: ☐ väntar på kontroll\n");
     KravTool.generate(root);
-    assertOneProblemContaining(check(), "does not mention this requirement");
+    assertEquals(List.of(), check());
   }
 
   @Test

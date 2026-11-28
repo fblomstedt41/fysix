@@ -52,7 +52,7 @@ tools/hooks/test-hooks.sh  visa att krokarna avvisar det de ska
 ```
 format/      dataformat (ren Java)
 sim/         simuleringen (ren Java)
-testkit/     testhjälp: kravmärkning, egenskapstester
+testkit/     testhjälp: kravmärkning
 kravtool/    kravspårning: matris och kontroll
 archtest/    arkitekturregler
 client-gdx/  ritkedja och shaders (libGDX)

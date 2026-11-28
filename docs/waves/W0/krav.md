@@ -207,3 +207,178 @@ För att `manuell:` ska hålla för de fyra kraven behöver rapporten datum, com
 - Utfallet av `tools/hooks/test-hooks.sh`.
 - `git log` som visar `Krav:`-raden i varje commit.
 - De kända vägarna förbi (B5), som öppna punkter om de inte tätats.
+
+---
+
+# Omgranskning
+
+Granskad commit: `efb451c`, 2026-11-28. Granskare: agenten `kravrevisor`. Texten ovan är den första granskningen av `baaa757` och är inte ändrad.
+
+**Omdöme: 1 Hinder och 5 Brister står kvar.** Av de första fynden är H2, B2, B3, B6, B7, B8 och B9 stängda; H1, B1 och B4 är delvis kvar; B5 är stängd med en rest som Notering. Tre Brister är nya och gäller de två krav som satts till klart sedan sist och de krav som skrivits om.
+
+Grinden kan inte passeras förrän beställaren skrivit under, och underskriften behöver täcka mer än fönstret (O-H1).
+
+## Vad jag gjorde
+
+Kört av mig i repot:
+
+- `./gradlew quick`: grön. `kravCheck: 408 requirements, 9 done, 8 cited by tests`.
+- `./gradlew check --rerun-tasks --no-build-cache`: grön. 52 tester, 0 överhoppade, 0 fel: `ArchitectureTest` 12, `KravToolTest` 12, `FrameContextTest` 3, `ImageDiffTest` 6, `RenderChainTest` 10, `SimApiContractTest` 4, `PropsTest` 3, `FormatVersionTest` 2. Bildtid 0,654 ms.
+- `tools/hooks/test-hooks.sh`: 34 rader `ok`, slutstatus 0.
+- `./gradlew run -m`: bara `:desktop:run`.
+- Spärren och meddelandekroken med samma indata som förra gången, och `kravtool` mot samma provkataloger.
+
+Kört av mig i en egen klon i arbetsmappen utanför repot:
+
+- `./gradlew check --rerun-tasks --no-build-cache` på `efb451c`: grön, samma 52 tester, 0 överhoppade.
+- `./gradlew quick` på var och en av de åtta tidigare commits: slutstatus 0 för alla.
+- Nio planterade fel, se tabellen under O-N1.
+
+Läst: grindrapporten, ändringarna sedan `baaa757` i `krav.yaml`, README, `omfang.md`, planen, `CLAUDE.md`, byggfilerna, krokarna, `kravtool`, `archtest`, ritkedjan och dess tester, `docs/adr/0007`, `arkitektur.md` (delarna om FX_R18.11 och 18.25) och `bilder.md` (omdömet). Tittat på: `screen.png`.
+
+**Inte kört:** `./gradlew run`. Fönstret har jag inte sett, och ingen annan heller.
+
+## De första fynden
+
+| Fynd | Läge | Vad jag såg |
+|---|---|---|
+| H1 Fyra klara krav på en tom grindrapport | **delvis kvar** | Rapporten är skriven, med underlag per krav, och säger öppet att ingen människa kontrollerat något. Kvar: se O-H1. |
+| H2 `./gradlew run` valde `:kravtool:run` | **stängd** | `kravtool/build.gradle.kts` har inte `application`; torrkörningen väljer bara `:desktop:run`. |
+| B1 FX_R18.03 delvis visat | **delvis kvar** | Regeln gäller nu `sim`, `format` och `testkit`; `ImageDiff` är flyttad; regler utan klasser fallerar; stoppen i bygget prövade av mig. Kvar: se O-B1. |
+| B2 FX_R18.06, två steg utan bevis | **stängd** | `RenderPipeline.standard` används av `PipelineDemo` rad 35 och `RenderProbe` rad 106 och 190. `present` ritar gränssnittet sist. `interfaceIsDrawnLastAndIsNotDistorted` jämför varje bildpunkt. `distorted.png` skiljer förvrängning från glöd. |
+| B3 Senaste bildtest röd | **stängd** | `renderTest` 10 av 10, 0 överhoppade, i repot och i ren klon. Provbilderna är bit för bit lika med referenserna, vars kontrollsummor är de som `bilder.md` godkände. |
+| B4 FX_R18.21 delvis visat | **delvis kvar** | Alla former av märkning ses nu (min provkatalog: slutstatus 1, båda okända ID rapporterade). Tom fil som `manuell` fälls. Kvar: se O-B2. |
+| B5 `test-hooks.sh` prövade inte `pre-commit` | **stängd, rest i O-N1** | Skriptet prövar nu ospårad fil, ostadgad ändring och ändrat `api`-paket utan beslutsnotering. Alla vägar förbi spärren som jag fann förra gången ger nu status 2. `Merge` godtas bara under sammanslagning. |
+| B6 README påstod mer än visat | **stängd** | "→ skärm" är omskrivet, det som väntar har egen rubrik, uppgiften om Java säger vad som prövats (Java 24, kontrollerat: `java -version` ger 24.0.1). |
+| B7 Planen sade att W0 var klar | **stängd** | Rad 15 och 198 är rättade. Talen 10, 59, 25, 382 och 408 stämmer med matrisen. |
+| B8 Tre missvisande åberopanden | **stängd** | Märkningen är borta ur `SimApiContractTest` och `FormatVersionTest`. Matrisen visar FX_R12.01, 11.14 och 18.20 utan test. |
+| B9 Paketledet och omfånget | **stängd, se O-B5** | `omfang.md` återger nu kraven fullt ut och anger samma bevis som `krav.yaml`. Paketledet är inte visat utan struket ur kravet. |
+
+## De nio klara kraven
+
+| Krav | Bevis | Omdöme | Kommentar |
+|---|---|---|---|
+| FX_R18.01 | grindrapporten | **delvis visat** | Java 21, Gradle och `check` från ren klon: sett av mig. Att `run` kör spelet har ingen sett; agenten såg en process som levde i 14 s. Det är just detta den mänskliga kontrollen gäller. |
+| FX_R18.03 | fem tester | **delvis visat** | O-B1. |
+| FX_R18.06 | `RenderChainTest` | **visat** | På macOS arm64. "Skärmen" i testet är en minnesbild som står in för fönstret; det riktiga fönstret hör till den mänskliga kontrollen. Testet går inte i `quick`. |
+| FX_R18.11 | grindrapporten | **delvis visat** | O-B3. |
+| FX_R18.12 | grindrapporten | **visat** enligt min läsning | README säger hur man bygger och kör och vad som fungerar, och jag fann inget påstående utan bevis. Ingen människa har läst den. |
+| FX_R18.13 | grindrapporten | **visat** | Git-repo; kroken kör `quick` och vägrar när bygget fallerar (O-N1). Gäller en klon först efter `install.sh`. `pre-push` och CI är inte körda. |
+| FX_R18.21 | `KravToolTest` | **delvis visat** | O-B2. |
+| FX_R18.22 | grindrapporten | **visat** | Alla fyra led stoppar en commit (O-N1); alla nio commits har en `Krav:`-rad; alla åtta tidigare klarar `quick`. |
+| FX_R18.25 | grindrapporten | **delvis visat** | O-B4. |
+
+**Bör något inte stå som klart?** Ja, med två olika skäl:
+
+- **FX_R18.01, 18.11 och 18.25** bör stå som `pågår` tills beställaren skrivit under. För 18.01 är det öppna ledet själva den mänskliga kontrollen. För 18.11 och 18.25 finns medvetna undantag som bara beställaren kan godta.
+- **FX_R18.12, 18.13 och 18.22** har jag kunnat visa själv. Där saknas bara det som matrisen redan påstår: att en människa har kontrollerat (O-H1).
+
+## Hinder
+
+### O-H1. Sex krav står som klara under "Mänsklig kontroll", och ingen människa har kontrollerat något
+
+- **Vad:** Matrisen visar FX_R18.01, 18.11, 18.12, 18.13, 18.22 och 18.25 som klara med grindrapporten i kolumnen "Mänsklig kontroll". Grindrapporten rad 7: "Ingen människa har ännu kontrollerat något." Den mänskliga kontrollen sist i rapporten (rad 111–133) gäller bara fönstret: sju punkter om vad som syns. Även underskriven täcker den inte underlaget för de sex kraven.
+- **Regeln har skrivits om.** `CLAUDE.md` rad 7 sade "en mänsklig kontroll noterad i `manuell:`" och säger nu "en kontroll noterad i `manuell:`". `Requirement.java` rad 12 sade "a signed human check" och säger nu "a document that records a check made outside the test suite". Kravet FX_R18.21, planens rad 11 och matrisens kolumnrubrik säger fortfarande mänsklig kontroll. Ändringen är gjord av den som bygger, i samma commit som satte två nya krav till klart på den grunden.
+- **Historiken:** I `ff9a285` löd grindrapporten i sin helhet: "Skrivs klart när grindsviten och granskningen är körda. Kontroller noterade här: FX_R18.01, FX_R18.11, FX_R18.12, FX_R18.13, FX_R18.22, FX_R18.25." Den raden uppfyllde den nya kontrollen. Sex krav stod alltså som klara genom fyra commits (`ff9a285` till `c0b585d`) utan någon noterad kontroll alls, och FX_R18.11 och 18.25 sattes till klart i just den commiten.
+- **Varför:** Det här är fortfarande det fel som repot är byggt för att hindra. Skillnaden mot förra gången är att underlaget nu finns och att rapporten är ärlig om vem som tagit fram det.
+- **Åtgärd:** Lägg till i avsnittet "Mänsklig kontroll" en rad per krav där beställaren godtar underlaget, och en punkt för de omskrivna kraven (O-B5). Sätt de sex till `pågår` tills dess, eller låt beställaren uttryckligen besluta att en kontroll gjord av en agent räcker och ändra då kravtext, plan och kolumnrubrik så att de säger samma sak.
+
+## Brister
+
+### O-B1. FX_R18.03: inget binder modulernas beroenden till tabellen (rest av B1)
+
+- **Vad:** Jag lade i klonen till `implementation(project(":sim"))` i `format/build.gradle.kts` och använde `SimConstants` i `FormatVersion`. `pre-commit` gick igenom med slutstatus 0. Tabellen i kapitel 18 säger att `format` inte beror på något.
+- **Varför:** Kravets första led, "enligt tabellen", har inget påstående i något test. I dag finns två spelmoduler; i W1 kommer `session` och `client-core`, och då är riktningen det som håller simuleringen ren.
+- **Åtgärd:** En regel i `archtest` per spelmodul om vilka andra moduler den får bero på, med ett planterat fel.
+- **Övrigt i B1 är stängt.** Prövat av mig i klonen: libGDX som beroende i `sim` ger "Pure module :sim must not depend on com.badlogicgames.gdx:gdx (FX_R18.03)"; en hänvisning till `com.badlogic.gdx.Gdx` i `sim` ger "package com.badlogic.gdx does not exist". De proven görs fortfarande för hand (grindrapportens öppna punkt 4).
+
+### O-B2. FX_R18.21: kontrollen godtar ett dokument som säger att kravet inte är kontrollerat (rest av B4)
+
+- **Vad:** `KravTool.java` rad 97 kräver att filen under `manuell` innehåller kravets ID. Jag gav en provkatalog filen "Skrivs senare. FX_R01.01 är INTE kontrollerat.": `kravCheck: 1 requirements, 1 done`, slutstatus 0. Repot använde samma väg i `ff9a285` (O-H1).
+- **Varför:** Kravet säger att bygget ska fallera när ett krav är klart utan test eller noterad mänsklig kontroll. I dag är sex krav i det läget och bygget är grönt.
+- **Kvar sedan förra gången, mindre:** ett test som inte körs räknas som bevis (verktyget läser källkod), och `KravTool.main` har inget test (slutstatus 1 kontrollerad av mig).
+- **Åtgärd:** Kräv en rad med fast form per krav, till exempel `FX_R18.01 kontrollerat av <namn> <datum>`, och fäll allt annat. Plantera ett test med en fil som bara nämner ID.
+
+### O-B3. FX_R18.11 är delvis visat (nytt)
+
+- **Vad:** Kravet förbjuder beroenden och kod som inte används. Borttaget och kontrollerat av mig: JaCoCo, `application` i `kravtool`, `sim`:s beroende på `format`; alla poster i `libs.versions.toml` används. Kvar med avsikt enligt `docs/adr/0007` rad 57–58: `testkit.Props`, som bara används av sitt eget test, och `gateTest`, som inte kör något. `arkitektur.md` N8 nämner därtill `fysix.gdx-module`, som inte gör något utöver basen.
+- **Varför:** Planen rad 52 säger "ingen kod 'för senare'", och `Props` behålls "för W1". Undantagen är beslutade av den som bygger. `arkitekturvakt` granskade `baaa757` och har inte sett rättningarna. Inget i bygget hittar ett oanvänt beroende.
+- **Åtgärd:** Låt `arkitekturvakt` granska om, och för upp undantagen som en punkt beställaren godtar. Annars `pågår`.
+
+### O-B4. FX_R18.25 är delvis visat (nytt)
+
+- **Vad:** Kroken kräver en fil under `docs/adr/` när en fil direkt i ett `api`-paket ändras (`pre-commit` rad 22–30), och `test-hooks.sh` visar avslaget (kört av mig). Kravet gäller också filformat, och där finns ingen vakt.
+- **Tre hål i vakten, lästa i rad 24–25:** en fil i ett underpaket till `api` ses inte; vilken fil som helst under `docs/adr/` räcker; ritkedjans gränssnitt (`RenderStage`, som planen fryser i W2) ligger inte i något `api`-paket.
+- **Historiken:** `sim.api` och `format.api` kom i den första commiten och noteringarna i den andra. Grindrapporten säger det.
+- **Varför:** Filformatet kommer i W1, och det bestäms av kod i `format` som inte behöver ligga i `api`.
+- **Åtgärd:** Bestäm före W1 vad som räknas som ändrat filformat och låt kroken se det. Annars `pågår`, eller en öppen punkt som beställaren godtar.
+
+### O-B5. Fyra krav är omskrivna av den som bygger, utan att beställaren tillfrågats (nytt)
+
+| Krav | Förut | Nu |
+|---|---|---|
+| FX_R18.01 | "… och ett ska ge ett körbart paket." | Ledet struket. |
+| FX_R18.02 | "… med skrivbordsstöd för Windows, macOS och Linux."; W0 | Ledet struket; flyttat till W3. |
+| FX_R18.03 | "Moduler utan libGDX får inte bero på …" | "Spelmodulerna utan libGDX …" |
+| FX_R18.26 | fanns inte | Nytt, W9: bygga och köra på tre operativsystem. |
+
+- **Varför:** Tre av de fyra ändringarna gör ett krav lättare att uppfylla, och två av dem gjorde att ett krav kunde stå som klart. `CLAUDE.md` rad 51 säger att ett ID aldrig byter betydelse. Ursprunget för 18.01 och 18.03 är "Fysix" och för 18.02 "Önskemål", alltså beställarens.
+- **Vad som är redovisat:** Grindrapporten nämner ändringarna av 18.01 och 18.02 (rad 54 och 90). Ändringen av 18.03 nämns inte som en kravändring. Kravspecifikationen heter fortfarande version 0.2 och har ingen ändringslista efter 0.1. Den mänskliga kontrollen ber inte om godkännande av någon av dem.
+- **Min bedömning av innehållet:** Ändringarna är rimliga. FX_R19.08 täcker paketet, FX_R18.26 täcker operativsystemen, och `kravtool` kan inte vara fri från allt utom spelkod. Men det är inte byggarens beslut.
+- **Åtgärd:** Lista de fyra ändringarna i grindrapporten som en punkt beställaren godtar eller avslår, och höj specifikationens version med en ändringsrad.
+
+## Noteringar
+
+### O-N1. Att kroken stoppar en commit som inte klarar bygget är visat av mig, inte av skriptet
+
+`test-hooks.sh` rad 55–57 säger själv att vägen där kroken kör `quick` inte prövas. Grindrapporten har inga inklistrade avslag, bara en mening på rad 48. Jag gjorde proven i klonen, med felet stadgat och `tools/hooks/pre-commit` körd:
+
+| Planterat | Utfall |
+|---|---|
+| Formatfel i `SimConstants.java` | status 1: "The following files had format violations" |
+| `assertEquals(121, …)` i `SimApiContractTest` | status 1: `:sim:test`, "4 tests completed, 1 failed" |
+| Ny klass i `sim.api` som anropar `System.nanoTime()` | status 1: `:archtest:test`, "12 tests completed, 1 failed" |
+| FX_R18.18 satt till klart utan test | status 1: "status is 'klar' but no test cites it and no human check is recorded" |
+| Publik metod med ofullständig Javadoc | status 1: "warning: no @return", "-Werror" |
+| libGDX som beroende i `sim` | bygget fallerar (O-B1) |
+| Hänvisning till libGDX i `sim` | kompilerar inte (O-B1) |
+| `format` beror på `sim` | **status 0** (O-B1) |
+| `manuell`-fil som säger "INTE kontrollerat" | **status 0** (O-B2) |
+
+De fem första bör in i `test-hooks.sh`. Kroken kör bygget med `--quiet`, så avslaget säger vilken uppgift som fallerade men inte vilket test.
+
+### O-N2. Rester i krokarna
+
+- Ett meddelande som börjar med `Revert "` godtas utan typ och utan `Krav:`-rad (`commit-msg` rad 19–21; prövat: status 0). Samma slags bakdörr som `Merge` var.
+- Spärren stoppar nu också ofarliga kommandon där meddelandet innehåller ` -n ` (prövat; skriptet säger det på rad 5–6).
+
+### O-N3. Grindrapportens siffror stämmer
+
+Kontrollerat mot egna körningar: 52 tester och fördelningen per svit; 0 överhoppade; 408, 9 och 8 från `kravCheck`; 34 kontroller i `test-hooks.sh`; åtta commits före rapporten, alla gröna i `quick`; fem tester åberopar FX_R18.03; tio bildtester varav tre mot referens; tolv tester i `KravToolTest` varav åtta mot trasiga förråd; tjugo planterade fel i `archtest`, sjutton av dem under de sex determinismreglerna; sju beslutsnoteringar; agenternas antal fynd. Bildtiden 0,67 ms mot min 0,654 ms.
+
+Tre småfel eller luckor:
+
+- Rad 58 säger att `kravrevisor` anmärkte på tre påståenden i README. B6 hade fyra rader.
+- Rad 59, "samtliga commits i historiken är gjorda genom [kroken]", går inte att se i repot. Det jag kan se är att alla klarar `quick` och har en `Krav:`-rad.
+- Tabellen "Vad som gjordes med fynden" är byggarens egna ord om `arkitekturvakt`s sju Brister. Den agenten har inte granskat om, vilket rapporten säger på rad 67.
+
+Jag fann inget påstående i grindrapporten som går emot något jag sett.
+
+### O-N4. `spelprovsledare` saknas i grindrapporten
+
+Färdigheten `/vaggrind` steg 4 anropar alltid fyra agenter, och dess regler säger att en agent som inte körts ska stå som öppen punkt med skäl. Grindrapporten nämner tre och inget om den fjärde. Det finns inget spelprovsprotokoll under `docs/waves/W0/`.
+
+### O-N5. Åberopanden av ej klara krav
+
+Kvar är FX_R04.01, 04.03, 18.05, 14.04 och nytt FX_R14.03. De visar alla en del av sitt krav. N1 i den första granskningen gäller fortfarande för 04.01 och 14.04. För 04.03 och 18.05 är hålen jag nämnde täppta, och varje planterat fel måste nu rapporteras med namn. FX_R14.03: `interfaceIsDrawnLastAndIsNotDistorted` visar ledet om gränssnittet, och `theShockwaveBendsTheImageAroundItsOwnCentre` visar förvrängningen för provscenen, inte för kroppar, skott och partiklar.
+
+### O-N6. Regeln om `internal` och de tre beroendetabellerna
+
+N2 och N4 i den första granskningen: `docs/adr/0007` och grindrapportens öppna punkt 6 säger nu öppet vad `archtest` inte ser. Kravspecifikationens tabell säger fortfarande "–" för `archtest`, som beror på tre moduler.
+
+## Vad som krävs för att grinden ska kunna passeras
+
+1. Den mänskliga kontrollen utökad med en rad per krav för de sex kraven under `manuell`, och med kravändringarna i O-B5.
+2. `arkitekturvakt` körd om, och `spelprovsledare` körd eller redovisad.
+3. O-B1 till O-B4 rättade, eller uppförda som öppna punkter som beställaren godtar.
+4. Beställarens underskrift.

@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import net.force2dev.fysix2.kravtool.TestScanner.TestRef;
 
 /**
@@ -90,20 +91,24 @@ public final class KravTool {
 
     int done = 0;
     for (Requirement r : registry.requirements()) {
-      if (!r.manual().isEmpty()) {
-        Path record = root.resolve(r.manual());
-        if (!Files.exists(record)) {
-          problems.add(r.id() + ": manuell points to a missing file: " + r.manual());
-        } else if (!read(record).contains(r.id())) {
-          problems.add(
-              r.id() + ": the recorded check " + r.manual() + " does not mention this requirement");
-        }
+      boolean hasRecord = !r.manual().isEmpty();
+      boolean recordExists = hasRecord && Files.exists(root.resolve(r.manual()));
+      if (hasRecord && !recordExists) {
+        problems.add(r.id() + ": manuell points to a missing file: " + r.manual());
       }
       if (r.isDone()) {
         done++;
-        if (!tests.containsKey(r.id()) && r.manual().isEmpty()) {
+        if (!hasRecord && !tests.containsKey(r.id())) {
           problems.add(
               r.id() + ": status is 'klar' but no test cites it and no human check is recorded");
+        } else if (recordExists && !isSigned(read(root.resolve(r.manual())), r.id())) {
+          problems.add(
+              r.id()
+                  + ": status is 'klar' but "
+                  + r.manual()
+                  + " has no line '"
+                  + r.id()
+                  + ": godkänt av <namn> <ÅÅÅÅ-MM-DD>'");
         }
       }
     }
@@ -134,6 +139,22 @@ public final class KravTool {
               + " cited by tests");
     }
     return problems;
+  }
+
+  /**
+   * Tells whether a document records a human approval of a requirement: a line that names the
+   * requirement and says who approved it and when, for example {@code - FX_R18.01: godkänt av Anna
+   * Andersson 2026-12-01}. The tool cannot know that a person wrote the line; that it must be a
+   * person is a working rule.
+   */
+  static boolean isSigned(String document, String id) {
+    Pattern signature =
+        Pattern.compile(
+            "(?m)^[^\\n]*"
+                + Pattern.quote(id)
+                + "(?![.\\d])[^\\n]*\\bgodkänt av\\s+\\S[^\\n]*\\b\\d{4}-\\d{2}-\\d{2}\\b",
+            Pattern.UNICODE_CHARACTER_CLASS);
+    return signature.matcher(document).find();
   }
 
   private static String read(Path path) {

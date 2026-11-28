@@ -21,10 +21,10 @@ fi
 
 # A changed interface between modules needs a decision record in the same commit (FX_R18.25).
 staged=$(git diff --cached --name-only --diff-filter=ACMRD)
-if printf '%s\n' "$staged" | grep -Eq '/api/[^/]+\.java$'; then
+if printf '%s\n' "$staged" | grep -Eq '/api/.*\.java$'; then
   if ! printf '%s\n' "$staged" | grep -q '^docs/adr/'; then
     echo "pre-commit: an api package changed but no decision record under docs/adr/ is staged." >&2
-    printf '%s\n' "$staged" | grep -E '/api/[^/]+\.java$' | sed 's/^/            /' >&2
+    printf '%s\n' "$staged" | grep -E '/api/.*\.java$' | sed 's/^/            /' >&2
     exit 1
   fi
 fi

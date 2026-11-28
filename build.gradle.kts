@@ -41,14 +41,41 @@ tasks.named("check") {
   subprojects.forEach { sub -> dependsOn(sub.tasks.matching { it.name == "check" }) }
 }
 
-// Every module must declare which kind it is, so that no module escapes the boundary rules
-// (FX_R18.03): pure (no libGDX on the classpath) or gdx (thin adapters).
+// Which modules a module may depend on, tests included. This table is the architecture
+// (docs/arkitektur/moduler.md); a dependency that is not listed here fails the build, and a new
+// module must be added here before it can be built (FX_R18.03).
+val allowedModuleDependencies =
+    mapOf(
+        ":format" to setOf<String>(),
+        ":sim" to setOf(":testkit"),
+        ":testkit" to setOf(),
+        ":kravtool" to setOf(":testkit"),
+        ":archtest" to setOf(":format", ":sim", ":testkit"),
+        ":client-gdx" to setOf(":testkit"),
+        ":desktop" to setOf(":client-gdx"),
+    )
+
 subprojects {
   afterEvaluate {
+    // Every module must declare which kind it is, so that no module escapes the boundary rules:
+    // pure (no libGDX on the classpath) or gdx (thin adapters).
     val kind = listOf("fysix.pure-module", "fysix.gdx-module").filter { plugins.hasPlugin(it) }
     if (kind.size != 1) {
       throw GradleException(
           "Module $path must apply exactly one of fysix.pure-module and fysix.gdx-module")
+    }
+    val allowed =
+        allowedModuleDependencies[path]
+            ?: throw GradleException(
+                "Module $path is not in the module dependency table in the root build.gradle.kts")
+    configurations.forEach { configuration ->
+      configuration.dependencies.withType<ProjectDependency>().forEach { dependency ->
+        if (dependency.path !in allowed) {
+          throw GradleException(
+              "Module $path must not depend on ${dependency.path}; " +
+                  "allowed: $allowed (root build.gradle.kts, FX_R18.03)")
+        }
+      }
     }
   }
 }

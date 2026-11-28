@@ -1,5 +1,5 @@
 // Conventions shared by every Java module: Java 21 toolchain, warnings as errors, Error Prone,
-// formatting, JUnit, and the split between fast tests (every commit) and gate tests (every push).
+// formatting and JUnit.
 import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
@@ -32,24 +32,11 @@ tasks.withType<JavaCompile>().configureEach {
 // between modules, and an undocumented contract cannot be reviewed.
 tasks.named<JavaCompile>("compileJava") { options.compilerArgs.add("-Xdoclint:all/protected") }
 
-// Fast tests: run by `quick` at every commit. Tests tagged "slow" or "render" are gate tests.
+// Fast tests: run by `quick` at every commit. Tests tagged "render" need a window and run in the
+// render test task of the module that has them.
 tasks.named<Test>("test") {
-  useJUnitPlatform { excludeTags("slow", "render") }
+  useJUnitPlatform { excludeTags("render") }
 }
-
-val testSourceSet = the<SourceSetContainer>()["test"]
-
-val gateTest =
-    tasks.register<Test>("gateTest") {
-      description = "Runs the slow tests (tag \"slow\") that are too long for every commit."
-      group = "verification"
-      testClassesDirs = testSourceSet.output.classesDirs
-      classpath = testSourceSet.runtimeClasspath
-      useJUnitPlatform { includeTags("slow") }
-      shouldRunAfter(tasks.named("test"))
-    }
-
-tasks.named("check") { dependsOn(gateTest) }
 
 tasks.withType<Test>().configureEach {
   testLogging {

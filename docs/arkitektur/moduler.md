@@ -14,6 +14,7 @@ Tre slag av moduler (se `docs/adr/0007`):
 
 - En ren modul har inte libGDX på klassvägen (`fysix.pure-module` i `build-logic/`), varken direkt eller genom ett annat beroende.
 - Varje modul måste ange sitt slag; rotbygget fallerar annars.
+- Vilka moduler en modul får bero på står i tabellen `allowedModuleDependencies` i rotens `build.gradle.kts`. Ett beroende utanför den fallerar bygget. Tabellen och det här dokumentet ska säga samma sak.
 - Reglerna för spelmoduler kontrolleras av `archtest`, med ett planterat fel per förbud. `archtest` kan inte se libGDX-modulerna; dem bedömer agenten `arkitekturvakt`.
 - En modul skapas i den våg som först behöver den.
 
@@ -23,7 +24,7 @@ Tre slag av moduler (se `docs/adr/0007`):
 |---|---|---|---|---|
 | `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll | – | `FormatVersion` |
 | `sim` | nej | Simuleringen: fysik, regler, händelser | – (format från W1) | Gränssnitten i `sim.api` (utkast); ingen implementation |
-| `testkit` | nej | Hjälp för tester i alla moduler | – | `@Krav`, `Props` (egenskapstester) |
+| `testkit` | nej | Hjälp för tester i alla moduler | – | `@Krav` |
 | `kravtool` | nej | Kravspårning; körs av bygget, ingår inte i spelet | – | Register, testsökning, matris, tabeller, kontroll |
 | `archtest` | nej | Arkitekturregler; bara tester | format, sim, testkit | Nio regler, var och en med planterade fel som måste rapporteras med namn |
 | `client-gdx` | ja | Tunna adaptrar mot libGDX | – (senare client-core, editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`, provscen. Bland testerna: ritprovet och bildjämförelsen |

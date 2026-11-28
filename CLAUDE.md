@@ -4,7 +4,7 @@ Det här repot byggs i vågor enligt `docs/genomforandeplan.md`, mot kraven i `d
 
 ## Tre regler som inte bryts
 
-1. **Inget är klart utan bevis.** Sätt aldrig ett krav till `klar` utan ett test märkt `@Krav("FX_R…")` som visar hela kravet, eller en kontroll noterad i `manuell:` i ett dokument som nämner kravets ID. Märk bara ett test med krav som det visar en del av; märk aldrig i förväg. Skriv aldrig i README eller en rapport att något fungerar om det inte är visat.
+1. **Inget är klart utan bevis.** Sätt aldrig ett krav till `klar` utan ett test märkt `@Krav("FX_R…")` som visar hela kravet, eller en mänsklig kontroll som en person har skrivit under i dokumentet som `manuell:` pekar på. Det du själv har kört men som väntar på underskrift har status `pågår`. **Skriv aldrig själv en rad "godkänt av …"; den raden skriver bara en människa.** Märk bara ett test med krav som det visar en del av; märk aldrig i förväg. Skriv aldrig i README eller en rapport att något fungerar om det inte är visat.
 2. **Varje commit är testad.** Krokarna kör `./gradlew quick`. Hoppa aldrig över dem (`--no-verify` är spärrat). Fallerar kroken: rätta orsaken.
 3. **Det du inte kan verifiera säger du.** Du kan inte höra ljud, känna styrningen eller avgöra om spelet är roligt. Skriv det i rapporten och lämna det till den mänskliga kontrollen.
 
@@ -35,6 +35,7 @@ Typer: `feat fix docs test refactor perf build chore golden`. Skriv `Krav: inga`
 - **Simuleringen (`sim`) och `format`** får inte läsa klockan, använda `Math` (använd `StrictMath`), `Random`, `HashMap`, `HashSet`, `Set.of`, `Map.of`, trådar eller statiska fält som inte är `final` (använd `SplittableRandom` med frö, `LinkedHashMap`, `List.of`). `archtest` stoppar det.
 - **Enda vägen in i simuleringen** är `Simulation.step(TickInput, …)`; enda vägen ut är händelserna och `WorldView`.
 - **Publikt i `api`-paketet**, allt annat i `internal`. Varje publik typ och metod i `api` har Javadoc.
+- **Inget i förväg.** Lägg inte in kod, uppgifter eller beroenden som inget använder än.
 - **Avstämningsvärden i datafiler**, aldrig som tal i koden.
 - **Enheter:** e, sekunder, radianer moturs från x-axeln, y uppåt (`docs/adr/0004-enheter-och-koordinater.md`).
 
@@ -43,7 +44,7 @@ Typer: `feat fix docs test refactor perf build chore golden`. Skriv `Krav: inga`
 | Du ändrar | Uppdatera i samma commit |
 |---|---|
 | Ett `api`-paket eller ett filformat | En beslutsnotering i `docs/adr/` (kroken kräver det), och `docs/arkitektur/granssnitt.md` |
-| En moduls ansvar eller beroenden | `docs/arkitektur/moduler.md` |
+| En moduls ansvar eller beroenden | `docs/arkitektur/moduler.md`, och tabellen `allowedModuleDependencies` i rotens `build.gradle.kts` |
 | Ett krav eller ett test med `@Krav` | `./gradlew kravGenerate` |
 | Ett filformats version | Versionsbyte (`Migration`) och en exempelfil i gamla versionen |
 | En referensbild eller annan referensfil | Egen commit av typen `golden`, efter att `bildgranskare` godkänt |
@@ -52,9 +53,9 @@ Krav ändras i `docs/krav/krav.yaml`, aldrig i tabellerna i `kravspecifikation.m
 
 ## Tester
 
-- Snabba tester körs vid varje commit och ska hållas snabba (`quick` under 90 s). Märk långsamma tester `@Tag("slow")` och bildtester `@Tag("render")`.
+- Snabba tester körs vid varje commit och ska hållas snabba (`quick` under 90 s). Bildtester märks `@Tag("render")` och körs i `check`. Behövs ett långsamt test: lägg till en uppgift för taggen `slow` i `build-logic/` i samma commit (`docs/adr/0008`).
 - Ett test visar ett beteende och heter efter det (`shieldRechargesAtTheSimulationStep`).
-- Slumpade fall görs med `testkit.Props.forAll`, som anger fröet vid fel.
+- Slumpade fall görs med frö, och ett fel ska ange fröet som återskapar det. Hjälpklassen för det läggs i `testkit` med det första testet som behöver den.
 - Bildtester kräver vaken skärm. Bygget väcker den på macOS.
 - En regel i `archtest` ska ha planterade fel, ett per förbud, som måste rapporteras med namn.
 - Allt publikt i produktionskod ska ha Javadoc; bygget kräver det.

@@ -8,7 +8,7 @@ Spelet byggs i elva vågor, W0–W10. Varje våg lämnar något som går att spe
 
 Tre regler bär planen:
 
-1. **Inget är klart utan bevis.** Ett krav får bara märkas klart om ett test åberopar det eller en människa har kontrollerat det och det är noterat. Bygget fallerar annars.
+1. **Inget är klart utan bevis.** Ett krav får bara märkas klart om ett test åberopar det eller en människa har kontrollerat det och skrivit under. Bygget fallerar annars. Det som byggaren själv har kört men som väntar på underskrift står som pågår.
 2. **Varje commit är testad.** En krok kör formatkontroll, snabba tester, arkitekturregler och kravkontroll före varje commit, mot exakt det innehåll som committas.
 3. **Det som inte går att mäta avgörs av en människa, och det sägs öppet.** Om spelet är roligt, hur det låter och hur styrningen känns kan inget test avgöra. Varje våg har därför en mänsklig kontroll som beställaren gör och skriver under.
 
@@ -58,7 +58,7 @@ En våg är klar när grinden är passerad. Färdigheten `/vaggrind W<N>` kör d
 1. Hela sviten grön: `./gradlew check`, och från respektive våg även `labb`, `soak` och `perf`.
 2. Kravmatrisen: varje krav med prioritet Ska i vågen har status klar.
 3. Granskningsagenternas rapporter utan öppna hinder.
-4. Den mänskliga kontrollen gjord och underskriven av beställaren i grindrapporten.
+4. Den mänskliga kontrollen gjord och underskriven av beställaren i grindrapporten, med en rad per krav som vilar på den.
 5. README:s avsnitt "Det här fungerar" uppdaterat, och taggen `wave-<N>` satt.
 
 ### Granskningsagenterna
@@ -89,7 +89,7 @@ Beställaren gör den mänskliga kontrollen vid varje grind, enligt ett protokol
 |---|---|---|---|---|
 | `format` | nej | Dataklasser, JSON, versionsbyte, kontroll, egenskapsschema | – | W0 |
 | `sim` | nej | Fysik, vapen, regler, uppdragslogik, händelser | format | W0 |
-| `testkit` | nej | Kravmärkning, egenskapstester; från W1 simuleringsrigg och labbkörare | rena moduler | W0 |
+| `testkit` | nej | Kravmärkning; från W1 egenskapstester, simuleringsrigg och labbkörare | rena moduler | W0 |
 | `kravtool` | nej | Kravspårning: matris, tabeller, kontroll | – | W0 |
 | `archtest` | nej | Arkitekturregler | rena moduler | W0 |
 | `client-gdx` | ja | Ritsteg, shaders, scene2d-vyer, adaptrar för ljud och handkontroll | client-core, editor-core | W0 |
@@ -105,7 +105,7 @@ Beställaren gör den mänskliga kontrollen vid varje grind, enligt ett protokol
 - Rena moduler har inte libGDX på klassvägen. En import kompilerar inte.
 - `archtest` förbjuder klocka, `Math` (ska vara `StrictMath`), ofröad slump, osorterade samlingar, trådar och föränderligt statiskt tillstånd i `sim` och `format`, och förbjuder andra moduler att använda en spelmoduls `internal`-paket. Varje förbud har ett planterat fel som måste rapporteras med namn.
 - Varje spelmodul har ett `api`-paket; allt annat i den är internt. Verktygs- och libGDX-moduler har ingen sådan uppdelning (`docs/adr/0007`).
-- Varje modul måste ange sitt slag, ren eller libGDX; bygget fallerar annars.
+- Varje modul måste ange sitt slag, ren eller libGDX, och vilka moduler den får bero på står i en tabell i rotbygget. Ett beroende utanför tabellen fallerar bygget.
 
 ### Gränssnitt och när de fryses
 
@@ -144,7 +144,7 @@ Ett fryst gränssnitt ändras bara med en beslutsnotering och nya referensfiler.
 | Lager | Hur | Körs | Från |
 |---|---|---|---|
 | Enhetstester | JUnit, ett påstående per beteende, märkta med krav | varje commit | W0 |
-| Egenskapstester | `testkit.Props`: många slumpade fall med frö; ett fel anger fröet som återskapar det | varje commit | W0 |
+| Egenskapstester | Många slumpade fall med frö; ett fel anger fröet som återskapar det | varje commit | W1 |
 | Arkitekturregler | ArchUnit i `archtest`, med planterade fel | varje commit | W0 |
 | Kravkontroll | `kravCheck`: klart krav utan test, okänt krav i test, inaktuella dokument | varje commit | W0 |
 | Bildtester | Ritprovet renderar fasta scener i ett dolt fönster till PNG; jämförs mot referensbilder med tolerans | varje push, grind | W0 |
@@ -158,7 +158,7 @@ Ett fryst gränssnitt ändras bara med en beslutsnotering och nya referensfiler.
 | Editor | Spara och läs ger samma bana; slumpade kommandon och sedan ångra allt ger originalet | varje commit | W5 |
 | Uppdrag | Ett test per utlösare, villkor och åtgärd; varje medföljande uppdrag spelat igenom av skript; kaoskörning som letar låsningar | commit, grind | W7 |
 
-`quick` ska ta under 90 sekunder. Blir den längre flyttas tester till grindsviten med taggen `slow`.
+`quick` ska ta under 90 sekunder. Blir den längre flyttas tester till grindsviten med en tagg för långsamma tester; uppgiften för den läggs till när den först behövs.
 
 ### Hur varje område verifieras
 
@@ -201,9 +201,9 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 
 **Leveranser.** Gradle-bygge med Java 21. Modulerna format, sim, testkit, kravtool, archtest, client-gdx, desktop. Kravregister och genererade dokument. Krokar. Sju agenter och färdigheten `/vaggrind`. Utkast till simuleringens gränssnitt. Ritkedjan värld → förvrängning → glöd → skärm med en provscen.
 
-**Automatiskt bevis.** Ren klon klarar `check`. Planterade fel fångas: klart krav utan test, okänt krav i test, klocka, `Math`, ofröad slump, osorterade samlingar och trådar i simuleringen, libGDX i en ren modul, commit-meddelande utan krav. Provbilderna matchar referensbilderna; förvrängning utan vågor ändrar inte bilden; gränssnittet ritas sist och oförvrängt.
+**Automatiskt bevis.** Ren klon klarar `check`. Planterade fel fångas: klart krav utan test eller underskrift, okänt krav i test, klocka, `Math`, ofröad slump, osorterade samlingar och trådar i simuleringen, libGDX i en ren modul, beroende mellan moduler utanför tabellen, commit-meddelande utan krav. Provbilderna matchar referensbilderna; förvrängning utan vågor ändrar inte bilden; gränssnittet ritas sist och oförvrängt.
 
-**Mänsklig kontroll.** `./gradlew run` öppnar ett fönster med provscenen och en våg som breder ut sig.
+**Mänsklig kontroll.** `./gradlew run` öppnar ett fönster med provscenen och en våg som breder ut sig. Beställaren skriver också under de sex krav i vågen som inget test kan visa.
 
 ### W1 Flyglabb A (55 krav)
 
