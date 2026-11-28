@@ -36,6 +36,19 @@ public final class Simulations {
   }
 
   /**
+   * Says what is wrong with giving a tuning value to the simulation, so that a program can ask
+   * before it sends the command.
+   *
+   * @param name the name of the value
+   * @param value the value
+   * @return the problem in words, or an empty text when the simulation would take the value
+   */
+  public static String tuningProblem(String name, double value) {
+    String problem = Tuning.problem(name, value);
+    return problem == null ? "" : problem;
+  }
+
+  /**
    * Creates a simulation at tick 0 with the seed 0. See {@link #create(LevelDef, TuningSet, int,
    * long)}.
    *

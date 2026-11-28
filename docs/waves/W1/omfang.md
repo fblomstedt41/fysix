@@ -14,7 +14,7 @@ Mål: svara på frågan om det är roligt att flyga i ett gravitationsfält. Vå
 | Fysiklabbet: nio scener med mätvärden och rapport, `./gradlew labb` | `lab` | cbd85ac |
 | Banan "Flyglabbet": en landbar planet, en slungkropp, en måne i bana, en sten i bana, väggar | `assets` | 170963b |
 
-Besluten står i `docs/adr/0010`, `0011`, `0012` och, efter granskningen, `0013`.
+Besluten står i `docs/adr/0010`, `0011`, `0012` och, efter granskningarna, `0013` och `0014`.
 
 ## Kraven i vågen
 
@@ -31,14 +31,17 @@ Besluten står i `docs/adr/0010`, `0011`, `0012` och, efter granskningen, `0013`
 | FX_R01.06 | Känns det som ett spel och inte som en simulator? |
 | FX_R16.07 | Fungerar fönster och helskärm utan att skärmen byter upplösning? |
 
-**Preciserade av byggaren, väntar på beställarens besked (2).** Det som är byggt avviker från kravets ordalydelse på en punkt, och testerna visar det byggda.
+**Preciserade av byggaren, väntar på beställarens besked (2 som står som påbörjade, och två preciseringar till).** Det som är byggt avviker från kravets ordalydelse på en punkt, och testerna visar det byggda.
 
 | Krav | Kravet säger | Byggt | Varför |
 |---|---|---|---|
 | FX_R08.01 | Kameran förskjuts i färdriktningen i proportion till farten | I proportion upp till ett tak (halva avståndet från bildens mitt till överkanten), därefter konstant | Med fast zoom lämnade skeppet annars bilden vid 360 e/s. Automatisk zoom kommer i W2 |
 | FX_R19.03 | Tiden från tangenttryck till verkan i simuleringen är högst ett steg | Tangenterna läses en gång per bildruta och verkar i den bildrutans första steg | Vid 60 bilder per sekund går två steg per bildruta; ett tryck kan alltså vänta upp till en bildruta på att bli läst |
 
-Till samma besked hör en precisering av enheterna i kapitel 3: "1 e är en bildpunkt vid zoom 1,0" gäller på en skärm som är 720 bildpunkter hög; på andra skärmar ritas allt större eller mindre i samma mån (`docs/adr/0011`).
+Till samma besked hör två preciseringar till:
+
+- **FX_R04.18** (inget föremål passerar genom en vägg eller en fast kropp) står som klart, med ett undantag: ett föremål som kläms mellan en kropp i rörelse och en vägg, och inte kan glida undan, blir kvar inne i kroppen tills den passerat. Det trycks aldrig in i eller genom väggen. Vad klämning ska betyda för föremålet avgörs av FX_R04.28 i W2. I den medföljande banan kan det inte inträffa (månens väg går som närmast 718 e från en vägg).
+- Enheterna i kapitel 3: "1 e är en bildpunkt vid zoom 1,0" gäller på en skärm som är 720 bildpunkter hög; på andra skärmar ritas allt större eller mindre i samma mån (`docs/adr/0011`).
 
 **Större än vågen (18).** Kravet som helhet rymmer mer än W1 bygger. Den del som hör till W1 är byggd; resten kommer i den våg som anges. Statusen är `pågår`, och förslaget är att beställaren godkänner att resten följer med till den vågen.
 

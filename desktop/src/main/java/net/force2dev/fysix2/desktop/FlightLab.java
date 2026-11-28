@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import java.lang.System.Logger;
 import java.util.List;
+import java.util.function.Consumer;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
 import net.force2dev.fysix2.client.gdx.render.LabInterface;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
@@ -12,6 +13,7 @@ import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.Controls;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
+import net.force2dev.fysix2.clientcore.api.FrameTimer;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 
 /**
@@ -27,18 +29,18 @@ final class FlightLab extends ApplicationAdapter {
   private static final String BUILD = "w1-dev";
 
   private final DrawListPainter painter = new DrawListPainter();
-  private final FlightFiles flights;
+  private final Consumer<LabSession.Flight> flights;
+  private final FrameTimer drawTimer = new FrameTimer(System::nanoTime);
 
   private LabSession lab;
   private RenderPipeline pipeline;
   private TextPainter text;
   private int width;
   private int height;
-  private double drawMillis;
   private int windowedWidth = 1280;
   private int windowedHeight = 720;
 
-  FlightLab(FlightFiles flights) {
+  FlightLab(Consumer<LabSession.Flight> flights) {
     this.flights = flights;
   }
 
@@ -47,8 +49,7 @@ final class FlightLab extends ApplicationAdapter {
     text = new TextPainter();
     lab =
         LabSession.open(
-            FlightLab::read,
-            new LabSession.Environment(BUILD, System::nanoTime, LOG, flights::save));
+            FlightLab::read, new LabSession.Environment(BUILD, System::nanoTime, LOG, flights));
   }
 
   @SuppressWarnings("ReturnsNullCollection") // LabSession.Assets: null means no such file.
@@ -85,12 +86,12 @@ final class FlightLab extends ApplicationAdapter {
       return;
     }
     lab.frame(Gdx.graphics.getDeltaTime());
-    long before = System.nanoTime();
+    drawTimer.begin();
     painter.show(lab.scene(width, height));
     pipeline.render(new FrameContext(width, height, List.of()));
     pipeline.present(width, height, this::drawInterface);
-    drawMillis += ((System.nanoTime() - before) / 1_000_000.0 - drawMillis) * 0.05;
-    lab.measured(Gdx.graphics.getFramesPerSecond(), drawMillis);
+    drawTimer.end();
+    lab.measured(Gdx.graphics.getFramesPerSecond(), drawTimer.meanMillis());
   }
 
   private void drawInterface(int targetWidth, int targetHeight) {

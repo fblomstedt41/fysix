@@ -216,6 +216,19 @@ class CameraAndSceneTest {
     double falling = sim.view().ship(0).velocityY();
     assertTrue(falling < 0);
     assertEquals(falling / 240 * 4, after.y(0) - before.y(0), 1e-3);
+    // And so is the loose stone, the only grey circle in the scene.
+    double stoneFalling = sim.view().freeBody(0).velocityY();
+    assertTrue(stoneFalling < -1, "the stone should be falling: " + stoneFalling);
+    assertEquals(stoneFalling / 240 * 4, stone(halfway).y() - stone(atStep).y(), 1e-3);
+  }
+
+  private static DrawList.Disc stone(DrawList list) {
+    for (DrawList.Shape shape : list.shapes()) {
+      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.SMOKE) {
+        return disc;
+      }
+    }
+    throw new AssertionError("no stone in the scene");
   }
 
   @Test

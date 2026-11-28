@@ -51,6 +51,9 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *       dense, and zoomed out with the zoom key
  *   <li>{@code lab-screen.png}: the lab's whole screen with measurements and the tuning panel
  *   <li>{@code lab-failure.png}: what the lab shows when its level file is missing
+ *   <li>{@code lab-start.png}, {@code lab-start-dense.png}, {@code lab-liftoff.png}: the first view
+ *       of the game as shipped at the W1 gate (a second frozen set of data), with the interface, on
+ *       two screens, and after a second of thrust
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  * </ul>
  */
@@ -212,9 +215,18 @@ public final class RenderProbe extends ApplicationAdapter {
    * Reads the probe's own frozen copies of the level, the tuning values and the ship, so that the
    * images change only when the drawing does, not when a shipped value is tuned.
    */
-  @SuppressWarnings("ReturnsNullCollection") // LabSession.Assets: null means no such file.
   private static byte[] frozen(String path) {
-    try (InputStream in = RenderProbe.class.getResourceAsStream("/probe/" + path)) {
+    return frozen("probe", path);
+  }
+
+  /** The second frozen set: the level and values the game shipped with at the W1 gate. */
+  private static byte[] frozenStart(String path) {
+    return frozen("probe-start", path);
+  }
+
+  @SuppressWarnings("ReturnsNullCollection") // LabSession.Assets: null means no such file.
+  private static byte[] frozen(String set, String path) {
+    try (InputStream in = RenderProbe.class.getResourceAsStream("/" + set + "/" + path)) {
       return in == null ? null : in.readAllBytes();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -273,6 +285,16 @@ public final class RenderProbe extends ApplicationAdapter {
 
     LabSession stopped = openLab(path -> path.equals(LabSession.LEVEL_FILE) ? null : frozen(path));
     renderLab(stopped, 1280, 720, "lab-failure.png", true);
+
+    // What the player first sees: the ship standing on the home planet, and a second of lift-off.
+    LabSession start = openLab(RenderProbe::frozenStart);
+    start.frame(FRAME);
+    start.measured(60, 1.5);
+    renderLab(start, 1280, 720, "lab-start.png", true);
+    renderLab(start, 2560, 1440, "lab-start-dense.png", true);
+    start.controls().set(Control.THRUST, true);
+    frames(start, 120);
+    renderLab(start, 1280, 720, "lab-liftoff.png", true);
   }
 
   private void renderLab(

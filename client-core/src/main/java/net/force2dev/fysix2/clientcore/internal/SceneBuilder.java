@@ -21,6 +21,12 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 public final class SceneBuilder {
 
+  /**
+   * The smallest size the ship is drawn at, in pixels on the reference screen: below it a point of
+   * this size is drawn under the outline.
+   */
+  private static final double SHIP_MARKER = 3.0;
+
   private SceneBuilder() {}
 
   /**
@@ -99,7 +105,18 @@ public final class SceneBuilder {
     }
 
     for (int slot = 0; slot < view.shipCount(); slot++) {
-      out.add(shipOutline(view.ship(slot), ahead, camera, shipShape, screenWidth, screenHeight));
+      ShipState ship = view.ship(slot);
+      if (ship.radius() * 2 * camera.zoom() < SHIP_MARKER * scale * 2 / 3) {
+        // Zoomed out so far that the outline would vanish: a point keeps the ship findable.
+        out.add(
+            new DrawList.Dot(
+                camera.screenX(ship.x() + ship.velocityX() * ahead, screenWidth),
+                camera.screenY(ship.y() + ship.velocityY() * ahead, screenHeight),
+                (float) (SHIP_MARKER * scale),
+                Palette.SHIP,
+                1f));
+      }
+      out.add(shipOutline(ship, ahead, camera, shipShape, screenWidth, screenHeight));
     }
     return out;
   }

@@ -71,7 +71,9 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
   }
 
   /**
-   * Refuses a recording that was made with something else than what is at hand.
+   * Refuses a recording that was made with something else than what is at hand. The seed is not
+   * compared: it belongs to the recording, and the simulation it is played back in is created with
+   * it.
    *
    * @param current the program, level and data now in use
    * @throws ReplayException naming what differs

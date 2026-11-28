@@ -6,6 +6,12 @@ import com.badlogic.gdx.graphics.glutils.HdpiMode;
 import java.lang.System.Logger;
 import java.lang.System.Logger.Level;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.function.Consumer;
+import net.force2dev.fysix2.clientcore.api.FlightFiles;
+import net.force2dev.fysix2.clientcore.api.LabSession;
 
 /** Starts the game in a desktop window. */
 public final class DesktopLauncher {
@@ -28,14 +34,24 @@ public final class DesktopLauncher {
     try {
       // The Gradle task `run` says where flights are saved; started any other way, none are.
       String flightDir = System.getProperty("fysix.flightDir");
-      FlightFiles flights = new FlightFiles(flightDir == null ? null : Path.of(flightDir));
+      Consumer<LabSession.Flight> flights = flight -> {};
+      if (flightDir != null) {
+        DateTimeFormatter stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+        flights =
+            new FlightFiles(
+                    Path.of(flightDir),
+                    () -> LocalDateTime.now(ZoneId.systemDefault()).format(stamp),
+                    LOG)
+                ::save;
+      }
       new Lwjgl3Application(new FlightLab(flights), config);
     } catch (RuntimeException e) {
-      // Most often there is no display to open a window on: the screen is asleep, or the program
-      // was started without a desktop session.
+      // Before the window is up this is most often a display that is asleep, or no desktop
+      // session; later it is an error in the program. The log holds the details either way.
       LOG.log(
           Level.ERROR,
-          "Fönstret kunde inte öppnas. Är skärmen i viloläge? Väck den och starta igen.",
+          "Programmet stannade på ett fel. Om fönstret aldrig öppnades: är skärmen i viloläge?"
+              + " Väck den och starta igen.",
           e);
       System.exit(1);
     }

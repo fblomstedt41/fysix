@@ -23,7 +23,12 @@ public final class Playback {
       Replay replay, ReplayHeader current, Simulation simulation, EventSink events) {
     replay.requireMatches(current);
     for (TickInput step : replay.steps()) {
-      simulation.step(step, events);
+      try {
+        simulation.step(step, events);
+      } catch (IllegalArgumentException e) {
+        // A command or a step number the simulation refuses: the file does not hold a match.
+        throw new ReplayException("the recording is damaged: " + e.getMessage());
+      }
     }
     if (simulation.stateHash() != replay.endHash()) {
       throw new ReplayException(

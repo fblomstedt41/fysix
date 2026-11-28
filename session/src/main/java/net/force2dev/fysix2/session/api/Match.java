@@ -117,10 +117,16 @@ public final class Match {
     }
     TickInput input = new TickInput(tick, inputs, pending);
     pending.clear();
-    simulation.step(input, events);
-    // Only a step the simulation accepted is part of the match.
-    for (InputListener listener : listeners) {
-      listener.stepped(input);
+    try {
+      simulation.step(input, events);
+    } finally {
+      // A step the simulation took is part of the match, also when the receiver of its events
+      // failed; a step it refused is not.
+      if (simulation.tick() == tick + 1) {
+        for (InputListener listener : listeners) {
+          listener.stepped(input);
+        }
+      }
     }
   }
 

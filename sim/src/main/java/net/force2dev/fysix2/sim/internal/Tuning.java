@@ -68,10 +68,14 @@ public final class Tuning {
   }
 
   /**
-   * Says what is wrong with giving a value to a name, or null when nothing is: the name must be one
-   * the simulation uses, and the value one it has a meaning for.
+   * Says what is wrong with giving a value to a name: the name must be one the simulation uses, and
+   * the value one it has a meaning for.
+   *
+   * @param name the name of the value
+   * @param value the value
+   * @return the problem, or null when there is none
    */
-  static String problem(String name, double value) {
+  public static String problem(String name, double value) {
     if (!isSimulationValue(name)) {
       return "unknown tuning value '" + name + "'";
     }

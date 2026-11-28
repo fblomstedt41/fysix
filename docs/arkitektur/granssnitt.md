@@ -5,7 +5,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | Gränssnitt | Modul | Status | Syfte |
 |---|---|---|---|
 | `Simulation` | sim.api | fryses vid W1-grinden | `step(TickInput, EventSink)` tar ett steg på 1/120 s och lämnar sedan stegets händelser; `view()`, `tick()`, `stateHash()` |
-| `Simulations` | sim.api | fryses vid W1-grinden | `create(bana, värden, spelare, frö)`; `check(...)` listar varför en bana inte går att spela; `tuningNames()` |
+| `Simulations` | sim.api | fryses vid W1-grinden | `create(bana, värden, spelare, frö)`; `check(...)` listar varför en bana inte går att spela; `tuningNames()`; `tuningProblem(namn, värde)` |
 | `TickInput`, `PlayerInput`, `EventSink`, `SimConstants` | sim.api | fryses vid W1-grinden | Stegets nummer, ett `PlayerInput` per spelarplats, kommandon; sväng −1…1 (+1 är höger, medurs), gas 0…1, knappar, önskad riktning; 120 steg per sekund |
 | `Command` | sim.api | utkast till W4 | Förseglat; i dag `SetTuning(namn, värde)` |
 | `SimEvent` | sim.api | utkast till W4 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt) |
@@ -19,6 +19,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `Match` | session.api | utkast till W3 | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma |
 | `Replay`, `Recorder`, `Playback`, `ReplayException` | session.api | utkast till W3 | Inspelning och uppspelning; vägrar fel programversion, bana eller data, och en inspelning som inte leder till sin slutsumma |
 | `LabSession` | clientcore.api | gäller för W1–W2 | Flyglabbet som programmet kör det: `open`, `frame`, `scene`, textrader, `close` |
+| `FrameTimer`, `FlightFiles` | clientcore.api | gäller för W1–W2 | Utjämnad tidmätning med given klocka; sparar varje flygning som inspelning och värdelista |
 | `Control`, `Controls` | clientcore.api | utkast, fryses W3 | Hållna tangenter blir reglage och engångstryck; `Controls` är en `InputSource` |
 | `DrawList`, `Palette` | clientcore.api | utkast, fryses W2 | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
 | `FrameContext`, `Ring` | clientcore.api | utkast, fryses W2 | Bildrutans storlek och vågfronter, högst åtta |
@@ -27,7 +28,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 
 Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`.
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
 
 ## Kommer
 

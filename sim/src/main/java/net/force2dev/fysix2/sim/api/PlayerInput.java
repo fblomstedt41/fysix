@@ -27,6 +27,13 @@ public record PlayerInput(float turn, float thrust, int buttons, float aimAngle)
   /** Tether or tractor beam. */
   public static final int BUTTON_TETHER = 1 << 3;
 
+  /**
+   * Every button there is. A new button is a new constant and a new bit here; bits outside are
+   * refused, so that an input can never carry something no version of the game gave a meaning.
+   */
+  private static final int ALL_BUTTONS =
+      BUTTON_FIRE | BUTTON_SECONDARY | BUTTON_ABILITY | BUTTON_TETHER;
+
   /** No controls touched. */
   public static final PlayerInput NONE = new PlayerInput(0f, 0f, 0, Float.NaN);
 
@@ -40,6 +47,10 @@ public record PlayerInput(float turn, float thrust, int buttons, float aimAngle)
     }
     if (Float.isInfinite(aimAngle)) {
       throw new IllegalArgumentException("aimAngle must be finite or NaN");
+    }
+    if ((buttons & ~ALL_BUTTONS) != 0) {
+      throw new IllegalArgumentException(
+          "buttons holds bits that are no button: " + Integer.toBinaryString(buttons));
     }
   }
 

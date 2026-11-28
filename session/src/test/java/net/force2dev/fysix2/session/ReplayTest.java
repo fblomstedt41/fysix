@@ -190,4 +190,52 @@ class ReplayTest {
     assertEquals(2, replay.steps().size());
     Playback.run(Replay.read(replay.write()), HEADER, Fixtures.simulation(), event -> {});
   }
+
+  @Test
+  @Krav("FX_R18.09")
+  void theSeedIsWrittenAndReadBack() {
+    ReplayHeader seeded =
+        new ReplayHeader("test-build", HEADER.levelChecksum(), HEADER.dataChecksum(), 1, -77L);
+    Replay replay = new Replay(seeded, List.of(), 0L);
+    assertTrue(replay.write().contains("\nseed -77\n"), replay.write());
+    assertEquals(-77L, Replay.read(replay.write()).header().seed());
+  }
+
+  @Test
+  @Krav("FX_R18.09")
+  void aRecordedCommandTheSimulationRefusesIsADamagedRecording() {
+    TickInput bad =
+        new TickInput(0, List.of(PlayerInput.NONE), List.of(new Command.SetTuning("no.such", 1)));
+    Replay replay = new Replay(HEADER, List.of(bad), 0L);
+    assertThrows(
+        ReplayException.class,
+        () -> Playback.run(replay, HEADER, Fixtures.simulation(), event -> {}));
+  }
+
+  @Test
+  @Krav("FX_R18.09")
+  void aStepIsRecordedAlsoWhenTheReceiverOfItsEventsFails() {
+    // Full throttle straight at the planet: the ship hits it within the five seconds.
+    Match match =
+        new Match(
+            Fixtures.simulation(), List.of((tick, view) -> new PlayerInput(0f, 1f, 0, Float.NaN)));
+    Recorder recorder = new Recorder(HEADER);
+    match.addInputListener(recorder);
+    int failed = 0;
+    for (int i = 0; i < 600; i++) {
+      try {
+        match.step(
+            event -> {
+              throw new IllegalStateException("the receiver broke");
+            });
+      } catch (IllegalStateException e) {
+        failed++;
+      }
+    }
+    assertTrue(failed > 0, "the fixture should give events for the receiver to fail on");
+    assertEquals(600, match.tick());
+    Replay replay = recorder.finish(match.stateHash());
+    assertEquals(600, replay.steps().size(), failed + " receivers failed");
+    Playback.run(replay, HEADER, Fixtures.simulation(), event -> {});
+  }
 }

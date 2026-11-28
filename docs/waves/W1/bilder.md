@@ -221,3 +221,153 @@ Jag ser stillbilder. Det här kan bara avgöras med `./gradlew run`:
 8. Om texten hoppar i sidled när talen ändras, och om stjärnorna bakom den stör (N3, N4).
 9. Vad som händer med bilden när `camera.zoom` sänks under 1 och mot noll (N1).
 10. Att bildfrekvensen är jämn med fullt stoftspår.
+
+---
+
+# Omgranskning 2026-11-28, commit eaad823
+
+Granskare: `bildgranskare`. Plattform: macOS, Apple M1 (`macos-aarch64`). Granskat: `eaad823` mot rapporten ovan, som gällde `2845ef6`. Koden i arbetskatalogen är oförändrad mot `eaad823`.
+
+**Omdöme: 0 Hinder, 3 Brister (B2 kvarstår i väntan på referensen, B6 och B7 är nya), 13 Noteringar (11 kvarstår, 2 nya).**
+
+B1, B3, B4 och B5 är åtgärdade. Alla tre föreslagna referensbilder är godkända. Det nya testet som ska vakta B1 genom den riktiga ritkoden kan inte falla (B6), och den vy programmet nu startar i finns inte i någon provbild (B7).
+
+## Besked om referensbilder
+
+| Bild | Besked | SHA-256 |
+|---|---|---|
+| `lab.png` | **Godkänd** | `fd5fa549a98bb947e309bbf763de50845f06da54b93c28541984a5374a910ece` |
+| `lab-wide.png` | **Godkänd** | `b2aaca55bdec66587b5259be90733d9cd5fd84272ac0d5d032a1bc649eb83d7d` |
+| `lab-screen.png` | **Godkänd** | `cd5e812d8a76091810508746d4b413518535e30693e7d6e1fd2c9bd9e044821c` |
+
+Godkännandet av `lab.png` i den första rapporten (`97af1813…`) gäller inte längre; flygningen i provet är ny.
+
+| Bild | Skäl |
+|---|---|
+| `lab.png` | Skeppet är en hel kontur på 18 × 27 bildpunkter (62 bildpunkter, linjebredd 1) med nosen uppåt och något åt höger, och urtaget i aktern syns. Stoftet ligger bakom skeppet, vitgult närmast, sedan rött, sedan grått som tonar bort. Cirka 80 ljusa stjärnor spridda över hela bilden. Svart bakgrund, alfa 255 överallt. Rättvänd (uträknat, se nedan). Räckviddsringen syns bara som ett fragment i övre vänstra hörnet. |
+| `lab-wide.png` | Planeten har hel kant och jämn yta utan en enda stjärna i. Hela räckviddsringen syns, svagt. Väggens två linjer, stenen och skeppet ligger där uträkningen säger. Skeppet är en prick på 3 × 4 bildpunkter utan läsbar riktning; det är väntat vid zoom 0,25 och ändras när FX_R08.10 byggs (W2). |
+| `lab-screen.png` | Fyra mätrader, panelens rubrik och 20 rader i två kolumner, tangenthjälpen med Z/X och F. All text inom bild (x 16–623, rad 16–702), skarp och utan genomskinlighet. Världen bakom är bit för bit `lab.png`. De kända skönhetsfelen (N3, N4) låses medvetet; de rättas med gränssnittet i W3. |
+
+`lab-screen.png` kommer att ändras varje gång ett avstämningsvärde läggs till eller mätraderna ändras. Det är då bilden som har ändrats, och en ny granskning är rätt ordning.
+
+### Tolerans
+
+Jag godkänner förslaget: högst 8 nivåer per kanal och högst **0,02 %** avvikande bildpunkter (184 av 921 600) för flyglabbets tre referensbilder. Mätt på de nya bilderna, med `ImageDiff`:s räknesätt:
+
+| Ändring | Avvikande bildpunkter | Märks vid 184? |
+|---|---|---|
+| Skeppet borta ur `lab.png` | 576 | Ja |
+| Skeppet flyttat en bildpunkt åt höger / nedåt | 472 / 272 | Ja |
+| Alla stjärnor borta ur `lab.png` | 1 176 | Ja |
+| En ljus stjärna borta | 48 | Nej |
+| Ringfragmentet borta ur `lab.png` | 156 | Nej |
+| Hela räckviddsringen borta ur `lab-wide.png` | 471 | Ja |
+| Skepp och stoft borta ur `lab-wide.png` | 311 | Ja |
+| Stenen borta ur `lab-wide.png` | 75 | Nej |
+| Stjärnor tillbaka i planeten i `lab-wide.png` (mätt på den gamla bilden) | 34 | Nej |
+| En mätrad / en panelrad / ett helt värde borta ur `lab-screen.png` | 1 129 / 867 / 326 | Ja |
+
+Förbehåll:
+
+- Att bilderna är bit för bit lika mellan körningar är visat på en dator. En annan Mac i samma plattformskatalog kan runda linjekanter annorlunda. Faller jämförelsen där ska orsaken utredas, inte gränsen höjas i tysthet.
+- `docs/adr/0006` punkt 2 säger 0,2 %. Den nya gränsen för flyglabbets bilder ska in där i samma commit som testet. `docs/adr/0013` nämner den inte.
+- Stenen, enstaka stjärnor och stjärnor i planeten ligger under gränsen. De vaktas alltså inte av referensen; det sista är skälet till att B6 behöver rättas.
+
+## B1–B5
+
+| Fynd | Läge | Vad jag såg |
+|---|---|---|
+| B1. Stjärnorna syns genom planeter | **Åtgärdad** | `SceneBuilder.java` rad 58–59 täcker skivan med bakgrundsfärgen i full styrka före färgtonen. I `lab-wide.png` är ingen bildpunkt inom 70 bildpunkter från planetens mitt (929, rad 387) ljusare än ytans färg (56, 43, 32); kanten ligger kvar på radie 75. I eget prov av programmets startvy: 0 stjärnpunkter inuti planeten. `CameraAndSceneTest.aBodyHidesTheStarsBehindIt` prövar ordningen i ritlistan. Bildtestet för samma sak kan däremot inte falla, se B6. |
+| B2. Referensjämförelsen | **Kvarstår**, väntar på referensen | Ingen referens och ingen jämförelse finns än för flyglabbets bilder. Planen (0,02 %) är godkänd ovan. Stängs när de tre bilderna ligger inne med rätt kontrollsummor, testet jämför dem och ADR 0006 är ändrad. |
+| B3. Provets scen följer de levererade värdena | **Åtgärdad** | `RenderProbe.java` rad 216–223 läser `/probe/…` ur testresurserna och kör `LabSession`. De levererade filerna säger nu start (2500, 4306) och zoom 1,0; de frysta säger (1100, 4000) och zoom 2,0. Bilden visar läget (1287, 4070) vid zoom 2, alltså de frysta. Skeppsformen är lika i båda. Byggets indata för provet är shaders och klassvägen. Följden står i B7. |
+| B4. Två tester lovar mer än de visar | **Åtgärdad** | Stjärntestet räknar 246 blåvita bildpunkter i `lab.png` (gräns 60), 65, 66, 55 och 60 per fjärdedel (gräns 8). Bara 15 av dem ligger vid skepp och stoft, så utan stjärnor faller testet. Konturen har 62 bildpunkter mot gränsen 120; ett fyllt skepp har cirka 180. |
+| B5. Halvgenomskinliga bilder | **Åtgärdad** | Alfa 255 i varje bildpunkt i alla fem filerna. Texten är skarp även i ett bildprogram. |
+
+## Nya fynd
+
+### B6. Bildtestet för planeten går igenom på den felaktiga bilden (Brist, ny)
+
+- **Vad:** `FlightLabRenderTest.aPlanetHidesTheStarsBehindIt` ska visa att ingen stjärna syns i planeten. Jag körde det riktiga testet mot `lab-wide.png` från `2845ef6`, bilden med fyra stjärnor i planeten: testet gick igenom (1 hittat, 1 godkänt, 0 fallerade). Det går också igenom på den nya bilden.
+- **Varför det inte faller:** `isStar` (rad 110–112) kräver att blått är minst lika starkt som rött. En stjärna sedd genom planetens färgton har (236, 229, 225), alltså mindre blått än rött, och räknas inte.
+- **Två svagheter till:** `planetCentre` (rad 158–179) räknar också räckviddsringens bildpunkter (26, 20, 12) som planetyta och hamnar i (922, rad 379) i stället för (929, rad 387). Rutan som prövas är 80 × 80 av en skiva som är 150 tvärs över.
+- **Var:** `FlightLabRenderTest.java` rad 140–155.
+- **Varför det spelar roll:** Samma slags fel som B4: testets namn lovar något det inte visar. Rättningen av B1 vaktas i ritlistan men inte genom den riktiga ritkoden. Referensbilden räddar det inte heller: i den gamla bilden avvek stjärnorna i planeten med sin glöd i 34 bildpunkter, långt under gränsen 184, och ytans färg med och utan täckskiva skiljer exakt 8 nivåer, vilket inte räknas. Kommer felet tillbaka i ritkoden märker alltså varken det här testet eller referensen det.
+- **Åtgärd:** Kräv att inget inuti skivan, en bit innanför kanten, är ljusare än ytans färg. Hitta mitten ur kanten, inte ur färgtonen. Visa att testet faller på den gamla bilden.
+
+### B7. Vyn programmet startar i finns inte i någon provbild (Brist, ny)
+
+- **Vad:** Programmet startar med skeppet stående på planeten "hemma" vid zoom 1,0. Provets frysta scen startar i tom rymd vid zoom 2,0. Det beställaren först ser, och den vy där B1 betyder mest, är varken visad eller vaktad i repot.
+- **Eget prov** (utanför repot, med `LabSession` och de levererade filerna):
+  - Vid start, 1280 × 720: skeppet är 10 × 13 bildpunkter, står på planetens överkant med nosen uppåt och hela konturen ovanför kanten. Det går att läsa som en pil men är litet. På den täta skärmen 20 × 25.
+  - Planeten fyller nedre halvan, utan stjärnor i. Stenen syns som en ring rakt ovanför.
+  - Tangenthjälpen ligger delvis över planetens yta och är läsbar där.
+  - Efter en sekunds gas: stoftet går rakt ned och slutar vid ytan.
+  - Skeppet står stilla i två sekunder utan gas (läge och fart oförändrade).
+- **Svar på frågan:** Ja, bilden bör finnas. Den behöver inte hindra provflygningen, eftersom jag har sett vyn i eget prov och inte hittat något fel. Den ska finnas före grinden.
+- **Det jag vill se i den:** skeppet på ytan med hela konturen synlig och minst 12 bildpunkter; planetens kant och yta utan stjärnor; mätraderna och tangenthjälpen läsbara där de ligger över planeten; samma vy i 2560 × 1440, som är beställarens skärm (N5); gärna en bild efter en sekunds gas med stoft mellan skepp och yta.
+- **Åtgärd:** En andra fryst scen med start på planeten vid zoom 1,0, med påståenden om innehållet. Den behöver inte bli referens.
+
+### N13. Ett lyckat ritprov skriver ett fel med stackspår (Notering, ny)
+
+- **Vad:** Felskärmens bild görs genom att öppna labbet utan banfil, och `LabSession` loggar då "ALLVARLIG: Flyglabbet kan inte startas" med stackspår. Det står i utskriften från varje lyckad körning.
+- **Var:** `RenderProbe.java` rad 225–234 och 274.
+- **Varför:** Det ser ut som att provet har fallerat. Jag läste det själv så först.
+- **Åtgärd:** Ge det stoppade labbet en tyst loggare i provet.
+
+### N14. En körning av ritprovet föll på att klassen saknades (Notering, ny)
+
+- **Vad:** Min första körning i omgranskningen slutade med `BUILD FAILED` efter 15 s. Orsaken står i byggets logg: `ClassNotFoundException: net.force2dev.fysix2.client.gdx.RenderProbe`. Nästa körning hämtade `client-gdx:compileJava` ur cachen.
+- **Antaget, inte visat:** att en annan byggning i samma katalog tog bort klassfilerna just då. Sex körningar därefter gick igenom.
+- **Varför:** Flera byggen samtidigt i samma arbetskatalog kan fälla bildtesterna utan fel i koden.
+- **Följd för den här rapporten:** Mina tre första körningar räknas inte som bevis; jag såg bara slutet av utskriften. Kontrollsummorna nedan kommer ur tre nya körningar.
+
+## Vad jag kontrollerade
+
+**Kört:**
+
+- `./gradlew :client-gdx:renderProbe --rerun` tre gånger, var och en med `BUILD SUCCESSFUL` och slutkod 0. `lab.png` skrevs om varje gång (14:36:52, 14:36:57, 14:37:04). Alla fem flyglabbsbilderna och de tre W0-bilderna fick samma kontrollsummor alla tre gångerna. Dessförinnan en körning som föll (N14).
+- `./gradlew :client-gdx:renderTest`: 17 tester, 17 godkända, 0 överhoppade. De tre W0-bilderna är bit för bit lika med referenserna.
+- Det riktiga testet `aPlanetHidesTheStarsBehindIt` mot den gamla `lab-wide.png`, utanför repot (B6).
+- Ett eget ritprov utanför repot med `LabSession`: skeppets tillstånd bakom `lab.png`; programmets startvy i 1280 × 720 och 2560 × 1440, efter två sekunder och efter en sekunds gas; minsta och största zoom. Första försöket föll på sovande skärm; jag väckte den och körde om.
+
+**Mätt:**
+
+| Vad | Resultat |
+|---|---|
+| Alfa | 255 i varje bildpunkt i `lab`, `lab-dense`, `lab-wide`, `lab-screen`, `lab-failure`. |
+| Skeppet, `lab.png` | 62 bildpunkter, x 526–543, rad 426–452. |
+| Rättvänd | Tillstånd ur eget prov: läge (1286,9; 4069,9), riktning 67,5°, fart (203,4; 159,4). Uträknat: nos i (543,6; rad 426,8), vingspetsar i (526,2; rad 445,5) och (542,8; rad 452,4). Uppmätt: nos (543, 426), ytterkanter x 526 och rad 452. Mätraden visar 258,4 e/s och 1287, 4070, vilket stämmer. |
+| `lab-dense.png` | Skeppet 36 × 52, 279 bildpunkter (4,5 gånger); 40 röda korn om 8 × 8 mot 39 om 4 × 4. Samma bild i dubbel storlek. |
+| `lab-wide.png` | Planetens kant x 854–1004, rad 312–462. Vägglinjer i x 304 och 319. Stenen x 841–847, rad 260–267. Skeppet x 625–627, rad 368–371. Räckviddsringen 471 bildpunkter, färg (26, 20, 12). Uträknat ur väggens och planetens läge ligger skeppet i (627, rad 370): stämmer. |
+| Stoft, `lab.png` | 408 vitgula och 533 röda bildpunkter. |
+| Färger | Alla bildpunkter ljusare än 60 ligger inom 12,2° i färgton från en grundfärg. |
+| Text, `lab-screen.png` | 25 rader plus hjälpen. Namn x 16–180, värden x 226–284, hjälpen x 17–623, rad 688–702. |
+| Testernas marginaler | Mätrader 2 317 (gräns 600), namn 5 438 (1 500), värden 2 144 (800), hjälp 1 672 (300). |
+| `lab-failure.png` | Text inom x 16–256, rad 16–81, färg (255, 89, 38), inget annat lyser. |
+| Minsta zoom, 0,05 (eget prov) | Hela banan syns. Ingen bildpunkt har skeppets färg. |
+
+**Inte gjort:** `./gradlew run` och `./gradlew check`. Jag har inte sett fönstret och ingen rörelse. Inga filer i repot är ändrade utom den här rapporten; inga bilder är kopierade till referenskatalogen; inga commits.
+
+## Noteringarna från första granskningen
+
+| Notering | Läge |
+|---|---|
+| N1. Skeppet under zoom 1 | Kvarstår (W2). Zoomen har nu gränserna 0,05–16 (`LabSession.java` rad 101–102) och panelen kan inte nå noll. Vid 0,05 ritas skeppet inte alls. Zoomtangenterna står i hjälpraden, så beställaren kommer att pröva. |
+| N2. Räckviddsringen är svag | Kvarstår. I `lab.png` syns nu bara ett fragment (x 0–20, rad 0–119). |
+| N3. Stjärnor genom texten | Kvarstår. En stjärna ligger i nollan i `camera.zoom` "2.000" (242, rad 344) och en efter "e/s" (106, rad 16). Stoftet går genom hjälpraden vid x 405–473; texten ligger överst och går att läsa. |
+| N4. Textens form | Kvarstår. |
+| N5. Gränssnittet på tät skärm | Kvarstår. Fortfarande bara i eget prov. |
+| N6. Glöden följer inte skärmskalan | Kvarstår. |
+| N7. Väggar som tomma konturer | Kvarstår. Kropp vid programmets zoom är nu B7. |
+| N8. Stjärnornas form | Kvarstår. |
+| N9. `Palette.BACKGROUND` | Åtgärdad i sak: den används för planetens täckskiva. Rymden rensas fortfarande till (0, 0, 0) och täckskivan är (0, 0, 5); skillnaden syns inte. |
+| N10. Småsaker i bildtesterna | Kvarstår. Inget bildtest prövar att flyglabbets bilder är rättvända. |
+| N11. Felskärmen | Kvarstår. Meddelandet i provet är nu "levels/flyglabb.json: the file is missing". |
+| N12. Panelens utrymme | Kvarstår. 20 rader, rad 124–480. |
+
+## Vad en människa behöver se
+
+Listan i första rapporten gäller, med två tillägg:
+
+11. Startvyn: att skeppet på planeten syns och går att läsa på den täta skärmen innan man gasar (B7).
+12. Att zooma ut med Z tills skeppet försvinner, och om det går att hitta tillbaka (N1).

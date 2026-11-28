@@ -264,3 +264,157 @@ Tillståndssumman på Windows och Linux; fönster och helskärm; ljud finns inte
    - de två preciseringarna i B6;
    - hur FX_R19.03 ska läsas (B4), och fröet i reprisen (B3).
 6. En grindrapport för W1; det finns ingen än.
+
+---
+
+# Omgranskning 2026-11-28, commit eaad823
+
+Granskad commit: `eaad823`. Granskare: agenten `kravrevisor`. Texten ovan är den första granskningen av `2845ef6` och är inte ändrad.
+
+**Omdöme: inget Hinder står kvar. 2 Brister, båda nya och små, och 7 Noteringar.** H1 och B1–B8 är åtgärdade; B1 har en rest som är den ena nya bristen.
+
+Av de 31 krav som nu står som klara är **30 visade, 1 delvis visat och inget utan bevis**.
+
+För min del kan grinden gå vidare till beställarens kontroll. O-B1 bör rättas före provflygningen, eller sägas till beställaren innan han flyger.
+
+## Vad jag gjorde
+
+Kört av mig i en egen klon av `eaad823` i arbetsmappen utanför repot:
+
+- `./gradlew quick --rerun-tasks --no-build-cache`: grön på 23 s. `kravCheck: 408 requirements, 40 done, 53 cited by tests`. 194 tester, 0 överhoppade, 0 fel: `ArchitectureTest` 20, `KravToolTest` 13, `CameraAndSceneTest` 12, `FormatsTest` 12, `LabTest` 12, `LabSessionTest` 11, `GravityTest` 10, `ShipControlTest` 10, `SimApiContractTest` 10, `ControlsAndPanelTest` 9, `CollisionTest` 8, `LevelRulesTest` 8, `MatchTest` 8, `ReplayTest` 8, `ParticlesTest` 7, `ImageDiffTest` 6, `ContactTest` 5, `RailsTest` 4, `WallsTest` 4, `DeterminismTest` 3, `SlingshotTest` 3, `JsonCodecMigrationTest` 3, `FrameContextTest` 3, `PropsTest` 3, `FormatVersionTest` 2.
+- `./gradlew :client-gdx:renderTest`: grön. Provet ritade bilderna i klonen; `FlightLabRenderTest` 7, `RenderChainTest` 10, 0 överhoppade.
+- `./gradlew labb`: 25 av 25 kravmätningar uppfyllda, 9 av 10 riktvärden inom tolerans.
+- Femton planterade ändringar, en i taget, se tabellerna nedan.
+- Två egna tester: ett som trycker 60 gånger åt vart håll på varje rad i panelen (O-B1) och ett som låter `FlightFiles` spara en flygning och läser tillbaka den (O-N4).
+
+Kört av mig i repot: `./gradlew quick`, grön (två testuppgifter ur byggcachen). Se O-N1 om två körningar som fallerade.
+
+Läst: hela skillnaden `2845ef6..eaad823` i testerna och i `desktop`; `LabSession.java`, `Tuning.java`, `Simulations.java`, `TuningPanel.java`, `ReplayHeader.java` i sin helhet; skillnaden i `Mover`, `Match`, `Replay`, `LevelRules` och `archtest`; `docs/adr/0013`; nya `omfang.md`, `README.md` och matrisens avsnitt W1.
+
+**Inte kört:** `./gradlew run`. Fönstret har jag inte sett.
+
+## De första fynden
+
+| Fynd | Läge | Vad jag kontrollerade |
+|---|---|---|
+| H1 Panelens första rad fällde labbet | **åtgärdad** | `ship.mass` är borta ur `tuning.json`. `LabSession.load` (rad 171–182) kräver att filen har exakt de värden spelet använder. `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying` går igenom alla 20 rader mot de medföljande filerna. Planterat: `ship.mass` tillbaka i filen fällde 10 av 11 tester i `LabSessionTest`. |
+| B1 Flyglabbets koppling utan tester | **åtgärdad, med en rest** | Logiken ligger i `LabSession` och har elva tester. `RenderProbe` kör samma `LabSession` (rad 225–275), så bildtesterna visar programmets kod. `FlightLab` är 130 rader utan beslut. Planterat: en paneländring som aldrig skickas till simuleringen, och en stegtid som aldrig mäts, fälldes var och en av ett test. Rest: rittidens mätning (O-B2) och filskrivningen (O-N4). |
+| B2 FX_R04.06 | **åtgärdad** | Massorna är 1 och 5 000; skeppets faktor har eget test; faktorer utanför 0–2 avvisas både vid start och som kommando. Planterat: massberoende dragning, skepp utan faktor och borttagen gräns fälldes av var sitt test som åberopar kravet. |
+| B3 FX_R18.09 utan frö, programmet spelade inte in | **åtgärdad** | `ReplayHeader` har frö, `Simulations.create` tar det, och tillståndssumman täcker det (`SimApiContractTest.theStateSumCoversTuningValuesAndTheSeed`). `LabSession` spelar in varje flygning, och testet spelar upp två flygningar till samma slutsumma, den andra med ett ändrat värde som kommando i första steget. Rest i O-N3. |
+| B4 FX_R19.03 | **flyttad till beställaren** | Status pågår. Står i `omfang.md` under "Preciserade av byggaren" med kravets och det byggdas ordalydelse. Det nya testet heter efter det som är byggt (`aControlHeldWhenAFrameBeginsActsInThatFramesFirstStep`). |
+| B5 Fem led utan påstående | **åtgärdad** | Alla fem planterade ändringar från förra gången fälls nu av ett test som åberopar kravet, se tabellen nedan. FX_R19.05 har fall för avstämnings- och skeppsfiler, och ett saknat eller oanvänt värde ger "data/tuning.json: values.…". |
+| B6 FX_R08.01 och skärmskalan | **flyttad till beställaren** | Status pågår. Båda preciseringarna står i `omfang.md` rad 34–41. |
+| B7 README | **åtgärdad** | Rad 5 säger att ingen människa har flugit och återger W0:s läge som grindrapporten gör. Rad 19 säger "alla mätningar som rör krav håller (de rör nio krav)"; jag räknade nio. Rad 23 säger att ingen sett fönstret. Tabellen är hel. Rest i planen, se O-N5. |
+| B8 `omfang.md` | **åtgärdad** | Kolumnen "Visat av" finns, och de sex raderna är rättade: FX_R19.06 har två tester, FX_R07.10 prövar vägen från saknad och trasig fil, FX_R18.08 säger "test 6 för väggkanter", FX_R07.03.16 nämner återuppståndelse, atmosfär står i W8. Talen stämmer: 31 + 4 + 2 + 18 = 55. |
+
+Ändringarna från B5 och B2, planterade igen:
+
+| Krav | Ändring | Utfall nu |
+|---|---|---|
+| FX_R04.08 | Avtoning från 60 % | `theFadeCoversExactlyTheLastFifthOfTheRange` fallerar |
+| FX_R04.08 | Avtoning från 95 % | samma test fallerar |
+| FX_R04.01 | `SceneBuilder` bortser från `alpha` | `betweenStepsEverythingThatMovesIsDrawnFurtherAlongItsWay` fallerar |
+| FX_R14.07 | Partiklar alltid i full styrka | `everyExhaustParticleIsDrawnWithTheColourAndStrengthOfItsAge` fallerar |
+| FX_R14.09 | Stjärnorna rör sig inte i höjdled | `starsMoveAgainstTheCameraSlowerTheFartherAwayAndAreAlwaysTheSame` fallerar |
+| FX_R04.06 | Dragning beroende av massan | `objectsFallAlikeWhateverTheirMass` fallerar |
+| FX_R04.06 | Skeppet utan egen faktor | `theShipHasItsOwnGravityFactor` fallerar |
+| FX_R04.06 | Gränsen 0–2 borttagen | `aGravityFactorOutsideZeroToTwoIsRefused` fallerar |
+
+## De 31 klara kraven
+
+| Krav | Omdöme | Kommentar |
+|---|---|---|
+| FX_R02.01, 02.02, 02.03 | **visat** | Oförändrade tester. |
+| FX_R03.11 | **visat** | Bildtestet går nu genom `LabSession`. |
+| FX_R04.01 | **visat** | Förut delvis. Skeppet ritas en halv stegs väg längre vid `alpha` 0,5. Två tunna ställen i O-N3. |
+| FX_R04.02, 04.04, 04.05, 04.09, 04.12, 04.13 | **visat** | Oförändrade. Labbets passage förbi slungkroppen simuleras nu hel. |
+| FX_R04.06 | **visat** | Förut delvis. Tre led, tre påståenden. |
+| FX_R04.08 | **visat** | Förut delvis. Formeln orörd vid 1 199 och 1 200 e, mindre vid 1 201, hälften kvar vid 1 350. |
+| FX_R04.18 | **visat** | Med ett uttalat undantag för klämning, se O-N2. |
+| FX_R04.22, 04.23, 04.29 | **visat** | Oförändrade. |
+| FX_R05.15 | **visat** | Nytt: vyn går inte att göra om till en simulering. |
+| FX_R07.09 | **visat** | Startpunkten står nu på planetens yta; avståndet är exakt summan av radierna och godtas. |
+| FX_R14.07 | **visat** | Förut delvis. Varje punkt i ritlistan har sin ålders färg och styrka. |
+| FX_R14.09 | **visat** | Förut delvis. Båda riktningarna, och stjärnor i alla fyra bildkvartar. Om det räcker för att bedöma fart avgör provflygningen. |
+| FX_R16.11 | **visat** | Förut delvis. Varje rad ändras åt båda håll under flygning. En gräns stoppar labbet, se O-B1. |
+| FX_R18.04, 18.05 | **visat** | Oförändrade. |
+| FX_R18.09 | **visat** | Förut delvis. |
+| FX_R18.10 | **visat** | Regeln ser nu också `System.console`, `FileDescriptor.out`, `Thread.dumpStack` och fönsterbibliotekets logg. Andra ledet vilar fortfarande på kompilatorn (N3 ovan). De tolv `catch`-blocken i spelets kod loggar eller kastar vidare (läst). |
+| FX_R18.16 | **delvis visat** | Förut delvis. Stegtiden mäts nu i `LabSession` med en klocka som testet styr. Rittiden mäts fortfarande bara i `FlightLab`, se O-B2. |
+| FX_R18.23 | **visat** | Som bibliotek, som förut. Programmet skriver nu version och summor; se O-N3 om vad som inte påstås. |
+| FX_R18.24 | **visat** | Oförändrat. |
+| FX_R19.05 | **visat** | Förut delvis. |
+| FX_R19.07 | **visat** | Regeln ser nu också `javax.net`, nätverkskanaler och fönsterbibliotekets nät. |
+
+## Brister
+
+### O-B1. Femton tryck uppåt på en gravitationsfaktor stoppar labbet (nytt)
+
+- **Vad:** Simuleringen avvisar nu gravitationsfaktorer över 2 (rättningen av B2). Panelen har ingen gräns, så det femtonde trycket uppåt från 1 skickar 2,081. Kommandot avvisas med ett undantag, och `LabSession.frame` (rad 293–295) stoppar labbet.
+- **Kontrollerat:** Mitt test i klonen tryckte upp till 60 gånger åt vart håll på var och en av de 20 raderna, med de medföljande filerna. Två fall stoppade labbet, båda efter 15 tryck uppåt: `gravity.shipFactor` och `gravity.freeBodyFactor`. Skärmen visar då "Flyglabbet stannade: tuning value 'gravity.shipFactor' must be within 0 to 2 (FX_R04.06): 2.081" och "R börjar om med startvärdena. Esc avslutar." Flygningen lämnas över för att sparas. Övriga 38 fall gick igenom.
+- **Varför:** Det är samma väg som H1, i mildare form: beskedet är begripligt och R hjälper, men R återställer *alla* värden till filens (`docs/adr/0013` rad 16). Att dubbla gravitationen är en naturlig sak att pröva när frågan är om gravitationen är det som mest påverkar flygningen (FX_R01.02), och den som gör det förlorar allt han har skruvat fram.
+- **Varför testerna inte såg det:** `everyRowOfThePanelCanBeChangedBothWaysWhileFlying` tar ett steg upp och två ned per rad.
+- **Åtgärd:** Låt panelen stanna vid det sista värde simuleringen tar emot (fråga `Tuning.problem` eller motsvarande innan ändringen görs), och lägg ett test som håller en riktning tills värdet slutar ändras. Hinner det inte rättas: skriv i provflygningens anvisning att gravitationsfaktorerna tål fjorton steg uppåt.
+
+### O-B2. FX_R18.16: rittidens mätning har inget test (rest av B1)
+
+- **Vad:** Kravet räknar upp stegtid, rittid och antal föremål. Stegtiden mäts i `LabSession` och prövas med en styrd klocka (planterat: borttagen mätning fäller testet). Rittiden mäts i `desktop/…/FlightLab.java` rad 88–93 och lämnas in med `lab.measured`. Testet ger `measured(59.6, 1.5)` påhittade tal.
+- **Varför:** Ett led av kravet saknar påstående. Det är fem rader och kan inte prövas utan att något ritas, så bristen är liten.
+- **Åtgärd:** Antingen mäts tiden där ritkedjan körs i `client-gdx`, så att bildprovet kan påstå att den är större än noll, eller så förs "raden *ritning* visar ett tal som ändras" in i provflygningens protokoll och FX_R18.16 står som pågår till dess.
+
+## Noteringar
+
+### O-N1. Två körningar i repot fallerade i testmaskineriet, inte i något test
+
+`./gradlew quick --rerun-tasks` i repot fallerade två gånger i `:archtest:test` och `:lab:test`, andra gången med `java.io.EOFException`. Resultatfilerna innehöll inget fallerat test. Andra Gradle-processer arbetade i samma katalog samtidigt (jag såg dem i processlistan). I min klon gick samma kommando igenom utan byggcache, och en vanlig `quick` i repot var grön direkt efteråt. Jag bedömer det som krockar mellan samtidiga körningar men har inte kunnat utesluta annat. Grindsviten bör köras när inget annat bygger i katalogen.
+
+### O-N2. FX_R04.18 har ett undantag som inte står i omfånget
+
+`docs/adr/0013` rad 54: ett föremål som kläms mellan en kropp i rörelse och en vägg, och inte kan glida undan, "blir kvar inne i kroppen tills den passerat". Kroppen går då igenom föremålet, vilket kravets ordalydelse förbjuder. Testet `aMovingBodyNeverPushesAnObjectIntoOrThroughAWall` visar väggsidan och påstår inget om kroppen. Beslutet är rimligt och FX_R04.28 (W2) ska avgöra saken, och i den medföljande banan är det aldrig mindre än drygt 700 e mellan månens yta och närmaste vägg (räknat ur filen, inte kört). Men det är en precisering av samma slag som de tre i omfångets lista och bör stå där, eller som öppen punkt i grindrapporten.
+
+### O-N3. Fyra ställen där en planterad ändring gick igenom
+
+| Ändring | Utfall | Vad det betyder |
+|---|---|---|
+| `LabSession.scene` skickar `alpha` 0 i stället för `match.alpha()` (rad 400–403) | `client-core` grön | Utjämningen är prövad i `SceneBuilder` och i `Match`, inte att labbet kopplar ihop dem. |
+| Fria föremål ritas utan `alpha` (`SceneBuilder`) | `client-core` grön | Testet heter "…EverythingThatMoves…" men påstår bara skeppets läge. |
+| Banans kontrollsumma räknas på noll byte (`LabSession.java` rad 189) | `client-core` grön | Testet spelar upp mot inspelningens eget huvud, så summorna jämförs aldrig med filerna. Att fel summa avvisas är visat i `ReplayTest`. |
+| Fröet skrivs alltid som 0 i filen (`Replay.java` rad 111) | `session` och `client-core` gröna | Alla inspelningar i testerna har frö 0. |
+
+Ingen av dem ändrar ett omdöme: varje led har ett påstående i den del som bär logiken. Men fyra rader test skulle stänga dem.
+
+### O-N4. Att flygningar sparas till fil är prövat av mig, inte av repot
+
+`desktop/…/FlightFiles.java` har inget test, och katalogen `flygningar/` fanns inte i repot när jag granskade: byggarens körning på 13 s avbröts utifrån, och då sparas inget (`0013`, sista raden). README rad 34, "Varje flygning sparas i flygningar/", har alltså ingen sett hända. Jag lät `FlightFiles` spara en flygning på 240 steg från `LabSession` i klonen: två filer skrevs, och inspelningen gick att läsa tillbaka med 240 steg och programversionen `w1-dev`. Granskarna av provflygningen är beroende av de filerna; be beställaren avsluta med Esc.
+
+### O-N5. Planen följer inte med
+
+- Rad 15 säger fortfarande att W0:s grind "väntar på den mänskliga kontrollen"; README rad 5 och W0:s grindrapport säger att den är gjord i chatten. Taggen `wave-0` är inte satt.
+- Rad 222 listar vad som fryses vid W1-grinden. `0013` säger att den ändrar den listan, men planens text är densamma.
+- `0013` rad 7 hänvisar till `spelprov.md`; filen bytte namn i arbetsträdet medan jag granskade (inte min ändring).
+
+### O-N6. Märkningen
+
+Inget nytt test åberopar ett krav det inte rör. Tre anmärkningar:
+
+- `betweenStepsEverythingThatMovesIsDrawnFurtherAlongItsWay` (FX_R04.01) lovar i namnet mer än det påstår, se O-N3.
+- `everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues` åberopar FX_R18.23 men påstår bara programversionen, se O-N3.
+- FX_R02.14 (W3) åberopas fortfarande av ett test och står som planerad (N2 ovan).
+
+### O-N7. Det som stämde
+
+- **Reglerna är orörda.** `CLAUDE.md`, `kravtool`, `tools/hooks`, `build-logic` och `.claude` har ingen skillnad mot `2845ef6`. I `archtest` är inget borttaget; två regler är vidgade, med sju nya planterade fel.
+- **Kraven.** Skillnaden i `krav.yaml` är två statusrader, FX_R08.01 och FX_R19.03 från klar till pågår. Ingen kravtext är ändrad, och inget krav i W1 har `manuell:`.
+- **Talen.** 55 krav i W1: 31 klara, 24 pågår; 47 med test; 53 åberopade krav. Labbet: 25 mätningar av slaget krav, som rör nio krav.
+- **`omfang.md`** säger öppet vad som inte är gjort: ingen har prövat tangenterna i fönstret, och F som helskärmstangent vilar på ett antagande.
+- **Till provflygningen**, som förut (N6 ovan): om rotationen känns direkt (FX_R02.01) och om stjärnorna räcker för att bedöma fart och riktning (FX_R14.09) står inte bland frågorna.
+
+## Kan grinden gå vidare till beställarens kontroll?
+
+Ja, för min del. Inget Hinder står kvar, och det som var delvis visat är kompletterat eller flyttat till beställaren. Före eller vid provflygningen:
+
+1. O-B1 rättad, eller sagd till beställaren.
+2. O-B2 rättad, eller rittiden uppförd i protokollet och FX_R18.16 som pågår.
+3. Beställaren ombedd att avsluta med Esc, så att flygningarna sparas (O-N4).
+4. Beställarens besked, återgivna enligt `docs/adr/0009`: de fyra provflygningskraven, de tre preciseringarna i omfånget och undantaget i O-N2, och att resten av de arton kraven får följa med till senare vågor.
+5. En grindrapport för W1; det finns fortfarande ingen.

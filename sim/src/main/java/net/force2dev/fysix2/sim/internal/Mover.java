@@ -32,6 +32,13 @@ final class Mover {
 
   private static final int PUSH_OUT_PASSES = 4;
 
+  /**
+   * Closing on a surface more slowly than this, in e/s, is not closing on it. Without the limit an
+   * object lying against a surface, whose speed toward it is zero but for rounding, would be found
+   * to hit it again and again and use up the step's contacts without moving.
+   */
+  private static final double APPROACH_LIMIT = 1e-9;
+
   private final Walls walls;
   private final Bodies bodies;
   private final Tuning tuning;
@@ -142,7 +149,7 @@ final class Mover {
     double ny = ex / length;
     double side = (x - ax) * nx + (y - ay) * ny;
     double approach = vx * nx + vy * ny;
-    if (side >= 0 ? approach < 0 : approach > 0) {
+    if (side >= 0 ? approach < -APPROACH_LIMIT : approach > APPROACH_LIMIT) {
       double distance = StrictMath.abs(side);
       double speed = StrictMath.abs(approach);
       double t = distance > radius ? (distance - radius) / speed : 0;
@@ -182,8 +189,9 @@ final class Mover {
    */
   private static double sweepAgainstCircle(
       double px, double py, double pvx, double pvy, double distance) {
+    // The speed toward the origin is closing divided by the distance from it.
     double closing = px * pvx + py * pvy;
-    if (closing >= 0) {
+    if (closing >= -APPROACH_LIMIT * StrictMath.sqrt(px * px + py * py)) {
       return Double.POSITIVE_INFINITY;
     }
     double gap = px * px + py * py - distance * distance;
@@ -232,22 +240,17 @@ final class Mover {
    * Moves the circle out of anything it still overlaps at the end of the step, bodies being where
    * they are at the next tick, and removes any velocity into the surface.
    *
-   * <p>Walls are handled after bodies in every pass, so a wall always has the last word: an object
-   * caught between a moving body and a wall is never pushed into or through the wall. If it cannot
-   * slide out of the way it is left inside the body until the body has passed. What being crushed
-   * means for the object is decided by FX_R04.28 in wave W2.
+   * <p>A body pushes an object only as far as the first wall in the way, and walls are handled
+   * after bodies in every pass: an object caught between a moving body and a wall is not pushed
+   * into or through the wall. If it cannot slide out of the way it is left inside the body until
+   * the body has passed. What being crushed means for the object is decided by FX_R04.28 in wave
+   * W2.
    */
   private void pushOutOfOverlaps(double radius) {
     for (int pass = 0; pass < PUSH_OUT_PASSES; pass++) {
       boolean moved = false;
       for (int b = 0; b < bodies.count; b++) {
-        moved |=
-            pushAwayFrom(
-                bodies.nextX[b],
-                bodies.nextY[b],
-                radius + bodies.defs[b].radius(),
-                bodies.vx[b],
-                bodies.vy[b]);
+        moved |= pushOutOfBody(b, radius);
       }
       int n = walls.query(x - radius, y - radius, x + radius, y + radius, nearby);
       for (int i = 0; i < n; i++) {
@@ -266,6 +269,52 @@ final class Mover {
         return;
       }
     }
+  }
+
+  /**
+   * Moves the circle out of a body it overlaps, straight away from the body's centre, but no
+   * farther than to the first wall in the way: the push is itself a movement, and no movement goes
+   * through a wall.
+   */
+  private boolean pushOutOfBody(int b, double radius) {
+    double cx = bodies.nextX[b];
+    double cy = bodies.nextY[b];
+    double distance = radius + bodies.defs[b].radius();
+    double dx = x - cx;
+    double dy = y - cy;
+    double current = StrictMath.sqrt(dx * dx + dy * dy);
+    if (current >= distance - OVERLAP_TOLERANCE || current == 0) {
+      return false;
+    }
+    double nx = dx / current;
+    double ny = dy / current;
+    // Sweep the push against the walls, as a movement of one time unit.
+    double keepVx = vx;
+    double keepVy = vy;
+    vx = nx * (distance - current);
+    vy = ny * (distance - current);
+    hitTime = Double.POSITIVE_INFINITY;
+    int n =
+        walls.query(
+            StrictMath.min(x, x + vx) - radius,
+            StrictMath.min(y, y + vy) - radius,
+            StrictMath.max(x, x + vx) + radius,
+            StrictMath.max(y, y + vy) + radius,
+            nearby);
+    for (int i = 0; i < n; i++) {
+      sweepAgainstEdge(nearby[i], radius);
+    }
+    double share = StrictMath.min(1.0, hitTime);
+    x += vx * share;
+    y += vy * share;
+    vx = keepVx;
+    vy = keepVy;
+    double inward = (vx - bodies.vx[b]) * nx + (vy - bodies.vy[b]) * ny;
+    if (inward < 0) {
+      vx -= inward * nx;
+      vy -= inward * ny;
+    }
+    return share > 0;
   }
 
   private boolean pushAwayFrom(

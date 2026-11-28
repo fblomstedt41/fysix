@@ -362,3 +362,107 @@ Inget kontrollerar att tabellen och `moduler.md` fortsätter säga samma sak.
 Ett Hinder: H1. Det är litet att rätta.
 
 Bristerna B1–B7 gäller det som ska frysas och bör vara avgjorda innan gränssnitten märks som frysta i `granssnitt.md`. B8 och B9 gäller regler och placering och ska rättas i vågen. Efter rättning behöver jag se om `sim.api`, `session.api` och `format.api`, och `archtest`.
+
+## Omgranskning 2026-11-28, commit eaad823
+
+Granskad commit: `eaad823` (en commit efter `2845ef6`). Texten ovan är oförändrad.
+
+**Omdöme: 0 Hinder, 2 Brister, 7 Noteringar. H1 och B1–B9 är åtgärdade, B6 till största delen. Grinden kan passeras för min del.** Den ena bristen är ny och bör vara rättad, eller stå i protokollet, före provflygningen (OB1). Den andra är text i det som fryses (OB2).
+
+### Vad jag kontrollerade
+
+Kört:
+
+- `./gradlew quick`: godkänd (65 tester i `sim`, 16 i `session`, 39 i `client-core`, 17 i `format`, 12 i `lab`, 20 i `archtest`; `kravCheck`: 408 krav, 40 klara, 53 åberopade). Första körningen föll i `:archtest:test` och `:lab:test` med `NoSuchFileException` för en fil under `build/test-results`; ingen testrad hade fallerat, och körningen direkt efter gick igenom. Antaget: en annan agent körde bygget samtidigt i samma katalog.
+- Mina tidigare prov på nytt mot de nya klasserna, och nya: 51 provklasser mot de byggda reglerna i `archtest` (24 i `…desktop.probe`, 27 i `…sim.internal.probe`), och ett program som kör `LabSession` med de medföljande filerna genom panelen, omstart, stopp och inspelning, samt stegets mottagare, tillståndssumman, vyn, matchen och reprisens läsning med elva skadade filer.
+
+Läst: `docs/adr/0013`, ändringarna i `docs/arkitektur/`, hela `LabSession`, `World`, `Tuning`, `Simulation`, `Simulations`, `Match`, `Replay`, `ReplayHeader`, `Recorder`, `Playback`, `TuningPanel`, `FlightLab`, `FlightFiles`, ändringarna i `Mover`, `JsonCodec`, `ArchitectureRules`, `ArchitectureTest`, de planterade felen och byggfilerna, och testerna `SimApiContractTest` och `LabSessionTest` till de delar som nämns.
+
+Inte kört: `check`, `run`, `labb` och bildtesterna. Jag har inte sett fönstret. Krockmodellens fysik har jag inte bedömt; den hör till `flyglabb-domare`. Inget i repot är ändrat utom det här avsnittet.
+
+### Fynden i första rapporten
+
+| Fynd | Läge | Underlag |
+|---|---|---|
+| H1 `ship.mass` fäller flyglabbet | **Åtgärdad** | Kört: panelen har 20 rader, och ett steg upp och två ned på varje rad stoppar inte labbet. Värdet är borta ur filen. `LabSession.load` (rad 171–182) kräver att filen har precis de värden spelet använder, och `LabSessionTest` prövar det mot de medföljande filerna. |
+| B1 vyn är simuleringen | **Åtgärdad** | Kört: `view() instanceof Simulation` är falskt; vyn är en privat inre klass. Test: `theViewIsNotTheSimulation`. |
+| B2 `stateHash()` | **Åtgärdad** | Kört: för vart och ett av de tolv värdena ändras summan av kommandot, och fröet ingår. |
+| B3 händelser mitt i steget | **Åtgärdad** | Kört: händelsen från steg 232 lämnas när vyn står på 233; `step` inifrån mottagaren ger `IllegalStateException`; efter en mottagare som kastar är världen lika med en ostörd körning, också ett steg senare. `World.step` (rad 102–137) kontrollerar allt innan något ändras, och `finally` tömmer listan och släpper flaggan. Se ON1 om vad det betyder för `Match`. |
+| B4 poster och identitet | **Åtgärdad genom beslut** | Vyn, tillståndsposterna, `SimEvent` och `Command` fryses inte nu. Kontrollerat med sökning: posterna skapas utanför `sim` bara i tester, som 0013 säger. Bedömningen står nedan. |
+| B5 `session.api` | **Åtgärdad** | Bara `InputSource` och `ReplayHeader` fryses. `Match` lämnar ut vy, stegnummer och summa. Kört: efter ett avvisat kommando innehåller inspelningen steg 0 och 1 och går att spela upp. Programmet spelar in: kört, en flygning som börjat om med ändrat värde får `SetTuning` i steg 0 och spelas upp till samma slut. Rest: Javadoc i `InputSource` (OB2). |
+| B6 reprisens textformat | **Till största delen åtgärdad** | Kört: mellanslag i ett namn och radbrytning i huvudet går inte att skapa; fel reglagevärde, fel stegföljd, saknad frörad och noll spelare ger `ReplayException`. Rest i ON2. Eftersom `Replay` och `Playback` inte längre fryses och inget program läser en inspelning räknar jag resten som notering. |
+| B7 Jackson i `format.api` | **Åtgärdad** | `Migration` ligger i `format.internal` och Jackson är `implementation`. Kört: en klass utanför `format` som använder `Migration` fångas av regeln om `internal`. |
+| B8 regler för konsol och nätverk | **Åtgärdad** | Kört: alla åtta rader som gick igenom förra gången fångas nu, lästa som klassfiler kompilerade mot riktiga libGDX. Rest i ON4. |
+| B9 logik i `desktop` | **Åtgärdad** | `FlightLab` är 130 rader fönster, tangenter och ritning och importerar bara `clientcore.api` och `client.gdx`. `RenderProbe` kör samma `LabSession`. Inget vaktar att det förblir så (ON4). |
+
+Av noteringarna är N1 åtgärdad: `client-core` har ett `internal`-paket, och varken `client-gdx`, `desktop` eller deras tester når det (kontrollerat med sökning; en provklass i `desktop` som gör det fångas). Ur N5 är listan i `FlightLab`, `Replay.toBytes`, `FormatException.source` och `InterfacePainter.NONE` borta och `ProbeScene` flyttad. N3, N4, N8, N9 och N10 är som förut.
+
+### Nya och kvarstående brister
+
+#### OB1. Panelen kan ge simuleringen ett värde den avvisar, och då stannar flyglabbet (ny)
+
+**Var:** `client-core/…/api/LabSession.java` rad 311–315 och 293–295; `client-core/…/internal/TuningPanel.java` rad 65–78; `sim/…/internal/Tuning.java` rad 81–83; `client-core/src/test/…/LabSessionTest.java` rad 117–141.
+
+**Vad:** 0013 lät simuleringen avvisa gravitationsfaktorer över 2, och lät ett fel stoppa labbet. Panelen har ingen övre gräns. Kört med de medföljande filerna: femton tryck uppåt på `gravity.shipFactor` ger 2,081, steget avvisas, och labbet visar "Flyglabbet stannade: tuning value 'gravity.shipFactor' must be within 0 to 2". R börjar om med filens värden, så allt som ställts in under flygningen är borta ur programmet. Detsamma gäller `gravity.freeBodyFactor`. Flygningen sparas och går att spela upp (kört), men filen med "värden som gällde" anger 2,081, som simuleringen aldrig tog emot.
+
+Testet `everyRowOfThePanelCanBeChangedBothWaysWhileFlying` prövar ett steg upp och två ned per rad och ser därför inte gränsen.
+
+**Varför:** Det är samma slags fel som H1, mildare: det tar femton tryck, felet förklarar sig, och R hjälper. Men `gravity.shipFactor` är ett av de tre värden som protokollet för provflygningen ber beställaren pröva, och att dubbla gravitationen är ett naturligt försök.
+
+**Förslag (maskinellt):** Låt panelen fråga simuleringen innan ändringen skickas, till exempel genom en publik fråga i `Simulations` bredvid `tuningNames()`, och låt ett värde som inte tas emot stanna vid det förra, med en rad i loggen. `Simulations` fryses nu; en ny metod är ett tillägg. Test: håll "mer" och sedan "mindre" i tvåhundra tryck på varje rad; labbet ska aldrig stanna. Rättas det inte före provflygningen bör gränsen stå i protokollet.
+
+#### OB2. Texten i det som fryses är inte färdig (kvar från N2 och B5)
+
+**Var:** `session/…/api/InputSource.java` rad 6–9 och 13–20; `sim/…/api/PlayerInput.java` rad 34–44; `sim/…/api/package-info.java` rad 2 och 6–7; `docs/adr/0013` rad 34–47.
+
+**Vad:** Fyra saker i gränssnitt som fryses vid den här grinden:
+
+- `InputSource` säger fortfarande att en inspelning är en indatakälla, vilket 0013 rad 62 säger är fel. Den säger inte att källan anropas en gång per steg och plats, i platsordning, före steget, och inte att källan får sin plats när den skapas. En bot med egen slump bygger på det.
+- `PlayerInput` tar emot okända knappbitar. Efter frysning går det att lätta på en kontroll men inte att skärpa den. Det behövs ett beslut, åt vilket håll som helst.
+- `package-info.java` i `sim.api` säger att gränssnittet är ett utkast från W0 enligt 0003 och att `EventSink` är enda vägen ut.
+- 0013 säger vad som får läggas till i det som är utkast, men inte i det som fryses. `Simulations` kommer att behöva fler fabriksmetoder i W3 (regler, skeppsklass och lag per plats), och `Simulation` får `snapshot` och `restore` enligt 0003. Skriv att nya metoder där är tillägg.
+
+**Varför:** Det är det här som fryses. Allt är text och ändrar ingen signatur, så det går att rätta i samma commit som taggen förbereds.
+
+### Noteringar
+
+**ON1. En mottagare som kastar ger ett steg som är taget men inte inspelat.** `Match.java` rad 118–124. Sedan B3 rättades betyder ett undantag ur `simulation.step` inte längre att steget uteblev. `Match` hoppar då över lyssnarna. Kört: efter en kastande mottagare och ett steg till vägrar `Recorder.finish` med "step 232 is numbered 233", och hela inspelningen är förlorad. 0013 säger att bara steg simuleringen tagit emot spelas in; här spelas ett sådant steg inte in. I flyglabbet kan det inte hända, eftersom mottagaren där är tom. **Förslag (maskinellt):** anropa lyssnarna när stegnumret har ökat, också om mottagaren kastade; ett test i `MatchTest`.
+
+**ON2. Resten av B6.** Kört: en fil vars kommando har ett okänt namn eller ett negativt värde läses in, och `Playback.run` kastar sedan simuleringens `IllegalArgumentException`, inte `ReplayException` som 0013 lovar för allt som är fel i en fil. Läsningen godtar också två slutrader, steg efter slutraden och extra fält i ett reglage; uppspelningen vägrar dem på slutsumman, med ett meddelande som pekar åt fel håll. `Replay.requireMatches` jämför inte fröet (kört), och huvudet "det som finns nu" måste ändå bära ett; en simulering skapad med fel frö vägras först på slutsumman.
+
+**ON3. `LabSession` gör åtta saker.** 464 rader, varav ungefär 200 kod: läsa och kontrollera filer, panel, omstart, stopp och återstart, zoom, tidmätning, inspelning och text till skärmen. Det är rimligt för W1, och den stora vinsten är att allt nu är testat. Ordningen i `frame` hittar jag inget fel i: engångstrycken tas alltid, ändringar köas före stegen, och en flygning avslutas innan nästa börjar. Före sandlådan i W2 bör inläsningen och inspelningen bli egna klasser i `internal`, annars blir det här nästa `FlightLab`. Smått:
+
+- `view()` (rad 458–463) används bara av tester.
+- `Flight` lämnar ut `Replay`, så `desktop` anropar en typ ur `session` (`FlightFiles.java` rad 45). Texten hade räckt.
+- Zoomens gränser och takt (rad 99–102) och stopptexterna är tal och text i koden.
+
+**ON4. Arkitekturreglerna.**
+
+- Kört: `Gdx.app.getApplicationLogger().log(…)`, `new com.badlogic.gdx.utils.Logger(…).info(…)` och `java.rmi` går fortfarande igenom. `printStackTrace(PrintWriter)` fångas nu också, fast det inte skriver till konsolen; det är strängt men enkelt.
+- De två påhittade typerna `com.badlogic.gdx.Application` och `Net` ligger på `archtest`:s klassväg. När produktionskodens klassfiler läses pekar deras hänvisningar till de namnen därför på de påhittade typerna. Reglerna går på namn, så det ändrar inget i dag (kört: `Gdx.app.log` i en riktig klassfil fångas), men den som skriver en regel som frågar efter en metod eller ett arv hos de typerna får svar från fel klass.
+- Rättningarna av B9 vaktas inte. Kört: en klass i `desktop` som anropar `Simulations` eller `Match.submit` går igenom alla regler. Förslaget från B9 står kvar: klasser i `desktop` får bara bero på `client.gdx`, `clientcore.api`, libGDX och Java. `lab` syns fortfarande inte (N9).
+
+**ON5. `ReplayHeader` fryses med fem fält.** Det håller om det W3 behöver lägga till (regeluppsättning, skeppsklass och lag per plats) går in som datafiler under kontrollsumman eller som kommandon i steg 0, på det sätt `LabSession` nu gör med ändrade värden. Bestäm det när W3 börjar; annars ändras en fryst post. Programversionen är i dag den fasta texten `"w1-dev"` (`FlightLab.java` rad 27), så kontrollen skiljer inte två byggen åt förrän i W9. Det hör till `kravrevisor` och FX_R18.23.
+
+**ON6. Fel utanför `frame` får fel förklaring.** `DesktopLauncher.java` rad 33–39 fångar varje `RuntimeException` ur `new Lwjgl3Application(…)`, som också kör hela huvudslingan, och loggar "Fönstret kunde inte öppnas. Är skärmen i viloläge?". `LabSession.frame` fångar sina egna fel, men `scene`, textraderna och ritningen ligger utanför. Läst, inte kört. Det fanns redan i `6c6759f` och jag såg det inte förra gången.
+
+**ON7. Kvar ur N5 och N6.** `mass` utan verkan, `FormatVersion.isReadable` bara i tester, `failOnNoDiscoveredTests`. Referenshöjden 720 står kvar på två ställen och "W/S väljer, A/D ändrar" är fortfarande text i `client-gdx` (`LabInterface.java` rad 13 och 46). Nya tal i koden: `RESTING_FACTOR` och `PUSH_OUT_PASSES` i `Mover.java` rad 31 och 33.
+
+### Är uppdelningen i 0013 rimlig inför W2–W10?
+
+Ja. Den fryser det som har visat sig hålla och som allt annat vilar på: stegets kontrakt, indata, fabriken, indatakällan och banformatet. Den lämnar det som säkert ändras.
+
+- **Det frysta nämner utkast**: `TickInput` bär `Command`, `EventSink` tar `SimEvent`, `view()` lämnar `WorldView`. Det hänger ihop så länge man läser det som att signaturerna och tidpunkterna är frysta medan mängden varianter och frågor växer. Skriv den meningen i `granssnitt.md`.
+- **Utkast till W4 för vyn och händelserna** stämmer med när föremål börjar skapas och försvinna. Boten i W3 skrivs då mot ett utkast; det går bra i samma repo, och kroken kräver ändå en beslutsnotering för varje ändring i ett `api`-paket.
+- **Regeln "nytt fält sist i en post, med en rad i en beslutsnotering"** fungerar så länge bara `sim` skapar posterna. Det är sant i dag och bör bli en regel i `archtest` innan nätklienten i W10 behöver skapa dem.
+- **`Match`, `Replay`, `Recorder` och `Playback` till W3** är rätt: paus, spelhastighet och boten kommer då, och ON1 och ON2 visar att de inte är färdiga.
+- **Planen** säger fortfarande att `SceneBuilder` fryses i W2. Den ligger nu i `clientcore.internal`; det som fryses i W2 är `DrawList` och `Palette`, som `granssnitt.md` säger. Planens tabell är inte ändrad.
+
+Det enda jag skulle lägga till före taggen är texterna i OB2.
+
+### Grinden
+
+Inget Hinder. För min del kan grinden passeras när:
+
+1. OB1 är rättad, eller gränsen 2 för gravitationsfaktorerna står i protokollet för provflygningen;
+2. texterna i OB2 är rättade, eller står som öppen punkt i grindrapporten med beslutet om knappbitarna.

@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.FlightFiles;
+import net.force2dev.fysix2.clientcore.api.FrameTimer;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.Formats;
@@ -26,6 +28,7 @@ import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** The flight lab as the program runs it, with the files that ship with the game. */
 class LabSessionTest {
@@ -366,5 +369,171 @@ class LabSessionTest {
     rig.lab.frame(1.0 / 120 + 1e-9);
     // The ship stands nose up on the home planet: one step of thrust less one step of gravity.
     assertEquals((200.0 - 80.0) / 120, rig.lab.view().ship(0).velocityY() - before, 0.05);
+  }
+
+  @Test
+  @Krav({"FX_R16.11", "FX_R01.07"})
+  void noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact() {
+    Rig rig = shipped();
+    rig.press(Control.PANEL_TOGGLE);
+    int rows = rig.lab.panelNames().size();
+    for (int row = 0; row < rows; row++) {
+      String name = rig.lab.panelNames().get(row).substring(2).strip();
+      String start = rig.lab.panelValues().get(row);
+      for (int i = 0; i < 60; i++) {
+        rig.press(Control.PANEL_MORE);
+      }
+      assertFalse(rig.lab.stopped(), name + " up: " + String.join(" ", rig.lab.failureLines()));
+      if (name.startsWith("gravity.")) {
+        // The simulation takes gravity factors up to 2: the panel stops at the last notch below.
+        assertEquals(1.98, rig.shown(name), 1e-9);
+      }
+      for (int i = 0; i < 120; i++) {
+        rig.press(Control.PANEL_LESS);
+      }
+      assertFalse(rig.lab.stopped(), name + " down: " + String.join(" ", rig.lab.failureLines()));
+      assertTrue(rig.shown(name) >= 0, name);
+      for (int i = 0; i < 60; i++) {
+        rig.press(Control.PANEL_MORE);
+      }
+      if (!name.startsWith("gravity.")) {
+        assertEquals(start, rig.lab.panelValues().get(row), name + " is back where it started");
+      }
+      rig.press(Control.PANEL_DOWN);
+    }
+    rig.lab.close();
+    List<String> values = rig.flights.get(0).tuning();
+    int marked = 0;
+    for (String line : values) {
+      marked += line.contains("(startvärde") ? 1 : 0;
+    }
+    assertEquals(2, marked, "only the two gravity factors ended away from their start: " + values);
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsTheLabDrawsTheShipFurtherAlong() {
+    Rig steady = shipped();
+    Rig halfway = shipped();
+    for (Rig rig : List.of(steady, halfway)) {
+      rig.lab.controls().set(Control.THRUST, true);
+      for (int i = 0; i < 240; i++) {
+        rig.lab.frame(1.0 / 120);
+      }
+      rig.lab.controls().set(Control.THRUST, false);
+    }
+    // Half a step more of real time: no new step is taken, but the drawing moves on.
+    halfway.lab.frame(0.5 / 120);
+    steady.lab.frame(0);
+    assertEquals(steady.lab.view().tick(), halfway.lab.view().tick());
+    // The camera follows the ship, so it is the planet that is seen to move: the disc that covers
+    // the stars is the first shape that is not a star.
+    assertNotEquals(firstDisc(steady.lab).y(), firstDisc(halfway.lab).y());
+  }
+
+  private static DrawList.Disc firstDisc(LabSession lab) {
+    for (DrawList.Shape shape : lab.scene(1280, 720).shapes()) {
+      if (shape instanceof DrawList.Disc disc) {
+        return disc;
+      }
+    }
+    throw new AssertionError("no disc in the scene");
+  }
+
+  @Test
+  @Krav("FX_R18.23")
+  void theRecordingCarriesTheChecksumsOfTheFilesTheLabRead() {
+    Rig rig = shipped();
+    rig.frames(10);
+    rig.lab.close();
+    Files2 files = new Files2();
+    byte[] tuning = files.read(LabSession.TUNING_FILE);
+    byte[] ship = files.read(LabSession.SHIP_FILE);
+    byte[] data = new byte[tuning.length + ship.length];
+    System.arraycopy(tuning, 0, data, 0, tuning.length);
+    System.arraycopy(ship, 0, data, tuning.length, ship.length);
+    assertEquals(
+        Replay.checksum(files.read(LabSession.LEVEL_FILE)),
+        rig.flights.get(0).replay().header().levelChecksum());
+    assertEquals(Replay.checksum(data), rig.flights.get(0).replay().header().dataChecksum());
+    assertNotEquals(
+        Replay.checksum(new byte[0]), rig.flights.get(0).replay().header().levelChecksum());
+  }
+
+  @Test
+  void zoomedFarOutTheShipIsStillMarkedByAPoint() {
+    Rig rig = shipped();
+    rig.lab.controls().set(Control.ZOOM_OUT, true);
+    rig.frames(60 * 10);
+    List<DrawList.Shape> shapes = rig.lab.scene(1280, 720).shapes();
+    DrawList.Shape marker = shapes.get(shapes.size() - 2);
+    assertTrue(marker instanceof DrawList.Dot, marker.toString());
+    assertEquals(Palette.SHIP, marker.colour());
+    assertEquals(3f, ((DrawList.Dot) marker).size(), 0f);
+    // At the start zoom the outline is large enough and no point is added.
+    List<DrawList.Shape> near = shipped().lab.scene(1280, 720).shapes();
+    assertNotEquals(Palette.SHIP, near.get(near.size() - 2).colour());
+  }
+
+  @Test
+  void flightsAreSavedAsARecordingAndAListOfValues(@TempDir Path directory) throws IOException {
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    FlightFiles files = new FlightFiles(directory.resolve("flygningar"), () -> "20261128", log);
+    LabSession lab =
+        LabSession.open(
+            new Files2(), new LabSession.Environment("test-build", () -> 0L, log, files::save));
+    lab.controls().set(Control.THRUST, true);
+    for (int i = 0; i < 120; i++) {
+      lab.frame(FRAME);
+    }
+    lab.controls().set(Control.RESTART, true);
+    lab.frame(FRAME);
+    lab.controls().set(Control.RESTART, false);
+    lab.frame(FRAME);
+    lab.close();
+    Path first = directory.resolve("flygningar/flygning-20261128-1.replay");
+    Path second = directory.resolve("flygningar/flygning-20261128-2.replay");
+    assertTrue(Files.exists(first) && Files.exists(second));
+    assertEquals(240, Replay.read(Files.readString(first)).steps().size());
+    List<String> values =
+        Files.readAllLines(directory.resolve("flygningar/flygning-20261128-1-varden.txt"));
+    assertEquals(20, values.size());
+    assertEquals("ship.radius = 6.0", values.get(0));
+    assertEquals(2, log.count("INFO Flygningen sparad i "));
+  }
+
+  @Test
+  void aFlightThatCannotBeSavedIsReportedAndFlyingGoesOn(@TempDir Path directory)
+      throws IOException {
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    // A file where the directory should be.
+    Path blocked = directory.resolve("flygningar");
+    Files.writeString(blocked, "in the way");
+    FlightFiles files = new FlightFiles(blocked, () -> "x", log);
+    LabSession lab =
+        LabSession.open(
+            new Files2(), new LabSession.Environment("test-build", () -> 0L, log, files::save));
+    lab.frame(FRAME);
+    lab.close();
+    assertEquals(1, log.count("WARNING Flygningen kunde inte sparas i "));
+    assertFalse(lab.stopped());
+  }
+
+  @Test
+  @Krav("FX_R18.16")
+  void aFrameTimerGivesTheSmoothedMeanOfWhatItMeasured() {
+    long[] now = {0};
+    FrameTimer timer = new FrameTimer(() -> now[0]);
+    assertEquals(0.0, timer.meanMillis(), 0.0);
+    timer.begin();
+    now[0] += 2_000_000;
+    timer.end();
+    assertEquals(2.0, timer.meanMillis(), 1e-12, "the first measurement is the mean");
+    now[0] += 50_000_000;
+    timer.begin();
+    now[0] += 4_000_000;
+    timer.end();
+    assertEquals(2.1, timer.meanMillis(), 1e-12, "a twentieth of the way toward the new one");
+    org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, timer::end);
   }
 }

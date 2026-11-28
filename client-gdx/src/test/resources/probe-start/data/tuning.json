@@ -1,0 +1,25 @@
+{
+  "formatVersion" : 1,
+  "values" : {
+    "ship.radius" : 6,
+    "ship.thrustAccel" : 200,
+    "ship.turnRate" : 300,
+    "ship.turnRamp" : 0.1,
+    "ship.turnStop" : 0.05,
+    "gravity.shipFactor" : 1,
+    "gravity.freeBodyFactor" : 1,
+    "wall.restitution" : 0.5,
+    "wall.friction" : 0.1,
+    "body.restitution" : 0.3,
+    "body.friction" : 0.2,
+    "speed.hardCap" : 1500,
+    "camera.zoom" : 1.0,
+    "camera.lookAhead" : 0.25,
+    "camera.lookAheadLimit" : 0.5,
+    "exhaust.rate" : 240,
+    "exhaust.speed" : 220,
+    "exhaust.spread" : 12,
+    "exhaust.life" : 0.6,
+    "exhaust.gravityFactor" : 1
+  }
+}

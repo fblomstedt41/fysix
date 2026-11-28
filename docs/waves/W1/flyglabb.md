@@ -260,3 +260,158 @@ Vid 450 e/s lyfter varje lyckad slunga skeppet över gränsen innan det lämnat 
 - Styrningen "peka dit" utöver att mina piloter använde den utan problem.
 - Kapsel och polygon som rörliga former, landning, slungbonus, mjukt tak: finns inte i W1.
 - Farter över det hårda taket efter studs mot en mycket snabb kropp. Läst: taket läggs före förflyttningen, inte efter studsen. Inte kört.
+
+---
+
+# Omgranskning 2026-11-28, commit eaad823
+
+Samma roll och regler som ovan. Rapporten ovanför gäller `2845ef6` och är oförändrad. Jag har läst `git diff 2845ef6..eaad823 -- sim lab assets` och `docs/adr/0013`, byggt om klasserna, kört `./gradlew labb` två gånger och kört om mina tidigare prov (Exp1–Exp7) plus två nya (Exp8, Exp9), alla utanför repot.
+
+**Utfall: 0 Hinder, 2 Brister (en delvis kvar, en ny), 10 Noteringar.**
+
+**Grinden kan för min del gå vidare till provflygningen.** Det beställaren ska bedöma (lyfta, landa, gå i bana, runda "jätten", studsa och glida mot väggar) fungerar i mina körningar. De två bristerna märks inte eller knappt i den medföljande banan. Om de ska rättas i vågen eller föras till W2 avgör inte jag.
+
+## 1. Labbet mot mina egna tal
+
+| Punkt | Labbet nu | Mina tal (rapporten ovan) | Stämmer |
+|---|---|---|---|
+| Sväng, kapitel 21:s energi, halva flykthastigheten | 80,05° | 80,05° (simulering och egen RK4) | ja |
+| Sväng, kapitel 21:s energi, hela flykthastigheten | 37,97° | 37,97° | ja |
+| Fart vid räckviddens kant för de två fallen | 311,9 och 533,7 e/s | 311,94 och 533,67 | ja |
+| Högsta fart i passagen | 556,8 och 705,4 e/s | 556,80 och 705,35 | ja |
+| Fart ut mot fart in, hel passage | −6·10⁻⁸ e/s | under 0,0001 | ja |
+| Flykthastigheter, slunga, bana, tunnling | oförändrade | oförändrade | ja |
+| Andel månpassager över gränsen inne i fältet vid 450 e/s | 0,50 av 101 | 627 av 1 280 från 24 håll (0,49) | ja |
+| Orört skepp i en minut | 0 e, 0 krockar | 0 e, 0 händelser (också i 60 minuter) | ja |
+| Upprepningsflygningen | en krock mot "jätten", en mot "slungan" | – | når nu båda |
+
+Fri flygning är oförändrad av rättningarna: mina passager (102,65°, 42,00°, 116,50° med flera) och banan i två timmar (599,544–600,457 e) ger exakt samma tal som förut (kört).
+
+Labbets enda kvarvarande "avviker" är andelen 0,50 vid 450 e/s. Det är en riktig fråga till beställaren (avsnitt 5 ovan), inte ett falsklarm.
+
+Diagrammen: linjen bryts nu över krockluckan, och ändvärdena stämmer vid lika skala (sett: `slunga-bana.svg` anger 821,3 överst, `passage.svg` 62 244 till höger).
+
+**Samma summa två gånger:** `0x279e5d8e59fe0180` i båda körningarna. `matvarden.csv` skiljer sig bara på stegtiderna; de fem diagrammen är lika byte för byte.
+
+## 2. B1–B5
+
+| Fynd | Läge | Vad jag körde |
+|---|---|---|
+| B1 `ship.mass` | **åtgärdad** | Filen har 20 värden, inget okänt. Alla tolv av simuleringens namn finns och tas emot vid ±5 %. `ship.mass`, negativ friktion, gravitationsfaktor 2,5, NaN och radie 0 avvisas, och världen står kvar på samma steg. Läst: `LabSessionTest` prövar varje rad i panelen åt båda håll |
+| B2 friktion | **åtgärdad** | Se tabellen nedan |
+| B3 vila som krock | **åtgärdad** för vila | Se tabellen nedan. Nya falska krockar vid glid på en kropp i rörelse: se B6 |
+| B4 kläm mot vägg | **delvis** | Se nedan |
+| B5 labbets falsklarm | **åtgärdad** | Avsnitt 1 |
+
+**B2, kört:**
+
+| Fall | Förut | Nu | Väntat med friktion i proportion till trycket |
+|---|---|---|---|
+| Full gas 45° in mot vägg, 10 s | 10,6 e/s | 1 272,8 e/s | 141,4 · (1 − 0,1) · 10 = 1 272,8 |
+| Nosen 5° in mot väggen, 10 s | 31,6 e/s | 1 500 (hårda taket) | – |
+| Nosen 85° in mot väggen, 10 s | 1,4 e/s | 0 e/s, står still | står still: gasen längs väggen (17 e/s²) är mindre än friktionen (20 e/s²) |
+| Full gas längs ytan på "hemma", 10 s | högst 6,7 e/s | 1 066 e/s; skeppet lättar och lämnar planeten | – |
+| Snudd i (300; −30) | (270; 15) | (295,5; 15) | förlust 0,1 · 45 = 4,5 |
+| Glid på landbar planet från 20 / 60 / 120 e/s | – | stannar efter 1,31 / 4,10 / 10,15 s | 1,31 / 4,12 / 10,49 s |
+
+**B3, kört:**
+
+| Fall | Förut | Nu |
+|---|---|---|
+| Vila på månen (200 e/s²), 590 s | 70 799 händelser | 0 |
+| Vila på slungkroppen (250 e/s²), 590 s | 70 799 | 0 |
+| Vila på måne i bana (120 e/s), fyra sidor, 590 s | 70 799 | 0; glider 0,00° |
+| Skepp som trycker rakt mot en vägg, full gas, 10 s | 1 179 | 2 |
+| Skepp på "slungan" i banan, två varv (168 s) | – | 0; glider 0,00° |
+
+Föremålet darrar inte längre: farten mot ytan är 0,000 e/s på en stillastående kropp (förut 0,15–0,47) och 0,075 e/s på månen, vilket är månens fartändring under ett steg. Det sjunker inte: höjden ligger still på −1·10⁻¹² e, inom simuleringens egen tolerans på 10⁻⁹.
+
+**B4, kört.** Väggen står kvar i de fall jag fann förut med skeppets storlek: radie 6 mot en måne i 120 e/s gav ingen inträngning i någon uppställning (mur 1 e och 50 e, på banans utsida och insida, spalt 1–7 e). Föremålet blir i stället kvar upp till 1,3 e inne i månen tills den passerat, som beslutet säger. Men "aldrig in i eller genom väggen" (0013, och testnamnet `aMovingBodyNeverPushesAnObjectIntoOrThroughAWall`) håller inte när spalten är mindre än föremålets radie, eller när månen är snabb:
+
+| Månens fart | Mur | Spalt | Föremål | Förut | Nu (41 föremål) |
+|---|---|---|---|---|---|
+| 120 e/s | 1 e, utsidan | 0,5 e | radie 2 | 4 av 21 igenom | 2 rakt igenom |
+| 120 e/s | 50 e, utsidan | 0,5 e | radie 2 | fast i muren | 10 fast mitt i muren (27 e djupt), kvar efter 40 s |
+| 120 e/s | 50 e, insidan | 0,5 e | radie 2 | – | 0 |
+| 400 e/s | 1 e, insidan | 7 e | radie 6 | – | 11 rakt igenom |
+| 400 e/s | 50 e, utsidan | 3 e | radie 6 | – | 1 fast i muren |
+| 120 e/s | 1 e, insidan | 0,2 e | radie 0,5 | – | 31 fast i muren, 10 igenom |
+
+"Rakt igenom" är räknat strängt: mittpunkten på ena sidan i ett steg och på andra sidan i nästa, inom murens längd.
+*Var:* `Mover.pushAwayFrom` (`Mover.java` rad 271 och framåt) flyttar bort från närmaste kantpunkt. När kroppens knuff i samma pass har fört mittpunkten över väggens yta pekar "bort" inåt, och föremålet hamnar mitt i väggen eller på andra sidan. Att utsida och insida ger olika utfall för samma mått tyder på att ordningen på väggens kanter avgör (läst, inte bevisat).
+*Varför:* Testet i `ContactTest` prövar spalt lika med radien (2 e och radie 2); felet börjar strax under. FX_R04.18 står som `klar`. I den medföljande banan kan det fortfarande inte hända (718 e till närmaste vägg). Det blir verkligt när små föremål kommer i W4.
+
+## 3. Nya fel efter rättningarna
+
+### Brist
+
+**B6 (ny). Ett föremål som glider längs en rund yta tappar delar av steg; på en kropp i rörelse hoppar det och rapporterar krockar som inte finns.**
+*Var:* `Mover.move`, `Mover.java` rad 74–88 ("stay at the last contact for the rest of the step") tillsammans med viloregeln på rad 214.
+*Vad:* Kört:
+
+| Fall | Utfall |
+|---|---|
+| Glid på landbar planet från 60 e/s | 17 av 491 steg helt utan förflyttning; vägen 114,1 e mot fart × tid 125,7 e (−9 %) |
+| Glid på slungkroppen från 200 e/s | 42 av 547 steg utan förflyttning; 411,0 mot 480,6 e (−14 %) |
+| Glid längs rak vägg | 0 tappade steg |
+| Fritt föremål som glider på måne i bana (200 e/s²) från 60 e/s | hoppar upp till 0,96 e; 20 krockhändelser på 2,4 s, störst 18,7 e/s |
+| Skepp på "slungan", full gas längs ytan | 0–14 krockhändelser beroende på sida, störst 24 e/s, innan det lättar |
+| Skepp på "slungan", halv gas rakt ut (lyfter inte) | 28–62 krockhändelser på 6 s, störst 15,9 e/s, på två sidor av tre |
+| Svag måne i bana (30 e/s²) | föremålet kommer aldrig till ro: cirka 250 händelser i minuten, störst 5,4 e/s, minut efter minut |
+
+*Trolig orsak (läst och räknat, inte bevisad i felsökare):* efter en anliggning är farten tvärs ytan exakt noll. På en rund yta hittar sökningen då samma kontakt igen på tiden noll, sju gånger, och föremålet står kvar resten av steget. Månen går 1,0 e per steg; ett föremål som lämnas 0,95 e efter faller tillbaka i √(2 · 185 · 0,95) = 18,7 e/s. Det är just de tal som mäts. Förut gav varje kontakt en studs, så kontakten upprepades inte.
+*Varför:* Rörelsen blir fel där något glider på en planet eller måne, och händelseströmmen får tillbaka en del av det B3 tog bort. I provflygningen syns det som högst en enhets ryck (en bildpunkt vid zoom 1 i ett fönster på 720) medan skeppet glider på månen; stående skepp berörs inte. Det gäller landning på måne i W2 (FX_R04.27).
+
+### Noteringar
+
+**N15 (ny, ersätter N3). "Jätten" är inte längre en fälla.** Rakt upp fastnar skeppet fortfarande, som det ska (kört: full gas rakt ut i 30 s lyfter 0,0002 e). Men med gasen längs ytan, eller upp till 70° upp från den, tar skeppet fart längs marken, lättar efter 2,3–3,0 s och är ute ur fältet efter 6,6–8,5 s (kört). Det följer av B2 och är rimlig fysik. Protokollets steg 5 säger "Blir du liggande på den kommer du inte loss: tryck R"; det stämmer inte längre.
+
+**N16 (ny). I en mycket smal kil visar skeppet fart fast det står still.** Kört, full gas in i spetsen i 30 s: halv öppning 45° och 20° ger 0–0,7 e/s och inga händelser i slutet; 5° ger 9,7 e/s; 1° ger 94 e/s och 49 händelser i sekunden, utan inträngning. Banan har ingen så smal vinkel (den smalaste är cirka 78°, där "tak" möter övre ramen; räknat).
+
+**Lägen för de tidigare noteringarna:**
+
+| Notering | Läge |
+|---|---|
+| N1 tumregeln i fri rymd | kvar; hör till kapitel 21 efter provflygningen |
+| N2 slungan är värd en tredjedels sekund gas | kvar; protokollet säger nu "som mest ungefär 60" |
+| N3 "jätten" och månen | ersatt av N15; protokollet nämner inte längre månen |
+| N4 start och zoom | åtgärdad, se avsnitt 4 nedan |
+| N5 1 500 e/s på 7,5 s utan mjukt tak | kvar (kört igen) |
+| N6 fria föremål krockar inte | kvar; W3 |
+| N7 kanter utan regel | kvar. Två månar som möts: nu upp till 14 e inne i en kropp |
+| N8 halv passage | åtgärdad |
+| N9 upprepningsflygningen | delvis: når nu månen och "jätten". Summan står kvar i kolumnen "Jämförs med", och i `matvarden.csv` står 120 |
+| N10 diagrammen | åtgärdad (sett) |
+| N11 `SetTuning` tar vilket tal som helst | åtgärdad (kört). Studs över 1 tas fortfarande emot (läst) |
+| N12 tal i koden | kvar: `REPORT_SPEED`, och nu `RESTING_FACTOR` |
+| N13 vila är stabil | gäller, och bättre än förut |
+| N14 fartakets lydelse | kvar; står som öppen fråga i 0013 |
+
+## 4. Det som prövades utan fynd
+
+| Fråga | Kört resultat |
+|---|---|
+| Glider något utan friktion där det borde bromsas? | Nej, i det jag prövade. Stopptiden på planet följer trycket mot ytan inom 3 %. Utan tryck (rak vägg utan gravitation) finns ingen friktion, vilket är rätt |
+| Studsar ett långsamt fallande föremål rimligt? | Ja. Släppt från 100 e på landbar planet: 107,8 → 32,3 → 9,5 → 2,9 e/s, stilla efter 3,3 s. Från 0,02 e: en stöt på 1,9 e/s. Från 0,005 e: lägger sig direkt. Vilogränsen är 1,28 e/s på "hemma" och 4,07 på "jätten" |
+| Svag gas uppåt från vila på "hemma" | Gas 0,10–0,38 står still utan händelser; 0,39 lyfter (gränsen är 0,385). Inget ryck vid gränsen |
+| Skepp på månen när den svänger under det | Två varv: står still mot ytan, 0 händelser, på alla sidor. Lyfter med full gas från alla fyra sidor; 300 e på 2,8–3,1 s från sidan mot och från "jätten" |
+| Ger den nya friktionen energi? | Nej. 200 föremål utan motor i 300 s bland stillastående kroppar och väggar, två frön: största ökning över ett föremåls lägsta energi 193 (e/s)², 0,2 % av rörelseenergin, nära en stark kropp. Det är stegmetodens vanliga svängning. 133 och 136 av 200 låg helt stilla vid slutet |
+| Stå still i startpunkten | 0 e och 0 händelser på en minut och på en timme |
+| Lyfta och falla tillbaka | 0,5 s gas: topp 46,6 e, stötar 78,7 → 23,7 → 7,6 → 2,8 e/s, stilla efter 3,7 s. Det är protokollets steg 1 |
+| Landa mjukt | Med motorbroms från 150 e: en stöt på 2,3 e/s, sedan stilla. Det är protokollets steg 2 |
+| Bana runt "hemma" | Samma som förut: 323–457 e i fyra minuter |
+| Tunnling och slumpprov | 6 frön × 300 föremål × 120 s: inget i en vägg och inget utanför banan. Ett föremål 0,26 e inne i en måne i ett klämfall, som beslutet säger. Krockhändelserna föll från cirka 70 000 till cirka 2 700 per körning |
+
+## 5. Startpunkten och zoom 1,0
+
+**Startpunkten (2500, 4306, 90°)** är bra. Skeppet står still tills beställaren gör något, nosen pekar bort från planeten, och det första gastrycket ger det protokollet beskriver. Gasen i botten utan att svänga slår i övre ramen efter 6,55 s i 1 189 e/s (kört).
+
+**Zoom 1,0** är ett rimligt startvärde (räknat, inte sett). Skärmen visar 720 e i höjdled: från start syns planetens övre del ned förbi mitten och hela dess bredd, och i en bana på 323–541 e ligger ytan i bild åt alla håll. Skeppet blir 12 bildpunkter långt i ett fönster på 720 och 27 på en skärm på 1 600. Mot "jätten" i 500 e/s syns ytan 1,0–1,5 s i förväg, kort men bättre än förut, och X zoomar ut steglöst. Skälet att inte gå till 0,75 (skeppet under 10 bildpunkter) håller.
+
+**Till protokollet:** steg 5 behöver rättas enligt N15. Steg 1, 2, 3 och 6 stämmer med mina körningar.
+
+## 6. Inte kontrollerat den här gången
+
+- Fönstret, tangenterna Z, X och F, och hur något ser ut eller känns.
+- `LabSession` och reprisen utöver att jag läst testnamnen.
+- Orsaken till B6 och till skillnaden mellan utsida och insida i B4 är lästa ur koden, inte bevisade steg för steg.

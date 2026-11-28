@@ -270,10 +270,10 @@ public final class LabSession {
           panel.down();
         }
         if (less) {
-          apply(panel.adjust(-1));
+          adjust(-1);
         }
         if (more) {
-          apply(panel.adjust(1));
+          adjust(1);
         }
       }
       zoom(now, seconds);
@@ -307,8 +307,20 @@ public final class LabSession {
     panel.show("camera.zoom", zoom);
   }
 
-  /** A change from the panel goes to the client, or to the simulation as a recorded command. */
-  private void apply(TuningPanel.Change change) {
+  /**
+   * Moves the selected value one notch. The change goes to the client, or to the simulation as a
+   * recorded command. A value the simulation would refuse is not sent: the panel stays at the last
+   * value that is allowed.
+   */
+  private void adjust(int direction) {
+    TuningPanel.Change change = panel.adjust(direction);
+    boolean clients = ClientTuning.names().contains(change.name());
+    String problem = clients ? "" : Simulations.tuningProblem(change.name(), change.value());
+    if (!problem.isEmpty()) {
+      panel.adjust(-direction);
+      environment.logger().log(System.Logger.Level.INFO, "reglage: " + problem);
+      return;
+    }
     tuning = tuning.with(change.name(), change.value());
     if (!clientTuning.set(change.name(), change.value())) {
       match.submit(new Command.SetTuning(change.name(), change.value()));

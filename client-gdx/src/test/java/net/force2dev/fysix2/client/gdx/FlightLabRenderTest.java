@@ -140,18 +140,93 @@ class FlightLabRenderTest {
   @Test
   void aPlanetHidesTheStarsBehindIt() {
     // Zoomed out the home planet is a disc about 150 pixels across. Inside it, away from its edge,
-    // nothing may be as light as a star.
+    // nothing may be lighter than its own tint: a star seen through the tint is warm white, not
+    // bluish, so everything light is counted.
     BufferedImage wide = rendered("lab-wide.png");
     int[] centre = planetCentre(wide);
-    int inside =
-        count(
-            wide,
-            FlightLabRenderTest::isStar,
-            centre[0] - 40,
-            centre[1] - 40,
-            centre[0] + 40,
-            centre[1] + 40);
-    assertEquals(0, inside, "star pixels inside the planet at " + centre[0] + ", " + centre[1]);
+    int light = 0;
+    int tinted = 0;
+    for (int y = centre[1] - 60; y <= centre[1] + 60; y++) {
+      for (int x = centre[0] - 60; x <= centre[0] + 60; x++) {
+        if (Math.hypot(x - centre[0], y - centre[1]) <= 60) {
+          int argb = wide.getRGB(x, y);
+          light += red(argb) + green(argb) + blue(argb) > 150 ? 1 : 0;
+          tinted += red(argb) >= 25 ? 1 : 0;
+        }
+      }
+    }
+    assertEquals(0, light, "light pixels inside the planet at " + centre[0] + ", " + centre[1]);
+    assertTrue(tinted > 10_000, "the disc is tinted all over: " + tinted);
+  }
+
+  /** The smallest box around every ship-coloured pixel: left, top, right, bottom. */
+  private static int[] shipBox(BufferedImage image) {
+    int[] box = {Integer.MAX_VALUE, Integer.MAX_VALUE, -1, -1};
+    for (int y = 0; y < image.getHeight(); y++) {
+      for (int x = 0; x < image.getWidth(); x++) {
+        if (isShip(image.getRGB(x, y))) {
+          box[0] = Math.min(box[0], x);
+          box[1] = Math.min(box[1], y);
+          box[2] = Math.max(box[2], x);
+          box[3] = Math.max(box[3], y);
+        }
+      }
+    }
+    assertTrue(box[2] >= 0, "no ship in the image");
+    return box;
+  }
+
+  @Test
+  @Krav("FX_R03.11")
+  void theFirstViewShowsTheShipStandingOnThePlanetWithReadableText() {
+    BufferedImage start = rendered("lab-start.png");
+    int[] ship = shipBox(start);
+    int length = ship[3] - ship[1] + 1;
+    int width = ship[2] - ship[0] + 1;
+    // The ship is 12 e long and stands nose up at zoom 1: taller than wide, and whole.
+    assertTrue(length >= 12 && length <= 18, "ship height in pixels: " + length);
+    assertTrue(width >= 8 && width < length, "ship width in pixels: " + width);
+    assertTrue(
+        Math.abs((ship[0] + ship[2]) / 2 - 640) <= 2, "it stands in the middle of the screen");
+    // Under it is the planet: below the bright line of its edge it is tinted, with nothing light
+    // for 100 pixels down.
+    int light = 0;
+    int tinted = 0;
+    for (int y = ship[3] + 16; y < ship[3] + 116; y++) {
+      for (int x = 590; x < 690; x++) {
+        int argb = start.getRGB(x, y);
+        light += red(argb) + green(argb) + blue(argb) > 150 ? 1 : 0;
+        tinted += red(argb) >= 25 ? 1 : 0;
+      }
+    }
+    assertEquals(0, light, "light pixels in the planet under the ship");
+    assertTrue(tinted > 9000, "the planet under the ship: " + tinted + " tinted pixels of 10000");
+    // The measurement lines and the key help are there, the help lying over the planet.
+    assertTrue(bright(start, 0, 0, 340, 90) > 600, "measurement lines");
+    assertTrue(count(start, FlightLabRenderTest::isLit, 0, 680, 640, 710) > 300, "key help");
+  }
+
+  @Test
+  void theFirstViewIsTheSameOnADenserScreen() {
+    int[] normal = shipBox(rendered("lab-start.png"));
+    int[] dense = shipBox(rendered("lab-start-dense.png"));
+    for (int i = 0; i < 4; i++) {
+      assertTrue(
+          Math.abs(dense[i] - 2 * normal[i]) <= 4,
+          "edge " + i + ": " + normal[i] + " and " + dense[i]);
+    }
+  }
+
+  @Test
+  @Krav("FX_R14.07")
+  void aSecondOfThrustLiftsTheShipAndLeavesExhaustDownToThePlanet() {
+    BufferedImage liftoff = rendered("lab-liftoff.png");
+    int[] ship = shipBox(liftoff);
+    assertTrue(countAll(liftoff, FlightLabRenderTest::isFlame) >= 20, "fresh exhaust");
+    assertTrue(countAll(liftoff, FlightLabRenderTest::isEmber) >= 20, "older exhaust");
+    // The exhaust is below the ship, not above it.
+    assertEquals(0, count(liftoff, FlightLabRenderTest::isEmber, 0, 0, 1280, ship[1]));
+    assertTrue(count(liftoff, FlightLabRenderTest::isEmber, 0, ship[3], 1280, 720) >= 20);
   }
 
   /** The middle of the planet's tinted disc: the mean place of its dim, warm pixels. */

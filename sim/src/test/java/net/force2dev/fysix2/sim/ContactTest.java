@@ -129,4 +129,104 @@ class ContactTest {
     }
     assertTrue(reached >= 5, "the moon should have reached several objects: " + reached);
   }
+
+  @Test
+  @Krav({"FX_R04.18", "FX_R04.19"})
+  void aGapNarrowerThanTheObjectOrAFastMoonStillLeavesTheWallUnbroken() {
+    // The cases the first version of the rule let through: a gap of half a unit for an object of
+    // radius 2 at 120 e/s, and a ship-sized object with a moon at 400 e/s.
+    double[][] cases = {{2, 0.5, 120}, {6, 7, 400}, {2, 0.5, 400}, {6, 1, 120}};
+    for (double[] c : cases) {
+      double radius = c[0];
+      double gap = c[1];
+      double speed = c[2];
+      double wallX = 8000 + 150 + gap;
+      TestWorlds.Builder world =
+          TestWorlds.level(12_000, 12_000)
+              .box("thin", wallX, 3000, wallX + 1, 9000)
+              .orbiting("moon", 150, 200, 900, 6000, 6000, 2000, 2 * Math.PI * 2000 / speed, -40)
+              .spawn(100, 100, 0);
+      for (int i = 0; i < 41; i++) {
+        world.free("s" + i, wallX - radius, 5000 + i * 50, 0, 0, radius);
+      }
+      Simulation sim = Simulations.create(world.build(), TestWorlds.tuning(), 1);
+      int ticks = (int) (120 * 2 * Math.PI * 2000 / speed / 4);
+      for (int tick = 0; tick < ticks; tick++) {
+        TestWorlds.step(sim);
+        for (int i = 0; i < 41; i++) {
+          FreeBodyState stone = sim.view().freeBody(i);
+          boolean beside = stone.y() > 3000 && stone.y() < 9000;
+          assertFalse(
+              beside && stone.x() > wallX - radius + 1e-9,
+              "radius "
+                  + radius
+                  + ", gap "
+                  + gap
+                  + ", moon "
+                  + speed
+                  + " e/s: object "
+                  + i
+                  + " at tick "
+                  + tick
+                  + " is in or beyond the wall: x="
+                  + stone.x());
+        }
+      }
+    }
+  }
+
+  @Test
+  @Krav("FX_R04.19")
+  void anObjectSlidingAroundABodyMovesEveryStepAndStaysOnTheSurface() {
+    // No friction, so the slide goes on: around the landable planet at 60 e/s, less than the 155
+    // e/s at which it would lift off.
+    LevelDef level =
+        TestWorlds.level(10_000, 10_000)
+            .body("planet", 5000, 5000, 300, 80, 1500)
+            .free("stone", 5000, 5305, 60, 0, 5)
+            .spawn(100, 100, 0)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning().with("body.friction", 0.0), 1);
+    double travelled = 0;
+    int stalled = 0;
+    List<SimEvent> events = new java.util.ArrayList<>();
+    for (int tick = 0; tick < 120 * 20; tick++) {
+      FreeBodyState before = sim.view().freeBody(0);
+      events.addAll(TestWorlds.coast(sim, 1));
+      FreeBodyState after = sim.view().freeBody(0);
+      double moved = Math.hypot(after.x() - before.x(), after.y() - before.y());
+      travelled += moved;
+      stalled += moved < 0.25 ? 1 : 0;
+      assertEquals(305.0, Math.hypot(after.x() - 5000, after.y() - 5000), 0.01, "tick " + tick);
+    }
+    assertEquals(0, stalled, "steps without movement");
+    assertEquals(60.0 * 20, travelled, 12.0, "twenty seconds at 60 e/s");
+    assertEquals(List.of(), events, "sliding is not colliding");
+  }
+
+  @Test
+  @Krav({"FX_R04.11", "FX_R18.19"})
+  void anObjectSlidingOnAMoonInOrbitIsCarriedAlongWithoutHopsOrFalseCollisions() {
+    double period = 2 * Math.PI * 1600 / 120;
+    LevelDef level =
+        TestWorlds.level(12_000, 12_000)
+            .orbiting("moon", 150, 200, 900, 6000, 6000, 1600, period, 0)
+            .free("stone", 7600, 6000 + 155, 20, 120, 5)
+            .spawn(100, 100, 0)
+            .build();
+    // The moon starts at (7600, 6000) moving straight up at 120 e/s; the stone lies on its leading
+    // side, moving with it, and slides along its surface at 20 e/s.
+    Simulation sim = Simulations.create(level, TestWorlds.tuning().with("body.friction", 0.0), 1);
+    List<SimEvent> events = new java.util.ArrayList<>();
+    double worst = 0;
+    for (int tick = 0; tick < 120 * 6; tick++) {
+      events.addAll(TestWorlds.coast(sim, 1));
+      FreeBodyState stone = sim.view().freeBody(0);
+      double height =
+          Math.hypot(stone.x() - sim.view().body(0).x(), stone.y() - sim.view().body(0).y()) - 155;
+      worst = Math.max(worst, Math.abs(height));
+    }
+    assertEquals(List.of(), events, "riding on the moon is not colliding with it");
+    assertTrue(worst < 0.05, "the stone left the surface by " + worst);
+  }
 }

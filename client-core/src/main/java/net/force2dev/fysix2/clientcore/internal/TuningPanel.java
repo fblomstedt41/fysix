@@ -30,6 +30,8 @@ public final class TuningPanel {
 
   private final List<String> names = new ArrayList<>();
   private final List<Double> values = new ArrayList<>();
+  private final List<Double> bases = new ArrayList<>();
+  private final List<Integer> notches = new ArrayList<>();
   private int selected;
 
   /**
@@ -41,6 +43,8 @@ public final class TuningPanel {
     for (Map.Entry<String, Double> entry : tuning.values().entrySet()) {
       names.add(entry.getKey());
       values.add(entry.getValue());
+      bases.add(entry.getValue());
+      notches.add(0);
     }
   }
 
@@ -55,22 +59,27 @@ public final class TuningPanel {
   }
 
   /**
-   * Changes the selected value by one notch: five percent up or down, kept to four significant
-   * digits. A value never reaches zero or changes sign this way, so the panel cannot produce a
-   * value the game has no meaning for. A value that is zero goes to 0.01 and back.
+   * Changes the selected value by one notch: five percent up or down. The value is its base value
+   * times 1.05 to the power of the number of notches, kept to four significant digits, so as many
+   * notches down as up gives the base value back exactly. A value never reaches zero or changes
+   * sign this way. A base value of zero goes to 0.01 on the first notch up and grows from there.
    *
    * @param direction +1 to raise, -1 to lower
    * @return the change to carry out
    */
   public Change adjust(int direction) {
-    double current = values.get(selected);
+    int notch = notches.get(selected) + (direction > 0 ? 1 : -1);
+    double base = bases.get(selected);
+    if (base == 0 && notch < 0) {
+      notch = 0;
+    }
+    notches.set(selected, notch);
     double changed;
-    if (current == 0) {
-      changed = direction > 0 ? ZERO_NOTCH : 0;
-    } else if (current == ZERO_NOTCH && direction < 0) {
-      changed = 0;
+    if (notch == 0) {
+      changed = base;
     } else {
-      double raw = direction > 0 ? current * NOTCH : current / NOTCH;
+      double raw =
+          base == 0 ? ZERO_NOTCH * Math.pow(NOTCH, notch - 1) : base * Math.pow(NOTCH, notch);
       changed = new BigDecimal(raw).round(new MathContext(4)).doubleValue();
     }
     values.set(selected, changed);
@@ -79,7 +88,7 @@ public final class TuningPanel {
 
   /**
    * Sets a value that was changed some other way than through the panel, so that the panel shows
-   * what is in use.
+   * what is in use. The value becomes the base that later notches are counted from.
    *
    * @param name the name of the value
    * @param value the value now in use
@@ -90,6 +99,8 @@ public final class TuningPanel {
       throw new IllegalArgumentException("the panel has no value named " + name);
     }
     values.set(index, value);
+    bases.set(index, value);
+    notches.set(index, 0);
   }
 
   /**

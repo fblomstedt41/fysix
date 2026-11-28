@@ -12,7 +12,7 @@ Tre regler bär planen:
 2. **Varje commit är testad.** En krok kör formatkontroll, snabba tester, arkitekturregler och kravkontroll före varje commit, mot exakt det innehåll som committas.
 3. **Det som inte går att mäta avgörs av en människa, och det sägs öppet.** Om spelet är roligt, hur det låter och hur styrningen känns kan inget test avgöra. Varje våg har därför en mänsklig kontroll som beställaren gör och skriver under.
 
-W0 är byggd och granskad när det här skrivs; grinden väntar på den mänskliga kontrollen. Läget står i `docs/waves/W0/grindrapport.md`.
+W0 är byggd, granskad och godkänd av beställaren i chatten 2026-11-28; taggen `wave-0` är inte satt. W1 är byggd och granskad och väntar på beställarens provflygning. Läget står i `docs/waves/W0/grindrapport.md` och `docs/waves/W1/grindrapport.md`.
 
 ## 1. Mål och avgränsning
 
@@ -119,7 +119,7 @@ Ett fryst gränssnitt ändras bara med en beslutsnotering och nya referensfiler.
 | `WorldView` | sim | Skrivskyddad vy för ritning, partiklar, kamera, botar, editor | W1 (nya frågor får läggas till) |
 | `LevelCodec`, `Migration`, `Validator` | format | Läsa, föra över och kontrollera banor | W1 |
 | `InputSource`, `ReplayHeader` | session | Människa, bot, repris och fjärrspelare lämnar reglage på samma sätt | W1 |
-| `SceneBuilder`, `RenderStage` | client-core, client-gdx | Vad som ska ritas, och ritkedjans steg | W2 |
+| `DrawList`, `RenderStage` | client-core, client-gdx | Vad som ska ritas, och ritkedjans steg | W2 |
 | `InputMapper` | client-core | Tangenter och handkontroll till reglage, med kantdetektering | W3 |
 | `AudioPort` | client-core | Spela, ändra och stoppa ljud | W3 |
 | `Transport` | net | Skicka och ta emot | W10 |
@@ -219,7 +219,7 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 - `lab`: fysiklabbets scener och rapport; uppgiften `./gradlew labb`. (Planen lade först labbköraren i `testkit`; se `docs/adr/0012`.)
 - Loggning genom ett loggbibliotek.
 
-**Gränssnitt som fryses.** Simuleringens steg, indata, händelser och vy; banformatets läsare och versionsbyte; indatakälla och reprishuvud.
+**Gränssnitt som fryses.** Simuleringens steg och indata; banformatet och dess läsare; indatakälla och reprishuvud. Händelser, kommandon, vyns poster och matchslingan väntar till W4 respektive W3 (`docs/adr/0013`, `0014`).
 
 **Automatiskt bevis.** Specifikationens tester 1, 2 och 4–9: inget föremål kvar i en vägg; ingen tunnling vid högsta fart; cirkelbana inom 5 % i tio minuter; startpunkt i vägg ger fel; krocksökning över rutgränser; passage bakom en måne i bana ökar farten och förbi en stillastående kropp gör den det inte; samma indata ger samma tillståndssumma oberoende av bildfrekvens; dragningen överstiger aldrig ytgravitationen. Tillståndssumman jämförs mellan tre operativsystem när en fjärr med automatiskt bygge finns.
 
@@ -235,7 +235,7 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 
 **Leveranser.** Automatisk zoom med intressepunkter, glapp och mjuk övergång; riktningsring när skeppet är litet. Banprognos. Pilar för fart och gravitation. Landning på fasta ytor och på kroppar i rörelse; klämning. Mjukt fartak som inte bromsar slungan; slungbonus. Läget Sandlåda, där föremål ställs ut och explosioner utlöses som kommandon.
 
-**Gränssnitt som fryses.** `SceneBuilder` och `RenderStage`.
+**Gränssnitt som fryses.** `DrawList` och `RenderStage`.
 
 **Automatiskt bevis.** Zoomen byter inte riktning mer än en gång när skeppet ligger på en gräns. Ett skepp landat på en måne i tio minuter tar ingen skada och rör sig inte mot ytan. En passage förbi slungkroppen bromsas inte av fartaket. Slungbonusen ges högst en gång per passage. Ritlistans lager är rätt ordnade.
 
