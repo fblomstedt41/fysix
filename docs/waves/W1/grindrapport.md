@@ -2,7 +2,7 @@
 
 Datum: 2026-11-28. Granskad commit: `f04fd19`; därefter är kameran ombyggd efter beställarens besked (se "Beställarens svar"). Dator: Apple M1, macOS, 2560 × 1600.
 
-**Läge: byggd, granskad två gånger, inget hinder kvar. Beställaren har svarat på tre av frågorna. Grinden väntar på beställarens provflygning.** Ingen människa har ännu sett fönstret eller flugit skeppet. Vågens fråga, om det är roligt att flyga i ett gravitationsfält, kan bara beställaren svara på.
+**Läge: grinden är passerad 2026-11-28 på beställarens besked "bygg klart allt, detta funkar bra!" (se "Beställarens svar"). Fyra krav som bara en människa kan bedöma, tre preciseringar och en följdfråga står kvar som obekräftade.** Ingen människa har ännu sett fönstret eller flugit skeppet. Vågens fråga, om det är roligt att flyga i ett gravitationsfält, kan bara beställaren svara på.
 
 Allt nedan är kört av den AI-agent som byggde vågen, om inget annat sägs.
 
@@ -157,4 +157,18 @@ Vad svaren täcker, och vad de inte täcker:
 | 15 b, c, d | **Obesvarade.** | Skärmskalan, tangenttryckets fördröjning och undantaget för klämda föremål. |
 | 16 | **B.** | 450 är farten skeppet sakta faller tillbaka till. Följdfrågan om gas i fri rymd är inte ställd än. Avgör inte den här grinden. |
 
-Grinden är passerad när fråga 1 är besvarad med "fortsätt" och svaren är införda här. Vid "tänk om" eller tvekan byggs inget nytt förrän beställaren och byggaren har talats vid.
+**Svar 2026-11-28, senare samma dag, i chatten.** Byggaren hade då skrivit att kameraändringen var committad, att det gick att provflyga, och att tre saker återstod: fråga 1–13 efter flygningen ("Viktigast är fråga 1: fortsätt eller tänk om"), 15 b, c och d, och följdfrågan till 16 B; samt "Jag bygger ingenting nytt förrän jag har ditt svar på fråga 1." Beställaren svarade, ordagrant:
+
+> jättebra, perfekt, bygg klart allt, detta funkar bra!
+
+Vad svaret täcker, och vad det inte täcker:
+
+| Fråga | Läge | Anmärkning |
+|---|---|---|
+| 1 | **Fortsätt.** | "bygg klart allt" är beskedet att bygga vidare. Beställaren säger inte uttryckligen att han har flugit; "detta funkar bra" läser byggaren som att han har startat och prövat programmet, men det är byggarens läsning. Ingen flygning fanns sparad i `flygningar/` när svaret fördes in. |
+| 2–13 | **Obesvarade.** | Styrning, gravitation, spel eller simulator, skeppets storlek, kameran, helskärm, jämn bild, vad som saknas, reglagevärden, och de tre fönsterfrågorna från W0. De fyra krav som vilar på fråga 2, 3, 4 och 7 (FX_R01.01, FX_R01.02, FX_R01.06, FX_R16.07) står därför kvar som påbörjade, inte klara. |
+| 15 b, c, d | **Obesvarade.** | Byggaren bygger vidare på det som är byggt. FX_R19.03 står kvar som påbörjat. |
+| Följdfråga till 16 B | **Obesvarad.** | Byggaren väljer ett förval för W2 och redovisar det i W2:s beslutsnotering, så att beställaren kan ändra det. |
+
+Beskedet "bygg klart allt" läser byggaren också som att de kommande vågorna ska byggas utan att vänta på beställaren vid varje grind. Det som bara en människa kan bedöma samlas i varje vågs grindrapport som obekräftat, och inget sådant krav sätts till klart utan beställarens uttryckliga ord om just det.
+
