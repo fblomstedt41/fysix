@@ -25,7 +25,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R18.01 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 | FX_R18.03 | Ska | klar | `ArchitectureTest.clientLogicTakesTimeAndRandomnessFromItsCaller`, `ArchitectureTest.pureModulesHaveNoPresentationCode`, `ArchitectureTest.gameModulesShowOnlyTheirApi`, `ArchitectureTest.presentationRuleCatchesThePlantedViolation`, `ArchitectureTest.packageLayoutRuleCatchesThePlantedViolation`, `ArchitectureTest.internalPackageRuleCatchesThePlantedViolation` | – |
-| FX_R18.06 | Ska | klar | `RenderChainTest` | – |
+| FX_R18.06 | Ska | klar | `FlightLabRenderTest.theLabAtItsStartZoomMatchesItsReference`, `FlightLabRenderTest.theLabZoomedOutMatchesItsReference`, `FlightLabRenderTest.theLabScreenWithMeasurementsAndPanelMatchesItsReference`, `RenderChainTest` | – |
 | FX_R18.11 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 | FX_R18.12 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 | FX_R18.13 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
@@ -77,7 +77,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R14.09 | Ska | klar | `ControlsAndPanelTest.starsMoveAgainstTheCameraSlowerTheFartherAwayAndAreAlwaysTheSame`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
 | FX_R14.19 | Ska | pågår | `CameraAndSceneTest.theSceneIsDrawnBackToFrontWithTheShipLast`, `CameraAndSceneTest.thePaletteHasEightBaseColours`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
 | FX_R16.07 | Ska | pågår | – | – |
-| FX_R16.11 | Ska | klar | `ControlsAndPanelTest.thePanelListsEveryTuningValueAndChangesTheSelectedOne`, `ControlsAndPanelTest.aNotchIsFivePercentSoASmallValueCanBeTunedAndNeverReachesZero`, `ControlsAndPanelTest.aValueThatIsZeroCanBeRaisedAndPutBack`, `ControlsAndPanelTest.theReadoutShowsFrameRateStepTimeAndObjectCounts`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `FlightLabRenderTest.measurementsAndTheTuningPanelAreDrawnOnTopOfTheLab` | – |
+| FX_R16.11 | Ska | klar | `ControlsAndPanelTest.thePanelListsEveryTuningValueAndChangesTheSelectedOne`, `ControlsAndPanelTest.aNotchIsFivePercentSoASmallValueCanBeTunedAndNeverReachesZero`, `ControlsAndPanelTest.aValueThatIsZeroCanBeRaisedAndPutBack`, `ControlsAndPanelTest.theReadoutShowsFrameRateStepTimeAndObjectCounts`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `FlightLabRenderTest.theLabScreenWithMeasurementsAndPanelMatchesItsReference`, `FlightLabRenderTest.measurementsAndTheTuningPanelAreDrawnOnTopOfTheLab` | – |
 | FX_R18.04 | Ska | klar | `ArchitectureTest.theSimulationIsBuiltOnNothingButJavaAndTheGamesOwnCode`, `ArchitectureTest.ownCodeRuleCatchesThePlantedViolation` | – |
 | FX_R18.05 | Ska | klar | `ArchitectureTest.simulationFormatAndSessionAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesEveryPlantedViolation`, `ArchitectureTest.seededRandomRuleCatchesEveryPlantedViolation`, `ArchitectureTest.iterationOrderRuleCatchesEveryPlantedViolation` | – |
 | FX_R18.07 | Ska | pågår | `FormatsTest.theShippedDataFilesAreValid`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning` | – |

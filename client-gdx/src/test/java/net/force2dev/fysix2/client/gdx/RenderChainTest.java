@@ -70,9 +70,13 @@ class RenderChainTest {
   }
 
   private static void assertMatchesReference(String name) {
+    assertMatchesReference(name, MAX_DIFFERING_FRACTION);
+  }
+
+  static void assertMatchesReference(String name, double maxDifferingFraction) {
     ImageDiff.Result result = ImageDiff.compare(rendered(name), reference(name), CHANNEL_TOLERANCE);
     assertTrue(
-        result.matches(MAX_DIFFERING_FRACTION),
+        result.matches(maxDifferingFraction),
         name + " differs from its reference image: " + result);
   }
 

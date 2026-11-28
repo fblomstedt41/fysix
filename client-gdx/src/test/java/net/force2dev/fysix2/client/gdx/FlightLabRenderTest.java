@@ -60,6 +60,32 @@ class FlightLabRenderTest {
     return red(argb) > 200 && green(argb) > 190 && blue(argb) > 90 && blue(argb) < red(argb) - 40;
   }
 
+  /**
+   * The flight lab's images are compared more strictly than the pipeline's: with the usual 0.2 %
+   * the ship and every star could vanish unnoticed. At 0.02 % (184 pixels) a missing ship, a ship
+   * moved by one pixel, missing stars, a missing ring and a missing line of text all show
+   * (docs/adr/0014).
+   */
+  private static final double MAX_DIFFERING_FRACTION = 0.0002;
+
+  @Test
+  @Krav("FX_R18.06")
+  void theLabAtItsStartZoomMatchesItsReference() {
+    RenderChainTest.assertMatchesReference("lab.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R18.06")
+  void theLabZoomedOutMatchesItsReference() {
+    RenderChainTest.assertMatchesReference("lab-wide.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav({"FX_R18.06", "FX_R16.11"})
+  void theLabScreenWithMeasurementsAndPanelMatchesItsReference() {
+    RenderChainTest.assertMatchesReference("lab-screen.png", MAX_DIFFERING_FRACTION);
+  }
+
   private interface Kind {
     boolean test(int argb);
   }
