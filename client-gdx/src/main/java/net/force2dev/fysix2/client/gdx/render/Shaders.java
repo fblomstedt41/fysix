@@ -9,17 +9,21 @@ final class Shaders {
   private Shaders() {}
 
   /**
-   * Compiles a full-screen pass: the shared vertex shader plus the named fragment shader.
+   * Compiles a full-screen pass: the shared vertex shader plus the named fragment shader. The
+   * constant {@code MAX_RINGS} is defined for the shader from {@link FrameContext#MAX_RINGS}.
    *
    * @param fragmentName file name without extension, for example {@code "distortion"}
    * @return the compiled program; the caller disposes it
    * @throws IllegalStateException with the compiler log when the shader does not compile
    */
   static ShaderProgram fullscreenPass(String fragmentName) {
-    ShaderProgram program =
-        new ShaderProgram(
-            Gdx.files.internal("shaders/pass.vert"),
-            Gdx.files.internal("shaders/" + fragmentName + ".frag"));
+    String vertex = Gdx.files.internal("shaders/pass.vert").readString("UTF-8");
+    String fragment =
+        "#define MAX_RINGS "
+            + FrameContext.MAX_RINGS
+            + "\n"
+            + Gdx.files.internal("shaders/" + fragmentName + ".frag").readString("UTF-8");
+    ShaderProgram program = new ShaderProgram(vertex, fragment);
     if (!program.isCompiled()) {
       String log = program.getLog();
       program.dispose();

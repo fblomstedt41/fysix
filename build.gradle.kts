@@ -40,3 +40,15 @@ tasks.named("check") {
   dependsOn(quick)
   subprojects.forEach { sub -> dependsOn(sub.tasks.matching { it.name == "check" }) }
 }
+
+// Every module must declare which kind it is, so that no module escapes the boundary rules
+// (FX_R18.03): pure (no libGDX on the classpath) or gdx (thin adapters).
+subprojects {
+  afterEvaluate {
+    val kind = listOf("fysix.pure-module", "fysix.gdx-module").filter { plugins.hasPlugin(it) }
+    if (kind.size != 1) {
+      throw GradleException(
+          "Module $path must apply exactly one of fysix.pure-module and fysix.gdx-module")
+    }
+  }
+}

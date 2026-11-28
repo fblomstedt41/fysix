@@ -13,7 +13,8 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `SimConstants` | sim.api | utkast, fryses W1 | 120 steg per sekund |
 | `FormatVersion` | format.api | gäller | Filformatens versionsnummer |
 | `RenderStage` | client-gdx | utkast, fryses W2 | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
-| `FrameContext`, `Ring` | client-gdx | utkast, fryses W2 | Bildrutans storlek och vågfronter, högst åtta |
+| `RenderPipeline.InterfacePainter` | client-gdx | utkast, fryses W2 | Ritar gränssnittet sist, ovanpå den färdiga bilden |
+| `FrameContext`, `Ring` | client-gdx (flyttar till client-core i W1) | utkast, fryses W2 | Bildrutans storlek och vågfronter, högst åtta |
 
 ## Kommer
 
@@ -29,8 +30,10 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 ## Ritkedjan
 
 ```
-WorldStage → DistortionStage → GlowStage → present() → gränssnitt
-  världen      böjer bilden       glöd        till skärmen   ritas sist, oförvrängt
+WorldStage → DistortionStage → GlowStage → present(…, gränssnitt)
+  världen      böjer bilden       glöd        kopierar till målet, ritar sedan gränssnittet
 ```
 
-Varje steg ritar till en bild i minnet och läser föregående stegs bild. Två bilder används växelvis. Bildtesterna beskrivs i `docs/adr/0006-bildtester.md`.
+Varje steg ritar till en bild i minnet och läser föregående stegs bild. Två bilder används växelvis. `RenderPipeline.standard(...)` sätter ihop kedjan; programmet och bildtesterna använder samma. Gränssnittet ritas av `present` efter världens alla steg och förvrängs därför aldrig.
+
+Bildtesterna beskrivs i `docs/adr/0006-bildtester.md`. Det som måste avgöras innan gränssnitten fryses står i `docs/adr/0007`.

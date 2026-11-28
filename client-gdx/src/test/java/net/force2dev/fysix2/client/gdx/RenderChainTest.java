@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Properties;
 import javax.imageio.ImageIO;
-import net.force2dev.fysix2.testkit.ImageDiff;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -84,6 +83,39 @@ class RenderChainTest {
   @Test
   void fullChainMatchesItsReference() {
     assertMatchesReference("chain.png");
+  }
+
+  @Test
+  void presentedScreenMatchesItsReference() {
+    assertMatchesReference("screen.png");
+  }
+
+  @Test
+  @Krav("FX_R14.03")
+  void interfaceIsDrawnLastAndIsNotDistorted() {
+    BufferedImage screen = rendered("screen.png");
+    BufferedImage chain = rendered("chain.png");
+    int magenta = 0xFF00FF;
+    for (int y = 0; y < screen.getHeight(); y++) {
+      for (int x = 0; x < screen.getWidth(); x++) {
+        // Image rows run top to bottom, the marker is given with the origin at the bottom.
+        int bottomUpY = screen.getHeight() - 1 - y;
+        boolean inMarker =
+            x >= RenderProbe.MARKER_X
+                && x < RenderProbe.MARKER_X + RenderProbe.MARKER_SIZE
+                && bottomUpY >= RenderProbe.MARKER_Y
+                && bottomUpY < RenderProbe.MARKER_Y + RenderProbe.MARKER_SIZE;
+        int actual = screen.getRGB(x, y) & 0xFFFFFF;
+        if (inMarker) {
+          assertTrue(actual == magenta, "interface pixel " + x + "," + y + " is not the marker");
+        } else {
+          int expected = chain.getRGB(x, y) & 0xFFFFFF;
+          assertTrue(
+              actual == expected,
+              "outside the interface, the screen must equal the world image at " + x + "," + y);
+        }
+      }
+    }
   }
 
   @Test

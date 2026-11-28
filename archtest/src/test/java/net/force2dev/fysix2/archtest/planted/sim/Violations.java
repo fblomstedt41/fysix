@@ -1,30 +1,96 @@
 package net.force2dev.fysix2.archtest.planted.sim;
 
 import java.awt.Color;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.SplittableRandom;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.DoubleUnaryOperator;
+import java.util.function.LongSupplier;
+import java.util.stream.Collectors;
 
 /**
- * Fixture: breaks every determinism and presentation rule on purpose. Never used by the game; it
- * exists so that {@code ArchitectureTest} can prove the rules detect violations.
+ * Fixture: breaks every determinism, presentation and layout rule on purpose, one method per
+ * violation. Never used by the game; {@code ArchitectureTest} requires each method to be reported
+ * by name, which proves the rules detect what they claim to.
  */
+@SuppressWarnings({"JavaUtilDate", "JavaTimeDefaultTimeZone", "UnusedVariable"})
 public final class Violations {
+
+  static int counter;
 
   private Violations() {}
 
-  static long readsTheClock() {
+  static long callsNanoTime() {
     return System.nanoTime();
   }
 
-  static double usesPlatformMath(double x) {
+  static long callsCurrentTimeMillis() {
+    return System.currentTimeMillis();
+  }
+
+  static LongSupplier referencesNanoTime() {
+    return System::nanoTime;
+  }
+
+  static long usesDate() {
+    return new Date().getTime();
+  }
+
+  static long usesInstant() {
+    return Instant.now().toEpochMilli();
+  }
+
+  static double callsMath(double x) {
     return Math.sin(x);
   }
 
-  static int usesUnseededRandomAndHashOrder() {
+  static DoubleUnaryOperator referencesMath() {
+    return Math::cos;
+  }
+
+  static int usesRandom() {
+    return new Random(1).nextInt();
+  }
+
+  static int usesUnseededSplittableRandom() {
+    return new SplittableRandom().nextInt();
+  }
+
+  static void usesShuffleWithoutRandom(List<Integer> list) {
+    Collections.shuffle(list);
+  }
+
+  static int usesHashMap() {
     Map<String, Integer> map = new HashMap<>();
-    map.put("a", new Random().nextInt());
     return map.size();
+  }
+
+  static Set<Integer> usesSetOf() {
+    return Set.of(1, 2, 3);
+  }
+
+  static Map<String, Integer> usesMapOf() {
+    return Map.of("a", 1);
+  }
+
+  static Set<Integer> usesCollectorsToSet() {
+    return new ArrayList<Integer>().stream().collect(Collectors.toSet());
+  }
+
+  static Thread usesThread() {
+    return new Thread(() -> {});
+  }
+
+  static Map<String, Integer> usesConcurrentMap() {
+    return new ConcurrentHashMap<>();
   }
 
   static int usesPresentationCode() {

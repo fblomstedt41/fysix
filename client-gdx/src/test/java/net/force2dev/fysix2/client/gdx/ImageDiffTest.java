@@ -1,4 +1,4 @@
-package net.force2dev.fysix2.testkit;
+package net.force2dev.fysix2.client.gdx;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

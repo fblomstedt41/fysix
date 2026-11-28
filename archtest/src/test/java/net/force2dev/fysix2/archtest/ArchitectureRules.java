@@ -1,64 +1,129 @@
 package net.force2dev.fysix2.archtest;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
+import com.tngtech.archunit.core.domain.AccessTarget;
+import com.tngtech.archunit.core.domain.Dependency;
+import com.tngtech.archunit.core.domain.JavaAccess;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * The architecture rules that Gradle's module dependencies cannot express.
  *
  * <p>Each rule takes the root package it applies to, so that the same rule can be run against the
  * real code and against deliberately broken fixture classes that prove the rule bites.
+ *
+ * <p>The determinism rules look at every access a class makes (calls, method references,
+ * constructor calls, field accesses) and at every type it depends on. They cannot see behaviour: a
+ * final static field of a mutable type, or floating point computed in a different order on two code
+ * paths, passes. Those are for the reviewer.
  */
 final class ArchitectureRules {
 
+  private static final Set<String> HASH_ORDERED =
+      Set.of(
+          "java.util.HashMap",
+          "java.util.HashSet",
+          "java.util.IdentityHashMap",
+          "java.util.Hashtable",
+          "java.util.WeakHashMap");
+
+  private static final Set<String> UNORDERED_COLLECTORS =
+      Set.of("toSet", "toMap", "groupingBy", "toUnmodifiableSet", "toUnmodifiableMap");
+
   private ArchitectureRules() {}
 
-  /** Simulation and format code must be deterministic: no wall clock (FX_R04.03). */
+  /** No wall clock: the simulation's only time is its tick counter (FX_R04.03). */
   static ArchRule noWallClock(String root) {
-    return noClasses()
-        .that()
-        .resideInAPackage(root + "..")
-        .should()
-        .callMethod(System.class, "currentTimeMillis")
-        .orShould()
-        .callMethod(System.class, "nanoTime")
-        .orShould()
-        .dependOnClassesThat()
-        .resideInAPackage("java.time..")
-        .as("code in " + root + " must not read the clock (FX_R04.03)");
+    return rule(
+        root,
+        "read the clock (FX_R04.03)",
+        access ->
+            targets(access, "java.lang.System", "currentTimeMillis")
+                || targets(access, "java.lang.System", "nanoTime"),
+        type ->
+            type.getPackageName().startsWith("java.time")
+                || type.getName().equals("java.util.Date")
+                || type.getName().equals("java.util.Calendar")
+                || type.getName().equals("java.util.Timer"));
   }
 
   /** {@code Math} may differ between platforms; {@code StrictMath} does not (FX_R18.05). */
   static ArchRule strictMathOnly(String root) {
-    return noClasses()
-        .that()
-        .resideInAPackage(root + "..")
-        .should()
-        .dependOnClassesThat()
-        .belongToAnyOf(Math.class)
-        .as("code in " + root + " must use StrictMath instead of Math (FX_R18.05)");
+    return rule(
+        root,
+        "use Math; use StrictMath (FX_R18.05)",
+        access -> false,
+        type -> type.getName().equals("java.lang.Math"));
   }
 
-  /** Unseeded randomness and hash-ordered collections make runs differ (FX_R18.05). */
-  static ArchRule noUnseededRandomOrHashOrder(String root) {
-    return noClasses()
+  /** Randomness must come from a {@code SplittableRandom} created with a seed (FX_R18.05). */
+  static ArchRule seededRandomOnly(String root) {
+    return rule(
+        root,
+        "use randomness without a given seed (FX_R18.05)",
+        access ->
+            (targets(access, "java.util.SplittableRandom", "<init>") && parameterCount(access) == 0)
+                || (targets(access, "java.util.Collections", "shuffle")
+                    && parameterCount(access) == 1),
+        type -> type.isAssignableTo(java.util.Random.class));
+  }
+
+  /** Collections whose iteration order can differ between runs are banned (FX_R18.05). */
+  static ArchRule stableIterationOrder(String root) {
+    return rule(
+        root,
+        "use collections with unstable iteration order (FX_R18.05)",
+        access ->
+            (ownedBy(access, "java.util.Set") && isOneOf(access, "of", "copyOf"))
+                || (ownedBy(access, "java.util.Map")
+                    && isOneOf(access, "of", "ofEntries", "copyOf"))
+                || (ownedBy(access, "java.util.stream.Collectors")
+                    && UNORDERED_COLLECTORS.contains(access.getName())),
+        type -> HASH_ORDERED.contains(type.getName()));
+  }
+
+  /** One thread: scheduling must never decide an outcome (FX_R04.03). */
+  static ArchRule singleThreaded(String root) {
+    return rule(
+        root,
+        "use threads or concurrent utilities (FX_R04.03)",
+        access -> false,
+        type ->
+            type.getName().equals("java.lang.Thread")
+                || type.getPackageName().startsWith("java.util.concurrent"));
+  }
+
+  /** State that outlives a simulation instance makes two runs differ (FX_R04.03). */
+  static ArchRule noMutableStaticState(String root) {
+    return fields()
         .that()
+        .areDeclaredInClassesThat()
         .resideInAPackage(root + "..")
+        .and()
+        .areStatic()
         .should()
-        .dependOnClassesThat()
-        .belongToAnyOf(
-            java.util.Random.class,
-            java.util.concurrent.ThreadLocalRandom.class,
-            java.security.SecureRandom.class,
-            java.util.HashMap.class,
-            java.util.HashSet.class,
-            java.util.IdentityHashMap.class)
-        .as(
-            "code in "
-                + root
-                + " must use SplittableRandom with a seed and insertion-ordered collections"
-                + " (FX_R18.05)");
+        .beFinal()
+        .as("static fields in " + root + " must be final (FX_R04.03)");
+  }
+
+  /** A game module shows an {@code api} package; everything else is {@code internal}. */
+  static ArchRule onlyApiAndInternalPackages(String moduleRoot) {
+    return classes()
+        .that()
+        .resideInAPackage(moduleRoot + "..")
+        .should()
+        .resideInAnyPackage(moduleRoot + ".api..", moduleRoot + ".internal..")
+        .as("classes in " + moduleRoot + " must be in its api or internal package (FX_R18.03)");
   }
 
   /** Only a module's {@code api} package is visible to other modules (FX_R18.03). */
@@ -76,13 +141,69 @@ final class ArchitectureRules {
 
   /** The pure modules must not touch graphics, audio or windowing (FX_R18.03). */
   static ArchRule noPresentationLibraries(String root) {
-    return noClasses()
+    return rule(
+        root,
+        "use graphics, audio or windowing (FX_R18.03)",
+        access -> false,
+        type ->
+            startsWithAny(
+                type.getPackageName(),
+                List.of("com.badlogic", "org.lwjgl", "java.awt", "javax.swing", "javax.sound")));
+  }
+
+  private static ArchRule rule(
+      String root,
+      String ban,
+      Predicate<JavaAccess<?>> bannedAccess,
+      Predicate<JavaClass> bannedType) {
+    ArchCondition<JavaClass> condition =
+        new ArchCondition<>("not " + ban) {
+          @Override
+          public void check(JavaClass item, ConditionEvents events) {
+            for (JavaAccess<?> access : item.getAccessesFromSelf()) {
+              if (bannedAccess.test(access)) {
+                events.add(SimpleConditionEvent.violated(access, access.getDescription()));
+              }
+            }
+            for (Dependency dependency : item.getDirectDependenciesFromSelf()) {
+              if (bannedType.test(dependency.getTargetClass())) {
+                events.add(SimpleConditionEvent.violated(dependency, dependency.getDescription()));
+              }
+            }
+          }
+        };
+    return classes()
         .that()
         .resideInAPackage(root + "..")
-        .should()
-        .dependOnClassesThat()
-        .resideInAnyPackage(
-            "com.badlogic..", "org.lwjgl..", "java.awt..", "javax.swing..", "javax.sound..")
-        .as("code in " + root + " must not use graphics, audio or windowing (FX_R18.03)");
+        .should(condition)
+        .as("code in " + root + " must not " + ban);
+  }
+
+  private static boolean ownedBy(JavaAccess<?> access, String owner) {
+    return access.getTargetOwner().getName().equals(owner);
+  }
+
+  private static boolean targets(JavaAccess<?> access, String owner, String name) {
+    return ownedBy(access, owner) && access.getName().equals(name);
+  }
+
+  private static boolean isOneOf(JavaAccess<?> access, String... names) {
+    return List.of(names).contains(access.getName());
+  }
+
+  private static int parameterCount(JavaAccess<?> access) {
+    if (access.getTarget() instanceof AccessTarget.CodeUnitAccessTarget target) {
+      return target.getRawParameterTypes().size();
+    }
+    return -1;
+  }
+
+  private static boolean startsWithAny(String value, List<String> prefixes) {
+    for (String prefix : prefixes) {
+      if (value.startsWith(prefix)) {
+        return true;
+      }
+    }
+    return false;
   }
 }

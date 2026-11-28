@@ -1,11 +1,11 @@
-// Bends the image along up to eight shockwave fronts (FX_R14.03, FX_R14.04).
+// Bends the image along up to MAX_RINGS shockwave fronts (FX_R14.03, FX_R14.04).
 // A front is a ring; pixels near it are pushed outward from the ring centre, most at the front
 // itself and fading with a bell curve over the ring width.
 #ifdef GL_ES
 precision mediump float;
 #endif
 
-const int MAX_RINGS = 8;
+// MAX_RINGS is defined by the program when the shader is compiled (FrameContext.MAX_RINGS).
 
 uniform sampler2D u_texture;
 uniform vec2 u_resolution;

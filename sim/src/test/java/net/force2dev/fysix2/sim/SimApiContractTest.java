@@ -24,7 +24,6 @@ class SimApiContractTest {
   }
 
   @Test
-  @Krav("FX_R12.01")
   void playerInputRejectsValuesOutsideTheControlRanges() {
     assertThrows(IllegalArgumentException.class, () -> new PlayerInput(1.01f, 0f, 0, Float.NaN));
     assertThrows(IllegalArgumentException.class, () -> new PlayerInput(-1.01f, 0f, 0, Float.NaN));
@@ -36,7 +35,6 @@ class SimApiContractTest {
   }
 
   @Test
-  @Krav("FX_R12.01")
   void playerInputReportsHeldButtons() {
     PlayerInput input =
         new PlayerInput(0f, 1f, PlayerInput.BUTTON_FIRE | PlayerInput.BUTTON_TETHER, Float.NaN);
@@ -47,7 +45,6 @@ class SimApiContractTest {
   }
 
   @Test
-  @Krav("FX_R18.20")
   void tickInputCannotChangeAfterItIsCreated() {
     List<PlayerInput> players = new ArrayList<>(List.of(PlayerInput.NONE));
     List<Command> commands = new ArrayList<>();

@@ -13,6 +13,9 @@ public final class ProbeScene implements WorldStage.Painter {
   private static final Color HULL = new Color(0.35f, 1f, 0.55f, 1f);
   private static final Color FILL = new Color(0.05f, 0.25f, 0.12f, 1f);
 
+  /** Creates the scene. It has no state. */
+  public ProbeScene() {}
+
   @Override
   public void paint(ShapeRenderer shapes, FrameContext context) {
     float w = context.width();

@@ -9,7 +9,8 @@ package net.force2dev.fysix2.kravtool;
  * @param wave the wave in which the requirement is first to be met, W0 to W10, or Senare
  * @param origin where the requirement comes from
  * @param status planerad, pågår, klar or struken
- * @param manual path, relative to the repository root, of a signed human check; empty when none
+ * @param manual path, relative to the repository root, of a document that records a check made
+ *     outside the test suite and names this requirement; empty when none
  */
 record Requirement(
     String id,

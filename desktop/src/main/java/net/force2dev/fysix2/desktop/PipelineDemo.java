@@ -4,13 +4,10 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import java.util.List;
-import net.force2dev.fysix2.client.gdx.render.DistortionStage;
 import net.force2dev.fysix2.client.gdx.render.FrameContext;
-import net.force2dev.fysix2.client.gdx.render.GlowStage;
 import net.force2dev.fysix2.client.gdx.render.ProbeScene;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.Ring;
-import net.force2dev.fysix2.client.gdx.render.WorldStage;
 
 /**
  * What the window shows in wave W0: the probe scene with a shockwave front that keeps expanding
@@ -35,11 +32,7 @@ final class PipelineDemo extends ApplicationAdapter {
     }
     width = newWidth;
     height = newHeight;
-    pipeline =
-        new RenderPipeline(
-            width,
-            height,
-            List.of(new WorldStage(new ProbeScene()), new DistortionStage(), new GlowStage(0.6f)));
+    pipeline = RenderPipeline.standard(width, height, new ProbeScene(), 0.6f);
   }
 
   @Override
@@ -61,7 +54,7 @@ final class PipelineDemo extends ApplicationAdapter {
             height / 18f,
             (1f - progress) * height / 22f);
     pipeline.render(new FrameContext(width, height, List.of(ring)));
-    pipeline.present(width, height);
+    pipeline.present(width, height, RenderPipeline.InterfacePainter.NONE);
   }
 
   @Override

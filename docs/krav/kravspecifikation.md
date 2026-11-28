@@ -821,9 +821,9 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 <!-- KRAV-TABELL kapitel=18 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R18.01 | Spelet ska skrivas i Java 21 och byggas med Gradle. Ett kommando ska bygga och köra spelet, och ett ska ge ett körbart paket. Det som dokumentationen säger om bygget ska stämma. | Ska | W0 | Fysix | klar |
-| FX_R18.02 | Grafik, ljud, indata och fönster ska gå genom libGDX med skrivbordsstöd för Windows, macOS och Linux. | Ska | W0 | Önskemål | pågår |
-| FX_R18.03 | Koden ska delas i moduler enligt tabellen i kapitel 18. Moduler utan libGDX får inte bero på libGDX eller annan grafik- eller ljudkod; bygget ska hindra det. | Ska | W0 | Fysix | klar |
+| FX_R18.01 | Spelet ska skrivas i Java 21 och byggas med Gradle. Ett kommando ska bygga och köra spelet. Det som dokumentationen säger om bygget ska stämma. | Ska | W0 | Fysix | klar |
+| FX_R18.02 | Grafik, ljud, indata och fönster ska gå genom libGDX. | Ska | W3 | Önskemål | pågår |
+| FX_R18.03 | Koden ska delas i moduler enligt tabellen i kapitel 18. Spelmodulerna utan libGDX får inte bero på libGDX eller annan grafik- eller ljudkod; bygget ska hindra det. | Ska | W0 | Fysix | klar |
 | FX_R18.04 | Fysiken ska vara egen kod i modulen sim. | Ska | W1 | Förslag | planerad |
 | FX_R18.05 | Simuleringen ska använda `StrictMath` för matematiska funktioner, fast ordning vid genomgång av föremål och slumptal med angivet frö. | Ska | W1 | Förslag | planerad |
 | FX_R18.06 | Ritningen ska gå i stegen värld till minnesbild, förvrängning, glöd, skärm och sist gränssnitt. Kedjan ska finnas från W0, även om stegen är tomma. | Ska | W0 | Önskemål | klar |
@@ -831,7 +831,7 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 | FX_R18.08 | Simuleringen ska ha enhetstester som körs utan grafik vid varje bygge, och minst täcka listan nedan. | Ska | W1 | Fysix | planerad |
 | FX_R18.09 | En match ska kunna spelas in som startläge, frö och indata, och spelas upp med samma resultat. | Ska | W1 | Förslag | planerad |
 | FX_R18.10 | All loggning ska gå genom ett loggbibliotek. Fel får inte sväljas tyst. | Ska | W1 | Fysix | planerad |
-| FX_R18.11 | Projektet får inte innehålla beroenden eller kod som inte används. | Ska | W0 | Fysix | pågår |
+| FX_R18.11 | Projektet får inte innehålla beroenden eller kod som inte används. | Ska | W0 | Fysix | klar |
 | FX_R18.12 | Projektet ska ha en README som säger hur man bygger och kör och vad som fungerar, uppdaterad vid varje milstolpe. | Ska | W0 | Fysix | klar |
 | FX_R18.13 | Koden ska ligga i ett git-repo, och bygge och tester ska köras automatiskt vid varje commit. | Ska | W0 | Förslag | klar |
 | FX_R18.14 | Medföljande banor ska läsas ur programpaketet och egna banor ur en katalog i användarens hemkatalog, oberoende av varifrån spelet startas. | Ska | W5 | Fysix | planerad |
@@ -845,7 +845,8 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 | FX_R18.22 | Varje commit ska ha klarat formatkontroll, snabba tester, arkitekturregler och kravkontroll, och dess meddelande ska ange vilka krav den rör. | Ska | W0 | Önskemål | klar |
 | FX_R18.23 | En inspelad match ska bära programversion och kontrollsummor för bana och datafiler, och vägra spelas upp när de inte stämmer. | Ska | W1 | Granskning | planerad |
 | FX_R18.24 | Ritningen ska räknas relativt kameran, så att precisionen är densamma överallt i en stor bana. | Ska | W1 | Granskning | planerad |
-| FX_R18.25 | En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit. | Ska | W0 | Önskemål | pågår |
+| FX_R18.25 | En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit. | Ska | W0 | Önskemål | klar |
+| FX_R18.26 | Spelet ska gå att bygga och köra på Windows, macOS och Linux. | Ska | W9 | Önskemål | planerad |
 <!-- /KRAV-TABELL -->
 
 **Tester som ska finnas från W1** (FX_R18.08), utom sköldtestet som kommer med skölden i W3. De första sex låser fel som kodanalysen fann i gamla Fysix:

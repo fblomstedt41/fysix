@@ -92,9 +92,47 @@ class KravToolTest {
   void aDoneRequirementWithARecordedHumanCheckPasses() throws IOException {
     registry(entry("FX_R01.01", "klar") + "    manuell: docs/waves/W0/kontroll.md\n");
     Files.createDirectories(root.resolve("docs/waves/W0"));
-    Files.writeString(root.resolve("docs/waves/W0/kontroll.md"), "Kontrollerat.\n");
+    Files.writeString(root.resolve("docs/waves/W0/kontroll.md"), "FX_R01.01 kontrollerat.\n");
     KravTool.generate(root);
     assertEquals(List.of(), check());
+  }
+
+  @Test
+  void aRecordedCheckThatDoesNotNameTheRequirementFails() throws IOException {
+    registry(entry("FX_R01.01", "klar") + "    manuell: docs/waves/W0/kontroll.md\n");
+    Files.createDirectories(root.resolve("docs/waves/W0"));
+    Files.writeString(root.resolve("docs/waves/W0/kontroll.md"), "");
+    KravTool.generate(root);
+    assertOneProblemContaining(check(), "does not mention this requirement");
+  }
+
+  @Test
+  void citationsAreFoundInEveryFormButNotInCommentsOrStrings() throws IOException {
+    registry(
+        entry("FX_R01.01", "klar"),
+        entry("FX_R01.02", "klar"),
+        entry("FX_R01.03", "klar"),
+        entry("FX_R01.04", "planerad"));
+    testSource(
+        "ATest",
+        "  @Test "
+            + ANNOTATION
+            + "(\"FX_R01.01\") void sameLine() {}\n"
+            + "  @Test\n  "
+            + ANNOTATION
+            + "(value = {\"FX_R01.02\", \"FX_R01.03\"})\n  void named() {}\n"
+            + "  // "
+            + ANNOTATION
+            + "(\"FX_R09.98\") in a comment\n"
+            + "  String s = \""
+            + ANNOTATION
+            + "(\\\"FX_R09.99\\\")\";\n");
+    KravTool.generate(root);
+    assertEquals(List.of(), check());
+    String matrix = Files.readString(root.resolve(KravTool.MATRIX));
+    assertTrue(matrix.contains("| FX_R01.01 | Ska | klar | `ATest.sameLine` |"), matrix);
+    assertTrue(matrix.contains("| FX_R01.03 | Ska | klar | `ATest.named` |"), matrix);
+    assertTrue(matrix.contains("| FX_R01.04 | Ska | planerad | – |"), matrix);
   }
 
   @Test

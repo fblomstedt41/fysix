@@ -12,11 +12,11 @@ Tre regler bär planen:
 2. **Varje commit är testad.** En krok kör formatkontroll, snabba tester, arkitekturregler och kravkontroll före varje commit, mot exakt det innehåll som committas.
 3. **Det som inte går att mäta avgörs av en människa, och det sägs öppet.** Om spelet är roligt, hur det låter och hur styrningen känns kan inget test avgöra. Varje våg har därför en mänsklig kontroll som beställaren gör och skriver under.
 
-W0 är klar när det här skrivs. Läget står i `docs/waves/W0/grindrapport.md`.
+W0 är byggd och granskad när det här skrivs; grinden väntar på den mänskliga kontrollen. Läget står i `docs/waves/W0/grindrapport.md`.
 
 ## 1. Mål och avgränsning
 
-**Komplett spel** betyder att allt i W0–W9 är klart: 381 av specifikationens 407 krav. De återstående 26 hör till nätverksvågen eller är märkta "Senare".
+**Komplett spel** betyder att allt i W0–W9 är klart: 382 av specifikationens 408 krav. De återstående 26 hör till nätverksvågen eller är märkta "Senare".
 
 **W1 avgör om idén håller.** Ingen av förebilderna bygger på gravitation runt kroppar, och spelanalysen fann att XPilots mest spelade kartor stängde av gravitationen. Om det inte är roligt att flyga runt en planet och en måne i W1 ska planen tänkas om innan mer byggs. Därför är W0 liten och W1 tidsbegränsad.
 
@@ -45,8 +45,8 @@ Arbetet görs i skivor: en liten, sammanhängande ökning av funktion som går a
 ### Klar per commit
 
 - `./gradlew quick` är grön, körd av kroken mot det som committas.
-- Nytt beteende har ett test märkt med sitt krav.
-- Ändrat gränssnitt mellan moduler eller ändrat filformat har en beslutsnotering i samma commit.
+- Nytt beteende har ett test märkt med sitt krav. Ett test märks bara med krav som det visar en del av.
+- Ändrat gränssnitt mellan moduler eller ändrat filformat har en beslutsnotering i samma commit; kroken kräver det för filer i `api`-paket.
 - Ändrat filformat har versionsbyte och en exempelfil i den gamla versionen.
 - Referensfiler (bilder, tillståndssummor, ljudanrop) ändras i en egen commit av typen `golden`, efter granskning.
 - Inga oanvända beroenden, ingen kod "för senare".
@@ -89,7 +89,7 @@ Beställaren gör den mänskliga kontrollen vid varje grind, enligt ett protokol
 |---|---|---|---|---|
 | `format` | nej | Dataklasser, JSON, versionsbyte, kontroll, egenskapsschema | – | W0 |
 | `sim` | nej | Fysik, vapen, regler, uppdragslogik, händelser | format | W0 |
-| `testkit` | nej | Kravmärkning, egenskapstester, bildjämförelse; från W1 simuleringsrigg och labbkörare | rena moduler | W0 |
+| `testkit` | nej | Kravmärkning, egenskapstester; från W1 simuleringsrigg och labbkörare | rena moduler | W0 |
 | `kravtool` | nej | Kravspårning: matris, tabeller, kontroll | – | W0 |
 | `archtest` | nej | Arkitekturregler | rena moduler | W0 |
 | `client-gdx` | ja | Ritsteg, shaders, scene2d-vyer, adaptrar för ljud och handkontroll | client-core, editor-core | W0 |
@@ -103,8 +103,9 @@ Beställaren gör den mänskliga kontrollen vid varje grind, enligt ett protokol
 **Så hålls gränserna:**
 
 - Rena moduler har inte libGDX på klassvägen. En import kompilerar inte.
-- `archtest` förbjuder klocka, `Math` (ska vara `StrictMath`), ofröad slump och hashordnade samlingar i `sim` och `format`, och förbjuder andra moduler att använda en moduls `internal`-paket. Varje regel har ett planterat fel som visar att den biter.
-- Varje modul har ett `api`-paket. Allt annat är internt.
+- `archtest` förbjuder klocka, `Math` (ska vara `StrictMath`), ofröad slump, osorterade samlingar, trådar och föränderligt statiskt tillstånd i `sim` och `format`, och förbjuder andra moduler att använda en spelmoduls `internal`-paket. Varje förbud har ett planterat fel som måste rapporteras med namn.
+- Varje spelmodul har ett `api`-paket; allt annat i den är internt. Verktygs- och libGDX-moduler har ingen sådan uppdelning (`docs/adr/0007`).
+- Varje modul måste ange sitt slag, ren eller libGDX; bygget fallerar annars.
 
 ### Gränssnitt och när de fryses
 
@@ -194,13 +195,13 @@ Ritprovet öppnar ett dolt fönster, och det kräver en inloggad skrivbordssessi
 
 Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matris.md`.
 
-### W0 Grund (11 krav) — klar
+### W0 Grund (10 krav)
 
 **Mål.** Ett repo där allt senare kan byggas med bevis: bygge, kontroller vid commit, kravspårning, agenter, och ett prov av ritkedjan.
 
 **Leveranser.** Gradle-bygge med Java 21. Modulerna format, sim, testkit, kravtool, archtest, client-gdx, desktop. Kravregister och genererade dokument. Krokar. Sju agenter och färdigheten `/vaggrind`. Utkast till simuleringens gränssnitt. Ritkedjan värld → förvrängning → glöd → skärm med en provscen.
 
-**Automatiskt bevis.** Ren klon klarar `check`. Planterade fel fångas: klart krav utan test, okänt krav i test, klocka och `Math` i simuleringen, commit-meddelande utan krav. Provbilderna matchar referensbilderna; förvrängning utan vågor ändrar inte bilden.
+**Automatiskt bevis.** Ren klon klarar `check`. Planterade fel fångas: klart krav utan test, okänt krav i test, klocka, `Math`, ofröad slump, osorterade samlingar och trådar i simuleringen, libGDX i en ren modul, commit-meddelande utan krav. Provbilderna matchar referensbilderna; förvrängning utan vågor ändrar inte bilden; gränssnittet ritas sist och oförvrängt.
 
 **Mänsklig kontroll.** `./gradlew run` öppnar ett fönster med provscenen och en våg som breder ut sig.
 
@@ -240,7 +241,7 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 
 **Mänsklig kontroll.** Känns kameran bra nära planeten och i trånga gångar? Känns en slunga som en vinst?
 
-### W3 Duell och första bot (58 krav)
+### W3 Duell och första bot (59 krav)
 
 **Mål.** Det första färdiga lilla spelet: två till fyra vid samma dator, eller en mot en enkel bot.
 
@@ -324,7 +325,7 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 
 **Mänsklig kontroll.** Fyra personer spelar varje läge.
 
-### W9 Finslipning och paket (24 krav)
+### W9 Finslipning och paket (25 krav)
 
 **Mål.** Känslan, och ett spel som går att lämna ifrån sig.
 
@@ -351,7 +352,7 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 | Risk | Följd | Motåtgärd |
 |---|---|---|
 | Gravitation runt kroppar är inte roligt | Hela idén | W1 är liten, tidsbegränsad och slutar med ett beslut |
-| Omfånget: 407 krav | Arbetet blir aldrig klart | Varje våg är spelbar; tre punkter där ett mindre spel är färdigt |
+| Omfånget: 408 krav | Arbetet blir aldrig klart | Varje våg är spelbar; tre punkter där ett mindre spel är färdigt |
 | Dokument som påstår mer än koden, som i gamla Fysix | Falsk trygghet | Kravkontrollen i bygget; `kravrevisor` vid varje grind |
 | Referensfiler godkänns slentrianmässigt | Bildtester som inte visar något | Egen commit-typ; `bildgranskare` avgör; tester som inte behöver referens |
 | Egen krockkod mot kroppar i rörelse | Fel som i gamla Fysix | Egenskapstester och labbscener från W1 |

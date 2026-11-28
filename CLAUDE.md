@@ -4,7 +4,7 @@ Det här repot byggs i vågor enligt `docs/genomforandeplan.md`, mot kraven i `d
 
 ## Tre regler som inte bryts
 
-1. **Inget är klart utan bevis.** Sätt aldrig ett krav till `klar` utan ett test märkt `@Krav("FX_R…")` som visar hela kravet, eller en mänsklig kontroll noterad i `manuell:`. Skriv aldrig i README eller en rapport att något fungerar om det inte är visat.
+1. **Inget är klart utan bevis.** Sätt aldrig ett krav till `klar` utan ett test märkt `@Krav("FX_R…")` som visar hela kravet, eller en kontroll noterad i `manuell:` i ett dokument som nämner kravets ID. Märk bara ett test med krav som det visar en del av; märk aldrig i förväg. Skriv aldrig i README eller en rapport att något fungerar om det inte är visat.
 2. **Varje commit är testad.** Krokarna kör `./gradlew quick`. Hoppa aldrig över dem (`--no-verify` är spärrat). Fallerar kroken: rätta orsaken.
 3. **Det du inte kan verifiera säger du.** Du kan inte höra ljud, känna styrningen eller avgöra om spelet är roligt. Skriv det i rapporten och lämna det till den mänskliga kontrollen.
 
@@ -32,7 +32,7 @@ Typer: `feat fix docs test refactor perf build chore golden`. Skriv `Krav: inga`
 
 - **Logik i rena moduler** (`format`, `sim`, och senare `ai`, `session`, `client-core`, `editor-core`). De har inte libGDX på klassvägen.
 - **`client-gdx` är tunna adaptrar.** Om du skriver ett `if` som handlar om spelregler där, hör det hemma i en ren modul.
-- **Simuleringen (`sim`)** får inte läsa klockan, använda `Math` (använd `StrictMath`), `Random`, `HashMap` eller `HashSet` (använd `SplittableRandom` med frö och `LinkedHashMap`). `archtest` stoppar det.
+- **Simuleringen (`sim`) och `format`** får inte läsa klockan, använda `Math` (använd `StrictMath`), `Random`, `HashMap`, `HashSet`, `Set.of`, `Map.of`, trådar eller statiska fält som inte är `final` (använd `SplittableRandom` med frö, `LinkedHashMap`, `List.of`). `archtest` stoppar det.
 - **Enda vägen in i simuleringen** är `Simulation.step(TickInput, …)`; enda vägen ut är händelserna och `WorldView`.
 - **Publikt i `api`-paketet**, allt annat i `internal`. Varje publik typ och metod i `api` har Javadoc.
 - **Avstämningsvärden i datafiler**, aldrig som tal i koden.
@@ -42,7 +42,7 @@ Typer: `feat fix docs test refactor perf build chore golden`. Skriv `Krav: inga`
 
 | Du ändrar | Uppdatera i samma commit |
 |---|---|
-| Ett `api`-paket eller ett filformat | En beslutsnotering i `docs/adr/`, och `docs/arkitektur/granssnitt.md` |
+| Ett `api`-paket eller ett filformat | En beslutsnotering i `docs/adr/` (kroken kräver det), och `docs/arkitektur/granssnitt.md` |
 | En moduls ansvar eller beroenden | `docs/arkitektur/moduler.md` |
 | Ett krav eller ett test med `@Krav` | `./gradlew kravGenerate` |
 | Ett filformats version | Versionsbyte (`Migration`) och en exempelfil i gamla versionen |
@@ -56,7 +56,8 @@ Krav ändras i `docs/krav/krav.yaml`, aldrig i tabellerna i `kravspecifikation.m
 - Ett test visar ett beteende och heter efter det (`shieldRechargesAtTheSimulationStep`).
 - Slumpade fall görs med `testkit.Props.forAll`, som anger fröet vid fel.
 - Bildtester kräver vaken skärm. Bygget väcker den på macOS.
-- En regel i `archtest` ska ha ett planterat fel som visar att den biter.
+- En regel i `archtest` ska ha planterade fel, ett per förbud, som måste rapporteras med namn.
+- Allt publikt i produktionskod ska ha Javadoc; bygget kräver det.
 
 ## Granskning
 

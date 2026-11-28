@@ -4,9 +4,12 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -17,7 +20,6 @@ import java.util.Locale;
 import java.util.zip.Deflater;
 import net.force2dev.fysix2.client.gdx.render.DistortionStage;
 import net.force2dev.fysix2.client.gdx.render.FrameContext;
-import net.force2dev.fysix2.client.gdx.render.GlowStage;
 import net.force2dev.fysix2.client.gdx.render.ProbeScene;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.RenderStage;
@@ -33,7 +35,9 @@ import net.force2dev.fysix2.client.gdx.render.WorldStage;
  * <ul>
  *   <li>{@code world.png}: the scene after the world stage only
  *   <li>{@code norings.png}: world and distortion with no shockwave fronts
- *   <li>{@code chain.png}: world, distortion with one front, glow
+ *   <li>{@code chain.png}: the program's standard chain (world, distortion, glow) with one front
+ *   <li>{@code screen.png}: the same frame presented at screen size with an interface marker drawn
+ *       last, right on the shockwave front
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  * </ul>
  */
@@ -98,28 +102,69 @@ public final class RenderProbe extends ApplicationAdapter {
 
     save("world.png", calm, List.of(new WorldStage(new ProbeScene())));
     save("norings.png", calm, List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
-    save(
-        "chain.png",
-        wave,
-        List.of(new WorldStage(new ProbeScene()), new DistortionStage(), new GlowStage(0.6f)));
+    RenderPipeline standard = RenderPipeline.standard(WIDTH, HEIGHT, new ProbeScene(), 0.6f);
+    try {
+      standard.render(wave);
+      write("chain.png", standard.readPixels());
+      write("screen.png", presented(standard));
+    } finally {
+      standard.dispose();
+    }
+  }
+
+  /** Where the interface marker is drawn: on the shockwave front, where distortion is largest. */
+  static final int MARKER_X = WIDTH / 2 + HEIGHT / 3 - 20;
+
+  static final int MARKER_Y = HEIGHT / 2 - 20;
+  static final int MARKER_SIZE = 40;
+
+  /** Presents the frame into an off-screen stand-in for the screen and reads it back. */
+  private static Pixmap presented(RenderPipeline pipeline) {
+    FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, WIDTH, HEIGHT, false);
+    ShapeRenderer shapes = new ShapeRenderer();
+    try {
+      screen.begin();
+      Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+      pipeline.present(
+          WIDTH,
+          HEIGHT,
+          (width, height) -> {
+            shapes.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
+            shapes.updateMatrices();
+            shapes.begin(ShapeRenderer.ShapeType.Filled);
+            shapes.setColor(Color.MAGENTA);
+            shapes.rect(MARKER_X, MARKER_Y, MARKER_SIZE, MARKER_SIZE);
+            shapes.end();
+          });
+      Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, WIDTH, HEIGHT);
+      screen.end();
+      return pixels;
+    } finally {
+      shapes.dispose();
+      screen.dispose();
+    }
   }
 
   private void save(String name, FrameContext context, List<RenderStage> stages) {
     RenderPipeline pipeline = new RenderPipeline(context.width(), context.height(), stages);
     try {
       pipeline.render(context);
-      Pixmap pixels = pipeline.readPixels();
-      try {
-        PixmapIO.writePNG(
-            Gdx.files.absolute(outputDir.resolve(name).toString()),
-            pixels,
-            Deflater.DEFAULT_COMPRESSION,
-            true);
-      } finally {
-        pixels.dispose();
-      }
+      write(name, pipeline.readPixels());
     } finally {
       pipeline.dispose();
+    }
+  }
+
+  private void write(String name, Pixmap pixels) {
+    try {
+      PixmapIO.writePNG(
+          Gdx.files.absolute(outputDir.resolve(name).toString()),
+          pixels,
+          Deflater.DEFAULT_COMPRESSION,
+          true);
+    } finally {
+      pixels.dispose();
     }
   }
 
@@ -132,11 +177,7 @@ public final class RenderProbe extends ApplicationAdapter {
       rings.add(new Ring(width * (i + 1) / 9f, height / 2f, 120f + 40f * i, 24f, 16f));
     }
     FrameContext context = new FrameContext(width, height, rings);
-    RenderPipeline pipeline =
-        new RenderPipeline(
-            width,
-            height,
-            List.of(new WorldStage(new ProbeScene()), new DistortionStage(), new GlowStage(0.6f)));
+    RenderPipeline pipeline = RenderPipeline.standard(width, height, new ProbeScene(), 0.6f);
     try {
       for (int i = 0; i < 10; i++) {
         pipeline.render(context);

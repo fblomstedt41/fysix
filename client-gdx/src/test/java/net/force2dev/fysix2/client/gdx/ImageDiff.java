@@ -1,4 +1,4 @@
-package net.force2dev.fysix2.testkit;
+package net.force2dev.fysix2.client.gdx;
 
 import java.awt.image.BufferedImage;
 
@@ -6,7 +6,7 @@ import java.awt.image.BufferedImage;
  * Compares a rendered image with a reference image, tolerating the small differences that occur
  * between graphics drivers.
  */
-public final class ImageDiff {
+final class ImageDiff {
 
   private ImageDiff() {}
 
@@ -18,7 +18,7 @@ public final class ImageDiff {
    * @param totalPixels number of pixels compared
    * @param maxChannelDifference largest difference seen in any colour channel, 0 to 255
    */
-  public record Result(
+  record Result(
       boolean sameSize, long differingPixels, long totalPixels, int maxChannelDifference) {
 
     /**
@@ -26,7 +26,7 @@ public final class ImageDiff {
      *
      * @return a value from 0 to 1; 1 when the sizes differ
      */
-    public double differingFraction() {
+    double differingFraction() {
       if (!sameSize || totalPixels == 0) {
         return 1.0;
       }
@@ -39,7 +39,7 @@ public final class ImageDiff {
      * @param maxDifferingFraction largest accepted share of differing pixels, 0 to 1
      * @return true when the sizes match and the share is within the limit
      */
-    public boolean matches(double maxDifferingFraction) {
+    boolean matches(double maxDifferingFraction) {
       return sameSize && differingFraction() <= maxDifferingFraction;
     }
   }
@@ -52,7 +52,7 @@ public final class ImageDiff {
    * @param channelTolerance largest per-channel difference (0 to 255) that still counts as equal
    * @return the comparison result
    */
-  public static Result compare(BufferedImage actual, BufferedImage expected, int channelTolerance) {
+  static Result compare(BufferedImage actual, BufferedImage expected, int channelTolerance) {
     if (channelTolerance < 0 || channelTolerance > 255) {
       throw new IllegalArgumentException("channelTolerance must be 0..255: " + channelTolerance);
     }

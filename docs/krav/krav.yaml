@@ -2236,20 +2236,20 @@ krav:
     ursprung: Granskning
     status: planerad
   - id: FX_R18.01
-    text: "Spelet ska skrivas i Java 21 och byggas med Gradle. Ett kommando ska bygga och köra spelet, och ett ska ge ett körbart paket. Det som dokumentationen säger om bygget ska stämma."
+    text: "Spelet ska skrivas i Java 21 och byggas med Gradle. Ett kommando ska bygga och köra spelet. Det som dokumentationen säger om bygget ska stämma."
     prio: Ska
     vag: W0
     ursprung: Fysix
     status: klar
     manuell: docs/waves/W0/grindrapport.md
   - id: FX_R18.02
-    text: "Grafik, ljud, indata och fönster ska gå genom libGDX med skrivbordsstöd för Windows, macOS och Linux."
+    text: "Grafik, ljud, indata och fönster ska gå genom libGDX."
     prio: Ska
-    vag: W0
+    vag: W3
     ursprung: Önskemål
     status: pågår
   - id: FX_R18.03
-    text: "Koden ska delas i moduler enligt tabellen i kapitel 18. Moduler utan libGDX får inte bero på libGDX eller annan grafik- eller ljudkod; bygget ska hindra det."
+    text: "Koden ska delas i moduler enligt tabellen i kapitel 18. Spelmodulerna utan libGDX får inte bero på libGDX eller annan grafik- eller ljudkod; bygget ska hindra det."
     prio: Ska
     vag: W0
     ursprung: Fysix
@@ -2301,7 +2301,8 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Fysix
-    status: pågår
+    status: klar
+    manuell: docs/waves/W0/grindrapport.md
   - id: FX_R18.12
     text: "Projektet ska ha en README som säger hur man bygger och kör och vad som fungerar, uppdaterad vid varje milstolpe."
     prio: Ska
@@ -2388,7 +2389,14 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Önskemål
-    status: pågår
+    status: klar
+    manuell: docs/waves/W0/grindrapport.md
+  - id: FX_R18.26
+    text: "Spelet ska gå att bygga och köra på Windows, macOS och Linux."
+    prio: Ska
+    vag: W9
+    ursprung: Önskemål
+    status: planerad
   - id: FX_R19.01
     text: "Spelet ska hålla 60 bildrutor per sekund i 1920 × 1080 på referensdatorn (Apple M1 med inbyggd grafik) i en stressbana med 200 kroppar, 2 000 lätta föremål, 20 000 partiklar och 8 tryckvågor: under en minut får högst 1 % av bildrutorna ta längre än 16,7 ms."
     prio: Ska

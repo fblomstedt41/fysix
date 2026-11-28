@@ -4,7 +4,6 @@ import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
   java
-  jacoco
   id("com.diffplug.spotless")
   id("net.ltgt.errorprone")
 }
@@ -28,6 +27,10 @@ tasks.withType<JavaCompile>().configureEach {
   options.compilerArgs.addAll(listOf("-Xlint:all,-processing", "-Werror", "-parameters"))
   options.errorprone.disableWarningsInGeneratedCode = true
 }
+
+// Everything public in production code must be documented: the api packages are the contract
+// between modules, and an undocumented contract cannot be reviewed.
+tasks.named<JavaCompile>("compileJava") { options.compilerArgs.add("-Xdoclint:all/protected") }
 
 // Fast tests: run by `quick` at every commit. Tests tagged "slow" or "render" are gate tests.
 tasks.named<Test>("test") {

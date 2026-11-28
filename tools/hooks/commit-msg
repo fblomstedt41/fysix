@@ -12,8 +12,12 @@ root="$(git rev-parse --show-toplevel)"
 msg="$1"
 first=$(sed -n '1p' "$msg")
 
+# The messages git writes itself for a merge in progress and for a revert are accepted as they are.
+if git rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1; then
+  exit 0
+fi
 case "$first" in
-  "Merge "*|"Revert "*) exit 0 ;;
+  "Revert \""*) exit 0 ;;
 esac
 
 if ! printf '%s\n' "$first" | grep -Eq '^(feat|fix|docs|test|refactor|perf|build|chore|golden)(\([a-z0-9-]+\))?: .+'; then

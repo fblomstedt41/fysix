@@ -6,16 +6,16 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | Våg | Krav | Klara | Med test | Strukna |
 |---|---|---|---|---|
-| W0 | 11 | 7 | 3 | 0 |
-| W1 | 55 | 0 | 5 | 0 |
+| W0 | 10 | 9 | 3 | 0 |
+| W1 | 55 | 0 | 3 | 0 |
 | W2 | 18 | 0 | 0 | 0 |
-| W3 | 58 | 0 | 1 | 0 |
-| W4 | 30 | 0 | 1 | 0 |
+| W3 | 59 | 0 | 0 | 0 |
+| W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
-| W9 | 24 | 0 | 0 | 0 |
+| W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
 
@@ -24,16 +24,15 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
 | FX_R18.01 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
-| FX_R18.02 | Ska | pågår | – | – |
-| FX_R18.03 | Ska | klar | `ArchitectureTest.pureModulesHaveNoPresentationCodeAndKeepInternalsPrivate`, `ArchitectureTest.internalPackageRuleCatchesAPlantedViolation`, `ArchitectureTest.presentationRuleCatchesAPlantedViolation` | – |
+| FX_R18.03 | Ska | klar | `ArchitectureTest.pureModulesHaveNoPresentationCode`, `ArchitectureTest.gameModulesShowOnlyTheirApi`, `ArchitectureTest.presentationRuleCatchesThePlantedViolation`, `ArchitectureTest.packageLayoutRuleCatchesThePlantedViolation`, `ArchitectureTest.internalPackageRuleCatchesThePlantedViolation` | – |
 | FX_R18.06 | Ska | klar | `RenderChainTest` | – |
-| FX_R18.11 | Ska | pågår | – | – |
+| FX_R18.11 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 | FX_R18.12 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 | FX_R18.13 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 | FX_R18.18 | Bör | pågår | – | – |
 | FX_R18.21 | Ska | klar | `KravToolTest` | – |
 | FX_R18.22 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
-| FX_R18.25 | Ska | pågår | – | – |
+| FX_R18.25 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
 
 ## W1
 
@@ -49,7 +48,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R03.11 | Ska | planerad | – | – |
 | FX_R04.01 | Ska | planerad | `SimApiContractTest.simulationRunsAt120StepsPerSecond` | – |
 | FX_R04.02 | Ska | planerad | – | – |
-| FX_R04.03 | Ska | planerad | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.wallClockRuleCatchesAPlantedViolation` | – |
+| FX_R04.03 | Ska | planerad | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.wallClockRuleCatchesEveryPlantedViolation`, `ArchitectureTest.threadRuleCatchesEveryPlantedViolation`, `ArchitectureTest.staticStateRuleCatchesThePlantedViolation` | – |
 | FX_R04.04 | Ska | planerad | – | – |
 | FX_R04.05 | Ska | planerad | – | – |
 | FX_R04.06 | Ska | planerad | – | – |
@@ -73,21 +72,21 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.09 | Ska | planerad | – | – |
 | FX_R07.10 | Ska | planerad | – | – |
 | FX_R08.01 | Ska | planerad | – | – |
-| FX_R11.14 | Ska | planerad | `FormatVersionTest.currentAndOlderVersionsAreReadable`, `FormatVersionTest.newerAndInvalidVersionsAreRejected` | – |
+| FX_R11.14 | Ska | planerad | – | – |
 | FX_R14.07 | Ska | planerad | – | – |
 | FX_R14.09 | Ska | planerad | – | – |
 | FX_R14.19 | Ska | planerad | – | – |
 | FX_R16.07 | Ska | planerad | – | – |
 | FX_R16.11 | Ska | planerad | – | – |
 | FX_R18.04 | Ska | planerad | – | – |
-| FX_R18.05 | Ska | planerad | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesAPlantedViolation`, `ArchitectureTest.randomAndHashOrderRuleCatchesAPlantedViolation` | – |
+| FX_R18.05 | Ska | planerad | `ArchitectureTest.simulationAndFormatAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesEveryPlantedViolation`, `ArchitectureTest.seededRandomRuleCatchesEveryPlantedViolation`, `ArchitectureTest.iterationOrderRuleCatchesEveryPlantedViolation` | – |
 | FX_R18.07 | Ska | planerad | – | – |
 | FX_R18.08 | Ska | planerad | – | – |
 | FX_R18.09 | Ska | planerad | – | – |
 | FX_R18.10 | Ska | planerad | – | – |
 | FX_R18.16 | Ska | planerad | – | – |
 | FX_R18.19 | Ska | planerad | – | – |
-| FX_R18.20 | Ska | planerad | `SimApiContractTest.tickInputCannotChangeAfterItIsCreated` | – |
+| FX_R18.20 | Ska | planerad | – | – |
 | FX_R18.23 | Ska | planerad | – | – |
 | FX_R18.24 | Ska | planerad | – | – |
 | FX_R19.03 | Ska | planerad | – | – |
@@ -159,7 +158,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R09.10 | Ska | planerad | – | – |
 | FX_R09.14 | Ska | planerad | – | – |
 | FX_R09.15 | Bör | planerad | – | – |
-| FX_R12.01 | Ska | planerad | `SimApiContractTest.playerInputRejectsValuesOutsideTheControlRanges`, `SimApiContractTest.playerInputReportsHeldButtons` | – |
+| FX_R12.01 | Ska | planerad | – | – |
 | FX_R12.10 | Ska | planerad | – | – |
 | FX_R12.13 | Ska | planerad | – | – |
 | FX_R13.01 | Ska | planerad | – | – |
@@ -180,6 +179,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R16.06 | Ska | planerad | – | – |
 | FX_R16.14 | Bör | planerad | – | – |
 | FX_R16.15 | Bör | planerad | – | – |
+| FX_R18.02 | Ska | pågår | – | – |
 
 ## W4
 
@@ -206,7 +206,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R08.15 | Ska | planerad | – | – |
 | FX_R14.01 | Ska | planerad | – | – |
 | FX_R14.02 | Ska | planerad | – | – |
-| FX_R14.03 | Ska | planerad | – | – |
+| FX_R14.03 | Ska | planerad | `RenderChainTest.interfaceIsDrawnLastAndIsNotDistorted` | – |
 | FX_R14.04 | Ska | planerad | `FrameContextTest.acceptsUpToEightShockwaveFronts` | – |
 | FX_R14.05 | Ska | planerad | – | – |
 | FX_R14.13 | Ska | planerad | – | – |
@@ -447,6 +447,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R15.06 | Bör | planerad | – | – |
 | FX_R16.10 | Bör | planerad | – | – |
 | FX_R16.13 | Kan | planerad | – | – |
+| FX_R18.26 | Ska | planerad | – | – |
 | FX_R19.01 | Ska | planerad | – | – |
 | FX_R19.08 | Ska | planerad | – | – |
 

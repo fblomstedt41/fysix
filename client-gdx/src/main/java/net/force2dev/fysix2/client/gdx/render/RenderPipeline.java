@@ -72,21 +72,55 @@ public final class RenderPipeline implements Disposable {
     return input;
   }
 
+  /** Draws the interface on top of the finished world image. */
+  @FunctionalInterface
+  public interface InterfacePainter {
+
+    /** Draws nothing: the interface of wave W0. */
+    InterfacePainter NONE = (width, height) -> {};
+
+    /**
+     * Draws the interface into the bound target.
+     *
+     * @param width width of the target in pixels
+     * @param height height of the target in pixels
+     */
+    void paint(int width, int height);
+  }
+
   /**
-   * Copies the finished image to the screen, stretched to the given size. Draw the interface after
-   * this call.
+   * Last two steps of the chain: copies the finished world image to the bound target, stretched to
+   * the given size, and then lets the interface draw on top. The interface is drawn after every
+   * world stage and is therefore never distorted (FX_R14.03).
    *
-   * @param screenWidth width of the back buffer in pixels
-   * @param screenHeight height of the back buffer in pixels
+   * @param targetWidth width of the bound target (normally the back buffer) in pixels
+   * @param targetHeight height of the bound target in pixels
+   * @param ui draws the interface; use {@link InterfacePainter#NONE} for none
    */
-  public void present(int screenWidth, int screenHeight) {
-    Gdx.gl.glViewport(0, 0, screenWidth, screenHeight);
-    screenBatch.getProjectionMatrix().setToOrtho2D(0, 0, screenWidth, screenHeight);
+  public void present(int targetWidth, int targetHeight, InterfacePainter ui) {
+    Gdx.gl.glViewport(0, 0, targetWidth, targetHeight);
+    screenBatch.getProjectionMatrix().setToOrtho2D(0, 0, targetWidth, targetHeight);
     screenBatch.disableBlending();
     screenBatch.begin();
     Texture image = last.getColorBufferTexture();
-    screenBatch.draw(image, 0, 0, screenWidth, screenHeight, 0, 0, width, height, false, true);
+    screenBatch.draw(image, 0, 0, targetWidth, targetHeight, 0, 0, width, height, false, true);
     screenBatch.end();
+    ui.paint(targetWidth, targetHeight);
+  }
+
+  /**
+   * The chain the program uses: world, distortion, glow. Tests render through this same chain.
+   *
+   * @param width width of the off-screen targets in pixels
+   * @param height height of the off-screen targets in pixels
+   * @param world draws the world
+   * @param glow how much glow is added, 0 for none
+   * @return the pipeline; the caller disposes it
+   */
+  public static RenderPipeline standard(
+      int width, int height, WorldStage.Painter world, float glow) {
+    return new RenderPipeline(
+        width, height, List.of(new WorldStage(world), new DistortionStage(), new GlowStage(glow)));
   }
 
   /**

@@ -1,6 +1,4 @@
 plugins { id("fysix.pure-module") }
 
-dependencies {
-  api(project(":format"))
-  testImplementation(project(":testkit"))
-}
+// The dependency on :format is added in wave W1, when the simulation first reads a level.
+dependencies { testImplementation(project(":testkit")) }

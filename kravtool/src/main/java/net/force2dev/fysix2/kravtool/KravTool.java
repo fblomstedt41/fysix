@@ -90,8 +90,14 @@ public final class KravTool {
 
     int done = 0;
     for (Requirement r : registry.requirements()) {
-      if (!r.manual().isEmpty() && !Files.exists(root.resolve(r.manual()))) {
-        problems.add(r.id() + ": manuell points to a missing file: " + r.manual());
+      if (!r.manual().isEmpty()) {
+        Path record = root.resolve(r.manual());
+        if (!Files.exists(record)) {
+          problems.add(r.id() + ": manuell points to a missing file: " + r.manual());
+        } else if (!read(record).contains(r.id())) {
+          problems.add(
+              r.id() + ": the recorded check " + r.manual() + " does not mention this requirement");
+        }
       }
       if (r.isDone()) {
         done++;

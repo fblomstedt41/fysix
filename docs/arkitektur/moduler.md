@@ -4,9 +4,17 @@ Vad varje modul ansvarar för, vad den får bero på, och vad som finns i den ju
 
 ## Regler
 
-- En modul utan libGDX har det inte på klassvägen (`fysix.pure-module` i `build-logic/`).
-- Varje modul visar sitt `api`-paket utåt. `internal` är privat; `archtest` kontrollerar det.
-- `sim` och `format` får inte läsa klockan eller använda `Math`, `Random`, `HashMap` eller `HashSet`.
+Tre slag av moduler (se `docs/adr/0007`):
+
+| Slag | Moduler | Regler |
+|---|---|---|
+| Spelmoduler | `format`, `sim`; senare `ai`, `session`, `client-core`, `editor-core` | Ren Java utan grafik och ljud. Uppdelade i `api` och `internal`. `sim` och `format` är deterministiska: ingen klocka, `Math`, ofröad slump, osorterade samlingar, trådar eller föränderligt statiskt tillstånd. |
+| Verktygsmoduler | `testkit`, `kravtool`, `archtest` | Ren Java. Ingår inte i spelet. |
+| libGDX-moduler | `client-gdx`, `desktop` | Tunna adaptrar; ingen spellogik. |
+
+- En ren modul har inte libGDX på klassvägen (`fysix.pure-module` i `build-logic/`), varken direkt eller genom ett annat beroende.
+- Varje modul måste ange sitt slag; rotbygget fallerar annars.
+- Reglerna för spelmoduler kontrolleras av `archtest`, med ett planterat fel per förbud. `archtest` kan inte se libGDX-modulerna; dem bedömer agenten `arkitekturvakt`.
 - En modul skapas i den våg som först behöver den.
 
 ## Moduler som finns (W0)
@@ -14,11 +22,11 @@ Vad varje modul ansvarar för, vad den får bero på, och vad som finns i den ju
 | Modul | libGDX | Ansvar | Beror på | Innehåll i dag |
 |---|---|---|---|---|
 | `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll | – | `FormatVersion` |
-| `sim` | nej | Simuleringen: fysik, regler, händelser | format | Gränssnitten i `sim.api` (utkast); ingen implementation |
-| `testkit` | nej | Hjälp för tester i alla moduler | – | `@Krav`, `Props` (egenskapstester), `ImageDiff` (bildjämförelse) |
+| `sim` | nej | Simuleringen: fysik, regler, händelser | – (format från W1) | Gränssnitten i `sim.api` (utkast); ingen implementation |
+| `testkit` | nej | Hjälp för tester i alla moduler | – | `@Krav`, `Props` (egenskapstester) |
 | `kravtool` | nej | Kravspårning; körs av bygget, ingår inte i spelet | – | Register, testsökning, matris, tabeller, kontroll |
-| `archtest` | nej | Arkitekturregler; bara tester | format, sim, testkit | Fem regler, var och en med ett planterat fel |
-| `client-gdx` | ja | Tunna adaptrar mot libGDX | – (senare client-core, editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`, provscen |
+| `archtest` | nej | Arkitekturregler; bara tester | format, sim, testkit | Nio regler, var och en med planterade fel som måste rapporteras med namn |
+| `client-gdx` | ja | Tunna adaptrar mot libGDX | – (senare client-core, editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`, provscen. Bland testerna: ritprovet och bildjämförelsen |
 | `desktop` | ja | Programmets start | client-gdx | Fönster med provscenen |
 
 ## Moduler som kommer
