@@ -1,0 +1,60 @@
+package net.force2dev.fysix2.session;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+
+/** A small world for the session tests: a floor, a planet, a stone and one ship. */
+public final class Fixtures {
+
+  private Fixtures() {}
+
+  /** Tuning values for the simulation. */
+  public static TuningSet tuning() {
+    Map<String, Double> v = new LinkedHashMap<>();
+    v.put("ship.radius", 6.0);
+    v.put("ship.thrustAccel", 200.0);
+    v.put("ship.turnRate", 300.0);
+    v.put("ship.turnRamp", 0.1);
+    v.put("ship.turnStop", 0.05);
+    v.put("gravity.shipFactor", 1.0);
+    v.put("gravity.freeBodyFactor", 1.0);
+    v.put("wall.restitution", 0.5);
+    v.put("wall.friction", 0.1);
+    v.put("body.restitution", 0.3);
+    v.put("body.friction", 0.2);
+    v.put("speed.hardCap", 1500.0);
+    return new TuningSet(1, v);
+  }
+
+  /** The level. */
+  public static LevelDef level() {
+    return new LevelDef(
+        1,
+        "session",
+        4000,
+        4000,
+        List.of(
+            new WallDef(
+                "floor",
+                List.of(
+                    new Point(0, 0), new Point(4000, 0), new Point(4000, 40), new Point(0, 40)))),
+        List.of(new BodyDef("planet", 2600, 2000, 300, 80, 2, 1500, null)),
+        List.of(new FreeBodyDef("stone", 2600, 2600, -109.5, 0, 8, 100)),
+        List.of(new SpawnDef(600, 2000, 0)));
+  }
+
+  /** A fresh simulation of the level with one player. */
+  public static Simulation simulation() {
+    return Simulations.create(level(), tuning(), 1);
+  }
+}

@@ -154,6 +154,46 @@ final class ArchitectureRules {
         .as("only " + moduleRoot + " itself may use " + moduleRoot + ".internal (FX_R18.03)");
   }
 
+  /**
+   * Messages go through a logger, never straight to the console, and an exception is never just
+   * printed and forgotten (FX_R18.10).
+   */
+  static ArchRule noConsoleOutput(String root) {
+    return rule(
+        root,
+        "write to the console; use a logger (FX_R18.10)",
+        access ->
+            targets(access, "java.lang.System", "out")
+                || targets(access, "java.lang.System", "err")
+                || (access.getName().equals("printStackTrace")
+                    && access.getTargetOwner().isAssignableTo(Throwable.class)),
+        type -> false);
+  }
+
+  /**
+   * The physics is the game's own code: the simulation uses the Java library and the game's own
+   * modules, and no library from outside (FX_R18.04).
+   */
+  static ArchRule ownCodeOnly(String root, String allRoot) {
+    return rule(
+        root,
+        "use a library from outside the game (FX_R18.04)",
+        access -> false,
+        type -> {
+          String name = type.getBaseComponentType().getPackageName();
+          return !name.isEmpty() && !name.startsWith("java.") && !name.startsWith(allRoot);
+        });
+  }
+
+  /** Through wave W9 the game has no network code, so it plays without a connection (FX_R19.07). */
+  static ArchRule noNetwork(String root) {
+    return rule(
+        root,
+        "use the network (FX_R19.07)",
+        access -> false,
+        type -> type.getPackageName().startsWith("java.net"));
+  }
+
   /** The pure modules must not touch graphics, audio or windowing (FX_R18.03). */
   static ArchRule noPresentationLibraries(String root) {
     return rule(

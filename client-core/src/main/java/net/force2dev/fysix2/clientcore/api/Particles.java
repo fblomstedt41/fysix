@@ -1,0 +1,217 @@
+package net.force2dev.fysix2.clientcore.api;
+
+import java.util.SplittableRandom;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.Vec2;
+import net.force2dev.fysix2.sim.api.WorldView;
+
+/**
+ * Exhaust particles (level C of chapter 5): they are seen and nothing else. Each is born with the
+ * ship's velocity plus the exhaust's, and then moves freely in the gravity field (FX_R05.06).
+ *
+ * <p>The particles read the world through {@link WorldView} and have no way to change it
+ * (FX_R05.15).
+ */
+public final class Particles {
+
+  private final int capacity;
+  private final double[] x;
+  private final double[] y;
+  private final double[] vx;
+  private final double[] vy;
+  private final double[] age;
+  private final double[] life;
+  private final SplittableRandom random;
+  private int count;
+  private double owed;
+
+  /**
+   * Creates an empty particle store.
+   *
+   * @param capacity the largest number of particles alive at once
+   * @param seed seed for the spread of the exhaust
+   */
+  public Particles(int capacity, long seed) {
+    this.capacity = capacity;
+    x = new double[capacity];
+    y = new double[capacity];
+    vx = new double[capacity];
+    vy = new double[capacity];
+    age = new double[capacity];
+    life = new double[capacity];
+    random = new SplittableRandom(seed);
+  }
+
+  /**
+   * Lets the ship's engine emit exhaust for a while.
+   *
+   * @param ship the ship
+   * @param seconds time passed
+   * @param tuning the client's tuning values
+   */
+  public void emitExhaust(ShipState ship, double seconds, ClientTuning tuning) {
+    owed += ship.thrust() * tuning.exhaustRate() * seconds;
+    while (owed >= 1.0) {
+      owed -= 1.0;
+      double spread = Math.toRadians(tuning.exhaustSpread()) * (random.nextDouble() * 2.0 - 1.0);
+      double direction = ship.heading() + Math.PI + spread;
+      double speed = tuning.exhaustSpeed() * (0.7 + 0.6 * random.nextDouble());
+      double nozzle = ship.radius();
+      spawn(
+          ship.x() + Math.cos(ship.heading() + Math.PI) * nozzle,
+          ship.y() + Math.sin(ship.heading() + Math.PI) * nozzle,
+          ship.velocityX() + Math.cos(direction) * speed,
+          ship.velocityY() + Math.sin(direction) * speed,
+          tuning.exhaustLife() * (0.6 + 0.8 * random.nextDouble()));
+    }
+  }
+
+  private void spawn(double px, double py, double pvx, double pvy, double lifetime) {
+    if (count == capacity) {
+      removeOldest();
+    }
+    x[count] = px;
+    y[count] = py;
+    vx[count] = pvx;
+    vy[count] = pvy;
+    age[count] = 0;
+    life[count] = lifetime;
+    count++;
+  }
+
+  /** When the store is full the oldest particle gives way (FX_R05.14). */
+  private void removeOldest() {
+    int oldest = 0;
+    for (int i = 1; i < count; i++) {
+      if (age[i] / life[i] > age[oldest] / life[oldest]) {
+        oldest = i;
+      }
+    }
+    remove(oldest);
+  }
+
+  private void remove(int i) {
+    count--;
+    x[i] = x[count];
+    y[i] = y[count];
+    vx[i] = vx[count];
+    vy[i] = vy[count];
+    age[i] = age[count];
+    life[i] = life[count];
+  }
+
+  /**
+   * Moves every particle and removes those whose time is up or that have reached a body.
+   *
+   * @param view the world, for its gravity and bodies
+   * @param seconds time passed
+   * @param tuning the client's tuning values
+   */
+  public void update(WorldView view, double seconds, ClientTuning tuning) {
+    for (int i = count - 1; i >= 0; i--) {
+      age[i] += seconds;
+      if (age[i] >= life[i]) {
+        remove(i);
+        continue;
+      }
+      Vec2 gravity = view.gravityAt(x[i], y[i]);
+      vx[i] += gravity.x() * tuning.exhaustGravityFactor() * seconds;
+      vy[i] += gravity.y() * tuning.exhaustGravityFactor() * seconds;
+      x[i] += vx[i] * seconds;
+      y[i] += vy[i] * seconds;
+      for (int b = 0; b < view.bodyCount(); b++) {
+        double dx = x[i] - view.body(b).x();
+        double dy = y[i] - view.body(b).y();
+        double radius = view.body(b).radius();
+        if (dx * dx + dy * dy < radius * radius) {
+          remove(i);
+          break;
+        }
+      }
+    }
+  }
+
+  /**
+   * The number of particles alive.
+   *
+   * @return 0 to the capacity
+   */
+  public int count() {
+    return count;
+  }
+
+  /**
+   * World x of a particle.
+   *
+   * @param i 0 to {@link #count()} - 1
+   * @return the x coordinate
+   */
+  public double x(int i) {
+    return x[i];
+  }
+
+  /**
+   * World y of a particle.
+   *
+   * @param i 0 to {@link #count()} - 1
+   * @return the y coordinate
+   */
+  public double y(int i) {
+    return y[i];
+  }
+
+  /**
+   * Velocity of a particle to the right.
+   *
+   * @param i 0 to {@link #count()} - 1
+   * @return e/s
+   */
+  public double velocityX(int i) {
+    return vx[i];
+  }
+
+  /**
+   * Velocity of a particle upward.
+   *
+   * @param i 0 to {@link #count()} - 1
+   * @return e/s
+   */
+  public double velocityY(int i) {
+    return vy[i];
+  }
+
+  /**
+   * How much of its life a particle has used.
+   *
+   * @param i 0 to {@link #count()} - 1
+   * @return 0 when newborn, approaching 1 at the end
+   */
+  public double ageFraction(int i) {
+    return age[i] / life[i];
+  }
+
+  /**
+   * The colour of exhaust at a given age: white-yellow at the nozzle, then red, then grey
+   * (FX_R14.07).
+   *
+   * @param ageFraction 0 to 1
+   * @return the base colour
+   */
+  public static Palette colourAt(double ageFraction) {
+    if (ageFraction < 0.25) {
+      return Palette.FLAME;
+    }
+    return ageFraction < 0.6 ? Palette.EMBER : Palette.SMOKE;
+  }
+
+  /**
+   * How strongly exhaust is drawn at a given age: full at birth, fading to nothing at the end of
+   * its life (FX_R14.07).
+   *
+   * @param ageFraction 0 to 1
+   * @return 1 to 0
+   */
+  public static float strengthAt(double ageFraction) {
+    return (float) Math.max(0.0, 1.0 - ageFraction);
+  }
+}

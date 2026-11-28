@@ -8,14 +8,14 @@ Tre slag av moduler (se `docs/adr/0007`):
 
 | Slag | Moduler | Regler |
 |---|---|---|
-| Spelmoduler | `format`, `sim`; senare `ai`, `session`, `client-core`, `editor-core` | Ren Java utan grafik och ljud. Uppdelade i `api` och `internal`. `sim` och `format` är deterministiska: ingen klocka, `Math`, ofröad slump, osorterade samlingar, trådar eller föränderligt statiskt tillstånd. |
+| Spelmoduler | `format`, `sim`, `session`, `client-core`; senare `ai`, `editor-core` | Ren Java utan grafik och ljud. Uppdelade i `api` och `internal`. `sim`, `format` och `session` är deterministiska: ingen klocka, `Math`, ofröad slump, osorterade samlingar, trådar eller föränderligt statiskt tillstånd. `client-core` får använda `Math`, men tar tid och frö från den som anropar. |
 | Verktygsmoduler | `testkit`, `kravtool`, `archtest` | Ren Java. Ingår inte i spelet. |
 | libGDX-moduler | `client-gdx`, `desktop` | Tunna adaptrar; ingen spellogik. |
 
 - En ren modul har inte libGDX på klassvägen (`fysix.pure-module` i `build-logic/`), varken direkt eller genom ett annat beroende.
 - Varje modul måste ange sitt slag; rotbygget fallerar annars.
 - Vilka moduler en modul får bero på står i tabellen `allowedModuleDependencies` i rotens `build.gradle.kts`. Ett beroende utanför den fallerar bygget. Tabellen och det här dokumentet ska säga samma sak.
-- Reglerna för spelmoduler kontrolleras av `archtest`, med ett planterat fel per förbud. `archtest` kan inte se libGDX-modulerna; dem bedömer agenten `arkitekturvakt`.
+- Reglerna för spelmoduler kontrolleras av `archtest`, med ett planterat fel per förbud. `archtest` läser också libGDX-modulernas klassfiler och kontrollerar där det som gäller hela spelet: ingen väg in i en annan moduls `internal`, ingen utskrift förbi loggen, inget nätverk. Om `client-gdx` håller sig till att rita bedömer agenten `arkitekturvakt`.
 - En modul skapas i den våg som först behöver den.
 
 ## Moduler som finns
@@ -24,18 +24,18 @@ Tre slag av moduler (se `docs/adr/0007`):
 |---|---|---|---|---|
 | `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll av att filen är välformad | – | Banformat version 1 (`LevelDef` m.fl.), `TuningSet`, `ShipDef`, `Formats` (läsa och skriva), `Migration`, `LevelChecks` |
 | `sim` | nej | Simuleringen: fysik, regler, händelser; kontroll av att en bana är spelbar | format | `sim.api` (utkast, fryses vid W1-grinden). `sim.internal`: gravitation, kroppar i banor, väggar med rutnät, svepta krockar, skepp, fria föremål, tillståndssumma |
+| `session` | nej | Matchslinga, indatakällor, repris; senare telemetri | sim | `Match` (fast takt, högst åtta steg per bildruta), `InputSource`, `Replay` med `ReplayHeader`, `Recorder`, `Playback` |
+| `client-core` | nej | Allt som avgör vad som visas och hur tangenter blir reglage, utan att rita; senare ljudstyrning och menyer | session | `Camera`, `SceneBuilder` och `DrawList`, `Particles`, `Starfield`, `Palette`, `Controls`, `TuningPanel`, `LabHud`, `FrameContext` |
 | `testkit` | nej | Hjälp för tester i alla moduler | – | `@Krav`, `Props` (slumpade fall med frö) |
 | `kravtool` | nej | Kravspårning; körs av bygget, ingår inte i spelet | – | Register, testsökning, matris, tabeller, kontroll |
-| `archtest` | nej | Arkitekturregler; bara tester | format, sim, testkit | Nio regler, var och en med planterade fel som måste rapporteras med namn |
-| `client-gdx` | ja | Tunna adaptrar mot libGDX | – (senare client-core, editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`, provscen. Bland testerna: ritprovet och bildjämförelsen |
-| `desktop` | ja | Programmets start | client-gdx | Fönster med provscenen |
+| `archtest` | nej | Arkitekturregler; bara tester | format, sim, session, client-core, testkit; läser klassfilerna från client-gdx och desktop | Tolv regler, var och en med planterade fel som måste rapporteras med namn |
+| `client-gdx` | ja | Tunna adaptrar mot libGDX | client-core (senare editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`; `DrawListPainter` som ritar en ritlista; `TextPainter` och `LabInterface` för text; provscen. Bland testerna: ritprovet och bildjämförelsen |
+| `desktop` | ja | Programmets start | client-gdx | `FlightLab`: flyglabbet i ett fönster; `Keys`: tangenterna |
 
 ## Moduler som kommer
 
 | Modul | Våg | Ansvar | Beror på |
 |---|---|---|---|
-| `session` | W1 | Matchslinga, indatakällor, repris, telemetri | sim, ai |
-| `client-core` | W1 | Kamera, partiklar, ritlista, ljudstyrning, tangentmappning, menyer och HUD som tillstånd | session |
 | `ai` | W3 | Botar: läser `WorldView`, lämnar `PlayerInput` | sim |
 | `editor-core` | W5 | Dokument, kommandon med ångra, verktyg | format, sim |
 | `net`, `server` | W10 | Protokoll, transport, fristående värd | session |
@@ -43,7 +43,7 @@ Tre slag av moduler (se `docs/adr/0007`):
 ## Beroenden
 
 ```
-format ← sim ← ai ← session ← client-core ← client-gdx ← desktop
+format ← sim ← (ai, från W3) ← session ← client-core ← client-gdx ← desktop
    ↑      ↑                                    ↑
    └── editor-core ────────────────────────────┘
 session ← net ← server

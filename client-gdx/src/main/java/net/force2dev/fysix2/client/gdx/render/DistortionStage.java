@@ -2,6 +2,8 @@ package net.force2dev.fysix2.client.gdx.render;
 
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import java.util.List;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
+import net.force2dev.fysix2.clientcore.api.Ring;
 
 /**
  * Bends the whole world image along the shockwave fronts (FX_R14.03). With no fronts the image

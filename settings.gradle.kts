@@ -19,4 +19,13 @@ dependencyResolutionManagement {
 rootProject.name = "fysix2"
 
 // Modules are added in the wave that first needs them (FX_R18.11). See docs/arkitektur/moduler.md.
-include("format", "sim", "testkit", "kravtool", "archtest", "client-gdx", "desktop")
+include(
+    "format",
+    "sim",
+    "session",
+    "client-core",
+    "testkit",
+    "kravtool",
+    "archtest",
+    "client-gdx",
+    "desktop")

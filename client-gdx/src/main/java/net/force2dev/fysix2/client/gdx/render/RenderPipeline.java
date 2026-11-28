@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.utils.Disposable;
 import java.util.List;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
 
 /**
  * Runs the stages in order, each drawing into an off-screen target and reading the previous one.

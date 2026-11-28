@@ -20,6 +20,6 @@ public final class DesktopLauncher {
     config.setWindowedMode(1280, 720);
     config.setHdpiMode(HdpiMode.Pixels);
     config.useVsync(true);
-    new Lwjgl3Application(new PipelineDemo(), config);
+    new Lwjgl3Application(new FlightLab(), config);
   }
 }

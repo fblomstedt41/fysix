@@ -1,4 +1,4 @@
-package net.force2dev.fysix2.client.gdx.render;
+package net.force2dev.fysix2.clientcore.api;
 
 import java.util.List;
 

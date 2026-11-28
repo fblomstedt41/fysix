@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.force2dev.fysix2.client.gdx.render.FrameContext;
-import net.force2dev.fysix2.client.gdx.render.Ring;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
+import net.force2dev.fysix2.clientcore.api.Ring;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 

@@ -2,6 +2,7 @@ package net.force2dev.fysix2.client.gdx.render;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
 
 /**
  * The fixed test scene of wave W0: a grid, a ship-like triangle in line graphics, and a small

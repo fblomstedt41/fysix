@@ -30,9 +30,10 @@ Typer: `feat fix docs test refactor perf build chore golden`. Skriv `Krav: inga`
 
 ## Var saker hör hemma
 
-- **Logik i rena moduler** (`format`, `sim`, och senare `ai`, `session`, `client-core`, `editor-core`). De har inte libGDX på klassvägen.
+- **Logik i rena moduler** (`format`, `sim`, `session`, `client-core`, och senare `ai`, `editor-core`). De har inte libGDX på klassvägen.
 - **`client-gdx` är tunna adaptrar.** Om du skriver ett `if` som handlar om spelregler där, hör det hemma i en ren modul.
-- **Simuleringen (`sim`) och `format`** får inte läsa klockan, använda `Math` (använd `StrictMath`), `Random`, `HashMap`, `HashSet`, `Set.of`, `Map.of`, parallella strömmar, trådar eller statiska fält som inte är `final` (använd `SplittableRandom` med frö, `LinkedHashMap`, `List.of`). `archtest` stoppar det mesta; hela listan står i `ArchitectureRules`.
+- **Simuleringen (`sim`), `format` och `session`** får inte läsa klockan, använda `Math` (använd `StrictMath`), `Random`, `HashMap`, `HashSet`, `Set.of`, `Map.of`, parallella strömmar, trådar eller statiska fält som inte är `final` (använd `SplittableRandom` med frö, `LinkedHashMap`, `List.of`). `archtest` stoppar det mesta; hela listan står i `ArchitectureRules`. `client-core` får använda `Math`, men tar tid och frö från den som anropar.
+- **Logga, skriv inte ut.** `System.Logger`; aldrig `System.out`, `System.err` eller `printStackTrace` i spelets kod.
 - **Enda vägen in i simuleringen** är `Simulation.step(TickInput, …)`; enda vägen ut är händelserna och `WorldView`.
 - **Publikt i `api`-paketet**, allt annat i `internal`. Varje publik typ och metod i `api` har Javadoc.
 - **Inget i förväg.** Lägg inte in hjälpklasser, uppgifter eller beroenden som inget använder än. Överenskomna gränssnitt som nästa våg ska fylla är undantagna.

@@ -2,6 +2,7 @@ package net.force2dev.fysix2.client.gdx.render;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.utils.Disposable;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
 
 /**
  * One step of the render pipeline. A stage draws into the render target that the pipeline has bound

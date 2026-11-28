@@ -2,6 +2,7 @@ package net.force2dev.fysix2.client.gdx.render;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
 
 /**
  * First stage: draws the world. In wave W0 the "world" is whatever the given painter draws; from

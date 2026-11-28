@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.client.gdx.render;
 
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
 
 /** Adds a soft glow around bright lines. A single-pass placeholder until wave W9 (FX_R14.12). */
 public final class GlowStage extends FullscreenStage {

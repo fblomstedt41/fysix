@@ -17,18 +17,24 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `TuningSet`, `ShipDef` | format.api | utkast, fryses W1 | Namngivna avstämningsvärden; skeppets form |
 | `Formats`, `Migration`, `LevelChecks`, `FormatException` | format.api | utkast, fryses W1 | Läsa och skriva; versionsbyte; välformadhet; fel med fil och fält |
 | `FormatVersion` | format.api | gäller | Filformatens versionsnummer |
+| `Match` | session.api | utkast, fryses W1 | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)` |
+| `InputSource` | session.api | utkast, fryses W1 | Lämnar ett `PlayerInput` per steg; människa, repris, senare bot och fjärrspelare |
+| `Replay`, `ReplayHeader`, `Recorder`, `Playback`, `ReplayException` | session.api | utkast, fryses W1 | Inspelning och uppspelning; huvudet bär programversion och kontrollsummor och vägrar när de inte stämmer |
+| `Camera`, `CameraState` | clientcore.api | utkast, fryses W2 | Var kameran tittar; zoom och skärmskala |
+| `SceneBuilder`, `DrawList`, `Palette` | clientcore.api | utkast, fryses W2 | Världen som en lista av former i ritordning, i skärmens bildpunkter |
+| `Particles`, `Starfield` | clientcore.api | utkast, fryses W2 | Motorstoft och stjärnbakgrund; läser `WorldView` |
+| `Control`, `Controls` | clientcore.api | utkast, fryses W3 | Hållna tangenter blir reglage och engångstryck; `Controls` är en `InputSource` |
+| `ClientTuning`, `TuningPanel`, `LabHud` | clientcore.api | utkast | Klientens avstämningsvärden, reglagepanelen och mätvärdena som data och text |
+| `FrameContext`, `Ring` | clientcore.api | utkast, fryses W2 | Bildrutans storlek och vågfronter, högst åtta |
 | `RenderStage` | client-gdx | utkast, fryses W2 | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
 | `RenderPipeline.InterfacePainter` | client-gdx | utkast, fryses W2 | Ritar gränssnittet sist, ovanpå den färdiga bilden |
-| `FrameContext`, `Ring` | client-gdx (flyttar till client-core i W1) | utkast, fryses W2 | Bildrutans storlek och vågfronter, högst åtta |
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`.
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`.
 
 ## Kommer
 
 | Gränssnitt | Modul | Våg |
 |---|---|---|
-| `InputSource`, `ReplayHeader` | session | W1 |
-| `SceneBuilder` (ritlista ur `WorldView`) | client-core | W2 |
 | `InputMapper` | client-core | W3 |
 | `AudioPort` | client-core | W3 |
 | `Transport` | net | W10 |
@@ -36,6 +42,8 @@ Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`.
 ## Ritkedjan
 
 ```
+WorldView → SceneBuilder → DrawList → DrawListPainter (i WorldStage)
+
 WorldStage → DistortionStage → GlowStage → present(…, gränssnitt)
   världen      böjer bilden       glöd        kopierar till målet, ritar sedan gränssnittet
 ```

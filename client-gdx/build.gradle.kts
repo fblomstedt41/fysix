@@ -4,6 +4,7 @@ import org.gradle.internal.os.OperatingSystem
 plugins { id("fysix.gdx-module") }
 
 dependencies {
+  api(project(":client-core"))
   api(libs.gdx)
   testImplementation(project(":testkit"))
   testImplementation(libs.gdx.backend.lwjgl3)
@@ -51,7 +52,7 @@ val renderProbe =
         }
       }
       doLast { keepAwake?.destroy() }
-      inputs.dir(assetsDir.dir("shaders"))
+      inputs.dir(assetsDir)
       outputs.dir(renderDir)
     }
 

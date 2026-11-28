@@ -6,7 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.core.importer.Location;
+import com.tngtech.archunit.core.importer.Locations;
 import com.tngtech.archunit.lang.ArchRule;
+import java.io.File;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -16,21 +22,47 @@ class ArchitectureTest {
   private static final String ROOT = "net.force2dev.fysix2";
   private static final String SIM = ROOT + ".sim";
   private static final String FORMAT = ROOT + ".format";
+  private static final String SESSION = ROOT + ".session";
+  private static final String CLIENT_CORE = ROOT + ".clientcore";
   private static final String TESTKIT = ROOT + ".testkit";
+  private static final String CLIENT_GDX = ROOT + ".client.gdx";
+  private static final String DESKTOP = ROOT + ".desktop";
   private static final String PLANTED = ROOT + ".archtest.planted";
 
-  /** The game modules: rules about determinism and package layout apply to these. */
-  private static final String[] GAME_MODULES = {SIM, FORMAT};
+  /** What a replay must reproduce exactly: every determinism rule applies. */
+  private static final String[] DETERMINISTIC_MODULES = {SIM, FORMAT, SESSION};
+
+  /** The game modules: the rules about package layout apply to these. */
+  private static final String[] GAME_MODULES = {SIM, FORMAT, SESSION, CLIENT_CORE};
+
+  /** Modules without graphics, audio or windowing on the class path. */
+  private static final String[] PURE_MODULES = {SIM, FORMAT, SESSION, CLIENT_CORE, TESTKIT};
+
+  /** Everything that ends up in the game. */
+  private static final String[] GAME_CODE = {
+    SIM, FORMAT, SESSION, CLIENT_CORE, CLIENT_GDX, DESKTOP
+  };
 
   private static JavaClasses production;
   private static JavaClasses planted;
 
   @BeforeAll
   static void importClasses() {
+    // The pure modules are on the class path. The libGDX modules are read as class files from
+    // their build directories, so that this module stays free of libGDX.
+    String gdxModuleClasses = System.getProperty("fysix.gdxModuleClasses");
+    assertTrue(gdxModuleClasses != null, "system property fysix.gdxModuleClasses is not set");
+    List<Location> locations = new ArrayList<>();
+    for (String root : new String[] {SIM, FORMAT, SESSION, CLIENT_CORE, TESTKIT}) {
+      locations.addAll(Locations.ofPackage(root));
+    }
+    for (String directory : gdxModuleClasses.split(File.pathSeparator, -1)) {
+      locations.add(Location.of(Path.of(directory)));
+    }
     production =
         new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .importPackages(SIM, FORMAT, TESTKIT);
+            .importLocations(locations);
     planted = new ClassFileImporter().importPackages(PLANTED);
   }
 
@@ -38,9 +70,21 @@ class ArchitectureTest {
   // nothing.
 
   @Test
+  void theRulesSeeEveryModuleOfTheGame() {
+    for (String root : GAME_CODE) {
+      assertTrue(
+          production.stream().anyMatch(c -> c.getPackageName().startsWith(root)),
+          "no classes were read from " + root);
+    }
+    assertTrue(
+        production.stream().noneMatch(c -> c.getPackageName().startsWith(PLANTED)),
+        "the planted violations must not be among the real classes");
+  }
+
+  @Test
   @Krav({"FX_R04.03", "FX_R18.05"})
-  void simulationAndFormatAreDeterministic() {
-    for (String root : GAME_MODULES) {
+  void simulationFormatAndSessionAreDeterministic() {
+    for (String root : DETERMINISTIC_MODULES) {
       ArchitectureRules.noWallClock(root).check(production);
       ArchitectureRules.strictMathOnly(root).check(production);
       ArchitectureRules.seededRandomOnly(root).check(production);
@@ -50,20 +94,56 @@ class ArchitectureTest {
     }
   }
 
+  /**
+   * Client logic may use {@code Math} and its own order of things: what it computes is only shown.
+   * It still takes time and randomness from its caller, so that a scene can be rebuilt exactly in a
+   * test.
+   */
+  @Test
+  @Krav("FX_R18.03")
+  void clientLogicTakesTimeAndRandomnessFromItsCaller() {
+    ArchitectureRules.noWallClock(CLIENT_CORE).check(production);
+    ArchitectureRules.seededRandomOnly(CLIENT_CORE).check(production);
+    ArchitectureRules.singleThreaded(CLIENT_CORE).check(production);
+    ArchitectureRules.noMutableStaticState(CLIENT_CORE).check(production);
+  }
+
   @Test
   @Krav("FX_R18.03")
   void pureModulesHaveNoPresentationCode() {
-    for (String root : new String[] {SIM, FORMAT, TESTKIT}) {
+    for (String root : PURE_MODULES) {
       ArchitectureRules.noPresentationLibraries(root).check(production);
     }
   }
 
   @Test
-  @Krav("FX_R18.03")
+  @Krav({"FX_R18.03", "FX_R05.15"})
   void gameModulesShowOnlyTheirApi() {
     for (String root : GAME_MODULES) {
       ArchitectureRules.onlyApiAndInternalPackages(root).check(production);
       ArchitectureRules.internalsStayInside(root, ROOT).check(production);
+    }
+  }
+
+  @Test
+  @Krav("FX_R18.10")
+  void nothingInTheGameWritesStraightToTheConsole() {
+    for (String root : GAME_CODE) {
+      ArchitectureRules.noConsoleOutput(root).check(production);
+    }
+  }
+
+  @Test
+  @Krav("FX_R18.04")
+  void theSimulationIsBuiltOnNothingButJavaAndTheGamesOwnCode() {
+    ArchitectureRules.ownCodeOnly(SIM, ROOT).check(production);
+  }
+
+  @Test
+  @Krav("FX_R19.07")
+  void nothingInTheGameUsesTheNetwork() {
+    for (String root : GAME_CODE) {
+      ArchitectureRules.noNetwork(root).check(production);
     }
   }
 
@@ -141,6 +221,29 @@ class ArchitectureTest {
   @Krav("FX_R04.03")
   void staticStateRuleCatchesThePlantedViolation() {
     assertReportsEach(ArchitectureRules.noMutableStaticState(PLANTED + ".sim"), "counter");
+  }
+
+  @Test
+  @Krav("FX_R18.10")
+  void consoleRuleCatchesEveryPlantedViolation() {
+    assertReportsEach(
+        ArchitectureRules.noConsoleOutput(PLANTED + ".sim"),
+        "printsToStandardOut",
+        "printsToStandardError",
+        "printsAStackTrace");
+  }
+
+  @Test
+  @Krav("FX_R18.04")
+  void ownCodeRuleCatchesThePlantedViolation() {
+    assertReportsEach(
+        ArchitectureRules.ownCodeOnly(PLANTED + ".sim", PLANTED), "usesALibraryFromOutside");
+  }
+
+  @Test
+  @Krav("FX_R19.07")
+  void networkRuleCatchesThePlantedViolation() {
+    assertReportsEach(ArchitectureRules.noNetwork(PLANTED + ".sim"), "usesTheNetwork");
   }
 
   @Test

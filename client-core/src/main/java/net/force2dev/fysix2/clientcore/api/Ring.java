@@ -1,4 +1,4 @@
-package net.force2dev.fysix2.client.gdx.render;
+package net.force2dev.fysix2.clientcore.api;
 
 /**
  * One shockwave front as the distortion stage sees it, in pixels of the render target with the

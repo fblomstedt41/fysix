@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -19,12 +20,32 @@ import java.util.List;
 import java.util.Locale;
 import java.util.zip.Deflater;
 import net.force2dev.fysix2.client.gdx.render.DistortionStage;
-import net.force2dev.fysix2.client.gdx.render.FrameContext;
+import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
+import net.force2dev.fysix2.client.gdx.render.LabInterface;
 import net.force2dev.fysix2.client.gdx.render.ProbeScene;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.RenderStage;
-import net.force2dev.fysix2.client.gdx.render.Ring;
+import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.client.gdx.render.WorldStage;
+import net.force2dev.fysix2.clientcore.api.Camera;
+import net.force2dev.fysix2.clientcore.api.CameraState;
+import net.force2dev.fysix2.clientcore.api.ClientTuning;
+import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
+import net.force2dev.fysix2.clientcore.api.LabHud;
+import net.force2dev.fysix2.clientcore.api.Particles;
+import net.force2dev.fysix2.clientcore.api.Ring;
+import net.force2dev.fysix2.clientcore.api.SceneBuilder;
+import net.force2dev.fysix2.clientcore.api.TuningPanel;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
 
 /**
  * Renders fixed scenes through the real pipeline in a hidden window and writes them as PNG files,
@@ -39,6 +60,10 @@ import net.force2dev.fysix2.client.gdx.render.WorldStage;
  *   <li>{@code chain.png}: the program's standard chain (world, distortion, glow) with one front
  *   <li>{@code screen.png}: the same frame presented at screen size with an interface marker drawn
  *       last, right on the shockwave front
+ *   <li>{@code lab.png}, {@code lab-wide.png}, {@code lab-dense.png}: the flight lab as the program
+ *       draws it, at the shipped zoom, zoomed out, and on a screen twice as dense
+ *   <li>{@code lab-screen.png}: the lab's whole screen with measurements and the tuning panel
+ *   <li>{@code lab-failure.png}: the message shown when the lab cannot start
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  * </ul>
  */
@@ -87,6 +112,7 @@ public final class RenderProbe extends ApplicationAdapter {
     try {
       Files.createDirectories(outputDir);
       renderImages();
+      renderFlightLab();
       measureFullChain();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -130,13 +156,10 @@ public final class RenderProbe extends ApplicationAdapter {
 
   /** Presents the frame into an off-screen stand-in for the screen and reads it back. */
   private static Pixmap presented(RenderPipeline pipeline) {
-    FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, WIDTH, HEIGHT, false);
     ShapeRenderer shapes = new ShapeRenderer();
     try {
-      screen.begin();
-      Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
-      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-      pipeline.present(
+      return presented(
+          pipeline,
           WIDTH,
           HEIGHT,
           (width, height) -> {
@@ -147,11 +170,23 @@ public final class RenderProbe extends ApplicationAdapter {
             shapes.rect(MARKER_X, MARKER_Y, MARKER_SIZE, MARKER_SIZE);
             shapes.end();
           });
-      Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, WIDTH, HEIGHT);
+    } finally {
+      shapes.dispose();
+    }
+  }
+
+  private static Pixmap presented(
+      RenderPipeline pipeline, int width, int height, RenderPipeline.InterfacePainter ui) {
+    FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
+    try {
+      screen.begin();
+      Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+      pipeline.present(width, height, ui);
+      Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
       screen.end();
       return pixels;
     } finally {
-      shapes.dispose();
       screen.dispose();
     }
   }
@@ -176,6 +211,115 @@ public final class RenderProbe extends ApplicationAdapter {
     } finally {
       pixels.dispose();
     }
+  }
+
+  /**
+   * The flight lab as the program draws it: the shipped level, a ship that has thrust for a second
+   * and a half so that it has left a trail, drawn through the standard chain.
+   */
+  private void renderFlightLab() {
+    LevelDef level = Formats.readLevel(asset("levels/flyglabb.json"), "flyglabb.json");
+    TuningSet tuning = Formats.readTuning(asset("data/tuning.json"), "tuning.json");
+    ShipDef ship = Formats.readShip(asset("data/ships/fighter.json"), "fighter.json");
+    ClientTuning clientTuning = new ClientTuning(tuning);
+    Simulation simulation = Simulations.create(level, tuning, 1);
+    Particles particles = new Particles(20_000, 1L);
+    PlayerInput thrustAndTurn = new PlayerInput(-0.4f, 1f, 0, Float.NaN);
+    for (int tick = 0; tick < 180; tick++) {
+      simulation.step(new TickInput(tick, List.of(thrustAndTurn), List.of()), event -> {});
+      particles.emitExhaust(simulation.view().ship(0), SimConstants.TICK_SECONDS, clientTuning);
+      particles.update(simulation.view(), SimConstants.TICK_SECONDS, clientTuning);
+    }
+    renderFlightLab(simulation, particles, ship, clientTuning, 1280, 720, "lab.png");
+    // The same view on a screen twice as dense, as on a laptop with a high-resolution display.
+    renderFlightLab(simulation, particles, ship, clientTuning, 2560, 1440, "lab-dense.png");
+    renderLabScreen(simulation, particles, ship, clientTuning, tuning);
+    clientTuning.set("camera.zoom", 0.25);
+    renderFlightLab(simulation, particles, ship, clientTuning, 1280, 720, "lab-wide.png");
+  }
+
+  private void renderFlightLab(
+      Simulation simulation,
+      Particles particles,
+      ShipDef ship,
+      ClientTuning clientTuning,
+      int width,
+      int height,
+      String file) {
+    {
+      CameraState camera = Camera.follow(simulation.view().ship(0), 0, clientTuning, height);
+      DrawListPainter painter = new DrawListPainter();
+      painter.show(
+          SceneBuilder.build(simulation.view(), 0, camera, particles, ship, width, height));
+      RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
+      try {
+        pipeline.render(new FrameContext(width, height, List.of()));
+        write(file, pipeline.readPixels());
+      } finally {
+        pipeline.dispose();
+      }
+    }
+  }
+
+  /**
+   * The whole screen of the lab with the tuning panel open, and the message shown when the lab
+   * cannot start.
+   */
+  private void renderLabScreen(
+      Simulation simulation,
+      Particles particles,
+      ShipDef ship,
+      ClientTuning clientTuning,
+      TuningSet tuning) {
+    int width = 1280;
+    int height = 720;
+    DrawListPainter painter = new DrawListPainter();
+    CameraState camera = Camera.follow(simulation.view().ship(0), 0, clientTuning, height);
+    painter.show(SceneBuilder.build(simulation.view(), 0, camera, particles, ship, width, height));
+    RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
+    TextPainter text = new TextPainter();
+    try {
+      pipeline.render(new FrameContext(width, height, List.of()));
+      LabHud.Timing timing = new LabHud.Timing(60, 0.02, 1.5);
+      TuningPanel panel = new TuningPanel(tuning);
+      write(
+          "lab-screen.png",
+          presented(
+              pipeline,
+              width,
+              height,
+              (w, h) ->
+                  LabInterface.paint(
+                      text,
+                      w,
+                      h,
+                      LabHud.status(simulation.view(), particles, timing),
+                      LabHud.panel(panel),
+                      LabHud.panelValues(panel),
+                      LabHud.help())));
+      painter.show(new DrawList());
+      pipeline.render(new FrameContext(width, height, List.of()));
+      write(
+          "lab-failure.png",
+          presented(
+              pipeline,
+              width,
+              height,
+              (w, h) ->
+                  LabInterface.paintFailure(
+                      text,
+                      w,
+                      h,
+                      LabHud.failure(
+                          "levels/flyglabb.json: walls[0].points: the field is missing"))));
+    } finally {
+      text.dispose();
+      pipeline.dispose();
+    }
+  }
+
+  private static ByteArrayInputStream asset(String path) {
+    return new ByteArrayInputStream(Gdx.files.internal(path).readBytes());
   }
 
   /** Technical spike S2: what the full chain costs with the largest number of fronts. */

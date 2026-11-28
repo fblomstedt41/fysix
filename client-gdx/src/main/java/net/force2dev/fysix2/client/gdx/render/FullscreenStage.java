@@ -3,6 +3,7 @@ package net.force2dev.fysix2.client.gdx.render;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
 
 /**
  * Base for stages that redraw the previous stage's image through a fragment shader, covering the

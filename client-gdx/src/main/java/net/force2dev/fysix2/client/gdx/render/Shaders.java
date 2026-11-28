@@ -2,6 +2,7 @@ package net.force2dev.fysix2.client.gdx.render;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
 
 /** Loads shader programs from the {@code shaders} asset directory and fails loudly on errors. */
 final class Shaders {

@@ -8,13 +8,13 @@ krav:
     prio: Ska
     vag: W1
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R01.02
     text: "Gravitation från kroppar i världen ska vara den mekanik som mest påverkar hur man flyger, och ska kunna utnyttjas för att vinna fart och ändra kurs."
     prio: Ska
     vag: W1
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R01.03
     text: "Allt som syns i spelvärlden och rör sig ska ha massa och hastighet och kunna påverka annat enligt kapitel 5."
     prio: Ska
@@ -38,7 +38,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R01.07
     text: "Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvecklingsläge medan spelet körs."
     prio: Ska
@@ -230,7 +230,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R03.12
     text: "Moderskepp ska bestå av delar (skrovsektioner, kanontorn, sköldgenerator, motor, kärna) med eget skrov, som kan förstöras var för sig."
     prio: Ska
@@ -260,7 +260,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R04.02
     text: "Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten."
     prio: Ska
@@ -488,7 +488,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R05.07
     text: "Partiklar ska studsa mot eller dö vid väggar och fasta kroppar, och virvla undan för kroppar som passerar."
     prio: Bör
@@ -542,7 +542,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R05.16
     text: "När taket för antal föremål i nivå B är nått ska det äldsta skottet eller splittret upphöra i förtid när ett nytt skapas. När taket för nivå A är nått ska nya föremål från vapen och händelser nekas, och det ska loggas."
     prio: Ska
@@ -860,7 +860,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R07.11
     text: "Dekor i bakgrund och förgrund ska kunna läggas i lager som rör sig olika fort mot kameran."
     prio: Bör
@@ -896,7 +896,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: planerad
+    status: klar
   - id: FX_R08.02
     text: "Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal."
     prio: Ska
@@ -1874,7 +1874,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R14.08
     text: "Stjärnstoft, glesa partiklar i spelvärlden, ska dras mot kroppar, virvla runt dem och knuffas av skepp, motorstrålar och tryckvågor. Tätheten ska anges per bana."
     prio: Ska
@@ -1886,7 +1886,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R14.10
     text: "Ett bakgrundsnät ska kunna visas, som buktar in mot kroppar i proportion till dragningen och krusas av tryckvågor, så att gravitationen syns."
     prio: Bör
@@ -1946,7 +1946,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R14.20
     text: "En världsvåg, som når hela banan, ska finnas och kunna utlösas av uppdrag."
     prio: Ska
@@ -2066,7 +2066,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R16.08
     text: "En kartvy ska visa hela banan med kroppar, banor, mål och den egna positionen."
     prio: Bör
@@ -2090,7 +2090,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R16.12
     text: "Spelare ska kunna chatta med varandra i nätverksspel."
     prio: Bör
@@ -2259,7 +2259,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R18.05
     text: "Simuleringen ska använda `StrictMath` för matematiska funktioner, fast ordning vid genomgång av föremål och slumptal med angivet frö."
     prio: Ska
@@ -2283,19 +2283,19 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R18.09
     text: "En match ska kunna spelas in som startläge, frö och indata, och spelas upp med samma resultat."
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R18.10
     text: "All loggning ska gå genom ett loggbibliotek. Fel får inte sväljas tyst."
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: planerad
+    status: klar
   - id: FX_R18.11
     text: "Projektet får inte innehålla beroenden eller kod som inte används."
     prio: Ska
@@ -2334,7 +2334,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R18.17
     text: "Simuleringens steg ska inte skapa nya objekt i minnet per föremål och steg, där mätning visar att det spelar roll."
     prio: Bör
@@ -2377,13 +2377,13 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R18.24
     text: "Ritningen ska räknas relativt kameran, så att precisionen är densamma överallt i en stor bana."
     prio: Ska
     vag: W1
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R18.25
     text: "En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit."
     prio: Ska
@@ -2414,7 +2414,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R19.04
     text: "Spelet ska nå huvudmenyn inom 5 s och ladda en bana inom 2 s."
     prio: Bör
@@ -2432,13 +2432,13 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R19.07
     text: "Spelet ska kunna spelas utan nätverksanslutning."
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R19.08
     text: "Spelet ska kunna lämnas ut som ett paket med egen Java-miljö, så att användaren inte behöver installera Java."
     prio: Ska

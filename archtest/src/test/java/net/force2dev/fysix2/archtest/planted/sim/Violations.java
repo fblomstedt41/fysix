@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
  * violation. Never used by the game; {@code ArchitectureTest} requires each method to be reported
  * by name, which proves the rules detect what they claim to.
  */
-@SuppressWarnings({"JavaUtilDate", "JavaTimeDefaultTimeZone", "UnusedVariable"})
+@SuppressWarnings({"JavaUtilDate", "JavaTimeDefaultTimeZone", "UnusedVariable", "SystemOut"})
 public final class Violations {
 
   static int counter;
@@ -129,6 +129,26 @@ public final class Violations {
 
   static void usesParallelSort(int[] values) {
     Arrays.parallelSort(values);
+  }
+
+  static void printsToStandardOut() {
+    System.out.println("planted");
+  }
+
+  static void printsToStandardError() {
+    System.err.println("planted");
+  }
+
+  static void printsAStackTrace(RuntimeException e) {
+    e.printStackTrace();
+  }
+
+  static Object usesALibraryFromOutside() {
+    return org.junit.jupiter.api.Assertions.class;
+  }
+
+  static java.net.URI usesTheNetwork() {
+    return java.net.URI.create("http://localhost");
   }
 
   static int usesPresentationCode() {

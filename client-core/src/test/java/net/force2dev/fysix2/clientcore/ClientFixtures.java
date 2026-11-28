@@ -1,0 +1,85 @@
+package net.force2dev.fysix2.clientcore;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.ClientTuning;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
+
+/** A world for the client tests: 100 000 wide, with the ship far out near the right edge. */
+final class ClientFixtures {
+
+  private ClientFixtures() {}
+
+  static TuningSet tuning() {
+    Map<String, Double> v = new LinkedHashMap<>();
+    v.put("ship.radius", 6.0);
+    v.put("ship.thrustAccel", 200.0);
+    v.put("ship.turnRate", 300.0);
+    v.put("ship.turnRamp", 0.1);
+    v.put("ship.turnStop", 0.05);
+    v.put("gravity.shipFactor", 1.0);
+    v.put("gravity.freeBodyFactor", 1.0);
+    v.put("wall.restitution", 0.5);
+    v.put("wall.friction", 0.1);
+    v.put("body.restitution", 0.3);
+    v.put("body.friction", 0.2);
+    v.put("speed.hardCap", 1500.0);
+    v.put("camera.zoom", 1.0);
+    v.put("camera.lookAhead", 0.25);
+    v.put("camera.lookAheadLimit", 0.5);
+    v.put("exhaust.rate", 240.0);
+    v.put("exhaust.speed", 220.0);
+    v.put("exhaust.spread", 12.0);
+    v.put("exhaust.life", 0.6);
+    v.put("exhaust.gravityFactor", 1.0);
+    return new TuningSet(1, v);
+  }
+
+  static ClientTuning clientTuning() {
+    return new ClientTuning(tuning());
+  }
+
+  static ShipDef ship() {
+    return new ShipDef(
+        1, "fighter", List.of(new Point(7, 0), new Point(-5, 4.5), new Point(-5, -4.5)));
+  }
+
+  /** Ship at (99 000, 50 000) pointing right; a planet below it; a wall and a stone nearby. */
+  static Simulation simulation() {
+    LevelDef level =
+        new LevelDef(
+            1,
+            "client",
+            100_000,
+            100_000,
+            List.of(
+                new WallDef(
+                    "block",
+                    List.of(
+                        new Point(99_200, 50_100),
+                        new Point(99_300, 50_100),
+                        new Point(99_300, 50_200)))),
+            List.of(new BodyDef("planet", 99_000, 49_000, 300, 80, 2, 2000, null)),
+            List.of(new FreeBodyDef("stone", 99_100, 50_050, 0, 0, 8, 100)),
+            List.of(new SpawnDef(99_000, 50_000, 0)));
+    return Simulations.create(level, tuning(), 1);
+  }
+
+  static void step(Simulation sim, int ticks, PlayerInput input) {
+    for (int i = 0; i < ticks; i++) {
+      sim.step(new TickInput(sim.tick(), List.of(input), List.of()), event -> {});
+    }
+  }
+}
