@@ -26,6 +26,7 @@ include(
     "client-core",
     "testkit",
     "kravtool",
+    "lab",
     "archtest",
     "client-gdx",
     "desktop")

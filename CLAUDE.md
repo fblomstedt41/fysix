@@ -66,7 +66,7 @@ Krav ändras i `docs/krav/krav.yaml`, aldrig i tabellerna i `kravspecifikation.m
 
 Agenterna i `.claude/agents/` granskar; de bygger inte. Anropa den som passar när du:
 
-- ändrat simulering eller avstämningsvärden → `flyglabb-domare`
+- ändrat simulering eller avstämningsvärden → kör `./gradlew labb`, sedan `flyglabb-domare`
 - ändrat en referensbild → `bildgranskare`
 - ändrat ett gränssnitt eller bygget → `arkitekturvakt`
 - satt krav till klart → `kravrevisor`
@@ -77,6 +77,7 @@ Vid slutet av en våg: `/vaggrind W<N>`. Grinden är passerad först när bestä
 
 ```
 ./gradlew quick | check | run | spotlessApply | kravGenerate | kravCheck
+./gradlew labb                        kör fysiklabbet; rapport i build/labb/rapport.md
 ./gradlew :client-gdx:renderProbe     rendera provbilderna till client-gdx/build/render
 tools/hooks/test-hooks.sh             visa att krokarna avvisar det de ska
 ```

@@ -20,6 +20,20 @@ fun kravTask(name: String, command: String, about: String) =
       outputs.upToDateWhen { false }
     }
 
+val labRuntime: Configuration = configurations.create("labRuntime")
+
+dependencies { labRuntime(project(":lab")) }
+
+tasks.register<JavaExec>("labb") {
+  description = "Runs the physics lab and writes its report to build/labb."
+  group = "verification"
+  classpath = labRuntime
+  mainClass = "net.force2dev.fysix2.lab.LabRunner"
+  args(rootDir.resolve("assets").absolutePath, layout.buildDirectory.dir("labb").get().asFile.absolutePath)
+  // Measures the running machine too, so always run.
+  outputs.upToDateWhen { false }
+}
+
 val kravGenerate =
     kravTask("kravGenerate", "generate", "Regenerates the requirement matrix and specification tables.")
 
@@ -53,6 +67,7 @@ val allowedModuleDependencies =
         ":client-core" to (setOf(":session") to setOf(":testkit")),
         ":testkit" to (setOf<String>() to setOf<String>()),
         ":kravtool" to (setOf<String>() to setOf(":testkit")),
+        ":lab" to (setOf(":sim", ":format") to setOf(":testkit")),
         ":archtest" to
             (setOf<String>() to setOf(":format", ":sim", ":session", ":client-core", ":testkit")),
         ":client-gdx" to (setOf(":client-core") to setOf(":testkit")),

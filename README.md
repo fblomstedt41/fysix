@@ -17,6 +17,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W1 | Simuleringen: gravitation, kroppar i banor, krockar utan tunnling, skeppets styrning, samma förlopp vid samma indata | Testerna i `sim` (`./gradlew quick`) |
 | W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält | Testerna i `format` |
 | W1 | Matchslinga i fast takt och repris som vägrar fel programversion, bana eller data | Testerna i `session` |
+| W1 | Fysiken mot startvärdena i kapitel 21: 25 krav uppfyllda i nio uppställda scener; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
 | W1 | Kamera, motorstoft, stjärnbakgrund, reglagepanel och mätvärden som ren logik; ritade genom ritkedjan | Testerna i `client-core`; bildtesterna i `client-gdx` |
 
 Flyglabbet (`./gradlew run`) är byggt men ännu inte provflugit av beställaren, och står därför inte i tabellen.
@@ -30,6 +31,7 @@ Kräver en Java-installation som Gradle kan starta med (prövat med Java 24); Ja
 ```
 ./gradlew run            starta flyglabbet: pilar svänger och gasar, Tab öppnar reglagen
                          (W/S väljer, A/D ändrar), R börjar om, F11 helskärm, Esc avslutar
+./gradlew labb           kör fysiklabbet; rapport och diagram i build/labb/
 ./gradlew quick          det varje commit måste klara: format, snabba tester, arkitektur, krav
 ./gradlew check          quick + långsamma tester + bildtester (kräver vaken skärm)
 ./gradlew spotlessApply  formatera koden
@@ -59,6 +61,7 @@ session/     matchslinga och repris (ren Java)
 client-core/ kamera, partiklar, ritlista, reglage (ren Java)
 testkit/     testhjälp: kravmärkning
 kravtool/    kravspårning: matris och kontroll
+lab/         fysiklabbet: scener som mäter simuleringen
 archtest/    arkitekturregler
 client-gdx/  ritkedja, ritning av ritlistan, shaders (libGDX)
 desktop/     start av programmet (libGDX)

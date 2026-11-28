@@ -9,7 +9,7 @@ Tre slag av moduler (se `docs/adr/0007`):
 | Slag | Moduler | Regler |
 |---|---|---|
 | Spelmoduler | `format`, `sim`, `session`, `client-core`; senare `ai`, `editor-core` | Ren Java utan grafik och ljud. Uppdelade i `api` och `internal`. `sim`, `format` och `session` är deterministiska: ingen klocka, `Math`, ofröad slump, osorterade samlingar, trådar eller föränderligt statiskt tillstånd. `client-core` får använda `Math`, men tar tid och frö från den som anropar. |
-| Verktygsmoduler | `testkit`, `kravtool`, `archtest` | Ren Java. Ingår inte i spelet. |
+| Verktygsmoduler | `testkit`, `kravtool`, `archtest`, `lab` | Ren Java. Ingår inte i spelet. |
 | libGDX-moduler | `client-gdx`, `desktop` | Tunna adaptrar; ingen spellogik. |
 
 - En ren modul har inte libGDX på klassvägen (`fysix.pure-module` i `build-logic/`), varken direkt eller genom ett annat beroende.
@@ -28,6 +28,7 @@ Tre slag av moduler (se `docs/adr/0007`):
 | `client-core` | nej | Allt som avgör vad som visas och hur tangenter blir reglage, utan att rita; senare ljudstyrning och menyer | session | `Camera`, `SceneBuilder` och `DrawList`, `Particles`, `Starfield`, `Palette`, `Controls`, `TuningPanel`, `LabHud`, `FrameContext` |
 | `testkit` | nej | Hjälp för tester i alla moduler | – | `@Krav`, `Props` (slumpade fall med frö) |
 | `kravtool` | nej | Kravspårning; körs av bygget, ingår inte i spelet | – | Register, testsökning, matris, tabeller, kontroll |
+| `lab` | nej | Fysiklabbet: uppställda scener som mäter vad simuleringen gör och jämför med krav och startvärden (`./gradlew labb`); ingår inte i spelet (`docs/adr/0012`) | sim, format | Nio scener: gravitationskurva, passage, slunga, cirkelbana, tunnling, determinism, medföljande banan, fartaksprov, stegtid; rapport, diagram |
 | `archtest` | nej | Arkitekturregler; bara tester | format, sim, session, client-core, testkit; läser klassfilerna från client-gdx och desktop | Tolv regler, var och en med planterade fel som måste rapporteras med namn |
 | `client-gdx` | ja | Tunna adaptrar mot libGDX | client-core (senare editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`; `DrawListPainter` som ritar en ritlista; `TextPainter` och `LabInterface` för text; provscen. Bland testerna: ritprovet och bildjämförelsen |
 | `desktop` | ja | Programmets start | client-gdx | `FlightLab`: flyglabbet i ett fönster; `Keys`: tangenterna |
@@ -47,7 +48,7 @@ format ← sim ← (ai, från W3) ← session ← client-core ← client-gdx ←
    ↑      ↑                                    ↑
    └── editor-core ────────────────────────────┘
 session ← net ← server
-testkit, kravtool, archtest: bara i tester och bygge
+testkit, kravtool, archtest, lab: bara i tester och bygge
 ```
 
 En pil pekar på det som används. Inget pekar tillbaka.

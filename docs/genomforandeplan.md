@@ -216,7 +216,7 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 - `session`: matchslinga, indatakällor, inspelning och uppspelning med kontrollsummor.
 - `client-core`: enkel följekamera, motorstoft och stjärnbakgrund som partiklar, ritlista.
 - `client-gdx`, `desktop`: världen ritad relativt kameran genom ritkedjan; fönster och helskärm; reglagepanel för avstämningsvärden, som går in i simuleringen som kommandon; mätvärden på skärmen.
-- `testkit`: simuleringsrigg och labbkörare; uppgiften `./gradlew labb`.
+- `lab`: fysiklabbets scener och rapport; uppgiften `./gradlew labb`. (Planen lade först labbköraren i `testkit`; se `docs/adr/0012`.)
 - Loggning genom ett loggbibliotek.
 
 **Gränssnitt som fryses.** Simuleringens steg, indata, händelser och vy; banformatets läsare och versionsbyte; indatakälla och reprishuvud.
