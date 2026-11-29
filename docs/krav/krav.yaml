@@ -161,7 +161,7 @@ krav:
     prio: Bör
     vag: W2
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R02.16
     text: "Ett övningsuppdrag ska lära ut rotation, gas, broms, svävning, bana runt en planet och slunga, ett moment i taget."
     prio: Ska
@@ -905,13 +905,13 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R08.03
     text: "När skeppet är närmare en stor kropps yta än tre ytradier, eller dragningen från den överstiger ett tröskelvärde, ska kameran zooma ut så att både skeppet och kroppen syns."
     prio: Ska
     vag: W2
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R08.04
     text: "När ett fiendeskepp som är minst fem gånger längre än det egna är inom stridsavstånd ska kameran zooma ut så att hela det skeppet syns."
     prio: Ska
@@ -923,13 +923,13 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Fysix
-    status: planerad
+    status: klar
   - id: FX_R08.06
     text: "Kameran ska zooma ut med ökande fart."
     prio: Bör
     vag: W2
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R08.07
     text: "Varje bana ska ange minsta och största zoom. Kan en kropp inte rymmas inom minsta zoom ska kameran visa så mycket som går och radarn resten."
     prio: Ska
@@ -941,19 +941,19 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R08.09
     text: "Gränserna för när ett föremål börjar och slutar räknas ska skilja minst 20 %, så att kameran inte pendlar. Ett test ska visa att zoomen inte byter riktning mer än en gång när skeppet ligger still på en gräns."
     prio: Ska
     vag: W2
     ursprung: Fysix
-    status: planerad
+    status: klar
   - id: FX_R08.10
     text: "När det egna skeppet är mindre än 12 bildpunkter på skärmen ska en ring med riktningspil ritas runt det. Skeppet ska aldrig ritas mindre än 6 bildpunkter."
     prio: Ska
     vag: W2
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R08.11
     text: "Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan."
     prio: Ska
@@ -2045,13 +2045,13 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R16.03
     text: "Banprognosen ska kunna visas som en linje framför skeppet. Regeluppsättningen ska avgöra om den är tillåten; den ska vara på som förval i Modern och av i Klassisk."
     prio: Ska
     vag: W2
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R16.04
     text: "Menyerna ska omfatta huvudmeny (Spela, Editor, Inställningar, Avsluta), val av läge, bana, skepp och utrustning, paus och resultat."
     prio: Ska

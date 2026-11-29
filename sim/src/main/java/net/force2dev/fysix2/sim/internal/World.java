@@ -503,6 +503,12 @@ public final class World implements Simulation {
     return level.walls();
   }
 
+  private double pullFrom(int body, double x, double y) {
+    double dx = bodies.x[body] - x;
+    double dy = bodies.y[body] - y;
+    return Bodies.pull(bodies.defs[body], StrictMath.sqrt(dx * dx + dy * dy));
+  }
+
   private double escapeSpeedAt(double x, double y) {
     return bodies.escapeSpeedAt(x, y);
   }
@@ -630,6 +636,11 @@ public final class World implements Simulation {
     @Override
     public Vec2 gravityAt(double x, double y) {
       return World.this.gravityAt(x, y);
+    }
+
+    @Override
+    public double pullFrom(int body, double x, double y) {
+      return World.this.pullFrom(body, x, y);
     }
 
     @Override

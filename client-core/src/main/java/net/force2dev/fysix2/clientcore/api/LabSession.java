@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
+import net.force2dev.fysix2.clientcore.internal.AutoZoom;
 import net.force2dev.fysix2.clientcore.internal.Camera;
 import net.force2dev.fysix2.clientcore.internal.CameraState;
 import net.force2dev.fysix2.clientcore.internal.ClientTuning;
@@ -25,6 +26,8 @@ import net.force2dev.fysix2.session.api.Recorder;
 import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.session.api.ReplayHeader;
 import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.PredictedPath;
+import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.WorldView;
 
@@ -98,8 +101,11 @@ public final class LabSession {
   /** How fast the zoom keys change the zoom: a doubling or halving in this many seconds. */
   private static final double ZOOM_DOUBLING_SECONDS = 0.6;
 
-  private static final double MIN_ZOOM = 0.05;
-  private static final double MAX_ZOOM = 16.0;
+  private static final double MIN_ZOOM = 0.25;
+  private static final double MAX_ZOOM = 8.0;
+
+  /** How many points the predicted path is drawn with. */
+  private static final int PATH_POINTS = 60;
 
   private final Environment environment;
   private final Controls controls = new Controls();
@@ -114,6 +120,10 @@ public final class LabSession {
   private Match match;
   private Recorder recorder;
   private Particles particles;
+  private AutoZoom autoZoom;
+  private double viewHalfHeight;
+  private double aspect = 16.0 / 9.0;
+  private boolean aid = true;
   private boolean panelOpen;
 
   /** What is shown instead of the lab when it cannot run; empty while it runs. */
@@ -214,6 +224,8 @@ public final class LabSession {
       }
     }
     particles = new Particles(MAX_PARTICLES, 1L);
+    autoZoom = new AutoZoom();
+    viewHalfHeight = autoZoom.update(match.view(), match.view().ship(0), clientTuning, aspect, 0);
   }
 
   /**
@@ -238,6 +250,7 @@ public final class LabSession {
     // carried out later.
     boolean restart = now.takePress(Control.RESTART);
     boolean toggle = now.takePress(Control.PANEL_TOGGLE);
+    boolean aidToggle = now.takePress(Control.AID_TOGGLE);
     boolean up = now.takePress(Control.PANEL_UP);
     boolean down = now.takePress(Control.PANEL_DOWN);
     boolean less = now.takePress(Control.PANEL_LESS);
@@ -262,6 +275,9 @@ public final class LabSession {
       if (toggle) {
         panelOpen = !panelOpen;
       }
+      if (aidToggle) {
+        aid = !aid;
+      }
       if (panelOpen) {
         if (up) {
           panel.up();
@@ -285,6 +301,8 @@ public final class LabSession {
       }
       particles.emitExhaust(match.view().ship(0), seconds, clientTuning);
       particles.update(match.view(), seconds, clientTuning);
+      viewHalfHeight =
+          autoZoom.update(match.view(), match.view().ship(0), clientTuning, aspect, seconds);
       sinceLogged += seconds;
       if (sinceLogged >= LOG_INTERVAL) {
         sinceLogged = 0;
@@ -409,16 +427,36 @@ public final class LabSession {
     if (stopped()) {
       return new DrawList();
     }
+    aspect = (double) screenWidth / screenHeight;
+    ShipState flown = match.view().ship(0);
     CameraState camera =
         Camera.follow(
-            match.view().ship(0),
+            flown,
             match.alpha(),
-            clientTuning,
+            viewHalfHeight,
+            clientTuning.cameraZoom(),
             match.view(),
             screenWidth,
             screenHeight);
+    SceneBuilder.Aid shown = SceneBuilder.Aid.NONE;
+    if (aid) {
+      // A landed ship is going nowhere: there is no path to show.
+      PredictedPath path =
+          flown.landed()
+              ? null
+              : match
+                  .view()
+                  .predictPath(
+                      flown.x(),
+                      flown.y(),
+                      flown.velocityX(),
+                      flown.velocityY(),
+                      clientTuning.assistPathSeconds(),
+                      PATH_POINTS);
+      shown = new SceneBuilder.Aid(true, path);
+    }
     return SceneBuilder.build(
-        match.view(), match.alpha(), camera, particles, ship, screenWidth, screenHeight);
+        match.view(), match.alpha(), camera, particles, ship, screenWidth, screenHeight, shown);
   }
 
   /**

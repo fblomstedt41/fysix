@@ -8,6 +8,10 @@ public enum Control {
   TURN_RIGHT,
   /** Run the engine. */
   THRUST,
+  /** Turn the nose against the direction of travel, for braking; acts while held (FX_R02.15). */
+  RETRO,
+  /** Show or hide the flight aid: the predicted path and the arrows for speed and gravity. */
+  AID_TOGGLE,
   /** Show or hide the developer panel. */
   PANEL_TOGGLE,
   /** Select the previous tuning value. */

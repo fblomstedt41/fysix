@@ -86,11 +86,13 @@ public final class Camera {
   }
 
   /**
-   * Follows a ship with the zoom of the tuning values, stopping at the edges of the world.
+   * Follows a ship, showing a given amount of the world, stopping at the edges of the world.
    *
    * @param ship the ship to follow
    * @param alpha how far real time has come into the next step, 0 to 1
-   * @param tuning the client's tuning values
+   * @param viewHalfHeight the distance from the middle of the screen to its top edge, in world
+   *     units, as the automatic zoom chose it
+   * @param playerZoom the player's own zoom on top of that: 2 shows half as much twice as large
    * @param view the world, for its size
    * @param screenWidth width of the screen in pixels
    * @param screenHeight height of the screen in pixels
@@ -99,11 +101,13 @@ public final class Camera {
   public static CameraState follow(
       ShipState ship,
       double alpha,
-      ClientTuning tuning,
+      double viewHalfHeight,
+      double playerZoom,
       WorldView view,
       int screenWidth,
       int screenHeight) {
-    CameraState centred = follow(ship, alpha, pixelsPerUnit(tuning.cameraZoom(), screenHeight));
-    return withinWorld(centred, screenWidth, screenHeight, view.width(), view.height());
+    double zoom = screenHeight / 2.0 / viewHalfHeight * playerZoom;
+    return withinWorld(
+        follow(ship, alpha, zoom), screenWidth, screenHeight, view.width(), view.height());
   }
 }

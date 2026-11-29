@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import net.force2dev.fysix2.session.api.InputSource;
 import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -13,6 +14,9 @@ import net.force2dev.fysix2.sim.api.WorldView;
  * once per press, however long the key is held (FX_R02.14).
  */
 public final class Controls implements InputSource {
+
+  /** Below this speed there is no direction of travel to turn against. */
+  private static final double SLOWEST_RETRO = 1.0;
 
   private final Set<Control> held = EnumSet.noneOf(Control.class);
   private final Set<Control> pressed = EnumSet.noneOf(Control.class);
@@ -57,10 +61,21 @@ public final class Controls implements InputSource {
     return pressed.remove(control);
   }
 
-  /** The flying controls as the simulation wants them. Left and right together cancel out. */
+  /**
+   * The flying controls as the simulation wants them. Left and right together cancel out. Holding
+   * the retro control points the ship against its direction of travel in the world, unless a turn
+   * key is held (FX_R02.15).
+   */
   @Override
   public PlayerInput inputFor(long tick, WorldView view) {
     float turn = (isHeld(Control.TURN_RIGHT) ? 1f : 0f) - (isHeld(Control.TURN_LEFT) ? 1f : 0f);
-    return new PlayerInput(turn, isHeld(Control.THRUST) ? 1f : 0f, 0, Float.NaN);
+    float aim = Float.NaN;
+    if (isHeld(Control.RETRO) && view != null && turn == 0f) {
+      ShipState ship = view.ship(0);
+      if (ship.speed() > SLOWEST_RETRO) {
+        aim = (float) Math.atan2(-ship.velocityY(), -ship.velocityX());
+      }
+    }
+    return new PlayerInput(turn, isHeld(Control.THRUST) ? 1f : 0f, 0, aim);
   }
 }

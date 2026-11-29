@@ -41,6 +41,14 @@ final class ClientFixtures {
     v.put("landing.maxSpeed", 60.0);
     v.put("landing.maxTilt", 20.0);
     v.put("camera.zoom", 1.0);
+    v.put("camera.baseView", 240.0);
+    v.put("camera.openView", 480.0);
+    v.put("camera.maxView", 2400.0);
+    v.put("camera.speedSeconds", 0.5);
+    v.put("camera.gravityThreshold", 25.0);
+    v.put("camera.zoomOutTime", 0.5);
+    v.put("camera.zoomInTime", 2.0);
+    v.put("assist.pathSeconds", 6.0);
     v.put("exhaust.rate", 240.0);
     v.put("exhaust.speed", 220.0);
     v.put("exhaust.spread", 12.0);

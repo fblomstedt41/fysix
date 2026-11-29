@@ -165,16 +165,16 @@ class FlightLabRenderTest {
 
   @Test
   void aPlanetHidesTheStarsBehindIt() {
-    // Zoomed out the home planet is a disc about 150 pixels across. Inside it, away from its edge,
-    // nothing may be lighter than its own tint: a star seen through the tint is warm white, not
-    // bluish, so everything light is counted.
+    // Zoomed out, the home planet is a disc about 100 pixels across in the left half of the
+    // image. Inside it, away from its edge, nothing may be lighter than its own tint: a star seen
+    // through the tint is warm white, not bluish, so everything light is counted.
     BufferedImage wide = rendered("lab-wide.png");
-    int[] centre = planetCentre(wide);
+    int[] centre = planetCentre(wide, 640);
     int light = 0;
     int tinted = 0;
-    for (int y = centre[1] - 60; y <= centre[1] + 60; y++) {
-      for (int x = centre[0] - 60; x <= centre[0] + 60; x++) {
-        if (Math.hypot(x - centre[0], y - centre[1]) <= 60) {
+    for (int y = centre[1] - 40; y <= centre[1] + 40; y++) {
+      for (int x = centre[0] - 40; x <= centre[0] + 40; x++) {
+        if (Math.hypot(x - centre[0], y - centre[1]) <= 40) {
           int argb = wide.getRGB(x, y);
           light += red(argb) + green(argb) + blue(argb) > 150 ? 1 : 0;
           tinted += red(argb) >= 25 ? 1 : 0;
@@ -182,7 +182,7 @@ class FlightLabRenderTest {
       }
     }
     assertEquals(0, light, "light pixels inside the planet at " + centre[0] + ", " + centre[1]);
-    assertTrue(tinted > 10_000, "the disc is tinted all over: " + tinted);
+    assertTrue(tinted > 4500, "the disc is tinted all over: " + tinted);
   }
 
   /** The smallest box around every ship-coloured pixel: left, top, right, bottom. */
@@ -209,24 +209,37 @@ class FlightLabRenderTest {
     int[] ship = shipBox(start);
     int length = ship[3] - ship[1] + 1;
     int width = ship[2] - ship[0] + 1;
-    // The ship is 12 e long and stands nose up at zoom 1: taller than wide, and whole.
-    assertTrue(length >= 12 && length <= 18, "ship height in pixels: " + length);
-    assertTrue(width >= 8 && width < length, "ship width in pixels: " + width);
+    // With the whole planet in view the ship is too small to read, so it has a ring 20 pixels
+    // across around it and an arrow 9 pixels long out of the ring's top, the way the nose points.
+    assertTrue(length >= 27 && length <= 33, "ring and arrow, height in pixels: " + length);
+    assertTrue(width >= 19 && width <= 24, "ring, width in pixels: " + width);
     assertTrue(
         Math.abs((ship[0] + ship[2]) / 2 - 640) <= 2, "it stands in the middle of the screen");
-    // Under it is the planet: below the bright line of its edge it is tinted, with nothing light
-    // for 100 pixels down.
+    // Under it is the planet. Beside the gravity arrow, which points down into it from the ship,
+    // the planet is tinted and holds nothing light.
     int light = 0;
     int tinted = 0;
-    for (int y = ship[3] + 16; y < ship[3] + 116; y++) {
-      for (int x = 590; x < 690; x++) {
+    for (int y = ship[3] + 60; y < ship[3] + 160; y++) {
+      for (int x = 660; x < 740; x++) {
         int argb = start.getRGB(x, y);
         light += red(argb) + green(argb) + blue(argb) > 150 ? 1 : 0;
         tinted += red(argb) >= 25 ? 1 : 0;
       }
     }
-    assertEquals(0, light, "light pixels in the planet under the ship");
-    assertTrue(tinted > 9000, "the planet under the ship: " + tinted + " tinted pixels of 10000");
+    assertEquals(0, light, "light pixels in the planet beside the arrow");
+    assertTrue(tinted > 7200, "the planet under the ship: " + tinted + " tinted pixels of 8000");
+    // The gravity arrow itself: the body's own colour, straight down from the ship.
+    int arrow = 0;
+    for (int y = ship[3] + 8; y < ship[3] + 40; y++) {
+      boolean onRow = false;
+      for (int x = 637; x <= 642; x++) {
+        int argb = start.getRGB(x, y);
+        // Drawn at part strength over the planet's tint: clearly lighter than the tint, and warm.
+        onRow |= red(argb) > 100 && green(argb) > 75 && blue(argb) < green(argb);
+      }
+      arrow += onRow ? 1 : 0;
+    }
+    assertTrue(arrow >= 15, "the gravity arrow points down into the planet: " + arrow + " pixels");
     // The measurement lines and the key help are there, the help lying over the planet.
     assertTrue(bright(start, 0, 0, 340, 90) > 600, "measurement lines");
     assertTrue(count(start, FlightLabRenderTest::isLit, 0, 680, 640, 710) > 300, "key help");
@@ -255,13 +268,16 @@ class FlightLabRenderTest {
     assertTrue(count(liftoff, FlightLabRenderTest::isEmber, 0, ship[3], 1280, 720) >= 20);
   }
 
-  /** The middle of the planet's tinted disc: the mean place of its dim, warm pixels. */
-  private static int[] planetCentre(BufferedImage image) {
+  /**
+   * The middle of the tinted disc of the planet that lies left of a given column: the mean place of
+   * its dim, warm pixels.
+   */
+  private static int[] planetCentre(BufferedImage image, int leftOf) {
     long sumX = 0;
     long sumY = 0;
     int n = 0;
     for (int y = 0; y < image.getHeight(); y++) {
-      for (int x = 0; x < image.getWidth(); x++) {
+      for (int x = 0; x < leftOf; x++) {
         int argb = image.getRGB(x, y);
         // The tint: about a fifth of the body colour (204, 158, 89), clearly lighter than the faint
         // ring that marks the reach of the planet's pull.

@@ -8,7 +8,6 @@ import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.internal.Camera;
 import net.force2dev.fysix2.clientcore.internal.CameraState;
-import net.force2dev.fysix2.clientcore.internal.ClientTuning;
 import net.force2dev.fysix2.clientcore.internal.Particles;
 import net.force2dev.fysix2.clientcore.internal.SceneBuilder;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -32,7 +31,7 @@ class CameraAndSceneTest {
     Simulation sim = ClientFixtures.simulation();
     for (double[] velocity : new double[][] {{0, 0}, {400, 0}, {0, -1500}, {-900, 1200}}) {
       ShipState ship = new ShipState(50_000, 50_000, velocity[0], velocity[1], 0, 0, 0, 6);
-      CameraState camera = Camera.follow(ship, 0, ClientFixtures.clientTuning(), sim.view(), W, H);
+      CameraState camera = Camera.follow(ship, 0, 360.0, 1.0, sim.view(), W, H);
       assertEquals(640f, camera.screenX(ship.x(), W), 0f);
       assertEquals(360f, camera.screenY(ship.y(), H), 0f);
     }
@@ -43,19 +42,18 @@ class CameraAndSceneTest {
   void atTheEdgeOfTheWorldTheViewStopsAndTheShipMovesOutFromTheMiddle() {
     // The world of the fixture is 100 000 wide and high; at zoom 1 the view is 1280 by 720.
     Simulation sim = ClientFixtures.simulation();
-    ClientTuning tuning = ClientFixtures.clientTuning();
     // 300 from the left edge: the edge of the world lies along the left side of the screen.
     ShipState nearLeft = new ShipState(300, 50_000, -200, 0, 0, 0, 0, 6);
-    CameraState stopped = Camera.follow(nearLeft, 0, tuning, sim.view(), W, H);
+    CameraState stopped = Camera.follow(nearLeft, 0, 360.0, 1.0, sim.view(), W, H);
     assertEquals(0f, stopped.screenX(0, W), 0f, "the world's edge is the screen's edge");
     assertEquals(300f, stopped.screenX(nearLeft.x(), W), 0f, "the ship is left of the middle");
     assertEquals(360f, stopped.screenY(nearLeft.y(), H), 0f, "and still in the middle up and down");
     // Going back, the ship is in the middle again as soon as there is room.
     ShipState back = new ShipState(641, 50_000, 200, 0, 0, 0, 0, 6);
-    assertEquals(640f, Camera.follow(back, 0, tuning, sim.view(), W, H).screenX(641, W), 0f);
+    assertEquals(640f, Camera.follow(back, 0, 360.0, 1.0, sim.view(), W, H).screenX(641, W), 0f);
     // The same at the top right corner, on both axes at once.
     ShipState corner = new ShipState(99_900, 99_950, 0, 0, 0, 0, 0, 6);
-    CameraState atCorner = Camera.follow(corner, 0, tuning, sim.view(), W, H);
+    CameraState atCorner = Camera.follow(corner, 0, 360.0, 1.0, sim.view(), W, H);
     assertEquals(1280f, atCorner.screenX(100_000, W), 0f);
     assertEquals(720f, atCorner.screenY(100_000, H), 0f);
     assertEquals(1180f, atCorner.screenX(corner.x(), W), 0f);
@@ -168,11 +166,8 @@ class CameraAndSceneTest {
     particles.emitExhaust(sim.view().ship(0), 0.1, ClientFixtures.clientTuning());
     assertEquals(0.5, Camera.pixelsPerUnit(0.5, 720), 0.0);
     assertEquals(1.0, Camera.pixelsPerUnit(0.5, 1440), 0.0);
-    CameraState normal =
-        Camera.follow(sim.view().ship(0), 0, ClientFixtures.clientTuning(), sim.view(), W, H);
-    CameraState dense =
-        Camera.follow(
-            sim.view().ship(0), 0, ClientFixtures.clientTuning(), sim.view(), 2 * W, 2 * H);
+    CameraState normal = Camera.follow(sim.view().ship(0), 0, 360.0, 1.0, sim.view(), W, H);
+    CameraState dense = Camera.follow(sim.view().ship(0), 0, 360.0, 1.0, sim.view(), 2 * W, 2 * H);
     DrawList one =
         SceneBuilder.build(sim.view(), 0, normal, particles, ClientFixtures.ship(), W, H);
     DrawList two =

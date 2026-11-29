@@ -55,7 +55,7 @@ class ControlsAndPanelTest {
   @Krav("FX_R16.11")
   void thePanelListsEveryTuningValueAndChangesTheSelectedOne() {
     TuningPanel panel = new TuningPanel(ClientFixtures.tuning());
-    assertEquals(22, panel.size());
+    assertEquals(30, panel.size());
     assertEquals("ship.radius", panel.name(0));
     panel.down();
     assertEquals("ship.thrustAccel", panel.name(panel.selected()));
@@ -64,7 +64,7 @@ class ControlsAndPanelTest {
     assertEquals(new TuningPanel.Change("ship.thrustAccel", 200.0), panel.adjust(-1));
     panel.up();
     panel.up();
-    assertEquals(21, panel.selected(), "the selection wraps around");
+    assertEquals(29, panel.selected(), "the selection wraps around");
     panel.down();
     assertEquals(0, panel.selected());
   }
@@ -177,5 +177,32 @@ class ControlsAndPanelTest {
       }
     }
     return matched;
+  }
+
+  @Test
+  @Krav("FX_R02.15")
+  void theRetroControlPointsTheShipAgainstItsDirectionOfTravel() {
+    Simulation sim = ClientFixtures.simulation();
+    // Get the ship moving right, then hold the retro control with the engine off.
+    ClientFixtures.step(sim, 120, new PlayerInput(0f, 1f, 0, Float.NaN));
+    Controls controls = new Controls();
+    controls.set(Control.RETRO, true);
+    PlayerInput input = controls.inputFor(sim.tick(), sim.view());
+    double against = Math.atan2(-sim.view().ship(0).velocityY(), -sim.view().ship(0).velocityX());
+    assertEquals((float) against, input.aimAngle(), 0f);
+    assertEquals(0f, input.thrust(), 0f);
+    // Carried out by the simulation, the nose ends up pointing backward along the motion.
+    for (int i = 0; i < 120; i++) {
+      ClientFixtures.step(sim, 1, controls.inputFor(sim.tick(), sim.view()));
+    }
+    double heading = sim.view().ship(0).heading();
+    double backward = Math.atan2(-sim.view().ship(0).velocityY(), -sim.view().ship(0).velocityX());
+    assertEquals(0.0, Math.IEEEremainder(heading - backward, 2 * Math.PI), 0.02);
+    // A turn key overrides it, and a ship that is not moving has nothing to turn against.
+    controls.set(Control.TURN_LEFT, true);
+    assertFalse(controls.inputFor(sim.tick(), sim.view()).hasAim());
+    controls.set(Control.TURN_LEFT, false);
+    Simulation still = ClientFixtures.simulation();
+    assertFalse(new Controls().inputFor(0, still.view()).hasAim());
   }
 }

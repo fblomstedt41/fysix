@@ -8,8 +8,10 @@ import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -21,11 +23,33 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 public final class SceneBuilder {
 
+  /** The ship is never drawn shorter than this, in pixels on the reference screen (FX_R08.10). */
+  private static final double SMALLEST_SHIP = 6.0;
+
+  /** Below this length a ring with a direction arrow is drawn around the ship (FX_R08.10). */
+  private static final double RING_BELOW = 12.0;
+
+  private static final double RING_RADIUS = 10.0;
+  private static final double RING_ARROW = 9.0;
+
+  /** The arrows of the flight aid: pixels on the reference screen per e/s and per e/s². */
+  private static final double SPEED_ARROW = 0.2;
+
+  private static final double GRAVITY_ARROW = 0.6;
+  private static final double LONGEST_ARROW = 120.0;
+  private static final double ARROW_HEAD = 7.0;
+
   /**
-   * The smallest size the ship is drawn at, in pixels on the reference screen: below it a point of
-   * this size is drawn under the outline.
+   * The flight aid drawn around the ship (FX_R02.15, FX_R16.02, FX_R16.03).
+   *
+   * @param arrows whether to draw the arrows for speed and gravity
+   * @param path the predicted path to draw, or null for none
    */
-  private static final double SHIP_MARKER = 3.0;
+  public record Aid(boolean arrows, PredictedPath path) {
+
+    /** No flight aid. */
+    public static final Aid NONE = new Aid(false, null);
+  }
 
   private SceneBuilder() {}
 
@@ -50,6 +74,31 @@ public final class SceneBuilder {
       ShipDef shipShape,
       int screenWidth,
       int screenHeight) {
+    return build(view, alpha, camera, particles, shipShape, screenWidth, screenHeight, Aid.NONE);
+  }
+
+  /**
+   * Builds the draw list of one frame, with the flight aid.
+   *
+   * @param view the world
+   * @param alpha how far real time has come into the next step, 0 to 1
+   * @param camera where the camera looks; its zoom is in pixels of this screen
+   * @param particles the exhaust particles
+   * @param shipShape the outline of the ship
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @param aid what to draw of the flight aid
+   * @return the shapes in drawing order
+   */
+  public static DrawList build(
+      WorldView view,
+      double alpha,
+      CameraState camera,
+      Particles particles,
+      ShipDef shipShape,
+      int screenWidth,
+      int screenHeight,
+      Aid aid) {
     // Sizes given in pixels are meant for the reference screen and grow with the screen.
     double scale = Camera.screenScale(screenHeight);
     DrawList out = new DrawList((float) Math.max(1.0, scale));
@@ -93,6 +142,10 @@ public final class SceneBuilder {
               1f));
     }
 
+    if (aid.path() != null && !aid.path().points().isEmpty()) {
+      addPath(aid.path(), view.ship(0), ahead, camera, screenWidth, screenHeight, scale, out);
+    }
+
     for (int i = 0; i < particles.count(); i++) {
       double age = particles.ageFraction(i);
       out.add(
@@ -106,19 +159,111 @@ public final class SceneBuilder {
 
     for (int slot = 0; slot < view.shipCount(); slot++) {
       ShipState ship = view.ship(slot);
-      if (ship.radius() * 2 * camera.zoom() < SHIP_MARKER * scale * 2 / 3) {
-        // Zoomed out so far that the outline would vanish: a point keeps the ship findable.
-        out.add(
-            new DrawList.Dot(
-                camera.screenX(ship.x() + ship.velocityX() * ahead, screenWidth),
-                camera.screenY(ship.y() + ship.velocityY() * ahead, screenHeight),
-                (float) (SHIP_MARKER * scale),
-                Palette.SHIP,
-                1f));
+      float x = camera.screenX(ship.x() + ship.velocityX() * ahead, screenWidth);
+      float y = camera.screenY(ship.y() + ship.velocityY() * ahead, screenHeight);
+      if (aid.arrows() && slot == 0) {
+        Vec2 pull = view.gravityAt(ship.x(), ship.y());
+        addArrow(x, y, pull.x(), pull.y(), GRAVITY_ARROW, scale, Palette.BODY, out);
+        addArrow(x, y, ship.velocityX(), ship.velocityY(), SPEED_ARROW, scale, Palette.LIGHT, out);
       }
-      out.add(shipOutline(ship, ahead, camera, shipShape, screenWidth, screenHeight));
+      double length = ship.radius() * 2 * camera.zoom();
+      double heading = ship.heading() + ship.turnRate() * ahead;
+      if (length < RING_BELOW * scale) {
+        // Too small to read: a ring shows where the ship is and an arrow which way it points.
+        float ring = (float) (RING_RADIUS * scale);
+        out.add(new DrawList.Disc(x, y, ring, false, Palette.SHIP, 0.6f));
+        float cos = (float) Math.cos(heading);
+        float sin = (float) Math.sin(heading);
+        float tip = ring + (float) (RING_ARROW * scale);
+        addHeadedLine(
+            x + cos * ring,
+            y + sin * ring,
+            x + cos * tip,
+            y + sin * tip,
+            scale,
+            Palette.SHIP,
+            0.9f,
+            out);
+      }
+      // The outline itself is never drawn shorter than the smallest size.
+      double enlarge = Math.max(1.0, SMALLEST_SHIP * scale / length);
+      out.add(shipOutline(ship, ahead, camera, shipShape, screenWidth, screenHeight, enlarge));
     }
     return out;
+  }
+
+  /** The predicted path: a faint line from the ship, with a mark where it runs into a body. */
+  private static void addPath(
+      PredictedPath path,
+      ShipState ship,
+      double ahead,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double scale,
+      DrawList out) {
+    List<Vec2> points = path.points();
+    float[] xy = new float[(points.size() + 1) * 2];
+    xy[0] = camera.screenX(ship.x() + ship.velocityX() * ahead, screenWidth);
+    xy[1] = camera.screenY(ship.y() + ship.velocityY() * ahead, screenHeight);
+    for (int i = 0; i < points.size(); i++) {
+      xy[(i + 1) * 2] = camera.screenX(points.get(i).x(), screenWidth);
+      xy[(i + 1) * 2 + 1] = camera.screenY(points.get(i).y(), screenHeight);
+    }
+    out.add(new DrawList.Polyline(xy, false, Palette.LIGHT, 0.35f));
+    if (!path.endsOn().isEmpty()) {
+      out.add(
+          new DrawList.Disc(
+              xy[xy.length - 2],
+              xy[xy.length - 1],
+              (float) (5 * scale),
+              false,
+              Palette.EMBER,
+              0.9f));
+    }
+  }
+
+  /** An arrow from a point, as long as a quantity is large, up to a longest length. */
+  private static void addArrow(
+      float x,
+      float y,
+      double quantityX,
+      double quantityY,
+      double pixelsPerUnit,
+      double scale,
+      Palette colour,
+      DrawList out) {
+    double size = Math.hypot(quantityX, quantityY);
+    double length = Math.min(size * pixelsPerUnit, LONGEST_ARROW) * scale;
+    if (length < 2 * scale) {
+      return;
+    }
+    float toX = x + (float) (quantityX / size * length);
+    float toY = y + (float) (quantityY / size * length);
+    addHeadedLine(x, y, toX, toY, scale, colour, 0.7f, out);
+  }
+
+  private static void addHeadedLine(
+      float fromX,
+      float fromY,
+      float toX,
+      float toY,
+      double scale,
+      Palette colour,
+      float strength,
+      DrawList out) {
+    double angle = Math.atan2(toY - fromY, toX - fromX);
+    double head = Math.min(ARROW_HEAD * scale, Math.hypot(toX - fromX, toY - fromY));
+    float leftX = toX - (float) (Math.cos(angle - 0.5) * head);
+    float leftY = toY - (float) (Math.sin(angle - 0.5) * head);
+    float rightX = toX - (float) (Math.cos(angle + 0.5) * head);
+    float rightY = toY - (float) (Math.sin(angle + 0.5) * head);
+    out.add(
+        new DrawList.Polyline(
+            new float[] {fromX, fromY, toX, toY, leftX, leftY, toX, toY, rightX, rightY},
+            false,
+            colour,
+            strength));
   }
 
   private static DrawList.Polyline shipOutline(
@@ -127,7 +272,8 @@ public final class SceneBuilder {
       CameraState camera,
       ShipDef shape,
       int screenWidth,
-      int screenHeight) {
+      int screenHeight,
+      double enlarge) {
     double heading = ship.heading() + ship.turnRate() * ahead;
     double cos = Math.cos(heading);
     double sin = Math.sin(heading);
@@ -137,8 +283,10 @@ public final class SceneBuilder {
     float[] xy = new float[points.size() * 2];
     for (int i = 0; i < points.size(); i++) {
       Point p = points.get(i);
-      xy[i * 2] = camera.screenX(shipX + p.x() * cos - p.y() * sin, screenWidth);
-      xy[i * 2 + 1] = camera.screenY(shipY + p.x() * sin + p.y() * cos, screenHeight);
+      double px = p.x() * enlarge;
+      double py = p.y() * enlarge;
+      xy[i * 2] = camera.screenX(shipX + px * cos - py * sin, screenWidth);
+      xy[i * 2 + 1] = camera.screenY(shipY + px * sin + py * cos, screenHeight);
     }
     return new DrawList.Polyline(xy, true, Palette.SHIP, 1f);
   }

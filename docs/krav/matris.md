@@ -8,7 +8,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 32 | 47 | 1 |
-| W2 | 18 | 3 | 6 | 0 |
+| W2 | 18 | 11 | 16 | 0 |
 | W3 | 59 | 0 | 1 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
@@ -100,23 +100,23 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
 | FX_R02.11 | Ska | pågår | `LandingTest.aSlowUprightTouchdownLandsTheShipAndItStaysWhereItTouched`, `LandingTest.aHardTouchdownBouncesInsteadOfLanding`, `LandingTest.aShipLeaningMoreThanTwentyDegreesFromTheSurfaceDoesNotLand`, `LandingTest.aShipCanLandOnAWallToo`, `LandingTest.aShipUsingItsEngineDoesNotLand` | – |
-| FX_R02.15 | Bör | planerad | – | – |
+| FX_R02.15 | Bör | klar | `ControlsAndPanelTest.theRetroControlPointsTheShipAgainstItsDirectionOfTravel`, `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff` | – |
 | FX_R04.14 | Bör | planerad | – | – |
 | FX_R04.15 | Ska | pågår | `ContactTest.insideABodysRangeTheSoftCapTakesNothingSoAPassageIsNeverBraked`, `ContactTest.closeToABodyTheEngineMayTakeTheShipAsFarAboveTheCapAsTheEscapeSpeedThere`, `ShipControlTest.speedNeverExceedsTheHardCap`, `ShipControlTest.inOpenSpaceTheEngineTakesTheShipToTheSoftCapAndNoFurther`, `ShipControlTest.speedAboveTheSoftCapInOpenSpaceFallsBackWithTheTimeConstant` | – |
 | FX_R04.21 | Ska | klar | `PredictionTest.inEmptySpaceThePathIsAStraightLineOfEvenlySpacedPoints`, `PredictionTest.thePredictedPathIsThePathTheShipThenTakesWithTheEngineOff`, `PredictionTest.aPathThatRunsIntoABodyEndsThereAndNamesIt`, `PredictionTest.aPathNeedsSomeTimeAndAtLeastOnePoint` | – |
 | FX_R04.26 | Ska | klar | `LandingTest.aShipLandedOnAMoonInOrbitRidesAlongForTenMinutesWithoutMovingOnIt` | – |
 | FX_R04.27 | Ska | klar | `LandingTest.aLandedShipStaysUntilTheEngineIsUsedAndThenLifts`, `LandingTest.aShipLandedOnAMoonInOrbitRidesAlongForTenMinutesWithoutMovingOnIt` | – |
 | FX_R04.28 | Ska | pågår | `ContactTest.anObjectSqueezedAgainstAWallIsMovedAlongItToWhereThereIsRoom`, `ContactTest.anObjectWithNowhereToGoIsReportedAsCrushedOnceAndStaysOutOfTheWalls` | – |
-| FX_R08.02 | Ska | planerad | – | – |
-| FX_R08.03 | Ska | planerad | – | – |
-| FX_R08.05 | Ska | planerad | – | – |
-| FX_R08.06 | Bör | planerad | – | – |
-| FX_R08.08 | Ska | planerad | – | – |
-| FX_R08.09 | Ska | planerad | – | – |
-| FX_R08.10 | Ska | planerad | – | – |
+| FX_R08.02 | Ska | pågår | `AutoZoomTest.nearALargeBodyTheWholeBodyAndTheShipAreInView`, `AutoZoomTest.theViewNeverGrowsBeyondTheLargestTheTuningAllows`, `LabSessionTest.theCameraShowsTheWholePlanetWhileTheShipIsNearItAndLessOnceItHasLeft` | – |
+| FX_R08.03 | Ska | klar | `AutoZoomTest.nearALargeBodyTheWholeBodyAndTheShipAreInView`, `AutoZoomTest.aStrongPullMakesABodyCountEvenFromFartherAway`, `LabSessionTest.theCameraShowsTheWholePlanetWhileTheShipIsNearItAndLessOnceItHasLeft` | – |
+| FX_R08.05 | Ska | klar | `AutoZoomTest.closeToAWallTheViewIsTheClosestAndInOpenSpaceItOpensUp` | – |
+| FX_R08.06 | Bör | klar | `AutoZoomTest.theFasterTheShipGoesTheMoreIsShown` | – |
+| FX_R08.08 | Ska | klar | `AutoZoomTest.aZoomOutIsDoneInHalfASecondAndAZoomInInTwoWithoutOvershoot` | – |
+| FX_R08.09 | Ska | klar | `AutoZoomTest.lyingOnALimitTheZoomDoesNotSwingBackAndForth`, `AutoZoomTest.whatMakesABodyCountAndWhatMakesItStopAreAtLeastAFifthApart` | – |
+| FX_R08.10 | Ska | klar | `LabSessionTest.aShipTooSmallToReadGetsARingWithADirectionArrowAndIsNeverDrawnTiny` | – |
 | FX_R09.13 | Ska | planerad | – | – |
-| FX_R16.02 | Ska | planerad | – | – |
-| FX_R16.03 | Ska | planerad | – | – |
+| FX_R16.02 | Ska | klar | `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff` | – |
+| FX_R16.03 | Ska | pågår | `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff` | – |
 
 ## W3
 

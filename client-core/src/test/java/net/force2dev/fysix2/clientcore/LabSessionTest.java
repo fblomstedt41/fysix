@@ -124,7 +124,7 @@ class LabSessionTest {
     rig.lab.controls().set(Control.THRUST, true);
     rig.press(Control.PANEL_TOGGLE);
     int rows = rig.lab.panelNames().size();
-    assertEquals(22, rows, "the sixteen values of the simulation and the six of the client");
+    assertEquals(30, rows, "the sixteen values of the simulation and the fourteen of the client");
     for (int row = 0; row < rows; row++) {
       assertTrue(rig.lab.panelNames().get(row).startsWith("> "), "row " + row + " is selected");
       String before = rig.lab.panelValues().get(row);
@@ -197,7 +197,7 @@ class LabSessionTest {
     rig.frames(1);
     rig.lab.controls().set(Control.ZOOM_OUT, true);
     rig.frames(60 * 30);
-    assertEquals(0.05, rig.shown("camera.zoom"), 1e-9);
+    assertEquals(0.25, rig.shown("camera.zoom"), 1e-9);
   }
 
   private static double shipLength(DrawList list) {
@@ -340,7 +340,7 @@ class LabSessionTest {
         rig.flights.get(1).replay().steps().get(0).commands().isEmpty(),
         "the second flight begins by setting the value that was tuned in the first");
     List<String> values = rig.flights.get(1).tuning();
-    assertEquals(22, values.size());
+    assertEquals(30, values.size());
     assertTrue(values.contains("ship.thrustAccel = 210.0   (startvärde 200.0)"), values.toString());
     assertTrue(values.contains("ship.radius = 6.0"), values.toString());
   }
@@ -460,19 +460,134 @@ class LabSessionTest {
         Replay.checksum(new byte[0]), rig.flights.get(0).replay().header().levelChecksum());
   }
 
+  private static List<DrawList.Shape> shipColoured(DrawList list) {
+    List<DrawList.Shape> found = new ArrayList<>();
+    for (DrawList.Shape shape : list.shapes()) {
+      if (shape.colour() == Palette.SHIP) {
+        found.add(shape);
+      }
+    }
+    return found;
+  }
+
   @Test
-  void zoomedFarOutTheShipIsStillMarkedByAPoint() {
+  @Krav("FX_R08.10")
+  void aShipTooSmallToReadGetsARingWithADirectionArrowAndIsNeverDrawnTiny() {
     Rig rig = shipped();
+    // Standing on the home planet the camera shows the whole planet: the ship is about six pixels.
+    rig.frames(120);
+    List<DrawList.Shape> small = shipColoured(rig.lab.scene(1280, 720));
+    assertEquals(3, small.size(), "a ring, an arrow and the ship: " + small);
+    DrawList.Disc ring = (DrawList.Disc) small.get(0);
+    assertEquals(10f, ring.radius(), 0f);
+    assertFalse(ring.filled());
+    DrawList.Polyline arrow = (DrawList.Polyline) small.get(1);
+    // The ship stands nose up: the arrow starts on the ring straight above the ship and points up.
+    assertEquals(ring.x(), arrow.x(0), 1e-3);
+    assertEquals(ring.y() + 10, arrow.y(0), 1e-3);
+    assertEquals(ring.y() + 19, arrow.y(1), 1e-3);
+    assertTrue(shipLength(rig.lab.scene(1280, 720)) >= 6.0 - 1e-3, "never shorter than six pixels");
+    // Zoomed in by the player until the ship is large enough: no ring.
+    rig.lab.controls().set(Control.ZOOM_IN, true);
+    rig.frames(120);
+    rig.lab.controls().set(Control.ZOOM_IN, false);
+    List<DrawList.Shape> large = shipColoured(rig.lab.scene(1280, 720));
+    assertEquals(1, large.size(), "only the ship: " + large);
+    assertTrue(shipLength(rig.lab.scene(1280, 720)) >= 12.0);
+    // On a screen twice as dense the limits are twice as many pixels.
     rig.lab.controls().set(Control.ZOOM_OUT, true);
-    rig.frames(60 * 10);
-    List<DrawList.Shape> shapes = rig.lab.scene(1280, 720).shapes();
-    DrawList.Shape marker = shapes.get(shapes.size() - 2);
-    assertTrue(marker instanceof DrawList.Dot, marker.toString());
-    assertEquals(Palette.SHIP, marker.colour());
-    assertEquals(3f, ((DrawList.Dot) marker).size(), 0f);
-    // At the start zoom the outline is large enough and no point is added.
-    List<DrawList.Shape> near = shipped().lab.scene(1280, 720).shapes();
-    assertNotEquals(Palette.SHIP, near.get(near.size() - 2).colour());
+    rig.frames(120);
+    rig.lab.controls().set(Control.ZOOM_OUT, false);
+    DrawList.Disc dense = (DrawList.Disc) shipColoured(rig.lab.scene(2560, 1440)).get(0);
+    assertEquals(20f, dense.radius(), 0f);
+  }
+
+  @Test
+  @Krav({"FX_R16.02", "FX_R16.03", "FX_R02.15"})
+  void theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff() {
+    Rig rig = shipped();
+    // Lift off and coast: now there is a speed, a pull and a path.
+    // A short hop: a third of a second of thrust, so that the ship falls back within the six
+    // seconds the path looks ahead.
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(20);
+    rig.lab.controls().set(Control.THRUST, false);
+    rig.frames(10);
+    DrawList with = rig.lab.scene(1280, 720);
+    DrawList.Polyline path = null;
+    int arrows = 0;
+    for (DrawList.Shape shape : with.shapes()) {
+      if (shape instanceof DrawList.Polyline line && !line.closed()) {
+        if (line.size() > 10 && line.colour() == Palette.LIGHT) {
+          path = line;
+        } else if (line.size() == 5
+            && (line.colour() == Palette.LIGHT || line.colour() == Palette.BODY)) {
+          arrows++;
+        }
+      }
+    }
+    assertTrue(path != null, "a predicted path");
+    assertEquals(2, arrows, "one arrow for speed and one for gravity");
+    // The path starts at the ship, in the middle of the screen, and comes back down: the ship
+    // was thrown straight up and will fall on the planet again.
+    assertEquals(640f, path.x(0), 1e-3);
+    assertEquals(360f, path.y(0), 1e-3);
+    assertTrue(path.size() < 61, "it ends early, where it meets the planet: " + path.size());
+    assertTrue(path.y(path.size() - 1) < 360f, "the path ends below the ship");
+    boolean marked = false;
+    for (DrawList.Shape shape : with.shapes()) {
+      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.EMBER) {
+        assertEquals(path.x(path.size() - 1), disc.x(), 1e-3);
+        assertEquals(path.y(path.size() - 1), disc.y(), 1e-3);
+        marked = true;
+      }
+    }
+    assertTrue(marked, "the end of a path that runs into a body is marked");
+    // The arrows: speed points up for a rising ship, gravity down.
+    for (DrawList.Shape shape : with.shapes()) {
+      if (shape instanceof DrawList.Polyline line && !line.closed() && line.size() == 5) {
+        if (line.colour() == Palette.LIGHT) {
+          assertTrue(line.y(1) > line.y(0), "the speed arrow points up");
+        } else if (line.colour() == Palette.BODY) {
+          assertTrue(line.y(1) < line.y(0), "the gravity arrow points down");
+        }
+      }
+    }
+    // Turned off with its key, neither is drawn.
+    rig.press(Control.AID_TOGGLE);
+    for (DrawList.Shape shape : rig.lab.scene(1280, 720).shapes()) {
+      // The ring's own direction arrow, in the ship's colour, is not part of the flight aid.
+      assertFalse(
+          shape instanceof DrawList.Polyline line
+              && !line.closed()
+              && line.size() >= 5
+              && line.colour() != Palette.SHIP,
+          "no path and no arrows: " + shape);
+    }
+    rig.press(Control.AID_TOGGLE);
+    assertTrue(rig.lab.scene(1280, 720).shapes().size() > with.shapes().size() - 80);
+  }
+
+  @Test
+  @Krav({"FX_R08.02", "FX_R08.03"})
+  void theCameraShowsTheWholePlanetWhileTheShipIsNearItAndLessOnceItHasLeft() {
+    Rig rig = shipped();
+    rig.frames(60);
+    // On the surface: the planet's far side, 606 e below the ship, is within the screen.
+    DrawList.Disc planet = firstDisc(rig.lab);
+    assertEquals(300.0 * planet.radius() / 300.0, planet.radius(), 0.0);
+    assertTrue(planet.y() - planet.radius() >= 0, "the whole planet is on screen: " + planet);
+    double near = planet.radius();
+    // Fly straight up and away for eight seconds: beyond three radii the planet no longer counts
+    // and the view closes in, so things are drawn larger.
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(60 * 2);
+    rig.lab.controls().set(Control.THRUST, false);
+    rig.frames(60 * 8);
+    assertTrue(
+        rig.lab.view().ship(0).y() > 4306 + 1300, "the ship has left: " + rig.lab.view().ship(0));
+    DrawList.Disc after = firstDisc(rig.lab);
+    assertTrue(after.radius() > near * 1.1, "drawn larger: " + near + " then " + after.radius());
   }
 
   @Test
@@ -497,7 +612,7 @@ class LabSessionTest {
     assertEquals(240, Replay.read(Files.readString(first)).steps().size());
     List<String> values =
         Files.readAllLines(directory.resolve("flygningar/flygning-20261128-1-varden.txt"));
-    assertEquals(22, values.size());
+    assertEquals(30, values.size());
     assertEquals("ship.radius = 6.0", values.get(0));
     assertEquals(2, log.count("INFO Flygningen sparad i "));
   }

@@ -96,6 +96,16 @@ public interface WorldView {
   Vec2 gravityAt(double x, double y);
 
   /**
+   * The strength of one body's pull at a point right now, before any gravity factor.
+   *
+   * @param body 0 to {@link #bodyCount()} - 1
+   * @param x x of the point
+   * @param y y of the point
+   * @return the pull toward that body, in e/s²; zero outside its range
+   */
+  double pullFrom(int body, double x, double y);
+
+  /**
    * The escape speed at a point right now: the speed an object needs there to leave the pull of
    * every body in range. Zero where no body pulls.
    *
