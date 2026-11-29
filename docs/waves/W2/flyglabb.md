@@ -255,3 +255,150 @@ Jag har inte ändrat något. Inget i den medföljande banan behöver ändras fö
 - Studs mot månen inne i jättens närzon som sätt att mjölka bonusen: läst (beröring av månen förstör inte jättens passage, och vinkeln räknas med tecken), inte kört.
 - Cirkeln i 690 e/s vid fältets kant är räknad; körd har jag 520–660.
 - Slungbonus på en kropp i rörelse. Läst: vinsten läggs på farten i världen, inte mot kroppen. Banan har bonus bara på den stillastående "jätten".
+
+## Kontroll 2026-11-29, commit b2d8862
+
+Granskad commit: `b2d8862`, mot min rapport ovan (commit `1974bc3`). Dator: Apple M1, macOS. Skriven av `flyglabb-domare`. Jag har inte ändrat kod, tester, krav eller datafiler, och inget ovanför detta avsnitt.
+
+**Utfall: 0 Hinder, 1 Brist (B3, ny), 4 nya Noteringar (N14–N17). B1 är åtgärdad. B2 är delvis åtgärdad: det grova felet är borta, en rest finns kvar och står som B3.**
+
+**Grinden kan för min del passeras.** Inget av det som höll vid `1974bc3` har gått sönder, och ingen av resterna kan hända i den medföljande banan (månens väg går som närmast 718 e från en vägg och 950 e från jättens yta). B3 är enligt min klassning något som ska rättas i vågen; om den får vänta till W3:s första commit, när `World` ändå delas, avgör inte jag.
+
+Det beställaren bör veta före provflygningen: en landning på månen i rörelse tar nu längre tid och kräver att piloten håller nosen rätt medan skeppet glider (N16). Hur det känns kan jag inte avgöra.
+
+### Så gjordes kontrollen
+
+| Vad | Hur |
+|---|---|
+| `./gradlew labb` | Kört två gånger; rapport och `matvarden.csv` jämförda |
+| Ändringarna | `git diff 1974bc3..b2d8862 -- sim lab assets` och `docs/adr/0020` lästa; `World.landingPlaceIsTaken`, `rideVelocity`, `landIfTouchingDownSoftly` och `Mover.bounce` lästa i sin helhet; byggarens nya prov i `LandingTest` lästa |
+| Egna körningar | Sju nya program (K1, K2, K2b–K2d, K3, K4) och en hjälpklass utanför repot, körda mot klasserna i `b2d8862` och mot `sim` och `format` i `1974bc3`, som jag byggt för sig utanför repot ur `git archive`. Varje tal "före" nedan är från den körningen, inte avskrivet. W1-programmet Exp8 (fall, gas, glid) kört igen |
+
+Ord som förut: **kört**, **läst**, **räknat**, **antaget**. Allt i tabellerna är kört om inget annat står.
+
+### Labbet och upprepbarheten
+
+| Punkt | Mätt | Väntat | Avvikelse |
+|---|---|---|---|
+| Tillståndssumma, två körningar | `0xa7557bfa3670c6d4` båda gångerna | samma | ingen. `matvarden.csv` skiljer sig bara på stegtiderna |
+| Utfall | 29 av 29 krav, 5 av 5 riktvärden | – | Förut 30 och 4: fartaket i fri rymd är nu riktvärde, som 0020 säger |
+| Passagen "500 e/s": fart vid kanten, sväng | 533,4 e/s, 38,00° | W1: 533,7 e/s, 37,97° | 0,3 e/s, 0,03°. N12 punkt 1 åtgärdad |
+| "Skeppet orört i en minut: krockar" | 0 | 0 (landningen är ingen krock) | ingen. N12 punkt 2 åtgärdad |
+| Tillståndssumman i rapporten | står i kolumnen "Jämförs med"; värdet är 120 (antalet kontrollpunkter), också i CSV | summan som värde | N12 punkt 3 kvar |
+| Stegtid med 200 kroppar | 0,53 / 0,61 ms i snitt; längsta 1,7 / 20,1 ms | – | Andra körningen gick medan mina egna prov körde; talet säger inget om simuleringen |
+
+### B1. Farten längs ytan: åtgärdad
+
+`Mover.bounce` sparar glidfarten mot ytan efter friktionen (`Mover.java` rad 281), och `World.landIfTouchingDownSoftly` landar inte över `landing.maxSlide` (rad 485). Läst och kört:
+
+| Fall (nosen rakt ut från ytan, motorn av) | `1974bc3` | `b2d8862` |
+|---|---|---|
+| Golv i fri rymd, 400 e/s längs, 10 e/s mot | landat i 10,0 e/s, fart 0,0 | krock 10,0; glider vidare i 398,5 e/s, 5,0 e/s ut från golvet; ingen landning på 5 s |
+| Samma, 532 e/s längs (5,3 mot) | landat, 0,0 | krock 5,3; 531,0 e/s vidare |
+| 400 e/s längs, 3,3 mot | landat, 0,0 | 399,5 e/s vidare |
+| 25 e/s längs, 10 mot (glid 23,5 efter friktionen) | landat | studsar; 23,5 e/s vidare |
+| 15 e/s längs, 10 mot | landat | landat |
+| Gränsen: längs 21,49 / 21,51 e/s, mot 10 (glid efter friktionen 19,99 / 20,01, räknat) | båda landar | 21,49 landar, 21,51 studsar |
+| Gränsen vid svag stöt: längs 20,05 / 20,15, mot 0,6 (glid 19,96 / 20,06) | – | 20,05 landar, 20,15 glider vidare |
+| "hemma", glid i 143 e/s | landat efter 0,04 s och 5 e | glider 15,3 s och 1 530 e (fyra femtedelar av varvet runt planeten) och landar när farten sjunkit till 20,1 e/s |
+| "hemma", 94 / 56 / 34 e/s | landat efter 22 / 9 / 5 e | landat efter 346 / 91 / 10 e, alla i 20,1 e/s |
+| Landat på "hemma", explosion 100 e åt sidan (knuff 300) | landat igen i samma steg, fart 0,0 | lossnar i 269,9 e/s längs ytan, alltså över banfarten vid ytan (153 e/s, räknat), lyfter 2 239 e |
+| Samma 50 / 200 / 400 e åt sidan | landat igen, 0,0 | lossnar i 284,9 / 239,9 / 179,9 e/s |
+| Samma med knuff 100 (89,9 e/s) | landat igen, 0,0 | glider; med nosen hållen rakt ut landar det efter 5,4 s och 308 e. Utan styrning landar det inte, eftersom nosen inte längre pekar ut från ytan där skeppet stannar |
+
+Den gratis bromsen är borta, och ett landat skepp går att knuffa i sidled. Ett skepp kan fortfarande tvärstanna från högst 20 e/s längs ytan efter friktionen; före friktionen blir det upp till 29 e/s mot en vägg och 36 e/s mot en kropp vid 60 e/s mot ytan (räknat ur `wall.friction`, `body.friction` och studstalen). Det är vad 0020 beslutat.
+
+### B2. Ett landat skepp och det som når det: delvis åtgärdad
+
+**Skepp landat på en mur, en måne sveper förbi** (det som var B2:s första fall):
+
+| Fall | `1974bc3` | `b2d8862` |
+|---|---|---|
+| Månen 120 e/s, spalt 1 / 3 / 6 / 9 / 11 e (skeppet behöver 12) | 11,00 / 9,00 / 6,00 / 3,00 / 1,00 e in i månen i 111 / 101 / 83 / 59 / 34 steg; ingen händelse; landat kvar | 0,00 e i alla. Skeppet släpper, skjuts längs muren framför månen och lämnar platsen i 117–127 e/s. 38–131 krockar per passage |
+| Spalt 11,9 | 0,10 e i 11 steg | 0,03 e i 12 steg; skeppet släpper och landar igen 13 gånger, flyttas 20,7 e längs muren, landat efteråt |
+| Spalt 12,1 och 20 | ingen beröring | ingen beröring; landat kvar |
+| Månen 400 och 800 e/s, spalt 3 och 9 | 9,00 och 3,00 e | 0,00 e |
+| Månen med dragning 200, spalt 3 och 9 | 9,00 och 3,00 e | 0,00 e |
+| Långsam måne, 15 / 30 / 60 e/s, spalt 9–11,5 | 0,50–3,00 e i 48–469 steg | högst 0,06 e, aldrig två steg i följd; men skeppet släpper och landar igen i nästan varje steg: 56–540 gånger och 748–6 971 krockar per passage (N14) |
+
+Det här fallet är åtgärdat.
+
+**Skepp landat på en måne som bär det förbi en mur** (B2:s andra fall). Skeppet får först landa där friktionen låter det, och muren sätts sedan där den platsen passerar, så att månen själv går med den angivna spalten:
+
+| Månens fart, spalt | `1974bc3`: djupast i muren (steg) | `b2d8862`: djupast i muren (steg) | Landat vid stegets slut medan skeppet var i muren | Landat-händelser |
+|---|---|---|---|---|
+| 120 e/s, spalt 1 / 3 / 6 / 9 / 11 | 11,00 / 9,00 / 6,00 / 3,00 / 1,00 e (420 / 380 / 310 / 219 / 127); mittpunkten inne i muren vid spalt 1–6 | 0,10 / 0,09 / 0,09 / 0,09 / 0,17 e (34 / 32 / 66 / 58 / 63) | ja, i alla dessa steg | 50–81 |
+| 60 e/s, spalt 3 / 9 / 11 | – / 3,00 / 1,00 e (– / 435 / 253) | 0,49 / 0,64 / 0,64 e (241 / 235 / 212) | ja | 213–277 |
+| 30 e/s, spalt 9 / 10 / 11 / 11,5 | 3,00 / 2,00 / 1,00 / 0,50 e (365 / 358 / 346 / 333) | 0,81 / 1,11 / 1,00 / 0,50 e (461 / 538 / 506 / 358), upp till 4,4 s i följd | ja, i varje steg | 358–538, en per steg |
+| 120 e/s, spalt 11,9 / 12,1 / 14 | 0,10 / 0 / 0 | 0,10 / 0 / 0 | – | 40 / 0 / 0 |
+| Mur 0,3 e tjock, 30 e/s, spalt 9 | – | 0,81 e; mittpunkten aldrig i muren | ja | 462 |
+| Piloten gasar mot muren när skeppet är 0,8 e inne i en mur 0,3 e tjock | – | ut ur muren, inte igenom | – | – |
+| Piloten gasar så fort skeppet släpper (120 e/s, spalt 3) | 9,00 e, landat kvar | 0,07 e i ett steg, sedan borta | – | 1 |
+
+Det grova felet är borta: inget skepp har mittpunkten i en vägg, och ingen mur passeras. Men vid långsamma månar och spalter strax under skeppets bredd är djupet detsamma som före rättningen (1,00 mot 1,00 e vid spalt 11, 0,50 mot 0,50 vid 11,5). Se B3.
+
+**Mellan två kroppar:**
+
+| Fall | `1974bc3` | `b2d8862` |
+|---|---|---|
+| Skepp landat på en måne som går 3 / 9 / 11,9 e från en planets yta | 9,00 / 3,00 / 0,10 e in i planeten (137 / 80 / 15 steg) | 0,04 / 0,13 / 0,10 e (8 / 8 / 16 steg); inget `Crushed` |
+| Skepp landat på en planet, en måne går 3 / 9 e över platsen | 9,00 / 3,00 e in i månen (101 / 59 steg), ingen händelse | 0,55 / 0,95 e (11 / 20 steg) och ett `Crushed` vardera; skeppet ligger oskadat på planeten efteråt (N15) |
+| Löst föremål, radie 6, på samma plats | – | 0,55 / 0,95 e och ett `Crushed` vardera: skeppet behandlas nu som allt annat |
+
+**Skrevor:** skepp som landar där en vägg står på en planet, och på ett golv 12 e under en planet, så att det rör både väggen och kroppen: landat i alla steg, inget släpp. Toleransen 10⁻⁹ i `landingPlaceIsTaken` (rad 455) gör att en beröring inte räknas som att platsen är tagen.
+
+### Det som höll vid `1974bc3` håller
+
+| Kontroll | `b2d8862` | `1974bc3` |
+|---|---|---|
+| Start i den medföljande banan | Landat i första steget (0,008 s), en landning i 0,6 e/s, ingen krock. En timme orört: flyttat 0 e, 0 händelser | samma |
+| Fritt fall mot "hemma", nosen upp | 59,4 e/s landar; 65,1 studsar och landar i 19,8 | samma |
+| Lutning | 19,9° landar, 20,1° studsar | samma |
+| 100 korta gastryck på "hemma" | 100 landningar, högsta höjd 0,012 e, slutläge exakt startpunkten | samma |
+| 100 korta gastryck på månen, fyra lägen | 100 landningar i varje, landat igen inom 2 s varje gång, flyttat 0,003–0,005° | samma |
+| Landat, nosen 90°, gas 0,25 s | 46,3 e/s, glider 79,0 e, ligger stilla olandat; nosen upp igen: landat efter 0,23 s | samma |
+| "jätten" | Studs 435 → 130 → 40 e/s, landat efter 39,1 s. Rakt ut lyfter det inte (3·10⁻¹³ e); 60° från rakt ut: ute ur fältet efter 7,0 s | samma |
+| Väggens yta och hörn i fri rymd | landar på ytan i 30 e/s, på hörnet med nosen rakt ut från hörnet (3204,24; 3204,24); studsar annars | samma |
+| Undersidan av en vägg i ett fält (N3) | landar och hänger kvar en minut, dragningen 29,5 och 46,4 e/s² rakt bort | samma; N3 kvar |
+| W1-proven: glid från 60 / 120 e/s (fritt föremål), gas 0,38 / 0,39, studsar | 126,7 / 723,0 e; står / lyfter | samma |
+| Landning i luften | Över 1,75 miljoner landade steg i alla dessa prov: största avstånd till närmaste yta 9·10⁻¹³ e | samma |
+| Läge som låser skeppet | Inget funnet: motorn släpper alltid; ett skepp som ligger olandat landar när nosen vrids rätt | samma |
+
+**Landning på månen i rörelse.** Skeppet står stilla i världen ovanför månen (120 e/s) och nosen hålls rakt ut från månen. Tid från start till första beröring och till landat:
+
+| Läge | 4 e över ytan: beröring → landat (glid längs ytan) | `1974bc3` | 30 e över: beröring → landat (glid) | `1974bc3` |
+|---|---|---|---|---|
+| 0° | 2,00 → 2,43 s (5 e) | 2,43 s | 3,80 → 4,64 s (24 e) | 3,65 s |
+| 45° | 1,54 → 5,10 s (227 e) | 1,93 s | 3,33 → 6,35 s (257 e) | 3,33 s |
+| 90° | 0,28 → 5,68 s (404 e) | 0,28 s | 1,41 → 6,48 s (527 e) | 1,41 s |
+| 135° | 0,38 → 1,22 s (31 e) | 0,38 s | 0,74 → 1,72 s (38 e) | 0,74 s |
+| 180° | 0,03 → 0,44 s (1 e) | 0,44 s | 0,74 → 0,75 s (0 e) | 0,75 s |
+| 225° | 0,43 → 2,43 s (88 e) | 0,44 s | 0,84 → 2,93 s (108 e) | 0,84 s |
+| 270° | 0,34 → 2,73 s (178 e) | 0,34 s | 1,64 → 3,54 s (125 e) | 1,28 s |
+| 315° | 2,02 → 2,03 s (0 e) | 2,03 s | 3,16 → 3,16 s (0 e) | 3,16 s |
+
+Från första beröring till landat tar det nu upp till 5,4 s och 527 e, drygt halva varvet runt månen. Därefter, i alla sexton: landat hela tiden i tio minuter, flyttat mot månen högst 10⁻¹² e, inga händelser, avstånd till mitten 156,000000 e (FX_R04.27 håller).
+
+### Brist
+
+**B3. Ett skepp som släpper taget landar igen i samma steg och sätts tillbaka i muren.**
+*Var:* `World.landIfTouchingDownSoftly`, `World.java` rad 480–516. Efter att `Mover` har flyttat det släppta skeppet ut ur muren landar det på nytt om sista beröringen var mjuk mot månen, och `rideAlong(i)` (rad 516) sätter det på månens yta längs beröringens normal (rad 510), alltså där det satt, inte där `Mover` lämnade det. För en mur sätts det i beröringspunkten (rad 497), före utflyttningen. `landingPlaceIsTaken` (rad 437) prövas först i nästa steg, och då är det samma sak igen.
+*Vad:* Kört, se tabellen ovan: vid en måne i 30 e/s och spalt 10–11 e sitter skeppet landat 1,00–1,11 e inne i muren i 506–538 steg i följd (4,2–4,4 s), med en `Landed` i varje steg. Vid 120 e/s, den medföljande månens fart, högst 0,17 e i 63 steg. Skeppet på muren när månen sveper förbi hamnar på samma sätt högst 0,06 e inne i månen, ett steg i taget.
+*Varför:* FX_R04.19 säger att inget får vara kvar i en vägg efter ett steg, och 0020 säger att skeppet "flyttas sedan som allt annat". För spalter strax under skeppets bredd gör rättningen ingen skillnad för djupet; den lägger bara till en landning per steg. Det går inte igenom en vägg (prövat ned till 0,3 e, också med gas mot muren), och det kan inte hända i den medföljande banan.
+*Minsta rättning:* pröva platsen innan skeppet landar, med samma prov som `landingPlaceIsTaken` på viloplatsen, eller låt inte ett skepp landa i det steg där det släppt taget.
+
+### Noteringar
+
+**N14. Klämning ger händelsestorm.** Kört: ett skepp som skjuts undan av en måne ger 38–6 971 krockar per passage, och skeppet släpper och landar igen upp till 540 gånger. Mätraden skulle visa LANDAT och släppa det i nästan varje steg. Samma slag som N4 och N6. Det spelar roll när krockar ger skada (W3) och när en landning tankar och lagar (FX_R02.12, W5). B3:s rättning tar bort landningarna men inte krockarna.
+
+**N15. `Crushed` mellan två kroppar fast det finns plats.** Kört: skepp eller löst föremål på en planet, en måne går 3 eller 9 e över platsen: 0,55 / 0,95 e inne i en kropp i 11 / 20 steg och ett `Crushed`, och föremålet ligger oskadat på planeten efteråt. FX_R04.28 säger att föremålet ska förstöras bara när det inte finns plats. Det gällde lösa föremål redan vid `1974bc3`; nu gäller det skeppet också, eftersom det flyttas som allt annat. Det har ingen följd i W2 men måste avgöras innan `Crushed` förstör något (W3). Hör ihop med N13 (två kroppar som möts saknar regel).
+
+**N16. Att landa på månen i rörelse är svårare nu.** Kört, se tabellen: från första beröring till landat upp till 5,4 s och 527 e. Utan styrning, med nosen kvar där den pekade vid starten, landar skeppet i 2 av 8 lägen (förut 6 av 8); i de andra ligger det stilla mot månen olandat, med nosen 22–163° från ytans normal, tills piloten vrider nosen rätt. Det följer av B1:s rättning och är rimligt, men hur det känns för den som flyger kan bara provflygningen visa.
+
+**N17. Glid på månen kan ge jättens slungbonus.** Kört: i ett av sexton landningsprov (30 e ovanför, 90°) fick skeppet en bonus på 2,9 e/s från "jätten" medan det gled på månen innan det landade. Regeln är densamma som förut (en beröring av månen förstör inte jättens passage, läst vid `1974bc3`); det nya är att skeppet glider i flera sekunder i stället för att landa direkt. Liten, men en bonus utan slunga.
+
+### Inte kontrollerat
+
+- Fönstret, mätraden (blinkar LANDAT vid N14?) och hur en landning på månen känns.
+- Skepp burna förbi en mur av månar långsammare än 30 e/s: med min uppställning landar skeppet för nära startplatsen för att en mur ska få plats. Läst: inget i koden begränsar djupet till det jag mätt, så djupare än 1,11 e kan inte uteslutas.
+- Flera skepp, och lösa föremål som når ett landat skepp (de krockar inte med skepp förrän W3).

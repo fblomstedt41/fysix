@@ -312,7 +312,7 @@ class FormatsTest {
   }
 
   @Test
-  @Krav({"FX_R11.14", "FX_R01.07"})
+  @Krav({"FX_R18.07", "FX_R01.07"})
   void aTuningFileFromBeforeWaveTwoIsBroughtUpWithTheValuesThatWaveAdded() throws IOException {
     TuningSet old;
     try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v1/tuning.json")) {
@@ -327,12 +327,16 @@ class FormatsTest {
     assertEquals(20.0, old.value("landing.maxSlide"));
     assertEquals(160.0, old.value("camera.baseView"));
     assertEquals(800.0, old.value("blast.frontSpeed"));
-    // The shipped file is of the current version and holds exactly the same names.
+    // The shipped file is of the current version and holds exactly the same names. Its values may
+    // be tuned later; the migration's values are the ones shipped when wave W2 closed.
     try (InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {
       TuningSet shipped = Formats.readTuning(in, "tuning.json");
       assertEquals(2, shipped.formatVersion());
       assertEquals(shipped.values().keySet(), old.values().keySet());
-      assertEquals(shipped.values(), old.values(), "the migration gives the shipped values");
+      // What the old file had is kept as it was there, whatever the shipped file says today.
+      assertEquals(6.0, old.value("ship.radius"));
+      assertEquals(1500.0, old.value("speed.hardCap"));
+      assertEquals(0.6, old.value("exhaust.life"));
     }
   }
 }

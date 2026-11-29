@@ -16,7 +16,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W1 | Simuleringen: gravitation, kroppar i banor, krockar utan tunnling, skeppets styrning, samma förlopp vid samma indata | Testerna i `sim` (`./gradlew quick`) |
 | W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält | Testerna i `format` |
 | W1 | Matchslinga i fast takt och repris som vägrar fel programversion, bana eller data | Testerna i `session` |
-| W1 | Fysiken mätt i nio uppställda scener mot startvärdena i kapitel 21: alla mätningar som rör krav håller (de rör nio krav); avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
+| W1 | Fysiken mätt i nio uppställda scener mot startvärdena i kapitel 21: alla mätningar som rör krav håller; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
 | W1 | Flyglabbets logik utan fönster: kamera, motorstoft, stjärnbakgrund, reglagepanel där varje rad går att ändra, fel som stoppar labbet med filens namn, inspelning av varje flygning | Testerna i `client-core`, mot de medföljande filerna |
 | W1 | Samma logik ritad genom ritkedjan till bilder | Bildtesterna i `client-gdx` (`./gradlew check`) |
 | W1 | Flyglabbet i fönster: flugit av beställaren 2026-11-28 | `docs/waves/W1/grindrapport.md`; hur det kändes är till största delen obesvarat |
@@ -24,7 +24,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W2 | Automatisk zoom, riktningsring, flyghjälp, sandlåda i flyglabbet | Testerna i `client-core`; bildtesterna i `client-gdx` |
 | W2 | Banformat version 2 och avstämningsformat version 2; filer i version 1 läses in och förs över | Testerna i `format` |
 
-W2 i fönster är startat av byggaren och gick utan fel, men ingen har sett det. Hur zoomen, flyghjälpen och sandlådan känns står därför inte i tabellen.
+W2 i fönster är startat av byggaren 2026-11-29 och gick i 14 sekunder utan fel enligt loggen; det avbröts utifrån, så ingen flygning sparades. Ingen har sett det. Hur zoomen, flyghjälpen och sandlådan känns står därför inte i tabellen.
 
 Allt är prövat på macOS med Apple M1. Windows och Linux är inte prövade.
 

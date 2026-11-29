@@ -237,7 +237,7 @@ class LandingTest {
   }
 
   @Test
-  @Krav("FX_R04.27")
+  @Krav("FX_R04.28")
   void aLandedShipLetsGoWhenWhatItRidesOnCarriesItIntoAWall() {
     // The ship rides on the right-hand side of a moon that goes around (6000, 6000). A small wall
     // stands just outside the path of the moon's surface, in the way of the ship: twelve degrees

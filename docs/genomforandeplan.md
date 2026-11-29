@@ -12,7 +12,7 @@ Tre regler bär planen:
 2. **Varje commit är testad.** En krok kör formatkontroll, snabba tester, arkitekturregler och kravkontroll före varje commit, mot exakt det innehåll som committas.
 3. **Det som inte går att mäta avgörs av en människa, och det sägs öppet.** Om spelet är roligt, hur det låter och hur styrningen känns kan inget test avgöra. Varje våg har därför en mänsklig kontroll som beställaren gör och skriver under.
 
-W0 är byggd, granskad och godkänd av beställaren i chatten 2026-11-28; taggen `wave-0` är inte satt. W1 är byggd och granskad och väntar på beställarens provflygning. Läget står i `docs/waves/W0/grindrapport.md` och `docs/waves/W1/grindrapport.md`.
+W0 är byggd, granskad och godkänd av beställaren i chatten 2026-11-28; taggen `wave-0` är inte satt. W1 är provflugen av beställaren och grinden passerad 2026-11-28 på hans besked "bygg klart allt, detta funkar bra!". W2 är byggd och granskad. Läget står i grindrapporterna under `docs/waves/`.
 
 ## 1. Mål och avgränsning
 

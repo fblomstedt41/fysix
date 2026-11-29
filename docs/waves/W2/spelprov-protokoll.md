@@ -24,7 +24,7 @@ Flygningen sparas av sig själv i `fysix2/flygningar` när du trycker R eller Es
 ## 2. Prova det här (fem minuter)
 
 1. **Lyft och landa (1 min).** Du står landad på planeten "hemma". Ge ett kort tryck gas och släpp. Fall tillbaka med nosen ut från planeten och utan gas: du studsar kanske ett par gånger, och sedan sitter skeppet fast tills du gasar igen.
-2. **Fart, broms och kant (1 min).** Lyft och flyg åt vänster med gasen i botten. Farten stannar strax över 450 och sjunker mot 450 när du är ute ur planetens svaga ring: det är fartaket. Håll pil ned så vänder nosen bakåt, och gasa för att bromsa. Fortsätt till banans vänstra kant: bilden ska stanna där, och skeppet går ut från mitten mot kanten.
+2. **Fart, broms och kant (1 min).** Lyft och flyg åt vänster med gasen i botten. Farten stannar strax över 450 och sjunker mot 450 när du är ute ur planetens svaga ring: det är fartaket. Håll pil ned så vänder nosen bakåt, och gasa för att bromsa. Fortsätt till banans vänstra kant: bilden ska stanna där, och skeppet går ut från mitten mot kanten. På vägen, strax nedanför "hemma" till vänster, finns en trång gång mellan två väggar: flyg igenom den och se om kameran går närmare.
 3. **Slunga runt "jätten" (2 min).** Flyg åt höger, förbi de blå blocken, mot den stora planeten. Styr så att linjen framför skeppet går tätt förbi "jätten" och inte in i den. Släpp gasen och låt planeten svänga dig runt, gärna ett halvt varv. När du lämnar den får du en knuff framåt: farten uppe till vänster hoppar upp, med som mest 15 %. Ju längre runt du svängde, desto större knuff; rör du ytan blir det ingen. Hamnar du på "jätten": lägg nosen längs ytan och håll gasen inne, eller tryck R.
 4. **Sandlådan (1 min).** Tryck 1: en grå ring dyker upp framför nosen och följer med dig. Tryck sedan 2: en explosion där knuffar iväg den, och dig själv bakåt, och en våg går genom bilden. Tryck dem efter varandra, inte samtidigt.
 
@@ -75,7 +75,7 @@ De här behöver ingen flygning. Tills du svarar gäller det som står som byggt
 Så läses svaren:
 
 - Planens två frågor är bekräftade bara om svaret på fråga 1 respektive 2 är "ja". Alla andra svar, och uteblivna svar, betyder obekräftat.
-- Banan har ingen trång gång (fynd 2 nedan). Ett "ja" på fråga 1 täcker kameran nära en planet och nära väggar, inte trånga gångar.
+- Banan fick en trång gång (140 e) efter att protokollet skrevs (fynd 2 nedan, rättat i commit b2d8862, `docs/adr/0020`). Ett "ja" på fråga 1 täcker då också kameran i en trång gång.
 - Besked A: "nej, behåll som det är" bekräftar både förvalet och det byggda fartaket som frågan beskriver det. "Ja" betyder att FX_R04.15 byggs om.
 - Besked C, punkt 3, kan inte inträffa i den medföljande banan, så beställaren kan inte ha sett den. Ett "ja" till den ges utan egen kontroll och ska föras in så (`docs/adr/0009`). Punkt 1 är omformulerad från W1 ("zoom 1 betyder 720 enheter på höjden"), eftersom zoomen inte längre är fast; saken är densamma.
 - Frågorna 2–13 från W1 ställs inte om här. FX_R01.01, FX_R01.02, FX_R01.06 och FX_R16.07 står kvar som obekräftade.

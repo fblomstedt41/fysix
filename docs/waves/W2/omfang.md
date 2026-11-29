@@ -40,7 +40,7 @@ Till samma besked hör en precisering av FX_R04.14 som byggaren gjort: **ett ske
 
 Planens mänskliga kontroll för W2: *Känns kameran bra nära planeten och i trånga gångar? Känns en slunga som en vinst?*
 
-Beställarens senaste besked, efter W1, var "bygg klart allt, detta funkar bra!". Byggaren läser det som att vågorna byggs vidare utan att vänta på honom vid varje grind; det är byggarens läsning, inte hans ord. Det som väntar på honom efter W2, frivilligt och när han vill (protokollet `spelprov-protokoll.md`):
+Beställarens senaste besked, efter W1, var "bygg klart allt, detta funkar bra!". Byggaren läser det som att vågorna byggs vidare utan att vänta på honom vid varje grind; det är byggarens läsning, inte hans ord. Det som väntar på hans besked efter W2 (frågorna står i `spelprov-protokoll.md`):
 
 | Vad | Krav |
 |---|---|
@@ -48,7 +48,8 @@ Beställarens senaste besked, efter W1, var "bygg klart allt, detta funkar bra!"
 | Känns en slunga som en vinst | FX_R04.14 (visat av test; känslan obekräftad) |
 | Följdfrågan till svar B om fartaket: ska gasen i fri rymd också kunna ta skeppet över 450 en stund | FX_R04.15 |
 | Blev kameran som han menade: skeppet i mitten, bilden stannar vid banans ytterkant | FX_R08.18 |
-| Preciseringarna: skärmskalan, tangenttryckets fördröjning, klämda föremål, ingen slungbonus efter beröring | kapitel 3, FX_R19.03, FX_R04.18, FX_R04.14 |
+| Preciseringarna: skärmskalan, tangenttryckets fördröjning, klämda föremål, ingen slungbonus efter beröring, landning kräver också låg fart längs ytan (högst 20 e/s) | kapitel 3, FX_R19.03, FX_R04.18, FX_R04.14, FX_R02.11 |
+| Byggarens läsning av "bygg klart allt": att vågorna byggs vidare utan att vänta på honom vid varje grind | arbetssättet |
 | Kvar från W1: styrning, gravitation, spel eller simulator, helskärm | FX_R01.01, FX_R01.02, FX_R01.06, FX_R16.07 |
 
 ## Inte gjort

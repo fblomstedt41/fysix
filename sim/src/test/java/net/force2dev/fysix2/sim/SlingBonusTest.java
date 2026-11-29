@@ -118,16 +118,31 @@ class SlingBonusTest {
   @Test
   @Krav("FX_R04.14")
   void aShipThatTouchesTheBodyDuringThePassageGetsNothing() {
-    // Aimed straight at the giant: it hits the surface, bounces, and leaves without a bonus.
-    Simulation sim = world(0.15, 200);
+    // Aimed 900 e above the giant's centre the ship grazes the surface, bounces, swings on and
+    // leaves the near zone having gone a long way around. Without the rule about touching it
+    // would be given about 43 e/s; with it, nothing.
+    Simulation sim = world(0.15, 900);
     List<SimEvent> events = new ArrayList<>(TestWorlds.run(sim, 180, TestWorlds.thrust()));
-    events.addAll(TestWorlds.run(sim, 120 * 40, PlayerInput.NONE));
+    double farthestAfterTouch = 0;
     boolean hit = false;
+    for (int tick = 0; tick < 120 * 40; tick++) {
+      events.addAll(TestWorlds.run(sim, 1, PlayerInput.NONE));
+      for (SimEvent event : events) {
+        hit |= event instanceof SimEvent.Collided collided && "giant".equals(collided.surfaceId());
+      }
+      if (hit) {
+        ShipState ship = sim.view().ship(0);
+        farthestAfterTouch =
+            Math.max(farthestAfterTouch, Math.hypot(ship.x() - 20_000, ship.y() - 20_000));
+      }
+    }
+    assertTrue(hit, "the ship should have touched the giant");
+    assertTrue(
+        farthestAfterTouch > 1500, "it left the near zone after touching: " + farthestAfterTouch);
     for (SimEvent event : events) {
-      hit |= event instanceof SimEvent.Collided;
       assertTrue(!(event instanceof SimEvent.SlingBonus), "no bonus after touching: " + event);
     }
-    assertTrue(hit, "the ship should have hit the giant");
+    assertTrue(!sim.view().ship(0).landed());
   }
 
   /** What one coasting pass of a giant looked like. */

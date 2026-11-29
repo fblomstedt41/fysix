@@ -769,7 +769,7 @@ class LabSessionTest {
   }
 
   @Test
-  @Krav({"FX_R11.14", "FX_R01.07"})
+  @Krav({"FX_R18.07", "FX_R01.07"})
   void aTuningFileFromTheEndOfWaveOneStillStartsTheLab() throws IOException {
     String old;
     try (var in = LabSessionTest.class.getResourceAsStream("/tuning-v1.json")) {
@@ -806,7 +806,6 @@ class LabSessionTest {
   }
 
   @Test
-  @Krav("FX_R02.11")
   void theReadoutSaysWhenTheShipHasLanded() {
     Rig rig = shipped();
     rig.frames(30);
@@ -828,7 +827,6 @@ class LabSessionTest {
   }
 
   @Test
-  @Krav("FX_R04.14")
   void aSlingshotBonusIsSaidInWordsOnTheScreenForAFewSeconds() {
     Rig rig = new Rig(new Files2().with(LabSession.LEVEL_FILE, slingLevel()));
     assertFalse(rig.lab.stopped(), String.join(" ", rig.lab.failureLines()));

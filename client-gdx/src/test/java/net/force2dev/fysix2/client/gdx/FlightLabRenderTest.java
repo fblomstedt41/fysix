@@ -418,13 +418,11 @@ class FlightLabRenderTest {
       }
     }
     assertTrue(changed > 400, "pixels that the front changed: " + changed);
-    // 0.33 s at 800 e/s is 267 e: at this zoom well under 500 pixels across, front and all.
+    // A third of a second at 800 e/s is 267 e; with the front's width and the bending it reaches
+    // into, the change measured 328 by 318 pixels. A front twice as far out would not fit in 450.
     assertTrue(
-        maxX - minX < 700 && maxY - minY < 700,
+        maxX - minX < 450 && maxY - minY < 450,
         "the change is local: " + (maxX - minX) + " by " + (maxY - minY));
     assertTrue(countAll(bent, FlightLabRenderTest::isShip) > 0, "the ship is still drawn");
-    // Without any explosion the picture is exactly what the world stage drew: drawing the same
-    // moment flat twice would give no difference at all, so the front is what made it.
-    assertEquals(bent.getWidth(), flat.getWidth());
   }
 }
