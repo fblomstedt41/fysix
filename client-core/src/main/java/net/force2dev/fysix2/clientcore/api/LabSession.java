@@ -1,31 +1,25 @@
 package net.force2dev.fysix2.clientcore.api;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import net.force2dev.fysix2.clientcore.internal.AutoZoom;
+import net.force2dev.fysix2.clientcore.internal.Blasts;
 import net.force2dev.fysix2.clientcore.internal.Camera;
 import net.force2dev.fysix2.clientcore.internal.CameraState;
 import net.force2dev.fysix2.clientcore.internal.ClientTuning;
+import net.force2dev.fysix2.clientcore.internal.LabFiles;
 import net.force2dev.fysix2.clientcore.internal.LabHud;
+import net.force2dev.fysix2.clientcore.internal.LabTuning;
 import net.force2dev.fysix2.clientcore.internal.Particles;
+import net.force2dev.fysix2.clientcore.internal.SandboxActions;
 import net.force2dev.fysix2.clientcore.internal.SceneBuilder;
-import net.force2dev.fysix2.clientcore.internal.TuningPanel;
 import net.force2dev.fysix2.format.api.FormatException;
-import net.force2dev.fysix2.format.api.Formats;
-import net.force2dev.fysix2.format.api.LevelDef;
-import net.force2dev.fysix2.format.api.ShipDef;
-import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.session.api.Match;
 import net.force2dev.fysix2.session.api.Recorder;
 import net.force2dev.fysix2.session.api.Replay;
-import net.force2dev.fysix2.session.api.ReplayHeader;
-import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -99,17 +93,6 @@ public final class LabSession {
   /** Seconds between two lines of measurements in the log. */
   private static final double LOG_INTERVAL = 10.0;
 
-  /** How fast the zoom keys change the zoom: a doubling or halving in this many seconds. */
-  private static final double ZOOM_DOUBLING_SECONDS = 0.6;
-
-  private static final double MIN_ZOOM = 0.25;
-  private static final double MAX_ZOOM = 8.0;
-
-  /** The thickness of an explosion's front and how far it bends the image, in reference pixels. */
-  private static final double FRONT_WIDTH = 24.0;
-
-  private static final double FRONT_STRENGTH = 14.0;
-
   /** How long a notice about something that happened stays on the screen. */
   private static final double NOTICE_SECONDS = 4.0;
 
@@ -118,14 +101,10 @@ public final class LabSession {
 
   private final Environment environment;
   private final Controls controls = new Controls();
+  private final Blasts blasts = new Blasts();
 
-  private LevelDef level;
-  private ShipDef ship;
-  private TuningSet startTuning;
-  private TuningSet tuning;
-  private ClientTuning clientTuning;
-  private TuningPanel panel;
-  private ReplayHeader header;
+  private LabFiles files;
+  private LabTuning tuning;
   private Match match;
   private Recorder recorder;
   private Particles particles;
@@ -133,7 +112,6 @@ public final class LabSession {
   private double viewHalfHeight;
   private double aspect = 16.0 / 9.0;
   private boolean aid = true;
-  private final List<Blast> blasts = new ArrayList<>();
   private String notice = "";
   private double noticeLeft;
   private boolean panelOpen;
@@ -164,7 +142,10 @@ public final class LabSession {
   public static LabSession open(Assets assets, Environment environment) {
     LabSession lab = new LabSession(environment);
     try {
-      lab.load(assets);
+      lab.files =
+          LabFiles.read(
+              assets::read, LEVEL_FILE, TUNING_FILE, SHIP_FILE, environment.build(), SEED);
+      lab.tuning = new LabTuning(lab.files.tuning(), environment.logger());
       lab.start();
     } catch (FormatException | IllegalArgumentException e) {
       lab.startFailed = true;
@@ -173,79 +154,23 @@ public final class LabSession {
     return lab;
   }
 
-  private static byte[] required(Assets assets, String path) {
-    byte[] content = assets.read(path);
-    if (content == null) {
-      throw new FormatException(path, "the file is missing");
-    }
-    return content;
-  }
-
-  private void load(Assets assets) {
-    byte[] levelBytes = required(assets, LEVEL_FILE);
-    byte[] tuningBytes = required(assets, TUNING_FILE);
-    byte[] shipBytes = required(assets, SHIP_FILE);
-    level = Formats.readLevel(new ByteArrayInputStream(levelBytes), LEVEL_FILE);
-    startTuning = Formats.readTuning(new ByteArrayInputStream(tuningBytes), TUNING_FILE);
-    ship = Formats.readShip(new ByteArrayInputStream(shipBytes), SHIP_FILE);
-    // Every value in the file must be one the game uses, and every value the game uses must be
-    // there: a misspelt name would otherwise be a dead row in the panel and a missing one a crash.
-    List<String> known = new ArrayList<>(Simulations.tuningNames());
-    known.addAll(ClientTuning.names());
-    for (String name : startTuning.values().keySet()) {
-      if (!known.contains(name)) {
-        throw new FormatException(TUNING_FILE, "values." + name + ": no part of the game uses it");
-      }
-    }
-    for (String name : known) {
-      if (!startTuning.values().containsKey(name)) {
-        throw new FormatException(TUNING_FILE, "values." + name + ": the value is missing");
-      }
-    }
-    for (String name : ClientTuning.names()) {
-      String problem = ClientTuning.problem(name, startTuning.value(name));
-      if (!problem.isEmpty()) {
-        throw new FormatException(TUNING_FILE, "values." + name + ": " + problem);
-      }
-    }
-    ByteArrayOutputStream data = new ByteArrayOutputStream();
-    data.writeBytes(tuningBytes);
-    data.writeBytes(shipBytes);
-    header =
-        new ReplayHeader(
-            environment.build(),
-            Replay.checksum(levelBytes),
-            Replay.checksum(data.toByteArray()),
-            1,
-            SEED);
-    resetTuning();
-  }
-
-  private void resetTuning() {
-    tuning = startTuning;
-    clientTuning = new ClientTuning(tuning);
-    panel = new TuningPanel(tuning);
-  }
-
   /**
    * Starts a flight from the start point with the tuning values as they are now. The simulation is
    * always created from the values in the file, and those the player has changed are sent as
    * commands in the first step, so that the recording alone reproduces the flight.
    */
   private void start() {
-    match = new Match(Simulations.create(level, startTuning, 1, SEED), List.of(controls));
-    recorder = new Recorder(header);
+    match =
+        new Match(Simulations.create(files.level(), files.tuning(), 1, SEED), List.of(controls));
+    recorder = new Recorder(files.header());
     match.addInputListener(recorder);
-    for (String name : Simulations.tuningNames()) {
-      if (tuning.value(name) != startTuning.value(name)) {
-        match.submit(new Command.SetTuning(name, tuning.value(name)));
-      }
-    }
+    tuning.changedForSimulation().forEach(match::submit);
     particles = new Particles(MAX_PARTICLES, 1L);
     blasts.clear();
     notice = "";
     autoZoom = new AutoZoom();
-    viewHalfHeight = autoZoom.update(match.view(), match.view().ship(0), clientTuning, aspect, 0);
+    viewHalfHeight =
+        autoZoom.update(match.view(), match.view().ship(0), tuning.client(), aspect, 0);
   }
 
   /**
@@ -284,7 +209,7 @@ public final class LabSession {
       if (!failure.isEmpty()) {
         if (restart) {
           // Whatever was changed may be what stopped the lab: go back to the values in the file.
-          resetTuning();
+          tuning.reset();
           failure = List.of();
           start();
         }
@@ -302,19 +227,20 @@ public final class LabSession {
       }
       if (panelOpen) {
         if (up) {
-          panel.up();
+          tuning.panel().up();
         }
         if (down) {
-          panel.down();
+          tuning.panel().down();
         }
         if (less) {
-          adjust(-1);
+          tuning.adjust(-1, match::submit);
         }
         if (more) {
-          adjust(1);
+          tuning.adjust(1, match::submit);
         }
       }
-      zoom(now, seconds);
+      int zoom = (now.isHeld(Control.ZOOM_IN) ? 1 : 0) - (now.isHeld(Control.ZOOM_OUT) ? 1 : 0);
+      tuning.zoom(zoom, seconds);
       if (putObject) {
         putObject();
       }
@@ -327,20 +253,15 @@ public final class LabSession {
         double millis = (environment.nanoClock().getAsLong() - before) / 1_000_000.0 / steps;
         stepMillis += (millis - stepMillis) * 0.05;
       }
-      particles.emitExhaust(match.view().ship(0), seconds, clientTuning);
-      particles.update(match.view(), seconds, clientTuning);
-      viewHalfHeight =
-          autoZoom.update(match.view(), match.view().ship(0), clientTuning, aspect, seconds);
-      // The visible front of each explosion travels outward and is gone when it has reached as
-      // far as the explosion did.
-      for (Blast blast : blasts) {
-        blast.age += seconds;
-      }
+      ClientTuning client = tuning.client();
+      particles.emitExhaust(match.view().ship(0), seconds, client);
+      particles.update(match.view(), seconds, client);
+      viewHalfHeight = autoZoom.update(match.view(), match.view().ship(0), client, aspect, seconds);
+      blasts.age(seconds, client.blastFrontSpeed());
       noticeLeft -= seconds;
       if (noticeLeft <= 0) {
         notice = "";
       }
-      blasts.removeIf(blast -> blast.age * clientTuning.blastFrontSpeed() > blast.radius);
       sinceLogged += seconds;
       if (sinceLogged >= LOG_INTERVAL) {
         sinceLogged = 0;
@@ -351,23 +272,9 @@ public final class LabSession {
     }
   }
 
-  /** An explosion whose front is still travelling outward on the screen. */
-  private static final class Blast {
-    final double x;
-    final double y;
-    final double radius;
-    double age;
-
-    Blast(double x, double y, double radius) {
-      this.x = x;
-      this.y = y;
-      this.radius = radius;
-    }
-  }
-
   private void noted(SimEvent event) {
     if (event instanceof SimEvent.Exploded exploded) {
-      blasts.add(new Blast(exploded.x(), exploded.y(), exploded.radius()));
+      blasts.add(exploded);
     } else if (event instanceof SimEvent.SlingBonus bonus) {
       // The push is small beside what the engine gives, so it is said in words when it comes.
       notice = String.format(Locale.ROOT, "SLUNGA  +%.0f e/s  (%s)", bonus.gain(), bonus.bodyId());
@@ -375,87 +282,26 @@ public final class LabSession {
     }
   }
 
-  /** The point the sandbox acts on: a set distance in front of the ship's nose. */
-  private double[] inFront() {
-    ShipState flown = match.view().ship(0);
-    double distance = clientTuning.sandboxDistance();
-    return new double[] {
-      flown.x() + Math.cos(flown.heading()) * distance,
-      flown.y() + Math.sin(flown.heading()) * distance
-    };
-  }
-
   /**
    * Sandbox: puts a loose object in front of the ship, moving as the ship does. Where it cannot be
    * put (in a wall, in a body, or when the world is full) nothing happens but a line in the log.
    */
   private void putObject() {
-    double[] at = inFront();
-    String problem =
-        match.view().placementProblem(at[0], at[1], clientTuning.sandboxObjectRadius());
-    if (!problem.isEmpty() || !(clientTuning.sandboxObjectMass() > 0)) {
+    ClientTuning client = tuning.client();
+    String problem = SandboxActions.objectProblem(match.view(), client);
+    if (!problem.isEmpty() || !(client.sandboxObjectMass() > 0)) {
       environment.logger().log(System.Logger.Level.INFO, "sandlåda: inget föremål: " + problem);
       return;
     }
-    ShipState flown = match.view().ship(0);
-    match.submit(
-        new Command.SpawnFreeBody(
-            at[0],
-            at[1],
-            flown.velocityX(),
-            flown.velocityY(),
-            clientTuning.sandboxObjectRadius(),
-            clientTuning.sandboxObjectMass()));
+    match.submit(SandboxActions.objectInFront(match.view(), client));
   }
 
   /** Sandbox: sets off an explosion in front of the ship. */
   private void setOffBlast() {
-    double[] at = inFront();
-    if (!(clientTuning.blastRadius() > 0)) {
+    if (!(tuning.client().blastRadius() > 0)) {
       return;
     }
-    match.submit(
-        new Command.Explode(at[0], at[1], clientTuning.blastPush(), clientTuning.blastRadius()));
-  }
-
-  private void zoom(Controls now, double seconds) {
-    int direction = (now.isHeld(Control.ZOOM_IN) ? 1 : 0) - (now.isHeld(Control.ZOOM_OUT) ? 1 : 0);
-    if (direction == 0 || seconds <= 0) {
-      return;
-    }
-    double factor = Math.pow(2.0, direction * seconds / ZOOM_DOUBLING_SECONDS);
-    double zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, clientTuning.cameraZoom() * factor));
-    tuning = tuning.with("camera.zoom", zoom);
-    clientTuning.set("camera.zoom", zoom);
-    panel.show("camera.zoom", zoom);
-  }
-
-  /**
-   * Moves the selected value one notch. The change goes to the client, or to the simulation as a
-   * recorded command. A value the simulation would refuse is not sent: the panel stays at the last
-   * value that is allowed.
-   */
-  private void adjust(int direction) {
-    TuningPanel.Change change = panel.adjust(direction);
-    boolean clients = ClientTuning.names().contains(change.name());
-    String problem =
-        clients
-            ? ClientTuning.problem(change.name(), change.value())
-            : Simulations.tuningProblem(change.name(), change.value());
-    if (!problem.isEmpty()) {
-      panel.adjust(-direction);
-      environment.logger().log(System.Logger.Level.INFO, "reglage: " + problem);
-      return;
-    }
-    tuning = tuning.with(change.name(), change.value());
-    if (!clientTuning.set(change.name(), change.value())) {
-      match.submit(new Command.SetTuning(change.name(), change.value()));
-    }
-    environment
-        .logger()
-        .log(
-            System.Logger.Level.INFO,
-            String.format(Locale.ROOT, "reglage: %s = %s", change.name(), change.value()));
+    match.submit(SandboxActions.blastInFront(match.view(), tuning.client()));
   }
 
   private void fail(String heading, String wayOut, RuntimeException e) {
@@ -473,7 +319,7 @@ public final class LabSession {
     }
     Replay replay = recorder.finish(match.stateHash());
     recorder = null;
-    environment.flights().accept(new Flight(replay, tuningLines()));
+    environment.flights().accept(new Flight(replay, tuning.lines()));
   }
 
   /**
@@ -484,19 +330,6 @@ public final class LabSession {
     if (!startFailed && failure.isEmpty()) {
       finishFlight();
     }
-  }
-
-  private List<String> tuningLines() {
-    List<String> lines = new ArrayList<>();
-    for (Map.Entry<String, Double> entry : tuning.values().entrySet()) {
-      double start = startTuning.value(entry.getKey());
-      String line = String.format(Locale.ROOT, "%s = %s", entry.getKey(), entry.getValue());
-      if (start != entry.getValue()) {
-        line += String.format(Locale.ROOT, "   (startvärde %s)", start);
-      }
-      lines.add(line);
-    }
-    return lines;
   }
 
   /**
@@ -551,12 +384,19 @@ public final class LabSession {
                         flown.y(),
                         flown.velocityX(),
                         flown.velocityY(),
-                        clientTuning.assistPathSeconds(),
+                        tuning.client().assistPathSeconds(),
                         PATH_POINTS);
         shown = new SceneBuilder.Aid(true, path);
       }
       return SceneBuilder.build(
-          match.view(), match.alpha(), camera, particles, ship, screenWidth, screenHeight, shown);
+          match.view(),
+          match.alpha(),
+          camera,
+          particles,
+          files.ship(),
+          screenWidth,
+          screenHeight,
+          shown);
 
     } catch (RuntimeException e) {
       // Drawing must not take the program down: the lab stops, as for any other error.
@@ -571,7 +411,7 @@ public final class LabSession {
         match.view().ship(0),
         match.alpha(),
         viewHalfHeight,
-        clientTuning.cameraZoom(),
+        tuning.client().cameraZoom(),
         match.view(),
         screenWidth,
         screenHeight);
@@ -589,23 +429,11 @@ public final class LabSession {
     if (stopped() || blasts.isEmpty()) {
       return List.of();
     }
-    CameraState camera = camera(screenWidth, screenHeight);
-    double scale = Camera.screenScale(screenHeight);
-    List<Ring> rings = new ArrayList<>();
-    for (int i = blasts.size() - 1; i >= 0 && rings.size() < FrameContext.MAX_RINGS; i--) {
-      Blast blast = blasts.get(i);
-      double front = blast.age * clientTuning.blastFrontSpeed();
-      // The front weakens as it travels and is gone where the explosion's reach ends.
-      double left = 1 - front / blast.radius;
-      rings.add(
-          new Ring(
-              camera.screenX(blast.x, screenWidth),
-              camera.screenY(blast.y, screenHeight),
-              (float) (front * camera.zoom()),
-              (float) (FRONT_WIDTH * scale),
-              (float) (FRONT_STRENGTH * left * scale)));
-    }
-    return rings;
+    return blasts.rings(
+        camera(screenWidth, screenHeight),
+        screenWidth,
+        screenHeight,
+        tuning.client().blastFrontSpeed());
   }
 
   /**
@@ -629,7 +457,7 @@ public final class LabSession {
    * @return one line per value; empty when the panel is closed or the lab has stopped
    */
   public List<String> panelNames() {
-    return stopped() || !panelOpen ? List.of() : LabHud.panel(panel);
+    return stopped() || !panelOpen ? List.of() : LabHud.panel(tuning.panel());
   }
 
   /**
@@ -639,7 +467,7 @@ public final class LabSession {
    *     closed or the lab has stopped
    */
   public List<String> panelValues() {
-    return stopped() || !panelOpen ? List.of() : LabHud.panelValues(panel);
+    return stopped() || !panelOpen ? List.of() : LabHud.panelValues(tuning.panel());
   }
 
   /**

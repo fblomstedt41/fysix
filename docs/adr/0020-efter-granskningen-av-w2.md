@@ -67,3 +67,10 @@ Planen fryser dem vid W2-grinden. Båda granskarna som bedömt det säger att fo
 - Tillståndssummans referensvärde är nytt.
 - Panelen har 37 rader; den levererade avstämningsfilen har version 2.
 - Byggaren har lagt till ett villkor i slungbonusen som inte står i FX_R04.14: ett skepp som rör kroppen under passagen får ingen bonus. Det läggs fram för beställaren med de övriga preciseringarna i W2:s grindrapport.
+
+## Genomfört i W3
+
+Delningen blev två commits i stället för en, utan ändrat beteende och med samma tillståndssummor och referensbilder:
+
+- `3ba01aa` delar `World` i skeppen, de fria föremålen, landningen, slungpassagerna, sandlådan, banprognosen, fartgränserna och tillståndssumman. Banprognosen och steget delar nu fartgränserna i `SpeedLimits` i stället för att räkna dem var för sig.
+- Nästa commit delar `LabSession` i filläsningen (`LabFiles`), avstämningsvärdena med panelen och zoomen (`LabTuning`), explosionernas vågfronter (`Blasts`) och sandlådans kommandon (`SandboxActions`), alla i `clientcore.internal`. `LabSession`s publika gränssnitt är oförändrat.
