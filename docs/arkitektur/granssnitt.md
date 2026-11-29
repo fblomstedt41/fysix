@@ -13,7 +13,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `LevelDef`, `WallDef`, `BodyDef`, `OrbitDef`, `FreeBodyDef`, `SpawnDef`, `Point` | format.api | fryst; version 2 sedan W2 | Banformatet. Version 2 lade till kroppens slungbonus; version 1 läses in och förs över (`docs/adr/0019`) |
 | `TuningSet`, `ShipDef` | format.api | fryses vid W1-grinden | Namngivna avstämningsvärden; skeppets form |
 | `Formats`, `LevelChecks`, `FormatException` | format.api | fryses vid W1-grinden | Läsa och skriva; välformadhet; fel med fil och fält |
-| `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 2, avstämning 1, skepp 1 |
+| `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 2, avstämning 2, skepp 1 |
 | `InputSource` | session.api | fryses vid W1-grinden | Lämnar ett `PlayerInput` per steg; människa, senare bot och fjärrspelare |
 | `ReplayHeader` | session.api | fryses vid W1-grinden | Programversion, kontrollsummor för bana och data, antal spelare, frö |
 | `Match` | session.api | utkast till W3 | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma |
@@ -21,10 +21,10 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `LabSession` | clientcore.api | gäller för W1–W2 | Flyglabbet som programmet kör det: `open`, `frame`, `scene`, textrader, `close` |
 | `FrameTimer`, `FlightFiles` | clientcore.api | gäller för W1–W2 | Utjämnad tidmätning med given klocka; sparar varje flygning som inspelning och värdelista |
 | `Control`, `Controls` | clientcore.api | utkast, fryses W3 | Hållna tangenter blir reglage och engångstryck; `Controls` är en `InputSource` |
-| `DrawList`, `Palette` | clientcore.api | utkast, fryses W2 | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
-| `FrameContext`, `Ring` | clientcore.api | utkast, fryses W2 | Bildrutans storlek och vågfronter, högst åtta |
-| `RenderStage` | client-gdx | utkast, fryses W2 | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
-| `RenderPipeline.InterfacePainter` | client-gdx | utkast, fryses W2 | Ritar gränssnittet sist, ovanpå den färdiga bilden |
+| `DrawList`, `Palette` | clientcore.api | utkast, fryses W3 (`docs/adr/0020`) | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
+| `FrameContext`, `Ring` | clientcore.api | utkast, fryses W3 | Bildrutans storlek och vågfronter, högst åtta |
+| `RenderStage` | client-gdx | utkast, fryses W3 | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
+| `RenderPipeline.InterfacePainter` | client-gdx | utkast, fryses W3 | Ritar gränssnittet sist, ovanpå den färdiga bilden |
 
 Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
 

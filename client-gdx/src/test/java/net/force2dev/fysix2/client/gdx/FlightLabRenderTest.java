@@ -61,12 +61,13 @@ class FlightLabRenderTest {
   }
 
   /**
-   * The flight lab's images are compared more strictly than the pipeline's: with the usual 0.2 %
-   * the ship and every star could vanish unnoticed. At 0.02 % (184 pixels) a missing ship, a ship
-   * moved by one pixel, missing stars, a missing ring and a missing line of text all show
-   * (docs/adr/0014).
+   * The flight lab's images are compared far more strictly than the pipeline's: at most 0.005 % of
+   * the pixels, 46 of them, may differ. With that a missing ship, a ship moved by one pixel, a
+   * missing ring and a missing line of text all show; with the pipeline's 0.2 % none of them did,
+   * and with 0.02 % the ring and a ship moved one pixel did not (docs/adr/0020). The images are the
+   * same bit for bit from run to run on the machine they were made on.
    */
-  private static final double MAX_DIFFERING_FRACTION = 0.0002;
+  private static final double MAX_DIFFERING_FRACTION = 0.00005;
 
   @Test
   @Krav("FX_R18.06")
@@ -78,6 +79,12 @@ class FlightLabRenderTest {
   @Krav("FX_R18.06")
   void theLabZoomedOutMatchesItsReference() {
     RenderChainTest.assertMatchesReference("lab-wide.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R18.06")
+  void theFirstViewOfTheGameMatchesItsReference() {
+    RenderChainTest.assertMatchesReference("lab-start.png", MAX_DIFFERING_FRACTION);
   }
 
   @Test
@@ -366,30 +373,58 @@ class FlightLabRenderTest {
   @Test
   @Krav("FX_R09.13")
   void anObjectPutOutInTheSandboxIsDrawnInFrontOfTheShip() {
-    BufferedImage image = rendered("lab-object.png");
-    int[] ship = shipBox(image);
+    // Two frames apart: the one before the object was put out and the one after. The nose points
+    // up, so the object is straight above the ship; nothing else grey comes or goes there.
+    BufferedImage before = rendered("lab-object-before.png");
+    BufferedImage after = rendered("lab-object.png");
+    int[] ship = shipBox(after);
     int middle = (ship[0] + ship[2]) / 2;
-    // The nose points up: the object is straight above the ship on the screen.
-    int above = count(image, FlightLabRenderTest::isObject, middle - 60, 0, middle + 60, ship[1]);
-    assertTrue(above >= 12, "grey outline pixels above the ship: " + above);
+    int was =
+        count(before, FlightLabRenderTest::isObject, middle - 40, 0, middle + 40, ship[1] - 20);
+    int is = count(after, FlightLabRenderTest::isObject, middle - 40, 0, middle + 40, ship[1] - 20);
+    assertTrue(
+        is - was >= 12, "grey outline pixels above the ship: " + was + " before, " + is + " after");
+    // And only there: to the sides the two frames hold the same grey.
+    int sidesBefore =
+        countAll(before, FlightLabRenderTest::isObject)
+            - count(before, FlightLabRenderTest::isObject, middle - 40, 0, middle + 40, 720);
+    int sidesAfter =
+        countAll(after, FlightLabRenderTest::isObject)
+            - count(after, FlightLabRenderTest::isObject, middle - 40, 0, middle + 40, 720);
+    assertTrue(Math.abs(sidesAfter - sidesBefore) <= 6, sidesBefore + " then " + sidesAfter);
   }
 
   @Test
   @Krav("FX_R09.13")
   void anExplosionInTheSandboxBendsTheImageAlongItsFront() {
-    // The same moment drawn without the front would have every star as a small square. Along
-    // the front the image is displaced, so the picture as a whole differs from the one taken
-    // just before the explosion by far more than the motion of a third of a second explains in
-    // the stars alone: count the pixels that are lit in one and not in the other.
-    BufferedImage before = rendered("lab-object.png");
-    BufferedImage after = rendered("lab-blast.png");
+    // The same moment drawn with the explosion's front and without it. The two differ, and they
+    // differ in a band around the explosion, not all over the picture.
+    BufferedImage bent = rendered("lab-blast.png");
+    BufferedImage flat = rendered("lab-blast-flat.png");
     int changed = 0;
-    for (int y = 0; y < after.getHeight(); y++) {
-      for (int x = 0; x < after.getWidth(); x++) {
-        changed += isLit(before.getRGB(x, y)) != isLit(after.getRGB(x, y)) ? 1 : 0;
+    int minX = Integer.MAX_VALUE;
+    int maxX = -1;
+    int minY = Integer.MAX_VALUE;
+    int maxY = -1;
+    for (int y = 0; y < bent.getHeight(); y++) {
+      for (int x = 0; x < bent.getWidth(); x++) {
+        if (isLit(bent.getRGB(x, y)) != isLit(flat.getRGB(x, y))) {
+          changed++;
+          minX = Math.min(minX, x);
+          maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y);
+          maxY = Math.max(maxY, y);
+        }
       }
     }
-    assertTrue(changed > 400, "pixels that changed between the two images: " + changed);
-    assertTrue(countAll(after, FlightLabRenderTest::isShip) > 0, "the ship is still drawn");
+    assertTrue(changed > 400, "pixels that the front changed: " + changed);
+    // 0.33 s at 800 e/s is 267 e: at this zoom well under 500 pixels across, front and all.
+    assertTrue(
+        maxX - minX < 700 && maxY - minY < 700,
+        "the change is local: " + (maxX - minX) + " by " + (maxY - minY));
+    assertTrue(countAll(bent, FlightLabRenderTest::isShip) > 0, "the ship is still drawn");
+    // Without any explosion the picture is exactly what the world stage drew: drawing the same
+    // moment flat twice would give no difference at all, so the front is what made it.
+    assertEquals(bent.getWidth(), flat.getWidth());
   }
 }

@@ -77,6 +77,9 @@ final class Mover {
   /** The fastest the object met a surface during the step, measured across the surface. */
   double touchSpeed;
 
+  /** How fast the object slid along the last surface touched, after friction had its share. */
+  double touchSlide;
+
   /** Where the object was at the last contact. */
   double touchX;
 
@@ -112,6 +115,7 @@ final class Mover {
     touchedBody = NONE;
     touchedWall = false;
     touchSpeed = 0;
+    touchSlide = 0;
     crushedBy = NONE;
     double remaining = SimConstants.TICK_SECONDS;
     double elapsed = 0;
@@ -274,6 +278,7 @@ final class Mover {
     double tangentSpeed = StrictMath.sqrt(tangentX * tangentX + tangentY * tangentY);
     double loss = StrictMath.min(tangentSpeed, friction * (impact + bounceSpeed));
     double keep = tangentSpeed > 0 ? (tangentSpeed - loss) / tangentSpeed : 0;
+    touchSlide = tangentSpeed - loss;
     vx = surfaceVx + tangentX * keep + bounceSpeed * hitNormalX;
     vy = surfaceVy + tangentY * keep + bounceSpeed * hitNormalY;
     if (!resting && impact >= REPORT_SPEED) {

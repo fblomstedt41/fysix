@@ -129,4 +129,125 @@ class SlingBonusTest {
     }
     assertTrue(hit, "the ship should have hit the giant");
   }
+
+  /** What one coasting pass of a giant looked like. */
+  private record Pass(
+      double closest, double entrySpeed, boolean touched, List<SimEvent.SlingBonus> bonuses) {}
+
+  /**
+   * Flies past a giant at (20 000, 20 000) whose pull reaches a given distance: thrusts for a
+   * while, then coasts for a minute.
+   */
+  private static Pass fly(double range, double above, int thrustTicks) {
+    LevelDef level =
+        TestWorlds.level(40_000, 40_000)
+            .body("giant", 20_000, 20_000, 500, 250, range, 0.15)
+            .spawn(14_000, 20_000 + above, 0)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    double closest = Double.POSITIVE_INFINITY;
+    double entrySpeed = Double.NaN;
+    boolean touched = false;
+    List<SimEvent.SlingBonus> bonuses = new ArrayList<>();
+    for (int tick = 0; tick < thrustTicks + 120 * 60; tick++) {
+      PlayerInput input = tick < thrustTicks ? TestWorlds.thrust() : PlayerInput.NONE;
+      for (SimEvent event : TestWorlds.run(sim, 1, input)) {
+        touched |= event instanceof SimEvent.Collided;
+        if (event instanceof SimEvent.SlingBonus bonus) {
+          bonuses.add(bonus);
+        }
+      }
+      ShipState ship = sim.view().ship(0);
+      double distance = Math.hypot(ship.x() - 20_000, ship.y() - 20_000);
+      if (distance < 1500 && Double.isNaN(entrySpeed)) {
+        entrySpeed = ship.speed();
+      }
+      closest = Math.min(closest, distance);
+    }
+    return new Pass(closest, entrySpeed, touched, bonuses);
+  }
+
+  @Test
+  @Krav("FX_R04.14")
+  void theBonusCountsAtMostHalfATurnAroundTheBody() {
+    // These two passes go more than half way around the giant while they are close to it. Both
+    // are counted as exactly half a turn, and get the whole bonus: 15 % of their speed.
+    for (double above : new double[] {1100, 1200}) {
+      Pass pass = fly(4000, above, 150);
+      assertEquals(1, pass.bonuses().size(), "above " + above);
+      SimEvent.SlingBonus bonus = pass.bonuses().get(0);
+      assertEquals(180.0, bonus.sweptDegrees(), 0.0, "above " + above);
+      assertTrue(!pass.touched());
+    }
+    // The gain of a whole bonus is 0.15 of the speed the ship had when it left: about 333 e/s
+    // here. A pass that went 108 degrees around gets 108/180 of 0.15 of its speed.
+    List<SimEvent.SlingBonus> whole = pass(world(0.15, 1100), 150);
+    double speedOfWhole = whole.get(0).gain() / 0.15;
+    assertTrue(speedOfWhole > 320 && speedOfWhole < 345, "speed at leaving: " + speedOfWhole);
+    Pass partial = fly(4000, 1500, 180);
+    SimEvent.SlingBonus part = partial.bonuses().get(0);
+    assertTrue(part.sweptDegrees() > 100 && part.sweptDegrees() < 115, part.toString());
+    double speedOfPart = part.gain() / (0.15 * part.sweptDegrees() / 180.0);
+    assertTrue(speedOfPart > 350 && speedOfPart < 390, "speed at leaving: " + speedOfPart);
+  }
+
+  @Test
+  @Krav("FX_R04.14")
+  void theNearZoneReachesTwoSurfaceRadiiOutFromTheSurface() {
+    // The giant's radius is 500, so its near zone ends 1500 from its centre. A pass gets a bonus
+    // exactly when it came closer than that.
+    int inside = 0;
+    int outside = 0;
+    for (double above = 1500; above <= 3100; above += 100) {
+      Pass pass = fly(4000, above, 210);
+      assertTrue(!pass.touched(), "above " + above);
+      if (pass.closest() < 1500) {
+        assertEquals(1, pass.bonuses().size(), "closest " + pass.closest());
+        inside++;
+      } else {
+        assertEquals(List.of(), pass.bonuses(), "closest " + pass.closest());
+        outside++;
+      }
+    }
+    assertTrue(
+        inside >= 3 && outside >= 3, inside + " inside the zone and " + outside + " outside");
+  }
+
+  @Test
+  @Krav("FX_R04.14")
+  void onlyAShipThatCameInAtHalfTheBodysEscapeSpeedGetsTheBonus() {
+    // With a pull that reaches no farther than 1600 the ship gains almost no speed before the
+    // near zone, so its speed there is the speed it was given. The giant's escape speed from its
+    // surface is then about 430 e/s, and half of that is the limit.
+    double limit = Double.NaN;
+    int slow = 0;
+    int fast = 0;
+    StringBuilder seen = new StringBuilder();
+    for (int thrust = 60; thrust <= 200; thrust += 6) {
+      Pass pass = fly(1600, 1350, thrust);
+      seen.append(
+          String.format(
+              "%d:%.0f/%.0f%s%s ",
+              thrust,
+              pass.entrySpeed(),
+              pass.closest(),
+              pass.touched() ? "T" : "",
+              pass.bonuses().isEmpty() ? "" : "B"));
+      if (pass.touched() || Double.isNaN(pass.entrySpeed())) {
+        continue;
+      }
+      if (pass.bonuses().isEmpty()) {
+        slow++;
+        assertTrue(Double.isNaN(limit) || pass.entrySpeed() < limit, "slower passes get nothing");
+      } else {
+        fast++;
+        if (Double.isNaN(limit)) {
+          limit = pass.entrySpeed();
+        }
+        assertTrue(pass.entrySpeed() >= limit);
+      }
+    }
+    assertTrue(slow >= 2 && fast >= 2, slow + " slow and " + fast + " fast clean passes: " + seen);
+    assertTrue(limit > 190 && limit < 240, "the limit lies near half the escape speed: " + limit);
+  }
 }

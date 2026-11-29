@@ -22,7 +22,7 @@ Tre slag av moduler (se `docs/adr/0007`):
 
 | Modul | libGDX | Ansvar | Beror på | Innehåll i dag |
 |---|---|---|---|---|
-| `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll av att filen är välformad | – | Banformat version 1 (`LevelDef` m.fl.), `TuningSet`, `ShipDef`, `Formats` (läsa och skriva), `LevelChecks`; i `internal` JSON-läsaren och `Migration` |
+| `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll av att filen är välformad | – | Banformat version 2 (`LevelDef` m.fl.), avstämningsformat version 2, `TuningSet`, `ShipDef`, `Formats` (läsa och skriva), `LevelChecks`; i `internal` JSON-läsaren och `Migration` |
 | `sim` | nej | Simuleringen: fysik, regler, händelser; kontroll av att en bana är spelbar | format | `sim.api` (se `granssnitt.md` för vad som fryses). `sim.internal`: gravitation, kroppar i banor, väggar med rutnät, svepta krockar, skepp, fria föremål, tillståndssumma |
 | `session` | nej | Matchslinga, indatakällor, repris; senare telemetri | sim | `Match` (fast takt, högst åtta steg per bildruta), `InputSource`, `Replay` med `ReplayHeader`, `Recorder`, `Playback` |
 | `client-core` | nej | Allt som avgör vad som visas och hur tangenter blir reglage, utan att rita; senare ljudstyrning och menyer | session | `api`: `LabSession` (flyglabbet som programmet kör det), `Controls`, `DrawList`, `Palette`, `FrameContext`, `FrameTimer`, `FlightFiles`. `internal`: kamera, scenbygge, partiklar, stjärnor, reglagepanel, mätvärdestext |

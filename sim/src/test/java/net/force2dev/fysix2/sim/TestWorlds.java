@@ -42,6 +42,7 @@ public final class TestWorlds {
     values.put("speed.softCapTime", 3.0);
     values.put("landing.maxSpeed", 60.0);
     values.put("landing.maxTilt", 20.0);
+    values.put("landing.maxSlide", 20.0);
     return new TuningSet(1, values);
   }
 

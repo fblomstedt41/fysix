@@ -40,6 +40,7 @@ final class ClientFixtures {
     v.put("speed.softCapTime", 3.0);
     v.put("landing.maxSpeed", 60.0);
     v.put("landing.maxTilt", 20.0);
+    v.put("landing.maxSlide", 20.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
     v.put("camera.openView", 480.0);

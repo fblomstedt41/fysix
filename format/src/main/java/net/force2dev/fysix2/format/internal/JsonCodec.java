@@ -99,7 +99,11 @@ public final class JsonCodec {
       JsonNode tree, int version, List<Migration> migrations, String source) {
     for (Migration migration : migrations) {
       if (migration.from() == version) {
-        return migration.apply(tree);
+        try {
+          return migration.apply(tree);
+        } catch (IllegalArgumentException e) {
+          throw new FormatException(source, e.getMessage());
+        }
       }
     }
     throw new FormatException(

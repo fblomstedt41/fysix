@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 1,
+  "formatVersion" : 2,
   "values" : {
     "ship.radius" : 6,
     "ship.thrustAccel" : 200,
@@ -17,11 +17,12 @@
     "speed.softCapTime" : 3,
     "landing.maxSpeed" : 60,
     "landing.maxTilt" : 20,
+    "landing.maxSlide" : 20,
     "camera.zoom" : 1.0,
-    "camera.baseView" : 240,
-    "camera.openView" : 480,
+    "camera.baseView" : 160,
+    "camera.openView" : 300,
     "camera.maxView" : 2400,
-    "camera.speedSeconds" : 0.5,
+    "camera.speedSeconds" : 0.3,
     "camera.gravityThreshold" : 25,
     "camera.zoomOutTime" : 0.5,
     "camera.zoomInTime" : 2.0,

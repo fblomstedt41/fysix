@@ -2,7 +2,7 @@
 
 Ett 2D-spel där man flyger ett skepp med rotation och dragkraft i en värld av planeter, månar och väggar, med gravitationen som huvudmekanik. Skrivet i Java 21 med libGDX. Efterföljare till Fysix från 2007–2010.
 
-Spelet byggs i vågor. **Läget just nu: våg W0 (grunden) är byggd och godkänd av beställaren i chatten 2026-11-28 (se `docs/waves/W0/grindrapport.md`). Våg W1 (flyglabbet: ett skepp, en planet, en slungkropp och en måne) är byggd och granskad och väntar på beställarens provflygning. Ingen människa har ännu flugit skeppet. Det finns inga vapen, motståndare eller menyer.**
+Spelet byggs i vågor. **Läget just nu: våg W0 och W1 är klara; W1 är provflugen av beställaren, som svarade "bygg klart allt, detta funkar bra!". Våg W2 (kamera, landning, fartak, flyghjälp, sandlåda) är byggd och granskad; ingen människa har sett den i rörelse. Det finns inga vapen, motståndare eller menyer.**
 
 ## Det här fungerar
 
@@ -19,8 +19,12 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W1 | Fysiken mätt i nio uppställda scener mot startvärdena i kapitel 21: alla mätningar som rör krav håller (de rör nio krav); avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
 | W1 | Flyglabbets logik utan fönster: kamera, motorstoft, stjärnbakgrund, reglagepanel där varje rad går att ändra, fel som stoppar labbet med filens namn, inspelning av varje flygning | Testerna i `client-core`, mot de medföljande filerna |
 | W1 | Samma logik ritad genom ritkedjan till bilder | Bildtesterna i `client-gdx` (`./gradlew check`) |
+| W1 | Flyglabbet i fönster: flugit av beställaren 2026-11-28 | `docs/waves/W1/grindrapport.md`; hur det kändes är till största delen obesvarat |
+| W2 | Landning, mjukt fartak, banprognos, slungbonus, klämning, sandlådans kommandon | Testerna i `sim`; `./gradlew labb` |
+| W2 | Automatisk zoom, riktningsring, flyghjälp, sandlåda i flyglabbet | Testerna i `client-core`; bildtesterna i `client-gdx` |
+| W2 | Banformat version 2 och avstämningsformat version 2; filer i version 1 läses in och förs över | Testerna i `format` |
 
-Fönsterprogrammet (`./gradlew run`) är startat av byggaren och gick utan fel, men ingen har sett fönstret eller flugit. Det står därför inte i tabellen.
+W2 i fönster är startat av byggaren och gick utan fel, men ingen har sett det. Hur zoomen, flyghjälpen och sandlådan känns står därför inte i tabellen.
 
 Allt är prövat på macOS med Apple M1. Windows och Linux är inte prövade.
 
@@ -29,9 +33,10 @@ Allt är prövat på macOS med Apple M1. Windows och Linux är inte prövade.
 Kräver en Java-installation som Gradle kan starta med (prövat med Java 24); Java 21 för själva bygget hämtas automatiskt om den saknas.
 
 ```
-./gradlew run            starta flyglabbet: pilar svänger och gasar, Z/X zoomar in och ut,
-                         Tab öppnar reglagen (W/S väljer, A/D ändrar), R börjar om,
-                         F helskärm, Esc avslutar. Varje flygning sparas i flygningar/
+./gradlew run            starta flyglabbet: pilar svänger och gasar, pil ned vänder mot farten,
+                         Z/X zoomar, H flyghjälp, 1 ställer ut ett föremål, 2 explosion,
+                         Tab reglagen (W/S väljer, A/D ändrar), R börjar om, F helskärm,
+                         Esc avslutar. Varje flygning sparas i flygningar/
 ./gradlew labb           kör fysiklabbet; rapport och diagram i build/labb/
 ./gradlew quick          det varje commit måste klara: format, snabba tester, arkitektur, krav
 ./gradlew check          quick + långsamma tester + bildtester (kräver vaken skärm)

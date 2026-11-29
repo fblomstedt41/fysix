@@ -29,6 +29,18 @@ class LandingTest {
     return Simulations.create(level, TestWorlds.tuning(), 1);
   }
 
+  /** Steps with the nose held straight out from the first body, as a pilot landing on it would. */
+  private static List<SimEvent> coastNoseOut(Simulation sim, int ticks) {
+    List<SimEvent> events = new ArrayList<>();
+    for (int i = 0; i < ticks; i++) {
+      BodyState body = sim.view().body(0);
+      ShipState ship = sim.view().ship(0);
+      float out = (float) Math.atan2(ship.y() - body.y(), ship.x() - body.x());
+      events.addAll(TestWorlds.run(sim, 1, new PlayerInput(0f, 0f, 0, out)));
+    }
+    return events;
+  }
+
   private static List<SimEvent.Landed> landings(List<SimEvent> events) {
     List<SimEvent.Landed> found = new ArrayList<>();
     for (SimEvent event : events) {
@@ -123,7 +135,11 @@ class LandingTest {
             .spawn(7600 + 156, 6000, 0)
             .build();
     Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
-    List<SimEvent> first = TestWorlds.coast(sim, 120);
+    // For the first seconds the ship slides: the surface passes under it faster than a ship may
+    // land on, and friction speeds it up until it keeps pace. The pilot keeps the nose pointing
+    // out from the moon meanwhile.
+    assertEquals(List.of(), landings(coastNoseOut(sim, 60)), "not landed while it slides");
+    List<SimEvent> first = coastNoseOut(sim, 120 * 20);
     assertEquals(1, landings(first).size(), first.toString());
     assertTrue(landings(first).get(0).speed() < 60, "measured against the moon, not the world");
     BodyState moon = sim.view().body(0);
@@ -174,5 +190,126 @@ class LandingTest {
     TestWorlds.run(sim, 240, TestWorlds.thrust());
     assertFalse(sim.view().ship(0).landed());
     assertEquals(5306.0, sim.view().ship(0).y(), 1e-6);
+  }
+
+  @Test
+  @Krav("FX_R02.11")
+  void aShipSlidingFastAlongASurfaceDoesNotLandUntilFrictionHasSlowedIt() {
+    // A floor above a large body that pulls 73 e/s² there. The ship stands on the floor right
+    // above the body's centre and is thrown along the floor at 300 e/s by an explosion beside it.
+    LevelDef level =
+        TestWorlds.level(40_000, 12_000)
+            .box("floor", 10_000, 6100, 30_000, 6140)
+            .body("below", 20_000, 3000, 3000, 80, 9000)
+            .spawn(20_000, 6146, 90)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 10);
+    assertTrue(sim.view().ship(0).landed(), "landed on the floor to begin with");
+    sim.step(
+        new net.force2dev.fysix2.sim.api.TickInput(
+            sim.tick(),
+            List.of(PlayerInput.NONE),
+            List.of(new net.force2dev.fysix2.sim.api.Command.Explode(19_500, 6146, 600, 1000))),
+        event -> {});
+    ShipState thrown = sim.view().ship(0);
+    assertTrue(thrown.velocityX() > 250, "thrown along the floor: " + thrown);
+    // It is not landed again in the next step, though it touches the floor slowly: it slides.
+    TestWorlds.coast(sim, 30);
+    ShipState sliding = sim.view().ship(0);
+    assertTrue(!sliding.landed(), "still sliding at " + sliding.velocityX());
+    assertTrue(
+        sliding.velocityX() > 100 && sliding.velocityX() < thrown.velocityX(),
+        "from " + thrown.velocityX() + " to " + sliding.velocityX());
+    assertEquals(6146.0, sliding.y(), 1.0, "along the floor, not off it");
+    // Friction slows it, and when it slides no faster than 20 e/s it lands.
+    double speedAtLanding = Double.NaN;
+    for (int tick = 0; tick < 120 * 120 && Double.isNaN(speedAtLanding); tick++) {
+      double before = sim.view().ship(0).velocityX();
+      if (!landings(TestWorlds.coast(sim, 1)).isEmpty()) {
+        speedAtLanding = before;
+      }
+    }
+    assertTrue(
+        speedAtLanding <= 20.5 && speedAtLanding > 5, "slide when it landed: " + speedAtLanding);
+    assertTrue(sim.view().ship(0).landed());
+    assertEquals(0.0, sim.view().ship(0).speed(), 0.0);
+  }
+
+  @Test
+  @Krav("FX_R04.27")
+  void aLandedShipLetsGoWhenWhatItRidesOnCarriesItIntoAWall() {
+    // The ship rides on the right-hand side of a moon that goes around (6000, 6000). A small wall
+    // stands just outside the path of the moon's surface, in the way of the ship: twelve degrees
+    // into the orbit the moon carries the ship straight at it.
+    double period = 2 * Math.PI * 1600 / 120;
+    LevelDef level =
+        TestWorlds.level(12_000, 12_000)
+            .orbiting("moon", 150, 200, 900, 6000, 6000, 1600, period, 0)
+            .box("wall", 7719, 6330, 7760, 6340)
+            .spawn(7600 + 156, 6000, 0)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    // An explosion straight behind the ship gives it the moon's own speed, 120 e/s upward, so
+    // that it settles on the moon's outer side with its nose out.
+    sim.step(
+        new net.force2dev.fysix2.sim.api.TickInput(
+            0,
+            List.of(PlayerInput.NONE),
+            List.of(new net.force2dev.fysix2.sim.api.Command.Explode(7756, 5500, 240, 1000))),
+        event -> {});
+    coastNoseOut(sim, 180);
+    ShipState riding = sim.view().ship(0);
+    assertTrue(riding.landed(), "riding on the moon before it reaches the wall: " + riding);
+    BodyState moon = sim.view().body(0);
+    assertTrue(
+        Math.hypot(riding.x() - 6000, riding.y() - 6000) > 1600 + 140,
+        "on the moon's outer side: " + riding + " " + moon);
+    boolean letGo = false;
+    for (int tick = 0; tick < 120 * 30; tick++) {
+      coastNoseOut(sim, 1);
+      ShipState ship = sim.view().ship(0);
+      letGo |= !ship.landed();
+      boolean inWall =
+          ship.x() > 7719 - 6 + 1e-6
+              && ship.x() < 7760 + 6 - 1e-6
+              && ship.y() > 6330 - 6 + 1e-6
+              && ship.y() < 6340 + 6 - 1e-6;
+      assertTrue(!inWall, "the ship was carried into the wall at tick " + tick + ": " + ship);
+    }
+    assertTrue(letGo, "the ship should have let go of the moon at the wall");
+  }
+
+  @Test
+  @Krav("FX_R04.26")
+  void aMoonThatRunsIntoAShipHitsItAtItsOwnSpeedAndTheShipDoesNotLand() {
+    // A moon without pull, moving at 120 e/s around (6000, 6000). The ship starts outside the
+    // moon's path, 73 degrees ahead of it, drifts slowly inward into the path and turns its nose
+    // the way the moon is going, so that the moon's front meets the ship's tail end on.
+    // Measured against the world the ship hardly moves toward the surface and would land; measured
+    // against the moon's surface it is struck at about 120 e/s and is thrown forward.
+    double period = 2 * Math.PI * 1600 / 120;
+    double ahead = Math.toRadians(73);
+    double startX = 6000 + 1770 * Math.cos(ahead);
+    double startY = 6000 + 1770 * Math.sin(ahead);
+    LevelDef level =
+        TestWorlds.level(12_000, 12_000)
+            .orbiting("moon", 150, 0, 900, 6000, 6000, 1600, period, 0)
+            .spawn(startX, startY, Math.toDegrees(ahead) + 180)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.run(sim, 6, TestWorlds.thrust());
+    float along = (float) (ahead + Math.PI / 2);
+    List<SimEvent> events = new ArrayList<>();
+    for (int tick = 0; tick < 120 * 40 && events.isEmpty(); tick++) {
+      events.addAll(TestWorlds.run(sim, 1, new PlayerInput(0f, 0f, 0, along)));
+    }
+    assertTrue(!events.isEmpty(), "the moon should have reached the ship");
+    assertTrue(events.get(0) instanceof SimEvent.Collided, events.toString());
+    SimEvent.Collided hit = (SimEvent.Collided) events.get(0);
+    assertEquals("moon", hit.surfaceId());
+    assertTrue(hit.impactSpeed() > 90, "struck at the moon's speed: " + hit.impactSpeed());
+    assertTrue(!sim.view().ship(0).landed());
+    assertTrue(sim.view().ship(0).speed() > 120, "thrown ahead of the moon: " + sim.view().ship(0));
   }
 }

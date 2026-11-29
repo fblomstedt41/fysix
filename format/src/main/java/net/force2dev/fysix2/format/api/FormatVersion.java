@@ -16,8 +16,11 @@ public final class FormatVersion {
    */
   public static final int LEVEL = 2;
 
-  /** The tuning format this build writes. */
-  public static final int TUNING = 1;
+  /**
+   * The tuning format this build writes. Version 2 holds the values added in wave W2
+   * (docs/adr/0020).
+   */
+  public static final int TUNING = 2;
 
   /** The ship format this build writes. */
   public static final int SHIP = 1;

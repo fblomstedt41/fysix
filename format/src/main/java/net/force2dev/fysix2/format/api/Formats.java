@@ -6,6 +6,7 @@ import java.util.List;
 import net.force2dev.fysix2.format.internal.JsonCodec;
 import net.force2dev.fysix2.format.internal.LevelV1ToV2;
 import net.force2dev.fysix2.format.internal.Migration;
+import net.force2dev.fysix2.format.internal.TuningV1ToV2;
 
 /**
  * Reads and writes the game's data files.
@@ -17,6 +18,9 @@ import net.force2dev.fysix2.format.internal.Migration;
 public final class Formats {
 
   private static final List<Migration> NO_MIGRATIONS = List.of();
+
+  /** Tuning format 1 to 2: the values that wave W2 added. */
+  private static final List<Migration> TUNING_MIGRATIONS = List.of(new TuningV1ToV2());
 
   /** Level format 1 to 2: every body gets the slingshot bonus it did not have, none. */
   private static final List<Migration> LEVEL_MIGRATIONS = List.of(new LevelV1ToV2());
@@ -37,12 +41,20 @@ public final class Formats {
   }
 
   /**
-   * Writes a level as readable JSON.
+   * Writes a level as readable JSON, in the current version of the level format.
    *
    * @param level the level
    * @param out receives the JSON text
+   * @throws IllegalArgumentException when the level says it is of another version
    */
   public static void writeLevel(LevelDef level, OutputStream out) {
+    if (level.formatVersion() != FormatVersion.LEVEL) {
+      throw new IllegalArgumentException(
+          "a level is written in version "
+              + FormatVersion.LEVEL
+              + ", not "
+              + level.formatVersion());
+    }
     JsonCodec.write(level, out);
   }
 
@@ -55,7 +67,7 @@ public final class Formats {
    * @throws FormatException when the file cannot be used
    */
   public static TuningSet readTuning(InputStream in, String source) {
-    return JsonCodec.read(in, source, TuningSet.class, NO_MIGRATIONS, FormatVersion.TUNING);
+    return JsonCodec.read(in, source, TuningSet.class, TUNING_MIGRATIONS, FormatVersion.TUNING);
   }
 
   /**

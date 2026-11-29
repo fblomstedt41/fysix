@@ -278,4 +278,61 @@ class FormatsTest {
     assertTrue(missing.getMessage().contains("shape"), missing.getMessage());
     assertThrows(FormatException.class, () -> Formats.readShip(text("not json"), "x.json"));
   }
+
+  @Test
+  @Krav("FX_R11.14")
+  void aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields() throws IOException {
+    LevelDef level = read(minimal());
+    LevelDef stale =
+        new LevelDef(
+            1,
+            level.name(),
+            level.width(),
+            level.height(),
+            level.walls(),
+            level.bodies(),
+            level.freeBodies(),
+            level.spawns());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> Formats.writeLevel(stale, new ByteArrayOutputStream()));
+    // A version 1 file with the field that came in version 2 is wrong, not half-new.
+    assertRejected(
+        minimalV1().replace("\"orbit\" : null }", "\"orbit\" : null, \"slingBonus\" : 0.2 }"),
+        "slingBonus",
+        "version 1");
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aBodyWithAnAbsurdRangeAndANameKeptForTheGameAreRejected() throws IOException {
+    assertRejected(
+        minimal().replace("\"range\" : 300", "\"range\" : 3000000000"), "bodies[planet].range");
+    assertRejected(minimal().replace("\"id\" : \"sten\"", "\"id\" : \"nr-1\""), "nr-");
+  }
+
+  @Test
+  @Krav({"FX_R11.14", "FX_R01.07"})
+  void aTuningFileFromBeforeWaveTwoIsBroughtUpWithTheValuesThatWaveAdded() throws IOException {
+    TuningSet old;
+    try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v1/tuning.json")) {
+      assertNotNull(in, "the version 1 tuning fixture is missing");
+      old = Formats.readTuning(in, "data/v1/tuning.json");
+    }
+    assertEquals(2, old.formatVersion());
+    // What the old file had is kept; what it lacked has the values of the migration.
+    assertEquals(200.0, old.value("ship.thrustAccel"));
+    assertEquals(1.0, old.value("camera.zoom"));
+    assertEquals(450.0, old.value("speed.softCap"));
+    assertEquals(20.0, old.value("landing.maxSlide"));
+    assertEquals(160.0, old.value("camera.baseView"));
+    assertEquals(800.0, old.value("blast.frontSpeed"));
+    // The shipped file is of the current version and holds exactly the same names.
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {
+      TuningSet shipped = Formats.readTuning(in, "tuning.json");
+      assertEquals(2, shipped.formatVersion());
+      assertEquals(shipped.values().keySet(), old.values().keySet());
+      assertEquals(shipped.values(), old.values(), "the migration gives the shipped values");
+    }
+  }
 }

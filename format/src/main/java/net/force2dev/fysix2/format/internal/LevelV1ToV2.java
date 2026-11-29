@@ -22,7 +22,11 @@ public final class LevelV1ToV2 implements Migration {
     JsonNode bodies = document.get("bodies");
     if (bodies != null && bodies.isArray()) {
       for (JsonNode body : bodies) {
-        if (body instanceof ObjectNode object && !object.has("slingBonus")) {
+        if (body instanceof ObjectNode object) {
+          if (object.has("slingBonus")) {
+            // Version 1 had no such field, and an unknown field is an error in any version.
+            throw new IllegalArgumentException("bodies: unknown field 'slingBonus' in version 1");
+          }
           object.put("slingBonus", 0.0);
         }
       }

@@ -37,6 +37,7 @@ public final class Fixtures {
     v.put("speed.softCapTime", 3.0);
     v.put("landing.maxSpeed", 60.0);
     v.put("landing.maxTilt", 20.0);
+    v.put("landing.maxSlide", 20.0);
     return new TuningSet(1, v);
   }
 

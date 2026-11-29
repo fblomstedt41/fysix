@@ -102,15 +102,39 @@ class LabSessionTest {
       lab.frame(FRAME);
     }
 
-    /** The value shown in the panel for a name; the panel must be open. */
-    double shown(String name) {
-      List<String> names = lab.panelNames();
-      for (int i = 0; i < names.size(); i++) {
-        if (names.get(i).substring(2).strip().equals(name)) {
-          return Double.parseDouble(lab.panelValues().get(i));
+    /** The name on the selected row of the open panel. */
+    String selectedName() {
+      for (String line : lab.panelNames()) {
+        if (line.startsWith("> ")) {
+          return line.substring(2).strip();
         }
       }
-      throw new AssertionError("no row " + name + " in " + names);
+      throw new AssertionError("no row is selected in " + lab.panelNames());
+    }
+
+    /** The value on the selected row of the open panel, as it is written. */
+    String selectedValue() {
+      List<String> names = lab.panelNames();
+      for (int i = 0; i < names.size(); i++) {
+        if (names.get(i).startsWith("> ")) {
+          return lab.panelValues().get(i);
+        }
+      }
+      throw new AssertionError("no row is selected in " + names);
+    }
+
+    /** Moves the selection down to a name, wrapping around; the panel must be open. */
+    void select(String name) {
+      for (int i = 0; i < 80 && !selectedName().equals(name); i++) {
+        press(Control.PANEL_DOWN);
+      }
+      assertEquals(name, selectedName());
+    }
+
+    /** The value shown in the panel for a name; the panel must be open. Selects that row. */
+    double shown(String name) {
+      select(name);
+      return Double.parseDouble(selectedValue());
     }
   }
 
@@ -125,21 +149,26 @@ class LabSessionTest {
     assertFalse(rig.lab.stopped(), String.join(" ", rig.lab.failureLines()));
     rig.lab.controls().set(Control.THRUST, true);
     rig.press(Control.PANEL_TOGGLE);
-    int rows = rig.lab.panelNames().size();
-    assertEquals(36, rows, "the sixteen values of the simulation and the twenty of the client");
+    int rows = 37;
+    java.util.Set<String> seen = new java.util.LinkedHashSet<>();
     for (int row = 0; row < rows; row++) {
-      assertTrue(rig.lab.panelNames().get(row).startsWith("> "), "row " + row + " is selected");
-      String before = rig.lab.panelValues().get(row);
+      String name = rig.selectedName();
+      seen.add(name);
+      String before = rig.selectedValue();
       rig.press(Control.PANEL_MORE);
-      assertNotEquals(before, rig.lab.panelValues().get(row), rig.lab.panelNames().get(row));
+      // The gravity factors start at 1 and may go to 2; every value moves on the first notch.
+      assertNotEquals(before, rig.selectedValue(), name);
       rig.press(Control.PANEL_LESS);
       rig.press(Control.PANEL_LESS);
       rig.frames(30);
       assertFalse(
           rig.lab.stopped(),
-          rig.lab.panelNames() + " stopped the lab: " + String.join(" ", rig.lab.failureLines()));
+          name + " stopped the lab: " + String.join(" ", rig.lab.failureLines()));
       rig.press(Control.PANEL_DOWN);
     }
+    assertEquals(
+        rows, seen.size(), "the seventeen values of the simulation and the twenty of the client");
+    assertEquals("ship.radius", rig.selectedName(), "the selection has come all the way around");
     assertTrue(rig.lab.view().tick() > rows * 30L, "the flight went on all the while");
     assertEquals(rows * 3, rig.log.count("INFO reglage: "), "every change is logged");
   }
@@ -151,11 +180,8 @@ class LabSessionTest {
     Rig plain = shipped();
     tuned.press(Control.PANEL_TOGGLE);
     plain.frames(2);
-    while (!tuned.lab.panelNames().get(1).startsWith("> ")) {
-      tuned.press(Control.PANEL_DOWN);
-      plain.frames(2);
-    }
-    assertEquals("> ship.thrustAccel", tuned.lab.panelNames().get(1));
+    tuned.select("ship.thrustAccel");
+    plain.frames(2);
     tuned.press(Control.PANEL_MORE);
     plain.frames(2);
     tuned.lab.controls().set(Control.THRUST, true);
@@ -173,7 +199,7 @@ class LabSessionTest {
     rig.press(Control.PANEL_MORE);
     rig.press(Control.PANEL_DOWN);
     rig.press(Control.PANEL_TOGGLE);
-    assertTrue(rig.lab.panelNames().get(0).startsWith("> "), "the first row is still selected");
+    assertEquals("ship.radius", rig.selectedName(), "the first row is still selected");
     assertEquals(6.0, rig.shown("ship.radius"), 0.0, "and its value is untouched");
     rig.press(Control.PANEL_TOGGLE);
     assertEquals(List.of(), rig.lab.panelNames(), "a closed panel shows nothing");
@@ -342,7 +368,7 @@ class LabSessionTest {
         rig.flights.get(1).replay().steps().get(0).commands().isEmpty(),
         "the second flight begins by setting the value that was tuned in the first");
     List<String> values = rig.flights.get(1).tuning();
-    assertEquals(36, values.size());
+    assertEquals(37, values.size());
     assertTrue(values.contains("ship.thrustAccel = 210.0   (startvärde 200.0)"), values.toString());
     assertTrue(values.contains("ship.radius = 6.0"), values.toString());
   }
@@ -378,28 +404,28 @@ class LabSessionTest {
   void noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact() {
     Rig rig = shipped();
     rig.press(Control.PANEL_TOGGLE);
-    int rows = rig.lab.panelNames().size();
+    int rows = 37;
     for (int row = 0; row < rows; row++) {
-      String name = rig.lab.panelNames().get(row).substring(2).strip();
-      String start = rig.lab.panelValues().get(row);
+      String name = rig.selectedName();
+      String start = rig.selectedValue();
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
       }
       assertFalse(rig.lab.stopped(), name + " up: " + String.join(" ", rig.lab.failureLines()));
       if (name.startsWith("gravity.")) {
         // The simulation takes gravity factors up to 2: the panel stops at the last notch below.
-        assertEquals(1.98, rig.shown(name), 1e-9);
+        assertEquals("1.980", rig.selectedValue(), name);
       }
       for (int i = 0; i < 120; i++) {
         rig.press(Control.PANEL_LESS);
       }
       assertFalse(rig.lab.stopped(), name + " down: " + String.join(" ", rig.lab.failureLines()));
-      assertTrue(rig.shown(name) >= 0, name);
+      assertTrue(Double.parseDouble(rig.selectedValue()) >= 0, name);
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
       }
       if (!name.startsWith("gravity.")) {
-        assertEquals(start, rig.lab.panelValues().get(row), name + " is back where it started");
+        assertEquals(start, rig.selectedValue(), name + " is back where it started");
       }
       rig.press(Control.PANEL_DOWN);
     }
@@ -614,7 +640,7 @@ class LabSessionTest {
     assertEquals(240, Replay.read(Files.readString(first)).steps().size());
     List<String> values =
         Files.readAllLines(directory.resolve("flygningar/flygning-20261128-1-varden.txt"));
-    assertEquals(36, values.size());
+    assertEquals(37, values.size());
     assertEquals("ship.radius = 6.0", values.get(0));
     assertEquals(2, log.count("INFO Flygningen sparad i "));
   }
@@ -740,5 +766,211 @@ class LabSessionTest {
     }
     assertEquals(FrameContext.MAX_RINGS, rig.lab.rings(1280, 720).size());
     assertFalse(rig.lab.stopped());
+  }
+
+  @Test
+  @Krav({"FX_R11.14", "FX_R01.07"})
+  void aTuningFileFromTheEndOfWaveOneStillStartsTheLab() throws IOException {
+    String old;
+    try (var in = LabSessionTest.class.getResourceAsStream("/tuning-v1.json")) {
+      old = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    }
+    assertTrue(old.contains("\"formatVersion\" : 1") && !old.contains("softCap"));
+    Rig rig = new Rig(new Files2().with(LabSession.TUNING_FILE, old));
+    assertFalse(rig.lab.stopped(), String.join(" ", rig.lab.failureLines()));
+    rig.frames(30);
+    rig.press(Control.PANEL_TOGGLE);
+    assertEquals(450.0, rig.shown("speed.softCap"), 0.0, "the value the migration gives");
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aClientValueTheGameHasNoMeaningForIsAnErrorThatNamesFileAndValue() {
+    String tuning = Files2.shipped(LabSession.TUNING_FILE);
+    String[][] bad = {
+      {"\"assist.pathSeconds\" : 6", "\"assist.pathSeconds\" : 0", "assist.pathSeconds"},
+      {"\"camera.maxView\" : 2400", "\"camera.maxView\" : 0", "camera.maxView"},
+      {"\"blast.push\" : 300", "\"blast.push\" : -5", "blast.push"},
+      {"\"exhaust.rate\" : 240", "\"exhaust.rate\" : -1", "exhaust.rate"},
+    };
+    for (String[] change : bad) {
+      assertTrue(tuning.contains(change[0]), change[0]);
+      Rig rig =
+          new Rig(new Files2().with(LabSession.TUNING_FILE, tuning.replace(change[0], change[1])));
+      assertTrue(rig.lab.stopped(), change[2]);
+      String problem = rig.lab.failureLines().get(1);
+      assertTrue(problem.startsWith("data/tuning.json: values." + change[2] + ": "), problem);
+      rig.frames(10);
+      assertEquals(List.of(), rig.lab.scene(1280, 720).shapes());
+    }
+  }
+
+  @Test
+  @Krav("FX_R02.11")
+  void theReadoutSaysWhenTheShipHasLanded() {
+    Rig rig = shipped();
+    rig.frames(30);
+    assertTrue(rig.lab.statusLines().get(0).endsWith("LANDAT"), rig.lab.statusLines().get(0));
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(30);
+    assertFalse(rig.lab.statusLines().get(0).contains("LANDAT"), rig.lab.statusLines().get(0));
+  }
+
+  /** A level with a bonus-giving giant, the ship 6000 e to its left and 1100 e above its line. */
+  private static String slingLevel() {
+    return "{ \"formatVersion\" : 2, \"name\" : \"Slunga\", \"width\" : 40000, \"height\" : 40000,"
+        + " \"walls\" : [],"
+        + " \"bodies\" : [ { \"id\" : \"jätten\", \"x\" : 20000, \"y\" : 20000, \"radius\" : 500,"
+        + " \"surfaceGravity\" : 250, \"falloff\" : 2, \"range\" : 4000, \"orbit\" : null,"
+        + " \"slingBonus\" : 0.15 } ],"
+        + " \"freeBodies\" : [],"
+        + " \"spawns\" : [ { \"x\" : 14000, \"y\" : 21100, \"headingDegrees\" : 0 } ] }";
+  }
+
+  @Test
+  @Krav("FX_R04.14")
+  void aSlingshotBonusIsSaidInWordsOnTheScreenForAFewSeconds() {
+    Rig rig = new Rig(new Files2().with(LabSession.LEVEL_FILE, slingLevel()));
+    assertFalse(rig.lab.stopped(), String.join(" ", rig.lab.failureLines()));
+    assertEquals("", rig.lab.statusLines().get(4), "nothing to tell at the start");
+    // 1.25 s of thrust, then coast around the giant.
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(75);
+    rig.lab.controls().set(Control.THRUST, false);
+    String told = "";
+    int framesShown = 0;
+    for (int frame = 0; frame < 60 * 60; frame++) {
+      rig.lab.frame(FRAME);
+      String notice = rig.lab.statusLines().get(4);
+      if (!notice.isEmpty()) {
+        told = notice;
+        framesShown++;
+      }
+    }
+    assertTrue(told.matches("SLUNGA  \\+\\d+ e/s  \\(jätten\\)"), "the notice: '" + told + "'");
+    assertTrue(framesShown > 200 && framesShown < 260, "shown for four seconds: " + framesShown);
+  }
+
+  @Test
+  @Krav("FX_R08.10")
+  void theRingComesBelowTwelvePixelsAndTheShipIsNeverDrawnShorterThanSix() {
+    // The ship is 12 e long. The player's own zoom is the only thing changed between the cases;
+    // out in open space, 2000 e straight up from the planet, the camera's own view is the open
+    // one of the shipped values: 300 e and its margin, 345 e from the middle to the edge.
+    Rig rig = shipped();
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(120);
+    rig.lab.controls().set(Control.THRUST, false);
+    for (int i = 0; i < 40 && rig.lab.view().ship(0).y() < 4306 + 2200; i++) {
+      rig.frames(30);
+    }
+    assertTrue(rig.lab.view().ship(0).y() >= 4306 + 2200, "out in open space");
+    rig.press(Control.PANEL_TOGGLE);
+    rig.select("camera.zoom");
+    // Begin zoomed well in, where the ship is large, and go out notch by notch.
+    for (int notch = 0; notch < 25; notch++) {
+      rig.press(Control.PANEL_MORE);
+    }
+    double previous = Double.NaN;
+    boolean sawRing = false;
+    boolean sawNoRing = false;
+    for (int notch = 0; notch < 60; notch++) {
+      DrawList list = rig.lab.scene(1280, 720);
+      double length = shipLength(list);
+      boolean ring = shipColoured(list).size() == 3;
+      // The longest distance between two points of the outline is a little more than its length
+      // along the nose; what matters is where the ring comes and goes.
+      assertTrue(length >= 6.0 - 1e-3, "never shorter than six pixels: " + length);
+      double trueLength = 12 * pixelsPerUnit(list);
+      assertEquals(trueLength < 12.0, ring, "ring at " + trueLength + " pixels");
+      sawRing |= ring;
+      sawNoRing |= !ring;
+      if (!Double.isNaN(previous)) {
+        assertTrue(length <= previous + 1e-6, "smaller with each notch out");
+      }
+      previous = length;
+      rig.press(Control.PANEL_LESS);
+    }
+    assertTrue(sawRing && sawNoRing, "both sides of the limit were seen");
+  }
+
+  /** How many pixels a world unit is drawn as, read from the stone's circle of radius 14. */
+  private static double pixelsPerUnit(DrawList list) {
+    for (DrawList.Shape shape : list.shapes()) {
+      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.SMOKE) {
+        return disc.radius() / 14.0;
+      }
+    }
+    throw new AssertionError("the stone is not in the scene");
+  }
+
+  @Test
+  @Krav("FX_R16.02")
+  void theArrowsAreAsLongAsTheSpeedAndThePullAreLarge() {
+    Rig rig = shipped();
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(20);
+    rig.lab.controls().set(Control.THRUST, false);
+    rig.frames(5);
+    var ship = rig.lab.view().ship(0);
+    double pull = rig.lab.view().gravityAt(ship.x(), ship.y()).length();
+    double speedArrow = Double.NaN;
+    double pullArrow = Double.NaN;
+    for (DrawList.Shape shape : rig.lab.scene(1280, 720).shapes()) {
+      if (shape instanceof DrawList.Polyline line && !line.closed() && line.size() == 5) {
+        double length = Math.hypot(line.x(1) - line.x(0), line.y(1) - line.y(0));
+        if (line.colour() == Palette.LIGHT) {
+          speedArrow = length;
+        } else if (line.colour() == Palette.BODY) {
+          pullArrow = length;
+        }
+      }
+    }
+    // 0.2 pixels per e/s and 0.6 per e/s², on the reference screen.
+    assertEquals(0.2 * ship.speed(), speedArrow, 0.05, "speed " + ship.speed());
+    assertEquals(0.6 * pull, pullArrow, 0.05, "pull " + pull);
+    // On a screen twice as dense both are twice as many pixels.
+    for (DrawList.Shape shape : rig.lab.scene(2560, 1440).shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && !line.closed()
+          && line.size() == 5
+          && line.colour() == Palette.BODY) {
+        assertEquals(2 * 0.6 * pull, Math.hypot(line.x(1) - line.x(0), line.y(1) - line.y(0)), 0.1);
+      }
+    }
+  }
+
+  @Test
+  @Krav("FX_R08.06")
+  void withTheShippedValuesTheCameraShowsMoreAtFlyingSpeedsThanWhenSlow() {
+    // One flight: straight up and away from the planet at about 400 e/s, then braked to a crawl
+    // out in open space. The stone's circle shows how large things are drawn.
+    Rig rig = shipped();
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(130);
+    rig.lab.controls().set(Control.THRUST, false);
+    for (int i = 0; i < 600 && rig.lab.view().ship(0).y() < 4306 + 1800; i++) {
+      rig.frames(1);
+    }
+    assertTrue(rig.lab.view().ship(0).y() >= 4306 + 1800, "out of the planet's reach");
+    rig.frames(30);
+    double fastSpeed = rig.lab.view().ship(0).speed();
+    double fast = pixelsPerUnit(rig.lab.scene(1280, 720));
+    assertTrue(fastSpeed > 300, "flying fast: " + fastSpeed);
+    // Brake: nose against the motion, engine on, until slow.
+    rig.lab.controls().set(Control.RETRO, true);
+    rig.frames(40);
+    rig.lab.controls().set(Control.THRUST, true);
+    for (int i = 0; i < 600 && rig.lab.view().ship(0).speed() > 40; i++) {
+      rig.frames(1);
+    }
+    rig.lab.controls().set(Control.THRUST, false);
+    rig.lab.controls().set(Control.RETRO, false);
+    double slowSpeed = rig.lab.view().ship(0).speed();
+    assertTrue(slowSpeed <= 45, "braked: " + slowSpeed);
+    // A zoom in takes two seconds.
+    rig.frames(180);
+    double slow = pixelsPerUnit(rig.lab.scene(1280, 720));
+    assertTrue(fast < slow * 0.8, "more is shown at speed: " + slow + " slow, " + fast + " fast");
   }
 }

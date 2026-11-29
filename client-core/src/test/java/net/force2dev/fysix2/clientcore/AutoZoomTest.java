@@ -30,7 +30,7 @@ class AutoZoomTest {
   private static WorldView world() {
     LevelDef level =
         new LevelDef(
-            1,
+            2,
             "zoom",
             40_000,
             40_000,
@@ -70,13 +70,15 @@ class AutoZoomTest {
   @Test
   @Krav("FX_R08.06")
   void theFasterTheShipGoesTheMoreIsShown() {
+    // The distance travelled in half a second is added to the view, so every bit of speed shows.
     double still = wanted(10_000, 10_000, 0, 0);
-    assertEquals(
-        still, wanted(10_000, 10_000, 300, 0), 1e-9, "300 e/s needs less than the open view");
-    // 1200 e/s for half a second is 600 e: more than the open view of 480.
-    assertEquals(600 * 1.15, wanted(10_000, 10_000, 1200, 0), 1e-9);
-    assertEquals(600 * 1.15, wanted(10_000, 10_000, 0, -1200), 1e-9, "in any direction");
-    assertTrue(wanted(10_000, 10_000, 1500, 0) > wanted(10_000, 10_000, 1200, 0));
+    assertEquals(480 * 1.15, still, 1e-9);
+    assertEquals((480 + 50) * 1.15, wanted(10_000, 10_000, 100, 0), 1e-9);
+    assertEquals((480 + 225) * 1.15, wanted(10_000, 10_000, 450, 0), 1e-9, "at the soft cap");
+    assertEquals((480 + 225) * 1.15, wanted(10_000, 10_000, 0, -450), 1e-9, "in any direction");
+    assertTrue(wanted(10_000, 10_000, 200, 0) > wanted(10_000, 10_000, 100, 0));
+    // Close to a wall too.
+    assertEquals((240 + 100) * 1.15, wanted(5040 + 20, 20_000, 0, 200), 1e-9);
   }
 
   @Test
@@ -102,7 +104,7 @@ class AutoZoomTest {
     // which is within three radii anyway; so take a body with a small radius and a strong pull.
     LevelDef level =
         new LevelDef(
-            1,
+            2,
             "dense",
             40_000,
             40_000,
@@ -128,7 +130,7 @@ class AutoZoomTest {
     // A body so large that it cannot fit: the camera shows as much as it may.
     LevelDef level =
         new LevelDef(
-            1,
+            2,
             "huge",
             80_000,
             80_000,
@@ -204,6 +206,36 @@ class AutoZoomTest {
     assertEquals(
         open, zoom.wanted(world, at(20_000, 20_000 + 300 + 1130, 0, 0), TUNING, ASPECT), 1e-9);
     assertTrue(1125.0 / 900.0 >= 1.2);
+  }
+
+  @Test
+  @Krav("FX_R08.09")
+  void theLimitsForABodysPullAreAlsoAFifthApart() {
+    // The small dense body of the other test: radius 100, pull 600 at the surface. Three radii
+    // from the surface is 400 from the centre; beyond that only the pull can make it count. It
+    // begins to count where the pull passes 25 e/s² (490 from the centre) and stops where it has
+    // sunk to 20 e/s² (548 from the centre), provided the ship is also more than 375 from the
+    // surface.
+    LevelDef level =
+        new LevelDef(
+            2,
+            "dense",
+            40_000,
+            40_000,
+            List.of(),
+            List.of(new BodyDef("dense", 20_000, 20_000, 100, 600, 2, 3000, null, 0)),
+            List.of(),
+            List.of(new SpawnDef(1000, 1000, 0)));
+    WorldView world =
+        Simulations.create(level, ClientFixtures.tuning().with("ship.thrustAccel", 2000.0), 1)
+            .view();
+    double open = 480 * 1.15;
+    AutoZoom zoom = new AutoZoom();
+    assertEquals(open, zoom.wanted(world, at(20_000, 20_495, 0, 0), TUNING, ASPECT), 1e-9, "24.5");
+    assertTrue(zoom.wanted(world, at(20_000, 20_485, 0, 0), TUNING, ASPECT) > open, "25.5 e/s²");
+    assertTrue(zoom.wanted(world, at(20_000, 20_540, 0, 0), TUNING, ASPECT) > open, "20.6: still");
+    assertEquals(open, zoom.wanted(world, at(20_000, 20_555, 0, 0), TUNING, ASPECT), 1e-9, "19.5");
+    assertTrue(zoom.wanted(world, at(20_000, 20_495, 0, 0), TUNING, ASPECT) <= open + 1e-9);
   }
 
   @Test

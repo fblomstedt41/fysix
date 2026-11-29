@@ -56,6 +56,37 @@ public final class ClientTuning {
         "exhaust.gravityFactor");
   }
 
+  /** The values that must be greater than zero for the client to have a meaning for them. */
+  private static final List<String> POSITIVE =
+      List.of(
+          "camera.zoom",
+          "camera.baseView",
+          "camera.openView",
+          "camera.maxView",
+          "assist.pathSeconds",
+          "sandbox.objectRadius",
+          "sandbox.objectMass",
+          "blast.radius",
+          "blast.frontSpeed",
+          "exhaust.life");
+
+  /**
+   * Says what is wrong with giving a value to one of the client's names.
+   *
+   * @param name the name of the value
+   * @param value the value
+   * @return the problem in words, or an empty text when the client can use the value
+   */
+  public static String problem(String name, double value) {
+    if (!Double.isFinite(value) || value < 0) {
+      return "must be a number that is not negative: " + value;
+    }
+    if (value == 0 && POSITIVE.contains(name)) {
+      return "must be greater than zero";
+    }
+    return "";
+  }
+
   /**
    * Reads the client's values.
    *

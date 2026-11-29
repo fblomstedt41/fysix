@@ -22,6 +22,7 @@ public final class Tuning {
   double softCapSeconds;
   double landingSpeed;
   double landingTilt;
+  double landingSlide;
 
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
@@ -40,6 +41,7 @@ public final class Tuning {
     softCapSeconds = set.value("speed.softCapTime");
     landingSpeed = set.value("landing.maxSpeed");
     landingTilt = StrictMath.toRadians(set.value("landing.maxTilt"));
+    landingSlide = set.value("landing.maxSlide");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -63,7 +65,8 @@ public final class Tuning {
           "speed.softCap",
           "speed.softCapTime",
           "landing.maxSpeed",
-          "landing.maxTilt");
+          "landing.maxTilt",
+          "landing.maxSlide");
 
   /**
    * The names of the values the simulation uses.
@@ -122,6 +125,7 @@ public final class Tuning {
       case "speed.softCapTime" -> softCapSeconds;
       case "landing.maxSpeed" -> landingSpeed;
       case "landing.maxTilt" -> StrictMath.toDegrees(landingTilt);
+      case "landing.maxSlide" -> landingSlide;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -145,6 +149,7 @@ public final class Tuning {
       case "speed.softCapTime" -> softCapSeconds = value;
       case "landing.maxSpeed" -> landingSpeed = value;
       case "landing.maxTilt" -> landingTilt = StrictMath.toRadians(value);
+      case "landing.maxSlide" -> landingSlide = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

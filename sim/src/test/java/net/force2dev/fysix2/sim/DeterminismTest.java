@@ -87,7 +87,7 @@ class DeterminismTest {
    * and the soft speed cap came (docs/adr/0016), and when the number of loose objects became part
    * of the sum with the sandbox (docs/adr/0018).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x4aff70bf9a113591L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x9d648093f8fa280dL;
 
   @Test
   @Krav("FX_R04.03")

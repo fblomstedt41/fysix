@@ -192,6 +192,12 @@ public final class World implements Simulation {
         if (shipThrust[i] > 0) {
           // The engine lets go of the surface; the ship leaves with the surface's own velocity.
           shipLandedOn[i] = NOT_LANDED;
+        } else if (landingPlaceIsTaken(i)) {
+          // A wall or another body has reached the place where the ship sits. It lets go and is
+          // moved like anything else in this step, so that it is pushed aside or crushed and not
+          // passed through.
+          rideVelocity(i);
+          shipLandedOn[i] = NOT_LANDED;
         } else {
           rideAlong(i);
           followPassages(i, now, shipLandedOn[i]);
@@ -417,6 +423,38 @@ public final class World implements Simulation {
     }
   }
 
+  /** Gives a landed ship the velocity of what it sits on. */
+  private void rideVelocity(int i) {
+    int on = shipLandedOn[i];
+    shipVx[i] = on == ON_WALL ? 0 : bodies.vx[on];
+    shipVy[i] = on == ON_WALL ? 0 : bodies.vy[on];
+  }
+
+  /**
+   * Tells whether the place a landed ship will be carried to in this step is inside a wall or
+   * another body than the one it sits on.
+   */
+  private boolean landingPlaceIsTaken(int i) {
+    int on = shipLandedOn[i];
+    double x = on == ON_WALL ? shipRestX[i] : bodies.nextX[on] + shipRestX[i];
+    double y = on == ON_WALL ? shipRestY[i] : bodies.nextY[on] + shipRestY[i];
+    double radius = tuning.shipRadius;
+    for (int b = 0; b < bodies.count; b++) {
+      if (b == on) {
+        continue;
+      }
+      double dx = x - bodies.nextX[b];
+      double dy = y - bodies.nextY[b];
+      double reach = bodies.defs[b].radius() + radius;
+      if (dx * dx + dy * dy < reach * reach) {
+        return true;
+      }
+    }
+    // A ship on a wall touches that wall; only a ship riding on a body can be carried into one.
+    return on != ON_WALL
+        && (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius - 1e-9);
+  }
+
   /** A landed ship sits where it landed and has the velocity of what it sits on (FX_R04.27). */
   private void rideAlong(int i) {
     int on = shipLandedOn[i];
@@ -434,13 +472,18 @@ public final class World implements Simulation {
   }
 
   /**
-   * Lands the ship if, in the step just moved, it met a surface slowly enough, stood upright enough
-   * on it and did not use its engine (FX_R02.11). The speed and the tilt are measured against the
-   * surface: its own velocity and its normal where the ship touched (FX_R04.26).
+   * Lands the ship if, in the step just moved, it met a surface slowly enough, was not sliding
+   * along it faster than the limit, stood upright enough on it and did not use its engine
+   * (FX_R02.11). The speed and the tilt are measured against the surface: its own velocity and its
+   * normal where the ship touched (FX_R04.26).
    */
   private void landIfTouchingDownSoftly(int i, long now) {
     boolean touched = mover.touchedWall || mover.touchedBody != Mover.NONE;
-    if (!touched || shipThrust[i] > 0 || mover.touchSpeed > tuning.landingSpeed) {
+    if (!touched
+        || shipThrust[i] > 0
+        || mover.touchSpeed > tuning.landingSpeed
+        || mover.touchSlide > tuning.landingSlide) {
+      // Too hard, or sliding along the surface too fast: friction has to slow it down first.
       return;
     }
     double upright =
@@ -600,6 +643,7 @@ public final class World implements Simulation {
       hash = mix(hash, shipLandedOn[i]);
       hash = mix(hash, Double.doubleToLongBits(shipRestX[i]));
       hash = mix(hash, Double.doubleToLongBits(shipRestY[i]));
+      hash = mix(hash, shipCrushed[i] ? 1 : 0);
       for (int b = 0; b < bodies.count; b++) {
         hash = mix(hash, passInside[i][b] ? 1 : 0);
         hash = mix(hash, passSpoiled[i][b] ? 1 : 0);
@@ -611,6 +655,7 @@ public final class World implements Simulation {
     hash = mix(hash, freeCount);
     hash = mix(hash, spawned);
     for (int i = 0; i < freeCount; i++) {
+      hash = mix(hash, freeCrushed[i] ? 1 : 0);
       hash = mix(hash, Double.doubleToLongBits(freeDefs[i].radius()));
       hash = mix(hash, Double.doubleToLongBits(freeDefs[i].mass()));
       hash = mix(hash, Double.doubleToLongBits(freeX[i]));

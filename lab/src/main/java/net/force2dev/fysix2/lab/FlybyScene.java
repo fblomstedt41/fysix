@@ -64,8 +64,9 @@ final class FlybyScene implements Scene {
     Simulation outward =
         Worlds.start(giant().probe("probe", CENTRE + CLOSEST, CENTRE, 0, speedAtClosest), tuning);
     FreeBodyState out = outward.view().freeBody(0);
-    // One step outside the range, so that the pass begins where the body does not pull.
-    while (Math.hypot(out.x() - CENTRE, out.y() - CENTRE) <= Worlds.GIANT_RANGE + 20) {
+    // Just outside the range, so that the pass begins where the body does not pull, but without
+    // a stretch of open space where the soft speed cap would take speed away first.
+    while (Math.hypot(out.x() - CENTRE, out.y() - CENTRE) <= Worlds.GIANT_RANGE + 1) {
       Worlds.step(outward);
       out = outward.view().freeBody(0);
     }

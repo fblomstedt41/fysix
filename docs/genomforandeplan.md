@@ -235,7 +235,7 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 
 **Leveranser.** Automatisk zoom med intressepunkter, glapp och mjuk övergång; riktningsring när skeppet är litet. Banprognos. Pilar för fart och gravitation. Landning på fasta ytor och på kroppar i rörelse; klämning. Mjukt fartak som inte bromsar slungan; slungbonus. Läget Sandlåda, där föremål ställs ut och explosioner utlöses som kommandon.
 
-**Gränssnitt som fryses.** `DrawList` och `RenderStage`.
+**Gränssnitt som fryses.** Inga; `DrawList` och `RenderStage` flyttades till W3-grinden (`docs/adr/0020`).
 
 **Automatiskt bevis.** Zoomen byter inte riktning mer än en gång när skeppet ligger på en gräns. Ett skepp landat på en måne i tio minuter tar ingen skada och rör sig inte mot ytan. En passage förbi slungkroppen bromsas inte av fartaket. Slungbonusen ges högst en gång per passage. Ritlistans lager är rätt ordnade.
 
@@ -244,6 +244,8 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 ### W3 Duell och första bot (59 krav)
 
 **Mål.** Det första färdiga lilla spelet: två till fyra vid samma dator, eller en mot en enkel bot.
+
+**Först.** Dela `World` och `LabSession` innan något nytt läggs till (`docs/adr/0020`). Avgör färger för spelare och lag, linjebredd per form, fylld polygon och ett lager som inte förvrängs, och frys sedan `DrawList` och `RenderStage` vid W3-grinden.
 
 **Leveranser.**
 
@@ -254,7 +256,7 @@ Antal krav per våg kommer ur `krav.yaml`. Vilka de är står i `docs/krav/matri
 - Ljud skapade ur parameterfiler; förteckning över material.
 - Minst tre duellbanor, skrivna för hand i banformatet.
 
-**Gränssnitt som fryses.** `InputMapper` och `AudioPort`.
+**Gränssnitt som fryses.** `InputMapper`, `AudioPort`, `DrawList` och `RenderStage`.
 
 **Automatiskt bevis.** Sköldens omladdning vid simuleringens tidssteg. Träffar, skott och nedskjutningar bokförs på rätt spelare. Paus stoppar all speltid. Menyflödet från start till avslut. Inspelade ljudanrop: motorns ton följer gasen; vid fler än 32 ljud ger det minst viktiga plats. 1 000 botmatcher utan låsta lägen (`./gradlew soak`).
 

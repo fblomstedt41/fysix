@@ -10,6 +10,12 @@ import java.util.List;
  */
 public final class LevelChecks {
 
+  /** No body pulls farther than this; a larger number in a file is a mistake. */
+  private static final double MAX_RANGE = 100_000;
+
+  /** The simulation names the objects it makes itself with this prefix. */
+  private static final String RESERVED_PREFIX = "nr-";
+
   private LevelChecks() {}
 
   /**
@@ -42,6 +48,8 @@ public final class LevelChecks {
           body.falloff() >= 0 && body.falloff() <= 3, source, where + "falloff: must be 0 to 3");
       require(body.range() > body.radius(), source, where + "range: must be beyond the surface");
       require(
+          body.range() <= MAX_RANGE, source, where + "range: must not exceed " + (long) MAX_RANGE);
+      require(
           body.slingBonus() >= 0 && body.slingBonus() <= 0.5,
           source,
           where + "slingBonus: must be 0 to 0.5");
@@ -64,6 +72,14 @@ public final class LevelChecks {
     }
     for (FreeBodyDef free : level.freeBodies()) {
       unique(ids, free.id(), "freeBodies", source);
+      require(
+          !free.id().startsWith(RESERVED_PREFIX),
+          source,
+          "freeBodies["
+              + free.id()
+              + "].id: names beginning with '"
+              + RESERVED_PREFIX
+              + "' are kept for objects made while the game runs");
       String where = "freeBodies[" + free.id() + "].";
       require(free.radius() > 0, source, where + "radius: must be positive");
       require(free.mass() > 0, source, where + "mass: must be positive");

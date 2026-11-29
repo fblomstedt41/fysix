@@ -35,14 +35,17 @@ final class SpeedCapScene implements Scene {
     for (int tick = 0; tick < 120 * 10; tick++) {
       engine.step(new TickInput(tick, List.of(thrust), List.of()), event -> {});
     }
+    // Whether the engine may take the ship past the cap in open space is the builder's choice
+    // until the owner has answered, so it is a guide value and not a requirement.
+    double reached = engine.view().ship(0).speed();
     measurements.add(
-        Measurement.near(
+        new Measurement(
             "Gasen i botten i tio sekunder i fri rymd: fart",
-            engine.view().ship(0).speed(),
+            reached,
             "e/s",
-            cap,
-            1e-6,
-            "FX_R04.15; utan tak 2 000"));
+            "450 (byggarens förval, docs/adr/0016; utan tak 2 000)",
+            Measurement.Kind.GUIDE,
+            Math.abs(reached - cap) < 1e-6));
 
     // An object already above the cap, in open space.
     Simulation fast =

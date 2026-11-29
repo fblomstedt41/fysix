@@ -85,8 +85,10 @@ public final class AutoZoom {
     double free = distanceToNearestWall(world.walls(), ship.x(), ship.y(), tuning.cameraOpenView());
     double need =
         Math.max(tuning.cameraBaseView(), Math.min(tuning.cameraOpenView(), free * WALL_VIEW));
-    // Speed: the faster, the more of what lies ahead (FX_R08.06).
-    need = Math.max(need, ship.speed() * tuning.cameraSpeedSeconds());
+    // Speed: the faster, the more is shown (FX_R08.06). The distance travelled in a set time is
+    // added to the view, so that every bit of speed shows, not only speeds beyond what the view
+    // already holds.
+    need += ship.speed() * tuning.cameraSpeedSeconds();
     // Large bodies close by: the whole body and the ship (FX_R08.03).
     for (int b = 0; b < world.bodyCount(); b++) {
       BodyState body = world.body(b);

@@ -35,10 +35,11 @@ public final class LabHud {
     List<String> lines = new ArrayList<>();
     lines.add(
         String.format(
-            Locale.ROOT,
-            "fart %6.1f e/s   gravitation %6.1f e/s²",
-            ship.speed(),
-            gravity.length()));
+                Locale.ROOT,
+                "fart %6.1f e/s   gravitation %6.1f e/s²",
+                ship.speed(),
+                gravity.length())
+            + (ship.landed() ? "   LANDAT" : ""));
     lines.add(String.format(Locale.ROOT, "läge %8.0f, %8.0f", ship.x(), ship.y()));
     lines.add(
         String.format(
@@ -71,17 +72,35 @@ public final class LabHud {
     logger.log(System.Logger.Level.INFO, lines.get(2).strip() + "   " + lines.get(3));
   }
 
+  /** The most rows of the tuning panel shown at once; the rest scroll with the selection. */
+  public static final int PANEL_ROWS = 24;
+
+  /** The first row of the panel that is shown, so that the selected row is in the window. */
+  private static int firstShown(TuningPanel panel) {
+    if (panel.size() <= PANEL_ROWS) {
+      return 0;
+    }
+    int first = panel.selected() - PANEL_ROWS / 2;
+    return Math.max(0, Math.min(panel.size() - PANEL_ROWS, first));
+  }
+
   /**
-   * The names of the tuning panel, with a marker at the selected value.
+   * The names of the tuning panel, with a marker at the selected value. At most {@link #PANEL_ROWS}
+   * values are shown, those around the selected one; a first and a last line say how many more
+   * there are above and below.
    *
    * @param panel the panel
-   * @return one line per value
+   * @return one line per value shown, between a line for what is above and one for what is below
    */
   public static List<String> panel(TuningPanel panel) {
+    int first = firstShown(panel);
+    int last = Math.min(panel.size(), first + PANEL_ROWS);
     List<String> lines = new ArrayList<>();
-    for (int i = 0; i < panel.size(); i++) {
+    lines.add(first > 0 ? "   (" + first + " till ovanför)" : "");
+    for (int i = first; i < last; i++) {
       lines.add((i == panel.selected() ? "> " : "   ") + panel.name(i));
     }
+    lines.add(last < panel.size() ? "   (" + (panel.size() - last) + " till nedanför)" : "");
     return lines;
   }
 
@@ -89,13 +108,17 @@ public final class LabHud {
    * The values of the tuning panel, to be shown in a column beside the names.
    *
    * @param panel the panel
-   * @return one line per value, in the same order as {@link #panel}
+   * @return one line per line of {@link #panel}, empty beside the lines that are not values
    */
   public static List<String> panelValues(TuningPanel panel) {
+    int first = firstShown(panel);
+    int last = Math.min(panel.size(), first + PANEL_ROWS);
     List<String> lines = new ArrayList<>();
-    for (int i = 0; i < panel.size(); i++) {
+    lines.add("");
+    for (int i = first; i < last; i++) {
       lines.add(String.format(Locale.ROOT, "%.3f", panel.value(i)));
     }
+    lines.add("");
     return lines;
   }
 

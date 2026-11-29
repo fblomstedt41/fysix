@@ -54,8 +54,10 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code lab-start.png}, {@code lab-start-dense.png}, {@code lab-liftoff.png}: the first view
  *       of the game as shipped at the W1 gate (a second frozen set of data), with the interface, on
  *       two screens, and after a second of thrust
- *   <li>{@code lab-object.png}, {@code lab-blast.png}: the sandbox, with an object put out in front
- *       of the ship, and a third of a second after an explosion there
+ *   <li>{@code lab-object-before.png}, {@code lab-object.png}: the sandbox, the frame before and
+ *       the frame after an object is put out in front of the ship
+ *   <li>{@code lab-blast.png}, {@code lab-blast-flat.png}: a third of a second after an explosion,
+ *       with its front and, the same moment, without
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  * </ul>
  */
@@ -298,20 +300,29 @@ public final class RenderProbe extends ApplicationAdapter {
     frames(start, 120);
     renderLab(start, 1280, 720, "lab-liftoff.png", true);
 
-    // The sandbox: an object put out in front of the ship, and an explosion a third of a second
-    // old whose front bends the image.
+    // The sandbox. An object is put out in front of the ship: the frame before and the frame
+    // after, so that a test can see that it is the object that came. Then an explosion a third of
+    // a second old, drawn with its front and, the same moment, without.
     start.controls().set(Control.THRUST, false);
-    start.controls().set(Control.SANDBOX_OBJECT, true);
-    frames(start, 2);
-    start.controls().set(Control.SANDBOX_OBJECT, false);
     frames(start, 20);
+    renderLab(start, 1280, 720, "lab-object-before.png", false);
+    start.controls().set(Control.SANDBOX_OBJECT, true);
+    frames(start, 1);
+    start.controls().set(Control.SANDBOX_OBJECT, false);
+    frames(start, 1);
     renderLab(start, 1280, 720, "lab-object.png", false);
     start.controls().set(Control.SANDBOX_BLAST, true);
     frames(start, 2);
     start.controls().set(Control.SANDBOX_BLAST, false);
     frames(start, 38);
     renderLab(start, 1280, 720, "lab-blast.png", false);
+    flat = true;
+    renderLab(start, 1280, 720, "lab-blast-flat.png", false);
+    flat = false;
   }
+
+  /** When set, the fronts of explosions are left out, for a picture to compare with. */
+  private boolean flat;
 
   private void renderLab(
       LabSession lab, int width, int height, String file, boolean withInterface) {
@@ -320,7 +331,7 @@ public final class RenderProbe extends ApplicationAdapter {
     RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
     TextPainter text = new TextPainter();
     try {
-      pipeline.render(new FrameContext(width, height, lab.rings(width, height)));
+      pipeline.render(new FrameContext(width, height, flat ? List.of() : lab.rings(width, height)));
       if (!withInterface) {
         write(file, pipeline.readPixels());
       } else if (lab.stopped()) {

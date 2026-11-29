@@ -9,6 +9,7 @@ import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.TickInput;
@@ -58,7 +59,9 @@ final class ShippedLevelScene implements Scene {
             "motorn ger " + Measurement.number(thrust)));
     int[] collisions = {0};
     for (int tick = 0; tick < 60 * 120; tick++) {
-      sim.step(new TickInput(tick, List.of(PlayerInput.NONE), List.of()), event -> collisions[0]++);
+      sim.step(
+          new TickInput(tick, List.of(PlayerInput.NONE), List.of()),
+          event -> collisions[0] += event instanceof SimEvent.Collided ? 1 : 0);
     }
     ShipState ship = sim.view().ship(0);
     measurements.add(

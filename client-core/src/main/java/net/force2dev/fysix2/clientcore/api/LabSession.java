@@ -110,6 +110,9 @@ public final class LabSession {
 
   private static final double FRONT_STRENGTH = 14.0;
 
+  /** How long a notice about something that happened stays on the screen. */
+  private static final double NOTICE_SECONDS = 4.0;
+
   /** How many points the predicted path is drawn with. */
   private static final int PATH_POINTS = 60;
 
@@ -131,6 +134,8 @@ public final class LabSession {
   private double aspect = 16.0 / 9.0;
   private boolean aid = true;
   private final List<Blast> blasts = new ArrayList<>();
+  private String notice = "";
+  private double noticeLeft;
   private boolean panelOpen;
 
   /** What is shown instead of the lab when it cannot run; empty while it runs. */
@@ -197,6 +202,12 @@ public final class LabSession {
         throw new FormatException(TUNING_FILE, "values." + name + ": the value is missing");
       }
     }
+    for (String name : ClientTuning.names()) {
+      String problem = ClientTuning.problem(name, startTuning.value(name));
+      if (!problem.isEmpty()) {
+        throw new FormatException(TUNING_FILE, "values." + name + ": " + problem);
+      }
+    }
     ByteArrayOutputStream data = new ByteArrayOutputStream();
     data.writeBytes(tuningBytes);
     data.writeBytes(shipBytes);
@@ -232,6 +243,7 @@ public final class LabSession {
     }
     particles = new Particles(MAX_PARTICLES, 1L);
     blasts.clear();
+    notice = "";
     autoZoom = new AutoZoom();
     viewHalfHeight = autoZoom.update(match.view(), match.view().ship(0), clientTuning, aspect, 0);
   }
@@ -324,6 +336,10 @@ public final class LabSession {
       for (Blast blast : blasts) {
         blast.age += seconds;
       }
+      noticeLeft -= seconds;
+      if (noticeLeft <= 0) {
+        notice = "";
+      }
       blasts.removeIf(blast -> blast.age * clientTuning.blastFrontSpeed() > blast.radius);
       sinceLogged += seconds;
       if (sinceLogged >= LOG_INTERVAL) {
@@ -352,6 +368,10 @@ public final class LabSession {
   private void noted(SimEvent event) {
     if (event instanceof SimEvent.Exploded exploded) {
       blasts.add(new Blast(exploded.x(), exploded.y(), exploded.radius()));
+    } else if (event instanceof SimEvent.SlingBonus bonus) {
+      // The push is small beside what the engine gives, so it is said in words when it comes.
+      notice = String.format(Locale.ROOT, "SLUNGA  +%.0f e/s  (%s)", bonus.gain(), bonus.bodyId());
+      noticeLeft = NOTICE_SECONDS;
     }
   }
 
@@ -418,7 +438,10 @@ public final class LabSession {
   private void adjust(int direction) {
     TuningPanel.Change change = panel.adjust(direction);
     boolean clients = ClientTuning.names().contains(change.name());
-    String problem = clients ? "" : Simulations.tuningProblem(change.name(), change.value());
+    String problem =
+        clients
+            ? ClientTuning.problem(change.name(), change.value())
+            : Simulations.tuningProblem(change.name(), change.value());
     if (!problem.isEmpty()) {
       panel.adjust(-direction);
       environment.logger().log(System.Logger.Level.INFO, "reglage: " + problem);
@@ -512,27 +535,34 @@ public final class LabSession {
     if (stopped()) {
       return new DrawList();
     }
-    ShipState flown = match.view().ship(0);
-    CameraState camera = camera(screenWidth, screenHeight);
-    SceneBuilder.Aid shown = SceneBuilder.Aid.NONE;
-    if (aid) {
-      // A landed ship is going nowhere: there is no path to show.
-      PredictedPath path =
-          flown.landed()
-              ? null
-              : match
-                  .view()
-                  .predictPath(
-                      flown.x(),
-                      flown.y(),
-                      flown.velocityX(),
-                      flown.velocityY(),
-                      clientTuning.assistPathSeconds(),
-                      PATH_POINTS);
-      shown = new SceneBuilder.Aid(true, path);
+    try {
+      ShipState flown = match.view().ship(0);
+      CameraState camera = camera(screenWidth, screenHeight);
+      SceneBuilder.Aid shown = SceneBuilder.Aid.NONE;
+      if (aid) {
+        // A landed ship is going nowhere: there is no path to show.
+        PredictedPath path =
+            flown.landed()
+                ? null
+                : match
+                    .view()
+                    .predictPath(
+                        flown.x(),
+                        flown.y(),
+                        flown.velocityX(),
+                        flown.velocityY(),
+                        clientTuning.assistPathSeconds(),
+                        PATH_POINTS);
+        shown = new SceneBuilder.Aid(true, path);
+      }
+      return SceneBuilder.build(
+          match.view(), match.alpha(), camera, particles, ship, screenWidth, screenHeight, shown);
+
+    } catch (RuntimeException e) {
+      // Drawing must not take the program down: the lab stops, as for any other error.
+      fail("Flyglabbet stannade:", "R börjar om med startvärdena. Esc avslutar.", e);
+      return new DrawList();
     }
-    return SceneBuilder.build(
-        match.view(), match.alpha(), camera, particles, ship, screenWidth, screenHeight, shown);
   }
 
   private CameraState camera(int screenWidth, int screenHeight) {
@@ -579,12 +609,18 @@ public final class LabSession {
   }
 
   /**
-   * The measurement lines shown in the corner of the screen.
+   * The lines shown in the corner of the screen: the measurements, and last a line that for a few
+   * seconds tells of something that just happened, such as a slingshot bonus.
    *
    * @return the lines, top to bottom; empty when the lab has stopped
    */
   public List<String> statusLines() {
-    return stopped() ? List.of() : LabHud.status(match.view(), particles, timing());
+    if (stopped()) {
+      return List.of();
+    }
+    List<String> lines = new ArrayList<>(LabHud.status(match.view(), particles, timing()));
+    lines.add(notice);
+    return lines;
   }
 
   /**
