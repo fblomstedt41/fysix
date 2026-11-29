@@ -31,7 +31,7 @@ Granskare: `bildgranskare`. Plattform: macOS, Apple M1 (`macos-aarch64`). Commit
 
 - **Vad:** `./gradlew :client-gdx:renderProbe --rerun` kördes två gånger (kl. 00:17:42 och 00:17:55). Båda gav `103c…`. Därefter körde jag `renderTest` (kl. 00:19:18). Då hade någon ändrat tio filer utan att committa dem, bland annat `assets/data/tuning.json` och `TuningV2ToV3.java`. Ändringen lägger till `damage.wallThreshold`, `damage.wallFactor`, `damage.shipThreshold`, `damage.shipFactor` och `ship.restitution` i migreringen. Testet ritade då `be6a…` med "(19 till nedanför)".
 - **Var:** `format/src/main/java/net/force2dev/fysix2/format/internal/TuningV2ToV3.java` rad 13–22 i arbetskatalogen.
-- **Varför:** Lägg in `103c…` som referens och committa sedan de fem värdena: då faller referensjämförelsen igen, med 73 bildpunkter. I `0257647` innehåller den levererade filen de fem värdena, men ritprovets migrerade fil saknar dem. Därför visar panelen 38 rader där spelet har 43. Att rättelsen kommer i nästa commit är antaget.
+- **Varför:** Lägg in `103c…` som referens och committa sedan de fem värdena: då faller referensjämförelsen igen, med 73 bildpunkter. ~~I `0257647` innehåller den levererade filen de fem värdena, men ritprovets migrerade fil saknar dem. Därför visar panelen 38 rader där spelet har 43.~~ Det här var fel; se rättelsen i andra omgången. Att rättelsen kommer i nästa commit är antaget.
 - **Åtgärd:** Rendera referensbilden från en ren arbetskatalog vid samma commit som den ska följa. Jämför summan med tabellen ovan.
 
 #### N2. En ändrad siffra fångas med liten marginal (Notering)
@@ -64,3 +64,32 @@ Granskare: `bildgranskare`. Plattform: macOS, Apple M1 (`macos-aarch64`). Commit
 ### Vad en människa behöver se i rörelse
 
 Inget nytt. Från W2 gäller fortfarande att panelen bör ses när man bläddrar med W/S till sista raden. Enligt koden (`LabTuning.java` rad 132), inte sett, följer raderna i spelet ordningen i `assets/data/tuning.json`, så `weapon.selfHitDelay` står där efter `landing.maxSlide`. Hos ritprovet står den sist.
+
+## Andra omgången: `lab-screen.png` vid commit 382ec27, 2026-11-30
+
+Granskare: `bildgranskare`. Plattform: macOS, Apple M1 (`macos-aarch64`). Commit `382ec27`. `git status` var tomt före och efter mina tre körningar. Därefter ändrade någon annan tre filer under `sim/`. De ingår inte i granskningen.
+
+**Omdöme: 0 Hinder, 0 Brister, inga nya Noteringar. `lab-screen.png` med SHA-256 `b3b1e0f8f79947677eb33a976c1dd2cba71cd8c3a860df755c51ed0b735a45fe` godkänns som referensbild.** De två summorna från första omgången (`103c…` och `be6a…`) gäller inte längre. Ingen av dem ska läggas in.
+
+| Bild | Besked | SHA-256 |
+|---|---|---|
+| `lab-screen.png`, "(24 till nedanför)" | **Godkänd** | `b3b1e0f8f79947677eb33a976c1dd2cba71cd8c3a860df755c51ed0b735a45fe` |
+
+**Skäl:**
+
+- **Bara de två siffrorna har ändrats.** Bilden är bit för bit lika med referensen `8ddff482…` utom i x 33–48, rad 592–603. Där står "24" i stället för "13". 132 bildpunkter skiljer. 128 av dem skiljer mer än 8 nivåer, och gränsen är 46.
+- **Texten är hel.** Båda siffrorna är hela och läsbara, i panelens gula färg. Raden ligger kvar i x 29–201, rad 592–605. Alfa är 255 överallt.
+- **Talet stämmer.** Ritprovet läser 18 värden ur sin fil. `TuningV1ToV2` lägger till 19 och `TuningV2ToV3` lägger nu till 11. Det blir 48 rader, varav 24 visas och 24 ligger nedanför.
+- **Spelet har samma antal.** Den levererade `assets/data/tuning.json` har också 48 värden vid `382ec27`.
+- **Ingen ny rad syns.** De nya raderna ligger alla nedanför fönstret, så bedömningen från W2 gäller fortfarande.
+
+**Rättelse till N1.** Jag skrev att den levererade filen i `0257647` hade de fem skadevärdena. Det var fel. Jag läste filen i arbetskatalogen efter att den hade ändrats. Enligt `git show 0257647:assets/data/tuning.json` hade filen 38 värden, lika många som ritprovets panel. Resten av N1 gäller som historik. Från och med `382ec27` är det löst: summan ovan är ritad från en ren arbetskatalog vid samma commit.
+
+**Kontrollerat:**
+
+- `./gradlew :client-gdx:renderProbe --rerun` två gånger på ren arbetskatalog vid `382ec27`, båda med slutkod 0. Båda gav `b3b1e0f8…`, och filen är byte för byte lika med `lab-screen-382ec27.png` som jag fick från samordnaren. De övriga sex referensbilderna har samma summa i ritprovet som i referenskatalogen.
+- `./gradlew :client-gdx:renderTest`: 26 tester. Bara `theLabScreenWithMeasurementsAndPanelMatchesItsReference` föll, med `differingPixels=128`. `RenderChainTest` gick igenom, 10 av 10.
+- Med mitt eget jämförelseprogram mätte jag alla bildpunkter, gränsrutan, alfa och radens utsträckning. Jag tittade på hela bilden, samordnarens förstoring och en egen fyrdubbel förstoring av panelens två nedersta rader.
+- Jag läste `TuningV2ToV3.java` (rad 13–27) och `git diff 0257647 382ec27` för `assets/data/tuning.json`. Inget under `client-gdx` eller i `client-core/src/main` har ändrats mellan commitarna.
+
+**Inte gjort:** Jag har inte kört `check` eller `run`. Jag har inte ändrat några filer i repot utom den här rapporten, inte kopierat några bilder och inte gjort några commits.
