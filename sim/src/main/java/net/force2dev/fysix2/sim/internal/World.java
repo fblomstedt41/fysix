@@ -53,6 +53,8 @@ public final class World implements Simulation {
   private final ShipCollisions collisions;
   private final Respawns respawns;
   private final Duel duel;
+  private final Abilities abilities;
+  private final double[] push = new double[2];
 
   private final double[] gravity = new double[2];
   private final double[] velocity = new double[2];
@@ -116,6 +118,7 @@ public final class World implements Simulation {
     this.collisions = new ShipCollisions(ships, walls, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.duel = new Duel(ships, rules);
+    this.abilities = new Abilities(ships, rules, tuning);
     bodies.update(0);
   }
 
@@ -183,8 +186,9 @@ public final class World implements Simulation {
         continue;
       }
       ships.steer(i, input.players().get(i), tuning);
+      abilities.use(i, input.players().get(i));
       if (ships.landed(i)) {
-        if (ships.thrust[i] > 0) {
+        if (ships.thrust[i] > 0 || ships.burst[i] > 0) {
           // The engine lets go of the surface; the ship leaves with the surface's own velocity.
           ships.landedOn[i] = Ships.NOT_LANDED;
         } else if (landing.placeIsTaken(i)) {
@@ -196,10 +200,12 @@ public final class World implements Simulation {
         } else {
           landing.rideAlong(i);
           passages.follow(i, now, ships.landedOn[i], ships, bodies, happened);
+          abilities.afterStep(i);
           continue;
         }
       }
       moveShip(i, now);
+      abilities.afterStep(i);
     }
     collisions.resolve(now, happened);
     for (int i = 0; i < free.count; i++) {
@@ -217,15 +223,18 @@ public final class World implements Simulation {
     pull.at(ships.x[i], ships.y[i], gravity);
     double gx = gravity[0] * tuning.gravityShipFactor;
     double gy = gravity[1] * tuning.gravityShipFactor;
-    double thrust = ships.thrust[i] * ships.acceleration(i, tuning);
+    double thrust = abilities.thrustShare(i) * ships.acceleration(i, tuning);
     double tx = StrictMath.cos(ships.heading[i]) * thrust;
     double ty = StrictMath.sin(ships.heading[i]) * thrust;
     // Velocity first, then position with the new velocity (FX_R04.02). Thrust and gravity are
     // added to the velocity; nothing ever overwrites it (FX_R02.02).
     velocity[0] = ships.vx[i] + gx * DT;
     velocity[1] = ships.vy[i] + gy * DT;
-    double pushX = tx * DT;
-    double pushY = ty * DT;
+    push[0] = tx * DT;
+    push[1] = ty * DT;
+    abilities.brake(i, velocity, push);
+    double pushX = push[0];
+    double pushY = push[1];
     double escape = pushX == 0 && pushY == 0 ? 0 : bodies.escapeSpeedAt(ships.x[i], ships.y[i]);
     SpeedLimits.addThrust(velocity, pushX, pushY, escape, tuning, rules);
     SpeedLimits.fallBack(velocity, bodies.inAnyRange(ships.x[i], ships.y[i]), tuning, rules);
@@ -378,7 +387,9 @@ public final class World implements Simulation {
           ships.team[slot],
           ships.lives[slot],
           ships.respawnIn[slot] * DT,
-          ships.invulnerable[slot] * DT);
+          ships.invulnerable[slot] * DT,
+          ships.burst[slot] > 0,
+          ships.braking[slot]);
     }
 
     @Override

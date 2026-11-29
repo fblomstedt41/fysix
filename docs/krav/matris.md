@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 10 | 26 | 0 |
+| W3 | 59 | 12 | 28 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -144,8 +144,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.02 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir`, `CannonTest.everyShotCostsEnergyAndTheEnergyRechargesItself` | – |
 | FX_R06.03 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir` | – |
 | FX_R06.04.01 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.aShotLeavesWithTheShipsVelocityPlusTheMuzzleSpeedAlongTheNose`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir` | – |
-| FX_R06.04.09 | Ska | planerad | – | – |
-| FX_R06.04.10 | Ska | planerad | – | – |
+| FX_R06.04.09 | Ska | klar | `AbilityTest.theAfterburnerGivesHalfASecondAtTwiceTheEngineAndDrawsFuel`, `AbilityTest.withoutFuelTheAfterburnerDoesNotLightAndWithoutTheFuelRuleItTakesNone` | – |
+| FX_R06.04.10 | Ska | klar | `AbilityTest.theBrakePushesAgainstTheMotionWithoutTurningTheShipAndStopsAtRest` | – |
 | FX_R06.05 | Ska | klar | `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause`, `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer` | – |
 | FX_R06.06 | Bör | klar | `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause`, `CannonTest.aFasterHitDoesMoreDamage` | – |
 | FX_R06.08 | Bör | pågår | `CannonTest.aShipsOwnShotsCanHitItAfterHalfASecondUnlessTheRulesSayNo`, `CannonTest.shotsHurtATeammateOnlyWhenTheRulesAllowIt` | – |

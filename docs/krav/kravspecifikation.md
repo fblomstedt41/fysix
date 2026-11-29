@@ -323,8 +323,8 @@ Skott är föremål i världen: de ärver skeppets fart, har massa, faller i gra
 | FX_R06.04.06 | Mina ska finnas: Läggs ut, faller i gravitation eller ankras; utlöses av närhet. | Ska | W6 | FS-2007 | planerad |
 | FX_R06.04.07 | Bomb ska finnas: Exploderar med stor tryckvåg som knuffar mer än den skadar. | Ska | W4 | Förebild | planerad |
 | FX_R06.04.08 | Vajer ska finnas: Kopplar last eller annat skepp till det egna (krav FX_R04.24). | Ska | W7 | Förebild | planerad |
-| FX_R06.04.09 | Efterbrännare ska finnas: Kort stöt av dubbel motorkraft, drar bränsle. | Ska | W3 | FS-2007 | planerad |
-| FX_R06.04.10 | Broms ska finnas: Motorkraft mot färdriktningen utan att vända skeppet. | Ska | W3 | Förebild | planerad |
+| FX_R06.04.09 | Efterbrännare ska finnas: Kort stöt av dubbel motorkraft, drar bränsle. | Ska | W3 | FS-2007 | klar |
+| FX_R06.04.10 | Broms ska finnas: Motorkraft mot färdriktningen utan att vända skeppet. | Ska | W3 | Förebild | klar |
 | FX_R06.04.11 | Hopp ska finnas: Flyttar skeppet en kort sträcka i nosens riktning, lång laddtid. | Ska | W8 | FS-2007 | planerad |
 | FX_R06.04.12 | Sköldstöt ska finnas: Tömmer skölden i en liten tryckvåg runt skeppet. | Ska | W8 | Förslag | planerad |
 | FX_R06.05 | Skölden ska ta skada före skrovet och laddas om efter en paus utan skada. Påfyllnaden ska räknas med decimaler så att den fungerar vid alla tidssteg. | Ska | W3 | Fysix | klar |

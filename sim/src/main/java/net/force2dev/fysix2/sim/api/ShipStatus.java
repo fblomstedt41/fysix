@@ -14,6 +14,8 @@ package net.force2dev.fysix2.sim.api;
  * @param respawnIn seconds until a destroyed ship comes back; 0 when it is in play or has no life
  *     left
  * @param invulnerable seconds the ship cannot be hurt for, after it came back (FX_R02.10)
+ * @param afterburner true while an afterburner burst burns (FX_R06.04.09)
+ * @param braking true while the brake is on (FX_R06.04.10)
  */
 public record ShipStatus(
     double hull,
@@ -24,4 +26,6 @@ public record ShipStatus(
     int team,
     int lives,
     double respawnIn,
-    double invulnerable) {}
+    double invulnerable,
+    boolean afterburner,
+    boolean braking) {}

@@ -3,6 +3,7 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.List;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -78,6 +79,18 @@ final class Ships {
   /** Steps a ship that came back cannot be hurt, unless it fires first (FX_R02.10). */
   final int[] invulnerable;
 
+  /** Each slot's ability. */
+  final Ability[] ability;
+
+  /** Whether the ability button was held in the previous step, to tell a new press. */
+  final boolean[] abilityHeld;
+
+  /** Steps left of an afterburner burst (FX_R06.04.09). */
+  final int[] burst;
+
+  /** Whether the brake was on in the latest step (FX_R06.04.10). */
+  final boolean[] braking;
+
   Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots) {
     count = players;
     x = new double[players];
@@ -103,6 +116,10 @@ final class Ships {
     lives = new int[players];
     respawnIn = new int[players];
     invulnerable = new int[players];
+    ability = new Ability[players];
+    abilityHeld = new boolean[players];
+    burst = new int[players];
+    braking = new boolean[players];
     for (int i = 0; i < players; i++) {
       if (!pilots.isEmpty()) {
         classes[i] = pilots.get(i).ship();
@@ -112,8 +129,10 @@ final class Ships {
         shield[i] = classes[i].shield();
         energy[i] = classes[i].energy();
         lives[i] = pilots.get(i).lives();
+        ability[i] = pilots.get(i).ability();
       } else {
         team[i] = i;
+        ability[i] = Ability.NONE;
       }
       landedOn[i] = NOT_LANDED;
       SpawnDef spawn = spawns.get(i);
@@ -187,6 +206,8 @@ final class Ships {
     fuel[i] = classes[i].fuel();
     sinceHurt[i] = 0;
     cooldown[i] = 0;
+    burst[i] = 0;
+    braking[i] = false;
   }
 
   boolean landed(int i) {
@@ -223,6 +244,9 @@ final class Ships {
       h = StateHash.mix(h, lives[i]);
       h = StateHash.mix(h, respawnIn[i]);
       h = StateHash.mix(h, invulnerable[i]);
+      h = StateHash.mix(h, abilityHeld[i] ? 1 : 0);
+      h = StateHash.mix(h, burst[i]);
+      h = StateHash.mix(h, braking[i] ? 1 : 0);
     }
     return h;
   }

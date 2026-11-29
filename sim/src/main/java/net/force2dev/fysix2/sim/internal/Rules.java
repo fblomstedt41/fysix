@@ -33,6 +33,9 @@ final class Rules {
   /** Whether shots hurt ships of the same team. */
   final boolean friendlyFire;
 
+  /** Whether fuel is used up. */
+  final boolean fuel;
+
   /** The length of a match in steps; 0 for no limit. */
   final long timeLimitSteps;
 
@@ -56,6 +59,7 @@ final class Rules {
     this.timeLimitSteps =
         set == null ? 0 : StrictMath.round(set.timeLimit() * SimConstants.TICKS_PER_SECOND);
     this.lastStanding = set != null;
+    this.fuel = set != null && set.fuel();
   }
 
   /**

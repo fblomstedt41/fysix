@@ -629,13 +629,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R06.04.10
     text: "Broms ska finnas: Motorkraft mot färdriktningen utan att vända skeppet."
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R06.04.11
     text: "Hopp ska finnas: Flyttar skeppet en kort sträcka i nosens riktning, lång laddtid."
     prio: Ska
