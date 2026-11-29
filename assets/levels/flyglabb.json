@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 2,
+  "formatVersion" : 3,
   "name" : "Flyglabbet",
   "width" : 10000.0,
   "height" : 8000.0,
@@ -26,5 +26,7 @@
   ],
   "spawns" : [
     { "x" : 2500, "y" : 4306, "headingDegrees" : 90 }
-  ]
+  ],
+  "uniformGravity" : { "x" : 0, "y" : 0 },
+  "deadlyWalls" : false
 }

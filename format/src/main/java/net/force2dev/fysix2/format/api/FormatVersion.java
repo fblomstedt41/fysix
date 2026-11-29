@@ -12,9 +12,10 @@ public final class FormatVersion {
 
   /**
    * The level format this build writes. Version 2 added the slingshot bonus of a body
-   * (docs/adr/0019). Raise together with a migration and a file in the old version among the tests.
+   * (docs/adr/0019), version 3 a pull in a fixed direction and deadly walls (docs/adr/0021). Raise
+   * together with a migration and a file in the old version among the tests.
    */
-  public static final int LEVEL = 2;
+  public static final int LEVEL = 3;
 
   /**
    * The tuning format this build writes. Version 2 holds the values added in wave W2
@@ -22,8 +23,14 @@ public final class FormatVersion {
    */
   public static final int TUNING = 2;
 
-  /** The ship format this build writes. */
-  public static final int SHIP = 1;
+  /** The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021). */
+  public static final int SHIP = 2;
+
+  /** The weapon format this build writes. */
+  public static final int WEAPON = 1;
+
+  /** The rule set format this build writes. */
+  public static final int RULES = 1;
 
   private FormatVersion() {}
 }

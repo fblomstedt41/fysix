@@ -134,7 +134,7 @@ Förslag på styrning (allt går att ändra):
 | FX_R02.06 | Två spelare ska kunna dela ett tangentbord, och upp till fyra ska kunna spela lokalt med handkontroller. | Ska | W3 | FS-2007 | planerad |
 | FX_R02.07 | Menyerna ska visa de tangenter som faktiskt gäller. | Ska | W3 | Fysix | planerad |
 | FX_R02.08 | Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis. | Ska | W3 | Förebild | planerad |
-| FX_R02.09 | En bana ska kunna ange dödliga väggar, där all väggkontakt förstör skeppet. | Ska | W3 | Förebild | planerad |
+| FX_R02.09 | En bana ska kunna ange dödliga väggar, där all väggkontakt förstör skeppet. | Ska | W3 | Förebild | pågår |
 | FX_R02.10 | Ett förstört skepp ska återuppstå efter 2 s vid sin bas eller senaste kontrollpunkt, med 2 s osårbarhet som bryts när spelaren skjuter. | Ska | W3 | Förebild | planerad |
 | FX_R02.11 | Landning ska lyckas på plattor och fasta ytor när farten mot ytan är under gränsvärdet och skeppet lutar högst 20° från ytans normal. Hårdare landning ger studs och skada. | Ska | W2 | Förebild | pågår |
 | FX_R02.12 | Ett landat skepp på en platta ska tankas, lagas och kunna byta utrustning. | Ska | W5 | Förebild | planerad |
@@ -163,8 +163,8 @@ Skeppsklasserna kommer ur funktionsspecifikationen. Värdena är startvärden:
 <!-- KRAV-TABELL kapitel=03 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R03.01 | Varje skepp ska ha egenskaperna massa, form, motorkraft, rotationsfart, skrov, sköld, energi, bränslekapacitet och vapenfästen, angivna i en datafil per klass. | Ska | W3 | Önskemål | planerad |
-| FX_R03.02 | Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last. | Ska | W3 | Önskemål | planerad |
+| FX_R03.01 | Varje skepp ska ha egenskaperna massa, form, motorkraft, rotationsfart, skrov, sköld, energi, bränslekapacitet och vapenfästen, angivna i en datafil per klass. | Ska | W3 | Önskemål | pågår |
+| FX_R03.02 | Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last. | Ska | W3 | Önskemål | pågår |
 | FX_R03.03 | Skeppets storlek ska avgöra träffyta, kollisionsform, hur det syns på radarn och hur kameran ramar in det. | Ska | W3 | Önskemål | planerad |
 | FX_R03.04 | Spelet ska ha minst klasserna Scout, Fighter, Bomber och Defender som spelbara. Mellan två klasser ska acceleration eller rotationsfart skilja minst 25 %. | Ska | W8 | FS-2007 | planerad |
 | FX_R03.05 | HUD ska visa aktuell massa och förhållandet mellan motorkraft och massa, så att spelaren ser varför skeppet känns tyngre. | Bör | W5 | Förslag | planerad |
@@ -230,7 +230,7 @@ Planeter och månar går i fasta banor och kan inte knuffas, men allt annat mås
 | FX_R04.07 | Dragningen från en källa får aldrig överstiga dess ytgravitation. Källor utan fast yta ska ha en kärnradie där dragningen planar ut. | Ska | W1 | Fysix | pågår |
 | FX_R04.08 | Dragningen ska tonas till noll över de sista 20 procenten av räckvidden. Den ska vara kontinuerlig och exakt noll vid räckviddens slut. | Ska | W1 | Fysix | klar |
 | FX_R04.09 | Dragningen från alla källor inom räckvidd ska läggas ihop. | Ska | W1 | Förebild | klar |
-| FX_R04.10 | En bana ska kunna ha en jämn gravitation i en fast riktning, för grottbanor i Gravity Force-stil. | Ska | W3 | FS-2007 | planerad |
+| FX_R04.10 | En bana ska kunna ha en jämn gravitation i en fast riktning, för grottbanor i Gravity Force-stil. | Ska | W3 | FS-2007 | pågår |
 | FX_R04.11 | Kroppar med fast yta ska gå att kollidera med, studsa mot och landa på. | Ska | W1 | Fysix | pågår |
 | FX_R04.12 | Planeter och månar ska kunna gå i fasta banor runt en punkt eller en annan kropp, angivna med radie, omloppstid och startläge. Kroppens läge ska vara en ren funktion av speltiden. | Ska | W1 | Förslag | klar |
 | FX_R04.13 | En passage förbi en kropp i rörelse ska ändra skeppets fart i världen på det sätt som följer av kroppens rörelse. Ett test ska visa att en passage bakom en måne ökar farten. | Ska | W1 | Önskemål | klar |
@@ -312,10 +312,10 @@ Skott är föremål i världen: de ärver skeppets fart, har massa, faller i gra
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
 | FX_R06.01 | Skott ska födas med skeppets hastighet plus vapnets mynningsfart i nosens riktning. | Ska | W3 | Förebild | planerad |
-| FX_R06.02 | Varje vapen ska i datafil ange mynningsfart, eldhastighet, skottets massa, skada, livstid, gravitationsfaktor, energi- eller ammunitionskostnad och högsta antal levande skott. | Ska | W3 | Förslag | planerad |
-| FX_R06.03 | Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen). | Ska | W3 | Förebild | planerad |
+| FX_R06.02 | Varje vapen ska i datafil ange mynningsfart, eldhastighet, skottets massa, skada, livstid, gravitationsfaktor, energi- eller ammunitionskostnad och högsta antal levande skott. | Ska | W3 | Förslag | pågår |
+| FX_R06.03 | Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen). | Ska | W3 | Förebild | pågår |
 | FX_R06.04 | Vapnen och förmågorna i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
-| FX_R06.04.01 | Kanon ska finnas: Snabba, lätta skott. Grundvapen. | Ska | W3 | FS-2007 | planerad |
+| FX_R06.04.01 | Kanon ska finnas: Snabba, lätta skott. Grundvapen. | Ska | W3 | FS-2007 | pågår |
 | FX_R06.04.02 | Spridare ska finnas: Flera skott i solfjäder, kort räckvidd. | Ska | W8 | Förebild | planerad |
 | FX_R06.04.03 | Raket ska finnas: Ostyrd, tung, exploderar med liten tryckvåg. | Ska | W8 | FS-2007 | planerad |
 | FX_R06.04.04 | Målsökande missil ska finnas: Svänger mot målet med begränsad rotationsfart; faller i gravitation och kan luras runt en kropp. | Ska | W8 | FS-2007 | planerad |
@@ -514,12 +514,12 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.07 | I Erövra flaggan ska ett lag få poäng när motståndarens flagga förs till den egna basen medan den egna flaggan står där. En tappad flagga ska ligga kvar som ett föremål i världen tills den tas eller återförs. | Ska | W8 | FS-2007 | planerad |
 | FX_R09.08 | Flaggor, kristaller och bollar ska vara föremål i nivå A med massa, så att de faller i gravitation, kan knuffas och gör bäraren tyngre. | Ska | W8 | Önskemål | planerad |
 | FX_R09.09 | Lediga platser i flerspelarlägen ska kunna fyllas med datorstyrda skepp. | Ska | W8 | Förebild | planerad |
-| FX_R09.10 | Regler för en match (liv, tid, vapen, skada, gravitation, bränsle) ska sparas som namngivna regeluppsättningar, med en standard per läge. | Ska | W3 | Förebild | planerad |
+| FX_R09.10 | Regler för en match (liv, tid, vapen, skada, gravitation, bränsle) ska sparas som namngivna regeluppsättningar, med en standard per läge. | Ska | W3 | Förebild | pågår |
 | FX_R09.11 | Spelet ska levereras med minst 5 duellbanor, varav minst 2 grottbanor med jämn gravitation, och minst 5 loppbanor. Alla ska gå att öppna i editorn. | Ska | W5 | Förslag | planerad |
 | FX_R09.12 | Uppdrag ska kunna spelas av 2–4 spelare tillsammans. | Bör | W8 | FS-2007 | planerad |
 | FX_R09.13 | Läget Sandlåda ska finnas: fri flygning utan mål, där spelaren kan ställa ut föremål och utlösa explosioner medan spelet pågår. | Ska | W2 | Granskning | klar |
-| FX_R09.14 | Regeluppsättningarna Modern (banprognos, förlåtande väggar, automatisk zoom, slungbonus enligt banan) och Klassisk (dödliga väggar, fast skala, ingen banprognos, ingen slungbonus, inget mjukt fartak) ska medfölja. | Ska | W3 | Granskning | planerad |
-| FX_R09.15 | Regeluppsättningen ska kunna ange spelhastighet från 50 till 150 %. | Bör | W3 | Granskning | planerad |
+| FX_R09.14 | Regeluppsättningarna Modern (banprognos, förlåtande väggar, automatisk zoom, slungbonus enligt banan) och Klassisk (dödliga väggar, fast skala, ingen banprognos, ingen slungbonus, inget mjukt fartak) ska medfölja. | Ska | W3 | Granskning | pågår |
+| FX_R09.15 | Regeluppsättningen ska kunna ange spelhastighet från 50 till 150 %. | Bör | W3 | Granskning | pågår |
 | FX_R09.16 | Spelet ska levereras med ett övningsuppdrag och en kampanj på minst 10 uppdrag, byggda i den egna editorn. | Ska | W7 | Förslag | planerad |
 | FX_R09.17 | Spelet ska levereras med minst 3 banor för varje lagläge. | Ska | W8 | Förslag | planerad |
 <!-- /KRAV-TABELL -->

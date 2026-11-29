@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
@@ -54,6 +55,8 @@ public final class TestWorlds {
     private final List<BodyDef> bodies = new ArrayList<>();
     private final List<FreeBodyDef> free = new ArrayList<>();
     private final List<SpawnDef> spawns = new ArrayList<>();
+    private Point uniformGravity = new Point(0, 0);
+    private boolean deadlyWalls;
 
     Builder(double width, double height) {
       this.width = width;
@@ -139,9 +142,31 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Gives the level a pull in a fixed direction, in e/s². */
+    public Builder uniformGravity(double x, double y) {
+      uniformGravity = new Point(x, y);
+      return this;
+    }
+
+    /** Makes every wall destroy a ship that touches it. */
+    public Builder deadlyWalls() {
+      deadlyWalls = true;
+      return this;
+    }
+
     /** Finishes the level. */
     public LevelDef build() {
-      return new LevelDef(1, "test", width, height, walls, bodies, free, spawns);
+      return new LevelDef(
+          FormatVersion.LEVEL,
+          "test",
+          width,
+          height,
+          walls,
+          bodies,
+          free,
+          spawns,
+          uniformGravity,
+          deadlyWalls);
     }
   }
 

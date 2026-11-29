@@ -109,7 +109,16 @@ final class Worlds {
 
     LevelDef build() {
       return new LevelDef(
-          1, "labb", SIZE, SIZE, walls, bodies, free, List.of(new SpawnDef(spawnX, spawnY, 0)));
+          1,
+          "labb",
+          SIZE,
+          SIZE,
+          walls,
+          bodies,
+          free,
+          List.of(new SpawnDef(spawnX, spawnY, 0)),
+          new Point(0, 0),
+          false);
     }
   }
 

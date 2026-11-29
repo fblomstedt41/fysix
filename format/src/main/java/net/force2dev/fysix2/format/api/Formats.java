@@ -3,9 +3,12 @@ package net.force2dev.fysix2.format.api;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
+import net.force2dev.fysix2.format.internal.DataChecks;
 import net.force2dev.fysix2.format.internal.JsonCodec;
 import net.force2dev.fysix2.format.internal.LevelV1ToV2;
+import net.force2dev.fysix2.format.internal.LevelV2ToV3;
 import net.force2dev.fysix2.format.internal.Migration;
+import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV1ToV2;
 
 /**
@@ -22,8 +25,15 @@ public final class Formats {
   /** Tuning format 1 to 2: the values that wave W2 added. */
   private static final List<Migration> TUNING_MIGRATIONS = List.of(new TuningV1ToV2());
 
-  /** Level format 1 to 2: every body gets the slingshot bonus it did not have, none. */
-  private static final List<Migration> LEVEL_MIGRATIONS = List.of(new LevelV1ToV2());
+  /**
+   * Level format 1 to 2: every body gets the slingshot bonus it did not have, none. 2 to 3: no pull
+   * in a fixed direction and ordinary walls.
+   */
+  private static final List<Migration> LEVEL_MIGRATIONS =
+      List.of(new LevelV1ToV2(), new LevelV2ToV3());
+
+  /** Ship format 1 to 2: the outline gets the class values of the fighter. */
+  private static final List<Migration> SHIP_MIGRATIONS = List.of(new ShipV1ToV2());
 
   private Formats() {}
 
@@ -71,18 +81,41 @@ public final class Formats {
   }
 
   /**
-   * Reads a ship shape.
+   * Reads a ship class.
    *
    * @param in the JSON text
    * @param source name used in error messages
-   * @return the ship
+   * @return the ship class
    * @throws FormatException when the file cannot be used
    */
   public static ShipDef readShip(InputStream in, String source) {
-    ShipDef ship = JsonCodec.read(in, source, ShipDef.class, NO_MIGRATIONS, FormatVersion.SHIP);
-    if (ship.shape().size() < 3) {
-      throw new FormatException(source, "shape: a ship outline needs at least three points");
-    }
-    return ship;
+    return DataChecks.ship(
+        JsonCodec.read(in, source, ShipDef.class, SHIP_MIGRATIONS, FormatVersion.SHIP), source);
+  }
+
+  /**
+   * Reads a weapon.
+   *
+   * @param in the JSON text
+   * @param source name used in error messages
+   * @return the weapon
+   * @throws FormatException when the file cannot be used
+   */
+  public static WeaponDef readWeapon(InputStream in, String source) {
+    return DataChecks.weapon(
+        JsonCodec.read(in, source, WeaponDef.class, NO_MIGRATIONS, FormatVersion.WEAPON), source);
+  }
+
+  /**
+   * Reads a rule set.
+   *
+   * @param in the JSON text
+   * @param source name used in error messages
+   * @return the rule set
+   * @throws FormatException when the file cannot be used
+   */
+  public static RuleSet readRules(InputStream in, String source) {
+    return DataChecks.rules(
+        JsonCodec.read(in, source, RuleSet.class, NO_MIGRATIONS, FormatVersion.RULES), source);
   }
 }

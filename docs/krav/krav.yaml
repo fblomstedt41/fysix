@@ -125,7 +125,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R02.10
     text: "Ett förstört skepp ska återuppstå efter 2 s vid sin bas eller senaste kontrollpunkt, med 2 s osårbarhet som bryts när spelaren skjuter."
     prio: Ska
@@ -173,13 +173,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R03.02
     text: "Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last."
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R03.03
     text: "Skeppets storlek ska avgöra träffyta, kollisionsform, hur det syns på radarn och hur kameran ramar in det."
     prio: Ska
@@ -317,7 +317,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R04.11
     text: "Kroppar med fast yta ska gå att kollidera med, studsa mot och landa på."
     prio: Ska
@@ -563,13 +563,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R06.03
     text: "Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen)."
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R06.04
     text: "Vapnen och förmågorna i tabellen ska finnas, i de milstolpar som anges."
     prio: Ska
@@ -581,7 +581,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R06.04.02
     text: "Spridare ska finnas: Flera skott i solfjäder, kort räckvidd."
     prio: Ska
@@ -1115,7 +1115,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R09.11
     text: "Spelet ska levereras med minst 5 duellbanor, varav minst 2 grottbanor med jämn gravitation, och minst 5 loppbanor. Alla ska gå att öppna i editorn."
     prio: Ska
@@ -1139,13 +1139,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R09.15
     text: "Regeluppsättningen ska kunna ange spelhastighet från 50 till 150 %."
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R09.16
     text: "Spelet ska levereras med ett övningsuppdrag och en kampanj på minst 10 uppdrag, byggda i den egna editorn."
     prio: Ska

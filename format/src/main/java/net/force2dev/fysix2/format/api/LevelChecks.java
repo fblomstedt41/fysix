@@ -13,6 +13,9 @@ public final class LevelChecks {
   /** No body pulls farther than this; a larger number in a file is a mistake. */
   private static final double MAX_RANGE = 100_000;
 
+  /** No level pulls harder than this in a fixed direction; a larger number is a mistake. */
+  private static final double MAX_UNIFORM_GRAVITY = 1000;
+
   /** The simulation names the objects it makes itself with this prefix. */
   private static final String RESERVED_PREFIX = "nr-";
 
@@ -30,6 +33,13 @@ public final class LevelChecks {
     if (!(level.width() > 0) || !(level.height() > 0)) {
       throw new FormatException(source, "width, height: the playing field must have a size");
     }
+    Point pull = level.uniformGravity();
+    require(
+        Double.isFinite(pull.x())
+            && Double.isFinite(pull.y())
+            && StrictMath.hypot(pull.x(), pull.y()) <= MAX_UNIFORM_GRAVITY,
+        source,
+        "uniformGravity: must not exceed " + (long) MAX_UNIFORM_GRAVITY + " e/s²");
     List<String> ids = new ArrayList<>();
     for (WallDef wall : level.walls()) {
       unique(ids, wall.id(), "walls", source);

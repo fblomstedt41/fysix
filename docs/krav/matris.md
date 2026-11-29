@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 0 | 1 | 0 |
+| W3 | 59 | 0 | 11 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -73,7 +73,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.10 | Ska | pågår | `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `FlightLabRenderTest.whenTheLabCannotStartTheScreenSaysSoAndShowsNothingElse` | – |
 | FX_R08.01 | Ska | struken | – | – |
 | FX_R08.18 | Ska | klar | `CameraAndSceneTest.inOpenSpaceTheShipIsAlwaysInTheMiddleOfTheScreenHoweverFastItGoes`, `CameraAndSceneTest.atTheEdgeOfTheWorldTheViewStopsAndTheShipMovesOutFromTheMiddle`, `CameraAndSceneTest.aWorldSmallerThanTheViewIsShownInTheMiddle` | – |
-| FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `FormatsTest.aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
+| FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
 | FX_R14.07 | Ska | klar | `CameraAndSceneTest.everyExhaustParticleIsDrawnWithTheColourAndStrengthOfItsAge`, `ParticlesTest.exhaustGoesFromWhiteYellowOverRedToGreyAndFadesAway`, `ParticlesTest.aParticleIsGoneWhenItsLifeIsOver`, `FlightLabRenderTest.theExhaustTrailShowsBothFreshAndOldParticles`, `FlightLabRenderTest.aSecondOfThrustLiftsTheShipAndLeavesExhaustDownToThePlanet` | – |
 | FX_R14.09 | Ska | klar | `ControlsAndPanelTest.starsMoveAgainstTheCameraSlowerTheFartherAwayAndAreAlwaysTheSame`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
 | FX_R14.19 | Ska | pågår | `CameraAndSceneTest.theSceneIsDrawnBackToFrontWithTheShipLast`, `CameraAndSceneTest.thePaletteHasEightBaseColours`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
@@ -91,7 +91,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R18.23 | Ska | klar | `LabSessionTest.everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues`, `LabSessionTest.theRecordingCarriesTheChecksumsOfTheFilesTheLabRead`, `ReplayTest.aRecordingMadeWithAnotherProgramLevelOrDataIsRefused`, `ReplayTest.theHeaderCarriesProgramVersionAndChecksums` | – |
 | FX_R18.24 | Ska | klar | `CameraAndSceneTest.shapesFarOutInALargeLevelArePlacedAsExactlyAsNearTheOrigin`, `CameraAndSceneTest.theShipIsDrawnAtTheCentreWhereverItIsInTheWorld` | – |
 | FX_R19.03 | Ska | pågår | `LabSessionTest.aControlHeldWhenAFrameBeginsActsInThatFramesFirstStep`, `MatchTest.controlsReachTheSimulationInTheVeryNextStep` | – |
-| FX_R19.05 | Ska | klar | `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.aClientValueTheGameHasNoMeaningForIsAnErrorThatNamesFileAndValue`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aMissingOrMistypedFieldIsAnErrorThatNamesTheField`, `FormatsTest.brokenJsonIsAnErrorNotACrash`, `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `FormatsTest.bodiesThatCircleEachOtherAreRejected`, `FormatsTest.aBrokenTuningFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBrokenShipFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBodyWithAnAbsurdRangeAndANameKeptForTheGameAreRejected` | – |
+| FX_R19.05 | Ska | klar | `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.aClientValueTheGameHasNoMeaningForIsAnErrorThatNamesFileAndValue`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aMissingOrMistypedFieldIsAnErrorThatNamesTheField`, `FormatsTest.brokenJsonIsAnErrorNotACrash`, `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `FormatsTest.bodiesThatCircleEachOtherAreRejected`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `FormatsTest.aBrokenTuningFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBrokenShipFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBodyWithAnAbsurdRangeAndANameKeptForTheGameAreRejected` | – |
 | FX_R19.06 | Ska | pågår | `LabSessionTest.aLabThatCouldNotStartLogsItOnceAndIsNotTriedAgain`, `LabSessionTest.anErrorWhileFlyingIsLoggedOnceShownAndNotRepeatedEveryFrame` | – |
 | FX_R19.07 | Ska | klar | `ArchitectureTest.nothingInTheGameUsesTheNetwork`, `ArchitectureTest.networkRuleCatchesThePlantedViolation` | – |
 
@@ -128,22 +128,22 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R02.06 | Ska | planerad | – | – |
 | FX_R02.07 | Ska | planerad | – | – |
 | FX_R02.08 | Ska | planerad | – | – |
-| FX_R02.09 | Ska | planerad | – | – |
+| FX_R02.09 | Ska | pågår | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls` | – |
 | FX_R02.10 | Ska | planerad | – | – |
 | FX_R02.13 | Ska | planerad | – | – |
 | FX_R02.14 | Ska | planerad | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld` | – |
-| FX_R03.01 | Ska | planerad | – | – |
-| FX_R03.02 | Ska | planerad | – | – |
+| FX_R03.01 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected` | – |
+| FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf` | – |
 | FX_R03.03 | Ska | planerad | – | – |
 | FX_R03.08 | Ska | planerad | – | – |
-| FX_R04.10 | Ska | planerad | – | – |
+| FX_R04.10 | Ska | pågår | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected` | – |
 | FX_R04.20 | Ska | planerad | – | – |
 | FX_R05.11 | Ska | planerad | – | – |
 | FX_R05.12 | Ska | planerad | – | – |
 | FX_R06.01 | Ska | planerad | – | – |
-| FX_R06.02 | Ska | planerad | – | – |
-| FX_R06.03 | Ska | planerad | – | – |
-| FX_R06.04.01 | Ska | planerad | – | – |
+| FX_R06.02 | Ska | pågår | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas` | – |
+| FX_R06.03 | Ska | pågår | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas` | – |
+| FX_R06.04.01 | Ska | pågår | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas` | – |
 | FX_R06.04.09 | Ska | planerad | – | – |
 | FX_R06.04.10 | Ska | planerad | – | – |
 | FX_R06.05 | Ska | planerad | – | – |
@@ -156,9 +156,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R08.16 | Bör | planerad | – | – |
 | FX_R09.01.01 | Ska | planerad | – | – |
 | FX_R09.04 | Ska | planerad | – | – |
-| FX_R09.10 | Ska | planerad | – | – |
-| FX_R09.14 | Ska | planerad | – | – |
-| FX_R09.15 | Bör | planerad | – | – |
+| FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected` | – |
+| FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel` | – |
+| FX_R09.15 | Bör | pågår | `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected` | – |
 | FX_R12.01 | Ska | planerad | – | – |
 | FX_R12.10 | Ska | planerad | – | – |
 | FX_R12.13 | Ska | planerad | – | – |

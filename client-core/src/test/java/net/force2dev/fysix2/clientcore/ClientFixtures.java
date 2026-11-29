@@ -70,7 +70,22 @@ final class ClientFixtures {
 
   static ShipDef ship() {
     return new ShipDef(
-        1, "fighter", List.of(new Point(7, 0), new Point(-5, 4.5), new Point(-5, -4.5)));
+        2,
+        "fighter",
+        List.of(new Point(7, 0), new Point(-5, 4.5), new Point(-5, -4.5)),
+        6,
+        10,
+        2200,
+        300,
+        100,
+        50,
+        3,
+        10,
+        100,
+        20,
+        100,
+        0.01,
+        List.of("cannon"));
   }
 
   /** Ship at (99 000, 50 000) pointing right; a planet below it; a wall and a stone nearby. */
@@ -90,7 +105,9 @@ final class ClientFixtures {
                         new Point(99_300, 50_200)))),
             List.of(new BodyDef("planet", 99_000, 49_000, 300, 80, 2, 2000, null, 0)),
             List.of(new FreeBodyDef("stone", 99_100, 50_050, 0, 0, 8, 100)),
-            List.of(new SpawnDef(99_000, 50_000, 0)));
+            List.of(new SpawnDef(99_000, 50_000, 0)),
+            new Point(0, 0),
+            false);
     return Simulations.create(level, tuning(), 1);
   }
 

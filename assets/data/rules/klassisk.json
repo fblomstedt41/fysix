@@ -1,0 +1,20 @@
+{
+  "formatVersion" : 1,
+  "id" : "klassisk",
+  "name" : "Klassisk",
+  "standardFor" : [ ],
+  "lives" : 3,
+  "timeLimit" : 0,
+  "weapons" : true,
+  "damageFactor" : 1,
+  "gravityFactor" : 1,
+  "fuel" : true,
+  "deadlyWalls" : true,
+  "slingBonus" : false,
+  "softCap" : false,
+  "predictedPath" : false,
+  "autoZoom" : false,
+  "gameSpeed" : 1,
+  "selfHit" : true,
+  "friendlyFire" : false
+}

@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.format;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,10 +15,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -27,6 +32,11 @@ class FormatsTest {
 
   /** The example level in the current version of the format. */
   private static String minimal() throws IOException {
+    return fixture("/levels/v3/minimal.json");
+  }
+
+  /** The same level as it was written in version 2, before a level could pull in one direction. */
+  private static String minimalV2() throws IOException {
     return fixture("/levels/v2/minimal.json");
   }
 
@@ -61,8 +71,10 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
-    assertEquals(2, level.formatVersion());
+    assertEquals(3, level.formatVersion());
     assertEquals("Minimal", level.name());
+    assertEquals(new Point(0, -40), level.uniformGravity());
+    assertTrue(level.deadlyWalls());
     assertEquals(1000.0, level.width());
     assertEquals(4, level.walls().get(0).points().size());
     assertEquals(2, level.bodies().size());
@@ -76,25 +88,58 @@ class FormatsTest {
   @Test
   @Krav("FX_R11.14")
   void aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion() throws IOException {
-    // Version 1 had no slingshot bonus. Read today, the level says version 2, every body has a
+    // Version 1 had no slingshot bonus. Read today, the level says version 3, every body has a
     // bonus of zero, and everything else is exactly as in the file.
     LevelDef old = read(minimalV1());
-    assertEquals(2, old.formatVersion());
+    assertEquals(3, old.formatVersion());
     for (BodyDef body : old.bodies()) {
       assertEquals(0.0, body.slingBonus(), body.id());
     }
-    LevelDef current = read(minimal().replace("\"slingBonus\" : 0.15", "\"slingBonus\" : 0"));
+    LevelDef current =
+        read(ordinary(minimal()).replace("\"slingBonus\" : 0.15", "\"slingBonus\" : 0"));
     assertEquals(current, old);
-    // Written again it is a version 2 file, which reads back the same.
+    // Written again it is a file of the current version, which reads back the same.
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeLevel(old, out);
     String written = out.toString(StandardCharsets.UTF_8);
-    assertTrue(written.contains("\"formatVersion\" : 2"), written);
+    assertTrue(written.contains("\"formatVersion\" : 3"), written);
     assertTrue(written.contains("\"slingBonus\""), written);
     assertEquals(old, read(written));
     // A version 1 file with a field that only version 2 knows is still wrong where it is wrong:
     // an unknown field is not forgiven because the file is old.
     assertRejected(minimalV1().replace("\"name\"", "\"colour\" : \"red\", \"name\""), "colour");
+  }
+
+  /** The example level without the pull in one direction and with ordinary walls. */
+  private static String ordinary(String level) {
+    return level
+        .replace(
+            "\"uniformGravity\" : { \"x\" : 0, \"y\" : -40 }",
+            "\"uniformGravity\" : { \"x\" : 0, \"y\" : 0 }")
+        .replace("\"deadlyWalls\" : true", "\"deadlyWalls\" : false");
+  }
+
+  @Test
+  @Krav({"FX_R11.14", "FX_R04.10", "FX_R02.09"})
+  void aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls() throws IOException {
+    LevelDef old = read(minimalV2());
+    assertEquals(3, old.formatVersion());
+    assertEquals(new Point(0, 0), old.uniformGravity());
+    assertFalse(old.deadlyWalls());
+    assertEquals(read(ordinary(minimal())), old);
+    // A version 2 file with a field that came in version 3 is wrong, not half-new.
+    String last = "\"spawns\" : [";
+    assertRejected(
+        minimalV2().replace(last, "\"deadlyWalls\" : true, " + last), "deadlyWalls", "version 2");
+  }
+
+  @Test
+  @Krav({"FX_R04.10", "FX_R19.05"})
+  void aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected() throws IOException {
+    assertRejected(minimal().replace("\"y\" : -40 }", "\"y\" : -4000 }"), "uniformGravity", "1000");
+    String withoutWalls = minimal().replace(",\n  \"deadlyWalls\" : true", "");
+    assertFalse(withoutWalls.contains("deadlyWalls"));
+    assertRejected(withoutWalls, "deadlyWalls");
   }
 
   @Test
@@ -142,12 +187,12 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aFileFromANewerGameIsRejectedWithBothVersions() throws IOException {
     assertRejected(
-        minimal().replace("\"formatVersion\" : 2", "\"formatVersion\" : 3"),
+        minimal().replace("\"formatVersion\" : 3", "\"formatVersion\" : 4"),
         "formatVersion",
-        "version 3",
-        "up to version 2");
-    assertRejected(minimal().replace("\"formatVersion\" : 2,", ""), "formatVersion");
-    assertRejected(minimal().replace("\"formatVersion\" : 2", "\"formatVersion\" : 0"), "0");
+        "version 4",
+        "up to version 3");
+    assertRejected(minimal().replace("\"formatVersion\" : 3,", ""), "formatVersion");
+    assertRejected(minimal().replace("\"formatVersion\" : 3", "\"formatVersion\" : 0"), "0");
   }
 
   @Test
@@ -208,7 +253,178 @@ class FormatsTest {
     try (InputStream in = Files.newInputStream(ASSETS.resolve("data/ships/fighter.json"))) {
       ShipDef ship = Formats.readShip(in, "fighter.json");
       assertEquals(4, ship.shape().size());
+      assertEquals(FormatVersion.SHIP, ship.formatVersion());
     }
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/weapons/cannon.json"))) {
+      assertEquals("cannon", Formats.readWeapon(in, "cannon.json").id());
+    }
+    for (String id : new String[] {"modern", "klassisk"}) {
+      try (InputStream in = Files.newInputStream(ASSETS.resolve("data/rules/" + id + ".json"))) {
+        assertEquals(id, Formats.readRules(in, id + ".json").id());
+      }
+    }
+  }
+
+  private static ShipDef shippedFighter() throws IOException {
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/ships/fighter.json"))) {
+      return Formats.readShip(in, "fighter.json");
+    }
+  }
+
+  private static RuleSet shippedRules(String id) throws IOException {
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/rules/" + id + ".json"))) {
+      return Formats.readRules(in, id + ".json");
+    }
+  }
+
+  @Test
+  @Krav({"FX_R03.01", "FX_R03.02"})
+  void aShipClassFileHoldsEverythingTheClassIsMadeOf() throws IOException {
+    ShipDef fighter = shippedFighter();
+    assertEquals("fighter", fighter.id());
+    assertEquals(6.0, fighter.radius());
+    assertEquals(10.0, fighter.mass());
+    assertEquals(2200.0, fighter.engineForce());
+    assertEquals(300.0, fighter.turnRate());
+    assertEquals(100.0, fighter.hull());
+    assertEquals(50.0, fighter.shield());
+    assertEquals(100.0, fighter.energy());
+    assertEquals(100.0, fighter.fuel());
+    assertEquals(java.util.List.of("cannon"), fighter.weapons());
+    // The total mass is the hull with its equipment and the fuel in the tank; with a full tank the
+    // fighter accelerates as the ship of the tuning values did, 200 e/s².
+    assertEquals(11.0, fighter.totalMass(fighter.fuel()), 1e-12);
+    assertEquals(200.0, fighter.engineForce() / fighter.totalMass(fighter.fuel()), 1e-9);
+    assertEquals(220.0, fighter.engineForce() / fighter.totalMass(0), 1e-9);
+  }
+
+  @Test
+  @Krav({"FX_R11.14", "FX_R03.01"})
+  void aShipFileOfVersionOneGetsTheClassValuesOfTheFighter() throws IOException {
+    ShipDef old;
+    try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v1/ships/fighter.json")) {
+      assertNotNull(in, "the version 1 ship fixture is missing");
+      old = Formats.readShip(in, "data/v1/ships/fighter.json");
+    }
+    assertEquals(shippedFighter(), old);
+    FormatException mixed =
+        assertThrows(
+            FormatException.class,
+            () ->
+                Formats.readShip(
+                    text(
+                        "{ \"formatVersion\" : 1, \"id\" : \"x\", \"hull\" : 5, \"shape\" :"
+                            + " [ { \"x\" : 0, \"y\" : 0 }, { \"x\" : 1, \"y\" : 0 },"
+                            + " { \"x\" : 0, \"y\" : 1 } ] }"),
+                    "x.json"));
+    assertTrue(mixed.getMessage().contains("hull"), mixed.getMessage());
+  }
+
+  @Test
+  @Krav({"FX_R03.01", "FX_R19.05"})
+  void aShipClassWithValuesTheGameHasNoMeaningForIsRejected() throws IOException {
+    String fighter = Files.readString(ASSETS.resolve("data/ships/fighter.json"));
+    for (String[] bad :
+        new String[][] {
+          {"\"radius\" : 6", "\"radius\" : 0", "radius"},
+          {"\"mass\" : 10", "\"mass\" : -1", "mass"},
+          {"\"hull\" : 100", "\"hull\" : 0", "hull"},
+          {"\"shieldRate\" : 10", "\"shieldRate\" : -2", "shieldRate"},
+          {"\"weapons\" : [ \"cannon\" ]", "\"weapons\" : [ \"\" ]", "weapons"}
+        }) {
+      assertTrue(fighter.contains(bad[0]), bad[0]);
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () -> Formats.readShip(text(fighter.replace(bad[0], bad[1])), "f.json"));
+      assertTrue(error.getMessage().contains(bad[2]), error.getMessage());
+    }
+  }
+
+  @Test
+  @Krav({"FX_R06.02", "FX_R06.03", "FX_R06.04.01"})
+  void theCannonIsAWeaponFileWithEveryValueAWeaponHas() throws IOException {
+    WeaponDef cannon;
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/weapons/cannon.json"))) {
+      cannon = Formats.readWeapon(in, "cannon.json");
+    }
+    assertEquals(600.0, cannon.muzzleSpeed());
+    assertEquals(6.0, cannon.fireRate());
+    assertEquals(0.05, cannon.shotMass());
+    assertEquals(10.0, cannon.damage());
+    assertEquals(3.0, cannon.life());
+    assertEquals(1.0, cannon.gravityFactor());
+    assertEquals(4.0, cannon.energyCost());
+    assertEquals(0.0, cannon.ammoCost());
+    assertEquals(12, cannon.maxLive());
+    String text = Files.readString(ASSETS.resolve("data/weapons/cannon.json"));
+    for (String[] bad :
+        new String[][] {
+          {"\"ammoCost\" : 0", "\"ammoCost\" : 1", "ammoCost"},
+          {"\"gravityFactor\" : 1", "\"gravityFactor\" : 3", "gravityFactor"},
+          {"\"maxLive\" : 12", "\"maxLive\" : 0", "maxLive"},
+          {"\"fireRate\" : 6", "\"fireRate\" : 0", "fireRate"},
+          {"  \"life\" : 3,\n", "", "life"}
+        }) {
+      assertTrue(text.contains(bad[0]), bad[0]);
+      String broken = text.replace(bad[0], bad[1]);
+      FormatException error =
+          assertThrows(FormatException.class, () -> Formats.readWeapon(text(broken), "c.json"));
+      assertTrue(error.getMessage().contains(bad[2]), error.getMessage());
+    }
+  }
+
+  @Test
+  @Krav({"FX_R09.10", "FX_R09.14"})
+  void modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel() throws IOException {
+    RuleSet modern = shippedRules("modern");
+    RuleSet classic = shippedRules("klassisk");
+    assertEquals("Modern", modern.name());
+    assertEquals("Klassisk", classic.name());
+    assertEquals(java.util.List.of("duel"), modern.standardFor());
+    assertEquals(java.util.List.of(), classic.standardFor());
+    // Modern: predicted path, forgiving walls, automatic zoom, the level's slingshot bonus.
+    assertTrue(modern.predictedPath());
+    assertFalse(modern.deadlyWalls());
+    assertTrue(modern.autoZoom());
+    assertTrue(modern.slingBonus());
+    assertTrue(modern.softCap());
+    // Classic: deadly walls, fixed scale, no predicted path, no slingshot bonus, no soft cap.
+    assertTrue(classic.deadlyWalls());
+    assertFalse(classic.autoZoom());
+    assertFalse(classic.predictedPath());
+    assertFalse(classic.slingBonus());
+    assertFalse(classic.softCap());
+  }
+
+  @Test
+  @Krav({"FX_R09.10", "FX_R09.15", "FX_R19.05"})
+  void aRuleSetWithValuesOutsideTheirRangeIsRejected() throws IOException {
+    String text = Files.readString(ASSETS.resolve("data/rules/modern.json"));
+    for (String[] bad :
+        new String[][] {
+          {"\"gameSpeed\" : 1", "\"gameSpeed\" : 1.6", "gameSpeed"},
+          {"\"gameSpeed\" : 1", "\"gameSpeed\" : 0.4", "gameSpeed"},
+          {"\"lives\" : 3", "\"lives\" : 0", "lives"},
+          {"\"gravityFactor\" : 1", "\"gravityFactor\" : 2.5", "gravityFactor"},
+          {"\"timeLimit\" : 0", "\"timeLimit\" : -5", "timeLimit"}
+        }) {
+      assertTrue(text.contains(bad[0]), bad[0]);
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () -> Formats.readRules(text(text.replace(bad[0], bad[1])), "m.json"));
+      assertTrue(error.getMessage().contains(bad[2]), error.getMessage());
+    }
+    // The two ends of the game speed are allowed.
+    assertEquals(
+        0.5,
+        Formats.readRules(text(text.replace("\"gameSpeed\" : 1", "\"gameSpeed\" : 0.5")), "m")
+            .gameSpeed());
+    assertEquals(
+        1.5,
+        Formats.readRules(text(text.replace("\"gameSpeed\" : 1", "\"gameSpeed\" : 1.5")), "m")
+            .gameSpeed());
   }
 
   @Test
@@ -292,7 +508,9 @@ class FormatsTest {
             level.walls(),
             level.bodies(),
             level.freeBodies(),
-            level.spawns());
+            level.spawns(),
+            level.uniformGravity(),
+            level.deadlyWalls());
     assertThrows(
         IllegalArgumentException.class,
         () -> Formats.writeLevel(stale, new ByteArrayOutputStream()));
