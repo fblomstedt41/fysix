@@ -96,6 +96,18 @@ public interface WorldView {
   Vec2 gravityAt(double x, double y);
 
   /**
+   * Says why a loose object of a given size cannot be put at a point right now, so that a program
+   * can ask before it sends the command.
+   *
+   * @param x x of the centre
+   * @param y y of the centre
+   * @param radius the object's radius
+   * @return what is in the way, or an empty text when the place is free and there is room for one
+   *     more object
+   */
+  String placementProblem(double x, double y, double radius);
+
+  /**
    * The strength of one body's pull at a point right now, before any gravity factor.
    *
    * @param body 0 to {@link #bodyCount()} - 1

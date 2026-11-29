@@ -42,8 +42,8 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
         throw new IllegalArgumentException("step " + i + " has the wrong number of player slots");
       }
       for (Command command : step.commands()) {
-        switch (command) {
-          case Command.SetTuning set -> requireWord(set.name(), "tuning name");
+        if (command instanceof Command.SetTuning set) {
+          requireWord(set.name(), "tuning name");
         }
       }
     }
@@ -132,6 +132,16 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
                   .append(' ')
                   .append(Double.toHexString(set.value()))
                   .append('\n');
+          case Command.SpawnFreeBody spawn ->
+              out.append("c spawn ")
+                  .append(hex(spawn.x(), spawn.y(), spawn.velocityX(), spawn.velocityY()))
+                  .append(' ')
+                  .append(hex(spawn.radius(), spawn.mass()))
+                  .append('\n');
+          case Command.Explode blast ->
+              out.append("c explode ")
+                  .append(hex(blast.x(), blast.y(), blast.push(), blast.radius()))
+                  .append('\n');
         }
       }
     }
@@ -188,6 +198,12 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
         } else if (line.startsWith("c tuning ")) {
           String[] f = line.substring(9).split(" ", -1);
           commands.add(new Command.SetTuning(f[0], Double.parseDouble(f[1])));
+        } else if (line.startsWith("c spawn ")) {
+          double[] v = numbers(line.substring(8), 6);
+          commands.add(new Command.SpawnFreeBody(v[0], v[1], v[2], v[3], v[4], v[5]));
+        } else if (line.startsWith("c explode ")) {
+          double[] v = numbers(line.substring(10), 4);
+          commands.add(new Command.Explode(v[0], v[1], v[2], v[3]));
         } else if (line.startsWith("end ")) {
           endHash = Long.parseUnsignedLong(line.substring(4).toLowerCase(Locale.ROOT), 16);
         } else if (!line.isBlank()) {
@@ -205,6 +221,30 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
       // Malformed numbers, values out of range, steps out of order: all are a damaged file.
       throw new ReplayException("the recording is damaged: " + e.getMessage());
     }
+  }
+
+  /** Numbers written so that every bit comes back. */
+  private static String hex(double... values) {
+    StringBuilder out = new StringBuilder();
+    for (double value : values) {
+      if (out.length() > 0) {
+        out.append(' ');
+      }
+      out.append(Double.toHexString(value));
+    }
+    return out.toString();
+  }
+
+  private static double[] numbers(String text, int count) {
+    String[] parts = text.split(" ", -1);
+    if (parts.length != count) {
+      throw new ReplayException("expected " + count + " numbers, found: " + text);
+    }
+    double[] values = new double[count];
+    for (int i = 0; i < count; i++) {
+      values[i] = Double.parseDouble(parts[i]);
+    }
+    return values;
   }
 
   private static String field(String line, String name) {

@@ -54,6 +54,8 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code lab-start.png}, {@code lab-start-dense.png}, {@code lab-liftoff.png}: the first view
  *       of the game as shipped at the W1 gate (a second frozen set of data), with the interface, on
  *       two screens, and after a second of thrust
+ *   <li>{@code lab-object.png}, {@code lab-blast.png}: the sandbox, with an object put out in front
+ *       of the ship, and a third of a second after an explosion there
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  * </ul>
  */
@@ -295,6 +297,20 @@ public final class RenderProbe extends ApplicationAdapter {
     start.controls().set(Control.THRUST, true);
     frames(start, 120);
     renderLab(start, 1280, 720, "lab-liftoff.png", true);
+
+    // The sandbox: an object put out in front of the ship, and an explosion a third of a second
+    // old whose front bends the image.
+    start.controls().set(Control.THRUST, false);
+    start.controls().set(Control.SANDBOX_OBJECT, true);
+    frames(start, 2);
+    start.controls().set(Control.SANDBOX_OBJECT, false);
+    frames(start, 20);
+    renderLab(start, 1280, 720, "lab-object.png", false);
+    start.controls().set(Control.SANDBOX_BLAST, true);
+    frames(start, 2);
+    start.controls().set(Control.SANDBOX_BLAST, false);
+    frames(start, 38);
+    renderLab(start, 1280, 720, "lab-blast.png", false);
   }
 
   private void renderLab(
@@ -304,7 +320,7 @@ public final class RenderProbe extends ApplicationAdapter {
     RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
     TextPainter text = new TextPainter();
     try {
-      pipeline.render(new FrameContext(width, height, List.of()));
+      pipeline.render(new FrameContext(width, height, lab.rings(width, height)));
       if (!withInterface) {
         write(file, pipeline.readPixels());
       } else if (lab.stopped()) {

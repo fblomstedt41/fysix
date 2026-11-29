@@ -8,7 +8,8 @@ package net.force2dev.fysix2.sim.api;
  * (FX_R18.19). The set of events is closed: every event is one of the records below. New records
  * may be added; existing ones do not change meaning.
  */
-public sealed interface SimEvent permits SimEvent.Collided, SimEvent.Landed, SimEvent.Crushed {
+public sealed interface SimEvent
+    permits SimEvent.Collided, SimEvent.Landed, SimEvent.Crushed, SimEvent.Exploded {
 
   /**
    * The step in which the event happened.
@@ -81,4 +82,15 @@ public sealed interface SimEvent permits SimEvent.Collided, SimEvent.Landed, Sim
    * @param bodyId the id of the body that ran over it
    */
   record Crushed(long tick, Mover mover, int moverIndex, String bodyId) implements SimEvent {}
+
+  /**
+   * An explosion went off.
+   *
+   * @param tick the step in which it happened
+   * @param x x of its centre
+   * @param y y of its centre
+   * @param radius how far it reaches
+   * @param push the change of speed it gives at its centre, in e/s
+   */
+  record Exploded(long tick, double x, double y, double radius, double push) implements SimEvent {}
 }

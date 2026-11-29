@@ -55,7 +55,7 @@ class ControlsAndPanelTest {
   @Krav("FX_R16.11")
   void thePanelListsEveryTuningValueAndChangesTheSelectedOne() {
     TuningPanel panel = new TuningPanel(ClientFixtures.tuning());
-    assertEquals(30, panel.size());
+    assertEquals(36, panel.size());
     assertEquals("ship.radius", panel.name(0));
     panel.down();
     assertEquals("ship.thrustAccel", panel.name(panel.selected()));
@@ -64,7 +64,7 @@ class ControlsAndPanelTest {
     assertEquals(new TuningPanel.Change("ship.thrustAccel", 200.0), panel.adjust(-1));
     panel.up();
     panel.up();
-    assertEquals(29, panel.selected(), "the selection wraps around");
+    assertEquals(35, panel.selected(), "the selection wraps around");
     panel.down();
     assertEquals(0, panel.selected());
   }

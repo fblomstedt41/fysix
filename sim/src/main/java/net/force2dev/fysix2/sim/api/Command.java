@@ -1,21 +1,48 @@
 package net.force2dev.fysix2.sim.api;
 
 /**
- * A change to the world that does not come from a player's controls: a sandbox action, an editor
- * injection or a live tuning change.
+ * Something that changes the world from outside the rules of play: a tuning value set from the
+ * developer panel, or an action in the sandbox.
  *
- * <p>Commands enter through {@link TickInput} and are recorded in replays like any other input.
- * That keeps the simulation deterministic even while values are being tuned (FX_R18.20). The set of
- * commands is closed: every command is one of the records below, so each can be written to a replay
- * and read back.
+ * <p>Commands enter through {@link TickInput} only, so they are recorded and replayed together with
+ * the players' controls (FX_R18.20). The set of commands is closed: every command is one of the
+ * records below. New records may be added.
  */
-public sealed interface Command permits Command.SetTuning {
+public sealed interface Command permits Command.SetTuning, Command.SpawnFreeBody, Command.Explode {
 
   /**
-   * Changes one tuning value from the next step on.
+   * Changes one of the simulation's tuning values from this step on.
    *
-   * @param name the name of the value, for example {@code "ship.thrustAccel"}
+   * @param name the name of the value, one of {@link Simulations#tuningNames()}
    * @param value the new value
    */
   record SetTuning(String name, double value) implements Command {}
+
+  /**
+   * Puts a new loose object into the world (FX_R09.13). Refused when the place is outside the
+   * field, in or touching a wall, inside a body, or when the world already holds {@link
+   * SimConstants#MAX_FREE_BODIES} loose objects.
+   *
+   * @param x x of its centre
+   * @param y y of its centre
+   * @param velocityX its velocity to the right, in e/s
+   * @param velocityY its velocity upward, in e/s
+   * @param radius its radius, greater than zero
+   * @param mass its mass, greater than zero
+   */
+  record SpawnFreeBody(
+      double x, double y, double velocityX, double velocityY, double radius, double mass)
+      implements Command {}
+
+  /**
+   * Sets off an explosion that pushes every ship and loose object within its reach straight away
+   * from its centre (FX_R09.13). The push is strongest at the centre and falls evenly to nothing at
+   * the edge.
+   *
+   * @param x x of the centre
+   * @param y y of the centre
+   * @param push the change of speed at the centre, in e/s, not negative
+   * @param radius how far the explosion reaches, greater than zero
+   */
+  record Explode(double x, double y, double push, double radius) implements Command {}
 }

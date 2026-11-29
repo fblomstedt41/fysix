@@ -18,9 +18,11 @@ import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.FlightFiles;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.FrameTimer;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.clientcore.api.Ring;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.session.api.Playback;
 import net.force2dev.fysix2.session.api.Replay;
@@ -124,7 +126,7 @@ class LabSessionTest {
     rig.lab.controls().set(Control.THRUST, true);
     rig.press(Control.PANEL_TOGGLE);
     int rows = rig.lab.panelNames().size();
-    assertEquals(30, rows, "the sixteen values of the simulation and the fourteen of the client");
+    assertEquals(36, rows, "the sixteen values of the simulation and the twenty of the client");
     for (int row = 0; row < rows; row++) {
       assertTrue(rig.lab.panelNames().get(row).startsWith("> "), "row " + row + " is selected");
       String before = rig.lab.panelValues().get(row);
@@ -340,7 +342,7 @@ class LabSessionTest {
         rig.flights.get(1).replay().steps().get(0).commands().isEmpty(),
         "the second flight begins by setting the value that was tuned in the first");
     List<String> values = rig.flights.get(1).tuning();
-    assertEquals(30, values.size());
+    assertEquals(36, values.size());
     assertTrue(values.contains("ship.thrustAccel = 210.0   (startvärde 200.0)"), values.toString());
     assertTrue(values.contains("ship.radius = 6.0"), values.toString());
   }
@@ -612,7 +614,7 @@ class LabSessionTest {
     assertEquals(240, Replay.read(Files.readString(first)).steps().size());
     List<String> values =
         Files.readAllLines(directory.resolve("flygningar/flygning-20261128-1-varden.txt"));
-    assertEquals(30, values.size());
+    assertEquals(36, values.size());
     assertEquals("ship.radius = 6.0", values.get(0));
     assertEquals(2, log.count("INFO Flygningen sparad i "));
   }
@@ -650,5 +652,93 @@ class LabSessionTest {
     timer.end();
     assertEquals(2.1, timer.meanMillis(), 1e-12, "a twentieth of the way toward the new one");
     org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, timer::end);
+  }
+
+  @Test
+  @Krav({"FX_R09.13", "FX_R18.20"})
+  void inTheSandboxAnObjectCanBePutOutAndAnExplosionSetOffWhileFlying() {
+    Rig rig = shipped();
+    // Lift off first, so that there is free space in front of the nose.
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.frames(60);
+    rig.lab.controls().set(Control.THRUST, false);
+    assertEquals(1, rig.lab.view().freeBodyCount(), "the stone that ships with the level");
+    rig.press(Control.SANDBOX_OBJECT);
+    assertEquals(2, rig.lab.view().freeBodyCount());
+    var put = rig.lab.view().freeBody(1);
+    var ship = rig.lab.view().ship(0);
+    // 150 e in front of the nose, which points up, moving as the ship does.
+    assertEquals(ship.x(), put.x(), 1.0);
+    assertEquals(150.0, put.y() - ship.y(), 8.0);
+    assertEquals(ship.velocityY(), put.velocityY(), 5.0);
+    assertEquals(14.0, put.radius(), 0.0);
+    // An explosion at the same place throws the ship back down; nothing is drawn of it until it
+    // has happened.
+    assertEquals(List.of(), rig.lab.rings(1280, 720));
+    double before = rig.lab.view().ship(0).velocityY();
+    rig.lab.controls().set(Control.SANDBOX_BLAST, true);
+    rig.lab.frame(FRAME);
+    rig.lab.controls().set(Control.SANDBOX_BLAST, false);
+    assertTrue(
+        rig.lab.view().ship(0).velocityY() < before - 200,
+        "pushed away from the explosion: "
+            + before
+            + " then "
+            + rig.lab.view().ship(0).velocityY());
+    // Its front is drawn as a ring that grows and weakens, and is gone when it has reached as far
+    // as the explosion did: 1000 e at 800 e/s.
+    List<Ring> early = rig.lab.rings(1280, 720);
+    assertEquals(1, early.size());
+    rig.frames(30);
+    List<Ring> later = rig.lab.rings(1280, 720);
+    assertEquals(1, later.size());
+    assertTrue(later.get(0).radius() > early.get(0).radius() + 100, "the front has travelled");
+    assertTrue(later.get(0).strength() < early.get(0).strength(), "and weakened");
+    rig.frames(60);
+    assertEquals(List.of(), rig.lab.rings(1280, 720), "gone after a second and a quarter");
+    // Every flight with sandbox actions plays back to the same end.
+    rig.lab.close();
+    Replay replay = rig.flights.get(0).replay();
+    Simulation fresh =
+        Simulations.create(
+            Formats.readLevel(
+                new ByteArrayInputStream(new Files2().read(LabSession.LEVEL_FILE)), "level"),
+            Formats.readTuning(
+                new ByteArrayInputStream(new Files2().read(LabSession.TUNING_FILE)), "tuning"),
+            1,
+            replay.header().seed());
+    Playback.run(Replay.read(replay.write()), replay.header(), fresh, event -> {});
+    assertEquals(2, fresh.view().freeBodyCount());
+  }
+
+  @Test
+  @Krav("FX_R09.13")
+  void anObjectThatCannotBePutOutIsSkippedAndTheLabGoesOn() {
+    Rig rig = shipped();
+    // Standing on the planet with the nose turned straight down: 150 e in front is inside it.
+    rig.lab.controls().set(Control.TURN_LEFT, true);
+    rig.frames(36);
+    rig.lab.controls().set(Control.TURN_LEFT, false);
+    rig.frames(10);
+    double heading = rig.lab.view().ship(0).heading();
+    assertTrue(Math.sin(heading) < -0.9, "the nose points down: " + heading);
+    rig.press(Control.SANDBOX_OBJECT);
+    assertEquals(1, rig.lab.view().freeBodyCount(), "nothing was put out");
+    assertFalse(rig.lab.stopped());
+    assertEquals(1, rig.log.count("INFO sandlåda: inget föremål: inside the body 'hemma'"));
+  }
+
+  @Test
+  @Krav("FX_R09.13")
+  void manyExplosionsAtOnceNeverGiveMoreFrontsThanTheImageChainCanShow() {
+    Rig rig = shipped();
+    for (int i = 0; i < 12; i++) {
+      rig.lab.controls().set(Control.SANDBOX_BLAST, true);
+      rig.lab.frame(FRAME);
+      rig.lab.controls().set(Control.SANDBOX_BLAST, false);
+      rig.lab.frame(FRAME);
+    }
+    assertEquals(FrameContext.MAX_RINGS, rig.lab.rings(1280, 720).size());
+    assertFalse(rig.lab.stopped());
   }
 }

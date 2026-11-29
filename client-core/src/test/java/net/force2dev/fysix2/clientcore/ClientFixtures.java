@@ -49,6 +49,12 @@ final class ClientFixtures {
     v.put("camera.zoomOutTime", 0.5);
     v.put("camera.zoomInTime", 2.0);
     v.put("assist.pathSeconds", 6.0);
+    v.put("sandbox.distance", 150.0);
+    v.put("sandbox.objectRadius", 14.0);
+    v.put("sandbox.objectMass", 400.0);
+    v.put("blast.push", 300.0);
+    v.put("blast.radius", 1000.0);
+    v.put("blast.frontSpeed", 800.0);
     v.put("exhaust.rate", 240.0);
     v.put("exhaust.speed", 220.0);
     v.put("exhaust.spread", 12.0);

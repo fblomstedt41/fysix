@@ -9,5 +9,8 @@ public final class SimConstants {
   /** Length of one simulation step in seconds. */
   public static final double TICK_SECONDS = 1.0 / TICKS_PER_SECOND;
 
+  /** The most loose objects a world holds; a command to add one more is refused. */
+  public static final int MAX_FREE_BODIES = 400;
+
   private SimConstants() {}
 }

@@ -56,6 +56,11 @@ class ReplayTest {
       if (i == 700) {
         match.submit(new Command.SetTuning("ship.thrustAccel", 333.3333333333333));
       }
+      if (i == 900) {
+        // Sandbox commands with values that have no short decimal form.
+        match.submit(new Command.SpawnFreeBody(1000.1, 3000.7, -33.3, 1.0 / 3, 7.7, 0.1));
+        match.submit(new Command.Explode(1100.3, 2900.9, 123.456, 999.9));
+      }
       match.step(event -> {});
     }
     return recorder.finish(match.stateHash());
@@ -237,5 +242,21 @@ class ReplayTest {
     Replay replay = recorder.finish(match.stateHash());
     assertEquals(600, replay.steps().size(), failed + " receivers failed");
     Playback.run(replay, HEADER, Fixtures.simulation(), event -> {});
+  }
+
+  @Test
+  @Krav({"FX_R18.09", "FX_R18.20"})
+  void sandboxCommandsAreWrittenAndReadBackBitForBit() {
+    Replay recorded = record();
+    String text = recorded.write();
+    assertTrue(text.contains("\nc spawn "), "the recording holds a spawn command");
+    assertTrue(text.contains("\nc explode "), "and an explosion");
+    Replay read = Replay.read(text);
+    assertEquals(recorded.steps(), read.steps());
+    assertThrows(
+        ReplayException.class,
+        () -> Replay.read(text.replaceFirst("\nc explode \\S+ ", "\nc explode ")));
+    assertThrows(
+        ReplayException.class, () -> Replay.read(text.replaceFirst("\nc spawn ", "\nc spawn x ")));
   }
 }

@@ -105,7 +105,7 @@ public final class LabHud {
    * @return one line
    */
   public static String help() {
-    return "pilar: sväng, gas, ned vänder mot farten   Z/X: zoom   H: flyghjälp   Tab: reglage"
-        + "   R: börja om   F: helskärm   Esc: avsluta";
+    return "pilar: sväng, gas, ned vänder mot farten   Z/X: zoom   H: flyghjälp   1: föremål"
+        + "   2: explosion   Tab: reglage   R: börja om   F: helskärm   Esc: avsluta";
   }
 }

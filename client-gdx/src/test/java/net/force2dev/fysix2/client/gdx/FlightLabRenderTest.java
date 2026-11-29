@@ -353,4 +353,43 @@ class FlightLabRenderTest {
         shipDense > ship * 2.5 && shipDense < ship * 6.0,
         "ship pixels " + ship + " on the normal screen and " + shipDense + " on the dense one");
   }
+
+  /** The grey of a loose object's outline. */
+  private static boolean isObject(int argb) {
+    return Math.abs(red(argb) - green(argb)) < 12
+        && blue(argb) >= red(argb)
+        && blue(argb) - red(argb) < 40
+        && red(argb) > 90
+        && red(argb) < 170;
+  }
+
+  @Test
+  @Krav("FX_R09.13")
+  void anObjectPutOutInTheSandboxIsDrawnInFrontOfTheShip() {
+    BufferedImage image = rendered("lab-object.png");
+    int[] ship = shipBox(image);
+    int middle = (ship[0] + ship[2]) / 2;
+    // The nose points up: the object is straight above the ship on the screen.
+    int above = count(image, FlightLabRenderTest::isObject, middle - 60, 0, middle + 60, ship[1]);
+    assertTrue(above >= 12, "grey outline pixels above the ship: " + above);
+  }
+
+  @Test
+  @Krav("FX_R09.13")
+  void anExplosionInTheSandboxBendsTheImageAlongItsFront() {
+    // The same moment drawn without the front would have every star as a small square. Along
+    // the front the image is displaced, so the picture as a whole differs from the one taken
+    // just before the explosion by far more than the motion of a third of a second explains in
+    // the stars alone: count the pixels that are lit in one and not in the other.
+    BufferedImage before = rendered("lab-object.png");
+    BufferedImage after = rendered("lab-blast.png");
+    int changed = 0;
+    for (int y = 0; y < after.getHeight(); y++) {
+      for (int x = 0; x < after.getWidth(); x++) {
+        changed += isLit(before.getRGB(x, y)) != isLit(after.getRGB(x, y)) ? 1 : 0;
+      }
+    }
+    assertTrue(changed > 400, "pixels that changed between the two images: " + changed);
+    assertTrue(countAll(after, FlightLabRenderTest::isShip) > 0, "the ship is still drawn");
+  }
 }

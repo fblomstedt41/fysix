@@ -8,6 +8,7 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.sim.api.SimConstants;
 
 /** Decides whether a level can be played with the given tuning (FX_R07.09). */
 public final class LevelRules {
@@ -40,6 +41,13 @@ public final class LevelRules {
     bodies.update(0);
     if (players < 1) {
       problems.add("at least one player slot is needed");
+    }
+    if (level.freeBodies().size() > SimConstants.MAX_FREE_BODIES) {
+      problems.add(
+          "the level has "
+              + level.freeBodies().size()
+              + " loose objects; a world holds at most "
+              + SimConstants.MAX_FREE_BODIES);
     }
     if (players > level.spawns().size()) {
       problems.add(

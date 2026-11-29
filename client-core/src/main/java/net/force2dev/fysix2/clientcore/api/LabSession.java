@@ -28,6 +28,7 @@ import net.force2dev.fysix2.session.api.ReplayHeader;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.WorldView;
 
@@ -104,6 +105,11 @@ public final class LabSession {
   private static final double MIN_ZOOM = 0.25;
   private static final double MAX_ZOOM = 8.0;
 
+  /** The thickness of an explosion's front and how far it bends the image, in reference pixels. */
+  private static final double FRONT_WIDTH = 24.0;
+
+  private static final double FRONT_STRENGTH = 14.0;
+
   /** How many points the predicted path is drawn with. */
   private static final int PATH_POINTS = 60;
 
@@ -124,6 +130,7 @@ public final class LabSession {
   private double viewHalfHeight;
   private double aspect = 16.0 / 9.0;
   private boolean aid = true;
+  private final List<Blast> blasts = new ArrayList<>();
   private boolean panelOpen;
 
   /** What is shown instead of the lab when it cannot run; empty while it runs. */
@@ -224,6 +231,7 @@ public final class LabSession {
       }
     }
     particles = new Particles(MAX_PARTICLES, 1L);
+    blasts.clear();
     autoZoom = new AutoZoom();
     viewHalfHeight = autoZoom.update(match.view(), match.view().ship(0), clientTuning, aspect, 0);
   }
@@ -251,6 +259,8 @@ public final class LabSession {
     boolean restart = now.takePress(Control.RESTART);
     boolean toggle = now.takePress(Control.PANEL_TOGGLE);
     boolean aidToggle = now.takePress(Control.AID_TOGGLE);
+    boolean putObject = now.takePress(Control.SANDBOX_OBJECT);
+    boolean setOffBlast = now.takePress(Control.SANDBOX_BLAST);
     boolean up = now.takePress(Control.PANEL_UP);
     boolean down = now.takePress(Control.PANEL_DOWN);
     boolean less = now.takePress(Control.PANEL_LESS);
@@ -293,8 +303,14 @@ public final class LabSession {
         }
       }
       zoom(now, seconds);
+      if (putObject) {
+        putObject();
+      }
+      if (setOffBlast) {
+        setOffBlast();
+      }
       long before = environment.nanoClock().getAsLong();
-      int steps = match.advance(seconds, event -> {});
+      int steps = match.advance(seconds, this::noted);
       if (steps > 0) {
         double millis = (environment.nanoClock().getAsLong() - before) / 1_000_000.0 / steps;
         stepMillis += (millis - stepMillis) * 0.05;
@@ -303,6 +319,12 @@ public final class LabSession {
       particles.update(match.view(), seconds, clientTuning);
       viewHalfHeight =
           autoZoom.update(match.view(), match.view().ship(0), clientTuning, aspect, seconds);
+      // The visible front of each explosion travels outward and is gone when it has reached as
+      // far as the explosion did.
+      for (Blast blast : blasts) {
+        blast.age += seconds;
+      }
+      blasts.removeIf(blast -> blast.age * clientTuning.blastFrontSpeed() > blast.radius);
       sinceLogged += seconds;
       if (sinceLogged >= LOG_INTERVAL) {
         sinceLogged = 0;
@@ -311,6 +333,69 @@ public final class LabSession {
     } catch (RuntimeException e) {
       fail("Flyglabbet stannade:", "R börjar om med startvärdena. Esc avslutar.", e);
     }
+  }
+
+  /** An explosion whose front is still travelling outward on the screen. */
+  private static final class Blast {
+    final double x;
+    final double y;
+    final double radius;
+    double age;
+
+    Blast(double x, double y, double radius) {
+      this.x = x;
+      this.y = y;
+      this.radius = radius;
+    }
+  }
+
+  private void noted(SimEvent event) {
+    if (event instanceof SimEvent.Exploded exploded) {
+      blasts.add(new Blast(exploded.x(), exploded.y(), exploded.radius()));
+    }
+  }
+
+  /** The point the sandbox acts on: a set distance in front of the ship's nose. */
+  private double[] inFront() {
+    ShipState flown = match.view().ship(0);
+    double distance = clientTuning.sandboxDistance();
+    return new double[] {
+      flown.x() + Math.cos(flown.heading()) * distance,
+      flown.y() + Math.sin(flown.heading()) * distance
+    };
+  }
+
+  /**
+   * Sandbox: puts a loose object in front of the ship, moving as the ship does. Where it cannot be
+   * put (in a wall, in a body, or when the world is full) nothing happens but a line in the log.
+   */
+  private void putObject() {
+    double[] at = inFront();
+    String problem =
+        match.view().placementProblem(at[0], at[1], clientTuning.sandboxObjectRadius());
+    if (!problem.isEmpty() || !(clientTuning.sandboxObjectMass() > 0)) {
+      environment.logger().log(System.Logger.Level.INFO, "sandlåda: inget föremål: " + problem);
+      return;
+    }
+    ShipState flown = match.view().ship(0);
+    match.submit(
+        new Command.SpawnFreeBody(
+            at[0],
+            at[1],
+            flown.velocityX(),
+            flown.velocityY(),
+            clientTuning.sandboxObjectRadius(),
+            clientTuning.sandboxObjectMass()));
+  }
+
+  /** Sandbox: sets off an explosion in front of the ship. */
+  private void setOffBlast() {
+    double[] at = inFront();
+    if (!(clientTuning.blastRadius() > 0)) {
+      return;
+    }
+    match.submit(
+        new Command.Explode(at[0], at[1], clientTuning.blastPush(), clientTuning.blastRadius()));
   }
 
   private void zoom(Controls now, double seconds) {
@@ -427,17 +512,8 @@ public final class LabSession {
     if (stopped()) {
       return new DrawList();
     }
-    aspect = (double) screenWidth / screenHeight;
     ShipState flown = match.view().ship(0);
-    CameraState camera =
-        Camera.follow(
-            flown,
-            match.alpha(),
-            viewHalfHeight,
-            clientTuning.cameraZoom(),
-            match.view(),
-            screenWidth,
-            screenHeight);
+    CameraState camera = camera(screenWidth, screenHeight);
     SceneBuilder.Aid shown = SceneBuilder.Aid.NONE;
     if (aid) {
       // A landed ship is going nowhere: there is no path to show.
@@ -457,6 +533,49 @@ public final class LabSession {
     }
     return SceneBuilder.build(
         match.view(), match.alpha(), camera, particles, ship, screenWidth, screenHeight, shown);
+  }
+
+  private CameraState camera(int screenWidth, int screenHeight) {
+    aspect = (double) screenWidth / screenHeight;
+    return Camera.follow(
+        match.view().ship(0),
+        match.alpha(),
+        viewHalfHeight,
+        clientTuning.cameraZoom(),
+        match.view(),
+        screenWidth,
+        screenHeight);
+  }
+
+  /**
+   * The fronts of the explosions still spreading, for the stage that bends the image (FX_R09.13).
+   * The newest come first, and there are never more than the image chain can show.
+   *
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @return the fronts, in screen pixels; empty when the lab has stopped
+   */
+  public List<Ring> rings(int screenWidth, int screenHeight) {
+    if (stopped() || blasts.isEmpty()) {
+      return List.of();
+    }
+    CameraState camera = camera(screenWidth, screenHeight);
+    double scale = Camera.screenScale(screenHeight);
+    List<Ring> rings = new ArrayList<>();
+    for (int i = blasts.size() - 1; i >= 0 && rings.size() < FrameContext.MAX_RINGS; i--) {
+      Blast blast = blasts.get(i);
+      double front = blast.age * clientTuning.blastFrontSpeed();
+      // The front weakens as it travels and is gone where the explosion's reach ends.
+      double left = 1 - front / blast.radius;
+      rings.add(
+          new Ring(
+              camera.screenX(blast.x, screenWidth),
+              camera.screenY(blast.y, screenHeight),
+              (float) (front * camera.zoom()),
+              (float) (FRONT_WIDTH * scale),
+              (float) (FRONT_STRENGTH * left * scale)));
+    }
+    return rings;
   }
 
   /**

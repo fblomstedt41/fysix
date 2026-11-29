@@ -16,6 +16,8 @@ final class Keys {
     controls.set(Control.THRUST, Gdx.input.isKeyPressed(Input.Keys.UP));
     controls.set(Control.RETRO, Gdx.input.isKeyPressed(Input.Keys.DOWN));
     controls.set(Control.AID_TOGGLE, Gdx.input.isKeyPressed(Input.Keys.H));
+    controls.set(Control.SANDBOX_OBJECT, Gdx.input.isKeyPressed(Input.Keys.NUM_1));
+    controls.set(Control.SANDBOX_BLAST, Gdx.input.isKeyPressed(Input.Keys.NUM_2));
     controls.set(Control.PANEL_TOGGLE, Gdx.input.isKeyPressed(Input.Keys.TAB));
     controls.set(Control.PANEL_UP, Gdx.input.isKeyPressed(Input.Keys.W));
     controls.set(Control.PANEL_DOWN, Gdx.input.isKeyPressed(Input.Keys.S));

@@ -84,9 +84,10 @@ class DeterminismTest {
    *
    * <p>Recorded anew at the W1 gate, when the sum began to cover the tuning values and the seed and
    * friction and resting contact were corrected (docs/adr/0013), and again in wave W2, when landing
-   * and the soft speed cap came (docs/adr/0016).
+   * and the soft speed cap came (docs/adr/0016), and when the number of loose objects became part
+   * of the sum with the sandbox (docs/adr/0018).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xf852ded405b469d1L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xa447c90b74993951L;
 
   @Test
   @Krav("FX_R04.03")

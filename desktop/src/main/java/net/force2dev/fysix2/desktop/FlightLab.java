@@ -4,7 +4,6 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import java.lang.System.Logger;
-import java.util.List;
 import java.util.function.Consumer;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
 import net.force2dev.fysix2.client.gdx.render.LabInterface;
@@ -88,7 +87,7 @@ final class FlightLab extends ApplicationAdapter {
     lab.frame(Gdx.graphics.getDeltaTime());
     drawTimer.begin();
     painter.show(lab.scene(width, height));
-    pipeline.render(new FrameContext(width, height, List.of()));
+    pipeline.render(new FrameContext(width, height, lab.rings(width, height)));
     pipeline.present(width, height, this::drawInterface);
     drawTimer.end();
     lab.measured(Gdx.graphics.getFramesPerSecond(), drawTimer.meanMillis());

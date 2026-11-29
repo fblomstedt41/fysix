@@ -12,6 +12,10 @@ public enum Control {
   RETRO,
   /** Show or hide the flight aid: the predicted path and the arrows for speed and gravity. */
   AID_TOGGLE,
+  /** Sandbox: put out a loose object in front of the ship (FX_R09.13). */
+  SANDBOX_OBJECT,
+  /** Sandbox: set off an explosion in front of the ship (FX_R09.13). */
+  SANDBOX_BLAST,
   /** Show or hide the developer panel. */
   PANEL_TOGGLE,
   /** Select the previous tuning value. */

@@ -54,6 +54,8 @@ public final class World implements Simulation {
   private final double[] shipRestY;
   private final boolean[] shipCrushed;
   private final boolean[] freeCrushed;
+  private int freeCount;
+  private long spawned;
 
   private final FreeBodyDef[] freeDefs;
   private final double[] freeX;
@@ -102,17 +104,14 @@ public final class World implements Simulation {
       shipHeading[i] = StrictMath.toRadians(spawn.headingDegrees());
     }
     List<FreeBodyDef> free = level.freeBodies();
-    freeDefs = free.toArray(new FreeBodyDef[0]);
+    freeDefs = new FreeBodyDef[SimConstants.MAX_FREE_BODIES];
     freeX = new double[freeDefs.length];
     freeY = new double[freeDefs.length];
     freeVx = new double[freeDefs.length];
     freeVy = new double[freeDefs.length];
     freeCrushed = new boolean[freeDefs.length];
-    for (int i = 0; i < freeDefs.length; i++) {
-      freeX[i] = freeDefs[i].x();
-      freeY[i] = freeDefs[i].y();
-      freeVx[i] = freeDefs[i].velocityX();
-      freeVy[i] = freeDefs[i].velocityY();
+    for (FreeBodyDef def : free) {
+      add(def);
     }
     bodies.update(0);
   }
@@ -132,15 +131,13 @@ public final class World implements Simulation {
           "step was called while a step was in progress or its events were being delivered");
     }
     // Everything is checked before anything is changed: a refused step leaves the world as it was.
+    int spawns = 0;
     for (Command command : input.commands()) {
-      switch (command) {
-        case Command.SetTuning set -> {
-          String problem = Tuning.problem(set.name(), set.value());
-          if (problem != null) {
-            throw new IllegalArgumentException(problem);
-          }
-        }
+      String problem = problem(command, spawns);
+      if (!problem.isEmpty()) {
+        throw new IllegalArgumentException(problem);
       }
+      spawns += command instanceof Command.SpawnFreeBody ? 1 : 0;
     }
     busy = true;
     try {
@@ -156,12 +153,25 @@ public final class World implements Simulation {
   }
 
   private void advance(TickInput input) {
+    final long now = tick;
     for (Command command : input.commands()) {
       switch (command) {
         case Command.SetTuning set -> tuning.set(set.name(), set.value());
+        case Command.SpawnFreeBody spawn -> {
+          spawned++;
+          add(
+              new FreeBodyDef(
+                  "nr-" + spawned,
+                  spawn.x(),
+                  spawn.y(),
+                  spawn.velocityX(),
+                  spawn.velocityY(),
+                  spawn.radius(),
+                  spawn.mass()));
+        }
+        case Command.Explode blast -> explode(blast, now);
       }
     }
-    final long now = tick;
     for (int i = 0; i < ships; i++) {
       final int slot = i;
       steer(i, input.players().get(i));
@@ -207,7 +217,7 @@ public final class World implements Simulation {
       }
       shipCrushed[i] = mover.crushedBy != Mover.NONE;
     }
-    for (int i = 0; i < freeDefs.length; i++) {
+    for (int i = 0; i < freeCount; i++) {
       final int index = i;
       bodies.gravityAt(freeX[i], freeY[i], gravity);
       double ax = gravity[0] * tuning.gravityFreeBodyFactor;
@@ -237,6 +247,103 @@ public final class World implements Simulation {
     }
     tick++;
     bodies.update(tick);
+  }
+
+  private void add(FreeBodyDef def) {
+    freeDefs[freeCount] = def;
+    freeX[freeCount] = def.x();
+    freeY[freeCount] = def.y();
+    freeVx[freeCount] = def.velocityX();
+    freeVy[freeCount] = def.velocityY();
+    freeCrushed[freeCount] = false;
+    freeCount++;
+  }
+
+  /** Says why a loose object cannot be put at a point, or an empty text when it can. */
+  private String placementProblem(double x, double y, double radius) {
+    if (freeCount >= SimConstants.MAX_FREE_BODIES) {
+      return "the world already holds " + freeCount + " loose objects";
+    }
+    if (!Double.isFinite(x) || !Double.isFinite(y) || !(radius > 0)) {
+      return "a loose object needs a place and a radius greater than zero";
+    }
+    if (x < 0 || y < 0 || x > level.width() || y > level.height()) {
+      return "outside the playing field";
+    }
+    if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
+      return "in or touching a wall";
+    }
+    for (int b = 0; b < bodies.count; b++) {
+      double dx = bodies.x[b] - x;
+      double dy = bodies.y[b] - y;
+      double reach = bodies.defs[b].radius() + radius;
+      if (dx * dx + dy * dy < reach * reach) {
+        return "inside the body '" + bodies.defs[b].id() + "'";
+      }
+    }
+    return "";
+  }
+
+  /** Says what is wrong with a command, or an empty text when it can be carried out. */
+  private String problem(Command command, int spawnsBefore) {
+    return switch (command) {
+      case Command.SetTuning set -> {
+        String problem = Tuning.problem(set.name(), set.value());
+        yield problem == null ? "" : problem;
+      }
+      case Command.SpawnFreeBody spawn -> spawnProblem(spawn, spawnsBefore);
+      case Command.Explode blast -> {
+        boolean sound =
+            Double.isFinite(blast.x())
+                && Double.isFinite(blast.y())
+                && Double.isFinite(blast.push())
+                && blast.push() >= 0
+                && Double.isFinite(blast.radius())
+                && blast.radius() > 0;
+        yield sound ? "" : "an explosion needs a place, a push that is not negative and a reach";
+      }
+    };
+  }
+
+  private String spawnProblem(Command.SpawnFreeBody spawn, int spawnsBefore) {
+    if (freeCount + spawnsBefore >= SimConstants.MAX_FREE_BODIES) {
+      return "the world already holds " + SimConstants.MAX_FREE_BODIES + " loose objects";
+    }
+    if (!Double.isFinite(spawn.velocityX())
+        || !Double.isFinite(spawn.velocityY())
+        || !(spawn.mass() > 0)
+        || !Double.isFinite(spawn.mass())) {
+      return "a loose object needs a finite velocity and a mass greater than zero";
+    }
+    String place = placementProblem(spawn.x(), spawn.y(), spawn.radius());
+    return place.isEmpty() ? "" : "cannot put an object there: " + place;
+  }
+
+  /** Pushes every ship and loose object within reach straight away from the centre. */
+  private void explode(Command.Explode blast, long now) {
+    for (int i = 0; i < ships; i++) {
+      double dx = shipX[i] - blast.x();
+      double dy = shipY[i] - blast.y();
+      double distance = StrictMath.sqrt(dx * dx + dy * dy);
+      if (distance < blast.radius() && distance > 0) {
+        double push = blast.push() * (1 - distance / blast.radius());
+        // A landed ship is blown off what it sat on, keeping that surface's velocity.
+        shipLandedOn[i] = NOT_LANDED;
+        shipVx[i] += dx / distance * push;
+        shipVy[i] += dy / distance * push;
+      }
+    }
+    for (int i = 0; i < freeCount; i++) {
+      double dx = freeX[i] - blast.x();
+      double dy = freeY[i] - blast.y();
+      double distance = StrictMath.sqrt(dx * dx + dy * dy);
+      if (distance < blast.radius() && distance > 0) {
+        double push = blast.push() * (1 - distance / blast.radius());
+        freeVx[i] += dx / distance * push;
+        freeVy[i] += dy / distance * push;
+      }
+    }
+    happened.add(new SimEvent.Exploded(now, blast.x(), blast.y(), blast.radius(), blast.push()));
   }
 
   /** A landed ship sits where it landed and has the velocity of what it sits on (FX_R04.27). */
@@ -423,7 +530,11 @@ public final class World implements Simulation {
       hash = mix(hash, Double.doubleToLongBits(shipRestX[i]));
       hash = mix(hash, Double.doubleToLongBits(shipRestY[i]));
     }
-    for (int i = 0; i < freeDefs.length; i++) {
+    hash = mix(hash, freeCount);
+    hash = mix(hash, spawned);
+    for (int i = 0; i < freeCount; i++) {
+      hash = mix(hash, Double.doubleToLongBits(freeDefs[i].radius()));
+      hash = mix(hash, Double.doubleToLongBits(freeDefs[i].mass()));
       hash = mix(hash, Double.doubleToLongBits(freeX[i]));
       hash = mix(hash, Double.doubleToLongBits(freeY[i]));
       hash = mix(hash, Double.doubleToLongBits(freeVx[i]));
@@ -484,7 +595,7 @@ public final class World implements Simulation {
   }
 
   private int freeBodyCount() {
-    return freeDefs.length;
+    return freeCount;
   }
 
   private FreeBodyState freeBody(int index) {
@@ -636,6 +747,11 @@ public final class World implements Simulation {
     @Override
     public Vec2 gravityAt(double x, double y) {
       return World.this.gravityAt(x, y);
+    }
+
+    @Override
+    public String placementProblem(double x, double y, double radius) {
+      return World.this.placementProblem(x, y, radius);
     }
 
     @Override

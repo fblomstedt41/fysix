@@ -1133,7 +1133,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R09.14
     text: "Regeluppsättningarna Modern (banprognos, förlåtande väggar, automatisk zoom, slungbonus enligt banan) och Klassisk (dödliga väggar, fast skala, ingen banprognos, ingen slungbonus, inget mjukt fartak) ska medfölja."
     prio: Ska

@@ -15,6 +15,12 @@ public final class ClientTuning {
   private double cameraZoomOutTime;
   private double cameraZoomInTime;
   private double assistPathSeconds;
+  private double sandboxDistance;
+  private double sandboxObjectRadius;
+  private double sandboxObjectMass;
+  private double blastPush;
+  private double blastRadius;
+  private double blastFrontSpeed;
   private double exhaustRate;
   private double exhaustSpeed;
   private double exhaustSpread;
@@ -37,6 +43,12 @@ public final class ClientTuning {
         "camera.zoomOutTime",
         "camera.zoomInTime",
         "assist.pathSeconds",
+        "sandbox.distance",
+        "sandbox.objectRadius",
+        "sandbox.objectMass",
+        "blast.push",
+        "blast.radius",
+        "blast.frontSpeed",
         "exhaust.rate",
         "exhaust.speed",
         "exhaust.spread",
@@ -59,6 +71,12 @@ public final class ClientTuning {
     cameraZoomOutTime = set.value("camera.zoomOutTime");
     cameraZoomInTime = set.value("camera.zoomInTime");
     assistPathSeconds = set.value("assist.pathSeconds");
+    sandboxDistance = set.value("sandbox.distance");
+    sandboxObjectRadius = set.value("sandbox.objectRadius");
+    sandboxObjectMass = set.value("sandbox.objectMass");
+    blastPush = set.value("blast.push");
+    blastRadius = set.value("blast.radius");
+    blastFrontSpeed = set.value("blast.frontSpeed");
     exhaustRate = set.value("exhaust.rate");
     exhaustSpeed = set.value("exhaust.speed");
     exhaustSpread = set.value("exhaust.spread");
@@ -84,6 +102,12 @@ public final class ClientTuning {
       case "camera.zoomOutTime" -> cameraZoomOutTime = value;
       case "camera.zoomInTime" -> cameraZoomInTime = value;
       case "assist.pathSeconds" -> assistPathSeconds = value;
+      case "sandbox.distance" -> sandboxDistance = value;
+      case "sandbox.objectRadius" -> sandboxObjectRadius = value;
+      case "sandbox.objectMass" -> sandboxObjectMass = value;
+      case "blast.push" -> blastPush = value;
+      case "blast.radius" -> blastRadius = value;
+      case "blast.frontSpeed" -> blastFrontSpeed = value;
       case "exhaust.rate" -> exhaustRate = value;
       case "exhaust.speed" -> exhaustSpeed = value;
       case "exhaust.spread" -> exhaustSpread = value;
@@ -178,6 +202,60 @@ public final class ClientTuning {
    */
   public double assistPathSeconds() {
     return assistPathSeconds;
+  }
+
+  /**
+   * How far in front of the ship the sandbox puts objects and explosions.
+   *
+   * @return world units
+   */
+  public double sandboxDistance() {
+    return sandboxDistance;
+  }
+
+  /**
+   * The radius of an object put out in the sandbox.
+   *
+   * @return world units
+   */
+  public double sandboxObjectRadius() {
+    return sandboxObjectRadius;
+  }
+
+  /**
+   * The mass of an object put out in the sandbox.
+   *
+   * @return mass units
+   */
+  public double sandboxObjectMass() {
+    return sandboxObjectMass;
+  }
+
+  /**
+   * The change of speed a sandbox explosion gives at its centre.
+   *
+   * @return e/s
+   */
+  public double blastPush() {
+    return blastPush;
+  }
+
+  /**
+   * How far a sandbox explosion reaches.
+   *
+   * @return world units
+   */
+  public double blastRadius() {
+    return blastRadius;
+  }
+
+  /**
+   * How fast the visible front of an explosion travels outward.
+   *
+   * @return e/s
+   */
+  public double blastFrontSpeed() {
+    return blastFrontSpeed;
   }
 
   /**
