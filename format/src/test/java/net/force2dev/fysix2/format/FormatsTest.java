@@ -20,6 +20,7 @@ import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
@@ -571,6 +572,34 @@ class FormatsTest {
       assertEquals(6.0, old.value("ship.radius"));
       assertEquals(1500.0, old.value("speed.hardCap"));
       assertEquals(0.6, old.value("exhaust.life"));
+    }
+  }
+
+  @Test
+  @Krav({"FX_R16.06", "FX_R02.05", "FX_R19.05"})
+  void theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile() throws IOException {
+    String text = Files.readString(ASSETS.resolve("data/settings.json"));
+    SettingsDef settings = Formats.readSettings(text(text), "settings.json");
+    assertEquals(4, settings.players().size());
+    assertEquals("Period", settings.players().get(0).keys().get("FIRE"));
+    assertEquals("gamepad1", settings.players().get(2).device());
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeSettings(settings, out);
+    assertEquals(settings, Formats.readSettings(text(out.toString(StandardCharsets.UTF_8)), "s"));
+    for (String[] bad :
+        new String[][] {
+          {"\"volumeAll\" : 0.8", "\"volumeAll\" : 1.5", "volumeAll"},
+          {"\"textScale\" : 1.0", "\"textScale\" : 3", "textScale"},
+          {"\"device\" : \"gamepad2\"", "\"device\" : \"joystick\"", "players[3].device"},
+          {"\"steering\" : \"point\"", "\"steering\" : \"wobble\"", "steering"},
+          {"\"zoom\" : 1.0", "\"zoom\" : 9", "zoom"}
+        }) {
+      assertTrue(text.contains(bad[0]), bad[0]);
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () -> Formats.readSettings(text(text.replace(bad[0], bad[1])), "s.json"));
+      assertTrue(error.getMessage().contains(bad[2]), error.getMessage());
     }
   }
 }

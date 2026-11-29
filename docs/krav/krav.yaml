@@ -95,25 +95,25 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R02.05
     text: "Alla tangenter och knappar ska gå att ändra i inställningarna, per spelare."
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R02.06
     text: "Två spelare ska kunna dela ett tangentbord, och upp till fyra ska kunna spela lokalt med handkontroller."
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R02.07
     text: "Menyerna ska visa de tangenter som faktiskt gäller."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R02.08
     text: "Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis."
     prio: Ska
@@ -155,7 +155,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R02.15
     text: "En flyghjälp ska kunna slås på: banprognos (krav FX_R04.21) och en \"vänd mot färdriktningen\"-tangent som vrider skeppet rakt bakåt mot hastigheten för bromsning."
     prio: Bör
@@ -2063,13 +2063,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R16.06
     text: "Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R16.07
     text: "Spelet ska kunna köras i fönster och i helskärm utan att byta skärmens upplösning."
     prio: Ska
@@ -2118,7 +2118,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R16.15
     text: "Textstorleken i gränssnittet ska gå att ställa in."
     prio: Bör

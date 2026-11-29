@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 16 | 35 | 0 |
+| W3 | 59 | 16 | 42 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -91,7 +91,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R18.23 | Ska | klar | `LabSessionTest.everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues`, `LabSessionTest.theRecordingCarriesTheChecksumsOfTheFilesTheLabRead`, `ReplayTest.aRecordingMadeWithAnotherProgramLevelOrDataIsRefused`, `ReplayTest.theHeaderCarriesProgramVersionAndChecksums` | – |
 | FX_R18.24 | Ska | klar | `CameraAndSceneTest.shapesFarOutInALargeLevelArePlacedAsExactlyAsNearTheOrigin`, `CameraAndSceneTest.theShipIsDrawnAtTheCentreWhereverItIsInTheWorld` | – |
 | FX_R19.03 | Ska | pågår | `LabSessionTest.aControlHeldWhenAFrameBeginsActsInThatFramesFirstStep`, `MatchTest.controlsReachTheSimulationInTheVeryNextStep` | – |
-| FX_R19.05 | Ska | klar | `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.aClientValueTheGameHasNoMeaningForIsAnErrorThatNamesFileAndValue`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aMissingOrMistypedFieldIsAnErrorThatNamesTheField`, `FormatsTest.brokenJsonIsAnErrorNotACrash`, `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `FormatsTest.bodiesThatCircleEachOtherAreRejected`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `FormatsTest.aBrokenTuningFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBrokenShipFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBodyWithAnAbsurdRangeAndANameKeptForTheGameAreRejected` | – |
+| FX_R19.05 | Ska | klar | `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.aClientValueTheGameHasNoMeaningForIsAnErrorThatNamesFileAndValue`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aMissingOrMistypedFieldIsAnErrorThatNamesTheField`, `FormatsTest.brokenJsonIsAnErrorNotACrash`, `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `FormatsTest.bodiesThatCircleEachOtherAreRejected`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `FormatsTest.aBrokenTuningFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBrokenShipFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBodyWithAnAbsurdRangeAndANameKeptForTheGameAreRejected`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
 | FX_R19.06 | Ska | pågår | `LabSessionTest.aLabThatCouldNotStartLogsItOnceAndIsNotTriedAgain`, `LabSessionTest.anErrorWhileFlyingIsLoggedOnceShownAndNotRepeatedEveryFrame` | – |
 | FX_R19.07 | Ska | klar | `ArchitectureTest.nothingInTheGameUsesTheNetwork`, `ArchitectureTest.networkRuleCatchesThePlantedViolation` | – |
 
@@ -122,16 +122,16 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
-| FX_R01.04 | Ska | pågår | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets` | – |
-| FX_R02.04 | Ska | planerad | – | – |
-| FX_R02.05 | Ska | planerad | – | – |
-| FX_R02.06 | Ska | planerad | – | – |
-| FX_R02.07 | Ska | planerad | – | – |
+| FX_R01.04 | Ska | pågår | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `InputMapperTest.twoPlayersShareTheKeyboardEachWithTheirOwnKeys` | – |
+| FX_R02.04 | Ska | pågår | `InputMapperTest.aGamepadGivesThrottleWithoutStepsAndSteersByTurningOrByPointing` | – |
+| FX_R02.05 | Ska | pågår | `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
+| FX_R02.06 | Ska | pågår | `InputMapperTest.twoPlayersShareTheKeyboardEachWithTheirOwnKeys` | – |
+| FX_R02.07 | Ska | pågår | `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce` | – |
 | FX_R02.08 | Ska | klar | `DamageTest.aWallIsFreeToTouchSlowlyAndHurtsMoreTheHarderItIsHit`, `DamageTest.aPlanetHurtsLikeAWall` | – |
 | FX_R02.09 | Ska | klar | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly` | – |
 | FX_R02.10 | Ska | pågår | `RespawnTest.aDestroyedShipComesBackAfterTwoSecondsAtItsBaseAndIsProtectedUntilItFires`, `RespawnTest.theProtectionRunsOutAfterTwoSeconds` | – |
 | FX_R02.13 | Ska | pågår | `DuelSessionTest.whilePausedNoGameTimePassesAndNoneIsSavedUp` | – |
-| FX_R02.14 | Ska | planerad | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld` | – |
+| FX_R02.14 | Ska | pågår | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld`, `InputMapperTest.aOneOffActionHappensOncePerPressHoweverLongTheKeyIsHeld` | – |
 | FX_R03.01 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt`, `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.theShippedFighterFliesLikeTheShipOfTheShippedTuningValues` | – |
 | FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt` | – |
 | FX_R03.03 | Ska | pågår | `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.aMatchIsCheckedForEveryShipClassBeforeItStarts` | – |
@@ -176,9 +176,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R15.12 | Ska | planerad | – | – |
 | FX_R16.01 | Ska | planerad | – | – |
 | FX_R16.04 | Ska | planerad | – | – |
-| FX_R16.05 | Ska | planerad | – | – |
-| FX_R16.06 | Ska | planerad | – | – |
-| FX_R16.14 | Bör | planerad | – | – |
+| FX_R16.05 | Ska | pågår | `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads` | – |
+| FX_R16.06 | Ska | pågår | `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
+| FX_R16.14 | Bör | pågår | `InputMapperTest.theKeyTesterSeesEveryKeyHeldAtOnce` | – |
 | FX_R16.15 | Bör | planerad | – | – |
 | FX_R18.02 | Ska | pågår | – | – |
 

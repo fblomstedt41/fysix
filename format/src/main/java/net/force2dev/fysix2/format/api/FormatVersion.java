@@ -32,5 +32,8 @@ public final class FormatVersion {
   /** The rule set format this build writes. */
   public static final int RULES = 1;
 
+  /** The settings format this build writes. */
+  public static final int SETTINGS = 1;
+
   private FormatVersion() {}
 }

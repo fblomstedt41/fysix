@@ -1,0 +1,311 @@
+package net.force2dev.fysix2.clientcore.api;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.session.api.InputSource;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.WorldView;
+
+/**
+ * Turns keys and gamepads into the controls of up to four players, by the settings (FX_R02.05,
+ * FX_R02.06). Keys are named as the window program names them, such as {@code "Left"} or {@code
+ * "L-Shift"}.
+ *
+ * <p>Held actions act for as long as they are held; a press is reported once however long the key
+ * is held, so pause, menu choices and other one-off actions happen once per press (FX_R02.14).
+ */
+public final class InputMapper {
+
+  /** The most players at one computer. */
+  public static final int PLAYERS = 4;
+
+  /** A stick moved less than this is at rest. */
+  static final float DEAD_ZONE = 0.2f;
+
+  /** For "point there" steering the stick must be moved at least this far to give a direction. */
+  static final float AIM_ZONE = 0.5f;
+
+  /** Below this speed there is no direction of travel to turn against. */
+  private static final double SLOWEST_RETRO = 1.0;
+
+  /** The keys that move through the menus whatever the settings say. */
+  private static final Map<String, MenuKey> MENU_KEYS = new LinkedHashMap<>();
+
+  static {
+    MENU_KEYS.put("Up", MenuKey.UP);
+    MENU_KEYS.put("Down", MenuKey.DOWN);
+    MENU_KEYS.put("Left", MenuKey.LEFT);
+    MENU_KEYS.put("Right", MenuKey.RIGHT);
+    MENU_KEYS.put("Enter", MenuKey.CONFIRM);
+    MENU_KEYS.put("Space", MenuKey.CONFIRM);
+    MENU_KEYS.put("Escape", MenuKey.BACK);
+  }
+
+  private final List<SettingsDef.PlayerControlsDef> players;
+  private final List<Map<Action, String>> keys = new ArrayList<>();
+  private final List<Set<Action>> held = new ArrayList<>();
+  private final List<Set<Action>> pressed = new ArrayList<>();
+  private final GamepadState[] pads = new GamepadState[PLAYERS];
+  private final Set<String> heldKeys = new LinkedHashSet<>();
+  private final Set<MenuKey> menuPressed = EnumSet.noneOf(MenuKey.class);
+
+  /**
+   * Creates the mapper for the players' controls in the settings.
+   *
+   * @param settings the settings
+   */
+  public InputMapper(SettingsDef settings) {
+    this.players = settings.players();
+    for (int p = 0; p < PLAYERS; p++) {
+      Map<Action, String> map = new EnumMap<>(Action.class);
+      for (Map.Entry<String, String> entry : players.get(p).keys().entrySet()) {
+        map.put(Action.valueOf(entry.getKey()), entry.getValue());
+      }
+      keys.add(map);
+      held.add(EnumSet.noneOf(Action.class));
+      pressed.add(EnumSet.noneOf(Action.class));
+      pads[p] = GamepadState.IDLE;
+    }
+  }
+
+  /**
+   * Lists the keys that are given to more than one action, which would make one press do two
+   * things.
+   *
+   * @param settings the settings
+   * @return one line per key given twice, naming the players and actions; empty when none is
+   */
+  public static List<String> conflicts(SettingsDef settings) {
+    Map<String, List<String>> uses = new LinkedHashMap<>();
+    for (int p = 0; p < settings.players().size(); p++) {
+      for (Map.Entry<String, String> entry : settings.players().get(p).keys().entrySet()) {
+        uses.computeIfAbsent(entry.getValue(), k -> new ArrayList<>())
+            .add("spelare " + (p + 1) + " " + Action.valueOf(entry.getKey()).label());
+      }
+    }
+    List<String> conflicts = new ArrayList<>();
+    for (Map.Entry<String, List<String>> entry : uses.entrySet()) {
+      if (entry.getValue().size() > 1) {
+        conflicts.add(entry.getKey() + ": " + String.join(", ", entry.getValue()));
+      }
+    }
+    return conflicts;
+  }
+
+  /**
+   * Reports that a key went down. A key that is already down, as when the keyboard repeats it,
+   * changes nothing.
+   *
+   * @param key the key's name
+   */
+  public void keyDown(String key) {
+    if (!heldKeys.add(key)) {
+      return;
+    }
+    MenuKey menu = MENU_KEYS.get(key);
+    if (menu != null) {
+      menuPressed.add(menu);
+    }
+    for (int p = 0; p < PLAYERS; p++) {
+      if (!players.get(p).device().equals("keyboard")) {
+        continue;
+      }
+      for (Map.Entry<Action, String> entry : keys.get(p).entrySet()) {
+        if (entry.getValue().equals(key) && held.get(p).add(entry.getKey())) {
+          pressed.get(p).add(entry.getKey());
+          MenuKey alias = menuAlias(entry.getKey());
+          if (alias != null) {
+            menuPressed.add(alias);
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Reports that a key went up.
+   *
+   * @param key the key's name
+   */
+  public void keyUp(String key) {
+    heldKeys.remove(key);
+    for (int p = 0; p < PLAYERS; p++) {
+      for (Map.Entry<Action, String> entry : keys.get(p).entrySet()) {
+        if (entry.getValue().equals(key)) {
+          held.get(p).remove(entry.getKey());
+        }
+      }
+    }
+  }
+
+  private static MenuKey menuAlias(Action action) {
+    return switch (action) {
+      case TURN_LEFT -> MenuKey.LEFT;
+      case TURN_RIGHT -> MenuKey.RIGHT;
+      case THRUST -> MenuKey.UP;
+      case RETRO -> MenuKey.DOWN;
+      case FIRE -> MenuKey.CONFIRM;
+      default -> null;
+    };
+  }
+
+  /**
+   * Reports what a gamepad says now. Buttons pressed since the last report count as presses.
+   *
+   * @param pad 1 to 4
+   * @param state the pad's state
+   */
+  public void gamepad(int pad, GamepadState state) {
+    GamepadState before = pads[pad - 1];
+    pads[pad - 1] = state;
+    if (state.confirm() && !before.confirm()) {
+      menuPressed.add(MenuKey.CONFIRM);
+    }
+    if (state.back() && !before.back()) {
+      menuPressed.add(MenuKey.BACK);
+    }
+    // The stick moves through the menus: a push past the dead zone is one step.
+    if (state.stickY() > AIM_ZONE && before.stickY() <= AIM_ZONE) {
+      menuPressed.add(MenuKey.UP);
+    }
+    if (state.stickY() < -AIM_ZONE && before.stickY() >= -AIM_ZONE) {
+      menuPressed.add(MenuKey.DOWN);
+    }
+    if (state.stickX() > AIM_ZONE && before.stickX() <= AIM_ZONE) {
+      menuPressed.add(MenuKey.RIGHT);
+    }
+    if (state.stickX() < -AIM_ZONE && before.stickX() >= -AIM_ZONE) {
+      menuPressed.add(MenuKey.LEFT);
+    }
+    for (int p = 0; p < PLAYERS; p++) {
+      if (players.get(p).device().equals("gamepad" + pad)) {
+        setHeld(p, Action.FIRE, state.fire());
+        setHeld(p, Action.ABILITY, state.ability());
+        setHeld(p, Action.ZOOM_FULL, state.zoomFull());
+      }
+    }
+  }
+
+  private void setHeld(int player, Action action, boolean down) {
+    if (down) {
+      if (held.get(player).add(action)) {
+        pressed.get(player).add(action);
+      }
+    } else {
+      held.get(player).remove(action);
+    }
+  }
+
+  /**
+   * Tells whether a player holds an action.
+   *
+   * @param player 0 to 3
+   * @param action the action
+   * @return true while held
+   */
+  public boolean isHeld(int player, Action action) {
+    return held.get(player).contains(action);
+  }
+
+  /**
+   * Tells whether a player pressed an action since this was last asked; asking clears it.
+   *
+   * @param player 0 to 3
+   * @param action the action
+   * @return true once per press
+   */
+  public boolean takePress(int player, Action action) {
+    return pressed.get(player).remove(action);
+  }
+
+  /**
+   * Tells whether a menu key was pressed since this was last asked; asking clears it.
+   *
+   * @param key the menu key
+   * @return true once per press
+   */
+  public boolean takeMenuPress(MenuKey key) {
+    return menuPressed.remove(key);
+  }
+
+  /** Forgets every press not yet asked about, for example when a screen changes. */
+  public void clearPresses() {
+    menuPressed.clear();
+    for (Set<Action> set : pressed) {
+      set.clear();
+    }
+  }
+
+  /**
+   * The keys held down right now, in the order they went down, for the key tester (FX_R16.14).
+   *
+   * @return the key names
+   */
+  public List<String> heldKeys() {
+    return List.copyOf(heldKeys);
+  }
+
+  /**
+   * The key a player has for an action, as the menus show it (FX_R02.07).
+   *
+   * @param player 0 to 3
+   * @param action the action
+   * @return the key's name, the gamepad when the player uses one, or "–" when there is none
+   */
+  public String keyFor(int player, Action action) {
+    String device = players.get(player).device();
+    if (!device.equals("keyboard")) {
+      return "handkontroll " + device.substring("gamepad".length());
+    }
+    return keys.get(player).getOrDefault(action, "–");
+  }
+
+  /**
+   * The controls of one player as an input source for its slot in a match.
+   *
+   * @param player 0 to 3
+   * @param slot the slot the player flies
+   * @return the source
+   */
+  public InputSource source(int player, int slot) {
+    return (tick, view) -> input(player, slot, view);
+  }
+
+  private PlayerInput input(int player, int slot, WorldView view) {
+    Set<Action> now = held.get(player);
+    int buttons =
+        (now.contains(Action.FIRE) ? PlayerInput.BUTTON_FIRE : 0)
+            | (now.contains(Action.ABILITY) ? PlayerInput.BUTTON_ABILITY : 0);
+    SettingsDef.PlayerControlsDef controls = players.get(player);
+    if (controls.device().startsWith("gamepad")) {
+      GamepadState pad = pads[Integer.parseInt(controls.device().substring(7)) - 1];
+      float throttle = Math.max(0f, Math.min(1f, pad.throttle()));
+      if (controls.steering().equals("point")) {
+        double length = Math.hypot(pad.stickX(), pad.stickY());
+        float aim = length >= AIM_ZONE ? (float) Math.atan2(pad.stickY(), pad.stickX()) : Float.NaN;
+        return new PlayerInput(0f, throttle, buttons, aim);
+      }
+      float turn =
+          Math.abs(pad.stickX()) < DEAD_ZONE ? 0f : Math.max(-1f, Math.min(1f, pad.stickX()));
+      return new PlayerInput(turn, throttle, buttons, Float.NaN);
+    }
+    float turn =
+        (now.contains(Action.TURN_RIGHT) ? 1f : 0f) - (now.contains(Action.TURN_LEFT) ? 1f : 0f);
+    float aim = Float.NaN;
+    if (now.contains(Action.RETRO) && turn == 0f && view != null) {
+      ShipState ship = view.ship(slot);
+      if (ship.speed() > SLOWEST_RETRO) {
+        aim = (float) Math.atan2(-ship.velocityY(), -ship.velocityX());
+      }
+    }
+    return new PlayerInput(turn, now.contains(Action.THRUST) ? 1f : 0f, buttons, aim);
+  }
+}

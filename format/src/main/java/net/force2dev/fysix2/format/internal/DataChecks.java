@@ -2,6 +2,7 @@ package net.force2dev.fysix2.format.internal;
 
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
@@ -103,5 +104,45 @@ public final class DataChecks {
         source,
         "gameSpeed: must be 0.5 to 1.5");
     return rules;
+  }
+
+  private static boolean share(double value) {
+    return value >= 0 && value <= 1;
+  }
+
+  /**
+   * Checks the player's settings.
+   *
+   * @param settings the settings
+   * @param source name used in the error message
+   * @return the same settings
+   * @throws FormatException naming the first value that is wrong
+   */
+  public static SettingsDef settings(SettingsDef settings, String source) {
+    require(settings.players().size() == 4, source, "players: one entry for each of four players");
+    for (int i = 0; i < settings.players().size(); i++) {
+      SettingsDef.PlayerControlsDef player = settings.players().get(i);
+      String where = "players[" + i + "].";
+      require(
+          player.device().equals("keyboard") || player.device().matches("gamepad[1-4]"),
+          source,
+          where + "device: keyboard or gamepad1 to gamepad4");
+      require(
+          player.steering().equals("turn") || player.steering().equals("point"),
+          source,
+          where + "steering: turn or point");
+    }
+    require(share(settings.volumeAll()), source, "volumeAll: must be 0 to 1");
+    require(share(settings.volumeEffects()), source, "volumeEffects: must be 0 to 1");
+    require(share(settings.volumeMusic()), source, "volumeMusic: must be 0 to 1");
+    require(share(settings.volumeInterface()), source, "volumeInterface: must be 0 to 1");
+    require(share(settings.effects()), source, "effects: must be 0 to 1");
+    require(settings.zoom() >= 0.25 && settings.zoom() <= 8, source, "zoom: must be 0.25 to 8");
+    require(
+        settings.textScale() >= 0.75 && settings.textScale() <= 2,
+        source,
+        "textScale: must be 0.75 to 2");
+    require(!settings.language().isBlank(), source, "language: must not be empty");
+    return settings;
   }
 }

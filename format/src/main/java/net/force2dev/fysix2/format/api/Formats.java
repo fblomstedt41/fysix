@@ -120,4 +120,36 @@ public final class Formats {
     return DataChecks.rules(
         JsonCodec.read(in, source, RuleSet.class, NO_MIGRATIONS, FormatVersion.RULES), source);
   }
+
+  /**
+   * Reads the player's settings.
+   *
+   * @param in the JSON text
+   * @param source name used in error messages
+   * @return the settings
+   * @throws FormatException when the file cannot be used
+   */
+  public static SettingsDef readSettings(InputStream in, String source) {
+    return DataChecks.settings(
+        JsonCodec.read(in, source, SettingsDef.class, NO_MIGRATIONS, FormatVersion.SETTINGS),
+        source);
+  }
+
+  /**
+   * Writes the player's settings as readable JSON, in the current version of the format.
+   *
+   * @param settings the settings
+   * @param out receives the JSON text
+   * @throws IllegalArgumentException when the settings say they are of another version
+   */
+  public static void writeSettings(SettingsDef settings, OutputStream out) {
+    if (settings.formatVersion() != FormatVersion.SETTINGS) {
+      throw new IllegalArgumentException(
+          "settings are written in version "
+              + FormatVersion.SETTINGS
+              + ", not "
+              + settings.formatVersion());
+    }
+    JsonCodec.write(settings, out);
+  }
 }
