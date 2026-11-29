@@ -3,7 +3,10 @@ package net.force2dev.fysix2.ai.api;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.WorldView;
 
-/** A computer player: decides the controls of one ship from what it sees of the world. */
+/**
+ * A computer player: decides the controls of one ship from what it sees of the world. A bot may
+ * remember what it decided before, so each slot has a bot of its own.
+ */
 @FunctionalInterface
 public interface Bot {
 

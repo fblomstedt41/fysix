@@ -33,9 +33,10 @@ tasks.withType<JavaCompile>().configureEach {
 tasks.named<JavaCompile>("compileJava") { options.compilerArgs.add("-Xdoclint:all/protected") }
 
 // Fast tests: run by `quick` at every commit. Tests tagged "render" need a window and run in the
-// render test task of the module that has them.
+// render test task of the module that has them; tests tagged "soak" are long runs for the wave gate
+// and nightly, run by `./gradlew soak` (docs/adr/0028).
 tasks.named<Test>("test") {
-  useJUnitPlatform { excludeTags("render") }
+  useJUnitPlatform { excludeTags("render", "soak") }
 }
 
 tasks.withType<Test>().configureEach {

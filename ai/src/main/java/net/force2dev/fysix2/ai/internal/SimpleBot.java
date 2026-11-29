@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.ai.internal;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.format.api.Point;
@@ -39,7 +40,18 @@ public final class SimpleBot implements Bot {
   /** The bot fires when its nose is this close to the aim, in radians. */
   private static final double AIMED = 0.08;
 
+  /** The bot thinks again this often, in steps: 20 times a second, about as often as a person. */
+  static final int THINK_EVERY = 6;
+
   private final double muzzleSpeed;
+
+  /** What the bot decided last time it thought, kept until it thinks again. */
+  private PlayerInput plan = PlayerInput.NONE;
+
+  /** The slot it means to shoot at with that plan, or -1. */
+  private int planTarget = -1;
+
+  private long lastThought = Long.MIN_VALUE;
 
   /**
    * Creates the bot.
@@ -50,8 +62,30 @@ public final class SimpleBot implements Bot {
     this.muzzleSpeed = muzzleSpeed;
   }
 
+  /**
+   * Thinks again when it is time, or when the world is not the one it last thought about, and
+   * otherwise keeps to its plan. Whether to fire is checked every step, so that it never fires at a
+   * ship that has just become protected (FX_R12.10).
+   */
   @Override
   public PlayerInput decide(WorldView view, int slot) {
+    long tick = view.tick();
+    if (tick < lastThought || tick >= lastThought + THINK_EVERY) {
+      lastThought = tick;
+      planTarget = -1;
+      plan = think(view, slot);
+    }
+    if (plan.isHeld(PlayerInput.BUTTON_FIRE)
+        && (planTarget < 0
+            || view.status(planTarget).invulnerable() > 0
+            || view.status(planTarget).destroyed()
+            || view.status(slot).destroyed())) {
+      return new PlayerInput(plan.turn(), plan.thrust(), 0, plan.aimAngle());
+    }
+    return view.status(slot).destroyed() ? PlayerInput.NONE : plan;
+  }
+
+  private PlayerInput think(WorldView view, int slot) {
     ShipStatus me = view.status(slot);
     if (me.destroyed()) {
       return PlayerInput.NONE;
@@ -66,6 +100,9 @@ public final class SimpleBot implements Bot {
       return PlayerInput.NONE;
     }
     ShipState other = view.ship(target);
+    if (!clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y())) {
+      return detour(view, ship, other);
+    }
     double dx = other.x() - ship.x();
     double dy = other.y() - ship.y();
     double distance = StrictMath.sqrt(dx * dx + dy * dy);
@@ -79,12 +116,99 @@ public final class SimpleBot implements Bot {
     float thrust = distance > CLOSE_IN && closing < APPROACH_SPEED ? 1f : 0f;
     double off = StrictMath.abs(StrictMath.IEEEremainder(aim - ship.heading(), 2 * StrictMath.PI));
     boolean fire =
-        off < AIMED
-            && distance < FIRING_RANGE
-            && view.status(target).invulnerable() <= 0
-            && clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y());
+        off < AIMED && distance < FIRING_RANGE && view.status(target).invulnerable() <= 0;
+    planTarget = target;
     return new PlayerInput(0f, thrust, fire ? PlayerInput.BUTTON_FIRE : 0, (float) aim);
   }
+
+  /**
+   * The target is behind a wall: head for a point from which it can be seen, or, when there is no
+   * such point in sight, for a point in sight from which such a point can be seen. The points tried
+   * lie beside the middle of the line to the target, and up, down and to the sides of the bot and
+   * of the target. When none will do the bot keeps still and lets the safety rules keep it alive.
+   */
+  private static PlayerInput detour(WorldView view, ShipState ship, ShipState other) {
+    List<double[]> points = waypoints(view, ship, other);
+    List<WallDef> walls = view.walls();
+    double[] goal = null;
+    for (double[] point : points) {
+      if (clearLine(walls, ship.x(), ship.y(), point[0], point[1])
+          && clearLine(walls, point[0], point[1], other.x(), other.y())) {
+        goal = point;
+        break;
+      }
+    }
+    for (int i = 0; goal == null && i < points.size(); i++) {
+      double[] first = points.get(i);
+      if (!clearLine(walls, ship.x(), ship.y(), first[0], first[1])) {
+        continue;
+      }
+      for (double[] second : points) {
+        if (clearLine(walls, first[0], first[1], second[0], second[1])
+            && clearLine(walls, second[0], second[1], other.x(), other.y())) {
+          goal = first;
+          break;
+        }
+      }
+    }
+    if (goal == null) {
+      return PlayerInput.NONE;
+    }
+    double toX = goal[0] - ship.x();
+    double toY = goal[1] - ship.y();
+    double distance = StrictMath.sqrt(toX * toX + toY * toY);
+    double closing =
+        distance > 0 ? (ship.velocityX() * toX + ship.velocityY() * toY) / distance : 0;
+    float thrust = closing < APPROACH_SPEED ? 1f : 0f;
+    return new PlayerInput(0f, thrust, 0, (float) StrictMath.atan2(toY, toX));
+  }
+
+  /** The points a detour may go through, in the order they are tried, inside the field and free. */
+  private static List<double[]> waypoints(WorldView view, ShipState ship, ShipState other) {
+    List<double[]> points = new ArrayList<>();
+    double dx = other.x() - ship.x();
+    double dy = other.y() - ship.y();
+    double length = StrictMath.sqrt(dx * dx + dy * dy);
+    if (length > 0) {
+      // Across the line, upward first, so that a bot in a cave climbs over what is in the way.
+      double px = -dy / length;
+      double py = dx / length;
+      if (py < 0) {
+        px = -px;
+        py = -py;
+      }
+      double mx = (ship.x() + other.x()) / 2;
+      double my = (ship.y() + other.y()) / 2;
+      for (double offset : DETOURS) {
+        add(view, points, mx + px * offset, my + py * offset);
+      }
+    }
+    for (double offset : STEPS) {
+      for (ShipState from : new ShipState[] {ship, other}) {
+        add(view, points, from.x(), from.y() + offset);
+        add(view, points, from.x() + offset, from.y());
+        add(view, points, from.x(), from.y() - offset);
+        add(view, points, from.x() - offset, from.y());
+      }
+    }
+    return points;
+  }
+
+  private static void add(WorldView view, List<double[]> points, double x, double y) {
+    if (x > MARGIN
+        && y > MARGIN
+        && x < view.width() - MARGIN
+        && y < view.height() - MARGIN
+        && !Walls.inside(view.walls(), x, y)) {
+      points.add(new double[] {x, y});
+    }
+  }
+
+  /** Sideways offsets from the middle of the line to the target, tried in this order. */
+  private static final double[] DETOURS = {600, -600, 1200, -1200, 1800, -1800, 2400, -2400};
+
+  /** Distances up, down and to the sides of the bot and the target, tried in this order. */
+  private static final double[] STEPS = {800, 1600};
 
   /** The nearest ship of another team that is in play, or -1. */
   private static int nearestEnemy(WorldView view, int slot, ShipState ship) {

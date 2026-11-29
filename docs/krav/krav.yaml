@@ -28,7 +28,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R01.05
     text: "Banor ska kunna byggas i en inbyggd editor utan programmering."
     prio: Ska

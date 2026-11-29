@@ -2,6 +2,7 @@
 //
 //   ./gradlew quick         every commit: formatting, fast tests, architecture rules, requirement check
 //   ./gradlew check         every push:   quick + slow tests + render tests
+//   ./gradlew soak          wave gate:    a thousand bot matches, report in build/soak/rapport.md
 //   ./gradlew kravGenerate  regenerates docs/krav/matris.md and the tables in the specification
 plugins { base }
 
@@ -32,6 +33,12 @@ tasks.register<JavaExec>("labb") {
   args(rootDir.resolve("assets").absolutePath, layout.buildDirectory.dir("labb").get().asFile.absolutePath)
   // Measures the running machine too, so always run.
   outputs.upToDateWhen { false }
+}
+
+tasks.register("soak") {
+  description = "Runs a thousand bot matches and writes build/soak/rapport.md (docs/adr/0028)."
+  group = "verification"
+  dependsOn(":ai:soakTest")
 }
 
 val kravGenerate =

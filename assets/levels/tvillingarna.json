@@ -1,0 +1,162 @@
+{
+  "formatVersion": 3,
+  "name": "Tvillingarna",
+  "width": 9000,
+  "height": 6000,
+  "walls": [
+    {
+      "id": "ram-nere",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 9000,
+          "y": 0
+        },
+        {
+          "x": 9000,
+          "y": 60
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ]
+    },
+    {
+      "id": "ram-uppe",
+      "points": [
+        {
+          "x": 0,
+          "y": 5940
+        },
+        {
+          "x": 9000,
+          "y": 5940
+        },
+        {
+          "x": 9000,
+          "y": 6000
+        },
+        {
+          "x": 0,
+          "y": 6000
+        }
+      ]
+    },
+    {
+      "id": "ram-vänster",
+      "points": [
+        {
+          "x": 0,
+          "y": 60
+        },
+        {
+          "x": 60,
+          "y": 60
+        },
+        {
+          "x": 60,
+          "y": 5940
+        },
+        {
+          "x": 0,
+          "y": 5940
+        }
+      ]
+    },
+    {
+      "id": "ram-höger",
+      "points": [
+        {
+          "x": 8940,
+          "y": 60
+        },
+        {
+          "x": 9000,
+          "y": 60
+        },
+        {
+          "x": 9000,
+          "y": 5940
+        },
+        {
+          "x": 8940,
+          "y": 5940
+        }
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "väster",
+      "x": 2800,
+      "y": 3000,
+      "radius": 320,
+      "surfaceGravity": 120,
+      "falloff": 2,
+      "range": 2600,
+      "orbit": null,
+      "slingBonus": 0.1
+    },
+    {
+      "id": "öster",
+      "x": 6200,
+      "y": 3000,
+      "radius": 320,
+      "surfaceGravity": 120,
+      "falloff": 2,
+      "range": 2600,
+      "orbit": null,
+      "slingBonus": 0.1
+    },
+    {
+      "id": "lillmånen",
+      "x": 0,
+      "y": 0,
+      "radius": 90,
+      "surfaceGravity": 40,
+      "falloff": 2,
+      "range": 700,
+      "orbit": {
+        "around": "öster",
+        "centerX": 0,
+        "centerY": 0,
+        "radius": 1000,
+        "periodSeconds": 45,
+        "phaseDegrees": 90
+      },
+      "slingBonus": 0
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 900,
+      "y": 5000,
+      "headingDegrees": -30
+    },
+    {
+      "x": 8100,
+      "y": 1000,
+      "headingDegrees": 150
+    },
+    {
+      "x": 900,
+      "y": 1000,
+      "headingDegrees": 30
+    },
+    {
+      "x": 8100,
+      "y": 5000,
+      "headingDegrees": -150
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false
+}

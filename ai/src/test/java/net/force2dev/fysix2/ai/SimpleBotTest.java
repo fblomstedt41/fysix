@@ -24,14 +24,15 @@ import org.junit.jupiter.api.Test;
 /** The simple bot of wave W3. */
 class SimpleBotTest {
 
-  private static final Bot BOT = Bots.simple(600);
+  /** A new bot for every test: a bot remembers its plan. */
+  private final Bot bot = Bots.simple(600);
 
   /** Steps a match where slot 0 is the bot and every other slot keeps its hands off. */
-  private static List<SimEvent> run(Simulation sim, int steps, List<List<PlayerInput>> record) {
+  private List<SimEvent> run(Simulation sim, int steps, List<List<PlayerInput>> record) {
     List<SimEvent> events = new ArrayList<>();
     for (int t = 0; t < steps && !sim.view().match().over(); t++) {
       List<PlayerInput> inputs = new ArrayList<>();
-      inputs.add(BOT.decide(sim.view(), 0));
+      inputs.add(bot.decide(sim.view(), 0));
       for (int i = 1; i < sim.view().shipCount(); i++) {
         inputs.add(PlayerInput.NONE);
       }
@@ -92,7 +93,7 @@ class SimpleBotTest {
     int firedAfter = 0;
     for (int t = 0; t < 120 * 90 && !sim.view().match().over(); t++) {
       boolean protectedNow = sim.view().status(1).invulnerable() > 0;
-      PlayerInput input = BOT.decide(sim.view(), 0);
+      PlayerInput input = bot.decide(sim.view(), 0);
       if (protectedNow) {
         protectedSteps++;
         assertFalse(input.isHeld(PlayerInput.BUTTON_FIRE), "fired at a protected ship, step " + t);
@@ -165,7 +166,7 @@ class SimpleBotTest {
     Simulation sim = Simulations.create(BotWorlds.match(level, 3, 3));
     Bot other = Bots.simple(600);
     for (int t = 0; t < 120 * 300 && !sim.view().match().over(); t++) {
-      List<PlayerInput> inputs = List.of(BOT.decide(sim.view(), 0), other.decide(sim.view(), 1));
+      List<PlayerInput> inputs = List.of(bot.decide(sim.view(), 0), other.decide(sim.view(), 1));
       sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});
     }
     assertTrue(sim.view().match().over(), "decided within five minutes");
