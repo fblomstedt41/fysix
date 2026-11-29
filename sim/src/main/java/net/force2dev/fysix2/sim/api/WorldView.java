@@ -58,6 +58,13 @@ public interface WorldView {
   ShipStatus status(int slot);
 
   /**
+   * How the match stands: whether it is over, who won, and the time left (FX_R09.01.01).
+   *
+   * @return the match's state; the flight lab's world is never over and has no time limit
+   */
+  MatchStatus match();
+
+  /**
    * The number of shots in flight.
    *
    * @return 0 to {@link SimConstants#MAX_SHOTS}

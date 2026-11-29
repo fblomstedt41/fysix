@@ -2,6 +2,7 @@ package net.force2dev.fysix2.sim.internal;
 
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.sim.api.SimConstants;
 
 /** The rules of play in force for a match: from its rule set and its level. */
 final class Rules {
@@ -32,6 +33,12 @@ final class Rules {
   /** Whether shots hurt ships of the same team. */
   final boolean friendlyFire;
 
+  /** The length of a match in steps; 0 for no limit. */
+  final long timeLimitSteps;
+
+  /** Whether the match ends when one team is left: true for a match, false for the flight lab. */
+  final boolean lastStanding;
+
   /** Whether any contact with a wall destroys a ship: the level's or the rule set's say. */
   final boolean deadlyWalls;
 
@@ -46,6 +53,9 @@ final class Rules {
     this.selfHit = set != null && set.selfHit();
     this.friendlyFire = set != null && set.friendlyFire();
     this.deadlyWalls = level.deadlyWalls() || (set != null && set.deadlyWalls());
+    this.timeLimitSteps =
+        set == null ? 0 : StrictMath.round(set.timeLimit() * SimConstants.TICKS_PER_SECOND);
+    this.lastStanding = set != null;
   }
 
   /**

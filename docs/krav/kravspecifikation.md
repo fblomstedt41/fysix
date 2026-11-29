@@ -135,7 +135,7 @@ Förslag på styrning (allt går att ändra):
 | FX_R02.07 | Menyerna ska visa de tangenter som faktiskt gäller. | Ska | W3 | Fysix | planerad |
 | FX_R02.08 | Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis. | Ska | W3 | Förebild | klar |
 | FX_R02.09 | En bana ska kunna ange dödliga väggar, där all väggkontakt förstör skeppet. | Ska | W3 | Förebild | klar |
-| FX_R02.10 | Ett förstört skepp ska återuppstå efter 2 s vid sin bas eller senaste kontrollpunkt, med 2 s osårbarhet som bryts när spelaren skjuter. | Ska | W3 | Förebild | planerad |
+| FX_R02.10 | Ett förstört skepp ska återuppstå efter 2 s vid sin bas eller senaste kontrollpunkt, med 2 s osårbarhet som bryts när spelaren skjuter. | Ska | W3 | Förebild | pågår |
 | FX_R02.11 | Landning ska lyckas på plattor och fasta ytor när farten mot ytan är under gränsvärdet och skeppet lutar högst 20° från ytans normal. Hårdare landning ger studs och skada. | Ska | W2 | Förebild | pågår |
 | FX_R02.12 | Ett landat skepp på en platta ska tankas, lagas och kunna byta utrustning. | Ska | W5 | Förebild | planerad |
 | FX_R02.13 | Paus ska stoppa all speltid. Alla tidräknare i spelet ska gå på simuleringens tid, inte datorns klocka. | Ska | W3 | Fysix | planerad |
@@ -396,7 +396,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.11 | Dekor i bakgrund och förgrund ska kunna läggas i lager som rör sig olika fort mot kameran. | Bör | W9 | FS-2007 | planerad |
 | FX_R07.12 | Stora skepp ska kunna ha en egen svag gravitation. | Kan | W8 | Förslag | planerad |
 | FX_R07.13 | Föremål som ett läge eller uppdrag behöver (flagga, boll, last, uppdragsföremål) ska återställas till sin utgångsplats när de förstörs eller lämnar banan. | Ska | W7 | Granskning | planerad |
-| FX_R07.14 | Är en startpunkt upptagen när ett skepp ska återuppstå ska nästa lediga startpunkt för laget användas; finns ingen ska det som står i vägen knuffas undan. | Ska | W3 | Granskning | planerad |
+| FX_R07.14 | Är en startpunkt upptagen när ett skepp ska återuppstå ska nästa lediga startpunkt för laget användas; finns ingen ska det som står i vägen knuffas undan. | Ska | W3 | Granskning | pågår |
 | FX_R07.15 | Föremål ska kunna ha egenskaperna ankrad (kan inte knuffas) och återställs (flyttas tillbaka enligt FX_R07.13). | Ska | W7 | Granskning | planerad |
 <!-- /KRAV-TABELL -->
 
@@ -497,7 +497,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
 | FX_R09.01 | Lägena i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
-| FX_R09.01.01 | Läget Duell ska finnas (2–4 lokalt): sista skepp kvar; var och en har ett antal liv. | Ska | W3 | Förebild | planerad |
+| FX_R09.01.01 | Läget Duell ska finnas (2–4 lokalt): sista skepp kvar; var och en har ett antal liv. | Ska | W3 | Förebild | pågår |
 | FX_R09.01.02 | Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål. | Ska | W5 | FS-2007 | planerad |
 | FX_R09.01.03 | Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10). | Ska | W7 | FS-2007 | planerad |
 | FX_R09.01.04 | Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall. | Ska | W6 | Förslag | planerad |
@@ -508,7 +508,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.01.09 | Läget Håll zonen ska finnas (2–8): poäng för varje sekund i en zon, till exempel en bana runt en måne. | Ska | W8 | Förslag | planerad |
 | FX_R09.02 | Banan ska ange vilka lägen den stöder, och spelet ska bara erbjuda dem. | Ska | W5 | FS-2007 | planerad |
 | FX_R09.03 | Alla lägen ska kunna ha tidsgräns. | Ska | W5 | FS-2007 | planerad |
-| FX_R09.04 | I Duell ska antalet liv gå att ställa in per spelare, som handikapp. | Ska | W3 | Förebild | planerad |
+| FX_R09.04 | I Duell ska antalet liv gå att ställa in per spelare, som handikapp. | Ska | W3 | Förebild | pågår |
 | FX_R09.05 | I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas. | Ska | W5 | Förebild | planerad |
 | FX_R09.06 | I Lopp ska en skugga av det egna bästa varvet kunna visas. | Bör | W9 | Förslag | planerad |
 | FX_R09.07 | I Erövra flaggan ska ett lag få poäng när motståndarens flagga förs till den egna basen medan den egna flaggan står där. En tappad flagga ska ligga kvar som ett föremål i världen tills den tas eller återförs. | Ska | W8 | FS-2007 | planerad |

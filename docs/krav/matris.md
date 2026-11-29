@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 10 | 22 | 0 |
+| W3 | 59 | 10 | 26 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -129,7 +129,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R02.07 | Ska | planerad | – | – |
 | FX_R02.08 | Ska | klar | `DamageTest.aWallIsFreeToTouchSlowlyAndHurtsMoreTheHarderItIsHit`, `DamageTest.aPlanetHurtsLikeAWall` | – |
 | FX_R02.09 | Ska | klar | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly` | – |
-| FX_R02.10 | Ska | planerad | – | – |
+| FX_R02.10 | Ska | pågår | `RespawnTest.aDestroyedShipComesBackAfterTwoSecondsAtItsBaseAndIsProtectedUntilItFires`, `RespawnTest.theProtectionRunsOutAfterTwoSeconds` | – |
 | FX_R02.13 | Ska | planerad | – | – |
 | FX_R02.14 | Ska | planerad | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld` | – |
 | FX_R03.01 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt`, `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.theShippedFighterFliesLikeTheShipOfTheShippedTuningValues` | – |
@@ -150,13 +150,13 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.06 | Bör | klar | `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause`, `CannonTest.aFasterHitDoesMoreDamage` | – |
 | FX_R06.08 | Bör | pågår | `CannonTest.aShipsOwnShotsCanHitItAfterHalfASecondUnlessTheRulesSayNo`, `CannonTest.shotsHurtATeammateOnlyWhenTheRulesAllowIt` | – |
 | FX_R06.09 | Ska | pågår | `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer` | – |
-| FX_R07.14 | Ska | planerad | – | – |
+| FX_R07.14 | Ska | pågår | `RespawnTest.aTakenStartPointGivesWayToTheNextFreeOneAndWithNoneFreeTheWayIsCleared` | – |
 | FX_R08.11 | Ska | planerad | – | – |
 | FX_R08.12 | Ska | planerad | – | – |
 | FX_R08.16 | Bör | planerad | – | – |
-| FX_R09.01.01 | Ska | planerad | – | – |
-| FX_R09.04 | Ska | planerad | – | – |
-| FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity` | – |
+| FX_R09.01.01 | Ska | pågår | `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw`, `RespawnTest.twoShipsLostInTheSameStepWithTheirLastLivesAreADraw`, `RespawnTest.theFlightLabNeverEnds` | – |
+| FX_R09.04 | Ska | pågår | `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins` | – |
+| FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw` | – |
 | FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
 | FX_R09.15 | Bör | pågår | `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected` | – |
 | FX_R12.01 | Ska | planerad | – | – |

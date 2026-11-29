@@ -413,6 +413,6 @@ class CannonTest {
     Simulation lab = Simulations.create(range(300), TestWorlds.tuning(), 2);
     assertEquals(
         List.of(), only(TestWorlds.runAll(lab, 120, List.of(FIRE, FIRE)), SimEvent.Fired.class));
-    assertEquals(new ShipStatus(0, 0, 0, 0, false, 1), lab.view().status(1));
+    assertEquals(new ShipStatus(0, 0, 0, 0, false, 1, 0, 0, 0), lab.view().status(1));
   }
 }

@@ -12,6 +12,7 @@ import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.EventSink;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.MatchStatus;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -50,6 +51,8 @@ public final class World implements Simulation {
   private final Shots shots = new Shots();
   private final Combat combat;
   private final ShipCollisions collisions;
+  private final Respawns respawns;
+  private final Duel duel;
 
   private final double[] gravity = new double[2];
   private final double[] velocity = new double[2];
@@ -111,6 +114,8 @@ public final class World implements Simulation {
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     this.collisions = new ShipCollisions(ships, walls, combat, tuning);
+    this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
+    this.duel = new Duel(ships, rules);
     bodies.update(0);
   }
 
@@ -171,6 +176,7 @@ public final class World implements Simulation {
         case Command.Explode blast -> sandbox.explode(blast, now, happened);
       }
     }
+    respawns.step(now, duel.over, happened);
     combat.rememberStart();
     for (int i = 0; i < ships.count; i++) {
       if (ships.destroyed[i]) {
@@ -204,6 +210,7 @@ public final class World implements Simulation {
     combat.recharge();
     tick++;
     bodies.update(tick);
+    duel.check(now, tick, happened);
   }
 
   private void moveShip(int i, long now) {
@@ -329,7 +336,7 @@ public final class World implements Simulation {
       hash = ships.hash(hash, i);
       hash = passages.hash(hash, i, bodies.count);
     }
-    return shots.hash(free.hash(hash));
+    return duel.hash(shots.hash(free.hash(hash)));
   }
 
   /** The read-only view. A separate object, so that it cannot be turned back into the world. */
@@ -368,7 +375,17 @@ public final class World implements Simulation {
           ships.energy[slot],
           ships.fuel[slot],
           ships.destroyed[slot],
-          ships.team[slot]);
+          ships.team[slot],
+          ships.lives[slot],
+          ships.respawnIn[slot] * DT,
+          ships.invulnerable[slot] * DT);
+    }
+
+    @Override
+    public MatchStatus match() {
+      double left =
+          rules.timeLimitSteps > 0 ? StrictMath.max(0, rules.timeLimitSteps - tick) * DT : -1;
+      return new MatchStatus(duel.over, duel.winner, left);
     }
 
     @Override

@@ -69,6 +69,15 @@ final class Ships {
   /** Whether each ship has been destroyed. */
   final boolean[] destroyed;
 
+  /** Lives each slot has left, counting the ship in play (FX_R09.04). */
+  final int[] lives;
+
+  /** Steps until a destroyed ship comes back (FX_R02.10). */
+  final int[] respawnIn;
+
+  /** Steps a ship that came back cannot be hurt, unless it fires first (FX_R02.10). */
+  final int[] invulnerable;
+
   Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots) {
     count = players;
     x = new double[players];
@@ -91,6 +100,9 @@ final class Ships {
     sinceHurt = new double[players];
     cooldown = new double[players];
     destroyed = new boolean[players];
+    lives = new int[players];
+    respawnIn = new int[players];
+    invulnerable = new int[players];
     for (int i = 0; i < players; i++) {
       if (!pilots.isEmpty()) {
         classes[i] = pilots.get(i).ship();
@@ -99,6 +111,7 @@ final class Ships {
         hull[i] = classes[i].hull();
         shield[i] = classes[i].shield();
         energy[i] = classes[i].energy();
+        lives[i] = pilots.get(i).lives();
       } else {
         team[i] = i;
       }
@@ -161,6 +174,21 @@ final class Ships {
     thrust[i] = input.thrust();
   }
 
+  /** Tells whether a slot is still in the match: in play, or destroyed with a life left. */
+  boolean inMatch(int i) {
+    return !destroyed[i] || lives[i] > 0;
+  }
+
+  /** Gives a ship of a class everything it had when it was new. */
+  void refill(int i) {
+    hull[i] = classes[i].hull();
+    shield[i] = classes[i].shield();
+    energy[i] = classes[i].energy();
+    fuel[i] = classes[i].fuel();
+    sinceHurt[i] = 0;
+    cooldown[i] = 0;
+  }
+
   boolean landed(int i) {
     return landedOn[i] != NOT_LANDED;
   }
@@ -192,6 +220,9 @@ final class Ships {
       h = StateHash.mix(h, Double.doubleToLongBits(sinceHurt[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(cooldown[i]));
       h = StateHash.mix(h, destroyed[i] ? 1 : 0);
+      h = StateHash.mix(h, lives[i]);
+      h = StateHash.mix(h, respawnIn[i]);
+      h = StateHash.mix(h, invulnerable[i]);
     }
     return h;
   }

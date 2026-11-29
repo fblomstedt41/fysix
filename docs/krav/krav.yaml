@@ -131,7 +131,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R02.11
     text: "Landning ska lyckas på plattor och fasta ytor när farten mot ytan är under gränsvärdet och skeppet lutar högst 20° från ytans normal. Hårdare landning ger studs och skada."
     prio: Ska
@@ -887,7 +887,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R07.15
     text: "Föremål ska kunna ha egenskaperna ankrad (kan inte knuffas) och återställs (flyttas tillbaka enligt FX_R07.13)."
     prio: Ska
@@ -1013,7 +1013,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R09.01.02
     text: "Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål."
     prio: Ska
@@ -1079,7 +1079,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R09.05
     text: "I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas."
     prio: Ska

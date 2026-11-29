@@ -110,6 +110,8 @@ final class Combat {
           i,
           weapon);
       ships.energy[i] -= weapon.energyCost();
+      // Firing ends the protection a ship has when it comes back (FX_R02.10).
+      ships.invulnerable[i] = 0;
       ships.cooldown[i] += SimConstants.TICKS_PER_SECOND / weapon.fireRate();
       out.add(new SimEvent.Fired(now, i, weapon.id(), ships.x[i], ships.y[i]));
     }
@@ -246,7 +248,10 @@ final class Combat {
       long now,
       List<SimEvent> out) {
     double amount = damage * rules.damageFactor;
-    if (ships.classes[i] == null || ships.destroyed[i] || !(amount > 0)) {
+    if (ships.classes[i] == null
+        || ships.destroyed[i]
+        || ships.invulnerable[i] > 0
+        || !(amount > 0)) {
       return;
     }
     double shieldLoss = StrictMath.min(ships.shield[i], amount);
@@ -257,9 +262,7 @@ final class Combat {
     out.add(new SimEvent.Damaged(now, i, by, cause, shieldLoss, hullLoss, x, y));
     if (ships.hull[i] <= 0) {
       ships.hull[i] = 0;
-      ships.destroyed[i] = true;
-      ships.landedOn[i] = Ships.NOT_LANDED;
-      out.add(new SimEvent.Destroyed(now, i, by, cause, ships.x[i], ships.y[i]));
+      wreck(i, by, cause, now, out);
     }
   }
 
@@ -277,7 +280,7 @@ final class Combat {
 
   /** Destroys a ship outright, whatever is left of its shield and hull (FX_R02.09). */
   void destroy(int i, int by, SimEvent.DamageCause cause, long now, List<SimEvent> out) {
-    if (ships.classes[i] == null || ships.destroyed[i]) {
+    if (ships.classes[i] == null || ships.destroyed[i] || ships.invulnerable[i] > 0) {
       return;
     }
     out.add(
@@ -286,8 +289,24 @@ final class Combat {
     ships.shield[i] = 0;
     ships.hull[i] = 0;
     ships.sinceHurt[i] = 0;
+    wreck(i, by, cause, now, out);
+  }
+
+  /**
+   * Takes a ship out of play: it loses a life, and comes back after the delay if it has one left
+   * (FX_R02.10, FX_R09.04).
+   */
+  private void wreck(int i, int by, SimEvent.DamageCause cause, long now, List<SimEvent> out) {
     ships.destroyed[i] = true;
     ships.landedOn[i] = Ships.NOT_LANDED;
+    ships.vx[i] = 0;
+    ships.vy[i] = 0;
+    ships.thrust[i] = 0;
+    ships.lives[i]--;
+    ships.respawnIn[i] =
+        ships.lives[i] > 0
+            ? (int) StrictMath.round(tuning.respawnDelay * SimConstants.TICKS_PER_SECOND)
+            : 0;
     out.add(new SimEvent.Destroyed(now, i, by, cause, ships.x[i], ships.y[i]));
   }
 

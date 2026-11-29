@@ -9,9 +9,9 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `MatchSetup`, `Pilot` | sim.api | nya i W3 | Allt en match börjar från: bana, värden, regler, vapen, en pilot per plats (skeppsklass, lag, liv), frö |
 | `TickInput`, `PlayerInput`, `EventSink`, `SimConstants` | sim.api | fryses vid W1-grinden | Stegets nummer, ett `PlayerInput` per spelarplats, kommandon; sväng −1…1 (+1 är höger, medurs), gas 0…1, knappar, önskad riktning; 120 steg per sekund |
 | `Command` | sim.api | utkast till W4 | Förseglat; i dag `SetTuning(namn, värde)`, `SpawnFreeBody`, `Explode` |
-| `SimEvent` | sim.api | utkast till W4 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt), `Landed`, `Crushed`, `Exploded`, `SlingBonus`, och sedan W3 `Fired`, `Damaged`, `Destroyed`, `ShipsCollided` (`docs/adr/0023`) |
+| `SimEvent` | sim.api | utkast till W4 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt), `Landed`, `Crushed`, `Exploded`, `SlingBonus`, och sedan W3 `Fired`, `Damaged`, `Destroyed`, `ShipsCollided` (`docs/adr/0023`), `Respawned`, `MatchOver` (`0024`) |
 | `WorldView`, `ShipState`, `BodyState`, `FreeBodyState`, `Vec2`, `PredictedPath` | sim.api | utkast till W4 | Skrivskyddad vy med oföränderliga ögonblicksvärden; ett eget objekt, inte simuleringen. Också `gravityAt`, `escapeSpeedAt` och `predictPath` (banprognos) |
-| `ShipStatus`, `ShotState` | sim.api | nya i W3 | Skeppets resurser (`status(plats)`) och skotten i luften (`shotCount()`, `shot(i)`) (`docs/adr/0023`) |
+| `ShipStatus`, `ShotState`, `MatchStatus` | sim.api | nya i W3 | Skeppets resurser, liv och skydd (`status(plats)`), skotten i luften (`shotCount()`, `shot(i)`) och matchens läge (`match()`) (`docs/adr/0023`, `0024`) |
 | `LevelDef`, `WallDef`, `BodyDef`, `OrbitDef`, `FreeBodyDef`, `SpawnDef`, `Point` | format.api | fryst; version 3 sedan W3 | Banformatet. Version 2 lade till kroppens slungbonus (`docs/adr/0019`), version 3 jämn gravitation och dödliga väggar (`0021`); äldre versioner läses in och förs över |
 | `TuningSet` | format.api | fryses vid W1-grinden | Namngivna avstämningsvärden |
 | `ShipDef` | format.api | version 2 sedan W3 | Skeppsklassen: form, radie, massa, motorkraft, rotation, skrov, sköld, energi, bränsle, vapen (`docs/adr/0021`) |
@@ -32,7 +32,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 
 Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`, `0022` och `0023`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`–`0024`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
 
 ## Kommer
 

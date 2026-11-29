@@ -17,7 +17,9 @@ public sealed interface SimEvent
         SimEvent.Fired,
         SimEvent.Damaged,
         SimEvent.Destroyed,
-        SimEvent.ShipsCollided {
+        SimEvent.ShipsCollided,
+        SimEvent.Respawned,
+        SimEvent.MatchOver {
 
   /**
    * The step in which the event happened.
@@ -186,4 +188,24 @@ public sealed interface SimEvent
    */
   record ShipsCollided(long tick, int first, int second, double x, double y, double impactSpeed)
       implements SimEvent {}
+
+  /**
+   * A destroyed ship came back, with everything full and protected for a while (FX_R02.10).
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param spawn the index of the start point it came back at
+   * @param x x of the start point
+   * @param y y of the start point
+   */
+  record Respawned(long tick, int slot, int spawn, double x, double y) implements SimEvent {}
+
+  /**
+   * The match is over (FX_R09.01.01): one team is left with ships in the match, none is, or the
+   * time is up.
+   *
+   * @param tick the step in which it happened
+   * @param winner the winning team, or -1 for a draw
+   */
+  record MatchOver(long tick, int winner) implements SimEvent {}
 }
