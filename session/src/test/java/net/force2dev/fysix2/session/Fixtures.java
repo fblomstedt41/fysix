@@ -39,6 +39,16 @@ public final class Fixtures {
     v.put("landing.maxTilt", 20.0);
     v.put("landing.maxSlide", 20.0);
     v.put("weapon.selfHitDelay", 0.5);
+    v.put("damage.wallThreshold", 80.0);
+    v.put("damage.wallFactor", 0.5);
+    v.put("damage.shipThreshold", 20.0);
+    v.put("damage.shipFactor", 0.3);
+    v.put("ship.restitution", 0.5);
+    v.put("respawn.delay", 2.0);
+    v.put("respawn.invulnerable", 2.0);
+    v.put("afterburner.factor", 2.0);
+    v.put("afterburner.time", 0.5);
+    v.put("afterburner.fuelRate", 20.0);
     return new TuningSet(1, v);
   }
 

@@ -55,7 +55,7 @@ class ControlsAndPanelTest {
   @Krav("FX_R16.11")
   void thePanelListsEveryTuningValueAndChangesTheSelectedOne() {
     TuningPanel panel = new TuningPanel(ClientFixtures.tuning());
-    assertEquals(38, panel.size());
+    assertEquals(48, panel.size());
     assertEquals("ship.radius", panel.name(0));
     panel.down();
     assertEquals("ship.thrustAccel", panel.name(panel.selected()));
@@ -64,7 +64,7 @@ class ControlsAndPanelTest {
     assertEquals(new TuningPanel.Change("ship.thrustAccel", 200.0), panel.adjust(-1));
     panel.up();
     panel.up();
-    assertEquals(37, panel.selected(), "the selection wraps around");
+    assertEquals(47, panel.selected(), "the selection wraps around");
     panel.down();
     assertEquals(0, panel.selected());
   }
@@ -117,16 +117,21 @@ class ControlsAndPanelTest {
     assertEquals("> ship.radius", names.get(1));
     assertEquals("   ship.thrustAccel", names.get(2));
     assertEquals("200.000", values.get(2));
-    assertEquals("   (14 till nedanför)", names.get(names.size() - 1));
+    // 48 values: 24 in the window and 24 below it.
+    assertEquals(48, tuningPanel.size());
+    assertEquals("   (24 till nedanför)", names.get(names.size() - 1));
     // Moving the selection down scrolls the window so that the selected row stays in it.
-    for (int i = 0; i < 30; i++) {
+    int last = tuningPanel.size() - 1;
+    for (int i = 0; i < last; i++) {
       tuningPanel.down();
     }
     names = LabHud.panel(tuningPanel);
     assertEquals(LabHud.PANEL_ROWS + 2, names.size());
     assertEquals(
-        "> " + tuningPanel.name(30), names.get(1 + 30 - 14), "the window ends at the last row");
-    assertEquals("   (14 till ovanför)", names.get(0));
+        "> " + tuningPanel.name(last),
+        names.get(LabHud.PANEL_ROWS),
+        "the window ends at the last row");
+    assertEquals("   (24 till ovanför)", names.get(0));
     assertEquals("", names.get(names.size() - 1));
     int marked = 0;
     for (String line : names) {

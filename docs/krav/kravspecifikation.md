@@ -133,8 +133,8 @@ Förslag på styrning (allt går att ändra):
 | FX_R02.05 | Alla tangenter och knappar ska gå att ändra i inställningarna, per spelare. | Ska | W3 | FS-2007 | planerad |
 | FX_R02.06 | Två spelare ska kunna dela ett tangentbord, och upp till fyra ska kunna spela lokalt med handkontroller. | Ska | W3 | FS-2007 | planerad |
 | FX_R02.07 | Menyerna ska visa de tangenter som faktiskt gäller. | Ska | W3 | Fysix | planerad |
-| FX_R02.08 | Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis. | Ska | W3 | Förebild | planerad |
-| FX_R02.09 | En bana ska kunna ange dödliga väggar, där all väggkontakt förstör skeppet. | Ska | W3 | Förebild | pågår |
+| FX_R02.08 | Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis. | Ska | W3 | Förebild | klar |
+| FX_R02.09 | En bana ska kunna ange dödliga väggar, där all väggkontakt förstör skeppet. | Ska | W3 | Förebild | klar |
 | FX_R02.10 | Ett förstört skepp ska återuppstå efter 2 s vid sin bas eller senaste kontrollpunkt, med 2 s osårbarhet som bryts när spelaren skjuter. | Ska | W3 | Förebild | planerad |
 | FX_R02.11 | Landning ska lyckas på plattor och fasta ytor när farten mot ytan är under gränsvärdet och skeppet lutar högst 20° från ytans normal. Hårdare landning ger studs och skada. | Ska | W2 | Förebild | pågår |
 | FX_R02.12 | Ett landat skepp på en platta ska tankas, lagas och kunna byta utrustning. | Ska | W5 | Förebild | planerad |
@@ -240,7 +240,7 @@ Planeter och månar går i fasta banor och kan inte knuffas, men allt annat mås
 | FX_R04.17 | Kollisionsformer ska vara cirkel, kapsel och konvex polygon. Väggar ska vara polygoner. | Ska | W1 | Förslag | pågår |
 | FX_R04.18 | Inget föremål ska kunna passera genom en vägg eller en fast kropp, oavsett fart upp till det hårda taket och oavsett väggens tjocklek. Rörelsen ska testas längs hela sträckan i steget. | Ska | W1 | Fysix | klar |
 | FX_R04.19 | Vid kontakt ska föremålet först flyttas ut ur väggen längs dess normal och därefter få ny hastighet, med studs och friktion enligt väggens material. Ett föremål får aldrig vara kvar inne i en vägg efter ett steg. | Ska | W1 | Fysix | pågår |
-| FX_R04.20 | Krockar mellan rörliga föremål ska lösas med rörelsemängd och massa, så att det tunga rubbas mindre än det lätta. | Ska | W3 | FS-2007 | planerad |
+| FX_R04.20 | Krockar mellan rörliga föremål ska lösas med rörelsemängd och massa, så att det tunga rubbas mindre än det lätta. | Ska | W3 | FS-2007 | pågår |
 | FX_R04.21 | Simuleringen ska kunna räkna fram ett föremåls väntade bana under gravitation ett antal sekunder framåt, för banprognos på skärmen, i editorn och för datorstyrda skepp. | Ska | W2 | Förslag | klar |
 | FX_R04.22 | Sökningen efter möjliga krockar ska använda ett rutnät som också kontrollerar grannrutor. | Ska | W1 | Fysix | klar |
 | FX_R04.23 | Fria föremål (asteroider, last, skrot) ska kunna gå i bana. Ett test ska visa att en cirkelbana på två ytradiers avstånd håller sig inom 5 % i tio minuter. | Ska | W1 | Fysix | klar |
@@ -282,7 +282,7 @@ Nivå C ändrar aldrig spelets utgång. Det som för spelaren ser ut som att par
 | FX_R05.09 | En explosion ska kasta ut splitter i nivå B med massa, som skadar och knuffar det som träffas. | Ska | W4 | Önskemål | planerad |
 | FX_R05.10 | Minor, bränslebehållare och andra explosiva föremål ska kunna utlösas av skada och tryckvågor, så att kedjereaktioner uppstår. | Bör | W6 | Förslag | planerad |
 | FX_R05.11 | Skott ska röra sig i gravitationsfältet, så att de kröker runt kroppar och kan gå i bana tills livstiden tar slut. | Ska | W3 | Önskemål | klar |
-| FX_R05.12 | Skepp som krockar ska studsa efter massa, och skadan ska bero på den inbördes rörelseenergin över en tröskel. | Ska | W3 | FS-2007 | planerad |
+| FX_R05.12 | Skepp som krockar ska studsa efter massa, och skadan ska bero på den inbördes rörelseenergin över en tröskel. | Ska | W3 | FS-2007 | klar |
 | FX_R05.13 | Asteroider och annan lös materia ska kunna flyttas med skott, motorstråle, tryckvåg och knuff, och kunna användas som vapen eller verktyg. | Ska | W4 | Önskemål | planerad |
 | FX_R05.14 | När antalet partiklar når taket ska de äldsta partiklarna tas bort först. Föremål i nivå A och B får aldrig tas bort av prestandaskäl. | Ska | W4 | Förslag | planerad |
 | FX_R05.15 | Partiklar i nivå C får inte ändra tillståndet hos föremål i nivå A eller B. | Ska | W1 | Förslag | klar |

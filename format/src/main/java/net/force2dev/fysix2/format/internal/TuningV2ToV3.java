@@ -10,9 +10,21 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  */
 public final class TuningV2ToV3 implements Migration {
 
-  private static final String[] NAMES = {"weapon.selfHitDelay"};
+  private static final String[] NAMES = {
+    "weapon.selfHitDelay",
+    "damage.wallThreshold",
+    "damage.wallFactor",
+    "damage.shipThreshold",
+    "damage.shipFactor",
+    "ship.restitution",
+    "respawn.delay",
+    "respawn.invulnerable",
+    "afterburner.factor",
+    "afterburner.time",
+    "afterburner.fuelRate"
+  };
 
-  private static final double[] VALUES = {0.5};
+  private static final double[] VALUES = {0.5, 80, 0.5, 20, 0.3, 0.5, 2, 2, 2, 0.5, 20};
 
   /** Creates the migration. */
   public TuningV2ToV3() {}

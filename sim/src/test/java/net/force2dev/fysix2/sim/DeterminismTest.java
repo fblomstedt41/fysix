@@ -86,10 +86,10 @@ class DeterminismTest {
    * friction and resting contact were corrected (docs/adr/0013), and again in wave W2, when landing
    * and the soft speed cap came (docs/adr/0016), and when the number of loose objects became part
    * of the sum with the sandbox (docs/adr/0018). Recorded again in wave W3, when the tuning values
-   * gained the delay before a ship's own shots can hit it, and the sum covers every tuning value
-   * (docs/adr/0023).
+   * gained the values for weapons, damage, respawn and the afterburner, and the sum covers every
+   * tuning value (docs/adr/0023).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x8e9351013dd6bd40L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x2fb10693ff330655L;
 
   @Test
   @Krav("FX_R04.03")

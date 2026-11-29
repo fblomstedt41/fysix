@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 7 | 19 | 0 |
+| W3 | 59 | 10 | 22 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -127,8 +127,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R02.05 | Ska | planerad | – | – |
 | FX_R02.06 | Ska | planerad | – | – |
 | FX_R02.07 | Ska | planerad | – | – |
-| FX_R02.08 | Ska | planerad | – | – |
-| FX_R02.09 | Ska | pågår | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls` | – |
+| FX_R02.08 | Ska | klar | `DamageTest.aWallIsFreeToTouchSlowlyAndHurtsMoreTheHarderItIsHit`, `DamageTest.aPlanetHurtsLikeAWall` | – |
+| FX_R02.09 | Ska | klar | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly` | – |
 | FX_R02.10 | Ska | planerad | – | – |
 | FX_R02.13 | Ska | planerad | – | – |
 | FX_R02.14 | Ska | planerad | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld` | – |
@@ -137,9 +137,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R03.03 | Ska | pågår | `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.aMatchIsCheckedForEveryShipClassBeforeItStarts` | – |
 | FX_R03.08 | Ska | pågår | `CannonTest.everyShotCostsEnergyAndTheEnergyRechargesItself`, `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause` | – |
 | FX_R04.10 | Ska | pågår | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `MatchTest.aLevelCanPullEverythingInOneFixedDirection` | – |
-| FX_R04.20 | Ska | planerad | – | – |
+| FX_R04.20 | Ska | pågår | `DamageTest.shipsBounceApartByMassAndTheHeavyOneIsMovedLess` | – |
 | FX_R05.11 | Ska | klar | `CannonTest.shotsFallInGravityAndCanCircleABodyUntilTheirLifeIsOver` | – |
-| FX_R05.12 | Ska | planerad | – | – |
+| FX_R05.12 | Ska | klar | `DamageTest.shipsBounceApartByMassAndTheHeavyOneIsMovedLess`, `DamageTest.aHardCrashHurtsBothShipsByTheEnergyOfTheImpactAndCannotBeSkippedOver` | – |
 | FX_R06.01 | Ska | klar | `CannonTest.aShotLeavesWithTheShipsVelocityPlusTheMuzzleSpeedAlongTheNose` | – |
 | FX_R06.02 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir`, `CannonTest.everyShotCostsEnergyAndTheEnergyRechargesItself` | – |
 | FX_R06.03 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir` | – |
@@ -157,7 +157,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R09.01.01 | Ska | planerad | – | – |
 | FX_R09.04 | Ska | planerad | – | – |
 | FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity` | – |
-| FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
+| FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
 | FX_R09.15 | Bör | pågår | `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected` | – |
 | FX_R12.01 | Ska | planerad | – | – |
 | FX_R12.10 | Ska | planerad | – | – |

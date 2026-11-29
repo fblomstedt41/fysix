@@ -32,6 +32,9 @@ final class Rules {
   /** Whether shots hurt ships of the same team. */
   final boolean friendlyFire;
 
+  /** Whether any contact with a wall destroys a ship: the level's or the rule set's say. */
+  final boolean deadlyWalls;
+
   private Rules(RuleSet set, LevelDef level) {
     this.gravityFactor = set == null ? 1.0 : set.gravityFactor();
     this.uniformX = level.uniformGravity().x();
@@ -42,6 +45,7 @@ final class Rules {
     this.damageFactor = set == null ? 0 : set.damageFactor();
     this.selfHit = set != null && set.selfHit();
     this.friendlyFire = set != null && set.friendlyFire();
+    this.deadlyWalls = level.deadlyWalls() || (set != null && set.deadlyWalls());
   }
 
   /**

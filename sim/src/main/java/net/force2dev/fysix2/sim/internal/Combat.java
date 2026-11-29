@@ -29,9 +29,9 @@ final class Combat {
   private final int[] nearby;
 
   /** Where each ship was at the start of the step, for hits against a ship that moved. */
-  private final double[] startX;
+  final double[] startX;
 
-  private final double[] startY;
+  final double[] startY;
 
   Combat(
       Ships ships,
@@ -261,6 +261,34 @@ final class Combat {
       ships.landedOn[i] = Ships.NOT_LANDED;
       out.add(new SimEvent.Destroyed(now, i, by, cause, ships.x[i], ships.y[i]));
     }
+  }
+
+  /**
+   * A ship hit a wall or a body: free below the threshold, then damage that grows with the speed
+   * toward the surface (FX_R02.08).
+   */
+  void impact(int i, boolean body, double speed, double x, double y, long now, List<SimEvent> out) {
+    double over = speed - tuning.wallDamageThreshold;
+    if (over > 0) {
+      SimEvent.DamageCause cause = body ? SimEvent.DamageCause.BODY : SimEvent.DamageCause.WALL;
+      hurt(i, -1, cause, over * tuning.wallDamageFactor, x, y, now, out);
+    }
+  }
+
+  /** Destroys a ship outright, whatever is left of its shield and hull (FX_R02.09). */
+  void destroy(int i, int by, SimEvent.DamageCause cause, long now, List<SimEvent> out) {
+    if (ships.classes[i] == null || ships.destroyed[i]) {
+      return;
+    }
+    out.add(
+        new SimEvent.Damaged(
+            now, i, by, cause, ships.shield[i], ships.hull[i], ships.x[i], ships.y[i]));
+    ships.shield[i] = 0;
+    ships.hull[i] = 0;
+    ships.sinceHurt[i] = 0;
+    ships.destroyed[i] = true;
+    ships.landedOn[i] = Ships.NOT_LANDED;
+    out.add(new SimEvent.Destroyed(now, i, by, cause, ships.x[i], ships.y[i]));
   }
 
   /**

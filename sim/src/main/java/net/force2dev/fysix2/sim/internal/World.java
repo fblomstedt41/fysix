@@ -49,6 +49,7 @@ public final class World implements Simulation {
   private final Gravity pull;
   private final Shots shots = new Shots();
   private final Combat combat;
+  private final ShipCollisions collisions;
 
   private final double[] gravity = new double[2];
   private final double[] velocity = new double[2];
@@ -109,6 +110,7 @@ public final class World implements Simulation {
     this.sandbox = new Sandbox(level, walls, bodies, ships, free);
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
+    this.collisions = new ShipCollisions(ships, walls, combat, tuning);
     bodies.update(0);
   }
 
@@ -193,6 +195,7 @@ public final class World implements Simulation {
       }
       moveShip(i, now);
     }
+    collisions.resolve(now, happened);
     for (int i = 0; i < free.count; i++) {
       moveFreeBody(i, now);
     }
@@ -230,13 +233,20 @@ public final class World implements Simulation {
     mover.move(
         ships.radius(i, tuning),
         StrictMath.sqrt(ax * ax + ay * ay) * DT,
-        (body, index, x, y, speed) ->
-            happened.add(collided(now, SimEvent.Mover.SHIP, slot, body, index, x, y, speed)));
+        (body, index, x, y, speed) -> {
+          happened.add(collided(now, SimEvent.Mover.SHIP, slot, body, index, x, y, speed));
+          combat.impact(slot, body, speed, x, y, now, happened);
+        });
     ships.x[i] = mover.x;
     ships.y[i] = mover.y;
     ships.vx[i] = mover.vx;
     ships.vy[i] = mover.vy;
-    landing.landIfTouchingDownSoftly(i, mover, now, happened);
+    if (rules.deadlyWalls && mover.touchedWall) {
+      combat.destroy(i, -1, SimEvent.DamageCause.WALL, now, happened);
+    }
+    if (!ships.destroyed[i]) {
+      landing.landIfTouchingDownSoftly(i, mover, now, happened);
+    }
     if (mover.crushedBy != Mover.NONE && !ships.crushed[i]) {
       happened.add(
           new SimEvent.Crushed(now, SimEvent.Mover.SHIP, i, bodies.defs[mover.crushedBy].id()));

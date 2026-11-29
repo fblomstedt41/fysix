@@ -119,13 +119,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R02.09
     text: "En bana ska kunna ange dödliga väggar, där all väggkontakt förstör skeppet."
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R02.10
     text: "Ett förstört skepp ska återuppstå efter 2 s vid sin bas eller senaste kontrollpunkt, med 2 s osårbarhet som bryts när spelaren skjuter."
     prio: Ska
@@ -377,7 +377,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R04.21
     text: "Simuleringen ska kunna räkna fram ett föremåls väntade bana under gravitation ett antal sekunder framåt, för banprognos på skärmen, i editorn och för datorstyrda skepp."
     prio: Ska
@@ -527,7 +527,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R05.13
     text: "Asteroider och annan lös materia ska kunna flyttas med skott, motorstråle, tryckvåg och knuff, och kunna användas som vapen eller verktyg."
     prio: Ska

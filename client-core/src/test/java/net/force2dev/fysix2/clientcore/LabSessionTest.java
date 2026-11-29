@@ -149,7 +149,7 @@ class LabSessionTest {
     assertFalse(rig.lab.stopped(), String.join(" ", rig.lab.failureLines()));
     rig.lab.controls().set(Control.THRUST, true);
     rig.press(Control.PANEL_TOGGLE);
-    int rows = 38;
+    int rows = 48;
     java.util.Set<String> seen = new java.util.LinkedHashSet<>();
     for (int row = 0; row < rows; row++) {
       String name = rig.selectedName();
@@ -368,7 +368,7 @@ class LabSessionTest {
         rig.flights.get(1).replay().steps().get(0).commands().isEmpty(),
         "the second flight begins by setting the value that was tuned in the first");
     List<String> values = rig.flights.get(1).tuning();
-    assertEquals(38, values.size());
+    assertEquals(48, values.size());
     assertTrue(values.contains("ship.thrustAccel = 210.0   (startvärde 200.0)"), values.toString());
     assertTrue(values.contains("ship.radius = 6.0"), values.toString());
   }
@@ -404,7 +404,7 @@ class LabSessionTest {
   void noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact() {
     Rig rig = shipped();
     rig.press(Control.PANEL_TOGGLE);
-    int rows = 38;
+    int rows = 48;
     for (int row = 0; row < rows; row++) {
       String name = rig.selectedName();
       String start = rig.selectedValue();
@@ -640,7 +640,7 @@ class LabSessionTest {
     assertEquals(240, Replay.read(Files.readString(first)).steps().size());
     List<String> values =
         Files.readAllLines(directory.resolve("flygningar/flygning-20261128-1-varden.txt"));
-    assertEquals(38, values.size());
+    assertEquals(48, values.size());
     assertEquals("ship.radius = 6.0", values.get(0));
     assertEquals(2, log.count("INFO Flygningen sparad i "));
   }
@@ -856,6 +856,10 @@ class LabSessionTest {
     // out in open space, 2000 e straight up from the planet, the camera's own view is the open
     // one of the shipped values: 300 e and its margin, 345 e from the middle to the edge.
     Rig rig = shipped();
+    // The row is chosen first, on the ground, so that how long it takes to reach it in the panel
+    // does not change where the ship is when the notches begin.
+    rig.press(Control.PANEL_TOGGLE);
+    rig.select("camera.zoom");
     rig.lab.controls().set(Control.THRUST, true);
     rig.frames(120);
     rig.lab.controls().set(Control.THRUST, false);
@@ -863,8 +867,6 @@ class LabSessionTest {
       rig.frames(30);
     }
     assertTrue(rig.lab.view().ship(0).y() >= 4306 + 2200, "out in open space");
-    rig.press(Control.PANEL_TOGGLE);
-    rig.select("camera.zoom");
     // Begin zoomed well in, where the ship is large, and go out notch by notch.
     for (int notch = 0; notch < 25; notch++) {
       rig.press(Control.PANEL_MORE);
@@ -884,7 +886,10 @@ class LabSessionTest {
       sawRing |= ring;
       sawNoRing |= !ring;
       if (!Double.isNaN(previous)) {
-        assertTrue(length <= previous + 1e-6, "smaller with each notch out");
+        // At the floor of six pixels the size is fixed and only rounding varies.
+        assertTrue(
+            length <= previous + 1e-3,
+            "smaller with each notch out: " + previous + " -> " + length);
       }
       previous = length;
       rig.press(Control.PANEL_LESS);

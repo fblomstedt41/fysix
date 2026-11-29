@@ -50,6 +50,16 @@ public final class TestWorlds {
     values.put("landing.maxTilt", 20.0);
     values.put("landing.maxSlide", 20.0);
     values.put("weapon.selfHitDelay", 0.5);
+    values.put("damage.wallThreshold", 80.0);
+    values.put("damage.wallFactor", 0.5);
+    values.put("damage.shipThreshold", 20.0);
+    values.put("damage.shipFactor", 0.3);
+    values.put("ship.restitution", 0.5);
+    values.put("respawn.delay", 2.0);
+    values.put("respawn.invulnerable", 2.0);
+    values.put("afterburner.factor", 2.0);
+    values.put("afterburner.time", 0.5);
+    values.put("afterburner.fuelRate", 20.0);
     return new TuningSet(1, values);
   }
 

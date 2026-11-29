@@ -122,6 +122,11 @@ final class Ships {
         : classes[i].engineForce() / classes[i].totalMass(fuel[i]);
   }
 
+  /** The ship's total mass; the flight lab's ship weighs 1. */
+  double mass(int i, Tuning tuning) {
+    return classes[i] == null ? 1.0 : classes[i].totalMass(fuel[i]);
+  }
+
   /** The full rotation speed, in radians per second. */
   double maxTurnRate(int i, Tuning tuning) {
     return classes[i] == null ? tuning.shipTurnRate : StrictMath.toRadians(classes[i].turnRate());

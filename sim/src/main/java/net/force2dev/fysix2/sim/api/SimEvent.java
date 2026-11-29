@@ -16,7 +16,8 @@ public sealed interface SimEvent
         SimEvent.SlingBonus,
         SimEvent.Fired,
         SimEvent.Damaged,
-        SimEvent.Destroyed {
+        SimEvent.Destroyed,
+        SimEvent.ShipsCollided {
 
   /**
    * The step in which the event happened.
@@ -116,7 +117,13 @@ public sealed interface SimEvent
   /** What hurt a ship. */
   enum DamageCause {
     /** A shot. */
-    SHOT
+    SHOT,
+    /** Hitting a wall, or touching a deadly one. */
+    WALL,
+    /** Hitting a planet or moon. */
+    BODY,
+    /** Hitting another ship. */
+    SHIP
   }
 
   /**
@@ -165,5 +172,18 @@ public sealed interface SimEvent
    * @param y y of the ship
    */
   record Destroyed(long tick, int slot, int by, DamageCause cause, double x, double y)
+      implements SimEvent {}
+
+  /**
+   * Two ships ran into each other and bounced apart according to their masses (FX_R05.12).
+   *
+   * @param tick the step in which it happened
+   * @param first the slot of one ship
+   * @param second the slot of the other, greater than {@code first}
+   * @param x x of the point where they touched
+   * @param y y of the point where they touched
+   * @param impactSpeed the speed with which they closed on each other, in e/s
+   */
+  record ShipsCollided(long tick, int first, int second, double x, double y, double impactSpeed)
       implements SimEvent {}
 }

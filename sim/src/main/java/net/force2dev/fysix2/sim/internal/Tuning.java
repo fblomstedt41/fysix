@@ -24,6 +24,16 @@ public final class Tuning {
   double landingTilt;
   double landingSlide;
   double selfHitDelay;
+  double wallDamageThreshold;
+  double wallDamageFactor;
+  double shipDamageThreshold;
+  double shipDamageFactor;
+  double shipRestitution;
+  double respawnDelay;
+  double invulnerableTime;
+  double afterburnerFactor;
+  double afterburnerTime;
+  double afterburnerFuelRate;
 
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
@@ -44,6 +54,16 @@ public final class Tuning {
     landingTilt = StrictMath.toRadians(set.value("landing.maxTilt"));
     landingSlide = set.value("landing.maxSlide");
     selfHitDelay = set.value("weapon.selfHitDelay");
+    wallDamageThreshold = set.value("damage.wallThreshold");
+    wallDamageFactor = set.value("damage.wallFactor");
+    shipDamageThreshold = set.value("damage.shipThreshold");
+    shipDamageFactor = set.value("damage.shipFactor");
+    shipRestitution = set.value("ship.restitution");
+    respawnDelay = set.value("respawn.delay");
+    invulnerableTime = set.value("respawn.invulnerable");
+    afterburnerFactor = set.value("afterburner.factor");
+    afterburnerTime = set.value("afterburner.time");
+    afterburnerFuelRate = set.value("afterburner.fuelRate");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -69,7 +89,17 @@ public final class Tuning {
           "landing.maxSpeed",
           "landing.maxTilt",
           "landing.maxSlide",
-          "weapon.selfHitDelay");
+          "weapon.selfHitDelay",
+          "damage.wallThreshold",
+          "damage.wallFactor",
+          "damage.shipThreshold",
+          "damage.shipFactor",
+          "ship.restitution",
+          "respawn.delay",
+          "respawn.invulnerable",
+          "afterburner.factor",
+          "afterburner.time",
+          "afterburner.fuelRate");
 
   /**
    * The names of the values the simulation uses.
@@ -130,6 +160,16 @@ public final class Tuning {
       case "landing.maxTilt" -> StrictMath.toDegrees(landingTilt);
       case "landing.maxSlide" -> landingSlide;
       case "weapon.selfHitDelay" -> selfHitDelay;
+      case "damage.wallThreshold" -> wallDamageThreshold;
+      case "damage.wallFactor" -> wallDamageFactor;
+      case "damage.shipThreshold" -> shipDamageThreshold;
+      case "damage.shipFactor" -> shipDamageFactor;
+      case "ship.restitution" -> shipRestitution;
+      case "respawn.delay" -> respawnDelay;
+      case "respawn.invulnerable" -> invulnerableTime;
+      case "afterburner.factor" -> afterburnerFactor;
+      case "afterburner.time" -> afterburnerTime;
+      case "afterburner.fuelRate" -> afterburnerFuelRate;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -155,6 +195,16 @@ public final class Tuning {
       case "landing.maxTilt" -> landingTilt = StrictMath.toRadians(value);
       case "landing.maxSlide" -> landingSlide = value;
       case "weapon.selfHitDelay" -> selfHitDelay = value;
+      case "damage.wallThreshold" -> wallDamageThreshold = value;
+      case "damage.wallFactor" -> wallDamageFactor = value;
+      case "damage.shipThreshold" -> shipDamageThreshold = value;
+      case "damage.shipFactor" -> shipDamageFactor = value;
+      case "ship.restitution" -> shipRestitution = value;
+      case "respawn.delay" -> respawnDelay = value;
+      case "respawn.invulnerable" -> invulnerableTime = value;
+      case "afterburner.factor" -> afterburnerFactor = value;
+      case "afterburner.time" -> afterburnerTime = value;
+      case "afterburner.fuelRate" -> afterburnerFuelRate = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }
