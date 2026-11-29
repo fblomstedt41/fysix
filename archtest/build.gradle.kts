@@ -17,6 +17,7 @@ tasks.test {
 dependencies {
   testImplementation(project(":format"))
   testImplementation(project(":sim"))
+  testImplementation(project(":ai"))
   testImplementation(project(":session"))
   testImplementation(project(":client-core"))
   testImplementation(project(":testkit"))

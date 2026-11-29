@@ -1697,7 +1697,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R12.02
     text: "Beteendet ska väljas i prioritetsordning: undvik krock, undvik skott, tanka eller laga vid behov, utför uppgift eller anfall, annars patrullera."
     prio: Ska
@@ -1751,7 +1751,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R12.11
     text: "Svårighet som anpassar sig efter hur spelaren klarar sig."
     prio: Kan
@@ -1769,7 +1769,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R13.01
     text: "Per spelare och match ska följande räknas: avlossade skott, träffar, förstörda skepp, förluster, egna krascher, flygtid, bränsle, högsta fart och antal slungor."
     prio: Ska

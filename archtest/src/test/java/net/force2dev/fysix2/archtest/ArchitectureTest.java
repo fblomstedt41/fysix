@@ -23,6 +23,7 @@ class ArchitectureTest {
   private static final String SIM = ROOT + ".sim";
   private static final String FORMAT = ROOT + ".format";
   private static final String SESSION = ROOT + ".session";
+  private static final String AI = ROOT + ".ai";
   private static final String CLIENT_CORE = ROOT + ".clientcore";
   private static final String TESTKIT = ROOT + ".testkit";
   private static final String CLIENT_GDX = ROOT + ".client.gdx";
@@ -30,17 +31,17 @@ class ArchitectureTest {
   private static final String PLANTED = ROOT + ".archtest.planted";
 
   /** What a replay must reproduce exactly: every determinism rule applies. */
-  private static final String[] DETERMINISTIC_MODULES = {SIM, FORMAT, SESSION};
+  private static final String[] DETERMINISTIC_MODULES = {SIM, FORMAT, AI, SESSION};
 
   /** The game modules: the rules about package layout apply to these. */
-  private static final String[] GAME_MODULES = {SIM, FORMAT, SESSION, CLIENT_CORE};
+  private static final String[] GAME_MODULES = {SIM, FORMAT, AI, SESSION, CLIENT_CORE};
 
   /** Modules without graphics, audio or windowing on the class path. */
-  private static final String[] PURE_MODULES = {SIM, FORMAT, SESSION, CLIENT_CORE, TESTKIT};
+  private static final String[] PURE_MODULES = {SIM, FORMAT, AI, SESSION, CLIENT_CORE, TESTKIT};
 
   /** Everything that ends up in the game. */
   private static final String[] GAME_CODE = {
-    SIM, FORMAT, SESSION, CLIENT_CORE, CLIENT_GDX, DESKTOP
+    SIM, FORMAT, AI, SESSION, CLIENT_CORE, CLIENT_GDX, DESKTOP
   };
 
   private static JavaClasses production;
@@ -53,7 +54,7 @@ class ArchitectureTest {
     String gdxModuleClasses = System.getProperty("fysix.gdxModuleClasses");
     assertTrue(gdxModuleClasses != null, "system property fysix.gdxModuleClasses is not set");
     List<Location> locations = new ArrayList<>();
-    for (String root : new String[] {SIM, FORMAT, SESSION, CLIENT_CORE, TESTKIT}) {
+    for (String root : new String[] {SIM, FORMAT, AI, SESSION, CLIENT_CORE, TESTKIT}) {
       locations.addAll(Locations.ofPackage(root));
     }
     for (String directory : gdxModuleClasses.split(File.pathSeparator, -1)) {
@@ -83,7 +84,7 @@ class ArchitectureTest {
 
   @Test
   @Krav({"FX_R04.03", "FX_R18.05"})
-  void simulationFormatAndSessionAreDeterministic() {
+  void simulationFormatBotsAndSessionAreDeterministic() {
     for (String root : DETERMINISTIC_MODULES) {
       ArchitectureRules.noWallClock(root).check(production);
       ArchitectureRules.strictMathOnly(root).check(production);

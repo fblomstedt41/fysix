@@ -662,7 +662,7 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 <!-- KRAV-TABELL kapitel=12 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R12.01 | Datorstyrda skepp ska styras genom samma indata som en spelare (rotera, gasa, skjuta) och lyda samma fysik. | Ska | W3 | Förslag | planerad |
+| FX_R12.01 | Datorstyrda skepp ska styras genom samma indata som en spelare (rotera, gasa, skjuta) och lyda samma fysik. | Ska | W3 | Förslag | klar |
 | FX_R12.02 | Beteendet ska väljas i prioritetsordning: undvik krock, undvik skott, tanka eller laga vid behov, utför uppgift eller anfall, annars patrullera. | Ska | W6 | Förebild | planerad |
 | FX_R12.03 | Datorstyrda skepp ska använda banprognosen (FX_R04.21) för att inte falla in i kroppar eller flyga in i väggar, och ska kunna sväva och hålla en bana. | Ska | W6 | Förebild | planerad |
 | FX_R12.04 | Minst tre svårighetsgrader ska finnas, som skiljer i reaktionstid, siktfel, anfallslust och om sikten tar hänsyn till gravitationen. | Ska | W6 | FS-2007 | planerad |
@@ -671,10 +671,10 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | FX_R12.07 | Byggaren ska i editorn kunna ge varje skepp ett beteende: följ en väg, vakta en zon, eskortera, jaga, fly. | Ska | W6 | FS-2007 | planerad |
 | FX_R12.08 | Ett moderskepp ska röra sig trögt, låta tornen sikta var för sig, kunna släppa jaktskepp, och ändra beteende när delar slås ut. | Ska | W8 | FS-2007 | planerad |
 | FX_R12.09 | Datorstyrda motståndare i flerspelarlägen ska ha namn och personlighet (anfallslust, försiktighet) och minnas vem som senast sköt ned dem. | Bör | W8 | Förebild | planerad |
-| FX_R12.10 | Datorstyrda skepp ska inte skjuta på ett skepp som har osårbarhet efter återuppståndelse. | Ska | W3 | Förslag | planerad |
+| FX_R12.10 | Datorstyrda skepp ska inte skjuta på ett skepp som har osårbarhet efter återuppståndelse. | Ska | W3 | Förslag | klar |
 | FX_R12.11 | Svårighet som anpassar sig efter hur spelaren klarar sig. | Kan | Senare | FS-2007 | planerad |
 | FX_R12.12 | Datorstyrda skepp som lär sig av hur de blir nedskjutna. | Kan | Senare | FS-2007 | planerad |
-| FX_R12.13 | En enkel datorstyrd motståndare ska kunna väljas i Duell. | Ska | W3 | Granskning | planerad |
+| FX_R12.13 | En enkel datorstyrd motståndare ska kunna väljas i Duell. | Ska | W3 | Granskning | pågår |
 <!-- /KRAV-TABELL -->
 
 ## 13. Poäng och framsteg

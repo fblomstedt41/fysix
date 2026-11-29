@@ -22,6 +22,7 @@ rootProject.name = "fysix2"
 include(
     "format",
     "sim",
+    "ai",
     "session",
     "client-core",
     "testkit",

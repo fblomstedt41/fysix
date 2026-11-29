@@ -8,7 +8,7 @@ Tre slag av moduler (se `docs/adr/0007`):
 
 | Slag | Moduler | Regler |
 |---|---|---|
-| Spelmoduler | `format`, `sim`, `session`, `client-core`; senare `ai`, `editor-core` | Ren Java utan grafik och ljud. Uppdelade i `api` och, där det finns något att dölja, `internal` (`session` har bara `api`). `sim`, `format` och `session` är deterministiska: ingen klocka, `Math`, ofröad slump, osorterade samlingar, trådar eller föränderligt statiskt tillstånd. `client-core` får använda `Math`, men tar tid och frö från den som anropar. |
+| Spelmoduler | `format`, `sim`, `ai`, `session`, `client-core`; senare `editor-core` | Ren Java utan grafik och ljud. Uppdelade i `api` och, där det finns något att dölja, `internal` (`session` har bara `api`). `sim`, `format`, `ai` och `session` är deterministiska: ingen klocka, `Math`, ofröad slump, osorterade samlingar, trådar eller föränderligt statiskt tillstånd. `client-core` får använda `Math`, men tar tid och frö från den som anropar. |
 | Verktygsmoduler | `testkit`, `kravtool`, `archtest`, `lab` | Ren Java. Ingår inte i spelet. |
 | libGDX-moduler | `client-gdx`, `desktop` | Tunna adaptrar; ingen spellogik. |
 
@@ -22,14 +22,15 @@ Tre slag av moduler (se `docs/adr/0007`):
 
 | Modul | libGDX | Ansvar | Beror på | Innehåll i dag |
 |---|---|---|---|---|
-| `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll av att filen är välformad | – | Banformat version 2 (`LevelDef` m.fl.), avstämningsformat version 2, `TuningSet`, `ShipDef`, `Formats` (läsa och skriva), `LevelChecks`; i `internal` JSON-läsaren och `Migration` |
-| `sim` | nej | Simuleringen: fysik, regler, händelser; kontroll av att en bana är spelbar | format | `sim.api` (se `granssnitt.md` för vad som fryses). `sim.internal`: gravitation, kroppar i banor, väggar med rutnät, svepta krockar, skepp, fria föremål, tillståndssumma |
-| `session` | nej | Matchslinga, indatakällor, repris; senare telemetri | sim | `Match` (fast takt, högst åtta steg per bildruta), `InputSource`, `Replay` med `ReplayHeader`, `Recorder`, `Playback` |
+| `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll av att filen är välformad | – | Banformat version 3 (`LevelDef` m.fl.), avstämningsformat version 3, `TuningSet`, skeppsklasser (`ShipDef`, version 2), vapen (`WeaponDef`), regeluppsättningar (`RuleSet`), `Formats` (läsa och skriva), `LevelChecks`; i `internal` JSON-läsaren, versionsbytena och kontrollen av värden |
+| `sim` | nej | Simuleringen: fysik, regler, händelser; kontroll av att en bana är spelbar | format | `sim.api` (se `granssnitt.md` för vad som fryses). `sim.internal`: gravitation, kroppar i banor, väggar med rutnät, svepta krockar, skepp med klasser, fria föremål, landning, slungbonus, sandlåda, skott och skada, krockar mellan skepp, återuppståndelse, duellens slut, efterbrännare och broms, tillståndssumma |
+| `ai` | nej | Botar: läser `WorldView`, lämnar `PlayerInput` (`docs/adr/0027`) | sim | `Bot`, `Bots.simple`: den enkla boten som undviker kroppar, väggar och fältets kant och skjuter med förhåll |
+| `session` | nej | Matchslinga, indatakällor, repris, statistik; senare telemetri | sim, ai | `Match` (fast takt, högst åtta steg per bildruta, paus, spelhastighet), `InputSource`, `BotInput`, `Replay` med `ReplayHeader`, `Recorder`, `Playback`, `MatchStats`, `Series` |
 | `client-core` | nej | Allt som avgör vad som visas och hur tangenter blir reglage, utan att rita; senare ljudstyrning och menyer | session | `api`: `LabSession` (flyglabbet som programmet kör det), `Controls`, `DrawList`, `Palette`, `FrameContext`, `FrameTimer`, `FlightFiles`. `internal`: kamera, scenbygge, partiklar, stjärnor, reglagepanel, mätvärdestext |
 | `testkit` | nej | Hjälp för tester i alla moduler | – | `@Krav`, `Props` (slumpade fall med frö) |
 | `kravtool` | nej | Kravspårning; körs av bygget, ingår inte i spelet | – | Register, testsökning, matris, tabeller, kontroll |
 | `lab` | nej | Fysiklabbet: uppställda scener som mäter vad simuleringen gör och jämför med krav och startvärden (`./gradlew labb`); ingår inte i spelet (`docs/adr/0012`) | sim, format | Nio scener: gravitationskurva, passage, slunga, cirkelbana, tunnling, determinism, medföljande banan, fartaksprov, stegtid; rapport, diagram |
-| `archtest` | nej | Arkitekturregler; bara tester | format, sim, session, client-core, testkit; läser klassfilerna från client-gdx och desktop | Tolv regler, var och en med planterade fel som måste rapporteras med namn; två påhittade typer med libGDX-namn så att förbuden mot bibliotekets logg och nätverk kan planteras |
+| `archtest` | nej | Arkitekturregler; bara tester | format, sim, ai, session, client-core, testkit; läser klassfilerna från client-gdx och desktop | Tolv regler, var och en med planterade fel som måste rapporteras med namn; två påhittade typer med libGDX-namn så att förbuden mot bibliotekets logg och nätverk kan planteras |
 | `client-gdx` | ja | Tunna adaptrar mot libGDX | client-core (senare editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`; `DrawListPainter` som ritar en ritlista; `TextPainter` och `LabInterface` för text; provscen. Bland testerna: ritprovet och bildjämförelsen |
 | `desktop` | ja | Programmets start | client-gdx | `FlightLab`: fönstret kring `LabSession`; `Keys`: tangenterna |
 
@@ -37,14 +38,13 @@ Tre slag av moduler (se `docs/adr/0007`):
 
 | Modul | Våg | Ansvar | Beror på |
 |---|---|---|---|
-| `ai` | W3 | Botar: läser `WorldView`, lämnar `PlayerInput` | sim |
 | `editor-core` | W5 | Dokument, kommandon med ångra, verktyg | format, sim |
 | `net`, `server` | W10 | Protokoll, transport, fristående värd | session |
 
 ## Beroenden
 
 ```
-format ← sim ← (ai, från W3) ← session ← client-core ← client-gdx ← desktop
+format ← sim ← ai ← session ← client-core ← client-gdx ← desktop
    ↑      ↑                                    ↑
    └── editor-core ────────────────────────────┘
 session ← net ← server

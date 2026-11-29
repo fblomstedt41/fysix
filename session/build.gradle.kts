@@ -3,5 +3,6 @@ plugins { id("fysix.pure-module") }
 
 dependencies {
   api(project(":sim"))
+  api(project(":ai"))
   testImplementation(project(":testkit"))
 }

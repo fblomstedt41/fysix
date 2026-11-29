@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 14 | 31 | 0 |
+| W3 | 59 | 16 | 34 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -48,7 +48,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R03.11 | Ska | klar | `CameraAndSceneTest.theShipOutlineTurnsWithTheHeading`, `FlightLabRenderTest.theShipIsDrawnAsAnOutlineNearTheMiddleOfTheScreen`, `FlightLabRenderTest.theFirstViewShowsTheShipStandingOnThePlanetWithReadableText` | – |
 | FX_R04.01 | Ska | klar | `CameraAndSceneTest.betweenStepsTheCameraMovesOnWithTheShip`, `CameraAndSceneTest.betweenStepsEverythingThatMovesIsDrawnFurtherAlongItsWay`, `LabSessionTest.betweenStepsTheLabDrawsTheShipFurtherAlong`, `MatchTest.oneSecondOfRealTimeIs120StepsWhateverTheFrameRate`, `MatchTest.theCourseOfTheGameDoesNotDependOnTheFrameRate`, `MatchTest.atMostEightStepsAreTakenPerFrameAndTheBacklogIsDropped`, `MatchTest.alphaTellsHowFarIntoTheNextStepRealTimeHasCome`, `SimApiContractTest.simulationRunsAt120StepsPerSecond` | – |
 | FX_R04.02 | Ska | klar | `ShipControlTest.positionMovesWithTheNewVelocity` | – |
-| FX_R04.03 | Ska | pågår | `ArchitectureTest.simulationFormatAndSessionAreDeterministic`, `ArchitectureTest.wallClockRuleCatchesEveryPlantedViolation`, `ArchitectureTest.threadRuleCatchesEveryPlantedViolation`, `ArchitectureTest.staticStateRuleCatchesThePlantedViolation`, `LabTest.theShippedLevelFlownTwiceWithTheSameControlsGivesTheSameCourse`, `MatchTest.theCourseOfTheGameDoesNotDependOnTheFrameRate`, `DeterminismTest.theSameInputsGiveExactlyTheSameCourseOfEvents`, `DeterminismTest.differentInputsGiveADifferentState`, `DeterminismTest.theStateAfterAFixedScriptMatchesTheRecordedReference`, `SandboxTest.sandboxCommandsArePartOfTheStateAndGiveTheSameCourseEveryTime`, `SimApiContractTest.theStateSumCoversTuningValuesAndTheSeed` | – |
+| FX_R04.03 | Ska | pågår | `ArchitectureTest.simulationFormatBotsAndSessionAreDeterministic`, `ArchitectureTest.wallClockRuleCatchesEveryPlantedViolation`, `ArchitectureTest.threadRuleCatchesEveryPlantedViolation`, `ArchitectureTest.staticStateRuleCatchesThePlantedViolation`, `LabTest.theShippedLevelFlownTwiceWithTheSameControlsGivesTheSameCourse`, `MatchTest.theCourseOfTheGameDoesNotDependOnTheFrameRate`, `DeterminismTest.theSameInputsGiveExactlyTheSameCourseOfEvents`, `DeterminismTest.differentInputsGiveADifferentState`, `DeterminismTest.theStateAfterAFixedScriptMatchesTheRecordedReference`, `SandboxTest.sandboxCommandsArePartOfTheStateAndGiveTheSameCourseEveryTime`, `SimApiContractTest.theStateSumCoversTuningValuesAndTheSeed` | – |
 | FX_R04.04 | Ska | klar | `ShipControlTest.aFieldAHundredThousandWideKeepsFullPrecisionAtItsFarEdge` | – |
 | FX_R04.05 | Ska | klar | `LabTest.pullNeverExceedsSurfaceGravityAndIsZeroFromTheRangeOut`, `GravityTest.pullFollowsSurfaceGravityRadiusAndFalloff`, `GravityTest.pullPointsAtTheBody` | – |
 | FX_R04.06 | Ska | klar | `GravityTest.objectsFallAlikeWhateverTheirMass`, `GravityTest.theShipHasItsOwnGravityFactor`, `GravityTest.aGravityFactorOutsideZeroToTwoIsRefused`, `GravityTest.theGravityFactorScalesThePull` | – |
@@ -80,7 +80,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R16.07 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
 | FX_R16.11 | Ska | klar | `ControlsAndPanelTest.thePanelListsEveryTuningValueAndChangesTheSelectedOne`, `ControlsAndPanelTest.aNotchIsFivePercentSoASmallValueCanBeTunedAndNeverReachesZero`, `ControlsAndPanelTest.aValueThatIsZeroCanBeRaisedAndPutBack`, `ControlsAndPanelTest.theReadoutShowsFrameRateStepTimeAndObjectCounts`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `FlightLabRenderTest.theLabScreenWithMeasurementsAndPanelMatchesItsReference`, `FlightLabRenderTest.measurementsAndTheTuningPanelAreDrawnOnTopOfTheLab` | – |
 | FX_R18.04 | Ska | klar | `ArchitectureTest.theSimulationIsBuiltOnNothingButJavaAndTheGamesOwnCode`, `ArchitectureTest.ownCodeRuleCatchesThePlantedViolation` | – |
-| FX_R18.05 | Ska | klar | `ArchitectureTest.simulationFormatAndSessionAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesEveryPlantedViolation`, `ArchitectureTest.seededRandomRuleCatchesEveryPlantedViolation`, `ArchitectureTest.iterationOrderRuleCatchesEveryPlantedViolation` | – |
+| FX_R18.05 | Ska | klar | `ArchitectureTest.simulationFormatBotsAndSessionAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesEveryPlantedViolation`, `ArchitectureTest.seededRandomRuleCatchesEveryPlantedViolation`, `ArchitectureTest.iterationOrderRuleCatchesEveryPlantedViolation` | – |
 | FX_R18.07 | Ska | pågår | `LabSessionTest.aTuningFileFromTheEndOfWaveOneStillStartsTheLab`, `FormatsTest.theShippedDataFilesAreValid`, `FormatsTest.aTuningFileFromWaveTwoGetsTheValuesOfWaveThree`, `FormatsTest.aTuningFileFromBeforeWaveTwoIsBroughtUpWithTheValuesThatWaveAdded`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning` | – |
 | FX_R18.08 | Ska | pågår | `LabTest.theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds` | – |
 | FX_R18.09 | Ska | klar | `LabSessionTest.everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues`, `ReplayTest.aRecordedMatchPlaysBackToExactlyTheSameState`, `ReplayTest.aRecordingThatNoLongerLeadsToItsEndStateIsRefused`, `ReplayTest.aDamagedOrCutShortRecordingIsAnErrorNotACrash`, `ReplayTest.damagedValuesAndStepsOutOfOrderAreReportedAsADamagedRecording`, `ReplayTest.aRecordingThatCouldNotBeReadBackCannotBeMade`, `ReplayTest.aStepTheSimulationRefusedIsNotPartOfTheRecording`, `ReplayTest.theSeedIsWrittenAndReadBack`, `ReplayTest.aRecordedCommandTheSimulationRefusesIsADamagedRecording`, `ReplayTest.aStepIsRecordedAlsoWhenTheReceiverOfItsEventsFails`, `ReplayTest.sandboxCommandsAreWrittenAndReadBackBitForBit` | – |
@@ -159,9 +159,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw` | – |
 | FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
 | FX_R09.15 | Bör | pågår | `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `DuelSessionTest.theGameSpeedChangesHowManyStepsASecondHoldsButNotTheCourseOfTheGame` | – |
-| FX_R12.01 | Ska | planerad | – | – |
-| FX_R12.10 | Ska | planerad | – | – |
-| FX_R12.13 | Ska | planerad | – | – |
+| FX_R12.01 | Ska | klar | `SimpleBotTest.theBotHuntsDownAShipThatDoesNothing`, `SimpleBotTest.theBotActsOnlyThroughTheControlsAPlayerHas` | – |
+| FX_R12.10 | Ska | klar | `SimpleBotTest.theBotDoesNotFireAtAShipThatIsProtectedAfterComingBack` | – |
+| FX_R12.13 | Ska | pågår | `SimpleBotTest.theBotHuntsDownAShipThatDoesNothing`, `SimpleBotTest.theBotKeepsClearOfAPlanetItIsFallingToward`, `SimpleBotTest.theBotKeepsOffTheFloorOfACave`, `SimpleBotTest.twoBotsFightADuelToTheEnd` | – |
 | FX_R13.01 | Ska | klar | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `DuelSessionTest.slingshotBonusesAreCounted` | – |
 | FX_R13.02 | Ska | planerad | – | – |
 | FX_R13.03 | Bör | pågår | `DuelSessionTest.aSeriesIsWonByTheFirstToTheWinsNeededAndDrawsCountForNoOne` | – |

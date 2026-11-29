@@ -63,13 +63,15 @@ val allowedModuleDependencies =
     mapOf(
         ":format" to (setOf<String>() to setOf(":testkit")),
         ":sim" to (setOf(":format") to setOf(":testkit")),
-        ":session" to (setOf(":sim") to setOf(":testkit")),
+        ":ai" to (setOf(":sim") to setOf(":testkit")),
+        ":session" to (setOf(":sim", ":ai") to setOf(":testkit")),
         ":client-core" to (setOf(":session") to setOf(":testkit")),
         ":testkit" to (setOf<String>() to setOf<String>()),
         ":kravtool" to (setOf<String>() to setOf(":testkit")),
         ":lab" to (setOf(":sim", ":format") to setOf(":testkit")),
         ":archtest" to
-            (setOf<String>() to setOf(":format", ":sim", ":session", ":client-core", ":testkit")),
+            (setOf<String>() to
+                setOf(":format", ":sim", ":ai", ":session", ":client-core", ":testkit")),
         ":client-gdx" to (setOf(":client-core") to setOf(":testkit")),
         ":desktop" to (setOf(":client-gdx") to setOf<String>()),
     )

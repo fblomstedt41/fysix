@@ -1,0 +1,83 @@
+package net.force2dev.fysix2.ai;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
+
+/** The shipped data files, and small levels for the bot tests. */
+final class BotWorlds {
+
+  private static final Path ASSETS = Path.of("..", "assets");
+
+  private BotWorlds() {}
+
+  private interface Reader<T> {
+    T read(InputStream in, String source);
+  }
+
+  private static <T> T read(String path, Reader<T> reader) {
+    try (InputStream in = Files.newInputStream(ASSETS.resolve(path))) {
+      return reader.read(in, path);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  static TuningSet tuning() {
+    return read("data/tuning.json", Formats::readTuning);
+  }
+
+  static ShipDef fighter() {
+    return read("data/ships/fighter.json", Formats::readShip);
+  }
+
+  static WeaponDef cannon() {
+    return read("data/weapons/cannon.json", Formats::readWeapon);
+  }
+
+  static RuleSet modern() {
+    return read("data/rules/modern.json", Formats::readRules);
+  }
+
+  /** An empty field with the given start points, and the given walls and bodies. */
+  static LevelDef level(
+      List<SpawnDef> spawns, List<WallDef> walls, List<BodyDef> bodies, Point uniformGravity) {
+    return new LevelDef(
+        FormatVersion.LEVEL,
+        "bots",
+        20_000,
+        20_000,
+        walls,
+        bodies,
+        List.of(),
+        spawns,
+        uniformGravity,
+        false);
+  }
+
+  /** A match of fighters with the shipped tuning, cannon and rules, one team per slot. */
+  static MatchSetup match(LevelDef level, int... lives) {
+    List<Pilot> pilots = new ArrayList<>();
+    for (int i = 0; i < lives.length; i++) {
+      pilots.add(new Pilot(fighter(), i, lives[i]));
+    }
+    return new MatchSetup(level, tuning(), modern(), List.of(cannon()), pilots, 0L);
+  }
+}
