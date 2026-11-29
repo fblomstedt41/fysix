@@ -220,3 +220,188 @@ Punkt 1 behöver ett beslut före frysningen. Punkt 2 och 3 är billiga nu och k
 6. Om explosionens front ser ut som en våg när den rör sig, och om det stör att ring och pilar böjs (N4).
 7. Reglagepanelen: de sista raderna går inte att se i dag (B1).
 8. Banans kant vid alla fyra sidor (N7).
+
+## Omgranskning 2026-11-29, commit b2d8862
+
+Granskare: `bildgranskare`. Plattform: macOS, Apple M1 (`macos-aarch64`). Commit `b2d8862`; `git status` var tomt före granskningen. Rättningarna står i `docs/adr/0020-efter-granskningen-av-w2.md`.
+
+**Omdöme: B1–B4 är åtgärdade. 0 Hinder, 0 Brister, 4 nya Noteringar (N11–N14). Alla fyra bilderna godkänns som referensbilder.**
+
+### Besked om referensbilder
+
+| Bild | Besked | SHA-256 |
+|---|---|---|
+| `lab.png` | **Godkänd** | `69e1cce06a720dacd694b1f6932ebb0027557468a309b85fc2e68497f0d4c9e5` |
+| `lab-wide.png` | **Godkänd** | `97aec5b2691d9f0ac795399a3ec745592fd0abc1ac5829620ee287d7e6c4ad07` |
+| `lab-screen.png` | **Godkänd** | `8ddff482d2f4f81ca4642af21b43b971209a65cf244b4ba0c5ecac11a4cdcff0` |
+| `lab-start.png` | **Godkänd** | `de81edffc1ceee549b3e513586b5351d8c2b47024c35201a0b61e6855a91711c` |
+
+Byggarens summor (de 16 första tecknen) stämmer för alla fyra. Bilderna läggs in under `client-gdx/src/test/resources/golden/macos-aarch64/` i en egen commit av typen `golden`. I ett eget prov med de fyra bilderna som referenser gick alla fyra jämförelserna igenom, också `lab-start.png`, som hoppas över i dag.
+
+| Bild | Skäl |
+|---|---|
+| `lab.png` | Skeppet är en hel kontur mitt i bilden, 15 × 22 bildpunkter (x 630–644, rad 349–370), med nosen uppåt. Riktningen går att läsa ur själva skrovet. Fartpilen är ljus och har spets, och banprognosen fortsätter svagare till bildens överkant. Stoftet ligger bakom skeppet. Räckviddsringen syns som en båge till vänster. Alfa 255. |
+| `lab-wide.png` | Ringen och pilen syns, 21 × 28 bildpunkter (x 261–281, rad 342–369). Pilen pekar ut ur ringen åt nosens håll. Fartpilen och banprognosen böjer av mot planeten. Bilden visar planeten utan stjärnor i, stenen, portens väggar, räckviddsringar och banans kant (innerlinjen i kolumn 12). Kameran har stannat vid banans vänsterkant som förut, så skeppet står i x 271 och inte i mitten. Se N14. Alfa 255. |
+| `lab-screen.png` | Panelen ryms. Mätraderna ligger på rad 16–83 och "W/S väljer, A/D ändrar" på rad 125–137. Sedan kommer 24 namn och värden på rad 160–584 och "(13 till nedanför)" på rad 592–605. Hjälpraden ligger på rad 687–701, så 81 rader är tomma emellan. Namnen står i x 16–175 och värdena börjar i x 226. All text är hel och läsbar. Skeppet är detsamma som i `lab.png`. Alfa 255. |
+| `lab-start.png` | Samma bild som den jag godkände i `1974bc3`, med ett tillägg: "LANDAT" står sist på första mätraden (x 260–313, rad 16–26). Ringen och pilen är 20 × 29 bildpunkter, och gravitationspilen går rakt ned i planeten i kropparnas färg. Planetens kant ligger i x 485–794 och dess nedersta rad är 673, som förut. Hjälpraden är hel. Alfa 255. |
+
+### B1–B4
+
+| Brist | Besked | Kort |
+|---|---|---|
+| B1. Panelen når ut ur bilden | **Åtgärdad** | 26 rader i stället för 36. Den sista slutar på rad 605, och hjälpraden börjar på rad 687. |
+| B2. Explosionstestet går igenom utan front | **Åtgärdad** | Testet föll när bilden med front byttes mot bilden utan front. Kvar finns en svag kontroll (N11). |
+| B3. Föremålstestet går igenom utan föremål | **Åtgärdad** | Testet föll utan föremål och med föremålet flyttat åt sidan. |
+| B4. Toleransen märker inte att ringen och skeppet försvinner | **Åtgärdad** | Gränsen är nu 46 bildpunkter. Varje prövad ändring fångades, också den minsta på 67. |
+
+**B1.** `LabHud.java` rad 76–104: högst 24 värden visas. Det blir alltid 26 rader, eftersom raden ovanför och raden nedanför finns med också när de är tomma. `ControlsAndPanelTest` rad 110–135 kräver 26 rader när det första värdet är valt och efter 30 steg nedåt. Bildtestet `measurementsAndTheTuningPanelAreDrawnOnTopOfTheLab` räknar fortfarande bara till rad 500. Det gick igenom när jag suddade ut den sista panelraden, men referensjämförelsen föll då med 601 avvikande bildpunkter. Från och med referensbilden vaktas panelens nederkant alltså av jämförelsen. Den rullade panelen syns inte i någon bild (N13), och vid låg fönsterhöjd kan krocken komma tillbaka (N12).
+
+**B2.** Ritprovet ritar samma ögonblick med och utan front (`RenderProbe.java` rad 314–321). Mätt mellan bilderna:
+- 1 113 bildpunkter skiljer i om de lyser eller inte, samma tal som frontens egen verkan i mitt prov förra gången.
+- 2 743 bildpunkter skiljer mer än 8 nivåer, alla inom x 478–805 och rad 103–420.
+
+Det riktiga testet föll i två prov:
+- `lab-blast.png` utbytt mot `lab-blast-flat.png`: "pixels that the front changed: 0".
+- Bilden utan front flyttad en bildpunkt i sidled och använd som bilden med front: "the change is local: 1260 by 700".
+
+**B3.** Bilden före och bilden efter ligger två bildrutor isär. Med de riktiga bilderna räknar testet 9 grå bildpunkter i kolumnen ovanför skeppet före och 57 efter. Vid sidorna räknar det 109 före och 108 efter, och gränsen där är 6. Det riktiga testet föll i tre prov:
+- `lab-object.png` utbytt mot `lab-object-before.png`: "6 before, 6 after".
+- Båda bilderna lika med `lab-object.png`: "54 before, 54 after".
+- Föremålet flyttat 200 bildpunkter åt vänster: "6 before, 6 after".
+
+Föremålet syns i bilden som en grå ring, cirka 14 bildpunkter tvärs över, på banprognosens linje rakt ovanför nosen.
+
+**B4.** `FlightLabRenderTest.java` rad 63–70: gränsen är 0,00005. Det tillåter högst 46 avvikande bildpunkter. `lab-start.png` jämförs på rad 84–88, och testet hoppas över eftersom referensen saknas. Jag prövade med de nya bilderna som referenser och det riktiga testet. Jag ändrade bara de bildpunkter som har skeppets färg och lät skenet runt dem vara kvar, så talen är lägsta värden:
+
+| Ändring | Avvikande bildpunkter | Fångas vid 46? |
+|---|---|---|
+| Ring, pil och skrov borta ur `lab-wide.png` | 100 | Ja |
+| Ring, pil och skrov borta ur `lab-start.png` | 102 | Ja |
+| Skeppet flyttat en bildpunkt nedåt i `lab.png` | 70 | Ja |
+| Skeppet flyttat en bildpunkt åt höger i `lab.png` | 104 | Ja |
+| Skeppet borta ur `lab.png` | 67 | Ja |
+| Skeppet borta ur `lab-screen.png` | 67 | Ja |
+| "LANDAT" borta ur `lab-start.png` | 308 | Ja |
+| Sista panelraden borta ur `lab-screen.png` | 601 | Ja |
+
+Bilderna är bit för bit lika i tre körningar av tre.
+
+### Den närmare kameran
+
+- **`lab.png`.** Skeppet är 15 × 22 bildpunkter mot 12 × 17 förut, alltså 1,29 gånger större. Räckviddsringens vänstraste punkt har flyttat från x 265 till x 157.
+  - Uträknat ur `AutoZoom.java` rad 85–109: (300 + 258,4 · 0,3) · 1,15 = 434 e från mitten till överkanten. Det ger 360 / 434 · 2,0 = 1,66 bildpunkter per e, mot 1,304 förut.
+  - Uppmätt ur ringen: cirka 1,68.
+  - Farten syns alltså i zoomen. Utan farttillägget hade zoomen blivit 2,09.
+- **`lab-wide.png`.** Planetens radie är 63 bildpunkter mot 49 förut, alltså cirka 0,21 bildpunkter per e mot 0,163.
+- **`lab-start.png`.** Ingen ändring. Här bestämmer planeten zoomen.
+- **Frysta data.** Bildprovets frysta filer under `probe/` och `probe-start/` är bit för bit desamma som vid W1-grinden (`9d4a5ed`). Gäller avstämning, bana och skepp. `TuningV1ToV2` fyller i de nya värdena ur tal i koden, inte ur den levererade filen. Bilderna ändras alltså inte när `assets/data/tuning.json` stäms om.
+
+### Färger och text
+
+- **Färger.** Mätt i dag: av de lysande färgade bildpunkterna (summa över 150, minst 24 nivåer mellan starkaste och svagaste kanal) ligger alla utom några få inom 10° i färgton från en grundfärg i `Palette.java`:
+
+  | Bild | Färgade bildpunkter | Mer än 10° från en grundfärg |
+  |---|---|---|
+  | `lab.png` | 1 025 | 11 |
+  | `lab-wide.png` | 2 168 | 7 |
+  | `lab-screen.png` | 16 489 | 11 |
+  | `lab-start.png` | 2 091 | 9 |
+
+  Undantagen ligger där två grundfärger korsar varandra. Det är den ljusa fartpilen över det gröna skrovet eller ringen, den bruna gravitationspilen i skrovets gröna sken, den gröna ringen över planetens kant och låga över glöd. Ingen ny färg ritas.
+- **Text.** Hel och inom bild i båda bilderna med gränssnitt. "e/s2" i stället för "e/s²" är avsiktligt: teckensnittet saknar tecknet (`TextPainter.java` rad 58). Räckviddsringen och några stjärnor syns svagt bakom panelens och hjälpradens text. Texten ligger ovanpå och går att läsa.
+
+### Nya fynd
+
+| Fynd | Allvar |
+|---|---|
+| N11. Explosionstestets sista kontroll är tom, och gränsen för "lokal" är vid | Notering |
+| N12. Panelen ryms bara från ungefär 640 bildpunkters höjd | Notering |
+| N13. Ingen bild visar panelen rullad eller slungraden | Notering |
+| N14. `lab-wide.png` är inte längre en översiktsbild | Notering |
+
+#### N11. Explosionstestets sista kontroll är tom, och gränsen för "lokal" är vid (Notering)
+
+- **Vad:**
+  - Testets sista rad, `assertEquals(bent.getWidth(), flat.getWidth())`, prövar bara att bilderna är lika breda. Kommentaren över den (rad 426–427) säger mer än raden prövar.
+  - Ändringen ska rymmas i en ruta mindre än 700 × 700 bildpunkter. Den uppmätta ändringen är 328 × 318. En front med dubbel radie, eller en front på fel ställe, skulle gå igenom.
+  - Bandet kring frontens radie, som jag föreslog i B2, prövas inte.
+- **Var:** `FlightLabRenderTest.java` rad 421–428.
+- **Varför:** Bristen var att testet gick igenom utan front, och det är rättat. Det som återstår är en svag kontroll och en kommentar som lovar för mycket.
+- **Åtgärd:** Ta bort eller byt ut den tomma kontrollen. Kräv gärna att ändringen ligger i ett ringformat band kring explosionens mitt, när tryckvågen byggs om i W4.
+
+#### N12. Panelen ryms bara från ungefär 640 bildpunkters höjd (Notering)
+
+- **Vad:**
+  - Texten växer med skärmen men krymper inte under 720 bildpunkter (`LabInterface.java` rad 41: `Math.max(1f, height / 720)`).
+  - Panelens sista rad slutar därför alltid 605 bildpunkter från överkanten. Hjälpraden ligger 19–33 bildpunkter från nederkanten.
+  - Uträknat: under ungefär 639 bildpunkters höjd krockar de igen.
+- **Var:** `LabInterface.java` rad 41 och 50; `DesktopLauncher.java` rad 31, där fönstret är 1 280 × 720.
+- **Varför:** Fönstret är 1 280 × 720 när spelet startar, och med `HdpiMode.Pixels` på en Retina-skärm är det 1 440 bildpunkter högt. Om fönstret går att göra lägre har jag inte prövat; att det går är antaget (libGDX standard). Panelen finns bara i utvecklingsläge.
+
+#### N13. Ingen bild visar panelen rullad eller slungraden (Notering)
+
+- **Vad:** Raden "(N till ovanför)" och raden "SLUNGA +N e/s (kropp)" finns inte i någon provbild. I `lab-screen.png` är det första värdet valt, och ingen provflygning får slungbonus.
+- **Kontrollerat i koden, inte sett:**
+  - Panelen har alltid 26 rader (`LabHud.java` rad 96–104).
+  - Slungraden har alltid sin plats, tom när ingenting har hänt (`LabSession.java` rad 622). Panelen flyttar sig alltså inte när raden fylls.
+  - Texten i raderna vaktas av `ControlsAndPanelTest`.
+- **Varför:** En människa bör se båda i spel (se nedan).
+
+#### N14. `lab-wide.png` är inte längre en översiktsbild (Notering)
+
+- **Vad:** Med den närmare kameran ger zoomknappen i provet 0,21 bildpunkter per e mot 0,163.
+  - Jätten, klippan och taket ligger nu utanför bilden. Av jätten syns bara räckviddsringen.
+  - Bilden visar fortfarande ringläget, hemplaneten, stenen, portens väggar och banans kant.
+- **Var:** `RenderProbe.java` rad 283–288 (216 bildrutor med zoomknappen).
+- **Varför:** Referensbilden vaktar fortfarande det viktigaste: ringen, stjärnorna bakom en kropp, väggar och räckviddsringar. Klippans och takets spetsar vaktas inte längre av någon bild. Om bilden ska visa hela området behöver provet zooma ut längre.
+
+### Äldre noteringar
+
+- **Kvarstår, sett i dag:**
+  - N1: fartpilen och banprognosen i `lab.png`.
+  - N3: gravitationspilen är en brun fläck inuti skrovet i `lab.png`.
+  - N4: ringen i `lab-blast.png` är hoptryckt till 12 × 36 bildpunkter.
+  - N5: `lab-blast.png` ritas utan text.
+  - N6: provets `camera.zoom` är 2,0, och panelen visar 2.000.
+  - N7: kolumn 0 är svart, och banans innerlinje ligger i kolumn 12 i `lab-wide.png`.
+  - N9: "ALLVARLIG: Flyglabbet kan inte startas" med stackspår står i utskriften från varje lyckad körning.
+- **Inte omprövade:** N2 och N8.
+- **Uppskjuten:** N10 till W3-grinden genom ADR 0020.
+
+### Vad jag kontrollerade
+
+**Kört:**
+
+- `./gradlew :client-gdx:renderProbe --rerun` tre gånger, alla med slutkod 0 och `BUILD SUCCESSFUL`.
+  - Uppgiften `renderProbe` kördes alla tre gångerna. `lab.png` skrevs 23:16:03 i första körningen och 23:16:25 i tredje.
+  - Alla 17 PNG-filer fick samma SHA-256 alla tre gångerna.
+  - Alfa är 255 i varje bildpunkt i alla 17.
+- `./gradlew :client-gdx:renderTest`: 26 tester. 22 gick igenom, 3 föll och 1 hoppades över.
+  - De tre som föll är som väntat referensjämförelserna för `lab.png` (10 353 avvikande bildpunkter), `lab-wide.png` (49 619) och `lab-screen.png` (40 044).
+  - Den som hoppades över är `theFirstViewOfTheGameMatchesItsReference`, eftersom referensen saknas.
+  - `RenderChainTest` gick igenom, 10 av 10.
+  - Bildernas summor var desamma efter testet.
+- De riktiga testmetoderna, alltså de kompilerade klasserna i `client-gdx/build/classes/java/test`, mot kopior av bilderna utanför repot. Referenserna var de nya bilderna. Kontrollkörning: alla 14 bildtester i `FlightLabRenderTest` gick igenom. Därefter fallen under B2, B3 och B4 ovan.
+
+**Mätt:** skeppets mått, panelens och hjälpradens rader, planetens och ringens läge, färgtoner, bildskillnader. Allt med egna små program utanför repot.
+
+**Tittat på:** `lab.png`, `lab-wide.png`, `lab-screen.png`, `lab-start.png`, `lab-object-before.png`, `lab-object.png`, `lab-blast.png` och `lab-blast-flat.png`, med förstoringar av skeppet, föremålet, mätraderna och panelens nederkant.
+
+**Läst:**
+
+- `git diff 1974bc3..b2d8862` för `client-core/src/main`, `client-gdx` och `assets`.
+- `RenderProbe.java`, `FlightLabRenderTest.java`, `RenderChainTest.java` (rad 1–81), `ImageDiff.java`, `LabInterface.java`, `AutoZoom.java`, `TuningV1ToV2.java`.
+- Ändringen i `ControlsAndPanelTest.java`.
+- ADR 0006, 0014 (rad 45) och 0020.
+- Kraven FX_R08.10, FX_R14.19 och FX_R16.11.
+
+**Inte gjort:** `./gradlew run` och `./gradlew check`. Jag har inte sett fönstret eller någon rörelse. Jag har inte ritat några egna bilder i den här omgången; alla bilder kommer från ritprovet. Inga filer i repot är ändrade utom den här rapporten. Inga bilder är kopierade till referenskatalogen. Inga commits.
+
+### Vad en människa behöver se i rörelse
+
+1. Den närmare kameran och farttillägget: hur zoomen följer gas och inbromsning, och om skeppet är lagom stort med programmets faktor 1,0 (N6).
+2. Den nya trånga gången, 140 e bred, till vänster om startplaneten. Den finns inte i någon provbild, eftersom provet använder banan från W1.
+3. Panelen när man bläddrar med W/S förbi mitten och till sista raden: att raderna "till ovanför" och "till nedanför" stämmer och att den valda raden alltid syns (N13).
+4. "LANDAT" när skeppet landar och när det lyfter igen.
+5. Slungraden: att den kommer när knuffen kommer och försvinner efter fyra sekunder (N13).
+6. Kvar från första granskningen: punkt 2–6 och 8.
