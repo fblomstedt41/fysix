@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
 import net.force2dev.fysix2.format.internal.JsonCodec;
+import net.force2dev.fysix2.format.internal.LevelV1ToV2;
 import net.force2dev.fysix2.format.internal.Migration;
 
 /**
@@ -17,6 +18,9 @@ public final class Formats {
 
   private static final List<Migration> NO_MIGRATIONS = List.of();
 
+  /** Level format 1 to 2: every body gets the slingshot bonus it did not have, none. */
+  private static final List<Migration> LEVEL_MIGRATIONS = List.of(new LevelV1ToV2());
+
   private Formats() {}
 
   /**
@@ -28,7 +32,8 @@ public final class Formats {
    * @throws FormatException when the file cannot be used
    */
   public static LevelDef readLevel(InputStream in, String source) {
-    return LevelChecks.structure(JsonCodec.read(in, source, LevelDef.class, NO_MIGRATIONS), source);
+    return LevelChecks.structure(
+        JsonCodec.read(in, source, LevelDef.class, LEVEL_MIGRATIONS, FormatVersion.LEVEL), source);
   }
 
   /**
@@ -50,7 +55,7 @@ public final class Formats {
    * @throws FormatException when the file cannot be used
    */
   public static TuningSet readTuning(InputStream in, String source) {
-    return JsonCodec.read(in, source, TuningSet.class, NO_MIGRATIONS);
+    return JsonCodec.read(in, source, TuningSet.class, NO_MIGRATIONS, FormatVersion.TUNING);
   }
 
   /**
@@ -62,7 +67,7 @@ public final class Formats {
    * @throws FormatException when the file cannot be used
    */
   public static ShipDef readShip(InputStream in, String source) {
-    ShipDef ship = JsonCodec.read(in, source, ShipDef.class, NO_MIGRATIONS);
+    ShipDef ship = JsonCodec.read(in, source, ShipDef.class, NO_MIGRATIONS, FormatVersion.SHIP);
     if (ship.shape().size() < 3) {
       throw new FormatException(source, "shape: a ship outline needs at least three points");
     }

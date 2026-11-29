@@ -54,7 +54,13 @@ final class Worlds {
     private double spawnY = 1000;
 
     Builder body(String id, double x, double y, double radius, double gravity, double range) {
-      bodies.add(new BodyDef(id, x, y, radius, gravity, 2, range, null));
+      bodies.add(new BodyDef(id, x, y, radius, gravity, 2, range, null, 0));
+      return this;
+    }
+
+    Builder body(
+        String id, double x, double y, double radius, double gravity, double range, double bonus) {
+      bodies.add(new BodyDef(id, x, y, radius, gravity, 2, range, null, bonus));
       return this;
     }
 
@@ -77,7 +83,8 @@ final class Worlds {
               gravity,
               2,
               range,
-              new OrbitDef(null, centreX, centreY, orbitRadius, period, phaseDegrees)));
+              new OrbitDef(null, centreX, centreY, orbitRadius, period, phaseDegrees),
+              0));
       return this;
     }
 

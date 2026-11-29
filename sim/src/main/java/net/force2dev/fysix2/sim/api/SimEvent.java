@@ -9,7 +9,11 @@ package net.force2dev.fysix2.sim.api;
  * may be added; existing ones do not change meaning.
  */
 public sealed interface SimEvent
-    permits SimEvent.Collided, SimEvent.Landed, SimEvent.Crushed, SimEvent.Exploded {
+    permits SimEvent.Collided,
+        SimEvent.Landed,
+        SimEvent.Crushed,
+        SimEvent.Exploded,
+        SimEvent.SlingBonus {
 
   /**
    * The step in which the event happened.
@@ -93,4 +97,16 @@ public sealed interface SimEvent
    * @param push the change of speed it gives at its centre, in e/s
    */
   record Exploded(long tick, double x, double y, double radius, double push) implements SimEvent {}
+
+  /**
+   * A ship left a body it had swung around and was given the body's slingshot bonus (FX_R04.14).
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param bodyId the id of the body
+   * @param gain the speed added in the ship's direction of travel, in e/s
+   * @param sweptDegrees how far around the body the ship went while close to it, at most 180
+   */
+  record SlingBonus(long tick, int slot, String bodyId, double gain, double sweptDegrees)
+      implements SimEvent {}
 }

@@ -102,6 +102,16 @@ final class Bodies {
     return StrictMath.sqrt(2 * sum);
   }
 
+  /** The escape speed from a body's own surface, when nothing else pulls. */
+  double escapeSpeedFromSurface(int body) {
+    double[] table = fallen[body];
+    double radius = defs[body].radius();
+    int below = (int) radius;
+    double part = radius - below;
+    double sum = below + 1 < table.length ? table[below] * (1 - part) + table[below + 1] * part : 0;
+    return StrictMath.sqrt(2 * sum);
+  }
+
   /** Tells whether any body pulls at a point. */
   boolean inAnyRange(double px, double py) {
     for (int i = 0; i < count; i++) {

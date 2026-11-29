@@ -42,7 +42,7 @@ class AutoZoomTest {
                         new Point(5040, 1000),
                         new Point(5040, 39_000),
                         new Point(5000, 39_000)))),
-            List.of(new BodyDef("planet", 20_000, 20_000, 300, 80, 2, 1500, null)),
+            List.of(new BodyDef("planet", 20_000, 20_000, 300, 80, 2, 1500, null, 0)),
             List.of(),
             List.of(new SpawnDef(10_000, 10_000, 0)));
     return Simulations.create(level, ClientFixtures.tuning(), 1).view();
@@ -107,7 +107,7 @@ class AutoZoomTest {
             40_000,
             40_000,
             List.of(),
-            List.of(new BodyDef("dense", 20_000, 20_000, 100, 600, 2, 3000, null)),
+            List.of(new BodyDef("dense", 20_000, 20_000, 100, 600, 2, 3000, null, 0)),
             List.of(),
             List.of(new SpawnDef(1000, 1000, 0)));
     WorldView world =
@@ -133,7 +133,7 @@ class AutoZoomTest {
             80_000,
             80_000,
             List.of(),
-            List.of(new BodyDef("huge", 40_000, 40_000, 5000, 80, 2, 12_000, null)),
+            List.of(new BodyDef("huge", 40_000, 40_000, 5000, 80, 2, 12_000, null, 0)),
             List.of(),
             List.of(new SpawnDef(1000, 1000, 0)));
     WorldView world = Simulations.create(level, ClientFixtures.tuning(), 1).view();

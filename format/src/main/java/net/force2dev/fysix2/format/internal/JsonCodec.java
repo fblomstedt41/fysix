@@ -8,13 +8,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.List;
 import net.force2dev.fysix2.format.api.FormatException;
-import net.force2dev.fysix2.format.api.FormatVersion;
 
 /** Strict JSON reading with migration, and readable JSON writing. */
 public final class JsonCodec {
@@ -36,17 +36,12 @@ public final class JsonCodec {
    * @param source name used in error messages
    * @param type the record type of the current version
    * @param migrations the migrations available, one per old version
+   * @param current the version of this kind of file that the game reads and writes
    * @param <T> the record type
    * @return the document as a record
    * @throws FormatException naming the source and the field when the document cannot be used
    */
   public static <T> T read(
-      InputStream in, String source, Class<T> type, List<Migration> migrations) {
-    return read(in, source, type, migrations, FormatVersion.CURRENT);
-  }
-
-  /** As {@link #read(InputStream, String, Class, List)}, with the current version given. */
-  static <T> T read(
       InputStream in, String source, Class<T> type, List<Migration> migrations, int current) {
     try {
       JsonNode tree = MAPPER.readTree(in);
@@ -73,6 +68,10 @@ public final class JsonCodec {
       while (version < current) {
         tree = migrate(tree, version, migrations, source);
         version++;
+        // The document is now of the next version, whatever the migration did to the number.
+        if (tree instanceof ObjectNode object) {
+          object.put("formatVersion", version);
+        }
       }
       return MAPPER.treeToValue(tree, type);
     } catch (UnrecognizedPropertyException e) {

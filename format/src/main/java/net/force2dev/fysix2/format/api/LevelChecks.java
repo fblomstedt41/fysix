@@ -41,6 +41,10 @@ public final class LevelChecks {
       require(
           body.falloff() >= 0 && body.falloff() <= 3, source, where + "falloff: must be 0 to 3");
       require(body.range() > body.radius(), source, where + "range: must be beyond the surface");
+      require(
+          body.slingBonus() >= 0 && body.slingBonus() <= 0.5,
+          source,
+          where + "slingBonus: must be 0 to 0.5");
     }
     for (BodyDef body : level.bodies()) {
       OrbitDef orbit = body.orbit();

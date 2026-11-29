@@ -52,7 +52,7 @@ public final class Fixtures {
                 "floor",
                 List.of(
                     new Point(0, 0), new Point(4000, 0), new Point(4000, 40), new Point(0, 40)))),
-        List.of(new BodyDef("planet", 2600, 2000, 300, 80, 2, 1500, null)),
+        List.of(new BodyDef("planet", 2600, 2000, 300, 80, 2, 1500, null, 0)),
         List.of(new FreeBodyDef("stone", 2600, 2600, -109.5, 0, 8, 100)),
         List.of(new SpawnDef(600, 2000, 0)));
   }

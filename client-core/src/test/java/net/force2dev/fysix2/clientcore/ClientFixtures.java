@@ -87,7 +87,7 @@ final class ClientFixtures {
                         new Point(99_200, 50_100),
                         new Point(99_300, 50_100),
                         new Point(99_300, 50_200)))),
-            List.of(new BodyDef("planet", 99_000, 49_000, 300, 80, 2, 2000, null)),
+            List.of(new BodyDef("planet", 99_000, 49_000, 300, 80, 2, 2000, null, 0)),
             List.of(new FreeBodyDef("stone", 99_100, 50_050, 0, 0, 8, 100)),
             List.of(new SpawnDef(99_000, 50_000, 0)));
     return Simulations.create(level, tuning(), 1);

@@ -16,8 +16,9 @@ class RailsTest {
   private static LevelDef system() {
     return TestWorlds.level(10_000, 10_000)
         .body("sun", 5000, 5000, 200, 0, 300)
-        .body(new BodyDef("planet", 0, 0, 100, 0, 2, 200, new OrbitDef("sun", 0, 0, 2000, 60, 90)))
-        .body(new BodyDef("moon", 0, 0, 30, 0, 2, 60, new OrbitDef("planet", 0, 0, 400, -10, 0)))
+        .body(
+            new BodyDef("planet", 0, 0, 100, 0, 2, 200, new OrbitDef("sun", 0, 0, 2000, 60, 90), 0))
+        .body(new BodyDef("moon", 0, 0, 30, 0, 2, 60, new OrbitDef("planet", 0, 0, 400, -10, 0), 0))
         .spawn(500, 500, 0)
         .build();
   }

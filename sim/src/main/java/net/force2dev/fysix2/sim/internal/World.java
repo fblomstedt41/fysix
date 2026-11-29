@@ -53,6 +53,14 @@ public final class World implements Simulation {
 
   private final double[] shipRestY;
   private final boolean[] shipCrushed;
+
+  // A ship's passage through the near zone of each body that gives a slingshot bonus: whether it
+  // is inside, how fast it came in, how far around it has gone, and whether it touched the body.
+  private final boolean[][] passInside;
+  private final double[][] passEntrySpeed;
+  private final double[][] passSwept;
+  private final double[][] passAngle;
+  private final boolean[][] passSpoiled;
   private final boolean[] freeCrushed;
   private int freeCount;
   private long spawned;
@@ -96,6 +104,11 @@ public final class World implements Simulation {
     shipRestX = new double[players];
     shipRestY = new double[players];
     shipCrushed = new boolean[players];
+    passInside = new boolean[players][level.bodies().size()];
+    passEntrySpeed = new double[players][level.bodies().size()];
+    passSwept = new double[players][level.bodies().size()];
+    passAngle = new double[players][level.bodies().size()];
+    passSpoiled = new boolean[players][level.bodies().size()];
     for (int i = 0; i < players; i++) {
       shipLandedOn[i] = NOT_LANDED;
       SpawnDef spawn = level.spawns().get(i);
@@ -181,6 +194,7 @@ public final class World implements Simulation {
           shipLandedOn[i] = NOT_LANDED;
         } else {
           rideAlong(i);
+          followPassages(i, now, shipLandedOn[i]);
           continue;
         }
       }
@@ -216,6 +230,7 @@ public final class World implements Simulation {
             new SimEvent.Crushed(now, SimEvent.Mover.SHIP, i, bodies.defs[mover.crushedBy].id()));
       }
       shipCrushed[i] = mover.crushedBy != Mover.NONE;
+      followPassages(i, now, mover.touchedBody);
     }
     for (int i = 0; i < freeCount; i++) {
       final int index = i;
@@ -344,6 +359,62 @@ public final class World implements Simulation {
       }
     }
     happened.add(new SimEvent.Exploded(now, blast.x(), blast.y(), blast.radius(), blast.push()));
+  }
+
+  /** The near zone of a body reaches two surface radii out from its surface (FX_R04.14). */
+  private static final double NEAR_ZONE_RADII = 3.0;
+
+  /**
+   * Follows a ship's passages past the bodies that give a slingshot bonus, and gives the bonus when
+   * the ship leaves a body's near zone: a share of its speed, in its direction of travel, in
+   * proportion to how far around the body it went, at most half way. Once per passage; only for a
+   * ship that came in at half the body's escape speed or more, and that did not touch the body.
+   *
+   * @param touched the index of a body the ship touched or sits on in this step, or a negative
+   *     number
+   */
+  private void followPassages(int i, long now, int touched) {
+    for (int b = 0; b < bodies.count; b++) {
+      double bonus = bodies.defs[b].slingBonus();
+      if (bonus <= 0) {
+        continue;
+      }
+      double dx = shipX[i] - bodies.nextX[b];
+      double dy = shipY[i] - bodies.nextY[b];
+      boolean inside =
+          dx * dx + dy * dy
+              < NEAR_ZONE_RADII
+                  * NEAR_ZONE_RADII
+                  * bodies.defs[b].radius()
+                  * bodies.defs[b].radius();
+      double angle = StrictMath.atan2(dy, dx);
+      if (inside && !passInside[i][b]) {
+        double rvx = shipVx[i] - bodies.vx[b];
+        double rvy = shipVy[i] - bodies.vy[b];
+        passEntrySpeed[i][b] = StrictMath.sqrt(rvx * rvx + rvy * rvy);
+        passSwept[i][b] = 0;
+        passSpoiled[i][b] = false;
+      } else if (inside) {
+        passSwept[i][b] += StrictMath.IEEEremainder(angle - passAngle[i][b], 2.0 * StrictMath.PI);
+      } else if (passInside[i][b]) {
+        boolean fastEnough = passEntrySpeed[i][b] >= bodies.escapeSpeedFromSurface(b) / 2;
+        double swept = StrictMath.min(StrictMath.abs(passSwept[i][b]), StrictMath.PI);
+        double speed = StrictMath.sqrt(shipVx[i] * shipVx[i] + shipVy[i] * shipVy[i]);
+        if (fastEnough && !passSpoiled[i][b] && swept > 0 && speed > 0) {
+          double gain = bonus * speed * swept / StrictMath.PI;
+          shipVx[i] += shipVx[i] / speed * gain;
+          shipVy[i] += shipVy[i] / speed * gain;
+          happened.add(
+              new SimEvent.SlingBonus(
+                  now, i, bodies.defs[b].id(), gain, StrictMath.toDegrees(swept)));
+        }
+      }
+      if (inside && touched == b) {
+        passSpoiled[i][b] = true;
+      }
+      passInside[i][b] = inside;
+      passAngle[i][b] = angle;
+    }
   }
 
   /** A landed ship sits where it landed and has the velocity of what it sits on (FX_R04.27). */
@@ -529,6 +600,13 @@ public final class World implements Simulation {
       hash = mix(hash, shipLandedOn[i]);
       hash = mix(hash, Double.doubleToLongBits(shipRestX[i]));
       hash = mix(hash, Double.doubleToLongBits(shipRestY[i]));
+      for (int b = 0; b < bodies.count; b++) {
+        hash = mix(hash, passInside[i][b] ? 1 : 0);
+        hash = mix(hash, passSpoiled[i][b] ? 1 : 0);
+        hash = mix(hash, Double.doubleToLongBits(passEntrySpeed[i][b]));
+        hash = mix(hash, Double.doubleToLongBits(passSwept[i][b]));
+        hash = mix(hash, Double.doubleToLongBits(passAngle[i][b]));
+      }
     }
     hash = mix(hash, freeCount);
     hash = mix(hash, spawned);

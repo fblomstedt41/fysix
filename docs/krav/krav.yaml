@@ -341,7 +341,7 @@ krav:
     prio: Bör
     vag: W2
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R04.15
     text: "Skepp och andra föremål i nivå A ska ha ett mjukt fartak: när farten överstiger takfarten plus den lokala flykthastigheten ska ett motstånd föra farten tillbaka mot den gränsen med en tidskonstant på 3 s. Taket får inte minska farten under en passage förbi en kropp. Föremål i nivå B och C ska inte ha något mjukt tak. Ett hårt tak ska gälla alla föremål som säkerhetsgräns."
     prio: Ska
@@ -1607,7 +1607,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R11.15
     text: "En bana ska kunna lämnas ut som en enda fil och läsas in av någon annan."
     prio: Ska

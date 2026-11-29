@@ -7,8 +7,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | Våg | Krav | Klara | Med test | Strukna |
 |---|---|---|---|---|
 | W0 | 10 | 9 | 3 | 0 |
-| W1 | 56 | 32 | 47 | 1 |
-| W2 | 18 | 12 | 17 | 0 |
+| W1 | 56 | 33 | 47 | 1 |
+| W2 | 18 | 13 | 18 | 0 |
 | W3 | 59 | 0 | 1 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
@@ -73,7 +73,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.10 | Ska | pågår | `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `FlightLabRenderTest.whenTheLabCannotStartTheScreenSaysSoAndShowsNothingElse` | – |
 | FX_R08.01 | Ska | struken | – | – |
 | FX_R08.18 | Ska | klar | `CameraAndSceneTest.inOpenSpaceTheShipIsAlwaysInTheMiddleOfTheScreenHoweverFastItGoes`, `CameraAndSceneTest.atTheEdgeOfTheWorldTheViewStopsAndTheShipMovesOutFromTheMiddle`, `CameraAndSceneTest.aWorldSmallerThanTheViewIsShownInTheMiddle` | – |
-| FX_R11.14 | Ska | pågår | `FormatsTest.aVersionOneLevelIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
+| FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
 | FX_R14.07 | Ska | klar | `CameraAndSceneTest.everyExhaustParticleIsDrawnWithTheColourAndStrengthOfItsAge`, `ParticlesTest.exhaustGoesFromWhiteYellowOverRedToGreyAndFadesAway`, `ParticlesTest.aParticleIsGoneWhenItsLifeIsOver`, `FlightLabRenderTest.theExhaustTrailShowsBothFreshAndOldParticles`, `FlightLabRenderTest.aSecondOfThrustLiftsTheShipAndLeavesExhaustDownToThePlanet` | – |
 | FX_R14.09 | Ska | klar | `ControlsAndPanelTest.starsMoveAgainstTheCameraSlowerTheFartherAwayAndAreAlwaysTheSame`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
 | FX_R14.19 | Ska | pågår | `CameraAndSceneTest.theSceneIsDrawnBackToFrontWithTheShipLast`, `CameraAndSceneTest.thePaletteHasEightBaseColours`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
@@ -101,7 +101,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R02.11 | Ska | pågår | `LandingTest.aSlowUprightTouchdownLandsTheShipAndItStaysWhereItTouched`, `LandingTest.aHardTouchdownBouncesInsteadOfLanding`, `LandingTest.aShipLeaningMoreThanTwentyDegreesFromTheSurfaceDoesNotLand`, `LandingTest.aShipCanLandOnAWallToo`, `LandingTest.aShipUsingItsEngineDoesNotLand` | – |
 | FX_R02.15 | Bör | klar | `ControlsAndPanelTest.theRetroControlPointsTheShipAgainstItsDirectionOfTravel`, `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff` | – |
-| FX_R04.14 | Bör | planerad | – | – |
+| FX_R04.14 | Bör | klar | `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `SlingBonusTest.aShipThatSwingsAroundTheBodyGetsTheBonusOnceWhenItLeaves`, `SlingBonusTest.theBonusIsInProportionToHowFarAroundTheShipWent`, `SlingBonusTest.aShipThatWasSlowWhenItCameIntoTheNearZoneGetsNothing`, `SlingBonusTest.aShipThatTouchesTheBodyDuringThePassageGetsNothing` | – |
 | FX_R04.15 | Ska | pågår | `ContactTest.insideABodysRangeTheSoftCapTakesNothingSoAPassageIsNeverBraked`, `ContactTest.closeToABodyTheEngineMayTakeTheShipAsFarAboveTheCapAsTheEscapeSpeedThere`, `ShipControlTest.speedNeverExceedsTheHardCap`, `ShipControlTest.inOpenSpaceTheEngineTakesTheShipToTheSoftCapAndNoFurther`, `ShipControlTest.speedAboveTheSoftCapInOpenSpaceFallsBackWithTheTimeConstant` | – |
 | FX_R04.21 | Ska | klar | `PredictionTest.inEmptySpaceThePathIsAStraightLineOfEvenlySpacedPoints`, `PredictionTest.thePredictedPathIsThePathTheShipThenTakesWithTheEngineOff`, `PredictionTest.aPathThatRunsIntoABodyEndsThereAndNamesIt`, `PredictionTest.aPathNeedsSomeTimeAndAtLeastOnePoint` | – |
 | FX_R04.26 | Ska | klar | `LandingTest.aShipLandedOnAMoonInOrbitRidesAlongForTenMinutesWithoutMovingOnIt` | – |

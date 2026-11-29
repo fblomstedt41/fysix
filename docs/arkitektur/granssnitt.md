@@ -8,12 +8,12 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `Simulations` | sim.api | fryses vid W1-grinden | `create(bana, värden, spelare, frö)`; `check(...)` listar varför en bana inte går att spela; `tuningNames()`; `tuningProblem(namn, värde)` |
 | `TickInput`, `PlayerInput`, `EventSink`, `SimConstants` | sim.api | fryses vid W1-grinden | Stegets nummer, ett `PlayerInput` per spelarplats, kommandon; sväng −1…1 (+1 är höger, medurs), gas 0…1, knappar, önskad riktning; 120 steg per sekund |
 | `Command` | sim.api | utkast till W4 | Förseglat; i dag `SetTuning(namn, värde)`, `SpawnFreeBody`, `Explode` |
-| `SimEvent` | sim.api | utkast till W4 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt), `Landed`, `Crushed`, `Exploded` |
+| `SimEvent` | sim.api | utkast till W4 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt), `Landed`, `Crushed`, `Exploded`, `SlingBonus` |
 | `WorldView`, `ShipState`, `BodyState`, `FreeBodyState`, `Vec2`, `PredictedPath` | sim.api | utkast till W4 | Skrivskyddad vy med oföränderliga ögonblicksvärden; ett eget objekt, inte simuleringen. Också `gravityAt`, `escapeSpeedAt` och `predictPath` (banprognos) |
-| `LevelDef`, `WallDef`, `BodyDef`, `OrbitDef`, `FreeBodyDef`, `SpawnDef`, `Point` | format.api | fryses vid W1-grinden | Banformat version 1 |
+| `LevelDef`, `WallDef`, `BodyDef`, `OrbitDef`, `FreeBodyDef`, `SpawnDef`, `Point` | format.api | fryst; version 2 sedan W2 | Banformatet. Version 2 lade till kroppens slungbonus; version 1 läses in och förs över (`docs/adr/0019`) |
 | `TuningSet`, `ShipDef` | format.api | fryses vid W1-grinden | Namngivna avstämningsvärden; skeppets form |
 | `Formats`, `LevelChecks`, `FormatException` | format.api | fryses vid W1-grinden | Läsa och skriva; välformadhet; fel med fil och fält |
-| `FormatVersion` | format.api | gäller | Filformatens versionsnummer |
+| `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 2, avstämning 1, skepp 1 |
 | `InputSource` | session.api | fryses vid W1-grinden | Lämnar ett `PlayerInput` per steg; människa, senare bot och fjärrspelare |
 | `ReplayHeader` | session.api | fryses vid W1-grinden | Programversion, kontrollsummor för bana och data, antal spelare, frö |
 | `Match` | session.api | utkast till W3 | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma |
@@ -28,7 +28,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 
 Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016` och `0018`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
 
 ## Kommer
 

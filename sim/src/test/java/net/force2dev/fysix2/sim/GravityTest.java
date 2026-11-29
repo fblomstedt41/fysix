@@ -29,7 +29,7 @@ class GravityTest {
   private static WorldView oneBody(double falloff) {
     LevelDef level =
         TestWorlds.level(20000, 20000)
-            .body(new BodyDef("p", 10000, 10000, 300, 80, falloff, 1500, null))
+            .body(new BodyDef("p", 10000, 10000, 300, 80, falloff, 1500, null, 0))
             .spawn(100, 100, 0)
             .build();
     return world(level).view();

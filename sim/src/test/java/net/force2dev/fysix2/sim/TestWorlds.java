@@ -77,7 +77,14 @@ public final class TestWorlds {
     /** Adds a body that stands still, with Newtonian falloff. */
     public Builder body(
         String id, double x, double y, double radius, double gravity, double range) {
-      bodies.add(new BodyDef(id, x, y, radius, gravity, 2.0, range, null));
+      bodies.add(new BodyDef(id, x, y, radius, gravity, 2.0, range, null, 0));
+      return this;
+    }
+
+    /** Adds a body that stands still and gives a slingshot bonus. */
+    public Builder body(
+        String id, double x, double y, double radius, double gravity, double range, double bonus) {
+      bodies.add(new BodyDef(id, x, y, radius, gravity, 2.0, range, null, bonus));
       return this;
     }
 
@@ -107,7 +114,8 @@ public final class TestWorlds {
               gravity,
               2.0,
               range,
-              new OrbitDef(null, centreX, centreY, orbitRadius, period, phaseDegrees)));
+              new OrbitDef(null, centreX, centreY, orbitRadius, period, phaseDegrees),
+              0));
       return this;
     }
 

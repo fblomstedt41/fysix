@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 1,
+  "formatVersion" : 2,
   "name" : "Flyglabbet",
   "width" : 10000.0,
   "height" : 8000.0,
@@ -14,10 +14,10 @@
     { "id" : "port-uppe", "points" : [ { "x" : 4650, "y" : 4300 }, { "x" : 4850, "y" : 4300 }, { "x" : 4850, "y" : 4700 }, { "x" : 4650, "y" : 4700 } ] }
   ],
   "bodies" : [
-    { "id" : "hemma", "x" : 2500, "y" : 4000, "radius" : 300, "surfaceGravity" : 80, "falloff" : 2, "range" : 1500, "orbit" : null },
-    { "id" : "jätten", "x" : 7300, "y" : 4000, "radius" : 500, "surfaceGravity" : 250, "falloff" : 2, "range" : 2400, "orbit" : null },
+    { "id" : "hemma", "x" : 2500, "y" : 4000, "radius" : 300, "surfaceGravity" : 80, "falloff" : 2, "range" : 1500, "orbit" : null, "slingBonus" : 0 },
+    { "id" : "jätten", "x" : 7300, "y" : 4000, "radius" : 500, "surfaceGravity" : 250, "falloff" : 2, "range" : 2400, "orbit" : null, "slingBonus" : 0.15 },
     { "id" : "slungan", "x" : 0, "y" : 0, "radius" : 150, "surfaceGravity" : 200, "falloff" : 2, "range" : 900,
-      "orbit" : { "around" : "jätten", "centerX" : 0, "centerY" : 0, "radius" : 1600, "periodSeconds" : 84, "phaseDegrees" : 90 } }
+      "orbit" : { "around" : "jätten", "centerX" : 0, "centerY" : 0, "radius" : 1600, "periodSeconds" : 84, "phaseDegrees" : 90 } , "slingBonus" : 0 }
   ],
   "freeBodies" : [
     { "id" : "sten", "x" : 2500, "y" : 4600, "velocityX" : -109.5, "velocityY" : 0, "radius" : 14, "mass" : 400 }

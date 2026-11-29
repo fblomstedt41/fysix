@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -24,9 +25,19 @@ class FormatsTest {
 
   private static final Path ASSETS = Path.of("..", "assets");
 
+  /** The example level in the current version of the format. */
   private static String minimal() throws IOException {
-    try (InputStream in = FormatsTest.class.getResourceAsStream("/levels/v1/minimal.json")) {
-      assertNotNull(in, "the version 1 fixture is missing");
+    return fixture("/levels/v2/minimal.json");
+  }
+
+  /** The same level as it was written in version 1, before bodies had a slingshot bonus. */
+  private static String minimalV1() throws IOException {
+    return fixture("/levels/v1/minimal.json");
+  }
+
+  private static String fixture(String resource) throws IOException {
+    try (InputStream in = FormatsTest.class.getResourceAsStream(resource)) {
+      assertNotNull(in, "the fixture " + resource + " is missing");
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
   }
@@ -48,17 +59,54 @@ class FormatsTest {
 
   @Test
   @Krav("FX_R11.14")
-  void aVersionOneLevelIsReadWithEveryFieldInPlace() throws IOException {
+  void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
-    assertEquals(1, level.formatVersion());
+    assertEquals(2, level.formatVersion());
     assertEquals("Minimal", level.name());
     assertEquals(1000.0, level.width());
     assertEquals(4, level.walls().get(0).points().size());
     assertEquals(2, level.bodies().size());
+    assertEquals(0.15, level.bodies().get(0).slingBonus());
     assertEquals("planet", level.bodies().get(1).orbit().around());
     assertEquals(30.0, level.bodies().get(1).orbit().periodSeconds());
     assertEquals(60.0, level.freeBodies().get(0).velocityX());
     assertEquals(100.0, level.spawns().get(0).x());
+  }
+
+  @Test
+  @Krav("FX_R11.14")
+  void aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion() throws IOException {
+    // Version 1 had no slingshot bonus. Read today, the level says version 2, every body has a
+    // bonus of zero, and everything else is exactly as in the file.
+    LevelDef old = read(minimalV1());
+    assertEquals(2, old.formatVersion());
+    for (BodyDef body : old.bodies()) {
+      assertEquals(0.0, body.slingBonus(), body.id());
+    }
+    LevelDef current = read(minimal().replace("\"slingBonus\" : 0.15", "\"slingBonus\" : 0"));
+    assertEquals(current, old);
+    // Written again it is a version 2 file, which reads back the same.
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeLevel(old, out);
+    String written = out.toString(StandardCharsets.UTF_8);
+    assertTrue(written.contains("\"formatVersion\" : 2"), written);
+    assertTrue(written.contains("\"slingBonus\""), written);
+    assertEquals(old, read(written));
+    // A version 1 file with a field that only version 2 knows is still wrong where it is wrong:
+    // an unknown field is not forgiven because the file is old.
+    assertRejected(minimalV1().replace("\"name\"", "\"colour\" : \"red\", \"name\""), "colour");
+  }
+
+  @Test
+  @Krav({"FX_R11.14", "FX_R04.14"})
+  void aSlingshotBonusOutsideZeroToAHalfIsRejected() throws IOException {
+    assertRejected(
+        minimal().replace("\"slingBonus\" : 0.15", "\"slingBonus\" : 0.6"),
+        "bodies[planet].slingBonus");
+    assertRejected(
+        minimal().replace("\"slingBonus\" : 0.15", "\"slingBonus\" : -0.1"),
+        "bodies[planet].slingBonus");
+    assertRejected(minimal().replace(", \"slingBonus\" : 0.15", ""), "slingBonus");
   }
 
   @Test
@@ -94,12 +142,12 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aFileFromANewerGameIsRejectedWithBothVersions() throws IOException {
     assertRejected(
-        minimal().replace("\"formatVersion\" : 1", "\"formatVersion\" : 2"),
+        minimal().replace("\"formatVersion\" : 2", "\"formatVersion\" : 3"),
         "formatVersion",
-        "version 2",
-        "up to version 1");
-    assertRejected(minimal().replace("\"formatVersion\" : 1,", ""), "formatVersion");
-    assertRejected(minimal().replace("\"formatVersion\" : 1", "\"formatVersion\" : 0"), "0");
+        "version 3",
+        "up to version 2");
+    assertRejected(minimal().replace("\"formatVersion\" : 2,", ""), "formatVersion");
+    assertRejected(minimal().replace("\"formatVersion\" : 2", "\"formatVersion\" : 0"), "0");
   }
 
   @Test
