@@ -38,6 +38,7 @@ public final class Fixtures {
     v.put("landing.maxSpeed", 60.0);
     v.put("landing.maxTilt", 20.0);
     v.put("landing.maxSlide", 20.0);
+    v.put("weapon.selfHitDelay", 0.5);
     return new TuningSet(1, v);
   }
 

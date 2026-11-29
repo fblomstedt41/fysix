@@ -19,9 +19,9 @@ public final class FormatVersion {
 
   /**
    * The tuning format this build writes. Version 2 holds the values added in wave W2
-   * (docs/adr/0020).
+   * (docs/adr/0020), version 3 those of wave W3 (docs/adr/0023).
    */
-  public static final int TUNING = 2;
+  public static final int TUNING = 3;
 
   /** The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021). */
   public static final int SHIP = 2;

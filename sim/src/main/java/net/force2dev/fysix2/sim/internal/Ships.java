@@ -51,6 +51,24 @@ final class Ships {
   /** Each slot's team. */
   final int[] team;
 
+  /** What each ship of a class has left (FX_R03.08). */
+  final double[] hull;
+
+  final double[] shield;
+  final double[] energy;
+
+  /** Seconds since each ship was last hurt; the shield recharges after a pause (FX_R06.05). */
+  final double[] sinceHurt;
+
+  /**
+   * Steps until each ship's primary weapon can fire again; in steps, so that a rate that divides
+   * the step rate is exact.
+   */
+  final double[] cooldown;
+
+  /** Whether each ship has been destroyed. */
+  final boolean[] destroyed;
+
   Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots) {
     count = players;
     x = new double[players];
@@ -67,11 +85,20 @@ final class Ships {
     classes = new ShipDef[players];
     fuel = new double[players];
     team = new int[players];
+    hull = new double[players];
+    shield = new double[players];
+    energy = new double[players];
+    sinceHurt = new double[players];
+    cooldown = new double[players];
+    destroyed = new boolean[players];
     for (int i = 0; i < players; i++) {
       if (!pilots.isEmpty()) {
         classes[i] = pilots.get(i).ship();
         fuel[i] = classes[i].fuel();
         team[i] = pilots.get(i).team();
+        hull[i] = classes[i].hull();
+        shield[i] = classes[i].shield();
+        energy[i] = classes[i].energy();
       } else {
         team[i] = i;
       }
@@ -154,6 +181,12 @@ final class Ships {
     if (classes[i] != null) {
       // The flight lab's ship has no tank; its state is what it was before ship classes came.
       h = StateHash.mix(h, Double.doubleToLongBits(fuel[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(hull[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(shield[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(energy[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(sinceHurt[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(cooldown[i]));
+      h = StateHash.mix(h, destroyed[i] ? 1 : 0);
     }
     return h;
   }

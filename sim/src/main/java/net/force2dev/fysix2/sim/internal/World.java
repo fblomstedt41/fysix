@@ -6,6 +6,7 @@ import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.EventSink;
@@ -14,6 +15,8 @@ import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.ShipStatus;
+import net.force2dev.fysix2.sim.api.ShotState;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
@@ -44,6 +47,8 @@ public final class World implements Simulation {
   private final Prediction prediction;
   private final Rules rules;
   private final Gravity pull;
+  private final Shots shots = new Shots();
+  private final Combat combat;
 
   private final double[] gravity = new double[2];
   private final double[] velocity = new double[2];
@@ -62,7 +67,7 @@ public final class World implements Simulation {
    * @param seed the seed of everything random in the match
    */
   public World(LevelDef level, TuningSet tuningSet, int players, long seed) {
-    this(level, tuningSet, players, List.of(), Rules.lab(level), seed);
+    this(level, tuningSet, players, List.of(), List.of(), Rules.lab(level), seed);
   }
 
   /**
@@ -76,6 +81,7 @@ public final class World implements Simulation {
         setup.tuning(),
         setup.pilots().size(),
         setup.pilots(),
+        setup.weapons(),
         Rules.of(setup.rules(), setup.level()),
         setup.seed());
   }
@@ -85,6 +91,7 @@ public final class World implements Simulation {
       TuningSet tuningSet,
       int players,
       List<Pilot> pilots,
+      List<WeaponDef> weapons,
       Rules rules,
       long seed) {
     this.level = level;
@@ -101,6 +108,7 @@ public final class World implements Simulation {
     this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, ships, free);
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships);
+    this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     bodies.update(0);
   }
 
@@ -161,7 +169,11 @@ public final class World implements Simulation {
         case Command.Explode blast -> sandbox.explode(blast, now, happened);
       }
     }
+    combat.rememberStart();
     for (int i = 0; i < ships.count; i++) {
+      if (ships.destroyed[i]) {
+        continue;
+      }
       ships.steer(i, input.players().get(i), tuning);
       if (ships.landed(i)) {
         if (ships.thrust[i] > 0) {
@@ -184,6 +196,9 @@ public final class World implements Simulation {
     for (int i = 0; i < free.count; i++) {
       moveFreeBody(i, now);
     }
+    combat.moveShots(now, happened);
+    combat.fire(input.players(), now, happened);
+    combat.recharge();
     tick++;
     bodies.update(tick);
   }
@@ -304,7 +319,7 @@ public final class World implements Simulation {
       hash = ships.hash(hash, i);
       hash = passages.hash(hash, i, bodies.count);
     }
-    return free.hash(hash);
+    return shots.hash(free.hash(hash));
   }
 
   /** The read-only view. A separate object, so that it cannot be turned back into the world. */
@@ -333,6 +348,30 @@ public final class World implements Simulation {
     @Override
     public ShipState ship(int slot) {
       return ships.state(slot, ships.radius(slot, tuning));
+    }
+
+    @Override
+    public ShipStatus status(int slot) {
+      return new ShipStatus(
+          ships.hull[slot],
+          ships.shield[slot],
+          ships.energy[slot],
+          ships.fuel[slot],
+          ships.destroyed[slot],
+          ships.team[slot]);
+    }
+
+    @Override
+    public int shotCount() {
+      return shots.count;
+    }
+
+    @Override
+    public ShotState shot(int index) {
+      if (index < 0 || index >= shots.count) {
+        throw new IndexOutOfBoundsException("no shot " + index + " of " + shots.count);
+      }
+      return shots.state(index);
     }
 
     @Override

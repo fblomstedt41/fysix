@@ -170,7 +170,7 @@ Skeppsklasserna kommer ur funktionsspecifikationen. Värdena är startvärden:
 | FX_R03.05 | HUD ska visa aktuell massa och förhållandet mellan motorkraft och massa, så att spelaren ser varför skeppet känns tyngre. | Bör | W5 | Förslag | planerad |
 | FX_R03.06 | Utrustning och ammunition ska väga, så att valet av last är en avvägning mot kvickhet. | Ska | W5 | Förebild | planerad |
 | FX_R03.07 | Utrustning ska väljas före match och kunna bytas när skeppet står landat på en platta. | Ska | W5 | Förebild | planerad |
-| FX_R03.08 | Skeppet ska ha resurserna skrov (lagas på platta), sköld (laddas själv efter en paus) och energi (laddas själv, driver sköld och energivapen). | Ska | W3 | Förslag | planerad |
+| FX_R03.08 | Skeppet ska ha resurserna skrov (lagas på platta), sköld (laddas själv efter en paus) och energi (laddas själv, driver sköld och energivapen). | Ska | W3 | Förslag | pågår |
 | FX_R03.09 | En bana ska kunna ange bränsle som obegränsat, rikligt eller knappt. Med knappt bränsle ska gravitationsslungan vara det billigaste sättet att få fart. | Ska | W5 | Förslag | planerad |
 | FX_R03.10 | Plock i världen ska kunna ändra skeppets massa eller storlek tillfälligt (lättare, tyngre, mindre, större), med synlig förändring av skeppet. | Kan | W8 | Önskemål | planerad |
 | FX_R03.11 | Skeppens former ska vara polygoner i datafiler, ritade som linjegrafik. | Ska | W1 | FS-2007 | klar |
@@ -281,7 +281,7 @@ Nivå C ändrar aldrig spelets utgång. Det som för spelaren ser ut som att par
 | FX_R05.08 | En tryckvåg ska ge alla föremål den passerar en knuff utåt från centrum, i omvänd proportion till föremålets massa (kapitel 14). | Ska | W4 | Önskemål | planerad |
 | FX_R05.09 | En explosion ska kasta ut splitter i nivå B med massa, som skadar och knuffar det som träffas. | Ska | W4 | Önskemål | planerad |
 | FX_R05.10 | Minor, bränslebehållare och andra explosiva föremål ska kunna utlösas av skada och tryckvågor, så att kedjereaktioner uppstår. | Bör | W6 | Förslag | planerad |
-| FX_R05.11 | Skott ska röra sig i gravitationsfältet, så att de kröker runt kroppar och kan gå i bana tills livstiden tar slut. | Ska | W3 | Önskemål | planerad |
+| FX_R05.11 | Skott ska röra sig i gravitationsfältet, så att de kröker runt kroppar och kan gå i bana tills livstiden tar slut. | Ska | W3 | Önskemål | klar |
 | FX_R05.12 | Skepp som krockar ska studsa efter massa, och skadan ska bero på den inbördes rörelseenergin över en tröskel. | Ska | W3 | FS-2007 | planerad |
 | FX_R05.13 | Asteroider och annan lös materia ska kunna flyttas med skott, motorstråle, tryckvåg och knuff, och kunna användas som vapen eller verktyg. | Ska | W4 | Önskemål | planerad |
 | FX_R05.14 | När antalet partiklar når taket ska de äldsta partiklarna tas bort först. Föremål i nivå A och B får aldrig tas bort av prestandaskäl. | Ska | W4 | Förslag | planerad |
@@ -311,11 +311,11 @@ Skott är föremål i världen: de ärver skeppets fart, har massa, faller i gra
 <!-- KRAV-TABELL kapitel=06 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R06.01 | Skott ska födas med skeppets hastighet plus vapnets mynningsfart i nosens riktning. | Ska | W3 | Förebild | planerad |
-| FX_R06.02 | Varje vapen ska i datafil ange mynningsfart, eldhastighet, skottets massa, skada, livstid, gravitationsfaktor, energi- eller ammunitionskostnad och högsta antal levande skott. | Ska | W3 | Förslag | pågår |
-| FX_R06.03 | Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen). | Ska | W3 | Förebild | pågår |
+| FX_R06.01 | Skott ska födas med skeppets hastighet plus vapnets mynningsfart i nosens riktning. | Ska | W3 | Förebild | klar |
+| FX_R06.02 | Varje vapen ska i datafil ange mynningsfart, eldhastighet, skottets massa, skada, livstid, gravitationsfaktor, energi- eller ammunitionskostnad och högsta antal levande skott. | Ska | W3 | Förslag | klar |
+| FX_R06.03 | Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen). | Ska | W3 | Förebild | klar |
 | FX_R06.04 | Vapnen och förmågorna i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
-| FX_R06.04.01 | Kanon ska finnas: Snabba, lätta skott. Grundvapen. | Ska | W3 | FS-2007 | pågår |
+| FX_R06.04.01 | Kanon ska finnas: Snabba, lätta skott. Grundvapen. | Ska | W3 | FS-2007 | klar |
 | FX_R06.04.02 | Spridare ska finnas: Flera skott i solfjäder, kort räckvidd. | Ska | W8 | Förebild | planerad |
 | FX_R06.04.03 | Raket ska finnas: Ostyrd, tung, exploderar med liten tryckvåg. | Ska | W8 | FS-2007 | planerad |
 | FX_R06.04.04 | Målsökande missil ska finnas: Svänger mot målet med begränsad rotationsfart; faller i gravitation och kan luras runt en kropp. | Ska | W8 | FS-2007 | planerad |
@@ -327,11 +327,11 @@ Skott är föremål i världen: de ärver skeppets fart, har massa, faller i gra
 | FX_R06.04.10 | Broms ska finnas: Motorkraft mot färdriktningen utan att vända skeppet. | Ska | W3 | Förebild | planerad |
 | FX_R06.04.11 | Hopp ska finnas: Flyttar skeppet en kort sträcka i nosens riktning, lång laddtid. | Ska | W8 | FS-2007 | planerad |
 | FX_R06.04.12 | Sköldstöt ska finnas: Tömmer skölden i en liten tryckvåg runt skeppet. | Ska | W8 | Förslag | planerad |
-| FX_R06.05 | Skölden ska ta skada före skrovet och laddas om efter en paus utan skada. Påfyllnaden ska räknas med decimaler så att den fungerar vid alla tidssteg. | Ska | W3 | Fysix | planerad |
-| FX_R06.06 | Skada ska bestå av vapnets grundskada plus ett tillägg efter rörelseenergin i träffen. | Bör | W3 | FS-2007 | planerad |
+| FX_R06.05 | Skölden ska ta skada före skrovet och laddas om efter en paus utan skada. Påfyllnaden ska räknas med decimaler så att den fungerar vid alla tidssteg. | Ska | W3 | Fysix | klar |
+| FX_R06.06 | Skada ska bestå av vapnets grundskada plus ett tillägg efter rörelseenergin i träffen. | Bör | W3 | FS-2007 | klar |
 | FX_R06.07 | Ett skepp vars skrov når noll ska explodera med splitter och en tryckvåg vars styrka växer med skeppets massa. | Ska | W4 | Önskemål | planerad |
-| FX_R06.08 | Egna skott ska kunna träffa det egna skeppet efter 0,5 s. En bana ska kunna stänga av det, liksom skada mellan lagkamrater. | Bör | W3 | Förslag | planerad |
-| FX_R06.09 | Varje träff, avlossat skott och förstört skepp ska bokföras på rätt spelare. | Ska | W3 | Fysix | planerad |
+| FX_R06.08 | Egna skott ska kunna träffa det egna skeppet efter 0,5 s. En bana ska kunna stänga av det, liksom skada mellan lagkamrater. | Bör | W3 | Förslag | pågår |
+| FX_R06.09 | Varje träff, avlossat skott och förstört skepp ska bokföras på rätt spelare. | Ska | W3 | Fysix | pågår |
 | FX_R06.10 | Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad. | Ska | W6 | FS-2007 | planerad |
 | FX_R06.11 | Sköld i riktningar (fram, sidor, bak) som kan slås ut var för sig. | Kan | W8 | FS-2007 | planerad |
 | FX_R06.12 | Ett läge där alla bara har laser och en träff förstör skeppet. | Kan | W8 | FS-2007 | planerad |

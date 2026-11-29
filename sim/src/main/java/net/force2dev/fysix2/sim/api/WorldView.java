@@ -49,6 +49,30 @@ public interface WorldView {
   ShipState ship(int slot);
 
   /**
+   * What the ship of a player slot has left: hull, shield, energy, fuel, whether it is destroyed,
+   * and its team (FX_R03.08).
+   *
+   * @param slot 0 to {@link #shipCount()} - 1
+   * @return the ship's resources
+   */
+  ShipStatus status(int slot);
+
+  /**
+   * The number of shots in flight.
+   *
+   * @return 0 to {@link SimConstants#MAX_SHOTS}
+   */
+  int shotCount();
+
+  /**
+   * A shot in flight. The order of the shots may change from one step to the next.
+   *
+   * @param index 0 to {@link #shotCount()} - 1
+   * @return the shot's current state
+   */
+  ShotState shot(int index);
+
+  /**
    * Number of planets and moons.
    *
    * @return the number of bodies

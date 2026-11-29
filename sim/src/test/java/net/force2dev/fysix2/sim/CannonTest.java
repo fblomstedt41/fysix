@@ -1,0 +1,418 @@
+package net.force2dev.fysix2.sim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipStatus;
+import net.force2dev.fysix2.sim.api.ShotState;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** The cannon, its shots, and the damage they do (W3). */
+class CannonTest {
+
+  private static final PlayerInput FIRE =
+      new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN);
+  private static final PlayerInput IDLE = PlayerInput.NONE;
+
+  /** A shooter at (10 000, 10 000) pointing right, and a target a given distance to its right. */
+  private static LevelDef range(double distance) {
+    return TestWorlds.level(100_000, 100_000)
+        .spawn(10_000, 10_000, 0)
+        .spawn(10_000 + distance, 10_000, 180)
+        .build();
+  }
+
+  private static MatchSetup setup(LevelDef level, RuleSet rules, WeaponDef weapon, int... teams) {
+    ShipDef ship = shipWith(weapon.id());
+    List<Pilot> pilots = new ArrayList<>();
+    for (int i = 0; i < level.spawns().size(); i++) {
+      pilots.add(new Pilot(ship, teams.length > i ? teams[i] : i, 3));
+    }
+    return new MatchSetup(level, TestWorlds.tuning(), rules, List.of(weapon), pilots, 0L);
+  }
+
+  private static ShipDef shipWith(String weapon) {
+    ShipDef f = TestWorlds.fighter();
+    return new ShipDef(
+        f.formatVersion(),
+        f.id(),
+        f.shape(),
+        f.radius(),
+        f.mass(),
+        f.engineForce(),
+        f.turnRate(),
+        f.hull(),
+        f.shield(),
+        f.shieldDelay(),
+        f.shieldRate(),
+        f.energy(),
+        f.energyRate(),
+        f.fuel(),
+        f.fuelMass(),
+        List.of(weapon));
+  }
+
+  private static WeaponDef weapon(double muzzleSpeed, double life, double gravityFactor) {
+    WeaponDef c = TestWorlds.cannon();
+    return new WeaponDef(
+        FormatVersion.WEAPON,
+        "test",
+        muzzleSpeed,
+        c.fireRate(),
+        c.shotMass(),
+        c.shotRadius(),
+        c.damage(),
+        c.impactDamage(),
+        life,
+        gravityFactor,
+        c.energyCost(),
+        0,
+        c.maxLive());
+  }
+
+  private static Simulation duel(double distance) {
+    return Simulations.create(setup(range(distance), TestWorlds.modern(), TestWorlds.cannon()));
+  }
+
+  private static <T extends SimEvent> List<T> only(List<SimEvent> events, Class<T> type) {
+    List<T> found = new ArrayList<>();
+    for (SimEvent event : events) {
+      if (type.isInstance(event)) {
+        found.add(type.cast(event));
+      }
+    }
+    return found;
+  }
+
+  @Test
+  @Krav({"FX_R06.01", "FX_R06.04.01"})
+  void aShotLeavesWithTheShipsVelocityPlusTheMuzzleSpeedAlongTheNose() {
+    Simulation sim = duel(5000);
+    // Half a second of thrust to the right: 100 e/s. Then point up and wait until the nose is
+    // there.
+    TestWorlds.runAll(sim, 60, List.of(TestWorlds.thrust(), IDLE));
+    PlayerInput up = new PlayerInput(0f, 0f, 0, (float) (Math.PI / 2));
+    TestWorlds.runAll(sim, 120, List.of(up, IDLE));
+    assertEquals(Math.PI / 2, sim.view().ship(0).heading(), 1e-6);
+    List<SimEvent> events =
+        TestWorlds.runAll(
+            sim,
+            1,
+            List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, (float) (Math.PI / 2)), IDLE));
+    assertEquals(1, only(events, SimEvent.Fired.class).size());
+    assertEquals(0, only(events, SimEvent.Fired.class).get(0).slot());
+    assertEquals("cannon", only(events, SimEvent.Fired.class).get(0).weaponId());
+    ShotState shot = sim.view().shot(0);
+    // The aim is given in single precision, so the nose is up to a ten-millionth of a radian off.
+    assertEquals(100.0, shot.velocityX(), 1e-3, "the ship's motion is kept");
+    assertEquals(600.0, shot.velocityY(), 1e-3, "plus the muzzle speed along the nose");
+    assertEquals(0, shot.owner());
+  }
+
+  @Test
+  @Krav("FX_R05.11")
+  void shotsFallInGravityAndCanCircleABodyUntilTheirLifeIsOver() {
+    // A body that pulls 60 e/s² at 1500 e from its centre: a shot at 300 e/s there goes around it.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .body("planet", 50_000, 50_000, 500, 540, 20_000)
+            .spawn(50_000, 51_500, 0)
+            .spawn(10_000, 10_000, 0)
+            .build();
+    WeaponDef orbiting = weapon(300, 3, 1);
+    Simulation sim = Simulations.create(setup(level, TestWorlds.modern(), orbiting));
+    TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE));
+    assertEquals(1, sim.view().shotCount());
+    double nearest = Double.MAX_VALUE;
+    double farthest = 0;
+    for (int t = 0; t < 120 * 3 - 2; t++) {
+      TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE));
+      ShotState shot = sim.view().shot(0);
+      double r = Math.hypot(shot.x() - 50_000, shot.y() - 50_000);
+      nearest = Math.min(nearest, r);
+      farthest = Math.max(farthest, r);
+    }
+    assertTrue(nearest > 1500 * 0.97 && farthest < 1500 * 1.03, nearest + " to " + farthest);
+    ShotState last = sim.view().shot(0);
+    assertTrue(last.velocityY() < -50, "it has turned around the body: " + last);
+    TestWorlds.runAll(sim, 3, List.of(IDLE, IDLE));
+    assertEquals(0, sim.view().shotCount(), "gone when its three seconds are over");
+    // Without gravity the same shot goes straight.
+    Simulation straight = Simulations.create(setup(level, TestWorlds.modern(), weapon(300, 3, 0)));
+    TestWorlds.runAll(straight, 1, List.of(FIRE, IDLE));
+    ShotState first = straight.view().shot(0);
+    TestWorlds.runAll(straight, 119, List.of(IDLE, IDLE));
+    assertEquals(first.velocityX(), straight.view().shot(0).velocityX(), 0.0);
+    assertEquals(first.velocityY(), straight.view().shot(0).velocityY(), 0.0);
+  }
+
+  @Test
+  @Krav({"FX_R06.03", "FX_R06.02", "FX_R06.04.01"})
+  void theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir() {
+    Simulation sim = duel(50_000);
+    List<SimEvent> events = new ArrayList<>();
+    int most = 0;
+    for (int t = 0; t < 120 * 3; t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+      most = Math.max(most, sim.view().shotCount());
+    }
+    List<SimEvent.Fired> fired = only(events, SimEvent.Fired.class);
+    assertEquals(12, most, "at most twelve in the air, and twelve are reached");
+    // Six a second for two seconds; then the twelfth is in the air and no more leave until the
+    // first one's three seconds are over.
+    assertEquals(20, fired.get(1).tick() - fired.get(0).tick(), "a sixth of a second apart");
+    assertEquals(12, fired.size(), "no thirteenth before the first one's three seconds are over");
+  }
+
+  @Test
+  @Krav({"FX_R03.08", "FX_R06.02"})
+  void everyShotCostsEnergyAndTheEnergyRechargesItself() {
+    Simulation sim = duel(50_000);
+    TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE));
+    // 100 to start, 4 for the shot, and a 120th of 20 back in the same step.
+    assertEquals(100 - 4 + 20.0 / 120, sim.view().status(0).energy(), 1e-9);
+    TestWorlds.runAll(sim, 120, List.of(IDLE, IDLE));
+    assertEquals(100.0, sim.view().status(0).energy(), 1e-9, "full again, and no more than full");
+    // A weapon that costs more than the ship has does not fire.
+    WeaponDef greedy =
+        new WeaponDef(FormatVersion.WEAPON, "greedy", 600, 6, 0.05, 1.5, 10, 0, 3, 1, 101, 0, 12);
+    Simulation broke = Simulations.create(setup(range(50_000), TestWorlds.modern(), greedy));
+    assertEquals(
+        List.of(), only(TestWorlds.runAll(broke, 120, List.of(FIRE, IDLE)), SimEvent.Fired.class));
+  }
+
+  @Test
+  @Krav({"FX_R06.05", "FX_R06.06", "FX_R03.08"})
+  void theShieldTakesTheDamageFirstAndRechargesAfterAPause() {
+    Simulation sim = duel(300);
+    List<SimEvent> events = new ArrayList<>();
+    // One shot: 300 e at 600 e/s, so it arrives after about half a second.
+    events.addAll(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+    events.addAll(TestWorlds.runAll(sim, 70, List.of(IDLE, IDLE)));
+    List<SimEvent.Damaged> hits = only(events, SimEvent.Damaged.class);
+    assertEquals(1, hits.size());
+    SimEvent.Damaged hit = hits.get(0);
+    // The cannon's 10, and 0.0005 per unit of kinetic energy: half of 0.05 times 600² is 9000.
+    assertEquals(10 + 0.0005 * 9000, hit.shieldLoss(), 1e-6);
+    assertEquals(0.0, hit.hullLoss());
+    assertEquals(1, hit.slot());
+    assertEquals(0, hit.by());
+    assertEquals(50 - 14.5, sim.view().status(1).shield(), 1e-6);
+    // Fire for a second more: the shield is gone and the hull takes what the shield cannot.
+    for (int t = 0; t < 120; t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+    }
+    events.addAll(TestWorlds.runAll(sim, 120, List.of(IDLE, IDLE)));
+    hits = only(events, SimEvent.Damaged.class);
+    assertEquals(7, hits.size());
+    boolean shieldGone = false;
+    for (SimEvent.Damaged h : hits) {
+      if (h.hullLoss() > 0) {
+        shieldGone = true;
+      } else {
+        assertFalse(shieldGone, "once the hull is hurt the shield takes nothing: " + h);
+      }
+    }
+    assertTrue(shieldGone);
+    ShipStatus hurt = sim.view().status(1);
+    assertTrue(hurt.hull() < 100);
+    assertEquals(0.0, hurt.shield());
+    // Three seconds without damage, then 10 points a second, counted in decimals.
+    long lastHit = hits.get(hits.size() - 1).tick();
+    runUntil(sim, lastHit + 350);
+    assertEquals(0.0, sim.view().status(1).shield(), "nothing before three seconds");
+    runUntil(sim, lastHit + 400);
+    double started = sim.view().status(1).shield();
+    assertTrue(started > 0, "recharging after three seconds");
+    TestWorlds.runAll(sim, 120, List.of(IDLE, IDLE));
+    assertEquals(10.0, sim.view().status(1).shield() - started, 1e-6, "10 points in a second");
+    assertEquals(hurt.hull(), sim.view().status(1).hull(), "the hull does not mend itself");
+  }
+
+  private static void runUntil(Simulation sim, long tick) {
+    while (sim.tick() < tick) {
+      TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE));
+    }
+  }
+
+  @Test
+  @Krav("FX_R06.06")
+  void aFasterHitDoesMoreDamage() {
+    // The same shot against a target coming toward it at 200 e/s: 800 e/s relative.
+    Simulation sim = duel(2000);
+    List<SimEvent> events = new ArrayList<>();
+    events.addAll(TestWorlds.runAll(sim, 120, List.of(IDLE, TestWorlds.thrust())));
+    double closing = -sim.view().ship(1).velocityX();
+    assertEquals(200.0, closing, 1e-6);
+    events.addAll(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+    for (int t = 0; t < 600 && only(events, SimEvent.Damaged.class).isEmpty(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE)));
+    }
+    SimEvent.Damaged hit = only(events, SimEvent.Damaged.class).get(0);
+    assertEquals(10 + 0.0005 * 0.5 * 0.05 * 800 * 800, hit.shieldLoss(), 1e-6);
+  }
+
+  @Test
+  @Krav({"FX_R06.09", "FX_R06.05"})
+  void hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer() {
+    Simulation sim = duel(300);
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 6 && !sim.view().status(1).destroyed(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+    }
+    List<SimEvent.Destroyed> destroyed = only(events, SimEvent.Destroyed.class);
+    assertEquals(1, destroyed.size());
+    assertEquals(1, destroyed.get(0).slot());
+    assertEquals(0, destroyed.get(0).by());
+    assertEquals(SimEvent.DamageCause.SHOT, destroyed.get(0).cause());
+    assertTrue(only(events, SimEvent.Fired.class).stream().allMatch(f -> f.slot() == 0));
+    List<SimEvent.Damaged> hits = only(events, SimEvent.Damaged.class);
+    assertTrue(hits.stream().allMatch(h -> h.slot() == 1 && h.by() == 0));
+    double total = hits.stream().mapToDouble(h -> h.shieldLoss() + h.hullLoss()).sum();
+    assertEquals(150.0, total, 1e-6, "shield and hull, and not a point more");
+    ShipStatus status = sim.view().status(1);
+    assertEquals(0.0, status.hull());
+    assertTrue(status.destroyed());
+    // A destroyed ship is out of play: it is not hit and does not move.
+    double x = sim.view().ship(1).x();
+    List<SimEvent> after = TestWorlds.runAll(sim, 120, List.of(FIRE, TestWorlds.thrust()));
+    assertEquals(List.of(), only(after, SimEvent.Damaged.class));
+    assertEquals(x, sim.view().ship(1).x());
+  }
+
+  @Test
+  @Krav("FX_R06.08")
+  void aShipsOwnShotsCanHitItAfterHalfASecondUnlessTheRulesSayNo() {
+    // A shot without muzzle speed stays with the ship that fired it.
+    WeaponDef dud = weapon(0, 3, 1);
+    LevelDef level = range(5000);
+    Simulation sim = Simulations.create(setup(level, TestWorlds.modern(), dud));
+    List<SimEvent> events = new ArrayList<>(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+    events.addAll(TestWorlds.runAll(sim, 120, List.of(IDLE, IDLE)));
+    List<SimEvent.Damaged> hits = only(events, SimEvent.Damaged.class);
+    assertEquals(1, hits.size());
+    assertEquals(0, hits.get(0).slot());
+    assertEquals(0, hits.get(0).by());
+    // Fired in step 0, it moves from step 1; it is half a second old after 60 steps of flight.
+    assertEquals(61, hits.get(0).tick());
+    RuleSet noSelfHit = withSelfHitAndFriendlyFire(false, false);
+    Simulation safe = Simulations.create(setup(level, noSelfHit, dud));
+    List<SimEvent> none = new ArrayList<>(TestWorlds.runAll(safe, 1, List.of(FIRE, IDLE)));
+    none.addAll(TestWorlds.runAll(safe, 120, List.of(IDLE, IDLE)));
+    assertEquals(List.of(), only(none, SimEvent.Damaged.class));
+  }
+
+  @Test
+  @Krav("FX_R06.08")
+  void shotsHurtATeammateOnlyWhenTheRulesAllowIt() {
+    LevelDef level = range(300);
+    WeaponDef cannon = TestWorlds.cannon();
+    Simulation friends = Simulations.create(setup(level, TestWorlds.modern(), cannon, 0, 0));
+    List<SimEvent> events = new ArrayList<>(TestWorlds.runAll(friends, 1, List.of(FIRE, IDLE)));
+    events.addAll(TestWorlds.runAll(friends, 120, List.of(IDLE, IDLE)));
+    assertEquals(List.of(), only(events, SimEvent.Damaged.class), "the shot passes the teammate");
+    Simulation rough =
+        Simulations.create(setup(level, withSelfHitAndFriendlyFire(true, true), cannon, 0, 0));
+    List<SimEvent> hurt = new ArrayList<>(TestWorlds.runAll(rough, 1, List.of(FIRE, IDLE)));
+    hurt.addAll(TestWorlds.runAll(rough, 120, List.of(IDLE, IDLE)));
+    assertEquals(1, only(hurt, SimEvent.Damaged.class).size());
+  }
+
+  private static RuleSet withSelfHitAndFriendlyFire(boolean selfHit, boolean friendlyFire) {
+    RuleSet m = TestWorlds.modern();
+    return new RuleSet(
+        m.formatVersion(),
+        "test",
+        "Test",
+        List.of(),
+        m.lives(),
+        m.timeLimit(),
+        m.weapons(),
+        m.damageFactor(),
+        m.gravityFactor(),
+        m.fuel(),
+        m.deadlyWalls(),
+        m.slingBonus(),
+        m.softCap(),
+        m.predictedPath(),
+        m.autoZoom(),
+        m.gameSpeed(),
+        selfHit,
+        friendlyFire);
+  }
+
+  @Test
+  void aShotEndsAtTheFirstWallOrBodyItMeetsEvenAThinOne() {
+    // A wall 1 e thick between the ships: a shot covers 5 e a step and must not pass it.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .wall("thin", 10_150, 9_000, 10_151, 9_000, 10_151, 11_000, 10_150, 11_000)
+            .body("moon", 10_000, 10_600, 100, 10, 300)
+            .spawn(10_000, 10_000, 0)
+            .spawn(10_300, 10_000, 180)
+            .build();
+    Simulation sim = Simulations.create(setup(level, TestWorlds.modern(), TestWorlds.cannon()));
+    List<SimEvent> events = new ArrayList<>(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+    events.addAll(TestWorlds.runAll(sim, 60, List.of(IDLE, IDLE)));
+    assertEquals(0, sim.view().shotCount());
+    assertEquals(List.of(), only(events, SimEvent.Damaged.class));
+    // Fired straight up, the next shot ends on the moon above.
+    PlayerInput up = new PlayerInput(0f, 0f, 0, (float) (Math.PI / 2));
+    TestWorlds.runAll(sim, 120, List.of(up, IDLE));
+    TestWorlds.runAll(
+        sim,
+        1,
+        List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, (float) (Math.PI / 2)), IDLE));
+    assertEquals(1, sim.view().shotCount());
+    TestWorlds.runAll(sim, 120, List.of(up, IDLE));
+    assertEquals(0, sim.view().shotCount(), "ended on the moon long before its life was over");
+  }
+
+  @Test
+  @Krav("FX_R09.10")
+  void withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons() {
+    RuleSet m = TestWorlds.modern();
+    RuleSet unarmed =
+        new RuleSet(
+            m.formatVersion(),
+            "unarmed",
+            "Unarmed",
+            List.of(),
+            3,
+            0,
+            false,
+            1,
+            1,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            1,
+            true,
+            false);
+    Simulation sim = Simulations.create(setup(range(300), unarmed, TestWorlds.cannon()));
+    assertEquals(
+        List.of(), only(TestWorlds.runAll(sim, 120, List.of(FIRE, FIRE)), SimEvent.Fired.class));
+    Simulation lab = Simulations.create(range(300), TestWorlds.tuning(), 2);
+    assertEquals(
+        List.of(), only(TestWorlds.runAll(lab, 120, List.of(FIRE, FIRE)), SimEvent.Fired.class));
+    assertEquals(new ShipStatus(0, 0, 0, 0, false, 1), lab.view().status(1));
+  }
+}

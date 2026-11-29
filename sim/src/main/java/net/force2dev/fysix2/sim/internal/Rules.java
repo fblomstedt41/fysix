@@ -20,21 +20,40 @@ final class Rules {
   /** Whether bodies give their slingshot bonus. */
   final boolean slingBonus;
 
-  private Rules(double gravityFactor, LevelDef level, boolean softCap, boolean slingBonus) {
-    this.gravityFactor = gravityFactor;
+  /** Whether weapons can be fired. */
+  final boolean weapons;
+
+  /** Everything that hurts a ship hurts it by this much. */
+  final double damageFactor;
+
+  /** Whether a ship's own shots can hit it, after the delay of the tuning values. */
+  final boolean selfHit;
+
+  /** Whether shots hurt ships of the same team. */
+  final boolean friendlyFire;
+
+  private Rules(RuleSet set, LevelDef level) {
+    this.gravityFactor = set == null ? 1.0 : set.gravityFactor();
     this.uniformX = level.uniformGravity().x();
     this.uniformY = level.uniformGravity().y();
-    this.softCap = softCap;
-    this.slingBonus = slingBonus;
+    this.softCap = set == null || set.softCap();
+    this.slingBonus = set == null || set.slingBonus();
+    this.weapons = set != null && set.weapons();
+    this.damageFactor = set == null ? 0 : set.damageFactor();
+    this.selfHit = set != null && set.selfHit();
+    this.friendlyFire = set != null && set.friendlyFire();
   }
 
-  /** The rules of the flight lab: everything as the level and the tuning values say. */
+  /**
+   * The rules of the flight lab: gravity, the soft cap and the slingshot bonus as the level and the
+   * tuning values say; no weapons and no damage.
+   */
   static Rules lab(LevelDef level) {
-    return new Rules(1.0, level, true, true);
+    return new Rules(null, level);
   }
 
   /** The rules of a match. */
   static Rules of(RuleSet set, LevelDef level) {
-    return new Rules(set.gravityFactor(), level, set.softCap(), set.slingBonus());
+    return new Rules(set, level);
   }
 }

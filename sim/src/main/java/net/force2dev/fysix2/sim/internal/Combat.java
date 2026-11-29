@@ -1,0 +1,288 @@
+package net.force2dev.fysix2.sim.internal;
+
+import java.util.List;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.SimEvent;
+
+/**
+ * Weapons and damage: firing, the flight of shots and what they hit, the shield and hull that take
+ * the damage, and the energy and shield that recharge (FX_R06.01–06.09, FX_R03.08).
+ */
+final class Combat {
+
+  private static final double DT = SimConstants.TICK_SECONDS;
+
+  private final Ships ships;
+  private final Shots shots;
+  private final Walls walls;
+  private final Bodies bodies;
+  private final FreeBodies free;
+  private final Gravity gravity;
+  private final Rules rules;
+  private final Tuning tuning;
+  private final List<WeaponDef> weapons;
+  private final double[] pull = new double[2];
+  private final double[] velocity = new double[2];
+  private final int[] nearby;
+
+  /** Where each ship was at the start of the step, for hits against a ship that moved. */
+  private final double[] startX;
+
+  private final double[] startY;
+
+  Combat(
+      Ships ships,
+      Shots shots,
+      Walls walls,
+      Bodies bodies,
+      FreeBodies free,
+      Gravity gravity,
+      Rules rules,
+      Tuning tuning,
+      List<WeaponDef> weapons) {
+    this.ships = ships;
+    this.shots = shots;
+    this.walls = walls;
+    this.bodies = bodies;
+    this.free = free;
+    this.gravity = gravity;
+    this.rules = rules;
+    this.tuning = tuning;
+    this.weapons = weapons;
+    this.nearby = new int[walls.edgeCount];
+    this.startX = new double[ships.count];
+    this.startY = new double[ships.count];
+  }
+
+  /** Notes where the ships are before they move. */
+  void rememberStart() {
+    for (int i = 0; i < ships.count; i++) {
+      startX[i] = ships.x[i];
+      startY[i] = ships.y[i];
+    }
+  }
+
+  private WeaponDef primary(ShipDef ship) {
+    if (ship.weapons().isEmpty()) {
+      return null;
+    }
+    String id = ship.weapons().get(0);
+    for (WeaponDef weapon : weapons) {
+      if (weapon.id().equals(id)) {
+        return weapon;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Fires the primary weapon of every ship whose button is held and whose weapon is ready. A shot
+   * leaves from the ship's centre with the ship's velocity plus the muzzle speed along the nose
+   * (FX_R06.01), and moves from the next step on.
+   */
+  void fire(List<PlayerInput> inputs, long now, List<SimEvent> out) {
+    for (int i = 0; i < ships.count; i++) {
+      ShipDef ship = ships.classes[i];
+      if (ship == null || ships.destroyed[i]) {
+        continue;
+      }
+      ships.cooldown[i] = StrictMath.max(0, ships.cooldown[i] - 1);
+      WeaponDef weapon = primary(ship);
+      if (!rules.weapons
+          || weapon == null
+          || !inputs.get(i).isHeld(PlayerInput.BUTTON_FIRE)
+          || ships.cooldown[i] > 0
+          || ships.energy[i] < weapon.energyCost()
+          || shots.full()
+          || shots.live(i, weapon) >= weapon.maxLive()) {
+        continue;
+      }
+      double cos = StrictMath.cos(ships.heading[i]);
+      double sin = StrictMath.sin(ships.heading[i]);
+      shots.add(
+          ships.x[i],
+          ships.y[i],
+          ships.vx[i] + cos * weapon.muzzleSpeed(),
+          ships.vy[i] + sin * weapon.muzzleSpeed(),
+          i,
+          weapon);
+      ships.energy[i] -= weapon.energyCost();
+      ships.cooldown[i] += SimConstants.TICKS_PER_SECOND / weapon.fireRate();
+      out.add(new SimEvent.Fired(now, i, weapon.id(), ships.x[i], ships.y[i]));
+    }
+  }
+
+  /**
+   * Moves every shot one step under gravity (FX_R05.11) and ends it where it first meets a wall, a
+   * body, a loose object or a ship it can hurt, or when its life is over.
+   */
+  void moveShots(long now, List<SimEvent> out) {
+    for (int s = shots.count - 1; s >= 0; s--) {
+      WeaponDef weapon = shots.weapon[s];
+      gravity.at(shots.x[s], shots.y[s], pull);
+      velocity[0] = shots.vx[s] + pull[0] * weapon.gravityFactor() * DT;
+      velocity[1] = shots.vy[s] + pull[1] * weapon.gravityFactor() * DT;
+      SpeedLimits.cap(velocity, tuning);
+      shots.vx[s] = velocity[0];
+      shots.vy[s] = velocity[1];
+      double dx = velocity[0] * DT;
+      double dy = velocity[1] * DT;
+      double px = shots.x[s];
+      double py = shots.y[s];
+      double first = Double.POSITIVE_INFINITY;
+      int target = -1;
+      int n =
+          walls.query(
+              StrictMath.min(px, px + dx),
+              StrictMath.min(py, py + dy),
+              StrictMath.max(px, px + dx),
+              StrictMath.max(py, py + dy),
+              nearby);
+      for (int k = 0; k < n; k++) {
+        int e = nearby[k];
+        first =
+            StrictMath.min(
+                first,
+                Geometry.pathCrossesSegment(
+                    px, py, dx, dy, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e]));
+      }
+      double radius = weapon.shotRadius();
+      for (int b = 0; b < bodies.count; b++) {
+        // Measured against the body's own motion in the step.
+        double rx = px - bodies.x[b];
+        double ry = py - bodies.y[b];
+        double t =
+            Geometry.pathReachesCircle(
+                rx,
+                ry,
+                dx - (bodies.nextX[b] - bodies.x[b]),
+                dy - (bodies.nextY[b] - bodies.y[b]),
+                bodies.defs[b].radius() + radius);
+        first = StrictMath.min(first, t);
+      }
+      for (int f = 0; f < free.count; f++) {
+        double t =
+            Geometry.pathReachesCircle(
+                px - free.x[f], py - free.y[f], dx, dy, free.defs[f].radius() + radius);
+        first = StrictMath.min(first, t);
+      }
+      for (int i = 0; i < ships.count; i++) {
+        if (!canHit(s, i)) {
+          continue;
+        }
+        double t =
+            Geometry.pathReachesCircle(
+                px - startX[i],
+                py - startY[i],
+                dx - (ships.x[i] - startX[i]),
+                dy - (ships.y[i] - startY[i]),
+                ships.radius(i, tuning) + radius);
+        if (t < first) {
+          first = t;
+          target = i;
+        }
+      }
+      if (first <= 1) {
+        double hitX = px + dx * first;
+        double hitY = py + dy * first;
+        if (target >= 0) {
+          hit(s, target, now, hitX, hitY, out);
+        }
+        shots.remove(s);
+        continue;
+      }
+      shots.x[s] = px + dx;
+      shots.y[s] = py + dy;
+      shots.age[s]++;
+      if (shots.age[s] >= weapon.life() * SimConstants.TICKS_PER_SECOND) {
+        shots.remove(s);
+      }
+    }
+  }
+
+  /**
+   * Tells whether a shot can hurt a ship: not one that is destroyed or made of the tuning values;
+   * its own only after the delay and when the rules allow it (FX_R06.08); a teammate only when the
+   * rules allow it.
+   */
+  private boolean canHit(int s, int i) {
+    if (ships.classes[i] == null || ships.destroyed[i]) {
+      return false;
+    }
+    int from = shots.owner[s];
+    if (from == i) {
+      return rules.selfHit && shots.age[s] >= tuning.selfHitDelay * SimConstants.TICKS_PER_SECOND;
+    }
+    return rules.friendlyFire || ships.team[from] != ships.team[i];
+  }
+
+  /**
+   * A shot hits a ship: the weapon's damage plus a share for the kinetic energy of the hit,
+   * measured against the ship's own motion (FX_R06.06).
+   */
+  private void hit(int s, int i, long now, double x, double y, List<SimEvent> out) {
+    WeaponDef weapon = shots.weapon[s];
+    double rvx = shots.vx[s] - ships.vx[i];
+    double rvy = shots.vy[s] - ships.vy[i];
+    double energy = 0.5 * weapon.shotMass() * (rvx * rvx + rvy * rvy);
+    double damage = weapon.damage() + weapon.impactDamage() * energy;
+    hurt(i, shots.owner[s], SimEvent.DamageCause.SHOT, damage, x, y, now, out);
+  }
+
+  /**
+   * Hurts a ship: the shield takes the damage first and the hull what is left (FX_R06.05). When the
+   * hull runs out the ship is destroyed.
+   */
+  void hurt(
+      int i,
+      int by,
+      SimEvent.DamageCause cause,
+      double damage,
+      double x,
+      double y,
+      long now,
+      List<SimEvent> out) {
+    double amount = damage * rules.damageFactor;
+    if (ships.classes[i] == null || ships.destroyed[i] || !(amount > 0)) {
+      return;
+    }
+    double shieldLoss = StrictMath.min(ships.shield[i], amount);
+    double hullLoss = StrictMath.min(ships.hull[i], amount - shieldLoss);
+    ships.shield[i] -= shieldLoss;
+    ships.hull[i] -= hullLoss;
+    ships.sinceHurt[i] = 0;
+    out.add(new SimEvent.Damaged(now, i, by, cause, shieldLoss, hullLoss, x, y));
+    if (ships.hull[i] <= 0) {
+      ships.hull[i] = 0;
+      ships.destroyed[i] = true;
+      ships.landedOn[i] = Ships.NOT_LANDED;
+      out.add(new SimEvent.Destroyed(now, i, by, cause, ships.x[i], ships.y[i]));
+    }
+  }
+
+  /**
+   * Recharges energy, and after a pause without damage the shield, which draws on the energy. The
+   * amounts are counted with decimals, so they work at any step length (FX_R06.05).
+   */
+  void recharge() {
+    for (int i = 0; i < ships.count; i++) {
+      ShipDef ship = ships.classes[i];
+      if (ship == null || ships.destroyed[i]) {
+        continue;
+      }
+      ships.energy[i] = StrictMath.min(ship.energy(), ships.energy[i] + ship.energyRate() * DT);
+      ships.sinceHurt[i] += DT;
+      if (ships.sinceHurt[i] >= ship.shieldDelay() && ships.shield[i] < ship.shield()) {
+        double add =
+            StrictMath.min(
+                ship.shieldRate() * DT,
+                StrictMath.min(ship.shield() - ships.shield[i], ships.energy[i]));
+        ships.shield[i] += add;
+        ships.energy[i] -= add;
+      }
+    }
+  }
+}

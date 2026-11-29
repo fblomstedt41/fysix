@@ -49,6 +49,7 @@ public final class TestWorlds {
     values.put("landing.maxSpeed", 60.0);
     values.put("landing.maxTilt", 20.0);
     values.put("landing.maxSlide", 20.0);
+    values.put("weapon.selfHitDelay", 0.5);
     return new TuningSet(1, values);
   }
 

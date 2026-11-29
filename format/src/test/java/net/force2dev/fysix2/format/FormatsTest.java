@@ -342,6 +342,22 @@ class FormatsTest {
   }
 
   @Test
+  @Krav({"FX_R18.07", "FX_R01.07"})
+  void aTuningFileFromWaveTwoGetsTheValuesOfWaveThree() throws IOException {
+    TuningSet old;
+    try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v2/tuning.json")) {
+      assertNotNull(in, "the version 2 tuning fixture is missing");
+      old = Formats.readTuning(in, "data/v2/tuning.json");
+    }
+    assertEquals(FormatVersion.TUNING, old.formatVersion());
+    assertEquals(0.5, old.value("weapon.selfHitDelay"));
+    assertEquals(450.0, old.value("speed.softCap"));
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {
+      assertEquals(Formats.readTuning(in, "tuning.json").values().keySet(), old.values().keySet());
+    }
+  }
+
+  @Test
   @Krav({"FX_R06.02", "FX_R06.03", "FX_R06.04.01"})
   void theCannonIsAWeaponFileWithEveryValueAWeaponHas() throws IOException {
     WeaponDef cannon;
@@ -537,7 +553,7 @@ class FormatsTest {
       assertNotNull(in, "the version 1 tuning fixture is missing");
       old = Formats.readTuning(in, "data/v1/tuning.json");
     }
-    assertEquals(2, old.formatVersion());
+    assertEquals(FormatVersion.TUNING, old.formatVersion());
     // What the old file had is kept; what it lacked has the values of the migration.
     assertEquals(200.0, old.value("ship.thrustAccel"));
     assertEquals(1.0, old.value("camera.zoom"));
@@ -549,7 +565,7 @@ class FormatsTest {
     // be tuned later; the migration's values are the ones shipped when wave W2 closed.
     try (InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {
       TuningSet shipped = Formats.readTuning(in, "tuning.json");
-      assertEquals(2, shipped.formatVersion());
+      assertEquals(FormatVersion.TUNING, shipped.formatVersion());
       assertEquals(shipped.values().keySet(), old.values().keySet());
       // What the old file had is kept as it was there, whatever the shipped file says today.
       assertEquals(6.0, old.value("ship.radius"));

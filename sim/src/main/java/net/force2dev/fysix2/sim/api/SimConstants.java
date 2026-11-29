@@ -12,5 +12,8 @@ public final class SimConstants {
   /** The most loose objects a world holds; a command to add one more is refused. */
   public static final int MAX_FREE_BODIES = 400;
 
+  /** The most shots a world holds; a weapon does not fire while it is full. */
+  public static final int MAX_SHOTS = 1024;
+
   private SimConstants() {}
 }

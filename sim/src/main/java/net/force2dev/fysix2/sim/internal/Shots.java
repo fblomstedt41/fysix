@@ -1,0 +1,90 @@
+package net.force2dev.fysix2.sim.internal;
+
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.ShotState;
+import net.force2dev.fysix2.sim.api.SimConstants;
+
+/**
+ * The shots in flight. A shot that ends is replaced by the last one, so the order changes, but the
+ * same way every time.
+ */
+final class Shots {
+
+  final double[] x = new double[SimConstants.MAX_SHOTS];
+  final double[] y = new double[SimConstants.MAX_SHOTS];
+  final double[] vx = new double[SimConstants.MAX_SHOTS];
+  final double[] vy = new double[SimConstants.MAX_SHOTS];
+
+  /** Steps each shot has flown; counted in whole steps so that a limit in seconds is exact. */
+  final int[] age = new int[SimConstants.MAX_SHOTS];
+
+  final int[] owner = new int[SimConstants.MAX_SHOTS];
+  final WeaponDef[] weapon = new WeaponDef[SimConstants.MAX_SHOTS];
+  int count;
+
+  boolean full() {
+    return count == SimConstants.MAX_SHOTS;
+  }
+
+  void add(double px, double py, double pvx, double pvy, int from, WeaponDef def) {
+    x[count] = px;
+    y[count] = py;
+    vx[count] = pvx;
+    vy[count] = pvy;
+    age[count] = 0;
+    owner[count] = from;
+    weapon[count] = def;
+    count++;
+  }
+
+  void remove(int i) {
+    count--;
+    x[i] = x[count];
+    y[i] = y[count];
+    vx[i] = vx[count];
+    vy[i] = vy[count];
+    age[i] = age[count];
+    owner[i] = owner[count];
+    weapon[i] = weapon[count];
+    weapon[count] = null;
+  }
+
+  /** How many shots of a weapon a ship has in the air (FX_R06.03). */
+  int live(int from, WeaponDef def) {
+    int n = 0;
+    for (int i = 0; i < count; i++) {
+      if (owner[i] == from && weapon[i].id().equals(def.id())) {
+        n++;
+      }
+    }
+    return n;
+  }
+
+  ShotState state(int i) {
+    return new ShotState(
+        x[i],
+        y[i],
+        vx[i],
+        vy[i],
+        weapon[i].shotRadius(),
+        owner[i],
+        weapon[i].id(),
+        age[i] * SimConstants.TICK_SECONDS);
+  }
+
+  long hash(long hash) {
+    long h = StateHash.mix(hash, count);
+    for (int i = 0; i < count; i++) {
+      h = StateHash.mix(h, Double.doubleToLongBits(x[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(y[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(vx[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(vy[i]));
+      h = StateHash.mix(h, age[i]);
+      h = StateHash.mix(h, owner[i]);
+      for (int c = 0; c < weapon[i].id().length(); c++) {
+        h = StateHash.mix(h, weapon[i].id().charAt(c));
+      }
+    }
+    return h;
+  }
+}

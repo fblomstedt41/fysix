@@ -215,7 +215,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R03.09
     text: "En bana ska kunna ange bränsle som obegränsat, rikligt eller knappt. Med knappt bränsle ska gravitationsslungan vara det billigaste sättet att få fart."
     prio: Ska
@@ -521,7 +521,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R05.12
     text: "Skepp som krockar ska studsa efter massa, och skadan ska bero på den inbördes rörelseenergin över en tröskel."
     prio: Ska
@@ -557,19 +557,19 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R06.02
     text: "Varje vapen ska i datafil ange mynningsfart, eldhastighet, skottets massa, skada, livstid, gravitationsfaktor, energi- eller ammunitionskostnad och högsta antal levande skott."
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R06.03
     text: "Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen)."
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R06.04
     text: "Vapnen och förmågorna i tabellen ska finnas, i de milstolpar som anges."
     prio: Ska
@@ -581,7 +581,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R06.04.02
     text: "Spridare ska finnas: Flera skott i solfjäder, kort räckvidd."
     prio: Ska
@@ -653,13 +653,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: klar
   - id: FX_R06.06
     text: "Skada ska bestå av vapnets grundskada plus ett tillägg efter rörelseenergin i träffen."
     prio: Bör
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R06.07
     text: "Ett skepp vars skrov når noll ska explodera med splitter och en tryckvåg vars styrka växer med skeppets massa."
     prio: Ska
@@ -671,13 +671,13 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R06.09
     text: "Varje träff, avlossat skott och förstört skepp ska bokföras på rätt spelare."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R06.10
     text: "Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad."
     prio: Ska

@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 0 | 12 | 0 |
+| W3 | 59 | 7 | 19 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -41,7 +41,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R01.01 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
 | FX_R01.02 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
 | FX_R01.06 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
-| FX_R01.07 | Ska | pågår | `ControlsAndPanelTest.clientValuesAreChangedByNameAndOthersAreLeftForTheSimulation`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.aChangeInThePanelReachesTheSimulationAndTheDrawing`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `LabSessionTest.aTuningFileFromTheEndOfWaveOneStillStartsTheLab`, `FormatsTest.tuningValuesAreLookedUpByNameAndAMissingNameIsAnError`, `FormatsTest.aTuningFileFromBeforeWaveTwoIsBroughtUpWithTheValuesThatWaveAdded`, `SimApiContractTest.theSimulationNamesTheTuningValuesItUsesAndRefusesOthers` | – |
+| FX_R01.07 | Ska | pågår | `ControlsAndPanelTest.clientValuesAreChangedByNameAndOthersAreLeftForTheSimulation`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.aChangeInThePanelReachesTheSimulationAndTheDrawing`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `LabSessionTest.aTuningFileFromTheEndOfWaveOneStillStartsTheLab`, `FormatsTest.aTuningFileFromWaveTwoGetsTheValuesOfWaveThree`, `FormatsTest.tuningValuesAreLookedUpByNameAndAMissingNameIsAnError`, `FormatsTest.aTuningFileFromBeforeWaveTwoIsBroughtUpWithTheValuesThatWaveAdded`, `SimApiContractTest.theSimulationNamesTheTuningValuesItUsesAndRefusesOthers` | – |
 | FX_R02.01 | Ska | klar | `ShipControlTest.turningReachesFullRateWithinATenthOfASecondAndStopsWithinAHalfTenth`, `ShipControlTest.rightIsClockwiseAndLeftIsCounterClockwise`, `ShipControlTest.pointThereSteeringTurnsTheShortWayAndSettlesOnTheAim` | – |
 | FX_R02.02 | Ska | klar | `ShipControlTest.thrustIsAddedToTheVelocityAndNeverReplacesIt` | – |
 | FX_R02.03 | Ska | klar | `ShipControlTest.rotationIsMeasuredPerSecondOfGameTime` | – |
@@ -81,7 +81,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R16.11 | Ska | klar | `ControlsAndPanelTest.thePanelListsEveryTuningValueAndChangesTheSelectedOne`, `ControlsAndPanelTest.aNotchIsFivePercentSoASmallValueCanBeTunedAndNeverReachesZero`, `ControlsAndPanelTest.aValueThatIsZeroCanBeRaisedAndPutBack`, `ControlsAndPanelTest.theReadoutShowsFrameRateStepTimeAndObjectCounts`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `FlightLabRenderTest.theLabScreenWithMeasurementsAndPanelMatchesItsReference`, `FlightLabRenderTest.measurementsAndTheTuningPanelAreDrawnOnTopOfTheLab` | – |
 | FX_R18.04 | Ska | klar | `ArchitectureTest.theSimulationIsBuiltOnNothingButJavaAndTheGamesOwnCode`, `ArchitectureTest.ownCodeRuleCatchesThePlantedViolation` | – |
 | FX_R18.05 | Ska | klar | `ArchitectureTest.simulationFormatAndSessionAreDeterministic`, `ArchitectureTest.strictMathRuleCatchesEveryPlantedViolation`, `ArchitectureTest.seededRandomRuleCatchesEveryPlantedViolation`, `ArchitectureTest.iterationOrderRuleCatchesEveryPlantedViolation` | – |
-| FX_R18.07 | Ska | pågår | `LabSessionTest.aTuningFileFromTheEndOfWaveOneStillStartsTheLab`, `FormatsTest.theShippedDataFilesAreValid`, `FormatsTest.aTuningFileFromBeforeWaveTwoIsBroughtUpWithTheValuesThatWaveAdded`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning` | – |
+| FX_R18.07 | Ska | pågår | `LabSessionTest.aTuningFileFromTheEndOfWaveOneStillStartsTheLab`, `FormatsTest.theShippedDataFilesAreValid`, `FormatsTest.aTuningFileFromWaveTwoGetsTheValuesOfWaveThree`, `FormatsTest.aTuningFileFromBeforeWaveTwoIsBroughtUpWithTheValuesThatWaveAdded`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning` | – |
 | FX_R18.08 | Ska | pågår | `LabTest.theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds` | – |
 | FX_R18.09 | Ska | klar | `LabSessionTest.everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues`, `ReplayTest.aRecordedMatchPlaysBackToExactlyTheSameState`, `ReplayTest.aRecordingThatNoLongerLeadsToItsEndStateIsRefused`, `ReplayTest.aDamagedOrCutShortRecordingIsAnErrorNotACrash`, `ReplayTest.damagedValuesAndStepsOutOfOrderAreReportedAsADamagedRecording`, `ReplayTest.aRecordingThatCouldNotBeReadBackCannotBeMade`, `ReplayTest.aStepTheSimulationRefusedIsNotPartOfTheRecording`, `ReplayTest.theSeedIsWrittenAndReadBack`, `ReplayTest.aRecordedCommandTheSimulationRefusesIsADamagedRecording`, `ReplayTest.aStepIsRecordedAlsoWhenTheReceiverOfItsEventsFails`, `ReplayTest.sandboxCommandsAreWrittenAndReadBackBitForBit` | – |
 | FX_R18.10 | Ska | klar | `ArchitectureTest.nothingInTheGameWritesStraightToTheConsole`, `ArchitectureTest.consoleRuleCatchesEveryPlantedViolation` | – |
@@ -135,28 +135,28 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R03.01 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt`, `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.theShippedFighterFliesLikeTheShipOfTheShippedTuningValues` | – |
 | FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt` | – |
 | FX_R03.03 | Ska | pågår | `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.aMatchIsCheckedForEveryShipClassBeforeItStarts` | – |
-| FX_R03.08 | Ska | planerad | – | – |
+| FX_R03.08 | Ska | pågår | `CannonTest.everyShotCostsEnergyAndTheEnergyRechargesItself`, `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause` | – |
 | FX_R04.10 | Ska | pågår | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `MatchTest.aLevelCanPullEverythingInOneFixedDirection` | – |
 | FX_R04.20 | Ska | planerad | – | – |
-| FX_R05.11 | Ska | planerad | – | – |
+| FX_R05.11 | Ska | klar | `CannonTest.shotsFallInGravityAndCanCircleABodyUntilTheirLifeIsOver` | – |
 | FX_R05.12 | Ska | planerad | – | – |
-| FX_R06.01 | Ska | planerad | – | – |
-| FX_R06.02 | Ska | pågår | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas` | – |
-| FX_R06.03 | Ska | pågår | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas` | – |
-| FX_R06.04.01 | Ska | pågår | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas` | – |
+| FX_R06.01 | Ska | klar | `CannonTest.aShotLeavesWithTheShipsVelocityPlusTheMuzzleSpeedAlongTheNose` | – |
+| FX_R06.02 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir`, `CannonTest.everyShotCostsEnergyAndTheEnergyRechargesItself` | – |
+| FX_R06.03 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir` | – |
+| FX_R06.04.01 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.aShotLeavesWithTheShipsVelocityPlusTheMuzzleSpeedAlongTheNose`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir` | – |
 | FX_R06.04.09 | Ska | planerad | – | – |
 | FX_R06.04.10 | Ska | planerad | – | – |
-| FX_R06.05 | Ska | planerad | – | – |
-| FX_R06.06 | Bör | planerad | – | – |
-| FX_R06.08 | Bör | planerad | – | – |
-| FX_R06.09 | Ska | planerad | – | – |
+| FX_R06.05 | Ska | klar | `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause`, `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer` | – |
+| FX_R06.06 | Bör | klar | `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause`, `CannonTest.aFasterHitDoesMoreDamage` | – |
+| FX_R06.08 | Bör | pågår | `CannonTest.aShipsOwnShotsCanHitItAfterHalfASecondUnlessTheRulesSayNo`, `CannonTest.shotsHurtATeammateOnlyWhenTheRulesAllowIt` | – |
+| FX_R06.09 | Ska | pågår | `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer` | – |
 | FX_R07.14 | Ska | planerad | – | – |
 | FX_R08.11 | Ska | planerad | – | – |
 | FX_R08.12 | Ska | planerad | – | – |
 | FX_R08.16 | Bör | planerad | – | – |
 | FX_R09.01.01 | Ska | planerad | – | – |
 | FX_R09.04 | Ska | planerad | – | – |
-| FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity` | – |
+| FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity` | – |
 | FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
 | FX_R09.15 | Bör | pågår | `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected` | – |
 | FX_R12.01 | Ska | planerad | – | – |

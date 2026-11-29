@@ -13,7 +13,10 @@ public sealed interface SimEvent
         SimEvent.Landed,
         SimEvent.Crushed,
         SimEvent.Exploded,
-        SimEvent.SlingBonus {
+        SimEvent.SlingBonus,
+        SimEvent.Fired,
+        SimEvent.Damaged,
+        SimEvent.Destroyed {
 
   /**
    * The step in which the event happened.
@@ -108,5 +111,59 @@ public sealed interface SimEvent
    * @param sweptDegrees how far around the body the ship went while close to it, at most 180
    */
   record SlingBonus(long tick, int slot, String bodyId, double gain, double sweptDegrees)
+      implements SimEvent {}
+
+  /** What hurt a ship. */
+  enum DamageCause {
+    /** A shot. */
+    SHOT
+  }
+
+  /**
+   * A ship fired a shot (FX_R06.09).
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param weaponId the weapon
+   * @param x x of the shot when it left
+   * @param y y of the shot when it left
+   */
+  record Fired(long tick, int slot, String weaponId, double x, double y) implements SimEvent {}
+
+  /**
+   * A ship was hurt. The shield takes the damage first and the hull what is left (FX_R06.05).
+   *
+   * @param tick the step in which it happened
+   * @param slot the slot of the ship that was hurt
+   * @param by the slot of the ship that caused it, or -1 when no ship did
+   * @param cause what hurt it
+   * @param shieldLoss what the shield lost
+   * @param hullLoss what the hull lost
+   * @param x x of the point where it was hurt
+   * @param y y of the point where it was hurt
+   */
+  record Damaged(
+      long tick,
+      int slot,
+      int by,
+      DamageCause cause,
+      double shieldLoss,
+      double hullLoss,
+      double x,
+      double y)
+      implements SimEvent {}
+
+  /**
+   * A ship's hull ran out and it was destroyed (FX_R06.09).
+   *
+   * @param tick the step in which it happened
+   * @param slot the slot of the ship that was destroyed
+   * @param by the slot of the ship that caused it, or -1 when no ship did; its own slot when it
+   *     destroyed itself
+   * @param cause what destroyed it
+   * @param x x of the ship
+   * @param y y of the ship
+   */
+  record Destroyed(long tick, int slot, int by, DamageCause cause, double x, double y)
       implements SimEvent {}
 }
