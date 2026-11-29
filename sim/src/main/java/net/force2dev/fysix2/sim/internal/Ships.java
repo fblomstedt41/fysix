@@ -1,7 +1,9 @@
 package net.force2dev.fysix2.sim.internal;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimConstants;
@@ -37,7 +39,19 @@ final class Ships {
   /** Whether each ship was left inside a body at the end of the latest step. */
   final boolean[] crushed;
 
-  Ships(List<SpawnDef> spawns, int players) {
+  /**
+   * The class each slot flies, or null for the flight lab's ship, which is made of the tuning
+   * values so that the panel can change it while it flies (docs/adr/0021).
+   */
+  final ShipDef[] classes;
+
+  /** The fuel in each ship's tank. */
+  final double[] fuel;
+
+  /** Each slot's team. */
+  final int[] team;
+
+  Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots) {
     count = players;
     x = new double[players];
     y = new double[players];
@@ -50,7 +64,17 @@ final class Ships {
     restX = new double[players];
     restY = new double[players];
     crushed = new boolean[players];
+    classes = new ShipDef[players];
+    fuel = new double[players];
+    team = new int[players];
     for (int i = 0; i < players; i++) {
+      if (!pilots.isEmpty()) {
+        classes[i] = pilots.get(i).ship();
+        fuel[i] = classes[i].fuel();
+        team[i] = pilots.get(i).team();
+      } else {
+        team[i] = i;
+      }
       landedOn[i] = NOT_LANDED;
       SpawnDef spawn = spawns.get(i);
       x[i] = spawn.x();
@@ -59,8 +83,26 @@ final class Ships {
     }
   }
 
+  /** The radius of the ship's collision circle (FX_R03.03). */
+  double radius(int i, Tuning tuning) {
+    return classes[i] == null ? tuning.shipRadius : classes[i].radius();
+  }
+
+  /** The acceleration at full throttle: the engine's force over the total mass (FX_R03.02). */
+  double acceleration(int i, Tuning tuning) {
+    return classes[i] == null
+        ? tuning.shipThrustAccel
+        : classes[i].engineForce() / classes[i].totalMass(fuel[i]);
+  }
+
+  /** The full rotation speed, in radians per second. */
+  double maxTurnRate(int i, Tuning tuning) {
+    return classes[i] == null ? tuning.shipTurnRate : StrictMath.toRadians(classes[i].turnRate());
+  }
+
   /** Turns the ship: the turn rate ramps quickly to its maximum and stops quickly (FX_R02.01). */
   void steer(int i, PlayerInput input, Tuning tuning) {
+    double rate = maxTurnRate(i, tuning);
     double target;
     double seconds;
     if (input.hasAim()) {
@@ -69,20 +111,18 @@ final class Ships {
       double difference =
           StrictMath.IEEEremainder(input.aimAngle() - heading[i], 2.0 * StrictMath.PI);
       double distance = StrictMath.abs(difference);
-      double braking =
-          tuning.shipTurnRamp > 0 ? tuning.shipTurnRate / tuning.shipTurnRamp : Double.MAX_VALUE;
+      double braking = tuning.shipTurnRamp > 0 ? rate / tuning.shipTurnRamp : Double.MAX_VALUE;
       double wanted =
           StrictMath.min(
-              tuning.shipTurnRate,
-              StrictMath.min(StrictMath.sqrt(2.0 * braking * distance) * 0.9, distance / DT));
+              rate, StrictMath.min(StrictMath.sqrt(2.0 * braking * distance) * 0.9, distance / DT));
       target = StrictMath.signum(difference) * wanted;
       seconds = tuning.shipTurnRamp;
     } else {
       // A positive command turns right, which is clockwise: a decreasing angle.
-      target = -input.turn() * tuning.shipTurnRate;
+      target = -input.turn() * rate;
       seconds = input.turn() != 0 ? tuning.shipTurnRamp : tuning.shipTurnStop;
     }
-    double maxChange = seconds > 0 ? tuning.shipTurnRate / seconds * DT : Double.MAX_VALUE;
+    double maxChange = seconds > 0 ? rate / seconds * DT : Double.MAX_VALUE;
     double change = target - turnRate[i];
     turnRate[i] += StrictMath.max(-maxChange, StrictMath.min(maxChange, change));
     heading[i] = StrictMath.IEEEremainder(heading[i] + turnRate[i] * DT, 2.0 * StrictMath.PI);
@@ -111,6 +151,10 @@ final class Ships {
     h = StateHash.mix(h, Double.doubleToLongBits(restX[i]));
     h = StateHash.mix(h, Double.doubleToLongBits(restY[i]));
     h = StateHash.mix(h, crushed[i] ? 1 : 0);
+    if (classes[i] != null) {
+      // The flight lab's ship has no tank; its state is what it was before ship classes came.
+      h = StateHash.mix(h, Double.doubleToLongBits(fuel[i]));
+    }
     return h;
   }
 }

@@ -10,6 +10,8 @@ import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.EventSink;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimConstants;
@@ -40,6 +42,8 @@ public final class World implements Simulation {
   private final SlingPassages passages;
   private final Sandbox sandbox;
   private final Prediction prediction;
+  private final Rules rules;
+  private final Gravity pull;
 
   private final double[] gravity = new double[2];
   private final double[] velocity = new double[2];
@@ -49,7 +53,8 @@ public final class World implements Simulation {
   private long tick;
 
   /**
-   * Creates the world at tick 0. The level must already have passed {@link LevelRules}.
+   * Creates the flight lab's world at tick 0: ships made of the tuning values, the level's own
+   * rules. The level must already have passed {@link LevelRules}.
    *
    * @param level the level
    * @param tuningSet the tuning values
@@ -57,18 +62,45 @@ public final class World implements Simulation {
    * @param seed the seed of everything random in the match
    */
   public World(LevelDef level, TuningSet tuningSet, int players, long seed) {
+    this(level, tuningSet, players, List.of(), Rules.lab(level), seed);
+  }
+
+  /**
+   * Creates a match at tick 0. The setup must already have passed {@link LevelRules}.
+   *
+   * @param setup the match
+   */
+  public World(MatchSetup setup) {
+    this(
+        setup.level(),
+        setup.tuning(),
+        setup.pilots().size(),
+        setup.pilots(),
+        Rules.of(setup.rules(), setup.level()),
+        setup.seed());
+  }
+
+  private World(
+      LevelDef level,
+      TuningSet tuningSet,
+      int players,
+      List<Pilot> pilots,
+      Rules rules,
+      long seed) {
     this.level = level;
     this.seed = seed;
+    this.rules = rules;
     this.tuning = new Tuning(tuningSet);
     this.bodies = new Bodies(level.bodies());
+    this.pull = new Gravity(bodies, rules);
     this.walls = new Walls(level.walls(), level.width(), level.height());
     this.mover = new Mover(walls, bodies, tuning);
-    this.ships = new Ships(level.spawns(), players);
+    this.ships = new Ships(level.spawns(), players, pilots);
     this.free = new FreeBodies(level.freeBodies());
     this.landing = new Landing(ships, bodies, walls, level.walls(), tuning);
-    this.passages = new SlingPassages(players, level.bodies().size());
+    this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, ships, free);
-    this.prediction = new Prediction(bodies, tuning);
+    this.prediction = new Prediction(bodies, tuning, pull, rules, ships);
     bodies.update(0);
   }
 
@@ -157,10 +189,10 @@ public final class World implements Simulation {
   }
 
   private void moveShip(int i, long now) {
-    bodies.gravityAt(ships.x[i], ships.y[i], gravity);
+    pull.at(ships.x[i], ships.y[i], gravity);
     double gx = gravity[0] * tuning.gravityShipFactor;
     double gy = gravity[1] * tuning.gravityShipFactor;
-    double thrust = ships.thrust[i] * tuning.shipThrustAccel;
+    double thrust = ships.thrust[i] * ships.acceleration(i, tuning);
     double tx = StrictMath.cos(ships.heading[i]) * thrust;
     double ty = StrictMath.sin(ships.heading[i]) * thrust;
     // Velocity first, then position with the new velocity (FX_R04.02). Thrust and gravity are
@@ -170,8 +202,8 @@ public final class World implements Simulation {
     double pushX = tx * DT;
     double pushY = ty * DT;
     double escape = pushX == 0 && pushY == 0 ? 0 : bodies.escapeSpeedAt(ships.x[i], ships.y[i]);
-    SpeedLimits.addThrust(velocity, pushX, pushY, escape, tuning);
-    SpeedLimits.fallBack(velocity, bodies.inAnyRange(ships.x[i], ships.y[i]), tuning);
+    SpeedLimits.addThrust(velocity, pushX, pushY, escape, tuning, rules);
+    SpeedLimits.fallBack(velocity, bodies.inAnyRange(ships.x[i], ships.y[i]), tuning, rules);
     SpeedLimits.cap(velocity, tuning);
     mover.x = ships.x[i];
     mover.y = ships.y[i];
@@ -181,7 +213,7 @@ public final class World implements Simulation {
     double ay = gy + ty;
     final int slot = i;
     mover.move(
-        tuning.shipRadius,
+        ships.radius(i, tuning),
         StrictMath.sqrt(ax * ax + ay * ay) * DT,
         (body, index, x, y, speed) ->
             happened.add(collided(now, SimEvent.Mover.SHIP, slot, body, index, x, y, speed)));
@@ -199,12 +231,12 @@ public final class World implements Simulation {
   }
 
   private void moveFreeBody(int i, long now) {
-    bodies.gravityAt(free.x[i], free.y[i], gravity);
+    pull.at(free.x[i], free.y[i], gravity);
     double ax = gravity[0] * tuning.gravityFreeBodyFactor;
     double ay = gravity[1] * tuning.gravityFreeBodyFactor;
     velocity[0] = free.vx[i] + ax * DT;
     velocity[1] = free.vy[i] + ay * DT;
-    SpeedLimits.fallBack(velocity, bodies.inAnyRange(free.x[i], free.y[i]), tuning);
+    SpeedLimits.fallBack(velocity, bodies.inAnyRange(free.x[i], free.y[i]), tuning, rules);
     SpeedLimits.cap(velocity, tuning);
     mover.x = free.x[i];
     mover.y = free.y[i];
@@ -300,7 +332,7 @@ public final class World implements Simulation {
 
     @Override
     public ShipState ship(int slot) {
-      return ships.state(slot, tuning.shipRadius);
+      return ships.state(slot, ships.radius(slot, tuning));
     }
 
     @Override
@@ -339,9 +371,9 @@ public final class World implements Simulation {
 
     @Override
     public Vec2 gravityAt(double x, double y) {
-      double[] pull = new double[2];
-      bodies.gravityAt(x, y, pull);
-      return new Vec2(pull[0], pull[1]);
+      double[] at = new double[2];
+      pull.at(x, y, at);
+      return new Vec2(at[0], at[1]);
     }
 
     @Override

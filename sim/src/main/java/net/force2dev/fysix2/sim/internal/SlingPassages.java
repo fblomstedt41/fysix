@@ -20,7 +20,11 @@ final class SlingPassages {
   private final double[][] angle;
   private final boolean[][] spoiled;
 
-  SlingPassages(int ships, int bodies) {
+  /** Whether the rules let bodies give their bonus at all. */
+  private final boolean slingOn;
+
+  SlingPassages(int ships, int bodies, boolean slingOn) {
+    this.slingOn = slingOn;
     inside = new boolean[ships][bodies];
     entrySpeed = new double[ships][bodies];
     swept = new double[ships][bodies];
@@ -39,7 +43,7 @@ final class SlingPassages {
    */
   void follow(int i, long now, int touched, Ships ships, Bodies bodies, List<SimEvent> out) {
     for (int b = 0; b < bodies.count; b++) {
-      double bonus = bodies.defs[b].slingBonus();
+      double bonus = slingOn ? bodies.defs[b].slingBonus() : 0;
       if (bonus <= 0) {
         continue;
       }

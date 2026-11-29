@@ -18,8 +18,14 @@ final class SpeedLimits {
    * plus the escape speed where the ship is (FX_R04.15). Above that the engine can still turn the
    * velocity; only gravity can make the ship faster.
    */
-  static void addThrust(double[] v, double pushX, double pushY, double escapeSpeed, Tuning tuning) {
+  static void addThrust(
+      double[] v, double pushX, double pushY, double escapeSpeed, Tuning tuning, Rules rules) {
     if (pushX == 0 && pushY == 0) {
+      return;
+    }
+    if (!rules.softCap) {
+      v[0] += pushX;
+      v[1] += pushY;
       return;
     }
     double before = StrictMath.sqrt(v[0] * v[0] + v[1] * v[1]);
@@ -41,9 +47,9 @@ final class SpeedLimits {
    * constant of the tuning values. Inside a body's range nothing is taken, so a passage is never
    * braked (FX_R04.15).
    */
-  static void fallBack(double[] v, boolean inAnyRange, Tuning tuning) {
+  static void fallBack(double[] v, boolean inAnyRange, Tuning tuning, Rules rules) {
     double speed = StrictMath.sqrt(v[0] * v[0] + v[1] * v[1]);
-    if (speed <= tuning.softSpeedCap || inAnyRange) {
+    if (!rules.softCap || speed <= tuning.softSpeedCap || inAnyRange) {
       return;
     }
     double keep = tuning.softCapSeconds > 0 ? StrictMath.exp(-DT / tuning.softCapSeconds) : 0;

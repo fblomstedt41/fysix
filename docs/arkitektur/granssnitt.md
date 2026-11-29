@@ -5,7 +5,8 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | Gränssnitt | Modul | Status | Syfte |
 |---|---|---|---|
 | `Simulation` | sim.api | fryses vid W1-grinden | `step(TickInput, EventSink)` tar ett steg på 1/120 s och lämnar sedan stegets händelser; `view()`, `tick()`, `stateHash()` |
-| `Simulations` | sim.api | fryses vid W1-grinden | `create(bana, värden, spelare, frö)`; `check(...)` listar varför en bana inte går att spela; `tuningNames()`; `tuningProblem(namn, värde)` |
+| `Simulations` | sim.api | fryses vid W1-grinden | `create(bana, värden, spelare, frö)` skapar flyglabbets värld; `create(MatchSetup)` en match (`docs/adr/0022`); `check(...)` listar varför en bana eller match inte går att spela; `tuningNames()`; `tuningProblem(namn, värde)` |
+| `MatchSetup`, `Pilot` | sim.api | nya i W3 | Allt en match börjar från: bana, värden, regler, vapen, en pilot per plats (skeppsklass, lag, liv), frö |
 | `TickInput`, `PlayerInput`, `EventSink`, `SimConstants` | sim.api | fryses vid W1-grinden | Stegets nummer, ett `PlayerInput` per spelarplats, kommandon; sväng −1…1 (+1 är höger, medurs), gas 0…1, knappar, önskad riktning; 120 steg per sekund |
 | `Command` | sim.api | utkast till W4 | Förseglat; i dag `SetTuning(namn, värde)`, `SpawnFreeBody`, `Explode` |
 | `SimEvent` | sim.api | utkast till W4 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt), `Landed`, `Crushed`, `Exploded`, `SlingBonus` |
@@ -30,7 +31,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 
 Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021` och `0022`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
 
 ## Kommer
 

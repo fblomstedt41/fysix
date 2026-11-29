@@ -165,7 +165,7 @@ Skeppsklasserna kommer ur funktionsspecifikationen. Värdena är startvärden:
 |---|---|---|---|---|---|
 | FX_R03.01 | Varje skepp ska ha egenskaperna massa, form, motorkraft, rotationsfart, skrov, sköld, energi, bränslekapacitet och vapenfästen, angivna i en datafil per klass. | Ska | W3 | Önskemål | pågår |
 | FX_R03.02 | Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last. | Ska | W3 | Önskemål | pågår |
-| FX_R03.03 | Skeppets storlek ska avgöra träffyta, kollisionsform, hur det syns på radarn och hur kameran ramar in det. | Ska | W3 | Önskemål | planerad |
+| FX_R03.03 | Skeppets storlek ska avgöra träffyta, kollisionsform, hur det syns på radarn och hur kameran ramar in det. | Ska | W3 | Önskemål | pågår |
 | FX_R03.04 | Spelet ska ha minst klasserna Scout, Fighter, Bomber och Defender som spelbara. Mellan två klasser ska acceleration eller rotationsfart skilja minst 25 %. | Ska | W8 | FS-2007 | planerad |
 | FX_R03.05 | HUD ska visa aktuell massa och förhållandet mellan motorkraft och massa, så att spelaren ser varför skeppet känns tyngre. | Bör | W5 | Förslag | planerad |
 | FX_R03.06 | Utrustning och ammunition ska väga, så att valet av last är en avvägning mot kvickhet. | Ska | W5 | Förebild | planerad |

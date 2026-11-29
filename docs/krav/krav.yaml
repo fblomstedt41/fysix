@@ -185,7 +185,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R03.04
     text: "Spelet ska ha minst klasserna Scout, Fighter, Bomber och Defender som spelbara. Mellan två klasser ska acceleration eller rotationsfart skilja minst 25 %."
     prio: Ska

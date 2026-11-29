@@ -91,7 +91,8 @@ public interface WorldView {
    *
    * @param x x of the point
    * @param y y of the point
-   * @return the summed pull of every body in range, in e/s²
+   * @return the summed pull of every body in range and the level's pull in a fixed direction
+   *     (FX_R04.10), scaled by the rule set's gravity factor, in e/s²
    */
   Vec2 gravityAt(double x, double y);
 

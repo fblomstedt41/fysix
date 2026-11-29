@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 0 | 11 | 0 |
+| W3 | 59 | 0 | 12 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -69,7 +69,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.03.01 | Ska | pågår | – | – |
 | FX_R07.03.05 | Ska | pågår | – | – |
 | FX_R07.03.16 | Ska | pågår | – | – |
-| FX_R07.09 | Ska | klar | `LabTest.theShippedLevelIsPlayable`, `LevelRulesTest.aPlayableLevelHasNoProblems`, `LevelRulesTest.aStartPointInsideOrTouchingAWallIsAnError`, `LevelRulesTest.aStartPointInsideABodyIsAnError`, `LevelRulesTest.aStartPointWhereGravityBeatsTheEngineIsAnError`, `LevelRulesTest.aStartPointInTheWayOfAMovingBodyIsAnError`, `LevelRulesTest.aStartPointOutsideTheFieldAndTooFewStartPointsAreErrors`, `LevelRulesTest.aLooseObjectStartingInsideAWallIsAnError`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning` | – |
+| FX_R07.09 | Ska | klar | `LabTest.theShippedLevelIsPlayable`, `LevelRulesTest.aPlayableLevelHasNoProblems`, `LevelRulesTest.aStartPointInsideOrTouchingAWallIsAnError`, `LevelRulesTest.aStartPointInsideABodyIsAnError`, `LevelRulesTest.aStartPointWhereGravityBeatsTheEngineIsAnError`, `LevelRulesTest.aStartPointInTheWayOfAMovingBodyIsAnError`, `LevelRulesTest.aStartPointOutsideTheFieldAndTooFewStartPointsAreErrors`, `LevelRulesTest.aLooseObjectStartingInsideAWallIsAnError`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning`, `MatchTest.aMatchIsCheckedForEveryShipClassBeforeItStarts` | – |
 | FX_R07.10 | Ska | pågår | `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `FlightLabRenderTest.whenTheLabCannotStartTheScreenSaysSoAndShowsNothingElse` | – |
 | FX_R08.01 | Ska | struken | – | – |
 | FX_R08.18 | Ska | klar | `CameraAndSceneTest.inOpenSpaceTheShipIsAlwaysInTheMiddleOfTheScreenHoweverFastItGoes`, `CameraAndSceneTest.atTheEdgeOfTheWorldTheViewStopsAndTheShipMovesOutFromTheMiddle`, `CameraAndSceneTest.aWorldSmallerThanTheViewIsShownInTheMiddle` | – |
@@ -101,8 +101,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R02.11 | Ska | pågår | `LandingTest.aSlowUprightTouchdownLandsTheShipAndItStaysWhereItTouched`, `LandingTest.aHardTouchdownBouncesInsteadOfLanding`, `LandingTest.aShipLeaningMoreThanTwentyDegreesFromTheSurfaceDoesNotLand`, `LandingTest.aShipCanLandOnAWallToo`, `LandingTest.aShipUsingItsEngineDoesNotLand`, `LandingTest.aShipSlidingFastAlongASurfaceDoesNotLandUntilFrictionHasSlowedIt` | – |
 | FX_R02.15 | Bör | klar | `ControlsAndPanelTest.theRetroControlPointsTheShipAgainstItsDirectionOfTravel`, `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff` | – |
-| FX_R04.14 | Bör | klar | `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `SlingBonusTest.aShipThatSwingsAroundTheBodyGetsTheBonusOnceWhenItLeaves`, `SlingBonusTest.theBonusIsInProportionToHowFarAroundTheShipWent`, `SlingBonusTest.aShipThatWasSlowWhenItCameIntoTheNearZoneGetsNothing`, `SlingBonusTest.aShipThatTouchesTheBodyDuringThePassageGetsNothing`, `SlingBonusTest.theBonusCountsAtMostHalfATurnAroundTheBody`, `SlingBonusTest.theNearZoneReachesTwoSurfaceRadiiOutFromTheSurface`, `SlingBonusTest.onlyAShipThatCameInAtHalfTheBodysEscapeSpeedGetsTheBonus` | – |
-| FX_R04.15 | Ska | pågår | `ContactTest.insideABodysRangeTheSoftCapTakesNothingSoAPassageIsNeverBraked`, `ContactTest.closeToABodyTheEngineMayTakeTheShipAsFarAboveTheCapAsTheEscapeSpeedThere`, `ShipControlTest.speedNeverExceedsTheHardCap`, `ShipControlTest.inOpenSpaceTheEngineTakesTheShipToTheSoftCapAndNoFurther`, `ShipControlTest.speedAboveTheSoftCapInOpenSpaceFallsBackWithTheTimeConstant` | – |
+| FX_R04.14 | Bör | klar | `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus`, `SlingBonusTest.aShipThatSwingsAroundTheBodyGetsTheBonusOnceWhenItLeaves`, `SlingBonusTest.theBonusIsInProportionToHowFarAroundTheShipWent`, `SlingBonusTest.aShipThatWasSlowWhenItCameIntoTheNearZoneGetsNothing`, `SlingBonusTest.aShipThatTouchesTheBodyDuringThePassageGetsNothing`, `SlingBonusTest.theBonusCountsAtMostHalfATurnAroundTheBody`, `SlingBonusTest.theNearZoneReachesTwoSurfaceRadiiOutFromTheSurface`, `SlingBonusTest.onlyAShipThatCameInAtHalfTheBodysEscapeSpeedGetsTheBonus` | – |
+| FX_R04.15 | Ska | pågår | `ContactTest.insideABodysRangeTheSoftCapTakesNothingSoAPassageIsNeverBraked`, `ContactTest.closeToABodyTheEngineMayTakeTheShipAsFarAboveTheCapAsTheEscapeSpeedThere`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `ShipControlTest.speedNeverExceedsTheHardCap`, `ShipControlTest.inOpenSpaceTheEngineTakesTheShipToTheSoftCapAndNoFurther`, `ShipControlTest.speedAboveTheSoftCapInOpenSpaceFallsBackWithTheTimeConstant` | – |
 | FX_R04.21 | Ska | klar | `PredictionTest.inEmptySpaceThePathIsAStraightLineOfEvenlySpacedPoints`, `PredictionTest.thePredictedPathIsThePathTheShipThenTakesWithTheEngineOff`, `PredictionTest.aPathThatRunsIntoABodyEndsThereAndNamesIt`, `PredictionTest.aPathNeedsSomeTimeAndAtLeastOnePoint` | – |
 | FX_R04.26 | Ska | klar | `LandingTest.aShipLandedOnAMoonInOrbitRidesAlongForTenMinutesWithoutMovingOnIt`, `LandingTest.aMoonThatRunsIntoAShipHitsItAtItsOwnSpeedAndTheShipDoesNotLand` | – |
 | FX_R04.27 | Ska | klar | `LandingTest.aLandedShipStaysUntilTheEngineIsUsedAndThenLifts`, `LandingTest.aShipLandedOnAMoonInOrbitRidesAlongForTenMinutesWithoutMovingOnIt` | – |
@@ -132,11 +132,11 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R02.10 | Ska | planerad | – | – |
 | FX_R02.13 | Ska | planerad | – | – |
 | FX_R02.14 | Ska | planerad | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld` | – |
-| FX_R03.01 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected` | – |
-| FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf` | – |
-| FX_R03.03 | Ska | planerad | – | – |
+| FX_R03.01 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt`, `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.theShippedFighterFliesLikeTheShipOfTheShippedTuningValues` | – |
+| FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt` | – |
+| FX_R03.03 | Ska | pågår | `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.aMatchIsCheckedForEveryShipClassBeforeItStarts` | – |
 | FX_R03.08 | Ska | planerad | – | – |
-| FX_R04.10 | Ska | pågår | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected` | – |
+| FX_R04.10 | Ska | pågår | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `MatchTest.aLevelCanPullEverythingInOneFixedDirection` | – |
 | FX_R04.20 | Ska | planerad | – | – |
 | FX_R05.11 | Ska | planerad | – | – |
 | FX_R05.12 | Ska | planerad | – | – |
@@ -156,8 +156,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R08.16 | Bör | planerad | – | – |
 | FX_R09.01.01 | Ska | planerad | – | – |
 | FX_R09.04 | Ska | planerad | – | – |
-| FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected` | – |
-| FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel` | – |
+| FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity` | – |
+| FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
 | FX_R09.15 | Bör | pågår | `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected` | – |
 | FX_R12.01 | Ska | planerad | – | – |
 | FX_R12.10 | Ska | planerad | – | – |

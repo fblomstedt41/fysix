@@ -10,10 +10,15 @@ import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.EventSink;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
@@ -206,5 +211,130 @@ public final class TestWorlds {
   /** A turn command without throttle. */
   public static PlayerInput turn(float turn) {
     return new PlayerInput(turn, 0f, 0, Float.NaN);
+  }
+
+  /** Steps a simulation with one input per slot, the same every step, collecting events. */
+  public static List<SimEvent> runAll(Simulation sim, int ticks, List<PlayerInput> inputs) {
+    List<SimEvent> events = new ArrayList<>();
+    EventSink sink = events::add;
+    for (int i = 0; i < ticks; i++) {
+      sim.step(new TickInput(sim.tick(), inputs, List.of()), sink);
+    }
+    return events;
+  }
+
+  /**
+   * The fighter as it ships: radius 6, mass 10 with 100 units of fuel at 0.01, engine 2200, so 200
+   * e/s² with a full tank; 300 degrees per second; the cannon.
+   */
+  public static ShipDef fighter() {
+    return shipClass("fighter", 6, 10, 2200, 300);
+  }
+
+  /** A ship class with the fighter's resources and the given size, mass, engine and turn rate. */
+  public static ShipDef shipClass(
+      String id, double radius, double mass, double engineForce, double turnRate) {
+    return new ShipDef(
+        FormatVersion.SHIP,
+        id,
+        List.of(new Point(7, 0), new Point(-5, 4.5), new Point(-3, 0), new Point(-5, -4.5)),
+        radius,
+        mass,
+        engineForce,
+        turnRate,
+        100,
+        50,
+        3,
+        10,
+        100,
+        20,
+        100,
+        0.01,
+        List.of("cannon"));
+  }
+
+  /** The cannon as it ships. */
+  public static WeaponDef cannon() {
+    return new WeaponDef(
+        FormatVersion.WEAPON, "cannon", 600, 6, 0.05, 1.5, 10, 0.0005, 3, 1, 4, 0, 12);
+  }
+
+  /** The rule set Modern as it ships. */
+  public static RuleSet modern() {
+    return new RuleSet(
+        FormatVersion.RULES,
+        "modern",
+        "Modern",
+        List.of("duel"),
+        3,
+        0,
+        true,
+        1,
+        1,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        1,
+        true,
+        false);
+  }
+
+  /** The rule set Klassisk as it ships. */
+  public static RuleSet classic() {
+    return new RuleSet(
+        FormatVersion.RULES,
+        "klassisk",
+        "Klassisk",
+        List.of(),
+        3,
+        0,
+        true,
+        1,
+        1,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        1,
+        true,
+        false);
+  }
+
+  /** A rule set like Modern with another gravity factor. */
+  public static RuleSet modernWithGravity(double factor) {
+    RuleSet m = modern();
+    return new RuleSet(
+        m.formatVersion(),
+        "gravity",
+        "Gravity",
+        List.of(),
+        m.lives(),
+        m.timeLimit(),
+        m.weapons(),
+        m.damageFactor(),
+        factor,
+        m.fuel(),
+        m.deadlyWalls(),
+        m.slingBonus(),
+        m.softCap(),
+        m.predictedPath(),
+        m.autoZoom(),
+        m.gameSpeed(),
+        m.selfHit(),
+        m.friendlyFire());
+  }
+
+  /** A match on a level, with the test tuning, the cannon, and one pilot per ship class. */
+  public static MatchSetup match(LevelDef level, RuleSet rules, ShipDef... ships) {
+    List<Pilot> pilots = new ArrayList<>();
+    for (int i = 0; i < ships.length; i++) {
+      pilots.add(new Pilot(ships[i], i, rules.lives()));
+    }
+    return new MatchSetup(level, tuning(), rules, List.of(cannon()), pilots, 0L);
   }
 }

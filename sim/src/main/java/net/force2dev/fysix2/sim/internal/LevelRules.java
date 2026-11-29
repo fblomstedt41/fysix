@@ -6,8 +6,12 @@ import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.SimConstants;
 
 /** Decides whether a level can be played with the given tuning (FX_R07.09). */
@@ -24,6 +28,49 @@ public final class LevelRules {
    * @return the problems; empty when the level can be played
    */
   public static List<String> problems(LevelDef level, TuningSet tuningSet, int players) {
+    return problems(level, tuningSet, players, List.of(), Rules.lab(level));
+  }
+
+  /**
+   * Lists everything that makes a match unplayable: what makes its level unplayable for any of its
+   * ship classes, and a ship class that carries a weapon the match does not have.
+   *
+   * @param setup the match
+   * @return the problems; empty when the match can be played
+   */
+  public static List<String> problems(MatchSetup setup) {
+    List<String> problems = new ArrayList<>();
+    List<String> weapons = new ArrayList<>();
+    for (WeaponDef weapon : setup.weapons()) {
+      weapons.add(weapon.id());
+    }
+    for (int i = 0; i < setup.pilots().size(); i++) {
+      ShipDef ship = setup.pilots().get(i).ship();
+      for (String weapon : ship.weapons()) {
+        if (!weapons.contains(weapon)) {
+          problems.add(
+              "pilots["
+                  + i
+                  + "]: the ship class '"
+                  + ship.id()
+                  + "' carries the weapon '"
+                  + weapon
+                  + "', which the match does not have");
+        }
+      }
+    }
+    problems.addAll(
+        problems(
+            setup.level(),
+            setup.tuning(),
+            setup.pilots().size(),
+            setup.pilots(),
+            Rules.of(setup.rules(), setup.level())));
+    return problems;
+  }
+
+  private static List<String> problems(
+      LevelDef level, TuningSet tuningSet, int players, List<Pilot> pilots, Rules rules) {
     List<String> problems = new ArrayList<>();
     for (String name : Tuning.NAMES) {
       String problem = Tuning.problem(name, tuningSet.value(name));
@@ -57,23 +104,36 @@ public final class LevelRules {
               + players
               + " are needed");
     }
+    // A ship may come back at any start point, so every one must fit the largest ship and let the
+    // weakest engine lift off.
+    double radius = tuning.shipRadius;
+    double engine = tuning.shipThrustAccel;
+    if (!pilots.isEmpty()) {
+      radius = 0;
+      engine = Double.MAX_VALUE;
+      for (Pilot pilot : pilots) {
+        ShipDef ship = pilot.ship();
+        radius = StrictMath.max(radius, ship.radius());
+        engine = StrictMath.min(engine, ship.engineForce() / ship.totalMass(ship.fuel()));
+      }
+    }
+    Gravity pullAt = new Gravity(bodies, rules);
     double[] gravity = new double[2];
     for (int i = 0; i < level.spawns().size(); i++) {
       SpawnDef spawn = level.spawns().get(i);
       String where = "spawns[" + i + "]";
-      placement(
-          level, walls, bodies, spawn.x(), spawn.y(), tuning.shipRadius, true, where, problems);
-      bodies.gravityAt(spawn.x(), spawn.y(), gravity);
+      placement(level, walls, bodies, spawn.x(), spawn.y(), radius, true, where, problems);
+      pullAt.at(spawn.x(), spawn.y(), gravity);
       double pull =
           StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1])
               * tuning.gravityShipFactor;
-      if (pull > tuning.shipThrustAccel) {
+      if (pull > engine) {
         problems.add(
             where
                 + ": gravity here is "
                 + StrictMath.round(pull)
                 + " e/s², stronger than the ship's engine ("
-                + StrictMath.round(tuning.shipThrustAccel)
+                + StrictMath.round(engine)
                 + " e/s²)");
       }
     }

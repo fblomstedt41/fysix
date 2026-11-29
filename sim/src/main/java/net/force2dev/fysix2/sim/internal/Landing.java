@@ -40,15 +40,14 @@ final class Landing {
     int on = ships.landedOn[i];
     double x = on == Ships.ON_WALL ? ships.restX[i] : bodies.nextX[on] + ships.restX[i];
     double y = on == Ships.ON_WALL ? ships.restY[i] : bodies.nextY[on] + ships.restY[i];
-    return placeIsTaken(on, x, y);
+    return placeIsTaken(on, x, y, ships.radius(i, tuning));
   }
 
   /**
    * Tells whether a ship sitting on {@code on} at the given place, at the next tick, would overlap
    * a wall or a body other than the one it sits on.
    */
-  private boolean placeIsTaken(int on, double x, double y) {
-    double radius = tuning.shipRadius;
+  private boolean placeIsTaken(int on, double x, double y, double radius) {
     for (int b = 0; b < bodies.count; b++) {
       if (b == on) {
         continue;
@@ -106,12 +105,13 @@ final class Landing {
     // contact normal. If that place is already taken by a wall or another body, the ship is caught
     // between them and does not land; it stays a moving object that is pushed aside (FX_R04.28).
     int on = mover.touchedWall ? Ships.ON_WALL : mover.touchedBody;
-    double reach = on == Ships.ON_WALL ? 0 : bodies.defs[on].radius() + tuning.shipRadius;
+    double radius = ships.radius(i, tuning);
+    double reach = on == Ships.ON_WALL ? 0 : bodies.defs[on].radius() + radius;
     double restX = on == Ships.ON_WALL ? mover.touchX : mover.touchNormalX * reach;
     double restY = on == Ships.ON_WALL ? mover.touchY : mover.touchNormalY * reach;
     double placeX = on == Ships.ON_WALL ? restX : bodies.nextX[on] + restX;
     double placeY = on == Ships.ON_WALL ? restY : bodies.nextY[on] + restY;
-    if (placeIsTaken(on, placeX, placeY)) {
+    if (placeIsTaken(on, placeX, placeY, radius)) {
       return;
     }
     ships.landedOn[i] = on;

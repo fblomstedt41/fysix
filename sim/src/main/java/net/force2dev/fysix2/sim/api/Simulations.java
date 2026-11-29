@@ -27,6 +27,40 @@ public final class Simulations {
   }
 
   /**
+   * Lists what makes a match unplayable: what {@link #check(LevelDef, TuningSet, int)} finds for
+   * any of its ship classes, and a ship class that carries a weapon the match does not have. Every
+   * start point must fit the largest ship and let the weakest engine lift off, since a ship may
+   * come back at any of them.
+   *
+   * @param setup the match
+   * @return the problems; empty when the match can be played
+   */
+  public static List<String> check(MatchSetup setup) {
+    return LevelRules.problems(setup);
+  }
+
+  /**
+   * Creates a match at tick 0: one ship per pilot, of the pilot's class, at the level's start
+   * points, under the setup's rules.
+   *
+   * @param setup the match
+   * @return the simulation
+   * @throws IllegalArgumentException listing every problem when {@link #check(MatchSetup)} finds
+   *     any
+   */
+  public static Simulation create(MatchSetup setup) {
+    List<String> problems = check(setup);
+    if (!problems.isEmpty()) {
+      throw new IllegalArgumentException(
+          "the match on '"
+              + setup.level().name()
+              + "' cannot be played: "
+              + String.join("; ", problems));
+    }
+    return new World(setup);
+  }
+
+  /**
    * The names of the tuning values the simulation uses. A value with any other name is refused.
    *
    * @return the names, in a fixed order

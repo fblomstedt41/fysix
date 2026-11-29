@@ -16,11 +16,18 @@ final class Prediction {
 
   private final Bodies bodies;
   private final Tuning tuning;
+  private final Gravity gravity;
+  private final Rules rules;
+  private final Ships ships;
   private final double[] velocity = new double[2];
+  private final double[] pull = new double[2];
 
-  Prediction(Bodies bodies, Tuning tuning) {
+  Prediction(Bodies bodies, Tuning tuning, Gravity gravity, Rules rules, Ships ships) {
     this.bodies = bodies;
     this.tuning = tuning;
+    this.gravity = gravity;
+    this.rules = rules;
+    this.ships = ships;
   }
 
   PredictedPath path(
@@ -58,16 +65,19 @@ final class Prediction {
         }
         inRange |= distance < bodies.defs[b].range();
       }
-      velocity[0] += ax * tuning.gravityShipFactor * DT;
-      velocity[1] += ay * tuning.gravityShipFactor * DT;
-      SpeedLimits.fallBack(velocity, inRange, tuning);
+      pull[0] = ax;
+      pull[1] = ay;
+      gravity.finish(pull);
+      velocity[0] += pull[0] * tuning.gravityShipFactor * DT;
+      velocity[1] += pull[1] * tuning.gravityShipFactor * DT;
+      SpeedLimits.fallBack(velocity, inRange, tuning, rules);
       SpeedLimits.cap(velocity, tuning);
       px += velocity[0] * DT;
       py += velocity[1] * DT;
       for (int b = 0; b < bodies.count; b++) {
         double dx = bodies.positionX(b, at + 1) - px;
         double dy = bodies.positionY(b, at + 1) - py;
-        double reach = bodies.defs[b].radius() + tuning.shipRadius;
+        double reach = bodies.defs[b].radius() + ships.radius(0, tuning);
         if (dx * dx + dy * dy < reach * reach) {
           endsOn = bodies.defs[b].id();
         }
