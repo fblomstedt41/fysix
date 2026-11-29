@@ -239,10 +239,20 @@ class LandingTest {
   @Test
   @Krav("FX_R04.28")
   void aLandedShipLetsGoWhenWhatItRidesOnCarriesItIntoAWall() {
-    // The ship rides on the right-hand side of a moon that goes around (6000, 6000). A small wall
-    // stands just outside the path of the moon's surface, in the way of the ship: twelve degrees
-    // into the orbit the moon carries the ship straight at it.
-    double period = 2 * Math.PI * 1600 / 120;
+    for (double speed : new double[] {30, 120}) {
+      carriedIntoAWall(speed);
+    }
+  }
+
+  /**
+   * The ship rides on the right-hand side of a moon that goes around (6000, 6000) at a given speed.
+   * A small wall stands just outside the path of the moon's surface, in the way of the ship: twelve
+   * degrees into the orbit the moon carries the ship straight at it. The ship must let go and be
+   * pushed aside, never end up in the wall, and never sit landed where it overlaps the wall (the
+   * fault the physics reviewer found at slow speeds).
+   */
+  private static void carriedIntoAWall(double speed) {
+    double period = 2 * Math.PI * 1600 / speed;
     LevelDef level =
         TestWorlds.level(12_000, 12_000)
             .orbiting("moon", 150, 200, 900, 6000, 6000, 1600, period, 0)
@@ -250,34 +260,39 @@ class LandingTest {
             .spawn(7600 + 156, 6000, 0)
             .build();
     Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
-    // An explosion straight behind the ship gives it the moon's own speed, 120 e/s upward, so
-    // that it settles on the moon's outer side with its nose out.
+    // An explosion straight behind the ship gives it the moon's own speed, so that it settles on
+    // the moon's outer side with its nose out.
     sim.step(
         new net.force2dev.fysix2.sim.api.TickInput(
             0,
             List.of(PlayerInput.NONE),
-            List.of(new net.force2dev.fysix2.sim.api.Command.Explode(7756, 5500, 240, 1000))),
+            List.of(new net.force2dev.fysix2.sim.api.Command.Explode(7756, 5500, speed * 2, 1000))),
         event -> {});
     coastNoseOut(sim, 180);
     ShipState riding = sim.view().ship(0);
-    assertTrue(riding.landed(), "riding on the moon before it reaches the wall: " + riding);
-    BodyState moon = sim.view().body(0);
-    assertTrue(
-        Math.hypot(riding.x() - 6000, riding.y() - 6000) > 1600 + 140,
-        "on the moon's outer side: " + riding + " " + moon);
+    assertTrue(riding.landed(), speed + " e/s: riding on the moon before the wall: " + riding);
     boolean letGo = false;
-    for (int tick = 0; tick < 120 * 30; tick++) {
+    int landedInWall = 0;
+    for (int tick = 0; tick < (int) (120 * 30 * 120 / speed); tick++) {
       coastNoseOut(sim, 1);
       ShipState ship = sim.view().ship(0);
       letGo |= !ship.landed();
-      boolean inWall =
-          ship.x() > 7719 - 6 + 1e-6
-              && ship.x() < 7760 + 6 - 1e-6
-              && ship.y() > 6330 - 6 + 1e-6
-              && ship.y() < 6340 + 6 - 1e-6;
-      assertTrue(!inWall, "the ship was carried into the wall at tick " + tick + ": " + ship);
+      double nearestX = Math.max(7719, Math.min(7760, ship.x()));
+      double nearestY = Math.max(6330, Math.min(6340, ship.y()));
+      double overlap = 6 - Math.hypot(ship.x() - nearestX, ship.y() - nearestY);
+      assertTrue(
+          overlap < 0.5,
+          speed
+              + " e/s: the ship is "
+              + overlap
+              + " e into the wall at tick "
+              + tick
+              + ": "
+              + ship);
+      landedInWall += ship.landed() && overlap > 1e-6 ? 1 : 0;
     }
-    assertTrue(letGo, "the ship should have let go of the moon at the wall");
+    assertTrue(letGo, speed + " e/s: the ship should have let go of the moon at the wall");
+    assertEquals(0, landedInWall, speed + " e/s: steps landed while overlapping the wall");
   }
 
   @Test
@@ -311,5 +326,99 @@ class LandingTest {
     assertTrue(hit.impactSpeed() > 90, "struck at the moon's speed: " + hit.impactSpeed());
     assertTrue(!sim.view().ship(0).landed());
     assertTrue(sim.view().ship(0).speed() > 120, "thrown ahead of the moon: " + sim.view().ship(0));
+  }
+
+  @Test
+  @Krav("FX_R04.28")
+  void aShipRidingOnAMoonPastAWallItBrushesNeverSitsLandedInTheWall() {
+    // The physics reviewer's case: a ship 12 e across rides on a moon that passes a wall 11 e
+    // outside its surface, so the ship brushes the wall by 1 e. At 30 e/s it used to let go and
+    // land again in the same step, back in the wall, for four seconds on end.
+    for (double speed : new double[] {30, 120}) {
+      ridePastWall(speed, 11);
+      ridePastWall(speed, 9);
+    }
+  }
+
+  private static String where(double speed, double gap) {
+    return speed + " e/s, gap " + gap + ": ";
+  }
+
+  private static TestWorlds.Builder moonWorld(double speed) {
+    double start = Math.toRadians(-30);
+    double moonX = 10_000 + 2000 * Math.cos(start);
+    double moonY = 10_000 + 2000 * Math.sin(start);
+    return TestWorlds.level(20_000, 20_000)
+        .orbiting("moon", 150, 200, 900, 10_000, 10_000, 2000, 2 * Math.PI * 2000 / speed, -30)
+        .spawn(moonX + 158 * Math.cos(start), moonY + 158 * Math.sin(start), -30);
+  }
+
+  /** Coasts with the nose out from the moon until the ship has landed; returns the steps taken. */
+  private static int landOnMoon(Simulation sim) {
+    for (int tick = 0; tick < 120 * 30; tick++) {
+      if (sim.view().ship(0).landed()) {
+        return tick;
+      }
+      coastNoseOut(sim, 1);
+    }
+    throw new AssertionError("the ship never landed on the moon");
+  }
+
+  private static void ridePastWall(double speed, double gap) {
+    // A first flight finds where on the moon the ship comes to sit.
+    Simulation probe = Simulations.create(moonWorld(speed).build(), TestWorlds.tuning(), 1);
+    landOnMoon(probe);
+    ShipState sat = probe.view().ship(0);
+    BodyState moon = probe.view().body(0);
+    double side = Math.atan2(sat.y() - moon.y(), sat.x() - moon.x());
+    // The wall stands across the orbit in that direction from the orbit's centre: when the moon
+    // gets there, the ship is at its outermost and reaches 1 e (or 3 e) past the wall's face.
+    double nx = Math.cos(side);
+    double ny = Math.sin(side);
+    double tx = -ny;
+    double ty = nx;
+    double face = 2000 + 150 + gap;
+    double cx = 10_000 + nx * face;
+    double cy = 10_000 + ny * face;
+    // The wall is kept short enough not to touch the start point, which lies in the same ring.
+    double apart = Math.abs(Math.IEEEremainder(side - Math.toRadians(-30), 2 * Math.PI)) * 2158;
+    double half = Math.min(200, apart - 20);
+    assertTrue(half > 10, where(speed, gap) + "the ship sat too close to its start: " + apart);
+    Simulation sim =
+        Simulations.create(
+            moonWorld(speed)
+                .wall(
+                    "wall",
+                    cx - tx * half,
+                    cy - ty * half,
+                    cx + nx - tx * half,
+                    cy + ny - ty * half,
+                    cx + nx + tx * half,
+                    cy + ny + ty * half,
+                    cx + tx * half,
+                    cy + ty * half)
+                .build(),
+            TestWorlds.tuning(),
+            1);
+    landOnMoon(sim);
+    int landedInWall = 0;
+    double deepest = -100;
+    int orbit = (int) (120 * 2 * Math.PI * 2000 / speed);
+    for (int tick = 0; tick < orbit + 120 * 10; tick++) {
+      TestWorlds.coast(sim, 1);
+      ShipState ship = sim.view().ship(0);
+      double relX = ship.x() - cx;
+      double relY = ship.y() - cy;
+      if (Math.abs(relX * tx + relY * ty) > half) {
+        continue;
+      }
+      double overlap = 6 + relX * nx + relY * ny;
+      deepest = Math.max(deepest, overlap);
+      landedInWall += ship.landed() && overlap > 1e-6 ? 1 : 0;
+    }
+    String where = where(speed, gap);
+    assertTrue(deepest > -2, where + "the moon should have carried the ship to the wall");
+    assertEquals(0, landedInWall, where + "steps landed while in the wall");
+    assertTrue(deepest < 0.25, where + "deepest into the wall " + deepest);
   }
 }

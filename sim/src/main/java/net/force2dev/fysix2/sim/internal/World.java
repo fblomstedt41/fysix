@@ -438,6 +438,14 @@ public final class World implements Simulation {
     int on = shipLandedOn[i];
     double x = on == ON_WALL ? shipRestX[i] : bodies.nextX[on] + shipRestX[i];
     double y = on == ON_WALL ? shipRestY[i] : bodies.nextY[on] + shipRestY[i];
+    return placeIsTaken(on, x, y);
+  }
+
+  /**
+   * Tells whether a ship sitting on {@code on} at the given place, at the next tick, would overlap
+   * a wall or a body other than the one it sits on.
+   */
+  private boolean placeIsTaken(int on, double x, double y) {
     double radius = tuning.shipRadius;
     for (int b = 0; b < bodies.count; b++) {
       if (b == on) {
@@ -492,6 +500,18 @@ public final class World implements Simulation {
     if (upright < StrictMath.cos(tuning.landingTilt)) {
       return;
     }
+    // Where the ship would sit: on a wall where it touched it, on a body at the surface along the
+    // contact normal. If that place is already taken by a wall or another body, the ship is caught
+    // between them and does not land; it stays a moving object that is pushed aside (FX_R04.28).
+    int on = mover.touchedWall ? ON_WALL : mover.touchedBody;
+    double reach = on == ON_WALL ? 0 : bodies.defs[on].radius() + tuning.shipRadius;
+    double restX = on == ON_WALL ? mover.touchX : mover.touchNormalX * reach;
+    double restY = on == ON_WALL ? mover.touchY : mover.touchNormalY * reach;
+    double placeX = on == ON_WALL ? restX : bodies.nextX[on] + restX;
+    double placeY = on == ON_WALL ? restY : bodies.nextY[on] + restY;
+    if (placeIsTaken(on, placeX, placeY)) {
+      return;
+    }
     if (mover.touchedWall) {
       shipLandedOn[i] = ON_WALL;
       shipRestX[i] = mover.touchX;
@@ -504,11 +524,9 @@ public final class World implements Simulation {
               level.walls().get(mover.touchedWallIndex).id(),
               mover.touchSpeed));
     } else {
-      int on = mover.touchedBody;
-      double reach = bodies.defs[on].radius() + tuning.shipRadius;
       shipLandedOn[i] = on;
-      shipRestX[i] = mover.touchNormalX * reach;
-      shipRestY[i] = mover.touchNormalY * reach;
+      shipRestX[i] = restX;
+      shipRestY[i] = restY;
       happened.add(
           new SimEvent.Landed(
               now, i, SimEvent.Surface.BODY, bodies.defs[on].id(), mover.touchSpeed));

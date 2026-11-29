@@ -105,10 +105,10 @@ final class DeterminismScene implements Scene {
     }
     measurements.add(
         Measurement.info(
-            "Tillståndssumma efter sista steget",
+            "Tillståndssumma efter " + first.size() + " sekunder: " + last,
             first.size(),
-            "",
-            last + " (jämför mellan operativsystem)"));
+            "s",
+            "jämför summan mellan operativsystem"));
     return new SceneResult(
         "determinism",
         "Samma indata, samma förlopp",
