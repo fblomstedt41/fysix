@@ -2,7 +2,7 @@
 
 Ett 2D-spel där man flyger ett skepp med rotation och dragkraft i en värld av planeter, månar och väggar, med gravitationen som huvudmekanik. Skrivet i Java 21 med libGDX. Efterföljare till Fysix från 2007–2010.
 
-Spelet byggs i vågor. **Läget just nu: våg W0 och W1 är klara; W1 är provflugen av beställaren, som svarade "bygg klart allt, detta funkar bra!". Våg W2 (kamera, landning, fartak, flyghjälp, sandlåda) är byggd och granskad; ingen människa har sett den i rörelse. Det finns inga vapen, motståndare eller menyer.**
+Spelet byggs i vågor. **Läget just nu: våg W0 och W1 är klara; W1 är provflugen av beställaren, som svarade "bygg klart allt, detta funkar bra!". Våg W2 (kamera, landning, fartak, flyghjälp, sandlåda) är byggd och granskad i två omgångar utan kvarstående hinder (`docs/waves/W2/grindrapport.md`); ingen människa har sett den i rörelse. Det finns inga vapen, motståndare eller menyer.**
 
 ## Det här fungerar
 
