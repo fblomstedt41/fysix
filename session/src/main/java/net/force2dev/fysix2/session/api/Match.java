@@ -39,7 +39,16 @@ public final class Match {
   private final List<InputSource> sources;
   private final List<Command> pending = new ArrayList<>();
   private final List<InputListener> listeners = new ArrayList<>();
+  private final List<EventSink> eventListeners = new ArrayList<>();
   private double unspent;
+  private boolean paused;
+  private double speed = 1.0;
+
+  /** The slowest and fastest game speed a rule set may ask for (FX_R09.15). */
+  public static final double MIN_SPEED = 0.5;
+
+  /** See {@link #MIN_SPEED}. */
+  public static final double MAX_SPEED = 1.5;
 
   /**
    * Creates a match.
@@ -79,7 +88,51 @@ public final class Match {
   }
 
   /**
-   * Lets real time pass.
+   * Registers a listener that is told every event, after the receiver given to {@link #advance} or
+   * {@link #step}. Statistics listen here.
+   *
+   * @param listener the listener
+   */
+  public void addEventListener(EventSink listener) {
+    eventListeners.add(listener);
+  }
+
+  /**
+   * Stops or resumes the game. While paused no time passes in the game: no step is taken and no
+   * time is saved up for later (FX_R02.13).
+   *
+   * @param paused true to pause
+   */
+  public void setPaused(boolean paused) {
+    this.paused = paused;
+  }
+
+  /**
+   * Tells whether the game is paused.
+   *
+   * @return true while paused
+   */
+  public boolean paused() {
+    return paused;
+  }
+
+  /**
+   * Sets how fast the game runs against real time (FX_R09.15). The steps stay the same; only how
+   * many are taken per second of real time changes, so the course of the game does not depend on
+   * it.
+   *
+   * @param speed 0.5 to 1.5; 1 is real time
+   * @throws IllegalArgumentException outside that range
+   */
+  public void setSpeed(double speed) {
+    if (!(speed >= MIN_SPEED && speed <= MAX_SPEED)) {
+      throw new IllegalArgumentException("the game speed must be 0.5 to 1.5: " + speed);
+    }
+    this.speed = speed;
+  }
+
+  /**
+   * Lets real time pass. Nothing happens while the game is paused.
    *
    * @param seconds real time since the last call; negative values count as zero
    * @param events receives the events of the steps taken
@@ -89,7 +142,10 @@ public final class Match {
     if (!Double.isFinite(seconds)) {
       throw new IllegalArgumentException("elapsed time must be a finite number: " + seconds);
     }
-    unspent += StrictMath.max(0, seconds);
+    if (paused) {
+      return 0;
+    }
+    unspent += StrictMath.max(0, seconds) * speed;
     int steps = 0;
     while (unspent >= SimConstants.TICK_SECONDS && steps < MAX_STEPS_PER_ADVANCE) {
       step(events);
@@ -117,8 +173,20 @@ public final class Match {
     }
     TickInput input = new TickInput(tick, inputs, pending);
     pending.clear();
+    EventSink all =
+        eventListeners.isEmpty()
+            ? events
+            : event -> {
+              try {
+                events.accept(event);
+              } finally {
+                for (EventSink listener : eventListeners) {
+                  listener.accept(event);
+                }
+              }
+            };
     try {
-      simulation.step(input, events);
+      simulation.step(input, all);
     } finally {
       // A step the simulation took is part of the match, also when the receiver of its events
       // failed; a step it refused is not.

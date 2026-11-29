@@ -20,7 +20,8 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 3, avstämning 3, skepp 2, vapen 1, regler 1 |
 | `InputSource` | session.api | fryses vid W1-grinden | Lämnar ett `PlayerInput` per steg; människa, senare bot och fjärrspelare |
 | `ReplayHeader` | session.api | fryses vid W1-grinden | Programversion, kontrollsummor för bana och data, antal spelare, frö |
-| `Match` | session.api | utkast till W3 | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma |
+| `Match` | session.api | utkast till W3 | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma. Sedan W3 paus, spelhastighet 0,5–1,5 och händelselyssnare (`docs/adr/0026`) |
+| `MatchStats`, `PlayerStats`, `Series` | session.api | nya i W3 | Statistik per spelare ur händelserna; en serie dueller till ett antal vinster (`docs/adr/0026`) |
 | `Replay`, `Recorder`, `Playback`, `ReplayException` | session.api | utkast till W3 | Inspelning och uppspelning; vägrar fel programversion, bana eller data, och en inspelning som inte leder till sin slutsumma |
 | `LabSession` | clientcore.api | gäller för W1–W2 | Flyglabbet som programmet kör det: `open`, `frame`, `scene`, textrader, `close` |
 | `FrameTimer`, `FlightFiles` | clientcore.api | gäller för W1–W2 | Utjämnad tidmätning med given klocka; sparar varje flygning som inspelning och värdelista |
@@ -32,7 +33,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 
 Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`–`0025`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`–`0026`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
 
 ## Kommer
 

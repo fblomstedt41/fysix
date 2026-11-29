@@ -149,7 +149,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R02.14
     text: "Paus, menyval och andra engångshandlingar ska utlösas en gång per tryck, oavsett hur länge tangenten hålls."
     prio: Ska
@@ -677,7 +677,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R06.10
     text: "Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad."
     prio: Ska
@@ -1775,7 +1775,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R13.02
     text: "En resultatskärm ska visas efter varje match och uppdrag."
     prio: Ska
@@ -1787,7 +1787,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R13.04
     text: "Rekord ska sparas per bana och regeluppsättning. Ett rekord satt med andra regler än banans standard ska märkas \"Ändrade regler\"."
     prio: Ska
