@@ -1,0 +1,65 @@
+# W3 Duell och första bot: omfång
+
+Mål: det första färdiga lilla spelet. Två till fyra vid samma dator, eller en mot en enkel bot.
+
+## Det som byggdes
+
+| Del | Modul | Commit | Beslut |
+|---|---|---|---|
+| `World` och `LabSession` delade i sina delar, utan ändrat beteende | `sim`, `client-core` | 3ba01aa, d3d760f | `docs/adr/0020` |
+| Skeppsklasser, vapen och regeluppsättningar som datafiler; banformat 3 med jämn gravitation och dödliga väggar | `format` | 5ee267f | `0021` |
+| Matcher med skeppsklass, lag och liv per spelare och en regeluppsättning; jämn gravitation; Klassisk stänger av fartaket och slungbonusen | `sim` | 8270b7e | `0022` |
+| Kanonen: skott som ärver farten och faller i gravitationen; sköld, skrov och energi; skada av skott | `sim` | 0257647 | `0023` |
+| Skada av väggar och kroppar; dödliga väggar; krockar mellan skepp efter massa | `sim` | 382ec27, 20d8f8d | `0023` |
+| Återuppståndelse med skydd; liv; duellens slut | `sim` | 1992d0a | `0024` |
+| Efterbrännare och broms | `sim` | 212c9be | `0025` |
+| Paus, spelhastighet, statistik och serier | `session` | 118cd4e | `0026` |
+| Den nya modulen `ai` och den enkla boten | `ai`, `session` | eeb7428 | `0027` |
+| Tre duellbanor; långkörning av 1 000 botmatcher (`./gradlew soak`) | `assets`, `ai` | df82e12 | `0028` |
+| Inställningsfil och tangentmappning för fyra spelare, handkontroll, tangenttestare | `format`, `client-core` | e22745d | `0029` |
+| Spelets flöde: huvudmeny, uppställning, match, paus, resultat, inställningar | `client-core` | 1165e30 | `0030` |
+| Duellen på skärmen: delad och gemensam kamera, spelarnas färger och märken, HUD | `client-core` | 0577440 | `0031` |
+| Ljud ur parameterfiler och ljudstyrning med förtur; förteckning över material | `format`, `client-core`, `assets` | 6049846 | `0032` |
+| Fönsterprogrammet: menyer och HUD som text, rutor, ljud, handkontroller, inställningarna sparas; flyglabbet nås från menyn | `client-gdx`, `desktop` | 20788ee | `0033` |
+| Inställningen för effekter får verkan; liven följer regeluppsättningen; bilden går på speltid | `client-core` | caf260f | – |
+
+## Kraven i vågen
+
+59 krav. Aktuell status och tester står i `docs/krav/matris.md`, avsnitt W3. Därtill har W3 gjort tre krav från andra vågor klara eller nästan: FX_R02.08 (W3, väggskada), FX_R02.09 (dödliga väggar) och FX_R05.12 (krockar mellan skepp).
+
+**Klara (42).** Varje klart krav åberopas av ett test som visar hela kravet.
+
+**Större än vågen (17).** Den del som hör till W3 är byggd; resten kommer i den våg som anges.
+
+| Krav | Byggt i W3 | Återstår | Kommer |
+|---|---|---|---|
+| FX_R02.04 | Steglös gas, sväng eller peka dit, i logiken | Prövat med en riktig handkontroll | W3 (människa) |
+| FX_R02.05 | Alla tangenter per spelare går att ändra | Handkontrollens knappar går inte att byta | W9 |
+| FX_R02.06 | Två på ett tangentbord; fyra handkontroller i logiken | Prövat med riktiga handkontroller | W3 (människa) |
+| FX_R02.10 | Tillbaka efter 2 s vid basen, skyddad 2 s tills skeppet skjuter | Kontrollpunkter | W5, W7 |
+| FX_R02.13 | Pausen stoppar simuleringen, och bilden står still med den | Musik och andra tidräknare som kommer | W9 |
+| FX_R03.02 | Motorkraft delad med massa med bränsle | Ammunition och last har ingen massa än | W4, W7 |
+| FX_R03.03 | Storleken avgör träffyta, krockform och kamerans ring | Radarn | W4 |
+| FX_R03.08 | Skrov, sköld som laddas efter en paus, energi som laddas | Skrovet lagas på en platta | W5 |
+| FX_R04.20 | Skepp krockar efter massa | Fria föremål krockar med skepp och varandra | W4 |
+| FX_R06.08 | Egna skott efter 0,5 s; reglerna kan stänga av egna träffar och lagskada | En bana kan stänga av dem | W5 |
+| FX_R07.14 | Nästa lediga startpunkt; annars knuffas det som står i vägen | Startpunkter per lag | W8 |
+| FX_R13.02 | Resultat efter varje match | Efter uppdrag | W7 |
+| FX_R15.02 | Ett eget ljud för varje händelse som finns i W3 | Plock, tankning, målsökning, explosioner i fler storlekar | W4–W8 |
+| FX_R16.04 | Huvudmeny, läge, bana, utrustning, paus, resultat | Val av skepp (en klass finns) | W8 |
+| FX_R16.06 | Fönster eller helskärm, bildsynk, effekter, ljud, styrning, flyghjälp, textstorlek | Upplösning i fönster; språk (bara svenska) | W5, W9 |
+| FX_R16.15 | Textstorleken ställs in och används när menyer och HUD ritas | Ingen bild prövar en annan storlek | W3 (människa) |
+| FX_R18.02 | Bild, ljud, tangenter, handkontroller och fönster går genom libGDX i fönsterprogrammet | Inget test visar att inget annat används; `arkitekturvakt` bedömer | W3 (granskning) |
+
+## Preciseringar som läggs fram för beställaren
+
+- **Menytangenterna** (pilarna, Enter, mellanslag, Escape) går inte att ändra, så att ingen inställning kan stänga ute en spelare (`docs/adr/0029`). Kravet säger att alla tangenter ska gå att ändra.
+- **Menyer och HUD ritas som text**, inte med scene2d som planen sade (`docs/adr/0033`).
+- **Fria föremål stoppar skott men knuffas inte** (`docs/adr/0023`); det kommer med W4.
+- **Bromsen tar inget bränsle**; kravet säger inte att den ska.
+- **Utan automatisk zoom** är skalan fast, 600 e från mitten till överkanten (`docs/adr/0031`).
+- **Spelarnas färger** är fyra av de åtta grundfärgerna, och varje skepp bär ett märke (`docs/adr/0031`).
+
+## Det som bara en människa kan avgöra
+
+Se `spelprov-protokoll.md`: om två personer vill spela en elfte match, hur ljuden låter, om handkontrollen fungerar på den här datorn, vilka tangenter två spelare kan hålla samtidigt, och om boten känns rättvis.

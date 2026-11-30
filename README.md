@@ -2,7 +2,7 @@
 
 Ett 2D-spel där man flyger ett skepp med rotation och dragkraft i en värld av planeter, månar och väggar, med gravitationen som huvudmekanik. Skrivet i Java 21 med libGDX. Efterföljare till Fysix från 2007–2010.
 
-Spelet byggs i vågor. **Läget just nu: våg W0 och W1 är klara; W1 är provflugen av beställaren, som svarade "bygg klart allt, detta funkar bra!". Våg W2 (kamera, landning, fartak, flyghjälp, sandlåda) är byggd och granskad i två omgångar utan kvarstående hinder (`docs/waves/W2/grindrapport.md`); ingen människa har sett den i rörelse. Det finns inga vapen, motståndare eller menyer.**
+Spelet byggs i vågor. **Läget just nu: våg W0 och W1 är klara; W1 är provflugen av beställaren, som svarade "bygg klart allt, detta funkar bra!". Våg W2 (kamera, landning, fartak, flyghjälp, sandlåda) är byggd och granskad (`docs/waves/W2/grindrapport.md`). Våg W3 (duell för två till fyra vid samma dator, kanon, sköld, en enkel bot, menyer, ljud) är byggd och ska granskas (`docs/waves/W3/omfang.md`). Ingen människa har sett W2 eller W3 i rörelse.**
 
 ## Det här fungerar
 
@@ -23,8 +23,14 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W2 | Landning, mjukt fartak, banprognos, slungbonus, klämning, sandlådans kommandon | Testerna i `sim`; `./gradlew labb` |
 | W2 | Automatisk zoom, riktningsring, flyghjälp, sandlåda i flyglabbet | Testerna i `client-core`; bildtesterna i `client-gdx` |
 | W2 | Banformat version 2 och avstämningsformat version 2; filer i version 1 läses in och förs över | Testerna i `format` |
+| W3 | Skeppsklasser, vapen, regeluppsättningar (Modern, Klassisk), banformat 3, inställningar och ljudparametrar som datafiler | Testerna i `format` |
+| W3 | Kanon, skott i gravitationen, sköld, skrov, energi, skada av skott, väggar och krockar, dödliga väggar, återuppståndelse med skydd, liv, duellens slut, efterbrännare, broms | Testerna i `sim` |
+| W3 | Paus, spelhastighet, statistik per spelare, serier | Testerna i `session` |
+| W3 | En enkel bot som undviker väggar och kroppar och skjuter; tre duellbanor; 1 000 botmatcher utan låsta lägen | Testerna i `ai`; `./gradlew soak` skriver `build/soak/rapport.md` |
+| W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval för fyra spelare, tangenttestare, delad och gemensam kamera, HUD, ljudstyrning | Testerna i `client-core`, genom en skriptad körning från start till avslut |
+| W3 | Spelets skärmar ritade | Bildtesterna i `client-gdx` |
 
-W2 i fönster är startat av byggaren 2026-11-29 och gick i 14 sekunder utan fel enligt loggen; det avbröts utifrån, så ingen flygning sparades. Ingen har sett det. Hur zoomen, flyghjälpen och sandlådan känns står därför inte i tabellen.
+W2 i fönster är startat av byggaren 2026-11-29 och gick i 14 sekunder utan fel enligt loggen; det avbröts utifrån, så ingen flygning sparades. W3 i fönster är startat av byggaren 2026-11-30 och stod i huvudmenyn i knappt 30 sekunder utan fel. Ingen har sett det eller hört ljudet, och ingen handkontroll är prövad. Hur zoomen, flyghjälpen, sandlådan, duellen och ljuden känns och låter står därför inte i tabellen.
 
 Allt är prövat på macOS med Apple M1. Windows och Linux är inte prövade.
 
@@ -33,11 +39,16 @@ Allt är prövat på macOS med Apple M1. Windows och Linux är inte prövade.
 Kräver en Java-installation som Gradle kan starta med (prövat med Java 24); Java 21 för själva bygget hämtas automatiskt om den saknas.
 
 ```
-./gradlew run            starta flyglabbet: pilar svänger och gasar, pil ned vänder mot farten,
-                         Z/X zoomar, H flyghjälp, 1 ställer ut ett föremål, 2 explosion,
-                         Tab reglagen (W/S väljer, A/D ändrar), R börjar om, F helskärm,
-                         Esc avslutar. Varje flygning sparas i flygningar/
+./gradlew run            starta spelet. Menyerna: pilarna, Enter, Esc. I duellen flyger
+                         spelare 1 med pilarna, punkt skjuter, komma är efterbrännare;
+                         spelare 2 med W A S D, vänster Shift skjuter, Q efterbrännare.
+                         Esc pausar. Tangenterna går att ändra under Inställningar.
+                         Flyglabbet nås från huvudmenyn: pilar, Z/X zoomar, H flyghjälp,
+                         1 föremål, 2 explosion, Tab reglagen, R börjar om, F helskärm,
+                         Esc tillbaka till menyn. Varje flygning sparas i flygningar/
 ./gradlew labb           kör fysiklabbet; rapport och diagram i build/labb/
+./gradlew soak           1 000 botmatcher; rapport i build/soak/rapport.md
+./gradlew sounds         gör ljudfilerna ur parameterfilerna i assets/sounds/
 ./gradlew quick          det varje commit måste klara: format, snabba tester, arkitektur, krav
 ./gradlew check          quick + långsamma tester + bildtester (kräver vaken skärm)
 ./gradlew spotlessApply  formatera koden
@@ -63,15 +74,16 @@ tools/hooks/test-hooks.sh  visa att krokarna avvisar det de ska
 ```
 format/      dataformat (ren Java)
 sim/         simuleringen (ren Java)
-session/     matchslinga och repris (ren Java)
-client-core/ kamera, partiklar, ritlista, reglage (ren Java)
+ai/          botar (ren Java)
+session/     matchslinga, repris, statistik (ren Java)
+client-core/ spelets flöde, menyer, kamera, HUD, reglage, ljudstyrning (ren Java)
 testkit/     testhjälp: kravmärkning
 kravtool/    kravspårning: matris och kontroll
 lab/         fysiklabbet: scener som mäter simuleringen
 archtest/    arkitekturregler
-client-gdx/  ritkedja, ritning av ritlistan, shaders (libGDX)
-desktop/     start av programmet (libGDX)
-assets/      shaders, data och banor; senare ljud
+client-gdx/  ritkedja, ritning av ritlistan, text, ljud, handkontroller (libGDX)
+desktop/     programmets fönster (libGDX)
+assets/      shaders, data, banor och ljud
 docs/        krav, plan, beslut, arkitektur, vågrapporter, underlag
 tools/hooks/ commit-krokar
 .claude/     granskningsagenter och färdigheten /vaggrind
