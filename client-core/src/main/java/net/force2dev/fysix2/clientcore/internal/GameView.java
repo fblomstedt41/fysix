@@ -60,6 +60,9 @@ public final class GameView {
   private boolean split;
   private double aspect = 16.0 / 9.0;
 
+  /** The shared view of the latest frame with a ship in play, kept while none is. */
+  private double lastShared = -1;
+
   /**
    * Starts the picture of a duel.
    *
@@ -243,10 +246,13 @@ public final class GameView {
       largest = Math.max(largest, half[slot] / factor[slot]);
     }
     if (minX > maxX) {
-      return largest;
+      // Every ship is destroyed at once, as two that hit each other last: keep the view there was,
+      // or the largest one before there was any.
+      return lastShared > 0 ? lastShared : tuning.cameraMaxView();
     }
     double spread = Math.max((maxY - minY) / 2, (maxX - minX) / 2 / aspect) * MARGIN;
-    return Math.max(largest, spread);
+    lastShared = Math.max(largest, spread);
+    return lastShared;
   }
 
   /** Where the shared camera looks: the middle of the ships in play, or of all when none is. */

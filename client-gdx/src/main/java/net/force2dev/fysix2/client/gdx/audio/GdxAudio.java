@@ -15,6 +15,7 @@ import net.force2dev.fysix2.clientcore.api.Sound;
 public final class GdxAudio implements AudioPort, Disposable {
 
   private final Map<Sound, com.badlogic.gdx.audio.Sound> sounds = new EnumMap<>(Sound.class);
+  private long started;
 
   /** Loads every sound. */
   public GdxAudio() {
@@ -26,7 +27,20 @@ public final class GdxAudio implements AudioPort, Disposable {
   @Override
   public long play(Sound sound, float volume, float pitch, float pan, boolean loop) {
     com.badlogic.gdx.audio.Sound s = sounds.get(sound);
-    return loop ? s.loop(volume, pitch, pan) : s.play(volume, pitch, pan);
+    long voice = loop ? s.loop(volume, pitch, pan) : s.play(volume, pitch, pan);
+    if (voice >= 0) {
+      started++;
+    }
+    return voice;
+  }
+
+  /**
+   * How many sounds libGDX has started so far, for the smoke test of the window.
+   *
+   * @return the number
+   */
+  public long started() {
+    return started;
   }
 
   @Override

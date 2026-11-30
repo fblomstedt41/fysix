@@ -29,6 +29,14 @@ public final class Starfield {
    * @param out receives the stars
    */
   public static void draw(CameraState camera, int screenWidth, int screenHeight, DrawList out) {
+    if (!(camera.zoom() > 0)
+        || Double.isInfinite(camera.zoom())
+        || !Double.isFinite(camera.x())
+        || !Double.isFinite(camera.y())) {
+      // No view to put stars in. An infinite zoom once made the loops below run past the end of
+      // the long range and never stop.
+      return;
+    }
     double scale = Camera.screenScale(screenHeight);
     double cell = CELL * scale;
     for (int layer = 0; layer < PARALLAX.length; layer++) {

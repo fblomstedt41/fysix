@@ -63,6 +63,15 @@ public final class GameFlow {
   private boolean labRequest;
 
   /**
+   * Seconds left before the results take a key. A player still firing when the match ends must not
+   * skip the results with the next press of the fire key, which also chooses in the menus.
+   */
+  private double resultsLock;
+
+  /** How long the results ignore keys after they appear. */
+  static final double RESULTS_LOCK_SECONDS = 1.5;
+
+  /**
    * Starts at the main menu, or at the failure when the data could not be read.
    *
    * @param data the game's data, or null when it could not be read
@@ -175,7 +184,13 @@ public final class GameFlow {
         audio.stopAll();
         series.matchEnded(match.view().match().winner());
         go(State.RESULTS);
+        resultsLock = RESULTS_LOCK_SECONDS;
       }
+      return;
+    }
+    if (state == State.RESULTS && resultsLock > 0) {
+      resultsLock -= seconds;
+      input.clearPresses();
       return;
     }
     if (rows.isEmpty() && input.takeMenuPress(MenuKey.BACK)) {

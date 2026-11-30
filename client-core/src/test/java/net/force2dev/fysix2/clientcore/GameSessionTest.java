@@ -105,6 +105,10 @@ class GameSessionTest {
         session.frame(FRAME);
       }
       assertNotNull(session.menu(), "the match ended within " + seconds + " s");
+      // The results take no keys for their first moment.
+      for (int f = 0; f < 100; f++) {
+        session.frame(FRAME);
+      }
     }
   }
 
@@ -144,6 +148,7 @@ class GameSessionTest {
     game.playUntilResults(300);
     MenuScreen results = game.menu();
     assertEquals("Spelare 2 vann", results.title());
+
     assertTrue(results.lines().get(1).startsWith("Spelare 1"), results.lines().toString());
     assertTrue(results.lines().get(2).startsWith("Spelare 2 bot"), results.lines().toString());
     assertEquals(List.of("Till menyn"), results.rows().stream().map(MenuRow::label).toList());
@@ -291,5 +296,24 @@ class GameSessionTest {
     setup.change(5, -1);
     assertEquals("4", setup.rows().get(5).value(), "player 1 with a handicap");
     assertEquals("5", setup.rows().get(8).value());
+  }
+
+  @Test
+  @Krav({"FX_R13.02", "FX_R02.14"})
+  void aPlayerStillFiringWhenTheMatchEndsDoesNotSkipTheResults() {
+    Game game = new Game();
+    duelAgainstTheBot(game, "en match");
+    for (int f = 0; f < 300 * 60 && game.session.menu() == null; f++) {
+      game.session.frame(FRAME);
+    }
+    assertEquals("Spelare 2 vann", game.menu().title());
+    game.press(".");
+    game.press("Enter");
+    assertEquals("Spelare 2 vann", game.menu().title(), "the results stay");
+    for (int f = 0; f < 100; f++) {
+      game.session.frame(FRAME);
+    }
+    game.press("Enter");
+    assertEquals("Fysix 2", game.menu().title(), "and take keys after a moment");
   }
 }

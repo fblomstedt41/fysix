@@ -157,6 +157,16 @@ final class Game extends ApplicationAdapter {
         key -> RenderPipeline.standard(paneWidth, paneHeight, painter));
   }
 
+  /** The game, for the smoke test that drives the real window. */
+  GameSession session() {
+    return game;
+  }
+
+  /** The sound system, for the smoke test. */
+  GdxAudio audio() {
+    return audio;
+  }
+
   @Override
   public void dispose() {
     if (lab != null) {

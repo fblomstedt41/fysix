@@ -336,4 +336,27 @@ class GameViewTest {
           "an arrow in " + colour);
     }
   }
+
+  @Test
+  @Krav("FX_R08.12")
+  void whenEveryShipIsDestroyedAtOnceTheSharedViewKeepsItsSize() {
+    // Under Klassisk the cave floor is deadly: two ships that do nothing fall onto it and are
+    // destroyed in the same step. The shared camera then has no ship to frame.
+    Duel cave = new Duel("grottan", "klassisk", 2);
+    org.junit.jupiter.api.Assertions.assertTimeoutPreemptively(
+        java.time.Duration.ofSeconds(20),
+        () -> {
+          for (int f = 0; f < 60 * 10; f++) {
+            cave.frames(1);
+            if (cave.sim.view().status(0).destroyed() && cave.sim.view().status(1).destroyed()) {
+              break;
+            }
+          }
+          assertTrue(
+              cave.sim.view().status(0).destroyed() && cave.sim.view().status(1).destroyed());
+          DrawList scene = cave.panes().get(0).scene();
+          assertTrue(
+              scene.shapes().size() < 5000, "a picture of ordinary size: " + scene.shapes().size());
+        });
+  }
 }
