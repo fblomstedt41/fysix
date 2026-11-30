@@ -431,3 +431,227 @@ De andra värdena i kapitel 21 som W3 använder stämmer: acceleration 200, rota
 **B5 är en brist som rättningen har infört, och den ska rättas i vågen.** Den syns i Grottan, så jag råder att den rättas före spelprovet. Annars ska spelprovarna få veta om den. Rättningen berör bara `ShipCollisions.place` och `separate`, och testet i B5 visar den.
 
 Noteringarna N13–N17 kan vänta. N14 är en fråga för beställaren tillsammans med preciseringen om skottens tak.
+
+## Andra omgranskningen
+
+Datum: 2026-11-30. Granskad commit: `92ba40d`, med arbetskopian ren. Jämförd med `b4aa996`, som jag granskade i förra omgranskningen. Dator: Apple M1, macOS.
+Skriven av `flyglabb-domare`. Jag har inte ändrat kod, tester, krav eller datafiler, och jag har inte committat. Det enda jag har skrivit i repot är det här avsnittet; `./gradlew labb` och ett test i `ai` har skrivit under `build/`.
+
+**Utfall: B5 är borta för två skepp, och N13 är borta.** Rättningen har inte förstört glidningen längs väggar, hörn och spetsar. Den har inte heller förstört skepp på en måne, rörelsemängden eller energin, och inget skepp kryper in i en vägg eller en kropp på tio minuter.
+
+**Men B5 finns kvar när tre eller fler skepp ligger i rad mot en vägg, och i ett fall har rättningen gjort det värre: ett skepp går igenom ett annat.** Det är B6, en brist. Dessutom har jag hittat en äldre brist i krockarna som ingen granskning har sett förut (N18), och två noteringar till (N19, N20).
+
+**Grinden kan passeras från min sida.** Det finns inget hinder. B6 ska rättas i vågen. Ska tre eller fyra spela vid spelprovet, bör den rättas före det.
+
+- **Två skepp:** alla mina B5-fall ger nu högst 0,005 e överlapp, mot 3,85–11,67 e i `b4aa996`.
+- **Tre eller fler skepp:** tre jagare som står på varandra mot Grottans vägg sjunker in i varandra med 0,33 e/s tills de nästan ligger på samma plats. Efter 36 s hoppar det understa 12 e åt sidan i ett steg. Fyra jagare står i rad på golvet, och de tre bakre trycker mot väggen. Efter 8 s har ett skepp gått igenom ett annat.
+
+Jag kan fortfarande inte se fönstret, höra ljudet eller avgöra hur en duell känns.
+
+### A1. Så gjordes granskningen
+
+| Vad | Hur |
+|---|---|
+| Läst | `git show 92ba40d`: hela `ShipCollisions`, ändringen i `Mover`, de tre nya testerna i `DamageTest`, `0035` och `omfang.md`. Dessutom `World.advance`, `Landing`, `Walls` och `Geometry.pathCrossesSegment` |
+| Byggen | `format`, `sim` och `TestWorlds` ur `git archive` för `b4aa996` och `92ba40d`, kompilerade för sig utanför repot. Mina program från förra omgranskningen kördes oförändrade mot båda |
+| Mutanter | Fem kopior av `92ba40d` utanför repot. I var och en tog jag bort en sak:<br>m0: hela `ShipCollisions` som i `b4aa996`<br>m1: vägprovet i `fits`<br>m2: isärskjutningen av skepp som inte närmar sig varandra<br>m3: glidningen längs väggar<br>m4: det tredje anropet av `giveWay`, där det första skeppet tar det som det andra inte kunde ta<br>I varje kopia körde jag `DamageTest` med Gradle, och mina egna fall mot m2, m3 och m4 |
+| Nya egna fall | - Högar med tre och fyra skepp i Grottan<br>- En rad skepp på golvet som trycks mot väggen<br>- Fyra skepp som trycker in i samma hörn<br>- Skepp på en måne i bana, i 5, 20 och 40 e/s<br>- Två skepp parkerade bredvid varandra<br>- Tio minuters fasttryckning: i ett hörn, på en spets, i en V-skåra (med två och med tre skepp), på en planet och på en måne<br>- Snabba ramningar mot ett skepp som ligger mot en vägg: 150–1 500 e/s, sidoförskjutning 0–11,5 e, 192 fall per fart |
+| Lådprov och slagsmål | Samma som förra gången: 24 körningar à 300 s och 24 à 120 s, mot båda commits. Slagsmålet två gånger mot `92ba40d` |
+| Bygget | `./gradlew labb --rerun-tasks` två gånger. `:ai:test --tests MatchDeterminismTest --rerun` grönt. Testtiderna läste jag ur `sim/build/test-results`, från körningen kl. 14:55, strax före commit |
+
+### A2. B5 och N13
+
+| Fall | `b4aa996` | `92ba40d` | Väntat | Omdöme |
+|---|---|---|---|---|
+| Grottan som den levereras: ett skepp faller på ett som står 0–3 e från väggen, fyra hörn, fem avstånd, 10 s | 3,85–4,09 e vid 0,1–3 e från väggen, kvar efter 10 s | 0,000 e hela tiden | ≤ 0,1 e | **Åtgärdat** |
+| Samma vid vänster ramvägg, med det fallande skeppet i plats 0 | 3,85–4,09 e | 0,000 e | ≤ 0,1 e | åtgärdat |
+| Grottan: dyk mot ett skepp i ett hörn i 10°–70°, gas i 3 s, sedan 10 s utan gas, fyra hörn | 5,11–5,59 e efter 10 s (vid 10°–20°) | 0,000 e | ≤ 0,1 e | **Åtgärdat** |
+| Grottan: tryck längs golvet in i hörnet i 1–3 s, 0°–30° | högst 0,014 e | 0,000 e | ≈ 0 | åtgärdat |
+| Utan gravitation: full gas mot ett skepp i ett hörn i 10 s, 10°–90° | upp till 11,67 e, kvar 10 s efter | högst 0,0019 e | ≈ 0 | **Åtgärdat** |
+| Samma med gravitation 40 | upp till 7,89 e under trycket och 11,95 e efter 10 s utan gas | 0,000 e | ≈ 0 | åtgärdat |
+| 54 ramningar mot ett skepp i ett hörn, 250–1 500 e/s, där den som rammar håller gasen efter mötet | överlapp i 55 774 steg, upp till 12,00 e | 255 steg, högst 0,0053 e | ≈ 0 | åtgärdat |
+| Stapling på golv och planet, och ett skepp som trycker ett annat mot en vägg | 0,014–0,19 e | 0,000 e | ≈ 0 | åtgärdat |
+| Två skepp parkerade 0,5 e inne i varandra på ett golv | 0,5 e i 20 s | isär i första steget, och sedan landade igen | 0 | åtgärdat |
+| **N13:** ett skepp med massa 31 rammar i 1 500 e/s en jagare mot en vägg 1 e tjock, 64 fall | 2 hamnar på andra sidan | ingen på andra sidan, ingen i väggen | 0 | **Åtgärdat** |
+| N13: jagare mot jagare, väggar 0,4 och 1 e tjocka | 0 | 0 | 0 | ingen ändring |
+| N13: fart efter en krock mellan massa 31 och 11 | 1 738,9 e/s (9 av 197 över taket) | samma | – | Kvar som notering. Det gäller först när en andra skeppsklass kommer |
+
+### A3. Det rättningen kan ha förstört
+
+| Punkt | `b4aa996` | `92ba40d` | Väntat | Omdöme |
+|---|---|---|---|---|
+| Rörelsemängd i 197 rena krockar | relativt fel 2,0·10⁻¹⁵ | 2,0·10⁻¹⁵ | bevarad | ingen ändring |
+| Energiförlust i samma krockar, jämfört med (1 − 0,5²) · ½ μ vₙ² | 8,7·10⁻¹⁶ | 8,7·10⁻¹⁶ | samma | ingen ändring |
+| Isärskjutning utan stöt (`giveWay`, rad 138–176) | – | ändrar bara läget, inte farten (läst) | ingen fart ur ingenting | ingen |
+| H1-fallen: fri rymd, 300 e/s och massa 31 | 451,00 e; 787,87 e; 236,00 e | samma. Paret bredvid planeten följer samma bana som förut | 450 e; 787,5 e; 236 e | ingen ändring |
+| Glidning längs golv och väggar (staplar, rader, hörnfall, spetsar, skåror) | – | Inget steg med ett skepp mer än 10⁻⁶ e in i en vägg. Ingen medelpunkt har korsat en vägg | 0 | ingen |
+| En spets 2 e bred vid foten: ett skepp på toppen, ett annat gasar nedåt i 10 min | 0 i väggen | högst 2,4·10⁻¹² e i väggen | ≤ 2·10⁻⁹ e | ingen |
+| En V-skåra på 37°, två skepp, det övre gasar nedåt i 10 min | 12,00 e överlapp den första minuten | 0,000 e. Högst 3,0·10⁻⁹ e i väggen | ≤ 2·10⁻⁹ e (`0035`) | ingen; skillnaden är avrundning |
+| Samma skåra med tre skepp, 10 min | 12,00 e hela körningen | högst 0,33 e i ett steg, 0,0006 e den sista minuten | ≈ 0 | bättre |
+| Krypning: hörn, planet och skåra, fasttryckta i 10 min | – | Största djup i en vägg 3,0·10⁻⁹ e och i planeten 2,0·10⁻⁹ e. Inget av dem växer från minut 1 till minut 10 | ska inte växa | ingen |
+| Skepp på en måne i 5, 20 och 40 e/s: bredvid varandra, staplade, och det ena knuffar det andra längs ytan | högst 0,038 e överlapp; högst 8·10⁻¹² e i månen | 0,000 e; högst 2,0·10⁻⁹ e i månen | ≈ 0 | ingen |
+| Fyra skepp gasar in i samma hörn utan gravitation i 5 s | högst 0,51 e i ett steg | högst 0,16 e i ett steg, isär efteråt | ≈ 0 | ingen |
+| Lådprovet, 24 × 300 s | inget i en vägg eller en kropp, ingen medelpunkt genom en vägg | samma, och samma tillståndssummor | – | ingen |
+| Slagsmålet, 24 × 120 s | högst 0,27 e i ett steg | högst 0,38 e i ett steg, när ett tredje skepp rammar ett par som trycker varandra | – | liten |
+| Samma slagsmål två gånger | – | samma tillståndssumma i alla 24 körningar | samma | ingen |
+| **Tre jagare i en stapel mot Grottans vägg, orörda** | sjunker 0,33 e/s; 12,00 e efter 40 s, och blir kvar så | sjunker 0,33 e/s. Efter 36,5 s hoppar det understa 12,0 e åt sidan i ett steg | ≤ 0,1 e, inga hopp | **B6** |
+| **Tre i rad på Grottans golv, det bakre gasar mot väggen** | 3,26 e efter 6 s och kvar efter att gasen släppts; 12,00 e efter 24 s | 3,13 e efter 6 s och isär efter att gasen släppts. Efter 24 s har två skepp bytt plats | ≤ 0,1 e | **B6** |
+| **Fyra i rad, de tre bakre gasar mot väggen** | 0,17 e under trycket, högst 0,66 e i något steg | 4,8 e efter 6 s. Efter 8 s har ett skepp gått igenom ett annat och ligger 6,0 e inne i två skepp i 16 s | ≤ 0,1 e, samma ordning | **B6, värre än förut** |
+| Fyra jagare i en stapel mot väggen | 11,43 e | 6,00 e, och ett hopp på 13,4 e i ett steg | ≤ 0,1 e | B6 |
+| Snabb ramning mot ett skepp som ligger mot en vägg | missade stötar, se N18 | lika många missade stötar, men inget överlapp efter steget | – | N18, äldre |
+| Tid för de nya testerna | – | 10,7 s för tunnväggstestet, 17,2 s för hela `sim` | `quick` under 90 s | N20 |
+
+#### B6. Tre eller fler skepp i rad mot en vägg sjunker in i varandra, och fyra kan gå igenom varandra (Brist)
+
+**Var.** `ShipCollisions.java`:
+
+- **Rad 64 och 99–105.** Paren löses ett i taget. Mötet räknas från stegets början (`combat.startX`) till där skeppet är nu. I "där skeppet är nu" ingår det som ett tidigare par i samma steg har skjutit det.
+  - Antag att paret (0, 1) har skjutit skepp 1 in mot skepp 2.
+  - Då ser det ut som att skepp 1 mötte skepp 2 under steget (`t > 0`).
+  - `place` lägger då tillbaka skepp 1 där mötet skulle ha skett längs den vägen, och isärskjutningen från paret (0, 1) är ogjord.
+
+  Jag har sett det steg för steg i en kopia av klassen med utskrifter: skepp 1 skjuts från 115,985 till 118,000, och paret (1, 2) lägger tillbaka det på 115,99.
+- **Rad 146–148.** När två skepp ligger nästan helt i varandra blir riktningen mellan dem godtycklig. Vid avståndet 0 skjuts skeppet med lägst nummer 12 e i positiv x-led. Därför hoppar skeppen, eller byter plats.
+
+**Vad (kört).** Grottan, Modern, jagaren och kanonen som de levereras:
+
+- **Tre jagare i en stapel mot vänster ramvägg, orörda.** Skepp som ligger mot samma vägg har samma x och står därför exakt i rad.
+  - Det mellersta sjunker in i det understa med 0,33 e/s: 3,15 e efter 10 s, 6,48 e efter 20 s och 9,82 e efter 30 s.
+  - Efter 36,5 s hoppar det understa 12,0 e åt sidan i ett enda steg, utan fart.
+  - I `b4aa996` sjönk det lika fort. Sedan låg två skepp på exakt samma plats resten av minuten.
+- **Tre i rad på golvet vid väggen, och det bakre gasar mot väggen.**
+  - Överlappet är 2,0 e efter 4 s, 6,5 e efter 12 s och 10,9 e efter 20 s.
+  - Efter 24 s har det första och det andra bytt plats.
+  - Släpps gasen efter 6 s, går de isär på mindre än 10 s.
+- **Fyra i rad, och de tre bakre gasar mot väggen.**
+  - Överlappet är 3,2 e efter 4 s.
+  - Efter 8 s har det tredje gått igenom det andra. Det ligger 6,0 e inne i både det första och det andra så länge de trycker, alltså 16 s till.
+  - I `b4aa996` var överlappet i samma fall 0,17 e under trycket och högst 0,66 e i något steg. **Här är rättningen sämre än det den ersatte.**
+- **Fyra jagare i en stapel:** upp till 6,0 e, och ett hopp på 13,4 e i ett steg.
+- **När stapeln är förskjuten 0,3 e eller mer** står den: högst 0,24 e.
+
+Inget skepp hamnar i en vägg, och ingen medelpunkt korsar en vägg.
+
+**Varför det spelar roll.**
+
+- **W3 ska kunna spelas av två till fyra vid samma dator** (`omfang.md` rad 3). Tre skepp i en hög i ett av Grottans hörn är ett vanligt läge i en match för tre eller fyra. Det är också ett skepp som trycker två andra mot väggen.
+- **Det syns.** Skepp ritas inne i varandra, hoppar 12 e eller byter plats.
+- **Det motsäger `0035`.**
+  - Rad 26 säger "Inga skepp ligger kvar i varandra".
+  - Rad 59 säger "som mest 0,38 e i ett steg". Siffran kommer från mitt slagsmål och stämmer där, men inte för en rad mot en vägg.
+- **Det är B5 med fler skepp.** Med två skepp, som i en duell, händer det inte.
+- **Inget test har mer än två skepp intill en vägg.**
+
+**Minsta rättning.** Något av det här:
+
+- Låt `place` bara räkna skeppets egen rörelse i steget som dess väg, inte en isärskjutning som ett annat par har gjort. Ett skepp som `ShipCollisions` redan har flyttat i steget kan till exempel räknas som att det låg an från början (`t = 0`).
+- Lös först alla stötar. Skjut sedan isär alla par som överlappar, i några varv.
+
+Låt dessutom aldrig en isärskjutning föra ett skepp förbi det andra skeppets medelpunkt.
+
+**Tester som visar det:**
+
+- Tre jagare i en stapel mot Grottans vänstra vägg får efter 40 s inte överlappa mer än 0,1 e. Inget skepp får flytta sig mer än v·dt + 0,1 e i ett steg.
+- Fyra jagare i rad på golvet, där de tre bakre gasar mot väggen i 10 s, ska ligga kvar i samma ordning och inte överlappa mer än 0,1 e.
+
+#### Noteringar
+
+**N18. En ramning mot ett skepp som ligger mot en vägg räknas inte som en krock, om den som rammar studsar mot väggen i samma steg.** Det är en äldre sak, utanför B5 och N13. Det händer också i `b4aa996` (kört i alla fall nedan) och i `1ae9850` (kört i tunnväggsfallet).
+
+- **Var.** `ShipCollisions.java` rad 64–91. Mötet söks på den raka linjen från stegets början till dess slut, och `closing` räknas med farten efter `Mover`.
+  - Om skeppet har studsat mot väggen i steget, är farten redan vänd.
+  - Då ser det ut som att skeppen går ifrån varandra (`closing >= 0`).
+  - Det blir ingen stöt, ingen `ShipsCollided` och ingen skada.
+- **Kört.** En jagare ligger mot en vägg. En annan flyger rakt mot väggen med 0–11,5 e sidoförskjutning, i 192 fall per fart.
+
+  | Fart | Missade stötar av 192 |
+  |---|---|
+  | 300 e/s | 0 |
+  | 600 e/s | 3 |
+  | 900 e/s | 12 |
+  | 1 200 e/s | 26 |
+  | 1 440 e/s | 31 |
+  | 1 500 e/s | 32 (17 %) |
+
+  Antalet är detsamma i `b4aa996` och `92ba40d`. Skillnaden är att överlappet efter steget var upp till 6,9 e i `b4aa996` och nu är 0, eftersom skeppen skjuts isär utan stöt.
+- **Kört med skada, utan dödliga väggar, i 900 e/s och 9,5–11 e förskjutning.** När stöten räknas förlorar jagaren vid väggen 150, alltså allt, eller 101. När den missas förlorar den 0. Den som rammar förlorar 150 på väggen i båda fallen.
+- **Tunnväggstestet (rad 424).** I fall 30 och 31 försvinner mötet i 1 500 e/s spårlöst. Mötet som testet räknar är det andra: det tunga skeppet har studsat, vänt och kommer tillbaka i 750 e/s.
+- **Det bör rättas när krockarna rörs nästa gång.** Ett sätt är att räkna `closing` med farten före studsen.
+
+**N19. Två delar av rättningen visas inte av något test.** Med m2 eller m4 går hela `DamageTest` igenom.
+
+- **m2.** Utan isärskjutning av skepp som inte närmar sig varandra ligger två skepp som parkerats 0,5 e inne i varandra kvar så i 20 s (kört). Det är en del av det som commit-meddelandet säger att rättningen gör: "touching ships are pushed apart whether or not they close in".
+- **m4.** Utan det tredje anropet av `giveWay` blir det upp till 0,06 e kvar när det fallande skeppet har plats 0. Det är litet.
+
+**N20. Tunnväggstestet tar 10,7 s av de 17,2 s som alla tester i `sim` tar** (`sim/build/test-results`, körningen kl. 14:55, strax före commit). `quick` ska hålla sig under 90 s.
+
+- Det mesta av tiden går åt till att det tunga skeppet tar sig fram 9 000 e, i 64 fall.
+- Det bryter inte mot regeln nu, men det är en stor del av den.
+
+**N16 kvar.** Ett skepp som ligger inklämt i V-skåran ger två `Collided` per steg så länge det övre gasar: 144 008 på 10 min. Till det kommer en `ShipsCollided` per steg. I `b4aa996` var det 1 803 `Collided`, men där låg skeppen i stället inne i varandra. Det är samma slag av händelseström som N16.
+
+### A4. De nya testerna
+
+| Test | m0 | m1 | m2 | m3 | m4 |
+|---|---|---|---|---|---|
+| `aShipDroppedOnAnotherBesideAWallDoesNotSinkIntoIt` (rad 363) | **faller:** 0,115 e vid steg 127 | går igenom | går igenom | **faller:** 0,115 e vid steg 127 | går igenom |
+| `aShipPushedIntoACornerByAnotherDoesNotSinkIntoIt` (rad 396) | **faller:** 0,107 e vid steg 316 | går igenom | går igenom | går igenom | går igenom |
+| `aShipRammedAgainstAThinWallIsNeverPushedIntoOrThroughIt` (rad 424) | **faller:** fall 32, jagaren på x 50 013,29 | **faller:** "case 30: they met" | går igenom | går igenom | går igenom |
+
+- **Alla tre faller utan rättningen (m0).** De hade fångat B5 med två skepp och N13.
+- **Tunnväggstestet faller i m1 på något annat än det det mäter.** I fall 30 flyttar isärskjutningen jagaren genom väggen utan att någon stöt räknas (N18). Därför faller testet på "they met" och inte på jagarens läge. Det fångar felet, men meddelandet leder fel.
+- **Mina egna fall mot mutanterna:**
+  - I m3 kommer B5 tillbaka: 4,09 e när ett skepp faller på ett annat, 5,55 e efter dyket och 9,62 e i hörnet.
+  - I m2 och m4 är det högst 0,012 e respektive 0,06 e, utom de parkerade skeppen i m2 (N19).
+- **Inget av testerna har tre skepp.** Därför syns inte B6.
+
+### A5. Labbet och riktvärdena
+
+`./gradlew labb --rerun-tasks` kördes två gånger:
+
+- **Utfall:** 29 av 29 krav och 5 av 5 riktvärden.
+- **Rapporterna** är lika i allt utom stegtiderna.
+- **Diagrammen** är lika byte för byte mellan de två körningarna. Jag har inte jämfört dem med förra omgranskningens, eftersom de inte sparades.
+- **Labbets scener** har ett skepp var (läst: `Simulations.create(…, 1)`). Ändringen i krockarna mellan skepp når dem alltså inte.
+
+| Punkt | Mätt | Väntat | Avvikelse |
+|---|---|---|---|
+| Sväng vid ytan i halva flykthastigheten (infart 250 e/s) | 80,05° | cirka 85° | −5,8 % |
+| Sväng i hela flykthastigheten (infart 500 e/s) | 38,00° | cirka 40° | −5,0 % |
+| Största fartvinst förbi månen i bana | 66,17 e/s | högst 240 e/s (2 × 120) | inom |
+| Förbi en stillastående kropp: fart ut minus fart in | 2,9·10⁻⁷ och 1,9·10⁻⁷ e/s; samma måne stillastående 9,9·10⁻⁷ e/s | 0 | försumbar |
+| En kanonträff: ändring av jagarens fart (kört i `92ba40d`) | 0 e/s | Drygt 2 e/s; 0,05 · 600 / 11,05 = 2,7 e/s (räknat) | −100 %. FX_R05.03 hör till W4, som förut |
+| Cirkelbana på två ytradier i 10 min | 599,5–600,5 e | 600 e ± 5 % | ±0,08 % |
+| Dragningen högst ytgravitationen | 80 och 250 e/s² | högst 80 och 250 | 0 |
+| Dragningen vid räckviddens slut | 0 | 0 | 0 |
+| Tillståndssumma efter 120 s, två körningar | `0xddcbadfd2ac719dc` båda gångerna | samma som i `b4aa996` | 0 |
+| Duellens referenssumma (`MatchDeterminismTest`) | går igenom | oförändrad (`0035`) | 0 |
+
+### A6. Inte kontrollerat
+
+- **Fönstret, ljudet och känslan.**
+- **En riktig match för tre eller fyra i Grottan.** Jag har byggt lägena i B6, inte spelat dem, så jag vet inte hur ofta de uppstår i spel.
+- **Stegtiden med många skepp i en hög i en bana med många väggkanter.** Läst: `fits` går igenom alla kanter (`Walls.distanceToNearestEdge`) och kan anropas upp till 30 gånger per `giveWay`. Jag har inte mätt det.
+- **Spetsar smalare än 2 e vid foten och skåror smalare än 37°.**
+- **Andra skeppsklasser än jagaren.** Den enda andra massan jag har prövat är 31, i tunnväggsfallet.
+- **N18 i Klassisk med dödliga väggar.** Där dör den som rammar på väggen ändå. Jag har inte mätt vad det betyder för den som ligger vid väggen.
+
+### A7. Grinden
+
+**Från min sida kan grinden passeras.** Det finns inget hinder:
+
+- B5 och N13 är borta i de lägen där jag beskrev dem.
+- Rättningen har inte förstört glidningen, månen, rörelsemängden eller energin.
+
+**B6 ska rättas i vågen.**
+
+- Den gäller tre eller fler skepp, och W3 är gjord för upp till fyra.
+- Ska spelprovet ha tre eller fyra spelare, bör B6 rättas före det. Annars ska spelprovarna få veta om den.
+- Rättningen berör `ShipCollisions.collide` och `giveWay`. Testerna i B6 visar den.
+- `0035` rad 26 och 59 ska rättas samtidigt.
+
+Noteringarna kan vänta:
+
+- N18 är äldre och bör tas när krockarna rörs nästa gång.
+- N19 är ett test som saknas för en del av rättningen.
+- N20 gäller tiden för `quick`.
