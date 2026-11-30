@@ -1,6 +1,6 @@
 # 0035 Krockar, skott och dödliga väggar efter flyglabbets granskning av W3
 
-**Status:** gäller. 2026-11-30. Våg W3. Ändrar tre punkter i `0023`: skottens fartak, var krockande skepp hamnar, och landning på dödliga väggar. Inget gränssnitt och inget filformat ändras. Avsnittet om krockar mellan skepp rättat två gånger samma dag efter omgranskningarna: den första rättningen lät två skepp sjunka in i varandra intill väggar (B5, N13), den andra tre eller fler (B6).
+**Status:** gäller. 2026-11-30. Våg W3. Ändrar tre punkter i `0023`: skottens fartak, var krockande skepp hamnar, och landning på dödliga väggar. Inget gränssnitt och inget filformat ändras. Avsnittet om krockar mellan skepp rättat två gånger samma dag efter omgranskningarna: den första rättningen lät två skepp sjunka in i varandra intill väggar (B5, N13), den andra tre eller fler (B6). Följderna preciserade efter den tredje omgranskningen (N22, N23).
 
 ## Sammanhang
 
@@ -61,7 +61,13 @@ Skillnaden ändrar vad som dödar (domarens uträkning). Med kapitel 21:s värde
 ## Följder
 
 - Två skepp som trycker varandra rör sig tillsammans. Med en jagare som trycker en annan i 3 s har paret 300 e/s och har gått 450 e, som motorkraften säger (`DamageTest`).
-- Skepp överlappar efter ett steg bara när ingetdera kan ge vika, eller när fler än två trycks ihop och åtta varv inte räcker. I Grottans hörn var det som mest 0,001 e i en stapel av tre eller fyra jagare som stod orörda i 60 s. I en rad av fyra som trycktes mot väggen i 30 s var det som mest 0,004 e. Inget skepp flyttades mer än 0,012 e längre än dess fart bar det i ett steg (mätt; testerna i `DamageTest` håller gränsen 0,1 e). Domarens slagsmål med fyra skepp är inte omkört.
+- Skepp överlappar efter ett steg bara när ingetdera kan ge vika, eller när fler än två trycks ihop och åtta varv inte räcker. Testerna i `DamageTest` håller gränsen 0,1 e för överlapp, och för hur mycket längre än sin fart ett skepp flyttas i ett steg. Siffrorna nedan är mätta, inga övre gränser. Med jagare i Grottan (domarens tredje omgranskning):
+  - en stapel av tre eller fyra i vila: högst 0,001 e;
+  - skepp som kör in i en rad mot väggen: högst 0,022 e överlapp och 0,058 e hopp;
+  - en jagare som faller 400 e ned på en stapel av tre: 0,064 e (två varv ger 0,51 e);
+  - slagsmålet med fyra skepp: 0,000 e.
+- Med ett skepp med massa 31 bakom en rad jagare blev det 0,116 e i tre steg. W3 har bara jagaren.
+- En hög med skepp använder oftast alla åtta varv. Varje flyttning prövas mot alla väggkanter i banan, så tiden växer med kanterna. I Grottan, med 40 kanter, tar ett steg med fyra skepp i en hög omkring 20 µs. Domaren räknar med att 4 ms (FX_R19.02) nås vid omkring 20 000 kanter (N21).
 - En ramning mot ett skepp som ligger mot en vägg räknas inte som en krock, om den som rammar studsar mot väggen i samma steg (domarens N18). Det är äldre än det här beslutet och ändras inte här.
 - Ett skepp som vilar på ett annat ger fortfarande en `ShipsCollided` per steg, som förut.
 - Ett skott kan gå fortare än det hårda taket för skepp. Bilden räknar fram skottets läge ur dess fart, och boten räknar redan med skeppets fart plus mynningsfarten; ingen av dem räknar med taket.

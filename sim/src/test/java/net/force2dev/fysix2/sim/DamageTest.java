@@ -492,6 +492,31 @@ class DamageTest {
 
   @Test
   @Krav("FX_R04.20")
+  void aShipLandingOnAStackAgainstAWallDoesNotSinkIntoIt() {
+    // The physics judge's N22: a fourth fighter falls 400 e onto three that stand on each other in
+    // the corner of a floor and a wall. The blow travels down the stack and back, which one or two
+    // rounds of pushing apart do not settle. Both slot orders, the falling one last and first.
+    for (boolean fallerLast : new boolean[] {true, false}) {
+      TestWorlds.Builder level = corner();
+      if (!fallerLast) {
+        level.spawn(106, 542, 90);
+      }
+      for (int k = 0; k < 3; k++) {
+        level.spawn(106, 106 + 12 * k, 90);
+      }
+      if (fallerLast) {
+        level.spawn(106, 542, 90);
+      }
+      Simulation sim = Simulations.create(fighters(level.build(), 4));
+      boolean met =
+          watchPile(
+              sim, 120 * 10, t -> List.of(IDLE, IDLE, IDLE, IDLE), "faller last " + fallerLast);
+      assertTrue(met, "faller last " + fallerLast + ": they met");
+    }
+  }
+
+  @Test
+  @Krav("FX_R04.20")
   void shipsPushedInARowAgainstAWallKeepTheirOrderAndDoNotSinkIntoEachOther() {
     // The physics judge's B6: four fighters in a row on a floor, the first against the wall; the
     // three behind hold full thrust toward the wall for ten seconds, and then let go. Both slot
