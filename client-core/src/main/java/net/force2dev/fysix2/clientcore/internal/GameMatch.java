@@ -1,0 +1,83 @@
+package net.force2dev.fysix2.clientcore.internal;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.ai.api.Bots;
+import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.session.api.BotInput;
+import net.force2dev.fysix2.session.api.InputSource;
+import net.force2dev.fysix2.session.api.Match;
+import net.force2dev.fysix2.session.api.MatchStats;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.WorldView;
+
+/** A duel being played: the match, its statistics, and who flies each ship. */
+public final class GameMatch {
+
+  /** How long the end of a match is shown before the results, in seconds. */
+  static final double END_SECONDS = 2.0;
+
+  final Match match;
+  final MatchStats stats;
+  final LevelDef level;
+  final RuleSet rules;
+
+  /** The player, 0 to 3, who flies each slot. */
+  final List<Integer> players;
+
+  /** Whether a bot flies each slot. */
+  final List<Boolean> bots = new ArrayList<>();
+
+  final List<SimEvent> events = new ArrayList<>();
+  private double overFor;
+
+  GameMatch(GameData data, DuelSetup setup, InputMapper input) {
+    level = data.levels.get(setup.level);
+    rules = data.rules.get(setup.rules);
+    players = setup.players();
+    List<Pilot> pilots = new ArrayList<>();
+    List<InputSource> sources = new ArrayList<>();
+    for (int slot = 0; slot < players.size(); slot++) {
+      int player = players.get(slot);
+      pilots.add(new Pilot(data.fighter, slot, setup.lives[player], setup.abilities[player]));
+      boolean bot = setup.seats[player] == DuelSetup.Seat.BOT;
+      bots.add(bot);
+      sources.add(
+          bot
+              ? new BotInput(Bots.simple(data.cannon.muzzleSpeed()), slot)
+              : input.source(player, slot));
+    }
+    match =
+        new Match(
+            Simulations.create(
+                new MatchSetup(level, data.tuning, rules, List.of(data.cannon), pilots, 0L)),
+            sources);
+    match.setSpeed(rules.gameSpeed());
+    stats = new MatchStats(match.view());
+    match.addEventListener(stats);
+    match.addInputListener(stats);
+  }
+
+  /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */
+  void frame(double seconds) {
+    events.clear();
+    match.advance(seconds, events::add);
+    if (match.view().match().over()) {
+      overFor += seconds;
+    }
+  }
+
+  /** Tells whether the match is over and its end has been shown long enough. */
+  boolean finished() {
+    return match.view().match().over() && overFor >= END_SECONDS;
+  }
+
+  WorldView view() {
+    return match.view();
+  }
+}

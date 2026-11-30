@@ -683,7 +683,7 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
 | FX_R13.01 | Per spelare och match ska följande räknas: avlossade skott, träffar, förstörda skepp, förluster, egna krascher, flygtid, bränsle, högsta fart och antal slungor. | Ska | W3 | FS-2007 | klar |
-| FX_R13.02 | En resultatskärm ska visas efter varje match och uppdrag. | Ska | W3 | FS-2007 | planerad |
+| FX_R13.02 | En resultatskärm ska visas efter varje match och uppdrag. | Ska | W3 | FS-2007 | pågår |
 | FX_R13.03 | Duell ska kunna spelas i serie, först till ett antal vunna matcher. | Bör | W3 | Förslag | pågår |
 | FX_R13.04 | Rekord ska sparas per bana och regeluppsättning. Ett rekord satt med andra regler än banans standard ska märkas "Ändrade regler". | Ska | W5 | Förebild | planerad |
 | FX_R13.05 | Flygkonst ska ge poäng och synligt erkännande: slunga, nära passage, fullt varv i bana, träff med krökt skott, landning på rörlig kropp. | Bör | W7 | Förslag | planerad |
@@ -760,7 +760,7 @@ libGDX ljud kan ställa styrka, tonhöjd och sidoläge per ljud, men har inget f
 | FX_R16.01 | HUD ska visa skrov, sköld, energi, bränsle, fart, valt vapen med ammunition, liv eller poäng och aktuellt mål. | Ska | W3 | FS-2007 | planerad |
 | FX_R16.02 | Runt skeppet ska en pil kunna visa färdriktning och fart, och en annan den sammanlagda gravitationens riktning och styrka. | Ska | W2 | Förslag | klar |
 | FX_R16.03 | Banprognosen ska kunna visas som en linje framför skeppet. Regeluppsättningen ska avgöra om den är tillåten; den ska vara på som förval i Modern och av i Klassisk. | Ska | W2 | Förslag | pågår |
-| FX_R16.04 | Menyerna ska omfatta huvudmeny (Spela, Editor, Inställningar, Avsluta), val av läge, bana, skepp och utrustning, paus och resultat. | Ska | W3 | FS-2007 | planerad |
+| FX_R16.04 | Menyerna ska omfatta huvudmeny (Spela, Editor, Inställningar, Avsluta), val av läge, bana, skepp och utrustning, paus och resultat. | Ska | W3 | FS-2007 | pågår |
 | FX_R16.05 | Esc ska pausa under spel och gå tillbaka i menyer. Programmet ska avslutas från menyn. | Ska | W3 | Fysix | pågår |
 | FX_R16.06 | Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan. | Ska | W3 | Fysix | pågår |
 | FX_R16.07 | Spelet ska kunna köras i fönster och i helskärm utan att byta skärmens upplösning. | Ska | W1 | Fysix | pågår |

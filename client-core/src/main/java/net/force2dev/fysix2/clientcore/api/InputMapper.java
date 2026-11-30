@@ -56,6 +56,7 @@ public final class InputMapper {
   private final GamepadState[] pads = new GamepadState[PLAYERS];
   private final Set<String> heldKeys = new LinkedHashSet<>();
   private final Set<MenuKey> menuPressed = EnumSet.noneOf(MenuKey.class);
+  private String lastKey;
 
   /**
    * Creates the mapper for the players' controls in the settings.
@@ -110,6 +111,7 @@ public final class InputMapper {
     if (!heldKeys.add(key)) {
       return;
     }
+    lastKey = key;
     MenuKey menu = MENU_KEYS.get(key);
     if (menu != null) {
       menuPressed.add(menu);
@@ -236,8 +238,21 @@ public final class InputMapper {
     return menuPressed.remove(key);
   }
 
+  /**
+   * The key that went down last since this was asked, for choosing a new key in the settings;
+   * asking clears it.
+   *
+   * @return the key's name, or null when none went down
+   */
+  public String takeKeyPress() {
+    String key = lastKey;
+    lastKey = null;
+    return key;
+  }
+
   /** Forgets every press not yet asked about, for example when a screen changes. */
   public void clearPresses() {
+    lastKey = null;
     menuPressed.clear();
     for (Set<Action> set : pressed) {
       set.clear();

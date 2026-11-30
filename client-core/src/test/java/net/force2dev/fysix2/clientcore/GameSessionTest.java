@@ -1,0 +1,270 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.clientcore.api.GameSession;
+import net.force2dev.fysix2.clientcore.api.MenuRow;
+import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** The game's menus and flow, played by script without a window (W3). */
+class GameSessionTest {
+
+  private static final double FRAME = 1.0 / 60;
+
+  /** A game opened on the shipped files, with keys pressed as a player would press them. */
+  static final class Game {
+    final List<SettingsDef> saved = new ArrayList<>();
+    final GameSession session;
+
+    Game(String missing) {
+      Path assets = Path.of(System.getProperty("fysix.assets"));
+      session =
+          GameSession.open(
+              path -> {
+                if (path.equals(missing)) {
+                  return null;
+                }
+                try {
+                  return Files.readAllBytes(assets.resolve(path));
+                } catch (IOException e) {
+                  return null;
+                }
+              },
+              new GameSession.Environment(System.getLogger("test"), saved::add),
+              InputMapperTest.shipped());
+    }
+
+    Game() {
+      this("");
+    }
+
+    void press(String key) {
+      session.input().keyDown(key);
+      session.frame(FRAME);
+      session.input().keyUp(key);
+      session.frame(FRAME);
+    }
+
+    MenuScreen menu() {
+      return session.menu();
+    }
+
+    String selected() {
+      MenuScreen menu = menu();
+      return menu.rows().get(menu.selected()).label();
+    }
+
+    String value(String label) {
+      for (MenuRow row : menu().rows()) {
+        if (row.label().equals(label)) {
+          return row.value();
+        }
+      }
+      throw new AssertionError("no row " + label + " in " + menu().rows());
+    }
+
+    void select(String label) {
+      for (int i = 0; i < 40 && !selected().equals(label); i++) {
+        press("Down");
+      }
+      assertEquals(label, selected());
+    }
+
+    /** Selects the n-th row with this label, counting from 1. */
+    void selectNth(String label, int n) {
+      MenuScreen menu = menu();
+      int seen = 0;
+      int target = -1;
+      for (int i = 0; i < menu.rows().size(); i++) {
+        if (menu.rows().get(i).label().equals(label) && ++seen == n) {
+          target = i;
+        }
+      }
+      for (int i = 0; i < 40 && menu().selected() != target; i++) {
+        press("Down");
+      }
+      assertEquals(target, menu().selected());
+    }
+
+    /** Runs the match until the results are shown, at most a number of seconds. */
+    void playUntilResults(double seconds) {
+      for (int f = 0; f < seconds * 60 && session.menu() == null; f++) {
+        session.frame(FRAME);
+      }
+      assertNotNull(session.menu(), "the match ended within " + seconds + " s");
+    }
+  }
+
+  /** Sets up a duel against the bot, where player 1 has one life, and starts it. */
+  private static void duelAgainstTheBot(Game game, String series) {
+    game.press("Enter");
+    assertEquals("Duell", game.menu().title());
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    assertEquals("bot", game.value("Spelare 2"));
+    game.selectNth("   liv", 1);
+    game.press("Left");
+    game.press("Left");
+    assertEquals("1", game.menu().rows().get(game.menu().selected()).value());
+    while (!game.value("Serie").equals(series)) {
+      game.select("Serie");
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    assertNull(game.menu());
+  }
+
+  @Test
+  @Krav({"FX_R16.04", "FX_R13.02", "FX_R12.13", "FX_R09.04", "FX_R09.01.01"})
+  void theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd() {
+    Game game = new Game();
+    MenuScreen main = game.menu();
+    assertEquals("Fysix 2", main.title());
+    assertEquals(
+        List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Avsluta"),
+        main.rows().stream().map(MenuRow::label).toList());
+    assertFalse(main.rows().get(2).enabled(), "the editor comes in W5");
+    duelAgainstTheBot(game, "en match");
+    // Player 1 keeps its hands off; the bot hunts it down, and it has one life.
+    game.playUntilResults(300);
+    MenuScreen results = game.menu();
+    assertEquals("Spelare 2 vann", results.title());
+    assertTrue(results.lines().get(1).startsWith("Spelare 1"), results.lines().toString());
+    assertTrue(results.lines().get(2).startsWith("Spelare 2 bot"), results.lines().toString());
+    assertEquals(List.of("Till menyn"), results.rows().stream().map(MenuRow::label).toList());
+    game.press("Enter");
+    assertEquals("Fysix 2", game.menu().title());
+    assertFalse(game.session.matchVisible());
+    game.select("Avsluta");
+    assertFalse(game.session.quitRequested());
+    game.press("Enter");
+    assertTrue(game.session.quitRequested());
+  }
+
+  @Test
+  @Krav({"FX_R02.13", "FX_R16.05"})
+  void escapePausesAndWhilePausedNoGameTimePasses() {
+    Game game = new Game();
+    game.press("Enter");
+    game.select("Starta");
+    game.press("Enter");
+    for (int f = 0; f < 60; f++) {
+      game.session.frame(FRAME);
+    }
+    long before = game.session.view().tick();
+    assertTrue(before >= 110, "running: " + before);
+    game.press("Escape");
+    assertEquals("Paus", game.menu().title());
+    long paused = game.session.view().tick();
+    for (int f = 0; f < 300; f++) {
+      game.session.frame(FRAME);
+    }
+    assertEquals(paused, game.session.view().tick(), "five seconds of pause, not a step");
+    game.press("Escape");
+    assertNull(game.menu(), "Escape again resumes");
+    game.session.frame(FRAME);
+    assertTrue(game.session.view().tick() > paused);
+    game.press("Escape");
+    game.select("Avbryt matchen");
+    game.press("Enter");
+    assertEquals("Fysix 2", game.menu().title());
+    assertFalse(game.session.matchVisible());
+  }
+
+  @Test
+  @Krav("FX_R13.03")
+  void aSeriesGoesOnUntilSomeoneHasTheWinsNeeded() {
+    Game game = new Game();
+    duelAgainstTheBot(game, "först till 2");
+    game.playUntilResults(300);
+    assertEquals("Spelare 2 vann", game.menu().title());
+    assertEquals(
+        List.of("Nästa match", "Till menyn"),
+        game.menu().rows().stream().map(MenuRow::label).toList());
+    assertTrue(
+        game.menu().lines().get(game.menu().lines().size() - 1).contains("spelare 2 1"),
+        game.menu().lines().toString());
+    game.press("Enter");
+    assertNull(game.menu(), "the next match is on");
+    game.playUntilResults(300);
+    assertEquals("Spelare 2 vann serien", game.menu().title());
+    assertEquals(List.of("Till menyn"), game.menu().rows().stream().map(MenuRow::label).toList());
+  }
+
+  @Test
+  @Krav({"FX_R16.06", "FX_R02.05", "FX_R02.07"})
+  void theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut() {
+    Game game = new Game();
+    game.select("Inställningar");
+    game.press("Enter");
+    assertEquals("Inställningar", game.menu().title());
+    assertEquals("80 %", game.value("Ljud: allt"));
+    game.press("Left");
+    assertEquals("70 %", game.value("Ljud: allt"));
+    game.select("Styrning, spelare 1");
+    game.press("Enter");
+    assertEquals("Styrning, spelare 1", game.menu().title());
+    assertEquals("Period", game.value("Skjut"));
+    game.select("Skjut");
+    game.press("Enter");
+    game.press("Space");
+    assertEquals("Space", game.value("Skjut"));
+    assertEquals(
+        "Space", game.session.input().keyFor(0, net.force2dev.fysix2.clientcore.api.Action.FIRE));
+    // A key another action has is refused.
+    game.select("Gas");
+    game.press("Enter");
+    game.press("Space");
+    assertEquals("Up", game.value("Gas"));
+    assertTrue(
+        game.menu().lines().get(0).contains("används redan"), game.menu().lines().toString());
+    game.press("Escape");
+    assertEquals("Inställningar", game.menu().title());
+    game.press("Escape");
+    assertEquals("Fysix 2", game.menu().title());
+    assertEquals(1, game.saved.size());
+    assertEquals(0.7, game.saved.get(0).volumeAll(), 1e-9);
+    assertEquals("Space", game.saved.get(0).players().get(0).keys().get("FIRE"));
+  }
+
+  @Test
+  @Krav("FX_R16.14")
+  void theKeyTesterListsTheKeysHeldTogether() {
+    Game game = new Game();
+    game.select("Inställningar");
+    game.press("Enter");
+    game.select("Tangenttestare");
+    game.press("Enter");
+    assertEquals("Tangenttestare", game.menu().title());
+    for (String key : List.of("W", "D", "L-Shift", "Up")) {
+      game.session.input().keyDown(key);
+    }
+    game.session.frame(FRAME);
+    assertEquals("Nere just nu (4): W  D  L-Shift  Up", game.menu().lines().get(0));
+  }
+
+  @Test
+  @Krav("FX_R07.10")
+  void aMissingLevelIsNamedAndTheGameCanOnlyBeLeft() {
+    Game game = new Game("levels/grottan.json");
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    assertTrue(
+        game.menu().lines().get(0).contains("levels/grottan.json"), game.menu().lines().toString());
+    game.press("Enter");
+    assertTrue(game.session.quitRequested());
+  }
+}

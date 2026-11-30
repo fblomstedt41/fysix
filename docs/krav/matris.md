@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 16 | 42 | 0 |
+| W3 | 59 | 16 | 44 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -70,7 +70,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.03.05 | Ska | pågår | – | – |
 | FX_R07.03.16 | Ska | pågår | – | – |
 | FX_R07.09 | Ska | klar | `LabTest.theShippedLevelIsPlayable`, `LevelRulesTest.aPlayableLevelHasNoProblems`, `LevelRulesTest.aStartPointInsideOrTouchingAWallIsAnError`, `LevelRulesTest.aStartPointInsideABodyIsAnError`, `LevelRulesTest.aStartPointWhereGravityBeatsTheEngineIsAnError`, `LevelRulesTest.aStartPointInTheWayOfAMovingBodyIsAnError`, `LevelRulesTest.aStartPointOutsideTheFieldAndTooFewStartPointsAreErrors`, `LevelRulesTest.aLooseObjectStartingInsideAWallIsAnError`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning`, `MatchTest.aMatchIsCheckedForEveryShipClassBeforeItStarts` | – |
-| FX_R07.10 | Ska | pågår | `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `FlightLabRenderTest.whenTheLabCannotStartTheScreenSaysSoAndShowsNothingElse` | – |
+| FX_R07.10 | Ska | pågår | `GameSessionTest.aMissingLevelIsNamedAndTheGameCanOnlyBeLeft`, `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `FlightLabRenderTest.whenTheLabCannotStartTheScreenSaysSoAndShowsNothingElse` | – |
 | FX_R08.01 | Ska | struken | – | – |
 | FX_R08.18 | Ska | klar | `CameraAndSceneTest.inOpenSpaceTheShipIsAlwaysInTheMiddleOfTheScreenHoweverFastItGoes`, `CameraAndSceneTest.atTheEdgeOfTheWorldTheViewStopsAndTheShipMovesOutFromTheMiddle`, `CameraAndSceneTest.aWorldSmallerThanTheViewIsShownInTheMiddle` | – |
 | FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
@@ -124,13 +124,13 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R01.04 | Ska | pågår | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `InputMapperTest.twoPlayersShareTheKeyboardEachWithTheirOwnKeys` | – |
 | FX_R02.04 | Ska | pågår | `InputMapperTest.aGamepadGivesThrottleWithoutStepsAndSteersByTurningOrByPointing` | – |
-| FX_R02.05 | Ska | pågår | `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
+| FX_R02.05 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
 | FX_R02.06 | Ska | pågår | `InputMapperTest.twoPlayersShareTheKeyboardEachWithTheirOwnKeys` | – |
-| FX_R02.07 | Ska | pågår | `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce` | – |
+| FX_R02.07 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce` | – |
 | FX_R02.08 | Ska | klar | `DamageTest.aWallIsFreeToTouchSlowlyAndHurtsMoreTheHarderItIsHit`, `DamageTest.aPlanetHurtsLikeAWall` | – |
 | FX_R02.09 | Ska | klar | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly` | – |
 | FX_R02.10 | Ska | pågår | `RespawnTest.aDestroyedShipComesBackAfterTwoSecondsAtItsBaseAndIsProtectedUntilItFires`, `RespawnTest.theProtectionRunsOutAfterTwoSeconds` | – |
-| FX_R02.13 | Ska | pågår | `DuelSessionTest.whilePausedNoGameTimePassesAndNoneIsSavedUp` | – |
+| FX_R02.13 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `DuelSessionTest.whilePausedNoGameTimePassesAndNoneIsSavedUp` | – |
 | FX_R02.14 | Ska | pågår | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld`, `InputMapperTest.aOneOffActionHappensOncePerPressHoweverLongTheKeyIsHeld` | – |
 | FX_R03.01 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt`, `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.theShippedFighterFliesLikeTheShipOfTheShippedTuningValues` | – |
 | FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt` | – |
@@ -154,17 +154,17 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R08.11 | Ska | planerad | – | – |
 | FX_R08.12 | Ska | planerad | – | – |
 | FX_R08.16 | Bör | planerad | – | – |
-| FX_R09.01.01 | Ska | pågår | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw`, `RespawnTest.twoShipsLostInTheSameStepWithTheirLastLivesAreADraw`, `RespawnTest.theFlightLabNeverEnds` | – |
-| FX_R09.04 | Ska | pågår | `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins` | – |
+| FX_R09.01.01 | Ska | pågår | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw`, `RespawnTest.twoShipsLostInTheSameStepWithTheirLastLivesAreADraw`, `RespawnTest.theFlightLabNeverEnds` | – |
+| FX_R09.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins` | – |
 | FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw` | – |
 | FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
 | FX_R09.15 | Bör | pågår | `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `DuelSessionTest.theGameSpeedChangesHowManyStepsASecondHoldsButNotTheCourseOfTheGame` | – |
 | FX_R12.01 | Ska | klar | `SimpleBotTest.theBotHuntsDownAShipThatDoesNothing`, `SimpleBotTest.theBotActsOnlyThroughTheControlsAPlayerHas` | – |
 | FX_R12.10 | Ska | klar | `SimpleBotTest.theBotDoesNotFireAtAShipThatIsProtectedAfterComingBack` | – |
-| FX_R12.13 | Ska | pågår | `DuelLevelsTest.twoSimpleBotsFinishADuelOnEveryLevel`, `SimpleBotTest.theBotHuntsDownAShipThatDoesNothing`, `SimpleBotTest.theBotKeepsClearOfAPlanetItIsFallingToward`, `SimpleBotTest.theBotKeepsOffTheFloorOfACave`, `SimpleBotTest.twoBotsFightADuelToTheEnd` | – |
+| FX_R12.13 | Ska | pågår | `DuelLevelsTest.twoSimpleBotsFinishADuelOnEveryLevel`, `SimpleBotTest.theBotHuntsDownAShipThatDoesNothing`, `SimpleBotTest.theBotKeepsClearOfAPlanetItIsFallingToward`, `SimpleBotTest.theBotKeepsOffTheFloorOfACave`, `SimpleBotTest.twoBotsFightADuelToTheEnd`, `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd` | – |
 | FX_R13.01 | Ska | klar | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `DuelSessionTest.slingshotBonusesAreCounted` | – |
-| FX_R13.02 | Ska | planerad | – | – |
-| FX_R13.03 | Bör | pågår | `DuelSessionTest.aSeriesIsWonByTheFirstToTheWinsNeededAndDrawsCountForNoOne` | – |
+| FX_R13.02 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd` | – |
+| FX_R13.03 | Bör | pågår | `GameSessionTest.aSeriesGoesOnUntilSomeoneHasTheWinsNeeded`, `DuelSessionTest.aSeriesIsWonByTheFirstToTheWinsNeededAndDrawsCountForNoOne` | – |
 | FX_R15.01 | Ska | planerad | – | – |
 | FX_R15.02 | Ska | planerad | – | – |
 | FX_R15.03 | Ska | planerad | – | – |
@@ -175,10 +175,10 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R15.11 | Ska | planerad | – | – |
 | FX_R15.12 | Ska | planerad | – | – |
 | FX_R16.01 | Ska | planerad | – | – |
-| FX_R16.04 | Ska | planerad | – | – |
-| FX_R16.05 | Ska | pågår | `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads` | – |
-| FX_R16.06 | Ska | pågår | `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
-| FX_R16.14 | Bör | pågår | `InputMapperTest.theKeyTesterSeesEveryKeyHeldAtOnce` | – |
+| FX_R16.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd` | – |
+| FX_R16.05 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads` | – |
+| FX_R16.06 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
+| FX_R16.14 | Bör | pågår | `GameSessionTest.theKeyTesterListsTheKeysHeldTogether`, `InputMapperTest.theKeyTesterSeesEveryKeyHeldAtOnce` | – |
 | FX_R16.15 | Bör | planerad | – | – |
 | FX_R18.02 | Ska | pågår | – | – |
 

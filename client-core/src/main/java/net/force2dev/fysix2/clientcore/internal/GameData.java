@@ -1,0 +1,79 @@
+package net.force2dev.fysix2.clientcore.internal;
+
+import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WeaponDef;
+
+/** The game's data files, read and checked once at start. */
+public final class GameData {
+
+  /** The duel levels that ship with the game, in the order the menu offers them. */
+  public static final List<String> DUEL_LEVELS =
+      List.of("levels/tvillingarna.json", "levels/grottan.json", "levels/manringen.json");
+
+  /** The rule sets that ship with the game; the standard for duel is offered first. */
+  public static final List<String> RULE_SETS =
+      List.of("data/rules/modern.json", "data/rules/klassisk.json");
+
+  final TuningSet tuning;
+  final ShipDef fighter;
+  final WeaponDef cannon;
+  final List<RuleSet> rules = new ArrayList<>();
+  final List<LevelDef> levels = new ArrayList<>();
+
+  private GameData(Function<String, byte[]> read) {
+    tuning = Formats.readTuning(bytes(read, "data/tuning.json"), "data/tuning.json");
+    fighter = Formats.readShip(bytes(read, "data/ships/fighter.json"), "data/ships/fighter.json");
+    cannon =
+        Formats.readWeapon(bytes(read, "data/weapons/cannon.json"), "data/weapons/cannon.json");
+    for (String path : RULE_SETS) {
+      rules.add(Formats.readRules(bytes(read, path), path));
+    }
+    for (String path : DUEL_LEVELS) {
+      levels.add(Formats.readLevel(bytes(read, path), path));
+    }
+  }
+
+  private static ByteArrayInputStream bytes(Function<String, byte[]> read, String path) {
+    byte[] content = read.apply(path);
+    if (content == null) {
+      throw new FormatException(path, "the file is missing");
+    }
+    return new ByteArrayInputStream(content);
+  }
+
+  /**
+   * Reads every file the game needs.
+   *
+   * @param read reads a file by its path, null when there is none
+   * @return the data
+   * @throws FormatException naming the file and the field when a file is missing or wrong
+   */
+  public static GameData read(Function<String, byte[]> read) {
+    return new GameData(read);
+  }
+
+  List<String> levelNames() {
+    List<String> names = new ArrayList<>();
+    for (LevelDef level : levels) {
+      names.add(level.name());
+    }
+    return names;
+  }
+
+  List<String> ruleNames() {
+    List<String> names = new ArrayList<>();
+    for (RuleSet set : rules) {
+      names.add(set.name());
+    }
+    return names;
+  }
+}

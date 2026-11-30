@@ -1,0 +1,131 @@
+package net.force2dev.fysix2.clientcore.api;
+
+import java.util.function.Consumer;
+import net.force2dev.fysix2.clientcore.internal.GameData;
+import net.force2dev.fysix2.clientcore.internal.GameFlow;
+import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.sim.api.WorldView;
+
+/**
+ * The game as the program runs it: the menus, the duel, the pause, the results and the settings, as
+ * states (FX_R16.04). The window program reports keys to {@link #input()}, carries the game forward
+ * by the time of each frame and draws what it returns; everything the game decides is decided here,
+ * where it can be tested without a window.
+ */
+public final class GameSession {
+
+  /**
+   * What the game needs from the program around it.
+   *
+   * @param logger where errors are logged
+   * @param saveSettings is given the settings each time the player leaves the settings menu
+   */
+  public record Environment(System.Logger logger, Consumer<SettingsDef> saveSettings) {}
+
+  private final GameFlow flow;
+
+  private GameSession(GameFlow flow) {
+    this.flow = flow;
+  }
+
+  /**
+   * Opens the game at its main menu. Never throws for a missing or broken file: the game then shows
+   * the file's name and what is wrong with it, and can only be left (FX_R07.10).
+   *
+   * @param assets reads the game's files
+   * @param environment what the game needs from the program around it
+   * @param settings the player's settings
+   * @return the game
+   */
+  public static GameSession open(
+      LabSession.Assets assets, Environment environment, SettingsDef settings) {
+    GameData data = null;
+    String failure = "";
+    try {
+      data = GameData.read(assets::read);
+    } catch (FormatException | IllegalArgumentException e) {
+      environment.logger().log(System.Logger.Level.ERROR, "Spelet kan inte startas", e);
+      failure = e.getMessage();
+    }
+    return new GameSession(new GameFlow(data, failure, environment, settings));
+  }
+
+  /**
+   * Where keys and gamepads are reported. It is replaced when the controls are changed in the
+   * settings, so ask for it each frame.
+   *
+   * @return the input mapper of the settings in force
+   */
+  public InputMapper input() {
+    return flow.input();
+  }
+
+  /**
+   * Carries the game forward by the time of one frame: acts on the keys pressed and runs the match
+   * when one is being played and not paused.
+   *
+   * @param seconds the time since the previous frame
+   */
+  public void frame(double seconds) {
+    flow.frame(seconds);
+  }
+
+  /**
+   * The menu to show, on its own or over the paused match.
+   *
+   * @return the menu, or null while a match is being played
+   */
+  public MenuScreen menu() {
+    return flow.menu();
+  }
+
+  /**
+   * Tells whether a match is to be drawn: while it is played, paused, or ending.
+   *
+   * @return true when there is a match on the screen
+   */
+  public boolean matchVisible() {
+    return flow.match() != null;
+  }
+
+  /**
+   * The world of the match on the screen.
+   *
+   * @return the view
+   * @throws IllegalStateException when there is no match
+   */
+  public WorldView view() {
+    if (flow.match() == null) {
+      throw new IllegalStateException("no match is being played");
+    }
+    return flow.matchView();
+  }
+
+  /**
+   * The settings in force.
+   *
+   * @return the settings
+   */
+  public SettingsDef settings() {
+    return flow.settings();
+  }
+
+  /**
+   * Tells whether the player chose to leave the game.
+   *
+   * @return true from the moment "Avsluta" was chosen
+   */
+  public boolean quitRequested() {
+    return flow.quitRequested();
+  }
+
+  /**
+   * Tells whether the player chose the flight lab from the main menu; asking clears it.
+   *
+   * @return true once per choice
+   */
+  public boolean takeLabRequest() {
+    return flow.takeLabRequest();
+  }
+}

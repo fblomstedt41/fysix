@@ -1781,7 +1781,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R13.03
     text: "Duell ska kunna spelas i serie, först till ett antal vunna matcher."
     prio: Bör
@@ -2057,7 +2057,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R16.05
     text: "Esc ska pausa under spel och gå tillbaka i menyer. Programmet ska avslutas från menyn."
     prio: Ska
