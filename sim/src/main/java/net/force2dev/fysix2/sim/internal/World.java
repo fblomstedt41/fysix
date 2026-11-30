@@ -115,7 +115,7 @@ public final class World implements Simulation {
     this.sandbox = new Sandbox(level, walls, bodies, ships, free);
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
-    this.collisions = new ShipCollisions(ships, walls, combat, tuning);
+    this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.duel = new Duel(ships, rules);
     this.abilities = new Abilities(ships, rules, tuning);
@@ -262,7 +262,9 @@ public final class World implements Simulation {
     if (rules.deadlyWalls && mover.touchedWall) {
       combat.destroy(i, -1, SimEvent.DamageCause.WALL, now, happened);
     }
-    if (!ships.destroyed[i]) {
+    // Nothing lands on a deadly wall, not even a ship protected after coming back: it would sit
+    // there for good (docs/adr/0035).
+    if (!ships.destroyed[i] && !(rules.deadlyWalls && mover.touchedWall)) {
       landing.landIfTouchingDownSoftly(i, mover, now, happened);
     }
     if (mover.crushedBy != Mover.NONE && !ships.crushed[i]) {

@@ -8,6 +8,7 @@ import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -257,5 +258,102 @@ class DamageTest {
       assertEquals((energy - 20) * 0.3, damage[k], 1e-6, "at " + speed[k] + " e/s");
     }
     assertTrue(speed[1] > speed[0] && damage[1] > damage[0]);
+  }
+
+  @Test
+  @Krav({"FX_R04.20", "FX_R05.12"})
+  void aShipPushingAnotherMovesBothAndMakesNoSpeedFromNothing() {
+    // The physics judge's H1: two fighters nose to tail, nearly touching; the one behind holds
+    // full thrust for three seconds. Together they weigh 22, so the engine's 2200 gives them 100
+    // e/s² between them: 300 e/s and 450 e after three seconds.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(50_000, 50_000, 0)
+            .spawn(49_987.5, 50_000, 0)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.match(
+                level, TestWorlds.modern(), TestWorlds.fighter(), TestWorlds.fighter()));
+    TestWorlds.runAll(sim, 360, List.of(IDLE, TestWorlds.thrust()));
+    ShipState pushed = sim.view().ship(0);
+    ShipState pusher = sim.view().ship(1);
+    assertEquals(450, pushed.x() - 50_000, 5, "how far the pushed ship has gone");
+    assertEquals(300, pushed.velocityX(), 2, "the pushed ship's speed");
+    assertTrue(pushed.x() > pusher.x(), "still in front");
+    // What it moved fits its speed: no speed is kept that the motion did not use.
+    TestWorlds.runAll(sim, 120, List.of(IDLE, IDLE));
+    assertEquals(
+        pushed.velocityX(),
+        sim.view().ship(0).x() - pushed.x(),
+        1e-6,
+        "a second later it has gone as far as its speed says");
+  }
+
+  @Test
+  @Krav("FX_R04.20")
+  void aShipRammedAgainstAPlanetIsNeverLeftInsideIt() {
+    // One fighter sits on a planet; another dives onto it from above at full thrust.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .body("planet", 50_000, 50_000, 300, 80, 1500)
+            .spawn(50_000, 50_320, 90)
+            .spawn(50_000, 51_200, -90)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.match(
+                level, TestWorlds.modern(), TestWorlds.fighter(), TestWorlds.fighter()));
+    boolean met = false;
+    for (int t = 0; t < 120 * 6; t++) {
+      List<SimEvent> events =
+          TestWorlds.runAll(sim, 1, List.of(IDLE, t < 120 ? TestWorlds.thrust() : IDLE));
+      met |= !only(events, SimEvent.ShipsCollided.class).isEmpty();
+      for (int slot = 0; slot < 2; slot++) {
+        ShipState ship = sim.view().ship(slot);
+        double out = Math.hypot(ship.x() - 50_000, ship.y() - 50_000) - 306;
+        assertTrue(
+            out > -1e-6, "ship " + slot + " is " + -out + " e inside the planet at step " + t);
+      }
+    }
+    assertTrue(met, "they met");
+  }
+
+  @Test
+  @Krav("FX_R04.20")
+  void aShipKnockedByAMovingMoonIntoAnotherIsNeverLeftInsideTheMoon() {
+    // The physics judge's B1: two fighters side by side, half a unit apart, fall into the path of a
+    // moon that moves left at about 126 e/s. The moon strikes the right-hand one and knocks it into
+    // the other in the same step.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .orbiting("moon", 150, 0, 600, 50_000, 30_000, 20_000, 1000, 88.5)
+            .uniformGravity(0, -40)
+            .spawn(50_000, 50_166, 90)
+            .spawn(49_987.5, 50_166, 90)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.match(
+                level, TestWorlds.modern(), TestWorlds.fighter(), TestWorlds.fighter()));
+    long struck = -1;
+    long met = -1;
+    for (int t = 0; t < 120 * 5; t++) {
+      List<SimEvent> events = TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE));
+      if (struck < 0 && !only(events, SimEvent.Collided.class).isEmpty()) {
+        struck = t;
+      }
+      if (met < 0 && !only(events, SimEvent.ShipsCollided.class).isEmpty()) {
+        met = t;
+      }
+      BodyState moon = sim.view().body(0);
+      for (int slot = 0; slot < 2; slot++) {
+        ShipState ship = sim.view().ship(slot);
+        double out = Math.hypot(ship.x() - moon.x(), ship.y() - moon.y()) - 150 - 6;
+        assertTrue(out > -1e-6, "ship " + slot + " is " + -out + " e inside the moon at step " + t);
+      }
+    }
+    assertTrue(struck >= 0, "the moon struck a ship");
+    assertEquals(struck, met, "the ships met in the step the moon struck");
   }
 }

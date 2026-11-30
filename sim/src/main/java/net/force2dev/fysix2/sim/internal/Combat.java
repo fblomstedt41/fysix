@@ -127,7 +127,14 @@ final class Combat {
       gravity.at(shots.x[s], shots.y[s], pull);
       velocity[0] = shots.vx[s] + pull[0] * weapon.gravityFactor() * DT;
       velocity[1] = shots.vy[s] + pull[1] * weapon.gravityFactor() * DT;
-      SpeedLimits.cap(velocity, tuning);
+      // A shot may go as fast as the hard cap plus its muzzle speed, so that it always leaves a
+      // ship at the cap (docs/adr/0035).
+      double speed = StrictMath.sqrt(velocity[0] * velocity[0] + velocity[1] * velocity[1]);
+      double limit = tuning.hardSpeedCap + weapon.muzzleSpeed();
+      if (speed > limit) {
+        velocity[0] *= limit / speed;
+        velocity[1] *= limit / speed;
+      }
       shots.vx[s] = velocity[0];
       shots.vy[s] = velocity[1];
       double dx = velocity[0] * DT;

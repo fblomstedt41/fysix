@@ -275,4 +275,30 @@ class RespawnTest {
     assertEquals(0, only(events, SimEvent.MatchOver.class).get(0).winner());
     assertEquals(2, only(events, SimEvent.Destroyed.class).get(1).slot());
   }
+
+  @Test
+  @Krav({"FX_R02.09", "FX_R02.10"})
+  void aProtectedShipDoesNotLandOnADeadlyWallAndIsDestroyedWhenItsProtectionEnds() {
+    // A deadly floor 30 e below the start point and a strong pull down: the ship falls onto the
+    // floor before its protection is over, and must not settle there for good.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .wall("floor", 9_000, 9_900, 11_000, 9_900, 11_000, 10_000, 9_000, 10_000)
+            .uniformGravity(0, -100)
+            .deadlyWalls()
+            .spawn(10_000, 10_030, 90)
+            .spawn(20_000, 50_000, 90)
+            .build();
+    Simulation sim = Simulations.create(setup(level, TestWorlds.modern(), 3, 3));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 8; t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(IDLE, TestWorlds.thrust())));
+    }
+    assertEquals(
+        List.of(),
+        only(events, SimEvent.Landed.class).stream().filter(l -> l.slot() == 0).toList(),
+        "never landed on the deadly floor");
+    long lost = only(events, SimEvent.Destroyed.class).stream().filter(d -> d.slot() == 0).count();
+    assertTrue(lost >= 2, "destroyed again once its protection was over: " + lost);
+  }
 }

@@ -475,4 +475,28 @@ class CannonTest {
     events.addAll(TestWorlds.runAll(sim, 70, List.of(IDLE, IDLE)));
     assertEquals(2 * 14.5, only(events, SimEvent.Damaged.class).get(0).shieldLoss(), 1e-6);
   }
+
+  @Test
+  @Krav("FX_R06.01")
+  void aShotLeavesAShipThatIsAtTheHardCap() {
+    // Under Klassisk the engine is not held back: after ten seconds the ship is at 1500 e/s.
+    LevelDef open =
+        TestWorlds.level(1_000_000, 100_000)
+            .spawn(10_000, 50_000, 0)
+            .spawn(10_000, 90_000, 0)
+            .build();
+    Simulation sim = Simulations.create(setup(open, TestWorlds.classic(), TestWorlds.cannon()));
+    TestWorlds.runAll(sim, 120 * 10, List.of(TestWorlds.thrust(), IDLE));
+    assertEquals(1500.0, sim.view().ship(0).speed(), 1e-6);
+    List<SimEvent> events =
+        new ArrayList<>(
+            TestWorlds.runAll(
+                sim,
+                1,
+                List.of(new PlayerInput(0f, 1f, PlayerInput.BUTTON_FIRE, Float.NaN), IDLE)));
+    events.addAll(TestWorlds.runAll(sim, 240, List.of(TestWorlds.thrust(), IDLE)));
+    assertEquals(List.of(), only(events, SimEvent.Damaged.class), "it does not hit its own ship");
+    ShotState shot = sim.view().shot(0);
+    assertTrue(shot.x() - sim.view().ship(0).x() > 500, "the shot is well ahead: " + shot);
+  }
 }

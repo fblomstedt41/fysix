@@ -68,6 +68,8 @@ Mål: det första färdiga lilla spelet. Två till fyra vid samma dator, eller e
 - **I HUD** kommer vapnets namn ur datan; målet är fast text för Duell ("sista skepp kvar").
 - **Flygtid** räknas som tid i spel och inte landad; **bränsle** som det som tagits ur tanken (`docs/adr/0026`).
 - **Musik** finns inte än; den kommer i W9.
+- **Skott har ett eget hårt tak**, det hårda taket plus vapnets mynningsfart (2 100 e/s för kanonen), så att ett skott alltid lämnar ett skepp i taket (`docs/adr/0035`). Kravet säger att ett hårt tak ska gälla alla föremål; här är skottens tak högre än skeppens.
+- **Värdena för skada och kanon avviker från kapitel 21:** väggskada 0,5 i stället för 0,2 per e/s; jagarens sköld 50 i stället för 100, som laddar 10 i stället för 15 per sekund efter 3 i stället för 2 s; kanonen 600 e/s, 6 skott per sekund, 3 s livstid, skottmassa 0,05 och skada 10 plus en del för rörelseenergin, i stället för 450 e/s, 8 skott per sekund, 2 s, 0,5 och 8; jämn gravitation 40 i stället för 35 i Grottan; duellbanorna 7 000–11 000 e breda i stället för 3 000–6 000. Skälen är inte nedskrivna. Med de byggda värdena dör en jagare i en väggkrock från 380 e/s; med kapitel 21:s klarar den upp till 1 080 e/s (`docs/adr/0035`).
 
 ## Det som bara en människa kan avgöra
 
