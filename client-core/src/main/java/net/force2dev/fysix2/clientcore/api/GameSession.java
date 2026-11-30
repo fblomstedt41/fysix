@@ -21,8 +21,10 @@ public final class GameSession {
    *
    * @param logger where errors are logged
    * @param saveSettings is given the settings each time the player leaves the settings menu
+   * @param audio where sounds are played
    */
-  public record Environment(System.Logger logger, Consumer<SettingsDef> saveSettings) {}
+  public record Environment(
+      System.Logger logger, Consumer<SettingsDef> saveSettings, AudioPort audio) {}
 
   private final GameFlow flow;
 

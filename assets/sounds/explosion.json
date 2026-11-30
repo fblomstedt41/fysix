@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "explosion",
+  "category": "effect",
+  "priority": 9,
+  "wave": "saw",
+  "frequency": 140,
+  "frequencyEnd": 60,
+  "noise": 0.85,
+  "attack": 0.01,
+  "decay": 0.3,
+  "sustain": 0.6,
+  "release": 0.8,
+  "duration": 1.2,
+  "volume": 1.0,
+  "loop": false
+}

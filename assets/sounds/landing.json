@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "landing",
+  "category": "effect",
+  "priority": 5,
+  "wave": "sine",
+  "frequency": 330,
+  "frequencyEnd": 440,
+  "noise": 0.0,
+  "attack": 0.01,
+  "decay": 0.05,
+  "sustain": 0.6,
+  "release": 0.12,
+  "duration": 0.2,
+  "volume": 0.5,
+  "loop": false
+}

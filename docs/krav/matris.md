@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 16 | 48 | 0 |
+| W3 | 59 | 19 | 57 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -165,15 +165,15 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R13.01 | Ska | klar | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `DuelSessionTest.slingshotBonusesAreCounted` | – |
 | FX_R13.02 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd` | – |
 | FX_R13.03 | Bör | pågår | `GameSessionTest.aSeriesGoesOnUntilSomeoneHasTheWinsNeeded`, `DuelSessionTest.aSeriesIsWonByTheFirstToTheWinsNeededAndDrawsCountForNoOne` | – |
-| FX_R15.01 | Ska | planerad | – | – |
-| FX_R15.02 | Ska | planerad | – | – |
-| FX_R15.03 | Ska | planerad | – | – |
-| FX_R15.07 | Ska | planerad | – | – |
-| FX_R15.08 | Ska | planerad | – | – |
-| FX_R15.09 | Ska | planerad | – | – |
-| FX_R15.10 | Bör | planerad | – | – |
-| FX_R15.11 | Ska | planerad | – | – |
-| FX_R15.12 | Ska | planerad | – | – |
+| FX_R15.01 | Ska | pågår | `AudioTest.everyShipHasAnEngineThatFollowsTheThrottleAndIsTheDeepestSound` | – |
+| FX_R15.02 | Ska | pågår | `AudioTest.everyEventHasASoundOfItsOwn`, `AudioTest.aHullOrATankRunningLowIsWarnedOfOnce` | – |
+| FX_R15.03 | Ska | pågår | `AudioTest.soundsArePlacedLeftOrRightAndAreQuieterFarFromTheCamera` | – |
+| FX_R15.07 | Ska | pågår | `AudioTest.effectsAndInterfaceHaveVolumesOfTheirOwn` | – |
+| FX_R15.08 | Ska | pågår | `AudioTest.thirtyTwoSoundsPlayAtOnceAndTheLeastImportantGivesWay` | – |
+| FX_R15.09 | Ska | klar | `AudioTest.aFailingSoundIsLoggedAndTheGameGoesOn` | – |
+| FX_R15.10 | Bör | pågår | `AudioTest.everySoundIsAFileMadeFromItsParameterFile` | – |
+| FX_R15.11 | Ska | klar | `AudioTest.everySoundIsAFileMadeFromItsParameterFile` | – |
+| FX_R15.12 | Ska | klar | `AudioTest.theInventoryListsEveryFileTheGameShipsWith` | – |
 | FX_R16.01 | Ska | pågår | `GameViewTest.theHeadsUpDisplayShowsWhatTheShipHasLeftItsSpeedWeaponLivesAndGoal` | – |
 | FX_R16.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd` | – |
 | FX_R16.05 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads` | – |

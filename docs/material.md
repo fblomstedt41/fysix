@@ -1,0 +1,57 @@
+# Förteckning över material
+
+Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och licens (FX_R15.12). Ett test i `client-core` (`AudioTest`) fallerar om en fil under `assets/` saknas här.
+
+## Under `assets/`
+
+| Fil | Vad | Källa | Licens |
+|---|---|---|---|
+| `data/rules/klassisk.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/rules/modern.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/settings.json` | Förvalda inställningar | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/fighter.json` | Skeppsklass: jagaren | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/tuning.json` | Avstämningsvärden | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/weapons/cannon.json` | Vapen: kanonen | Skriven för projektet | Projektets egen; beställaren äger |
+| `levels/flyglabb.json` | Bana: Flyglabbet | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `levels/grottan.json` | Bana: Grottan | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `levels/manringen.json` | Bana: Månringen | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `levels/tvillingarna.json` | Bana: Tvillingarna | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
+| `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
+| `shaders/pass.vert` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/bump.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/bump.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/contact.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/contact.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/engine.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/engine.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/explosion.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/explosion.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/hull-hit.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/hull-hit.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/landing.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/landing.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/menu-back.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/menu-back.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/menu-choose.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/menu-choose.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/menu-move.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/menu-move.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/respawn.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/respawn.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/shield-hit.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/shield-hit.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/shot.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/shot.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/warning-fuel.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/warning-fuel.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/warning-hull.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/warning-hull.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+
+## Utanför `assets/`
+
+| Material | Vad | Källa | Licens |
+|---|---|---|---|
+| Typsnittet i libGDX | Texten i menyer, HUD och flyglabbet (`BitmapFont` utan argument, Arial 15 px som bitmapp) | Följer med libGDX 1.14 | Apache License 2.0, som libGDX |
+
+Ingen musik finns ännu; den kommer i W9 och skapas också ur parameterfiler.

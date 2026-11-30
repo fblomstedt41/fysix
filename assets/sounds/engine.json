@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "engine",
+  "category": "effect",
+  "priority": 4,
+  "wave": "saw",
+  "frequency": 55,
+  "frequencyEnd": 55,
+  "noise": 0.3,
+  "attack": 0,
+  "decay": 0,
+  "sustain": 1,
+  "release": 0,
+  "duration": 1.0,
+  "volume": 0.5,
+  "loop": true
+}

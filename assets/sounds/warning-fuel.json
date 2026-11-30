@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "warning-fuel",
+  "category": "effect",
+  "priority": 8,
+  "wave": "square",
+  "frequency": 520,
+  "frequencyEnd": 520,
+  "noise": 0.0,
+  "attack": 0.01,
+  "decay": 0.0,
+  "sustain": 1.0,
+  "release": 0.1,
+  "duration": 0.4,
+  "volume": 0.45,
+  "loop": false
+}

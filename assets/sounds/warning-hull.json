@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "warning-hull",
+  "category": "effect",
+  "priority": 9,
+  "wave": "square",
+  "frequency": 660,
+  "frequencyEnd": 660,
+  "noise": 0.0,
+  "attack": 0.01,
+  "decay": 0.0,
+  "sustain": 1.0,
+  "release": 0.1,
+  "duration": 0.4,
+  "volume": 0.5,
+  "loop": false
+}

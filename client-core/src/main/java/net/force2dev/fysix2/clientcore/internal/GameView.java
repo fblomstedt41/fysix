@@ -184,6 +184,27 @@ public final class GameView {
   }
 
   /**
+   * Where the cameras are, for placing the sounds (FX_R15.03): the shared camera, or each player's.
+   *
+   * @param view the world
+   * @return one listener per pane
+   */
+  public List<AudioDirector.Listener> listeners(WorldView view) {
+    List<AudioDirector.Listener> listeners = new ArrayList<>();
+    if (!split) {
+      double[] centre = sharedCentre(view);
+      listeners.add(new AudioDirector.Listener(centre[0], centre[1], sharedHalf(view) * aspect));
+      return listeners;
+    }
+    for (int slot = 0; slot < players.size(); slot++) {
+      ShipState state = view.ship(slot);
+      listeners.add(
+          new AudioDirector.Listener(state.x(), state.y(), half[slot] / factor[slot] * aspect));
+    }
+    return listeners;
+  }
+
+  /**
    * How much the shared camera must show to frame every ship in play: the largest of the players'
    * own views, and the spread of the ships with a margin.
    */

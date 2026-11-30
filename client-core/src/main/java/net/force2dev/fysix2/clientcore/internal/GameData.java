@@ -2,13 +2,17 @@ package net.force2dev.fysix2.clientcore.internal;
 
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
+import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.SoundDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
@@ -28,6 +32,7 @@ public final class GameData {
   final WeaponDef cannon;
   final List<RuleSet> rules = new ArrayList<>();
   final List<LevelDef> levels = new ArrayList<>();
+  final Map<Sound, SoundDef> sounds = new EnumMap<>(Sound.class);
 
   private GameData(Function<String, byte[]> read) {
     tuning = Formats.readTuning(bytes(read, "data/tuning.json"), "data/tuning.json");
@@ -39,6 +44,10 @@ public final class GameData {
     }
     for (String path : DUEL_LEVELS) {
       levels.add(Formats.readLevel(bytes(read, path), path));
+    }
+    for (Sound sound : Sound.values()) {
+      String path = "sounds/" + sound.id() + ".json";
+      sounds.put(sound, Formats.readSound(bytes(read, path), path));
     }
   }
 

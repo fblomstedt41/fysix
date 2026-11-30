@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "menu-move",
+  "category": "interface",
+  "priority": 10,
+  "wave": "sine",
+  "frequency": 700,
+  "frequencyEnd": 700,
+  "noise": 0.0,
+  "attack": 0.005,
+  "decay": 0.0,
+  "sustain": 1.0,
+  "release": 0.03,
+  "duration": 0.05,
+  "volume": 0.4,
+  "loop": false
+}

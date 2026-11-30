@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "menu-back",
+  "category": "interface",
+  "priority": 10,
+  "wave": "sine",
+  "frequency": 600,
+  "frequencyEnd": 400,
+  "noise": 0.0,
+  "attack": 0.005,
+  "decay": 0.0,
+  "sustain": 1.0,
+  "release": 0.05,
+  "duration": 0.1,
+  "volume": 0.4,
+  "loop": false
+}

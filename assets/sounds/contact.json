@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "contact",
+  "category": "effect",
+  "priority": 6,
+  "wave": "sine",
+  "frequency": 220,
+  "frequencyEnd": 120,
+  "noise": 0.5,
+  "attack": 0.005,
+  "decay": 0.06,
+  "sustain": 0.4,
+  "release": 0.1,
+  "duration": 0.2,
+  "volume": 0.6,
+  "loop": false
+}

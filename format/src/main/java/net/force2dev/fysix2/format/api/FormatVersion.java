@@ -35,5 +35,8 @@ public final class FormatVersion {
   /** The settings format this build writes. */
   public static final int SETTINGS = 1;
 
+  /** The sound parameter format this build writes. */
+  public static final int SOUND = 1;
+
   private FormatVersion() {}
 }

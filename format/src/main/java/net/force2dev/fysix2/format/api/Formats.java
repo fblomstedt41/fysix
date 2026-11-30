@@ -152,4 +152,17 @@ public final class Formats {
     }
     JsonCodec.write(settings, out);
   }
+
+  /**
+   * Reads the parameters of a sound.
+   *
+   * @param in the JSON text
+   * @param source name used in error messages
+   * @return the parameters
+   * @throws FormatException when the file cannot be used
+   */
+  public static SoundDef readSound(InputStream in, String source) {
+    return DataChecks.sound(
+        JsonCodec.read(in, source, SoundDef.class, NO_MIGRATIONS, FormatVersion.SOUND), source);
+  }
 }

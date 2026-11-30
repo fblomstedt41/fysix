@@ -3,6 +3,7 @@
 //   ./gradlew quick         every commit: formatting, fast tests, architecture rules, requirement check
 //   ./gradlew check         every push:   quick + slow tests + render tests
 //   ./gradlew soak          wave gate:    a thousand bot matches, report in build/soak/rapport.md
+//   ./gradlew sounds        makes assets/sounds/*.wav from the parameter files beside them
 //   ./gradlew kravGenerate  regenerates docs/krav/matris.md and the tables in the specification
 plugins { base }
 
@@ -33,6 +34,18 @@ tasks.register<JavaExec>("labb") {
   args(rootDir.resolve("assets").absolutePath, layout.buildDirectory.dir("labb").get().asFile.absolutePath)
   // Measures the running machine too, so always run.
   outputs.upToDateWhen { false }
+}
+
+val soundRuntime: Configuration = configurations.create("soundRuntime")
+
+dependencies { soundRuntime(project(":client-core")) }
+
+tasks.register<JavaExec>("sounds") {
+  description = "Makes the sound files under assets/sounds from their parameter files (docs/adr/0032)."
+  group = "build"
+  classpath = soundRuntime
+  mainClass = "net.force2dev.fysix2.clientcore.internal.SoundFiles"
+  args(rootDir.resolve("assets").absolutePath)
 }
 
 tasks.register("soak") {

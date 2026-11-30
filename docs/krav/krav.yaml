@@ -1967,19 +1967,19 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R15.02
     text: "Varje händelse ska ha ett eget ljud: skott, sköldträff, skrovträff, väggkontakt, explosion i varje storlek, plock, landning, tankning, målsökning och varningar för lågt bränsle och skrov. Inga två ska dela ljud."
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R15.03
     text: "Ljud ska placeras i sidled och dämpas efter avståndet till kameran."
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R15.04
     text: "Gravitationen ska höras: en låg ton som växer med dragningen där skeppet är."
     prio: Bör
@@ -2003,37 +2003,37 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R15.08
     text: "Minst 32 ljud ska kunna spelas samtidigt. När alla röster är upptagna ska det minst viktiga ljudet ge plats för ett viktigare, enligt en angiven förtursordning. Ljudresurser ska återanvändas och frigöras; ljud får inte laddas eller skapas i spelslingan."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R15.09
     text: "Ljudfel ska loggas och inte tystas ned."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: klar
   - id: FX_R15.10
     text: "Alla ljud ska ligga som filer som går att byta ut."
     prio: Bör
     vag: W3
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R15.11
     text: "Ljudeffekter och musik ska skapas ur parameterfiler i projektet (syntes), så att varje ljud går att återskapa och ändra."
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R15.12
     text: "Projektet ska ha en förteckning över allt ljud-, bild- och textmaterial med källa och licens."
     prio: Ska
     vag: W3
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R16.01
     text: "HUD ska visa skrov, sköld, energi, bränsle, fart, valt vapen med ammunition, liv eller poäng och aktuellt mål."
     prio: Ska

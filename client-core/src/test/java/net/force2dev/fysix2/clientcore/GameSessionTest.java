@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.clientcore.api.AudioPort;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
@@ -42,7 +43,7 @@ class GameSessionTest {
                   return null;
                 }
               },
-              new GameSession.Environment(System.getLogger("test"), saved::add),
+              new GameSession.Environment(System.getLogger("test"), saved::add, AudioPort.SILENT),
               InputMapperTest.shipped());
     }
 

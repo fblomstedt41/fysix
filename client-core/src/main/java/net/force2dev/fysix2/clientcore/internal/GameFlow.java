@@ -9,6 +9,7 @@ import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.MenuKey;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
@@ -46,6 +47,7 @@ public final class GameFlow {
   private InputMapper input;
   private final DuelSetup setup;
   private final MenuList list = new MenuList();
+  private final AudioDirector audio;
   private State state;
   private GameMatch match;
   private Series series;
@@ -72,6 +74,10 @@ public final class GameFlow {
     this.input = new InputMapper(settings);
     this.setup = data == null ? null : new DuelSetup(data.levelNames(), data.ruleNames());
     this.state = data == null ? State.FAILED : State.MAIN;
+    this.audio =
+        data == null
+            ? null
+            : new AudioDirector(environment.audio(), data.sounds, settings, environment.logger());
   }
 
   /**
@@ -151,12 +157,16 @@ public final class GameFlow {
     if (state == State.MATCH) {
       if (input.takeMenuPress(MenuKey.BACK)) {
         match.match.setPaused(true);
+        audio.stopAll();
+        sound(Sound.MENU_BACK);
         go(State.PAUSE);
         return;
       }
       input.clearPresses();
       match.frame(seconds);
+      audio.update(match.view(), match.events, match.picture.listeners(match.view()), seconds);
       if (match.finished()) {
+        audio.stopAll();
         series.matchEnded(match.view().match().winner());
         go(State.RESULTS);
       }
@@ -172,21 +182,36 @@ public final class GameFlow {
     list.selected(rows);
     if (input.takeMenuPress(MenuKey.UP)) {
       list.move(rows, -1);
+      sound(Sound.MENU_MOVE);
     }
     if (input.takeMenuPress(MenuKey.DOWN)) {
       list.move(rows, 1);
+      sound(Sound.MENU_MOVE);
     }
     int selected = list.selected(rows);
     if (input.takeMenuPress(MenuKey.LEFT)) {
       change(selected, -1);
+      sound(Sound.MENU_MOVE);
     }
     if (input.takeMenuPress(MenuKey.RIGHT)) {
       change(selected, 1);
+      sound(Sound.MENU_MOVE);
     }
     if (input.takeMenuPress(MenuKey.CONFIRM)) {
+      sound(Sound.MENU_CHOOSE);
       choose(selected);
     } else if (input.takeMenuPress(MenuKey.BACK)) {
+      sound(Sound.MENU_BACK);
       back();
+    }
+    if (audio != null) {
+      audio.settings(settings);
+    }
+  }
+
+  private void sound(Sound sound) {
+    if (audio != null) {
+      audio.ui(sound);
     }
   }
 
@@ -231,6 +256,7 @@ public final class GameFlow {
         if (row == 0) {
           resume();
         } else {
+          audio.stopAll();
           match = null;
           go(State.MAIN);
         }

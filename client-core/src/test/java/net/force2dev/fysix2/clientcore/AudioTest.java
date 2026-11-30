@@ -1,0 +1,382 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+import net.force2dev.fysix2.clientcore.api.AudioPort;
+import net.force2dev.fysix2.clientcore.api.Sound;
+import net.force2dev.fysix2.clientcore.internal.AudioDirector;
+import net.force2dev.fysix2.clientcore.internal.SoundFiles;
+import net.force2dev.fysix2.clientcore.internal.SoundSynth;
+import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.format.api.SoundDef;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** What is heard, by recorded calls to the sound system (W3). */
+class AudioTest {
+
+  private static final Path ASSETS = Path.of(System.getProperty("fysix.assets"));
+
+  /** A sound system that writes down what it is asked to do. */
+  static final class Recorder implements AudioPort {
+    record Call(String what, Sound sound, long voice, float volume, float pitch, float pan) {}
+
+    final List<Call> calls = new ArrayList<>();
+    final Set<Long> playing = new HashSet<>();
+    Sound broken;
+    long next;
+
+    @Override
+    public long play(Sound sound, float volume, float pitch, float pan, boolean loop) {
+      if (sound == broken) {
+        throw new IllegalStateException("no source for " + sound);
+      }
+      long voice = next++;
+      playing.add(voice);
+      calls.add(new Call("play", sound, voice, volume, pitch, pan));
+      return voice;
+    }
+
+    @Override
+    public void change(Sound sound, long voice, float volume, float pitch, float pan) {
+      calls.add(new Call("change", sound, voice, volume, pitch, pan));
+    }
+
+    @Override
+    public void stop(Sound sound, long voice) {
+      playing.remove(voice);
+      calls.add(new Call("stop", sound, voice, 0, 0, 0));
+    }
+
+    List<Sound> played() {
+      return calls.stream().filter(c -> c.what().equals("play")).map(Call::sound).toList();
+    }
+  }
+
+  /** A logger that keeps what it is told. */
+  static final class Log implements System.Logger {
+    final List<String> lines = new ArrayList<>();
+
+    @Override
+    public String getName() {
+      return "test";
+    }
+
+    @Override
+    public boolean isLoggable(Level level) {
+      return true;
+    }
+
+    @Override
+    public void log(Level level, ResourceBundle bundle, String message, Throwable thrown) {
+      lines.add(level + " " + message);
+    }
+
+    @Override
+    public void log(Level level, ResourceBundle bundle, String format, Object... params) {
+      lines.add(level + " " + format);
+    }
+
+    @Override
+    public void log(Level level, Supplier<String> supplier) {
+      lines.add(level + " " + supplier.get());
+    }
+  }
+
+  static Map<Sound, SoundDef> sounds() {
+    Map<Sound, SoundDef> sounds = new EnumMap<>(Sound.class);
+    for (Sound sound : Sound.values()) {
+      try {
+        sounds.put(sound, SoundFiles.read(ASSETS, sound));
+      } catch (IOException e) {
+        throw new java.io.UncheckedIOException(e);
+      }
+    }
+    return sounds;
+  }
+
+  private static SettingsDef volumes(double effects, double ui) {
+    SettingsDef s = InputMapperTest.shipped();
+    return new SettingsDef(
+        s.formatVersion(),
+        s.players(),
+        1.0,
+        effects,
+        s.volumeMusic(),
+        ui,
+        s.fullscreen(),
+        s.vsync(),
+        s.effects(),
+        s.predictedPath(),
+        s.autoZoom(),
+        s.zoom(),
+        s.splitScreen(),
+        s.language(),
+        s.textScale());
+  }
+
+  private static final List<AudioDirector.Listener> HERE =
+      List.of(new AudioDirector.Listener(0, 0, 1000));
+
+  @Test
+  @Krav("FX_R15.01")
+  void everyShipHasAnEngineThatFollowsTheThrottleAndIsTheDeepestSound() {
+    Recorder port = new Recorder();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    duel.frames(1);
+    audio.update(duel.sim.view(), List.of(), duel.view.listeners(duel.sim.view()), 1.0 / 60);
+    assertEquals(List.of(Sound.ENGINE, Sound.ENGINE), port.played(), "one engine per ship");
+    AudioTest.Recorder.Call idle = port.calls.get(0);
+    duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+    duel.frames(1);
+    audio.update(duel.sim.view(), List.of(), duel.view.listeners(duel.sim.view()), 1.0 / 60);
+    AudioTest.Recorder.Call full =
+        port.calls.stream()
+            .filter(c -> c.what().equals("change") && c.voice() == idle.voice())
+            .reduce((a, b) -> b)
+            .orElseThrow();
+    assertTrue(full.volume() > idle.volume() * 2, idle + " then " + full);
+    assertTrue(full.pitch() > idle.pitch(), "higher with the throttle");
+    // The engine is the deepest sound of all.
+    Map<Sound, SoundDef> sounds = sounds();
+    double engine =
+        Math.min(sounds.get(Sound.ENGINE).frequency(), sounds.get(Sound.ENGINE).frequencyEnd());
+    for (Sound sound : Sound.values()) {
+      if (sound != Sound.ENGINE) {
+        SoundDef def = sounds.get(sound);
+        assertTrue(Math.min(def.frequency(), def.frequencyEnd()) > engine, sound.id());
+      }
+    }
+    assertTrue(sounds.get(Sound.ENGINE).loop());
+  }
+
+  @Test
+  @Krav("FX_R15.02")
+  void everyEventHasASoundOfItsOwn() throws IOException {
+    Recorder port = new Recorder();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    List<SimEvent> events =
+        List.of(
+            new SimEvent.Fired(1, 0, "cannon", 0, 0),
+            new SimEvent.Damaged(1, 1, 0, SimEvent.DamageCause.SHOT, 10, 0, 0, 0),
+            new SimEvent.Damaged(1, 1, 0, SimEvent.DamageCause.SHOT, 2, 8, 0, 0),
+            new SimEvent.Collided(1, SimEvent.Mover.SHIP, 0, SimEvent.Surface.WALL, "w", 0, 0, 150),
+            new SimEvent.ShipsCollided(1, 0, 1, 0, 0, 90),
+            new SimEvent.Destroyed(1, 1, 0, SimEvent.DamageCause.SHOT, 0, 0),
+            new SimEvent.Landed(1, 0, SimEvent.Surface.WALL, "w", 30),
+            new SimEvent.Respawned(1, 1, 1, 0, 0));
+    audio.update(duel.sim.view(), events, HERE, 0.01);
+    List<Sound> heard = new ArrayList<>(port.played());
+    heard.removeIf(sound -> sound == Sound.ENGINE);
+    assertEquals(
+        List.of(
+            Sound.SHOT,
+            Sound.SHIELD_HIT,
+            Sound.HULL_HIT,
+            Sound.CONTACT,
+            Sound.BUMP,
+            Sound.EXPLOSION,
+            Sound.LANDING,
+            Sound.RESPAWN),
+        heard);
+    // No two sounds share a file, and no two files sound alike.
+    Set<String> contents = new HashSet<>();
+    for (Sound sound : Sound.values()) {
+      byte[] wav = Files.readAllBytes(ASSETS.resolve("sounds/" + sound.id() + ".wav"));
+      assertTrue(contents.add(java.util.HexFormat.of().formatHex(wav)), sound.id());
+    }
+  }
+
+  @Test
+  @Krav("FX_R15.02")
+  void aHullOrATankRunningLowIsWarnedOfOnce() {
+    // Two fighters 300 e apart in open space; the second fires at the first.
+    net.force2dev.fysix2.format.api.LevelDef level =
+        new net.force2dev.fysix2.format.api.LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "open",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(10_000, 10_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(10_300, 10_000, 180)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    net.force2dev.fysix2.format.api.ShipDef fighter =
+        GameViewTest.read(
+            "data/ships/fighter.json", net.force2dev.fysix2.format.api.Formats::readShip);
+    net.force2dev.fysix2.sim.api.Simulation sim =
+        net.force2dev.fysix2.sim.api.Simulations.create(
+            new net.force2dev.fysix2.sim.api.MatchSetup(
+                level,
+                GameViewTest.read(
+                    "data/tuning.json", net.force2dev.fysix2.format.api.Formats::readTuning),
+                GameViewTest.read(
+                    "data/rules/modern.json", net.force2dev.fysix2.format.api.Formats::readRules),
+                List.of(
+                    GameViewTest.read(
+                        "data/weapons/cannon.json",
+                        net.force2dev.fysix2.format.api.Formats::readWeapon)),
+                List.of(
+                    new net.force2dev.fysix2.sim.api.Pilot(fighter, 0, 3),
+                    new net.force2dev.fysix2.sim.api.Pilot(fighter, 1, 3)),
+                0L));
+    Recorder port = new Recorder();
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    List<AudioDirector.Listener> camera = List.of(new AudioDirector.Listener(10_150, 10_000, 1000));
+    List<PlayerInput> inputs =
+        List.of(PlayerInput.NONE, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    for (int f = 0; f < 60 * 30 && sim.view().status(0).hull() >= 30; f++) {
+      List<SimEvent> events = new ArrayList<>();
+      for (int s = 0; s < 2; s++) {
+        sim.step(
+            new net.force2dev.fysix2.sim.api.TickInput(sim.tick(), inputs, List.of()), events::add);
+      }
+      audio.update(sim.view(), events, camera, 1.0 / 60);
+    }
+    assertTrue(sim.view().status(0).hull() < 30, "the hull ran low");
+    for (int f = 0; f < 30; f++) {
+      audio.update(sim.view(), List.of(), camera, 1.0 / 60);
+    }
+    assertEquals(1, port.played().stream().filter(s -> s == Sound.LOW_HULL).count(), "once");
+  }
+
+  @Test
+  @Krav("FX_R15.03")
+  void soundsArePlacedLeftOrRightAndAreQuieterFarFromTheCamera() {
+    assertTrue(AudioDirectorProbe.pan(500, 0, HERE) > 0.4);
+    assertTrue(AudioDirectorProbe.pan(-500, 0, HERE) < -0.4);
+    assertEquals(0.0, AudioDirectorProbe.pan(0, 300, HERE), 1e-9);
+    assertEquals(1.0, AudioDirectorProbe.reach(800, 0, HERE), "within the view, full");
+    double farther = AudioDirectorProbe.reach(2000, 0, HERE);
+    assertTrue(farther > 0 && farther < 1, "beyond the view, quieter: " + farther);
+    assertEquals(0.0, AudioDirectorProbe.reach(3500, 0, HERE), "three views away, silent");
+    // With two panes, the nearest camera decides.
+    List<AudioDirector.Listener> two =
+        List.of(
+            new AudioDirector.Listener(0, 0, 1000), new AudioDirector.Listener(10_000, 0, 1000));
+    assertEquals(1.0, AudioDirectorProbe.reach(9500, 0, two));
+  }
+
+  @Test
+  @Krav("FX_R15.07")
+  void effectsAndInterfaceHaveVolumesOfTheirOwn() {
+    Recorder port = new Recorder();
+    AudioDirector quietEffects =
+        new AudioDirector(port, sounds(), volumes(0, 1), System.getLogger("t"));
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    quietEffects.update(
+        duel.sim.view(), List.of(new SimEvent.Fired(1, 0, "cannon", 0, 0)), HERE, 0.01);
+    quietEffects.ui(Sound.MENU_MOVE);
+    assertFalse(port.played().contains(Sound.SHOT), "effects at nothing");
+    assertTrue(port.played().contains(Sound.MENU_MOVE));
+    Recorder other = new Recorder();
+    AudioDirector quietMenus =
+        new AudioDirector(other, sounds(), volumes(1, 0), System.getLogger("t"));
+    quietMenus.ui(Sound.MENU_MOVE);
+    quietMenus.update(
+        duel.sim.view(), List.of(new SimEvent.Fired(1, 0, "cannon", 0, 0)), HERE, 0.01);
+    assertFalse(other.played().contains(Sound.MENU_MOVE));
+    assertTrue(other.played().contains(Sound.SHOT));
+  }
+
+  @Test
+  @Krav("FX_R15.08")
+  void thirtyTwoSoundsPlayAtOnceAndTheLeastImportantGivesWay() {
+    Recorder port = new Recorder();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    List<SimEvent> shots = new ArrayList<>();
+    for (int i = 0; i < 40; i++) {
+      shots.add(new SimEvent.Fired(1, 0, "cannon", 0, 0));
+    }
+    audio.update(duel.sim.view(), shots, HERE, 0.001);
+    assertEquals(32, audio.playing(), "every voice taken, no more");
+    assertEquals(32, port.playing.size());
+    // An explosion matters more than a shot: a shot gives way.
+    audio.update(
+        duel.sim.view(),
+        List.of(new SimEvent.Destroyed(1, 1, 0, SimEvent.DamageCause.SHOT, 0, 0)),
+        HERE,
+        0.001);
+    assertTrue(port.played().contains(Sound.EXPLOSION));
+    assertTrue(
+        port.calls.stream().anyMatch(c -> c.what().equals("stop") && c.sound() == Sound.SHOT));
+    assertEquals(32, audio.playing());
+    // Ended sounds free their voices.
+    audio.update(duel.sim.view(), List.of(), HERE, 2.0);
+    assertTrue(audio.playing() <= 2, "only the engines are left: " + audio.playing());
+  }
+
+  @Test
+  @Krav("FX_R15.09")
+  void aFailingSoundIsLoggedAndTheGameGoesOn() {
+    Recorder port = new Recorder();
+    port.broken = Sound.SHOT;
+    Log log = new Log();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), log);
+    List<SimEvent> events =
+        List.of(
+            new SimEvent.Fired(1, 0, "cannon", 0, 0),
+            new SimEvent.Fired(2, 0, "cannon", 0, 0),
+            new SimEvent.Destroyed(2, 1, 0, SimEvent.DamageCause.SHOT, 0, 0));
+    audio.update(duel.sim.view(), events, HERE, 0.01);
+    assertEquals(1, log.lines.size(), log.lines.toString());
+    assertTrue(log.lines.get(0).startsWith("ERROR ljud: shot"), log.lines.get(0));
+    assertTrue(port.played().contains(Sound.EXPLOSION), "the other sounds still play");
+  }
+
+  @Test
+  @Krav({"FX_R15.10", "FX_R15.11"})
+  void everySoundIsAFileMadeFromItsParameterFile() throws IOException {
+    for (Sound sound : Sound.values()) {
+      Path wav = ASSETS.resolve("sounds/" + sound.id() + ".wav");
+      assertTrue(Files.exists(wav), wav.toString());
+      SoundDef def = SoundFiles.read(ASSETS, sound);
+      assertEquals(sound.id(), def.id());
+      assertArrayEquals(
+          SoundSynth.wav(def),
+          Files.readAllBytes(wav),
+          sound.id() + ".wav is not what its parameters make; run ./gradlew sounds");
+    }
+  }
+
+  @Test
+  @Krav("FX_R15.12")
+  void theInventoryListsEveryFileTheGameShipsWith() throws IOException {
+    String inventory = Files.readString(ASSETS.resolve("../docs/material.md"));
+    List<String> missing = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(ASSETS)) {
+      for (Path file : files.filter(Files::isRegularFile).toList()) {
+        String name = ASSETS.relativize(file).toString().replace(java.io.File.separatorChar, '/');
+        if (!inventory.contains("`" + name + "`")) {
+          missing.add(name);
+        }
+      }
+    }
+    assertEquals(List.of(), missing, "files missing in docs/material.md");
+  }
+}

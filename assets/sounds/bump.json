@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "bump",
+  "category": "effect",
+  "priority": 6,
+  "wave": "square",
+  "frequency": 300,
+  "frequencyEnd": 200,
+  "noise": 0.4,
+  "attack": 0.005,
+  "decay": 0.08,
+  "sustain": 0.4,
+  "release": 0.15,
+  "duration": 0.25,
+  "volume": 0.6,
+  "loop": false
+}

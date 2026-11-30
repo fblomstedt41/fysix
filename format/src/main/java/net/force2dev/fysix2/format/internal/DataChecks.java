@@ -4,6 +4,7 @@ import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.SoundDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
 /** Rejects ship classes, weapons and rule sets whose values the game has no meaning for. */
@@ -144,5 +145,46 @@ public final class DataChecks {
         "textScale: must be 0.75 to 2");
     require(!settings.language().isBlank(), source, "language: must not be empty");
     return settings;
+  }
+
+  /**
+   * Checks the parameters of a sound.
+   *
+   * @param sound the parameters
+   * @param source name used in the error message
+   * @return the same parameters
+   * @throws FormatException naming the first value that is wrong
+   */
+  public static SoundDef sound(SoundDef sound, String source) {
+    require(
+        java.util.List.of("effect", "interface", "music").contains(sound.category()),
+        source,
+        "category: effect, interface or music");
+    require(sound.priority() >= 1 && sound.priority() <= 10, source, "priority: 1 to 10");
+    require(
+        java.util.List.of("sine", "square", "saw", "noise").contains(sound.wave()),
+        source,
+        "wave: sine, square, saw or noise");
+    require(
+        sound.frequency() > 0 && sound.frequency() <= 20_000, source, "frequency: 0 to 20000 Hz");
+    require(
+        sound.frequencyEnd() > 0 && sound.frequencyEnd() <= 20_000,
+        source,
+        "frequencyEnd: 0 to 20000 Hz");
+    require(share(sound.noise()), source, "noise: must be 0 to 1");
+    require(notNegative(sound.attack()), source, "attack: must not be negative");
+    require(notNegative(sound.decay()), source, "decay: must not be negative");
+    require(share(sound.sustain()), source, "sustain: must be 0 to 1");
+    require(notNegative(sound.release()), source, "release: must not be negative");
+    require(
+        sound.duration() > 0 && sound.duration() <= 10,
+        source,
+        "duration: more than 0, at most 10 s");
+    require(
+        sound.attack() + sound.decay() + sound.release() <= sound.duration() + 1e-9,
+        source,
+        "attack, decay and release must fit in the duration");
+    require(share(sound.volume()), source, "volume: must be 0 to 1");
+    return sound;
   }
 }
