@@ -38,8 +38,12 @@ public final class GameFlow {
   /** The actions in the order the controls menu lists them. */
   private static final List<Action> ACTIONS = List.of(Action.values());
 
+  /** Key help where rows have choices that left and right change. */
   private static final String HELP =
       "Upp och ned väljer rad   vänster och höger ändrar   Enter väljer   Esc tillbaka";
+
+  /** Key help where rows can only be chosen. */
+  private static final String HELP_CHOOSE = "Upp och ned väljer rad   Enter väljer";
 
   private final GameData data;
   private final String failure;
@@ -359,7 +363,7 @@ public final class GameFlow {
           List.of(
               new MenuRow("Spela", "", true),
               new MenuRow("Flyglabb", "", true),
-              new MenuRow("Editor", "kommer i W5", false),
+              new MenuRow("Editor", "kommer senare", false),
               new MenuRow("Inställningar", "", true),
               new MenuRow("Avsluta", "", true));
       case SETUP -> setup.rows();
@@ -388,10 +392,11 @@ public final class GameFlow {
     List<MenuRow> rows = rows();
     int selected = rows.isEmpty() ? -1 : list.selected(rows);
     return switch (state) {
-      case MAIN -> new MenuScreen("Fysix 2", rows, selected, List.of(), HELP);
+      case MAIN -> new MenuScreen("Fysix 2", rows, selected, List.of(), HELP_CHOOSE);
       case SETUP -> new MenuScreen("Duell", rows, selected, List.of(message), HELP);
-      case PAUSE -> new MenuScreen("Paus", rows, selected, List.of(), HELP);
-      case RESULTS -> new MenuScreen(resultTitle(), rows, selected, resultLines(), HELP);
+      case PAUSE ->
+          new MenuScreen("Paus", rows, selected, List.of(), HELP_CHOOSE + "   Esc fortsätter");
+      case RESULTS -> new MenuScreen(resultTitle(), rows, selected, resultLines(), HELP_CHOOSE);
       case SETTINGS -> new MenuScreen("Inställningar", rows, selected, List.of(), HELP);
       case CONTROLS ->
           new MenuScreen(

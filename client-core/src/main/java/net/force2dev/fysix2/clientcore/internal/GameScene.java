@@ -21,6 +21,7 @@ final class GameScene {
   private static final double SMALLEST_SHIP = 6.0;
   private static final double RING_BELOW = 12.0;
   private static final double RING_RADIUS = 10.0;
+  private static final double RING_ARROW = 9.0;
 
   /** A protected ship blinks: this many times a second. */
   private static final double BLINKS = 5.0;
@@ -118,8 +119,20 @@ final class GameScene {
     float y = camera.screenY(shipY, height);
     double length = ship.radius() * 2 * camera.zoom();
     if (length < RING_BELOW * scale) {
-      out.add(
-          new DrawList.Disc(x, y, (float) (RING_RADIUS * scale), false, colour, 0.6f * strength));
+      // Too small to read: a ring shows where the ship is and an arrow which way it points
+      // (FX_R08.10), as in the flight lab.
+      float ring = (float) (RING_RADIUS * scale);
+      out.add(new DrawList.Disc(x, y, ring, false, colour, 0.6f * strength));
+      float tip = ring + (float) (RING_ARROW * scale);
+      SceneBuilder.addHeadedLine(
+          x + (float) cos * ring,
+          y + (float) sin * ring,
+          x + (float) cos * tip,
+          y + (float) sin * tip,
+          scale,
+          colour,
+          0.9f * strength,
+          out);
     }
     double enlarge = Math.max(1.0, SMALLEST_SHIP * scale / length);
     List<Point> points = shape.shape();

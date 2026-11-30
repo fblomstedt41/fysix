@@ -33,8 +33,9 @@ public final class PaneDividers implements Disposable {
     shapes.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
     shapes.updateMatrices();
     shapes.begin(ShapeRenderer.ShapeType.Filled);
-    Palette colour = Palette.WALL;
-    shapes.setColor(colour.red(), colour.green(), colour.blue(), 0.8f);
+    // Not the walls' colour, so that the line is never taken for a wall.
+    Palette colour = Palette.LIGHT;
+    shapes.setColor(colour.red(), colour.green(), colour.blue(), 0.45f);
     for (GamePane pane : panes) {
       if (pane.x() > 0) {
         shapes.rect(pane.x() - thickness / 2, pane.y(), thickness, pane.height());

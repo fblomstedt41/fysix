@@ -12,6 +12,7 @@ En duell visar två till fyra skepp, deras skott, och en HUD per spelare (FX_R16
 
 - **Färger:** spelare 1 grön (`SHIP`), 2 gul (`FLAME`), 3 vit (`LIGHT`), 4 orange (`EMBER`). Inga nya färger; de åtta räcker.
 - **Form:** varje skepp bär ett märke: spelare 1 inget, 2 en fylld prick i mitten, 3 ett tvärstreck, 4 en svans bakåt. Märket ritas i samma storlek som skrovet, också när skrovet förstoras för att inte bli mindre än sex bildpunkter.
+- Ett skepp för litet för att läsas får en ring och en pil i nosens riktning i spelarens färg, som i flyglabbet (FX_R08.10).
 - Skott ritas som prickar i skyttens färg. Ett förstört skepp ritas inte; där det var kastas gnistor ut och en vågfront går ut 500 e. Ett skyddat skepp blinkar fem gånger per sekund.
 - **Lag** finns inte förrän W8. Då får ett lag färgen hos sin första spelare, och märkena skiljer spelarna inom laget.
 

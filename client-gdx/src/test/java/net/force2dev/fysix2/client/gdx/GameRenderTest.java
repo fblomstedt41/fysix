@@ -59,10 +59,12 @@ class GameRenderTest {
     return r > 180 && g > 170 && b < r - 40;
   }
 
-  private static boolean blue(int argb) {
+  /** The divider: a light grey, not the walls' blue. */
+  private static boolean divider(int argb) {
     int r = (argb >> 16) & 0xFF;
+    int g = (argb >> 8) & 0xFF;
     int b = argb & 0xFF;
-    return b > 150 && r < b - 60;
+    return r > 70 && g > 70 && b > 70 && Math.abs(r - b) < 40;
   }
 
   @Test
@@ -76,7 +78,7 @@ class GameRenderTest {
   @Krav({"FX_R08.12", "FX_R16.01"})
   void aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays() {
     BufferedImage split = rendered("game-split.png");
-    assertTrue(count(split, 638, 0, 642, 720, GameRenderTest::blue) > 700, "the divider");
+    assertTrue(count(split, 638, 0, 642, 720, GameRenderTest::divider) > 700, "the divider");
     assertTrue(count(split, 0, 0, 300, 110, GameRenderTest::green) > 300, "player 1's display");
     assertTrue(count(split, 640, 0, 940, 110, GameRenderTest::yellow) > 300, "player 2's display");
     RenderChainTest.assertMatchesReference("game-split.png", MAX_DIFFERING_FRACTION);
@@ -95,7 +97,7 @@ class GameRenderTest {
   @Krav({"FX_R08.12", "FX_R14.19"})
   void aSharedDuelShowsBothPlayersInTheirColoursInOnePane() {
     BufferedImage shared = rendered("game-shared.png");
-    assertTrue(count(shared, 638, 0, 642, 720, GameRenderTest::blue) < 300, "no divider");
+    assertTrue(count(shared, 638, 0, 642, 720, GameRenderTest::divider) < 300, "no divider");
     assertTrue(count(shared, 0, 0, 300, 110, GameRenderTest::green) > 300, "player 1's display");
     assertTrue(
         count(shared, 980, 0, 1280, 110, GameRenderTest::yellow) > 300, "player 2's display");

@@ -156,14 +156,18 @@ class GameViewTest {
     Duel cave = new Duel("grottan", "klassisk", 2);
     cave.frames(1);
     DrawList scene = cave.panes().get(0).scene();
-    // Player 1 green: the outline alone. Player 2 yellow: the outline and a dot.
+    // Player 1 green: the outline alone. Player 2 yellow: the outline and a dot. Small as they are
+    // here, both also have a ring and an arrow.
     List<DrawList.Shape> green =
         scene.shapes().stream().filter(shape -> shape.colour() == Palette.SHIP).toList();
     List<DrawList.Shape> yellow =
         scene.shapes().stream()
             .filter(shape -> shape.colour() == Palette.FLAME && !(shape instanceof DrawList.Dot))
             .toList();
-    assertEquals(1, green.stream().filter(shape -> shape instanceof DrawList.Polyline).count());
+    assertEquals(
+        1,
+        green.stream().filter(shape -> shape instanceof DrawList.Polyline p && p.closed()).count(),
+        "one outline");
     assertTrue(yellow.stream().anyMatch(shape -> shape instanceof DrawList.Disc d && d.filled()));
     assertTrue(shapesIn(scene, Palette.SHIP) >= 1 && shapesIn(scene, Palette.FLAME) >= 2);
   }
@@ -311,5 +315,25 @@ class GameViewTest {
 
   private static long dots(DrawList list) {
     return list.shapes().stream().filter(shape -> shape instanceof DrawList.Dot).count();
+  }
+
+  @Test
+  @Krav("FX_R08.10")
+  void aShipTooSmallToReadHasARingAndAnArrowInItsPlayersColour() {
+    // The cave shows its whole width, so the ships are a few pixels long.
+    Duel cave = new Duel("grottan", "modern", 2);
+    cave.frames(1);
+    DrawList scene = cave.panes().get(0).scene();
+    for (Palette colour : List.of(Palette.SHIP, Palette.FLAME)) {
+      assertTrue(
+          scene.shapes().stream()
+              .anyMatch(s -> s.colour() == colour && s instanceof DrawList.Disc d && !d.filled()),
+          "a ring in " + colour);
+      assertTrue(
+          scene.shapes().stream()
+              .anyMatch(
+                  s -> s.colour() == colour && s instanceof DrawList.Polyline p && p.size() == 5),
+          "an arrow in " + colour);
+    }
   }
 }

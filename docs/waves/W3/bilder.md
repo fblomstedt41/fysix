@@ -93,3 +93,119 @@ Granskare: `bildgranskare`. Plattform: macOS, Apple M1 (`macos-aarch64`). Commit
 - Jag läste `TuningV2ToV3.java` (rad 13–27) och `git diff 0257647 382ec27` för `assets/data/tuning.json`. Inget under `client-gdx` eller i `client-core/src/main` har ändrats mellan commitarna.
 
 **Inte gjort:** Jag har inte kört `check` eller `run`. Jag har inte ändrat några filer i repot utom den här rapporten, inte kopierat några bilder och inte gjort några commits.
+
+## Tredje omgången: spelets fem skärmar vid commit 20788ee, 2026-11-30
+
+Granskare: `bildgranskare`. Plattform: macOS, Apple M1 (`macos-aarch64`). Commit `20788ee`. `git status` var tomt före och efter mina körningar.
+
+**Omdöme: 0 Hinder, 1 Brist, 6 Noteringar. Fyra bilder godkänns och `game-shared.png` avslås (B1).**
+
+### Besked om referensbilder
+
+| Bild | Besked | SHA-256 |
+|---|---|---|
+| `game-menu.png` | **Godkänd** | `e491a45ede34f264c4e4900d5eb6c37efe38fe63be430ee0934449d153bb0da2` |
+| `game-setup.png` | **Godkänd** | `b2bd1ca98ba22d071d391a9da44f2060adc5b225ca59dc8050b3a8d34af68efd` |
+| `game-split.png` | **Godkänd** | `5162ef4d79f65c05b42e9fd5bba0bd00adc8bdafb00284c8f412ea853f6bbf9b` |
+| `game-pause.png` | **Godkänd** | `125f0677325e472051975b7eaa18d494004f4f54a2aedd2699853001e665a00c` |
+| `game-shared.png` | **Avslås** | (`76ae9e6d…9bac`, för spårbarhet) |
+
+Alla fem bilderna är 1 280 × 720 med alfa 255 i varje bildpunkt.
+
+| Bild | Skäl |
+|---|---|
+| `game-menu.png` | Rubriken "Fysix 2" är 1,6 gånger förstorad och lite mjuk i kanterna, men läsbar. De fem raderna står i x 49–136, rad 89–171. "> Spela" är markerad i gult. "Editor" och "kommer i W5" är svagare än de andra raderna. Hjälpraden ligger i x 48–538, rad 672–685. Ingen text klipps och ingen text krockar med annan text (se N7). |
+| `game-setup.png` | Uppställningen har 17 rader. Namnen står i x 49–206 och värdena i x 308–443. Raderna för Spelare 3 och 4 visar "ingen", och deras "liv" och "skepp och utrustning" är svagare och saknar värde. Den sista raden, "Starta", slutar på rad 387. Allt är läsbart. |
+| `game-split.png` | **Rutorna:** två rutor på 640 bildpunkter med en blå skiljelinje i x 638–642. Varje skepp står mitt i sin ruta, i (320, 358) och (960, 360). **Skeppen:** spelare 1 är en grön tom triangel och spelare 2 en gul triangel med en fylld prick i mitten. Spelarna skiljs alltså med både färg och form (FX_R14.19). Skrovet är cirka 14 bildpunkter långt, så ingen ring behövs. **Nosen (uträknat ur startpunkterna i `tvillingarna.json`):** spelare 1 pekar −29° (startvärde −30°) och spelare 2 151° (startvärde 150°). **Räckviddsringarna** är de svaga bågarna. De ligger på den sida där kropparna är, 183 bildpunkter från skepp 1, vilket stämmer med 159 e utanför räckvidden. **HUD:** fem rader i spelarens färg uppe till vänster i varje ruta, hela och läsbara. |
+| `game-pause.png` | Världen är bit för bit densamma som i `game-split.png`. Det som skiljer ligger bara i HUD-rutorna, som är borta, och där menyns text står. Menyn är "Paus", "> Fortsätt" och "Avbryt matchen", med hjälpraden längst ned. Ingen HUD ritas under menyn. En svag räckviddsring går genom ordet "vänster" i hjälpraden, men texten är läsbar. |
+| `game-shared.png` | En ruta utan skiljelinje. Bilden stämmer med `grottan.json` (uträknat). Skalan är 0,178 bildpunkter per e, vilket är skeppens spridning på 6 000 e plus 20 %. Ramen ligger i x 17 och 1 262, pelaren i x 604–675 med överkant i rad 453 och hyllan i rad 222–240. Skeppen står i x 106 och 1 173, rad 675: startpunkten y 300 efter 1,5 s fritt fall i 40 e/s². Det stämmer med "Fart 61". Båda HUD-rutorna är hela, en i vardera övre hörnet. **Avslås** eftersom ringen saknar riktningspil (B1). Ny bild efter rättning. |
+
+### Fynd
+
+| Fynd | Allvar |
+|---|---|
+| B1. I spelet saknar ringen kring ett litet skepp riktningspil | Brist |
+| N3. I ringläget skiljer märkena spelarna med bara två eller tre bildpunkter | Notering |
+| N4. Banprognosen går rakt genom golvet | Notering |
+| N5. I den gemensamma rutan ligger HUD:en ovanpå banans ram | Notering |
+| N6. Skiljelinjen har samma färg som väggarna | Notering |
+| N7. Två texter i menyerna | Notering |
+| N8. Spelbildtesterna rapporteras som överhoppade tills referenserna finns | Notering |
+
+#### B1. I spelet saknar ringen kring ett litet skepp riktningspil (Brist)
+
+- **Vad:** I `game-shared.png` är skeppen så små att de ritas med ring. Ringen är 21 bildpunkter tvärs över (rad 664–684), men det finns ingen pil. Ovanför ringen syns bara en bildpunkt, i rad 664, och den hör till ringens kant. Skrovet är 5 × 7 bildpunkter. Flyglabbet ritar pilen: i `lab-start.png` går den 9 rader ut ur ringen, rad 341–349.
+- **Var:** `GameScene.java` rad 120–123 ritar bara ringen (`DrawList.Disc`). Flyglabbets `SceneBuilder.java` rad 143–158 ritar ringen och pilen.
+- **Varför:** FX_R08.10 kräver "en ring med riktningspil" när skeppet är mindre än 12 bildpunkter. Kravet är `klar`, men bara flyglabbet uppfyller det och bara flyglabbet testas (`LabSessionTest`). I spelet är det här det vanliga läget i en gemensam ruta, och nosens håll ska då läsas ur ett skrov på 5 × 7 bildpunkter.
+- **Åtgärd:** Rita pilen i spelarens färg också i `GameScene`. Lägg till ett test som visar pilen i spelet. Ny `game-shared.png` till granskning.
+
+#### N3. I ringläget skiljer märkena spelarna med bara två eller tre bildpunkter (Notering)
+
+- **Vad:** I `game-shared.png` är båda skroven 5 × 7 bildpunkter. Spelare 2:s prick fyller två till tre bildpunkter inuti skrovet (rad 674–675). Spelare 1:s skrov är tomt. I `game-split.png` syns pricken tydligt.
+- **Varför:** FX_R14.19 kräver både färg och form. Grönt och gult är det par som är svårast att skilja för den som är rödgrönt färgblind. I ringläget bär då formen nästan ingenting. Ringarna har samma form för alla spelare.
+- **Åtgärd:** Bedöms av en människa i spel. Ett sätt är att låta märket synas på ringen också, till exempel som pricken på ringens kant eller som ett streck över den.
+
+#### N4. Banprognosen går rakt genom golvet (Notering)
+
+- **Vad:** I `game-shared.png` går båda skeppens banprognos rakt ned genom golvets överkant i rad 702 och vidare till bildens underkant.
+- **Var:** `WorldView.java` rad 174: banan blir kortare "when it runs into a body", men stannar inte vid väggar.
+- **Varför:** Linjen visar en väg genom en vägg. Det har inte syns förut, eftersom ingen bild i flyglabbet har en vägg i banprognosens väg. FX_R12.03 (W6) kommer att behöva prognosen mot väggar.
+
+#### N5. I den gemensamma rutan ligger HUD:en ovanpå banans ram (Notering)
+
+- **Vad:** Spelare 1:s HUD börjar i x 14. Ramens linjer ligger i x 17 och 35 och går genom de första bokstäverna i alla fem rader. Texten går att läsa.
+- **Varför:** Kameran stannar vid banans kant, så ramen hamnar ofta under HUD:en i hörnen. Om det stör bedöms i spel.
+
+#### N6. Skiljelinjen har samma färg som väggarna (Notering)
+
+- **Vad:** `PaneDividers.java` rad 36 ritar skiljelinjen i `Palette.WALL`. ADR 0033 säger "en blå linje", så det är avsiktligt.
+- **Varför:** I en delad duell på en bana med väggar kan skiljelinjen se ut som en vägg. Ingen bild visar det läget (Grottan visas bara i en gemensam ruta).
+
+#### N7. Två texter i menyerna (Notering)
+
+- "kommer i W5" (`GameFlow.java` rad 362) visar planens vågnamn för spelaren.
+- Hjälpraden (`GameFlow.java` rad 42) är densamma i alla menyer. I pausmenyn står därför "vänster och höger ändrar", fast inget där går att ändra.
+
+#### N8. Spelbildtesterna rapporteras som överhoppade tills referenserna finns (Notering)
+
+- **Vad:** `renderTest` vid `20788ee` gav 30 tester, varav 4 hoppades över. Det är alla fyra i `GameRenderTest`.
+- **Var:** Färgräkningarna körs före jämförelsen, men testet räknas som överhoppat när referensen saknas.
+- **Varför:** `aSharedDuelShowsBothPlayersInTheirColoursInOnePane` förblir överhoppat tills en ny `game-shared.png` är godkänd. FX_R08.12 och FX_R16.01 är `klar`, och testerna som visar dem syns i dag som överhoppade. Det här hör till `kravrevisor`.
+
+### Vad jag kontrollerade
+
+**Kört:**
+
+- `./gradlew :client-gdx:renderProbe --rerun` två gånger på ren arbetskatalog vid `20788ee`, båda med slutkod 0.
+  - De fem spelbilderna fick båda gångerna samma summor som samordnarens.
+  - De sju referensbilderna har samma summa i ritprovet som i referenskatalogen, också `lab-screen.png` (`b3b1e0f8…`, inlagd i `20d8f8d`).
+- `./gradlew :client-gdx:renderTest`: 30 tester. 26 gick igenom, 0 föll och 4 hoppades över (N8).
+
+**Mätt:** med egna små program utanför repot.
+
+- Förstoringar och bildpunktsrutnät av båda skeppen i båda duellerna, ringarna, HUD-hörnen, menyernas text och pausmenyns hjälprad.
+- Bildpunkt för bildpunkt mellan `game-split.png` och `game-pause.png`.
+- Alfa i alla fem bilderna.
+
+**Läst:**
+
+- ADR 0031 och 0033.
+- `GameRenderTest.java`.
+- Ritprovets nya del i `RenderProbe.java`.
+- `Game.java` rad 100–158: provet ritar på samma sätt som programmet, med textstorlek 1,0 som i den levererade `settings.json`.
+- `HudPainter.java`, `MenuPainter.java` och `PaneDividers.java`.
+- `GameScene.java` rad 36–140 och `GameView.java` rad 320–352.
+- `SceneBuilder.java` rad 29–33 och 140–158.
+- `tvillingarna.json` och `grottan.json`.
+- Kraven FX_R08.10, FX_R08.12, FX_R14.19, FX_R16.01, FX_R16.03–16.05 och FX_R16.15.
+
+**Inte gjort:** Jag har inte kört `check` eller `run`. Jag har inte sett fönstret, ingen rörelse, inget ljud och ingen handkontroll. Jag har inte ändrat några filer i repot utom den här rapporten, inte kopierat några bilder och inte gjort några commits.
+
+### Vad en människa behöver se i spel
+
+1. Om spelarna går att skilja åt i den gemensamma rutan när skeppen är små, också för den som är färgblind (N3). Detsamma efter rättningen av B1.
+2. Om nosens håll går att läsa i ringläget, efter rättningen av B1.
+3. Övergången mellan gemensam ruta och delad skärm vid gränsen. Bilden ska inte växla fram och tillbaka.
+4. Om spelare 2:s gula skepp och skott går att skilja från avgasflammans gula, och spelare 4:s orange från glöden (ADR 0031). Ingen bild visar avgaser i en duell.
+5. Om HUD:en går att läsa över väggar och ram (N5), och om skiljelinjen förväxlas med en vägg (N6).
+6. Menyerna med tangentbord och handkontroll. Att "Editor" inte går att välja syns inte i en stillbild.
