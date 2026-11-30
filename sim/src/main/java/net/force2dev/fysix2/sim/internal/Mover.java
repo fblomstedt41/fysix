@@ -18,7 +18,9 @@ final class Mover {
   }
 
   private static final int MAX_CONTACTS_PER_STEP = 6;
-  private static final double OVERLAP_TOLERANCE = 1e-9;
+
+  /** How far an object may lie inside what it touches and still count as only touching it. */
+  static final double OVERLAP_TOLERANCE = 1e-9;
 
   /** Impacts slower than this are never reported. */
   static final double REPORT_SPEED = 1.0;

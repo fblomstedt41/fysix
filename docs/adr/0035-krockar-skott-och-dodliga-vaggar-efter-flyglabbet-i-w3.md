@@ -1,6 +1,6 @@
 # 0035 Krockar, skott och dödliga väggar efter flyglabbets granskning av W3
 
-**Status:** gäller. 2026-11-30. Våg W3. Ändrar tre punkter i `0023`: skottens fartak, var krockande skepp hamnar, och landning på dödliga väggar. Inget gränssnitt och inget filformat ändras.
+**Status:** gäller. 2026-11-30. Våg W3. Ändrar tre punkter i `0023`: skottens fartak, var krockande skepp hamnar, och landning på dödliga väggar. Inget gränssnitt och inget filformat ändras. Avsnittet om krockar mellan skepp rättat samma dag efter omgranskningen (B5 och N13 där), eftersom den första rättningen lät skepp sjunka in i varandra intill väggar.
 
 ## Sammanhang
 
@@ -12,19 +12,27 @@
 - **B3.** I Klassisk kunde ett skepp i det hårda taket skjuta ihjäl sig själv: skottet kapades till samma tak som skeppet och kom aldrig ut ur det.
 - **B4.** Värdena för skada och kanon avviker från kapitel 21, och det står ingenstans.
 
+Omgranskningen av den första rättningen (samma rapport, avsnittet "Omgranskning") fann två saker till:
+
+- **B5.** Två skepp som möttes intill en vägg eller i ett hörn kunde sjunka in i varandra och bli kvar så, upp till 5,6 e i Grottan och 11,7 e i ett hörn utan gravitation. Kunde det ena skeppet inte ge vika, tog det andra inte över resten av överlappet, och skepp som låg stilla mot varandra sköts aldrig isär.
+- **N13.** Resten av steget efter en krock prövades bara där skeppet hamnade, inte längs vägen. Ett tungt skepp kunde knuffa en jagare genom en vägg 1 e tjock.
+
 ## Beslut
 
 ### Krockar mellan skepp (ändrar 0023)
 
 - **Skepp som möts under steget** läggs där de rörde varandra och går resten av steget med sin nya fart.
-- **Skepp som rörde varandra redan när steget började**, som när det ena trycker det andra, behåller båda sin rörelse i steget. Det som är kvar av överlappet skjuts isär längs linjen mellan dem, det lätta längre.
-- **En plats i en vägg eller en kropp används inte.** Kroppen räknas där den är vid stegets slut. Är platsen upptagen prövas kontaktpunkten, och är också den upptagen står skeppet kvar där dess egen rörelse lämnade det.
+- **Skepp som rörde varandra redan när steget började**, som när det ena trycker det andra, behåller båda sin rörelse i steget.
+- **Inga skepp ligger kvar i varandra.** Det som är kvar av överlappet efter steget skjuts isär längs linjen mellan dem, det lätta längre. Kan det ena inte ge vika, mot en vägg, i ett hörn eller på en kropp, tar det andra resten. Ett skepp som ligger an mot en vägg glider längs den när det ger vika. Det gäller också skepp som ligger stilla mot varandra; då blir det ingen stöt och ingen händelse.
+- **En plats i en vägg eller en kropp används inte, och ingen flyttning går genom en vägg** (FX_R04.18). Kroppen räknas där den är vid stegets slut. Är platsen efter resten av steget upptagen prövas kontaktpunkten, och är också den upptagen står skeppet kvar där dess egen rörelse lämnade det.
+- Ett skepp räknas som fritt från en vägg eller en kropp om det ligger högst 2·10⁻⁹ e inne, dubbla toleransen i `Mover`, som lämnar ett skepp som ligger an så djupt. Ligger det djupare får det ändå flyttas, så länge det inte kommer djupare in; `Mover` trycker ut det nästa gång det rör sig.
 - Stöten, rörelsemängden och skadan är som förut. Bara var skeppen hamnar har ändrats.
 
 ### Skottens fartak (ändrar 0023)
 
 - **Ett skott har ett eget hårt tak:** det hårda taket plus vapnets mynningsfart, för kanonen 2 100 e/s. Ett skott som avfyras framåt från ett skepp i taket lämnar alltså skeppet med full mynningsfart (FX_R06.01).
 - Det är fortfarande en säkerhetsgräns (FX_R04.15). Skottets väg prövas längs hela sträckan i steget, så den högre farten gör inte att det tunnlar (FX_R04.18).
+- Skadan växer med mötesfarten i kvadrat. En jagare har 150 i sköld och skrov, och ett kanonskott gör det från 3 347 e/s. Med det gamla taket kunde ett skott och ett skepp mötas i högst 3 000 e/s; nu i upp till 3 600. I Klassisk kan alltså ett skott framifrån, när båda är nära taket, förstöra en jagare i ett slag. Det läggs fram för beställaren.
 
 ### Dödliga väggar (förtydligar 0023)
 
@@ -41,12 +49,14 @@ De här värdena valdes i `0021` och `0023`. Där står inte att de avviker frå
 | Kanon | 450 e/s, 8 skott per sekund, livstid 2 s, skottmassa 0,5, skada 8 | 600 e/s, 6 skott per sekund, 3 s, 0,05, skada 10 plus 0,0005 · ½ m v² | `assets/data/weapons/cannon.json` |
 | Jämn gravitation i grottor | 35 e/s² | 40 e/s² i Grottan | `assets/levels/grottan.json` |
 | Duellbanans bredd | 3 000–6 000 e | 7 000, 9 000 och 11 000 e | `assets/levels/` |
+| Kamerans zoom (från W2, `0017`) | ut på 0,4 s, in på 1,5 s | ut på 0,5 s, in på 2,0 s | `assets/data/tuning.json` |
 
 Skillnaden ändrar vad som dödar (domarens uträkning). Med kapitel 21:s värden överlever en jagare en väggkrock i upp till 1 080 e/s. Med de byggda dör den från 380 e/s.
 
 ## Följder
 
 - Två skepp som trycker varandra rör sig tillsammans. Med en jagare som trycker en annan i 3 s har paret 300 e/s och har gått 450 e, som motorkraften säger (`DamageTest`).
-- Två skepp kan fortfarande överlappa efter ett steg, om de inte kan skjutas isär utan att hamna i en vägg eller en kropp. Det rättas i nästa steg där de närmar sig varandra.
+- Två skepp överlappar efter ett steg bara när ingetdera kan ge vika, eller när fler än två trycks ihop och isärskjutningen av ett par trycker in ett av dem i ett tredje. Med fyra skepp som slåss i ett trångt rum med gravitation var det som mest 0,38 e i ett steg.
+- Ett skepp som vilar på ett annat ger fortfarande en `ShipsCollided` per steg, som förut.
 - Ett skott kan gå fortare än det hårda taket för skepp. Bilden räknar fram skottets läge ur dess fart, och boten räknar redan med skeppets fart plus mynningsfarten; ingen av dem räknar med taket.
 - Flyglabbets summa och duellens referenssumma (`0034`) är oförändrade.

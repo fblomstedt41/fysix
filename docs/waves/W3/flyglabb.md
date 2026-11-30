@@ -257,3 +257,177 @@ Motorn tar inte skeppet över 450, men gravitationen gör det. Prognosen räknar
 > en jagare som trycker en annan i 3 s ska flytta den cirka 450 e
 
 Det är kort att skriva, och rättningen berör bara `ShipCollisions`. B1–B4 bör rättas i vågen. B1 kan försvinna med rättningen av H1. B4 är en fråga om redovisning. Noteringarna kan vänta, men N2, N3 och N5 är frågor beställaren bör få före spelprovet.
+
+## Omgranskning
+
+Datum: 2026-11-30. Granskad commit: `b4aa996`, med arbetskopian ren. Jämförd med `1ae9850`, som är den commit jag granskade först. Dator: Apple M1, macOS.
+Skriven av `flyglabb-domare`. Jag har inte ändrat kod, tester, krav eller datafiler. Det enda jag har skrivit i repot är det här avsnittet.
+
+**Utfall: H1, B1, B2, B3 och B4 är åtgärdade. Rättningen har infört en ny brist, B5. Dessutom fem nya noteringar, N13–N17.**
+
+**Grinden kan passeras från min sida.** Det finns inget hinder kvar.
+
+- **H1 är borta.** Ett skepp som trycker ett annat flyttar det som rörelsemängden säger, också bredvid en planet.
+- **B5 är ny.** Skepp som möts intill en vägg eller i ett hörn kan sjunka in i varandra och bli kvar så. Det händer i Grottan med de medföljande värdena: 4–5,6 e av 12. Utan gravitation når det 11,7 e. Före rättningen var det högst 0,3 e. B5 ska rättas i vågen, och helst före spelprovet, eftersom det syns.
+
+Jag kan fortfarande inte se fönstret, höra ljudet eller avgöra hur en duell känns.
+
+### O1. Så gjordes omgranskningen
+
+| Vad | Hur |
+|---|---|
+| Läst | `git show b4aa996`: hela `ShipCollisions`, ändringarna i `Combat` och `World`, de fem nya testerna, `0035` och preciseringarna i `omfang.md`. Dessutom `Mover`, `Landing`, `Bodies` och `SpeedLimits`, och kapitel 21 mot `tuning.json`, `fighter.json`, `cannon.json` och banorna |
+| Mutanter | Tre kopior av `b4aa996` utanför repot. I var och en tog jag bort en av rättningarna: `ShipCollisions` som i `1ae9850`, skottens tak som förut, och landningen på dödliga väggar som förut. I varje kopia körde jag den testklass som har de nya testerna |
+| Egna körningar | Program utanför repot. Varje fall är kört mot både `1ae9850` och `b4aa996`, kompilerade för sig ur `git archive`. Mina första program fanns inte kvar, så fallen C2–C5 är skrivna om med samma uppställning. H1-siffrorna för `1ae9850` blev desamma som i första rapporten (0,81 e och 300,3 e/s), och det visar att uppställningen är densamma |
+| Lådprovet | Byggt om, eftersom det första programmet inte fanns kvar. Låda 3 000 × 3 000 med ram, en hylla, en vägg 1 e tjock, en spets, en planet och en måne i 209 e/s. Fyra jagare med slumpade reglage som ibland jagar varandra. Modern och Klassisk, med och utan skada, sex frön, 300 s. Därtill ett tätare prov ("slagsmål"): 1 600 × 1 600 med hörn, planet och måne. Skeppen jagar varandra och hörnen i 40–300 e/s. Med och utan jämn gravitation 40, sex frön, 120 s |
+| Bygget | `./gradlew labb` två gånger, båda med `--rerun-tasks`. `:sim:test --rerun` grönt, och `./gradlew quick` grönt, men från cache, eftersom indata inte hade ändrats. `ai`-testet `MatchDeterminismTest` (duellens referenssumma) kört om, grönt |
+
+### O2. Fynden från första granskningen
+
+| Fynd | Mitt fall | `1ae9850` | `b4aa996` | Väntat | Omdöme |
+|---|---|---|---|---|---|
+| H1 | En jagare trycker en annan i 3 s, fri rymd | 0,81 e, 300,3 e/s | 451,00 e, 300,28 e/s | 450 e, 300 e/s | **Åtgärdat** |
+| H1 | Samma, och sedan 1 s utan gas | 300,28 e i 300,28 e/s, alltså fart som inte använts | 300,28 e i 300,28 e/s | lika | åtgärdat |
+| H1 | Paret bredvid en planet, trycket åt sidan, 2 s | Paret svävar på 193,65 e höjd medan farten mot planeten växer till 57,3 e/s | Parets mittpunkt följer ett enda skepp med parets massa (22) på 0,013 e när. Höjd 174,35 mot 174,34, fart 201,24 mot 201,24 | lika | **Åtgärdat**, ingen fart ur ingenting |
+| H1 | Två i 300 e/s, det bakre gasar i 2 s | 189,56 e | 787,87 e | 787,5 e (räknat, med Moderns mjuka tak) | åtgärdat |
+| H1 | Det tunga skeppet (massa 31) trycker en jagare i 3 s | 1,85 e | 236,00 e, 157,29 e/s | 236 e, 157 e/s | åtgärdat |
+| H1 | Ett skepp faller på ett annat som står på golvet, 0,5 e och 3 e åt sidan | Det övre står still i 20 s med 33,3 respektive 193,6 e/s åt sidan | Det glider av och landar bredvid | glider av | åtgärdat |
+| B1 | Rättningens eget fall: en måne slår ett skepp in i ett annat | 0,42 e inne i månen (testet fallerar i mutanten) | aldrig inne | högst 10⁻⁶ e | **Åtgärdat** |
+| B1 | Lådprovet (24 körningar × 300 s) och slagsmålet (12 × 120 s) | ingen gång inne | Inget steg med ett skepp mer än 10⁻⁶ e inne i en kropp eller en vägg. Ingen medelpunkt korsade en vägg | högst 10⁻⁶ e | åtgärdat |
+| B1 | Stapling på en planet, och ett skepp som trycks ned mot ett landat skepp på en planet | – | aldrig inne i planeten | – | åtgärdat |
+| B2 | Klassisk, golv, gravitation 40, start 20 e över golvet (C5) | Landar 0,825 s efter återkomsten och blir stående | Landar aldrig. Förstörs 2,075 s efter återkomsten, vid första beröringen när skyddet är slut. Alla tre liv borta efter 9 s | förstört vid beröring (`0023`) | **Åtgärdat** |
+| B3 | Klassisk, skepp i 1 500 e/s skjuter framåt i 3 s | 15 egna träffar av 18, skeppet förstört. Skottet lämnar i 0 e/s | 0 egna träffar av 12. Skottet lämnar i 600 e/s | 600 e/s | **Åtgärdat** |
+| B3 | Samma i 1 200 e/s | Skottet lämnar i 300 e/s | 600 e/s | 600 e/s | åtgärdat |
+| B4 | Redovisningen av avvikelserna från kapitel 21 | Saknades | `0035` och `omfang.md`, se O5 | – | **Åtgärdat** (N17) |
+
+### O3. Det rättningen kan ha förstört
+
+| Punkt | `1ae9850` | `b4aa996` | Väntat | Omdöme |
+|---|---|---|---|---|
+| Rörelsemängd i 197 rena krockar (jagare mot jagare och mot massa 31, mötesfart upp till 3 000 e/s, förskjutning upp till 11,99 e) | relativt fel 2,0·10⁻¹⁵ | 2,0·10⁻¹⁵ | bevarad | ingen ändring |
+| Energiförlust i samma krockar | lika med (1 − 0,5²) · ½ μ vₙ² på 8,7·10⁻¹⁶ när | samma | samma | ingen ändring |
+| Överlapp efter krocksteget i samma krockar | 0 | högst −0,0012 e (glipa) | ≤ 0 | ingen |
+| Skepp genom skepp | 0 av 197 | 0 av 197 | 0 | ingen |
+| Ett skepp trycker ett annat mot en rak vägg i 10 s | överlapp 0 | högst 0,014 e | ≈ 0 | ingen |
+| 54 ramningar mot ett skepp i ett hörn (250–1 500 e/s, 10°–90°) | inget överlapp, inget i väggen | Inget i väggen och ingen medelpunkt genom en vägg. Överlapp upp till 3,3 e i högst 3 steg efter mötet | ≈ 0 | liten, går över |
+| **Ett skepp håller gasen in mot ett skepp i ett hörn, utan gravitation** | 0 | **upp till 11,67 e; kvar efter 10 s utan gas** | ≈ 0 | **B5** |
+| **Grottan och Modern som de levereras: ett skepp faller på ett som står 0,1–3 e från sidoväggen** | 0 | **3,85–4,09 e; kvar efter 10 s** | 0 | **B5** |
+| **Grottan: ett skepp dyker in mot ett skepp i ett hörn i 10°–20° och gasar i 3 s** | högst 0,30 e under trycket, 0 efteråt | **5,11–5,59 e efter 10 s utan gas** | 0 | **B5** |
+| Grottan: samma dyk i 30°–70°, och tryck längs golvet in i hörnet | högst 0,30 | högst 0,30, 0,01 efteråt | ≈ 0 | ingen |
+| Stapling på golv och planet, utan vägg intill | 0 | 0,06–0,08 e så länge staplingen står, 0,19 e när det övre trycker | ≈ 0 | liten (B5) |
+| Ett skepp rammas mot en vägg 1 e tjock, jagare mot jagare (64 fall) | 0 genom | 0 genom | 0 | ingen |
+| Samma vägg, det tunga skeppet (31) i 1 500 e/s mot en jagare (64 fall) | 0 genom | **2 hamnar på andra sidan** | 0 (FX_R04.18) | N13 |
+| Fart efter krock, massa 31 mot 11 | 1 738,9 e/s (9 av 197 över taket) | samma | – | N13 |
+| Skott i 2 100 e/s mot en vägg 1 e tjock (24 skott) | – | 0 genom | 0 | ingen |
+| Skott framifrån, båda skeppen i 1 500 e/s, Klassisk | skottet träffar den som sköt (10) | 150 i skada, målet förstört av ett skott | – | N14 |
+| Lådprov och slagsmål: överlapp mellan skepp | 0 | högst 0,27 e, aldrig över 1 e | – | ingen |
+| Samma lådprov två gånger | – | samma tillståndssumma i alla 24 körningar | samma | ingen |
+
+#### B5. Skepp som möts intill en vägg eller i ett hörn sjunker in i varandra och blir kvar så (Brist)
+
+**Var.** `ShipCollisions.java`:
+
+- **`place`, rad 140–148**, flyttar ett skepp hela vägen eller inte alls. Ligger skeppet mot en vägg och knuffen har minsta del in mot väggen, blir platsen "upptagen", och skeppet står kvar.
+- **`separate`, rad 113–134**, ger varje skepp bara dess egen andel av överlappet. Vägras det ena skeppet sin andel, tar det andra inte över resten.
+- **I steg där skeppen redan rör varandra** (`t == 0`) behåller båda hela stegets rörelse, rad 94–97. Den rörelsen räknade `Mover` ut utan att se det andra skeppet. Överlappet växer därför steg för steg så länge något pressar skeppen ihop, till exempel motorn eller gravitationen.
+- **Glider skeppen inte mot varandra** (`closing >= 0`, rad 74–77) lämnar `collide` dem innan `separate` anropas. Ett överlapp mellan två skepp i vila skjuts alltså aldrig isär.
+
+**Vad (kört).** Med de medföljande värdena för Grottan, Modern, jagaren och kanonen gäller följande:
+
+- **Fallande skepp.** Ett skepp faller på ett annat som står 0,1–3 e från vänster ramvägg. Det sjunker 3,85–4,09 e in i det undre och ligger kvar så i 10 s, med ett `ShipsCollided` per steg.
+- **Dyk.** Ett skepp dyker mot ett skepp i ett hörn i 10°–20° och gasar i 3 s. Efter 10 s utan gas ligger det 5,11–5,59 e in i det andra.
+- **Samma i alla fyra hörn.** Utfallet blir detsamma vid ramväggarna och vid pelarens fot.
+- **Utan gravitation.** När ett skepp trycker ett annat in i ett hörn från 20°–50° och 70° blir överlappet 4,2–11,67 e. Det står kvar 10 s efter att gasen släppts. Vid 11,67 e ligger medelpunkterna 0,33 e från varandra, och de två skeppen ritas nästan på samma plats.
+
+Före rättningen var överlappet högst 0,30 e, och det gick isär efteråt.
+
+Det som inte går sönder:
+
+- Skeppen kommer loss när ett av dem gasar bort. Jag såg ingen våldsam stöt, och ingen fart ur ingenting.
+- Inget skepp hamnar i väggen.
+
+**Varför det spelar roll.**
+
+- **Det motsäger `0035`.** Beslutet säger "Det rättas i nästa steg där de närmar sig varandra" (`0035` rad 50). Det stämmer inte: överlappet växer eller står kvar.
+- **Det bryter mot FX_R04.20.** Krocken löses inte: två skepp ligger i varandra.
+- **Det syns.** Det händer i en medföljande bana i ett vanligt läge, när ett skepp landar på eller trycker ett skepp som står vid en vägg.
+- **Inget test fångar det.** Det nya H1-testet går i fri rymd, och inget test mäter överlapp intill en vägg.
+
+**Minsta rättning.**
+
+- Låt det andra skeppet ta hela resten av överlappet när det ena inte kan flyttas.
+- Eller dra bort knuffens del in mot väggen i stället för att vägra hela knuffen.
+- Skjut också isär skepp som överlappar fast de inte närmar sig varandra.
+
+Ett test som visar det: i Grottan faller en jagare på en annan som står 0,3 e från väggen, och efter 10 s ska de inte överlappa mer än 0,1 e.
+
+#### Noteringar
+
+**N13. Resten av steget efter en krock prövas bara där skeppet hamnar, inte längs vägen.** `ShipCollisions.java` rad 87–93. FX_R04.18 säger "oavsett väggens tjocklek. Rörelsen ska testas längs hela sträckan i steget."
+
+- **Kört:** det tunga skeppet (massa 31) i 1 500 e/s rammar en jagare som står intill en vägg 1 e tjock, samma tjocklek som i labbets prov för tunnling. Jagaren hamnade på andra sidan väggen i 2 av 64 fall, men i inget fall före rättningen.
+- **Med bara jagare**, som är det enda skepp W3 levererar, är resten av steget högst 12,5 e (räknat). Då kommer ett skepp inte igenom en vägg som är tjockare än 0,5 e. Mot en vägg 0,4 e tjock kom det inte igenom i något av 64 fall (kört).
+- **Fart över taket.** Efter en krock mellan massa 31 och 11 får det lätta skeppet upp till 1 739 e/s, alltså mer än det hårda taket. Det var så förut också, men nu flyttas skeppet med den farten under resten av steget.
+
+Det här blir en brist när en andra skeppsklass eller banredigeraren kommer. Samma vägprov som i `Mover` stänger det.
+
+**N14. Skottens tak gör ett skott dödligt i ett slag i Klassisk.** Kört: två skepp i 1 500 e/s möts framifrån, och det ena skjuter. Skottet träffar i 3 600 e/s mot målet och gör 10 + 0,0005 · ½ · 0,05 · 3 600² = 172 i skada (räknat). Uppmätt tog målet 150, hela sköld och skrov, och förstördes. Med det gamla taket blev det högst 122,5 (räknat). Ett skott dödar alltså från en mötesfart på cirka 3 350 e/s (räknat), och det går bara att nå i Klassisk.
+
+`0035` och preciseringen nämner det högre taket men inte den här följden. Det är en fråga för beställaren, inget fel i fysiken. Att skott får gå fortare än det hårda taket är redovisat som en precisering mot FX_R04.15. Jag fann ingen tunnling i 2 100 e/s, och ingen annan del av koden räknar med att skott håller sig under 1 500 (läst: `git grep hardSpeedCap`).
+
+**N15. Ett av de nya testerna visar inte rättningen.** `DamageTest.aShipRammedAgainstAPlanetIsNeverLeftInsideIt` (rad 295) går igenom också utan rättningen (kört i mutanten). Det är ett skydd mot återfall, inte ett bevis för B1. Det beviset ger månfallet på rad 324.
+
+**N16. Stapling ger en ström av händelser, som förut.** Kört: ett skepp som bär ett annat ger ett `ShipsCollided` och ett `Landed` per steg, 2 275 av varje på 20 s, både före och efter rättningen. Det är N1 och W2:s N4, och de är kvar.
+
+**N17. B4:s lista tar inte med kamerans tider.** Kapitel 21 säger ut på 0,4 s och in på 1,5 s. `tuning.json` har 0,5 och 2,0 s. Talen står i `0017` men där står inte att de avviker. Det hör till W2, och listan i `0035` gäller skada, kanon, gravitation och banbredd, så det är bara en notering.
+
+### O4. De nya testerna
+
+| Test | Faller utan rättningen? | Visar |
+|---|---|---|
+| `DamageTest.aShipPushingAnotherMovesBothAndMakesNoSpeedFromNothing` | Ja: "how far the pushed ship has gone, expected 450 but was 1,10" | H1 i fri rymd, och att farten stämmer med rörelsen efteråt. Hade fångat H1 |
+| `DamageTest.aShipKnockedByAMovingMoonIntoAnotherIsNeverLeftInsideTheMoon` | Ja: "ship 0 is 0,42 e inside the moon at step 351" | B1 som jag beskrev det. Hade fångat B1 |
+| `DamageTest.aShipRammedAgainstAPlanetIsNeverLeftInsideIt` | **Nej** | Inget om rättningen (N15) |
+| `CannonTest.aShotLeavesAShipThatIsAtTheHardCap` | Ja: ett `Damaged` med `by=0`, alltså en egen träff | B3. Hade fångat B3. Inget test prövar skottets nya tak i sig, till exempel ett skott som faller i gravitation |
+| `RespawnTest.aProtectedShipDoesNotLandOnADeadlyWallAndIsDestroyedWhenItsProtectionEnds` | Ja: `Landed` på det dödliga golvet | B2. Hade fångat B2 |
+
+Inget av testerna prövar skepp intill väggar eller överlapp efter ett steg. Därför syns inte B5.
+
+### O5. B4:s redovisning mot kapitel 21 och datafilerna
+
+Kontrollerat rad för rad. Tabellen i `0035` och preciseringen i `omfang.md` stämmer med kapitel 21 och med filerna:
+
+- **Väggskada:** `damage.wallFactor` 0,5.
+- **Jagaren:** `shield` 50, `hull` 100, `shieldRate` 10, `shieldDelay` 3.
+- **Kanonen:** `muzzleSpeed` 600, `fireRate` 6, `life` 3, `shotMass` 0,05, `damage` 10, `impactDamage` 0,0005.
+- **Grottan:** gravitation −40.
+- **Banbredder:** 7 000, 9 000 och 11 000.
+
+Högst 12 levande skott är detsamma som i kapitel 21 och står därför inte med, med rätta. Uträkningen stämmer också: med de byggda värdena gäller 80 + 150 / 0,5 = 380 e/s, med kapitel 21:s 80 + 200 / 0,2 = 1 080 e/s. Preciseringen säger öppet att skälen inte är nedskrivna.
+
+De andra värdena i kapitel 21 som W3 använder stämmer: acceleration 200, rotation 300°/s på 0,1 s, mjukt tak 450 och 3 s, hårt tak 1 500, återkomst 2 s och 2 s, väggstuds 0,5. Det enda som saknas är kamerans tider (N17).
+
+### O6. Labbet
+
+`./gradlew labb` kördes två gånger, båda med `--rerun-tasks`.
+
+- **Utfall:** 29 av 29 krav och 5 av 5 riktvärden.
+- **Tillståndssumman:** `0xddcbadfd2ac719dc` båda gångerna, samma som i `1ae9850`. `matvarden.csv` skiljer sig bara på stegtiderna, 0,47 ms i snitt.
+- **Riktvärdena** är oförändrade: sväng 80,05° och 38,00°, största vinst förbi månen 66,17 e/s, förbi en stillastående kropp 2,9·10⁻⁷ och 9,9·10⁻⁷ e/s, cirkelbanan 599,5–600,5 e.
+- **En kanonträff knuffar fortfarande inte**, eftersom FX_R05.03 hör till W4.
+- **Referenssummorna:** labbets är oförändrad, och duellens referenssumma i `MatchDeterminismTest` går igenom, som `0035` säger.
+
+### O7. Inte kontrollerat
+
+- **Fönstret, ljudet och känslan.**
+- **De första C-programmen.** De fanns inte kvar. Lådprovet är byggt om och är inte samma bana som i första granskningen. Det fall med frö 5 där B1 först syntes har jag därför inte kört om. Rättningens månfall återskapar det.
+- **En vägg och en kropp i samma steg.** Läst: `Mover` minns bara den sista ytan i steget (rad 263–264). Ett skepp som rör en dödlig vägg och sedan en kropp i samma steg förstörs därför inte i det steget. Jag fick inte fram det i 39 försök i en spalt på 14 e mellan en planet och en dödlig vägg. Det gällde redan före rättningen.
+- **Tre eller fler skepp i en hög intill en vägg.** Det har jag bara sett i slagsmålet, där det inte gav över 0,27 e.
+
+### O8. Grinden
+
+**Från min sida kan grinden passeras.** H1 är borta, och B1–B4 är åtgärdade.
+
+**B5 är en brist som rättningen har infört, och den ska rättas i vågen.** Den syns i Grottan, så jag råder att den rättas före spelprovet. Annars ska spelprovarna få veta om den. Rättningen berör bara `ShipCollisions.place` och `separate`, och testet i B5 visar den.
+
+Noteringarna N13–N17 kan vänta. N14 är en fråga för beställaren tillsammans med preciseringen om skottens tak.

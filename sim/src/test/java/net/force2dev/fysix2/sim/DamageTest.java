@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -355,5 +356,122 @@ class DamageTest {
     }
     assertTrue(struck >= 0, "the moon struck a ship");
     assertEquals(struck, met, "the ships met in the step the moon struck");
+  }
+
+  @Test
+  @Krav("FX_R04.20")
+  void aShipDroppedOnAnotherBesideAWallDoesNotSinkIntoIt() {
+    // The physics judge's B5, as in Grottan: a floor, a wall, a pull of 40 down. One fighter stands
+    // on the floor close to the wall; another falls onto it from 34 e above, a little nearer the
+    // wall, so that the one below is pushed toward the wall and cannot give way.
+    for (double gap : new double[] {0.1, 0.3, 1, 3}) {
+      LevelDef level =
+          TestWorlds.level(10_000, 10_000)
+              .box("floor", 0, 0, 2_000, 100)
+              .box("wall", 0, 100, 100, 2_000)
+              .uniformGravity(0, -40)
+              .spawn(106 + gap, 106, 90)
+              .spawn(106, 140, 90)
+              .build();
+      Simulation sim =
+          Simulations.create(
+              TestWorlds.match(
+                  level, TestWorlds.modern(), TestWorlds.fighter(), TestWorlds.fighter()));
+      boolean met = false;
+      for (int t = 0; t < 120 * 10; t++) {
+        met |=
+            !only(TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE)), SimEvent.ShipsCollided.class)
+                .isEmpty();
+        double overlap = overlap(sim);
+        assertTrue(
+            overlap <= 0.1,
+            gap + " e from the wall: the ships overlap by " + overlap + " e at step " + t);
+      }
+      assertTrue(met, gap + " e from the wall: they met");
+    }
+  }
+
+  @Test
+  @Krav("FX_R04.20")
+  void aShipPushedIntoACornerByAnotherDoesNotSinkIntoIt() {
+    // The physics judge's B5 without gravity: one fighter holds full thrust for three seconds
+    // against another in a corner, and then both let go.
+    LevelDef level =
+        TestWorlds.level(10_000, 10_000)
+            .box("floor", 0, 0, 2_000, 100)
+            .box("wall", 0, 100, 100, 2_000)
+            .spawn(111, 111, 225)
+            .spawn(131, 131, 225)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.match(
+                level, TestWorlds.modern(), TestWorlds.fighter(), TestWorlds.fighter()));
+    boolean met = false;
+    for (int t = 0; t < 120 * 13; t++) {
+      PlayerInput pusher = t < 120 * 3 ? TestWorlds.thrust() : IDLE;
+      met |=
+          !only(TestWorlds.runAll(sim, 1, List.of(IDLE, pusher)), SimEvent.ShipsCollided.class)
+              .isEmpty();
+      double overlap = overlap(sim);
+      assertTrue(overlap <= 0.1, "the ships overlap by " + overlap + " e at step " + t);
+    }
+    assertTrue(met, "they met");
+  }
+
+  @Test
+  @Krav("FX_R04.20")
+  void aShipRammedAgainstAThinWallIsNeverPushedIntoOrThroughIt() {
+    // The physics judge's N13: a ship of mass 31 rams a fighter that sits against a wall 1 e thick,
+    // at up to 1 500 e/s; the rest of the step after the collision must not carry the fighter on
+    // through the wall. Pure mechanics: no damage, no deadly walls, no soft cap.
+    RuleSet mechanics =
+        new RuleSet(
+            FormatVersion.RULES,
+            "mechanics",
+            "Mechanics",
+            List.of(),
+            3,
+            0,
+            true,
+            0,
+            1,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            1,
+            true,
+            false);
+    ShipDef heavy = TestWorlds.shipClass("heavy", 6, 30, 6200, 300);
+    double face = 50_006.001;
+    for (int k = 0; k < 64; k++) {
+      LevelDef level =
+          TestWorlds.level(1_000_000, 100_000)
+              .box("thin", face, 49_000, face + 1, 51_000)
+              .spawn(50_000, 50_000, 0)
+              .spawn(50_000 - 9_000 - k * 12.5 / 64, 50_000, 0)
+              .build();
+      Simulation sim =
+          Simulations.create(TestWorlds.match(level, mechanics, TestWorlds.fighter(), heavy));
+      boolean met = false;
+      for (int t = 0; t < 120 * 30 && !met; t++) {
+        PlayerInput rammer = sim.view().ship(1).velocityX() < 1500 ? TestWorlds.thrust() : IDLE;
+        met =
+            !only(TestWorlds.runAll(sim, 1, List.of(IDLE, rammer)), SimEvent.ShipsCollided.class)
+                .isEmpty();
+      }
+      assertTrue(met, "case " + k + ": they met");
+      double x = sim.view().ship(0).x();
+      assertTrue(x <= face - 6 + 1e-6, "case " + k + ": the fighter is at x " + x);
+    }
+  }
+
+  private static double overlap(Simulation sim) {
+    ShipState a = sim.view().ship(0);
+    ShipState b = sim.view().ship(1);
+    return a.radius() + b.radius() - Math.hypot(a.x() - b.x(), a.y() - b.y());
   }
 }

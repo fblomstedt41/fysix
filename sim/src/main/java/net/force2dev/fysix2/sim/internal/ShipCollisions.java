@@ -13,11 +13,19 @@ final class ShipCollisions {
 
   private static final double DT = SimConstants.TICK_SECONDS;
 
+  /** Halvings in the search for how far a ship can give way; leaves under 10⁻⁹ of the distance. */
+  private static final int SEARCH_STEPS = 30;
+
+  /** Rounds of moving a place out of walls; a corner takes two. */
+  private static final int SLIDE_PASSES = 4;
+
   private final Ships ships;
   private final Walls walls;
   private final Bodies bodies;
   private final Combat combat;
   private final Tuning tuning;
+  private final int[] nearby;
+  private final double[] slid = new double[2];
 
   ShipCollisions(Ships ships, Walls walls, Bodies bodies, Combat combat, Tuning tuning) {
     this.ships = ships;
@@ -25,6 +33,7 @@ final class ShipCollisions {
     this.bodies = bodies;
     this.combat = combat;
     this.tuning = tuning;
+    this.nearby = new int[walls.edgeCount];
   }
 
   /**
@@ -72,11 +81,14 @@ final class ShipCollisions {
       ny /= distance;
     }
     double closing = (ships.vx[a] - ships.vx[b]) * nx + (ships.vy[a] - ships.vy[b]) * ny;
-    if (closing >= 0) {
-      return;
-    }
     double ma = ships.mass(a, tuning);
     double mb = ships.mass(b, tuning);
+    if (closing >= 0) {
+      // Touching without closing in, as two ships at rest against each other: no impact, but
+      // they do not stay inside each other.
+      separate(a, b, ra, rb, ma, mb);
+      return;
+    }
     double impulse = -(1 + tuning.shipRestitution) * closing / (1 / ma + 1 / mb);
     ships.vx[a] += impulse / ma * nx;
     ships.vy[a] += impulse / ma * ny;
@@ -86,14 +98,13 @@ final class ShipCollisions {
     double cy = (ay * rb + by * ra) / (ra + rb);
     if (t > 0) {
       // They met during the step: from where they touched, each finishes the step with its new
-      // velocity, unless that would take it into a wall or a body.
+      // velocity, unless that would take it into or through a wall, or into a body.
       double rest = (1 - t) * DT;
       place(a, ax + ships.vx[a] * rest, ay + ships.vy[a] * rest, ax, ay, ra);
       place(b, bx + ships.vx[b] * rest, by + ships.vy[b] * rest, bx, by, rb);
     }
     // They lay against each other from the start, as when one pushes the other: each keeps the
-    // motion of its step (docs/adr/0035). Whatever overlap is left is pushed apart along the line
-    // between them, the light one farther.
+    // motion of its step (docs/adr/0035). Whatever overlap is left is pushed apart.
     separate(a, b, ra, rb, ma, mb);
     ships.landedOn[a] = Ships.NOT_LANDED;
     ships.landedOn[b] = Ships.NOT_LANDED;
@@ -109,57 +120,161 @@ final class ShipCollisions {
     }
   }
 
-  /** Pushes two ships apart along the line between them until they no longer overlap. */
+  /**
+   * Pushes two ships apart until they no longer overlap, the light one farther. When one cannot
+   * give way, against a wall, in a corner or on a body, the other takes the rest (docs/adr/0035).
+   */
   private void separate(int a, int b, double ra, double rb, double ma, double mb) {
-    double nx = ships.x[a] - ships.x[b];
-    double ny = ships.y[a] - ships.y[b];
+    giveWay(a, b, ra, rb, mb / (ma + mb));
+    giveWay(b, a, rb, ra, 1);
+    giveWay(a, b, ra, rb, 1);
+  }
+
+  /**
+   * Moves ship {@code i} away from ship {@code j} by a share of their overlap, sliding along any
+   * wall it lies against, or as far straight away as it fits. A ship that is moved has left the
+   * surface it was landed on.
+   */
+  private void giveWay(int i, int j, double ri, double rj, double share) {
+    double nx = ships.x[i] - ships.x[j];
+    double ny = ships.y[i] - ships.y[j];
     double distance = StrictMath.sqrt(nx * nx + ny * ny);
-    double overlap = ra + rb - distance;
+    double overlap = ri + rj - distance;
     if (overlap <= 0) {
       return;
     }
     if (distance == 0) {
-      nx = 1;
+      nx = i < j ? 1 : -1;
       ny = 0;
     } else {
       nx /= distance;
       ny /= distance;
     }
-    double ax = ships.x[a] + nx * overlap * mb / (ma + mb);
-    double ay = ships.y[a] + ny * overlap * mb / (ma + mb);
-    double bx = ships.x[b] - nx * overlap * ma / (ma + mb);
-    double by = ships.y[b] - ny * overlap * ma / (ma + mb);
-    place(a, ax, ay, ships.x[a], ships.y[a], ra);
-    place(b, bx, by, ships.x[b], ships.y[b], rb);
+    double push = overlap * share;
+    slideOut(ships.x[i] + nx * push, ships.y[i] + ny * push, ri);
+    double x = slid[0];
+    double y = slid[1];
+    if (!fits(i, x, y, ri)) {
+      double moved = 0;
+      double blocked = push;
+      for (int k = 0; k < SEARCH_STEPS; k++) {
+        double half = (moved + blocked) / 2;
+        if (fits(i, ships.x[i] + nx * half, ships.y[i] + ny * half, ri)) {
+          moved = half;
+        } else {
+          blocked = half;
+        }
+      }
+      x = ships.x[i] + nx * moved;
+      y = ships.y[i] + ny * moved;
+    }
+    if (x != ships.x[i] || y != ships.y[i]) {
+      ships.x[i] = x;
+      ships.y[i] = y;
+      ships.landedOn[i] = Ships.NOT_LANDED;
+    }
   }
 
   /**
-   * Moves a ship to a place, or to a second place when the first is in a wall or a body, or leaves
-   * it where it is when neither is free.
+   * Moves a place out of the walls a ship there would overlap, straight away from the nearest point
+   * of each, as Mover does at the end of a step; the result is left in {@link #slid}.
+   */
+  private void slideOut(double x, double y, double radius) {
+    for (int pass = 0; pass < SLIDE_PASSES; pass++) {
+      boolean moved = false;
+      int n = walls.query(x - radius, y - radius, x + radius, y + radius, nearby);
+      for (int k = 0; k < n; k++) {
+        int e = nearby[k];
+        double ex = walls.bx[e] - walls.ax[e];
+        double ey = walls.by[e] - walls.ay[e];
+        double lengthSquared = ex * ex + ey * ey;
+        if (lengthSquared == 0) {
+          continue;
+        }
+        double u = ((x - walls.ax[e]) * ex + (y - walls.ay[e]) * ey) / lengthSquared;
+        u = StrictMath.max(0, StrictMath.min(1, u));
+        double cx = walls.ax[e] + ex * u;
+        double cy = walls.ay[e] + ey * u;
+        double apart = distance(x, y, cx, cy);
+        if (apart > 0 && apart < radius - Mover.OVERLAP_TOLERANCE) {
+          x = cx + (x - cx) / apart * radius;
+          y = cy + (y - cy) / apart * radius;
+          moved = true;
+        }
+      }
+      if (!moved) {
+        break;
+      }
+    }
+    slid[0] = x;
+    slid[1] = y;
+  }
+
+  /**
+   * Moves a ship to a place, or to a second place when the first does not fit, or leaves it where
+   * it is when neither does.
    */
   private void place(int i, double x, double y, double x2, double y2, double radius) {
-    if (free(x, y, radius)) {
+    if (fits(i, x, y, radius)) {
       ships.x[i] = x;
       ships.y[i] = y;
-    } else if (free(x2, y2, radius)) {
+    } else if (fits(i, x2, y2, radius)) {
       ships.x[i] = x2;
       ships.y[i] = y2;
     }
   }
 
-  /** Tells whether a ship fits at a place at the end of the step: no wall, no body there. */
-  private boolean free(double x, double y, double radius) {
-    if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
+  /**
+   * Tells whether a ship can be moved straight from where it is to a place at the end of the step:
+   * no wall or body there, and no wall crossed on the way (FX_R04.18).
+   */
+  private boolean fits(int i, double x, double y, double radius) {
+    // Mover leaves a ship lying against a wall or a body up to its tolerance inside, and rounding
+    // moves it about as much. A place that deep is clear. Deeper, a ship may still move as long as
+    // it goes no deeper than it already is, as along the wall it lies against; Mover pushes it
+    // out when it next moves.
+    double clear = radius - 2 * Mover.OVERLAP_TOLERANCE;
+    if (walls.contains(x, y)) {
+      return false;
+    }
+    double wall = walls.distanceToNearestEdge(x, y);
+    if (wall < clear
+        && wall < walls.distanceToNearestEdge(ships.x[i], ships.y[i]) - Mover.OVERLAP_TOLERANCE) {
       return false;
     }
     for (int k = 0; k < bodies.count; k++) {
-      double dx = x - bodies.nextX[k];
-      double dy = y - bodies.nextY[k];
-      double reach = bodies.defs[k].radius() + radius;
-      if (dx * dx + dy * dy < reach * reach) {
+      double there = distance(x, y, bodies.nextX[k], bodies.nextY[k]) - bodies.defs[k].radius();
+      if (there < clear) {
+        double now = distance(ships.x[i], ships.y[i], bodies.nextX[k], bodies.nextY[k]);
+        if (there < now - bodies.defs[k].radius() - Mover.OVERLAP_TOLERANCE) {
+          return false;
+        }
+      }
+    }
+    double px = ships.x[i];
+    double py = ships.y[i];
+    int n =
+        walls.query(
+            StrictMath.min(px, x),
+            StrictMath.min(py, y),
+            StrictMath.max(px, x),
+            StrictMath.max(py, y),
+            nearby);
+    for (int k = 0; k < n; k++) {
+      int e = nearby[k];
+      double crossing =
+          Geometry.pathCrossesSegment(
+              px, py, x - px, y - py, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e]);
+      if (crossing <= 1) {
         return false;
       }
     }
     return true;
+  }
+
+  private static double distance(double ax, double ay, double bx, double by) {
+    double dx = ax - bx;
+    double dy = ay - by;
+    return StrictMath.sqrt(dx * dx + dy * dy);
   }
 }
