@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 9 | 3 | 0 |
 | W1 | 56 | 33 | 47 | 1 |
 | W2 | 18 | 13 | 18 | 0 |
-| W3 | 59 | 16 | 44 | 0 |
+| W3 | 59 | 16 | 48 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -76,7 +76,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
 | FX_R14.07 | Ska | klar | `CameraAndSceneTest.everyExhaustParticleIsDrawnWithTheColourAndStrengthOfItsAge`, `ParticlesTest.exhaustGoesFromWhiteYellowOverRedToGreyAndFadesAway`, `ParticlesTest.aParticleIsGoneWhenItsLifeIsOver`, `FlightLabRenderTest.theExhaustTrailShowsBothFreshAndOldParticles`, `FlightLabRenderTest.aSecondOfThrustLiftsTheShipAndLeavesExhaustDownToThePlanet` | – |
 | FX_R14.09 | Ska | klar | `ControlsAndPanelTest.starsMoveAgainstTheCameraSlowerTheFartherAwayAndAreAlwaysTheSame`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
-| FX_R14.19 | Ska | pågår | `CameraAndSceneTest.theSceneIsDrawnBackToFrontWithTheShipLast`, `CameraAndSceneTest.thePaletteHasEightBaseColours`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
+| FX_R14.19 | Ska | pågår | `CameraAndSceneTest.theSceneIsDrawnBackToFrontWithTheShipLast`, `CameraAndSceneTest.thePaletteHasEightBaseColours`, `GameViewTest.playersAreToldApartByColourAndByAMarkOnTheShip`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
 | FX_R16.07 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
 | FX_R16.11 | Ska | klar | `ControlsAndPanelTest.thePanelListsEveryTuningValueAndChangesTheSelectedOne`, `ControlsAndPanelTest.aNotchIsFivePercentSoASmallValueCanBeTunedAndNeverReachesZero`, `ControlsAndPanelTest.aValueThatIsZeroCanBeRaisedAndPutBack`, `ControlsAndPanelTest.theReadoutShowsFrameRateStepTimeAndObjectCounts`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `FlightLabRenderTest.theLabScreenWithMeasurementsAndPanelMatchesItsReference`, `FlightLabRenderTest.measurementsAndTheTuningPanelAreDrawnOnTopOfTheLab` | – |
 | FX_R18.04 | Ska | klar | `ArchitectureTest.theSimulationIsBuiltOnNothingButJavaAndTheGamesOwnCode`, `ArchitectureTest.ownCodeRuleCatchesThePlantedViolation` | – |
@@ -115,7 +115,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R08.09 | Ska | klar | `AutoZoomTest.lyingOnALimitTheZoomDoesNotSwingBackAndForth`, `AutoZoomTest.whatMakesABodyCountAndWhatMakesItStopAreAtLeastAFifthApart`, `AutoZoomTest.theLimitsForABodysPullAreAlsoAFifthApart` | – |
 | FX_R08.10 | Ska | klar | `LabSessionTest.aShipTooSmallToReadGetsARingWithADirectionArrowAndIsNeverDrawnTiny`, `LabSessionTest.theRingComesBelowTwelvePixelsAndTheShipIsNeverDrawnShorterThanSix` | – |
 | FX_R09.13 | Ska | klar | `LabSessionTest.inTheSandboxAnObjectCanBePutOutAndAnExplosionSetOffWhileFlying`, `LabSessionTest.anObjectThatCannotBePutOutIsSkippedAndTheLabGoesOn`, `LabSessionTest.manyExplosionsAtOnceNeverGiveMoreFrontsThanTheImageChainCanShow`, `FlightLabRenderTest.anObjectPutOutInTheSandboxIsDrawnInFrontOfTheShip`, `FlightLabRenderTest.anExplosionInTheSandboxBendsTheImageAlongItsFront`, `SandboxTest.anObjectPutOutIsThereFromTheSameStepWithTheGivenSizeAndMotion`, `SandboxTest.anObjectCannotBePutInAWallInABodyOutsideTheFieldOrWithoutSize`, `SandboxTest.theWorldHoldsALimitedNumberOfObjectsAndRefusesOneMore`, `SandboxTest.anExplosionPushesEverythingWithinReachStraightAwayFromItsCentre`, `SandboxTest.anExplosionBlowsALandedShipOffWhatItSatOn`, `SandboxTest.anExplosionWithoutAPlaceOrAReachIsRefused` | – |
-| FX_R16.02 | Ska | klar | `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff`, `LabSessionTest.theArrowsAreAsLongAsTheSpeedAndThePullAreLarge` | – |
+| FX_R16.02 | Ska | klar | `GameViewTest.thePredictedPathIsDrawnUnderModernRulesAndNeverUnderClassic`, `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff`, `LabSessionTest.theArrowsAreAsLongAsTheSpeedAndThePullAreLarge` | – |
 | FX_R16.03 | Ska | pågår | `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff` | – |
 
 ## W3
@@ -151,13 +151,13 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.08 | Bör | pågår | `CannonTest.aShipsOwnShotsCanHitItAfterHalfASecondUnlessTheRulesSayNo`, `CannonTest.shotsHurtATeammateOnlyWhenTheRulesAllowIt` | – |
 | FX_R06.09 | Ska | klar | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer` | – |
 | FX_R07.14 | Ska | pågår | `RespawnTest.aTakenStartPointGivesWayToTheNextFreeOneAndWithNoneFreeTheWayIsCleared` | – |
-| FX_R08.11 | Ska | planerad | – | – |
-| FX_R08.12 | Ska | planerad | – | – |
-| FX_R08.16 | Bör | planerad | – | – |
+| FX_R08.11 | Ska | pågår | `GameViewTest.aKeyZoomsAllTheWayOutKeysZoomByHandAndTheAutomaticZoomCanBeOff` | – |
+| FX_R08.12 | Ska | pågår | `GameViewTest.oneCameraFramesEveryoneWhileTheyFitAndEachGetsAPaneWhenTheyDoNot` | – |
+| FX_R08.16 | Bör | pågår | `GameViewTest.whileAPlayerFiresItsZoomChangesAtMostHalfAsFast` | – |
 | FX_R09.01.01 | Ska | pågår | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw`, `RespawnTest.twoShipsLostInTheSameStepWithTheirLastLivesAreADraw`, `RespawnTest.theFlightLabNeverEnds` | – |
 | FX_R09.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins` | – |
 | FX_R09.10 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw` | – |
-| FX_R09.14 | Ska | pågår | `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
+| FX_R09.14 | Ska | pågår | `GameViewTest.thePredictedPathIsDrawnUnderModernRulesAndNeverUnderClassic`, `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
 | FX_R09.15 | Bör | pågår | `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `DuelSessionTest.theGameSpeedChangesHowManyStepsASecondHoldsButNotTheCourseOfTheGame` | – |
 | FX_R12.01 | Ska | klar | `SimpleBotTest.theBotHuntsDownAShipThatDoesNothing`, `SimpleBotTest.theBotActsOnlyThroughTheControlsAPlayerHas` | – |
 | FX_R12.10 | Ska | klar | `SimpleBotTest.theBotDoesNotFireAtAShipThatIsProtectedAfterComingBack` | – |
@@ -174,7 +174,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R15.10 | Bör | planerad | – | – |
 | FX_R15.11 | Ska | planerad | – | – |
 | FX_R15.12 | Ska | planerad | – | – |
-| FX_R16.01 | Ska | planerad | – | – |
+| FX_R16.01 | Ska | pågår | `GameViewTest.theHeadsUpDisplayShowsWhatTheShipHasLeftItsSpeedWeaponLivesAndGoal` | – |
 | FX_R16.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd` | – |
 | FX_R16.05 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads` | – |
 | FX_R16.06 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |

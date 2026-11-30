@@ -103,47 +103,19 @@ public final class SceneBuilder {
     double scale = Camera.screenScale(screenHeight);
     DrawList out = new DrawList((float) Math.max(1.0, scale));
     double ahead = alpha * SimConstants.TICK_SECONDS;
-    Starfield.draw(camera, screenWidth, screenHeight, out);
-
-    for (int i = 0; i < view.bodyCount(); i++) {
-      BodyState body = view.body(i);
-      float x = camera.screenX(body.x() + body.velocityX() * ahead, screenWidth);
-      float y = camera.screenY(body.y() + body.velocityY() * ahead, screenHeight);
-      float radius = (float) (body.radius() * camera.zoom());
-      // A body is solid: it hides the stars behind it before it is tinted.
-      out.add(new DrawList.Disc(x, y, radius, true, Palette.BACKGROUND, 1f));
-      out.add(new DrawList.Disc(x, y, radius, true, Palette.BODY, 0.18f));
-      out.add(new DrawList.Disc(x, y, radius, false, Palette.BODY, 1f));
-      // The edge of the body's pull, faint, so the field can be read.
-      out.add(
-          new DrawList.Disc(
-              x, y, (float) (body.range() * camera.zoom()), false, Palette.BODY, 0.12f));
-    }
-
-    for (WallDef wall : view.walls()) {
-      List<Point> points = wall.points();
-      float[] xy = new float[points.size() * 2];
-      for (int i = 0; i < points.size(); i++) {
-        xy[i * 2] = camera.screenX(points.get(i).x(), screenWidth);
-        xy[i * 2 + 1] = camera.screenY(points.get(i).y(), screenHeight);
-      }
-      out.add(new DrawList.Polyline(xy, true, Palette.WALL, 1f));
-    }
-
-    for (int i = 0; i < view.freeBodyCount(); i++) {
-      FreeBodyState free = view.freeBody(i);
-      out.add(
-          new DrawList.Disc(
-              camera.screenX(free.x() + free.velocityX() * ahead, screenWidth),
-              camera.screenY(free.y() + free.velocityY() * ahead, screenHeight),
-              (float) Math.max(1.5 * scale, free.radius() * camera.zoom()),
-              false,
-              Palette.SMOKE,
-              1f));
-    }
+    addWorld(view, ahead, camera, screenWidth, screenHeight, scale, out);
 
     if (aid.path() != null && !aid.path().points().isEmpty()) {
-      addPath(aid.path(), view.ship(0), ahead, camera, screenWidth, screenHeight, scale, out);
+      addPath(
+          aid.path(),
+          view.ship(0),
+          ahead,
+          camera,
+          screenWidth,
+          screenHeight,
+          scale,
+          Palette.LIGHT,
+          out);
     }
 
     for (int i = 0; i < particles.count(); i++) {
@@ -192,8 +164,67 @@ public final class SceneBuilder {
     return out;
   }
 
+  /**
+   * Draws what every scene has, in this order: the stars, the bodies with the edge of their pull,
+   * the walls, and the loose objects.
+   *
+   * @param view the world
+   * @param ahead seconds of motion to draw moving things ahead by
+   * @param camera where the camera looks
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @param scale the screen's size against the reference screen
+   * @param out receives the shapes
+   */
+  static void addWorld(
+      WorldView view,
+      double ahead,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double scale,
+      DrawList out) {
+    Starfield.draw(camera, screenWidth, screenHeight, out);
+    for (int i = 0; i < view.bodyCount(); i++) {
+      BodyState body = view.body(i);
+      float x = camera.screenX(body.x() + body.velocityX() * ahead, screenWidth);
+      float y = camera.screenY(body.y() + body.velocityY() * ahead, screenHeight);
+      float radius = (float) (body.radius() * camera.zoom());
+      // A body is solid: it hides the stars behind it before it is tinted.
+      out.add(new DrawList.Disc(x, y, radius, true, Palette.BACKGROUND, 1f));
+      out.add(new DrawList.Disc(x, y, radius, true, Palette.BODY, 0.18f));
+      out.add(new DrawList.Disc(x, y, radius, false, Palette.BODY, 1f));
+      // The edge of the body's pull, faint, so the field can be read.
+      out.add(
+          new DrawList.Disc(
+              x, y, (float) (body.range() * camera.zoom()), false, Palette.BODY, 0.12f));
+    }
+
+    for (WallDef wall : view.walls()) {
+      List<Point> points = wall.points();
+      float[] xy = new float[points.size() * 2];
+      for (int i = 0; i < points.size(); i++) {
+        xy[i * 2] = camera.screenX(points.get(i).x(), screenWidth);
+        xy[i * 2 + 1] = camera.screenY(points.get(i).y(), screenHeight);
+      }
+      out.add(new DrawList.Polyline(xy, true, Palette.WALL, 1f));
+    }
+
+    for (int i = 0; i < view.freeBodyCount(); i++) {
+      FreeBodyState free = view.freeBody(i);
+      out.add(
+          new DrawList.Disc(
+              camera.screenX(free.x() + free.velocityX() * ahead, screenWidth),
+              camera.screenY(free.y() + free.velocityY() * ahead, screenHeight),
+              (float) Math.max(1.5 * scale, free.radius() * camera.zoom()),
+              false,
+              Palette.SMOKE,
+              1f));
+    }
+  }
+
   /** The predicted path: a faint line from the ship, with a mark where it runs into a body. */
-  private static void addPath(
+  static void addPath(
       PredictedPath path,
       ShipState ship,
       double ahead,
@@ -201,6 +232,7 @@ public final class SceneBuilder {
       int screenWidth,
       int screenHeight,
       double scale,
+      Palette colour,
       DrawList out) {
     List<Vec2> points = path.points();
     float[] xy = new float[(points.size() + 1) * 2];
@@ -210,7 +242,7 @@ public final class SceneBuilder {
       xy[(i + 1) * 2] = camera.screenX(points.get(i).x(), screenWidth);
       xy[(i + 1) * 2 + 1] = camera.screenY(points.get(i).y(), screenHeight);
     }
-    out.add(new DrawList.Polyline(xy, false, Palette.LIGHT, 0.35f));
+    out.add(new DrawList.Polyline(xy, false, colour, 0.35f));
     if (!path.endsOn().isEmpty()) {
       out.add(
           new DrawList.Disc(
@@ -224,7 +256,7 @@ public final class SceneBuilder {
   }
 
   /** An arrow from a point, as long as a quantity is large, up to a longest length. */
-  private static void addArrow(
+  static void addArrow(
       float x,
       float y,
       double quantityX,
@@ -243,7 +275,7 @@ public final class SceneBuilder {
     addHeadedLine(x, y, toX, toY, scale, colour, 0.7f, out);
   }
 
-  private static void addHeadedLine(
+  static void addHeadedLine(
       float fromX,
       float fromY,
       float toX,

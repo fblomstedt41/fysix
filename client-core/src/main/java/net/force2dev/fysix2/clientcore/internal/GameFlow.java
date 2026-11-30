@@ -301,7 +301,7 @@ public final class GameFlow {
   }
 
   private void startMatch() {
-    match = new GameMatch(data, setup, input);
+    match = new GameMatch(data, setup, input, settings);
     go(State.MATCH);
   }
 

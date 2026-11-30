@@ -3,9 +3,11 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bots;
+import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.BotInput;
 import net.force2dev.fysix2.session.api.InputSource;
 import net.force2dev.fysix2.session.api.Match;
@@ -34,9 +36,12 @@ public final class GameMatch {
   final List<Boolean> bots = new ArrayList<>();
 
   final List<SimEvent> events = new ArrayList<>();
+  final GameView picture;
+  private final InputMapper input;
   private double overFor;
 
-  GameMatch(GameData data, DuelSetup setup, InputMapper input) {
+  GameMatch(GameData data, DuelSetup setup, InputMapper input, SettingsDef settings) {
+    this.input = input;
     level = data.levels.get(setup.level);
     rules = data.rules.get(setup.rules);
     players = setup.players();
@@ -61,12 +66,14 @@ public final class GameMatch {
     stats = new MatchStats(match.view());
     match.addEventListener(stats);
     match.addInputListener(stats);
+    picture = new GameView(data.tuning, data.fighter, rules, settings, players, bots);
   }
 
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */
   void frame(double seconds) {
     events.clear();
     match.advance(seconds, events::add);
+    picture.update(match.view(), input, events, seconds);
     if (match.view().match().over()) {
       overFor += seconds;
     }
@@ -79,5 +86,16 @@ public final class GameMatch {
 
   WorldView view() {
     return match.view();
+  }
+
+  /**
+   * The panes of the screen as the match looks now.
+   *
+   * @param width width of the screen in pixels
+   * @param height height of the screen in pixels
+   * @return one pane, or one per player when the screen is split
+   */
+  public List<GamePane> panes(int width, int height) {
+    return picture.panes(match.view(), match.alpha(), width, height);
   }
 }

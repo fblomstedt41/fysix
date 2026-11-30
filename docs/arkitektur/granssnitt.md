@@ -27,16 +27,17 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `LabSession` | clientcore.api | gäller för W1–W2 | Flyglabbet som programmet kör det: `open`, `frame`, `scene`, textrader, `close` |
 | `FrameTimer`, `FlightFiles` | clientcore.api | gäller för W1–W2 | Utjämnad tidmätning med given klocka; sparar varje flygning som inspelning och värdelista |
 | `Control`, `Controls` | clientcore.api | gäller för flyglabbet | Hållna tangenter blir reglage och engångstryck i flyglabbet; `Controls` är en `InputSource` |
+| `GamePane`, `HudBlock` | clientcore.api | nya i W3 | En ruta av skärmen med egen kamera, scen, vågfronter och HUD; delad skärm (`docs/adr/0031`) |
 | `GameSession`, `MenuScreen`, `MenuRow` | clientcore.api | nya i W3 | Spelet som programmet kör det: menyer, duell, paus, resultat, inställningar som tillstånd (`docs/adr/0030`) |
 | `InputMapper`, `Action`, `MenuKey`, `GamepadState` | clientcore.api | ny i W3, fryses vid W3-grinden | Tangenter och handkontroller till reglage för upp till fyra spelare, med kantdetektering; menytangenter; tangenttestare (`docs/adr/0029`) |
-| `DrawList`, `Palette` | clientcore.api | utkast, fryses W3 (`docs/adr/0020`) | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
+| `DrawList`, `Palette` | clientcore.api | utkast, fryses W3 i nuvarande form (`docs/adr/0020`, `0031`) | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
 | `FrameContext`, `Ring` | clientcore.api | utkast, fryses W3 | Bildrutans storlek och vågfronter, högst åtta |
 | `RenderStage` | client-gdx | utkast, fryses W3 | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
 | `RenderPipeline.InterfacePainter` | client-gdx | utkast, fryses W3 | Ritar gränssnittet sist, ovanpå den färdiga bilden |
 
 Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`–`0030`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`–`0031`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
 
 ## Kommer
 

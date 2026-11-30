@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.clientcore.api;
 
+import java.util.List;
 import java.util.function.Consumer;
 import net.force2dev.fysix2.clientcore.internal.GameData;
 import net.force2dev.fysix2.clientcore.internal.GameFlow;
@@ -100,6 +101,18 @@ public final class GameSession {
       throw new IllegalStateException("no match is being played");
     }
     return flow.matchView();
+  }
+
+  /**
+   * The panes of the screen while a match is on it: one, or one per player when the screen is split
+   * (FX_R08.12).
+   *
+   * @param width width of the screen in pixels
+   * @param height height of the screen in pixels
+   * @return the panes; empty when there is no match
+   */
+  public List<GamePane> panes(int width, int height) {
+    return flow.match() == null ? List.of() : flow.match().panes(width, height);
   }
 
   /**

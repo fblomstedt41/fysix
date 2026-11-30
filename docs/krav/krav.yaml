@@ -959,13 +959,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R08.12
     text: "Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början."
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R08.13
     text: "Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den."
     prio: Bör
@@ -989,7 +989,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R08.17
     text: "Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra."
     prio: Kan
@@ -2039,7 +2039,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R16.02
     text: "Runt skeppet ska en pil kunna visa färdriktning och fart, och en annan den sammanlagda gravitationens riktning och styrka."
     prio: Ska

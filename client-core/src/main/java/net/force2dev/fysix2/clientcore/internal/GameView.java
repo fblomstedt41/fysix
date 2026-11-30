@@ -1,0 +1,342 @@
+package net.force2dev.fysix2.clientcore.internal;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.force2dev.fysix2.clientcore.api.Action;
+import net.force2dev.fysix2.clientcore.api.GamePane;
+import net.force2dev.fysix2.clientcore.api.HudBlock;
+import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.clientcore.api.Ring;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.sim.api.PredictedPath;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.ShipStatus;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.WorldView;
+
+/**
+ * What a duel looks like on the screen (FX_R08.12): one camera that frames every ship while they
+ * fit in its largest view, and one pane per player when they do not, or from the start when the
+ * settings say so. Each player has a zoom of its own, the exhaust and sparks, the explosion fronts,
+ * and the heads-up display (FX_R16.01).
+ */
+public final class GameView {
+
+  /** A shared view this much smaller than the largest view is needed before the panes join. */
+  static final double JOIN = 0.8;
+
+  /** How much room the shared camera leaves around the ships. */
+  static final double MARGIN = 1.2;
+
+  private static final double ZOOM_DOUBLING_SECONDS = 0.6;
+  private static final int MAX_PARTICLES = 20_000;
+  private static final int PATH_POINTS = 60;
+  private static final int SPARKS = 80;
+  private static final double SPARK_SPEED = 260;
+  private static final double SPARK_LIFE = 1.4;
+  private static final double FRONT_REACH = 500;
+
+  private final ClientTuning tuning;
+  private final ShipDef ship;
+  private final List<Integer> players;
+  private final List<Boolean> bots;
+  private final boolean autoZoom;
+  private final boolean paths;
+  private final boolean splitFromStart;
+  private final double afterburnerFactor;
+  private final List<AutoZoom> zooms = new ArrayList<>();
+  private final double[] half;
+  private final double[] factor;
+  private final Particles particles = new Particles(MAX_PARTICLES, 1L);
+  private final Blasts blasts = new Blasts();
+  private boolean split;
+  private double aspect = 16.0 / 9.0;
+
+  /**
+   * Starts the picture of a duel.
+   *
+   * @param tuningSet the tuning values, with the client's
+   * @param ship the ship class, for its outline
+   * @param rules the rule set, which may forbid the automatic zoom and the predicted path
+   * @param settings the player's settings
+   * @param players the player, 0 to 3, who flies each slot
+   * @param bots whether a bot flies each slot
+   */
+  public GameView(
+      TuningSet tuningSet,
+      ShipDef ship,
+      RuleSet rules,
+      SettingsDef settings,
+      List<Integer> players,
+      List<Boolean> bots) {
+    this.tuning = new ClientTuning(tuningSet);
+    this.ship = ship;
+    this.players = List.copyOf(players);
+    this.bots = List.copyOf(bots);
+    this.autoZoom = rules.autoZoom() && settings.autoZoom();
+    this.paths = rules.predictedPath() && settings.predictedPath();
+    this.splitFromStart = settings.splitScreen();
+    this.afterburnerFactor = tuningSet.value("afterburner.factor");
+    this.split = splitFromStart;
+    half = new double[players.size()];
+    factor = new double[players.size()];
+    for (int slot = 0; slot < players.size(); slot++) {
+      zooms.add(new AutoZoom());
+      factor[slot] = settings.zoom();
+    }
+  }
+
+  /** The view of the classic rules, which have no automatic zoom: a fixed scale. */
+  private double fixedHalf() {
+    return tuning.cameraOpenView() * 2;
+  }
+
+  /**
+   * Tells whether the screen is split into one pane per player.
+   *
+   * @return true when split
+   */
+  public boolean split() {
+    return split;
+  }
+
+  /**
+   * How much a slot's own camera shows: the distance from the middle of its pane to the top.
+   *
+   * @param slot the slot
+   * @return the distance, in e, before the player's own zoom factor
+   */
+  public double half(int slot) {
+    return half[slot];
+  }
+
+  /**
+   * A slot's own zoom factor.
+   *
+   * @param slot the slot
+   * @return 0.25 to 8
+   */
+  public double factor(int slot) {
+    return factor[slot];
+  }
+
+  /**
+   * Carries the picture forward by a frame.
+   *
+   * @param view the world
+   * @param input the players' controls
+   * @param events the events of the frame's steps
+   * @param seconds the time since the previous frame
+   */
+  public void update(WorldView view, InputMapper input, List<SimEvent> events, double seconds) {
+    for (SimEvent event : events) {
+      if (event instanceof SimEvent.Destroyed destroyed) {
+        particles.emitBurst(destroyed.x(), destroyed.y(), 0, 0, SPARKS, SPARK_SPEED, SPARK_LIFE);
+        blasts.add(destroyed.x(), destroyed.y(), FRONT_REACH);
+      } else if (event instanceof SimEvent.Exploded exploded) {
+        blasts.add(exploded);
+      }
+    }
+    for (int slot = 0; slot < players.size(); slot++) {
+      ShipState state = view.ship(slot);
+      ShipStatus status = view.status(slot);
+      if (!status.destroyed()) {
+        particles.emitExhaust(
+            state, status.afterburner() ? afterburnerFactor : state.thrust(), seconds, tuning);
+      }
+      int player = players.get(slot);
+      boolean person = !bots.get(slot);
+      int direction =
+          person
+              ? (input.isHeld(player, Action.ZOOM_IN) ? 1 : 0)
+                  - (input.isHeld(player, Action.ZOOM_OUT) ? 1 : 0)
+              : 0;
+      if (direction != 0) {
+        factor[slot] =
+            Math.max(
+                0.25,
+                Math.min(
+                    8, factor[slot] * Math.pow(2, direction * seconds / ZOOM_DOUBLING_SECONDS)));
+      }
+      // While the player fires, the zoom changes at most half as fast (FX_R08.16).
+      boolean firing = person && input.isHeld(player, Action.FIRE);
+      double wanted =
+          autoZoom
+              ? zooms.get(slot).update(view, state, tuning, aspect, seconds, firing ? 0.5 : 1.0)
+              : fixedHalf();
+      half[slot] =
+          person && input.isHeld(player, Action.ZOOM_FULL) ? tuning.cameraMaxView() : wanted;
+    }
+    particles.update(view, seconds, tuning);
+    blasts.age(seconds, tuning.blastFrontSpeed());
+    double shared = sharedHalf(view);
+    if (splitFromStart) {
+      split = true;
+    } else if (shared > tuning.cameraMaxView()) {
+      split = true;
+    } else if (shared < JOIN * tuning.cameraMaxView()) {
+      split = false;
+    }
+  }
+
+  /**
+   * How much the shared camera must show to frame every ship in play: the largest of the players'
+   * own views, and the spread of the ships with a margin.
+   */
+  double sharedHalf(WorldView view) {
+    double minX = Double.MAX_VALUE;
+    double maxX = -Double.MAX_VALUE;
+    double minY = Double.MAX_VALUE;
+    double maxY = -Double.MAX_VALUE;
+    double largest = 0;
+    for (int slot = 0; slot < players.size(); slot++) {
+      if (view.status(slot).destroyed()) {
+        continue;
+      }
+      ShipState state = view.ship(slot);
+      minX = Math.min(minX, state.x());
+      maxX = Math.max(maxX, state.x());
+      minY = Math.min(minY, state.y());
+      maxY = Math.max(maxY, state.y());
+      largest = Math.max(largest, half[slot] / factor[slot]);
+    }
+    if (minX > maxX) {
+      return largest;
+    }
+    double spread = Math.max((maxY - minY) / 2, (maxX - minX) / 2 / aspect) * MARGIN;
+    return Math.max(largest, spread);
+  }
+
+  /** Where the shared camera looks: the middle of the ships in play, or of all when none is. */
+  private double[] sharedCentre(WorldView view) {
+    double minX = Double.MAX_VALUE;
+    double maxX = -Double.MAX_VALUE;
+    double minY = Double.MAX_VALUE;
+    double maxY = -Double.MAX_VALUE;
+    for (int pass = 0; pass < 2 && minX > maxX; pass++) {
+      for (int slot = 0; slot < players.size(); slot++) {
+        if (pass == 0 && view.status(slot).destroyed()) {
+          continue;
+        }
+        ShipState state = view.ship(slot);
+        minX = Math.min(minX, state.x());
+        maxX = Math.max(maxX, state.x());
+        minY = Math.min(minY, state.y());
+        maxY = Math.max(maxY, state.y());
+      }
+    }
+    return new double[] {(minX + maxX) / 2, (minY + maxY) / 2};
+  }
+
+  /**
+   * The panes of the screen.
+   *
+   * @param view the world
+   * @param alpha how far real time has come into the next step
+   * @param width width of the screen in pixels
+   * @param height height of the screen in pixels
+   * @return one pane, or one per player when the screen is split
+   */
+  public List<GamePane> panes(WorldView view, double alpha, int width, int height) {
+    List<GamePane> panes = new ArrayList<>();
+    int n = players.size();
+    if (!split) {
+      aspect = (double) width / height;
+      double[] centre = sharedCentre(view);
+      double zoom = height / 2.0 / sharedHalf(view);
+      CameraState camera =
+          Camera.withinWorld(
+              new CameraState(centre[0], centre[1], zoom),
+              width,
+              height,
+              view.width(),
+              view.height());
+      List<HudBlock> hud = new ArrayList<>();
+      for (int slot = 0; slot < n; slot++) {
+        hud.add(hud(view, slot, slot));
+      }
+      panes.add(pane(view, alpha, camera, 0, 0, width, height, hud));
+      return panes;
+    }
+    boolean two = n == 2;
+    int paneWidth = width / 2;
+    int paneHeight = two ? height : height / 2;
+    aspect = (double) paneWidth / paneHeight;
+    for (int slot = 0; slot < n; slot++) {
+      int x = (slot % 2) * paneWidth;
+      int y = two ? 0 : (slot < 2 ? paneHeight : 0);
+      ShipState state = view.ship(slot);
+      CameraState camera =
+          Camera.follow(state, alpha, half[slot], factor[slot], view, paneWidth, paneHeight);
+      panes.add(
+          pane(view, alpha, camera, x, y, paneWidth, paneHeight, List.of(hud(view, slot, 0))));
+    }
+    return panes;
+  }
+
+  private GamePane pane(
+      WorldView view,
+      double alpha,
+      CameraState camera,
+      int x,
+      int y,
+      int width,
+      int height,
+      List<HudBlock> hud) {
+    List<PredictedPath> predicted = new ArrayList<>();
+    for (int slot = 0; slot < players.size(); slot++) {
+      ShipState state = view.ship(slot);
+      predicted.add(
+          paths && !bots.get(slot) && !state.landed() && !view.status(slot).destroyed()
+              ? view.predictPath(
+                  state.x(),
+                  state.y(),
+                  state.velocityX(),
+                  state.velocityY(),
+                  tuning.assistPathSeconds(),
+                  PATH_POINTS)
+              : null);
+    }
+    List<Ring> rings =
+        blasts.isEmpty()
+            ? List.of()
+            : blasts.rings(camera, width, height, tuning.blastFrontSpeed());
+    return new GamePane(
+        x,
+        y,
+        width,
+        height,
+        GameScene.build(view, alpha, camera, particles, ship, players, predicted, width, height),
+        rings,
+        hud);
+  }
+
+  /** One player's heads-up display: what the ship has left, its speed, weapon, lives and goal. */
+  HudBlock hud(WorldView view, int slot, int corner) {
+    ShipStatus status = view.status(slot);
+    ShipState state = view.ship(slot);
+    List<String> lines = new ArrayList<>();
+    lines.add("Spelare " + (players.get(slot) + 1) + (bots.get(slot) ? " (bot)" : ""));
+    if (status.destroyed()) {
+      lines.add(
+          status.lives() > 0
+              ? String.format(Locale.ROOT, "Tillbaka om %.1f s", status.respawnIn())
+              : "Ute");
+    } else {
+      lines.add(
+          String.format(Locale.ROOT, "Skrov %.0f   Sköld %.0f", status.hull(), status.shield()));
+      lines.add(
+          String.format(Locale.ROOT, "Energi %.0f   Bränsle %.0f", status.energy(), status.fuel()));
+      lines.add(String.format(Locale.ROOT, "Fart %.0f   Kanon (energi)", state.speed()));
+    }
+    lines.add("Liv " + status.lives() + "   Mål: sista skepp kvar");
+    if (status.invulnerable() > 0 && !status.destroyed()) {
+      lines.add(String.format(Locale.ROOT, "Skyddad %.1f s", status.invulnerable()));
+    }
+    return new HudBlock(PlayerLook.COLOURS.get(players.get(slot)), lines, corner);
+  }
+}

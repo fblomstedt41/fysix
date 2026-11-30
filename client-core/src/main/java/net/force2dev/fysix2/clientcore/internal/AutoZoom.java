@@ -55,6 +55,29 @@ public final class AutoZoom {
    */
   public double update(
       WorldView world, ShipState ship, ClientTuning tuning, double aspect, double seconds) {
+    return update(world, ship, tuning, aspect, seconds, 1.0);
+  }
+
+  /**
+   * Moves the zoom toward what the present situation asks for, at a share of the usual pace: half
+   * while the player fires (FX_R08.16).
+   *
+   * @param world the world
+   * @param ship the ship to keep in the middle
+   * @param tuning the client's tuning values
+   * @param aspect the screen's width divided by its height
+   * @param seconds the time since the previous call
+   * @param pace the share of the usual change to make, 0 to 1
+   * @return the distance, in world units, from the middle of the screen to its top edge
+   */
+  public double update(
+      WorldView world,
+      ShipState ship,
+      ClientTuning tuning,
+      double aspect,
+      double seconds,
+      double pace) {
+    double before = view;
     double wanted = wanted(world, ship, tuning, aspect);
     if (Double.isNaN(view)) {
       view = wanted;
@@ -63,6 +86,7 @@ public final class AutoZoom {
       double time = wanted > view ? tuning.cameraZoomOutTime() : tuning.cameraZoomInTime();
       double keep = time > 0 ? Math.exp(-seconds * DONE / time) : 0;
       view = wanted + (view - wanted) * keep;
+      view = before + (view - before) * pace;
     }
     return view;
   }

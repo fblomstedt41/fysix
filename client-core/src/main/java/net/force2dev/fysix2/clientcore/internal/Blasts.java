@@ -44,6 +44,17 @@ public final class Blasts {
     blasts.add(new Blast(exploded.x(), exploded.y(), exploded.radius()));
   }
 
+  /**
+   * Starts a front at a point.
+   *
+   * @param x x of the point
+   * @param y y of the point
+   * @param radius how far the front travels
+   */
+  public void add(double x, double y, double radius) {
+    blasts.add(new Blast(x, y, radius));
+  }
+
   /** Forgets every front. */
   public void clear() {
     blasts.clear();

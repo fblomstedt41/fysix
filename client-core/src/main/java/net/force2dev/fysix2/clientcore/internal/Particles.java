@@ -51,7 +51,20 @@ public final class Particles {
    * @param tuning the client's tuning values
    */
   public void emitExhaust(ShipState ship, double seconds, ClientTuning tuning) {
-    owed += ship.thrust() * tuning.exhaustRate() * seconds;
+    emitExhaust(ship, ship.thrust(), seconds, tuning);
+  }
+
+  /**
+   * Emits exhaust behind a ship for a given share of the engine's force, such as 2 while an
+   * afterburner burns.
+   *
+   * @param ship the ship
+   * @param thrust the engine's share
+   * @param seconds the time to emit for
+   * @param tuning the client's values
+   */
+  public void emitExhaust(ShipState ship, double thrust, double seconds, ClientTuning tuning) {
+    owed += thrust * tuning.exhaustRate() * seconds;
     while (owed >= 1.0) {
       owed -= 1.0;
       double spread = Math.toRadians(tuning.exhaustSpread()) * (random.nextDouble() * 2.0 - 1.0);
@@ -64,6 +77,31 @@ public final class Particles {
           ship.velocityX() + Math.cos(direction) * speed,
           ship.velocityY() + Math.sin(direction) * speed,
           tuning.exhaustLife() * (0.6 + 0.8 * random.nextDouble()));
+    }
+  }
+
+  /**
+   * Throws out sparks in every direction from a point, as when a ship is destroyed.
+   *
+   * @param px x of the point
+   * @param py y of the point
+   * @param pvx the velocity the sparks share, to the right
+   * @param pvy the velocity the sparks share, upward
+   * @param sparks how many
+   * @param speed the fastest spark's speed, in e/s
+   * @param lifetime the longest life of a spark, in seconds
+   */
+  public void emitBurst(
+      double px, double py, double pvx, double pvy, int sparks, double speed, double lifetime) {
+    for (int i = 0; i < sparks; i++) {
+      double direction = random.nextDouble() * 2 * Math.PI;
+      double fast = speed * (0.2 + 0.8 * random.nextDouble());
+      spawn(
+          px,
+          py,
+          pvx + Math.cos(direction) * fast,
+          pvy + Math.sin(direction) * fast,
+          lifetime * (0.4 + 0.6 * random.nextDouble()));
     }
   }
 
