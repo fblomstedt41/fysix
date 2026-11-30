@@ -55,8 +55,9 @@ De här värdena valdes i `0021` och `0023`. Där står inte att de avviker frå
 | Jämn gravitation i grottor | 35 e/s² | 40 e/s² i Grottan | `assets/levels/grottan.json` |
 | Duellbanans bredd | 3 000–6 000 e | 7 000, 9 000 och 11 000 e | `assets/levels/` |
 | Kamerans zoom (från W2, `0017`) | ut på 0,4 s, in på 1,5 s | ut på 0,5 s, in på 2,0 s | `assets/data/tuning.json` |
+| Jagarens massa | 100 | 10, och 1 för fullt bränsle | `assets/data/ships/fighter.json` |
 
-Skillnaden ändrar vad som dödar (domarens uträkning). Med kapitel 21:s värden överlever en jagare en väggkrock i upp till 1 080 e/s. Med de byggda dör den från 380 e/s.
+Massan och skottmassan ändras tillsammans: en kanonträff knuffar en jagare omkring 2,7 e/s med de byggda värdena och 2,25 e/s med kapitel 21:s, inte en tiondel så mycket (domarens N24). Skillnaden ändrar vad som dödar (domarens uträkning). Med kapitel 21:s värden överlever en jagare en väggkrock i upp till 1 080 e/s. Med de byggda dör den från 380 e/s.
 
 ## Följder
 
@@ -65,7 +66,7 @@ Skillnaden ändrar vad som dödar (domarens uträkning). Med kapitel 21:s värde
   - en stapel av tre eller fyra i vila: högst 0,001 e;
   - skepp som kör in i en rad mot väggen: högst 0,022 e överlapp och 0,058 e hopp;
   - en jagare som faller 400 e ned på en stapel av tre: 0,064 e (två varv ger 0,51 e);
-  - slagsmålet med fyra skepp: 0,000 e.
+  - slagsmålet med fyra skepp, i domarens egen låda med hörn, planet och måne: 0,000 e.
 - Med ett skepp med massa 31 bakom en rad jagare blev det 0,116 e i tre steg. W3 har bara jagaren.
 - En hög med skepp använder oftast alla åtta varv. Varje flyttning prövas mot alla väggkanter i banan, så tiden växer med kanterna. I Grottan, med 40 kanter, tar ett steg med fyra skepp i en hög omkring 20 µs. Domaren räknar med att 4 ms (FX_R19.02) nås vid omkring 20 000 kanter (N21).
 - En ramning mot ett skepp som ligger mot en vägg räknas inte som en krock, om den som rammar studsar mot väggen i samma steg (domarens N18). Det är äldre än det här beslutet och ändras inte här.

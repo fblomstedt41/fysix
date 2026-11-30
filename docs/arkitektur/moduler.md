@@ -15,14 +15,14 @@ Tre slag av moduler (se `docs/adr/0007`):
 - En ren modul har inte libGDX på klassvägen (`fysix.pure-module` i `build-logic/`), varken direkt eller genom ett annat beroende.
 - Varje modul måste ange sitt slag; rotbygget fallerar annars.
 - Vilka moduler en modul får bero på står i tabellen `allowedModuleDependencies` i rotens `build.gradle.kts`. Ett beroende utanför den fallerar bygget. Tabellen och det här dokumentet ska säga samma sak.
-- Reglerna för spelmoduler kontrolleras av `archtest`, med ett planterat fel per förbud. `archtest` läser också libGDX-modulernas klassfiler och kontrollerar där det som gäller hela spelet: ingen väg in i en annan moduls `internal`, ingen utskrift förbi loggen, inget nätverk. Om `client-gdx` håller sig till att rita bedömer agenten `arkitekturvakt`.
+- Reglerna för spelmoduler kontrolleras av `archtest`, med ett planterat fel per förbud. `archtest` läser också libGDX-modulernas klassfiler och kontrollerar där det som gäller hela spelet: ingen väg in i en annan moduls `internal`, ingen utskrift förbi loggen, inget nätverk. Om `client-gdx` och `desktop` håller sig till att rita, spela ljud och läsa tangenter och handkontroller, utan spellogik, bedömer agenten `arkitekturvakt`.
 - En modul skapas i den våg som först behöver den.
 
 ## Moduler som finns
 
 | Modul | libGDX | Ansvar | Beror på | Innehåll i dag |
 |---|---|---|---|---|
-| `format` | nej | Dataformat: banor, regler, skepp, vapen; läsning, versionsbyte, kontroll av att filen är välformad | – | Banformat version 3 (`LevelDef` m.fl.), avstämningsformat version 3, `TuningSet`, skeppsklasser (`ShipDef`, version 2), vapen (`WeaponDef`), regeluppsättningar (`RuleSet`), `Formats` (läsa och skriva), `LevelChecks`; i `internal` JSON-läsaren, versionsbytena och kontrollen av värden |
+| `format` | nej | Dataformat: banor, regler, skepp, vapen, inställningar, ljud; läsning, versionsbyte, kontroll av att filen är välformad | – | Banformat version 3 (`LevelDef` m.fl.), avstämningsformat version 3, `TuningSet`, skeppsklasser (`ShipDef`, version 2), vapen (`WeaponDef`), regeluppsättningar (`RuleSet`), inställningar (`SettingsDef`), ljudparametrar (`SoundDef`), `Formats` (läsa och skriva), `LevelChecks`; i `internal` JSON-läsaren, versionsbytena och kontrollen av värden |
 | `sim` | nej | Simuleringen: fysik, regler, händelser; kontroll av att en bana är spelbar | format | `sim.api` (se `granssnitt.md` för vad som fryses). `sim.internal`: gravitation, kroppar i banor, väggar med rutnät, svepta krockar, skepp med klasser, fria föremål, landning, slungbonus, sandlåda, skott och skada, krockar mellan skepp, återuppståndelse, duellens slut, efterbrännare och broms, tillståndssumma |
 | `ai` | nej | Botar: läser `WorldView`, lämnar `PlayerInput` (`docs/adr/0027`) | sim | `Bot`, `Bots.simple`: den enkla boten som undviker kroppar, väggar och fältets kant och skjuter med förhåll |
 | `session` | nej | Matchslinga, indatakällor, repris, statistik; senare telemetri | sim, ai | `Match` (fast takt, högst åtta steg per bildruta, paus, spelhastighet), `InputSource`, `BotInput`, `Replay` med `ReplayHeader`, `Recorder`, `Playback`, `MatchStats`, `Series` |

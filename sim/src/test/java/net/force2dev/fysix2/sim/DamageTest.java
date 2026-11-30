@@ -88,6 +88,26 @@ class DamageTest {
 
   @Test
   @Krav("FX_R02.08")
+  void anObliqueHitIsHurtByTheSpeedTowardTheWallOnly() {
+    // The requirements auditor's P1b: a ship hits the wall at 30° from head-on, at about 200 e/s.
+    // Only the part toward the wall, about 173 e/s, counts; above the threshold too.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .wall("wall", 11_000, 9_000, 11_100, 9_000, 11_100, 12_000, 11_000, 12_000)
+            .spawn(10_000, 10_000, 30)
+            .build();
+    Simulation sim =
+        Simulations.create(TestWorlds.match(level, TestWorlds.modern(), TestWorlds.fighter()));
+    List<SimEvent> events = runInto(sim, 120);
+    double impact = only(events, SimEvent.Collided.class).get(0).impactSpeed();
+    assertEquals(200 * Math.cos(Math.toRadians(30)), impact, 2.0, "the speed toward the wall");
+    List<SimEvent.Damaged> hurt = only(events, SimEvent.Damaged.class);
+    assertEquals(1, hurt.size());
+    assertEquals((impact - 80) * 0.5, hurt.get(0).shieldLoss() + hurt.get(0).hullLoss(), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R02.08")
   void aPlanetHurtsLikeAWall() {
     LevelDef level =
         TestWorlds.level(100_000, 100_000)

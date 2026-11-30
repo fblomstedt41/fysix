@@ -67,6 +67,18 @@ class SimpleBotTest {
   }
 
   @Test
+  @Krav("FX_R12.13")
+  void theBotFiresAtOnceAtAShipInFlightCloseInFront() {
+    // The telemetry analyst's B4: a ship in flight 200 e straight ahead. The bot only needs to keep
+    // its nose where it is; backing away first leaves two bots circling each other unhurt.
+    Simulation sim = Simulations.create(BotWorlds.match(open(5200, 5000), 3, 3));
+    List<SimEvent> events = run(sim, 60, null);
+    assertTrue(
+        events.stream().anyMatch(e -> e instanceof SimEvent.Fired f && f.slot() == 0),
+        "the bot fired within half a second");
+  }
+
+  @Test
   @Krav("FX_R12.01")
   void theBotActsOnlyThroughTheControlsAPlayerHas() {
     // What the bot did, fed to a fresh simulation as plain controls, gives exactly the same world.

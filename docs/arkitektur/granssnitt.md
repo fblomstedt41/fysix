@@ -4,31 +4,31 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 
 | Gränssnitt | Modul | Status | Syfte |
 |---|---|---|---|
-| `Simulation` | sim.api | fryses vid W1-grinden | `step(TickInput, EventSink)` tar ett steg på 1/120 s och lämnar sedan stegets händelser; `view()`, `tick()`, `stateHash()` |
-| `Simulations` | sim.api | fryses vid W1-grinden | `create(bana, värden, spelare, frö)` skapar flyglabbets värld; `create(MatchSetup)` en match (`docs/adr/0022`); `check(...)` listar varför en bana eller match inte går att spela; `tuningNames()`; `tuningProblem(namn, värde)` |
+| `Simulation` | sim.api | fryst sedan W1-grinden | `step(TickInput, EventSink)` tar ett steg på 1/120 s och lämnar sedan stegets händelser; `view()`, `tick()`, `stateHash()` |
+| `Simulations` | sim.api | fryst sedan W1-grinden | `create(bana, värden, spelare, frö)` skapar flyglabbets värld; `create(MatchSetup)` en match (`docs/adr/0022`); `check(...)` listar varför en bana eller match inte går att spela; `tuningNames()`; `tuningProblem(namn, värde)` |
 | `MatchSetup`, `Pilot`, `Ability` | sim.api | nya i W3 | Allt en match börjar från: bana, värden, regler, vapen, en pilot per plats (skeppsklass, lag, liv, förmåga: efterbrännare eller broms), frö (`docs/adr/0022`, `0025`) |
-| `TickInput`, `PlayerInput`, `EventSink`, `SimConstants` | sim.api | fryses vid W1-grinden | Stegets nummer, ett `PlayerInput` per spelarplats, kommandon; sväng −1…1 (+1 är höger, medurs), gas 0…1, knappar, önskad riktning; 120 steg per sekund |
+| `TickInput`, `PlayerInput`, `EventSink`, `SimConstants` | sim.api | fryst sedan W1-grinden | Stegets nummer, ett `PlayerInput` per spelarplats, kommandon; sväng −1…1 (+1 är höger, medurs), gas 0…1, knappar, önskad riktning; 120 steg per sekund |
 | `Command` | sim.api | utkast till W4 | Förseglat; i dag `SetTuning(namn, värde)`, `SpawnFreeBody`, `Explode` |
 | `SimEvent` | sim.api | utkast till W4 | Förseglat; i dag `Collided` (vad som träffade vad, var och hur hårt), `Landed`, `Crushed`, `Exploded`, `SlingBonus`, och sedan W3 `Fired`, `Damaged`, `Destroyed`, `ShipsCollided` (`docs/adr/0023`), `Respawned`, `MatchOver` (`0024`) |
 | `WorldView`, `ShipState`, `BodyState`, `FreeBodyState`, `Vec2`, `PredictedPath` | sim.api | utkast till W4 | Skrivskyddad vy med oföränderliga ögonblicksvärden; ett eget objekt, inte simuleringen. Också `gravityAt`, `escapeSpeedAt` och `predictPath` (banprognos) |
 | `ShipStatus`, `ShotState`, `MatchStatus` | sim.api | nya i W3 | Skeppets resurser, liv och skydd (`status(plats)`), skotten i luften (`shotCount()`, `shot(i)`) och matchens läge (`match()`) (`docs/adr/0023`, `0024`) |
 | `LevelDef`, `WallDef`, `BodyDef`, `OrbitDef`, `FreeBodyDef`, `SpawnDef`, `Point` | format.api | fryst; version 3 sedan W3 | Banformatet. Version 2 lade till kroppens slungbonus (`docs/adr/0019`), version 3 jämn gravitation och dödliga väggar (`0021`); äldre versioner läses in och förs över |
-| `TuningSet` | format.api | fryses vid W1-grinden | Namngivna avstämningsvärden |
+| `TuningSet` | format.api | fryst sedan W1-grinden | Namngivna avstämningsvärden |
 | `ShipDef` | format.api | version 2 sedan W3 | Skeppsklassen: form, radie, massa, motorkraft, rotation, skrov, sköld, energi, bränsle, vapen (`docs/adr/0021`) |
 | `WeaponDef`, `RuleSet` | format.api | nya i W3 | Ett vapen; en namngiven regeluppsättning (`docs/adr/0021`) |
 | `SoundDef` | format.api | ny i W3 | Ett ljuds parametrar: slag, förtur, vågform, ton, brus, kurva, längd, styrka (`docs/adr/0032`) |
 | `SettingsDef` | format.api | ny i W3 | Spelarens inställningar: styrning per spelare, volymer, bild, flyghjälp, språk, textstorlek (`docs/adr/0029`) |
-| `Formats`, `LevelChecks`, `FormatException` | format.api | fryses vid W1-grinden | Läsa och skriva; välformadhet; fel med fil och fält |
+| `Formats`, `LevelChecks`, `FormatException` | format.api | fryst sedan W1-grinden | Läsa och skriva; välformadhet; fel med fil och fält |
 | `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 3, avstämning 3, skepp 2, vapen 1, regler 1, inställningar 1, ljud 1 |
-| `InputSource` | session.api | fryses vid W1-grinden | Lämnar ett `PlayerInput` per steg; människa, senare bot och fjärrspelare |
+| `InputSource` | session.api | fryst sedan W1-grinden | Lämnar ett `PlayerInput` per steg; människa, senare bot och fjärrspelare |
 | `Bot`, `Bots` | ai.api | nya i W3 | En bot läser vyn och lämnar `PlayerInput`, en gång per steg; `Bots.simple` är den enkla boten (`docs/adr/0027`, `0028`) |
-| `ReplayHeader` | session.api | fryses vid W1-grinden | Programversion, kontrollsummor för bana och data, antal spelare, frö |
+| `ReplayHeader` | session.api | fryst sedan W1-grinden för flyglabbet; för matcher utkast till W4 (`docs/adr/0034`) | Programversion, kontrollsummor för bana och data, antal spelare, frö |
 | `Match` | session.api | utkast till W4 (`docs/adr/0034`) | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma. Sedan W3 paus, spelhastighet 0,5–1,5 och händelselyssnare (`docs/adr/0026`) |
 | `BotInput` | session.api | ny i W3 | En bot som indatakälla för en spelarplats (`docs/adr/0027`) |
 | `MatchStats`, `PlayerStats`, `Series` | session.api | nya i W3 | Statistik per spelare ur händelserna; en serie dueller till ett antal vinster (`docs/adr/0026`) |
 | `Replay`, `Recorder`, `Playback`, `ReplayException` | session.api | utkast till W4; spelar in flyglabbet, inte matcher (`docs/adr/0034`) | Inspelning och uppspelning; vägrar fel programversion, bana eller data, och en inspelning som inte leder till sin slutsumma |
-| `LabSession` | clientcore.api | gäller för W1–W2 | Flyglabbet som programmet kör det: `open`, `frame`, `scene`, textrader, `close` |
-| `FrameTimer`, `FlightFiles` | clientcore.api | gäller för W1–W2 | Utjämnad tidmätning med given klocka; sparar varje flygning som inspelning och värdelista |
+| `LabSession` | clientcore.api | gäller; flyglabbet är ett läge i spelet sedan W3, inte fryst (`docs/adr/0033`) | Flyglabbet som programmet kör det: `open`, `frame`, `scene`, textrader, `close` |
+| `FrameTimer`, `FlightFiles` | clientcore.api | gäller för flyglabbet, inte fryst | Utjämnad tidmätning med given klocka; sparar varje flygning som inspelning och värdelista |
 | `Control`, `Controls` | clientcore.api | gäller för flyglabbet | Hållna tangenter blir reglage och engångstryck i flyglabbet; `Controls` är en `InputSource` |
 | `AudioPort`, `Sound` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Spela, ändra och stoppa ljud; spelets ljud med sina filnamn (`docs/adr/0032`) |
 | `GamePane`, `HudBlock` | clientcore.api | nya i W3 | En ruta av skärmen med egen kamera, scen, vågfronter och HUD; delad skärm (`docs/adr/0031`) |
@@ -37,12 +37,12 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `GamepadState` | clientcore.api | ny i W3, utkast till W9 (`docs/adr/0034`) | En handkontroll i spelets termer; bär i dag handlingar, i W9 knappar |
 | `DrawList`, `Palette` | clientcore.api | fryses vid W3-grinden i nuvarande form (`docs/adr/0031`, `0034`) | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
 | `FrameContext`, `Ring` | clientcore.api | fryses vid W3-grinden (`docs/adr/0034`) | Bildrutans storlek och vågfronter, högst åtta |
-| `RenderStage` | client-gdx | fryses vid W3-grinden (`docs/adr/0034`) | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
+| `RenderStage` | client-gdx | utkast till W9 (`docs/adr/0036`) | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
 | `RenderPipeline.InterfacePainter` | client-gdx | fryses vid W3-grinden (`docs/adr/0034`) | Ritar gränssnittet sist, ovanpå den färdiga bilden |
 
-Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
+Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession` och `GameSession`.
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`–`0034`, och vad som fryses vid W3-grinden i `0034`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`–`0036`, och vad som fryses vid W3-grinden i `0034` och `0036`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
 
 ## Kommer
 
@@ -53,12 +53,12 @@ Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom
 ## Ritkedjan
 
 ```
-LabSession.scene(…) → DrawList → DrawListPainter (i WorldStage)
+LabSession.scene(…) eller spelets ruta (GamePane) → DrawList → DrawListPainter (i WorldStage)
 
 WorldStage → DistortionStage → GlowStage → present(…, gränssnitt)
   världen      böjer bilden       glöd        kopierar till målet, ritar sedan gränssnittet
 ```
 
-Varje steg ritar till en bild i minnet och läser föregående stegs bild. Två bilder används växelvis. `RenderPipeline.standard(...)` sätter ihop kedjan; programmet och bildtesterna använder samma. Gränssnittet ritas av `present` efter världens alla steg och förvrängs därför aldrig.
+Flyglabbet har en ritkedja; i spelet har varje ruta en egen ritkedja i sin storlek (`docs/adr/0033`). Varje steg ritar till en bild i minnet och läser föregående stegs bild. Två bilder används växelvis. `RenderPipeline.standard(...)` sätter ihop kedjan; programmet och bildtesterna använder samma. Gränssnittet ritas av `present` efter världens alla steg och förvrängs därför aldrig.
 
-Bildtesterna beskrivs i `docs/adr/0006-bildtester.md`. Det som måste avgöras innan gränssnitten fryses står i `docs/adr/0007`.
+Bildtesterna beskrivs i `docs/adr/0006-bildtester.md`. Det som måste avgöras innan gränssnitten fryses stod i `docs/adr/0007`; vad som fryses vid W3-grinden står i `0034`, och att `RenderStage` väntar till glöden i W9 i `0036`.

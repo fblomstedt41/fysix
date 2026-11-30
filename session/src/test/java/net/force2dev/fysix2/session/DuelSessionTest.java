@@ -99,6 +99,10 @@ class DuelSessionTest {
             List.of(new SpawnDef(10_000, 10_000, 0), new SpawnDef(10_300, 10_000, 180)),
             new Point(0, 0),
             false);
+    return match(level, ability);
+  }
+
+  private static Simulation match(LevelDef level, Ability ability) {
     WeaponDef cannon =
         new WeaponDef(
             FormatVersion.WEAPON, "cannon", 600, 6, 0.05, 1.5, 10, 0.0005, 3, 1, 4, 0, 12);
@@ -277,5 +281,49 @@ class DuelSessionTest {
     assertTrue(destroyedSteps > 0);
     assertEquals((120 * 10 - destroyedSteps) / 120.0, a.flightSeconds(), 1e-9);
     assertEquals(10.0, b.flightSeconds(), 1e-9);
+    // Every shot is booked on the one who fired it (the requirements auditor's P24).
+    long firedBySecond =
+        events.stream().filter(e -> e instanceof SimEvent.Fired f && f.slot() == 1).count();
+    assertTrue(firedBySecond > 0);
+    assertEquals(firedBySecond, b.shotsFired());
+    assertEquals(0, a.shotsFired());
+  }
+
+  @Test
+  @Krav("FX_R13.01")
+  void flightTimeLeavesOutTheTimeLanded() {
+    // The requirements auditor's P13: two fighters stand on a floor with a pull down. The first
+    // sits for five seconds and then lifts off for two; only the two count as flight.
+    LevelDef level =
+        new LevelDef(
+            FormatVersion.LEVEL,
+            "floor",
+            100_000,
+            100_000,
+            List.of(
+                new WallDef(
+                    "floor",
+                    List.of(
+                        new Point(5000, 9900),
+                        new Point(15_000, 9900),
+                        new Point(15_000, 10_000),
+                        new Point(5000, 10_000)))),
+            List.of(),
+            List.of(),
+            List.of(new SpawnDef(8000, 10_006, 90), new SpawnDef(12_000, 10_006, 90)),
+            new Point(0, -40),
+            false);
+    Hand first = new Hand();
+    Match match = new Match(match(level, Ability.NONE), List.of(first, new Hand()));
+    MatchStats stats = new MatchStats(match.view());
+    match.addInputListener(stats);
+    long landedSteps = 0;
+    for (int t = 0; t < 120 * 7; t++) {
+      first.now = t < 120 * 5 ? PlayerInput.NONE : new PlayerInput(0f, 1f, 0, Float.NaN);
+      match.step(e -> {});
+      landedSteps += match.view().ship(0).landed() ? 1 : 0;
+    }
+    assertTrue(landedSteps > 120 * 4, "it sat landed: " + landedSteps + " steps");
+    assertEquals((120 * 7 - landedSteps) / 120.0, stats.players().get(0).flightSeconds(), 1e-9);
   }
 }

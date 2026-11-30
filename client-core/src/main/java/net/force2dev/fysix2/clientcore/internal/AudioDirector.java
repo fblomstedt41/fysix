@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -26,8 +27,14 @@ public final class AudioDirector {
   /** The most sounds heard at once (FX_R15.08). The window program has more sources than this. */
   public static final int VOICES = 32;
 
-  /** Contact slower than this is not heard. */
+  /** Contact slower than this is not heard, with a wall or a body or between ships. */
   private static final double QUIET_CONTACT = 20;
+
+  /**
+   * A ship that lands again this soon, in seconds, after its last landing is not heard again: one
+   * at the bottom of a pile is pushed off the floor and lands again every other step.
+   */
+  private static final double LANDING_AGAIN = 1;
 
   /** Below this many hull points, and this much fuel, the warnings sound. */
   private static final double WARN_HULL = 30;
@@ -54,6 +61,7 @@ public final class AudioDirector {
   private double clock;
   private boolean[] warnedHull = new boolean[0];
   private boolean[] warnedFuel = new boolean[0];
+  private double[] landedAt = new double[0];
 
   /**
    * Creates the director.
@@ -127,12 +135,23 @@ public final class AudioDirector {
             at(Sound.CONTACT, hit.x(), hit.y(), listeners);
           }
         }
-        case SimEvent.ShipsCollided bump -> at(Sound.BUMP, bump.x(), bump.y(), listeners);
+        case SimEvent.ShipsCollided bump -> {
+          if (bump.impactSpeed() >= QUIET_CONTACT) {
+            at(Sound.BUMP, bump.x(), bump.y(), listeners);
+          }
+        }
         case SimEvent.Destroyed destroyed ->
             at(Sound.EXPLOSION, destroyed.x(), destroyed.y(), listeners);
         case SimEvent.Landed landed -> {
-          ShipState ship = view.ship(landed.slot());
-          at(Sound.LANDING, ship.x(), ship.y(), listeners);
+          if (landedAt.length != view.shipCount()) {
+            landedAt = new double[view.shipCount()];
+            Arrays.fill(landedAt, Double.NEGATIVE_INFINITY);
+          }
+          if (clock - landedAt[landed.slot()] >= LANDING_AGAIN) {
+            ShipState ship = view.ship(landed.slot());
+            at(Sound.LANDING, ship.x(), ship.y(), listeners);
+          }
+          landedAt[landed.slot()] = clock;
         }
         case SimEvent.Respawned back -> at(Sound.RESPAWN, back.x(), back.y(), listeners);
         default -> {}

@@ -34,7 +34,10 @@ public final class SimpleBot implements Bot {
   /** The bot does not close in faster than this. */
   private static final double APPROACH_SPEED = 150;
 
-  /** Nearer than this the bot backs away to get room to aim. */
+  /**
+   * Nearer than this to a landed target the bot backs away to get room to aim down at it. A target
+   * in flight it fights at any distance.
+   */
   private static final double STANDOFF = 300;
 
   /** The bot fires at targets nearer than this. */
@@ -109,8 +112,8 @@ public final class SimpleBot implements Bot {
     double dx = other.x() - ship.x();
     double dy = other.y() - ship.y();
     double distance = StrictMath.sqrt(dx * dx + dy * dy);
-    if (distance < STANDOFF) {
-      // Too close to turn the nose onto the target in time: back away first.
+    if (distance < STANDOFF && other.landed()) {
+      // Too close to turn the nose down onto a landed target in time: back away first.
       return new PlayerInput(0f, 1f, 0, (float) StrictMath.atan2(-dy, -dx));
     }
     double aim = lead(ship, other, view.gravityAt(other.x(), other.y()));

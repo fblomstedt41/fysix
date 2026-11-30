@@ -211,6 +211,39 @@ class AudioTest {
   }
 
   @Test
+  void aShipRestingOnAnotherIsNotHeard() {
+    // The physics judge's N16: a ship resting on another touches it in every step. Like a ship
+    // resting on a wall, a bump that slow is not heard; a real one is.
+    Recorder port = new Recorder();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    List<SimEvent> resting = List.of(new SimEvent.ShipsCollided(1, 0, 1, 0, 0, 0.3));
+    for (int step = 0; step < 120; step++) {
+      audio.update(duel.sim.view(), resting, HERE, 1.0 / 120);
+    }
+    assertFalse(port.played().contains(Sound.BUMP), "a second of resting was heard");
+    audio.update(duel.sim.view(), List.of(new SimEvent.ShipsCollided(1, 0, 1, 0, 0, 90)), HERE, 0);
+    assertTrue(port.played().contains(Sound.BUMP), "a real bump is heard");
+  }
+
+  @Test
+  void aShipThatLandsAgainAndAgainInAPileIsHeardOnce() {
+    // The playtest leader's F1: a ship at the bottom of a pile is pushed off the floor and lands
+    // again every other step. That is heard once; a landing after a while is heard again.
+    Recorder port = new Recorder();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    List<SimEvent> landing = List.of(new SimEvent.Landed(1, 0, SimEvent.Surface.WALL, "w", 0.3));
+    for (int step = 0; step < 120; step++) {
+      audio.update(duel.sim.view(), step % 2 == 0 ? landing : List.of(), HERE, 1.0 / 120);
+    }
+    assertEquals(1, port.played().stream().filter(s -> s == Sound.LANDING).count());
+    audio.update(duel.sim.view(), List.of(), HERE, 2);
+    audio.update(duel.sim.view(), landing, HERE, 1.0 / 120);
+    assertEquals(2, port.played().stream().filter(s -> s == Sound.LANDING).count());
+  }
+
+  @Test
   @Krav("FX_R15.02")
   void aHullOrATankRunningLowIsWarnedOfOnce() {
     // Two fighters 300 e apart in open space; the second fires at the first.

@@ -361,6 +361,34 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav("FX_R09.10")
+  void theRuleSetChosenInTheSetupIsTheMatchsRuleSet() throws IOException {
+    // The requirements auditor's P17: Klassisk is given a time limit of a minute, and chosen in
+    // the setup; the simulation's own clock must show it, where Modern has none.
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    String classic = Files.readString(assets.resolve("data/rules/klassisk.json"));
+    assertTrue(classic.contains("\"timeLimit\" : 0,"));
+    byte[] timed =
+        classic
+            .replace("\"timeLimit\" : 0,", "\"timeLimit\" : 60,")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    Game game =
+        new Game(
+            java.util.Map.of("data/rules/klassisk.json", timed),
+            InputMapperTest.shipped(),
+            System.getLogger("t"));
+    game.press("Enter");
+    game.select("Regler");
+    while (!game.value("Regler").equals("Klassisk")) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    double left = game.session.view().match().secondsLeft();
+    assertTrue(left > 55 && left <= 60, "a minute's limit in the match: " + left);
+  }
+
+  @Test
   @Krav({"FX_R07.10", "FX_R19.05"})
   void aShipClassWithAWeaponTheGameHasNotIsFoundWhenTheGameOpens() throws IOException {
     Path assets = Path.of(System.getProperty("fysix.assets"));

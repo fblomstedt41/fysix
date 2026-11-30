@@ -29,7 +29,7 @@ Mål: det första färdiga lilla spelet. Två till fyra vid samma dator, eller e
 
 **Klara.** Vid granskningen bedömde `kravrevisor` 15 av de 42 då klara kraven som bara delvis visade, och planterade fel som testerna inte såg (`krav.md`). Efter granskningen har varje sådant krav antingen fått ett test för den saknade delen, prövat mot det planterade felet, eller satts tillbaka till pågår med resten i tabellen nedan. Aktuellt antal står i matrisen.
 
-**Större än vågen (17).** Den del som hör till W3 är byggd; resten kommer i den våg som anges.
+**Större än vågen (21).** Den del som hör till W3 är byggd; resten kommer i den våg som anges.
 
 | Krav | Byggt i W3 | Återstår | Kommer |
 |---|---|---|---|
@@ -69,7 +69,7 @@ Mål: det första färdiga lilla spelet. Två till fyra vid samma dator, eller e
 - **Flygtid** räknas som tid i spel och inte landad; **bränsle** som det som tagits ur tanken (`docs/adr/0026`).
 - **Musik** finns inte än; den kommer i W9.
 - **Skott har ett eget hårt tak**, det hårda taket plus vapnets mynningsfart (2 100 e/s för kanonen), så att ett skott alltid lämnar ett skepp i taket (`docs/adr/0035`). Kravet säger att ett hårt tak ska gälla alla föremål; här är skottens tak högre än skeppens. Följden: i Klassisk kan ett skott framifrån, när båda skeppen är nära taket, förstöra en jagare i ett slag (från 3 347 e/s i mötesfart).
-- **Värdena för skada och kanon avviker från kapitel 21:** väggskada 0,5 i stället för 0,2 per e/s; jagarens sköld 50 i stället för 100, som laddar 10 i stället för 15 per sekund efter 3 i stället för 2 s; kanonen 600 e/s, 6 skott per sekund, 3 s livstid, skottmassa 0,05 och skada 10 plus en del för rörelseenergin, i stället för 450 e/s, 8 skott per sekund, 2 s, 0,5 och 8; jämn gravitation 40 i stället för 35 i Grottan; duellbanorna 7 000–11 000 e breda i stället för 3 000–6 000; kameran zoomar ut på 0,5 och in på 2,0 s i stället för 0,4 och 1,5 s (från W2). Skälen är inte nedskrivna. Med de byggda värdena dör en jagare i en väggkrock från 380 e/s; med kapitel 21:s klarar den upp till 1 080 e/s (`docs/adr/0035`).
+- **Värdena för skada och kanon avviker från kapitel 21:** väggskada 0,5 i stället för 0,2 per e/s; jagarens sköld 50 i stället för 100, som laddar 10 i stället för 15 per sekund efter 3 i stället för 2 s; kanonen 600 e/s, 6 skott per sekund, 3 s livstid, skottmassa 0,05 och skada 10 plus en del för rörelseenergin, i stället för 450 e/s, 8 skott per sekund, 2 s, 0,5 och 8; jämn gravitation 40 i stället för 35 i Grottan; duellbanorna 7 000–11 000 e breda i stället för 3 000–6 000; kameran zoomar ut på 0,5 och in på 2,0 s i stället för 0,4 och 1,5 s (från W2); jagarens massa 10, med bränslet 11, i stället för 100, så att en kanonträff knuffar ungefär lika mycket som med kapitel 21:s värden (2,7 mot 2,25 e/s). Skälen är inte nedskrivna. Med de byggda värdena dör en jagare i en väggkrock från 380 e/s; med kapitel 21:s klarar den upp till 1 080 e/s (`docs/adr/0035`).
 
 ## Det som bara en människa kan avgöra
 

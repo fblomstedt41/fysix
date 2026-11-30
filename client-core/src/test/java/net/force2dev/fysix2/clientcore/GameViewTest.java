@@ -23,6 +23,7 @@ import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -70,7 +71,7 @@ class GameViewTest {
       List<Integer> who = new ArrayList<>();
       List<Boolean> bots = new ArrayList<>();
       for (int i = 0; i < players; i++) {
-        pilots.add(new Pilot(fighter, i, 3));
+        pilots.add(new Pilot(fighter, i, 3, Ability.AFTERBURNER));
         who.add(i);
         bots.add(false);
         controls.add(PlayerInput.NONE);
@@ -438,5 +439,43 @@ class GameViewTest {
     assertTrue(
         all.contains(String.format(java.util.Locale.ROOT, "Energi %.0f", status.energy())), all);
     assertTrue(all.contains("Kanon (energi)"), "the weapon, from its file: " + all);
+  }
+
+  @Test
+  @Krav("FX_R16.01")
+  void theDisplayShowsTheFuelBurntAndTheLivesLost() {
+    // The requirements auditor's P18b and P18c: player 1 burns fuel in its afterburner for a
+    // second toward player 2, which then shoots it down. The display follows both, not what the
+    // ship started with.
+    LevelDef open =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "open",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(10_000, 10_000, 180),
+                new net.force2dev.fysix2.format.api.SpawnDef(8_500, 10_000, 0)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    Duel duel = new Duel(open, "modern", 2, InputMapperTest.shipped());
+    duel.controls.set(0, new PlayerInput(0f, 1f, PlayerInput.BUTTON_ABILITY, Float.NaN));
+    duel.frames(60);
+    double fuel = duel.sim.view().status(0).fuel();
+    assertTrue(fuel < 99, "fuel burnt: " + fuel);
+    String all = String.join("\n", duel.panes().get(0).hud().get(0).lines());
+    assertTrue(all.contains(String.format(java.util.Locale.ROOT, "Bränsle %.0f", fuel)), all);
+    duel.controls.set(0, PlayerInput.NONE);
+    duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    for (int f = 0; f < 60 * 30 && !duel.sim.view().status(0).destroyed(); f++) {
+      duel.frames(1);
+    }
+    net.force2dev.fysix2.sim.api.ShipStatus status = duel.sim.view().status(0);
+    assertTrue(status.destroyed() && status.lives() == 2, status.toString());
+    all = String.join("\n", duel.panes().get(0).hud().get(0).lines());
+    assertTrue(all.contains("Liv 2"), all);
   }
 }
