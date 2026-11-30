@@ -655,3 +655,179 @@ Noteringarna kan vänta:
 - N18 är äldre och bör tas när krockarna rörs nästa gång.
 - N19 är ett test som saknas för en del av rättningen.
 - N20 gäller tiden för `quick`.
+
+## Tredje omgranskningen
+
+Datum: 2026-11-30. Granskad commit: `3a8da92`, med arbetskopian ren. Jämförd med `92ba40d`, som jag granskade i förra omgranskningen. Dator: Apple M1, macOS.
+Skriven av `flyglabb-domare`. Jag har inte ändrat kod, tester, krav eller datafiler, och jag har inte committat. Det enda jag har skrivit i repot är det här avsnittet. `./gradlew labb` och ett test i `ai` har skrivit under `build/`.
+
+**Utfall: B6 är borta.** Inga skepp sjunker in i varandra eller går igenom varandra, varken i staplar eller i rader mot väggen, i V-skåran eller i hörnen. Ordningen bevaras i alla fall. Ingenting av det jag mätte förra gången har blivit sämre. I slagsmålet är överlappet nu 0,000 e, mot 0,38 e förra gången.
+
+N19 och N20 är lösta. N18 finns kvar, som `0035` säger. Tre nya noteringar, N21–N23. Den viktigaste är N21: en hög med skepp använder alla åtta varv i varje steg, och kostnaden växer med antalet väggkanter.
+
+**Grinden kan passeras från min sida.** Det finns inget hinder och ingen brist.
+
+Jag kan fortfarande inte se fönstret, höra ljudet eller avgöra hur en match känns.
+
+### T1. Så gjordes granskningen
+
+| Vad | Hur |
+|---|---|
+| Läst | `git show 3a8da92`: `ShipCollisions` i sin helhet, de tre nya testerna och tunnväggstestet i `DamageTest`, och `0035`. Dessutom `World.advance` (ordningen mellan återkomst, startlägen och krockar) och `Walls.contains` och `distanceToNearestEdge` |
+| Byggen | `format`, `sim` och `TestWorlds` ur `git archive 3a8da92`, kompilerade utanför repot. Mina program från förra omgranskningen kördes oförändrade mot `3a8da92` och `92ba40d`. Nytt program för B6-fallen: mäter i varje steg största överlapp, hopp (flyttat mer än största farten före eller efter steget gånger dt), par vars medelpunkter passerar varandra, djup i väggar och stegtid |
+| Mutanter | Sju kopior av `3a8da92` utanför repot. I varje kopia körde jag hela `:sim:test` med Gradle, och mina egna fall mot de fem första:<br>mA: ett varv i stället för åtta<br>m2: två varv<br>mB: ingen isärskjutning<br>mC: inget tredje `giveWay`<br>mD: det andra `giveWay` med andel i stället för 1<br>mE: `ShipCollisions` som i `92ba40d`<br>mF: vägprovet i `fits` avstängt (N13)<br>Dessutom en kopia med räknare för hur många varv isärskjutningen använder i varje steg |
+| Bygget | `./gradlew labb --rerun-tasks` två gånger. `:ai:test --tests MatchDeterminismTest --rerun` grönt. Hela `:sim:test` grönt i en omodifierad kopia av `3a8da92`: 155 tester |
+
+### T2. B6
+
+Alla fall gäller Grottan, Modern, jagaren och kanonen som de levereras, utom där något annat står. Fall i "fyra hörn" är körda vid vänster ramvägg, vid pelarens båda fötter och vid höger ramvägg.
+
+| Fall | `92ba40d` | `3a8da92` | Väntat | Omdöme |
+|---|---|---|---|---|
+| Tre jagare faller 18 e på varandra mot väggen, orörda i 60 s. Fyra hörn, båda slotordningarna | Botten först: 6,4–12,0 e, och ett hopp på 12,0 e. Toppen först: 0,13 e | högst 0,0008 e, inga hopp, samma ordning | ≤ 0,1 e | **Åtgärdat** |
+| Samma med fyra jagare | Botten först: 4,0–6,0 e, ett hopp på 13,4 e, och ordningen ändrades. Toppen först: 0,16 e | 0,015 e i nedslaget, 0,0010 e i vila; samma ordning | ≤ 0,1 e | **Åtgärdat** |
+| Tre och fyra jagare som står an mot varandra från start (som i testerna), båda ordningarna, 60 s | upp till 12,0 e (tre, botten först) | högst 0,0010 e | ≤ 0,1 e | åtgärdat |
+| Fyra i en stapel i 10 min, båda ordningarna | – | 0,0010 e, växer inte; inget i väggen | ska inte växa | ingen |
+| En fjärde jagare faller 10, 100 och 400 e ned på en stapel av tre, båda ordningarna, 30 s | 1,2–12,0 e. Medelpunkter passerade varandra i två fall | 0,007–0,064 e i nedslaget, 0,0015 e efter | ≤ 0,1 e | **Åtgärdat** |
+| Tre i rad på golvet. Det bakre eller alla bakre gasar mot väggen i 30 s, sedan 10 s utan gas. Fyra väggar, båda ordningarna (16 fall) | Skeppet vid väggen först: 12,0 e, och ordningen bruten i alla 8 fall. Sist: högst 0,08 e | högst 0,0008 e; ordningen kvar i alla 16 fall | ≤ 0,1 e, samma ordning | **Åtgärdat** |
+| Samma med fyra i rad (16 fall) | Skeppet vid väggen först: 6,3–12,0 e, ordningen bruten i alla 8 fall, och skepp gick igenom varandra. Sist: högst 0,24 e | högst 0,022 e, när de bakre slår in i raden. Ordningen är kvar i alla 16 fall | ≤ 0,1 e, samma ordning | **Åtgärdat** |
+| Fyra i rad, de tre bakre gasar mot väggen i 10 min | – | 0,022 e; ordningen kvar | ska inte växa | ingen |
+| Det övre skeppet i en stapel gasar ned mot väggen i 3 s, förskjutning 0–5 e (förra gångens hög) | upp till 6,6 e | högst 0,017 e | ≤ 0,1 e | åtgärdat |
+| V-skåran med tre skepp, det övre gasar nedåt i 10 min | 0,33 e i ett steg | 0,0005 e | ≈ 0 | **Åtgärdat** |
+| Fyra jagare gasar in i samma hörn i 20 s och släpper sedan. Grottans fyra hörn, fyra ordningar | 0,09–0,22 e | högst 0,0003 e | ≈ 0 | **Åtgärdat** |
+| Samma utan gravitation, förra gångens hörn, fyra ordningar | 0,10–0,16 e | högst 0,0002 e | ≈ 0 | åtgärdat |
+| Par vars medelpunkter passerade varandra (staplarna, nedslagen, raderna och hörnen i Grottan) | 40 | 0 | 0 | **Åtgärdat** |
+| Största hopp utöver farten i ett steg, samma fall | 19,3 e | 0,058 e | ≤ 0,1 e (testernas gräns) | **Åtgärdat** (N23) |
+| Skepp i en vägg, medelpunkt genom en vägg | 0 | högst 1,0·10⁻⁹ e i en vägg; ingen medelpunkt genom en vägg | ≤ 2·10⁻⁹ e | ingen |
+
+### T3. Det som kan ha gått sönder
+
+| Punkt | `92ba40d` | `3a8da92` | Väntat | Omdöme |
+|---|---|---|---|---|
+| H1: fri rymd 3 s; två i 300 e/s där det bakre gasar; massa 31 som trycker | 451,00 e; 787,87 e; 236,00 e | samma | 450 e; 787,5 e; 236 e | ingen ändring |
+| B5: Grottan, ett skepp faller på ett annat 0–3 e från väggen, fyra hörn | 0,000 e | 0,000 e | ≤ 0,1 e | ingen |
+| B5: dyk mot ett skepp i ett hörn, 10°–70°, fyra hörn | 0,000 e | 0,000 e | ≤ 0,1 e | ingen |
+| B5: full gas mot ett skepp i ett hörn i 10 s, med och utan gravitation | högst 0,0019 e | högst 0,000 e | ≈ 0 | bättre |
+| B5: 54 ramningar mot ett skepp i ett hörn | överlapp i 255 steg, högst 0,0053 e | inget överlapp | ≈ 0 | bättre |
+| Två skepp parkerade inne i varandra, på golvet och mot väggen | isär efter första steget | samma | 0 | ingen |
+| N13: massa 31 i 1 500 e/s mot en jagare vid en vägg 1 e tjock, och jagare mot jagare vid väggar 0,4 och 1 e tjocka; 64 fall var | ingen på andra sidan | ingen på andra sidan, ingen i väggen | 0 | ingen |
+| Rörelsemängd i 197 rena krockar | relativt fel 2,0·10⁻¹⁵ | 2,0·10⁻¹⁵ | bevarad | ingen |
+| Energiförlust i samma krockar, mot (1 − 0,5²) · ½ μ vₙ² | 8,7·10⁻¹⁶ | 8,7·10⁻¹⁶ | samma | ingen |
+| Krypning, 10 min fasttryckt: hörn, glidning längs vägg, spets rakt och snett, skåra med två och med tre skepp, planet, måne | Vägg högst 3,0·10⁻⁹ e, planet 2,0·10⁻⁹ e. Inget växer | Samma, utom skåran med tre skepp: 7,0·10⁻⁹ e en gång medan skeppen lägger sig (steg 202), och 8,9·10⁻¹⁰ e den sista minuten. Inget växer | ska inte växa | ingen; avrundning |
+| Skepp på en måne i 5, 20 och 40 e/s, sju fall var, 60 s | – | utskriften är identisk med den från `92ba40d` | – | ingen |
+| Lådprovet, 24 × 300 s | – | samma tillståndssumma som `92ba40d` i alla 24. Inget i en vägg eller en kropp, ingen medelpunkt genom en vägg | – | ingen |
+| **Slagsmålet, 24 × 120 s** | 0,38 e i ett steg (frö 4, gravitation 40, utan skada) | **0,000 e.** Den körningen fick en ny summa. De andra 23 har samma summa som i `92ba40d` | – | bättre |
+| Slagsmålet två gånger | – | samma summa i alla 24 | samma | ingen |
+| N18: ramning mot ett skepp vid en vägg, 192 fall per fart | missade stötar: 0, 3, 12, 26, 31 och 32 vid 300–1 500 e/s | samma | – | N18 kvar |
+| Kanonträff mot en jagare: ändring av farten | 0 e/s | 0 e/s | drygt 2 e/s | FX_R05.03 hör till W4, som förut |
+
+### T4. Stegtid
+
+Uppmätt med `System.nanoTime` runt varje anrop av `Simulation.step`, med datorn i övrigt utan last. De fyra första fallen är körda i två omgångar per commit, och talen anger spannet mellan omgångarna. Fallen med extra kanter är körda en gång.
+
+| Fall | `92ba40d`: medel / sämsta tusendelen / längsta | `3a8da92`: medel / sämsta tusendelen / längsta |
+|---|---|---|
+| Fyra i en stapel mot Grottans vägg, 60 s, båda ordningarna | 4,8–8,6 µs / 63–156 µs / 0,26–2,9 ms | 18–22 µs / 96–301 µs / 1,8–3,4 ms |
+| Fyra gasar in i Grottans hörn, 30 s | 9,7–12 µs / 100–230 µs / 0,78–0,99 ms | 11 µs / 103–207 µs / 0,44–0,45 ms |
+| Fyra i rad mot väggen, 40 s | 5,2–6,1 µs / 64–85 µs / 0,18–0,20 ms | 13 µs / 84–113 µs / 0,09–0,26 ms |
+| Fyra skepp långt isär | 0,6 µs | 0,4–0,6 µs |
+| Fyra i en stapel i ett hörn, med en extra vägg på 1 000 kanter långt bort (efter 10 s uppvärmning) | 27 µs / längsta 0,10 ms | 200 µs / längsta 1,9 ms |
+| Samma med 4 000 kanter | 96 µs / längsta 0,21 ms | 772 µs / längsta 2,9 ms |
+
+- De längsta stegen i första raden kommer medan koden värms upp: 2,5–2,9 ms i `92ba40d` och 1,8–3,4 ms i `3a8da92`, i de första fallen i varje JVM. Efter 10 s uppvärmning är det längsta steget för fyra i en stapel 0,09 ms. Det är mätt i programmet för extra kanter, med noll extra kanter.
+- Med räknaren i kopian syns varför en hög kostar mer. I en stapel av tre eller fyra som vilar används alla åtta varv i varje steg, 7 040–7 200 av 7 200 steg, och något flyttas fortfarande i det åttonde varvet. Det som blir kvar är högst 0,001 e i vila och högst 0,064 e när ett skepp landar på stapeln. I rader som trycks används åtta varv i varje steg under trycket. När fyra gasar in i ett hörn räcker åtta varv inte i 93–134 av 3 600 steg. Se N21.
+- Labbets tekniska prov med 200 kroppar: 0,46–0,47 ms i snitt, samma som förut.
+
+### T5. Mutanter
+
+| Mutant | Tester som faller (av 155 i `sim`) | Mina fall: största överlapp |
+|---|---|---|
+| mA: ett varv | 1. Raden: "wall first false: ships 1 and 2 overlap by 0.101 e at step 12" | stapel 0,24 e, rad 0,33 e, stapel med nedslag 0,87 e |
+| m2: två varv | **ingen** | stapel 0,11 e, rad 0,16 e, stapel med nedslag 0,51 e |
+| mB: ingen isärskjutning | 5: de tre nya testerna och de två från förra rättningen (fallande skepp, hörnet) | 12,0 e. Ordningen bruten i alla 32 rader, och medelpunkter passerar varandra |
+| mC: inget tredje `giveWay` | 1. De parkerade skeppen: "at x 117.5 and 106.0: the ships overlap by 0.001953125" | stapel med nedslag 0,12 e, annars högst 0,023 e |
+| mD: det andra `giveWay` med andel | 1. De parkerade skeppen: "at x 106.0 and 117.5: … 0.001953125" | stapel med nedslag 0,67 e, rad 0,34 e |
+| mE: `ShipCollisions` som i `92ba40d` | 2. Stapeln: "bottom first true: ships 0 and 1 overlap by 0.1025 e at step 35". Raden: "0.1011 e at step 12" | Inte kört med mina program. Koden i `sim` är densamma som i `92ba40d`, se T2 |
+| mF: vägprovet i `fits` avstängt | 1. Tunnväggen: "case 30: the fighter is at x 50013.001 at 116" | – |
+
+- **De nya testerna hade fångat B6 (mE).** De faller vid första steget med mer än 0,1 e, långt innan överlappet hinner bli stort.
+- **Tunnväggstestet faller nu på jagarens läge (mF).** Förra gången föll det i stället på "they met" (A4). Det tar 0,74 s mot 10,7 s förra gången, och alla tester i `sim` tar 3,9 s i summa mot 17,2 s. **N20 är löst.**
+- **Testet med de parkerade skeppen fångar mC och mD**, men bara för att det kräver 10⁻⁶ e. Varven täcker nästan över ett saknat tredje anrop: överlappet halveras i varje varv, och efter åtta varv är det 0,5 · 2⁻⁸ = 0,00195 e. **N19 är löst.**
+- **Inget test kräver mer än två varv** (m2), och ett varv fångas med 0,001 e marginal (mA). Se N22.
+- Jag kontrollerade också hur tunnväggstestet når upp i fart. I 62 av 64 fall går den som rammar i 1 500 e/s vid första mötet. I fall 30 och 31 missas det första mötet (N18), och mötet som räknas sker i 717 e/s. Jagarens läge prövas ändå i varje steg, så också det första mötet är prövat.
+
+### T6. Labbet och referenssummorna
+
+- **Utfall:** 29 av 29 krav och 5 av 5 riktvärden, båda gångerna.
+- **Riktvärdena** är oförändrade:
+  - sväng 80,05° och 38,00°, mot cirka 85° och 40°;
+  - största fartvinst förbi månen 66,17 e/s, högst 240;
+  - förbi en stillastående kropp 2,9·10⁻⁷, 1,9·10⁻⁷ och 9,9·10⁻⁷ e/s;
+  - cirkelbanan 599,5–600,5 e;
+  - dragningen högst 80 och 250 e/s², och 0 vid räckviddens slut.
+- **Tillståndssumman:** `0xddcbadfd2ac719dc` båda gångerna.
+- **Diagrammen** är lika byte för byte mellan de två körningarna, och med den körning av `92ba40d` som jag sparade förra gången. `matvarden.csv` skiljer sig bara på stegtiderna.
+- **Duellens referenssumma** (`MatchDeterminismTest`) går igenom.
+
+### Noteringar
+
+**N21. En hög med skepp använder alla åtta varv i varje steg, och kostnaden växer med antalet väggkanter.** (Notering)
+
+- **Var.**
+  - `ShipCollisions.java` rad 58–70: loopen slutar bara när inget varv flyttar något.
+  - Rad 256–298, `fits`: anropar `walls.contains` och två gånger `walls.distanceToNearestEdge`.
+  - `Walls.java` rad 125–141: båda går igenom alla väggar och alla kanter i banan, inte bara de närmaste.
+- **Kört.** Se T4.
+  - En stapel som vilar blir aldrig helt isärskjuten inom åtta varv; räknaren visar att något flyttas i det åttonde varvet i varje steg. Jag antar att det beror på att skeppet mot golvet inte kan ge vika, så att det mellersta skjuts ned igen av paret ovanför. Det har jag inte följt steg för steg.
+  - Stegtiden för fyra i en stapel är 18–22 µs mot 5–9 µs förut.
+  - Med en extra vägg på 4 000 kanter blir det 0,77 ms i snitt och 2,9 ms som längst, mot 0,10 och 0,21 ms förut.
+  - Tiden växer linjärt med antalet kanter i mina tre punkter. Räknar man vidare nås FX_R19.02:s 4 ms vid omkring 20 000 kanter (räknat, inte kört).
+- **Varför det spelar roll.** Grottan har 40 kanter, så det märks inte i W3. Med banredigeraren kan banor få många kanter, och FX_R19.02 mäts i W4.
+- **Förslag.** Låt `fits` fråga rutnätet (`walls.query`) om kanterna nära platsen, som `slideOut` redan gör. Eller sluta när största överlappet är under en tolerans.
+
+**N22. Inget test visar att det behövs mer än två varv.** (Notering)
+
+- Med två varv (m2) går alla 155 tester i `sim` igenom. Med ett varv (mA) faller ett enda test, på 0,101 e mot gränsen 0,1 e.
+- I mina fall ger två varv upp till 0,51 e, när en fjärde jagare faller 400 e ned på en stapel av tre. `3a8da92` ger 0,064 e i samma fall.
+- Talet åtta står i `0035` men visas inte av något test. Ett test som visar det är just det fallet: en jagare faller 400 e ned på tre som står i Grottans hörn, och överlappet får aldrig bli mer än 0,1 e. Där ger ett varv 0,87 e, två varv 0,51 e och åtta varv 0,064 e.
+
+**N23. Siffrorna i `0035` rad 64 gäller skepp som börjar i vila mot varandra.** (Notering)
+
+- **Vad `0035` säger.** "Som mest 0,004 e" i en rad av fyra, och "inget skepp flyttades mer än 0,012 e längre än dess fart bar det".
+- **Vad jag mätte.** När skeppen kör in i raden är det upp till 0,022 e och 0,058 e. När ett skepp landar på en stapel är det 0,064 e överlapp och 0,028 e hopp.
+- **Med det tunga skeppet** (massa 31, motor 6 200) bakom två eller tre jagare i rad blir det 0,116 e överlapp i 3 steg och 0,091 e hopp. Det är över testernas gräns, men W3 har bara jagaren.
+- **Därför spelar det roll.** Alla jagarfall ligger under testernas gräns 0,1 e. Siffrorna i `0035` läses lätt som en övre gräns, och det är de inte.
+- **Inaktuellt.** "Domarens slagsmål med fyra skepp är inte omkört" stämmer inte längre: slagsmålet ger 0,000 e (T3).
+
+**Kvar sedan förut.**
+
+- **N18** är oförändrad (T3), som `0035` säger.
+- **N16:** en stapel av fyra ger tre `ShipsCollided` per steg, 216 000 på 10 min.
+- **N14 och N17:** filerna är oförändrade sedan förra gången, och jag har inte prövat dem igen.
+
+### T7. Inte kontrollerat
+
+- **Fönstret, ljudet och känslan.**
+- **En riktig match för tre eller fyra i Grottan.** Jag har byggt lägena, inte spelat dem.
+- **Andra skeppsklasser än jagaren.** Jag har prövat massa 31 i tunnväggsfallet och bakom en rad, inget annat.
+- **`./gradlew quick` i repot.** Jag har kört `:sim:test` i en kopia, labbet och `MatchDeterminismTest`.
+- **Stegtiden på en annan dator.** Siffrorna i T4 gäller en M1. De 20 000 kanterna i N21 är uträknade, inte uppmätta.
+- **Ett skepp som kommer tillbaka på en startpunkt där ett annat står.** Läst: återkomsten sker före `combat.rememberStart()` (`World.java` rad 182–183), så det blir ingen falsk väg. Jag har inte kört det.
+
+### T8. Grinden
+
+**Från min sida kan grinden passeras.** Det finns inget hinder och ingen brist:
+
+- B6 är borta i alla mina fall. Inga skepp går igenom varandra, och ordningen bevaras.
+- B5, N13 och H1 är oförändrat bra.
+- Rörelsemängd, energi, månen, krypningen, lådprovet och labbet är oförändrade, och slagsmålet är bättre.
+- Testerna hade fångat B6, och nu fångar de också det som N19 saknade.
+
+Noteringarna kan vänta:
+
+- **N21** bör tas före banredigeraren eller W4:s mätning av FX_R19.02.
+- **N22** är ett test som saknas för talet åtta.
+- **N23** är en precisering i `0035` rad 64.
+- **N18** är äldre och tas när krockarna rörs nästa gång.
+
+Grinden är passerad först när beställaren har skrivit under den mänskliga kontrollen. Spelprovarna behöver inte längre varnas för B6 om de spelar tre eller fyra.
