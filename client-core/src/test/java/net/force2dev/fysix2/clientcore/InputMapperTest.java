@@ -63,16 +63,16 @@ class InputMapperTest {
   @Krav("FX_R02.14")
   void aOneOffActionHappensOncePerPressHoweverLongTheKeyIsHeld() {
     InputMapper mapper = new InputMapper(shipped());
-    mapper.keyDown("Period");
+    mapper.keyDown(".");
     // The keyboard repeats a held key; that is not a new press.
-    mapper.keyDown("Period");
-    mapper.keyDown("Period");
+    mapper.keyDown(".");
+    mapper.keyDown(".");
     assertTrue(mapper.takePress(0, Action.FIRE));
     assertFalse(mapper.takePress(0, Action.FIRE));
     assertTrue(mapper.isHeld(0, Action.FIRE));
-    mapper.keyUp("Period");
+    mapper.keyUp(".");
     assertFalse(mapper.isHeld(0, Action.FIRE));
-    mapper.keyDown("Period");
+    mapper.keyDown(".");
     assertTrue(mapper.takePress(0, Action.FIRE), "a new press after the key went up");
     mapper.keyDown("Escape");
     mapper.keyDown("Escape");
@@ -84,7 +84,7 @@ class InputMapperTest {
   @Krav({"FX_R02.06", "FX_R01.04"})
   void twoPlayersShareTheKeyboardEachWithTheirOwnKeys() {
     InputMapper mapper = new InputMapper(shipped());
-    for (String key : List.of("Up", "Left", "Period", "W", "D", "L-Shift")) {
+    for (String key : List.of("Up", "Left", ".", "W", "D", "L-Shift")) {
       mapper.keyDown(key);
     }
     PlayerInput one = input(mapper, 0);
@@ -102,7 +102,7 @@ class InputMapperTest {
   void everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce() {
     SettingsDef shipped = shipped();
     InputMapper before = new InputMapper(shipped);
-    assertEquals("Period", before.keyFor(0, Action.FIRE));
+    assertEquals(".", before.keyFor(0, Action.FIRE));
     assertEquals("L-Shift", before.keyFor(1, Action.FIRE));
     assertEquals("handkontroll 1", before.keyFor(2, Action.FIRE));
     Map<String, String> keys = new LinkedHashMap<>(shipped.players().get(1).keys());
@@ -169,11 +169,11 @@ class InputMapperTest {
   @Krav("FX_R16.14")
   void theKeyTesterSeesEveryKeyHeldAtOnce() {
     InputMapper mapper = new InputMapper(shipped());
-    for (String key : List.of("W", "A", "L-Shift", "Up", "Right", "Period")) {
+    for (String key : List.of("W", "A", "L-Shift", "Up", "Right", ".")) {
       mapper.keyDown(key);
     }
-    assertEquals(List.of("W", "A", "L-Shift", "Up", "Right", "Period"), mapper.heldKeys());
+    assertEquals(List.of("W", "A", "L-Shift", "Up", "Right", "."), mapper.heldKeys());
     mapper.keyUp("A");
-    assertEquals(List.of("W", "L-Shift", "Up", "Right", "Period"), mapper.heldKeys());
+    assertEquals(List.of("W", "L-Shift", "Up", "Right", "."), mapper.heldKeys());
   }
 }

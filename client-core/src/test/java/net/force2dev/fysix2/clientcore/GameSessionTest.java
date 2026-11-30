@@ -168,8 +168,16 @@ class GameSessionTest {
     }
     long before = game.session.view().tick();
     assertTrue(before >= 110, "running: " + before);
+    assertEquals(
+        2,
+        game.session.panes(1280, 720).get(0).hud().size()
+            + game.session.panes(1280, 720).size()
+            - 1);
     game.press("Escape");
     assertEquals("Paus", game.menu().title());
+    for (var pane : game.session.panes(1280, 720)) {
+      assertEquals(List.of(), pane.hud(), "the pause menu takes the displays' place");
+    }
     long paused = game.session.view().tick();
     for (int f = 0; f < 300; f++) {
       game.session.frame(FRAME);
@@ -219,7 +227,7 @@ class GameSessionTest {
     game.select("Styrning, spelare 1");
     game.press("Enter");
     assertEquals("Styrning, spelare 1", game.menu().title());
-    assertEquals("Period", game.value("Skjut"));
+    assertEquals(".", game.value("Skjut"));
     game.select("Skjut");
     game.press("Enter");
     game.press("Space");

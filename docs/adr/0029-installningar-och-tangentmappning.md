@@ -12,7 +12,7 @@ Alla tangenter och knappar ska gå att ändra per spelare (FX_R02.05). Två spel
 
 - `SettingsDef`, format 1: styrningen för spelare 1–4 (enhet: tangentbord eller handkontroll 1–4; styrsätt för handkontroll: sväng eller peka; en tangent per handling), volym för allt, effekter, musik och gränssnitt, helskärm, bildsynk, effektnivå, banprognos, automatisk zoom, egen zoomfaktor, delad skärm från början, språk och textstorlek. Läses lika strängt som andra filer, med fält och fil i felet.
 - Förvalen ligger i `assets/data/settings.json`. Spelet sparar spelarens egna i användarens katalog; var bestämmer fönsterprogrammet.
-- Förval: spelare 1 piltangenterna, punkt skjuter, komma är förmåga, M zoomar ut helt, K och L zoomar; spelare 2 W, A, S, D, vänster Shift skjuter, Q förmåga, E zoomar ut helt, 1 och 2 zoomar; spelare 3 och 4 handkontroll 1 och 2 som pekar. Tangenterna namnges som libGDX namnger dem, till exempel `Left` och `L-Shift`.
+- Förval: spelare 1 piltangenterna, punkt (`.`) skjuter, komma (`,`) är förmåga, M zoomar ut helt, K och L zoomar; spelare 2 W, A, S, D, vänster Shift skjuter, Q förmåga, E zoomar ut helt, 1 och 2 zoomar; spelare 3 och 4 handkontroll 1 och 2 som pekar. Tangenterna namnges som libGDX namnger dem, till exempel `Left` och `L-Shift`.
 
 ### Tangentmappningen
 

@@ -248,7 +248,7 @@ class GameViewTest {
       }
       double before = calm.view.half(0);
       assertEquals(before, firing.view.half(0), 1e-9);
-      firing.input.keyDown("Period");
+      firing.input.keyDown(".");
       calm.frames(1);
       firing.frames(1);
       double usual = Math.abs(calm.view.half(0) - before);

@@ -76,7 +76,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
 | FX_R14.07 | Ska | klar | `CameraAndSceneTest.everyExhaustParticleIsDrawnWithTheColourAndStrengthOfItsAge`, `ParticlesTest.exhaustGoesFromWhiteYellowOverRedToGreyAndFadesAway`, `ParticlesTest.aParticleIsGoneWhenItsLifeIsOver`, `FlightLabRenderTest.theExhaustTrailShowsBothFreshAndOldParticles`, `FlightLabRenderTest.aSecondOfThrustLiftsTheShipAndLeavesExhaustDownToThePlanet` | – |
 | FX_R14.09 | Ska | klar | `ControlsAndPanelTest.starsMoveAgainstTheCameraSlowerTheFartherAwayAndAreAlwaysTheSame`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
-| FX_R14.19 | Ska | pågår | `CameraAndSceneTest.theSceneIsDrawnBackToFrontWithTheShipLast`, `CameraAndSceneTest.thePaletteHasEightBaseColours`, `GameViewTest.playersAreToldApartByColourAndByAMarkOnTheShip`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
+| FX_R14.19 | Ska | pågår | `CameraAndSceneTest.theSceneIsDrawnBackToFrontWithTheShipLast`, `CameraAndSceneTest.thePaletteHasEightBaseColours`, `GameViewTest.playersAreToldApartByColourAndByAMarkOnTheShip`, `FlightLabRenderTest.theBackgroundIsDarkWithStars`, `GameRenderTest.aSharedDuelShowsBothPlayersInTheirColoursInOnePane` | – |
 | FX_R16.07 | Ska | pågår | – | `docs/waves/W1/grindrapport.md` |
 | FX_R16.11 | Ska | klar | `ControlsAndPanelTest.thePanelListsEveryTuningValueAndChangesTheSelectedOne`, `ControlsAndPanelTest.aNotchIsFivePercentSoASmallValueCanBeTunedAndNeverReachesZero`, `ControlsAndPanelTest.aValueThatIsZeroCanBeRaisedAndPutBack`, `ControlsAndPanelTest.theReadoutShowsFrameRateStepTimeAndObjectCounts`, `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact`, `FlightLabRenderTest.theLabScreenWithMeasurementsAndPanelMatchesItsReference`, `FlightLabRenderTest.measurementsAndTheTuningPanelAreDrawnOnTopOfTheLab` | – |
 | FX_R18.04 | Ska | klar | `ArchitectureTest.theSimulationIsBuiltOnNothingButJavaAndTheGamesOwnCode`, `ArchitectureTest.ownCodeRuleCatchesThePlantedViolation` | – |
@@ -130,7 +130,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R02.08 | Ska | klar | `DamageTest.aWallIsFreeToTouchSlowlyAndHurtsMoreTheHarderItIsHit`, `DamageTest.aPlanetHurtsLikeAWall` | – |
 | FX_R02.09 | Ska | klar | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly` | – |
 | FX_R02.10 | Ska | pågår | `RespawnTest.aDestroyedShipComesBackAfterTwoSecondsAtItsBaseAndIsProtectedUntilItFires`, `RespawnTest.theProtectionRunsOutAfterTwoSeconds` | – |
-| FX_R02.13 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `DuelSessionTest.whilePausedNoGameTimePassesAndNoneIsSavedUp` | – |
+| FX_R02.13 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `GameRenderTest.thePauseMenuIsDrawnOverTheMatchWithoutTheDisplays`, `DuelSessionTest.whilePausedNoGameTimePassesAndNoneIsSavedUp` | – |
 | FX_R02.14 | Ska | pågår | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld`, `InputMapperTest.aOneOffActionHappensOncePerPressHoweverLongTheKeyIsHeld` | – |
 | FX_R03.01 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt`, `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.theShippedFighterFliesLikeTheShipOfTheShippedTuningValues` | – |
 | FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt` | – |
@@ -152,7 +152,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.09 | Ska | klar | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer` | – |
 | FX_R07.14 | Ska | pågår | `RespawnTest.aTakenStartPointGivesWayToTheNextFreeOneAndWithNoneFreeTheWayIsCleared` | – |
 | FX_R08.11 | Ska | pågår | `GameViewTest.aKeyZoomsAllTheWayOutKeysZoomByHandAndTheAutomaticZoomCanBeOff` | – |
-| FX_R08.12 | Ska | pågår | `GameViewTest.oneCameraFramesEveryoneWhileTheyFitAndEachGetsAPaneWhenTheyDoNot` | – |
+| FX_R08.12 | Ska | pågår | `GameViewTest.oneCameraFramesEveryoneWhileTheyFitAndEachGetsAPaneWhenTheyDoNot`, `GameRenderTest.aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays`, `GameRenderTest.aSharedDuelShowsBothPlayersInTheirColoursInOnePane` | – |
 | FX_R08.16 | Bör | pågår | `GameViewTest.whileAPlayerFiresItsZoomChangesAtMostHalfAsFast` | – |
 | FX_R09.01.01 | Ska | pågår | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw`, `RespawnTest.twoShipsLostInTheSameStepWithTheirLastLivesAreADraw`, `RespawnTest.theFlightLabNeverEnds` | – |
 | FX_R09.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins` | – |
@@ -174,12 +174,12 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R15.10 | Bör | pågår | `AudioTest.everySoundIsAFileMadeFromItsParameterFile` | – |
 | FX_R15.11 | Ska | klar | `AudioTest.everySoundIsAFileMadeFromItsParameterFile` | – |
 | FX_R15.12 | Ska | klar | `AudioTest.theInventoryListsEveryFileTheGameShipsWith` | – |
-| FX_R16.01 | Ska | pågår | `GameViewTest.theHeadsUpDisplayShowsWhatTheShipHasLeftItsSpeedWeaponLivesAndGoal` | – |
-| FX_R16.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd` | – |
-| FX_R16.05 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads` | – |
+| FX_R16.01 | Ska | pågår | `GameViewTest.theHeadsUpDisplayShowsWhatTheShipHasLeftItsSpeedWeaponLivesAndGoal`, `GameRenderTest.aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays` | – |
+| FX_R16.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `GameRenderTest.theMainMenuAndTheDuelSetupMatchTheirReferences` | – |
+| FX_R16.05 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads`, `GameRenderTest.thePauseMenuIsDrawnOverTheMatchWithoutTheDisplays` | – |
 | FX_R16.06 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
 | FX_R16.14 | Bör | pågår | `GameSessionTest.theKeyTesterListsTheKeysHeldTogether`, `InputMapperTest.theKeyTesterSeesEveryKeyHeldAtOnce` | – |
-| FX_R16.15 | Bör | planerad | – | – |
+| FX_R16.15 | Bör | pågår | – | – |
 | FX_R18.02 | Ska | pågår | – | – |
 
 ## W4

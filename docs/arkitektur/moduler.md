@@ -31,8 +31,8 @@ Tre slag av moduler (se `docs/adr/0007`):
 | `kravtool` | nej | Kravspårning; körs av bygget, ingår inte i spelet | – | Register, testsökning, matris, tabeller, kontroll |
 | `lab` | nej | Fysiklabbet: uppställda scener som mäter vad simuleringen gör och jämför med krav och startvärden (`./gradlew labb`); ingår inte i spelet (`docs/adr/0012`) | sim, format | Nio scener: gravitationskurva, passage, slunga, cirkelbana, tunnling, determinism, medföljande banan, fartaksprov, stegtid; rapport, diagram |
 | `archtest` | nej | Arkitekturregler; bara tester | format, sim, ai, session, client-core, testkit; läser klassfilerna från client-gdx och desktop | Tolv regler, var och en med planterade fel som måste rapporteras med namn; två påhittade typer med libGDX-namn så att förbuden mot bibliotekets logg och nätverk kan planteras |
-| `client-gdx` | ja | Tunna adaptrar mot libGDX | client-core (senare editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`; `DrawListPainter` som ritar en ritlista; `TextPainter` och `LabInterface` för text; provscen. Bland testerna: ritprovet och bildjämförelsen |
-| `desktop` | ja | Programmets start | client-gdx | `FlightLab`: fönstret kring `LabSession`; `Keys`: tangenterna |
+| `client-gdx` | ja | Tunna adaptrar mot libGDX | client-core (senare editor-core) | Ritkedjan: `RenderPipeline`, `WorldStage`, `DistortionStage`, `GlowStage`; `DrawListPainter`; text för flyglabbet, menyerna och HUD (`TextPainter`, `LabInterface`, `MenuPainter`, `HudPainter`); skiljelinjer för delad skärm; ljud (`GdxAudio`); handkontroller (`GdxGamepads`). Bland testerna: ritprovet och bildjämförelsen |
+| `desktop` | ja | Programmets start | client-gdx | `Game`: fönstret kring `GameSession`; `LabMode`: flyglabbet i samma fönster; `SettingsFile`: inställningarna i användarens katalog; `Keys`: flyglabbets tangenter |
 
 ## Moduler som kommer
 

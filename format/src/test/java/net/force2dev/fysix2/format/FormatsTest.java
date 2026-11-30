@@ -581,7 +581,7 @@ class FormatsTest {
     String text = Files.readString(ASSETS.resolve("data/settings.json"));
     SettingsDef settings = Formats.readSettings(text(text), "settings.json");
     assertEquals(4, settings.players().size());
-    assertEquals("Period", settings.players().get(0).keys().get("FIRE"));
+    assertEquals(".", settings.players().get(0).keys().get("FIRE"));
     assertEquals("gamepad1", settings.players().get(2).device());
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeSettings(settings, out);

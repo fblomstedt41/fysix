@@ -9,6 +9,7 @@ plugins {
 dependencies {
   implementation(project(":client-gdx"))
   implementation(libs.gdx.backend.lwjgl3)
+  runtimeOnly(libs.gdx.controllers.desktop)
   runtimeOnly(variantOf(libs.gdx.platform) { classifier("natives-desktop") })
 }
 

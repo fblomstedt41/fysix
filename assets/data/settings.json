@@ -8,8 +8,8 @@
       "TURN_RIGHT" : "Right",
       "THRUST" : "Up",
       "RETRO" : "Down",
-      "FIRE" : "Period",
-      "ABILITY" : "Comma",
+      "FIRE" : ".",
+      "ABILITY" : ",",
       "ZOOM_FULL" : "M",
       "ZOOM_IN" : "L",
       "ZOOM_OUT" : "K"

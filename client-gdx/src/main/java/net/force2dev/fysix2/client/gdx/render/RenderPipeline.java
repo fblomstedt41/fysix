@@ -96,7 +96,21 @@ public final class RenderPipeline implements Disposable {
    * @param ui draws the interface
    */
   public void present(int targetWidth, int targetHeight, InterfacePainter ui) {
-    Gdx.gl.glViewport(0, 0, targetWidth, targetHeight);
+    present(0, 0, targetWidth, targetHeight, ui);
+  }
+
+  /**
+   * Like {@link #present(int, int, InterfacePainter)}, but into a part of the bound target: one
+   * pane of a split screen.
+   *
+   * @param x left edge of the part, in pixels
+   * @param y lower edge of the part, in pixels
+   * @param targetWidth width of the part in pixels
+   * @param targetHeight height of the part in pixels
+   * @param ui draws the interface of the part, in the part's own pixels
+   */
+  public void present(int x, int y, int targetWidth, int targetHeight, InterfacePainter ui) {
+    Gdx.gl.glViewport(x, y, targetWidth, targetHeight);
     screenBatch.getProjectionMatrix().setToOrtho2D(0, 0, targetWidth, targetHeight);
     screenBatch.disableBlending();
     screenBatch.begin();

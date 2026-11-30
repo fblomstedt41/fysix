@@ -2124,7 +2124,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R17.01
     text: "Servern ska äga simuleringen. Klienter skickar bara sina reglage och får aldrig bestämma positioner eller träffar."
     prio: Ska

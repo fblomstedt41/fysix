@@ -1,11 +1,12 @@
 import org.gradle.internal.os.OperatingSystem
 
-// Thin libGDX adapters: render stages, shaders and (later) scene2d views, audio and controllers.
+// Thin libGDX adapters: render stages, shaders, the text of menus and HUD, audio and gamepads.
 plugins { id("fysix.gdx-module") }
 
 dependencies {
   api(project(":client-core"))
   api(libs.gdx)
+  api(libs.gdx.controllers.core)
   testImplementation(project(":testkit"))
   testImplementation(libs.gdx.backend.lwjgl3)
   testRuntimeOnly(variantOf(libs.gdx.platform) { classifier("natives-desktop") })

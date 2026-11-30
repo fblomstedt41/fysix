@@ -111,10 +111,31 @@ public final class GameSession {
    *
    * @param width width of the screen in pixels
    * @param height height of the screen in pixels
-   * @return the panes; empty when there is no match
+   * @return the panes; empty when there is no match. While a menu is shown over the match the panes
+   *     have no heads-up display, so that the two do not cover each other
    */
   public List<GamePane> panes(int width, int height) {
-    return flow.match() == null ? List.of() : flow.match().panes(width, height);
+    if (flow.match() == null) {
+      return List.of();
+    }
+    List<GamePane> panes = flow.match().panes(width, height);
+    if (flow.menu() == null) {
+      return panes;
+    }
+    // A menu over the match, the pause or the results, takes the place of the displays.
+    List<GamePane> plain = new java.util.ArrayList<>();
+    for (GamePane pane : panes) {
+      plain.add(
+          new GamePane(
+              pane.x(),
+              pane.y(),
+              pane.width(),
+              pane.height(),
+              pane.scene(),
+              pane.rings(),
+              List.of()));
+    }
+    return plain;
   }
 
   /**

@@ -1,0 +1,104 @@
+package net.force2dev.fysix2.client.gdx;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javax.imageio.ImageIO;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/** The game's screens as the render probe draws them (W3). */
+@Tag("render")
+class GameRenderTest {
+
+  /** As for the lab's screens: text is drawn by the font and may round a few pixels apart. */
+  private static final double MAX_DIFFERING_FRACTION = 0.00005;
+
+  private static BufferedImage rendered(String name) {
+    String dir = System.getProperty("fysix.renderDir");
+    assertTrue(dir != null, "system property fysix.renderDir is not set; run ./gradlew renderTest");
+    Path file = Path.of(dir).resolve(name);
+    assertTrue(Files.exists(file), "the render probe did not write " + file);
+    try {
+      return ImageIO.read(file.toFile());
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  private static int count(BufferedImage image, int x0, int y0, int x1, int y1, Kind kind) {
+    int n = 0;
+    for (int y = y0; y < y1; y++) {
+      for (int x = x0; x < x1; x++) {
+        n += kind.test(image.getRGB(x, y)) ? 1 : 0;
+      }
+    }
+    return n;
+  }
+
+  private interface Kind {
+    boolean test(int argb);
+  }
+
+  private static boolean green(int argb) {
+    int r = (argb >> 16) & 0xFF;
+    int g = (argb >> 8) & 0xFF;
+    int b = argb & 0xFF;
+    return g > 150 && r < g - 60 && b < g - 40;
+  }
+
+  private static boolean yellow(int argb) {
+    int r = (argb >> 16) & 0xFF;
+    int g = (argb >> 8) & 0xFF;
+    int b = argb & 0xFF;
+    return r > 180 && g > 170 && b < r - 40;
+  }
+
+  private static boolean blue(int argb) {
+    int r = (argb >> 16) & 0xFF;
+    int b = argb & 0xFF;
+    return b > 150 && r < b - 60;
+  }
+
+  @Test
+  @Krav("FX_R16.04")
+  void theMainMenuAndTheDuelSetupMatchTheirReferences() {
+    RenderChainTest.assertMatchesReference("game-menu.png", MAX_DIFFERING_FRACTION);
+    RenderChainTest.assertMatchesReference("game-setup.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav({"FX_R08.12", "FX_R16.01"})
+  void aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays() {
+    BufferedImage split = rendered("game-split.png");
+    assertTrue(count(split, 638, 0, 642, 720, GameRenderTest::blue) > 700, "the divider");
+    assertTrue(count(split, 0, 0, 300, 110, GameRenderTest::green) > 300, "player 1's display");
+    assertTrue(count(split, 640, 0, 940, 110, GameRenderTest::yellow) > 300, "player 2's display");
+    RenderChainTest.assertMatchesReference("game-split.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav({"FX_R16.05", "FX_R02.13"})
+  void thePauseMenuIsDrawnOverTheMatchWithoutTheDisplays() {
+    BufferedImage pause = rendered("game-pause.png");
+    assertTrue(
+        count(pause, 0, 0, 300, 110, GameRenderTest::green) < 20, "no display under the menu");
+    RenderChainTest.assertMatchesReference("game-pause.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav({"FX_R08.12", "FX_R14.19"})
+  void aSharedDuelShowsBothPlayersInTheirColoursInOnePane() {
+    BufferedImage shared = rendered("game-shared.png");
+    assertTrue(count(shared, 638, 0, 642, 720, GameRenderTest::blue) < 300, "no divider");
+    assertTrue(count(shared, 0, 0, 300, 110, GameRenderTest::green) > 300, "player 1's display");
+    assertTrue(
+        count(shared, 980, 0, 1280, 110, GameRenderTest::yellow) > 300, "player 2's display");
+    RenderChainTest.assertMatchesReference("game-shared.png", MAX_DIFFERING_FRACTION);
+  }
+}

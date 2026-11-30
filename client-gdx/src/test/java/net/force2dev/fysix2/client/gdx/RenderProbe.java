@@ -22,16 +22,24 @@ import java.util.Locale;
 import java.util.zip.Deflater;
 import net.force2dev.fysix2.client.gdx.render.DistortionStage;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
+import net.force2dev.fysix2.client.gdx.render.HudPainter;
 import net.force2dev.fysix2.client.gdx.render.LabInterface;
+import net.force2dev.fysix2.client.gdx.render.MenuPainter;
+import net.force2dev.fysix2.client.gdx.render.PaneDividers;
 import net.force2dev.fysix2.client.gdx.render.ProbeScene;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.RenderStage;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.client.gdx.render.WorldStage;
+import net.force2dev.fysix2.clientcore.api.AudioPort;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
+import net.force2dev.fysix2.clientcore.api.GamePane;
+import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.LabSession;
+import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Ring;
+import net.force2dev.fysix2.format.api.Formats;
 
 /**
  * Renders fixed scenes through the real pipeline in a hidden window and writes them as PNG files,
@@ -107,6 +115,7 @@ public final class RenderProbe extends ApplicationAdapter {
       Files.createDirectories(outputDir);
       renderImages();
       renderFlightLab();
+      renderGame();
       measureFullChain();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -362,6 +371,121 @@ public final class RenderProbe extends ApplicationAdapter {
     } finally {
       text.dispose();
       pipeline.dispose();
+    }
+  }
+
+  /** Reads the game's files from the assets directory, as the program does. */
+  @SuppressWarnings("ReturnsNullCollection") // LabSession.Assets: null means no such file.
+  private static byte[] asset(String path) {
+    com.badlogic.gdx.files.FileHandle file = Gdx.files.internal(path);
+    return file.exists() ? file.readBytes() : null;
+  }
+
+  private static GameSession openGame() {
+    return GameSession.open(
+        RenderProbe::asset,
+        new GameSession.Environment(System.getLogger("probe"), settings -> {}, AudioPort.SILENT),
+        Formats.readSettings(
+            new java.io.ByteArrayInputStream(asset("data/settings.json")), "data/settings.json"));
+  }
+
+  private static void press(GameSession game, String key) {
+    game.input().keyDown(key);
+    game.frame(1.0 / 60);
+    game.input().keyUp(key);
+    game.frame(1.0 / 60);
+  }
+
+  private static void select(GameSession game, String label) {
+    for (int i = 0; i < 40; i++) {
+      MenuScreen menu = game.menu();
+      if (menu.rows().get(menu.selected()).label().equals(label)) {
+        return;
+      }
+      press(game, "Down");
+    }
+    throw new IllegalStateException("no row " + label);
+  }
+
+  /** The game's screens: the main menu, the duel setup, a split duel, the pause, a shared duel. */
+  private void renderGame() {
+    GameSession game = openGame();
+    game.frame(1.0 / 60);
+    renderGameScreen(game, 1280, 720, "game-menu.png");
+    press(game, "Enter");
+    renderGameScreen(game, 1280, 720, "game-setup.png");
+    select(game, "Starta");
+    press(game, "Enter");
+    for (int f = 0; f < 90; f++) {
+      game.frame(1.0 / 60);
+    }
+    renderGameScreen(game, 1280, 720, "game-split.png");
+    press(game, "Escape");
+    renderGameScreen(game, 1280, 720, "game-pause.png");
+
+    GameSession cave = openGame();
+    press(cave, "Enter");
+    select(cave, "Bana");
+    press(cave, "Right");
+    select(cave, "Starta");
+    press(cave, "Enter");
+    for (int f = 0; f < 90; f++) {
+      cave.frame(1.0 / 60);
+    }
+    renderGameScreen(cave, 1280, 720, "game-shared.png");
+  }
+
+  private void renderGameScreen(GameSession game, int width, int height, String file) {
+    DrawListPainter painter = new DrawListPainter();
+    TextPainter text = new TextPainter();
+    FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
+    PaneDividers dividers = new PaneDividers();
+    List<RenderPipeline> pipelines = new java.util.ArrayList<>();
+    try {
+      screen.begin();
+      Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+      screen.end();
+      if (game.matchVisible()) {
+        List<GamePane> panes = game.panes(width, height);
+        for (GamePane pane : panes) {
+          RenderPipeline pipeline = RenderPipeline.standard(pane.width(), pane.height(), painter);
+          pipelines.add(pipeline);
+          painter.show(pane.scene());
+          pipeline.render(new FrameContext(pane.width(), pane.height(), pane.rings()));
+          screen.begin();
+          pipeline.present(
+              pane.x(),
+              pane.y(),
+              pane.width(),
+              pane.height(),
+              (w, h) -> HudPainter.paint(text, w, h, pane.hud(), 1.0));
+          screen.end();
+        }
+        screen.begin();
+        dividers.paint(width, height, panes);
+        screen.end();
+      }
+      screen.begin();
+      Gdx.gl.glViewport(0, 0, width, height);
+      MenuScreen menu = game.menu();
+      if (menu != null) {
+        MenuPainter.paint(text, width, height, menu, 1.0);
+      }
+      Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
+      screen.end();
+      ByteBuffer bytes = pixels.getPixels();
+      for (int i = 3; i < bytes.limit(); i += 4) {
+        bytes.put(i, (byte) 0xFF);
+      }
+      write(file, pixels);
+    } finally {
+      for (RenderPipeline pipeline : pipelines) {
+        pipeline.dispose();
+      }
+      screen.dispose();
+      dividers.dispose();
+      text.dispose();
     }
   }
 

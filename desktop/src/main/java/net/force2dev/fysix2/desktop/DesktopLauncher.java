@@ -31,6 +31,9 @@ public final class DesktopLauncher {
     config.setWindowedMode(1280, 720);
     config.setHdpiMode(HdpiMode.Pixels);
     config.useVsync(true);
+    // More sources than the 32 voices the game uses, so that libGDX never refuses a sound first
+    // (docs/adr/0032).
+    config.setAudioConfig(48, 512, 9);
     try {
       // The Gradle task `run` says where flights are saved; started any other way, none are.
       String flightDir = System.getProperty("fysix.flightDir");
@@ -44,7 +47,7 @@ public final class DesktopLauncher {
                     LOG)
                 ::save;
       }
-      new Lwjgl3Application(new FlightLab(flights), config);
+      new Lwjgl3Application(new Game(flights), config);
     } catch (RuntimeException e) {
       // Before the window is up this is most often a display that is asleep, or no desktop
       // session; later it is an error in the program. The log holds the details either way.

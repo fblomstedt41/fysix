@@ -38,7 +38,8 @@ public final class GameFlow {
   /** The actions in the order the controls menu lists them. */
   private static final List<Action> ACTIONS = List.of(Action.values());
 
-  private static final String HELP = "↑↓ väljer   ←→ ändrar   Enter väljer   Esc tillbaka";
+  private static final String HELP =
+      "Upp och ned väljer rad   vänster och höger ändrar   Enter väljer   Esc tillbaka";
 
   private final GameData data;
   private final String failure;

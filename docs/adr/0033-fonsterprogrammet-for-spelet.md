@@ -1,0 +1,18 @@
+# 0033 Fönsterprogrammet för spelet
+
+**Status:** gäller. 2026-11-30. Våg W3.
+
+## Sammanhang
+
+Till och med W2 startade programmet flyglabbet. W3 gör spelet till det som startar: menyer, duell, ljud, handkontroller och inställningar som sparas. Planen sade att menyer och HUD skulle byggas med scene2d i `client-gdx`.
+
+## Beslut
+
+- **Programmet startar spelet** (`Game`). Flyglabbet är ett läge som nås från huvudmenyn; Esc i labbet går tillbaka till menyn, F växlar helskärm som förut.
+- **Menyer och HUD ritas som text** (`MenuPainter`, `HudPainter`) med samma typsnitt som flyglabbet, inte med scene2d. Allt menyerna avgör finns redan som tillstånd i `client-core`, och det som återstår är att placera rader. scene2d och VisUI kommer med editorn i W5, där det behövs fält, listor och fönster. Det är en avvikelse från planen och läggs fram vid grinden.
+- **Delad skärm:** varje ruta ritas genom en egen ritkedja i sin storlek och läggs på sin plats i fönstret; en blå linje skiljer rutorna. Medan en meny visas över matchen ritas ingen HUD, så att de inte täcker varandra.
+- **Ljud:** `GdxAudio` laddar alla ljudfiler när spelet startar och spelar dem genom libGDX. Programmet ställer in 48 ljudkällor.
+- **Handkontroller** (gdx-controllers 2.2.4): vänster spak styr, höger avtryckare är gas utan steg (axel 5 i SDL:s ordning för en standardkontroll, eller R2 som knapp), A skjuter och väljer, B är förmågan, Y zoomar ut helt, Start och Back går tillbaka och pausar. **Inte prövat med en riktig handkontroll**; det är W3:s tekniska prov och görs av en människa.
+- **Inställningarna** sparas i `~/.fysix2/settings.json` när spelaren lämnar inställningsmenyn. Saknas filen eller går den inte att läsa börjar spelet med förvalen och säger varför i loggen. Helskärm och bildsynk ändras direkt när inställningen ändras.
+- **Tangenter** namnges som libGDX namnger dem; punkt och komma heter `.` och `,`.
+- **Ritprovet** ritar fem av spelets skärmar ur de medföljande filerna: huvudmenyn, uppställningen, en delad duell, pausen och en duell i en ruta. De jämförs med referensbilder som `bildgranskare` godkänner.
