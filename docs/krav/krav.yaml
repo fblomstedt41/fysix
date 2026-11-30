@@ -28,7 +28,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: klar
+    status: pågår
   - id: FX_R01.05
     text: "Banor ska kunna byggas i en inbyggd editor utan programmering."
     prio: Ska
@@ -2003,7 +2003,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R15.08
     text: "Minst 32 ljud ska kunna spelas samtidigt. När alla röster är upptagna ska det minst viktiga ljudet ge plats för ett viktigare, enligt en angiven förtursordning. Ljudresurser ska återanvändas och frigöras; ljud får inte laddas eller skapas i spelslingan."
     prio: Ska
@@ -2027,13 +2027,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R15.12
     text: "Projektet ska ha en förteckning över allt ljud-, bild- och textmaterial med källa och licens."
     prio: Ska
     vag: W3
     ursprung: Granskning
-    status: klar
+    status: pågår
   - id: FX_R16.01
     text: "HUD ska visa skrov, sköld, energi, bränsle, fart, valt vapen med ammunition, liv eller poäng och aktuellt mål."
     prio: Ska

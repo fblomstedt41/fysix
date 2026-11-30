@@ -92,7 +92,8 @@ class SoakTest {
         List.of(limited(BotWorlds.modern()), limited(DuelLevelsTest.classic()));
     Map<String, int[]> perKind = new LinkedHashMap<>();
     Map<String, Integer> causes = new LinkedHashMap<>();
-    int[] winsBySlot = new int[4];
+    int[][] winsBySlot = new int[5][4];
+    StringBuilder perMatch = new StringBuilder();
     int decided = 0;
     int draws = 0;
     int timedOut = 0;
@@ -149,10 +150,13 @@ class SoakTest {
       timedOut += timeUp ? 1 : 0;
       if (winner >= 0) {
         decided++;
-        winsBySlot[winner]++;
+        winsBySlot[players][winner]++;
       } else {
         draws++;
       }
+      int shotDown = 0;
+      int rammed = 0;
+      int own = 0;
       String kind = level.name() + " / " + rules.name() + " / " + players;
       int[] row = perKind.computeIfAbsent(kind, k -> new int[4]);
       row[0]++;
@@ -161,13 +165,34 @@ class SoakTest {
       row[3] += (int) sim.tick();
       for (SimEvent event : events) {
         if (event instanceof SimEvent.Destroyed destroyed) {
-          String cause =
-              destroyed.by() >= 0 && destroyed.by() != destroyed.slot()
-                  ? "nedskjuten eller nedkörd av annan"
-                  : destroyed.cause().name().toLowerCase(Locale.ROOT) + " (egen)";
+          String cause;
+          if (destroyed.by() >= 0 && destroyed.by() != destroyed.slot()) {
+            boolean ram = destroyed.cause() == SimEvent.DamageCause.SHIP;
+            cause = ram ? "nedkörd av annan (krock)" : "nedskjuten av annan";
+            shotDown += ram ? 0 : 1;
+            rammed += ram ? 1 : 0;
+          } else {
+            cause = destroyed.cause().name().toLowerCase(Locale.ROOT) + " (egen)";
+            own++;
+          }
           causes.merge(cause, 1, Integer::sum);
         }
       }
+      perMatch.append(
+          String.format(
+              Locale.ROOT,
+              "{\"match\":%d,\"level\":\"%s\",\"rules\":\"%s\",\"players\":%d,\"steps\":%d,"
+                  + "\"winner\":%d,\"timeUp\":%b,\"shotDown\":%d,\"rammed\":%d,\"own\":%d}%n",
+              n,
+              level.name(),
+              rules.id(),
+              players,
+              sim.tick(),
+              winner,
+              timeUp,
+              shotDown,
+              rammed,
+              own));
     }
     StringBuilder report = new StringBuilder();
     report.append("# Långkörning av botmatcher\n\n");
@@ -198,10 +223,15 @@ class SoakTest {
               row[2],
               row[3] / 120.0 / row[0]));
     }
-    report.append("\nVinster per startplats: ");
-    for (int i = 0; i < winsBySlot.length; i++) {
-      report.append(i == 0 ? "" : ", ").append(i).append(": ").append(winsBySlot[i]);
+    report.append("\nVinster per startplats, efter antal spelare:\n\n");
+    for (int players = 2; players <= 4; players++) {
+      report.append("- ").append(players).append(" spelare: ");
+      for (int i = 0; i < players; i++) {
+        report.append(i == 0 ? "" : ", ").append(i).append(": ").append(winsBySlot[players][i]);
+      }
+      report.append('\n');
     }
+    report.append("\nEn rad per match står i matcher.jsonl bredvid rapporten.\n");
     report.append("\n\nFörstörda skepp efter orsak:\n\n");
     for (Map.Entry<String, Integer> entry : causes.entrySet()) {
       report.append("- ").append(entry.getKey()).append(": ").append(entry.getValue()).append('\n');
@@ -216,6 +246,8 @@ class SoakTest {
     Path out = Path.of(System.getProperty("fysix.soak.report", "build/soak/rapport.md"));
     Files.createDirectories(out.getParent());
     Files.writeString(out, report.toString(), StandardCharsets.UTF_8);
+    Files.writeString(
+        out.resolveSibling("matcher.jsonl"), perMatch.toString(), StandardCharsets.UTF_8);
     assertEquals(List.of(), problems);
     assertEquals(MATCHES, decided + draws);
     assertTrue(steps > 0);

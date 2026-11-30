@@ -92,6 +92,12 @@ final class Game extends ApplicationAdapter {
   public void resize(int newWidth, int newHeight) {
     width = newWidth;
     height = newHeight;
+    // The pipelines are made for the pane sizes of the old window; free them, so that resizing
+    // does not leave framebuffers behind on the graphics card.
+    for (RenderPipeline pipeline : pipelines.values()) {
+      pipeline.dispose();
+    }
+    pipelines.clear();
     if (lab != null) {
       lab.resize(width, height);
     }
@@ -150,7 +156,7 @@ final class Game extends ApplicationAdapter {
     }
   }
 
-  /** One pipeline per pane size, made once and kept. */
+  /** One pipeline per pane size, made once and kept until the window changes size. */
   private RenderPipeline pipeline(int paneWidth, int paneHeight) {
     return pipelines.computeIfAbsent(
         paneWidth + "x" + paneHeight,

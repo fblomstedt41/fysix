@@ -15,6 +15,9 @@ import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SoundDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.Simulations;
 
 /** The game's data files, read and checked once at start. */
 public final class GameData {
@@ -44,6 +47,24 @@ public final class GameData {
     }
     for (String path : DUEL_LEVELS) {
       levels.add(Formats.readLevel(bytes(read, path), path));
+    }
+    // Every level must be playable by four fighters under every rule set, with the weapons the
+    // game has: a ship class with a weapon that is not there, or a start point the fighter does not
+    // fit, is found here and not when a duel starts.
+    for (int l = 0; l < levels.size(); l++) {
+      for (RuleSet set : rules) {
+        List<Pilot> pilots = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+          pilots.add(new Pilot(fighter, i, set.lives()));
+        }
+        List<String> problems =
+            Simulations.check(
+                new MatchSetup(levels.get(l), tuning, set, List.of(cannon), pilots, 0L));
+        if (!problems.isEmpty()) {
+          throw new FormatException(
+              DUEL_LEVELS.get(l), "cannot be played under " + set.name() + ": " + problems);
+        }
+      }
     }
     for (Sound sound : Sound.values()) {
       String path = "sounds/" + sound.id() + ".json";

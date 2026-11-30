@@ -27,7 +27,7 @@ Mål: det första färdiga lilla spelet. Två till fyra vid samma dator, eller e
 
 59 krav. Aktuell status och tester står i `docs/krav/matris.md`, avsnitt W3. Därtill har W3 gjort tre krav från andra vågor klara eller nästan: FX_R02.08 (W3, väggskada), FX_R02.09 (dödliga väggar) och FX_R05.12 (krockar mellan skepp).
 
-**Klara (42).** Varje klart krav åberopas av ett test som visar hela kravet.
+**Klara.** Vid granskningen bedömde `kravrevisor` 15 av de 42 då klara kraven som bara delvis visade, och planterade fel som testerna inte såg (`krav.md`). Efter granskningen har varje sådant krav antingen fått ett test för den saknade delen, prövat mot det planterade felet, eller satts tillbaka till pågår med resten i tabellen nedan. Aktuellt antal står i matrisen.
 
 **Större än vågen (17).** Den del som hör till W3 är byggd; resten kommer i den våg som anges.
 
@@ -49,6 +49,10 @@ Mål: det första färdiga lilla spelet. Två till fyra vid samma dator, eller e
 | FX_R16.04 | Huvudmeny, läge, bana, utrustning, paus, resultat | Val av skepp (en klass finns) | W8 |
 | FX_R16.06 | Fönster eller helskärm, bildsynk, effekter, ljud, styrning, flyghjälp, textstorlek | Upplösning i fönster; språk (bara svenska) | W5, W9 |
 | FX_R16.15 | Textstorleken ställs in och används när menyer och HUD ritas | Ingen bild prövar en annan storlek | W3 (människa) |
+| FX_R01.04 | Två spelare på ett tangentbord och fyra med handkontroller, i logiken; en duell för två till fyra | Det tekniska provet: vilka tangenter två spelare kan hålla samtidigt på den här datorn | W3 (människa) |
+| FX_R15.07 | Volym för allt, effekter, musik och gränssnitt; allt, effekter och gränssnitt är prövade | Musiken finns inte | W9 |
+| FX_R15.11 | Ljudeffekterna skapas ur parameterfiler | Musiken | W9 |
+| FX_R15.12 | Förteckningen över material, prövad mot filerna under `assets/` | Typsnittets licens är inte kontrollerad mot libGDX:s källa | W3 |
 | FX_R18.02 | Bild, ljud, tangenter, handkontroller och fönster går genom libGDX i fönsterprogrammet | Inget test visar att inget annat används; `arkitekturvakt` bedömer | W3 (granskning) |
 
 ## Preciseringar som läggs fram för beställaren
@@ -59,6 +63,11 @@ Mål: det första färdiga lilla spelet. Två till fyra vid samma dator, eller e
 - **Bromsen tar inget bränsle**; kravet säger inte att den ska.
 - **Utan automatisk zoom** är skalan fast, 600 e från mitten till överkanten (`docs/adr/0031`).
 - **Spelarnas färger** är fyra av de åtta grundfärgerna, och varje skepp bär ett märke (`docs/adr/0031`).
+- **Ammunitionskostnaden måste vara 0** tills ett skepp kan bära ammunition (`docs/adr/0021`).
+- **Vapenfästena** är en lista över vapen; det första är huvudvapnet (`docs/adr/0021`).
+- **I HUD** kommer vapnets namn ur datan; målet är fast text för Duell ("sista skepp kvar").
+- **Flygtid** räknas som tid i spel och inte landad; **bränsle** som det som tagits ur tanken (`docs/adr/0026`).
+- **Musik** finns inte än; den kommer i W9.
 
 ## Det som bara en människa kan avgöra
 

@@ -29,10 +29,10 @@ public final class AudioDirector {
   /** Contact slower than this is not heard. */
   private static final double QUIET_CONTACT = 20;
 
-  /** Below this share of the class's hull or fuel the warning sounds. */
-  private static final double WARN_HULL = 0.3;
+  /** Below this many hull points, and this much fuel, the warnings sound. */
+  private static final double WARN_HULL = 30;
 
-  private static final double WARN_FUEL = 0.2;
+  private static final double WARN_FUEL = 20;
 
   /**
    * Where a camera is, and how far it sees to the side.
@@ -156,8 +156,8 @@ public final class AudioDirector {
         continue;
       }
       ShipState ship = view.ship(slot);
-      boolean lowHull = status.hull() < WARN_HULL * 100;
-      boolean lowFuel = status.fuel() < WARN_FUEL * 100;
+      boolean lowHull = status.hull() < WARN_HULL;
+      boolean lowFuel = status.fuel() < WARN_FUEL;
       if (lowHull && !warnedHull[slot]) {
         at(Sound.LOW_HULL, ship.x(), ship.y(), listeners);
       }
@@ -308,6 +308,9 @@ public final class AudioDirector {
                 def.priority(),
                 def.loop() ? Double.MAX_VALUE : clock + def.duration(),
                 engineOf));
+      } else {
+        // libGDX says a sound could not be started by giving no voice, not by throwing.
+        failed(sound, null);
       }
     } catch (RuntimeException e) {
       failed(sound, e);
@@ -323,10 +326,20 @@ public final class AudioDirector {
     }
   }
 
-  /** A failure is logged, once per sound, and the game goes on (FX_R15.09). */
+  /**
+   * A failure is logged, once per sound, and the game goes on (FX_R15.09).
+   *
+   * @param e what was thrown, or null when the sound system refused the sound without throwing
+   */
   private void failed(Sound sound, RuntimeException e) {
     if (failed.add(sound)) {
-      logger.log(System.Logger.Level.ERROR, "ljud: " + sound.id() + " gick inte att spela", e);
+      if (e == null) {
+        logger.log(
+            System.Logger.Level.ERROR,
+            "ljud: " + sound.id() + " gick inte att spela: ljudsystemet gav ingen röst");
+      } else {
+        logger.log(System.Logger.Level.ERROR, "ljud: " + sound.id() + " gick inte att spela", e);
+      }
     }
   }
 

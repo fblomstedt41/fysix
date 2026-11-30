@@ -30,12 +30,20 @@ class GameSessionTest {
     final GameSession session;
 
     Game(String missing) {
+      this(
+          java.util.Map.of(missing, new byte[0]),
+          InputMapperTest.shipped(),
+          System.getLogger("test"));
+    }
+
+    /** A game whose files are the shipped ones, but for those replaced; an empty one is missing. */
+    Game(java.util.Map<String, byte[]> replaced, SettingsDef settings, System.Logger logger) {
       Path assets = Path.of(System.getProperty("fysix.assets"));
       session =
           GameSession.open(
               path -> {
-                if (path.equals(missing)) {
-                  return null;
+                if (replaced.containsKey(path)) {
+                  return replaced.get(path).length == 0 ? null : replaced.get(path);
                 }
                 try {
                   return Files.readAllBytes(assets.resolve(path));
@@ -43,8 +51,8 @@ class GameSessionTest {
                   return null;
                 }
               },
-              new GameSession.Environment(System.getLogger("test"), saved::add, AudioPort.SILENT),
-              InputMapperTest.shipped());
+              new GameSession.Environment(logger, saved::add, AudioPort.SILENT),
+              settings);
     }
 
     Game() {
@@ -315,5 +323,73 @@ class GameSessionTest {
     }
     game.press("Enter");
     assertEquals("Fysix 2", game.menu().title(), "and take keys after a moment");
+  }
+
+  @Test
+  @Krav("FX_R09.04")
+  void theLivesSetPerPlayerAreTheLivesInTheMatch() {
+    Game game = new Game();
+    duelAgainstTheBot(game, "en match");
+    assertEquals(1, game.session.view().status(0).lives(), "player 1 was given one life");
+    assertEquals(3, game.session.view().status(1).lives());
+  }
+
+  @Test
+  @Krav({"FX_R09.15", "FX_R09.10"})
+  void theRuleSetsGameSpeedIsTheMatchsSpeed() throws IOException {
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    String modern = Files.readString(assets.resolve("data/rules/modern.json"));
+    assertTrue(modern.contains("\"gameSpeed\" : 1,"));
+    byte[] slow =
+        modern
+            .replace("\"gameSpeed\" : 1,", "\"gameSpeed\" : 0.5,")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    Game game =
+        new Game(
+            java.util.Map.of("data/rules/modern.json", slow),
+            InputMapperTest.shipped(),
+            System.getLogger("t"));
+    game.press("Enter");
+    game.select("Starta");
+    game.press("Enter");
+    long start = game.session.view().tick();
+    for (int f = 0; f < 120; f++) {
+      game.session.frame(FRAME);
+    }
+    assertEquals(
+        120, game.session.view().tick() - start, "two seconds at half speed: one second of steps");
+  }
+
+  @Test
+  @Krav({"FX_R07.10", "FX_R19.05"})
+  void aShipClassWithAWeaponTheGameHasNotIsFoundWhenTheGameOpens() throws IOException {
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    byte[] laser =
+        Files.readString(assets.resolve("data/ships/fighter.json"))
+            .replace("\"cannon\"", "\"laser\"")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    Game game =
+        new Game(
+            java.util.Map.of("data/ships/fighter.json", laser),
+            InputMapperTest.shipped(),
+            System.getLogger("t"));
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    assertTrue(game.menu().lines().get(0).contains("laser"), game.menu().lines().toString());
+  }
+
+  @Test
+  @Krav({"FX_R16.06", "FX_R19.05"})
+  void settingsThatNameAnActionTheGameHasNotStillOpenTheGame() {
+    SettingsDef s = InputMapperTest.shipped();
+    java.util.Map<String, String> keys = new java.util.LinkedHashMap<>(s.players().get(0).keys());
+    keys.put("JUMP", "J");
+    SettingsDef odd =
+        InputMapperTest.with(s, 0, new SettingsDef.PlayerControlsDef("keyboard", "turn", keys));
+    AudioTest.Log log = new AudioTest.Log();
+    Game game = new Game(java.util.Map.of(), odd, log);
+    assertEquals("Fysix 2", game.menu().title());
+    assertTrue(log.lines.stream().anyMatch(line -> line.contains("JUMP")), log.lines.toString());
+    assertEquals(
+        ".", game.session.input().keyFor(0, net.force2dev.fysix2.clientcore.api.Action.FIRE));
   }
 }

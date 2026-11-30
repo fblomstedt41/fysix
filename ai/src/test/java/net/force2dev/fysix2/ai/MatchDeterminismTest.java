@@ -1,0 +1,60 @@
+package net.force2dev.fysix2.ai;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+import java.io.IOException;
+import java.util.List;
+import net.force2dev.fysix2.ai.api.Bot;
+import net.force2dev.fysix2.ai.api.Bots;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** A duel between two bots always ends in the same state (W3). */
+class MatchDeterminismTest {
+
+  /**
+   * The state after a minute of a duel between two simple bots on Månringen under Modern, as
+   * computed when this test was written (macOS on Apple M1, Java 21). Any platform, and any later
+   * change that is not meant to alter the game, must give the same value.
+   */
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x80c01b845523e324L;
+
+  private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
+    Simulation sim =
+        Simulations.create(
+            DuelLevelsTest.setup(
+                level, classic ? DuelLevelsTest.classic() : BotWorlds.modern(), 2));
+    Bot a = Bots.simple(600);
+    Bot b = Bots.simple(600);
+    for (int t = 0; t < steps; t++) {
+      List<PlayerInput> inputs = List.of(a.decide(sim.view(), 0), b.decide(sim.view(), 1));
+      sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});
+    }
+    return sim.stateHash();
+  }
+
+  @Test
+  @Krav({"FX_R04.03", "FX_R12.01"})
+  void aMinuteOfABotDuelEndsInTheRecordedState() throws IOException {
+    LevelDef level = DuelLevelsTest.level("levels/manringen.json");
+    long sum = duel(level, false, 120 * 60);
+    assertEquals(
+        REFERENCE_AFTER_ONE_MINUTE,
+        sum,
+        "if the game was changed on purpose, record the new value: " + Long.toHexString(sum));
+    assertEquals(sum, duel(level, false, 120 * 60), "and again");
+  }
+
+  @Test
+  @Krav("FX_R09.10")
+  void theRuleSetIsPartOfTheStateFromTheStart() throws IOException {
+    LevelDef level = DuelLevelsTest.level("levels/grottan.json");
+    assertNotEquals(duel(level, false, 0), duel(level, true, 0));
+  }
+}

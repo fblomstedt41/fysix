@@ -415,4 +415,64 @@ class CannonTest {
         List.of(), only(TestWorlds.runAll(lab, 120, List.of(FIRE, FIRE)), SimEvent.Fired.class));
     assertEquals(new ShipStatus(0, 0, 0, 0, false, 1, 0, 0, 0, false, false), lab.view().status(1));
   }
+
+  @Test
+  @Krav("FX_R06.03")
+  void theLimitOfShotsInTheAirIsForEachShipOnItsOwn() {
+    Simulation sim = duel(50_000);
+    TestWorlds.runAll(sim, 120 * 3 - 10, List.of(FIRE, FIRE));
+    int[] live = new int[2];
+    for (int i = 0; i < sim.view().shotCount(); i++) {
+      live[sim.view().shot(i).owner()]++;
+    }
+    assertEquals(12, live[0]);
+    assertEquals(12, live[1], "the second ship has twelve of its own");
+  }
+
+  @Test
+  @Krav("FX_R06.09")
+  void hitsAndTheShipDestroyedAreBookedOnTheSecondPlayerWhenItShoots() {
+    Simulation sim = duel(300);
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 6 && !sim.view().status(0).destroyed(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(IDLE, FIRE)));
+    }
+    assertTrue(only(events, SimEvent.Fired.class).stream().allMatch(f -> f.slot() == 1));
+    List<SimEvent.Damaged> hits = only(events, SimEvent.Damaged.class);
+    assertTrue(!hits.isEmpty());
+    assertTrue(hits.stream().allMatch(h -> h.slot() == 0 && h.by() == 1), hits.toString());
+    SimEvent.Destroyed destroyed = only(events, SimEvent.Destroyed.class).get(0);
+    assertEquals(0, destroyed.slot());
+    assertEquals(1, destroyed.by());
+  }
+
+  @Test
+  @Krav("FX_R09.10")
+  void theRuleSetsDamageFactorScalesTheDamage() {
+    RuleSet m = TestWorlds.modern();
+    RuleSet hard =
+        new RuleSet(
+            m.formatVersion(),
+            "hard",
+            "Hard",
+            List.of(),
+            3,
+            0,
+            true,
+            2,
+            1,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            1,
+            true,
+            false);
+    Simulation sim = Simulations.create(setup(range(300), hard, TestWorlds.cannon()));
+    List<SimEvent> events = new ArrayList<>(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+    events.addAll(TestWorlds.runAll(sim, 70, List.of(IDLE, IDLE)));
+    assertEquals(2 * 14.5, only(events, SimEvent.Damaged.class).get(0).shieldLoss(), 1e-6);
+  }
 }

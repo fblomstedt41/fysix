@@ -41,12 +41,16 @@ class AudioTest {
     final List<Call> calls = new ArrayList<>();
     final Set<Long> playing = new HashSet<>();
     Sound broken;
+    Sound refused;
     long next;
 
     @Override
     public long play(Sound sound, float volume, float pitch, float pan, boolean loop) {
       if (sound == broken) {
         throw new IllegalStateException("no source for " + sound);
+      }
+      if (sound == refused) {
+        return -1;
       }
       long voice = next++;
       playing.add(voice);
@@ -378,5 +382,46 @@ class AudioTest {
       }
     }
     assertEquals(List.of(), missing, "files missing in docs/material.md");
+  }
+
+  @Test
+  @Krav("FX_R15.07")
+  void theVolumeOfEverythingScalesEverySound() {
+    Recorder full = new Recorder();
+    Recorder half = new Recorder();
+    SettingsDef s = InputMapperTest.shipped();
+    SettingsDef halfAll =
+        new SettingsDef(
+            s.formatVersion(),
+            s.players(),
+            0.5,
+            1.0,
+            s.volumeMusic(),
+            1.0,
+            s.fullscreen(),
+            s.vsync(),
+            s.effects(),
+            s.predictedPath(),
+            s.autoZoom(),
+            s.zoom(),
+            s.splitScreen(),
+            s.language(),
+            s.textScale());
+    new AudioDirector(full, sounds(), volumes(1, 1), System.getLogger("t")).ui(Sound.MENU_MOVE);
+    new AudioDirector(half, sounds(), halfAll, System.getLogger("t")).ui(Sound.MENU_MOVE);
+    assertEquals(full.calls.get(0).volume() / 2, half.calls.get(0).volume(), 1e-6);
+  }
+
+  @Test
+  @Krav("FX_R15.09")
+  void aSoundTheSystemRefusesWithoutThrowingIsLoggedToo() {
+    Recorder port = new Recorder();
+    port.refused = Sound.MENU_MOVE;
+    Log log = new Log();
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), log);
+    audio.ui(Sound.MENU_MOVE);
+    audio.ui(Sound.MENU_MOVE);
+    assertEquals(1, log.lines.size(), log.lines.toString());
+    assertTrue(log.lines.get(0).contains("menu-move"), log.lines.get(0));
   }
 }

@@ -2,7 +2,9 @@ package net.force2dev.fysix2.clientcore.api;
 
 /**
  * The eight base colours of the game's line graphics (FX_R14.19). Everything drawn uses one of
- * these, varied only in strength.
+ * these, varied only in strength. Besides what each is named for, four of them are the colours of
+ * players 1 to 4 in a duel: {@link #SHIP}, {@link #FLAME}, {@link #LIGHT} and {@link #EMBER}
+ * (docs/adr/0031). There are never more than eight.
  */
 public enum Palette {
   /** Empty space. */

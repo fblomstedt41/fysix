@@ -68,13 +68,44 @@ public final class InputMapper {
     for (int p = 0; p < PLAYERS; p++) {
       Map<Action, String> map = new EnumMap<>(Action.class);
       for (Map.Entry<String, String> entry : players.get(p).keys().entrySet()) {
-        map.put(Action.valueOf(entry.getKey()), entry.getValue());
+        Action action = action(entry.getKey());
+        if (action != null) {
+          map.put(action, entry.getValue());
+        }
       }
       keys.add(map);
       held.add(EnumSet.noneOf(Action.class));
       pressed.add(EnumSet.noneOf(Action.class));
       pads[p] = GamepadState.IDLE;
     }
+  }
+
+  private static Action action(String name) {
+    for (Action action : Action.values()) {
+      if (action.name().equals(name)) {
+        return action;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Lists the names in the settings that are no action of the game, for example from a newer or
+   * edited file. They are left out; the rest of the settings still hold.
+   *
+   * @param settings the settings
+   * @return one line per unknown name, naming the player
+   */
+  public static List<String> unknownActions(SettingsDef settings) {
+    List<String> unknown = new ArrayList<>();
+    for (int p = 0; p < settings.players().size(); p++) {
+      for (String name : settings.players().get(p).keys().keySet()) {
+        if (action(name) == null) {
+          unknown.add("spelare " + (p + 1) + ": " + name);
+        }
+      }
+    }
+    return unknown;
   }
 
   /**
@@ -89,7 +120,13 @@ public final class InputMapper {
     for (int p = 0; p < settings.players().size(); p++) {
       for (Map.Entry<String, String> entry : settings.players().get(p).keys().entrySet()) {
         uses.computeIfAbsent(entry.getValue(), k -> new ArrayList<>())
-            .add("spelare " + (p + 1) + " " + Action.valueOf(entry.getKey()).label());
+            .add(
+                "spelare "
+                    + (p + 1)
+                    + " "
+                    + (action(entry.getKey()) == null
+                        ? entry.getKey()
+                        : action(entry.getKey()).label()));
       }
     }
     List<String> conflicts = new ArrayList<>();

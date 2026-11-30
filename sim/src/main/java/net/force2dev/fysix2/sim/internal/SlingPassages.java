@@ -33,6 +33,18 @@ final class SlingPassages {
   }
 
   /**
+   * Forgets every passage of a ship, as when it is destroyed: it comes back somewhere else and has
+   * passed nothing.
+   */
+  void forget(int i) {
+    for (int b = 0; b < inside[i].length; b++) {
+      inside[i][b] = false;
+      spoiled[i][b] = false;
+      swept[i][b] = 0;
+    }
+  }
+
+  /**
    * Gives the bonus when ship {@code i} leaves a body's near zone: a share of its speed, in its
    * direction of travel, in proportion to how far around the body it went, at most half way. Once
    * per passage; only for a ship that came in at half the body's escape speed or more, and that did

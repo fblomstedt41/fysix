@@ -253,4 +253,26 @@ class RespawnTest {
     TestWorlds.runAll(lab, 600, List.of(TestWorlds.thrust()));
     assertEquals(new MatchStatus(false, -1, -1), lab.view().match());
   }
+
+  @Test
+  @Krav("FX_R09.01.01")
+  void withThreePlayersTheDuelGoesOnUntilOnlyOneIsLeft() {
+    // In a row: the shooter, then two who keep still, one life each.
+    LevelDef row =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(10_000, 10_000, 0)
+            .spawn(10_300, 10_000, 180)
+            .spawn(10_600, 10_000, 180)
+            .build();
+    Simulation sim = Simulations.create(setup(row, TestWorlds.modern(), 3, 1, 1));
+    List<SimEvent> events = new ArrayList<>();
+    while (only(events, SimEvent.Destroyed.class).isEmpty()) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE, IDLE)));
+    }
+    assertEquals(1, only(events, SimEvent.Destroyed.class).get(0).slot());
+    assertFalse(sim.view().match().over(), "two are still in the match");
+    events.addAll(until(sim, SimEvent.MatchOver.class, List.of(FIRE, IDLE, IDLE)));
+    assertEquals(0, only(events, SimEvent.MatchOver.class).get(0).winner());
+    assertEquals(2, only(events, SimEvent.Destroyed.class).get(1).slot());
+  }
 }

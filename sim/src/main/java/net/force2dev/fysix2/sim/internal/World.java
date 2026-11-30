@@ -183,6 +183,8 @@ public final class World implements Simulation {
     combat.rememberStart();
     for (int i = 0; i < ships.count; i++) {
       if (ships.destroyed[i]) {
+        // A ship destroyed in a near zone has not passed through it (telemetri B1).
+        passages.forget(i);
         continue;
       }
       ships.steer(i, input.players().get(i), tuning);
@@ -345,7 +347,10 @@ public final class World implements Simulation {
       hash = ships.hash(hash, i);
       hash = passages.hash(hash, i, bodies.count);
     }
-    return duel.hash(shots.hash(free.hash(hash)));
+    hash = duel.hash(shots.hash(free.hash(hash)));
+    // The rules decide what happens next, so in a match they are part of the state; the flight
+    // lab's sum is what it was before matches came.
+    return rules.lastStanding ? rules.hash(hash) : hash;
   }
 
   /** The read-only view. A separate object, so that it cannot be turned back into the world. */

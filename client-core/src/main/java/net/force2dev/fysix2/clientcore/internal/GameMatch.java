@@ -66,7 +66,9 @@ public final class GameMatch {
     stats = new MatchStats(match.view());
     match.addEventListener(stats);
     match.addInputListener(stats);
-    picture = new GameView(data.tuning, data.fighter, rules, settings, players, bots);
+    picture =
+        new GameView(
+            data.tuning, data.fighter, List.of(data.cannon), rules, settings, players, bots);
   }
 
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */

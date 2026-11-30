@@ -58,11 +58,14 @@ class GameViewTest {
     final List<PlayerInput> controls = new ArrayList<>();
 
     Duel(String level, String rules, int players, SettingsDef settings) {
+      this(read("levels/" + level + ".json", Formats::readLevel), rules, players, settings);
+    }
+
+    Duel(LevelDef map, String rules, int players, SettingsDef settings) {
       TuningSet tuning = read("data/tuning.json", Formats::readTuning);
       ShipDef fighter = read("data/ships/fighter.json", Formats::readShip);
       WeaponDef cannon = read("data/weapons/cannon.json", Formats::readWeapon);
       RuleSet set = read("data/rules/" + rules + ".json", Formats::readRules);
-      LevelDef map = read("levels/" + level + ".json", Formats::readLevel);
       List<Pilot> pilots = new ArrayList<>();
       List<Integer> who = new ArrayList<>();
       List<Boolean> bots = new ArrayList<>();
@@ -73,7 +76,7 @@ class GameViewTest {
         controls.add(PlayerInput.NONE);
       }
       sim = Simulations.create(new MatchSetup(map, tuning, set, List.of(cannon), pilots, 0L));
-      view = new GameView(tuning, fighter, set, settings, who, bots);
+      view = new GameView(tuning, fighter, List.of(cannon), set, settings, who, bots);
       input = new InputMapper(settings);
     }
 
@@ -358,5 +361,82 @@ class GameViewTest {
           assertTrue(
               scene.shapes().size() < 5000, "a picture of ordinary size: " + scene.shapes().size());
         });
+  }
+
+  /** Every closed outline of a colour lies inside a pane of the given size. */
+  private static boolean outlineInside(DrawList scene, Palette colour, int width, int height) {
+    boolean found = false;
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape.colour() == colour && shape instanceof DrawList.Polyline line && line.closed()) {
+        found = true;
+        for (int i = 0; i < line.size(); i++) {
+          if (line.x(i) < 0 || line.x(i) > width || line.y(i) < 0 || line.y(i) > height) {
+            return false;
+          }
+        }
+      }
+    }
+    return found;
+  }
+
+  @Test
+  @Krav("FX_R08.12")
+  void theSharedCameraFramesEveryShipNotJustTheFirst() {
+    // On the twin planets the players start in opposite corners, facing each other, too far apart
+    // for one view. Flying toward each other they come close enough for the shared camera, which
+    // must then show both, also where the level is larger than the view.
+    Duel twins = new Duel("tvillingarna", "modern", 2);
+    twins.controls.set(0, new PlayerInput(0f, 1f, 0, (float) Math.toRadians(-30)));
+    twins.controls.set(1, new PlayerInput(0f, 1f, 0, (float) Math.toRadians(150)));
+    twins.frames(1);
+    assertTrue(twins.view.split(), "too far apart at the start");
+    for (int f = 0; f < 60 * 20 && twins.view.split(); f++) {
+      twins.frames(1);
+    }
+    assertFalse(twins.view.split(), "they came close enough to share a view");
+    double apart =
+        Math.hypot(
+            twins.sim.view().ship(0).x() - twins.sim.view().ship(1).x(),
+            twins.sim.view().ship(0).y() - twins.sim.view().ship(1).y());
+    assertTrue(apart > 1000, "still far apart: " + apart);
+    DrawList scene = twins.panes().get(0).scene();
+    assertTrue(outlineInside(scene, Palette.SHIP, 1280, 720), "player 1 in the picture");
+    assertTrue(outlineInside(scene, Palette.FLAME, 1280, 720), "player 2 in the picture");
+  }
+
+  @Test
+  @Krav("FX_R16.01")
+  void theDisplayShowsWhatTheShipHasLeftAsItChanges() {
+    // Two fighters 300 e apart in open space; player 2 fires at player 1.
+    LevelDef open =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "open",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(10_000, 10_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(10_300, 10_000, 180)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    Duel duel = new Duel(open, "modern", 2, InputMapperTest.shipped());
+    duel.controls.set(1, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    for (int f = 0; f < 60 * 2 && duel.sim.view().status(0).hull() >= 100; f++) {
+      duel.frames(1);
+    }
+    net.force2dev.fysix2.sim.api.ShipStatus status = duel.sim.view().status(0);
+    assertTrue(status.shield() < 1 && status.hull() < 100, status.toString());
+    String all = String.join("\n", duel.panes().get(0).hud().get(0).lines());
+    assertTrue(
+        all.contains(
+            String.format(
+                java.util.Locale.ROOT, "Skrov %.0f   Sköld %.0f", status.hull(), status.shield())),
+        all);
+    assertTrue(
+        all.contains(String.format(java.util.Locale.ROOT, "Energi %.0f", status.energy())), all);
+    assertTrue(all.contains("Kanon (energi)"), "the weapon, from its file: " + all);
   }
 }

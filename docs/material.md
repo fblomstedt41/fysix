@@ -52,6 +52,6 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 
 | Material | Vad | Källa | Licens |
 |---|---|---|---|
-| Typsnittet i libGDX | Texten i menyer, HUD och flyglabbet (`BitmapFont` utan argument, Arial 15 px som bitmapp) | Följer med libGDX 1.14 | Apache License 2.0, som libGDX |
+| Typsnittet i libGDX | Texten i menyer, HUD och flyglabbet (`BitmapFont` utan argument: filerna `lsans-15.fnt` och `lsans-15.png` i libGDX 1.14.2, typsnittet "LSans" i 15 px) | Följer med libGDX 1.14.2 | **Inte kontrollerad.** Namnet tyder på Liberation Sans, som från version 2 har SIL Open Font License 1.1, men vilket typsnitt och vilken licens libGDX själv anger för filen är inte kontrollerat mot libGDX:s källa. |
 
 Ingen musik finns ännu; den kommer i W9 och skapas också ur parameterfiler.

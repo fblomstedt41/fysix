@@ -248,4 +248,34 @@ class DuelSessionTest {
     assertThrows(IllegalArgumentException.class, () -> new Series(0));
     assertFalse(new Series(1).winner() >= 0);
   }
+
+  @Test
+  @Krav({"FX_R06.09", "FX_R13.01"})
+  void whenTheSecondPlayerShootsItsHitsAndKillAreItsOwnAndFlightTimeLeavesOutTheTimeDestroyed() {
+    Hand first = new Hand();
+    Hand second = new Hand();
+    Match match = new Match(duel(Ability.NONE), List.of(first, second));
+    MatchStats stats = new MatchStats(match.view());
+    match.addEventListener(stats);
+    match.addInputListener(stats);
+    second.now = FIRE;
+    long destroyedSteps = 0;
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 10; t++) {
+      match.step(events::add);
+      destroyedSteps += match.view().status(0).destroyed() ? 1 : 0;
+    }
+    PlayerStats a = stats.players().get(0);
+    PlayerStats b = stats.players().get(1);
+    long hits = events.stream().filter(SimEvent.Damaged.class::isInstance).count();
+    assertTrue(b.kills() >= 1, "the second player destroyed the first");
+    assertEquals(hits, b.hits());
+    assertEquals(0, a.hits());
+    assertEquals(0, a.kills());
+    assertEquals(b.kills(), a.losses());
+    assertEquals(0, a.ownCrashes());
+    assertTrue(destroyedSteps > 0);
+    assertEquals((120 * 10 - destroyedSteps) / 120.0, a.flightSeconds(), 1e-9);
+    assertEquals(10.0, b.flightSeconds(), 1e-9);
+  }
 }

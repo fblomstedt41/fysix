@@ -21,25 +21,28 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `Formats`, `LevelChecks`, `FormatException` | format.api | fryses vid W1-grinden | Läsa och skriva; välformadhet; fel med fil och fält |
 | `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 3, avstämning 3, skepp 2, vapen 1, regler 1, inställningar 1, ljud 1 |
 | `InputSource` | session.api | fryses vid W1-grinden | Lämnar ett `PlayerInput` per steg; människa, senare bot och fjärrspelare |
+| `Bot`, `Bots` | ai.api | nya i W3 | En bot läser vyn och lämnar `PlayerInput`, en gång per steg; `Bots.simple` är den enkla boten (`docs/adr/0027`, `0028`) |
 | `ReplayHeader` | session.api | fryses vid W1-grinden | Programversion, kontrollsummor för bana och data, antal spelare, frö |
-| `Match` | session.api | utkast till W3 | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma. Sedan W3 paus, spelhastighet 0,5–1,5 och händelselyssnare (`docs/adr/0026`) |
+| `Match` | session.api | utkast till W4 (`docs/adr/0034`) | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma. Sedan W3 paus, spelhastighet 0,5–1,5 och händelselyssnare (`docs/adr/0026`) |
+| `BotInput` | session.api | ny i W3 | En bot som indatakälla för en spelarplats (`docs/adr/0027`) |
 | `MatchStats`, `PlayerStats`, `Series` | session.api | nya i W3 | Statistik per spelare ur händelserna; en serie dueller till ett antal vinster (`docs/adr/0026`) |
-| `Replay`, `Recorder`, `Playback`, `ReplayException` | session.api | utkast till W3 | Inspelning och uppspelning; vägrar fel programversion, bana eller data, och en inspelning som inte leder till sin slutsumma |
+| `Replay`, `Recorder`, `Playback`, `ReplayException` | session.api | utkast till W4; spelar in flyglabbet, inte matcher (`docs/adr/0034`) | Inspelning och uppspelning; vägrar fel programversion, bana eller data, och en inspelning som inte leder till sin slutsumma |
 | `LabSession` | clientcore.api | gäller för W1–W2 | Flyglabbet som programmet kör det: `open`, `frame`, `scene`, textrader, `close` |
 | `FrameTimer`, `FlightFiles` | clientcore.api | gäller för W1–W2 | Utjämnad tidmätning med given klocka; sparar varje flygning som inspelning och värdelista |
 | `Control`, `Controls` | clientcore.api | gäller för flyglabbet | Hållna tangenter blir reglage och engångstryck i flyglabbet; `Controls` är en `InputSource` |
-| `AudioPort`, `Sound` | clientcore.api | ny i W3, fryses vid W3-grinden | Spela, ändra och stoppa ljud; spelets ljud med sina filnamn (`docs/adr/0032`) |
+| `AudioPort`, `Sound` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Spela, ändra och stoppa ljud; spelets ljud med sina filnamn (`docs/adr/0032`) |
 | `GamePane`, `HudBlock` | clientcore.api | nya i W3 | En ruta av skärmen med egen kamera, scen, vågfronter och HUD; delad skärm (`docs/adr/0031`) |
 | `GameSession`, `MenuScreen`, `MenuRow` | clientcore.api | nya i W3 | Spelet som programmet kör det: menyer, duell, paus, resultat, inställningar som tillstånd (`docs/adr/0030`) |
-| `InputMapper`, `Action`, `MenuKey`, `GamepadState` | clientcore.api | ny i W3, fryses vid W3-grinden | Tangenter och handkontroller till reglage för upp till fyra spelare, med kantdetektering; menytangenter; tangenttestare (`docs/adr/0029`) |
-| `DrawList`, `Palette` | clientcore.api | utkast, fryses W3 i nuvarande form (`docs/adr/0020`, `0031`) | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
-| `FrameContext`, `Ring` | clientcore.api | utkast, fryses W3 | Bildrutans storlek och vågfronter, högst åtta |
-| `RenderStage` | client-gdx | utkast, fryses W3 | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
-| `RenderPipeline.InterfacePainter` | client-gdx | utkast, fryses W3 | Ritar gränssnittet sist, ovanpå den färdiga bilden |
+| `InputMapper`, `Action`, `MenuKey` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Tangenter och handkontroller till reglage för upp till fyra spelare, med kantdetektering; menytangenter; tangenttestare (`docs/adr/0029`) |
+| `GamepadState` | clientcore.api | ny i W3, utkast till W9 (`docs/adr/0034`) | En handkontroll i spelets termer; bär i dag handlingar, i W9 knappar |
+| `DrawList`, `Palette` | clientcore.api | fryses vid W3-grinden i nuvarande form (`docs/adr/0031`, `0034`) | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
+| `FrameContext`, `Ring` | clientcore.api | fryses vid W3-grinden (`docs/adr/0034`) | Bildrutans storlek och vågfronter, högst åtta |
+| `RenderStage` | client-gdx | fryses vid W3-grinden (`docs/adr/0034`) | Ett steg i ritkedjan; ritar i det mål kedjan har bundit |
+| `RenderPipeline.InterfacePainter` | client-gdx | fryses vid W3-grinden (`docs/adr/0034`) | Ritar gränssnittet sist, ovanpå den färdiga bilden |
 
 Kamera, scenbygge, partiklar, stjärnor, reglagepanel och mätvärdestext ligger i `clientcore.internal` och nås genom `LabSession`.
 
-Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`–`0032`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
+Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom `session.api` och `clientcore.api` i `docs/adr/0011`. Vad som fryses vid W1-grinden och varför resten väntar står i `docs/adr/0013`; vad "fryst" betyder står i `0014`. Tilläggen i W2 står i `0016`, `0018` och `0019`; i W3 i `0021`–`0034`, och vad som fryses vid W3-grinden i `0034`. Fryst gäller signaturer och tidpunkter; nya metoder, kommandon, händelser och frågor till vyn är tillägg.
 
 ## Kommer
 

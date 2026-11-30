@@ -83,4 +83,20 @@ class DuelLevelsTest {
       assertTrue(sim.view().match().over(), path + ": decided within ten minutes");
     }
   }
+
+  @Test
+  @Krav("FX_R12.13")
+  void theBotFinishesAShipThatLandsAndSitsStillOnEveryLevel() throws IOException {
+    // Player 1 does nothing: in the cave it falls to the floor and lands; elsewhere it drifts.
+    for (String path : DUEL_LEVELS) {
+      Simulation sim = Simulations.create(setup(level(path), BotWorlds.modern(), 2));
+      Bot bot = Bots.simple(600);
+      for (int t = 0; t < 120 * 240 && !sim.view().match().over(); t++) {
+        List<PlayerInput> inputs = List.of(PlayerInput.NONE, bot.decide(sim.view(), 1));
+        sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});
+      }
+      assertTrue(sim.view().match().over(), path + ": done within four minutes");
+      assertEquals(1, sim.view().match().winner(), path);
+    }
+  }
 }

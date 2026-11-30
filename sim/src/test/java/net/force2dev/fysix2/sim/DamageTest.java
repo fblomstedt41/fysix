@@ -199,4 +199,63 @@ class DamageTest {
     assertEquals(1, only(bump, SimEvent.ShipsCollided.class).size());
     assertEquals(List.of(), only(bump, SimEvent.Damaged.class));
   }
+
+  @Test
+  @Krav("FX_R02.08")
+  void onlyTheSpeedTowardTheWallHurtsNotTheSpeedAlongIt() {
+    // A ship skims down onto a long floor at 300 e/s along it and about 30 e/s toward it.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .wall("floor", 1_000, 9_900, 60_000, 9_900, 60_000, 10_000, 1_000, 10_000)
+            .uniformGravity(0, -20)
+            .spawn(2_000, 10_030, 0)
+            .build();
+    Simulation sim =
+        Simulations.create(TestWorlds.match(level, TestWorlds.modern(), TestWorlds.fighter()));
+    List<SimEvent> events =
+        new ArrayList<>(TestWorlds.runAll(sim, 180, List.of(TestWorlds.thrust())));
+    for (int t = 0; t < 600 && only(events, SimEvent.Collided.class).isEmpty(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(IDLE)));
+    }
+    List<SimEvent.Collided> touches = only(events, SimEvent.Collided.class);
+    assertTrue(!touches.isEmpty(), "it reached the floor");
+    assertTrue(
+        sim.view().ship(0).speed() > 250, "fast along the floor: " + sim.view().ship(0).speed());
+    assertTrue(touches.get(0).impactSpeed() < 80, "slow toward it: " + touches.get(0));
+    assertEquals(List.of(), only(events, SimEvent.Damaged.class));
+  }
+
+  @Test
+  @Krav("FX_R05.12")
+  void crashDamageGrowsWithTheEnergyOfTheImpact() {
+    double[] damage = new double[2];
+    double[] speed = new double[2];
+    int[] thrustSteps = {60, 90};
+    for (int k = 0; k < 2; k++) {
+      LevelDef level =
+          TestWorlds.level(100_000, 100_000)
+              .spawn(10_000, 10_000, 0)
+              .spawn(11_000, 10_000, 180)
+              .build();
+      Simulation sim =
+          Simulations.create(
+              TestWorlds.match(
+                  level, TestWorlds.modern(), TestWorlds.fighter(), TestWorlds.fighter()));
+      List<SimEvent> events =
+          new ArrayList<>(
+              TestWorlds.runAll(
+                  sim, thrustSteps[k], List.of(TestWorlds.thrust(), TestWorlds.thrust())));
+      for (int t = 0; t < 120 * 20 && only(events, SimEvent.ShipsCollided.class).isEmpty(); t++) {
+        events.addAll(TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE)));
+      }
+      speed[k] = only(events, SimEvent.ShipsCollided.class).get(0).impactSpeed();
+      SimEvent.Damaged hurt = only(events, SimEvent.Damaged.class).get(0);
+      damage[k] = hurt.shieldLoss() + hurt.hullLoss();
+      // Half the reduced mass, 11·11/22, times the closing speed squared, in thousands; what is
+      // over 20 thousand, times 0.3.
+      double energy = 0.5 * 5.5 * speed[k] * speed[k] / 1000;
+      assertEquals((energy - 20) * 0.3, damage[k], 1e-6, "at " + speed[k] + " e/s");
+    }
+    assertTrue(speed[1] > speed[0] && damage[1] > damage[0]);
+  }
 }

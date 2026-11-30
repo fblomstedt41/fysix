@@ -74,4 +74,20 @@ final class Rules {
   static Rules of(RuleSet set, LevelDef level) {
     return new Rules(set, level);
   }
+
+  /** Adds the rules to a state sum, in a fixed order. */
+  long hash(long hash) {
+    long h = hash;
+    for (double value :
+        new double[] {gravityFactor, uniformX, uniformY, damageFactor, timeLimitSteps}) {
+      h = StateHash.mix(h, Double.doubleToLongBits(value));
+    }
+    for (boolean on :
+        new boolean[] {
+          softCap, slingBonus, weapons, selfHit, friendlyFire, deadlyWalls, lastStanding, fuel
+        }) {
+      h = StateHash.mix(h, on ? 1 : 0);
+    }
+    return h;
+  }
 }

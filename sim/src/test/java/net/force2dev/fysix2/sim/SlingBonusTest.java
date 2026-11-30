@@ -265,4 +265,29 @@ class SlingBonusTest {
     assertTrue(slow >= 2 && fast >= 2, slow + " slow and " + fast + " fast clean passes: " + seen);
     assertTrue(limit > 190 && limit < 240, "the limit lies near half the escape speed: " + limit);
   }
+
+  @Test
+  @Krav("FX_R04.14")
+  void aShipDestroyedInTheNearZoneGetsNoBonusWhenItComesBack() {
+    // A fast ship heads for the giant a little beside its centre, so that it sweeps an angle, and
+    // meets a deadly wall 1100 e from the centre, inside the near zone, without touching the giant.
+    // It comes back at its start point, outside the zone.
+    LevelDef level =
+        TestWorlds.level(40_000, 40_000)
+            .body("giant", 20_000, 20_000, 500, 250, 4000, 0.15)
+            .wall("slab", 21_100, 20_000, 21_150, 20_000, 21_150, 20_600, 21_100, 20_600)
+            .deadlyWalls()
+            .spawn(23_000, 20_300, 180)
+            .build();
+    Simulation sim =
+        Simulations.create(TestWorlds.match(level, TestWorlds.modern(), TestWorlds.fighter()));
+    List<SimEvent> events =
+        new ArrayList<>(TestWorlds.runAll(sim, 180, List.of(TestWorlds.thrust())));
+    for (int t = 0; t < 120 * 10; t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(PlayerInput.NONE)));
+    }
+    assertTrue(events.stream().anyMatch(e -> e instanceof SimEvent.Destroyed), "it hit the slab");
+    assertTrue(events.stream().anyMatch(e -> e instanceof SimEvent.Respawned), "and came back");
+    assertEquals(List.of(), events.stream().filter(e -> e instanceof SimEvent.SlingBonus).toList());
+  }
 }

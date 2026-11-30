@@ -34,6 +34,9 @@ public final class SimpleBot implements Bot {
   /** The bot does not close in faster than this. */
   private static final double APPROACH_SPEED = 150;
 
+  /** Nearer than this the bot backs away to get room to aim. */
+  private static final double STANDOFF = 300;
+
   /** The bot fires at targets nearer than this. */
   private static final double FIRING_RANGE = 1000;
 
@@ -106,7 +109,11 @@ public final class SimpleBot implements Bot {
     double dx = other.x() - ship.x();
     double dy = other.y() - ship.y();
     double distance = StrictMath.sqrt(dx * dx + dy * dy);
-    double aim = lead(ship, other);
+    if (distance < STANDOFF) {
+      // Too close to turn the nose onto the target in time: back away first.
+      return new PlayerInput(0f, 1f, 0, (float) StrictMath.atan2(-dy, -dx));
+    }
+    double aim = lead(ship, other, view.gravityAt(other.x(), other.y()));
     double closing =
         distance > 0
             ? ((ship.velocityX() - other.velocityX()) * dx
@@ -234,10 +241,11 @@ public final class SimpleBot implements Bot {
 
   /**
    * The heading that makes a shot meet the target, if it keeps its course: the shot leaves with the
-   * bot's velocity plus the muzzle speed, so only the motion relative to the bot counts. Gravity on
-   * the shot is left out.
+   * bot's velocity plus the muzzle speed, so only the motion relative to the bot counts. A target
+   * in flight falls as the shot does; a landed one does not, so then the aim is raised by as much
+   * as the shot falls on its way.
    */
-  private double lead(ShipState ship, ShipState other) {
+  private double lead(ShipState ship, ShipState other, Vec2 gravity) {
     double rx = other.x() - ship.x();
     double ry = other.y() - ship.y();
     double vx = other.velocityX() - ship.velocityX();
@@ -260,6 +268,10 @@ public final class SimpleBot implements Bot {
     if (t > 0) {
       rx += vx * t;
       ry += vy * t;
+      if (other.landed()) {
+        rx -= 0.5 * gravity.x() * t * t;
+        ry -= 0.5 * gravity.y() * t * t;
+      }
     }
     return StrictMath.atan2(ry, rx);
   }

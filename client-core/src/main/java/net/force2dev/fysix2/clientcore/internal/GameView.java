@@ -12,6 +12,7 @@ import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
@@ -42,6 +43,10 @@ public final class GameView {
 
   private final ClientTuning tuning;
   private final ShipDef ship;
+
+  /** The primary weapon as the display shows it, with what it uses. */
+  private final String weaponLine;
+
   private final List<Integer> players;
   private final List<Boolean> bots;
   private final boolean autoZoom;
@@ -68,6 +73,7 @@ public final class GameView {
    *
    * @param tuningSet the tuning values, with the client's
    * @param ship the ship class, for its outline
+   * @param weapons the match's weapons, for the display of the primary weapon
    * @param rules the rule set, which may forbid the automatic zoom and the predicted path
    * @param settings the player's settings
    * @param players the player, 0 to 3, who flies each slot
@@ -76,12 +82,14 @@ public final class GameView {
   public GameView(
       TuningSet tuningSet,
       ShipDef ship,
+      List<WeaponDef> weapons,
       RuleSet rules,
       SettingsDef settings,
       List<Integer> players,
       List<Boolean> bots) {
     this.tuning = new ClientTuning(tuningSet);
     this.ship = ship;
+    this.weaponLine = weaponLine(ship, weapons);
     this.players = List.copyOf(players);
     this.bots = List.copyOf(bots);
     this.autoZoom = rules.autoZoom() && settings.autoZoom();
@@ -359,6 +367,24 @@ public final class GameView {
         hud);
   }
 
+  /** The weapons' names in the display; a weapon without one is shown by its id. */
+  private static final java.util.Map<String, String> WEAPON_NAMES =
+      java.util.Map.of("cannon", "Kanon");
+
+  private static String weaponLine(ShipDef ship, List<WeaponDef> weapons) {
+    if (ship.weapons().isEmpty()) {
+      return "inget vapen";
+    }
+    String id = ship.weapons().get(0);
+    String name = WEAPON_NAMES.getOrDefault(id, id);
+    for (WeaponDef weapon : weapons) {
+      if (weapon.id().equals(id)) {
+        return name + (weapon.ammoCost() > 0 ? " (ammunition)" : " (energi)");
+      }
+    }
+    return name;
+  }
+
   /** One player's heads-up display: what the ship has left, its speed, weapon, lives and goal. */
   HudBlock hud(WorldView view, int slot, int corner) {
     ShipStatus status = view.status(slot);
@@ -375,7 +401,7 @@ public final class GameView {
           String.format(Locale.ROOT, "Skrov %.0f   Sköld %.0f", status.hull(), status.shield()));
       lines.add(
           String.format(Locale.ROOT, "Energi %.0f   Bränsle %.0f", status.energy(), status.fuel()));
-      lines.add(String.format(Locale.ROOT, "Fart %.0f   Kanon (energi)", state.speed()));
+      lines.add(String.format(Locale.ROOT, "Fart %.0f   %s", state.speed(), weaponLine));
     }
     lines.add("Liv " + status.lives() + "   Mål: sista skepp kvar");
     if (status.invulnerable() > 0 && !status.destroyed()) {

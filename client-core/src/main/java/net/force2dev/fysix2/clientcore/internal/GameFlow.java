@@ -86,6 +86,14 @@ public final class GameFlow {
     this.environment = environment;
     this.settings = settings;
     this.input = new InputMapper(settings);
+    List<String> unknown = InputMapper.unknownActions(settings);
+    if (!unknown.isEmpty()) {
+      environment
+          .logger()
+          .log(
+              System.Logger.Level.WARNING,
+              "inställningarna nämner handlingar som spelet inte har; de hoppas över: " + unknown);
+    }
     this.setup =
         data == null ? null : new DuelSetup(data.levelNames(), data.ruleNames(), data.ruleLives());
     this.state = data == null ? State.FAILED : State.MAIN;
