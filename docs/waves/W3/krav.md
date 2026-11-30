@@ -305,3 +305,261 @@ Flyglabbets hjälprad säger "Esc: avsluta" (`LabHud.java` rad 132), men Esc gå
 - **Grindens punkt 2 och 4** (N3) avgörs inte av mig.
 
 När det är gjort har jag inget mer att invända.
+
+## Gate review at 974ce11 (2026-11-30)
+
+Reviewer: the agent `kravrevisor`. Reviewed commit: `974ce11`, compared with my first review above (`dc3eca1`). This section is in English at the customer's request; the sections above are left as they were written.
+
+**Verdict: no blocker from me. 0 Blockers, 7 Flaws, 5 new Notes.**
+
+- Of the 38 requirements now `klar` (done), **33 are shown and 5 are partly shown**: FX_R02.08, FX_R06.09, FX_R09.10, FX_R13.01 and FX_R16.01. None is `klar` without evidence.
+- All 13 earlier planted faults that `58466ee` names are now caught. But 7 faults still pass the whole suite: P13 from the first review, and P1b, P2b, P17, P18b, P18c and P24, which I planted next to the old ones this time.
+- Gate point 2 is not met: 19 Must requirements are `pågår` (in progress). Five of them have their remainder in W3.
+
+### What I did
+
+Run by me:
+
+- **In the repo:** `./gradlew quick` was green. Output: `kravCheck: 409 requirements, 93 done, 127 cited by tests`.
+- **In a private clone of `974ce11` in my scratchpad:**
+  - `:sim:test :session:test :ai:test :client-core:test :lab:test` were green, 314 tests.
+  - `:client-gdx:renderTest` was green, 30 tests.
+- **25 planted faults**, one at a time, each reverted before the next (table below).
+  - Faults in `sim` were run against `sim`, `session`, `ai`, `client-core` and `lab`.
+  - Faults in `session` were run against `session` and `client-core`.
+  - Faults in `client-core` were run against `client-core`. P17 and P18a–c were also run against `:client-gdx:renderTest`, and P17 also against `:desktop:test`.
+- **`./gradlew :desktop:smoke` in a second private clone.** It was green, and its report says:
+  - 8 055 frames in 67.8 s (119 per second);
+  - a duel between two bots for 60.0 s, steps 0 to 7 198;
+  - 74 sounds started by libGDX, 0 gamepads seen, 0 warnings or errors.
+  - `~/.fysix2/` did not exist before or after the run.
+
+Not run by me at `974ce11`: `check --rerun-tasks`, `labb` and `soak`. I rely on your runs, and I read `build/soak/rapport.md` and `build/soak/matcher.jsonl`.
+
+Read:
+
+- `58466ee`: its message and diff. Also `b4aa996`, `92ba40d`, `3a8da92` and `974ce11` with their tests, and `docs/adr/0034` and `0035`.
+- `krav.yaml` against `dc3eca1`, the W3 matrix, `omfang.md`, `README.md`, `docs/material.md`, and `spelprov-protokoll.md` as committed.
+- In `arkitektur.md`: the assessment of FX_R18.02. In `flyglabb.md`: the third re-review.
+- In `bilder.md`: the fourth round. The five committed `game-*.png` match the SHA-256 sums approved there.
+
+**Incident: the shared scratchpad.** The scratchpad turned out to be shared with other agents running at the same time.
+
+- At the start I ran `rm -rf clone` and cloned the repo into `scratchpad/clone`.
+- Another agent re-created that directory at 17:16 and wrote `ProtocolProbeTest.java` into it.
+- My fault script ran `git checkout -- .` there several times before I noticed.
+- I may have deleted or reset that agent's working copy.
+- Nothing in the repo was touched. Every result in this section comes from `scratchpad/kravrevisor-W3/`.
+
+**Working tree.** While I reviewed, other agents changed `arkitektur.md`, `bilder.md`, `flyglabb.md`, `spelprov-protokoll.md` and `telemetri.md` without committing. Those changes are not reviewed here unless I say so. My only change to the repo is this section.
+
+### Planted faults
+
+| # | Requirement | Change | Result |
+|---|---|---|---|
+| P1 | FX_R02.08 | Wall damage is based on the whole speed (`World.java` line 256) | Caught by `onlyTheSpeedTowardTheWallHurtsNotTheSpeedAlongIt` |
+| P1b (new) | FX_R02.08 | The threshold uses the speed toward the wall, but above it the damage is based on the whole speed (same line) | **green** |
+| P2 | FX_R05.12 | Crash damage is fixed at 1 000 above the threshold (`ShipCollisions.java` line 134) | Caught by `crashDamageGrowsWithTheEnergyOfTheImpact` |
+| P2b (new) | FX_R05.12 | The reduced mass ma·mb/(ma+mb) is replaced by (ma+mb)/4 (`ShipCollisions.java` line 131) | **green** (N11) |
+| P3 | FX_R06.03 | The cap on live shots is counted over all ships (`Shots.java` line 56) | Caught by `theLimitOfShotsInTheAirIsForEachShipOnItsOwn` |
+| P4 | FX_R06.09 | All shot damage is booked on slot 0 (`Combat.java` line 241) | Caught by `CannonTest.hitsAndTheShipDestroyedAreBookedOnTheSecondPlayerWhenItShoots` and by `DuelSessionTest.whenTheSecondPlayerShoots…` |
+| P5 | FX_R06.09 | Every kill is booked on slot 0 in the statistics (`MatchStats.java` line 71) | Caught by `whenTheSecondPlayerShoots…` |
+| P15 | FX_R06.09 | Every hit is booked on slot 0 in the statistics (`MatchStats.java` line 65) | Caught by `whenTheSecondPlayerShoots…` |
+| P24 (new) | FX_R06.09, FX_R13.01 | Every fired shot is counted on slot 0 in the statistics (`MatchStats.java` line 60) | **green** |
+| P13 | FX_R13.01 | Flight time also counts time landed (`MatchStats.java` line 86) | **green** |
+| P13d (new) | FX_R13.01 | Flight time also counts time destroyed (same line) | Caught by `whenTheSecondPlayerShoots…` |
+| P6 | FX_R08.12 | The shared camera looks at player 1 (`GameView.sharedCentre`) | Caught by `theSharedCameraFramesEveryShipNotJustTheFirst` |
+| P7 | FX_R09.04 | The match gets the rule set's lives, not the lives set per player (`GameMatch.java` line 52) | Caught by `theLivesSetPerPlayerAreTheLivesInTheMatch` |
+| P8 | FX_R15.07 | The volume for everything has no effect (`AudioDirector.java` line 84) | Caught by `theVolumeOfEverythingScalesEverySound` |
+| P9 | FX_R09.10 | The rule set's damage factor has no effect (`Combat.java` line 257) | Caught by `theRuleSetsDamageFactorScalesTheDamage` (in `sim`) |
+| P10 | FX_R16.01 | The HUD shows the class's hull and shield (`GameView.java` line 401) | Caught by `theDisplayShowsWhatTheShipHasLeftAsItChanges` |
+| P18a (new) | FX_R16.01 | The HUD speed is always 0 (`GameView.java` line 404) | Green in `client-core`. Caught by `renderTest`: 1 662 pixels differ in `game-shared.png` |
+| P18b (new) | FX_R16.01 | The HUD fuel is the class's tank, not what is left (`GameView.java` line 403) | **green**, also with `renderTest` |
+| P18c (new) | FX_R16.01 | The HUD always shows 3 lives (`GameView.java` line 406) | **green**, also with `renderTest` |
+| P14 | FX_R09.01.01 | The duel ends when the first team is out (`Duel.java` line 44) | Caught by `withThreePlayersTheDuelGoesOnUntilOnlyOneIsLeft` |
+| P16 | FX_R09.15 | `setSpeed` is removed (`GameMatch.java` line 65) | Caught by `theRuleSetsGameSpeedIsTheMatchsSpeed` |
+| P17 (new) | FX_R09.10 | The match always gets the first rule set (Modern), whatever the setup chose (`GameMatch.java` line 63) | **green**, also with `renderTest` and `:desktop:test` |
+| P19 (new) | FX_R06.01 | Shots are capped at the ships' hard cap again (`Combat.java` line 133) | Caught by `aShotLeavesAShipThatIsAtTheHardCap` |
+| P20 (new) | FX_R02.09 | Ships may land on deadly walls again (`World.java` line 267) | Caught by `aProtectedShipDoesNotLandOnADeadlyWallAndIsDestroyedWhenItsProtectionEnds` |
+| P21 (new) | FX_R04.20 | Two rounds of pushing apart instead of eight (`ShipCollisions.java` line 26) | Caught by `aShipLandingOnAStackAgainstAWallDoesNotSinkIntoIt` (0.236 e overlap) |
+
+- P2 also made the moon and stack tests fail, and P9 the thin-wall test. That is a side effect: ships are destroyed that should not be.
+- I did not run P11 and P12 again. Both were caught at `dc3eca1`, and their tests are unchanged.
+
+### The earlier flaws
+
+| Flaw | Now | What I found |
+|---|---|---|
+| B1 FX_R06.09 | **Partly open** | Fixed: slot 1 now shoots in `sim` and in `session`, and P4, P5 and P15 are caught. Open: the number of fired shots is checked only when slot 0 fires (`DuelSessionTest` lines 197 and 203), so P24 passes. Flight time without the landed time is not checked either (P13), which also concerns FX_R13.01. |
+| B2 FX_R08.12 | Fixed | P6 is caught. |
+| B3 FX_R09.01.01 | Fixed | P14 is caught. |
+| B4 FX_R02.08, FX_R05.12 | FX_R05.12 fixed. FX_R02.08 **partly open** | FX_R05.12: P2 is caught. FX_R02.08: skimming along a wall is free (P1 caught). But the damage from an oblique hit is not checked: every damaging wall hit in the tests is head-on (`DamageTest` line 65), so P1b passes. My earlier action asked for both. |
+| B5 FX_R06.03 | Fixed | P3 is caught. |
+| B6 FX_R09.04, FX_R09.10, FX_R09.15 | FX_R09.04 and FX_R09.15 fixed. FX_R09.10 **partly open** | FX_R09.04: P7 is caught. FX_R09.15: P16 is caught. FX_R09.10: the damage factor is tested only in `sim` (`CannonTest` line 450), not through the duel as my action asked. The game-speed test changes `modern.json`, and Modern is the default (`GameSessionTest` line 341). So nothing shows that the rule set chosen in the setup reaches the match, and P17 passes. With that fault, a player who chooses Klassisk gets Modern physics. |
+| B7 FX_R16.01 | **Partly open** | Fixed: hull, shield and energy are checked after a hit (P10 caught); the weapon comes from the ship's file; the goal as fixed text is now a precision (`omfang.md` line 68). Open: fuel and lives are read only at the start, when they equal the class and rule values, so P18b and P18c pass, also the image tests. The speed is checked only by an image (P18a). |
+| B8 FX_R15.07, FX_R15.11 | Fixed | Both are `pågår` with the music in W9 (`omfang.md` lines 53–54). P8 is caught. |
+| B9 FX_R15.09 | Fixed | A −1 is logged once per sound (`AudioDirector.java` lines 302–312), and `aSoundTheSystemRefusesWithoutThrowingIsLoggedToo` checks it. |
+| B10 FX_R15.12 | Fixed | The requirement is `pågår`. `material.md` line 55 now says the licence is not checked. The remainder is W3 work. |
+| B11 FX_R01.04 | Fixed | The requirement is `pågår` and waits for T1. |
+| B12 Documents | **Open** | `omfang.md` line 30 says that every partly shown requirement got a test for its missing part or went back to `pågår`. That is not so for FX_R02.08, FX_R06.09, FX_R09.10 and FX_R16.01. Three README rows rest on them: line 27 ("skada av … väggar"), line 28 ("statistik per spelare") and line 30 ("uppställning", "HUD"). The precisions that B12 listed are now in `omfang.md` lines 66–70. |
+
+**Actions:**
+
+- **B1:** In `whenTheSecondPlayerShoots…`, check `b.shotsFired()` against the `Fired` events and `a.shotsFired() == 0`. Add a landed spell and check that it is left out of the flight time.
+- **B4:** An oblique hit with a known speed toward the wall above 80 and a clearly higher total speed. The damage must be (v⊥ − 80) · 0.5.
+- **B6:** Choose Klassisk in `GameSessionTest` and show that the match uses it. For example, compare the state sum at step 0 with a simulation made from `klassisk.json`, as `MatchDeterminismTest.theRuleSetIsPartOfTheStateFromTheStart` does.
+- **B7:** Read the HUD after an afterburner burst (Bränsle 90) and after a lost life (Liv 2).
+- **B12:** Adjust the texts when B1, B4, B6 and B7 are done, or set those four requirements back to `pågår`.
+
+### The requirements reviewed
+
+These are the requirements with new evidence or a new status. Each of the other 21 `klar` requirements has the same tests and the same verdict ("shown") as in my first review, and their tests pass.
+
+| Requirement | Status | Verdict | Comment |
+|---|---|---|---|
+| FX_R02.08 | klar | **partly shown** | B4 (P1b). |
+| FX_R02.09 | klar | shown | The new `RespawnTest` case catches P20. |
+| FX_R02.14 | klar | shown | New test: a player still firing when the match ends does not skip the results. |
+| FX_R05.12 | klar | shown | P2 is caught. On masses, see N11. |
+| FX_R06.01 | klar | shown | P19 is caught. The test checks that the shot leaves the ship and is more than 500 e ahead after 2 s; it does not check 2 100 e/s exactly. |
+| FX_R06.03 | klar | shown | P3 is caught. |
+| FX_R06.09 | klar | **partly shown** | B1 (P24). |
+| FX_R08.12 | klar | shown | P6 is caught. |
+| FX_R09.01.01 | klar | shown | P14 is caught. |
+| FX_R09.04 | klar | shown | P7 is caught. |
+| FX_R09.10 | klar | **partly shown** | B6 (P17). |
+| FX_R09.15 | klar | shown | P16 is caught. |
+| FX_R12.01 | klar | shown | Adds a reference state sum for a bot duel. |
+| FX_R12.13 | klar | shown | Adds: the bot finishes a landed ship on every level. |
+| FX_R13.01 | klar | **partly shown** | Two faults pass. P24: fired shots for slot 1. P13: the flight time includes landed time, although `omfang.md` line 69 now defines flight time as time in play and not landed. In my first review P13 was a note (N7), because the definition was not settled then. |
+| FX_R15.09 | klar | shown | B9. |
+| FX_R16.01 | klar | **partly shown** | B7 (P18b, P18c). |
+| FX_R02.10, FX_R04.20 | pågår | – | The new tests show the part built in W3; P20 and P21 are caught. |
+| FX_R01.04, FX_R15.07, FX_R15.11, FX_R15.12 | pågår | – | Set back to `pågår` with their remainder in `omfang.md`. |
+
+The new collision tests show what they cite:
+
+- **`DamageTest`:** nine new tests for FX_R04.20; one of them also cites FX_R05.12.
+  - Pushing moves both ships by the engine over the total mass: 450 e and 300 e/s after 3 s.
+  - After a collision, no ship is left inside a planet or a moon.
+  - Beside walls, in corners, in stacks and in rows, overlaps and jumps stay at or below 0.1 e.
+  - Nothing is pushed into or through a wall 1 e thick.
+  - Parked ships are pushed apart without an impact.
+- **`CannonTest`:** `aShotLeavesAShipThatIsAtTheHardCap` shows FX_R06.01 at the hard cap.
+- **`RespawnTest`:** `aProtectedShipDoesNotLandOnADeadlyWall…` shows part of FX_R02.09 and part of FX_R02.10.
+
+### New findings
+
+#### F1. `omfang.md` says 17 requirements are larger than the wave, but its table has 21 (Flaw)
+
+- **What and where:** The heading on line 32 says "Större än vågen (17)". The table under it has 21 rows, and the matrix has 21 W3 requirements `pågår`.
+- **Checked:**
+  - Every one of the 21 is in the table, with what remains and the wave it comes in.
+  - The four added rows (FX_R01.04, FX_R15.07, FX_R15.11 and FX_R15.12) agree with the matrix.
+- **Why it matters:** The customer decides the gate from this document.
+
+#### F2. The play-test protocol at `974ce11` does not tie FX_R01.04 to the check it waits for (Flaw)
+
+- **What and where (`spelprov-protokoll.md` as committed):**
+  - Line 96 marks FX_R01.04 as "Test", and line 98 marks FX_R15.07 as "Test". Both are `pågår` since `58466ee`.
+  - T1 on line 106 names only FX_R02.06. Yet the remainder of FX_R01.04 (`omfang.md` line 52) is exactly T1.
+  - Line 123 says the 17 requirements that are larger than the wave have no question in the protocol.
+- **Why it matters:** Gate point 4 asks for one line per requirement that rests on the human check. Built from the committed protocol, the gate report would leave out FX_R01.04.
+- **Seen, not reviewed:** The uncommitted working copy, which another agent rewrote during my review, ties FX_R01.04 to T1 (line 169) and marks FX_R15.07 as in progress (line 161).
+- **Action:** Commit a protocol that agrees with the matrix.
+
+### New notes
+
+#### N11. Crash damage is checked only for ships of equal mass
+
+P2b passes. The damage formula is checked for two fighters (`DamageTest` line 236); the heavy test class is used only below the threshold (line 128). W3 ships one class, so the game cannot show the difference yet; only the fuel makes the masses differ, and only by a hair. Add a hard crash between the fighter and the heavy class before a second class ships (W8).
+
+#### N12. The smoke run fails only on a severe log line
+
+- `SmokeRun.java` line 91 makes the run fail only on a SEVERE log line.
+- A run that never reached a duel, or started no sound, would end with exit 0 (line 131). The README row on line 32 therefore rests on reading the report, not on the run's result.
+- My run supports the row.
+- Suggestion: let the run also fail if the duel lasts less than the set time, or if no sound started.
+
+#### N13. FX_R18.02 cannot be closed by a review
+
+`omfang.md` line 56 says the W3 remainder is that `arkitekturvakt` assesses the requirement. It has done so (`arkitektur.md` line 202). But an agent's assessment is neither a test nor a signed human check, so it cannot set the requirement to `klar`. Closing it needs the `archtest` rule that the review proposes, with planted faults.
+
+#### N14. The soak at `974ce11`, from your run (report read, not rerun)
+
+- 34 matches went to the time limit, against 0 before, all in Månringen.
+- In Grottan with three players, slot 1 won all 111 matches, in about 24 s each.
+- In Grottan with two players, 103 of 112 matches were drawn.
+- README line 29 still holds as worded. `telemetri.md` was written at `dc3eca1`, so this belongs to `telemetrianalytiker`.
+
+#### N15. Shots can now reach 2 100 e/s
+
+- The only test of a shot against a thin wall (`CannonTest` line 360, without a requirement tag) fires at 600 e/s: 5 e per step against a wall 1 e thick. That already exercises the swept path.
+- Nothing tests a shot at 2 100 e/s. By my reading this does not change FX_R04.18 (W1). I did not plant a fault here.
+
+#### N16. The earlier notes
+
+| Note | Now |
+|---|---|
+| N1 | Settled. |
+| N2 | Still true, see N14. |
+| N3 | Still true, see the list below. |
+| N4 | Open. `GameMatch.java` line 81 counts the pause at the end of a match in real seconds, while `omfang.md` line 40 says only timers that are still to come remain. |
+| N5 | Open. `SettingsEditor.java` line 134 still shows "–" for gamepad buttons, and `LabHud.java` line 132 still says "Esc: avsluta". |
+| N6 | Unchanged. |
+| N7 | Settled for the weapon mounts, the ammunition cost and the fuel. For the flight time, see FX_R13.01. The meaning of "while firing" in FX_R08.16 is still not in `omfang.md`. |
+| N8 | Open. `GameFlow.back` (lines 331–350) has no case for the results screen. |
+| N9 | Open. `omfang.md` line 28 still says "tre krav från andra vågor", and README line 26 still says "Skeppsklasser" though there is one class. |
+| N10 | Holds. Since `dc3eca1`, `krav.yaml` has changed only in four status lines. W3 has no `manuell:` and, in the working tree, no "godkänt av". `CLAUDE.md`, `.claude/`, `docs/adr/0009`, the hooks, `kravtool` and `testkit` are unchanged. |
+
+### Must requirements in W3 that are not `klar` (19)
+
+Their remainder is in W3:
+
+| Requirement | Waiting for |
+|---|---|
+| FX_R01.04 | Human check T1: which keys two players can hold at once on this computer. |
+| FX_R02.04 | Human check T2: a real gamepad on this computer, in both steering modes. |
+| FX_R02.06 | Human checks T1 (two players on one keyboard) and T2 (real gamepads). |
+| FX_R15.12 | The builder: the font's source and licence checked (`material.md` line 55). |
+| FX_R18.02 | A test, such as an `archtest` rule, or a signed human check (N13). |
+
+Their remainder is in a later wave, as `omfang.md` says:
+
+| Requirement | Waiting for | Wave |
+|---|---|---|
+| FX_R02.05 | Gamepad buttons that can be changed | W9 |
+| FX_R02.10 | Checkpoints | W5, W7 |
+| FX_R02.13 | Music and later timers (also N4) | W9 |
+| FX_R03.02 | The mass of ammunition and cargo | W4, W7 |
+| FX_R03.03 | The radar | W4 |
+| FX_R03.08 | Hull repaired on a pad | W5 |
+| FX_R04.20 | Free objects in collisions | W4 |
+| FX_R07.14 | Start points per team | W8 |
+| FX_R13.02 | Results after missions | W7 |
+| FX_R15.02 | Sounds for pickup, refuelling, homing and more explosion sizes | W4–W8 |
+| FX_R15.07 | The music volume; there is no music yet | W9 |
+| FX_R15.11 | Music | W9 |
+| FX_R16.04 | Choosing a ship; one class exists | W8 |
+| FX_R16.06 | Resolution in a window; language | W5, W9 |
+
+The two Should requirements in progress are FX_R06.08 (W5) and FX_R16.15 (human check T3, W3).
+
+Gate point 2 asks that every Must requirement in the wave be `klar`. The 14 later-wave requirements need the customer's word to move. The five W3 requirements need the human check or the builder's work.
+
+### What I could not check
+
+- **What only a person can judge:** the window as a player sees it, the sound as heard, how the game feels, gamepads (the smoke run saw none) and which keys the keyboard can hold at once.
+- **Suites I did not run:** `check --rerun-tasks`, `labb` and `soak` at `974ce11`.
+- **libGDX with no sound device:** by my earlier disassembly, `OpenALSound.play` then returns 0, not −1. I have not checked whether that is logged anywhere (FX_R15.09).
+- **The font's licence.**
+- **Other platforms than macOS on Apple M1.**
+- **The other agents' uncommitted changes.**
+
+### Verdict
+
+**No blocker from the requirement review. 7 Flaws:**
+
+- B1, B4, B6, B7 and B12 are still partly or wholly open, and F1 and F2 are new.
+- The 5 partly shown `klar` requirements (FX_R02.08, FX_R06.09, FX_R09.10, FX_R13.01, FX_R16.01) each need a test for the missing part or a return to `pågår`.
+- Gate point 2 is not met while 19 Must requirements are `pågår`.

@@ -276,3 +276,148 @@ Jag jämförde bildpunkt för bildpunkt med bilderna från tredje omgången. All
 ### Vad en människa behöver se i spel
 
 Samma som i tredje omgången, punkt 1–6. Punkt 2, nosens håll i ringläget, kan nu bedömas med pilen.
+
+## Gate review at 974ce11 (2026-11-30)
+
+Reviewer: `bildgranskare`. Platform: macOS, Apple M1 (`macos-aarch64`). Commit `974ce11`. `git status` was empty before and after my runs. This section is in English at the customer's request; the earlier sections stay as they were.
+
+**Verdict: 0 Blockers, 0 Flaws, 4 new Notes (N9–N12). All twelve reference images still match what the code renders at `974ce11`, byte for byte. No reference image should change, so there is nothing to approve or reject.**
+
+### The references
+
+| Image | SHA-256 at `974ce11` | Same as the committed reference |
+|---|---|---|
+| `game-menu.png` | `324c78ecb31246c189d4b0638629a6a3a994e059f5ed78f8f7c6e8bf40b0639a` | yes |
+| `game-setup.png` | `b2bd1ca98ba22d071d391a9da44f2060adc5b225ca59dc8050b3a8d34af68efd` | yes |
+| `game-split.png` | `f29fe13f7e3d46024f980c48b8325cbcea2d00e67d8e5682c18f9ccdc64daf56` | yes |
+| `game-pause.png` | `bbbc93f2133c531c92b93e4ca6f026d095ca29b468eb1ba6aebfcc3dee29d382` | yes |
+| `game-shared.png` | `77f1b35311a1c3d253fd8212203dc799e77a8f05007af5f7dfe64f18eecca778` | yes |
+| `lab-screen.png` | `b3b1e0f8f79947677eb33a976c1dd2cba71cd8c3a860df755c51ed0b735a45fe` | yes |
+
+The other six references also match: `chain.png`, `screen.png`, `world.png`, `lab.png`, `lab-wide.png` and `lab-start.png`. All six images above are 1,280 × 720, with alpha 255 in every pixel.
+
+**What the images show.** I looked at each one in full size:
+
+- `game-menu.png`: the title "Fysix 2" and five rows, with "> Spela" in yellow. "Editor" and "kommer senare" are faint, and the help row is "Upp och ned väljer rad   Enter väljer". All text is whole and readable.
+- `game-setup.png`: 17 rows. Players 3 and 4 are "ingen", and their sub-rows are faint and have no values. "Starta" is the last row.
+- `game-split.png`: two panes with a light grey divider. Player 1 is a green hollow triangle and player 2 a yellow triangle with a dot, so the players differ in both colour and shape (FX_R14.19). Each pane has a five-line HUD in the player's colour, with the weapon line "Kanon (energi)".
+- `game-pause.png`: the same world as `game-split.png`, without the HUDs. It shows "Paus", "> Fortsätt", "Avbryt matchen" and the help row with "Esc fortsätter".
+- `game-shared.png`: one pane over Grottan. Both ships are in ring mode, each with an arrow in the player's colour pointing up, along the nose (FX_R08.10). I enlarged both 8×. There is a HUD in each upper corner, reading "Fart 61   Kanon (energi)".
+- `lab-screen.png`: the measurements, the panel with 24 rows and "(24 till nedanför)", and the help row. The ship is drawn over its exhaust particles (FX_R14.17).
+- `screen.png`: the magenta interface square is still undistorted over the distorted grid (FX_R14.03).
+
+**Why nothing changed, although client code did.** I read `git diff dc3eca1 974ce11` for `client-core/src/main`, `client-gdx/src/main` and `desktop/.../Game.java`:
+
+- **The weapon line** in `GameView` now comes from the weapon data. `assets/data/weapons/cannon.json` line 13 has `"ammoCost" : 0`, so it still reads "Kanon (energi)", the same text as before.
+- **`lastShared`** (`GameView.java` lines 257–263) only acts when no ship is in play. No probe scene has that state.
+- **`Palette`** changed only in its Javadoc.
+- **The new check in `Starfield`** only acts when the zoom is zero, infinite or not a number.
+- **Freeing pipelines on resize** is in `desktop`'s `Game.java`. The probe is in `client-gdx` and does not run it.
+
+**The six simulation commits change nothing either.** I exported `6509662` with `git archive` into a scratch directory outside the repository and rendered the probe there. I compared all 22 probe images with those at `974ce11`, and all 22 are byte-identical. That includes the ten without a reference: `distorted.png`, `norings.png`, `lab-blast.png`, `lab-blast-flat.png`, `lab-dense.png`, `lab-failure.png`, `lab-liftoff.png`, `lab-object.png`, `lab-object-before.png` and `lab-start-dense.png`. The collision work reaches no probe image.
+
+### Findings
+
+| Finding | Severity |
+|---|---|
+| N9. The probe's log reports a silent sound port as broken sound | Note |
+| N10. No image shows any of the client changes since `dc3eca1` | Note |
+| N11. N3, N4 and N5 from the third round are still open | Note |
+| N12. All game references will change when the game gets English text | Note |
+
+N8 is resolved: `GameRenderTest` ran 4 tests out of 4, and none was skipped.
+
+#### N9. The probe's log reports a silent sound port as broken sound (Note)
+
+- **What:** each probe run at `974ce11` logs seven ERROR lines like "ALLVARLIG: ljud: menu-choose gick inte att spela: ljudsystemet gav ingen röst". They are for `menu-move`, `menu-choose`, `menu-back` and `engine`. At `6509662` the same run logged one ERROR line: the known lab failure (W2 N9).
+- **Where:**
+  - `AudioPort.java` lines 12–16: `SILENT`, "a port that plays nothing", returns −1.
+  - Since `58466ee`, `AudioDirector.java` line 313 treats −1 as a failure, and line 339 logs it at ERROR.
+  - The probe uses `SILENT` (`RenderProbe.java` line 387), and so does `GameSessionTest` (line 54).
+- **Why it matters:** a port that is meant to be quiet is now reported as broken sound. The images are not affected. But the probe log and the test logs now carry false errors, which makes a real error harder to see. I searched `client-core/src/main`, `client-gdx/src/main` and `desktop/src/main` and found no use of `SILENT`, so the game's own log should not get these lines. That is checked by search only, not by running the game.
+- **Action:** the builder decides. One way is to let `SILENT` return a voice number of 0 or more.
+
+#### N10. No image shows any of the client changes since `dc3eca1` (Note)
+
+- **What:** none of these appears in a probe image:
+  - the weapon line for a weapon that uses ammunition, "(ammunition)";
+  - the shared view when every ship is destroyed at once;
+  - freeing pipelines when the window changes size;
+  - the 1.5 s lock on the results screen;
+  - the new check in the starfield.
+
+  Each is reached only in play or through a window event. The probe also has no image of the results screen.
+- **Where:** tests exist for two of them. I read the names only, not the bodies, and did not run them myself:
+  - `GameViewTest.whenEveryShipIsDestroyedAtOnceTheSharedViewKeepsItsSize` (line 345);
+  - `GameSessionTest.aPlayerStillFiringWhenTheMatchEndsDoesNotSkipTheResults` (line 311).
+
+  No test contains the word "ammunition". `SmokeRun.java` lines 103–104 pass `resize` on to `Game`. I did not check whether the smoke run ever changes the window size.
+- **Why it matters:** the images only show that these changes did not disturb the screens that are drawn. Whether they work on screen is for a human to see (points 7–9 below).
+
+#### N11. N3, N4 and N5 from the third round are still open (Note)
+
+I saw all three again in `game-shared.png` at `974ce11`:
+
+- **N3:** in ring mode the two players differ only by a few pixels inside a 5 × 7 hull. The arrows have the same shape for both players.
+- **N4:** both predicted paths still run straight down through the floor, which starts at row 702, to the bottom edge.
+- **N5:** the frame lines at about x 17 and x 35 still run through the first letters of player 1's HUD. The text is still readable.
+
+#### N12. All game references will change when the game gets English text (Note)
+
+- **What:** all text on the game screens and the lab screen is Swedish. ADR 0030 line 17 says the language is Swedish "tills engelskan kommer i W5", and FX_R16.09 (W5, `planerad`) asks for Swedish and English.
+- **Why it matters:** the customer has asked for English. When the menus, the HUD and the lab panel change language, all five game references and `lab-screen.png` will change and need a new review. Nothing needs to be done in W3.
+
+### What I checked
+
+**Run:**
+
+- `./gradlew :client-gdx:renderProbe --rerun`, twice on a clean tree at `974ce11`. Both runs ended with exit code 0, and the 22 images got the same sums both times.
+- `./gradlew :client-gdx:renderTest --rerun`: 30 tests, 0 failed, 0 skipped. The split is `FlightLabRenderTest` 16, `GameRenderTest` 4 and `RenderChainTest` 10.
+- `./gradlew :client-gdx:renderProbe --rerun` at `6509662`, from the export outside the repository, with exit code 0. I compared all 22 images with those at `974ce11`.
+
+**Measured:** with a small Java program of my own, outside the repository:
+
+- the size and alpha of the six images above;
+- 8× and 10× enlargements of both ships in `game-shared.png` and `game-split.png`;
+- a 4× enlargement of player 1's HUD in `game-shared.png`.
+
+**Looked at:** at full size, `game-menu.png`, `game-setup.png`, `game-split.png`, `game-pause.png`, `game-shared.png`, `lab-screen.png`, `screen.png` and `distorted.png`; and the enlargements.
+
+**Read:**
+
+- the client diff named above;
+- `AudioPort.java`, and `AudioDirector.java` lines 280–345;
+- `cannon.json`;
+- in `RenderProbe.java`, the list of images and the place where `SILENT` is used;
+- `RenderChainTest.java` line 128: `norings.png` equals `world.png` on purpose;
+- the test names in `GameViewTest.java`;
+- ADR 0030 line 17, and FX_R16.09.
+
+### What I could not check
+
+- **Motion, sound, gamepads and the window itself.** I did not run `./gradlew run`.
+- **Screens with no image:** a window resize, fullscreen, the results screen, two ships destroyed at once, and a weapon that uses ammunition.
+- **The collision work in play.** No probe image changed, so the images say nothing about it either way.
+- **The full build.** I did not run `./gradlew check --rerun-tasks`; that it is green at `974ce11` is the coordinator's word. I ran the probe and `renderTest` myself.
+- **Other platforms.** References exist only for `macos-aarch64`.
+- **No changes.** I changed no file in the repository except this report, copied no images and made no commits.
+
+### What a human must see in play
+
+Still open from the third round:
+
+1. Whether the players can be told apart in a shared pane when the ships are small, also by someone who is colour-blind (N3).
+2. Whether the nose's direction can be read from the ring's arrow.
+3. The switch between one shared pane and a split screen at its limit. It must not flip back and forth.
+4. Whether player 2's yellow ship and shots stand out from the yellow exhaust flame, and player 4's orange from the glow (ADR 0031).
+5. Whether the HUD stays readable over walls and the frame (N5).
+6. The menus, with keyboard and with a gamepad.
+
+New at this gate:
+
+7. Two ships destroyed at once in a shared pane: the camera keeps its view and does not jump (`1ae9850`).
+8. Resizing the window and switching to fullscreen during a split duel and in the lab: the picture stays whole, with no black, stretched or stale panes (`58466ee`).
+9. The results screen after a match that ends while a player is firing: the fire key must not skip it in the first 1.5 s, and the text must be readable.
+10. Ships pushing each other, ships against walls, and a ship landing on a stack (`b4aa996` to `974ce11`): the motion should look steady, with no shaking and no ship drawn inside a wall.
+
+**Verdict in one line:** the images pass the gate. The twelve references match the code at `974ce11`, no reference needs to change, and nothing was up for approval.

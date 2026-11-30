@@ -831,3 +831,143 @@ Noteringarna kan vänta:
 - **N18** är äldre och tas när krockarna rörs nästa gång.
 
 Grinden är passerad först när beställaren har skrivit under den mänskliga kontrollen. Spelprovarna behöver inte längre varnas för B6 om de spelar tre eller fyra.
+
+## Gate summary at 974ce11 (2026-11-30)
+
+Date: 2026-11-30. Commit reviewed: `974ce11`, compared with `3a8da92`, the commit of my third re-review. Machine: Apple M1, macOS.
+Written by `flyglabb-domare`, in English as the customer has asked. I have not changed code, tests, requirements or data, and I have not committed. The only thing I have written in the repo is this section; `./gradlew labb` wrote under `build/`. My copies and programs are in my scratch directory outside the repo. While I worked, `docs/waves/W3/bilder.md` had uncommitted changes that are not mine; I have not reviewed them.
+
+**Verdict: from the physics side the gate can be passed.** No blocker and no flaw is open. H1 and B1–B6 are fixed, and every fix in the code has a test that fails without it. N22 and N23 are closed. There are two new notes, N24 and N25. Both are about documentation. The gate is passed only when the customer has signed the human check.
+
+I still cannot see the window, hear the sound, or judge how a match feels.
+
+### G1. What I checked
+
+| What | How | Result |
+|---|---|---|
+| What changed | `git diff 3a8da92 974ce11 --stat` | Four files: `DamageTest.java` (+25), `0035`, `matris.md`, and this report. No production code, data or level files changed. **Checked** |
+| The N22 test | Read it. Ran all of `:sim:test` with Gradle in four copies of `974ce11` from `git archive`, with `SEPARATION_PASSES` set to 8 (as built), 4, 2 and 1. Replicated the test in a program that records the largest overlap and hop per slot order | See G2 |
+| `0035` | Read the new wording (lines 3 and 64–70) line by line against T2–T4 and N21–N23, and against my saved result files from the third re-review | See G3 |
+| The lab | `./gradlew labb --rerun-tasks`, once | See G4 |
+
+### G2. N22: the new test is the case I described
+
+`DamageTest.aShipLandingOnAStackAgainstAWallDoesNotSinkIntoIt` (line 495) matches N22:
+
+- A floor and a wall meet in a corner at (100, 100), with a pull of 40 down, as in Grottan.
+- Three fighters stand on each other against the wall (y 106, 118, 130), and a fourth falls 400 e onto them.
+- For 10 s, `watchPile` checks after every step that no overlap exceeds 0.1 e and that no ship moves more than v·dt + 0.1 e.
+- It also requires that the ships met.
+
+My replica gives the same numbers for the faller-last order as my Grottan program gave at `3a8da92`: 0.0429 e with eight rounds and 0.3499 e with two. It is the same case.
+
+| Rounds | `:sim:test` (156 tests) | Largest overlap (replica): faller last / faller first / my worst N22 order (stack top first, not in the test) |
+|---|---|---|
+| 1 | 2 fail. This test fails with "faller last true: ships 0 and 1 overlap by 0.473 e at step 536". The row test also fails, as with mA in T5 | 0.798 / 0.473 / 0.870 e |
+| 2 | **1 fails, this test:** "faller last true: ships 0 and 1 overlap by 0.236 e at step 536" | 0.350 / 0.236 / 0.509 e |
+| 4 | 1 fails, this test: "… 0.104 e at step 536" | 0.160 / 0.104 / 0.241 e |
+| 8, as built | **All 156 pass.** This test takes 0.06 s | 0.043 / 0.024 / 0.064 e. Largest hop 0.028 e |
+
+- **Two rounds fail the test, and so do four.** With eight, the largest overlap is less than half the 0.1 e limit.
+- My worst order is not in the test. It does not need to be, because the test already fails with four rounds.
+- The commit message's "0.24 e with two rounds and 0.10 e with four" are the first steps over the limit, as the test reports them. The largest overlaps are 0.35 and 0.16 e. This is not a fault.
+
+### G3. `0035`: the new wording matches my measurements
+
+| `0035` (lines 64–70) | My measurement | Match |
+|---|---|---|
+| Stack of three or four at rest: at most 0.001 e | T2: 0.0008 e (three) and 0.0010 e (four); T4: at most 0.001 e | yes |
+| Ships driving into a row: 0.022 e overlap, 0.058 e hop | N23. The result files give 0.0224 e (row of four) and 0.0577 e (row of three) | yes |
+| A fighter falling 400 e onto three: 0.064 e; two rounds 0.51 e | N22: 0.0644 e and 0.5085 e (stack top first). Reproduced today, see G2 | yes |
+| The brawl with four ships: 0.000 e | T3 | yes, but see N25 |
+| Mass 31 behind a row: 0.116 e in three steps | N23: 0.116 e in 3 steps | yes |
+| A pile mostly uses all eight rounds; about 20 µs in Grottan, 40 edges; 4 ms at about 20 000 edges | T4: 7 040–7 200 of 7 200 steps; 18–22 µs. N21: 20 000 edges is calculated, not run, which `0035` says ("the judge reckons") | yes |
+| "Measured, not upper bounds"; the tests hold 0.1 e on overlap and hop | That is what `watchPile` checks (`DamageTest.java` lines 586–622) | yes |
+
+The sentence that N23 called out of date is gone.
+
+### G4. The lab
+
+29 of 29 requirements and 5 of 5 benchmarks were met. The state sum after 120 s was `0xddcbadfd2ac719dc`, and the lab's own two runs differed at 0 checkpoints. That is the same sum as at every review in W3. All five diagrams are identical byte for byte to my `3a8da92` run. `matvarden.csv` differs only in the step times.
+
+| Point | Measured | Expected | Deviation |
+|---|---|---|---|
+| Turn at the surface, half escape speed | 80.05° | about 85° | −5.8 % |
+| Turn at full escape speed | 38.00° | about 40° | −5.0 % |
+| Largest speed gain past the moon in orbit | 66.17 e/s | at most 240 (2 × 120) | within |
+| Past a stationary body: speed out minus speed in | 2.9·10⁻⁷ and 1.9·10⁻⁷ e/s; the same moon standing still, 9.9·10⁻⁷ | 0 | negligible |
+| Circular orbit at two surface radii, 10 min | 599.5–600.5 e | 600 ± 5 % | ±0.08 % |
+| Pull at most surface gravity; zero at the end of range | 80 and 250 e/s²; 0 | at most 80 and 250; 0 | 0 |
+| A cannon hit on a fighter | Not measured again. `sim` is unchanged since T3, where it was 0 e/s | a little over 2 e/s | FX_R05.03 belongs to W4. See also N24 |
+| Step time, 200 bodies | 0.83 ms on average; longest 88.7 ms | T4: 0.46–0.47 ms | **Not comparable.** The load average was 36 from other Java processes that were not mine (N12). The code is unchanged |
+
+### G5. Blockers and flaws raised in W3
+
+| ID | What | Fixed in | Test that fails without the fix | State at `974ce11` |
+|---|---|---|---|---|
+| H1 | A ship pushing another stood still while the speed grew | `b4aa996` | `aShipPushingAnotherMovesBothAndMakesNoSpeedFromNothing` (O4) | **Fixed.** Unchanged in A3 and T3 |
+| B1 | A ship was left inside a body after a ship–ship collision | `b4aa996` | `aShipKnockedByAMovingMoonIntoAnotherIsNeverLeftInsideTheMoon` (O4) | **Fixed** |
+| B2 | A protected ship landed on a deadly wall and stayed there | `b4aa996` | `RespawnTest.aProtectedShipDoesNotLandOnADeadlyWallAndIsDestroyedWhenItsProtectionEnds` (O4) | **Fixed** |
+| B3 | In Classic, a ship at the hard cap shot itself | `b4aa996` | `CannonTest.aShotLeavesAShipThatIsAtTheHardCap` (O4) | **Fixed.** The consequence is N14 |
+| B4 | The damage and cannon values differed from chapter 21 without a record | `b4aa996`; camera times added in `92ba40d` (N17) | – (documentation) | **Fixed as a record.** It is in the `0035` table and among the precisions in `omfang.md`, for the customer. One row is missing (N24) |
+| B5 | Two ships beside a wall sank into each other. Introduced by `b4aa996` | `92ba40d` | `aShipDroppedOnAnotherBesideAWallDoesNotSinkIntoIt`, `aShipPushedIntoACornerByAnotherDoesNotSinkIntoIt` (A4) | **Fixed** |
+| B6 | Three or more ships against a wall sank in or passed through each other | `3a8da92`; test for the eight rounds in `974ce11` | `threeShipsStackedAgainstAWallDoNotSinkIntoEachOther` and `shipsPushedInARowAgainstAWallKeepTheirOrderAndDoNotSinkIntoEachOther` (T5, mE); now also the landing on a stack (G2) | **Fixed** |
+
+"State at `974ce11`" rests on two things. The production code is identical to `3a8da92`, and all 156 tests in `sim` pass in a clean copy. I have not run my earlier case programs again at `974ce11`, apart from the stack drop.
+
+### G6. Open notes, and when to deal with them
+
+| Note | In short | When |
+|---|---|---|
+| **N16** (with N1) | Touching ships give a `ShipsCollided` every step: three per step in a stack of four. The client plays `BUMP` for every one of them, with no lower limit (`AudioDirector.java` line 130). `Collided` has a limit of 20 e/s (lines 30 and 126). I have only read this, not heard it | **Before the playtest:** skip quiet bumps in the client the way quiet contacts are skipped, or tell the testers to listen for it |
+| **N7** | `0023` line 32 still says that 300 e/s costs "half a shield and some hull". The code takes the whole shield and 18.3 hull | **Before the playtest**, since the customer weighs the damage values (B4) then. One line |
+| **N24** (new) | B4's list lacks the fighter's mass | **Before the customer decides on B4** |
+| W2 N5 | The path prediction does not see walls, so in Grottan it runs through the floor. Modern shows it. Unchanged | **Tell the testers**; later wave |
+| N14 | In Classic, a shot fired head-on near the cap kills a fighter in one hit, from 3 347 e/s | **Customer**: `omfang.md` line 71 and `0035` line 40 put it to him |
+| N2 | In Grottan, an untouched ship hits the floor 1.1 s after its protection ends: damage in Modern, death in Classic | **Customer**, at the playtest |
+| N3 | A protected ship that rams takes no damage, but its victim does | **Customer** |
+| N5 | The brake hovers for free over a planet. The precision on line 63 says the brake takes no fuel, but not that this is the result | **Customer** |
+| N8 | Under uniform gravity the soft cap acts as air drag. In Grottan the top speed is about 586 e/s | **Customer**; no hurry |
+| N18 | A ram is not counted if the rammer bounces off the wall in the same step: 3 of 192 cases at 600 e/s, 32 of 192 at 1 500 | **Later wave**, when the collisions are next touched (W4) |
+| N21 | Pushing apart tests every wall edge, so the cost grows with the number of edges | **Later wave**: before the level editor, and before W4 measures FX_R19.02 |
+| N13 (rest) | After a collision between masses 31 and 11, the light ship can exceed the hard cap | **Later wave**, with a second ship class |
+| N11, W2 N15 | A moon sweeping past a ship gives a stream of events and a false `Crushed` | **Later wave**, before `Crushed` may destroy anything (FX_R04.28) |
+| N6 | The view shows a velocity for a wreck after a crash. `World.java` lines 258–261 are unchanged; read only, not run again | **Later wave** (W4, wrecks) |
+| N9 | The gravity factor does not scale the escape speed. Unchanged; read only | **Later wave**, when the rules can be changed |
+| N12, W2 N4, W2 N12 p3, W2 N13 | Small items: no lab scene for ship collisions, `Respawns.pushAside`, moons around moons, two `Damaged` in Classic, double landing reports, the label for the state sum, free bodies that do not collide with ships (planned for W4) | **Later wave** |
+| N25 (new) | A wording slip in `0035` line 64 | Any time, together with N24 |
+
+Closed, or nothing to do:
+
+- **Fixed:** N10 (`58466ee`; read, not run), N13 (`92ba40d`), N17 (`92ba40d`, now part of B4), N19, N20 (T5), N22 (G2) and N23 (G3).
+- **Nothing to do:** N4 (nothing breaks) and N15 (a guard against regression, not proof of B1).
+
+### G7. New notes
+
+**N24. B4's list of deviations lacks the fighter's mass.** (Notering)
+
+- **Where.** The specification sets the fighter at 100 mass units (`kravspecifikation.md` lines 52 and 158). The built fighter weighs 10 plus 1 in fuel (`fighter.json` line 6; `0021` line 15). Neither `0035` (lines 50–57) nor `omfang.md` (line 72) mentions this.
+- **Why it matters.** Both lists give the shot's mass as 0.05 instead of 0.5. On its own, that reads as if shots knock ships ten times less. In fact the ratio is almost the same: 0.0045 against 0.005. Calculated, one hit would change a fighter's speed by 0.05 · 600 / 11 = 2.7 e/s, against chapter 21's "a little over 2" (0.5 · 450 / 100 = 2.25 e/s). The customer should see both numbers when he decides on B4. W4 needs them for FX_R05.03.
+
+**N25. `0035` line 64 places the brawl in Grottan.** (Notering, trivial) The list is headed "with fighters in Grottan". My brawl was run in my own 1 600 × 1 600 box with corners, a planet and a moon (O1). The figure, 0.000 e, is right.
+
+### G8. Not checked
+
+- The window, the sound and the feel. Whether the stream of bumps in N16 can be heard is for the testers to judge.
+- A real match for three or four players. I have built these situations, not played them.
+- `./gradlew quick` in the repo. I ran `:sim:test` in clean copies, and the lab.
+- My earlier case programs at `974ce11`. The code is the same as at `3a8da92`, where I ran them.
+- N6, N9 and N10: I read the code, but did not run them again.
+- The step time, because of the load (G4).
+
+### G9. The gate
+
+**From the physics side the gate can be passed.** No blocker or flaw is open.
+
+Before the playtest, I recommend:
+
+- the bump sound for resting ships (N16), or a warning to the testers;
+- the one-line fix in `0023` (N7);
+- the mass row in B4's list (N24).
+
+The customer's questions are N2, N3, N5, N8 and N14, together with B4's list. Everything else can wait for a later wave. The gate is passed only when the customer has signed the human check.

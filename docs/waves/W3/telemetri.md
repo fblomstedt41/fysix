@@ -156,3 +156,221 @@ Programmen och data ligger utanför repot, i scratchpad-mappen (den kan tömmas 
 - Analysen: `/private/tmp/claude-501/-Users-fredrikblomstedt-development-fysix-26/fd4bfa21-d20a-4a42-98a5-0c48b985dab4/scratchpad/analyse.py`, `nonmutual.py`, `ram.py` och `timeline.py` i samma mapp
 - Data, en rad per match: `soak1000.jsonl`, `duo-orig.jsonl`, `duo-byte.jsonl`, `trio-orig.jsonl`, `trio-perm.jsonl` och `grotta-slump5.jsonl` i `/private/tmp/claude-501/-Users-fredrikblomstedt-development-fysix-26/fd4bfa21-d20a-4a42-98a5-0c48b985dab4/scratchpad/probe/`
 - Banor med bytta eller omkastade startpunkter: `/private/tmp/claude-501/-Users-fredrikblomstedt-development-fysix-26/fd4bfa21-d20a-4a42-98a5-0c48b985dab4/scratchpad/levels/`
+
+
+---
+
+## Gate review at 974ce11 (2026-11-30)
+
+Reviewed commit: `974ce11`. Written by the review agent `telemetrianalytiker`, in English at the customer's request. The sections above are kept as they were. I have not changed code, tests, requirements or data, and I have not committed. This section is the only thing I wrote in the repository. During the review four other reports in this folder (`arkitektur.md`, `bilder.md`, `flyglabb.md`, `spelprov-protokoll.md`) changed in the working tree. That was other reviewers' work, and I have not read or judged those changes. No source file changed.
+
+Labels as above: **B** = Flaw (Brist), **N** = Note. The numbering continues from the earlier sections.
+
+**Outcome: 0 Blockers, 1 Flaw, 4 Notes.** B1 and B3 are fixed and B2 is mostly fixed. The fix for B3 brought a new flaw, B4. Below 300 e the bot now always backs away without firing. In Månringen that makes bot duels drag on: 34 of the soak's matches hit its 180 s limit. It also makes the bot easy to beat by staying close.
+
+**The numbers do not show whether the game is fun.** They show how two simple bots play each other. Whether the bot feels fair, and how people fly, only the playtest can tell (G7).
+
+### G1. How I checked
+
+| What | How |
+|---|---|
+| `./gradlew soak` | The caller's run at `974ce11`: `build/soak/rapport.md` and `matcher.jsonl`, read in full. I ran it once more myself (3 min 9 s), and both files came out byte for byte the same. |
+| My own replay of the soak | The probe from section 7, extended with ship overlap, step jumps, resting contacts between ships and end positions. It runs **the soak's exact schedule** (levels, rules, player counts, seeds, random first second). At `974ce11` it reproduces **every one of the 1,000 rows** in `matcher.jsonl`: steps, winner, time-out, and the shot, ram and own counts, with 10,717,502 steps in total. At `dc3eca1` it reproduces my earlier run row by row (614/386/0, 9,705,417 steps). |
+| Attribution runs (checked) | `sim` and `ai` built from `git archive` of `dc3eca1`, `58466ee`, `b4aa996` and `92ba40d` into the scratchpad. `3a8da92` and `974ce11` have the same `sim`, and `ai` is the same from `58466ee` to `974ce11`. Seven combinations × 1,000 soak matches. |
+| Extra Månringen duels (checked) | 333 duels with new seeds (10,000–12,999, soak schedule filtered to Månringen with two players), in five variants: old and new code, and two scratch copies of the bot (G3). |
+| The 34 time-out matches without the limit (checked) | Replayed with a 1,200 s limit. |
+| Traces (checked) | Soak match 902 (Månringen, Modern, duel; no kill in 180 s) and 561 (scratch combination, see N11). |
+| Bot against a stationary ship (checked) | As before (section 1): 36 matches over all levels, rules and both slots, plus 40 in Grottan, Modern (20 seeds × 2 slots), 600 s limit. |
+| Aggressive copy against the bot (checked) | A scratch copy of the current bot that closes to 150 e and never backs off, against the shipped bot: 3 levels × 2 rule sets × 2 slots × 10 seeds = 120 duels. The same against the old bot (`dc3eca1`): 120 more. |
+| Read | `git show` of `58466ee`, `b4aa996`, `92ba40d`, `3a8da92`, `974ce11` for `sim`, `ai` and `SoakTest`; `SimpleBot`, `ShipCollisions`, `SlingPassages`, `World.step`, `Duel`, `DuelSetup`, `GameMatch`; `docs/adr/0035`; the rule files. |
+
+In total about 9,050 matches, all outside the repository (G9).
+
+### G2. Key figures
+
+From the soak (1,000 matches) unless stated otherwise. The `dc3eca1` column is my earlier run, which the replay reproduces exactly.
+
+| Measure | `dc3eca1` | `974ce11` | Limit or comparison | Assessment |
+|---|---|---|---|---|
+| Lock-ups: failed step, NaN, ship in a wall or outside the field | 0 | 0; also 0 in the 7,665 other replayed matches | 0 (plan, W3) | **Holds** |
+| Matches ending on the soak's 180 s limit | 0 | **34**, all in Månringen (26 duels, 4 with three players, 4 with four) | The shipped rule sets have no time limit (`timeLimit: 0`) | **B4** |
+| The same 34 matches without the limit | – | All end: median 210 s, longest 342 s | – | Not a lock-up |
+| Månringen duels: mean length | 96 s | 132 s | – | B4 |
+| Månringen duels: longest stretch without a kill of 90 s or more | 0 of 112 (longest 75 s) | **21 of 112** (longest 179 s) | – | B4 |
+| Månringen duels, 333 new seeds: time-outs; mean length | 0; 94 s | **76 (23 %)**; 131 s | – | B4 |
+| Ships overlapping after a step (pair in play) | none | none (largest 0.0 e) | 0.1 e (`DamageTest`) | Holds |
+| Steps of resting contact between ships | 0 | 0 | – | Holds; but see N11 |
+| Largest step jump beyond the ship's speed | – | 0.000 e in the three largest candidates | – | Holds |
+| Sling bonus in the step a ship comes back | 499 | **0** | 0 | **B1 fixed** |
+| Real sling passages per match, Modern | Tvillingarna 3.7, Månringen 2.9 | 4.3, 3.4 | – | Bots do not seek slings |
+| Largest damage from one shot | 36.4 | 38.1 | 150 destroys a fresh fighter | No one-shot kills between bots |
+| Top speed; share of time above 450 e/s | 811 e/s; 0–1.8 % | 824 e/s; 0–2.0 % | Hard cap 1,500 | Holds |
+| Most shots in flight | 48 | 48 | 4 × 12 (`maxLive`) | Holds |
+| Respawns | All after exactly 240 steps at own spawn | 5,556 of 5,556, the same | 2 s | Holds |
+| Deaths: shot / ram / body / wall | 90.6 / 8.6 / 0.5 / 0.2 % | 92.2 / 7.0 / 0.5 / 0.2 % | – | N7 stands |
+| Duels: deaths in the same step as the opponent's | 67 % | 64 % | – | N1 stands |
+| Duels: one-sided kills by slot 0 | 48.6–53.1 % (1,800 extra duels) | Grottan 50.2, Månringen 50.4, Tvillingarna 49.1 % (95 % intervals within 45–55) | 50 ± 5 % (plan, W8) | **Holds** |
+| Three players: wins by the slot that starts alone (slot 1) | Grottan 111/111, Tvillingarna 84/105 | 111/111, 82/103 | 33 % would be even | N3 stands |
+| Four players, Grottan: drawn | 98 of 110, 24 s | 98 of 110, 24 s; 109 of 110 matches identical | – | N2 stands |
+| Shots per hit | Grottan 1.5; Tvillingarna 3.0–3.2; Månringen 3.7 | 1.5; 3.2–3.4; **4.4** | – | Månringen worse (B4) |
+| Bot against a stationary ship, Grottan, Modern | 150–204 s, 2 of 6 unfinished after 600 s | **55–70 s, 40 of 40** | – | **B3 fixed** |
+| Difficulty steps | Not measurable: one bot | Same | From W6 | – |
+
+### G3. What changed in the soak, and why
+
+**The change comes from the bot, not from the collisions.** Each row is the full soak schedule (1,000 matches) with `sim` and `ai` taken from the commits named.
+
+| `sim` from | `ai` (bot) from | Decided / drawn | Time-outs | Månringen duels, mean | Rams as share of Månringen duel deaths |
+|---|---|---|---|---|---|
+| `dc3eca1` | `dc3eca1` | 614 / 386 | 0 | 96 s | 61 % |
+| `974ce11` | `dc3eca1` | 616 / 384 | 1 (Tvillingarna; N11) | 95 s | 60 % |
+| `dc3eca1` | `974ce11` | 625 / 375 | **37**, all Månringen | 137 s | 45 % |
+| `58466ee` | `974ce11` | 616 / 384 | 29, all Månringen | 128 s | 52 % |
+| `b4aa996` | `974ce11` | 609 / 391 | 34, all Månringen | 132 s | 54 % |
+| `92ba40d` / `974ce11` | `974ce11` | 609 / 391 | 34, all Månringen | 132 s | 54 % |
+
+- **The new bot on the old simulation** already gives the time-outs and the longer Månringen duels. **The new collision code with the old bot** gives the old figures.
+- The collision commits change the count only through chaos: a small change early in a match changes the rest of it (29, then 34). `92ba40d` and `3a8da92` do not change a single soak match: the step totals are identical, 10,717,502.
+- **Within the bot, the standoff rule is the cause** (`SimpleBot.java:38`, `:112–115`, from `58466ee`). On the 333 new-seed Månringen duels, a scratch copy of the current bot with the standoff set to 0 plays exactly like the old bot: 333 of 333 matches identical, 0 time-outs, 94 s. The other bot change, raising the aim for a landed target (`:271–274`), never comes into play between bots, because no bot ever landed in any of the runs.
+- **The four-player Grottan draws are not new.** They are N2: the two ships on each side kill each other, and all four are gone after 24 s in 98 of 110 matches. 109 of these 110 matches are identical to `dc3eca1`. The new per-row report only makes them visible.
+- **Slot 1 winning 225 of 306 three-player matches is not new either.** It is N3 (235 before). Slot 1 is the start point that is alone on its side in Grottan and Tvillingarna. In Månringen the three slots win 30/32/30.
+- **Counting time-outs.** A match at the time limit goes to the side with the most lives left (`Duel.java:46–47`, `:52`). Of the 34, 5 were decided that way and 29 were tied. They are therefore counted inside the 609 and 391, not beside them.
+
+### G4. Status of B1–B3
+
+**B1, the false sling bonus: fixed (checked).** `World.java:187` calls `SlingPassages.forget` (`:39`) for every destroyed ship. In the soak, sling bonuses in the step where the ship comes back fell from 499 to 0. The one remaining bonus of 0.0 e/s is a real passage in another step. There is a test, `SlingBonusTest.java:271`. The physics judge measured the same thing (`flyglabb.md`, N10).
+
+**B2, the soak's data: mostly fixed (checked).**
+
+What is now there:
+- `matcher.jsonl` has one row per match, with level, rules, players, steps, winner, time-out and kills by shot, by ram and "own" (`SoakTest.java:181`).
+- The report splits shots from rams and splits start slots by player count (`:226`).
+- With this the caller found the Månringen time-outs and the Grottan draws without my help.
+
+What is still missing:
+- the time, victim and killer of each kill;
+- shots, hits, sling passages and speeds;
+- deaths in the same step, and start slots by level.
+
+So time to first kill, shots per hit, sling use, speed against the soft cap and the cause of a time-out all still need an outside program. See N12.
+
+**B3, the bot cannot finish a landed ship in Grottan: fixed (checked), but the fix causes B4.**
+- In Grottan with Modern the bot now finishes a stationary ship in 55–70 s in all 40 matches (20 seeds, both slots), with 3 kills each. Before it took 150–204 s, and 2 of 6 were unfinished after 600 s. The other levels and rules are as before (54–71 s; Grottan with Klassisk 13.3 s, N10).
+- `DuelLevelsTest.java:89` tests this with the stationary ship in slot 0.
+- **The standoff is what fixes B3.** A scratch copy with only the raised aim was unfinished after 600 s in 3 of 20 matches, and most others took 100–570 s.
+
+### G5. New findings
+
+#### B4. Below 300 e the bot always backs away without firing, which drags out Månringen bot duels and makes the bot easy to beat up close
+
+- **What (read).** `SimpleBot.java:112–115`: when the target is nearer than `STANDOFF` = 300 e (`:38`), the bot turns its nose away, thrusts at full and does not fire. This applies to every target, flying or landed. It was added in `58466ee` to fix B3.
+- **How it plays out (traced, soak match 902, Månringen, Modern, duel).** From 25 s to the end both bots stay 40–230 e above the centre planet's surface (radius 600 e). A cycle of about 5.5 s repeats:
+  1. At 600–900 e apart, both fire a short burst. The bot checks the line of sight only against walls, not the planet (N6), and its aim leaves out the pull on a shot at a flying target.
+  2. The planet rule turns them away from the surface.
+  3. They close in. Below 300 e both turn away and thrust.
+  4. They pass each other at 36–54 e (touching is 12 e) and separate.
+
+  The match had 454 shots, 31 hits and **no kill in 180 s**. Without the limit, the first kill came at 183 s. Before the change, most deaths in Månringen duels were head-on crashes that destroyed both ships (61–65 %, N4).
+- **Measured.** In Månringen duels:
+  - 21 of 112 soak duels now have 90 s or more without a kill (before: 0). On 333 new seeds, 76 (23 %) reached 180 s (before: 0).
+  - Passes within 300 e rose from 3.5 to 8.7 per match, and near misses (closer than 100 e without touching) from 0.7 to 6.3.
+  - Both ships are within 400 e of the planet's surface 46 % of the time (before: 24 %).
+  - Shots per hit went from 2.9 to 6.2 (the 333 new-seed duels; 3.7 to 4.4 over all Månringen soak matches).
+- **Aggressive copy against the bot (checked).** A scratch copy of the bot that closes to 150 e and never backs off, against the shipped bot, over 40 duels per level:
+
+  | Level | Against the current bot (wins : losses) | Against the old bot (wins : losses) |
+  |---|---|---|
+  | Månringen | **25 : 8**; kills by shot 75 : 50 | 6 : 10 |
+  | Tvillingarna | 13 : 4 | 3 : 15 |
+  | Grottan | 0 : 2 | 0 : 2 |
+
+- **Why it matters.**
+  - The duel menu lets every seat be a bot (`DuelSetup.java:80`), and Modern and Klassisk have no time limit. So a bot-against-bot duel in Månringen will often run 3–6 minutes, with long stretches without a kill.
+  - A person meets the same rule. Up close the bot turns tail and stops shooting, and staying close is the obvious way to beat it. The playtest is to judge exactly this bot (FX_R12.13, `spelprov-protokoll.md`).
+  - The soak no longer gives a clean signal. When time-outs are normal, a real lock-up that ends on the limit would not stand out.
+- **A hint, not a design (checked, scratch copy only).** A copy that backs away only from a **landed** target (`distance < STANDOFF && other.landed()`) fixed B3 just as well: 20 of 20 stationary-ship matches in Grottan ended in 66–76 s. In the 333 Månringen duels it played exactly like the old bot (0 time-outs, 94 s). Two cautions:
+  - It would bring back the old bot's behaviour between flying ships, including the glued pair in N11.
+  - I have not run it on the full soak.
+- **Severity: Flaw.** It is not a Blocker. Every match ends, the soak's checks pass, and what it does to people needs the playtest. It should be fixed in the wave, or accepted by the customer, and preferably before the playtest judges the bot.
+
+#### N11. With the new collision code, two bots that do not back off can stay touching for a long time
+
+- **What (traced).** With the new `sim` and the old bot, soak match 561 (Tvillingarna, Klassisk, duel) went like this:
+  - At 66 s the ships crash at 272 e/s, and neither is destroyed.
+  - From 70 s to the limit at 180 s they stay **touching**, 12 e apart, which is the sum of their radii. They drift together near the east planet with 8,273 contact events below 5 e/s, and neither fires.
+  - In the same match at `dc3eca1` the ships do not stay together, and the match ends at 108 s.
+
+  A second case is match 534 (four players): 28 s of contact. That is 2 of 1,000 matches.
+- **Why (read, partly assumed).** Since `b4aa996`, ships that touch without closing in give no impact (`ShipCollisions.java:106`), and only overlap is pushed apart (`:58`). Two ships falling together stay together, which is physically reasonable. The old bot does not thrust inside 600 e except to escape danger. With a target 12 e away its aim jumps about, so it never fires. I assume the old code did not show this because it put ships back where they touched in every step (H1 in `flyglabb.md`), but I have not traced it.
+- **Where it stands.** The shipped bot backs away below 300 e, so this never happened in 1,333 matches with the current code (0 resting contacts). It is hidden by the very rule B4 is about. A fix for B4 that narrows the standoff may bring it back.
+- **Assessment: Note.** People will most likely fly apart. After the B4 fix, check resting contacts between ships in the soak.
+
+#### N12. What is still missing from the soak's data (the rest of B2)
+
+The soak's per-match row cannot show why a match stalls or who killed whom when. For this review I again had to replay the whole schedule with my own program. From W6, when bots and weapons change, every gate will need these per match:
+- each kill's time, victim, killer and cause;
+- shots and hits per slot;
+- sling passages;
+- top speed and time above the soft cap;
+- resting contacts between ships;
+- the longest stretch without a kill.
+
+A per-level split of start slots in the report would also show N3 directly. This does not stop the gate.
+
+#### N13. The collision and shot changes: what I looked for and did not find
+
+In the 1,000 soak matches and in the variant runs:
+- no pair of ships in play overlapped after a step, and the largest overlap was 0.0 e;
+- no ship jumped further than its speed allows. My coarse measure, distance moved minus the end-of-step speed, gave at most 1.8 e (1.7 e at `dc3eca1`). The three largest cases were 0.000 e when measured against the higher of the speeds before and after the step;
+- no ship ended up in a wall or outside the field, and no number became NaN;
+- no respawn failed.
+
+The shot's own speed cap (`0035`) did not show between bots. The largest damage from one shot was 38.1, against 36.4 before. No shot did 50 or more, and bots never went faster than 824 e/s. The one-shot kill that `0035` describes therefore does not happen between bots. Bots never pushed each other or rested against each other with the shipped bot, so **the soak does not exercise the new code paths for pushing and stacking** (H1, B5, B6 in `flyglabb.md`). The physics judge's tests cover them.
+
+#### N14. A correction to N4 above
+
+N4 says a crash at 500 e/s gives (500 − 20) × 0.3 = 144 damage. The physics judge has shown this is wrong (`flyglabb.md`, N7). Energy is counted in thousands, so the damage is (½ · 5.5 · 500² / 1000 − 20) · 0.3 ≈ 200. Both ships are destroyed from 442 e/s. The conclusion stands: a head-on crash at Månringen's usual 500 e/s destroys both. Rams are now 49–54 % of the deaths in Månringen duels, against 61–65 % before, because of B4.
+
+### G6. The earlier notes at 974ce11
+
+| Note | Status |
+|---|---|
+| N1, mutual kills | Stands: 64 % of duel deaths are in the same step as the opponent's |
+| N2, Grottan plays alike | Stands, unchanged (G3) |
+| N3, the lone start wins with three players | Stands, unchanged (G3) |
+| N4, rams in Månringen | Fewer rams because of B4; figures corrected in N14 |
+| N5, slow bot | Stands: gas 25 % and trigger 17 % of the time in play |
+| N6, the planet in between | Worse: B4 adds a planet-hugging stalemate |
+| N7, deaths mostly from each other | Stands (G2) |
+| N8, slings | Stands: 3.4–4.3 real passages per match in Modern, median gain 9–11 e/s |
+| N9, things not found | Stands, with N13 added |
+| N10, Grottan with Klassisk | Unchanged: 13.3 s for a ship without controls |
+
+### G7. Questions for the playtest
+
+1. **Close to the bot.** Fly within about 300 e of the bot. Does it turn and run without shooting? Can you win just by staying on its tail? Would you notice and use that? (B4)
+2. **Månringen against the bot.** How long does a duel take, and does it end up as circling low over the planet with few hits? (B4, N6)
+3. **Landing in Grottan.** Land and sit still. Does the bot finish you in about a minute (55–70 s between bots), and does its backing off and hovering look sensible? (B3)
+4. **Ships touching.** Two people: bump and push each other, and fly side by side touching. Do the ships move together as you expect, and do they ever seem stuck to each other? Bots never do this, so only people can show it. (N11, N13)
+5. **Three or four in Grottan.** Question 3 in section 6 is still open. Does the player who starts alone win by waiting, and does a four-player match end within half a minute? (N2, N3)
+
+### G8. What I could not check
+
+- Whether the game is fun, and how the bot feels. Whether people use the bot's backing off (B4), and whether people's ships ever stay stuck together (N11).
+- The pushing and stacking of ships in play. The shipped bots never touch for long, so the soak shows nothing about it (N13).
+- The scratch variant of the bot (backing off only from landed targets). I ran it only in 20 stationary-ship matches and 333 Månringen duels, not on the full soak and not against people.
+- Who the bot aims at, so FX_R12.10 still rests on `SimpleBotTest` (as in N9).
+- The client changes in `58466ee`. I did not run `quick` or `check`.
+
+### G9. Programs and data
+
+All in the scratchpad, outside the repository; it may be emptied on restart: `/private/tmp/claude-501/-Users-fredrikblomstedt-development-fysix-26-fysix2/dca4489f-94b4-450b-a9ef-9bc27250693b/scratchpad/`.
+- Probes in `probe/`: `SoakProbe2.java`, `SoakProbe3.java` (with the filter `-Donly=Månringen:2`), `Trace2.java`, `LongRun.java`, `JumpTrace.java`, `PassiveProbe.java`, `HugProbe.java`.
+- Older versions of `sim` and `ai`, and the scratch bots, in `variants/`.
+- Data, one row per match, in `out/`:
+  - `base`, `simonly`, `botonly`, `s58`, `sb4`, `s92` and `cur.jsonl`;
+  - `mr-*.jsonl`;
+  - `timeup-1200.txt`, `passive-*.txt` and `hug-*.txt`.
+- Analysis scripts: `analyse.py`, `extra.py`, `table.py`, `mr.py`.
+
+**Verdict: no Blocker from telemetry. B1 and B3 are fixed and B2 mostly, but the B3 fix brought a new Flaw, B4 (the bot backs away below 300 e without firing). B4 should be fixed, or accepted by the customer, before the human playtest judges the bot.**
