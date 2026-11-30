@@ -1,6 +1,6 @@
 # 0035 Krockar, skott och dödliga väggar efter flyglabbets granskning av W3
 
-**Status:** gäller. 2026-11-30. Våg W3. Ändrar tre punkter i `0023`: skottens fartak, var krockande skepp hamnar, och landning på dödliga väggar. Inget gränssnitt och inget filformat ändras. Avsnittet om krockar mellan skepp rättat samma dag efter omgranskningen (B5 och N13 där), eftersom den första rättningen lät skepp sjunka in i varandra intill väggar.
+**Status:** gäller. 2026-11-30. Våg W3. Ändrar tre punkter i `0023`: skottens fartak, var krockande skepp hamnar, och landning på dödliga väggar. Inget gränssnitt och inget filformat ändras. Avsnittet om krockar mellan skepp rättat två gånger samma dag efter omgranskningarna: den första rättningen lät två skepp sjunka in i varandra intill väggar (B5, N13), den andra tre eller fler (B6).
 
 ## Sammanhang
 
@@ -17,6 +17,10 @@ Omgranskningen av den första rättningen (samma rapport, avsnittet "Omgransknin
 - **B5.** Två skepp som möttes intill en vägg eller i ett hörn kunde sjunka in i varandra och bli kvar så, upp till 5,6 e i Grottan och 11,7 e i ett hörn utan gravitation. Kunde det ena skeppet inte ge vika, tog det andra inte över resten av överlappet, och skepp som låg stilla mot varandra sköts aldrig isär.
 - **N13.** Resten av steget efter en krock prövades bara där skeppet hamnade, inte längs vägen. Ett tungt skepp kunde knuffa en jagare genom en vägg 1 e tjock.
 
+Den andra omgranskningen (avsnittet "Andra omgranskningen") fann en sak till:
+
+- **B6.** Tre eller fler skepp i rad mot en vägg sjönk in i varandra, och fyra kunde gå igenom varandra. Paren löstes ett i taget, och isärskjutningen av ett par räknades i nästa par som skeppets egen väg i steget. Då lades skeppet tillbaka där mötet skulle ha skett, och isärskjutningen var ogjord.
+
 ## Beslut
 
 ### Krockar mellan skepp (ändrar 0023)
@@ -24,6 +28,7 @@ Omgranskningen av den första rättningen (samma rapport, avsnittet "Omgransknin
 - **Skepp som möts under steget** läggs där de rörde varandra och går resten av steget med sin nya fart.
 - **Skepp som rörde varandra redan när steget började**, som när det ena trycker det andra, behåller båda sin rörelse i steget.
 - **Inga skepp ligger kvar i varandra.** Det som är kvar av överlappet efter steget skjuts isär längs linjen mellan dem, det lätta längre. Kan det ena inte ge vika, mot en vägg, i ett hörn eller på en kropp, tar det andra resten. Ett skepp som ligger an mot en vägg glider längs den när det ger vika. Det gäller också skepp som ligger stilla mot varandra; då blir det ingen stöt och ingen händelse.
+- **Isärskjutningen görs först när alla stötar i steget är lösta**, och i upp till åtta varv över alla par. Ett par som skjuts isär kan trycka in ett av skeppen i ett tredje, och nästa varv tar det. Ingen isärskjutning räknas som en del av ett skepps väg i steget.
 - **En plats i en vägg eller en kropp används inte, och ingen flyttning går genom en vägg** (FX_R04.18). Kroppen räknas där den är vid stegets slut. Är platsen efter resten av steget upptagen prövas kontaktpunkten, och är också den upptagen står skeppet kvar där dess egen rörelse lämnade det.
 - Ett skepp räknas som fritt från en vägg eller en kropp om det ligger högst 2·10⁻⁹ e inne, dubbla toleransen i `Mover`, som lämnar ett skepp som ligger an så djupt. Ligger det djupare får det ändå flyttas, så länge det inte kommer djupare in; `Mover` trycker ut det nästa gång det rör sig.
 - Stöten, rörelsemängden och skadan är som förut. Bara var skeppen hamnar har ändrats.
@@ -56,7 +61,8 @@ Skillnaden ändrar vad som dödar (domarens uträkning). Med kapitel 21:s värde
 ## Följder
 
 - Två skepp som trycker varandra rör sig tillsammans. Med en jagare som trycker en annan i 3 s har paret 300 e/s och har gått 450 e, som motorkraften säger (`DamageTest`).
-- Två skepp överlappar efter ett steg bara när ingetdera kan ge vika, eller när fler än två trycks ihop och isärskjutningen av ett par trycker in ett av dem i ett tredje. Med fyra skepp som slåss i ett trångt rum med gravitation var det som mest 0,38 e i ett steg.
+- Skepp överlappar efter ett steg bara när ingetdera kan ge vika, eller när fler än två trycks ihop och åtta varv inte räcker. I Grottans hörn var det som mest 0,001 e i en stapel av tre eller fyra jagare som stod orörda i 60 s. I en rad av fyra som trycktes mot väggen i 30 s var det som mest 0,004 e. Inget skepp flyttades mer än 0,012 e längre än dess fart bar det i ett steg (mätt; testerna i `DamageTest` håller gränsen 0,1 e). Domarens slagsmål med fyra skepp är inte omkört.
+- En ramning mot ett skepp som ligger mot en vägg räknas inte som en krock, om den som rammar studsar mot väggen i samma steg (domarens N18). Det är äldre än det här beslutet och ändras inte här.
 - Ett skepp som vilar på ett annat ger fortfarande en `ShipsCollided` per steg, som förut.
 - Ett skott kan gå fortare än det hårda taket för skepp. Bilden räknar fram skottets läge ur dess fart, och boten räknar redan med skeppets fart plus mynningsfarten; ingen av dem räknar med taket.
 - Flyglabbets summa och duellens referenssumma (`0034`) är oförändrade.

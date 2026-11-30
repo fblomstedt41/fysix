@@ -19,6 +19,12 @@ final class ShipCollisions {
   /** Rounds of moving a place out of walls; a corner takes two. */
   private static final int SLIDE_PASSES = 4;
 
+  /**
+   * Rounds of pushing apart the ships that overlap. Pushing one pair apart can push a ship into a
+   * third, so a row of ships against a wall takes several.
+   */
+  private static final int SEPARATION_PASSES = 8;
+
   private final Ships ships;
   private final Walls walls;
   private final Bodies bodies;
@@ -38,7 +44,8 @@ final class ShipCollisions {
 
   /**
    * Finds every pair of ships whose paths in the step brought them together, and resolves the first
-   * contact of each pair, in slot order.
+   * contact of each pair, in slot order. Only then pushes apart the ships that still overlap, in
+   * rounds over all pairs, so that no pair's push is taken for a ship's path (docs/adr/0035).
    */
   void resolve(long now, List<SimEvent> out) {
     for (int a = 0; a < ships.count; a++) {
@@ -46,6 +53,19 @@ final class ShipCollisions {
         if (!ships.destroyed[a] && !ships.destroyed[b]) {
           collide(a, b, now, out);
         }
+      }
+    }
+    for (int pass = 0; pass < SEPARATION_PASSES; pass++) {
+      boolean moved = false;
+      for (int a = 0; a < ships.count; a++) {
+        for (int b = a + 1; b < ships.count; b++) {
+          if (!ships.destroyed[a] && !ships.destroyed[b]) {
+            moved |= separate(a, b);
+          }
+        }
+      }
+      if (!moved) {
+        break;
       }
     }
   }
@@ -84,9 +104,7 @@ final class ShipCollisions {
     double ma = ships.mass(a, tuning);
     double mb = ships.mass(b, tuning);
     if (closing >= 0) {
-      // Touching without closing in, as two ships at rest against each other: no impact, but
-      // they do not stay inside each other.
-      separate(a, b, ra, rb, ma, mb);
+      // Touching without closing in, as two ships at rest against each other: no impact.
       return;
     }
     double impulse = -(1 + tuning.shipRestitution) * closing / (1 / ma + 1 / mb);
@@ -104,8 +122,7 @@ final class ShipCollisions {
       place(b, bx + ships.vx[b] * rest, by + ships.vy[b] * rest, bx, by, rb);
     }
     // They lay against each other from the start, as when one pushes the other: each keeps the
-    // motion of its step (docs/adr/0035). Whatever overlap is left is pushed apart.
-    separate(a, b, ra, rb, ma, mb);
+    // motion of its step (docs/adr/0035). Whatever overlap is left is pushed apart afterwards.
     ships.landedOn[a] = Ships.NOT_LANDED;
     ships.landedOn[b] = Ships.NOT_LANDED;
     double impact = -closing;
@@ -123,25 +140,31 @@ final class ShipCollisions {
   /**
    * Pushes two ships apart until they no longer overlap, the light one farther. When one cannot
    * give way, against a wall, in a corner or on a body, the other takes the rest (docs/adr/0035).
+   * Tells whether either was moved.
    */
-  private void separate(int a, int b, double ra, double rb, double ma, double mb) {
-    giveWay(a, b, ra, rb, mb / (ma + mb));
-    giveWay(b, a, rb, ra, 1);
-    giveWay(a, b, ra, rb, 1);
+  private boolean separate(int a, int b) {
+    double ra = ships.radius(a, tuning);
+    double rb = ships.radius(b, tuning);
+    double ma = ships.mass(a, tuning);
+    double mb = ships.mass(b, tuning);
+    boolean moved = giveWay(a, b, ra, rb, mb / (ma + mb));
+    moved |= giveWay(b, a, rb, ra, 1);
+    moved |= giveWay(a, b, ra, rb, 1);
+    return moved;
   }
 
   /**
    * Moves ship {@code i} away from ship {@code j} by a share of their overlap, sliding along any
    * wall it lies against, or as far straight away as it fits. A ship that is moved has left the
-   * surface it was landed on.
+   * surface it was landed on. Tells whether it was moved.
    */
-  private void giveWay(int i, int j, double ri, double rj, double share) {
+  private boolean giveWay(int i, int j, double ri, double rj, double share) {
     double nx = ships.x[i] - ships.x[j];
     double ny = ships.y[i] - ships.y[j];
     double distance = StrictMath.sqrt(nx * nx + ny * ny);
     double overlap = ri + rj - distance;
     if (overlap <= 0) {
-      return;
+      return false;
     }
     if (distance == 0) {
       nx = i < j ? 1 : -1;
@@ -168,11 +191,13 @@ final class ShipCollisions {
       x = ships.x[i] + nx * moved;
       y = ships.y[i] + ny * moved;
     }
-    if (x != ships.x[i] || y != ships.y[i]) {
-      ships.x[i] = x;
-      ships.y[i] = y;
-      ships.landedOn[i] = Ships.NOT_LANDED;
+    if (x == ships.x[i] && y == ships.y[i]) {
+      return false;
     }
+    ships.x[i] = x;
+    ships.y[i] = y;
+    ships.landedOn[i] = Ships.NOT_LANDED;
+    return true;
   }
 
   /**
