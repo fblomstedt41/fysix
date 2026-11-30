@@ -25,13 +25,14 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W2 | Banformat version 2 och avstämningsformat version 2; filer i version 1 läses in och förs över | Testerna i `format` |
 | W3 | Skeppsklasser, vapen, regeluppsättningar (Modern, Klassisk), banformat 3, inställningar och ljudparametrar som datafiler | Testerna i `format` |
 | W3 | Kanon, skott i gravitationen, sköld, skrov, energi, skada av skott, väggar och krockar, dödliga väggar, återuppståndelse med skydd, liv, duellens slut, efterbrännare, broms | Testerna i `sim` |
+| W3 | Krockar mellan skepp: ett skepp som trycker ett annat flyttar båda, skepp i rad eller i en hög mot en vägg sjunker inte in i varandra, och inget skjuts genom en vägg | Testerna i `sim` (`DamageTest`) |
 | W3 | Paus, spelhastighet, statistik per spelare, serier | Testerna i `session` |
 | W3 | En enkel bot som undviker väggar och kroppar och skjuter; tre duellbanor; 1 000 botmatcher där inget tal blir ogiltigt, inget skepp hamnar i en vägg och varje match slutar senast vid sin tidsgräns | Testerna i `ai`; `./gradlew soak` skriver `build/soak/rapport.md` |
 | W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval för fyra spelare, tangenttestare, delad och gemensam kamera, HUD, ljudstyrning | Testerna i `client-core`, genom en skriptad körning från start till avslut |
 | W3 | Spelets skärmar ritade: meny, uppställning, delad duell, paus, duell i en ruta | Bildtesterna i `client-gdx`, mot referenser godkända av `bildgranskare` |
 | W3 | En duell mellan två botar i det riktiga fönstret med ljud i en minut, utan loggade fel | `./gradlew :desktop:smoke` skriver `build/smoke/rapport.md` |
 
-W2 i fönster är startat av byggaren 2026-11-29 och gick i 14 sekunder utan fel enligt loggen; det avbröts utifrån, så ingen flygning sparades. W3 i fönster är startat av byggaren 2026-11-30 och stod i huvudmenyn i knappt 30 sekunder utan fel. Ingen har sett det eller hört ljudet, och ingen handkontroll är prövad. Hur zoomen, flyghjälpen, sandlådan, duellen och ljuden känns och låter står därför inte i tabellen.
+W2 i fönster är startat av byggaren 2026-11-29 och gick i 14 sekunder utan fel enligt loggen; det avbröts utifrån, så ingen flygning sparades. W3 i fönster är startat av byggaren 2026-11-30 och stod i huvudmenyn i knappt 30 sekunder utan fel; röktestet gick igen efter grindens rättningar (`58efdfd`) utan fel. Ingen har sett det eller hört ljudet, och ingen handkontroll är prövad. Hur zoomen, flyghjälpen, sandlådan, duellen och ljuden känns och låter står därför inte i tabellen.
 
 Allt är prövat på macOS med Apple M1. Windows och Linux är inte prövade.
 
