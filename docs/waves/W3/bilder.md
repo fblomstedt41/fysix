@@ -209,3 +209,70 @@ Alla fem bilderna är 1 280 × 720 med alfa 255 i varje bildpunkt.
 4. Om spelare 2:s gula skepp och skott går att skilja från avgasflammans gula, och spelare 4:s orange från glöden (ADR 0031). Ingen bild visar avgaser i en duell.
 5. Om HUD:en går att läsa över väggar och ram (N5), och om skiljelinjen förväxlas med en vägg (N6).
 6. Menyerna med tangentbord och handkontroll. Att "Editor" inte går att välja syns inte i en stillbild.
+
+## Fjärde omgången: spelets fem skärmar vid commit 6509662, 2026-11-30
+
+Granskare: `bildgranskare`. Plattform: macOS, Apple M1 (`macos-aarch64`). Commit `6509662`. `git status` var tomt före och efter mina körningar.
+
+**Omdöme: B1 är åtgärdad, och så är N6 och N7. 0 Hinder, 0 Brister, inga nya fynd. Alla fem bilderna godkänns som referensbilder.**
+
+### Besked om referensbilder
+
+| Bild | Besked | SHA-256 |
+|---|---|---|
+| `game-menu.png` | **Godkänd** | `324c78ecb31246c189d4b0638629a6a3a994e059f5ed78f8f7c6e8bf40b0639a` |
+| `game-setup.png` | **Godkänd** | `b2bd1ca98ba22d071d391a9da44f2060adc5b225ca59dc8050b3a8d34af68efd` |
+| `game-split.png` | **Godkänd** | `f29fe13f7e3d46024f980c48b8325cbcea2d00e67d8e5682c18f9ccdc64daf56` |
+| `game-pause.png` | **Godkänd** | `bbbc93f2133c531c92b93e4ca6f026d095ca29b468eb1ba6aebfcc3dee29d382` |
+| `game-shared.png` | **Godkänd** | `77f1b35311a1c3d253fd8212203dc799e77a8f05007af5f7dfe64f18eecca778` |
+
+De godkända summorna från tredje omgången för `game-menu.png`, `game-split.png` och `game-pause.png` gäller inte längre. Alla fem bilderna är 1 280 × 720 med alfa 255.
+
+Jag jämförde bildpunkt för bildpunkt med bilderna från tredje omgången. Allt som skiljer ligger där rättningarna ska synas, och inget annat har ändrats:
+
+| Bild | Skiljer | Var, och vad jag såg |
+|---|---|---|
+| `game-menu.png` | 2 591 | "kommer senare" (x 360–439, rad 120–159) och hjälpraden "Upp och ned väljer rad   Enter väljer" (x 200–559, rad 640–719). Texten är hel, svag och läsbar. |
+| `game-setup.png` | 0 | Samma fil som jag godkände i tredje omgången. |
+| `game-split.png` | 1 440 | Bara skiljelinjen, i x 639–640 hela vägen ned. Färgen är (103, 105, 114), ljusgrå. Den syns tydligt och kan inte tas för väggarnas blå. |
+| `game-pause.png` | 3 622 | Skiljelinjen som ovan och hjälpraden "Upp och ned väljer rad   Enter väljer   Esc fortsätter". |
+| `game-shared.png` | 324 | Två fläckar med 162 bildpunkter vardera, kring skeppen (x 80–119 och 1 160–1 199, rad 640–679). |
+
+### B1 och noteringarna
+
+- **B1, åtgärdad.** I `game-shared.png` har båda ringarna nu en pil i spelarens färg. Pilen pekar rakt upp, åt nosens håll (startvärde 90°), och går 9 rader ut ur ringen, rad 656–664. Det är samma längd som i flyglabbet (`lab-start.png`, rad 341–349).
+  - Ändringen finns i `GameScene.java`.
+  - Nytt test: `GameViewTest.aShipTooSmallToReadHasARingAndAnArrowInItsPlayersColour`. Det gick igenom i min körning, liksom de andra sju testerna i `GameViewTest`.
+  - Testet kräver en öppen linje med fem punkter i varje spelares färg. Skrovet har fyra punkter, så det är pilen som räknas. Att testet faller utan pil har jag antagit, inte prövat.
+- **N6, åtgärdad.** Skiljelinjen är ljusgrå. `GameRenderTest` letar nu efter grått. Färgen (103, 105, 114) uppfyller det nya villkoret.
+- **N7, åtgärdad.** Huvudmenyn säger "kommer senare", och hjälpraderna i huvudmenyn och pausen nämner inte vänster och höger.
+- **Kvar till grindrapporten:**
+  - N3. Pilen har samma form för alla spelare, så i ringläget skiljer fortfarande bara pricken.
+  - N4, N5 och N8. N8 gäller fortfarande: `GameRenderTest` hoppas över, 4 av 4, tills referenserna ligger inne.
+
+### Vad jag kontrollerade
+
+**Kört:**
+
+- `./gradlew :client-gdx:renderProbe --rerun` två gånger på ren arbetskatalog vid `6509662`, båda med slutkod 0.
+  - De fem spelbilderna fick båda gångerna samma summor som samordnarens.
+  - De sju referensbilderna är oförändrade.
+- `./gradlew :client-gdx:renderTest`: 30 tester. 26 gick igenom och 4 hoppades över.
+- `./gradlew :client-core:test --tests '*GameViewTest*'`: 8 tester, alla gick igenom.
+
+**Mätt:** med egna program utanför repot.
+
+- Var bilderna skiljer sig från tredje omgångens.
+- Skiljelinjens bildpunkter.
+- Rutnät och förstoringar av båda skeppen med ring och pil.
+- Alfa.
+
+**Tittat på:** alla fem bilderna i hel storlek.
+
+**Läst:** `git show 6509662` för `GameFlow.java`, `GameScene.java`, `PaneDividers.java`, `GameRenderTest.java`, `GameViewTest.java` och ADR 0031 och 0033. `SceneBuilder.addHeadedLine`. `git diff --stat 20788ee 6509662`, som visar att `caf260f` också ändrade `client-core`. I bilderna syns det bara som ovan; `game-setup.png` är oförändrad.
+
+**Inte gjort:** Jag har inte kört `check` eller `run`. Jag har inte sett fönstret eller någon rörelse. Jag har inte ändrat några filer i repot utom den här rapporten, inte kopierat några bilder och inte gjort några commits.
+
+### Vad en människa behöver se i spel
+
+Samma som i tredje omgången, punkt 1–6. Punkt 2, nosens håll i ringläget, kan nu bedömas med pilen.
