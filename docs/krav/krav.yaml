@@ -28,7 +28,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R01.05
     text: "Banor ska kunna byggas i en inbyggd editor utan programmering."
     prio: Ska
@@ -113,7 +113,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R02.08
     text: "Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis."
     prio: Ska
@@ -155,7 +155,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R02.15
     text: "En flyghjälp ska kunna slås på: banprognos (krav FX_R04.21) och en \"vänd mot färdriktningen\"-tangent som vrider skeppet rakt bakåt mot hastigheten för bromsning."
     prio: Bör
@@ -173,7 +173,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R03.02
     text: "Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last."
     prio: Ska
@@ -317,7 +317,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R04.11
     text: "Kroppar med fast yta ska gå att kollidera med, studsa mot och landa på."
     prio: Ska
@@ -959,13 +959,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R08.12
     text: "Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början."
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R08.13
     text: "Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den."
     prio: Bör
@@ -989,7 +989,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R08.17
     text: "Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra."
     prio: Kan
@@ -1013,7 +1013,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R09.01.02
     text: "Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål."
     prio: Ska
@@ -1079,7 +1079,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R09.05
     text: "I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas."
     prio: Ska
@@ -1115,7 +1115,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R09.11
     text: "Spelet ska levereras med minst 5 duellbanor, varav minst 2 grottbanor med jämn gravitation, och minst 5 loppbanor. Alla ska gå att öppna i editorn."
     prio: Ska
@@ -1139,13 +1139,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R09.15
     text: "Regeluppsättningen ska kunna ange spelhastighet från 50 till 150 %."
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R09.16
     text: "Spelet ska levereras med ett övningsuppdrag och en kampanj på minst 10 uppdrag, byggda i den egna editorn."
     prio: Ska
@@ -1769,7 +1769,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R13.01
     text: "Per spelare och match ska följande räknas: avlossade skott, träffar, förstörda skepp, förluster, egna krascher, flygtid, bränsle, högsta fart och antal slungor."
     prio: Ska
@@ -1787,7 +1787,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R13.04
     text: "Rekord ska sparas per bana och regeluppsättning. Ett rekord satt med andra regler än banans standard ska märkas \"Ändrade regler\"."
     prio: Ska
@@ -1967,7 +1967,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R15.02
     text: "Varje händelse ska ha ett eget ljud: skott, sköldträff, skrovträff, väggkontakt, explosion i varje storlek, plock, landning, tankning, målsökning och varningar för lågt bränsle och skrov. Inga två ska dela ljud."
     prio: Ska
@@ -1979,7 +1979,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R15.04
     text: "Gravitationen ska höras: en låg ton som växer med dragningen där skeppet är."
     prio: Bör
@@ -2003,13 +2003,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R15.08
     text: "Minst 32 ljud ska kunna spelas samtidigt. När alla röster är upptagna ska det minst viktiga ljudet ge plats för ett viktigare, enligt en angiven förtursordning. Ljudresurser ska återanvändas och frigöras; ljud får inte laddas eller skapas i spelslingan."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R15.09
     text: "Ljudfel ska loggas och inte tystas ned."
     prio: Ska
@@ -2021,7 +2021,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R15.11
     text: "Ljudeffekter och musik ska skapas ur parameterfiler i projektet (syntes), så att varje ljud går att återskapa och ändra."
     prio: Ska
@@ -2039,7 +2039,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R16.02
     text: "Runt skeppet ska en pil kunna visa färdriktning och fart, och en annan den sammanlagda gravitationens riktning och styrka."
     prio: Ska
@@ -2063,7 +2063,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R16.06
     text: "Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan."
     prio: Ska
@@ -2118,7 +2118,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R16.15
     text: "Textstorleken i gränssnittet ska gå att ställa in."
     prio: Bör

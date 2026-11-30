@@ -32,6 +32,7 @@ public final class DuelSetup {
 
   private final List<String> levelNames;
   private final List<String> ruleNames;
+  private final List<Integer> ruleLives;
   int level;
   int rules;
   private int series;
@@ -46,10 +47,13 @@ public final class DuelSetup {
    *
    * @param levelNames the names of the levels to choose from
    * @param ruleNames the names of the rule sets to choose from, the standard for duel first
+   * @param ruleLives the lives each rule set starts every player with, in the same order
    */
-  public DuelSetup(List<String> levelNames, List<String> ruleNames) {
+  public DuelSetup(List<String> levelNames, List<String> ruleNames, List<Integer> ruleLives) {
     this.levelNames = List.copyOf(levelNames);
     this.ruleNames = List.copyOf(ruleNames);
+    this.ruleLives = List.copyOf(ruleLives);
+    java.util.Arrays.fill(lives, ruleLives.get(0));
   }
 
   /** The number of wins that takes the series; 1 for a single match. */
@@ -79,8 +83,12 @@ public final class DuelSetup {
     return SEATS.get(Math.floorMod(SEATS.indexOf(seat) + direction, SEATS.size()));
   }
 
-  /** The rows of the menu; the last starts the duel. */
-  List<MenuRow> rows() {
+  /**
+   * The rows of the menu; the last starts the duel.
+   *
+   * @return the rows
+   */
+  public List<MenuRow> rows() {
     List<MenuRow> rows = new ArrayList<>();
     rows.add(new MenuRow("Läge", "Duell", true));
     rows.add(new MenuRow("Bana", levelNames.get(level), true));
@@ -114,11 +122,15 @@ public final class DuelSetup {
    * @param row the row
    * @param direction +1 for the next choice, -1 for the previous
    */
-  void change(int row, int direction) {
+  public void change(int row, int direction) {
     switch (row) {
       case 0 -> {}
       case 1 -> level = Math.floorMod(level + direction, levelNames.size());
-      case 2 -> rules = Math.floorMod(rules + direction, ruleNames.size());
+      case 2 -> {
+        // A new rule set gives every player its lives; a handicap is set after it (FX_R09.10).
+        rules = Math.floorMod(rules + direction, ruleNames.size());
+        java.util.Arrays.fill(lives, ruleLives.get(rules));
+      }
       case 3 -> series = Math.floorMod(series + direction, SERIES.length);
       default -> {
         int player = (row - 4) / 3;

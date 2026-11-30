@@ -78,6 +78,14 @@ public final class GameData {
     return names;
   }
 
+  List<Integer> ruleLives() {
+    List<Integer> lives = new ArrayList<>();
+    for (RuleSet set : rules) {
+      lives.add(set.lives());
+    }
+    return lives;
+  }
+
   List<String> ruleNames() {
     List<String> names = new ArrayList<>();
     for (RuleSet set : rules) {

@@ -73,7 +73,8 @@ public final class GameMatch {
   void frame(double seconds) {
     events.clear();
     match.advance(seconds, events::add);
-    picture.update(match.view(), input, events, seconds);
+    // The picture's own clocks run on game time, like everything else in the match (FX_R02.13).
+    picture.update(match.view(), input, events, seconds * rules.gameSpeed());
     if (match.view().match().over()) {
       overFor += seconds;
     }

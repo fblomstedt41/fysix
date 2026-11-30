@@ -73,7 +73,8 @@ public final class GameFlow {
     this.environment = environment;
     this.settings = settings;
     this.input = new InputMapper(settings);
-    this.setup = data == null ? null : new DuelSetup(data.levelNames(), data.ruleNames());
+    this.setup =
+        data == null ? null : new DuelSetup(data.levelNames(), data.ruleNames(), data.ruleLives());
     this.state = data == null ? State.FAILED : State.MAIN;
     this.audio =
         data == null

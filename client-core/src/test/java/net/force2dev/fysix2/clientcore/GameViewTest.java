@@ -278,4 +278,38 @@ class GameViewTest {
                     && shape.strength() == 0.35f)
         .count();
   }
+
+  @Test
+  @Krav("FX_R16.06")
+  void theEffectsSettingDecidesHowMuchExhaustAndHowManyFrontsAreDrawn() {
+    SettingsDef s = InputMapperTest.shipped();
+    SettingsDef none =
+        new SettingsDef(
+            s.formatVersion(),
+            s.players(),
+            s.volumeAll(),
+            s.volumeEffects(),
+            s.volumeMusic(),
+            s.volumeInterface(),
+            s.fullscreen(),
+            s.vsync(),
+            0.0,
+            s.predictedPath(),
+            s.autoZoom(),
+            s.zoom(),
+            s.splitScreen(),
+            s.language(),
+            s.textScale());
+    Duel full = new Duel("grottan", "modern", 2);
+    Duel plain = new Duel("grottan", "modern", 2, none);
+    for (Duel duel : List.of(full, plain)) {
+      duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+      duel.frames(30);
+    }
+    assertTrue(dots(full.panes().get(0).scene()) > dots(plain.panes().get(0).scene()) + 20);
+  }
+
+  private static long dots(DrawList list) {
+    return list.shapes().stream().filter(shape -> shape instanceof DrawList.Dot).count();
+  }
 }

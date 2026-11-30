@@ -48,6 +48,10 @@ public final class GameView {
   private final boolean paths;
   private final boolean splitFromStart;
   private final double afterburnerFactor;
+
+  /** How much of the effects is drawn, from the settings (FX_R16.06). */
+  private final double effects;
+
   private final List<AutoZoom> zooms = new ArrayList<>();
   private final double[] half;
   private final double[] factor;
@@ -81,6 +85,7 @@ public final class GameView {
     this.paths = rules.predictedPath() && settings.predictedPath();
     this.splitFromStart = settings.splitScreen();
     this.afterburnerFactor = tuningSet.value("afterburner.factor");
+    this.effects = settings.effects();
     this.split = splitFromStart;
     half = new double[players.size()];
     factor = new double[players.size()];
@@ -135,9 +140,18 @@ public final class GameView {
   public void update(WorldView view, InputMapper input, List<SimEvent> events, double seconds) {
     for (SimEvent event : events) {
       if (event instanceof SimEvent.Destroyed destroyed) {
-        particles.emitBurst(destroyed.x(), destroyed.y(), 0, 0, SPARKS, SPARK_SPEED, SPARK_LIFE);
-        blasts.add(destroyed.x(), destroyed.y(), FRONT_REACH);
-      } else if (event instanceof SimEvent.Exploded exploded) {
+        particles.emitBurst(
+            destroyed.x(),
+            destroyed.y(),
+            0,
+            0,
+            (int) Math.round(SPARKS * effects),
+            SPARK_SPEED,
+            SPARK_LIFE);
+        if (effects > 0) {
+          blasts.add(destroyed.x(), destroyed.y(), FRONT_REACH);
+        }
+      } else if (event instanceof SimEvent.Exploded exploded && effects > 0) {
         blasts.add(exploded);
       }
     }
@@ -146,7 +160,10 @@ public final class GameView {
       ShipStatus status = view.status(slot);
       if (!status.destroyed()) {
         particles.emitExhaust(
-            state, status.afterburner() ? afterburnerFactor : state.thrust(), seconds, tuning);
+            state,
+            (status.afterburner() ? afterburnerFactor : state.thrust()) * effects,
+            seconds,
+            tuning);
       }
       int player = players.get(slot);
       boolean person = !bots.get(slot);

@@ -276,4 +276,20 @@ class GameSessionTest {
     game.press("Enter");
     assertTrue(game.session.quitRequested());
   }
+
+  @Test
+  @Krav({"FX_R09.10", "FX_R09.04"})
+  void choosingARuleSetGivesEveryPlayerItsLivesAndAHandicapIsSetAfter() {
+    net.force2dev.fysix2.clientcore.internal.DuelSetup setup =
+        new net.force2dev.fysix2.clientcore.internal.DuelSetup(
+            List.of("Bana"), List.of("Modern", "Lång"), List.of(3, 5));
+    assertEquals("3", setup.rows().get(5).value());
+    setup.change(2, 1);
+    assertEquals("Lång", setup.rows().get(2).value());
+    assertEquals("5", setup.rows().get(5).value());
+    assertEquals("5", setup.rows().get(8).value());
+    setup.change(5, -1);
+    assertEquals("4", setup.rows().get(5).value(), "player 1 with a handicap");
+    assertEquals("5", setup.rows().get(8).value());
+  }
 }
