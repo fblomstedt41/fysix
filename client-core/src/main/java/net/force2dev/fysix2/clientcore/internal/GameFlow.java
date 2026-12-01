@@ -96,7 +96,13 @@ public final class GameFlow {
               "inställningarna nämner handlingar som spelet inte har; de hoppas över: " + unknown);
     }
     this.setup =
-        data == null ? null : new DuelSetup(data.levelNames(), data.ruleNames(), data.ruleLives());
+        data == null
+            ? null
+            : new DuelSetup(
+                data.levelNames("duel"),
+                data.levelNames("race"),
+                data.ruleNames(),
+                data.ruleLives());
     this.state = data == null ? State.FAILED : State.MAIN;
     this.audio =
         data == null
@@ -467,6 +473,18 @@ public final class GameFlow {
 
   private String resultTitle() {
     int winner = match.view().match().winner();
+    if (match.view().race(0).gates() > 0) {
+      // A race: who was fastest, and in what time (FX_R09.05).
+      if (winner < 0) {
+        return "Ingen kom i mål";
+      }
+      int slot = match.players.indexOf(match.players.get(winner));
+      return String.format(
+          java.util.Locale.ROOT,
+          "Spelare %d vann loppet på %.1f s",
+          match.players.get(winner) + 1,
+          match.view().race(slot).seconds());
+    }
     String head = winner < 0 ? "Oavgjort" : "Spelare " + (match.players.get(winner) + 1) + " vann";
     if (series.winsNeeded() > 1) {
       head += series.winner() >= 0 ? " serien" : "";

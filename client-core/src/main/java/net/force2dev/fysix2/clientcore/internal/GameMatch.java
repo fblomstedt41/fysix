@@ -48,7 +48,8 @@ public final class GameMatch {
 
   GameMatch(GameData data, DuelSetup setup, InputMapper input, SettingsDef settings, String build) {
     this.input = input;
-    level = data.levels.get(setup.level);
+    int index = data.levelsFor(setup.modeName()).get(setup.level);
+    level = data.levels.get(index);
     rules = data.rules.get(setup.rules);
     players = setup.players();
     List<Pilot> pilots = new ArrayList<>();
@@ -66,17 +67,19 @@ public final class GameMatch {
     match =
         new Match(
             Simulations.create(
-                new MatchSetup(level, data.tuning, rules, data.weapons(), pilots, 0L)),
+                new MatchSetup(
+                    level, data.tuning, rules, data.weapons(), pilots, 0L, setup.modeName())),
             sources);
     recorder =
         new Recorder(
             DuelRecording.header(
                 data,
                 build,
-                data.levelPaths.get(setup.level),
+                data.levelPaths.get(index),
                 GameData.RULE_SETS.get(setup.rules),
                 pilots,
-                0L));
+                0L,
+                setup.modeName()));
     match.addInputListener(recorder);
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());

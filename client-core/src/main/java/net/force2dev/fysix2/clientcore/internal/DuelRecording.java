@@ -30,8 +30,6 @@ public final class DuelRecording {
           "data/weapons/bomb.json",
           "data/weapons/shrapnel.json");
 
-  private static final String DUEL = "duel";
-
   private DuelRecording() {}
 
   /**
@@ -43,17 +41,24 @@ public final class DuelRecording {
    * @param rules the rule set's path
    * @param pilots the slots
    * @param seed the simulation's seed
+   * @param mode the match's mode: a duel or a race
    * @return the header
    */
   static ReplayHeader header(
-      GameData data, String build, String level, String rules, List<Pilot> pilots, long seed) {
+      GameData data,
+      String build,
+      String level,
+      String rules,
+      List<Pilot> pilots,
+      long seed,
+      String mode) {
     ByteArrayOutputStream all = new ByteArrayOutputStream();
     for (String path : DATA) {
       all.writeBytes(data.file(path));
     }
     all.writeBytes(data.file(rules));
     StringBuilder setup =
-        new StringBuilder(DUEL).append(' ').append(level).append(' ').append(rules);
+        new StringBuilder(mode).append(' ').append(level).append(' ').append(rules);
     for (Pilot pilot : pilots) {
       setup.append(' ').append(pilot.lives()).append(':').append(pilot.ability().name());
     }
@@ -78,8 +83,8 @@ public final class DuelRecording {
    */
   public static long play(GameData data, String build, Replay replay) {
     String[] words = replay.header().setup().split(" ", -1);
-    if (words.length < 4 || !words[0].equals(DUEL)) {
-      throw new ReplayException("the recording is not of a duel: " + replay.header().setup());
+    if (words.length < 4 || !GameData.MODES.contains(words[0])) {
+      throw new ReplayException("the recording is not of a match: " + replay.header().setup());
     }
     int level = data.levelPaths.indexOf(words[1]);
     int rules = GameData.RULE_SETS.indexOf(words[2]);
@@ -96,7 +101,8 @@ public final class DuelRecording {
     } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
       throw new ReplayException("the recording's setup is damaged: " + replay.header().setup());
     }
-    ReplayHeader current = header(data, build, words[1], words[2], pilots, replay.header().seed());
+    ReplayHeader current =
+        header(data, build, words[1], words[2], pilots, replay.header().seed(), words[0]);
     Simulation simulation =
         Simulations.create(
             new MatchSetup(
@@ -105,7 +111,8 @@ public final class DuelRecording {
                 data.rules.get(rules),
                 data.weapons(),
                 pilots,
-                replay.header().seed()));
+                replay.header().seed(),
+                words[0]));
     Playback.run(replay, current, simulation, event -> {});
     return simulation.stateHash();
   }

@@ -17,6 +17,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/flyglabb.json` | Bana: Flyglabbet | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/grottan.json` | Bana: Grottan | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/manringen.json` | Bana: Månringen | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `levels/runt-planeten.json` | Bana: Runt planeten (lopp) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/tvillingarna.json` | Bana: Tvillingarna | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |

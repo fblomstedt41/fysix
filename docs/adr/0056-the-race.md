@@ -21,3 +21,11 @@ FX_R09.01.02 asks for the race (1–4 players): through numbered gates on time, 
 
 - **Not yet in the client:** the menu's choice of the race, gates drawn, the next gate on the display and an arrow toward it, the results with times, and saved best times (FX_R09.05, FX_R13.04). Until then FX_R09.01.02 and FX_R09.05 are in progress.
 - **"First to the finish"** as its own way to end a race is not built: a race ends when all have finished. Whether that is enough is a question for the customer.
+
+## Addendum, 2026-12-01: the race in the game
+
+- **The setup menu's "Läge" row** switches between the duel and the race when a shipped level is made for races; the "Bana" row then offers only the levels of that mode (FX_R09.02). A race takes one player or more, a duel two.
+- **A recording's setup line** begins with the mode, and a race plays back as a race.
+- **On the screen:** the gates are drawn as lines across their direction with a chevron the way they point, the next gate of the pane's players brighter. The display shows "Port n av m   Tid t s", and at the finish "I mål på t s". The radar marks every gate and the next one larger, and an arrow at the edge points toward the next gate in white, besides the arrow toward the nearest rival (FX_R08.14: the goal is the next gate). The results say who won the race and in what time.
+- **The first race level** is `levels/runt-planeten.json`, five gates round a planet with a sling bonus.
+- **Not yet:** saving the best time per level (FX_R09.05, FX_R13.04), a bot that races, and four more race levels (FX_R09.11).

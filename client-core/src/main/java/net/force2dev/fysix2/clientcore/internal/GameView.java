@@ -5,10 +5,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.clientcore.api.Action;
+import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.Ring;
+import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
@@ -16,6 +19,7 @@ import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.PredictedPath;
+import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
 import net.force2dev.fysix2.sim.api.SimConstants;
@@ -45,6 +49,9 @@ public final class GameView {
 
   private final ClientTuning tuning;
   private final ShipDef ship;
+
+  /** The race's gates; none in a duel. */
+  private final List<GateDef> gates;
 
   /** The primary weapon as the display shows it, with what it uses. */
   private final String weaponLine;
@@ -113,6 +120,7 @@ public final class GameView {
       List<Integer> players,
       List<Boolean> bots) {
     this.tuning = new ClientTuning(tuningSet);
+    this.gates = level.gates();
     // The level sets how close the camera comes and how far it goes by itself (FX_R08.07).
     tuning.set("camera.baseView", level.minView());
     tuning.set("camera.maxView", level.maxView());
@@ -520,11 +528,7 @@ public final class GameView {
               : null);
     }
     List<Ring> rings = WaveRings.rings(view, alpha, camera, width, height, distortion);
-    return new GamePane(
-        x,
-        y,
-        width,
-        height,
+    DrawList scene =
         GameScene.build(
             view,
             alpha,
@@ -536,10 +540,70 @@ public final class GameView {
             players,
             predicted,
             width,
-            height),
+            height);
+    addGates(view, camera, width, height, owners, scene);
+    return new GamePane(
+        x,
+        y,
+        width,
+        height,
+        scene,
         rings,
-        Radar.build(view, still, width, height, players, owners),
+        Radar.build(view, still, width, height, players, owners, gates),
         hud);
+  }
+
+  /**
+   * Draws the race's gates as lines across their direction, with a mark of the way they point; the
+   * next gate of the pane's players brighter (FX_R07.03.10).
+   */
+  private void addGates(
+      WorldView view,
+      CameraState camera,
+      int width,
+      int height,
+      List<Integer> owners,
+      DrawList out) {
+    List<GateDef> next = new ArrayList<>();
+    for (int owner : owners) {
+      GateDef gate = Radar.nextGate(view, owner, gates);
+      if (gate != null) {
+        next.add(gate);
+      }
+    }
+    for (GateDef gate : gates) {
+      double dirX = Math.cos(Math.toRadians(gate.directionDegrees()));
+      double dirY = Math.sin(Math.toRadians(gate.directionDegrees()));
+      double hx = -dirY * gate.width() / 2;
+      double hy = dirX * gate.width() / 2;
+      float strength = next.contains(gate) ? 1f : 0.4f;
+      out.add(
+          new DrawList.Polyline(
+              new float[] {
+                camera.screenX(gate.x() - hx, width),
+                camera.screenY(gate.y() - hy, height),
+                camera.screenX(gate.x() + hx, width),
+                camera.screenY(gate.y() + hy, height)
+              },
+              false,
+              Palette.LIGHT,
+              strength));
+      // A chevron at the middle, pointing the way the gate is passed.
+      double size = gate.width() / 8;
+      out.add(
+          new DrawList.Polyline(
+              new float[] {
+                camera.screenX(gate.x() - dirX * size + hx / 4, width),
+                camera.screenY(gate.y() - dirY * size + hy / 4, height),
+                camera.screenX(gate.x(), width),
+                camera.screenY(gate.y(), height),
+                camera.screenX(gate.x() - dirX * size - hx / 4, width),
+                camera.screenY(gate.y() - dirY * size - hy / 4, height)
+              },
+              false,
+              Palette.LIGHT,
+              strength));
+    }
   }
 
   /** The weapons' names in the display; a weapon without one is shown by its id. */
@@ -583,7 +647,21 @@ public final class GameView {
           String.format(Locale.ROOT, "Energi %.0f   Bränsle %.0f", status.energy(), status.fuel()));
       lines.add(String.format(Locale.ROOT, "Fart %.0f   %s", state.speed(), weaponLine));
     }
-    lines.add("Liv " + status.lives() + "   Mål: sista skepp kvar");
+    RaceStatus race = view.race(slot);
+    if (race.gates() > 0) {
+      // In a race: the next gate and the time, or the time at the finish (FX_R09.05).
+      lines.add(
+          race.finished()
+              ? String.format(Locale.ROOT, "I mål på %.1f s", race.seconds())
+              : String.format(
+                  Locale.ROOT,
+                  "Port %d av %d   Tid %.1f s",
+                  race.nextGate(),
+                  race.gates(),
+                  race.seconds()));
+    } else {
+      lines.add("Liv " + status.lives() + "   Mål: sista skepp kvar");
+    }
     if (!status.destroyed() && outside(view, state)) {
       // Beyond a soft edge the pull brings the ship back; the player is told why (FX_R07.05).
       lines.add("Utanför banan – vänd tillbaka");

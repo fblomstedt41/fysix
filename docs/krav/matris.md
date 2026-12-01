@@ -10,8 +10,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 30 | 48 | 1 |
 | W2 | 18 | 11 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
-| W4 | 30 | 14 | 29 | 0 |
-| W5 | 50 | 6 | 16 | 0 |
+| W4 | 30 | 15 | 29 | 0 |
+| W5 | 50 | 7 | 16 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -203,7 +203,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.04.07 | Ska | klar | `FormatsTest.aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes`, `BombTest.theSecondButtonDropsABombThatExplodesWhenItsFuseRunsOut`, `BombTest.aBombGoesOffWhereItHitsAndPushesMoreThanItHurts`, `BombTest.aBombThatGoesOffOnItsFuseLeavesItsThrowerAlone` | – |
 | FX_R06.07 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits` | – |
 | FX_R07.03.04 | Ska | klar | `CameraAndSceneTest.anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.anAsteroidHasAHullAndAnOutlineAndWrongOnesAreRejected`, `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `AsteroidTest.aStoneWithoutAHullIsNeverDestroyed`, `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone`, `LooseCollisionTest.anAsteroidThatHitsAShipHardEnoughExplodesOnThatShipsAccount`, `OffAxisTest.aHeavierAsteroidExplodesInALargerWaveWithMoreShrapnel` | – |
-| FX_R08.14 | Ska | pågår | `GameViewTest.theRadarShowsTheWholeLevelWithItsBodiesWallsShipsAndThePartThePaneShows`, `GameViewTest.anArrowAtTheEdgePointsTowardTheNearestEnemyOutsideThePicture`, `GameViewTest.theRadarFadesWhileAShipIsUnderIt` | – |
+| FX_R08.14 | Ska | klar | `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `GameViewTest.theRadarShowsTheWholeLevelWithItsBodiesWallsShipsAndThePartThePaneShows`, `GameViewTest.anArrowAtTheEdgePointsTowardTheNearestEnemyOutsideThePicture`, `GameViewTest.theRadarFadesWhileAShipIsUnderIt` | – |
 | FX_R08.15 | Ska | klar | `GameViewTest.aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore`, `GameViewTest.theShakeThrowsTheCameraAboutDiesAwayAndIsScaledByTheSetting` | – |
 | FX_R14.01 | Ska | klar | `GameViewTest.theRingsThatBendThePictureAreTheSimulationsWavesAtMostEightNewestFirst`, `FormatsTest.aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour`, `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `WaveTest.aWaveIsAnEventWithCentreImpulseFrontAndReachThatGrowsUntilItIsGone` | – |
 | FX_R14.02 | Ska | pågår | `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone`, `AsteroidTest.aShipThatShootsAHeavyAsteroidApartIsNotHitByItsOwnShotsInTheBlast`, `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
@@ -241,10 +241,10 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.06 | Ska | klar | `LevelWorldTest.aWallsMaterialSetsHowMuchBouncesBackAndHowMuchItRubsOff`, `LevelWorldTest.aWallsMaterialSetsHowMuchAHardContactHurts` | – |
 | FX_R07.08 | Ska | klar | `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone` | – |
 | FX_R08.07 | Ska | pågår | `GameViewTest.theCameraComesNoCloserAndGoesNoFartherThanTheLevelSays` | – |
-| FX_R09.01.02 | Ska | pågår | `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins` | – |
-| FX_R09.02 | Ska | pågår | `GameSessionTest.aLevelThatIsNotForDuelsIsNotOfferedForADuel`, `RaceTest.aRaceIsRefusedOnALevelThatIsNotForRaces` | – |
+| FX_R09.01.02 | Ska | pågår | `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins` | – |
+| FX_R09.02 | Ska | klar | `GameSessionTest.aLevelThatIsNotForDuelsIsNotOfferedForADuel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsRefusedOnALevelThatIsNotForRaces` | – |
 | FX_R09.03 | Ska | planerad | – | – |
-| FX_R09.05 | Ska | pågår | `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.aDestroyedRacerComesBackAtItsLastGateWithAPenalty` | – |
+| FX_R09.05 | Ska | pågår | `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.aDestroyedRacerComesBackAtItsLastGateWithAPenalty` | – |
 | FX_R09.11 | Ska | planerad | – | – |
 | FX_R11.01 | Ska | planerad | – | – |
 | FX_R11.02 | Ska | planerad | – | – |

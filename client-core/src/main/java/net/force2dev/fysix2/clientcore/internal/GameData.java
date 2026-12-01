@@ -26,10 +26,14 @@ public final class GameData {
 
   /** The levels that ship with the game, in the order the menu offers them. */
   public static final List<String> LEVELS =
-      List.of("levels/tvillingarna.json", "levels/grottan.json", "levels/manringen.json");
+      List.of(
+          "levels/tvillingarna.json",
+          "levels/grottan.json",
+          "levels/manringen.json",
+          "levels/runt-planeten.json");
 
-  /** The mode the game's matches are played in so far. */
-  static final String DUEL = "duel";
+  /** The modes the game offers, in the order the menu offers them (FX_R09.02). */
+  static final List<String> MODES = List.of("duel", "race");
 
   /** The rule sets that ship with the game; the standard for duel is offered first. */
   public static final List<String> RULE_SETS =
@@ -47,7 +51,7 @@ public final class GameData {
 
   final List<RuleSet> rules = new ArrayList<>();
 
-  /** The levels that can be played as a duel: those whose modes include it (FX_R09.02). */
+  /** The shipped levels, in the order of {@link #LEVELS}. */
   final List<LevelDef> levels = new ArrayList<>();
 
   /** The file of each level in {@link #levels}. */
@@ -75,28 +79,28 @@ public final class GameData {
       rules.add(Formats.readRules(bytes(read, path), path));
     }
     for (String path : LEVELS) {
-      LevelDef level = Formats.readLevel(bytes(read, path), path);
-      if (level.modes().contains(DUEL)) {
-        levels.add(level);
-        levelPaths.add(path);
-      }
+      levels.add(Formats.readLevel(bytes(read, path), path));
+      levelPaths.add(path);
     }
     // Every level must be playable by four fighters under every rule set, with the weapons the
     // game has: a ship class with a weapon that is not there, or a start point the fighter does not
     // fit, is found here and not when a duel starts.
     for (int l = 0; l < levels.size(); l++) {
       for (RuleSet set : rules) {
-        List<Pilot> pilots = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-          pilots.add(new Pilot(fighter, i, set.lives()));
-        }
-        List<String> problems =
-            Simulations.check(new MatchSetup(levels.get(l), tuning, set, weapons(), pilots, 0L));
-        if (!problems.isEmpty()) {
-          // The level, the tuning and the ship class are only wrong together: all are named.
-          throw new FormatException(
-              levelPaths.get(l) + " (with data/tuning.json and data/ships/fighter.json)",
-              "cannot be played under " + set.name() + ": " + problems);
+        for (String mode : levels.get(l).modes()) {
+          List<Pilot> pilots = new ArrayList<>();
+          for (int i = 0; i < 4; i++) {
+            pilots.add(new Pilot(fighter, i, set.lives()));
+          }
+          List<String> problems =
+              Simulations.check(
+                  new MatchSetup(levels.get(l), tuning, set, weapons(), pilots, 0L, mode));
+          if (!problems.isEmpty()) {
+            // The level, the tuning and the ship class are only wrong together: all are named.
+            throw new FormatException(
+                levelPaths.get(l) + " (with data/tuning.json and data/ships/fighter.json)",
+                "cannot be played under " + set.name() + ": " + problems);
+          }
         }
       }
     }
@@ -147,10 +151,22 @@ public final class GameData {
     return List.of(cannon, bomb, shrapnel);
   }
 
-  List<String> levelNames() {
+  /** The indices of the levels that can be played in a mode (FX_R09.02). */
+  List<Integer> levelsFor(String mode) {
+    List<Integer> found = new ArrayList<>();
+    for (int l = 0; l < levels.size(); l++) {
+      if (levels.get(l).modes().contains(mode)) {
+        found.add(l);
+      }
+    }
+    return found;
+  }
+
+  /** The names of the levels of a mode, in order. */
+  List<String> levelNames(String mode) {
     List<String> names = new ArrayList<>();
-    for (LevelDef level : levels) {
-      names.add(level.name());
+    for (int l : levelsFor(mode)) {
+      names.add(levels.get(l).name());
     }
     return names;
   }

@@ -516,6 +516,42 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav({"FX_R09.01.02", "FX_R09.02", "FX_R09.05", "FX_R08.14"})
+  void aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate() {
+    Game game = new Game();
+    game.press("Enter");
+    assertEquals("Duell", game.menu().title());
+    game.select("Läge");
+    game.press("Right");
+    assertEquals("Lopp", game.value("Läge"));
+    assertEquals("Runt planeten", game.value("Bana"), "only the levels made for races");
+    // One person is enough for a race.
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    game.press("Right");
+    assertEquals("ingen", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    List<String> hud = game.session.panes(1280, 720).get(0).hud().get(0).lines();
+    assertTrue(
+        hud.contains("Port 1 av 5   Tid 0.0 s")
+            || hud.stream().anyMatch(l -> l.startsWith("Port 1 av 5")),
+        hud.toString());
+    // The goal: the next gate is marked on the radar and pointed out at the edge.
+    var overlay = game.session.panes(1280, 720).get(0).overlay().shapes();
+    assertTrue(
+        overlay.stream()
+            .anyMatch(
+                s ->
+                    s instanceof net.force2dev.fysix2.clientcore.api.DrawList.Polyline line
+                        && line.closed()
+                        && line.size() == 3
+                        && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT),
+        "an arrow toward gate 1");
+  }
+
+  @Test
   @Krav("FX_R16.14")
   void theKeyTesterListsTheKeysHeldTogether() {
     Game game = new Game();

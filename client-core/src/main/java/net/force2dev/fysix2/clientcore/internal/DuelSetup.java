@@ -30,7 +30,12 @@ public final class DuelSetup {
   private static final int[] SERIES = {1, 2, 3, 5};
   private static final int MAX_LIVES = 9;
 
-  private final List<String> levelNames;
+  /** The levels of each mode, duel first, then race (FX_R09.02). */
+  private final List<List<String>> levelNames;
+
+  /** The mode chosen: 0 for the duel, 1 for the race. */
+  int mode;
+
   private final List<String> ruleNames;
   private final List<Integer> ruleLives;
   int level;
@@ -50,7 +55,23 @@ public final class DuelSetup {
    * @param ruleLives the lives each rule set starts every player with, in the same order
    */
   public DuelSetup(List<String> levelNames, List<String> ruleNames, List<Integer> ruleLives) {
-    this.levelNames = List.copyOf(levelNames);
+    this(levelNames, List.of(), ruleNames, ruleLives);
+  }
+
+  /**
+   * Starts with the duel on its first level and the first rule set, two people, three lives each.
+   *
+   * @param duelLevels the names of the levels for a duel
+   * @param raceLevels the names of the levels for a race; empty when the game has none
+   * @param ruleNames the names of the rule sets to choose from, the standard for duel first
+   * @param ruleLives the lives each rule set starts every player with, in the same order
+   */
+  public DuelSetup(
+      List<String> duelLevels,
+      List<String> raceLevels,
+      List<String> ruleNames,
+      List<Integer> ruleLives) {
+    this.levelNames = List.of(List.copyOf(duelLevels), List.copyOf(raceLevels));
     this.ruleNames = List.copyOf(ruleNames);
     this.ruleLives = List.copyOf(ruleLives);
     java.util.Arrays.fill(lives, ruleLives.get(0));
@@ -72,9 +93,14 @@ public final class DuelSetup {
     return players;
   }
 
-  /** Tells whether a duel can start: it takes at least two (FX_R01.04). */
+  /** The mode chosen, as the simulation names it. */
+  String modeName() {
+    return GameData.MODES.get(mode);
+  }
+
+  /** Tells whether the match can start: a duel takes at least two (FX_R01.04), a race one. */
   boolean ready() {
-    return players().size() >= 2;
+    return players().size() >= (mode == 0 ? 2 : 1);
   }
 
   private static final List<Seat> SEATS = List.of(Seat.PERSON, Seat.BOT, Seat.NONE);
@@ -90,8 +116,8 @@ public final class DuelSetup {
    */
   public List<MenuRow> rows() {
     List<MenuRow> rows = new ArrayList<>();
-    rows.add(new MenuRow("Läge", "Duell", true));
-    rows.add(new MenuRow("Bana", levelNames.get(level), true));
+    rows.add(new MenuRow("Läge", mode == 0 ? "Duell" : "Lopp", !levelNames.get(1).isEmpty()));
+    rows.add(new MenuRow("Bana", levelNames.get(mode).get(level), true));
     rows.add(new MenuRow("Regler", ruleNames.get(rules), true));
     rows.add(
         new MenuRow("Serie", winsNeeded() == 1 ? "en match" : "först till " + winsNeeded(), true));
@@ -107,7 +133,11 @@ public final class DuelSetup {
                   : "",
               plays));
     }
-    rows.add(new MenuRow("Starta", ready() ? "" : "minst två spelare", ready()));
+    rows.add(
+        new MenuRow(
+            "Starta",
+            ready() ? "" : mode == 0 ? "minst två spelare" : "minst en spelare",
+            ready()));
     return rows;
   }
 
@@ -124,8 +154,14 @@ public final class DuelSetup {
    */
   public void change(int row, int direction) {
     switch (row) {
-      case 0 -> {}
-      case 1 -> level = Math.floorMod(level + direction, levelNames.size());
+      case 0 -> {
+        // The race is offered only when a level is made for it (FX_R09.02).
+        if (!levelNames.get(1).isEmpty()) {
+          mode = 1 - mode;
+          level = 0;
+        }
+      }
+      case 1 -> level = Math.floorMod(level + direction, levelNames.get(mode).size());
       case 2 -> {
         // A new rule set gives every player its lives; a handicap is set after it (FX_R09.10).
         rules = Math.floorMod(rules + direction, ruleNames.size());

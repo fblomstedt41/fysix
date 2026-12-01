@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.BodyState;
@@ -44,7 +45,8 @@ final class Radar {
    * @param width width of the pane in pixels
    * @param height height of the pane in pixels
    * @param players the player who flies each slot, for the colours
-   * @param owners the slots whose nearest enemy is pointed out
+   * @param owners the slots whose nearest enemy, or in a race next gate, is pointed out
+   * @param gates the race's gates; empty in a duel
    * @return the shapes, in the pane's pixels
    */
   static DrawList build(
@@ -53,17 +55,50 @@ final class Radar {
       int width,
       int height,
       List<Integer> players,
-      List<Integer> owners) {
+      List<Integer> owners,
+      List<GateDef> gates) {
     double scale = Camera.screenScale(height);
     DrawList out = new DrawList((float) Math.max(1.0, scale));
-    map(view, camera, width, height, players, scale, out);
+    map(view, camera, width, height, players, scale, out, gates, nextGates(view, owners, gates));
     for (int owner : owners) {
+      GateDef next = nextGate(view, owner, gates);
+      if (next != null) {
+        // In a race the goal is the next gate (FX_R08.14); rivals are pointed out as well.
+        arrow(next.x(), next.y(), camera, width, height, Palette.LIGHT, scale, out);
+      }
       int enemy = nearestEnemy(view, owner);
       if (enemy >= 0) {
-        arrow(view.ship(enemy), camera, width, height, colour(players, enemy), scale, out);
+        ShipState target = view.ship(enemy);
+        arrow(target.x(), target.y(), camera, width, height, colour(players, enemy), scale, out);
       }
     }
     return out;
+  }
+
+  /** The gate a slot must pass next in a race, or null when there is none to pass. */
+  static GateDef nextGate(WorldView view, int slot, List<GateDef> gates) {
+    int number = view.race(slot).nextGate();
+    if (number <= 0 || view.status(slot).destroyed()) {
+      return null;
+    }
+    for (GateDef gate : gates) {
+      if (gate.number() == number) {
+        return gate;
+      }
+    }
+    return null;
+  }
+
+  private static List<GateDef> nextGates(
+      WorldView view, List<Integer> owners, List<GateDef> gates) {
+    List<GateDef> next = new java.util.ArrayList<>();
+    for (int owner : owners) {
+      GateDef gate = nextGate(view, owner, gates);
+      if (gate != null) {
+        next.add(gate);
+      }
+    }
+    return next;
   }
 
   private static Palette colour(List<Integer> players, int slot) {
@@ -78,7 +113,9 @@ final class Radar {
       int height,
       List<Integer> players,
       double scale,
-      DrawList out) {
+      DrawList out,
+      List<GateDef> gates,
+      List<GateDef> next) {
     double side = SIDE * height;
     double left = (width - side) / 2;
     double bottom = MARGIN * scale;
@@ -152,6 +189,17 @@ final class Radar {
             y0 + clamp(camera.y() + halfHeight, view.height()) * k,
             Palette.LIGHT,
             0.6f * fade));
+    // The gates of a race, and larger the next gate of the pane's players: the goals (FX_R08.14).
+    for (GateDef gate : gates) {
+      boolean goal = next.contains(gate);
+      out.add(
+          new DrawList.Dot(
+              (float) (x0 + gate.x() * k),
+              (float) (y0 + gate.y() * k),
+              (float) ((goal ? 5 : 3) * scale),
+              Palette.LIGHT,
+              (goal ? 1f : 0.5f) * fade));
+    }
     for (int slot = 0; slot < view.shipCount(); slot++) {
       if (view.status(slot).destroyed()) {
         continue;
@@ -221,15 +269,16 @@ final class Radar {
    * it, pointing at the ship. Nothing when the ship is in the picture.
    */
   private static void arrow(
-      ShipState target,
+      double targetX,
+      double targetY,
       CameraState camera,
       int width,
       int height,
       Palette colour,
       double scale,
       DrawList out) {
-    double sx = camera.screenX(target.x(), width);
-    double sy = camera.screenY(target.y(), height);
+    double sx = camera.screenX(targetX, width);
+    double sy = camera.screenY(targetY, height);
     if (sx >= 0 && sx <= width && sy >= 0 && sy <= height) {
       return;
     }

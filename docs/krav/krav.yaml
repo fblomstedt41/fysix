@@ -977,7 +977,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R08.15
     text: "Skärmskak ska läggas på kameran som en förskjutning som avtar i tiden, och skalas med en inställning från 0 till 100 %."
     prio: Ska
@@ -1067,7 +1067,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R09.03
     text: "Alla lägen ska kunna ha tidsgräns."
     prio: Ska
