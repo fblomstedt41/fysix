@@ -450,6 +450,44 @@ public final class RenderProbe extends ApplicationAdapter {
       cave.frame(1.0 / 60);
     }
     renderGameScreen(cave, 1280, 720, "game-shared.png");
+
+    // W5's objects: a duel among the bastions' pads, pushing gravity points and no-fire zones.
+    GameSession bastions = openGame();
+    press(bastions, "Enter");
+    select(bastions, "Bana");
+    for (int i = 0; i < 4; i++) {
+      press(bastions, "Right");
+    }
+    select(bastions, "Starta");
+    press(bastions, "Enter");
+    for (int f = 0; f < 90; f++) {
+      bastions.frame(1.0 / 60);
+    }
+    renderGameScreen(bastions, 1280, 720, "game-bastions.png");
+
+    // A race alone in the canal: gates, currents, the race display and the goal on the radar.
+    GameSession race = openGame();
+    press(race, "Enter");
+    select(race, "Läge");
+    press(race, "Right");
+    select(race, "Bana");
+    press(race, "Right");
+    press(race, "Right");
+    for (int i = 0; i < 40; i++) {
+      MenuScreen menu = race.menu();
+      if (menu.rows().get(menu.selected()).label().equals("Spelare 2")) {
+        break;
+      }
+      press(race, "Down");
+    }
+    press(race, "Right");
+    press(race, "Right");
+    select(race, "Starta");
+    press(race, "Enter");
+    for (int f = 0; f < 90; f++) {
+      race.frame(1.0 / 60);
+    }
+    renderGameScreen(race, 1280, 720, "game-race.png");
   }
 
   private void renderGameScreen(GameSession game, int width, int height, String file) {
