@@ -1,0 +1,15 @@
+{
+  "formatVersion" : 1,
+  "id" : "shrapnel",
+  "muzzleSpeed" : 300,
+  "fireRate" : 1,
+  "shotMass" : 0.02,
+  "shotRadius" : 1,
+  "damage" : 4,
+  "impactDamage" : 0.0005,
+  "life" : 1.5,
+  "gravityFactor" : 1,
+  "energyCost" : 0,
+  "ammoCost" : 0,
+  "maxLive" : 64
+}

@@ -72,6 +72,8 @@ public final class TestWorlds {
     values.put("wave.damagePerImpulse", 0.02);
     values.put("wave.mediumMass", 50.0);
     values.put("wave.largeMass", 500.0);
+    values.put("shrapnel.perMass", 1.0);
+    values.put("wave.leastMass", 5.0);
     return new TuningSet(1, values);
   }
 

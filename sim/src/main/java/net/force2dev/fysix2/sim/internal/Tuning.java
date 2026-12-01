@@ -46,6 +46,8 @@ public final class Tuning {
   double waveDamagePerImpulse;
   double waveMediumMass;
   double waveLargeMass;
+  double shrapnelPerMass;
+  double waveLeastMass;
 
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
@@ -88,6 +90,8 @@ public final class Tuning {
     waveDamagePerImpulse = set.value("wave.damagePerImpulse");
     waveMediumMass = set.value("wave.mediumMass");
     waveLargeMass = set.value("wave.largeMass");
+    shrapnelPerMass = set.value("shrapnel.perMass");
+    waveLeastMass = set.value("wave.leastMass");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -135,7 +139,9 @@ public final class Tuning {
           "wave.damageReach",
           "wave.damagePerImpulse",
           "wave.mediumMass",
-          "wave.largeMass");
+          "wave.largeMass",
+          "shrapnel.perMass",
+          "wave.leastMass");
 
   /**
    * The names of the values the simulation uses.
@@ -222,6 +228,8 @@ public final class Tuning {
       case "wave.damagePerImpulse" -> waveDamagePerImpulse;
       case "wave.mediumMass" -> waveMediumMass;
       case "wave.largeMass" -> waveLargeMass;
+      case "shrapnel.perMass" -> shrapnelPerMass;
+      case "wave.leastMass" -> waveLeastMass;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -269,6 +277,8 @@ public final class Tuning {
       case "wave.damagePerImpulse" -> waveDamagePerImpulse = value;
       case "wave.mediumMass" -> waveMediumMass = value;
       case "wave.largeMass" -> waveLargeMass = value;
+      case "shrapnel.perMass" -> shrapnelPerMass = value;
+      case "wave.leastMass" -> waveLeastMass = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

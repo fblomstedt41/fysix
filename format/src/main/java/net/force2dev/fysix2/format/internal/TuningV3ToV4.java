@@ -4,9 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
- * Tuning format 3 to 4. Version 4 holds the values that wave W4 adds for shockwaves; a version 3
- * file gets them with the values the game ships with. Values the old file has are kept as they are.
- * Version 4 grows while wave W4 is built and is fixed at its gate (docs/adr/0040).
+ * Tuning format 3 to 4. Version 4 holds the values that wave W4 adds for shockwaves and shrapnel; a
+ * version 3 file gets them with the values the game ships with. Values the old file has are kept as
+ * they are. Version 4 grows while wave W4 is built and is fixed at its gate (docs/adr/0040).
  */
 public final class TuningV3ToV4 implements Migration {
 
@@ -22,11 +22,13 @@ public final class TuningV3ToV4 implements Migration {
     "wave.damageReach",
     "wave.damagePerImpulse",
     "wave.mediumMass",
-    "wave.largeMass"
+    "wave.largeMass",
+    "shrapnel.perMass",
+    "wave.leastMass"
   };
 
   private static final double[] VALUES = {
-    800, 60, 300, 1000, 4000, 600, 2000, 8000, 0.25, 0.02, 50, 500
+    800, 60, 300, 1000, 4000, 600, 2000, 8000, 0.25, 0.02, 50, 500, 1.0, 5
   };
 
   /** Creates the migration. */

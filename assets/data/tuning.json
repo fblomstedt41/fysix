@@ -41,6 +41,8 @@
     "wave.damagePerImpulse" : 0.02,
     "wave.mediumMass" : 50,
     "wave.largeMass" : 500,
+    "shrapnel.perMass" : 1.0,
+    "wave.leastMass" : 5,
     "camera.zoom" : 1.0,
     "camera.baseView" : 160,
     "camera.openView" : 300,

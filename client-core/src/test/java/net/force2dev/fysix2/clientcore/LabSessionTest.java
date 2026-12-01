@@ -149,7 +149,7 @@ class LabSessionTest {
     assertFalse(rig.lab.stopped(), String.join(" ", rig.lab.failureLines()));
     rig.lab.controls().set(Control.THRUST, true);
     rig.press(Control.PANEL_TOGGLE);
-    int rows = 60;
+    int rows = 62;
     java.util.Set<String> seen = new java.util.LinkedHashSet<>();
     for (int row = 0; row < rows; row++) {
       String name = rig.selectedName();
@@ -368,7 +368,7 @@ class LabSessionTest {
         rig.flights.get(1).replay().steps().get(0).commands().isEmpty(),
         "the second flight begins by setting the value that was tuned in the first");
     List<String> values = rig.flights.get(1).tuning();
-    assertEquals(60, values.size());
+    assertEquals(62, values.size());
     assertTrue(values.contains("ship.thrustAccel = 210.0   (startvärde 200.0)"), values.toString());
     assertTrue(values.contains("ship.radius = 6.0"), values.toString());
   }
@@ -404,7 +404,7 @@ class LabSessionTest {
   void noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact() {
     Rig rig = shipped();
     rig.press(Control.PANEL_TOGGLE);
-    int rows = 60;
+    int rows = 62;
     for (int row = 0; row < rows; row++) {
       String name = rig.selectedName();
       String start = rig.selectedValue();
@@ -640,7 +640,7 @@ class LabSessionTest {
     assertEquals(240, Replay.read(Files.readString(first)).steps().size());
     List<String> values =
         Files.readAllLines(directory.resolve("flygningar/flygning-20261128-1-varden.txt"));
-    assertEquals(60, values.size());
+    assertEquals(62, values.size());
     assertEquals("ship.radius = 6.0", values.get(0));
     assertEquals(2, log.count("INFO Flygningen sparad i "));
   }

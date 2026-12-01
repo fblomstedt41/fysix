@@ -271,7 +271,15 @@ class DuelSessionTest {
     }
     PlayerStats a = stats.players().get(0);
     PlayerStats b = stats.players().get(1);
-    long hits = events.stream().filter(SimEvent.Damaged.class::isInstance).count();
+    // A hit is a shot of the second player's; an explosion's wave hurts too, and is no hit.
+    long hits =
+        events.stream()
+            .filter(
+                e ->
+                    e instanceof SimEvent.Damaged d
+                        && d.cause() == SimEvent.DamageCause.SHOT
+                        && d.by() == 1)
+            .count();
     assertTrue(b.kills() >= 1, "the second player destroyed the first");
     assertEquals(hits, b.hits());
     assertEquals(0, a.hits());

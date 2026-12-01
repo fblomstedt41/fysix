@@ -509,7 +509,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R05.10
     text: "Minor, bränslebehållare och andra explosiva föremål ska kunna utlösas av skada och tryckvågor, så att kedjereaktioner uppstår."
     prio: Bör
@@ -665,7 +665,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R06.08
     text: "Egna skott ska kunna träffa det egna skeppet efter 0,5 s. En bana ska kunna stänga av det, liksom skada mellan lagkamrater."
     prio: Bör
@@ -1847,7 +1847,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R14.02
     text: "När fronten passerar ett föremål ska det få en knuff utåt, en gång per våg, som avtar med avståndet och delas med föremålets massa. Nära centrum ska vågen också skada."
     prio: Ska
@@ -1871,7 +1871,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R14.06
     text: "Knuffen från en våg ska dämpas bakom väggar och fasta kroppar."
     prio: Bör

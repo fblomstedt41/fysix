@@ -33,6 +33,10 @@ public final class GameData {
   final TuningSet tuning;
   final ShipDef fighter;
   final WeaponDef cannon;
+
+  /** What a destroyed ship throws out (FX_R05.09). */
+  final WeaponDef shrapnel;
+
   final List<RuleSet> rules = new ArrayList<>();
   final List<LevelDef> levels = new ArrayList<>();
   final Map<Sound, SoundDef> sounds = new EnumMap<>(Sound.class);
@@ -44,6 +48,8 @@ public final class GameData {
     fighter = Formats.readShip(bytes(read, "data/ships/fighter.json"), "data/ships/fighter.json");
     cannon =
         Formats.readWeapon(bytes(read, "data/weapons/cannon.json"), "data/weapons/cannon.json");
+    shrapnel =
+        Formats.readWeapon(bytes(read, "data/weapons/shrapnel.json"), "data/weapons/shrapnel.json");
     for (String path : RULE_SETS) {
       rules.add(Formats.readRules(bytes(read, path), path));
     }
@@ -60,8 +66,7 @@ public final class GameData {
           pilots.add(new Pilot(fighter, i, set.lives()));
         }
         List<String> problems =
-            Simulations.check(
-                new MatchSetup(levels.get(l), tuning, set, List.of(cannon), pilots, 0L));
+            Simulations.check(new MatchSetup(levels.get(l), tuning, set, weapons(), pilots, 0L));
         if (!problems.isEmpty()) {
           // The level, the tuning and the ship class are only wrong together: all are named.
           throw new FormatException(
@@ -93,6 +98,11 @@ public final class GameData {
    */
   public static GameData read(Function<String, byte[]> read) {
     return new GameData(read);
+  }
+
+  /** The weapons every match has: the cannon, and the shrapnel of explosions. */
+  List<WeaponDef> weapons() {
+    return List.of(cannon, shrapnel);
   }
 
   List<String> levelNames() {

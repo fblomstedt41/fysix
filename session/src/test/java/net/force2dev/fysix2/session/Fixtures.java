@@ -61,6 +61,8 @@ public final class Fixtures {
     v.put("wave.damagePerImpulse", 0.02);
     v.put("wave.mediumMass", 50.0);
     v.put("wave.largeMass", 500.0);
+    v.put("shrapnel.perMass", 1.0);
+    v.put("wave.leastMass", 5.0);
     return new TuningSet(1, v);
   }
 

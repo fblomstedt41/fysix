@@ -116,7 +116,8 @@ class RespawnTest {
   void aTakenStartPointGivesWayToTheNextFreeOneAndWithNoneFreeTheWayIsCleared() {
     Simulation sim = Simulations.create(setup(range(), TestWorlds.modern(), 3, 3, 3));
     until(sim, SimEvent.Destroyed.class, List.of(FIRE, IDLE, IDLE));
-    // A loose object lands on the target's start point while it is away.
+    // Once the target's explosion has passed (0041), a loose object lands on its start point.
+    TestWorlds.runAll(sim, 60, List.of(IDLE, IDLE, IDLE));
     sim.step(
         new TickInput(
             sim.tick(),
@@ -135,6 +136,7 @@ class RespawnTest {
     // comes back at its own and the stone there is pushed aside.
     Simulation full = Simulations.create(setup(range(), TestWorlds.modern(), 3, 3, 3));
     until(full, SimEvent.Destroyed.class, List.of(FIRE, IDLE, IDLE));
+    TestWorlds.runAll(full, 60, List.of(IDLE, IDLE, IDLE));
     full.step(
         new TickInput(
             full.tick(),

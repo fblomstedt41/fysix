@@ -60,7 +60,7 @@ public final class GameMatch {
     match =
         new Match(
             Simulations.create(
-                new MatchSetup(level, data.tuning, rules, List.of(data.cannon), pilots, 0L)),
+                new MatchSetup(level, data.tuning, rules, data.weapons(), pilots, 0L)),
             sources);
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());

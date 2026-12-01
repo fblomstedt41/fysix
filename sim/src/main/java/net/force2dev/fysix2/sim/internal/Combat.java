@@ -24,6 +24,10 @@ final class Combat {
   private final Rules rules;
   private final Tuning tuning;
   private final List<WeaponDef> weapons;
+
+  /** How a destroyed ship explodes; set once the world has its waves. */
+  private Explosions explosions;
+
   private final double[] pull = new double[2];
   private final double[] velocity = new double[2];
   private final int[] nearby;
@@ -331,11 +335,20 @@ final class Combat {
     wreck(i, by, cause, now, out);
   }
 
+  /** Gives the combat its explosions, which need the waves that need the combat. */
+  void explodeWith(Explosions explosions) {
+    this.explosions = explosions;
+  }
+
   /**
-   * Takes a ship out of play: it loses a life, and comes back after the delay if it has one left
-   * (FX_R02.10, FX_R09.04).
+   * Takes a ship out of play: it explodes, loses a life, and comes back after the delay if it has
+   * one left (FX_R02.10, FX_R09.04, FX_R06.07).
    */
   private void wreck(int i, int by, SimEvent.DamageCause cause, long now, List<SimEvent> out) {
+    // The explosion starts where the ship was, with the velocity it had (FX_R06.07).
+    if (explosions != null) {
+      explosions.ship(i, by, now, out);
+    }
     ships.destroyed[i] = true;
     ships.landedOn[i] = Ships.NOT_LANDED;
     ships.vx[i] = 0;

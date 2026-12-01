@@ -142,7 +142,10 @@ final class Waves {
         double d = StrictMath.sqrt(dx * dx + dy * dy);
         if (inFront(w, d)) {
           shots.waved[i] |= bit;
-          double change = share(w, d) / shots.weapon[i].shotMass();
+          // A shot is pushed as if it weighed at least the least mass: blown aside, not turned
+          // around (0041).
+          double change =
+              share(w, d) / StrictMath.max(shots.weapon[i].shotMass(), tuning.waveLeastMass);
           shots.vx[i] += dx / d * change;
           shots.vy[i] += dy / d * change;
         }

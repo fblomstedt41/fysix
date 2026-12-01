@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 28 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
-| W4 | 30 | 3 | 9 | 0 |
+| W4 | 30 | 7 | 12 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
@@ -149,7 +149,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.05 | Ska | klar | `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause`, `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer` | – |
 | FX_R06.06 | Bör | klar | `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause`, `CannonTest.aFasterHitDoesMoreDamage` | – |
 | FX_R06.08 | Bör | pågår | `CannonTest.aShipsOwnShotsCanHitItAfterHalfASecondUnlessTheRulesSayNo`, `CannonTest.shotsHurtATeammateOnlyWhenTheRulesAllowIt` | – |
-| FX_R06.09 | Ska | klar | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `DuelSessionTest.whenTheSecondPlayerShootsItsHitsAndKillAreItsOwnAndFlightTimeLeavesOutTheTimeDestroyed`, `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer`, `CannonTest.hitsAndTheShipDestroyedAreBookedOnTheSecondPlayerWhenItShoots`, `CannonTest.aShotKeepsItsOwnerWhenAnotherShotEndsBeforeIt` | – |
+| FX_R06.09 | Ska | klar | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `DuelSessionTest.whenTheSecondPlayerShootsItsHitsAndKillAreItsOwnAndFlightTimeLeavesOutTheTimeDestroyed`, `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer`, `CannonTest.hitsAndTheShipDestroyedAreBookedOnTheSecondPlayerWhenItShoots`, `CannonTest.aShotKeepsItsOwnerWhenAnotherShotEndsBeforeIt`, `ExplosionTest.shrapnelBelongsToTheWreckNotToTheShipThatDestroyedIt` | – |
 | FX_R07.14 | Ska | pågår | `RespawnTest.aTakenStartPointGivesWayToTheNextFreeOneAndWithNoneFreeTheWayIsCleared` | – |
 | FX_R08.11 | Ska | klar | `GameSessionTest.theAutomaticZoomAndASplitScreenFromTheStartAreChosenInTheSettings`, `GameViewTest.aKeyZoomsAllTheWayOutKeysZoomByHandAndTheAutomaticZoomCanBeOff`, `GameViewTest.zoomingByHandChangesThePictureInAPlayersOwnPane`, `GameViewTest.theZoomAndFireKeysActOnTheSlotTheirPlayerFlies`, `GameViewTest.zoomingOutByHandWidensTheSharedCameraToo` | – |
 | FX_R08.12 | Ska | klar | `GameSessionTest.theAutomaticZoomAndASplitScreenFromTheStartAreChosenInTheSettings`, `GameViewTest.oneCameraFramesEveryoneWhileTheyFitAndEachGetsAPaneWhenTheyDoNot`, `GameViewTest.whenEveryShipIsDestroyedAtOnceTheSharedViewKeepsItsSize`, `GameViewTest.theSharedCameraFramesEveryShipNotJustTheFirst`, `GameRenderTest.aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays`, `GameRenderTest.aSharedDuelShowsBothPlayersInTheirColoursInOnePane` | – |
@@ -191,25 +191,25 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.01.01 | Ska | planerad | – | – |
 | FX_R05.01.02 | Ska | planerad | – | – |
 | FX_R05.01.03 | Ska | planerad | – | – |
-| FX_R05.02 | Ska | pågår | `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotByTheShotsOwnSmallMass` | – |
+| FX_R05.02 | Ska | pågår | `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
 | FX_R05.03 | Ska | pågår | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum` | – |
 | FX_R05.04 | Bör | klar | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost` | – |
 | FX_R05.05 | Ska | planerad | – | – |
 | FX_R05.08 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass` | – |
-| FX_R05.09 | Ska | planerad | – | – |
+| FX_R05.09 | Ska | klar | `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits`, `ExplosionTest.shrapnelBelongsToTheWreckNotToTheShipThatDestroyedIt` | – |
 | FX_R05.13 | Ska | pågår | `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum` | – |
 | FX_R05.14 | Ska | planerad | – | – |
 | FX_R05.16 | Ska | planerad | – | – |
 | FX_R06.04.07 | Ska | planerad | – | – |
-| FX_R06.07 | Ska | planerad | – | – |
+| FX_R06.07 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits` | – |
 | FX_R07.03.04 | Ska | planerad | – | – |
 | FX_R08.14 | Ska | planerad | – | – |
 | FX_R08.15 | Ska | planerad | – | – |
-| FX_R14.01 | Ska | pågår | `FormatsTest.aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour`, `WaveTest.aWaveIsAnEventWithCentreImpulseFrontAndReachThatGrowsUntilItIsGone` | – |
-| FX_R14.02 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotByTheShotsOwnSmallMass` | – |
+| FX_R14.01 | Ska | klar | `FormatsTest.aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour`, `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `WaveTest.aWaveIsAnEventWithCentreImpulseFrontAndReachThatGrowsUntilItIsGone` | – |
+| FX_R14.02 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
 | FX_R14.03 | Ska | planerad | `RenderChainTest.interfaceIsDrawnLastAndIsNotDistorted`, `RenderChainTest.theShockwaveBendsTheImageAroundItsOwnCentre` | – |
 | FX_R14.04 | Ska | planerad | `FrameContextTest.acceptsUpToEightShockwaveFronts` | – |
-| FX_R14.05 | Ska | planerad | – | – |
+| FX_R14.05 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass` | – |
 | FX_R14.13 | Ska | planerad | – | – |
 | FX_R14.14 | Bör | planerad | – | – |
 | FX_R14.16 | Ska | planerad | – | – |
