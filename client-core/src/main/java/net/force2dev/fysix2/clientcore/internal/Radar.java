@@ -4,6 +4,7 @@ import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.GateDef;
+import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.BodyState;
@@ -149,6 +150,10 @@ final class Radar {
         rectangle(
             x0, y0, x0 + view.width() * k, y0 + view.height() * k, Palette.LIGHT, 0.35f * fade));
     for (WallDef wall : view.walls()) {
+      if (wall.id().startsWith(LevelChecks.EDGE_WALL_PREFIX)) {
+        // The walls round the field lie just outside it; the radar draws the field's edge itself.
+        continue;
+      }
       List<Point> points = wall.points();
       float[] xy = new float[points.size() * 2];
       for (int i = 0; i < points.size(); i++) {

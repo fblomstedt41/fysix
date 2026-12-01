@@ -1290,7 +1290,16 @@ class GameViewTest {
               .filter(s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.BODY)
               .count();
       assertEquals(world.bodyCount(), bodies, "every body");
-      assertEquals(world.walls().size(), outlines(overlay, Palette.WALL), "every wall");
+      // Every wall of the level; the walls round the field are left to the radar's own frame.
+      long levelWalls =
+          world.walls().stream()
+              .filter(
+                  w ->
+                      !w.id()
+                          .startsWith(net.force2dev.fysix2.format.api.LevelChecks.EDGE_WALL_PREFIX))
+              .count();
+      assertEquals(4, world.walls().size() - levelWalls, "the four round the field");
+      assertEquals(levelWalls, outlines(overlay, Palette.WALL), "every wall of the level");
       DrawList.Dot first = dot(overlay, Palette.SHIP);
       DrawList.Dot second = dot(overlay, Palette.FLAME);
       // The first ship starts left and above the second, in the world and on the radar.
