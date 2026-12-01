@@ -369,6 +369,13 @@ class DuelSessionTest {
     match.step(e -> {});
     assertEquals(100.0, match.view().status(0).fuel(), 1e-9, "a new ship, a full tank");
     assertEquals(10.0, stats.players().get(0).fuelUsed(), 1e-9, "still one burst");
+    // A burst from the new ship's full tank counts too.
+    flier.now = new PlayerInput(0f, 1f, PlayerInput.BUTTON_ABILITY, aim);
+    // A burst burns for half a second: 60 steps.
+    for (int t = 0; t < 70; t++) {
+      match.step(e -> {});
+    }
+    assertEquals(20.0, stats.players().get(0).fuelUsed(), 1e-9, "a second burst");
   }
 
   @Test

@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.AudioPort;
+import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
@@ -600,5 +601,103 @@ class GameSessionTest {
     game.session.frame(FRAME);
     assertEquals(5, game.session.view().status(0).lives());
     assertEquals(5, game.session.view().status(1).lives());
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void everyBrokenDataFileIsNamedWhenTheGameOpens() {
+    for (String path :
+        List.of(
+            "data/weapons/cannon.json",
+            "data/weapons/bomb.json",
+            "data/weapons/shrapnel.json",
+            "data/rules/modern.json",
+            "data/rules/klassisk.json",
+            "sounds/shot.json",
+            "levels/grottan.json")) {
+      Game game =
+          new Game(
+              java.util.Map.of(path, "{ broken".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+              InputMapperTest.shipped(),
+              System.getLogger("t"));
+      assertEquals("Spelet kan inte startas", game.menu().title(), path);
+      String lines = String.join(" ", game.menu().lines());
+      assertTrue(lines.contains(path), path + " named: " + lines);
+    }
+  }
+
+  @Test
+  @Krav({"FX_R06.09", "FX_R13.01"})
+  void theResultsNameEachPlayerByTheirNumberAndCountTheirFlight() {
+    // Seat 2 is empty, player 3 is a bot, and player 1, with one life, flies idle until it is shot.
+    Game game = new Game();
+    game.press("Enter");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    game.press("Right");
+    game.selectNth("Spelare 3", 1);
+    game.press("Left");
+    game.selectNth("   liv", 1);
+    game.press("Left");
+    game.press("Left");
+    game.select("Starta");
+    game.press("Enter");
+    game.playUntilResults(180);
+    List<String> lines = game.menu().lines();
+    assertTrue(lines.get(2).startsWith("Spelare 3 bot"), "player 3, not slot 2: " + lines);
+    // Player 1 was in flight from the start until it was destroyed: some seconds.
+    String one = lines.get(1);
+    java.util.regex.Matcher seconds = java.util.regex.Pattern.compile(" (\\d+) s ").matcher(one);
+    assertTrue(seconds.find(), one);
+    assertTrue(Integer.parseInt(seconds.group(1)) > 0, "flight time counted in the game: " + one);
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsTheGameDrawsTheShipsFurtherAlong() {
+    // A small empty level, under Classic and its fixed scale, so that the zoom does not change:
+    // the picture can only move between steps if the ships are drawn further along.
+    String small =
+        "{ \"formatVersion\" : 4, \"name\" : \"Lilla\", \"width\" : 4000, \"height\" : 4000,"
+            + " \"walls\" : [], \"bodies\" : [], \"freeBodies\" : [], \"spawns\" : ["
+            + " { \"x\" : 1000, \"y\" : 2000, \"headingDegrees\" : 0 },"
+            + " { \"x\" : 1300, \"y\" : 2000, \"headingDegrees\" : 180 },"
+            + " { \"x\" : 1000, \"y\" : 2600, \"headingDegrees\" : 0 },"
+            + " { \"x\" : 1300, \"y\" : 2600, \"headingDegrees\" : 180 } ],"
+            + " \"uniformGravity\" : { \"x\" : 0, \"y\" : 0 }, \"deadlyWalls\" : false }";
+    Game game =
+        new Game(
+            java.util.Map.of(
+                "levels/tvillingarna.json",
+                small.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+            InputMapperTest.shipped(),
+            System.getLogger("t"));
+    game.press("Enter");
+    game.select("Regler");
+    while (!game.value("Regler").equals("Klassisk")) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    game.session.input().keyDown("Up");
+    for (int f = 0; f < 12; f++) {
+      game.session.frame(FRAME);
+    }
+    // Frames of half a step: every second one has no step of its own.
+    float last = Float.NaN;
+    for (int f = 0; f < 8; f++) {
+      game.session.frame(1.0 / 240);
+      float x = Float.NaN;
+      for (DrawList.Shape shape : game.session.panes(1280, 720).get(0).scene().shapes()) {
+        if (shape instanceof DrawList.Polyline line && line.closed() && line.size() > 3) {
+          x = line.x(0);
+          break;
+        }
+      }
+      if (!Float.isNaN(last)) {
+        assertTrue(x != last, "the picture moves on every half step, frame " + f);
+      }
+      last = x;
+    }
   }
 }

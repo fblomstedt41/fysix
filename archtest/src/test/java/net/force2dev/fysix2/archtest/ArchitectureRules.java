@@ -190,13 +190,23 @@ final class ArchitectureRules {
    * modules, and no library from outside (FX_R18.04).
    */
   static ArchRule ownCodeOnly(String root, String allRoot) {
+    return ownCodeOnly(root, allRoot, List.of());
+  }
+
+  /**
+   * As {@link #ownCodeOnly(String, String)}, but for one or more libraries a module is built on.
+   */
+  static ArchRule ownCodeOnly(String root, String allRoot, List<String> allowed) {
     return rule(
         root,
         "use a library from outside the game (FX_R18.04)",
         access -> false,
         type -> {
           String name = type.getBaseComponentType().getPackageName();
-          return !name.isEmpty() && !name.startsWith("java.") && !name.startsWith(allRoot);
+          return !name.isEmpty()
+              && !name.startsWith("java.")
+              && !name.startsWith(allRoot)
+              && !startsWithAny(name, allowed);
         });
   }
 

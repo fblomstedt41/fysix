@@ -337,5 +337,7 @@ class ShipControlTest {
     assertTrue(!sim.view().status(0).destroyed(), "back again");
     assertEquals(70.0, sim.view().status(0).hull(), 1e-9, "its own hull");
     assertEquals(30.0, sim.view().status(0).shield(), 1e-9, "its own shield");
+    assertEquals(40.0, sim.view().status(0).energy(), 1e-9, "its own energy");
+    assertEquals(60.0, sim.view().status(0).fuel(), 1e-9, "its own fuel");
   }
 }

@@ -4,7 +4,7 @@ Date: 2026-11-30. The reviews were made at commit `974ce11`. What they found was
 
 **The gate is not passed.** It passes when the customer has signed the human check at the end of this report. No reviewer found a blocker.
 
-**Changed after the gate review.** The audit of every requirement on 2026-12-01 (`docs/krav/audit-2026-12-01.md`) moved 18 W3 requirements back from `klar` to `pågår`. The catch-up the same day gave each a test and set them back to `klar`. The requirements auditor's review of the catch-up (`krav-catch-up.md`) then found 12 of the 18 still only partly shown. Each got another test that fails on the auditor's fault. Its second review (`krav-catch-up-2.md`) found faults that pass in 8 of them, which are `pågår` again: FX_R02.14, FX_R03.01, FX_R06.09, FX_R08.11, FX_R13.01, FX_R15.03, FX_R15.09, FX_R16.05.
+**Changed after the gate review.** The audit of every requirement on 2026-12-01 (`docs/krav/audit-2026-12-01.md`) moved 18 W3 requirements back from `klar` to `pågår`. The catch-up the same day gave each a test and set them back to `klar`. The requirements auditor's review of the catch-up (`krav-catch-up.md`) then found 12 of the 18 still only partly shown. Each got another test that fails on the auditor's fault. Its second review (`krav-catch-up-2.md`) found faults that passed in 8 of them (FX_R02.14, FX_R03.01, FX_R06.09, FX_R08.11, FX_R13.01, FX_R15.03, FX_R15.09, FX_R16.05); each now has a test that fails on them, and all 18 are `klar` again. Those last tests have not been reviewed again.
 
 ## The suites at `58efdfd`
 
@@ -19,7 +19,7 @@ At `974ce11`, before the fixes, `check --rerun-tasks` was also green: 389 unit t
 
 ## The requirements matrix
 
-W3 has 59 requirements: 30 are `klar` and 29 `pågår` (27 Must, 2 Should). The two Should requirements are FX_R06.08 and FX_R16.15. The 21 that were `pågår` at the gate review are in the table in `omfang.md` with what remains and the wave each waits for; the 8 the second review found are listed above.
+W3 has 59 requirements: 38 are `klar` and 21 `pågår` (19 Must, 2 Should), as at the gate review. The two Should requirements are FX_R06.08 and FX_R16.15. Every `pågår` requirement is in the table in `omfang.md` with what remains and the wave it waits for.
 
 **Moved back by the audit of 2026-12-01.** For each, a fault could be planted in what the requirement asks for without any test failing. The catch-up gave each a test that fails on that fault:
 - FX_R02.07, FX_R02.14, FX_R03.01;
@@ -69,7 +69,7 @@ The gate's rule says every Must requirement in the wave should be `klar`. These 
 
 These need the customer's acceptance, or wait for a later wave.
 
-1. **The 27 Must requirements above.** These are the 19 from the gate review, five of them waiting for something in W3, and 8 that the second review of the catch-up found partly shown.
+1. **The 19 Must requirements above.** Five of them wait for something in W3.
 2. **The customer's decisions** (the protocol's decisions A–L, and `omfang.md`, "Preciseringar"):
    - the shot speed cap of 2,100 e/s, above the ships' cap: in Classic, a head-on shot near the cap can kill a fighter in one hit (physics N14);
    - the values that differ from chapter 21. These are wall damage, shield, cannon, gravity, level width, the camera's zoom times and the fighter's mass, and their reasons are not written down;

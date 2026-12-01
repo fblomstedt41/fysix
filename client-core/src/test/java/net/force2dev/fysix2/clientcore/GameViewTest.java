@@ -903,4 +903,110 @@ class GameViewTest {
       assertEquals(pictures.get(0).get(i)[1], pictures.get(1).get(i)[1], 1e-3f, "y of point " + i);
     }
   }
+
+  /** The shipped settings with the automatic zoom off and the screen split from the start. */
+  private static SettingsDef manualSplit() {
+    SettingsDef s = InputMapperTest.shipped();
+    return new SettingsDef(
+        s.formatVersion(),
+        s.players(),
+        s.volumeAll(),
+        s.volumeEffects(),
+        s.volumeMusic(),
+        s.volumeInterface(),
+        s.fullscreen(),
+        s.vsync(),
+        s.effects(),
+        s.predictedPath(),
+        false,
+        s.zoom(),
+        true,
+        s.language(),
+        s.textScale());
+  }
+
+  @Test
+  @Krav("FX_R08.11")
+  void theZoomByHandWorksWithTheAutomaticZoomOff() {
+    Duel duel = new Duel(stillSpace(), "modern", 2, manualSplit());
+    duel.frames(10);
+    duel.input.keyDown("L");
+    duel.frames(36);
+    assertEquals(2.0, duel.view.factor(0), 0.01, "zoomed in by hand without the automatic zoom");
+  }
+
+  @Test
+  @Krav("FX_R15.03")
+  void withASplitScreenEachPaneHearsFromItsOwnShip() {
+    Duel duel = new Duel(stillSpace(), "modern", 2, split(true));
+    duel.frames(2);
+    List<net.force2dev.fysix2.clientcore.internal.AudioDirector.Listener> listeners =
+        duel.view.listeners(duel.sim.view());
+    assertEquals(2, listeners.size());
+    for (int slot = 0; slot < 2; slot++) {
+      assertEquals(duel.sim.view().ship(slot).x(), listeners.get(slot).x(), 1e-9, "slot " + slot);
+      assertEquals(duel.sim.view().ship(slot).y(), listeners.get(slot).y(), 1e-9, "slot " + slot);
+    }
+  }
+
+  @Test
+  @Krav("FX_R08.10")
+  void inADuelTheRingsArrowPointsTheWayTheShipPoints() {
+    // Zoomed all the way out the ship is too small to read: the ring's arrow shows its nose.
+    Duel duel = new Duel(stillSpace(), "modern", 2, split(true));
+    duel.input.keyDown("K");
+    duel.frames(120);
+    DrawList scene = duel.panes().get(0).scene();
+    DrawList.Disc ring = null;
+    DrawList.Polyline arrow = null;
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape.colour() == Palette.SHIP && shape instanceof DrawList.Disc d && !d.filled()) {
+        ring = d;
+      } else if (ring != null
+          && arrow == null
+          && shape.colour() == Palette.SHIP
+          && shape instanceof DrawList.Polyline line
+          && !line.closed()) {
+        arrow = line;
+      }
+    }
+    assertTrue(ring != null && arrow != null, "a ring and its arrow");
+    // The first ship points right (heading 0): the arrow starts at the ring and goes further right.
+    assertTrue(arrow.x(0) > ring.x() && arrow.x(1) > arrow.x(0), "pointing right");
+  }
+
+  @Test
+  @Krav("FX_R18.24")
+  void farFromTheOriginAnExplosionsFrontIsPlacedExactlyAsNearIt() {
+    List<float[]> rings = new ArrayList<>();
+    for (double offset : new double[] {0, 90_000}) {
+      LevelDef level =
+          new LevelDef(
+              net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+              "far",
+              200_000,
+              200_000,
+              List.of(),
+              List.of(),
+              List.of(),
+              List.of(
+                  new net.force2dev.fysix2.format.api.SpawnDef(offset + 9000.123, 10_000.456, 0),
+                  new net.force2dev.fysix2.format.api.SpawnDef(offset + 9400.789, 10_000.456, 180)),
+              new net.force2dev.fysix2.format.api.Point(0, 0),
+              false);
+      Duel duel = new Duel(level, "modern", 2, split(false));
+      duel.frames(2);
+      duel.view.update(
+          duel.sim.view(),
+          duel.input,
+          List.of(
+              new net.force2dev.fysix2.sim.api.SimEvent.Exploded(
+                  duel.sim.tick(), offset + 9200.0071, 10_050.0033, 600, 800, 60, 300)),
+          1.0 / 60);
+      net.force2dev.fysix2.clientcore.api.Ring ring = duel.panes().get(0).rings().get(0);
+      rings.add(new float[] {ring.centerX(), ring.centerY()});
+    }
+    assertEquals(rings.get(0)[0], rings.get(1)[0], 1e-3f, "x of the front's centre");
+    assertEquals(rings.get(0)[1], rings.get(1)[1], 1e-3f, "y of the front's centre");
+  }
 }

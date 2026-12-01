@@ -116,8 +116,7 @@ final class Game extends ApplicationAdapter {
     }
     GdxGamepads.read(game.input());
     game.frame(Gdx.graphics.getDeltaTime());
-    if (game.quitRequested()) {
-      Gdx.app.exit();
+    if (quitIfAsked(game::quitRequested, Gdx.app)) {
       return;
     }
     if (game.takeLabRequest()) {
@@ -184,5 +183,15 @@ final class Game extends ApplicationAdapter {
     audio.dispose();
     dividers.dispose();
     text.dispose();
+  }
+
+  /** Ends the program when the game asks to, as "Avsluta" in the main menu does (FX_R16.05). */
+  static boolean quitIfAsked(
+      java.util.function.BooleanSupplier asked, com.badlogic.gdx.Application app) {
+    if (asked.getAsBoolean()) {
+      app.exit();
+      return true;
+    }
+    return false;
   }
 }

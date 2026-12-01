@@ -598,4 +598,22 @@ class AudioTest {
     assertFalse(log.lines.isEmpty(), "logged");
     assertTrue(log.lines.get(0).startsWith("ERROR"), "as an error: " + log.lines.get(0));
   }
+
+  @Test
+  @Krav("FX_R15.09")
+  void eachSoundThatFailsIsLoggedOnceAndEveryOneOfThem() {
+    Recorder port = new Recorder();
+    port.broken = Sound.SHOT;
+    port.refused = Sound.MENU_MOVE;
+    Log log = new Log();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), log);
+    for (int k = 0; k < 3; k++) {
+      audio.update(duel.sim.view(), List.of(new SimEvent.Fired(1, 0, "cannon", 0, 0)), HERE, 0.01);
+      audio.ui(Sound.MENU_MOVE);
+    }
+    assertEquals(2, log.lines.size(), log.lines.toString());
+    assertTrue(log.lines.stream().anyMatch(l -> l.contains("shot")), log.lines.toString());
+    assertTrue(log.lines.stream().anyMatch(l -> l.contains("menu-move")), log.lines.toString());
+  }
 }

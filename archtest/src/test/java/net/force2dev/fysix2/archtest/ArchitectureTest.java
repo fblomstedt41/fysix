@@ -148,6 +148,16 @@ class ArchitectureTest {
     for (String module : new String[] {AI, SESSION, CLIENT_CORE}) {
       ArchitectureRules.ownCodeOnly(module, ROOT).check(production);
     }
+    // The file formats use the JSON library, and nothing else from outside.
+    ArchitectureRules.ownCodeOnly(FORMAT, ROOT, List.of("com.fasterxml.jackson")).check(production);
+  }
+
+  @Test
+  @Krav("FX_R18.03")
+  void theRuleForAModuleBuiltOnALibraryStillCatchesAnyOther() {
+    assertReportsEach(
+        ArchitectureRules.ownCodeOnly(PLANTED + ".sim", PLANTED, List.of("com.fasterxml.jackson")),
+        "usesALibraryFromOutside");
   }
 
   @Test
