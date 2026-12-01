@@ -25,6 +25,7 @@ final class Lab {
         new DeterminismScene(),
         new ShippedLevelScene(),
         new SpeedCapScene(),
+        new WeaponsScene(),
         new StepTimeScene());
   }
 

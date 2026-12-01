@@ -98,7 +98,7 @@ class LabTest {
   @Krav("FX_R18.08")
   void theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds() {
     assertEquals(0, Report.failedRequirements(results));
-    assertEquals(9, results.size());
+    assertEquals(10, results.size());
   }
 
   @Test
