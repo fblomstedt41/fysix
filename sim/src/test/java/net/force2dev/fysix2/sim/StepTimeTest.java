@@ -53,18 +53,39 @@ class StepTimeTest {
       sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});
     }
     double millis = (System.nanoTime() - start) / 1e6 / MEASURED;
+    // The same load with eight live waves, kept at eight by setting off a new one when one ends:
+    // measured for the customer's question at the W4 gate, not yet a requirement.
+    long wavesStart = System.nanoTime();
+    int set = 0;
+    long live = 0;
+    for (int t = 0; t < MEASURED; t++) {
+      List<net.force2dev.fysix2.sim.api.Command> commands = new java.util.ArrayList<>();
+      for (int w = sim.view().waveCount(); w < 8; w++) {
+        commands.add(
+            new net.force2dev.fysix2.sim.api.Command.Explode(
+                4_000 + (set++ % 8) * 4_000, 20_000, 6_000, 2_000));
+      }
+      sim.step(new TickInput(sim.tick(), inputs, commands), e -> {});
+      live += sim.view().waveCount();
+    }
+    double withWaves = (System.nanoTime() - wavesStart) / 1e6 / MEASURED;
     String report =
         String.format(
             Locale.ROOT,
             "# Step time%n%nLevel A: %d ships and %d loose objects. Level B: %d shots at the start of"
                 + " the measured steps.%n%nAverage step over %d steps: **%.3f ms** (at most %.1f ms,"
-                + " FX_R19.02).%n",
+                + " FX_R19.02).%n%nThe same load with eight live waves (%.1f live after a step on"
+                + " average; %d set off): %.3f ms on average. Measured for the customer's"
+                + " question at the W4 gate; not a requirement until answered.%n",
             ships,
             loose,
             shots,
             MEASURED,
             millis,
-            MOST_MILLIS);
+            MOST_MILLIS,
+            (double) live / MEASURED,
+            set,
+            withWaves);
     String path = System.getProperty("fysix.perf.report");
     if (path != null) {
       Files.createDirectories(Path.of(path).getParent());

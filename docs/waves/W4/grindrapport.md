@@ -79,7 +79,7 @@ Answers are written into this report with the question and the answer word for w
 
 1. **Shots in a wave or a jet are pushed as if they weighed at least 50.** It was 5 until the gate; at 5, a ship's own shots came back and destroyed it. Is 50 right?
 2. **Is level C (exhaust, sparks, smoke) part of "everything that moves" in FX_R01.03 and FX_R05.08?** Today particles feel gravity but not waves.
-3. **Should the step-time test (FX_R19.02) include eight live waves, as FX_R19.01's load does?** A probe measured about 1.1 ms with eight.
+3. **Should the step-time test (FX_R19.02) include eight live waves, as FX_R19.01's load does?** A probe measured about 1.1 ms with eight. *Added during W5, 2026-12-01:* `./gradlew perf` now reports the same load with eight live waves beside the requirement: 1.15 ms against 1.19 ms without them.
 4. **Explosions are sized in the three steps of FX_R14.05 (small, medium, large by mass); only the shrapnel follows the mass itself.** Is that enough for "scaled by the mass" in FX_R14.13?
 5. **Is the bomb's wave "large"?** Its push (2,500) lies between a medium and a large wave.
 6. **A destroyed ship's wave is booked on its destroyer.** A destroyer killed by that wave is counted as its own crash (telemetry N4). Which booking do you want?
