@@ -1601,6 +1601,77 @@ class GameViewTest {
   }
 
   @Test
+  @Krav("FX_R08.07")
+  void aBodyTooLargeForTheFarthestViewIsShownWholeByTheRadar() {
+    // A planet of radius 3,000 in a field of 20,000, a ship on either side of it, and a farthest
+    // view of 800: the camera cannot show the planet, nor both ships.
+    LevelDef level =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "jätten",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.BodyDef(
+                    "jätte", 10_000, 10_000, 3_000, 0, 2, 6_000, null, 0)),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(10_000, 13_200, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(10_000, 6_800, 180)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false,
+            "",
+            "",
+            LevelDef.EDGE_WALL,
+            0,
+            LevelDef.FUEL_UNLIMITED,
+            List.of("duel"),
+            "none",
+            160,
+            800,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of());
+    Duel duel = new Duel(level, "modern", 2, split(false));
+    duel.frames(120);
+    // The shared camera goes no farther than the level's farthest view, with its margin.
+    duel.input.keyDown("M");
+    duel.frames(1);
+    double farthest = duel.view.half(0);
+    duel.input.keyUp("M");
+    duel.frames(120);
+    assertTrue(duel.view.half(0) <= farthest + 1e-9, duel.view.half(0) + " > " + farthest);
+    assertTrue(farthest < 3_000, "the planet does not fit: " + farthest);
+    // The radar shows the whole field, and the planet whole within it.
+    List<DrawList.Shape> radar = duel.panes().get(0).overlay().shapes();
+    DrawList.Disc planet =
+        radar.stream()
+            .filter(s -> s.colour() == Palette.BODY && s instanceof DrawList.Disc)
+            .map(DrawList.Disc.class::cast)
+            .findFirst()
+            .orElseThrow();
+    DrawList.Polyline field =
+        radar.stream()
+            .filter(
+                s ->
+                    s.colour() == Palette.LIGHT
+                        && s instanceof DrawList.Polyline line
+                        && line.closed()
+                        && line.size() == 4)
+            .map(DrawList.Polyline.class::cast)
+            .findFirst()
+            .orElseThrow();
+    double fieldWidth = 0;
+    for (int i = 1; i < 4; i++) {
+      fieldWidth = Math.max(fieldWidth, Math.abs(field.x(i) - field.x(0)));
+    }
+    assertEquals(3_000.0 / 20_000, planet.radius() / fieldWidth, 1e-3, "the planet to scale");
+    assertTrue(planet.filled());
+  }
+
+  @Test
   @Krav("FX_R07.05")
   void beyondASoftEdgeThePlayerIsToldToTurnBack() {
     Duel duel = new Duel(small(LevelDef.EDGE_SOFT, 160, 2400), "modern", 2, split(true));

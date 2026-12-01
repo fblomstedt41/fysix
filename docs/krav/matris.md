@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 11 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
-| W5 | 50 | 12 | 22 | 0 |
+| W5 | 50 | 13 | 22 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -240,7 +240,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.05 | Ska | klar | `GameViewTest.beyondASoftEdgeThePlayerIsToldToTurnBack`, `LevelWorldTest.anEdgeThatIsAWallStopsAShipAtTheEdgeOfTheField`, `LevelWorldTest.anEdgeThatWrapsLetsAShipOutOnOneSideAndInOnTheOther`, `LevelWorldTest.beyondASoftEdgeAGrowingPullBringsTheShipBack` | – |
 | FX_R07.06 | Ska | klar | `LevelWorldTest.aWallsMaterialSetsHowMuchBouncesBackAndHowMuchItRubsOff`, `LevelWorldTest.aWallsMaterialSetsHowMuchAHardContactHurts` | – |
 | FX_R07.08 | Ska | klar | `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone` | – |
-| FX_R08.07 | Ska | pågår | `GameViewTest.theCameraComesNoCloserAndGoesNoFartherThanTheLevelSays` | – |
+| FX_R08.07 | Ska | klar | `GameViewTest.theCameraComesNoCloserAndGoesNoFartherThanTheLevelSays`, `GameViewTest.aBodyTooLargeForTheFarthestViewIsShownWholeByTheRadar` | – |
 | FX_R09.01.02 | Ska | pågår | `RaceBotTest.aRacingBotFinishesEveryShippedRaceLevel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `GameSessionTest.theRacingBotFliesARaceFromTheMenuAndTheResultsShowTheBestTimeItCannotBeat`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.whenARacesTimeRunsOutTheFastestFinisherWinsAndWithoutOneNobody` | – |
 | FX_R09.02 | Ska | klar | `GameSessionTest.aLevelThatIsNotForDuelsIsNotOfferedForADuel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsRefusedOnALevelThatIsNotForRaces` | – |
 | FX_R09.03 | Ska | klar | `RaceTest.whenARacesTimeRunsOutTheFastestFinisherWinsAndWithoutOneNobody` | – |

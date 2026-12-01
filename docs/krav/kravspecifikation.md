@@ -426,7 +426,7 @@ När skeppet blir litet på skärmen blir dess riktning svår att se, och den ä
 | FX_R08.04 | När ett fiendeskepp som är minst fem gånger längre än det egna är inom stridsavstånd ska kameran zooma ut så att hela det skeppet syns. | Ska | W8 | Önskemål | planerad |
 | FX_R08.05 | Utan stora föremål i närheten ska kameran zooma in när närmaste vägg är nära, och ut i öppen rymd. | Ska | W2 | Fysix | klar |
 | FX_R08.06 | Kameran ska zooma ut med ökande fart. | Bör | W2 | Förslag | klar |
-| FX_R08.07 | Varje bana ska ange minsta och största zoom. Kan en kropp inte rymmas inom minsta zoom ska kameran visa så mycket som går och radarn resten. | Ska | W5 | Förslag | pågår |
+| FX_R08.07 | Varje bana ska ange minsta och största zoom. Kan en kropp inte rymmas inom minsta zoom ska kameran visa så mycket som går och radarn resten. | Ska | W5 | Förslag | klar |
 | FX_R08.08 | Zoomen ska ändras utan översläng: en utzoomning ska vara klar inom 0,5 s och en inzoomning inom 2 s. | Ska | W2 | Förslag | klar |
 | FX_R08.09 | Gränserna för när ett föremål börjar och slutar räknas ska skilja minst 20 %, så att kameran inte pendlar. Ett test ska visa att zoomen inte byter riktning mer än en gång när skeppet ligger still på en gräns. | Ska | W2 | Fysix | klar |
 | FX_R08.10 | När det egna skeppet är mindre än 12 bildpunkter på skärmen ska en ring med riktningspil ritas runt det. Skeppet ska aldrig ritas mindre än 6 bildpunkter. | Ska | W2 | Förebild | pågår |

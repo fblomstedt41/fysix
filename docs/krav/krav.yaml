@@ -935,7 +935,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R08.08
     text: "Zoomen ska ändras utan översläng: en utzoomning ska vara klar inom 0,5 s och en inzoomning inom 2 s."
     prio: Ska
