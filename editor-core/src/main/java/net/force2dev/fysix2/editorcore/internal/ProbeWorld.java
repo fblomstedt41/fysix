@@ -19,9 +19,9 @@ import net.force2dev.fysix2.sim.api.WorldView;
 /**
  * A simulation of a level's gravity alone, for the editor's physics aids, so that the aids show
  * what the game does rather than a copy of it. It holds the level's bodies, gravity points, zones
- * and pull in a fixed direction, and nothing a ship could run into; its one ship is put where no
- * body is, and its engine is not judged, since it never fires. It is stepped forward to the time
- * asked for, and made again when an earlier time is asked for.
+ * and pull in a fixed direction, and nothing a ship could run into, take or set off; its one ship
+ * is put where no body is, and its engine is not judged, since it never fires. It is stepped
+ * forward to the time asked for, and made again when an earlier time is asked for.
  */
 public final class ProbeWorld {
 
@@ -50,6 +50,10 @@ public final class ProbeWorld {
     fields.put("freeBodies", List.of());
     fields.put("pads", List.of());
     fields.put("gates", List.of());
+    fields.put("turrets", List.of());
+    fields.put("pickups", List.of());
+    fields.put("containers", List.of());
+    fields.put("mines", List.of());
     fields.put("bodies", List.of());
     fields.put("gravityPoints", List.of());
     fields.put("zones", List.of());

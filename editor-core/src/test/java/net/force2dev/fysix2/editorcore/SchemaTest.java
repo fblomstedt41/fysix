@@ -183,6 +183,9 @@ class SchemaTest {
     assertTrue(changed.contains("BodyDef.orbit.around"), changed.toString());
     assertTrue(changed.contains("WallDef.material.damage"), changed.toString());
     assertTrue(changed.contains("ZoneDef.current.y"), changed.toString());
+    assertTrue(changed.contains("BodyDef.star.reach"), changed.toString());
+    assertTrue(changed.contains("MineDef.anchored"), changed.toString());
+    assertTrue(changed.contains("PickupDef.rounds"), changed.toString());
     assertTrue(changed.size() > 70, changed.size() + " fields changed");
   }
 
@@ -196,8 +199,8 @@ class SchemaTest {
     SchemaField field = SCHEMA.field(type, path);
     if (field.valueType().isRecord()) {
       if (field.optional()) {
-        // A body's orbit: set it going first, then change its parts.
-        Object set = DEFAULTS.orbit();
+        // A body's orbit or star: set it going, or make it a star, first; then change its parts.
+        Object set = field.valueType() == OrbitDef.class ? DEFAULTS.orbit() : DEFAULTS.star();
         document.apply(new Edit.SetField(id, path, set));
         assertEquals(set, saved(document, id, path), type.getSimpleName() + "." + path);
       }

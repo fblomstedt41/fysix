@@ -88,6 +88,25 @@ public final class LevelRules {
       // Nothing more can be judged with values the simulation has no meaning for.
       return problems;
     }
+    // The objects of W6 come into the game one by one; until each does what it says, a level that
+    // holds one cannot be played (FX_R07.04).
+    for (BodyDef body : level.bodies()) {
+      if (body.star() != null) {
+        problems.add("bodies[" + body.id() + "].star: not yet part of the game");
+      }
+    }
+    for (String list : new String[] {"turrets", "pickups", "containers", "mines"}) {
+      boolean any =
+          switch (list) {
+            case "turrets" -> !level.turrets().isEmpty();
+            case "pickups" -> !level.pickups().isEmpty();
+            case "containers" -> !level.containers().isEmpty();
+            default -> !level.mines().isEmpty();
+          };
+      if (any) {
+        problems.add(list + ": not yet part of the game");
+      }
+    }
     Tuning tuning = new Tuning(tuningSet);
     Walls walls = new Walls(level.walls(), level.width(), level.height());
     Bodies bodies = new Bodies(level.bodies());

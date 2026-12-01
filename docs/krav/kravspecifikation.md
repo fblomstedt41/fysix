@@ -172,7 +172,7 @@ Skeppsklasserna kommer ur funktionsspecifikationen. Värdena är startvärden:
 | FX_R03.07 | Utrustning ska väljas före match och kunna bytas när skeppet står landat på en platta. | Ska | W5 | Förebild | klar |
 | FX_R03.08 | Skeppet ska ha resurserna skrov (lagas på platta), sköld (laddas själv efter en paus) och energi (laddas själv, driver sköld och energivapen). | Ska | W3 | Förslag | pågår |
 | FX_R03.09 | En bana ska kunna ange bränsle som obegränsat, rikligt eller knappt. Med knappt bränsle ska gravitationsslungan vara det billigaste sättet att få fart. | Ska | W5 | Förslag | pågår |
-| FX_R03.10 | Plock i världen ska kunna ändra skeppets massa eller storlek tillfälligt (lättare, tyngre, mindre, större), med synlig förändring av skeppet. | Kan | W8 | Önskemål | planerad |
+| FX_R03.10 | Plock i världen ska kunna ändra skeppets massa eller storlek tillfälligt (lättare, tyngre, mindre, större), med synlig förändring av skeppet. | Kan | W8 | Önskemål | pågår |
 | FX_R03.11 | Skeppens former ska vara polygoner i datafiler, ritade som linjegrafik. | Ska | W1 | FS-2007 | klar |
 | FX_R03.12 | Moderskepp ska bestå av delar (skrovsektioner, kanontorn, sköldgenerator, motor, kärna) med eget skrov, som kan förstöras var för sig. | Ska | W8 | FS-2007 | planerad |
 | FX_R03.13 | Ett moderskepp ska kunna flygas av två spelare, en som styr och en som sköter vapnen. | Kan | W8 | FS-2007 | planerad |
@@ -280,7 +280,7 @@ Nivå C ändrar aldrig spelets utgång. Det som för spelaren ser ut som att par
 | FX_R05.07 | Partiklar ska studsa mot eller dö vid väggar och fasta kroppar, och virvla undan för kroppar som passerar. | Bör | W9 | Önskemål | planerad |
 | FX_R05.08 | En tryckvåg ska ge alla föremål den passerar en knuff utåt från centrum, i omvänd proportion till föremålets massa (kapitel 14). | Ska | W4 | Önskemål | pågår |
 | FX_R05.09 | En explosion ska kasta ut splitter i nivå B med massa, som skadar och knuffar det som träffas. | Ska | W4 | Önskemål | klar |
-| FX_R05.10 | Minor, bränslebehållare och andra explosiva föremål ska kunna utlösas av skada och tryckvågor, så att kedjereaktioner uppstår. | Bör | W6 | Förslag | planerad |
+| FX_R05.10 | Minor, bränslebehållare och andra explosiva föremål ska kunna utlösas av skada och tryckvågor, så att kedjereaktioner uppstår. | Bör | W6 | Förslag | pågår |
 | FX_R05.11 | Skott ska röra sig i gravitationsfältet, så att de kröker runt kroppar och kan gå i bana tills livstiden tar slut. | Ska | W3 | Önskemål | klar |
 | FX_R05.12 | Skepp som krockar ska studsa efter massa, och skadan ska bero på den inbördes rörelseenergin över en tröskel. | Ska | W3 | FS-2007 | klar |
 | FX_R05.13 | Asteroider och annan lös materia ska kunna flyttas med skott, motorstråle, tryckvåg och knuff, och kunna användas som vapen eller verktyg. | Ska | W4 | Önskemål | pågår |
@@ -320,7 +320,7 @@ Skott är föremål i världen: de ärver skeppets fart, har massa, faller i gra
 | FX_R06.04.03 | Raket ska finnas: Ostyrd, tung, exploderar med liten tryckvåg. | Ska | W8 | FS-2007 | planerad |
 | FX_R06.04.04 | Målsökande missil ska finnas: Svänger mot målet med begränsad rotationsfart; faller i gravitation och kan luras runt en kropp. | Ska | W8 | FS-2007 | planerad |
 | FX_R06.04.05 | Laser ska finnas: Träffar direkt, drar mycket energi, lång laddtid. Böjs inte av gravitation. | Ska | W8 | FS-2007 | planerad |
-| FX_R06.04.06 | Mina ska finnas: Läggs ut, faller i gravitation eller ankras; utlöses av närhet. | Ska | W6 | FS-2007 | planerad |
+| FX_R06.04.06 | Mina ska finnas: Läggs ut, faller i gravitation eller ankras; utlöses av närhet. | Ska | W6 | FS-2007 | pågår |
 | FX_R06.04.07 | Bomb ska finnas: Exploderar med stor tryckvåg som knuffar mer än den skadar. | Ska | W4 | Förebild | klar |
 | FX_R06.04.08 | Vajer ska finnas: Kopplar last eller annat skepp till det egna (krav FX_R04.24). | Ska | W7 | Förebild | planerad |
 | FX_R06.04.09 | Efterbrännare ska finnas: Kort stöt av dubbel motorkraft, drar bränsle. | Ska | W3 | FS-2007 | klar |
@@ -332,7 +332,7 @@ Skott är föremål i världen: de ärver skeppets fart, har massa, faller i gra
 | FX_R06.07 | Ett skepp vars skrov når noll ska explodera med splitter och en tryckvåg vars styrka växer med skeppets massa. | Ska | W4 | Önskemål | klar |
 | FX_R06.08 | Egna skott ska kunna träffa det egna skeppet efter 0,5 s. En bana ska kunna stänga av det, liksom skada mellan lagkamrater. | Bör | W3 | Förslag | pågår |
 | FX_R06.09 | Varje träff, avlossat skott och förstört skepp ska bokföras på rätt spelare. | Ska | W3 | Fysix | klar |
-| FX_R06.10 | Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad. | Ska | W6 | FS-2007 | planerad |
+| FX_R06.10 | Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad. | Ska | W6 | FS-2007 | pågår |
 | FX_R06.11 | Sköld i riktningar (fram, sidor, bak) som kan slås ut var för sig. | Kan | W8 | FS-2007 | planerad |
 | FX_R06.12 | Ett läge där alla bara har laser och en träff förstör skeppet. | Kan | W8 | FS-2007 | planerad |
 <!-- /KRAV-TABELL -->
@@ -369,19 +369,19 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.02 | Banor ska kunna vara från en skärm stora upp till minst 100 000 e breda, och spelas på samma sätt oavsett storlek. | Ska | W5 | FS-2007 | pågår |
 | FX_R07.03 | Föremålen i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
 | FX_R07.03.01 | Föremålet planet, måne ska finnas: gravitationskälla med fast yta. Egenskaper: radie, ytgravitation, avtagande, räckvidd, bana, slungbonus, atmosfär. | Ska | W1 | FS-2007 | pågår |
-| FX_R07.03.02 | Föremålet stjärna ska finnas: stark källa med dödlig yta, lyser. Egenskaper: som planet, plus skada vid närhet. | Ska | W6 | FS-2007 | planerad |
+| FX_R07.03.02 | Föremålet stjärna ska finnas: stark källa med dödlig yta, lyser. Egenskaper: som planet, plus skada vid närhet. | Ska | W6 | FS-2007 | pågår |
 | FX_R07.03.03 | Föremålet gravitationspunkt ska finnas: källa utan kropp; dragande eller stötande. Egenskaper: kärnradie, styrka (även negativ), räckvidd. | Ska | W5 | FS-2007 | klar |
 | FX_R07.03.04 | Föremålet asteroid ska finnas: fri kropp som kan knuffas och gå i bana. Egenskaper: massa, form, skrov, starthastighet. | Ska | W4 | FS-2007 | klar |
 | FX_R07.03.05 | Föremålet vägg ska finnas: fast polygon. Egenskaper: material: studs, friktion, skada, förstörbar. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.06 | Föremålet dörr, sluss ska finnas: vägg som öppnas och stängs av händelser. Egenskaper: tillstånd, fart. | Ska | W7 | FS-2007 | planerad |
-| FX_R07.03.07 | Föremålet kanontorn ska finnas: fast vapen som siktar själv. Egenskaper: vapen, synfält, lag. | Ska | W6 | FS-2007 | planerad |
+| FX_R07.03.07 | Föremålet kanontorn ska finnas: fast vapen som siktar själv. Egenskaper: vapen, synfält, lag. | Ska | W6 | FS-2007 | pågår |
 | FX_R07.03.08 | Föremålet platta, station ska finnas: landningsplats: tanka, laga, byta utrustning, kontrollpunkt. Egenskaper: ägare (lag eller alla), tjänster. | Ska | W5 | FS-2007 | klar |
 | FX_R07.03.09 | Föremålet zon ska finnas: område med egna regler. Egenskaper: gravitation, motstånd, ström, skada, eldförbud, utlösare. | Ska | W5 | FS-2007 | pågår |
 | FX_R07.03.10 | Föremålet port ska finnas: passage som räknas. Egenskaper: nummer, riktning, bredd. | Ska | W5 | FS-2007 | klar |
-| FX_R07.03.11 | Föremålet plock ska finnas: föremål som tas upp vid beröring. Egenskaper: bränsle, energi, vapen, massa- eller storleksändring. | Ska | W6 | FS-2007 | planerad |
+| FX_R07.03.11 | Föremålet plock ska finnas: föremål som tas upp vid beröring. Egenskaper: bränsle, energi, vapen, massa- eller storleksändring. | Ska | W6 | FS-2007 | pågår |
 | FX_R07.03.12 | Föremålet last ska finnas: kropp som bärs med vajer. Egenskaper: massa, skörhet. | Ska | W7 | FS-2007 | planerad |
 | FX_R07.03.13 | Föremålet flagga, boll, kristall ska finnas: spelföremål för lägena i kapitel 9. Egenskaper: massa, hemmabas. | Ska | W8 | FS-2007 | planerad |
-| FX_R07.03.14 | Föremålet explosiv behållare ska finnas: sprängs av skada eller tryckvåg. Egenskaper: styrka. | Ska | W6 | FS-2007 | planerad |
+| FX_R07.03.14 | Föremålet explosiv behållare ska finnas: sprängs av skada eller tryckvåg. Egenskaper: styrka. | Ska | W6 | FS-2007 | pågår |
 | FX_R07.03.15 | Föremålet maskhål ska finnas: par som flyttar föremål med bibehållen hastighet. Egenskaper: par, radie. | Kan | W8 | FS-2007 | planerad |
 | FX_R07.03.16 | Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.17 | Föremålet moderskepp ska finnas: stort skepp i delar. Egenskaper: delar, vapen, beteende. | Ska | W8 | FS-2007 | planerad |

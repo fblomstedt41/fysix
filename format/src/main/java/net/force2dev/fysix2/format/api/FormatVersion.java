@@ -13,10 +13,12 @@ public final class FormatVersion {
 
   /**
    * The level format this build writes. Version 2 added the slingshot bonus of a body
-   * (docs/adr/0019), version 3 a pull in a fixed direction and deadly walls (docs/adr/0021). Raise
-   * together with a migration and a file in the old version among the tests.
+   * (docs/adr/0019), version 3 a pull in a fixed direction and deadly walls (docs/adr/0021),
+   * version 5 how a level's world behaves and the objects of W5 (docs/adr/0052, 0054), version 6
+   * the stars, turrets, pickups, containers and mines of W6 (docs/adr/0062). Raise together with a
+   * migration and a file in the old version among the tests.
    */
-  public static final int LEVEL = 5;
+  public static final int LEVEL = 6;
 
   /**
    * The tuning format this build writes. Version 2 holds the values added in wave W2

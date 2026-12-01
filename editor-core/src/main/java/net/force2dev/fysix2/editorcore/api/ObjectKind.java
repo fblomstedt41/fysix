@@ -1,11 +1,15 @@
 package net.force2dev.fysix2.editorcore.api;
 
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
+import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 
@@ -13,7 +17,7 @@ import net.force2dev.fysix2.format.api.ZoneDef;
 public enum ObjectKind {
   /** A wall: a polygon of a material. */
   WALL("walls", WallDef.class),
-  /** A planet or moon. */
+  /** A planet, moon or star. */
   BODY("bodies", BodyDef.class),
   /** A loose object, such as a stone or an asteroid. */
   FREE_BODY("freeBodies", FreeBodyDef.class),
@@ -26,7 +30,15 @@ public enum ObjectKind {
   /** An area with rules of its own. */
   ZONE("zones", ZoneDef.class),
   /** A gate of a race. */
-  GATE("gates", GateDef.class);
+  GATE("gates", GateDef.class),
+  /** A cannon turret. */
+  TURRET("turrets", TurretDef.class),
+  /** A pickup. */
+  PICKUP("pickups", PickupDef.class),
+  /** An explosive container. */
+  CONTAINER("containers", ContainerDef.class),
+  /** A mine. */
+  MINE("mines", MineDef.class);
 
   private final String listName;
   private final Class<? extends Record> type;

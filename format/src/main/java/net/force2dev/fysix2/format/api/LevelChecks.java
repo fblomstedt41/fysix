@@ -26,6 +26,25 @@ public final class LevelChecks {
   private static final double MAX_POINT_STRENGTH = 1000;
 
   /**
+   * The strongest blast a container or a mine may have, in mass units times e/s: well above the
+   * largest ship's explosion, which is 8,000 with the shipped tuning values.
+   */
+  private static final double MAX_BLAST = 20_000;
+
+  /** The farthest a mine may sense a ship, in e. */
+  private static final double MAX_TRIGGER = 1000;
+
+  /** A pickup changes a ship's mass by at most four times either way (FX_R03.10). */
+  private static final double MIN_MASS_CHANGE = 0.25;
+
+  private static final double MAX_MASS_CHANGE = 4;
+
+  /** A pickup changes a ship's size by at most twice either way (FX_R03.10). */
+  private static final double MIN_SIZE_CHANGE = 0.5;
+
+  private static final double MAX_SIZE_CHANGE = 2;
+
+  /**
    * The walls the game puts round a field whose edge is a wall are named with this prefix, which a
    * level's own walls may not use (FX_R07.05).
    */
@@ -176,6 +195,17 @@ public final class LevelChecks {
           body.slingBonus() >= 0 && body.slingBonus() <= 0.5,
           source,
           where + "slingBonus: must be 0 to 0.5");
+      StarDef star = body.star();
+      if (star != null) {
+        require(
+            Double.isFinite(star.heat()) && star.heat() > 0,
+            source,
+            where + "star.heat: must be positive");
+        require(
+            star.reach() > body.radius() && star.reach() <= MAX_RANGE,
+            source,
+            where + "star.reach: must be beyond the surface and not exceed " + (long) MAX_RANGE);
+      }
     }
     for (BodyDef body : level.bodies()) {
       OrbitDef orbit = body.orbit();
@@ -215,8 +245,114 @@ public final class LevelChecks {
           source,
           where + "shape: empty for a round object, or at least three points");
     }
+    objects(level, ids, source);
     require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
     return level;
+  }
+
+  /** Checks the turrets, pickups, containers and mines of W6 (FX_R07.03, FX_R06.04.06). */
+  private static void objects(LevelDef level, List<String> ids, String source) {
+    for (TurretDef turret : level.turrets()) {
+      unique(ids, turret.id(), "turrets", source);
+      notReserved(turret.id(), "turrets", source);
+      String where = "turrets[" + turret.id() + "].";
+      require(turret.team() >= -1, source, where + "team: a team, or -1 to aim at every ship");
+      require(
+          turret.weapon() != null && !turret.weapon().isBlank(),
+          source,
+          where + "weapon: must name the weapon it fires");
+      require(
+          Double.isFinite(turret.directionDegrees()),
+          source,
+          where + "directionDegrees: must be a number");
+      require(
+          turret.fieldOfViewDegrees() > 0 && turret.fieldOfViewDegrees() <= 360,
+          source,
+          where + "fieldOfViewDegrees: must be above 0 and at most 360");
+      require(
+          Double.isFinite(turret.turnRate()) && turret.turnRate() > 0,
+          source,
+          where + "turnRate: must be positive");
+      require(
+          Double.isFinite(turret.hull()) && turret.hull() >= 0,
+          source,
+          where + "hull: must not be negative; 0 for a turret that cannot be destroyed");
+    }
+    for (PickupDef pickup : level.pickups()) {
+      unique(ids, pickup.id(), "pickups", source);
+      String where = "pickups[" + pickup.id() + "].";
+      require(finite(pickup.fuel()), source, where + "fuel: must not be negative");
+      require(finite(pickup.energy()), source, where + "energy: must not be negative");
+      require(pickup.rounds() >= 0, source, where + "rounds: must not be negative");
+      require(pickup.weapon() != null, source, where + "weapon: must be given, maybe empty");
+      require(
+          (pickup.rounds() > 0) != pickup.weapon().isBlank(),
+          source,
+          where
+              + (pickup.rounds() > 0
+                  ? "weapon: must name the weapon whose rounds it gives"
+                  : "weapon: names a weapon, but the pickup gives no rounds of it"));
+      require(
+          pickup.mass() >= MIN_MASS_CHANGE && pickup.mass() <= MAX_MASS_CHANGE,
+          source,
+          where + "mass: must be " + MIN_MASS_CHANGE + " to " + MAX_MASS_CHANGE + "; 1 for none");
+      require(
+          pickup.size() >= MIN_SIZE_CHANGE && pickup.size() <= MAX_SIZE_CHANGE,
+          source,
+          where + "size: must be " + MIN_SIZE_CHANGE + " to " + MAX_SIZE_CHANGE + "; 1 for none");
+      require(
+          pickup.fuel() > 0
+              || pickup.energy() > 0
+              || pickup.rounds() > 0
+              || pickup.mass() != 1
+              || pickup.size() != 1,
+          source,
+          where
+              + "a pickup must give something: fuel, energy, rounds, or a change of mass or size");
+    }
+    for (ContainerDef container : level.containers()) {
+      unique(ids, container.id(), "containers", source);
+      notReserved(container.id(), "containers", source);
+      String where = "containers[" + container.id() + "].";
+      require(container.radius() > 0, source, where + "radius: must be positive");
+      require(container.mass() > 0, source, where + "mass: must be positive");
+      require(
+          Double.isFinite(container.hull()) && container.hull() > 0,
+          source,
+          where + "hull: must be positive");
+      blast(container.strength(), where, source);
+    }
+    for (MineDef mine : level.mines()) {
+      unique(ids, mine.id(), "mines", source);
+      notReserved(mine.id(), "mines", source);
+      String where = "mines[" + mine.id() + "].";
+      require(mine.team() >= -1, source, where + "team: a team, or -1 to go off for every ship");
+      require(
+          mine.trigger() > 0 && mine.trigger() <= MAX_TRIGGER,
+          source,
+          where + "trigger: must be above 0 and at most " + (long) MAX_TRIGGER);
+      blast(mine.strength(), where, source);
+    }
+  }
+
+  private static void blast(double strength, String where, String source) {
+    require(
+        strength > 0 && strength <= MAX_BLAST,
+        source,
+        where + "strength: must be above 0 and at most " + (long) MAX_BLAST);
+  }
+
+  /** The simulation makes loose objects of turrets, containers and mines, and names its own. */
+  private static void notReserved(String id, String list, String source) {
+    require(
+        !id.startsWith(RESERVED_PREFIX),
+        source,
+        list
+            + "["
+            + id
+            + "].id: names beginning with '"
+            + RESERVED_PREFIX
+            + "' are kept for objects made while the game runs");
   }
 
   private static void requireNoCycle(LevelDef level, BodyDef start, String source) {

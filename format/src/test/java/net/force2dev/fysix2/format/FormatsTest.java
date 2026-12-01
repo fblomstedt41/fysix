@@ -3,6 +3,7 @@ package net.force2dev.fysix2.format;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,17 +16,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MineDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.StarDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.testkit.Krav;
@@ -37,6 +43,11 @@ class FormatsTest {
 
   /** The example level in the current version of the format. */
   private static String minimal() throws IOException {
+    return fixture("/levels/v6/minimal.json");
+  }
+
+  /** The same level as it was written in version 5, before stars, turrets and mines. */
+  private static String minimalV5() throws IOException {
     return fixture("/levels/v5/minimal.json");
   }
 
@@ -86,7 +97,15 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
-    assertEquals(5, level.formatVersion());
+    assertEquals(6, level.formatVersion());
+    assertEquals(new StarDef(10, 120), level.bodies().get(0).star());
+    assertNull(level.bodies().get(1).star());
+    assertEquals(
+        List.of(new TurretDef("torn", 300, 40, -1, "cannon", 90, 120, 90, 40)), level.turrets());
+    assertEquals(
+        List.of(new PickupDef("tank", 700, 200, 30, 0, "bomb", 2, 1, 1.5)), level.pickups());
+    assertEquals(List.of(new ContainerDef("fat", 200, 600, 8, 20, 10, 1500)), level.containers());
+    assertEquals(List.of(new MineDef("mina", 900, 300, true, -1, 40, 800)), level.mines());
     assertEquals("En liten bana", level.description());
     assertEquals("Provet", level.builder());
     assertEquals(LevelDef.EDGE_SOFT, level.edge());
@@ -129,7 +148,7 @@ class FormatsTest {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeLevel(old, out);
     String written = out.toString(StandardCharsets.UTF_8);
-    assertTrue(written.contains("\"formatVersion\" : 5"), written);
+    assertTrue(written.contains("\"formatVersion\" : 6"), written);
     assertTrue(written.contains("\"hull\""), written);
     assertTrue(written.contains("\"slingBonus\""), written);
     assertEquals(old, read(written));
@@ -207,7 +226,116 @@ class FormatsTest {
             "\"material\" : { \"bounce\" : 1.5, \"friction\" : 0, \"damage\" : 3 }",
             "\"material\" : { \"bounce\" : 1, \"friction\" : 1, \"damage\" : 1 }")
         .replaceAll("\"gravityPoints\" : \\[[^\\]]*\\]", "\"gravityPoints\" : [ ]")
-        .replaceAll("\"gates\" : \\[[^\\]]*\\]", "\"gates\" : [ ]");
+        .replaceAll("\"gates\" : \\[[^\\]]*\\]", "\"gates\" : [ ]")
+        .replace(STAR, ", \"star\" : null")
+        .replaceAll("\"turrets\" : \\[[^\\]]*\\]", "\"turrets\" : [ ]")
+        .replaceAll("\"pickups\" : \\[[^\\]]*\\]", "\"pickups\" : [ ]")
+        .replaceAll("\"containers\" : \\[[^\\]]*\\]", "\"containers\" : [ ]")
+        .replaceAll("\"mines\" : \\[[^\\]]*\\]", "\"mines\" : [ ]");
+  }
+
+  /** The planet of the example level is a star; this is how the file says so. */
+  private static final String STAR = ",\n      \"star\" : { \"heat\" : 10, \"reach\" : 120 }";
+
+  /** The example level of the current version without the objects that version 6 added. */
+  private static String withoutVersionSix(String level) {
+    return level
+        .replace(STAR, ", \"star\" : null")
+        .replaceAll("\"turrets\" : \\[[^\\]]*\\]", "\"turrets\" : [ ]")
+        .replaceAll("\"pickups\" : \\[[^\\]]*\\]", "\"pickups\" : [ ]")
+        .replaceAll("\"containers\" : \\[[^\\]]*\\]", "\"containers\" : [ ]")
+        .replaceAll("\"mines\" : \\[[^\\]]*\\]", "\"mines\" : [ ]");
+  }
+
+  @Test
+  @Krav({"FX_R11.14", "FX_R07.03.02", "FX_R07.03.07", "FX_R07.03.11", "FX_R07.03.14"})
+  void aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines() throws IOException {
+    LevelDef old = read(minimalV5());
+    assertEquals(FormatVersion.LEVEL, old.formatVersion());
+    for (BodyDef body : old.bodies()) {
+      assertNull(body.star(), body.id() + " stays a planet or moon");
+    }
+    assertTrue(old.turrets().isEmpty());
+    assertTrue(old.pickups().isEmpty());
+    assertTrue(old.containers().isEmpty());
+    assertTrue(old.mines().isEmpty());
+    // Everything else is exactly as the file has it.
+    assertEquals(read(withoutVersionSix(minimal())), old);
+    // A version 5 file that already has a field of version 6 is wrong.
+    assertRejected(minimalV5().replace("\"name\"", "\"mines\" : [ ], \"name\""), "mines");
+    assertRejected(
+        minimalV5().replace("\"slingBonus\" : 0.15", "\"slingBonus\" : 0.15, \"star\" : null"),
+        "star",
+        "version 5");
+  }
+
+  @Test
+  @Krav({
+    "FX_R07.04",
+    "FX_R19.05",
+    "FX_R07.03.02",
+    "FX_R07.03.07",
+    "FX_R07.03.11",
+    "FX_R07.03.14",
+    "FX_R06.04.06"
+  })
+  void eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed() throws IOException {
+    String json = minimal();
+    assertRejected(json.replace("\"heat\" : 10", "\"heat\" : 0"), "bodies[planet].star.heat");
+    assertRejected(json.replace("\"reach\" : 120", "\"reach\" : 40"), "bodies[planet].star.reach");
+    String turret = "\"team\" : -1, \"weapon\" : \"cannon\"";
+    assertRejected(
+        json.replace(turret, "\"team\" : -2, \"weapon\" : \"cannon\""), "turrets[torn].team");
+    assertRejected(
+        json.replace(turret, "\"team\" : -1, \"weapon\" : \"\""), "turrets[torn].weapon");
+    assertRejected(
+        json.replace("\"directionDegrees\" : 90", "\"directionDegrees\" : \"up\""),
+        "turrets[0].directionDegrees");
+    assertRejected(
+        json.replace("\"fieldOfViewDegrees\" : 120", "\"fieldOfViewDegrees\" : 0"),
+        "turrets[torn].fieldOfViewDegrees");
+    assertRejected(
+        json.replace("\"fieldOfViewDegrees\" : 120", "\"fieldOfViewDegrees\" : 400"),
+        "turrets[torn].fieldOfViewDegrees");
+    assertRejected(json.replace("\"turnRate\" : 90", "\"turnRate\" : 0"), "turrets[torn].turnRate");
+    assertRejected(json.replace("\"hull\" : 40", "\"hull\" : -1"), "turrets[torn].hull");
+    assertRejected(json.replace("\"id\" : \"torn\"", "\"id\" : \"nr-2\""), "turrets[nr-2]");
+    assertRejected(json.replace("\"fuel\" : 30", "\"fuel\" : -1"), "pickups[tank].fuel");
+    assertRejected(json.replace("\"energy\" : 0", "\"energy\" : -1"), "pickups[tank].energy");
+    assertRejected(json.replace("\"rounds\" : 2", "\"rounds\" : -1"), "pickups[tank].rounds");
+    assertRejected(json.replace("\"rounds\" : 2", "\"rounds\" : 0"), "pickups[tank].weapon");
+    assertRejected(
+        json.replace("\"weapon\" : \"bomb\"", "\"weapon\" : \"\""), "pickups[tank].weapon");
+    assertRejected(json.replace("\"mass\" : 1,", "\"mass\" : 0,"), "pickups[tank].mass");
+    assertRejected(json.replace("\"mass\" : 1,", "\"mass\" : 5,"), "pickups[tank].mass");
+    assertRejected(json.replace("\"size\" : 1.5", "\"size\" : 0.1"), "pickups[tank].size");
+    assertRejected(json.replace("\"size\" : 1.5", "\"size\" : 3"), "pickups[tank].size");
+    assertRejected(
+        json.replace(
+            "\"fuel\" : 30, \"energy\" : 0, \"weapon\" : \"bomb\", \"rounds\" : 2,"
+                + " \"mass\" : 1, \"size\" : 1.5",
+            "\"fuel\" : 0, \"energy\" : 0, \"weapon\" : \"\", \"rounds\" : 0, \"mass\" : 1,"
+                + " \"size\" : 1"),
+        "pickups[tank]",
+        "must give something");
+    assertRejected(json.replace("\"radius\" : 8", "\"radius\" : 0"), "containers[fat].radius");
+    assertRejected(json.replace("\"mass\" : 20", "\"mass\" : 0"), "containers[fat].mass");
+    assertRejected(json.replace("\"hull\" : 10", "\"hull\" : 0"), "containers[fat].hull");
+    assertRejected(
+        json.replace("\"strength\" : 1500", "\"strength\" : 0"), "containers[fat].strength");
+    assertRejected(
+        json.replace("\"strength\" : 1500", "\"strength\" : 90000"), "containers[fat].strength");
+    assertRejected(json.replace("\"id\" : \"fat\"", "\"id\" : \"nr-3\""), "containers[nr-3]");
+    assertRejected(
+        json.replace("\"team\" : -1, \"trigger\"", "\"team\" : -5, \"trigger\""),
+        "mines[mina].team");
+    assertRejected(json.replace("\"trigger\" : 40", "\"trigger\" : 0"), "mines[mina].trigger");
+    assertRejected(json.replace("\"trigger\" : 40", "\"trigger\" : 5000"), "mines[mina].trigger");
+    assertRejected(json.replace("\"strength\" : 800", "\"strength\" : -1"), "mines[mina].strength");
+    assertRejected(json.replace("\"id\" : \"mina\"", "\"id\" : \"nr-4\""), "mines[nr-4]");
+    assertRejected(json.replace("\"id\" : \"mina\"", "\"id\" : \"fat\""), "fat", "more than once");
+    assertRejected(
+        json.replace("\"anchored\" : true", "\"anchored\" : \"yes\""), "mines[0].anchored");
   }
 
   @Test
@@ -278,12 +406,12 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aFileFromANewerGameIsRejectedWithBothVersions() throws IOException {
     assertRejected(
-        minimal().replace("\"formatVersion\" : 5", "\"formatVersion\" : 6"),
+        minimal().replace("\"formatVersion\" : 6", "\"formatVersion\" : 7"),
         "formatVersion",
-        "version 6",
-        "up to version 5");
-    assertRejected(minimal().replace("\"formatVersion\" : 5,", ""), "formatVersion");
-    assertRejected(minimal().replace("\"formatVersion\" : 5", "\"formatVersion\" : 0"), "0");
+        "version 7",
+        "up to version 6");
+    assertRejected(minimal().replace("\"formatVersion\" : 6,", ""), "formatVersion");
+    assertRejected(minimal().replace("\"formatVersion\" : 6", "\"formatVersion\" : 0"), "0");
   }
 
   @Test

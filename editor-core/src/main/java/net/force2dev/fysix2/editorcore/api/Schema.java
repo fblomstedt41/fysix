@@ -28,6 +28,7 @@ public final class Schema {
       collect(defaults.prototype(kind), examples);
     }
     collect(defaults.orbit(), examples);
+    collect(defaults.star(), examples);
     for (Class<? extends Record> type : types(LevelDef.class)) {
       List<SchemaField> list = new ArrayList<>();
       for (RecordComponent component : type.getRecordComponents()) {

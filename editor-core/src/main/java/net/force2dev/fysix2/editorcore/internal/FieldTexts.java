@@ -127,6 +127,10 @@ public final class FieldTexts {
     put.put("LevelDef.pads", Unit.NONE, "Landing pads and stations.");
     put.put("LevelDef.zones", Unit.NONE, "Areas with rules of their own.");
     put.put("LevelDef.gates", Unit.NONE, "The gates of a race.");
+    put.put("LevelDef.turrets", Unit.NONE, "Cannon turrets, which aim and fire by themselves.");
+    put.put("LevelDef.pickups", Unit.NONE, "Pickups, taken by the first ship that touches them.");
+    put.put("LevelDef.containers", Unit.NONE, "Explosive containers.");
+    put.put("LevelDef.mines", Unit.NONE, "Mines, which go off when a ship comes near.");
     put.put("Point.x", Unit.NONE, "The part to the right, in the unit of the field that holds it.");
     put.put("Point.y", Unit.NONE, "The part upward, in the unit of the field that holds it.");
   }
@@ -176,6 +180,20 @@ public final class FieldTexts {
         Unit.SHARE,
         "The share of its speed a ship gains when it has swung half way round the body and leaves"
             + " it, 0 to 0.5. Zero for none.");
+    put.put(
+        "BodyDef.star",
+        Unit.NONE,
+        "What makes the body a star: its surface destroys a ship that touches it, and its heat"
+            + " hurts a ship near it. None for a planet or moon.");
+    put.put(
+        "StarDef.heat",
+        Unit.POINTS_PER_SECOND,
+        "The hull and shield a ship at the surface loses each second. It falls evenly to nothing"
+            + " at the reach.");
+    put.put(
+        "StarDef.reach",
+        Unit.E,
+        "The distance from the centre beyond which the heat hurts nothing; beyond the surface.");
     put.put("OrbitDef.around", Unit.NONE, "The body this one circles, or none for a fixed point.");
     put.put(
         "OrbitDef.centerX", Unit.E, "x of the fixed point circled. Not used when circling a body.");
@@ -277,5 +295,86 @@ public final class FieldTexts {
         Unit.DEGREES,
         "The way a ship must pass, counter-clockwise from the x axis. The line lies across it.");
     put.put("GateDef.width", Unit.E, "The length of the line.");
+
+    put.put("TurretDef.id", Unit.NONE, "The turret's name, which no other object has.");
+    put.put("TurretDef.x", Unit.E, "x of the turret's centre.");
+    put.put("TurretDef.y", Unit.E, "y of the turret's centre.");
+    put.put(
+        "TurretDef.team",
+        Unit.NONE,
+        "The team it belongs to, whose ships it never aims at; -1 to aim at every ship.");
+    put.put(
+        "TurretDef.weapon",
+        Unit.NONE,
+        "The weapon it fires, by name. Its shot's speed and life decide how far it reaches.");
+    put.put(
+        "TurretDef.directionDegrees",
+        Unit.DEGREES,
+        "The middle of its field of view, counter-clockwise from the x axis.");
+    put.put(
+        "TurretDef.fieldOfViewDegrees",
+        Unit.DEGREES,
+        "How wide its field of view is, centred on its direction; 360 to see all round.");
+    put.put("TurretDef.turnRate", Unit.DEGREES_PER_SECOND, "How fast the barrel turns.");
+    put.put(
+        "TurretDef.hull",
+        Unit.POINTS,
+        "What it takes to destroy it. Zero for a turret that cannot be destroyed.");
+
+    put.put("PickupDef.id", Unit.NONE, "The pickup's name, which no other object has.");
+    put.put("PickupDef.x", Unit.E, "x of its centre.");
+    put.put("PickupDef.y", Unit.E, "y of its centre.");
+    put.put("PickupDef.fuel", Unit.NONE, "The fuel it gives, up to a full tank. Zero for none.");
+    put.put(
+        "PickupDef.energy",
+        Unit.POINTS,
+        "The energy it gives, up to the ship's most. Zero for none.");
+    put.put(
+        "PickupDef.weapon",
+        Unit.NONE,
+        "The weapon whose rounds it gives, by name. Empty when it gives no rounds.");
+    put.put(
+        "PickupDef.rounds",
+        Unit.NONE,
+        "The rounds of that weapon it gives, to a ship that carries it, up to its magazine.");
+    put.put(
+        "PickupDef.mass",
+        Unit.FACTOR,
+        "What the ship's mass is multiplied by for a while: below 1 lighter, above 1 heavier.");
+    put.put(
+        "PickupDef.size",
+        Unit.FACTOR,
+        "What the ship's size is multiplied by for a while: below 1 smaller, above 1 larger.");
+
+    put.put("ContainerDef.id", Unit.NONE, "The container's name, which no other object has.");
+    put.put("ContainerDef.x", Unit.E, "x of its centre at the start.");
+    put.put("ContainerDef.y", Unit.E, "y of its centre at the start.");
+    put.put("ContainerDef.radius", Unit.E, "The radius of the circle it collides with.");
+    put.put(
+        "ContainerDef.mass",
+        Unit.MASS,
+        "Its mass, which decides how hard it pushes and is pushed.");
+    put.put("ContainerDef.hull", Unit.POINTS, "The damage it takes before it blows up.");
+    put.put(
+        "ContainerDef.strength",
+        Unit.IMPULSE,
+        "The push of its blast's shockwave. The stronger, the farther it reaches.");
+
+    put.put("MineDef.id", Unit.NONE, "The mine's name, which no other object has.");
+    put.put("MineDef.x", Unit.E, "x of its centre at the start.");
+    put.put("MineDef.y", Unit.E, "y of its centre at the start.");
+    put.put(
+        "MineDef.anchored",
+        Unit.NONE,
+        "Whether it stays where it is laid; otherwise it falls in gravity and can be pushed.");
+    put.put(
+        "MineDef.team",
+        Unit.NONE,
+        "The team whose ships it lets pass; -1 to go off for every ship.");
+    put.put("MineDef.trigger", Unit.E, "How near a ship must come to set it off.");
+    put.put(
+        "MineDef.strength",
+        Unit.IMPULSE,
+        "The push of its blast's shockwave. The stronger, the farther it reaches.");
   }
 }

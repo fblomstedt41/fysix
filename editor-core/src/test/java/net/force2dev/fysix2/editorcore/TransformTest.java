@@ -15,6 +15,7 @@ import net.force2dev.fysix2.editorcore.api.LevelDocument;
 import net.force2dev.fysix2.editorcore.api.LevelObject;
 import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
+import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
@@ -52,7 +53,9 @@ class TransformTest {
     /** An outline round the object's centre: turned and scaled. */
     OUTLINE,
     /** An orbit, which follows its body (tested in CommandsTest and MirrorTest). */
-    ORBIT
+    ORBIT,
+    /** What makes a body a star: its reach is scaled with the body (tested below). */
+    STAR
   }
 
   private static final Map<String, Role> ROLES = new LinkedHashMap<>();
@@ -80,6 +83,17 @@ class TransformTest {
     role(Role.CORNERS, "WallDef.points", "ZoneDef.points");
     role(Role.OUTLINE, "FreeBodyDef.shape");
     role(Role.ORBIT, "BodyDef.orbit");
+    role(Role.STAR, "BodyDef.star");
+    role(Role.KEPT, "StarDef.heat", "TurretDef.id", "TurretDef.team", "TurretDef.weapon");
+    role(Role.KEPT, "TurretDef.fieldOfViewDegrees", "TurretDef.turnRate", "TurretDef.hull");
+    role(Role.KEPT, "PickupDef.id", "PickupDef.fuel", "PickupDef.energy", "PickupDef.weapon");
+    role(Role.KEPT, "PickupDef.rounds", "PickupDef.mass", "PickupDef.size", "ContainerDef.id");
+    role(Role.KEPT, "ContainerDef.mass", "ContainerDef.hull", "ContainerDef.strength");
+    role(Role.KEPT, "MineDef.id", "MineDef.anchored", "MineDef.team", "MineDef.strength");
+    role(Role.X, "TurretDef.x", "PickupDef.x", "ContainerDef.x", "MineDef.x");
+    role(Role.Y, "TurretDef.y", "PickupDef.y", "ContainerDef.y", "MineDef.y");
+    role(Role.SIZE, "StarDef.reach", "ContainerDef.radius", "MineDef.trigger");
+    role(Role.ANGLE, "TurretDef.directionDegrees");
   }
 
   private static void role(Role role, String... fields) {
@@ -163,11 +177,24 @@ class TransformTest {
     }
   }
 
+  @Test
+  @Krav({"FX_R11.04", "FX_R07.03.02"})
+  void aStarsHeatReachesAsFarAgainWhenItsBodyIsScaledTwiceAndItsHeatStays() {
+    LevelDocument document = LevelDocument.create(DEFAULTS);
+    document.apply(new Edit.Place(ObjectKind.BODY, 100, 200));
+    ObjectId id = last(document, ObjectKind.BODY);
+    document.apply(new Edit.SetField(id, "star", DEFAULTS.star()));
+    document.apply(new Edit.Scale(List.of(id), 0, 0, 2));
+    BodyDef star = (BodyDef) document.object(id).def();
+    assertEquals(DEFAULTS.star().heat(), star.star().heat());
+    assertEquals(2 * DEFAULTS.star().reach(), star.star().reach(), EPS);
+  }
+
   /** Gives the object's directions and vectors values that a turn would show. */
   private static void give(LevelDocument document, ObjectId id) {
     switch (id.kind()) {
       case SPAWN -> document.apply(new Edit.SetField(id, "headingDegrees", 30));
-      case GATE -> document.apply(new Edit.SetField(id, "directionDegrees", 30));
+      case GATE, TURRET -> document.apply(new Edit.SetField(id, "directionDegrees", 30));
       case ZONE ->
           document.apply(
               List.of(

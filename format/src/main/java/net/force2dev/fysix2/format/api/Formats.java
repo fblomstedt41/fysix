@@ -9,6 +9,7 @@ import net.force2dev.fysix2.format.internal.LevelV1ToV2;
 import net.force2dev.fysix2.format.internal.LevelV2ToV3;
 import net.force2dev.fysix2.format.internal.LevelV3ToV4;
 import net.force2dev.fysix2.format.internal.LevelV4ToV5;
+import net.force2dev.fysix2.format.internal.LevelV5ToV6;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
@@ -36,10 +37,16 @@ public final class Formats {
 
   /**
    * Level format 1 to 2: every body gets the slingshot bonus it did not have, none. 2 to 3: no pull
-   * in a fixed direction and ordinary walls.
+   * in a fixed direction and ordinary walls. 5 to 6: no stars, turrets, pickups, containers or
+   * mines.
    */
   private static final List<Migration> LEVEL_MIGRATIONS =
-      List.of(new LevelV1ToV2(), new LevelV2ToV3(), new LevelV3ToV4(), new LevelV4ToV5());
+      List.of(
+          new LevelV1ToV2(),
+          new LevelV2ToV3(),
+          new LevelV3ToV4(),
+          new LevelV4ToV5(),
+          new LevelV5ToV6());
 
   /** Weapon format 1 to 2: a weapon that does not explode. */
   private static final List<Migration> WEAPON_MIGRATIONS = List.of(new WeaponV1ToV2());

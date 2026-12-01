@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 5,
+  "formatVersion" : 6,
   "name" : "New level",
   "width" : 6000,
   "height" : 4000,
@@ -17,7 +17,8 @@
     "falloff" : 2,
     "range" : 1500,
     "orbit" : null,
-    "slingBonus" : 0
+    "slingBonus" : 0,
+    "star" : null
   }, {
     "id" : "moon",
     "x" : 3000,
@@ -27,7 +28,19 @@
     "falloff" : 2,
     "range" : 500,
     "orbit" : { "around" : null, "centerX" : 3000, "centerY" : 2000, "radius" : 700, "periodSeconds" : 60, "phaseDegrees" : 90 },
-    "slingBonus" : 0
+    "slingBonus" : 0,
+    "star" : null
+  }, {
+    "id" : "star",
+    "x" : 5300,
+    "y" : 3300,
+    "radius" : 120,
+    "surfaceGravity" : 150,
+    "falloff" : 2,
+    "range" : 900,
+    "orbit" : null,
+    "slingBonus" : 0,
+    "star" : { "heat" : 20, "reach" : 400 }
   } ],
   "freeBodies" : [ {
     "id" : "stone",
@@ -84,5 +97,45 @@
     "y" : 3200,
     "directionDegrees" : 0,
     "width" : 300
+  } ],
+  "turrets" : [ {
+    "id" : "turret",
+    "x" : 3000,
+    "y" : 3512,
+    "team" : -1,
+    "weapon" : "cannon",
+    "directionDegrees" : 90,
+    "fieldOfViewDegrees" : 120,
+    "turnRate" : 90,
+    "hull" : 40
+  } ],
+  "pickups" : [ {
+    "id" : "pickup",
+    "x" : 2000,
+    "y" : 3000,
+    "fuel" : 30,
+    "energy" : 0,
+    "weapon" : "bomb",
+    "rounds" : 2,
+    "mass" : 1,
+    "size" : 1
+  } ],
+  "containers" : [ {
+    "id" : "container",
+    "x" : 4000,
+    "y" : 3200,
+    "radius" : 10,
+    "mass" : 50,
+    "hull" : 20,
+    "strength" : 1500
+  } ],
+  "mines" : [ {
+    "id" : "mine",
+    "x" : 2000,
+    "y" : 1200,
+    "anchored" : true,
+    "team" : -1,
+    "trigger" : 40,
+    "strength" : 800
   } ]
 }
