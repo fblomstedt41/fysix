@@ -749,7 +749,12 @@ public final class GameFlow {
               texts.get("main.title"), rows, selected, notices(texts), texts.get("help.choose"));
       case SETUP ->
           new MenuScreen(
-              texts.get("setup.title"), rows, selected, setupLines(), texts.get("help.change"));
+              texts.get(
+                  MatchSetup.DUEL.equals(setup.modeName()) ? "setup.title" : "setup.raceTitle"),
+              rows,
+              selected,
+              setupLines(),
+              texts.get("help.change"));
       case PAUSE ->
           new MenuScreen(
               texts.get("pause.title"), rows, selected, List.of(), texts.get("help.pause"));

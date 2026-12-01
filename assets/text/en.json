@@ -41,6 +41,7 @@
     "name.taken" : "Another profile has that name.",
     "setup.keyClash" : "Players {0} and {1} share a key: {2}",
     "notice.profiles" : "The profiles could not be read and are kept as {0}.",
+    "setup.raceTitle" : "Race",
     "setup.title" : "Duel",
     "setup.mode" : "Mode",
     "setup.duel" : "Duel",

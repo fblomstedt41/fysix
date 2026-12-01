@@ -684,6 +684,7 @@ class GameSessionTest {
     game.select("Läge");
     game.press("Right");
     assertEquals("Lopp", game.value("Läge"));
+    assertEquals("Lopp", game.menu().title(), "the setup is named by its mode");
     assertEquals("Runt planeten", game.value("Bana"), "only the levels made for races");
     // One person is enough for a race.
     game.selectNth("Spelare 2", 1);
