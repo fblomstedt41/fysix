@@ -1667,7 +1667,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R11.25
     text: "Editorn ska vid markören visa flykthastighet, fart för cirkelbana och hur många grader en passage i angiven fart svänger."
     prio: Bör

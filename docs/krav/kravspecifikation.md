@@ -648,7 +648,7 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.21 | Provspelet ska ha en panel som visar utlösta händelser i ordning, räknarnas värden och målens läge, och där en händelse kan utlösas för hand. | Ska | W7 | Granskning | planerad |
 | FX_R11.22 | Editorn ska ha ett verktyg för att sätta ihop grupper av skepp som en händelse kan skicka in. | Ska | W6 | Granskning | planerad |
 | FX_R11.23 | Editorn ska ha ett verktyg för att rita vägar som skepp kan följa. | Ska | W6 | Granskning | planerad |
-| FX_R11.24 | Editorn ska ha en lista över banans föremål med sökning på namn och möjlighet att gå till föremålet. | Ska | W5 | Granskning | planerad |
+| FX_R11.24 | Editorn ska ha en lista över banans föremål med sökning på namn och möjlighet att gå till föremålet. | Ska | W5 | Granskning | pågår |
 | FX_R11.25 | Editorn ska vid markören visa flykthastighet, fart för cirkelbana och hur många grader en passage i angiven fart svänger. | Bör | W5 | Granskning | pågår |
 | FX_R11.26 | Varje medföljande bana och uppdrag ska kunna öppnas i editorn och sparas som eget. | Ska | W5 | Granskning | pågår |
 | FX_R11.27 | Editorn ska varna när en kropps bana korsar en vägg eller en annan kropps bana. | Ska | W5 | Granskning | pågår |

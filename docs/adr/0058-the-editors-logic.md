@@ -68,3 +68,8 @@ This note covers the logic. The window comes later and is not part of it.
 - **The original and its images are linked** in a mirror group, which is part of the state and so of the undo history. After every edit, a group with a changed member has its other members made that member's images again; each keeps its own name and, for a gate, its own number. So moving, turning, scaling, setting a field or moving a corner of any of them keeps them symmetric. Removing one removes the group. A moon's image circles the image of its body, or the body itself when that lies on the line. `LevelDocument.images(id)` gives an object's linked images.
 - **Not linked:** a copy, and an object placed before the mirror was set on. Whether a copy should get images is a question for the customer; with a whole group copied, it would be four copies of four.
 - **Not saved:** the links last as long as the document is open. A level opened again has no links; its objects can be placed again with the mirror on.
+
+## Addendum, 2026-12-01: the object list
+
+- **`ObjectList.search(document, text)`** lists the level's objects whose names hold the text, without regard to case, in the order of the file; an empty text lists them all. A start point, which has no name, is listed as `spawns[n]`, as the check's messages name it, so that a problem can be looked up in the list.
+- **`ObjectList.locate(document, id)`** gives where to go to see an object (FX_R11.24): the middle of the box round it and the box's size, so that the view can be moved and zoomed to show it. A body in orbit is shown where it is at time zero; a gate as the line it is; a pad as its top.
