@@ -150,6 +150,12 @@ final class Combat {
    * body, a loose object or a ship it can hurt, or when its life is over.
    */
   void moveShots(long now, List<SimEvent> out) {
+    shots.beginWalk();
+    walk(now, out);
+    shots.endWalk();
+  }
+
+  private void walk(long now, List<SimEvent> out) {
     for (int s = shots.count - 1; s >= 0; s--) {
       WeaponDef weapon = shots.weapon[s];
       gravity.at(shots.x[s], shots.y[s], pull);

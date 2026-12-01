@@ -1,5 +1,7 @@
 package net.force2dev.fysix2.sim.internal;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.ShotState;
 import net.force2dev.fysix2.sim.api.SimConstants;
@@ -29,11 +31,41 @@ final class Shots {
     return count == SimConstants.MAX_SHOTS;
   }
 
+  /** A shot added while the shots are walked, waiting to join them. */
+  private record Waiting(double x, double y, double vx, double vy, int owner, WeaponDef weapon) {}
+
+  /**
+   * Shots added while the shots are walked, as the shrapnel of a ship a shot destroys. Adding one
+   * at once could end the oldest shot to make room and move another into its place under the walk
+   * (FX_R05.16), so they wait until the walk is over.
+   */
+  private final List<Waiting> waiting = new ArrayList<>();
+
+  private boolean walking;
+
+  /** The shots are about to be walked: shots added until {@link #endWalk} wait. */
+  void beginWalk() {
+    walking = true;
+  }
+
+  /** The walk is over: the shots that waited are added, in the order they came. */
+  void endWalk() {
+    walking = false;
+    for (Waiting w : waiting) {
+      add(w.x(), w.y(), w.vx(), w.vy(), w.owner(), w.weapon());
+    }
+    waiting.clear();
+  }
+
   /**
    * Adds a shot. When the world holds as many as it can, the oldest ends early to make room
    * (FX_R05.16); the first of equal age goes.
    */
   void add(double px, double py, double pvx, double pvy, int from, WeaponDef def) {
+    if (walking) {
+      waiting.add(new Waiting(px, py, pvx, pvy, from, def));
+      return;
+    }
     if (full()) {
       int oldest = 0;
       for (int i = 1; i < count; i++) {

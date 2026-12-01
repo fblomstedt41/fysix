@@ -86,6 +86,94 @@ class CapTest {
   }
 
   @Test
+  @Krav("FX_R05.16")
+  void whenLevelBIsFullAShotThatDestroysAShipEndsThereAndAllTheWrecksShrapnelFlies() {
+    WeaponDef spray =
+        new WeaponDef(FormatVersion.WEAPON, "spray", 300, 120, 0.01, 1, 0, 0, 60, 0, 0, 0, 4096);
+    WeaponDef killer =
+        new WeaponDef(FormatVersion.WEAPON, "killer", 2400, 1, 0.05, 1.5, 1000, 0, 3, 0, 0, 0, 4);
+    WeaponDef shrapnel =
+        new WeaponDef(
+            FormatVersion.WEAPON, "shrapnel", 300, 1, 0.02, 1, 4, 0.0005, 1.5, 1, 0, 0, 64);
+    ShipDef f = TestWorlds.fighter();
+    ShipDef sprayer = armed(f, "sprayer", "spray");
+    ShipDef gunner = armed(f, "gunner", "killer");
+    TestWorlds.Builder builder = TestWorlds.level(100_000, 100_000);
+    List<Pilot> pilots = new ArrayList<>();
+    List<PlayerInput> fill = new ArrayList<>();
+    for (int i = 0; i < 4; i++) {
+      builder.spawn(10_000 + i * 20_000, 10_000, 90);
+      pilots.add(new Pilot(sprayer, i, 3));
+      fill.add(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    }
+    // The gunner and its target face each other close, far from the spray: the shot hits in the
+    // step after it is fired, while it is still the newest shot of all.
+    builder.spawn(90_000, 50_000, 0).spawn(90_040, 50_000, 180);
+    pilots.add(new Pilot(gunner, 4, 3));
+    pilots.add(new Pilot(f, 5, 3));
+    fill.add(PlayerInput.NONE);
+    fill.add(PlayerInput.NONE);
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                builder.build(),
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(spray, killer, shrapnel, TestWorlds.cannon()),
+                pilots,
+                0L));
+    while (sim.view().shotCount() < SimConstants.MAX_SHOTS) {
+      TestWorlds.runAll(sim, 1, fill);
+    }
+    // The spray stops (its shots live a minute, so level B stays full) and the gunner fires once:
+    // its shot is the newest of all when it hits.
+    List<PlayerInput> idle = new ArrayList<>();
+    for (int i = 0; i < 6; i++) {
+      idle.add(PlayerInput.NONE);
+    }
+    List<PlayerInput> shoot = new ArrayList<>(idle);
+    shoot.set(4, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    TestWorlds.runAll(sim, 1, shoot);
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0;
+        t < 120 && events.stream().noneMatch(SimEvent.Destroyed.class::isInstance);
+        t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, idle));
+    }
+    assertTrue(events.stream().anyMatch(SimEvent.Destroyed.class::isInstance), "the target died");
+    int killers = 0;
+    int pieces = 0;
+    for (int s = 0; s < sim.view().shotCount(); s++) {
+      String id = sim.view().shot(s).weaponId();
+      killers += id.equals("killer") ? 1 : 0;
+      pieces += id.equals("shrapnel") ? 1 : 0;
+    }
+    assertEquals(0, killers, "the shot that hit ended there");
+    assertEquals(11, pieces, "one piece per unit of the fighter's mass of 11, all flying");
+    assertEquals(SimConstants.MAX_SHOTS, sim.view().shotCount(), "still full");
+  }
+
+  private static ShipDef armed(ShipDef f, String id, String weapon) {
+    return new ShipDef(
+        f.formatVersion(),
+        id,
+        f.shape(),
+        f.radius(),
+        f.mass(),
+        f.engineForce(),
+        f.turnRate(),
+        f.hull(),
+        f.shield(),
+        f.shieldDelay(),
+        f.shieldRate(),
+        f.energy(),
+        f.energyRate(),
+        f.fuel(),
+        f.fuelMass(),
+        List.of(weapon));
+  }
+
+  @Test
   @Krav({"FX_R05.16", "FX_R05.01.01"})
   void levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother() {
     LevelDef level = TestWorlds.level(100_000, 100_000).spawn(1000, 1000, 0).build();
