@@ -24,9 +24,12 @@ import net.force2dev.fysix2.sim.api.Simulations;
 /** The game's data files, read and checked once at start. */
 public final class GameData {
 
-  /** The duel levels that ship with the game, in the order the menu offers them. */
-  public static final List<String> DUEL_LEVELS =
+  /** The levels that ship with the game, in the order the menu offers them. */
+  public static final List<String> LEVELS =
       List.of("levels/tvillingarna.json", "levels/grottan.json", "levels/manringen.json");
+
+  /** The mode the game's matches are played in so far. */
+  static final String DUEL = "duel";
 
   /** The rule sets that ship with the game; the standard for duel is offered first. */
   public static final List<String> RULE_SETS =
@@ -43,7 +46,13 @@ public final class GameData {
   final WeaponDef bomb;
 
   final List<RuleSet> rules = new ArrayList<>();
+
+  /** The levels that can be played as a duel: those whose modes include it (FX_R09.02). */
   final List<LevelDef> levels = new ArrayList<>();
+
+  /** The file of each level in {@link #levels}. */
+  final List<String> levelPaths = new ArrayList<>();
+
   final Map<Sound, SoundDef> sounds = new EnumMap<>(Sound.class);
 
   /** The settings the game ships with, whose keys an older settings file may lack. */
@@ -65,8 +74,12 @@ public final class GameData {
     for (String path : RULE_SETS) {
       rules.add(Formats.readRules(bytes(read, path), path));
     }
-    for (String path : DUEL_LEVELS) {
-      levels.add(Formats.readLevel(bytes(read, path), path));
+    for (String path : LEVELS) {
+      LevelDef level = Formats.readLevel(bytes(read, path), path);
+      if (level.modes().contains(DUEL)) {
+        levels.add(level);
+        levelPaths.add(path);
+      }
     }
     // Every level must be playable by four fighters under every rule set, with the weapons the
     // game has: a ship class with a weapon that is not there, or a start point the fighter does not
@@ -82,7 +95,7 @@ public final class GameData {
         if (!problems.isEmpty()) {
           // The level, the tuning and the ship class are only wrong together: all are named.
           throw new FormatException(
-              DUEL_LEVELS.get(l) + " (with data/tuning.json and data/ships/fighter.json)",
+              levelPaths.get(l) + " (with data/tuning.json and data/ships/fighter.json)",
               "cannot be played under " + set.name() + ": " + problems);
         }
       }

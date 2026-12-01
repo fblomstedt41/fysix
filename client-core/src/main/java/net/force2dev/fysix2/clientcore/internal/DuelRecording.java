@@ -81,7 +81,7 @@ public final class DuelRecording {
     if (words.length < 4 || !words[0].equals(DUEL)) {
       throw new ReplayException("the recording is not of a duel: " + replay.header().setup());
     }
-    int level = GameData.DUEL_LEVELS.indexOf(words[1]);
+    int level = data.levelPaths.indexOf(words[1]);
     int rules = GameData.RULE_SETS.indexOf(words[2]);
     if (level < 0 || rules < 0) {
       throw new ReplayException("the duel was played on a level or under rules this game lacks");

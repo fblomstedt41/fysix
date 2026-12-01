@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
 | W4 | 30 | 22 | 29 | 0 |
-| W5 | 50 | 0 | 5 | 0 |
+| W5 | 50 | 1 | 7 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -237,12 +237,12 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.03.09 | Ska | planerad | – | – |
 | FX_R07.03.10 | Ska | planerad | – | – |
 | FX_R07.04 | Ska | planerad | – | – |
-| FX_R07.05 | Ska | pågår | `LevelWorldTest.anEdgeThatIsAWallStopsAShipAtTheEdgeOfTheField`, `LevelWorldTest.anEdgeThatWrapsLetsAShipOutOnOneSideAndInOnTheOther`, `LevelWorldTest.beyondASoftEdgeAGrowingPullBringsTheShipBack` | – |
+| FX_R07.05 | Ska | klar | `GameViewTest.beyondASoftEdgeThePlayerIsToldToTurnBack`, `LevelWorldTest.anEdgeThatIsAWallStopsAShipAtTheEdgeOfTheField`, `LevelWorldTest.anEdgeThatWrapsLetsAShipOutOnOneSideAndInOnTheOther`, `LevelWorldTest.beyondASoftEdgeAGrowingPullBringsTheShipBack` | – |
 | FX_R07.06 | Ska | planerad | – | – |
 | FX_R07.08 | Ska | planerad | – | – |
-| FX_R08.07 | Ska | planerad | – | – |
+| FX_R08.07 | Ska | pågår | `GameViewTest.theCameraComesNoCloserAndGoesNoFartherThanTheLevelSays` | – |
 | FX_R09.01.02 | Ska | planerad | – | – |
-| FX_R09.02 | Ska | planerad | – | – |
+| FX_R09.02 | Ska | pågår | `GameSessionTest.aLevelThatIsNotForDuelsIsNotOfferedForADuel` | – |
 | FX_R09.03 | Ska | planerad | – | – |
 | FX_R09.05 | Ska | planerad | – | – |
 | FX_R09.11 | Ska | planerad | – | – |

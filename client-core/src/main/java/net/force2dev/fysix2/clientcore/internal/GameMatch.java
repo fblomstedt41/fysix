@@ -73,7 +73,7 @@ public final class GameMatch {
             DuelRecording.header(
                 data,
                 build,
-                GameData.DUEL_LEVELS.get(setup.level),
+                data.levelPaths.get(setup.level),
                 GameData.RULE_SETS.get(setup.rules),
                 pilots,
                 0L));
@@ -84,7 +84,7 @@ public final class GameMatch {
     match.addInputListener(stats);
     picture =
         new GameView(
-            data.tuning, data.fighter, List.of(data.cannon), rules, settings, players, bots);
+            level, data.tuning, data.fighter, List.of(data.cannon), rules, settings, players, bots);
   }
 
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */

@@ -9,6 +9,7 @@ import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.Ring;
+import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -93,6 +94,7 @@ public final class GameView {
   /**
    * Starts the picture of a duel.
    *
+   * @param level the level, for the camera's closest and farthest view (FX_R08.07)
    * @param tuningSet the tuning values, with the client's
    * @param ship the ship class, for its outline
    * @param weapons the match's weapons, for the display of the primary weapon
@@ -102,6 +104,7 @@ public final class GameView {
    * @param bots whether a bot flies each slot
    */
   public GameView(
+      LevelDef level,
       TuningSet tuningSet,
       ShipDef ship,
       List<WeaponDef> weapons,
@@ -110,6 +113,9 @@ public final class GameView {
       List<Integer> players,
       List<Boolean> bots) {
     this.tuning = new ClientTuning(tuningSet);
+    // The level sets how close the camera comes and how far it goes by itself (FX_R08.07).
+    tuning.set("camera.baseView", level.minView());
+    tuning.set("camera.maxView", level.maxView());
     this.ship = ship;
     this.weaponLine = weaponLine(ship, weapons);
     this.players = List.copyOf(players);
@@ -554,6 +560,11 @@ public final class GameView {
     return name;
   }
 
+  /** Tells whether a ship is outside the playing field. */
+  private static boolean outside(WorldView view, ShipState ship) {
+    return ship.x() < 0 || ship.y() < 0 || ship.x() > view.width() || ship.y() > view.height();
+  }
+
   /** One player's heads-up display: what the ship has left, its speed, weapon, lives and goal. */
   HudBlock hud(WorldView view, int slot, int corner) {
     ShipStatus status = view.status(slot);
@@ -573,6 +584,10 @@ public final class GameView {
       lines.add(String.format(Locale.ROOT, "Fart %.0f   %s", state.speed(), weaponLine));
     }
     lines.add("Liv " + status.lives() + "   Mål: sista skepp kvar");
+    if (!status.destroyed() && outside(view, state)) {
+      // Beyond a soft edge the pull brings the ship back; the player is told why (FX_R07.05).
+      lines.add("Utanför banan – vänd tillbaka");
+    }
     if (status.invulnerable() > 0 && !status.destroyed()) {
       lines.add(String.format(Locale.ROOT, "Skyddad %.1f s", status.invulnerable()));
     }

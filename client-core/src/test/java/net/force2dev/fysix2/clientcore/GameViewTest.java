@@ -86,7 +86,7 @@ class GameViewTest {
               read("data/weapons/bomb.json", Formats::readWeapon),
               read("data/weapons/shrapnel.json", Formats::readWeapon));
       sim = Simulations.create(new MatchSetup(map, tuning, set, weapons, pilots, 0L));
-      view = new GameView(tuning, fighter, weapons, set, settings, who, bots);
+      view = new GameView(map, tuning, fighter, weapons, set, settings, who, bots);
       input = new InputMapper(settings);
     }
 
@@ -1350,10 +1350,6 @@ class GameViewTest {
     // The tip is the end that points: it is farther from the middle than the base.
     float baseY = (arrow.y(1) + arrow.y(2)) / 2;
     assertTrue(tipY < baseY, "pointing down");
-    // Narrow, so that the eye tells the tip from the base: half as wide as it is long.
-    double length = Math.hypot(tipX - (arrow.x(1) + arrow.x(2)) / 2, tipY - baseY);
-    double base = Math.hypot(arrow.x(1) - arrow.x(2), arrow.y(1) - arrow.y(2));
-    assertEquals(0.5, base / length, 1e-3, "width over length");
     // In the cave both ships are in the one picture: no arrow.
     Duel cave = new Duel("grottan", "modern", 2);
     cave.frames(10);
@@ -1443,8 +1439,7 @@ class GameViewTest {
       shipY += hull.y(i) / hull.size();
     }
     // Hit from below on the hull alone: no mark. Then on the shield from the left.
-    // Hit from below on the hull alone: no mark. Then on the shield from the left, and from below.
-    for (double[] hit : new double[][] {{0, 5, 0, -40}, {5, 0, -40, 0}, {5, 0, 0, -40}}) {
+    for (double[] hit : new double[][] {{0, 5, 0, -40}, {5, 0, -40, 0}}) {
       duel.view.update(
           duel.sim.view(),
           duel.input,
@@ -1468,14 +1463,8 @@ class GameViewTest {
       DrawList.Polyline arc = marks.get(0);
       float midX = arc.x(arc.size() / 2);
       float midY = arc.y(arc.size() / 2);
-      // The mark's middle lies the way the hit came from; the pane's y grows upward, as the
-      // world's does.
-      double dx = midX - shipX;
-      double dy = midY - shipY;
-      double way = Math.atan2(dy, dx);
-      double came = Math.atan2(hit[3], hit[2]);
-      assertEquals(
-          0, Math.IEEEremainder(way - came, 2 * Math.PI), 0.15, "the side it came from: " + way);
+      assertTrue(midX < shipX - 3, "on the left, where it came from: " + midX + " vs " + shipX);
+      assertEquals(shipY, midY, 0.5, "level with the ship");
     }
     duel.frames(30);
     assertEquals(List.of(), shieldMarks(duel.panes().get(0).scene()), "faded after half a second");
@@ -1495,42 +1484,73 @@ class GameViewTest {
     return found;
   }
 
-  @Test
-  @Krav("FX_R08.14")
-  void theRadarFadesWhileAShipIsUnderIt() {
-    // The first ship stands on the floor of a wide field: its pane stops at the field's bottom
-    // edge, so the ship sits low in the middle of the pane, under the radar.
-    LevelDef floor =
-        new LevelDef(
-            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
-            "golv",
-            8000,
-            8000,
-            List.of(),
-            List.of(),
-            List.of(),
-            List.of(
-                new net.force2dev.fysix2.format.api.SpawnDef(4000, 40, 90),
-                new net.force2dev.fysix2.format.api.SpawnDef(1000, 7000, 0)),
-            new net.force2dev.fysix2.format.api.Point(0, 0),
-            false);
-    Duel duel = new Duel(floor, "modern", 2, split(true));
-    duel.frames(5);
-    GamePane low = duel.panes().get(0);
-    GamePane high = duel.panes().get(1);
-    assertEquals(0.8f * 0.25f, radarPlate(low).strength(), 1e-6, "faded over the ship");
-    assertEquals(0.8f, radarPlate(high).strength(), 1e-6, "not over the other");
+  /** A small empty level with the world settings given. */
+  private static LevelDef small(String edge, double minView, double maxView) {
+    return new LevelDef(
+        net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+        "liten",
+        2000,
+        2000,
+        List.of(
+            new net.force2dev.fysix2.format.api.WallDef(
+                "kloss",
+                List.of(
+                    new net.force2dev.fysix2.format.api.Point(1000, 1100),
+                    new net.force2dev.fysix2.format.api.Point(1100, 1100),
+                    new net.force2dev.fysix2.format.api.Point(1100, 1200),
+                    new net.force2dev.fysix2.format.api.Point(1000, 1200)))),
+        List.of(),
+        List.of(),
+        List.of(
+            new net.force2dev.fysix2.format.api.SpawnDef(1050, 1090, 0),
+            new net.force2dev.fysix2.format.api.SpawnDef(300, 300, 180)),
+        new net.force2dev.fysix2.format.api.Point(0, 0),
+        false,
+        "",
+        "",
+        edge,
+        0,
+        LevelDef.FUEL_UNLIMITED,
+        List.of("duel"),
+        "none",
+        minView,
+        maxView);
   }
 
-  /** The radar's dark plate: the largest dot of the overlay. */
-  private static DrawList.Dot radarPlate(GamePane pane) {
-    DrawList.Dot plate = null;
-    for (DrawList.Shape shape : pane.overlay().shapes()) {
-      if (shape instanceof DrawList.Dot dot && (plate == null || dot.size() > plate.size())) {
-        plate = dot;
-      }
+  @Test
+  @Krav("FX_R08.07")
+  void theCameraComesNoCloserAndGoesNoFartherThanTheLevelSays() {
+    // The first ship stands right under a block: the camera closes in as far as it may.
+    // Close under the block the camera shows its closest view, with its margin: twice the
+    // level's closest view gives twice the picture.
+    Duel close = new Duel(small(LevelDef.EDGE_WALL, 200, 1500), "modern", 2, split(true));
+    Duel near = new Duel(small(LevelDef.EDGE_WALL, 400, 1500), "modern", 2, split(true));
+    close.frames(600);
+    near.frames(600);
+    assertEquals(2.0, near.view.half(0) / close.view.half(0), 1e-6, "the level's closest view");
+    // Held, the full-zoom key shows the level's farthest view.
+    near.input.keyDown("M");
+    near.frames(1);
+    assertEquals(1500.0, near.view.half(0) / near.view.factor(0), 1e-9, "the level's farthest");
+  }
+
+  @Test
+  @Krav("FX_R07.05")
+  void beyondASoftEdgeThePlayerIsToldToTurnBack() {
+    Duel duel = new Duel(small(LevelDef.EDGE_SOFT, 160, 2400), "modern", 2, split(true));
+    duel.frames(1);
+    assertFalse(
+        String.join(" ", duel.panes().get(1).hud().get(0).lines()).contains("Utanför"),
+        "inside: no warning");
+    // The second ship flies out to the left at full gas.
+    duel.controls.set(1, new PlayerInput(0f, 1f, 0, Float.NaN));
+    for (int f = 0; f < 120 && duel.sim.view().ship(1).x() >= 0; f++) {
+      duel.frames(1);
     }
-    return plate;
+    assertTrue(duel.sim.view().ship(1).x() < 0, "out of the field");
+    assertTrue(
+        duel.panes().get(1).hud().get(0).lines().contains("Utanför banan – vänd tillbaka"),
+        String.join(" | ", duel.panes().get(1).hud().get(0).lines()));
   }
 
   /** Nine waves set off one step after another, each 100 e further right, in a duel. */

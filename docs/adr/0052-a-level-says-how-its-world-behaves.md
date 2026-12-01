@@ -31,3 +31,9 @@ FX_R07.01 asks that a level states its size, its edge, global gravity, global dr
 - **Reference sums change:** the simulation's (`DeterminismTest`, `0xa018737b97a8704e`) because the sum covers every tuning value, and the duel's (`MatchDeterminismTest`, `0xe3dee8b26db49c13`) because the engine now burns fuel as well. The flight lab's version 1 recording sample ends in a new state for the same reason, and its end line is recorded anew.
 - **A ship can run dry in a duel:** 100 seconds of full gas empties the fighter's tank. Pads to refuel on come with the next changes of W5. Until then a long duel can leave a ship without an engine.
 - **Not yet in the client:** the warning beyond a soft edge, the camera's limits per level, a seam for a wrapping edge, and offering only the modes a level allows. Until they come, FX_R07.01, FX_R07.05 and FX_R08.07 are in progress.
+
+## Addendum, 2026-12-01: the client's part
+
+- **The camera's limits come from the level:** in a duel the camera comes no closer than the level's `minView` and goes by itself no farther than its `maxView`; the full-zoom key shows `maxView`. The flight lab keeps the tuning values, so that they can still be tuned there. That a body which does not fit is shown by the radar (the rest of FX_R08.07) is not done.
+- **Beyond a soft edge** the player's display says "Utanför banan – vänd tillbaka" until the ship is back in the field.
+- **Only levels whose modes include the duel are offered for a duel** (FX_R09.02). The game's list of shipped levels is `GameData.LEVELS`; the duel's are those of them that name it.

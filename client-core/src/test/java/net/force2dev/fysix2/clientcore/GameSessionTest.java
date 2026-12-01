@@ -487,6 +487,31 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav("FX_R09.02")
+  void aLevelThatIsNotForDuelsIsNotOfferedForADuel() throws IOException {
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    String cave = Files.readString(assets.resolve("levels/grottan.json"));
+    String raceOnly =
+        cave.replaceFirst("\"modes\"\\s*:\\s*\\[\\s*\"duel\"\\s*\\]", "\"modes\": [\"race\"]");
+    assertFalse(raceOnly.equals(cave), "the cave names its modes");
+    Game game =
+        new Game(
+            java.util.Map.of(
+                "levels/grottan.json", raceOnly.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    game.press("Enter");
+    assertEquals("Duell", game.menu().title());
+    game.select("Bana");
+    java.util.Set<String> offered = new java.util.LinkedHashSet<>();
+    for (int i = 0; i < 4; i++) {
+      offered.add(game.value("Bana"));
+      game.press("Right");
+    }
+    assertEquals(java.util.Set.of("Tvillingarna", "Månringen"), offered);
+  }
+
+  @Test
   @Krav("FX_R16.14")
   void theKeyTesterListsTheKeysHeldTogether() {
     Game game = new Game();
