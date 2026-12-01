@@ -53,7 +53,9 @@ val renderProbe =
         }
       }
       doLast { keepAwake?.destroy() }
-      inputs.dir(assetsDir.dir("shaders"))
+      // Every asset the probe reads: the shaders, the game's own files for its screens, and the
+      // interface's texts, whose words are on the images (FX_R16.09).
+      inputs.dir(assetsDir)
       inputs.files(sourceSets.test.get().runtimeClasspath)
       outputs.dir(renderDir)
     }

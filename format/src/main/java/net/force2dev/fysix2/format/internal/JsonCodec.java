@@ -88,7 +88,10 @@ public final class JsonCodec {
       String message = shortMessage(e);
       java.util.regex.Matcher twice = DUPLICATE.matcher(message);
       if (twice.lookingAt()) {
-        throw new FormatException(source, "the field '" + twice.group(1) + "' is given twice");
+        // The library knows no path to a field of a tree it is still building: the line says where.
+        String line = e.getLocation() == null ? "" : ", on line " + e.getLocation().getLineNr();
+        throw new FormatException(
+            source, "the field '" + twice.group(1) + "' is given twice" + line);
       }
       throw new FormatException(
           source,

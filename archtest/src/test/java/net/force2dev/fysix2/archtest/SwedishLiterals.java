@@ -53,7 +53,13 @@ final class SwedishLiterals {
           new Exemption("Texts.java", "Avsluta", "as above"),
           new Exemption("Texts.java", "Enter avslutar", "as above"),
           new Exemption("Texts.java", "Flyglabbet kan inte startas:", "as above"),
-          new Exemption("Texts.java", "Esc avslutar.", "as above"));
+          new Exemption("Texts.java", "Esc avslutar.", "as above"),
+          new Exemption(
+              "Edges.java",
+              "nere",
+              "the id of a wall round the field, made by the simulation; never shown"),
+          new Exemption("Edges.java", "vänster", "as above"),
+          new Exemption("Edges.java", "höger", "as above"));
 
   private static final Pattern WORD = Pattern.compile("\\p{L}+");
 

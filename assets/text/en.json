@@ -112,7 +112,7 @@
     "hud.protected" : "Protected {0} s",
     "weapon.none" : "no weapon",
     "weapon.cannon" : "Cannon",
-    "weapon.ammo" : "{0} (ammo)",
+    "weapon.ammo" : "{0} (ammunition)",
     "weapon.energy" : "{0} (energy)",
     "lab.speed" : "speed {0} e/s   gravity {1} e/s²",
     "lab.landed" : "LANDED",

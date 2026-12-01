@@ -71,7 +71,19 @@ class TextsFormatTest {
     assertRejected("\"hud.gate\" : [ \"Gate\" ]", "texts.hud.gate: the value is of the wrong kind");
     assertRejected(
         "\"menu.quit\" : \"Quit\", \"menu.quit\" : \"Leave\"",
-        "the field 'menu.quit' is given twice");
+        "the field 'menu.quit' is given twice, on line 1");
+    // In any file the game reads, with the line where it stands a second time.
+    FormatException twice =
+        assertThrows(
+            FormatException.class,
+            () ->
+                Formats.readSettings(
+                    new ByteArrayInputStream(
+                        "{\n \"formatVersion\" : 2,\n \"formatVersion\" : 2\n}"
+                            .getBytes(StandardCharsets.UTF_8)),
+                    "settings.json"));
+    assertEquals(
+        "settings.json: the field 'formatVersion' is given twice, on line 3", twice.getMessage());
     FormatException newer =
         assertThrows(
             FormatException.class, () -> read("{ \"formatVersion\" : 2, \"texts\" : { } }"));

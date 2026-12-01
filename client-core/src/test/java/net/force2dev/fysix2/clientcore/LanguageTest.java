@@ -290,5 +290,8 @@ class LanguageTest {
             "Esc avslutar."),
         noTexts.failureLines(),
         "the game's own words name the missing text file");
+    // Stopped, the lab has no key help to show, whether its words could be read or not.
+    assertEquals(List.of("", ""), List.of(noTexts.help(), noTexts.panelHelp()));
+    assertEquals(List.of("", ""), List.of(missing.help(), missing.panelHelp()));
   }
 }

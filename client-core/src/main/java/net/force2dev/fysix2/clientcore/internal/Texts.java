@@ -36,12 +36,12 @@ public final class Texts {
           "lab.cannotStart", "Flyglabbet kan inte startas:",
           "lab.quitHelp", "Esc avslutar.");
 
-  private final String language;
+  /** The file the texts came from, for errors. */
   private final String source;
+
   private final Map<String, String> texts;
 
-  private Texts(String language, String source, Map<String, String> texts) {
-    this.language = language;
+  private Texts(String source, Map<String, String> texts) {
     this.source = source;
     this.texts = texts;
   }
@@ -82,7 +82,7 @@ public final class Texts {
         throw new FormatException(path, "the file is missing");
       }
       TextsDef def = Formats.readTexts(new ByteArrayInputStream(content), path);
-      all.put(language, new Texts(language, path, def.texts()));
+      all.put(language, new Texts(path, def.texts()));
     }
     Texts first = all.get(DEFAULT);
     for (Texts other : all.values()) {
@@ -134,16 +134,7 @@ public final class Texts {
    * @return texts that hold only the failure screen's keys
    */
   public static Texts builtIn() {
-    return new Texts(DEFAULT, "the game's own words", BUILT_IN);
-  }
-
-  /**
-   * The language of these texts.
-   *
-   * @return the language, such as {@code "sv"}
-   */
-  public String language() {
-    return language;
+    return new Texts("the game's own words", BUILT_IN);
   }
 
   /**

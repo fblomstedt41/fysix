@@ -141,10 +141,12 @@ public final class LabSession {
   }
 
   /**
-   * Opens the lab. Never throws for a missing or broken file: the lab then opens stopped, with a
-   * message that names the file and what is wrong with it, and no stand-in level (FX_R07.10).
+   * Opens the lab, in the language the environment names (FX_R16.09). Never throws for a missing or
+   * broken file: the lab then opens stopped, with a message that names the file and what is wrong
+   * with it, and no stand-in level (FX_R07.10).
    *
-   * @param assets reads the level, the tuning values and the ship
+   * @param assets reads the interface's texts ({@code text/sv.json} and {@code text/en.json}), the
+   *     level, the tuning values and the ship
    * @param environment what the lab needs from the program around it
    * @return the lab, running or stopped
    */
@@ -483,10 +485,10 @@ public final class LabSession {
   /**
    * The keys of the tuning panel, shown above it while it is open.
    *
-   * @return one line
+   * @return one line; empty when the lab has stopped
    */
   public String panelHelp() {
-    return texts.get("lab.panelHelp");
+    return stopped() ? "" : texts.get("lab.panelHelp");
   }
 
   /**
@@ -502,10 +504,10 @@ public final class LabSession {
   /**
    * The key help shown at the bottom of the screen.
    *
-   * @return one line
+   * @return one line; empty when the lab has stopped
    */
   public String help() {
-    return texts.get("lab.help");
+    return stopped() ? "" : texts.get("lab.help");
   }
 
   /**

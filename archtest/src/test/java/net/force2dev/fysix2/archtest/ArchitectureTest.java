@@ -389,9 +389,29 @@ class ArchitectureTest {
     assertReportsEach(ArchitectureRules.internalsStayInside(PLANTED + ".sim", PLANTED), "Intruder");
   }
 
-  /** The modules that make the interface: the game's logic, its drawing and its window. */
-  private static final List<String> INTERFACE_MODULES =
-      List.of("client-core", "client-gdx", "desktop");
+  /**
+   * The modules whose words the player never sees, which the rule on Swedish literals leaves out:
+   * the requirement tables, the physics lab's reports and the tests' helpers. Every other module is
+   * read, a new one too.
+   */
+  private static final List<String> NOT_SHOWN = List.of("kravtool", "lab", "testkit");
+
+  /** The modules the rule on Swedish literals reads. */
+  private static List<String> shownModules() {
+    List<String> modules = new ArrayList<>();
+    try (var all = java.nio.file.Files.list(Path.of(".."))) {
+      for (Path module : all.sorted().toList()) {
+        String name = module.getFileName().toString();
+        if (java.nio.file.Files.isDirectory(module.resolve("src/main/java"))
+            && !NOT_SHOWN.contains(name)) {
+          modules.add(name);
+        }
+      }
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+    return modules;
+  }
 
   private static java.util.Map<String, String> texts(String language) {
     Path file = Path.of("../assets/text/" + language + ".json");
@@ -411,7 +431,7 @@ class ArchitectureTest {
 
   private static List<String> swedishLiterals(List<SwedishLiterals.Exemption> exempt) {
     List<String> found = new ArrayList<>();
-    for (String module : INTERFACE_MODULES) {
+    for (String module : shownModules()) {
       found.addAll(
           SwedishLiterals.found(Path.of("..", module, "src/main/java"), swedishWords(), exempt));
     }
@@ -422,6 +442,9 @@ class ArchitectureTest {
   @Krav("FX_R16.09")
   void noInterfaceTextIsWrittenInSwedishInTheCodeButOnlyInTheTextFiles() {
     assertTrue(swedishWords().containsAll(List.of("spela", "avsluta", "tillbaka", "liv")));
+    assertTrue(
+        shownModules().containsAll(List.of("client-core", "client-gdx", "desktop", "sim")),
+        "the game's modules are read: " + shownModules());
     assertEquals(
         List.of(),
         swedishLiterals(SwedishLiterals.EXEMPT),
