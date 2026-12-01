@@ -30,3 +30,12 @@ This note covers the logic. The window comes later and is not part of it.
 - **Missions** cannot be opened yet: they come in W7. FX_R11.26 asks for shipped missions too.
 - **`client-gdx` may depend on `editor-core`** when the window is built; the dependency table already allows only what is listed, so the window's commit adds it.
 - **A whole state per step** costs memory in proportion to the level times the steps kept. A level of a thousand objects keeps 500 lists of a thousand references, a few megabytes.
+
+## Addendum, 2026-12-01: the schema
+
+- **`Schema`** lists every field of every record of the level format, as `SchemaField`s: the record, the field's path, its Java type (and a list's element type), its `Unit`, a description, its default, its choices (`edge`, `fuel`, `gravityRole`, `modes`, `services`, from the format's own lists), whether it may be left out (a body's orbit, an orbit's `around`), and whether the panel edits it (not the format version, and not the level's lists of objects, which are placed and removed). The property panel is to be made from it (FX_R11.06).
+- **The records and fields are found by reflection** from `LevelDef`, not listed by hand. The descriptions and units are a table in the editor, in English, keyed by record and field (`"BodyDef.radius"`). A field or record the format gains is in the schema at once, without a description, and the schema's test fails until it gets one: W5's proof that every field of the format has a description.
+- **The defaults** are read from the editor's defaults: the new level's fields, the prototypes' fields, and the first record of each nested type met in them (the wall's material, the default orbit, a point at zero).
+- **A point's parts** (`"uniformGravity.y"`) are given in the unit of the field holding the point.
+- **A placed or copied gate** gets the number after the highest, so that two gates never share a number and the level can be saved.
+- **FX_R07.04's editor half** is shown: every field a level file stores is set by an edit, saved and read back. Whether every field has an effect in the game is the simulation's half, and is not shown here.

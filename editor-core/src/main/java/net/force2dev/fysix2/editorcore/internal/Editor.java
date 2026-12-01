@@ -12,6 +12,7 @@ import net.force2dev.fysix2.editorcore.api.LevelObject;
 import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -267,10 +268,23 @@ public final class Editor {
     return new LevelObject(newId(kind), result);
   }
 
-  /** Puts new objects after the last of their kind, so that the file's order is kept. */
+  /**
+   * Puts new objects after the last of their kind, so that the file's order is kept. A new gate is
+   * the last of the race: its number is one more than the highest.
+   */
   private static State insert(State state, List<LevelObject> added) {
     List<LevelObject> objects = new ArrayList<>(state.objects());
-    for (LevelObject object : added) {
+    for (LevelObject given : added) {
+      LevelObject object = given;
+      if (object.def() instanceof GateDef gate) {
+        int highest = 0;
+        for (LevelObject other : objects) {
+          if (other.def() instanceof GateDef taken) {
+            highest = StrictMath.max(highest, taken.number());
+          }
+        }
+        object = new LevelObject(object.id(), RecordFields.with(gate, "number", highest + 1));
+      }
       // The objects are in the order of their kinds, so this is just after the last of its kind.
       int at = 0;
       for (LevelObject other : objects) {

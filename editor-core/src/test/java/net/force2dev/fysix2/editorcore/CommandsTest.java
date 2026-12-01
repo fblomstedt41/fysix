@@ -17,6 +17,7 @@ import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.editorcore.api.Snapping;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
@@ -124,6 +125,7 @@ class CommandsTest {
     assertEquals(4, level.spawns().size(), "two of the new level's and two placed");
     assertEquals(new SpawnDef(1300, 900, 0), level.spawns().get(3));
     assertEquals(1300, level.gates().get(1).x());
+    assertEquals(List.of(1, 2), level.gates().stream().map(GateDef::number).toList());
     assertEquals(900, level.pads().get(1).y());
     // A polygon is placed with the middle of its box at the point.
     ZoneDef zone = level.zones().get(0);

@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
-| W5 | 50 | 19 | 36 | 0 |
+| W5 | 50 | 19 | 38 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -236,7 +236,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.03.08 | Ska | klar | `GameViewTest.padsZonesAndGravityPointsAreDrawnSoThatTheirUseCanBeSeen`, `EquipmentTest.aShipLandedOnAnEquipmentPadSwapsItsEquipmentAndHasItsRoundsFilled`, `EquipmentTest.onAPadWithoutEquipmentTheAbilityFiresAndNothingIsFilled`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone`, `LevelWorldTest.aShipComesBackOnTheCheckpointPadItLastLandedOn` | – |
 | FX_R07.03.09 | Ska | pågår | `GameViewTest.padsZonesAndGravityPointsAreDrawnSoThatTheirUseCanBeSeen`, `LevelWorldTest.aZonePullsAndCarriesWhatIsInsideItAndNothingOutside`, `LevelWorldTest.aZoneHurtsAShipInsideItAndCanForbidFiring` | – |
 | FX_R07.03.10 | Ska | klar | `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.aGatePassedTheWrongWayDoesNotCount` | – |
-| FX_R07.04 | Ska | planerad | – | – |
+| FX_R07.04 | Ska | pågår | `SchemaTest.everyFieldALevelFileStoresCanBeChangedInTheEditorAndIsSaved` | – |
 | FX_R07.05 | Ska | klar | `GameViewTest.beyondASoftEdgeThePlayerIsToldToTurnBack`, `LevelWorldTest.anEdgeThatIsAWallStopsAShipAtTheEdgeOfTheField`, `LevelWorldTest.anEdgeThatWrapsLetsAShipOutOnOneSideAndInOnTheOther`, `LevelWorldTest.beyondASoftEdgeAGrowingPullBringsTheShipBack` | – |
 | FX_R07.06 | Ska | klar | `GameViewTest.aSharpWallIsRedAndASpringyWallIsDottedAlongItsEdges`, `LevelWorldTest.aWallsMaterialSetsHowMuchBouncesBackAndHowMuchItRubsOff`, `LevelWorldTest.aWallsMaterialSetsHowMuchAHardContactHurts` | – |
 | FX_R07.08 | Ska | klar | `GameViewTest.padsZonesAndGravityPointsAreDrawnSoThatTheirUseCanBeSeen`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone` | – |
@@ -251,7 +251,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.03 | Ska | pågår | `CommandsTest.aWallIsDrawnAsAPolygonWhoseCornersCanBeAddedMovedAndRemoved`, `CommandsTest.cornersAreFastenedToTheGridAndLinesToWholeStepsOfAngle`, `CommandsTest.aWallsMaterialCanBeChosen` | – |
 | FX_R11.04 | Ska | pågår | `CommandsTest.everyKindOfObjectCanBePlacedAndGetsANameOfItsOwn`, `CommandsTest.severalObjectsOfEveryKindAreMovedTurnedAndScaledTogether`, `CommandsTest.aTurnedLooseObjectAndZoneTurnTheirVelocityAndFlowAlong`, `CommandsTest.aBodyInOrbitMovesItsOrbitAndAMoonFollowsItsBody`, `CommandsTest.severalObjectsAreCopiedAndDeletedAtOnce` | – |
 | FX_R11.05 | Ska | klar | `CommandsTest.anEditThatCannotBeCarriedOutChangesNothing`, `CommandsTest.severalEditsGroupedAreOneStepToUndo`, `DocumentTest.theDocumentIsModifiedUntilSavedOrUndoneBackToTheSavedLevel`, `UndoTest.randomEditsUndoneAllGiveTheOriginalAndDoneAgainGiveTheEnd`, `UndoTest.theDocumentKeepsItsLastFiveHundredStepsToUndo` | – |
-| FX_R11.06 | Ska | planerad | – | – |
+| FX_R11.06 | Ska | pågår | `SchemaTest.everyFieldOfEveryRecordInTheLevelFormatHasADescriptionAUnitAndADefault`, `SchemaTest.theUnitsAndChoicesAreThoseOfTheFormat`, `SchemaTest.theDefaultsAreWhatANewLevelAndAPlacedObjectGet` | – |
 | FX_R11.07 | Ska | planerad | – | – |
 | FX_R11.08 | Ska | planerad | – | – |
 | FX_R11.09 | Ska | planerad | – | – |

@@ -10,7 +10,7 @@ import net.force2dev.fysix2.format.api.Point;
  * makes the level unplayable, such as a body moved onto a start point, is carried out.
  *
  * <p>Fields are named by their path in the level format, such as {@code "name"}, {@code
- * "uniformGravity"} or {@code "orbit.periodSeconds"}.
+ * "uniformGravity"} or {@code "orbit.periodSeconds"}; the {@link Schema} lists them.
  */
 public sealed interface Edit {
 
@@ -37,7 +37,7 @@ public sealed interface Edit {
 
   /**
    * Places a new object of a kind, as the editor's defaults have it, with its middle at a point
-   * (FX_R11.04). It gets a name of its own.
+   * (FX_R11.04). It gets a name of its own, and a gate the number after the highest.
    *
    * @param kind the kind of object
    * @param x x of the middle
@@ -113,8 +113,8 @@ public sealed interface Edit {
   }
 
   /**
-   * Copies objects, the copies moved by a distance (FX_R11.04). Each copy gets a name of its own; a
-   * moon copied with its body circles the copy.
+   * Copies objects, the copies moved by a distance (FX_R11.04). Each copy gets a name of its own,
+   * and a gate the number after the highest; a moon copied with its body circles the copy.
    *
    * @param targets the objects, one or more
    * @param dx distance to the right of the copies from the originals, in e
