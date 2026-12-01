@@ -290,7 +290,7 @@
     "y": 0
   },
   "deadlyWalls": false,
-  "description": "En planet med månar i bana. Den som tar en måne bakifrån får fart av den.",
+  "description": "En planet med månar i bana. Gravitationen är en slunga: den som tar en måne bakifrån får fart av den.",
   "builder": "Fysix",
   "edge": "wall",
   "drag": 0,

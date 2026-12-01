@@ -53,7 +53,7 @@ krav:
     prio: Bör
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R01.09
     text: "Spelet ska kunna spelas ensam, mot datorstyrda skepp och i uppdrag."
     prio: Ska
@@ -707,7 +707,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R07.03
     text: "Föremålen i tabellen ska finnas, i de milstolpar som anges."
     prio: Ska
@@ -1121,7 +1121,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R09.12
     text: "Uppdrag ska kunna spelas av 2–4 spelare tillsammans."
     prio: Bör

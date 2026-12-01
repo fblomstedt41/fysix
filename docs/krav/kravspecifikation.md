@@ -95,7 +95,7 @@ Planeten ska inte bara vara en fara att undvika. Den ska vara något man använd
 | FX_R01.05 | Banor ska kunna byggas i en inbyggd editor utan programmering. | Ska | W5 | Önskemål | planerad |
 | FX_R01.06 | Där fysikalisk korrekthet och spelkänsla står mot varandra ska spelkänslan gå före. Simuleringen ska inte vara skalenlig. | Ska | W1 | Önskemål | pågår |
 | FX_R01.07 | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvecklingsläge medan spelet körs. | Ska | W1 | Förebild | pågår |
-| FX_R01.08 | Varje bana ska ge gravitationen en uttalad roll (slunga, skydd, hinder, resurs eller ingen), angiven i banans beskrivning. | Bör | W5 | Förslag | planerad |
+| FX_R01.08 | Varje bana ska ge gravitationen en uttalad roll (slunga, skydd, hinder, resurs eller ingen), angiven i banans beskrivning. | Bör | W5 | Förslag | pågår |
 | FX_R01.09 | Spelet ska kunna spelas ensam, mot datorstyrda skepp och i uppdrag. | Ska | W7 | FS-2007 | planerad |
 | FX_R01.10 | Spelet ska kunna spelas över nätverk. | Ska | W10 | FS-2007 | planerad |
 | FX_R01.11 | Uppdrag ska kunna byggas i den inbyggda editorn utan programmering. | Ska | W7 | Önskemål | planerad |
@@ -366,7 +366,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
 | FX_R07.01 | En bana ska ange storlek, kantbeteende, global gravitation, globalt motstånd, bränsleläge, tillåtna spellägen och gravitationens roll. | Ska | W5 | FS-2007 | pågår |
-| FX_R07.02 | Banor ska kunna vara från en skärm stora upp till minst 100 000 e breda, och spelas på samma sätt oavsett storlek. | Ska | W5 | FS-2007 | planerad |
+| FX_R07.02 | Banor ska kunna vara från en skärm stora upp till minst 100 000 e breda, och spelas på samma sätt oavsett storlek. | Ska | W5 | FS-2007 | pågår |
 | FX_R07.03 | Föremålen i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
 | FX_R07.03.01 | Föremålet planet, måne ska finnas: gravitationskälla med fast yta. Egenskaper: radie, ytgravitation, avtagande, räckvidd, bana, slungbonus, atmosfär. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.02 | Föremålet stjärna ska finnas: stark källa med dödlig yta, lyser. Egenskaper: som planet, plus skada vid närhet. | Ska | W6 | FS-2007 | planerad |
@@ -515,7 +515,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.08 | Flaggor, kristaller och bollar ska vara föremål i nivå A med massa, så att de faller i gravitation, kan knuffas och gör bäraren tyngre. | Ska | W8 | Önskemål | planerad |
 | FX_R09.09 | Lediga platser i flerspelarlägen ska kunna fyllas med datorstyrda skepp. | Ska | W8 | Förebild | planerad |
 | FX_R09.10 | Regler för en match (liv, tid, vapen, skada, gravitation, bränsle) ska sparas som namngivna regeluppsättningar, med en standard per läge. | Ska | W3 | Förebild | klar |
-| FX_R09.11 | Spelet ska levereras med minst 5 duellbanor, varav minst 2 grottbanor med jämn gravitation, och minst 5 loppbanor. Alla ska gå att öppna i editorn. | Ska | W5 | Förslag | planerad |
+| FX_R09.11 | Spelet ska levereras med minst 5 duellbanor, varav minst 2 grottbanor med jämn gravitation, och minst 5 loppbanor. Alla ska gå att öppna i editorn. | Ska | W5 | Förslag | pågår |
 | FX_R09.12 | Uppdrag ska kunna spelas av 2–4 spelare tillsammans. | Bör | W8 | FS-2007 | planerad |
 | FX_R09.13 | Läget Sandlåda ska finnas: fri flygning utan mål, där spelaren kan ställa ut föremål och utlösa explosioner medan spelet pågår. | Ska | W2 | Granskning | klar |
 | FX_R09.14 | Regeluppsättningarna Modern (banprognos, förlåtande väggar, automatisk zoom, slungbonus enligt banan) och Klassisk (dödliga väggar, fast skala, ingen banprognos, ingen slungbonus, inget mjukt fartak) ska medfölja. | Ska | W3 | Granskning | klar |

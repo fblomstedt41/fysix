@@ -551,6 +551,40 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav("FX_R09.11")
+  void theGameOffersFiveDuelLevelsTwoOfThemCavesAndFiveRaceLevels() throws IOException {
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    java.util.Map<String, net.force2dev.fysix2.format.api.LevelDef> byName =
+        new java.util.LinkedHashMap<>();
+    for (String path : net.force2dev.fysix2.clientcore.internal.GameData.LEVELS) {
+      try (java.io.InputStream in = Files.newInputStream(assets.resolve(path))) {
+        net.force2dev.fysix2.format.api.LevelDef level =
+            net.force2dev.fysix2.format.api.Formats.readLevel(in, path);
+        byName.put(level.name(), level);
+      }
+    }
+    Game game = new Game();
+    game.press("Enter");
+    java.util.Set<String> duels = offered(game);
+    game.select("Läge");
+    game.press("Right");
+    assertEquals("Lopp", game.value("Läge"));
+    java.util.Set<String> races = offered(game);
+    assertTrue(duels.size() >= 5, "five duel levels: " + duels);
+    assertTrue(races.size() >= 5, "five race levels: " + races);
+    // A cave: walls all round and one pull in a fixed direction over the whole field (FX_R04.10).
+    List<String> caves = new ArrayList<>();
+    for (String name : duels) {
+      net.force2dev.fysix2.format.api.LevelDef level = byName.get(name);
+      boolean uniform = level.uniformGravity().x() != 0 || level.uniformGravity().y() != 0;
+      if (uniform && !level.walls().isEmpty() && level.edge().equals("wall")) {
+        caves.add(name);
+      }
+    }
+    assertTrue(caves.size() >= 2, "two caves with uniform gravity: " + caves);
+  }
+
+  @Test
   @Krav({"FX_R09.01.02", "FX_R09.02", "FX_R09.05", "FX_R08.14"})
   void aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate() {
     Game game = new Game();
@@ -615,6 +649,86 @@ class GameSessionTest {
         "Bästa tid på banan med Modern: 999.5 s", game.menu().lines().get(0), "a bot sets none");
     assertEquals(
         saved, new String(home.files.get("rekord.json"), java.nio.charset.StandardCharsets.UTF_8));
+  }
+
+  /** Chooses the race on the widest level in the setup menu, alone, with player 1 a bot or not. */
+  private static void raceTheWidestLevel(Game game, boolean bot) {
+    game.press("Enter");
+    game.select("Läge");
+    game.press("Right");
+    game.select("Bana");
+    for (int i = 0; i < 10 && !game.value("Bana").equals("Solvinden"); i++) {
+      game.press("Right");
+    }
+    assertEquals("Solvinden", game.value("Bana"), "the level 100,000 e wide");
+    if (bot) {
+      game.selectNth("Spelare 1", 1);
+      game.press("Right");
+      assertEquals("bot", game.value("Spelare 1"));
+    }
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    game.press("Right");
+    assertEquals("ingen", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+  }
+
+  @Test
+  @Krav("FX_R07.02")
+  void theWidestLevelIsRacedFromTheMenuAsOneAScreenWide() {
+    // A player at the start: the first gate is far out of the picture, and an arrow points to it.
+    Game player = new Game();
+    raceTheWidestLevel(player, false);
+    player.session.frame(FRAME);
+    GamePaneProbe start = new GamePaneProbe(player.session.panes(1280, 720).get(0));
+    assertTrue(start.hud().contains("Port 1 av 6"), start.hud());
+    assertTrue(start.arrowToTheNextGate(), "an arrow toward gate 1");
+    // The racing bot: once a second the display names the next of the six gates, and the race
+    // ends with its time.
+    Game game = new Game();
+    raceTheWidestLevel(game, true);
+    List<Integer> gates = new ArrayList<>();
+    for (int f = 0; f < 200 * 60 && game.session.menu() == null; f++) {
+      game.session.frame(FRAME);
+      if (f % 60 != 59 || game.session.menu() != null) {
+        continue;
+      }
+      String hud = new GamePaneProbe(game.session.panes(1280, 720).get(0)).hud();
+      java.util.regex.Matcher gate =
+          java.util.regex.Pattern.compile("Port (\\d) av 6").matcher(hud);
+      if (gate.find()) {
+        int next = Integer.parseInt(gate.group(1));
+        if (gates.isEmpty() || gates.get(gates.size() - 1).intValue() != next) {
+          gates.add(next);
+        }
+      }
+    }
+    assertEquals(List.of(1, 2, 3, 4, 5, 6), gates, "every gate in turn");
+    game.playUntilResults(60);
+    assertTrue(game.menu().title().startsWith("Spelare 1 vann loppet på"), game.menu().title());
+  }
+
+  /** What a pane shows that the race on the widest level is checked by. */
+  private record GamePaneProbe(net.force2dev.fysix2.clientcore.api.GamePane pane) {
+
+    String hud() {
+      List<String> lines = new ArrayList<>();
+      for (var block : pane.hud()) {
+        lines.addAll(block.lines());
+      }
+      return String.join("\n", lines);
+    }
+
+    boolean arrowToTheNextGate() {
+      return pane.overlay().shapes().stream()
+          .anyMatch(
+              s ->
+                  s instanceof DrawList.Polyline line
+                      && line.closed()
+                      && line.size() == 3
+                      && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT);
+    }
   }
 
   @Test

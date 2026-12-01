@@ -150,7 +150,7 @@
     "y": 0
   },
   "deadlyWalls": false,
-  "description": "Ett lopp runt en planet. Den som går nära planeten och tar med sig dess fart kommer runt snabbast.",
+  "description": "Ett lopp runt en planet. Gravitationen är en slunga: den som går nära planeten och tar med sig dess fart kommer runt snabbast.",
   "builder": "Fysix",
   "edge": "wall",
   "drag": 0,
