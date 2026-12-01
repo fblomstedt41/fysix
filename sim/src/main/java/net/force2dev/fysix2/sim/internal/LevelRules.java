@@ -132,7 +132,9 @@ public final class LevelRules {
             where
                 + ": gravity here is "
                 + StrictMath.round(pull)
-                + " e/s², stronger than the ship's engine ("
+                + " e/s² with the tuning value gravity.shipFactor at "
+                + tuning.gravityShipFactor
+                + ", stronger than the ship's engine ("
                 + StrictMath.round(engine)
                 + " e/s²)");
       }

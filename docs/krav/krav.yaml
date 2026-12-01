@@ -2436,7 +2436,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R19.06
     text: "Ett fel i spelslingan ska loggas en gång och föra spelaren till menyn, inte upprepas varje bildruta."
     prio: Ska

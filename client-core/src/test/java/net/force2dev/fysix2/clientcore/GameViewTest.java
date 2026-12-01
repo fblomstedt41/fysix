@@ -654,4 +654,45 @@ class GameViewTest {
       assertEquals(usual / 2, change, 1e-9, "half as fast at frame " + moment);
     }
   }
+
+  /** The x of the first closed outline of a colour, the ship's nose. */
+  private static float noseX(DrawList scene, Palette colour) {
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape.colour() == colour && shape instanceof DrawList.Polyline line && line.closed()) {
+        return line.x(0);
+      }
+    }
+    throw new AssertionError("no " + colour + " outline");
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsTheSharedCameraMovesOnWithTheShipsItFrames() {
+    // Two ships side by side flying the same way: in the shared pane they stand still.
+    LevelDef together =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "together",
+            40_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(9000, 10_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(9000, 10_400, 0)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    Duel duel = new Duel(together, "modern", 2, InputMapperTest.shipped());
+    duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+    duel.controls.set(1, new PlayerInput(0f, 1f, 0, Float.NaN));
+    duel.frames(60);
+    assertEquals(1, duel.panes().size(), "one shared pane");
+    assertTrue(duel.sim.view().ship(0).velocityX() > 100, "the ships are moving");
+    float atStep =
+        noseX(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+    float halfway =
+        noseX(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP);
+    assertEquals(atStep, halfway, 1e-3, "the camera moved on with the ships");
+  }
 }

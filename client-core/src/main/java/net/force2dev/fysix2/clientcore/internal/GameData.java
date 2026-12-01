@@ -63,8 +63,10 @@ public final class GameData {
             Simulations.check(
                 new MatchSetup(levels.get(l), tuning, set, List.of(cannon), pilots, 0L));
         if (!problems.isEmpty()) {
+          // The level, the tuning and the ship class are only wrong together: all are named.
           throw new FormatException(
-              DUEL_LEVELS.get(l), "cannot be played under " + set.name() + ": " + problems);
+              DUEL_LEVELS.get(l) + " (with data/tuning.json and data/ships/fighter.json)",
+              "cannot be played under " + set.name() + ": " + problems);
         }
       }
     }

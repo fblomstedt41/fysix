@@ -434,6 +434,18 @@ class GameSessionTest {
     assertTrue(line.contains("data/tuning.json") && line.contains("exhaust.lfie"), line);
   }
 
+  @Test
+  @Krav("FX_R19.05")
+  void aTuningValueThatMakesALevelUnplayableIsNamedWithItsFile() throws IOException {
+    // The auditor's probe: a pull three times as strong on ships makes a start point unflyable.
+    // The level file is not wrong on its own; the message must name the tuning file and value too.
+    Game game =
+        withTuning(t -> t.replace("\"gravity.shipFactor\" : 1,", "\"gravity.shipFactor\" : 3,"));
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    String line = String.join(" ", game.menu().lines());
+    assertTrue(line.contains("data/tuning.json") && line.contains("gravity.shipFactor"), line);
+  }
+
   /** The game opened with the shipped tuning file changed. */
   private static Game withTuning(java.util.function.UnaryOperator<String> change)
       throws IOException {

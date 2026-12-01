@@ -14,7 +14,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W0 | Ritkedjan: värld, förvrängning och glöd till en bild i minnet, som sedan presenteras med gränssnittet ritat sist och oförvrängt | Bildtesterna i `client-gdx` (`./gradlew check`) |
 | W0 | Ett fönster med provscenen och en tryckvåg som breder ut sig | `./gradlew run`; sett och godkänt av beställaren 2026-11-28 |
 | W1 | Simuleringen: gravitation, kroppar i banor, krockar utan tunnling, skeppets styrning, samma förlopp vid samma indata. Undantag: ett föremål som en måne i rörelse trycker mot en vägg hamnar inne i månen (W1-fråga 15 d, obesvarad) | Testerna i `sim` (`./gradlew quick`) |
-| W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält. Undantag: ett värde i avstämningsfilen som gör en bana ospelbar läggs på banfilen (FX_R19.05) | Testerna i `format` |
+| W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält. | Testerna i `format` |
 | W1 | Matchslinga i fast takt, och repris av flyglabbets flygningar som vägrar en annan versionsetikett, bana eller data. Etiketten sätts för hand, och en duell går inte att spela in före W4 | Testerna i `session` |
 | W1 | Fysiken mätt i nio uppställda scener mot startvärdena i kapitel 21: alla mätningar som rör krav håller; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
 | W1 | Flyglabbets logik utan fönster: kamera, motorstoft, stjärnbakgrund, reglagepanel där varje rad går att ändra, fel som stoppar labbet med filens namn, inspelning av varje flygning | Testerna i `client-core`, mot de medföljande filerna |

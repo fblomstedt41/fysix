@@ -16,6 +16,7 @@ import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
+import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.WorldView;
 
@@ -235,7 +236,7 @@ public final class GameView {
   public List<AudioDirector.Listener> listeners(WorldView view) {
     List<AudioDirector.Listener> listeners = new ArrayList<>();
     if (!split) {
-      double[] centre = sharedCentre(view);
+      double[] centre = sharedCentre(view, 0);
       listeners.add(new AudioDirector.Listener(centre[0], centre[1], sharedHalf(view) * aspect));
       return listeners;
     }
@@ -289,7 +290,10 @@ public final class GameView {
   }
 
   /** Where the shared camera looks: the middle of the ships in play, or of all when none is. */
-  private double[] sharedCentre(WorldView view) {
+  private double[] sharedCentre(WorldView view, double alpha) {
+    // Between steps the ships are drawn further along their way, and the camera goes with them
+    // (FX_R04.01).
+    double between = alpha * SimConstants.TICK_SECONDS;
     double minX = Double.MAX_VALUE;
     double maxX = -Double.MAX_VALUE;
     double minY = Double.MAX_VALUE;
@@ -300,10 +304,12 @@ public final class GameView {
           continue;
         }
         ShipState state = view.ship(slot);
-        minX = Math.min(minX, state.x());
-        maxX = Math.max(maxX, state.x());
-        minY = Math.min(minY, state.y());
-        maxY = Math.max(maxY, state.y());
+        double x = state.x() + state.velocityX() * between;
+        double y = state.y() + state.velocityY() * between;
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
       }
     }
     return new double[] {(minX + maxX) / 2, (minY + maxY) / 2};
@@ -323,7 +329,7 @@ public final class GameView {
     int n = players.size();
     if (!split) {
       aspect = (double) width / height;
-      double[] centre = sharedCentre(view);
+      double[] centre = sharedCentre(view, alpha);
       double zoom = height / 2.0 / sharedHalf(view);
       CameraState camera =
           Camera.withinWorld(

@@ -92,7 +92,8 @@ public final class ClientTuning {
 
   /**
    * Checks the values read from a tuning file against those the game uses: no name that no part of
-   * the game uses, none missing, and every client value one the client can use (FX_R19.05).
+   * the game uses, none missing, and every value one the simulation or the client can use
+   * (FX_R19.05).
    *
    * @param tuning the values read from the file
    * @param file the file's name, for the message
@@ -109,6 +110,12 @@ public final class ClientTuning {
     for (String name : known) {
       if (!tuning.values().containsKey(name)) {
         throw new FormatException(file, "values." + name + ": the value is missing");
+      }
+    }
+    for (String name : Simulations.tuningNames()) {
+      String problem = Simulations.tuningProblem(name, tuning.value(name));
+      if (problem != null && !problem.isEmpty()) {
+        throw new FormatException(file, "values." + name + ": " + problem);
       }
     }
     for (String name : names()) {
