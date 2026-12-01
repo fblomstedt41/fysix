@@ -60,7 +60,6 @@
     "sandbox.objectMass" : 400,
     "blast.push" : 300,
     "blast.radius" : 1000,
-    "blast.frontSpeed" : 800,
     "exhaust.rate" : 240,
     "exhaust.speed" : 220,
     "exhaust.spread" : 12,

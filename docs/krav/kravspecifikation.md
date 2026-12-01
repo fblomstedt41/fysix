@@ -709,8 +709,8 @@ Effekter ska förstärka det som händer, inte dölja det. Forskningen som spela
 |---|---|---|---|---|---|
 | FX_R14.01 | En tryckvåg ska vara en händelse i simuleringen med centrum, energi, frontfart, frontbredd och största radie. Den ska skapas en gång per explosion. | Ska | W4 | Fysix | klar |
 | FX_R14.02 | När fronten passerar ett föremål ska det få en knuff utåt, en gång per våg, som avtar med avståndet och delas med föremålets massa. Nära centrum ska vågen också skada. | Ska | W4 | Önskemål | klar |
-| FX_R14.03 | Allt som ritas i världen (bakgrund, kroppar, väggar, skepp, skott, partiklar) ska förvrängas av vågfronten när den passerar. Gränssnittet ska inte förvrängas. | Ska | W4 | Önskemål | planerad |
-| FX_R14.04 | Minst åtta vågor ska kunna förvränga bilden samtidigt. | Ska | W4 | Förslag | planerad |
+| FX_R14.03 | Allt som ritas i världen (bakgrund, kroppar, väggar, skepp, skott, partiklar) ska förvrängas av vågfronten när den passerar. Gränssnittet ska inte förvrängas. | Ska | W4 | Önskemål | klar |
+| FX_R14.04 | Minst åtta vågor ska kunna förvränga bilden samtidigt. | Ska | W4 | Förslag | klar |
 | FX_R14.05 | Vågor ska finnas i storlekarna liten, medel och stor. Explosionens storlek ska följa det förstörda föremålets massa. | Ska | W4 | Önskemål | klar |
 | FX_R14.06 | Knuffen från en våg ska dämpas bakom väggar och fasta kroppar. | Bör | W9 | Förslag | planerad |
 | FX_R14.07 | Motorstoftet ska byta färg med åldern, från vitt och gult vid munstycket över rött till grått, och tona till genomskinligt under sin livstid. | Ska | W1 | FS-2007 | klar |

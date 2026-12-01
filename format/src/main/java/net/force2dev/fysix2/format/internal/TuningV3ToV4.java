@@ -51,6 +51,8 @@ public final class TuningV3ToV4 implements Migration {
           values.put(NAMES[i], VALUES[i]);
         }
       }
+      // The client drew its own fronts at this speed; it now draws the simulation's waves.
+      values.remove("blast.frontSpeed");
     }
     return document;
   }

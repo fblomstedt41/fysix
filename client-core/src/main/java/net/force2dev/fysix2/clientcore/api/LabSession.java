@@ -6,7 +6,6 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import net.force2dev.fysix2.clientcore.internal.AutoZoom;
-import net.force2dev.fysix2.clientcore.internal.Blasts;
 import net.force2dev.fysix2.clientcore.internal.Camera;
 import net.force2dev.fysix2.clientcore.internal.CameraState;
 import net.force2dev.fysix2.clientcore.internal.ClientTuning;
@@ -16,6 +15,7 @@ import net.force2dev.fysix2.clientcore.internal.LabTuning;
 import net.force2dev.fysix2.clientcore.internal.Particles;
 import net.force2dev.fysix2.clientcore.internal.SandboxActions;
 import net.force2dev.fysix2.clientcore.internal.SceneBuilder;
+import net.force2dev.fysix2.clientcore.internal.WaveRings;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.session.api.Match;
 import net.force2dev.fysix2.session.api.Recorder;
@@ -101,7 +101,6 @@ public final class LabSession {
 
   private final Environment environment;
   private final Controls controls = new Controls();
-  private final Blasts blasts = new Blasts();
 
   private LabFiles files;
   private LabTuning tuning;
@@ -166,7 +165,6 @@ public final class LabSession {
     match.addInputListener(recorder);
     tuning.changedForSimulation().forEach(match::submit);
     particles = new Particles(MAX_PARTICLES, 1L);
-    blasts.clear();
     notice = "";
     autoZoom = new AutoZoom();
     viewHalfHeight =
@@ -257,7 +255,6 @@ public final class LabSession {
       particles.emitExhaust(match.view().ship(0), seconds, client);
       particles.update(match.view(), seconds, client);
       viewHalfHeight = autoZoom.update(match.view(), match.view().ship(0), client, aspect, seconds);
-      blasts.age(seconds, client.blastFrontSpeed());
       noticeLeft -= seconds;
       if (noticeLeft <= 0) {
         notice = "";
@@ -273,9 +270,7 @@ public final class LabSession {
   }
 
   private void noted(SimEvent event) {
-    if (event instanceof SimEvent.Exploded exploded) {
-      blasts.add(exploded);
-    } else if (event instanceof SimEvent.SlingBonus bonus) {
+    if (event instanceof SimEvent.SlingBonus bonus) {
       // The push is small beside what the engine gives, so it is said in words when it comes.
       notice = String.format(Locale.ROOT, "SLUNGA  +%.0f e/s  (%s)", bonus.gain(), bonus.bodyId());
       noticeLeft = NOTICE_SECONDS;
@@ -426,14 +421,16 @@ public final class LabSession {
    * @return the fronts, in screen pixels; empty when the lab has stopped
    */
   public List<Ring> rings(int screenWidth, int screenHeight) {
-    if (stopped() || blasts.isEmpty()) {
+    if (stopped()) {
       return List.of();
     }
-    return blasts.rings(
+    return WaveRings.rings(
+        match.view(),
+        match.alpha(),
         camera(screenWidth, screenHeight),
         screenWidth,
         screenHeight,
-        tuning.client().blastFrontSpeed());
+        1);
   }
 
   /**

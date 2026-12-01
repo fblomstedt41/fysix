@@ -216,7 +216,7 @@ final class Waves {
       throw new IndexOutOfBoundsException(index);
     }
     int w = order[index];
-    return new WaveState(x[w], y[w], radius[w], width[w], reach[w], impulse[w]);
+    return new WaveState(x[w], y[w], radius[w], width[w], reach[w], impulse[w], speed[w]);
   }
 
   long hash(long hash) {

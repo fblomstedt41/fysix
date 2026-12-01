@@ -83,7 +83,6 @@ final class ClientFixtures {
     v.put("sandbox.objectMass", 400.0);
     v.put("blast.push", 300.0);
     v.put("blast.radius", 1000.0);
-    v.put("blast.frontSpeed", 800.0);
     v.put("exhaust.rate", 240.0);
     v.put("exhaust.speed", 220.0);
     v.put("exhaust.spread", 12.0);

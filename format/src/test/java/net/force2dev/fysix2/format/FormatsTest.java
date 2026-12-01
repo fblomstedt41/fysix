@@ -608,7 +608,8 @@ class FormatsTest {
     assertEquals(450.0, old.value("speed.softCap"));
     assertEquals(20.0, old.value("landing.maxSlide"));
     assertEquals(160.0, old.value("camera.baseView"));
-    assertEquals(800.0, old.value("blast.frontSpeed"));
+    // Wave W2 added the client's front speed; since W4 the client draws the simulation's waves.
+    assertFalse(old.values().containsKey("blast.frontSpeed"));
     // The shipped file is of the current version and holds exactly the same names. Its values may
     // be tuned later; the migration's values are the ones shipped when wave W2 closed.
     try (InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {

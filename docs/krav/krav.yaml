@@ -1859,13 +1859,13 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R14.04
     text: "Minst åtta vågor ska kunna förvränga bilden samtidigt."
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R14.05
     text: "Vågor ska finnas i storlekarna liten, medel och stor. Explosionens storlek ska följa det förstörda föremålets massa."
     prio: Ska

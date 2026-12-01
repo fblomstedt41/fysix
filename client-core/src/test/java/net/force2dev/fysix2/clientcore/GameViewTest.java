@@ -996,17 +996,75 @@ class GameViewTest {
               false);
       Duel duel = new Duel(level, "modern", 2, split(false));
       duel.frames(2);
-      duel.view.update(
-          duel.sim.view(),
-          duel.input,
-          List.of(
-              new net.force2dev.fysix2.sim.api.SimEvent.Exploded(
-                  duel.sim.tick(), offset + 9200.0071, 10_050.0033, 600, 800, 60, 300)),
-          1.0 / 60);
+      // A wave set off between the ships, as the sandbox would.
+      duel.sim.step(
+          new TickInput(
+              duel.sim.tick(),
+              duel.controls,
+              List.of(
+                  new net.force2dev.fysix2.sim.api.Command.Explode(
+                      offset + 9200.0071, 10_050.0033, 600, 300))),
+          e -> {});
+      duel.frames(1);
       net.force2dev.fysix2.clientcore.api.Ring ring = duel.panes().get(0).rings().get(0);
       rings.add(new float[] {ring.centerX(), ring.centerY()});
     }
     assertEquals(rings.get(0)[0], rings.get(1)[0], 1e-3f, "x of the front's centre");
     assertEquals(rings.get(0)[1], rings.get(1)[1], 1e-3f, "y of the front's centre");
+  }
+
+  /** Nine waves set off one step after another, each 100 e further right, in a duel. */
+  private static Duel nineWaves(SettingsDef settings) {
+    Duel duel = new Duel(stillSpace(), "modern", 2, settings);
+    duel.frames(2);
+    for (int k = 0; k < 9; k++) {
+      duel.sim.step(
+          new TickInput(
+              duel.sim.tick(),
+              duel.controls,
+              List.of(
+                  new net.force2dev.fysix2.sim.api.Command.Explode(
+                      9000 + k * 100, 10_000, 100, 3000))),
+          e -> {});
+    }
+    duel.frames(1);
+    return duel;
+  }
+
+  @Test
+  @Krav({"FX_R14.01", "FX_R14.03", "FX_R14.04"})
+  void theRingsThatBendThePictureAreTheSimulationsWavesAtMostEightNewestFirst() {
+    Duel duel = nineWaves(split(false));
+    assertEquals(9, duel.sim.view().waveCount());
+    List<net.force2dev.fysix2.clientcore.api.Ring> rings = duel.panes().get(0).rings();
+    assertEquals(8, rings.size(), "as many as the image chain can show");
+    for (int i = 1; i < rings.size(); i++) {
+      assertTrue(rings.get(i - 1).centerX() > rings.get(i).centerX(), "newest, rightmost, first");
+      assertTrue(rings.get(i - 1).radius() < rings.get(i).radius(), "older, larger");
+    }
+  }
+
+  @Test
+  @Krav({"FX_R14.16", "FX_R14.03"})
+  void withTheEffectsAtNothingNoRingBendsThePicture() {
+    SettingsDef s = split(false);
+    SettingsDef none =
+        new SettingsDef(
+            s.formatVersion(),
+            s.players(),
+            s.volumeAll(),
+            s.volumeEffects(),
+            s.volumeMusic(),
+            s.volumeInterface(),
+            s.fullscreen(),
+            s.vsync(),
+            0,
+            s.predictedPath(),
+            s.autoZoom(),
+            s.zoom(),
+            s.splitScreen(),
+            s.language(),
+            s.textScale());
+    assertEquals(List.of(), nineWaves(none).panes().get(0).rings());
   }
 }

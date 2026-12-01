@@ -38,7 +38,7 @@ class WaveTest {
     assertEquals(List.of(new SimEvent.Exploded(0, 10_000, 10_000, 500, 800, 60, 300)), events);
     assertEquals(1, sim.view().waveCount());
     WaveState wave = sim.view().wave(0);
-    assertEquals(new WaveState(10_000, 10_000, 800 * DT, 60, 300, 500), wave);
+    assertEquals(new WaveState(10_000, 10_000, 800 * DT, 60, 300, 500, 800), wave);
     // Its front reaches 300 e and passes it by its width: (300 + 60) / 800 s, then it is gone.
     int steps = 1;
     while (sim.view().waveCount() > 0 && steps < 1000) {

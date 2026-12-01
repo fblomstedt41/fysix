@@ -40,7 +40,6 @@ public final class GameView {
   private static final int SPARKS = 80;
   private static final double SPARK_SPEED = 260;
   private static final double SPARK_LIFE = 1.4;
-  private static final double FRONT_REACH = 500;
 
   private final ClientTuning tuning;
   private final ShipDef ship;
@@ -62,7 +61,6 @@ public final class GameView {
   private final double[] half;
   private final double[] factor;
   private final Particles particles = new Particles(MAX_PARTICLES, 1L);
-  private final Blasts blasts = new Blasts();
   private boolean split;
   private double aspect = 16.0 / 9.0;
 
@@ -163,11 +161,6 @@ public final class GameView {
             (int) Math.round(SPARKS * effects),
             SPARK_SPEED,
             SPARK_LIFE);
-        if (effects > 0) {
-          blasts.add(destroyed.x(), destroyed.y(), FRONT_REACH);
-        }
-      } else if (event instanceof SimEvent.Exploded exploded && effects > 0) {
-        blasts.add(exploded);
       }
     }
     for (int slot = 0; slot < players.size(); slot++) {
@@ -209,7 +202,6 @@ public final class GameView {
               : wanted;
     }
     particles.update(view, seconds, tuning);
-    blasts.age(seconds, tuning.blastFrontSpeed());
     // The shared view moves as each player's own view does: smoothly, and at half the pace while
     // anyone fires (FX_R08.16, the builder's reading for the shared camera; docs/adr/0038).
     double target = sharedTarget(view);
@@ -384,10 +376,7 @@ public final class GameView {
                   PATH_POINTS)
               : null);
     }
-    List<Ring> rings =
-        blasts.isEmpty()
-            ? List.of()
-            : blasts.rings(camera, width, height, tuning.blastFrontSpeed());
+    List<Ring> rings = WaveRings.rings(view, alpha, camera, width, height, effects);
     return new GamePane(
         x,
         y,

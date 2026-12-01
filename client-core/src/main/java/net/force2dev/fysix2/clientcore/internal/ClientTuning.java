@@ -23,7 +23,6 @@ public final class ClientTuning {
   private double sandboxObjectMass;
   private double blastPush;
   private double blastRadius;
-  private double blastFrontSpeed;
   private double exhaustRate;
   private double exhaustSpeed;
   private double exhaustSpread;
@@ -51,7 +50,6 @@ public final class ClientTuning {
         "sandbox.objectMass",
         "blast.push",
         "blast.radius",
-        "blast.frontSpeed",
         "exhaust.rate",
         "exhaust.speed",
         "exhaust.spread",
@@ -70,7 +68,6 @@ public final class ClientTuning {
           "sandbox.objectRadius",
           "sandbox.objectMass",
           "blast.radius",
-          "blast.frontSpeed",
           "exhaust.life");
 
   /**
@@ -146,7 +143,6 @@ public final class ClientTuning {
     sandboxObjectMass = set.value("sandbox.objectMass");
     blastPush = set.value("blast.push");
     blastRadius = set.value("blast.radius");
-    blastFrontSpeed = set.value("blast.frontSpeed");
     exhaustRate = set.value("exhaust.rate");
     exhaustSpeed = set.value("exhaust.speed");
     exhaustSpread = set.value("exhaust.spread");
@@ -177,7 +173,6 @@ public final class ClientTuning {
       case "sandbox.objectMass" -> sandboxObjectMass = value;
       case "blast.push" -> blastPush = value;
       case "blast.radius" -> blastRadius = value;
-      case "blast.frontSpeed" -> blastFrontSpeed = value;
       case "exhaust.rate" -> exhaustRate = value;
       case "exhaust.speed" -> exhaustSpeed = value;
       case "exhaust.spread" -> exhaustSpread = value;
@@ -317,15 +312,6 @@ public final class ClientTuning {
    */
   public double blastRadius() {
     return blastRadius;
-  }
-
-  /**
-   * How fast the visible front of an explosion travels outward.
-   *
-   * @return e/s
-   */
-  public double blastFrontSpeed() {
-    return blastFrontSpeed;
   }
 
   /**

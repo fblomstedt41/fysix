@@ -9,6 +9,13 @@ package net.force2dev.fysix2.sim.api;
  * @param frontWidth how thick the front is; it pushes what lies within this distance inside it
  * @param reach how far the front travels before the wave is gone
  * @param impulse the push at the centre, in mass units times e/s
+ * @param frontSpeed how fast the front travels, in e/s
  */
 public record WaveState(
-    double x, double y, double radius, double frontWidth, double reach, double impulse) {}
+    double x,
+    double y,
+    double radius,
+    double frontWidth,
+    double reach,
+    double impulse,
+    double frontSpeed) {}
