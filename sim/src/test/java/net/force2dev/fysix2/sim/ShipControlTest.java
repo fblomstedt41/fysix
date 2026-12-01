@@ -279,4 +279,63 @@ class ShipControlTest {
             sim, 60, List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN)));
     assertTrue(events.stream().noneMatch(e -> e instanceof SimEvent.Fired), events.toString());
   }
+
+  @Test
+  @Krav("FX_R03.01")
+  void aShipClassFiresItsOwnWeaponRechargesToItsOwnEnergyAndComesBackWithItsOwnHull() {
+    ShipDef heavy =
+        new ShipDef(
+            FormatVersion.SHIP,
+            "heavy",
+            List.of(new Point(9, 0), new Point(-7, 6), new Point(-7, -6)),
+            8,
+            14,
+            3000,
+            200,
+            70,
+            30,
+            3,
+            10,
+            40,
+            20,
+            60,
+            0.02,
+            List.of("cannon"));
+    net.force2dev.fysix2.format.api.WeaponDef c = TestWorlds.cannon();
+    net.force2dev.fysix2.format.api.WeaponDef spare =
+        new net.force2dev.fysix2.format.api.WeaponDef(
+            FormatVersion.WEAPON, "spare", 300, 2, 0.05, 1.5, 5, 0, 1, 1, 4, 0, 4);
+    // A wall that destroys a ship which touches it, right in front of the ship.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .box("wall", 50_200, 49_000, 50_300, 51_000)
+            .spawn(50_000, 50_000, 0)
+            .deadlyWalls()
+            .build();
+    Simulation sim =
+        Simulations.create(
+            new net.force2dev.fysix2.sim.api.MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.classic(),
+                List.of(spare, c),
+                List.of(new net.force2dev.fysix2.sim.api.Pilot(heavy, 0, 3)),
+                0L));
+    PlayerInput fire = new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN);
+    List<SimEvent> events = TestWorlds.runAll(sim, 1, List.of(fire));
+    SimEvent.Fired fired =
+        (SimEvent.Fired) events.stream().filter(e -> e instanceof SimEvent.Fired).findFirst().get();
+    assertEquals("cannon", fired.weaponId(), "its own weapon, not the match's first");
+    // Spent, and a step's recharge at its own 20 a second.
+    assertEquals(40.0 - c.energyCost() + 20.0 / 120, sim.view().status(0).energy(), 1e-9);
+    TestWorlds.runAll(sim, 120 * 3, List.of(PlayerInput.NONE));
+    assertEquals(40.0, sim.view().status(0).energy(), 1e-9, "recharged to its own energy");
+    // Into the wall, and back after the wait.
+    List<SimEvent> crash = TestWorlds.runAll(sim, 120 * 3, List.of(TestWorlds.thrust()));
+    assertTrue(crash.stream().anyMatch(e -> e instanceof SimEvent.Destroyed), "destroyed");
+    TestWorlds.runAll(sim, 120 * 3, List.of(PlayerInput.NONE));
+    assertTrue(!sim.view().status(0).destroyed(), "back again");
+    assertEquals(70.0, sim.view().status(0).hull(), 1e-9, "its own hull");
+    assertEquals(30.0, sim.view().status(0).shield(), 1e-9, "its own shield");
+  }
 }

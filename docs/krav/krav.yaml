@@ -173,7 +173,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R03.02
     text: "Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last."
     prio: Ska
@@ -341,7 +341,7 @@ krav:
     prio: Bör
     vag: W2
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R04.15
     text: "Skepp och andra föremål i nivå A ska ha ett mjukt fartak: när farten överstiger takfarten plus den lokala flykthastigheten ska ett motstånd föra farten tillbaka mot den gränsen med en tidskonstant på 3 s. Taket får inte minska farten under en passage förbi en kropp. Föremål i nivå B och C ska inte ha något mjukt tak. Ett hårt tak ska gälla alla föremål som säkerhetsgräns."
     prio: Ska
@@ -635,7 +635,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R06.04.11
     text: "Hopp ska finnas: Flyttar skeppet en kort sträcka i nosens riktning, lång laddtid."
     prio: Ska
@@ -677,7 +677,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R06.10
     text: "Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad."
     prio: Ska

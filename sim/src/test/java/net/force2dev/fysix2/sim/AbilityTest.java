@@ -146,4 +146,25 @@ class AbilityTest {
         1e-9,
         "straight against the motion, whatever its direction");
   }
+
+  @Test
+  @Krav("FX_R06.04.10")
+  void theBrakePushesWithTheShipsOwnEngine() {
+    // A class with half the fighter's engine: 1100 / 11 = 100 e/s².
+    net.force2dev.fysix2.format.api.ShipDef weak = TestWorlds.shipClass("weak", 6, 10, 1100, 300);
+    LevelDef level = TestWorlds.level(100_000, 100_000).spawn(10_000, 50_000, 0).build();
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(TestWorlds.cannon()),
+                List.of(new Pilot(weak, 0, 3, Ability.BRAKE)),
+                0L));
+    TestWorlds.runAll(sim, 240, List.of(TestWorlds.thrust()));
+    double before = sim.view().ship(0).speed();
+    TestWorlds.runAll(sim, 60, List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_ABILITY, 0f)));
+    assertEquals(before - 50.0, sim.view().ship(0).speed(), 1e-6, "half a second of 100 e/s²");
+  }
 }

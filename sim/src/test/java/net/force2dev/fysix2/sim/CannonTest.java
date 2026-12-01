@@ -666,4 +666,27 @@ class CannonTest {
     assertEquals(0, sim.view().shotCount(), "the shot ended on the stone");
     assertEquals(0.05 * 600 / 100, sim.view().freeBody(0).velocityX(), 1e-9);
   }
+
+  @Test
+  @Krav("FX_R06.09")
+  void aShotKeepsItsOwnerWhenAnotherShotEndsBeforeIt() {
+    // Two shooters fire in the same step. The first one's shot ends at once in a wall; the
+    // second one's goes on and hits a third ship, and the hit is the second shooter's.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .box("wall", 10_040, 9_000, 10_080, 11_000)
+            .spawn(10_000, 10_000, 0)
+            .spawn(10_000, 20_000, 0)
+            .spawn(10_300, 20_000, 180)
+            .build();
+    Simulation sim = Simulations.create(setup(level, TestWorlds.modern(), TestWorlds.cannon()));
+    List<SimEvent> events = new ArrayList<>(TestWorlds.runAll(sim, 1, List.of(FIRE, FIRE, IDLE)));
+    for (int t = 0; t < 120 && only(events, SimEvent.Damaged.class).isEmpty(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE, IDLE)));
+    }
+    List<SimEvent.Damaged> hits = only(events, SimEvent.Damaged.class);
+    assertEquals(1, hits.size(), events.toString());
+    assertEquals(2, hits.get(0).slot());
+    assertEquals(1, hits.get(0).by(), "the second shooter's shot");
+  }
 }

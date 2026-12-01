@@ -323,4 +323,32 @@ class SlingBonusTest {
     }
     assertTrue(below >= 2 && above >= 2, below + " under and " + above + " over " + half);
   }
+
+  @Test
+  @Krav("FX_R04.14")
+  void theBonusIsGivenExactlyAlongTheShipsDirectionOfTravel() {
+    // Two runs that differ only in the bonus are alike up to the step it is given; in that step
+    // their velocities differ by the gain, along the direction the ship is going.
+    Simulation with = world(0.15, 1250);
+    Simulation without = world(0.0, 1250);
+    TestWorlds.run(with, 180, TestWorlds.thrust());
+    TestWorlds.run(without, 180, TestWorlds.thrust());
+    for (int tick = 0; tick < 120 * 60; tick++) {
+      List<SimEvent> events = TestWorlds.run(with, 1, PlayerInput.NONE);
+      TestWorlds.run(without, 1, PlayerInput.NONE);
+      for (SimEvent event : events) {
+        if (event instanceof SimEvent.SlingBonus bonus) {
+          ShipState a = with.view().ship(0);
+          ShipState b = without.view().ship(0);
+          double dvx = a.velocityX() - b.velocityX();
+          double dvy = a.velocityY() - b.velocityY();
+          assertEquals(bonus.gain(), Math.hypot(dvx, dvy), 1e-9, "the gain");
+          assertEquals(
+              Math.atan2(b.velocityY(), b.velocityX()), Math.atan2(dvy, dvx), 1e-9, "along");
+          return;
+        }
+      }
+    }
+    throw new AssertionError("no bonus was given");
+  }
 }
