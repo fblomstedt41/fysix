@@ -1595,7 +1595,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R11.13
     text: "Ett urval ska kunna sparas som byggblock och återanvändas i andra banor."
     prio: Bör
@@ -1685,7 +1685,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R11.28
     text: "Provspel ska kunna börja från en kontrollpunkt med dess sparade uppdragsläge."
     prio: Bör

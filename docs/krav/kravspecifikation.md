@@ -636,7 +636,7 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.09 | Man ska kunna släppa en provkropp med vald hastighet och se dess väntade bana, med hänsyn till kroppar som rör sig. | Ska | W5 | Förslag | planerad |
 | FX_R11.10 | Ett spegelverktyg ska kunna hålla en bana symmetrisk i två eller fyra delar, för rättvisa flerspelarbanor. | Bör | W5 | Förebild | planerad |
 | FX_R11.11 | Mål och händelser ska byggas i formulär med rullistor, där föremål väljs genom att klicka på dem i banan. | Ska | W7 | Önskemål | planerad |
-| FX_R11.12 | Editorn ska kontrollera banan och lista fel: startpunkt i vägg eller kropp, för stark dragning vid start, mål som pekar på föremål eller zoner som saknas, zon som ligger helt i en vägg, läge utan nödvändiga föremål. | Ska | W5 | Fysix | planerad |
+| FX_R11.12 | Editorn ska kontrollera banan och lista fel: startpunkt i vägg eller kropp, för stark dragning vid start, mål som pekar på föremål eller zoner som saknas, zon som ligger helt i en vägg, läge utan nödvändiga föremål. | Ska | W5 | Fysix | pågår |
 | FX_R11.13 | Ett urval ska kunna sparas som byggblock och återanvändas i andra banor. | Bör | W9 | Förslag | planerad |
 | FX_R11.14 | Banfilen ska vara läsbar JSON med versionsnummer. Äldre versioner ska läsas in och föras över; okända fält ska ge ett fel som anger fältets namn. | Ska | W1 | Fysix | klar |
 | FX_R11.15 | En bana ska kunna lämnas ut som en enda fil och läsas in av någon annan. | Ska | W5 | Förslag | pågår |
@@ -651,7 +651,7 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.24 | Editorn ska ha en lista över banans föremål med sökning på namn och möjlighet att gå till föremålet. | Ska | W5 | Granskning | planerad |
 | FX_R11.25 | Editorn ska vid markören visa flykthastighet, fart för cirkelbana och hur många grader en passage i angiven fart svänger. | Bör | W5 | Granskning | planerad |
 | FX_R11.26 | Varje medföljande bana och uppdrag ska kunna öppnas i editorn och sparas som eget. | Ska | W5 | Granskning | pågår |
-| FX_R11.27 | Editorn ska varna när en kropps bana korsar en vägg eller en annan kropps bana. | Ska | W5 | Granskning | planerad |
+| FX_R11.27 | Editorn ska varna när en kropps bana korsar en vägg eller en annan kropps bana. | Ska | W5 | Granskning | pågår |
 | FX_R11.28 | Provspel ska kunna börja från en kontrollpunkt med dess sparade uppdragsläge. | Bör | W7 | Granskning | planerad |
 <!-- /KRAV-TABELL -->
 

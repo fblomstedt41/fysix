@@ -39,3 +39,15 @@ This note covers the logic. The window comes later and is not part of it.
 - **A point's parts** (`"uniformGravity.y"`) are given in the unit of the field holding the point.
 - **A placed or copied gate** gets the number after the highest, so that two gates never share a number and the level can be saved.
 - **FX_R07.04's editor half** is shown: every field a level file stores is set by an edit, saved and read back. Whether every field has an effect in the game is the simulation's half, and is not shown here.
+
+## Addendum, 2026-12-01: the check
+
+- **`LevelCheck.check(level, tuning)`** lists a level's problems as `Problem`s: errors first, then warnings, each with the kind and list place of the object it is about (`LevelDocument.idOf` finds the object), or none when it is about the whole level. Each message begins with where, in the format's own naming: `spawns[1]: …`, `bodies[moon]: …`.
+- **The errors of FX_R11.12:**
+  - A start point in a wall or a body, in the path of a moving body, outside the field, or where gravity is stronger than the engine: the simulation's own check, `Simulations.check(level, tuning, 1)`, which the editor calls rather than repeats. It runs only on a level the format accepts.
+  - An orbit around a body the level lacks, or bodies that circle each other. Goals and events, which can also point at missing objects and zones, come with the missions in W7.
+  - A zone that lies wholly inside walls: 81 points spread over the zone are tried, and none is free. Several walls together can cover a zone.
+  - A mode without what it needs: a duel needs two start points, a race a gate, every level a start point.
+  - What would make the file unreadable, from `LevelChecks.structure`. The format stops at its first problem, so only the first is listed; the editor's own checks above use the same words, so a problem is not listed twice.
+- **The warnings of FX_R11.27:** a body's path is the ground it covers over all time: a ring round a fixed point, widened by the body's radius. A moon of a moving body covers the ring its circle can reach as its body goes round. The editor warns when that ring meets a wall, the ring of another body, or a body that stands still. A moon is warned of only when it touches the body it circles. Bodies that go round the same centre in the same time keep their distance, and are warned of only when they overlap.
+- **Every shipped level passes,** with no errors and no warnings. To pass, **`levels/flyglabb.json` gets a second start point,** on the far side of its home planet (2500, 3694, pointing away). The flight lab names the duel among its modes, and a duel takes two (`0056`); with one start point it could not be played as one. The lab itself still starts at the first.

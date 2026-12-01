@@ -25,7 +25,8 @@
     { "id" : "sten", "x" : 2500, "y" : 4600, "velocityX" : -109.5, "velocityY" : 0, "radius" : 14, "mass" : 400, "hull" : 0, "shape" : [] }
   ],
   "spawns" : [
-    { "x" : 2500, "y" : 4306, "headingDegrees" : 90 }
+    { "x" : 2500, "y" : 4306, "headingDegrees" : 90 },
+    { "x" : 2500, "y" : 3694, "headingDegrees" : -90 }
   ],
   "uniformGravity" : { "x" : 0, "y" : 0 },
   "deadlyWalls" : false,
