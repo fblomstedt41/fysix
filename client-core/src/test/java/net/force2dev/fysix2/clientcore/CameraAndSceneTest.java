@@ -10,9 +10,16 @@ import net.force2dev.fysix2.clientcore.internal.Camera;
 import net.force2dev.fysix2.clientcore.internal.CameraState;
 import net.force2dev.fysix2.clientcore.internal.Particles;
 import net.force2dev.fysix2.clientcore.internal.SceneBuilder;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -290,5 +297,95 @@ class CameraAndSceneTest {
   @Krav("FX_R14.19")
   void thePaletteHasEightBaseColours() {
     assertEquals(8, Palette.values().length);
+  }
+
+  /** The first filled circle of a colour in a scene. */
+  private static DrawList.Disc disc(DrawList list, Palette colour) {
+    for (DrawList.Shape shape : list.shapes()) {
+      if (shape instanceof DrawList.Disc disc && disc.colour() == colour) {
+        return disc;
+      }
+    }
+    throw new AssertionError("no " + colour + " circle in the scene");
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsABodyInOrbitIsDrawnFurtherAlongItsWay() {
+    LevelDef level =
+        new LevelDef(
+            2,
+            "orbit",
+            40_000,
+            40_000,
+            List.of(),
+            List.of(
+                new BodyDef(
+                    "moon",
+                    0,
+                    0,
+                    100,
+                    40,
+                    2,
+                    400,
+                    new OrbitDef(null, 20_000, 20_000, 1000, 60, 0),
+                    0)),
+            List.of(),
+            List.of(new SpawnDef(5000, 5000, 0)),
+            new Point(0, 0),
+            false);
+    Simulation sim = Simulations.create(level, ClientFixtures.tuning(), 1);
+    ClientFixtures.step(sim, 30, PlayerInput.NONE);
+    var moon = sim.view().body(0);
+    assertTrue(Math.hypot(moon.velocityX(), moon.velocityY()) > 100, "the moon moves");
+    CameraState camera = new CameraState(moon.x(), moon.y(), 4);
+    Particles none = new Particles(10, 1);
+    DrawList atStep = SceneBuilder.build(sim.view(), 0, camera, none, ClientFixtures.ship(), W, H);
+    DrawList halfway =
+        SceneBuilder.build(sim.view(), 0.5, camera, none, ClientFixtures.ship(), W, H);
+    DrawList.Disc before = disc(atStep, Palette.BODY);
+    DrawList.Disc after = disc(halfway, Palette.BODY);
+    assertEquals(moon.velocityX() / 240 * 4, after.x() - before.x(), 1e-3);
+    assertEquals(moon.velocityY() / 240 * 4, after.y() - before.y(), 1e-3);
+  }
+
+  @Test
+  @Krav("FX_R18.24")
+  void bodiesAndWallsFarOutAreDrawnAsExactlyAsNearTheOrigin() {
+    // A body and a wall corner 0.01 e beyond 99 000 e: in single precision that would be gone.
+    LevelDef level =
+        new LevelDef(
+            2,
+            "far",
+            100_000,
+            100_000,
+            List.of(
+                new WallDef(
+                    "far",
+                    List.of(
+                        new Point(99_000.01, 40_000),
+                        new Point(99_500, 40_000),
+                        new Point(99_500, 40_100),
+                        new Point(99_000.01, 40_100)))),
+            List.of(new BodyDef("far", 99_000.01, 60_000, 50, 10, 2, 100, null, 0)),
+            List.of(),
+            List.of(new SpawnDef(50_000, 50_000, 0)),
+            new Point(0, 0),
+            false);
+    Simulation sim = Simulations.create(level, ClientFixtures.tuning(), 1);
+    CameraState camera = new CameraState(99_000, 50_000, 8);
+    DrawList scene =
+        SceneBuilder.build(
+            sim.view(), 0, camera, new Particles(10, 1), ClientFixtures.ship(), W, H);
+    assertEquals(640.08f, disc(scene, Palette.BODY).x(), 1e-4f, "the body");
+    float wallLeft = Float.MAX_VALUE;
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape.colour() == Palette.WALL && shape instanceof DrawList.Polyline line) {
+        for (int i = 0; i < line.size(); i++) {
+          wallLeft = Math.min(wallLeft, line.x(i));
+        }
+      }
+    }
+    assertEquals(640.08f, wallLeft, 1e-4f, "the wall");
   }
 }

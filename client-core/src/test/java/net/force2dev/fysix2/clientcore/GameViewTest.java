@@ -539,4 +539,79 @@ class GameViewTest {
     twins.frames(1);
     assertEquals(2400.0, twins.view.half(0) / twins.view.factor(0), 1e-9, "all the way out");
   }
+
+  /** An empty level where two ships stand still, far apart, facing each other. */
+  private static LevelDef stillSpace() {
+    return new LevelDef(
+        net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+        "still",
+        20_000,
+        20_000,
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(
+            new net.force2dev.fysix2.format.api.SpawnDef(5000, 10_000, 0),
+            new net.force2dev.fysix2.format.api.SpawnDef(15_000, 10_000, 180)),
+        new net.force2dev.fysix2.format.api.Point(0, 0),
+        false);
+  }
+
+  /** The first dot of a colour in a scene. */
+  private static DrawList.Dot dot(DrawList list, Palette colour) {
+    for (DrawList.Shape shape : list.shapes()) {
+      if (shape instanceof DrawList.Dot dot && dot.colour() == colour) {
+        return dot;
+      }
+    }
+    throw new AssertionError("no " + colour + " dot");
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsAShotIsDrawnFurtherAlongItsWay() {
+    Duel duel = new Duel(stillSpace(), "modern", 2, InputMapperTest.shipped());
+    duel.controls.set(0, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    duel.frames(1);
+    duel.controls.set(0, PlayerInput.NONE);
+    duel.frames(2);
+    // The ships stand still, so the camera does too: only the shot moves between steps.
+    float atStep =
+        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP).x();
+    float halfway =
+        dot(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP).x();
+    duel.sim.step(new TickInput(duel.sim.tick(), duel.controls, List.of()), e -> {});
+    float nextStep =
+        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP).x();
+    assertTrue(nextStep - atStep > 1, "the shot moves on screen: " + (nextStep - atStep));
+    assertEquals((nextStep - atStep) / 2, halfway - atStep, 1e-3, "half a step, half the way");
+  }
+
+  @Test
+  @Krav("FX_R14.07")
+  void theExhaustInADuelTurnsFromYellowOverRedToGreyAndFades() {
+    Duel duel = new Duel(stillSpace(), "modern", 2, InputMapperTest.shipped());
+    duel.controls.set(0, new PlayerInput(0f, 0.3f, 0, Float.NaN));
+    duel.frames(60);
+    DrawList scene = duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene();
+    int young = 0;
+    int old = 0;
+    double youngStrength = 0;
+    double oldStrength = 0;
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape instanceof DrawList.Dot dot && dot.colour() == Palette.FLAME) {
+        young++;
+        youngStrength += dot.strength();
+      } else if (shape instanceof DrawList.Dot dot
+          && (dot.colour() == Palette.EMBER || dot.colour() == Palette.SMOKE)) {
+        old++;
+        oldStrength += dot.strength();
+      }
+    }
+    assertTrue(young > 0 && old > 0, young + " young and " + old + " old particles");
+    youngStrength /= young;
+    oldStrength /= old;
+    assertTrue(
+        oldStrength < youngStrength, "older is fainter: " + oldStrength + " " + youngStrength);
+  }
 }

@@ -23,14 +23,17 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 public final class SceneBuilder {
 
-  /** The ship is never drawn shorter than this, in pixels on the reference screen (FX_R08.10). */
-  private static final double SMALLEST_SHIP = 6.0;
+  /**
+   * The ship is never drawn shorter than this, in pixels on the reference screen (FX_R08.10). The
+   * game's panes use the same values.
+   */
+  static final double SMALLEST_SHIP = 6.0;
 
   /** Below this length a ring with a direction arrow is drawn around the ship (FX_R08.10). */
-  private static final double RING_BELOW = 12.0;
+  static final double RING_BELOW = 12.0;
 
-  private static final double RING_RADIUS = 10.0;
-  private static final double RING_ARROW = 9.0;
+  static final double RING_RADIUS = 10.0;
+  static final double RING_ARROW = 9.0;
 
   /** The arrows of the flight aid: pixels on the reference screen per e/s and per e/s². */
   private static final double SPEED_ARROW = 0.2;
@@ -118,16 +121,7 @@ public final class SceneBuilder {
           out);
     }
 
-    for (int i = 0; i < particles.count(); i++) {
-      double age = particles.ageFraction(i);
-      out.add(
-          new DrawList.Dot(
-              camera.screenX(particles.x(i), screenWidth),
-              camera.screenY(particles.y(i), screenHeight),
-              (float) Math.max(scale, 2.0 * camera.zoom()),
-              Particles.colourAt(age),
-              Particles.strengthAt(age)));
-    }
+    addParticles(particles, camera, screenWidth, screenHeight, scale, out);
 
     for (int slot = 0; slot < view.shipCount(); slot++) {
       ShipState ship = view.ship(slot);
@@ -162,6 +156,29 @@ public final class SceneBuilder {
       out.add(shipOutline(ship, ahead, camera, shipShape, screenWidth, screenHeight, enlarge));
     }
     return out;
+  }
+
+  /**
+   * Adds the exhaust and the sparks, each in the colour and strength of its age (FX_R14.07). The
+   * flight lab and the game's panes both draw them here.
+   */
+  static void addParticles(
+      Particles particles,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double scale,
+      DrawList out) {
+    for (int i = 0; i < particles.count(); i++) {
+      double age = particles.ageFraction(i);
+      out.add(
+          new DrawList.Dot(
+              camera.screenX(particles.x(i), screenWidth),
+              camera.screenY(particles.y(i), screenHeight),
+              (float) Math.max(scale, 2.0 * camera.zoom()),
+              Particles.colourAt(age),
+              Particles.strengthAt(age)));
+    }
   }
 
   /**

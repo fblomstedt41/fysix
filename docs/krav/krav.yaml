@@ -263,7 +263,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R04.02
     text: "Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten."
     prio: Ska
@@ -923,7 +923,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R08.06
     text: "Kameran ska zooma ut med ökande fart."
     prio: Bör
@@ -941,7 +941,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R08.09
     text: "Gränserna för när ett föremål börjar och slutar räknas ska skilja minst 20 %, så att kameran inte pendlar. Ett test ska visa att zoomen inte byter riktning mer än en gång när skeppet ligger still på en gräns."
     prio: Ska
@@ -953,7 +953,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R08.11
     text: "Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan."
     prio: Ska
@@ -1883,7 +1883,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R14.08
     text: "Stjärnstoft, glesa partiklar i spelvärlden, ska dras mot kroppar, virvla runt dem och knuffas av skepp, motorstrålar och tryckvågor. Tätheten ska anges per bana."
     prio: Ska
@@ -2393,7 +2393,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R18.25
     text: "En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit."
     prio: Ska

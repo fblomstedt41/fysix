@@ -3,10 +3,16 @@ package net.force2dev.fysix2.clientcore;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.internal.AutoZoom;
 import net.force2dev.fysix2.clientcore.internal.ClientTuning;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
@@ -281,5 +287,50 @@ class AutoZoomTest {
       previous = now;
     }
     assertEquals(near, previous, near * 0.01, "done to within a percent after 2 s");
+  }
+
+  /** The client's values as they ship. */
+  private static ClientTuning shipped() {
+    Path file = Path.of(System.getProperty("fysix.assets"), "data/tuning.json");
+    try (InputStream in = Files.newInputStream(file)) {
+      return new ClientTuning(Formats.readTuning(in, "data/tuning.json"));
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  @Test
+  @Krav("FX_R08.05")
+  void withTheShippedValuesTheViewClosesInNearAWallAndOpensUpInSpace() {
+    ClientTuning shipped = shipped();
+    AutoZoom zoom = new AutoZoom();
+    double near = zoom.wanted(world(), at(5040 + 20, 20_000, 0, 0), shipped, ASPECT);
+    double open = zoom.wanted(world(), at(10_000, 10_000, 0, 0), shipped, ASPECT);
+    assertTrue(near < open * 0.75, near + " by the wall, " + open + " in the open");
+  }
+
+  @Test
+  @Krav("FX_R08.08")
+  void withTheShippedValuesAZoomOutIsDoneInHalfASecondAndAZoomInInTwo() {
+    ClientTuning shipped = shipped();
+    WorldView world = world();
+    AutoZoom zoom = new AutoZoom();
+    ShipState open = at(10_000, 10_000, 0, 0);
+    ShipState byWall = at(5040 + 20, 20_000, 0, 0);
+    double near = zoom.wanted(world, byWall, shipped, ASPECT);
+    double far = zoom.wanted(world, open, shipped, ASPECT);
+    zoom.update(world, byWall, shipped, ASPECT, 0);
+    double now = near;
+    for (int frame = 1; frame <= 30; frame++) {
+      now = zoom.update(world, open, shipped, ASPECT, 1.0 / 60);
+    }
+    assertEquals(far, now, far * 0.01, "out within half a second");
+    for (int frame = 0; frame < 120; frame++) {
+      zoom.update(world, open, shipped, ASPECT, 1.0 / 60);
+    }
+    for (int frame = 1; frame <= 120; frame++) {
+      now = zoom.update(world, byWall, shipped, ASPECT, 1.0 / 60);
+    }
+    assertEquals(near, now, near * 0.01, "in within two seconds");
   }
 }

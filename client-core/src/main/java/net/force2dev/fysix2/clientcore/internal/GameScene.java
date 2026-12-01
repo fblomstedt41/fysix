@@ -18,11 +18,6 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 final class GameScene {
 
-  private static final double SMALLEST_SHIP = 6.0;
-  private static final double RING_BELOW = 12.0;
-  private static final double RING_RADIUS = 10.0;
-  private static final double RING_ARROW = 9.0;
-
   /** A protected ship blinks: this many times a second. */
   private static final double BLINKS = 5.0;
 
@@ -49,16 +44,7 @@ final class GameScene {
             path, view.ship(slot), ahead, camera, width, height, scale, colour(players, slot), out);
       }
     }
-    for (int i = 0; i < particles.count(); i++) {
-      double age = particles.ageFraction(i);
-      out.add(
-          new DrawList.Dot(
-              camera.screenX(particles.x(i), width),
-              camera.screenY(particles.y(i), height),
-              (float) Math.max(scale, 2.0 * camera.zoom()),
-              Particles.colourAt(age),
-              Particles.strengthAt(age)));
-    }
+    SceneBuilder.addParticles(particles, camera, width, height, scale, out);
     for (int i = 0; i < view.shotCount(); i++) {
       ShotState shot = view.shot(i);
       out.add(
@@ -118,12 +104,12 @@ final class GameScene {
     float x = camera.screenX(shipX, width);
     float y = camera.screenY(shipY, height);
     double length = ship.radius() * 2 * camera.zoom();
-    if (length < RING_BELOW * scale) {
+    if (length < SceneBuilder.RING_BELOW * scale) {
       // Too small to read: a ring shows where the ship is and an arrow which way it points
       // (FX_R08.10), as in the flight lab.
-      float ring = (float) (RING_RADIUS * scale);
+      float ring = (float) (SceneBuilder.RING_RADIUS * scale);
       out.add(new DrawList.Disc(x, y, ring, false, colour, 0.6f * strength));
-      float tip = ring + (float) (RING_ARROW * scale);
+      float tip = ring + (float) (SceneBuilder.RING_ARROW * scale);
       SceneBuilder.addHeadedLine(
           x + (float) cos * ring,
           y + (float) sin * ring,
@@ -134,7 +120,7 @@ final class GameScene {
           0.9f * strength,
           out);
     }
-    double enlarge = Math.max(1.0, SMALLEST_SHIP * scale / length);
+    double enlarge = Math.max(1.0, SceneBuilder.SMALLEST_SHIP * scale / length);
     List<Point> points = shape.shape();
     float[] xy = new float[points.size() * 2];
     for (int i = 0; i < points.size(); i++) {
