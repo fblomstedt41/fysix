@@ -6,7 +6,7 @@ Spelet byggs i vågor. **Läget just nu: våg W0 och W1 är klara; W1 är provfl
 
 ## Det här fungerar
 
-Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`. Genomgången av alla krav 2026-12-01 (`docs/krav/audit-2026-12-01.md`) fann luckor i bevisen för 40 krav som stod som klara; de är åter `pågår`, och raderna nedan är rättade där de sade för mycket.
+Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`. Genomgången av alla krav 2026-12-01 (`docs/krav/audit-2026-12-01.md`) fann luckor i bevisen för 40 krav som stod som klara. Efter genomgångens rättningar och kravrevisorns omgranskning (`docs/waves/W3/krav-catch-up.md`) är 14 av dem visade igen; de övriga är `pågår`. Raderna nedan är rättade där de sade för mycket.
 
 | Våg | Vad | Bevis |
 |---|---|---|
@@ -14,7 +14,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W0 | Ritkedjan: värld, förvrängning och glöd till en bild i minnet, som sedan presenteras med gränssnittet ritat sist och oförvrängt | Bildtesterna i `client-gdx` (`./gradlew check`) |
 | W0 | Ett fönster med provscenen och en tryckvåg som breder ut sig | `./gradlew run`; sett och godkänt av beställaren 2026-11-28 |
 | W1 | Simuleringen: gravitation, kroppar i banor, krockar utan tunnling, skeppets styrning, samma förlopp vid samma indata. Undantag: ett föremål som en måne i rörelse trycker mot en vägg hamnar inne i månen (W1-fråga 15 d, obesvarad) | Testerna i `sim` (`./gradlew quick`) |
-| W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält. | Testerna i `format` |
+| W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält. Undantag: ett värde i avstämningsfilen som gör en bana ospelbar läggs på banfilen (FX_R19.05) | Testerna i `format` |
 | W1 | Matchslinga i fast takt, och repris av flyglabbets flygningar som vägrar en annan versionsetikett, bana eller data. Etiketten sätts för hand, och en duell går inte att spela in före W4 | Testerna i `session` |
 | W1 | Fysiken mätt i nio uppställda scener mot startvärdena i kapitel 21: alla mätningar som rör krav håller; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
 | W1 | Flyglabbets logik utan fönster: kamera, motorstoft, stjärnbakgrund, reglagepanel där varje rad går att ändra, fel som stoppar labbet med filens namn, inspelning av varje flygning | Testerna i `client-core`, mot de medföljande filerna |
@@ -26,9 +26,9 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W3 | Skeppsklasser, vapen, regeluppsättningar (Modern, Klassisk), banformat 3 och inställningar som datafiler. Att spelet använder varje värde i vapnets och skeppsklassens filer är inte visat | Testerna i `format` |
 | W3 | Kanon, skott i gravitationen, sköld, skrov, energi, skada av skott, väggar och krockar, dödliga väggar, återuppståndelse med skydd, liv, duellens slut, efterbrännare, broms | Testerna i `sim` |
 | W3 | Krockar mellan skepp: ett skepp som trycker ett annat flyttar båda, skepp i rad eller i en hög mot en vägg sjunker inte in i varandra, och inget skjuts genom en vägg | Testerna i `sim` (`DamageTest`) |
-| W3 | Paus, spelhastighet, statistik per spelare, serier | Testerna i `session` |
+| W3 | Paus, spelhastighet, statistik per spelare (träffar och egna krascher bara delvis prövade), serier | Testerna i `session` |
 | W3 | En enkel bot som undviker kroppar och skjuter (att den håller avstånd till väggar visar inget test); tre duellbanor; 1 000 botmatcher där inget tal blir ogiltigt, inget skepp hamnar i en vägg och varje match slutar senast vid sin tidsgräns | Testerna i `ai`; `./gradlew soak` skriver `build/soak/rapport.md` |
-| W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval per spelare, tangenttestare, delad och gemensam kamera, HUD, ljudstyrning | Testerna i `client-core`, genom en skriptad körning från start till avslut |
+| W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval per spelare, tangenttestare, delad och gemensam kamera (den gemensamma ritas inte mjukt mellan stegen och handzoomen i den är inte prövad), HUD, ljudstyrning (att motorljudet loopar, avståndet i höjdled och motorns sida är inte prövade) | Testerna i `client-core`, genom en skriptad körning från start till avslut |
 | W3 | Spelets skärmar ritade: meny, uppställning, delad duell, paus, duell i en ruta | Bildtesterna i `client-gdx`, mot referenser godkända av `bildgranskare` |
 | W3 | En duell mellan två botar i det riktiga fönstret med ljud i en minut, utan loggade fel | `./gradlew :desktop:smoke` skriver `build/smoke/rapport.md` |
 
