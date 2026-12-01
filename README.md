@@ -6,7 +6,7 @@ Spelet byggs i vågor. **Läget just nu: våg W0 och W1 är klara; W1 är provfl
 
 ## Det här fungerar
 
-Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`. Genomgången av alla krav 2026-12-01 (`docs/krav/audit-2026-12-01.md`) fann luckor i bevisen för 40 krav som stod som klara. Efter genomgångens rättningar och kravrevisorns omgranskning (`docs/waves/W3/krav-catch-up.md`) är 14 av dem visade igen; de övriga är `pågår`. Raderna nedan är rättade där de sade för mycket.
+Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`. Genomgången av alla krav 2026-12-01 (`docs/krav/audit-2026-12-01.md`) fann luckor i bevisen för 40 krav som stod som klara. Efter genomgångens rättningar och kravrevisorns omgranskning (`docs/waves/W3/krav-catch-up.md`) är 33 av dem visade igen; sju väntar på W4 eller på beställaren och är `pågår`. Raderna nedan är rättade där de sade för mycket.
 
 | Våg | Vad | Bevis |
 |---|---|---|
