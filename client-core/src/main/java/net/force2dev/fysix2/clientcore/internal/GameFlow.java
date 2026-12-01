@@ -14,6 +14,7 @@ import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
+import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.WorldView;
 
@@ -131,6 +132,9 @@ public final class GameFlow {
                 data.levelNames("race"),
                 data.ruleNames(),
                 data.ruleLives());
+    if (setup != null) {
+      setup.carry(data.fighter);
+    }
     this.state = data == null ? State.FAILED : State.MAIN;
     this.bestTimes = data == null ? null : new BestTimes(environment.home(), environment.logger());
     this.audio =
@@ -577,7 +581,14 @@ public final class GameFlow {
       races.add(match.view().race(slot));
     }
     recordLines.addAll(
-        bestTimes.afterRace(match.levelPath, match.mode, match.rules, races, match.bots, texts()));
+        bestTimes.afterRace(
+            match.levelPath,
+            // Both kinds of race keep one best time per level: the gates are the same.
+            MatchSetup.levelMode(match.mode),
+            match.rules,
+            races,
+            match.bots,
+            texts()));
   }
 
   /**

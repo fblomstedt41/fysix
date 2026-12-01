@@ -168,8 +168,8 @@ Skeppsklasserna kommer ur funktionsspecifikationen. Värdena är startvärden:
 | FX_R03.03 | Skeppets storlek ska avgöra träffyta, kollisionsform, hur det syns på radarn och hur kameran ramar in det. | Ska | W3 | Önskemål | pågår |
 | FX_R03.04 | Spelet ska ha minst klasserna Scout, Fighter, Bomber och Defender som spelbara. Mellan två klasser ska acceleration eller rotationsfart skilja minst 25 %. | Ska | W8 | FS-2007 | planerad |
 | FX_R03.05 | HUD ska visa aktuell massa och förhållandet mellan motorkraft och massa, så att spelaren ser varför skeppet känns tyngre. | Bör | W5 | Förslag | planerad |
-| FX_R03.06 | Utrustning och ammunition ska väga, så att valet av last är en avvägning mot kvickhet. | Ska | W5 | Förebild | pågår |
-| FX_R03.07 | Utrustning ska väljas före match och kunna bytas när skeppet står landat på en platta. | Ska | W5 | Förebild | pågår |
+| FX_R03.06 | Utrustning och ammunition ska väga, så att valet av last är en avvägning mot kvickhet. | Ska | W5 | Förebild | klar |
+| FX_R03.07 | Utrustning ska väljas före match och kunna bytas när skeppet står landat på en platta. | Ska | W5 | Förebild | klar |
 | FX_R03.08 | Skeppet ska ha resurserna skrov (lagas på platta), sköld (laddas själv efter en paus) och energi (laddas själv, driver sköld och energivapen). | Ska | W3 | Förslag | pågår |
 | FX_R03.09 | En bana ska kunna ange bränsle som obegränsat, rikligt eller knappt. Med knappt bränsle ska gravitationsslungan vara det billigaste sättet att få fart. | Ska | W5 | Förslag | pågår |
 | FX_R03.10 | Plock i världen ska kunna ändra skeppets massa eller storlek tillfälligt (lättare, tyngre, mindre, större), med synlig förändring av skeppet. | Kan | W8 | Önskemål | planerad |
@@ -498,7 +498,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 |---|---|---|---|---|---|
 | FX_R09.01 | Lägena i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
 | FX_R09.01.01 | Läget Duell ska finnas (2–4 lokalt): sista skepp kvar; var och en har ett antal liv. | Ska | W3 | Förebild | klar |
-| FX_R09.01.02 | Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål. | Ska | W5 | FS-2007 | pågår |
+| FX_R09.01.02 | Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål. | Ska | W5 | FS-2007 | klar |
 | FX_R09.01.03 | Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10). | Ska | W7 | FS-2007 | planerad |
 | FX_R09.01.04 | Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall. | Ska | W6 | Förslag | planerad |
 | FX_R09.01.05 | Läget Strid ska finnas (2–16, alla mot alla eller lag): flest poäng när tiden är ute, eller först till ett antal. | Ska | W8 | FS-2007 | planerad |

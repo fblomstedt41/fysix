@@ -76,3 +76,8 @@ A version 2 file is carried over: it gets both pieces at mass 0 and no magazines
   Until then FX_R03.06, FX_R03.07 and FX_R03.05 are in progress.
 - **Cargo (FX_R03.02)** comes with the objects a ship can carry, in a later wave.
 - **The masses are the builder's choice** and a question for the customer: 0.5, 0.3, four bombs, and a bomb that has a round at all. Before, the bomb was limited only by its energy, its rate and two in the air.
+
+## Addendum, 2026-12-01: chosen in the menu, and recorded
+
+- **The setup menu** has four rows per player: who plays, lives, the equipment (what the class carries, then none), and the bombs carried, from none to the magazine. Every player starts with a full magazine and the first piece the class carries.
+- **A recording's setup line** gives each pilot as `lives:ABILITY:rounds`, the rounds one number per mount, separated by commas (`3:BRAKE:0,2`). A line without rounds, from before, is read as full magazines.

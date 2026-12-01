@@ -219,6 +219,9 @@ class TextWalkTest {
     menus.selectNth("   " + seen.mark("setup.ship"), 1);
     menus.press("Right");
     seen.menu(menus.menu());
+    // Round to no equipment at all.
+    menus.press("Right");
+    seen.menu(menus.menu());
     menus.selectNth(seen.mark("player.name").replace("⟧", "⟧ 2"), 1);
     menus.press("Right");
     seen.menu(menus.menu());
@@ -227,6 +230,10 @@ class TextWalkTest {
     menus.select(seen.mark("setup.mode"));
     menus.press("Right");
     seen.menu(menus.menu());
+    // The race first to the finish, then back to the race on time.
+    menus.press("Right");
+    seen.menu(menus.menu());
+    menus.press("Left");
     menus.selectNth(seen.mark("player.name").replace("⟧", "⟧ 1"), 1);
     menus.press("Right");
     menus.press("Right");

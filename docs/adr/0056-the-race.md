@@ -42,3 +42,8 @@ FX_R09.01.02 asks for the race (1–4 players): through numbered gates on time, 
 - **`MatchSetup.RACE_FIRST`** (`race-first`) is the race that ends when the first ship has passed the last gate, in that step; that ship's team wins. The race of `RACE` still ends when every ship has finished or the time is up. Both end when the rule set's time runs out.
 - **Both are played on the levels made for races:** a level names only `race`, and `MatchSetup.levelMode` gives the mode a level must name for a match. `MatchSetup.race()` tells whether a match is a race of either kind.
 - **The setup menu's choice between the two** comes with the client's next changes. Until then FX_R09.01.02 is in progress.
+
+## Addendum, 2026-12-01: the menu's three modes, and a race that stops at its end
+
+- **The setup menu's "Läge" row** offers the duel, the race on time and the race first to the finish. Both kinds of race keep one best time per level, under the mode `race`: the gates are the same.
+- **Once a race is over, nothing more counts.** No gate is passed and no penalty added, and a racer still out keeps the time it had at the end. Before, the steps the game shows after the end could let a second racer finish a race first to the finish.

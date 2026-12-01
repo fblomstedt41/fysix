@@ -61,6 +61,11 @@ public final class DuelRecording {
         new StringBuilder(mode).append(' ').append(level).append(' ').append(rules);
     for (Pilot pilot : pilots) {
       setup.append(' ').append(pilot.lives()).append(':').append(pilot.ability().name());
+      // The rounds carried, one number per mount (docs/adr/0060).
+      setup.append(':');
+      for (int m = 0; m < pilot.rounds().size(); m++) {
+        setup.append(m == 0 ? "" : ",").append(pilot.rounds().get(m));
+      }
     }
     return new ReplayHeader(
         build,
@@ -83,7 +88,8 @@ public final class DuelRecording {
    */
   public static long play(GameData data, String build, Replay replay) {
     String[] words = replay.header().setup().split(" ", -1);
-    if (words.length < 4 || !GameData.MODES.contains(words[0])) {
+    if (words.length < 4
+        || !List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST).contains(words[0])) {
       throw new ReplayException("the recording is not of a match: " + replay.header().setup());
     }
     int level = data.levelPaths.indexOf(words[1]);
@@ -95,8 +101,17 @@ public final class DuelRecording {
     try {
       for (int slot = 0; slot + 3 < words.length; slot++) {
         String[] pilot = words[slot + 3].split(":", -1);
+        // A recording from before the rounds were recorded flew with full magazines.
+        List<Integer> rounds = Pilot.fullLoad(data.fighter);
+        if (pilot.length > 2) {
+          rounds = new ArrayList<>();
+          for (String number : pilot[2].split(",", -1)) {
+            rounds.add(Integer.parseInt(number));
+          }
+        }
         pilots.add(
-            new Pilot(data.fighter, slot, Integer.parseInt(pilot[0]), Ability.valueOf(pilot[1])));
+            new Pilot(
+                data.fighter, slot, Integer.parseInt(pilot[0]), Ability.valueOf(pilot[1]), rounds));
       }
     } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
       throw new ReplayException("the recording's setup is damaged: " + replay.header().setup());

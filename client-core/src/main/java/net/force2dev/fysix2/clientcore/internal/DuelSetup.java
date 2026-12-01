@@ -3,11 +3,14 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.sim.api.Ability;
+import net.force2dev.fysix2.sim.api.MatchSetup;
 
 /**
- * The choices before a duel (FX_R16.04): level, rule set, series, and for each of four players
- * whether a person, a bot or no one plays, with lives as a handicap (FX_R09.04) and equipment.
+ * The choices before a match (FX_R16.04): the mode, level, rule set, series, and for each of four
+ * players whether a person, a bot or no one plays, with lives as a handicap (FX_R09.04), the
+ * equipment and the bombs carried (FX_R03.07).
  */
 public final class DuelSetup {
 
@@ -34,8 +37,24 @@ public final class DuelSetup {
   /** The levels of each mode, duel first, then race (FX_R09.02). */
   private final List<List<String>> levelNames;
 
-  /** The mode chosen: 0 for the duel, 1 for the race. */
+  /**
+   * The mode chosen: 0 for the duel, 1 for the race on time, 2 for the race first to the finish
+   * (FX_R09.01.02).
+   */
   int mode;
+
+  /** The modes in the order the menu offers them, as the simulation names them. */
+  private static final List<String> MODES =
+      List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST);
+
+  /** The equipment the ship class carries, and none, in the order the menu offers them. */
+  private List<Ability> equipment = List.of(Ability.AFTERBURNER, Ability.BRAKE, Ability.NONE);
+
+  /** The most bombs the ship class carries (FX_R03.06). */
+  private int magazine;
+
+  /** The bombs each player chooses to carry, 0 to the magazine (FX_R03.07). */
+  final int[] bombs = new int[4];
 
   private final List<String> ruleNames;
   private final List<Integer> ruleLives;
@@ -96,7 +115,36 @@ public final class DuelSetup {
 
   /** The mode chosen, as the simulation names it. */
   String modeName() {
-    return GameData.MODES.get(mode);
+    return MODES.get(mode);
+  }
+
+  /** The levels of the mode chosen: those of the duel, or those made for races. */
+  private List<String> levels() {
+    return levelNames.get(mode == 0 ? 0 : 1);
+  }
+
+  /**
+   * Offers what a ship class can carry: its pieces of equipment and none, and from none to its
+   * magazine of bombs; every player starts with a full magazine (FX_R03.06, FX_R03.07).
+   *
+   * @param ship the class every player flies
+   */
+  void carry(ShipDef ship) {
+    List<Ability> carried = new ArrayList<>();
+    for (Ability ability : Ability.values()) {
+      if (ability != Ability.NONE && ship.equipment().containsKey(ability.item())) {
+        carried.add(ability);
+      }
+    }
+    carried.add(Ability.NONE);
+    equipment = List.copyOf(carried);
+    magazine = ship.magazine("bomb");
+    java.util.Arrays.fill(bombs, magazine);
+    for (int i = 0; i < abilities.length; i++) {
+      if (!equipment.contains(abilities[i])) {
+        abilities[i] = equipment.get(0);
+      }
+    }
   }
 
   /** Tells whether the match can start: a duel takes at least two (FX_R01.04), a race one. */
@@ -124,9 +172,14 @@ public final class DuelSetup {
     rows.add(
         new MenuRow(
             texts.get("setup.mode"),
-            mode == 0 ? texts.get("setup.duel") : texts.get("setup.race"),
+            texts.get(
+                switch (mode) {
+                  case 0 -> "setup.duel";
+                  case 1 -> "setup.race";
+                  default -> "setup.raceFirst";
+                }),
             !levelNames.get(1).isEmpty()));
-    rows.add(new MenuRow(texts.get("setup.level"), levelNames.get(mode).get(level), true));
+    rows.add(new MenuRow(texts.get("setup.level"), levels().get(level), true));
     rows.add(new MenuRow(texts.get("setup.rules"), ruleNames.get(rules), true));
     rows.add(
         new MenuRow(
@@ -142,19 +195,29 @@ public final class DuelSetup {
           new MenuRow(
               INDENT + texts.get("setup.lives"), plays ? Integer.toString(lives[i]) : "", plays));
       String ship =
-          abilities[i] == Ability.AFTERBURNER
-              ? texts.get("setup.afterburner")
-              : texts.get("setup.brake");
+          texts.get(
+              switch (abilities[i]) {
+                case AFTERBURNER -> "setup.afterburner";
+                case BRAKE -> "setup.brake";
+                case NONE -> "setup.noEquipment";
+              });
       rows.add(new MenuRow(INDENT + texts.get("setup.ship"), plays ? ship : "", plays));
+      boolean armed = plays && magazine > 0;
+      rows.add(
+          new MenuRow(
+              INDENT + texts.get("setup.bombs"), armed ? Integer.toString(bombs[i]) : "", armed));
     }
     String missing = mode == 0 ? texts.get("setup.needTwo") : texts.get("setup.needOne");
     rows.add(new MenuRow(texts.get("setup.start"), ready() ? "" : missing, ready()));
     return rows;
   }
 
+  /** The rows each player has: who plays, lives, equipment, bombs. */
+  private static final int PER_PLAYER = 4;
+
   /** The index of the row that starts the duel. */
   int startRow() {
-    return 4 + seats.length * 3;
+    return 4 + seats.length * PER_PLAYER;
   }
 
   /**
@@ -168,11 +231,14 @@ public final class DuelSetup {
       case 0 -> {
         // The race is offered only when a level is made for it (FX_R09.02).
         if (!levelNames.get(1).isEmpty()) {
-          mode = 1 - mode;
-          level = 0;
+          int before = mode;
+          mode = Math.floorMod(mode + direction, MODES.size());
+          if ((before == 0) != (mode == 0)) {
+            level = 0;
+          }
         }
       }
-      case 1 -> level = Math.floorMod(level + direction, levelNames.get(mode).size());
+      case 1 -> level = Math.floorMod(level + direction, levels().size());
       case 2 -> {
         // A new rule set gives every player its lives; a handicap is set after it (FX_R09.10).
         rules = Math.floorMod(rules + direction, ruleNames.size());
@@ -180,16 +246,19 @@ public final class DuelSetup {
       }
       case 3 -> series = Math.floorMod(series + direction, SERIES.length);
       default -> {
-        int player = (row - 4) / 3;
+        int player = (row - 4) / PER_PLAYER;
         if (player >= seats.length) {
           return;
         }
-        switch ((row - 4) % 3) {
+        switch ((row - 4) % PER_PLAYER) {
           case 0 -> seats[player] = next(seats[player], direction);
           case 1 -> lives[player] = Math.floorMod(lives[player] - 1 + direction, MAX_LIVES) + 1;
-          default ->
+          case 2 ->
               abilities[player] =
-                  abilities[player] == Ability.AFTERBURNER ? Ability.BRAKE : Ability.AFTERBURNER;
+                  equipment.get(
+                      Math.floorMod(
+                          equipment.indexOf(abilities[player]) + direction, equipment.size()));
+          default -> bombs[player] = Math.floorMod(bombs[player] + direction, magazine + 1);
         }
       }
     }

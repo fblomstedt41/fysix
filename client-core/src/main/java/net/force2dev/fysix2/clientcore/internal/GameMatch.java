@@ -60,7 +60,7 @@ public final class GameMatch {
       String build,
       Texts texts) {
     this.input = input;
-    int index = data.levelsFor(setup.modeName()).get(setup.level);
+    int index = data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level);
     level = data.levels.get(index);
     levelPath = data.levelPaths.get(index);
     mode = setup.modeName();
@@ -70,13 +70,23 @@ public final class GameMatch {
     List<InputSource> sources = new ArrayList<>();
     for (int slot = 0; slot < players.size(); slot++) {
       int player = players.get(slot);
-      pilots.add(new Pilot(data.fighter, slot, setup.lives[player], setup.abilities[player]));
+      // The bombs the player chose, and the rest of the class's magazines full (FX_R03.07).
+      List<Integer> rounds = new ArrayList<>(Pilot.fullLoad(data.fighter));
+      int bombMount = data.fighter.weapons().indexOf("bomb");
+      if (bombMount >= 0) {
+        rounds.set(bombMount, setup.bombs[player]);
+      }
+      pilots.add(
+          new Pilot(data.fighter, slot, setup.lives[player], setup.abilities[player], rounds));
       boolean bot = setup.seats[player] == DuelSetup.Seat.BOT;
       bots.add(bot);
       sources.add(
           bot
               ? new BotInput(
-                  "race".equals(mode) ? Bots.racer() : Bots.simple(data.cannon.muzzleSpeed()), slot)
+                  MatchSetup.RACE.equals(MatchSetup.levelMode(mode))
+                      ? Bots.racer()
+                      : Bots.simple(data.cannon.muzzleSpeed()),
+                  slot)
               : input.source(player, slot));
     }
     match =

@@ -73,7 +73,8 @@ final class Race {
    * @param out the step's events so far, and where the gates passed are told
    */
   void step(long now, List<SimEvent> out) {
-    if (!on) {
+    if (!on || over) {
+      // Once the race is over, nothing more counts: no gate, no finish, no penalty.
       return;
     }
     for (SimEvent event : List.copyOf(out)) {
@@ -119,8 +120,13 @@ final class Race {
   }
 
   private double seconds(int i, long ticks) {
-    return finished[i] ? finishSeconds[i] : ticks * DT + penalty[i];
+    // A racer still out when the race ended keeps the time it had then.
+    long counted = endTicks >= 0 ? StrictMath.min(ticks, endTicks) : ticks;
+    return finished[i] ? finishSeconds[i] : counted * DT + penalty[i];
   }
+
+  /** The steps done when the race ended; -1 while it runs. */
+  private long endTicks = -1;
 
   /** Decides, after a step, whether the race is over and who won. */
   void check(long now, long ticksDone, List<SimEvent> out) {
@@ -136,6 +142,7 @@ final class Race {
     boolean timeUp = rules.timeLimitSteps > 0 && ticksDone >= rules.timeLimitSteps;
     if (all || timeUp || (firstPast && any)) {
       over = true;
+      endTicks = ticksDone;
       int best = -1;
       for (int i = 0; i < ships.count; i++) {
         if (finished[i] && (best < 0 || finishSeconds[i] < finishSeconds[best])) {

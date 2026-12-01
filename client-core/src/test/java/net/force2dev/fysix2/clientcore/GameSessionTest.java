@@ -358,6 +358,77 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav({"FX_R03.07", "FX_R03.06", "FX_R18.09"})
+  void theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded() {
+    Game game = new Game();
+    game.press("Enter");
+    game.selectNth("   skepp och utrustning", 1);
+    game.press("Right");
+    assertEquals("jagare, broms", game.menu().rows().get(game.menu().selected()).value());
+    game.selectNth("   bomber", 1);
+    assertEquals("4", game.menu().rows().get(game.menu().selected()).value(), "a full magazine");
+    game.press("Left");
+    game.press("Left");
+    game.selectNth("   liv", 1);
+    game.press("Left");
+    game.press("Left");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    game.select("Starta");
+    game.press("Enter");
+    var status = game.session.view().status(0);
+    assertEquals(net.force2dev.fysix2.sim.api.Ability.BRAKE, status.ability());
+    assertEquals(List.of(0, 2), status.rounds());
+    assertEquals(10 + 1 + 0.3 + 2 * 0.5, status.mass(), 1e-9, "hull, fuel, brake and two bombs");
+    assertEquals(List.of(0, 4), game.session.view().status(1).rounds(), "the bot: a full load");
+    // A bomb thrown is one fewer.
+    String bomb =
+        game.session.input().keyFor(0, net.force2dev.fysix2.clientcore.api.Action.SECONDARY);
+    game.session.input().keyDown(bomb);
+    game.session.frame(FRAME);
+    game.session.input().keyUp(bomb);
+    assertEquals(List.of(0, 1), game.session.view().status(0).rounds());
+    game.playUntilResults(300);
+    net.force2dev.fysix2.session.api.Replay recorded = game.recordings.get(0);
+    assertTrue(recorded.header().setup().contains(":BRAKE:0,2 "), recorded.header().setup());
+    assertEquals(
+        recorded.endHash(),
+        net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
+            data(java.util.Map.of()), "test-build", recorded),
+        "it plays back with the same load");
+  }
+
+  @Test
+  @Krav("FX_R09.01.02")
+  void aRaceFirstToTheFinishEndsWhenTheFirstRacerIsThrough() {
+    Game game = new Game();
+    game.press("Enter");
+    game.select("Läge");
+    game.press("Right");
+    game.press("Right");
+    assertEquals("Lopp, först i mål", game.value("Läge"));
+    game.selectNth("Spelare 1", 1);
+    game.press("Right");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    assertEquals("bot", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+    game.playUntilResults(300);
+    assertTrue(game.menu().title().contains("vann loppet"), game.menu().title());
+    boolean first = game.session.view().race(0).finished();
+    boolean second = game.session.view().race(1).finished();
+    assertTrue(
+        first != second,
+        "one through, and the other still racing: "
+            + game.recordings.get(0).header().setup()
+            + " "
+            + game.session.view().race(0)
+            + " "
+            + game.session.view().race(1));
+  }
+
+  @Test
   @Krav({"FX_R18.09", "FX_R18.23"})
   void aDuelIsRecordedAndPlaysBackToTheSameEndWithTheSameProgramAndFilesOnly() throws IOException {
     Game game = new Game();
@@ -833,10 +904,10 @@ class GameSessionTest {
     setup.change(2, 1);
     assertEquals("Lång", setup.rows(SWEDISH).get(2).value());
     assertEquals("5", setup.rows(SWEDISH).get(5).value());
-    assertEquals("5", setup.rows(SWEDISH).get(8).value());
+    assertEquals("5", setup.rows(SWEDISH).get(9).value());
     setup.change(5, -1);
     assertEquals("4", setup.rows(SWEDISH).get(5).value(), "player 1 with a handicap");
-    assertEquals("5", setup.rows(SWEDISH).get(8).value());
+    assertEquals("5", setup.rows(SWEDISH).get(9).value());
   }
 
   @Test

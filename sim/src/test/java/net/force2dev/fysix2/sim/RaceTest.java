@@ -162,7 +162,7 @@ class RaceTest {
     LevelDef level =
         TestWorlds.level(100_000, 100_000)
             .spawn(10_000, 50_000, 0)
-            .spawn(10_000, 60_000, 0)
+            .spawn(10_000, 50_050, 0)
             .gate("ett", 1, 10_400, 50_000, 0, 200)
             .gate("mål", 2, 10_800, 50_000, 0, 200)
             .modes("race")
@@ -190,6 +190,17 @@ class RaceTest {
                 out.stream().filter(SimEvent.MatchOver.class::isInstance).findFirst().orElseThrow();
         assertEquals(last.tick(), over.tick(), "in the step it passed the last gate");
         assertEquals(0, over.winner());
+        // Nothing counts after the end: the other ship flies through every gate in vain, and the
+        // clock has stopped for it.
+        double stopped = sim.view().race(1).seconds();
+        List<SimEvent> after = new ArrayList<>();
+        for (int t = 0; t < 120 * 6; t++) {
+          after.addAll(TestWorlds.runAll(sim, 1, List.of(PlayerInput.NONE, TestWorlds.thrust())));
+        }
+        assertTrue(sim.view().ship(1).x() > 10_800, "past the last gate's line");
+        assertEquals(List.of(), gates(after), "no gate after the end");
+        assertFalse(sim.view().race(1).finished());
+        assertEquals(stopped, sim.view().race(1).seconds(), "its time stood still");
       }
     }
     // A race of either kind is played on the levels made for races.

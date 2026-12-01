@@ -203,13 +203,13 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R03.07
     text: "Utrustning ska väljas före match och kunna bytas när skeppet står landat på en platta."
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R03.08
     text: "Skeppet ska ha resurserna skrov (lagas på platta), sköld (laddas själv efter en paus) och energi (laddas själv, driver sköld och energivapen)."
     prio: Ska
@@ -1019,7 +1019,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R09.01.03
     text: "Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10)."
     prio: Ska
