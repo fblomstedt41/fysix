@@ -209,4 +209,92 @@ public final class Violations {
       return 0;
     }
   }
+
+  static int usesTimer() {
+    return new java.util.Timer(true).purge();
+  }
+
+  static Set<Integer> usesSetCopyOf() {
+    return Set.copyOf(List.of(1));
+  }
+
+  static Map<String, Integer> usesMapOfEntries() {
+    return Map.ofEntries(Map.entry("a", 1));
+  }
+
+  static Map<String, Integer> usesMapCopyOf() {
+    return Map.copyOf(new java.util.TreeMap<String, Integer>());
+  }
+
+  static Object usesCollectorsToMap() {
+    return List.of("a").stream().collect(Collectors.toMap(s -> s, s -> 1));
+  }
+
+  static Object usesCollectorsGroupingBy() {
+    return List.of("a").stream().collect(Collectors.groupingBy(String::length));
+  }
+
+  static Object usesCollectorsGroupingByConcurrent() {
+    return List.of("a").stream().collect(Collectors.groupingByConcurrent(String::length));
+  }
+
+  static Object usesCollectorsToConcurrentMap() {
+    return List.of("a").stream().collect(Collectors.toConcurrentMap(s -> s, s -> 1));
+  }
+
+  static Object usesCollectorsToUnmodifiableSet() {
+    return List.of("a").stream().collect(Collectors.toUnmodifiableSet());
+  }
+
+  static Object usesCollectorsToUnmodifiableMap() {
+    return List.of("a").stream().collect(Collectors.toUnmodifiableMap(s -> s, s -> 1));
+  }
+
+  static int usesIdentityHashMap() {
+    return new java.util.IdentityHashMap<String, Integer>().size();
+  }
+
+  static int usesHashtable(java.util.Hashtable<String, Integer> table) {
+    return table.size();
+  }
+
+  static int usesWeakHashMap() {
+    return new java.util.WeakHashMap<String, Integer>().size();
+  }
+
+  static long usesStreamParallel() {
+    return List.of(1, 2).stream().parallel().count();
+  }
+
+  static Object writesToTheErrorDescriptor() {
+    return java.io.FileDescriptor.err;
+  }
+
+  static boolean usesTheWindowLibrarysNetPackage(com.badlogic.gdx.net.Socket socket) {
+    return socket.isConnected();
+  }
+
+  static Object opensAServerSocketChannel() throws java.io.IOException {
+    return java.nio.channels.ServerSocketChannel.open();
+  }
+
+  static Object opensADatagramChannel() throws java.io.IOException {
+    return java.nio.channels.DatagramChannel.open();
+  }
+
+  static Object opensAnAsynchronousSocketChannel() throws java.io.IOException {
+    return java.nio.channels.AsynchronousSocketChannel.open();
+  }
+
+  static Object opensAnAsynchronousServerSocketChannel() throws java.io.IOException {
+    return java.nio.channels.AsynchronousServerSocketChannel.open();
+  }
+
+  static float usesTheWindowLibrarysGraphics(com.badlogic.gdx.graphics.Color colour) {
+    return colour.r;
+  }
+
+  static String usesLwjgl() {
+    return org.lwjgl.Version.getVersion();
+  }
 }

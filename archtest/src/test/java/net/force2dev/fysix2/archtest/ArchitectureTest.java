@@ -155,8 +155,11 @@ class ArchitectureTest {
   private static void assertReportsEach(ArchRule rule, String... plantedMembers) {
     AssertionError error = assertThrows(AssertionError.class, () -> rule.check(planted));
     for (String member : plantedMembers) {
+      // The whole name, so that a planted usesRandom is not found inside usesRandomUuid.
       assertTrue(
-          error.getMessage().contains(member),
+          java.util.regex.Pattern.compile("\\b" + java.util.regex.Pattern.quote(member) + "\\b")
+              .matcher(error.getMessage())
+              .find(),
           "the rule did not report the planted violation '" + member + "':\n" + error.getMessage());
     }
   }
@@ -172,7 +175,8 @@ class ArchitectureTest {
         "usesDate",
         "usesInstant",
         "usesGregorianCalendar",
-        "readsFileTime");
+        "readsFileTime",
+        "usesTimer");
   }
 
   @Test
@@ -201,9 +205,21 @@ class ArchitectureTest {
         ArchitectureRules.stableIterationOrder(PLANTED + ".sim"),
         "usesHashMap",
         "usesHashSet",
+        "usesIdentityHashMap",
+        "usesHashtable",
+        "usesWeakHashMap",
         "usesSetOf",
+        "usesSetCopyOf",
         "usesMapOf",
+        "usesMapOfEntries",
+        "usesMapCopyOf",
         "usesCollectorsToSet",
+        "usesCollectorsToMap",
+        "usesCollectorsGroupingBy",
+        "usesCollectorsGroupingByConcurrent",
+        "usesCollectorsToConcurrentMap",
+        "usesCollectorsToUnmodifiableSet",
+        "usesCollectorsToUnmodifiableMap",
         "usesProperties",
         "usesIdentityHashCode");
   }
@@ -216,6 +232,7 @@ class ArchitectureTest {
         "usesThread",
         "usesConcurrentMap",
         "usesParallelStream",
+        "usesStreamParallel",
         "usesParallelSort");
   }
 
@@ -235,6 +252,7 @@ class ArchitectureTest {
         "printsAStackTrace",
         "asksForTheConsole",
         "writesToTheOutputDescriptor",
+        "writesToTheErrorDescriptor",
         "dumpsTheStack",
         "logsThroughTheWindowLibrary");
   }
@@ -254,7 +272,12 @@ class ArchitectureTest {
         "usesTheNetwork",
         "opensASocketChannel",
         "usesSecureSockets",
-        "usesTheWindowLibrarysNetwork");
+        "usesTheWindowLibrarysNetwork",
+        "usesTheWindowLibrarysNetPackage",
+        "opensAServerSocketChannel",
+        "opensADatagramChannel",
+        "opensAnAsynchronousSocketChannel",
+        "opensAnAsynchronousServerSocketChannel");
   }
 
   @Test
@@ -265,21 +288,40 @@ class ArchitectureTest {
         "usesPresentationCode",
         "usesSwing",
         "usesJavaSound",
-        "usesImageIo");
+        "usesImageIo",
+        "usesTheWindowLibrarysGraphics",
+        "usesLwjgl");
   }
 
   @Test
   @Krav("FX_R18.10")
   void noCatchBlockInTheProgramSwallowsItsError() throws java.io.IOException {
     List<String> swallowing = new ArrayList<>();
+    List<String> scanned = new ArrayList<>();
     try (var modules = java.nio.file.Files.list(java.nio.file.Path.of(".."))) {
       for (java.nio.file.Path module : modules.sorted().toList()) {
         java.nio.file.Path main = module.resolve("src/main/java");
         if (java.nio.file.Files.isDirectory(main)) {
+          scanned.add(module.getFileName().toString());
           swallowing.addAll(CatchBlocks.swallowing(main));
         }
       }
     }
+    // Every module with code of its own; a new one must be added here.
+    assertEquals(
+        List.of(
+            "ai",
+            "client-core",
+            "client-gdx",
+            "desktop",
+            "format",
+            "kravtool",
+            "lab",
+            "session",
+            "sim",
+            "testkit"),
+        scanned,
+        "the modules whose catch blocks were read");
     assertEquals(List.of(), swallowing, "catch blocks that neither throw nor log");
   }
 

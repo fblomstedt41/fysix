@@ -4,7 +4,7 @@ Date: 2026-11-30. The reviews were made at commit `974ce11`. What they found was
 
 **The gate is not passed.** It passes when the customer has signed the human check at the end of this report. No reviewer found a blocker.
 
-**Changed after the gate review.** The audit of every requirement on 2026-12-01 (`docs/krav/audit-2026-12-01.md`) moved 18 W3 requirements back from `klar` to `pågår`. One of them, FX_R08.16, is a blocker in that audit. The matrix section below has the new counts.
+**Changed after the gate review.** The audit of every requirement on 2026-12-01 (`docs/krav/audit-2026-12-01.md`) moved 18 W3 requirements back from `klar` to `pågår`. The catch-up the same day gave each a test that fails on the audit's planted fault, and set all 18 back to `klar` (`docs/adr/0038`; reviewed in `krav-catch-up.md` and `arkitektur-catch-up.md`).
 
 ## The suites at `58efdfd`
 
@@ -19,13 +19,9 @@ At `974ce11`, before the fixes, `check --rerun-tasks` was also green: 389 unit t
 
 ## The requirements matrix
 
-W3 has 59 requirements. Since the audit of 2026-12-01, 20 are `klar` and 39 `pågår`: 35 Must and 4 Should.
+W3 has 59 requirements: 38 are `klar` and 21 `pågår` (19 Must, 2 Should). The two Should requirements are FX_R06.08 and FX_R16.15. Every `pågår` requirement is in the table in `omfang.md` with what remains and the wave it waits for.
 
-- **The four Should requirements** are FX_R06.08, FX_R16.15, FX_R08.16 and FX_R15.10.
-- **At the gate review** 38 were `klar` and 21 `pågår`. Those 21 are in the table in `omfang.md`, with what remains and the wave each waits for.
-- **The 18 the audit moved back** are listed under "Moved back by the audit" below, and in the audit with what each lacks.
-
-**Moved back by the audit of 2026-12-01.** For each, a fault could be planted in what the requirement asks for without any test failing:
+**Moved back by the audit of 2026-12-01, and set back to `klar` by its catch-up.** For each, a fault could be planted in what the requirement asks for without any test failing. Each now has a test that fails on that fault:
 - FX_R02.07, FX_R02.14, FX_R03.01;
 - FX_R06.02, FX_R06.04.10, FX_R06.09;
 - FX_R08.11, FX_R08.12, FX_R08.16 (Should);
@@ -33,7 +29,7 @@ W3 has 59 requirements. Since the audit of 2026-12-01, 20 are `klar` and 39 `på
 - FX_R15.01, FX_R15.03, FX_R15.08, FX_R15.09, FX_R15.10 (Should);
 - FX_R16.05.
 
-Each needs a test. FX_R08.16 also needs the customer's decision on the shared camera.
+FX_R08.16 is built for the shared camera too, as the builder reads it (`0038`). Say if you meant a player's own camera only.
 
 **The 19 Must requirements that were not `klar` at the gate review:**
 
@@ -73,7 +69,7 @@ The gate's rule says every Must requirement in the wave should be `klar`. These 
 
 These need the customer's acceptance, or wait for a later wave.
 
-1. **The 35 Must requirements above.** These are the 19 from the gate review, five of them waiting for something in W3, and the 16 the audit moved back.
+1. **The 19 Must requirements above.** Five of them wait for something in W3.
 2. **The customer's decisions** (the protocol's decisions A–L, and `omfang.md`, "Preciseringar"):
    - the shot speed cap of 2,100 e/s, above the ships' cap: in Classic, a head-on shot near the cap can kill a fighter in one hit (physics N14);
    - the values that differ from chapter 21. These are wall damage, shield, cannon, gravity, level width, the camera's zoom times and the fighter's mass, and their reasons are not written down;

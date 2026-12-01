@@ -8,9 +8,14 @@ val gdxModuleClasses =
         project(":desktop").layout.buildDirectory.dir("classes/java/main"),
     )
 
+// The rule on catch blocks reads the source of every module (FX_R18.10), so a change in any of them
+// must run the tests again.
+val moduleSources = files(rootProject.subprojects.map { it.layout.projectDirectory.dir("src/main/java") })
+
 tasks.test {
   dependsOn(":client-gdx:compileJava", ":desktop:compileJava")
   inputs.files(gdxModuleClasses).withPathSensitivity(PathSensitivity.RELATIVE)
+  inputs.files(moduleSources).withPathSensitivity(PathSensitivity.RELATIVE)
   systemProperty("fysix.gdxModuleClasses", gdxModuleClasses.asPath)
 }
 

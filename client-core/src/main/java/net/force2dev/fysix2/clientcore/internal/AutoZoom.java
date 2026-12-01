@@ -77,18 +77,30 @@ public final class AutoZoom {
       double aspect,
       double seconds,
       double pace) {
-    double before = view;
     double wanted = wanted(world, ship, tuning, aspect);
-    if (Double.isNaN(view)) {
-      view = wanted;
-    } else {
-      // A larger view is a zoom out. The approach is exponential, so it never overshoots.
-      double time = wanted > view ? tuning.cameraZoomOutTime() : tuning.cameraZoomInTime();
-      double keep = time > 0 ? Math.exp(-seconds * DONE / time) : 0;
-      view = wanted + (view - wanted) * keep;
-      view = before + (view - before) * pace;
-    }
+    view = Double.isNaN(view) ? wanted : approach(view, wanted, seconds, tuning, pace);
     return view;
+  }
+
+  /**
+   * Moves a view toward the one wanted, without overshoot: a zoom out is done in the zoom-out time
+   * and a zoom in in the zoom-in time (FX_R08.08), at a share of that pace (FX_R08.16). Each
+   * player's camera and the shared camera move this way.
+   *
+   * @param view the view now
+   * @param wanted the view wanted
+   * @param seconds the time since the previous frame
+   * @param tuning the client's tuning values
+   * @param pace the share of the usual change to make, 0 to 1
+   * @return the new view
+   */
+  static double approach(
+      double view, double wanted, double seconds, ClientTuning tuning, double pace) {
+    // A larger view is a zoom out. The approach is exponential, so it never overshoots.
+    double time = wanted > view ? tuning.cameraZoomOutTime() : tuning.cameraZoomInTime();
+    double keep = time > 0 ? Math.exp(-seconds * DONE / time) : 0;
+    double next = wanted + (view - wanted) * keep;
+    return view + (next - view) * pace;
   }
 
   /**

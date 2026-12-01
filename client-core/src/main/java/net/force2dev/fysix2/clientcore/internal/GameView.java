@@ -209,11 +209,13 @@ public final class GameView {
     }
     particles.update(view, seconds, tuning);
     blasts.age(seconds, tuning.blastFrontSpeed());
-    // The shared view follows the ships at once, but while anyone fires it changes at most half as
-    // fast, as each player's own view does (FX_R08.16, the builder's reading for the shared
-    // camera).
+    // The shared view moves as each player's own view does: smoothly, and at half the pace while
+    // anyone fires (FX_R08.16, the builder's reading for the shared camera; docs/adr/0038).
     double target = sharedTarget(view);
-    shared = shared < 0 || !anyoneFiring ? target : shared + (target - shared) * 0.5;
+    shared =
+        shared < 0
+            ? target
+            : AutoZoom.approach(shared, target, seconds, tuning, anyoneFiring ? 0.5 : 1.0);
     anyoneFiring = false;
     if (splitFromStart) {
       split = true;
