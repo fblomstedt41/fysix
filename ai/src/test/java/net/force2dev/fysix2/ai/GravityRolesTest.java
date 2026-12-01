@@ -6,9 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.ai.api.Bot;
+import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -190,6 +194,32 @@ class GravityRolesTest {
     assertTrue(leftAt > enteredAt + 30, "left faster than it came: " + enteredAt + " " + leftAt);
     assertEquals(burnEnd, fuelAfterSling, 1e-9, "the sling burnt no fuel");
     assertTrue(burnEnd < fullTank, "while the burn before it did");
+  }
+
+  @Test
+  @Krav("FX_R01.08")
+  void roundThePlanetTheRacingBotGetsTheSlingBonusOnTheCourse() throws IOException {
+    // The planet's reach covers the gates, so that the course itself is a sling (banor.md B3).
+    LevelDef level = DuelLevelsTest.level("levels/runt-planeten.json");
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                BotWorlds.tuning(),
+                BotWorlds.modern(),
+                BotWorlds.weapons(),
+                List.of(new Pilot(BotWorlds.fighter(), 0, 3)),
+                0L,
+                MatchSetup.RACE));
+    Bot bot = Bots.racer();
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 180 * 120 && !sim.view().match().over(); t++) {
+      sim.step(
+          new TickInput(sim.tick(), List.of(bot.decide(sim.view(), 0)), List.of()), events::add);
+    }
+    assertTrue(sim.view().race(0).finished(), "the bot finished");
+    long slings = events.stream().filter(SimEvent.SlingBonus.class::isInstance).count();
+    assertTrue(slings >= 1, "slings on the way round: " + slings);
   }
 
   @Test

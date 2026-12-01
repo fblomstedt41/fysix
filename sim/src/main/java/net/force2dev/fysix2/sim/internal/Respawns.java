@@ -39,7 +39,11 @@ final class Respawns {
     }
   }
 
-  private void comeBack(int i, long now, List<SimEvent> out) {
+  /**
+   * Brings a ship back at the place a checkpoint or a gate gave it, or at a start point, at rest,
+   * with everything full.
+   */
+  void comeBack(int i, long now, List<SimEvent> out) {
     double radius = ships.radius(i, tuning);
     if (ships.placed[i]) {
       // At the place a checkpoint pad or a race's gate gave it (FX_R07.03.08, FX_R09.05).

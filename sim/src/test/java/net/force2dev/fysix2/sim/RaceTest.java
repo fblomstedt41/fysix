@@ -219,6 +219,45 @@ class RaceTest {
   }
 
   @Test
+  @Krav({"FX_R09.05", "FX_R03.09"})
+  void aRacerWhoseTankRunsDryComesBackAtItsLastGateWithThePenaltyAndAFullTank() {
+    // Scarce fuel: 30 units, a unit a second at full gas. Gate 2 is too far to reach on it.
+    Simulation sim =
+        Simulations.create(
+            race(
+                TestWorlds.level(200_000, 100_000)
+                    .spawn(10_000, 50_000, 0)
+                    .gate("ett", 1, 10_400, 50_000, 0, 200)
+                    .gate("bort", 2, 190_000, 50_000, 0, 200)
+                    .fuel(LevelDef.FUEL_SCARCE)
+                    .modes("race")
+                    .build()));
+    List<SimEvent> out = new ArrayList<>();
+    for (int t = 0; t < 120 * 60 && sim.view().status(0).fuel() > 0; t++) {
+      out.addAll(TestWorlds.runAll(sim, 1, GAS));
+    }
+    assertEquals(List.of(1), gates(out).stream().map(SimEvent.GatePassed::gate).toList());
+    assertEquals(0, sim.view().status(0).fuel(), "dry, far past gate 1");
+    long dry = sim.tick();
+    double delay = TestWorlds.tuning().value("respawn.delay");
+    SimEvent.Respawned back = null;
+    for (int t = 0; t < 120 * 20 && back == null; t++) {
+      for (SimEvent e : TestWorlds.runAll(sim, 1, List.of(PlayerInput.NONE))) {
+        if (e instanceof SimEvent.Respawned r) {
+          back = r;
+        }
+      }
+    }
+    assertTrue(back != null, "a dry racer is not left stuck");
+    assertEquals(delay, (back.tick() - dry + 1) / 120.0, 1.0 / 120, "after the respawn delay");
+    assertEquals(-1, back.spawn(), "at its last gate");
+    assertEquals(10_400, back.x(), 50, "gate 1");
+    assertEquals(100 * 0.3, sim.view().status(0).fuel(), 1e-9, "the tank it started with");
+    assertFalse(sim.view().status(0).destroyed(), "brought back, not destroyed");
+    assertEquals(5, sim.view().race(0).seconds() - sim.tick() / 120.0, 1e-9, "the race's penalty");
+  }
+
+  @Test
   @Krav("FX_R09.05")
   void aDestroyedRacerComesBackAtItsLastGateWithAPenalty() {
     // A deadly wall right after gate 1.

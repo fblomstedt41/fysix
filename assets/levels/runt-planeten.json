@@ -177,14 +177,14 @@
       "id": "över",
       "number": 2,
       "x": 4500,
-      "y": 4700,
+      "y": 3800,
       "directionDegrees": 0,
       "width": 600
     },
     {
       "id": "höger",
       "number": 3,
-      "x": 6400,
+      "x": 5300,
       "y": 3000,
       "directionDegrees": 270,
       "width": 600
@@ -193,7 +193,7 @@
       "id": "under",
       "number": 4,
       "x": 4500,
-      "y": 1300,
+      "y": 2200,
       "directionDegrees": 180,
       "width": 600
     },

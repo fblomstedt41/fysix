@@ -42,3 +42,7 @@ Chapter 7 lists the objects a level can hold. W5 brings four of them: the gravit
 - **Triggers** (the sixth property in chapter 7) belong to the mission system and come with it in W7; FX_R07.03.09 stays in progress until then.
 - **Checks:** a zone's pull within the level's limit for a uniform pull, its drag from 0 to 10 per second, and its damage not negative.
 - **Not yet in the client:** zones, pads and gravity points are not drawn; that comes with the editor's look of a level.
+
+## Addendum, 2026-12-01: a pad fills the level's tank
+
+A pad fills a ship's tank to what a full tank holds on the level: the class's tank, or on a level with scarce fuel its share (`fuel.scarceShare`). Before, it filled a scarce tank to the class's whole tank, so that scarce fuel was scarce only until the first landing (`docs/waves/W5/banor.md`, B4).

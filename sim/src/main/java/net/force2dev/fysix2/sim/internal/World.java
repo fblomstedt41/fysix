@@ -255,6 +255,11 @@ public final class World implements Simulation {
     }
     collisions.resolve(now, happened);
     race.step(now, happened);
+    for (int i = 0; i < ships.count; i++) {
+      if (!ships.destroyed[i] && race.stillDry(i, abilities.dry(i))) {
+        respawns.comeBack(i, now, happened);
+      }
+    }
     servePads();
     hurtInZones(now);
     jets.push();
@@ -321,8 +326,7 @@ public final class World implements Simulation {
         continue;
       }
       if (pads.offers(p, PadDef.FUEL)) {
-        ships.fuel[i] =
-            StrictMath.min(ships.classes[i].fuel(), ships.fuel[i] + tuning.padFuelRate * DT);
+        ships.fuel[i] = StrictMath.min(ships.tank(i), ships.fuel[i] + tuning.padFuelRate * DT);
       }
       if (pads.offers(p, PadDef.REPAIR)) {
         ships.hull[i] =

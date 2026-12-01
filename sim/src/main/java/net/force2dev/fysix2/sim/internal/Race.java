@@ -59,6 +59,7 @@ final class Race {
     finished = new boolean[ships.count];
     finishSeconds = new double[ships.count];
     penalty = new double[ships.count];
+    dryTicks = new int[ships.count];
     if (on) {
       for (int i = 0; i < ships.count; i++) {
         ships.lives[i] = ENDLESS;
@@ -125,6 +126,32 @@ final class Race {
     return finished[i] ? finishSeconds[i] : counted * DT + penalty[i];
   }
 
+  /** How many steps in a row each racer's tank has been empty while it raced. */
+  private final int[] dryTicks;
+
+  /**
+   * Counts the steps a racer's tank has been empty in a race that burns fuel. When it has been dry
+   * as long as a destroyed ship waits to come back, it gets the race's penalty, as a destroyed
+   * racer does, and the caller brings it back at its last gate: a dry racer must never be stuck for
+   * good (docs/waves/W5/banor.md, H2).
+   *
+   * @param i the racer
+   * @param dry whether its tank is empty in a match where fuel is burnt
+   * @return true when it is to be brought back now
+   */
+  boolean stillDry(int i, boolean dry) {
+    if (!on || over || finished[i] || !dry) {
+      dryTicks[i] = 0;
+      return false;
+    }
+    if (++dryTicks[i] >= StrictMath.max(1, StrictMath.round(tuning.respawnDelay / DT))) {
+      dryTicks[i] = 0;
+      penalty[i] += tuning.raceRespawnPenalty;
+      return true;
+    }
+    return false;
+  }
+
   /** The steps done when the race ended; -1 while it runs. */
   private long endTicks = -1;
 
@@ -172,6 +199,7 @@ final class Race {
       h = StateHash.mix(h, finished[i] ? 1 : 0);
       h = StateHash.mix(h, Double.doubleToLongBits(finishSeconds[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(penalty[i]));
+      h = StateHash.mix(h, dryTicks[i]);
     }
     return h;
   }

@@ -85,4 +85,74 @@ class ShippedLevelsTest {
     }
     assertEquals(WORDS.size(), roles.size(), "every role is used by some level: " + roles);
   }
+
+  /** The ends of a gate's line across its direction. */
+  private static double[] ends(net.force2dev.fysix2.format.api.GateDef gate) {
+    double a = Math.toRadians(gate.directionDegrees());
+    double hx = -Math.sin(a) * gate.width() / 2;
+    double hy = Math.cos(a) * gate.width() / 2;
+    return new double[] {gate.x() - hx, gate.y() - hy, gate.x() + hx, gate.y() + hy};
+  }
+
+  @Test
+  @Krav("FX_R09.11")
+  void noGateOfARaceLevelReachesIntoABody() throws IOException {
+    for (LevelDef level : levels()) {
+      for (var gate : level.gates()) {
+        double[] e = ends(gate);
+        for (BodyDef body : level.bodies()) {
+          if (body.orbit() != null) {
+            continue;
+          }
+          // The closest point of the gate's line to the body's centre.
+          double dx = e[2] - e[0];
+          double dy = e[3] - e[1];
+          double t =
+              Math.max(
+                  0,
+                  Math.min(
+                      1, ((body.x() - e[0]) * dx + (body.y() - e[1]) * dy) / (dx * dx + dy * dy)));
+          double cx = e[0] + t * dx - body.x();
+          double cy = e[1] + t * dy - body.y();
+          assertTrue(
+              Math.hypot(cx, cy) > body.radius(),
+              level.name() + ": gate " + gate.id() + " reaches into " + body.id());
+        }
+      }
+    }
+  }
+
+  @Test
+  @Krav("FX_R09.11")
+  void inTheCanalEveryGateInACurrentSpansItFromBankToBank() throws IOException {
+    // A current no engine can beat must not let a racer pass a gate by along the bank, for it
+    // could never come back to it (docs/waves/W5/banor.md, H1).
+    LevelDef canal =
+        levels().stream().filter(l -> l.name().equals("Kanalen")).findFirst().orElseThrow();
+    int checked = 0;
+    for (var gate : canal.gates()) {
+      for (ZoneDef zone : canal.zones()) {
+        double low = Double.MAX_VALUE;
+        double high = -Double.MAX_VALUE;
+        double left = Double.MAX_VALUE;
+        double right = -Double.MAX_VALUE;
+        for (var p : zone.points()) {
+          low = Math.min(low, p.y());
+          high = Math.max(high, p.y());
+          left = Math.min(left, p.x());
+          right = Math.max(right, p.x());
+        }
+        boolean across = gate.directionDegrees() == 0 || gate.directionDegrees() == 180;
+        boolean inside = gate.x() > left && gate.x() < right && gate.y() > low && gate.y() < high;
+        if (!inside || (zone.current().x() == 0 && zone.current().y() == 0) || !across) {
+          continue;
+        }
+        double[] e = ends(gate);
+        assertTrue(Math.min(e[1], e[3]) <= low + 1e-6, gate.id() + " reaches the lower bank");
+        assertTrue(Math.max(e[1], e[3]) >= high - 1e-6, gate.id() + " reaches the upper bank");
+        checked++;
+      }
+    }
+    assertTrue(checked >= 3, "gates in currents: " + checked);
+  }
 }

@@ -340,7 +340,7 @@
       "x": 1500,
       "y": 6600,
       "directionDegrees": 0,
-      "width": 1400
+      "width": 1600
     },
     {
       "id": "norra-rännan",
@@ -348,7 +348,7 @@
       "x": 6500,
       "y": 6600,
       "directionDegrees": 0,
-      "width": 1400
+      "width": 1600
     },
     {
       "id": "östra-kröken",
@@ -396,7 +396,7 @@
       "x": 5000,
       "y": 1400,
       "directionDegrees": 0,
-      "width": 1400
+      "width": 1600
     },
     {
       "id": "mål",
@@ -404,7 +404,7 @@
       "x": 8000,
       "y": 1400,
       "directionDegrees": 0,
-      "width": 1400
+      "width": 1600
     }
   ]
 }

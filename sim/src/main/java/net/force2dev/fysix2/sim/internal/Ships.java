@@ -275,6 +275,14 @@ final class Ships {
     }
   }
 
+  /**
+   * The fuel a full tank holds on this level: the class's tank, or the share of it a level with
+   * scarce fuel gives (FX_R03.09).
+   */
+  double tank(int i) {
+    return classes[i].fuel() * tankShare;
+  }
+
   /** Gives a ship a place to come back at, pointing a way, in radians. */
   void placeAt(int i, double px, double py, double headingRadians) {
     placed[i] = true;
@@ -288,7 +296,7 @@ final class Ships {
     hull[i] = classes[i].hull();
     shield[i] = classes[i].shield();
     energy[i] = classes[i].energy();
-    fuel[i] = classes[i].fuel() * tankShare;
+    fuel[i] = tank(i);
     sinceHurt[i] = 0;
     cooldown[i] = 0;
     secondCooldown[i] = 0;

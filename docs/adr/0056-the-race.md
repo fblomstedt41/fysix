@@ -47,3 +47,8 @@ FX_R09.01.02 asks for the race (1–4 players): through numbered gates on time, 
 
 - **The setup menu's "Läge" row** offers the duel, the race on time and the race first to the finish. Both kinds of race keep one best time per level, under the mode `race`: the gates are the same.
 - **Once a race is over, nothing more counts.** No gate is passed and no penalty added, and a racer still out keeps the time it had at the end. Before, the steps the game shows after the end could let a second racer finish a race first to the finish.
+
+## Addendum, 2026-12-01: a dry racer is not left stuck
+
+- **A racer whose tank has been empty** for as long as a destroyed ship waits to come back (`respawn.delay`) is brought back at its last gate, or at its start, with the race's penalty and the tank it started with. It is not destroyed. Before, a racer that ran dry where it could not glide on could never finish, and no rule set has a time limit (`docs/waves/W5/banor.md`, H2).
+- This happens only where fuel is burnt: the rule set uses fuel and the level's fuel is not unlimited.

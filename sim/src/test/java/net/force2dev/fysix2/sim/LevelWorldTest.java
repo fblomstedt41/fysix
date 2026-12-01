@@ -28,6 +28,9 @@ class LevelWorldTest {
   /** The fighter's tank, and the fuel its engine burns per second at full gas. */
   private static final double TANK = 100;
 
+  /** The tank a level with scarce fuel gives: fuel.scarceShare 0.3 of it. */
+  private static final double SCARCE = TANK * 0.3;
+
   private static final double ENGINE_RATE = 1;
 
   private static Simulation one(TestWorlds.Builder level) {
@@ -308,10 +311,11 @@ class LevelWorldTest {
     assertTrue(hull < 100, "the drop hurt the hull: " + hull);
     run(sim, 120, IDLE);
     // pad.fuelRate 25 and pad.repairRate 20 per second.
-    assertEquals(StrictMath.min(TANK, fuel + 25), sim.view().status(0).fuel(), 1e-6, "filled");
+    assertEquals(StrictMath.min(SCARCE, fuel + 25), sim.view().status(0).fuel(), 1e-6, "filled");
     assertEquals(StrictMath.min(100, hull + 20), sim.view().status(0).hull(), 1e-6, "mended");
     run(sim, 120 * 10, IDLE);
-    assertEquals(TANK, sim.view().status(0).fuel(), 1e-9, "a full tank and no more");
+    // On a level with scarce fuel the pad fills the scarce tank, not the class's (banor.md B4).
+    assertEquals(SCARCE, sim.view().status(0).fuel(), 1e-9, "the level's tank and no more");
     assertEquals(100, sim.view().status(0).hull(), 1e-9, "a whole hull and no more");
   }
 
@@ -320,13 +324,18 @@ class LevelWorldTest {
   void aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone() {
     for (int team : new int[] {1, -1}) {
       Simulation sim = onPad(team, PadDef.FUEL);
+      // A quarter second of gas on the way, so that the scarce tank has room to be filled.
+      run(sim, 30, GAS);
+      // The fuel just before it touches down: an open pad starts filling in that very step.
+      double fuel = sim.view().status(0).fuel();
       for (int t = 0; t < 120 * 20 && !sim.view().ship(0).landed(); t++) {
+        fuel = sim.view().status(0).fuel();
         run(sim, 1, IDLE);
       }
-      double fuel = sim.view().status(0).fuel();
+      assertTrue(SCARCE - fuel > 0.2, "room in the tank: " + fuel);
       run(sim, 120, IDLE);
       double gained = sim.view().status(0).fuel() - fuel;
-      assertEquals(team < 0 ? 25 : 0, gained, 1e-6, "team " + team);
+      assertEquals(team < 0 ? SCARCE - fuel : 0, gained, 1e-6, "team " + team);
     }
   }
 
