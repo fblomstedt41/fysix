@@ -22,7 +22,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R01.04
     text: "Spelet ska kunna spelas av flera spelare vid samma dator."
     prio: Ska
@@ -113,7 +113,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R02.08
     text: "Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis."
     prio: Ska
@@ -263,7 +263,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R04.02
     text: "Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten."
     prio: Ska
@@ -479,13 +479,13 @@ krav:
     prio: Bör
     vag: W4
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R05.05
     text: "Varje skepp som gasar ska ha en motorstråle: en kon bakom skeppet, med räckvidd och styrka i proportion till motorkraften, som trycker undan föremål i nivå A och B."
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R05.06
     text: "Motorstoftet ska födas med skeppets hastighet plus utblåsets, och därefter röra sig fritt under gravitation, tryckvågor och andra motorstrålar."
     prio: Ska
@@ -503,7 +503,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R05.09
     text: "En explosion ska kasta ut splitter i nivå B med massa, som skadar och knuffar det som träffas."
     prio: Ska
@@ -539,7 +539,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R05.15
     text: "Partiklar i nivå C får inte ändra tillståndet hos föremål i nivå A eller B."
     prio: Ska
@@ -953,7 +953,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R08.11
     text: "Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan."
     prio: Ska
@@ -1853,25 +1853,25 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R14.03
     text: "Allt som ritas i världen (bakgrund, kroppar, väggar, skepp, skott, partiklar) ska förvrängas av vågfronten när den passerar. Gränssnittet ska inte förvrängas."
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R14.04
     text: "Minst åtta vågor ska kunna förvränga bilden samtidigt."
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R14.05
     text: "Vågor ska finnas i storlekarna liten, medel och stor. Explosionens storlek ska följa det förstörda föremålets massa."
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R14.06
     text: "Knuffen från en våg ska dämpas bakom väggar och fasta kroppar."
     prio: Bör
@@ -1919,13 +1919,13 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R14.14
     text: "Väggkontakt ska ge gnistor i proportion till farten, och en sköldträff ska visa från vilket håll den kom."
     prio: Bör
     vag: W4
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R14.15
     text: "En lyckad slunga och fart över det mjuka taket ska synas och höras, till exempel som fartstreck och en stigande ton."
     prio: Bör
@@ -1937,7 +1937,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R14.17
     text: "Skepp och skott ska alltid ritas ovanpå partiklar och rök och aldrig döljas av effekter."
     prio: Ska
@@ -2063,7 +2063,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R16.06
     text: "Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan."
     prio: Ska
@@ -2387,7 +2387,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Granskning
-    status: klar
+    status: pågår
   - id: FX_R18.24
     text: "Ritningen ska räknas relativt kameran, så att precisionen är densamma överallt i en stor bana."
     prio: Ska
@@ -2418,7 +2418,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R19.03
     text: "Tiden från tangenttryck till verkan i simuleringen ska vara högst ett steg."
     prio: Ska
