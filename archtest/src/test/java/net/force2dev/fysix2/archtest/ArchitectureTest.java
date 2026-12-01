@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.archtest;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -199,6 +200,7 @@ class ArchitectureTest {
     assertReportsEach(
         ArchitectureRules.stableIterationOrder(PLANTED + ".sim"),
         "usesHashMap",
+        "usesHashSet",
         "usesSetOf",
         "usesMapOf",
         "usesCollectorsToSet",
@@ -259,7 +261,52 @@ class ArchitectureTest {
   @Krav("FX_R18.03")
   void presentationRuleCatchesThePlantedViolation() {
     assertReportsEach(
-        ArchitectureRules.noPresentationLibraries(PLANTED + ".sim"), "usesPresentationCode");
+        ArchitectureRules.noPresentationLibraries(PLANTED + ".sim"),
+        "usesPresentationCode",
+        "usesSwing",
+        "usesJavaSound",
+        "usesImageIo");
+  }
+
+  @Test
+  @Krav("FX_R18.10")
+  void noCatchBlockInTheProgramSwallowsItsError() throws java.io.IOException {
+    List<String> swallowing = new ArrayList<>();
+    try (var modules = java.nio.file.Files.list(java.nio.file.Path.of(".."))) {
+      for (java.nio.file.Path module : modules.sorted().toList()) {
+        java.nio.file.Path main = module.resolve("src/main/java");
+        if (java.nio.file.Files.isDirectory(main)) {
+          swallowing.addAll(CatchBlocks.swallowing(main));
+        }
+      }
+    }
+    assertEquals(List.of(), swallowing, "catch blocks that neither throw nor log");
+  }
+
+  @Test
+  @Krav("FX_R18.10")
+  void theCatchBlockRuleFindsThePlantedSwallowedError() {
+    assertEquals(
+        List.of("Violations.java:" + plantedSwallowLine()),
+        CatchBlocks.swallowing(
+            java.nio.file.Path.of("src/test/java/net/force2dev/fysix2/archtest/planted")));
+  }
+
+  private static int plantedSwallowLine() {
+    try {
+      List<String> lines =
+          java.nio.file.Files.readAllLines(
+              java.nio.file.Path.of(
+                  "src/test/java/net/force2dev/fysix2/archtest/planted/sim/Violations.java"));
+      for (int i = 0; i < lines.size(); i++) {
+        if (lines.get(i).contains("catch (NumberFormatException e)")) {
+          return i + 1;
+        }
+      }
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+    throw new AssertionError("the planted catch block is gone");
   }
 
   @Test

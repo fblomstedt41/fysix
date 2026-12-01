@@ -2263,7 +2263,7 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R18.04
     text: "Fysiken ska vara egen kod i modulen sim."
     prio: Ska
@@ -2305,7 +2305,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R18.11
     text: "Projektet får inte innehålla beroenden eller kod som inte används."
     prio: Ska

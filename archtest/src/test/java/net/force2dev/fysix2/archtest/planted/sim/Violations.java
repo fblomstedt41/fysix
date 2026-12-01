@@ -182,4 +182,31 @@ public final class Violations {
   static int usesPresentationCode() {
     return Color.RED.getRGB();
   }
+
+  static int usesHashSet() {
+    Set<Integer> set = new java.util.HashSet<>();
+    set.add(1);
+    return set.size();
+  }
+
+  static Object usesSwing() {
+    return javax.swing.UIManager.getLookAndFeel();
+  }
+
+  static int usesJavaSound() {
+    return javax.sound.sampled.AudioSystem.getMixerInfo().length;
+  }
+
+  static int usesImageIo() {
+    return javax.imageio.ImageIO.getWriterFormatNames().length;
+  }
+
+  static int swallowsAnError(String text) {
+    try {
+      return Integer.parseInt(text);
+    } catch (NumberFormatException e) {
+      assert e != null;
+      return 0;
+    }
+  }
 }

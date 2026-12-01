@@ -222,7 +222,13 @@ final class ArchitectureRules {
         type ->
             startsWithAny(
                 type.getPackageName(),
-                List.of("com.badlogic", "org.lwjgl", "java.awt", "javax.swing", "javax.sound")));
+                List.of(
+                    "com.badlogic",
+                    "org.lwjgl",
+                    "java.awt",
+                    "javax.swing",
+                    "javax.sound",
+                    "javax.imageio")));
   }
 
   private static ArchRule rule(
