@@ -1,7 +1,10 @@
 package net.force2dev.fysix2.clientcore.internal;
 
+import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.sim.api.Simulations;
 
 /** The tuning values the client uses. The simulation never sees them. */
 public final class ClientTuning {
@@ -85,6 +88,35 @@ public final class ClientTuning {
       return "must be greater than zero";
     }
     return "";
+  }
+
+  /**
+   * Checks the values read from a tuning file against those the game uses: no name that no part of
+   * the game uses, none missing, and every client value one the client can use (FX_R19.05).
+   *
+   * @param tuning the values read from the file
+   * @param file the file's name, for the message
+   * @throws FormatException naming the file and the value
+   */
+  public static void check(TuningSet tuning, String file) {
+    List<String> known = new ArrayList<>(Simulations.tuningNames());
+    known.addAll(names());
+    for (String name : tuning.values().keySet()) {
+      if (!known.contains(name)) {
+        throw new FormatException(file, "values." + name + ": no part of the game uses it");
+      }
+    }
+    for (String name : known) {
+      if (!tuning.values().containsKey(name)) {
+        throw new FormatException(file, "values." + name + ": the value is missing");
+      }
+    }
+    for (String name : names()) {
+      String problem = problem(name, tuning.value(name));
+      if (!problem.isEmpty()) {
+        throw new FormatException(file, "values." + name + ": " + problem);
+      }
+    }
   }
 
   /**

@@ -602,4 +602,52 @@ class FormatsTest {
       assertTrue(error.getMessage().contains(bad[2]), error.getMessage());
     }
   }
+
+  @Test
+  @Krav({"FX_R15.10", "FX_R19.05"})
+  void everyShippedSoundIsAParameterFileAndAWrongValueNamesTheFileAndTheField() throws IOException {
+    try (var files = Files.list(ASSETS.resolve("sounds"))) {
+      long read =
+          files
+              .filter(p -> p.toString().endsWith(".json"))
+              .peek(
+                  p -> {
+                    try (InputStream in = Files.newInputStream(p)) {
+                      assertNotNull(Formats.readSound(in, p.toString()));
+                    } catch (IOException e) {
+                      throw new java.io.UncheckedIOException(e);
+                    }
+                  })
+              .count();
+      assertTrue(read >= 14, "the shipped sounds: " + read);
+    }
+    String text = Files.readString(ASSETS.resolve("sounds/engine.json"));
+    for (String[] bad :
+        new String[][] {
+          {"\"priority\": 4", "\"priority\": 0", "priority"},
+          {"\"priority\": 4", "\"priority\": 11", "priority"},
+          {"\"category\": \"effect\"", "\"category\": \"noise\"", "category"},
+          {"\"wave\": \"saw\"", "\"wave\": \"triangle\"", "wave"},
+          {"\"frequency\": 55", "\"frequency\": 0", "frequency"},
+          {"\"noise\": 0.3", "\"noise\": 1.5", "noise"}
+        }) {
+      assertTrue(text.contains(bad[0]), bad[0]);
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () -> Formats.readSound(text(text.replace(bad[0], bad[1])), "sounds/engine.json"));
+      assertTrue(
+          error.getMessage().contains("sounds/engine.json") && error.getMessage().contains(bad[2]),
+          error.getMessage());
+    }
+    // The two ends of the priority are allowed.
+    assertEquals(
+        1,
+        Formats.readSound(text(text.replace("\"priority\": 4", "\"priority\": 1")), "e")
+            .priority());
+    assertEquals(
+        10,
+        Formats.readSound(text(text.replace("\"priority\": 4", "\"priority\": 10")), "e")
+            .priority());
+  }
 }

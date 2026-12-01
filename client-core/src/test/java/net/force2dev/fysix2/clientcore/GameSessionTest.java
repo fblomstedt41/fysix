@@ -406,6 +406,49 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav("FX_R19.05")
+  void aTuningFileWithoutOneOfTheClientsValuesIsNamedWhenTheGameOpens() throws IOException {
+    // The audit of 2026-12-01: the game opened, and then stopped on the error when a duel started.
+    Game game = withTuning(tuning -> tuning.replaceFirst("\\s*\"exhaust\\.life\" : [^,]+,", ""));
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    String line = game.menu().lines().get(0);
+    assertTrue(line.contains("data/tuning.json") && line.contains("exhaust.life"), line);
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aClientValueTheGameCannotUseIsNamedWhenTheGameOpens() throws IOException {
+    Game game =
+        withTuning(tuning -> tuning.replace("\"exhaust.life\" : 0.6", "\"exhaust.life\" : 0"));
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    String line = game.menu().lines().get(0);
+    assertTrue(line.contains("data/tuning.json") && line.contains("exhaust.life"), line);
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aTuningValueNoPartOfTheGameUsesIsNamedWhenTheGameOpens() throws IOException {
+    Game game = withTuning(tuning -> tuning.replace("\"exhaust.life\"", "\"exhaust.lfie\""));
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    String line = game.menu().lines().get(0);
+    assertTrue(line.contains("data/tuning.json") && line.contains("exhaust.lfie"), line);
+  }
+
+  /** The game opened with the shipped tuning file changed. */
+  private static Game withTuning(java.util.function.UnaryOperator<String> change)
+      throws IOException {
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    String shipped = Files.readString(assets.resolve("data/tuning.json"));
+    String changed = change.apply(shipped);
+    assertFalse(shipped.equals(changed), "the change must find its text in the shipped file");
+    return new Game(
+        java.util.Map.of(
+            "data/tuning.json", changed.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+        InputMapperTest.shipped(),
+        System.getLogger("t"));
+  }
+
+  @Test
   @Krav({"FX_R16.06", "FX_R19.05"})
   void settingsThatNameAnActionTheGameHasNotStillOpenTheGame() {
     SettingsDef s = InputMapperTest.shipped();

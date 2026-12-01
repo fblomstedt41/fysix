@@ -7,7 +7,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | Våg | Krav | Klara | Med test | Strukna |
 |---|---|---|---|---|
 | W0 | 10 | 7 | 3 | 0 |
-| W1 | 56 | 20 | 47 | 1 |
+| W1 | 56 | 21 | 47 | 1 |
 | W2 | 18 | 6 | 18 | 0 |
 | W3 | 59 | 20 | 57 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
@@ -91,7 +91,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R18.23 | Ska | pågår | `LabSessionTest.everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues`, `LabSessionTest.theRecordingCarriesTheChecksumsOfTheFilesTheLabRead`, `ReplayTest.aRecordingMadeWithAnotherProgramLevelOrDataIsRefused`, `ReplayTest.theHeaderCarriesProgramVersionAndChecksums` | – |
 | FX_R18.24 | Ska | pågår | `CameraAndSceneTest.shapesFarOutInALargeLevelArePlacedAsExactlyAsNearTheOrigin`, `CameraAndSceneTest.theShipIsDrawnAtTheCentreWhereverItIsInTheWorld` | – |
 | FX_R19.03 | Ska | pågår | `LabSessionTest.aControlHeldWhenAFrameBeginsActsInThatFramesFirstStep`, `MatchTest.controlsReachTheSimulationInTheVeryNextStep` | – |
-| FX_R19.05 | Ska | pågår | `GameSessionTest.aShipClassWithAWeaponTheGameHasNotIsFoundWhenTheGameOpens`, `GameSessionTest.settingsThatNameAnActionTheGameHasNotStillOpenTheGame`, `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.aClientValueTheGameHasNoMeaningForIsAnErrorThatNamesFileAndValue`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aMissingOrMistypedFieldIsAnErrorThatNamesTheField`, `FormatsTest.brokenJsonIsAnErrorNotACrash`, `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `FormatsTest.bodiesThatCircleEachOtherAreRejected`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `FormatsTest.aBrokenTuningFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBrokenShipFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBodyWithAnAbsurdRangeAndANameKeptForTheGameAreRejected`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
+| FX_R19.05 | Ska | klar | `GameSessionTest.aShipClassWithAWeaponTheGameHasNotIsFoundWhenTheGameOpens`, `GameSessionTest.aTuningFileWithoutOneOfTheClientsValuesIsNamedWhenTheGameOpens`, `GameSessionTest.aClientValueTheGameCannotUseIsNamedWhenTheGameOpens`, `GameSessionTest.aTuningValueNoPartOfTheGameUsesIsNamedWhenTheGameOpens`, `GameSessionTest.settingsThatNameAnActionTheGameHasNotStillOpenTheGame`, `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.aClientValueTheGameHasNoMeaningForIsAnErrorThatNamesFileAndValue`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aMissingOrMistypedFieldIsAnErrorThatNamesTheField`, `FormatsTest.brokenJsonIsAnErrorNotACrash`, `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `FormatsTest.bodiesThatCircleEachOtherAreRejected`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `FormatsTest.aBrokenTuningFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBrokenShipFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBodyWithAnAbsurdRangeAndANameKeptForTheGameAreRejected`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile`, `FormatsTest.everyShippedSoundIsAParameterFileAndAWrongValueNamesTheFileAndTheField` | – |
 | FX_R19.06 | Ska | pågår | `LabSessionTest.aLabThatCouldNotStartLogsItOnceAndIsNotTriedAgain`, `LabSessionTest.anErrorWhileFlyingIsLoggedOnceShownAndNotRepeatedEveryFrame` | – |
 | FX_R19.07 | Ska | klar | `ArchitectureTest.nothingInTheGameUsesTheNetwork`, `ArchitectureTest.networkRuleCatchesThePlantedViolation` | – |
 
@@ -171,7 +171,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R15.07 | Ska | pågår | `AudioTest.effectsAndInterfaceHaveVolumesOfTheirOwn`, `AudioTest.theVolumeOfEverythingScalesEverySound` | – |
 | FX_R15.08 | Ska | pågår | `AudioTest.thirtyTwoSoundsPlayAtOnceAndTheLeastImportantGivesWay` | – |
 | FX_R15.09 | Ska | pågår | `AudioTest.aFailingSoundIsLoggedAndTheGameGoesOn`, `AudioTest.aSoundTheSystemRefusesWithoutThrowingIsLoggedToo` | – |
-| FX_R15.10 | Bör | pågår | `AudioTest.everySoundIsAFileMadeFromItsParameterFile` | – |
+| FX_R15.10 | Bör | pågår | `AudioTest.everySoundIsAFileMadeFromItsParameterFile`, `FormatsTest.everyShippedSoundIsAParameterFileAndAWrongValueNamesTheFileAndTheField` | – |
 | FX_R15.11 | Ska | pågår | `AudioTest.everySoundIsAFileMadeFromItsParameterFile` | – |
 | FX_R15.12 | Ska | pågår | `AudioTest.theInventoryListsEveryFileTheGameShipsWith` | – |
 | FX_R16.01 | Ska | klar | `GameViewTest.theHeadsUpDisplayShowsWhatTheShipHasLeftItsSpeedWeaponLivesAndGoal`, `GameViewTest.theDisplayShowsWhatTheShipHasLeftAsItChanges`, `GameViewTest.theDisplayShowsTheFuelBurntAndTheLivesLost`, `GameRenderTest.aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays` | – |

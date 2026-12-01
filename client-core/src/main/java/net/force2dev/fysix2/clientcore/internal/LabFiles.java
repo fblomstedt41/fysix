@@ -2,8 +2,6 @@ package net.force2dev.fysix2.clientcore.internal;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Function;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
@@ -12,7 +10,6 @@ import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.session.api.ReplayHeader;
-import net.force2dev.fysix2.sim.api.Simulations;
 
 /**
  * The files the flight lab flies with, read and checked, and the recording header that names them
@@ -52,24 +49,7 @@ public record LabFiles(LevelDef level, ShipDef ship, TuningSet tuning, ReplayHea
     LevelDef level = Formats.readLevel(new ByteArrayInputStream(levelBytes), levelFile);
     TuningSet tuning = Formats.readTuning(new ByteArrayInputStream(tuningBytes), tuningFile);
     ShipDef ship = Formats.readShip(new ByteArrayInputStream(shipBytes), shipFile);
-    List<String> known = new ArrayList<>(Simulations.tuningNames());
-    known.addAll(ClientTuning.names());
-    for (String name : tuning.values().keySet()) {
-      if (!known.contains(name)) {
-        throw new FormatException(tuningFile, "values." + name + ": no part of the game uses it");
-      }
-    }
-    for (String name : known) {
-      if (!tuning.values().containsKey(name)) {
-        throw new FormatException(tuningFile, "values." + name + ": the value is missing");
-      }
-    }
-    for (String name : ClientTuning.names()) {
-      String problem = ClientTuning.problem(name, tuning.value(name));
-      if (!problem.isEmpty()) {
-        throw new FormatException(tuningFile, "values." + name + ": " + problem);
-      }
-    }
+    ClientTuning.check(tuning, tuningFile);
     ByteArrayOutputStream data = new ByteArrayOutputStream();
     data.writeBytes(tuningBytes);
     data.writeBytes(shipBytes);

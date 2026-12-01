@@ -39,6 +39,8 @@ public final class GameData {
 
   private GameData(Function<String, byte[]> read) {
     tuning = Formats.readTuning(bytes(read, "data/tuning.json"), "data/tuning.json");
+    // The client's values too, so that a wrong one is found here and not when a duel starts.
+    ClientTuning.check(tuning, "data/tuning.json");
     fighter = Formats.readShip(bytes(read, "data/ships/fighter.json"), "data/ships/fighter.json");
     cannon =
         Formats.readWeapon(bytes(read, "data/weapons/cannon.json"), "data/weapons/cannon.json");
