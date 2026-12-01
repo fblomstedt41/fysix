@@ -56,6 +56,8 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `sounds/warning-fuel.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
 | `sounds/warning-hull.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
 | `sounds/warning-hull.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `text/en.json` | Gränssnittets texter på engelska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
+| `text/sv.json` | Gränssnittets texter på svenska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
 
 ## Utanför `assets/`
 

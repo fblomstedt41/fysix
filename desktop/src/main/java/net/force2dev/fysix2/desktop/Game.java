@@ -126,7 +126,8 @@ final class Game extends ApplicationAdapter {
       return;
     }
     if (game.takeLabRequest()) {
-      lab = new LabMode(text, flights);
+      // The lab speaks the language of the game's settings (FX_R16.09).
+      lab = new LabMode(text, flights, game.settings().language());
       lab.resize(width, height);
       return;
     }

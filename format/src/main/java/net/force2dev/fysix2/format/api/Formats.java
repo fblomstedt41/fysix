@@ -172,6 +172,22 @@ public final class Formats {
   }
 
   /**
+   * Reads the interface's texts in one language (FX_R16.09). Besides the file's form, each key must
+   * be a dotted name, such as {@code menu.quit}, and each text must use its braces only for
+   * placeholders numbered from {@code {0}} without a gap. A key given twice is refused, as in every
+   * file.
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the texts
+   * @throws FormatException naming the file and the key when it is wrong
+   */
+  public static TextsDef readTexts(InputStream in, String source) {
+    return DataChecks.texts(
+        JsonCodec.read(in, source, TextsDef.class, NO_MIGRATIONS, FormatVersion.TEXTS), source);
+  }
+
+  /**
    * Writes the player's best times as readable JSON.
    *
    * @param records the best times

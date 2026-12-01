@@ -2,7 +2,7 @@ package net.force2dev.fysix2.clientcore.api;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import net.force2dev.fysix2.clientcore.internal.AutoZoom;
@@ -15,6 +15,7 @@ import net.force2dev.fysix2.clientcore.internal.LabTuning;
 import net.force2dev.fysix2.clientcore.internal.Particles;
 import net.force2dev.fysix2.clientcore.internal.SandboxActions;
 import net.force2dev.fysix2.clientcore.internal.SceneBuilder;
+import net.force2dev.fysix2.clientcore.internal.Texts;
 import net.force2dev.fysix2.clientcore.internal.WaveRings;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.session.api.Match;
@@ -81,9 +82,15 @@ public final class LabSession {
    * @param nanoClock a clock in nanoseconds, used only to measure how long a step takes
    * @param logger where measurements and errors are logged
    * @param flights is given every finished flight
+   * @param language the language of the lab's screen, as the settings name it, such as {@code
+   *     "sv"}; one the game does not have gives Swedish (FX_R16.09)
    */
   public record Environment(
-      String build, LongSupplier nanoClock, System.Logger logger, Consumer<Flight> flights) {}
+      String build,
+      LongSupplier nanoClock,
+      System.Logger logger,
+      Consumer<Flight> flights,
+      String language) {}
 
   private static final int MAX_PARTICLES = 20_000;
 
@@ -101,6 +108,9 @@ public final class LabSession {
 
   private final Environment environment;
   private final Controls controls = new Controls();
+
+  /** The interface's words in the lab's language; the game's own few when they cannot be read. */
+  private Texts texts = Texts.builtIn();
 
   private LabFiles files;
   private LabTuning tuning;
@@ -141,6 +151,17 @@ public final class LabSession {
   public static LabSession open(Assets assets, Environment environment) {
     LabSession lab = new LabSession(environment);
     try {
+      Map<String, Texts> languages = Texts.read(assets::read);
+      String language = environment.language();
+      if (!languages.containsKey(language)) {
+        environment
+            .logger()
+            .log(
+                System.Logger.Level.WARNING,
+                "flyglabbet fick språket '" + language + "', som spelet inte har; svenska används");
+        language = Texts.DEFAULT;
+      }
+      lab.texts = languages.get(language);
       lab.files =
           LabFiles.read(
               assets::read, LEVEL_FILE, TUNING_FILE, SHIP_FILE, environment.build(), SEED);
@@ -148,7 +169,7 @@ public final class LabSession {
       lab.start();
     } catch (FormatException | IllegalArgumentException e) {
       lab.startFailed = true;
-      lab.fail("Flyglabbet kan inte startas:", "Esc avslutar.", e);
+      lab.fail("lab.cannotStart", "lab.quitHelp", e);
     }
     return lab;
   }
@@ -262,17 +283,17 @@ public final class LabSession {
       sinceLogged += seconds;
       if (sinceLogged >= LOG_INTERVAL) {
         sinceLogged = 0;
-        LabHud.log(environment.logger(), match.view(), particles, timing());
+        LabHud.log(environment.logger(), match.view(), particles, timing(), texts);
       }
     } catch (RuntimeException e) {
-      fail("Flyglabbet stannade:", "R börjar om med startvärdena. Esc avslutar.", e);
+      fail("lab.stopped", "lab.restartHelp", e);
     }
   }
 
   private void noted(SimEvent event) {
     if (event instanceof SimEvent.SlingBonus bonus) {
       // The push is small beside what the engine gives, so it is said in words when it comes.
-      notice = String.format(Locale.ROOT, "SLUNGA  +%.0f e/s  (%s)", bonus.gain(), bonus.bodyId());
+      notice = texts.format("lab.sling", Texts.number(bonus.gain(), 0), bonus.bodyId());
       noticeLeft = NOTICE_SECONDS;
     }
   }
@@ -299,10 +320,12 @@ public final class LabSession {
     match.submit(SandboxActions.blastInFront(match.view(), tuning.client()));
   }
 
-  private void fail(String heading, String wayOut, RuntimeException e) {
+  /** Stops the lab and shows what stopped it, under the heading and above the way out given. */
+  private void fail(String headingKey, String wayOutKey, RuntimeException e) {
+    String heading = texts.get(headingKey);
     environment.logger().log(System.Logger.Level.ERROR, heading, e);
     String problem = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-    failure = List.of(heading, problem, "", wayOut);
+    failure = List.of(heading, problem, "", texts.get(wayOutKey));
     if (!startFailed) {
       finishFlight();
     }
@@ -395,7 +418,7 @@ public final class LabSession {
 
     } catch (RuntimeException e) {
       // Drawing must not take the program down: the lab stops, as for any other error.
-      fail("Flyglabbet stannade:", "R börjar om med startvärdena. Esc avslutar.", e);
+      fail("lab.stopped", "lab.restartHelp", e);
       return new DrawList();
     }
   }
@@ -443,7 +466,7 @@ public final class LabSession {
     if (stopped()) {
       return List.of();
     }
-    List<String> lines = new ArrayList<>(LabHud.status(match.view(), particles, timing()));
+    List<String> lines = new ArrayList<>(LabHud.status(match.view(), particles, timing(), texts));
     lines.add(notice);
     return lines;
   }
@@ -454,7 +477,16 @@ public final class LabSession {
    * @return one line per value; empty when the panel is closed or the lab has stopped
    */
   public List<String> panelNames() {
-    return stopped() || !panelOpen ? List.of() : LabHud.panel(tuning.panel());
+    return stopped() || !panelOpen ? List.of() : LabHud.panel(tuning.panel(), texts);
+  }
+
+  /**
+   * The keys of the tuning panel, shown above it while it is open.
+   *
+   * @return one line
+   */
+  public String panelHelp() {
+    return texts.get("lab.panelHelp");
   }
 
   /**
@@ -473,7 +505,7 @@ public final class LabSession {
    * @return one line
    */
   public String help() {
-    return LabHud.help();
+    return texts.get("lab.help");
   }
 
   /**

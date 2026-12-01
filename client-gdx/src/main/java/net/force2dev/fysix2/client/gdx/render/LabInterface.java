@@ -28,6 +28,7 @@ public final class LabInterface {
    * @param status the measurement lines
    * @param panel the names of the tuning panel, empty when the panel is closed
    * @param panelValues the values of the tuning panel, one per name
+   * @param panelHelp the keys of the tuning panel, shown above it
    * @param help the key help
    */
   public static void paint(
@@ -37,13 +38,14 @@ public final class LabInterface {
       List<String> status,
       List<String> panel,
       List<String> panelValues,
+      String panelHelp,
       String help) {
     float scale = Math.max(1f, height / REFERENCE_HEIGHT);
     float margin = MARGIN * scale;
     text.begin(width, height, scale);
     float below = text.lines(status, margin, height - margin, Palette.LIGHT, 0.9f);
     if (!panel.isEmpty()) {
-      below = text.lines(List.of("", "W/S väljer, A/D ändrar"), margin, below, Palette.LIGHT, 0.6f);
+      below = text.lines(List.of("", panelHelp), margin, below, Palette.LIGHT, 0.6f);
       text.lines(panel, margin, below, Palette.FLAME, 0.9f);
       text.lines(panelValues, margin + VALUE_COLUMN * scale, below, Palette.FLAME, 0.9f);
     }

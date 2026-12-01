@@ -1,11 +1,13 @@
 package net.force2dev.fysix2.format.internal;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SoundDef;
+import net.force2dev.fysix2.format.api.TextsDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
 /** Rejects ship classes, weapons and rule sets whose values the game has no meaning for. */
@@ -223,5 +225,34 @@ public final class DataChecks {
         "attack, decay and release must fit in the duration");
     require(share(sound.volume()), source, "volume: must be 0 to 1");
     return sound;
+  }
+
+  /** A key of the texts: dotted names, each starting with a small letter, such as menu.quit. */
+  private static final Pattern TEXT_KEY =
+      Pattern.compile("[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*");
+
+  /**
+   * Checks the interface's texts in one language (FX_R16.09).
+   *
+   * @param texts the texts
+   * @param source name used in the error message
+   * @return the same texts
+   * @throws FormatException naming the first key that is wrong
+   */
+  public static TextsDef texts(TextsDef texts, String source) {
+    for (Map.Entry<String, String> entry : texts.texts().entrySet()) {
+      String key = entry.getKey();
+      require(
+          TEXT_KEY.matcher(key).matches(),
+          source,
+          "texts." + key + ": a key is a dotted name, such as menu.quit");
+      require(entry.getValue() != null, source, "texts." + key + ": the text is missing");
+      try {
+        TextsDef.placeholders(entry.getValue());
+      } catch (IllegalArgumentException e) {
+        throw new FormatException(source, "texts." + key + ": " + e.getMessage());
+      }
+    }
+    return texts;
   }
 }

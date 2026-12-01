@@ -2,7 +2,6 @@ package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.DrawList;
@@ -49,6 +48,9 @@ public final class GameView {
 
   private final ClientTuning tuning;
   private final ShipDef ship;
+
+  /** The interface's words in the language of the match. */
+  private final Texts texts;
 
   /** The race's gates; none in a duel. */
   private final List<GateDef> gates;
@@ -112,6 +114,7 @@ public final class GameView {
    * @param settings the player's settings
    * @param players the player, 0 to 3, who flies each slot
    * @param bots whether a bot flies each slot
+   * @param texts the interface's words, in the language in force (FX_R16.09)
    */
   public GameView(
       LevelDef level,
@@ -121,7 +124,8 @@ public final class GameView {
       RuleSet rules,
       SettingsDef settings,
       List<Integer> players,
-      List<Boolean> bots) {
+      List<Boolean> bots,
+      Texts texts) {
     this.tuning = new ClientTuning(tuningSet);
     this.gates = level.gates();
     this.level = level;
@@ -129,7 +133,8 @@ public final class GameView {
     tuning.set("camera.baseView", level.minView());
     tuning.set("camera.maxView", level.maxView());
     this.ship = ship;
-    this.weaponLine = weaponLine(ship, weapons);
+    this.texts = texts;
+    this.weaponLine = weaponLine(ship, weapons, texts);
     this.players = List.copyOf(players);
     this.bots = List.copyOf(bots);
     this.autoZoom = rules.autoZoom() && settings.autoZoom();
@@ -612,18 +617,21 @@ public final class GameView {
   }
 
   /** The weapons' names in the display; a weapon without one is shown by its id. */
-  private static final java.util.Map<String, String> WEAPON_NAMES =
-      java.util.Map.of("cannon", "Kanon");
+  private static String weaponName(String id, Texts texts) {
+    return id.equals("cannon") ? texts.get("weapon.cannon") : id;
+  }
 
-  private static String weaponLine(ShipDef ship, List<WeaponDef> weapons) {
+  private static String weaponLine(ShipDef ship, List<WeaponDef> weapons, Texts texts) {
     if (ship.weapons().isEmpty()) {
-      return "inget vapen";
+      return texts.get("weapon.none");
     }
     String id = ship.weapons().get(0);
-    String name = WEAPON_NAMES.getOrDefault(id, id);
+    String name = weaponName(id, texts);
     for (WeaponDef weapon : weapons) {
       if (weapon.id().equals(id)) {
-        return name + (weapon.ammoCost() > 0 ? " (ammunition)" : " (energi)");
+        return weapon.ammoCost() > 0
+            ? texts.format("weapon.ammo", name)
+            : texts.format("weapon.energy", name);
       }
     }
     return name;
@@ -639,40 +647,42 @@ public final class GameView {
     ShipStatus status = view.status(slot);
     ShipState state = view.ship(slot);
     List<String> lines = new ArrayList<>();
-    lines.add("Spelare " + (players.get(slot) + 1) + (bots.get(slot) ? " (bot)" : ""));
+    int player = players.get(slot) + 1;
+    lines.add(
+        bots.get(slot)
+            ? texts.format("hud.playerBot", player)
+            : texts.format("player.name", player));
     if (status.destroyed()) {
       lines.add(
           status.lives() > 0
-              ? String.format(Locale.ROOT, "Tillbaka om %.1f s", status.respawnIn())
-              : "Ute");
+              ? texts.format("hud.respawn", Texts.number(status.respawnIn(), 1))
+              : texts.get("hud.out"));
     } else {
       lines.add(
-          String.format(Locale.ROOT, "Skrov %.0f   Sköld %.0f", status.hull(), status.shield()));
+          texts.format(
+              "hud.hullShield", Texts.number(status.hull(), 0), Texts.number(status.shield(), 0)));
       lines.add(
-          String.format(Locale.ROOT, "Energi %.0f   Bränsle %.0f", status.energy(), status.fuel()));
-      lines.add(String.format(Locale.ROOT, "Fart %.0f   %s", state.speed(), weaponLine));
+          texts.format(
+              "hud.energyFuel", Texts.number(status.energy(), 0), Texts.number(status.fuel(), 0)));
+      lines.add(texts.format("hud.speedWeapon", Texts.number(state.speed(), 0), weaponLine));
     }
     RaceStatus race = view.race(slot);
     if (race.gates() > 0) {
       // In a race: the next gate and the time, or the time at the finish (FX_R09.05).
       lines.add(
           race.finished()
-              ? String.format(Locale.ROOT, "I mål på %.1f s", race.seconds())
-              : String.format(
-                  Locale.ROOT,
-                  "Port %d av %d   Tid %.1f s",
-                  race.nextGate(),
-                  race.gates(),
-                  race.seconds()));
+              ? texts.format("hud.finished", Texts.number(race.seconds(), 1))
+              : texts.format(
+                  "hud.gate", race.nextGate(), race.gates(), Texts.number(race.seconds(), 1)));
     } else {
-      lines.add("Liv " + status.lives() + "   Mål: sista skepp kvar");
+      lines.add(texts.format("hud.lives", status.lives()));
     }
     if (!status.destroyed() && outside(view, state)) {
       // Beyond a soft edge the pull brings the ship back; the player is told why (FX_R07.05).
-      lines.add("Utanför banan – vänd tillbaka");
+      lines.add(texts.get("hud.outside"));
     }
     if (status.invulnerable() > 0 && !status.destroyed()) {
-      lines.add(String.format(Locale.ROOT, "Skyddad %.1f s", status.invulnerable()));
+      lines.add(texts.format("hud.protected", Texts.number(status.invulnerable(), 1)));
     }
     return new HudBlock(PlayerLook.COLOURS.get(players.get(slot)), lines, corner);
   }

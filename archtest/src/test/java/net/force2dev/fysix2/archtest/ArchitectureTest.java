@@ -388,4 +388,84 @@ class ArchitectureTest {
   void internalPackageRuleCatchesThePlantedViolation() {
     assertReportsEach(ArchitectureRules.internalsStayInside(PLANTED + ".sim", PLANTED), "Intruder");
   }
+
+  /** The modules that make the interface: the game's logic, its drawing and its window. */
+  private static final List<String> INTERFACE_MODULES =
+      List.of("client-core", "client-gdx", "desktop");
+
+  private static java.util.Map<String, String> texts(String language) {
+    Path file = Path.of("../assets/text/" + language + ".json");
+    try (var in = java.nio.file.Files.newInputStream(file)) {
+      return net.force2dev.fysix2.format.api.Formats.readTexts(in, file.toString()).texts();
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+  }
+
+  /** The words that mark a literal as Swedish: the Swedish texts' words that the English lack. */
+  private static java.util.Set<String> swedishWords() {
+    java.util.Set<String> words = SwedishLiterals.words(texts("sv").values());
+    words.removeAll(SwedishLiterals.words(texts("en").values()));
+    return words;
+  }
+
+  private static List<String> swedishLiterals(List<SwedishLiterals.Exemption> exempt) {
+    List<String> found = new ArrayList<>();
+    for (String module : INTERFACE_MODULES) {
+      found.addAll(
+          SwedishLiterals.found(Path.of("..", module, "src/main/java"), swedishWords(), exempt));
+    }
+    return found;
+  }
+
+  @Test
+  @Krav("FX_R16.09")
+  void noInterfaceTextIsWrittenInSwedishInTheCodeButOnlyInTheTextFiles() {
+    assertTrue(swedishWords().containsAll(List.of("spela", "avsluta", "tillbaka", "liv")));
+    assertEquals(
+        List.of(),
+        swedishLiterals(SwedishLiterals.EXEMPT),
+        "Swedish words in the code; they belong in assets/text/sv.json, with their English in"
+            + " en.json");
+    // Every literal let stand is still there, so that the list says what the code holds.
+    List<String> all = swedishLiterals(List.of());
+    for (SwedishLiterals.Exemption exemption : SwedishLiterals.EXEMPT) {
+      assertTrue(
+          all.stream()
+              .anyMatch(
+                  f ->
+                      f.startsWith(exemption.file() + ":")
+                          && f.endsWith(": \"" + exemption.literal() + "\"")),
+          "no longer in the code: " + exemption);
+    }
+  }
+
+  @Test
+  @Krav("FX_R16.09")
+  void theRuleOnSwedishLiteralsFindsThePlantedWordsAndNothingElse() {
+    Path planted = Path.of("src/test/java/net/force2dev/fysix2/archtest/planted/text");
+    assertEquals(
+        List.of(
+            "Words.java:" + plantedLine("return \"Avsluta\";") + ": \"Avsluta\"",
+            "Words.java:" + plantedLine("return \"Sköld \"") + ": \"Sköld \"",
+            "Words.java:" + plantedLine("return \"W/S väljer") + ": \"W/S väljer, A/D ändrar\""),
+        SwedishLiterals.found(planted, swedishWords(), List.of()));
+  }
+
+  /** The line of the planted words that holds a piece of code. */
+  private static int plantedLine(String code) {
+    try {
+      List<String> lines =
+          java.nio.file.Files.readAllLines(
+              Path.of("src/test/java/net/force2dev/fysix2/archtest/planted/text/Words.java"));
+      for (int i = 0; i < lines.size(); i++) {
+        if (lines.get(i).contains(code)) {
+          return i + 1;
+        }
+      }
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+    throw new AssertionError("the planted words are gone: " + code);
+  }
 }

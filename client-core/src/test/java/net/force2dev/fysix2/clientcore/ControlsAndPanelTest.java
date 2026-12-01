@@ -21,6 +21,10 @@ import org.junit.jupiter.api.Test;
 
 class ControlsAndPanelTest {
 
+  /** The lab's screen in the game's first language. */
+  private static final net.force2dev.fysix2.clientcore.internal.Texts SWEDISH =
+      ClientFixtures.texts("sv");
+
   @Test
   @Krav("FX_R02.14")
   void aOneOffControlActsOncePerPressHoweverLongItIsHeld() {
@@ -99,7 +103,8 @@ class ControlsAndPanelTest {
   void theReadoutShowsFrameRateStepTimeAndObjectCounts() {
     Simulation sim = ClientFixtures.simulation();
     List<String> lines =
-        LabHud.status(sim.view(), new Particles(10, 1), new LabHud.Timing(59.6, 0.0123, 1.5));
+        LabHud.status(
+            sim.view(), new Particles(10, 1), new LabHud.Timing(59.6, 0.0123, 1.5), SWEDISH);
     String all = String.join("\n", lines);
     assertTrue(all.contains(" 60 bilder/s"), all);
     assertTrue(all.contains("steg 0.012 ms"), all);
@@ -109,7 +114,7 @@ class ControlsAndPanelTest {
     TuningPanel tuningPanel = new TuningPanel(ClientFixtures.tuning());
     // The panel shows a window of rows: a line for what is above, 24 values, a line for what is
     // below.
-    List<String> names = LabHud.panel(tuningPanel);
+    List<String> names = LabHud.panel(tuningPanel, SWEDISH);
     List<String> values = LabHud.panelValues(tuningPanel);
     assertEquals(LabHud.PANEL_ROWS + 2, names.size());
     assertEquals(names.size(), values.size());
@@ -126,7 +131,7 @@ class ControlsAndPanelTest {
     for (int i = 0; i < last; i++) {
       tuningPanel.down();
     }
-    names = LabHud.panel(tuningPanel);
+    names = LabHud.panel(tuningPanel, SWEDISH);
     assertEquals(LabHud.PANEL_ROWS + 2, names.size());
     assertEquals(
         "> " + tuningPanel.name(last),
@@ -146,7 +151,8 @@ class ControlsAndPanelTest {
   void theMeasurementsCanBeWrittenToTheLogAsOneLine() {
     Simulation sim = ClientFixtures.simulation();
     ClientFixtures.Kept log = new ClientFixtures.Kept();
-    LabHud.log(log, sim.view(), new Particles(10, 1), new LabHud.Timing(59.6, 0.0123, 1.5));
+    LabHud.log(
+        log, sim.view(), new Particles(10, 1), new LabHud.Timing(59.6, 0.0123, 1.5), SWEDISH);
     assertEquals(
         List.of(
             "INFO 60 bilder/s   steg 0.012 ms   ritning 1.50 ms"

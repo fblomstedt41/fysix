@@ -1,9 +1,11 @@
 package net.force2dev.fysix2.clientcore.api;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import net.force2dev.fysix2.clientcore.internal.GameData;
 import net.force2dev.fysix2.clientcore.internal.GameFlow;
+import net.force2dev.fysix2.clientcore.internal.Texts;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.Replay;
@@ -51,15 +53,18 @@ public final class GameSession {
    * @return the game
    */
   public static GameSession open(LabSession.Assets assets, Environment environment) {
+    Map<String, Texts> languages = null;
     GameData data = null;
     String failure = "";
     try {
+      // The texts first, so that a broken game file is named in the player's language.
+      languages = Texts.read(assets::read);
       data = GameData.read(assets::read);
     } catch (FormatException | IllegalArgumentException e) {
       environment.logger().log(System.Logger.Level.ERROR, "Spelet kan inte startas", e);
       failure = e.getMessage();
     }
-    return new GameSession(new GameFlow(data, failure, environment));
+    return new GameSession(new GameFlow(data, languages, failure, environment));
   }
 
   /**

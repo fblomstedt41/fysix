@@ -24,8 +24,8 @@ final class SettingsStore {
   /** The settings the game starts with. */
   final SettingsDef first;
 
-  /** What happened to a broken file, for the player; empty when nothing did. */
-  final String notice;
+  /** The name a broken file was set aside under; null when nothing was. */
+  private final String setAside;
 
   /**
    * Reads the player's settings.
@@ -37,22 +37,33 @@ final class SettingsStore {
   SettingsStore(HomeFiles files, SettingsDef shipped, System.Logger logger) {
     this.files = files;
     SettingsDef read = null;
-    String said = "";
+    String aside = null;
     byte[] content = files.read(FILE);
     if (content != null) {
       try {
         read = Formats.readSettings(new ByteArrayInputStream(content), FILE);
       } catch (FormatException e) {
-        String aside = files.setAside(FILE);
-        said =
+        aside = files.setAside(FILE);
+        logger.log(
+            System.Logger.Level.WARNING,
             "Inställningarna gick inte att läsa och är sparade som "
                 + aside
-                + "; spelet börjar med förvalen.";
-        logger.log(System.Logger.Level.WARNING, said, e);
+                + "; spelet börjar med förvalen.",
+            e);
       }
     }
     first = read != null ? read : shipped != null ? shipped : windowOnly();
-    notice = said;
+    setAside = aside;
+  }
+
+  /**
+   * What happened to a broken file, for the player, in the language in force (FX_R19.10).
+   *
+   * @param texts the interface's texts
+   * @return the notice; empty when nothing happened
+   */
+  String notice(Texts texts) {
+    return setAside == null ? "" : texts.format("notice.settings", setAside);
   }
 
   /** Keeps the settings for the next start. */
@@ -86,7 +97,7 @@ final class SettingsStore {
         false,
         1,
         false,
-        "sv",
+        Texts.DEFAULT,
         1);
   }
 }

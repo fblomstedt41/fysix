@@ -14,16 +14,17 @@ public final class DuelSetup {
   /** Who plays a slot. */
   public enum Seat {
     /** A person at the keyboard or a gamepad. */
-    PERSON("människa"),
+    PERSON("setup.person"),
     /** The simple bot (FX_R12.13). */
-    BOT("bot"),
+    BOT("setup.bot"),
     /** No one. */
-    NONE("ingen");
+    NONE("setup.nobody");
 
-    final String label;
+    /** The key of the seat's name in the interface's texts. */
+    final String key;
 
-    Seat(String label) {
-      this.label = label;
+    Seat(String key) {
+      this.key = key;
     }
   }
 
@@ -109,35 +110,45 @@ public final class DuelSetup {
     return SEATS.get(Math.floorMod(SEATS.indexOf(seat) + direction, SEATS.size()));
   }
 
+  /** How far the rows of a player's lives and ship stand in under the player's row. */
+  private static final String INDENT = "   ";
+
   /**
-   * The rows of the menu; the last starts the duel.
+   * The rows of the menu, in the language in force; the last starts the duel.
    *
+   * @param texts the interface's texts
    * @return the rows
    */
-  public List<MenuRow> rows() {
+  public List<MenuRow> rows(Texts texts) {
     List<MenuRow> rows = new ArrayList<>();
-    rows.add(new MenuRow("Läge", mode == 0 ? "Duell" : "Lopp", !levelNames.get(1).isEmpty()));
-    rows.add(new MenuRow("Bana", levelNames.get(mode).get(level), true));
-    rows.add(new MenuRow("Regler", ruleNames.get(rules), true));
-    rows.add(
-        new MenuRow("Serie", winsNeeded() == 1 ? "en match" : "först till " + winsNeeded(), true));
-    for (int i = 0; i < seats.length; i++) {
-      rows.add(new MenuRow("Spelare " + (i + 1), seats[i].label, true));
-      boolean plays = seats[i] != Seat.NONE;
-      rows.add(new MenuRow("   liv", plays ? Integer.toString(lives[i]) : "", plays));
-      rows.add(
-          new MenuRow(
-              "   skepp och utrustning",
-              plays
-                  ? "jagare, " + (abilities[i] == Ability.AFTERBURNER ? "efterbrännare" : "broms")
-                  : "",
-              plays));
-    }
     rows.add(
         new MenuRow(
-            "Starta",
-            ready() ? "" : mode == 0 ? "minst två spelare" : "minst en spelare",
-            ready()));
+            texts.get("setup.mode"),
+            mode == 0 ? texts.get("setup.duel") : texts.get("setup.race"),
+            !levelNames.get(1).isEmpty()));
+    rows.add(new MenuRow(texts.get("setup.level"), levelNames.get(mode).get(level), true));
+    rows.add(new MenuRow(texts.get("setup.rules"), ruleNames.get(rules), true));
+    rows.add(
+        new MenuRow(
+            texts.get("setup.series"),
+            winsNeeded() == 1
+                ? texts.get("setup.oneMatch")
+                : texts.format("setup.firstTo", winsNeeded()),
+            true));
+    for (int i = 0; i < seats.length; i++) {
+      rows.add(new MenuRow(texts.format("player.name", i + 1), texts.get(seats[i].key), true));
+      boolean plays = seats[i] != Seat.NONE;
+      rows.add(
+          new MenuRow(
+              INDENT + texts.get("setup.lives"), plays ? Integer.toString(lives[i]) : "", plays));
+      String ship =
+          abilities[i] == Ability.AFTERBURNER
+              ? texts.get("setup.afterburner")
+              : texts.get("setup.brake");
+      rows.add(new MenuRow(INDENT + texts.get("setup.ship"), plays ? ship : "", plays));
+    }
+    String missing = mode == 0 ? texts.get("setup.needTwo") : texts.get("setup.needOne");
+    rows.add(new MenuRow(texts.get("setup.start"), ready() ? "" : missing, ready()));
     return rows;
   }
 

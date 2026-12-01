@@ -240,6 +240,11 @@ public final class RenderProbe extends ApplicationAdapter {
 
   @SuppressWarnings("ReturnsNullCollection") // LabSession.Assets: null means no such file.
   private static byte[] frozen(String set, String path) {
+    if (path.startsWith("text/")) {
+      // The words on the screen are the shipped ones: the frozen sets hold what flies, not what
+      // the interface says (FX_R16.09).
+      return asset(path);
+    }
     try (InputStream in = RenderProbe.class.getResourceAsStream("/" + set + "/" + path)) {
       return in == null ? null : in.readAllBytes();
     } catch (IOException e) {
@@ -256,7 +261,8 @@ public final class RenderProbe extends ApplicationAdapter {
             "probe",
             () -> nanos[0] += 20_000,
             System.getLogger(RenderProbe.class.getName()),
-            flight -> {}));
+            flight -> {},
+            "sv"));
   }
 
   private static void frames(LabSession lab, int count) {
@@ -367,6 +373,7 @@ public final class RenderProbe extends ApplicationAdapter {
                         lab.statusLines(),
                         lab.panelNames(),
                         lab.panelValues(),
+                        lab.panelHelp(),
                         lab.help())));
       }
     } finally {

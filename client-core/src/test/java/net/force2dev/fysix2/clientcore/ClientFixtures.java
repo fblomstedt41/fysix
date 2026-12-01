@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.internal.ClientTuning;
+import net.force2dev.fysix2.clientcore.internal.Texts;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -21,6 +22,22 @@ import net.force2dev.fysix2.sim.api.TickInput;
 final class ClientFixtures {
 
   private ClientFixtures() {}
+
+  /** Reads a file of the shipped assets; null when there is none. */
+  @SuppressWarnings("ReturnsNullCollection") // null means no such file, as for the game.
+  static byte[] asset(String path) {
+    try {
+      return java.nio.file.Files.readAllBytes(
+          java.nio.file.Path.of(System.getProperty("fysix.assets")).resolve(path));
+    } catch (java.io.IOException e) {
+      return null;
+    }
+  }
+
+  /** The shipped interface texts in one language. */
+  static Texts texts(String language) {
+    return Texts.read(ClientFixtures::asset).get(language);
+  }
 
   static TuningSet tuning() {
     Map<String, Double> v = new LinkedHashMap<>();

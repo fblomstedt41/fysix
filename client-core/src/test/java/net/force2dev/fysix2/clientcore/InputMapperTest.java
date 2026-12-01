@@ -105,7 +105,12 @@ class InputMapperTest {
     InputMapper before = new InputMapper(shipped);
     assertEquals(".", before.keyFor(0, Action.FIRE));
     assertEquals("L-Shift", before.keyFor(1, Action.FIRE));
-    assertEquals("handkontroll 1", before.keyFor(2, Action.FIRE));
+    // Player 3 is on a gamepad: it has no key, and the gamepad drives the fire (the menus then
+    // name the gamepad, see GameSessionTest).
+    assertEquals("–", before.keyFor(2, Action.FIRE));
+    assertTrue(before.gamepadDrives(2, Action.FIRE));
+    assertFalse(before.gamepadDrives(2, Action.RETRO), "a gamepad has no control to turn back");
+    assertFalse(before.gamepadDrives(0, Action.FIRE), "player 1 is on the keyboard");
     Map<String, String> keys = new LinkedHashMap<>(shipped.players().get(1).keys());
     keys.put("FIRE", "Space");
     SettingsDef changed =
@@ -121,8 +126,7 @@ class InputMapperTest {
     keys.put("ABILITY", "Space");
     SettingsDef twice =
         with(shipped, 1, new SettingsDef.PlayerControlsDef("keyboard", "turn", keys));
-    assertEquals(
-        List.of("Space: spelare 2 Skjut, spelare 2 Förmåga"), InputMapper.conflicts(twice));
+    assertEquals(List.of("Space: player 2 FIRE, player 2 ABILITY"), InputMapper.conflicts(twice));
   }
 
   @Test

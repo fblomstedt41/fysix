@@ -25,7 +25,13 @@ public final class JsonCodec {
           .enable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
           .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
           .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+          // A field given twice would otherwise be read as its last value, without a word.
+          .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
           .enable(SerializationFeature.INDENT_OUTPUT);
+
+  /** The library's words for a field given twice in one object. */
+  private static final java.util.regex.Pattern DUPLICATE =
+      java.util.regex.Pattern.compile("Duplicate field '([^']*)'");
 
   private JsonCodec() {}
 
@@ -80,6 +86,10 @@ public final class JsonCodec {
     } catch (MismatchedInputException e) {
       // The library's own wording names its classes and settings; say it in the file's terms.
       String message = shortMessage(e);
+      java.util.regex.Matcher twice = DUPLICATE.matcher(message);
+      if (twice.lookingAt()) {
+        throw new FormatException(source, "the field '" + twice.group(1) + "' is given twice");
+      }
       throw new FormatException(
           source,
           fieldPath(e)

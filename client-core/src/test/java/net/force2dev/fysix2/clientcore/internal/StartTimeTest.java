@@ -48,6 +48,7 @@ class StartTimeTest {
     assertTrue(opened < 5, "the main menu after " + opened + " s");
     GameData data = GameData.read(StartTimeTest::asset);
     SettingsDef settings = data.shippedSettings;
+    Texts texts = Texts.read(StartTimeTest::asset).get(Texts.DEFAULT);
     int levels = 0;
     for (int mode = 0; mode < GameData.MODES.size(); mode++) {
       String name = GameData.MODES.get(mode);
@@ -61,7 +62,8 @@ class StartTimeTest {
         setup.mode = mode;
         setup.level = level;
         long before = System.nanoTime();
-        GameMatch match = new GameMatch(data, setup, new InputMapper(settings), settings, "test");
+        GameMatch match =
+            new GameMatch(data, setup, new InputMapper(settings), settings, "test", texts);
         match.frame(1.0 / 60);
         double loaded = (System.nanoTime() - before) / 1e9;
         assertTrue(

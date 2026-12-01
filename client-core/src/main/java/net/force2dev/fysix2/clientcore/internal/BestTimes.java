@@ -4,7 +4,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
@@ -26,23 +25,35 @@ final class BestTimes {
   private final HomeFiles files;
   private final List<RecordsDef.Entry> records = new ArrayList<>();
 
-  /** What happened to a broken file, for the player; empty when nothing did. */
-  final String notice;
+  /** The name a broken file was set aside under; null when nothing was. */
+  private final String setAside;
 
   BestTimes(HomeFiles files, System.Logger logger) {
     this.files = files;
-    String said = "";
+    String aside = null;
     byte[] content = files.read(FILE);
     if (content != null) {
       try {
         records.addAll(Formats.readRecords(new ByteArrayInputStream(content), FILE).records());
       } catch (FormatException e) {
-        String aside = files.setAside(FILE);
-        said = "Rekorden gick inte att läsa och är sparade som " + aside + ".";
-        logger.log(System.Logger.Level.WARNING, said, e);
+        aside = files.setAside(FILE);
+        logger.log(
+            System.Logger.Level.WARNING,
+            "Rekorden gick inte att läsa och är sparade som " + aside + ".",
+            e);
       }
     }
-    notice = said;
+    setAside = aside;
+  }
+
+  /**
+   * What happened to a broken file, for the player, in the language in force (FX_R19.10).
+   *
+   * @param texts the interface's texts
+   * @return the notice; empty when nothing happened
+   */
+  String notice(Texts texts) {
+    return setAside == null ? "" : texts.format("notice.records", setAside);
   }
 
   /**
@@ -72,10 +83,16 @@ final class BestTimes {
    * @param rules the rules played by
    * @param races each slot's race
    * @param bots whether a bot flew each slot
+   * @param texts the interface's texts
    * @return the lines for the results; none when the level has no best time yet
    */
   List<String> afterRace(
-      String level, String mode, RuleSet rules, List<RaceStatus> races, List<Boolean> bots) {
+      String level,
+      String mode,
+      RuleSet rules,
+      List<RaceStatus> races,
+      List<Boolean> bots,
+      Texts texts) {
     double fastest = Double.POSITIVE_INFINITY;
     for (int slot = 0; slot < races.size(); slot++) {
       if (!bots.get(slot) && races.get(slot).finished()) {
@@ -89,15 +106,20 @@ final class BestTimes {
     if (best == null) {
       return List.of();
     }
-    return List.of(
-        String.format(
-            Locale.ROOT,
-            "Bästa tid på banan med %s: %.1f s%s%s",
-            rules.name(),
-            best.seconds(),
-            best.changedRules() ? "  (Ändrade regler)" : "",
-            beaten ? "  Nytt rekord!" : ""));
+    StringBuilder line =
+        new StringBuilder(
+            texts.format("records.best", rules.name(), Texts.number(best.seconds(), 1)));
+    if (best.changedRules()) {
+      line.append(SEPARATOR).append(texts.get("records.changedRules"));
+    }
+    if (beaten) {
+      line.append(SEPARATOR).append(texts.get("records.new"));
+    }
+    return List.of(line.toString());
   }
+
+  /** What stands between the parts of the line of the best time. */
+  private static final String SEPARATOR = "  ";
 
   /**
    * Offers a time: it is kept, and the file written, when it beats the best or there is none.

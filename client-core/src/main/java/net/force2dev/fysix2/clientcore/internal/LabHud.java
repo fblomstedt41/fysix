@@ -21,37 +21,40 @@ public final class LabHud {
 
   private LabHud() {}
 
+  /** What stands between a line and the word added to its end. */
+  private static final String GAP = "   ";
+
+  private static String fixed(String format, double value) {
+    return String.format(Locale.ROOT, format, value);
+  }
+
   /**
    * The always-visible lines: what the ship is doing and how the program is doing.
    *
    * @param view the world
    * @param particles the exhaust particles
    * @param timing measurements of the program
+   * @param texts the interface's words, in the language in force (FX_R16.09)
    * @return the lines, top to bottom
    */
-  public static List<String> status(WorldView view, Particles particles, Timing timing) {
+  public static List<String> status(
+      WorldView view, Particles particles, Timing timing, Texts texts) {
     ShipState ship = view.ship(0);
     Vec2 gravity = view.gravityAt(ship.x(), ship.y());
     List<String> lines = new ArrayList<>();
     lines.add(
-        String.format(
-                Locale.ROOT,
-                "fart %6.1f e/s   gravitation %6.1f e/s²",
-                ship.speed(),
-                gravity.length())
-            + (ship.landed() ? "   LANDAT" : ""));
-    lines.add(String.format(Locale.ROOT, "läge %8.0f, %8.0f", ship.x(), ship.y()));
+        texts.format("lab.speed", fixed("%6.1f", ship.speed()), fixed("%6.1f", gravity.length()))
+            + (ship.landed() ? GAP + texts.get("lab.landed") : ""));
+    lines.add(texts.format("lab.position", fixed("%8.0f", ship.x()), fixed("%8.0f", ship.y())));
     lines.add(
-        String.format(
-            Locale.ROOT,
-            "%3.0f bilder/s   steg %.3f ms   ritning %.2f ms",
-            timing.framesPerSecond(),
-            timing.stepMillis(),
-            timing.drawMillis()));
+        texts.format(
+            "lab.timing",
+            fixed("%3.0f", timing.framesPerSecond()),
+            fixed("%.3f", timing.stepMillis()),
+            fixed("%.2f", timing.drawMillis())));
     lines.add(
-        String.format(
-            Locale.ROOT,
-            "skepp %d   fria föremål %d   kroppar %d   partiklar %d",
+        texts.format(
+            "lab.counts",
             view.shipCount(),
             view.freeBodyCount(),
             view.bodyCount(),
@@ -66,10 +69,12 @@ public final class LabHud {
    * @param view the world
    * @param particles the exhaust particles
    * @param timing measurements of the program
+   * @param texts the interface's words, in the language in force
    */
-  public static void log(System.Logger logger, WorldView view, Particles particles, Timing timing) {
-    List<String> lines = status(view, particles, timing);
-    logger.log(System.Logger.Level.INFO, lines.get(2).strip() + "   " + lines.get(3));
+  public static void log(
+      System.Logger logger, WorldView view, Particles particles, Timing timing, Texts texts) {
+    List<String> lines = status(view, particles, timing, texts);
+    logger.log(System.Logger.Level.INFO, lines.get(2).strip() + GAP + lines.get(3));
   }
 
   /** The most rows of the tuning panel shown at once; the rest scroll with the selection. */
@@ -90,17 +95,18 @@ public final class LabHud {
    * there are above and below.
    *
    * @param panel the panel
+   * @param texts the interface's words, in the language in force
    * @return one line per value shown, between a line for what is above and one for what is below
    */
-  public static List<String> panel(TuningPanel panel) {
+  public static List<String> panel(TuningPanel panel, Texts texts) {
     int first = firstShown(panel);
     int last = Math.min(panel.size(), first + PANEL_ROWS);
     List<String> lines = new ArrayList<>();
-    lines.add(first > 0 ? "   (" + first + " till ovanför)" : "");
+    lines.add(first > 0 ? GAP + texts.format("lab.above", first) : "");
     for (int i = first; i < last; i++) {
-      lines.add((i == panel.selected() ? "> " : "   ") + panel.name(i));
+      lines.add((i == panel.selected() ? "> " : GAP) + panel.name(i));
     }
-    lines.add(last < panel.size() ? "   (" + (panel.size() - last) + " till nedanför)" : "");
+    lines.add(last < panel.size() ? GAP + texts.format("lab.below", panel.size() - last) : "");
     return lines;
   }
 
@@ -120,15 +126,5 @@ public final class LabHud {
     }
     lines.add("");
     return lines;
-  }
-
-  /**
-   * The key help shown at the bottom of the screen.
-   *
-   * @return one line
-   */
-  public static String help() {
-    return "pilar: sväng, gas, ned vänder mot farten   Z/X: zoom   H: flyghjälp   1: föremål"
-        + "   2: explosion   Tab: reglage   R: börja om   F: helskärm   Esc: avsluta";
   }
 }

@@ -31,12 +31,13 @@ final class LabMode {
   private int width;
   private int height;
 
-  LabMode(TextPainter text, Consumer<LabSession.Flight> flights) {
+  LabMode(TextPainter text, Consumer<LabSession.Flight> flights, String language) {
     this.text = text;
     this.lab =
         LabSession.open(
             LabMode::read,
-            new LabSession.Environment(Version.current(), System::nanoTime, LOG, flights));
+            new LabSession.Environment(
+                Version.current(), System::nanoTime, LOG, flights, language));
   }
 
   @SuppressWarnings("ReturnsNullCollection") // LabSession.Assets: null means no such file.
@@ -114,6 +115,7 @@ final class LabMode {
           lab.statusLines(),
           lab.panelNames(),
           lab.panelValues(),
+          lab.panelHelp(),
           lab.help());
     }
   }

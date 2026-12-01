@@ -27,7 +27,8 @@ class LabModeTest {
                 return null;
               }
             },
-            new LabSession.Environment("test", System::nanoTime, System.getLogger("t"), f -> {}));
+            new LabSession.Environment(
+                "test", System::nanoTime, System.getLogger("t"), f -> {}, "sv"));
     // The clock moves 4 ms while each frame is drawn, and not otherwise.
     AtomicLong clock = new AtomicLong();
     FrameTimer timer = new FrameTimer(clock::get);

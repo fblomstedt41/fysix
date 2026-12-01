@@ -1,40 +1,28 @@
 package net.force2dev.fysix2.clientcore.api;
 
-/** What a player can do in a match, whichever key or button does it (FX_R02.05). */
+/**
+ * What a player can do in a match, whichever key or button does it (FX_R02.05). The menus name each
+ * action in the language in force, from the interface's text files (FX_R16.09).
+ */
 public enum Action {
   /** Rotate counter-clockwise. */
-  TURN_LEFT("Sväng vänster"),
+  TURN_LEFT,
   /** Rotate clockwise. */
-  TURN_RIGHT("Sväng höger"),
+  TURN_RIGHT,
   /** Run the engine. */
-  THRUST("Gas"),
+  THRUST,
   /** Turn the nose against the direction of travel while held (FX_R02.15). */
-  RETRO("Vänd mot färden"),
+  RETRO,
   /** Fire the primary weapon. */
-  FIRE("Skjut"),
+  FIRE,
   /** Use the ability: afterburner or brake. */
-  ABILITY("Förmåga"),
+  ABILITY,
   /** Fire the weapon in the second mount, such as the bomb (FX_R06.04.07). */
-  SECONDARY("Andra vapnet"),
+  SECONDARY,
   /** Zoom all the way out while held (FX_R08.11). */
-  ZOOM_FULL("Zooma ut helt"),
+  ZOOM_FULL,
   /** Zoom in while held. */
-  ZOOM_IN("Zooma in"),
+  ZOOM_IN,
   /** Zoom out while held. */
-  ZOOM_OUT("Zooma ut");
-
-  private final String label;
-
-  Action(String label) {
-    this.label = label;
-  }
-
-  /**
-   * The name shown in the menus.
-   *
-   * @return the name in Swedish
-   */
-  public String label() {
-    return label;
-  }
+  ZOOM_OUT
 }

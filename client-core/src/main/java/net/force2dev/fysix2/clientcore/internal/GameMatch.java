@@ -52,7 +52,13 @@ public final class GameMatch {
 
   private double overFor;
 
-  GameMatch(GameData data, DuelSetup setup, InputMapper input, SettingsDef settings, String build) {
+  GameMatch(
+      GameData data,
+      DuelSetup setup,
+      InputMapper input,
+      SettingsDef settings,
+      String build,
+      Texts texts) {
     this.input = input;
     int index = data.levelsFor(setup.modeName()).get(setup.level);
     level = data.levels.get(index);
@@ -96,7 +102,15 @@ public final class GameMatch {
     match.addInputListener(stats);
     picture =
         new GameView(
-            level, data.tuning, data.fighter, List.of(data.cannon), rules, settings, players, bots);
+            level,
+            data.tuning,
+            data.fighter,
+            List.of(data.cannon),
+            rules,
+            settings,
+            players,
+            bots,
+            texts);
   }
 
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */

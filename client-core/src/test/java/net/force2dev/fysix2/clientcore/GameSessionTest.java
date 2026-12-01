@@ -25,6 +25,10 @@ class GameSessionTest {
 
   private static final double FRAME = 1.0 / 60;
 
+  /** The menus in the game's first language. */
+  private static final net.force2dev.fysix2.clientcore.internal.Texts SWEDISH =
+      ClientFixtures.texts("sv");
+
   /** A game opened on the shipped files, with keys pressed as a player would press them. */
   static final class Game {
     final List<net.force2dev.fysix2.session.api.Replay> recordings = new ArrayList<>();
@@ -825,14 +829,14 @@ class GameSessionTest {
     net.force2dev.fysix2.clientcore.internal.DuelSetup setup =
         new net.force2dev.fysix2.clientcore.internal.DuelSetup(
             List.of("Bana"), List.of("Modern", "Lång"), List.of(3, 5));
-    assertEquals("3", setup.rows().get(5).value());
+    assertEquals("3", setup.rows(SWEDISH).get(5).value());
     setup.change(2, 1);
-    assertEquals("Lång", setup.rows().get(2).value());
-    assertEquals("5", setup.rows().get(5).value());
-    assertEquals("5", setup.rows().get(8).value());
+    assertEquals("Lång", setup.rows(SWEDISH).get(2).value());
+    assertEquals("5", setup.rows(SWEDISH).get(5).value());
+    assertEquals("5", setup.rows(SWEDISH).get(8).value());
     setup.change(5, -1);
-    assertEquals("4", setup.rows().get(5).value(), "player 1 with a handicap");
-    assertEquals("5", setup.rows().get(8).value());
+    assertEquals("4", setup.rows(SWEDISH).get(5).value(), "player 1 with a handicap");
+    assertEquals("5", setup.rows(SWEDISH).get(8).value());
   }
 
   @Test

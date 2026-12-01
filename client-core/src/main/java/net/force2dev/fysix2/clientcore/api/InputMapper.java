@@ -94,14 +94,15 @@ public final class InputMapper {
    * edited file. They are left out; the rest of the settings still hold.
    *
    * @param settings the settings
-   * @return one line per unknown name, naming the player
+   * @return one line per unknown name, naming the player, for the log, such as {@code "player 1:
+   *     JUMP"}
    */
   public static List<String> unknownActions(SettingsDef settings) {
     List<String> unknown = new ArrayList<>();
     for (int p = 0; p < settings.players().size(); p++) {
       for (String name : settings.players().get(p).keys().keySet()) {
         if (action(name) == null) {
-          unknown.add("spelare " + (p + 1) + ": " + name);
+          unknown.add("player " + (p + 1) + ": " + name);
         }
       }
     }
@@ -113,20 +114,15 @@ public final class InputMapper {
    * things.
    *
    * @param settings the settings
-   * @return one line per key given twice, naming the players and actions; empty when none is
+   * @return one line per key given twice, naming the players and the actions as the settings name
+   *     them, such as {@code "Space: player 2 FIRE, player 2 ABILITY"}; empty when none is
    */
   public static List<String> conflicts(SettingsDef settings) {
     Map<String, List<String>> uses = new LinkedHashMap<>();
     for (int p = 0; p < settings.players().size(); p++) {
       for (Map.Entry<String, String> entry : settings.players().get(p).keys().entrySet()) {
         uses.computeIfAbsent(entry.getValue(), k -> new ArrayList<>())
-            .add(
-                "spelare "
-                    + (p + 1)
-                    + " "
-                    + (action(entry.getKey()) == null
-                        ? entry.getKey()
-                        : action(entry.getKey()).label()));
+            .add("player " + (p + 1) + " " + entry.getKey());
       }
     }
     List<String> conflicts = new ArrayList<>();
@@ -320,17 +316,26 @@ public final class InputMapper {
    *
    * @param player 0 to 3
    * @param action the action
-   * @return the key's name, the gamepad when the player uses one and it drives the action, or "–"
-   *     when there is none
+   * @return the key's name, or "–" when there is none; a player on a gamepad has no keys, see
+   *     {@link #gamepadDrives}
    */
   public String keyFor(int player, Action action) {
-    String device = players.get(player).device();
-    if (!device.equals("keyboard")) {
-      return GAMEPAD_ACTIONS.contains(action)
-          ? "handkontroll " + device.substring("gamepad".length())
-          : "–";
+    if (!players.get(player).device().equals("keyboard")) {
+      return "–";
     }
     return keys.get(player).getOrDefault(action, "–");
+  }
+
+  /**
+   * Tells whether a player's gamepad drives an action, which the menus then show instead of a key
+   * (FX_R02.07).
+   *
+   * @param player 0 to 3
+   * @param action the action
+   * @return true when the player uses a gamepad and the gamepad has a control for the action
+   */
+  public boolean gamepadDrives(int player, Action action) {
+    return !players.get(player).device().equals("keyboard") && GAMEPAD_ACTIONS.contains(action);
   }
 
   /**

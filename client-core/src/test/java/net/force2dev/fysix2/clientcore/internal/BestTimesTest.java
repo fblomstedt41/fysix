@@ -21,6 +21,19 @@ class BestTimesTest {
   private static final String LEVEL = "levels/runt-planeten.json";
   private static final System.Logger LOG = System.getLogger("test");
 
+  /** The results in the game's first language. */
+  private static final Texts SWEDISH =
+      Texts.read(
+              path -> {
+                try {
+                  return java.nio.file.Files.readAllBytes(
+                      java.nio.file.Path.of(System.getProperty("fysix.assets")).resolve(path));
+                } catch (java.io.IOException e) {
+                  throw new java.io.UncheckedIOException(e);
+                }
+              })
+          .get("sv");
+
   private static RuleSet rules(String id, String name, List<String> standardFor) {
     return new RuleSet(
         FormatVersion.RULES,
@@ -51,7 +64,7 @@ class BestTimesTest {
   }
 
   private static List<String> race(BestTimes times, RuleSet rules, double seconds) {
-    return times.afterRace(LEVEL, "race", rules, List.of(done(seconds)), List.of(false));
+    return times.afterRace(LEVEL, "race", rules, List.of(done(seconds)), List.of(false), SWEDISH);
   }
 
   @Test
@@ -100,10 +113,12 @@ class BestTimesTest {
             "race",
             MODERN,
             List.of(done(30), new RaceStatus(3, 5, false, 90)),
-            List.of(true, false)));
+            List.of(true, false),
+            SWEDISH));
     assertTrue(home.files.isEmpty(), "nothing written");
     // The fastest of two players is the one kept.
-    times.afterRace(LEVEL, "race", MODERN, List.of(done(55), done(48)), List.of(false, false));
+    times.afterRace(
+        LEVEL, "race", MODERN, List.of(done(55), done(48)), List.of(false, false), SWEDISH);
     assertEquals(48, times.best(LEVEL, "race", "modern").seconds());
   }
 
@@ -115,11 +130,37 @@ class BestTimesTest {
     home.files.put(BestTimes.FILE, broken);
     BestTimes times = new BestTimes(home, LOG);
     assertEquals(
-        "Rekorden gick inte att läsa och är sparade som rekord.json.trasig.", times.notice);
+        "Rekorden gick inte att läsa och är sparade som rekord.json.trasig.",
+        times.notice(SWEDISH));
     assertArrayEquals(broken, home.files.get("rekord.json.trasig"), "kept for the player");
     assertNull(home.files.get(BestTimes.FILE));
     assertEquals(
         List.of("Bästa tid på banan med Modern: 50.0 s  Nytt rekord!"), race(times, MODERN, 50));
-    assertEquals("", new BestTimes(home, LOG).notice, "the new file reads");
+    assertEquals("", new BestTimes(home, LOG).notice(SWEDISH), "the new file reads");
+  }
+
+  @Test
+  @Krav("FX_R16.09")
+  void theBestTimeAndABrokenFileAreToldInTheLanguageInForce() {
+    Texts english =
+        Texts.read(
+                path -> {
+                  try {
+                    return java.nio.file.Files.readAllBytes(
+                        java.nio.file.Path.of(System.getProperty("fysix.assets")).resolve(path));
+                  } catch (java.io.IOException e) {
+                    throw new java.io.UncheckedIOException(e);
+                  }
+                })
+            .get("en");
+    MemoryHome home = new MemoryHome();
+    home.files.put(BestTimes.FILE, "{".getBytes(StandardCharsets.UTF_8));
+    BestTimes times = new BestTimes(home, LOG);
+    assertEquals(
+        "Your best times could not be read and were saved as rekord.json.trasig.",
+        times.notice(english));
+    assertEquals(
+        List.of("Best time on this level (Klassisk): 61.0 s  (modified rules)  New record!"),
+        times.afterRace(LEVEL, "race", CLASSIC, List.of(done(61)), List.of(false), english));
   }
 }

@@ -3,7 +3,6 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
@@ -20,51 +19,105 @@ public final class SettingsEditor {
   /** The rows of the settings menu that open another menu. */
   static final int CONTROLS_FIRST = 15;
 
+  /** The row of the language, after the controls of each player and the key tester. */
+  static final int LANGUAGE = CONTROLS_FIRST + InputMapper.PLAYERS + 1;
+
   private static final String[] DEVICES = {
     "keyboard", "gamepad1", "gamepad2", "gamepad3", "gamepad4"
   };
 
   private SettingsEditor() {}
 
-  private static String percent(double share) {
-    return Math.round(share * 100) + " %";
+  private static String percent(double share, Texts texts) {
+    return texts.format("value.percent", Math.round(share * 100));
   }
 
-  private static String onOff(boolean on) {
-    return on ? "på" : "av";
+  private static String onOff(boolean on, Texts texts) {
+    return on ? texts.get("value.on") : texts.get("value.off");
   }
 
-  /** The rows of the settings menu. */
-  static List<MenuRow> rows(SettingsDef s) {
+  /** The rows of the settings menu, in the language in force. */
+  static List<MenuRow> rows(SettingsDef s, Texts texts) {
     List<MenuRow> rows = new ArrayList<>();
-    rows.add(new MenuRow("Ljud: allt", percent(s.volumeAll()), true));
-    rows.add(new MenuRow("Ljud: effekter", percent(s.volumeEffects()), true));
-    rows.add(new MenuRow("Ljud: musik", percent(s.volumeMusic()), true));
-    rows.add(new MenuRow("Ljud: gränssnitt", percent(s.volumeInterface()), true));
-    rows.add(new MenuRow("Helskärm", onOff(s.fullscreen()), true));
-    rows.add(new MenuRow("Bildsynk", onOff(s.vsync()), true));
-    rows.add(new MenuRow("Förvrängning", percent(s.distortion()), true));
-    rows.add(new MenuRow("Skärmskak", percent(s.shake()), true));
-    rows.add(new MenuRow("Blixtar", percent(s.flashes()), true));
-    rows.add(new MenuRow("Partiklar", percent(s.particles()), true));
-    rows.add(new MenuRow("Banprognos", onOff(s.predictedPath()), true));
-    rows.add(new MenuRow("Automatisk zoom", onOff(s.autoZoom()), true));
-    rows.add(new MenuRow("Egen zoom", String.format(Locale.ROOT, "%.2f", s.zoom()), true));
-    rows.add(new MenuRow("Delad skärm från början", onOff(s.splitScreen()), true));
-    rows.add(new MenuRow("Textstorlek", percent(s.textScale()), true));
+    rows.add(new MenuRow(texts.get("settings.volumeAll"), percent(s.volumeAll(), texts), true));
+    rows.add(
+        new MenuRow(texts.get("settings.volumeEffects"), percent(s.volumeEffects(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.volumeMusic"), percent(s.volumeMusic(), texts), true));
+    rows.add(
+        new MenuRow(
+            texts.get("settings.volumeInterface"), percent(s.volumeInterface(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.fullscreen"), onOff(s.fullscreen(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.vsync"), onOff(s.vsync(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.distortion"), percent(s.distortion(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.shake"), percent(s.shake(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.flashes"), percent(s.flashes(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.particles"), percent(s.particles(), texts), true));
+    rows.add(
+        new MenuRow(texts.get("settings.predictedPath"), onOff(s.predictedPath(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.autoZoom"), onOff(s.autoZoom(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.zoom"), Texts.number(s.zoom(), 2), true));
+    rows.add(new MenuRow(texts.get("settings.splitScreen"), onOff(s.splitScreen(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.textSize"), percent(s.textScale(), texts), true));
     for (int p = 0; p < InputMapper.PLAYERS; p++) {
-      rows.add(new MenuRow("Styrning, spelare " + (p + 1), device(s.players().get(p)), true));
+      rows.add(
+          new MenuRow(
+              texts.format("controls.title", p + 1), device(s.players().get(p), texts), true));
     }
-    rows.add(new MenuRow("Tangenttestare", "", true));
-    rows.add(new MenuRow("Språk", "svenska", true));
-    rows.add(new MenuRow("Tillbaka", "", true));
+    rows.add(new MenuRow(texts.get("keyTest.title"), "", true));
+    rows.add(new MenuRow(texts.get("settings.language"), texts.get("language.name"), true));
+    rows.add(new MenuRow(texts.get("menu.back"), "", true));
     return rows;
   }
 
-  static String device(SettingsDef.PlayerControlsDef player) {
+  static String device(SettingsDef.PlayerControlsDef player, Texts texts) {
     return player.device().equals("keyboard")
-        ? "tangentbord"
-        : "handkontroll " + player.device().substring(7);
+        ? texts.get("device.keyboard")
+        : texts.format("device.gamepad", player.device().substring(7));
+  }
+
+  /** The key of an action's name in the menus. */
+  static String actionKey(Action action) {
+    return switch (action) {
+      case TURN_LEFT -> "action.turnLeft";
+      case TURN_RIGHT -> "action.turnRight";
+      case THRUST -> "action.thrust";
+      case RETRO -> "action.retro";
+      case FIRE -> "action.fire";
+      case ABILITY -> "action.ability";
+      case SECONDARY -> "action.secondary";
+      case ZOOM_FULL -> "action.zoomFull";
+      case ZOOM_IN -> "action.zoomIn";
+      case ZOOM_OUT -> "action.zoomOut";
+    };
+  }
+
+  /**
+   * The settings with another language for the interface (FX_R16.09).
+   *
+   * @param s the settings
+   * @param language one of {@link Texts#LANGUAGES}
+   * @return the settings with that language
+   */
+  static SettingsDef withLanguage(SettingsDef s, String language) {
+    return new SettingsDef(
+        FormatVersion.SETTINGS,
+        s.players(),
+        s.volumeAll(),
+        s.volumeEffects(),
+        s.volumeMusic(),
+        s.volumeInterface(),
+        s.fullscreen(),
+        s.vsync(),
+        s.distortion(),
+        s.shake(),
+        s.flashes(),
+        s.particles(),
+        s.predictedPath(),
+        s.autoZoom(),
+        s.zoom(),
+        s.splitScreen(),
+        language,
+        s.textScale());
   }
 
   private static double step(double value, int direction, double step, double min, double max) {
@@ -74,6 +127,12 @@ public final class SettingsEditor {
 
   /** Changes the choice on a row of the settings menu. */
   static SettingsDef change(SettingsDef s, int row, int direction) {
+    if (row == LANGUAGE) {
+      // The next language the game has; the menus change at once (FX_R16.09).
+      int at = Texts.LANGUAGES.indexOf(s.language());
+      return withLanguage(
+          s, Texts.LANGUAGES.get(Math.floorMod(at + direction, Texts.LANGUAGES.size())));
+    }
     double volumeAll = s.volumeAll();
     double volumeEffects = s.volumeEffects();
     double volumeMusic = s.volumeMusic();
@@ -134,20 +193,27 @@ public final class SettingsEditor {
    * The rows of one player's controls: device, steering, and the key in force for each action
    * (FX_R02.07).
    */
-  static List<MenuRow> controlRows(SettingsDef s, InputMapper input, int player) {
+  static List<MenuRow> controlRows(SettingsDef s, InputMapper input, int player, Texts texts) {
     SettingsDef.PlayerControlsDef controls = s.players().get(player);
     boolean keyboard = controls.device().equals("keyboard");
     List<MenuRow> rows = new ArrayList<>();
-    rows.add(new MenuRow("Enhet", device(controls), true));
+    rows.add(new MenuRow(texts.get("controls.device"), device(controls, texts), true));
     rows.add(
         new MenuRow(
-            "Styrsätt med handkontroll",
-            controls.steering().equals("point") ? "peka dit" : "sväng",
+            texts.get("controls.steering"),
+            controls.steering().equals("point")
+                ? texts.get("controls.point")
+                : texts.get("controls.turn"),
             !keyboard));
     for (Action action : Action.values()) {
-      rows.add(new MenuRow(action.label(), input.keyFor(player, action), keyboard));
+      // A gamepad is shown for what it drives, and nothing for the rest (FX_R02.07).
+      String key =
+          input.gamepadDrives(player, action)
+              ? device(controls, texts)
+              : input.keyFor(player, action);
+      rows.add(new MenuRow(texts.get(actionKey(action)), key, keyboard));
     }
-    rows.add(new MenuRow("Tillbaka", "", true));
+    rows.add(new MenuRow(texts.get("menu.back"), "", true));
     return rows;
   }
 

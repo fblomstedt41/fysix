@@ -2088,7 +2088,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R16.10
     text: "Gränssnittet ska ha färgval som fungerar vid nedsatt färgseende, möjlighet att minska blixtar, och val mellan att hålla och växla för gas och förmågor."
     prio: Bör

@@ -38,6 +38,10 @@ class GameViewTest {
 
   private static final double FRAME = 1.0 / 60;
 
+  /** The display in the game's first language. */
+  private static final net.force2dev.fysix2.clientcore.internal.Texts SWEDISH =
+      ClientFixtures.texts("sv");
+
   interface Reader<T> {
     T read(InputStream in, String source);
   }
@@ -86,7 +90,7 @@ class GameViewTest {
               read("data/weapons/bomb.json", Formats::readWeapon),
               read("data/weapons/shrapnel.json", Formats::readWeapon));
       sim = Simulations.create(new MatchSetup(map, tuning, set, weapons, pilots, 0L));
-      view = new GameView(map, tuning, fighter, weapons, set, settings, who, bots);
+      view = new GameView(map, tuning, fighter, weapons, set, settings, who, bots, SWEDISH);
       input = new InputMapper(settings);
     }
 

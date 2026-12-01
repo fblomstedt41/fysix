@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
@@ -39,14 +40,14 @@ public final class GameFlow {
   /** The actions in the order the controls menu lists them. */
   private static final List<Action> ACTIONS = List.of(Action.values());
 
-  /** Key help where rows have choices that left and right change. */
-  private static final String HELP =
-      "Upp och ned väljer rad   vänster och höger ändrar   Enter väljer   Esc tillbaka";
-
-  /** Key help where rows can only be chosen. */
-  private static final String HELP_CHOOSE = "Upp och ned väljer rad   Enter väljer";
+  /** What stands between the columns of the results and the players of a series' standing. */
+  private static final String GAP = "  ";
 
   private final GameData data;
+
+  /** The interface's words in each language the game has (FX_R16.09). */
+  private final Map<String, Texts> languages;
+
   private final String failure;
   private final GameSession.Environment environment;
   private final SettingsStore store;
@@ -79,20 +80,38 @@ public final class GameFlow {
   static final double RESULTS_LOCK_SECONDS = 1.5;
 
   /**
-   * Starts at the main menu, or at the failure when the data could not be read.
+   * Starts at the main menu, or at the failure when the data or the texts could not be read.
    *
-   * @param data the game's data, or null when it could not be read
-   * @param failure what was wrong when it could not
+   * @param gameData the game's data, or null when it could not be read
+   * @param languages the interface's texts by language, or null when they could not be read; the
+   *     failure is then told in the few words the game has of its own
+   * @param failure what was wrong when they could not
    * @param environment what the game needs from the program around it
    */
-  public GameFlow(GameData data, String failure, GameSession.Environment environment) {
-    this.data = data;
+  public GameFlow(
+      GameData gameData,
+      Map<String, Texts> languages,
+      String failure,
+      GameSession.Environment environment) {
+    this.data = languages == null ? null : gameData;
+    this.languages = languages == null ? builtIn() : languages;
     this.failure = failure;
     this.environment = environment;
     this.store =
         new SettingsStore(
             environment.home(), data == null ? null : data.shippedSettings, environment.logger());
     SettingsDef settings = store.first;
+    if (!Texts.LANGUAGES.contains(settings.language())) {
+      // A language the game does not have, as from a newer or edited file: Swedish (FX_R16.09).
+      environment
+          .logger()
+          .log(
+              System.Logger.Level.WARNING,
+              "inställningarna nämner språket '"
+                  + settings.language()
+                  + "', som spelet inte har; svenska används");
+      settings = SettingsEditor.withLanguage(settings, Texts.DEFAULT);
+    }
     this.settings =
         data == null ? settings : SettingsEditor.withMissingKeys(settings, data.shippedSettings);
     this.input = new InputMapper(this.settings);
@@ -123,6 +142,20 @@ public final class GameFlow {
                 new ClientTuning(data.tuning),
                 settings,
                 environment.logger());
+  }
+
+  /** Every language has the game's own few words, when the text files cannot be read. */
+  private static Map<String, Texts> builtIn() {
+    Map<String, Texts> all = new java.util.LinkedHashMap<>();
+    for (String language : Texts.LANGUAGES) {
+      all.put(language, Texts.builtIn());
+    }
+    return all;
+  }
+
+  /** The interface's words in the language of the settings in force (FX_R16.09). */
+  private Texts texts() {
+    return languages.get(settings.language());
   }
 
   /**
@@ -381,7 +414,7 @@ public final class GameFlow {
   }
 
   private void startMatch() {
-    match = new GameMatch(data, setup, input, settings, environment.build());
+    match = new GameMatch(data, setup, input, settings, environment.build(), texts());
     go(State.MATCH);
   }
 
@@ -395,10 +428,11 @@ public final class GameFlow {
     } else {
       SettingsDef changed = SettingsEditor.bind(settings, controlsPlayer, rebinding, key);
       if (changed == null) {
-        message = key + " används redan; välj en annan tangent.";
+        message = texts().format("rebind.taken", key);
       } else {
         applyControls(changed);
-        message = rebinding.label() + ": " + key;
+        message =
+            texts().format("rebind.done", texts().get(SettingsEditor.actionKey(rebinding)), key);
       }
     }
     state = State.CONTROLS;
@@ -406,30 +440,35 @@ public final class GameFlow {
   }
 
   private List<MenuRow> rows() {
+    Texts texts = texts();
     return switch (state) {
       case MAIN ->
           List.of(
-              new MenuRow("Spela", "", true),
-              new MenuRow("Flyglabb", "", true),
-              new MenuRow("Editor", "kommer senare", false),
-              new MenuRow("Inställningar", "", true),
-              new MenuRow("Avsluta", "", true));
-      case SETUP -> setup.rows();
+              new MenuRow(texts.get("main.play"), "", true),
+              new MenuRow(texts.get("main.lab"), "", true),
+              new MenuRow(texts.get("main.editor"), texts.get("main.later"), false),
+              new MenuRow(texts.get("main.settings"), "", true),
+              new MenuRow(texts.get("menu.quit"), "", true));
+      case SETUP -> setup.rows(texts);
       case PAUSE ->
-          List.of(new MenuRow("Fortsätt", "", true), new MenuRow("Avbryt matchen", "", true));
+          List.of(
+              new MenuRow(texts.get("pause.resume"), "", true),
+              new MenuRow(texts.get("pause.abandon"), "", true));
       case RESULTS ->
           series.winner() < 0
-              ? List.of(new MenuRow("Nästa match", "", true), new MenuRow("Till menyn", "", true))
-              : List.of(new MenuRow("Till menyn", "", true));
-      case SETTINGS -> SettingsEditor.rows(settings);
-      case CONTROLS, REBIND -> SettingsEditor.controlRows(settings, input, controlsPlayer);
-      case FAILED -> List.of(new MenuRow("Avsluta", "", true));
+              ? List.of(
+                  new MenuRow(texts.get("results.next"), "", true),
+                  new MenuRow(texts.get("results.menu"), "", true))
+              : List.of(new MenuRow(texts.get("results.menu"), "", true));
+      case SETTINGS -> SettingsEditor.rows(settings, texts);
+      case CONTROLS, REBIND -> SettingsEditor.controlRows(settings, input, controlsPlayer, texts);
+      case FAILED -> List.of(new MenuRow(texts.get("menu.quit"), "", true));
       case MATCH, KEY_TEST -> List.of();
     };
   }
 
   /**
-   * The menu to show now.
+   * The menu to show now, in the language in force (FX_R16.09).
    *
    * @return the menu, or null while a match is played
    */
@@ -437,47 +476,59 @@ public final class GameFlow {
     if (state == State.MATCH) {
       return null;
     }
+    Texts texts = texts();
     List<MenuRow> rows = rows();
     int selected = rows.isEmpty() ? -1 : list.selected(rows);
     return switch (state) {
-      case MAIN -> new MenuScreen("Fysix 2", rows, selected, notices(), HELP_CHOOSE);
-      case SETUP -> new MenuScreen("Duell", rows, selected, List.of(message), HELP);
+      case MAIN ->
+          new MenuScreen(
+              texts.get("main.title"), rows, selected, notices(texts), texts.get("help.choose"));
+      case SETUP ->
+          new MenuScreen(
+              texts.get("setup.title"), rows, selected, List.of(message), texts.get("help.change"));
       case PAUSE ->
-          new MenuScreen("Paus", rows, selected, List.of(), HELP_CHOOSE + "   Esc fortsätter");
-      case RESULTS -> new MenuScreen(resultTitle(), rows, selected, resultLines(), HELP_CHOOSE);
-      case SETTINGS -> new MenuScreen("Inställningar", rows, selected, List.of(), HELP);
+          new MenuScreen(
+              texts.get("pause.title"), rows, selected, List.of(), texts.get("help.pause"));
+      case RESULTS ->
+          new MenuScreen(
+              resultTitle(texts), rows, selected, resultLines(texts), texts.get("help.choose"));
+      case SETTINGS ->
+          new MenuScreen(
+              texts.get("settings.title"), rows, selected, List.of(), texts.get("help.change"));
       case CONTROLS ->
           new MenuScreen(
-              "Styrning, spelare " + (controlsPlayer + 1),
+              texts.format("controls.title", controlsPlayer + 1),
               rows,
               selected,
               List.of(message),
-              "Enter väljer en ny tangent   Esc tillbaka");
+              texts.get("help.controls"));
       case REBIND ->
           new MenuScreen(
-              "Styrning, spelare " + (controlsPlayer + 1),
+              texts.format("controls.title", controlsPlayer + 1),
               rows,
               selected,
-              List.of("Tryck den nya tangenten för " + rebinding.label() + ".  Esc avbryter."),
+              List.of(
+                  texts.format("rebind.prompt", texts.get(SettingsEditor.actionKey(rebinding)))),
               "");
       case KEY_TEST ->
           new MenuScreen(
-              "Tangenttestare",
-              rows,
-              -1,
-              keyTestLines(),
-              "Håll de tangenter ni vill använda samtidigt   Esc tillbaka");
+              texts.get("keyTest.title"), rows, -1, keyTestLines(texts), texts.get("help.keyTest"));
       case FAILED ->
           new MenuScreen(
-              "Spelet kan inte startas", rows, selected, List.of(failure), "Enter avslutar");
+              texts.get("failed.title"),
+              rows,
+              selected,
+              List.of(failure),
+              texts.get("help.failed"));
       case MATCH -> null;
     };
   }
 
   /** What happened to the player's broken files, for the main menu (FX_R19.10). */
-  private List<String> notices() {
+  private List<String> notices(Texts texts) {
     List<String> lines = new ArrayList<>();
-    for (String notice : List.of(store.notice, bestTimes == null ? "" : bestTimes.notice)) {
+    for (String notice :
+        List.of(store.notice(texts), bestTimes == null ? "" : bestTimes.notice(texts))) {
       if (!notice.isEmpty()) {
         lines.add(notice);
       }
@@ -485,33 +536,34 @@ public final class GameFlow {
     return lines;
   }
 
-  private List<String> keyTestLines() {
+  private List<String> keyTestLines(Texts texts) {
     List<String> held = input.heldKeys();
     List<String> lines = new ArrayList<>();
-    lines.add("Nere just nu (" + held.size() + "): " + String.join("  ", held));
-    lines.add("Saknas en tangent ni håller, klarar tangentbordet inte just den kombinationen.");
+    lines.add(texts.format("keyTest.held", held.size(), String.join(GAP, held)));
+    lines.add(texts.get("keyTest.missing"));
     return lines;
   }
 
-  private String resultTitle() {
+  private String resultTitle(Texts texts) {
     int winner = match.view().match().winner();
     if (match.view().race(0).gates() > 0) {
       // A race: who was fastest, and in what time (FX_R09.05).
       if (winner < 0) {
-        return "Ingen kom i mål";
+        return texts.get("results.noFinish");
       }
       int slot = match.players.indexOf(match.players.get(winner));
-      return String.format(
-          java.util.Locale.ROOT,
-          "Spelare %d vann loppet på %.1f s",
+      return texts.format(
+          "results.raceWon",
           match.players.get(winner) + 1,
-          match.view().race(slot).seconds());
+          Texts.number(match.view().race(slot).seconds(), 1));
     }
-    String head = winner < 0 ? "Oavgjort" : "Spelare " + (match.players.get(winner) + 1) + " vann";
-    if (series.winsNeeded() > 1) {
-      head += series.winner() >= 0 ? " serien" : "";
+    if (winner < 0) {
+      return texts.get("results.draw");
     }
-    return head;
+    int player = match.players.get(winner) + 1;
+    return series.winsNeeded() > 1 && series.winner() >= 0
+        ? texts.format("results.wonSeries", player)
+        : texts.format("results.won", player);
   }
 
   /** Offers a race's times to the best times, and keeps what the results say of them. */
@@ -525,41 +577,46 @@ public final class GameFlow {
       races.add(match.view().race(slot));
     }
     recordLines.addAll(
-        bestTimes.afterRace(match.levelPath, match.mode, match.rules, races, match.bots));
+        bestTimes.afterRace(match.levelPath, match.mode, match.rules, races, match.bots, texts()));
   }
 
-  private List<String> resultLines() {
+  /**
+   * The results table: a header of the columns, then a row per player. The numbers stand in columns
+   * of fixed widths; each language's header is written to stand over them.
+   */
+  private List<String> resultLines(Texts texts) {
     List<String> lines = new ArrayList<>(recordLines);
-    lines.add(
-        "              skott  träffar  nedskjutna  förluster  krascher  flygtid  bränsle"
-            + "  toppfart  slungor");
+    lines.add(texts.get("results.header"));
+    String bot = " " + texts.get("results.bot");
+    String person = " ".repeat(bot.length());
     List<PlayerStats> stats = match.stats.players();
     for (int slot = 0; slot < stats.size(); slot++) {
       PlayerStats s = stats.get(slot);
       lines.add(
-          String.format(
-              Locale.ROOT,
-              "Spelare %d%s %6d %8d %11d %10d %9d %7.0f s %8.0f %9.0f %8d",
-              match.players.get(slot) + 1,
-              match.bots.get(slot) ? " bot" : "    ",
-              s.shotsFired(),
-              s.hits(),
-              s.kills(),
-              s.losses(),
-              s.ownCrashes(),
-              s.flightSeconds(),
-              s.fuelUsed(),
-              s.topSpeed(),
-              s.slings()));
+          texts.format("player.name", match.players.get(slot) + 1)
+              + (match.bots.get(slot) ? bot : person)
+              + String.format(
+                  Locale.ROOT,
+                  " %6d %8d %11d %10d %9d %7.0f s %8.0f %9.0f %8d",
+                  s.shotsFired(),
+                  s.hits(),
+                  s.kills(),
+                  s.losses(),
+                  s.ownCrashes(),
+                  s.flightSeconds(),
+                  s.fuelUsed(),
+                  s.topSpeed(),
+                  s.slings()));
     }
     if (series.winsNeeded() > 1) {
-      StringBuilder standing = new StringBuilder("Serien, först till " + series.winsNeeded() + ":");
+      StringBuilder standing =
+          new StringBuilder(texts.format("results.series", series.winsNeeded()));
       for (int slot = 0; slot < stats.size(); slot++) {
         standing
-            .append("  spelare ")
-            .append(match.players.get(slot) + 1)
-            .append(' ')
-            .append(series.wins(slot));
+            .append(GAP)
+            .append(
+                texts.format(
+                    "results.seriesPlayer", match.players.get(slot) + 1, series.wins(slot)));
       }
       lines.add("");
       lines.add(standing.toString());

@@ -78,7 +78,8 @@ class LabSessionTest {
     Rig(LabSession.Assets assets) {
       lab =
           LabSession.open(
-              assets, new LabSession.Environment("test-build", this::clock, log, flights::add));
+              assets,
+              new LabSession.Environment("test-build", this::clock, log, flights::add, "sv"));
     }
 
     private long clock() {
@@ -625,7 +626,8 @@ class LabSessionTest {
     FlightFiles files = new FlightFiles(directory.resolve("flygningar"), () -> "20261128", log);
     LabSession lab =
         LabSession.open(
-            new Files2(), new LabSession.Environment("test-build", () -> 0L, log, files::save));
+            new Files2(),
+            new LabSession.Environment("test-build", () -> 0L, log, files::save, "sv"));
     lab.controls().set(Control.THRUST, true);
     for (int i = 0; i < 120; i++) {
       lab.frame(FRAME);
@@ -656,7 +658,8 @@ class LabSessionTest {
     FlightFiles files = new FlightFiles(blocked, () -> "x", log);
     LabSession lab =
         LabSession.open(
-            new Files2(), new LabSession.Environment("test-build", () -> 0L, log, files::save));
+            new Files2(),
+            new LabSession.Environment("test-build", () -> 0L, log, files::save, "sv"));
     lab.frame(FRAME);
     lab.close();
     assertEquals(1, log.count("WARNING Flygningen kunde inte sparas i "));
