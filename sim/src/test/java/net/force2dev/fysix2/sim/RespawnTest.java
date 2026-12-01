@@ -130,8 +130,9 @@ class RespawnTest {
             .get(0);
     // The third ship stands on the next start point; the one after that is free.
     assertEquals(3, next.spawn(), "the next free start point");
-    // Now every start point is taken: the shooter and the third ship on their own, stones on the
-    // other two. The target comes back at its own and the stone there is pushed aside.
+    // Now every start point is taken: the third ship on its own, stones on the other three. The
+    // shooter's gun has pushed it back off its own point, so a stone takes that too. The target
+    // comes back at its own and the stone there is pushed aside.
     Simulation full = Simulations.create(setup(range(), TestWorlds.modern(), 3, 3, 3));
     until(full, SimEvent.Destroyed.class, List.of(FIRE, IDLE, IDLE));
     full.step(
@@ -140,7 +141,8 @@ class RespawnTest {
             List.of(IDLE, IDLE, IDLE),
             List.of(
                 new Command.SpawnFreeBody(10_300, 10_000, 0, 0, 10, 50),
-                new Command.SpawnFreeBody(10_300, 14_000, 0, 0, 10, 50))),
+                new Command.SpawnFreeBody(10_300, 14_000, 0, 0, 10, 50),
+                new Command.SpawnFreeBody(10_000, 10_000, 0, 0, 10, 50))),
         e -> {});
     SimEvent.Respawned own =
         only(

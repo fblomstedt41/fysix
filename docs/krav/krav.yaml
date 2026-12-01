@@ -473,13 +473,13 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R05.04
     text: "Ett skepp som skjuter ska få en rekyl motsvarande skottets rörelsemängd."
     prio: Bör
     vag: W4
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R05.05
     text: "Varje skepp som gasar ska ha en motorstråle: en kon bakom skeppet, med räckvidd och styrka i proportion till motorkraften, som trycker undan föremål i nivå A och B."
     prio: Ska
@@ -533,7 +533,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R05.14
     text: "När antalet partiklar når taket ska de äldsta partiklarna tas bort först. Föremål i nivå A och B får aldrig tas bort av prestandaskäl."
     prio: Ska

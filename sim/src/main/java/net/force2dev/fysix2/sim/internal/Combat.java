@@ -109,6 +109,14 @@ final class Combat {
           ships.vy[i] + sin * weapon.muzzleSpeed(),
           i,
           weapon);
+      // The gun recoils by the shot's momentum relative to the ship, once the shot has left
+      // (FX_R05.04). A landed ship is
+      // held by the surface it sits on.
+      if (!ships.landed(i)) {
+        double recoil = weapon.shotMass() * weapon.muzzleSpeed() / ships.mass(i, tuning);
+        ships.vx[i] -= cos * recoil;
+        ships.vy[i] -= sin * recoil;
+      }
       ships.energy[i] -= weapon.energyCost();
       // Firing ends the protection a ship has when it comes back (FX_R02.10).
       ships.invulnerable[i] = 0;
@@ -143,6 +151,7 @@ final class Combat {
       double py = shots.y[s];
       double first = Double.POSITIVE_INFINITY;
       int target = -1;
+      int loose = -1;
       int n =
           walls.query(
               StrictMath.min(px, px + dx),
@@ -176,7 +185,10 @@ final class Combat {
         double t =
             Geometry.pathReachesCircle(
                 px - free.x[f], py - free.y[f], dx, dy, free.defs[f].radius() + radius);
-        first = StrictMath.min(first, t);
+        if (t < first) {
+          first = t;
+          loose = f;
+        }
       }
       for (int i = 0; i < ships.count; i++) {
         if (!canHit(s, i)) {
@@ -192,13 +204,20 @@ final class Combat {
         if (t < first) {
           first = t;
           target = i;
+          loose = -1;
         }
       }
       if (first <= 1) {
         double hitX = px + dx * first;
         double hitY = py + dy * first;
-        if (target >= 0) {
+        if (target >= 0 && first <= 1 && loose < 0) {
           hit(s, target, now, hitX, hitY, out);
+          push(s, target);
+        } else if (loose >= 0) {
+          // The shot's momentum relative to the object passes to it (FX_R05.03, FX_R05.13).
+          double share = weapon.shotMass() / free.defs[loose].mass();
+          free.vx[loose] += share * (shots.vx[s] - free.vx[loose]);
+          free.vy[loose] += share * (shots.vy[s] - free.vy[loose]);
         }
         shots.remove(s);
         continue;
@@ -210,6 +229,19 @@ final class Combat {
         shots.remove(s);
       }
     }
+  }
+
+  /**
+   * Passes a shot's momentum relative to the ship it hit on to that ship (FX_R05.03). A landed ship
+   * is held by the surface it sits on.
+   */
+  private void push(int s, int i) {
+    if (ships.landed(i)) {
+      return;
+    }
+    double share = shots.weapon[s].shotMass() / ships.mass(i, tuning);
+    ships.vx[i] += share * (shots.vx[s] - ships.vx[i]);
+    ships.vy[i] += share * (shots.vy[s] - ships.vy[i]);
   }
 
   /**

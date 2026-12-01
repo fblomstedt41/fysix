@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 28 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
-| W4 | 30 | 0 | 2 | 0 |
+| W4 | 30 | 1 | 5 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
@@ -192,12 +192,12 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.01.02 | Ska | planerad | – | – |
 | FX_R05.01.03 | Ska | planerad | – | – |
 | FX_R05.02 | Ska | planerad | – | – |
-| FX_R05.03 | Ska | planerad | – | – |
-| FX_R05.04 | Bör | planerad | – | – |
+| FX_R05.03 | Ska | pågår | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum` | – |
+| FX_R05.04 | Bör | klar | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost` | – |
 | FX_R05.05 | Ska | planerad | – | – |
 | FX_R05.08 | Ska | planerad | – | – |
 | FX_R05.09 | Ska | planerad | – | – |
-| FX_R05.13 | Ska | planerad | – | – |
+| FX_R05.13 | Ska | pågår | `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum` | – |
 | FX_R05.14 | Ska | planerad | – | – |
 | FX_R05.16 | Ska | planerad | – | – |
 | FX_R06.04.07 | Ska | planerad | – | – |

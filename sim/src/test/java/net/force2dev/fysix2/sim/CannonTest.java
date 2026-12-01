@@ -622,4 +622,48 @@ class CannonTest {
       assertEquals(after.velocityY() * dt, after.y() - before.y(), 1e-9, "step " + t);
     }
   }
+
+  @Test
+  @Krav({"FX_R05.03", "FX_R05.04"})
+  void aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost() {
+    // Two fighters at rest, 300 e apart, in empty space: whatever momentum there is afterwards was
+    // made by the shot.
+    Simulation sim = duel(300);
+    double shooterMass = 10 + 100 * 0.01;
+    double targetMass = shooterMass;
+    double shotMass = TestWorlds.cannon().shotMass();
+    TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE));
+    // The gun recoils by the shot's momentum relative to the ship.
+    assertEquals(-shotMass * 600 / shooterMass, sim.view().ship(0).velocityX(), 1e-9, "recoil");
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 && only(events, SimEvent.Damaged.class).isEmpty(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE)));
+    }
+    assertEquals(1, only(events, SimEvent.Damaged.class).size(), "the shot hit");
+    double push = sim.view().ship(1).velocityX();
+    assertEquals(shotMass * 600 / targetMass, push, 1e-9, "the shot's momentum, over the mass");
+    assertTrue(push >= 2, "a cannon hit moves a fighter by at least 2 e/s: " + push);
+    double momentum =
+        shooterMass * sim.view().ship(0).velocityX() + targetMass * sim.view().ship(1).velocityX();
+    assertEquals(0.0, momentum, 1e-9, "no momentum made or lost");
+  }
+
+  @Test
+  @Krav({"FX_R05.03", "FX_R05.13"})
+  void aShotMovesALooseObjectItHitsByItsMomentum() {
+    // A stone of mass 100 at rest, 300 e in front of the gun.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(10_000, 10_000, 0)
+            .spawn(60_000, 60_000, 0)
+            .free("stone", 10_300, 10_000, 0, 0, 10, 100)
+            .build();
+    Simulation sim = Simulations.create(setup(level, TestWorlds.modern(), TestWorlds.cannon()));
+    TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE));
+    for (int t = 0; t < 120 && sim.view().shotCount() > 0; t++) {
+      TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE));
+    }
+    assertEquals(0, sim.view().shotCount(), "the shot ended on the stone");
+    assertEquals(0.05 * 600 / 100, sim.view().freeBody(0).velocityX(), 1e-9);
+  }
 }
