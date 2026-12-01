@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.ai.api;
 
+import net.force2dev.fysix2.ai.internal.RacingBot;
 import net.force2dev.fysix2.ai.internal.SimpleBot;
 
 /** Creates bots. */
@@ -19,5 +20,14 @@ public final class Bots {
    */
   public static Bot simple(double muzzleSpeed) {
     return new SimpleBot(muzzleSpeed);
+  }
+
+  /**
+   * A bot that races: it flies the gates in order and does not fire (FX_R09.01.02).
+   *
+   * @return the bot
+   */
+  public static Bot racer() {
+    return new RacingBot();
   }
 }

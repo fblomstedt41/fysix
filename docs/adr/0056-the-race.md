@@ -29,3 +29,10 @@ FX_R09.01.02 asks for the race (1–4 players): through numbered gates on time, 
 - **On the screen:** the gates are drawn as lines across their direction with a chevron the way they point, the next gate of the pane's players brighter. The display shows "Port n av m   Tid t s", and at the finish "I mål på t s". The radar marks every gate and the next one larger, and an arrow at the edge points toward the next gate in white, besides the arrow toward the nearest rival (FX_R08.14: the goal is the next gate). The results say who won the race and in what time.
 - **The first race level** is `levels/runt-planeten.json`, five gates round a planet with a sling bonus.
 - **Not yet:** saving the best time per level (FX_R09.05, FX_R13.04), a bot that races, and four more race levels (FX_R09.11).
+
+## Addendum, 2026-12-01: the racing bot
+
+- **`WorldView.gates()`** (`sim.api`) gives the race's gates as the level has them, so that a bot, which sees the world only through the view, knows where the next gate is.
+- **`Bots.racer()`** (`ai.api`) is a bot that races. It aims for a point before the next gate when it is on the wrong side or far off to the side, and through the gate when it is behind it and in its funnel. It keeps up to 260 e/s toward its target, makes up for gravity, and gives gas only when turned within half a radian of where it wants to push. It does not fire.
+- **W5's proof that every race level can be finished:** `RaceBotTest` lets the racing bot fly every shipped level made for races, and it must finish within three minutes.
+- The game's menu still seats the simple duel bot; a bot seat in a race comes with the bots of W6.

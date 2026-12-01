@@ -241,7 +241,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.06 | Ska | klar | `LevelWorldTest.aWallsMaterialSetsHowMuchBouncesBackAndHowMuchItRubsOff`, `LevelWorldTest.aWallsMaterialSetsHowMuchAHardContactHurts` | – |
 | FX_R07.08 | Ska | klar | `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone` | – |
 | FX_R08.07 | Ska | pågår | `GameViewTest.theCameraComesNoCloserAndGoesNoFartherThanTheLevelSays` | – |
-| FX_R09.01.02 | Ska | pågår | `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins` | – |
+| FX_R09.01.02 | Ska | pågår | `RaceBotTest.aRacingBotFinishesEveryShippedRaceLevel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins` | – |
 | FX_R09.02 | Ska | klar | `GameSessionTest.aLevelThatIsNotForDuelsIsNotOfferedForADuel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsRefusedOnALevelThatIsNotForRaces` | – |
 | FX_R09.03 | Ska | planerad | – | – |
 | FX_R09.05 | Ska | pågår | `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.aDestroyedRacerComesBackAtItsLastGateWithAPenalty` | – |

@@ -3,6 +3,7 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -595,6 +596,11 @@ public final class World implements Simulation {
     @Override
     public RaceStatus race(int slot) {
       return World.this.race.status(slot, tick);
+    }
+
+    @Override
+    public List<GateDef> gates() {
+      return level.gates();
     }
 
     @Override

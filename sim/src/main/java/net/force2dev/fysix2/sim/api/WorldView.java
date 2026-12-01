@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.sim.api;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.WallDef;
 
 /**
@@ -71,6 +72,13 @@ public interface WorldView {
    * @return its progress; in a match that is not a race, no gates and a time of 0
    */
   RaceStatus race(int slot);
+
+  /**
+   * The race's gates, as the level gives them (FX_R07.03.10).
+   *
+   * @return the gates; empty on a level without
+   */
+  List<GateDef> gates();
 
   /**
    * The number of shots in flight.
