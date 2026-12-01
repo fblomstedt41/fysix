@@ -16,6 +16,7 @@ import net.force2dev.fysix2.editorcore.api.LevelDocument;
 import net.force2dev.fysix2.editorcore.api.LevelObject;
 import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
+import net.force2dev.fysix2.editorcore.api.Symmetry;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.testkit.Krav;
@@ -48,9 +49,14 @@ class UndoTest {
           Edit.MovePoint.class,
           Edit.RemovePoint.class);
 
-  private record Snapshot(LevelDef level, List<LevelObject> objects) {
+  /** Everything an edit can change: the level, the objects' ids, and their mirror links. */
+  private record Snapshot(LevelDef level, List<LevelObject> objects, List<List<ObjectId>> images) {
     static Snapshot of(LevelDocument document) {
-      return new Snapshot(document.level(), document.objects());
+      List<List<ObjectId>> images = new ArrayList<>();
+      for (LevelObject object : document.objects()) {
+        images.add(document.images(object.id()));
+      }
+      return new Snapshot(document.level(), document.objects(), images);
     }
   }
 
@@ -70,7 +76,13 @@ class UndoTest {
           Snapshot original = Snapshot.of(document);
           Map<Class<?>, Integer> made = new LinkedHashMap<>();
           List<Snapshot> after = new ArrayList<>();
+          boolean mirrored = false;
           while (after.size() < STEPS) {
+            if (random.nextInt(10) == 0) {
+              // The mirror is the tool's setting: objects placed while it is on are linked.
+              Symmetry[] symmetries = Symmetry.values();
+              document.setSymmetry(symmetries[random.nextInt(symmetries.length)]);
+            }
             int kind = after.size() < EDITS.size() ? after.size() : random.nextInt(EDITS.size());
             List<Edit> step = edit(document, EDITS.get(kind), random);
             document.apply(step);
@@ -78,7 +90,9 @@ class UndoTest {
               made.merge(edit.getClass(), 1, Integer::sum);
             }
             after.add(Snapshot.of(document));
+            mirrored |= after.get(after.size() - 1).images().stream().anyMatch(i -> !i.isEmpty());
           }
+          assertTrue(mirrored, "no object was linked to a mirror image");
           for (Class<? extends Edit> kind : EDITS) {
             assertTrue(made.containsKey(kind), "no " + kind.getSimpleName() + " was made");
           }

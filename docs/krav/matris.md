@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
-| W5 | 50 | 19 | 44 | 0 |
+| W5 | 50 | 19 | 45 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -255,7 +255,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.07 | Ska | pågår | `AidsTest.theFightersAccelerationIsReadFromItsShipClass`, `AidsTest.eachSourceHasItsReachAndTheCircleWhereItsPullEqualsTheFightersAcceleration`, `AidsTest.theFieldGivesThePullAtEachPointAndWhetherItBeatsTheEngine` | – |
 | FX_R11.08 | Ska | pågår | `AidsTest.theBodiesAreWhereTheirOrbitsPutThemAtAGameTime` | – |
 | FX_R11.09 | Ska | pågår | `AidsTest.aProbeBodyTakesThePathAThrownObjectTakesWithTheBodiesMoving` | – |
-| FX_R11.10 | Bör | planerad | – | – |
+| FX_R11.10 | Bör | pågår | `MirrorTest.aStartPointPlacedWithTheMirrorOnGetsItsImageFacingTheOtherWay`, `MirrorTest.inFourPartsAMovedObjectMovesItsThreeImagesAndUndoTakesThemAllBack`, `MirrorTest.anObjectOnTheMirrorLineHasNoImageOnItself`, `MirrorTest.aMoonsImagesCircleTheImagesOfItsBodyTheOtherWayRound`, `MirrorTest.aWallDrawnWithTheMirrorOnIsMirroredCornerByCorner`, `MirrorTest.aSymmetricDuelLevelIsPlayableAndSavesWithEveryImage` | – |
 | FX_R11.12 | Ska | pågår | `CheckTest.everyShippedLevelPassesTheCheck`, `CheckTest.aStartPointInAWallOrABodyIsAnError`, `CheckTest.aStartPointWhereThePullIsStrongerThanTheEngineIsAnError`, `CheckTest.anOrbitAroundABodyThatIsMissingIsAnError`, `CheckTest.aZoneWhollyInsideWallsIsAnError`, `CheckTest.aModeWithoutTheObjectsItNeedsIsAnError`, `CheckTest.whatWouldMakeTheFileUnreadableIsAnError` | – |
 | FX_R11.15 | Ska | pågår | `DocumentTest.aLevelBuiltInTheEditorIsOneFileThatAnotherDocumentOpensAsTheSameLevel` | – |
 | FX_R11.17 | Ska | planerad | – | – |

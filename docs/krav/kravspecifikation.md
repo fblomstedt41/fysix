@@ -634,7 +634,7 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.07 | Gravitationsfältet ska kunna visas ovanpå banan, med räckvidd per källa och den gräns där dragningen är lika med Fighterns acceleration. | Ska | W5 | Förslag | pågår |
 | FX_R11.08 | Fasta banor för planeter och månar ska ritas ut, och en tidsreglage ska visa var kropparna är vid en viss speltid. | Ska | W5 | Förslag | pågår |
 | FX_R11.09 | Man ska kunna släppa en provkropp med vald hastighet och se dess väntade bana, med hänsyn till kroppar som rör sig. | Ska | W5 | Förslag | pågår |
-| FX_R11.10 | Ett spegelverktyg ska kunna hålla en bana symmetrisk i två eller fyra delar, för rättvisa flerspelarbanor. | Bör | W5 | Förebild | planerad |
+| FX_R11.10 | Ett spegelverktyg ska kunna hålla en bana symmetrisk i två eller fyra delar, för rättvisa flerspelarbanor. | Bör | W5 | Förebild | pågår |
 | FX_R11.11 | Mål och händelser ska byggas i formulär med rullistor, där föremål väljs genom att klicka på dem i banan. | Ska | W7 | Önskemål | planerad |
 | FX_R11.12 | Editorn ska kontrollera banan och lista fel: startpunkt i vägg eller kropp, för stark dragning vid start, mål som pekar på föremål eller zoner som saknas, zon som ligger helt i en vägg, läge utan nödvändiga föremål. | Ska | W5 | Fysix | pågår |
 | FX_R11.13 | Ett urval ska kunna sparas som byggblock och återanvändas i andra banor. | Bör | W9 | Förslag | planerad |

@@ -7,7 +7,9 @@ import net.force2dev.fysix2.format.api.Point;
  * A change to a level. Every change a document takes is one of these, and every one can be undone
  * (FX_R11.05). An edit that cannot be carried out, because it names an object the level does not
  * have or gives a field a value of the wrong type, is refused and changes nothing. An edit that
- * makes the level unplayable, such as a body moved onto a start point, is carried out.
+ * makes the level unplayable, such as a body moved onto a start point, is carried out; the check
+ * lists what is wrong ({@link LevelCheck}). An object linked to mirror images by {@link
+ * LevelDocument#setSymmetry} carries them along in every edit that changes it.
  *
  * <p>Fields are named by their path in the level format, such as {@code "name"}, {@code
  * "uniformGravity"} or {@code "orbit.periodSeconds"}; the {@link Schema} lists them.
@@ -37,7 +39,8 @@ public sealed interface Edit {
 
   /**
    * Places a new object of a kind, as the editor's defaults have it, with its middle at a point
-   * (FX_R11.04). It gets a name of its own, and a gate the number after the highest.
+   * (FX_R11.04). It gets a name of its own, and a gate the number after the highest. With a mirror
+   * on, its images are placed too (FX_R11.10).
    *
    * @param kind the kind of object
    * @param x x of the middle
@@ -47,7 +50,7 @@ public sealed interface Edit {
 
   /**
    * Draws a new wall or zone with the given corners (FX_R11.03); its other fields are the editor's
-   * defaults.
+   * defaults. With a mirror on, its images are drawn too (FX_R11.10).
    *
    * @param kind {@link ObjectKind#WALL} or {@link ObjectKind#ZONE}
    * @param points the corners in order
@@ -129,8 +132,8 @@ public sealed interface Edit {
   }
 
   /**
-   * Removes objects (FX_R11.04). A moon whose body is removed is left pointing at a body that is
-   * missing.
+   * Removes objects (FX_R11.04), and the mirror images linked to them (FX_R11.10). A moon whose
+   * body is removed is left pointing at a body that is missing, which the check reports.
    *
    * @param targets the objects, one or more
    */

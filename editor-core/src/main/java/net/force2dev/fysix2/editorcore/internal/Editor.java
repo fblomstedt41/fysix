@@ -11,6 +11,7 @@ import net.force2dev.fysix2.editorcore.api.EditorDefaults;
 import net.force2dev.fysix2.editorcore.api.LevelObject;
 import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
+import net.force2dev.fysix2.editorcore.api.Symmetry;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -25,6 +26,7 @@ public final class Editor {
 
   private final EditorDefaults defaults;
   private long nextSerial;
+  private Symmetry symmetry = Symmetry.NONE;
 
   /**
    * Creates the editor of one document.
@@ -33,6 +35,24 @@ public final class Editor {
    */
   public Editor(EditorDefaults defaults) {
     this.defaults = defaults;
+  }
+
+  /**
+   * Sets the mirror for the objects placed from now on (FX_R11.10).
+   *
+   * @param symmetry the symmetry, {@link Symmetry#NONE} for none
+   */
+  public void symmetry(Symmetry symmetry) {
+    this.symmetry = symmetry;
+  }
+
+  /**
+   * The mirror on.
+   *
+   * @return the symmetry objects are placed with
+   */
+  public Symmetry symmetry() {
+    return symmetry;
   }
 
   /**
@@ -56,7 +76,7 @@ public final class Editor {
     for (Map.Entry<ObjectKind, Record> object : Levels.objects(level)) {
       objects.add(new LevelObject(newId(object.getKey()), object.getValue()));
     }
-    return new State(Levels.settings(level), objects);
+    return new State(Levels.settings(level), objects, List.of());
   }
 
   /**
@@ -68,36 +88,41 @@ public final class Editor {
    * @throws IllegalArgumentException when the edit cannot be carried out
    */
   public State apply(State state, Edit edit) {
-    return switch (edit) {
-      case Edit.SetLevelField set -> setLevelField(state, set);
-      case Edit.SetField set -> setField(state, set);
-      case Edit.Place place -> place(state, place);
-      case Edit.AddPolygon polygon -> addPolygon(state, polygon);
-      case Edit.Move move -> {
-        finite(move.dx(), move.dy());
-        yield transform(state, move.targets(), Affine.translation(move.dx(), move.dy()));
-      }
-      case Edit.Rotate turn -> {
-        finite(turn.centerX(), turn.centerY(), turn.radians());
-        yield transform(
-            state, turn.targets(), Affine.rotation(turn.centerX(), turn.centerY(), turn.radians()));
-      }
-      case Edit.Scale scale -> {
-        finite(scale.centerX(), scale.centerY(), scale.factor());
-        if (!(scale.factor() > 0)) {
-          throw new IllegalArgumentException("a scale must be greater than zero: " + scale);
-        }
-        yield transform(
-            state,
-            scale.targets(),
-            Affine.scaling(scale.centerX(), scale.centerY(), scale.factor()));
-      }
-      case Edit.Copy copy -> copy(state, copy);
-      case Edit.Delete delete -> delete(state, delete);
-      case Edit.AddPoint add -> corners(state, add.target(), add.index(), add.point(), 0);
-      case Edit.MovePoint move -> corners(state, move.target(), move.index(), move.point(), 1);
-      case Edit.RemovePoint remove -> corners(state, remove.target(), remove.index(), null, 2);
-    };
+    State next =
+        switch (edit) {
+          case Edit.SetLevelField set -> setLevelField(state, set);
+          case Edit.SetField set -> setField(state, set);
+          case Edit.Place place -> place(state, place);
+          case Edit.AddPolygon polygon -> addPolygon(state, polygon);
+          case Edit.Move move -> {
+            finite(move.dx(), move.dy());
+            yield transform(state, move.targets(), Affine.translation(move.dx(), move.dy()));
+          }
+          case Edit.Rotate turn -> {
+            finite(turn.centerX(), turn.centerY(), turn.radians());
+            yield transform(
+                state,
+                turn.targets(),
+                Affine.rotation(turn.centerX(), turn.centerY(), turn.radians()));
+          }
+          case Edit.Scale scale -> {
+            finite(scale.centerX(), scale.centerY(), scale.factor());
+            if (!(scale.factor() > 0)) {
+              throw new IllegalArgumentException("a scale must be greater than zero: " + scale);
+            }
+            yield transform(
+                state,
+                scale.targets(),
+                Affine.scaling(scale.centerX(), scale.centerY(), scale.factor()));
+          }
+          case Edit.Copy copy -> copy(state, copy);
+          case Edit.Delete delete -> delete(state, delete);
+          case Edit.AddPoint add -> corners(state, add.target(), add.index(), add.point(), 0);
+          case Edit.MovePoint move -> corners(state, move.target(), move.index(), move.point(), 1);
+          case Edit.RemovePoint remove -> corners(state, remove.target(), remove.index(), null, 2);
+        };
+    // A changed object's mirror images follow it; a removed one's go with it.
+    return Mirrors.follow(state, next);
   }
 
   private static State setLevelField(State state, Edit.SetLevelField set) {
@@ -111,7 +136,7 @@ public final class Editor {
             head + ": objects are placed, copied and removed, not set as a list");
       }
     }
-    return new State(RecordFields.with(state.settings(), set.path(), set.value()), state.objects());
+    return state.withSettings(RecordFields.with(state.settings(), set.path(), set.value()));
   }
 
   private static State setField(State state, Edit.SetField set) {
@@ -140,7 +165,7 @@ public final class Editor {
         }
       }
     }
-    return new State(state.settings(), objects);
+    return state.withObjects(objects);
   }
 
   private State place(State state, Edit.Place place) {
@@ -150,7 +175,7 @@ public final class Editor {
     Record placed =
         transforms(state, List.of())
             .apply(prototype, Affine.translation(place.x() - middle.x(), place.y() - middle.y()));
-    return insert(state, List.of(named(state, place.kind(), placed, List.of())));
+    return withImages(state, named(state, place.kind(), placed, List.of()));
   }
 
   private State addPolygon(State state, Edit.AddPolygon polygon) {
@@ -159,7 +184,28 @@ public final class Editor {
     }
     Record drawn =
         RecordFields.with(defaults.prototype(polygon.kind()), "points", polygon.points());
-    return insert(state, List.of(named(state, polygon.kind(), drawn, List.of())));
+    return withImages(state, named(state, polygon.kind(), drawn, List.of()));
+  }
+
+  /** Puts a new object in the level, and with a mirror on, its images too. */
+  private State withImages(State state, LevelObject made) {
+    State placed = insert(state, List.of(made));
+    LevelObject object = placed.objects().get(placed.find(made.id()));
+    return Mirrors.images(
+        placed,
+        object,
+        symmetry,
+        new Mirrors.ImageMaker() {
+          @Override
+          public LevelObject make(State in, Record def) {
+            return named(in, made.kind(), def, List.of());
+          }
+
+          @Override
+          public State insert(State in, LevelObject image) {
+            return Editor.insert(in, List.of(image));
+          }
+        });
   }
 
   private static State transform(State state, List<ObjectId> targets, Affine t) {
@@ -172,7 +218,7 @@ public final class Editor {
               ? new LevelObject(object.id(), transforms.apply(object.def(), t))
               : object);
     }
-    return new State(state.settings(), objects);
+    return state.withObjects(objects);
   }
 
   private State copy(State state, Edit.Copy copy) {
@@ -221,7 +267,7 @@ public final class Editor {
         objects.add(object);
       }
     }
-    return new State(state.settings(), objects);
+    return state.withObjects(objects);
   }
 
   /** Adds (0), moves (1) or removes (2) a corner of a wall or zone. */
@@ -248,7 +294,7 @@ public final class Editor {
     List<LevelObject> objects = new ArrayList<>(state.objects());
     objects.set(
         at, new LevelObject(object.id(), RecordFields.with(object.def(), "points", points)));
-    return new State(state.settings(), objects);
+    return state.withObjects(objects);
   }
 
   /** A new object with a new id and, when its kind is named, a name no other object has. */
@@ -294,7 +340,7 @@ public final class Editor {
       }
       objects.add(at, object);
     }
-    return new State(state.settings(), objects);
+    return state.withObjects(objects);
   }
 
   private static Transforms transforms(State state, Set<ObjectId> chosen) {

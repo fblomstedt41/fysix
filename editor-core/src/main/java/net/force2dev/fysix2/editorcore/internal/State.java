@@ -11,12 +11,45 @@ import net.force2dev.fysix2.format.api.LevelDef;
  *
  * @param settings the level's own fields, with its lists of objects empty
  * @param objects the objects in the order of the file: kind by kind, each kind in its own order
+ * @param mirrors the groups of objects that are each other's mirror images (FX_R11.10)
  */
-public record State(LevelDef settings, List<LevelObject> objects) {
+public record State(LevelDef settings, List<LevelObject> objects, List<MirrorGroup> mirrors) {
 
-  /** Copies the list. */
+  /** Copies the lists. */
   public State {
     objects = List.copyOf(objects);
+    mirrors = List.copyOf(mirrors);
+  }
+
+  /**
+   * The same state with other objects.
+   *
+   * @param changed the objects
+   * @return the new state
+   */
+  public State withObjects(List<LevelObject> changed) {
+    return new State(settings, changed, mirrors);
+  }
+
+  /**
+   * The same state with other settings.
+   *
+   * @param changed the level's own fields
+   * @return the new state
+   */
+  public State withSettings(LevelDef changed) {
+    return new State(changed, objects, mirrors);
+  }
+
+  /**
+   * The object with an id.
+   *
+   * @param id the id
+   * @return the object's record, or null when the state has no such object
+   */
+  public Record def(ObjectId id) {
+    int at = find(id);
+    return at < 0 ? null : objects.get(at).def();
   }
 
   /**

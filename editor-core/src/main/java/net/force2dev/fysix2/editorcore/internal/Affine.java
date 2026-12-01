@@ -93,6 +93,37 @@ public record Affine(double a, double b, double c, double d, double tx, double t
   }
 
   /**
+   * What undoes this.
+   *
+   * @return the transform that takes every point back
+   */
+  public Affine inverse() {
+    double det = a * d - b * c;
+    double ia = d / det;
+    double ib = -b / det;
+    double ic = -c / det;
+    double id = a / det;
+    return new Affine(ia, ib, ic, id, -(ia * tx + ib * ty), -(ic * tx + id * ty));
+  }
+
+  /**
+   * Whether this and another move every point to nearly the same place.
+   *
+   * @param other the other transform
+   * @return true when they differ by no more than rounding
+   */
+  public boolean near(Affine other) {
+    double[] mine = {a, b, c, d, tx, ty};
+    double[] theirs = {other.a, other.b, other.c, other.d, other.tx, other.ty};
+    for (int i = 0; i < mine.length; i++) {
+      if (StrictMath.abs(mine[i] - theirs[i]) > 1e-9 * (1 + StrictMath.abs(mine[i]))) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
    * Where a point goes.
    *
    * @param p the point

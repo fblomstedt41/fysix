@@ -1583,7 +1583,7 @@ krav:
     prio: Bör
     vag: W5
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R11.11
     text: "Mål och händelser ska byggas i formulär med rullistor, där föremål väljs genom att klicka på dem i banan."
     prio: Ska

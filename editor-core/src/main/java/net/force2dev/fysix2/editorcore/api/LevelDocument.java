@@ -3,9 +3,11 @@ package net.force2dev.fysix2.editorcore.api;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import net.force2dev.fysix2.editorcore.internal.Editor;
+import net.force2dev.fysix2.editorcore.internal.MirrorGroup;
 import net.force2dev.fysix2.editorcore.internal.State;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
@@ -117,6 +119,48 @@ public final class LevelDocument {
       }
     }
     throw new IllegalArgumentException(kind.listName() + " has no entry " + index);
+  }
+
+  /**
+   * The mirror (FX_R11.10). An object placed or drawn while it is on gets its mirror images, and is
+   * linked to them: when one of them is changed by any edit, the others are made its images again,
+   * and when one is removed, they all go. Each image keeps its own name, and a gate its own number.
+   * The setting is the tool's, not part of the level: it is not saved and not undone, but the links
+   * are part of the level's history and are undone with it. A copy is not linked.
+   *
+   * @param symmetry the symmetry for objects placed from now on; {@link Symmetry#NONE} for none
+   */
+  public void setSymmetry(Symmetry symmetry) {
+    if (symmetry == null) {
+      throw new IllegalArgumentException("a symmetry is needed; NONE for none");
+    }
+    editor.symmetry(symmetry);
+  }
+
+  /**
+   * The mirror on.
+   *
+   * @return the symmetry objects are placed with
+   */
+  public Symmetry symmetry() {
+    return editor.symmetry();
+  }
+
+  /**
+   * The objects linked to an object as its mirror images.
+   *
+   * @param id the object
+   * @return the others of its mirror group, in the order they were made; empty when it has none
+   */
+  public List<ObjectId> images(ObjectId id) {
+    for (MirrorGroup group : state.mirrors()) {
+      if (group.members().contains(id)) {
+        List<ObjectId> others = new ArrayList<>(group.members());
+        others.remove(id);
+        return List.copyOf(others);
+      }
+    }
+    return List.of();
   }
 
   /**
