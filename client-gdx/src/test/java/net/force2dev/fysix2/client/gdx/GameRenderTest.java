@@ -103,4 +103,16 @@ class GameRenderTest {
         count(shared, 980, 0, 1280, 110, GameRenderTest::yellow) > 300, "player 2's display");
     RenderChainTest.assertMatchesReference("game-shared.png", MAX_DIFFERING_FRACTION);
   }
+
+  @Test
+  @Krav({"FX_R07.03.10", "FX_R07.03.09", "FX_R09.05"})
+  void aRaceInTheCanalShowsTheNextGateTheCurrentAndTheRaceDisplay() {
+    RenderChainTest.assertMatchesReference("game-race.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav({"FX_R07.03.08", "FX_R07.03.09", "FX_R07.03.03", "FX_R07.06", "FX_R07.08"})
+  void padsZonesGravityPointsAndWallMaterialsAreDrawnByWhatTheyDo() {
+    RenderChainTest.assertMatchesReference("game-marks.png", MAX_DIFFERING_FRACTION);
+  }
 }
