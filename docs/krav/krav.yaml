@@ -1529,7 +1529,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R11.02
     text: "Man ska kunna skapa, öppna, spara och spara som, och ange banans namn, byggare, beskrivning, lägen och inställningar enligt FX_R07.01."
     prio: Ska

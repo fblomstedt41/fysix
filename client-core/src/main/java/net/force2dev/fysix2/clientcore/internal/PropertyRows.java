@@ -1,0 +1,246 @@
+package net.force2dev.fysix2.clientcore.internal;
+
+import java.lang.reflect.RecordComponent;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
+import net.force2dev.fysix2.clientcore.api.EditorSession;
+import net.force2dev.fysix2.editorcore.api.Schema;
+import net.force2dev.fysix2.editorcore.api.SchemaField;
+import net.force2dev.fysix2.format.api.Point;
+
+/**
+ * The rows of the editor's property panel for one record of the level format, made from the schema
+ * (FX_R11.06): every field the panel edits, with its label, help, unit and value in the language in
+ * force. A point is two rows, x and y; a nested record, such as a wall's material, is its fields; a
+ * field that may be left out, such as a body's orbit, is a row that sets it going or stops it, and
+ * its fields when it is set.
+ */
+final class PropertyRows {
+
+  /**
+   * A row as the panel shows it, with the values its choices stand for.
+   *
+   * @param shown the row
+   * @param values for a choice, the value each choice stands for; otherwise empty
+   */
+  record Row(EditorSession.PropertyRow shown, List<Object> values) {}
+
+  private final Schema schema;
+  private final Texts texts;
+
+  /** The names a field that names a body can take, besides none. */
+  private final List<String> bodies;
+
+  PropertyRows(Schema schema, Texts texts, List<String> bodies) {
+    this.schema = schema;
+    this.texts = texts;
+    this.bodies = List.copyOf(bodies);
+  }
+
+  /**
+   * The rows of a record.
+   *
+   * @param value the record
+   * @return its rows, in the order of its fields
+   */
+  List<Row> of(Record value) {
+    List<Row> rows = new ArrayList<>();
+    add(value.getClass(), value, "", rows);
+    return rows;
+  }
+
+  private void add(Class<? extends Record> type, Record value, String prefix, List<Row> rows) {
+    for (SchemaField field : schema.fields(type)) {
+      if (!field.editable()) {
+        continue;
+      }
+      String path = prefix + field.path();
+      String key = type.getSimpleName() + "." + field.path();
+      Object current = read(value, field.path());
+      Class<?> valueType = field.valueType();
+      if (valueType == Point.class) {
+        Point point = (Point) current;
+        String unit = unit(type, field.path());
+        rows.add(number(path + ".x", label(key) + " x", help(key), point.x(), unit));
+        rows.add(number(path + ".y", label(key) + " y", help(key), point.y(), unit));
+      } else if (valueType.isRecord()) {
+        if (field.optional()) {
+          rows.add(flag(path, label(key), help(key), current != null));
+        }
+        if (current != null) {
+          add(valueType.asSubclass(Record.class), (Record) current, path + ".", rows);
+        }
+      } else if (valueType == double.class || valueType == int.class) {
+        rows.add(number(path, label(key), help(key), current, unit(type, field.path())));
+      } else if (valueType == boolean.class) {
+        rows.add(flag(path, label(key), help(key), (boolean) current));
+      } else if (valueType == String.class && (!field.choices().isEmpty() || field.optional())) {
+        rows.add(choice(path, key, field, (String) current));
+      } else if (valueType == String.class) {
+        rows.add(row(path, label(key), help(key), EditorSession.Kind.TEXT, (String) current, ""));
+      } else if (valueType == List.class && field.elementType() == String.class) {
+        rows.add(choices(path, key, field, (List<?>) current));
+      } else {
+        // A list of corners, edited on the level rather than in the panel.
+        int count = current instanceof List<?> list ? list.size() : 0;
+        rows.add(
+            row(
+                path,
+                label(key),
+                help(key),
+                EditorSession.Kind.INFO,
+                texts.format("editor.corners", count),
+                ""));
+      }
+    }
+  }
+
+  private Row choice(String path, String key, SchemaField field, String current) {
+    List<String> words = new ArrayList<>();
+    List<Object> values = new ArrayList<>();
+    List<Boolean> chosen = new ArrayList<>();
+    if (field.optional()) {
+      // A field naming a body: none, or one of the level's bodies.
+      words.add(texts.get("editor.none"));
+      values.add(null);
+      chosen.add(current == null);
+      for (String body : bodies) {
+        words.add(body);
+        values.add(body);
+        chosen.add(body.equals(current));
+      }
+    } else {
+      for (String choice : field.choices()) {
+        words.add(texts.get(EditorTexts.CHOICES.get(key + "=" + choice)));
+        values.add(choice);
+        chosen.add(choice.equals(current));
+      }
+    }
+    String value = current == null ? texts.get("editor.none") : current;
+    for (int i = 0; i < values.size(); i++) {
+      if (chosen.get(i)) {
+        value = words.get(i);
+      }
+    }
+    return new Row(
+        new EditorSession.PropertyRow(
+            path, label(key), help(key), EditorSession.Kind.CHOICE, value, "", words, chosen),
+        values);
+  }
+
+  private Row choices(String path, String key, SchemaField field, List<?> current) {
+    List<String> words = new ArrayList<>();
+    List<Object> values = new ArrayList<>();
+    List<Boolean> chosen = new ArrayList<>();
+    List<String> shown = new ArrayList<>();
+    for (String choice : field.choices()) {
+      String word = texts.get(EditorTexts.CHOICES.get(key + "=" + choice));
+      words.add(word);
+      values.add(choice);
+      chosen.add(current.contains(choice));
+      if (current.contains(choice)) {
+        shown.add(word);
+      }
+    }
+    return new Row(
+        new EditorSession.PropertyRow(
+            path,
+            label(key),
+            help(key),
+            EditorSession.Kind.CHOICES,
+            String.join(", ", shown),
+            "",
+            words,
+            chosen),
+        values);
+  }
+
+  private Row number(String path, String label, String help, Object value, String unit) {
+    return row(path, label, help, EditorSession.Kind.NUMBER, format(value), unit);
+  }
+
+  private Row flag(String path, String label, String help, boolean on) {
+    return new Row(
+        new EditorSession.PropertyRow(
+            path,
+            label,
+            help,
+            EditorSession.Kind.FLAG,
+            texts.get(on ? "editor.yes" : "editor.no"),
+            "",
+            List.of(texts.get("editor.no"), texts.get("editor.yes")),
+            List.of(!on, on)),
+        List.of(false, true));
+  }
+
+  private static Row row(
+      String path, String label, String help, EditorSession.Kind kind, String value, String unit) {
+    return new Row(
+        new EditorSession.PropertyRow(path, label, help, kind, value, unit, List.of(), List.of()),
+        List.of());
+  }
+
+  private String unit(Class<? extends Record> type, String path) {
+    return EditorTexts.unit(schema.field(type, path).unit());
+  }
+
+  private String label(String key) {
+    return texts.get(EditorTexts.LABELS.get(key));
+  }
+
+  private String help(String key) {
+    return texts.get(EditorTexts.HELP.get(key));
+  }
+
+  /**
+   * A number as the panel shows it: whole numbers without decimals, others with up to four.
+   *
+   * @param value an integer or a double
+   * @return the text
+   */
+  static String format(Object value) {
+    if (value instanceof Integer whole) {
+      return Integer.toString(whole);
+    }
+    double number = (double) value;
+    if (number == Math.rint(number) && Math.abs(number) < 1e15) {
+      return Long.toString((long) number);
+    }
+    String text = String.format(Locale.ROOT, "%.4f", number);
+    return text.replaceAll("0+$", "").replaceAll("\\.$", "");
+  }
+
+  /** A number as a person types it: a sign, digits with a point or comma, and an exponent. */
+  private static final Pattern NUMBER =
+      Pattern.compile("[-+]?(\\d+([.,]\\d*)?|[.,]\\d+)([eE][-+]?\\d+)?");
+
+  /**
+   * Reads a number typed in the panel; a decimal comma is taken as a point.
+   *
+   * @param text what was typed
+   * @return the number, or null when it is none
+   */
+  static Double parse(String text) {
+    String typed = text.strip();
+    if (!NUMBER.matcher(typed).matches()) {
+      return null;
+    }
+    double value = Double.parseDouble(typed.replace(',', '.'));
+    return Double.isFinite(value) ? value : null;
+  }
+
+  private static Object read(Record record, String name) {
+    for (RecordComponent component : record.getClass().getRecordComponents()) {
+      if (component.getName().equals(name)) {
+        try {
+          return component.getAccessor().invoke(record);
+        } catch (ReflectiveOperationException e) {
+          throw new IllegalStateException("cannot read " + name, e);
+        }
+      }
+    }
+    throw new IllegalArgumentException(record.getClass().getSimpleName() + " has no " + name);
+  }
+}

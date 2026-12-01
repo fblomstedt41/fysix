@@ -1,9 +1,11 @@
 // Everything the client decides that needs no graphics card: camera, particles, what to draw,
-// controls and the developer panel. Tested without a window.
+// controls, the developer panel and the editor's window logic (docs/adr/0058). Tested without a
+// window.
 plugins { id("fysix.pure-module") }
 
 dependencies {
   api(project(":session"))
+  api(project(":editor-core"))
   testImplementation(project(":testkit"))
 }
 

@@ -14,6 +14,7 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.clientcore.api.Control;
+import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.LabSession;
@@ -114,6 +115,21 @@ class TextWalkTest {
           }
         }
       }
+    }
+
+    void editor(EditorSession editor) {
+      words(editor.title(), "the editor's title");
+      words(editor.propertiesTitle(), "the panel's heading");
+      for (EditorSession.PropertyRow row : editor.properties()) {
+        words(row.label(), "a field's label");
+        words(row.help(), "a field's help");
+        text(row.value());
+        row.choices().forEach(this::text);
+      }
+      for (EditorSession.Button button : editor.buttons()) {
+        words(button.label(), "a button");
+      }
+      text(editor.status());
     }
 
     void lab(LabSession lab) {
@@ -282,6 +298,8 @@ class TextWalkTest {
     playWatching(race, seen, 240);
     seen.menu(race.menu());
 
+    walkTheEditor(seen, language);
+
     // A game that cannot start.
     GameSessionTest.Game failed =
         game(Map.of("levels/grottan.json", new byte[0]), language, new MemoryHome());
@@ -289,6 +307,25 @@ class TextWalkTest {
 
     walkTheLab(seen);
     return seen;
+  }
+
+  /** The editor: its panel and buttons, and what it says when a change cannot be made. */
+  private static void walkTheEditor(Seen seen, String language) {
+    GameSessionTest.Game game = game(Map.of(), language, new MemoryHome());
+    game.select(seen.mark("main.editor"));
+    game.press("Enter");
+    EditorSession editor = game.session.editor();
+    seen.editor(editor);
+    editor.command(EditorSession.Command.UNDO);
+    seen.editor(editor);
+    editor.command(EditorSession.Command.REDO);
+    seen.editor(editor);
+    editor.enter("width", "wide");
+    seen.editor(editor);
+    editor.choose("modes", 1);
+    seen.editor(editor);
+    editor.command(EditorSession.Command.LEAVE);
+    seen.editor(editor);
   }
 
   private static void walkTheLab(Seen seen) {
@@ -416,7 +453,12 @@ class TextWalkTest {
               "results.draw",
               "results.noFinish",
               // A person's time that beats the saved one: BestTimesTest.
-              "records.new"));
+              "records.new",
+              // The editor's objects, which the panel shows once they can be chosen on the level:
+              // a wall's corners, an orbit around no body, and a name already taken.
+              "editor.corners",
+              "editor.none",
+              "editor.refused"));
 
   @Test
   @Krav("FX_R16.09")

@@ -92,7 +92,7 @@ val allowedModuleDependencies =
         ":sim" to (setOf(":format") to setOf(":testkit")),
         ":ai" to (setOf(":sim") to setOf(":testkit")),
         ":session" to (setOf(":sim", ":ai") to setOf(":testkit")),
-        ":client-core" to (setOf(":session") to setOf(":testkit")),
+        ":client-core" to (setOf(":session", ":editor-core") to setOf(":testkit")),
         ":editor-core" to (setOf(":format", ":sim") to setOf(":testkit")),
         ":testkit" to (setOf<String>() to setOf<String>()),
         ":kravtool" to (setOf<String>() to setOf(":testkit")),

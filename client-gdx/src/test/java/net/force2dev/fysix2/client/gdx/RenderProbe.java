@@ -9,6 +9,8 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
+import com.badlogic.gdx.graphics.glutils.HdpiMode;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,6 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.zip.Deflater;
+import net.force2dev.fysix2.client.gdx.editor.EditorScreen;
+import net.force2dev.fysix2.client.gdx.editor.EditorSkin;
 import net.force2dev.fysix2.client.gdx.render.DistortionStage;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
 import net.force2dev.fysix2.client.gdx.render.HudPainter;
@@ -34,6 +38,7 @@ import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.client.gdx.render.WorldStage;
 import net.force2dev.fysix2.clientcore.api.AudioPort;
 import net.force2dev.fysix2.clientcore.api.Control;
+import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
@@ -68,6 +73,8 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code lab-blast.png}, {@code lab-blast-flat.png}: a third of a second after an explosion,
  *       with its front and, the same moment, without
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
+ *   <li>{@code editor.png}: the level editor's window with its property panel, after the level was
+ *       given a name and a second mode (no reference image yet: the image review judges it)
  * </ul>
  */
 public final class RenderProbe extends ApplicationAdapter {
@@ -117,6 +124,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderImages();
       renderFlightLab();
       renderGame();
+      renderEditor();
       measureFullChain();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -379,6 +387,45 @@ public final class RenderProbe extends ApplicationAdapter {
     } finally {
       text.dispose();
       pipeline.dispose();
+    }
+  }
+
+  /** The editor's window, entered from the main menu, with the level given a name and a mode. */
+  private void renderEditor() {
+    GameSession game = openGame();
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    editor.enter("name", "Provbanan");
+    editor.choose("modes", 1);
+    EditorSkin.load();
+    int width = 1280;
+    int height = 720;
+    EditorScreen screen = new EditorScreen(editor, key -> false);
+    FrameBuffer target = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
+    try {
+      target.begin();
+      Gdx.gl.glViewport(0, 0, width, height);
+      Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+      // The stage's viewport and the scroll pane's clipping count in the window's points; the
+      // frame buffer has pixels, so they are taken as pixels while it is drawn.
+      HdpiUtils.setMode(HdpiMode.Pixels);
+      screen.resize(width, height);
+      screen.render(0f);
+      Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
+      target.end();
+      ByteBuffer bytes = pixels.getPixels();
+      for (int i = 3; i < bytes.limit(); i += 4) {
+        bytes.put(i, (byte) 0xFF);
+      }
+      write("editor.png", pixels);
+    } finally {
+      HdpiUtils.setMode(HdpiMode.Logical);
+      screen.dispose();
+      target.dispose();
+      EditorSkin.dispose();
     }
   }
 

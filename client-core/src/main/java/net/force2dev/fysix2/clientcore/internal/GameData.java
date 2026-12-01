@@ -7,7 +7,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.Sound;
+import net.force2dev.fysix2.editorcore.api.EditorDefaults;
+import net.force2dev.fysix2.editorcore.api.PlayData;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -74,7 +77,14 @@ public final class GameData {
   /** What each file read held, for the checksums of a recording (FX_R18.23). */
   private final Map<String, byte[]> files = new LinkedHashMap<>();
 
+  /** What a new level and a placed object start as in the editor (docs/adr/0058). */
+  final EditorDefaults editorDefaults;
+
+  /** Reads the game's files, for the levels the editor opens. */
+  final Function<String, byte[]> read;
+
   private GameData(Function<String, byte[]> read) {
+    this.read = read;
     tuning = Formats.readTuning(bytes(read, "data/tuning.json"), "data/tuning.json");
     // The client's values too, so that a wrong one is found here and not when a duel starts.
     ClientTuning.check(tuning, "data/tuning.json");
@@ -99,6 +109,13 @@ public final class GameData {
     }
     shipped = levels.size();
     shippedSettings = Formats.readSettings(bytes(read, "data/settings.json"), "data/settings.json");
+    try {
+      editorDefaults =
+          EditorDefaults.of(
+              Formats.readLevel(bytes(read, EditorDefaults.FILE), EditorDefaults.FILE));
+    } catch (IllegalArgumentException e) {
+      throw new FormatException(EditorDefaults.FILE, e.getMessage());
+    }
     for (Sound sound : Sound.values()) {
       String path = "sounds/" + sound.id() + ".json";
       sounds.put(sound, Formats.readSound(bytes(read, path), path));
@@ -181,6 +198,11 @@ public final class GameData {
    */
   public static GameData read(Function<String, byte[]> read) {
     return new GameData(read);
+  }
+
+  /** What the editor's check judges a level with: what the game plays it with, four seats. */
+  PlayData play() {
+    return new PlayData(tuning, fighter, rules, weapons(), InputMapper.PLAYERS);
   }
 
   /** The weapons every match has: the cannon, the bomb, and the shrapnel of explosions. */

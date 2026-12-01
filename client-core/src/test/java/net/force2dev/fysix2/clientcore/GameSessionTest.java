@@ -187,7 +187,7 @@ class GameSessionTest {
     assertEquals(
         List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
         main.rows().stream().map(MenuRow::label).toList());
-    assertFalse(main.rows().get(2).enabled(), "the editor comes in W5");
+    assertTrue(main.rows().get(2).enabled(), "the editor is there (FX_R11.01)");
     duelAgainstTheBot(game, "en match");
     // Player 1 keeps its hands off; the bot hunts it down, and it has one life.
     game.playUntilResults(300);

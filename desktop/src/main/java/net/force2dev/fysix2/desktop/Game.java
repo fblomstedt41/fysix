@@ -4,6 +4,7 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.GL20;
 import java.lang.System.Logger;
 import java.util.HashMap;
@@ -11,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.force2dev.fysix2.client.gdx.audio.GdxAudio;
+import net.force2dev.fysix2.client.gdx.editor.EditorScreen;
+import net.force2dev.fysix2.client.gdx.editor.EditorSkin;
 import net.force2dev.fysix2.client.gdx.input.GdxGamepads;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
 import net.force2dev.fysix2.client.gdx.render.HudPainter;
@@ -19,6 +22,7 @@ import net.force2dev.fysix2.client.gdx.render.OverlayPainter;
 import net.force2dev.fysix2.client.gdx.render.PaneDividers;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
+import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
@@ -46,6 +50,13 @@ final class Game extends ApplicationAdapter {
   private GdxAudio audio;
   private GameSession game;
   private LabMode lab;
+
+  /** The editor's window, while the player is in the editor (docs/adr/0058). */
+  private EditorScreen editor;
+
+  /** Where keys go while the menus or a match are shown. */
+  private InputProcessor gameInput;
+
   private SettingsDef applied;
   private int width;
   private int height;
@@ -66,7 +77,7 @@ final class Game extends ApplicationAdapter {
             LabMode::read,
             new GameSession.Environment(
                 LOG, audio, Version.current(), recordings, HomeDirectory.ofUser()));
-    Gdx.input.setInputProcessor(
+    gameInput =
         new InputAdapter() {
           @Override
           public boolean keyDown(int keycode) {
@@ -79,7 +90,8 @@ final class Game extends ApplicationAdapter {
             game.input().keyUp(Input.Keys.toString(keycode));
             return true;
           }
-        });
+        };
+    Gdx.input.setInputProcessor(gameInput);
     apply(game.settings());
   }
 
@@ -107,6 +119,9 @@ final class Game extends ApplicationAdapter {
     if (lab != null) {
       lab.resize(width, height);
     }
+    if (editor != null) {
+      editor.resize(width, height);
+    }
   }
 
   @Override
@@ -124,6 +139,27 @@ final class Game extends ApplicationAdapter {
     game.frame(Gdx.graphics.getDeltaTime());
     if (quitIfAsked(game::quitRequested, Gdx.app)) {
       return;
+    }
+    EditorSession editing = game.editor();
+    if (editing != null) {
+      if (editor == null) {
+        EditorSkin.load();
+        editor = new EditorScreen(editing, Gdx.input::isKeyPressed);
+        editor.resize(width, height);
+        Gdx.input.setInputProcessor(editor.input());
+      }
+      Gdx.gl.glViewport(0, 0, width, height);
+      Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+      editor.render(Gdx.graphics.getDeltaTime());
+      return;
+    }
+    if (editor != null) {
+      // Back from the editor: the menus take the keys again.
+      editor.dispose();
+      editor = null;
+      Gdx.input.setInputProcessor(gameInput);
+      game.input().clearPresses();
     }
     if (game.takeLabRequest()) {
       // The lab speaks the language of the game's settings (FX_R16.09).
@@ -187,6 +223,10 @@ final class Game extends ApplicationAdapter {
     if (lab != null) {
       lab.dispose();
     }
+    if (editor != null) {
+      editor.dispose();
+    }
+    EditorSkin.dispose();
     for (RenderPipeline pipeline : pipelines.values()) {
       pipeline.dispose();
     }

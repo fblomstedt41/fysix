@@ -23,7 +23,8 @@ import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
  * The game's states and how the keys move between them (FX_R16.04, FX_R16.05): main menu, duel
- * setup, match, pause, results, settings, a player's controls, choosing a key, the key tester.
+ * setup, match, pause, results, settings, a player's controls, choosing a key, the key tester, and
+ * the editor (FX_R11.01).
  */
 public final class GameFlow {
 
@@ -38,6 +39,7 @@ public final class GameFlow {
     CONTROLS,
     REBIND,
     KEY_TEST,
+    EDITOR,
     FAILED,
     PROFILES,
     PROFILE,
@@ -76,6 +78,9 @@ public final class GameFlow {
   private String message = "";
   private boolean quit;
   private boolean labRequest;
+
+  /** The editor, while the player is in it. */
+  private EditorModel editor;
 
   /**
    * Seconds left before the results take a key. A player still firing when the match ends must not
@@ -248,6 +253,15 @@ public final class GameFlow {
    * @param seconds the time since the previous frame
    */
   public void frame(double seconds) {
+    if (state == State.EDITOR) {
+      // The editor takes its keys and the mouse from the window; the menus' keys wait.
+      input.clearPresses();
+      if (editor.takeLeave()) {
+        editor = null;
+        go(State.MAIN);
+      }
+      return;
+    }
     if (state == State.REBIND) {
       rebind();
       return;
@@ -368,6 +382,10 @@ public final class GameFlow {
             go(State.SETUP);
           }
           case 1 -> labRequest = true;
+          case 2 -> {
+            editor = new EditorModel(data, texts());
+            go(State.EDITOR);
+          }
           case 3 -> go(State.SETTINGS);
           case 4 -> go(State.PROFILES);
           case 5 -> quit = true;
@@ -693,7 +711,7 @@ public final class GameFlow {
           List.of(
               new MenuRow(texts.get("main.play"), "", true),
               new MenuRow(texts.get("main.lab"), "", true),
-              new MenuRow(texts.get("main.editor"), texts.get("main.later"), false),
+              new MenuRow(texts.get("main.editor"), "", true),
               new MenuRow(texts.get("main.settings"), "", true),
               new MenuRow(texts.get("main.profiles"), "", true),
               new MenuRow(texts.get("menu.quit"), "", true));
@@ -727,7 +745,7 @@ public final class GameFlow {
             new MenuRow(texts.get("profile.keysFrom"), Integer.toString(keysFrom + 1), true),
             new MenuRow(texts.get("profile.delete"), "", true));
       }
-      case MATCH, KEY_TEST, NAME -> List.of();
+      case MATCH, KEY_TEST, NAME, EDITOR -> List.of();
     };
   }
 
@@ -737,7 +755,7 @@ public final class GameFlow {
    * @return the menu, or null while a match is played
    */
   public MenuScreen menu() {
-    if (state == State.MATCH) {
+    if (state == State.MATCH || state == State.EDITOR) {
       return null;
     }
     Texts texts = texts();
@@ -813,8 +831,17 @@ public final class GameFlow {
               -1,
               List.of(nameBuffer + "_", message),
               texts.get("name.help"));
-      case MATCH -> null;
+      case MATCH, EDITOR -> null;
     };
+  }
+
+  /**
+   * The editor, while the player is in it.
+   *
+   * @return the editor, or null outside it
+   */
+  public EditorModel editor() {
+    return state == State.EDITOR ? editor : null;
   }
 
   /** The longest line of a level's description in the setup menu, in characters. */

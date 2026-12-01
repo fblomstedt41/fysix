@@ -97,7 +97,7 @@ class LanguageTest {
   void theMainMenuTheSetupTheMatchAndTheResultsSpeakEnglish() {
     GameSessionTest.Game game = english();
     assertEquals("Fysix 2", game.menu().title());
-    assertEquals("coming soon", game.menu().rows().get(2).value());
+    assertEquals("Editor", game.menu().rows().get(2).label());
     assertEquals("Up/Down: choose   Enter: select", game.menu().help());
     game.press("Enter");
     assertEquals("Duel", game.menu().title());

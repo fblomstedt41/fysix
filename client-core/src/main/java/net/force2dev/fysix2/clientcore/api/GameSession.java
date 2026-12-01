@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.api;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import net.force2dev.fysix2.clientcore.internal.EditorModel;
 import net.force2dev.fysix2.clientcore.internal.GameData;
 import net.force2dev.fysix2.clientcore.internal.GameFlow;
 import net.force2dev.fysix2.clientcore.internal.Texts;
@@ -37,6 +38,9 @@ public final class GameSession {
       HomeFiles home) {}
 
   private final GameFlow flow;
+
+  /** The editor's session, made once per visit to the editor. */
+  private EditorSession editor;
 
   private GameSession(GameFlow flow) {
     this.flow = flow;
@@ -168,6 +172,22 @@ public final class GameSession {
    */
   public boolean quitRequested() {
     return flow.quitRequested();
+  }
+
+  /**
+   * The level editor, while the player is in it (FX_R11.01). The window then draws the editor and
+   * gives it the mouse and the keys, instead of the menus.
+   *
+   * @return the editor, or null when the player is elsewhere in the game
+   */
+  public EditorSession editor() {
+    EditorModel model = flow.editor();
+    if (model == null) {
+      editor = null;
+    } else if (editor == null) {
+      editor = new EditorSession(model);
+    }
+    return editor;
   }
 
   /**
