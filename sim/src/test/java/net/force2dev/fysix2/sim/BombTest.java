@@ -82,8 +82,8 @@ class BombTest {
             .map(e -> (SimEvent.Exploded) e)
             .toList();
     assertEquals(1, waves.size(), events.toString());
-    assertEquals(6000.0, waves.get(0).impulse());
-    assertEquals(1200.0, waves.get(0).reach());
+    assertEquals(2500.0, waves.get(0).impulse());
+    assertEquals(250.0, waves.get(0).reach());
     // 2 s at 150 e/s from the nose, less the recoil: about 300 e in front.
     assertEquals(10_300, waves.get(0).x(), 15);
   }
@@ -114,9 +114,32 @@ class BombTest {
                 e -> ((SimEvent.Damaged) e).shieldLoss() + ((SimEvent.Damaged) e).hullLoss())
             .sum();
     double push = Math.abs(sim.view().ship(1).velocityX());
-    // Near the centre the push is about 6000 over 11, some 540 e/s; the damage at most 6000 times
-    // 0.005, 30: a quarter of what a ship's explosion of the same impulse does.
-    assertTrue(push > 300, "thrown away: " + push);
+    // Near the centre the push is about 2500 over 11, some 230 e/s; the damage at most 2500 times
+    // 0.012, 30.
+    assertTrue(push > 150, "thrown away: " + push);
     assertTrue(hurt > 0 && hurt <= 30, "hurt a little: " + hurt);
+  }
+
+  @Test
+  @Krav("FX_R06.04.07")
+  void aBombThatGoesOffOnItsFuseLeavesItsThrowerAlone() {
+    // The fuse burns two seconds at 150 e/s: the blast is some 300 e away, beyond its reach of 250.
+    Simulation sim =
+        duel(
+            TestWorlds.level(100_000, 100_000)
+                .spawn(10_000, 10_000, 0)
+                .spawn(60_000, 60_000, 0)
+                .build());
+    List<SimEvent> events =
+        new ArrayList<>(TestWorlds.runAll(sim, 1, List.of(BOMB, PlayerInput.NONE)));
+    double before = sim.view().ship(0).velocityX();
+    for (int t = 0; t < 240 + 5; t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(PlayerInput.NONE, PlayerInput.NONE)));
+    }
+    assertEquals(1, events.stream().filter(SimEvent.Exploded.class::isInstance).count());
+    assertEquals(before, sim.view().ship(0).velocityX(), 1e-9, "not thrown by its own bomb");
+    assertTrue(
+        events.stream().noneMatch(e -> e instanceof SimEvent.Damaged d && d.slot() == 0),
+        "nor hurt");
   }
 }

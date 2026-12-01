@@ -804,7 +804,7 @@ class FormatsTest {
             FormatException.class,
             () ->
                 Formats.readWeapon(
-                    text(text.replace("\"blastReach\" : 1200", "\"blastReach\" : 0")), "b.json"));
+                    text(text.replace("\"blastReach\" : 250", "\"blastReach\" : 0")), "b.json"));
     assertTrue(error.getMessage().contains("blastReach"), error.getMessage());
   }
 }

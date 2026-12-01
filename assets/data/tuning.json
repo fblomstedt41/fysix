@@ -42,7 +42,7 @@
     "wave.mediumMass" : 50,
     "wave.largeMass" : 500,
     "shrapnel.perMass" : 1.0,
-    "wave.leastMass" : 5,
+    "wave.leastMass" : 50,
     "jet.range" : 60,
     "jet.halfAngle" : 15,
     "jet.referenceForce" : 2200,

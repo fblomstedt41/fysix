@@ -21,9 +21,11 @@ class MatchDeterminismTest {
   /**
    * The state after a minute of a duel between two simple bots on Månringen under Modern, as
    * computed when this test was written (macOS on Apple M1, Java 21). Any platform, and any later
-   * change that is not meant to alter the game, must give the same value.
+   * change that is not meant to alter the game, must give the same value. Recorded again at the W4
+   * gate, when the jet began to push what reaches into it and the least mass of a shot in a wave
+   * was raised (docs/adr/0055).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x5d2564028bee6645L;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0xb0789de347d9fc98L;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

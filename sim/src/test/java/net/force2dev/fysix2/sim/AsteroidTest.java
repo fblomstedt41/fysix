@@ -131,4 +131,31 @@ class AsteroidTest {
     assertTrue(sim.view().shotCount() > 0);
     assertEquals(-1, sim.view().shot(0).owner());
   }
+
+  @Test
+  @Krav({"FX_R14.02", "FX_R05.08"})
+  void aShipThatShootsAHeavyAsteroidApartIsNotHitByItsOwnShotsInTheBlast() {
+    // An asteroid of mass 600, 800 e in front: it explodes with a large wave, which throws the
+    // ship back and pushes its shots in the air as if they weighed at least 50.
+    Simulation sim = range(new FreeBodyDef("rock", 10_800, 10_000, 0, 0, 20, 600, 30, ROCK));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 10; t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(FIRE, PlayerInput.NONE)));
+    }
+    assertEquals(
+        1,
+        events.stream().filter(SimEvent.ObjectDestroyed.class::isInstance).count(),
+        "shot apart");
+    assertEquals(
+        0,
+        events.stream()
+            .filter(
+                e ->
+                    e instanceof SimEvent.Damaged d
+                        && d.slot() == 0
+                        && d.by() == 0
+                        && d.cause() == SimEvent.DamageCause.SHOT)
+            .count(),
+        "no own shot came back");
+  }
 }

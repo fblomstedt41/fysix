@@ -12,7 +12,7 @@
   "energyCost" : 30,
   "ammoCost" : 0,
   "maxLive" : 2,
-  "blastImpulse" : 6000,
-  "blastReach" : 1200,
-  "blastDamagePerImpulse" : 0.005
+  "blastImpulse" : 2500,
+  "blastReach" : 250,
+  "blastDamagePerImpulse" : 0.012
 }

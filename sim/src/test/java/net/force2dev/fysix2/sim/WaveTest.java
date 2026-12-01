@@ -113,8 +113,8 @@ class WaveTest {
   @Krav({"FX_R05.02", "FX_R14.02"})
   void aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass() {
     // A shot fired straight up, and a wave 100 e to its left: the front throws it right. The shot
-    // weighs 0.05; it is pushed as if it weighed 5, the least mass (0041), so it is blown aside
-    // and not hurled.
+    // weighs 0.05; it is pushed as if it weighed 50, the least mass (0041), so it is nudged aside
+    // and not hurled, and a ship's own shots are not turned back on it.
     LevelDef level = TestWorlds.level(20_000, 20_000).spawn(10_000, 5000, 90).build();
     Simulation sim =
         Simulations.create(TestWorlds.match(level, TestWorlds.modern(), TestWorlds.fighter()));
@@ -125,11 +125,11 @@ class WaveTest {
     for (int t = 0; t < 30; t++) {
       step(sim, List.of(PlayerInput.NONE));
     }
-    // About 1000 times 0.87 over 5: some 175 e/s to the right, not the 17 000 its own mass would
+    // About 1000 times 0.87 over 50: some 17 e/s to the right, not the 17 000 its own mass would
     // give.
     double pushed =
         Math.hypot(sim.view().shot(0).velocityX(), sim.view().shot(0).velocityY() - 600);
-    assertTrue(pushed > 150 && pushed < 200, "pushed by " + pushed + ": " + sim.view().shot(0));
-    assertTrue(sim.view().shot(0).velocityX() > 50, "away from the centre, to the right");
+    assertTrue(pushed > 15 && pushed < 20, "pushed by " + pushed + ": " + sim.view().shot(0));
+    assertTrue(sim.view().shot(0).velocityX() > 5, "away from the centre, to the right");
   }
 }
