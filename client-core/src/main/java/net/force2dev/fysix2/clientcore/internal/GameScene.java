@@ -13,8 +13,10 @@ import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
- * Builds what one pane of a duel shows: the world, the predicted paths, the exhaust and sparks, the
- * shots and the ships, each player in a colour and with a mark of its own (FX_R14.19).
+ * Builds what one pane of a duel shows: the world, the predicted paths, the exhaust, sparks and
+ * smoke, the flashes of explosions, the shots and the ships, each player in a colour and with a
+ * mark of its own (FX_R14.19). The shots and the ships come last, so that no effect hides them
+ * (FX_R14.17).
  */
 final class GameScene {
 
@@ -28,6 +30,7 @@ final class GameScene {
       double alpha,
       CameraState camera,
       Particles particles,
+      Flashes flashes,
       ShipDef shipShape,
       List<Integer> players,
       List<PredictedPath> paths,
@@ -45,6 +48,16 @@ final class GameScene {
       }
     }
     SceneBuilder.addParticles(particles, camera, width, height, scale, out);
+    for (int i = 0; i < flashes.count(); i++) {
+      out.add(
+          new DrawList.Disc(
+              camera.screenX(flashes.x(i), width),
+              camera.screenY(flashes.y(i), height),
+              (float) (flashes.radius(i) * camera.zoom()),
+              true,
+              Palette.LIGHT,
+              flashes.strength(i)));
+    }
     for (int i = 0; i < view.shotCount(); i++) {
       ShotState shot = view.shot(i);
       out.add(

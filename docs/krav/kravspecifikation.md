@@ -434,7 +434,7 @@ När skeppet blir litet på skärmen blir dess riktning svår att se, och den ä
 | FX_R08.12 | Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början. | Ska | W3 | FS-2007 | klar |
 | FX_R08.13 | Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den. | Bör | W7 | Förslag | planerad |
 | FX_R08.14 | En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende. | Ska | W4 | Förebild | planerad |
-| FX_R08.15 | Skärmskak ska läggas på kameran som en förskjutning som avtar i tiden, och skalas med en inställning från 0 till 100 %. | Ska | W4 | Förslag | planerad |
+| FX_R08.15 | Skärmskak ska läggas på kameran som en förskjutning som avtar i tiden, och skalas med en inställning från 0 till 100 %. | Ska | W4 | Förslag | klar |
 | FX_R08.16 | Medan spelaren skjuter ska zoomen ändras högst hälften så fort som annars. | Bör | W3 | Granskning | klar |
 | FX_R08.17 | Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra. | Kan | W9 | FS-2007 | planerad |
 | FX_R08.18 | Det egna skeppet ska alltid stå i bildens mitt. Vid banans ytterkant ska bilden stanna, så att kanten ligger längs skärmens kant och skeppet rör sig ut från mitten mot den; på väg därifrån ska skeppet stå i mitten igen så snart bilden får plats. | Ska | W1 | Önskemål | klar |
@@ -719,10 +719,10 @@ Effekter ska förstärka det som händer, inte dölja det. Forskningen som spela
 | FX_R14.10 | Ett bakgrundsnät ska kunna visas, som buktar in mot kroppar i proportion till dragningen och krusas av tryckvågor, så att gravitationen syns. | Bör | W9 | Förslag | planerad |
 | FX_R14.11 | Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar. | Kan | W9 | Önskemål | planerad |
 | FX_R14.12 | Linjegrafiken ska ha glöd, och ljuskällor (motorer, explosioner, stjärnor) ska lysa upp det som är nära. | Bör | W9 | Förslag | planerad |
-| FX_R14.13 | En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa. | Ska | W4 | Önskemål | planerad |
+| FX_R14.13 | En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa. | Ska | W4 | Önskemål | klar |
 | FX_R14.14 | Väggkontakt ska ge gnistor i proportion till farten, och en sköldträff ska visa från vilket håll den kom. | Bör | W4 | Förslag | planerad |
 | FX_R14.15 | En lyckad slunga och fart över det mjuka taket ska synas och höras, till exempel som fartstreck och en stigande ton. | Bör | W9 | Förslag | planerad |
-| FX_R14.16 | Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0. | Ska | W4 | Förslag | pågår |
+| FX_R14.16 | Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0. | Ska | W4 | Förslag | klar |
 | FX_R14.17 | Skepp och skott ska alltid ritas ovanpå partiklar och rök och aldrig döljas av effekter. | Ska | W4 | Förebild | planerad |
 | FX_R14.18 | Kort tidsfördröjning vid mycket stora explosioner i enspelarläge. | Kan | W9 | Förslag | planerad |
 | FX_R14.19 | Bildstilen ska vara linjegrafik mot mörk bakgrund med högst åtta grundfärger. Spelare och lag ska skiljas åt med både färg och form. | Ska | W1 | FS-2007 | pågår |

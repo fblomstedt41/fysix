@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 28 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
-| W4 | 30 | 15 | 21 | 0 |
+| W4 | 30 | 18 | 23 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
@@ -196,7 +196,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.04 | Bör | klar | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost` | – |
 | FX_R05.05 | Ska | klar | `JetTest.whatLiesInTheJetIsPushedBackByTheEngineFallingToNothingAtItsEnd`, `JetTest.aStrongerEngineHasALongerJet`, `JetTest.theJetPushesAnotherShipByItsMass`, `JetTest.theJetPushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
 | FX_R05.08 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass` | – |
-| FX_R05.09 | Ska | klar | `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits`, `ExplosionTest.shrapnelBelongsToTheWreckNotToTheShipThatDestroyedIt` | – |
+| FX_R05.09 | Ska | klar | `ExplosionTest.theHeavierTheWreckTheMoreShrapnelUpToTheMost`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits`, `ExplosionTest.shrapnelBelongsToTheWreckNotToTheShipThatDestroyedIt` | – |
 | FX_R05.13 | Ska | pågår | `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum`, `JetTest.theJetPushesAnotherShipByItsMass` | – |
 | FX_R05.14 | Ska | klar | `ParticlesTest.whenTheStoreIsFullTheOldestParticleGivesWayNotTheOneNearestItsEnd` | – |
 | FX_R05.16 | Ska | klar | `CapTest.whenLevelBIsFullTheOldestShotEndsSoANewOneCanBeFired`, `CapTest.levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother` | – |
@@ -204,15 +204,15 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.07 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits` | – |
 | FX_R07.03.04 | Ska | klar | `CameraAndSceneTest.anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.anAsteroidHasAHullAndAnOutlineAndWrongOnesAreRejected`, `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `AsteroidTest.aStoneWithoutAHullIsNeverDestroyed`, `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone` | – |
 | FX_R08.14 | Ska | planerad | – | – |
-| FX_R08.15 | Ska | planerad | – | – |
+| FX_R08.15 | Ska | klar | `GameViewTest.aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore`, `GameViewTest.theShakeThrowsTheCameraAboutDiesAwayAndIsScaledByTheSetting` | – |
 | FX_R14.01 | Ska | klar | `GameViewTest.theRingsThatBendThePictureAreTheSimulationsWavesAtMostEightNewestFirst`, `FormatsTest.aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour`, `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `WaveTest.aWaveIsAnEventWithCentreImpulseFrontAndReachThatGrowsUntilItIsGone` | – |
 | FX_R14.02 | Ska | klar | `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone`, `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
 | FX_R14.03 | Ska | klar | `GameViewTest.theRingsThatBendThePictureAreTheSimulationsWavesAtMostEightNewestFirst`, `GameViewTest.withTheEffectsAtNothingNoRingBendsThePicture`, `RenderChainTest.interfaceIsDrawnLastAndIsNotDistorted`, `RenderChainTest.theShockwaveBendsTheImageAroundItsOwnCentre` | – |
 | FX_R14.04 | Ska | klar | `GameViewTest.theRingsThatBendThePictureAreTheSimulationsWavesAtMostEightNewestFirst`, `FrameContextTest.acceptsUpToEightShockwaveFronts` | – |
 | FX_R14.05 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass` | – |
-| FX_R14.13 | Ska | planerad | – | – |
+| FX_R14.13 | Ska | klar | `AudioTest.aLargerExplosionIsHeardDeeperAndFartherAway`, `GameViewTest.aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore`, `ExplosionTest.theHeavierTheWreckTheMoreShrapnelUpToTheMost` | – |
 | FX_R14.14 | Bör | planerad | – | – |
-| FX_R14.16 | Ska | pågår | `GameSessionTest.eachEffectHasItsOwnRowAndTurningOneDownLeavesTheOthers`, `GameViewTest.withTheEffectsAtNothingNoRingBendsThePicture`, `FormatsTest.aVersionOneSettingsFileGivesEachEffectTheShareItHadAndEachIsCheckedOnItsOwn` | – |
+| FX_R14.16 | Ska | klar | `GameSessionTest.eachEffectHasItsOwnRowAndTurningOneDownLeavesTheOthers`, `GameViewTest.eachEffectAtHalfIsDrawnAtHalf`, `GameViewTest.withEveryEffectAtNothingTheGameIsDrawnWhole`, `GameViewTest.withTheEffectsAtNothingNoRingBendsThePicture`, `FormatsTest.aVersionOneSettingsFileGivesEachEffectTheShareItHadAndEachIsCheckedOnItsOwn` | – |
 | FX_R14.17 | Ska | planerad | – | – |
 | FX_R18.17 | Bör | planerad | – | – |
 | FX_R19.02 | Ska | klar | `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |

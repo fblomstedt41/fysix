@@ -100,7 +100,12 @@ public final class GameFlow {
     this.audio =
         data == null
             ? null
-            : new AudioDirector(environment.audio(), data.sounds, settings, environment.logger());
+            : new AudioDirector(
+                environment.audio(),
+                data.sounds,
+                new ClientTuning(data.tuning),
+                settings,
+                environment.logger());
   }
 
   /**

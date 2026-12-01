@@ -170,14 +170,13 @@ public final class SceneBuilder {
       double scale,
       DrawList out) {
     for (int i = 0; i < particles.count(); i++) {
-      double age = particles.ageFraction(i);
       out.add(
           new DrawList.Dot(
               camera.screenX(particles.x(i), screenWidth),
               camera.screenY(particles.y(i), screenHeight),
-              (float) Math.max(scale, 2.0 * camera.zoom()),
-              Particles.colourAt(age),
-              Particles.strengthAt(age)));
+              (float) Math.max(scale, (particles.smoke(i) ? 6.0 : 2.0) * camera.zoom()),
+              particles.colour(i),
+              particles.strength(i)));
     }
   }
 

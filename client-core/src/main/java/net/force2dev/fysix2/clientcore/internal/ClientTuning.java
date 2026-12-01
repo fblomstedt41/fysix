@@ -28,6 +28,17 @@ public final class ClientTuning {
   private double exhaustSpread;
   private double exhaustLife;
   private double exhaustGravityFactor;
+  private double explosionReferenceImpulse;
+  private double explosionSparks;
+  private double explosionSparkSpeed;
+  private double explosionSparkLife;
+  private double explosionSmoke;
+  private double explosionSmokeSpeed;
+  private double explosionSmokeLife;
+  private double explosionFlashRadius;
+  private double explosionFlashLife;
+  private double shakeAmplitude;
+  private double shakeSeconds;
 
   /**
    * The names of the values the client uses.
@@ -54,7 +65,18 @@ public final class ClientTuning {
         "exhaust.speed",
         "exhaust.spread",
         "exhaust.life",
-        "exhaust.gravityFactor");
+        "exhaust.gravityFactor",
+        "explosion.referenceImpulse",
+        "explosion.sparks",
+        "explosion.sparkSpeed",
+        "explosion.sparkLife",
+        "explosion.smoke",
+        "explosion.smokeSpeed",
+        "explosion.smokeLife",
+        "explosion.flashRadius",
+        "explosion.flashLife",
+        "shake.amplitude",
+        "shake.seconds");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -68,7 +90,12 @@ public final class ClientTuning {
           "sandbox.objectRadius",
           "sandbox.objectMass",
           "blast.radius",
-          "exhaust.life");
+          "exhaust.life",
+          "explosion.referenceImpulse",
+          "explosion.sparkLife",
+          "explosion.smokeLife",
+          "explosion.flashLife",
+          "shake.seconds");
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -148,6 +175,17 @@ public final class ClientTuning {
     exhaustSpread = set.value("exhaust.spread");
     exhaustLife = set.value("exhaust.life");
     exhaustGravityFactor = set.value("exhaust.gravityFactor");
+    explosionReferenceImpulse = set.value("explosion.referenceImpulse");
+    explosionSparks = set.value("explosion.sparks");
+    explosionSparkSpeed = set.value("explosion.sparkSpeed");
+    explosionSparkLife = set.value("explosion.sparkLife");
+    explosionSmoke = set.value("explosion.smoke");
+    explosionSmokeSpeed = set.value("explosion.smokeSpeed");
+    explosionSmokeLife = set.value("explosion.smokeLife");
+    explosionFlashRadius = set.value("explosion.flashRadius");
+    explosionFlashLife = set.value("explosion.flashLife");
+    shakeAmplitude = set.value("shake.amplitude");
+    shakeSeconds = set.value("shake.seconds");
   }
 
   /**
@@ -178,6 +216,17 @@ public final class ClientTuning {
       case "exhaust.spread" -> exhaustSpread = value;
       case "exhaust.life" -> exhaustLife = value;
       case "exhaust.gravityFactor" -> exhaustGravityFactor = value;
+      case "explosion.referenceImpulse" -> explosionReferenceImpulse = value;
+      case "explosion.sparks" -> explosionSparks = value;
+      case "explosion.sparkSpeed" -> explosionSparkSpeed = value;
+      case "explosion.sparkLife" -> explosionSparkLife = value;
+      case "explosion.smoke" -> explosionSmoke = value;
+      case "explosion.smokeSpeed" -> explosionSmokeSpeed = value;
+      case "explosion.smokeLife" -> explosionSmokeLife = value;
+      case "explosion.flashRadius" -> explosionFlashRadius = value;
+      case "explosion.flashLife" -> explosionFlashLife = value;
+      case "shake.amplitude" -> shakeAmplitude = value;
+      case "shake.seconds" -> shakeSeconds = value;
       default -> {
         return false;
       }
@@ -357,5 +406,106 @@ public final class ClientTuning {
    */
   public double exhaustGravityFactor() {
     return exhaustGravityFactor;
+  }
+
+  /**
+   * The push at the centre of an explosion that is drawn and heard with the sizes below; a wave
+   * four times as strong is twice as large (FX_R14.13).
+   *
+   * @return mass units times e/s
+   */
+  public double explosionReferenceImpulse() {
+    return explosionReferenceImpulse;
+  }
+
+  /**
+   * Sparks thrown out by an explosion of the reference size.
+   *
+   * @return sparks
+   */
+  public double explosionSparks() {
+    return explosionSparks;
+  }
+
+  /**
+   * Speed of the fastest spark of an explosion of the reference size.
+   *
+   * @return e/s
+   */
+  public double explosionSparkSpeed() {
+    return explosionSparkSpeed;
+  }
+
+  /**
+   * How long the longest-lived spark of an explosion lives.
+   *
+   * @return seconds
+   */
+  public double explosionSparkLife() {
+    return explosionSparkLife;
+  }
+
+  /**
+   * Puffs of smoke left by an explosion of the reference size.
+   *
+   * @return puffs
+   */
+  public double explosionSmoke() {
+    return explosionSmoke;
+  }
+
+  /**
+   * Speed of the fastest puff of smoke of an explosion of the reference size.
+   *
+   * @return e/s
+   */
+  public double explosionSmokeSpeed() {
+    return explosionSmokeSpeed;
+  }
+
+  /**
+   * How long the longest-lived puff of smoke lives.
+   *
+   * @return seconds
+   */
+  public double explosionSmokeLife() {
+    return explosionSmokeLife;
+  }
+
+  /**
+   * The radius of the flash of an explosion of the reference size.
+   *
+   * @return world units
+   */
+  public double explosionFlashRadius() {
+    return explosionFlashRadius;
+  }
+
+  /**
+   * How long the flash of an explosion takes to fade.
+   *
+   * @return seconds
+   */
+  public double explosionFlashLife() {
+    return explosionFlashLife;
+  }
+
+  /**
+   * How far an explosion of the reference size in the middle of the picture throws the camera, as a
+   * share of the distance from the middle of the pane to its top (FX_R08.15).
+   *
+   * @return the share
+   */
+  public double shakeAmplitude() {
+    return shakeAmplitude;
+  }
+
+  /**
+   * The time in which the shake falls to about a third (FX_R08.15).
+   *
+   * @return seconds
+   */
+  public double shakeSeconds() {
+    return shakeSeconds;
   }
 }

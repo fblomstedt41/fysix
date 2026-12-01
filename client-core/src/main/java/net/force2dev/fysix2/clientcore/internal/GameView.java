@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.SplittableRandom;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
@@ -23,8 +24,8 @@ import net.force2dev.fysix2.sim.api.WorldView;
 /**
  * What a duel looks like on the screen (FX_R08.12): one camera that frames every ship while they
  * fit in its largest view, and one pane per player when they do not, or from the start when the
- * settings say so. Each player has a zoom of its own, the exhaust and sparks, the explosion fronts,
- * and the heads-up display (FX_R16.01).
+ * settings say so. Each player has a zoom of its own, the exhaust, the explosions with their flash,
+ * sparks, smoke and shake (FX_R14.13), and the heads-up display (FX_R16.01).
  */
 public final class GameView {
 
@@ -37,9 +38,9 @@ public final class GameView {
   private static final double ZOOM_DOUBLING_SECONDS = 0.6;
   private static final int MAX_PARTICLES = 20_000;
   private static final int PATH_POINTS = 60;
-  private static final int SPARKS = 80;
-  private static final double SPARK_SPEED = 260;
-  private static final double SPARK_LIFE = 1.4;
+
+  /** Below this share of its view the shake has stopped. */
+  private static final double STILL = 1e-4;
 
   private final ClientTuning tuning;
   private final ShipDef ship;
@@ -60,10 +61,25 @@ public final class GameView {
   /** How much the shockwaves bend the picture, from the settings (FX_R14.16). */
   private final double distortion;
 
+  /** How much the picture shakes at an explosion, from the settings (FX_R08.15). */
+  private final double shakeShare;
+
+  /** How bright the flashes of explosions are, from the settings (FX_R14.16). */
+  private final double flashShare;
+
   private final List<AutoZoom> zooms = new ArrayList<>();
   private final double[] half;
   private final double[] factor;
   private final Particles particles = new Particles(MAX_PARTICLES, 1L);
+  private final Flashes flashes = new Flashes();
+
+  /**
+   * How far each pane's camera is thrown about now, as a share of its view (FX_R08.15): the shared
+   * camera's is the first.
+   */
+  private final double[] shake;
+
+  private final SplittableRandom shakeDirection = new SplittableRandom(2L);
   private boolean split;
   private double aspect = 16.0 / 9.0;
 
@@ -103,7 +119,10 @@ public final class GameView {
     this.afterburnerFactor = tuningSet.value("afterburner.factor");
     this.particleShare = settings.particles();
     this.distortion = settings.distortion();
+    this.shakeShare = settings.shake();
+    this.flashShare = settings.flashes();
     this.split = splitFromStart;
+    shake = new double[players.size()];
     half = new double[players.size()];
     factor = new double[players.size()];
     for (int slot = 0; slot < players.size(); slot++) {
@@ -155,16 +174,14 @@ public final class GameView {
    * @param seconds the time since the previous frame
    */
   public void update(WorldView view, InputMapper input, List<SimEvent> events, double seconds) {
+    double settle = Math.exp(-seconds / tuning.shakeSeconds());
+    for (int pane = 0; pane < shake.length; pane++) {
+      shake[pane] = shake[pane] * settle < STILL ? 0 : shake[pane] * settle;
+    }
+    flashes.update(seconds);
     for (SimEvent event : events) {
-      if (event instanceof SimEvent.Destroyed destroyed) {
-        particles.emitBurst(
-            destroyed.x(),
-            destroyed.y(),
-            0,
-            0,
-            (int) Math.round(SPARKS * particleShare),
-            SPARK_SPEED,
-            SPARK_LIFE);
+      if (event instanceof SimEvent.Exploded explosion) {
+        explode(view, explosion);
       }
     }
     for (int slot = 0; slot < players.size(); slot++) {
@@ -221,6 +238,76 @@ public final class GameView {
     } else if (shared < JOIN * tuning.cameraMaxView()) {
       split = false;
     }
+  }
+
+  /**
+   * How large an explosion is drawn and heard: 1 for the reference push, twice that for a push four
+   * times as strong (FX_R14.13). The push follows the mass of what exploded (FX_R14.05).
+   *
+   * @param explosion the explosion
+   * @param tuning the client's values
+   * @return the size, greater than zero
+   */
+  static double size(SimEvent.Exploded explosion, ClientTuning tuning) {
+    return Math.sqrt(explosion.impulse() / tuning.explosionReferenceImpulse());
+  }
+
+  /**
+   * Shows an explosion (FX_R14.13): a flash, sparks and smoke, and a shake of each camera that sees
+   * it, all as large as the explosion and as much as the settings allow (FX_R14.16).
+   */
+  private void explode(WorldView view, SimEvent.Exploded explosion) {
+    double size = size(explosion, tuning);
+    double x = explosion.x();
+    double y = explosion.y();
+    if (flashShare > 0) {
+      flashes.add(
+          x, y, tuning.explosionFlashRadius() * size, tuning.explosionFlashLife(), flashShare);
+    }
+    particles.emitBurst(
+        x,
+        y,
+        0,
+        0,
+        (int) Math.round(tuning.explosionSparks() * size * particleShare),
+        tuning.explosionSparkSpeed() * size,
+        tuning.explosionSparkLife());
+    particles.emitSmoke(
+        x,
+        y,
+        (int) Math.round(tuning.explosionSmoke() * size * particleShare),
+        tuning.explosionSmokeSpeed() * size,
+        tuning.explosionSmokeLife());
+    // Each camera shakes by how near the explosion is to what it shows: fully within its view,
+    // fading to nothing at three times as far, as the sound does (FX_R15.03).
+    List<AudioDirector.Listener> cameras = listeners(view);
+    for (int pane = 0; pane < cameras.size(); pane++) {
+      double near = AudioDirector.reach(x, y, List.of(cameras.get(pane)));
+      shake[pane] = Math.max(shake[pane], tuning.shakeAmplitude() * size * near * shakeShare);
+    }
+  }
+
+  /**
+   * How far a pane's camera is thrown about now (FX_R08.15).
+   *
+   * @param pane 0 for the shared camera, or a slot's pane when the screen is split
+   * @return a share of the distance from the middle of the pane to its top
+   */
+  public double shake(int pane) {
+    return shake[pane];
+  }
+
+  /** The camera thrown off its place by the shake, in a new direction each frame. */
+  private CameraState shaken(CameraState camera, int pane, int height) {
+    if (shake[pane] == 0) {
+      return camera;
+    }
+    double angle = shakeDirection.nextDouble() * 2 * Math.PI;
+    double distance = shake[pane] * height / 2.0 / camera.zoom();
+    return new CameraState(
+        camera.x() + Math.cos(angle) * distance,
+        camera.y() + Math.sin(angle) * distance,
+        camera.zoom());
   }
 
   /**
@@ -338,7 +425,7 @@ public final class GameView {
       for (int slot = 0; slot < n; slot++) {
         hud.add(hud(view, slot, slot));
       }
-      panes.add(pane(view, alpha, camera, 0, 0, width, height, hud));
+      panes.add(pane(view, alpha, shaken(camera, 0, height), 0, 0, width, height, hud));
       return panes;
     }
     boolean two = n == 2;
@@ -352,7 +439,15 @@ public final class GameView {
       CameraState camera =
           Camera.follow(state, alpha, half[slot], factor[slot], view, paneWidth, paneHeight);
       panes.add(
-          pane(view, alpha, camera, x, y, paneWidth, paneHeight, List.of(hud(view, slot, 0))));
+          pane(
+              view,
+              alpha,
+              shaken(camera, slot, paneHeight),
+              x,
+              y,
+              paneWidth,
+              paneHeight,
+              List.of(hud(view, slot, 0))));
     }
     return panes;
   }
@@ -386,7 +481,8 @@ public final class GameView {
         y,
         width,
         height,
-        GameScene.build(view, alpha, camera, particles, ship, players, predicted, width, height),
+        GameScene.build(
+            view, alpha, camera, particles, flashes, ship, players, predicted, width, height),
         rings,
         hud);
   }

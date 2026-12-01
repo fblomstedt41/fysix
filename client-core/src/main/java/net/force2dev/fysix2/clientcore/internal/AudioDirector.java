@@ -41,6 +41,11 @@ public final class AudioDirector {
 
   private static final double WARN_FUEL = 20;
 
+  /** The lowest and highest pitch the sound system plays. */
+  private static final double LOWEST_PITCH = 0.5;
+
+  private static final double HIGHEST_PITCH = 2;
+
   /**
    * Where a camera is, and how far it sees to the side.
    *
@@ -54,6 +59,10 @@ public final class AudioDirector {
 
   private final AudioPort port;
   private final Map<Sound, SoundDef> sounds;
+
+  /** The client's values, for the size of explosions. */
+  private final ClientTuning tuning;
+
   private final System.Logger logger;
   private final Set<Sound> failed = EnumSet.noneOf(Sound.class);
   private final List<Voice> voices = new ArrayList<>();
@@ -68,13 +77,19 @@ public final class AudioDirector {
    *
    * @param port where sounds are played
    * @param sounds the parameters of every sound, for its kind, importance and length
+   * @param tuning the client's values, for how large an explosion is
    * @param settings the volumes
    * @param logger where failures of the sound system are logged
    */
   public AudioDirector(
-      AudioPort port, Map<Sound, SoundDef> sounds, SettingsDef settings, System.Logger logger) {
+      AudioPort port,
+      Map<Sound, SoundDef> sounds,
+      ClientTuning tuning,
+      SettingsDef settings,
+      System.Logger logger) {
     this.port = port;
     this.sounds = new EnumMap<>(sounds);
+    this.tuning = tuning;
     this.settings = settings;
     this.logger = logger;
   }
@@ -140,8 +155,20 @@ public final class AudioDirector {
             at(Sound.BUMP, bump.x(), bump.y(), listeners);
           }
         }
-        case SimEvent.Destroyed destroyed ->
-            at(Sound.EXPLOSION, destroyed.x(), destroyed.y(), listeners);
+        case SimEvent.Exploded explosion -> {
+          // A larger explosion is heard farther and deeper, a smaller one quieter and higher
+          // (FX_R14.13).
+          double size = GameView.size(explosion, tuning);
+          double reach = reach(explosion.x(), explosion.y(), listeners, size) * Math.min(1, size);
+          if (reach > 0) {
+            start(
+                Sound.EXPLOSION,
+                reach,
+                Math.max(LOWEST_PITCH, Math.min(HIGHEST_PITCH, 1 / Math.sqrt(size))),
+                pan(explosion.x(), explosion.y(), listeners),
+                -1);
+          }
+        }
         case SimEvent.Landed landed -> {
           if (landedAt.length != view.shipCount()) {
             landedAt = new double[view.shipCount()];
@@ -275,9 +302,14 @@ public final class AudioDirector {
 
   /** Full within the nearest camera's view, falling to nothing at three times as far. */
   static double reach(double x, double y, List<Listener> listeners) {
+    return reach(x, y, listeners, 1);
+  }
+
+  /** The same for a sound heard a number of times as far. */
+  private static double reach(double x, double y, List<Listener> listeners, double farther) {
     double best = 0;
     for (Listener listener : listeners) {
-      double distance = Math.hypot(x - listener.x(), y - listener.y());
+      double distance = Math.hypot(x - listener.x(), y - listener.y()) / farther;
       double share = 1 - (distance - listener.halfWidth()) / (2 * listener.halfWidth());
       best = Math.max(best, Math.max(0, Math.min(1, share)));
     }

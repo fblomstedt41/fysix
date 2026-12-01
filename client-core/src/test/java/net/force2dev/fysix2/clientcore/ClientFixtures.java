@@ -88,6 +88,17 @@ final class ClientFixtures {
     v.put("exhaust.spread", 12.0);
     v.put("exhaust.life", 0.6);
     v.put("exhaust.gravityFactor", 1.0);
+    v.put("explosion.referenceImpulse", 600.0);
+    v.put("explosion.sparks", 80.0);
+    v.put("explosion.sparkSpeed", 260.0);
+    v.put("explosion.sparkLife", 1.4);
+    v.put("explosion.smoke", 30.0);
+    v.put("explosion.smokeSpeed", 60.0);
+    v.put("explosion.smokeLife", 3.0);
+    v.put("explosion.flashRadius", 90.0);
+    v.put("explosion.flashLife", 0.25);
+    v.put("shake.amplitude", 0.04);
+    v.put("shake.seconds", 0.35);
     return new TuningSet(1, v);
   }
 

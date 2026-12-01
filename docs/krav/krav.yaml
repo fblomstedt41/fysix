@@ -983,7 +983,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R08.16
     text: "Medan spelaren skjuter ska zoomen ändras högst hälften så fort som annars."
     prio: Bör
@@ -1919,7 +1919,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R14.14
     text: "Väggkontakt ska ge gnistor i proportion till farten, och en sköldträff ska visa från vilket håll den kom."
     prio: Bör
@@ -1937,7 +1937,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R14.17
     text: "Skepp och skott ska alltid ritas ovanpå partiklar och rök och aldrig döljas av effekter."
     prio: Ska

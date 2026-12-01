@@ -1013,6 +1013,221 @@ class GameViewTest {
     assertEquals(rings.get(0)[1], rings.get(1)[1], 1e-3f, "y of the front's centre");
   }
 
+  /** Sets off an explosion in a duel, as the sandbox would, and carries the picture a frame on. */
+  private static void explode(Duel duel, double x, double y, double impulse) {
+    List<net.force2dev.fysix2.sim.api.SimEvent> events = new ArrayList<>();
+    duel.sim.step(
+        new TickInput(
+            duel.sim.tick(),
+            duel.controls,
+            List.of(new net.force2dev.fysix2.sim.api.Command.Explode(x, y, impulse, 100))),
+        events::add);
+    duel.view.update(duel.sim.view(), duel.input, events, FRAME);
+  }
+
+  /** The settings with the four effect shares given. */
+  private static SettingsDef effects(
+      SettingsDef s, double distortion, double shake, double flashes, double particles) {
+    return new SettingsDef(
+        s.formatVersion(),
+        s.players(),
+        s.volumeAll(),
+        s.volumeEffects(),
+        s.volumeMusic(),
+        s.volumeInterface(),
+        s.fullscreen(),
+        s.vsync(),
+        distortion,
+        shake,
+        flashes,
+        particles,
+        s.predictedPath(),
+        s.autoZoom(),
+        s.zoom(),
+        s.splitScreen(),
+        s.language(),
+        s.textScale());
+  }
+
+  private static double flashRadius(DrawList scene) {
+    double largest = 0;
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.LIGHT) {
+        largest = Math.max(largest, disc.radius());
+      }
+    }
+    return largest;
+  }
+
+  private static long dotsIn(DrawList scene, Palette colour) {
+    return scene.shapes().stream()
+        .filter(shape -> shape instanceof DrawList.Dot && shape.colour() == colour)
+        .count();
+  }
+
+  @Test
+  @Krav({"FX_R14.13", "FX_R08.15"})
+  void aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore() {
+    TuningSet tuning = read("data/tuning.json", Formats::readTuning);
+    // The three sizes of wave that a destroyed object sets off by its mass (FX_R14.05).
+    double[] impulses = {
+      tuning.value("wave.smallImpulse"),
+      tuning.value("wave.mediumImpulse"),
+      tuning.value("wave.largeImpulse")
+    };
+    double[] flash = new double[3];
+    long[] sparks = new long[3];
+    long[] smoke = new long[3];
+    double[] shake = new double[3];
+    for (int k = 0; k < 3; k++) {
+      Duel duel = new Duel(stillSpace(), "modern", 2, split(false));
+      duel.frames(2);
+      assertEquals(0, flashRadius(duel.panes().get(0).scene()), "no flash before");
+      // In the first ship's view, too far for the wave to reach it.
+      explode(duel, 5000, 10_150, impulses[k]);
+      DrawList scene = duel.panes().get(0).scene();
+      flash[k] = flashRadius(scene);
+      sparks[k] = dotsIn(scene, Palette.FLAME);
+      smoke[k] = dotsIn(scene, Palette.SMOKE);
+      shake[k] = duel.view.shake(0);
+    }
+    for (int k = 1; k < 3; k++) {
+      assertTrue(flash[k] > flash[k - 1], "flash " + java.util.Arrays.toString(flash));
+      assertTrue(sparks[k] > sparks[k - 1], "sparks " + java.util.Arrays.toString(sparks));
+      assertTrue(smoke[k] > smoke[k - 1], "smoke " + java.util.Arrays.toString(smoke));
+      assertTrue(shake[k] > shake[k - 1], "shake " + java.util.Arrays.toString(shake));
+    }
+    // Each grows as the square root of the push: sixteen times the push, four times as large.
+    double size = Math.sqrt(impulses[2] / impulses[0]);
+    assertEquals(size, flash[2] / flash[0], 1e-3);
+    assertEquals(size, (double) sparks[2] / sparks[0], 0.05);
+    assertEquals(size, (double) smoke[2] / smoke[0], 0.05);
+    assertEquals(size, shake[2] / shake[0], 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R08.15")
+  void theShakeThrowsTheCameraAboutDiesAwayAndIsScaledByTheSetting() {
+    SettingsDef s = split(false);
+    double[] shares = {1, 0.5, 0};
+    double[] shake = new double[3];
+    float[] shipX = new float[3];
+    float[] shipY = new float[3];
+    Duel full = null;
+    for (int k = 0; k < 3; k++) {
+      Duel duel = new Duel(stillSpace(), "modern", 2, effects(s, 1, shares[k], 1, 1));
+      duel.frames(2);
+      explode(duel, 5000, 10_150, 2000);
+      shake[k] = duel.view.shake(0);
+      DrawList.Polyline outline = outline(duel.panes().get(0).scene(), Palette.SHIP);
+      shipX[k] = outline.x(0);
+      shipY[k] = outline.y(0);
+      if (k == 0) {
+        full = duel;
+      }
+    }
+    assertTrue(shake[0] > 0, "the camera shakes");
+    assertEquals(shake[0] / 2, shake[1], 1e-12, "half the setting, half the shake");
+    assertEquals(0, shake[2], "none at 0 %");
+    // The ships stand still in all three: only the camera has moved, by about the shake's share of
+    // the pane's half height.
+    double moved = Math.hypot(shipX[0] - shipX[2], shipY[0] - shipY[2]);
+    assertEquals(shake[0] * 360, moved, 0.5, "the picture is thrown about");
+    // It dies away in time and stops.
+    double before = full.view.shake(0);
+    full.frames(1);
+    assertTrue(full.view.shake(0) < before, "less a frame later");
+    full.frames(180);
+    assertEquals(0, full.view.shake(0), "still after three seconds");
+  }
+
+  private static long outlines(DrawList scene, Palette colour) {
+    return scene.shapes().stream()
+        .filter(s -> s instanceof DrawList.Polyline line && line.closed() && s.colour() == colour)
+        .count();
+  }
+
+  private static DrawList.Polyline outline(DrawList scene, Palette colour) {
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape instanceof DrawList.Polyline line && line.closed() && line.colour() == colour) {
+        return line;
+      }
+    }
+    throw new AssertionError("no outline in " + colour);
+  }
+
+  @Test
+  @Krav("FX_R14.16")
+  void eachEffectAtHalfIsDrawnAtHalf() {
+    SettingsDef s = split(false);
+    Duel full = new Duel(stillSpace(), "modern", 2, effects(s, 1, 1, 1, 1));
+    Duel half = new Duel(stillSpace(), "modern", 2, effects(s, 0.5, 0.5, 0.5, 0.5));
+    for (Duel duel : List.of(full, half)) {
+      duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+      duel.frames(30);
+      explode(duel, 5000, 10_150, 8000);
+    }
+    GamePane a = full.panes().get(0);
+    GamePane b = half.panes().get(0);
+    // The distortion: each ring bends the picture half as much.
+    assertEquals(a.rings().size(), b.rings().size());
+    assertTrue(a.rings().size() > 0, "a ring to bend the picture");
+    assertEquals(a.rings().get(0).strength() / 2, b.rings().get(0).strength(), 1e-4);
+    // The flash: half as bright.
+    assertEquals(flashStrength(a.scene()) / 2, flashStrength(b.scene()), 1e-4);
+    // The particles: about half as many sparks, smoke and exhaust.
+    long many = dots(a.scene()) - dotsIn(a.scene(), Palette.LIGHT);
+    long fewer = dots(b.scene()) - dotsIn(b.scene(), Palette.LIGHT);
+    assertEquals(many / 2.0, (double) fewer, many * 0.05, "particles");
+    // The shake: half as far.
+    assertEquals(full.view.shake(0) / 2, half.view.shake(0), 1e-12);
+  }
+
+  private static double flashStrength(DrawList scene) {
+    double strongest = 0;
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.LIGHT) {
+        strongest = Math.max(strongest, disc.strength());
+      }
+    }
+    return strongest;
+  }
+
+  @Test
+  @Krav("FX_R14.16")
+  void withEveryEffectAtNothingTheGameIsDrawnWhole() {
+    Duel plain = new Duel(stillSpace(), "modern", 2, effects(split(false), 0, 0, 0, 0));
+    Duel full = new Duel(stillSpace(), "modern", 2, split(false));
+    for (Duel duel : List.of(plain, full)) {
+      duel.controls.set(0, new PlayerInput(0f, 1f, PlayerInput.BUTTON_FIRE, Float.NaN));
+      duel.frames(5);
+      explode(duel, 5000, 10_150, 2000);
+    }
+    DrawList without = plain.panes().get(0).scene();
+    DrawList with = full.panes().get(0).scene();
+    // No flash, spark, smoke, exhaust, ring or shake...
+    assertEquals(0, flashRadius(without));
+    assertEquals(0, dotsIn(without, Palette.SMOKE));
+    assertEquals(0, dotsIn(without, Palette.EMBER));
+    assertEquals(List.of(), plain.panes().get(0).rings());
+    assertEquals(0, plain.view.shake(0));
+    assertTrue(flashRadius(with) > 0 && dotsIn(with, Palette.SMOKE) > 0, "the full one has them");
+    // ...but both ships, every shot and both displays are there, as with every effect on.
+    List<GamePane> panes = plain.panes();
+    for (int p = 0; p < panes.size(); p++) {
+      for (Palette colour : List.of(Palette.SHIP, Palette.FLAME)) {
+        assertEquals(
+            outlines(full.panes().get(p).scene(), colour),
+            outlines(panes.get(p).scene(), colour),
+            "outlines in " + colour);
+      }
+    }
+    assertEquals(1, outlines(without, Palette.SHIP), "the first ship in its pane");
+    assertTrue(plain.sim.view().shotCount() > 0, "the first ship has fired");
+    assertEquals(plain.sim.view().shotCount(), dotsIn(without, Palette.SHIP), "every shot drawn");
+    assertEquals(2, panes.stream().mapToInt(pane -> pane.hud().size()).sum(), "both displays");
+  }
+
   /** Nine waves set off one step after another, each 100 e further right, in a duel. */
   private static Duel nineWaves(SettingsDef settings) {
     Duel duel = new Duel(stillSpace(), "modern", 2, settings);

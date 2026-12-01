@@ -109,6 +109,21 @@ class ExplosionTest {
   }
 
   @Test
+  @Krav({"FX_R14.13", "FX_R05.09"})
+  void theHeavierTheWreckTheMoreShrapnelUpToTheMost() {
+    // One piece per unit of mass (shrapnel.perMass 1), never fewer than 4 or more than 64.
+    double[][] cases = {{2, 4}, {10, 10}, {30, 30}, {600, 64}};
+    for (double[] c : cases) {
+      Simulation sim = (Simulation) wreck(c[0], 60_000)[1];
+      int pieces = 0;
+      for (int i = 0; i < sim.view().shotCount(); i++) {
+        pieces += sim.view().shot(i).weaponId().equals("shrapnel") ? 1 : 0;
+      }
+      assertEquals((int) c[1], pieces, "pieces for mass " + c[0]);
+    }
+  }
+
+  @Test
   @Krav({"FX_R06.07", "FX_R05.09"})
   void theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits() {
     // A fighter of mass 10 explodes: ten pieces of shrapnel, spread all round at 300 e/s.

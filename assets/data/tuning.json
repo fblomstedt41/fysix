@@ -64,6 +64,17 @@
     "exhaust.speed" : 220,
     "exhaust.spread" : 12,
     "exhaust.life" : 0.6,
-    "exhaust.gravityFactor" : 1
+    "exhaust.gravityFactor" : 1,
+    "explosion.referenceImpulse" : 600,
+    "explosion.sparks" : 80,
+    "explosion.sparkSpeed" : 260,
+    "explosion.sparkLife" : 1.4,
+    "explosion.smoke" : 30,
+    "explosion.smokeSpeed" : 60,
+    "explosion.smokeLife" : 3,
+    "explosion.flashRadius" : 90,
+    "explosion.flashLife" : 0.25,
+    "shake.amplitude" : 0.04,
+    "shake.seconds" : 0.35
   }
 }
