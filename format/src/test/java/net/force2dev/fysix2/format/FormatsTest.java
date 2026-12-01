@@ -445,7 +445,11 @@ class FormatsTest {
           {"\"mass\" : 10", "\"mass\" : -1", "mass"},
           {"\"hull\" : 100", "\"hull\" : 0", "hull"},
           {"\"shieldRate\" : 10", "\"shieldRate\" : -2", "shieldRate"},
-          {"\"weapons\" : [ \"cannon\", \"bomb\" ]", "\"weapons\" : [ \"\" ]", "weapons"}
+          {"\"weapons\" : [ \"cannon\", \"bomb\" ]", "\"weapons\" : [ \"\" ]", "weapons"},
+          {"\"brake\" : 0.3", "\"shield\" : 0.3", "equipment: 'shield'"},
+          {"\"brake\" : 0.3", "\"brake\" : -0.3", "equipment.brake"},
+          {"\"bomb\" : 4", "\"mine\" : 4", "magazines: 'mine'"},
+          {"\"bomb\" : 4", "\"bomb\" : 0", "magazines.bomb"}
         }) {
       assertTrue(fighter.contains(bad[0]), bad[0]);
       FormatException error =
@@ -454,6 +458,30 @@ class FormatsTest {
               () -> Formats.readShip(text(fighter.replace(bad[0], bad[1])), "f.json"));
       assertTrue(error.getMessage().contains(bad[2]), error.getMessage());
     }
+  }
+
+  @Test
+  @Krav({"FX_R11.14", "FX_R03.06"})
+  void aShipFileOfVersionTwoCarriesBothPiecesOfEquipmentWeightlessAndNoAmmunition()
+      throws IOException {
+    ShipDef old;
+    try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v2/ships/fighter.json")) {
+      assertNotNull(in, "the version 2 ship fixture is missing");
+      old = Formats.readShip(in, "data/v2/ships/fighter.json");
+    }
+    assertEquals(FormatVersion.SHIP, old.formatVersion());
+    assertEquals(java.util.Map.of("afterburner", 0.0, "brake", 0.0), old.equipment());
+    assertEquals(java.util.Map.of(), old.magazines());
+    assertEquals(0, old.magazine("bomb"), "no weapon took ammunition in version 2");
+    ShipDef shipped = shippedFighter();
+    assertEquals(shipped.mass(), old.mass(), "the hull is the same");
+    // The shipped fighter carries what weighs: equipment, and four bombs that each take a round.
+    assertEquals(
+        java.util.List.of("afterburner", "brake"),
+        java.util.List.copyOf(shipped.equipment().keySet()));
+    assertTrue(shipped.equipment().get("afterburner") > 0 && shipped.equipment().get("brake") > 0);
+    assertEquals(4, shipped.magazine("bomb"));
+    assertEquals(0, shipped.magazine("cannon"));
   }
 
   @Test
@@ -507,7 +535,8 @@ class FormatsTest {
     String text = Files.readString(ASSETS.resolve("data/weapons/cannon.json"));
     for (String[] bad :
         new String[][] {
-          {"\"ammoCost\" : 0", "\"ammoCost\" : 1", "ammoCost"},
+          {"\"ammoCost\" : 0", "\"ammoCost\" : 0.5", "ammoCost"},
+          {"\"ammoCost\" : 0", "\"ammoCost\" : -1", "ammoCost"},
           {"\"gravityFactor\" : 1", "\"gravityFactor\" : 3", "gravityFactor"},
           {"\"maxLive\" : 12", "\"maxLive\" : 0", "maxLive"},
           {"\"fireRate\" : 6", "\"fireRate\" : 0", "fireRate"},

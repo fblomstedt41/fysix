@@ -106,26 +106,32 @@ final class Combat {
       }
       if (inputs.get(i).isHeld(PlayerInput.BUTTON_FIRE)
           && ships.cooldown[i] <= 0
-          && fireOne(i, primary(ship), now, out)) {
+          && fireOne(i, 0, primary(ship), now, out)) {
         ships.cooldown[i] += SimConstants.TICKS_PER_SECOND / primary(ship).fireRate();
       }
       // The second mount, such as the fighter's bomb, fires with its own button (FX_R06.04.07).
       if (inputs.get(i).isHeld(PlayerInput.BUTTON_SECONDARY)
           && ships.secondCooldown[i] <= 0
-          && fireOne(i, mounted(ship, 1), now, out)) {
+          && fireOne(i, 1, mounted(ship, 1), now, out)) {
         ships.secondCooldown[i] += SimConstants.TICKS_PER_SECOND / mounted(ship, 1).fireRate();
       }
     }
   }
 
-  /** Fires one shot of a weapon if the ship can; tells whether it did. */
-  private boolean fireOne(int i, WeaponDef weapon, long now, List<SimEvent> out) {
+  /**
+   * Fires one shot of a mount's weapon if the ship can; tells whether it did. A weapon that takes
+   * ammunition fires only while the rounds last (FX_R03.06).
+   */
+  private boolean fireOne(int i, int mount, WeaponDef weapon, long now, List<SimEvent> out) {
     if (!rules.weapons
         || weapon == null
         || ships.energy[i] < weapon.energyCost()
+        || ships.rounds[i][mount] < weapon.ammoCost()
         || shots.live(i, weapon) >= weapon.maxLive()) {
       return false;
     }
+    // The round leaves the ship, which is lighter by it from now on, the recoil included.
+    ships.rounds[i][mount] -= (int) weapon.ammoCost();
     double cos = StrictMath.cos(ships.heading[i]);
     double sin = StrictMath.sin(ships.heading[i]);
     shots.add(

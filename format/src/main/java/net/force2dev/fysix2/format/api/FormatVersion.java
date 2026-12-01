@@ -25,7 +25,7 @@ public final class FormatVersion {
   public static final int TUNING = 5;
 
   /** The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021). */
-  public static final int SHIP = 2;
+  public static final int SHIP = 3;
 
   /** The weapon format this build writes. */
   public static final int WEAPON = 2;

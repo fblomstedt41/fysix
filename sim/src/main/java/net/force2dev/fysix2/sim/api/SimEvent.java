@@ -21,7 +21,8 @@ public sealed interface SimEvent
         SimEvent.ShipsCollided,
         SimEvent.Respawned,
         SimEvent.MatchOver,
-        SimEvent.GatePassed {
+        SimEvent.GatePassed,
+        SimEvent.EquipmentChanged {
 
   /**
    * The step in which the event happened.
@@ -243,6 +244,15 @@ public sealed interface SimEvent
    * @param winner the winning team, or -1 for a draw
    */
   record MatchOver(long tick, int winner) implements SimEvent {}
+
+  /**
+   * A ship landed on an equipment pad changed its piece of equipment (FX_R03.07).
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param ability the equipment it carries now
+   */
+  record EquipmentChanged(long tick, int slot, Ability ability) implements SimEvent {}
 
   /**
    * A ship passed the next gate of a race the right way (FX_R07.03.10, FX_R09.05).

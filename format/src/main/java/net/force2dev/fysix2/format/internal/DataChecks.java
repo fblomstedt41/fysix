@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.format.internal;
 
+import java.util.Map;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
@@ -51,6 +52,26 @@ public final class DataChecks {
     for (String weapon : ship.weapons()) {
       require(weapon != null && !weapon.isBlank(), source, "weapons: an empty name");
     }
+    for (Map.Entry<String, Double> item : ship.equipment().entrySet()) {
+      require(
+          ShipDef.EQUIPMENT.contains(item.getKey()),
+          source,
+          "equipment: '" + item.getKey() + "' is not one of " + ShipDef.EQUIPMENT);
+      require(
+          item.getValue() != null && notNegative(item.getValue()),
+          source,
+          "equipment." + item.getKey() + ": the mass must not be negative");
+    }
+    for (Map.Entry<String, Integer> magazine : ship.magazines().entrySet()) {
+      require(
+          ship.weapons().contains(magazine.getKey()),
+          source,
+          "magazines: '" + magazine.getKey() + "' is not one of the ship's weapons");
+      require(
+          magazine.getValue() != null && magazine.getValue() >= 1 && magazine.getValue() <= 1000,
+          source,
+          "magazines." + magazine.getKey() + ": 1 to 1000 rounds");
+    }
     return ship;
   }
 
@@ -75,7 +96,10 @@ public final class DataChecks {
         source,
         "gravityFactor: must be 0 to 2");
     require(notNegative(weapon.energyCost()), source, "energyCost: must not be negative");
-    require(weapon.ammoCost() == 0, source, "ammoCost: no ship carries ammunition yet; use 0");
+    require(
+        notNegative(weapon.ammoCost()) && weapon.ammoCost() == StrictMath.rint(weapon.ammoCost()),
+        source,
+        "ammoCost: whole rounds, 0 for a weapon without ammunition");
     require(weapon.maxLive() >= 1, source, "maxLive: at least one shot");
     require(notNegative(weapon.blastImpulse()), source, "blastImpulse: must not be negative");
     require(

@@ -121,11 +121,6 @@ public final class LevelChecks {
             PadDef.SERVICES.contains(service),
             source,
             where + "services: '" + service + "' is not one of " + PadDef.SERVICES);
-        // Changing equipment comes with the equipment ships carry, later in wave W5.
-        require(
-            !PadDef.EQUIPMENT.equals(service),
-            source,
-            where + "services: 'equipment' is not yet part of the game");
       }
     }
     for (ZoneDef zone : level.zones()) {

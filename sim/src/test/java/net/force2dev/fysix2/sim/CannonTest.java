@@ -11,6 +11,7 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -413,7 +414,9 @@ class CannonTest {
     Simulation lab = Simulations.create(range(300), TestWorlds.tuning(), 2);
     assertEquals(
         List.of(), only(TestWorlds.runAll(lab, 120, List.of(FIRE, FIRE)), SimEvent.Fired.class));
-    assertEquals(new ShipStatus(0, 0, 0, 0, false, 1, 0, 0, 0, false, false), lab.view().status(1));
+    assertEquals(
+        new ShipStatus(0, 0, 0, 0, false, 1, 0, 0, 0, false, false, Ability.NONE, List.of(), 0, 0),
+        lab.view().status(1));
   }
 
   @Test

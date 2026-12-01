@@ -15,7 +15,8 @@ package net.force2dev.fysix2.format.api;
  * @param life seconds a shot lives
  * @param gravityFactor how much of gravity a shot feels, 0 to 2 (FX_R05.11)
  * @param energyCost energy one shot takes from the ship
- * @param ammoCost ammunition one shot takes; no ship carries ammunition yet, so it must be 0
+ * @param ammoCost the rounds of ammunition one shot takes, whole; 0 for a weapon that takes none. A
+ *     round weighs what its shot weighs (FX_R03.06)
  * @param maxLive the most shots of this weapon one ship may have in the air (FX_R06.03)
  * @param blastImpulse the impulse of the shockwave a shot sets off where it ends, as a bomb's does
  *     (FX_R06.04.07); 0 for a shot that does not explode

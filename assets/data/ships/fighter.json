@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 2,
+  "formatVersion" : 3,
   "id" : "fighter",
   "shape" : [ { "x" : 7, "y" : 0 }, { "x" : -5, "y" : 4.5 }, { "x" : -3, "y" : 0 }, { "x" : -5, "y" : -4.5 } ],
   "radius" : 6,
@@ -14,5 +14,12 @@
   "energyRate" : 20,
   "fuel" : 100,
   "fuelMass" : 0.01,
-  "weapons" : [ "cannon", "bomb" ]
+  "weapons" : [ "cannon", "bomb" ],
+  "equipment" : {
+    "afterburner" : 0.5,
+    "brake" : 0.3
+  },
+  "magazines" : {
+    "bomb" : 4
+  }
 }

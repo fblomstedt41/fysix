@@ -12,6 +12,7 @@ import net.force2dev.fysix2.format.internal.LevelV4ToV5;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
+import net.force2dev.fysix2.format.internal.ShipV2ToV3;
 import net.force2dev.fysix2.format.internal.TuningV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV2ToV3;
 import net.force2dev.fysix2.format.internal.TuningV3ToV4;
@@ -44,7 +45,8 @@ public final class Formats {
   private static final List<Migration> WEAPON_MIGRATIONS = List.of(new WeaponV1ToV2());
 
   /** Ship format 1 to 2: the outline gets the class values of the fighter. */
-  private static final List<Migration> SHIP_MIGRATIONS = List.of(new ShipV1ToV2());
+  private static final List<Migration> SHIP_MIGRATIONS =
+      List.of(new ShipV1ToV2(), new ShipV2ToV3());
 
   private Formats() {}
 

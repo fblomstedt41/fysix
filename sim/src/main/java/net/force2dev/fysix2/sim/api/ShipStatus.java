@@ -1,5 +1,7 @@
 package net.force2dev.fysix2.sim.api;
 
+import java.util.List;
+
 /**
  * What a ship has left, as it is after the latest step (FX_R03.08). The flight lab's ship, which is
  * made of the tuning values, has no resources: everything is zero and it is never destroyed.
@@ -16,6 +18,10 @@ package net.force2dev.fysix2.sim.api;
  * @param invulnerable seconds the ship cannot be hurt for, after it came back (FX_R02.10)
  * @param afterburner true while an afterburner burst burns (FX_R06.04.09)
  * @param braking true while the brake is on (FX_R06.04.10)
+ * @param ability the piece of equipment carried, which an equipment pad can change (FX_R03.07)
+ * @param rounds the rounds of ammunition left, one number per weapon mount (FX_R03.06)
+ * @param mass the ship's total mass: hull, equipment, ammunition and fuel (FX_R03.02, FX_R03.05)
+ * @param acceleration the engine's force over that mass, in e/s² (FX_R03.05)
  */
 public record ShipStatus(
     double hull,
@@ -28,4 +34,14 @@ public record ShipStatus(
     double respawnIn,
     double invulnerable,
     boolean afterburner,
-    boolean braking) {}
+    boolean braking,
+    Ability ability,
+    List<Integer> rounds,
+    double mass,
+    double acceleration) {
+
+  /** Copies the list. */
+  public ShipStatus {
+    rounds = List.copyOf(rounds);
+  }
+}

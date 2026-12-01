@@ -143,7 +143,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R02.13
     text: "Paus ska stoppa all speltid. Alla tidräknare i spelet ska gå på simuleringens tid, inte datorns klocka."
     prio: Ska
@@ -203,13 +203,13 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R03.07
     text: "Utrustning ska väljas före match och kunna bytas när skeppet står landat på en platta."
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R03.08
     text: "Skeppet ska ha resurserna skrov (lagas på platta), sköld (laddas själv efter en paus) och energi (laddas själv, driver sköld och energivapen)."
     prio: Ska

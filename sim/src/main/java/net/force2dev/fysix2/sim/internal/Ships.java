@@ -3,6 +3,7 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.List;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -107,7 +108,16 @@ final class Ships {
   final double[] placeY;
   final double[] placeHeading;
 
-  Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots) {
+  /** The rounds of ammunition left, per slot and weapon mount (FX_R03.06). */
+  final int[][] rounds;
+
+  /** The rounds each slot's pilot chose to carry: what it comes back with and fills up to. */
+  final int[][] load;
+
+  /** What one round of each mount's weapon weighs: its shot's mass. */
+  private final double[][] roundMass;
+
+  Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots, List<WeaponDef> weapons) {
     count = players;
     x = new double[players];
     y = new double[players];
@@ -141,6 +151,9 @@ final class Ships {
     placeX = new double[players];
     placeY = new double[players];
     placeHeading = new double[players];
+    rounds = new int[players][];
+    load = new int[players][];
+    roundMass = new double[players][];
     for (int i = 0; i < players; i++) {
       if (!pilots.isEmpty()) {
         classes[i] = pilots.get(i).ship();
@@ -151,9 +164,20 @@ final class Ships {
         energy[i] = classes[i].energy();
         lives[i] = pilots.get(i).lives();
         ability[i] = pilots.get(i).ability();
+        List<Integer> chosen = pilots.get(i).rounds();
+        load[i] = new int[chosen.size()];
+        roundMass[i] = new double[chosen.size()];
+        for (int w = 0; w < chosen.size(); w++) {
+          load[i][w] = chosen.get(w);
+          roundMass[i][w] = shotMass(weapons, classes[i].weapons().get(w));
+        }
+        rounds[i] = load[i].clone();
       } else {
         team[i] = i;
         ability[i] = Ability.NONE;
+        rounds[i] = new int[0];
+        load[i] = new int[0];
+        roundMass[i] = new double[0];
       }
       landedOn[i] = NOT_LANDED;
       SpawnDef spawn = spawns.get(i);
@@ -170,14 +194,33 @@ final class Ships {
 
   /** The acceleration at full throttle: the engine's force over the total mass (FX_R03.02). */
   double acceleration(int i, Tuning tuning) {
-    return classes[i] == null
-        ? tuning.shipThrustAccel
-        : classes[i].engineForce() / classes[i].totalMass(fuel[i]);
+    return classes[i] == null ? tuning.shipThrustAccel : classes[i].engineForce() / mass(i, tuning);
   }
 
-  /** The ship's total mass; the flight lab's ship weighs 1. */
+  /**
+   * The ship's total mass: hull, equipment, ammunition and fuel (FX_R03.02, FX_R03.06); the flight
+   * lab's ship weighs 1.
+   */
   double mass(int i, Tuning tuning) {
-    return classes[i] == null ? 1.0 : classes[i].totalMass(fuel[i]);
+    return classes[i] == null ? 1.0 : classes[i].totalMass(fuel[i]) + carried(i);
+  }
+
+  /** What the equipment and the rounds a ship carries weigh. */
+  private double carried(int i) {
+    double mass = ability[i] == Ability.NONE ? 0 : classes[i].equipment().get(ability[i].item());
+    for (int w = 0; w < rounds[i].length; w++) {
+      mass += rounds[i][w] * roundMass[i][w];
+    }
+    return mass;
+  }
+
+  private static double shotMass(List<WeaponDef> weapons, String id) {
+    for (WeaponDef weapon : weapons) {
+      if (weapon.id().equals(id)) {
+        return weapon.shotMass();
+      }
+    }
+    return 0;
   }
 
   /** The full rotation speed, in radians per second. */
@@ -251,6 +294,7 @@ final class Ships {
     secondCooldown[i] = 0;
     burst[i] = 0;
     braking[i] = false;
+    rounds[i] = load[i].clone();
   }
 
   boolean landed(int i) {
@@ -295,6 +339,18 @@ final class Ships {
       h = StateHash.mix(h, Double.doubleToLongBits(placeX[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(placeY[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(placeHeading[i]));
+      // A fixed number per piece of equipment, so that the sum does not follow the enum's order.
+      h =
+          StateHash.mix(
+              h,
+              switch (ability[i]) {
+                case NONE -> 0;
+                case AFTERBURNER -> 1;
+                case BRAKE -> 2;
+              });
+      for (int r : rounds[i]) {
+        h = StateHash.mix(h, r);
+      }
     }
     return h;
   }

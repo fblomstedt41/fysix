@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 11 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
-| W5 | 50 | 9 | 19 | 0 |
+| W5 | 50 | 10 | 21 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -73,7 +73,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.10 | Ska | pågår | `GameSessionTest.aMissingLevelIsNamedAndTheGameCanOnlyBeLeft`, `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `FlightLabRenderTest.whenTheLabCannotStartTheScreenSaysSoAndShowsNothingElse` | – |
 | FX_R08.01 | Ska | struken | – | – |
 | FX_R08.18 | Ska | klar | `CameraAndSceneTest.inOpenSpaceTheShipIsAlwaysInTheMiddleOfTheScreenHoweverFastItGoes`, `CameraAndSceneTest.atTheEdgeOfTheWorldTheViewStopsAndTheShipMovesOutFromTheMiddle`, `CameraAndSceneTest.aWorldSmallerThanTheViewIsShownInTheMiddle` | – |
-| FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aLevelOfVersionFourGetsAWallAtTheEdgeNoDragAFullTankAndTheDuel`, `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
+| FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aLevelOfVersionFourGetsAWallAtTheEdgeNoDragAFullTankAndTheDuel`, `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipFileOfVersionTwoCarriesBothPiecesOfEquipmentWeightlessAndNoAmmunition`, `FormatsTest.aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
 | FX_R14.07 | Ska | klar | `CameraAndSceneTest.everyExhaustParticleIsDrawnWithTheColourAndStrengthOfItsAge`, `GameViewTest.theExhaustInADuelTurnsFromYellowOverRedToGreyAndFades`, `ParticlesTest.exhaustGoesFromWhiteYellowOverRedToGreyAndFadesAway`, `ParticlesTest.aParticleIsGoneWhenItsLifeIsOver`, `FlightLabRenderTest.theExhaustTrailShowsBothFreshAndOldParticles`, `FlightLabRenderTest.aSecondOfThrustLiftsTheShipAndLeavesExhaustDownToThePlanet` | – |
 | FX_R14.09 | Ska | klar | `ControlsAndPanelTest.starsMoveAgainstTheCameraSlowerTheFartherAwayAndAreAlwaysTheSame`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
 | FX_R14.19 | Ska | pågår | `CameraAndSceneTest.thePaletteHasEightBaseColours`, `GameViewTest.playersAreToldApartByColourAndByAMarkOnTheShip`, `FlightLabRenderTest.theBackgroundIsDarkWithStars`, `GameRenderTest.aSharedDuelShowsBothPlayersInTheirColoursInOnePane` | – |
@@ -133,7 +133,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R02.13 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `GameRenderTest.thePauseMenuIsDrawnOverTheMatchWithoutTheDisplays`, `DuelSessionTest.whilePausedNoGameTimePassesAndNoneIsSavedUp` | – |
 | FX_R02.14 | Ska | klar | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld`, `GameSessionTest.aPlayerStillFiringWhenTheMatchEndsDoesNotSkipTheResults`, `InputMapperTest.aOneOffActionHappensOncePerPressHoweverLongTheKeyIsHeld`, `InputMapperTest.aGamepadsBackButtonHeldDownPausesOnce` | – |
 | FX_R03.01 | Ska | klar | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt`, `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.theShippedFighterFliesLikeTheShipOfTheShippedTuningValues`, `ShipControlTest.aShipClassUnlikeTheFighterFliesByTheValuesInItsOwnFile`, `ShipControlTest.aShipClassFiresItsOwnWeaponRechargesToItsOwnEnergyAndComesBackWithItsOwnHull` | – |
-| FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt` | – |
+| FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `EquipmentTest.aShipAcceleratesByItsEngineOverTheMassOfHullEquipmentAmmunitionAndFuel`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt` | – |
 | FX_R03.03 | Ska | pågår | `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.aMatchIsCheckedForEveryShipClassBeforeItStarts` | – |
 | FX_R03.08 | Ska | pågår | `CannonTest.everyShotCostsEnergyAndTheEnergyRechargesItself`, `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause` | – |
 | FX_R04.10 | Ska | klar | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `MatchTest.aLevelCanPullEverythingInOneFixedDirection` | – |
@@ -223,17 +223,17 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R01.05 | Ska | planerad | – | – |
 | FX_R01.08 | Bör | planerad | – | – |
-| FX_R02.12 | Ska | pågår | `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended` | – |
+| FX_R02.12 | Ska | klar | `EquipmentTest.aShipLandedOnAnEquipmentPadSwapsItsEquipmentAndHasItsRoundsFilled`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended` | – |
 | FX_R03.05 | Bör | planerad | – | – |
-| FX_R03.06 | Ska | planerad | – | – |
-| FX_R03.07 | Ska | planerad | – | – |
+| FX_R03.06 | Ska | pågår | `FormatsTest.aShipFileOfVersionTwoCarriesBothPiecesOfEquipmentWeightlessAndNoAmmunition`, `EquipmentTest.aShipAcceleratesByItsEngineOverTheMassOfHullEquipmentAmmunitionAndFuel`, `EquipmentTest.eachRoundFiredLeavesTheShipLighterAndWithoutRoundsTheWeaponIsSilent` | – |
+| FX_R03.07 | Ska | pågår | `EquipmentTest.aShipLandedOnAnEquipmentPadSwapsItsEquipmentAndHasItsRoundsFilled`, `EquipmentTest.onAPadWithoutEquipmentTheAbilityFiresAndNothingIsFilled`, `EquipmentTest.aShipComesBackWithTheRoundsItsPilotChose`, `EquipmentTest.aPilotCarriesOnlyWhatItsClassCanCarry` | – |
 | FX_R03.09 | Ska | pågår | `LevelWorldTest.theEngineBurnsFuelByItsGasAndADryEngineGivesNothing`, `LevelWorldTest.unlimitedFuelNeverRunsOutAndScarceFuelIsAShareOfTheTank`, `LevelWorldTest.aShipComesBackWithTheShareOfATankItStartedWith` | – |
 | FX_R03.15 | Ska | pågår | `LevelWorldTest.theEngineBurnsFuelByItsGasAndADryEngineGivesNothing`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended` | – |
 | FX_R04.16 | Ska | klar | `LevelWorldTest.dragSlowsEverythingInFlightByItsSharePerSecondAndNoneMeansNone`, `LevelWorldTest.aZonePullsAndCarriesWhatIsInsideItAndNothingOutside` | – |
 | FX_R07.01 | Ska | pågår | `FormatsTest.aLevelOfVersionFourGetsAWallAtTheEdgeNoDragAFullTankAndTheDuel`, `FormatsTest.eachWorldSettingOfALevelIsCheckedAndAWrongOneIsNamed` | – |
 | FX_R07.02 | Ska | planerad | – | – |
 | FX_R07.03.03 | Ska | klar | `LevelWorldTest.aGravityPointPullsOrPushesWithoutABodyAndFadesToNothingAtItsRange` | – |
-| FX_R07.03.08 | Ska | pågår | `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone`, `LevelWorldTest.aShipComesBackOnTheCheckpointPadItLastLandedOn` | – |
+| FX_R07.03.08 | Ska | pågår | `EquipmentTest.aShipLandedOnAnEquipmentPadSwapsItsEquipmentAndHasItsRoundsFilled`, `EquipmentTest.onAPadWithoutEquipmentTheAbilityFiresAndNothingIsFilled`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone`, `LevelWorldTest.aShipComesBackOnTheCheckpointPadItLastLandedOn` | – |
 | FX_R07.03.09 | Ska | pågår | `LevelWorldTest.aZonePullsAndCarriesWhatIsInsideItAndNothingOutside`, `LevelWorldTest.aZoneHurtsAShipInsideItAndCanForbidFiring` | – |
 | FX_R07.03.10 | Ska | klar | `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.aGatePassedTheWrongWayDoesNotCount` | – |
 | FX_R07.04 | Ska | planerad | – | – |

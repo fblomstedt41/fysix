@@ -16,6 +16,7 @@ import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -299,7 +300,8 @@ class MatchTest {
   @Krav("FX_R03.01")
   void theShippedFighterFliesLikeTheShipOfTheShippedTuningValues() throws IOException {
     // The flight lab flies a ship made of the tuning values; a match flies the fighter. With a full
-    // tank they must be the same ship, or what is tuned in the lab is not what is played.
+    // tank and nothing else on board they must be the same ship, or what is tuned in the lab is not
+    // what is played.
     TuningSet tuning;
     ShipDef fighter;
     RuleSet modern;
@@ -330,7 +332,8 @@ class MatchTest {
                 modern,
                 // The shipped fighter carries the cannon and the bomb.
                 List.of(TestWorlds.cannon(), TestWorlds.bomb()),
-                List.of(new Pilot(fighter, 0, 3)),
+                // Bare: no equipment and no rounds, which weigh (FX_R03.06).
+                List.of(new Pilot(fighter, 0, 3, Ability.NONE, List.of(0, 0))),
                 0L));
     PlayerInput[] flight = {
       TestWorlds.thrust(), new PlayerInput(-0.5f, 1f, 0, Float.NaN), PlayerInput.NONE

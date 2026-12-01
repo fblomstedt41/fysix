@@ -1,6 +1,9 @@
 package net.force2dev.fysix2.format.api;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A ship class: how it looks and how it flies (FX_R03.01). Masses are in mass units, which only
@@ -11,7 +14,7 @@ import java.util.List;
  * @param shape outline as a closed polygon in e, with the nose along the positive x axis and the
  *     origin at the centre of mass (FX_R03.11)
  * @param radius radius of the circle the ship collides and is hit with, in e (FX_R03.03)
- * @param mass mass of the hull and its equipment, without fuel
+ * @param mass mass of the hull, without equipment, ammunition or fuel
  * @param engineForce the engine's force at full throttle; the acceleration is this divided by the
  *     ship's total mass (FX_R03.02)
  * @param turnRate full rotation speed, in degrees per second
@@ -24,6 +27,11 @@ import java.util.List;
  * @param fuel how much fuel the tank holds
  * @param fuelMass the mass of one unit of fuel
  * @param weapons the weapons on the ship's mounts, by id; the first is the primary weapon
+ * @param equipment the equipment the class can carry, by name, with the mass each adds: one of
+ *     {@link #EQUIPMENT}. The pilot carries one of them, or none (FX_R03.06, FX_R03.07)
+ * @param magazines the most rounds of ammunition the class carries, by weapon id; a weapon whose
+ *     shot takes ammunition fires only while rounds are left, and each round weighs what its shot
+ *     weighs (FX_R03.06). A weapon without one takes none
  */
 public record ShipDef(
     int formatVersion,
@@ -41,16 +49,111 @@ public record ShipDef(
     double energyRate,
     double fuel,
     double fuelMass,
-    List<String> weapons) {
+    List<String> weapons,
+    Map<String, Double> equipment,
+    Map<String, Integer> magazines) {
 
-  /** Copies the lists. */
+  /** The afterburner, which gives a short burst of the engine (FX_R06.04.09). */
+  public static final String AFTERBURNER = "afterburner";
+
+  /** The brake, which pushes against the direction of travel (FX_R06.04.10). */
+  public static final String BRAKE = "brake";
+
+  /** The equipment a class can carry. */
+  public static final List<String> EQUIPMENT = List.of(AFTERBURNER, BRAKE);
+
+  /** Copies the lists and maps, keeping the maps' order. */
   public ShipDef {
     shape = List.copyOf(shape);
     weapons = List.copyOf(weapons);
+    if (equipment == null || magazines == null) {
+      throw new IllegalArgumentException("equipment and magazines must be given, maybe empty");
+    }
+    equipment = Collections.unmodifiableMap(new LinkedHashMap<>(equipment));
+    magazines = Collections.unmodifiableMap(new LinkedHashMap<>(magazines));
   }
 
   /**
-   * The ship's mass with a given amount of fuel in the tank.
+   * A class as format 2 had it: it carries the afterburner or the brake, neither weighing anything,
+   * and no ammunition.
+   *
+   * @param formatVersion version of the file format
+   * @param id name of the ship class
+   * @param shape outline as a closed polygon in e
+   * @param radius radius of the collision circle, in e
+   * @param mass mass of the hull
+   * @param engineForce the engine's force at full throttle
+   * @param turnRate full rotation speed, in degrees per second
+   * @param hull hull points
+   * @param shield shield points
+   * @param shieldDelay seconds without damage before the shield recharges
+   * @param shieldRate shield points recharged per second
+   * @param energy energy points
+   * @param energyRate energy points recharged per second
+   * @param fuel how much fuel the tank holds
+   * @param fuelMass the mass of one unit of fuel
+   * @param weapons the weapons on the ship's mounts, by id
+   */
+  public ShipDef(
+      int formatVersion,
+      String id,
+      List<Point> shape,
+      double radius,
+      double mass,
+      double engineForce,
+      double turnRate,
+      double hull,
+      double shield,
+      double shieldDelay,
+      double shieldRate,
+      double energy,
+      double energyRate,
+      double fuel,
+      double fuelMass,
+      List<String> weapons) {
+    this(
+        formatVersion,
+        id,
+        shape,
+        radius,
+        mass,
+        engineForce,
+        turnRate,
+        hull,
+        shield,
+        shieldDelay,
+        shieldRate,
+        energy,
+        energyRate,
+        fuel,
+        fuelMass,
+        weapons,
+        weightless(),
+        new LinkedHashMap<>());
+  }
+
+  private static Map<String, Double> weightless() {
+    Map<String, Double> none = new LinkedHashMap<>();
+    for (String item : EQUIPMENT) {
+      none.put(item, 0.0);
+    }
+    return none;
+  }
+
+  /**
+   * The most rounds the class carries for a weapon.
+   *
+   * @param weapon the weapon's id
+   * @return the rounds, 0 when it has no magazine for it
+   */
+  public int magazine(String weapon) {
+    Integer rounds = magazines.get(weapon);
+    return rounds == null ? 0 : rounds;
+  }
+
+  /**
+   * The mass of the hull with a given amount of fuel in the tank, without equipment or ammunition.
+   * The simulation adds those for what the pilot carries.
    *
    * @param fuelLeft the fuel in the tank
    * @return the total mass

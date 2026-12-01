@@ -9,6 +9,7 @@ import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.EventSink;
@@ -16,6 +17,7 @@ import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.MatchStatus;
 import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -134,7 +136,7 @@ public final class World implements Simulation {
     this.allWalls = Edges.walls(level, pads.walls());
     this.walls = new Walls(allWalls, level.width(), level.height());
     this.mover = new Mover(walls, bodies, tuning);
-    this.ships = new Ships(level.spawns(), players, pilots);
+    this.ships = new Ships(level.spawns(), players, pilots, weapons);
     this.free = new FreeBodies(level.freeBodies(), players);
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
@@ -226,6 +228,7 @@ public final class World implements Simulation {
         continue;
       }
       ships.steer(i, input.players().get(i), tuning);
+      changeEquipment(i, input.players().get(i), now);
       abilities.use(i, input.players().get(i));
       jets.use(i, abilities.thrustShare(i));
       if (ships.landed(i)) {
@@ -323,11 +326,55 @@ public final class World implements Simulation {
         ships.hull[i] =
             StrictMath.min(ships.classes[i].hull(), ships.hull[i] + tuning.padRepairRate * DT);
       }
+      if (pads.offers(p, PadDef.EQUIPMENT)) {
+        // The rounds the pilot chose to carry are filled up again (FX_R03.07).
+        for (int w = 0; w < ships.rounds[i].length; w++) {
+          ships.rounds[i][w] = StrictMath.max(ships.rounds[i][w], ships.load[i][w]);
+        }
+      }
       if (pads.offers(p, PadDef.CHECKPOINT)) {
         PadDef pad = pads.defs[p];
         ships.placeAt(i, pad.x(), pad.y() + ships.radius(i, tuning) + 0.5, StrictMath.PI / 2);
       }
     }
+  }
+
+  /** The rounds a ship has left, one number per weapon mount. */
+  private List<Integer> rounds(int slot) {
+    List<Integer> left = new ArrayList<>();
+    for (int r : ships.rounds[slot]) {
+      left.add(r);
+    }
+    return left;
+  }
+
+  /**
+   * A ship landed on a pad that changes equipment swaps its piece of equipment with a new press of
+   * the ability button, to the next the class can carry, then none, and round again (FX_R03.07,
+   * FX_R02.12). The press is spent on the change: it does not also fire the ability.
+   */
+  private void changeEquipment(int i, PlayerInput input, long now) {
+    if (ships.classes[i] == null
+        || ships.landedOn[i] != Ships.ON_WALL
+        || !input.isHeld(PlayerInput.BUTTON_ABILITY)
+        || ships.abilityHeld[i]) {
+      return;
+    }
+    int p = pads.under(ships.x[i], ships.y[i], ships.radius(i, tuning));
+    if (p < 0 || !pads.serves(p, ships.team[i]) || !pads.offers(p, PadDef.EQUIPMENT)) {
+      return;
+    }
+    List<Ability> carried = new ArrayList<>();
+    for (Ability ability : Ability.values()) {
+      if (ability != Ability.NONE && ships.classes[i].equipment().containsKey(ability.item())) {
+        carried.add(ability);
+      }
+    }
+    carried.add(Ability.NONE);
+    int at = carried.indexOf(ships.ability[i]);
+    ships.ability[i] = carried.get((at + 1) % carried.size());
+    ships.abilityHeld[i] = true;
+    happened.add(new SimEvent.EquipmentChanged(now, i, ships.ability[i]));
   }
 
   /**
@@ -581,7 +628,11 @@ public final class World implements Simulation {
           ships.respawnIn[slot] * DT,
           ships.invulnerable[slot] * DT,
           ships.burst[slot] > 0,
-          ships.braking[slot]);
+          ships.braking[slot],
+          ships.ability[slot],
+          rounds(slot),
+          ships.classes[slot] == null ? 0 : ships.mass(slot, tuning),
+          ships.classes[slot] == null ? 0 : ships.acceleration(slot, tuning));
     }
 
     @Override
