@@ -1354,6 +1354,10 @@ class GameViewTest {
     // The tip is the end that points: it is farther from the middle than the base.
     float baseY = (arrow.y(1) + arrow.y(2)) / 2;
     assertTrue(tipY < baseY, "pointing down");
+    // Narrow, so that the eye tells the tip from the base: half as wide as it is long.
+    double length = Math.hypot(tipX - (arrow.x(1) + arrow.x(2)) / 2, tipY - baseY);
+    double base = Math.hypot(arrow.x(1) - arrow.x(2), arrow.y(1) - arrow.y(2));
+    assertEquals(0.5, base / length, 1e-3, "width over length");
     // In the cave both ships are in the one picture: no arrow.
     Duel cave = new Duel("grottan", "modern", 2);
     cave.frames(10);
@@ -1443,7 +1447,8 @@ class GameViewTest {
       shipY += hull.y(i) / hull.size();
     }
     // Hit from below on the hull alone: no mark. Then on the shield from the left.
-    for (double[] hit : new double[][] {{0, 5, 0, -40}, {5, 0, -40, 0}}) {
+    // Hit from below on the hull alone: no mark. Then on the shield from the left, and from below.
+    for (double[] hit : new double[][] {{0, 5, 0, -40}, {5, 0, -40, 0}, {5, 0, 0, -40}}) {
       duel.view.update(
           duel.sim.view(),
           duel.input,
@@ -1467,8 +1472,14 @@ class GameViewTest {
       DrawList.Polyline arc = marks.get(0);
       float midX = arc.x(arc.size() / 2);
       float midY = arc.y(arc.size() / 2);
-      assertTrue(midX < shipX - 3, "on the left, where it came from: " + midX + " vs " + shipX);
-      assertEquals(shipY, midY, 0.5, "level with the ship");
+      // The mark's middle lies the way the hit came from; the pane's y grows upward, as the
+      // world's does.
+      double dx = midX - shipX;
+      double dy = midY - shipY;
+      double way = Math.atan2(dy, dx);
+      double came = Math.atan2(hit[3], hit[2]);
+      assertEquals(
+          0, Math.IEEEremainder(way - came, 2 * Math.PI), 0.15, "the side it came from: " + way);
     }
     duel.frames(30);
     assertEquals(List.of(), shieldMarks(duel.panes().get(0).scene()), "faded after half a second");
@@ -1486,6 +1497,44 @@ class GameViewTest {
       }
     }
     return found;
+  }
+
+  @Test
+  @Krav("FX_R08.14")
+  void theRadarFadesWhileAShipIsUnderIt() {
+    // The first ship stands on the floor of a wide field: its pane stops at the field's bottom
+    // edge, so the ship sits low in the middle of the pane, under the radar.
+    LevelDef floor =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "golv",
+            8000,
+            8000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(4000, 40, 90),
+                new net.force2dev.fysix2.format.api.SpawnDef(1000, 7000, 0)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    Duel duel = new Duel(floor, "modern", 2, split(true));
+    duel.frames(5);
+    GamePane low = duel.panes().get(0);
+    GamePane high = duel.panes().get(1);
+    assertEquals(0.8f * 0.25f, radarPlate(low).strength(), 1e-6, "faded over the ship");
+    assertEquals(0.8f, radarPlate(high).strength(), 1e-6, "not over the other");
+  }
+
+  /** The radar's dark plate: the largest dot of the overlay. */
+  private static DrawList.Dot radarPlate(GamePane pane) {
+    DrawList.Dot plate = null;
+    for (DrawList.Shape shape : pane.overlay().shapes()) {
+      if (shape instanceof DrawList.Dot dot && (plate == null || dot.size() > plate.size())) {
+        plate = dot;
+      }
+    }
+    return plate;
   }
 
   /** A small empty level with the world settings given. */

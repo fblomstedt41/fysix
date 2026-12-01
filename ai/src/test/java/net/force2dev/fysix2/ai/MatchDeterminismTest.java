@@ -23,9 +23,10 @@ class MatchDeterminismTest {
    * computed when this test was written (macOS on Apple M1, Java 21). Any platform, and any later
    * change that is not meant to alter the game, must give the same value. Recorded again in wave
    * W5, when the engine began to burn fuel and the tuning values gained the fuel and edge values
-   * (docs/adr/0052).
+   * (docs/adr/0052), on top of the W4 gate's changes to the jet and the least mass of a shot in a
+   * wave (0055).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0xd1d6d0bff9e8519eL;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x3def4d21294ac92fL;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =
