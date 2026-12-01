@@ -383,6 +383,10 @@ class TextWalkTest {
               "weapon.none",
               // A ship beyond the soft edge: GameViewTest.
               "hud.outside",
+              // Equipment other than the afterburner on the display:
+              // GameSessionTest.theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded.
+              "hud.brake",
+              "hud.noEquipment",
               // Two ships destroyed at once, and a race nobody finishes.
               "results.draw",
               "results.noFinish",

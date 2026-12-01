@@ -197,7 +197,7 @@ krav:
     prio: Bör
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R03.06
     text: "Utrustning och ammunition ska väga, så att valet av last är en avvägning mot kvickhet."
     prio: Ska

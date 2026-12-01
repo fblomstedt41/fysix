@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
-| W5 | 50 | 16 | 27 | 0 |
+| W5 | 50 | 17 | 28 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -224,7 +224,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R01.05 | Ska | planerad | – | – |
 | FX_R01.08 | Bör | pågår | `GravityRolesTest.inTheMineAShipThatGivesNoGasFallsAndOneThatHoldsItsHeightBurnsFuel`, `GravityRolesTest.aShipOnABastionsPadIsShelteredFromShotsThatHitItWhenTheShieldIsGone`, `GravityRolesTest.withScarceFuelASlingRoundAPlanetGivesSpeedThatCostsNoFuel`, `GravityRolesTest.theCanalHasNoGravityAnywhere`, `GravityRolesTest.inTheWellAShipThatOnlyFallsGainsSpeedForNothingAndKeepsItThroughTheBottom`, `GravityRolesTest.inTheSolarWindAShipThatTakesTheGateByAPlanetWithoutSteeringIsPulledIntoIt`, `ShippedLevelsTest.everyLevelSaysWhatGravityIsForAndIsBuiltForIt` | – |
 | FX_R02.12 | Ska | klar | `EquipmentTest.aShipLandedOnAnEquipmentPadSwapsItsEquipmentAndHasItsRoundsFilled`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended` | – |
-| FX_R03.05 | Bör | planerad | – | – |
+| FX_R03.05 | Bör | klar | `GameSessionTest.theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded` | – |
 | FX_R03.06 | Ska | klar | `GameSessionTest.theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded`, `FormatsTest.aShipFileOfVersionTwoCarriesBothPiecesOfEquipmentWeightlessAndNoAmmunition`, `EquipmentTest.aShipAcceleratesByItsEngineOverTheMassOfHullEquipmentAmmunitionAndFuel`, `EquipmentTest.eachRoundFiredLeavesTheShipLighterAndWithoutRoundsTheWeaponIsSilent` | – |
 | FX_R03.07 | Ska | klar | `GameSessionTest.theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded`, `EquipmentTest.aShipLandedOnAnEquipmentPadSwapsItsEquipmentAndHasItsRoundsFilled`, `EquipmentTest.onAPadWithoutEquipmentTheAbilityFiresAndNothingIsFilled`, `EquipmentTest.aShipComesBackWithTheRoundsItsPilotChose`, `EquipmentTest.aPilotCarriesOnlyWhatItsClassCanCarry` | – |
 | FX_R03.09 | Ska | pågår | `GravityRolesTest.withScarceFuelASlingRoundAPlanetGivesSpeedThatCostsNoFuel`, `LevelWorldTest.theEngineBurnsFuelByItsGasAndADryEngineGivesNothing`, `LevelWorldTest.unlimitedFuelNeverRunsOutAndScarceFuelIsAShareOfTheTank`, `LevelWorldTest.aShipComesBackWithTheShareOfATankItStartedWith` | – |

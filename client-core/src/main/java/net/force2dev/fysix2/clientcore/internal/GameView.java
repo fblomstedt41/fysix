@@ -665,6 +665,24 @@ public final class GameView {
           texts.format(
               "hud.energyFuel", Texts.number(status.energy(), 0), Texts.number(status.fuel(), 0)));
       lines.add(texts.format("hud.speedWeapon", Texts.number(state.speed(), 0), weaponLine));
+      // What the ship weighs and what the engine makes of it, so that a heavy load can be seen
+      // (FX_R03.05); and what it carries, which a pad can change (FX_R03.07).
+      lines.add(
+          texts.format(
+              "hud.load", Texts.number(status.mass(), 1), Texts.number(status.acceleration(), 0)));
+      int bombMount = ship.weapons().indexOf("bomb");
+      lines.add(
+          texts.format(
+              "hud.kit",
+              texts.get(
+                  switch (status.ability()) {
+                    case AFTERBURNER -> "hud.afterburner";
+                    case BRAKE -> "hud.brake";
+                    case NONE -> "hud.noEquipment";
+                  }),
+              bombMount >= 0 && bombMount < status.rounds().size()
+                  ? status.rounds().get(bombMount)
+                  : 0));
     }
     RaceStatus race = view.race(slot);
     if (race.gates() > 0) {

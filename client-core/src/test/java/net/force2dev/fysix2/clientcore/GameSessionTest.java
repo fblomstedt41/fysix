@@ -358,7 +358,7 @@ class GameSessionTest {
   }
 
   @Test
-  @Krav({"FX_R03.07", "FX_R03.06", "FX_R18.09"})
+  @Krav({"FX_R03.07", "FX_R03.06", "FX_R03.05", "FX_R18.09"})
   void theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded() {
     Game game = new Game();
     game.press("Enter");
@@ -374,8 +374,24 @@ class GameSessionTest {
     game.press("Left");
     game.selectNth("Spelare 2", 1);
     game.press("Right");
+    game.selectNth("   skepp och utrustning", 2);
+    game.press("Right");
+    game.press("Right");
+    assertEquals(
+        "jagare, ingen utrustning", game.menu().rows().get(game.menu().selected()).value());
     game.select("Starta");
     game.press("Enter");
+    // The display shows the load, and what it makes of the engine (FX_R03.05).
+    List<String> shown = new ArrayList<>();
+    for (var pane : game.session.panes(1280, 720)) {
+      for (var block : pane.hud()) {
+        shown.addAll(block.lines());
+      }
+    }
+    assertTrue(shown.contains("Massa 12.3   Acceleration 179"), shown.toString());
+    assertTrue(shown.contains("Broms   Bomber 2"), shown.toString());
+    assertTrue(shown.contains("Massa 13.0   Acceleration 169"), "the bot's: " + shown);
+    assertTrue(shown.contains("Ingen utrustning   Bomber 4"), shown.toString());
     var status = game.session.view().status(0);
     assertEquals(net.force2dev.fysix2.sim.api.Ability.BRAKE, status.ability());
     assertEquals(List.of(0, 2), status.rounds());
