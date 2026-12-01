@@ -130,8 +130,11 @@ public final class SettingsEditor {
         text);
   }
 
-  /** The rows of one player's controls: device, steering, and a key for each action. */
-  static List<MenuRow> controlRows(SettingsDef s, int player) {
+  /**
+   * The rows of one player's controls: device, steering, and the key in force for each action
+   * (FX_R02.07).
+   */
+  static List<MenuRow> controlRows(SettingsDef s, InputMapper input, int player) {
     SettingsDef.PlayerControlsDef controls = s.players().get(player);
     boolean keyboard = controls.device().equals("keyboard");
     List<MenuRow> rows = new ArrayList<>();
@@ -142,8 +145,7 @@ public final class SettingsEditor {
             controls.steering().equals("point") ? "peka dit" : "sväng",
             !keyboard));
     for (Action action : Action.values()) {
-      rows.add(
-          new MenuRow(action.label(), controls.keys().getOrDefault(action.name(), "–"), keyboard));
+      rows.add(new MenuRow(action.label(), input.keyFor(player, action), keyboard));
     }
     rows.add(new MenuRow("Tillbaka", "", true));
     return rows;

@@ -396,6 +396,19 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav("FX_R02.07")
+  void aPlayerWithAGamepadIsShownItsGamepadForEveryAction() {
+    Game game = new Game();
+    game.select("Inställningar");
+    game.press("Enter");
+    game.select("Styrning, spelare 3");
+    game.press("Enter");
+    assertEquals("Styrning, spelare 3", game.menu().title());
+    assertEquals("handkontroll 1", game.value("Skjut"));
+    assertEquals("handkontroll 1", game.value("Gas"));
+  }
+
+  @Test
   @Krav("FX_R16.14")
   void theKeyTesterListsTheKeysHeldTogether() {
     Game game = new Game();

@@ -404,7 +404,7 @@ public final class GameFlow {
               ? List.of(new MenuRow("Nästa match", "", true), new MenuRow("Till menyn", "", true))
               : List.of(new MenuRow("Till menyn", "", true));
       case SETTINGS -> SettingsEditor.rows(settings);
-      case CONTROLS, REBIND -> SettingsEditor.controlRows(settings, controlsPlayer);
+      case CONTROLS, REBIND -> SettingsEditor.controlRows(settings, input, controlsPlayer);
       case FAILED -> List.of(new MenuRow("Avsluta", "", true));
       case MATCH, KEY_TEST -> List.of();
     };
