@@ -223,7 +223,15 @@ public final class SceneBuilder {
         xy[i * 2] = camera.screenX(points.get(i).x(), screenWidth);
         xy[i * 2 + 1] = camera.screenY(points.get(i).y(), screenHeight);
       }
-      out.add(new DrawList.Polyline(xy, true, Palette.WALL, 1f));
+      // A wall that hurts more than the standard is red; one that bounces more is dotted along its
+      // edges, so that rubber and spikes can be told from rock (FX_R07.06).
+      WallDef.Material material = wall.material();
+      out.add(
+          new DrawList.Polyline(
+              xy, true, material.damage() > 1 ? Palette.EMBER : Palette.WALL, 1f));
+      if (material.bounce() > 1) {
+        addSpringDots(xy, scale, out);
+      }
     }
 
     for (int i = 0; i < view.freeBodyCount(); i++) {
@@ -301,6 +309,33 @@ public final class SceneBuilder {
     float toX = x + (float) (quantityX / size * length);
     float toY = y + (float) (quantityY / size * length);
     addHeadedLine(x, y, toX, toY, scale, colour, 0.7f, out);
+  }
+
+  /** The gap between the dots along a springy wall's edges, in pixels at the reference height. */
+  private static final double SPRING_GAP = 10;
+
+  /** Dots along every edge of a closed outline, a fixed gap apart on screen. */
+  private static void addSpringDots(float[] xy, double scale, DrawList out) {
+    double gap = SPRING_GAP * scale;
+    int corners = xy.length / 2;
+    for (int i = 0; i < corners; i++) {
+      float x0 = xy[i * 2];
+      float y0 = xy[i * 2 + 1];
+      float x1 = xy[(i + 1) % corners * 2];
+      float y1 = xy[(i + 1) % corners * 2 + 1];
+      double length = Math.hypot(x1 - x0, y1 - y0);
+      int dots = (int) Math.min(400, length / gap);
+      for (int d = 1; d < dots; d++) {
+        double t = d / (double) dots;
+        out.add(
+            new DrawList.Dot(
+                (float) (x0 + (x1 - x0) * t),
+                (float) (y0 + (y1 - y0) * t),
+                (float) (2 * scale),
+                Palette.WALL,
+                0.8f));
+      }
+    }
   }
 
   static void addHeadedLine(

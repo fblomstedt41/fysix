@@ -1937,6 +1937,77 @@ class GameViewTest {
     }
   }
 
+  @Test
+  @Krav("FX_R07.06")
+  void aSharpWallIsRedAndASpringyWallIsDottedAlongItsEdges() {
+    var f =
+        new Object() {
+          net.force2dev.fysix2.format.api.WallDef wall(
+              String id, double x, double bounce, double damage) {
+            return new net.force2dev.fysix2.format.api.WallDef(
+                id,
+                List.of(
+                    new net.force2dev.fysix2.format.api.Point(x, 800),
+                    new net.force2dev.fysix2.format.api.Point(x + 100, 800),
+                    new net.force2dev.fysix2.format.api.Point(x + 100, 900),
+                    new net.force2dev.fysix2.format.api.Point(x, 900)),
+                new net.force2dev.fysix2.format.api.WallDef.Material(bounce, 1, damage));
+          }
+        };
+    LevelDef level =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "material",
+            4_000,
+            4_000,
+            List.of(
+                f.wall("sten", 900, 1, 1),
+                f.wall("taggar", 1_150, 1, 2.5),
+                f.wall("gummi", 1_400, 2, 0.2)),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(1_000, 1_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(1_400, 1_000, 180)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    Duel duel = new Duel(level, "modern", 2, split(false));
+    duel.frames(1);
+    List<DrawList.Shape> scene = duel.panes().get(0).scene().shapes();
+    List<DrawList.Polyline> walls =
+        scene.stream()
+            .filter(s -> s instanceof DrawList.Polyline l && l.closed() && l.size() == 4)
+            .map(DrawList.Polyline.class::cast)
+            .filter(l -> l.colour() == Palette.WALL || l.colour() == Palette.EMBER)
+            // The three squares; the walls round the field are long strips.
+            .filter(l -> Math.abs(Math.abs(l.x(2) - l.x(0)) - Math.abs(l.y(2) - l.y(0))) < 1)
+            .sorted(java.util.Comparator.comparingDouble(l -> l.x(0)))
+            .toList();
+    assertEquals(
+        List.of(Palette.WALL, Palette.EMBER, Palette.WALL),
+        walls.stream().map(DrawList.Shape::colour).toList(),
+        "rock, spikes, rubber from left to right");
+    for (int w = 0; w < 3; w++) {
+      DrawList.Polyline wall = walls.get(w);
+      float left = Math.min(wall.x(0), wall.x(2)) - 1;
+      float right = Math.max(wall.x(0), wall.x(2)) + 1;
+      float low = Math.min(wall.y(0), wall.y(2)) - 1;
+      float high = Math.max(wall.y(0), wall.y(2)) + 1;
+      long dots =
+          scene.stream()
+              .filter(
+                  s ->
+                      s instanceof DrawList.Dot d
+                          && d.colour() == Palette.WALL
+                          && d.x() >= left
+                          && d.x() <= right
+                          && d.y() >= low
+                          && d.y() <= high)
+              .count();
+      assertEquals(w == 2, dots >= 8, "dots along wall " + w + ": " + dots);
+    }
+  }
+
   /** Tells whether a point lies just above a pad's top line, within its width; y is up. */
   private static boolean above(float x, float y, DrawList.Polyline top) {
     return x >= Math.min(top.x(0), top.x(1))
