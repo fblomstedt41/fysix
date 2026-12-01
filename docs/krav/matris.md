@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
-| W5 | 50 | 19 | 40 | 0 |
+| W5 | 50 | 19 | 44 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -252,15 +252,15 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.04 | Ska | pågår | `CommandsTest.everyKindOfObjectCanBePlacedAndGetsANameOfItsOwn`, `CommandsTest.severalObjectsOfEveryKindAreMovedTurnedAndScaledTogether`, `CommandsTest.aTurnedLooseObjectAndZoneTurnTheirVelocityAndFlowAlong`, `CommandsTest.aBodyInOrbitMovesItsOrbitAndAMoonFollowsItsBody`, `CommandsTest.severalObjectsAreCopiedAndDeletedAtOnce` | – |
 | FX_R11.05 | Ska | klar | `CommandsTest.anEditThatCannotBeCarriedOutChangesNothing`, `CommandsTest.severalEditsGroupedAreOneStepToUndo`, `DocumentTest.theDocumentIsModifiedUntilSavedOrUndoneBackToTheSavedLevel`, `UndoTest.randomEditsUndoneAllGiveTheOriginalAndDoneAgainGiveTheEnd`, `UndoTest.theDocumentKeepsItsLastFiveHundredStepsToUndo` | – |
 | FX_R11.06 | Ska | pågår | `SchemaTest.everyFieldOfEveryRecordInTheLevelFormatHasADescriptionAUnitAndADefault`, `SchemaTest.theUnitsAndChoicesAreThoseOfTheFormat`, `SchemaTest.theDefaultsAreWhatANewLevelAndAPlacedObjectGet` | – |
-| FX_R11.07 | Ska | planerad | – | – |
-| FX_R11.08 | Ska | planerad | – | – |
-| FX_R11.09 | Ska | planerad | – | – |
+| FX_R11.07 | Ska | pågår | `AidsTest.theFightersAccelerationIsReadFromItsShipClass`, `AidsTest.eachSourceHasItsReachAndTheCircleWhereItsPullEqualsTheFightersAcceleration`, `AidsTest.theFieldGivesThePullAtEachPointAndWhetherItBeatsTheEngine` | – |
+| FX_R11.08 | Ska | pågår | `AidsTest.theBodiesAreWhereTheirOrbitsPutThemAtAGameTime` | – |
+| FX_R11.09 | Ska | pågår | `AidsTest.aProbeBodyTakesThePathAThrownObjectTakesWithTheBodiesMoving` | – |
 | FX_R11.10 | Bör | planerad | – | – |
 | FX_R11.12 | Ska | pågår | `CheckTest.everyShippedLevelPassesTheCheck`, `CheckTest.aStartPointInAWallOrABodyIsAnError`, `CheckTest.aStartPointWhereThePullIsStrongerThanTheEngineIsAnError`, `CheckTest.anOrbitAroundABodyThatIsMissingIsAnError`, `CheckTest.aZoneWhollyInsideWallsIsAnError`, `CheckTest.aModeWithoutTheObjectsItNeedsIsAnError`, `CheckTest.whatWouldMakeTheFileUnreadableIsAnError` | – |
 | FX_R11.15 | Ska | pågår | `DocumentTest.aLevelBuiltInTheEditorIsOneFileThatAnotherDocumentOpensAsTheSameLevel` | – |
 | FX_R11.17 | Ska | planerad | – | – |
 | FX_R11.24 | Ska | planerad | – | – |
-| FX_R11.25 | Bör | planerad | – | – |
+| FX_R11.25 | Bör | pågår | `AidsTest.atTheCursorTheEscapeSpeedIsWhatItTakesToLeave`, `AidsTest.atTheCursorTheCircularSpeedKeepsAThrowAtTheSameDistance`, `AidsTest.atTheCursorAPassTurnsAsItsSpeedSays` | – |
 | FX_R11.26 | Ska | pågår | `DocumentTest.savingAndOpeningEveryShippedLevelGivesTheSameLevel`, `DocumentTest.aShippedLevelCanBeSavedAsOnesOwnAndOpenedFromThere` | – |
 | FX_R11.27 | Ska | pågår | `CheckTest.everyShippedLevelPassesTheCheck`, `CheckTest.aBodyWhosePathCrossesAWallIsWarnedOf`, `CheckTest.aBodyWhosePathCrossesAnotherBodysPathIsWarnedOf`, `CheckTest.bodiesThatGoRoundTogetherOnOneCircleAreNotWarnedOfUnlessTheyTouch`, `CheckTest.aMoonWhosePathRunsThroughABodyThatStandsStillIsWarnedOf` | – |
 | FX_R13.04 | Ska | klar | `GameSessionTest.theRacingBotFliesARaceFromTheMenuAndTheResultsShowTheBestTimeItCannotBeat`, `BestTimesTest.aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart`, `BestTimesTest.aTimeSetWithOtherRulesThanTheModesStandardIsMarkedAsChangedRules`, `RecordsFormatTest.aBestTimeIsKeptPerLevelModeAndRuleSetWithTheMarkOfChangedRules` | – |

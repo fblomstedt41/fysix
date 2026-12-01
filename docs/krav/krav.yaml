@@ -1565,19 +1565,19 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R11.08
     text: "Fasta banor för planeter och månar ska ritas ut, och en tidsreglage ska visa var kropparna är vid en viss speltid."
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R11.09
     text: "Man ska kunna släppa en provkropp med vald hastighet och se dess väntade bana, med hänsyn till kroppar som rör sig."
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R11.10
     text: "Ett spegelverktyg ska kunna hålla en bana symmetrisk i två eller fyra delar, för rättvisa flerspelarbanor."
     prio: Bör
@@ -1673,7 +1673,7 @@ krav:
     prio: Bör
     vag: W5
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R11.26
     text: "Varje medföljande bana och uppdrag ska kunna öppnas i editorn och sparas som eget."
     prio: Ska
