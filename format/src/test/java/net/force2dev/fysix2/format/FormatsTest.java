@@ -339,6 +339,18 @@ class FormatsTest {
       assertEquals("Flyglabbet", level.name());
       assertEquals(3, level.bodies().size());
     }
+    // Every level the game ships passes the format's checks, not only the flight lab's.
+    List<Path> levels;
+    try (java.util.stream.Stream<Path> files = Files.list(ASSETS.resolve("levels"))) {
+      levels = files.filter(f -> f.toString().endsWith(".json")).sorted().toList();
+    }
+    assertTrue(levels.size() >= 11, "the flight lab's level and ten for the game: " + levels);
+    for (Path file : levels) {
+      try (InputStream in = Files.newInputStream(file)) {
+        LevelDef level = Formats.readLevel(in, file.getFileName().toString());
+        assertEquals(FormatVersion.LEVEL, level.formatVersion(), file.toString());
+      }
+    }
     try (InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {
       TuningSet tuning = Formats.readTuning(in, "tuning.json");
       assertEquals(200.0, tuning.value("ship.thrustAccel"));

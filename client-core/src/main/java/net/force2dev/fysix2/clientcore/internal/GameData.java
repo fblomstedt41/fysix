@@ -24,13 +24,22 @@ import net.force2dev.fysix2.sim.api.Simulations;
 /** The game's data files, read and checked once at start. */
 public final class GameData {
 
-  /** The levels that ship with the game, in the order the menu offers them. */
+  /**
+   * The levels that ship with the game, in the order the menu offers them: five for the duel, two
+   * of them caves, and five for the race (FX_R09.11).
+   */
   public static final List<String> LEVELS =
       List.of(
           "levels/tvillingarna.json",
           "levels/grottan.json",
           "levels/manringen.json",
-          "levels/runt-planeten.json");
+          "levels/gruvan.json",
+          "levels/bastionerna.json",
+          "levels/runt-planeten.json",
+          "levels/snalskjutsen.json",
+          "levels/kanalen.json",
+          "levels/brunnen.json",
+          "levels/solvinden.json");
 
   /** The modes the game offers, in the order the menu offers them (FX_R09.02). */
   static final List<String> MODES = List.of("duel", "race");

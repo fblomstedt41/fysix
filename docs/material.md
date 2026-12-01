@@ -14,10 +14,16 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/weapons/bomb.json` | Vapen: bomben | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/cannon.json` | Vapen: kanonen | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/shrapnel.json` | Splitter från en explosion | Skriven för projektet | Projektets egen; beställaren äger |
+| `levels/bastionerna.json` | Bana: Bastionerna (duell) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
+| `levels/brunnen.json` | Bana: Brunnen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/flyglabb.json` | Bana: Flyglabbet | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/grottan.json` | Bana: Grottan | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `levels/gruvan.json` | Bana: Gruvan (duell, grotta) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
+| `levels/kanalen.json` | Bana: Kanalen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/manringen.json` | Bana: Månringen | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/runt-planeten.json` | Bana: Runt planeten (lopp) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `levels/snalskjutsen.json` | Bana: Snålskjutsen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
+| `levels/solvinden.json` | Bana: Solvinden (lopp, 100 000 e bred) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/tvillingarna.json` | Bana: Tvillingarna | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |

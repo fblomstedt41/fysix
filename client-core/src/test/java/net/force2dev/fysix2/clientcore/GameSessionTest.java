@@ -536,13 +536,18 @@ class GameSessionTest {
             System.getLogger("test"));
     game.press("Enter");
     assertEquals("Duell", game.menu().title());
+    assertEquals(
+        java.util.Set.of("Tvillingarna", "Månringen", "Gruvan", "Bastionerna"), offered(game));
+  }
+
+  /** The levels the "Bana" row offers, going round it once. */
+  private static java.util.Set<String> offered(Game game) {
     game.select("Bana");
     java.util.Set<String> offered = new java.util.LinkedHashSet<>();
-    for (int i = 0; i < 4; i++) {
-      offered.add(game.value("Bana"));
+    for (int i = 0; i < 20 && offered.add(game.value("Bana")); i++) {
       game.press("Right");
     }
-    assertEquals(java.util.Set.of("Tvillingarna", "Månringen"), offered);
+    return offered;
   }
 
   @Test

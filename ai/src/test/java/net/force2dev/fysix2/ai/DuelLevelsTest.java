@@ -23,11 +23,20 @@ import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
-/** The duel levels that ship with the game (W3). */
+/** The duel levels that ship with the game (W3, and two more in W5). */
 class DuelLevelsTest {
 
+  /** Every shipped duel level; the long run of bot matches plays them all. */
   static final List<String> DUEL_LEVELS =
-      List.of("levels/tvillingarna.json", "levels/grottan.json", "levels/manringen.json");
+      List.of(
+          "levels/tvillingarna.json",
+          "levels/grottan.json",
+          "levels/manringen.json",
+          "levels/gruvan.json",
+          "levels/bastionerna.json");
+
+  /** The flight lab's own level names the duel but is not one of the game's. */
+  private static final String FLIGHT_LAB = "levels/flyglabb.json";
 
   static LevelDef level(String path) throws IOException {
     try (InputStream in = Files.newInputStream(Path.of("..", "assets").resolve(path))) {
@@ -51,9 +60,24 @@ class DuelLevelsTest {
   }
 
   @Test
+  void theBotTestsAndTheLongRunCoverEveryShippedDuelLevel() throws IOException {
+    // A duel level added to the game but not to this list would never meet the bots.
+    List<String> shipped = new ArrayList<>();
+    try (java.util.stream.Stream<Path> files = Files.list(Path.of("..", "assets", "levels"))) {
+      for (Path file : files.sorted().toList()) {
+        String path = "levels/" + file.getFileName();
+        if (!path.equals(FLIGHT_LAB) && level(path).modes().contains(MatchSetup.DUEL)) {
+          shipped.add(path);
+        }
+      }
+    }
+    assertEquals(shipped.stream().sorted().toList(), DUEL_LEVELS.stream().sorted().toList());
+  }
+
+  @Test
   @Krav({"FX_R09.01.01", "FX_R01.04"})
   void everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets() throws IOException {
-    assertEquals(3, DUEL_LEVELS.size(), "at least three duel levels");
+    assertEquals(5, DUEL_LEVELS.size(), "five duel levels");
     for (String path : DUEL_LEVELS) {
       LevelDef level = level(path);
       assertTrue(level.spawns().size() >= 4, path + " has room for four");

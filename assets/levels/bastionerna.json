@@ -1,0 +1,531 @@
+{
+  "formatVersion": 5,
+  "name": "Bastionerna",
+  "width": 10000,
+  "height": 10000,
+  "walls": [
+    {
+      "id": "foten-sv",
+      "points": [
+        {
+          "x": 1700,
+          "y": 1650
+        },
+        {
+          "x": 2300,
+          "y": 1650
+        },
+        {
+          "x": 2200,
+          "y": 2000
+        },
+        {
+          "x": 1800,
+          "y": 2000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "foten-so",
+      "points": [
+        {
+          "x": 7700,
+          "y": 1650
+        },
+        {
+          "x": 8300,
+          "y": 1650
+        },
+        {
+          "x": 8200,
+          "y": 2000
+        },
+        {
+          "x": 7800,
+          "y": 2000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "foten-nv",
+      "points": [
+        {
+          "x": 1700,
+          "y": 7650
+        },
+        {
+          "x": 2300,
+          "y": 7650
+        },
+        {
+          "x": 2200,
+          "y": 8000
+        },
+        {
+          "x": 1800,
+          "y": 8000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "foten-no",
+      "points": [
+        {
+          "x": 7700,
+          "y": 7650
+        },
+        {
+          "x": 8300,
+          "y": 7650
+        },
+        {
+          "x": 8200,
+          "y": 8000
+        },
+        {
+          "x": 7800,
+          "y": 8000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "klippan-syd",
+      "points": [
+        {
+          "x": 5000,
+          "y": 3600
+        },
+        {
+          "x": 5300,
+          "y": 3900
+        },
+        {
+          "x": 5000,
+          "y": 4200
+        },
+        {
+          "x": 4700,
+          "y": 3900
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "klippan-norr",
+      "points": [
+        {
+          "x": 5000,
+          "y": 5800
+        },
+        {
+          "x": 5300,
+          "y": 6100
+        },
+        {
+          "x": 5000,
+          "y": 6400
+        },
+        {
+          "x": 4700,
+          "y": 6100
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "klippan-väst",
+      "points": [
+        {
+          "x": 3900,
+          "y": 4700
+        },
+        {
+          "x": 4200,
+          "y": 5000
+        },
+        {
+          "x": 3900,
+          "y": 5300
+        },
+        {
+          "x": 3600,
+          "y": 5000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "klippan-öst",
+      "points": [
+        {
+          "x": 6100,
+          "y": 4700
+        },
+        {
+          "x": 6400,
+          "y": 5000
+        },
+        {
+          "x": 6100,
+          "y": 5300
+        },
+        {
+          "x": 5800,
+          "y": 5000
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    }
+  ],
+  "bodies": [],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 3600,
+      "y": 3600,
+      "headingDegrees": 45
+    },
+    {
+      "x": 6400,
+      "y": 3600,
+      "headingDegrees": 135
+    },
+    {
+      "x": 3600,
+      "y": 6400,
+      "headingDegrees": -45
+    },
+    {
+      "x": 6400,
+      "y": 6400,
+      "headingDegrees": -135
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Fyra baser i hörnen, var och en under en sköld av omvänd gravitation som trycker bort skott och skepp. Gravitationen är ett skydd: på plattan under skölden tankar och lagas man i skydd för det mesta som skjuts mot en, men inne i skyddet går det inte att skjuta.",
+  "builder": "Fysix",
+  "edge": "soft",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "shelter",
+  "minView": 180,
+  "maxView": 2400,
+  "gravityPoints": [
+    {
+      "id": "skölden-sv",
+      "x": 2000,
+      "y": 2800,
+      "coreRadius": 400,
+      "strength": -300,
+      "range": 1600
+    },
+    {
+      "id": "skölden-so",
+      "x": 8000,
+      "y": 2800,
+      "coreRadius": 400,
+      "strength": -300,
+      "range": 1600
+    },
+    {
+      "id": "skölden-nv",
+      "x": 2000,
+      "y": 8800,
+      "coreRadius": 400,
+      "strength": -300,
+      "range": 1600
+    },
+    {
+      "id": "skölden-no",
+      "x": 8000,
+      "y": 8800,
+      "coreRadius": 400,
+      "strength": -300,
+      "range": 1600
+    }
+  ],
+  "pads": [
+    {
+      "id": "platta-sv",
+      "x": 2000,
+      "y": 2020,
+      "width": 300,
+      "team": -1,
+      "services": [
+        "fuel",
+        "repair"
+      ]
+    },
+    {
+      "id": "platta-so",
+      "x": 8000,
+      "y": 2020,
+      "width": 300,
+      "team": -1,
+      "services": [
+        "fuel",
+        "repair"
+      ]
+    },
+    {
+      "id": "platta-nv",
+      "x": 2000,
+      "y": 8020,
+      "width": 300,
+      "team": -1,
+      "services": [
+        "fuel",
+        "repair"
+      ]
+    },
+    {
+      "id": "platta-no",
+      "x": 8000,
+      "y": 8020,
+      "width": 300,
+      "team": -1,
+      "services": [
+        "fuel",
+        "repair"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "freden-sv",
+      "points": [
+        {
+          "x": 2831,
+          "y": 2594
+        },
+        {
+          "x": 2344,
+          "y": 3081
+        },
+        {
+          "x": 1656,
+          "y": 3081
+        },
+        {
+          "x": 1169,
+          "y": 2594
+        },
+        {
+          "x": 1169,
+          "y": 1906
+        },
+        {
+          "x": 1656,
+          "y": 1419
+        },
+        {
+          "x": 2344,
+          "y": 1419
+        },
+        {
+          "x": 2831,
+          "y": 1906
+        }
+      ],
+      "gravity": {
+        "x": 0,
+        "y": 0
+      },
+      "drag": 0,
+      "current": {
+        "x": 0,
+        "y": 0
+      },
+      "damage": 0,
+      "noFire": true
+    },
+    {
+      "id": "freden-so",
+      "points": [
+        {
+          "x": 8831,
+          "y": 2594
+        },
+        {
+          "x": 8344,
+          "y": 3081
+        },
+        {
+          "x": 7656,
+          "y": 3081
+        },
+        {
+          "x": 7169,
+          "y": 2594
+        },
+        {
+          "x": 7169,
+          "y": 1906
+        },
+        {
+          "x": 7656,
+          "y": 1419
+        },
+        {
+          "x": 8344,
+          "y": 1419
+        },
+        {
+          "x": 8831,
+          "y": 1906
+        }
+      ],
+      "gravity": {
+        "x": 0,
+        "y": 0
+      },
+      "drag": 0,
+      "current": {
+        "x": 0,
+        "y": 0
+      },
+      "damage": 0,
+      "noFire": true
+    },
+    {
+      "id": "freden-nv",
+      "points": [
+        {
+          "x": 2831,
+          "y": 8594
+        },
+        {
+          "x": 2344,
+          "y": 9081
+        },
+        {
+          "x": 1656,
+          "y": 9081
+        },
+        {
+          "x": 1169,
+          "y": 8594
+        },
+        {
+          "x": 1169,
+          "y": 7906
+        },
+        {
+          "x": 1656,
+          "y": 7419
+        },
+        {
+          "x": 2344,
+          "y": 7419
+        },
+        {
+          "x": 2831,
+          "y": 7906
+        }
+      ],
+      "gravity": {
+        "x": 0,
+        "y": 0
+      },
+      "drag": 0,
+      "current": {
+        "x": 0,
+        "y": 0
+      },
+      "damage": 0,
+      "noFire": true
+    },
+    {
+      "id": "freden-no",
+      "points": [
+        {
+          "x": 8831,
+          "y": 8594
+        },
+        {
+          "x": 8344,
+          "y": 9081
+        },
+        {
+          "x": 7656,
+          "y": 9081
+        },
+        {
+          "x": 7169,
+          "y": 8594
+        },
+        {
+          "x": 7169,
+          "y": 7906
+        },
+        {
+          "x": 7656,
+          "y": 7419
+        },
+        {
+          "x": 8344,
+          "y": 7419
+        },
+        {
+          "x": 8831,
+          "y": 7906
+        }
+      ],
+      "gravity": {
+        "x": 0,
+        "y": 0
+      },
+      "drag": 0,
+      "current": {
+        "x": 0,
+        "y": 0
+      },
+      "damage": 0,
+      "noFire": true
+    }
+  ],
+  "gates": []
+}
