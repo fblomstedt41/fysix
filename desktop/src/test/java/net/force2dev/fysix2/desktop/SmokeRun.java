@@ -7,6 +7,7 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.controllers.Controllers;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.lang.management.ManagementFactory;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,6 +38,15 @@ public final class SmokeRun extends ApplicationAdapter {
   private double inMatch;
   private long firstTick = -1;
   private long lastTick;
+
+  /** Seconds from the program's start until the main menu was first drawn (FX_R19.04). */
+  private double toMenu = -1;
+
+  /** When the key that starts the duel went down, by the clock; 0 before. */
+  private long startPressed;
+
+  /** Seconds from that key until the duel was first drawn (FX_R19.04). */
+  private double toMatch = -1;
 
   private SmokeRun(double seconds, Path report) {
     this.seconds = seconds;
@@ -108,12 +118,23 @@ public final class SmokeRun extends ApplicationAdapter {
     if (step > 0 && step <= script.size() * 2) {
       String key = script.get((step - 1) / 2)[0];
       if (step % 2 == 1) {
+        if ((step - 1) / 2 == script.size() - 1 && startPressed == 0) {
+          startPressed = System.nanoTime();
+        }
         game.session().input().keyDown(key);
       } else {
         game.session().input().keyUp(key);
       }
     }
     game.render();
+    if (toMenu < 0 && game.session().menu() != null) {
+      toMenu =
+          (System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime())
+              / 1000.0;
+    }
+    if (toMatch < 0 && startPressed != 0 && game.session().matchVisible()) {
+      toMatch = (System.nanoTime() - startPressed) / 1e9;
+    }
     if (game.session().matchVisible()) {
       inMatch += delta;
       long tick = game.session().view().tick();
@@ -144,6 +165,16 @@ public final class SmokeRun extends ApplicationAdapter {
             inMatch,
             firstTick,
             lastTick));
+    text.append(
+        String.format(
+            Locale.ROOT,
+            "- huvudmenyn ritad %.2f s efter programmets start (FX_R19.04: högst 5 s)%n",
+            toMenu));
+    text.append(
+        String.format(
+            Locale.ROOT,
+            "- duellen ritad %.2f s efter tangenten som startade den (FX_R19.04: högst 2 s)%n",
+            toMatch));
     text.append("- ljud som libGDX startade: ").append(game.audio().started()).append('\n');
     text.append("- handkontroller som syntes: ")
         .append(Controllers.getControllers().size)

@@ -2430,7 +2430,7 @@ krav:
     prio: Bör
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R19.05
     text: "Felaktiga datafiler ska ge ett felmeddelande som anger fil och fält, inte en krasch."
     prio: Ska

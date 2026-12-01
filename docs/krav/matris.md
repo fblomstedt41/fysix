@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 11 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
-| W5 | 50 | 13 | 22 | 0 |
+| W5 | 50 | 13 | 23 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -268,7 +268,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R16.09 | Ska | planerad | – | – |
 | FX_R18.14 | Ska | planerad | – | – |
 | FX_R18.15 | Bör | planerad | – | – |
-| FX_R19.04 | Bör | planerad | – | – |
+| FX_R19.04 | Bör | pågår | `StartTimeTest.theGameReachesItsMainMenuWithinFiveSecondsAndLoadsEveryLevelWithinTwo` | – |
 | FX_R19.09 | Ska | pågår | `GameSessionTest.settingsSavedInOneRunAreInForceInTheNext`, `BestTimesTest.aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart`, `HomeDirectoryTest.aFileWrittenIsReadAgainByTheNextStartAndLiesInTheUsersOwnDirectory` | – |
 | FX_R19.10 | Ska | pågår | `GameSessionTest.aBrokenSettingsFileIsSetAsideAndTheGameStartsWithTheShippedSettings`, `GameSessionTest.aBrokenRecordsFileIsSetAsideAndTheMainMenuSaysSo`, `BestTimesTest.aBrokenRecordsFileIsSetAsideAndTheGameStartsWithoutBestTimes`, `HomeDirectoryTest.aBrokenFileIsMovedAsideWithoutLosingAnEarlierOne`, `RecordsFormatTest.aRecordsFileThatCannotBeTrustedIsRejectedSoThatTheGameCanSetItAside` | – |
 
