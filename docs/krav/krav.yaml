@@ -479,13 +479,13 @@ krav:
     prio: Bör
     vag: W4
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R05.05
     text: "Varje skepp som gasar ska ha en motorstråle: en kon bakom skeppet, med räckvidd och styrka i proportion till motorkraften, som trycker undan föremål i nivå A och B."
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R05.06
     text: "Motorstoftet ska födas med skeppets hastighet plus utblåsets, och därefter röra sig fritt under gravitation, tryckvågor och andra motorstrålar."
     prio: Ska
@@ -1871,7 +1871,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R14.06
     text: "Knuffen från en våg ska dämpas bakom väggar och fasta kroppar."
     prio: Bör
