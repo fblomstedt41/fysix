@@ -39,6 +39,8 @@ public final class ClientTuning {
   private double explosionFlashLife;
   private double shakeAmplitude;
   private double shakeSeconds;
+  private double contactSparksPerSpeed;
+  private double shieldMarkLife;
 
   /**
    * The names of the values the client uses.
@@ -76,7 +78,9 @@ public final class ClientTuning {
         "explosion.flashRadius",
         "explosion.flashLife",
         "shake.amplitude",
-        "shake.seconds");
+        "shake.seconds",
+        "contact.sparksPerSpeed",
+        "shield.markLife");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -95,7 +99,8 @@ public final class ClientTuning {
           "explosion.sparkLife",
           "explosion.smokeLife",
           "explosion.flashLife",
-          "shake.seconds");
+          "shake.seconds",
+          "shield.markLife");
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -186,6 +191,8 @@ public final class ClientTuning {
     explosionFlashLife = set.value("explosion.flashLife");
     shakeAmplitude = set.value("shake.amplitude");
     shakeSeconds = set.value("shake.seconds");
+    contactSparksPerSpeed = set.value("contact.sparksPerSpeed");
+    shieldMarkLife = set.value("shield.markLife");
   }
 
   /**
@@ -227,6 +234,8 @@ public final class ClientTuning {
       case "explosion.flashLife" -> explosionFlashLife = value;
       case "shake.amplitude" -> shakeAmplitude = value;
       case "shake.seconds" -> shakeSeconds = value;
+      case "contact.sparksPerSpeed" -> contactSparksPerSpeed = value;
+      case "shield.markLife" -> shieldMarkLife = value;
       default -> {
         return false;
       }
@@ -507,5 +516,24 @@ public final class ClientTuning {
    */
   public double shakeSeconds() {
     return shakeSeconds;
+  }
+
+  /**
+   * Sparks thrown out by a ship's contact with a wall, a body or a loose object, per e/s of impact
+   * speed (FX_R14.14).
+   *
+   * @return sparks per e/s
+   */
+  public double contactSparksPerSpeed() {
+    return contactSparksPerSpeed;
+  }
+
+  /**
+   * How long the mark of a hit on the shield takes to fade (FX_R14.14).
+   *
+   * @return seconds
+   */
+  public double shieldMarkLife() {
+    return shieldMarkLife;
   }
 }

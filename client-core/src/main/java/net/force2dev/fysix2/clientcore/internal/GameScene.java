@@ -31,6 +31,7 @@ final class GameScene {
       CameraState camera,
       Particles particles,
       Flashes flashes,
+      ShieldHits shieldHits,
       ShipDef shipShape,
       List<Integer> players,
       List<PredictedPath> paths,
@@ -89,8 +90,49 @@ final class GameScene {
           height,
           scale,
           out);
+      float mark = shieldHits.strength(slot);
+      if (mark > 0) {
+        shieldMark(
+            view.ship(slot), ahead, shieldHits.angle(slot), mark, camera, width, height, out);
+      }
     }
     return out;
+  }
+
+  /** How far round the shield the mark of a hit reaches, on each side of where it struck. */
+  private static final double MARK_HALF_ANGLE = Math.toRadians(40);
+
+  /**
+   * The mark is drawn this many times the ship's radius out, and never closer than these pixels.
+   */
+  private static final double MARK_RADIUS = 1.7;
+
+  private static final double MARK_LEAST_PIXELS = 9;
+
+  /** An arc of the shield on the side a hit came from (FX_R14.14). */
+  private static void shieldMark(
+      ShipState ship,
+      double ahead,
+      double angle,
+      float strength,
+      CameraState camera,
+      int width,
+      int height,
+      DrawList out) {
+    double cx = camera.screenX(ship.x() + ship.velocityX() * ahead, width);
+    double cy = camera.screenY(ship.y() + ship.velocityY() * ahead, height);
+    double radius =
+        Math.max(
+            ship.radius() * MARK_RADIUS * camera.zoom(),
+            MARK_LEAST_PIXELS * Camera.screenScale(height));
+    int points = 7;
+    float[] xy = new float[points * 2];
+    for (int i = 0; i < points; i++) {
+      double a = angle - MARK_HALF_ANGLE + 2 * MARK_HALF_ANGLE * i / (points - 1);
+      xy[i * 2] = (float) (cx + Math.cos(a) * radius);
+      xy[i * 2 + 1] = (float) (cy + Math.sin(a) * radius);
+    }
+    out.add(new DrawList.Polyline(xy, false, Palette.LIGHT, strength));
   }
 
   static Palette colour(List<Integer> players, int slot) {

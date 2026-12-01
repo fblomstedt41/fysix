@@ -23,3 +23,9 @@ FX_R14.13 asks that an explosion consists of a flash, shrapnel, sparks, smoke, a
 - **The flight lab's panel has 75 values** (64 before). Its reference image `lab-screen.png` says "(51 till nedanför)" and must be reviewed again; it will be put to the image reviewer together with the other images that W4 changes.
 - **Sizes within a step are the same:** two ships of different mass within the small step explode with the same flash, sparks, smoke, sound and shake; only their shrapnel differs. This is the builder's reading of "scaled by mass", with the steps of FX_R14.05. A size that follows the mass itself would need the mass in the `Exploded` event.
 - **What a test cannot tell:** whether the flash, the smoke and the shake look right, and whether the deeper sound sounds right. That is for the playtest.
+
+## Addendum, 2026-12-01: contact sparks and shield marks (FX_R14.14)
+
+- **A ship's contact** with a wall, a body or a loose object (a `Collided` event with the ship as mover) throws out sparks: `contact.sparksPerSpeed` (0.1) per e/s of impact speed, at up to the impact speed, scaled by the particles setting.
+- **A hit on the shield** (a `Damaged` event with a shield loss) draws an arc of 80° round the ship, 1.7 times its radius out and never closer than 9 reference pixels, centred on the side the hit came from. It fades over `shield.markLife` (0.35 s); a later hit replaces it. A hit on the hull alone leaves no mark.
+- The two values join the client's values in tuning version 4. The flight lab's panel has 77 values.

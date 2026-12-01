@@ -99,6 +99,8 @@ final class ClientFixtures {
     v.put("explosion.flashLife", 0.25);
     v.put("shake.amplitude", 0.04);
     v.put("shake.seconds", 0.35);
+    v.put("contact.sparksPerSpeed", 0.1);
+    v.put("shield.markLife", 0.35);
     return new TuningSet(1, v);
   }
 

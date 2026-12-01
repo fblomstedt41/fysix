@@ -75,6 +75,8 @@
     "explosion.flashRadius" : 90,
     "explosion.flashLife" : 0.25,
     "shake.amplitude" : 0.04,
-    "shake.seconds" : 0.35
+    "shake.seconds" : 0.35,
+    "contact.sparksPerSpeed" : 0.1,
+    "shield.markLife" : 0.35
   }
 }

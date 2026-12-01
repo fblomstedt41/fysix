@@ -72,6 +72,7 @@ public final class GameView {
   private final double[] factor;
   private final Particles particles = new Particles(MAX_PARTICLES, 1L);
   private final Flashes flashes = new Flashes();
+  private final ShieldHits shieldHits;
 
   /**
    * How far each pane's camera is thrown about now, as a share of its view (FX_R08.15): the shared
@@ -123,6 +124,7 @@ public final class GameView {
     this.flashShare = settings.flashes();
     this.split = splitFromStart;
     shake = new double[players.size()];
+    shieldHits = new ShieldHits(players.size());
     half = new double[players.size()];
     factor = new double[players.size()];
     for (int slot = 0; slot < players.size(); slot++) {
@@ -179,9 +181,30 @@ public final class GameView {
       shake[pane] = shake[pane] * settle < STILL ? 0 : shake[pane] * settle;
     }
     flashes.update(seconds);
+    shieldHits.update(seconds);
     for (SimEvent event : events) {
-      if (event instanceof SimEvent.Exploded explosion) {
-        explode(view, explosion);
+      switch (event) {
+        case SimEvent.Exploded explosion -> explode(view, explosion);
+        case SimEvent.Collided hit when hit.mover() == SimEvent.Mover.SHIP ->
+            // Sparks in proportion to how hard the ship hit (FX_R14.14).
+            particles.emitBurst(
+                hit.x(),
+                hit.y(),
+                0,
+                0,
+                (int)
+                    Math.round(hit.impactSpeed() * tuning.contactSparksPerSpeed() * particleShare),
+                hit.impactSpeed(),
+                tuning.explosionSparkLife());
+        case SimEvent.Damaged damaged when damaged.shieldLoss() > 0 -> {
+          // The shield shows the side the hit came from (FX_R14.14).
+          ShipState ship = view.ship(damaged.slot());
+          shieldHits.hit(
+              damaged.slot(),
+              Math.atan2(damaged.y() - ship.y(), damaged.x() - ship.x()),
+              tuning.shieldMarkLife());
+        }
+        default -> {}
       }
     }
     for (int slot = 0; slot < players.size(); slot++) {
@@ -497,7 +520,17 @@ public final class GameView {
         width,
         height,
         GameScene.build(
-            view, alpha, camera, particles, flashes, ship, players, predicted, width, height),
+            view,
+            alpha,
+            camera,
+            particles,
+            flashes,
+            shieldHits,
+            ship,
+            players,
+            predicted,
+            width,
+            height),
         rings,
         Radar.build(view, still, width, height, players, owners),
         hud);

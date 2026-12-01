@@ -1384,6 +1384,95 @@ class GameViewTest {
     assertTrue(lastEffect < firstShipOrShot, lastEffect + " is after " + firstShipOrShot);
   }
 
+  @Test
+  @Krav("FX_R14.14")
+  void aShipsContactThrowsSparksInProportionToHowHardItHit() {
+    long[] sparks = new long[2];
+    double[] speeds = {100, 400};
+    for (int k = 0; k < 2; k++) {
+      Duel duel = new Duel(stillSpace(), "modern", 2, split(false));
+      duel.frames(2);
+      var ship = duel.sim.view().ship(0);
+      duel.view.update(
+          duel.sim.view(),
+          duel.input,
+          List.of(
+              new net.force2dev.fysix2.sim.api.SimEvent.Collided(
+                  1,
+                  net.force2dev.fysix2.sim.api.SimEvent.Mover.SHIP,
+                  0,
+                  net.force2dev.fysix2.sim.api.SimEvent.Surface.WALL,
+                  "w",
+                  ship.x(),
+                  ship.y(),
+                  speeds[k])),
+          FRAME);
+      sparks[k] = dotsIn(duel.panes().get(0).scene(), Palette.FLAME);
+    }
+    // contact.sparksPerSpeed 0.1: ten sparks at 100 e/s, forty at 400.
+    assertEquals(10, sparks[0]);
+    assertEquals(40, sparks[1]);
+  }
+
+  @Test
+  @Krav("FX_R14.14")
+  void aHitOnTheShieldShowsTheSideItCameFromAndFades() {
+    Duel duel = new Duel(stillSpace(), "modern", 2, split(false));
+    duel.frames(2);
+    var ship = duel.sim.view().ship(0);
+    DrawList.Polyline hull = outline(duel.panes().get(0).scene(), Palette.SHIP);
+    float shipX = 0;
+    float shipY = 0;
+    for (int i = 0; i < hull.size(); i++) {
+      shipX += hull.x(i) / hull.size();
+      shipY += hull.y(i) / hull.size();
+    }
+    // Hit from below on the hull alone: no mark. Then on the shield from the left.
+    for (double[] hit : new double[][] {{0, 5, 0, -40}, {5, 0, -40, 0}}) {
+      duel.view.update(
+          duel.sim.view(),
+          duel.input,
+          List.of(
+              new net.force2dev.fysix2.sim.api.SimEvent.Damaged(
+                  1,
+                  0,
+                  1,
+                  net.force2dev.fysix2.sim.api.SimEvent.DamageCause.SHOT,
+                  hit[0],
+                  hit[1],
+                  ship.x() + hit[2],
+                  ship.y() + hit[3])),
+          FRAME);
+      List<DrawList.Polyline> marks = shieldMarks(duel.panes().get(0).scene());
+      if (hit[0] == 0) {
+        assertEquals(List.of(), marks, "a hit on the hull leaves no mark on the shield");
+        continue;
+      }
+      assertEquals(1, marks.size());
+      DrawList.Polyline arc = marks.get(0);
+      float midX = arc.x(arc.size() / 2);
+      float midY = arc.y(arc.size() / 2);
+      assertTrue(midX < shipX - 3, "on the left, where it came from: " + midX + " vs " + shipX);
+      assertEquals(shipY, midY, 0.5, "level with the ship");
+    }
+    duel.frames(30);
+    assertEquals(List.of(), shieldMarks(duel.panes().get(0).scene()), "faded after half a second");
+  }
+
+  /** The open seven-point arcs in the shields' colour. */
+  private static List<DrawList.Polyline> shieldMarks(DrawList scene) {
+    List<DrawList.Polyline> found = new ArrayList<>();
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && !line.closed()
+          && line.size() == 7
+          && line.colour() == Palette.LIGHT) {
+        found.add(line);
+      }
+    }
+    return found;
+  }
+
   /** Nine waves set off one step after another, each 100 e further right, in a duel. */
   private static Duel nineWaves(SettingsDef settings) {
     Duel duel = new Duel(stillSpace(), "modern", 2, settings);
