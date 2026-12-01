@@ -1,0 +1,29 @@
+package net.force2dev.fysix2.clientcore;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.HomeFiles;
+
+/** The player's own files kept in memory, for tests; a file set aside gets the suffix ".trasig". */
+public final class MemoryHome implements HomeFiles {
+
+  /** The files by name. */
+  public final Map<String, byte[]> files = new LinkedHashMap<>();
+
+  @Override
+  public byte[] read(String name) {
+    return files.get(name);
+  }
+
+  @Override
+  public void write(String name, byte[] content) {
+    files.put(name, content.clone());
+  }
+
+  @Override
+  public String setAside(String name) {
+    String aside = name + ".trasig";
+    files.put(aside, files.remove(name));
+    return aside;
+  }
+}

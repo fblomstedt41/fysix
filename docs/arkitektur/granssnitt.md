@@ -19,9 +19,10 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `SoundDef` | format.api | ny i W3 | Ett ljuds parametrar: slag, förtur, vågform, ton, brus, kurva, längd, styrka (`docs/adr/0032`) |
 | `SettingsDef` | format.api | version 2 sedan W4 | Spelarens inställningar: styrning per spelare, volymer, bild, flyghjälp, språk, textstorlek (`docs/adr/0029`); i version 2 förvrängning, skärmskak, blixtar och partiklar var för sig (`0047`); version 1 förs över |
 | `Formats`, `LevelChecks`, `FormatException` | format.api | fryst sedan W1-grinden | Läsa och skriva; välformadhet; fel med fil och fält |
-| `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 5, avstämning 5, skepp 2, vapen 2, regler 1, inställningar 2, ljud 1 |
+| `RecordsDef` | format.api | ny i W5 | Spelarens bästa tider, en per bana, läge och regeluppsättning, med märket för ändrade regler (`docs/adr/0057`) |
+| `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 5, avstämning 5, skepp 2, vapen 2, regler 1, inställningar 2, ljud 1, rekord 1 |
 | `InputSource` | session.api | fryst sedan W1-grinden | Lämnar ett `PlayerInput` per steg; människa, senare bot och fjärrspelare |
-| `Bot`, `Bots` | ai.api | nya i W3 | En bot läser vyn och lämnar `PlayerInput`, en gång per steg; `Bots.simple` är den enkla boten (`docs/adr/0027`, `0028`) |
+| `Bot`, `Bots` | ai.api | nya i W3; `Bots.racer` ny i W5 | En bot läser vyn och lämnar `PlayerInput`, en gång per steg; `Bots.simple` är den enkla boten (`docs/adr/0027`, `0028`), `Bots.racer` loppboten som flyger portarna i ordning (`0056`) |
 | `ReplayHeader` | session.api | ändrad i W4: uppställningsraden (`docs/adr/0050`) | Programversion, kontrollsummor för bana och data, antal spelare, frö, och en rad om hur matchen ställs upp igen (`-` för flyglabbet) |
 | `Match` | session.api | utkast till W4 (`docs/adr/0034`) | Driver simuleringen i fast takt: `advance(sekunder, mottagare)`, `alpha()`, `submit(kommando)`; lämnar ut vy, stegnummer och tillståndssumma. Sedan W3 paus, spelhastighet 0,5–1,5 och händelselyssnare (`docs/adr/0026`) |
 | `BotInput` | session.api | ny i W3 | En bot som indatakälla för en spelarplats (`docs/adr/0027`) |
@@ -32,7 +33,8 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `Control`, `Controls` | clientcore.api | gäller för flyglabbet | Hållna tangenter blir reglage och engångstryck i flyglabbet; `Controls` är en `InputSource` |
 | `AudioPort`, `Sound` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Spela, ändra och stoppa ljud; spelets ljud med sina filnamn (`docs/adr/0032`) |
 | `GamePane`, `HudBlock` | clientcore.api | nya i W3; `GamePane` ändrad i W4 | En ruta av skärmen med egen kamera, scen, vågfronter och HUD; delad skärm (`docs/adr/0031`). Sedan W4 även gränssnittsformer som ritas efter förvrängningen: radarn och pilarna i kanten (`0049`) |
-| `GameSession`, `MenuScreen`, `MenuRow` | clientcore.api | nya i W3; `GameSession.Environment` ändrad i W4 | Spelet som programmet kör det: menyer, duell, paus, resultat, inställningar som tillstånd (`docs/adr/0030`). Omgivningen ger sedan W4 programversionen och tar emot varje duells inspelning (`0050`) |
+| `GameSession`, `MenuScreen`, `MenuRow` | clientcore.api | nya i W3; `GameSession.Environment` ändrad i W4 och W5 | Spelet som programmet kör det: menyer, duell, paus, resultat, inställningar som tillstånd (`docs/adr/0030`). Omgivningen ger sedan W4 programversionen och tar emot varje duells inspelning (`0050`), och sedan W5 spelarens egna filer (`0057`) |
+| `HomeFiles` | clientcore.api | ny i W5 | Spelarens egna filer i användarens katalog: läsa, skriva, flytta undan en trasig fil (`docs/adr/0057`) |
 | `InputMapper`, `Action`, `MenuKey` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Tangenter och handkontroller till reglage för upp till fyra spelare, med kantdetektering; menytangenter; tangenttestare (`docs/adr/0029`). `Action.SECONDARY` för det andra vapnet sedan W4 (`0044`) |
 | `GamepadState` | clientcore.api | ny i W3, utkast till W9 (`docs/adr/0034`) | En handkontroll i spelets termer; bär i dag handlingar, i W9 knappar |
 | `DrawList`, `Palette` | clientcore.api | fryses vid W3-grinden i nuvarande form (`docs/adr/0031`, `0034`) | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |

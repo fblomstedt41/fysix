@@ -39,5 +39,8 @@ public final class FormatVersion {
   /** The sound parameter format this build writes. */
   public static final int SOUND = 1;
 
+  /** The best times format this build writes. */
+  public static final int RECORDS = 1;
+
   private FormatVersion() {}
 }

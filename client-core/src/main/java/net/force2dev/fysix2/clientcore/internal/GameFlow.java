@@ -13,6 +13,7 @@ import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
+import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -53,6 +54,11 @@ public final class GameFlow {
   private final DuelSetup setup;
   private final MenuList list = new MenuList();
   private final AudioDirector audio;
+  private final BestTimes bestTimes;
+
+  /** What the results say of the best time, after a race. */
+  private final List<String> recordLines = new ArrayList<>();
+
   private State state;
   private GameMatch match;
   private Series series;
@@ -104,6 +110,7 @@ public final class GameFlow {
                 data.ruleNames(),
                 data.ruleLives());
     this.state = data == null ? State.FAILED : State.MAIN;
+    this.bestTimes = data == null ? null : new BestTimes(environment.home(), environment.logger());
     this.audio =
         data == null
             ? null
@@ -204,6 +211,7 @@ public final class GameFlow {
         environment.recordings().accept(match.recording());
         audio.stopAll();
         series.matchEnded(match.view().match().winner());
+        keepBestTime();
         go(State.RESULTS);
         resultsLock = RESULTS_LOCK_SECONDS;
       }
@@ -429,7 +437,15 @@ public final class GameFlow {
     List<MenuRow> rows = rows();
     int selected = rows.isEmpty() ? -1 : list.selected(rows);
     return switch (state) {
-      case MAIN -> new MenuScreen("Fysix 2", rows, selected, List.of(), HELP_CHOOSE);
+      case MAIN ->
+          new MenuScreen(
+              "Fysix 2",
+              rows,
+              selected,
+              bestTimes == null || bestTimes.notice.isEmpty()
+                  ? List.of()
+                  : List.of(bestTimes.notice),
+              HELP_CHOOSE);
       case SETUP -> new MenuScreen("Duell", rows, selected, List.of(message), HELP);
       case PAUSE ->
           new MenuScreen("Paus", rows, selected, List.of(), HELP_CHOOSE + "   Esc fortsätter");
@@ -492,8 +508,22 @@ public final class GameFlow {
     return head;
   }
 
+  /** Offers a race's times to the best times, and keeps what the results say of them. */
+  private void keepBestTime() {
+    recordLines.clear();
+    if (match.view().race(0).gates() == 0) {
+      return;
+    }
+    List<RaceStatus> races = new ArrayList<>();
+    for (int slot = 0; slot < match.players.size(); slot++) {
+      races.add(match.view().race(slot));
+    }
+    recordLines.addAll(
+        bestTimes.afterRace(match.levelPath, match.mode, match.rules, races, match.bots));
+  }
+
   private List<String> resultLines() {
-    List<String> lines = new ArrayList<>();
+    List<String> lines = new ArrayList<>(recordLines);
     lines.add(
         "              skott  träffar  nedskjutna  förluster  krascher  flygtid  bränsle"
             + "  toppfart  slungor");

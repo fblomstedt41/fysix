@@ -31,6 +31,12 @@ public final class GameMatch {
   final LevelDef level;
   final RuleSet rules;
 
+  /** The level's file, which names it in the best times. */
+  final String levelPath;
+
+  /** The mode played. */
+  final String mode;
+
   /** The player, 0 to 3, who flies each slot. */
   final List<Integer> players;
 
@@ -50,6 +56,8 @@ public final class GameMatch {
     this.input = input;
     int index = data.levelsFor(setup.modeName()).get(setup.level);
     level = data.levels.get(index);
+    levelPath = data.levelPaths.get(index);
+    mode = setup.modeName();
     rules = data.rules.get(setup.rules);
     players = setup.players();
     List<Pilot> pilots = new ArrayList<>();
@@ -61,7 +69,8 @@ public final class GameMatch {
       bots.add(bot);
       sources.add(
           bot
-              ? new BotInput(Bots.simple(data.cannon.muzzleSpeed()), slot)
+              ? new BotInput(
+                  "race".equals(mode) ? Bots.racer() : Bots.simple(data.cannon.muzzleSpeed()), slot)
               : input.source(player, slot));
     }
     match =

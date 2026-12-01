@@ -1085,7 +1085,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R09.06
     text: "I Lopp ska en skugga av det egna bästa varvet kunna visas."
     prio: Bör
@@ -1793,7 +1793,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R13.05
     text: "Flygkonst ska ge poäng och synligt erkännande: slunga, nära passage, fullt varv i bana, träff med krökt skott, landning på rörlig kropp."
     prio: Bör
@@ -2460,10 +2460,10 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R19.10
     text: "En trasig inställnings-, profil- eller sparfil ska sparas undan och ersättas med förval, med ett besked till spelaren."
     prio: Ska
     vag: W5
     ursprung: Granskning
-    status: planerad
+    status: pågår

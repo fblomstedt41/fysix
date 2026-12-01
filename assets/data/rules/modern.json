@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "id" : "modern",
   "name" : "Modern",
-  "standardFor" : [ "duel" ],
+  "standardFor" : [ "duel", "race" ],
   "lives" : 3,
   "timeLimit" : 0,
   "weapons" : true,

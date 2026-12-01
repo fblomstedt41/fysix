@@ -26,13 +26,15 @@ public final class GameSession {
    * @param build the program's version, which every recording carries (FX_R18.23)
    * @param recordings is given the recording of every duel that ends, played out or left
    *     (FX_R18.09)
+   * @param home the player's own files: best times (FX_R09.05, FX_R19.09)
    */
   public record Environment(
       System.Logger logger,
       Consumer<SettingsDef> saveSettings,
       AudioPort audio,
       String build,
-      Consumer<Replay> recordings) {}
+      Consumer<Replay> recordings,
+      HomeFiles home) {}
 
   private final GameFlow flow;
 

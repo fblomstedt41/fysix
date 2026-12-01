@@ -523,12 +523,13 @@ class FormatsTest {
 
   @Test
   @Krav({"FX_R09.10", "FX_R09.14"})
-  void modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel() throws IOException {
+  void modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuelAndRace()
+      throws IOException {
     RuleSet modern = shippedRules("modern");
     RuleSet classic = shippedRules("klassisk");
     assertEquals("Modern", modern.name());
     assertEquals("Klassisk", classic.name());
-    assertEquals(java.util.List.of("duel"), modern.standardFor());
+    assertEquals(java.util.List.of("duel", "race"), modern.standardFor());
     assertEquals(java.util.List.of(), classic.standardFor());
     // Modern: predicted path, forgiving walls, automatic zoom, the level's slingshot bonus.
     assertTrue(modern.predictedPath());

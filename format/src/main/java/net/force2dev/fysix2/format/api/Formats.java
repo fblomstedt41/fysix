@@ -147,6 +147,39 @@ public final class Formats {
   }
 
   /**
+   * Reads the player's best times (FX_R09.05).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the best times
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static RecordsDef readRecords(InputStream in, String source) {
+    RecordsDef records =
+        JsonCodec.read(in, source, RecordsDef.class, NO_MIGRATIONS, FormatVersion.RECORDS);
+    for (int i = 0; i < records.records().size(); i++) {
+      RecordsDef.Entry entry = records.records().get(i);
+      if (!(entry.seconds() > 0) || !Double.isFinite(entry.seconds())) {
+        throw new FormatException(source, "records[" + i + "].seconds: must be a positive time");
+      }
+      if (entry.level() == null || entry.mode() == null || entry.rules() == null) {
+        throw new FormatException(source, "records[" + i + "]: level, mode and rules are needed");
+      }
+    }
+    return records;
+  }
+
+  /**
+   * Writes the player's best times as readable JSON.
+   *
+   * @param records the best times
+   * @param out receives the JSON text
+   */
+  public static void writeRecords(RecordsDef records, OutputStream out) {
+    JsonCodec.write(records, out);
+  }
+
+  /**
    * Writes the player's settings as readable JSON, in the current version of the format.
    *
    * @param settings the settings

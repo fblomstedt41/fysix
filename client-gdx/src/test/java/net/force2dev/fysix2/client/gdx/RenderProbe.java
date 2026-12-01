@@ -37,6 +37,7 @@ import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
+import net.force2dev.fysix2.clientcore.api.HomeFiles;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Ring;
@@ -386,7 +387,25 @@ public final class RenderProbe extends ApplicationAdapter {
     return GameSession.open(
         RenderProbe::asset,
         new GameSession.Environment(
-            System.getLogger("probe"), settings -> {}, AudioPort.SILENT, "probe", replay -> {}),
+            System.getLogger("probe"),
+            settings -> {},
+            AudioPort.SILENT,
+            "probe",
+            replay -> {},
+            new HomeFiles() {
+              @Override
+              public byte[] read(String name) {
+                return null;
+              }
+
+              @Override
+              public void write(String name, byte[] content) {}
+
+              @Override
+              public String setAside(String name) {
+                return name;
+              }
+            }),
         Formats.readSettings(
             new java.io.ByteArrayInputStream(asset("data/settings.json")), "data/settings.json"));
   }

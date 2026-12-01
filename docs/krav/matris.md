@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 11 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
-| W5 | 50 | 7 | 16 | 0 |
+| W5 | 50 | 9 | 19 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -156,8 +156,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R08.16 | Bör | klar | `AutoZoomTest.atHalfPaceAZoomInChangesHalfAsMuchToo`, `GameViewTest.whileAPlayerFiresItsZoomChangesAtMostHalfAsFast`, `GameViewTest.whileAPlayerFiresTheSharedViewChangesAtMostHalfAsFast`, `GameViewTest.theZoomAndFireKeysActOnTheSlotTheirPlayerFlies` | – |
 | FX_R09.01.01 | Ska | klar | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw`, `RespawnTest.twoShipsLostInTheSameStepWithTheirLastLivesAreADraw`, `RespawnTest.theFlightLabNeverEnds`, `RespawnTest.withThreePlayersTheDuelGoesOnUntilOnlyOneIsLeft` | – |
 | FX_R09.04 | Ska | klar | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `GameSessionTest.choosingARuleSetGivesEveryPlayerItsLivesAndAHandicapIsSetAfter`, `GameSessionTest.theLivesSetPerPlayerAreTheLivesInTheMatch`, `GameSessionTest.livesAndBotsFollowTheirPlayerWhenASeatBeforeThemIsEmpty`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins` | – |
-| FX_R09.10 | Ska | klar | `MatchDeterminismTest.theRuleSetIsPartOfTheStateFromTheStart`, `GameSessionTest.choosingARuleSetGivesEveryPlayerItsLivesAndAHandicapIsSetAfter`, `GameSessionTest.theRuleSetsGameSpeedIsTheMatchsSpeed`, `GameSessionTest.theRuleSetChosenInTheSetupIsTheMatchsRuleSet`, `GameSessionTest.aRuleSetsLivesAreEveryPlayersLivesInTheSetupAndInTheMatch`, `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `AbilityTest.withoutFuelTheAfterburnerDoesNotLightAndWithoutTheFuelRuleItTakesNone`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `CannonTest.theRuleSetsDamageFactorScalesTheDamage`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw` | – |
-| FX_R09.14 | Ska | klar | `GameViewTest.aKeyZoomsAllTheWayOutKeysZoomByHandAndTheAutomaticZoomCanBeOff`, `GameViewTest.thePredictedPathIsDrawnUnderModernRulesAndNeverUnderClassic`, `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
+| FX_R09.10 | Ska | klar | `MatchDeterminismTest.theRuleSetIsPartOfTheStateFromTheStart`, `GameSessionTest.choosingARuleSetGivesEveryPlayerItsLivesAndAHandicapIsSetAfter`, `GameSessionTest.theRuleSetsGameSpeedIsTheMatchsSpeed`, `GameSessionTest.theRuleSetChosenInTheSetupIsTheMatchsRuleSet`, `GameSessionTest.aRuleSetsLivesAreEveryPlayersLivesInTheSetupAndInTheMatch`, `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuelAndRace`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `AbilityTest.withoutFuelTheAfterburnerDoesNotLightAndWithoutTheFuelRuleItTakesNone`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `CannonTest.theRuleSetsDamageFactorScalesTheDamage`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw` | – |
+| FX_R09.14 | Ska | klar | `GameViewTest.aKeyZoomsAllTheWayOutKeysZoomByHandAndTheAutomaticZoomCanBeOff`, `GameViewTest.thePredictedPathIsDrawnUnderModernRulesAndNeverUnderClassic`, `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuelAndRace`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `MatchTest.underClassicRulesTheEngineIsNotHeldBackAtTheSoftCap`, `MatchTest.underClassicRulesNoBodyGivesASlingshotBonus` | – |
 | FX_R09.15 | Bör | klar | `GameSessionTest.theRuleSetsGameSpeedIsTheMatchsSpeed`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `DuelSessionTest.theGameSpeedChangesHowManyStepsASecondHoldsButNotTheCourseOfTheGame` | – |
 | FX_R12.01 | Ska | klar | `MatchDeterminismTest.aMinuteOfABotDuelEndsInTheRecordedState`, `SimpleBotTest.theBotHuntsDownAShipThatDoesNothing`, `SimpleBotTest.theBotActsOnlyThroughTheControlsAPlayerHas` | – |
 | FX_R12.10 | Ska | klar | `SimpleBotTest.theBotDoesNotFireAtAShipThatIsProtectedAfterComingBack` | – |
@@ -241,10 +241,10 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.06 | Ska | klar | `LevelWorldTest.aWallsMaterialSetsHowMuchBouncesBackAndHowMuchItRubsOff`, `LevelWorldTest.aWallsMaterialSetsHowMuchAHardContactHurts` | – |
 | FX_R07.08 | Ska | klar | `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone` | – |
 | FX_R08.07 | Ska | pågår | `GameViewTest.theCameraComesNoCloserAndGoesNoFartherThanTheLevelSays` | – |
-| FX_R09.01.02 | Ska | pågår | `RaceBotTest.aRacingBotFinishesEveryShippedRaceLevel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins` | – |
+| FX_R09.01.02 | Ska | pågår | `RaceBotTest.aRacingBotFinishesEveryShippedRaceLevel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `GameSessionTest.theRacingBotFliesARaceFromTheMenuAndTheResultsShowTheBestTimeItCannotBeat`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins` | – |
 | FX_R09.02 | Ska | klar | `GameSessionTest.aLevelThatIsNotForDuelsIsNotOfferedForADuel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsRefusedOnALevelThatIsNotForRaces` | – |
 | FX_R09.03 | Ska | planerad | – | – |
-| FX_R09.05 | Ska | pågår | `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.aDestroyedRacerComesBackAtItsLastGateWithAPenalty` | – |
+| FX_R09.05 | Ska | klar | `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `GameSessionTest.theRacingBotFliesARaceFromTheMenuAndTheResultsShowTheBestTimeItCannotBeat`, `BestTimesTest.aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart`, `BestTimesTest.aBotsTimeAndAnUnfinishedRaceAreNoRecord`, `RecordsFormatTest.aBestTimeIsKeptPerLevelModeAndRuleSetWithTheMarkOfChangedRules`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.aDestroyedRacerComesBackAtItsLastGateWithAPenalty` | – |
 | FX_R09.11 | Ska | planerad | – | – |
 | FX_R11.01 | Ska | planerad | – | – |
 | FX_R11.02 | Ska | planerad | – | – |
@@ -263,14 +263,14 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.25 | Bör | planerad | – | – |
 | FX_R11.26 | Ska | planerad | – | – |
 | FX_R11.27 | Ska | planerad | – | – |
-| FX_R13.04 | Ska | planerad | – | – |
+| FX_R13.04 | Ska | klar | `GameSessionTest.theRacingBotFliesARaceFromTheMenuAndTheResultsShowTheBestTimeItCannotBeat`, `BestTimesTest.aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart`, `BestTimesTest.aTimeSetWithOtherRulesThanTheModesStandardIsMarkedAsChangedRules`, `RecordsFormatTest.aBestTimeIsKeptPerLevelModeAndRuleSetWithTheMarkOfChangedRules` | – |
 | FX_R13.09 | Ska | planerad | – | – |
 | FX_R16.09 | Ska | planerad | – | – |
 | FX_R18.14 | Ska | planerad | – | – |
 | FX_R18.15 | Bör | planerad | – | – |
 | FX_R19.04 | Bör | planerad | – | – |
-| FX_R19.09 | Ska | planerad | – | – |
-| FX_R19.10 | Ska | planerad | – | – |
+| FX_R19.09 | Ska | pågår | `BestTimesTest.aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart`, `HomeDirectoryTest.aFileWrittenIsReadAgainByTheNextStartAndLiesInTheUsersOwnDirectory` | – |
+| FX_R19.10 | Ska | pågår | `GameSessionTest.aBrokenRecordsFileIsSetAsideAndTheMainMenuSaysSo`, `BestTimesTest.aBrokenRecordsFileIsSetAsideAndTheGameStartsWithoutBestTimes`, `HomeDirectoryTest.aBrokenFileIsMovedAsideWithoutLosingAnEarlierOne`, `RecordsFormatTest.aRecordsFileThatCannotBeTrustedIsRejectedSoThatTheGameCanSetItAside` | – |
 
 ## W6
 

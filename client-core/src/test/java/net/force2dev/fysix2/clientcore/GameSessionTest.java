@@ -29,6 +29,7 @@ class GameSessionTest {
   static final class Game {
     final List<SettingsDef> saved = new ArrayList<>();
     final List<net.force2dev.fysix2.session.api.Replay> recordings = new ArrayList<>();
+    final MemoryHome home;
     final GameSession session;
 
     Game(String missing) {
@@ -40,6 +41,16 @@ class GameSessionTest {
 
     /** A game whose files are the shipped ones, but for those replaced; an empty one is missing. */
     Game(java.util.Map<String, byte[]> replaced, SettingsDef settings, System.Logger logger) {
+      this(replaced, settings, logger, new MemoryHome());
+    }
+
+    /** A game with the player's own files given. */
+    Game(
+        java.util.Map<String, byte[]> replaced,
+        SettingsDef settings,
+        System.Logger logger,
+        MemoryHome home) {
+      this.home = home;
       Path assets = Path.of(System.getProperty("fysix.assets"));
       session =
           GameSession.open(
@@ -54,7 +65,7 @@ class GameSessionTest {
                 }
               },
               new GameSession.Environment(
-                  logger, saved::add, AudioPort.SILENT, "test-build", recordings::add),
+                  logger, saved::add, AudioPort.SILENT, "test-build", recordings::add, home),
               settings);
     }
 
@@ -549,6 +560,52 @@ class GameSessionTest {
                         && line.size() == 3
                         && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT),
         "an arrow toward gate 1");
+  }
+
+  @Test
+  @Krav({"FX_R09.01.02", "FX_R09.05", "FX_R13.04"})
+  void theRacingBotFliesARaceFromTheMenuAndTheResultsShowTheBestTimeItCannotBeat() {
+    MemoryHome home = new MemoryHome();
+    String saved =
+        "{ \"formatVersion\": 1, \"records\": [ { \"level\": \"levels/runt-planeten.json\","
+            + " \"mode\": \"race\", \"rules\": \"modern\", \"changedRules\": false,"
+            + " \"seconds\": 999.5 } ] }";
+    home.files.put("rekord.json", saved.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    Game game =
+        new Game(java.util.Map.of(), InputMapperTest.shipped(), System.getLogger("test"), home);
+    game.press("Enter");
+    game.select("Läge");
+    game.press("Right");
+    game.selectNth("Spelare 1", 1);
+    game.press("Right");
+    assertEquals("bot", game.value("Spelare 1"));
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    game.press("Right");
+    assertEquals("ingen", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+    game.playUntilResults(240);
+    assertTrue(game.menu().title().startsWith("Spelare 1 vann loppet på"), game.menu().title());
+    assertEquals(
+        "Bästa tid på banan med Modern: 999.5 s", game.menu().lines().get(0), "a bot sets none");
+    assertEquals(
+        saved, new String(home.files.get("rekord.json"), java.nio.charset.StandardCharsets.UTF_8));
+  }
+
+  @Test
+  @Krav("FX_R19.10")
+  void aBrokenRecordsFileIsSetAsideAndTheMainMenuSaysSo() {
+    MemoryHome home = new MemoryHome();
+    home.files.put("rekord.json", "inte json".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    Game game = new Game(java.util.Map.of(), InputMapperTest.shipped(), log, home);
+    assertEquals("Fysix 2", game.menu().title(), "the game starts");
+    assertEquals(
+        List.of("Rekorden gick inte att läsa och är sparade som rekord.json.trasig."),
+        game.menu().lines());
+    assertTrue(home.files.containsKey("rekord.json.trasig"));
+    assertEquals(1, log.count("WARNING Rekorden gick inte att läsa"), log.lines.toString());
   }
 
   @Test

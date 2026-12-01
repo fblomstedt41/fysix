@@ -1,0 +1,125 @@
+package net.force2dev.fysix2.clientcore.internal;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import net.force2dev.fysix2.clientcore.MemoryHome;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.sim.api.RaceStatus;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** The best time on each level, kept in the player's own files (W5). */
+class BestTimesTest {
+
+  private static final String LEVEL = "levels/runt-planeten.json";
+  private static final System.Logger LOG = System.getLogger("test");
+
+  private static RuleSet rules(String id, String name, List<String> standardFor) {
+    return new RuleSet(
+        FormatVersion.RULES,
+        id,
+        name,
+        standardFor,
+        3,
+        0,
+        true,
+        1,
+        1,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        1,
+        false,
+        false);
+  }
+
+  private static final RuleSet MODERN = rules("modern", "Modern", List.of("duel", "race"));
+  private static final RuleSet CLASSIC = rules("klassisk", "Klassisk", List.of());
+
+  private static RaceStatus done(double seconds) {
+    return new RaceStatus(0, 5, true, seconds);
+  }
+
+  private static List<String> race(BestTimes times, RuleSet rules, double seconds) {
+    return times.afterRace(LEVEL, "race", rules, List.of(done(seconds)), List.of(false));
+  }
+
+  @Test
+  @Krav({"FX_R09.05", "FX_R13.04", "FX_R19.09"})
+  void aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart() {
+    MemoryHome home = new MemoryHome();
+    BestTimes times = new BestTimes(home, LOG);
+    assertEquals(
+        List.of("Bästa tid på banan med Modern: 42.5 s  Nytt rekord!"), race(times, MODERN, 42.5));
+    assertEquals(
+        List.of("Bästa tid på banan med Modern: 42.5 s"),
+        race(times, MODERN, 50),
+        "a slower time is no record");
+    assertEquals(
+        List.of("Bästa tid på banan med Modern: 40.0 s  Nytt rekord!"), race(times, MODERN, 40));
+    // The game is started again: the best time was saved in the player's own files.
+    BestTimes again = new BestTimes(home, LOG);
+    assertEquals(40, again.best(LEVEL, "race", "modern").seconds());
+    assertNull(again.best(LEVEL, "race", "klassisk"), "each rule set has its own");
+    assertNull(again.best("levels/annan.json", "race", "modern"), "and each level");
+  }
+
+  @Test
+  @Krav("FX_R13.04")
+  void aTimeSetWithOtherRulesThanTheModesStandardIsMarkedAsChangedRules() {
+    MemoryHome home = new MemoryHome();
+    BestTimes times = new BestTimes(home, LOG);
+    assertEquals(
+        List.of("Bästa tid på banan med Klassisk: 61.0 s  (Ändrade regler)  Nytt rekord!"),
+        race(times, CLASSIC, 61));
+    assertTrue(
+        new BestTimes(home, LOG).best(LEVEL, "race", "klassisk").changedRules(), "on file too");
+    race(times, MODERN, 70);
+    assertFalse(times.best(LEVEL, "race", "modern").changedRules(), "the standard is not marked");
+  }
+
+  @Test
+  @Krav("FX_R09.05")
+  void aBotsTimeAndAnUnfinishedRaceAreNoRecord() {
+    MemoryHome home = new MemoryHome();
+    BestTimes times = new BestTimes(home, LOG);
+    assertEquals(
+        List.of(),
+        times.afterRace(
+            LEVEL,
+            "race",
+            MODERN,
+            List.of(done(30), new RaceStatus(3, 5, false, 90)),
+            List.of(true, false)));
+    assertTrue(home.files.isEmpty(), "nothing written");
+    // The fastest of two players is the one kept.
+    times.afterRace(LEVEL, "race", MODERN, List.of(done(55), done(48)), List.of(false, false));
+    assertEquals(48, times.best(LEVEL, "race", "modern").seconds());
+  }
+
+  @Test
+  @Krav("FX_R19.10")
+  void aBrokenRecordsFileIsSetAsideAndTheGameStartsWithoutBestTimes() {
+    MemoryHome home = new MemoryHome();
+    byte[] broken = "{ \"formatVersion\": 1, \"records\": [ {".getBytes(StandardCharsets.UTF_8);
+    home.files.put(BestTimes.FILE, broken);
+    BestTimes times = new BestTimes(home, LOG);
+    assertEquals(
+        "Rekorden gick inte att läsa och är sparade som rekord.json.trasig.", times.notice);
+    assertArrayEquals(broken, home.files.get("rekord.json.trasig"), "kept for the player");
+    assertNull(home.files.get(BestTimes.FILE));
+    assertEquals(
+        List.of("Bästa tid på banan med Modern: 50.0 s  Nytt rekord!"), race(times, MODERN, 50));
+    assertEquals("", new BestTimes(home, LOG).notice, "the new file reads");
+  }
+}
