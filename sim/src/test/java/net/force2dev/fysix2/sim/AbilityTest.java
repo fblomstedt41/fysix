@@ -125,4 +125,25 @@ class AbilityTest {
     assertEquals(0.0, sim.view().ship(0).speed(), 1e-9, "it stops and does not back up");
     assertEquals(100.0, sim.view().status(0).fuel(), "the brake takes no fuel");
   }
+
+  @Test
+  @Krav("FX_R06.04.10")
+  void theBrakeWorksAgainstMotionInAnyDirection() {
+    Simulation sim = ship(Ability.BRAKE, TestWorlds.modern());
+    // The nose turned up and to the right, then a second of thrust that way.
+    float diagonal = (float) (Math.PI / 3);
+    TestWorlds.runAll(sim, 60, List.of(new PlayerInput(0f, 0f, 0, diagonal)));
+    TestWorlds.runAll(sim, 120, List.of(new PlayerInput(0f, 1f, 0, diagonal)));
+    ShipState before = sim.view().ship(0);
+    assertTrue(before.velocityY() > 150, "moving mostly upwards: " + before.velocityY());
+    PlayerInput brake = new PlayerInput(0f, 0f, PlayerInput.BUTTON_ABILITY, diagonal);
+    TestWorlds.runAll(sim, 60, List.of(brake));
+    ShipState after = sim.view().ship(0);
+    assertEquals(before.speed() - 100.0, after.speed(), 1e-6, "half a second of 200 e/s²");
+    assertEquals(
+        Math.atan2(before.velocityY(), before.velocityX()),
+        Math.atan2(after.velocityY(), after.velocityX()),
+        1e-9,
+        "straight against the motion, whatever its direction");
+  }
 }

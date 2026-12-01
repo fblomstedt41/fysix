@@ -83,7 +83,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R02.03
     text: "Rotation och alla andra rörelser ska räknas per sekund i simuleringens tidssteg, aldrig per bildruta."
     prio: Ska
@@ -173,7 +173,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R03.02
     text: "Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last."
     prio: Ska
@@ -269,7 +269,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R04.03
     text: "Simuleringen ska vara deterministisk: samma startläge och samma indata ska ge exakt samma förlopp i samma programversion på macOS, Windows och Linux. Den får inte läsa datorns klocka eller använda slump utan angivet frö."
     prio: Ska
@@ -287,7 +287,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R04.06
     text: "Gravitationens acceleration ska vara oberoende av det påverkade föremålets massa. Varje föremålstyp ska ha en gravitationsfaktor (0–2) som skalar dragningen."
     prio: Ska
@@ -341,7 +341,7 @@ krav:
     prio: Bör
     vag: W2
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R04.15
     text: "Skepp och andra föremål i nivå A ska ha ett mjukt fartak: när farten överstiger takfarten plus den lokala flykthastigheten ska ett motstånd föra farten tillbaka mot den gränsen med en tidskonstant på 3 s. Taket får inte minska farten under en passage förbi en kropp. Föremål i nivå B och C ska inte ha något mjukt tak. Ett hårt tak ska gälla alla föremål som säkerhetsgräns."
     prio: Ska
@@ -419,7 +419,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R04.28
     text: "Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras."
     prio: Ska
@@ -563,7 +563,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R06.03
     text: "Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen)."
     prio: Ska
@@ -635,7 +635,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R06.04.11
     text: "Hopp ska finnas: Flyttar skeppet en kort sträcka i nosens riktning, lång laddtid."
     prio: Ska
@@ -677,7 +677,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R06.10
     text: "Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad."
     prio: Ska

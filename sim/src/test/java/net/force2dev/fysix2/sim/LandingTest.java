@@ -163,6 +163,33 @@ class LandingTest {
   }
 
   @Test
+  @Krav("FX_R04.27")
+  void aShipLandedOnAMoonInOrbitTakesNoDamageInTenMinutesUnderTheRulesOfADuel() {
+    // The same moon as above, but under Modern, where walls, bodies and ships do damage. The
+    // flight lab's rules have no damage at all, so the test above cannot show this.
+    double period = 2 * Math.PI * 1600 / 120;
+    LevelDef level =
+        TestWorlds.level(12_000, 12_000)
+            .orbiting("moon", 150, 200, 900, 6000, 6000, 1600, period, 0)
+            .spawn(7600 + 156, 6000, 0)
+            .build();
+    Simulation sim =
+        Simulations.create(TestWorlds.match(level, TestWorlds.modern(), TestWorlds.fighter()));
+    List<SimEvent> settling = coastNoseOut(sim, 60 + 120 * 20);
+    assertEquals(1, landings(settling).size(), settling.toString());
+    double hull = sim.view().status(0).hull();
+    double shield = sim.view().status(0).shield();
+    List<SimEvent> events = new ArrayList<>();
+    for (int tick = 0; tick < 120 * 600; tick++) {
+      events.addAll(TestWorlds.coast(sim, 1));
+    }
+    assertEquals(List.of(), events, "ten minutes without a single event, damage among them");
+    assertEquals(hull, sim.view().status(0).hull());
+    assertEquals(shield, sim.view().status(0).shield());
+    assertTrue(sim.view().ship(0).landed());
+  }
+
+  @Test
   @Krav("FX_R02.11")
   void aShipCanLandOnAWallToo() {
     // A floor, and a pull toward it from a body far below.

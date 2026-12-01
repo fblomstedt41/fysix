@@ -209,7 +209,14 @@ class DamageTest {
     List<SimEvent.Damaged> hurt = only(events, SimEvent.Damaged.class);
     assertEquals(2, hurt.size());
     assertEquals(SimEvent.DamageCause.SHIP, hurt.get(0).cause());
-    assertEquals(1, hurt.get(0).by() + hurt.get(1).by(), "each is hurt by the other");
+    for (SimEvent.Damaged damaged : hurt) {
+      assertEquals(1 - damaged.slot(), damaged.by(), "each is hurt by the other: " + damaged);
+    }
+    List<SimEvent.Destroyed> lost = only(events, SimEvent.Destroyed.class);
+    assertEquals(2, lost.size());
+    for (SimEvent.Destroyed destroyed : lost) {
+      assertEquals(1 - destroyed.slot(), destroyed.by(), "booked on the other: " + destroyed);
+    }
     assertTrue(sim.view().status(0).destroyed() && sim.view().status(1).destroyed());
     // A mild bump: the same two ships closing at 80 e/s hurt nobody.
     Simulation mild =

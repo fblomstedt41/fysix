@@ -499,4 +499,127 @@ class CannonTest {
     ShotState shot = sim.view().shot(0);
     assertTrue(shot.x() - sim.view().ship(0).x() > 500, "the shot is well ahead: " + shot);
   }
+
+  /** A weapon with the cannon's values, apart from those given. */
+  private static WeaponDef unlike(
+      double fireRate, double shotMass, double damage, double life, int maxLive) {
+    WeaponDef c = TestWorlds.cannon();
+    return new WeaponDef(
+        FormatVersion.WEAPON,
+        "test",
+        c.muzzleSpeed(),
+        fireRate,
+        shotMass,
+        c.shotRadius(),
+        damage,
+        c.impactDamage(),
+        life,
+        c.gravityFactor(),
+        c.energyCost(),
+        0,
+        maxLive);
+  }
+
+  /**
+   * Holds the trigger for a number of steps far from anything; the shots fired, and most in air.
+   */
+  private static int[] holdFire(WeaponDef weapon, int steps) {
+    Simulation sim = Simulations.create(setup(range(50_000), TestWorlds.modern(), weapon));
+    int fired = 0;
+    int most = 0;
+    for (int t = 0; t < steps; t++) {
+      fired += only(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)), SimEvent.Fired.class).size();
+      most = Math.max(most, sim.view().shotCount());
+    }
+    return new int[] {fired, most};
+  }
+
+  /** The shooter's energy after one shot far from anything. */
+  private static double energyAfterOneShot(WeaponDef weapon) {
+    Simulation sim = Simulations.create(setup(range(50_000), TestWorlds.modern(), weapon));
+    TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE));
+    return sim.view().status(0).energy();
+  }
+
+  /** One shot at a target 300 e away: what the target loses. */
+  private static double hit(WeaponDef weapon) {
+    Simulation sim = Simulations.create(setup(range(300), TestWorlds.modern(), weapon));
+    List<SimEvent> events = new ArrayList<>(TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE)));
+    for (int t = 0; t < 120 && only(events, SimEvent.Damaged.class).isEmpty(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE)));
+    }
+    List<SimEvent.Damaged> hurt = only(events, SimEvent.Damaged.class);
+    assertEquals(1, hurt.size(), events.toString());
+    return hurt.get(0).shieldLoss() + hurt.get(0).hullLoss();
+  }
+
+  @Test
+  @Krav("FX_R06.02")
+  void aWeaponUnlikeTheCannonFiresByTheValuesInItsOwnFile() {
+    // Every value differs from the cannon's, so a value the simulation took from elsewhere shows.
+    // Three shots a second for two seconds: six, where the cannon fires twelve.
+    assertEquals(6, holdFire(unlike(3, 0.05, 10, 3, 12), 240)[0], "the fire rate");
+    // At most two in the air, each living three seconds: two fired in two seconds.
+    int[] capped = holdFire(unlike(6, 0.05, 10, 3, 2), 240);
+    assertEquals(2, capped[0], "the cap on shots in the air");
+    assertEquals(2, capped[1]);
+    // A shot that lives half a second.
+    Simulation sim =
+        Simulations.create(setup(range(50_000), TestWorlds.modern(), unlike(6, 0.05, 10, 0.5, 12)));
+    TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE));
+    int alive = 0;
+    while (sim.view().shotCount() > 0 && alive < 1000) {
+      TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE));
+      alive++;
+    }
+    assertEquals(60, alive, 1, "half a second: the shot's life");
+    // The damage, and the shot's mass, which enters through the energy of the hit: 0.0005 per unit
+    // of kinetic energy, at 600 e/s against a ship at rest.
+    double cannon = hit(unlike(6, 0.05, 10, 3, 12));
+    double harder = hit(unlike(6, 0.05, 25, 3, 12));
+    double heavier = hit(unlike(6, 0.2, 10, 3, 12));
+    assertEquals(15.0, harder - cannon, 1e-9, "the damage");
+    assertEquals(0.0005 * 0.5 * (0.2 - 0.05) * 600 * 600, heavier - cannon, 1e-6, "the mass");
+    // The energy a shot costs: 25 where the cannon's costs 4.
+    WeaponDef c = TestWorlds.cannon();
+    WeaponDef costly =
+        new WeaponDef(
+            FormatVersion.WEAPON,
+            "test",
+            c.muzzleSpeed(),
+            c.fireRate(),
+            c.shotMass(),
+            c.shotRadius(),
+            c.damage(),
+            c.impactDamage(),
+            c.life(),
+            c.gravityFactor(),
+            25,
+            0,
+            c.maxLive());
+    assertEquals(25.0 - c.energyCost(), energyAfterOneShot(c) - energyAfterOneShot(costly), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R04.02")
+  void aShotMovesWithTheVelocityItHasAfterTheStepsGravity() {
+    // A pull straight down of 100 e/s², and a shot fired upwards.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .uniformGravity(0, -100)
+            .spawn(10_000, 10_000, 90)
+            .spawn(60_000, 10_000, 0)
+            .build();
+    Simulation sim = Simulations.create(setup(level, TestWorlds.modern(), TestWorlds.cannon()));
+    TestWorlds.runAll(sim, 1, List.of(FIRE, IDLE));
+    double dt = 1.0 / 120;
+    for (int t = 0; t < 30; t++) {
+      ShotState before = sim.view().shot(0);
+      TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE));
+      ShotState after = sim.view().shot(0);
+      assertEquals(before.velocityY() - 100 * dt, after.velocityY(), 1e-9, "gravity first");
+      assertEquals(after.velocityX() * dt, after.x() - before.x(), 1e-9, "then the new velocity");
+      assertEquals(after.velocityY() * dt, after.y() - before.y(), 1e-9, "step " + t);
+    }
+  }
 }

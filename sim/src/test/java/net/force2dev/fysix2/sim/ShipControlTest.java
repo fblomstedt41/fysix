@@ -5,10 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.ShipStatus;
+import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.TickInput;
@@ -212,5 +217,66 @@ class ShipControlTest {
     TestWorlds.run(sim, 1, TestWorlds.thrust());
     assertEquals(
         200.0 * 6 / 120.0, ship(sim).velocityX(), 1e-9, "the refused tuning was not applied");
+  }
+
+  @Test
+  @Krav("FX_R02.02")
+  void underClassicRulesThrustIsAddedToTheVelocityToo() {
+    // Classic has no soft cap, so the engine's push takes another way through the simulation.
+    LevelDef level = TestWorlds.level(100_000, 100_000).spawn(50_000, 50_000, 0).build();
+    Simulation sim =
+        Simulations.create(TestWorlds.match(level, TestWorlds.classic(), TestWorlds.fighter()));
+    // Half a second of thrust to the right: 100 e/s. Then the nose turned straight up.
+    TestWorlds.runAll(sim, 60, List.of(TestWorlds.thrust()));
+    TestWorlds.runAll(sim, 120, List.of(new PlayerInput(0f, 0f, 0, (float) (Math.PI / 2))));
+    ShipState before = ship(sim);
+    TestWorlds.runAll(sim, 60, List.of(new PlayerInput(0f, 1f, 0, (float) (Math.PI / 2))));
+    ShipState after = ship(sim);
+    assertEquals(before.velocityX(), after.velocityX(), 1e-3, "the sideways motion is kept");
+    assertEquals(before.velocityY() + 100, after.velocityY(), 1e-3, "half a second of 200 e/s²");
+  }
+
+  @Test
+  @Krav("FX_R03.01")
+  void aShipClassUnlikeTheFighterFliesByTheValuesInItsOwnFile() {
+    // Every value differs from the fighter's: radius 8, mass 14, engine 3000, 200 degrees a second,
+    // hull 70, shield 30, energy 40, fuel 60 at 0.02 each, and no weapon.
+    ShipDef heavy =
+        new ShipDef(
+            FormatVersion.SHIP,
+            "heavy",
+            List.of(new Point(9, 0), new Point(-7, 6), new Point(-7, -6)),
+            8,
+            14,
+            3000,
+            200,
+            70,
+            30,
+            3,
+            10,
+            40,
+            20,
+            60,
+            0.02,
+            List.of());
+    LevelDef level = TestWorlds.level(100_000, 100_000).spawn(50_000, 50_000, 0).build();
+    Simulation sim = Simulations.create(TestWorlds.match(level, TestWorlds.modern(), heavy));
+    ShipStatus status = sim.view().status(0);
+    assertEquals(70.0, status.hull());
+    assertEquals(30.0, status.shield());
+    assertEquals(40.0, status.energy());
+    assertEquals(60.0, status.fuel());
+    assertEquals(8.0, ship(sim).radius());
+    // A step of thrust: 3000 / (14 + 60 * 0.02) e/s² for 1/120 s.
+    TestWorlds.runAll(sim, 1, List.of(TestWorlds.thrust()));
+    assertEquals(3000 / 15.2 / 120, ship(sim).velocityX(), 1e-9, "engine and mass");
+    // Turning at full rate.
+    TestWorlds.runAll(sim, 30, List.of(TestWorlds.turn(1f)));
+    assertEquals(Math.toRadians(200), Math.abs(ship(sim).turnRate()), 1e-9, "turn rate");
+    // No weapon mounted: the trigger does nothing.
+    List<SimEvent> events =
+        TestWorlds.runAll(
+            sim, 60, List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN)));
+    assertTrue(events.stream().noneMatch(e -> e instanceof SimEvent.Fired), events.toString());
   }
 }

@@ -87,7 +87,7 @@ class FormatsTest {
   }
 
   @Test
-  @Krav("FX_R11.14")
+  @Krav({"FX_R11.14", "FX_R04.14"})
   void aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion() throws IOException {
     // Version 1 had no slingshot bonus. Read today, the level says version 3, every body has a
     // bonus of zero, and everything else is exactly as in the file.
@@ -205,7 +205,7 @@ class FormatsTest {
   }
 
   @Test
-  @Krav("FX_R19.05")
+  @Krav({"FX_R19.05", "FX_R04.05"})
   void malformedLevelsAreRejectedWithTheOffendingEntry() throws IOException {
     String json = minimal();
     assertRejected(
@@ -217,6 +217,9 @@ class FormatsTest {
     assertRejected(json.replace("\"range\" : 300", "\"range\" : 40"), "bodies[planet].range");
     assertRejected(
         json.replace("\"falloff\" : 2, \"range\" : 80", "\"falloff\" : 4, \"range\" : 80"),
+        "falloff");
+    assertRejected(
+        json.replace("\"falloff\" : 2, \"range\" : 80", "\"falloff\" : -0.5, \"range\" : 80"),
         "falloff");
     assertRejected(
         json.replace("\"periodSeconds\" : 30", "\"periodSeconds\" : 0"), "periodSeconds");

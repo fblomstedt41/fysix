@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.sim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -289,5 +290,37 @@ class SlingBonusTest {
     assertTrue(events.stream().anyMatch(e -> e instanceof SimEvent.Destroyed), "it hit the slab");
     assertTrue(events.stream().anyMatch(e -> e instanceof SimEvent.Respawned), "and came back");
     assertEquals(List.of(), events.stream().filter(e -> e instanceof SimEvent.SlingBonus).toList());
+  }
+
+  @Test
+  @Krav("FX_R04.14")
+  void theSpeedNeededForTheBonusIsHalfTheEscapeSpeedFromTheSurface() {
+    LevelDef level =
+        TestWorlds.level(40_000, 40_000)
+            .body("giant", 20_000, 20_000, 500, 250, 1600, 0.15)
+            .spawn(14_000, 21_350, 0)
+            .build();
+    double half =
+        Simulations.create(level, TestWorlds.tuning(), 1).view().escapeSpeedAt(20_500, 20_000) / 2;
+    int below = 0;
+    int above = 0;
+    for (int thrust = 100; thrust <= 160; thrust += 4) {
+      Pass pass = fly(1600, 1350, thrust);
+      // Within a step's change of the limit, the speed measured here and the one the simulation
+      // saw may lie on either side of it.
+      if (pass.touched()
+          || Double.isNaN(pass.entrySpeed())
+          || Math.abs(pass.entrySpeed() - half) < 3) {
+        continue;
+      }
+      if (pass.entrySpeed() < half) {
+        below++;
+        assertTrue(pass.bonuses().isEmpty(), "under half: " + pass.entrySpeed() + " < " + half);
+      } else {
+        above++;
+        assertFalse(pass.bonuses().isEmpty(), "over half: " + pass.entrySpeed() + " > " + half);
+      }
+    }
+    assertTrue(below >= 2 && above >= 2, below + " under and " + above + " over " + half);
   }
 }
