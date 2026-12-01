@@ -272,13 +272,13 @@ Nivå C ändrar aldrig spelets utgång. Det som för spelaren ser ut som att par
 | FX_R05.01.01 | Nivå A (skepp, last, asteroider, minor, skeppsdelar) ska klara 200 föremål samtidigt i 60 bildrutor per sekund. | Ska | W4 | Förslag | planerad |
 | FX_R05.01.02 | Nivå B (skott, missiler, skrot, splitter) ska klara 2 000 föremål samtidigt i 60 bildrutor per sekund. | Ska | W4 | Förslag | planerad |
 | FX_R05.01.03 | Nivå C (motorstoft, gnistor, rök, stjärnstoft) ska klara 20 000 föremål samtidigt i 60 bildrutor per sekund. | Ska | W4 | Förslag | planerad |
-| FX_R05.02 | Alla tre nivåerna ska påverkas av gravitation (med sin gravitationsfaktor), tryckvågor och zoners motstånd. | Ska | W4 | Önskemål | planerad |
+| FX_R05.02 | Alla tre nivåerna ska påverkas av gravitation (med sin gravitationsfaktor), tryckvågor och zoners motstånd. | Ska | W4 | Önskemål | pågår |
 | FX_R05.03 | Ett föremål i nivå B som träffar ett föremål i nivå A ska överföra sin rörelsemängd, utöver eventuell skada. Med startvärdena ska en kanonträff ändra en Fighters fart med minst 2 e/s. | Ska | W4 | Önskemål | pågår |
 | FX_R05.04 | Ett skepp som skjuter ska få en rekyl motsvarande skottets rörelsemängd. | Bör | W4 | Förslag | klar |
 | FX_R05.05 | Varje skepp som gasar ska ha en motorstråle: en kon bakom skeppet, med räckvidd och styrka i proportion till motorkraften, som trycker undan föremål i nivå A och B. | Ska | W4 | Önskemål | planerad |
 | FX_R05.06 | Motorstoftet ska födas med skeppets hastighet plus utblåsets, och därefter röra sig fritt under gravitation, tryckvågor och andra motorstrålar. | Ska | W1 | Önskemål | pågår |
 | FX_R05.07 | Partiklar ska studsa mot eller dö vid väggar och fasta kroppar, och virvla undan för kroppar som passerar. | Bör | W9 | Önskemål | planerad |
-| FX_R05.08 | En tryckvåg ska ge alla föremål den passerar en knuff utåt från centrum, i omvänd proportion till föremålets massa (kapitel 14). | Ska | W4 | Önskemål | planerad |
+| FX_R05.08 | En tryckvåg ska ge alla föremål den passerar en knuff utåt från centrum, i omvänd proportion till föremålets massa (kapitel 14). | Ska | W4 | Önskemål | klar |
 | FX_R05.09 | En explosion ska kasta ut splitter i nivå B med massa, som skadar och knuffar det som träffas. | Ska | W4 | Önskemål | planerad |
 | FX_R05.10 | Minor, bränslebehållare och andra explosiva föremål ska kunna utlösas av skada och tryckvågor, så att kedjereaktioner uppstår. | Bör | W6 | Förslag | planerad |
 | FX_R05.11 | Skott ska röra sig i gravitationsfältet, så att de kröker runt kroppar och kan gå i bana tills livstiden tar slut. | Ska | W3 | Önskemål | klar |
@@ -707,8 +707,8 @@ Effekter ska förstärka det som händer, inte dölja det. Forskningen som spela
 <!-- KRAV-TABELL kapitel=14 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R14.01 | En tryckvåg ska vara en händelse i simuleringen med centrum, energi, frontfart, frontbredd och största radie. Den ska skapas en gång per explosion. | Ska | W4 | Fysix | planerad |
-| FX_R14.02 | När fronten passerar ett föremål ska det få en knuff utåt, en gång per våg, som avtar med avståndet och delas med föremålets massa. Nära centrum ska vågen också skada. | Ska | W4 | Önskemål | planerad |
+| FX_R14.01 | En tryckvåg ska vara en händelse i simuleringen med centrum, energi, frontfart, frontbredd och största radie. Den ska skapas en gång per explosion. | Ska | W4 | Fysix | pågår |
+| FX_R14.02 | När fronten passerar ett föremål ska det få en knuff utåt, en gång per våg, som avtar med avståndet och delas med föremålets massa. Nära centrum ska vågen också skada. | Ska | W4 | Önskemål | klar |
 | FX_R14.03 | Allt som ritas i världen (bakgrund, kroppar, väggar, skepp, skott, partiklar) ska förvrängas av vågfronten när den passerar. Gränssnittet ska inte förvrängas. | Ska | W4 | Önskemål | planerad |
 | FX_R14.04 | Minst åtta vågor ska kunna förvränga bilden samtidigt. | Ska | W4 | Förslag | planerad |
 | FX_R14.05 | Vågor ska finnas i storlekarna liten, medel och stor. Explosionens storlek ska följa det förstörda föremålets massa. | Ska | W4 | Önskemål | planerad |

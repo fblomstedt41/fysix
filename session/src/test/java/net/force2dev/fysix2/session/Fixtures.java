@@ -49,6 +49,18 @@ public final class Fixtures {
     v.put("afterburner.factor", 2.0);
     v.put("afterburner.time", 0.5);
     v.put("afterburner.fuelRate", 20.0);
+    v.put("wave.frontSpeed", 800.0);
+    v.put("wave.frontWidth", 60.0);
+    v.put("wave.smallRadius", 300.0);
+    v.put("wave.mediumRadius", 1000.0);
+    v.put("wave.largeRadius", 4000.0);
+    v.put("wave.smallImpulse", 600.0);
+    v.put("wave.mediumImpulse", 2000.0);
+    v.put("wave.largeImpulse", 8000.0);
+    v.put("wave.damageReach", 0.25);
+    v.put("wave.damagePerImpulse", 0.02);
+    v.put("wave.mediumMass", 50.0);
+    v.put("wave.largeMass", 500.0);
     return new TuningSet(1, v);
   }
 

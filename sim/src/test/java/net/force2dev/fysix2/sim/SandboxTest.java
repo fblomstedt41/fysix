@@ -121,25 +121,29 @@ class SandboxTest {
   }
 
   @Test
-  @Krav("FX_R09.13")
-  void anExplosionPushesEverythingWithinReachStraightAwayFromItsCentre() {
+  @Krav({"FX_R09.13", "FX_R14.02", "FX_R05.08"})
+  void anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass() {
     Simulation sim = world();
     step(
         sim,
         new Command.SpawnFreeBody(3000, 2000, 0, 0, 5, 1),
-        new Command.SpawnFreeBody(2500, 2500, 0, 0, 5, 1000),
+        new Command.SpawnFreeBody(2500, 2500, 0, 0, 5, 4),
         new Command.SpawnFreeBody(2500, 3200, 0, 0, 5, 1));
-    // An explosion at (2500, 2000) reaching 1000 e, giving 300 e/s at its centre.
+    // An explosion at (2500, 2000) reaching 1000 e, with an impulse of 300 at its centre.
     List<SimEvent> events = step(sim, new Command.Explode(2500, 2000, 300, 1000));
-    assertEquals(List.of(new SimEvent.Exploded(1, 2500, 2000, 1000, 300)), events);
-    // 500 e away: half the push, straight away from the centre.
+    assertEquals(List.of(new SimEvent.Exploded(1, 2500, 2000, 300, 800, 60, 1000)), events);
+    assertEquals(0.0, sim.view().freeBody(0).velocityX(), 0.0, "not before the front comes");
+    // The front travels 800 e/s; 500 e takes 75 steps.
+    TestWorlds.coast(sim, 80);
+    // 500 e away: half the impulse, straight away from the centre, over the mass.
     assertEquals(150.0, sim.view().freeBody(0).velocityX(), 1e-9);
     assertEquals(0.0, sim.view().freeBody(0).velocityY(), 1e-9);
     assertEquals(0.0, sim.view().freeBody(1).velocityX(), 1e-9);
-    assertEquals(150.0, sim.view().freeBody(1).velocityY(), 1e-9, "whatever its mass, in W2");
+    assertEquals(150.0 / 4, sim.view().freeBody(1).velocityY(), 1e-9, "four times the mass");
     // 1200 e away: out of reach.
+    TestWorlds.coast(sim, 120);
     assertEquals(0.0, sim.view().freeBody(2).velocityY(), 0.0);
-    // The ship, 500 e to the left, is pushed left.
+    // The ship, 500 e to the left, is pushed left; in the flight lab it has a mass of 1.
     assertEquals(-150.0, sim.view().ship(0).velocityX(), 1e-9);
     assertEquals(0.0, sim.view().ship(0).velocityY(), 1e-9);
   }
@@ -155,8 +159,9 @@ class SandboxTest {
     Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
     TestWorlds.coast(sim, 10);
     assertTrue(sim.view().ship(0).landed());
-    // Right under the ship, inside the planet: the ship is thrown straight up.
+    // 100 e right under the ship, inside the planet: when the front comes, the ship is thrown up.
     step(sim, new Command.Explode(5000, 5206, 400, 300));
+    TestWorlds.coast(sim, 20);
     assertFalse(sim.view().ship(0).landed());
     assertTrue(sim.view().ship(0).velocityY() > 200, sim.view().ship(0).toString());
   }

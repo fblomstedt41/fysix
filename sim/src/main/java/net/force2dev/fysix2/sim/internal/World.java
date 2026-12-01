@@ -23,6 +23,7 @@ import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.sim.api.Vec2;
+import net.force2dev.fysix2.sim.api.WaveState;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -54,6 +55,7 @@ public final class World implements Simulation {
   private final Respawns respawns;
   private final Duel duel;
   private final Abilities abilities;
+  private final Waves waves;
   private final double[] push = new double[2];
 
   private final double[] gravity = new double[2];
@@ -112,9 +114,10 @@ public final class World implements Simulation {
     this.free = new FreeBodies(level.freeBodies());
     this.landing = new Landing(ships, bodies, walls, level.walls(), tuning);
     this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
-    this.sandbox = new Sandbox(level, walls, bodies, ships, free);
+    this.sandbox = new Sandbox(level, walls, bodies, free);
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
+    this.waves = new Waves(ships, free, shots, combat, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.duel = new Duel(ships, rules);
@@ -176,7 +179,8 @@ public final class World implements Simulation {
       switch (command) {
         case Command.SetTuning set -> tuning.set(set.name(), set.value());
         case Command.SpawnFreeBody spawn -> sandbox.spawn(spawn);
-        case Command.Explode blast -> sandbox.explode(blast, now, happened);
+        case Command.Explode blast ->
+            waves.start(blast.x(), blast.y(), blast.push(), blast.radius(), -1, now, happened);
       }
     }
     respawns.step(now, duel.over, happened);
@@ -216,6 +220,7 @@ public final class World implements Simulation {
     combat.moveShots(now, happened);
     combat.fire(input.players(), now, happened);
     combat.recharge();
+    waves.step(now, happened);
     tick++;
     bodies.update(tick);
     duel.check(now, tick, happened);
@@ -349,7 +354,7 @@ public final class World implements Simulation {
       hash = ships.hash(hash, i);
       hash = passages.hash(hash, i, bodies.count);
     }
-    hash = duel.hash(shots.hash(free.hash(hash)));
+    hash = waves.hash(duel.hash(shots.hash(free.hash(hash))));
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -446,6 +451,16 @@ public final class World implements Simulation {
     @Override
     public FreeBodyState freeBody(int index) {
       return free.state(index);
+    }
+
+    @Override
+    public int waveCount() {
+      return waves.count();
+    }
+
+    @Override
+    public WaveState wave(int index) {
+      return waves.state(index);
     }
 
     @Override

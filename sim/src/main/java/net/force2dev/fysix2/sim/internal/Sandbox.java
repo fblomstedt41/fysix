@@ -1,10 +1,8 @@
 package net.force2dev.fysix2.sim.internal;
 
-import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.SimConstants;
-import net.force2dev.fysix2.sim.api.SimEvent;
 
 /** The sandbox's commands: putting out loose objects and setting off explosions (FX_R09.13). */
 final class Sandbox {
@@ -12,14 +10,12 @@ final class Sandbox {
   private final LevelDef level;
   private final Walls walls;
   private final Bodies bodies;
-  private final Ships ships;
   private final FreeBodies free;
 
-  Sandbox(LevelDef level, Walls walls, Bodies bodies, Ships ships, FreeBodies free) {
+  Sandbox(LevelDef level, Walls walls, Bodies bodies, FreeBodies free) {
     this.level = level;
     this.walls = walls;
     this.bodies = bodies;
-    this.ships = ships;
     this.free = free;
   }
 
@@ -80,32 +76,5 @@ final class Sandbox {
   void spawn(Command.SpawnFreeBody spawn) {
     free.make(
         spawn.x(), spawn.y(), spawn.velocityX(), spawn.velocityY(), spawn.radius(), spawn.mass());
-  }
-
-  /** Pushes every ship and loose object within reach straight away from the centre. */
-  void explode(Command.Explode blast, long now, List<SimEvent> out) {
-    for (int i = 0; i < ships.count; i++) {
-      double dx = ships.x[i] - blast.x();
-      double dy = ships.y[i] - blast.y();
-      double distance = StrictMath.sqrt(dx * dx + dy * dy);
-      if (distance < blast.radius() && distance > 0) {
-        double push = blast.push() * (1 - distance / blast.radius());
-        // A landed ship is blown off what it sat on, keeping that surface's velocity.
-        ships.landedOn[i] = Ships.NOT_LANDED;
-        ships.vx[i] += dx / distance * push;
-        ships.vy[i] += dy / distance * push;
-      }
-    }
-    for (int i = 0; i < free.count; i++) {
-      double dx = free.x[i] - blast.x();
-      double dy = free.y[i] - blast.y();
-      double distance = StrictMath.sqrt(dx * dx + dy * dy);
-      if (distance < blast.radius() && distance > 0) {
-        double push = blast.push() * (1 - distance / blast.radius());
-        free.vx[i] += dx / distance * push;
-        free.vy[i] += dy / distance * push;
-      }
-    }
-    out.add(new SimEvent.Exploded(now, blast.x(), blast.y(), blast.radius(), blast.push()));
   }
 }

@@ -34,6 +34,18 @@ public final class Tuning {
   double afterburnerFactor;
   double afterburnerTime;
   double afterburnerFuelRate;
+  double waveFrontSpeed;
+  double waveFrontWidth;
+  double waveSmallRadius;
+  double waveMediumRadius;
+  double waveLargeRadius;
+  double waveSmallImpulse;
+  double waveMediumImpulse;
+  double waveLargeImpulse;
+  double waveDamageReach;
+  double waveDamagePerImpulse;
+  double waveMediumMass;
+  double waveLargeMass;
 
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
@@ -64,6 +76,18 @@ public final class Tuning {
     afterburnerFactor = set.value("afterburner.factor");
     afterburnerTime = set.value("afterburner.time");
     afterburnerFuelRate = set.value("afterburner.fuelRate");
+    waveFrontSpeed = set.value("wave.frontSpeed");
+    waveFrontWidth = set.value("wave.frontWidth");
+    waveSmallRadius = set.value("wave.smallRadius");
+    waveMediumRadius = set.value("wave.mediumRadius");
+    waveLargeRadius = set.value("wave.largeRadius");
+    waveSmallImpulse = set.value("wave.smallImpulse");
+    waveMediumImpulse = set.value("wave.mediumImpulse");
+    waveLargeImpulse = set.value("wave.largeImpulse");
+    waveDamageReach = set.value("wave.damageReach");
+    waveDamagePerImpulse = set.value("wave.damagePerImpulse");
+    waveMediumMass = set.value("wave.mediumMass");
+    waveLargeMass = set.value("wave.largeMass");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -99,7 +123,19 @@ public final class Tuning {
           "respawn.invulnerable",
           "afterburner.factor",
           "afterburner.time",
-          "afterburner.fuelRate");
+          "afterburner.fuelRate",
+          "wave.frontSpeed",
+          "wave.frontWidth",
+          "wave.smallRadius",
+          "wave.mediumRadius",
+          "wave.largeRadius",
+          "wave.smallImpulse",
+          "wave.mediumImpulse",
+          "wave.largeImpulse",
+          "wave.damageReach",
+          "wave.damagePerImpulse",
+          "wave.mediumMass",
+          "wave.largeMass");
 
   /**
    * The names of the values the simulation uses.
@@ -133,7 +169,11 @@ public final class Tuning {
     if (name.startsWith("gravity.") && value > MAX_GRAVITY_FACTOR) {
       return "tuning value '" + name + "' must be within 0 to 2 (FX_R04.06): " + value;
     }
-    if ((name.equals("ship.radius") || name.equals("speed.hardCap")) && value == 0) {
+    if ((name.equals("ship.radius")
+            || name.equals("speed.hardCap")
+            || name.equals("wave.frontSpeed")
+            || name.equals("wave.frontWidth"))
+        && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
     return null;
@@ -170,6 +210,18 @@ public final class Tuning {
       case "afterburner.factor" -> afterburnerFactor;
       case "afterburner.time" -> afterburnerTime;
       case "afterburner.fuelRate" -> afterburnerFuelRate;
+      case "wave.frontSpeed" -> waveFrontSpeed;
+      case "wave.frontWidth" -> waveFrontWidth;
+      case "wave.smallRadius" -> waveSmallRadius;
+      case "wave.mediumRadius" -> waveMediumRadius;
+      case "wave.largeRadius" -> waveLargeRadius;
+      case "wave.smallImpulse" -> waveSmallImpulse;
+      case "wave.mediumImpulse" -> waveMediumImpulse;
+      case "wave.largeImpulse" -> waveLargeImpulse;
+      case "wave.damageReach" -> waveDamageReach;
+      case "wave.damagePerImpulse" -> waveDamagePerImpulse;
+      case "wave.mediumMass" -> waveMediumMass;
+      case "wave.largeMass" -> waveLargeMass;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -205,6 +257,18 @@ public final class Tuning {
       case "afterburner.factor" -> afterburnerFactor = value;
       case "afterburner.time" -> afterburnerTime = value;
       case "afterburner.fuelRate" -> afterburnerFuelRate = value;
+      case "wave.frontSpeed" -> waveFrontSpeed = value;
+      case "wave.frontWidth" -> waveFrontWidth = value;
+      case "wave.smallRadius" -> waveSmallRadius = value;
+      case "wave.mediumRadius" -> waveMediumRadius = value;
+      case "wave.largeRadius" -> waveLargeRadius = value;
+      case "wave.smallImpulse" -> waveSmallImpulse = value;
+      case "wave.mediumImpulse" -> waveMediumImpulse = value;
+      case "wave.largeImpulse" -> waveLargeImpulse = value;
+      case "wave.damageReach" -> waveDamageReach = value;
+      case "wave.damagePerImpulse" -> waveDamagePerImpulse = value;
+      case "wave.mediumMass" -> waveMediumMass = value;
+      case "wave.largeMass" -> waveLargeMass = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

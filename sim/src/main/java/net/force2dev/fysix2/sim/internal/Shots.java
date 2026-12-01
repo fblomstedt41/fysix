@@ -18,6 +18,9 @@ final class Shots {
   /** Steps each shot has flown; counted in whole steps so that a limit in seconds is exact. */
   final int[] age = new int[SimConstants.MAX_SHOTS];
 
+  /** One bit for each shockwave that has pushed the shot. */
+  final long[] waved = new long[SimConstants.MAX_SHOTS];
+
   final int[] owner = new int[SimConstants.MAX_SHOTS];
   final WeaponDef[] weapon = new WeaponDef[SimConstants.MAX_SHOTS];
   int count;
@@ -32,6 +35,7 @@ final class Shots {
     vx[count] = pvx;
     vy[count] = pvy;
     age[count] = 0;
+    waved[count] = 0;
     owner[count] = from;
     weapon[count] = def;
     count++;
@@ -44,6 +48,7 @@ final class Shots {
     vx[i] = vx[count];
     vy[i] = vy[count];
     age[i] = age[count];
+    waved[i] = waved[count];
     owner[i] = owner[count];
     weapon[i] = weapon[count];
     weapon[count] = null;

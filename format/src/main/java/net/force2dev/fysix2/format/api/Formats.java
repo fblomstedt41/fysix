@@ -11,6 +11,7 @@ import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV2ToV3;
+import net.force2dev.fysix2.format.internal.TuningV3ToV4;
 
 /**
  * Reads and writes the game's data files.
@@ -25,7 +26,7 @@ public final class Formats {
 
   /** Tuning format 1 to 2: the values that wave W2 added; 2 to 3: those of wave W3. */
   private static final List<Migration> TUNING_MIGRATIONS =
-      List.of(new TuningV1ToV2(), new TuningV2ToV3());
+      List.of(new TuningV1ToV2(), new TuningV2ToV3(), new TuningV3ToV4());
 
   /**
    * Level format 1 to 2: every body gets the slingshot bonus it did not have, none. 2 to 3: no pull

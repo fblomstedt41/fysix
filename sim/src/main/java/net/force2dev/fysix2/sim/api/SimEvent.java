@@ -94,15 +94,27 @@ public sealed interface SimEvent
   record Crushed(long tick, Mover mover, int moverIndex, String bodyId) implements SimEvent {}
 
   /**
-   * An explosion went off.
+   * An explosion went off, and its shockwave starts from the centre (FX_R14.01). The wave is in
+   * {@link WorldView#wave(int)} until its front has passed its reach.
    *
    * @param tick the step in which it happened
    * @param x x of its centre
    * @param y y of its centre
-   * @param radius how far it reaches
-   * @param push the change of speed it gives at its centre, in e/s
+   * @param impulse the push the wave gives at its centre, in mass units times e/s; an object's
+   *     change of speed is this, falling evenly to nothing at the reach, over its mass
+   * @param frontSpeed how fast the front travels, in e/s
+   * @param frontWidth how thick the front is, in e
+   * @param reach how far the front travels
    */
-  record Exploded(long tick, double x, double y, double radius, double push) implements SimEvent {}
+  record Exploded(
+      long tick,
+      double x,
+      double y,
+      double impulse,
+      double frontSpeed,
+      double frontWidth,
+      double reach)
+      implements SimEvent {}
 
   /**
    * A ship left a body it had swung around and was given the body's slingshot bonus (FX_R04.14).
@@ -125,7 +137,9 @@ public sealed interface SimEvent
     /** Hitting a planet or moon. */
     BODY,
     /** Hitting another ship. */
-    SHIP
+    SHIP,
+    /** Close to the centre of a shockwave (FX_R14.02). */
+    WAVE
   }
 
   /**

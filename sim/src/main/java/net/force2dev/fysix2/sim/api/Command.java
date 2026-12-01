@@ -35,13 +35,13 @@ public sealed interface Command permits Command.SetTuning, Command.SpawnFreeBody
       implements Command {}
 
   /**
-   * Sets off an explosion that pushes every ship and loose object within its reach straight away
-   * from its centre (FX_R09.13). The push is strongest at the centre and falls evenly to nothing at
-   * the edge.
+   * Sets off an explosion in the sandbox (FX_R09.13). Its shockwave travels out from the centre at
+   * the tuning's front speed and pushes everything the front passes once (FX_R14.02).
    *
    * @param x x of the centre
    * @param y y of the centre
-   * @param push the change of speed at the centre, in e/s, not negative
+   * @param push the impulse at the centre, in mass units times e/s, not negative; an object's
+   *     change of speed is this, falling evenly to nothing at the reach, over its mass
    * @param radius how far the explosion reaches, greater than zero
    */
   record Explode(double x, double y, double push, double radius) implements Command {}

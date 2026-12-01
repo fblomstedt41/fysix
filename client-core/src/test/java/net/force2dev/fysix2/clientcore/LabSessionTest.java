@@ -149,7 +149,7 @@ class LabSessionTest {
     assertFalse(rig.lab.stopped(), String.join(" ", rig.lab.failureLines()));
     rig.lab.controls().set(Control.THRUST, true);
     rig.press(Control.PANEL_TOGGLE);
-    int rows = 48;
+    int rows = 60;
     java.util.Set<String> seen = new java.util.LinkedHashSet<>();
     for (int row = 0; row < rows; row++) {
       String name = rig.selectedName();
@@ -368,7 +368,7 @@ class LabSessionTest {
         rig.flights.get(1).replay().steps().get(0).commands().isEmpty(),
         "the second flight begins by setting the value that was tuned in the first");
     List<String> values = rig.flights.get(1).tuning();
-    assertEquals(48, values.size());
+    assertEquals(60, values.size());
     assertTrue(values.contains("ship.thrustAccel = 210.0   (startvärde 200.0)"), values.toString());
     assertTrue(values.contains("ship.radius = 6.0"), values.toString());
   }
@@ -404,7 +404,7 @@ class LabSessionTest {
   void noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact() {
     Rig rig = shipped();
     rig.press(Control.PANEL_TOGGLE);
-    int rows = 48;
+    int rows = 60;
     for (int row = 0; row < rows; row++) {
       String name = rig.selectedName();
       String start = rig.selectedValue();
@@ -640,7 +640,7 @@ class LabSessionTest {
     assertEquals(240, Replay.read(Files.readString(first)).steps().size());
     List<String> values =
         Files.readAllLines(directory.resolve("flygningar/flygning-20261128-1-varden.txt"));
-    assertEquals(48, values.size());
+    assertEquals(60, values.size());
     assertEquals("ship.radius = 6.0", values.get(0));
     assertEquals(2, log.count("INFO Flygningen sparad i "));
   }
@@ -705,17 +705,19 @@ class LabSessionTest {
     rig.lab.controls().set(Control.SANDBOX_BLAST, true);
     rig.lab.frame(FRAME);
     rig.lab.controls().set(Control.SANDBOX_BLAST, false);
+    // Its front is drawn as a ring that grows and weakens, and is gone when it has reached as far
+    // as the explosion did: 1000 e at 800 e/s.
+    List<Ring> early = rig.lab.rings(1280, 720);
+    assertEquals(1, early.size());
+    // The front reaches the ship 150 e away in under a fifth of a second (0040).
+    rig.frames(15);
     assertTrue(
         rig.lab.view().ship(0).velocityY() < before - 200,
         "pushed away from the explosion: "
             + before
             + " then "
             + rig.lab.view().ship(0).velocityY());
-    // Its front is drawn as a ring that grows and weakens, and is gone when it has reached as far
-    // as the explosion did: 1000 e at 800 e/s.
-    List<Ring> early = rig.lab.rings(1280, 720);
-    assertEquals(1, early.size());
-    rig.frames(30);
+    rig.frames(15);
     List<Ring> later = rig.lab.rings(1280, 720);
     assertEquals(1, later.size());
     assertTrue(later.get(0).radius() > early.get(0).radius() + 100, "the front has travelled");

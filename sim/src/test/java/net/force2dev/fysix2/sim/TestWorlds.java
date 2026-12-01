@@ -60,6 +60,18 @@ public final class TestWorlds {
     values.put("afterburner.factor", 2.0);
     values.put("afterburner.time", 0.5);
     values.put("afterburner.fuelRate", 20.0);
+    values.put("wave.frontSpeed", 800.0);
+    values.put("wave.frontWidth", 60.0);
+    values.put("wave.smallRadius", 300.0);
+    values.put("wave.mediumRadius", 1000.0);
+    values.put("wave.largeRadius", 4000.0);
+    values.put("wave.smallImpulse", 600.0);
+    values.put("wave.mediumImpulse", 2000.0);
+    values.put("wave.largeImpulse", 8000.0);
+    values.put("wave.damageReach", 0.25);
+    values.put("wave.damagePerImpulse", 0.02);
+    values.put("wave.mediumMass", 50.0);
+    values.put("wave.largeMass", 500.0);
     return new TuningSet(1, values);
   }
 

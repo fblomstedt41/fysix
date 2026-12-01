@@ -237,7 +237,10 @@ class LandingTest {
         new net.force2dev.fysix2.sim.api.TickInput(
             sim.tick(),
             List.of(PlayerInput.NONE),
-            List.of(new net.force2dev.fysix2.sim.api.Command.Explode(19_500, 6146, 600, 1000))),
+            // 5 e beside the ship, so that the front reaches it in the first step (0040).
+            List.of(
+                new net.force2dev.fysix2.sim.api.Command.Explode(
+                    19_995, 6146, 300 / (1 - 5.0 / 1000), 1000))),
         event -> {});
     ShipState thrown = sim.view().ship(0);
     assertTrue(thrown.velocityX() > 250, "thrown along the floor: " + thrown);
@@ -293,7 +296,10 @@ class LandingTest {
         new net.force2dev.fysix2.sim.api.TickInput(
             0,
             List.of(PlayerInput.NONE),
-            List.of(new net.force2dev.fysix2.sim.api.Command.Explode(7756, 5500, speed * 2, 1000))),
+            // 5 e behind it, so that the front reaches it in the first step (0040).
+            List.of(
+                new net.force2dev.fysix2.sim.api.Command.Explode(
+                    7756, 5995, speed / (1 - 5.0 / 1000), 1000))),
         event -> {});
     coastNoseOut(sim, 180);
     ShipState riding = sim.view().ship(0);

@@ -362,6 +362,22 @@ class FormatsTest {
   }
 
   @Test
+  @Krav("FX_R14.01")
+  void aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour() throws IOException {
+    TuningSet old;
+    try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v3/tuning.json")) {
+      assertNotNull(in, "the version 3 tuning fixture is missing");
+      old = Formats.readTuning(in, "data/v3/tuning.json");
+    }
+    assertEquals(FormatVersion.TUNING, old.formatVersion());
+    assertEquals(800.0, old.value("wave.frontSpeed"));
+    assertEquals(4000.0, old.value("wave.largeRadius"));
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {
+      assertEquals(Formats.readTuning(in, "tuning.json").values().keySet(), old.values().keySet());
+    }
+  }
+
+  @Test
   @Krav({"FX_R06.02", "FX_R06.03", "FX_R06.04.01"})
   void theCannonIsAWeaponFileWithEveryValueAWeaponHas() throws IOException {
     WeaponDef cannon;

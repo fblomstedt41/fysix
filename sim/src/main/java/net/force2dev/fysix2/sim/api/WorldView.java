@@ -110,6 +110,21 @@ public interface WorldView {
   FreeBodyState freeBody(int index);
 
   /**
+   * Number of shockwaves under way (FX_R14.01).
+   *
+   * @return the number of waves
+   */
+  int waveCount();
+
+  /**
+   * A shockwave under way.
+   *
+   * @param index 0 to {@link #waveCount()} - 1, oldest first
+   * @return the wave's current state
+   */
+  WaveState wave(int index);
+
+  /**
    * The walls of the level. They do not move.
    *
    * @return the walls, in level order

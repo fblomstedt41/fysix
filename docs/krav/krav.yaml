@@ -467,7 +467,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R05.03
     text: "Ett föremål i nivå B som träffar ett föremål i nivå A ska överföra sin rörelsemängd, utöver eventuell skada. Med startvärdena ska en kanonträff ändra en Fighters fart med minst 2 e/s."
     prio: Ska
@@ -503,7 +503,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R05.09
     text: "En explosion ska kasta ut splitter i nivå B med massa, som skadar och knuffar det som träffas."
     prio: Ska
@@ -1847,13 +1847,13 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R14.02
     text: "När fronten passerar ett föremål ska det få en knuff utåt, en gång per våg, som avtar med avståndet och delas med föremålets massa. Nära centrum ska vågen också skada."
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R14.03
     text: "Allt som ritas i världen (bakgrund, kroppar, väggar, skepp, skott, partiklar) ska förvrängas av vågfronten när den passerar. Gränssnittet ska inte förvrängas."
     prio: Ska

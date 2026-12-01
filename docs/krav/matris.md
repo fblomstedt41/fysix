@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 28 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
-| W4 | 30 | 1 | 5 | 0 |
+| W4 | 30 | 3 | 9 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
@@ -114,7 +114,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R08.08 | Ska | klar | `AutoZoomTest.aZoomOutIsDoneInHalfASecondAndAZoomInInTwoWithoutOvershoot`, `AutoZoomTest.withTheShippedValuesAZoomOutIsDoneInHalfASecondAndAZoomInInTwo` | – |
 | FX_R08.09 | Ska | klar | `AutoZoomTest.lyingOnALimitTheZoomDoesNotSwingBackAndForth`, `AutoZoomTest.whatMakesABodyCountAndWhatMakesItStopAreAtLeastAFifthApart`, `AutoZoomTest.theLimitsForABodysPullAreAlsoAFifthApart` | – |
 | FX_R08.10 | Ska | klar | `GameViewTest.aShipTooSmallToReadHasARingAndAnArrowInItsPlayersColour`, `GameViewTest.inADuelARingShowsBelowTwelvePixelsAndTheShipIsNeverDrawnBelowSix`, `LabSessionTest.aShipTooSmallToReadGetsARingWithADirectionArrowAndIsNeverDrawnTiny`, `LabSessionTest.theRingComesBelowTwelvePixelsAndTheShipIsNeverDrawnShorterThanSix` | – |
-| FX_R09.13 | Ska | klar | `LabSessionTest.inTheSandboxAnObjectCanBePutOutAndAnExplosionSetOffWhileFlying`, `LabSessionTest.anObjectThatCannotBePutOutIsSkippedAndTheLabGoesOn`, `LabSessionTest.manyExplosionsAtOnceNeverGiveMoreFrontsThanTheImageChainCanShow`, `FlightLabRenderTest.anObjectPutOutInTheSandboxIsDrawnInFrontOfTheShip`, `FlightLabRenderTest.anExplosionInTheSandboxBendsTheImageAlongItsFront`, `SandboxTest.anObjectPutOutIsThereFromTheSameStepWithTheGivenSizeAndMotion`, `SandboxTest.anObjectCannotBePutInAWallInABodyOutsideTheFieldOrWithoutSize`, `SandboxTest.theWorldHoldsALimitedNumberOfObjectsAndRefusesOneMore`, `SandboxTest.anExplosionPushesEverythingWithinReachStraightAwayFromItsCentre`, `SandboxTest.anExplosionBlowsALandedShipOffWhatItSatOn`, `SandboxTest.anExplosionWithoutAPlaceOrAReachIsRefused` | – |
+| FX_R09.13 | Ska | klar | `LabSessionTest.inTheSandboxAnObjectCanBePutOutAndAnExplosionSetOffWhileFlying`, `LabSessionTest.anObjectThatCannotBePutOutIsSkippedAndTheLabGoesOn`, `LabSessionTest.manyExplosionsAtOnceNeverGiveMoreFrontsThanTheImageChainCanShow`, `FlightLabRenderTest.anObjectPutOutInTheSandboxIsDrawnInFrontOfTheShip`, `FlightLabRenderTest.anExplosionInTheSandboxBendsTheImageAlongItsFront`, `SandboxTest.anObjectPutOutIsThereFromTheSameStepWithTheGivenSizeAndMotion`, `SandboxTest.anObjectCannotBePutInAWallInABodyOutsideTheFieldOrWithoutSize`, `SandboxTest.theWorldHoldsALimitedNumberOfObjectsAndRefusesOneMore`, `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `SandboxTest.anExplosionBlowsALandedShipOffWhatItSatOn`, `SandboxTest.anExplosionWithoutAPlaceOrAReachIsRefused` | – |
 | FX_R16.02 | Ska | klar | `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff`, `LabSessionTest.theArrowsAreAsLongAsTheSpeedAndThePullAreLarge` | – |
 | FX_R16.03 | Ska | pågår | `GameViewTest.thePredictedPathIsDrawnUnderModernRulesAndNeverUnderClassic`, `LabSessionTest.theFlightAidShowsThePathAheadAndArrowsForSpeedAndGravityAndCanBeTurnedOff` | – |
 
@@ -191,11 +191,11 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.01.01 | Ska | planerad | – | – |
 | FX_R05.01.02 | Ska | planerad | – | – |
 | FX_R05.01.03 | Ska | planerad | – | – |
-| FX_R05.02 | Ska | planerad | – | – |
+| FX_R05.02 | Ska | pågår | `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotByTheShotsOwnSmallMass` | – |
 | FX_R05.03 | Ska | pågår | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum` | – |
 | FX_R05.04 | Bör | klar | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost` | – |
 | FX_R05.05 | Ska | planerad | – | – |
-| FX_R05.08 | Ska | planerad | – | – |
+| FX_R05.08 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass` | – |
 | FX_R05.09 | Ska | planerad | – | – |
 | FX_R05.13 | Ska | pågår | `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum` | – |
 | FX_R05.14 | Ska | planerad | – | – |
@@ -205,8 +205,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.03.04 | Ska | planerad | – | – |
 | FX_R08.14 | Ska | planerad | – | – |
 | FX_R08.15 | Ska | planerad | – | – |
-| FX_R14.01 | Ska | planerad | – | – |
-| FX_R14.02 | Ska | planerad | – | – |
+| FX_R14.01 | Ska | pågår | `FormatsTest.aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour`, `WaveTest.aWaveIsAnEventWithCentreImpulseFrontAndReachThatGrowsUntilItIsGone` | – |
+| FX_R14.02 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotByTheShotsOwnSmallMass` | – |
 | FX_R14.03 | Ska | planerad | `RenderChainTest.interfaceIsDrawnLastAndIsNotDistorted`, `RenderChainTest.theShockwaveBendsTheImageAroundItsOwnCentre` | – |
 | FX_R14.04 | Ska | planerad | `FrameContextTest.acceptsUpToEightShockwaveFronts` | – |
 | FX_R14.05 | Ska | planerad | – | – |

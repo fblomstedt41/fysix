@@ -41,7 +41,7 @@ public final class Blasts {
    * @param exploded the explosion
    */
   public void add(SimEvent.Exploded exploded) {
-    blasts.add(new Blast(exploded.x(), exploded.y(), exploded.radius()));
+    blasts.add(new Blast(exploded.x(), exploded.y(), exploded.reach()));
   }
 
   /**
