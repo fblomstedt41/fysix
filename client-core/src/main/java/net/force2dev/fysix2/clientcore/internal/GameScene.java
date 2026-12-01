@@ -52,7 +52,7 @@ final class GameScene {
               camera.screenX(shot.x() + shot.velocityX() * ahead, width),
               camera.screenY(shot.y() + shot.velocityY() * ahead, height),
               (float) Math.max(2.5 * scale, shot.radius() * 2 * camera.zoom()),
-              colour(players, shot.owner()),
+              shot.owner() < 0 ? Palette.EMBER : colour(players, shot.owner()),
               1f));
     }
     for (int slot = 0; slot < view.shipCount(); slot++) {

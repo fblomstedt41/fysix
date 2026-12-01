@@ -222,6 +222,12 @@ final class Combat {
           double share = weapon.shotMass() / free.defs[loose].mass();
           free.vx[loose] += share * (shots.vx[s] - free.vx[loose]);
           free.vy[loose] += share * (shots.vy[s] - free.vy[loose]);
+          // An asteroid is hurt as a ship is: the damage and the energy of the hit.
+          double rvx = shots.vx[s] - free.vx[loose];
+          double rvy = shots.vy[s] - free.vy[loose];
+          double energy = 0.5 * weapon.shotMass() * (rvx * rvx + rvy * rvy);
+          hurtObject(
+              loose, shots.owner[s], weapon.damage() + weapon.impactDamage() * energy, now, out);
         }
         shots.remove(s);
         continue;
@@ -249,6 +255,26 @@ final class Combat {
   }
 
   /**
+   * Hurts a loose object: an asteroid loses hull, and when it runs out it explodes and is gone
+   * (FX_R07.03.04). An object that cannot be destroyed takes no harm.
+   *
+   * @param by the slot of the player who hurt it, or -1
+   */
+  void hurtObject(int f, int by, double damage, long now, List<SimEvent> out) {
+    if (!free.destructible(f) || damage <= 0) {
+      return;
+    }
+    free.hull[f] -= damage * rules.damageFactor;
+    if (free.hull[f] <= 0) {
+      if (explosions != null) {
+        explosions.object(f, by, now, out);
+      }
+      out.add(new SimEvent.ObjectDestroyed(now, free.defs[f].id(), free.x[f], free.y[f], by));
+      free.remove(f);
+    }
+  }
+
+  /**
    * Tells whether a shot can hurt a ship: not one that is destroyed or made of the tuning values;
    * its own only after the delay and when the rules allow it (FX_R06.08); a teammate only when the
    * rules allow it.
@@ -258,6 +284,10 @@ final class Combat {
       return false;
     }
     int from = shots.owner[s];
+    if (from < 0) {
+      // An asteroid's shrapnel is no one's, and hurts anyone.
+      return true;
+    }
     if (from == i) {
       return rules.selfHit && shots.age[s] >= tuning.selfHitDelay * SimConstants.TICKS_PER_SECOND;
     }

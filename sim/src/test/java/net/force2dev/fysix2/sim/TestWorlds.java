@@ -162,6 +162,12 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds any loose object, such as an asteroid. */
+    public Builder free(FreeBodyDef def) {
+      free.add(def);
+      return this;
+    }
+
     /** Adds a loose object of a given mass. */
     public Builder free(
         String id, double x, double y, double vx, double vy, double radius, double mass) {

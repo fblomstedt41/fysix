@@ -737,7 +737,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.03.05
     text: "Föremålet vägg ska finnas: fast polygon. Egenskaper: material: studs, friktion, skada, förstörbar."
     prio: Ska

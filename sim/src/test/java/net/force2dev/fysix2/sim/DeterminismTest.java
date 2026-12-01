@@ -89,7 +89,7 @@ class DeterminismTest {
    * gained the values for weapons, damage, respawn and the afterburner, and the sum covers every
    * tuning value (docs/adr/0023).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x3ad99e36a63cd86bL;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xb57144d8f11f776bL;
 
   @Test
   @Krav("FX_R04.03")

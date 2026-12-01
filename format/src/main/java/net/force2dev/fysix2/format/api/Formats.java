@@ -7,6 +7,7 @@ import net.force2dev.fysix2.format.internal.DataChecks;
 import net.force2dev.fysix2.format.internal.JsonCodec;
 import net.force2dev.fysix2.format.internal.LevelV1ToV2;
 import net.force2dev.fysix2.format.internal.LevelV2ToV3;
+import net.force2dev.fysix2.format.internal.LevelV3ToV4;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV1ToV2;
@@ -33,7 +34,7 @@ public final class Formats {
    * in a fixed direction and ordinary walls.
    */
   private static final List<Migration> LEVEL_MIGRATIONS =
-      List.of(new LevelV1ToV2(), new LevelV2ToV3());
+      List.of(new LevelV1ToV2(), new LevelV2ToV3(), new LevelV3ToV4());
 
   /** Ship format 1 to 2: the outline gets the class values of the fighter. */
   private static final List<Migration> SHIP_MIGRATIONS = List.of(new ShipV1ToV2());

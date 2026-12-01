@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 28 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
-| W4 | 30 | 8 | 13 | 0 |
+| W4 | 30 | 9 | 14 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
@@ -73,7 +73,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.10 | Ska | pågår | `GameSessionTest.aMissingLevelIsNamedAndTheGameCanOnlyBeLeft`, `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `FlightLabRenderTest.whenTheLabCannotStartTheScreenSaysSoAndShowsNothingElse` | – |
 | FX_R08.01 | Ska | struken | – | – |
 | FX_R08.18 | Ska | klar | `CameraAndSceneTest.inOpenSpaceTheShipIsAlwaysInTheMiddleOfTheScreenHoweverFastItGoes`, `CameraAndSceneTest.atTheEdgeOfTheWorldTheViewStopsAndTheShipMovesOutFromTheMiddle`, `CameraAndSceneTest.aWorldSmallerThanTheViewIsShownInTheMiddle` | – |
-| FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
+| FX_R11.14 | Ska | klar | `FormatsTest.aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace`, `FormatsTest.aLevelWrittenInVersionOneIsReadAndBroughtUpToTheCurrentVersion`, `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `FormatsTest.aSlingshotBonusOutsideZeroToAHalfIsRejected`, `FormatsTest.aLevelSurvivesBeingWrittenAndReadBack`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aFileFromANewerGameIsRejectedWithBothVersions`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aLevelIsOnlyWrittenInTheCurrentVersionAndAnOldFileMayNotHoldNewFields`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `JsonCodecMigrationTest.anOlderFileIsMigratedOnTheWayIn`, `JsonCodecMigrationTest.aCurrentFileIsReadWithoutMigration`, `JsonCodecMigrationTest.anOlderFileWithoutAMigrationIsRejected` | – |
 | FX_R14.07 | Ska | klar | `CameraAndSceneTest.everyExhaustParticleIsDrawnWithTheColourAndStrengthOfItsAge`, `GameViewTest.theExhaustInADuelTurnsFromYellowOverRedToGreyAndFades`, `ParticlesTest.exhaustGoesFromWhiteYellowOverRedToGreyAndFadesAway`, `ParticlesTest.aParticleIsGoneWhenItsLifeIsOver`, `FlightLabRenderTest.theExhaustTrailShowsBothFreshAndOldParticles`, `FlightLabRenderTest.aSecondOfThrustLiftsTheShipAndLeavesExhaustDownToThePlanet` | – |
 | FX_R14.09 | Ska | klar | `ControlsAndPanelTest.starsMoveAgainstTheCameraSlowerTheFartherAwayAndAreAlwaysTheSame`, `FlightLabRenderTest.theBackgroundIsDarkWithStars` | – |
 | FX_R14.19 | Ska | pågår | `CameraAndSceneTest.thePaletteHasEightBaseColours`, `GameViewTest.playersAreToldApartByColourAndByAMarkOnTheShip`, `FlightLabRenderTest.theBackgroundIsDarkWithStars`, `GameRenderTest.aSharedDuelShowsBothPlayersInTheirColoursInOnePane` | – |
@@ -197,16 +197,16 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.05 | Ska | klar | `JetTest.whatLiesInTheJetIsPushedBackByTheEngineFallingToNothingAtItsEnd`, `JetTest.aStrongerEngineHasALongerJet`, `JetTest.theJetPushesAnotherShipByItsMass`, `JetTest.theJetPushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
 | FX_R05.08 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass` | – |
 | FX_R05.09 | Ska | klar | `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits`, `ExplosionTest.shrapnelBelongsToTheWreckNotToTheShipThatDestroyedIt` | – |
-| FX_R05.13 | Ska | pågår | `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum`, `JetTest.theJetPushesAnotherShipByItsMass` | – |
+| FX_R05.13 | Ska | pågår | `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum`, `JetTest.theJetPushesAnotherShipByItsMass` | – |
 | FX_R05.14 | Ska | planerad | – | – |
 | FX_R05.16 | Ska | planerad | – | – |
 | FX_R06.04.07 | Ska | planerad | – | – |
 | FX_R06.07 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits` | – |
-| FX_R07.03.04 | Ska | planerad | – | – |
+| FX_R07.03.04 | Ska | klar | `CameraAndSceneTest.anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.anAsteroidHasAHullAndAnOutlineAndWrongOnesAreRejected`, `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `AsteroidTest.aStoneWithoutAHullIsNeverDestroyed`, `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone` | – |
 | FX_R08.14 | Ska | planerad | – | – |
 | FX_R08.15 | Ska | planerad | – | – |
 | FX_R14.01 | Ska | klar | `FormatsTest.aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour`, `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `WaveTest.aWaveIsAnEventWithCentreImpulseFrontAndReachThatGrowsUntilItIsGone` | – |
-| FX_R14.02 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
+| FX_R14.02 | Ska | klar | `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone`, `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
 | FX_R14.03 | Ska | planerad | `RenderChainTest.interfaceIsDrawnLastAndIsNotDistorted`, `RenderChainTest.theShockwaveBendsTheImageAroundItsOwnCentre` | – |
 | FX_R14.04 | Ska | planerad | `FrameContextTest.acceptsUpToEightShockwaveFronts` | – |
 | FX_R14.05 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass` | – |

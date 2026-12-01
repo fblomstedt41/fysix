@@ -119,7 +119,7 @@ public final class World implements Simulation {
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     this.waves = new Waves(ships, free, shots, combat, tuning);
-    combat.explodeWith(new Explosions(ships, shots, waves, tuning, weapons));
+    combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);

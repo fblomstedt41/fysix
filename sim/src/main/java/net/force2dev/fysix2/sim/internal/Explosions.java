@@ -19,13 +19,21 @@ final class Explosions {
   private static final int MOST = 64;
 
   private final Ships ships;
+  private final FreeBodies free;
   private final Shots shots;
   private final Waves waves;
   private final Tuning tuning;
   private final WeaponDef shrapnel;
 
-  Explosions(Ships ships, Shots shots, Waves waves, Tuning tuning, List<WeaponDef> weapons) {
+  Explosions(
+      Ships ships,
+      FreeBodies free,
+      Shots shots,
+      Waves waves,
+      Tuning tuning,
+      List<WeaponDef> weapons) {
     this.ships = ships;
+    this.free = free;
     this.shots = shots;
     this.waves = waves;
     this.tuning = tuning;
@@ -39,14 +47,35 @@ final class Explosions {
   }
 
   /**
-   * Explodes a ship where it is, with the velocity it had.
+   * Explodes a ship where it is, with the velocity it had. Its shrapnel is its own player's: the
+   * one who destroyed it can be hit by it too.
    *
    * @param by the slot the explosion is booked on, or -1
    */
   void ship(int i, int by, long now, List<SimEvent> out) {
-    double mass = ships.mass(i, tuning);
-    double x = ships.x[i];
-    double y = ships.y[i];
+    explode(
+        ships.x[i], ships.y[i], ships.vx[i], ships.vy[i], ships.mass(i, tuning), i, by, now, out);
+  }
+
+  /**
+   * Explodes an asteroid where it is (FX_R07.03.04, FX_R14.05). Its shrapnel is no one's.
+   *
+   * @param by the slot the explosion is booked on, or -1
+   */
+  void object(int f, int by, long now, List<SimEvent> out) {
+    explode(free.x[f], free.y[f], free.vx[f], free.vy[f], free.defs[f].mass(), -1, by, now, out);
+  }
+
+  private void explode(
+      double x,
+      double y,
+      double vx,
+      double vy,
+      double mass,
+      int owner,
+      int by,
+      long now,
+      List<SimEvent> out) {
     if (mass >= tuning.waveLargeMass) {
       waves.start(x, y, tuning.waveLargeImpulse, tuning.waveLargeRadius, by, now, out);
     } else if (mass >= tuning.waveMediumMass) {
@@ -61,17 +90,13 @@ final class Explosions {
         (int)
             StrictMath.max(
                 FEWEST, StrictMath.min(MOST, StrictMath.round(mass * tuning.shrapnelPerMass)));
-    // The wreck's shrapnel is its own player's: the one who destroyed it can be hit by it too.
-    int owner = i;
     for (int k = 0; k < pieces && !shots.full(); k++) {
       double angle = 2 * StrictMath.PI * k / pieces;
-      double cos = StrictMath.cos(angle);
-      double sin = StrictMath.sin(angle);
       shots.add(
           x,
           y,
-          ships.vx[i] + cos * shrapnel.muzzleSpeed(),
-          ships.vy[i] + sin * shrapnel.muzzleSpeed(),
+          vx + StrictMath.cos(angle) * shrapnel.muzzleSpeed(),
+          vy + StrictMath.sin(angle) * shrapnel.muzzleSpeed(),
           owner,
           shrapnel);
     }

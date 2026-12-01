@@ -93,6 +93,14 @@ public final class LevelChecks {
       String where = "freeBodies[" + free.id() + "].";
       require(free.radius() > 0, source, where + "radius: must be positive");
       require(free.mass() > 0, source, where + "mass: must be positive");
+      require(
+          Double.isFinite(free.hull()) && free.hull() >= 0,
+          source,
+          where + "hull: must not be negative; 0 for an object that cannot be destroyed");
+      require(
+          free.shape().isEmpty() || free.shape().size() >= 3,
+          source,
+          where + "shape: empty for a round object, or at least three points");
     }
     require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
     return level;

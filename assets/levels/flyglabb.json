@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 3,
+  "formatVersion" : 4,
   "name" : "Flyglabbet",
   "width" : 10000.0,
   "height" : 8000.0,
@@ -22,7 +22,7 @@
       "orbit" : { "around" : "jätten", "centerX" : 0, "centerY" : 0, "radius" : 1600, "periodSeconds" : 84, "phaseDegrees" : 90 } , "slingBonus" : 0 }
   ],
   "freeBodies" : [
-    { "id" : "sten", "x" : 2500, "y" : 4600, "velocityX" : -109.5, "velocityY" : 0, "radius" : 14, "mass" : 400 }
+    { "id" : "sten", "x" : 2500, "y" : 4600, "velocityX" : -109.5, "velocityY" : 0, "radius" : 14, "mass" : 400, "hull" : 0, "shape" : [] }
   ],
   "spawns" : [
     { "x" : 2500, "y" : 4306, "headingDegrees" : 90 }

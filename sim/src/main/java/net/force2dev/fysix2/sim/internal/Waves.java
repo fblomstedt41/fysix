@@ -29,7 +29,6 @@ final class Waves {
   private final long[] started = new long[MAX];
   private final boolean[] live = new boolean[MAX];
   private final long[] shipPushed;
-  private final long[] freePushed = new long[SimConstants.MAX_FREE_BODIES];
 
   private final Ships ships;
   private final FreeBodies free;
@@ -72,7 +71,7 @@ final class Waves {
       shipPushed[i] &= clear;
     }
     for (int i = 0; i < free.count; i++) {
-      freePushed[i] &= clear;
+      free.waved[i] &= clear;
     }
     for (int i = 0; i < shots.count; i++) {
       shots.waved[i] &= clear;
@@ -119,18 +118,28 @@ final class Waves {
           }
         }
       }
-      for (int i = 0; i < free.count; i++) {
-        if ((freePushed[i] & bit) != 0) {
+      // Backwards, since a destroyed asteroid is replaced by the last object.
+      for (int i = free.count - 1; i >= 0; i--) {
+        if ((free.waved[i] & bit) != 0) {
           continue;
         }
         double dx = free.x[i] - x[w];
         double dy = free.y[i] - y[w];
         double d = StrictMath.sqrt(dx * dx + dy * dy);
         if (inFront(w, d)) {
-          freePushed[i] |= bit;
+          free.waved[i] |= bit;
           double change = share(w, d) / free.defs[i].mass();
           free.vx[i] += dx / d * change;
           free.vy[i] += dy / d * change;
+          double hurtWithin = tuning.waveDamageReach * reach[w];
+          if (d < hurtWithin) {
+            combat.hurtObject(
+                i,
+                by[w],
+                impulse[w] * tuning.waveDamagePerImpulse * (1 - d / hurtWithin),
+                now,
+                out);
+          }
         }
       }
       for (int i = 0; i < shots.count; i++) {
@@ -212,7 +221,7 @@ final class Waves {
         h = StateHash.mix(h, shipPushed[i]);
       }
       for (int i = 0; i < free.count; i++) {
-        h = StateHash.mix(h, freePushed[i]);
+        h = StateHash.mix(h, free.waved[i]);
       }
       for (int i = 0; i < shots.count; i++) {
         h = StateHash.mix(h, shots.waved[i]);

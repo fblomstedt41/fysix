@@ -20,6 +20,12 @@ final class FreeBodies {
   /** Whether each object was left inside a body at the end of the latest step. */
   final boolean[] crushed = new boolean[SimConstants.MAX_FREE_BODIES];
 
+  /** What is left of each asteroid's hull; 0 for an object that cannot be destroyed. */
+  final double[] hull = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** One bit for each shockwave that has pushed the object. */
+  final long[] waved = new long[SimConstants.MAX_FREE_BODIES];
+
   int count;
 
   /** How many objects have been made while the game runs; numbers their names. */
@@ -43,7 +49,28 @@ final class FreeBodies {
     vx[count] = def.velocityX();
     vy[count] = def.velocityY();
     crushed[count] = false;
+    hull[count] = def.hull();
+    waved[count] = 0;
     count++;
+  }
+
+  /** Tells whether an object is an asteroid, which damage can destroy (FX_R07.03.04). */
+  boolean destructible(int i) {
+    return defs[i].hull() > 0;
+  }
+
+  /** Takes a destroyed object out of the world; the last one takes its place. */
+  void remove(int i) {
+    count--;
+    defs[i] = defs[count];
+    x[i] = x[count];
+    y[i] = y[count];
+    vx[i] = vx[count];
+    vy[i] = vy[count];
+    crushed[i] = crushed[count];
+    hull[i] = hull[count];
+    waved[i] = waved[count];
+    defs[count] = null;
   }
 
   /** Makes a new object while the game runs, named by the running number. */
@@ -54,7 +81,8 @@ final class FreeBodies {
 
   FreeBodyState state(int i) {
     FreeBodyDef def = defs[i];
-    return new FreeBodyState(def.id(), x[i], y[i], vx[i], vy[i], def.radius(), def.mass());
+    return new FreeBodyState(
+        def.id(), x[i], y[i], vx[i], vy[i], def.radius(), def.mass(), hull[i], def.shape());
   }
 
   /** Adds every object's state to a state sum, in a fixed order. */
@@ -63,6 +91,8 @@ final class FreeBodies {
     h = StateHash.mix(h, made);
     for (int i = 0; i < count; i++) {
       h = StateHash.mix(h, crushed[i] ? 1 : 0);
+      h = StateHash.mix(h, Double.doubleToLongBits(hull[i]));
+      h = StateHash.mix(h, waved[i]);
       h = StateHash.mix(h, Double.doubleToLongBits(defs[i].radius()));
       h = StateHash.mix(h, Double.doubleToLongBits(defs[i].mass()));
       h = StateHash.mix(h, Double.doubleToLongBits(x[i]));

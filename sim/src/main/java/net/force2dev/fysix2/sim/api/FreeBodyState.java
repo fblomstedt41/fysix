@@ -1,5 +1,8 @@
 package net.force2dev.fysix2.sim.api;
 
+import java.util.List;
+import net.force2dev.fysix2.format.api.Point;
+
 /**
  * A loose object as it is after the latest step.
  *
@@ -10,6 +13,8 @@ package net.force2dev.fysix2.sim.api;
  * @param velocityY velocity upward, in e/s
  * @param radius radius of the collision circle
  * @param mass mass in mass units
+ * @param hull what is left of an asteroid's hull; 0 for an object that cannot be destroyed
+ * @param shape its outline around its centre; empty for a round object
  */
 public record FreeBodyState(
     String id,
@@ -18,4 +23,12 @@ public record FreeBodyState(
     double velocityX,
     double velocityY,
     double radius,
-    double mass) {}
+    double mass,
+    double hull,
+    List<Point> shape) {
+
+  /** Copies the outline. */
+  public FreeBodyState {
+    shape = List.copyOf(shape);
+  }
+}

@@ -17,6 +17,7 @@ public sealed interface SimEvent
         SimEvent.Fired,
         SimEvent.Damaged,
         SimEvent.Destroyed,
+        SimEvent.ObjectDestroyed,
         SimEvent.ShipsCollided,
         SimEvent.Respawned,
         SimEvent.MatchOver {
@@ -141,6 +142,17 @@ public sealed interface SimEvent
     /** Close to the centre of a shockwave (FX_R14.02). */
     WAVE
   }
+
+  /**
+   * An asteroid's hull ran out and it exploded (FX_R07.03.04); it is gone from the world.
+   *
+   * @param tick the step in which it happened
+   * @param id the object's name
+   * @param x x of where it was
+   * @param y y of where it was
+   * @param by the slot of the player whose shot destroyed it, or -1
+   */
+  record ObjectDestroyed(long tick, String id, double x, double y, int by) implements SimEvent {}
 
   /**
    * A ship fired a shot (FX_R06.09).

@@ -388,4 +388,45 @@ class CameraAndSceneTest {
     }
     assertEquals(640.08f, wallLeft, 1e-4f, "the wall");
   }
+
+  @Test
+  @Krav("FX_R07.03.04")
+  void anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle() {
+    List<Point> rock = List.of(new Point(9, 0), new Point(-6, 7), new Point(-6, -7));
+    LevelDef level =
+        new LevelDef(
+            4,
+            "rocks",
+            40_000,
+            40_000,
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.FreeBodyDef(
+                    "rock", 20_000, 20_000, 0, 0, 8, 40, 15, rock),
+                new net.force2dev.fysix2.format.api.FreeBodyDef(
+                    "stone", 20_100, 20_000, 0, 0, 8, 40)),
+            List.of(new SpawnDef(5000, 5000, 0)),
+            new Point(0, 0),
+            false);
+    Simulation sim = Simulations.create(level, ClientFixtures.tuning(), 1);
+    CameraState camera = new CameraState(20_000, 20_000, 4);
+    DrawList scene =
+        SceneBuilder.build(
+            sim.view(), 0, camera, new Particles(10, 1), ClientFixtures.ship(), W, H);
+    DrawList.Polyline outline = null;
+    int circles = 0;
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape.colour() == Palette.SMOKE && shape instanceof DrawList.Polyline line) {
+        outline = line;
+      } else if (shape.colour() == Palette.SMOKE && shape instanceof DrawList.Disc) {
+        circles++;
+      }
+    }
+    assertTrue(outline != null && outline.closed(), "the asteroid's outline");
+    assertEquals(3, outline.size());
+    // Its nose 9 e right of its centre, at 4 pixels per unit.
+    assertEquals(640 + 9 * 4, outline.x(0), 1e-3);
+    assertEquals(1, circles, "the stone");
+  }
 }

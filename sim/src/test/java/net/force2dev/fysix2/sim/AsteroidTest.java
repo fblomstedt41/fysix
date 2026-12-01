@@ -1,0 +1,134 @@
+package net.force2dev.fysix2.sim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** Asteroids: loose objects with a hull, destroyed when it runs out (W4). */
+class AsteroidTest {
+
+  private static final List<Point> ROCK =
+      List.of(new Point(9, 0), new Point(-6, 7), new Point(-6, -7));
+
+  private static final PlayerInput FIRE =
+      new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN);
+
+  /** A fighter at (10 000, 10 000) pointing right at an object 300 e in front of it. */
+  private static Simulation range(FreeBodyDef object) {
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(10_000, 10_000, 0)
+            .spawn(60_000, 60_000, 0)
+            .free(object)
+            .build();
+    WeaponDef shrapnel =
+        new WeaponDef(
+            FormatVersion.WEAPON, "shrapnel", 300, 1, 0.02, 1, 4, 0.0005, 1.5, 1, 0, 0, 64);
+    return Simulations.create(
+        new MatchSetup(
+            level,
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(TestWorlds.cannon(), shrapnel),
+            List.of(new Pilot(TestWorlds.fighter(), 0, 3), new Pilot(TestWorlds.fighter(), 1, 3)),
+            0L));
+  }
+
+  /** Fires and waits until no shot is left in the air, a number of times. */
+  private static List<SimEvent> shoot(Simulation sim, int times) {
+    List<SimEvent> events = new ArrayList<>();
+    for (int k = 0; k < times; k++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(FIRE, PlayerInput.NONE)));
+      for (int t = 0; t < 120 && sim.view().shotCount() > 0; t++) {
+        events.addAll(TestWorlds.runAll(sim, 1, List.of(PlayerInput.NONE, PlayerInput.NONE)));
+      }
+    }
+    return events;
+  }
+
+  @Test
+  @Krav({"FX_R07.03.04", "FX_R05.13"})
+  void anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut() {
+    // Hull 15: a cannon shot does 10 and a little for its energy, so the second one destroys it.
+    Simulation sim = range(new FreeBodyDef("rock", 10_300, 10_000, 0, 0, 8, 40, 15, ROCK));
+    FreeBodyState rock = sim.view().freeBody(0);
+    assertEquals(15.0, rock.hull());
+    assertEquals(ROCK, rock.shape());
+    List<SimEvent> first = shoot(sim, 1);
+    assertEquals(1, sim.view().freeBodyCount(), "still there after one shot");
+    assertTrue(sim.view().freeBody(0).hull() < 15 && sim.view().freeBody(0).hull() > 0);
+    assertTrue(sim.view().freeBody(0).velocityX() > 0, "and pushed");
+    assertTrue(first.stream().noneMatch(e -> e instanceof SimEvent.ObjectDestroyed));
+    List<SimEvent> second = shoot(sim, 1);
+    List<SimEvent.ObjectDestroyed> gone =
+        second.stream()
+            .filter(e -> e instanceof SimEvent.ObjectDestroyed)
+            .map(e -> (SimEvent.ObjectDestroyed) e)
+            .toList();
+    assertEquals(1, gone.size(), second.toString());
+    assertEquals("rock", gone.get(0).id());
+    assertEquals(0, gone.get(0).by(), "booked on the shooter");
+    assertEquals(0, sim.view().freeBodyCount(), "gone from the world");
+    // It exploded: a small wave, since its mass of 40 is below the medium mass, and shrapnel.
+    List<SimEvent.Exploded> waves =
+        second.stream()
+            .filter(e -> e instanceof SimEvent.Exploded)
+            .map(e -> (SimEvent.Exploded) e)
+            .toList();
+    assertEquals(1, waves.size());
+    assertEquals(300.0, waves.get(0).reach());
+    assertEquals(gone.get(0).x(), waves.get(0).x(), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R07.03.04")
+  void aStoneWithoutAHullIsNeverDestroyed() {
+    Simulation sim = range(new FreeBodyDef("stone", 10_300, 10_000, 0, 0, 8, 40));
+    List<SimEvent> events = shoot(sim, 6);
+    assertEquals(1, sim.view().freeBodyCount());
+    assertTrue(events.stream().noneMatch(e -> e instanceof SimEvent.ObjectDestroyed));
+    assertTrue(sim.view().freeBody(0).velocityX() > 0, "pushed, though");
+  }
+
+  @Test
+  @Krav({"FX_R07.03.04", "FX_R14.02"})
+  void aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone() {
+    // A wave of 1000 right beside a rock of hull 5: 0.02 per unit of impulse near the centre.
+    Simulation sim = range(new FreeBodyDef("rock", 30_000, 30_000, 0, 0, 8, 40, 5, ROCK));
+    List<SimEvent> events = new ArrayList<>();
+    sim.step(
+        new TickInput(
+            sim.tick(),
+            List.of(PlayerInput.NONE, PlayerInput.NONE),
+            List.of(new Command.Explode(30_000 - 3, 30_000, 1000, 1000))),
+        events::add);
+    for (int t = 0; t < 5; t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(PlayerInput.NONE, PlayerInput.NONE)));
+    }
+    assertTrue(
+        events.stream().anyMatch(e -> e instanceof SimEvent.ObjectDestroyed d && d.by() == -1),
+        events.toString());
+    assertEquals(0, sim.view().freeBodyCount());
+    // Its shrapnel is no one's.
+    assertTrue(sim.view().shotCount() > 0);
+    assertEquals(-1, sim.view().shot(0).owner());
+  }
+}

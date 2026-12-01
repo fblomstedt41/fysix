@@ -17,6 +17,7 @@ import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -33,6 +34,11 @@ class FormatsTest {
 
   /** The example level in the current version of the format. */
   private static String minimal() throws IOException {
+    return fixture("/levels/v4/minimal.json");
+  }
+
+  /** The same level as it was written in version 3, before a loose object had a hull. */
+  private static String minimalV3() throws IOException {
     return fixture("/levels/v3/minimal.json");
   }
 
@@ -72,7 +78,7 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
-    assertEquals(3, level.formatVersion());
+    assertEquals(4, level.formatVersion());
     assertEquals("Minimal", level.name());
     assertEquals(new Point(0, -40), level.uniformGravity());
     assertTrue(level.deadlyWalls());
@@ -92,7 +98,7 @@ class FormatsTest {
     // Version 1 had no slingshot bonus. Read today, the level says version 3, every body has a
     // bonus of zero, and everything else is exactly as in the file.
     LevelDef old = read(minimalV1());
-    assertEquals(3, old.formatVersion());
+    assertEquals(FormatVersion.LEVEL, old.formatVersion());
     for (BodyDef body : old.bodies()) {
       assertEquals(0.0, body.slingBonus(), body.id());
     }
@@ -103,7 +109,8 @@ class FormatsTest {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeLevel(old, out);
     String written = out.toString(StandardCharsets.UTF_8);
-    assertTrue(written.contains("\"formatVersion\" : 3"), written);
+    assertTrue(written.contains("\"formatVersion\" : 4"), written);
+    assertTrue(written.contains("\"hull\""), written);
     assertTrue(written.contains("\"slingBonus\""), written);
     assertEquals(old, read(written));
     // A version 1 file with a field that only version 2 knows is still wrong where it is wrong:
@@ -124,7 +131,7 @@ class FormatsTest {
   @Krav({"FX_R11.14", "FX_R04.10", "FX_R02.09"})
   void aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls() throws IOException {
     LevelDef old = read(minimalV2());
-    assertEquals(3, old.formatVersion());
+    assertEquals(FormatVersion.LEVEL, old.formatVersion());
     assertEquals(new Point(0, 0), old.uniformGravity());
     assertFalse(old.deadlyWalls());
     assertEquals(read(ordinary(minimal())), old);
@@ -188,12 +195,12 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aFileFromANewerGameIsRejectedWithBothVersions() throws IOException {
     assertRejected(
-        minimal().replace("\"formatVersion\" : 3", "\"formatVersion\" : 4"),
+        minimal().replace("\"formatVersion\" : 4", "\"formatVersion\" : 5"),
         "formatVersion",
-        "version 4",
-        "up to version 3");
-    assertRejected(minimal().replace("\"formatVersion\" : 3,", ""), "formatVersion");
-    assertRejected(minimal().replace("\"formatVersion\" : 3", "\"formatVersion\" : 0"), "0");
+        "version 5",
+        "up to version 4");
+    assertRejected(minimal().replace("\"formatVersion\" : 4,", ""), "formatVersion");
+    assertRejected(minimal().replace("\"formatVersion\" : 4", "\"formatVersion\" : 0"), "0");
   }
 
   @Test
@@ -668,5 +675,41 @@ class FormatsTest {
         10,
         Formats.readSound(text(text.replace("\"priority\": 4", "\"priority\": 10")), "e")
             .priority());
+  }
+
+  @Test
+  @Krav({"FX_R07.03.04", "FX_R11.14"})
+  void aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed() throws IOException {
+    LevelDef old = read(minimalV3());
+    assertEquals(FormatVersion.LEVEL, old.formatVersion());
+    for (FreeBodyDef free : old.freeBodies()) {
+      assertEquals(0.0, free.hull(), free.id());
+      assertTrue(free.shape().isEmpty(), "round");
+    }
+    // A version 3 file may not hold the new fields.
+    String withHull = minimalV3().replace("\"mass\" : 50", "\"mass\" : 50, \"hull\" : 5");
+    assertRejected(withHull, "hull", "version 3");
+  }
+
+  @Test
+  @Krav("FX_R07.03.04")
+  void anAsteroidHasAHullAndAnOutlineAndWrongOnesAreRejected() throws IOException {
+    String asteroid =
+        minimal()
+            .replace(
+                "\"hull\" : 0, \"shape\" : []",
+                "\"hull\" : 40, \"shape\" : [ { \"x\" : 5, \"y\" : 0 }, { \"x\" : -3, \"y\" : 4 },"
+                    + " { \"x\" : -3, \"y\" : -4 } ]");
+    FreeBodyDef rock = read(asteroid).freeBodies().get(0);
+    assertEquals(40.0, rock.hull());
+    assertEquals(3, rock.shape().size());
+    assertEquals(new Point(-3, 4), rock.shape().get(1));
+    assertRejected(minimal().replace("\"hull\" : 0", "\"hull\" : -1"), "freeBodies[sten].hull");
+    assertRejected(
+        minimal()
+            .replace(
+                "\"shape\" : []",
+                "\"shape\" : [ { \"x\" : 5, \"y\" : 0 }, { \"x\" : -3, \"y\" : 4 } ]"),
+        "freeBodies[sten].shape");
   }
 }

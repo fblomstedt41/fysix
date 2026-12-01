@@ -229,14 +229,26 @@ public final class SceneBuilder {
 
     for (int i = 0; i < view.freeBodyCount(); i++) {
       FreeBodyState free = view.freeBody(i);
-      out.add(
-          new DrawList.Disc(
-              camera.screenX(free.x() + free.velocityX() * ahead, screenWidth),
-              camera.screenY(free.y() + free.velocityY() * ahead, screenHeight),
-              (float) Math.max(1.5 * scale, free.radius() * camera.zoom()),
-              false,
-              Palette.SMOKE,
-              1f));
+      double fx = free.x() + free.velocityX() * ahead;
+      double fy = free.y() + free.velocityY() * ahead;
+      if (free.shape().isEmpty()) {
+        out.add(
+            new DrawList.Disc(
+                camera.screenX(fx, screenWidth),
+                camera.screenY(fy, screenHeight),
+                (float) Math.max(1.5 * scale, free.radius() * camera.zoom()),
+                false,
+                Palette.SMOKE,
+                1f));
+      } else {
+        // An asteroid is drawn as its outline (FX_R07.03.04).
+        float[] xy = new float[free.shape().size() * 2];
+        for (int k = 0; k < free.shape().size(); k++) {
+          xy[k * 2] = camera.screenX(fx + free.shape().get(k).x(), screenWidth);
+          xy[k * 2 + 1] = camera.screenY(fy + free.shape().get(k).y(), screenHeight);
+        }
+        out.add(new DrawList.Polyline(xy, true, Palette.SMOKE, 1f));
+      }
     }
   }
 
