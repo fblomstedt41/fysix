@@ -16,6 +16,7 @@ import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.MatchStatus;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PredictedPath;
+import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
 import net.force2dev.fysix2.sim.api.ShotState;
@@ -72,6 +73,9 @@ public final class World implements Simulation {
 
   private final Pads pads;
 
+  /** The race, when the match is one (FX_R09.01.02). */
+  private final Race race;
+
   private final Zones zones;
 
   private final WorldView view = new View();
@@ -89,7 +93,7 @@ public final class World implements Simulation {
    * @param seed the seed of everything random in the match
    */
   public World(LevelDef level, TuningSet tuningSet, int players, long seed) {
-    this(level, tuningSet, players, List.of(), List.of(), Rules.lab(level), seed);
+    this(level, tuningSet, players, List.of(), List.of(), Rules.lab(level), seed, false);
   }
 
   /**
@@ -105,7 +109,8 @@ public final class World implements Simulation {
         setup.pilots(),
         setup.weapons(),
         Rules.of(setup.rules(), setup.level()),
-        setup.seed());
+        setup.seed(),
+        MatchSetup.RACE.equals(setup.mode()));
   }
 
   private World(
@@ -115,7 +120,8 @@ public final class World implements Simulation {
       List<Pilot> pilots,
       List<WeaponDef> weapons,
       Rules rules,
-      long seed) {
+      long seed,
+      boolean race) {
     this.level = level;
     this.seed = seed;
     this.rules = rules;
@@ -140,8 +146,9 @@ public final class World implements Simulation {
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
-    this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning, pads);
+    this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.duel = new Duel(ships, rules);
+    this.race = new Race(level.gates(), ships, combat, rules, tuning, race);
     this.abilities =
         new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
     if (LevelDef.FUEL_SCARCE.equals(level.fuel())) {
@@ -241,6 +248,7 @@ public final class World implements Simulation {
       abilities.afterStep(i);
     }
     collisions.resolve(now, happened);
+    race.step(now, happened);
     servePads();
     hurtInZones(now);
     jets.push();
@@ -259,7 +267,11 @@ public final class World implements Simulation {
     }
     tick++;
     bodies.update(tick);
-    duel.check(now, tick, happened);
+    if (race.on) {
+      race.check(now, tick, happened);
+    } else {
+      duel.check(now, tick, happened);
+    }
   }
 
   /** A ship inside a damaging zone is hurt a little each step (FX_R07.03.09). */
@@ -311,7 +323,8 @@ public final class World implements Simulation {
             StrictMath.min(ships.classes[i].hull(), ships.hull[i] + tuning.padRepairRate * DT);
       }
       if (pads.offers(p, PadDef.CHECKPOINT)) {
-        ships.checkpoint[i] = p;
+        PadDef pad = pads.defs[p];
+        ships.placeAt(i, pad.x(), pad.y() + ships.radius(i, tuning) + 0.5, StrictMath.PI / 2);
       }
     }
   }
@@ -520,7 +533,7 @@ public final class World implements Simulation {
       hash = ships.hash(hash, i);
       hash = passages.hash(hash, i, bodies.count);
     }
-    hash = waves.hash(duel.hash(shots.hash(free.hash(hash))));
+    hash = race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash)))));
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -574,7 +587,14 @@ public final class World implements Simulation {
     public MatchStatus match() {
       double left =
           rules.timeLimitSteps > 0 ? StrictMath.max(0, rules.timeLimitSteps - tick) * DT : -1;
-      return new MatchStatus(duel.over, duel.winner, left);
+      return race.on
+          ? new MatchStatus(race.over, race.winner, left)
+          : new MatchStatus(duel.over, duel.winner, left);
+    }
+
+    @Override
+    public RaceStatus race(int slot) {
+      return World.this.race.status(slot, tick);
     }
 
     @Override

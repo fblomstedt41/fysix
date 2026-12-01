@@ -65,6 +65,14 @@ public interface WorldView {
   MatchStatus match();
 
   /**
+   * How far a ship has come in a race (FX_R09.05).
+   *
+   * @param slot the ship's slot
+   * @return its progress; in a match that is not a race, no gates and a time of 0
+   */
+  RaceStatus race(int slot);
+
+  /**
    * The number of shots in flight.
    *
    * @return 0 to {@link SimConstants#MAX_SHOTS}

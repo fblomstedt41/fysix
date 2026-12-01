@@ -206,7 +206,8 @@ class FormatsTest {
         .replace(
             "\"material\" : { \"bounce\" : 1.5, \"friction\" : 0, \"damage\" : 3 }",
             "\"material\" : { \"bounce\" : 1, \"friction\" : 1, \"damage\" : 1 }")
-        .replaceAll("\"gravityPoints\" : \\[[^\\]]*\\]", "\"gravityPoints\" : [ ]");
+        .replaceAll("\"gravityPoints\" : \\[[^\\]]*\\]", "\"gravityPoints\" : [ ]")
+        .replaceAll("\"gates\" : \\[[^\\]]*\\]", "\"gates\" : [ ]");
   }
 
   @Test

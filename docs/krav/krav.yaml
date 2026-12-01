@@ -773,7 +773,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.03.11
     text: "Föremålet plock ska finnas: föremål som tas upp vid beröring. Egenskaper: bränsle, energi, vapen, massa- eller storleksändring."
     prio: Ska
@@ -1019,7 +1019,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R09.01.03
     text: "Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10)."
     prio: Ska
@@ -1085,7 +1085,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R09.06
     text: "I Lopp ska en skugga av det egna bästa varvet kunna visas."
     prio: Bör

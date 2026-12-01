@@ -7,6 +7,7 @@ import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
@@ -68,6 +69,7 @@ public final class TestWorlds {
     values.put("edge.softPush", 2.0);
     values.put("pad.fuelRate", 25.0);
     values.put("pad.repairRate", 20.0);
+    values.put("race.respawnPenalty", 5.0);
     values.put("wave.frontSpeed", 800.0);
     values.put("wave.frontWidth", 60.0);
     values.put("wave.smallRadius", 300.0);
@@ -109,6 +111,8 @@ public final class TestWorlds {
     private final List<GravityPointDef> points = new ArrayList<>();
     private final List<PadDef> pads = new ArrayList<>();
     private final List<ZoneDef> zones = new ArrayList<>();
+    private final List<GateDef> gates = new ArrayList<>();
+    private List<String> modes = List.of("duel");
     private double drag;
 
     Builder(double width, double height) {
@@ -257,6 +261,18 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a gate of a race, passed the way it points, in degrees. */
+    public Builder gate(String id, int number, double x, double y, double degrees, double width) {
+      gates.add(new GateDef(id, number, x, y, degrees, width));
+      return this;
+    }
+
+    /** Sets the modes the level is for. */
+    public Builder modes(String... names) {
+      modes = List.of(names);
+      return this;
+    }
+
     /** Sets the level's fuel: unlimited, plenty or scarce. */
     public Builder fuel(String setting) {
       fuel = setting;
@@ -293,14 +309,14 @@ public final class TestWorlds {
           edge,
           drag,
           fuel,
-          List.of("duel"),
+          modes,
           "none",
           LevelDef.DEFAULT_MIN_VIEW,
           LevelDef.DEFAULT_MAX_VIEW,
           points,
           pads,
           zones,
-          List.of());
+          gates);
     }
   }
 

@@ -54,6 +54,7 @@ public final class Fixtures {
     v.put("edge.softPush", 2.0);
     v.put("pad.fuelRate", 25.0);
     v.put("pad.repairRate", 20.0);
+    v.put("race.respawnPenalty", 5.0);
     v.put("wave.frontSpeed", 800.0);
     v.put("wave.frontWidth", 60.0);
     v.put("wave.smallRadius", 300.0);

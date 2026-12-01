@@ -377,7 +377,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.03.07 | Föremålet kanontorn ska finnas: fast vapen som siktar själv. Egenskaper: vapen, synfält, lag. | Ska | W6 | FS-2007 | planerad |
 | FX_R07.03.08 | Föremålet platta, station ska finnas: landningsplats: tanka, laga, byta utrustning, kontrollpunkt. Egenskaper: ägare (lag eller alla), tjänster. | Ska | W5 | FS-2007 | pågår |
 | FX_R07.03.09 | Föremålet zon ska finnas: område med egna regler. Egenskaper: gravitation, motstånd, ström, skada, eldförbud, utlösare. | Ska | W5 | FS-2007 | pågår |
-| FX_R07.03.10 | Föremålet port ska finnas: passage som räknas. Egenskaper: nummer, riktning, bredd. | Ska | W5 | FS-2007 | planerad |
+| FX_R07.03.10 | Föremålet port ska finnas: passage som räknas. Egenskaper: nummer, riktning, bredd. | Ska | W5 | FS-2007 | klar |
 | FX_R07.03.11 | Föremålet plock ska finnas: föremål som tas upp vid beröring. Egenskaper: bränsle, energi, vapen, massa- eller storleksändring. | Ska | W6 | FS-2007 | planerad |
 | FX_R07.03.12 | Föremålet last ska finnas: kropp som bärs med vajer. Egenskaper: massa, skörhet. | Ska | W7 | FS-2007 | planerad |
 | FX_R07.03.13 | Föremålet flagga, boll, kristall ska finnas: spelföremål för lägena i kapitel 9. Egenskaper: massa, hemmabas. | Ska | W8 | FS-2007 | planerad |
@@ -498,7 +498,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 |---|---|---|---|---|---|
 | FX_R09.01 | Lägena i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
 | FX_R09.01.01 | Läget Duell ska finnas (2–4 lokalt): sista skepp kvar; var och en har ett antal liv. | Ska | W3 | Förebild | klar |
-| FX_R09.01.02 | Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål. | Ska | W5 | FS-2007 | planerad |
+| FX_R09.01.02 | Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål. | Ska | W5 | FS-2007 | pågår |
 | FX_R09.01.03 | Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10). | Ska | W7 | FS-2007 | planerad |
 | FX_R09.01.04 | Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall. | Ska | W6 | Förslag | planerad |
 | FX_R09.01.05 | Läget Strid ska finnas (2–16, alla mot alla eller lag): flest poäng när tiden är ute, eller först till ett antal. | Ska | W8 | FS-2007 | planerad |
@@ -509,7 +509,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.02 | Banan ska ange vilka lägen den stöder, och spelet ska bara erbjuda dem. | Ska | W5 | FS-2007 | pågår |
 | FX_R09.03 | Alla lägen ska kunna ha tidsgräns. | Ska | W5 | FS-2007 | planerad |
 | FX_R09.04 | I Duell ska antalet liv gå att ställa in per spelare, som handikapp. | Ska | W3 | Förebild | klar |
-| FX_R09.05 | I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas. | Ska | W5 | Förebild | planerad |
+| FX_R09.05 | I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas. | Ska | W5 | Förebild | pågår |
 | FX_R09.06 | I Lopp ska en skugga av det egna bästa varvet kunna visas. | Bör | W9 | Förslag | planerad |
 | FX_R09.07 | I Erövra flaggan ska ett lag få poäng när motståndarens flagga förs till den egna basen medan den egna flaggan står där. En tappad flagga ska ligga kvar som ett föremål i världen tills den tas eller återförs. | Ska | W8 | FS-2007 | planerad |
 | FX_R09.08 | Flaggor, kristaller och bollar ska vara föremål i nivå A med massa, så att de faller i gravitation, kan knuffas och gör bäraren tyngre. | Ska | W8 | Önskemål | planerad |

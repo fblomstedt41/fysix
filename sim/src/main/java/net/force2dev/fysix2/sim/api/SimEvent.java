@@ -20,7 +20,8 @@ public sealed interface SimEvent
         SimEvent.ObjectDestroyed,
         SimEvent.ShipsCollided,
         SimEvent.Respawned,
-        SimEvent.MatchOver {
+        SimEvent.MatchOver,
+        SimEvent.GatePassed {
 
   /**
    * The step in which the event happened.
@@ -242,4 +243,16 @@ public sealed interface SimEvent
    * @param winner the winning team, or -1 for a draw
    */
   record MatchOver(long tick, int winner) implements SimEvent {}
+
+  /**
+   * A ship passed the next gate of a race the right way (FX_R07.03.10, FX_R09.05).
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param gate the gate's number
+   * @param last true when it was the last gate: the ship has finished
+   * @param seconds the ship's race time when it passed, with its penalties
+   */
+  record GatePassed(long tick, int slot, int gate, boolean last, double seconds)
+      implements SimEvent {}
 }

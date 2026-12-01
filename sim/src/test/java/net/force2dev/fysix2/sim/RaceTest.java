@@ -1,0 +1,162 @@
+package net.force2dev.fysix2.sim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** The race: gates in order, the way they point, and a destroyed racer back at its last gate. */
+class RaceTest {
+
+  private static final List<PlayerInput> GAS = List.of(TestWorlds.thrust());
+
+  private static MatchSetup race(LevelDef level) {
+    return new MatchSetup(
+        level,
+        TestWorlds.tuning(),
+        TestWorlds.modern(),
+        List.of(TestWorlds.cannon()),
+        List.of(new Pilot(TestWorlds.fighter(), 0, 3)),
+        0L,
+        MatchSetup.RACE);
+  }
+
+  private static List<SimEvent> run(Simulation sim, int ticks, List<PlayerInput> inputs) {
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < ticks && !sim.view().match().over(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, inputs));
+    }
+    return events;
+  }
+
+  private static List<SimEvent.GatePassed> gates(List<SimEvent> events) {
+    return events.stream()
+        .filter(SimEvent.GatePassed.class::isInstance)
+        .map(SimEvent.GatePassed.class::cast)
+        .toList();
+  }
+
+  @Test
+  @Krav({"FX_R09.01.02", "FX_R09.05", "FX_R07.03.10"})
+  void aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint() {
+    // Gate 2 stands first on the way and gate 1 after it: gate 2 does not count on the way out.
+    // Gate 3 points back toward the start, so the ship counts it only on the way back.
+    Simulation sim =
+        Simulations.create(
+            race(
+                TestWorlds.level(100_000, 100_000)
+                    .spawn(10_000, 50_000, 0)
+                    .gate("andra", 2, 10_500, 50_000, 0, 200)
+                    .gate("första", 1, 11_000, 50_000, 0, 200)
+                    .gate("tredje", 3, 10_700, 50_000, 180, 200)
+                    .modes("race")
+                    .build()));
+    // Four seconds at full gas take the ship 1,600 e, past all three.
+    List<SimEvent> out = run(sim, 120 * 4, GAS);
+    assertEquals(List.of(1), gates(out).stream().map(SimEvent.GatePassed::gate).toList());
+    assertEquals(2, sim.view().race(0).nextGate(), "gate 2 is next");
+    // Turn round and fly back: gate 2 (pointing right) is crossed leftward and does not count;
+    // the race cannot be finished this way, and the time runs.
+    assertFalse(sim.view().race(0).finished());
+    assertTrue(sim.view().race(0).seconds() > 0);
+  }
+
+  @Test
+  @Krav({"FX_R09.01.02", "FX_R09.05", "FX_R07.03.10"})
+  void passingTheLastGateFinishesTheRaceAndTheFastestWins() {
+    Simulation sim =
+        Simulations.create(
+            race(
+                TestWorlds.level(100_000, 100_000)
+                    .spawn(10_000, 50_000, 0)
+                    .gate("ett", 1, 10_400, 50_000, 0, 200)
+                    .gate("mål", 2, 10_800, 50_000, 0, 200)
+                    .modes("race")
+                    .build()));
+    List<SimEvent> out = run(sim, 120 * 10, GAS);
+    List<SimEvent.GatePassed> passed = gates(out);
+    assertEquals(List.of(1, 2), passed.stream().map(SimEvent.GatePassed::gate).toList());
+    assertTrue(passed.get(1).last(), "the last gate");
+    assertTrue(sim.view().match().over(), "the only racer has finished");
+    assertEquals(0, sim.view().match().winner());
+    assertTrue(sim.view().race(0).finished());
+    assertEquals(passed.get(1).seconds(), sim.view().race(0).seconds(), 1e-12, "its time stands");
+  }
+
+  @Test
+  @Krav("FX_R09.05")
+  void aDestroyedRacerComesBackAtItsLastGateWithAPenalty() {
+    // A deadly wall right after gate 1.
+    Simulation sim =
+        Simulations.create(
+            race(
+                TestWorlds.level(100_000, 100_000)
+                    .spawn(10_000, 50_000, 0)
+                    .gate("ett", 1, 10_200, 50_000, 0, 200)
+                    .gate("två", 2, 20_000, 50_000, 0, 200)
+                    .wall("w", 10_300, 49_000, 10_400, 49_000, 10_400, 51_000, 10_300, 51_000)
+                    .deadlyWalls()
+                    .modes("race")
+                    .build()));
+    List<SimEvent> out = new ArrayList<>();
+    for (int t = 0; t < 120 * 5 && !sim.view().status(0).destroyed(); t++) {
+      out.addAll(TestWorlds.runAll(sim, 1, GAS));
+    }
+    assertTrue(sim.view().status(0).destroyed(), "into the wall");
+    double atDeath = sim.view().race(0).seconds();
+    for (int t = 0; t < 120 * 5 && sim.view().status(0).destroyed(); t++) {
+      out.addAll(TestWorlds.runAll(sim, 1, List.of(PlayerInput.NONE)));
+    }
+    SimEvent.Respawned back =
+        out.stream()
+            .filter(SimEvent.Respawned.class::isInstance)
+            .map(SimEvent.Respawned.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(10_200, back.x(), 1e-9, "at gate 1");
+    assertEquals(50_000, back.y(), 1e-9);
+    // race.respawnPenalty 5 s on top of the time that has gone, from the step it died in.
+    double elapsed = sim.view().tick() * 1.0 / 120;
+    assertEquals(5, sim.view().race(0).seconds() - elapsed, 1e-9, "the penalty");
+    assertTrue(atDeath > 5, "already in the step it died: " + atDeath);
+    assertFalse(sim.view().match().over(), "a racer always comes back");
+  }
+
+  @Test
+  @Krav("FX_R07.03.10")
+  void aGatePassedTheWrongWayDoesNotCount() {
+    // Gate 1 points right; the ship flies left through it.
+    Simulation sim =
+        Simulations.create(
+            race(
+                TestWorlds.level(100_000, 100_000)
+                    .spawn(10_000, 50_000, 180)
+                    .gate("ett", 1, 9_600, 50_000, 0, 200)
+                    .gate("två", 2, 5_000, 50_000, 180, 200)
+                    .modes("race")
+                    .build()));
+    List<SimEvent> out = run(sim, 120 * 3, GAS);
+    assertTrue(sim.view().ship(0).x() < 9_500, "it went through: " + sim.view().ship(0).x());
+    assertEquals(List.of(), gates(out), "against its direction: no gate");
+    assertEquals(1, sim.view().race(0).nextGate());
+  }
+
+  @Test
+  @Krav("FX_R09.02")
+  void aRaceIsRefusedOnALevelThatIsNotForRaces() {
+    LevelDef duelOnly = TestWorlds.level(100_000, 100_000).spawn(10_000, 50_000, 0).build();
+    List<String> problems = Simulations.check(race(duelOnly));
+    assertTrue(problems.stream().anyMatch(p -> p.contains("mode 'race'")), problems.toString());
+  }
+}

@@ -1,0 +1,23 @@
+# 0056 The race
+
+**Status:** in force. 2026-12-01. Wave W5. Changes `sim.api`: `MatchSetup` gets a mode, `WorldView` a race status (`RaceStatus`), `SimEvent` a `GatePassed`. Allows gates in level format 5 (`0054`). Written in English at the customer's request.
+
+## Context
+
+FX_R09.01.02 asks for the race (1–4 players): through numbered gates on time, or first to the finish. FX_R09.05 asks that the gates are taken in order, that a destroyed ship comes back at its last gate with a time penalty, and that the best time per level is saved. FX_R07.03.10 describes the gate: a number, a direction and a width. FX_R09.02 asks that a level names the modes it supports and that the game offers only those.
+
+## Decisions
+
+- **`MatchSetup` has a mode:** `duel` or `race`. The old constructor makes a duel. A match is refused on a level that does not name its mode, and a race on a level without gates.
+- **A gate** is a line of its width across its direction, centred on its place. A ship passes it when the ship's path in a step crosses the line moving the way the gate points. Only the next gate by number counts; a gate crossed out of turn or the wrong way does not.
+- **Passing a gate** gives a `GatePassed` event with the gate's number, whether it was the last, and the ship's race time. Passing the last finishes the ship.
+- **The race time** is the time since the start plus `race.respawnPenalty` (5 s) for each time the ship was destroyed. A finished ship's time stands.
+- **A racer always comes back,** at the last gate it passed, pointing the gate's way; before the first gate, at its start point. Pads with a checkpoint and gates both set this place, so `Ships` keeps one place to come back at, which replaces the pad index of `0054`.
+- **The race is over** when every ship has finished, or when the rule set's time runs out (FX_R09.03). The fastest finisher's team wins; with no finisher, nobody wins.
+- **`WorldView.race(slot)`** gives the next gate's number, the number of gates, whether the ship has finished, and its time.
+- **Tuning format 5** adds `race.respawnPenalty`. Both reference sums and the flight lab's version 1 sample change for the new value.
+
+## Consequences
+
+- **Not yet in the client:** the menu's choice of the race, gates drawn, the next gate on the display and an arrow toward it, the results with times, and saved best times (FX_R09.05, FX_R13.04). Until then FX_R09.01.02 and FX_R09.05 are in progress.
+- **"First to the finish"** as its own way to end a race is not built: a race ends when all have finished. Whether that is enough is a question for the customer.

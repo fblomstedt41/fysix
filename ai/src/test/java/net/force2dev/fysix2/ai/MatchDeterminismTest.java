@@ -26,7 +26,7 @@ class MatchDeterminismTest {
    * (docs/adr/0052), on top of the W4 gate's changes to the jet and the least mass of a shot in a
    * wave (0055).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x3def4d21294ac92fL;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x537231a76d2c302bL;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

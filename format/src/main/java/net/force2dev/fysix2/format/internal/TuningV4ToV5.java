@@ -12,10 +12,15 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 public final class TuningV4ToV5 implements Migration {
 
   private static final String[] NAMES = {
-    "fuel.engineRate", "fuel.scarceShare", "edge.softPush", "pad.fuelRate", "pad.repairRate"
+    "fuel.engineRate",
+    "fuel.scarceShare",
+    "edge.softPush",
+    "pad.fuelRate",
+    "pad.repairRate",
+    "race.respawnPenalty"
   };
 
-  private static final double[] VALUES = {1, 0.3, 2, 25, 20};
+  private static final double[] VALUES = {1, 0.3, 2, 25, 20, 5};
 
   /** Creates the migration. */
   public TuningV4ToV5() {}

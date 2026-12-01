@@ -492,7 +492,11 @@ class GameSessionTest {
     Path assets = Path.of(System.getProperty("fysix.assets"));
     String cave = Files.readString(assets.resolve("levels/grottan.json"));
     String raceOnly =
-        cave.replaceFirst("\"modes\"\\s*:\\s*\\[\\s*\"duel\"\\s*\\]", "\"modes\": [\"race\"]");
+        cave.replaceFirst("\"modes\"\\s*:\\s*\\[\\s*\"duel\"\\s*\\]", "\"modes\": [\"race\"]")
+            .replaceFirst(
+                "\"gates\"\\s*:\\s*\\[\\s*\\]",
+                "\"gates\": [{\"id\": \"port\", \"number\": 1, \"x\": 3500, \"y\": 2000,"
+                    + " \"directionDegrees\": 0, \"width\": 200}]");
     assertFalse(raceOnly.equals(cave), "the cave names its modes");
     Game game =
         new Game(

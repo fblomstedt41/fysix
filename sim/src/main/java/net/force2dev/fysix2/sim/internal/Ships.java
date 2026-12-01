@@ -97,8 +97,15 @@ final class Ships {
   /** Whether the brake was on in the latest step (FX_R06.04.10). */
   final boolean[] braking;
 
-  /** The checkpoint pad each ship comes back to, or -1 for the start points (FX_R07.03.08). */
-  final int[] checkpoint;
+  /**
+   * Where each ship comes back once a checkpoint pad (FX_R07.03.08) or a race's gate (FX_R09.05)
+   * has given it a place; until then, at the start points.
+   */
+  final boolean[] placed;
+
+  final double[] placeX;
+  final double[] placeY;
+  final double[] placeHeading;
 
   Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots) {
     count = players;
@@ -130,9 +137,11 @@ final class Ships {
     abilityHeld = new boolean[players];
     burst = new int[players];
     braking = new boolean[players];
-    checkpoint = new int[players];
+    placed = new boolean[players];
+    placeX = new double[players];
+    placeY = new double[players];
+    placeHeading = new double[players];
     for (int i = 0; i < players; i++) {
-      checkpoint[i] = -1;
       if (!pilots.isEmpty()) {
         classes[i] = pilots.get(i).ship();
         fuel[i] = classes[i].fuel();
@@ -223,6 +232,14 @@ final class Ships {
     }
   }
 
+  /** Gives a ship a place to come back at, pointing a way, in radians. */
+  void placeAt(int i, double px, double py, double headingRadians) {
+    placed[i] = true;
+    placeX[i] = px;
+    placeY[i] = py;
+    placeHeading[i] = headingRadians;
+  }
+
   /** Gives a ship of a class everything it had when it was new. */
   void refill(int i) {
     hull[i] = classes[i].hull();
@@ -274,7 +291,10 @@ final class Ships {
       h = StateHash.mix(h, abilityHeld[i] ? 1 : 0);
       h = StateHash.mix(h, burst[i]);
       h = StateHash.mix(h, braking[i] ? 1 : 0);
-      h = StateHash.mix(h, checkpoint[i]);
+      h = StateHash.mix(h, placed[i] ? 1 : 0);
+      h = StateHash.mix(h, Double.doubleToLongBits(placeX[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(placeY[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(placeHeading[i]));
     }
     return h;
   }

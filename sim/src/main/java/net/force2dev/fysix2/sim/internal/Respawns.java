@@ -1,7 +1,6 @@
 package net.force2dev.fysix2.sim.internal;
 
 import java.util.List;
-import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -18,16 +17,8 @@ final class Respawns {
   private final Bodies bodies;
   private final FreeBodies free;
   private final Tuning tuning;
-  private final Pads pads;
 
-  Respawns(
-      Ships ships,
-      List<SpawnDef> spawns,
-      Bodies bodies,
-      FreeBodies free,
-      Tuning tuning,
-      Pads pads) {
-    this.pads = pads;
+  Respawns(Ships ships, List<SpawnDef> spawns, Bodies bodies, FreeBodies free, Tuning tuning) {
     this.ships = ships;
     this.spawns = spawns;
     this.bodies = bodies;
@@ -50,10 +41,11 @@ final class Respawns {
 
   private void comeBack(int i, long now, List<SimEvent> out) {
     double radius = ships.radius(i, tuning);
-    if (ships.checkpoint[i] >= 0) {
-      // On the checkpoint pad it landed on last, nose up, just above its top (FX_R07.03.08).
-      PadDef pad = pads.defs[ships.checkpoint[i]];
-      SpawnDef top = new SpawnDef(pad.x(), pad.y() + radius + 0.5, 90);
+    if (ships.placed[i]) {
+      // At the place a checkpoint pad or a race's gate gave it (FX_R07.03.08, FX_R09.05).
+      SpawnDef top =
+          new SpawnDef(
+              ships.placeX[i], ships.placeY[i], StrictMath.toDegrees(ships.placeHeading[i]));
       if (taken(i, top, radius)) {
         pushAside(i, top, radius);
       }

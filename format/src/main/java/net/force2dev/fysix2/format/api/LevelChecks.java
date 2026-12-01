@@ -111,8 +111,6 @@ public final class LevelChecks {
           source,
           where + "range: must be beyond the core and not exceed " + (long) MAX_RANGE);
     }
-    // Gates are part of version 5, and are built later in wave W5; until they have their effect
-    // in the game, a level may not use one.
     for (PadDef pad : level.pads()) {
       unique(ids, pad.id(), "pads", source);
       String where = "pads[" + pad.id() + "].";
@@ -154,7 +152,19 @@ public final class LevelChecks {
           source,
           where + "damage: must not be negative");
     }
-    require(level.gates().isEmpty(), source, "gates: not yet part of the game");
+    List<Integer> numbers = new ArrayList<>();
+    for (GateDef gate : level.gates()) {
+      unique(ids, gate.id(), "gates", source);
+      String where = "gates[" + gate.id() + "].";
+      require(gate.number() >= 1, source, where + "number: from 1");
+      require(!numbers.contains(gate.number()), source, where + "number: used twice");
+      numbers.add(gate.number());
+      require(gate.width() > 0, source, where + "width: must be positive");
+    }
+    require(
+        !level.modes().contains("race") || !level.gates().isEmpty(),
+        source,
+        "gates: a level for races needs at least one");
     List<String> bodyIds = new ArrayList<>();
     for (BodyDef body : level.bodies()) {
       unique(ids, body.id(), "bodies", source);

@@ -31,5 +31,5 @@
   "gravityPoints" : [ { "id" : "virvel", "x" : 800, "y" : 600, "coreRadius" : 20, "strength" : -60, "range" : 200 } ],
   "pads" : [ ],
   "zones" : [ ],
-  "gates" : [ ]
+  "gates" : [ { "id" : "port", "number" : 1, "x" : 500, "y" : 700, "directionDegrees" : 0, "width" : 100 } ]
 }

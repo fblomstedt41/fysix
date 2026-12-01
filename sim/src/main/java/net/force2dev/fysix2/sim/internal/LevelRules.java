@@ -40,6 +40,12 @@ public final class LevelRules {
    */
   public static List<String> problems(MatchSetup setup) {
     List<String> problems = new ArrayList<>();
+    if (!setup.level().modes().contains(setup.mode())) {
+      problems.add("the level is not for the mode '" + setup.mode() + "' (FX_R09.02)");
+    }
+    if (MatchSetup.RACE.equals(setup.mode()) && setup.level().gates().isEmpty()) {
+      problems.add("a race needs at least one gate");
+    }
     List<String> weapons = new ArrayList<>();
     for (WeaponDef weapon : setup.weapons()) {
       weapons.add(weapon.id());
