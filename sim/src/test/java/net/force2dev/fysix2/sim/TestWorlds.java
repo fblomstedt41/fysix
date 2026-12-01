@@ -123,6 +123,13 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a wall of a material, given as x, y pairs. */
+    public Builder wall(String id, WallDef.Material material, double... xy) {
+      wall(id, xy);
+      walls.set(walls.size() - 1, new WallDef(id, walls.get(walls.size() - 1).points(), material));
+      return this;
+    }
+
     /** Adds a body that stands still, with Newtonian falloff. */
     public Builder body(
         String id, double x, double y, double radius, double gravity, double range) {

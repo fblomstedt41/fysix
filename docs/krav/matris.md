@@ -7,11 +7,11 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | Våg | Krav | Klara | Med test | Strukna |
 |---|---|---|---|---|
 | W0 | 10 | 8 | 3 | 0 |
-| W1 | 56 | 31 | 47 | 1 |
+| W1 | 56 | 31 | 48 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
 | W4 | 30 | 22 | 29 | 0 |
-| W5 | 50 | 1 | 7 | 0 |
+| W5 | 50 | 2 | 8 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -67,7 +67,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.06 | Ska | pågår | `ParticlesTest.exhaustIsBornWithTheShipsVelocityPlusItsOwnBackward`, `ParticlesTest.noThrottleNoExhaustAndHalfThrottleHalfAsMuch`, `ParticlesTest.exhaustMovesFreelyAndFallsInTheGravityField` | – |
 | FX_R05.15 | Ska | klar | `ArchitectureTest.gameModulesShowOnlyTheirApi`, `ParticlesTest.particlesLeaveTheSimulationUntouched`, `SimApiContractTest.theViewIsNotTheSimulation` | – |
 | FX_R07.03.01 | Ska | pågår | – | – |
-| FX_R07.03.05 | Ska | pågår | – | – |
+| FX_R07.03.05 | Ska | pågår | `LevelWorldTest.aWallsMaterialSetsHowMuchBouncesBackAndHowMuchItRubsOff`, `LevelWorldTest.aWallsMaterialSetsHowMuchAHardContactHurts` | – |
 | FX_R07.03.16 | Ska | pågår | – | – |
 | FX_R07.09 | Ska | klar | `LabTest.theShippedLevelIsPlayable`, `LevelRulesTest.aPlayableLevelHasNoProblems`, `LevelRulesTest.aStartPointInsideOrTouchingAWallIsAnError`, `LevelRulesTest.aStartPointInsideABodyIsAnError`, `LevelRulesTest.aStartPointWhereGravityBeatsTheEngineIsAnError`, `LevelRulesTest.aStartPointInTheWayOfAMovingBodyIsAnError`, `LevelRulesTest.aStartPointOutsideTheFieldAndTooFewStartPointsAreErrors`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning`, `MatchTest.aMatchIsCheckedForEveryShipClassBeforeItStarts` | – |
 | FX_R07.10 | Ska | pågår | `GameSessionTest.aMissingLevelIsNamedAndTheGameCanOnlyBeLeft`, `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `FlightLabRenderTest.whenTheLabCannotStartTheScreenSaysSoAndShowsNothingElse` | – |
@@ -238,7 +238,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.03.10 | Ska | planerad | – | – |
 | FX_R07.04 | Ska | planerad | – | – |
 | FX_R07.05 | Ska | klar | `GameViewTest.beyondASoftEdgeThePlayerIsToldToTurnBack`, `LevelWorldTest.anEdgeThatIsAWallStopsAShipAtTheEdgeOfTheField`, `LevelWorldTest.anEdgeThatWrapsLetsAShipOutOnOneSideAndInOnTheOther`, `LevelWorldTest.beyondASoftEdgeAGrowingPullBringsTheShipBack` | – |
-| FX_R07.06 | Ska | planerad | – | – |
+| FX_R07.06 | Ska | klar | `LevelWorldTest.aWallsMaterialSetsHowMuchBouncesBackAndHowMuchItRubsOff`, `LevelWorldTest.aWallsMaterialSetsHowMuchAHardContactHurts` | – |
 | FX_R07.08 | Ska | planerad | – | – |
 | FX_R08.07 | Ska | pågår | `GameViewTest.theCameraComesNoCloserAndGoesNoFartherThanTheLevelSays` | – |
 | FX_R09.01.02 | Ska | planerad | – | – |

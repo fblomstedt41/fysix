@@ -370,13 +370,23 @@ final class Combat {
 
   /**
    * A ship hit a wall or a body: free below the threshold, then damage that grows with the speed
-   * toward the surface (FX_R02.08).
+   * toward the surface (FX_R02.08), times the wall's material (FX_R07.06).
+   *
+   * @param material the wall's damage factor; 1 for a body
    */
-  void impact(int i, boolean body, double speed, double x, double y, long now, List<SimEvent> out) {
+  void impact(
+      int i,
+      boolean body,
+      double material,
+      double speed,
+      double x,
+      double y,
+      long now,
+      List<SimEvent> out) {
     double over = speed - tuning.wallDamageThreshold;
     if (over > 0) {
       SimEvent.DamageCause cause = body ? SimEvent.DamageCause.BODY : SimEvent.DamageCause.WALL;
-      hurt(i, -1, cause, over * tuning.wallDamageFactor, x, y, now, out);
+      hurt(i, -1, cause, over * tuning.wallDamageFactor * material, x, y, now, out);
     }
   }
 

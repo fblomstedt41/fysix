@@ -85,6 +85,11 @@ public final class LevelChecks {
       if (wall.points().size() < 3) {
         throw new FormatException(source, "walls[" + wall.id() + "].points: at least three");
       }
+      WallDef.Material material = wall.material();
+      String where = "walls[" + wall.id() + "].material.";
+      require(finite(material.bounce()), source, where + "bounce: must not be negative");
+      require(finite(material.friction()), source, where + "friction: must not be negative");
+      require(finite(material.damage()), source, where + "damage: must not be negative");
     }
     List<String> bodyIds = new ArrayList<>();
     for (BodyDef body : level.bodies()) {
@@ -169,5 +174,10 @@ public final class LevelChecks {
     if (!ok) {
       throw new FormatException(source, problem);
     }
+  }
+
+  /** A factor that is a number and not negative. */
+  private static boolean finite(double factor) {
+    return Double.isFinite(factor) && factor >= 0;
   }
 }

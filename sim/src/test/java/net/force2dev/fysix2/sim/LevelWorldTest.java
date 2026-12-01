@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -178,5 +179,72 @@ class LevelWorldTest {
       run(sim, 1, IDLE);
     }
     assertEquals(0.3 * TANK, sim.view().status(0).fuel(), 1e-9, "back with the scarce share");
+  }
+
+  /** A stone flying at a tall wall to its right, at an angle: what comes back off the wall. */
+  private static double[] offWall(WallDef.Material material) {
+    Simulation sim =
+        one(
+            TestWorlds.level(100_000, 100_000)
+                .spawn(10_000, 10_000, 0)
+                .wall("w", material, 50_100, 40_000, 50_200, 40_000, 50_200, 60_000, 50_100, 60_000)
+                .free(new FreeBodyDef("sten", 50_000, 50_000, 200, 100, 10, 50)));
+    run(sim, 120, IDLE);
+    return new double[] {sim.view().freeBody(0).velocityX(), sim.view().freeBody(0).velocityY()};
+  }
+
+  @Test
+  @Krav({"FX_R07.06", "FX_R07.03.05"})
+  void aWallsMaterialSetsHowMuchBouncesBackAndHowMuchItRubsOff() {
+    double[] standard = offWall(WallDef.Material.STANDARD);
+    double[] rubber = offWall(new WallDef.Material(1.8, 1, 1));
+    double[] ice = offWall(new WallDef.Material(1, 0, 1));
+    // wall.restitution 0.5: half of the 200 e/s toward the wall comes back; rubber 0.9 of it.
+    assertEquals(-100, standard[0], 1e-6, "standard");
+    assertEquals(-180, rubber[0], 1e-6, "rubber");
+    // Ice takes nothing of the 100 e/s along it; the standard wall takes some.
+    assertEquals(100, ice[1], 1e-6, "ice keeps the speed along the wall");
+    assertTrue(standard[1] < 100, "the standard wall rubs some off: " + standard[1]);
+  }
+
+  @Test
+  @Krav({"FX_R07.06", "FX_R07.03.05"})
+  void aWallsMaterialSetsHowMuchAHardContactHurts() {
+    double[] hurt = new double[2];
+    // Twice as hurtful: still within the ship's 150 of shield and hull.
+    double[] factors = {1, 2};
+    for (int k = 0; k < 2; k++) {
+      // The ship drifts at 180 e/s into a wall 100 e ahead: 100 e/s over the threshold of 80.
+      Simulation sim =
+          one(
+              TestWorlds.level(100_000, 100_000)
+                  .spawn(10_000, 50_000, 0)
+                  .wall(
+                      "w",
+                      new WallDef.Material(1, 1, factors[k]),
+                      10_106,
+                      49_000,
+                      10_200,
+                      49_000,
+                      10_200,
+                      51_000,
+                      10_106,
+                      51_000));
+      // Give the ship its speed with the engine, then let it drift.
+      List<SimEvent> events = new ArrayList<>();
+      for (int t = 0;
+          t < 240 && events.stream().noneMatch(SimEvent.Damaged.class::isInstance);
+          t++) {
+        events.addAll(TestWorlds.runAll(sim, 1, sim.view().ship(0).speed() < 180 ? GAS : IDLE));
+      }
+      SimEvent.Damaged damaged =
+          events.stream()
+              .filter(SimEvent.Damaged.class::isInstance)
+              .map(SimEvent.Damaged.class::cast)
+              .findFirst()
+              .orElseThrow();
+      hurt[k] = damaged.shieldLoss() + damaged.hullLoss();
+    }
+    assertEquals(2 * hurt[0], hurt[1], 1e-6, "twice the damage: " + hurt[0] + ", " + hurt[1]);
   }
 }

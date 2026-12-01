@@ -839,7 +839,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R07.07
     text: "Förstörbar terräng: väggar som nöts bort av skott, explosioner och skepp."
     prio: Kan

@@ -342,7 +342,8 @@ public final class World implements Simulation {
         StrictMath.sqrt(ax * ax + ay * ay) * DT,
         (body, index, x, y, speed) -> {
           happened.add(collided(now, SimEvent.Mover.SHIP, slot, body, index, x, y, speed));
-          combat.impact(slot, body, speed, x, y, now, happened);
+          double material = body ? 1 : allWalls.get(index).material().damage();
+          combat.impact(slot, body, material, speed, x, y, now, happened);
         });
     ships.x[i] = mover.x;
     ships.y[i] = mover.y;

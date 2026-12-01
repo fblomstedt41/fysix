@@ -25,6 +25,7 @@ import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
@@ -94,6 +95,7 @@ class FormatsTest {
     assertEquals("sling", level.gravityRole());
     assertEquals(200.0, level.minView());
     assertEquals(3000.0, level.maxView());
+    assertEquals(new WallDef.Material(1.5, 0, 3), level.walls().get(0).material());
     assertEquals("Minimal", level.name());
     assertEquals(new Point(0, -40), level.uniformGravity());
     assertTrue(level.deadlyWalls());
@@ -138,7 +140,9 @@ class FormatsTest {
   void aLevelOfVersionFourGetsAWallAtTheEdgeNoDragAFullTankAndTheDuel() throws IOException {
     LevelDef old = read(minimalV4());
     assertEquals(FormatVersion.LEVEL, old.formatVersion());
-    assertEquals(read(minimal()).walls(), old.walls(), "the walls as they were");
+    assertEquals(
+        read(ordinary(minimal())).walls(), old.walls(), "the walls as they were, of the standard");
+    assertEquals(WallDef.Material.STANDARD, old.walls().get(0).material());
     assertEquals(LevelDef.EDGE_WALL, old.edge());
     assertEquals(0.0, old.drag());
     assertEquals(LevelDef.FUEL_PLENTY, old.fuel());
@@ -166,6 +170,10 @@ class FormatsTest {
         json.replace("\"gravityRole\" : \"sling\"", "\"gravityRole\" : \"decor\""), "gravityRole");
     assertRejected(json.replace("\"minView\" : 200", "\"minView\" : 4000"), "minView");
     assertRejected(json.replace("\"minView\" : 200", "\"minView\" : 0"), "minView");
+    assertRejected(
+        json.replace("\"bounce\" : 1.5", "\"bounce\" : -1"), "walls[golv].material.bounce");
+    assertRejected(
+        json.replace("\"damage\" : 3", "\"damage\" : -3"), "walls[golv].material.damage");
   }
 
   /** The example level without the pull in one direction and with ordinary walls. */
@@ -183,7 +191,10 @@ class FormatsTest {
         .replace("\"modes\" : [ \"duel\", \"race\" ]", "\"modes\" : [ \"duel\" ]")
         .replace("\"gravityRole\" : \"sling\"", "\"gravityRole\" : \"none\"")
         .replace("\"minView\" : 200", "\"minView\" : 160")
-        .replace("\"maxView\" : 3000", "\"maxView\" : 2400");
+        .replace("\"maxView\" : 3000", "\"maxView\" : 2400")
+        .replace(
+            "\"material\" : { \"bounce\" : 1.5, \"friction\" : 0, \"damage\" : 3 }",
+            "\"material\" : { \"bounce\" : 1, \"friction\" : 1, \"damage\" : 1 }");
   }
 
   @Test

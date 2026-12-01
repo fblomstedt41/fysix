@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.sim.internal;
 
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.SimConstants;
 
 /**
@@ -253,8 +254,18 @@ final class Mover {
   private void bounce(ContactListener listener) {
     double surfaceVx = hitIsBody ? bodies.vx[hitIndex] : 0;
     double surfaceVy = hitIsBody ? bodies.vy[hitIndex] : 0;
-    double restitution = hitIsBody ? tuning.bodyRestitution : tuning.wallRestitution;
-    double friction = hitIsBody ? tuning.bodyFriction : tuning.wallFriction;
+    double restitution;
+    double friction;
+    if (hitIsBody) {
+      restitution = tuning.bodyRestitution;
+      friction = tuning.bodyFriction;
+    } else {
+      // The wall's material scales the standard wall's values (FX_R07.06); nothing bounces back
+      // faster than it came, and no wall takes more than all of the speed along it.
+      WallDef.Material material = walls.walls.get(walls.wallOf[hitIndex]).material();
+      restitution = StrictMath.min(1, tuning.wallRestitution * material.bounce());
+      friction = StrictMath.min(1, tuning.wallFriction * material.friction());
+    }
     double rvx = vx - surfaceVx;
     double rvy = vy - surfaceVy;
     double normalSpeed = rvx * hitNormalX + rvy * hitNormalY;
