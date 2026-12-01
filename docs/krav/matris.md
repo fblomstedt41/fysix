@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 7 | 3 | 0 |
 | W1 | 56 | 25 | 47 | 1 |
 | W2 | 18 | 11 | 18 | 0 |
-| W3 | 59 | 29 | 57 | 0 |
+| W3 | 59 | 32 | 57 | 0 |
 | W4 | 30 | 1 | 5 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -131,7 +131,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R02.09 | Ska | klar | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `RespawnTest.aProtectedShipDoesNotLandOnADeadlyWallAndIsDestroyedWhenItsProtectionEnds` | – |
 | FX_R02.10 | Ska | pågår | `RespawnTest.aDestroyedShipComesBackAfterTwoSecondsAtItsBaseAndIsProtectedUntilItFires`, `RespawnTest.theProtectionRunsOutAfterTwoSeconds`, `RespawnTest.aProtectedShipDoesNotLandOnADeadlyWallAndIsDestroyedWhenItsProtectionEnds` | – |
 | FX_R02.13 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `GameRenderTest.thePauseMenuIsDrawnOverTheMatchWithoutTheDisplays`, `DuelSessionTest.whilePausedNoGameTimePassesAndNoneIsSavedUp` | – |
-| FX_R02.14 | Ska | pågår | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld`, `GameSessionTest.aPlayerStillFiringWhenTheMatchEndsDoesNotSkipTheResults`, `InputMapperTest.aOneOffActionHappensOncePerPressHoweverLongTheKeyIsHeld`, `InputMapperTest.aGamepadsBackButtonHeldDownPausesOnce` | – |
+| FX_R02.14 | Ska | klar | `ControlsAndPanelTest.aOneOffControlActsOncePerPressHoweverLongItIsHeld`, `GameSessionTest.aPlayerStillFiringWhenTheMatchEndsDoesNotSkipTheResults`, `InputMapperTest.aOneOffActionHappensOncePerPressHoweverLongTheKeyIsHeld`, `InputMapperTest.aGamepadsBackButtonHeldDownPausesOnce` | – |
 | FX_R03.01 | Ska | klar | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `FormatsTest.aShipFileOfVersionOneGetsTheClassValuesOfTheFighter`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt`, `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.theShippedFighterFliesLikeTheShipOfTheShippedTuningValues`, `ShipControlTest.aShipClassUnlikeTheFighterFliesByTheValuesInItsOwnFile`, `ShipControlTest.aShipClassFiresItsOwnWeaponRechargesToItsOwnEnergyAndComesBackWithItsOwnHull` | – |
 | FX_R03.02 | Ska | pågår | `FormatsTest.aShipClassFileHoldsEverythingTheClassIsMadeOf`, `MatchTest.theAccelerationIsTheEngineForceOverTheTotalMassWithTheFuelInIt` | – |
 | FX_R03.03 | Ska | pågår | `MatchTest.theShipClassDecidesHowFastTheShipTurnsAndHowBigItIs`, `MatchTest.aMatchIsCheckedForEveryShipClassBeforeItStarts` | – |
@@ -162,7 +162,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R12.01 | Ska | klar | `MatchDeterminismTest.aMinuteOfABotDuelEndsInTheRecordedState`, `SimpleBotTest.theBotHuntsDownAShipThatDoesNothing`, `SimpleBotTest.theBotActsOnlyThroughTheControlsAPlayerHas` | – |
 | FX_R12.10 | Ska | klar | `SimpleBotTest.theBotDoesNotFireAtAShipThatIsProtectedAfterComingBack` | – |
 | FX_R12.13 | Ska | klar | `DuelLevelsTest.twoSimpleBotsFinishADuelOnEveryLevel`, `DuelLevelsTest.theBotFinishesAShipThatLandsAndSitsStillOnEveryLevel`, `SimpleBotTest.theBotHuntsDownAShipThatDoesNothing`, `SimpleBotTest.theBotFiresAtOnceAtAShipInFlightCloseInFront`, `SimpleBotTest.theBotKeepsClearOfAPlanetItIsFallingToward`, `SimpleBotTest.theBotKeepsOffTheFloorOfACave`, `SimpleBotTest.twoBotsFightADuelToTheEnd`, `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd` | – |
-| FX_R13.01 | Ska | pågår | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `DuelSessionTest.slingshotBonusesAreCounted`, `DuelSessionTest.whenTheSecondPlayerShootsItsHitsAndKillAreItsOwnAndFlightTimeLeavesOutTheTimeDestroyed`, `DuelSessionTest.flightTimeLeavesOutTheTimeLanded`, `DuelSessionTest.topSpeedIsTheSpeedInAnyDirectionAndFuelUsedSurvivesTheFullTankOfANewShip` | – |
+| FX_R13.01 | Ska | klar | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `DuelSessionTest.slingshotBonusesAreCounted`, `DuelSessionTest.whenTheSecondPlayerShootsItsHitsAndKillAreItsOwnAndFlightTimeLeavesOutTheTimeDestroyed`, `DuelSessionTest.flightTimeLeavesOutTheTimeLanded`, `DuelSessionTest.topSpeedIsTheSpeedInAnyDirectionAndFuelUsedSurvivesTheFullTankOfANewShip`, `DuelSessionTest.aRamIsNoHitAndAShipThatDestroysItselfMakesNoKill` | – |
 | FX_R13.02 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `GameSessionTest.aPlayerStillFiringWhenTheMatchEndsDoesNotSkipTheResults` | – |
 | FX_R13.03 | Bör | klar | `GameSessionTest.aSeriesGoesOnUntilSomeoneHasTheWinsNeeded`, `DuelSessionTest.aSeriesIsWonByTheFirstToTheWinsNeededAndDrawsCountForNoOne` | – |
 | FX_R15.01 | Ska | pågår | `AudioTest.everyShipHasAnEngineThatFollowsTheThrottleAndIsTheDeepestSound`, `AudioTest.theEngineIsTheDeepestSoundAtEveryThrottleWithTheAfterburnerToo` | – |
@@ -176,7 +176,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R15.12 | Ska | pågår | `AudioTest.theInventoryListsEveryFileTheGameShipsWith` | – |
 | FX_R16.01 | Ska | klar | `GameViewTest.theHeadsUpDisplayShowsWhatTheShipHasLeftItsSpeedWeaponLivesAndGoal`, `GameViewTest.theDisplayShowsWhatTheShipHasLeftAsItChanges`, `GameViewTest.theDisplayShowsTheFuelBurntAndTheLivesLost`, `GameRenderTest.aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays` | – |
 | FX_R16.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `GameRenderTest.theMainMenuAndTheDuelSetupMatchTheirReferences` | – |
-| FX_R16.05 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `GameSessionTest.escapeGoesBackFromEveryMenuAndTheProgramEndsFromTheMainMenu`, `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads`, `GameRenderTest.thePauseMenuIsDrawnOverTheMatchWithoutTheDisplays` | – |
+| FX_R16.05 | Ska | klar | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `GameSessionTest.escapeGoesBackFromEveryMenuAndTheProgramEndsFromTheMainMenu`, `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads`, `GameRenderTest.thePauseMenuIsDrawnOverTheMatchWithoutTheDisplays` | – |
 | FX_R16.06 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.settingsThatNameAnActionTheGameHasNotStillOpenTheGame`, `GameViewTest.theEffectsSettingDecidesHowMuchExhaustAndHowManyFrontsAreDrawn`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
 | FX_R16.14 | Bör | klar | `GameSessionTest.theKeyTesterListsTheKeysHeldTogether`, `InputMapperTest.theKeyTesterSeesEveryKeyHeldAtOnce` | – |
 | FX_R16.15 | Bör | pågår | – | – |

@@ -362,4 +362,26 @@ class DuelSessionTest {
     assertEquals(100.0, match.view().status(0).fuel(), 1e-9, "a new ship, a full tank");
     assertEquals(10.0, stats.players().get(0).fuelUsed(), 1e-9, "still one burst");
   }
+
+  @Test
+  @Krav("FX_R13.01")
+  void aRamIsNoHitAndAShipThatDestroysItselfMakesNoKill() {
+    Match match = new Match(duel(Ability.AFTERBURNER), List.of(new Hand(), new Hand()));
+    MatchStats stats = new MatchStats(match.view());
+    // Ship 1 rams ship 0: damage by another ship, but not a hit.
+    stats.accept(new SimEvent.Damaged(1, 0, 1, SimEvent.DamageCause.SHIP, 5, 0, 0, 0));
+    // Ship 0 is destroyed by its own shot: a loss and an own crash, and no one's kill.
+    stats.accept(new SimEvent.Destroyed(2, 0, 0, SimEvent.DamageCause.SHOT, 0, 0));
+    PlayerStats a = stats.players().get(0);
+    PlayerStats b = stats.players().get(1);
+    assertEquals(0, b.hits(), "a ram is not a hit");
+    assertEquals(0, a.kills(), "destroying itself is no kill");
+    assertEquals(1, a.losses());
+    assertEquals(1, a.ownCrashes());
+    // A shot from the other ship is a hit, and its kill.
+    stats.accept(new SimEvent.Damaged(3, 0, 1, SimEvent.DamageCause.SHOT, 5, 0, 0, 0));
+    stats.accept(new SimEvent.Destroyed(4, 0, 1, SimEvent.DamageCause.SHOT, 0, 0));
+    assertEquals(1, stats.players().get(1).hits());
+    assertEquals(1, stats.players().get(1).kills());
+  }
 }

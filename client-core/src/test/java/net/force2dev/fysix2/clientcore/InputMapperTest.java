@@ -193,6 +193,20 @@ class InputMapperTest {
     mapper.gamepad(1, GamepadState.IDLE);
     mapper.gamepad(1, back);
     assertTrue(mapper.takeMenuPress(MenuKey.BACK), "a new press after the button went up");
+    // The confirm button and a push of the stick are one step each, however long they are held.
+    GamepadState confirm = new GamepadState(0f, 0f, 0f, false, false, false, true, false);
+    GamepadState up = new GamepadState(0f, 1f, 0f, false, false, false, false, false);
+    for (GamepadState held : List.of(confirm, up)) {
+      mapper.gamepad(1, GamepadState.IDLE);
+      mapper.clearPresses();
+      mapper.gamepad(1, held);
+      MenuKey key = held.confirm() ? MenuKey.CONFIRM : MenuKey.UP;
+      assertTrue(mapper.takeMenuPress(key), key + " pressed");
+      for (int frame = 0; frame < 10; frame++) {
+        mapper.gamepad(1, held);
+        assertFalse(mapper.takeMenuPress(key), key + " held, frame " + frame);
+      }
+    }
   }
 
   @Test

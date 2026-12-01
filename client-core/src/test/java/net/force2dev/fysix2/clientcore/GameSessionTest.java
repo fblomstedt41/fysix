@@ -509,6 +509,14 @@ class GameSessionTest {
     game.press("Enter");
     game.press("Escape");
     assertEquals("Fysix 2", game.menu().title(), "from the settings");
+    game.select("Inställningar");
+    game.press("Enter");
+    game.select("Tangenttestare");
+    game.press("Enter");
+    assertEquals("Tangenttestare", game.menu().title());
+    game.press("Escape");
+    assertEquals("Inställningar", game.menu().title(), "from the key tester");
+    game.press("Escape");
     assertFalse(game.session.quitRequested());
     game.select("Avsluta");
     game.press("Enter");
