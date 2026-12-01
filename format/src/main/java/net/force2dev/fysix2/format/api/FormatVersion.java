@@ -33,7 +33,7 @@ public final class FormatVersion {
   public static final int RULES = 1;
 
   /** The settings format this build writes. */
-  public static final int SETTINGS = 1;
+  public static final int SETTINGS = 2;
 
   /** The sound parameter format this build writes. */
   public static final int SOUND = 1;

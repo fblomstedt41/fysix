@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 1,
+  "formatVersion" : 2,
   "players" : [ {
     "device" : "keyboard",
     "steering" : "turn",
@@ -45,7 +45,10 @@
   "volumeInterface" : 0.8,
   "fullscreen" : false,
   "vsync" : true,
-  "effects" : 1.0,
+  "distortion" : 1.0,
+  "shake" : 1.0,
+  "flashes" : 1.0,
+  "particles" : 1.0,
   "predictedPath" : true,
   "autoZoom" : true,
   "zoom" : 1.0,

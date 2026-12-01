@@ -17,9 +17,9 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `ShipDef` | format.api | version 2 sedan W3 | Skeppsklassen: form, radie, massa, motorkraft, rotation, skrov, sköld, energi, bränsle, vapen (`docs/adr/0021`) |
 | `WeaponDef`, `RuleSet` | format.api | nya i W3 | Ett vapen, i version 2 sedan W4 med en sprängverkan där skottet slutar, som bombens (`0044`); en namngiven regeluppsättning (`docs/adr/0021`) |
 | `SoundDef` | format.api | ny i W3 | Ett ljuds parametrar: slag, förtur, vågform, ton, brus, kurva, längd, styrka (`docs/adr/0032`) |
-| `SettingsDef` | format.api | ny i W3 | Spelarens inställningar: styrning per spelare, volymer, bild, flyghjälp, språk, textstorlek (`docs/adr/0029`) |
+| `SettingsDef` | format.api | version 2 sedan W4 | Spelarens inställningar: styrning per spelare, volymer, bild, flyghjälp, språk, textstorlek (`docs/adr/0029`); i version 2 förvrängning, skärmskak, blixtar och partiklar var för sig (`0047`); version 1 förs över |
 | `Formats`, `LevelChecks`, `FormatException` | format.api | fryst sedan W1-grinden | Läsa och skriva; välformadhet; fel med fil och fält |
-| `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 3, avstämning 3, skepp 2, vapen 1, regler 1, inställningar 1, ljud 1 |
+| `FormatVersion` | format.api | gäller | Versionsnummer per slags fil: bana 4, avstämning 4, skepp 2, vapen 2, regler 1, inställningar 2, ljud 1 |
 | `InputSource` | session.api | fryst sedan W1-grinden | Lämnar ett `PlayerInput` per steg; människa, senare bot och fjärrspelare |
 | `Bot`, `Bots` | ai.api | nya i W3 | En bot läser vyn och lämnar `PlayerInput`, en gång per steg; `Bots.simple` är den enkla boten (`docs/adr/0027`, `0028`) |
 | `ReplayHeader` | session.api | fryst sedan W1-grinden för flyglabbet; för matcher utkast till W4 (`docs/adr/0034`) | Programversion, kontrollsummor för bana och data, antal spelare, frö |

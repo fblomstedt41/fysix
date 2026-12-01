@@ -265,6 +265,32 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav("FX_R14.16")
+  void eachEffectHasItsOwnRowAndTurningOneDownLeavesTheOthers() {
+    Game game = new Game();
+    game.select("Inställningar");
+    game.press("Enter");
+    List<String> rows = List.of("Förvrängning", "Skärmskak", "Blixtar", "Partiklar");
+    for (int i = 0; i < rows.size(); i++) {
+      game.select(rows.get(i));
+      for (int press = 0; press <= i; press++) {
+        game.press("Left");
+      }
+    }
+    // Each row has gone down by as many steps as its place in the list, and no further.
+    assertEquals("75 %", game.value("Förvrängning"));
+    assertEquals("50 %", game.value("Skärmskak"));
+    assertEquals("25 %", game.value("Blixtar"));
+    assertEquals("0 %", game.value("Partiklar"));
+    game.press("Escape");
+    SettingsDef saved = game.saved.get(game.saved.size() - 1);
+    assertEquals(0.75, saved.distortion(), 1e-9);
+    assertEquals(0.5, saved.shake(), 1e-9);
+    assertEquals(0.25, saved.flashes(), 1e-9);
+    assertEquals(0.0, saved.particles(), 1e-9);
+  }
+
+  @Test
   @Krav("FX_R16.14")
   void theKeyTesterListsTheKeysHeldTogether() {
     Game game = new Game();

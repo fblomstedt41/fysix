@@ -652,6 +652,53 @@ class FormatsTest {
   }
 
   @Test
+  @Krav({"FX_R14.16", "FX_R19.05"})
+  void aVersionOneSettingsFileGivesEachEffectTheShareItHadAndEachIsCheckedOnItsOwn()
+      throws IOException {
+    SettingsDef old;
+    try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v1/settings.json")) {
+      assertNotNull(in, "the version 1 settings fixture is missing");
+      old = Formats.readSettings(in, "data/v1/settings.json");
+    }
+    assertEquals(FormatVersion.SETTINGS, old.formatVersion());
+    assertEquals(0.5, old.distortion());
+    assertEquals(0.5, old.shake());
+    assertEquals(0.5, old.flashes());
+    assertEquals(0.5, old.particles());
+    String text = Files.readString(ASSETS.resolve("data/settings.json"));
+    SettingsDef settings = Formats.readSettings(text(text), "settings.json");
+    for (String field : new String[] {"distortion", "shake", "flashes", "particles"}) {
+      String line = "\"" + field + "\" : 1.0";
+      assertTrue(text.contains(line), line);
+      // Each share is set on its own: changing one leaves the others where they were.
+      SettingsDef one =
+          Formats.readSettings(text(text.replace(line, "\"" + field + "\" : 0.0")), "s.json");
+      assertEquals(0.0, share(one, field), field);
+      for (String other : new String[] {"distortion", "shake", "flashes", "particles"}) {
+        if (!other.equals(field)) {
+          assertEquals(share(settings, other), share(one, other), field + " moved " + other);
+        }
+      }
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () ->
+                  Formats.readSettings(
+                      text(text.replace(line, "\"" + field + "\" : 1.5")), "s.json"));
+      assertTrue(error.getMessage().contains(field), error.getMessage());
+    }
+  }
+
+  private static double share(SettingsDef settings, String field) {
+    return switch (field) {
+      case "distortion" -> settings.distortion();
+      case "shake" -> settings.shake();
+      case "flashes" -> settings.flashes();
+      default -> settings.particles();
+    };
+  }
+
+  @Test
   @Krav({"FX_R15.10", "FX_R19.05"})
   void everyShippedSoundIsAParameterFileAndAWrongValueNamesTheFileAndTheField() throws IOException {
     try (var files = Files.list(ASSETS.resolve("sounds"))) {

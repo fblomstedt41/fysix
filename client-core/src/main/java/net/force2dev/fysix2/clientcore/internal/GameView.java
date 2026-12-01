@@ -54,8 +54,11 @@ public final class GameView {
   private final boolean splitFromStart;
   private final double afterburnerFactor;
 
-  /** How much of the effects is drawn, from the settings (FX_R16.06). */
-  private final double effects;
+  /** How much exhaust, sparks and smoke is drawn, from the settings (FX_R14.16). */
+  private final double particleShare;
+
+  /** How much the shockwaves bend the picture, from the settings (FX_R14.16). */
+  private final double distortion;
 
   private final List<AutoZoom> zooms = new ArrayList<>();
   private final double[] half;
@@ -98,7 +101,8 @@ public final class GameView {
     this.paths = rules.predictedPath() && settings.predictedPath();
     this.splitFromStart = settings.splitScreen();
     this.afterburnerFactor = tuningSet.value("afterburner.factor");
-    this.effects = settings.effects();
+    this.particleShare = settings.particles();
+    this.distortion = settings.distortion();
     this.split = splitFromStart;
     half = new double[players.size()];
     factor = new double[players.size()];
@@ -158,7 +162,7 @@ public final class GameView {
             destroyed.y(),
             0,
             0,
-            (int) Math.round(SPARKS * effects),
+            (int) Math.round(SPARKS * particleShare),
             SPARK_SPEED,
             SPARK_LIFE);
       }
@@ -169,7 +173,7 @@ public final class GameView {
       if (!status.destroyed()) {
         particles.emitExhaust(
             state,
-            (status.afterburner() ? afterburnerFactor : state.thrust()) * effects,
+            (status.afterburner() ? afterburnerFactor : state.thrust()) * particleShare,
             seconds,
             tuning);
       }
@@ -376,7 +380,7 @@ public final class GameView {
                   PATH_POINTS)
               : null);
     }
-    List<Ring> rings = WaveRings.rings(view, alpha, camera, width, height, effects);
+    List<Ring> rings = WaveRings.rings(view, alpha, camera, width, height, distortion);
     return new GamePane(
         x,
         y,

@@ -9,6 +9,7 @@ import net.force2dev.fysix2.format.internal.LevelV1ToV2;
 import net.force2dev.fysix2.format.internal.LevelV2ToV3;
 import net.force2dev.fysix2.format.internal.LevelV3ToV4;
 import net.force2dev.fysix2.format.internal.Migration;
+import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV2ToV3;
@@ -138,7 +139,8 @@ public final class Formats {
    */
   public static SettingsDef readSettings(InputStream in, String source) {
     return DataChecks.settings(
-        JsonCodec.read(in, source, SettingsDef.class, NO_MIGRATIONS, FormatVersion.SETTINGS),
+        JsonCodec.read(
+            in, source, SettingsDef.class, List.of(new SettingsV1ToV2()), FormatVersion.SETTINGS),
         source);
   }
 

@@ -15,7 +15,10 @@ import java.util.Map;
  * @param volumeInterface the volume of the interface sounds, 0 to 1
  * @param fullscreen true for full screen at the display's own resolution (FX_R16.07)
  * @param vsync true to wait for the display between frames
- * @param effects how much of the effects is drawn, 0 to 1
+ * @param distortion how much the shockwaves bend the picture, 0 to 1 (FX_R14.16)
+ * @param shake how much the picture shakes at an explosion, 0 to 1 (FX_R08.15)
+ * @param flashes how bright the flashes of explosions are, 0 to 1
+ * @param particles how much exhaust, sparks and smoke are drawn, 0 to 1
  * @param predictedPath true to show the predicted path where the rule set allows it
  * @param autoZoom true for the automatic zoom where the rule set allows it (FX_R08.11)
  * @param zoom the player's own zoom factor on top of the camera's, 0.25 to 8
@@ -32,7 +35,10 @@ public record SettingsDef(
     double volumeInterface,
     boolean fullscreen,
     boolean vsync,
-    double effects,
+    double distortion,
+    double shake,
+    double flashes,
+    double particles,
     boolean predictedPath,
     boolean autoZoom,
     double zoom,
@@ -43,6 +49,71 @@ public record SettingsDef(
   /** Copies the list. */
   public SettingsDef {
     players = List.copyOf(players);
+  }
+
+  /**
+   * Settings with one share for all the effects, as version 1 had.
+   *
+   * @param formatVersion version of the file format
+   * @param players the controls of player 1 to 4
+   * @param volumeAll the volume of everything
+   * @param volumeEffects the volume of the sound effects
+   * @param volumeMusic the volume of the music
+   * @param volumeInterface the volume of the interface sounds
+   * @param fullscreen true for full screen
+   * @param vsync true to wait for the display between frames
+   * @param effects the share of every effect, 0 to 1
+   * @param predictedPath true to show the predicted path
+   * @param autoZoom true for the automatic zoom
+   * @param zoom the player's own zoom factor
+   * @param splitScreen true to split the screen from the start
+   * @param language the language of the interface
+   * @param textScale the size of the interface text
+   */
+  public SettingsDef(
+      int formatVersion,
+      List<PlayerControlsDef> players,
+      double volumeAll,
+      double volumeEffects,
+      double volumeMusic,
+      double volumeInterface,
+      boolean fullscreen,
+      boolean vsync,
+      double effects,
+      boolean predictedPath,
+      boolean autoZoom,
+      double zoom,
+      boolean splitScreen,
+      String language,
+      double textScale) {
+    this(
+        formatVersion,
+        players,
+        volumeAll,
+        volumeEffects,
+        volumeMusic,
+        volumeInterface,
+        fullscreen,
+        vsync,
+        effects,
+        effects,
+        effects,
+        effects,
+        predictedPath,
+        autoZoom,
+        zoom,
+        splitScreen,
+        language,
+        textScale);
+  }
+
+  /**
+   * The largest of the four effect shares, for code that sets them all at once.
+   *
+   * @return 0 to 1
+   */
+  public double effects() {
+    return StrictMath.max(StrictMath.max(distortion, shake), StrictMath.max(flashes, particles));
   }
 
   /**

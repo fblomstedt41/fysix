@@ -18,7 +18,7 @@ import net.force2dev.fysix2.format.api.SettingsDef;
 public final class SettingsEditor {
 
   /** The rows of the settings menu that open another menu. */
-  static final int CONTROLS_FIRST = 12;
+  static final int CONTROLS_FIRST = 15;
 
   private static final String[] DEVICES = {
     "keyboard", "gamepad1", "gamepad2", "gamepad3", "gamepad4"
@@ -43,7 +43,10 @@ public final class SettingsEditor {
     rows.add(new MenuRow("Ljud: gränssnitt", percent(s.volumeInterface()), true));
     rows.add(new MenuRow("Helskärm", onOff(s.fullscreen()), true));
     rows.add(new MenuRow("Bildsynk", onOff(s.vsync()), true));
-    rows.add(new MenuRow("Effekter", percent(s.effects()), true));
+    rows.add(new MenuRow("Förvrängning", percent(s.distortion()), true));
+    rows.add(new MenuRow("Skärmskak", percent(s.shake()), true));
+    rows.add(new MenuRow("Blixtar", percent(s.flashes()), true));
+    rows.add(new MenuRow("Partiklar", percent(s.particles()), true));
     rows.add(new MenuRow("Banprognos", onOff(s.predictedPath()), true));
     rows.add(new MenuRow("Automatisk zoom", onOff(s.autoZoom()), true));
     rows.add(new MenuRow("Egen zoom", String.format(Locale.ROOT, "%.2f", s.zoom()), true));
@@ -77,7 +80,10 @@ public final class SettingsEditor {
     double volumeInterface = s.volumeInterface();
     boolean fullscreen = s.fullscreen();
     boolean vsync = s.vsync();
-    double effects = s.effects();
+    double distortion = s.distortion();
+    double shake = s.shake();
+    double flashes = s.flashes();
+    double particles = s.particles();
     boolean path = s.predictedPath();
     boolean autoZoom = s.autoZoom();
     double zoom = s.zoom();
@@ -90,12 +96,15 @@ public final class SettingsEditor {
       case 3 -> volumeInterface = step(volumeInterface, direction, 0.1, 0, 1);
       case 4 -> fullscreen = !fullscreen;
       case 5 -> vsync = !vsync;
-      case 6 -> effects = step(effects, direction, 0.25, 0, 1);
-      case 7 -> path = !path;
-      case 8 -> autoZoom = !autoZoom;
-      case 9 -> zoom = Math.max(0.25, Math.min(8, zoom * (direction > 0 ? 1.25 : 0.8)));
-      case 10 -> split = !split;
-      case 11 -> text = step(text, direction, 0.25, 0.75, 2);
+      case 6 -> distortion = step(distortion, direction, 0.25, 0, 1);
+      case 7 -> shake = step(shake, direction, 0.25, 0, 1);
+      case 8 -> flashes = step(flashes, direction, 0.25, 0, 1);
+      case 9 -> particles = step(particles, direction, 0.25, 0, 1);
+      case 10 -> path = !path;
+      case 11 -> autoZoom = !autoZoom;
+      case 12 -> zoom = Math.max(0.25, Math.min(8, zoom * (direction > 0 ? 1.25 : 0.8)));
+      case 13 -> split = !split;
+      case 14 -> text = step(text, direction, 0.25, 0.75, 2);
       default -> {
         return s;
       }
@@ -109,7 +118,10 @@ public final class SettingsEditor {
         volumeInterface,
         fullscreen,
         vsync,
-        effects,
+        distortion,
+        shake,
+        flashes,
+        particles,
         path,
         autoZoom,
         zoom,
@@ -187,7 +199,10 @@ public final class SettingsEditor {
         s.volumeInterface(),
         s.fullscreen(),
         s.vsync(),
-        s.effects(),
+        s.distortion(),
+        s.shake(),
+        s.flashes(),
+        s.particles(),
         s.predictedPath(),
         s.autoZoom(),
         s.zoom(),

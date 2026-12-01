@@ -147,7 +147,10 @@ public final class DataChecks {
     require(share(settings.volumeEffects()), source, "volumeEffects: must be 0 to 1");
     require(share(settings.volumeMusic()), source, "volumeMusic: must be 0 to 1");
     require(share(settings.volumeInterface()), source, "volumeInterface: must be 0 to 1");
-    require(share(settings.effects()), source, "effects: must be 0 to 1");
+    require(share(settings.distortion()), source, "distortion: must be 0 to 1");
+    require(share(settings.shake()), source, "shake: must be 0 to 1");
+    require(share(settings.flashes()), source, "flashes: must be 0 to 1");
+    require(share(settings.particles()), source, "particles: must be 0 to 1");
     require(settings.zoom() >= 0.25 && settings.zoom() <= 8, source, "zoom: must be 0.25 to 8");
     require(
         settings.textScale() >= 0.75 && settings.textScale() <= 2,
