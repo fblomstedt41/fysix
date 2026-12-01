@@ -90,7 +90,7 @@ class DeterminismTest {
    * tuning value (docs/adr/0023). Recorded again in wave W5, when the tuning values gained the
    * engine's fuel, the scarce tank and the soft edge (docs/adr/0052).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xa018737b97a8704eL;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xaf4ff24ee8d1131bL;
 
   @Test
   @Krav("FX_R04.03")

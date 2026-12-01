@@ -97,6 +97,9 @@ final class Ships {
   /** Whether the brake was on in the latest step (FX_R06.04.10). */
   final boolean[] braking;
 
+  /** The checkpoint pad each ship comes back to, or -1 for the start points (FX_R07.03.08). */
+  final int[] checkpoint;
+
   Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots) {
     count = players;
     x = new double[players];
@@ -127,7 +130,9 @@ final class Ships {
     abilityHeld = new boolean[players];
     burst = new int[players];
     braking = new boolean[players];
+    checkpoint = new int[players];
     for (int i = 0; i < players; i++) {
+      checkpoint[i] = -1;
       if (!pilots.isEmpty()) {
         classes[i] = pilots.get(i).ship();
         fuel[i] = classes[i].fuel();
@@ -269,6 +274,7 @@ final class Ships {
       h = StateHash.mix(h, abilityHeld[i] ? 1 : 0);
       h = StateHash.mix(h, burst[i]);
       h = StateHash.mix(h, braking[i] ? 1 : 0);
+      h = StateHash.mix(h, checkpoint[i]);
     }
     return h;
   }

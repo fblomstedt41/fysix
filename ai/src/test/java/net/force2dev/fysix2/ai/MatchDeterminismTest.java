@@ -25,7 +25,7 @@ class MatchDeterminismTest {
    * W5, when the engine began to burn fuel and the tuning values gained the fuel and edge values
    * (docs/adr/0052).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0xe3dee8b26db49c13L;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0xd1d6d0bff9e8519eL;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

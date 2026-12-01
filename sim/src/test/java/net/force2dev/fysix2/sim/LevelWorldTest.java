@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
@@ -278,5 +279,89 @@ class LevelWorldTest {
     List<SimEvent> events = run(sim, 120 * 4, IDLE);
     assertTrue(sim.view().freeBody(0).x() > 50_200, "through: " + sim.view().freeBody(0).x());
     assertTrue(events.stream().noneMatch(SimEvent.Collided.class::isInstance), "no contact");
+  }
+
+  /**
+   * A fighter dropped from 500 e onto a pad in a pull of 40 e/s² downward: it hits at 200 e/s,
+   * loses its shield and 10 of its hull, bounces and comes to rest on the pad.
+   */
+  private static Simulation onPad(int team, String... services) {
+    return one(
+        TestWorlds.level(100_000, 100_000)
+            .spawn(10_000, 50_506, 90)
+            .uniformGravity(0, -40)
+            .pad("platta", 10_000, 50_000, 200, team, services)
+            .fuel(LevelDef.FUEL_SCARCE));
+  }
+
+  @Test
+  @Krav({"FX_R02.12", "FX_R07.03.08", "FX_R07.08", "FX_R03.15"})
+  void aShipLandedOnAPadOfItsTeamIsFilledUpAndMended() {
+    Simulation sim = onPad(0, PadDef.FUEL, PadDef.REPAIR);
+    for (int t = 0; t < 120 * 20 && !sim.view().ship(0).landed(); t++) {
+      run(sim, 1, IDLE);
+    }
+    assertTrue(sim.view().ship(0).landed(), "it came to rest on the pad");
+    double fuel = sim.view().status(0).fuel();
+    double hull = sim.view().status(0).hull();
+    assertTrue(hull < 100, "the drop hurt the hull: " + hull);
+    run(sim, 120, IDLE);
+    // pad.fuelRate 25 and pad.repairRate 20 per second.
+    assertEquals(StrictMath.min(TANK, fuel + 25), sim.view().status(0).fuel(), 1e-6, "filled");
+    assertEquals(StrictMath.min(100, hull + 20), sim.view().status(0).hull(), 1e-6, "mended");
+    run(sim, 120 * 10, IDLE);
+    assertEquals(TANK, sim.view().status(0).fuel(), 1e-9, "a full tank and no more");
+    assertEquals(100, sim.view().status(0).hull(), 1e-9, "a whole hull and no more");
+  }
+
+  @Test
+  @Krav({"FX_R07.08", "FX_R07.03.08"})
+  void aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone() {
+    for (int team : new int[] {1, -1}) {
+      Simulation sim = onPad(team, PadDef.FUEL);
+      for (int t = 0; t < 120 * 20 && !sim.view().ship(0).landed(); t++) {
+        run(sim, 1, IDLE);
+      }
+      double fuel = sim.view().status(0).fuel();
+      run(sim, 120, IDLE);
+      double gained = sim.view().status(0).fuel() - fuel;
+      assertEquals(team < 0 ? 25 : 0, gained, 1e-6, "team " + team);
+    }
+  }
+
+  @Test
+  @Krav("FX_R07.03.08")
+  void aShipComesBackOnTheCheckpointPadItLastLandedOn() {
+    Simulation sim =
+        one(
+            TestWorlds.level(100_000, 100_000)
+                .spawn(10_000, 50_020, 90)
+                .uniformGravity(0, -40)
+                .pad("kontroll", 10_000, 50_000, 200, -1, PadDef.CHECKPOINT)
+                .wall("w", 10_150, 49_950, 10_250, 49_950, 10_250, 50_400, 10_150, 50_400)
+                .deadlyWalls());
+    for (int t = 0; t < 120 * 5 && !sim.view().ship(0).landed(); t++) {
+      run(sim, 1, IDLE);
+    }
+    assertTrue(sim.view().ship(0).landed(), "on the checkpoint");
+    run(sim, 2, IDLE);
+    // Off to the deadly wall just to the right, at full gas, nose up and to the right.
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 10 && !sim.view().status(0).destroyed(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, List.of(new PlayerInput(0f, 1f, 0, 0.6f))));
+    }
+    assertTrue(sim.view().status(0).destroyed(), "into the deadly wall");
+    for (int t = 0; t < 120 * 5 && sim.view().status(0).destroyed(); t++) {
+      events.addAll(TestWorlds.runAll(sim, 1, IDLE));
+    }
+    SimEvent.Respawned back =
+        events.stream()
+            .filter(SimEvent.Respawned.class::isInstance)
+            .map(SimEvent.Respawned.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(-1, back.spawn(), "not at a start point");
+    assertEquals(10_000, back.x(), 1e-9, "on the pad");
+    assertTrue(back.y() > 50_000 && back.y() < 50_010, "just above its top: " + back.y());
   }
 }

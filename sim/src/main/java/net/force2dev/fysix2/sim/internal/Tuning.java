@@ -44,6 +44,12 @@ public final class Tuning {
   /** The push back toward the field per e beyond a soft edge, in e/s² (FX_R07.05). */
   double edgeSoftPush;
 
+  /** Fuel a pad gives a landed ship per second (FX_R02.12). */
+  double padFuelRate;
+
+  /** Hull a pad mends per second (FX_R02.12). */
+  double padRepairRate;
+
   double waveFrontSpeed;
   double waveFrontWidth;
   double waveSmallRadius;
@@ -94,6 +100,8 @@ public final class Tuning {
     fuelEngineRate = set.value("fuel.engineRate");
     fuelScarceShare = set.value("fuel.scarceShare");
     edgeSoftPush = set.value("edge.softPush");
+    padFuelRate = set.value("pad.fuelRate");
+    padRepairRate = set.value("pad.repairRate");
     waveFrontSpeed = set.value("wave.frontSpeed");
     waveFrontWidth = set.value("wave.frontWidth");
     waveSmallRadius = set.value("wave.smallRadius");
@@ -150,6 +158,8 @@ public final class Tuning {
           "fuel.engineRate",
           "fuel.scarceShare",
           "edge.softPush",
+          "pad.fuelRate",
+          "pad.repairRate",
           "wave.frontSpeed",
           "wave.frontWidth",
           "wave.smallRadius",
@@ -246,6 +256,8 @@ public final class Tuning {
       case "fuel.engineRate" -> fuelEngineRate;
       case "fuel.scarceShare" -> fuelScarceShare;
       case "edge.softPush" -> edgeSoftPush;
+      case "pad.fuelRate" -> padFuelRate;
+      case "pad.repairRate" -> padRepairRate;
       case "wave.frontSpeed" -> waveFrontSpeed;
       case "wave.frontWidth" -> waveFrontWidth;
       case "wave.smallRadius" -> waveSmallRadius;
@@ -301,6 +313,8 @@ public final class Tuning {
       case "fuel.engineRate" -> fuelEngineRate = value;
       case "fuel.scarceShare" -> fuelScarceShare = value;
       case "edge.softPush" -> edgeSoftPush = value;
+      case "pad.fuelRate" -> padFuelRate = value;
+      case "pad.repairRate" -> padRepairRate = value;
       case "wave.frontSpeed" -> waveFrontSpeed = value;
       case "wave.frontWidth" -> waveFrontWidth = value;
       case "wave.smallRadius" -> waveSmallRadius = value;

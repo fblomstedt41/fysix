@@ -32,6 +32,8 @@
     "fuel.engineRate" : 1,
     "fuel.scarceShare" : 0.3,
     "edge.softPush" : 2,
+    "pad.fuelRate" : 25,
+    "pad.repairRate" : 20,
     "wave.frontSpeed" : 800,
     "wave.frontWidth" : 60,
     "wave.smallRadius" : 300,

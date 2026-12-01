@@ -23,15 +23,19 @@ final class Edges {
 
   private Edges() {}
 
-  /** The level's walls, followed by the walls round the field when its edge is a wall. */
-  static List<WallDef> walls(LevelDef level) {
+  /**
+   * The level's walls, then its pads' slabs (FX_R07.03.08), then the walls round the field when its
+   * edge is a wall.
+   */
+  static List<WallDef> walls(LevelDef level, List<WallDef> pads) {
+    List<WallDef> all = new ArrayList<>(level.walls());
+    all.addAll(pads);
     if (!LevelDef.EDGE_WALL.equals(level.edge())) {
-      return level.walls();
+      return List.copyOf(all);
     }
     double w = level.width();
     double h = level.height();
     double t = THICKNESS;
-    List<WallDef> all = new ArrayList<>(level.walls());
     all.add(box(PREFIX + "nere", -t, -t, w + t, 0));
     all.add(box(PREFIX + "uppe", -t, h, w + t, h + t));
     all.add(box(PREFIX + "vänster", -t, 0, 0, h));

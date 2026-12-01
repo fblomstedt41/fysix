@@ -225,9 +225,10 @@ public sealed interface SimEvent
    *
    * @param tick the step in which it happened
    * @param slot the ship's slot
-   * @param spawn the index of the start point it came back at
-   * @param x x of the start point
-   * @param y y of the start point
+   * @param spawn the index of the start point it came back at, or -1 when it came back on the
+   *     checkpoint pad it last landed on (FX_R07.03.08)
+   * @param x x of where it came back
+   * @param y y of where it came back
    */
   record Respawned(long tick, int slot, int spawn, double x, double y) implements SimEvent {}
 

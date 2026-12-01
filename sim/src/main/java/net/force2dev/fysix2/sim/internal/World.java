@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
@@ -66,8 +67,10 @@ public final class World implements Simulation {
   /** What is left of a speed after a step of the level's drag (FX_R04.16). */
   private final double keep;
 
-  /** The level's walls, and the walls round the field when its edge is a wall (FX_R07.05). */
+  /** The level's walls, its pads, and the walls round the field when its edge is a wall. */
   private final List<WallDef> allWalls;
+
+  private final Pads pads;
 
   private final WorldView view = new View();
   private final List<SimEvent> happened = new ArrayList<>();
@@ -117,7 +120,8 @@ public final class World implements Simulation {
     this.tuning = new Tuning(tuningSet);
     this.bodies = new Bodies(level.bodies());
     this.pull = new Gravity(bodies, new GravityPoints(level.gravityPoints()), rules);
-    this.allWalls = Edges.walls(level);
+    this.pads = new Pads(level.pads());
+    this.allWalls = Edges.walls(level, pads.walls());
     this.walls = new Walls(allWalls, level.width(), level.height());
     this.mover = new Mover(walls, bodies, tuning);
     this.ships = new Ships(level.spawns(), players, pilots);
@@ -132,7 +136,7 @@ public final class World implements Simulation {
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
-    this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
+    this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning, pads);
     this.duel = new Duel(ships, rules);
     this.abilities =
         new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
@@ -233,6 +237,7 @@ public final class World implements Simulation {
       abilities.afterStep(i);
     }
     collisions.resolve(now, happened);
+    servePads();
     jets.push();
     dragAndSoftEdge();
     looseCollisions.rememberStart();
@@ -250,6 +255,43 @@ public final class World implements Simulation {
     tick++;
     bodies.update(tick);
     duel.check(now, tick, happened);
+  }
+
+  /**
+   * Tells whether the latest move touched a wall that kills: any wall but a pad's slab, which is
+   * there to land on (FX_R07.03.08).
+   */
+  private boolean touchedDeadlyWall() {
+    int first = level.walls().size();
+    int index = mover.touchedWallIndex;
+    return mover.touchedWall && !(index >= first && index < first + pads.defs.length);
+  }
+
+  /**
+   * A ship of a class that stands landed on a pad that serves its team is filled up and mended a
+   * little each step, and a checkpoint pad becomes where it comes back (FX_R02.12, FX_R07.08).
+   */
+  private void servePads() {
+    for (int i = 0; i < ships.count; i++) {
+      if (ships.classes[i] == null || ships.destroyed[i] || ships.landedOn[i] != Ships.ON_WALL) {
+        continue;
+      }
+      int p = pads.under(ships.x[i], ships.y[i], ships.radius(i, tuning));
+      if (p < 0 || !pads.serves(p, ships.team[i])) {
+        continue;
+      }
+      if (pads.offers(p, PadDef.FUEL)) {
+        ships.fuel[i] =
+            StrictMath.min(ships.classes[i].fuel(), ships.fuel[i] + tuning.padFuelRate * DT);
+      }
+      if (pads.offers(p, PadDef.REPAIR)) {
+        ships.hull[i] =
+            StrictMath.min(ships.classes[i].hull(), ships.hull[i] + tuning.padRepairRate * DT);
+      }
+      if (pads.offers(p, PadDef.CHECKPOINT)) {
+        ships.checkpoint[i] = p;
+      }
+    }
   }
 
   /**
@@ -349,12 +391,12 @@ public final class World implements Simulation {
     ships.y[i] = mover.y;
     ships.vx[i] = mover.vx;
     ships.vy[i] = mover.vy;
-    if (rules.deadlyWalls && mover.touchedWall) {
+    if (rules.deadlyWalls && touchedDeadlyWall()) {
       combat.destroy(i, -1, SimEvent.DamageCause.WALL, now, happened);
     }
     // Nothing lands on a deadly wall, not even a ship protected after coming back: it would sit
     // there for good (docs/adr/0035).
-    if (!ships.destroyed[i] && !(rules.deadlyWalls && mover.touchedWall)) {
+    if (!ships.destroyed[i] && !(rules.deadlyWalls && touchedDeadlyWall())) {
       landing.landIfTouchingDownSoftly(i, mover, now, happened);
     }
     if (mover.crushedBy != Mover.NONE && !ships.crushed[i]) {

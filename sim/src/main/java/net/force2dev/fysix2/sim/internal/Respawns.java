@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.sim.internal;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -17,8 +18,16 @@ final class Respawns {
   private final Bodies bodies;
   private final FreeBodies free;
   private final Tuning tuning;
+  private final Pads pads;
 
-  Respawns(Ships ships, List<SpawnDef> spawns, Bodies bodies, FreeBodies free, Tuning tuning) {
+  Respawns(
+      Ships ships,
+      List<SpawnDef> spawns,
+      Bodies bodies,
+      FreeBodies free,
+      Tuning tuning,
+      Pads pads) {
+    this.pads = pads;
     this.ships = ships;
     this.spawns = spawns;
     this.bodies = bodies;
@@ -41,6 +50,17 @@ final class Respawns {
 
   private void comeBack(int i, long now, List<SimEvent> out) {
     double radius = ships.radius(i, tuning);
+    if (ships.checkpoint[i] >= 0) {
+      // On the checkpoint pad it landed on last, nose up, just above its top (FX_R07.03.08).
+      PadDef pad = pads.defs[ships.checkpoint[i]];
+      SpawnDef top = new SpawnDef(pad.x(), pad.y() + radius + 0.5, 90);
+      if (taken(i, top, radius)) {
+        pushAside(i, top, radius);
+      }
+      place(i, top);
+      out.add(new SimEvent.Respawned(now, i, -1, top.x(), top.y()));
+      return;
+    }
     int chosen = -1;
     for (int k = 0; k < spawns.size() && chosen < 0; k++) {
       int candidate = (i + k) % spawns.size();
@@ -53,6 +73,14 @@ final class Respawns {
       pushAside(i, spawns.get(chosen), radius);
     }
     SpawnDef spawn = spawns.get(chosen);
+    place(i, spawn);
+    out.add(new SimEvent.Respawned(now, i, chosen, spawn.x(), spawn.y()));
+  }
+
+  /**
+   * Puts a ship back in play at a place, at rest, with everything full and a while of protection.
+   */
+  private void place(int i, SpawnDef spawn) {
     ships.x[i] = spawn.x();
     ships.y[i] = spawn.y();
     ships.vx[i] = 0;
@@ -66,7 +94,6 @@ final class Respawns {
     ships.refill(i);
     ships.invulnerable[i] =
         (int) StrictMath.round(tuning.invulnerableTime * SimConstants.TICKS_PER_SECOND);
-    out.add(new SimEvent.Respawned(now, i, chosen, spawn.x(), spawn.y()));
   }
 
   /** Tells whether another ship, a loose object or a body is on a start point. */

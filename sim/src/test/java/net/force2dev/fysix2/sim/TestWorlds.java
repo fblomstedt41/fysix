@@ -10,6 +10,7 @@ import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -64,6 +65,8 @@ public final class TestWorlds {
     values.put("fuel.engineRate", 1.0);
     values.put("fuel.scarceShare", 0.3);
     values.put("edge.softPush", 2.0);
+    values.put("pad.fuelRate", 25.0);
+    values.put("pad.repairRate", 20.0);
     values.put("wave.frontSpeed", 800.0);
     values.put("wave.frontWidth", 60.0);
     values.put("wave.smallRadius", 300.0);
@@ -103,6 +106,7 @@ public final class TestWorlds {
 
     private String edge = LevelDef.EDGE_WALL;
     private final List<GravityPointDef> points = new ArrayList<>();
+    private final List<PadDef> pads = new ArrayList<>();
     private double drag;
 
     Builder(double width, double height) {
@@ -221,6 +225,12 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a pad of a team, or of every team with -1, offering services. */
+    public Builder pad(String id, double x, double y, double width, int team, String... services) {
+      pads.add(new PadDef(id, x, y, width, team, List.of(services)));
+      return this;
+    }
+
     /** Sets the level's fuel: unlimited, plenty or scarce. */
     public Builder fuel(String setting) {
       fuel = setting;
@@ -262,7 +272,7 @@ public final class TestWorlds {
           LevelDef.DEFAULT_MIN_VIEW,
           LevelDef.DEFAULT_MAX_VIEW,
           points,
-          List.of(),
+          pads,
           List.of(),
           List.of());
     }

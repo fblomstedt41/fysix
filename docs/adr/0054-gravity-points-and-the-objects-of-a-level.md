@@ -21,3 +21,13 @@ Chapter 7 lists the objects a level can hold. W5 brings four of them: the gravit
 
 - No reference sum changes: no shipped level has a gravity point.
 - The editor (W5) will place gravity points like any object; the flight lab cannot yet show one.
+
+## Addendum, 2026-12-01: pads
+
+- **A pad is a slab of wall** 20 e thick under its top, named as the pad, which ships hit and land on as on any wall. It is never deadly, even where the rules make walls deadly.
+- **A ship of a class that stands landed on a pad** that serves its team (or every team, with team −1, FX_R07.08) gets, each step:
+  - fuel at `pad.fuelRate` (25 per second) up to its class's full tank;
+  - hull at `pad.repairRate` (20 per second) up to its class's hull;
+  - on a checkpoint pad, that pad as where it comes back. It comes back just above the pad's top, nose up, and the `Respawned` event gives start point −1.
+- **Changing equipment** (the fourth service) waits for the equipment ships carry; the checks refuse it until then. FX_R07.03.08 and FX_R02.12 stay in progress until it comes.
+- Tuning format 5 adds `pad.fuelRate` and `pad.repairRate`.

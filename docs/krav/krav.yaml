@@ -143,7 +143,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R02.13
     text: "Paus ska stoppa all speltid. Alla tidräknare i spelet ska gå på simuleringens tid, inte datorns klocka."
     prio: Ska
@@ -761,7 +761,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R07.03.09
     text: "Föremålet zon ska finnas: område med egna regler. Egenskaper: gravitation, motstånd, ström, skada, eldförbud, utlösare."
     prio: Ska
@@ -851,7 +851,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R07.09
     text: "Startpunkter ska kontrolleras när banan laddas: en startpunkt inne i en vägg eller kropp, eller där dragningen överstiger Fighterns acceleration, ska ge ett fel och inte en ospelbar bana."
     prio: Ska

@@ -5,15 +5,17 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * Tuning format 4 to 5. Version 5 holds the values that wave W5 adds: the fuel the engine burns,
- * the share of a tank on a level with scarce fuel, and the push back beyond a soft edge. A version
- * 4 file gets them with the values the game ships with. Version 5 grows while wave W5 is built and
- * is fixed at its gate.
+ * the share of a tank on a level with scarce fuel, the push back beyond a soft edge, and what a pad
+ * gives a landed ship. A version 4 file gets them with the values the game ships with. Version 5
+ * grows while wave W5 is built and is fixed at its gate.
  */
 public final class TuningV4ToV5 implements Migration {
 
-  private static final String[] NAMES = {"fuel.engineRate", "fuel.scarceShare", "edge.softPush"};
+  private static final String[] NAMES = {
+    "fuel.engineRate", "fuel.scarceShare", "edge.softPush", "pad.fuelRate", "pad.repairRate"
+  };
 
-  private static final double[] VALUES = {1, 0.3, 2};
+  private static final double[] VALUES = {1, 0.3, 2, 25, 20};
 
   /** Creates the migration. */
   public TuningV4ToV5() {}

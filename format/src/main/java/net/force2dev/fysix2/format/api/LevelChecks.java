@@ -108,9 +108,25 @@ public final class LevelChecks {
           source,
           where + "range: must be beyond the core and not exceed " + (long) MAX_RANGE);
     }
-    // Pads, zones and gates are part of version 5, and are built during wave W5 one after the
-    // other; until each has its effect in the game, a level may not use it.
-    require(level.pads().isEmpty(), source, "pads: not yet part of the game");
+    // Zones and gates are part of version 5, and are built during wave W5 one after the other;
+    // until each has its effect in the game, a level may not use it.
+    for (PadDef pad : level.pads()) {
+      unique(ids, pad.id(), "pads", source);
+      String where = "pads[" + pad.id() + "].";
+      require(pad.width() > 0, source, where + "width: must be positive");
+      require(pad.team() >= -1, source, where + "team: a team, or -1 for every team");
+      for (String service : pad.services()) {
+        require(
+            PadDef.SERVICES.contains(service),
+            source,
+            where + "services: '" + service + "' is not one of " + PadDef.SERVICES);
+        // Changing equipment comes with the equipment ships carry, later in wave W5.
+        require(
+            !PadDef.EQUIPMENT.equals(service),
+            source,
+            where + "services: 'equipment' is not yet part of the game");
+      }
+    }
     require(level.zones().isEmpty(), source, "zones: not yet part of the game");
     require(level.gates().isEmpty(), source, "gates: not yet part of the game");
     List<String> bodyIds = new ArrayList<>();
