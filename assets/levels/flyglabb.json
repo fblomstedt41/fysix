@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 4,
+  "formatVersion" : 5,
   "name" : "Flyglabbet",
   "width" : 10000.0,
   "height" : 8000.0,
@@ -28,5 +28,14 @@
     { "x" : 2500, "y" : 4306, "headingDegrees" : 90 }
   ],
   "uniformGravity" : { "x" : 0, "y" : 0 },
-  "deadlyWalls" : false
+  "deadlyWalls" : false,
+  "description" : "Flyglabbet: en landbar planet, en jätte med en måne i bana, en klippa och en gång att flyga igenom.",
+  "builder" : "Fysix",
+  "edge" : "wall",
+  "drag" : 0,
+  "fuel" : "plenty",
+  "modes" : [ "duel" ],
+  "gravityRole" : "resource",
+  "minView" : 160,
+  "maxView" : 2400
 }

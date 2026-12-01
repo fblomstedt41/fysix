@@ -1,0 +1,33 @@
+# 0052 A level says how its world behaves
+
+**Status:** in force. 2026-12-01. Wave W5. Changes `LevelDef` in `format.api` and the level format, from version 4 to 5, and the tuning format, from version 4 to 5. Written in English at the customer's request.
+
+## Context
+
+FX_R07.01 asks that a level states its size, its edge, global gravity, global drag, its fuel, the modes it allows and what gravity is for. FX_R07.05 asks for three kinds of edge, FX_R04.16 for drag per level (and per zone), FX_R03.09 for unlimited, plenty or scarce fuel, FX_R03.15 for an engine that burns fuel, and FX_R08.07 for a closest and a farthest view per level. A level of format 4 had only its size and a uniform pull. Its edge did nothing, and the shipped levels drew their own frames. The engine burnt no fuel; only the afterburner did.
+
+## Decisions
+
+- **Level format 5** adds `description`, `builder`, `edge`, `drag`, `fuel`, `modes`, `gravityRole`, `minView` and `maxView`. The checks name a wrong one: edge, fuel and role from fixed lists; drag from 0 up to below 1; at least one mode from the modes the game knows (`duel`, `race`); a closest view above 0 and no farther than the farthest. `LevelDef` keeps a constructor with the fields of format 4.
+- **The migration from version 4** gives the following, and a file of version 4 that already has one of these fields is refused. The sample in version 4 is `format/src/test/resources/levels/v4/minimal.json`:
+  - no description or builder, a wall at the edge, no drag and a full tank;
+  - the duel, no stated role for gravity;
+  - the camera's limits as they were (160 and 2,400 e).
+- **The edge (`Edges`, `World`):**
+  - `wall`: four walls 200 e thick just outside the field. They are walls like any other, seen and hit as such, named `kant-nere`, `kant-uppe`, `kant-vänster` and `kant-höger`. A level's own walls may not use the prefix `kant-`.
+  - `wrap`: what leaves the field on one side comes in on the other: ships, loose objects and shots. Gravity and contact do not reach across the seam.
+  - `soft`: beyond the edge, a pull back grows with the distance, `edge.softPush` (2 e/s² per e), on ships and loose objects. The warning to the player is the client's and comes with the next change.
+- **Drag** takes the share `1 − e^(−drag·dt)` of the speed of every ship in flight, loose object and shot each step. With no drag and no soft edge the pass does nothing at all, so a velocity of −0 stays −0 and old state sums hold.
+- **Fuel:**
+  - The engine burns `fuel.engineRate` (1 per second at full gas, and the same for the brake) when the rule set uses fuel and the level's fuel is not `unlimited`. So does the afterburner, as before.
+  - A dry engine gives no push and no exhaust.
+  - `scarce` fills the tank to `fuel.scarceShare` (0.3) of the class's tank, at the start and when the ship comes back.
+  - Tests build their levels with unlimited fuel unless they test fuel, so that the engine's force over the mass stays what they expect.
+- **Tuning format 5** adds `fuel.engineRate`, `fuel.scarceShare` and `edge.softPush`; a file of version 4 gets them with the shipped values. Version 5 grows while W5 is built and is fixed at its gate.
+- **The shipped levels** are of version 5. Each duel level states what gravity is for (sling for the twins and the moon ring, an obstacle in the cave) and has a short description. All keep a wall at the edge, no drag and a full tank.
+
+## Consequences
+
+- **Reference sums change:** the simulation's (`DeterminismTest`, `0xa018737b97a8704e`) because the sum covers every tuning value, and the duel's (`MatchDeterminismTest`, `0xe3dee8b26db49c13`) because the engine now burns fuel as well. The flight lab's version 1 recording sample ends in a new state for the same reason, and its end line is recorded anew.
+- **A ship can run dry in a duel:** 100 seconds of full gas empties the fighter's tank. Pads to refuel on come with the next changes of W5. Until then a long duel can leave a ship without an engine.
+- **Not yet in the client:** the warning beyond a soft edge, the camera's limits per level, a seam for a wrapping edge, and offering only the modes a level allows. Until they come, FX_R07.01, FX_R07.05 and FX_R08.07 are in progress.

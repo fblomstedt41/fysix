@@ -1,5 +1,5 @@
 {
-  "formatVersion": 4,
+  "formatVersion": 5,
   "name": "Grottan",
   "width": 7000,
   "height": 4500,
@@ -243,5 +243,16 @@
     "x": 0,
     "y": -40
   },
-  "deadlyWalls": false
+  "deadlyWalls": false,
+  "description": "En grotta där allt faller nedåt. Gravitationen är ett hinder: den som stannar faller.",
+  "builder": "Fysix",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "obstacle",
+  "minView": 160,
+  "maxView": 2400
 }

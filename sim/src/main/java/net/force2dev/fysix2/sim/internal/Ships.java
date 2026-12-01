@@ -49,6 +49,9 @@ final class Ships {
   /** The fuel in each ship's tank. */
   final double[] fuel;
 
+  /** The share of a full tank a ship starts and comes back with: less on a scarce level. */
+  private double tankShare = 1;
+
   /** Each slot's team. */
   final int[] team;
 
@@ -202,12 +205,25 @@ final class Ships {
     return !destroyed[i] || lives[i] > 0;
   }
 
+  /**
+   * Fills every tank to a share of its class's full tank, as a level with scarce fuel does
+   * (FX_R03.09); the ships come back with the same share.
+   */
+  void fillTanks(double share) {
+    tankShare = share;
+    for (int i = 0; i < count; i++) {
+      if (classes[i] != null) {
+        fuel[i] = classes[i].fuel() * share;
+      }
+    }
+  }
+
   /** Gives a ship of a class everything it had when it was new. */
   void refill(int i) {
     hull[i] = classes[i].hull();
     shield[i] = classes[i].shield();
     energy[i] = classes[i].energy();
-    fuel[i] = classes[i].fuel();
+    fuel[i] = classes[i].fuel() * tankShare;
     sinceHurt[i] = 0;
     cooldown[i] = 0;
     secondCooldown[i] = 0;

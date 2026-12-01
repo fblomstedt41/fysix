@@ -87,10 +87,10 @@ class DeterminismTest {
    * and the soft speed cap came (docs/adr/0016), and when the number of loose objects became part
    * of the sum with the sandbox (docs/adr/0018). Recorded again in wave W3, when the tuning values
    * gained the values for weapons, damage, respawn and the afterburner, and the sum covers every
-   * tuning value (docs/adr/0023). Recorded again at the W4 gate, when the least mass a wave pushes
-   * a shot as was raised from 5 to 50 (docs/adr/0055).
+   * tuning value (docs/adr/0023). Recorded again in wave W5, when the tuning values gained the
+   * engine's fuel, the scarce tank and the soft edge (docs/adr/0052).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x5d4122d24dc3bbaaL;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xa018737b97a8704eL;
 
   @Test
   @Krav("FX_R04.03")

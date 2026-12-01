@@ -371,7 +371,18 @@ class CameraAndSceneTest {
             List.of(),
             List.of(new SpawnDef(50_000, 50_000, 0)),
             new Point(0, 0),
-            false);
+            false,
+            "",
+            "",
+            // Without walls round the field: they stay where the field is and do not move with the
+            // test.
+            net.force2dev.fysix2.format.api.LevelDef.EDGE_SOFT,
+            0,
+            net.force2dev.fysix2.format.api.LevelDef.FUEL_PLENTY,
+            java.util.List.of("duel"),
+            "none",
+            net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MIN_VIEW,
+            net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MAX_VIEW);
     Simulation sim = Simulations.create(level, ClientFixtures.tuning(), 1);
     CameraState camera = new CameraState(99_000, 50_000, 8);
     DrawList scene =

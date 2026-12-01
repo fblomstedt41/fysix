@@ -55,7 +55,7 @@ class ControlsAndPanelTest {
   @Krav("FX_R16.11")
   void thePanelListsEveryTuningValueAndChangesTheSelectedOne() {
     TuningPanel panel = new TuningPanel(ClientFixtures.tuning());
-    assertEquals(77, panel.size());
+    assertEquals(ClientFixtures.tuning().values().size(), panel.size());
     assertEquals("ship.radius", panel.name(0));
     panel.down();
     assertEquals("ship.thrustAccel", panel.name(panel.selected()));
@@ -64,7 +64,7 @@ class ControlsAndPanelTest {
     assertEquals(new TuningPanel.Change("ship.thrustAccel", 200.0), panel.adjust(-1));
     panel.up();
     panel.up();
-    assertEquals(76, panel.selected(), "the selection wraps around");
+    assertEquals(panel.size() - 1, panel.selected(), "the selection wraps around");
     panel.down();
     assertEquals(0, panel.selected());
   }
@@ -117,9 +117,10 @@ class ControlsAndPanelTest {
     assertEquals("> ship.radius", names.get(1));
     assertEquals("   ship.thrustAccel", names.get(2));
     assertEquals("200.000", values.get(2));
-    // 77 values: 24 in the window and 53 below it.
-    assertEquals(77, tuningPanel.size());
-    assertEquals("   (53 till nedanför)", names.get(names.size() - 1));
+    // Every value: 24 in the window and the rest below it.
+    int below = tuningPanel.size() - LabHud.PANEL_ROWS;
+    assertEquals(ClientFixtures.tuning().values().size(), tuningPanel.size());
+    assertEquals("   (" + below + " till nedanför)", names.get(names.size() - 1));
     // Moving the selection down scrolls the window so that the selected row stays in it.
     int last = tuningPanel.size() - 1;
     for (int i = 0; i < last; i++) {
@@ -131,7 +132,7 @@ class ControlsAndPanelTest {
         "> " + tuningPanel.name(last),
         names.get(LabHud.PANEL_ROWS),
         "the window ends at the last row");
-    assertEquals("   (53 till ovanför)", names.get(0));
+    assertEquals("   (" + below + " till ovanför)", names.get(0));
     assertEquals("", names.get(names.size() - 1));
     int marked = 0;
     for (String line : names) {

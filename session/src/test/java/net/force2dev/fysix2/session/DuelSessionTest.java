@@ -211,14 +211,20 @@ class DuelSessionTest {
       match.step(events::add);
     }
     shooter.now = new PlayerInput(0f, 1f, PlayerInput.BUTTON_ABILITY, (float) Math.PI);
+    double tank = match.view().status(0).fuel();
+    double left = tank;
     while (stats.players().get(0).losses() == 0 && match.tick() < 120 * 120) {
       match.step(events::add);
+      // Also in the step it is destroyed in: its engine burnt fuel in that step too.
+      left = match.view().status(0).fuel();
     }
     a = stats.players().get(0);
     assertEquals(1, a.losses(), "it hit the wall hard enough at last");
     assertEquals(1, a.ownCrashes());
     assertEquals(0, stats.players().get(1).kills(), "a crash is no one else's kill");
-    assertEquals(10.0, a.fuelUsed(), 1e-9, "one burst of the afterburner");
+    // One burst of the afterburner, and the engine at full gas all the way to the wall.
+    assertEquals(tank - left, a.fuelUsed(), 1e-9, "all the fuel that left the tank");
+    assertTrue(a.fuelUsed() > 10, "more than the burst: " + a.fuelUsed());
     assertTrue(a.topSpeed() >= 400, "top speed " + a.topSpeed());
     assertTrue(a.flightSeconds() > 2, "flight " + a.flightSeconds());
     assertEquals(0, a.slings());
@@ -351,16 +357,20 @@ class DuelSessionTest {
     }
     flier.now = new PlayerInput(0f, 1f, PlayerInput.BUTTON_ABILITY, aim);
     double fastest = 0;
+    double tank = match.view().status(0).fuel();
+    double left = tank;
     while (stats.players().get(0).losses() == 0 && match.tick() < 120 * 120) {
       match.step(e -> {});
       if (!match.view().status(0).destroyed()) {
         fastest = Math.max(fastest, match.view().ship(0).speed());
       }
+      left = match.view().status(0).fuel();
     }
     PlayerStats a = stats.players().get(0);
     assertEquals(1, a.losses(), "it hit the wall");
     assertEquals(fastest, a.topSpeed(), 1e-9, "the speed, not one of its parts");
-    assertEquals(10.0, a.fuelUsed(), 1e-9, "one burst of the afterburner");
+    double first = tank - left;
+    assertEquals(first, a.fuelUsed(), 1e-9, "all the fuel that left the tank");
     // The ship comes back with a full tank; that is no fuel given back.
     flier.now = PlayerInput.NONE;
     while (match.view().status(0).destroyed() && match.tick() < 120 * 240) {
@@ -368,14 +378,17 @@ class DuelSessionTest {
     }
     match.step(e -> {});
     assertEquals(100.0, match.view().status(0).fuel(), 1e-9, "a new ship, a full tank");
-    assertEquals(10.0, stats.players().get(0).fuelUsed(), 1e-9, "still one burst");
+    assertEquals(first, stats.players().get(0).fuelUsed(), 1e-9, "still what the first ship burnt");
     // A burst from the new ship's full tank counts too.
     flier.now = new PlayerInput(0f, 1f, PlayerInput.BUTTON_ABILITY, aim);
     // A burst burns for half a second: 60 steps.
     for (int t = 0; t < 70; t++) {
       match.step(e -> {});
     }
-    assertEquals(20.0, stats.players().get(0).fuelUsed(), 1e-9, "a second burst");
+    double second = 100.0 - match.view().status(0).fuel();
+    assertTrue(second > 10, "a burst and the engine: " + second);
+    assertEquals(
+        first + second, stats.players().get(0).fuelUsed(), 1e-9, "the new ship's fuel counts too");
   }
 
   @Test

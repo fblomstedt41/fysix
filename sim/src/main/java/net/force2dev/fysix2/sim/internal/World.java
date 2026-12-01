@@ -62,6 +62,13 @@ public final class World implements Simulation {
 
   private final double[] gravity = new double[2];
   private final double[] velocity = new double[2];
+
+  /** What is left of a speed after a step of the level's drag (FX_R04.16). */
+  private final double keep;
+
+  /** The level's walls, and the walls round the field when its edge is a wall (FX_R07.05). */
+  private final List<WallDef> allWalls;
+
   private final WorldView view = new View();
   private final List<SimEvent> happened = new ArrayList<>();
   private boolean busy;
@@ -110,11 +117,12 @@ public final class World implements Simulation {
     this.tuning = new Tuning(tuningSet);
     this.bodies = new Bodies(level.bodies());
     this.pull = new Gravity(bodies, rules);
-    this.walls = new Walls(level.walls(), level.width(), level.height());
+    this.allWalls = Edges.walls(level);
+    this.walls = new Walls(allWalls, level.width(), level.height());
     this.mover = new Mover(walls, bodies, tuning);
     this.ships = new Ships(level.spawns(), players, pilots);
     this.free = new FreeBodies(level.freeBodies(), players);
-    this.landing = new Landing(ships, bodies, walls, level.walls(), tuning);
+    this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, free);
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships);
@@ -126,7 +134,12 @@ public final class World implements Simulation {
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.duel = new Duel(ships, rules);
-    this.abilities = new Abilities(ships, rules, tuning);
+    this.abilities =
+        new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
+    if (LevelDef.FUEL_SCARCE.equals(level.fuel())) {
+      ships.fillTanks(tuning.fuelScarceShare);
+    }
+    this.keep = StrictMath.exp(-level.drag() * DT);
     bodies.update(0);
   }
 
@@ -221,6 +234,7 @@ public final class World implements Simulation {
     }
     collisions.resolve(now, happened);
     jets.push();
+    dragAndSoftEdge();
     looseCollisions.rememberStart();
     for (int i = 0; i < free.count; i++) {
       moveFreeBody(i, now);
@@ -230,9 +244,70 @@ public final class World implements Simulation {
     combat.fire(input.players(), now, happened);
     combat.recharge();
     waves.step(now, happened);
+    if (LevelDef.EDGE_WRAP.equals(level.edge())) {
+      wrap();
+    }
     tick++;
     bodies.update(tick);
     duel.check(now, tick, happened);
+  }
+
+  /**
+   * The level's drag slows everything in flight a little each step (FX_R04.16), and beyond a soft
+   * edge a pull grows with the distance and brings ships and loose objects back (FX_R07.05). The
+   * ships have moved this step already and feel it in the next; the loose objects and the shots
+   * move after it.
+   */
+  private void dragAndSoftEdge() {
+    boolean soft = LevelDef.EDGE_SOFT.equals(level.edge());
+    if (keep == 1 && !soft) {
+      // Nothing to do; and a velocity of -0 stays -0, as the state sum has always had it.
+      return;
+    }
+    for (int i = 0; i < ships.count; i++) {
+      if (ships.destroyed[i] || ships.landed(i)) {
+        continue;
+      }
+      ships.vx[i] = ships.vx[i] * keep + (soft ? back(ships.x[i], level.width()) : 0);
+      ships.vy[i] = ships.vy[i] * keep + (soft ? back(ships.y[i], level.height()) : 0);
+    }
+    for (int f = 0; f < free.count; f++) {
+      free.vx[f] = free.vx[f] * keep + (soft ? back(free.x[f], level.width()) : 0);
+      free.vy[f] = free.vy[f] * keep + (soft ? back(free.y[f], level.height()) : 0);
+    }
+    if (keep != 1) {
+      for (int s = 0; s < shots.count; s++) {
+        shots.vx[s] *= keep;
+        shots.vy[s] *= keep;
+      }
+    }
+  }
+
+  /** The change of speed in a step that a soft edge gives at a place along one axis. */
+  private double back(double at, double size) {
+    double beyond = at < 0 ? at : (at > size ? at - size : 0);
+    return -beyond * tuning.edgeSoftPush * DT;
+  }
+
+  /** What leaves the field on one side comes in on the other (FX_R07.05). */
+  private void wrap() {
+    for (int i = 0; i < ships.count; i++) {
+      ships.x[i] = around(ships.x[i], level.width());
+      ships.y[i] = around(ships.y[i], level.height());
+    }
+    for (int f = 0; f < free.count; f++) {
+      free.x[f] = around(free.x[f], level.width());
+      free.y[f] = around(free.y[f], level.height());
+    }
+    for (int s = 0; s < shots.count; s++) {
+      shots.x[s] = around(shots.x[s], level.width());
+      shots.y[s] = around(shots.y[s], level.height());
+    }
+  }
+
+  private static double around(double at, double size) {
+    double inside = at - StrictMath.floor(at / size) * size;
+    return inside >= size ? 0 : inside;
   }
 
   private void moveShip(int i, long now) {
@@ -334,7 +409,7 @@ public final class World implements Simulation {
         moverKind,
         moverIndex,
         body ? SimEvent.Surface.BODY : SimEvent.Surface.WALL,
-        body ? bodies.defs[surfaceIndex].id() : level.walls().get(surfaceIndex).id(),
+        body ? bodies.defs[surfaceIndex].id() : allWalls.get(surfaceIndex).id(),
         x,
         y,
         speed);
@@ -474,7 +549,7 @@ public final class World implements Simulation {
 
     @Override
     public List<WallDef> walls() {
-      return level.walls();
+      return allWalls;
     }
 
     @Override

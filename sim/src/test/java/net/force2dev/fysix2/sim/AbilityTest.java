@@ -25,7 +25,16 @@ class AbilityTest {
   private static final PlayerInput IDLE = PlayerInput.NONE;
 
   private static Simulation ship(Ability ability, RuleSet rules) {
-    LevelDef level = TestWorlds.level(100_000, 100_000).spawn(10_000, 50_000, 0).build();
+    return ship(ability, rules, LevelDef.FUEL_UNLIMITED);
+  }
+
+  /** A ship on a level whose fuel is burnt when the rules say so, as a shipped level's is. */
+  private static Simulation fuelled(Ability ability, RuleSet rules) {
+    return ship(ability, rules, LevelDef.FUEL_PLENTY);
+  }
+
+  private static Simulation ship(Ability ability, RuleSet rules, String fuel) {
+    LevelDef level = TestWorlds.level(100_000, 100_000).spawn(10_000, 50_000, 0).fuel(fuel).build();
     return Simulations.create(
         new MatchSetup(
             level,
@@ -62,7 +71,7 @@ class AbilityTest {
   @Test
   @Krav("FX_R06.04.09")
   void theAfterburnerGivesHalfASecondAtTwiceTheEngineAndDrawsFuel() {
-    Simulation sim = ship(Ability.AFTERBURNER, TestWorlds.modern());
+    Simulation sim = fuelled(Ability.AFTERBURNER, TestWorlds.modern());
     // One press, held for a second: the burst burns half a second, whatever the button does.
     TestWorlds.runAll(sim, 1, List.of(PRESS));
     assertTrue(sim.view().status(0).afterburner());
@@ -84,7 +93,7 @@ class AbilityTest {
   @Test
   @Krav({"FX_R06.04.09", "FX_R09.10"})
   void withoutFuelTheAfterburnerDoesNotLightAndWithoutTheFuelRuleItTakesNone() {
-    Simulation sim = ship(Ability.AFTERBURNER, TestWorlds.modern());
+    Simulation sim = fuelled(Ability.AFTERBURNER, TestWorlds.modern());
     // Ten bursts empty the tank of 100.
     for (int burst = 0; burst < 10; burst++) {
       TestWorlds.runAll(sim, 60, List.of(PRESS));
@@ -95,7 +104,7 @@ class AbilityTest {
     TestWorlds.runAll(sim, 60, List.of(PRESS));
     assertFalse(sim.view().status(0).afterburner());
     assertEquals(before, sim.view().ship(0).speed(), 1e-9);
-    Simulation free = ship(Ability.AFTERBURNER, withoutFuel());
+    Simulation free = fuelled(Ability.AFTERBURNER, withoutFuel());
     TestWorlds.runAll(free, 60, List.of(PRESS));
     assertEquals(100.0, free.view().status(0).fuel());
     // A ship without the afterburner does nothing with the button.

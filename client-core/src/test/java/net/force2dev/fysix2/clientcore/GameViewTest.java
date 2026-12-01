@@ -879,7 +879,18 @@ class GameViewTest {
                   new net.force2dev.fysix2.format.api.SpawnDef(offset + 9000.123, 10_000.456, 0),
                   new net.force2dev.fysix2.format.api.SpawnDef(offset + 9400.789, 10_000.456, 180)),
               new net.force2dev.fysix2.format.api.Point(0, 0),
-              false);
+              false,
+              "",
+              "",
+              // Without walls round the field: they stay where the field is and do not move with
+              // the test.
+              net.force2dev.fysix2.format.api.LevelDef.EDGE_SOFT,
+              0,
+              net.force2dev.fysix2.format.api.LevelDef.FUEL_PLENTY,
+              java.util.List.of("duel"),
+              "none",
+              net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MIN_VIEW,
+              net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MAX_VIEW);
       Duel duel = new Duel(level, "modern", 2, split(false));
       duel.controls.set(0, new PlayerInput(0.3f, 1f, PlayerInput.BUTTON_FIRE, Float.NaN));
       duel.frames(20);

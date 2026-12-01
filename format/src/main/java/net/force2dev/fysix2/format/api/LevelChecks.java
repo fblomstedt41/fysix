@@ -19,6 +19,12 @@ public final class LevelChecks {
   /** The simulation names the objects it makes itself with this prefix. */
   private static final String RESERVED_PREFIX = "nr-";
 
+  /**
+   * The walls the game puts round a field whose edge is a wall are named with this prefix, which a
+   * level's own walls may not use (FX_R07.05).
+   */
+  public static final String EDGE_WALL_PREFIX = "kant-";
+
   private LevelChecks() {}
 
   /**
@@ -40,9 +46,42 @@ public final class LevelChecks {
             && StrictMath.hypot(pull.x(), pull.y()) <= MAX_UNIFORM_GRAVITY,
         source,
         "uniformGravity: must not exceed " + (long) MAX_UNIFORM_GRAVITY + " e/s²");
+    require(
+        LevelDef.EDGES.contains(level.edge()), source, "edge: must be one of " + LevelDef.EDGES);
+    require(
+        LevelDef.FUELS.contains(level.fuel()), source, "fuel: must be one of " + LevelDef.FUELS);
+    require(
+        LevelDef.ROLES.contains(level.gravityRole()),
+        source,
+        "gravityRole: must be one of " + LevelDef.ROLES);
+    require(
+        Double.isFinite(level.drag()) && level.drag() >= 0 && level.drag() < 1,
+        source,
+        "drag: must be at least 0 and below 1 per second");
+    require(!level.modes().isEmpty(), source, "modes: at least one");
+    for (String mode : level.modes()) {
+      require(
+          LevelDef.MODES.contains(mode),
+          source,
+          "modes: '" + mode + "' is not one of " + LevelDef.MODES);
+    }
+    require(
+        level.minView() > 0 && level.minView() <= level.maxView(),
+        source,
+        "minView, maxView: the closest view must be positive and no farther than the farthest");
+    require(level.description() != null, source, "description: must be given");
+    require(level.builder() != null, source, "builder: must be given");
     List<String> ids = new ArrayList<>();
     for (WallDef wall : level.walls()) {
       unique(ids, wall.id(), "walls", source);
+      require(
+          !wall.id().startsWith(EDGE_WALL_PREFIX),
+          source,
+          "walls["
+              + wall.id()
+              + "].id: names beginning with '"
+              + EDGE_WALL_PREFIX
+              + "' are kept for the walls round the field");
       if (wall.points().size() < 3) {
         throw new FormatException(source, "walls[" + wall.id() + "].points: at least three");
       }

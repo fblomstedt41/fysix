@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 4,
+  "formatVersion" : 5,
   "values" : {
     "ship.radius" : 6,
     "ship.thrustAccel" : 200,
@@ -29,6 +29,9 @@
     "afterburner.factor" : 2,
     "afterburner.time" : 0.5,
     "afterburner.fuelRate" : 20,
+    "fuel.engineRate" : 1,
+    "fuel.scarceShare" : 0.3,
+    "edge.softPush" : 2,
     "wave.frontSpeed" : 800,
     "wave.frontWidth" : 60,
     "wave.smallRadius" : 300,

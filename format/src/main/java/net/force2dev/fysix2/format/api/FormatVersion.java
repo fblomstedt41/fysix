@@ -16,13 +16,13 @@ public final class FormatVersion {
    * (docs/adr/0019), version 3 a pull in a fixed direction and deadly walls (docs/adr/0021). Raise
    * together with a migration and a file in the old version among the tests.
    */
-  public static final int LEVEL = 4;
+  public static final int LEVEL = 5;
 
   /**
    * The tuning format this build writes. Version 2 holds the values added in wave W2
    * (docs/adr/0020), version 3 those of wave W3 (docs/adr/0023).
    */
-  public static final int TUNING = 4;
+  public static final int TUNING = 5;
 
   /** The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021). */
   public static final int SHIP = 2;

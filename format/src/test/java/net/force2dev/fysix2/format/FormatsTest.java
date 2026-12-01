@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
@@ -34,6 +35,11 @@ class FormatsTest {
 
   /** The example level in the current version of the format. */
   private static String minimal() throws IOException {
+    return fixture("/levels/v5/minimal.json");
+  }
+
+  /** The same level as it was written in version 4, before it said how its world behaves. */
+  private static String minimalV4() throws IOException {
     return fixture("/levels/v4/minimal.json");
   }
 
@@ -78,7 +84,16 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
-    assertEquals(4, level.formatVersion());
+    assertEquals(5, level.formatVersion());
+    assertEquals("En liten bana", level.description());
+    assertEquals("Provet", level.builder());
+    assertEquals(LevelDef.EDGE_SOFT, level.edge());
+    assertEquals(0.05, level.drag());
+    assertEquals(LevelDef.FUEL_SCARCE, level.fuel());
+    assertEquals(List.of("duel", "race"), level.modes());
+    assertEquals("sling", level.gravityRole());
+    assertEquals(200.0, level.minView());
+    assertEquals(3000.0, level.maxView());
     assertEquals("Minimal", level.name());
     assertEquals(new Point(0, -40), level.uniformGravity());
     assertTrue(level.deadlyWalls());
@@ -109,7 +124,7 @@ class FormatsTest {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeLevel(old, out);
     String written = out.toString(StandardCharsets.UTF_8);
-    assertTrue(written.contains("\"formatVersion\" : 4"), written);
+    assertTrue(written.contains("\"formatVersion\" : 5"), written);
     assertTrue(written.contains("\"hull\""), written);
     assertTrue(written.contains("\"slingBonus\""), written);
     assertEquals(old, read(written));
@@ -118,13 +133,57 @@ class FormatsTest {
     assertRejected(minimalV1().replace("\"name\"", "\"colour\" : \"red\", \"name\""), "colour");
   }
 
+  @Test
+  @Krav({"FX_R07.01", "FX_R11.14"})
+  void aLevelOfVersionFourGetsAWallAtTheEdgeNoDragAFullTankAndTheDuel() throws IOException {
+    LevelDef old = read(minimalV4());
+    assertEquals(FormatVersion.LEVEL, old.formatVersion());
+    assertEquals(read(minimal()).walls(), old.walls(), "the walls as they were");
+    assertEquals(LevelDef.EDGE_WALL, old.edge());
+    assertEquals(0.0, old.drag());
+    assertEquals(LevelDef.FUEL_PLENTY, old.fuel());
+    assertEquals(List.of("duel"), old.modes());
+    assertEquals("none", old.gravityRole());
+    assertEquals("", old.description());
+    assertEquals(LevelDef.DEFAULT_MIN_VIEW, old.minView());
+    assertEquals(LevelDef.DEFAULT_MAX_VIEW, old.maxView());
+    // A version 4 file that already has a field of version 5 is wrong.
+    assertRejected(minimalV4().replace("\"name\"", "\"edge\" : \"wall\", \"name\""), "edge");
+  }
+
+  @Test
+  @Krav({"FX_R07.01", "FX_R19.05"})
+  void eachWorldSettingOfALevelIsCheckedAndAWrongOneIsNamed() throws IOException {
+    String json = minimal();
+    assertRejected(json.replace("\"edge\" : \"soft\"", "\"edge\" : \"rubber\""), "edge");
+    assertRejected(json.replace("\"fuel\" : \"scarce\"", "\"fuel\" : \"lots\""), "fuel");
+    assertRejected(json.replace("\"drag\" : 0.05", "\"drag\" : -1"), "drag");
+    assertRejected(json.replace("\"drag\" : 0.05", "\"drag\" : 1.5"), "drag");
+    assertRejected(json.replace("\"modes\" : [ \"duel\", \"race\" ]", "\"modes\" : [ ]"), "modes");
+    assertRejected(
+        json.replace("\"modes\" : [ \"duel\", \"race\" ]", "\"modes\" : [ \"golf\" ]"), "golf");
+    assertRejected(
+        json.replace("\"gravityRole\" : \"sling\"", "\"gravityRole\" : \"decor\""), "gravityRole");
+    assertRejected(json.replace("\"minView\" : 200", "\"minView\" : 4000"), "minView");
+    assertRejected(json.replace("\"minView\" : 200", "\"minView\" : 0"), "minView");
+  }
+
   /** The example level without the pull in one direction and with ordinary walls. */
   private static String ordinary(String level) {
     return level
         .replace(
             "\"uniformGravity\" : { \"x\" : 0, \"y\" : -40 }",
             "\"uniformGravity\" : { \"x\" : 0, \"y\" : 0 }")
-        .replace("\"deadlyWalls\" : true", "\"deadlyWalls\" : false");
+        .replace("\"deadlyWalls\" : true", "\"deadlyWalls\" : false")
+        .replace("\"description\" : \"En liten bana\"", "\"description\" : \"\"")
+        .replace("\"builder\" : \"Provet\"", "\"builder\" : \"\"")
+        .replace("\"edge\" : \"soft\"", "\"edge\" : \"wall\"")
+        .replace("\"drag\" : 0.05", "\"drag\" : 0")
+        .replace("\"fuel\" : \"scarce\"", "\"fuel\" : \"plenty\"")
+        .replace("\"modes\" : [ \"duel\", \"race\" ]", "\"modes\" : [ \"duel\" ]")
+        .replace("\"gravityRole\" : \"sling\"", "\"gravityRole\" : \"none\"")
+        .replace("\"minView\" : 200", "\"minView\" : 160")
+        .replace("\"maxView\" : 3000", "\"maxView\" : 2400");
   }
 
   @Test
@@ -195,12 +254,12 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aFileFromANewerGameIsRejectedWithBothVersions() throws IOException {
     assertRejected(
-        minimal().replace("\"formatVersion\" : 4", "\"formatVersion\" : 5"),
+        minimal().replace("\"formatVersion\" : 5", "\"formatVersion\" : 6"),
         "formatVersion",
-        "version 5",
-        "up to version 4");
-    assertRejected(minimal().replace("\"formatVersion\" : 4,", ""), "formatVersion");
-    assertRejected(minimal().replace("\"formatVersion\" : 4", "\"formatVersion\" : 0"), "0");
+        "version 6",
+        "up to version 5");
+    assertRejected(minimal().replace("\"formatVersion\" : 5,", ""), "formatVersion");
+    assertRejected(minimal().replace("\"formatVersion\" : 5", "\"formatVersion\" : 0"), "0");
   }
 
   @Test

@@ -34,6 +34,16 @@ public final class Tuning {
   double afterburnerFactor;
   double afterburnerTime;
   double afterburnerFuelRate;
+
+  /** Fuel the engine burns per second at full thrust, when the rules and the level use fuel. */
+  double fuelEngineRate;
+
+  /** The share of a full tank a ship has on a level with scarce fuel (FX_R03.09). */
+  double fuelScarceShare;
+
+  /** The push back toward the field per e beyond a soft edge, in e/s² (FX_R07.05). */
+  double edgeSoftPush;
+
   double waveFrontSpeed;
   double waveFrontWidth;
   double waveSmallRadius;
@@ -81,6 +91,9 @@ public final class Tuning {
     afterburnerFactor = set.value("afterburner.factor");
     afterburnerTime = set.value("afterburner.time");
     afterburnerFuelRate = set.value("afterburner.fuelRate");
+    fuelEngineRate = set.value("fuel.engineRate");
+    fuelScarceShare = set.value("fuel.scarceShare");
+    edgeSoftPush = set.value("edge.softPush");
     waveFrontSpeed = set.value("wave.frontSpeed");
     waveFrontWidth = set.value("wave.frontWidth");
     waveSmallRadius = set.value("wave.smallRadius");
@@ -134,6 +147,9 @@ public final class Tuning {
           "afterburner.factor",
           "afterburner.time",
           "afterburner.fuelRate",
+          "fuel.engineRate",
+          "fuel.scarceShare",
+          "edge.softPush",
           "wave.frontSpeed",
           "wave.frontWidth",
           "wave.smallRadius",
@@ -188,7 +204,8 @@ public final class Tuning {
             || name.equals("speed.hardCap")
             || name.equals("wave.frontSpeed")
             || name.equals("wave.frontWidth")
-            || name.equals("jet.referenceForce"))
+            || name.equals("jet.referenceForce")
+            || name.equals("fuel.scarceShare"))
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
@@ -226,6 +243,9 @@ public final class Tuning {
       case "afterburner.factor" -> afterburnerFactor;
       case "afterburner.time" -> afterburnerTime;
       case "afterburner.fuelRate" -> afterburnerFuelRate;
+      case "fuel.engineRate" -> fuelEngineRate;
+      case "fuel.scarceShare" -> fuelScarceShare;
+      case "edge.softPush" -> edgeSoftPush;
       case "wave.frontSpeed" -> waveFrontSpeed;
       case "wave.frontWidth" -> waveFrontWidth;
       case "wave.smallRadius" -> waveSmallRadius;
@@ -278,6 +298,9 @@ public final class Tuning {
       case "afterburner.factor" -> afterburnerFactor = value;
       case "afterburner.time" -> afterburnerTime = value;
       case "afterburner.fuelRate" -> afterburnerFuelRate = value;
+      case "fuel.engineRate" -> fuelEngineRate = value;
+      case "fuel.scarceShare" -> fuelScarceShare = value;
+      case "edge.softPush" -> edgeSoftPush = value;
       case "wave.frontSpeed" -> waveFrontSpeed = value;
       case "wave.frontWidth" -> waveFrontWidth = value;
       case "wave.smallRadius" -> waveSmallRadius = value;

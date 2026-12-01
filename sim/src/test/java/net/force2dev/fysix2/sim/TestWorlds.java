@@ -60,6 +60,9 @@ public final class TestWorlds {
     values.put("afterburner.factor", 2.0);
     values.put("afterburner.time", 0.5);
     values.put("afterburner.fuelRate", 20.0);
+    values.put("fuel.engineRate", 1.0);
+    values.put("fuel.scarceShare", 0.3);
+    values.put("edge.softPush", 2.0);
     values.put("wave.frontSpeed", 800.0);
     values.put("wave.frontWidth", 60.0);
     values.put("wave.smallRadius", 300.0);
@@ -90,6 +93,15 @@ public final class TestWorlds {
     private final List<SpawnDef> spawns = new ArrayList<>();
     private Point uniformGravity = new Point(0, 0);
     private boolean deadlyWalls;
+
+    /**
+     * A test level's fuel never runs out unless the test says so, so that the engine's force over
+     * the mass stays what the test expects; tests of fuel set it (FX_R03.15).
+     */
+    private String fuel = LevelDef.FUEL_UNLIMITED;
+
+    private String edge = LevelDef.EDGE_WALL;
+    private double drag;
 
     Builder(double width, double height) {
       this.width = width;
@@ -193,6 +205,24 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Sets the level's fuel: unlimited, plenty or scarce. */
+    public Builder fuel(String setting) {
+      fuel = setting;
+      return this;
+    }
+
+    /** Sets the level's edge: wall, wrap or soft. */
+    public Builder edge(String setting) {
+      edge = setting;
+      return this;
+    }
+
+    /** Sets the share of its speed an object loses per second. */
+    public Builder drag(double perSecond) {
+      drag = perSecond;
+      return this;
+    }
+
     /** Finishes the level. */
     public LevelDef build() {
       return new LevelDef(
@@ -205,7 +235,16 @@ public final class TestWorlds {
           free,
           spawns,
           uniformGravity,
-          deadlyWalls);
+          deadlyWalls,
+          "",
+          "",
+          edge,
+          drag,
+          fuel,
+          List.of("duel"),
+          "none",
+          LevelDef.DEFAULT_MIN_VIEW,
+          LevelDef.DEFAULT_MAX_VIEW);
     }
   }
 

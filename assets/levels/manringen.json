@@ -1,5 +1,5 @@
 {
-  "formatVersion": 4,
+  "formatVersion": 5,
   "name": "Månringen",
   "width": 11000,
   "height": 11000,
@@ -249,5 +249,16 @@
     "x": 0,
     "y": 0
   },
-  "deadlyWalls": false
+  "deadlyWalls": false,
+  "description": "En planet med månar i bana. Den som tar en måne bakifrån får fart av den.",
+  "builder": "Fysix",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "sling",
+  "minView": 160,
+  "maxView": 2400
 }

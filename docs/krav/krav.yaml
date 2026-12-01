@@ -221,7 +221,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R03.10
     text: "Plock i världen ska kunna ändra skeppets massa eller storlek tillfälligt (lättare, tyngre, mindre, större), med synlig förändring av skeppet."
     prio: Kan
@@ -257,7 +257,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R04.01
     text: "Simuleringen ska gå med fast tidssteg, 120 steg per sekund, oberoende av bildfrekvensen, med högst 8 steg per ritad bildruta och utjämnad ritning mellan stegen."
     prio: Ska
@@ -353,7 +353,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R04.17
     text: "Kollisionsformer ska vara cirkel, kapsel och konvex polygon. Väggar ska vara polygoner."
     prio: Ska
@@ -701,7 +701,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R07.02
     text: "Banor ska kunna vara från en skärm stora upp till minst 100 000 e breda, och spelas på samma sätt oavsett storlek."
     prio: Ska
@@ -833,7 +833,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R07.06
     text: "Väggar ska ha material som anger studs, friktion och skada."
     prio: Ska

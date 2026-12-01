@@ -1,0 +1,46 @@
+package net.force2dev.fysix2.sim.internal;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.format.api.LevelChecks;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.WallDef;
+
+/**
+ * The edge of a level's field (FX_R07.05). An edge that is a wall is four walls just outside the
+ * field, which nothing passes; they are walls like any other, seen and hit as such.
+ */
+final class Edges {
+
+  /**
+   * The walls round the field are named with this prefix, which a level's own walls may not use.
+   */
+  static final String PREFIX = LevelChecks.EDGE_WALL_PREFIX;
+
+  /** How thick the walls round the field are, in e. */
+  private static final double THICKNESS = 200;
+
+  private Edges() {}
+
+  /** The level's walls, followed by the walls round the field when its edge is a wall. */
+  static List<WallDef> walls(LevelDef level) {
+    if (!LevelDef.EDGE_WALL.equals(level.edge())) {
+      return level.walls();
+    }
+    double w = level.width();
+    double h = level.height();
+    double t = THICKNESS;
+    List<WallDef> all = new ArrayList<>(level.walls());
+    all.add(box(PREFIX + "nere", -t, -t, w + t, 0));
+    all.add(box(PREFIX + "uppe", -t, h, w + t, h + t));
+    all.add(box(PREFIX + "vänster", -t, 0, 0, h));
+    all.add(box(PREFIX + "höger", w, 0, w + t, h));
+    return List.copyOf(all);
+  }
+
+  private static WallDef box(String id, double x0, double y0, double x1, double y1) {
+    return new WallDef(
+        id, List.of(new Point(x0, y0), new Point(x1, y0), new Point(x1, y1), new Point(x0, y1)));
+  }
+}

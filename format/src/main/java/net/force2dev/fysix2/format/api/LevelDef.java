@@ -3,7 +3,7 @@ package net.force2dev.fysix2.format.api;
 import java.util.List;
 
 /**
- * A level as stored on disk, format version 3.
+ * A level as stored on disk, format version 5.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param name name shown to the player
@@ -16,6 +16,17 @@ import java.util.List;
  * @param uniformGravity a pull in a fixed direction over the whole field, in e/s², for cave levels
  *     (FX_R04.10); zero for none. It is added to the pull of the bodies
  * @param deadlyWalls true when any contact with a wall destroys a ship (FX_R02.09)
+ * @param description what the level is about, shown to the player; it says what gravity is for here
+ *     (FX_R01.08)
+ * @param builder who built the level (FX_R11.02)
+ * @param edge what the edge of the field does: one of {@link #EDGES} (FX_R07.05)
+ * @param drag the share of its speed an object loses per second, 0 for none (FX_R04.16)
+ * @param fuel how much fuel the ships have: one of {@link #FUELS} (FX_R03.09)
+ * @param modes the modes the level can be played in, from {@link #MODES} (FX_R09.02)
+ * @param gravityRole what gravity is for in the level: one of {@link #ROLES} (FX_R01.08)
+ * @param minView the closest the camera comes: the distance from the middle of the picture to its
+ *     top, in e (FX_R08.07)
+ * @param maxView the farthest the camera goes by itself, in the same measure (FX_R08.07)
  */
 public record LevelDef(
     int formatVersion,
@@ -27,7 +38,47 @@ public record LevelDef(
     List<FreeBodyDef> freeBodies,
     List<SpawnDef> spawns,
     Point uniformGravity,
-    boolean deadlyWalls) {
+    boolean deadlyWalls,
+    String description,
+    String builder,
+    String edge,
+    double drag,
+    String fuel,
+    List<String> modes,
+    String gravityRole,
+    double minView,
+    double maxView) {
+
+  /** The edge is a wall that nothing passes. */
+  public static final String EDGE_WALL = "wall";
+
+  /** What leaves on one side comes in on the other. */
+  public static final String EDGE_WRAP = "wrap";
+
+  /** Beyond the edge a growing force pushes back, and the ship is warned. */
+  public static final String EDGE_SOFT = "soft";
+
+  /** The edges a level can have. */
+  public static final List<String> EDGES = List.of(EDGE_WALL, EDGE_WRAP, EDGE_SOFT);
+
+  /** The fuel never runs out. */
+  public static final String FUEL_UNLIMITED = "unlimited";
+
+  /** A full tank, as the ship class has it. */
+  public static final String FUEL_PLENTY = "plenty";
+
+  /** A share of the full tank, so that the sling is the cheapest way to gain speed. */
+  public static final String FUEL_SCARCE = "scarce";
+
+  /** The fuel settings a level can have. */
+  public static final List<String> FUELS = List.of(FUEL_UNLIMITED, FUEL_PLENTY, FUEL_SCARCE);
+
+  /** The modes a level can name; more come with later waves. */
+  public static final List<String> MODES = List.of("duel", "race");
+
+  /** What gravity can be for in a level (FX_R01.08). */
+  public static final List<String> ROLES =
+      List.of("sling", "shelter", "obstacle", "resource", "none");
 
   /** Copies the lists. */
   public LevelDef {
@@ -35,8 +86,64 @@ public record LevelDef(
     bodies = List.copyOf(bodies);
     freeBodies = List.copyOf(freeBodies);
     spawns = List.copyOf(spawns);
+    modes = List.copyOf(modes);
     if (uniformGravity == null) {
       throw new IllegalArgumentException("uniformGravity must be given; use (0, 0) for none");
     }
   }
+
+  /**
+   * A duel level with everything a level of format 4 had, and the rest as the migration from
+   * version 4 sets it: no description, a wall at the edge, no drag, a full tank, gravity with no
+   * stated role, and the camera's own limits.
+   *
+   * @param formatVersion version of the file format
+   * @param name name shown to the player
+   * @param width width of the playing field in e
+   * @param height height of the playing field in e
+   * @param walls solid walls
+   * @param bodies planets and moons
+   * @param freeBodies loose objects
+   * @param spawns start points
+   * @param uniformGravity a pull in a fixed direction over the whole field
+   * @param deadlyWalls true when any contact with a wall destroys a ship
+   */
+  public LevelDef(
+      int formatVersion,
+      String name,
+      double width,
+      double height,
+      List<WallDef> walls,
+      List<BodyDef> bodies,
+      List<FreeBodyDef> freeBodies,
+      List<SpawnDef> spawns,
+      Point uniformGravity,
+      boolean deadlyWalls) {
+    this(
+        formatVersion,
+        name,
+        width,
+        height,
+        walls,
+        bodies,
+        freeBodies,
+        spawns,
+        uniformGravity,
+        deadlyWalls,
+        "",
+        "",
+        EDGE_WALL,
+        0,
+        FUEL_PLENTY,
+        List.of("duel"),
+        "none",
+        DEFAULT_MIN_VIEW,
+        DEFAULT_MAX_VIEW);
+  }
+
+  /** The closest view a level of format 4 is given: the camera's closest view of W2. */
+  public static final double DEFAULT_MIN_VIEW = 160;
+
+  /** The farthest view a level of format 4 is given: the camera's farthest view of W2. */
+  public static final double DEFAULT_MAX_VIEW = 2400;
 }

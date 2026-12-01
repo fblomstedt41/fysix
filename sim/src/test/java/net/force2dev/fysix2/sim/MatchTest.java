@@ -264,6 +264,33 @@ class MatchTest {
     assertTrue(refused.getMessage().contains("laser"), refused.getMessage());
   }
 
+  /**
+   * The same level with fuel that never runs out: the lab's ship burns none, so the fighter flies
+   * like it only while its tank stays full.
+   */
+  private static LevelDef unlimited(LevelDef l) {
+    return new LevelDef(
+        l.formatVersion(),
+        l.name(),
+        l.width(),
+        l.height(),
+        l.walls(),
+        l.bodies(),
+        l.freeBodies(),
+        l.spawns(),
+        l.uniformGravity(),
+        l.deadlyWalls(),
+        l.description(),
+        l.builder(),
+        l.edge(),
+        l.drag(),
+        LevelDef.FUEL_UNLIMITED,
+        l.modes(),
+        l.gravityRole(),
+        l.minView(),
+        l.maxView());
+  }
+
   @Test
   @Krav("FX_R03.01")
   void theShippedFighterFliesLikeTheShipOfTheShippedTuningValues() throws IOException {
@@ -283,7 +310,7 @@ class MatchTest {
       modern = Formats.readRules(in, "modern.json");
     }
     try (InputStream in = Files.newInputStream(ASSETS.resolve("levels/flyglabb.json"))) {
-      level = Formats.readLevel(in, "flyglabb.json");
+      level = unlimited(Formats.readLevel(in, "flyglabb.json"));
     }
     assertEquals(tuning.value("ship.radius"), fighter.radius());
     assertEquals(tuning.value("ship.turnRate"), fighter.turnRate());
