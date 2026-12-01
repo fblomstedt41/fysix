@@ -13,6 +13,7 @@ import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
@@ -37,7 +38,10 @@ public final class GameFlow {
     CONTROLS,
     REBIND,
     KEY_TEST,
-    FAILED
+    FAILED,
+    PROFILES,
+    PROFILE,
+    NAME
   }
 
   /** The actions in the order the controls menu lists them. */
@@ -143,6 +147,8 @@ public final class GameFlow {
     }
     this.state = data == null ? State.FAILED : State.MAIN;
     this.bestTimes = data == null ? null : new BestTimes(environment.home(), environment.logger());
+    this.profiles =
+        data == null ? null : new ProfileStore(environment.home(), environment.logger());
     this.audio =
         data == null
             ? null
@@ -225,6 +231,11 @@ public final class GameFlow {
   }
 
   private void go(State next) {
+    if ((next == State.MAIN || next == State.SETUP)
+        && (state == State.RESULTS || state == State.PAUSE)) {
+      // A match played with profiles' keys is over: the settings' own keys are in force again.
+      input = new InputMapper(settings);
+    }
     state = next;
     list.reset();
     message = "";
@@ -239,6 +250,10 @@ public final class GameFlow {
   public void frame(double seconds) {
     if (state == State.REBIND) {
       rebind();
+      return;
+    }
+    if (state == State.NAME) {
+      typeName();
       return;
     }
     List<MenuRow> rows = rows();
@@ -258,6 +273,7 @@ public final class GameFlow {
         audio.stopAll();
         series.matchEnded(match.view().match().winner());
         keepBestTime();
+        keepProfileStats();
         go(State.RESULTS);
         resultsLock = RESULTS_LOCK_SECONDS;
       }
@@ -314,6 +330,20 @@ public final class GameFlow {
   private void change(int row, int direction) {
     switch (state) {
       case SETUP -> setup.change(row, direction);
+      case PROFILE -> {
+        ProfilesDef.Profile p = profiles.get(profileIndex);
+        if (row == 1) {
+          int colour =
+              Math.floorMod(
+                  ProfilesDef.COLOURS.indexOf(p.colour()) + direction, ProfilesDef.COLOURS.size());
+          profiles.set(
+              profileIndex,
+              new ProfilesDef.Profile(
+                  p.name(), ProfilesDef.COLOURS.get(colour), p.controls(), p.stats()));
+        } else if (row == 2) {
+          keysFrom = Math.floorMod(keysFrom + direction, 4);
+        }
+      }
       case SETTINGS -> settings = SettingsEditor.change(settings, row, direction);
       case CONTROLS -> {
         if (row <= 1) {
@@ -333,15 +363,57 @@ public final class GameFlow {
     switch (state) {
       case MAIN -> {
         switch (row) {
-          case 0 -> go(State.SETUP);
+          case 0 -> {
+            setup.offer(profileNames());
+            go(State.SETUP);
+          }
           case 1 -> labRequest = true;
           case 3 -> go(State.SETTINGS);
-          case 4 -> quit = true;
+          case 4 -> go(State.PROFILES);
+          case 5 -> quit = true;
+          default -> {}
+        }
+      }
+      case PROFILES -> {
+        nameBuffer.setLength(0);
+        if (row < profiles.size()) {
+          profileIndex = row;
+          keysFrom = 0;
+          go(State.PROFILE);
+        } else {
+          profileIndex = -1;
+          go(State.NAME);
+        }
+      }
+      case PROFILE -> {
+        ProfilesDef.Profile p = profiles.get(profileIndex);
+        switch (row) {
+          case 0 -> {
+            nameBuffer.setLength(0);
+            nameBuffer.append(p.name());
+            go(State.NAME);
+          }
+          case 2 -> {
+            profiles.set(
+                profileIndex,
+                new ProfilesDef.Profile(
+                    p.name(), p.colour(), settings.players().get(keysFrom), p.stats()));
+            message = texts().format("profile.keysTaken", keysFrom + 1);
+          }
+          case 3 -> {
+            profiles.remove(profileIndex);
+            go(State.PROFILES);
+          }
           default -> {}
         }
       }
       case SETUP -> {
         if (row == setup.startRow()) {
+          String clash = keyClash();
+          if (!clash.isEmpty()) {
+            message = clash;
+            return;
+          }
           series = new Series(setup.winsNeeded());
           startMatch();
         } else {
@@ -413,6 +485,8 @@ public final class GameFlow {
         }
       }
       case FAILED -> quit = true;
+      case PROFILES -> go(State.MAIN);
+      case PROFILE -> go(State.PROFILES);
       default -> {}
     }
   }
@@ -424,9 +498,172 @@ public final class GameFlow {
   }
 
   private void startMatch() {
-    match = new GameMatch(data, setup, input, settings, environment.build(), texts());
+    // The players with a profile play with its keys (FX_R13.09); the settings stay as they are.
+    List<ProfilesDef.Profile> seated = seatedProfiles();
+    List<SettingsDef.PlayerControlsDef> controls = new ArrayList<>(settings.players());
+    for (int p = 0; p < seated.size(); p++) {
+      if (seated.get(p) != null) {
+        controls.set(p, seated.get(p).controls());
+      }
+    }
+    input = new InputMapper(SettingsEditor.withPlayers(settings, controls));
+    match = new GameMatch(data, setup, input, settings, environment.build(), texts(), seated);
     go(State.MATCH);
   }
+
+  /** Each player's profile in the setup, or null for a guest, a bot or no one. */
+  private List<ProfilesDef.Profile> seatedProfiles() {
+    List<ProfilesDef.Profile> seated = new ArrayList<>();
+    for (int p = 0; p < 4; p++) {
+      int chosen = setup.profileOf(p);
+      seated.add(chosen < 0 ? null : profiles.get(chosen));
+    }
+    return seated;
+  }
+
+  /**
+   * What keeps two people from playing on one keyboard: a key that both their keys name. Empty when
+   * nothing does.
+   */
+  private String keyClash() {
+    List<ProfilesDef.Profile> seated = seatedProfiles();
+    List<Integer> people = new ArrayList<>();
+    for (int p : setup.players()) {
+      if (setup.seats[p] == DuelSetup.Seat.PERSON) {
+        people.add(p);
+      }
+    }
+    for (int a = 0; a < people.size(); a++) {
+      for (int b = a + 1; b < people.size(); b++) {
+        SettingsDef.PlayerControlsDef first = controlsOf(people.get(a), seated);
+        SettingsDef.PlayerControlsDef second = controlsOf(people.get(b), seated);
+        if (!first.device().equals("keyboard") || !second.device().equals("keyboard")) {
+          continue;
+        }
+        for (String key : first.keys().values()) {
+          if (second.keys().containsValue(key)) {
+            return texts().format("setup.keyClash", people.get(a) + 1, people.get(b) + 1, key);
+          }
+        }
+      }
+    }
+    return "";
+  }
+
+  private SettingsDef.PlayerControlsDef controlsOf(int player, List<ProfilesDef.Profile> seated) {
+    return seated.get(player) != null
+        ? seated.get(player).controls()
+        : settings.players().get(player);
+  }
+
+  /** Adds what each player with a profile did in the match that ended to the profile. */
+  private void keepProfileStats() {
+    List<PlayerStats> stats = match.stats.players();
+    for (int slot = 0; slot < match.players.size(); slot++) {
+      int chosen = setup.profileOf(match.players.get(slot));
+      if (chosen < 0 || match.bots.get(slot)) {
+        continue;
+      }
+      PlayerStats s = stats.get(slot);
+      boolean won = match.view().match().winner() == match.view().status(slot).team();
+      profiles.record(
+          chosen,
+          new ProfilesDef.Stats(
+              1,
+              won ? 1 : 0,
+              s.shotsFired(),
+              s.hits(),
+              s.kills(),
+              s.losses(),
+              s.ownCrashes(),
+              s.flightSeconds()));
+    }
+  }
+
+  /** The text of a profile's colour. */
+  private static String colourKey(String colour) {
+    return switch (colour) {
+      case "yellow" -> "colour.yellow";
+      case "white" -> "colour.white";
+      case "red" -> "colour.red";
+      default -> "colour.green";
+    };
+  }
+
+  /** The profiles' names, in order. */
+  private List<String> profileNames() {
+    List<String> names = new ArrayList<>();
+    for (ProfilesDef.Profile p : profiles.all()) {
+      names.add(p.name());
+    }
+    return names;
+  }
+
+  /**
+   * Takes the keys typed while a profile is named: letters, digits and spaces, Backspace to take
+   * one back, Enter to keep the name and Escape to leave it as it was.
+   */
+  private void typeName() {
+    String key = input.takeKeyPress();
+    input.clearPresses();
+    if (key == null) {
+      return;
+    }
+    switch (key) {
+      case "Escape" -> go(profileIndex < 0 ? State.PROFILES : State.PROFILE);
+      case "Enter" -> keepName();
+      case "Delete", "Backspace" -> {
+        if (nameBuffer.length() > 0) {
+          nameBuffer.setLength(nameBuffer.length() - 1);
+        }
+      }
+      case "Space" -> {
+        if (nameBuffer.length() > 0 && nameBuffer.length() < ProfileStore.NAME_LENGTH) {
+          nameBuffer.append(' ');
+        }
+      }
+      default -> {
+        if (key.length() == 1
+            && Character.isLetterOrDigit(key.charAt(0))
+            && nameBuffer.length() < ProfileStore.NAME_LENGTH) {
+          boolean starts =
+              nameBuffer.length() == 0 || nameBuffer.charAt(nameBuffer.length() - 1) == ' ';
+          nameBuffer.append(starts ? key : key.toLowerCase(java.util.Locale.ROOT));
+        }
+      }
+    }
+  }
+
+  private void keepName() {
+    String name = nameBuffer.toString().trim();
+    if (name.isEmpty()) {
+      return;
+    }
+    if (profiles.taken(name, profileIndex)) {
+      message = texts().get("name.taken");
+      return;
+    }
+    if (profileIndex < 0) {
+      profileIndex = profiles.add(name, settings.players().get(0));
+    } else {
+      ProfilesDef.Profile p = profiles.get(profileIndex);
+      profiles.set(
+          profileIndex, new ProfilesDef.Profile(name, p.colour(), p.controls(), p.stats()));
+    }
+    keysFrom = 0;
+    go(State.PROFILE);
+  }
+
+  private final ProfileStore profiles;
+
+  /** The profile shown, or -1 while a new one is being named. */
+  private int profileIndex = -1;
+
+  /** The name being typed. */
+  private final StringBuilder nameBuffer = new StringBuilder();
+
+  /** Which player's keys the profile's page offers to take, 0 to 3. */
+  private int keysFrom;
 
   private void rebind() {
     String key = input.takeKeyPress();
@@ -458,6 +695,7 @@ public final class GameFlow {
               new MenuRow(texts.get("main.lab"), "", true),
               new MenuRow(texts.get("main.editor"), texts.get("main.later"), false),
               new MenuRow(texts.get("main.settings"), "", true),
+              new MenuRow(texts.get("main.profiles"), "", true),
               new MenuRow(texts.get("menu.quit"), "", true));
       case SETUP -> setup.rows(texts);
       case PAUSE ->
@@ -473,7 +711,23 @@ public final class GameFlow {
       case SETTINGS -> SettingsEditor.rows(settings, texts);
       case CONTROLS, REBIND -> SettingsEditor.controlRows(settings, input, controlsPlayer, texts);
       case FAILED -> List.of(new MenuRow(texts.get("menu.quit"), "", true));
-      case MATCH, KEY_TEST -> List.of();
+      case PROFILES -> {
+        List<MenuRow> rows = new ArrayList<>();
+        for (String name : profileNames()) {
+          rows.add(new MenuRow(name, "", true));
+        }
+        rows.add(new MenuRow(texts.get("profiles.new"), "", true));
+        yield rows;
+      }
+      case PROFILE -> {
+        ProfilesDef.Profile p = profiles.get(profileIndex);
+        yield List.of(
+            new MenuRow(texts.get("profile.name"), p.name(), true),
+            new MenuRow(texts.get("profile.colour"), texts.get(colourKey(p.colour())), true),
+            new MenuRow(texts.get("profile.keysFrom"), Integer.toString(keysFrom + 1), true),
+            new MenuRow(texts.get("profile.delete"), "", true));
+      }
+      case MATCH, KEY_TEST, NAME -> List.of();
     };
   }
 
@@ -530,6 +784,30 @@ public final class GameFlow {
               selected,
               List.of(failure),
               texts.get("help.failed"));
+      case PROFILES ->
+          new MenuScreen(
+              texts.get("profiles.title"), rows, selected, List.of(), texts.get("help.choose"));
+      case PROFILE -> {
+        ProfilesDef.Stats s = profiles.get(profileIndex).stats();
+        yield new MenuScreen(
+            profiles.get(profileIndex).name(),
+            rows,
+            selected,
+            List.of(
+                texts.format("profile.stats1", s.matches(), s.wins()),
+                texts.format("profile.stats2", s.shotsFired(), s.hits()),
+                texts.format("profile.stats3", s.kills(), s.losses(), s.ownCrashes()),
+                texts.format("profile.stats4", Texts.number(s.flightSeconds(), 0)),
+                message),
+            texts.get("help.change"));
+      }
+      case NAME ->
+          new MenuScreen(
+              texts.get("name.title"),
+              rows,
+              -1,
+              List.of(nameBuffer + "_", message),
+              texts.get("name.help"));
       case MATCH -> null;
     };
   }
@@ -611,7 +889,10 @@ public final class GameFlow {
     List<String> lines = new ArrayList<>();
     List<String> all =
         new ArrayList<>(
-            List.of(store.notice(texts), bestTimes == null ? "" : bestTimes.notice(texts)));
+            List.of(
+                store.notice(texts),
+                bestTimes == null ? "" : bestTimes.notice(texts),
+                profiles == null ? "" : profiles.notice(texts)));
     for (String broken : brokenOwnLevels) {
       all.add(texts.format("notice.ownLevel", broken));
     }

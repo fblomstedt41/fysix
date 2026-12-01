@@ -292,6 +292,11 @@ public final class SettingsEditor {
       SettingsDef s, int player, SettingsDef.PlayerControlsDef controls) {
     List<SettingsDef.PlayerControlsDef> players = new ArrayList<>(s.players());
     players.set(player, controls);
+    return withPlayers(s, players);
+  }
+
+  /** The settings with every player's controls replaced, such as by the players' profiles. */
+  static SettingsDef withPlayers(SettingsDef s, List<SettingsDef.PlayerControlsDef> players) {
     return new SettingsDef(
         FormatVersion.SETTINGS,
         players,

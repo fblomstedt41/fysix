@@ -1823,7 +1823,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R13.10
     text: "I flerspelarlägen ska alla skepp och vapen vara tillgängliga från början."
     prio: Ska
@@ -2466,4 +2466,4 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Granskning
-    status: pågår
+    status: klar

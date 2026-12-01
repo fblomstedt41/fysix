@@ -63,7 +63,14 @@ class StartTimeTest {
         setup.level = level;
         long before = System.nanoTime();
         GameMatch match =
-            new GameMatch(data, setup, new InputMapper(settings), settings, "test", texts);
+            new GameMatch(
+                data,
+                setup,
+                new InputMapper(settings),
+                settings,
+                "test",
+                texts,
+                java.util.Collections.nCopies(4, null));
         match.frame(1.0 / 60);
         double loaded = (System.nanoTime() - before) / 1e9;
         assertTrue(

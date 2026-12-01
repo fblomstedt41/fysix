@@ -3,6 +3,7 @@ package net.force2dev.fysix2.format.internal;
 import java.util.Map;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -184,6 +185,59 @@ public final class DataChecks {
         "textScale: must be 0.75 to 2");
     require(!settings.language().isBlank(), source, "language: must not be empty");
     return settings;
+  }
+
+  /**
+   * Checks the players' profiles.
+   *
+   * @param profiles the profiles
+   * @param source name used in the error message
+   * @return the same profiles
+   * @throws FormatException naming the first value that is wrong
+   */
+  public static ProfilesDef profiles(ProfilesDef profiles, String source) {
+    java.util.List<String> names = new java.util.ArrayList<>();
+    for (int i = 0; i < profiles.profiles().size(); i++) {
+      ProfilesDef.Profile p = profiles.profiles().get(i);
+      String where = "profiles[" + i + "].";
+      require(p != null, source, where + ": a profile");
+      require(
+          p.name() != null && !p.name().isBlank() && p.name().length() <= 16,
+          source,
+          where + "name: 1 to 16 characters");
+      require(
+          !names.contains(p.name().toLowerCase(java.util.Locale.ROOT)),
+          source,
+          where + "name: '" + p.name() + "' is taken by another profile");
+      names.add(p.name().toLowerCase(java.util.Locale.ROOT));
+      require(
+          ProfilesDef.COLOURS.contains(p.colour()),
+          source,
+          where + "colour: one of " + ProfilesDef.COLOURS);
+      require(p.controls() != null && p.stats() != null, source, where + ": controls and stats");
+      require(
+          p.controls().device().equals("keyboard") || p.controls().device().matches("gamepad[1-4]"),
+          source,
+          where + "controls.device: keyboard or gamepad1 to gamepad4");
+      require(
+          p.controls().steering().equals("turn") || p.controls().steering().equals("point"),
+          source,
+          where + "controls.steering: turn or point");
+      ProfilesDef.Stats s = p.stats();
+      require(
+          s.matches() >= 0
+              && s.wins() >= 0
+              && s.wins() <= s.matches()
+              && s.shotsFired() >= 0
+              && s.hits() >= 0
+              && s.kills() >= 0
+              && s.losses() >= 0
+              && s.ownCrashes() >= 0
+              && notNegative(s.flightSeconds()),
+          source,
+          where + "stats: counts not negative, and no more wins than matches");
+    }
+    return profiles;
   }
 
   /**

@@ -42,6 +42,9 @@ public final class FormatVersion {
   /** The best times format this build writes. */
   public static final int RECORDS = 1;
 
+  /** The players' profiles format this build writes. */
+  public static final int PROFILES = 1;
+
   /** The format of the interface's texts, one file per language, that this build reads. */
   public static final int TEXTS = 1;
 

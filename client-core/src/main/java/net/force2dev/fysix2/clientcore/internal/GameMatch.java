@@ -6,6 +6,7 @@ import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.BotInput;
@@ -58,7 +59,8 @@ public final class GameMatch {
       InputMapper input,
       SettingsDef settings,
       String build,
-      Texts texts) {
+      Texts texts,
+      List<ProfilesDef.Profile> seated) {
     this.input = input;
     int index = data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level);
     level = data.levels.get(index);
@@ -121,6 +123,49 @@ public final class GameMatch {
             players,
             bots,
             texts);
+    picture.dress(looks(players, seated), names(players, seated));
+  }
+
+  /**
+   * Each slot's look, 0 to 3: a profile's colour first, then the player's own where it is free,
+   * then the first free one, so that no two ships share a colour (FX_R13.09, FX_R14.19).
+   */
+  static List<Integer> looks(List<Integer> players, List<ProfilesDef.Profile> seated) {
+    Integer[] looks = new Integer[players.size()];
+    List<Integer> taken = new ArrayList<>();
+    for (int slot = 0; slot < players.size(); slot++) {
+      ProfilesDef.Profile profile = seated.get(players.get(slot));
+      int wanted = profile == null ? -1 : ProfileStore.look(profile);
+      if (wanted >= 0 && !taken.contains(wanted)) {
+        looks[slot] = wanted;
+        taken.add(wanted);
+      }
+    }
+    for (int slot = 0; slot < players.size(); slot++) {
+      if (looks[slot] == null && !taken.contains(players.get(slot))) {
+        looks[slot] = players.get(slot);
+        taken.add(players.get(slot));
+      }
+    }
+    for (int slot = 0; slot < players.size(); slot++) {
+      for (int look = 0; looks[slot] == null; look++) {
+        if (!taken.contains(look)) {
+          looks[slot] = look;
+          taken.add(look);
+        }
+      }
+    }
+    return List.of(looks);
+  }
+
+  /** Each slot's name: its profile's, or null for the player's number. */
+  private static List<String> names(List<Integer> players, List<ProfilesDef.Profile> seated) {
+    List<String> names = new ArrayList<>();
+    for (int player : players) {
+      ProfilesDef.Profile profile = seated.get(player);
+      names.add(profile == null ? null : profile.name());
+    }
+    return names;
   }
 
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */

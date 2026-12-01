@@ -56,7 +56,9 @@ class LanguageTest {
     MemoryHome home = new MemoryHome();
     GameSessionTest.Game game =
         new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), home);
-    assertEquals(List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Avsluta"), labels(game));
+    assertEquals(
+        List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
+        labels(game));
     game.select("Inställningar");
     game.press("Enter");
     game.select("Språk");
@@ -71,14 +73,16 @@ class LanguageTest {
     assertEquals(
         "Up/Down: choose   Left/Right: change   Enter: select   Esc: back", game.menu().help());
     game.press("Escape");
-    assertEquals(List.of("Play", "Flight lab", "Editor", "Settings", "Quit"), labels(game));
+    assertEquals(
+        List.of("Play", "Flight lab", "Editor", "Settings", "Profiles", "Quit"), labels(game));
     assertEquals("en", game.saved.get(game.saved.size() - 1).language(), "saved on the way out");
 
     // The game is started again: it speaks English from the first menu.
     GameSessionTest.Game next =
         new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), home);
     assertEquals("en", next.session.settings().language());
-    assertEquals(List.of("Play", "Flight lab", "Editor", "Settings", "Quit"), labels(next));
+    assertEquals(
+        List.of("Play", "Flight lab", "Editor", "Settings", "Profiles", "Quit"), labels(next));
     // And back: Enter on the row changes it too.
     next.select("Settings");
     next.press("Enter");
@@ -197,7 +201,9 @@ class LanguageTest {
   void anUnknownLanguageInTheSettingsGivesSwedishAndIsLogged() {
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     GameSessionTest.Game game = new GameSessionTest.Game(Map.of(), speaking("fi"), log);
-    assertEquals(List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Avsluta"), labels(game));
+    assertEquals(
+        List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
+        labels(game));
     assertEquals("sv", game.session.settings().language());
     assertEquals(
         1,

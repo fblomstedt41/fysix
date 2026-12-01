@@ -62,6 +62,16 @@ public final class GameView {
   private final String weaponLine;
 
   private final List<Integer> players;
+
+  /**
+   * Each slot's look, 0 to 3: the colour and mark it is drawn with. The player's own number unless
+   * a profile chose another colour (FX_R13.09).
+   */
+  private List<Integer> looks;
+
+  /** Each slot's name on the display: a profile's name, or null for "Spelare n". */
+  private List<String> names;
+
   private final List<Boolean> bots;
   private final boolean autoZoom;
   private final boolean paths;
@@ -136,6 +146,8 @@ public final class GameView {
     this.texts = texts;
     this.weaponLine = weaponLine(ship, weapons, texts);
     this.players = List.copyOf(players);
+    this.looks = this.players;
+    this.names = java.util.Collections.nCopies(players.size(), null);
     this.bots = List.copyOf(bots);
     this.autoZoom = rules.autoZoom() && settings.autoZoom();
     this.paths = rules.predictedPath() && settings.predictedPath();
@@ -546,12 +558,12 @@ public final class GameView {
             flashes,
             shieldHits,
             ship,
-            players,
+            looks,
             predicted,
             width,
             height,
             under -> {
-              LevelMarks.add(level, view, camera, width, height, players, under);
+              LevelMarks.add(level, view, camera, width, height, looks, under);
               addGates(view, camera, width, height, owners, under);
             });
     return new GamePane(
@@ -566,7 +578,7 @@ public final class GameView {
             still,
             width,
             height,
-            players,
+            looks,
             owners,
             gates,
             LevelDef.EDGE_WRAP.equals(level.edge())),
@@ -661,7 +673,7 @@ public final class GameView {
     lines.add(
         bots.get(slot)
             ? texts.format("hud.playerBot", player)
-            : texts.format("player.name", player));
+            : names.get(slot) != null ? names.get(slot) : texts.format("player.name", player));
     if (status.destroyed()) {
       lines.add(
           status.lives() > 0
@@ -712,6 +724,17 @@ public final class GameView {
     if (status.invulnerable() > 0 && !status.destroyed()) {
       lines.add(texts.format("hud.protected", Texts.number(status.invulnerable(), 1)));
     }
-    return new HudBlock(PlayerLook.COLOURS.get(players.get(slot)), lines, corner);
+    return new HudBlock(PlayerLook.COLOURS.get(looks.get(slot)), lines, corner);
+  }
+
+  /**
+   * Draws each slot in a look of its own and names it, as the players' profiles say (FX_R13.09).
+   *
+   * @param looks the colour and mark of each slot, 0 to 3
+   * @param names each slot's name, or null for the player's number
+   */
+  void dress(List<Integer> looks, List<String> names) {
+    this.looks = List.copyOf(looks);
+    this.names = new ArrayList<>(names);
   }
 }

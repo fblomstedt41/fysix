@@ -185,7 +185,7 @@ class GameSessionTest {
     MenuScreen main = game.menu();
     assertEquals("Fysix 2", main.title());
     assertEquals(
-        List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Avsluta"),
+        List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
         main.rows().stream().map(MenuRow::label).toList());
     assertFalse(main.rows().get(2).enabled(), "the editor comes in W5");
     duelAgainstTheBot(game, "en match");

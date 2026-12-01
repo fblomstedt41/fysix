@@ -188,6 +188,30 @@ public final class Formats {
   }
 
   /**
+   * Reads the players' profiles (FX_R13.09).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the profiles
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static ProfilesDef readProfiles(InputStream in, String source) {
+    return DataChecks.profiles(
+        JsonCodec.read(in, source, ProfilesDef.class, NO_MIGRATIONS, FormatVersion.PROFILES),
+        source);
+  }
+
+  /**
+   * Writes the players' profiles as readable JSON.
+   *
+   * @param profiles the profiles
+   * @param out receives the JSON text
+   */
+  public static void writeProfiles(ProfilesDef profiles, OutputStream out) {
+    JsonCodec.write(profiles, out);
+  }
+
+  /**
    * Writes the player's best times as readable JSON.
    *
    * @param records the best times

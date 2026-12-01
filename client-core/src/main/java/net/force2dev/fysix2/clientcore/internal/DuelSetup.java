@@ -67,6 +67,60 @@ public final class DuelSetup {
     ownFrom[1] = race;
   }
 
+  /** The profiles' names, in order, that a person's seat can choose (FX_R13.09). */
+  private List<String> profileNames = List.of();
+
+  /** Each player's profile, or -1 for none: a guest, a bot or no one. */
+  private final int[] profile = {-1, -1, -1, -1};
+
+  /**
+   * Offers the profiles a person can play as; a choice no longer offered falls back to a guest.
+   *
+   * @param names the profiles' names, in order
+   */
+  void offer(List<String> names) {
+    profileNames = List.copyOf(names);
+    for (int p = 0; p < profile.length; p++) {
+      if (profile[p] >= profileNames.size()) {
+        profile[p] = -1;
+      }
+    }
+  }
+
+  /** A player's profile, or -1 for none. */
+  int profileOf(int player) {
+    return seats[player] == Seat.PERSON ? profile[player] : -1;
+  }
+
+  /**
+   * The next choice of a seat: a guest, each profile no other seat has, a bot, no one, and round.
+   */
+  private void nextSeat(int player, int direction) {
+    List<int[]> choices = new ArrayList<>();
+    choices.add(new int[] {0, -1});
+    for (int i = 0; i < profileNames.size(); i++) {
+      boolean free = true;
+      for (int other = 0; other < profile.length; other++) {
+        free &= other == player || profileOf(other) != i;
+      }
+      if (free) {
+        choices.add(new int[] {0, i});
+      }
+    }
+    choices.add(new int[] {1, -1});
+    choices.add(new int[] {2, -1});
+    int at = 0;
+    for (int c = 0; c < choices.size(); c++) {
+      int kind = seats[player] == Seat.PERSON ? 0 : seats[player] == Seat.BOT ? 1 : 2;
+      if (choices.get(c)[0] == kind && choices.get(c)[1] == (kind == 0 ? profile[player] : -1)) {
+        at = c;
+      }
+    }
+    int[] chosen = choices.get(Math.floorMod(at + direction, choices.size()));
+    seats[player] = chosen[0] == 0 ? Seat.PERSON : chosen[0] == 1 ? Seat.BOT : Seat.NONE;
+    profile[player] = chosen[1];
+  }
+
   /** The bombs each player chooses to carry, 0 to the magazine (FX_R03.07). */
   final int[] bombs = new int[4];
 
@@ -166,12 +220,6 @@ public final class DuelSetup {
     return players().size() >= (mode == 0 ? 2 : 1);
   }
 
-  private static final List<Seat> SEATS = List.of(Seat.PERSON, Seat.BOT, Seat.NONE);
-
-  private static Seat next(Seat seat, int direction) {
-    return SEATS.get(Math.floorMod(SEATS.indexOf(seat) + direction, SEATS.size()));
-  }
-
   /** How far the rows of a player's lives and ship stand in under the player's row. */
   private static final String INDENT = "   ";
 
@@ -210,7 +258,11 @@ public final class DuelSetup {
                 : texts.format("setup.firstTo", winsNeeded()),
             true));
     for (int i = 0; i < seats.length; i++) {
-      rows.add(new MenuRow(texts.format("player.name", i + 1), texts.get(seats[i].key), true));
+      rows.add(
+          new MenuRow(
+              texts.format("player.name", i + 1),
+              profileOf(i) >= 0 ? profileNames.get(profileOf(i)) : texts.get(seats[i].key),
+              true));
       boolean plays = seats[i] != Seat.NONE;
       rows.add(
           new MenuRow(
@@ -272,7 +324,7 @@ public final class DuelSetup {
           return;
         }
         switch ((row - 4) % PER_PLAYER) {
-          case 0 -> seats[player] = next(seats[player], direction);
+          case 0 -> nextSeat(player, direction);
           case 1 -> lives[player] = Math.floorMod(lives[player] - 1 + direction, MAX_LIVES) + 1;
           case 2 ->
               abilities[player] =

@@ -1,0 +1,201 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.Action;
+import net.force2dev.fysix2.clientcore.api.HudBlock;
+import net.force2dev.fysix2.clientcore.api.MenuRow;
+import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.ProfilesDef;
+import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** The players' profiles: made, named, coloured, given keys, played with and counted (W5). */
+class ProfilesTest {
+
+  private static GameSessionTest.Game game(MemoryHome home, SettingsDef settings) {
+    return new GameSessionTest.Game(Map.of(), settings, System.getLogger("test"), home);
+  }
+
+  private static List<String> labels(GameSessionTest.Game game) {
+    return game.menu().rows().stream().map(MenuRow::label).toList();
+  }
+
+  private static void type(GameSessionTest.Game game, String keys) {
+    for (int i = 0; i < keys.length(); i++) {
+      char c = keys.charAt(i);
+      game.press(c == ' ' ? "Space" : String.valueOf(c));
+    }
+  }
+
+  private static ProfilesDef saved(MemoryHome home) {
+    return Formats.readProfiles(
+        new ByteArrayInputStream(home.files.get("profiler.json")), "profiler.json");
+  }
+
+  private static void put(MemoryHome home, ProfilesDef.Profile... profiles) {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeProfiles(new ProfilesDef(FormatVersion.PROFILES, List.of(profiles)), out);
+    home.files.put("profiler.json", out.toByteArray());
+  }
+
+  @Test
+  @Krav({"FX_R13.09", "FX_R19.09"})
+  void aProfileIsNamedColouredAndGivenKeysAndKeptForTheNextStart() {
+    MemoryHome home = new MemoryHome();
+    SettingsDef shipped = InputMapperTest.shipped();
+    GameSessionTest.Game game = game(home, null);
+    game.select("Profiler");
+    game.press("Enter");
+    assertEquals("Profiler", game.menu().title());
+    assertEquals(List.of("Ny profil"), labels(game));
+    game.press("Enter");
+    assertEquals("Namn", game.menu().title());
+    type(game, "ANNA");
+    game.press("Delete");
+    type(game, "A B");
+    assertEquals("Anna B_", game.menu().lines().get(0), "big only at the start of a word");
+    game.press("Delete");
+    game.press("Delete");
+    game.press("Enter");
+    assertEquals("Anna", game.menu().title(), "the profile's page");
+    assertEquals("grön", game.value("Färg"), "the first free colour");
+    assertEquals("Matcher 0   Vinster 0", game.menu().lines().get(0));
+    game.select("Färg");
+    game.press("Right");
+    assertEquals("gul", game.value("Färg"));
+    game.select("Ta tangenterna från spelare");
+    game.press("Right");
+    assertEquals("2", game.value("Ta tangenterna från spelare"));
+    game.press("Enter");
+    assertTrue(
+        game.menu().lines().contains("Profilen har nu spelare 2:s tangenter."),
+        game.menu().lines().toString());
+    ProfilesDef.Profile ann = saved(home).profiles().get(0);
+    assertEquals("Anna", ann.name());
+    assertEquals("yellow", ann.colour());
+    assertEquals(shipped.players().get(1), ann.controls(), "player 2's keys");
+    // A second profile cannot take a name another has, whatever its case.
+    game.press("Escape");
+    game.select("Ny profil");
+    game.press("Enter");
+    type(game, "ANNA");
+    game.press("Enter");
+    assertEquals("Det namnet har en annan profil.", game.menu().lines().get(1));
+    game.press("Escape");
+    assertEquals(List.of("Anna", "Ny profil"), labels(game));
+    // The next start finds it.
+    GameSessionTest.Game next = game(home, null);
+    next.select("Profiler");
+    next.press("Enter");
+    assertEquals(List.of("Anna", "Ny profil"), labels(next));
+  }
+
+  @Test
+  @Krav("FX_R13.09")
+  void aPlayerWithAProfilePlaysWithItsKeysColourAndNameAndTheMatchIsAddedToIt() {
+    MemoryHome home = new MemoryHome();
+    SettingsDef shipped = InputMapperTest.shipped();
+    put(
+        home,
+        new ProfilesDef.Profile("Bertil", "red", shipped.players().get(1), ProfilesDef.Stats.NONE));
+    GameSessionTest.Game game = game(home, null);
+    game.press("Enter");
+    game.selectNth("Spelare 1", 1);
+    game.press("Right");
+    assertEquals("Bertil", game.value("Spelare 1"), "after the guest, the profiles");
+    game.selectNth("   liv", 1);
+    game.press("Left");
+    game.press("Left");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    assertEquals("bot", game.value("Spelare 2"), "Bertil is not offered twice");
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    assertEquals(
+        shipped.players().get(1).keys().get("THRUST"),
+        game.session.input().keyFor(0, Action.THRUST),
+        "player 1 flies with Bertil's keys");
+    HudBlock display = game.session.panes(1280, 720).get(0).hud().get(0);
+    assertEquals("Bertil", display.lines().get(0));
+    assertEquals(Palette.EMBER, display.colour(), "in Bertil's red");
+    game.playUntilResults(300);
+    ProfilesDef.Stats stats = saved(home).profiles().get(0).stats();
+    assertEquals(1, stats.matches());
+    assertEquals(0, stats.wins(), "the bot won");
+    assertTrue(stats.losses() >= 1, "Bertil was shot down");
+    assertTrue(stats.flightSeconds() > 0);
+    // Back in the menus the settings' own keys are in force again.
+    game.press("Enter");
+    assertEquals(
+        shipped.players().get(0).keys().get("THRUST"),
+        game.session.input().keyFor(0, Action.THRUST));
+  }
+
+  @Test
+  @Krav("FX_R13.09")
+  void twoPeopleWhoseKeysShareAKeyCannotStart() {
+    MemoryHome home = new MemoryHome();
+    SettingsDef shipped = InputMapperTest.shipped();
+    put(
+        home,
+        new ProfilesDef.Profile(
+            "Cecilia", "white", shipped.players().get(0), ProfilesDef.Stats.NONE));
+    GameSessionTest.Game game = game(home, null);
+    game.press("Enter");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    assertEquals("Cecilia", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+    assertFalse(game.session.matchVisible(), "not started");
+    assertTrue(
+        game.menu().lines().stream()
+            .anyMatch(l -> l.startsWith("Spelare 1 och 2 har samma tangent")),
+        game.menu().lines().toString());
+  }
+
+  @Test
+  @Krav("FX_R19.10")
+  void aBrokenProfilesFileIsSetAsideAndTheMainMenuSaysSo() {
+    MemoryHome home = new MemoryHome();
+    home.files.put("profiler.json", "{".getBytes(StandardCharsets.UTF_8));
+    GameSessionTest.Game game = game(home, null);
+    assertEquals(
+        List.of("Profilerna gick inte att läsa och är sparade som profiler.json.trasig."),
+        game.menu().lines());
+    assertTrue(home.files.containsKey("profiler.json.trasig"));
+  }
+
+  @Test
+  @Krav({"FX_R13.09", "FX_R16.09"})
+  void theProfilesScreensSpeakEnglish() {
+    MemoryHome home = new MemoryHome();
+    GameSessionTest.Game game = game(home, LanguageTest.speaking("en"));
+    game.select("Profiles");
+    game.press("Enter");
+    assertEquals(List.of("New profile"), labels(game));
+    game.press("Enter");
+    assertEquals("Name", game.menu().title());
+    assertEquals("Type the name   Enter saves   Esc cancels", game.menu().help());
+    type(game, "DORA");
+    game.press("Enter");
+    assertEquals("green", game.value("Colour"));
+    assertEquals("Matches 0   Wins 0", game.menu().lines().get(0));
+    game.select("Delete");
+    game.press("Enter");
+    assertEquals(List.of("New profile"), labels(game), "deleted");
+    assertEquals(List.of(), saved(home).profiles());
+  }
+}

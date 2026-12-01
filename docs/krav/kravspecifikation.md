@@ -690,7 +690,7 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | FX_R13.06 | Uppdrag ska ge stjärnor enligt FX_R10.10 och kampanjen ska visa dem. | Bör | W7 | Förslag | planerad |
 | FX_R13.07 | En turnering för upp till åtta lokala spelare ska kunna spelas, alla mot alla, med 3 poäng för vinst och 1 för oavgjort. | Bör | W8 | Förebild | planerad |
 | FX_R13.08 | I Strid ska poängen för ett nedskjutet skepp bero på skillnaden i poäng mellan de två, så att den som ligger under tjänar mer. | Bör | W10 | Förebild | planerad |
-| FX_R13.09 | En spelarprofil ska spara namn, färg, tangenter, framsteg och statistik. | Ska | W5 | FS-2007 | planerad |
+| FX_R13.09 | En spelarprofil ska spara namn, färg, tangenter, framsteg och statistik. | Ska | W5 | FS-2007 | pågår |
 | FX_R13.10 | I flerspelarlägen ska alla skepp och vapen vara tillgängliga från början. | Ska | W8 | Förslag | planerad |
 | FX_R13.11 | En lokal ranglista mellan profiler ska bestå mellan spelomgångar och uppdateras efter varje match. | Ska | W8 | Granskning | planerad |
 | FX_R13.12 | Utseenden som inte påverkar spelet (skeppsform, motorflammans färg, explosionsstil) ska kunna låsas upp av stjärnor och flygkonst. | Bör | W9 | Granskning | planerad |
@@ -890,7 +890,7 @@ Prestandatalen är mål. De mäts första gången i W1 och W4 och justeras däre
 | FX_R19.07 | Spelet ska kunna spelas utan nätverksanslutning. | Ska | W1 | Förslag | klar |
 | FX_R19.08 | Spelet ska kunna lämnas ut som ett paket med egen Java-miljö, så att användaren inte behöver installera Java. | Ska | W9 | Förslag | planerad |
 | FX_R19.09 | Inställningar, profiler, rekord, framsteg och egna banor ska sparas i användarens hemkatalog och överleva en uppdatering av spelet. | Ska | W5 | Förslag | pågår |
-| FX_R19.10 | En trasig inställnings-, profil- eller sparfil ska sparas undan och ersättas med förval, med ett besked till spelaren. | Ska | W5 | Granskning | pågår |
+| FX_R19.10 | En trasig inställnings-, profil- eller sparfil ska sparas undan och ersättas med förval, med ett besked till spelaren. | Ska | W5 | Granskning | klar |
 <!-- /KRAV-TABELL -->
 
 ## 20. Byggordning
