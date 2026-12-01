@@ -2041,6 +2041,57 @@ class GameViewTest {
   }
 
   @Test
+  @Krav({"FX_R08.14", "FX_R07.05"})
+  void whereTheEdgeWrapsTheArrowPointsTheShortWayAcrossIt() {
+    // Player 2 is 3,400 e above player 1, or 600 e below across the bottom edge.
+    for (String edge : List.of(LevelDef.EDGE_WRAP, LevelDef.EDGE_WALL)) {
+      LevelDef level =
+          new LevelDef(
+              net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+              "brunn",
+              4_000,
+              4_000,
+              List.of(),
+              List.of(),
+              List.of(),
+              List.of(
+                  new net.force2dev.fysix2.format.api.SpawnDef(2_000, 300, 90),
+                  new net.force2dev.fysix2.format.api.SpawnDef(2_000, 3_700, 90)),
+              new net.force2dev.fysix2.format.api.Point(0, 0),
+              false,
+              "",
+              "",
+              edge,
+              0,
+              LevelDef.FUEL_UNLIMITED,
+              List.of("duel"),
+              "none",
+              160,
+              2_400,
+              List.of(),
+              List.of(),
+              List.of(),
+              List.of());
+      Duel duel = new Duel(level, "modern", 2, split(true));
+      duel.frames(1);
+      GamePane pane = duel.panes().get(0);
+      DrawList.Polyline arrow =
+          pane.overlay().shapes().stream()
+              .filter(
+                  s ->
+                      s.colour() == Palette.FLAME
+                          && s instanceof DrawList.Polyline l
+                          && l.closed()
+                          && l.size() == 3)
+              .map(DrawList.Polyline.class::cast)
+              .findFirst()
+              .orElseThrow();
+      boolean below = arrow.y(0) < pane.height() / 2.0;
+      assertEquals(LevelDef.EDGE_WRAP.equals(edge), below, edge + ": the arrow at " + arrow.y(0));
+    }
+  }
+
+  @Test
   @Krav("FX_R07.05")
   void beyondASoftEdgeThePlayerIsToldToTurnBack() {
     Duel duel = new Duel(small(LevelDef.EDGE_SOFT, 160, 2400), "modern", 2, split(true));

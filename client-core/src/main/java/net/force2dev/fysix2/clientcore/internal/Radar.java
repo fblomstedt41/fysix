@@ -48,6 +48,7 @@ final class Radar {
    * @param players the player who flies each slot, for the colours
    * @param owners the slots whose nearest enemy, or in a race next gate, is pointed out
    * @param gates the race's gates; empty in a duel
+   * @param wraps whether the level's edge wraps: an arrow then points the short way, across it
    * @return the shapes, in the pane's pixels
    */
   static DrawList build(
@@ -57,7 +58,8 @@ final class Radar {
       int height,
       List<Integer> players,
       List<Integer> owners,
-      List<GateDef> gates) {
+      List<GateDef> gates,
+      boolean wraps) {
     double scale = Camera.screenScale(height);
     DrawList out = new DrawList((float) Math.max(1.0, scale));
     map(view, camera, width, height, players, scale, out, gates, nextGates(view, owners, gates));
@@ -65,12 +67,28 @@ final class Radar {
       GateDef next = nextGate(view, owner, gates);
       if (next != null) {
         // In a race the goal is the next gate (FX_R08.14); rivals are pointed out as well.
-        arrow(next.x(), next.y(), camera, width, height, Palette.LIGHT, scale, out);
+        arrow(
+            nearest(next.x(), camera.x(), view.width(), wraps),
+            nearest(next.y(), camera.y(), view.height(), wraps),
+            camera,
+            width,
+            height,
+            Palette.LIGHT,
+            scale,
+            out);
       }
       int enemy = nearestEnemy(view, owner);
       if (enemy >= 0) {
         ShipState target = view.ship(enemy);
-        arrow(target.x(), target.y(), camera, width, height, colour(players, enemy), scale, out);
+        arrow(
+            nearest(target.x(), camera.x(), view.width(), wraps),
+            nearest(target.y(), camera.y(), view.height(), wraps),
+            camera,
+            width,
+            height,
+            colour(players, enemy),
+            scale,
+            out);
       }
     }
     return out;
@@ -267,6 +285,24 @@ final class Radar {
       }
     }
     return nearest;
+  }
+
+  /**
+   * Where a target lies seen from the camera: on a level whose edge wraps, the copy across the edge
+   * when that is nearer, so that the arrow points the short way (docs/waves/W5/banor.md, B2).
+   */
+  private static double nearest(double target, double from, double size, boolean wraps) {
+    if (!wraps) {
+      return target;
+    }
+    double d = target - from;
+    if (d > size / 2) {
+      return target - size;
+    }
+    if (d < -size / 2) {
+      return target + size;
+    }
+    return target;
   }
 
   /**

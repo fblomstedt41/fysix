@@ -561,7 +561,15 @@ public final class GameView {
         height,
         scene,
         rings,
-        Radar.build(view, still, width, height, players, owners, gates),
+        Radar.build(
+            view,
+            still,
+            width,
+            height,
+            players,
+            owners,
+            gates,
+            LevelDef.EDGE_WRAP.equals(level.edge())),
         hud);
   }
 
