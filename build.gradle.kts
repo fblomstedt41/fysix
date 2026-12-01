@@ -93,7 +93,7 @@ val allowedModuleDependencies =
             (setOf<String>() to
                 setOf(":format", ":sim", ":ai", ":session", ":client-core", ":testkit")),
         ":client-gdx" to (setOf(":client-core") to setOf(":testkit")),
-        ":desktop" to (setOf(":client-gdx") to setOf<String>()),
+        ":desktop" to (setOf(":client-gdx") to setOf(":testkit")),
     )
 
 subprojects {

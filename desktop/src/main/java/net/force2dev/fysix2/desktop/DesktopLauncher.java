@@ -20,20 +20,26 @@ public final class DesktopLauncher {
 
   private DesktopLauncher() {}
 
+  /** The game's window, as the program and its smoke test open it. */
+  static Lwjgl3ApplicationConfiguration configuration(String title) {
+    Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
+    config.setTitle(title);
+    config.setWindowedMode(1280, 720);
+    config.setHdpiMode(HdpiMode.Pixels);
+    config.useVsync(true);
+    // More sources than the 32 voices the game uses, so that libGDX never refuses a sound first
+    // (docs/adr/0032, FX_R15.08).
+    config.setAudioConfig(48, 512, 9);
+    return config;
+  }
+
   /**
    * Program entry point.
    *
    * @param args not used
    */
   public static void main(String[] args) {
-    Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
-    config.setTitle("Fysix 2");
-    config.setWindowedMode(1280, 720);
-    config.setHdpiMode(HdpiMode.Pixels);
-    config.useVsync(true);
-    // More sources than the 32 voices the game uses, so that libGDX never refuses a sound first
-    // (docs/adr/0032).
-    config.setAudioConfig(48, 512, 9);
+    Lwjgl3ApplicationConfiguration config = configuration("Fysix 2");
     try {
       // The Gradle task `run` says where flights are saved; started any other way, none are.
       String flightDir = System.getProperty("fysix.flightDir");

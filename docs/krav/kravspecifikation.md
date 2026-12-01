@@ -738,15 +738,15 @@ libGDX ljud kan ställa styrka, tonhöjd och sidoläge per ljud, men har inget f
 <!-- KRAV-TABELL kapitel=15 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R15.01 | Motorn ska ha ett oavbrutet ljud som följer gaspådraget i styrka och ton, och vara spelets djupaste ljud. | Ska | W3 | Förebild | pågår |
+| FX_R15.01 | Motorn ska ha ett oavbrutet ljud som följer gaspådraget i styrka och ton, och vara spelets djupaste ljud. | Ska | W3 | Förebild | klar |
 | FX_R15.02 | Varje händelse ska ha ett eget ljud: skott, sköldträff, skrovträff, väggkontakt, explosion i varje storlek, plock, landning, tankning, målsökning och varningar för lågt bränsle och skrov. Inga två ska dela ljud. | Ska | W3 | FS-2007 | pågår |
-| FX_R15.03 | Ljud ska placeras i sidled och dämpas efter avståndet till kameran. | Ska | W3 | Förslag | pågår |
+| FX_R15.03 | Ljud ska placeras i sidled och dämpas efter avståndet till kameran. | Ska | W3 | Förslag | klar |
 | FX_R15.04 | Gravitationen ska höras: en låg ton som växer med dragningen där skeppet är. | Bör | W9 | Förslag | planerad |
 | FX_R15.05 | När en tryckvåg passerar kameran ska en duns höras, och övrigt ljud ska sänkas i styrka och ton en kort stund. | Bör | W9 | Förslag | planerad |
 | FX_R15.06 | Musik ska finnas i lager som följer läget: lugn, spänning, strid. Banan ska välja musik. | Bör | W9 | FS-2007 | planerad |
 | FX_R15.07 | Ljudstyrka ska ställas in var för sig för allt, effekter, musik och gränssnitt. | Ska | W3 | Fysix | pågår |
-| FX_R15.08 | Minst 32 ljud ska kunna spelas samtidigt. När alla röster är upptagna ska det minst viktiga ljudet ge plats för ett viktigare, enligt en angiven förtursordning. Ljudresurser ska återanvändas och frigöras; ljud får inte laddas eller skapas i spelslingan. | Ska | W3 | Fysix | pågår |
-| FX_R15.09 | Ljudfel ska loggas och inte tystas ned. | Ska | W3 | Fysix | pågår |
+| FX_R15.08 | Minst 32 ljud ska kunna spelas samtidigt. När alla röster är upptagna ska det minst viktiga ljudet ge plats för ett viktigare, enligt en angiven förtursordning. Ljudresurser ska återanvändas och frigöras; ljud får inte laddas eller skapas i spelslingan. | Ska | W3 | Fysix | klar |
+| FX_R15.09 | Ljudfel ska loggas och inte tystas ned. | Ska | W3 | Fysix | klar |
 | FX_R15.10 | Alla ljud ska ligga som filer som går att byta ut. | Bör | W3 | Förslag | klar |
 | FX_R15.11 | Ljudeffekter och musik ska skapas ur parameterfiler i projektet (syntes), så att varje ljud går att återskapa och ändra. | Ska | W3 | Önskemål | pågår |
 | FX_R15.12 | Projektet ska ha en förteckning över allt ljud-, bild- och textmaterial med källa och licens. | Ska | W3 | Granskning | pågår |

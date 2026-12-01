@@ -36,12 +36,14 @@ class AudioTest {
 
   /** A sound system that writes down what it is asked to do. */
   static final class Recorder implements AudioPort {
-    record Call(String what, Sound sound, long voice, float volume, float pitch, float pan) {}
+    record Call(
+        String what, Sound sound, long voice, float volume, float pitch, float pan, boolean loop) {}
 
     final List<Call> calls = new ArrayList<>();
     final Set<Long> playing = new HashSet<>();
     Sound broken;
     Sound refused;
+    Sound brokenChange;
     long next;
 
     @Override
@@ -54,19 +56,22 @@ class AudioTest {
       }
       long voice = next++;
       playing.add(voice);
-      calls.add(new Call("play", sound, voice, volume, pitch, pan));
+      calls.add(new Call("play", sound, voice, volume, pitch, pan, loop));
       return voice;
     }
 
     @Override
     public void change(Sound sound, long voice, float volume, float pitch, float pan) {
-      calls.add(new Call("change", sound, voice, volume, pitch, pan));
+      if (sound == brokenChange) {
+        throw new IllegalStateException("no source for " + sound);
+      }
+      calls.add(new Call("change", sound, voice, volume, pitch, pan, false));
     }
 
     @Override
     public void stop(Sound sound, long voice) {
       playing.remove(voice);
-      calls.add(new Call("stop", sound, voice, 0, 0, 0));
+      calls.add(new Call("stop", sound, voice, 0, 0, 0, false));
     }
 
     List<Sound> played() {
@@ -539,5 +544,55 @@ class AudioTest {
         port.calls.stream().filter(c -> c.what().equals("stop")).map(Recorder.Call::sound).toList();
     assertEquals(List.of(Sound.SHOT), stopped);
     assertEquals(3, port.played().stream().filter(s -> s == Sound.EXPLOSION).count());
+  }
+
+  @Test
+  @Krav({"FX_R15.01", "FX_R15.03"})
+  void theEngineLoopsWithoutABreakAndIsHeardOnTheSideItsShipIsOn() {
+    Recorder port = new Recorder();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    // A camera far to the left of both ships: every engine is to the right.
+    var ship = duel.sim.view().ship(0);
+    List<AudioDirector.Listener> left =
+        List.of(new AudioDirector.Listener(ship.x() - 900, ship.y(), 1000));
+    duel.frames(1);
+    audio.update(duel.sim.view(), List.of(), left, 1.0 / 60);
+    Recorder.Call started = port.calls.get(0);
+    assertEquals(Sound.ENGINE, started.sound());
+    assertTrue(started.loop(), "the engine loops");
+    duel.frames(1);
+    audio.update(duel.sim.view(), List.of(), left, 1.0 / 60);
+    Recorder.Call changed =
+        port.calls.stream()
+            .filter(c -> c.what().equals("change") && c.voice() == started.voice())
+            .reduce((a, b) -> b)
+            .orElseThrow();
+    assertTrue(changed.pan() > 0.4, "to the right while it plays: " + changed.pan());
+  }
+
+  @Test
+  @Krav("FX_R15.03")
+  void aSoundFarAboveOrBelowTheCameraIsQuieterToo() {
+    assertEquals(1.0, AudioDirectorProbe.reach(0, 800, HERE), "within the view, full");
+    double above = AudioDirectorProbe.reach(0, 2000, HERE);
+    assertTrue(above > 0 && above < 1, "above the view, quieter: " + above);
+    assertEquals(0.0, AudioDirectorProbe.reach(0, -3500, HERE), "three views below, silent");
+  }
+
+  @Test
+  @Krav("FX_R15.09")
+  void anEngineThatCannotBeChangedIsLoggedAsAnError() {
+    Recorder port = new Recorder();
+    port.brokenChange = Sound.ENGINE;
+    Log log = new Log();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), log);
+    for (int f = 0; f < 3; f++) {
+      duel.frames(1);
+      audio.update(duel.sim.view(), List.of(), HERE, 1.0 / 60);
+    }
+    assertFalse(log.lines.isEmpty(), "logged");
+    assertTrue(log.lines.get(0).startsWith("ERROR"), "as an error: " + log.lines.get(0));
   }
 }

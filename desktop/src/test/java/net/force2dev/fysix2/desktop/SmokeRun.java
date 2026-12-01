@@ -5,7 +5,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.controllers.Controllers;
-import com.badlogic.gdx.graphics.glutils.HdpiMode;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -60,12 +59,7 @@ public final class SmokeRun extends ApplicationAdapter {
   public static void main(String[] args) {
     double seconds = Double.parseDouble(args[0]);
     Path report = Path.of(args[1]);
-    Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
-    config.setTitle("Fysix 2 röktest");
-    config.setWindowedMode(1280, 720);
-    config.setHdpiMode(HdpiMode.Pixels);
-    config.useVsync(true);
-    config.setAudioConfig(48, 512, 9);
+    Lwjgl3ApplicationConfiguration config = DesktopLauncher.configuration("Fysix 2 röktest");
     SmokeRun run = new SmokeRun(seconds, report);
     Logger root = Logger.getLogger("");
     root.addHandler(

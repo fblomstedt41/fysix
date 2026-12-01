@@ -11,6 +11,7 @@ dependencies {
   implementation(libs.gdx.backend.lwjgl3)
   runtimeOnly(libs.gdx.controllers.desktop)
   runtimeOnly(variantOf(libs.gdx.platform) { classifier("natives-desktop") })
+  testImplementation(project(":testkit"))
 }
 
 application { mainClass = "net.force2dev.fysix2.desktop.DesktopLauncher" }
