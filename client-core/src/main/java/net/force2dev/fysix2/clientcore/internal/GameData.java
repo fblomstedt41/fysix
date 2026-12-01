@@ -95,24 +95,9 @@ public final class GameData {
     // game has: a ship class with a weapon that is not there, or a start point the fighter does not
     // fit, is found here and not when a duel starts.
     for (int l = 0; l < levels.size(); l++) {
-      for (RuleSet set : rules) {
-        for (String mode : levels.get(l).modes()) {
-          List<Pilot> pilots = new ArrayList<>();
-          for (int i = 0; i < 4; i++) {
-            pilots.add(new Pilot(fighter, i, set.lives()));
-          }
-          List<String> problems =
-              Simulations.check(
-                  new MatchSetup(levels.get(l), tuning, set, weapons(), pilots, 0L, mode));
-          if (!problems.isEmpty()) {
-            // The level, the tuning and the ship class are only wrong together: all are named.
-            throw new FormatException(
-                levelPaths.get(l) + " (with data/tuning.json and data/ships/fighter.json)",
-                "cannot be played under " + set.name() + ": " + problems);
-          }
-        }
-      }
+      checkPlayable(levels.get(l), levelPaths.get(l));
     }
+    shipped = levels.size();
     shippedSettings = Formats.readSettings(bytes(read, "data/settings.json"), "data/settings.json");
     for (Sound sound : Sound.values()) {
       String path = "sounds/" + sound.id() + ".json";
@@ -127,6 +112,49 @@ public final class GameData {
     }
     files.put(path, content);
     return new ByteArrayInputStream(content);
+  }
+
+  /** Throws, naming the level, when four fighters cannot play it under every rule set. */
+  private void checkPlayable(LevelDef level, String path) {
+    for (RuleSet set : rules) {
+      for (String mode : level.modes()) {
+        List<Pilot> pilots = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+          pilots.add(new Pilot(fighter, i, set.lives()));
+        }
+        List<String> problems =
+            Simulations.check(new MatchSetup(level, tuning, set, weapons(), pilots, 0L, mode));
+        if (!problems.isEmpty()) {
+          // The level, the tuning and the ship class are only wrong together: all are named.
+          throw new FormatException(
+              path + " (with data/tuning.json and data/ships/fighter.json)",
+              "cannot be played under " + set.name() + ": " + problems);
+        }
+      }
+    }
+  }
+
+  /** How many of the levels ship with the game; the player's own come after them. */
+  private final int shipped;
+
+  /**
+   * Adds one of the player's own levels, read and checked as a shipped one is (FX_R18.14).
+   *
+   * @param path the level's name in the player's directory, such as "banor/min.json"
+   * @param content the file
+   * @throws FormatException naming the file and what is wrong with it
+   */
+  void addOwnLevel(String path, byte[] content) {
+    LevelDef level = Formats.readLevel(new ByteArrayInputStream(content), path);
+    checkPlayable(level, path);
+    files.put(path, content);
+    levels.add(level);
+    levelPaths.add(path);
+  }
+
+  /** Tells whether a level is one of the player's own. */
+  boolean own(int level) {
+    return level >= shipped;
   }
 
   /**

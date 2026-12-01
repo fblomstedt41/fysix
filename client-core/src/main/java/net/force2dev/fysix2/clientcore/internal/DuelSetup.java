@@ -53,6 +53,20 @@ public final class DuelSetup {
   /** The most bombs the ship class carries (FX_R03.06). */
   private int magazine;
 
+  /** Where the player's own levels begin in the duel's list and in the race's. */
+  private final int[] ownFrom = {Integer.MAX_VALUE, Integer.MAX_VALUE};
+
+  /**
+   * Says where the player's own levels begin in each mode's list; they are marked as the player's.
+   *
+   * @param duel the first own level among the duel's
+   * @param race the first own level among the race's
+   */
+  void ownFrom(int duel, int race) {
+    ownFrom[0] = duel;
+    ownFrom[1] = race;
+  }
+
   /** The bombs each player chooses to carry, 0 to the magazine (FX_R03.07). */
   final int[] bombs = new int[4];
 
@@ -179,7 +193,14 @@ public final class DuelSetup {
                   default -> "setup.raceFirst";
                 }),
             !levelNames.get(1).isEmpty()));
-    rows.add(new MenuRow(texts.get("setup.level"), levels().get(level), true));
+    String levelName = levels().get(level);
+    rows.add(
+        new MenuRow(
+            texts.get("setup.level"),
+            level >= ownFrom[mode == 0 ? 0 : 1]
+                ? texts.format("setup.ownLevel", levelName)
+                : levelName,
+            true));
     rows.add(new MenuRow(texts.get("setup.rules"), ruleNames.get(rules), true));
     rows.add(
         new MenuRow(

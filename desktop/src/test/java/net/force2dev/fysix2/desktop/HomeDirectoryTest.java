@@ -3,6 +3,7 @@ package net.force2dev.fysix2.desktop;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,5 +50,37 @@ class HomeDirectoryTest {
     assertArrayEquals(new byte[] {1}, Files.readAllBytes(root.resolve("rekord.json.trasig")));
     assertArrayEquals(new byte[] {2}, Files.readAllBytes(root.resolve("rekord.json.trasig2")));
     assertNull(files.read("rekord.json"));
+  }
+
+  @Test
+  @Krav("FX_R18.14")
+  void theFilesOfAFolderAreListedInOrderAndAMissingFolderHasNone(@TempDir Path root) {
+    HomeDirectory files = new HomeDirectory(root);
+    assertEquals(java.util.List.of(), files.list("banor"));
+    files.write("banor/b.json", new byte[] {1});
+    files.write("banor/a.json", new byte[] {2});
+    files.write("rekord.json", new byte[] {3});
+    assertEquals(java.util.List.of("a.json", "b.json"), files.list("banor"));
+    assertArrayEquals(new byte[] {2}, files.read("banor/a.json"));
+  }
+
+  @Test
+  @Krav("FX_R18.14")
+  void theShippedFilesTravelInTheProgramItselfWhereverItIsStartedFrom() {
+    // The program's own package carries the game's files, so that the window finds them through
+    // libGDX's internal files even when it is not started in the assets folder.
+    assertFalse(
+        Files.exists(Path.of("levels/grottan.json")), "the tests do not run in the assets folder");
+    com.badlogic.gdx.Files before = com.badlogic.gdx.Gdx.files;
+    try {
+      com.badlogic.gdx.Gdx.files = new com.badlogic.gdx.backends.lwjgl3.Lwjgl3Files();
+      for (String path :
+          java.util.List.of("levels/grottan.json", "data/tuning.json", "text/sv.json")) {
+        assertNotNull(HomeDirectoryTest.class.getResource("/" + path), path);
+        assertNotNull(LabMode.read(path), "the program reads " + path);
+      }
+    } finally {
+      com.badlogic.gdx.Gdx.files = before;
+    }
   }
 }

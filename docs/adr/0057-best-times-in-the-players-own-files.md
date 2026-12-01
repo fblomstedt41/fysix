@@ -30,3 +30,10 @@ Until now only the desktop program touched the user's directory: it reads and wr
 - **A broken settings file** is set aside like the records, and the game starts with the shipped settings. The main menu says "Inställningarna gick inte att läsa och är sparade som settings.json.trasig; spelet börjar med förvalen." Before, the file was only logged and left in place, and the player was not told.
 - **A game that cannot read its own data** still opens to name what is wrong. When it has no settings of the player's, it uses settings with no player keys; the menu keys are fixed and need none.
 - **FX_R19.10** still waits for the profile file, which comes with the profiles.
+
+## Addendum, 2026-12-01: the player's own levels, and the shipped files in the program
+
+- **`HomeFiles.list(folder)`** gives the files of a folder in the player's directory, in alphabetical order; none when it is missing. `write` now makes the folders a file needs.
+- **The player's own levels** lie in `banor/` in the player's directory (`~/.fysix2/banor/` on the desktop), one `.json` file each (FX_R18.14). The game reads and checks them as it does its own, and offers them after the shipped levels of their modes, marked "(egen)" / "(yours)". A recording names such a level by `banor/<file>`.
+- **An own level that cannot be read or played** is left out and named in the main menu, and logged. It is not set aside: it is the player's work, perhaps half done in the editor.
+- **The desktop program carries the game's files** in its own package (the `assets` folder as resources), so that libGDX's internal files find them through the class path wherever the program is started from.

@@ -2332,7 +2332,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Fysix
-    status: planerad
+    status: klar
   - id: FX_R18.15
     text: "Editorns gränssnitt ska byggas med libGDX eget gränssnittsbibliotek (scene2d.ui) med VisUI."
     prio: Bör

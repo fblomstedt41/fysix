@@ -11,6 +11,7 @@ import net.force2dev.fysix2.clientcore.api.MenuKey;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Sound;
+import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
@@ -124,6 +125,9 @@ public final class GameFlow {
               System.Logger.Level.WARNING,
               "inställningarna nämner handlingar som spelet inte har; de hoppas över: " + unknown);
     }
+    if (data != null) {
+      loadOwnLevels(data, environment);
+    }
     this.setup =
         data == null
             ? null
@@ -134,6 +138,7 @@ public final class GameFlow {
                 data.ruleLives());
     if (setup != null) {
       setup.carry(data.fighter);
+      setup.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"));
     }
     this.state = data == null ? State.FAILED : State.MAIN;
     this.bestTimes = data == null ? null : new BestTimes(environment.home(), environment.logger());
@@ -528,11 +533,53 @@ public final class GameFlow {
     };
   }
 
+  /** What was wrong with the player's own levels that could not be read, file by file. */
+  private final List<String> brokenOwnLevels = new ArrayList<>();
+
+  /** The folder of the player's own levels in the player's directory (FX_R18.14). */
+  static final String OWN_LEVELS = "banor";
+
+  /**
+   * Reads the player's own levels and offers them after the shipped ones. One that cannot be read
+   * or played is left out and named in the main menu; it is the player's work, so it is not moved.
+   */
+  private void loadOwnLevels(GameData data, GameSession.Environment environment) {
+    for (String name : environment.home().list(OWN_LEVELS)) {
+      if (!name.endsWith(".json")) {
+        continue;
+      }
+      String path = OWN_LEVELS + "/" + name;
+      byte[] content = environment.home().read(path);
+      try {
+        data.addOwnLevel(path, content == null ? new byte[0] : content);
+      } catch (FormatException e) {
+        brokenOwnLevels.add(e.getMessage());
+        environment
+            .logger()
+            .log(System.Logger.Level.WARNING, "en egen bana gick inte att läsa: " + path, e);
+      }
+    }
+  }
+
+  /** How many of a mode's levels ship with the game; the player's own follow them. */
+  private static int shippedOf(GameData data, String mode) {
+    int shipped = 0;
+    for (int l : data.levelsFor(mode)) {
+      shipped += data.own(l) ? 0 : 1;
+    }
+    return shipped;
+  }
+
   /** What happened to the player's broken files, for the main menu (FX_R19.10). */
   private List<String> notices(Texts texts) {
     List<String> lines = new ArrayList<>();
-    for (String notice :
-        List.of(store.notice(texts), bestTimes == null ? "" : bestTimes.notice(texts))) {
+    List<String> all =
+        new ArrayList<>(
+            List.of(store.notice(texts), bestTimes == null ? "" : bestTimes.notice(texts)));
+    for (String broken : brokenOwnLevels) {
+      all.add(texts.format("notice.ownLevel", broken));
+    }
+    for (String notice : all) {
       if (!notice.isEmpty()) {
         lines.add(notice);
       }

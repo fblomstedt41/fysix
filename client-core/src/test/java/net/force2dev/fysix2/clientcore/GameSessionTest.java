@@ -822,6 +822,71 @@ class GameSessionTest {
     }
   }
 
+  /** The shipped Tvillingarna under another name, as a player's own level. */
+  private static byte[] ownLevel(String name) throws IOException {
+    String text =
+        Files.readString(
+            Path.of(System.getProperty("fysix.assets")).resolve("levels/tvillingarna.json"));
+    return text.replaceFirst("\"name\"\\s*:\\s*\"[^\"]*\"", "\"name\": \"" + name + "\"")
+        .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+  }
+
+  @Test
+  @Krav({"FX_R18.14", "FX_R19.09"})
+  void aPlayersOwnLevelIsOfferedAfterTheShippedOnesAndPlayed() throws IOException {
+    MemoryHome home = new MemoryHome();
+    home.files.put("banor/min.json", ownLevel("Min bana"));
+    Game game = new Game(java.util.Map.of(), null, System.getLogger("test"), home);
+    assertEquals(List.of(), game.menu().lines(), "nothing wrong");
+    game.press("Enter");
+    game.select("Bana");
+    List<String> offered = new ArrayList<>();
+    for (int i = 0; i < 6; i++) {
+      offered.add(game.value("Bana"));
+      game.press("Right");
+    }
+    assertEquals("Min bana (egen)", offered.get(5), "after the five shipped: " + offered);
+    game.press("Left");
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    game.press("Escape");
+    game.select("Avbryt matchen");
+    game.press("Enter");
+    assertTrue(
+        game.recordings.get(0).header().setup().startsWith("duel banor/min.json "),
+        game.recordings.get(0).header().setup());
+  }
+
+  @Test
+  @Krav({"FX_R18.14", "FX_R19.10"})
+  void anOwnLevelThatCannotBeReadIsNamedAndTheGameOpensWithoutIt() throws IOException {
+    MemoryHome home = new MemoryHome();
+    home.files.put("banor/a-trasig.json", "{".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    home.files.put("banor/b-hel.json", ownLevel("Hel"));
+    home.files.put("banor/c-anteckning.txt", new byte[] {1});
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    Game game = new Game(java.util.Map.of(), null, log, home);
+    assertEquals("Fysix 2", game.menu().title(), "the game opens");
+    assertEquals(1, game.menu().lines().size(), game.menu().lines().toString());
+    assertTrue(
+        game.menu()
+            .lines()
+            .get(0)
+            .startsWith("En egen bana gick inte att läsa: banor/a-trasig.json"),
+        game.menu().lines().toString());
+    assertEquals(1, log.count("WARNING en egen bana gick inte att läsa"), log.lines.toString());
+    assertTrue(home.files.containsKey("banor/a-trasig.json"), "the player's file is left alone");
+    game.press("Enter");
+    game.select("Bana");
+    for (int i = 0; i < 5; i++) {
+      game.press("Right");
+    }
+    assertEquals("Hel (egen)", game.value("Bana"), "the whole one is offered");
+    game.press("Right");
+    assertEquals("Tvillingarna", game.value("Bana"), "and no other");
+  }
+
   @Test
   @Krav("FX_R19.09")
   void settingsSavedInOneRunAreInForceInTheNext() {

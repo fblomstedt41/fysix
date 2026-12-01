@@ -387,6 +387,10 @@ class TextWalkTest {
               // GameSessionTest.theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded.
               "hud.brake",
               "hud.noEquipment",
+              // The player's own levels: GameSessionTest.aPlayersOwnLevelIsOffered... and
+              // anOwnLevelThatCannotBeReadIsNamed...
+              "setup.ownLevel",
+              "notice.ownLevel",
               // Two ships destroyed at once, and a race nobody finishes.
               "results.draw",
               "results.noFinish",

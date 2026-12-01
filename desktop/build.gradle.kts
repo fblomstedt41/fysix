@@ -43,7 +43,12 @@ val writeVersion by
       }
     }
 
-sourceSets.main { resources.srcDir(writeVersion) }
+// The game's files travel in the program itself, so that it finds them wherever it is started
+// from (FX_R18.14): libGDX's internal files fall back to the class path.
+sourceSets.main {
+  resources.srcDir(writeVersion)
+  resources.srcDir(rootProject.layout.projectDirectory.dir("assets"))
+}
 
 tasks.named<JavaExec>("run") {
   workingDir = rootProject.layout.projectDirectory.dir("assets").asFile

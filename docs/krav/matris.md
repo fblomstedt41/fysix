@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
-| W5 | 50 | 17 | 28 | 0 |
+| W5 | 50 | 18 | 29 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -266,11 +266,11 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R13.04 | Ska | klar | `GameSessionTest.theRacingBotFliesARaceFromTheMenuAndTheResultsShowTheBestTimeItCannotBeat`, `BestTimesTest.aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart`, `BestTimesTest.aTimeSetWithOtherRulesThanTheModesStandardIsMarkedAsChangedRules`, `RecordsFormatTest.aBestTimeIsKeptPerLevelModeAndRuleSetWithTheMarkOfChangedRules` | – |
 | FX_R13.09 | Ska | planerad | – | – |
 | FX_R16.09 | Ska | pågår | `ArchitectureTest.noInterfaceTextIsWrittenInSwedishInTheCodeButOnlyInTheTextFiles`, `ArchitectureTest.theRuleOnSwedishLiteralsFindsThePlantedWordsAndNothingElse`, `LanguageTest.switchingToEnglishInTheSettingsChangesTheMenusAtOnceAndTheChoiceSurvivesARestart`, `LanguageTest.theMainMenuTheSetupTheMatchAndTheResultsSpeakEnglish`, `LanguageTest.theRaceSpeaksEnglishGateByGateAndInItsResults`, `LanguageTest.anUnknownLanguageInTheSettingsGivesSwedishAndIsLogged`, `LanguageTest.aBrokenTextFileOpensTheGameOnItsFailureScreenNamingTheFileAndTheKey`, `LanguageTest.theFlightLabSpeaksTheLanguageItIsOpenedIn`, `TextKeysTest.everyKeyTheCodeNamesIsInTheTextFilesAndEveryKeyThereIsNamedByTheCode`, `TextKeysTest.aMisspelledKeyAndAKeyNoCodeNamesAreBothFound`, `TextWalkTest.everyScreenInBothLanguagesTakesItsWordsFromItsOwnLanguagesFile`, `BestTimesTest.theBestTimeAndABrokenFileAreToldInTheLanguageInForce`, `TextsTest.bothLanguagesHaveTheSameKeysAndTheSamePlaceholdersForEachKey`, `TextsTest.aFileThatLacksAKeyOfTheOtherIsRefusedNamingTheFileAndTheKey`, `TextsTest.aTextWithOtherPlaceholdersThanTheOtherLanguagesIsRefusedNamingTheFileAndTheKey`, `TextsTest.anUnknownKeyOrAValueTooManyIsAnErrorAndNotASilentFallback`, `TextsTest.placeholdersAreFilledByNumberAndEverythingElseStandsAsWritten`, `TextsTest.theGamesOwnWordsForBrokenTextFilesAreTheSwedishFilesWords`, `TextsFormatTest.textsAreReadByKeyInTheirOrderWithPlaceholdersAndApostrophesAsWritten`, `TextsFormatTest.aTextWithABraceThatIsNoPlaceholderOrASkippedNumberIsRefusedNamingItsKey`, `TextsFormatTest.aFileThatCannotBeTrustedIsRefusedNamingTheFileAndTheKey` | – |
-| FX_R18.14 | Ska | planerad | – | – |
+| FX_R18.14 | Ska | klar | `GameSessionTest.aPlayersOwnLevelIsOfferedAfterTheShippedOnesAndPlayed`, `GameSessionTest.anOwnLevelThatCannotBeReadIsNamedAndTheGameOpensWithoutIt`, `HomeDirectoryTest.theFilesOfAFolderAreListedInOrderAndAMissingFolderHasNone`, `HomeDirectoryTest.theShippedFilesTravelInTheProgramItselfWhereverItIsStartedFrom` | – |
 | FX_R18.15 | Bör | planerad | – | – |
 | FX_R19.04 | Bör | pågår | `StartTimeTest.theGameReachesItsMainMenuWithinFiveSecondsAndLoadsEveryLevelWithinTwo` | – |
-| FX_R19.09 | Ska | pågår | `GameSessionTest.settingsSavedInOneRunAreInForceInTheNext`, `BestTimesTest.aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart`, `HomeDirectoryTest.aFileWrittenIsReadAgainByTheNextStartAndLiesInTheUsersOwnDirectory` | – |
-| FX_R19.10 | Ska | pågår | `GameSessionTest.aBrokenSettingsFileIsSetAsideAndTheGameStartsWithTheShippedSettings`, `GameSessionTest.aBrokenRecordsFileIsSetAsideAndTheMainMenuSaysSo`, `BestTimesTest.aBrokenRecordsFileIsSetAsideAndTheGameStartsWithoutBestTimes`, `HomeDirectoryTest.aBrokenFileIsMovedAsideWithoutLosingAnEarlierOne`, `RecordsFormatTest.aRecordsFileThatCannotBeTrustedIsRejectedSoThatTheGameCanSetItAside` | – |
+| FX_R19.09 | Ska | pågår | `GameSessionTest.aPlayersOwnLevelIsOfferedAfterTheShippedOnesAndPlayed`, `GameSessionTest.settingsSavedInOneRunAreInForceInTheNext`, `BestTimesTest.aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart`, `HomeDirectoryTest.aFileWrittenIsReadAgainByTheNextStartAndLiesInTheUsersOwnDirectory` | – |
+| FX_R19.10 | Ska | pågår | `GameSessionTest.anOwnLevelThatCannotBeReadIsNamedAndTheGameOpensWithoutIt`, `GameSessionTest.aBrokenSettingsFileIsSetAsideAndTheGameStartsWithTheShippedSettings`, `GameSessionTest.aBrokenRecordsFileIsSetAsideAndTheMainMenuSaysSo`, `BestTimesTest.aBrokenRecordsFileIsSetAsideAndTheGameStartsWithoutBestTimes`, `HomeDirectoryTest.aBrokenFileIsMovedAsideWithoutLosingAnEarlierOne`, `RecordsFormatTest.aRecordsFileThatCannotBeTrustedIsRejectedSoThatTheGameCanSetItAside` | – |
 
 ## W6
 

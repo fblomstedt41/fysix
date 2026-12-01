@@ -27,6 +27,18 @@ public final class MemoryHome implements HomeFiles {
   }
 
   @Override
+  public List<String> list(String folder) {
+    List<String> names = new ArrayList<>();
+    for (String name : files.keySet()) {
+      if (name.startsWith(folder + "/")) {
+        names.add(name.substring(folder.length() + 1));
+      }
+    }
+    names.sort(null);
+    return names;
+  }
+
+  @Override
   public String setAside(String name) {
     String aside = name + ".trasig";
     files.put(aside, files.remove(name));

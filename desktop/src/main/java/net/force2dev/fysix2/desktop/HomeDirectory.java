@@ -6,6 +6,9 @@ import java.lang.System.Logger.Level;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
 
 /**
@@ -47,12 +50,28 @@ final class HomeDirectory implements HomeFiles {
     Path file = root.resolve(name);
     Path fresh = root.resolve(name + ".ny");
     try {
-      Files.createDirectories(root);
+      Files.createDirectories(file.getParent());
       Files.write(fresh, content);
       Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
     } catch (IOException e) {
       LOG.log(Level.ERROR, "Filen gick inte att spara: " + file, e);
     }
+  }
+
+  @Override
+  public List<String> list(String folder) {
+    Path directory = root.resolve(folder);
+    List<String> names = new ArrayList<>();
+    if (!Files.isDirectory(directory)) {
+      return names;
+    }
+    try (Stream<Path> files = Files.list(directory)) {
+      files.filter(Files::isRegularFile).forEach(f -> names.add(f.getFileName().toString()));
+    } catch (IOException e) {
+      LOG.log(Level.WARNING, "Katalogen gick inte att läsa: " + directory, e);
+    }
+    names.sort(null);
+    return names;
   }
 
   @Override
