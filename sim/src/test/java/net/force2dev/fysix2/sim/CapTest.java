@@ -153,6 +153,42 @@ class CapTest {
     assertEquals(SimConstants.MAX_SHOTS, sim.view().shotCount(), "still full");
   }
 
+  @Test
+  @Krav("FX_R05.14")
+  void aFullLevelBLosesNoShotButByItsLifeOrAHit() {
+    // Four sprayers fill level B with shots that live a minute and feel no gravity, flying up into
+    // empty space, then stop: for ten seconds nothing ends, so nothing may go.
+    WeaponDef spray =
+        new WeaponDef(FormatVersion.WEAPON, "spray", 300, 120, 0.01, 1, 0, 0, 60, 0, 0, 0, 4096);
+    ShipDef sprayer = armed(TestWorlds.fighter(), "sprayer", "spray");
+    TestWorlds.Builder builder = TestWorlds.level(100_000, 100_000);
+    List<Pilot> pilots = new ArrayList<>();
+    List<PlayerInput> fill = new ArrayList<>();
+    List<PlayerInput> idle = new ArrayList<>();
+    for (int i = 0; i < 4; i++) {
+      builder.spawn(10_000 + i * 20_000, 10_000, 90);
+      pilots.add(new Pilot(sprayer, i, 3));
+      fill.add(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+      idle.add(PlayerInput.NONE);
+    }
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                builder.build(),
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(spray),
+                pilots,
+                0L));
+    while (sim.view().shotCount() < SimConstants.MAX_SHOTS) {
+      TestWorlds.runAll(sim, 1, fill);
+    }
+    for (int t = 0; t < 120 * 10; t++) {
+      TestWorlds.runAll(sim, 1, idle);
+      assertEquals(SimConstants.MAX_SHOTS, sim.view().shotCount(), "step " + t);
+    }
+  }
+
   private static ShipDef armed(ShipDef f, String id, String weapon) {
     return new ShipDef(
         f.formatVersion(),

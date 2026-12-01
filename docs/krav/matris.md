@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 30 | 47 | 1 |
 | W2 | 18 | 11 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
-| W4 | 30 | 13 | 29 | 0 |
+| W4 | 30 | 14 | 29 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
@@ -198,7 +198,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.08 | Ska | pågår | `AsteroidTest.aShipThatShootsAHeavyAsteroidApartIsNotHitByItsOwnShotsInTheBlast`, `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass` | – |
 | FX_R05.09 | Ska | klar | `ExplosionTest.theHeavierTheWreckTheMoreShrapnelUpToTheMost`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits`, `ExplosionTest.shrapnelBelongsToTheWreckNotToTheShipThatDestroyedIt` | – |
 | FX_R05.13 | Ska | pågår | `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum`, `JetTest.theJetPushesAnotherShipByItsMass`, `JetTest.aBigObjectIsPushedByThePartOfItThatReachesIntoTheJet`, `LooseCollisionTest.aStoneThrownAtAShipPushesItByItsMomentumAndHurtsIt`, `LooseCollisionTest.aShipFlyingIntoAStonePushesItAway`, `LooseCollisionTest.twoStonesBounceOffEachOtherByMomentumAndMass`, `LooseCollisionTest.anAsteroidThatHitsAShipHardEnoughExplodesOnThatShipsAccount`, `OffAxisTest.aLooseCollisionAtAnAngleKeepsMomentumInBothDirections` | – |
-| FX_R05.14 | Ska | pågår | `ParticlesTest.whenTheStoreIsFullTheOldestParticleGivesWayNotTheOneNearestItsEnd` | – |
+| FX_R05.14 | Ska | klar | `ParticlesTest.whenTheStoreIsFullTheOldestParticleGivesWayNotTheOneNearestItsEnd`, `CapTest.aFullLevelBLosesNoShotButByItsLifeOrAHit` | – |
 | FX_R05.16 | Ska | klar | `CapTest.whenLevelBIsFullTheOldestShotEndsSoANewOneCanBeFired`, `CapTest.whenLevelBIsFullAShotThatDestroysAShipEndsThereAndAllTheWrecksShrapnelFlies`, `CapTest.levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother` | – |
 | FX_R06.04.07 | Ska | klar | `FormatsTest.aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes`, `BombTest.theSecondButtonDropsABombThatExplodesWhenItsFuseRunsOut`, `BombTest.aBombGoesOffWhereItHitsAndPushesMoreThanItHurts`, `BombTest.aBombThatGoesOffOnItsFuseLeavesItsThrowerAlone` | – |
 | FX_R06.07 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits` | – |

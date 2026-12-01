@@ -2,11 +2,11 @@
 
 Ett 2D-spel där man flyger ett skepp med rotation och dragkraft i en värld av planeter, månar och väggar, med gravitationen som huvudmekanik. Skrivet i Java 21 med libGDX. Efterföljare till Fysix från 2007–2010.
 
-Spelet byggs i vågor. **Läget just nu: våg W0 och W1 är klara; W1 är provflugen av beställaren, som svarade "bygg klart allt, detta funkar bra!". Våg W2 (kamera, landning, fartak, flyghjälp, sandlåda) är byggd och granskad (`docs/waves/W2/grindrapport.md`). Våg W3 (duell för två till fyra vid samma dator, kanon, sköld, en enkel bot, menyer, ljud) är byggd och granskad och väntar på beställarens spelprov (`docs/waves/W3/grindrapport.md`). Ingen människa har sett W2 eller W3 i rörelse.**
+Spelet byggs i vågor. **Läget just nu: W1:s grind är passerad 2026-11-28 på beställarens besked "bygg klart allt, detta funkar bra!" (taggen `wave-1`); W0:s grind väntar på att beställaren själv sätter taggen (`docs/waves/W0/grindrapport.md`). Några krav från W1 har sedan gått tillbaka till `pågår` (se nedan). Våg W2 (kamera, landning, fartak, flyghjälp, sandlåda) och W3 (duell för två till fyra vid samma dator, kanon, sköld, en enkel bot, menyer, ljud) är byggda och granskade och väntar på beställarens spelprov (`docs/waves/W2/grindrapport.md`, `docs/waves/W3/grindrapport.md`). Våg W4 (allt påverkar allt: rörelsemängd, tryckvågor, explosioner, motorstråle, asteroider, bomben, radar) är byggd och granskad och väntar på spelprov (`docs/waves/W4/grindrapport.md`). Ingen människa har sett W2, W3 eller W4 i rörelse.**
 
 ## Det här fungerar
 
-Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`. Genomgången av alla krav 2026-12-01 (`docs/krav/audit-2026-12-01.md`) fann luckor i bevisen för 40 krav som stod som klara. Efter genomgångens rättningar och kravrevisorns omgranskning (`docs/waves/W3/krav-catch-up.md`) är 33 av dem visade igen, efter två omgranskningar av kravrevisorn (`docs/waves/W3/krav-catch-up.md`, `krav-catch-up-2.md`) och rättningar efter var och en; rättningarna efter den andra är inte omgranskade. Sju väntar på W4 eller på beställaren och är `pågår`. Raderna nedan är rättade där de sade för mycket.
+Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`. Genomgången av alla krav 2026-12-01 (`docs/krav/audit-2026-12-01.md`) fann luckor i bevisen för 40 krav som stod som klara. Efter rättningarna och kravrevisorns omgranskningar var 36 av dem visade igen vid W4:s granskning; fyra är `pågår` (FX_R04.18, FX_R04.22, FX_R08.03, FX_R18.11). Vid W4-grindens granskning (`docs/waves/W4/krav.md`) gick 18 krav tillbaka till `pågår` för att deras bevis var ofullständiga; några är visade igen efter nya tester, resten står i `docs/waves/W4/grindrapport.md`. Raderna nedan är rättade där de sade för mycket.
 
 | Våg | Vad | Bevis |
 |---|---|---|
@@ -15,7 +15,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W0 | Ett fönster med provscenen och en tryckvåg som breder ut sig | `./gradlew run`; sett och godkänt av beställaren 2026-11-28 |
 | W1 | Simuleringen: gravitation, kroppar i banor, krockar utan tunnling, skeppets styrning, samma förlopp vid samma indata. Undantag: ett föremål som en måne i rörelse trycker mot en vägg hamnar inne i månen (W1-fråga 15 d, obesvarad) | Testerna i `sim` (`./gradlew quick`) |
 | W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält. | Testerna i `format` |
-| W1 | Matchslinga i fast takt, och repris av flyglabbets flygningar som vägrar en annan versionsetikett, bana eller data. Etiketten sätts för hand, och en duell går inte att spela in före W4 | Testerna i `session` |
+| W1, W4 | Matchslinga i fast takt; inspelning av flyglabbets flygningar och av dueller, som spelas upp till samma slut och vägrar en annan programversion, bana eller data. Programversionen är den commit bygget gjordes från | Testerna i `session`, `client-core` och `desktop` |
 | W1 | Fysiken mätt i nio uppställda scener mot startvärdena i kapitel 21: alla mätningar som rör krav håller; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
 | W1 | Flyglabbets logik utan fönster: kamera, motorstoft, stjärnbakgrund, reglagepanel där varje rad går att ändra, fel som stoppar labbet med filens namn, inspelning av varje flygning | Testerna i `client-core`, mot de medföljande filerna |
 | W1 | Samma logik ritad genom ritkedjan till bilder | Bildtesterna i `client-gdx` (`./gradlew check`) |
@@ -28,7 +28,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W3 | Krockar mellan skepp: ett skepp som trycker ett annat flyttar båda, skepp i rad eller i en hög mot en vägg sjunker inte in i varandra, och inget skjuts genom en vägg | Testerna i `sim` (`DamageTest`) |
 | W3 | Paus, spelhastighet, statistik per spelare, serier | Testerna i `session` |
 | W3 | En enkel bot som undviker kroppar och skjuter (att den håller avstånd till väggar visar inget test); tre duellbanor; 1 000 botmatcher där inget tal blir ogiltigt, inget skepp hamnar i en vägg och varje match slutar senast vid sin tidsgräns | Testerna i `ai`; `./gradlew soak` skriver `build/soak/rapport.md` |
-| W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval per spelare, tangenttestare, delad och gemensam kamera, HUD, ljudstyrning | Testerna i `client-core`, genom en skriptad körning från start till avslut |
+| W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval per spelare på tangentbord, tangenttestare, delad och gemensam kamera, HUD, ljudstyrning | Testerna i `client-core`, genom en skriptad körning från huvudmenyn genom en duell och tillbaka. Att fönstret avslutas när spelaren väljer Avsluta är inte prövat genom fönstret |
 | W3 | Spelets skärmar ritade: meny, uppställning, delad duell, paus, duell i en ruta | Bildtesterna i `client-gdx`, mot referenser godkända av `bildgranskare` |
 | W3 | En duell mellan två botar i det riktiga fönstret med ljud i en minut, utan loggade fel | `./gradlew :desktop:smoke` skriver `build/smoke/rapport.md` |
 
@@ -42,8 +42,10 @@ Kräver en Java-installation som Gradle kan starta med (prövat med Java 24); Ja
 
 ```
 ./gradlew run            starta spelet. Menyerna: pilarna, Enter, Esc. I duellen flyger
-                         spelare 1 med pilarna, punkt skjuter, komma är efterbrännare;
-                         spelare 2 med W A S D, vänster Shift skjuter, Q efterbrännare.
+                         spelare 1 med pilarna, punkt skjuter, minus fäller bomb, komma är
+                         efterbrännare; spelare 2 med W A S D, vänster Shift skjuter, R fäller
+                         bomb, Q efterbrännare. (På ett svenskt tangentbord kan minus ligga på
+                         tangenten märkt +; det är inte prövat.)
                          Esc pausar. Tangenterna går att ändra under Inställningar.
                          Flyglabbet nås från huvudmenyn: pilar, Z/X zoomar, H flyghjälp,
                          1 föremål, 2 explosion, Tab reglagen, R börjar om, F helskärm,

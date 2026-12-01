@@ -539,7 +539,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R05.15
     text: "Partiklar i nivå C får inte ändra tillståndet hos föremål i nivå A eller B."
     prio: Ska
