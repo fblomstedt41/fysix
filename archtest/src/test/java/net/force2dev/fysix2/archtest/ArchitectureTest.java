@@ -26,6 +26,7 @@ class ArchitectureTest {
   private static final String SESSION = ROOT + ".session";
   private static final String AI = ROOT + ".ai";
   private static final String CLIENT_CORE = ROOT + ".clientcore";
+  private static final String EDITOR_CORE = ROOT + ".editorcore";
   private static final String TESTKIT = ROOT + ".testkit";
   private static final String CLIENT_GDX = ROOT + ".client.gdx";
   private static final String DESKTOP = ROOT + ".desktop";
@@ -35,14 +36,16 @@ class ArchitectureTest {
   private static final String[] DETERMINISTIC_MODULES = {SIM, FORMAT, AI, SESSION};
 
   /** The game modules: the rules about package layout apply to these. */
-  private static final String[] GAME_MODULES = {SIM, FORMAT, AI, SESSION, CLIENT_CORE};
+  private static final String[] GAME_MODULES = {SIM, FORMAT, AI, SESSION, CLIENT_CORE, EDITOR_CORE};
 
   /** Modules without graphics, audio or windowing on the class path. */
-  private static final String[] PURE_MODULES = {SIM, FORMAT, AI, SESSION, CLIENT_CORE, TESTKIT};
+  private static final String[] PURE_MODULES = {
+    SIM, FORMAT, AI, SESSION, CLIENT_CORE, EDITOR_CORE, TESTKIT
+  };
 
   /** Everything that ends up in the game. */
   private static final String[] GAME_CODE = {
-    SIM, FORMAT, AI, SESSION, CLIENT_CORE, CLIENT_GDX, DESKTOP
+    SIM, FORMAT, AI, SESSION, CLIENT_CORE, EDITOR_CORE, CLIENT_GDX, DESKTOP
   };
 
   private static JavaClasses production;
@@ -55,7 +58,7 @@ class ArchitectureTest {
     String gdxModuleClasses = System.getProperty("fysix.gdxModuleClasses");
     assertTrue(gdxModuleClasses != null, "system property fysix.gdxModuleClasses is not set");
     List<Location> locations = new ArrayList<>();
-    for (String root : new String[] {SIM, FORMAT, AI, SESSION, CLIENT_CORE, TESTKIT}) {
+    for (String root : new String[] {SIM, FORMAT, AI, SESSION, CLIENT_CORE, EDITOR_CORE, TESTKIT}) {
       locations.addAll(Locations.ofPackage(root));
     }
     for (String directory : gdxModuleClasses.split(File.pathSeparator, -1)) {
@@ -109,6 +112,19 @@ class ArchitectureTest {
     ArchitectureRules.noMutableStaticState(CLIENT_CORE).check(production);
   }
 
+  /**
+   * The editor's logic is not replayed, but what it computes is saved, and its physics aids ask the
+   * simulation: it reads no clock, uses no randomness without a seed, no threads and no state that
+   * outlives a document (docs/adr/0058).
+   */
+  @Test
+  void editorLogicHasNoClockRandomnessThreadsOrStaticState() {
+    ArchitectureRules.noWallClock(EDITOR_CORE).check(production);
+    ArchitectureRules.seededRandomOnly(EDITOR_CORE).check(production);
+    ArchitectureRules.singleThreaded(EDITOR_CORE).check(production);
+    ArchitectureRules.noMutableStaticState(EDITOR_CORE).check(production);
+  }
+
   @Test
   @Krav("FX_R18.03")
   void pureModulesHaveNoPresentationCode() {
@@ -145,7 +161,7 @@ class ArchitectureTest {
   void theBotTheMatchAndTheClientLogicUseNoLibraryFromOutsideTheGame() {
     // No graphics or sound library can come in by another name (the auditor's MP3 decoder). The
     // file formats alone use a library, for JSON.
-    for (String module : new String[] {AI, SESSION, CLIENT_CORE}) {
+    for (String module : new String[] {AI, SESSION, CLIENT_CORE, EDITOR_CORE}) {
       ArchitectureRules.ownCodeOnly(module, ROOT).check(production);
     }
     // The file formats use the JSON library, and nothing else from outside.
@@ -334,6 +350,7 @@ class ArchitectureTest {
             "client-core",
             "client-gdx",
             "desktop",
+            "editor-core",
             "format",
             "kravtool",
             "lab",

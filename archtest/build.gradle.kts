@@ -29,6 +29,7 @@ dependencies {
   testImplementation(project(":ai"))
   testImplementation(project(":session"))
   testImplementation(project(":client-core"))
+  testImplementation(project(":editor-core"))
   testImplementation(project(":testkit"))
   testImplementation(libs.archunit)
 }

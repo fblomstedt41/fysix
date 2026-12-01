@@ -1,0 +1,248 @@
+package net.force2dev.fysix2.editorcore.internal;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.GateDef;
+import net.force2dev.fysix2.format.api.GravityPointDef;
+import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.ZoneDef;
+
+/**
+ * Moves, turns, scales and mirrors the objects of a level (FX_R11.04, FX_R11.10). Places and
+ * corners follow the transform; directions are turned or mirrored; sizes are scaled; strengths and
+ * masses are kept. A body's orbit follows its body.
+ */
+public final class Transforms {
+
+  private final Map<String, BodyDef> bodies = new LinkedHashMap<>();
+  private final Collection<String> moving;
+
+  /**
+   * Prepares to transform some of a level's objects.
+   *
+   * @param allBodies every body of the level, before the transform
+   * @param moving the names of the bodies transformed together; a moon whose body is among them
+   *     keeps its place relative to it
+   */
+  public Transforms(List<BodyDef> allBodies, Collection<String> moving) {
+    for (BodyDef body : allBodies) {
+      bodies.putIfAbsent(body.id(), body);
+    }
+    this.moving = moving;
+  }
+
+  /**
+   * Transforms one object.
+   *
+   * @param def the object, a record of the level format
+   * @param t the transform
+   * @return the transformed object; its name is kept
+   */
+  public Record apply(Record def, Affine t) {
+    double s = t.scale();
+    return switch (def) {
+      case WallDef wall -> RecordFields.copy(wall, changes("points", polygon(wall.points(), t)));
+      case ZoneDef zone ->
+          RecordFields.copy(
+              zone,
+              changes(
+                  "points",
+                  polygon(zone.points(), t),
+                  "gravity",
+                  t.direction(zone.gravity()),
+                  "current",
+                  t.direction(zone.current())));
+      case BodyDef body -> body(body, t);
+      case FreeBodyDef free -> {
+        Point velocity = t.direction(new Point(free.velocityX(), free.velocityY()));
+        List<Point> shape = new ArrayList<>();
+        for (Point p : free.shape()) {
+          shape.add(t.shape(p));
+        }
+        yield RecordFields.copy(
+            free,
+            changes(
+                "x",
+                t.x(free.x(), free.y()),
+                "y",
+                t.y(free.x(), free.y()),
+                "velocityX",
+                velocity.x(),
+                "velocityY",
+                velocity.y(),
+                "radius",
+                free.radius() * s,
+                "shape",
+                ordered(shape, t)));
+      }
+      case SpawnDef spawn ->
+          RecordFields.copy(
+              spawn,
+              changes(
+                  "x",
+                  t.x(spawn.x(), spawn.y()),
+                  "y",
+                  t.y(spawn.x(), spawn.y()),
+                  "headingDegrees",
+                  t.angle(spawn.headingDegrees())));
+      case GravityPointDef point ->
+          RecordFields.copy(
+              point,
+              changes(
+                  "x",
+                  t.x(point.x(), point.y()),
+                  "y",
+                  t.y(point.x(), point.y()),
+                  "coreRadius",
+                  point.coreRadius() * s,
+                  "range",
+                  point.range() * s));
+      case PadDef pad ->
+          RecordFields.copy(
+              pad,
+              changes(
+                  "x",
+                  t.x(pad.x(), pad.y()),
+                  "y",
+                  t.y(pad.x(), pad.y()),
+                  "width",
+                  pad.width() * s));
+      case GateDef gate ->
+          RecordFields.copy(
+              gate,
+              changes(
+                  "x",
+                  t.x(gate.x(), gate.y()),
+                  "y",
+                  t.y(gate.x(), gate.y()),
+                  "directionDegrees",
+                  t.angle(gate.directionDegrees()),
+                  "width",
+                  gate.width() * s));
+      default -> throw new IllegalArgumentException("not an object of a level: " + def.getClass());
+    };
+  }
+
+  private BodyDef body(BodyDef body, Affine t) {
+    double s = t.scale();
+    OrbitDef orbit = body.orbit();
+    OrbitDef moved = orbit;
+    if (orbit != null) {
+      double period = t.flips() ? -orbit.periodSeconds() : orbit.periodSeconds();
+      if (orbit.around() == null) {
+        moved =
+            new OrbitDef(
+                null,
+                t.x(orbit.centerX(), orbit.centerY()),
+                t.y(orbit.centerX(), orbit.centerY()),
+                orbit.radius() * s,
+                period,
+                t.angle(orbit.phaseDegrees()));
+      } else if (moving.contains(orbit.around())) {
+        moved =
+            new OrbitDef(
+                orbit.around(),
+                orbit.centerX(),
+                orbit.centerY(),
+                orbit.radius() * s,
+                period,
+                t.angle(orbit.phaseDegrees()));
+      } else if (bodies.containsKey(orbit.around())) {
+        // The body it circles stays: it goes on circling it from its new place.
+        Point centre = atTimeZero(orbit.around());
+        Point now = t.apply(atTimeZero(body.id()));
+        double dx = now.x() - centre.x();
+        double dy = now.y() - centre.y();
+        moved =
+            new OrbitDef(
+                orbit.around(),
+                orbit.centerX(),
+                orbit.centerY(),
+                StrictMath.sqrt(dx * dx + dy * dy),
+                period,
+                StrictMath.toDegrees(StrictMath.atan2(dy, dx)));
+      }
+    }
+    return RecordFields.copy(
+        body,
+        changes(
+            "x",
+            t.x(body.x(), body.y()),
+            "y",
+            t.y(body.x(), body.y()),
+            "radius",
+            body.radius() * s,
+            "range",
+            body.range() * s,
+            "orbit",
+            moved));
+  }
+
+  /**
+   * Where a body is at game time zero, as its orbit says: its centre when it stands still, a point
+   * on its circle when it moves. A body that circles a missing body, or circles in a ring of
+   * bodies, is taken to be at its own x and y.
+   *
+   * @param name the body's name
+   * @return its centre at time zero
+   */
+  public Point atTimeZero(String name) {
+    BodyDef body = bodies.get(name);
+    double x = 0;
+    double y = 0;
+    for (int depth = 0; depth <= bodies.size(); depth++) {
+      OrbitDef orbit = body.orbit();
+      if (orbit == null) {
+        return new Point(x + body.x(), y + body.y());
+      }
+      double phase = StrictMath.toRadians(orbit.phaseDegrees());
+      x += orbit.radius() * StrictMath.cos(phase);
+      y += orbit.radius() * StrictMath.sin(phase);
+      if (orbit.around() == null) {
+        return new Point(x + orbit.centerX(), y + orbit.centerY());
+      }
+      body = bodies.get(orbit.around());
+      if (body == null) {
+        break;
+      }
+    }
+    BodyDef own = bodies.get(name);
+    return new Point(own.x(), own.y());
+  }
+
+  private static List<Point> polygon(List<Point> points, Affine t) {
+    List<Point> moved = new ArrayList<>();
+    for (Point p : points) {
+      moved.add(t.apply(p));
+    }
+    return ordered(moved, t);
+  }
+
+  /** A mirrored polygon is listed backwards, so that it goes round the same way as before. */
+  private static List<Point> ordered(List<Point> points, Affine t) {
+    if (t.flips()) {
+      List<Point> reversed = new ArrayList<>(points);
+      Collections.reverse(reversed);
+      return reversed;
+    }
+    return points;
+  }
+
+  private static Map<String, Object> changes(Object... pairs) {
+    Map<String, Object> changes = new LinkedHashMap<>();
+    for (int i = 0; i < pairs.length; i += 2) {
+      changes.put((String) pairs[i], pairs[i + 1]);
+    }
+    return changes;
+  }
+}

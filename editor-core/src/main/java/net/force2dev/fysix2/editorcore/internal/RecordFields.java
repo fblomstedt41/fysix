@@ -1,0 +1,199 @@
+package net.force2dev.fysix2.editorcore.internal;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.RecordComponent;
+import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Reads and changes the fields of the level format's records by name, so that the editor changes a
+ * field the same way whichever record it is in, and a field added to the format later can be edited
+ * without new code here (FX_R07.04).
+ */
+public final class RecordFields {
+
+  /** The fields that may be null: a body without an orbit, an orbit around a fixed point. */
+  public static final List<String> NULLABLE = List.of("BodyDef.orbit", "OrbitDef.around");
+
+  private RecordFields() {}
+
+  /**
+   * Reads a field.
+   *
+   * @param record the record
+   * @param path the field, with dots between the names of nested records
+   * @return the value
+   * @throws IllegalArgumentException when there is no such field
+   */
+  public static Object get(Record record, String path) {
+    Object at = record;
+    for (String name : path.split("\\.", -1)) {
+      if (!(at instanceof Record inner)) {
+        throw new IllegalArgumentException("'" + path + "': '" + name + "' is inside nothing");
+      }
+      at = read(inner, component(inner.getClass(), name, path));
+    }
+    return at;
+  }
+
+  /**
+   * Makes a copy of a record with one field changed.
+   *
+   * @param <R> the record's type
+   * @param record the record
+   * @param path the field, with dots between the names of nested records
+   * @param value the new value, of the field's type; a whole number may be given for a decimal one
+   * @return the copy
+   * @throws IllegalArgumentException when there is no such field, or the value does not fit it
+   */
+  public static <R extends Record> R with(R record, String path, Object value) {
+    int dot = path.indexOf('.');
+    String head = dot < 0 ? path : path.substring(0, dot);
+    RecordComponent component = component(record.getClass(), head, path);
+    Object changed;
+    if (dot < 0) {
+      changed = fit(record.getClass().getSimpleName() + "." + head, component, value);
+    } else {
+      Object inner = read(record, component);
+      if (!(inner instanceof Record nested)) {
+        throw new IllegalArgumentException("'" + path + "': '" + head + "' is not set");
+      }
+      changed = with(nested, path.substring(dot + 1), value);
+    }
+    Map<String, Object> changes = new LinkedHashMap<>();
+    changes.put(head, changed);
+    return copy(record, changes);
+  }
+
+  /**
+   * Makes a copy of a record with several fields changed at once. The values must already be of the
+   * fields' types.
+   *
+   * @param <R> the record's type
+   * @param record the record
+   * @param changes field name to new value
+   * @return the copy
+   */
+  @SuppressWarnings("unchecked")
+  public static <R extends Record> R copy(R record, Map<String, Object> changes) {
+    RecordComponent[] components = record.getClass().getRecordComponents();
+    Object[] values = new Object[components.length];
+    Class<?>[] types = new Class<?>[components.length];
+    int used = 0;
+    for (int i = 0; i < components.length; i++) {
+      types[i] = components[i].getType();
+      if (changes.containsKey(components[i].getName())) {
+        values[i] = changes.get(components[i].getName());
+        used++;
+      } else {
+        values[i] = read(record, components[i]);
+      }
+    }
+    if (used != changes.size()) {
+      throw new IllegalArgumentException(
+          record.getClass().getSimpleName() + " has no field among " + changes.keySet());
+    }
+    try {
+      Constructor<?> canonical = record.getClass().getDeclaredConstructor(types);
+      return (R) canonical.newInstance(values);
+    } catch (InvocationTargetException e) {
+      throw new IllegalArgumentException(
+          record.getClass().getSimpleName() + ": " + e.getCause().getMessage(), e.getCause());
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException("cannot make a " + record.getClass().getSimpleName(), e);
+    }
+  }
+
+  /**
+   * The names of a record's fields, in order.
+   *
+   * @param type the record type
+   * @return the names
+   */
+  public static List<String> names(Class<? extends Record> type) {
+    List<String> names = new ArrayList<>();
+    for (RecordComponent component : type.getRecordComponents()) {
+      names.add(component.getName());
+    }
+    return names;
+  }
+
+  private static RecordComponent component(Class<?> type, String name, String path) {
+    for (RecordComponent component : type.getRecordComponents()) {
+      if (component.getName().equals(name)) {
+        return component;
+      }
+    }
+    throw new IllegalArgumentException(
+        "'" + path + "': " + type.getSimpleName() + " has no field '" + name + "'");
+  }
+
+  private static Object read(Record record, RecordComponent component) {
+    try {
+      return component.getAccessor().invoke(record);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException("cannot read " + component.getName(), e);
+    }
+  }
+
+  /** The value as the field's type holds it, or an error naming the field. */
+  private static Object fit(String field, RecordComponent component, Object value) {
+    Class<?> type = component.getType();
+    if (value == null) {
+      if (type.isPrimitive() || !NULLABLE.contains(field)) {
+        throw new IllegalArgumentException(field + ": a value is needed");
+      }
+      return null;
+    }
+    if (type == double.class) {
+      if (value instanceof Number number) {
+        return number.doubleValue();
+      }
+    } else if (type == int.class) {
+      if (value instanceof Integer number) {
+        return number;
+      }
+      if (value instanceof Number number && number.doubleValue() == (int) number.doubleValue()) {
+        return (int) number.doubleValue();
+      }
+    } else if (type == boolean.class) {
+      if (value instanceof Boolean flag) {
+        return flag;
+      }
+    } else if (type == List.class) {
+      if (value instanceof List<?> list) {
+        Class<?> element = elementType(component.getGenericType());
+        for (Object item : list) {
+          if (!element.isInstance(item)) {
+            throw new IllegalArgumentException(
+                field + ": a list of " + element.getSimpleName() + ", not of " + item);
+          }
+        }
+        return List.copyOf(list);
+      }
+    } else if (type.isInstance(value)) {
+      return value;
+    }
+    throw new IllegalArgumentException(
+        field + ": a " + type.getSimpleName() + " is needed, not " + value);
+  }
+
+  /**
+   * The type of the elements of a list field.
+   *
+   * @param listType the field's generic type
+   * @return the element type
+   */
+  public static Class<?> elementType(Type listType) {
+    if (listType instanceof ParameterizedType parameterized
+        && parameterized.getActualTypeArguments()[0] instanceof Class<?> element) {
+      return element;
+    }
+    throw new IllegalStateException("a list field without an element type: " + listType);
+  }
+}

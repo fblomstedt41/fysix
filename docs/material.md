@@ -6,6 +6,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 
 | Fil | Vad | Källa | Licens |
 |---|---|---|---|
+| `data/editor/defaults.json` | Editorns förval: en ny bana och vad placerade föremål börjar som, i banformatet (`docs/adr/0058`) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `data/rules/klassisk.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/rules/modern.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/settings.json` | Förvalda inställningar | Skriven för projektet | Projektets egen; beställaren äger |

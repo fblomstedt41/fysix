@@ -1,0 +1,74 @@
+package net.force2dev.fysix2.editorcore.api;
+
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.GateDef;
+import net.force2dev.fysix2.format.api.GravityPointDef;
+import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.ZoneDef;
+
+/** The kinds of object a level holds, in the order the level file lists them. */
+public enum ObjectKind {
+  /** A wall: a polygon of a material. */
+  WALL("walls", WallDef.class),
+  /** A planet or moon. */
+  BODY("bodies", BodyDef.class),
+  /** A loose object, such as a stone or an asteroid. */
+  FREE_BODY("freeBodies", FreeBodyDef.class),
+  /** A start point. It has no name of its own in the file. */
+  SPAWN("spawns", SpawnDef.class),
+  /** A source of gravity without a body. */
+  GRAVITY_POINT("gravityPoints", GravityPointDef.class),
+  /** A landing pad or station. */
+  PAD("pads", PadDef.class),
+  /** An area with rules of its own. */
+  ZONE("zones", ZoneDef.class),
+  /** A gate of a race. */
+  GATE("gates", GateDef.class);
+
+  private final String listName;
+  private final Class<? extends Record> type;
+
+  ObjectKind(String listName, Class<? extends Record> type) {
+    this.listName = listName;
+    this.type = type;
+  }
+
+  /**
+   * The name of the list in the level file that holds objects of this kind.
+   *
+   * @return the field of {@code LevelDef}, such as {@code "bodies"}
+   */
+  public String listName() {
+    return listName;
+  }
+
+  /**
+   * The record of the level format that an object of this kind is.
+   *
+   * @return the type, such as {@code BodyDef.class}
+   */
+  public Class<? extends Record> type() {
+    return type;
+  }
+
+  /**
+   * Whether objects of this kind have a name in the file, which must be unique within the level.
+   *
+   * @return false for start points only
+   */
+  public boolean named() {
+    return this != SPAWN;
+  }
+
+  /**
+   * Whether objects of this kind are polygons whose corners can be edited one by one (FX_R11.03).
+   *
+   * @return true for walls and zones
+   */
+  public boolean polygon() {
+    return this == WALL || this == ZONE;
+  }
+}

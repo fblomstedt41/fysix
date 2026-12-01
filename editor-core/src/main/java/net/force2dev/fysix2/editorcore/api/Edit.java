@@ -1,0 +1,170 @@
+package net.force2dev.fysix2.editorcore.api;
+
+import java.util.List;
+import net.force2dev.fysix2.format.api.Point;
+
+/**
+ * A change to a level. Every change a document takes is one of these, and every one can be undone
+ * (FX_R11.05). An edit that cannot be carried out, because it names an object the level does not
+ * have or gives a field a value of the wrong type, is refused and changes nothing. An edit that
+ * makes the level unplayable, such as a body moved onto a start point, is carried out.
+ *
+ * <p>Fields are named by their path in the level format, such as {@code "name"}, {@code
+ * "uniformGravity"} or {@code "orbit.periodSeconds"}.
+ */
+public sealed interface Edit {
+
+  /**
+   * Sets a field of the level itself: its name, builder, description, modes and settings
+   * (FX_R11.02). The lists of objects are changed with the other edits, and the format version is
+   * the editor's.
+   *
+   * @param path the field, such as {@code "edge"} or {@code "uniformGravity.y"}
+   * @param value the new value, of the field's type; a whole number may be given for a decimal one
+   */
+  record SetLevelField(String path, Object value) implements Edit {}
+
+  /**
+   * Sets a field of an object (FX_R11.06). Renaming a body also renames it in the orbits of the
+   * bodies that circle it. A name that is empty or already taken is refused.
+   *
+   * @param target the object
+   * @param path the field, such as {@code "radius"}, {@code "material"} or {@code "orbit.radius"}
+   * @param value the new value, of the field's type; null only where the schema says the field may
+   *     be left out
+   */
+  record SetField(ObjectId target, String path, Object value) implements Edit {}
+
+  /**
+   * Places a new object of a kind, as the editor's defaults have it, with its middle at a point
+   * (FX_R11.04). It gets a name of its own.
+   *
+   * @param kind the kind of object
+   * @param x x of the middle
+   * @param y y of the middle
+   */
+  record Place(ObjectKind kind, double x, double y) implements Edit {}
+
+  /**
+   * Draws a new wall or zone with the given corners (FX_R11.03); its other fields are the editor's
+   * defaults.
+   *
+   * @param kind {@link ObjectKind#WALL} or {@link ObjectKind#ZONE}
+   * @param points the corners in order
+   */
+  record AddPolygon(ObjectKind kind, List<Point> points) implements Edit {
+
+    /** Copies the list. */
+    public AddPolygon {
+      points = List.copyOf(points);
+    }
+  }
+
+  /**
+   * Moves objects (FX_R11.04). A body in orbit around a fixed point moves its whole orbit; a moon
+   * whose body is not moved along keeps circling it, from where it is moved to.
+   *
+   * @param targets the objects, one or more
+   * @param dx distance to the right, in e
+   * @param dy distance upward, in e
+   */
+  record Move(List<ObjectId> targets, double dx, double dy) implements Edit {
+
+    /** Copies the list. */
+    public Move {
+      targets = List.copyOf(targets);
+    }
+  }
+
+  /**
+   * Turns objects about a point (FX_R11.04): their places, and the directions they have, such as a
+   * start point's heading or a gate's direction.
+   *
+   * @param targets the objects, one or more
+   * @param centerX x of the point turned about
+   * @param centerY y of the point turned about
+   * @param radians the angle, counter-clockwise
+   */
+  record Rotate(List<ObjectId> targets, double centerX, double centerY, double radians)
+      implements Edit {
+
+    /** Copies the list. */
+    public Rotate {
+      targets = List.copyOf(targets);
+    }
+  }
+
+  /**
+   * Scales objects about a point (FX_R11.04): their places from the point, and their sizes, such as
+   * a body's radius and range or a wall's corners. Strengths and masses are kept.
+   *
+   * @param targets the objects, one or more
+   * @param centerX x of the point scaled about
+   * @param centerY y of the point scaled about
+   * @param factor the scale, greater than zero
+   */
+  record Scale(List<ObjectId> targets, double centerX, double centerY, double factor)
+      implements Edit {
+
+    /** Copies the list. */
+    public Scale {
+      targets = List.copyOf(targets);
+    }
+  }
+
+  /**
+   * Copies objects, the copies moved by a distance (FX_R11.04). Each copy gets a name of its own; a
+   * moon copied with its body circles the copy.
+   *
+   * @param targets the objects, one or more
+   * @param dx distance to the right of the copies from the originals, in e
+   * @param dy distance upward, in e
+   */
+  record Copy(List<ObjectId> targets, double dx, double dy) implements Edit {
+
+    /** Copies the list. */
+    public Copy {
+      targets = List.copyOf(targets);
+    }
+  }
+
+  /**
+   * Removes objects (FX_R11.04). A moon whose body is removed is left pointing at a body that is
+   * missing.
+   *
+   * @param targets the objects, one or more
+   */
+  record Delete(List<ObjectId> targets) implements Edit {
+
+    /** Copies the list. */
+    public Delete {
+      targets = List.copyOf(targets);
+    }
+  }
+
+  /**
+   * Adds a corner to a wall or zone (FX_R11.03).
+   *
+   * @param target the wall or zone
+   * @param index where the new corner goes, 0 to the number of corners
+   * @param point the corner
+   */
+  record AddPoint(ObjectId target, int index, Point point) implements Edit {}
+
+  /**
+   * Moves a corner of a wall or zone (FX_R11.03).
+   *
+   * @param target the wall or zone
+   * @param index the corner, from 0
+   * @param point where it goes
+   */
+  record MovePoint(ObjectId target, int index, Point point) implements Edit {}
+
+  /**
+   * Removes a corner of a wall or zone (FX_R11.03).
+   *
+   * @param target the wall or zone
+   * @param index the corner, from 0
+   */
+  record RemovePoint(ObjectId target, int index) implements Edit {}
+}

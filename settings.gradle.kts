@@ -25,6 +25,7 @@ include(
     "ai",
     "session",
     "client-core",
+    "editor-core",
     "testkit",
     "kravtool",
     "lab",

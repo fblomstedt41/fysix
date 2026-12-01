@@ -34,7 +34,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R01.06
     text: "Där fysikalisk korrekthet och spelkänsla står mot varandra ska spelkänslan gå före. Simuleringen ska inte vara skalenlig."
     prio: Ska
@@ -1535,25 +1535,25 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R11.03
     text: "Väggar ska ritas som polygoner: lägga till, flytta och ta bort punkter, med fästning mot rutnät och vinklar, och val av material."
     prio: Ska
     vag: W5
     ursprung: Fysix
-    status: planerad
+    status: pågår
   - id: FX_R11.04
     text: "Alla föremål som finns i spelet ska kunna placeras, flyttas, vridas, skalas, kopieras och tas bort, ett eller flera åt gången."
     prio: Ska
     vag: W5
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R11.05
     text: "Ångra och gör om ska finnas i minst 100 steg."
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R11.06
     text: "En egenskapspanel ska visa alla egenskaper hos det markerade, med enhet och förval."
     prio: Ska
@@ -1613,7 +1613,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R11.16
     text: "Provspel ska visa tid, bränsle, högsta fart och skada, som underlag för stjärngränser och rekord."
     prio: Bör
@@ -1679,7 +1679,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R11.27
     text: "Editorn ska varna när en kropps bana korsar en vägg eller en annan kropps bana."
     prio: Ska
