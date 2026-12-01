@@ -1672,6 +1672,140 @@ class GameViewTest {
   }
 
   @Test
+  @Krav({"FX_R07.03.08", "FX_R07.08", "FX_R07.03.09", "FX_R07.03.03"})
+  void padsZonesAndGravityPointsAreDrawnSoThatTheirUseCanBeSeen() {
+    var f =
+        new Object() {
+          net.force2dev.fysix2.format.api.Point p(double x, double y) {
+            return new net.force2dev.fysix2.format.api.Point(x, y);
+          }
+
+          List<net.force2dev.fysix2.format.api.Point> square(double x0, double y0, double side) {
+            return List.of(p(x0, y0), p(x0 + side, y0), p(x0 + side, y0 + side), p(x0, y0 + side));
+          }
+        };
+    LevelDef level =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "märken",
+            4_000,
+            4_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(1_000, 1_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(1_400, 1_000, 180)),
+            f.p(0, 0),
+            false,
+            "",
+            "",
+            LevelDef.EDGE_WALL,
+            0,
+            LevelDef.FUEL_UNLIMITED,
+            List.of("duel"),
+            "none",
+            160,
+            2_400,
+            List.of(
+                new net.force2dev.fysix2.format.api.GravityPointDef(
+                    "drar", 1_100, 1_150, 10, 50, 200),
+                new net.force2dev.fysix2.format.api.GravityPointDef(
+                    "stöter", 1_300, 950, 10, -50, 200)),
+            List.of(
+                new net.force2dev.fysix2.format.api.PadDef(
+                    "egen", 1_200, 900, 100, 0, List.of("fuel", "repair", "checkpoint")),
+                new net.force2dev.fysix2.format.api.PadDef(
+                    "allas", 1_200, 1_100, 100, -1, List.of("equipment"))),
+            List.of(
+                new net.force2dev.fysix2.format.api.ZoneDef(
+                    "het", f.square(900, 1_100, 100), f.p(0, 0), 0, f.p(50, 0), 5, false),
+                new net.force2dev.fysix2.format.api.ZoneDef(
+                    "lugn", f.square(1_300, 1_100, 100), f.p(0, 0), 0, f.p(0, 0), 0, true)),
+            List.of());
+    Duel duel = new Duel(level, "modern", 2, split(false));
+    duel.frames(1);
+    List<DrawList.Shape> scene = duel.panes().get(0).scene().shapes();
+    // Each pad's top: player 1's colour for the pad of team 0, white for the pad open to all.
+    List<DrawList.Polyline> tops =
+        scene.stream()
+            .filter(s -> s instanceof DrawList.Polyline l && !l.closed() && l.size() == 2)
+            .map(DrawList.Polyline.class::cast)
+            .filter(l -> l.y(0) == l.y(1))
+            .toList();
+    DrawList.Polyline own =
+        tops.stream().filter(l -> l.colour() == Palette.SHIP).findFirst().orElseThrow();
+    DrawList.Polyline open =
+        tops.stream().filter(l -> l.colour() == Palette.LIGHT).findFirst().orElseThrow();
+    assertTrue(own.y(0) < open.y(0), "the own pad lies lower on the screen, whose y is up");
+    // A mark above a pad per service: fuel yellow, repair green, a flag; equipment white.
+    for (Palette colour : List.of(Palette.FLAME, Palette.SHIP)) {
+      assertTrue(
+          scene.stream()
+              .anyMatch(
+                  s ->
+                      s instanceof DrawList.Dot d
+                          && d.colour() == colour
+                          && above(d.x(), d.y(), own)),
+          colour + " above the own pad");
+    }
+    assertTrue(
+        scene.stream()
+            .anyMatch(
+                s ->
+                    s instanceof DrawList.Polyline l
+                        && l.size() == 4
+                        && !l.closed()
+                        && l.colour() == Palette.SHIP
+                        && above(l.x(2), l.y(2), own)),
+        "a flag on the own pad");
+    assertTrue(
+        scene.stream()
+            .anyMatch(
+                s ->
+                    s instanceof DrawList.Dot d
+                        && d.colour() == Palette.LIGHT
+                        && above(d.x(), d.y(), open)),
+        "equipment on the open pad");
+    // A zone that hurts in red, with its current; a zone without fire in white, with a cross.
+    List<DrawList.Polyline> zones =
+        scene.stream()
+            .filter(s -> s instanceof DrawList.Polyline l && l.closed() && l.size() == 4)
+            .map(DrawList.Polyline.class::cast)
+            .filter(l -> l.strength() < 0.5f)
+            .toList();
+    assertEquals(
+        List.of(Palette.EMBER, Palette.LIGHT), zones.stream().map(DrawList.Shape::colour).toList());
+    assertTrue(
+        scene.stream()
+            .anyMatch(
+                s ->
+                    s instanceof DrawList.Polyline l
+                        && l.colour() == Palette.SMOKE
+                        && l.size() == 5
+                        && l.x(1) > l.x(0)
+                        && l.y(1) == l.y(0)),
+        "the current flows to the right");
+    // The gravity points: sand where one pulls, red where one pushes, each with its reach faintly.
+    for (Palette colour : List.of(Palette.BODY, Palette.EMBER)) {
+      assertEquals(
+          2,
+          scene.stream()
+              .filter(s -> s instanceof DrawList.Disc d && !d.filled() && d.colour() == colour)
+              .count(),
+          colour + ": core and reach");
+    }
+  }
+
+  /** Tells whether a point lies just above a pad's top line, within its width; y is up. */
+  private static boolean above(float x, float y, DrawList.Polyline top) {
+    return x >= Math.min(top.x(0), top.x(1))
+        && x <= Math.max(top.x(0), top.x(1))
+        && y > top.y(0)
+        && y < top.y(0) + 40;
+  }
+
+  @Test
   @Krav("FX_R07.05")
   void beyondASoftEdgeThePlayerIsToldToTurnBack() {
     Duel duel = new Duel(small(LevelDef.EDGE_SOFT, 160, 2400), "modern", 2, split(true));

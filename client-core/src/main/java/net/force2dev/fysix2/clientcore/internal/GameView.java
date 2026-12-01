@@ -53,6 +53,9 @@ public final class GameView {
   /** The race's gates; none in a duel. */
   private final List<GateDef> gates;
 
+  /** The level, for its pads, zones and gravity points. */
+  private final LevelDef level;
+
   /** The primary weapon as the display shows it, with what it uses. */
   private final String weaponLine;
 
@@ -121,6 +124,7 @@ public final class GameView {
       List<Boolean> bots) {
     this.tuning = new ClientTuning(tuningSet);
     this.gates = level.gates();
+    this.level = level;
     // The level sets how close the camera comes and how far it goes by itself (FX_R08.07).
     tuning.set("camera.baseView", level.minView());
     tuning.set("camera.maxView", level.maxView());
@@ -541,6 +545,7 @@ public final class GameView {
             predicted,
             width,
             height);
+    LevelMarks.add(level, view, camera, width, height, players, scene);
     addGates(view, camera, width, height, owners, scene);
     return new GamePane(
         x,
