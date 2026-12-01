@@ -9,11 +9,13 @@ final class Gravity {
 
   private final Bodies bodies;
   private final GravityPoints points;
+  private final Zones zones;
   private final Rules rules;
 
-  Gravity(Bodies bodies, GravityPoints points, Rules rules) {
+  Gravity(Bodies bodies, GravityPoints points, Zones zones, Rules rules) {
     this.bodies = bodies;
     this.points = points;
+    this.zones = zones;
     this.rules = rules;
   }
 
@@ -29,6 +31,7 @@ final class Gravity {
    */
   void finish(double x, double y, double[] fromBodies) {
     points.addAt(x, y, fromBodies);
+    zones.addGravity(x, y, fromBodies);
     fromBodies[0] = (fromBodies[0] + rules.uniformX) * rules.gravityFactor;
     fromBodies[1] = (fromBodies[1] + rules.uniformY) * rules.gravityFactor;
   }

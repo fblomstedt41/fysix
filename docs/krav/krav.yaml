@@ -353,7 +353,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R04.17
     text: "Kollisionsformer ska vara cirkel, kapsel och konvex polygon. Väggar ska vara polygoner."
     prio: Ska
@@ -767,7 +767,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R07.03.10
     text: "Föremålet port ska finnas: passage som räknas. Egenskaper: nummer, riktning, bredd."
     prio: Ska

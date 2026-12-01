@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 11 | 18 | 0 |
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 14 | 29 | 0 |
-| W5 | 50 | 4 | 12 | 0 |
+| W5 | 50 | 5 | 13 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -191,7 +191,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.01.01 | Ska | pågår | `CapTest.levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother`, `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 | FX_R05.01.02 | Ska | pågår | `CapTest.whenLevelBIsFullTheOldestShotEndsSoANewOneCanBeFired`, `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 | FX_R05.01.03 | Ska | pågår | `ParticleTimeTest.aFrameOfTwentyThousandParticlesTakesAtMostFourMilliseconds` | – |
-| FX_R05.02 | Ska | pågår | `JetTest.theJetPushesAShotAsIfItWeighedAtLeastTheLeastMass`, `LevelWorldTest.dragSlowsEverythingInFlightByItsSharePerSecondAndNoneMeansNone`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
+| FX_R05.02 | Ska | pågår | `JetTest.theJetPushesAShotAsIfItWeighedAtLeastTheLeastMass`, `LevelWorldTest.dragSlowsEverythingInFlightByItsSharePerSecondAndNoneMeansNone`, `LevelWorldTest.aZonePullsAndCarriesWhatIsInsideItAndNothingOutside`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
 | FX_R05.03 | Ska | pågår | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum`, `OffAxisTest.recoilAndAHitsPushFollowTheShotUpwardToo` | – |
 | FX_R05.04 | Bör | klar | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost`, `OffAxisTest.recoilAndAHitsPushFollowTheShotUpwardToo` | – |
 | FX_R05.05 | Ska | klar | `JetTest.whatLiesInTheJetIsPushedBackByTheEngineFallingToNothingAtItsEnd`, `JetTest.aStrongerEngineHasALongerJet`, `JetTest.theJetPushesAnotherShipByItsMass`, `JetTest.theJetPushesAShotAsIfItWeighedAtLeastTheLeastMass`, `JetTest.aBigObjectIsPushedByThePartOfItThatReachesIntoTheJet`, `OffAxisTest.theJetPushesStraightBackWhateverWayTheShipPoints` | – |
@@ -229,12 +229,12 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R03.07 | Ska | planerad | – | – |
 | FX_R03.09 | Ska | pågår | `LevelWorldTest.theEngineBurnsFuelByItsGasAndADryEngineGivesNothing`, `LevelWorldTest.unlimitedFuelNeverRunsOutAndScarceFuelIsAShareOfTheTank`, `LevelWorldTest.aShipComesBackWithTheShareOfATankItStartedWith` | – |
 | FX_R03.15 | Ska | pågår | `LevelWorldTest.theEngineBurnsFuelByItsGasAndADryEngineGivesNothing`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended` | – |
-| FX_R04.16 | Ska | pågår | `LevelWorldTest.dragSlowsEverythingInFlightByItsSharePerSecondAndNoneMeansNone` | – |
+| FX_R04.16 | Ska | klar | `LevelWorldTest.dragSlowsEverythingInFlightByItsSharePerSecondAndNoneMeansNone`, `LevelWorldTest.aZonePullsAndCarriesWhatIsInsideItAndNothingOutside` | – |
 | FX_R07.01 | Ska | pågår | `FormatsTest.aLevelOfVersionFourGetsAWallAtTheEdgeNoDragAFullTankAndTheDuel`, `FormatsTest.eachWorldSettingOfALevelIsCheckedAndAWrongOneIsNamed` | – |
 | FX_R07.02 | Ska | planerad | – | – |
 | FX_R07.03.03 | Ska | klar | `LevelWorldTest.aGravityPointPullsOrPushesWithoutABodyAndFadesToNothingAtItsRange` | – |
 | FX_R07.03.08 | Ska | pågår | `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone`, `LevelWorldTest.aShipComesBackOnTheCheckpointPadItLastLandedOn` | – |
-| FX_R07.03.09 | Ska | planerad | – | – |
+| FX_R07.03.09 | Ska | pågår | `LevelWorldTest.aZonePullsAndCarriesWhatIsInsideItAndNothingOutside`, `LevelWorldTest.aZoneHurtsAShipInsideItAndCanForbidFiring` | – |
 | FX_R07.03.10 | Ska | planerad | – | – |
 | FX_R07.04 | Ska | planerad | – | – |
 | FX_R07.05 | Ska | klar | `GameViewTest.beyondASoftEdgeThePlayerIsToldToTurnBack`, `LevelWorldTest.anEdgeThatIsAWallStopsAShipAtTheEdgeOfTheField`, `LevelWorldTest.anEdgeThatWrapsLetsAShipOutOnOneSideAndInOnTheOther`, `LevelWorldTest.beyondASoftEdgeAGrowingPullBringsTheShipBack` | – |

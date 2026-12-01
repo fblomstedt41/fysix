@@ -31,3 +31,14 @@ Chapter 7 lists the objects a level can hold. W5 brings four of them: the gravit
   - on a checkpoint pad, that pad as where it comes back. It comes back just above the pad's top, nose up, and the `Respawned` event gives start point −1.
 - **Changing equipment** (the fourth service) waits for the equipment ships carry; the checks refuse it until then. FX_R07.03.08 and FX_R02.12 stay in progress until it comes.
 - Tuning format 5 adds `pad.fuelRate` and `pad.repairRate`.
+
+## Addendum, 2026-12-01: zones
+
+- **A zone** is a polygon (at least three corners). What lies inside it feels:
+  - its pull in a fixed direction, added to every other pull, also in the predicted path;
+  - its drag, added after the level's, which draws the velocity of ships in flight, loose objects and shots toward the zone's current. A current therefore needs a drag to act; a zone with a current and no drag is refused;
+  - its damage: a ship inside loses that much per second, with the new cause `DamageCause.ZONE` in `sim.api`;
+  - its ban on firing: no weapon fires from a ship inside.
+- **Triggers** (the sixth property in chapter 7) belong to the mission system and come with it in W7; FX_R07.03.09 stays in progress until then.
+- **Checks:** a zone's pull within the level's limit for a uniform pull, its drag from 0 to 10 per second, and its damage not negative.
+- **Not yet in the client:** zones, pads and gravity points are not drawn; that comes with the editor's look of a level.

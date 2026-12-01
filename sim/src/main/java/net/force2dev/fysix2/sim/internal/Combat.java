@@ -100,6 +100,10 @@ final class Combat {
       }
       ships.cooldown[i] = StrictMath.max(0, ships.cooldown[i] - 1);
       ships.secondCooldown[i] = StrictMath.max(0, ships.secondCooldown[i] - 1);
+      if (zones != null && zones.noFire(ships.x[i], ships.y[i])) {
+        // No weapon fires inside a zone that forbids it (FX_R07.03.09).
+        continue;
+      }
       if (inputs.get(i).isHeld(PlayerInput.BUTTON_FIRE)
           && ships.cooldown[i] <= 0
           && fireOne(i, primary(ship), now, out)) {
@@ -407,6 +411,13 @@ final class Combat {
   /** Gives the combat its explosions, which need the waves that need the combat. */
   void explodeWith(Explosions explosions) {
     this.explosions = explosions;
+  }
+
+  /** The level's zones, some of which forbid firing. */
+  private Zones zones;
+
+  void forbidFireIn(Zones zones) {
+    this.zones = zones;
   }
 
   /**

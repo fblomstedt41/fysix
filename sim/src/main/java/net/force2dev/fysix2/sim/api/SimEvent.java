@@ -144,7 +144,9 @@ public sealed interface SimEvent
     /** Close to the centre of a shockwave (FX_R14.02). */
     WAVE,
     /** Hitting a loose object, or being hit by one (FX_R05.13). */
-    OBJECT
+    OBJECT,
+    /** Being inside a zone that hurts (FX_R07.03.09). */
+    ZONE
   }
 
   /**

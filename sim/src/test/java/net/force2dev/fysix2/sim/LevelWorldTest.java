@@ -8,6 +8,7 @@ import java.util.List;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
@@ -363,5 +364,57 @@ class LevelWorldTest {
     assertEquals(-1, back.spawn(), "not at a start point");
     assertEquals(10_000, back.x(), 1e-9, "on the pad");
     assertTrue(back.y() > 50_000 && back.y() < 50_010, "just above its top: " + back.y());
+  }
+
+  @Test
+  @Krav({"FX_R07.03.09", "FX_R04.16", "FX_R05.02"})
+  void aZonePullsAndCarriesWhatIsInsideItAndNothingOutside() {
+    Simulation sim =
+        one(
+            TestWorlds.level(100_000, 100_000)
+                .spawn(10_000, 10_000, 0)
+                .zone(
+                    "ström",
+                    40_000,
+                    40_000,
+                    60_000,
+                    60_000,
+                    new Point(0, -30),
+                    1,
+                    new Point(100, 0),
+                    0,
+                    false)
+                .free(new FreeBodyDef("i", 50_000, 50_000, 0, 0, 5, 10))
+                .free(new FreeBodyDef("ute", 30_000, 50_000, 0, 0, 5, 10)));
+    assertEquals(-30, sim.view().gravityAt(50_000, 50_000).y(), 1e-9, "the zone's pull inside");
+    assertEquals(0, sim.view().gravityAt(30_000, 50_000).y(), 1e-9, "none outside");
+    run(sim, 240, IDLE);
+    // Two seconds of drag 1 toward a current of 100 e/s: 100 (1 - e^-2) along it.
+    assertEquals(100 * (1 - Math.exp(-2)), sim.view().freeBody(0).velocityX(), 0.5, "carried");
+    assertEquals(0, sim.view().freeBody(1).velocityX(), 1e-12, "outside, nothing");
+    // Pulled down by 30 e/s² through a drag of 1: falling toward 30 e/s, 26 after two seconds.
+    double down = sim.view().freeBody(0).velocityY();
+    assertTrue(down < -20 && down > -30, "and pulled down: " + down);
+  }
+
+  @Test
+  @Krav("FX_R07.03.09")
+  void aZoneHurtsAShipInsideItAndCanForbidFiring() {
+    Point none = new Point(0, 0);
+    Simulation sim =
+        one(
+            TestWorlds.level(100_000, 100_000)
+                .spawn(10_000, 10_000, 0)
+                .zone("syra", 9_000, 9_000, 11_000, 11_000, none, 0, none, 10, true));
+    List<SimEvent> events =
+        run(sim, 120, List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN)));
+    double lost =
+        events.stream()
+            .filter(e -> e instanceof SimEvent.Damaged d && d.cause() == SimEvent.DamageCause.ZONE)
+            .mapToDouble(
+                e -> ((SimEvent.Damaged) e).shieldLoss() + ((SimEvent.Damaged) e).hullLoss())
+            .sum();
+    assertEquals(10, lost, 1e-6, "ten a second");
+    assertEquals(0, events.stream().filter(SimEvent.Fired.class::isInstance).count(), "no shot");
   }
 }

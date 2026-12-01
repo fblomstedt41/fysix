@@ -19,6 +19,9 @@ public final class LevelChecks {
   /** The simulation names the objects it makes itself with this prefix. */
   private static final String RESERVED_PREFIX = "nr-";
 
+  /** The strongest drag a zone may have: nine tenths of the speed gone in a quarter second. */
+  private static final double MAX_ZONE_DRAG = 10;
+
   /** The strongest pull or push a gravity point may have, in e/s², as the strongest bodies. */
   private static final double MAX_POINT_STRENGTH = 1000;
 
@@ -108,8 +111,8 @@ public final class LevelChecks {
           source,
           where + "range: must be beyond the core and not exceed " + (long) MAX_RANGE);
     }
-    // Zones and gates are part of version 5, and are built during wave W5 one after the other;
-    // until each has its effect in the game, a level may not use it.
+    // Gates are part of version 5, and are built later in wave W5; until they have their effect
+    // in the game, a level may not use one.
     for (PadDef pad : level.pads()) {
       unique(ids, pad.id(), "pads", source);
       String where = "pads[" + pad.id() + "].";
@@ -127,7 +130,30 @@ public final class LevelChecks {
             where + "services: 'equipment' is not yet part of the game");
       }
     }
-    require(level.zones().isEmpty(), source, "zones: not yet part of the game");
+    for (ZoneDef zone : level.zones()) {
+      unique(ids, zone.id(), "zones", source);
+      String where = "zones[" + zone.id() + "].";
+      require(zone.points().size() >= 3, source, where + "points: at least three");
+      require(
+          Double.isFinite(zone.gravity().x())
+              && Double.isFinite(zone.gravity().y())
+              && StrictMath.hypot(zone.gravity().x(), zone.gravity().y()) <= MAX_UNIFORM_GRAVITY,
+          source,
+          where + "gravity: must not exceed " + (long) MAX_UNIFORM_GRAVITY + " e/s²");
+      require(
+          Double.isFinite(zone.drag()) && zone.drag() >= 0 && zone.drag() <= MAX_ZONE_DRAG,
+          source,
+          where + "drag: must be 0 to " + (long) MAX_ZONE_DRAG + " per second");
+      boolean flows = zone.current().x() != 0 || zone.current().y() != 0;
+      require(
+          !flows || zone.drag() > 0,
+          source,
+          where + "current: a current carries things through the zone's drag, which is 0");
+      require(
+          Double.isFinite(zone.damage()) && zone.damage() >= 0,
+          source,
+          where + "damage: must not be negative");
+    }
     require(level.gates().isEmpty(), source, "gates: not yet part of the game");
     List<String> bodyIds = new ArrayList<>();
     for (BodyDef body : level.bodies()) {

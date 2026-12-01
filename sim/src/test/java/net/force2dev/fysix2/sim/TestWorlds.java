@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.EventSink;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
@@ -107,6 +108,7 @@ public final class TestWorlds {
     private String edge = LevelDef.EDGE_WALL;
     private final List<GravityPointDef> points = new ArrayList<>();
     private final List<PadDef> pads = new ArrayList<>();
+    private final List<ZoneDef> zones = new ArrayList<>();
     private double drag;
 
     Builder(double width, double height) {
@@ -231,6 +233,30 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a square zone from (x0, y0) to (x1, y1). */
+    public Builder zone(
+        String id,
+        double x0,
+        double y0,
+        double x1,
+        double y1,
+        Point gravity,
+        double drag,
+        Point current,
+        double damage,
+        boolean noFire) {
+      zones.add(
+          new ZoneDef(
+              id,
+              List.of(new Point(x0, y0), new Point(x1, y0), new Point(x1, y1), new Point(x0, y1)),
+              gravity,
+              drag,
+              current,
+              damage,
+              noFire));
+      return this;
+    }
+
     /** Sets the level's fuel: unlimited, plenty or scarce. */
     public Builder fuel(String setting) {
       fuel = setting;
@@ -273,7 +299,7 @@ public final class TestWorlds {
           LevelDef.DEFAULT_MAX_VIEW,
           points,
           pads,
-          List.of(),
+          zones,
           List.of());
     }
   }

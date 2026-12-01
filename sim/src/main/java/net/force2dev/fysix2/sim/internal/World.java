@@ -72,6 +72,8 @@ public final class World implements Simulation {
 
   private final Pads pads;
 
+  private final Zones zones;
+
   private final WorldView view = new View();
   private final List<SimEvent> happened = new ArrayList<>();
   private boolean busy;
@@ -119,7 +121,8 @@ public final class World implements Simulation {
     this.rules = rules;
     this.tuning = new Tuning(tuningSet);
     this.bodies = new Bodies(level.bodies());
-    this.pull = new Gravity(bodies, new GravityPoints(level.gravityPoints()), rules);
+    this.zones = new Zones(level.zones());
+    this.pull = new Gravity(bodies, new GravityPoints(level.gravityPoints()), zones, rules);
     this.pads = new Pads(level.pads());
     this.allWalls = Edges.walls(level, pads.walls());
     this.walls = new Walls(allWalls, level.width(), level.height());
@@ -133,6 +136,7 @@ public final class World implements Simulation {
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     this.waves = new Waves(ships, free, shots, combat, tuning);
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
+    combat.forbidFireIn(zones);
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
@@ -238,6 +242,7 @@ public final class World implements Simulation {
     }
     collisions.resolve(now, happened);
     servePads();
+    hurtInZones(now);
     jets.push();
     dragAndSoftEdge();
     looseCollisions.rememberStart();
@@ -255,6 +260,23 @@ public final class World implements Simulation {
     tick++;
     bodies.update(tick);
     duel.check(now, tick, happened);
+  }
+
+  /** A ship inside a damaging zone is hurt a little each step (FX_R07.03.09). */
+  private void hurtInZones(long now) {
+    if (!zones.any()) {
+      return;
+    }
+    for (int i = 0; i < ships.count; i++) {
+      if (ships.destroyed[i]) {
+        continue;
+      }
+      double damage = zones.damageAt(ships.x[i], ships.y[i]);
+      if (damage > 0) {
+        combat.hurt(
+            i, -1, SimEvent.DamageCause.ZONE, damage * DT, ships.x[i], ships.y[i], now, happened);
+      }
+    }
   }
 
   /**
@@ -302,7 +324,7 @@ public final class World implements Simulation {
    */
   private void dragAndSoftEdge() {
     boolean soft = LevelDef.EDGE_SOFT.equals(level.edge());
-    if (keep == 1 && !soft) {
+    if (keep == 1 && !soft && !zones.any()) {
       // Nothing to do; and a velocity of -0 stays -0, as the state sum has always had it.
       return;
     }
@@ -312,15 +334,32 @@ public final class World implements Simulation {
       }
       ships.vx[i] = ships.vx[i] * keep + (soft ? back(ships.x[i], level.width()) : 0);
       ships.vy[i] = ships.vy[i] * keep + (soft ? back(ships.y[i], level.height()) : 0);
+      if (zones.any()) {
+        velocity[0] = ships.vx[i];
+        velocity[1] = ships.vy[i];
+        zones.drag(ships.x[i], ships.y[i], velocity, DT);
+        ships.vx[i] = velocity[0];
+        ships.vy[i] = velocity[1];
+      }
     }
     for (int f = 0; f < free.count; f++) {
       free.vx[f] = free.vx[f] * keep + (soft ? back(free.x[f], level.width()) : 0);
       free.vy[f] = free.vy[f] * keep + (soft ? back(free.y[f], level.height()) : 0);
+      if (zones.any()) {
+        velocity[0] = free.vx[f];
+        velocity[1] = free.vy[f];
+        zones.drag(free.x[f], free.y[f], velocity, DT);
+        free.vx[f] = velocity[0];
+        free.vy[f] = velocity[1];
+      }
     }
-    if (keep != 1) {
+    if (keep != 1 || zones.any()) {
       for (int s = 0; s < shots.count; s++) {
-        shots.vx[s] *= keep;
-        shots.vy[s] *= keep;
+        velocity[0] = shots.vx[s] * keep;
+        velocity[1] = shots.vy[s] * keep;
+        zones.drag(shots.x[s], shots.y[s], velocity, DT);
+        shots.vx[s] = velocity[0];
+        shots.vy[s] = velocity[1];
       }
     }
   }
