@@ -720,7 +720,7 @@ Effekter ska förstärka det som händer, inte dölja det. Forskningen som spela
 | FX_R14.11 | Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar. | Kan | W9 | Önskemål | planerad |
 | FX_R14.12 | Linjegrafiken ska ha glöd, och ljuskällor (motorer, explosioner, stjärnor) ska lysa upp det som är nära. | Bör | W9 | Förslag | planerad |
 | FX_R14.13 | En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa. | Ska | W4 | Önskemål | pågår |
-| FX_R14.14 | Väggkontakt ska ge gnistor i proportion till farten, och en sköldträff ska visa från vilket håll den kom. | Bör | W4 | Förslag | pågår |
+| FX_R14.14 | Väggkontakt ska ge gnistor i proportion till farten, och en sköldträff ska visa från vilket håll den kom. | Bör | W4 | Förslag | klar |
 | FX_R14.15 | En lyckad slunga och fart över det mjuka taket ska synas och höras, till exempel som fartstreck och en stigande ton. | Bör | W9 | Förslag | planerad |
 | FX_R14.16 | Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0. | Ska | W4 | Förslag | pågår |
 | FX_R14.17 | Skepp och skott ska alltid ritas ovanpå partiklar och rök och aldrig döljas av effekter. | Ska | W4 | Förebild | klar |
@@ -855,7 +855,7 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 | FX_R18.20 | Sandlådans åtgärder, editorns ingrepp och ändrade avstämningsvärden ska gå in i simuleringen som kommandon som spelas in tillsammans med reglagen. | Ska | W1 | Granskning | pågår |
 | FX_R18.21 | Varje krav ska kunna spåras till de tester som visar det. Bygget ska fallera när ett krav är märkt klart utan test eller noterad mänsklig kontroll, när ett test åberopar ett krav som inte finns, och när de genererade kravdokumenten inte stämmer. | Ska | W0 | Önskemål | klar |
 | FX_R18.22 | Varje commit ska ha klarat formatkontroll, snabba tester, arkitekturregler och kravkontroll, och dess meddelande ska ange vilka krav den rör. | Ska | W0 | Önskemål | klar |
-| FX_R18.23 | En inspelad match ska bära programversion och kontrollsummor för bana och datafiler, och vägra spelas upp när de inte stämmer. | Ska | W1 | Granskning | pågår |
+| FX_R18.23 | En inspelad match ska bära programversion och kontrollsummor för bana och datafiler, och vägra spelas upp när de inte stämmer. | Ska | W1 | Granskning | klar |
 | FX_R18.24 | Ritningen ska räknas relativt kameran, så att precisionen är densamma överallt i en stor bana. | Ska | W1 | Granskning | klar |
 | FX_R18.25 | En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit. | Ska | W0 | Önskemål | klar |
 | FX_R18.26 | Spelet ska gå att bygga och köra på Windows, macOS och Linux. | Ska | W9 | Önskemål | planerad |

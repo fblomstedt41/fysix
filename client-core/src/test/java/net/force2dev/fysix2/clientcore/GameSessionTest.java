@@ -294,6 +294,18 @@ class GameSessionTest {
     assertEquals(0.0, saved.particles(), 1e-9);
   }
 
+  /** One of the game's files with a piece of its text replaced, as a map for {@link #data}. */
+  private static java.util.Map<String, byte[]> changed(String path, String from, String to) {
+    try {
+      String text = Files.readString(Path.of(System.getProperty("fysix.assets")).resolve(path));
+      assertTrue(text.contains(from), path + " has " + from);
+      return java.util.Map.of(
+          path, text.replace(from, to).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    } catch (IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+  }
+
   /** The game's files, with some replaced. */
   private static net.force2dev.fysix2.clientcore.internal.GameData data(
       java.util.Map<String, byte[]> replaced) {
@@ -382,6 +394,26 @@ class GameSessionTest {
           {java.util.Map.of("data/tuning.json", otherTuning), "test-build", "tuning data"},
           {java.util.Map.of(level, otherLevel), "test-build", "level"},
           {java.util.Map.of(rules, otherRules), "test-build", "tuning data"},
+          {
+            changed("data/ships/fighter.json", "\"hull\" : 100", "\"hull\" : 101"),
+            "test-build",
+            "tuning data"
+          },
+          {
+            changed("data/weapons/cannon.json", "\"fireRate\" : 6", "\"fireRate\" : 7"),
+            "test-build",
+            "tuning data"
+          },
+          {
+            changed("data/weapons/bomb.json", "\"fireRate\" : 1", "\"fireRate\" : 2"),
+            "test-build",
+            "tuning data"
+          },
+          {
+            changed("data/weapons/shrapnel.json", "\"fireRate\" : 1", "\"fireRate\" : 2"),
+            "test-build",
+            "tuning data"
+          },
         }) {
       @SuppressWarnings("unchecked")
       java.util.Map<String, byte[]> files = (java.util.Map<String, byte[]>) c[0];
