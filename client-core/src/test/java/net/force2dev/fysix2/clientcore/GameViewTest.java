@@ -267,7 +267,7 @@ class GameViewTest {
   }
 
   @Test
-  @Krav({"FX_R09.14", "FX_R16.02"})
+  @Krav({"FX_R09.14", "FX_R16.03"})
   void thePredictedPathIsDrawnUnderModernRulesAndNeverUnderClassic() {
     Duel modern = new Duel("tvillingarna", "modern", 2);
     Duel classic = new Duel("tvillingarna", "klassisk", 2);

@@ -389,7 +389,7 @@ class GameSessionTest {
   }
 
   @Test
-  @Krav({"FX_R07.10", "FX_R19.05"})
+  @Krav("FX_R19.05")
   void aShipClassWithAWeaponTheGameHasNotIsFoundWhenTheGameOpens() throws IOException {
     Path assets = Path.of(System.getProperty("fysix.assets"));
     byte[] laser =

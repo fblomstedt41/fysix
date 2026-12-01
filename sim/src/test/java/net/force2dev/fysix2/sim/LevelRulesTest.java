@@ -92,7 +92,6 @@ class LevelRulesTest {
   }
 
   @Test
-  @Krav("FX_R07.09")
   void aLooseObjectStartingInsideAWallIsAnError() {
     assertOneProblem(
         base().spawn(500, 500, 0).free("stone", 1200, 1200, 0, 0, 5).build(),

@@ -124,7 +124,6 @@ class CameraAndSceneTest {
   }
 
   @Test
-  @Krav("FX_R14.19")
   void theSceneIsDrawnBackToFrontWithTheShipLast() {
     Simulation sim = ClientFixtures.simulation();
     Particles particles = new Particles(100, 1);

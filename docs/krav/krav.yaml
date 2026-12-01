@@ -83,7 +83,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R02.03
     text: "Rotation och alla andra rörelser ska räknas per sekund i simuleringens tidssteg, aldrig per bildruta."
     prio: Ska
@@ -113,7 +113,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R02.08
     text: "Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis."
     prio: Ska
@@ -155,13 +155,13 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R02.15
     text: "En flyghjälp ska kunna slås på: banprognos (krav FX_R04.21) och en \"vänd mot färdriktningen\"-tangent som vrider skeppet rakt bakåt mot hastigheten för bromsning."
     prio: Bör
     vag: W2
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R02.16
     text: "Ett övningsuppdrag ska lära ut rotation, gas, broms, svävning, bana runt en planet och slunga, ett moment i taget."
     prio: Ska
@@ -173,7 +173,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R03.02
     text: "Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last."
     prio: Ska
@@ -263,13 +263,13 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R04.02
     text: "Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten."
     prio: Ska
     vag: W1
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R04.03
     text: "Simuleringen ska vara deterministisk: samma startläge och samma indata ska ge exakt samma förlopp i samma programversion på macOS, Windows och Linux. Den får inte läsa datorns klocka eller använda slump utan angivet frö."
     prio: Ska
@@ -287,7 +287,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R04.06
     text: "Gravitationens acceleration ska vara oberoende av det påverkade föremålets massa. Varje föremålstyp ska ha en gravitationsfaktor (0–2) som skalar dragningen."
     prio: Ska
@@ -341,7 +341,7 @@ krav:
     prio: Bör
     vag: W2
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R04.15
     text: "Skepp och andra föremål i nivå A ska ha ett mjukt fartak: när farten överstiger takfarten plus den lokala flykthastigheten ska ett motstånd föra farten tillbaka mot den gränsen med en tidskonstant på 3 s. Taket får inte minska farten under en passage förbi en kropp. Föremål i nivå B och C ska inte ha något mjukt tak. Ett hårt tak ska gälla alla föremål som säkerhetsgräns."
     prio: Ska
@@ -365,7 +365,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R04.19
     text: "Vid kontakt ska föremålet först flyttas ut ur väggen längs dess normal och därefter få ny hastighet, med studs och friktion enligt väggens material. Ett föremål får aldrig vara kvar inne i en vägg efter ett steg."
     prio: Ska
@@ -389,7 +389,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R04.23
     text: "Fria föremål (asteroider, last, skrot) ska kunna gå i bana. Ett test ska visa att en cirkelbana på två ytradiers avstånd håller sig inom 5 % i tio minuter."
     prio: Ska
@@ -419,7 +419,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Granskning
-    status: klar
+    status: pågår
   - id: FX_R04.28
     text: "Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras."
     prio: Ska
@@ -563,7 +563,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R06.03
     text: "Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen)."
     prio: Ska
@@ -635,7 +635,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R06.04.11
     text: "Hopp ska finnas: Flyttar skeppet en kort sträcka i nosens riktning, lång laddtid."
     prio: Ska
@@ -677,7 +677,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R06.10
     text: "Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad."
     prio: Ska
@@ -911,7 +911,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R08.04
     text: "När ett fiendeskepp som är minst fem gånger längre än det egna är inom stridsavstånd ska kameran zooma ut så att hela det skeppet syns."
     prio: Ska
@@ -923,7 +923,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R08.06
     text: "Kameran ska zooma ut med ökande fart."
     prio: Bör
@@ -941,7 +941,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R08.09
     text: "Gränserna för när ett föremål börjar och slutar räknas ska skilja minst 20 %, så att kameran inte pendlar. Ett test ska visa att zoomen inte byter riktning mer än en gång när skeppet ligger still på en gräns."
     prio: Ska
@@ -953,19 +953,19 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R08.11
     text: "Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R08.12
     text: "Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början."
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: klar
+    status: pågår
   - id: FX_R08.13
     text: "Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den."
     prio: Bör
@@ -989,7 +989,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: klar
+    status: pågår
   - id: FX_R08.17
     text: "Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra."
     prio: Kan
@@ -1079,7 +1079,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R09.05
     text: "I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas."
     prio: Ska
@@ -1115,7 +1115,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R09.11
     text: "Spelet ska levereras med minst 5 duellbanor, varav minst 2 grottbanor med jämn gravitation, och minst 5 loppbanor. Alla ska gå att öppna i editorn."
     prio: Ska
@@ -1775,7 +1775,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: klar
+    status: pågår
   - id: FX_R13.02
     text: "En resultatskärm ska visas efter varje match och uppdrag."
     prio: Ska
@@ -1883,7 +1883,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: FS-2007
-    status: klar
+    status: pågår
   - id: FX_R14.08
     text: "Stjärnstoft, glesa partiklar i spelvärlden, ska dras mot kroppar, virvla runt dem och knuffas av skepp, motorstrålar och tryckvågor. Tätheten ska anges per bana."
     prio: Ska
@@ -1967,7 +1967,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R15.02
     text: "Varje händelse ska ha ett eget ljud: skott, sköldträff, skrovträff, väggkontakt, explosion i varje storlek, plock, landning, tankning, målsökning och varningar för lågt bränsle och skrov. Inga två ska dela ljud."
     prio: Ska
@@ -1979,7 +1979,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R15.04
     text: "Gravitationen ska höras: en låg ton som växer med dragningen där skeppet är."
     prio: Bör
@@ -2009,19 +2009,19 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R15.09
     text: "Ljudfel ska loggas och inte tystas ned."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R15.10
     text: "Alla ljud ska ligga som filer som går att byta ut."
     prio: Bör
     vag: W3
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R15.11
     text: "Ljudeffekter och musik ska skapas ur parameterfiler i projektet (syntes), så att varje ljud går att återskapa och ändra."
     prio: Ska
@@ -2063,7 +2063,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R16.06
     text: "Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan."
     prio: Ska
@@ -2263,7 +2263,7 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R18.04
     text: "Fysiken ska vara egen kod i modulen sim."
     prio: Ska
@@ -2299,19 +2299,19 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R18.10
     text: "All loggning ska gå genom ett loggbibliotek. Fel får inte sväljas tyst."
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R18.11
     text: "Projektet får inte innehålla beroenden eller kod som inte används."
     prio: Ska
     vag: W0
     ursprung: Fysix
-    status: klar
+    status: pågår
     manuell: docs/waves/W0/grindrapport.md
   - id: FX_R18.12
     text: "Projektet ska ha en README som säger hur man bygger och kör och vad som fungerar, uppdaterad vid varje milstolpe."
@@ -2344,7 +2344,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R18.17
     text: "Simuleringens steg ska inte skapa nya objekt i minnet per föremål och steg, där mätning visar att det spelar roll."
     prio: Bör
@@ -2387,13 +2387,13 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Granskning
-    status: klar
+    status: pågår
   - id: FX_R18.24
     text: "Ritningen ska räknas relativt kameran, så att precisionen är densamma överallt i en stor bana."
     prio: Ska
     vag: W1
     ursprung: Granskning
-    status: klar
+    status: pågår
   - id: FX_R18.25
     text: "En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit."
     prio: Ska
@@ -2436,7 +2436,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R19.06
     text: "Ett fel i spelslingan ska loggas en gång och föra spelaren till menyn, inte upprepas varje bildruta."
     prio: Ska

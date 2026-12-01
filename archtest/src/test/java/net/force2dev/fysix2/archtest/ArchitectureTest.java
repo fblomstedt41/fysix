@@ -101,7 +101,6 @@ class ArchitectureTest {
    * test.
    */
   @Test
-  @Krav("FX_R18.03")
   void clientLogicTakesTimeAndRandomnessFromItsCaller() {
     ArchitectureRules.noWallClock(CLIENT_CORE).check(production);
     ArchitectureRules.seededRandomOnly(CLIENT_CORE).check(production);
