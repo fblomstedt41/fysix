@@ -761,7 +761,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R07.03.09
     text: "Föremålet zon ska finnas: område med egna regler. Egenskaper: gravitation, motstånd, ström, skada, eldförbud, utlösare."
     prio: Ska
@@ -1073,7 +1073,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R09.04
     text: "I Duell ska antalet liv gå att ställa in per spelare, som handikapp."
     prio: Ska

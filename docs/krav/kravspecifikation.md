@@ -375,7 +375,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.03.05 | Föremålet vägg ska finnas: fast polygon. Egenskaper: material: studs, friktion, skada, förstörbar. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.06 | Föremålet dörr, sluss ska finnas: vägg som öppnas och stängs av händelser. Egenskaper: tillstånd, fart. | Ska | W7 | FS-2007 | planerad |
 | FX_R07.03.07 | Föremålet kanontorn ska finnas: fast vapen som siktar själv. Egenskaper: vapen, synfält, lag. | Ska | W6 | FS-2007 | planerad |
-| FX_R07.03.08 | Föremålet platta, station ska finnas: landningsplats: tanka, laga, byta utrustning, kontrollpunkt. Egenskaper: ägare (lag eller alla), tjänster. | Ska | W5 | FS-2007 | pågår |
+| FX_R07.03.08 | Föremålet platta, station ska finnas: landningsplats: tanka, laga, byta utrustning, kontrollpunkt. Egenskaper: ägare (lag eller alla), tjänster. | Ska | W5 | FS-2007 | klar |
 | FX_R07.03.09 | Föremålet zon ska finnas: område med egna regler. Egenskaper: gravitation, motstånd, ström, skada, eldförbud, utlösare. | Ska | W5 | FS-2007 | pågår |
 | FX_R07.03.10 | Föremålet port ska finnas: passage som räknas. Egenskaper: nummer, riktning, bredd. | Ska | W5 | FS-2007 | klar |
 | FX_R07.03.11 | Föremålet plock ska finnas: föremål som tas upp vid beröring. Egenskaper: bränsle, energi, vapen, massa- eller storleksändring. | Ska | W6 | FS-2007 | planerad |
@@ -507,7 +507,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.01.08 | Läget Boll ska finnas (Två lag): dra en tung boll i vajer till motståndarens mål. | Ska | W8 | Förebild | planerad |
 | FX_R09.01.09 | Läget Håll zonen ska finnas (2–8): poäng för varje sekund i en zon, till exempel en bana runt en måne. | Ska | W8 | Förslag | planerad |
 | FX_R09.02 | Banan ska ange vilka lägen den stöder, och spelet ska bara erbjuda dem. | Ska | W5 | FS-2007 | klar |
-| FX_R09.03 | Alla lägen ska kunna ha tidsgräns. | Ska | W5 | FS-2007 | planerad |
+| FX_R09.03 | Alla lägen ska kunna ha tidsgräns. | Ska | W5 | FS-2007 | klar |
 | FX_R09.04 | I Duell ska antalet liv gå att ställa in per spelare, som handikapp. | Ska | W3 | Förebild | klar |
 | FX_R09.05 | I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas. | Ska | W5 | Förebild | klar |
 | FX_R09.06 | I Lopp ska en skugga av det egna bästa varvet kunna visas. | Bör | W9 | Förslag | planerad |

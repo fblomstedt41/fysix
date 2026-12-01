@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -92,6 +93,67 @@ class RaceTest {
     assertEquals(0, sim.view().match().winner());
     assertTrue(sim.view().race(0).finished());
     assertEquals(passed.get(1).seconds(), sim.view().race(0).seconds(), 1e-12, "its time stands");
+  }
+
+  @Test
+  @Krav({"FX_R09.03", "FX_R09.01.02"})
+  void whenARacesTimeRunsOutTheFastestFinisherWinsAndWithoutOneNobody() {
+    RuleSet m = TestWorlds.modern();
+    RuleSet timed =
+        new RuleSet(
+            m.formatVersion(),
+            "timed",
+            "Timed",
+            List.of(),
+            m.lives(),
+            5,
+            m.weapons(),
+            m.damageFactor(),
+            m.gravityFactor(),
+            m.fuel(),
+            m.deadlyWalls(),
+            m.slingBonus(),
+            m.softCap(),
+            m.predictedPath(),
+            m.autoZoom(),
+            m.gameSpeed(),
+            m.selfHit(),
+            m.friendlyFire());
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(10_000, 50_000, 0)
+            .spawn(10_000, 60_000, 0)
+            .gate("ett", 1, 10_400, 50_000, 0, 200)
+            .gate("mål", 2, 10_800, 50_000, 0, 200)
+            .modes("race")
+            .build();
+    for (boolean anyoneFlies : new boolean[] {true, false}) {
+      Simulation sim =
+          Simulations.create(
+              new MatchSetup(
+                  level,
+                  TestWorlds.tuning(),
+                  timed,
+                  List.of(TestWorlds.cannon()),
+                  List.of(
+                      new Pilot(TestWorlds.fighter(), 0, 3), new Pilot(TestWorlds.fighter(), 1, 3)),
+                  0L,
+                  MatchSetup.RACE));
+      PlayerInput first = anyoneFlies ? TestWorlds.thrust() : PlayerInput.NONE;
+      List<SimEvent> out = run(sim, 120 * 4, List.of(first, PlayerInput.NONE));
+      assertEquals(anyoneFlies, sim.view().race(0).finished(), "the first racer finished");
+      assertFalse(sim.view().match().over(), "the other has not, and there is time left");
+      out.addAll(run(sim, 120 * 2, List.of(PlayerInput.NONE, PlayerInput.NONE)));
+      SimEvent.MatchOver over =
+          out.stream()
+              .filter(SimEvent.MatchOver.class::isInstance)
+              .map(SimEvent.MatchOver.class::cast)
+              .findFirst()
+              .orElseThrow();
+      assertEquals(120 * 5 - 1, over.tick(), "over when the five seconds are up");
+      assertEquals(anyoneFlies ? 0 : -1, over.winner());
+      assertEquals(0.0, sim.view().match().secondsLeft());
+    }
   }
 
   @Test
