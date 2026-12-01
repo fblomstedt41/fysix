@@ -1113,6 +1113,7 @@ class GameViewTest {
     double[] shake = new double[3];
     float[] shipX = new float[3];
     float[] shipY = new float[3];
+    List<List<Float>> frames = new ArrayList<>();
     Duel full = null;
     for (int k = 0; k < 3; k++) {
       Duel duel = new Duel(stillSpace(), "modern", 2, effects(s, 1, shares[k], 1, 1));
@@ -1122,6 +1123,7 @@ class GameViewTest {
       DrawList.Polyline outline = outline(duel.panes().get(0).scene(), Palette.SHIP);
       shipX[k] = outline.x(0);
       shipY[k] = outline.y(0);
+      frames.add(radarFrame(duel.panes().get(0)));
       if (k == 0) {
         full = duel;
       }
@@ -1133,12 +1135,31 @@ class GameViewTest {
     // the pane's half height.
     double moved = Math.hypot(shipX[0] - shipX[2], shipY[0] - shipY[2]);
     assertEquals(shake[0] * 360, moved, 0.5, "the picture is thrown about");
+    // The interface does not shake: the radar is where it is without a shake.
+    assertEquals(frames.get(2), frames.get(0), "the radar's frame of the picture stays still");
     // It dies away in time and stops.
     double before = full.view.shake(0);
     full.frames(1);
     assertTrue(full.view.shake(0) < before, "less a frame later");
     full.frames(180);
     assertEquals(0, full.view.shake(0), "still after three seconds");
+  }
+
+  private static List<Float> radarFrame(GamePane pane) {
+    for (DrawList.Shape shape : pane.overlay().shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && line.size() == 4
+          && line.colour() == Palette.LIGHT
+          && line.strength() == 0.6f) {
+        List<Float> corners = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+          corners.add(line.x(i));
+          corners.add(line.y(i));
+        }
+        return corners;
+      }
+    }
+    throw new AssertionError("no frame on the radar");
   }
 
   private static long outlines(DrawList scene, Palette colour) {
@@ -1226,6 +1247,103 @@ class GameViewTest {
     assertTrue(plain.sim.view().shotCount() > 0, "the first ship has fired");
     assertEquals(plain.sim.view().shotCount(), dotsIn(without, Palette.SHIP), "every shot drawn");
     assertEquals(2, panes.stream().mapToInt(pane -> pane.hud().size()).sum(), "both displays");
+  }
+
+  /** The arrows of a pane's interface: closed three-point outlines. */
+  private static List<DrawList.Polyline> arrows(GamePane pane) {
+    List<DrawList.Polyline> found = new ArrayList<>();
+    for (DrawList.Shape shape : pane.overlay().shapes()) {
+      if (shape instanceof DrawList.Polyline line && line.closed() && line.size() == 3) {
+        found.add(line);
+      }
+    }
+    return found;
+  }
+
+  @Test
+  @Krav("FX_R08.14")
+  void theRadarShowsTheWholeLevelWithItsBodiesWallsShipsAndThePartThePaneShows() {
+    Duel twins = new Duel("tvillingarna", "modern", 2);
+    twins.frames(10);
+    assertTrue(twins.view.split());
+    var world = twins.sim.view();
+    for (int p = 0; p < 2; p++) {
+      GamePane pane = twins.panes().get(p);
+      DrawList overlay = pane.overlay();
+      long bodies =
+          overlay.shapes().stream()
+              .filter(s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.BODY)
+              .count();
+      assertEquals(world.bodyCount(), bodies, "every body");
+      assertEquals(world.walls().size(), outlines(overlay, Palette.WALL), "every wall");
+      DrawList.Dot first = dot(overlay, Palette.SHIP);
+      DrawList.Dot second = dot(overlay, Palette.FLAME);
+      // The first ship starts left and above the second, in the world and on the radar.
+      assertTrue(first.x() < second.x() && first.y() > second.y(), "ships placed as in the world");
+      // The radar sits at the bottom, in the middle, inside the pane.
+      assertTrue(first.y() < pane.height() / 3.0 && second.y() > 0, "at the bottom");
+      assertTrue(Math.abs((first.x() + second.x()) / 2 - pane.width() / 2.0) < pane.width() / 4.0);
+      // The frame of what the pane shows holds its own ship's mark and not the other's.
+      DrawList.Polyline frame = null;
+      for (DrawList.Shape shape : overlay.shapes()) {
+        if (shape instanceof DrawList.Polyline line
+            && line.size() == 4
+            && line.colour() == Palette.LIGHT
+            && line.strength() == 0.6f) {
+          frame = line;
+        }
+      }
+      assertTrue(frame != null, "a frame round what the pane shows");
+      // As wide against its height as the pane: the frame is the picture, made small.
+      double frameWidth = Math.abs(frame.x(2) - frame.x(0));
+      double frameHeight = Math.abs(frame.y(2) - frame.y(0));
+      assertEquals(
+          (double) pane.width() / pane.height(), frameWidth / frameHeight, 0.02, "its shape");
+      DrawList.Dot own = p == 0 ? first : second;
+      DrawList.Dot other = p == 0 ? second : first;
+      assertTrue(inside(frame, own.x(), own.y()), "its own ship is in the picture");
+      assertFalse(inside(frame, other.x(), other.y()), "the other is not");
+    }
+    // The radar is interface, not world: none of it is in the scene that is bent.
+    DrawList scene = twins.panes().get(0).scene();
+    assertFalse(
+        scene.shapes().stream().anyMatch(s -> s instanceof DrawList.Dot d && d.size() > 100),
+        "no radar background in the world picture");
+  }
+
+  private static boolean inside(DrawList.Polyline frame, float x, float y) {
+    float left = Math.min(frame.x(0), frame.x(2));
+    float right = Math.max(frame.x(0), frame.x(2));
+    float low = Math.min(frame.y(0), frame.y(2));
+    float high = Math.max(frame.y(0), frame.y(2));
+    return x >= left && x <= right && y >= low && y <= high;
+  }
+
+  @Test
+  @Krav("FX_R08.14")
+  void anArrowAtTheEdgePointsTowardTheNearestEnemyOutsideThePicture() {
+    // Four on the twin planets: the nearest enemy of the first player (900, 5000) is the third
+    // (900, 1000), straight below; the others are farther.
+    Duel four = new Duel("tvillingarna", "modern", 4);
+    four.frames(10);
+    GamePane pane = four.panes().get(0);
+    List<DrawList.Polyline> arrows = arrows(pane);
+    assertEquals(1, arrows.size(), "one arrow, for the one player of the pane");
+    DrawList.Polyline arrow = arrows.get(0);
+    assertEquals(Palette.LIGHT, arrow.colour(), "in the third player's colour");
+    float tipX = arrow.x(0);
+    float tipY = arrow.y(0);
+    assertTrue(tipX > 0 && tipX < pane.width() && tipY > 0 && tipY < pane.height(), "inside");
+    assertTrue(tipY < pane.height() * 0.1, "at the lower edge: " + tipY);
+    assertEquals(pane.width() / 2.0, tipX, pane.width() * 0.05, "straight below the middle");
+    // The tip is the end that points: it is farther from the middle than the base.
+    float baseY = (arrow.y(1) + arrow.y(2)) / 2;
+    assertTrue(tipY < baseY, "pointing down");
+    // In the cave both ships are in the one picture: no arrow.
+    Duel cave = new Duel("grottan", "modern", 2);
+    cave.frames(10);
+    assertFalse(cave.view.split());
+    assertEquals(List.of(), arrows(cave.panes().get(0)));
   }
 
   /** Nine waves set off one step after another, each 100 e further right, in a duel. */

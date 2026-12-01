@@ -1,0 +1,244 @@
+package net.force2dev.fysix2.clientcore.internal;
+
+import java.util.List;
+import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.WorldView;
+
+/**
+ * The radar and the arrows at the edge of a pane (FX_R08.14). The radar is a map of the whole level
+ * at the bottom of the pane: its bodies, walls, loose objects and ships, and a frame round the part
+ * the pane shows. An arrow at the edge of the picture points toward the nearest enemy of each
+ * player the pane is for, when that enemy is outside the picture. Both are interface: drawn after
+ * the distortion, in the pane's own pixels (FX_R14.03).
+ */
+final class Radar {
+
+  /** The radar's side, as a share of the pane's height. */
+  static final double SIDE = 0.22;
+
+  /** Room between the radar or an arrow and the edge of the pane, in reference pixels. */
+  static final double MARGIN = 10;
+
+  /** The length of an arrow, in reference pixels. */
+  static final double ARROW = 14;
+
+  private Radar() {}
+
+  /**
+   * Builds the interface shapes of a pane.
+   *
+   * @param view the world
+   * @param camera where the pane's camera looks
+   * @param width width of the pane in pixels
+   * @param height height of the pane in pixels
+   * @param players the player who flies each slot, for the colours
+   * @param owners the slots whose nearest enemy is pointed out
+   * @return the shapes, in the pane's pixels
+   */
+  static DrawList build(
+      WorldView view,
+      CameraState camera,
+      int width,
+      int height,
+      List<Integer> players,
+      List<Integer> owners) {
+    double scale = Camera.screenScale(height);
+    DrawList out = new DrawList((float) Math.max(1.0, scale));
+    map(view, camera, width, height, players, scale, out);
+    for (int owner : owners) {
+      int enemy = nearestEnemy(view, owner);
+      if (enemy >= 0) {
+        arrow(view.ship(enemy), camera, width, height, colour(players, enemy), scale, out);
+      }
+    }
+    return out;
+  }
+
+  private static Palette colour(List<Integer> players, int slot) {
+    return PlayerLook.COLOURS.get(players.get(slot));
+  }
+
+  /** The map of the level, with the world's longer side across the radar. */
+  private static void map(
+      WorldView view,
+      CameraState camera,
+      int width,
+      int height,
+      List<Integer> players,
+      double scale,
+      DrawList out) {
+    double side = SIDE * height;
+    double left = (width - side) / 2;
+    double bottom = MARGIN * scale;
+    double k = side / Math.max(view.width(), view.height());
+    double x0 = left + (side - view.width() * k) / 2;
+    double y0 = bottom + (side - view.height() * k) / 2;
+    out.add(
+        new DrawList.Dot(
+            (float) (left + side / 2),
+            (float) (bottom + side / 2),
+            (float) side,
+            Palette.BACKGROUND,
+            0.8f));
+    out.add(rectangle(x0, y0, x0 + view.width() * k, y0 + view.height() * k, Palette.LIGHT, 0.35f));
+    for (WallDef wall : view.walls()) {
+      List<Point> points = wall.points();
+      float[] xy = new float[points.size() * 2];
+      for (int i = 0; i < points.size(); i++) {
+        xy[i * 2] = (float) (x0 + points.get(i).x() * k);
+        xy[i * 2 + 1] = (float) (y0 + points.get(i).y() * k);
+      }
+      out.add(new DrawList.Polyline(xy, true, Palette.WALL, 0.8f));
+    }
+    for (int b = 0; b < view.bodyCount(); b++) {
+      BodyState body = view.body(b);
+      out.add(
+          new DrawList.Disc(
+              (float) (x0 + body.x() * k),
+              (float) (y0 + body.y() * k),
+              (float) Math.max(1.5 * scale, body.radius() * k),
+              true,
+              Palette.BODY,
+              0.9f));
+    }
+    for (int f = 0; f < view.freeBodyCount(); f++) {
+      FreeBodyState free = view.freeBody(f);
+      out.add(
+          new DrawList.Dot(
+              (float) (x0 + free.x() * k),
+              (float) (y0 + free.y() * k),
+              (float) (2 * scale),
+              Palette.SMOKE,
+              0.9f));
+    }
+    // The part of the world the pane shows, kept inside the map.
+    double halfWidth = width / 2.0 / camera.zoom();
+    double halfHeight = height / 2.0 / camera.zoom();
+    out.add(
+        rectangle(
+            x0 + clamp(camera.x() - halfWidth, view.width()) * k,
+            y0 + clamp(camera.y() - halfHeight, view.height()) * k,
+            x0 + clamp(camera.x() + halfWidth, view.width()) * k,
+            y0 + clamp(camera.y() + halfHeight, view.height()) * k,
+            Palette.LIGHT,
+            0.6f));
+    for (int slot = 0; slot < view.shipCount(); slot++) {
+      if (view.status(slot).destroyed()) {
+        continue;
+      }
+      ShipState ship = view.ship(slot);
+      out.add(
+          new DrawList.Dot(
+              (float) (x0 + ship.x() * k),
+              (float) (y0 + ship.y() * k),
+              (float) (4 * scale),
+              colour(players, slot),
+              1f));
+    }
+  }
+
+  private static double clamp(double value, double most) {
+    return Math.max(0, Math.min(most, value));
+  }
+
+  private static DrawList.Polyline rectangle(
+      double x1, double y1, double x2, double y2, Palette colour, float strength) {
+    return new DrawList.Polyline(
+        new float[] {
+          (float) x1,
+          (float) y1,
+          (float) x2,
+          (float) y1,
+          (float) x2,
+          (float) y2,
+          (float) x1,
+          (float) y2
+        },
+        true,
+        colour,
+        strength);
+  }
+
+  /**
+   * The nearest ship in play of another team.
+   *
+   * @return its slot, or -1 when the owner is not in play or has no enemy in play
+   */
+  static int nearestEnemy(WorldView view, int owner) {
+    if (view.status(owner).destroyed()) {
+      return -1;
+    }
+    ShipState own = view.ship(owner);
+    int team = view.status(owner).team();
+    int nearest = -1;
+    double best = Double.MAX_VALUE;
+    for (int slot = 0; slot < view.shipCount(); slot++) {
+      if (slot == owner || view.status(slot).destroyed() || view.status(slot).team() == team) {
+        continue;
+      }
+      ShipState other = view.ship(slot);
+      double distance = Math.hypot(other.x() - own.x(), other.y() - own.y());
+      if (distance < best) {
+        best = distance;
+        nearest = slot;
+      }
+    }
+    return nearest;
+  }
+
+  /**
+   * An arrow just inside the edge of the picture, on the line from its middle toward a ship outside
+   * it, pointing at the ship. Nothing when the ship is in the picture.
+   */
+  private static void arrow(
+      ShipState target,
+      CameraState camera,
+      int width,
+      int height,
+      Palette colour,
+      double scale,
+      DrawList out) {
+    double sx = camera.screenX(target.x(), width);
+    double sy = camera.screenY(target.y(), height);
+    if (sx >= 0 && sx <= width && sy >= 0 && sy <= height) {
+      return;
+    }
+    double cx = width / 2.0;
+    double cy = height / 2.0;
+    double dx = sx - cx;
+    double dy = sy - cy;
+    double inset = (MARGIN + ARROW) * scale;
+    // How far along the line the inset edge is met.
+    double reach =
+        Math.min(
+            dx == 0 ? Double.MAX_VALUE : (cx - inset) / Math.abs(dx),
+            dy == 0 ? Double.MAX_VALUE : (cy - inset) / Math.abs(dy));
+    double length = Math.hypot(dx, dy);
+    double ux = dx / length;
+    double uy = dy / length;
+    double tipX = cx + dx * reach + ux * ARROW * scale;
+    double tipY = cy + dy * reach + uy * ARROW * scale;
+    double baseX = cx + dx * reach;
+    double baseY = cy + dy * reach;
+    double wing = ARROW * scale * 0.5;
+    out.add(
+        new DrawList.Polyline(
+            new float[] {
+              (float) tipX,
+              (float) tipY,
+              (float) (baseX - uy * wing),
+              (float) (baseY + ux * wing),
+              (float) (baseX + uy * wing),
+              (float) (baseY - ux * wing)
+            },
+            true,
+            colour,
+            1f));
+  }
+}

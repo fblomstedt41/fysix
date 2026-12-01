@@ -15,6 +15,7 @@ import net.force2dev.fysix2.client.gdx.input.GdxGamepads;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
 import net.force2dev.fysix2.client.gdx.render.HudPainter;
 import net.force2dev.fysix2.client.gdx.render.MenuPainter;
+import net.force2dev.fysix2.client.gdx.render.OverlayPainter;
 import net.force2dev.fysix2.client.gdx.render.PaneDividers;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
@@ -39,6 +40,7 @@ final class Game extends ApplicationAdapter {
   private final Map<String, RenderPipeline> pipelines = new HashMap<>();
   private TextPainter text;
   private PaneDividers dividers;
+  private OverlayPainter overlay;
   private GdxAudio audio;
   private GameSession game;
   private LabMode lab;
@@ -54,6 +56,7 @@ final class Game extends ApplicationAdapter {
   public void create() {
     text = new TextPainter();
     dividers = new PaneDividers();
+    overlay = new OverlayPainter();
     audio = new GdxAudio();
     game =
         GameSession.open(
@@ -145,7 +148,10 @@ final class Game extends ApplicationAdapter {
             pane.y(),
             pane.width(),
             pane.height(),
-            (w, h) -> HudPainter.paint(text, w, h, pane.hud(), textScale));
+            (w, h) -> {
+              overlay.paint(pane.overlay(), w, h);
+              HudPainter.paint(text, w, h, pane.hud(), textScale);
+            });
       }
       dividers.paint(width, height, panes);
     }
@@ -182,6 +188,7 @@ final class Game extends ApplicationAdapter {
     }
     audio.dispose();
     dividers.dispose();
+    overlay.dispose();
     text.dispose();
   }
 

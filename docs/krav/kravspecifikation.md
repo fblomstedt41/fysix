@@ -433,7 +433,7 @@ När skeppet blir litet på skärmen blir dess riktning svår att se, och den ä
 | FX_R08.11 | Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan. | Ska | W3 | Fysix | klar |
 | FX_R08.12 | Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början. | Ska | W3 | FS-2007 | klar |
 | FX_R08.13 | Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den. | Bör | W7 | Förslag | planerad |
-| FX_R08.14 | En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende. | Ska | W4 | Förebild | planerad |
+| FX_R08.14 | En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende. | Ska | W4 | Förebild | pågår |
 | FX_R08.15 | Skärmskak ska läggas på kameran som en förskjutning som avtar i tiden, och skalas med en inställning från 0 till 100 %. | Ska | W4 | Förslag | klar |
 | FX_R08.16 | Medan spelaren skjuter ska zoomen ändras högst hälften så fort som annars. | Bör | W3 | Granskning | klar |
 | FX_R08.17 | Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra. | Kan | W9 | FS-2007 | planerad |

@@ -425,7 +425,14 @@ public final class GameView {
       for (int slot = 0; slot < n; slot++) {
         hud.add(hud(view, slot, slot));
       }
-      panes.add(pane(view, alpha, shaken(camera, 0, height), 0, 0, width, height, hud));
+      List<Integer> people = new ArrayList<>();
+      for (int slot = 0; slot < n; slot++) {
+        if (!bots.get(slot)) {
+          people.add(slot);
+        }
+      }
+      panes.add(
+          pane(view, alpha, shaken(camera, 0, height), camera, 0, 0, width, height, hud, people));
       return panes;
     }
     boolean two = n == 2;
@@ -443,24 +450,32 @@ public final class GameView {
               view,
               alpha,
               shaken(camera, slot, paneHeight),
+              camera,
               x,
               y,
               paneWidth,
               paneHeight,
-              List.of(hud(view, slot, 0))));
+              List.of(hud(view, slot, 0)),
+              List.of(slot)));
     }
     return panes;
   }
 
+  /**
+   * One pane: the world through the shaken camera, and the radar and arrows of the still one, since
+   * the interface does not shake.
+   */
   private GamePane pane(
       WorldView view,
       double alpha,
       CameraState camera,
+      CameraState still,
       int x,
       int y,
       int width,
       int height,
-      List<HudBlock> hud) {
+      List<HudBlock> hud,
+      List<Integer> owners) {
     List<PredictedPath> predicted = new ArrayList<>();
     for (int slot = 0; slot < players.size(); slot++) {
       ShipState state = view.ship(slot);
@@ -484,6 +499,7 @@ public final class GameView {
         GameScene.build(
             view, alpha, camera, particles, flashes, ship, players, predicted, width, height),
         rings,
+        Radar.build(view, still, width, height, players, owners),
         hud);
   }
 

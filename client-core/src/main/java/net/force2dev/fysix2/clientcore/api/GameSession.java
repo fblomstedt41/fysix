@@ -112,7 +112,7 @@ public final class GameSession {
    * @param width width of the screen in pixels
    * @param height height of the screen in pixels
    * @return the panes; empty when there is no match. While a menu is shown over the match the panes
-   *     have no heads-up display, so that the two do not cover each other
+   *     have no heads-up display and no radar, so that they and the menu do not cover each other
    */
   public List<GamePane> panes(int width, int height) {
     if (flow.match() == null) {
@@ -133,6 +133,7 @@ public final class GameSession {
               pane.height(),
               pane.scene(),
               pane.rings(),
+              new DrawList(),
               List.of()));
     }
     return plain;

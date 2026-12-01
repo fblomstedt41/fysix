@@ -31,7 +31,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `FrameTimer`, `FlightFiles` | clientcore.api | gäller för flyglabbet, inte fryst | Utjämnad tidmätning med given klocka; sparar varje flygning som inspelning och värdelista |
 | `Control`, `Controls` | clientcore.api | gäller för flyglabbet | Hållna tangenter blir reglage och engångstryck i flyglabbet; `Controls` är en `InputSource` |
 | `AudioPort`, `Sound` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Spela, ändra och stoppa ljud; spelets ljud med sina filnamn (`docs/adr/0032`) |
-| `GamePane`, `HudBlock` | clientcore.api | nya i W3 | En ruta av skärmen med egen kamera, scen, vågfronter och HUD; delad skärm (`docs/adr/0031`) |
+| `GamePane`, `HudBlock` | clientcore.api | nya i W3; `GamePane` ändrad i W4 | En ruta av skärmen med egen kamera, scen, vågfronter och HUD; delad skärm (`docs/adr/0031`). Sedan W4 även gränssnittsformer som ritas efter förvrängningen: radarn och pilarna i kanten (`0049`) |
 | `GameSession`, `MenuScreen`, `MenuRow` | clientcore.api | nya i W3 | Spelet som programmet kör det: menyer, duell, paus, resultat, inställningar som tillstånd (`docs/adr/0030`) |
 | `InputMapper`, `Action`, `MenuKey` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Tangenter och handkontroller till reglage för upp till fyra spelare, med kantdetektering; menytangenter; tangenttestare (`docs/adr/0029`). `Action.SECONDARY` för det andra vapnet sedan W4 (`0044`) |
 | `GamepadState` | clientcore.api | ny i W3, utkast till W9 (`docs/adr/0034`) | En handkontroll i spelets termer; bär i dag handlingar, i W9 knappar |
@@ -54,6 +54,7 @@ Besluten bakom `sim.api` och banformatet står i `docs/adr/0010`; besluten bakom
 
 ```
 LabSession.scene(…) eller spelets ruta (GamePane) → DrawList → DrawListPainter (i WorldStage)
+GamePane.overlay() → DrawList → OverlayPainter (i present, före texten)
 
 WorldStage → DistortionStage → GlowStage → present(…, gränssnitt)
   världen      böjer bilden       glöd        kopierar till målet, ritar sedan gränssnittet

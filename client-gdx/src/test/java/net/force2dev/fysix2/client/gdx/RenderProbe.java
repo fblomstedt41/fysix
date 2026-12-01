@@ -25,6 +25,7 @@ import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
 import net.force2dev.fysix2.client.gdx.render.HudPainter;
 import net.force2dev.fysix2.client.gdx.render.LabInterface;
 import net.force2dev.fysix2.client.gdx.render.MenuPainter;
+import net.force2dev.fysix2.client.gdx.render.OverlayPainter;
 import net.force2dev.fysix2.client.gdx.render.PaneDividers;
 import net.force2dev.fysix2.client.gdx.render.ProbeScene;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
@@ -440,6 +441,7 @@ public final class RenderProbe extends ApplicationAdapter {
     TextPainter text = new TextPainter();
     FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
     PaneDividers dividers = new PaneDividers();
+    OverlayPainter overlay = new OverlayPainter();
     List<RenderPipeline> pipelines = new java.util.ArrayList<>();
     try {
       screen.begin();
@@ -459,7 +461,10 @@ public final class RenderProbe extends ApplicationAdapter {
               pane.y(),
               pane.width(),
               pane.height(),
-              (w, h) -> HudPainter.paint(text, w, h, pane.hud(), 1.0));
+              (w, h) -> {
+                overlay.paint(pane.overlay(), w, h);
+                HudPainter.paint(text, w, h, pane.hud(), 1.0);
+              });
           screen.end();
         }
         screen.begin();
@@ -485,6 +490,7 @@ public final class RenderProbe extends ApplicationAdapter {
       }
       screen.dispose();
       dividers.dispose();
+      overlay.dispose();
       text.dispose();
     }
   }

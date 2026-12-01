@@ -191,6 +191,7 @@ class GameSessionTest {
     assertEquals("Paus", game.menu().title());
     for (var pane : game.session.panes(1280, 720)) {
       assertEquals(List.of(), pane.hud(), "the pause menu takes the displays' place");
+      assertEquals(List.of(), pane.overlay().shapes(), "and the radar's");
     }
     long paused = game.session.view().tick();
     for (int f = 0; f < 300; f++) {
