@@ -122,7 +122,7 @@ public final class Particles {
   private void removeOldest() {
     int oldest = 0;
     for (int i = 1; i < count; i++) {
-      if (age[i] / life[i] > age[oldest] / life[oldest]) {
+      if (age[i] > age[oldest]) {
         oldest = i;
       }
     }

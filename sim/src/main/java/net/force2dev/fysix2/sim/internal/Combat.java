@@ -119,7 +119,6 @@ final class Combat {
     if (!rules.weapons
         || weapon == null
         || ships.energy[i] < weapon.energyCost()
-        || shots.full()
         || shots.live(i, weapon) >= weapon.maxLive()) {
       return false;
     }

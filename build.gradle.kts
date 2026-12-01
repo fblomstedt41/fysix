@@ -48,6 +48,12 @@ tasks.register<JavaExec>("sounds") {
   args(rootDir.resolve("assets").absolutePath)
 }
 
+tasks.register("perf") {
+  description = "Measures the simulation's step time under full load and writes build/perf/rapport.md."
+  group = "verification"
+  dependsOn(":sim:perfTest")
+}
+
 tasks.register("soak") {
   description = "Runs a thousand bot matches and writes build/soak/rapport.md (docs/adr/0028)."
   group = "verification"

@@ -26,14 +26,20 @@ final class StepTimeScene implements Scene {
         double x = 8000 + column * SPACING;
         double y = 8000 + row * SPACING;
         String id = "b" + row + "-" + column;
+        // The last cell has no probe: with the ship that makes the 200 of level A (0045).
+        boolean probe = row < ROWS - 1 || column < COLUMNS - 1;
         if ((row + column) % 2 == 0) {
           level.body(id, x, y, radius, gravity, 800);
           // In a circular orbit 250 e from the centre.
           double pull = gravity * (radius / 250) * (radius / 250);
-          level.probe("p" + row + "-" + column, x + 250, y, 0, Math.sqrt(pull * 250));
+          if (probe) {
+            level.probe("p" + row + "-" + column, x + 250, y, 0, Math.sqrt(pull * 250));
+          }
         } else {
           level.orbiting(id, radius, gravity, 800, x, y, 400, 60, 0);
-          level.probe("p" + row + "-" + column, x, y, 0, 0);
+          if (probe) {
+            level.probe("p" + row + "-" + column, x, y, 0, 0);
+          }
         }
       }
     }

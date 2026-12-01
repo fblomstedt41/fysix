@@ -49,8 +49,10 @@ final class Sandbox {
    * step will have put out; an empty text when it can be carried out.
    */
   String spawnProblem(Command.SpawnFreeBody spawn, int spawnsBefore) {
-    if (free.count + spawnsBefore >= SimConstants.MAX_FREE_BODIES) {
-      return "the world already holds " + SimConstants.MAX_FREE_BODIES + " loose objects";
+    if (spawnsBefore >= free.room()) {
+      return "the world already holds "
+          + SimConstants.MAX_LEVEL_A
+          + " ships and loose objects (FX_R05.16)";
     }
     if (!Double.isFinite(spawn.velocityX())
         || !Double.isFinite(spawn.velocityY())

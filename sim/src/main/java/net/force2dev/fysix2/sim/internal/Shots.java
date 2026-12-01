@@ -29,7 +29,20 @@ final class Shots {
     return count == SimConstants.MAX_SHOTS;
   }
 
+  /**
+   * Adds a shot. When the world holds as many as it can, the oldest ends early to make room
+   * (FX_R05.16); the first of equal age goes.
+   */
   void add(double px, double py, double pvx, double pvy, int from, WeaponDef def) {
+    if (full()) {
+      int oldest = 0;
+      for (int i = 1; i < count; i++) {
+        if (age[i] > age[oldest]) {
+          oldest = i;
+        }
+      }
+      remove(oldest);
+    }
     x[count] = px;
     y[count] = py;
     vx[count] = pvx;

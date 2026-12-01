@@ -107,7 +107,7 @@ final class Explosions {
         (int)
             StrictMath.max(
                 FEWEST, StrictMath.min(MOST, StrictMath.round(mass * tuning.shrapnelPerMass)));
-    for (int k = 0; k < pieces && !shots.full(); k++) {
+    for (int k = 0; k < pieces; k++) {
       double angle = 2 * StrictMath.PI * k / pieces;
       shots.add(
           x,

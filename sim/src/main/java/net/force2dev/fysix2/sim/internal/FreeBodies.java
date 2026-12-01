@@ -31,14 +31,23 @@ final class FreeBodies {
   /** How many objects have been made while the game runs; numbers their names. */
   long made;
 
-  FreeBodies(List<FreeBodyDef> start) {
+  /** How many ships share level A with the loose objects. */
+  private final int ships;
+
+  FreeBodies(List<FreeBodyDef> start, int ships) {
+    this.ships = ships;
     for (FreeBodyDef def : start) {
       add(def);
     }
   }
 
   boolean full() {
-    return count >= SimConstants.MAX_FREE_BODIES;
+    return count + ships >= SimConstants.MAX_LEVEL_A;
+  }
+
+  /** How many more loose objects level A has room for. */
+  int room() {
+    return SimConstants.MAX_LEVEL_A - ships - count;
   }
 
   /** Puts an object into the world; there must be room for it. */

@@ -112,7 +112,7 @@ public final class World implements Simulation {
     this.walls = new Walls(level.walls(), level.width(), level.height());
     this.mover = new Mover(walls, bodies, tuning);
     this.ships = new Ships(level.spawns(), players, pilots);
-    this.free = new FreeBodies(level.freeBodies());
+    this.free = new FreeBodies(level.freeBodies(), players);
     this.landing = new Landing(ships, bodies, walls, level.walls(), tuning);
     this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, free);

@@ -301,7 +301,7 @@ class FormatsTest {
     assertEquals(50.0, fighter.shield());
     assertEquals(100.0, fighter.energy());
     assertEquals(100.0, fighter.fuel());
-    assertEquals(java.util.List.of("cannon"), fighter.weapons());
+    assertEquals(java.util.List.of("cannon", "bomb"), fighter.weapons(), "and a bomb since W4");
     // The total mass is the hull with its equipment and the fuel in the tank; with a full tank the
     // fighter accelerates as the ship of the tuning values did, 200 e/s².
     assertEquals(11.0, fighter.totalMass(fighter.fuel()), 1e-12);
@@ -317,7 +317,28 @@ class FormatsTest {
       assertNotNull(in, "the version 1 ship fixture is missing");
       old = Formats.readShip(in, "data/v1/ships/fighter.json");
     }
-    assertEquals(shippedFighter(), old);
+    // Version 1 knew of the cannon only; the bomb came with W4 in the class file, not the format.
+    ShipDef shipped = shippedFighter();
+    assertEquals(java.util.List.of("cannon"), old.weapons());
+    assertEquals(
+        new ShipDef(
+            shipped.formatVersion(),
+            shipped.id(),
+            shipped.shape(),
+            shipped.radius(),
+            shipped.mass(),
+            shipped.engineForce(),
+            shipped.turnRate(),
+            shipped.hull(),
+            shipped.shield(),
+            shipped.shieldDelay(),
+            shipped.shieldRate(),
+            shipped.energy(),
+            shipped.energyRate(),
+            shipped.fuel(),
+            shipped.fuelMass(),
+            java.util.List.of("cannon")),
+        old);
     FormatException mixed =
         assertThrows(
             FormatException.class,
@@ -341,7 +362,7 @@ class FormatsTest {
           {"\"mass\" : 10", "\"mass\" : -1", "mass"},
           {"\"hull\" : 100", "\"hull\" : 0", "hull"},
           {"\"shieldRate\" : 10", "\"shieldRate\" : -2", "shieldRate"},
-          {"\"weapons\" : [ \"cannon\" ]", "\"weapons\" : [ \"\" ]", "weapons"}
+          {"\"weapons\" : [ \"cannon\", \"bomb\" ]", "\"weapons\" : [ \"\" ]", "weapons"}
         }) {
       assertTrue(fighter.contains(bad[0]), bad[0]);
       FormatException error =

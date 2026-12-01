@@ -89,12 +89,15 @@ public final class LevelRules {
     if (players < 1) {
       problems.add("at least one player slot is needed");
     }
-    if (level.freeBodies().size() > SimConstants.MAX_FREE_BODIES) {
+    if (level.freeBodies().size() + players > SimConstants.MAX_LEVEL_A) {
       problems.add(
           "the level has "
               + level.freeBodies().size()
-              + " loose objects; a world holds at most "
-              + SimConstants.MAX_FREE_BODIES);
+              + " loose objects; with "
+              + players
+              + " ships that is more than the "
+              + SimConstants.MAX_LEVEL_A
+              + " a world holds (FX_R05.01.01)");
     }
     if (players > level.spawns().size()) {
       problems.add(

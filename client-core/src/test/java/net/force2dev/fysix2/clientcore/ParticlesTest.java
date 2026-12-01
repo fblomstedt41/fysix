@@ -123,4 +123,23 @@ class ParticlesTest {
     assertTrue(particles.count() > 50);
     assertEquals(without.stateHash(), with.stateHash());
   }
+
+  @Test
+  @Krav("FX_R05.14")
+  void whenTheStoreIsFullTheOldestParticleGivesWayNotTheOneNearestItsEnd() {
+    // Far from any body, so nothing moves the particles apart from their own still start.
+    Simulation sim = ClientFixtures.simulation();
+    Particles particles = new Particles(2, 1);
+    ClientTuning tuning = ClientFixtures.clientTuning();
+    particles.emitBurst(30_000, 30_000, 0, 0, 1, 0, 10);
+    particles.update(sim.view(), 2, tuning);
+    particles.emitBurst(31_000, 30_000, 0, 0, 1, 0, 1);
+    particles.update(sim.view(), 0.5, tuning);
+    // The first is the oldest, 2.5 s of 10; the second the nearest its end, 0.5 s of 1.
+    particles.emitBurst(32_000, 30_000, 0, 0, 1, 0, 1);
+    assertEquals(2, particles.count());
+    for (int i = 0; i < particles.count(); i++) {
+      assertTrue(particles.x(i) > 30_500, "the oldest, at 30 000, gave way: " + particles.x(i));
+    }
+  }
 }

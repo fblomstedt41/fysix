@@ -449,13 +449,13 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R05.01.02
     text: "Nivå B (skott, missiler, skrot, splitter) ska klara 2 000 föremål samtidigt i 60 bildrutor per sekund."
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R05.01.03
     text: "Nivå C (motorstoft, gnistor, rök, stjärnstoft) ska klara 20 000 föremål samtidigt i 60 bildrutor per sekund."
     prio: Ska
@@ -539,7 +539,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R05.15
     text: "Partiklar i nivå C får inte ändra tillståndet hos föremål i nivå A eller B."
     prio: Ska
@@ -551,7 +551,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R06.01
     text: "Skott ska födas med skeppets hastighet plus vapnets mynningsfart i nosens riktning."
     prio: Ska
@@ -2418,7 +2418,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R19.03
     text: "Tiden från tangenttryck till verkan i simuleringen ska vara högst ett steg."
     prio: Ska

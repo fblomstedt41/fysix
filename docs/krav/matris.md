@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 28 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
-| W4 | 30 | 10 | 15 | 0 |
+| W4 | 30 | 13 | 20 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
@@ -188,8 +188,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R01.03 | Ska | planerad | – | – |
 | FX_R05.01 | Ska | planerad | – | – |
-| FX_R05.01.01 | Ska | planerad | – | – |
-| FX_R05.01.02 | Ska | planerad | – | – |
+| FX_R05.01.01 | Ska | pågår | `CapTest.levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother`, `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
+| FX_R05.01.02 | Ska | pågår | `CapTest.whenLevelBIsFullTheOldestShotEndsSoANewOneCanBeFired`, `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 | FX_R05.01.03 | Ska | planerad | – | – |
 | FX_R05.02 | Ska | pågår | `JetTest.theJetPushesAShotAsIfItWeighedAtLeastTheLeastMass`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
 | FX_R05.03 | Ska | pågår | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum` | – |
@@ -198,8 +198,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.08 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass` | – |
 | FX_R05.09 | Ska | klar | `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits`, `ExplosionTest.shrapnelBelongsToTheWreckNotToTheShipThatDestroyedIt` | – |
 | FX_R05.13 | Ska | pågår | `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum`, `JetTest.theJetPushesAnotherShipByItsMass` | – |
-| FX_R05.14 | Ska | planerad | – | – |
-| FX_R05.16 | Ska | planerad | – | – |
+| FX_R05.14 | Ska | klar | `ParticlesTest.whenTheStoreIsFullTheOldestParticleGivesWayNotTheOneNearestItsEnd` | – |
+| FX_R05.16 | Ska | klar | `CapTest.whenLevelBIsFullTheOldestShotEndsSoANewOneCanBeFired`, `CapTest.levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother` | – |
 | FX_R06.04.07 | Ska | klar | `FormatsTest.aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes`, `BombTest.theSecondButtonDropsABombThatExplodesWhenItsFuseRunsOut`, `BombTest.aBombGoesOffWhereItHitsAndPushesMoreThanItHurts` | – |
 | FX_R06.07 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits` | – |
 | FX_R07.03.04 | Ska | klar | `CameraAndSceneTest.anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.anAsteroidHasAHullAndAnOutlineAndWrongOnesAreRejected`, `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `AsteroidTest.aStoneWithoutAHullIsNeverDestroyed`, `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone` | – |
@@ -215,7 +215,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R14.16 | Ska | planerad | – | – |
 | FX_R14.17 | Ska | planerad | – | – |
 | FX_R18.17 | Bör | planerad | – | – |
-| FX_R19.02 | Ska | planerad | – | – |
+| FX_R19.02 | Ska | klar | `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 
 ## W5
 
