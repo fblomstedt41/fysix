@@ -36,3 +36,9 @@ The architecture review also asked for decisions on what freezes at this gate (F
   - the bot that stops fighting when it touches another ship (telemetry, B1, also in W3);
   - who a destroyed ship's wave is booked on (telemetry, N4);
   - wave damage ignoring the self-hit and friendly-fire rules (flight-lab review, N4).
+
+## Addendum, 2026-12-01: the client's fixes
+
+- **`InputMapper.keyFor`** (`clientcore.api`) gives a gamepad player "handkontroll N" only for what a gamepad drives: turning, gas, fire, the ability and full zoom. For the turn against travel, the second weapon and zooming in or out it gives "–", since a gamepad has no input for them (FX_R02.07). The signature is unchanged.
+- **Keys missing from the settings:** a keyboard player whose settings lack a key for an action gets the shipped key, when no player uses it already. A settings file from before the bomb thus gets the bomb's key (FX_R02.05).
+- **The edge arrow** is half as wide as it is long, and the radar fades to a quarter while a ship is under it (FX_R08.14). `game-split.png` changes and goes to the image reviewer again.

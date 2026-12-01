@@ -397,7 +397,7 @@ class GameSessionTest {
 
   @Test
   @Krav("FX_R02.07")
-  void aPlayerWithAGamepadIsShownItsGamepadForEveryAction() {
+  void aPlayerWithAGamepadIsShownItsGamepadForWhatItDrivesAndNothingForTheRest() {
     Game game = new Game();
     game.select("Inställningar");
     game.press("Enter");
@@ -406,6 +406,52 @@ class GameSessionTest {
     assertEquals("Styrning, spelare 3", game.menu().title());
     assertEquals("handkontroll 1", game.value("Skjut"));
     assertEquals("handkontroll 1", game.value("Gas"));
+    // A gamepad has no input for these.
+    assertEquals("–", game.value("Vänd mot färden"));
+    assertEquals("–", game.value("Andra vapnet"));
+    assertEquals("–", game.value("Zooma in"));
+  }
+
+  @Test
+  @Krav("FX_R02.05")
+  void aSettingsFileFromBeforeTheBombGetsTheBombsShippedKey() {
+    SettingsDef shipped = InputMapperTest.shipped();
+    java.util.List<SettingsDef.PlayerControlsDef> players = new ArrayList<>(shipped.players());
+    for (int p = 0; p < 2; p++) {
+      java.util.Map<String, String> keys = new java.util.LinkedHashMap<>(players.get(p).keys());
+      keys.remove("SECONDARY");
+      players.set(
+          p,
+          new SettingsDef.PlayerControlsDef(
+              players.get(p).device(), players.get(p).steering(), keys));
+    }
+    SettingsDef old =
+        new SettingsDef(
+            shipped.formatVersion(),
+            players,
+            shipped.volumeAll(),
+            shipped.volumeEffects(),
+            shipped.volumeMusic(),
+            shipped.volumeInterface(),
+            shipped.fullscreen(),
+            shipped.vsync(),
+            shipped.distortion(),
+            shipped.shake(),
+            shipped.flashes(),
+            shipped.particles(),
+            shipped.predictedPath(),
+            shipped.autoZoom(),
+            shipped.zoom(),
+            shipped.splitScreen(),
+            shipped.language(),
+            shipped.textScale());
+    Game game = new Game(java.util.Map.of(), old, System.getLogger("test"));
+    assertEquals(
+        shipped.players().get(0).keys().get("SECONDARY"),
+        game.session.input().keyFor(0, net.force2dev.fysix2.clientcore.api.Action.SECONDARY));
+    assertEquals(
+        shipped.players().get(1).keys().get("SECONDARY"),
+        game.session.input().keyFor(1, net.force2dev.fysix2.clientcore.api.Action.SECONDARY));
   }
 
   @Test

@@ -132,7 +132,7 @@ Förslag på styrning (allt går att ändra):
 | FX_R02.04 | Handkontroll ska ge steglös gas, och ska kunna styra antingen med vänster/höger eller med "peka dit", där skeppet vrider sig mot spakens riktning med klassens maxfart. | Ska | W3 | Förslag | pågår |
 | FX_R02.05 | Alla tangenter och knappar ska gå att ändra i inställningarna, per spelare. | Ska | W3 | FS-2007 | pågår |
 | FX_R02.06 | Två spelare ska kunna dela ett tangentbord, och upp till fyra ska kunna spela lokalt med handkontroller. | Ska | W3 | FS-2007 | pågår |
-| FX_R02.07 | Menyerna ska visa de tangenter som faktiskt gäller. | Ska | W3 | Fysix | pågår |
+| FX_R02.07 | Menyerna ska visa de tangenter som faktiskt gäller. | Ska | W3 | Fysix | klar |
 | FX_R02.08 | Väggkontakt ska som förval ge studs och skada som växer med farten vinkelrätt mot väggen över en tröskel. Att snudda i låg fart ska vara gratis. | Ska | W3 | Förebild | klar |
 | FX_R02.09 | En bana ska kunna ange dödliga väggar, där all väggkontakt förstör skeppet. | Ska | W3 | Förebild | klar |
 | FX_R02.10 | Ett förstört skepp ska återuppstå efter 2 s vid sin bas eller senaste kontrollpunkt, med 2 s osårbarhet som bryts när spelaren skjuter. | Ska | W3 | Förebild | pågår |

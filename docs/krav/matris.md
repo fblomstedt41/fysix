@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 8 | 3 | 0 |
 | W1 | 56 | 29 | 47 | 1 |
 | W2 | 18 | 11 | 18 | 0 |
-| W3 | 59 | 36 | 57 | 0 |
+| W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 9 | 29 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -124,9 +124,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R01.04 | Ska | pågår | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `InputMapperTest.twoPlayersShareTheKeyboardEachWithTheirOwnKeys` | – |
 | FX_R02.04 | Ska | pågår | `InputMapperTest.aGamepadGivesThrottleWithoutStepsAndSteersByTurningOrByPointing` | – |
-| FX_R02.05 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.eachPlayersControlsMenuShowsAndChangesThatPlayersOwnKeys`, `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
+| FX_R02.05 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.aSettingsFileFromBeforeTheBombGetsTheBombsShippedKey`, `GameSessionTest.eachPlayersControlsMenuShowsAndChangesThatPlayersOwnKeys`, `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
 | FX_R02.06 | Ska | pågår | `InputMapperTest.twoPlayersShareTheKeyboardEachWithTheirOwnKeys` | – |
-| FX_R02.07 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.aPlayerWithAGamepadIsShownItsGamepadForEveryAction`, `GameSessionTest.eachPlayersControlsMenuShowsAndChangesThatPlayersOwnKeys`, `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce` | – |
+| FX_R02.07 | Ska | klar | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.aPlayerWithAGamepadIsShownItsGamepadForWhatItDrivesAndNothingForTheRest`, `GameSessionTest.eachPlayersControlsMenuShowsAndChangesThatPlayersOwnKeys`, `InputMapperTest.everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce` | – |
 | FX_R02.08 | Ska | klar | `DamageTest.aWallIsFreeToTouchSlowlyAndHurtsMoreTheHarderItIsHit`, `DamageTest.anObliqueHitIsHurtByTheSpeedTowardTheWallOnly`, `DamageTest.aPlanetHurtsLikeAWall`, `DamageTest.onlyTheSpeedTowardTheWallHurtsNotTheSpeedAlongIt` | – |
 | FX_R02.09 | Ska | klar | `FormatsTest.aLevelWrittenInVersionTwoGetsNoPullInOneDirectionAndOrdinaryWalls`, `DamageTest.aDeadlyWallDestroysAShipThatTouchesItHoweverSlowly`, `RespawnTest.aProtectedShipDoesNotLandOnADeadlyWallAndIsDestroyedWhenItsProtectionEnds` | – |
 | FX_R02.10 | Ska | pågår | `RespawnTest.aDestroyedShipComesBackAfterTwoSecondsAtItsBaseAndIsProtectedUntilItFires`, `RespawnTest.theProtectionRunsOutAfterTwoSeconds`, `RespawnTest.aProtectedShipDoesNotLandOnADeadlyWallAndIsDestroyedWhenItsProtectionEnds` | – |
@@ -203,7 +203,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.04.07 | Ska | klar | `FormatsTest.aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes`, `BombTest.theSecondButtonDropsABombThatExplodesWhenItsFuseRunsOut`, `BombTest.aBombGoesOffWhereItHitsAndPushesMoreThanItHurts`, `BombTest.aBombThatGoesOffOnItsFuseLeavesItsThrowerAlone` | – |
 | FX_R06.07 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits` | – |
 | FX_R07.03.04 | Ska | klar | `CameraAndSceneTest.anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.anAsteroidHasAHullAndAnOutlineAndWrongOnesAreRejected`, `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `AsteroidTest.aStoneWithoutAHullIsNeverDestroyed`, `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone`, `LooseCollisionTest.anAsteroidThatHitsAShipHardEnoughExplodesOnThatShipsAccount` | – |
-| FX_R08.14 | Ska | pågår | `GameViewTest.theRadarShowsTheWholeLevelWithItsBodiesWallsShipsAndThePartThePaneShows`, `GameViewTest.anArrowAtTheEdgePointsTowardTheNearestEnemyOutsideThePicture` | – |
+| FX_R08.14 | Ska | pågår | `GameViewTest.theRadarShowsTheWholeLevelWithItsBodiesWallsShipsAndThePartThePaneShows`, `GameViewTest.anArrowAtTheEdgePointsTowardTheNearestEnemyOutsideThePicture`, `GameViewTest.theRadarFadesWhileAShipIsUnderIt` | – |
 | FX_R08.15 | Ska | klar | `GameViewTest.aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore`, `GameViewTest.theShakeThrowsTheCameraAboutDiesAwayAndIsScaledByTheSetting` | – |
 | FX_R14.01 | Ska | klar | `GameViewTest.theRingsThatBendThePictureAreTheSimulationsWavesAtMostEightNewestFirst`, `FormatsTest.aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour`, `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `WaveTest.aWaveIsAnEventWithCentreImpulseFrontAndReachThatGrowsUntilItIsGone` | – |
 | FX_R14.02 | Ska | pågår | `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone`, `AsteroidTest.aShipThatShootsAHeavyAsteroidApartIsNotHitByItsOwnShotsInTheBlast`, `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass`, `WaveTest.aWaveHurtsAShipNearItsCentreAndPushesShotsToo`, `WaveTest.aWavePushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |

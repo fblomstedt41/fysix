@@ -12,6 +12,7 @@ import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SoundDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -44,6 +45,9 @@ public final class GameData {
   final List<RuleSet> rules = new ArrayList<>();
   final List<LevelDef> levels = new ArrayList<>();
   final Map<Sound, SoundDef> sounds = new EnumMap<>(Sound.class);
+
+  /** The settings the game ships with, whose keys an older settings file may lack. */
+  final SettingsDef shippedSettings;
 
   /** What each file read held, for the checksums of a recording (FX_R18.23). */
   private final Map<String, byte[]> files = new LinkedHashMap<>();
@@ -83,6 +87,7 @@ public final class GameData {
         }
       }
     }
+    shippedSettings = Formats.readSettings(bytes(read, "data/settings.json"), "data/settings.json");
     for (Sound sound : Sound.values()) {
       String path = "sounds/" + sound.id() + ".json";
       sounds.put(sound, Formats.readSound(bytes(read, path), path));

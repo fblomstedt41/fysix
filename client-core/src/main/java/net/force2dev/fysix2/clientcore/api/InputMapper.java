@@ -305,17 +305,30 @@ public final class InputMapper {
     return List.copyOf(heldKeys);
   }
 
+  /** The actions a gamepad drives: the stick turns, the trigger gives gas, and four buttons. */
+  private static final java.util.Set<Action> GAMEPAD_ACTIONS =
+      java.util.EnumSet.of(
+          Action.TURN_LEFT,
+          Action.TURN_RIGHT,
+          Action.THRUST,
+          Action.FIRE,
+          Action.ABILITY,
+          Action.ZOOM_FULL);
+
   /**
    * The key a player has for an action, as the menus show it (FX_R02.07).
    *
    * @param player 0 to 3
    * @param action the action
-   * @return the key's name, the gamepad when the player uses one, or "–" when there is none
+   * @return the key's name, the gamepad when the player uses one and it drives the action, or "–"
+   *     when there is none
    */
   public String keyFor(int player, Action action) {
     String device = players.get(player).device();
     if (!device.equals("keyboard")) {
-      return "handkontroll " + device.substring("gamepad".length());
+      return GAMEPAD_ACTIONS.contains(action)
+          ? "handkontroll " + device.substring("gamepad".length())
+          : "–";
     }
     return keys.get(player).getOrDefault(action, "–");
   }

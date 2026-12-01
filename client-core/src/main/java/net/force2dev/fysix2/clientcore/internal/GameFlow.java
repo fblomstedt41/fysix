@@ -84,8 +84,9 @@ public final class GameFlow {
     this.data = data;
     this.failure = failure;
     this.environment = environment;
-    this.settings = settings;
-    this.input = new InputMapper(settings);
+    this.settings =
+        data == null ? settings : SettingsEditor.withMissingKeys(settings, data.shippedSettings);
+    this.input = new InputMapper(this.settings);
     List<String> unknown = InputMapper.unknownActions(settings);
     if (!unknown.isEmpty()) {
       environment

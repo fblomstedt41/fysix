@@ -1339,6 +1339,10 @@ class GameViewTest {
     // The tip is the end that points: it is farther from the middle than the base.
     float baseY = (arrow.y(1) + arrow.y(2)) / 2;
     assertTrue(tipY < baseY, "pointing down");
+    // Narrow, so that the eye tells the tip from the base: half as wide as it is long.
+    double length = Math.hypot(tipX - (arrow.x(1) + arrow.x(2)) / 2, tipY - baseY);
+    double base = Math.hypot(arrow.x(1) - arrow.x(2), arrow.y(1) - arrow.y(2));
+    assertEquals(0.5, base / length, 1e-3, "width over length");
     // In the cave both ships are in the one picture: no arrow.
     Duel cave = new Duel("grottan", "modern", 2);
     cave.frames(10);
@@ -1471,6 +1475,44 @@ class GameViewTest {
       }
     }
     return found;
+  }
+
+  @Test
+  @Krav("FX_R08.14")
+  void theRadarFadesWhileAShipIsUnderIt() {
+    // The first ship stands on the floor of a wide field: its pane stops at the field's bottom
+    // edge, so the ship sits low in the middle of the pane, under the radar.
+    LevelDef floor =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "golv",
+            8000,
+            8000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(4000, 40, 90),
+                new net.force2dev.fysix2.format.api.SpawnDef(1000, 7000, 0)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    Duel duel = new Duel(floor, "modern", 2, split(true));
+    duel.frames(5);
+    GamePane low = duel.panes().get(0);
+    GamePane high = duel.panes().get(1);
+    assertEquals(0.8f * 0.25f, radarPlate(low).strength(), 1e-6, "faded over the ship");
+    assertEquals(0.8f, radarPlate(high).strength(), 1e-6, "not over the other");
+  }
+
+  /** The radar's dark plate: the largest dot of the overlay. */
+  private static DrawList.Dot radarPlate(GamePane pane) {
+    DrawList.Dot plate = null;
+    for (DrawList.Shape shape : pane.overlay().shapes()) {
+      if (shape instanceof DrawList.Dot dot && (plate == null || dot.size() > plate.size())) {
+        plate = dot;
+      }
+    }
+    return plate;
   }
 
   /** Nine waves set off one step after another, each 100 e further right, in a duel. */

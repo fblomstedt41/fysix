@@ -26,7 +26,13 @@ final class Radar {
   static final double MARGIN = 10;
 
   /** The length of an arrow, in reference pixels. */
-  static final double ARROW = 14;
+  static final double ARROW = 16;
+
+  /** How wide an arrow is at its base, as a share of its length: narrow, so its tip is plain. */
+  private static final double WIDTH = 0.5;
+
+  /** How strongly the radar is drawn while a ship is under it. */
+  static final float FADED = 0.25f;
 
   private Radar() {}
 
@@ -79,14 +85,32 @@ final class Radar {
     double k = side / Math.max(view.width(), view.height());
     double x0 = left + (side - view.width() * k) / 2;
     double y0 = bottom + (side - view.height() * k) / 2;
+    // A ship under the radar is not hidden by it: the radar fades while one is there.
+    float fade = 1f;
+    double margin = MARGIN * scale;
+    for (int slot = 0; slot < view.shipCount(); slot++) {
+      if (view.status(slot).destroyed()) {
+        continue;
+      }
+      double sx = camera.screenX(view.ship(slot).x(), width);
+      double sy = camera.screenY(view.ship(slot).y(), height);
+      if (sx > left - margin
+          && sx < left + side + margin
+          && sy > bottom - margin
+          && sy < bottom + side + margin) {
+        fade = FADED;
+      }
+    }
     out.add(
         new DrawList.Dot(
             (float) (left + side / 2),
             (float) (bottom + side / 2),
             (float) side,
             Palette.BACKGROUND,
-            0.8f));
-    out.add(rectangle(x0, y0, x0 + view.width() * k, y0 + view.height() * k, Palette.LIGHT, 0.35f));
+            0.8f * fade));
+    out.add(
+        rectangle(
+            x0, y0, x0 + view.width() * k, y0 + view.height() * k, Palette.LIGHT, 0.35f * fade));
     for (WallDef wall : view.walls()) {
       List<Point> points = wall.points();
       float[] xy = new float[points.size() * 2];
@@ -94,7 +118,7 @@ final class Radar {
         xy[i * 2] = (float) (x0 + points.get(i).x() * k);
         xy[i * 2 + 1] = (float) (y0 + points.get(i).y() * k);
       }
-      out.add(new DrawList.Polyline(xy, true, Palette.WALL, 0.8f));
+      out.add(new DrawList.Polyline(xy, true, Palette.WALL, 0.8f * fade));
     }
     for (int b = 0; b < view.bodyCount(); b++) {
       BodyState body = view.body(b);
@@ -105,7 +129,7 @@ final class Radar {
               (float) Math.max(1.5 * scale, body.radius() * k),
               true,
               Palette.BODY,
-              0.9f));
+              0.9f * fade));
     }
     for (int f = 0; f < view.freeBodyCount(); f++) {
       FreeBodyState free = view.freeBody(f);
@@ -115,7 +139,7 @@ final class Radar {
               (float) (y0 + free.y() * k),
               (float) (2 * scale),
               Palette.SMOKE,
-              0.9f));
+              0.9f * fade));
     }
     // The part of the world the pane shows, kept inside the map.
     double halfWidth = width / 2.0 / camera.zoom();
@@ -127,7 +151,7 @@ final class Radar {
             x0 + clamp(camera.x() + halfWidth, view.width()) * k,
             y0 + clamp(camera.y() + halfHeight, view.height()) * k,
             Palette.LIGHT,
-            0.6f));
+            0.6f * fade));
     for (int slot = 0; slot < view.shipCount(); slot++) {
       if (view.status(slot).destroyed()) {
         continue;
@@ -139,7 +163,7 @@ final class Radar {
               (float) (y0 + ship.y() * k),
               (float) (4 * scale),
               colour(players, slot),
-              1f));
+              fade));
     }
   }
 
@@ -226,7 +250,7 @@ final class Radar {
     double tipY = cy + dy * reach + uy * ARROW * scale;
     double baseX = cx + dx * reach;
     double baseY = cy + dy * reach;
-    double wing = ARROW * scale * 0.5;
+    double wing = ARROW * scale * WIDTH / 2;
     out.add(
         new DrawList.Polyline(
             new float[] {

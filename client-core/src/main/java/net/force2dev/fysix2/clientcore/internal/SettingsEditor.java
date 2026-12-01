@@ -188,6 +188,40 @@ public final class SettingsEditor {
     return InputMapper.conflicts(changed).isEmpty() ? changed : null;
   }
 
+  /**
+   * Gives each keyboard player the shipped key for an action its settings lack, when no player has
+   * that key already: a settings file from before an action came, as the bomb's, gets its key
+   * (FX_R02.05). A key someone already uses is not given twice; the action then has none.
+   *
+   * @param s the player's settings
+   * @param shipped the settings the game ships with
+   * @return the settings with the keys filled in
+   */
+  static SettingsDef withMissingKeys(SettingsDef s, SettingsDef shipped) {
+    java.util.Set<String> used = new java.util.HashSet<>();
+    for (SettingsDef.PlayerControlsDef player : s.players()) {
+      used.addAll(player.keys().values());
+    }
+    SettingsDef result = s;
+    for (int p = 0; p < s.players().size() && p < shipped.players().size(); p++) {
+      SettingsDef.PlayerControlsDef player = result.players().get(p);
+      if (!player.device().equals("keyboard")) {
+        continue;
+      }
+      for (Action action : Action.values()) {
+        String key = shipped.players().get(p).keys().get(action.name());
+        if (!player.keys().containsKey(action.name()) && key != null && used.add(key)) {
+          SettingsDef bound = bind(result, p, action, key);
+          if (bound != null) {
+            result = bound;
+            player = result.players().get(p);
+          }
+        }
+      }
+    }
+    return result;
+  }
+
   private static SettingsDef withPlayer(
       SettingsDef s, int player, SettingsDef.PlayerControlsDef controls) {
     List<SettingsDef.PlayerControlsDef> players = new ArrayList<>(s.players());
