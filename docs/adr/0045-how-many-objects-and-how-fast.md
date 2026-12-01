@@ -35,3 +35,7 @@ When level B is full the oldest should end early. When level A is full, new obje
 ## Addendum, 2026-12-01: level C
 
 `./gradlew perf` also runs `ParticleTimeTest` in `client-core`: a frame of 20,000 particles in the gravity of the twin planets, moved and turned into shapes, must take at most 4 ms on average. It writes `build/perf/partiklar.md`. Drawing them on the graphics card is not measured; whether the game keeps 60 frames a second with them is for the human check in the real window, as for levels A and B.
+
+## Addendum, 2026-12-01: memory per step (FX_R18.17)
+
+`StepTimeTest` also measures the bytes a step allocates, with the JVM's count for the thread: four ships alone, and the same with 196 rocks and some 2,000 shots. At `b7e5f3a` the step allocates 983 and 1,513 bytes, 0.24 bytes per extra object and step; that is the events of shots fired and hits, not the objects moved. The test fails above 1 byte per object and step, and writes `build/perf/minne.md`. A planted copy of each loose object's definition every step gave 7.2 bytes and was caught. An allocation that the JIT removes, because it never leaves the method, does not count; that is "where measurement shows it matters".

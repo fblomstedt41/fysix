@@ -2350,7 +2350,7 @@ krav:
     prio: Bör
     vag: W4
     ursprung: Fysix
-    status: planerad
+    status: klar
   - id: FX_R18.18
     text: "Namn i koden ska vara på engelska."
     prio: Bör
