@@ -12,6 +12,7 @@ import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
@@ -494,7 +495,7 @@ public final class GameFlow {
               texts.get("main.title"), rows, selected, notices(texts), texts.get("help.choose"));
       case SETUP ->
           new MenuScreen(
-              texts.get("setup.title"), rows, selected, List.of(message), texts.get("help.change"));
+              texts.get("setup.title"), rows, selected, setupLines(), texts.get("help.change"));
       case PAUSE ->
           new MenuScreen(
               texts.get("pause.title"), rows, selected, List.of(), texts.get("help.pause"));
@@ -531,6 +532,41 @@ public final class GameFlow {
               texts.get("help.failed"));
       case MATCH -> null;
     };
+  }
+
+  /** The longest line of a level's description in the setup menu, in characters. */
+  static final int DESCRIPTION_WIDTH = 80;
+
+  /**
+   * Under the setup: the chosen level's description, which says what gravity is for there
+   * (FX_R01.08), wrapped at whole words; then what is wrong, if anything.
+   */
+  private List<String> setupLines() {
+    LevelDef level =
+        data.levels.get(data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level));
+    List<String> lines = new ArrayList<>(wrap(level.description(), DESCRIPTION_WIDTH));
+    lines.add(message);
+    return lines;
+  }
+
+  /** Breaks a text into lines of at most a width, at spaces; a longer word stands alone. */
+  static List<String> wrap(String text, int width) {
+    List<String> lines = new ArrayList<>();
+    StringBuilder line = new StringBuilder();
+    for (String word : text.trim().split("\\s+", -1)) {
+      if (word.isEmpty()) {
+        continue;
+      }
+      if (line.length() > 0 && line.length() + 1 + word.length() > width) {
+        lines.add(line.toString());
+        line.setLength(0);
+      }
+      line.append(line.length() > 0 ? " " : "").append(word);
+    }
+    if (line.length() > 0) {
+      lines.add(line.toString());
+    }
+    return lines;
   }
 
   /** What was wrong with the player's own levels that could not be read, file by file. */

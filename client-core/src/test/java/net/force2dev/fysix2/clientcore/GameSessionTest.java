@@ -832,6 +832,37 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav("FX_R01.08")
+  void theSetupShowsTheChosenLevelsDescriptionWhichSaysWhatGravityIsFor() throws IOException {
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    Game game = new Game();
+    game.press("Enter");
+    game.select("Bana");
+    for (int i = 0; i < 5; i++) {
+      String name = game.value("Bana");
+      String file =
+          switch (name) {
+            case "Tvillingarna" -> "tvillingarna";
+            case "Grottan" -> "grottan";
+            case "Månringen" -> "manringen";
+            case "Gruvan" -> "gruvan";
+            default -> "bastionerna";
+          };
+      String description =
+          net.force2dev.fysix2.format.api.Formats.readLevel(
+                  Files.newInputStream(assets.resolve("levels/" + file + ".json")), file)
+              .description();
+      List<String> lines = game.menu().lines();
+      assertEquals(description, String.join(" ", lines).trim(), name + ": " + lines);
+      // That each says what gravity is for: ShippedLevelsTest.
+      for (String line : lines) {
+        assertTrue(line.length() <= 80, name + ": a line of " + line.length());
+      }
+      game.press("Right");
+    }
+  }
+
+  @Test
   @Krav({"FX_R18.14", "FX_R19.09"})
   void aPlayersOwnLevelIsOfferedAfterTheShippedOnesAndPlayed() throws IOException {
     MemoryHome home = new MemoryHome();
