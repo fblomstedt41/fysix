@@ -263,7 +263,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R04.02
     text: "Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten."
     prio: Ska
@@ -953,13 +953,13 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R08.11
     text: "Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R08.12
     text: "Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början."
     prio: Ska
@@ -989,7 +989,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R08.17
     text: "Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra."
     prio: Kan
@@ -2393,7 +2393,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R18.25
     text: "En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit."
     prio: Ska

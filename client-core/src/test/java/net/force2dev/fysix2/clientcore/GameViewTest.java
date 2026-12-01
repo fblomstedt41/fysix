@@ -63,16 +63,20 @@ class GameViewTest {
     }
 
     Duel(LevelDef map, String rules, int players, SettingsDef settings) {
+      this(map, rules, java.util.stream.IntStream.range(0, players).boxed().toList(), settings);
+    }
+
+    /** A duel where slot i is flown by player {@code who.get(i)}. */
+    Duel(LevelDef map, String rules, List<Integer> who, SettingsDef settings) {
+      int players = who.size();
       TuningSet tuning = read("data/tuning.json", Formats::readTuning);
       ShipDef fighter = read("data/ships/fighter.json", Formats::readShip);
       WeaponDef cannon = read("data/weapons/cannon.json", Formats::readWeapon);
       RuleSet set = read("data/rules/" + rules + ".json", Formats::readRules);
       List<Pilot> pilots = new ArrayList<>();
-      List<Integer> who = new ArrayList<>();
       List<Boolean> bots = new ArrayList<>();
       for (int i = 0; i < players; i++) {
         pilots.add(new Pilot(fighter, i, 3, Ability.AFTERBURNER));
-        who.add(i);
         bots.add(false);
         controls.add(PlayerInput.NONE);
       }
@@ -694,5 +698,204 @@ class GameViewTest {
     float halfway =
         noseX(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP);
     assertEquals(atStep, halfway, 1e-3, "the camera moved on with the ships");
+  }
+
+  /** The shipped settings with the screen split from the start, or not. */
+  private static SettingsDef split(boolean on) {
+    SettingsDef s = InputMapperTest.shipped();
+    return new SettingsDef(
+        s.formatVersion(),
+        s.players(),
+        s.volumeAll(),
+        s.volumeEffects(),
+        s.volumeMusic(),
+        s.volumeInterface(),
+        s.fullscreen(),
+        s.vsync(),
+        s.effects(),
+        s.predictedPath(),
+        s.autoZoom(),
+        s.zoom(),
+        on,
+        s.language(),
+        s.textScale());
+  }
+
+  @Test
+  @Krav({"FX_R08.11", "FX_R08.16"})
+  void theZoomAndFireKeysActOnTheSlotTheirPlayerFlies() {
+    // Player 2 flies the first slot and player 1 the second: player 1's keys act on slot 2.
+    Duel duel = new Duel(stillSpace(), "modern", List.of(1, 0), split(true));
+    duel.input.keyDown("L");
+    duel.frames(36);
+    duel.input.keyUp("L");
+    assertEquals(2.0, duel.view.factor(1), 0.01, "player 1 zoomed in the second slot");
+    assertEquals(1.0, duel.view.factor(0), 1e-9, "the first slot is untouched");
+    // Player 1's fire key halves the pace of the second slot's zoom, not the first's.
+    for (int moment : new int[] {20, 40}) {
+      Duel calm = new Duel(stillSpace(), "modern", List.of(1, 0), split(true));
+      Duel firing = new Duel(stillSpace(), "modern", List.of(1, 0), split(true));
+      for (Duel d : List.of(calm, firing)) {
+        d.controls.set(1, new PlayerInput(0f, 1f, 0, Float.NaN));
+        d.frames(moment);
+      }
+      double before = calm.view.half(1);
+      firing.input.keyDown(".");
+      calm.frames(1);
+      firing.frames(1);
+      double usual = Math.abs(calm.view.half(1) - before);
+      assertTrue(usual > 0.01, "the view is changing: " + usual);
+      assertEquals(usual / 2, Math.abs(firing.view.half(1) - before), 1e-9, "frame " + moment);
+    }
+  }
+
+  @Test
+  @Krav("FX_R08.11")
+  void zoomingOutByHandWidensTheSharedCameraToo() {
+    LevelDef near =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "near",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(9900, 10_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(10_100, 10_000, 180)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    Duel calm = new Duel(near, "modern", 2, split(false));
+    Duel zooming = new Duel(near, "modern", 2, split(false));
+    zooming.input.keyDown("K");
+    calm.frames(36);
+    zooming.frames(36);
+    zooming.input.keyUp("K");
+    // The shared view eases toward what it wants; a second and a half is more than enough.
+    calm.frames(90);
+    zooming.frames(90);
+    assertEquals(1, zooming.panes().size(), "one shared pane");
+    assertEquals(0.5, zooming.view.factor(0), 0.01, "player 1 zoomed out");
+    assertEquals(
+        2 * calm.view.sharedHalf(calm.sim.view()),
+        zooming.view.sharedHalf(zooming.sim.view()),
+        calm.view.sharedHalf(calm.sim.view()) * 0.05,
+        "the shared camera shows what player 1 asked to see");
+  }
+
+  /** The heading of the first closed outline of a colour: from its third point to its nose. */
+  private static double headingOf(DrawList scene, Palette colour) {
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape.colour() == colour && shape instanceof DrawList.Polyline line && line.closed()) {
+        // The draw list's y grows upward, as the world's does.
+        return Math.atan2(line.y(0) - line.y(2), line.x(0) - line.x(2));
+      }
+    }
+    throw new AssertionError("no " + colour + " outline");
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsATurningShipIsDrawnTurnedFurther() {
+    Duel duel = new Duel(stillSpace(), "modern", 2, split(false));
+    duel.controls.set(0, new PlayerInput(1f, 0f, 0, Float.NaN));
+    duel.frames(30);
+    double rate = duel.sim.view().ship(0).turnRate();
+    assertTrue(Math.abs(rate) > 1, "turning: " + rate);
+    double atStep =
+        headingOf(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+    double halfway =
+        headingOf(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP);
+    assertEquals(
+        rate / 240, Math.IEEEremainder(halfway - atStep, 2 * Math.PI), 1e-4, "half a step's turn");
+  }
+
+  @Test
+  @Krav("FX_R08.10")
+  void inADuelARingShowsBelowTwelvePixelsAndTheShipIsNeverDrawnBelowSix() {
+    Duel duel = new Duel(stillSpace(), "modern", 2, split(true));
+    double scale = net.force2dev.fysix2.clientcore.internal.Camera.screenScale(720);
+    boolean sawRing = false;
+    boolean sawNone = false;
+    // From the smallest hand zoom to the largest.
+    duel.input.keyDown("K");
+    duel.frames(120);
+    duel.input.keyUp("K");
+    duel.input.keyDown("L");
+    for (int frame = 0; frame < 240; frame++) {
+      duel.frames(1);
+      DrawList scene = duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene();
+      double span = 0;
+      boolean ring = false;
+      for (DrawList.Shape shape : scene.shapes()) {
+        if (shape.colour() == Palette.SHIP
+            && shape instanceof DrawList.Polyline line
+            && line.closed()) {
+          float min = Float.MAX_VALUE;
+          float max = -Float.MAX_VALUE;
+          for (int i = 0; i < line.size(); i++) {
+            min = Math.min(min, line.x(i));
+            max = Math.max(max, line.x(i));
+          }
+          span = Math.max(span, max - min);
+        }
+        ring |= shape.colour() == Palette.SHIP && shape instanceof DrawList.Disc d && !d.filled();
+      }
+      assertTrue(span >= 6 * scale - 1e-3, "never shorter than six pixels: " + span);
+      if (span < 12 * scale - 0.5) {
+        assertTrue(ring, "a ring at " + span + " px");
+        sawRing = true;
+      } else if (span > 12 * scale + 0.5) {
+        assertFalse(ring, "no ring at " + span + " px");
+        sawNone = true;
+      }
+    }
+    assertTrue(sawRing && sawNone, "both sides of twelve pixels were seen");
+  }
+
+  @Test
+  @Krav("FX_R18.24")
+  void farFromTheOriginADuelIsDrawnExactlyAsNearIt() {
+    // The same duel near the origin and 90 000 e out: relative to the camera every shape is the
+    // same, ships, shots and exhaust alike. Stars depend on where the camera is and are left out.
+    List<List<float[]>> pictures = new ArrayList<>();
+    for (double offset : new double[] {0, 90_000}) {
+      LevelDef level =
+          new LevelDef(
+              net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+              "far",
+              200_000,
+              200_000,
+              List.of(),
+              List.of(),
+              List.of(),
+              List.of(
+                  new net.force2dev.fysix2.format.api.SpawnDef(offset + 9000.123, 10_000.456, 0),
+                  new net.force2dev.fysix2.format.api.SpawnDef(offset + 9400.789, 10_000.456, 180)),
+              new net.force2dev.fysix2.format.api.Point(0, 0),
+              false);
+      Duel duel = new Duel(level, "modern", 2, split(false));
+      duel.controls.set(0, new PlayerInput(0.3f, 1f, PlayerInput.BUTTON_FIRE, Float.NaN));
+      duel.frames(20);
+      List<float[]> shapes = new ArrayList<>();
+      for (DrawList.Shape shape :
+          duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene().shapes()) {
+        if (shape instanceof DrawList.Dot dot && dot.colour() != Palette.LIGHT) {
+          shapes.add(new float[] {dot.x(), dot.y()});
+        } else if (shape instanceof DrawList.Polyline line) {
+          for (int i = 0; i < line.size(); i++) {
+            shapes.add(new float[] {line.x(i), line.y(i)});
+          }
+        }
+      }
+      pictures.add(shapes);
+    }
+    assertEquals(pictures.get(0).size(), pictures.get(1).size(), "the same shapes");
+    assertTrue(pictures.get(0).size() > 20, "ships, shots and exhaust: " + pictures.get(0).size());
+    for (int i = 0; i < pictures.get(0).size(); i++) {
+      assertEquals(pictures.get(0).get(i)[0], pictures.get(1).get(i)[0], 1e-3f, "x of point " + i);
+      assertEquals(pictures.get(0).get(i)[1], pictures.get(1).get(i)[1], 1e-3f, "y of point " + i);
+    }
   }
 }
