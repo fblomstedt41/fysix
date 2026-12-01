@@ -6,7 +6,8 @@ package net.force2dev.fysix2.session.api;
  *
  * @param build identifies the program version
  * @param levelChecksum checksum of the level file
- * @param dataChecksum checksum of the tuning data
+ * @param dataChecksum checksum of the data files that decide the match, as the recording program
+ *     names them: the tuning for the flight lab; the tuning, ship, weapons and rule set for a duel
  * @param players the number of player slots
  * @param seed the seed the simulation was created with; a recording is played back with the same
  * @param setup what the recording program needs to set the match up again, in its own words on one
@@ -24,7 +25,7 @@ public record ReplayHeader(
    *
    * @param build identifies the program version
    * @param levelChecksum checksum of the level file
-   * @param dataChecksum checksum of the tuning data
+   * @param dataChecksum checksum of the data files that decide the match
    * @param players the number of player slots
    * @param seed the seed the simulation was created with
    */

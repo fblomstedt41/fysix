@@ -6,7 +6,8 @@ package net.force2dev.fysix2.format.api;
  * <p>Every file carries the version of its own format. A reader that meets an older number runs the
  * migrations up to the current one; a newer number is rejected with a clear error (FX_R11.14). Each
  * kind of file has its own version, so that a change to levels does not make every ship and tuning
- * file old.
+ * file old. The numbers below are those this build writes; `docs/arkitektur/granssnitt.md` lists
+ * what each version brought.
  */
 public final class FormatVersion {
 

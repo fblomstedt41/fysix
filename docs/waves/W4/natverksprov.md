@@ -19,5 +19,5 @@ Both sides had exactly the single simulation's state sum after every one of the 
 ## What it shows, and what it does not
 
 - **It shows** that the simulation's way in (`Simulation.step(TickInput, …)`), the controls (`PlayerInput`), the step number and the state sum are enough to keep two machines in step, as long as both have every player's controls for a step before they play it. No other interface was needed.
-- **It does not show** a real network: no sockets, no lost messages, no time synchronisation, no machine that falls behind and must catch up in real time, no hosts on different processors or operating systems. Comparing state sums between platforms is left to W10 (`docs/adr/0034`).
+- **It does not show** a real network: no sockets, no lost messages, no time synchronisation, no machine that falls behind and must catch up in real time, no hosts on different processors or operating systems. Comparing state sums between platforms was placed in W4 by `docs/adr/0034`; with one platform at hand it is moved to W10 (`0055`).
 - **Waiting is visible to a player**: a side that has not received the other's controls cannot play the step. W10 must choose between waiting (lockstep), as here, or predicting and rolling back.

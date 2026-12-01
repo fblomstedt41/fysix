@@ -20,7 +20,7 @@ FX_R14.13 asks that an explosion consists of a flash, shrapnel, sparks, smoke, a
 
 ## Consequences
 
-- **The flight lab's panel has 75 values** (64 before). Its reference image `lab-screen.png` says "(51 till nedanför)" and must be reviewed again; it will be put to the image reviewer together with the other images that W4 changes.
+- **The flight lab's panel has 75 values** (64 before); with the addendum below, 77. Its reference image `lab-screen.png` says "(53 till nedanför)" and was approved by the image reviewer at the gate (`docs/waves/W4/bilder.md`).
 - **Sizes within a step are the same:** two ships of different mass within the small step explode with the same flash, sparks, smoke, sound and shake; only their shrapnel differs. This is the builder's reading of "scaled by mass", with the steps of FX_R14.05. A size that follows the mass itself would need the mass in the `Exploded` event.
 - **What a test cannot tell:** whether the flash, the smoke and the shake look right, and whether the deeper sound sounds right. That is for the playtest.
 

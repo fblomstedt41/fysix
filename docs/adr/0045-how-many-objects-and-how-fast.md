@@ -1,6 +1,6 @@
 # 0045 How many objects, and how fast
 
-**Status:** in force. 2026-12-01. Wave W4. Replaces the rule in `0023` that a weapon does not fire while the world holds as many shots as it can. Changes `SimConstants` in `sim.api` (still a draft until W4). Written in English at the customer's request.
+**Status:** in force. 2026-12-01. Wave W4. Replaces the rule in `0023` that a weapon does not fire while the world holds as many shots as it can. Adds the caps to `SimConstants` in `sim.api`, frozen since the W1 gate; adding constants counts as an addition (`0034`). Written in English at the customer's request.
 
 ## Context
 

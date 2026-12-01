@@ -27,7 +27,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The step time under full load (FX_R19.02): 200 objects of level A and some 2000 of level B, with
- * bodies, walls, jets and waves at work. Run by `./gradlew perf`, which writes a report.
+ * bodies, walls and jets at work. No wave is live during the timing; eight live waves are part of
+ * FX_R19.01's load and are not measured here. Run by `./gradlew perf`, which writes a report.
  */
 @Tag("perf")
 class StepTimeTest {

@@ -24,24 +24,26 @@ Goal (`docs/genomforandeplan.md`, W4): the game's signature. Shots, shrapnel, th
 | Loose objects collide with ships and with each other | `sim` | 40eda63 | `0051` |
 | Contact sparks by impact speed; marks of shield hits | `client-core` | b7e5f3a | `0048` (addendum) |
 | The memory a step allocates per object measured | `sim` | 81e39d2 | `0045` (addendum) |
-| The technical trial: two simulations that only exchange controls | `session` (test) | see `natverksprov.md` | – |
+| The technical trial: two simulations that only exchange controls | `session` (test) | ae2b62c, see `natverksprov.md` | – |
+| After the gate's reviews: a kill at full level B; the bomb as a close weapon; shots in a wave weigh at least 50; the jet reaches what reaches into it | `sim`, `assets` | a504f7f, 63e2e60 | `0055` |
+| After the gate's reviews: narrow edge arrows, a radar that fades over a ship, gamepad rows, missing keys filled in | `client-core` | 5af7162 | `0055` (addendum) |
 
 Before W4 the audit catch-up ran (`docs/krav/audit-2026-12-01.md`, `docs/adr/0038`); its commits are in the W3 folder's reviews.
 
 ## The requirements of the wave
 
-30 requirements. The current status and tests are in `docs/krav/matris.md`, section W4. Besides these, W4 reopened and closed four requirements of earlier waves that the audit found short: FX_R18.09 and FX_R18.23 (recording and version), FX_R18.16 (draw time) and FX_R02.07 (the keys in force, through `keyFor`).
+30 requirements. The current status and tests are in `docs/krav/matris.md`, section W4. W4 also worked on four requirements of earlier waves that the audit found short: FX_R18.09 and FX_R18.23 (recording and version), FX_R18.16 (draw time) and FX_R02.07 (the keys in force). The requirements review at the gate (`krav.md`) found 18 requirements marked done only partly shown, among them FX_R18.23; they went back to in progress (12b49ce), and the gate report lists what each still lacks.
 
 **Larger than the wave.** The part that belongs to W4 is built; the rest comes in the wave given.
 
 | Requirement | Built in W4 | What remains | Comes |
 |---|---|---|---|
 | FX_R05.01, FX_R05.01.01–.03 | Caps for levels A, B and C; the simulation's step and the client's particle frame measured | 60 frames a second in the real window with all three full | Human check |
-| FX_R05.02 | Gravity and waves act on all three levels | Drag of zones | W5 |
+| FX_R05.02 | Gravity acts on all three levels; waves on levels A and B | Waves on level C (particles feel no wave); drag of zones | W5, W9 |
 | FX_R05.03 | Shots and shrapnel pass their momentum on | Missiles and scrap | W8 |
 | FX_R05.13 | Loose objects moved by shots, jets, waves and impacts; they hurt what they hit | Whether they work as a weapon or a tool | Human check |
 | FX_R08.14 | Radar with bodies, walls, loose objects, ships; arrow to the nearest enemy | Goals on the radar and an arrow to the nearest goal | W5, W7 |
 
 ## What a test cannot tell
 
-Sound, feel and fun; whether the battle can be read under explosions; whether the game is as playable with every effect at 0 %; whether the radar is readable at a glance; gamepads; the frame rate in the real window. These are in the playtest protocol, `spelprov.md`.
+Sound, feel and fun; whether the battle can be read under explosions; whether the game is as playable with every effect at 0 % (FX_R14.16 is in progress until a person has said so); whether the radar is readable at a glance; gamepads; the frame rate in the real window. These are in the playtest protocol, `spelprov.md`.
