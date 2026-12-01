@@ -79,7 +79,7 @@ class DuelSessionTest {
   }
 
   /** Two fighters 300 e apart facing each other, and a wall far to the left of the first. */
-  private static Simulation duel(Ability ability) {
+  static Simulation duel(Ability ability) {
     LevelDef level =
         new LevelDef(
             FormatVersion.LEVEL,

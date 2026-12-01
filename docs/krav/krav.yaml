@@ -443,7 +443,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R05.01.01
     text: "Nivå A (skepp, last, asteroider, minor, skeppsdelar) ska klara 200 föremål samtidigt i 60 bildrutor per sekund."
     prio: Ska

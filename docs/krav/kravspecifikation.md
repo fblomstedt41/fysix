@@ -268,7 +268,7 @@ Nivå C ändrar aldrig spelets utgång. Det som för spelaren ser ut som att par
 <!-- KRAV-TABELL kapitel=05 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R05.01 | Föremål ska delas i nivåerna A, B och C enligt tabellen, med angivna högsta antal som ska klaras i 60 bildrutor per sekund. | Ska | W4 | Förslag | planerad |
+| FX_R05.01 | Föremål ska delas i nivåerna A, B och C enligt tabellen, med angivna högsta antal som ska klaras i 60 bildrutor per sekund. | Ska | W4 | Förslag | pågår |
 | FX_R05.01.01 | Nivå A (skepp, last, asteroider, minor, skeppsdelar) ska klara 200 föremål samtidigt i 60 bildrutor per sekund. | Ska | W4 | Förslag | pågår |
 | FX_R05.01.02 | Nivå B (skott, missiler, skrot, splitter) ska klara 2 000 föremål samtidigt i 60 bildrutor per sekund. | Ska | W4 | Förslag | pågår |
 | FX_R05.01.03 | Nivå C (motorstoft, gnistor, rök, stjärnstoft) ska klara 20 000 föremål samtidigt i 60 bildrutor per sekund. | Ska | W4 | Förslag | pågår |

@@ -187,7 +187,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
 | FX_R01.03 | Ska | klar | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost`, `DamageTest.shipsBounceApartByMassAndTheHeavyOneIsMovedLess`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits`, `LooseCollisionTest.aStoneThrownAtAShipPushesItByItsMomentumAndHurtsIt`, `LooseCollisionTest.aShipFlyingIntoAStonePushesItAway`, `LooseCollisionTest.twoStonesBounceOffEachOtherByMomentumAndMass`, `LooseCollisionTest.aFastStoneNeverPassesThroughAShip`, `LooseCollisionTest.aStoneNeverCarriesAShipThroughAWall` | – |
-| FX_R05.01 | Ska | planerad | – | – |
+| FX_R05.01 | Ska | pågår | – | – |
 | FX_R05.01.01 | Ska | pågår | `CapTest.levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother`, `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 | FX_R05.01.02 | Ska | pågår | `CapTest.whenLevelBIsFullTheOldestShotEndsSoANewOneCanBeFired`, `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 | FX_R05.01.03 | Ska | pågår | `ParticleTimeTest.aFrameOfTwentyThousandParticlesTakesAtMostFourMilliseconds` | – |
