@@ -89,9 +89,10 @@ public final class Checks {
   }
 
   /**
-   * The simulation's own check of every match the level can be played in, as the game makes it:
-   * Fighters under each rule set, in each mode the level names (FX_R07.09). A problem found under
-   * some rule sets only says which.
+   * The simulation's own check of every match the level can be played in, as the game makes it: as
+   * many Fighters as the game seats, under each rule set, in each mode the level names (FX_R07.09);
+   * a level with too few start points for them is told so here. A problem found under some rule
+   * sets only says which.
    */
   private static void matches(LevelDef level, PlayData play, List<String> out) {
     Map<String, List<String>> found = new LinkedHashMap<>();
@@ -100,7 +101,10 @@ public final class Checks {
         if (!MatchSetup.DUEL.equals(mode) && !MatchSetup.RACE.equals(mode)) {
           continue;
         }
-        List<Pilot> pilots = List.of(new Pilot(play.fighter(), 0, rules.lives()));
+        List<Pilot> pilots = new ArrayList<>();
+        for (int seat = 0; seat < play.players(); seat++) {
+          pilots.add(new Pilot(play.fighter(), seat, rules.lives()));
+        }
         MatchSetup setup =
             new MatchSetup(level, play.tuning(), rules, play.weapons(), pilots, 0L, mode);
         for (String problem : Simulations.check(setup)) {
@@ -156,9 +160,6 @@ public final class Checks {
   private static void modes(LevelDef level, List<String> out) {
     if (level.spawns().isEmpty()) {
       out.add("spawns: a level needs at least one start point");
-    }
-    if (level.modes().contains("duel") && level.spawns().size() == 1) {
-      out.add("modes: a duel needs two start points or more; the level has one");
     }
     if (level.modes().contains("race") && level.gates().isEmpty()) {
       out.add("gates: a level for races needs at least one");

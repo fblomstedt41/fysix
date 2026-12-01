@@ -122,8 +122,8 @@ class CommandsTest {
     LevelDef level = document.level();
     assertEquals(
         List.of("planet-1", "planet-2"), level.bodies().stream().map(BodyDef::id).toList());
-    assertEquals(4, level.spawns().size(), "two of the new level's and two placed");
-    assertEquals(new SpawnDef(1300, 900, 0), level.spawns().get(3));
+    assertEquals(6, level.spawns().size(), "four of the new level's and two placed");
+    assertEquals(new SpawnDef(1300, 900, 0), level.spawns().get(5));
     assertEquals(1300, level.gates().get(1).x());
     assertEquals(List.of(1, 2), level.gates().stream().map(GateDef::number).toList());
     assertEquals(900, level.pads().get(1).y());
@@ -145,12 +145,12 @@ class CommandsTest {
     LevelDef moved = document.level();
     assertEquals(
         new Point(1500, 800), new Point(moved.bodies().get(0).x(), moved.bodies().get(0).y()));
-    assertEquals(1500, moved.spawns().get(2).x());
+    assertEquals(1500, moved.spawns().get(4).x());
     assertEquals(800, moved.gravityPoints().get(0).y());
 
     document.apply(new Edit.Rotate(all, 1500, 800, StrictMath.PI / 2));
     LevelDef turned = document.level();
-    assertEquals(90, turned.spawns().get(2).headingDegrees(), EPS, "the heading turns along");
+    assertEquals(90, turned.spawns().get(4).headingDegrees(), EPS, "the heading turns along");
     assertEquals(90, turned.gates().get(0).directionDegrees(), EPS);
     assertNear(new Point(1500, 800), new Point(turned.pads().get(0).x(), turned.pads().get(0).y()));
     // A wall's corner 100 e to the right of the turning point ends up 100 e above it.
@@ -255,15 +255,15 @@ class CommandsTest {
     assertEquals(new Point(1000, 1500), point(level.gravityPoints().get(1)));
     assertEquals("point-2", level.gravityPoints().get(1).id());
     assertEquals(2, level.pads().size());
-    assertEquals(3, level.spawns().size());
+    assertEquals(5, level.spawns().size());
     assertEquals(
-        level.spawns().get(0).y() + 500, level.spawns().get(2).y(), EPS, "the copy is moved");
+        level.spawns().get(0).y() + 500, level.spawns().get(4).y(), EPS, "the copy is moved");
 
     document.apply(new Edit.Delete(List.of(a, b, s)));
     LevelDef after = document.level();
     assertEquals(List.of("point-2"), after.gravityPoints().stream().map(g -> g.id()).toList());
     assertEquals(1, after.pads().size());
-    assertEquals(2, after.spawns().size());
+    assertEquals(4, after.spawns().size());
     assertThrows(IllegalArgumentException.class, () -> document.object(a));
   }
 

@@ -31,7 +31,7 @@ class DocumentTest {
     LevelDocument document = LevelDocument.create(DEFAULTS);
     LevelDef level = document.level();
     assertEquals(DEFAULTS.newLevel(), level);
-    assertEquals(2, level.spawns().size(), "a duel needs two start points");
+    assertEquals(4, level.spawns().size(), "the game seats four");
     assertTrue(level.walls().isEmpty() && level.bodies().isEmpty() && level.gates().isEmpty());
     assertNull(document.fileName(), "not yet saved");
     assertFalse(document.modified());

@@ -197,8 +197,9 @@ class MirrorTest {
   @Krav("FX_R11.10")
   void aSymmetricDuelLevelIsPlayableAndSavesWithEveryImage() {
     LevelDocument document = LevelDocument.create(DEFAULTS);
-    document.apply(new Edit.Delete(List.of(document.idOf(ObjectKind.SPAWN, 0))));
-    document.apply(new Edit.Delete(List.of(document.idOf(ObjectKind.SPAWN, 0))));
+    while (!document.level().spawns().isEmpty()) {
+      document.apply(new Edit.Delete(List.of(document.idOf(ObjectKind.SPAWN, 0))));
+    }
     document.setSymmetry(Symmetry.QUARTERS);
     place(document, ObjectKind.SPAWN, 800, 800);
     place(document, ObjectKind.BODY, 2000, 1300);

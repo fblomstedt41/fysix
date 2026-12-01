@@ -40,7 +40,7 @@
     "hull" : 0,
     "shape" : [ ]
   } ],
-  "spawns" : [ { "x" : 1000, "y" : 2000, "headingDegrees" : 0 }, { "x" : 5000, "y" : 2000, "headingDegrees" : 180 } ],
+  "spawns" : [ { "x" : 1000, "y" : 2000, "headingDegrees" : 0 }, { "x" : 5000, "y" : 2000, "headingDegrees" : 180 }, { "x" : 3000, "y" : 700, "headingDegrees" : 90 }, { "x" : 3000, "y" : 3300, "headingDegrees" : -90 } ],
   "uniformGravity" : { "x" : 0, "y" : 0 },
   "deadlyWalls" : false,
   "description" : "",

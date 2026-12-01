@@ -26,7 +26,9 @@
   ],
   "spawns" : [
     { "x" : 2500, "y" : 4306, "headingDegrees" : 90 },
-    { "x" : 2500, "y" : 3694, "headingDegrees" : -90 }
+    { "x" : 2500, "y" : 3694, "headingDegrees" : -90 },
+    { "x" : 2194, "y" : 4000, "headingDegrees" : 180 },
+    { "x" : 2806, "y" : 4000, "headingDegrees" : 0 }
   ],
   "uniformGravity" : { "x" : 0, "y" : 0 },
   "deadlyWalls" : false,

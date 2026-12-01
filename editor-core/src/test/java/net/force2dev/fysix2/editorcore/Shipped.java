@@ -77,7 +77,8 @@ final class Shipped {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
-    return new PlayData(tuning(), fighter(), rules, weapons);
+    // The game offers a level to four players (GameData.checkPlayable).
+    return new PlayData(tuning(), fighter(), rules, weapons, 4);
   }
 
   /** Every level in {@code assets/levels}, as paths under the assets, in name order. */

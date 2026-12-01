@@ -95,3 +95,9 @@ Recorded, not changed:
 - **The schema is in `editor-core`,** where the plan put it in `format` (`docs/genomforandeplan.md`, the module table). It needs the editor's defaults and texts, and `format` should not carry the editor's words.
 - **`Checks.failed`** passes the format's error on to the editor's list instead of logging it, which `archtest`'s catch-block rule accepts by its name. A check in `format.api` that lists problems instead of throwing the first would remove both the catch and the limit to one structural problem.
 - **The flight lab's second start point** is sound and changes nothing the lab measures (the level critic ran the lab before and after). As a duel it is a very close one, and the level holds two players, not four. Whether the lab should name a mode at all is a question for the customer.
+
+## Addendum, 2026-12-01: the check seats as many players as the game
+
+- **`PlayData` gets `players`,** the number of players the game seats on a level. The game offers a level, shipped or the player's own, only when four Fighters can play it under every rule set and in every mode (`GameData.checkPlayable`); a level saved in the editor is offered from the game's menu, so the editor's check now asks the same of it: a start point for each of the four. This answers question 2 of this note's first report as the game already does. The editor's own rule that a duel needs two start points goes; the simulation's "the level has 3 start points but 4 are needed" says it for every mode.
+- **A new level has four start points** (`assets/data/editor/defaults.json`), so that it can be played as it is.
+- **`levels/flyglabb.json` gets two more start points,** on the left and right of its home planet (2194, 4000) and (2806, 4000), on the surface as the first two are, so that every shipped level passes the check. The lab still starts at the first.

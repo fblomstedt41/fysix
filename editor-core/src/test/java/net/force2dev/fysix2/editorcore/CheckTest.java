@@ -129,7 +129,8 @@ class CheckTest {
             fighter.fuel(),
             fighter.fuelMass(),
             fighter.weapons());
-    PlayData weaker = new PlayData(PLAY.tuning(), weak, PLAY.ruleSets(), PLAY.weapons());
+    PlayData weaker =
+        new PlayData(PLAY.tuning(), weak, PLAY.ruleSets(), PLAY.weapons(), PLAY.players());
     List<Problem> found = LevelCheck.check(document.level(), weaker);
     assertEquals(1, found.size(), found.toString());
     assertEquals(start, document.idOf(found.get(0).kind(), found.get(0).index()));
@@ -210,9 +211,13 @@ class CheckTest {
     place(document, ObjectKind.GATE, 3000, 3000);
     assertEquals(List.of(), check(document));
     document.apply(new Edit.Delete(List.of(document.idOf(ObjectKind.SPAWN, 1))));
-    only(document, Severity.ERROR, null, "a duel needs two start points");
+    only(document, Severity.ERROR, null, "the level has 3 start points but 4 are needed");
+    // The game seats four in every mode, so a race needs four start points too.
     document.apply(new Edit.SetLevelField("modes", List.of("race")));
-    assertEquals(List.of(), check(document), "a race can be flown alone");
+    only(document, Severity.ERROR, null, "the level has 3 start points but 4 are needed");
+    document.undo();
+    document.undo();
+    assertEquals(List.of(), check(document));
   }
 
   @Test

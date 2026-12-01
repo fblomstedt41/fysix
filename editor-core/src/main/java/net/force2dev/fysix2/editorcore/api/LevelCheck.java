@@ -11,9 +11,9 @@ import net.force2dev.fysix2.format.api.LevelDef;
  * or where gravity is stronger than the Fighter's engine, under any of the game's rule sets, in any
  * mode the level names (the simulation's own check of a match, {@code Simulations.check}); a
  * reference to a body that is missing, or bodies that circle each other; a zone that lies wholly
- * inside walls; a mode without what it needs (a duel two start points, a race a gate); a number
- * that is infinite or not a number; and what would make the file unreadable ({@code
- * LevelChecks.structure}), of which only the first is found, since the format stops there.
+ * inside walls; a mode without what it needs (a start point for each player the game seats, a race
+ * a gate); a number that is infinite or not a number; and what would make the file unreadable
+ * ({@code LevelChecks.structure}), of which only the first is found, since the format stops there.
  * Warnings: a body whose path crosses a wall, the path of another body, or a body that stands still
  * (FX_R11.27).
  *

@@ -7,6 +7,8 @@ dependencies {
   api(project(":client-core"))
   api(libs.gdx)
   api(libs.gdx.controllers.core)
+  // The editor's widgets: scene2d with the VisUI skin (docs/adr/0058).
+  implementation(libs.visui)
   testImplementation(project(":testkit"))
   testImplementation(libs.gdx.backend.lwjgl3)
   testRuntimeOnly(variantOf(libs.gdx.platform) { classifier("natives-desktop") })
