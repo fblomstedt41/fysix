@@ -141,6 +141,16 @@ class ArchitectureTest {
   }
 
   @Test
+  @Krav("FX_R18.03")
+  void theBotTheMatchAndTheClientLogicUseNoLibraryFromOutsideTheGame() {
+    // No graphics or sound library can come in by another name (the auditor's MP3 decoder). The
+    // file formats alone use a library, for JSON.
+    for (String module : new String[] {AI, SESSION, CLIENT_CORE}) {
+      ArchitectureRules.ownCodeOnly(module, ROOT).check(production);
+    }
+  }
+
+  @Test
   @Krav("FX_R19.07")
   void nothingInTheGameUsesTheNetwork() {
     for (String root : GAME_CODE) {
@@ -329,19 +339,25 @@ class ArchitectureTest {
   @Krav("FX_R18.10")
   void theCatchBlockRuleFindsThePlantedSwallowedError() {
     assertEquals(
-        List.of("Violations.java:" + plantedSwallowLine()),
+        List.of(
+            "Violations.java:" + plantedSwallowLine("swallowsAnError"),
+            "Violations.java:" + plantedSwallowLine("logsAnErrorWhereNoOneLooks"),
+            "Violations.java:" + plantedSwallowLine("onlySaysItWouldThrow")),
         CatchBlocks.swallowing(
             java.nio.file.Path.of("src/test/java/net/force2dev/fysix2/archtest/planted")));
   }
 
-  private static int plantedSwallowLine() {
+  /** The line of the catch block in a planted method. */
+  private static int plantedSwallowLine(String method) {
     try {
       List<String> lines =
           java.nio.file.Files.readAllLines(
               java.nio.file.Path.of(
                   "src/test/java/net/force2dev/fysix2/archtest/planted/sim/Violations.java"));
+      boolean inside = false;
       for (int i = 0; i < lines.size(); i++) {
-        if (lines.get(i).contains("catch (NumberFormatException e)")) {
+        inside |= lines.get(i).contains(" " + method + "(");
+        if (inside && lines.get(i).contains("catch (NumberFormatException e)")) {
           return i + 1;
         }
       }

@@ -6,8 +6,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | Våg | Krav | Klara | Med test | Strukna |
 |---|---|---|---|---|
-| W0 | 10 | 7 | 3 | 0 |
-| W1 | 56 | 27 | 47 | 1 |
+| W0 | 10 | 8 | 3 | 0 |
+| W1 | 56 | 28 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
 | W4 | 30 | 1 | 5 | 0 |
@@ -24,7 +24,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
 | FX_R18.01 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
-| FX_R18.03 | Ska | pågår | `ArchitectureTest.pureModulesHaveNoPresentationCode`, `ArchitectureTest.gameModulesShowOnlyTheirApi`, `ArchitectureTest.presentationRuleCatchesThePlantedViolation`, `ArchitectureTest.packageLayoutRuleCatchesThePlantedViolation`, `ArchitectureTest.internalPackageRuleCatchesThePlantedViolation` | – |
+| FX_R18.03 | Ska | klar | `ArchitectureTest.pureModulesHaveNoPresentationCode`, `ArchitectureTest.gameModulesShowOnlyTheirApi`, `ArchitectureTest.theBotTheMatchAndTheClientLogicUseNoLibraryFromOutsideTheGame`, `ArchitectureTest.presentationRuleCatchesThePlantedViolation`, `ArchitectureTest.packageLayoutRuleCatchesThePlantedViolation`, `ArchitectureTest.internalPackageRuleCatchesThePlantedViolation` | – |
 | FX_R18.06 | Ska | klar | `FlightLabRenderTest.theLabAtItsStartZoomMatchesItsReference`, `FlightLabRenderTest.theLabZoomedOutMatchesItsReference`, `FlightLabRenderTest.theFirstViewOfTheGameMatchesItsReference`, `FlightLabRenderTest.theLabScreenWithMeasurementsAndPanelMatchesItsReference`, `RenderChainTest` | – |
 | FX_R18.11 | Ska | pågår | – | `docs/waves/W0/grindrapport.md` |
 | FX_R18.12 | Ska | klar | – | `docs/waves/W0/grindrapport.md` |
@@ -84,7 +84,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R18.07 | Ska | pågår | `LabSessionTest.aTuningFileFromTheEndOfWaveOneStillStartsTheLab`, `FormatsTest.theShippedDataFilesAreValid`, `FormatsTest.aTuningFileFromWaveTwoGetsTheValuesOfWaveThree`, `FormatsTest.aTuningFileFromBeforeWaveTwoIsBroughtUpWithTheValuesThatWaveAdded`, `LevelRulesTest.theShippedFlightLabLevelIsPlayableWithTheShippedTuning` | – |
 | FX_R18.08 | Ska | pågår | `LabTest.theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds` | – |
 | FX_R18.09 | Ska | pågår | `LabSessionTest.everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues`, `ReplayTest.aRecordedMatchPlaysBackToExactlyTheSameState`, `ReplayTest.aRecordingThatNoLongerLeadsToItsEndStateIsRefused`, `ReplayTest.aDamagedOrCutShortRecordingIsAnErrorNotACrash`, `ReplayTest.damagedValuesAndStepsOutOfOrderAreReportedAsADamagedRecording`, `ReplayTest.aRecordingThatCouldNotBeReadBackCannotBeMade`, `ReplayTest.aStepTheSimulationRefusedIsNotPartOfTheRecording`, `ReplayTest.theSeedIsWrittenAndReadBack`, `ReplayTest.aRecordedCommandTheSimulationRefusesIsADamagedRecording`, `ReplayTest.aStepIsRecordedAlsoWhenTheReceiverOfItsEventsFails`, `ReplayTest.sandboxCommandsAreWrittenAndReadBackBitForBit` | – |
-| FX_R18.10 | Ska | pågår | `ArchitectureTest.nothingInTheGameWritesStraightToTheConsole`, `ArchitectureTest.consoleRuleCatchesEveryPlantedViolation`, `ArchitectureTest.noCatchBlockInTheProgramSwallowsItsError`, `ArchitectureTest.theCatchBlockRuleFindsThePlantedSwallowedError` | – |
+| FX_R18.10 | Ska | klar | `ArchitectureTest.nothingInTheGameWritesStraightToTheConsole`, `ArchitectureTest.consoleRuleCatchesEveryPlantedViolation`, `ArchitectureTest.noCatchBlockInTheProgramSwallowsItsError`, `ArchitectureTest.theCatchBlockRuleFindsThePlantedSwallowedError` | – |
 | FX_R18.16 | Ska | pågår | `ControlsAndPanelTest.theReadoutShowsFrameRateStepTimeAndObjectCounts`, `ControlsAndPanelTest.theMeasurementsCanBeWrittenToTheLogAsOneLine`, `LabSessionTest.stepTimeIsMeasuredAndTheMeasurementsAreLoggedEveryTenSeconds`, `LabSessionTest.aFrameTimerGivesTheSmoothedMeanOfWhatItMeasured`, `FlightLabRenderTest.measurementsAndTheTuningPanelAreDrawnOnTopOfTheLab` | – |
 | FX_R18.19 | Ska | pågår | `CollisionTest.aCollisionIsReportedWithWhatHitWhatAndHowHard`, `CollisionTest.freeFlightReportsNothing`, `ContactTest.anObjectLyingOnABodyIsNotReportedAsCollidingHoweverStrongThePull`, `ContactTest.aShipHeldAgainstAWallByItsEngineIsReportedOnceNotEveryStep`, `ContactTest.anObjectSlidingOnAMoonInOrbitIsCarriedAlongWithoutHopsOrFalseCollisions`, `SimApiContractTest.eventsAreHandedOverWhenTheStepIsComplete`, `SimApiContractTest.aReceiverOfEventsCannotStepTheSimulation`, `SimApiContractTest.aReceiverThatFailsLeavesTheWorldWholeAndUsable`, `SimApiContractTest.theViewIsNotTheSimulation` | – |
 | FX_R18.20 | Ska | pågår | `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying`, `LabSessionTest.aChangeInThePanelReachesTheSimulationAndTheDrawing`, `LabSessionTest.everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues`, `LabSessionTest.inTheSandboxAnObjectCanBePutOutAndAnExplosionSetOffWhileFlying`, `MatchTest.aSubmittedCommandGoesIntoTheNextStepOnly`, `ReplayTest.sandboxCommandsAreWrittenAndReadBackBitForBit`, `SandboxTest.anObjectPutOutIsThereFromTheSameStepWithTheGivenSizeAndMotion`, `SandboxTest.sandboxCommandsArePartOfTheStateAndGiveTheSameCourseEveryTime`, `ShipControlTest.aTuningCommandTakesEffectFromItsStepAndIsPartOfTheInput`, `ShipControlTest.aBadStepIsRefusedAndLeavesTheWorldUnchanged` | – |

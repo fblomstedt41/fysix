@@ -18,8 +18,13 @@ import java.util.stream.Stream;
 final class CatchBlocks {
 
   private static final Pattern CATCH = Pattern.compile("catch \\(([^)]*)\\)\\s*\\{");
+
+  /** Thrown on, logged at WARNING or ERROR, or handed to a method that logs it. */
   private static final Pattern PASSED_ON =
-      Pattern.compile("\\bthrow\\b|\\.log\\(|\\bfail\\(|\\bfailed\\(");
+      Pattern.compile("\\bthrow\\b|\\.log\\([^;]*\\b(WARNING|ERROR)\\b|\\bfail\\(|\\bfailed\\(");
+
+  /** A comment, which says nothing about what the code does. */
+  private static final Pattern COMMENT = Pattern.compile("//[^\\n]*|/\\*.*?\\*/", Pattern.DOTALL);
 
   private CatchBlocks() {}
 
@@ -37,7 +42,8 @@ final class CatchBlocks {
         Matcher matcher = CATCH.matcher(source);
         while (matcher.find()) {
           String body = source.substring(matcher.end(), closing(source, matcher.end()));
-          if (!PASSED_ON.matcher(body).find()) {
+          String code = COMMENT.matcher(body).replaceAll(" ");
+          if (!PASSED_ON.matcher(code).find()) {
             int line =
                 1
                     + (int)

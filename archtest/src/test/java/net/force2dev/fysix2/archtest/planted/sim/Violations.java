@@ -297,4 +297,23 @@ public final class Violations {
   static String usesLwjgl() {
     return org.lwjgl.Version.getVersion();
   }
+
+  static int logsAnErrorWhereNoOneLooks(String text) {
+    try {
+      return Integer.parseInt(text);
+    } catch (NumberFormatException e) {
+      System.getLogger("planted").log(System.Logger.Level.TRACE, "not a number");
+      return 0;
+    }
+  }
+
+  static int onlySaysItWouldThrow(String text) {
+    try {
+      return Integer.parseInt(text);
+    } catch (NumberFormatException e) {
+      // No throw here: the caller does not mind.
+      assert e != null;
+      return 0;
+    }
+  }
 }
