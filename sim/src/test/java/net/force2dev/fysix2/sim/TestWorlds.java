@@ -74,6 +74,9 @@ public final class TestWorlds {
     values.put("wave.largeMass", 500.0);
     values.put("shrapnel.perMass", 1.0);
     values.put("wave.leastMass", 5.0);
+    values.put("jet.range", 60.0);
+    values.put("jet.halfAngle", 15.0);
+    values.put("jet.referenceForce", 2200.0);
     return new TuningSet(1, values);
   }
 

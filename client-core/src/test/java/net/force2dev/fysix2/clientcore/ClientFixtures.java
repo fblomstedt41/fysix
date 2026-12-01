@@ -66,6 +66,9 @@ final class ClientFixtures {
     v.put("wave.largeMass", 500.0);
     v.put("shrapnel.perMass", 1.0);
     v.put("wave.leastMass", 5.0);
+    v.put("jet.range", 60.0);
+    v.put("jet.halfAngle", 15.0);
+    v.put("jet.referenceForce", 2200.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
     v.put("camera.openView", 480.0);

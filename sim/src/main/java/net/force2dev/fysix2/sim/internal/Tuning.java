@@ -48,6 +48,9 @@ public final class Tuning {
   double waveLargeMass;
   double shrapnelPerMass;
   double waveLeastMass;
+  double jetRange;
+  double jetHalfAngle;
+  double jetReferenceForce;
 
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
@@ -92,6 +95,9 @@ public final class Tuning {
     waveLargeMass = set.value("wave.largeMass");
     shrapnelPerMass = set.value("shrapnel.perMass");
     waveLeastMass = set.value("wave.leastMass");
+    jetRange = set.value("jet.range");
+    jetHalfAngle = set.value("jet.halfAngle");
+    jetReferenceForce = set.value("jet.referenceForce");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -141,7 +147,10 @@ public final class Tuning {
           "wave.mediumMass",
           "wave.largeMass",
           "shrapnel.perMass",
-          "wave.leastMass");
+          "wave.leastMass",
+          "jet.range",
+          "jet.halfAngle",
+          "jet.referenceForce");
 
   /**
    * The names of the values the simulation uses.
@@ -178,7 +187,8 @@ public final class Tuning {
     if ((name.equals("ship.radius")
             || name.equals("speed.hardCap")
             || name.equals("wave.frontSpeed")
-            || name.equals("wave.frontWidth"))
+            || name.equals("wave.frontWidth")
+            || name.equals("jet.referenceForce"))
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
@@ -230,6 +240,9 @@ public final class Tuning {
       case "wave.largeMass" -> waveLargeMass;
       case "shrapnel.perMass" -> shrapnelPerMass;
       case "wave.leastMass" -> waveLeastMass;
+      case "jet.range" -> jetRange;
+      case "jet.halfAngle" -> jetHalfAngle;
+      case "jet.referenceForce" -> jetReferenceForce;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -279,6 +292,9 @@ public final class Tuning {
       case "wave.largeMass" -> waveLargeMass = value;
       case "shrapnel.perMass" -> shrapnelPerMass = value;
       case "wave.leastMass" -> waveLeastMass = value;
+      case "jet.range" -> jetRange = value;
+      case "jet.halfAngle" -> jetHalfAngle = value;
+      case "jet.referenceForce" -> jetReferenceForce = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

@@ -56,6 +56,7 @@ public final class World implements Simulation {
   private final Duel duel;
   private final Abilities abilities;
   private final Waves waves;
+  private final Jets jets;
   private final double[] push = new double[2];
 
   private final double[] gravity = new double[2];
@@ -119,6 +120,7 @@ public final class World implements Simulation {
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     this.waves = new Waves(ships, free, shots, combat, tuning);
     combat.explodeWith(new Explosions(ships, shots, waves, tuning, weapons));
+    this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.duel = new Duel(ships, rules);
@@ -194,6 +196,7 @@ public final class World implements Simulation {
       }
       ships.steer(i, input.players().get(i), tuning);
       abilities.use(i, input.players().get(i));
+      jets.use(i, abilities.thrustShare(i));
       if (ships.landed(i)) {
         if (ships.thrust[i] > 0 || ships.burst[i] > 0) {
           // The engine lets go of the surface; the ship leaves with the surface's own velocity.
@@ -215,6 +218,7 @@ public final class World implements Simulation {
       abilities.afterStep(i);
     }
     collisions.resolve(now, happened);
+    jets.push();
     for (int i = 0; i < free.count; i++) {
       moveFreeBody(i, now);
     }
