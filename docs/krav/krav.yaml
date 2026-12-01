@@ -461,7 +461,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R05.02
     text: "Alla tre nivåerna ska påverkas av gravitation (med sin gravitationsfaktor), tryckvågor och zoners motstånd."
     prio: Ska

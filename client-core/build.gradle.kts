@@ -13,3 +13,18 @@ tasks.test {
   inputs.dir(assets).withPathSensitivity(PathSensitivity.RELATIVE)
   systemProperty("fysix.assets", assets.absolutePath)
 }
+
+// The client's share of a frame with 20,000 particles (FX_R05.01.03). Not part of `quick` or
+// `check`; run with `./gradlew perf` at the wave gate (docs/adr/0045).
+tasks.register<Test>("perfTest") {
+  description = "Measures a frame of 20,000 particles of level C."
+  group = "verification"
+  testClassesDirs = sourceSets["test"].output.classesDirs
+  classpath = sourceSets["test"].runtimeClasspath
+  useJUnitPlatform { includeTags("perf") }
+  systemProperty("fysix.assets", assets.absolutePath)
+  systemProperty(
+      "fysix.perf.report",
+      rootProject.layout.buildDirectory.file("perf/partiklar.md").get().asFile.absolutePath)
+  outputs.upToDateWhen { false }
+}

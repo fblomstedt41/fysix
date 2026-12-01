@@ -49,9 +49,10 @@ tasks.register<JavaExec>("sounds") {
 }
 
 tasks.register("perf") {
-  description = "Measures the simulation's step time under full load and writes build/perf/rapport.md."
+  description =
+      "Measures the step time and a frame of particles under full load; writes build/perf/."
   group = "verification"
-  dependsOn(":sim:perfTest")
+  dependsOn(":sim:perfTest", ":client-core:perfTest")
 }
 
 tasks.register("soak") {

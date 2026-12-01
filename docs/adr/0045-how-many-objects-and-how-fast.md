@@ -31,3 +31,7 @@ When level B is full the oldest should end early. When level A is full, new obje
   - The bomb's commit (`3cc3265`) was made with three `format` tests failing: they expected the fighter to carry the cannon alone.
   - The tests read the shipped files, but those files were not inputs of their test task. Gradle took the task for up to date and the hook passed on an old result.
   - Every test task now has `assets` as an input (`fysix.java-base`), and the three tests are corrected. Nothing else in that commit depended on them.
+
+## Addendum, 2026-12-01: level C
+
+`./gradlew perf` also runs `ParticleTimeTest` in `client-core`: a frame of 20,000 particles in the gravity of the twin planets, moved and turned into shapes, must take at most 4 ms on average. It writes `build/perf/partiklar.md`. Drawing them on the graphics card is not measured; whether the game keeps 60 frames a second with them is for the human check in the real window, as for levels A and B.
