@@ -263,7 +263,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R04.02
     text: "Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten."
     prio: Ska
@@ -953,7 +953,7 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förebild
-    status: pågår
+    status: klar
   - id: FX_R08.11
     text: "Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan."
     prio: Ska

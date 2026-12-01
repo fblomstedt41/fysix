@@ -705,6 +705,122 @@ class GameViewTest {
     assertEquals(atStep, halfway, 1e-3, "the camera moved on with the ships");
   }
 
+  /** An empty field of 20,000 with the two ships at these places and headings. */
+  private static LevelDef space(double x0, double y0, double h0, double x1, double y1, double h1) {
+    return new LevelDef(
+        net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+        "space",
+        20_000,
+        20_000,
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(
+            new net.force2dev.fysix2.format.api.SpawnDef(x0, y0, h0),
+            new net.force2dev.fysix2.format.api.SpawnDef(x1, y1, h1)),
+        new net.force2dev.fysix2.format.api.Point(0, 0),
+        false);
+  }
+
+  /** The y of the first closed outline of a colour, the ship's nose. */
+  private static float noseY(DrawList scene, Palette colour) {
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape.colour() == colour && shape instanceof DrawList.Polyline line && line.closed()) {
+        return line.y(0);
+      }
+    }
+    throw new AssertionError("no " + colour + " outline");
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsTheSharedCameraMovesUpWithTheShipsItFrames() {
+    // Two ships side by side flying up together: in the shared pane they stand still.
+    Duel duel = new Duel(space(9_000, 5_000, 90, 9_400, 5_000, 90), "modern", 2, split(false));
+    duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+    duel.controls.set(1, new PlayerInput(0f, 1f, 0, Float.NaN));
+    duel.frames(60);
+    assertEquals(1, duel.panes().size(), "one shared pane");
+    assertTrue(duel.sim.view().ship(0).velocityY() > 100, "the ships are moving up");
+    float atStep =
+        noseY(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+    float halfway =
+        noseY(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP);
+    assertEquals(atStep, halfway, 1e-3, "the camera moved up with the ships");
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsAShipFlyingUpIsDrawnFurtherUp() {
+    // Under Classic the scale is fixed; one ship flies up and one down as fast, so the shared
+    // camera, between them, stands still: a ship can only move on screen by being drawn ahead.
+    Duel duel =
+        new Duel(space(10_000, 10_300, 90, 10_000, 9_700, 270), "klassisk", 2, split(false));
+    duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+    duel.controls.set(1, new PlayerInput(0f, 1f, 0, Float.NaN));
+    duel.frames(90);
+    assertEquals(1, duel.panes().size(), "one shared pane");
+    float atStep =
+        noseY(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+    float halfway =
+        noseY(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP);
+    duel.sim.step(new TickInput(duel.sim.tick(), duel.controls, List.of()), e -> {});
+    float nextStep =
+        noseY(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+    assertTrue(nextStep - atStep > 0.5, "the ship moves up on screen: " + (nextStep - atStep));
+    assertEquals(
+        0.5, (halfway - atStep) / (nextStep - atStep), 0.02, "half a step, about half the way");
+  }
+
+  @Test
+  @Krav("FX_R04.01")
+  void betweenStepsAShotFlyingUpIsDrawnFurtherUp() {
+    Duel duel =
+        new Duel(
+            space(5_000, 10_000, 90, 15_000, 10_000, 270), "modern", 2, InputMapperTest.shipped());
+    duel.controls.set(0, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    duel.frames(1);
+    duel.controls.set(0, PlayerInput.NONE);
+    duel.frames(2);
+    // The ships stand still, so the camera does too: only the shot moves between steps.
+    float atStep =
+        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP).y();
+    float halfway =
+        dot(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP).y();
+    duel.sim.step(new TickInput(duel.sim.tick(), duel.controls, List.of()), e -> {});
+    float nextStep =
+        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP).y();
+    assertTrue(nextStep - atStep > 1, "the shot moves up on screen: " + (nextStep - atStep));
+    assertEquals((nextStep - atStep) / 2, halfway - atStep, 1e-3, "half a step, half the way");
+  }
+
+  @Test
+  @Krav("FX_R08.10")
+  void theRingsArrowPointsUpAtAShipPointingUp() {
+    Duel duel = new Duel(space(5_000, 10_000, 90, 15_000, 10_000, 270), "modern", 2, split(true));
+    // The smallest hand zoom makes the ships too small to read.
+    duel.input.keyDown("K");
+    duel.frames(120);
+    DrawList scene = duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene();
+    DrawList.Disc ring =
+        scene.shapes().stream()
+            .filter(s -> s.colour() == Palette.SHIP && s instanceof DrawList.Disc d && !d.filled())
+            .map(DrawList.Disc.class::cast)
+            .findFirst()
+            .orElseThrow();
+    DrawList.Polyline arrow =
+        scene.shapes().stream()
+            .filter(
+                s ->
+                    s.colour() == Palette.SHIP && s instanceof DrawList.Polyline p && p.size() == 5)
+            .map(DrawList.Polyline.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(ring.x(), arrow.x(0), 1e-3, "straight above the ring's centre");
+    assertEquals(ring.y() + ring.radius(), arrow.y(0), 1e-3, "from the ring's top");
+    assertTrue(arrow.y(1) > arrow.y(0) && arrow.x(1) == arrow.x(0), "up");
+  }
+
   /** The shipped settings with the screen split from the start, or not. */
   private static SettingsDef split(boolean on) {
     SettingsDef s = InputMapperTest.shipped();
@@ -1217,6 +1333,30 @@ class GameViewTest {
     assertEquals(many / 2.0, (double) fewer, many * 0.05, "particles");
     // The shake: half as far.
     assertEquals(full.view.shake(0) / 2, half.view.shake(0), 1e-12);
+  }
+
+  @Test
+  @Krav("FX_R14.16")
+  void eachEffectFollowsItsOwnSettingAndNoOther() {
+    // Four different shares, so that an effect reading another's setting shows.
+    SettingsDef s = split(false);
+    Duel full = new Duel(stillSpace(), "modern", 2, effects(s, 1, 1, 1, 1));
+    Duel mixed = new Duel(stillSpace(), "modern", 2, effects(s, 0.8, 0.6, 0.4, 0.2));
+    for (Duel duel : List.of(full, mixed)) {
+      duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+      duel.frames(30);
+      explode(duel, 5000, 10_150, 8000);
+    }
+    GamePane a = full.panes().get(0);
+    GamePane b = mixed.panes().get(0);
+    assertTrue(a.rings().size() > 0, "a ring to bend the picture");
+    assertEquals(
+        a.rings().get(0).strength() * 0.8, b.rings().get(0).strength(), 1e-4, "distortion");
+    assertEquals(full.view.shake(0) * 0.6, mixed.view.shake(0), 1e-12, "shake");
+    assertEquals(flashStrength(a.scene()) * 0.4, flashStrength(b.scene()), 1e-4, "flashes");
+    long many = dots(a.scene()) - dotsIn(a.scene(), Palette.LIGHT);
+    long fewer = dots(b.scene()) - dotsIn(b.scene(), Palette.LIGHT);
+    assertEquals(many * 0.2, (double) fewer, many * 0.05, "particles");
   }
 
   private static double flashStrength(DrawList scene) {

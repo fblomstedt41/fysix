@@ -221,7 +221,7 @@ Planeter och månar går i fasta banor och kan inte knuffas, men allt annat mås
 <!-- KRAV-TABELL kapitel=04 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R04.01 | Simuleringen ska gå med fast tidssteg, 120 steg per sekund, oberoende av bildfrekvensen, med högst 8 steg per ritad bildruta och utjämnad ritning mellan stegen. | Ska | W1 | Fysix | pågår |
+| FX_R04.01 | Simuleringen ska gå med fast tidssteg, 120 steg per sekund, oberoende av bildfrekvensen, med högst 8 steg per ritad bildruta och utjämnad ritning mellan stegen. | Ska | W1 | Fysix | klar |
 | FX_R04.02 | Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten. | Ska | W1 | Förebild | klar |
 | FX_R04.03 | Simuleringen ska vara deterministisk: samma startläge och samma indata ska ge exakt samma förlopp i samma programversion på macOS, Windows och Linux. Den får inte läsa datorns klocka eller använda slump utan angivet frö. | Ska | W1 | Förebild | pågår |
 | FX_R04.04 | Positioner ska lagras med dubbel precision, och världen ska kunna vara minst 100 000 e bred. | Ska | W1 | FS-2007 | klar |
@@ -429,7 +429,7 @@ När skeppet blir litet på skärmen blir dess riktning svår att se, och den ä
 | FX_R08.07 | Varje bana ska ange minsta och största zoom. Kan en kropp inte rymmas inom minsta zoom ska kameran visa så mycket som går och radarn resten. | Ska | W5 | Förslag | klar |
 | FX_R08.08 | Zoomen ska ändras utan översläng: en utzoomning ska vara klar inom 0,5 s och en inzoomning inom 2 s. | Ska | W2 | Förslag | klar |
 | FX_R08.09 | Gränserna för när ett föremål börjar och slutar räknas ska skilja minst 20 %, så att kameran inte pendlar. Ett test ska visa att zoomen inte byter riktning mer än en gång när skeppet ligger still på en gräns. | Ska | W2 | Fysix | klar |
-| FX_R08.10 | När det egna skeppet är mindre än 12 bildpunkter på skärmen ska en ring med riktningspil ritas runt det. Skeppet ska aldrig ritas mindre än 6 bildpunkter. | Ska | W2 | Förebild | pågår |
+| FX_R08.10 | När det egna skeppet är mindre än 12 bildpunkter på skärmen ska en ring med riktningspil ritas runt det. Skeppet ska aldrig ritas mindre än 6 bildpunkter. | Ska | W2 | Förebild | klar |
 | FX_R08.11 | Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan. | Ska | W3 | Fysix | klar |
 | FX_R08.12 | Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början. | Ska | W3 | FS-2007 | klar |
 | FX_R08.13 | Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den. | Bör | W7 | Förslag | planerad |

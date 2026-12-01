@@ -69,7 +69,7 @@ Earlier waves: FX_R04.01 (the duel drawn ahead when moving along y; review R02�
 
 1. **Lab scenes for W4's physics** (flight lab B4): shot momentum, waves by size, the bomb's thrower, the jet, loose collisions, determinism with weapons, asteroids. The unit tests cover these; the lab does not yet show them.
 2. **The bot stops fighting when it touches another ship** (telemetry B1; also W3). It decides the playtest's verdict on the bot.
-3. **Tests still due** from the requirements review: R02–R04, W01b, C1/C2/C10, the step time with eight waves, an image with eight bending rings, the window's two untested lines.
+3. **Tests still due** from the requirements review: the step time with eight waves, an image with eight bending rings, the window's two untested lines (C8, E01b). *Added during W5, 2026-12-01:* R02–R04, W01b and C1/C2/C10 now each fail a test (`test(client): the duel drawn ahead along y and each effect on its own`); FX_R04.01 and FX_R08.10 are done again. FX_R14.16 still waits for the human check with every effect at 0 %.
 4. **No shipped level has asteroids.** The playtest cannot try them; W5's levels will.
 5. **Notes kept for later waves:** wave damage ignores the self-hit and friendly-fire rules (flight lab N4); an event's index for a loose object may point at another after the step (architecture N1); `GameView` is large (N9).
 
