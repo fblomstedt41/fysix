@@ -2344,7 +2344,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R18.17
     text: "Simuleringens steg ska inte skapa nya objekt i minnet per föremål och steg, där mätning visar att det spelar roll."
     prio: Bör

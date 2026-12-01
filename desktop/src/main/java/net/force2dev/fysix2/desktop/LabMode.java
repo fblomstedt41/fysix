@@ -75,13 +75,32 @@ final class LabMode {
       return true;
     }
     lab.frame(Gdx.graphics.getDeltaTime());
-    drawTimer.begin();
-    painter.show(lab.scene(width, height));
-    pipeline.render(new FrameContext(width, height, lab.rings(width, height)));
-    pipeline.present(width, height, this::drawInterface);
-    drawTimer.end();
-    lab.measured(Gdx.graphics.getFramesPerSecond(), drawTimer.meanMillis());
+    drawTimed(
+        lab,
+        drawTimer,
+        Gdx.graphics.getFramesPerSecond(),
+        () -> {
+          painter.show(lab.scene(width, height));
+          pipeline.render(new FrameContext(width, height, lab.rings(width, height)));
+          pipeline.present(width, height, this::drawInterface);
+        });
     return true;
+  }
+
+  /**
+   * Draws a frame and tells the lab how long drawing takes, so that it shows and logs it with the
+   * frame rate (FX_R18.16).
+   *
+   * @param lab the lab
+   * @param timer measures the drawing
+   * @param framesPerSecond the frame rate the window reports
+   * @param draw draws the frame
+   */
+  static void drawTimed(LabSession lab, FrameTimer timer, double framesPerSecond, Runnable draw) {
+    timer.begin();
+    draw.run();
+    timer.end();
+    lab.measured(framesPerSecond, timer.meanMillis());
   }
 
   private void drawInterface(int targetWidth, int targetHeight) {
