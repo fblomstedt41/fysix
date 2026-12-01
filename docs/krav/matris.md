@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 28 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
-| W4 | 30 | 18 | 24 | 0 |
+| W4 | 30 | 19 | 25 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
@@ -213,7 +213,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R14.13 | Ska | klar | `AudioTest.aLargerExplosionIsHeardDeeperAndFartherAway`, `GameViewTest.aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore`, `ExplosionTest.theHeavierTheWreckTheMoreShrapnelUpToTheMost` | – |
 | FX_R14.14 | Bör | planerad | – | – |
 | FX_R14.16 | Ska | klar | `GameSessionTest.eachEffectHasItsOwnRowAndTurningOneDownLeavesTheOthers`, `GameViewTest.eachEffectAtHalfIsDrawnAtHalf`, `GameViewTest.withEveryEffectAtNothingTheGameIsDrawnWhole`, `GameViewTest.withTheEffectsAtNothingNoRingBendsThePicture`, `FormatsTest.aVersionOneSettingsFileGivesEachEffectTheShareItHadAndEachIsCheckedOnItsOwn` | – |
-| FX_R14.17 | Ska | planerad | – | – |
+| FX_R14.17 | Ska | klar | `GameViewTest.shipsAndShotsAreDrawnAfterEveryParticleFlashAndPuffOfSmoke` | – |
 | FX_R18.17 | Bör | planerad | – | – |
 | FX_R19.02 | Ska | klar | `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 

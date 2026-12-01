@@ -1943,7 +1943,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R14.18
     text: "Kort tidsfördröjning vid mycket stora explosioner i enspelarläge."
     prio: Kan

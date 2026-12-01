@@ -1346,6 +1346,44 @@ class GameViewTest {
     assertEquals(List.of(), arrows(cave.panes().get(0)));
   }
 
+  @Test
+  @Krav("FX_R14.17")
+  void shipsAndShotsAreDrawnAfterEveryParticleFlashAndPuffOfSmoke() {
+    Duel duel = new Duel(stillSpace(), "modern", 2, split(false));
+    duel.controls.set(0, new PlayerInput(0f, 1f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    duel.frames(40);
+    // An explosion over the first ship's way: a flash, sparks and smoke on top of it.
+    explode(duel, duel.sim.view().ship(0).x(), duel.sim.view().ship(0).y() + 150, 8000);
+    duel.frames(1);
+    List<DrawList.Shape> shapes = duel.panes().get(0).scene().shapes();
+    int lastEffect = -1;
+    int firstShipOrShot = Integer.MAX_VALUE;
+    int effects = 0;
+    for (int i = 0; i < shapes.size(); i++) {
+      DrawList.Shape shape = shapes.get(i);
+      boolean particle =
+          shape instanceof DrawList.Dot
+              && List.of(Palette.FLAME, Palette.EMBER, Palette.SMOKE).contains(shape.colour());
+      boolean flash =
+          shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.LIGHT;
+      boolean shot = shape instanceof DrawList.Dot && shape.colour() == Palette.SHIP;
+      boolean ship =
+          shape instanceof DrawList.Polyline line
+              && line.closed()
+              && (line.colour() == Palette.SHIP || line.colour() == Palette.FLAME);
+      if (particle || flash) {
+        lastEffect = i;
+        effects++;
+      }
+      if (shot || ship) {
+        firstShipOrShot = Math.min(firstShipOrShot, i);
+      }
+    }
+    assertTrue(effects > 100, "exhaust, sparks, smoke and a flash: " + effects);
+    assertTrue(firstShipOrShot < shapes.size(), "a ship or a shot");
+    assertTrue(lastEffect < firstShipOrShot, lastEffect + " is after " + firstShipOrShot);
+  }
+
   /** Nine waves set off one step after another, each 100 e further right, in a duel. */
   private static Duel nineWaves(SettingsDef settings) {
     Duel duel = new Duel(stillSpace(), "modern", 2, settings);
