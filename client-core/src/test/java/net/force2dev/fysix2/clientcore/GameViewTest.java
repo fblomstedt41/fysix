@@ -201,7 +201,7 @@ class GameViewTest {
   }
 
   @Test
-  @Krav("FX_R08.11")
+  @Krav({"FX_R08.11", "FX_R09.14"})
   void aKeyZoomsAllTheWayOutKeysZoomByHandAndTheAutomaticZoomCanBeOff() {
     Duel twins = new Duel("tvillingarna", "modern", 2);
     twins.frames(30);
@@ -477,5 +477,66 @@ class GameViewTest {
     assertTrue(status.destroyed() && status.lives() == 2, status.toString());
     all = String.join("\n", duel.panes().get(0).hud().get(0).lines());
     assertTrue(all.contains("Liv 2"), all);
+  }
+
+  /** The span of the first player's ship as drawn in its own pane, in pixels. */
+  private static double shipSpan(DrawList scene) {
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape.colour() == Palette.SHIP
+          && shape instanceof DrawList.Polyline line
+          && line.closed()) {
+        double minX = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE;
+        double minY = Double.MAX_VALUE;
+        double maxY = -Double.MAX_VALUE;
+        for (int i = 0; i < line.size(); i++) {
+          minX = Math.min(minX, line.x(i));
+          maxX = Math.max(maxX, line.x(i));
+          minY = Math.min(minY, line.y(i));
+          maxY = Math.max(maxY, line.y(i));
+        }
+        return Math.hypot(maxX - minX, maxY - minY);
+      }
+    }
+    throw new AssertionError("no ship in " + scene.shapes().size() + " shapes");
+  }
+
+  @Test
+  @Krav("FX_R08.11")
+  void zoomingByHandChangesThePictureInAPlayersOwnPane() {
+    SettingsDef s = InputMapperTest.shipped();
+    SettingsDef split =
+        new SettingsDef(
+            s.formatVersion(),
+            s.players(),
+            s.volumeAll(),
+            s.volumeEffects(),
+            s.volumeMusic(),
+            s.volumeInterface(),
+            s.fullscreen(),
+            s.vsync(),
+            s.effects(),
+            s.predictedPath(),
+            s.autoZoom(),
+            s.zoom(),
+            true,
+            s.language(),
+            s.textScale());
+    Duel twins = new Duel("tvillingarna", "modern", 2, split);
+    twins.input.keyDown("L");
+    twins.frames(36);
+    double factor = twins.view.factor(0);
+    double half = twins.view.half(0);
+    double span = shipSpan(twins.panes().get(0).scene());
+    twins.frames(36);
+    twins.input.keyUp("L");
+    // The picture's scale is the zoom over the view the automatic zoom asks for.
+    double expected = span * (twins.view.factor(0) / factor) * (half / twins.view.half(0));
+    assertTrue(twins.view.factor(0) > factor * 1.5, "zoomed in further: " + twins.view.factor(0));
+    assertEquals(expected, shipSpan(twins.panes().get(0).scene()), expected * 0.02);
+    // Held, the full-zoom key shows the largest view, however far the player has zoomed in.
+    twins.input.keyDown("M");
+    twins.frames(1);
+    assertEquals(2400.0, twins.view.half(0) / twins.view.factor(0), 1e-9, "all the way out");
   }
 }

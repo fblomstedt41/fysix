@@ -196,8 +196,12 @@ public final class GameView {
           autoZoom
               ? zooms.get(slot).update(view, state, tuning, aspect, seconds, firing ? 0.5 : 1.0)
               : fixedHalf();
+      // Held, the full-zoom key shows the largest view whatever the player's own zoom, so the view
+      // asked for is scaled up by it (FX_R08.11).
       half[slot] =
-          person && input.isHeld(player, Action.ZOOM_FULL) ? tuning.cameraMaxView() : wanted;
+          person && input.isHeld(player, Action.ZOOM_FULL)
+              ? tuning.cameraMaxView() * factor[slot]
+              : wanted;
     }
     particles.update(view, seconds, tuning);
     blasts.age(seconds, tuning.blastFrontSpeed());

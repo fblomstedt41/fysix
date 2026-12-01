@@ -463,4 +463,122 @@ class GameSessionTest {
     assertEquals(
         ".", game.session.input().keyFor(0, net.force2dev.fysix2.clientcore.api.Action.FIRE));
   }
+
+  @Test
+  @Krav({"FX_R02.07", "FX_R02.05"})
+  void eachPlayersControlsMenuShowsAndChangesThatPlayersOwnKeys() {
+    Game game = new Game();
+    game.select("Inställningar");
+    game.press("Enter");
+    game.select("Styrning, spelare 2");
+    game.press("Enter");
+    assertEquals("Styrning, spelare 2", game.menu().title());
+    String fire = InputMapperTest.shipped().players().get(1).keys().get("FIRE");
+    assertFalse(fire.equals("."), "player 2 fires with another key than player 1");
+    assertEquals(fire, game.value("Skjut"), "player 2's own key, not player 1's");
+    game.select("Skjut");
+    game.press("Enter");
+    game.press("Space");
+    assertEquals("Space", game.value("Skjut"));
+    var input = game.session.input();
+    assertEquals("Space", input.keyFor(1, net.force2dev.fysix2.clientcore.api.Action.FIRE));
+    assertEquals(".", input.keyFor(0, net.force2dev.fysix2.clientcore.api.Action.FIRE));
+  }
+
+  @Test
+  @Krav("FX_R16.05")
+  void escapeGoesBackFromEveryMenuAndTheProgramEndsFromTheMainMenu() {
+    Game game = new Game();
+    game.press("Enter");
+    assertEquals("Duell", game.menu().title());
+    game.press("Escape");
+    assertEquals("Fysix 2", game.menu().title(), "from the setup");
+    game.select("Inställningar");
+    game.press("Enter");
+    game.press("Escape");
+    assertEquals("Fysix 2", game.menu().title(), "from the settings");
+    assertFalse(game.session.quitRequested());
+    game.select("Avsluta");
+    game.press("Enter");
+    assertTrue(game.session.quitRequested());
+  }
+
+  @Test
+  @Krav({"FX_R08.11", "FX_R08.12"})
+  void theAutomaticZoomAndASplitScreenFromTheStartAreChosenInTheSettings() {
+    Game game = new Game();
+    game.select("Inställningar");
+    game.press("Enter");
+    assertEquals("på", game.value("Automatisk zoom"));
+    game.select("Automatisk zoom");
+    game.press("Right");
+    assertEquals("av", game.value("Automatisk zoom"));
+    assertEquals("av", game.value("Delad skärm från början"));
+    game.select("Delad skärm från början");
+    game.press("Right");
+    assertEquals("på", game.value("Delad skärm från början"));
+    game.press("Escape");
+    assertFalse(game.saved.get(0).autoZoom());
+    assertTrue(game.saved.get(0).splitScreen());
+    // And they have effect: two ships far apart or not, the duel starts in two panes.
+    game.press("Enter");
+    game.select("Starta");
+    game.press("Enter");
+    game.session.frame(FRAME);
+    assertEquals(2, game.session.panes(1280, 720).size());
+  }
+
+  @Test
+  @Krav("FX_R09.04")
+  void livesAndBotsFollowTheirPlayerWhenASeatBeforeThemIsEmpty() {
+    Game game = new Game();
+    game.press("Enter");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    game.press("Right");
+    assertEquals("ingen", game.value("Spelare 2"));
+    game.selectNth("Spelare 3", 1);
+    game.press("Left");
+    assertEquals("bot", game.value("Spelare 3"));
+    game.selectNth("   liv", 3);
+    game.press("Right");
+    game.press("Right");
+    assertEquals("5", game.menu().rows().get(game.menu().selected()).value());
+    game.select("Starta");
+    game.press("Enter");
+    game.session.frame(FRAME);
+    assertEquals(3, game.session.view().status(0).lives());
+    assertEquals(5, game.session.view().status(1).lives(), "player 3's lives in the second slot");
+    String hud = game.session.panes(1280, 720).toString();
+    assertTrue(hud.contains("Spelare 3 (bot)"), hud);
+  }
+
+  @Test
+  @Krav("FX_R09.10")
+  void aRuleSetsLivesAreEveryPlayersLivesInTheSetupAndInTheMatch() throws IOException {
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+    for (String[] set : new String[][] {{"modern", "4"}, {"klassisk", "5"}}) {
+      String path = "data/rules/" + set[0] + ".json";
+      String text = Files.readString(assets.resolve(path));
+      assertTrue(text.contains("\"lives\" : 3"), path);
+      files.put(
+          path,
+          text.replace("\"lives\" : 3", "\"lives\" : " + set[1])
+              .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+    Game game = new Game(files, InputMapperTest.shipped(), System.getLogger("t"));
+    game.press("Enter");
+    assertEquals("4", game.value("   liv"), "the standard rule set's lives from the start");
+    game.select("Regler");
+    while (!game.value("Regler").equals("Klassisk")) {
+      game.press("Right");
+    }
+    assertEquals("5", game.value("   liv"));
+    game.select("Starta");
+    game.press("Enter");
+    game.session.frame(FRAME);
+    assertEquals(5, game.session.view().status(0).lives());
+    assertEquals(5, game.session.view().status(1).lives());
+  }
 }

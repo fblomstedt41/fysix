@@ -26,9 +26,9 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W3 | Skeppsklasser, vapen, regeluppsättningar (Modern, Klassisk), banformat 3 och inställningar som datafiler. Att spelet använder varje värde i vapnets och skeppsklassens filer är inte visat | Testerna i `format` |
 | W3 | Kanon, skott i gravitationen, sköld, skrov, energi, skada av skott, väggar och krockar, dödliga väggar, återuppståndelse med skydd, liv, duellens slut, efterbrännare, broms | Testerna i `sim` |
 | W3 | Krockar mellan skepp: ett skepp som trycker ett annat flyttar båda, skepp i rad eller i en hög mot en vägg sjunker inte in i varandra, och inget skjuts genom en vägg | Testerna i `sim` (`DamageTest`) |
-| W3 | Paus, spelhastighet, statistik per spelare (bränsle och toppfart bara delvis prövade), serier | Testerna i `session` |
+| W3 | Paus, spelhastighet, statistik per spelare, serier | Testerna i `session` |
 | W3 | En enkel bot som undviker kroppar och skjuter (att den håller avstånd till väggar visar inget test); tre duellbanor; 1 000 botmatcher där inget tal blir ogiltigt, inget skepp hamnar i en vägg och varje match slutar senast vid sin tidsgräns | Testerna i `ai`; `./gradlew soak` skriver `build/soak/rapport.md` |
-| W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval (genom menyn prövat för spelare 1), tangenttestare, delad och gemensam kamera, HUD, ljudstyrning | Testerna i `client-core`, genom en skriptad körning från start till avslut |
+| W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval per spelare, tangenttestare, delad och gemensam kamera, HUD, ljudstyrning | Testerna i `client-core`, genom en skriptad körning från start till avslut |
 | W3 | Spelets skärmar ritade: meny, uppställning, delad duell, paus, duell i en ruta | Bildtesterna i `client-gdx`, mot referenser godkända av `bildgranskare` |
 | W3 | En duell mellan två botar i det riktiga fönstret med ljud i en minut, utan loggade fel | `./gradlew :desktop:smoke` skriver `build/smoke/rapport.md` |
 

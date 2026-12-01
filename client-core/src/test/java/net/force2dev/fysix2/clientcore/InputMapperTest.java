@@ -19,6 +19,7 @@ import net.force2dev.fysix2.clientcore.api.MenuKey;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -175,5 +176,37 @@ class InputMapperTest {
     assertEquals(List.of("W", "A", "L-Shift", "Up", "Right", "."), mapper.heldKeys());
     mapper.keyUp("A");
     assertEquals(List.of("W", "L-Shift", "Up", "Right", "."), mapper.heldKeys());
+  }
+
+  @Test
+  @Krav("FX_R02.14")
+  void aGamepadsBackButtonHeldDownPausesOnce() {
+    InputMapper mapper = new InputMapper(shipped());
+    GamepadState back = new GamepadState(0f, 0f, 0f, false, false, false, false, true);
+    // The gamepad is read every frame; a button held for many frames is one press.
+    mapper.gamepad(1, back);
+    assertTrue(mapper.takeMenuPress(MenuKey.BACK));
+    for (int frame = 0; frame < 10; frame++) {
+      mapper.gamepad(1, back);
+      assertFalse(mapper.takeMenuPress(MenuKey.BACK), "frame " + frame);
+    }
+    mapper.gamepad(1, GamepadState.IDLE);
+    mapper.gamepad(1, back);
+    assertTrue(mapper.takeMenuPress(MenuKey.BACK), "a new press after the button went up");
+  }
+
+  @Test
+  @Krav("FX_R02.15")
+  void inADuelTheTurnAgainstTravelKeyAimsTheNoseStraightBackAlongTheMotion() {
+    GameViewTest.Duel duel = new GameViewTest.Duel("tvillingarna", "modern", 2);
+    duel.controls.set(1, new PlayerInput(0.4f, 1f, 0, Float.NaN));
+    duel.frames(60);
+    ShipState ship = duel.sim.view().ship(1);
+    assertTrue(ship.speed() > 50, "moving: " + ship.speed());
+    InputMapper mapper = new InputMapper(shipped());
+    mapper.keyDown(shipped().players().get(1).keys().get("RETRO"));
+    PlayerInput input = mapper.source(1, 1).inputFor(duel.sim.tick(), duel.sim.view());
+    assertEquals(
+        Math.atan2(-ship.velocityY(), -ship.velocityX()), input.aimAngle(), 1e-6, "straight back");
   }
 }

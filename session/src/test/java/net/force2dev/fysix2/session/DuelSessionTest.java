@@ -326,4 +326,40 @@ class DuelSessionTest {
     assertTrue(landedSteps > 120 * 4, "it sat landed: " + landedSteps + " steps");
     assertEquals((120 * 7 - landedSteps) / 120.0, stats.players().get(0).flightSeconds(), 1e-9);
   }
+
+  @Test
+  @Krav("FX_R13.01")
+  void topSpeedIsTheSpeedInAnyDirectionAndFuelUsedSurvivesTheFullTankOfANewShip() {
+    Hand flier = new Hand();
+    Match match = new Match(duel(Ability.AFTERBURNER), List.of(flier, new Hand()));
+    MatchStats stats = new MatchStats(match.view());
+    match.addEventListener(stats);
+    match.addInputListener(stats);
+    // Aimed at the wall's face a little above its middle, so the motion is not along an axis.
+    float aim = (float) (Math.PI - Math.atan2(500, 4900));
+    flier.now = new PlayerInput(0f, 0f, 0, aim);
+    for (int t = 0; t < 120; t++) {
+      match.step(e -> {});
+    }
+    flier.now = new PlayerInput(0f, 1f, PlayerInput.BUTTON_ABILITY, aim);
+    double fastest = 0;
+    while (stats.players().get(0).losses() == 0 && match.tick() < 120 * 120) {
+      match.step(e -> {});
+      if (!match.view().status(0).destroyed()) {
+        fastest = Math.max(fastest, match.view().ship(0).speed());
+      }
+    }
+    PlayerStats a = stats.players().get(0);
+    assertEquals(1, a.losses(), "it hit the wall");
+    assertEquals(fastest, a.topSpeed(), 1e-9, "the speed, not one of its parts");
+    assertEquals(10.0, a.fuelUsed(), 1e-9, "one burst of the afterburner");
+    // The ship comes back with a full tank; that is no fuel given back.
+    flier.now = PlayerInput.NONE;
+    while (match.view().status(0).destroyed() && match.tick() < 120 * 240) {
+      match.step(e -> {});
+    }
+    match.step(e -> {});
+    assertEquals(100.0, match.view().status(0).fuel(), 1e-9, "a new ship, a full tank");
+    assertEquals(10.0, stats.players().get(0).fuelUsed(), 1e-9, "still one burst");
+  }
 }

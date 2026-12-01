@@ -82,7 +82,7 @@ class AbilityTest {
   }
 
   @Test
-  @Krav("FX_R06.04.09")
+  @Krav({"FX_R06.04.09", "FX_R09.10"})
   void withoutFuelTheAfterburnerDoesNotLightAndWithoutTheFuelRuleItTakesNone() {
     Simulation sim = ship(Ability.AFTERBURNER, TestWorlds.modern());
     // Ten bursts empty the tank of 100.
