@@ -5,7 +5,7 @@
   "priority": 9,
   "wave": "saw",
   "frequency": 140,
-  "frequencyEnd": 60,
+  "frequencyEnd": 95,
   "noise": 0.85,
   "attack": 0.01,
   "decay": 0.3,

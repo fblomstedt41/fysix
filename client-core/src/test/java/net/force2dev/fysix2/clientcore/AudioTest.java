@@ -455,6 +455,89 @@ class AudioTest {
     audio.ui(Sound.MENU_MOVE);
     audio.ui(Sound.MENU_MOVE);
     assertEquals(1, log.lines.size(), log.lines.toString());
+    assertTrue(log.lines.get(0).startsWith("ERROR"), "as an error: " + log.lines.get(0));
     assertTrue(log.lines.get(0).contains("menu-move"), log.lines.get(0));
+  }
+
+  @Test
+  @Krav("FX_R15.01")
+  void theEngineIsTheDeepestSoundAtEveryThrottleWithTheAfterburnerToo() {
+    Recorder port = new Recorder();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    duel.controls.set(0, new PlayerInput(0f, 1f, PlayerInput.BUTTON_ABILITY, Float.NaN));
+    float highest = 0;
+    boolean lit = false;
+    for (int f = 0; f < 30; f++) {
+      duel.frames(1);
+      lit |= duel.sim.view().status(0).afterburner();
+      audio.update(duel.sim.view(), List.of(), duel.view.listeners(duel.sim.view()), 1.0 / 60);
+      for (Recorder.Call call : port.calls) {
+        if (call.sound() == Sound.ENGINE) {
+          highest = Math.max(highest, call.pitch());
+        }
+      }
+    }
+    assertTrue(lit, "the afterburner was lit");
+    Map<Sound, SoundDef> sounds = sounds();
+    SoundDef engine = sounds.get(Sound.ENGINE);
+    double top = Math.max(engine.frequency(), engine.frequencyEnd()) * highest;
+    for (Sound sound : Sound.values()) {
+      SoundDef def = sounds.get(sound);
+      if (sound != Sound.ENGINE) {
+        assertTrue(
+            Math.min(def.frequency(), def.frequencyEnd()) > top,
+            sound.id() + " is not above the engine at full throttle, " + top + " Hz");
+      }
+    }
+  }
+
+  @Test
+  @Krav("FX_R15.03")
+  void aSoundAtAnEventIsPlayedToTheSideItHappenedOnAndQuieterFarAway() {
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    float[] right = shotAt(duel, 500);
+    float[] left = shotAt(duel, -500);
+    float[] far = shotAt(duel, 2000);
+    assertTrue(right[1] > 0.4, "to the right: " + right[1]);
+    assertTrue(left[1] < -0.4, "to the left: " + left[1]);
+    assertTrue(far[0] < right[0] * 0.9, "quieter far away: " + far[0] + " against " + right[0]);
+  }
+
+  /** The volume and pan a shot fired at a distance to the side of the camera is played with. */
+  private static float[] shotAt(GameViewTest.Duel duel, double x) {
+    Recorder port = new Recorder();
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    audio.update(duel.sim.view(), List.of(new SimEvent.Fired(1, 0, "cannon", x, 0)), HERE, 0.001);
+    Recorder.Call shot =
+        port.calls.stream().filter(c -> c.sound() == Sound.SHOT).findFirst().orElseThrow();
+    return new float[] {shot.volume(), shot.pan()};
+  }
+
+  @Test
+  @Krav("FX_R15.08")
+  void whenEveryVoiceIsTakenTheLeastImportantSoundGivesWayNotAMoreImportantOne() {
+    Recorder port = new Recorder();
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
+    AudioDirector audio = new AudioDirector(port, sounds(), volumes(1, 1), System.getLogger("t"));
+    // Two explosions and thirty shots take every voice.
+    List<SimEvent> events = new ArrayList<>();
+    events.add(new SimEvent.Destroyed(1, 1, 0, SimEvent.DamageCause.SHOT, 0, 0));
+    events.add(new SimEvent.Destroyed(1, 0, 1, SimEvent.DamageCause.SHOT, 0, 0));
+    for (int i = 0; i < 30; i++) {
+      events.add(new SimEvent.Fired(1, 0, "cannon", 0, 0));
+    }
+    audio.update(duel.sim.view(), events, HERE, 0.001);
+    assertEquals(32, audio.playing());
+    // A third explosion: a shot gives way, never one of the explosions.
+    audio.update(
+        duel.sim.view(),
+        List.of(new SimEvent.Destroyed(2, 1, 0, SimEvent.DamageCause.SHOT, 0, 0)),
+        HERE,
+        0.001);
+    List<Sound> stopped =
+        port.calls.stream().filter(c -> c.what().equals("stop")).map(Recorder.Call::sound).toList();
+    assertEquals(List.of(Sound.SHOT), stopped);
+    assertEquals(3, port.played().stream().filter(s -> s == Sound.EXPLOSION).count());
   }
 }

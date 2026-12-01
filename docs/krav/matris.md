@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 7 | 3 | 0 |
 | W1 | 56 | 24 | 47 | 1 |
 | W2 | 18 | 9 | 18 | 0 |
-| W3 | 59 | 32 | 57 | 0 |
+| W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -165,13 +165,13 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R13.01 | Ska | klar | `DuelSessionTest.everyShotHitAndKillIsBookedOnThePlayerWhoMadeIt`, `DuelSessionTest.slingshotBonusesAreCounted`, `DuelSessionTest.whenTheSecondPlayerShootsItsHitsAndKillAreItsOwnAndFlightTimeLeavesOutTheTimeDestroyed`, `DuelSessionTest.flightTimeLeavesOutTheTimeLanded`, `DuelSessionTest.topSpeedIsTheSpeedInAnyDirectionAndFuelUsedSurvivesTheFullTankOfANewShip` | – |
 | FX_R13.02 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `GameSessionTest.aPlayerStillFiringWhenTheMatchEndsDoesNotSkipTheResults` | – |
 | FX_R13.03 | Bör | klar | `GameSessionTest.aSeriesGoesOnUntilSomeoneHasTheWinsNeeded`, `DuelSessionTest.aSeriesIsWonByTheFirstToTheWinsNeededAndDrawsCountForNoOne` | – |
-| FX_R15.01 | Ska | pågår | `AudioTest.everyShipHasAnEngineThatFollowsTheThrottleAndIsTheDeepestSound` | – |
+| FX_R15.01 | Ska | klar | `AudioTest.everyShipHasAnEngineThatFollowsTheThrottleAndIsTheDeepestSound`, `AudioTest.theEngineIsTheDeepestSoundAtEveryThrottleWithTheAfterburnerToo` | – |
 | FX_R15.02 | Ska | pågår | `AudioTest.everyEventHasASoundOfItsOwn`, `AudioTest.aHullOrATankRunningLowIsWarnedOfOnce` | – |
-| FX_R15.03 | Ska | pågår | `AudioTest.soundsArePlacedLeftOrRightAndAreQuieterFarFromTheCamera` | – |
+| FX_R15.03 | Ska | klar | `AudioTest.soundsArePlacedLeftOrRightAndAreQuieterFarFromTheCamera`, `AudioTest.aSoundAtAnEventIsPlayedToTheSideItHappenedOnAndQuieterFarAway` | – |
 | FX_R15.07 | Ska | pågår | `AudioTest.effectsAndInterfaceHaveVolumesOfTheirOwn`, `AudioTest.theVolumeOfEverythingScalesEverySound` | – |
-| FX_R15.08 | Ska | pågår | `AudioTest.thirtyTwoSoundsPlayAtOnceAndTheLeastImportantGivesWay` | – |
-| FX_R15.09 | Ska | pågår | `AudioTest.aFailingSoundIsLoggedAndTheGameGoesOn`, `AudioTest.aSoundTheSystemRefusesWithoutThrowingIsLoggedToo` | – |
-| FX_R15.10 | Bör | pågår | `AudioTest.everySoundIsAFileMadeFromItsParameterFile`, `FormatsTest.everyShippedSoundIsAParameterFileAndAWrongValueNamesTheFileAndTheField` | – |
+| FX_R15.08 | Ska | klar | `AudioTest.thirtyTwoSoundsPlayAtOnceAndTheLeastImportantGivesWay`, `AudioTest.whenEveryVoiceIsTakenTheLeastImportantSoundGivesWayNotAMoreImportantOne`, `GdxAudioTest.everySoundIsLoadedOnceFromItsOwnFileNothingWhilePlayingAndAllAreFreedAtTheEnd` | – |
+| FX_R15.09 | Ska | klar | `AudioTest.aFailingSoundIsLoggedAndTheGameGoesOn`, `AudioTest.aSoundTheSystemRefusesWithoutThrowingIsLoggedToo` | – |
+| FX_R15.10 | Bör | klar | `AudioTest.everySoundIsAFileMadeFromItsParameterFile`, `GdxAudioTest.everySoundIsLoadedOnceFromItsOwnFileNothingWhilePlayingAndAllAreFreedAtTheEnd`, `FormatsTest.everyShippedSoundIsAParameterFileAndAWrongValueNamesTheFileAndTheField` | – |
 | FX_R15.11 | Ska | pågår | `AudioTest.everySoundIsAFileMadeFromItsParameterFile` | – |
 | FX_R15.12 | Ska | pågår | `AudioTest.theInventoryListsEveryFileTheGameShipsWith` | – |
 | FX_R16.01 | Ska | klar | `GameViewTest.theHeadsUpDisplayShowsWhatTheShipHasLeftItsSpeedWeaponLivesAndGoal`, `GameViewTest.theDisplayShowsWhatTheShipHasLeftAsItChanges`, `GameViewTest.theDisplayShowsTheFuelBurntAndTheLivesLost`, `GameRenderTest.aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays` | – |
