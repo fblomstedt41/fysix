@@ -1,0 +1,344 @@
+package net.force2dev.fysix2.sim.internal;
+
+import java.util.List;
+import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.SimEvent;
+
+/**
+ * Loose objects running into ships and into each other (FX_R01.03, FX_R05.13): they bounce apart by
+ * momentum and mass, as ships do with each other (FX_R04.20), and a ship or an asteroid is hurt by
+ * the kinetic energy of the impact above the same threshold as between ships (FX_R05.12). Ships
+ * with each other are {@link ShipCollisions}.
+ *
+ * <p>The ships and the loose objects share one numbering here: a ship by its slot, a loose object
+ * by the number of ships plus its index.
+ */
+final class LooseCollisions {
+
+  private static final double DT = SimConstants.TICK_SECONDS;
+
+  /** Rounds of pushing apart what still overlaps after the impacts. */
+  private static final int SEPARATION_PASSES = 4;
+
+  private final Ships ships;
+  private final FreeBodies free;
+  private final Walls walls;
+  private final Bodies bodies;
+  private final Combat combat;
+  private final Tuning tuning;
+  private final int[] nearby;
+
+  /** Where each loose object was before it moved in the step. */
+  private final double[] startX = new double[SimConstants.MAX_FREE_BODIES];
+
+  private final double[] startY = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** The damage each loose object takes in the step, given once all impacts are known. */
+  private final double[] objectDamage = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** The slot of the ship that hurt each loose object most recently in the step, or -1. */
+  private final int[] objectDamageBy = new int[SimConstants.MAX_FREE_BODIES];
+
+  LooseCollisions(
+      Ships ships, FreeBodies free, Walls walls, Bodies bodies, Combat combat, Tuning tuning) {
+    this.ships = ships;
+    this.free = free;
+    this.walls = walls;
+    this.bodies = bodies;
+    this.combat = combat;
+    this.tuning = tuning;
+    this.nearby = new int[walls.edgeCount];
+  }
+
+  /** Notes where the loose objects are before they move. */
+  void rememberStart() {
+    for (int f = 0; f < free.count; f++) {
+      startX[f] = free.x[f];
+      startY[f] = free.y[f];
+    }
+  }
+
+  /**
+   * Resolves the first contact of every pair of a ship and a loose object, and of two loose
+   * objects, whose paths in the step brought them together; then pushes apart what still overlaps,
+   * the light one farther; then hurts the asteroids, which may explode.
+   */
+  void resolve(long now, List<SimEvent> out) {
+    if (free.count == 0) {
+      return;
+    }
+    int n = ships.count + free.count;
+    for (int f = 0; f < free.count; f++) {
+      objectDamage[f] = 0;
+      objectDamageBy[f] = -1;
+    }
+    for (int a = 0; a < n; a++) {
+      for (int b = StrictMath.max(a + 1, ships.count); b < n; b++) {
+        if (present(a) && present(b)) {
+          collide(a, b, now, out);
+        }
+      }
+    }
+    for (int pass = 0; pass < SEPARATION_PASSES; pass++) {
+      boolean moved = false;
+      for (int a = 0; a < n; a++) {
+        for (int b = StrictMath.max(a + 1, ships.count); b < n; b++) {
+          if (present(a) && present(b)) {
+            moved |= separate(a, b);
+          }
+        }
+      }
+      if (!moved) {
+        break;
+      }
+    }
+    // From the last index down, so that an asteroid that explodes and is replaced by the last one
+    // has its place taken by one already dealt with.
+    for (int f = free.count - 1; f >= 0; f--) {
+      if (objectDamage[f] > 0) {
+        combat.hurtObject(f, objectDamageBy[f], objectDamage[f], now, out);
+      }
+    }
+  }
+
+  private boolean present(int k) {
+    return k >= ships.count || !ships.destroyed[k];
+  }
+
+  private boolean ship(int k) {
+    return k < ships.count;
+  }
+
+  private double x(int k) {
+    return ship(k) ? ships.x[k] : free.x[k - ships.count];
+  }
+
+  private double y(int k) {
+    return ship(k) ? ships.y[k] : free.y[k - ships.count];
+  }
+
+  private double vx(int k) {
+    return ship(k) ? ships.vx[k] : free.vx[k - ships.count];
+  }
+
+  private double vy(int k) {
+    return ship(k) ? ships.vy[k] : free.vy[k - ships.count];
+  }
+
+  private double x0(int k) {
+    return ship(k) ? combat.startX[k] : startX[k - ships.count];
+  }
+
+  private double y0(int k) {
+    return ship(k) ? combat.startY[k] : startY[k - ships.count];
+  }
+
+  private double radius(int k) {
+    return ship(k) ? ships.radius(k, tuning) : free.defs[k - ships.count].radius();
+  }
+
+  private double mass(int k) {
+    return ship(k) ? ships.mass(k, tuning) : free.defs[k - ships.count].mass();
+  }
+
+  private void velocity(int k, double vx, double vy) {
+    if (ship(k)) {
+      ships.vx[k] = vx;
+      ships.vy[k] = vy;
+      ships.landedOn[k] = Ships.NOT_LANDED;
+    } else {
+      free.vx[k - ships.count] = vx;
+      free.vy[k - ships.count] = vy;
+    }
+  }
+
+  private void moveTo(int k, double x, double y) {
+    if (ship(k)) {
+      ships.x[k] = x;
+      ships.y[k] = y;
+      ships.landedOn[k] = Ships.NOT_LANDED;
+    } else {
+      free.x[k - ships.count] = x;
+      free.y[k - ships.count] = y;
+    }
+  }
+
+  private void collide(int a, int b, long now, List<SimEvent> out) {
+    double ax0 = x0(a);
+    double ay0 = y0(a);
+    double bx0 = x0(b);
+    double by0 = y0(b);
+    double adx = x(a) - ax0;
+    double ady = y(a) - ay0;
+    double bdx = x(b) - bx0;
+    double bdy = y(b) - by0;
+    double ra = radius(a);
+    double rb = radius(b);
+    double t = Geometry.pathReachesCircle(ax0 - bx0, ay0 - by0, adx - bdx, ady - bdy, ra + rb);
+    if (t > 1) {
+      return;
+    }
+    double ax = ax0 + adx * t;
+    double ay = ay0 + ady * t;
+    double bx = bx0 + bdx * t;
+    double by = by0 + bdy * t;
+    double nx = ax - bx;
+    double ny = ay - by;
+    double distance = StrictMath.sqrt(nx * nx + ny * ny);
+    if (distance == 0) {
+      nx = 1;
+      ny = 0;
+    } else {
+      nx /= distance;
+      ny /= distance;
+    }
+    double closing = (vx(a) - vx(b)) * nx + (vy(a) - vy(b)) * ny;
+    if (closing >= 0) {
+      return;
+    }
+    double ma = mass(a);
+    double mb = mass(b);
+    double impulse = -(1 + tuning.shipRestitution) * closing / (1 / ma + 1 / mb);
+    velocity(a, vx(a) + impulse / ma * nx, vy(a) + impulse / ma * ny);
+    velocity(b, vx(b) - impulse / mb * nx, vy(b) - impulse / mb * ny);
+    if (t > 0) {
+      // They met during the step: from where they touched, each finishes the step with its new
+      // velocity, unless that would take it into or through a wall, or into a body.
+      double rest = (1 - t) * DT;
+      place(a, ax + vx(a) * rest, ay + vy(a) * rest, ax, ay, ra);
+      place(b, bx + vx(b) * rest, by + vy(b) * rest, bx, by, rb);
+    }
+    double cx = (ax * rb + bx * ra) / (ra + rb);
+    double cy = (ay * rb + by * ra) / (ra + rb);
+    double impact = -closing;
+    String other = free.defs[b - ships.count].id();
+    out.add(
+        new SimEvent.Collided(
+            now,
+            ship(a) ? SimEvent.Mover.SHIP : SimEvent.Mover.FREE_BODY,
+            ship(a) ? a : a - ships.count,
+            SimEvent.Surface.OBJECT,
+            other,
+            ax,
+            ay,
+            impact));
+    // In thousands, as between ships.
+    double energy = 0.5 * ma * mb / (ma + mb) * impact * impact / 1000;
+    double over = energy - tuning.shipDamageThreshold;
+    if (over > 0) {
+      double damage = over * tuning.shipDamageFactor;
+      hurt(a, b, damage, cx, cy, now, out);
+      hurt(b, a, damage, cx, cy, now, out);
+    }
+  }
+
+  /** Hurts a ship at once, or notes the damage of an asteroid for the end of the pass. */
+  private void hurt(
+      int k, int by, double damage, double x, double y, long now, List<SimEvent> out) {
+    int slot = ship(by) ? by : -1;
+    if (ship(k)) {
+      combat.hurt(k, slot, SimEvent.DamageCause.OBJECT, damage, x, y, now, out);
+    } else {
+      objectDamage[k - ships.count] += damage;
+      if (slot >= 0) {
+        objectDamageBy[k - ships.count] = slot;
+      }
+    }
+  }
+
+  /** Pushes two apart until they no longer overlap, the light one farther. */
+  private boolean separate(int a, int b) {
+    double nx = x(a) - x(b);
+    double ny = y(a) - y(b);
+    double distance = StrictMath.sqrt(nx * nx + ny * ny);
+    double overlap = radius(a) + radius(b) - distance;
+    if (overlap <= Mover.OVERLAP_TOLERANCE) {
+      return false;
+    }
+    if (distance == 0) {
+      nx = 1;
+      ny = 0;
+    } else {
+      nx /= distance;
+      ny /= distance;
+    }
+    double ma = mass(a);
+    double mb = mass(b);
+    double shareA = mb / (ma + mb);
+    boolean movedA = push(a, nx, ny, overlap * shareA);
+    boolean movedB = push(b, -nx, -ny, overlap * (movedA ? 1 - shareA : 1));
+    if (!movedB && movedA && shareA < 1) {
+      push(a, nx, ny, overlap * (1 - shareA));
+    }
+    return movedA || movedB;
+  }
+
+  private boolean push(int k, double nx, double ny, double distance) {
+    double x = x(k) + nx * distance;
+    double y = y(k) + ny * distance;
+    if (!fits(k, x, y, radius(k))) {
+      return false;
+    }
+    moveTo(k, x, y);
+    return true;
+  }
+
+  /** Moves one to a place, or to a second place when the first does not fit. */
+  private void place(int k, double x, double y, double x2, double y2, double radius) {
+    if (fits(k, x, y, radius)) {
+      moveTo(k, x, y);
+    } else if (fits(k, x2, y2, radius)) {
+      moveTo(k, x2, y2);
+    }
+  }
+
+  /**
+   * Tells whether one can be moved straight from where it is to a place: no wall or body there, and
+   * no wall crossed on the way (FX_R04.18). As for ships, a place no deeper into a wall or a body
+   * than where it already is will do.
+   */
+  private boolean fits(int k, double x, double y, double radius) {
+    double clear = radius - 2 * Mover.OVERLAP_TOLERANCE;
+    if (walls.contains(x, y)) {
+      return false;
+    }
+    double px = x(k);
+    double py = y(k);
+    double wall = walls.distanceToNearestEdge(x, y);
+    if (wall < clear && wall < walls.distanceToNearestEdge(px, py) - Mover.OVERLAP_TOLERANCE) {
+      return false;
+    }
+    for (int i = 0; i < bodies.count; i++) {
+      double there = distance(x, y, bodies.nextX[i], bodies.nextY[i]) - bodies.defs[i].radius();
+      if (there < clear) {
+        double now = distance(px, py, bodies.nextX[i], bodies.nextY[i]);
+        if (there < now - bodies.defs[i].radius() - Mover.OVERLAP_TOLERANCE) {
+          return false;
+        }
+      }
+    }
+    int n =
+        walls.query(
+            StrictMath.min(px, x),
+            StrictMath.min(py, y),
+            StrictMath.max(px, x),
+            StrictMath.max(py, y),
+            nearby);
+    for (int i = 0; i < n; i++) {
+      int e = nearby[i];
+      double crossing =
+          Geometry.pathCrossesSegment(
+              px, py, x - px, y - py, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e]);
+      if (crossing <= 1) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static double distance(double ax, double ay, double bx, double by) {
+    double dx = ax - bx;
+    double dy = ay - by;
+    return StrictMath.sqrt(dx * dx + dy * dy);
+  }
+}

@@ -624,7 +624,7 @@ class CannonTest {
   }
 
   @Test
-  @Krav({"FX_R05.03", "FX_R05.04"})
+  @Krav({"FX_R05.03", "FX_R05.04", "FX_R01.03"})
   void aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost() {
     // Two fighters at rest, 300 e apart, in empty space: whatever momentum there is afterwards was
     // made by the shot.

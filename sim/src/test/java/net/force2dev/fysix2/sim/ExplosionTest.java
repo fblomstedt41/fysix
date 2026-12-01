@@ -124,7 +124,7 @@ class ExplosionTest {
   }
 
   @Test
-  @Krav({"FX_R06.07", "FX_R05.09"})
+  @Krav({"FX_R06.07", "FX_R05.09", "FX_R01.03"})
   void theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits() {
     // A fighter of mass 10 explodes: ten pieces of shrapnel, spread all round at 300 e/s.
     Object[] wrecked = wreck(10, 50_000 - 150);

@@ -52,6 +52,7 @@ public final class World implements Simulation {
   private final Shots shots = new Shots();
   private final Combat combat;
   private final ShipCollisions collisions;
+  private final LooseCollisions looseCollisions;
   private final Respawns respawns;
   private final Duel duel;
   private final Abilities abilities;
@@ -122,6 +123,7 @@ public final class World implements Simulation {
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
+    this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.duel = new Duel(ships, rules);
     this.abilities = new Abilities(ships, rules, tuning);
@@ -219,9 +221,11 @@ public final class World implements Simulation {
     }
     collisions.resolve(now, happened);
     jets.push();
+    looseCollisions.rememberStart();
     for (int i = 0; i < free.count; i++) {
       moveFreeBody(i, now);
     }
+    looseCollisions.resolve(now, happened);
     combat.moveShots(now, happened);
     combat.fire(input.players(), now, happened);
     combat.recharge();

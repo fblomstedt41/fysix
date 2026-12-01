@@ -22,7 +22,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R01.04
     text: "Spelet ska kunna spelas av flera spelare vid samma dator."
     prio: Ska

@@ -144,7 +144,7 @@ class DamageTest {
   }
 
   @Test
-  @Krav({"FX_R04.20", "FX_R05.12"})
+  @Krav({"FX_R04.20", "FX_R05.12", "FX_R01.03"})
   void shipsBounceApartByMassAndTheHeavyOneIsMovedLess() {
     ShipDef heavy = TestWorlds.shipClass("heavy", 6, 30, 2200, 300);
     LevelDef level =

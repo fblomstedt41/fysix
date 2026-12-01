@@ -10,7 +10,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W1 | 56 | 31 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
-| W4 | 30 | 19 | 26 | 0 |
+| W4 | 30 | 20 | 27 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
@@ -186,7 +186,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
-| FX_R01.03 | Ska | planerad | – | – |
+| FX_R01.03 | Ska | klar | `CannonTest.aHitPassesTheShotsMomentumOnAndTheGunRecoilsSoNoneIsMadeOrLost`, `DamageTest.shipsBounceApartByMassAndTheHeavyOneIsMovedLess`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits`, `LooseCollisionTest.aStoneThrownAtAShipPushesItByItsMomentumAndHurtsIt`, `LooseCollisionTest.aShipFlyingIntoAStonePushesItAway`, `LooseCollisionTest.twoStonesBounceOffEachOtherByMomentumAndMass`, `LooseCollisionTest.aFastStoneNeverPassesThroughAShip`, `LooseCollisionTest.aStoneNeverCarriesAShipThroughAWall` | – |
 | FX_R05.01 | Ska | planerad | – | – |
 | FX_R05.01.01 | Ska | pågår | `CapTest.levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother`, `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 | FX_R05.01.02 | Ska | pågår | `CapTest.whenLevelBIsFullTheOldestShotEndsSoANewOneCanBeFired`, `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
@@ -197,12 +197,12 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.05 | Ska | klar | `JetTest.whatLiesInTheJetIsPushedBackByTheEngineFallingToNothingAtItsEnd`, `JetTest.aStrongerEngineHasALongerJet`, `JetTest.theJetPushesAnotherShipByItsMass`, `JetTest.theJetPushesAShotAsIfItWeighedAtLeastTheLeastMass` | – |
 | FX_R05.08 | Ska | klar | `SandboxTest.anExplosionsFrontPushesEverythingWithinReachStraightAwayByItsMass`, `WaveTest.theFrontPushesEachObjectOnceHoweverLongItTakesToPass` | – |
 | FX_R05.09 | Ska | klar | `ExplosionTest.theHeavierTheWreckTheMoreShrapnelUpToTheMost`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits`, `ExplosionTest.shrapnelBelongsToTheWreckNotToTheShipThatDestroyedIt` | – |
-| FX_R05.13 | Ska | pågår | `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum`, `JetTest.theJetPushesAnotherShipByItsMass` | – |
+| FX_R05.13 | Ska | pågår | `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum`, `JetTest.theJetPushesAnotherShipByItsMass`, `LooseCollisionTest.aStoneThrownAtAShipPushesItByItsMomentumAndHurtsIt`, `LooseCollisionTest.aShipFlyingIntoAStonePushesItAway`, `LooseCollisionTest.twoStonesBounceOffEachOtherByMomentumAndMass`, `LooseCollisionTest.anAsteroidThatHitsAShipHardEnoughExplodesOnThatShipsAccount` | – |
 | FX_R05.14 | Ska | klar | `ParticlesTest.whenTheStoreIsFullTheOldestParticleGivesWayNotTheOneNearestItsEnd` | – |
 | FX_R05.16 | Ska | klar | `CapTest.whenLevelBIsFullTheOldestShotEndsSoANewOneCanBeFired`, `CapTest.levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother` | – |
 | FX_R06.04.07 | Ska | klar | `FormatsTest.aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes`, `BombTest.theSecondButtonDropsABombThatExplodesWhenItsFuseRunsOut`, `BombTest.aBombGoesOffWhereItHitsAndPushesMoreThanItHurts` | – |
 | FX_R06.07 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits` | – |
-| FX_R07.03.04 | Ska | klar | `CameraAndSceneTest.anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.anAsteroidHasAHullAndAnOutlineAndWrongOnesAreRejected`, `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `AsteroidTest.aStoneWithoutAHullIsNeverDestroyed`, `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone` | – |
+| FX_R07.03.04 | Ska | klar | `CameraAndSceneTest.anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.anAsteroidHasAHullAndAnOutlineAndWrongOnesAreRejected`, `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `AsteroidTest.aStoneWithoutAHullIsNeverDestroyed`, `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone`, `LooseCollisionTest.anAsteroidThatHitsAShipHardEnoughExplodesOnThatShipsAccount` | – |
 | FX_R08.14 | Ska | pågår | `GameViewTest.theRadarShowsTheWholeLevelWithItsBodiesWallsShipsAndThePartThePaneShows`, `GameViewTest.anArrowAtTheEdgePointsTowardTheNearestEnemyOutsideThePicture` | – |
 | FX_R08.15 | Ska | klar | `GameViewTest.aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore`, `GameViewTest.theShakeThrowsTheCameraAboutDiesAwayAndIsScaledByTheSetting` | – |
 | FX_R14.01 | Ska | klar | `GameViewTest.theRingsThatBendThePictureAreTheSimulationsWavesAtMostEightNewestFirst`, `FormatsTest.aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour`, `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `WaveTest.aWaveIsAnEventWithCentreImpulseFrontAndReachThatGrowsUntilItIsGone` | – |

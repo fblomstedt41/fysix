@@ -42,17 +42,19 @@ public sealed interface SimEvent
     /** A wall. */
     WALL,
     /** A planet or moon. */
-    BODY
+    BODY,
+    /** A loose object, such as a stone or an asteroid (FX_R01.03). */
+    OBJECT
   }
 
   /**
-   * A ship or loose object hit a wall or a body.
+   * A ship or loose object hit a wall, a body or a loose object.
    *
    * @param tick the step in which it happened
    * @param mover what kind of object moved
    * @param moverIndex the ship's slot or the free body's index
    * @param surface what kind of thing was hit
-   * @param surfaceId the id of the wall or body
+   * @param surfaceId the id of the wall, body or loose object
    * @param x x of the mover's centre at contact
    * @param y y of the mover's centre at contact
    * @param impactSpeed speed toward the surface just before contact, measured against the surface's
@@ -140,7 +142,9 @@ public sealed interface SimEvent
     /** Hitting another ship. */
     SHIP,
     /** Close to the centre of a shockwave (FX_R14.02). */
-    WAVE
+    WAVE,
+    /** Hitting a loose object, or being hit by one (FX_R05.13). */
+    OBJECT
   }
 
   /**
@@ -150,7 +154,8 @@ public sealed interface SimEvent
    * @param id the object's name
    * @param x x of where it was
    * @param y y of where it was
-   * @param by the slot of the player whose shot destroyed it, or -1
+   * @param by the slot of the player whose shot destroyed it, or of the ship it hit or was hit by
+   *     when an impact did (FX_R05.13); -1 when no ship did
    */
   record ObjectDestroyed(long tick, String id, double x, double y, int by) implements SimEvent {}
 
