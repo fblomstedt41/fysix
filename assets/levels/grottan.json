@@ -304,5 +304,9 @@
   ],
   "gravityRole": "obstacle",
   "minView": 160,
-  "maxView": 2400
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": []
 }

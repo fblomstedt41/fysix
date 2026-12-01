@@ -116,7 +116,7 @@ public final class World implements Simulation {
     this.rules = rules;
     this.tuning = new Tuning(tuningSet);
     this.bodies = new Bodies(level.bodies());
-    this.pull = new Gravity(bodies, rules);
+    this.pull = new Gravity(bodies, new GravityPoints(level.gravityPoints()), rules);
     this.allWalls = Edges.walls(level);
     this.walls = new Walls(allWalls, level.width(), level.height());
     this.mover = new Mover(walls, bodies, tuning);

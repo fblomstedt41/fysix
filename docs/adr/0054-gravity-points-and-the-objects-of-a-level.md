@@ -1,0 +1,23 @@
+# 0054 Gravity points, and the objects a level will hold
+
+**Status:** in force. 2026-12-01. Wave W5. Adds `GravityPointDef`, `PadDef`, `ZoneDef` and `GateDef` to `format.api` and four lists to `LevelDef`, in level format 5 (still growing in W5, `0052`). Written in English at the customer's request.
+
+## Context
+
+Chapter 7 lists the objects a level can hold. W5 brings four of them: the gravity point (FX_R07.03.03), the pad or station (FX_R07.03.08), the zone (FX_R07.03.09) and the gate (FX_R07.03.10). Adding a list to `LevelDef` changes every place that builds one in full, so the four come into the format together. They are built one after the other.
+
+## Decisions
+
+- **Level format 5 has four more lists:** `gravityPoints`, `pads`, `zones` and `gates`. The migration from version 4 gives each level empty lists.
+- **A gravity point** has an id, a place, a core radius, a strength and a range. It pulls toward itself, or pushes away when the strength is negative, with:
+  - the full strength within the core, so the pull never grows without bound;
+  - falling off with the square of the distance beyond the core;
+  - fading to zero over the last fifth of the range, as a body's pull does (FX_R04.08).
+  It has no surface: nothing hits it or lands on it. It counts in every pull the simulation computes: moving, the predicted path, and the checks of a level's start points. The strength is checked to within 1,000 e/s² either way, and the range must lie beyond the core.
+- **Pads, zones and gates are refused by the checks until each has its effect in the game**, with the message "not yet part of the game". A level can therefore never store one of them without it doing anything (FX_R07.04).
+- **The soft speed cap ignores gravity points:** it holds back only outside the range of a body. A gravity point's pull therefore cannot carry a ship past the cap. Whether it should is left for the customer.
+
+## Consequences
+
+- No reference sum changes: no shipped level has a gravity point.
+- The editor (W5) will place gravity points like any object; the flight lab cannot yet show one.

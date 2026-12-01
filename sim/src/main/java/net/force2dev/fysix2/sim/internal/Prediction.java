@@ -67,7 +67,7 @@ final class Prediction {
       }
       pull[0] = ax;
       pull[1] = ay;
-      gravity.finish(pull);
+      gravity.finish(px, py, pull);
       velocity[0] += pull[0] * tuning.gravityShipFactor * DT;
       velocity[1] += pull[1] * tuning.gravityShipFactor * DT;
       SpeedLimits.fallBack(velocity, inRange, tuning, rules);

@@ -370,7 +370,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.03 | Föremålen i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
 | FX_R07.03.01 | Föremålet planet, måne ska finnas: gravitationskälla med fast yta. Egenskaper: radie, ytgravitation, avtagande, räckvidd, bana, slungbonus, atmosfär. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.02 | Föremålet stjärna ska finnas: stark källa med dödlig yta, lyser. Egenskaper: som planet, plus skada vid närhet. | Ska | W6 | FS-2007 | planerad |
-| FX_R07.03.03 | Föremålet gravitationspunkt ska finnas: källa utan kropp; dragande eller stötande. Egenskaper: kärnradie, styrka (även negativ), räckvidd. | Ska | W5 | FS-2007 | planerad |
+| FX_R07.03.03 | Föremålet gravitationspunkt ska finnas: källa utan kropp; dragande eller stötande. Egenskaper: kärnradie, styrka (även negativ), räckvidd. | Ska | W5 | FS-2007 | klar |
 | FX_R07.03.04 | Föremålet asteroid ska finnas: fri kropp som kan knuffas och gå i bana. Egenskaper: massa, form, skrov, starthastighet. | Ska | W4 | FS-2007 | klar |
 | FX_R07.03.05 | Föremålet vägg ska finnas: fast polygon. Egenskaper: material: studs, friktion, skada, förstörbar. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.06 | Föremålet dörr, sluss ska finnas: vägg som öppnas och stängs av händelser. Egenskaper: tillstånd, fart. | Ska | W7 | FS-2007 | planerad |

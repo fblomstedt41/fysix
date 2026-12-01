@@ -731,7 +731,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.03.04
     text: "Föremålet asteroid ska finnas: fri kropp som kan knuffas och gå i bana. Egenskaper: massa, form, skrov, starthastighet."
     prio: Ska

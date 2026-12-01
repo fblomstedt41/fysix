@@ -382,7 +382,11 @@ class CameraAndSceneTest {
             java.util.List.of("duel"),
             "none",
             net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MIN_VIEW,
-            net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MAX_VIEW);
+            net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MAX_VIEW,
+            java.util.List.of(),
+            java.util.List.of(),
+            java.util.List.of(),
+            java.util.List.of());
     Simulation sim = Simulations.create(level, ClientFixtures.tuning(), 1);
     CameraState camera = new CameraState(99_000, 50_000, 8);
     DrawList scene =

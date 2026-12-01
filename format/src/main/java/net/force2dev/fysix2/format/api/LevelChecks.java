@@ -19,6 +19,9 @@ public final class LevelChecks {
   /** The simulation names the objects it makes itself with this prefix. */
   private static final String RESERVED_PREFIX = "nr-";
 
+  /** The strongest pull or push a gravity point may have, in e/s², as the strongest bodies. */
+  private static final double MAX_POINT_STRENGTH = 1000;
+
   /**
    * The walls the game puts round a field whose edge is a wall are named with this prefix, which a
    * level's own walls may not use (FX_R07.05).
@@ -91,6 +94,25 @@ public final class LevelChecks {
       require(finite(material.friction()), source, where + "friction: must not be negative");
       require(finite(material.damage()), source, where + "damage: must not be negative");
     }
+    for (GravityPointDef point : level.gravityPoints()) {
+      unique(ids, point.id(), "gravityPoints", source);
+      String where = "gravityPoints[" + point.id() + "].";
+      require(point.coreRadius() > 0, source, where + "coreRadius: must be positive");
+      require(
+          Double.isFinite(point.strength())
+              && StrictMath.abs(point.strength()) <= MAX_POINT_STRENGTH,
+          source,
+          where + "strength: must be within " + (long) MAX_POINT_STRENGTH + " e/s² either way");
+      require(
+          point.range() > point.coreRadius() && point.range() <= MAX_RANGE,
+          source,
+          where + "range: must be beyond the core and not exceed " + (long) MAX_RANGE);
+    }
+    // Pads, zones and gates are part of version 5, and are built during wave W5 one after the
+    // other; until each has its effect in the game, a level may not use it.
+    require(level.pads().isEmpty(), source, "pads: not yet part of the game");
+    require(level.zones().isEmpty(), source, "zones: not yet part of the game");
+    require(level.gates().isEmpty(), source, "gates: not yet part of the game");
     List<String> bodyIds = new ArrayList<>();
     for (BodyDef body : level.bodies()) {
       unique(ids, body.id(), "bodies", source);

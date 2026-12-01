@@ -890,7 +890,11 @@ class GameViewTest {
               java.util.List.of("duel"),
               "none",
               net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MIN_VIEW,
-              net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MAX_VIEW);
+              net.force2dev.fysix2.format.api.LevelDef.DEFAULT_MAX_VIEW,
+              java.util.List.of(),
+              java.util.List.of(),
+              java.util.List.of(),
+              java.util.List.of());
       Duel duel = new Duel(level, "modern", 2, split(false));
       duel.controls.set(0, new PlayerInput(0.3f, 1f, PlayerInput.BUTTON_FIRE, Float.NaN));
       duel.frames(20);
@@ -1514,7 +1518,11 @@ class GameViewTest {
         List.of("duel"),
         "none",
         minView,
-        maxView);
+        maxView,
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of());
   }
 
   @Test

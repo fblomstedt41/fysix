@@ -27,6 +27,10 @@ import java.util.List;
  * @param minView the closest the camera comes: the distance from the middle of the picture to its
  *     top, in e (FX_R08.07)
  * @param maxView the farthest the camera goes by itself, in the same measure (FX_R08.07)
+ * @param gravityPoints sources of gravity without a body (FX_R07.03.03)
+ * @param pads landing pads and stations (FX_R07.03.08)
+ * @param zones areas with rules of their own (FX_R07.03.09)
+ * @param gates gates that count when passed (FX_R07.03.10)
  */
 public record LevelDef(
     int formatVersion,
@@ -47,7 +51,11 @@ public record LevelDef(
     List<String> modes,
     String gravityRole,
     double minView,
-    double maxView) {
+    double maxView,
+    List<GravityPointDef> gravityPoints,
+    List<PadDef> pads,
+    List<ZoneDef> zones,
+    List<GateDef> gates) {
 
   /** The edge is a wall that nothing passes. */
   public static final String EDGE_WALL = "wall";
@@ -87,6 +95,10 @@ public record LevelDef(
     freeBodies = List.copyOf(freeBodies);
     spawns = List.copyOf(spawns);
     modes = List.copyOf(modes);
+    gravityPoints = List.copyOf(gravityPoints);
+    pads = List.copyOf(pads);
+    zones = List.copyOf(zones);
+    gates = List.copyOf(gates);
     if (uniformGravity == null) {
       throw new IllegalArgumentException("uniformGravity must be given; use (0, 0) for none");
     }
@@ -138,7 +150,11 @@ public record LevelDef(
         List.of("duel"),
         "none",
         DEFAULT_MIN_VIEW,
-        DEFAULT_MAX_VIEW);
+        DEFAULT_MAX_VIEW,
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of());
   }
 
   /** The closest view a level of format 4 is given: the camera's closest view of W2. */

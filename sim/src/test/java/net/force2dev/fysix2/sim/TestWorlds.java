@@ -7,6 +7,7 @@ import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -101,6 +102,7 @@ public final class TestWorlds {
     private String fuel = LevelDef.FUEL_UNLIMITED;
 
     private String edge = LevelDef.EDGE_WALL;
+    private final List<GravityPointDef> points = new ArrayList<>();
     private double drag;
 
     Builder(double width, double height) {
@@ -212,6 +214,13 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a gravity point: a pull without a body, or a push when the strength is negative. */
+    public Builder point(
+        String id, double x, double y, double core, double strength, double range) {
+      points.add(new GravityPointDef(id, x, y, core, strength, range));
+      return this;
+    }
+
     /** Sets the level's fuel: unlimited, plenty or scarce. */
     public Builder fuel(String setting) {
       fuel = setting;
@@ -251,7 +260,11 @@ public final class TestWorlds {
           List.of("duel"),
           "none",
           LevelDef.DEFAULT_MIN_VIEW,
-          LevelDef.DEFAULT_MAX_VIEW);
+          LevelDef.DEFAULT_MAX_VIEW,
+          points,
+          List.of(),
+          List.of(),
+          List.of());
     }
   }
 

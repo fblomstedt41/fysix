@@ -1,0 +1,40 @@
+package net.force2dev.fysix2.sim.internal;
+
+import java.util.List;
+import net.force2dev.fysix2.format.api.GravityPointDef;
+
+/**
+ * The level's gravity points: pull, or push when the strength is negative, without a body
+ * (FX_R07.03.03). They stand still. The pull is the strength within the core, falls off with the
+ * square of the distance beyond it, and fades to zero over the last fifth of the range, as a body's
+ * does (FX_R04.08).
+ */
+final class GravityPoints {
+
+  private final GravityPointDef[] points;
+
+  GravityPoints(List<GravityPointDef> defs) {
+    points = defs.toArray(new GravityPointDef[0]);
+  }
+
+  /** Adds the points' pull at a place to a pull, in e/s². */
+  void addAt(double px, double py, double[] out) {
+    for (GravityPointDef point : points) {
+      double dx = point.x() - px;
+      double dy = point.y() - py;
+      double distance = StrictMath.sqrt(dx * dx + dy * dy);
+      if (distance == 0 || distance >= point.range()) {
+        continue;
+      }
+      double r = StrictMath.max(distance, point.coreRadius());
+      double pull = point.strength() * (point.coreRadius() / r) * (point.coreRadius() / r);
+      double fadeStart = point.range() * 0.8;
+      if (r > fadeStart) {
+        double s = (point.range() - r) / (point.range() - fadeStart);
+        pull *= s * s * (3.0 - 2.0 * s);
+      }
+      out[0] += dx / distance * pull;
+      out[1] += dy / distance * pull;
+    }
+  }
+}

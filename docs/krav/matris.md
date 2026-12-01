@@ -11,7 +11,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W2 | 18 | 12 | 18 | 0 |
 | W3 | 59 | 38 | 57 | 0 |
 | W4 | 30 | 22 | 29 | 0 |
-| W5 | 50 | 2 | 8 | 0 |
+| W5 | 50 | 3 | 9 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
@@ -232,7 +232,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R04.16 | Ska | pågår | `LevelWorldTest.dragSlowsEverythingInFlightByItsSharePerSecondAndNoneMeansNone` | – |
 | FX_R07.01 | Ska | pågår | `FormatsTest.aLevelOfVersionFourGetsAWallAtTheEdgeNoDragAFullTankAndTheDuel`, `FormatsTest.eachWorldSettingOfALevelIsCheckedAndAWrongOneIsNamed` | – |
 | FX_R07.02 | Ska | planerad | – | – |
-| FX_R07.03.03 | Ska | planerad | – | – |
+| FX_R07.03.03 | Ska | klar | `LevelWorldTest.aGravityPointPullsOrPushesWithoutABodyAndFadesToNothingAtItsRange` | – |
 | FX_R07.03.08 | Ska | planerad | – | – |
 | FX_R07.03.09 | Ska | planerad | – | – |
 | FX_R07.03.10 | Ska | planerad | – | – |

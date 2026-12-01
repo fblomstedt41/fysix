@@ -288,7 +288,11 @@ class MatchTest {
         l.modes(),
         l.gravityRole(),
         l.minView(),
-        l.maxView());
+        l.maxView(),
+        l.gravityPoints(),
+        l.pads(),
+        l.zones(),
+        l.gates());
   }
 
   @Test

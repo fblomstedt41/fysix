@@ -15,7 +15,19 @@ import net.force2dev.fysix2.format.api.LevelDef;
 public final class LevelV4ToV5 implements Migration {
 
   private static final String[] FIELDS = {
-    "description", "builder", "edge", "drag", "fuel", "modes", "gravityRole", "minView", "maxView"
+    "description",
+    "builder",
+    "edge",
+    "drag",
+    "fuel",
+    "modes",
+    "gravityRole",
+    "minView",
+    "maxView",
+    "gravityPoints",
+    "pads",
+    "zones",
+    "gates"
   };
 
   /** Creates the migration. */
@@ -44,6 +56,10 @@ public final class LevelV4ToV5 implements Migration {
       level.put("gravityRole", "none");
       level.put("minView", LevelDef.DEFAULT_MIN_VIEW);
       level.put("maxView", LevelDef.DEFAULT_MAX_VIEW);
+      level.putArray("gravityPoints");
+      level.putArray("pads");
+      level.putArray("zones");
+      level.putArray("gates");
       if (level.get("walls") != null) {
         for (JsonNode wall : level.get("walls")) {
           if (wall instanceof ObjectNode object) {

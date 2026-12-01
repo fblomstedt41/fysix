@@ -247,4 +247,36 @@ class LevelWorldTest {
     }
     assertEquals(2 * hurt[0], hurt[1], 1e-6, "twice the damage: " + hurt[0] + ", " + hurt[1]);
   }
+
+  @Test
+  @Krav("FX_R07.03.03")
+  void aGravityPointPullsOrPushesWithoutABodyAndFadesToNothingAtItsRange() {
+    Simulation sim =
+        one(
+            TestWorlds.level(100_000, 100_000)
+                .spawn(10_000, 10_000, 0)
+                .point("drar", 50_000, 50_000, 100, 50, 2000)
+                .point("stöter", 80_000, 50_000, 100, -50, 2000)
+                .free(new FreeBodyDef("sten", 49_500, 50_000, 300, 0, 5, 10)));
+    var view = sim.view();
+    // Within the core the full strength, toward the point; beyond it the square of the distance.
+    assertEquals(50, view.gravityAt(49_950, 50_000).x(), 1e-9, "in the core");
+    assertEquals(50 * (100.0 / 300) * (100.0 / 300), view.gravityAt(49_700, 50_000).x(), 1e-9);
+    assertEquals(0, view.gravityAt(49_700, 50_000).y(), 1e-9);
+    // A negative strength pushes away.
+    assertEquals(-50, view.gravityAt(79_950, 50_000).x(), 1e-9, "pushed away, to the left");
+    // Over the last fifth of the range it fades smoothly: at 1900 e, a quarter of the way in.
+    double fade = 0.25 * 0.25 * (3 - 2 * 0.25);
+    assertEquals(
+        50 * (100.0 / 1900) * (100.0 / 1900) * fade,
+        view.gravityAt(48_100, 50_000).x(),
+        1e-12,
+        "fading");
+    // Nothing at and beyond the range.
+    assertEquals(0, view.gravityAt(47_900, 50_000).x(), 1e-12);
+    // There is nothing to hit: a stone flies straight through the point and out the other side.
+    List<SimEvent> events = run(sim, 120 * 4, IDLE);
+    assertTrue(sim.view().freeBody(0).x() > 50_200, "through: " + sim.view().freeBody(0).x());
+    assertTrue(events.stream().noneMatch(SimEvent.Collided.class::isInstance), "no contact");
+  }
 }

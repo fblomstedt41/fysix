@@ -27,5 +27,9 @@
   "modes" : [ "duel", "race" ],
   "gravityRole" : "sling",
   "minView" : 200,
-  "maxView" : 3000
+  "maxView" : 3000,
+  "gravityPoints" : [ { "id" : "virvel", "x" : 800, "y" : 600, "coreRadius" : 20, "strength" : -60, "range" : 200 } ],
+  "pads" : [ ],
+  "zones" : [ ],
+  "gates" : [ ]
 }

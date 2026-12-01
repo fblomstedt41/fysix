@@ -120,7 +120,7 @@ public final class LevelRules {
         engine = StrictMath.min(engine, ship.engineForce() / ship.totalMass(ship.fuel()));
       }
     }
-    Gravity pullAt = new Gravity(bodies, rules);
+    Gravity pullAt = new Gravity(bodies, new GravityPoints(level.gravityPoints()), rules);
     double[] gravity = new double[2];
     for (int i = 0; i < level.spawns().size(); i++) {
       SpawnDef spawn = level.spawns().get(i);
