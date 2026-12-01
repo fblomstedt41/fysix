@@ -1,17 +1,17 @@
 # W4 Everything affects everything: gate report
 
-Date: 2026-12-01. Commit: see the line "Suites" below. Computer: Apple M1, macOS. Written in English at the customer's request.
+Date: 2026-12-01. Commit: `6a21e9f` for `check`; the other suites ran on the same code (the main code has not changed since `5af7162`). Computer: Apple M1, macOS. Written in English at the customer's request.
 
 **State: the gate is not passed.** The wave is built and reviewed. It waits for the customer's playtest and signature at the end of this report. No person has seen, heard or played W4. The customer has asked that W4 to W9 be built before the human checks (`docs/adr/0037`); W2's and W3's gates are not signed either.
 
 ## Suites
 
-Run after the fixes that followed the reviews (commits up to `077a4f6`; the main code has not changed since `5af7162`).
+Run after the fixes that followed the reviews.
 
 | Suite | Result |
 |---|---|
 | `./gradlew quick` | Green at every commit (the commit hook runs it). |
-| `./gradlew check` | Green apart from the render test of `game-split.png`, whose new reference waits for the image reviewer's second round (see "Images"). |
+| `./gradlew check` | Green at `6a21e9f`: 552 tests, none skipped or failed, the 40 of `client-gdx` with the 30 render tests among them. |
 | `./gradlew labb` | 29 of 29 requirements, 5 of 5 guide values within tolerance (`build/labb/rapport.md`). |
 | `./gradlew soak` | 1,000 bot matches, 10,368,265 steps (24 hours of game time): 681 decided, 319 drawn, none out of time; no problem (no NaN, no ship in a wall, no failed respawn). |
 | `./gradlew perf` | A step with 200 objects in level A and 2,048 in level B: 1.131 ms on average (at most 4 ms). A frame of 20,000 particles: well under 4 ms. Memory: no bytes allocated per object and step. |
@@ -50,7 +50,7 @@ Earlier waves: FX_R04.01 (the duel drawn ahead when moving along y; review R02�
 
 | Reviewer | Report | Verdict |
 |---|---|---|
-| `bildgranskare` | `bilder.md`, `bilder-runda-2.md` | 0 Obstacles, 3 Defects, 7 Notes. `lab-screen.png` and `game-shared.png` approved and installed (`c0bc4ac`). `game-split.png` rejected for its arrows (B1); after the fix: ROUND2 |
+| `bildgranskare` | `bilder.md`, `bilder-runda-2.md` | 0 Obstacles, 3 Defects, 7 Notes. `lab-screen.png` and `game-shared.png` approved and installed (`c0bc4ac`). `game-split.png` rejected for its arrows (B1); after the fix approved in the second round and installed (`6a21e9f`); B2 answered for a ship under the radar. Open: B3 (no reference image with eight bending waves) and new notes N8–N10 (a shot under the radar is not faded; the fade looks at the ship's centre; it may flicker) |
 | `spelprovsledare` | `spelprov.md` | The protocol for the playtest, about 40 minutes with a 15-minute short version; no Obstacle, 3 Defects, 8 Notes |
 | `arkitekturvakt` | `arkitektur.md` | 0 Obstacles, 5 Defects, 11 Notes. F1 fixed (`a504f7f`); F2, F4 and F5 decided in `docs/adr/0055`; F3 corrected (`5ad2bf2`) |
 | `flyglabb-domare` | `flyglabb.md` | 0 Obstacles, 4 Defects, 10 Notes. B1–B3 fixed (`63e2e60`); B4 (lab scenes for W4's physics) is open |
