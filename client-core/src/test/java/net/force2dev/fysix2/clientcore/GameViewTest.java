@@ -614,4 +614,44 @@ class GameViewTest {
     assertTrue(
         oldStrength < youngStrength, "older is fainter: " + oldStrength + " " + youngStrength);
   }
+
+  @Test
+  @Krav("FX_R08.16")
+  void whileAPlayerFiresTheSharedViewChangesAtMostHalfAsFast() {
+    // Two ships 2000 e apart flying at each other: the shared camera frames them both, and its view
+    // shrinks as they close in.
+    LevelDef near =
+        new LevelDef(
+            net.force2dev.fysix2.format.api.FormatVersion.LEVEL,
+            "near",
+            20_000,
+            20_000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.SpawnDef(9000, 10_000, 0),
+                new net.force2dev.fysix2.format.api.SpawnDef(11_000, 10_000, 180)),
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false);
+    for (int moment : new int[] {20, 40}) {
+      Duel calm = new Duel(near, "modern", 2, InputMapperTest.shipped());
+      Duel firing = new Duel(near, "modern", 2, InputMapperTest.shipped());
+      for (Duel duel : List.of(calm, firing)) {
+        duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+        duel.controls.set(1, new PlayerInput(0f, 1f, 0, Float.NaN));
+        duel.frames(moment);
+        assertEquals(1, duel.panes().size(), "one shared pane");
+      }
+      double before = calm.view.sharedHalf(calm.sim.view());
+      assertEquals(before, firing.view.sharedHalf(firing.sim.view()), 1e-9);
+      firing.input.keyDown(".");
+      calm.frames(1);
+      firing.frames(1);
+      double usual = Math.abs(calm.view.sharedHalf(calm.sim.view()) - before);
+      double change = Math.abs(firing.view.sharedHalf(firing.sim.view()) - before);
+      assertTrue(usual > 0.01, "the shared view is changing at frame " + moment + ": " + usual);
+      assertEquals(usual / 2, change, 1e-9, "half as fast at frame " + moment);
+    }
+  }
 }

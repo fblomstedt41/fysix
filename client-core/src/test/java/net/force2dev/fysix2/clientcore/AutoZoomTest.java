@@ -333,4 +333,22 @@ class AutoZoomTest {
     }
     assertEquals(near, now, near * 0.01, "in within two seconds");
   }
+
+  @Test
+  @Krav("FX_R08.16")
+  void atHalfPaceAZoomInChangesHalfAsMuchToo() {
+    WorldView world = world();
+    ShipState open = at(10_000, 10_000, 0, 0);
+    ShipState byWall = at(5040 + 20, 20_000, 0, 0);
+    AutoZoom usual = new AutoZoom();
+    AutoZoom paced = new AutoZoom();
+    usual.update(world, open, TUNING, ASPECT, 0);
+    paced.update(world, open, TUNING, ASPECT, 0);
+    double before = usual.update(world, open, TUNING, ASPECT, 1.0 / 60);
+    paced.update(world, open, TUNING, ASPECT, 1.0 / 60);
+    double full = usual.update(world, byWall, TUNING, ASPECT, 1.0 / 60, 1.0) - before;
+    double half = paced.update(world, byWall, TUNING, ASPECT, 1.0 / 60, 0.5) - before;
+    assertTrue(full < -0.01, "zooming in: " + full);
+    assertEquals(full / 2, half, 1e-9);
+  }
 }

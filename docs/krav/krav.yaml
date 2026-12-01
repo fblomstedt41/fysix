@@ -989,7 +989,7 @@ krav:
     prio: Bör
     vag: W3
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R08.17
     text: "Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra."
     prio: Kan

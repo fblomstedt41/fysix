@@ -9,7 +9,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 8 | 3 | 0 |
 | W1 | 56 | 28 | 47 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
-| W3 | 59 | 37 | 57 | 0 |
+| W3 | 59 | 38 | 57 | 0 |
 | W4 | 30 | 0 | 2 | 0 |
 | W5 | 50 | 0 | 0 | 0 |
 | W6 | 15 | 0 | 0 | 0 |
@@ -153,7 +153,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.14 | Ska | pågår | `RespawnTest.aTakenStartPointGivesWayToTheNextFreeOneAndWithNoneFreeTheWayIsCleared` | – |
 | FX_R08.11 | Ska | klar | `GameSessionTest.theAutomaticZoomAndASplitScreenFromTheStartAreChosenInTheSettings`, `GameViewTest.aKeyZoomsAllTheWayOutKeysZoomByHandAndTheAutomaticZoomCanBeOff`, `GameViewTest.zoomingByHandChangesThePictureInAPlayersOwnPane` | – |
 | FX_R08.12 | Ska | klar | `GameSessionTest.theAutomaticZoomAndASplitScreenFromTheStartAreChosenInTheSettings`, `GameViewTest.oneCameraFramesEveryoneWhileTheyFitAndEachGetsAPaneWhenTheyDoNot`, `GameViewTest.whenEveryShipIsDestroyedAtOnceTheSharedViewKeepsItsSize`, `GameViewTest.theSharedCameraFramesEveryShipNotJustTheFirst`, `GameRenderTest.aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays`, `GameRenderTest.aSharedDuelShowsBothPlayersInTheirColoursInOnePane` | – |
-| FX_R08.16 | Bör | pågår | `GameViewTest.whileAPlayerFiresItsZoomChangesAtMostHalfAsFast` | – |
+| FX_R08.16 | Bör | klar | `AutoZoomTest.atHalfPaceAZoomInChangesHalfAsMuchToo`, `GameViewTest.whileAPlayerFiresItsZoomChangesAtMostHalfAsFast`, `GameViewTest.whileAPlayerFiresTheSharedViewChangesAtMostHalfAsFast` | – |
 | FX_R09.01.01 | Ska | klar | `DuelLevelsTest.everyDuelLevelCanBePlayedByTwoToFourUnderBothRuleSets`, `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw`, `RespawnTest.twoShipsLostInTheSameStepWithTheirLastLivesAreADraw`, `RespawnTest.theFlightLabNeverEnds`, `RespawnTest.withThreePlayersTheDuelGoesOnUntilOnlyOneIsLeft` | – |
 | FX_R09.04 | Ska | klar | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `GameSessionTest.choosingARuleSetGivesEveryPlayerItsLivesAndAHandicapIsSetAfter`, `GameSessionTest.theLivesSetPerPlayerAreTheLivesInTheMatch`, `GameSessionTest.livesAndBotsFollowTheirPlayerWhenASeatBeforeThemIsEmpty`, `RespawnTest.livesCanDifferAsAHandicapAndTheLastOneInTheMatchWins` | – |
 | FX_R09.10 | Ska | klar | `MatchDeterminismTest.theRuleSetIsPartOfTheStateFromTheStart`, `GameSessionTest.choosingARuleSetGivesEveryPlayerItsLivesAndAHandicapIsSetAfter`, `GameSessionTest.theRuleSetsGameSpeedIsTheMatchsSpeed`, `GameSessionTest.theRuleSetChosenInTheSetupIsTheMatchsRuleSet`, `GameSessionTest.aRuleSetsLivesAreEveryPlayersLivesInTheSetupAndInTheMatch`, `FormatsTest.modernAndClassicShipAsNamedRuleSetsAndModernIsTheStandardForDuel`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `AbilityTest.withoutFuelTheAfterburnerDoesNotLightAndWithoutTheFuelRuleItTakesNone`, `CannonTest.withoutWeaponsInTheRulesNothingFiresAndTheFlightLabHasNoWeapons`, `CannonTest.theRuleSetsDamageFactorScalesTheDamage`, `MatchTest.theRuleSetsGravityFactorScalesAllGravity`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw` | – |

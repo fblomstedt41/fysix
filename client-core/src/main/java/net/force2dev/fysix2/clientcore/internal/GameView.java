@@ -65,8 +65,11 @@ public final class GameView {
   private boolean split;
   private double aspect = 16.0 / 9.0;
 
-  /** The shared view of the latest frame with a ship in play, kept while none is. */
-  private double lastShared = -1;
+  /** The shared camera's view, set each frame; kept while no ship is in play. */
+  private double shared = -1;
+
+  /** Whether any person held the fire key this frame (FX_R08.16). */
+  private boolean anyoneFiring;
 
   /**
    * Starts the picture of a duel.
@@ -192,6 +195,7 @@ public final class GameView {
       }
       // While the player fires, the zoom changes at most half as fast (FX_R08.16).
       boolean firing = person && input.isHeld(player, Action.FIRE);
+      anyoneFiring |= firing;
       double wanted =
           autoZoom
               ? zooms.get(slot).update(view, state, tuning, aspect, seconds, firing ? 0.5 : 1.0)
@@ -205,7 +209,12 @@ public final class GameView {
     }
     particles.update(view, seconds, tuning);
     blasts.age(seconds, tuning.blastFrontSpeed());
-    double shared = sharedHalf(view);
+    // The shared view follows the ships at once, but while anyone fires it changes at most half as
+    // fast, as each player's own view does (FX_R08.16, the builder's reading for the shared
+    // camera).
+    double target = sharedTarget(view);
+    shared = shared < 0 || !anyoneFiring ? target : shared + (target - shared) * 0.5;
+    anyoneFiring = false;
     if (splitFromStart) {
       split = true;
     } else if (shared > tuning.cameraMaxView()) {
@@ -237,10 +246,21 @@ public final class GameView {
   }
 
   /**
+   * How much the shared camera shows: the view of the latest frame, or before the first frame what
+   * it will ask for.
+   *
+   * @param view the world
+   * @return the distance from the middle of the pane to the top, in e
+   */
+  public double sharedHalf(WorldView view) {
+    return shared < 0 ? sharedTarget(view) : shared;
+  }
+
+  /**
    * How much the shared camera must show to frame every ship in play: the largest of the players'
    * own views, and the spread of the ships with a margin.
    */
-  double sharedHalf(WorldView view) {
+  private double sharedTarget(WorldView view) {
     double minX = Double.MAX_VALUE;
     double maxX = -Double.MAX_VALUE;
     double minY = Double.MAX_VALUE;
@@ -260,11 +280,10 @@ public final class GameView {
     if (minX > maxX) {
       // Every ship is destroyed at once, as two that hit each other last: keep the view there was,
       // or the largest one before there was any.
-      return lastShared > 0 ? lastShared : tuning.cameraMaxView();
+      return shared > 0 ? shared : tuning.cameraMaxView();
     }
     double spread = Math.max((maxY - minY) / 2, (maxX - minX) / 2 / aspect) * MARGIN;
-    lastShared = Math.max(largest, spread);
-    return lastShared;
+    return Math.max(largest, spread);
   }
 
   /** Where the shared camera looks: the middle of the ships in play, or of all when none is. */
