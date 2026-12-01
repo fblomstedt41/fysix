@@ -16,9 +16,39 @@ dependencies {
 
 application { mainClass = "net.force2dev.fysix2.desktop.DesktopLauncher" }
 
+// The program version every recording carries (FX_R18.23): the commit the program was built from,
+// with "-dirty" when the working tree had changes. Not a label set by hand.
+val programVersion =
+    providers
+        .exec {
+          commandLine("git", "describe", "--always", "--dirty", "--abbrev=12")
+          workingDir = rootProject.projectDir
+          isIgnoreExitValue = true
+        }
+        .standardOutput
+        .asText
+        .map { it.trim().ifEmpty { "unknown" } }
+
+val writeVersion by
+    tasks.registering {
+      description = "Writes the program version, from git, into the program's resources."
+      val out = layout.buildDirectory.dir("generated/version")
+      val version = programVersion
+      inputs.property("version", version)
+      outputs.dir(out)
+      doLast {
+        val file = out.get().file("fysix2/version.txt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(version.get())
+      }
+    }
+
+sourceSets.main { resources.srcDir(writeVersion) }
+
 tasks.named<JavaExec>("run") {
   workingDir = rootProject.layout.projectDirectory.dir("assets").asFile
-  // Every flight is saved here, for the reviewers of a test flight. Ignored by git.
+  // Every flight and every duel's recording is saved here, for the reviewers of a test flight or
+  // a playtest. Ignored by git.
   systemProperty(
       "fysix.flightDir", rootProject.layout.projectDirectory.dir("flygningar").asFile.absolutePath)
   if (OperatingSystem.current().isMacOsX) {

@@ -25,6 +25,7 @@ import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.session.api.Replay;
 
 /**
  * The game's window. Only wiring lives here: keys and gamepads go to the game, the game is carried
@@ -36,6 +37,7 @@ final class Game extends ApplicationAdapter {
   private static final Logger LOG = System.getLogger(Game.class.getName());
 
   private final Consumer<LabSession.Flight> flights;
+  private final Consumer<Replay> recordings;
   private final DrawListPainter painter = new DrawListPainter();
   private final Map<String, RenderPipeline> pipelines = new HashMap<>();
   private TextPainter text;
@@ -48,8 +50,9 @@ final class Game extends ApplicationAdapter {
   private int width;
   private int height;
 
-  Game(Consumer<LabSession.Flight> flights) {
+  Game(Consumer<LabSession.Flight> flights, Consumer<Replay> recordings) {
     this.flights = flights;
+    this.recordings = recordings;
   }
 
   @Override
@@ -61,7 +64,8 @@ final class Game extends ApplicationAdapter {
     game =
         GameSession.open(
             LabMode::read,
-            new GameSession.Environment(LOG, SettingsFile::write, audio),
+            new GameSession.Environment(
+                LOG, SettingsFile::write, audio, Version.current(), recordings),
             SettingsFile.read());
     Gdx.input.setInputProcessor(
         new InputAdapter() {

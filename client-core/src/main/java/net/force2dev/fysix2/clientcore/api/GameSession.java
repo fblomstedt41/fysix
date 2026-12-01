@@ -6,6 +6,7 @@ import net.force2dev.fysix2.clientcore.internal.GameData;
 import net.force2dev.fysix2.clientcore.internal.GameFlow;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -22,9 +23,16 @@ public final class GameSession {
    * @param logger where errors are logged
    * @param saveSettings is given the settings each time the player leaves the settings menu
    * @param audio where sounds are played
+   * @param build the program's version, which every recording carries (FX_R18.23)
+   * @param recordings is given the recording of every duel that ends, played out or left
+   *     (FX_R18.09)
    */
   public record Environment(
-      System.Logger logger, Consumer<SettingsDef> saveSettings, AudioPort audio) {}
+      System.Logger logger,
+      Consumer<SettingsDef> saveSettings,
+      AudioPort audio,
+      String build,
+      Consumer<Replay> recordings) {}
 
   private final GameFlow flow;
 

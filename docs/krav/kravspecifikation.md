@@ -841,7 +841,7 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 | FX_R18.06 | Ritningen ska gå i stegen värld till minnesbild, förvrängning, glöd, skärm och sist gränssnitt. Kedjan ska finnas från W0, även om stegen är tomma. | Ska | W0 | Önskemål | klar |
 | FX_R18.07 | Skepp, vapen, material, effekter, regeluppsättningar och avstämningsvärden ska ligga i JSON-filer i en datakatalog, och i utvecklingsläge läsas om när de ändras. | Ska | W1 | Förebild | pågår |
 | FX_R18.08 | Simuleringen ska ha enhetstester som körs utan grafik vid varje bygge, och minst täcka listan nedan. | Ska | W1 | Fysix | pågår |
-| FX_R18.09 | En match ska kunna spelas in som startläge, frö och indata, och spelas upp med samma resultat. | Ska | W1 | Förslag | pågår |
+| FX_R18.09 | En match ska kunna spelas in som startläge, frö och indata, och spelas upp med samma resultat. | Ska | W1 | Förslag | klar |
 | FX_R18.10 | All loggning ska gå genom ett loggbibliotek. Fel får inte sväljas tyst. | Ska | W1 | Fysix | klar |
 | FX_R18.11 | Projektet får inte innehålla beroenden eller kod som inte används. | Ska | W0 | Fysix | pågår |
 | FX_R18.12 | Projektet ska ha en README som säger hur man bygger och kör och vad som fungerar, uppdaterad vid varje milstolpe. | Ska | W0 | Fysix | klar |
@@ -855,7 +855,7 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 | FX_R18.20 | Sandlådans åtgärder, editorns ingrepp och ändrade avstämningsvärden ska gå in i simuleringen som kommandon som spelas in tillsammans med reglagen. | Ska | W1 | Granskning | pågår |
 | FX_R18.21 | Varje krav ska kunna spåras till de tester som visar det. Bygget ska fallera när ett krav är märkt klart utan test eller noterad mänsklig kontroll, när ett test åberopar ett krav som inte finns, och när de genererade kravdokumenten inte stämmer. | Ska | W0 | Önskemål | klar |
 | FX_R18.22 | Varje commit ska ha klarat formatkontroll, snabba tester, arkitekturregler och kravkontroll, och dess meddelande ska ange vilka krav den rör. | Ska | W0 | Önskemål | klar |
-| FX_R18.23 | En inspelad match ska bära programversion och kontrollsummor för bana och datafiler, och vägra spelas upp när de inte stämmer. | Ska | W1 | Granskning | pågår |
+| FX_R18.23 | En inspelad match ska bära programversion och kontrollsummor för bana och datafiler, och vägra spelas upp när de inte stämmer. | Ska | W1 | Granskning | klar |
 | FX_R18.24 | Ritningen ska räknas relativt kameran, så att precisionen är densamma överallt i en stor bana. | Ska | W1 | Granskning | klar |
 | FX_R18.25 | En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit. | Ska | W0 | Önskemål | klar |
 | FX_R18.26 | Spelet ska gå att bygga och köra på Windows, macOS och Linux. | Ska | W9 | Önskemål | planerad |

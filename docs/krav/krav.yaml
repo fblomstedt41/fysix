@@ -2299,7 +2299,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R18.10
     text: "All loggning ska gå genom ett loggbibliotek. Fel får inte sväljas tyst."
     prio: Ska
@@ -2387,7 +2387,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R18.24
     text: "Ritningen ska räknas relativt kameran, så att precisionen är densamma överallt i en stor bana."
     prio: Ska

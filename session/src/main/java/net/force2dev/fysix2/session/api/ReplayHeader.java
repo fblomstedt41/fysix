@@ -9,9 +9,29 @@ package net.force2dev.fysix2.session.api;
  * @param dataChecksum checksum of the tuning data
  * @param players the number of player slots
  * @param seed the seed the simulation was created with; a recording is played back with the same
+ * @param setup what the recording program needs to set the match up again, in its own words on one
+ *     line, such as the level, the rule set and each slot's ship; "-" when the program needs
+ *     nothing more, as the flight lab (FX_R18.09)
  */
 public record ReplayHeader(
-    String build, String levelChecksum, String dataChecksum, int players, long seed) {
+    String build, String levelChecksum, String dataChecksum, int players, long seed, String setup) {
+
+  /** What the setup line of a recording is when the program needs nothing more than the files. */
+  public static final String NO_SETUP = "-";
+
+  /**
+   * A header for a program that needs nothing more than the files to set the match up again.
+   *
+   * @param build identifies the program version
+   * @param levelChecksum checksum of the level file
+   * @param dataChecksum checksum of the tuning data
+   * @param players the number of player slots
+   * @param seed the seed the simulation was created with
+   */
+  public ReplayHeader(
+      String build, String levelChecksum, String dataChecksum, int players, long seed) {
+    this(build, levelChecksum, dataChecksum, players, seed, NO_SETUP);
+  }
 
   /**
    * Checks that the header can be written as lines of text.
@@ -23,6 +43,7 @@ public record ReplayHeader(
     requireLine(build, "build");
     requireLine(levelChecksum, "level checksum");
     requireLine(dataChecksum, "data checksum");
+    requireLine(setup, "setup");
     if (players < 1) {
       throw new IllegalArgumentException("a match has at least one player slot: " + players);
     }

@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -43,6 +44,9 @@ public final class GameData {
   final List<RuleSet> rules = new ArrayList<>();
   final List<LevelDef> levels = new ArrayList<>();
   final Map<Sound, SoundDef> sounds = new EnumMap<>(Sound.class);
+
+  /** What each file read held, for the checksums of a recording (FX_R18.23). */
+  private final Map<String, byte[]> files = new LinkedHashMap<>();
 
   private GameData(Function<String, byte[]> read) {
     tuning = Formats.readTuning(bytes(read, "data/tuning.json"), "data/tuning.json");
@@ -85,12 +89,28 @@ public final class GameData {
     }
   }
 
-  private static ByteArrayInputStream bytes(Function<String, byte[]> read, String path) {
+  private ByteArrayInputStream bytes(Function<String, byte[]> read, String path) {
     byte[] content = read.apply(path);
     if (content == null) {
       throw new FormatException(path, "the file is missing");
     }
+    files.put(path, content);
     return new ByteArrayInputStream(content);
+  }
+
+  /**
+   * What a file read at start held.
+   *
+   * @param path the file's path
+   * @return its bytes
+   * @throws IllegalArgumentException when the file was not read
+   */
+  byte[] file(String path) {
+    byte[] content = files.get(path);
+    if (content == null) {
+      throw new IllegalArgumentException("not one of the game's files: " + path);
+    }
+    return content;
   }
 
   /**

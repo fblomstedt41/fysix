@@ -12,6 +12,8 @@ import net.force2dev.fysix2.session.api.BotInput;
 import net.force2dev.fysix2.session.api.InputSource;
 import net.force2dev.fysix2.session.api.Match;
 import net.force2dev.fysix2.session.api.MatchStats;
+import net.force2dev.fysix2.session.api.Recorder;
+import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -38,9 +40,13 @@ public final class GameMatch {
   final List<SimEvent> events = new ArrayList<>();
   final GameView picture;
   private final InputMapper input;
+
+  /** Records every step of the duel (FX_R18.09). */
+  private final Recorder recorder;
+
   private double overFor;
 
-  GameMatch(GameData data, DuelSetup setup, InputMapper input, SettingsDef settings) {
+  GameMatch(GameData data, DuelSetup setup, InputMapper input, SettingsDef settings, String build) {
     this.input = input;
     level = data.levels.get(setup.level);
     rules = data.rules.get(setup.rules);
@@ -62,6 +68,16 @@ public final class GameMatch {
             Simulations.create(
                 new MatchSetup(level, data.tuning, rules, data.weapons(), pilots, 0L)),
             sources);
+    recorder =
+        new Recorder(
+            DuelRecording.header(
+                data,
+                build,
+                GameData.DUEL_LEVELS.get(setup.level),
+                GameData.RULE_SETS.get(setup.rules),
+                pilots,
+                0L));
+    match.addInputListener(recorder);
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());
     match.addEventListener(stats);
@@ -80,6 +96,15 @@ public final class GameMatch {
     if (match.view().match().over()) {
       overFor += seconds;
     }
+  }
+
+  /**
+   * The recording of the duel so far: every step played, and the state it has come to.
+   *
+   * @return the recording
+   */
+  Replay recording() {
+    return recorder.finish(match.stateHash());
   }
 
   /** Tells whether the match is over and its end has been shown long enough. */

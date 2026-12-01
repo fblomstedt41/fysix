@@ -23,9 +23,6 @@ final class LabMode {
 
   private static final Logger LOG = System.getLogger(LabMode.class.getName());
 
-  /** Written into recordings; replaced by the package version in wave W9. */
-  static final String BUILD = "w3-dev";
-
   private final DrawListPainter painter = new DrawListPainter();
   private final FrameTimer drawTimer = new FrameTimer(System::nanoTime);
   private final TextPainter text;
@@ -38,7 +35,8 @@ final class LabMode {
     this.text = text;
     this.lab =
         LabSession.open(
-            LabMode::read, new LabSession.Environment(BUILD, System::nanoTime, LOG, flights));
+            LabMode::read,
+            new LabSession.Environment(Version.current(), System::nanoTime, LOG, flights));
   }
 
   @SuppressWarnings("ReturnsNullCollection") // LabSession.Assets: null means no such file.

@@ -194,6 +194,7 @@ public final class GameFlow {
       match.frame(seconds);
       audio.update(match.view(), match.events, match.picture.listeners(match.view()), seconds);
       if (match.finished()) {
+        environment.recordings().accept(match.recording());
         audio.stopAll();
         series.matchEnded(match.view().match().winner());
         go(State.RESULTS);
@@ -291,6 +292,7 @@ public final class GameFlow {
           resume();
         } else {
           audio.stopAll();
+          environment.recordings().accept(match.recording());
           match = null;
           go(State.MAIN);
         }
@@ -361,7 +363,7 @@ public final class GameFlow {
   }
 
   private void startMatch() {
-    match = new GameMatch(data, setup, input, settings);
+    match = new GameMatch(data, setup, input, settings, environment.build());
     go(State.MATCH);
   }
 

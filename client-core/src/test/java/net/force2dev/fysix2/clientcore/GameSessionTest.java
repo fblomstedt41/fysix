@@ -28,6 +28,7 @@ class GameSessionTest {
   /** A game opened on the shipped files, with keys pressed as a player would press them. */
   static final class Game {
     final List<SettingsDef> saved = new ArrayList<>();
+    final List<net.force2dev.fysix2.session.api.Replay> recordings = new ArrayList<>();
     final GameSession session;
 
     Game(String missing) {
@@ -52,7 +53,8 @@ class GameSessionTest {
                   return null;
                 }
               },
-              new GameSession.Environment(logger, saved::add, AudioPort.SILENT),
+              new GameSession.Environment(
+                  logger, saved::add, AudioPort.SILENT, "test-build", recordings::add),
               settings);
     }
 
@@ -171,7 +173,7 @@ class GameSessionTest {
   }
 
   @Test
-  @Krav({"FX_R02.13", "FX_R16.05"})
+  @Krav({"FX_R02.13", "FX_R16.05", "FX_R18.09"})
   void escapePausesAndWhilePausedNoGameTimePasses() {
     Game game = new Game();
     game.press("Enter");
@@ -207,6 +209,7 @@ class GameSessionTest {
     game.press("Enter");
     assertEquals("Fysix 2", game.menu().title());
     assertFalse(game.session.matchVisible());
+    assertEquals(1, game.recordings.size(), "a duel left before its end is recorded too");
   }
 
   @Test
@@ -289,6 +292,107 @@ class GameSessionTest {
     assertEquals(0.5, saved.shake(), 1e-9);
     assertEquals(0.25, saved.flashes(), 1e-9);
     assertEquals(0.0, saved.particles(), 1e-9);
+  }
+
+  /** The game's files, with some replaced. */
+  private static net.force2dev.fysix2.clientcore.internal.GameData data(
+      java.util.Map<String, byte[]> replaced) {
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    return net.force2dev.fysix2.clientcore.internal.GameData.read(
+        path -> {
+          if (replaced.containsKey(path)) {
+            return replaced.get(path);
+          }
+          try {
+            return Files.readAllBytes(assets.resolve(path));
+          } catch (IOException e) {
+            return null;
+          }
+        });
+  }
+
+  @Test
+  @Krav({"FX_R18.09", "FX_R18.23"})
+  void aDuelIsRecordedAndPlaysBackToTheSameEndWithTheSameProgramAndFilesOnly() throws IOException {
+    Game game = new Game();
+    duelAgainstTheBot(game, "en match");
+    // Player 1 flies about for a while with a burst of its afterburner, then keeps its hands off
+    // until the bot wins.
+    game.session.input().keyDown("Up");
+    game.session.input().keyDown("Left");
+    for (int f = 0; f < 90; f++) {
+      if (f == 30) {
+        game.session.input().keyDown(",");
+      }
+      if (f == 33) {
+        game.session.input().keyUp(",");
+      }
+      game.session.frame(FRAME);
+    }
+    game.session.input().keyUp("Left");
+    game.session.input().keyUp("Up");
+    game.playUntilResults(300);
+    assertEquals(1, game.recordings.size(), "the duel that ended is recorded");
+    net.force2dev.fysix2.session.api.Replay recorded = game.recordings.get(0);
+    assertEquals("test-build", recorded.header().build());
+    assertTrue(recorded.header().setup().startsWith("duel levels/"), recorded.header().setup());
+    assertTrue(
+        recorded.steps().stream()
+            .anyMatch(
+                step ->
+                    (step.players().get(0).buttons()
+                            & net.force2dev.fysix2.sim.api.PlayerInput.BUTTON_ABILITY)
+                        != 0),
+        "the afterburner was fired");
+    assertEquals(game.session.view().tick(), recorded.steps().size(), "every step");
+    assertTrue(
+        recorded.steps().stream().anyMatch(step -> step.players().get(0).thrust() > 0),
+        "the person's own input is in it");
+    // Written as text and read back, it plays to the same end as the duel.
+    net.force2dev.fysix2.session.api.Replay read =
+        net.force2dev.fysix2.session.api.Replay.read(recorded.write());
+    java.util.Map<String, byte[]> none = java.util.Map.of();
+    assertEquals(
+        recorded.endHash(),
+        net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
+            data(none), "test-build", read));
+    // Another program version, level or tuning is refused.
+    Path assets = Path.of(System.getProperty("fysix.assets"));
+    String level = recorded.header().setup().split(" ", -1)[1];
+    String levelText = Files.readString(assets.resolve(level));
+    String renamed = levelText.replaceFirst("\"name\"\\s*:\\s*\"", "\"name\": \"Ny ");
+    assertFalse(renamed.equals(levelText), "the level has a name to change");
+    byte[] otherLevel = renamed.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    String rules = recorded.header().setup().split(" ", -1)[2];
+    String rulesText = Files.readString(assets.resolve(rules));
+    assertTrue(rulesText.contains("\"timeLimit\" : 0"), rules);
+    byte[] otherRules =
+        rulesText
+            .replace("\"timeLimit\" : 0", "\"timeLimit\" : 600")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    String tuning = Files.readString(assets.resolve("data/tuning.json"));
+    byte[] otherTuning =
+        tuning
+            .replace("\"exhaust.rate\" : 240", "\"exhaust.rate\" : 241")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    assertTrue(tuning.contains("\"exhaust.rate\" : 240"));
+    for (Object[] c :
+        new Object[][] {
+          {none, "newer-build", "program version"},
+          {java.util.Map.of("data/tuning.json", otherTuning), "test-build", "tuning data"},
+          {java.util.Map.of(level, otherLevel), "test-build", "level"},
+          {java.util.Map.of(rules, otherRules), "test-build", "tuning data"},
+        }) {
+      @SuppressWarnings("unchecked")
+      java.util.Map<String, byte[]> files = (java.util.Map<String, byte[]>) c[0];
+      net.force2dev.fysix2.session.api.ReplayException error =
+          org.junit.jupiter.api.Assertions.assertThrows(
+              net.force2dev.fysix2.session.api.ReplayException.class,
+              () ->
+                  net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
+                      data(files), (String) c[1], read));
+      assertTrue(error.getMessage().contains((String) c[2]), error.getMessage());
+    }
   }
 
   @Test

@@ -23,7 +23,10 @@ import net.force2dev.fysix2.sim.api.TickInput;
  */
 public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
 
-  private static final String MAGIC = "fysix2-replay 1";
+  private static final String MAGIC = "fysix2-replay 2";
+
+  /** The first version, from before a recording said how its match was set up; still read. */
+  private static final String MAGIC_1 = "fysix2-replay 1";
 
   /**
    * Copies the step list and checks that the recording can be written and read back: steps numbered
@@ -111,6 +114,7 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
     out.append("data ").append(header.dataChecksum()).append('\n');
     out.append("players ").append(header.players()).append('\n');
     out.append("seed ").append(header.seed()).append('\n');
+    out.append("setup ").append(header.setup()).append('\n');
     for (TickInput step : steps) {
       out.append("t ").append(step.tick());
       for (PlayerInput input : step.players()) {
@@ -159,7 +163,9 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
   public static Replay read(String text) {
     List<String> lines = text.lines().toList();
     try {
-      if (lines.size() < 7 || !lines.get(0).equals(MAGIC)) {
+      boolean first = !lines.isEmpty() && lines.get(0).equals(MAGIC_1);
+      int body = first ? 6 : 7;
+      if (lines.size() < body + 1 || !(first || lines.get(0).equals(MAGIC))) {
         throw new ReplayException("not a recording of this format");
       }
       ReplayHeader header =
@@ -168,13 +174,15 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
               field(lines.get(2), "level"),
               field(lines.get(3), "data"),
               Integer.parseInt(field(lines.get(4), "players")),
-              Long.parseLong(field(lines.get(5), "seed")));
+              Long.parseLong(field(lines.get(5), "seed")),
+              // Version 1 recordings are the flight lab's, which needs nothing more.
+              first ? ReplayHeader.NO_SETUP : field(lines.get(6), "setup"));
       List<TickInput> steps = new ArrayList<>();
       List<Command> commands = new ArrayList<>();
       long tick = -1;
       List<PlayerInput> players = null;
       Long endHash = null;
-      for (String line : lines.subList(6, lines.size())) {
+      for (String line : lines.subList(body, lines.size())) {
         if (line.startsWith("t ")) {
           if (players != null) {
             steps.add(new TickInput(tick, players, commands));

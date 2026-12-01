@@ -124,11 +124,50 @@ class ReplayTest {
   @Krav("FX_R18.23")
   void theHeaderCarriesProgramVersionAndChecksums() {
     String text = record().write();
-    assertTrue(text.startsWith("fysix2-replay 1\nbuild test-build\nlevel "), text.substring(0, 80));
+    assertTrue(text.startsWith("fysix2-replay 2\nbuild test-build\nlevel "), text.substring(0, 80));
+    assertTrue(text.contains("\nseed 0\nsetup -\nt 0 "), "the setup line after the seed");
     assertEquals(64, HEADER.levelChecksum().length());
     assertEquals(
         "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9",
         Replay.checksum("hello world".getBytes(StandardCharsets.UTF_8)));
+  }
+
+  @Test
+  @Krav("FX_R18.09")
+  void aMatchsSetupLineIsWrittenAndReadBack() {
+    ReplayHeader duel =
+        new ReplayHeader(
+            "test-build",
+            HEADER.levelChecksum(),
+            HEADER.dataChecksum(),
+            1,
+            7L,
+            "duel levels/grottan.json data/rules/modern.json 3:AFTERBURNER");
+    Replay replay = new Replay(duel, record().steps(), 1L);
+    assertEquals(duel, Replay.read(replay.write()).header());
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> new ReplayHeader("b", "l", "d", 1, 0L, "two\nlines"),
+        "the setup is one line");
+  }
+
+  @Test
+  @Krav("FX_R18.09")
+  void aRecordingOfTheFirstVersionIsStillReadAndPlaysBack() throws java.io.IOException {
+    String text;
+    try (java.io.InputStream in =
+        ReplayTest.class.getResourceAsStream("/replay/v1/flight.replay")) {
+      assertTrue(in != null, "the version 1 sample is missing");
+      text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    }
+    assertTrue(text.startsWith("fysix2-replay 1\n"));
+    Replay old = Replay.read(text);
+    assertEquals(ReplayHeader.NO_SETUP, old.header().setup(), "a flight of the lab");
+    assertEquals("w3-dev", old.header().build());
+    Simulation fresh = Fixtures.simulation();
+    Playback.run(old, old.header(), fresh, event -> {});
+    assertEquals(old.endHash(), fresh.stateHash());
+    assertEquals(120, fresh.tick());
   }
 
   @Test

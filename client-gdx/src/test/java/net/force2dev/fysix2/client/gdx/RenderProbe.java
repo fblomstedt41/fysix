@@ -385,7 +385,8 @@ public final class RenderProbe extends ApplicationAdapter {
   private static GameSession openGame() {
     return GameSession.open(
         RenderProbe::asset,
-        new GameSession.Environment(System.getLogger("probe"), settings -> {}, AudioPort.SILENT),
+        new GameSession.Environment(
+            System.getLogger("probe"), settings -> {}, AudioPort.SILENT, "probe", replay -> {}),
         Formats.readSettings(
             new java.io.ByteArrayInputStream(asset("data/settings.json")), "data/settings.json"));
   }

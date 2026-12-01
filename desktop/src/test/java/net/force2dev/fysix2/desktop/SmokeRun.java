@@ -27,7 +27,7 @@ import java.util.logging.Logger;
  */
 public final class SmokeRun extends ApplicationAdapter {
 
-  private final Game game = new Game(flight -> {});
+  private final Game game = new Game(flight -> {}, replay -> {});
   private final double seconds;
   private final Path report;
   private final List<String> logged = new ArrayList<>();

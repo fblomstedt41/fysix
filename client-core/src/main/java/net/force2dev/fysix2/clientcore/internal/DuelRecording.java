@@ -1,0 +1,112 @@
+package net.force2dev.fysix2.clientcore.internal;
+
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.session.api.Playback;
+import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.session.api.ReplayException;
+import net.force2dev.fysix2.session.api.ReplayHeader;
+import net.force2dev.fysix2.sim.api.Ability;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+
+/**
+ * How a duel is recorded and played back (FX_R18.09): the recording's header names the level, the
+ * rule set and each slot's lives and ability, and carries the program version and the checksums of
+ * the level and of the data the duel was played with (FX_R18.23). Every slot flies the fighter with
+ * the game's weapons, on its own team.
+ */
+public final class DuelRecording {
+
+  /** The files besides the level and the rule set that decide what happens in a duel. */
+  private static final List<String> DATA =
+      List.of(
+          "data/tuning.json",
+          "data/ships/fighter.json",
+          "data/weapons/cannon.json",
+          "data/weapons/bomb.json",
+          "data/weapons/shrapnel.json");
+
+  private static final String DUEL = "duel";
+
+  private DuelRecording() {}
+
+  /**
+   * The header of a duel's recording.
+   *
+   * @param data the game's files
+   * @param build the program version
+   * @param level the level's path
+   * @param rules the rule set's path
+   * @param pilots the slots
+   * @param seed the simulation's seed
+   * @return the header
+   */
+  static ReplayHeader header(
+      GameData data, String build, String level, String rules, List<Pilot> pilots, long seed) {
+    ByteArrayOutputStream all = new ByteArrayOutputStream();
+    for (String path : DATA) {
+      all.writeBytes(data.file(path));
+    }
+    all.writeBytes(data.file(rules));
+    StringBuilder setup =
+        new StringBuilder(DUEL).append(' ').append(level).append(' ').append(rules);
+    for (Pilot pilot : pilots) {
+      setup.append(' ').append(pilot.lives()).append(':').append(pilot.ability().name());
+    }
+    return new ReplayHeader(
+        build,
+        Replay.checksum(data.file(level)),
+        Replay.checksum(all.toByteArray()),
+        pilots.size(),
+        seed,
+        setup.toString());
+  }
+
+  /**
+   * Plays a recorded duel back with the game's files.
+   *
+   * @param data the game's files
+   * @param build this program's version
+   * @param replay the recording
+   * @return the state the duel ended in, which the playback has checked against the recording's
+   * @throws ReplayException when the recording is not a duel of this game, was made with another
+   *     program version, level or data, or does not lead to the state it recorded
+   */
+  public static long play(GameData data, String build, Replay replay) {
+    String[] words = replay.header().setup().split(" ", -1);
+    if (words.length < 4 || !words[0].equals(DUEL)) {
+      throw new ReplayException("the recording is not of a duel: " + replay.header().setup());
+    }
+    int level = GameData.DUEL_LEVELS.indexOf(words[1]);
+    int rules = GameData.RULE_SETS.indexOf(words[2]);
+    if (level < 0 || rules < 0) {
+      throw new ReplayException("the duel was played on a level or under rules this game lacks");
+    }
+    List<Pilot> pilots = new ArrayList<>();
+    try {
+      for (int slot = 0; slot + 3 < words.length; slot++) {
+        String[] pilot = words[slot + 3].split(":", -1);
+        pilots.add(
+            new Pilot(data.fighter, slot, Integer.parseInt(pilot[0]), Ability.valueOf(pilot[1])));
+      }
+    } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
+      throw new ReplayException("the recording's setup is damaged: " + replay.header().setup());
+    }
+    ReplayHeader current = header(data, build, words[1], words[2], pilots, replay.header().seed());
+    Simulation simulation =
+        Simulations.create(
+            new MatchSetup(
+                data.levels.get(level),
+                data.tuning,
+                data.rules.get(rules),
+                data.weapons(),
+                pilots,
+                replay.header().seed()));
+    Playback.run(replay, current, simulation, event -> {});
+    return simulation.stateHash();
+  }
+}

@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 import net.force2dev.fysix2.clientcore.api.FlightFiles;
 import net.force2dev.fysix2.clientcore.api.LabSession;
+import net.force2dev.fysix2.session.api.Replay;
 
 /** Starts the game in a desktop window. */
 public final class DesktopLauncher {
@@ -41,19 +42,22 @@ public final class DesktopLauncher {
   public static void main(String[] args) {
     Lwjgl3ApplicationConfiguration config = configuration("Fysix 2");
     try {
-      // The Gradle task `run` says where flights are saved; started any other way, none are.
+      // The Gradle task `run` says where flights and duels are saved; started any other way, none
+      // are.
       String flightDir = System.getProperty("fysix.flightDir");
       Consumer<LabSession.Flight> flights = flight -> {};
+      Consumer<Replay> recordings = replay -> {};
       if (flightDir != null) {
         DateTimeFormatter stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
-        flights =
+        FlightFiles files =
             new FlightFiles(
-                    Path.of(flightDir),
-                    () -> LocalDateTime.now(ZoneId.systemDefault()).format(stamp),
-                    LOG)
-                ::save;
+                Path.of(flightDir),
+                () -> LocalDateTime.now(ZoneId.systemDefault()).format(stamp),
+                LOG);
+        flights = files::save;
+        recordings = files::saveDuel;
       }
-      new Lwjgl3Application(new Game(flights), config);
+      new Lwjgl3Application(new Game(flights, recordings), config);
     } catch (RuntimeException e) {
       // Before the window is up this is most often a display that is asleep, or no desktop
       // session; later it is an error in the program. The log holds the details either way.
