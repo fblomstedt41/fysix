@@ -138,15 +138,6 @@ public final class LevelDocument {
   }
 
   /**
-   * The mirror on.
-   *
-   * @return the symmetry objects are placed with
-   */
-  public Symmetry symmetry() {
-    return editor.symmetry();
-  }
-
-  /**
    * The objects linked to an object as its mirror images.
    *
    * @param id the object
@@ -175,7 +166,8 @@ public final class LevelDocument {
 
   /**
    * Carries out several edits as one step to undo, such as a move and a turn made in one drag.
-   * Either all are carried out or, when one cannot be, none.
+   * Either all are carried out or, when one cannot be, none. Edits that leave the level as it was
+   * make no step. A step made after an undo forgets what was undone.
    *
    * @param edits the edits, in order
    * @throws IllegalArgumentException when one cannot be carried out; the level is then unchanged
@@ -184,6 +176,9 @@ public final class LevelDocument {
     State next = state;
     for (Edit edit : edits) {
       next = editor.apply(next, edit);
+    }
+    if (next.equals(state)) {
+      return;
     }
     undo.push(state);
     if (undo.size() > UNDO_STEPS) {

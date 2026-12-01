@@ -73,3 +73,25 @@ This note covers the logic. The window comes later and is not part of it.
 
 - **`ObjectList.search(document, text)`** lists the level's objects whose names hold the text, without regard to case, in the order of the file; an empty text lists them all. A start point, which has no name, is listed as `spawns[n]`, as the check's messages name it, so that a problem can be looked up in the list.
 - **`ObjectList.locate(document, id)`** gives where to go to see an object (FX_R11.24): the middle of the box round it and the box's size, so that the view can be moved and zoomed to show it. A body in orbit is shown where it is at time zero; a gate as the line it is; a pad as its top.
+
+## Addendum, 2026-12-01: what the reviews changed
+
+The architecture guard (`docs/waves/W5/arkitektur-editor-core.md`), the requirement auditor (`krav-editor-core.md`) and the level critic (`banor-flyglabb.md`) reviewed the module. Changed:
+
+- **FX_R11.05 is in progress, not done.** The document has undo and redo of every edit, 500 steps deep, but nothing in the editor lets a person use them until the window does; no other requirement asks the window for undo. The sentence under Consequences that FX_R11.05 "is shown whole by the document" is withdrawn.
+- **The check judges a level as the game does.** `LevelCheck.check(level, play)` takes `PlayData`: the tuning, the Fighter, the rule sets and the weapons. It asks the simulation's check of a match (`Simulations.check(MatchSetup)`) with a Fighter under every rule set, in every mode the level names, as `GameData` does for the shipped levels. A problem found under some rule sets only names them. Before, it asked with the flight lab's ship and rules, which agree with the Fighter only because the data give the same numbers.
+- **Numbers must be finite.** An edit that gives a field an infinity or a NaN is refused, and the check lists such a number in a level made elsewhere instead of letting the simulation crash on it. The format's own check lets them through.
+- **An edit that changes nothing is no step,** and a step made after an undo forgets what was undone; both are tested.
+- **A resized field moves the mirror lines,** so every mirror group is drawn again from its first member.
+- **`editor-core` is held to `StrictMath` and to collections of fixed order** by `archtest`, as this note claimed; the client's other rules still apply. The three `Map.of` it had are gone.
+- **Every field of every object has a decided role** in moving, turning and scaling (`TransformTest`): a place, a size, a direction, a vector, corners, an outline, an orbit, or kept. A field the format gains fails that test until someone decides how the edits treat it.
+- **The editor's time-zero places of moons** (used to move a moon alone and to go to it) are tested against the simulation's for every shipped level and for a moon of a moon.
+- **Unused:** `EditorDefaults.prototypes()` and `LevelDocument.symmetry()` are removed. The field texts are fixed once made.
+
+Recorded, not changed:
+
+- **The physics aids rely on the simulation's behaviour:** that the start-point check of a level without pilots measures `ship.thrustAccel`, that an idle ship never uses its engine, and that `Tuning.problem` sets no upper bound on that value. `AidsTest` fails if this stops holding (its field test runs on a level whose whole field is beyond the engine). A world without ships, or a view of gravity at any tick, in `sim.api` would remove the trick; that is the simulation's decision, with a note of its own. Going back on the time slider replays the world from tick 0.
+- **The window's logic** (tools, selection, hits, the editor's camera, test play) must have a place decided before the window's first commit: in `client-core` beside `GameSession`, with `client-core` depending on `editor-core`, or elsewhere. The guard proposes a rule that `client-gdx` makes no `Edit` itself.
+- **The schema is in `editor-core`,** where the plan put it in `format` (`docs/genomforandeplan.md`, the module table). It needs the editor's defaults and texts, and `format` should not carry the editor's words.
+- **`Checks.failed`** passes the format's error on to the editor's list instead of logging it, which `archtest`'s catch-block rule accepts by its name. A check in `format.api` that lists problems instead of throwing the first would remove both the catch and the limit to one structural problem.
+- **The flight lab's second start point** is sound and changes nothing the lab measures (the level critic ran the lab before and after). As a duel it is a very close one, and the level holds two players, not four. Whether the lab should name a mode at all is a question for the customer.

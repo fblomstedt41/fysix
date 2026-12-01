@@ -39,6 +39,14 @@ class DocumentTest {
   }
 
   @Test
+  void defaultsWithoutAnObjectOfEachKindAreRefused() {
+    LevelDef shipped = LevelDocument.create(DEFAULTS).level();
+    IllegalArgumentException error =
+        assertThrows(IllegalArgumentException.class, () -> EditorDefaults.of(shipped));
+    assertTrue(error.getMessage().contains(EditorDefaults.FILE), error.getMessage());
+  }
+
+  @Test
   @Krav({"FX_R11.02", "FX_R11.26"})
   void savingAndOpeningEveryShippedLevelGivesTheSameLevel() {
     for (String path : Shipped.levels()) {

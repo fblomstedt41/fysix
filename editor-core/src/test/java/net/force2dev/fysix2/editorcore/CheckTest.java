@@ -11,21 +11,25 @@ import net.force2dev.fysix2.editorcore.api.LevelDocument;
 import net.force2dev.fysix2.editorcore.api.LevelObject;
 import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
+import net.force2dev.fysix2.editorcore.api.PlayData;
 import net.force2dev.fysix2.editorcore.api.Problem;
 import net.force2dev.fysix2.editorcore.api.Problem.Severity;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.Point;
-import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
 class CheckTest {
 
   private static final EditorDefaults DEFAULTS = Shipped.defaults();
-  private static final TuningSet TUNING = Shipped.tuning();
+  private static final PlayData PLAY = Shipped.play();
 
   private static List<Problem> check(LevelDocument document) {
-    return LevelCheck.check(document.level(), TUNING);
+    return LevelCheck.check(document.level(), PLAY);
   }
 
   private static ObjectId place(LevelDocument document, ObjectKind kind, double x, double y) {
@@ -95,6 +99,66 @@ class CheckTest {
     // At 500 e/s² on the surface it is 222 there: stronger than the Fighter's 200.
     document.apply(new Edit.SetField(planet, "surfaceGravity", 500));
     only(document, Severity.ERROR, start, "stronger than the ship's engine");
+  }
+
+  @Test
+  @Krav("FX_R11.12")
+  void theStartPointsAreJudgedWithTheFighterTheGamePlaysWith() {
+    LevelDocument document = fresh();
+    ObjectId start = document.idOf(ObjectKind.SPAWN, 1);
+    ObjectId planet = place(document, ObjectKind.BODY, 5000, 2300);
+    document.apply(new Edit.SetField(planet, "surfaceGravity", 250));
+    assertEquals(List.of(), check(document), "111 e/s² against the Fighter's 200");
+    // A Fighter with a third of the engine, 67 e/s², cannot lift off there.
+    ShipDef fighter = PLAY.fighter();
+    ShipDef weak =
+        new ShipDef(
+            fighter.formatVersion(),
+            fighter.id(),
+            fighter.shape(),
+            fighter.radius(),
+            fighter.mass(),
+            fighter.engineForce() / 3,
+            fighter.turnRate(),
+            fighter.hull(),
+            fighter.shield(),
+            fighter.shieldDelay(),
+            fighter.shieldRate(),
+            fighter.energy(),
+            fighter.energyRate(),
+            fighter.fuel(),
+            fighter.fuelMass(),
+            fighter.weapons());
+    PlayData weaker = new PlayData(PLAY.tuning(), weak, PLAY.ruleSets(), PLAY.weapons());
+    List<Problem> found = LevelCheck.check(document.level(), weaker);
+    assertEquals(1, found.size(), found.toString());
+    assertEquals(start, document.idOf(found.get(0).kind(), found.get(0).index()));
+    assertTrue(found.get(0).message().contains("(67 e/s²)"), found.get(0).message());
+  }
+
+  @Test
+  @Krav("FX_R11.12")
+  void aNumberThatIsInfiniteOrNotANumberIsAnErrorNotACrash() {
+    LevelDef level =
+        new LevelDef(
+            FormatVersion.LEVEL,
+            "broken",
+            Double.POSITIVE_INFINITY,
+            4000,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(new SpawnDef(1000, 2000, Double.NaN), new SpawnDef(5000, 2000, 180)),
+            new Point(0, 0),
+            false);
+    List<Problem> found = LevelCheck.check(level, PLAY);
+    assertEquals(
+        List.of(
+            "width: must be a number, not Infinity",
+            "spawns[0].headingDegrees: must be a number, not NaN"),
+        found.stream().map(Problem::message).toList());
+    assertEquals(ObjectKind.SPAWN, found.get(1).kind());
+    assertEquals(0, found.get(1).index());
   }
 
   @Test

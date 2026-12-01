@@ -113,12 +113,15 @@ class ArchitectureTest {
   }
 
   /**
-   * The editor's logic is not replayed, but what it computes is saved, and its physics aids ask the
-   * simulation: it reads no clock, uses no randomness without a seed, no threads and no state that
-   * outlives a document (docs/adr/0058).
+   * The editor's logic is not replayed, but what it computes is saved and must come out the same on
+   * every platform: it reads no clock, uses no randomness without a seed, no {@code Math}, no
+   * collections of unstable order, no threads and no state that outlives a document
+   * (docs/adr/0058).
    */
   @Test
-  void editorLogicHasNoClockRandomnessThreadsOrStaticState() {
+  void editorLogicComputesTheSameEverywhereAndKeepsNoStaticState() {
+    ArchitectureRules.strictMathOnly(EDITOR_CORE).check(production);
+    ArchitectureRules.stableIterationOrder(EDITOR_CORE).check(production);
     ArchitectureRules.noWallClock(EDITOR_CORE).check(production);
     ArchitectureRules.seededRandomOnly(EDITOR_CORE).check(production);
     ArchitectureRules.singleThreaded(EDITOR_CORE).check(production);

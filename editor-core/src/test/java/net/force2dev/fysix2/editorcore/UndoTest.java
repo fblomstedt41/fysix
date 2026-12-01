@@ -85,11 +85,17 @@ class UndoTest {
             }
             int kind = after.size() < EDITS.size() ? after.size() : random.nextInt(EDITS.size());
             List<Edit> step = edit(document, EDITS.get(kind), random);
+            Snapshot last = after.isEmpty() ? original : after.get(after.size() - 1);
             document.apply(step);
+            Snapshot now = Snapshot.of(document);
+            if (now.equals(last)) {
+              // An edit that changes nothing, such as setting the modes the level has, is no step.
+              continue;
+            }
             for (Edit edit : step) {
               made.merge(edit.getClass(), 1, Integer::sum);
             }
-            after.add(Snapshot.of(document));
+            after.add(now);
             mirrored |= after.get(after.size() - 1).images().stream().anyMatch(i -> !i.isEmpty());
           }
           assertTrue(mirrored, "no object was linked to a mirror image");

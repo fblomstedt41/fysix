@@ -47,15 +47,6 @@ public final class Editor {
   }
 
   /**
-   * The mirror on.
-   *
-   * @return the symmetry objects are placed with
-   */
-  public Symmetry symmetry() {
-    return symmetry;
-  }
-
-  /**
    * A new id, never given before by this editor.
    *
    * @param kind the kind of object

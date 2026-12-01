@@ -1553,7 +1553,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R11.06
     text: "En egenskapspanel ska visa alla egenskaper hos det markerade, med enhet och förval."
     prio: Ska

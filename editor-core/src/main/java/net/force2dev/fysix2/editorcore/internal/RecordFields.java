@@ -150,6 +150,9 @@ public final class RecordFields {
       }
       return null;
     }
+    if (!finite(value)) {
+      throw new IllegalArgumentException(field + ": a number is needed, not " + value);
+    }
     if (type == double.class) {
       if (value instanceof Number number) {
         return number.doubleValue();
@@ -181,6 +184,28 @@ public final class RecordFields {
     }
     throw new IllegalArgumentException(
         field + ": a " + type.getSimpleName() + " is needed, not " + value);
+  }
+
+  /** Whether every number in a value, or in the records and lists it holds, is finite. */
+  private static boolean finite(Object value) {
+    if (value instanceof Double || value instanceof Float) {
+      return Double.isFinite(((Number) value).doubleValue());
+    }
+    if (value instanceof Record record) {
+      for (RecordComponent component : record.getClass().getRecordComponents()) {
+        if (!finite(read(record, component))) {
+          return false;
+        }
+      }
+    }
+    if (value instanceof List<?> list) {
+      for (Object item : list) {
+        if (!finite(item)) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   /**

@@ -116,6 +116,16 @@ class AidsTest {
     GravitySource farther = PhysicsAids.of(document.level(), TUNING, weaker).sources(0).get(0);
     assertEquals(300 * StrictMath.sqrt(2.5), farther.engineBoundary(), 1e-6);
 
+    // A ship that feels gravity half as hard again is held back from farther out.
+    TuningSet harder = TUNING.with("gravity.shipFactor", 1.5);
+    GravitySource felt = PhysicsAids.of(document.level(), harder, FIGHTER).sources(0).get(0);
+    assertEquals(300 * StrictMath.sqrt(1.5 * 1.25), felt.engineBoundary(), 1e-6);
+    FieldSample sample =
+        PhysicsAids.of(document.level(), harder, FIGHTER)
+            .field(0, 3350, 2000, 3350, 2000, 1, 1)
+            .get(0);
+    assertEquals(-1.5 * 250 * StrictMath.pow(300.0 / 350, 2), sample.pullX(), 1e-6);
+
     // A planet too weak to hold a Fighter has no such circle.
     document.apply(new Edit.SetField(document.idOf(ObjectKind.BODY, 0), "surfaceGravity", 150));
     assertEquals(

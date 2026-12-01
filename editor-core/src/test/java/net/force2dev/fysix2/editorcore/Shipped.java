@@ -5,12 +5,16 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import net.force2dev.fysix2.editorcore.api.EditorDefaults;
+import net.force2dev.fysix2.editorcore.api.PlayData;
 import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WeaponDef;
 
 /** The files the game ships with, as the editor's tests read them. */
 final class Shipped {
@@ -49,6 +53,31 @@ final class Shipped {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
+  }
+
+  /** What the game plays a level with: its tuning, the Fighter, every rule set and weapon. */
+  static PlayData play() {
+    List<RuleSet> rules = new ArrayList<>();
+    List<WeaponDef> weapons = new ArrayList<>();
+    try (Stream<Path> files = Files.list(ASSETS.resolve("data/rules"))) {
+      for (Path file : files.sorted().toList()) {
+        try (InputStream in = Files.newInputStream(file)) {
+          rules.add(Formats.readRules(in, file.getFileName().toString()));
+        }
+      }
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+    try (Stream<Path> files = Files.list(ASSETS.resolve("data/weapons"))) {
+      for (Path file : files.sorted().toList()) {
+        try (InputStream in = Files.newInputStream(file)) {
+          weapons.add(Formats.readWeapon(in, file.getFileName().toString()));
+        }
+      }
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+    return new PlayData(tuning(), fighter(), rules, weapons);
   }
 
   /** Every level in {@code assets/levels}, as paths under the assets, in name order. */

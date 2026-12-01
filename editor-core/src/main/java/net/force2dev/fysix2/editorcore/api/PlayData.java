@@ -1,0 +1,30 @@
+package net.force2dev.fysix2.editorcore.api;
+
+import java.util.List;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WeaponDef;
+
+/**
+ * What a level is played with, as the game reads it from its data files: the check judges a level
+ * with these, as the game does before a match (FX_R11.12).
+ *
+ * @param tuning the tuning values, {@code data/tuning.json}
+ * @param fighter the Fighter's ship class, {@code data/ships/fighter.json}
+ * @param ruleSets the rule sets the game offers, {@code data/rules/}; a start point must do under
+ *     every one, at least one
+ * @param weapons the weapons the game has, {@code data/weapons/}
+ */
+public record PlayData(
+    TuningSet tuning, ShipDef fighter, List<RuleSet> ruleSets, List<WeaponDef> weapons) {
+
+  /** Copies the lists, and refuses data without a rule set. */
+  public PlayData {
+    ruleSets = List.copyOf(ruleSets);
+    weapons = List.copyOf(weapons);
+    if (tuning == null || fighter == null || ruleSets.isEmpty()) {
+      throw new IllegalArgumentException("a level is played with tuning, a ship and a rule set");
+    }
+  }
+}

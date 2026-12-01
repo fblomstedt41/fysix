@@ -629,7 +629,7 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.02 | Man ska kunna skapa, öppna, spara och spara som, och ange banans namn, byggare, beskrivning, lägen och inställningar enligt FX_R07.01. | Ska | W5 | Önskemål | pågår |
 | FX_R11.03 | Väggar ska ritas som polygoner: lägga till, flytta och ta bort punkter, med fästning mot rutnät och vinklar, och val av material. | Ska | W5 | Fysix | pågår |
 | FX_R11.04 | Alla föremål som finns i spelet ska kunna placeras, flyttas, vridas, skalas, kopieras och tas bort, ett eller flera åt gången. | Ska | W5 | Önskemål | pågår |
-| FX_R11.05 | Ångra och gör om ska finnas i minst 100 steg. | Ska | W5 | Förslag | klar |
+| FX_R11.05 | Ångra och gör om ska finnas i minst 100 steg. | Ska | W5 | Förslag | pågår |
 | FX_R11.06 | En egenskapspanel ska visa alla egenskaper hos det markerade, med enhet och förval. | Ska | W5 | Fysix | pågår |
 | FX_R11.07 | Gravitationsfältet ska kunna visas ovanpå banan, med räckvidd per källa och den gräns där dragningen är lika med Fighterns acceleration. | Ska | W5 | Förslag | pågår |
 | FX_R11.08 | Fasta banor för planeter och månar ska ritas ut, och en tidsreglage ska visa var kropparna är vid en viss speltid. | Ska | W5 | Förslag | pågår |

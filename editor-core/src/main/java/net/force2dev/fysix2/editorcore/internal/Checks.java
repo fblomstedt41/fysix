@@ -1,10 +1,13 @@
 package net.force2dev.fysix2.editorcore.internal;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
+import net.force2dev.fysix2.editorcore.api.PlayData;
 import net.force2dev.fysix2.editorcore.api.Problem;
 import net.force2dev.fysix2.editorcore.api.Problem.Severity;
 import net.force2dev.fysix2.format.api.BodyDef;
@@ -12,9 +15,11 @@ import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
-import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.Simulations;
 
 /** The editor's check of a level (FX_R11.12, FX_R11.27). */
@@ -32,19 +37,19 @@ public final class Checks {
    * Lists a level's problems.
    *
    * @param level the level
-   * @param tuning the tuning values it is played with
+   * @param play what it is played with
    * @return errors first, then warnings
    */
-  public static List<Problem> problems(LevelDef level, TuningSet tuning) {
+  public static List<Problem> problems(LevelDef level, PlayData play) {
     List<Problem> errors = new ArrayList<>();
     List<String> messages = new ArrayList<>();
+    boolean numbers = numbers(level, "", messages);
     modes(level, messages);
     boolean bodiesWhole = references(level, messages);
     zones(level, messages);
-    boolean readable = bodiesWhole && readable(level, messages);
+    boolean readable = numbers && bodiesWhole && readable(level, messages);
     if (readable) {
-      // The simulation's own check: start points and loose objects (FX_R07.09).
-      messages.addAll(Simulations.check(level, tuning, 1));
+      matches(level, play, messages);
     }
     for (String message : messages) {
       errors.add(problem(level, Severity.ERROR, message));
@@ -81,6 +86,70 @@ public final class Checks {
     if (!out.contains(message)) {
       out.add(message);
     }
+  }
+
+  /**
+   * The simulation's own check of every match the level can be played in, as the game makes it:
+   * Fighters under each rule set, in each mode the level names (FX_R07.09). A problem found under
+   * some rule sets only says which.
+   */
+  private static void matches(LevelDef level, PlayData play, List<String> out) {
+    Map<String, List<String>> found = new LinkedHashMap<>();
+    for (RuleSet rules : play.ruleSets()) {
+      for (String mode : level.modes()) {
+        if (!MatchSetup.DUEL.equals(mode) && !MatchSetup.RACE.equals(mode)) {
+          continue;
+        }
+        List<Pilot> pilots = List.of(new Pilot(play.fighter(), 0, rules.lives()));
+        MatchSetup setup =
+            new MatchSetup(level, play.tuning(), rules, play.weapons(), pilots, 0L, mode);
+        for (String problem : Simulations.check(setup)) {
+          List<String> sets = found.computeIfAbsent(problem, p -> new ArrayList<>());
+          if (!sets.contains(rules.name())) {
+            sets.add(rules.name());
+          }
+        }
+      }
+    }
+    for (Map.Entry<String, List<String>> problem : found.entrySet()) {
+      boolean everywhere = problem.getValue().size() == play.ruleSets().size();
+      String message =
+          everywhere
+              ? problem.getKey()
+              : problem.getKey() + " (under " + String.join(", ", problem.getValue()) + ")";
+      if (!out.contains(message)) {
+        out.add(message);
+      }
+    }
+  }
+
+  /**
+   * Every number of the level must be a number: the format's check lets through an infinity or a
+   * NaN, which the simulation cannot use.
+   *
+   * @return whether every number is finite
+   */
+  private static boolean numbers(Object value, String where, List<String> out) {
+    boolean finite = true;
+    if (value instanceof Double number) {
+      if (!Double.isFinite(number)) {
+        out.add(where + ": must be a number, not " + number);
+        return false;
+      }
+    } else if (value instanceof Record record) {
+      for (var component : record.getClass().getRecordComponents()) {
+        Object inner = RecordFields.get(record, component.getName());
+        String path = where.isEmpty() ? component.getName() : where + "." + component.getName();
+        finite &= numbers(inner, path, out);
+      }
+    } else if (value instanceof List<?> list) {
+      for (int i = 0; i < list.size(); i++) {
+        Object item = list.get(i);
+        String name = item instanceof Record record ? Levels.name(record) : null;
+        finite &= numbers(item, where + "[" + (name != null ? name : String.valueOf(i)) + "]", out);
+      }
+    }
+    return finite;
   }
 
   /** Each mode the level names needs its objects. */

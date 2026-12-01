@@ -298,6 +298,50 @@ class CommandsTest {
 
   @Test
   @Krav("FX_R11.05")
+  void aNewEditAfterAnUndoForgetsWhatWasUndone() {
+    LevelDocument document = LevelDocument.create(DEFAULTS);
+    ObjectId pad = place(document, ObjectKind.PAD, 1000, 1000);
+    document.apply(new Edit.Move(List.of(pad), 100, 0));
+    document.undo();
+    assertTrue(document.canRedo());
+    document.apply(new Edit.Move(List.of(pad), 0, 100));
+    assertFalse(document.canRedo(), "the undone move is gone");
+    assertThrows(IllegalStateException.class, document::redo);
+    assertEquals(1100, ((PadDef) document.object(pad).def()).y());
+  }
+
+  @Test
+  @Krav("FX_R11.05")
+  void editsThatChangeNothingAreNoStepToUndo() {
+    LevelDocument document = LevelDocument.create(DEFAULTS);
+    ObjectId pad = place(document, ObjectKind.PAD, 1000, 1000);
+    document.undo();
+    document.redo();
+    document.apply(List.of());
+    document.apply(new Edit.Move(List.of(pad), 0, 0));
+    document.apply(new Edit.SetField(pad, "width", ((PadDef) document.object(pad).def()).width()));
+    document.undo();
+    assertFalse(document.canUndo(), "only the placing was a step");
+  }
+
+  @Test
+  void aValueThatIsNotAFiniteNumberIsRefused() {
+    LevelDocument document = LevelDocument.create(DEFAULTS);
+    ObjectId start = document.idOf(ObjectKind.SPAWN, 0);
+    LevelDef before = document.level();
+    for (Edit edit :
+        List.<Edit>of(
+            new Edit.SetLevelField("width", Double.POSITIVE_INFINITY),
+            new Edit.SetLevelField("uniformGravity", new Point(Double.NaN, 0)),
+            new Edit.SetField(start, "headingDegrees", Double.NaN),
+            new Edit.Move(List.of(start), Double.NEGATIVE_INFINITY, 0))) {
+      assertThrows(IllegalArgumentException.class, () -> document.apply(edit), edit.toString());
+    }
+    assertEquals(before, document.level());
+  }
+
+  @Test
+  @Krav("FX_R11.05")
   void severalEditsGroupedAreOneStepToUndo() {
     LevelDocument document = LevelDocument.create(DEFAULTS);
     ObjectId pad = place(document, ObjectKind.PAD, 1000, 1000);

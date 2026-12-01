@@ -109,6 +109,9 @@ public final class Mirrors {
       groups.add(group);
     }
     State next = new State(after.settings(), objects, groups);
+    boolean resized =
+        before.settings().width() != after.settings().width()
+            || before.settings().height() != after.settings().height();
     for (MirrorGroup group : groups) {
       int driver = -1;
       for (int i = 0; i < group.members().size() && driver < 0; i++) {
@@ -116,6 +119,10 @@ public final class Mirrors {
         if (was != null && !was.equals(next.def(group.members().get(i)))) {
           driver = i;
         }
+      }
+      if (driver < 0 && resized) {
+        // The lines go through the field's middle, which has moved.
+        driver = 0;
       }
       if (driver >= 0) {
         next = redraw(next, group, driver);

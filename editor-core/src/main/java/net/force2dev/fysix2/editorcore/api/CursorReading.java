@@ -14,8 +14,10 @@ public record CursorReading(double escapeSpeed, double circularSpeed, String aro
 
   /**
    * A ship passing through the cursor at a given speed, at right angles to the direction of the
-   * body that pulls hardest, so that the cursor is the nearest it comes: the path before and after
-   * is worked out by the simulation's prediction, with the bodies moving as they will.
+   * body that pulls hardest, so that the cursor is the nearest it comes. The path after the cursor
+   * is the simulation's prediction, with the bodies moving as they will; the path before it is
+   * taken as the prediction of a throw the other way, which is exact while the bodies stand still
+   * and an estimate when they move.
    *
    * @param outcome how the pass ends
    * @param turnDegrees how many degrees the path turns from where it comes from to where it goes,

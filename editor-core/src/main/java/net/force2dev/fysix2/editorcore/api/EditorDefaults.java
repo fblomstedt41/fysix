@@ -1,7 +1,6 @@
 package net.force2dev.fysix2.editorcore.api;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.editorcore.internal.Levels;
 import net.force2dev.fysix2.editorcore.internal.RecordFields;
@@ -27,8 +26,7 @@ public final class EditorDefaults {
   private final OrbitDef orbit;
 
   private EditorDefaults(LevelDef template) {
-    Map<String, Object> spawns = Map.of("spawns", template.spawns());
-    this.newLevel = RecordFields.copy(Levels.settings(template), spawns);
+    this.newLevel = RecordFields.with(Levels.settings(template), "spawns", template.spawns());
     OrbitDef firstOrbit = null;
     for (Map.Entry<ObjectKind, Record> object : Levels.objects(template)) {
       Record def = object.getValue();
@@ -58,8 +56,8 @@ public final class EditorDefaults {
    *
    * @param template the level read from {@link #FILE}
    * @return the defaults
-   * @throws IllegalArgumentException when the level lacks an object of some kind, a body without an
-   *     orbit, or a body with an orbit around a fixed point
+   * @throws IllegalArgumentException when the level lacks an object of some kind (for bodies, one
+   *     that stands still), or has no body whose orbit circles a fixed point
    */
   public static EditorDefaults of(LevelDef template) {
     return new EditorDefaults(template);
@@ -92,14 +90,5 @@ public final class EditorDefaults {
    */
   public OrbitDef orbit() {
     return orbit;
-  }
-
-  /**
-   * The prototypes of every kind, in the order of the level file.
-   *
-   * @return the records
-   */
-  public List<Record> prototypes() {
-    return List.copyOf(prototypes.values());
   }
 }

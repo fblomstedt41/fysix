@@ -129,6 +129,17 @@ class MirrorTest {
 
   @Test
   @Krav("FX_R11.10")
+  void whenTheFieldIsResizedTheImagesMoveWithItsMiddle() {
+    LevelDocument document = LevelDocument.create(DEFAULTS);
+    document.setSymmetry(Symmetry.LEFT_RIGHT);
+    ObjectId start = place(document, ObjectKind.SPAWN, 1000, 1500);
+    document.apply(new Edit.SetLevelField("width", 10_000));
+    assertAt(new Point(9000, 1500), at(document, document.images(start).get(0)));
+    assertAt(new Point(1000, 1500), at(document, start));
+  }
+
+  @Test
+  @Krav("FX_R11.10")
   void anObjectOnTheMirrorLineHasNoImageOnItself() {
     LevelDocument document = LevelDocument.create(DEFAULTS);
     document.setSymmetry(Symmetry.QUARTERS);
@@ -198,7 +209,7 @@ class MirrorTest {
     assertEquals(4, level.bodies().size());
     assertEquals(
         List.of(1, 2), level.gates().stream().map(GateDef::number).toList(), "on the line");
-    assertEquals(List.of(), LevelCheck.check(level, Shipped.tuning()));
+    assertEquals(List.of(), LevelCheck.check(level, Shipped.play()));
     LevelDef saved =
         LevelDocument.open(document.saveAs("fair.json"), "fair.json", DEFAULTS).level();
     assertEquals(level, saved);

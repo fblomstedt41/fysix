@@ -79,6 +79,10 @@ public final class ProbeWorld {
     return simulation.view();
   }
 
+  private static LevelDef withSpawn(LevelDef level, SpawnDef spawn) {
+    return RecordFields.with(level, "spawns", List.of(spawn));
+  }
+
   /** The level with a start point the simulation accepts. */
   private static LevelDef placed(LevelDef level, TuningSet tuning) {
     List<SpawnDef> tries = new ArrayList<>(level.spawns());
@@ -88,7 +92,7 @@ public final class ProbeWorld {
             new SpawnDef(level.width() * (i + 0.5) / TRIES, level.height() * (j + 0.5) / TRIES, 0));
       }
     }
-    LevelDef first = RecordFields.copy(level, Map.of("spawns", List.of(tries.get(0))));
+    LevelDef first = withSpawn(level, tries.get(0));
     try {
       LevelChecks.structure(first, "level");
     } catch (FormatException e) {
@@ -96,7 +100,7 @@ public final class ProbeWorld {
           "the level's gravity cannot be shown until it is fixed: " + e.getMessage(), e);
     }
     for (SpawnDef spawn : tries) {
-      LevelDef candidate = RecordFields.copy(level, Map.of("spawns", List.of(spawn)));
+      LevelDef candidate = withSpawn(level, spawn);
       if (Simulations.check(candidate, tuning, 1).isEmpty()) {
         return candidate;
       }
