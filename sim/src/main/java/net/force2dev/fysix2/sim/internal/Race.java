@@ -11,8 +11,8 @@ import net.force2dev.fysix2.sim.api.SimEvent;
 /**
  * The race (FX_R09.01.02, FX_R09.05): the gates are passed in the order of their numbers, each the
  * way it points. A destroyed ship comes back at the last gate it passed, and its race time gets a
- * penalty. The race is over when every ship has finished or the time is up; the fastest finisher
- * wins.
+ * penalty. The race is over when every ship has finished or the time is up, or, first to the
+ * finish, when one ship has finished; the fastest finisher wins.
  */
 final class Race {
 
@@ -22,6 +22,10 @@ final class Race {
   private static final int ENDLESS = 1_000_000;
 
   final boolean on;
+
+  /** Whether the race ends when the first ship finishes, rather than when all have. */
+  private final boolean firstPast;
+
   private final GateDef[] gates;
   private final Ships ships;
   private final Combat combat;
@@ -34,7 +38,14 @@ final class Race {
   boolean over;
   int winner = Duel.NO_TEAM;
 
-  Race(List<GateDef> defs, Ships ships, Combat combat, Rules rules, Tuning tuning, boolean on) {
+  Race(
+      List<GateDef> defs,
+      Ships ships,
+      Combat combat,
+      Rules rules,
+      Tuning tuning,
+      boolean on,
+      boolean firstPast) {
     List<GateDef> sorted = new ArrayList<>(defs);
     sorted.sort(Comparator.comparingInt(GateDef::number));
     this.gates = sorted.toArray(new GateDef[0]);
@@ -43,6 +54,7 @@ final class Race {
     this.rules = rules;
     this.tuning = tuning;
     this.on = on;
+    this.firstPast = firstPast;
     next = new int[ships.count];
     finished = new boolean[ships.count];
     finishSeconds = new double[ships.count];
@@ -116,11 +128,13 @@ final class Race {
       return;
     }
     boolean all = true;
+    boolean any = false;
     for (int i = 0; i < ships.count; i++) {
       all &= finished[i];
+      any |= finished[i];
     }
     boolean timeUp = rules.timeLimitSteps > 0 && ticksDone >= rules.timeLimitSteps;
-    if (all || timeUp) {
+    if (all || timeUp || (firstPast && any)) {
       over = true;
       int best = -1;
       for (int i = 0; i < ships.count; i++) {

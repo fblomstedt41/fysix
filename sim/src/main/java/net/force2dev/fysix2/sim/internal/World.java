@@ -96,7 +96,7 @@ public final class World implements Simulation {
    * @param seed the seed of everything random in the match
    */
   public World(LevelDef level, TuningSet tuningSet, int players, long seed) {
-    this(level, tuningSet, players, List.of(), List.of(), Rules.lab(level), seed, false);
+    this(level, tuningSet, players, List.of(), List.of(), Rules.lab(level), seed, false, false);
   }
 
   /**
@@ -113,7 +113,8 @@ public final class World implements Simulation {
         setup.weapons(),
         Rules.of(setup.rules(), setup.level()),
         setup.seed(),
-        MatchSetup.RACE.equals(setup.mode()));
+        setup.race(),
+        MatchSetup.RACE_FIRST.equals(setup.mode()));
   }
 
   private World(
@@ -124,7 +125,8 @@ public final class World implements Simulation {
       List<WeaponDef> weapons,
       Rules rules,
       long seed,
-      boolean race) {
+      boolean race,
+      boolean firstPast) {
     this.level = level;
     this.seed = seed;
     this.rules = rules;
@@ -151,7 +153,7 @@ public final class World implements Simulation {
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.duel = new Duel(ships, rules);
-    this.race = new Race(level.gates(), ships, combat, rules, tuning, race);
+    this.race = new Race(level.gates(), ships, combat, rules, tuning, race, firstPast);
     this.abilities =
         new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
     if (LevelDef.FUEL_SCARCE.equals(level.fuel())) {

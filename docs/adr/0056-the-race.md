@@ -36,3 +36,9 @@ FX_R09.01.02 asks for the race (1–4 players): through numbered gates on time, 
 - **`Bots.racer()`** (`ai.api`) is a bot that races. It aims for a point before the next gate when it is on the wrong side or far off to the side, and through the gate when it is behind it and in its funnel. It keeps up to 260 e/s toward its target, makes up for gravity, and gives gas only when turned within half a radian of where it wants to push. It does not fire.
 - **W5's proof that every race level can be finished:** `RaceBotTest` lets the racing bot fly every shipped level made for races, and it must finish within three minutes.
 - The game's menu still seats the simple duel bot; a bot seat in a race comes with the bots of W6.
+
+## Addendum, 2026-12-01: first to the finish
+
+- **`MatchSetup.RACE_FIRST`** (`race-first`) is the race that ends when the first ship has passed the last gate, in that step; that ship's team wins. The race of `RACE` still ends when every ship has finished or the time is up. Both end when the rule set's time runs out.
+- **Both are played on the levels made for races:** a level names only `race`, and `MatchSetup.levelMode` gives the mode a level must name for a match. `MatchSetup.race()` tells whether a match is a race of either kind.
+- **The setup menu's choice between the two** comes with the client's next changes. Until then FX_R09.01.02 is in progress.

@@ -157,6 +157,57 @@ class RaceTest {
   }
 
   @Test
+  @Krav("FX_R09.01.02")
+  void firstToTheFinishEndsTheRaceWhenOneShipHasPassedTheLastGate() {
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(10_000, 50_000, 0)
+            .spawn(10_000, 60_000, 0)
+            .gate("ett", 1, 10_400, 50_000, 0, 200)
+            .gate("mål", 2, 10_800, 50_000, 0, 200)
+            .modes("race")
+            .build();
+    for (String mode : List.of(MatchSetup.RACE_FIRST, MatchSetup.RACE)) {
+      Simulation sim =
+          Simulations.create(
+              new MatchSetup(
+                  level,
+                  TestWorlds.tuning(),
+                  TestWorlds.modern(),
+                  List.of(TestWorlds.cannon()),
+                  List.of(
+                      new Pilot(TestWorlds.fighter(), 0, 3), new Pilot(TestWorlds.fighter(), 1, 3)),
+                  0L,
+                  mode));
+      List<SimEvent> out = run(sim, 120 * 4, List.of(TestWorlds.thrust(), PlayerInput.NONE));
+      assertTrue(sim.view().race(0).finished(), mode);
+      boolean first = MatchSetup.RACE_FIRST.equals(mode);
+      assertEquals(first, sim.view().match().over(), mode + ": over when the first is past");
+      if (first) {
+        SimEvent.GatePassed last = gates(out).get(1);
+        SimEvent.MatchOver over =
+            (SimEvent.MatchOver)
+                out.stream().filter(SimEvent.MatchOver.class::isInstance).findFirst().orElseThrow();
+        assertEquals(last.tick(), over.tick(), "in the step it passed the last gate");
+        assertEquals(0, over.winner());
+      }
+    }
+    // A race of either kind is played on the levels made for races.
+    assertEquals(MatchSetup.RACE, MatchSetup.levelMode(MatchSetup.RACE_FIRST));
+    assertTrue(
+        Simulations.check(
+                new MatchSetup(
+                    level,
+                    TestWorlds.tuning(),
+                    TestWorlds.modern(),
+                    List.of(TestWorlds.cannon()),
+                    List.of(new Pilot(TestWorlds.fighter(), 0, 3)),
+                    0L,
+                    MatchSetup.RACE_FIRST))
+            .isEmpty());
+  }
+
+  @Test
   @Krav("FX_R09.05")
   void aDestroyedRacerComesBackAtItsLastGateWithAPenalty() {
     // A deadly wall right after gate 1.
