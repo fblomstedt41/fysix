@@ -14,5 +14,5 @@
   "energyRate" : 20,
   "fuel" : 100,
   "fuelMass" : 0.01,
-  "weapons" : [ "cannon" ]
+  "weapons" : [ "cannon", "bomb" ]
 }

@@ -66,6 +66,23 @@ final class Explosions {
     explode(free.x[f], free.y[f], free.vx[f], free.vy[f], free.defs[f].mass(), -1, by, now, out);
   }
 
+  /**
+   * Sets off the blast of a shot that explodes where it ends, as a bomb (FX_R06.04.07).
+   *
+   * @param owner the slot of the player whose shot it was, or -1
+   */
+  void blast(double x, double y, WeaponDef weapon, int owner, long now, List<SimEvent> out) {
+    waves.start(
+        x,
+        y,
+        weapon.blastImpulse(),
+        weapon.blastReach(),
+        weapon.blastDamagePerImpulse(),
+        owner,
+        now,
+        out);
+  }
+
   private void explode(
       double x,
       double y,

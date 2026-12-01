@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 1,
+  "formatVersion" : 2,
   "id" : "shrapnel",
   "muzzleSpeed" : 300,
   "fireRate" : 1,
@@ -11,5 +11,8 @@
   "gravityFactor" : 1,
   "energyCost" : 0,
   "ammoCost" : 0,
-  "maxLive" : 64
+  "maxLive" : 64,
+  "blastImpulse" : 0,
+  "blastReach" : 0,
+  "blastDamagePerImpulse" : 0
 }

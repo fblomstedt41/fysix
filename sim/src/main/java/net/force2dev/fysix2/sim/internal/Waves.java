@@ -25,6 +25,7 @@ final class Waves {
   private final double[] impulse = new double[MAX];
   private final double[] speed = new double[MAX];
   private final double[] width = new double[MAX];
+  private final double[] hurtRate = new double[MAX];
   private final int[] by = new int[MAX];
   private final long[] started = new long[MAX];
   private final boolean[] live = new boolean[MAX];
@@ -51,6 +52,24 @@ final class Waves {
    * @param by the slot of the player it is booked on, or -1
    */
   void start(double cx, double cy, double push, double far, int by, long now, List<SimEvent> out) {
+    start(cx, cy, push, far, tuning.waveDamagePerImpulse, by, now, out);
+  }
+
+  /**
+   * Starts a wave that hurts by its own rate, as a bomb's does (FX_R06.04.07).
+   *
+   * @param damagePerImpulse what it does near its centre per unit of impulse
+   * @param by the slot of the player it is booked on, or -1
+   */
+  void start(
+      double cx,
+      double cy,
+      double push,
+      double far,
+      double damagePerImpulse,
+      int by,
+      long now,
+      List<SimEvent> out) {
     int w = -1;
     for (int k = 0; k < MAX && w < 0; k++) {
       if (!live[k]) {
@@ -83,6 +102,7 @@ final class Waves {
     impulse[w] = push;
     speed[w] = tuning.waveFrontSpeed;
     width[w] = tuning.waveFrontWidth;
+    hurtRate[w] = damagePerImpulse;
     this.by[w] = by;
     started[w] = now;
     live[w] = true;
@@ -112,7 +132,7 @@ final class Waves {
           ships.landedOn[i] = Ships.NOT_LANDED;
           double hurtWithin = tuning.waveDamageReach * reach[w];
           if (d < hurtWithin) {
-            double damage = impulse[w] * tuning.waveDamagePerImpulse * (1 - d / hurtWithin);
+            double damage = impulse[w] * hurtRate[w] * (1 - d / hurtWithin);
             combat.hurt(
                 i, by[w], SimEvent.DamageCause.WAVE, damage, ships.x[i], ships.y[i], now, out);
           }
@@ -133,12 +153,7 @@ final class Waves {
           free.vy[i] += dy / d * change;
           double hurtWithin = tuning.waveDamageReach * reach[w];
           if (d < hurtWithin) {
-            combat.hurtObject(
-                i,
-                by[w],
-                impulse[w] * tuning.waveDamagePerImpulse * (1 - d / hurtWithin),
-                now,
-                out);
+            combat.hurtObject(i, by[w], impulse[w] * hurtRate[w] * (1 - d / hurtWithin), now, out);
           }
         }
       }
@@ -216,6 +231,7 @@ final class Waves {
       h = StateHash.mix(h, Double.doubleToLongBits(radius[w]));
       h = StateHash.mix(h, Double.doubleToLongBits(reach[w]));
       h = StateHash.mix(h, Double.doubleToLongBits(impulse[w]));
+      h = StateHash.mix(h, Double.doubleToLongBits(hurtRate[w]));
       h = StateHash.mix(h, by[w]);
       for (int i = 0; i < ships.count; i++) {
         h = StateHash.mix(h, shipPushed[i]);

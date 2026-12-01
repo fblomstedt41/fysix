@@ -70,10 +70,15 @@ final class Combat {
   }
 
   private WeaponDef primary(ShipDef ship) {
-    if (ship.weapons().isEmpty()) {
+    return mounted(ship, 0);
+  }
+
+  /** The weapon a ship class carries in a mount, or null when it has none there. */
+  private WeaponDef mounted(ShipDef ship, int mount) {
+    if (ship.weapons().size() <= mount) {
       return null;
     }
-    String id = ship.weapons().get(0);
+    String id = ship.weapons().get(mount);
     for (WeaponDef weapon : weapons) {
       if (weapon.id().equals(id)) {
         return weapon;
@@ -94,39 +99,51 @@ final class Combat {
         continue;
       }
       ships.cooldown[i] = StrictMath.max(0, ships.cooldown[i] - 1);
-      WeaponDef weapon = primary(ship);
-      if (!rules.weapons
-          || weapon == null
-          || !inputs.get(i).isHeld(PlayerInput.BUTTON_FIRE)
-          || ships.cooldown[i] > 0
-          || ships.energy[i] < weapon.energyCost()
-          || shots.full()
-          || shots.live(i, weapon) >= weapon.maxLive()) {
-        continue;
+      ships.secondCooldown[i] = StrictMath.max(0, ships.secondCooldown[i] - 1);
+      if (inputs.get(i).isHeld(PlayerInput.BUTTON_FIRE)
+          && ships.cooldown[i] <= 0
+          && fireOne(i, primary(ship), now, out)) {
+        ships.cooldown[i] += SimConstants.TICKS_PER_SECOND / primary(ship).fireRate();
       }
-      double cos = StrictMath.cos(ships.heading[i]);
-      double sin = StrictMath.sin(ships.heading[i]);
-      shots.add(
-          ships.x[i],
-          ships.y[i],
-          ships.vx[i] + cos * weapon.muzzleSpeed(),
-          ships.vy[i] + sin * weapon.muzzleSpeed(),
-          i,
-          weapon);
-      // The gun recoils by the shot's momentum relative to the ship, once the shot has left
-      // (FX_R05.04). A landed ship is
-      // held by the surface it sits on.
-      if (!ships.landed(i)) {
-        double recoil = weapon.shotMass() * weapon.muzzleSpeed() / ships.mass(i, tuning);
-        ships.vx[i] -= cos * recoil;
-        ships.vy[i] -= sin * recoil;
+      // The second mount, such as the fighter's bomb, fires with its own button (FX_R06.04.07).
+      if (inputs.get(i).isHeld(PlayerInput.BUTTON_SECONDARY)
+          && ships.secondCooldown[i] <= 0
+          && fireOne(i, mounted(ship, 1), now, out)) {
+        ships.secondCooldown[i] += SimConstants.TICKS_PER_SECOND / mounted(ship, 1).fireRate();
       }
-      ships.energy[i] -= weapon.energyCost();
-      // Firing ends the protection a ship has when it comes back (FX_R02.10).
-      ships.invulnerable[i] = 0;
-      ships.cooldown[i] += SimConstants.TICKS_PER_SECOND / weapon.fireRate();
-      out.add(new SimEvent.Fired(now, i, weapon.id(), ships.x[i], ships.y[i]));
     }
+  }
+
+  /** Fires one shot of a weapon if the ship can; tells whether it did. */
+  private boolean fireOne(int i, WeaponDef weapon, long now, List<SimEvent> out) {
+    if (!rules.weapons
+        || weapon == null
+        || ships.energy[i] < weapon.energyCost()
+        || shots.full()
+        || shots.live(i, weapon) >= weapon.maxLive()) {
+      return false;
+    }
+    double cos = StrictMath.cos(ships.heading[i]);
+    double sin = StrictMath.sin(ships.heading[i]);
+    shots.add(
+        ships.x[i],
+        ships.y[i],
+        ships.vx[i] + cos * weapon.muzzleSpeed(),
+        ships.vy[i] + sin * weapon.muzzleSpeed(),
+        i,
+        weapon);
+    // The gun recoils by the shot's momentum relative to the ship, once the shot has left
+    // (FX_R05.04). A landed ship is held by the surface it sits on.
+    if (!ships.landed(i)) {
+      double recoil = weapon.shotMass() * weapon.muzzleSpeed() / ships.mass(i, tuning);
+      ships.vx[i] -= cos * recoil;
+      ships.vy[i] -= sin * recoil;
+    }
+    ships.energy[i] -= weapon.energyCost();
+    // Firing ends the protection a ship has when it comes back (FX_R02.10).
+    ships.invulnerable[i] = 0;
+    out.add(new SimEvent.Fired(now, i, weapon.id(), ships.x[i], ships.y[i]));
+    return true;
   }
 
   /**
@@ -229,6 +246,9 @@ final class Combat {
           hurtObject(
               loose, shots.owner[s], weapon.damage() + weapon.impactDamage() * energy, now, out);
         }
+        if (weapon.explodes() && explosions != null) {
+          explosions.blast(hitX, hitY, weapon, shots.owner[s], now, out);
+        }
         shots.remove(s);
         continue;
       }
@@ -236,6 +256,10 @@ final class Combat {
       shots.y[s] = py + dy;
       shots.age[s]++;
       if (shots.age[s] >= weapon.life() * SimConstants.TICKS_PER_SECOND) {
+        // A bomb's fuse has burnt down (FX_R06.04.07).
+        if (weapon.explodes() && explosions != null) {
+          explosions.blast(shots.x[s], shots.y[s], weapon, shots.owner[s], now, out);
+        }
         shots.remove(s);
       }
     }

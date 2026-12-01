@@ -80,8 +80,13 @@ class GameViewTest {
         bots.add(false);
         controls.add(PlayerInput.NONE);
       }
-      sim = Simulations.create(new MatchSetup(map, tuning, set, List.of(cannon), pilots, 0L));
-      view = new GameView(tuning, fighter, List.of(cannon), set, settings, who, bots);
+      List<WeaponDef> weapons =
+          List.of(
+              cannon,
+              read("data/weapons/bomb.json", Formats::readWeapon),
+              read("data/weapons/shrapnel.json", Formats::readWeapon));
+      sim = Simulations.create(new MatchSetup(map, tuning, set, weapons, pilots, 0L));
+      view = new GameView(tuning, fighter, weapons, set, settings, who, bots);
       input = new InputMapper(settings);
     }
 

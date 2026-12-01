@@ -52,6 +52,14 @@ final class BotWorlds {
     return read("data/weapons/cannon.json", Formats::readWeapon);
   }
 
+  /** Every weapon the game ships with: the fighter's cannon and bomb, and shrapnel. */
+  static List<WeaponDef> weapons() {
+    return List.of(
+        cannon(),
+        read("data/weapons/bomb.json", Formats::readWeapon),
+        read("data/weapons/shrapnel.json", Formats::readWeapon));
+  }
+
   static RuleSet modern() {
     return read("data/rules/modern.json", Formats::readRules);
   }
@@ -78,6 +86,6 @@ final class BotWorlds {
     for (int i = 0; i < lives.length; i++) {
       pilots.add(new Pilot(fighter(), i, lives[i]));
     }
-    return new MatchSetup(level, tuning(), modern(), List.of(cannon()), pilots, 0L);
+    return new MatchSetup(level, tuning(), modern(), weapons(), pilots, 0L);
   }
 }

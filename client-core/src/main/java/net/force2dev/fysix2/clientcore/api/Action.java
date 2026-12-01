@@ -14,6 +14,8 @@ public enum Action {
   FIRE("Skjut"),
   /** Use the ability: afterburner or brake. */
   ABILITY("Förmåga"),
+  /** Fire the weapon in the second mount, such as the bomb (FX_R06.04.07). */
+  SECONDARY("Andra vapnet"),
   /** Zoom all the way out while held (FX_R08.11). */
   ZOOM_FULL("Zooma ut helt"),
   /** Zoom in while held. */

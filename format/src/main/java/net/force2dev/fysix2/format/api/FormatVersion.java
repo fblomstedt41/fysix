@@ -27,7 +27,7 @@ public final class FormatVersion {
   public static final int SHIP = 2;
 
   /** The weapon format this build writes. */
-  public static final int WEAPON = 1;
+  public static final int WEAPON = 2;
 
   /** The rule set format this build writes. */
   public static final int RULES = 1;

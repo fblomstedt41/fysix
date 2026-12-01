@@ -155,7 +155,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R02.15
     text: "En flyghjälp ska kunna slås på: banprognos (krav FX_R04.21) och en \"vänd mot färdriktningen\"-tangent som vrider skeppet rakt bakåt mot hastigheten för bromsning."
     prio: Bör
@@ -173,7 +173,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R03.02
     text: "Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last."
     prio: Ska
@@ -263,7 +263,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R04.02
     text: "Varje steg ska först räkna ut ny hastighet och sedan flytta positionen med den nya hastigheten."
     prio: Ska
@@ -617,7 +617,7 @@ krav:
     prio: Ska
     vag: W4
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R06.04.08
     text: "Vajer ska finnas: Kopplar last eller annat skepp till det egna (krav FX_R04.24)."
     prio: Ska
@@ -677,7 +677,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R06.10
     text: "Kanontorn på banor och på moderskepp ska sikta själva, med begränsad vridfart och synfält, och ta hänsyn till skottets fart men inte till gravitationen på lägsta svårighetsgrad."
     prio: Ska
@@ -953,13 +953,13 @@ krav:
     prio: Ska
     vag: W2
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R08.11
     text: "Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R08.12
     text: "Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början."
     prio: Ska
@@ -1775,7 +1775,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: FS-2007
-    status: klar
+    status: pågår
   - id: FX_R13.02
     text: "En resultatskärm ska visas efter varje match och uppdrag."
     prio: Ska
@@ -1979,7 +1979,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R15.04
     text: "Gravitationen ska höras: en låg ton som växer med dragningen där skeppet är."
     prio: Bör
@@ -2015,7 +2015,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R15.10
     text: "Alla ljud ska ligga som filer som går att byta ut."
     prio: Bör
@@ -2063,7 +2063,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R16.06
     text: "Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan."
     prio: Ska
@@ -2263,7 +2263,7 @@ krav:
     prio: Ska
     vag: W0
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R18.04
     text: "Fysiken ska vara egen kod i modulen sim."
     prio: Ska
@@ -2393,7 +2393,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Granskning
-    status: klar
+    status: pågår
   - id: FX_R18.25
     text: "En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit."
     prio: Ska
@@ -2436,7 +2436,7 @@ krav:
     prio: Ska
     vag: W1
     ursprung: Fysix
-    status: klar
+    status: pågår
   - id: FX_R19.06
     text: "Ett fel i spelslingan ska loggas en gång och föra spelaren till menyn, inte upprepas varje bildruta."
     prio: Ska

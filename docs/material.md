@@ -11,6 +11,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/settings.json` | Förvalda inställningar | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/fighter.json` | Skeppsklass: jagaren | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/tuning.json` | Avstämningsvärden | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/weapons/bomb.json` | Vapen: bomben | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/cannon.json` | Vapen: kanonen | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/shrapnel.json` | Splitter från en explosion | Skriven för projektet | Projektets egen; beställaren äger |
 | `levels/flyglabb.json` | Bana: Flyglabbet | Skriven för hand i banformatet | Projektets egen; beställaren äger |

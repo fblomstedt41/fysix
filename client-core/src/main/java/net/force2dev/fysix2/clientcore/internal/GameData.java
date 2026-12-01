@@ -37,6 +37,9 @@ public final class GameData {
   /** What a destroyed ship throws out (FX_R05.09). */
   final WeaponDef shrapnel;
 
+  /** The fighter's second weapon (FX_R06.04.07). */
+  final WeaponDef bomb;
+
   final List<RuleSet> rules = new ArrayList<>();
   final List<LevelDef> levels = new ArrayList<>();
   final Map<Sound, SoundDef> sounds = new EnumMap<>(Sound.class);
@@ -50,6 +53,7 @@ public final class GameData {
         Formats.readWeapon(bytes(read, "data/weapons/cannon.json"), "data/weapons/cannon.json");
     shrapnel =
         Formats.readWeapon(bytes(read, "data/weapons/shrapnel.json"), "data/weapons/shrapnel.json");
+    bomb = Formats.readWeapon(bytes(read, "data/weapons/bomb.json"), "data/weapons/bomb.json");
     for (String path : RULE_SETS) {
       rules.add(Formats.readRules(bytes(read, path), path));
     }
@@ -100,9 +104,9 @@ public final class GameData {
     return new GameData(read);
   }
 
-  /** The weapons every match has: the cannon, and the shrapnel of explosions. */
+  /** The weapons every match has: the cannon, the bomb, and the shrapnel of explosions. */
   List<WeaponDef> weapons() {
-    return List.of(cannon, shrapnel);
+    return List.of(cannon, bomb, shrapnel);
   }
 
   List<String> levelNames() {

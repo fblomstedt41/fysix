@@ -67,6 +67,9 @@ final class Ships {
    */
   final double[] cooldown;
 
+  /** Steps until the second weapon may fire again (FX_R06.04.07). */
+  final double[] secondCooldown;
+
   /** Whether each ship has been destroyed. */
   final boolean[] destroyed;
 
@@ -112,6 +115,7 @@ final class Ships {
     energy = new double[players];
     sinceHurt = new double[players];
     cooldown = new double[players];
+    secondCooldown = new double[players];
     destroyed = new boolean[players];
     lives = new int[players];
     respawnIn = new int[players];
@@ -206,6 +210,7 @@ final class Ships {
     fuel[i] = classes[i].fuel();
     sinceHurt[i] = 0;
     cooldown[i] = 0;
+    secondCooldown[i] = 0;
     burst[i] = 0;
     braking[i] = false;
   }
@@ -240,6 +245,7 @@ final class Ships {
       h = StateHash.mix(h, Double.doubleToLongBits(energy[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(sinceHurt[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(cooldown[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(secondCooldown[i]));
       h = StateHash.mix(h, destroyed[i] ? 1 : 0);
       h = StateHash.mix(h, lives[i]);
       h = StateHash.mix(h, respawnIn[i]);

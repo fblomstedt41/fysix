@@ -17,6 +17,11 @@ package net.force2dev.fysix2.format.api;
  * @param energyCost energy one shot takes from the ship
  * @param ammoCost ammunition one shot takes; no ship carries ammunition yet, so it must be 0
  * @param maxLive the most shots of this weapon one ship may have in the air (FX_R06.03)
+ * @param blastImpulse the impulse of the shockwave a shot sets off where it ends, as a bomb's does
+ *     (FX_R06.04.07); 0 for a shot that does not explode
+ * @param blastReach how far that shockwave reaches; 0 when there is none
+ * @param blastDamagePerImpulse what that shockwave does to a ship near its centre, per unit of
+ *     impulse (`0040`); a bomb pushes more than it hurts
  */
 public record WeaponDef(
     int formatVersion,
@@ -31,4 +36,67 @@ public record WeaponDef(
     double gravityFactor,
     double energyCost,
     double ammoCost,
-    int maxLive) {}
+    int maxLive,
+    double blastImpulse,
+    double blastReach,
+    double blastDamagePerImpulse) {
+
+  /**
+   * A weapon whose shots do not explode.
+   *
+   * @param formatVersion version of the file format
+   * @param id name of the weapon
+   * @param muzzleSpeed speed of a shot relative to the ship that fires it, in e/s
+   * @param fireRate shots per second while the button is held
+   * @param shotMass mass of one shot
+   * @param shotRadius radius of a shot, in e
+   * @param damage damage of a hit
+   * @param impactDamage damage added per unit of kinetic energy in the hit
+   * @param life seconds a shot lives
+   * @param gravityFactor how much of gravity a shot feels, 0 to 2
+   * @param energyCost energy one shot takes from the ship
+   * @param ammoCost ammunition one shot takes
+   * @param maxLive the most shots of this weapon one ship may have in the air
+   */
+  public WeaponDef(
+      int formatVersion,
+      String id,
+      double muzzleSpeed,
+      double fireRate,
+      double shotMass,
+      double shotRadius,
+      double damage,
+      double impactDamage,
+      double life,
+      double gravityFactor,
+      double energyCost,
+      double ammoCost,
+      int maxLive) {
+    this(
+        formatVersion,
+        id,
+        muzzleSpeed,
+        fireRate,
+        shotMass,
+        shotRadius,
+        damage,
+        impactDamage,
+        life,
+        gravityFactor,
+        energyCost,
+        ammoCost,
+        maxLive,
+        0,
+        0,
+        0);
+  }
+
+  /**
+   * Tells whether a shot of this weapon sets off a shockwave where it ends.
+   *
+   * @return true for a bomb
+   */
+  public boolean explodes() {
+    return blastImpulse > 0;
+  }
+}

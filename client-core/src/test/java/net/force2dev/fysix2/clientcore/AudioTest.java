@@ -280,6 +280,9 @@ class AudioTest {
                 List.of(
                     GameViewTest.read(
                         "data/weapons/cannon.json",
+                        net.force2dev.fysix2.format.api.Formats::readWeapon),
+                    GameViewTest.read(
+                        "data/weapons/bomb.json",
                         net.force2dev.fysix2.format.api.Formats::readWeapon)),
                 List.of(
                     new net.force2dev.fysix2.sim.api.Pilot(fighter, 0, 3),

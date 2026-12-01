@@ -10,6 +10,7 @@
       "RETRO" : "Down",
       "FIRE" : ".",
       "ABILITY" : ",",
+      "SECONDARY" : "-",
       "ZOOM_FULL" : "M",
       "ZOOM_IN" : "L",
       "ZOOM_OUT" : "K"
@@ -24,6 +25,7 @@
       "RETRO" : "S",
       "FIRE" : "L-Shift",
       "ABILITY" : "Q",
+      "SECONDARY" : "R",
       "ZOOM_FULL" : "E",
       "ZOOM_IN" : "2",
       "ZOOM_OUT" : "1"

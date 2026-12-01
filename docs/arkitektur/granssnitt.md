@@ -15,7 +15,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `LevelDef`, `WallDef`, `BodyDef`, `OrbitDef`, `FreeBodyDef`, `SpawnDef`, `Point` | format.api | fryst; version 4 sedan W4 | Banformatet. Version 2 lade till kroppens slungbonus (`docs/adr/0019`), version 3 jämn gravitation och dödliga väggar (`0021`), version 4 det lösa föremålets skrov och form, så att det kan vara en asteroid (`0043`); äldre versioner läses in och förs över |
 | `TuningSet` | format.api | fryst sedan W1-grinden | Namngivna avstämningsvärden. Avstämningsformatet är version 4 sedan W4: tryckvågens värden (`0040`); äldre versioner förs över |
 | `ShipDef` | format.api | version 2 sedan W3 | Skeppsklassen: form, radie, massa, motorkraft, rotation, skrov, sköld, energi, bränsle, vapen (`docs/adr/0021`) |
-| `WeaponDef`, `RuleSet` | format.api | nya i W3 | Ett vapen; en namngiven regeluppsättning (`docs/adr/0021`) |
+| `WeaponDef`, `RuleSet` | format.api | nya i W3 | Ett vapen, i version 2 sedan W4 med en sprängverkan där skottet slutar, som bombens (`0044`); en namngiven regeluppsättning (`docs/adr/0021`) |
 | `SoundDef` | format.api | ny i W3 | Ett ljuds parametrar: slag, förtur, vågform, ton, brus, kurva, längd, styrka (`docs/adr/0032`) |
 | `SettingsDef` | format.api | ny i W3 | Spelarens inställningar: styrning per spelare, volymer, bild, flyghjälp, språk, textstorlek (`docs/adr/0029`) |
 | `Formats`, `LevelChecks`, `FormatException` | format.api | fryst sedan W1-grinden | Läsa och skriva; välformadhet; fel med fil och fält |
@@ -33,7 +33,7 @@ De gränssnitt som modulerna möts genom. Ett fryst gränssnitt ändras bara med
 | `AudioPort`, `Sound` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Spela, ändra och stoppa ljud; spelets ljud med sina filnamn (`docs/adr/0032`) |
 | `GamePane`, `HudBlock` | clientcore.api | nya i W3 | En ruta av skärmen med egen kamera, scen, vågfronter och HUD; delad skärm (`docs/adr/0031`) |
 | `GameSession`, `MenuScreen`, `MenuRow` | clientcore.api | nya i W3 | Spelet som programmet kör det: menyer, duell, paus, resultat, inställningar som tillstånd (`docs/adr/0030`) |
-| `InputMapper`, `Action`, `MenuKey` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Tangenter och handkontroller till reglage för upp till fyra spelare, med kantdetektering; menytangenter; tangenttestare (`docs/adr/0029`) |
+| `InputMapper`, `Action`, `MenuKey` | clientcore.api | ny i W3, fryses vid W3-grinden (`docs/adr/0034`) | Tangenter och handkontroller till reglage för upp till fyra spelare, med kantdetektering; menytangenter; tangenttestare (`docs/adr/0029`). `Action.SECONDARY` för det andra vapnet sedan W4 (`0044`) |
 | `GamepadState` | clientcore.api | ny i W3, utkast till W9 (`docs/adr/0034`) | En handkontroll i spelets termer; bär i dag handlingar, i W9 knappar |
 | `DrawList`, `Palette` | clientcore.api | fryses vid W3-grinden i nuvarande form (`docs/adr/0031`, `0034`) | Det som ska ritas, i ritordning, i skärmens bildpunkter; de åtta grundfärgerna |
 | `FrameContext`, `Ring` | clientcore.api | fryses vid W3-grinden (`docs/adr/0034`) | Bildrutans storlek och vågfronter, högst åtta |

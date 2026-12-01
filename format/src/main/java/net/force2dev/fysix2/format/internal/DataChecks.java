@@ -77,6 +77,16 @@ public final class DataChecks {
     require(notNegative(weapon.energyCost()), source, "energyCost: must not be negative");
     require(weapon.ammoCost() == 0, source, "ammoCost: no ship carries ammunition yet; use 0");
     require(weapon.maxLive() >= 1, source, "maxLive: at least one shot");
+    require(notNegative(weapon.blastImpulse()), source, "blastImpulse: must not be negative");
+    require(
+        weapon.blastImpulse() == 0 || positive(weapon.blastReach()),
+        source,
+        "blastReach: a weapon that explodes must reach somewhere");
+    require(notNegative(weapon.blastReach()), source, "blastReach: must not be negative");
+    require(
+        notNegative(weapon.blastDamagePerImpulse()),
+        source,
+        "blastDamagePerImpulse: must not be negative");
     return weapon;
   }
 

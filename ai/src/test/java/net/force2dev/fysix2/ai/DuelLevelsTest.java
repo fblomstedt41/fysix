@@ -47,8 +47,7 @@ class DuelLevelsTest {
     for (int i = 0; i < players; i++) {
       pilots.add(new Pilot(BotWorlds.fighter(), i, rules.lives()));
     }
-    return new MatchSetup(
-        level, BotWorlds.tuning(), rules, List.of(BotWorlds.cannon()), pilots, 0L);
+    return new MatchSetup(level, BotWorlds.tuning(), rules, BotWorlds.weapons(), pilots, 0L);
   }
 
   @Test

@@ -23,7 +23,7 @@ class MatchDeterminismTest {
    * computed when this test was written (macOS on Apple M1, Java 21). Any platform, and any later
    * change that is not meant to alter the game, must give the same value.
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x3db3ecb17d7f1ae5L;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x5d2564028bee6645L;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

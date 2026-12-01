@@ -13,6 +13,7 @@ import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV2ToV3;
 import net.force2dev.fysix2.format.internal.TuningV3ToV4;
+import net.force2dev.fysix2.format.internal.WeaponV1ToV2;
 
 /**
  * Reads and writes the game's data files.
@@ -35,6 +36,9 @@ public final class Formats {
    */
   private static final List<Migration> LEVEL_MIGRATIONS =
       List.of(new LevelV1ToV2(), new LevelV2ToV3(), new LevelV3ToV4());
+
+  /** Weapon format 1 to 2: a weapon that does not explode. */
+  private static final List<Migration> WEAPON_MIGRATIONS = List.of(new WeaponV1ToV2());
 
   /** Ship format 1 to 2: the outline gets the class values of the fighter. */
   private static final List<Migration> SHIP_MIGRATIONS = List.of(new ShipV1ToV2());
@@ -107,7 +111,8 @@ public final class Formats {
    */
   public static WeaponDef readWeapon(InputStream in, String source) {
     return DataChecks.weapon(
-        JsonCodec.read(in, source, WeaponDef.class, NO_MIGRATIONS, FormatVersion.WEAPON), source);
+        JsonCodec.read(in, source, WeaponDef.class, WEAPON_MIGRATIONS, FormatVersion.WEAPON),
+        source);
   }
 
   /**

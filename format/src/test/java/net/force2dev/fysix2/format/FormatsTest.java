@@ -712,4 +712,30 @@ class FormatsTest {
                 "\"shape\" : [ { \"x\" : 5, \"y\" : 0 }, { \"x\" : -3, \"y\" : 4 } ]"),
         "freeBodies[sten].shape");
   }
+
+  @Test
+  @Krav({"FX_R06.04.07", "FX_R11.14"})
+  void aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes() throws IOException {
+    WeaponDef old;
+    try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v1/weapons/cannon.json")) {
+      assertNotNull(in, "the version 1 weapon fixture is missing");
+      old = Formats.readWeapon(in, "data/v1/weapons/cannon.json");
+    }
+    assertEquals(FormatVersion.WEAPON, old.formatVersion());
+    assertFalse(old.explodes());
+    WeaponDef bomb;
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/weapons/bomb.json"))) {
+      bomb = Formats.readWeapon(in, "data/weapons/bomb.json");
+    }
+    assertTrue(bomb.explodes());
+    assertTrue(bomb.blastReach() > 0);
+    String text = Files.readString(ASSETS.resolve("data/weapons/bomb.json"));
+    FormatException error =
+        assertThrows(
+            FormatException.class,
+            () ->
+                Formats.readWeapon(
+                    text(text.replace("\"blastReach\" : 1200", "\"blastReach\" : 0")), "b.json"));
+    assertTrue(error.getMessage().contains("blastReach"), error.getMessage());
+  }
 }

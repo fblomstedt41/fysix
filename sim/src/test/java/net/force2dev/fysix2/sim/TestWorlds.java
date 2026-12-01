@@ -293,6 +293,12 @@ public final class TestWorlds {
         FormatVersion.WEAPON, "cannon", 600, 6, 0.05, 1.5, 10, 0.0005, 3, 1, 4, 0, 12);
   }
 
+  /** The bomb as it ships: lobbed at 150 e/s, it explodes after 2 s or where it hits. */
+  public static WeaponDef bomb() {
+    return new WeaponDef(
+        FormatVersion.WEAPON, "bomb", 150, 1, 0.5, 3, 0, 0, 2, 1, 30, 0, 2, 6000, 1200, 0.005);
+  }
+
   /** The rule set Modern as it ships. */
   public static RuleSet modern() {
     return new RuleSet(

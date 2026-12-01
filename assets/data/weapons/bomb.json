@@ -1,0 +1,18 @@
+{
+  "formatVersion" : 2,
+  "id" : "bomb",
+  "muzzleSpeed" : 150,
+  "fireRate" : 1,
+  "shotMass" : 0.5,
+  "shotRadius" : 3,
+  "damage" : 0,
+  "impactDamage" : 0,
+  "life" : 2,
+  "gravityFactor" : 1,
+  "energyCost" : 30,
+  "ammoCost" : 0,
+  "maxLive" : 2,
+  "blastImpulse" : 6000,
+  "blastReach" : 1200,
+  "blastDamagePerImpulse" : 0.005
+}

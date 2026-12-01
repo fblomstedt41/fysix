@@ -297,7 +297,8 @@ class MatchTest {
                 level,
                 tuning,
                 modern,
-                List.of(TestWorlds.cannon()),
+                // The shipped fighter carries the cannon and the bomb.
+                List.of(TestWorlds.cannon(), TestWorlds.bomb()),
                 List.of(new Pilot(fighter, 0, 3)),
                 0L));
     PlayerInput[] flight = {
