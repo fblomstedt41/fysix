@@ -390,8 +390,12 @@ public final class RenderProbe extends ApplicationAdapter {
   }
 
   private static GameSession openGame() {
+    return openGame(RenderProbe::asset);
+  }
+
+  private static GameSession openGame(LabSession.Assets assets) {
     return GameSession.open(
-        RenderProbe::asset,
+        assets,
         new GameSession.Environment(
             System.getLogger("probe"),
             AudioPort.SILENT,
@@ -463,19 +467,21 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     renderGameScreen(cave, 1280, 720, "game-shared.png");
 
-    // W5's objects: a duel among the bastions' pads, pushing gravity points and no-fire zones.
-    GameSession bastions = openGame();
-    press(bastions, "Enter");
-    select(bastions, "Bana");
-    for (int i = 0; i < 4; i++) {
-      press(bastions, "Right");
+    // W5's objects in one picture: a probe level of its own in place of the first duel level,
+    // with pads, zones, gravity points and walls of three materials round the two ships.
+    GameSession marks =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json")
+                    ? asset("probe/markers.json")
+                    : asset(path));
+    press(marks, "Enter");
+    select(marks, "Starta");
+    press(marks, "Enter");
+    for (int f = 0; f < 30; f++) {
+      marks.frame(1.0 / 60);
     }
-    select(bastions, "Starta");
-    press(bastions, "Enter");
-    for (int f = 0; f < 90; f++) {
-      bastions.frame(1.0 / 60);
-    }
-    renderGameScreen(bastions, 1280, 720, "game-bastions.png");
+    renderGameScreen(marks, 1280, 720, "game-marks.png");
 
     // A race alone in the canal: gates, currents, the race display and the goal on the radar.
     GameSession race = openGame();

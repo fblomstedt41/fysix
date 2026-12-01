@@ -36,11 +36,15 @@ final class GameScene {
       List<Integer> players,
       List<PredictedPath> paths,
       int width,
-      int height) {
+      int height,
+      java.util.function.Consumer<DrawList> level) {
     double scale = Camera.screenScale(height);
     DrawList out = new DrawList((float) Math.max(1.0, scale));
     double ahead = alpha * SimConstants.TICK_SECONDS;
     SceneBuilder.addWorld(view, ahead, camera, width, height, scale, out);
+    // The level's marks and gates lie on the world, under everything that flies (bildgranskare
+    // W5, B2): a ship on a pad or in a gate is drawn whole over them.
+    level.accept(out);
     for (int slot = 0; slot < view.shipCount(); slot++) {
       PredictedPath path = paths.get(slot);
       if (path != null && !path.points().isEmpty() && !view.status(slot).destroyed()) {

@@ -549,9 +549,11 @@ public final class GameView {
             players,
             predicted,
             width,
-            height);
-    LevelMarks.add(level, view, camera, width, height, players, scene);
-    addGates(view, camera, width, height, owners, scene);
+            height,
+            under -> {
+              LevelMarks.add(level, view, camera, width, height, players, under);
+              addGates(view, camera, width, height, owners, under);
+            });
     return new GamePane(
         x,
         y,

@@ -1,0 +1,235 @@
+{
+  "formatVersion": 5,
+  "name": "Märken",
+  "width": 4000,
+  "height": 4000,
+  "walls": [
+    {
+      "id": "sten",
+      "points": [
+        {
+          "x": 700,
+          "y": 1150
+        },
+        {
+          "x": 820,
+          "y": 1150
+        },
+        {
+          "x": 820,
+          "y": 1270
+        },
+        {
+          "x": 700,
+          "y": 1270
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    },
+    {
+      "id": "taggar",
+      "points": [
+        {
+          "x": 1600,
+          "y": 1150
+        },
+        {
+          "x": 1720,
+          "y": 1150
+        },
+        {
+          "x": 1720,
+          "y": 1270
+        },
+        {
+          "x": 1600,
+          "y": 1270
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1.5,
+        "damage": 2.5
+      }
+    },
+    {
+      "id": "gummi",
+      "points": [
+        {
+          "x": 1150,
+          "y": 1250
+        },
+        {
+          "x": 1270,
+          "y": 1250
+        },
+        {
+          "x": 1270,
+          "y": 1370
+        },
+        {
+          "x": 1150,
+          "y": 1370
+        }
+      ],
+      "material": {
+        "bounce": 2,
+        "friction": 0.3,
+        "damage": 0.2
+      }
+    }
+  ],
+  "bodies": [],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 1000,
+      "y": 1000,
+      "headingDegrees": 0
+    },
+    {
+      "x": 1400,
+      "y": 1000,
+      "headingDegrees": 180
+    },
+    {
+      "x": 1000,
+      "y": 2400,
+      "headingDegrees": 0
+    },
+    {
+      "x": 1400,
+      "y": 2400,
+      "headingDegrees": 180
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Provbana för ritprovet: plattor, zoner, gravitationspunkter och väggarnas material. Gravitationen har ingen roll här.",
+  "builder": "Fysix 2",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "none",
+  "minView": 480,
+  "maxView": 2400,
+  "gravityPoints": [
+    {
+      "id": "drar",
+      "x": 950,
+      "y": 700,
+      "coreRadius": 30,
+      "strength": 40,
+      "range": 250
+    },
+    {
+      "id": "stöter",
+      "x": 1450,
+      "y": 700,
+      "coreRadius": 30,
+      "strength": -40,
+      "range": 250
+    }
+  ],
+  "pads": [
+    {
+      "id": "egen",
+      "x": 1000,
+      "y": 880,
+      "width": 160,
+      "team": 0,
+      "services": [
+        "fuel",
+        "repair",
+        "checkpoint"
+      ]
+    },
+    {
+      "id": "allas",
+      "x": 1400,
+      "y": 880,
+      "width": 160,
+      "team": -1,
+      "services": [
+        "equipment"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "het",
+      "points": [
+        {
+          "x": 850,
+          "y": 1250
+        },
+        {
+          "x": 1050,
+          "y": 1250
+        },
+        {
+          "x": 1050,
+          "y": 1400
+        },
+        {
+          "x": 850,
+          "y": 1400
+        }
+      ],
+      "gravity": {
+        "x": 0,
+        "y": 0
+      },
+      "drag": 0.5,
+      "current": {
+        "x": 60,
+        "y": 0
+      },
+      "damage": 5,
+      "noFire": false
+    },
+    {
+      "id": "lugn",
+      "points": [
+        {
+          "x": 1350,
+          "y": 1250
+        },
+        {
+          "x": 1550,
+          "y": 1250
+        },
+        {
+          "x": 1550,
+          "y": 1400
+        },
+        {
+          "x": 1350,
+          "y": 1400
+        }
+      ],
+      "gravity": {
+        "x": 0,
+        "y": 0
+      },
+      "drag": 0,
+      "current": {
+        "x": 0,
+        "y": 0
+      },
+      "damage": 0,
+      "noFire": true
+    }
+  ],
+  "gates": []
+}

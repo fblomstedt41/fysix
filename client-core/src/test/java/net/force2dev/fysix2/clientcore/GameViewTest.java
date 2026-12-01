@@ -1882,6 +1882,26 @@ class GameViewTest {
     DrawList.Polyline open =
         tops.stream().filter(l -> l.colour() == Palette.LIGHT).findFirst().orElseThrow();
     assertTrue(own.y(0) < open.y(0), "the own pad lies lower on the screen, whose y is up");
+    // The marks lie under the ships: drawn before the first ship's outline.
+    int firstShip = -1;
+    for (int i = 0; i < scene.size() && firstShip < 0; i++) {
+      if (scene.get(i) instanceof DrawList.Polyline l
+          && l.closed()
+          && l.colour() == Palette.SHIP
+          && l.strength() > 0.5f) {
+        firstShip = i;
+      }
+    }
+    assertTrue(firstShip > 0, "a ship is drawn");
+    assertTrue(scene.indexOf(own) < firstShip, "the pad under the ship");
+    for (DrawList.Shape shape : scene) {
+      if (shape instanceof DrawList.Polyline l
+          && l.closed()
+          && l.size() == 4
+          && (l.colour() == Palette.EMBER || l.colour() == Palette.LIGHT)) {
+        assertTrue(scene.indexOf(shape) < firstShip, "the zone under the ship");
+      }
+    }
     // A mark above a pad per service: fuel yellow, repair green, a flag; equipment white.
     for (Palette colour : List.of(Palette.FLAME, Palette.SHIP)) {
       assertTrue(
