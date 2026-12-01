@@ -49,6 +49,7 @@ public final class GameFlow {
   private final GameData data;
   private final String failure;
   private final GameSession.Environment environment;
+  private final SettingsStore store;
   private SettingsDef settings;
   private InputMapper input;
   private final DuelSetup setup;
@@ -83,13 +84,15 @@ public final class GameFlow {
    * @param data the game's data, or null when it could not be read
    * @param failure what was wrong when it could not
    * @param environment what the game needs from the program around it
-   * @param settings the player's settings
    */
-  public GameFlow(
-      GameData data, String failure, GameSession.Environment environment, SettingsDef settings) {
+  public GameFlow(GameData data, String failure, GameSession.Environment environment) {
     this.data = data;
     this.failure = failure;
     this.environment = environment;
+    this.store =
+        new SettingsStore(
+            environment.home(), data == null ? null : data.shippedSettings, environment.logger());
+    SettingsDef settings = store.first;
     this.settings =
         data == null ? settings : SettingsEditor.withMissingKeys(settings, data.shippedSettings);
     this.input = new InputMapper(this.settings);
@@ -355,7 +358,7 @@ public final class GameFlow {
       case SETUP -> go(State.MAIN);
       case PAUSE -> resume();
       case SETTINGS -> {
-        environment.saveSettings().accept(settings);
+        store.save(settings);
         input = new InputMapper(settings);
         go(State.MAIN);
       }
@@ -437,15 +440,7 @@ public final class GameFlow {
     List<MenuRow> rows = rows();
     int selected = rows.isEmpty() ? -1 : list.selected(rows);
     return switch (state) {
-      case MAIN ->
-          new MenuScreen(
-              "Fysix 2",
-              rows,
-              selected,
-              bestTimes == null || bestTimes.notice.isEmpty()
-                  ? List.of()
-                  : List.of(bestTimes.notice),
-              HELP_CHOOSE);
+      case MAIN -> new MenuScreen("Fysix 2", rows, selected, notices(), HELP_CHOOSE);
       case SETUP -> new MenuScreen("Duell", rows, selected, List.of(message), HELP);
       case PAUSE ->
           new MenuScreen("Paus", rows, selected, List.of(), HELP_CHOOSE + "   Esc fortsätter");
@@ -477,6 +472,17 @@ public final class GameFlow {
               "Spelet kan inte startas", rows, selected, List.of(failure), "Enter avslutar");
       case MATCH -> null;
     };
+  }
+
+  /** What happened to the player's broken files, for the main menu (FX_R19.10). */
+  private List<String> notices() {
+    List<String> lines = new ArrayList<>();
+    for (String notice : List.of(store.notice, bestTimes == null ? "" : bestTimes.notice)) {
+      if (!notice.isEmpty()) {
+        lines.add(notice);
+      }
+    }
+    return lines;
   }
 
   private List<String> keyTestLines() {

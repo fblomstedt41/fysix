@@ -21,16 +21,14 @@ public final class GameSession {
    * What the game needs from the program around it.
    *
    * @param logger where errors are logged
-   * @param saveSettings is given the settings each time the player leaves the settings menu
    * @param audio where sounds are played
    * @param build the program's version, which every recording carries (FX_R18.23)
    * @param recordings is given the recording of every duel that ends, played out or left
    *     (FX_R18.09)
-   * @param home the player's own files: best times (FX_R09.05, FX_R19.09)
+   * @param home the player's own files: settings and best times (FX_R19.09)
    */
   public record Environment(
       System.Logger logger,
-      Consumer<SettingsDef> saveSettings,
       AudioPort audio,
       String build,
       Consumer<Replay> recordings,
@@ -43,16 +41,16 @@ public final class GameSession {
   }
 
   /**
-   * Opens the game at its main menu. Never throws for a missing or broken file: the game then shows
-   * the file's name and what is wrong with it, and can only be left (FX_R07.10).
+   * Opens the game at its main menu, with the player's settings from the player's own files, or the
+   * shipped ones when there are none. Never throws for a missing or broken file: a broken game file
+   * is named, and the game can only be left (FX_R07.10); a broken file of the player's is set aside
+   * and the main menu says so (FX_R19.10).
    *
    * @param assets reads the game's files
    * @param environment what the game needs from the program around it
-   * @param settings the player's settings
    * @return the game
    */
-  public static GameSession open(
-      LabSession.Assets assets, Environment environment, SettingsDef settings) {
+  public static GameSession open(LabSession.Assets assets, Environment environment) {
     GameData data = null;
     String failure = "";
     try {
@@ -61,7 +59,7 @@ public final class GameSession {
       environment.logger().log(System.Logger.Level.ERROR, "Spelet kan inte startas", e);
       failure = e.getMessage();
     }
-    return new GameSession(new GameFlow(data, failure, environment, settings));
+    return new GameSession(new GameFlow(data, failure, environment));
   }
 
   /**

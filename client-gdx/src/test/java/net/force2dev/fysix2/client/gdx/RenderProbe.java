@@ -41,7 +41,6 @@ import net.force2dev.fysix2.clientcore.api.HomeFiles;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Ring;
-import net.force2dev.fysix2.format.api.Formats;
 
 /**
  * Renders fixed scenes through the real pipeline in a hidden window and writes them as PNG files,
@@ -388,7 +387,6 @@ public final class RenderProbe extends ApplicationAdapter {
         RenderProbe::asset,
         new GameSession.Environment(
             System.getLogger("probe"),
-            settings -> {},
             AudioPort.SILENT,
             "probe",
             replay -> {},
@@ -405,9 +403,7 @@ public final class RenderProbe extends ApplicationAdapter {
               public String setAside(String name) {
                 return name;
               }
-            }),
-        Formats.readSettings(
-            new java.io.ByteArrayInputStream(asset("data/settings.json")), "data/settings.json"));
+            }));
   }
 
   private static void press(GameSession game, String key) {

@@ -27,10 +27,12 @@ class GameSessionTest {
 
   /** A game opened on the shipped files, with keys pressed as a player would press them. */
   static final class Game {
-    final List<SettingsDef> saved = new ArrayList<>();
     final List<net.force2dev.fysix2.session.api.Replay> recordings = new ArrayList<>();
     final MemoryHome home;
     final GameSession session;
+
+    /** The settings saved each time they were saved, read back from the player's files. */
+    final List<SettingsDef> saved = new ArrayList<>();
 
     Game(String missing) {
       this(
@@ -44,13 +46,21 @@ class GameSessionTest {
       this(replaced, settings, logger, new MemoryHome());
     }
 
-    /** A game with the player's own files given. */
+    /**
+     * A game with the player's own files given; the settings, when given, are put among them as if
+     * saved by an earlier run.
+     */
     Game(
         java.util.Map<String, byte[]> replaced,
         SettingsDef settings,
         System.Logger logger,
         MemoryHome home) {
       this.home = home;
+      if (settings != null && !home.files.containsKey("settings.json")) {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        net.force2dev.fysix2.format.api.Formats.writeSettings(settings, out);
+        home.files.put("settings.json", out.toByteArray());
+      }
       Path assets = Path.of(System.getProperty("fysix.assets"));
       session =
           GameSession.open(
@@ -65,8 +75,7 @@ class GameSessionTest {
                 }
               },
               new GameSession.Environment(
-                  logger, saved::add, AudioPort.SILENT, "test-build", recordings::add, home),
-              settings);
+                  logger, AudioPort.SILENT, "test-build", recordings::add, home));
     }
 
     Game() {
@@ -78,7 +87,17 @@ class GameSessionTest {
       session.frame(FRAME);
       session.input().keyUp(key);
       session.frame(FRAME);
+      for (; seen < home.written.size(); seen++) {
+        if (home.written.get(seen).equals("settings.json")) {
+          saved.add(
+              net.force2dev.fysix2.format.api.Formats.readSettings(
+                  new java.io.ByteArrayInputStream(home.files.get("settings.json")),
+                  "settings.json"));
+        }
+      }
     }
+
+    private int seen;
 
     MenuScreen menu() {
       return session.menu();
@@ -591,6 +610,52 @@ class GameSessionTest {
         "Bästa tid på banan med Modern: 999.5 s", game.menu().lines().get(0), "a bot sets none");
     assertEquals(
         saved, new String(home.files.get("rekord.json"), java.nio.charset.StandardCharsets.UTF_8));
+  }
+
+  @Test
+  @Krav("FX_R19.09")
+  void settingsSavedInOneRunAreInForceInTheNext() {
+    MemoryHome home = new MemoryHome();
+    Game first = new Game(java.util.Map.of(), null, System.getLogger("test"), home);
+    assertFalse(home.files.containsKey("settings.json"), "the shipped settings until changed");
+    first.select("Inställningar");
+    first.press("Enter");
+    first.press("Left");
+    first.press("Escape");
+    assertEquals(0.7, first.saved.get(0).volumeAll(), 1e-9);
+    Game next = new Game(java.util.Map.of(), null, System.getLogger("test"), home);
+    assertEquals(0.7, next.session.settings().volumeAll(), 1e-9);
+    next.select("Inställningar");
+    next.press("Enter");
+    assertEquals("70 %", next.value("Ljud: allt"));
+  }
+
+  @Test
+  @Krav("FX_R19.10")
+  void aBrokenSettingsFileIsSetAsideAndTheGameStartsWithTheShippedSettings() {
+    MemoryHome home = new MemoryHome();
+    byte[] broken =
+        "{ \"formatVersion\": 2, \"players\": [".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    home.files.put("settings.json", broken);
+    home.files.put("rekord.json", "[]".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    Game game = new Game(java.util.Map.of(), null, log, home);
+    assertEquals("Fysix 2", game.menu().title(), "the game starts");
+    assertEquals(
+        List.of(
+            "Inställningarna gick inte att läsa och är sparade som settings.json.trasig;"
+                + " spelet börjar med förvalen.",
+            "Rekorden gick inte att läsa och är sparade som rekord.json.trasig."),
+        game.menu().lines(),
+        "both broken files are named");
+    assertTrue(java.util.Arrays.equals(broken, home.files.get("settings.json.trasig")));
+    assertEquals(InputMapperTest.shipped(), game.session.settings(), "the shipped settings");
+    assertEquals(1, log.count("WARNING Inställningarna gick inte att läsa"), log.lines.toString());
+    // Changed and saved, the settings are a good file again.
+    game.select("Inställningar");
+    game.press("Enter");
+    game.press("Escape");
+    assertEquals(game.session.settings(), game.saved.get(0));
   }
 
   @Test

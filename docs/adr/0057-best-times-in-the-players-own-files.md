@@ -23,3 +23,10 @@ Until now only the desktop program touched the user's directory: it reads and wr
 - **The settings still go their old way:** a broken `settings.json` is logged and replaced by the shipped settings, but it is not set aside and the player is not told. Moving the settings onto `HomeFiles` comes with the profiles (FX_R13.09). Until then FX_R19.10 is in progress, and so is FX_R19.09 (profiles, progress and own levels are not built).
 - **Whether "the level's standard" may differ from the mode's** is a question for the customer. A level could name its own standard rule set in a later format.
 - **The duel's results** show no record: a duel has no time to beat.
+
+## Addendum, 2026-12-01: the settings in the player's own files
+
+- **`GameSession.open(assets, environment)`** reads the settings itself, from `settings.json` in the player's own files. When there is none, it uses the shipped settings. The old third argument, the settings, is gone, and so is `Environment.saveSettings`. Leaving the settings menu writes the file through `HomeFiles`. The desktop's own `SettingsFile` is removed; the file is the same `~/.fysix2/settings.json` as before, so a player's settings carry over.
+- **A broken settings file** is set aside like the records, and the game starts with the shipped settings. The main menu says "Inställningarna gick inte att läsa och är sparade som settings.json.trasig; spelet börjar med förvalen." Before, the file was only logged and left in place, and the player was not told.
+- **A game that cannot read its own data** still opens to name what is wrong. When it has no settings of the player's, it uses settings with no player keys; the menu keys are fixed and need none.
+- **FX_R19.10** still waits for the profile file, which comes with the profiles.

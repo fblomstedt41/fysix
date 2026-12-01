@@ -1,6 +1,8 @@
 package net.force2dev.fysix2.clientcore;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
 
@@ -10,6 +12,9 @@ public final class MemoryHome implements HomeFiles {
   /** The files by name. */
   public final Map<String, byte[]> files = new LinkedHashMap<>();
 
+  /** The name of every file written, in order. */
+  public final List<String> written = new ArrayList<>();
+
   @Override
   public byte[] read(String name) {
     return files.get(name);
@@ -18,6 +23,7 @@ public final class MemoryHome implements HomeFiles {
   @Override
   public void write(String name, byte[] content) {
     files.put(name, content.clone());
+    written.add(name);
   }
 
   @Override

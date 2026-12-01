@@ -65,13 +65,7 @@ final class Game extends ApplicationAdapter {
         GameSession.open(
             LabMode::read,
             new GameSession.Environment(
-                LOG,
-                SettingsFile::write,
-                audio,
-                Version.current(),
-                recordings,
-                HomeDirectory.ofUser()),
-            SettingsFile.read());
+                LOG, audio, Version.current(), recordings, HomeDirectory.ofUser()));
     Gdx.input.setInputProcessor(
         new InputAdapter() {
           @Override
