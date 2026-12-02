@@ -640,17 +640,42 @@ class ComputerShipsTest {
     // step a pilot thinking afresh is shown the world as it is, where it follows its path; the
     // same world with its shield gone and a shot coming down on it, where it dodges first; and the
     // world with its hull low, where it goes for the pad first (krav-verktyg.md W6, B1).
-    PathDef loop =
-        new PathDef("slingan", List.of(new Point(8000, 11_000), new Point(12_000, 11_000)), true);
     EnemyDef flier =
         with(ship("flygare", "enemy-fighter", 8000, 11_000, "path"), "slingan", "", "");
+    beforeTheTask(List.of(flier), List.of(), 1);
+  }
+
+  @Test
+  @Krav("FX_R12.02")
+  void aGuardAndAnEscortDodgeFireAndGoForRepairBeforeTheirTask() {
+    // The same moments for the two other tasks a ship can be given: guarding a zone, and escorting
+    // another ship of the computer's (krav.md W6, N1).
+    EnemyDef guard =
+        with(ship("vakt", "enemy-fighter", 10_000, 11_000, "guard"), "", "vaktzonen", "");
+    beforeTheTask(List.of(guard), List.of(area("vaktzonen", 8000, 10_500, 12_000, 11_500)), 1);
+    EnemyDef leader =
+        with(ship("flygare", "enemy-fighter", 8000, 11_000, "path"), "slingan", "", "");
+    EnemyDef escort =
+        with(ship("följare", "enemy-fighter", 8300, 11_200, "escort"), "", "", "flygare");
+    beforeTheTask(List.of(leader, escort), List.of(), 2);
+  }
+
+  /**
+   * Above a cave floor with a repair pad, with the player far away: at each step, the computer's
+   * ship in a slot does its task in the world as it is (a guard in its empty zone keeps watch,
+   * patrolling), dodges first with its shield gone and a shot coming down on it, and goes for the
+   * pad first with its hull low; at every difficulty.
+   */
+  private static void beforeTheTask(List<EnemyDef> enemies, List<ZoneDef> zones, int slot) {
+    PathDef loop =
+        new PathDef("slingan", List.of(new Point(8000, 11_000), new Point(12_000, 11_000)), true);
     LevelDef base =
         level(
             List.of(new SpawnDef(16_000, 16_000, 0)),
             List.of(),
+            zones,
             List.of(),
-            List.of(),
-            List.of(flier),
+            enemies,
             List.of(loop));
     WallDef floor =
         new WallDef(
@@ -683,7 +708,7 @@ class ComputerShipsTest {
             base.maxView(),
             List.of(),
             List.of(new PadDef("platta", 9000, 10_020, 300, -1, List.of(PadDef.REPAIR))),
-            List.of(),
+            base.zones(),
             List.of(),
             List.of(),
             List.of(),
@@ -692,6 +717,7 @@ class ComputerShipsTest {
             base.enemies(),
             base.paths(),
             List.of());
+    String task = enemies.get(slot - 1).behaviour();
     for (String difficulty : BotWorlds.LEVELS) {
       Run run = new Run(level, MatchSetup.DUEL, difficulty, 3);
       double low = BotWorlds.fighter().hull() / 10;
@@ -699,32 +725,39 @@ class ComputerShipsTest {
       for (int t = 0; t < 120 * 3; t++) {
         run.step();
         WorldView view = run.sim.view();
-        if (run.doing(1) == null || view.status(1).destroyed()) {
+        if (run.doing(slot) == null || view.status(slot).destroyed()) {
           continue;
         }
-        ShipState me = view.ship(1);
+        ShipState me = view.ship(slot);
         ShotState shot =
             new ShotState(
                 me.x(), me.y() + 140, me.velocityX(), me.velocityY() - 700, 2, 0, "cannon", 0);
-        assertEquals(DuelBot.Doing.TASK, fresh(level, difficulty, view), difficulty + " at " + t);
+        String where = task + ", " + difficulty + " at " + t;
+        // Left alone it does its task; a guard in its empty zone keeps watch there, patrolling.
+        DuelBot.Doing alone = fresh(level, difficulty, view, slot);
+        assertTrue(
+            alone == DuelBot.Doing.TASK
+                || (EnemyDef.GUARD.equals(task) && alone == DuelBot.Doing.PATROL),
+            where + ": " + alone);
         assertEquals(
             DuelBot.Doing.AVOID_SHOT,
-            fresh(level, difficulty, new AlteredView(view, List.of(shot), 1, Double.NaN, 0)),
-            difficulty + ": fire before the path, at " + t);
+            fresh(
+                level, difficulty, new AlteredView(view, List.of(shot), slot, Double.NaN, 0), slot),
+            "fire before the task: " + where);
         assertEquals(
             DuelBot.Doing.SERVICE,
-            fresh(level, difficulty, new AlteredView(view, List.of(), 1, low, Double.NaN)),
-            difficulty + ": repair before the path, at " + t);
+            fresh(level, difficulty, new AlteredView(view, List.of(), slot, low, Double.NaN), slot),
+            "repair before the task: " + where);
         compared++;
       }
-      assertTrue(compared > 100, difficulty + ": compared at " + compared + " steps");
+      assertTrue(compared > 100, task + ", " + difficulty + ": compared at " + compared + " steps");
     }
   }
 
-  /** What the pilot of the computer's ship in slot 1 chooses when it thinks for the first time. */
-  private static DuelBot.Doing fresh(LevelDef level, String difficulty, WorldView view) {
-    ComputerBot bot = (ComputerBot) BotWorlds.computer(level, difficulty, 1);
-    bot.decide(view, 1);
+  /** What the pilot of the computer's ship in a slot chooses when it thinks for the first time. */
+  private static DuelBot.Doing fresh(LevelDef level, String difficulty, WorldView view, int slot) {
+    ComputerBot bot = (ComputerBot) BotWorlds.computer(level, difficulty, slot);
+    bot.decide(view, slot);
     return bot.pilot().doing();
   }
 }

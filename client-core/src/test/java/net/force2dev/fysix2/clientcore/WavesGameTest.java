@@ -126,15 +126,22 @@ class WavesGameTest {
           .replace("\"minView\" : 180", "\"minView\" : 1200");
 
   /**
-   * The shipped bots, but for the hard level, which thinks again only every two seconds and keeps
-   * to its plan between; the other levels think again within a fifth of a second.
+   * The shipped bots, but for one level, which thinks again only every two seconds and keeps to its
+   * plan between; the other levels think again within a third of a second.
    */
-  private static byte[] slowHardBots() throws java.io.IOException {
+  private static byte[] slowBots(String level) throws java.io.IOException {
     java.nio.file.Path assets = java.nio.file.Path.of(System.getProperty("fysix.assets"));
     String bots = java.nio.file.Files.readString(assets.resolve("data/bots.json"));
-    String hard = "\"id\" : \"hard\",\n    \"reactionTime\" : 0.05";
-    assertTrue(bots.contains(hard), "the shipped hard level");
-    return bots.replace(hard, "\"id\" : \"hard\",\n    \"reactionTime\" : 2")
+    java.util.regex.Matcher shipped =
+        java.util.regex.Pattern.compile(
+                "\"id\" : \"" + level + "\",\\n    \"reactionTime\" : [0-9.]+")
+            .matcher(bots);
+    assertTrue(shipped.find(), "the shipped " + level + " level");
+    return (bots.substring(0, shipped.start())
+            + "\"id\" : \""
+            + level
+            + "\",\n    \"reactionTime\" : 2"
+            + bots.substring(shipped.end()))
         .getBytes(StandardCharsets.UTF_8);
   }
 
@@ -144,11 +151,17 @@ class WavesGameTest {
    */
   private static GameSessionTest.Game oneDrone(String enemies, List<GamePane> drawn)
       throws java.io.IOException {
+    return oneDrone(enemies, "hard", drawn);
+  }
+
+  /** As {@link #oneDrone(String, List)}, with the given level of the bots' data the slow one. */
+  private static GameSessionTest.Game oneDrone(String enemies, String slow, List<GamePane> drawn)
+      throws java.io.IOException {
     MemoryHome home = new MemoryHome();
     home.files.put("banor/dronaren.json", ONE_DRONE.getBytes(StandardCharsets.UTF_8));
     GameSessionTest.Game game =
         new GameSessionTest.Game(
-            Map.of("data/bots.json", slowHardBots()), null, System.getLogger("test"), home);
+            Map.of("data/bots.json", slowBots(slow)), null, System.getLogger("test"), home);
     game.press("Enter");
     game.select("Läge");
     for (int i = 0; i < 3; i++) {
@@ -213,6 +226,10 @@ class WavesGameTest {
     GameSessionTest.Game medium = oneDrone("medel", new ArrayList<>());
     int mediumPlans = plansOfTheDrone(medium.recordings.get(0));
     assertTrue(mediumPlans > 15, "the medium pilot thinks again and again: " + mediumPlans);
+    // And the easy level, made the slow one in its turn (krav.md W6, N3).
+    GameSessionTest.Game easy = oneDrone("lätta", "easy", new ArrayList<>());
+    int easyPlans = plansOfTheDrone(easy.recordings.get(0));
+    assertTrue(easyPlans <= 3, "the easy pilot, chosen, is the slowed one: " + easyPlans);
   }
 
   /** The drone's outline: its sides, each as a share of the first. */
