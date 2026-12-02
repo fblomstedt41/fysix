@@ -99,3 +99,21 @@ Two faults planted against the ships' flight were caught too: a ship that never 
 - **The sound:** the audio director had no sound for a wave, and every event is to have one of its own (FX_R15.02). `Sound.WAVE` (`sounds/wave.json`, made into `sounds/wave.wav` by `./gradlew sounds`) is a rising sawtooth, 330 to 990 Hz over 0.9 s, of the effects' category and importance 8, below the explosion and the hull's warning. It is played from no side and at its full strength, since a wave concerns every player. A new sound is an addition to the frozen `AudioPort` (`0034`). `docs/material.md` lists its two files.
 - **What the tests show:** the display's line while the wave comes in (`WavesGameTest`), and that the event is heard with its own sound, from no side (`AudioTest.everyEventHasASoundOfItsOwn`). A planted fault giving the wave the sound of a ship coming back, and one that never shows the line, were each caught.
 - **Not shown and not judged:** how the sound sounds, whether it can be told from the others, and whether three seconds is long enough to read the line. The builder cannot hear sound or judge a display as a player does; that is for the playtest.
+
+## Consequences
+
+- **Requirements:** FX_R12.02, FX_R11.23 and FX_R12.07 are set to `klar`; FX_R11.22 stays `pågår` (above).
+- **No reference sum changed:** the simulation is untouched by this part; `DeterminismTest`, `MatchDeterminismTest` and the replay sample are as they were. The physics lab (`./gradlew labb`) meets 59 of 59 requirements and has 6 of 6 guide values within tolerance.
+- **Images.** `./gradlew check` fails two render tests, both of images that already differed from their references before this part, since W6's earlier parts added tools and tuning values and no new reference was installed:
+  - `editor.png`: the tool bar has two more buttons, Väg and Grupp, and the help line, with the keys Y and U and the keys of W6's earlier tools, wraps to two lines;
+  - `lab-screen.png`: the flight lab's tuning panel counts 71 values below its first screenful instead of 70, the new `waves.bannerSeconds`.
+  - No probe image was added; none shows a path or a computer ship. No reference was installed. The images are for `bildgranskare` and the customer at the gate.
+- **A known limit:** a computer ship's mirror image names what the ship names, not that object's image: a ship following a path on the left, mirrored, follows the same path, not its image on the right. Mirrored levels with computer ships are not among the shipped ones.
+- **Not judged by the builder:** how the window feels to build with: whether the tool bar of twenty tools is easy to find one's way in, whether the group tool is understood without help, whether a path's arrow is clear enough, and how the wave's sound sounds. The builder cannot hear the sound or work the window as a person does. That is the wave's human check.
+
+## Questions for the customer
+
+1. **FX_R11.22** asks for groups "som en händelse kan skicka in". In this wave the waves of the mode Waves send groups; the events that can send them come with the missions in W7. May a wave count as such an event, so that the requirement is judged at the W6 gate, or does it wait for W7's events?
+2. **A group sent twice:** the level format lets a wave name a group twice, so that it comes in twice; the panel turns a group on or off. Is a count per group wanted in the panel?
+3. **"By class and count":** a group is the ships placed on the level that carry its name, as the format has it; the panel counts them by class. Is a group of a class and a count, placed by the game rather than the builder, wanted, which would change the level format?
+4. **The wave's line on the display** shows for three seconds. Is that long enough, and is a line in each player's display the right place, rather than one line across the middle of the screen?
