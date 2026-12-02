@@ -15,9 +15,14 @@ import net.force2dev.fysix2.editorcore.api.CursorReading;
 import net.force2dev.fysix2.editorcore.api.GravitySource;
 import net.force2dev.fysix2.editorcore.api.PhysicsAids;
 import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.GateDef;
+import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.PredictedPath;
@@ -221,10 +226,13 @@ class EditorDetailTest {
     EditorHand hand = new EditorHand(editor);
     editor.tool(EditorSession.Tool.BODY);
     hand.click(3000, 2000);
+    // The planet goes round, so the path depends on the time it is let go at: the time shown.
+    editor.choose("orbit", 1);
+    editor.time(15);
     editor.tool(EditorSession.Tool.PROBE);
     hand.drag(1500, 2000, 1600, 2250);
     PredictedPath expected =
-        PhysicsAids.of(editor.level(), TUNING, FIGHTER).probe(0, 1500, 2000, 100, 250, 20, 400);
+        PhysicsAids.of(editor.level(), TUNING, FIGHTER).probe(15, 1500, 2000, 100, 250, 20, 400);
     Vec2 end = expected.points().get(expected.points().size() - 1);
     boolean drawn = false;
     for (DrawList.Shape shape : editor.canvas(1280, 720).shapes()) {
@@ -236,7 +244,7 @@ class EditorDetailTest {
                 && Math.abs(line.y(line.size() - 1) - hand.y(end.y())) < PIXEL;
       }
     }
-    assertTrue(drawn, "the path drawn ends where the prediction for (100, 250) e/s does");
+    assertTrue(drawn, "the path drawn ends where the prediction for (100, 250) e/s at 15 s does");
   }
 
   @Test
@@ -453,5 +461,57 @@ class EditorDetailTest {
       }
     }
     throw new AssertionError("no frame");
+  }
+
+  @Test
+  @Krav("FX_R11.04")
+  void eachPlaceToolPutsItsOwnKindOfObjectWhereClicked() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    List<EditorSession.Tool> tools =
+        List.of(
+            EditorSession.Tool.BODY,
+            EditorSession.Tool.FREE_BODY,
+            EditorSession.Tool.SPAWN,
+            EditorSession.Tool.GRAVITY_POINT,
+            EditorSession.Tool.PAD,
+            EditorSession.Tool.GATE);
+    for (int i = 0; i < tools.size(); i++) {
+      LevelDef before = editor.level();
+      editor.tool(tools.get(i));
+      hand.click(800 + 800 * i, 3000);
+      int[] grown = counts(editor.level());
+      int[] was = counts(before);
+      for (int k = 0; k < grown.length; k++) {
+        assertEquals(k == i ? 1 : 0, grown[k] - was[k], tools.get(i) + " placed kind " + k);
+      }
+    }
+    LevelDef level = editor.level();
+    assertEquals(new Point(800, 3000), at(level.bodies().get(0).x(), level.bodies().get(0).y()));
+    FreeBodyDef loose = level.freeBodies().get(0);
+    assertEquals(new Point(1600, 3000), at(loose.x(), loose.y()));
+    SpawnDef spawn = level.spawns().get(level.spawns().size() - 1);
+    assertEquals(new Point(2400, 3000), at(spawn.x(), spawn.y()));
+    GravityPointDef point = level.gravityPoints().get(0);
+    assertEquals(new Point(3200, 3000), at(point.x(), point.y()));
+    PadDef pad = level.pads().get(0);
+    assertEquals(new Point(4000, 3000), at(pad.x(), pad.y()));
+    GateDef gate = level.gates().get(0);
+    assertEquals(new Point(4800, 3000), at(gate.x(), gate.y()));
+  }
+
+  private static int[] counts(LevelDef level) {
+    return new int[] {
+      level.bodies().size(),
+      level.freeBodies().size(),
+      level.spawns().size(),
+      level.gravityPoints().size(),
+      level.pads().size(),
+      level.gates().size()
+    };
+  }
+
+  private static Point at(double x, double y) {
+    return new Point(x, y);
   }
 }
