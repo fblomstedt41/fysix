@@ -1535,7 +1535,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R11.03
     text: "Väggar ska ritas som polygoner: lägga till, flytta och ta bort punkter, med fästning mot rutnät och vinklar, och val av material."
     prio: Ska
@@ -1547,13 +1547,13 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R11.05
     text: "Ångra och gör om ska finnas i minst 100 steg."
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R11.06
     text: "En egenskapspanel ska visa alla egenskaper hos det markerade, med enhet och förval."
     prio: Ska
@@ -1577,7 +1577,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R11.10
     text: "Ett spegelverktyg ska kunna hålla en bana symmetrisk i två eller fyra delar, för rättvisa flerspelarbanor."
     prio: Bör
@@ -1673,7 +1673,7 @@ krav:
     prio: Bör
     vag: W5
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R11.26
     text: "Varje medföljande bana och uppdrag ska kunna öppnas i editorn och sparas som eget."
     prio: Ska
@@ -1685,7 +1685,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R11.28
     text: "Provspel ska kunna börja från en kontrollpunkt med dess sparade uppdragsläge."
     prio: Bör
@@ -2338,7 +2338,7 @@ krav:
     prio: Bör
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R18.16
     text: "Stegtid, rittid och antal föremål ska mätas och kunna visas och loggas."
     prio: Ska

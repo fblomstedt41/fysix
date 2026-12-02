@@ -626,14 +626,14 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
 | FX_R11.01 | Editorn ska vara inbyggd i spelet. Man ska kunna gå från redigering till provspel och tillbaka på under två sekunder, och börja provspelet på valfri plats. | Ska | W5 | Önskemål | pågår |
-| FX_R11.02 | Man ska kunna skapa, öppna, spara och spara som, och ange banans namn, byggare, beskrivning, lägen och inställningar enligt FX_R07.01. | Ska | W5 | Önskemål | pågår |
+| FX_R11.02 | Man ska kunna skapa, öppna, spara och spara som, och ange banans namn, byggare, beskrivning, lägen och inställningar enligt FX_R07.01. | Ska | W5 | Önskemål | klar |
 | FX_R11.03 | Väggar ska ritas som polygoner: lägga till, flytta och ta bort punkter, med fästning mot rutnät och vinklar, och val av material. | Ska | W5 | Fysix | pågår |
-| FX_R11.04 | Alla föremål som finns i spelet ska kunna placeras, flyttas, vridas, skalas, kopieras och tas bort, ett eller flera åt gången. | Ska | W5 | Önskemål | pågår |
-| FX_R11.05 | Ångra och gör om ska finnas i minst 100 steg. | Ska | W5 | Förslag | pågår |
+| FX_R11.04 | Alla föremål som finns i spelet ska kunna placeras, flyttas, vridas, skalas, kopieras och tas bort, ett eller flera åt gången. | Ska | W5 | Önskemål | klar |
+| FX_R11.05 | Ångra och gör om ska finnas i minst 100 steg. | Ska | W5 | Förslag | klar |
 | FX_R11.06 | En egenskapspanel ska visa alla egenskaper hos det markerade, med enhet och förval. | Ska | W5 | Fysix | pågår |
 | FX_R11.07 | Gravitationsfältet ska kunna visas ovanpå banan, med räckvidd per källa och den gräns där dragningen är lika med Fighterns acceleration. | Ska | W5 | Förslag | pågår |
 | FX_R11.08 | Fasta banor för planeter och månar ska ritas ut, och en tidsreglage ska visa var kropparna är vid en viss speltid. | Ska | W5 | Förslag | pågår |
-| FX_R11.09 | Man ska kunna släppa en provkropp med vald hastighet och se dess väntade bana, med hänsyn till kroppar som rör sig. | Ska | W5 | Förslag | pågår |
+| FX_R11.09 | Man ska kunna släppa en provkropp med vald hastighet och se dess väntade bana, med hänsyn till kroppar som rör sig. | Ska | W5 | Förslag | klar |
 | FX_R11.10 | Ett spegelverktyg ska kunna hålla en bana symmetrisk i två eller fyra delar, för rättvisa flerspelarbanor. | Bör | W5 | Förebild | pågår |
 | FX_R11.11 | Mål och händelser ska byggas i formulär med rullistor, där föremål väljs genom att klicka på dem i banan. | Ska | W7 | Önskemål | planerad |
 | FX_R11.12 | Editorn ska kontrollera banan och lista fel: startpunkt i vägg eller kropp, för stark dragning vid start, mål som pekar på föremål eller zoner som saknas, zon som ligger helt i en vägg, läge utan nödvändiga föremål. | Ska | W5 | Fysix | pågår |
@@ -649,9 +649,9 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.22 | Editorn ska ha ett verktyg för att sätta ihop grupper av skepp som en händelse kan skicka in. | Ska | W6 | Granskning | planerad |
 | FX_R11.23 | Editorn ska ha ett verktyg för att rita vägar som skepp kan följa. | Ska | W6 | Granskning | planerad |
 | FX_R11.24 | Editorn ska ha en lista över banans föremål med sökning på namn och möjlighet att gå till föremålet. | Ska | W5 | Granskning | pågår |
-| FX_R11.25 | Editorn ska vid markören visa flykthastighet, fart för cirkelbana och hur många grader en passage i angiven fart svänger. | Bör | W5 | Granskning | pågår |
+| FX_R11.25 | Editorn ska vid markören visa flykthastighet, fart för cirkelbana och hur många grader en passage i angiven fart svänger. | Bör | W5 | Granskning | klar |
 | FX_R11.26 | Varje medföljande bana och uppdrag ska kunna öppnas i editorn och sparas som eget. | Ska | W5 | Granskning | pågår |
-| FX_R11.27 | Editorn ska varna när en kropps bana korsar en vägg eller en annan kropps bana. | Ska | W5 | Granskning | pågår |
+| FX_R11.27 | Editorn ska varna när en kropps bana korsar en vägg eller en annan kropps bana. | Ska | W5 | Granskning | klar |
 | FX_R11.28 | Provspel ska kunna börja från en kontrollpunkt med dess sparade uppdragsläge. | Bör | W7 | Granskning | planerad |
 <!-- /KRAV-TABELL -->
 
@@ -847,7 +847,7 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 | FX_R18.12 | Projektet ska ha en README som säger hur man bygger och kör och vad som fungerar, uppdaterad vid varje milstolpe. | Ska | W0 | Fysix | klar |
 | FX_R18.13 | Koden ska ligga i ett git-repo, och bygge och tester ska köras automatiskt vid varje commit. | Ska | W0 | Förslag | klar |
 | FX_R18.14 | Medföljande banor ska läsas ur programpaketet och egna banor ur en katalog i användarens hemkatalog, oberoende av varifrån spelet startas. | Ska | W5 | Fysix | klar |
-| FX_R18.15 | Editorns gränssnitt ska byggas med libGDX eget gränssnittsbibliotek (scene2d.ui) med VisUI. | Bör | W5 | Förslag | planerad |
+| FX_R18.15 | Editorns gränssnitt ska byggas med libGDX eget gränssnittsbibliotek (scene2d.ui) med VisUI. | Bör | W5 | Förslag | pågår |
 | FX_R18.16 | Stegtid, rittid och antal föremål ska mätas och kunna visas och loggas. | Ska | W1 | Förslag | klar |
 | FX_R18.17 | Simuleringens steg ska inte skapa nya objekt i minnet per föremål och steg, där mätning visar att det spelar roll. | Bör | W4 | Fysix | klar |
 | FX_R18.18 | Namn i koden ska vara på engelska. | Bör | W0 | Förslag | pågår |
