@@ -123,6 +123,38 @@ class TurretTest {
   }
 
   @Test
+  @Krav("FX_R06.10")
+  void itLeadsForTheLevelsDragOnItsShotAndHitsAShipThatHoldsItsSpeed() {
+    // The level's drag slows the shot on its way, 600 e at 600 e/s, so a turret that led for the
+    // muzzle speed alone shot behind a ship crossing at 200 e/s: none hit (flight lab W6, B2). The
+    // ship holds its speed against the drag with its engine, so it flies straight at a constant
+    // speed, as the turret assumes.
+    double drag = 0.1;
+    LevelDef level =
+        TestWorlds.level(4000, 3000)
+            .drag(drag)
+            .turret(turret(2000, 1000, 1, 90, 120, 360, 0))
+            .spawn(400, 1600, 0)
+            .build();
+    Simulation sim = match(level, 1e-6);
+    List<SimEvent> events = new ArrayList<>();
+    while (sim.view().ship(0).velocityX() < 200) {
+      events.addAll(step(sim, TestWorlds.thrust()));
+    }
+    assertEquals(0, count(events, SimEvent.TurretFired.class), "out of view while it speeds up");
+    double keep = StrictMath.exp(-drag * STEP);
+    for (int t = 0; t < 120 * 15; t++) {
+      double speed = sim.view().ship(0).velocityX();
+      double hold = speed * (1 - keep) / (keep * sim.view().status(0).acceleration() * STEP);
+      events.addAll(step(sim, new PlayerInput(0f, (float) hold, 0, Float.NaN)));
+      assertEquals(speed, sim.view().ship(0).velocityX(), 0.01, "a constant speed");
+    }
+    long fired = count(events, SimEvent.TurretFired.class);
+    assertTrue(fired >= 10, "it fired " + fired);
+    assertEquals(fired, hits(events), "every shot it fired hit");
+  }
+
+  @Test
   @Krav({"FX_R07.03.07", "FX_R06.10"})
   void itAimsAtTheShipAsIfThereWereNoGravityAndSoMissesWhereGravityBendsTheShot() {
     // A ship standing on a floor; the turret level with it, 600 e off. Shot straight, the shot
