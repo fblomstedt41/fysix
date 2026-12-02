@@ -267,7 +267,9 @@ public final class World implements Simulation {
     collisions.resolve(now, happened);
     race.step(now, happened);
     for (int i = 0; i < ships.count; i++) {
-      if (!ships.destroyed[i] && race.stillDry(i, abilities.dry(i))) {
+      // Dry counts only while landed: a racer gliding or falling on an empty tank flies on, to
+      // its gate or a pad, and the lost rule takes it if it comes no nearer (flyglabb.md, B3).
+      if (!ships.destroyed[i] && race.stillDry(i, abilities.dry(i) && ships.landed(i))) {
         respawns.comeBack(i, now, happened);
       }
     }

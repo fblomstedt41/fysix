@@ -63,3 +63,9 @@ FX_R09.01.02 asks for the race (1–4 players): through numbered gates on time, 
 ## Addendum, 2026-12-02: a gate's centre must have room for a racer (W5 gate, flight lab H1)
 
 A racer that is destroyed, runs dry or is lost comes back at its last gate's centre. If that centre lies in a wall, the racer is put inside the wall every time, and the race never ends. The simulation's check now treats each gate of a level for races like a start point: its centre must lie inside the field, away from walls and bodies, with room for the largest ship ("gates[g1] (where a racer comes back): inside or touching a wall"). No shipped gate is refused.
+
+## Addendum, 2026-12-02: a dry racer that glides flies on (W5 gate, flight lab B3)
+
+The dry rule took a racer back 2 s after its tank ran dry, even while it was still gliding. In one case the racer was moving at 450 e/s, 691 e from the finish, and was sent 13,409 e back with 5 s added. A racer that ran dry above a fuel pad was taken back before it could fall onto the pad.
+
+**A dry racer now counts as stuck only while it is landed.** One that glides or falls on an empty tank flies on, to its gate or to a pad. If it comes no nearer its next gate for `race.lostTime` (12 s), the lost-racer rule takes it back as before. So no racer can be stuck for good: one that sits landed and dry comes back after `respawn.delay`, and one that drifts comes back after `race.lostTime`. This also answers the level critic's question N10 (`banor-runda-2.md`), which had been left to the customer, in the builder's way. The customer may want it otherwise.

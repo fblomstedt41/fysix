@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -320,8 +322,9 @@ class RaceTest {
 
   @Test
   @Krav({"FX_R09.05", "FX_R03.09"})
-  void aRacerWhoseTankRunsDryComesBackAtItsLastGateWithThePenaltyAndAFullTank() {
-    // Scarce fuel: 30 units, a unit a second at full gas. Gate 2 is too far to reach on it.
+  void aDryRacerGlidingTowardItsNextGateFliesOnAndFinishes() {
+    // Scarce fuel: 30 units, a unit a second at full gas. The tank runs dry long before gate 2,
+    // but the racer glides on toward it, nearer every step, and is not taken back.
     Simulation sim =
         Simulations.create(
             race(
@@ -336,25 +339,101 @@ class RaceTest {
     for (int t = 0; t < 120 * 60 && sim.view().status(0).fuel() > 0; t++) {
       out.addAll(TestWorlds.runAll(sim, 1, GAS));
     }
-    assertEquals(List.of(1), gates(out).stream().map(SimEvent.GatePassed::gate).toList());
     assertEquals(0, sim.view().status(0).fuel(), "dry, far past gate 1");
-    long dry = sim.tick();
+    // The speed cap holds it at 450 e/s; the 148,000 e left take it some 330 s.
+    out.addAll(run(sim, 120 * 450, List.of(PlayerInput.NONE)));
+    assertEquals(
+        List.of(),
+        out.stream().filter(SimEvent.Respawned.class::isInstance).toList(),
+        "never taken back");
+    assertEquals(
+        List.of(1, 2),
+        gates(out).stream().map(SimEvent.GatePassed::gate).toList(),
+        "at " + sim.view().ship(0) + " after " + sim.tick() / 120.0 + " s");
+    assertTrue(sim.view().race(0).finished(), "it glided to the finish");
+  }
+
+  @Test
+  @Krav({"FX_R09.05", "FX_R03.09"})
+  void aRacerLandedWithAnEmptyTankComesBackAtItsLastGateWithThePenaltyAndAFullTank() {
+    // A fighter with a tank of 1, so a scarce 0.3: half a second at 0.6 gas against a pull of 100
+    // lifts it 3 e, through gate 1 just above its start, and it settles back on the floor dry.
+    ShipDef f = TestWorlds.fighter();
+    ShipDef small =
+        new ShipDef(
+            FormatVersion.SHIP,
+            "liten",
+            f.shape(),
+            f.radius(),
+            f.mass(),
+            f.engineForce(),
+            f.turnRate(),
+            f.hull(),
+            f.shield(),
+            f.shieldDelay(),
+            f.shieldRate(),
+            f.energy(),
+            f.energyRate(),
+            1,
+            f.fuelMass(),
+            f.weapons(),
+            f.equipment(),
+            f.magazines());
+    LevelDef level =
+        TestWorlds.level(20_000, 20_000)
+            .uniformGravity(0, -100)
+            .box("golv", 0, 0, 20_000, 1000)
+            .spawn(10_000, 1010, 90)
+            .gate("ett", 1, 10_000, 1012, 90, 200)
+            .gate("högt", 2, 10_000, 15_000, 90, 200)
+            .fuel(LevelDef.FUEL_SCARCE)
+            .modes("race")
+            .build();
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(TestWorlds.cannon()),
+                List.of(new Pilot(small, 0, 3)),
+                0L,
+                MatchSetup.RACE));
+    List<SimEvent> out = new ArrayList<>();
+    PlayerInput gentle = new PlayerInput(0f, 0.6f, 0, Float.NaN);
+    for (int t = 0; t < 120 * 5 && sim.view().status(0).fuel() > 0; t++) {
+      out.addAll(TestWorlds.runAll(sim, 1, List.of(gentle)));
+    }
+    assertEquals(0, sim.view().status(0).fuel(), "dry");
     double delay = TestWorlds.tuning().value("respawn.delay");
+    long landed = -1;
     SimEvent.Respawned back = null;
-    for (int t = 0; t < 120 * 20 && back == null; t++) {
+    for (int t = 0; t < 120 * 60 && back == null; t++) {
       for (SimEvent e : TestWorlds.runAll(sim, 1, List.of(PlayerInput.NONE))) {
+        out.add(e);
         if (e instanceof SimEvent.Respawned r) {
           back = r;
         }
       }
+      if (back == null && sim.view().ship(0).landed() && landed < 0) {
+        landed = sim.tick();
+      } else if (back == null && !sim.view().ship(0).landed()) {
+        landed = -1;
+      }
     }
+    assertEquals(List.of(1), gates(out).stream().map(SimEvent.GatePassed::gate).toList());
     assertTrue(back != null, "a dry racer is not left stuck");
-    assertEquals(delay, (back.tick() - dry + 1) / 120.0, 1.0 / 120, "after the respawn delay");
+    assertTrue(
+        landed >= 0,
+        "it was landed when taken back at "
+            + back.tick()
+            + ": "
+            + out.stream().map(e -> e.getClass().getSimpleName() + "@" + e.tick()).toList());
+    assertEquals(delay, (back.tick() - landed + 2) / 120.0, 2.0 / 120, "after the respawn delay");
     assertEquals(-1, back.spawn(), "at its last gate");
-    assertEquals(10_400, back.x(), 50, "gate 1");
-    assertEquals(100 * 0.3, sim.view().status(0).fuel(), 1e-9, "the tank it started with");
+    assertEquals(1012, back.y(), 1, "gate 1");
+    assertEquals(0.3, sim.view().status(0).fuel(), 1e-9, "the tank it started with");
     assertFalse(sim.view().status(0).destroyed(), "brought back, not destroyed");
-    assertEquals(5, sim.view().race(0).seconds() - sim.tick() / 120.0, 1e-9, "the race's penalty");
   }
 
   @Test

@@ -148,13 +148,13 @@ final class Race {
   private final int[] dryTicks;
 
   /**
-   * Counts the steps a racer's tank has been empty in a race that burns fuel. When it has been dry
-   * as long as a destroyed ship waits to come back, it gets the race's penalty, as a destroyed
-   * racer does, and the caller brings it back at its last gate: a dry racer must never be stuck for
-   * good (docs/waves/W5/banor.md, H2).
+   * Counts the steps a racer has sat landed with an empty tank in a race that burns fuel. When it
+   * has done so as long as a destroyed ship waits to come back, it gets the race's penalty, as a
+   * destroyed racer does, and the caller brings it back at its last gate: a dry racer must never be
+   * stuck for good (docs/waves/W5/banor.md, H2).
    *
    * @param i the racer
-   * @param dry whether its tank is empty in a match where fuel is burnt
+   * @param dry whether it is landed with its tank empty, in a match where fuel is burnt
    * @return true when it is to be brought back now
    */
   boolean stillDry(int i, boolean dry) {
