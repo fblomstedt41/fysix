@@ -339,12 +339,26 @@ final class EditorCanvas {
     }
   }
 
+  /** The overview map's view: the whole level, as large as the map lets it be. */
+  private static CameraState overviewCamera(LevelDef level, int width, int height) {
+    double zoom = Math.min(width / level.width(), height / level.height());
+    return new CameraState(level.width() / 2, level.height() / 2, zoom);
+  }
+
+  /** The point of the level drawn at a pixel of the overview map. */
+  static Point fromOverview(LevelDef level, float x, float y, int width, int height) {
+    CameraState camera = overviewCamera(level, width, height);
+    return new Point(
+        camera.x() + (x - width / 2.0) / camera.zoom(),
+        camera.y() + (y - height / 2.0) / camera.zoom());
+  }
+
   /** The overview map: the field, the walls and bodies, and the part the canvas shows. */
   static DrawList overview(EditorModel m, int width, int height) {
     DrawList out = new DrawList();
     LevelDef level = m.document.level();
-    double zoom = Math.min(width / level.width(), height / level.height());
-    CameraState camera = new CameraState(level.width() / 2, level.height() / 2, zoom);
+    CameraState camera = overviewCamera(level, width, height);
+    double zoom = camera.zoom();
     out.add(
         rectangle(camera, width, height, 0, 0, level.width(), level.height(), Palette.LIGHT, 0.6f));
     for (WallDef wall : level.walls()) {

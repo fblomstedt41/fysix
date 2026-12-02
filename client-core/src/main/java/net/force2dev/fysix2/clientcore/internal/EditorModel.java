@@ -576,15 +576,17 @@ public final class EditorModel {
   }
 
   /**
-   * The overview map clicked.
+   * The overview map clicked: the view moves to the point of the level drawn there.
    *
-   * @param across 0 to 1 across the map
-   * @param up 0 to 1 up the map
+   * @param x pixels from the map's left edge
+   * @param y pixels from its lower edge
+   * @param width the map's width in pixels
+   * @param height its height
    */
-  public void overviewClicked(float across, float up) {
-    LevelDef level = document.level();
-    cameraX = across * level.width();
-    cameraY = up * level.height();
+  public void overviewClicked(float x, float y, int width, int height) {
+    Point at = EditorCanvas.fromOverview(document.level(), x, y, width, height);
+    cameraX = at.x();
+    cameraY = at.y();
   }
 
   /** Shows the whole level. */

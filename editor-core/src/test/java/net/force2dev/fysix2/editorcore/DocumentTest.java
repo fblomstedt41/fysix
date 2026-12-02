@@ -35,7 +35,6 @@ class DocumentTest {
     assertTrue(level.walls().isEmpty() && level.bodies().isEmpty() && level.gates().isEmpty());
     assertNull(document.fileName(), "not yet saved");
     assertFalse(document.modified());
-    assertThrows(IllegalStateException.class, document::save, "a new level is saved as first");
   }
 
   @Test
@@ -54,10 +53,10 @@ class DocumentTest {
       LevelDocument document = LevelDocument.open(file, path, DEFAULTS);
       LevelDef read = Formats.readLevel(new ByteArrayInputStream(file), path);
       assertEquals(read, document.level(), path + " opened");
-      byte[] saved = document.save();
+      byte[] saved = document.file(path);
       LevelDocument again = LevelDocument.open(saved, path, DEFAULTS);
       assertEquals(read, again.level(), path + " saved and opened again");
-      assertArrayEquals(saved, again.save(), path + ": saving again gives the same bytes");
+      assertArrayEquals(saved, again.file(path), path + ": saving again gives the same bytes");
     }
   }
 
@@ -68,7 +67,9 @@ class DocumentTest {
       LevelDocument document = LevelDocument.open(Shipped.bytes(path), path, DEFAULTS);
       document.apply(new Edit.SetLevelField("builder", "Me"));
       assertTrue(document.modified());
-      byte[] own = document.saveAs("own/" + path);
+      byte[] own = document.file("own/" + path);
+      assertTrue(document.modified(), "not saved until the file is written");
+      document.saved("own/" + path);
       assertEquals("own/" + path, document.fileName());
       assertFalse(document.modified(), "saved");
       LevelDocument mine = LevelDocument.open(own, "own/" + path, DEFAULTS);
@@ -89,7 +90,7 @@ class DocumentTest {
     document.apply(new Edit.Place(ObjectKind.GATE, 3000, 3500));
     document.apply(new Edit.SetLevelField("modes", List.of("duel", "race")));
     document.apply(new Edit.SetLevelField("name", "Mine"));
-    byte[] file = document.saveAs("mine.json");
+    byte[] file = document.file("mine.json");
     // The file is readable JSON holding the whole level: nothing in it points to another file.
     String text = new String(file, StandardCharsets.UTF_8);
     assertTrue(text.contains("\"name\" : \"Mine\""), text);
@@ -120,7 +121,7 @@ class DocumentTest {
             new Edit.SetLevelField("minView", 200),
             new Edit.SetLevelField("maxView", 3000)));
     LevelDef level =
-        LevelDocument.open(document.saveAs("slungan.json"), "slungan.json", DEFAULTS).level();
+        LevelDocument.open(document.file("slungan.json"), "slungan.json", DEFAULTS).level();
     assertEquals("Slungan", level.name());
     assertEquals("Fredrik", level.builder());
     assertEquals("Gravity is a sling here.", level.description());
@@ -157,7 +158,7 @@ class DocumentTest {
   void aLevelThatCouldNotBeReadBackIsNotSaved() {
     LevelDocument document = LevelDocument.create(DEFAULTS);
     document.apply(new Edit.SetLevelField("modes", List.of("race")));
-    FormatException error = assertThrows(FormatException.class, () -> document.saveAs("x.json"));
+    FormatException error = assertThrows(FormatException.class, () -> document.file("x.json"));
     assertTrue(error.getMessage().contains("gates"), error.getMessage());
     assertNull(document.fileName(), "the name is kept only when the level is saved");
     assertTrue(document.modified());
@@ -188,7 +189,7 @@ class DocumentTest {
     document.undo();
     assertFalse(document.modified());
     document.redo();
-    document.save();
+    document.saved("grottan.json");
     assertFalse(document.modified());
   }
 }

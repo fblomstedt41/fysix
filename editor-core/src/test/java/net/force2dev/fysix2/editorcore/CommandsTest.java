@@ -373,7 +373,7 @@ class CommandsTest {
             List.of(new Point(2900, 3500), new Point(3100, 3500), new Point(3000, 3800))));
     place(document, ObjectKind.FREE_BODY, 3000, 600);
     LevelDef level =
-        LevelDocument.open(document.saveAs("built.json"), "built.json", DEFAULTS).level();
+        LevelDocument.open(document.file("built.json"), "built.json", DEFAULTS).level();
     assertEquals(List.of(), Simulations.check(level, Shipped.tuning(), 2));
     Simulations.create(level, Shipped.tuning(), 2).view();
   }

@@ -552,7 +552,7 @@ public final class GameFlow {
   /** Passes on to the editor, and to the log, why a test play could not start. */
   private void failed(RuntimeException e) {
     environment.logger().log(System.Logger.Level.WARNING, "provspelet kunde inte börja", e);
-    editor.testRefused(List.of(String.valueOf(e.getMessage())));
+    editor.testRefused(List.of(e.getMessage() != null ? e.getMessage() : e.toString()));
   }
 
   /** Back from a test play to the editor, as it was. */

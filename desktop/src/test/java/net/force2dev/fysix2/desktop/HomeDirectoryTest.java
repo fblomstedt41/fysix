@@ -53,6 +53,19 @@ class HomeDirectoryTest {
   }
 
   @Test
+  @Krav({"FX_R19.09", "FX_R11.02"})
+  void aFileThatCannotBeWrittenIsSaidSoAndLeavesNothingBehind(@TempDir Path root)
+      throws IOException {
+    // A file where the folder should be: nothing can be written under it.
+    Files.write(root.resolve("banor"), new byte[] {9});
+    HomeDirectory files = new HomeDirectory(root);
+    assertFalse(files.write("banor/egen.json", new byte[] {1}), "not written");
+    assertFalse(Files.exists(root.resolve("banor/egen.json.ny")));
+    assertArrayEquals(new byte[] {9}, Files.readAllBytes(root.resolve("banor")));
+    assertTrue(files.write("rekord.json", new byte[] {2}), "written");
+  }
+
+  @Test
   @Krav("FX_R18.14")
   void theFilesOfAFolderAreListedInOrderAndAMissingFolderHasNone(@TempDir Path root) {
     HomeDirectory files = new HomeDirectory(root);

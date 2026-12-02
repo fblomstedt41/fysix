@@ -222,7 +222,7 @@ public final class EditorScreen implements Disposable {
             stage.setKeyboardFocus(null);
             float[] at = local(x, y);
             if (at[0] < MAP_WIDTH && at[1] < MAP_HEIGHT && at[0] >= 0 && at[1] >= 0) {
-              editor.overviewClicked(at[0] / MAP_WIDTH, at[1] / MAP_HEIGHT);
+              editor.overviewClicked(at[0], at[1], MAP_WIDTH, MAP_HEIGHT);
               return true;
             }
             if (!onCanvas(at)) {

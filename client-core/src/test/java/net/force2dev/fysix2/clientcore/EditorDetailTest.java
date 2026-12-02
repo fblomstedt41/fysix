@@ -61,7 +61,7 @@ class EditorDetailTest {
     LevelDef before = editor.level();
     // A press on the overview map, which is not the canvas's; then its release on the canvas.
     editor.tool(EditorSession.Tool.BODY);
-    editor.overviewClicked(0.5f, 0.5f);
+    editor.overviewClicked(100, 65, 200, 130);
     editor.pointerDragged(hand.x(2000), hand.y(2000));
     editor.pointerUp(hand.x(2000), hand.y(2000), 0);
     assertEquals(before, editor.level(), "no planet placed");
@@ -104,16 +104,17 @@ class EditorDetailTest {
     editor.tool(EditorSession.Tool.WALL);
     hand.click(1000, 1000);
     hand.click(2000, 1000);
-    hand.click(2400, 1700);
+    hand.click(2400, 1500);
     hand.key("Enter");
     List<Point> corners = editor.level().walls().get(0).points();
     double degrees =
         Math.toDegrees(
             Math.atan2(
                 corners.get(2).y() - corners.get(1).y(), corners.get(2).x() - corners.get(1).x()));
-    assertEquals(60, degrees, 1e-6, "60.3° is fastened to 60°");
+    // 51.3° lies nearest 45° among steps of 15°; a step of 5°, 10° or 25° would give 50°.
+    assertEquals(45, degrees, 1e-6, "51.3° is fastened to 45°");
     assertEquals(
-        Math.hypot(400, 700),
+        Math.hypot(400, 500),
         Math.hypot(corners.get(2).x() - 2000, corners.get(2).y() - 1000),
         1e-6,
         "keeping the side's length");
@@ -254,9 +255,13 @@ class EditorDetailTest {
   }
 
   private static float planetX(EditorSession editor) {
+    return planet(editor).x();
+  }
+
+  private static DrawList.Disc planet(EditorSession editor) {
     for (DrawList.Shape shape : editor.canvas(1280, 720).shapes()) {
       if (shape instanceof DrawList.Disc d && d.colour() == Palette.BODY && d.strength() == 1f) {
-        return d.x();
+        return d;
       }
     }
     throw new AssertionError("no planet");
@@ -273,7 +278,9 @@ class EditorDetailTest {
     hand.key("Escape");
     editor.search("planet");
     editor.goTo(0);
-    assertEquals(640, planetX(editor), 1e-3, "in the middle across");
+    DrawList.Disc planet = planet(editor);
+    assertEquals(640, planet.x(), 1e-3, "in the middle across");
+    assertEquals(360, planet.y(), 1e-3, "and up");
   }
 
   @Test
@@ -318,5 +325,133 @@ class EditorDetailTest {
             .anyMatch(s -> s instanceof DrawList.Polyline l && l.colour() == Palette.EMBER));
     assertTrue(
         shapes.stream().anyMatch(s -> s instanceof DrawList.Dot d && d.colour() == Palette.WALL));
+  }
+
+  @Test
+  @Krav("FX_R11.07")
+  void theFieldsArrowsPointToThePlanetAndAreRedWhereItsPullBeatsTheEngine() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(3000, 2000);
+    editor.enter("surfaceGravity", "400");
+    hand.key("F");
+    GravitySource planet = PhysicsAids.of(editor.level(), TUNING, FIGHTER).sources(0).get(0);
+    float px = hand.x(planet.x());
+    float py = hand.y(planet.y());
+    double boundary = planet.engineBoundary() * hand.zoom();
+    int red = 0;
+    int plain = 0;
+    for (DrawList.Shape shape : editor.canvas(1280, 720).shapes()) {
+      if (shape instanceof DrawList.Polyline arrow
+          && arrow.size() == 5
+          && !arrow.closed()
+          && arrow.strength() == 0.7f) {
+        float x = arrow.x(0);
+        float y = arrow.y(0);
+        double towards = (arrow.x(1) - x) * (px - x) + (arrow.y(1) - y) * (py - y);
+        assertTrue(towards > 0, "the arrow at (" + x + ", " + y + ") points to the planet");
+        double distance = Math.hypot(px - x, py - y);
+        if (Math.abs(distance - boundary) > 2) {
+          assertEquals(
+              distance < boundary ? Palette.EMBER : Palette.BODY,
+              arrow.colour(),
+              "the arrow " + distance + " px from the planet, its boundary at " + boundary);
+        }
+        if (arrow.colour() == Palette.EMBER) {
+          red++;
+        } else {
+          plain++;
+        }
+      }
+    }
+    assertTrue(red > 0 && plain > 0, red + " red arrows and " + plain + " plain");
+  }
+
+  @Test
+  @Krav("FX_R11.08")
+  void aPlanetOnAFixedOrbitIsDrawnOnItsCircleAtTheTimeShown() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(3000, 2000);
+    editor.choose("orbit", 1);
+    editor.enter("orbit.centerX", "2500");
+    editor.enter("orbit.centerY", "1800");
+    editor.enter("orbit.radius", "800");
+    editor.enter("orbit.periodSeconds", "40");
+    editor.time(10);
+    BodyPlace place = PhysicsAids.of(editor.level(), TUNING, FIGHTER).bodies(10).get(0);
+    assertEquals(2500, place.orbit().centerX());
+    assertEquals(1800, place.orbit().centerY());
+    assertEquals(800, place.orbit().radius());
+    assertEquals(800, Math.hypot(place.x() - 2500, place.y() - 1800), 1e-6);
+    List<DrawList.Shape> shapes = editor.canvas(1280, 720).shapes();
+    assertTrue(
+        disc(shapes, hand.x(2500), hand.y(1800), 800 * hand.zoom(), Palette.BODY), "the circle");
+    assertTrue(
+        disc(shapes, hand.x(place.x()), hand.y(place.y()), 200 * hand.zoom(), Palette.BODY),
+        "the planet a quarter of the way round at 10 s");
+  }
+
+  @Test
+  @Krav("FX_R11.17")
+  void theOverviewMapShowsTheLevelAndThePartTheCanvasShows() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(3000, 2000);
+    editor.tool(EditorSession.Tool.WALL);
+    hand.click(1000, 1000);
+    hand.click(2000, 1000);
+    hand.click(1500, 1500);
+    hand.key("Enter");
+    LevelDef level = editor.level();
+    double map = Math.min(200 / level.width(), 130 / level.height());
+    List<DrawList.Shape> shapes = editor.overview(200, 130).shapes();
+    assertTrue(
+        shapes.stream()
+            .anyMatch(
+                s ->
+                    s instanceof DrawList.Disc d
+                        && d.colour() == Palette.BODY
+                        && Math.abs(d.x() - 100) < PIXEL
+                        && Math.abs(d.y() - 65) < PIXEL
+                        && Math.abs(d.radius() - 200 * map) < PIXEL),
+        "the planet in the map's middle");
+    assertTrue(
+        shapes.stream()
+            .anyMatch(
+                s ->
+                    s instanceof DrawList.Polyline l
+                        && l.colour() == Palette.WALL
+                        && Math.abs(l.x(0) - (100 + (1000 - level.width() / 2) * map)) < PIXEL),
+        "the wall");
+    double[] frame = frame(shapes);
+    assertEquals(1280 / hand.zoom() * map, frame[2] - frame[0], 1e-3, "the canvas's width");
+    assertEquals(100, (frame[0] + frame[2]) / 2, 1e-3, "about the level's middle");
+    hand.key("Plus");
+    frame = frame(editor.overview(200, 130).shapes());
+    assertEquals(1280 / hand.zoom() / 1.25 * map, frame[2] - frame[0], 1e-3, "zoomed in");
+    editor.overviewClicked(50, 65, 200, 130);
+    frame = frame(editor.overview(200, 130).shapes());
+    assertEquals(50, (frame[0] + frame[2]) / 2, 1e-3, "moved where the map was clicked");
+  }
+
+  /** The left, lower, right and upper edges of the overview map's frame of the canvas. */
+  private static double[] frame(List<DrawList.Shape> shapes) {
+    for (DrawList.Shape shape : shapes) {
+      if (shape instanceof DrawList.Polyline l && l.colour() == Palette.FLAME) {
+        double[] edges = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+        for (int i = 0; i < l.size(); i++) {
+          edges[0] = Math.min(edges[0], l.x(i));
+          edges[1] = Math.min(edges[1], l.y(i));
+          edges[2] = Math.max(edges[2], l.x(i));
+          edges[3] = Math.max(edges[3], l.y(i));
+        }
+        return edges;
+      }
+    }
+    throw new AssertionError("no frame");
   }
 }

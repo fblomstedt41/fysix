@@ -211,8 +211,7 @@ class MirrorTest {
     assertEquals(
         List.of(1, 2), level.gates().stream().map(GateDef::number).toList(), "on the line");
     assertEquals(List.of(), LevelCheck.check(level, Shipped.play()));
-    LevelDef saved =
-        LevelDocument.open(document.saveAs("fair.json"), "fair.json", DEFAULTS).level();
+    LevelDef saved = LevelDocument.open(document.file("fair.json"), "fair.json", DEFAULTS).level();
     assertEquals(level, saved);
   }
 }

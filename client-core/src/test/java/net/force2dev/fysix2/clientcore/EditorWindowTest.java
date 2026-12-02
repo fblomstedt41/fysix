@@ -206,10 +206,16 @@ class EditorWindowTest {
     editor.scrolled(-1);
     float[] zoomed = fieldCorner(editor);
     assertTrue(Math.abs(zoomed[0] - 640) > Math.abs(panned[0] - 640), "zoomed in about the mouse");
-    editor.overviewClicked(0, 0);
+    // The level lies in the map's middle, as large as the map lets it be.
+    LevelDef level = editor.level();
+    double map = Math.min(200 / level.width(), 130 / level.height());
+    float left = (float) (100 - level.width() / 2 * map);
+    float right = (float) (100 + level.width() / 2 * map);
+    float bottom = (float) (65 - level.height() / 2 * map);
+    editor.overviewClicked(left, bottom, 200, 130);
     float[] corner = fieldCorner(editor);
     assertEquals(640, corner[0], 1, "the overview put the level's corner in the middle");
-    editor.overviewClicked(1, 0);
+    editor.overviewClicked(right, bottom, 200, 130);
     float[] across = fieldCorner(editor);
     assertEquals(360, across[1], 1, "the map's lower right: the level's lower edge in the middle");
     assertTrue(across[0] < 0, "and its left edge far to the left: " + across[0]);

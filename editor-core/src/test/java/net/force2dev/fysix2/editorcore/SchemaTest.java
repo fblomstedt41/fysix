@@ -218,7 +218,7 @@ class SchemaTest {
   /** The value of a field after saving the level and opening it again. */
   private static Object saved(LevelDocument document, ObjectId id, String path) {
     LevelDocument reopened =
-        LevelDocument.open(document.saveAs("changed.json"), "changed.json", DEFAULTS);
+        LevelDocument.open(document.file("changed.json"), "changed.json", DEFAULTS);
     if (id == null) {
       return read(reopened.level(), path);
     }

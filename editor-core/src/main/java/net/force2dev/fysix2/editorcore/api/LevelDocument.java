@@ -261,43 +261,15 @@ public final class LevelDocument {
   }
 
   /**
-   * Saves the level under its file name.
-   *
-   * @return the bytes of the file, which the program writes
-   * @throws IllegalStateException when the level has no file name yet; use {@link #saveAs}
-   * @throws FormatException when the level is malformed in a way that would make the file
-   *     unreadable, such as a wall with two corners; what the check lists as errors of play, such
-   *     as a start point in a wall, does not stop the saving
-   */
-  public byte[] save() {
-    if (fileName == null) {
-      throw new IllegalStateException("a new level is saved with a name first");
-    }
-    return saveAs(fileName);
-  }
-
-  /**
-   * Saves the level under a new file name, which it keeps (FX_R11.02). This is how a shipped level
-   * is saved as one's own (FX_R11.26). It is {@link #file} and {@link #saved} together, for a
-   * program that cannot fail to write.
-   *
-   * @param name the file's new name
-   * @return the bytes of the file, which the program writes
-   * @throws FormatException when the level is malformed, as for {@link #save()}
-   */
-  public byte[] saveAs(String name) {
-    byte[] bytes = file(name);
-    saved(name);
-    return bytes;
-  }
-
-  /**
-   * The level as a file, without marking it saved: the program writes it, and calls {@link #saved}
-   * when the file is written.
+   * The level as a file, the first half of saving it (FX_R11.02): the program writes the bytes, and
+   * calls {@link #saved} once the file is written, so that a file not written leaves the level
+   * unsaved. Saving a shipped level as one's own is the same under a new name (FX_R11.26).
    *
    * @param name the file's name, for the error message
    * @return the bytes of the file
-   * @throws FormatException when the level is malformed, as for {@link #save()}
+   * @throws FormatException when the level is malformed in a way that would make the file
+   *     unreadable, such as a wall with two corners; what the check lists as errors of play, such
+   *     as a start point in a wall, does not stop the saving
    */
   public byte[] file(String name) {
     LevelDef level = LevelChecks.structure(state.level(), name);
@@ -307,7 +279,8 @@ public final class LevelDocument {
   }
 
   /**
-   * Marks the level as it is now saved under a name, which it keeps.
+   * Marks the level as it is now saved under a name, which it keeps: the second half of saving it,
+   * once the bytes from {@link #file} are written.
    *
    * @param name the file's name
    */

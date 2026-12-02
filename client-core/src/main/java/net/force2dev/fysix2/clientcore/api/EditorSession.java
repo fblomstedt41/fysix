@@ -267,7 +267,8 @@ public final class EditorSession {
   }
 
   /**
-   * The mouse moved on the canvas with a button held.
+   * The mouse moved on the canvas with a button held. Without a {@link #pointerDown} first, such as
+   * after a press on the overview map, it moves nothing.
    *
    * @param x pixels from the canvas's left edge
    * @param y pixels from its lower edge
@@ -277,7 +278,9 @@ public final class EditorSession {
   }
 
   /**
-   * A mouse button let go on the canvas.
+   * A mouse button let go on the canvas: the end of a drag, or a click of the tool. Without a
+   * {@link #pointerDown} first it does nothing, so a press elsewhere that is let go on the canvas
+   * is no click.
    *
    * @param x pixels from the canvas's left edge
    * @param y pixels from its lower edge
@@ -331,13 +334,15 @@ public final class EditorSession {
   }
 
   /**
-   * The overview map clicked: the canvas shows that part of the level.
+   * The overview map clicked: the canvas is moved to show the point of the level drawn there.
    *
-   * @param across where across the map, 0 at its left edge and 1 at its right
-   * @param up where up the map, 0 at its lower edge and 1 at its upper
+   * @param x pixels from the map's left edge
+   * @param y pixels from its lower edge
+   * @param width the map's width in pixels, as given to {@link #overview}
+   * @param height its height
    */
-  public void overviewClicked(float across, float up) {
-    model.overviewClicked(across, up);
+  public void overviewClicked(float x, float y, int width, int height) {
+    model.overviewClicked(x, y, width, height);
   }
 
   /**
