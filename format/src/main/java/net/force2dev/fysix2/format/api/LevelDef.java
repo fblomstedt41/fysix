@@ -100,8 +100,14 @@ public record LevelDef(
   /** The mode Waves: players together against harder and harder attacks (FX_R09.01.04). */
   public static final String MODE_WAVES = "waves";
 
+  /**
+   * The mode Mission: the level is played with a mission that names it (FX_R09.01.03,
+   * docs/adr/0067).
+   */
+  public static final String MODE_MISSION = "mission";
+
   /** The modes a level can name; more come with later waves. */
-  public static final List<String> MODES = List.of("duel", "race", MODE_WAVES);
+  public static final List<String> MODES = List.of("duel", "race", MODE_WAVES, MODE_MISSION);
 
   /** What gravity can be for in a level (FX_R01.08). */
   public static final List<String> ROLES =

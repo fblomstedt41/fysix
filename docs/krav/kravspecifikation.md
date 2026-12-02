@@ -432,7 +432,7 @@ När skeppet blir litet på skärmen blir dess riktning svår att se, och den ä
 | FX_R08.10 | När det egna skeppet är mindre än 12 bildpunkter på skärmen ska en ring med riktningspil ritas runt det. Skeppet ska aldrig ritas mindre än 6 bildpunkter. | Ska | W2 | Förebild | klar |
 | FX_R08.11 | Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan. | Ska | W3 | Fysix | klar |
 | FX_R08.12 | Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början. | Ska | W3 | FS-2007 | klar |
-| FX_R08.13 | Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den. | Bör | W7 | Förslag | planerad |
+| FX_R08.13 | Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den. | Bör | W7 | Förslag | pågår |
 | FX_R08.14 | En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende. | Ska | W4 | Förebild | klar |
 | FX_R08.15 | Skärmskak ska läggas på kameran som en förskjutning som avtar i tiden, och skalas med en inställning från 0 till 100 %. | Ska | W4 | Förslag | klar |
 | FX_R08.16 | Medan spelaren skjuter ska zoomen ändras högst hälften så fort som annars. | Bör | W3 | Granskning | klar |
@@ -499,7 +499,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.01 | Lägena i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
 | FX_R09.01.01 | Läget Duell ska finnas (2–4 lokalt): sista skepp kvar; var och en har ett antal liv. | Ska | W3 | Förebild | klar |
 | FX_R09.01.02 | Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål. | Ska | W5 | FS-2007 | klar |
-| FX_R09.01.03 | Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10). | Ska | W7 | FS-2007 | planerad |
+| FX_R09.01.03 | Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10). | Ska | W7 | FS-2007 | pågår |
 | FX_R09.01.04 | Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall. | Ska | W6 | Förslag | klar |
 | FX_R09.01.05 | Läget Strid ska finnas (2–16, alla mot alla eller lag): flest poäng när tiden är ute, eller först till ett antal. | Ska | W8 | FS-2007 | planerad |
 | FX_R09.01.06 | Läget Erövra flaggan ska finnas (Två lag): hämta motståndarens flagga och ta hem den medan den egna står kvar. | Ska | W8 | FS-2007 | planerad |
@@ -555,66 +555,66 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 <!-- KRAV-TABELL kapitel=10 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R10.01 | Ett uppdrag ska bestå av en bana, en lista av mål, en lista av händelser, startutrustning och texter, lagrat i banfilen. | Ska | W7 | Önskemål | planerad |
-| FX_R10.02 | Måltyperna i tabellen ska finnas, var och en med sina inställningar. | Ska | W7 | Önskemål | planerad |
-| FX_R10.02.01 | Måltypen Nå plats ska finnas: uppfyllt när skeppet är i en zon eller har passerat en port. Inställningar: zon, minsta eller högsta fart, måste landa. | Ska | W7 | Önskemål | planerad |
-| FX_R10.02.02 | Måltypen Förstör ska finnas: uppfyllt när angivna föremål är förstörda. Inställningar: vilka, antal av en grupp. | Ska | W7 | Önskemål | planerad |
-| FX_R10.02.03 | Måltypen Skydda ska finnas: uppfyllt när angivet föremål finns kvar när uppdraget slutar. Inställningar: vilket, lägsta skrov. | Ska | W7 | Önskemål | planerad |
+| FX_R10.01 | Ett uppdrag ska bestå av en bana, en lista av mål, en lista av händelser, startutrustning och texter, lagrat i banfilen. | Ska | W7 | Önskemål | pågår |
+| FX_R10.02 | Måltyperna i tabellen ska finnas, var och en med sina inställningar. | Ska | W7 | Önskemål | pågår |
+| FX_R10.02.01 | Måltypen Nå plats ska finnas: uppfyllt när skeppet är i en zon eller har passerat en port. Inställningar: zon, minsta eller högsta fart, måste landa. | Ska | W7 | Önskemål | klar |
+| FX_R10.02.02 | Måltypen Förstör ska finnas: uppfyllt när angivna föremål är förstörda. Inställningar: vilka, antal av en grupp. | Ska | W7 | Önskemål | klar |
+| FX_R10.02.03 | Måltypen Skydda ska finnas: uppfyllt när angivet föremål finns kvar när uppdraget slutar. Inställningar: vilket, lägsta skrov. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.04 | Måltypen Leverera ska finnas: uppfyllt när en last har lämnats i en zon. Inställningar: last, zon, högsta skada. | Ska | W7 | Önskemål | planerad |
-| FX_R10.02.05 | Måltypen Samla ska finnas: uppfyllt när ett antal plock har tagits eller burits hem. Inställningar: antal, bas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.02.06 | Måltypen Överlev ska finnas: uppfyllt när en tid har gått. Inställningar: tid. | Ska | W7 | Önskemål | planerad |
-| FX_R10.02.07 | Måltypen Håll ska finnas: uppfyllt när skeppet har varit i en zon en sammanlagd tid. Inställningar: zon, tid. | Ska | W7 | Önskemål | planerad |
-| FX_R10.02.08 | Måltypen Flygkonst ska finnas: uppfyllt när en fart, en bana eller en slunga har uppnåtts. Inställningar: minsta fart, antal varv runt en kropp, slunga förbi en viss kropp. | Ska | W7 | Önskemål | planerad |
-| FX_R10.02.09 | Måltypen Osedd ska finnas: uppfyllt när ingen vakt har upptäckt skeppet. Inställningar: vilka vakter. | Ska | W7 | Önskemål | planerad |
-| FX_R10.03 | Ett uppdrag ska vara vunnet när alla obligatoriska mål är uppfyllda, och förlorat när ett obligatoriskt mål misslyckas eller spelaren saknar liv. | Ska | W7 | Förslag | planerad |
-| FX_R10.04 | Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.01 | Utlösaren »uppdraget börjar« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.02 | Utlösaren »en tid har gått« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.03 | Utlösaren »ett föremål går in i eller ut ur en zon« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.04 | Utlösaren »ett föremål förstörs« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.05 | Utlösaren »ett föremåls skrov går under en gräns« ska finnas. | Ska | W7 | Önskemål | planerad |
+| FX_R10.02.05 | Måltypen Samla ska finnas: uppfyllt när ett antal plock har tagits eller burits hem. Inställningar: antal, bas. | Ska | W7 | Önskemål | klar |
+| FX_R10.02.06 | Måltypen Överlev ska finnas: uppfyllt när en tid har gått. Inställningar: tid. | Ska | W7 | Önskemål | klar |
+| FX_R10.02.07 | Måltypen Håll ska finnas: uppfyllt när skeppet har varit i en zon en sammanlagd tid. Inställningar: zon, tid. | Ska | W7 | Önskemål | klar |
+| FX_R10.02.08 | Måltypen Flygkonst ska finnas: uppfyllt när en fart, en bana eller en slunga har uppnåtts. Inställningar: minsta fart, antal varv runt en kropp, slunga förbi en viss kropp. | Ska | W7 | Önskemål | klar |
+| FX_R10.02.09 | Måltypen Osedd ska finnas: uppfyllt när ingen vakt har upptäckt skeppet. Inställningar: vilka vakter. | Ska | W7 | Önskemål | klar |
+| FX_R10.03 | Ett uppdrag ska vara vunnet när alla obligatoriska mål är uppfyllda, och förlorat när ett obligatoriskt mål misslyckas eller spelaren saknar liv. | Ska | W7 | Förslag | klar |
+| FX_R10.04 | Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.01 | Utlösaren »uppdraget börjar« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.02 | Utlösaren »en tid har gått« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.03 | Utlösaren »ett föremål går in i eller ut ur en zon« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.04 | Utlösaren »ett föremål förstörs« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.05 | Utlösaren »ett föremåls skrov går under en gräns« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.06 | Utlösaren »en last lämnas« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.07 | Utlösaren »ett plock tas« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.08 | Utlösaren »en räknare når ett värde« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.09 | Utlösaren »ett mål uppfylls eller misslyckas« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.10 | Utlösaren »spelaren landar« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.11 | Utlösaren »spelaren förstörs« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.12 | Utlösaren »en fart uppnås i en zon« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.13 | Utlösaren »en tryckvåg når en zon« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.14 | Villkoret »en räknare jämförs med ett värde« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.15 | Villkoret »en flagga är satt« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.16 | Villkoret »ett föremål finns kvar« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.17 | Villkoret »spelaren har ett visst plock eller en viss last« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.18 | Villkoret »tiden är före eller efter en gräns« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.19 | Villkoret »svårighetsgraden är en viss« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.20 | Åtgärden »visa text« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.21 | Åtgärden »visa eller dölj ett mål« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.22 | Åtgärden »sätt ett mål som uppfyllt eller misslyckat« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.23 | Åtgärden »skicka in en grupp skepp« ska finnas. | Ska | W7 | Önskemål | planerad |
+| FX_R10.04.07 | Utlösaren »ett plock tas« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.08 | Utlösaren »en räknare når ett värde« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.09 | Utlösaren »ett mål uppfylls eller misslyckas« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.10 | Utlösaren »spelaren landar« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.11 | Utlösaren »spelaren förstörs« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.12 | Utlösaren »en fart uppnås i en zon« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.13 | Utlösaren »en tryckvåg når en zon« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.14 | Villkoret »en räknare jämförs med ett värde« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.15 | Villkoret »en flagga är satt« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.16 | Villkoret »ett föremål finns kvar« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.17 | Villkoret »spelaren har ett visst plock eller en viss last« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.18 | Villkoret »tiden är före eller efter en gräns« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.19 | Villkoret »svårighetsgraden är en viss« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.20 | Åtgärden »visa text« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.21 | Åtgärden »visa eller dölj ett mål« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.22 | Åtgärden »sätt ett mål som uppfyllt eller misslyckat« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.23 | Åtgärden »skicka in en grupp skepp« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.24 | Åtgärden »öppna eller stäng en dörr« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.25 | Åtgärden »slå på eller av en gravitationskälla eller ändra dess styrka« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.26 | Åtgärden »starta eller stoppa en kropps bana« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.27 | Åtgärden »utlös en explosion eller tryckvåg« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.28 | Åtgärden »ge eller ta ett plock« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.29 | Åtgärden »ändra en räknare eller flagga« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.30 | Åtgärden »starta en tidräknare« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.31 | Åtgärden »flytta kameran« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.32 | Åtgärden »spela ett ljud eller byt musik« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.33 | Åtgärden »spara kontrollpunkt« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.34 | Åtgärden »flytta ett föremål« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.35 | Åtgärden »byt lag på ett torn« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.36 | Åtgärden »avsluta uppdraget som vunnet eller förlorat« ska finnas. | Ska | W7 | Önskemål | planerad |
-| FX_R10.04.37 | Utlösaren »ett föremål som uppdraget behöver går förlorat« ska finnas. | Ska | W7 | Granskning | planerad |
-| FX_R10.05 | Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar. | Ska | W7 | Förslag | planerad |
-| FX_R10.06 | Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen. | Ska | W7 | Önskemål | planerad |
+| FX_R10.04.25 | Åtgärden »slå på eller av en gravitationskälla eller ändra dess styrka« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.26 | Åtgärden »starta eller stoppa en kropps bana« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.27 | Åtgärden »utlös en explosion eller tryckvåg« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.28 | Åtgärden »ge eller ta ett plock« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.29 | Åtgärden »ändra en räknare eller flagga« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.30 | Åtgärden »starta en tidräknare« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.31 | Åtgärden »flytta kameran« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.32 | Åtgärden »spela ett ljud eller byt musik« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.33 | Åtgärden »spara kontrollpunkt« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.34 | Åtgärden »flytta ett föremål« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.35 | Åtgärden »byt lag på ett torn« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.36 | Åtgärden »avsluta uppdraget som vunnet eller förlorat« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.37 | Utlösaren »ett föremål som uppdraget behöver går förlorat« ska finnas. | Ska | W7 | Granskning | klar |
+| FX_R10.05 | Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar. | Ska | W7 | Förslag | klar |
+| FX_R10.06 | Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen. | Ska | W7 | Önskemål | klar |
 | FX_R10.07 | Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget. | Bör | W7 | FS-2007 | planerad |
-| FX_R10.08 | Aktuella mål ska visas på skärmen, med markering i världen och på radarn. | Ska | W7 | Förslag | planerad |
-| FX_R10.09 | Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån. | Ska | W7 | Förslag | planerad |
+| FX_R10.08 | Aktuella mål ska visas på skärmen, med markering i världen och på radarn. | Ska | W7 | Förslag | pågår |
+| FX_R10.09 | Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån. | Ska | W7 | Förslag | klar |
 | FX_R10.10 | Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada. | Bör | W7 | Förslag | planerad |
 | FX_R10.11 | Uppdrag ska kunna ordnas i en kampanj, där ett uppdrag låses upp av ett eller flera andra. Framstegen ska sparas. | Ska | W7 | FS-2007 | planerad |
-| FX_R10.12 | Mål och händelser ska peka på föremål med de namn de fått i editorn. Byter ett föremål namn ska alla hänvisningar följa med; tas det bort ska editorn varna. | Ska | W7 | Förslag | planerad |
-| FX_R10.13 | Uppdragslogiken ska köras i simuleringen och vara deterministisk. | Ska | W7 | Förslag | planerad |
-| FX_R10.14 | Inget i ett uppdrag ska kräva programmering. | Ska | W7 | Önskemål | planerad |
+| FX_R10.12 | Mål och händelser ska peka på föremål med de namn de fått i editorn. Byter ett föremål namn ska alla hänvisningar följa med; tas det bort ska editorn varna. | Ska | W7 | Förslag | pågår |
+| FX_R10.13 | Uppdragslogiken ska köras i simuleringen och vara deterministisk. | Ska | W7 | Förslag | klar |
+| FX_R10.14 | Inget i ett uppdrag ska kräva programmering. | Ska | W7 | Önskemål | pågår |
 | FX_R10.15 | Egna skript som komplement för avancerade byggare. | Kan | Senare | Förslag | planerad |
 <!-- /KRAV-TABELL -->
 

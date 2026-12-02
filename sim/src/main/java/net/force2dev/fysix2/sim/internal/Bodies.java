@@ -8,7 +8,10 @@ import net.force2dev.fysix2.sim.api.SimConstants;
 
 /**
  * Planets, moons and stars. Their positions are a pure function of the tick number: a body either
- * stands still or circles a fixed point or another body (FX_R04.12).
+ * stands still or circles a fixed point or another body (FX_R04.12). A mission's events can stop
+ * and start a body's orbit and change the strength of its pull (FX_R10.04.25, FX_R10.04.26): a
+ * stopped body keeps its own time still, so that its place is still a pure function of the tick and
+ * of when its orbit was stopped and started.
  */
 final class Bodies {
 
@@ -37,6 +40,15 @@ final class Bodies {
    */
   private final double[][] fallen;
 
+  /** What each body's pull is multiplied by: 1 as the level has it, 0 for none (FX_R10.04.25). */
+  final double[] strength;
+
+  /** The steps each body's orbit has stood still in all, before it was last started again. */
+  private final long[] held;
+
+  /** The tick at which each body's orbit was stopped, or -1 while it runs (FX_R10.04.26). */
+  private final long[] stoppedAt;
+
   Bodies(List<BodyDef> bodies) {
     count = bodies.size();
     defs = bodies.toArray(new BodyDef[0]);
@@ -48,6 +60,11 @@ final class Bodies {
     vx = new double[count];
     vy = new double[count];
     fallen = new double[count][];
+    strength = new double[count];
+    held = new long[count];
+    stoppedAt = new long[count];
+    java.util.Arrays.fill(strength, 1);
+    java.util.Arrays.fill(stoppedAt, -1);
     for (int i = 0; i < count; i++) {
       fallen[i] = fallenTable(defs[i]);
     }
@@ -97,7 +114,7 @@ final class Bodies {
       if (distance < table.length - 1) {
         int below = (int) distance;
         double part = distance - below;
-        sum += table[below] * (1 - part) + table[below + 1] * part;
+        sum += (table[below] * (1 - part) + table[below + 1] * part) * strength[i];
       }
     }
     return StrictMath.sqrt(2 * sum);
@@ -110,7 +127,7 @@ final class Bodies {
     int below = (int) radius;
     double part = radius - below;
     double sum = below + 1 < table.length ? table[below] * (1 - part) + table[below + 1] * part : 0;
-    return StrictMath.sqrt(2 * sum);
+    return StrictMath.sqrt(2 * sum * strength[body]);
   }
 
   /** Tells whether a body is a star, whose surface destroys a ship (FX_R07.03.02). */
@@ -146,7 +163,7 @@ final class Bodies {
     for (int i = 0; i < count; i++) {
       double dx = x[i] - px;
       double dy = y[i] - py;
-      if (dx * dx + dy * dy < defs[i].range() * defs[i].range()) {
+      if (strength[i] != 0 && dx * dx + dy * dy < defs[i].range() * defs[i].range()) {
         return true;
       }
     }
@@ -171,7 +188,7 @@ final class Bodies {
       return defs[i].x();
     }
     double centre = parent[i] >= 0 ? positionX(parent[i], tick) : orbit.centerX();
-    return centre + orbit.radius() * StrictMath.cos(angle(orbit, tick));
+    return centre + orbit.radius() * StrictMath.cos(angle(orbit, own(i, tick)));
   }
 
   double positionY(int i, long tick) {
@@ -180,7 +197,41 @@ final class Bodies {
       return defs[i].y();
     }
     double centre = parent[i] >= 0 ? positionY(parent[i], tick) : orbit.centerY();
-    return centre + orbit.radius() * StrictMath.sin(angle(orbit, tick));
+    return centre + orbit.radius() * StrictMath.sin(angle(orbit, own(i, tick)));
+  }
+
+  /**
+   * A body's own time on its orbit at a tick: the tick, less the steps its orbit has stood still. A
+   * body circling another follows that one wherever it is, stopped or not.
+   */
+  private long own(int i, long tick) {
+    return stoppedAt[i] >= 0 ? stoppedAt[i] - held[i] : tick - held[i];
+  }
+
+  /** Stops a body's orbit from a tick on: it stands where it is then (FX_R10.04.26). */
+  void stop(int i, long tick) {
+    if (stoppedAt[i] < 0) {
+      stoppedAt[i] = tick;
+    }
+  }
+
+  /** Starts a stopped body's orbit again from a tick on, from where it stood. */
+  void start(int i, long tick) {
+    if (stoppedAt[i] >= 0) {
+      held[i] += tick - stoppedAt[i];
+      stoppedAt[i] = -1;
+    }
+  }
+
+  /** Adds the bodies' strengths and orbit clocks to a state sum. */
+  long hash(long hash) {
+    long h = hash;
+    for (int i = 0; i < count; i++) {
+      h = StateHash.mix(h, Double.doubleToLongBits(strength[i]));
+      h = StateHash.mix(h, held[i]);
+      h = StateHash.mix(h, stoppedAt[i]);
+    }
+    return h;
   }
 
   private static double angle(OrbitDef orbit, long tick) {
@@ -200,7 +251,7 @@ final class Bodies {
       double dx = x[i] - px;
       double dy = y[i] - py;
       double distance = StrictMath.sqrt(dx * dx + dy * dy);
-      double pull = pull(defs[i], distance);
+      double pull = pullOf(i, distance);
       if (pull > 0 && distance > 0) {
         ax += dx / distance * pull;
         ay += dy / distance * pull;
@@ -208,6 +259,16 @@ final class Bodies {
     }
     out[0] = ax;
     out[1] = ay;
+  }
+
+  /** The pull of one body at a distance from its centre, at the strength it has now. */
+  double pullOf(int i, double distance) {
+    return strength[i] == 1 ? pull(defs[i], distance) : pull(defs[i], distance) * strength[i];
+  }
+
+  /** Tells whether a body pulls at a distance from its centre: within its range, and not off. */
+  boolean reaches(int i, double distance) {
+    return strength[i] != 0 && distance < defs[i].range();
   }
 
   /**

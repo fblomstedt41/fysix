@@ -65,5 +65,8 @@ public final class FormatVersion {
    */
   public static final int BOTS = 2;
 
+  /** The mission format this build reads (docs/adr/0067). */
+  public static final int MISSION = 1;
+
   private FormatVersion() {}
 }

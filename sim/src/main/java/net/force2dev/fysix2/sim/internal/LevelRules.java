@@ -40,7 +40,7 @@ public final class LevelRules {
    * @return the problems; empty when the level can be played
    */
   public static List<String> problems(LevelDef level, TuningSet tuningSet, int players) {
-    return problems(level, tuningSet, players, List.of(), List.of(), Rules.lab(level));
+    return problems(level, tuningSet, players, List.of(), List.of(), Rules.lab(level), List.of());
   }
 
   /**
@@ -98,6 +98,13 @@ public final class LevelRules {
         }
       }
     }
+    List<String> missionProblems = new ArrayList<>();
+    List<String> groups = List.of();
+    if (setup.isMission()) {
+      MissionRules.problems(setup, missionProblems);
+      groups = missionProblems.isEmpty() ? Computers.groupsOf(setup.mission()) : List.of();
+    }
+    problems.addAll(missionProblems);
     problems.addAll(
         problems(
             setup.level(),
@@ -105,9 +112,13 @@ public final class LevelRules {
             setup.pilots().size(),
             setup.pilots(),
             setup.weapons(),
-            Rules.of(setup.rules(), setup.level())));
+            Rules.of(setup.rules(), setup.level()),
+            groups));
     if (problems.isEmpty()) {
-      computerShips(setup, weapons, problems);
+      computerShips(setup, weapons, groups, problems);
+    }
+    if (problems.isEmpty() && setup.isMission()) {
+      MissionRules.places(setup, problems);
     }
     return problems;
   }
@@ -115,10 +126,13 @@ public final class LevelRules {
   /**
    * What the level's computer ships and waves name (FX_R12.07, FX_R09.01.04): a ship's path, zone
    * and escort must be there and be its behaviour's, and may be empty while none is chosen, when it
-   * patrols, or hunts for want of a ship to escort; a ship's group must be sent in by a wave, and
-   * every group a wave sends must have ships. So every field has an effect (FX_R07.04).
+   * patrols, or hunts for want of a ship to escort; a ship's group must be sent in by a wave, or by
+   * the mission played (FX_R10.04.23), and every group a wave sends must have ships. So every field
+   * has an effect (FX_R07.04).
+   *
+   * @param alsoSent the groups the mission played sends in; empty when it is no mission
    */
-  private static void references(LevelDef level, List<String> problems) {
+  private static void references(LevelDef level, List<String> alsoSent, List<String> problems) {
     List<String> paths = new ArrayList<>();
     for (PathDef path : level.paths()) {
       paths.add(path.id());
@@ -148,7 +162,9 @@ public final class LevelRules {
           others,
           where + "escort",
           problems);
-      if (!enemy.group().isEmpty() && !sent.contains(enemy.group())) {
+      if (!enemy.group().isEmpty()
+          && !sent.contains(enemy.group())
+          && !alsoSent.contains(enemy.group())) {
         problems.add(where + "group: no wave sends in the group '" + enemy.group() + "'");
       }
     }
@@ -182,9 +198,10 @@ public final class LevelRules {
    * weapons it has; each starts or comes in where a ship may start, of its class's size and with
    * its engine; and the ships and the loose objects fit level A together.
    */
-  private static void computerShips(MatchSetup setup, List<String> weapons, List<String> problems) {
+  private static void computerShips(
+      MatchSetup setup, List<String> weapons, List<String> groups, List<String> problems) {
     LevelDef level = setup.level();
-    int slots = Computers.slots(level, setup.waves());
+    int slots = Computers.slots(level, setup.waves(), groups);
     int loose =
         level.freeBodies().size()
             + level.containers().size()
@@ -256,7 +273,8 @@ public final class LevelRules {
       int players,
       List<Pilot> pilots,
       List<WeaponDef> weapons,
-      Rules rules) {
+      Rules rules,
+      List<String> groups) {
     List<String> problems = new ArrayList<>();
     for (String name : Tuning.NAMES) {
       String problem = Tuning.problem(name, tuningSet.value(name));
@@ -275,7 +293,7 @@ public final class LevelRules {
       // negative. The format's own words say what is wrong.
       return failed(e, problems);
     }
-    references(level, problems);
+    references(level, groups, problems);
     Tuning tuning = new Tuning(tuningSet);
     Walls walls = new Walls(level.walls(), level.width(), level.height());
     Bodies bodies = new Bodies(level.bodies());
@@ -521,7 +539,7 @@ public final class LevelRules {
   }
 
   /** The mass a pilot's ship starts with: hull, a full tank, its equipment and its rounds. */
-  private static double laden(Pilot pilot, List<WeaponDef> weapons) {
+  static double laden(Pilot pilot, List<WeaponDef> weapons) {
     ShipDef ship = pilot.ship();
     double mass = ship.totalMass(ship.fuel());
     if (pilot.ability() != Ability.NONE) {
@@ -534,7 +552,7 @@ public final class LevelRules {
   }
 
   /** A place where gravity is stronger than the weakest engine is a problem (FX_R07.09). */
-  private static void liftOff(
+  static void liftOff(
       Gravity pullAt,
       double x,
       double y,
@@ -566,7 +584,7 @@ public final class LevelRules {
     return problems;
   }
 
-  private static void placement(
+  static void placement(
       LevelDef level,
       Walls walls,
       Bodies bodies,

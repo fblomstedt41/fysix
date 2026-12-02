@@ -105,6 +105,14 @@ public interface WorldView {
   WavesStatus waves();
 
   /**
+   * How the mission stands (FX_R10.02–FX_R10.05, FX_R10.08, FX_R10.09): its goals, counters, flags,
+   * timers, the pickups the player holds, and the checkpoint saved last.
+   *
+   * @return the mission's state; {@link MissionStatus#NONE} when the match is no mission
+   */
+  MissionStatus mission();
+
+  /**
    * The level's pads, as the level gives them (FX_R07.03.08): where a landed ship is given fuel, is
    * mended or changes its equipment, so that a bot can find one (FX_R12.02). A pad is also a wall,
    * among {@link #walls()}, named as the pad.
@@ -227,7 +235,8 @@ public interface WorldView {
   String placementProblem(double x, double y, double radius);
 
   /**
-   * The strength of one body's pull at a point right now, before any gravity factor.
+   * The strength of one body's pull at a point right now, before any gravity factor of the rules; a
+   * mission's event may have turned it up, down or off (FX_R10.04.25).
    *
    * @param body 0 to {@link #bodyCount()} - 1
    * @param x x of the point

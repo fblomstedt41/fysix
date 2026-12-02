@@ -225,6 +225,7 @@
     "choice.mode.duel" : "duell",
     "choice.mode.race" : "lopp",
     "choice.mode.waves" : "vågor",
+    "choice.mode.mission" : "uppdrag",
     "choice.role.sling" : "slunga",
     "choice.role.shelter" : "skydd",
     "choice.role.obstacle" : "hinder",

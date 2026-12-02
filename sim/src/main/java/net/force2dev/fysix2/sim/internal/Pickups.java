@@ -21,11 +21,21 @@ final class Pickups {
   private final Ships ships;
   private final Tuning tuning;
 
-  Pickups(List<PickupDef> pickups, Ships ships, Tuning tuning) {
+  /** How many of the first slots take pickups. */
+  private final int takers;
+
+  /**
+   * The level's pickups, none taken.
+   *
+   * @param takers how many of the first slots take pickups: all of them, or in a mission only the
+   *     player's, whose goals the pickups are (FX_R10.02.05, docs/adr/0067)
+   */
+  Pickups(List<PickupDef> pickups, Ships ships, Tuning tuning, int takers) {
     this.defs = pickups.toArray(new PickupDef[0]);
     this.taken = new boolean[defs.length];
     this.ships = ships;
     this.tuning = tuning;
+    this.takers = takers;
   }
 
   /** Every pickup a ship touches is taken by the first ship of the slots that does. */
@@ -35,7 +45,7 @@ final class Pickups {
         continue;
       }
       PickupDef pickup = defs[p];
-      for (int i = 0; i < ships.count; i++) {
+      for (int i = 0; i < takers; i++) {
         if (ships.classes[i] == null || ships.destroyed[i]) {
           continue;
         }
@@ -70,6 +80,33 @@ final class Pickups {
           pickup.mass(),
           pickup.size(),
           (int) StrictMath.round(tuning.pickupChangeTime * SimConstants.TICKS_PER_SECOND));
+    }
+  }
+
+  /** The index of the pickup of a name, or -1 when the level has none of it. */
+  int index(String id) {
+    for (int p = 0; p < defs.length; p++) {
+      if (defs[p].id().equals(id)) {
+        return p;
+      }
+    }
+    return -1;
+  }
+
+  /** Tells whether a pickup has been taken, or given away by a mission (FX_R10.04.28). */
+  boolean taken(int p) {
+    return taken[p];
+  }
+
+  /**
+   * Gives a ship a pickup, as a mission's event does (FX_R10.04.28): when it still lies in the
+   * world it is taken from there and the ship gets what it holds; one already taken gives nothing
+   * more.
+   */
+  void give(int i, int p) {
+    if (!taken[p] && ships.classes[i] != null) {
+      take(i, defs[p]);
+      taken[p] = true;
     }
   }
 

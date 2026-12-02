@@ -13,16 +13,25 @@ final class GravityPoints {
 
   private final GravityPointDef[] points;
 
+  /**
+   * What each point's strength is multiplied by: 1 as the level has it, 0 for none; a mission's
+   * events change it (FX_R10.04.25).
+   */
+  final double[] strength;
+
   GravityPoints(List<GravityPointDef> defs) {
     points = defs.toArray(new GravityPointDef[0]);
+    strength = new double[points.length];
+    java.util.Arrays.fill(strength, 1);
   }
 
   /** Tells whether any gravity point pulls or pushes at a place. */
   boolean inAnyRange(double px, double py) {
-    for (GravityPointDef point : points) {
+    for (int p = 0; p < points.length; p++) {
+      GravityPointDef point = points[p];
       double dx = point.x() - px;
       double dy = point.y() - py;
-      if (dx * dx + dy * dy < point.range() * point.range()) {
+      if (strength[p] != 0 && dx * dx + dy * dy < point.range() * point.range()) {
         return true;
       }
     }
@@ -31,11 +40,12 @@ final class GravityPoints {
 
   /** Adds the points' pull at a place to a pull, in e/s². */
   void addAt(double px, double py, double[] out) {
-    for (GravityPointDef point : points) {
+    for (int p = 0; p < points.length; p++) {
+      GravityPointDef point = points[p];
       double dx = point.x() - px;
       double dy = point.y() - py;
       double distance = StrictMath.sqrt(dx * dx + dy * dy);
-      if (distance == 0 || distance >= point.range()) {
+      if (distance == 0 || distance >= point.range() || strength[p] == 0) {
         continue;
       }
       double r = StrictMath.max(distance, point.coreRadius());
@@ -45,8 +55,18 @@ final class GravityPoints {
         double s = (point.range() - r) / (point.range() - fadeStart);
         pull *= s * s * (3.0 - 2.0 * s);
       }
+      pull *= strength[p];
       out[0] += dx / distance * pull;
       out[1] += dy / distance * pull;
     }
+  }
+
+  /** Adds the points' strengths to a state sum. */
+  long hash(long hash) {
+    long h = hash;
+    for (double factor : strength) {
+      h = StateHash.mix(h, Double.doubleToLongBits(factor));
+    }
+    return h;
   }
 }

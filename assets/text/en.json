@@ -225,6 +225,7 @@
     "choice.mode.duel" : "duel",
     "choice.mode.race" : "race",
     "choice.mode.waves" : "waves",
+    "choice.mode.mission" : "mission",
     "choice.role.sling" : "sling",
     "choice.role.shelter" : "shelter",
     "choice.role.obstacle" : "obstacle",

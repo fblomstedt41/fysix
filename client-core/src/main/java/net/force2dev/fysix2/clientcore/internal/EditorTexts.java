@@ -310,6 +310,7 @@ final class EditorTexts {
     choices.put("LevelDef.modes=duel", "choice.mode.duel");
     choices.put("LevelDef.modes=race", "choice.mode.race");
     choices.put("LevelDef.modes=waves", "choice.mode.waves");
+    choices.put("LevelDef.modes=mission", "choice.mode.mission");
     choices.put("LevelDef.gravityRole=sling", "choice.role.sling");
     choices.put("LevelDef.gravityRole=shelter", "choice.role.shelter");
     choices.put("LevelDef.gravityRole=obstacle", "choice.role.obstacle");

@@ -2,6 +2,7 @@ package net.force2dev.fysix2.sim.api;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 
 /**
@@ -71,6 +72,34 @@ public record Pilot(ShipDef ship, int team, int lives, Ability ability, List<Int
    */
   public Pilot(ShipDef ship, int team, int lives) {
     this(ship, team, lives, Ability.NONE);
+  }
+
+  /**
+   * The pilot a mission starts its player with (FX_R10.01): the class, the equipment, the rounds
+   * and the lives the mission gives, with full magazines when it gives no rounds.
+   *
+   * @param mission the mission
+   * @param ship the ship class the mission names
+   * @param team the player's team
+   * @return the pilot
+   * @throws IllegalArgumentException when the class is not the one the mission names, or cannot
+   *     carry what the mission gives it
+   */
+  public static Pilot forMission(MissionDef mission, ShipDef ship, int team) {
+    MissionDef.Start start = mission.start();
+    if (!ship.id().equals(start.ship())) {
+      throw new IllegalArgumentException(
+          "the mission starts the player in '" + start.ship() + "', not '" + ship.id() + "'");
+    }
+    Ability ability = Ability.NONE;
+    for (Ability each : Ability.values()) {
+      if (each.item().equals(start.ability())) {
+        ability = each;
+      }
+    }
+    return start.rounds().isEmpty()
+        ? new Pilot(ship, team, start.lives(), ability)
+        : new Pilot(ship, team, start.lives(), ability, start.rounds());
   }
 
   /**

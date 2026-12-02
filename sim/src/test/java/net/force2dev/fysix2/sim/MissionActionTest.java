@@ -1,0 +1,455 @@
+package net.force2dev.fysix2.sim;
+
+import static net.force2dev.fysix2.sim.MissionKit.coast;
+import static net.force2dev.fysix2.sim.MissionKit.counter;
+import static net.force2dev.fysix2.sim.MissionKit.goal;
+import static net.force2dev.fysix2.sim.MissionKit.mission;
+import static net.force2dev.fysix2.sim.MissionKit.on;
+import static net.force2dev.fysix2.sim.MissionKit.only;
+import static net.force2dev.fysix2.sim.MissionKit.play;
+import static net.force2dev.fysix2.sim.MissionKit.run;
+import static net.force2dev.fysix2.sim.MissionKit.state;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PickupDef;
+import net.force2dev.fysix2.format.api.TurretDef;
+import net.force2dev.fysix2.sim.api.GoalStatus;
+import net.force2dev.fysix2.sim.api.MissionStatus;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** What the events of a mission do (FX_R10.04.20–.36): one test per action. */
+class MissionActionTest {
+
+  private static final PlayerInput UP = TestWorlds.thrust();
+
+  /** A mission whose one event, at the start, does the given. */
+  private static MissionDef atStart(MissionDef.Action... actions) {
+    return mission().event(on("go", MissionKit.start(), actions)).build();
+  }
+
+  @Test
+  @Krav("FX_R10.04.20")
+  void showTextToldWithItsWords() {
+    MissionDef mission =
+        mission()
+            .text("hello", "Välkommen till uppdraget")
+            .event(on("go", MissionKit.start(), MissionKit.text("hello")))
+            .build();
+    List<SimEvent> events = coast(play(MissionKit.level().build(), mission), 1);
+    assertEquals(
+        List.of(new SimEvent.MissionText(0, "hello", "Välkommen till uppdraget")),
+        only(events, SimEvent.MissionText.class));
+  }
+
+  @Test
+  @Krav({"FX_R10.04.21", "FX_R10.08"})
+  void showOrHideAGoalChangesTheGoalsShown() {
+    MissionDef mission =
+        mission()
+            .goal(goal("a", MissionDef.Goal.SURVIVE).seconds(30))
+            .goal(goal("b", MissionDef.Goal.SURVIVE).seconds(30).optional().hidden())
+            .event(
+                on(
+                    "swap",
+                    MissionKit.every(1),
+                    MissionKit.showGoal("a", false),
+                    MissionKit.showGoal("b", true)))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    coast(sim, 1);
+    assertEquals(
+        List.of("a"), sim.view().mission().shownGoals().stream().map(GoalStatus::id).toList());
+    List<SimEvent> events = coast(sim, 120);
+    assertEquals(
+        List.of("b"), sim.view().mission().shownGoals().stream().map(GoalStatus::id).toList());
+    assertEquals(
+        List.of(
+            new SimEvent.GoalChanged(119, "a", GoalStatus.State.PENDING, false),
+            new SimEvent.GoalChanged(119, "b", GoalStatus.State.PENDING, true)),
+        only(events, SimEvent.GoalChanged.class));
+  }
+
+  @Test
+  @Krav({"FX_R10.04.22", "FX_R10.03"})
+  void setAGoalReachedOrFailed() {
+    MissionDef reached =
+        mission()
+            .goal(goal("far", MissionDef.Goal.REACH).place("far"))
+            .event(on("give", MissionKit.every(1), MissionKit.setGoal("far", true)))
+            .build();
+    LevelDef level =
+        MissionKit.level()
+            .zone(
+                "far",
+                1800,
+                1800,
+                1900,
+                1900,
+                new net.force2dev.fysix2.format.api.Point(0, 0),
+                0,
+                new net.force2dev.fysix2.format.api.Point(0, 0),
+                0,
+                false)
+            .build();
+    Simulation won = play(level, reached);
+    coast(won, 120);
+    assertEquals(GoalStatus.State.DONE, state(won, "far"));
+    assertTrue(won.view().mission().won());
+    MissionDef failed =
+        mission()
+            .goal(goal("far", MissionDef.Goal.REACH).place("far"))
+            .event(on("take", MissionKit.every(1), MissionKit.setGoal("far", false)))
+            .build();
+    Simulation lost = play(level, failed);
+    coast(lost, 120);
+    assertEquals(GoalStatus.State.FAILED, state(lost, "far"));
+    assertTrue(lost.view().mission().over());
+    assertFalse(lost.view().mission().won());
+  }
+
+  @Test
+  @Krav("FX_R10.04.23")
+  void sendInAGroupBringsItsShipsInAndOnlyThoseNotInPlay() {
+    LevelDef level =
+        MissionKit.level()
+            .enemy(MissionKit.enemy("still", 1500, 400, ""))
+            .enemy(MissionKit.enemy("a", 300, 280, "raid"))
+            .enemy(MissionKit.enemy("b", 1500, 1500, "raid"))
+            .build();
+    MissionDef mission =
+        mission()
+            .event(on("raid", MissionKit.every(1), MissionKit.send("raid")))
+            .event(
+                on(
+                    "again",
+                    MissionKit.destroyed("a"),
+                    List.of(),
+                    false,
+                    1,
+                    MissionKit.send("raid")))
+            .build();
+    Simulation sim = play(level, mission);
+    assertEquals(4, sim.view().shipCount(), "the player, one from the start, two of the group");
+    assertTrue(sim.view().status(2).destroyed(), "not yet sent");
+    coast(sim, 120);
+    assertFalse(sim.view().status(2).destroyed());
+    assertFalse(sim.view().status(3).destroyed());
+    assertEquals("a", sim.view().enemy(2).id());
+    assertEquals(1500, sim.view().ship(3).x(), 1e-9);
+    // The ship in the line of fire is shot down; sent again, it alone comes back.
+    PlayerInput fire = new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN);
+    for (int t = 0; t < 1200 && !sim.view().status(2).destroyed(); t++) {
+      run(sim, 1, fire);
+    }
+    assertTrue(sim.view().status(2).destroyed());
+    double bx = sim.view().ship(3).x();
+    double by = sim.view().ship(3).y();
+    coast(sim, 110);
+    assertTrue(sim.view().status(2).destroyed(), "not before the delay");
+    coast(sim, 10);
+    assertFalse(sim.view().status(2).destroyed());
+    assertEquals(300, sim.view().ship(2).x(), 1e-9);
+    assertEquals(280, sim.view().ship(2).y(), 1e-9);
+    assertEquals(bx, sim.view().ship(3).x(), 1e-9, "the ship still in play stays");
+    assertEquals(by, sim.view().ship(3).y(), 1e-9);
+    assertEquals(
+        0, sim.view().status(3).invulnerable(), "not brought in, and not protected, again");
+  }
+
+  @Test
+  @Krav({"FX_R10.04.25", "FX_R10.06"})
+  void aGravitySourceIsTurnedOffUpAndOn() {
+    LevelDef level =
+        MissionKit.level()
+            .body("planet", 1000, 1000, 50, 100, 600)
+            .point("well", 1700, 1700, 20, 50, 200)
+            .build();
+    MissionDef mission =
+        mission()
+            .event(
+                on(
+                    "off",
+                    MissionKit.every(1),
+                    MissionKit.gravity("planet", 0),
+                    MissionKit.gravity("well", 0)))
+            .event(on("up", MissionKit.every(2), MissionKit.gravity("planet", 2)))
+            .build();
+    Simulation sim = play(level, mission);
+    double before = sim.view().gravityAt(1000, 1200).y();
+    assertTrue(before < 0);
+    assertTrue(sim.view().gravityAt(1700, 1750).y() < 0);
+    coast(sim, 120);
+    assertEquals(0, sim.view().gravityAt(1000, 1200).y());
+    assertEquals(0, sim.view().gravityAt(1700, 1750).y());
+    assertEquals(0, sim.view().escapeSpeedAt(1000, 1200));
+    coast(sim, 120);
+    assertEquals(2 * before, sim.view().gravityAt(1000, 1200).y(), 1e-9);
+  }
+
+  @Test
+  @Krav({"FX_R10.04.26", "FX_R10.06"})
+  void aBodysOrbitIsStoppedAndStartedFromWhereItStood() {
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .modes(MissionDef.MODE)
+            .orbiting("moon", 20, 10, 200, 2000, 2000, 800, 8, 0)
+            .spawn(500, 500, 90)
+            .build();
+    MissionDef mission =
+        mission()
+            .event(on("stop", MissionKit.every(1), MissionKit.orbit("moon", false)))
+            .event(on("go", MissionKit.every(3), MissionKit.orbit("moon", true)))
+            .build();
+    Simulation sim = play(level, mission);
+    coast(sim, 120);
+    double x = sim.view().body(0).x();
+    double y = sim.view().body(0).y();
+    coast(sim, 120);
+    assertEquals(x, sim.view().body(0).x(), 1e-9);
+    assertEquals(y, sim.view().body(0).y(), 1e-9);
+    assertEquals(0, sim.view().body(0).velocityX(), 1e-9);
+    coast(sim, 120);
+    // Started again after two seconds still: it has gone one second of its eight round, as a moon
+    // never stopped would have after one second; and it moves on from there.
+    Simulation never = play(level, mission().build());
+    coast(never, 120);
+    assertEquals(never.view().body(0).x(), x, 1e-9);
+    coast(never, 1);
+    coast(sim, 1);
+    assertEquals(never.view().body(0).x(), sim.view().body(0).x(), 1e-9);
+    assertEquals(never.view().body(0).y(), sim.view().body(0).y(), 1e-9);
+  }
+
+  @Test
+  @Krav({"FX_R10.04.27", "FX_R10.06"})
+  void anExplosionHurtsNearItsCentreAndAShockwaveOnlyPushes() {
+    LevelDef level = MissionKit.level().free("stone", 600, 100, 0, 0, 5, 10).build();
+    Simulation blast = play(level, atStart(MissionKit.explode(true, 330, 100, 2000, 600)));
+    List<SimEvent> events = coast(blast, 60);
+    assertEquals(1, only(events, SimEvent.Exploded.class).size());
+    assertTrue(only(events, SimEvent.Damaged.class).stream().anyMatch(d -> d.slot() == 0));
+    assertTrue(blast.view().freeBody(0).velocityX() > 0, "the stone is pushed away");
+    Simulation wave = play(level, atStart(MissionKit.explode(false, 330, 100, 2000, 600)));
+    List<SimEvent> pushed = coast(wave, 60);
+    assertTrue(only(pushed, SimEvent.Damaged.class).isEmpty());
+    assertTrue(wave.view().freeBody(0).velocityX() > 0);
+    assertTrue(wave.view().ship(0).velocityX() < 0, "the ship is pushed away");
+  }
+
+  @Test
+  @Krav({"FX_R10.04.28", "FX_R10.04.17"})
+  void aPickupIsGivenAndTakenAway() {
+    // A pickup that makes the ship twice as heavy for a while: what it gives is plain to see.
+    LevelDef level =
+        MissionKit.level().pickup(new PickupDef("tank", 1500, 1500, 0, 0, "", 0, 2, 1)).build();
+    MissionDef mission =
+        mission()
+            .counters("had")
+            .event(on("give", MissionKit.every(1), MissionKit.give("tank")))
+            .event(on("take", MissionKit.every(2), MissionKit.take("tank")))
+            .event(
+                on(
+                    "look",
+                    MissionKit.every(0.5),
+                    List.of(MissionKit.has("tank")),
+                    true,
+                    0,
+                    counter("had", "add", 1)))
+            .build();
+    Simulation sim = play(level, mission);
+    assertEquals(1, sim.view().status(0).massChange());
+    coast(sim, 120);
+    assertEquals(2, sim.view().status(0).massChange());
+    assertEquals(List.of("tank"), sim.view().mission().held());
+    assertTrue(sim.view().pickups().isEmpty(), "taken from where it lay");
+    coast(sim, 120);
+    assertEquals(List.of(), sim.view().mission().held());
+    assertEquals(2, sim.view().mission().counters().get(0), "held at 1 and 1.5 s");
+  }
+
+  @Test
+  @Krav({"FX_R10.04.29", "FX_R10.05"})
+  void aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled() {
+    MissionDef mission =
+        mission()
+            .counters("n")
+            .flags("f")
+            .event(
+                on("a", MissionKit.every(1), counter("n", "set", 10), MissionKit.flag("f", "set")))
+            .event(
+                on(
+                    "b",
+                    MissionKit.every(2),
+                    counter("n", "add", -3),
+                    MissionKit.flag("f", "toggle")))
+            .event(on("c", MissionKit.every(3), MissionKit.flag("f", "toggle")))
+            .event(on("d", MissionKit.every(4), MissionKit.flag("f", "clear")))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    coast(sim, 120);
+    assertEquals(List.of(10), sim.view().mission().counters());
+    assertEquals(List.of(true), sim.view().mission().flags());
+    coast(sim, 120);
+    assertEquals(List.of(7), sim.view().mission().counters());
+    assertEquals(List.of(false), sim.view().mission().flags());
+    coast(sim, 120);
+    assertEquals(List.of(true), sim.view().mission().flags());
+    coast(sim, 120);
+    assertEquals(List.of(false), sim.view().mission().flags());
+  }
+
+  @Test
+  @Krav({"FX_R10.04.31", "FX_R08.13"})
+  void moveTheCameraIsToldWithThePlaceAndTheTime() {
+    List<SimEvent> events =
+        coast(play(MissionKit.level().build(), atStart(MissionKit.camera(1500, 800, 3))), 1);
+    assertEquals(
+        List.of(new SimEvent.CameraMoved(0, 1500, 800, 3)),
+        only(events, SimEvent.CameraMoved.class));
+  }
+
+  @Test
+  @Krav("FX_R10.04.32")
+  void playASoundOrChangeTheMusicIsTold() {
+    List<SimEvent> events =
+        coast(
+            play(
+                MissionKit.level().build(),
+                atStart(MissionKit.sound("explosion", false), MissionKit.sound("tension", true))),
+            1);
+    assertEquals(
+        List.of(
+            new SimEvent.MissionSound(0, "explosion", false),
+            new SimEvent.MissionSound(0, "tension", true)),
+        only(events, SimEvent.MissionSound.class));
+  }
+
+  @Test
+  @Krav({"FX_R10.04.33", "FX_R10.09"})
+  void aCheckpointSavesTheMissionAndTheShipComesBackThere() {
+    LevelDef level =
+        MissionKit.level()
+            .uniformGravity(0, -100)
+            .deadlyWalls()
+            .box("ledge", 1000, 1000, 1200, 1040)
+            .build();
+    MissionDef mission =
+        mission()
+            .counters("n")
+            .event(
+                on(
+                    "save",
+                    MissionKit.start(),
+                    counter("n", "set", 5),
+                    MissionKit.checkpoint(1100, 1060, 90)))
+            .event(on("later", MissionKit.every(0.5), counter("n", "add", 1)))
+            .build();
+    Simulation sim = play(level, mission);
+    List<SimEvent> start = coast(sim, 1);
+    assertEquals(
+        List.of(new SimEvent.CheckpointSaved(0, 1100, 1060)),
+        only(start, SimEvent.CheckpointSaved.class));
+    MissionStatus saved = sim.view().mission().checkpoint();
+    assertEquals(List.of(5), saved.counters());
+    assertNull(saved.checkpoint());
+    // The ship falls onto the deadly floor, and comes back at the checkpoint, not its start.
+    List<SimEvent> events = coast(sim, 600);
+    List<SimEvent.Respawned> back = only(events, SimEvent.Respawned.class);
+    assertFalse(back.isEmpty());
+    assertEquals(1100, back.get(0).x(), 1e-9);
+    assertEquals(1060, back.get(0).y(), 1e-9);
+    assertEquals(List.of(5), sim.view().mission().checkpoint().counters(), "kept as saved");
+  }
+
+  @Test
+  @Krav("FX_R10.04.34")
+  void anObjectIsMovedToAPlaceAtRestUnlessThePlaceIsInAWall() {
+    LevelDef level = MissionKit.level().free("stone", 600, 600, 50, 0, 5).build();
+    Simulation sim = play(level, atStart(MissionKit.move("stone", 1500, 1500)));
+    coast(sim, 1);
+    assertEquals(1500, sim.view().freeBody(0).x(), 1e-9);
+    assertEquals(1500, sim.view().freeBody(0).y(), 1e-9);
+    assertEquals(0, sim.view().freeBody(0).velocityX());
+    Simulation wall = play(level, atStart(MissionKit.move("stone", 1000, 20)));
+    coast(wall, 1);
+    assertTrue(wall.view().freeBody(0).x() < 700, "left where it was");
+  }
+
+  @Test
+  @Krav("FX_R10.04.35")
+  void aTurretChangesTeamAndSparesItsNewTeam() {
+    LevelDef level =
+        MissionKit.level()
+            .turret(new TurretDef("gun", 300, 600, 1, "cannon", 270, 360, 360, 0))
+            .build();
+    MissionDef mission =
+        mission().event(on("turn", MissionKit.every(1), MissionKit.turret("gun", 0))).build();
+    Simulation sim = play(level, mission);
+    List<SimEvent> before = coast(sim, 119);
+    assertFalse(only(before, SimEvent.TurretFired.class).isEmpty(), "it fires at the player");
+    coast(sim, 61);
+    assertEquals(0, sim.view().turret(0).team());
+    List<SimEvent> after = coast(sim, 240);
+    assertTrue(only(after, SimEvent.TurretFired.class).isEmpty(), "the player is of its team now");
+  }
+
+  @Test
+  @Krav({"FX_R10.04.36", "FX_R10.03"})
+  void endTheMissionWonOrLost() {
+    Simulation won = play(MissionKit.level().build(), atStart(MissionKit.end(true)));
+    List<SimEvent> events = coast(won, 1);
+    assertTrue(won.view().mission().won());
+    assertEquals(List.of(new SimEvent.MatchOver(0, 0)), only(events, SimEvent.MatchOver.class));
+    Simulation lost = play(MissionKit.level().build(), atStart(MissionKit.end(false)));
+    coast(lost, 1);
+    assertTrue(lost.view().mission().over());
+    assertFalse(lost.view().mission().won());
+    assertEquals(-1, lost.view().match().winner());
+  }
+
+  @Test
+  @Krav("FX_R10.05")
+  void namedCountersFlagsAndTimersStartAtNothingAndAreShownByName() {
+    MissionStatus status =
+        play(
+                MissionKit.level().build(),
+                mission().counters("a", "b").flags("f").timers("t").build())
+            .view()
+            .mission();
+    assertEquals(List.of(0, 0), status.counters());
+    assertEquals(List.of(false), status.flags());
+    assertEquals(List.of(-1.0), status.timers());
+  }
+
+  @Test
+  @Krav("FX_R10.04")
+  void theActionsOfAnEventAreDoneInOrderAndStopWhenOneEndsTheMission() {
+    MissionDef mission =
+        mission()
+            .counters("n")
+            .event(
+                on(
+                    "go",
+                    MissionKit.start(),
+                    counter("n", "set", 1),
+                    counter("n", "add", 1),
+                    MissionKit.end(true),
+                    counter("n", "add", 10)))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    coast(sim, 5);
+    assertEquals(List.of(2), sim.view().mission().counters());
+    run(sim, 5, UP);
+    assertEquals(List.of(2), sim.view().mission().counters());
+  }
+}

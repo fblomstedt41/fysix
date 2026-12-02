@@ -34,6 +34,10 @@ final class Turrets {
   private final double[] halfView;
   private final double[] cooldown;
   private final boolean[] destroyed;
+
+  /** Each turret's team, which a mission's event can change (FX_R10.04.35). */
+  private final int[] team;
+
   private final int[] body;
 
   /** The radius the turrets' bodies were made with. */
@@ -75,6 +79,7 @@ final class Turrets {
     halfView = new double[n];
     cooldown = new double[n];
     destroyed = new boolean[n];
+    team = new int[n];
     body = new int[n];
     for (int t = 0; t < n; t++) {
       for (WeaponDef weapon : matchWeapons) {
@@ -85,6 +90,7 @@ final class Turrets {
       direction[t] = StrictMath.toRadians(defs[t].directionDegrees());
       heading[t] = direction[t];
       halfView[t] = StrictMath.toRadians(defs[t].fieldOfViewDegrees()) / 2;
+      team[t] = defs[t].team();
     }
   }
 
@@ -100,7 +106,36 @@ final class Turrets {
 
   /** A turret's team, whose ships it does not aim at; -1 for none. */
   int team(int turret) {
-    return defs[turret].team();
+    return team[turret];
+  }
+
+  /** Gives a turret a new team, as a mission's event does (FX_R10.04.35). */
+  void setTeam(int turret, int newTeam) {
+    team[turret] = newTeam;
+    for (int f = 0; f < free.count; f++) {
+      if (free.kind[f] == FreeBodyState.Kind.TURRET && free.turret[f] == turret) {
+        free.team[f] = newTeam;
+      }
+    }
+  }
+
+  /** Adds the turrets' teams to a state sum: a mission's events change them. */
+  long hashTeams(long hash) {
+    long h = hash;
+    for (int t : team) {
+      h = StateHash.mix(h, t);
+    }
+    return h;
+  }
+
+  /** The index of the turret of a name, or -1 when the level has none of it. */
+  int index(String id) {
+    for (int t = 0; t < defs.length; t++) {
+      if (defs[t].id().equals(id)) {
+        return t;
+      }
+    }
+    return -1;
   }
 
   int count() {
@@ -166,7 +201,7 @@ final class Turrets {
     for (int i = 0; i < ships.count; i++) {
       if (ships.destroyed[i]
           || ships.invulnerable[i] > 0
-          || (defs[t].team() >= 0 && ships.team[i] == defs[t].team())) {
+          || (team[t] >= 0 && ships.team[i] == team[t])) {
         continue;
       }
       double px = ships.x[i] - tx;
@@ -287,7 +322,7 @@ final class Turrets {
         defs[t].y(),
         radius,
         heading[t],
-        defs[t].team(),
+        team[t],
         direction[t],
         halfView[t] * 2,
         gone);
