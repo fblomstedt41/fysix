@@ -286,6 +286,7 @@ public final class World implements Simulation {
             pads,
             walls,
             doors,
+            tethers,
             waves,
             combat,
             rules,

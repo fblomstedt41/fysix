@@ -1169,7 +1169,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.02.01
     text: "Måltypen Nå plats ska finnas: uppfyllt när skeppet är i en zon eller har passerat en port. Inställningar: zon, minsta eller högsta fart, måste landa."
     prio: Ska
@@ -1193,7 +1193,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.02.05
     text: "Måltypen Samla ska finnas: uppfyllt när ett antal plock har tagits eller burits hem. Inställningar: antal, bas."
     prio: Ska
@@ -1235,7 +1235,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.01
     text: "Utlösaren »uppdraget börjar« ska finnas."
     prio: Ska
@@ -1271,7 +1271,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.07
     text: "Utlösaren »ett plock tas« ska finnas."
     prio: Ska
@@ -1337,7 +1337,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.18
     text: "Villkoret »tiden är före eller efter en gräns« ska finnas."
     prio: Ska

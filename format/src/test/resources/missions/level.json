@@ -48,5 +48,5 @@
   "paths" : [ ],
   "waves" : [ ],
   "doors" : [ { "id" : "sluss", "x" : 1800, "y" : 20, "toX" : 1800, "toY" : 400, "width" : 20, "open" : false, "speed" : 100 } ],
-  "cargo" : [ ]
+  "cargo" : [ { "id" : "låda", "x" : 600, "y" : 300, "radius" : 8, "mass" : 5, "fragility" : 1 } ]
 }

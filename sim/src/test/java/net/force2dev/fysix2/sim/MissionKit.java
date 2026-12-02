@@ -44,6 +44,7 @@ final class MissionKit {
     private String sling = "";
     private double sight;
     private double engineSight;
+    private double maxDamage;
 
     Goal(String id, String type) {
       this.id = id;
@@ -123,6 +124,11 @@ final class MissionKit {
       return this;
     }
 
+    Goal maxDamage(double most) {
+      maxDamage = most;
+      return this;
+    }
+
     Goal sight(double gliding, double burning) {
       sight = gliding;
       engineSight = burning;
@@ -150,7 +156,8 @@ final class MissionKit {
           body,
           sling,
           sight,
-          engineSight);
+          engineSight,
+          maxDamage);
     }
   }
 
@@ -223,6 +230,10 @@ final class MissionKit {
 
   static MissionDef.Trigger lost(String object) {
     return trigger(MissionDef.Trigger.LOST, object, "", "", 0, "");
+  }
+
+  static MissionDef.Trigger delivered(String cargo, String zone) {
+    return trigger(MissionDef.Trigger.DELIVERED, cargo, zone, "", 0, "");
   }
 
   // Conditions (FX_R10.04.14–.19)

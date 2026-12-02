@@ -54,7 +54,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "stenblocket",
@@ -78,7 +79,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "lagret",
@@ -102,7 +104,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "porten",
@@ -124,7 +127,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "osedd",
@@ -148,7 +152,8 @@
       "body": "",
       "sling": "",
       "sight": 250,
-      "engineSight": 600
+      "engineSight": 600,
+      "maxDamage": 0
     }
   ],
   "events": [

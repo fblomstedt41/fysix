@@ -65,6 +65,13 @@ final class MissionMarks {
           body(goal.body(), view, marks);
           body(goal.sling(), view, marks);
         }
+        case MissionDef.Goal.DELIVER -> {
+          // The cargo to carry, and the zone to leave it in (FX_R10.02.04).
+          for (String name : goal.objects()) {
+            object(name, view, marks);
+          }
+          place(goal.place(), level, marks);
+        }
         default -> {
           // Survive and Unseen have no place.
         }

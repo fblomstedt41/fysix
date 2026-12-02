@@ -188,6 +188,26 @@ class TetherTest {
 
   @Test
   @Krav("FX_R04.24")
+  void aSlackTetherNeitherPullsNorPushes() {
+    // Hooked 20 e to the side; the ship drifts up away from it, out of its own jet's way, slack
+    // until 80 e apart.
+    Simulation sim =
+        match(TestWorlds.level(4000, 4000).cargo("låda", 980, 1000, 6, 5, 1).spawn(1000, 1000, 90));
+    run(sim, 1, TETHER);
+    run(sim, 12, THRUST);
+    double speed = sim.view().ship(0).velocityY();
+    assertTrue(speed > 10, "drifting away at " + speed);
+    for (int t = 0; t < 240 && apart(sim.view(), "låda") < LENGTH - 1; t++) {
+      run(sim, 1, PlayerInput.NONE);
+      assertEquals(speed, sim.view().ship(0).velocityY(), 1e-9, "nothing pulls the ship");
+      assertEquals(0, cargo(sim.view(), "låda").velocityY(), 1e-9, "nor the cargo");
+    }
+    assertEquals(1, sim.view().tethers().size(), "still hooked");
+    assertEquals(0, sim.view().tethers().get(0).tension(), "and slack");
+  }
+
+  @Test
+  @Krav("FX_R04.24")
   void aCargoDragsTheShipAsTheirMassesTogether() {
     Simulation alone = match(TestWorlds.level(4000, 4000).spawn(500, 1000, 0));
     Simulation laden =

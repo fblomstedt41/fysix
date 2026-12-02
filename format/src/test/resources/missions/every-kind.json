@@ -50,7 +50,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "porten",
@@ -72,7 +73,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "förstör",
@@ -96,7 +98,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "skydda",
@@ -120,7 +123,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "samla",
@@ -142,7 +146,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "överlev",
@@ -164,7 +169,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "håll",
@@ -186,7 +192,8 @@
       "body": "",
       "sling": "",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "flygkonst",
@@ -208,7 +215,8 @@
       "body": "planet",
       "sling": "måne",
       "sight": 0,
-      "engineSight": 0
+      "engineSight": 0,
+      "maxDamage": 0
     },
     {
       "id": "osedd",
@@ -232,7 +240,33 @@
       "body": "",
       "sling": "",
       "sight": 150,
-      "engineSight": 400
+      "engineSight": 400,
+      "maxDamage": 0
+    },
+    {
+      "id": "leverera",
+      "type": "deliver",
+      "text": "Lämna lådan i basen, nästan hel.",
+      "required": false,
+      "hidden": false,
+      "timeLimit": 0,
+      "fuelLimit": 0,
+      "place": "basen",
+      "objects": [
+        "låda"
+      ],
+      "group": "",
+      "count": 0,
+      "minSpeed": 0,
+      "maxSpeed": 0,
+      "land": false,
+      "minHull": 0,
+      "seconds": 0,
+      "body": "",
+      "sling": "",
+      "sight": 0,
+      "engineSight": 0,
+      "maxDamage": 20
     }
   ],
   "events": [
@@ -700,6 +734,40 @@
           "value": 2000,
           "reach": 500
         },
+        {
+          "type": "text",
+          "name": "larm",
+          "object": "",
+          "option": "",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
+        }
+      ],
+      "repeat": false,
+      "delay": 0
+    },
+    {
+      "id": "lämnad",
+      "when": {
+        "type": "delivered",
+        "object": "låda",
+        "zone": "basen",
+        "name": "",
+        "value": 0,
+        "option": ""
+      },
+      "conditions": [
+        {
+          "type": "has",
+          "name": "",
+          "object": "låda",
+          "compare": "",
+          "value": 0
+        }
+      ],
+      "actions": [
         {
           "type": "text",
           "name": "larm",

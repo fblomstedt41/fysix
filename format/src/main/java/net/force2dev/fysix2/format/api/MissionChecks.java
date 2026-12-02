@@ -204,6 +204,11 @@ public final class MissionChecks {
           require(goal.sight() > 0, where + ".sight: must be positive");
           require(goal.engineSight() >= goal.sight(), where + ".engineSight: at least the sight");
         }
+        case MissionDef.Goal.DELIVER -> {
+          require(!goal.objects().isEmpty(), where + ".objects: at least one cargo to deliver");
+          require(!goal.place().isEmpty(), where + ".place: the zone to leave it in");
+          require(goal.maxDamage() >= 0, where + ".maxDamage: must not be negative; 0 for any");
+        }
         default -> throw new IllegalStateException("a type was let through: " + goal.type());
       }
     }
@@ -598,6 +603,7 @@ public final class MissionChecks {
           case MissionDef.Goal.HOLD -> List.of("place", "seconds");
           case MissionDef.Goal.AEROBATICS -> List.of("minSpeed", "count", "body", "sling");
           case MissionDef.Goal.UNSEEN -> List.of("objects", "sight", "engineSight");
+          case MissionDef.Goal.DELIVER -> List.of("objects", "place", "maxDamage");
           default -> List.of();
         };
     List<String> all = new ArrayList<>(common);
@@ -616,6 +622,7 @@ public final class MissionChecks {
           MissionDef.Trigger.LOST ->
           List.of("object");
       case MissionDef.Trigger.HULL -> List.of("object", "value");
+      case MissionDef.Trigger.DELIVERED -> List.of("object", "zone");
       case MissionDef.Trigger.COUNTER -> List.of("name", "value");
       case MissionDef.Trigger.GOAL -> List.of("name", "option");
       case MissionDef.Trigger.SPEED -> List.of("zone", "value");
@@ -714,6 +721,12 @@ public final class MissionChecks {
             find(name, where + ".objects", "computer ship", enemies());
           }
         }
+        case MissionDef.Goal.DELIVER -> {
+          for (String name : goal.objects()) {
+            find(name, where + ".objects", "cargo", cargo());
+          }
+          find(goal.place(), where + ".place", "zone", zones());
+        }
         default -> {
           // survive names nothing in the level.
         }
@@ -735,6 +748,8 @@ public final class MissionChecks {
             find(when.object(), where + ".object", "pad, wall or body", pads(), walls(), bodies());
         case MissionDef.Trigger.LOST ->
             find(when.object(), where + ".object", "ship or object", things());
+        case MissionDef.Trigger.DELIVERED ->
+            find(when.object(), where + ".object", "cargo", cargo());
         default -> {
           // The rest name only the mission's own counters, goals and timers.
         }
@@ -751,7 +766,7 @@ public final class MissionChecks {
                 things(),
                 pickups());
         case MissionDef.Condition.HAS ->
-            find(condition.object(), where + ".object", "pickup", pickups());
+            find(condition.object(), where + ".object", "pickup or cargo", pickups(), cargo());
         default -> {
           // The rest name only the mission's own counters and flags.
         }
@@ -846,12 +861,17 @@ public final class MissionChecks {
       return level.doors().stream().map(DoorDef::id).toList();
     }
 
-    /** The loose objects an event may move: stones, asteroids, containers and mines. */
+    private List<String> cargo() {
+      return level.cargo().stream().map(CargoDef::id).toList();
+    }
+
+    /** The loose objects an event may move: stones, asteroids, containers, mines and cargo. */
     private List<String> loose() {
       List<String> names = new ArrayList<>();
       level.freeBodies().forEach(f -> names.add(f.id()));
       level.containers().forEach(c -> names.add(c.id()));
       level.mines().forEach(m -> names.add(m.id()));
+      names.addAll(cargo());
       return names;
     }
 
@@ -879,6 +899,8 @@ public final class MissionChecks {
       level.containers().forEach(c -> names.add(c.id()));
       level.mines().forEach(m -> names.add(m.id()));
       level.turrets().stream().filter(t -> t.hull() > 0).forEach(t -> names.add(t.id()));
+      // A cargo breaks when its hull, the tuning values', is used up.
+      names.addAll(cargo());
       return names;
     }
   }

@@ -126,9 +126,10 @@ public record MissionDef(
    * @param fuelLimit the most fuel the player may burn from when it is shown; 0 for no limit
    * @param place {@link #REACH}: the zone to be in, the gate to pass or the pad to land on; {@link
    *     #HOLD}: the zone; {@link #COLLECT}: the zone or pad the pickups are brought home to, or
-   *     empty when taking them is enough
+   *     empty when taking them is enough; {@link #DELIVER}: the zone the cargo is left in
    * @param objects {@link #DESTROY}: the objects to destroy; {@link #PROTECT}: those to keep;
-   *     {@link #UNSEEN}: the computer ships that keep watch, or empty for all
+   *     {@link #UNSEEN}: the computer ships that keep watch, or empty for all; {@link #DELIVER}:
+   *     the cargo to leave in the zone, each of them
    * @param group {@link #DESTROY}: a group of computer ships, of which {@code count} are to be
    *     destroyed; empty for none
    * @param count {@link #DESTROY}: how many of the group, 0 for all of it; {@link #COLLECT}: how
@@ -145,6 +146,8 @@ public record MissionDef(
    * @param sight {@link #UNSEEN}: how near a guard sees the ship gliding, in e
    * @param engineSight {@link #UNSEEN}: how near a guard sees the ship while its engine burns, in
    *     e; at least {@code sight}
+   * @param maxDamage {@link #DELIVER}: the most damage a cargo may have taken, in points of its
+   *     hull; more fails the goal. 0 for any
    */
   public record Goal(
       String id,
@@ -166,7 +169,8 @@ public record MissionDef(
       String body,
       String sling,
       double sight,
-      double engineSight) {
+      double engineSight,
+      double maxDamage) {
 
     /** Reach a place: be in a zone, pass a gate or land on a pad (FX_R10.02.01). */
     public static final String REACH = "reach";
@@ -192,11 +196,12 @@ public record MissionDef(
     /** Get by without a guard seeing the ship (FX_R10.02.09). */
     public static final String UNSEEN = "unseen";
 
-    /**
-     * The goal types of this version. Deliver (FX_R10.02.04) comes with the cargo and the tether.
-     */
+    /** Leave a cargo in a zone, damaged no more than a limit (FX_R10.02.04). */
+    public static final String DELIVER = "deliver";
+
+    /** The goal types of this version: the nine of chapter 10's table. */
     public static final List<String> TYPES =
-        List.of(REACH, DESTROY, PROTECT, COLLECT, SURVIVE, HOLD, AEROBATICS, UNSEEN);
+        List.of(REACH, DESTROY, PROTECT, DELIVER, COLLECT, SURVIVE, HOLD, AEROBATICS, UNSEEN);
 
     /** Copies the list. */
     public Goal {
@@ -235,9 +240,10 @@ public record MissionDef(
    *
    * @param type one of {@link #TYPES}
    * @param object the object it concerns, by name; empty for the player's ship ({@link #ZONE},
-   *     {@link #HULL}), any pickup ({@link #PICKUP}), any surface ({@link #LANDED}) or any object a
-   *     goal names ({@link #LOST})
-   * @param zone the zone it concerns ({@link #ZONE}, {@link #SPEED}, {@link #SHOCKWAVE})
+   *     {@link #HULL}), any pickup ({@link #PICKUP}), any surface ({@link #LANDED}), any object a
+   *     goal names ({@link #LOST}) or any cargo ({@link #DELIVERED})
+   * @param zone the zone it concerns ({@link #ZONE}, {@link #SPEED}, {@link #SHOCKWAVE}); for
+   *     {@link #DELIVERED} the zone the cargo is left in, or empty for anywhere
    * @param name the counter ({@link #COUNTER}), goal ({@link #GOAL}) or timer ({@link #TIME}) it
    *     concerns, by name; empty for the mission's own time
    * @param value {@link #TIME}: every how many seconds of the mission's time; {@link #HULL}: the
@@ -289,7 +295,10 @@ public record MissionDef(
     /** An object the mission needs is lost (FX_R10.04.37). */
     public static final String LOST = "lost";
 
-    /** The triggers of this version. "A cargo is delivered" comes with the cargo. */
+    /** A cargo is left: the player lets go of it with the tether, not broken (FX_R10.04.06). */
+    public static final String DELIVERED = "delivered";
+
+    /** The triggers of this version: the thirteen of chapter 10's table, and the lost object. */
     public static final List<String> TYPES =
         List.of(
             START,
@@ -304,7 +313,8 @@ public record MissionDef(
             PLAYER_DESTROYED,
             SPEED,
             SHOCKWAVE,
-            LOST);
+            LOST,
+            DELIVERED);
   }
 
   /**
@@ -313,8 +323,8 @@ public record MissionDef(
    * @param type one of {@link #TYPES}
    * @param name the counter ({@link #COUNTER}) or flag ({@link #FLAG}) by name, or the level of
    *     difficulty ({@link #DIFFICULTY}), one of {@link MissionDef#DIFFICULTIES}
-   * @param object the object that must be left ({@link #EXISTS}) or the pickup the player must hold
-   *     ({@link #HAS}), by name
+   * @param object the object that must be left ({@link #EXISTS}), or the pickup or the cargo the
+   *     player must hold ({@link #HAS}), by name: a cargo is held on the player's tether
    * @param compare {@link #COUNTER} and {@link #TIME}: how the value is compared, one of {@link
    *     #COMPARES}
    * @param value {@link #COUNTER}: the value compared with; {@link #FLAG}: 1 for set, 0 for
@@ -331,7 +341,7 @@ public record MissionDef(
     /** An object is still there (FX_R10.04.16). */
     public static final String EXISTS = "exists";
 
-    /** The player holds a pickup (FX_R10.04.17); a cargo comes with the cargo. */
+    /** The player holds a pickup, or a cargo on its tether (FX_R10.04.17). */
     public static final String HAS = "has";
 
     /** The mission's time is before or after a limit (FX_R10.04.18). */

@@ -556,24 +556,24 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
 | FX_R10.01 | Ett uppdrag ska bestå av en bana, en lista av mål, en lista av händelser, startutrustning och texter, lagrat i banfilen. | Ska | W7 | Önskemål | pågår |
-| FX_R10.02 | Måltyperna i tabellen ska finnas, var och en med sina inställningar. | Ska | W7 | Önskemål | pågår |
+| FX_R10.02 | Måltyperna i tabellen ska finnas, var och en med sina inställningar. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.01 | Måltypen Nå plats ska finnas: uppfyllt när skeppet är i en zon eller har passerat en port. Inställningar: zon, minsta eller högsta fart, måste landa. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.02 | Måltypen Förstör ska finnas: uppfyllt när angivna föremål är förstörda. Inställningar: vilka, antal av en grupp. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.03 | Måltypen Skydda ska finnas: uppfyllt när angivet föremål finns kvar när uppdraget slutar. Inställningar: vilket, lägsta skrov. | Ska | W7 | Önskemål | klar |
-| FX_R10.02.04 | Måltypen Leverera ska finnas: uppfyllt när en last har lämnats i en zon. Inställningar: last, zon, högsta skada. | Ska | W7 | Önskemål | planerad |
+| FX_R10.02.04 | Måltypen Leverera ska finnas: uppfyllt när en last har lämnats i en zon. Inställningar: last, zon, högsta skada. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.05 | Måltypen Samla ska finnas: uppfyllt när ett antal plock har tagits eller burits hem. Inställningar: antal, bas. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.06 | Måltypen Överlev ska finnas: uppfyllt när en tid har gått. Inställningar: tid. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.07 | Måltypen Håll ska finnas: uppfyllt när skeppet har varit i en zon en sammanlagd tid. Inställningar: zon, tid. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.08 | Måltypen Flygkonst ska finnas: uppfyllt när en fart, en bana eller en slunga har uppnåtts. Inställningar: minsta fart, antal varv runt en kropp, slunga förbi en viss kropp. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.09 | Måltypen Osedd ska finnas: uppfyllt när ingen vakt har upptäckt skeppet. Inställningar: vilka vakter. | Ska | W7 | Önskemål | klar |
 | FX_R10.03 | Ett uppdrag ska vara vunnet när alla obligatoriska mål är uppfyllda, och förlorat när ett obligatoriskt mål misslyckas eller spelaren saknar liv. | Ska | W7 | Förslag | klar |
-| FX_R10.04 | Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04 | Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.01 | Utlösaren »uppdraget börjar« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.02 | Utlösaren »en tid har gått« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.03 | Utlösaren »ett föremål går in i eller ut ur en zon« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.04 | Utlösaren »ett föremål förstörs« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.05 | Utlösaren »ett föremåls skrov går under en gräns« ska finnas. | Ska | W7 | Önskemål | klar |
-| FX_R10.04.06 | Utlösaren »en last lämnas« ska finnas. | Ska | W7 | Önskemål | planerad |
+| FX_R10.04.06 | Utlösaren »en last lämnas« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.07 | Utlösaren »ett plock tas« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.08 | Utlösaren »en räknare når ett värde« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.09 | Utlösaren »ett mål uppfylls eller misslyckas« ska finnas. | Ska | W7 | Önskemål | klar |
@@ -584,7 +584,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.14 | Villkoret »en räknare jämförs med ett värde« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.15 | Villkoret »en flagga är satt« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.16 | Villkoret »ett föremål finns kvar« ska finnas. | Ska | W7 | Önskemål | klar |
-| FX_R10.04.17 | Villkoret »spelaren har ett visst plock eller en viss last« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.17 | Villkoret »spelaren har ett visst plock eller en viss last« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.18 | Villkoret »tiden är före eller efter en gräns« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.19 | Villkoret »svårighetsgraden är en viss« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.20 | Åtgärden »visa text« ska finnas. | Ska | W7 | Önskemål | klar |

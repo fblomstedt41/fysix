@@ -80,6 +80,7 @@ final class Mission {
   private final Pads pads;
   private final Walls walls;
   private final Doors doors;
+  private final Tethers tethers;
   private final Waves waves;
   private final Combat combat;
   private final Rules rules;
@@ -119,6 +120,9 @@ final class Mission {
 
   /** For each of the level's pickups: not held, held by the player, or brought home. */
   private final int[] pickupState;
+
+  /** For each goal to deliver, each cargo it names: whether it has been left in the zone. */
+  private final boolean[][] delivered;
 
   /** For each event: whether an event that happens once has happened. */
   private final boolean[] spent;
@@ -170,6 +174,7 @@ final class Mission {
       Pads pads,
       Walls walls,
       Doors doors,
+      Tethers tethers,
       Waves waves,
       Combat combat,
       Rules rules,
@@ -189,6 +194,7 @@ final class Mission {
     this.pads = pads;
     this.walls = walls;
     this.doors = doors;
+    this.tethers = tethers;
     this.waves = waves;
     this.combat = combat;
     this.rules = rules;
@@ -214,9 +220,13 @@ final class Mission {
     slingAngle = new double[goals];
     slingSwept = new double[goals];
     slingTouched = new boolean[goals];
+    delivered = new boolean[goals][];
     for (int g = 0; g < goals; g++) {
       shown[g] = !def.goals().get(g).hidden();
       since[g] = shown[g] ? 0 : -1;
+      MissionDef.Goal goal = def.goals().get(g);
+      delivered[g] =
+          new boolean[MissionDef.Goal.DELIVER.equals(goal.type()) ? goal.objects().size() : 0];
     }
     pickupState = new int[level.pickups().size()];
     spent = new boolean[events];
@@ -225,7 +235,8 @@ final class Mission {
     if (on) {
       for (MissionDef.Goal goal : def.goals()) {
         goal.objects().forEach(this::watch);
-        if (MissionDef.Goal.PROTECT.equals(goal.type())) {
+        if (MissionDef.Goal.PROTECT.equals(goal.type())
+            || MissionDef.Goal.DELIVER.equals(goal.type())) {
           goal.objects().forEach(name -> add(needed, name));
         }
       }
@@ -233,7 +244,8 @@ final class Mission {
         watch(event.when().object());
         for (MissionDef.Condition condition : event.conditions()) {
           watch(condition.object());
-          if (MissionDef.Condition.EXISTS.equals(condition.type())) {
+          if (MissionDef.Condition.EXISTS.equals(condition.type())
+              || (MissionDef.Condition.HAS.equals(condition.type()) && cargo(condition.object()))) {
             add(needed, condition.object());
           }
         }
@@ -317,6 +329,9 @@ final class Mission {
           lost[w] = false;
         }
       }
+      if (event instanceof SimEvent.TetherReleased left && left(left)) {
+        leave(left);
+      }
       if (event instanceof SimEvent.PickedUp taken && taken.slot() == PLAYER) {
         int p = pickups.index(taken.pickup());
         if (p >= 0 && pickupState[p] == NOT_HELD) {
@@ -338,6 +353,52 @@ final class Mission {
         lostNow.add(watched.get(w));
       }
     }
+  }
+
+  /** Tells whether the player let go of a cargo with the tether, rather than it breaking. */
+  private static boolean left(SimEvent.TetherReleased released) {
+    return released.slot() == PLAYER && !released.broke() && !released.cargo().isEmpty();
+  }
+
+  /**
+   * A cargo let go of: each goal to deliver that is judged and names it has it left in its zone,
+   * when it lies in the zone and has taken no more damage than the goal allows (FX_R10.02.04).
+   */
+  private void leave(SimEvent.TetherReleased left) {
+    for (int g = 0; g < goalState.length; g++) {
+      MissionDef.Goal goal = def.goals().get(g);
+      if (!MissionDef.Goal.DELIVER.equals(goal.type()) || goalState[g] != PENDING || since[g] < 0) {
+        continue;
+      }
+      int z = zone(goal.place());
+      for (int k = 0; k < goal.objects().size(); k++) {
+        if (goal.objects().get(k).equals(left.cargo())
+            && z >= 0
+            && zones.contains(z, left.x(), left.y())
+            && !tooDamaged(goal, left.cargo())) {
+          delivered[g][k] = true;
+        }
+      }
+    }
+  }
+
+  /** The damage a cargo has taken: all of its hull once it has broken. */
+  private double damage(String name) {
+    int w = watched.indexOf(name);
+    if (w >= 0 && destroyed[w]) {
+      return tuning.cargoHull;
+    }
+    int f = freeIndex(name);
+    return f < 0 ? 0 : tuning.cargoHull - free.hull[f];
+  }
+
+  private boolean tooDamaged(MissionDef.Goal goal, String name) {
+    return goal.maxDamage() > 0 && damage(name) > goal.maxDamage();
+  }
+
+  /** Tells whether a name is one of the level's cargo. */
+  private boolean cargo(String name) {
+    return level.cargo().stream().anyMatch(c -> c.id().equals(name));
   }
 
   /** The name of the object an event of the world says was destroyed; null for none. */
@@ -382,7 +443,8 @@ final class Mission {
   private boolean inLevel(String name) {
     return level.freeBodies().stream().anyMatch(o -> o.id().equals(name))
         || level.containers().stream().anyMatch(o -> o.id().equals(name))
-        || level.mines().stream().anyMatch(o -> o.id().equals(name));
+        || level.mines().stream().anyMatch(o -> o.id().equals(name))
+        || cargo(name);
   }
 
   private void countTimers() {
@@ -419,6 +481,7 @@ final class Mission {
             case MissionDef.Goal.HOLD -> held(g, goal) ? DONE : PENDING;
             case MissionDef.Goal.AEROBATICS -> flown(g, goal, world) ? DONE : PENDING;
             case MissionDef.Goal.UNSEEN -> seen(goal) ? FAILED : PENDING;
+            case MissionDef.Goal.DELIVER -> deliveredOrBroken(g, goal);
             default -> PENDING;
           };
       if (verdict == PENDING
@@ -430,6 +493,24 @@ final class Mission {
         settle(g, verdict, now, out);
       }
     }
+  }
+
+  /**
+   * Deliver (FX_R10.02.04): reached when every cargo it names has been left in its zone; failed
+   * when one has taken more damage than it allows, as a broken cargo has.
+   */
+  private int deliveredOrBroken(int g, MissionDef.Goal goal) {
+    for (String name : goal.objects()) {
+      if (tooDamaged(goal, name)) {
+        return FAILED;
+      }
+    }
+    for (boolean left : delivered[g]) {
+      if (!left) {
+        return PENDING;
+      }
+    }
+    return DONE;
   }
 
   /** Tells whether a goal holds rather than happens: it is kept until the end (FX_R10.02.03). */
@@ -770,6 +851,15 @@ final class Mission {
           world.stream()
               .anyMatch(event -> event instanceof SimEvent.Destroyed d && d.slot() == PLAYER);
       case MissionDef.Trigger.SHOCKWAVE -> waveReached(zone(when.zone()));
+      case MissionDef.Trigger.DELIVERED ->
+          world.stream()
+              .anyMatch(
+                  event ->
+                      event instanceof SimEvent.TetherReleased left
+                          && left(left)
+                          && (when.object().isEmpty() || when.object().equals(left.cargo()))
+                          && (when.zone().isEmpty()
+                              || zones.contains(zone(when.zone()), left.x(), left.y())));
       case MissionDef.Trigger.LOST ->
           lostNow.stream()
               .anyMatch(
@@ -905,7 +995,10 @@ final class Mission {
       case MissionDef.Condition.EXISTS -> exists(condition.object());
       case MissionDef.Condition.HAS -> {
         int p = pickups.index(condition.object());
-        yield p >= 0 && pickupState[p] != NOT_HELD;
+        // A cargo is held on the player's tether (FX_R10.04.17).
+        yield p >= 0
+            ? pickupState[p] != NOT_HELD
+            : !condition.object().isEmpty() && tethers.cargoName(PLAYER).equals(condition.object());
       }
       case MissionDef.Condition.TIME -> compare(time * DT, condition.compare(), condition.value());
       case MissionDef.Condition.DIFFICULTY -> condition.name().equals(difficulty);
@@ -1355,6 +1448,14 @@ final class Mission {
           done = goal.body().isEmpty() ? 0 : StrictMath.min(goal.count(), amount[g]);
           of = goal.body().isEmpty() ? 0 : goal.count();
         }
+        case MissionDef.Goal.DELIVER -> {
+          int left = 0;
+          for (boolean each : delivered[g]) {
+            left += each ? 1 : 0;
+          }
+          done = left;
+          of = delivered[g].length;
+        }
         default -> {
           done = 0;
           of = 0;
@@ -1430,6 +1531,11 @@ final class Mission {
     }
     for (int state : pickupState) {
       h = StateHash.mix(h, state);
+    }
+    for (boolean[] goal : delivered) {
+      for (boolean left : goal) {
+        h = StateHash.mix(h, left ? 1 : 0);
+      }
     }
     for (int e = 0; e < spent.length; e++) {
       h = StateHash.mix(h, spent[e] ? 1 : 0);

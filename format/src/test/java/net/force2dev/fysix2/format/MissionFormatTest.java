@@ -68,8 +68,8 @@ class MissionFormatTest {
     assertEquals("afterburner", mission.start().ability());
     assertEquals(List.of(), mission.start().rounds());
     assertEquals(3, mission.start().lives());
-    assertEquals(9, mission.goals().size());
-    assertEquals(15, mission.events().size());
+    assertEquals(10, mission.goals().size());
+    assertEquals(16, mission.events().size());
     assertEquals(List.of("välkommen", "larm"), mission.texts().stream().map(t -> t.id()).toList());
     assertEquals("Välkommen!", mission.texts().get(0).text());
     assertTrue(mission.briefing().startsWith("Ett uppdrag"));
@@ -98,10 +98,10 @@ class MissionFormatTest {
     assertEquals(sorted(MissionDef.Trigger.TYPES), sorted(triggers));
     assertEquals(sorted(MissionDef.Condition.TYPES), sorted(conditions));
     assertEquals(sorted(MissionDef.Action.TYPES), sorted(actions));
-    // Twelve triggers of the table and the one of FX_R10.04.37, six conditions and the
-    // seventeen actions of the table; the cargo's goal and trigger come later.
-    assertEquals(8, MissionDef.Goal.TYPES.size());
-    assertEquals(13, MissionDef.Trigger.TYPES.size());
+    // The nine goals, the thirteen triggers of the table and the one of FX_R10.04.37, the six
+    // conditions and the seventeen actions.
+    assertEquals(9, MissionDef.Goal.TYPES.size());
+    assertEquals(14, MissionDef.Trigger.TYPES.size());
     assertEquals(6, MissionDef.Condition.TYPES.size());
     assertEquals(18, MissionDef.Action.TYPES.size());
   }
@@ -124,7 +124,14 @@ class MissionFormatTest {
       {"\"formatVersion\"", "1", "2", "formatVersion"},
       {"\"start\"", "\"lives\": 3", "\"lives\": 0", "start.lives"},
       {"\"start\"", "\"afterburner\"", "\"shield\"", "start.ability"},
-      {"\"id\": \"överlev\"", "\"survive\"", "\"deliver\"", "goals[överlev].type"},
+      {"\"id\": \"överlev\"", "\"survive\"", "\"carry\"", "goals[överlev].type"},
+      {
+        "\"id\": \"leverera\"",
+        "\"maxDamage\": 20",
+        "\"maxDamage\": -1",
+        "goals[leverera].maxDamage"
+      },
+      {"\"id\": \"leverera\"", "\"place\": \"basen\"", "\"place\": \"\"", "goals[leverera].place"},
       {"\"id\": \"överlev\"", "\"seconds\": 60", "\"seconds\": -1", "goals[överlev].seconds"},
       {
         "\"id\": \"osedd\"",
@@ -248,6 +255,16 @@ class MissionFormatTest {
       {"\"id\": \"in\"", "\"basen\"", "\"baser\"", "events[in].when.zone", "zone"},
       {"\"id\": \"död\"", "\"virvel\"", "\"porten\"", "events[död].actions[0].object", "gravity"},
       {"\"id\": \"skrov\"", "\"sluss\"", "\"torn\"", "events[skrov].actions[1].object", "door"},
+      {"\"id\": \"leverera\"", "\"låda\"", "\"sten\"", "goals[leverera].objects", "cargo"},
+      {"\"id\": \"leverera\"", "\"basen\"", "\"porten\"", "goals[leverera].place", "zone"},
+      {"\"id\": \"lämnad\"", "\"låda\"", "\"sten\"", "events[lämnad].when.object", "cargo"},
+      {
+        "\"id\": \"lämnad\"",
+        "\"object\": \"låda\",\n          \"compare\"",
+        "\"object\": \"sten\",\n          \"compare\"",
+        "events[lämnad].conditions[0].object",
+        "pickup or cargo"
+      },
     };
     for (String[] bad : cases) {
       List<String> problems =
