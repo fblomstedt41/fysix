@@ -154,6 +154,7 @@
     "hud.livesTogether" : "Lives {0}   Survive the waves",
     "hud.wave" : "Wave {0} of {1}   Enemies left {2}",
     "hud.waveComing" : "Wave {0} of {1} in {2} s",
+    "hud.waveBegan" : "Wave {0} of {1} is here!   Enemies {2}",
     "hud.outside" : "Out of bounds – turn back",
     "hud.protected" : "Protected {0} s",
     "weapon.none" : "no weapon",

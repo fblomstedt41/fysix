@@ -1,6 +1,6 @@
 # 0066 The editor's paths, groups, waves and behaviours, and the rest of W6
 
-**Status:** in force. 2026-12-02. Wave W6, its last part. Changes `editorcore.api`: `ObjectKind.PATH` with `drawn()` and `fewestPoints()`, `Edit.AddPath` and `Edit.RenameGroup`, `SchemaField.names`; and `EditorSession.Tool` (`PATH`, `GROUP`) in `clientcore.api`. No file format changes. Written in English at the customer's request.
+**Status:** in force. 2026-12-02. Wave W6, its last part. Changes `editorcore.api`: `ObjectKind.PATH` with `drawn()` and `fewestPoints()`, `Edit.AddPath` and `Edit.RenameGroup`, `SchemaField.names`; `EditorSession.Tool` (`PATH`, `GROUP`) and `Sound.WAVE` in `clientcore.api`. The tuning format version 6, not yet frozen, gains the client's value `waves.bannerSeconds`; no other file format changes. Written in English at the customer's request.
 
 ## Context
 
@@ -91,3 +91,11 @@ Two faults planted against the ships' flight were caught too: a ship that never 
 
 - **FX_R07.04's exception is gone:** `SchemaTest` no longer names paths and waves as waiting for their tools. Every field of a path and of a wave is changed with an edit and read back from the saved file.
 - **The text walk** (`TextWalkTest`) reaches every new text: it draws a path, gives the computer ship each behaviour with what it names, asks for waves before there is a group, works the group tool through each thing it says, and sets the waves in the level's panel.
+
+### A wave's beginning, seen and heard (FX_R09.01.04)
+
+- **The display:** when a wave comes in (`SimEvent.WaveBegan`, which nothing in the game used before), each player's display gains a line under the wave's: "Våg 2 av 6 är här!   Fiender 5" ("Wave 2 of 6 is here!   Enemies 5"), for `waves.bannerSeconds` (3 s), a client value of the tuning file. The line of the wave under way stays as it was. A line more, rather than another in its place, because a wave's ships may be shot down within those seconds, and the count of those left must show.
+- **The tuning format 6** gains `waves.bannerSeconds`: the version is not frozen until the W6 gate (`0062`), so a file of version 5 gets the value in `TuningV5ToV6`, as the other values of W6 do.
+- **The sound:** the audio director had no sound for a wave, and every event is to have one of its own (FX_R15.02). `Sound.WAVE` (`sounds/wave.json`, made into `sounds/wave.wav` by `./gradlew sounds`) is a rising sawtooth, 330 to 990 Hz over 0.9 s, of the effects' category and importance 8, below the explosion and the hull's warning. It is played from no side and at its full strength, since a wave concerns every player. A new sound is an addition to the frozen `AudioPort` (`0034`). `docs/material.md` lists its two files.
+- **What the tests show:** the display's line while the wave comes in (`WavesGameTest`), and that the event is heard with its own sound, from no side (`AudioTest.everyEventHasASoundOfItsOwn`). A planted fault giving the wave the sound of a ship coming back, and one that never shows the line, were each caught.
+- **Not shown and not judged:** how the sound sounds, whether it can be told from the others, and whether three seconds is long enough to read the line. The builder cannot hear sound or judge a display as a player does; that is for the playtest.

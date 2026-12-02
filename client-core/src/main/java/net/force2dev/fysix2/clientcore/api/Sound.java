@@ -27,6 +27,8 @@ public enum Sound {
   LOW_HULL("warning-hull"),
   /** The warning for a tank that is nearly empty. */
   LOW_FUEL("warning-fuel"),
+  /** A wave of the mode Waves coming in: heard by all, from no side (FX_R09.01.04). */
+  WAVE("wave"),
   /** Moving through a menu. */
   MENU_MOVE("menu-move"),
   /** Choosing in a menu. */

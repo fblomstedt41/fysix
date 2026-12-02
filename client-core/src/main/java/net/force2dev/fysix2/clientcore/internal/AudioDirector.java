@@ -182,6 +182,8 @@ public final class AudioDirector {
           landedAt[landed.slot()] = clock;
         }
         case SimEvent.Respawned back -> at(Sound.RESPAWN, back.x(), back.y(), listeners);
+        // A wave coming in concerns every player: heard from no side, at full strength.
+        case SimEvent.WaveBegan began -> start(Sound.WAVE, 1, 1, 0, -1);
         default -> {}
       }
     }

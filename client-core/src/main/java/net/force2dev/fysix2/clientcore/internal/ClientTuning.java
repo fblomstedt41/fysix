@@ -41,6 +41,7 @@ public final class ClientTuning {
   private double shakeSeconds;
   private double contactSparksPerSpeed;
   private double shieldMarkLife;
+  private double wavesBannerSeconds;
 
   /**
    * The names of the values the client uses.
@@ -80,7 +81,8 @@ public final class ClientTuning {
         "shake.amplitude",
         "shake.seconds",
         "contact.sparksPerSpeed",
-        "shield.markLife");
+        "shield.markLife",
+        "waves.bannerSeconds");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -193,6 +195,7 @@ public final class ClientTuning {
     shakeSeconds = set.value("shake.seconds");
     contactSparksPerSpeed = set.value("contact.sparksPerSpeed");
     shieldMarkLife = set.value("shield.markLife");
+    wavesBannerSeconds = set.value("waves.bannerSeconds");
   }
 
   /**
@@ -236,6 +239,7 @@ public final class ClientTuning {
       case "shake.seconds" -> shakeSeconds = value;
       case "contact.sparksPerSpeed" -> contactSparksPerSpeed = value;
       case "shield.markLife" -> shieldMarkLife = value;
+      case "waves.bannerSeconds" -> wavesBannerSeconds = value;
       default -> {
         return false;
       }
@@ -535,5 +539,14 @@ public final class ClientTuning {
    */
   public double shieldMarkLife() {
     return shieldMarkLife;
+  }
+
+  /**
+   * How long the display tells that a wave of the mode Waves has come in (FX_R09.01.04).
+   *
+   * @return seconds
+   */
+  public double wavesBannerSeconds() {
+    return wavesBannerSeconds;
   }
 }

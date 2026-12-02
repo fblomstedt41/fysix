@@ -94,6 +94,7 @@
     "shake.amplitude" : 0.04,
     "shake.seconds" : 0.35,
     "contact.sparksPerSpeed" : 0.1,
-    "shield.markLife" : 0.35
+    "shield.markLife" : 0.35,
+    "waves.bannerSeconds" : 3
   }
 }

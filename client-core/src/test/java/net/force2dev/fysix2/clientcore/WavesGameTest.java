@@ -96,6 +96,7 @@ class WavesGameTest {
       }
     }
     assertTrue(shown.contains("Våg 1 av 1 om 1 s"), "the wave coming: " + shown);
+    assertTrue(shown.contains("Våg 1 av 1 är här!   Fiender 1"), "the wave's coming in: " + shown);
     assertTrue(shown.contains("Våg 1 av 1   Fiender kvar 1"), "the wave under way: " + shown);
     assertTrue(shown.contains("Liv 3   Överlev vågorna"), shown.toString());
     for (int f = 0; f < 200; f++) {

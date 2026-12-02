@@ -218,6 +218,7 @@ public final class GameView {
     }
     flashes.update(seconds);
     shieldHits.update(seconds);
+    waveBanner = Math.max(0, waveBanner - seconds);
     for (SimEvent event : events) {
       switch (event) {
         case SimEvent.Exploded explosion -> explode(view, explosion);
@@ -232,6 +233,11 @@ public final class GameView {
                     Math.round(hit.impactSpeed() * tuning.contactSparksPerSpeed() * particleShare),
                 hit.impactSpeed(),
                 tuning.explosionSparkLife());
+        case SimEvent.WaveBegan began -> {
+          // The display tells of a wave coming in for a while (FX_R09.01.04).
+          waveBegan = began;
+          waveBanner = tuning.wavesBannerSeconds();
+        }
         case SimEvent.Damaged damaged
             when damaged.shieldLoss() > 0 && damaged.slot() < players.size() -> {
           // The shield shows the side the hit came from (FX_R14.14).
@@ -726,6 +732,11 @@ public final class GameView {
               ? texts.format(
                   "hud.waveComing", waves.wave(), waves.waves(), Texts.number(waves.nextIn(), 0))
               : texts.format("hud.wave", waves.wave(), waves.waves(), waves.left()));
+      if (waveBanner > 0 && waveBegan != null && waveBegan.wave() == waves.wave()) {
+        // For a while after a wave comes in, a line more says so.
+        lines.add(
+            texts.format("hud.waveBegan", waveBegan.wave(), waves.waves(), waveBegan.ships()));
+      }
     } else if (race.gates() > 0) {
       // In a race: the next gate and the time, or the time at the finish (FX_R09.05).
       lines.add(
@@ -758,6 +769,12 @@ public final class GameView {
 
   /** The outlines of the computer's ships, by their classes. */
   private List<ShipDef> computerShapes = List.of();
+
+  /** The latest wave to come in, or null before one has. */
+  private SimEvent.WaveBegan waveBegan;
+
+  /** How long the display goes on telling of it, in seconds. */
+  private double waveBanner;
 
   /**
    * Draws each slot in a look of its own and names it, as the players' profiles say (FX_R13.09).

@@ -154,6 +154,7 @@
     "hud.livesTogether" : "Liv {0}   Överlev vågorna",
     "hud.wave" : "Våg {0} av {1}   Fiender kvar {2}",
     "hud.waveComing" : "Våg {0} av {1} om {2} s",
+    "hud.waveBegan" : "Våg {0} av {1} är här!   Fiender {2}",
     "hud.outside" : "Utanför banan – vänd tillbaka",
     "hud.protected" : "Skyddad {0} s",
     "weapon.none" : "inget vapen",

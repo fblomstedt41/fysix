@@ -205,7 +205,8 @@ class AudioTest {
             new SimEvent.ShipsCollided(1, 0, 1, 0, 0, 90),
             new SimEvent.Exploded(1, 0, 0, 2000, 800, 60, 1000),
             new SimEvent.Landed(1, 0, SimEvent.Surface.WALL, "w", 30),
-            new SimEvent.Respawned(1, 1, 1, 0, 0));
+            new SimEvent.Respawned(1, 1, 1, 0, 0),
+            new SimEvent.WaveBegan(1, 2, 5));
     audio.update(duel.sim.view(), events, HERE, 0.01);
     List<Sound> heard = new ArrayList<>(port.played());
     heard.removeIf(sound -> sound == Sound.ENGINE);
@@ -218,8 +219,14 @@ class AudioTest {
             Sound.BUMP,
             Sound.EXPLOSION,
             Sound.LANDING,
-            Sound.RESPAWN),
+            Sound.RESPAWN,
+            Sound.WAVE),
         heard);
+    // A wave coming in concerns every player: heard from no side, at full strength.
+    AudioTest.Recorder.Call wave =
+        port.calls.stream().filter(c -> c.sound() == Sound.WAVE).findFirst().orElseThrow();
+    assertEquals(0f, wave.pan());
+    assertEquals(sounds().get(Sound.WAVE).volume(), wave.volume(), 1e-6);
     // No two sounds share a file, and no two files sound alike.
     Set<String> contents = new HashSet<>();
     for (Sound sound : Sound.values()) {
