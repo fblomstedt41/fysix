@@ -70,6 +70,7 @@ public final class GameMatch {
     players = setup.players();
     List<Pilot> pilots = new ArrayList<>();
     List<InputSource> sources = new ArrayList<>();
+    List<String> flown = new ArrayList<>();
     for (int slot = 0; slot < players.size(); slot++) {
       int player = players.get(slot);
       // The bombs the player chose, and the rest of the class's magazines full (FX_R03.07).
@@ -82,14 +83,18 @@ public final class GameMatch {
           new Pilot(data.fighter, slot, setup.lives[player], setup.abilities[player], rounds));
       boolean bot = setup.seats[player] == DuelSetup.Seat.BOT;
       bots.add(bot);
+      // A duel's bot flies at the level chosen for its seat, seeded by its slot (FX_R12.04); a
+      // race's bot is the racing bot.
+      String level = setup.botLevelOf(player);
       sources.add(
           bot
               ? new BotInput(
-                  MatchSetup.RACE.equals(MatchSetup.levelMode(mode))
+                  level == null
                       ? Bots.racer()
-                      : Bots.simple(data.cannon.muzzleSpeed()),
+                      : Bots.duel(data.bots, level, data.fighter, data.cannon, slot),
                   slot)
               : input.source(player, slot));
+      flown.add(bot ? (level == null ? DuelRecording.RACER : level) : DuelRecording.PERSON);
     }
     match =
         new Match(
@@ -105,6 +110,7 @@ public final class GameMatch {
                 data.levelPaths.get(index),
                 GameData.RULE_SETS.get(setup.rules),
                 pilots,
+                flown,
                 0L,
                 setup.modeName()));
     match.addInputListener(recorder);

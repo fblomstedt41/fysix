@@ -14,7 +14,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.ai.api.Bot;
-import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -41,14 +40,20 @@ class SoakTest {
   private static final int MATCHES = Integer.getInteger("fysix.soak.matches", 1000);
   private static final double TIME_LIMIT = 180;
 
+  /** A rule set with the soak's time limit. */
   private static RuleSet limited(RuleSet r) {
+    return limited(r, TIME_LIMIT);
+  }
+
+  /** A rule set with a time limit, so that every match ends. */
+  static RuleSet limited(RuleSet r, double limit) {
     return new RuleSet(
         r.formatVersion(),
         r.id(),
         r.name(),
         r.standardFor(),
         r.lives(),
-        TIME_LIMIT,
+        limit,
         r.weapons(),
         r.damageFactor(),
         r.gravityFactor(),
@@ -93,6 +98,9 @@ class SoakTest {
     Map<String, int[]> perKind = new LinkedHashMap<>();
     Map<String, Integer> causes = new LinkedHashMap<>();
     int[][] winsBySlot = new int[5][4];
+    // Matches with a ship destroyed by a body or a wall, and all matches, by number of players.
+    int[] crashMatches = new int[5];
+    int[] matchesBy = new int[5];
     StringBuilder perMatch = new StringBuilder();
     int decided = 0;
     int draws = 0;
@@ -106,7 +114,13 @@ class SoakTest {
       Simulation sim = Simulations.create(DuelLevelsTest.setup(level, rules, players));
       List<Bot> bots = new ArrayList<>();
       for (int i = 0; i < players; i++) {
-        bots.add(Bots.simple(BotWorlds.cannon().muzzleSpeed()));
+        // Each slot's difficulty turns with the repeats of the match's level, rules and players,
+        // one step up from the slot before on even repeats and one down on odd ones: in six
+        // repeats a duel meets every ordered pair of levels once, so that a start place's wins
+        // are not a difficulty's (docs/adr/0063).
+        int repeat = n / (levels.size() * ruleSets.size() * 3);
+        int step = repeat % 2 == 0 ? 1 : 2;
+        bots.add(BotWorlds.bot(BotWorlds.LEVELS.get((repeat / 2 + i * step) % 3), n * 4L + i));
       }
       SplittableRandom random = new SplittableRandom(n);
       List<SimEvent> events = new ArrayList<>();
@@ -157,6 +171,7 @@ class SoakTest {
       int shotDown = 0;
       int rammed = 0;
       int own = 0;
+      int crashes = 0;
       String kind = level.name() + " / " + rules.name() + " / " + players;
       int[] row = perKind.computeIfAbsent(kind, k -> new int[4]);
       row[0]++;
@@ -165,6 +180,11 @@ class SoakTest {
       row[3] += (int) sim.tick();
       for (SimEvent event : events) {
         if (event instanceof SimEvent.Destroyed destroyed) {
+          crashes +=
+              destroyed.cause() == SimEvent.DamageCause.BODY
+                      || destroyed.cause() == SimEvent.DamageCause.WALL
+                  ? 1
+                  : 0;
           String cause;
           if (destroyed.by() >= 0 && destroyed.by() != destroyed.slot()) {
             boolean ram = destroyed.cause() == SimEvent.DamageCause.SHIP;
@@ -178,11 +198,14 @@ class SoakTest {
           causes.merge(cause, 1, Integer::sum);
         }
       }
+      matchesBy[players]++;
+      crashMatches[players] += crashes > 0 ? 1 : 0;
       perMatch.append(
           String.format(
               Locale.ROOT,
               "{\"match\":%d,\"level\":\"%s\",\"rules\":\"%s\",\"players\":%d,\"steps\":%d,"
-                  + "\"winner\":%d,\"timeUp\":%b,\"shotDown\":%d,\"rammed\":%d,\"own\":%d}%n",
+                  + "\"winner\":%d,\"timeUp\":%b,\"shotDown\":%d,\"rammed\":%d,\"own\":%d,"
+                  + "\"crashes\":%d}%n",
               n,
               level.name(),
               rules.id(),
@@ -192,7 +215,8 @@ class SoakTest {
               timeUp,
               shotDown,
               rammed,
-              own));
+              own,
+              crashes));
     }
     StringBuilder report = new StringBuilder();
     report.append("# Långkörning av botmatcher\n\n");
@@ -230,6 +254,19 @@ class SoakTest {
         report.append(i == 0 ? "" : ", ").append(i).append(": ").append(winsBySlot[players][i]);
       }
       report.append('\n');
+    }
+    report.append(
+        "\nMatcher där ett skepp förstördes av en kropp eller en vägg, vem som än knuffade dit det,"
+            + " efter antal spelare:\n\n");
+    for (int players = 2; players <= 4; players++) {
+      report.append(
+          String.format(
+              Locale.ROOT,
+              "- %d spelare: %d av %d (%.1f %%)%n",
+              players,
+              crashMatches[players],
+              matchesBy[players],
+              100.0 * crashMatches[players] / StrictMath.max(1, matchesBy[players])));
     }
     report.append("\nEn rad per match står i matcher.jsonl bredvid rapporten.\n");
     report.append("\n\nFörstörda skepp efter orsak:\n\n");

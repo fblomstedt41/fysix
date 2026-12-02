@@ -11,6 +11,7 @@ import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.editorcore.api.EditorDefaults;
 import net.force2dev.fysix2.editorcore.api.PlayData;
+import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -63,6 +64,9 @@ public final class GameData {
 
   final List<RuleSet> rules = new ArrayList<>();
 
+  /** How the bots fly, and their difficulty levels (FX_R12.04). */
+  final BotsDef bots;
+
   /** The shipped levels, in the order of {@link #LEVELS}. */
   final List<LevelDef> levels = new ArrayList<>();
 
@@ -108,6 +112,15 @@ public final class GameData {
       checkPlayable(levels.get(l), levelPaths.get(l));
     }
     shipped = levels.size();
+    bots = Formats.readBots(bytes(read, "data/bots.json"), "data/bots.json");
+    for (String level : DuelSetup.BOT_LEVELS) {
+      // The setup names each level it offers; one the file lacks is found here, not in a match.
+      if (bots.levels().stream().noneMatch(l -> l.id().equals(level))) {
+        throw new FormatException(
+            "data/bots.json",
+            "levels: the game offers the level '" + level + "', which is missing");
+      }
+    }
     shippedSettings = Formats.readSettings(bytes(read, "data/settings.json"), "data/settings.json");
     try {
       editorDefaults =

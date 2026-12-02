@@ -163,7 +163,7 @@ class GameSessionTest {
     assertEquals("Duell", game.menu().title());
     game.selectNth("Spelare 2", 1);
     game.press("Right");
-    assertEquals("bot", game.value("Spelare 2"));
+    assertEquals("bot, lätt", game.value("Spelare 2"));
     game.selectNth("   liv", 1);
     game.press("Left");
     game.press("Left");
@@ -406,7 +406,7 @@ class GameSessionTest {
     assertEquals(List.of(0, 1), game.session.view().status(0).rounds());
     game.playUntilResults(300);
     net.force2dev.fysix2.session.api.Replay recorded = game.recordings.get(0);
-    assertTrue(recorded.header().setup().contains(":BRAKE:0,2 "), recorded.header().setup());
+    assertTrue(recorded.header().setup().contains(":BRAKE:0,2:person "), recorded.header().setup());
     assertEquals(
         recorded.endHash(),
         net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
@@ -576,6 +576,62 @@ class GameSessionTest {
                       data(files), (String) c[1], read));
       assertTrue(error.getMessage().contains((String) c[2]), error.getMessage());
     }
+  }
+
+  @Test
+  @Krav({"FX_R12.04", "FX_R18.09"})
+  void eachBotSeatOffersThreeLevelsAndARecordingOfThemPlaysBackToTheSameEnd() {
+    Game game = new Game();
+    game.press("Enter");
+    // A bot's seat goes easy, medium, hard after the guest, and hard, medium, easy before no one.
+    game.selectNth("Spelare 1", 1);
+    game.press("Right");
+    assertEquals("bot, lätt", game.value("Spelare 1"));
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    game.press("Right");
+    assertEquals("bot, medel", game.value("Spelare 2"));
+    game.selectNth("Spelare 3", 1);
+    game.press("Left");
+    assertEquals("bot, svår", game.value("Spelare 3"));
+    game.press("Left");
+    game.press("Left");
+    game.press("Left");
+    assertEquals("människa", game.value("Spelare 3"), "and round to the guest");
+    game.press("Right");
+    game.press("Right");
+    game.press("Right");
+    assertEquals("bot, svår", game.value("Spelare 3"));
+    // In a race a bot's seat is the one racing bot; back in the duel it has its level again.
+    game.select("Läge");
+    game.press("Right");
+    assertEquals("bot", game.value("Spelare 3"));
+    game.press("Left");
+    assertEquals("bot, svår", game.value("Spelare 3"));
+    for (int player = 1; player <= 3; player++) {
+      game.selectNth("   liv", player);
+      game.press("Left");
+      game.press("Left");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    game.playUntilResults(600);
+    assertEquals(1, game.recordings.size(), "the match that ended is recorded");
+    net.force2dev.fysix2.session.api.Replay recorded = game.recordings.get(0);
+    String[] words = recorded.header().setup().split(" ", -1);
+    assertEquals(
+        List.of("easy", "medium", "hard"),
+        List.of(words[3], words[4], words[5]).stream()
+            .map(w -> w.substring(w.lastIndexOf(':') + 1))
+            .toList(),
+        "the setup line names each slot's level: " + recorded.header().setup());
+    net.force2dev.fysix2.session.api.Replay read =
+        net.force2dev.fysix2.session.api.Replay.read(recorded.write());
+    assertEquals(
+        recorded.endHash(),
+        net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
+            data(java.util.Map.of()), "test-build", read),
+        "it plays back, without the bots, to the same end");
   }
 
   @Test
@@ -1433,12 +1489,11 @@ class GameSessionTest {
     Game game = new Game();
     game.press("Enter");
     game.selectNth("Spelare 2", 1);
-    game.press("Right");
-    game.press("Right");
+    game.press("Left");
     assertEquals("ingen", game.value("Spelare 2"));
     game.selectNth("Spelare 3", 1);
     game.press("Left");
-    assertEquals("bot", game.value("Spelare 3"));
+    assertEquals("bot, svår", game.value("Spelare 3"));
     game.selectNth("   liv", 3);
     game.press("Right");
     game.press("Right");
@@ -1483,6 +1538,21 @@ class GameSessionTest {
 
   @Test
   @Krav("FX_R19.05")
+  void aBotsFileWithoutALevelTheSetupOffersIsNamedWhenTheGameOpens() {
+    // The file is well formed with three levels, but names the hardest "expert", which the setup
+    // does not offer, and lacks "hard", which it does.
+    Game game =
+        new Game(
+            changed("data/bots.json", "\"id\" : \"hard\"", "\"id\" : \"expert\""),
+            InputMapperTest.shipped(),
+            System.getLogger("t"));
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    String lines = String.join(" ", game.menu().lines());
+    assertTrue(lines.contains("data/bots.json") && lines.contains("hard"), lines);
+  }
+
+  @Test
+  @Krav("FX_R19.05")
   void everyBrokenDataFileIsNamedWhenTheGameOpens() {
     for (String path :
         List.of(
@@ -1491,6 +1561,7 @@ class GameSessionTest {
             "data/weapons/shrapnel.json",
             "data/rules/modern.json",
             "data/rules/klassisk.json",
+            "data/bots.json",
             "sounds/shot.json",
             "levels/grottan.json")) {
       Game game =
@@ -1511,8 +1582,7 @@ class GameSessionTest {
     Game game = new Game();
     game.press("Enter");
     game.selectNth("Spelare 2", 1);
-    game.press("Right");
-    game.press("Right");
+    game.press("Left");
     game.selectNth("Spelare 3", 1);
     game.press("Left");
     game.selectNth("   liv", 1);

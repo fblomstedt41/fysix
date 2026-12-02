@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bot;
-import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -94,11 +93,11 @@ class DuelLevelsTest {
 
   @Test
   @Krav("FX_R12.13")
-  void twoSimpleBotsFinishADuelOnEveryLevel() throws IOException {
+  void twoMediumBotsFinishADuelOnEveryLevel() throws IOException {
     for (String path : DUEL_LEVELS) {
       Simulation sim = Simulations.create(setup(level(path), BotWorlds.modern(), 2));
-      Bot a = Bots.simple(600);
-      Bot b = Bots.simple(600);
+      Bot a = BotWorlds.bot("medium", 0);
+      Bot b = BotWorlds.bot("medium", 1);
       for (int t = 0; t < 120 * 600 && !sim.view().match().over(); t++) {
         List<PlayerInput> inputs = List.of(a.decide(sim.view(), 0), b.decide(sim.view(), 1));
         sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});
@@ -109,17 +108,20 @@ class DuelLevelsTest {
 
   @Test
   @Krav("FX_R12.13")
-  void theBotFinishesAShipThatLandsAndSitsStillOnEveryLevel() throws IOException {
-    // Player 1 does nothing: in the cave it falls to the floor and lands; elsewhere it drifts.
-    for (String path : DUEL_LEVELS) {
-      Simulation sim = Simulations.create(setup(level(path), BotWorlds.modern(), 2));
-      Bot bot = Bots.simple(600);
-      for (int t = 0; t < 120 * 240 && !sim.view().match().over(); t++) {
-        List<PlayerInput> inputs = List.of(PlayerInput.NONE, bot.decide(sim.view(), 1));
-        sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});
+  void aBotOfEveryLevelFinishesAShipThatLandsAndSitsStillOnEveryLevel() throws IOException {
+    // Player 1 does nothing: in the caves it falls to the floor and lands; elsewhere it drifts.
+    for (String difficulty : BotWorlds.LEVELS) {
+      for (String path : DUEL_LEVELS) {
+        Simulation sim = Simulations.create(setup(level(path), BotWorlds.modern(), 2));
+        Bot bot = BotWorlds.bot(difficulty, 1);
+        for (int t = 0; t < 120 * 240 && !sim.view().match().over(); t++) {
+          List<PlayerInput> inputs = List.of(PlayerInput.NONE, bot.decide(sim.view(), 1));
+          sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});
+        }
+        String where = difficulty + ", " + path;
+        assertTrue(sim.view().match().over(), where + ": done within four minutes");
+        assertEquals(1, sim.view().match().winner(), where);
       }
-      assertTrue(sim.view().match().over(), path + ": done within four minutes");
-      assertEquals(1, sim.view().match().winner(), path);
     }
   }
 }

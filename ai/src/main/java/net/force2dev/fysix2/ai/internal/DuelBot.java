@@ -1,0 +1,910 @@
+package net.force2dev.fysix2.ai.internal;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.SplittableRandom;
+import net.force2dev.fysix2.ai.api.Bot;
+import net.force2dev.fysix2.format.api.BotsDef;
+import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.PredictedPath;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.ShipStatus;
+import net.force2dev.fysix2.sim.api.ShotState;
+import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.Vec2;
+import net.force2dev.fysix2.sim.api.WorldView;
+
+/**
+ * The duel bot (FX_R12.02, FX_R12.03, FX_R12.04). Each time it thinks, it chooses what to do in
+ * priority order: keep out of a crash, dodge fire, refuel or repair when it needs to and the level
+ * has a pad for it, attack, and with no one to fight hover or hold an orbit. Its difficulty level
+ * sets how often it thinks, how far off its aim may be, how eager it is to attack and whether its
+ * aim allows for gravity. Whether to fire is checked every step, and never at a ship that is
+ * protected (FX_R12.10).
+ */
+public final class DuelBot implements Bot {
+
+  /** What the bot chose to do the last time it thought, highest priority first. */
+  public enum Doing {
+    /** Its coasting path meets a body, a wall or the edge, or it touches another ship. */
+    AVOID_CRASH,
+    /** A shot of another team will pass within reach. */
+    AVOID_SHOT,
+    /** Low on fuel or hull, it goes to a pad that serves it, or sits on it. */
+    SERVICE,
+    /** It hunts the nearest ship of another team. */
+    ATTACK,
+    /** No one to fight: it hovers where it is or holds an orbit. */
+    PATROL
+  }
+
+  private final BotsDef.Behaviour values;
+  private final BotsDef.Level level;
+  private final double muzzleSpeed;
+  private final double shotLife;
+  private final double fullHull;
+  private final double fullShield;
+
+  /** How many steps it keeps to a plan: its reaction time. */
+  private final int thinkEvery;
+
+  /** Where its aim error comes from: seeded, so that the same match gives the same bot. */
+  private final SplittableRandom random;
+
+  private PlayerInput plan = PlayerInput.NONE;
+  private Doing doing = Doing.PATROL;
+  private long lastThought = Long.MIN_VALUE;
+
+  /** The slot it means to shoot at, or -1. */
+  private int target = -1;
+
+  /** Where its nose must point for a shot at the target, or NaN when it may not fire. */
+  private double attackAim = Double.NaN;
+
+  /**
+   * The most fuel it has seen in its tank: a full tank, which it has at the start, and which on a
+   * level with scarce fuel is less than its class holds (FX_R03.09).
+   */
+  private double tank;
+
+  /** The step it set out for the pad it is going to. */
+  private long setOut;
+
+  /** Whether it gave up a trip to a pad in this life: then it tries no more until the next. */
+  private boolean gaveUp;
+
+  /** The pad it is going to or sits on, as an index into the level's pads, or -1. */
+  private int pad = -1;
+
+  /** The place it hovers at, or NaN when it is not hovering. */
+  private double holdX = Double.NaN;
+
+  private double holdY;
+
+  /** The body it orbits, or -1, with the orbit's radius and sense (+1 counter-clockwise). */
+  private int orbiting = -1;
+
+  private double orbitRadius;
+  private double orbitSense;
+
+  /**
+   * Creates the bot.
+   *
+   * @param values how every bot flies
+   * @param level its difficulty level
+   * @param ship the class it flies, for a whole hull and shield
+   * @param weapon the weapon it fires, for the lead and how far a shot lives
+   * @param seed the seed of its aim error
+   */
+  public DuelBot(
+      BotsDef.Behaviour values, BotsDef.Level level, ShipDef ship, WeaponDef weapon, long seed) {
+    this.values = values;
+    this.level = level;
+    this.muzzleSpeed = weapon.muzzleSpeed();
+    this.shotLife = weapon.life();
+    this.fullHull = ship.hull();
+    this.fullShield = ship.shield();
+    this.thinkEvery =
+        StrictMath.max(1, (int) StrictMath.round(level.reactionTime() / SimConstants.TICK_SECONDS));
+    this.random = new SplittableRandom(seed);
+  }
+
+  /**
+   * What it chose to do the last time it thought.
+   *
+   * @return the behaviour
+   */
+  public Doing doing() {
+    return doing;
+  }
+
+  /**
+   * Thinks again when its reaction time has passed, or when the world is not the one it last
+   * thought about, and otherwise keeps to its plan.
+   */
+  @Override
+  public PlayerInput decide(WorldView view, int slot) {
+    if (view.status(slot).destroyed()) {
+      // A new life starts with fresh thoughts.
+      lastThought = Long.MIN_VALUE;
+      pad = -1;
+      gaveUp = false;
+      holdX = Double.NaN;
+      orbiting = -1;
+      return PlayerInput.NONE;
+    }
+    long tick = view.tick();
+    if (tick < lastThought || tick >= lastThought + thinkEvery) {
+      lastThought = tick;
+      plan = think(view, slot);
+    }
+    if (mayFire(view, slot)) {
+      return new PlayerInput(plan.turn(), plan.thrust(), PlayerInput.BUTTON_FIRE, plan.aimAngle());
+    }
+    return plan;
+  }
+
+  /**
+   * Fires when the nose lies on the aim at the target, whatever the bot is doing, as long as the
+   * target is in play and not protected after coming back (FX_R12.10).
+   */
+  private boolean mayFire(WorldView view, int slot) {
+    if (target < 0 || Double.isNaN(attackAim)) {
+      return false;
+    }
+    ShipStatus other = view.status(target);
+    if (other.destroyed() || other.invulnerable() > 0) {
+      return false;
+    }
+    double off =
+        StrictMath.abs(
+            StrictMath.IEEEremainder(attackAim - view.ship(slot).heading(), 2 * StrictMath.PI));
+    return off < values.aimed();
+  }
+
+  private PlayerInput think(WorldView view, int slot) {
+    ShipState ship = view.ship(slot);
+    ShipStatus me = view.status(slot);
+    tank = StrictMath.max(tank, me.fuel());
+    // Drawn every time, so that what it draws does not hang on what it chose to do.
+    double error =
+        level.aimError() > 0 ? random.nextDouble(-level.aimError(), level.aimError()) : 0;
+    target = nearestEnemy(view, slot, ship);
+    double aim = Double.NaN;
+    attackAim = Double.NaN;
+    if (target >= 0) {
+      ShipState other = view.ship(target);
+      aim = aimAt(view, ship, other) + error;
+      double dx = other.x() - ship.x();
+      double dy = other.y() - ship.y();
+      if (StrictMath.sqrt(dx * dx + dy * dy) < values.firingRange() * level.eagerness()
+          && Walls.clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y())
+          && view.status(target).invulnerable() <= 0) {
+        attackAim = aim;
+      }
+    }
+    if (doing != Doing.PATROL) {
+      holdX = Double.NaN;
+      orbiting = -1;
+    }
+    double away = awayFromCrash(view, slot, ship);
+    if (!Double.isNaN(away)) {
+      doing = Doing.AVOID_CRASH;
+      return new PlayerInput(0f, 1f, 0, (float) away);
+    }
+    double dodge = dodge(view, slot, ship);
+    if (!Double.isNaN(dodge)) {
+      doing = Doing.AVOID_SHOT;
+      return new PlayerInput(0f, 1f, 0, (float) dodge);
+    }
+    PlayerInput service = service(view, ship, me);
+    if (service != null) {
+      doing = Doing.SERVICE;
+      return service;
+    }
+    if (target >= 0) {
+      doing = Doing.ATTACK;
+      return attack(view, ship, me, view.ship(target), aim);
+    }
+    doing = Doing.PATROL;
+    return patrol(view, ship, me);
+  }
+
+  // ---- 1. Keep out of a crash (FX_R12.03) ----
+
+  /**
+   * Where to point to get away from a crash ahead, or NaN when the coming path is safe. The path is
+   * the one the ship would follow with the engine off, as far ahead as its look-ahead, its reaction
+   * time and the time its engine needs to stop it from the speed it has. A body it would fall into,
+   * a wall or the edge it would come near, a ship it touches and a ship it will hit each push it
+   * away; it thrusts along the sum.
+   */
+  private double awayFromCrash(WorldView view, int slot, ShipState ship) {
+    double engine = view.status(slot).acceleration();
+    double stopping = engine > 0 ? ship.speed() / engine : 0;
+    double seconds = values.lookAhead() + level.reactionTime() + stopping;
+    int points = StrictMath.max(1, (int) StrictMath.ceil(seconds / values.pathStep()));
+    PredictedPath path =
+        view.predictPath(ship.x(), ship.y(), ship.velocityX(), ship.velocityY(), seconds, points);
+    double pushX = 0;
+    double pushY = 0;
+    if (!path.endsOn().isEmpty()) {
+      for (int b = 0; b < view.bodyCount(); b++) {
+        BodyState body = view.body(b);
+        if (body.id().equals(path.endsOn())) {
+          double[] unit = unit(ship.x() - body.x(), ship.y() - body.y());
+          pushX += unit[0];
+          pushY += unit[1];
+        }
+      }
+    }
+    PadDef landing = landingOn(view, ship);
+    String skip = landing == null ? "" : landing.id();
+    double reach = ship.radius() + values.margin();
+    List<WallDef> walls = view.walls();
+    for (Vec2 point : path.points()) {
+      if (landing != null && aboveColumn(landing, ship, point)) {
+        // Sinking onto the pad it wants: the pad, and what lies under it, is no danger.
+        continue;
+      }
+      double[] nearest = Walls.nearestPoint(walls, point.x(), point.y(), skip);
+      boolean inside = Walls.inside(walls, point.x(), point.y(), skip);
+      if (nearest != null && (inside || nearest[2] < reach)) {
+        // Push the path off the wall where it comes near: along the wall's outward normal there,
+        // which brakes a ship heading straight in and lifts one that skims along it.
+        double[] unit =
+            inside
+                ? unit(nearest[0] - point.x(), nearest[1] - point.y())
+                : unit(point.x() - nearest[0], point.y() - nearest[1]);
+        pushX += unit[0];
+        pushY += unit[1];
+        break;
+      }
+      if (point.x() < reach
+          || point.y() < reach
+          || point.x() > view.width() - reach
+          || point.y() > view.height() - reach) {
+        double[] unit = unit(view.width() / 2 - ship.x(), view.height() / 2 - ship.y());
+        pushX += unit[0];
+        pushY += unit[1];
+        break;
+      }
+    }
+    // Another ship: pull away from one it touches, for two ships resting against each other stop
+    // fighting (telemetry W4, B1), and get out of the way of one it will hit within the dodge time.
+    for (int i = 0; i < view.shipCount(); i++) {
+      if (i == slot || view.status(i).destroyed()) {
+        continue;
+      }
+      ShipState other = view.ship(i);
+      double dx = ship.x() - other.x();
+      double dy = ship.y() - other.y();
+      double reachBoth = ship.radius() + other.radius() + values.contactGap();
+      double apart = StrictMath.sqrt(dx * dx + dy * dy);
+      if (apart < reachBoth) {
+        double[] unit = apart > 0 ? unit(dx, dy) : new double[] {0, 1};
+        pushX += unit[0];
+        pushY += unit[1];
+        continue;
+      }
+      double wx = ship.velocityX() - other.velocityX();
+      double wy = ship.velocityY() - other.velocityY();
+      double speed2 = wx * wx + wy * wy;
+      double t = speed2 > 0 ? -(dx * wx + dy * wy) / speed2 : -1;
+      if (t > 0 && t < values.dodgeTime()) {
+        double cx = dx + wx * t;
+        double cy = dy + wy * t;
+        if (StrictMath.sqrt(cx * cx + cy * cy) < reachBoth) {
+          double[] unit = cx * cx + cy * cy > 0 ? unit(cx, cy) : unit(-wy, wx);
+          pushX += unit[0];
+          pushY += unit[1];
+        }
+      }
+    }
+    if (pushX == 0 && pushY == 0) {
+      return Double.NaN;
+    }
+    return StrictMath.atan2(pushY, pushX);
+  }
+
+  /**
+   * The pad the ship is sinking onto, or null: it is going to it, is above it, and sinks and drifts
+   * no faster than twice the descent speed.
+   */
+  private PadDef landingOn(WorldView view, ShipState ship) {
+    if (pad < 0) {
+      return null;
+    }
+    PadDef p = view.pads().get(pad);
+    double height = ship.y() - ship.radius() - p.y();
+    boolean over = StrictMath.abs(ship.x() - p.x()) <= p.width() / 2;
+    boolean slow =
+        ship.velocityY() > -2 * values.descentSpeed()
+            && StrictMath.abs(ship.velocityX()) < 2 * values.descentSpeed();
+    return over && height > -ship.radius() && slow ? p : null;
+  }
+
+  /** Tells whether a point of the path lies in the column above the pad, down to its top. */
+  private boolean aboveColumn(PadDef landing, ShipState ship, Vec2 point) {
+    return StrictMath.abs(point.x() - landing.x()) <= landing.width() / 2 + ship.radius()
+        && point.y() < ship.y() + ship.radius();
+  }
+
+  // ---- 2. Dodge fire ----
+
+  /**
+   * Where to point to get out of the way of the shot of another team that will come within reach
+   * soonest, or NaN when none will within the dodge time, or its shield is still strong enough to
+   * take it. It thrusts across the shot's line, to the side it already lies on, or, when it lies on
+   * the line, to the side its nose is nearer.
+   */
+  private double dodge(WorldView view, int slot, ShipState ship) {
+    ShipStatus me = view.status(slot);
+    if (me.shield() >= values.dodgeBelow() * fullShield) {
+      // The shield takes it: trade fire.
+      return Double.NaN;
+    }
+    int team = me.team();
+    double soonest = values.dodgeTime();
+    double acrossX = 0;
+    double acrossY = 0;
+    double side = 0;
+    for (int i = 0; i < view.shotCount(); i++) {
+      ShotState shot = view.shot(i);
+      if (shot.owner() >= 0
+          && shot.owner() < view.shipCount()
+          && view.status(shot.owner()).team() == team) {
+        continue;
+      }
+      double px = ship.x() - shot.x();
+      double py = ship.y() - shot.y();
+      double vx = shot.velocityX() - ship.velocityX();
+      double vy = shot.velocityY() - ship.velocityY();
+      double speed2 = vx * vx + vy * vy;
+      if (speed2 == 0) {
+        continue;
+      }
+      double t = (px * vx + py * vy) / speed2;
+      if (t <= 0 || t >= soonest) {
+        continue;
+      }
+      double cx = px - vx * t;
+      double cy = py - vy * t;
+      if (StrictMath.sqrt(cx * cx + cy * cy) > ship.radius() + shot.radius() + values.dodgeMargin()
+          || !Walls.clearLine(view.walls(), shot.x(), shot.y(), ship.x(), ship.y())) {
+        continue;
+      }
+      soonest = t;
+      double speed = StrictMath.sqrt(speed2);
+      acrossX = -vy / speed;
+      acrossY = vx / speed;
+      side = cx * acrossX + cy * acrossY;
+    }
+    if (acrossX == 0 && acrossY == 0) {
+      return Double.NaN;
+    }
+    double sense;
+    if (StrictMath.abs(side) > ship.radius() / 2) {
+      sense = StrictMath.signum(side);
+    } else {
+      double nose =
+          StrictMath.cos(ship.heading()) * acrossX + StrictMath.sin(ship.heading()) * acrossY;
+      sense = nose >= 0 ? 1 : -1;
+    }
+    // Never out of the way of a shot and into a wall: the other side, or stay.
+    if (!clearSide(view, ship, acrossX * sense, acrossY * sense)) {
+      sense = -sense;
+      if (!clearSide(view, ship, acrossX * sense, acrossY * sense)) {
+        return Double.NaN;
+      }
+    }
+    return StrictMath.atan2(acrossY * sense, acrossX * sense);
+  }
+
+  /**
+   * Tells whether the ship can thrust a little way to one side: no wall, and not the edge of the
+   * field, within twice the margin that way.
+   */
+  private boolean clearSide(WorldView view, ShipState ship, double dirX, double dirY) {
+    double reach = ship.radius() + values.margin();
+    double x = ship.x() + dirX * 2 * values.margin();
+    double y = ship.y() + dirY * 2 * values.margin();
+    double[] nearest = Walls.nearestPoint(view.walls(), x, y);
+    if (nearest != null && (nearest[2] < reach || Walls.inside(view.walls(), x, y))) {
+      return false;
+    }
+    return x > reach && y > reach && x < view.width() - reach && y < view.height() - reach;
+  }
+
+  // ---- 3. Refuel or repair ----
+
+  /**
+   * Low on fuel or hull, it goes to the nearest pad of its team that gives what it lacks, sinks
+   * onto it upright and sits there until it has enough. Null when it needs nothing, the level has
+   * no such pad, or it gave up a trip that did not reach the pad within the give-up time.
+   */
+  private PlayerInput service(WorldView view, ShipState ship, ShipStatus me) {
+    boolean fuelLow = me.fuel() < values.refuelBelow() * tank;
+    boolean hullLow = me.hull() < values.repairBelow() * fullHull;
+    if (pad < 0) {
+      if ((!fuelLow && !hullLow) || gaveUp) {
+        return null;
+      }
+      pad = nearestPad(view, ship, me.team(), fuelLow, hullLow);
+      if (pad < 0) {
+        return null;
+      }
+      setOut = view.tick();
+    }
+    PadDef p = view.pads().get(pad);
+    boolean wantsFuel =
+        p.services().contains(PadDef.FUEL) && me.fuel() < values.serviceUntil() * tank;
+    boolean wantsHull =
+        p.services().contains(PadDef.REPAIR) && me.hull() < values.serviceUntil() * fullHull;
+    if (!wantsFuel && !wantsHull) {
+      pad = -1;
+      return null;
+    }
+    double height = ship.y() - ship.radius() - p.y();
+    boolean over =
+        StrictMath.abs(ship.x() - p.x()) <= StrictMath.max(1, p.width() / 2 - ship.radius());
+    if (ship.landed() && over && height < ship.radius()) {
+      return PlayerInput.NONE;
+    }
+    if (!(over && height > -ship.radius())
+        && view.tick() - setOut > values.serviceGiveUp() * SimConstants.TICKS_PER_SECOND) {
+      // A pad it cannot reach, as one under a shield that pushes it away: better to fight on with
+      // what it has than to burn its tank trying.
+      pad = -1;
+      gaveUp = true;
+      return null;
+    }
+    Vec2 pull = view.gravityAt(ship.x(), ship.y());
+    if (over
+        && height > -ship.radius()
+        && StrictMath.abs(ship.velocityX()) < 2 * values.descentSpeed()) {
+      // Sink straight down onto it, upright, and coast the last bit with the engine off: a ship
+      // lands only when it touches down without thrust.
+      double sideways = clamp((p.x() - ship.x()) * values.placeGain(), values.descentSpeed());
+      double ax = (sideways - ship.velocityX()) * values.steerGain() - pull.x();
+      double ay = (-values.descentSpeed() - ship.velocityY()) * values.steerGain() - pull.y();
+      double up = StrictMath.PI / 2;
+      double aim = up + clamp(StrictMath.atan2(ay, ax) - up, values.landingTilt());
+      double last =
+          (values.descentSpeed() + StrictMath.abs(ship.velocityY())) * level.reactionTime()
+              + ship.radius() / 2;
+      if (ay <= 0 || height < last) {
+        return new PlayerInput(0f, 0f, 0, (float) aim);
+      }
+      return push(ship, me, ax, ay, aim);
+    }
+    double goalX = p.x();
+    double goalY = p.y() + ship.radius() + values.padApproach();
+    if (!Walls.clearLine(view.walls(), ship.x(), ship.y(), goalX, goalY)) {
+      // The pad lies behind a wall, as on a shelf seen from below: round it first.
+      double[] via = detourPoint(view, ship.x(), ship.y(), goalX, goalY);
+      if (via != null) {
+        return steer(ship, me, via[0], via[1], pull);
+      }
+    }
+    return steer(ship, me, goalX, goalY, pull);
+  }
+
+  /** The nearest pad of the team, or for every team, that gives what is lacking; -1 for none. */
+  private static int nearestPad(
+      WorldView view, ShipState ship, int team, boolean fuel, boolean hull) {
+    int best = -1;
+    double bestDistance = Double.MAX_VALUE;
+    List<PadDef> pads = view.pads();
+    for (int i = 0; i < pads.size(); i++) {
+      PadDef p = pads.get(i);
+      boolean gives =
+          (fuel && p.services().contains(PadDef.FUEL))
+              || (hull && p.services().contains(PadDef.REPAIR));
+      if (!gives || (p.team() >= 0 && p.team() != team)) {
+        continue;
+      }
+      double dx = p.x() - ship.x();
+      double dy = p.y() - ship.y();
+      double distance = dx * dx + dy * dy;
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  // ---- 4. Attack ----
+
+  /**
+   * Hunts the target: around a wall that hides it; over a landed one, from where its shots come
+   * down on it; and closer when it is beyond the share of the firing range the bot keeps to.
+   */
+  private PlayerInput attack(
+      WorldView view, ShipState ship, ShipStatus me, ShipState other, double aim) {
+    if (!Walls.clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y())) {
+      return detour(view, ship, other);
+    }
+    double dx = other.x() - ship.x();
+    double dy = other.y() - ship.y();
+    double distance = StrictMath.sqrt(dx * dx + dy * dy);
+    if (other.landed()) {
+      Vec2 pull = view.gravityAt(other.x(), other.y());
+      double g = StrictMath.sqrt(pull.x() * pull.x() + pull.y() * pull.y());
+      if (g > 0) {
+        // A shot at a landed target falls short unless it comes from above: climb to the
+        // standoff height over it, against the pull there, and from there let the nose come down.
+        double upX = -pull.x() / g;
+        double upY = -pull.y() / g;
+        double height = -dx * upX - dy * upY;
+        double aside = StrictMath.abs(-dx * upY + dy * upX);
+        double overX = other.x() + upX * values.standoff();
+        double overY = other.y() + upY * values.standoff();
+        if ((height < values.standoff() / 2 || aside > height)
+            && Walls.clearLine(view.walls(), ship.x(), ship.y(), overX, overY)) {
+          return steer(ship, me, overX, overY, view.gravityAt(ship.x(), ship.y()));
+        }
+        return new PlayerInput(0f, 0f, 0, (float) aim);
+      }
+      if (distance < values.standoff()) {
+        // Too close to turn the nose onto it in time: back away first.
+        return new PlayerInput(0f, 1f, 0, (float) StrictMath.atan2(-dy, -dx));
+      }
+    }
+    double closing =
+        distance > 0
+            ? ((ship.velocityX() - other.velocityX()) * dx
+                    + (ship.velocityY() - other.velocityY()) * dy)
+                / distance
+            : 0;
+    double range = values.firingRange() * level.eagerness();
+    float thrust =
+        distance > values.closeIn() * range && closing < values.approachSpeed() * level.eagerness()
+            ? 1f
+            : 0f;
+    return new PlayerInput(0f, thrust, 0, (float) aim);
+  }
+
+  /**
+   * The target is behind a wall: head for a point from which it can be seen, or a point on the way
+   * to one. When there is none, it hovers and lets the safety rules keep it alive.
+   */
+  private PlayerInput detour(WorldView view, ShipState ship, ShipState other) {
+    double[] goal = detourPoint(view, ship.x(), ship.y(), other.x(), other.y());
+    if (goal == null) {
+      return PlayerInput.NONE;
+    }
+    double toX = goal[0] - ship.x();
+    double toY = goal[1] - ship.y();
+    double distance = StrictMath.sqrt(toX * toX + toY * toY);
+    double closing =
+        distance > 0 ? (ship.velocityX() * toX + ship.velocityY() * toY) / distance : 0;
+    float thrust = closing < values.approachSpeed() ? 1f : 0f;
+    return new PlayerInput(0f, thrust, 0, (float) StrictMath.atan2(toY, toX));
+  }
+
+  /**
+   * A point to head for when a wall stands between two places: one that sees both, or, when there
+   * is none, one in sight from which such a point can be seen. Null when none will do.
+   */
+  private double[] detourPoint(WorldView view, double fromX, double fromY, double toX, double toY) {
+    List<double[]> points = waypoints(view, fromX, fromY, toX, toY);
+    List<WallDef> walls = view.walls();
+    for (double[] point : points) {
+      if (Walls.clearLine(walls, fromX, fromY, point[0], point[1])
+          && Walls.clearLine(walls, point[0], point[1], toX, toY)) {
+        return point;
+      }
+    }
+    for (double[] first : points) {
+      if (!Walls.clearLine(walls, fromX, fromY, first[0], first[1])) {
+        continue;
+      }
+      for (double[] second : points) {
+        if (Walls.clearLine(walls, first[0], first[1], second[0], second[1])
+            && Walls.clearLine(walls, second[0], second[1], toX, toY)) {
+          return first;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** The points a detour may go through, in the order they are tried, inside the field and free. */
+  private List<double[]> waypoints(
+      WorldView view, double fromX, double fromY, double toX, double toY) {
+    List<double[]> points = new ArrayList<>();
+    double dx = toX - fromX;
+    double dy = toY - fromY;
+    double length = StrictMath.sqrt(dx * dx + dy * dy);
+    if (length > 0) {
+      // Across the line, upward first, so that a bot in a cave climbs over what is in the way.
+      double px = -dy / length;
+      double py = dx / length;
+      if (py < 0) {
+        px = -px;
+        py = -py;
+      }
+      double mx = (fromX + toX) / 2;
+      double my = (fromY + toY) / 2;
+      for (double offset : values.detourOffsets()) {
+        add(view, points, mx + px * offset, my + py * offset);
+        add(view, points, mx - px * offset, my - py * offset);
+      }
+    }
+    for (double offset : values.detourSteps()) {
+      for (double[] from : new double[][] {{fromX, fromY}, {toX, toY}}) {
+        add(view, points, from[0], from[1] + offset);
+        add(view, points, from[0] + offset, from[1]);
+        add(view, points, from[0], from[1] - offset);
+        add(view, points, from[0] - offset, from[1]);
+      }
+    }
+    return points;
+  }
+
+  private void add(WorldView view, List<double[]> points, double x, double y) {
+    double margin = values.margin();
+    if (x > margin
+        && y > margin
+        && x < view.width() - margin
+        && y < view.height() - margin
+        && !Walls.inside(view.walls(), x, y)) {
+      points.add(new double[] {x, y});
+    }
+  }
+
+  /** The nearest ship of another team that is in play, or -1. */
+  private static int nearestEnemy(WorldView view, int slot, ShipState ship) {
+    int team = view.status(slot).team();
+    int best = -1;
+    double bestDistance = Double.MAX_VALUE;
+    for (int i = 0; i < view.shipCount(); i++) {
+      ShipStatus status = view.status(i);
+      if (i == slot || status.destroyed() || status.team() == team) {
+        continue;
+      }
+      ShipState other = view.ship(i);
+      double dx = other.x() - ship.x();
+      double dy = other.y() - ship.y();
+      double distance = dx * dx + dy * dy;
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  // ---- The aim ----
+
+  /**
+   * The heading that makes a shot meet the target, as the level aims (FX_R12.04). The shot leaves
+   * the ship's centre with the ship's velocity plus the muzzle speed, so the lead is worked out in
+   * the bot's own frame. A straight aim leaves gravity out. A local aim adds the difference between
+   * the pull on the target, none when it has landed, and the pull on the shot halfway, as if each
+   * were the same all the way. An aim by the path starts there and corrects itself twice against
+   * the shot's and the target's predicted paths.
+   */
+  private double aimAt(WorldView view, ShipState ship, ShipState other) {
+    double rx = other.x() - ship.x();
+    double ry = other.y() - ship.y();
+    double vx = other.velocityX() - ship.velocityX();
+    double vy = other.velocityY() - ship.velocityY();
+    double t = flightTime(rx, ry, vx, vy);
+    if (t <= 0) {
+      return StrictMath.atan2(ry, rx);
+    }
+    double ax = rx + vx * t;
+    double ay = ry + vy * t;
+    if (BotsDef.AIM_STRAIGHT.equals(level.aim())) {
+      return StrictMath.atan2(ay, ax);
+    }
+    Vec2 onTarget = other.landed() ? new Vec2(0, 0) : view.gravityAt(other.x(), other.y());
+    Vec2 onShot = view.gravityAt((ship.x() + other.x()) / 2, (ship.y() + other.y()) / 2);
+    ax += 0.5 * (onTarget.x() - onShot.x()) * t * t;
+    ay += 0.5 * (onTarget.y() - onShot.y()) * t * t;
+    double aim = StrictMath.atan2(ay, ax);
+    if (BotsDef.AIM_LOCAL.equals(level.aim())) {
+      return aim;
+    }
+    return byPath(view, ship, other, aim, t);
+  }
+
+  /** The time a shot at the muzzle speed takes to meet a target moving straight; -1 for never. */
+  private double flightTime(double rx, double ry, double vx, double vy) {
+    double a = vx * vx + vy * vy - muzzleSpeed * muzzleSpeed;
+    double b = 2 * (rx * vx + ry * vy);
+    double c = rx * rx + ry * ry;
+    if (StrictMath.abs(a) < 1e-9) {
+      return b < 0 ? -c / b : -1;
+    }
+    double discriminant = b * b - 4 * a * c;
+    if (discriminant < 0) {
+      return -1;
+    }
+    double root = StrictMath.sqrt(discriminant);
+    double t1 = (-b - root) / (2 * a);
+    double t2 = (-b + root) / (2 * a);
+    return StrictMath.min(t1, t2) > 0 ? StrictMath.min(t1, t2) : StrictMath.max(t1, t2);
+  }
+
+  /** How many steps apart the points of a path the aim is checked against lie. */
+  private static final int AIM_STEPS = 2;
+
+  /** How many times the aim by the path corrects itself. */
+  private static final int AIM_ROUNDS = 2;
+
+  /**
+   * How far the paths are followed: half as long again as a straight shot would fly, and a quarter
+   * of a second more, so that a shot bent by gravity still meets the target within them.
+   */
+  private static final double HORIZON_FACTOR = 1.5;
+
+  private static final double HORIZON_EXTRA = 0.25;
+
+  /**
+   * Corrects an aim against the predicted paths (FX_R04.21): where the shot passes nearest the
+   * target, the aim turns by the angle, seen from the bot, between the two.
+   */
+  private double byPath(WorldView view, ShipState ship, ShipState other, double aim, double t) {
+    double horizon = StrictMath.min(shotLife, HORIZON_FACTOR * t + HORIZON_EXTRA);
+    int points =
+        StrictMath.max(2, (int) StrictMath.ceil(horizon / (AIM_STEPS * SimConstants.TICK_SECONDS)));
+    List<Vec2> targetPath;
+    if (other.landed()) {
+      targetPath = new ArrayList<>();
+      double step = horizon / points;
+      for (int k = 1; k <= points; k++) {
+        targetPath.add(
+            new Vec2(
+                other.x() + other.velocityX() * step * k,
+                other.y() + other.velocityY() * step * k));
+      }
+    } else {
+      targetPath =
+          view.predictPath(
+                  other.x(), other.y(), other.velocityX(), other.velocityY(), horizon, points)
+              .points();
+    }
+    for (int round = 0; round < AIM_ROUNDS; round++) {
+      List<Vec2> shotPath =
+          view.predictPath(
+                  ship.x(),
+                  ship.y(),
+                  ship.velocityX() + muzzleSpeed * StrictMath.cos(aim),
+                  ship.velocityY() + muzzleSpeed * StrictMath.sin(aim),
+                  horizon,
+                  points)
+              .points();
+      int n = StrictMath.min(shotPath.size(), targetPath.size());
+      if (n < 2) {
+        return aim;
+      }
+      double best = Double.MAX_VALUE;
+      double[] shotAt = null;
+      double[] targetAt = null;
+      for (int k = 0; k + 1 < n; k++) {
+        Vec2 s0 = shotPath.get(k);
+        Vec2 s1 = shotPath.get(k + 1);
+        Vec2 t0 = targetPath.get(k);
+        Vec2 t1 = targetPath.get(k + 1);
+        double d0x = t0.x() - s0.x();
+        double d0y = t0.y() - s0.y();
+        double ddx = (t1.x() - s1.x()) - d0x;
+        double ddy = (t1.y() - s1.y()) - d0y;
+        double dd = ddx * ddx + ddy * ddy;
+        double u = dd > 0 ? clampShare(-(d0x * ddx + d0y * ddy) / dd) : 0;
+        double mx = d0x + ddx * u;
+        double my = d0y + ddy * u;
+        double miss = mx * mx + my * my;
+        if (miss < best) {
+          best = miss;
+          shotAt = new double[] {s0.x() + (s1.x() - s0.x()) * u, s0.y() + (s1.y() - s0.y()) * u};
+          targetAt = new double[] {t0.x() + (t1.x() - t0.x()) * u, t0.y() + (t1.y() - t0.y()) * u};
+        }
+      }
+      double turn =
+          StrictMath.atan2(targetAt[1] - ship.y(), targetAt[0] - ship.x())
+              - StrictMath.atan2(shotAt[1] - ship.y(), shotAt[0] - ship.x());
+      aim += StrictMath.IEEEremainder(turn, 2 * StrictMath.PI);
+    }
+    return aim;
+  }
+
+  // ---- 5. Patrol (FX_R12.03) ----
+
+  /**
+   * With no one to fight: near a body that pulls harder than the orbit pull, it holds an orbit
+   * round it at the height it found itself, in the sense it was already going; elsewhere it hovers
+   * where it was when it began.
+   */
+  private PlayerInput patrol(WorldView view, ShipState ship, ShipStatus me) {
+    Vec2 pull = view.gravityAt(ship.x(), ship.y());
+    int strongest = -1;
+    double strongestPull = values.orbitPull();
+    for (int b = 0; b < view.bodyCount(); b++) {
+      double p = view.pullFrom(b, ship.x(), ship.y());
+      if (p > strongestPull) {
+        strongestPull = p;
+        strongest = b;
+      }
+    }
+    if (strongest < 0) {
+      orbiting = -1;
+      if (Double.isNaN(holdX)) {
+        holdX = ship.x();
+        holdY = ship.y();
+      }
+      return steer(ship, me, holdX, holdY, pull);
+    }
+    holdX = Double.NaN;
+    BodyState body = view.body(strongest);
+    double rx = ship.x() - body.x();
+    double ry = ship.y() - body.y();
+    double r = StrictMath.sqrt(rx * rx + ry * ry);
+    double ux = rx / r;
+    double uy = ry / r;
+    double relVx = ship.velocityX() - body.velocityX();
+    double relVy = ship.velocityY() - body.velocityY();
+    if (orbiting != strongest) {
+      orbiting = strongest;
+      orbitRadius = StrictMath.max(r, body.radius() + ship.radius() + 2 * values.margin());
+      double turning = rx * relVy - ry * relVx;
+      orbitSense = turning < 0 ? -1 : 1;
+    }
+    double inward = -(pull.x() * ux + pull.y() * uy);
+    double circular = StrictMath.sqrt(StrictMath.max(0, inward * r));
+    double outward = (orbitRadius - r) * values.placeGain();
+    double wantX = body.velocityX() - uy * orbitSense * circular + ux * outward;
+    double wantY = body.velocityY() + ux * orbitSense * circular + uy * outward;
+    double ax = (wantX - ship.velocityX()) * values.steerGain() - pull.x();
+    double ay = (wantY - ship.velocityY()) * values.steerGain() - pull.y();
+    return push(ship, me, ax, ay, StrictMath.atan2(ay, ax));
+  }
+
+  /** Flies toward a place, at most at the cruise speed, and stops there, making up for gravity. */
+  private PlayerInput steer(ShipState ship, ShipStatus me, double goalX, double goalY, Vec2 pull) {
+    double dx = goalX - ship.x();
+    double dy = goalY - ship.y();
+    double distance = StrictMath.sqrt(dx * dx + dy * dy);
+    double speed = StrictMath.min(values.cruiseSpeed(), distance * values.placeGain());
+    double wantX = distance > 0 ? dx / distance * speed : 0;
+    double wantY = distance > 0 ? dy / distance * speed : 0;
+    double ax = (wantX - ship.velocityX()) * values.steerGain() - pull.x();
+    double ay = (wantY - ship.velocityY()) * values.steerGain() - pull.y();
+    return push(ship, me, ax, ay, StrictMath.atan2(ay, ax));
+  }
+
+  /**
+   * Points the nose where it wants to push, and gives as much gas as that needs once it is there.
+   */
+  private PlayerInput push(ShipState ship, ShipStatus me, double ax, double ay, double aim) {
+    double wanted = StrictMath.sqrt(ax * ax + ay * ay);
+    double off = StrictMath.abs(StrictMath.IEEEremainder(aim - ship.heading(), 2 * StrictMath.PI));
+    float thrust =
+        off < values.aligned() && me.acceleration() > 0
+            ? (float) StrictMath.min(1, wanted / me.acceleration())
+            : 0f;
+    return new PlayerInput(0f, thrust, 0, (float) aim);
+  }
+
+  private static double[] unit(double x, double y) {
+    double length = StrictMath.sqrt(x * x + y * y);
+    return length > 0 ? new double[] {x / length, y / length} : new double[] {0, 0};
+  }
+
+  private static double clamp(double value, double most) {
+    return StrictMath.max(-most, StrictMath.min(most, value));
+  }
+
+  private static double clampShare(double value) {
+    return StrictMath.max(0, StrictMath.min(1, value));
+  }
+}

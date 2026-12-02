@@ -252,10 +252,11 @@ class TextWalkTest {
     menus.press("Right");
     seen.menu(menus.menu());
     menus.selectNth(seen.mark("player.name").replace("⟧", "⟧ 2"), 1);
-    menus.press("Right");
-    seen.menu(menus.menu());
-    menus.press("Right");
-    seen.menu(menus.menu());
+    // A bot of each level, then no one.
+    for (int choice = 0; choice < 4; choice++) {
+      menus.press("Right");
+      seen.menu(menus.menu());
+    }
     menus.select(seen.mark("setup.mode"));
     menus.press("Right");
     seen.menu(menus.menu());
@@ -264,7 +265,9 @@ class TextWalkTest {
     seen.menu(menus.menu());
     menus.press("Left");
     menus.selectNth(seen.mark("player.name").replace("⟧", "⟧ 1"), 1);
+    // In a race a bot's seat is the one racing bot.
     menus.press("Right");
+    seen.menu(menus.menu());
     menus.press("Right");
     seen.menu(menus.menu());
 

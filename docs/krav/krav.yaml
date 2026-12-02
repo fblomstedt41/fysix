@@ -1703,19 +1703,19 @@ krav:
     prio: Ska
     vag: W6
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R12.03
     text: "Datorstyrda skepp ska använda banprognosen (FX_R04.21) för att inte falla in i kroppar eller flyga in i väggar, och ska kunna sväva och hålla en bana."
     prio: Ska
     vag: W6
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R12.04
     text: "Minst tre svårighetsgrader ska finnas, som skiljer i reaktionstid, siktfel, anfallslust och om sikten tar hänsyn till gravitationen."
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R12.05
     text: "På högsta svårighetsgrad ska datorstyrda skepp kunna använda slungor och krökta skott."
     prio: Kan
