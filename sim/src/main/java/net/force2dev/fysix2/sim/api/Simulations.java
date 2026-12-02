@@ -15,7 +15,10 @@ public final class Simulations {
   /**
    * Lists what makes a level unplayable under the given tuning: a start point inside a wall or a
    * body, in the path of a moving body, outside the field, or where gravity is stronger than the
-   * ship's engine; a loose object that starts inside a wall or a body (FX_R07.09).
+   * ship's engine; a loose object, container, mine or turret that starts inside a wall or a body,
+   * or a pickup whose middle does; a turret or an anchored mine in the path of a moving body; a
+   * mine whose trigger is shorter than a ship's reach to touch it; and more loose objects,
+   * containers, mines and turrets than level A holds with the ships (FX_R07.09).
    *
    * @param level the level
    * @param tuning the tuning values the level is to be played with
@@ -28,9 +31,9 @@ public final class Simulations {
 
   /**
    * Lists what makes a match unplayable: what {@link #check(LevelDef, TuningSet, int)} finds for
-   * any of its ship classes, and a ship class that carries a weapon the match does not have. Every
-   * start point must fit the largest ship and let the weakest engine lift off, since a ship may
-   * come back at any of them.
+   * any of its ship classes, and a ship class or a turret that carries a weapon the match does not
+   * have. Every start point must fit the largest ship and let the weakest engine lift off, since a
+   * ship may come back at any of them.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played

@@ -3,9 +3,12 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
@@ -27,6 +30,7 @@ import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.TurretState;
 import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WaveState;
 import net.force2dev.fysix2.sim.api.WorldView;
@@ -63,6 +67,9 @@ public final class World implements Simulation {
   private final Abilities abilities;
   private final Waves waves;
   private final Jets jets;
+  private final Mines mines;
+  private final Turrets turrets;
+  private final Pickups pickups;
   private final double[] push = new double[2];
 
   private final double[] gravity = new double[2];
@@ -80,6 +87,9 @@ public final class World implements Simulation {
   private final Race race;
 
   private final Zones zones;
+
+  /** Whether the level has a star, whose heat is looked for each step. */
+  private final boolean stars;
 
   private final WorldView view = new View();
   private final List<SimEvent> happened = new ArrayList<>();
@@ -140,6 +150,15 @@ public final class World implements Simulation {
     this.mover = new Mover(walls, bodies, tuning);
     this.ships = new Ships(level.spawns(), players, pilots, weapons);
     this.free = new FreeBodies(level.freeBodies(), players);
+    for (ContainerDef container : level.containers()) {
+      free.addContainer(container);
+    }
+    for (MineDef mine : level.mines()) {
+      free.addMine(mine, tuning);
+    }
+    for (int t = 0; t < level.turrets().size(); t++) {
+      free.addTurret(level.turrets().get(t), t, tuning);
+    }
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, free);
@@ -148,10 +167,15 @@ public final class World implements Simulation {
     this.waves = new Waves(ships, free, shots, combat, tuning);
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     combat.forbidFireIn(zones);
+    this.turrets =
+        new Turrets(level.turrets(), weapons, ships, free, shots, walls, bodies, rules, tuning);
+    combat.aimWith(turrets);
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
+    this.mines = new Mines(ships, free, combat);
+    this.pickups = new Pickups(level.pickups(), ships, tuning);
     this.duel = new Duel(ships, rules);
     this.race =
         new Race(
@@ -171,6 +195,11 @@ public final class World implements Simulation {
       ships.fillTanks(tuning.fuelScarceShare);
     }
     this.keep = StrictMath.exp(-level.drag() * DT);
+    boolean anyStar = false;
+    for (BodyDef body : level.bodies()) {
+      anyStar |= body.star() != null;
+    }
+    this.stars = anyStar;
     bodies.update(0);
   }
 
@@ -265,6 +294,16 @@ public final class World implements Simulation {
       abilities.afterStep(i);
     }
     collisions.resolve(now, happened);
+    for (int i = 0; i < ships.count; i++) {
+      ships.wearOff(i);
+    }
+    pickups.step(now, happened);
+    for (int i = 0; i < ships.count; i++) {
+      if (!ships.destroyed[i]) {
+        final int slot = i;
+        ships.resize(i, r -> fits(ships.x[slot], ships.y[slot], r));
+      }
+    }
     race.step(now, happened);
     for (int i = 0; i < ships.count; i++) {
       // Dry counts only while landed: a racer gliding or falling on an empty tank flies on, to
@@ -275,6 +314,7 @@ public final class World implements Simulation {
     }
     servePads();
     hurtInZones(now);
+    hurtByStars(now);
     jets.push();
     dragAndSoftEdge();
     looseCollisions.rememberStart();
@@ -282,8 +322,10 @@ public final class World implements Simulation {
       moveFreeBody(i, now);
     }
     looseCollisions.resolve(now, happened);
+    mines.step(now, happened);
     combat.moveShots(now, happened);
     combat.fire(input.players(), now, happened);
+    turrets.step(now, happened);
     combat.recharge();
     waves.step(now, happened);
     if (LevelDef.EDGE_WRAP.equals(level.edge())) {
@@ -296,6 +338,22 @@ public final class World implements Simulation {
     } else {
       duel.check(now, tick, happened);
     }
+  }
+
+  /** Tells whether a circle fits at a place: in no wall, and touching no wall or body. */
+  private boolean fits(double x, double y, double radius) {
+    if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
+      return false;
+    }
+    for (int b = 0; b < bodies.count; b++) {
+      double dx = x - bodies.x[b];
+      double dy = y - bodies.y[b];
+      double reach = bodies.defs[b].radius() + radius;
+      if (dx * dx + dy * dy < reach * reach) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** A ship inside a damaging zone is hurt a little each step (FX_R07.03.09). */
@@ -311,6 +369,23 @@ public final class World implements Simulation {
       if (damage > 0) {
         combat.hurt(
             i, -1, SimEvent.DamageCause.ZONE, damage * DT, ships.x[i], ships.y[i], now, happened);
+      }
+    }
+  }
+
+  /** A ship near a star is hurt by its heat a little each step (FX_R07.03.02). */
+  private void hurtByStars(long now) {
+    if (!stars) {
+      return;
+    }
+    for (int i = 0; i < ships.count; i++) {
+      if (ships.destroyed[i]) {
+        continue;
+      }
+      double heat = bodies.heatAt(ships.x[i], ships.y[i]);
+      if (heat > 0) {
+        combat.hurt(
+            i, -1, SimEvent.DamageCause.STAR, heat * DT, ships.x[i], ships.y[i], now, happened);
       }
     }
   }
@@ -423,6 +498,9 @@ public final class World implements Simulation {
       }
     }
     for (int f = 0; f < free.count; f++) {
+      if (free.anchored[f]) {
+        continue;
+      }
       free.vx[f] = free.vx[f] * keep + (soft ? back(free.x[f], level.width()) : 0);
       free.vy[f] = free.vy[f] * keep + (soft ? back(free.y[f], level.height()) : 0);
       if (zones.any()) {
@@ -511,9 +589,14 @@ public final class World implements Simulation {
     if (rules.deadlyWalls && touchedDeadlyWall()) {
       combat.destroy(i, -1, SimEvent.DamageCause.WALL, now, happened);
     }
-    // Nothing lands on a deadly wall, not even a ship protected after coming back: it would sit
-    // there for good (docs/adr/0035).
-    if (!ships.destroyed[i] && !(rules.deadlyWalls && touchedDeadlyWall())) {
+    boolean touchedStar = mover.touchedBody != Mover.NONE && bodies.star(mover.touchedBody);
+    if (touchedStar) {
+      // A star's surface destroys what touches it (FX_R07.03.02).
+      combat.destroy(i, -1, SimEvent.DamageCause.STAR, now, happened);
+    }
+    // Nothing lands on a deadly wall or a star, not even a ship protected after coming back: it
+    // would sit there for good (docs/adr/0035).
+    if (!ships.destroyed[i] && !(rules.deadlyWalls && touchedDeadlyWall()) && !touchedStar) {
       landing.landIfTouchingDownSoftly(i, mover, now, happened);
     }
     if (mover.crushedBy != Mover.NONE && !ships.crushed[i]) {
@@ -525,6 +608,10 @@ public final class World implements Simulation {
   }
 
   private void moveFreeBody(int i, long now) {
+    if (free.anchored[i]) {
+      // An anchored mine stays where it is laid (FX_R06.04.06).
+      return;
+    }
     pull.at(free.x[i], free.y[i], gravity);
     double ax = gravity[0] * tuning.gravityFreeBodyFactor;
     double ay = gravity[1] * tuning.gravityFreeBodyFactor;
@@ -598,7 +685,8 @@ public final class World implements Simulation {
       hash = ships.hash(hash, i);
       hash = passages.hash(hash, i, bodies.count);
     }
-    hash = race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash)))));
+    hash =
+        pickups.hash(turrets.hash(race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash)))))));
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -649,7 +737,10 @@ public final class World implements Simulation {
           ships.ability[slot],
           rounds(slot),
           ships.classes[slot] == null ? 0 : ships.mass(slot, tuning),
-          ships.classes[slot] == null ? 0 : ships.acceleration(slot, tuning));
+          ships.classes[slot] == null ? 0 : ships.acceleration(slot, tuning),
+          ships.massFactor[slot],
+          ships.sizeFactor[slot],
+          ships.changeLeft[slot] * DT);
     }
 
     @Override
@@ -700,7 +791,9 @@ public final class World implements Simulation {
           bodies.vy[index],
           def.radius(),
           def.surfaceGravity(),
-          def.range());
+          def.range(),
+          def.star() == null ? 0 : def.star().heat(),
+          def.star() == null ? 0 : def.star().reach());
     }
 
     @Override
@@ -711,6 +804,24 @@ public final class World implements Simulation {
     @Override
     public FreeBodyState freeBody(int index) {
       return free.state(index);
+    }
+
+    @Override
+    public List<PickupDef> pickups() {
+      return World.this.pickups.left();
+    }
+
+    @Override
+    public int turretCount() {
+      return turrets.count();
+    }
+
+    @Override
+    public TurretState turret(int index) {
+      if (index < 0 || index >= turrets.count()) {
+        throw new IndexOutOfBoundsException("no turret " + index + " of " + turrets.count());
+      }
+      return turrets.state(index);
     }
 
     @Override

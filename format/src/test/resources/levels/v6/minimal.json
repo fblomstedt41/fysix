@@ -1,0 +1,40 @@
+{
+  "formatVersion" : 6,
+  "name" : "Minimal",
+  "width" : 1000.0,
+  "height" : 800.0,
+  "walls" : [
+    { "id" : "golv", "points" : [ { "x" : 0, "y" : 0 }, { "x" : 1000, "y" : 0 }, { "x" : 1000, "y" : 20 }, { "x" : 0, "y" : 20 } ], "material" : { "bounce" : 1.5, "friction" : 0, "damage" : 3 } }
+  ],
+  "bodies" : [
+    { "id" : "planet", "x" : 500, "y" : 400, "radius" : 50, "surfaceGravity" : 80, "falloff" : 2, "range" : 300, "orbit" : null, "slingBonus" : 0.15,
+      "star" : { "heat" : 10, "reach" : 120 } },
+    { "id" : "måne", "x" : 0, "y" : 0, "radius" : 10, "surfaceGravity" : 40, "falloff" : 2, "range" : 80,
+      "orbit" : { "around" : "planet", "centerX" : 0, "centerY" : 0, "radius" : 200, "periodSeconds" : 30, "phaseDegrees" : 0 }, "slingBonus" : 0, "star" : null }
+  ],
+  "freeBodies" : [
+    { "id" : "sten", "x" : 500, "y" : 500, "velocityX" : 60, "velocityY" : 0, "radius" : 4, "mass" : 50, "hull" : 0, "shape" : [] }
+  ],
+  "spawns" : [
+    { "x" : 100, "y" : 400, "headingDegrees" : 0 }
+  ],
+  "uniformGravity" : { "x" : 0, "y" : -40 },
+  "deadlyWalls" : true,
+  "description" : "En liten bana",
+  "builder" : "Provet",
+  "edge" : "soft",
+  "drag" : 0.05,
+  "fuel" : "scarce",
+  "modes" : [ "duel", "race" ],
+  "gravityRole" : "sling",
+  "minView" : 200,
+  "maxView" : 3000,
+  "gravityPoints" : [ { "id" : "virvel", "x" : 800, "y" : 600, "coreRadius" : 20, "strength" : -60, "range" : 200 } ],
+  "pads" : [ ],
+  "zones" : [ ],
+  "gates" : [ { "id" : "port", "number" : 1, "x" : 500, "y" : 700, "directionDegrees" : 0, "width" : 100 } ],
+  "turrets" : [ { "id" : "torn", "x" : 300, "y" : 40, "team" : -1, "weapon" : "cannon", "directionDegrees" : 90, "fieldOfViewDegrees" : 120, "turnRate" : 90, "hull" : 40 } ],
+  "pickups" : [ { "id" : "tank", "x" : 700, "y" : 200, "fuel" : 30, "energy" : 0, "weapon" : "bomb", "rounds" : 2, "mass" : 1, "size" : 1.5 } ],
+  "containers" : [ { "id" : "fat", "x" : 200, "y" : 600, "radius" : 8, "mass" : 20, "hull" : 10, "strength" : 1500 } ],
+  "mines" : [ { "id" : "mina", "x" : 900, "y" : 300, "anchored" : true, "team" : -1, "trigger" : 40, "strength" : 800 } ]
+}

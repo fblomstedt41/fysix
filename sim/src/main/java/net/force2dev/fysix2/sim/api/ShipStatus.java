@@ -22,6 +22,10 @@ import java.util.List;
  * @param rounds the rounds of ammunition left, one number per weapon mount (FX_R03.06)
  * @param mass the ship's total mass: hull, equipment, ammunition and fuel (FX_R03.02, FX_R03.05)
  * @param acceleration the engine's force over that mass, in e/s² (FX_R03.05)
+ * @param massChange what a pickup has multiplied the ship's mass by for a while; 1 for none
+ *     (FX_R03.10)
+ * @param sizeChange what a pickup has multiplied the ship's size by for a while; 1 for none
+ * @param changeLeft seconds until the ship's mass and size are as they were; 0 when unchanged
  */
 public record ShipStatus(
     double hull,
@@ -38,7 +42,10 @@ public record ShipStatus(
     Ability ability,
     List<Integer> rounds,
     double mass,
-    double acceleration) {
+    double acceleration,
+    double massChange,
+    double sizeChange,
+    double changeLeft) {
 
   /** Copies the list. */
   public ShipStatus {

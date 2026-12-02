@@ -13,8 +13,12 @@ import net.force2dev.fysix2.format.api.Point;
  * @param velocityY velocity upward, in e/s
  * @param radius radius of the collision circle
  * @param mass mass in mass units
- * @param hull what is left of an asteroid's hull; 0 for an object that cannot be destroyed
+ * @param hull what is left of the object's hull; 0 for an object that cannot be destroyed
  * @param shape its outline around its centre; empty for a round object
+ * @param kind what the object is
+ * @param anchored true when it stays where it is: nothing moves it
+ * @param team a mine's team, whose ships it lets pass, or a turret's; -1 for none
+ * @param trigger how near a ship must come to set off a mine, in e; 0 for any other object
  */
 public record FreeBodyState(
     String id,
@@ -25,7 +29,23 @@ public record FreeBodyState(
     double radius,
     double mass,
     double hull,
-    List<Point> shape) {
+    List<Point> shape,
+    Kind kind,
+    boolean anchored,
+    int team,
+    double trigger) {
+
+  /** What a loose object is. */
+  public enum Kind {
+    /** A stone or an asteroid. */
+    LOOSE,
+    /** An explosive container, which blows up when it is set off (FX_R07.03.14). */
+    CONTAINER,
+    /** A mine, which goes off when a ship comes near or it is set off (FX_R06.04.06). */
+    MINE,
+    /** A cannon turret's body, which shots hit; its barrel is {@link WorldView#turret(int)}. */
+    TURRET
+  }
 
   /** Copies the outline. */
   public FreeBodyState {

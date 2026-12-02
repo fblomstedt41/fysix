@@ -1,11 +1,19 @@
 package net.force2dev.fysix2.sim.internal;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.MineDef;
+import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.SimConstants;
 
-/** The loose objects: those the level starts with and those made while the game runs. */
+/**
+ * The loose objects: those the level starts with and those made while the game runs. Besides stones
+ * and asteroids they are the level's explosive containers and mines (FX_R07.03.14, FX_R06.04.06)
+ * and its cannon turrets (FX_R07.03.07), which collide, are hit and are pushed as loose objects
+ * are. An anchored object stays where it is: nothing moves it, and it gives way to nothing.
+ */
 final class FreeBodies {
 
   /** The simulation names the objects it makes itself with this prefix and a running number. */
@@ -25,6 +33,24 @@ final class FreeBodies {
 
   /** One bit for each shockwave that has pushed the object. */
   final long[] waved = new long[SimConstants.MAX_FREE_BODIES];
+
+  /** What each object is. */
+  final FreeBodyState.Kind[] kind = new FreeBodyState.Kind[SimConstants.MAX_FREE_BODIES];
+
+  /** Whether each object stays where it is. */
+  final boolean[] anchored = new boolean[SimConstants.MAX_FREE_BODIES];
+
+  /** The impulse of a container's or a mine's blast; 0 for an object that does not explode. */
+  final double[] strength = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** A mine's team, whose ships it lets pass, or a turret's; -1 for none. */
+  final int[] team = new int[SimConstants.MAX_FREE_BODIES];
+
+  /** How near a ship must come to set off a mine; 0 for any other object. */
+  final double[] trigger = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** A turret's index among the level's turrets; -1 for any other object. */
+  final int[] turret = new int[SimConstants.MAX_FREE_BODIES];
 
   int count;
 
@@ -60,12 +86,76 @@ final class FreeBodies {
     crushed[count] = false;
     hull[count] = def.hull();
     waved[count] = 0;
+    kind[count] = FreeBodyState.Kind.LOOSE;
+    anchored[count] = false;
+    strength[count] = 0;
+    team[count] = -1;
+    trigger[count] = 0;
+    turret[count] = -1;
     count++;
+  }
+
+  /** Puts a level's explosive container into the world, at rest (FX_R07.03.14). */
+  void addContainer(ContainerDef def) {
+    add(
+        new FreeBodyDef(
+            def.id(), def.x(), def.y(), 0, 0, def.radius(), def.mass(), def.hull(), List.of()));
+    kind[count - 1] = FreeBodyState.Kind.CONTAINER;
+    strength[count - 1] = def.strength();
+  }
+
+  /** Puts a level's mine into the world, at rest, of the size the tuning values give mines. */
+  void addMine(MineDef def, Tuning tuning) {
+    add(
+        new FreeBodyDef(
+            def.id(),
+            def.x(),
+            def.y(),
+            0,
+            0,
+            tuning.mineRadius,
+            tuning.mineMass,
+            tuning.mineHull,
+            List.of()));
+    kind[count - 1] = FreeBodyState.Kind.MINE;
+    anchored[count - 1] = def.anchored();
+    strength[count - 1] = def.strength();
+    team[count - 1] = def.team();
+    trigger[count - 1] = def.trigger();
+  }
+
+  /**
+   * Puts a level's turret into the world: anchored, of the size and mass the tuning values give
+   * turrets (FX_R07.03.07).
+   *
+   * @param index the turret's index among the level's turrets
+   */
+  void addTurret(TurretDef def, int index, Tuning tuning) {
+    add(
+        new FreeBodyDef(
+            def.id(),
+            def.x(),
+            def.y(),
+            0,
+            0,
+            tuning.turretRadius,
+            tuning.turretMass,
+            def.hull(),
+            List.of()));
+    kind[count - 1] = FreeBodyState.Kind.TURRET;
+    anchored[count - 1] = true;
+    team[count - 1] = def.team();
+    turret[count - 1] = index;
   }
 
   /** Tells whether an object is an asteroid, which damage can destroy (FX_R07.03.04). */
   boolean destructible(int i) {
     return defs[i].hull() > 0;
+  }
+
+  /** Tells whether an object blows up when it is set off: a container or a mine (FX_R05.10). */
+  boolean explosive(int i) {
+    return strength[i] > 0;
   }
 
   /** Takes a destroyed object out of the world; the last one takes its place. */
@@ -79,7 +169,14 @@ final class FreeBodies {
     crushed[i] = crushed[count];
     hull[i] = hull[count];
     waved[i] = waved[count];
+    kind[i] = kind[count];
+    anchored[i] = anchored[count];
+    strength[i] = strength[count];
+    team[i] = team[count];
+    trigger[i] = trigger[count];
+    turret[i] = turret[count];
     defs[count] = null;
+    kind[count] = null;
   }
 
   /** Makes a new object while the game runs, named by the running number. */
@@ -91,7 +188,19 @@ final class FreeBodies {
   FreeBodyState state(int i) {
     FreeBodyDef def = defs[i];
     return new FreeBodyState(
-        def.id(), x[i], y[i], vx[i], vy[i], def.radius(), def.mass(), hull[i], def.shape());
+        def.id(),
+        x[i],
+        y[i],
+        vx[i],
+        vy[i],
+        def.radius(),
+        def.mass(),
+        hull[i],
+        def.shape(),
+        kind[i],
+        anchored[i],
+        team[i],
+        trigger[i]);
   }
 
   /** Adds every object's state to a state sum, in a fixed order. */
@@ -108,6 +217,24 @@ final class FreeBodies {
       h = StateHash.mix(h, Double.doubleToLongBits(y[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(vx[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(vy[i]));
+      if (kind[i] != FreeBodyState.Kind.LOOSE) {
+        // Only the objects of W6 add these, so that a world of stones sums as it always has.
+        // A fixed number per kind, so that the sum does not follow the enum's order.
+        h =
+            StateHash.mix(
+                h,
+                switch (kind[i]) {
+                  case LOOSE -> 0;
+                  case CONTAINER -> 1;
+                  case MINE -> 2;
+                  case TURRET -> 3;
+                });
+        h = StateHash.mix(h, anchored[i] ? 1 : 0);
+        h = StateHash.mix(h, Double.doubleToLongBits(strength[i]));
+        h = StateHash.mix(h, team[i]);
+        h = StateHash.mix(h, Double.doubleToLongBits(trigger[i]));
+        h = StateHash.mix(h, turret[i]);
+      }
     }
     return h;
   }

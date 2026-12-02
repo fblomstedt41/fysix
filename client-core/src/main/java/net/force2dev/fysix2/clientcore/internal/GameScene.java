@@ -85,6 +85,7 @@ final class GameScene {
       }
       addShip(
           view.ship(slot),
+          status,
           ahead,
           camera,
           shipShape,
@@ -143,8 +144,16 @@ final class GameScene {
     return PlayerLook.COLOURS.get(players.get(slot));
   }
 
+  /**
+   * How much smaller a heavier ship's inner outline is, and how much larger a lighter one's halo.
+   */
+  private static final double HEAVY_OUTLINE = 0.6;
+
+  private static final double LIGHT_OUTLINE = 1.4;
+
   private static void addShip(
       ShipState ship,
+      ShipStatus status,
       double ahead,
       CameraState camera,
       ShipDef shape,
@@ -179,16 +188,42 @@ final class GameScene {
           0.9f * strength,
           out);
     }
-    double enlarge = Math.max(1.0, SceneBuilder.SMALLEST_SHIP * scale / length);
-    List<Point> points = shape.shape();
-    float[] xy = new float[points.size() * 2];
-    for (int i = 0; i < points.size(); i++) {
-      double px = points.get(i).x() * enlarge;
-      double py = points.get(i).y() * enlarge;
-      xy[i * 2] = camera.screenX(shipX + px * cos - py * sin, width);
-      xy[i * 2 + 1] = camera.screenY(shipY + px * sin + py * cos, height);
+    // A pickup's change of size makes the outline as much larger or smaller (FX_R03.10).
+    double enlarge =
+        Math.max(1.0, SceneBuilder.SMALLEST_SHIP * scale / length) * status.sizeChange();
+    out.add(
+        outline(shape, shipX, shipY, cos, sin, enlarge, camera, width, height, colour, strength));
+    // A change of mass shows as a second outline: inside the first when heavier, a faint halo
+    // outside it when lighter.
+    if (status.massChange() > 1) {
+      out.add(
+          outline(
+              shape,
+              shipX,
+              shipY,
+              cos,
+              sin,
+              enlarge * HEAVY_OUTLINE,
+              camera,
+              width,
+              height,
+              colour,
+              strength));
+    } else if (status.massChange() < 1) {
+      out.add(
+          outline(
+              shape,
+              shipX,
+              shipY,
+              cos,
+              sin,
+              enlarge * LIGHT_OUTLINE,
+              camera,
+              width,
+              height,
+              colour,
+              strength * 0.4f));
     }
-    out.add(new DrawList.Polyline(xy, true, colour, strength));
     double unit = camera.zoom() * enlarge;
     switch (PlayerLook.MARKS.get(player)) {
       case NONE -> {}
@@ -206,6 +241,29 @@ final class GameScene {
                   shipX, shipY, cos, sin, -5, 0, -9, 0, enlarge, camera, width, height, colour,
                   strength));
     }
+  }
+
+  private static DrawList.Polyline outline(
+      ShipDef shape,
+      double shipX,
+      double shipY,
+      double cos,
+      double sin,
+      double enlarge,
+      CameraState camera,
+      int width,
+      int height,
+      Palette colour,
+      float strength) {
+    List<Point> points = shape.shape();
+    float[] xy = new float[points.size() * 2];
+    for (int i = 0; i < points.size(); i++) {
+      double px = points.get(i).x() * enlarge;
+      double py = points.get(i).y() * enlarge;
+      xy[i * 2] = camera.screenX(shipX + px * cos - py * sin, width);
+      xy[i * 2 + 1] = camera.screenY(shipY + px * sin + py * cos, height);
+    }
+    return new DrawList.Polyline(xy, true, colour, strength);
   }
 
   private static DrawList.Polyline segment(

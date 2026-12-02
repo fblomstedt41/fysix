@@ -77,6 +77,32 @@ public final class Tuning {
   double jetHalfAngle;
   double jetReferenceForce;
 
+  /** A mine's radius, mass and hull (FX_R06.04.06). */
+  double mineRadius;
+
+  double mineMass;
+  double mineHull;
+
+  /** How far a container's or a mine's blast reaches per unit of its strength, in e (FX_R05.10). */
+  double explosiveReachPerImpulse;
+
+  /** The least impulse of a shockwave that sets off a container or a mine it passes (FX_R05.10). */
+  double explosiveWaveTrigger;
+
+  /** A turret's radius and mass, which decides how large its explosion is (FX_R07.03.07). */
+  double turretRadius;
+
+  double turretMass;
+
+  /** How near the barrel must point to where the shot will meet the ship, in radians. */
+  double turretAimTolerance;
+
+  /** How near a ship's circle must come to a pickup's middle to take it, in e (FX_R07.03.11). */
+  double pickupRadius;
+
+  /** How long a pickup's change of mass or size lasts, in seconds (FX_R03.10). */
+  double pickupChangeTime;
+
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
     shipThrustAccel = set.value("ship.thrustAccel");
@@ -130,6 +156,16 @@ public final class Tuning {
     jetRange = set.value("jet.range");
     jetHalfAngle = set.value("jet.halfAngle");
     jetReferenceForce = set.value("jet.referenceForce");
+    mineRadius = set.value("mine.radius");
+    mineMass = set.value("mine.mass");
+    mineHull = set.value("mine.hull");
+    explosiveReachPerImpulse = set.value("explosive.reachPerImpulse");
+    explosiveWaveTrigger = set.value("explosive.waveTrigger");
+    turretRadius = set.value("turret.radius");
+    turretMass = set.value("turret.mass");
+    turretAimTolerance = StrictMath.toRadians(set.value("turret.aimTolerance"));
+    pickupRadius = set.value("pickup.radius");
+    pickupChangeTime = set.value("pickup.changeTime");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -189,7 +225,17 @@ public final class Tuning {
           "wave.leastMass",
           "jet.range",
           "jet.halfAngle",
-          "jet.referenceForce");
+          "jet.referenceForce",
+          "mine.radius",
+          "mine.mass",
+          "mine.hull",
+          "explosive.reachPerImpulse",
+          "explosive.waveTrigger",
+          "turret.radius",
+          "turret.mass",
+          "turret.aimTolerance",
+          "pickup.radius",
+          "pickup.changeTime");
 
   /**
    * The names of the values the simulation uses.
@@ -228,7 +274,13 @@ public final class Tuning {
             || name.equals("wave.frontSpeed")
             || name.equals("wave.frontWidth")
             || name.equals("jet.referenceForce")
-            || name.equals("fuel.scarceShare"))
+            || name.equals("fuel.scarceShare")
+            || name.equals("mine.radius")
+            || name.equals("mine.mass")
+            || name.equals("mine.hull")
+            || name.equals("explosive.reachPerImpulse")
+            || name.equals("turret.radius")
+            || name.equals("turret.mass"))
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
@@ -290,6 +342,16 @@ public final class Tuning {
       case "jet.range" -> jetRange;
       case "jet.halfAngle" -> jetHalfAngle;
       case "jet.referenceForce" -> jetReferenceForce;
+      case "mine.radius" -> mineRadius;
+      case "mine.mass" -> mineMass;
+      case "mine.hull" -> mineHull;
+      case "explosive.reachPerImpulse" -> explosiveReachPerImpulse;
+      case "explosive.waveTrigger" -> explosiveWaveTrigger;
+      case "turret.radius" -> turretRadius;
+      case "turret.mass" -> turretMass;
+      case "turret.aimTolerance" -> StrictMath.toDegrees(turretAimTolerance);
+      case "pickup.radius" -> pickupRadius;
+      case "pickup.changeTime" -> pickupChangeTime;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -349,6 +411,16 @@ public final class Tuning {
       case "jet.range" -> jetRange = value;
       case "jet.halfAngle" -> jetHalfAngle = value;
       case "jet.referenceForce" -> jetReferenceForce = value;
+      case "mine.radius" -> mineRadius = value;
+      case "mine.mass" -> mineMass = value;
+      case "mine.hull" -> mineHull = value;
+      case "explosive.reachPerImpulse" -> explosiveReachPerImpulse = value;
+      case "explosive.waveTrigger" -> explosiveWaveTrigger = value;
+      case "turret.radius" -> turretRadius = value;
+      case "turret.mass" -> turretMass = value;
+      case "turret.aimTolerance" -> turretAimTolerance = StrictMath.toRadians(value);
+      case "pickup.radius" -> pickupRadius = value;
+      case "pickup.changeTime" -> pickupChangeTime = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

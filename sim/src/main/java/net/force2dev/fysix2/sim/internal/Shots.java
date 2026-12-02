@@ -117,7 +117,8 @@ final class Shots {
         vx[i],
         vy[i],
         weapon[i].shotRadius(),
-        owner[i],
+        // A turret's shots are no ship's: the view gives them as no one's (-1).
+        StrictMath.max(-1, owner[i]),
         weapon[i].id(),
         age[i] * SimConstants.TICK_SECONDS);
   }

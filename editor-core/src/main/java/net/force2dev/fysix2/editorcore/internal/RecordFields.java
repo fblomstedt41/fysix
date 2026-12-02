@@ -17,8 +17,12 @@ import java.util.Map;
  */
 public final class RecordFields {
 
-  /** The fields that may be null: a body without an orbit, an orbit around a fixed point. */
-  public static final List<String> NULLABLE = List.of("BodyDef.orbit", "OrbitDef.around");
+  /**
+   * The fields that may be null: a body without an orbit, an orbit around a fixed point, a body
+   * that is not a star.
+   */
+  public static final List<String> NULLABLE =
+      List.of("BodyDef.orbit", "OrbitDef.around", "BodyDef.star");
 
   private RecordFields() {}
 

@@ -22,7 +22,9 @@ public sealed interface SimEvent
         SimEvent.Respawned,
         SimEvent.MatchOver,
         SimEvent.GatePassed,
-        SimEvent.EquipmentChanged {
+        SimEvent.EquipmentChanged,
+        SimEvent.TurretFired,
+        SimEvent.PickedUp {
 
   /**
    * The step in which the event happened.
@@ -148,11 +150,15 @@ public sealed interface SimEvent
     /** Hitting a loose object, or being hit by one (FX_R05.13). */
     OBJECT,
     /** Being inside a zone that hurts (FX_R07.03.09). */
-    ZONE
+    ZONE,
+    /** A star's heat, or touching its surface (FX_R07.03.02). */
+    STAR
   }
 
   /**
-   * An asteroid's hull ran out and it exploded (FX_R07.03.04); it is gone from the world.
+   * A loose object exploded and is gone from the world: an asteroid, a container, a mine or a
+   * turret's body whose hull ran out (FX_R07.03.04), or a container or mine set off by a strong
+   * enough shockwave or, for a mine, by a ship that came near (FX_R05.10, FX_R06.04.06).
    *
    * @param tick the step in which it happened
    * @param id the object's name
@@ -265,4 +271,26 @@ public sealed interface SimEvent
    */
   record GatePassed(long tick, int slot, int gate, boolean last, double seconds)
       implements SimEvent {}
+
+  /**
+   * A cannon turret of the level fired a shot (FX_R07.03.07). Its shots are no ship's: what they
+   * hit is booked on no one.
+   *
+   * @param tick the step in which it happened
+   * @param turret the turret's name in the level
+   * @param weaponId the weapon
+   * @param x x of the shot when it left
+   * @param y y of the shot when it left
+   */
+  record TurretFired(long tick, String turret, String weaponId, double x, double y)
+      implements SimEvent {}
+
+  /**
+   * A ship took a pickup, and got what it held (FX_R07.03.11). The pickup is gone.
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param pickup the pickup's name in the level
+   */
+  record PickedUp(long tick, int slot, String pickup) implements SimEvent {}
 }

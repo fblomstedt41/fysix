@@ -83,7 +83,7 @@ public final class EditorModel {
   static final double TIME_SPAN = 60;
 
   /** The keys of the tools (FX_R11.17). */
-  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZBASGPOQT".split(""));
+  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZBASGPOKLCIQT".split(""));
 
   /** The keys of the commands. */
   static final Map<Command, String> COMMAND_KEYS =
@@ -282,6 +282,10 @@ public final class EditorModel {
       case GRAVITY_POINT -> texts.get("tool.gravityPoint");
       case PAD -> texts.get("tool.pad");
       case GATE -> texts.get("tool.gate");
+      case TURRET -> texts.get("tool.turret");
+      case PICKUP -> texts.get("tool.pickup");
+      case CONTAINER -> texts.get("tool.container");
+      case MINE -> texts.get("tool.mine");
       case PROBE -> texts.get("tool.probe");
       case TEST -> texts.get("tool.test");
     };
@@ -297,6 +301,11 @@ public final class EditorModel {
     };
   }
 
+  /** The radius a turret is made with, so that the canvas draws it at its size in play. */
+  double turretRadius() {
+    return data.tuning.value("turret.radius");
+  }
+
   String kindWord(ObjectKind kind) {
     return switch (kind) {
       case WALL -> texts.get("kind.wall");
@@ -307,6 +316,10 @@ public final class EditorModel {
       case PAD -> texts.get("kind.pad");
       case ZONE -> texts.get("kind.zone");
       case GATE -> texts.get("kind.gate");
+      case TURRET -> texts.get("kind.turret");
+      case PICKUP -> texts.get("kind.pickup");
+      case CONTAINER -> texts.get("kind.container");
+      case MINE -> texts.get("kind.mine");
     };
   }
 
@@ -725,6 +738,9 @@ public final class EditorModel {
     } else if (row.shown().kind() == EditorSession.Kind.FLAG && path.equals("orbit")) {
       // An orbit set going circles a point beside the body, as the defaults' orbit does.
       value = (boolean) value ? orbitHere() : null;
+    } else if (row.shown().kind() == EditorSession.Kind.FLAG && path.equals("star")) {
+      // A body made a star gets the defaults' heat and reach (FX_R07.03.02).
+      value = (boolean) value ? data.editorDefaults.star() : null;
     }
     set(path, value);
   }

@@ -208,6 +208,10 @@ public final class SceneBuilder {
       float radius = (float) (body.radius() * camera.zoom());
       // A body is solid: it hides the stars behind it before it is tinted.
       out.add(new DrawList.Disc(x, y, radius, true, Palette.BACKGROUND, 1f));
+      if (body.star()) {
+        addStar(body, x, y, radius, camera, scale, out);
+        continue;
+      }
       out.add(new DrawList.Disc(x, y, radius, true, Palette.BODY, 0.18f));
       out.add(new DrawList.Disc(x, y, radius, false, Palette.BODY, 1f));
       // The edge of the body's pull, faint, so the field can be read.
@@ -238,7 +242,19 @@ public final class SceneBuilder {
       FreeBodyState free = view.freeBody(i);
       double fx = free.x() + free.velocityX() * ahead;
       double fy = free.y() + free.velocityY() * ahead;
-      if (free.shape().isEmpty()) {
+      if (free.kind() == FreeBodyState.Kind.TURRET) {
+        // Drawn with the level's marks, barrel and team (LevelMarks).
+        continue;
+      }
+      if (free.kind() != FreeBodyState.Kind.LOOSE) {
+        addExplosive(
+            free,
+            camera.screenX(fx, screenWidth),
+            camera.screenY(fy, screenHeight),
+            camera,
+            scale,
+            out);
+      } else if (free.shape().isEmpty()) {
         out.add(
             new DrawList.Disc(
                 camera.screenX(fx, screenWidth),
@@ -257,6 +273,109 @@ public final class SceneBuilder {
         out.add(new DrawList.Polyline(xy, true, Palette.SMOKE, 1f));
       }
     }
+  }
+
+  /** The fewest pixels a container's or a mine's body is drawn across, at the reference height. */
+  private static final double SMALLEST_EXPLOSIVE = 3;
+
+  /** How many spikes a mine has. */
+  private static final int MINE_SPIKES = 6;
+
+  /**
+   * An explosive container or a mine, by its shape (FX_R07.03.14, FX_R06.04.06). A container is a
+   * yellow crate: a square with a cross. A mine is a red ball with spikes, with a faint ring where
+   * a ship sets it off; an anchored mine stands on a short foot, so that it can be told from one
+   * that falls.
+   */
+  private static void addExplosive(
+      FreeBodyState free, float x, float y, CameraState camera, double scale, DrawList out) {
+    float r = (float) Math.max(SMALLEST_EXPLOSIVE * scale, free.radius() * camera.zoom());
+    if (free.kind() == FreeBodyState.Kind.CONTAINER) {
+      float h = r * 0.8f;
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x - h, y - h, x + h, y - h, x + h, y + h, x - h, y + h},
+              true,
+              Palette.FLAME,
+              1f));
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x - h, y - h, x + h, y + h}, false, Palette.FLAME, 0.7f));
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x - h, y + h, x + h, y - h}, false, Palette.FLAME, 0.7f));
+      return;
+    }
+    out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, 1f));
+    for (int k = 0; k < MINE_SPIKES; k++) {
+      double angle = 2 * Math.PI * k / MINE_SPIKES;
+      float cos = (float) Math.cos(angle);
+      float sin = (float) Math.sin(angle);
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x + cos * r, y + sin * r, x + cos * r * 1.7f, y + sin * r * 1.7f},
+              false,
+              Palette.EMBER,
+              1f));
+    }
+    if (free.anchored()) {
+      // A foot: a line down from the mine and a bar across its end; screen y grows upward.
+      float foot = y - r * 2.6f;
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x, y - r * 1.7f, x, foot, x - r, foot, x + r, foot},
+              false,
+              Palette.EMBER,
+              0.8f));
+    }
+    out.add(
+        new DrawList.Disc(
+            x, y, (float) (free.trigger() * camera.zoom()), false, Palette.EMBER, 0.15f));
+  }
+
+  /** How many rays a star has round its rim. */
+  private static final int STAR_RAYS = 12;
+
+  /** How long a star's rays are: a share of its radius, and at least these pixels. */
+  private static final double RAY_SHARE = 0.35;
+
+  private static final double SHORTEST_RAY = 4;
+
+  /**
+   * A star shines (FX_R07.03.02): it is filled bright, with rays round its rim, so that its shape
+   * and not only its colour tells it from a planet; a faint ring shows where its heat ends, and the
+   * edge of its pull is drawn as a planet's is.
+   */
+  private static void addStar(
+      BodyState body,
+      float x,
+      float y,
+      float radius,
+      CameraState camera,
+      double scale,
+      DrawList out) {
+    out.add(new DrawList.Disc(x, y, radius, true, Palette.FLAME, 0.45f));
+    out.add(new DrawList.Disc(x, y, radius, false, Palette.FLAME, 1f));
+    double ray = Math.max(SHORTEST_RAY * scale, radius * RAY_SHARE);
+    for (int k = 0; k < STAR_RAYS; k++) {
+      double angle = 2 * Math.PI * k / STAR_RAYS;
+      float cos = (float) Math.cos(angle);
+      float sin = (float) Math.sin(angle);
+      float from = radius + (float) (scale * 2);
+      float to = from + (float) ray;
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x + cos * from, y + sin * from, x + cos * to, y + sin * to},
+              false,
+              Palette.FLAME,
+              0.8f));
+    }
+    out.add(
+        new DrawList.Disc(
+            x, y, (float) (body.heatReach() * camera.zoom()), false, Palette.EMBER, 0.3f));
+    out.add(
+        new DrawList.Disc(
+            x, y, (float) (body.range() * camera.zoom()), false, Palette.BODY, 0.12f));
   }
 
   /** The predicted path: a faint line from the ship, with a mark where it runs into a body. */

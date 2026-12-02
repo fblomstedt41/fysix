@@ -3,15 +3,19 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
@@ -53,6 +57,16 @@ public final class LevelRules {
     List<String> weapons = new ArrayList<>();
     for (WeaponDef weapon : setup.weapons()) {
       weapons.add(weapon.id());
+    }
+    for (TurretDef turret : setup.level().turrets()) {
+      if (!weapons.contains(turret.weapon())) {
+        problems.add(
+            "turrets["
+                + turret.id()
+                + "]: fires the weapon '"
+                + turret.weapon()
+                + "', which the match does not have");
+      }
     }
     for (int i = 0; i < setup.pilots().size(); i++) {
       ShipDef ship = setup.pilots().get(i).ship();
@@ -112,11 +126,16 @@ public final class LevelRules {
     if (players < 1) {
       problems.add("at least one player slot is needed");
     }
-    if (level.freeBodies().size() + players > SimConstants.MAX_LEVEL_A) {
+    int loose =
+        level.freeBodies().size()
+            + level.containers().size()
+            + level.mines().size()
+            + level.turrets().size();
+    if (loose + players > SimConstants.MAX_LEVEL_A) {
       problems.add(
           "the level has "
-              + level.freeBodies().size()
-              + " loose objects; with "
+              + loose
+              + " loose objects, containers, mines and turrets; with "
               + players
               + " ships that is more than the "
               + SimConstants.MAX_LEVEL_A
@@ -204,6 +223,64 @@ public final class LevelRules {
           false,
           "freeBodies[" + free.id() + "]",
           problems);
+    }
+    for (ContainerDef container : level.containers()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          container.x(),
+          container.y(),
+          container.radius(),
+          false,
+          "containers[" + container.id() + "]",
+          problems);
+    }
+    for (TurretDef turret : level.turrets()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          turret.x(),
+          turret.y(),
+          tuning.turretRadius,
+          true,
+          "turrets[" + turret.id() + "]",
+          problems);
+    }
+    for (PickupDef pickup : level.pickups()) {
+      // A pickup has no circle of its own to collide with: its middle must be where a ship can go.
+      placement(
+          level,
+          walls,
+          bodies,
+          pickup.x(),
+          pickup.y(),
+          0,
+          false,
+          "pickups[" + pickup.id() + "]",
+          problems);
+    }
+    for (MineDef mine : level.mines()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          mine.x(),
+          mine.y(),
+          tuning.mineRadius,
+          mine.anchored(),
+          "mines[" + mine.id() + "]",
+          problems);
+      if (mine.trigger() < tuning.mineRadius + radius) {
+        // A ship would bounce off the mine before it came near enough to set it off.
+        problems.add(
+            "mines["
+                + mine.id()
+                + "].trigger: shorter than a ship's reach to touch it, "
+                + StrictMath.round(tuning.mineRadius + radius)
+                + " e");
+      }
     }
     return problems;
   }
@@ -299,7 +376,7 @@ public final class LevelRules {
       double x,
       double y,
       double radius,
-      boolean startPoint,
+      boolean fixed,
       String where,
       List<String> problems) {
     if (x < 0 || y < 0 || x > level.width() || y > level.height()) {
@@ -328,9 +405,10 @@ public final class LevelRules {
             fixedCentre = true;
           }
         }
-        // A ship must not start where a body will run it over. A loose object may lie in a
+        // A ship must not start where a body will run it over, nor stand there anchored, as a
+        // turret or an anchored mine does: nothing pushes it aside. A loose object may lie in a
         // body's path, as long as it does not start inside the body.
-        if (fixedCentre && startPoint) {
+        if (fixedCentre && fixed) {
           double fromCentre = distance(x, y, centreX, centreY);
           if (StrictMath.abs(fromCentre - orbit.radius()) < reach) {
             problems.add(where + ": in the path of the body '" + body.id() + "'");

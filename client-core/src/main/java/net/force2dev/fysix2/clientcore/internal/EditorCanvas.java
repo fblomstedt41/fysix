@@ -59,7 +59,7 @@ final class EditorCanvas {
     if (m.field && aids != null) {
       field(m, aids, camera, scale, out);
     }
-    LevelMarks.add(level, null, camera, w, h, List.of(), out);
+    LevelMarks.addPlaced(level, m.turretRadius(), camera, w, h, out);
 
     List<BodyPlace> places = aids == null ? null : aids.bodies(m.time);
     for (int i = 0; i < level.bodies().size(); i++) {

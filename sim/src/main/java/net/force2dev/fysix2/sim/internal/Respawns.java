@@ -135,6 +135,10 @@ final class Respawns {
       }
     }
     for (int f = 0; f < free.count; f++) {
+      if (free.anchored[f]) {
+        // An anchored object stays; the ship is pushed out of it when the objects meet.
+        continue;
+      }
       double r = free.defs[f].radius();
       if (overlaps(spawn, radius, free.x[f], free.y[f], r)) {
         double[] to = away(spawn, free.x[f], free.y[f], radius + r);

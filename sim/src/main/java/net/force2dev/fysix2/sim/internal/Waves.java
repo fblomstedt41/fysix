@@ -148,9 +148,17 @@ final class Waves {
         double d = StrictMath.sqrt(dx * dx + dy * dy);
         if (inFront(w, d)) {
           free.waved[i] |= bit;
-          double change = share(w, d) / free.defs[i].mass();
-          free.vx[i] += dx / d * change;
-          free.vy[i] += dy / d * change;
+          if (free.explosive(i) && share(w, d) >= tuning.explosiveWaveTrigger) {
+            // A front strong enough sets off a container or a mine, which blows up in turn and
+            // may set off the next (FX_R05.10).
+            combat.setOff(i, by[w], now, out);
+            continue;
+          }
+          if (!free.anchored[i]) {
+            double change = share(w, d) / free.defs[i].mass();
+            free.vx[i] += dx / d * change;
+            free.vy[i] += dy / d * change;
+          }
           double hurtWithin = tuning.waveDamageReach * reach[w];
           if (d < hurtWithin) {
             combat.hurtObject(i, by[w], impulse[w] * hurtRate[w] * (1 - d / hurtWithin), now, out);

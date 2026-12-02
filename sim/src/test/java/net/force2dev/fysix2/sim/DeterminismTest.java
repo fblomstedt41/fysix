@@ -91,9 +91,10 @@ class DeterminismTest {
    * engine's fuel, the scarce tank, the soft edge, the pads and the race (docs/adr/0052, 0054,
    * 0056), on top of the W4 gate's raised least mass of a shot in a wave (0055). Recorded again at
    * the W5 gate, when the tuning values gained the time a lost racer is given (race.lostTime,
-   * 0056).
+   * 0056), and in wave W6, when they gained the mines, what sets off an explosive, and the turrets
+   * (0062).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x432d2bb28db1499eL;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x65c6a854a2ff43c4L;
 
   @Test
   @Krav("FX_R04.03")

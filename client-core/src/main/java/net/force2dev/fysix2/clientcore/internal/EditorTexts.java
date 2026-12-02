@@ -201,6 +201,76 @@ final class EditorTexts {
         "field.gateDef.directionDegrees",
         "fieldHelp.gateDef.directionDegrees");
     field(labels, help, "GateDef.width", "field.gateDef.width", "fieldHelp.gateDef.width");
+    field(labels, help, "BodyDef.star", "field.bodyDef.star", "fieldHelp.bodyDef.star");
+    field(labels, help, "StarDef.heat", "field.starDef.heat", "fieldHelp.starDef.heat");
+    field(labels, help, "StarDef.reach", "field.starDef.reach", "fieldHelp.starDef.reach");
+    field(labels, help, "TurretDef.id", "field.turretDef.id", "fieldHelp.turretDef.id");
+    field(labels, help, "TurretDef.x", "field.turretDef.x", "fieldHelp.turretDef.x");
+    field(labels, help, "TurretDef.y", "field.turretDef.y", "fieldHelp.turretDef.y");
+    field(labels, help, "TurretDef.team", "field.turretDef.team", "fieldHelp.turretDef.team");
+    field(labels, help, "TurretDef.weapon", "field.turretDef.weapon", "fieldHelp.turretDef.weapon");
+    field(
+        labels,
+        help,
+        "TurretDef.directionDegrees",
+        "field.turretDef.directionDegrees",
+        "fieldHelp.turretDef.directionDegrees");
+    field(
+        labels,
+        help,
+        "TurretDef.fieldOfViewDegrees",
+        "field.turretDef.fieldOfViewDegrees",
+        "fieldHelp.turretDef.fieldOfViewDegrees");
+    field(
+        labels,
+        help,
+        "TurretDef.turnRate",
+        "field.turretDef.turnRate",
+        "fieldHelp.turretDef.turnRate");
+    field(labels, help, "TurretDef.hull", "field.turretDef.hull", "fieldHelp.turretDef.hull");
+    field(labels, help, "PickupDef.id", "field.pickupDef.id", "fieldHelp.pickupDef.id");
+    field(labels, help, "PickupDef.x", "field.pickupDef.x", "fieldHelp.pickupDef.x");
+    field(labels, help, "PickupDef.y", "field.pickupDef.y", "fieldHelp.pickupDef.y");
+    field(labels, help, "PickupDef.fuel", "field.pickupDef.fuel", "fieldHelp.pickupDef.fuel");
+    field(labels, help, "PickupDef.energy", "field.pickupDef.energy", "fieldHelp.pickupDef.energy");
+    field(labels, help, "PickupDef.weapon", "field.pickupDef.weapon", "fieldHelp.pickupDef.weapon");
+    field(labels, help, "PickupDef.rounds", "field.pickupDef.rounds", "fieldHelp.pickupDef.rounds");
+    field(labels, help, "PickupDef.mass", "field.pickupDef.mass", "fieldHelp.pickupDef.mass");
+    field(labels, help, "PickupDef.size", "field.pickupDef.size", "fieldHelp.pickupDef.size");
+    field(labels, help, "ContainerDef.id", "field.containerDef.id", "fieldHelp.containerDef.id");
+    field(labels, help, "ContainerDef.x", "field.containerDef.x", "fieldHelp.containerDef.x");
+    field(labels, help, "ContainerDef.y", "field.containerDef.y", "fieldHelp.containerDef.y");
+    field(
+        labels,
+        help,
+        "ContainerDef.radius",
+        "field.containerDef.radius",
+        "fieldHelp.containerDef.radius");
+    field(
+        labels,
+        help,
+        "ContainerDef.mass",
+        "field.containerDef.mass",
+        "fieldHelp.containerDef.mass");
+    field(
+        labels,
+        help,
+        "ContainerDef.hull",
+        "field.containerDef.hull",
+        "fieldHelp.containerDef.hull");
+    field(
+        labels,
+        help,
+        "ContainerDef.strength",
+        "field.containerDef.strength",
+        "fieldHelp.containerDef.strength");
+    field(labels, help, "MineDef.id", "field.mineDef.id", "fieldHelp.mineDef.id");
+    field(labels, help, "MineDef.x", "field.mineDef.x", "fieldHelp.mineDef.x");
+    field(labels, help, "MineDef.y", "field.mineDef.y", "fieldHelp.mineDef.y");
+    field(labels, help, "MineDef.anchored", "field.mineDef.anchored", "fieldHelp.mineDef.anchored");
+    field(labels, help, "MineDef.team", "field.mineDef.team", "fieldHelp.mineDef.team");
+    field(labels, help, "MineDef.trigger", "field.mineDef.trigger", "fieldHelp.mineDef.trigger");
+    field(labels, help, "MineDef.strength", "field.mineDef.strength", "fieldHelp.mineDef.strength");
     LABELS = Collections.unmodifiableMap(labels);
     HELP = Collections.unmodifiableMap(help);
 

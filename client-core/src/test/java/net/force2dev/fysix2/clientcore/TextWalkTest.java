@@ -369,6 +369,13 @@ class TextWalkTest {
     place(seen, editor, hand, EditorSession.Tool.GATE, 4500, 3200);
     place(seen, editor, hand, EditorSession.Tool.BODY, 3000, 600);
     place(seen, editor, hand, EditorSession.Tool.BODY, 5000, 1000);
+    // W6's objects, and the last planet made a star.
+    editor.choose("star", 1);
+    seen.editor(editor);
+    place(seen, editor, hand, EditorSession.Tool.TURRET, 1000, 3500);
+    place(seen, editor, hand, EditorSession.Tool.PICKUP, 2500, 3500);
+    place(seen, editor, hand, EditorSession.Tool.CONTAINER, 3500, 3600);
+    place(seen, editor, hand, EditorSession.Tool.MINE, 4800, 2000);
 
     // A wall round a start point, too short at first, and a zone.
     editor.tool(EditorSession.Tool.WALL);
@@ -473,7 +480,9 @@ class TextWalkTest {
     lab.frame(FRAME);
     lab.controls().set(Control.PANEL_TOGGLE, false);
     seen.lab(lab);
-    for (int i = 0; i < 100; i++) {
+    // Down past the first screenful of values, so that the line of those above shows, and short
+    // of going round to the first again: the panel wraps, and holds well over eighty values.
+    for (int i = 0; i < 40; i++) {
       lab.controls().set(Control.PANEL_DOWN, true);
       lab.frame(FRAME);
       lab.controls().set(Control.PANEL_DOWN, false);

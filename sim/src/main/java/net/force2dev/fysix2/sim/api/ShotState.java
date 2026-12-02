@@ -8,7 +8,7 @@ package net.force2dev.fysix2.sim.api;
  * @param velocityX velocity to the right, in e/s
  * @param velocityY velocity upward, in e/s
  * @param radius radius of the shot
- * @param owner the slot of the ship that fired it
+ * @param owner the slot of the ship that fired it; -1 for shrapnel and a turret's shots
  * @param weaponId the weapon that fired it
  * @param age seconds since it was fired
  */

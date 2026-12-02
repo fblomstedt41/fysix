@@ -14,18 +14,20 @@ public final class FormatVersion {
   /**
    * The level format this build writes. Version 2 added the slingshot bonus of a body
    * (docs/adr/0019), version 3 a pull in a fixed direction and deadly walls (docs/adr/0021),
-   * version 4 a loose object's hull and shape (docs/adr/0043), version 5 how the level's world
-   * behaves, wall materials, gravity points, pads, zones and gates (docs/adr/0052 to 0054). Raise
-   * together with a migration and a file in the old version among the tests.
+   * version 4 the hull and outline of a loose object (docs/adr/0043), version 5 how a level's world
+   * behaves and the objects of W5 (docs/adr/0052, 0054), version 6 the stars, turrets, pickups,
+   * containers and mines of W6 (docs/adr/0062). Raise together with a migration and a file in the
+   * old version among the tests.
    */
-  public static final int LEVEL = 5;
+  public static final int LEVEL = 6;
 
   /**
    * The tuning format this build writes. Version 2 holds the values added in wave W2
-   * (docs/adr/0020), version 3 those of wave W3 (docs/adr/0023), version 4 those of wave W4
-   * (docs/adr/0040) and version 5 those of wave W5 (docs/adr/0052 to 0056).
+   * (docs/adr/0020), version 3 those of wave W3 (docs/adr/0023), version 4 the shockwave's
+   * (docs/adr/0040), version 5 those of wave W5 (docs/adr/0052), version 6 those of wave W6
+   * (docs/adr/0062).
    */
-  public static final int TUNING = 5;
+  public static final int TUNING = 6;
 
   /**
    * The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021),

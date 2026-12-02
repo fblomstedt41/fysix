@@ -217,7 +217,12 @@ final class Combat {
                 bodies.defs[b].radius() + radius);
         first = StrictMath.min(first, t);
       }
+      int from = Turrets.turretOf(shots.owner[s]);
       for (int f = 0; f < free.count; f++) {
+        if (from >= 0 && free.turret[f] == from) {
+          // A turret's shot leaves from its middle and does not hit the turret itself.
+          continue;
+        }
         double t =
             Geometry.pathReachesCircle(
                 px - free.x[f], py - free.y[f], dx, dy, free.defs[f].radius() + radius);
@@ -250,19 +255,26 @@ final class Combat {
           hit(s, target, now, hitX, hitY, out);
           push(s, target);
         } else if (loose >= 0) {
-          // The shot's momentum relative to the object passes to it (FX_R05.03, FX_R05.13).
-          double share = weapon.shotMass() / free.defs[loose].mass();
-          free.vx[loose] += share * (shots.vx[s] - free.vx[loose]);
-          free.vy[loose] += share * (shots.vy[s] - free.vy[loose]);
+          // The shot's momentum relative to the object passes to it (FX_R05.03, FX_R05.13); an
+          // anchored object stays where it is.
+          if (!free.anchored[loose]) {
+            double share = weapon.shotMass() / free.defs[loose].mass();
+            free.vx[loose] += share * (shots.vx[s] - free.vx[loose]);
+            free.vy[loose] += share * (shots.vy[s] - free.vy[loose]);
+          }
           // An asteroid is hurt as a ship is: the damage and the energy of the hit.
           double rvx = shots.vx[s] - free.vx[loose];
           double rvy = shots.vy[s] - free.vy[loose];
           double energy = 0.5 * weapon.shotMass() * (rvx * rvx + rvy * rvy);
           hurtObject(
-              loose, shots.owner[s], weapon.damage() + weapon.impactDamage() * energy, now, out);
+              loose,
+              slotOf(shots.owner[s]),
+              weapon.damage() + weapon.impactDamage() * energy,
+              now,
+              out);
         }
         if (weapon.explodes() && explosions != null) {
-          explosions.blast(hitX, hitY, weapon, shots.owner[s], now, out);
+          explosions.blast(hitX, hitY, weapon, slotOf(shots.owner[s]), now, out);
         }
         shots.remove(s);
         continue;
@@ -273,7 +285,7 @@ final class Combat {
       if (shots.age[s] >= weapon.life() * SimConstants.TICKS_PER_SECOND) {
         // A bomb's fuse has burnt down (FX_R06.04.07).
         if (weapon.explodes() && explosions != null) {
-          explosions.blast(shots.x[s], shots.y[s], weapon, shots.owner[s], now, out);
+          explosions.blast(shots.x[s], shots.y[s], weapon, slotOf(shots.owner[s]), now, out);
         }
         shots.remove(s);
       }
@@ -294,8 +306,9 @@ final class Combat {
   }
 
   /**
-   * Hurts a loose object: an asteroid loses hull, and when it runs out it explodes and is gone
-   * (FX_R07.03.04). An object that cannot be destroyed takes no harm.
+   * Hurts a loose object: an asteroid, a container or a mine loses hull, and when it runs out it
+   * explodes and is gone (FX_R07.03.04, FX_R05.10). An object that cannot be destroyed takes no
+   * harm.
    *
    * @param by the slot of the player who hurt it, or -1
    */
@@ -305,12 +318,22 @@ final class Combat {
     }
     free.hull[f] -= damage * rules.damageFactor;
     if (free.hull[f] <= 0) {
-      if (explosions != null) {
-        explosions.object(f, by, now, out);
-      }
-      out.add(new SimEvent.ObjectDestroyed(now, free.defs[f].id(), free.x[f], free.y[f], by));
-      free.remove(f);
+      setOff(f, by, now, out);
     }
+  }
+
+  /**
+   * A loose object explodes where it is and is gone: an asteroid by its mass, a container or a mine
+   * by its strength (FX_R05.10). The last object takes its place.
+   *
+   * @param by the slot of the player it is booked on, or -1
+   */
+  void setOff(int f, int by, long now, List<SimEvent> out) {
+    if (explosions != null) {
+      explosions.object(f, by, now, out);
+    }
+    out.add(new SimEvent.ObjectDestroyed(now, free.defs[f].id(), free.x[f], free.y[f], by));
+    free.remove(f);
   }
 
   /**
@@ -324,8 +347,14 @@ final class Combat {
     }
     int from = shots.owner[s];
     if (from < 0) {
-      // An asteroid's shrapnel is no one's, and hurts anyone.
-      return true;
+      int turret = Turrets.turretOf(from);
+      if (turret < 0) {
+        // An asteroid's shrapnel is no one's, and hurts anyone.
+        return true;
+      }
+      // A turret's shot hurts a ship of the turret's team only when the rules let teammates hurt.
+      int team = turrets.team(turret);
+      return team < 0 || rules.friendlyFire || ships.team[i] != team;
     }
     if (from == i) {
       return rules.selfHit && shots.age[s] >= tuning.selfHitDelay * SimConstants.TICKS_PER_SECOND;
@@ -343,7 +372,7 @@ final class Combat {
     double rvy = shots.vy[s] - ships.vy[i];
     double energy = 0.5 * weapon.shotMass() * (rvx * rvx + rvy * rvy);
     double damage = weapon.damage() + weapon.impactDamage() * energy;
-    hurt(i, shots.owner[s], SimEvent.DamageCause.SHOT, damage, x, y, now, out);
+    hurt(i, slotOf(shots.owner[s]), SimEvent.DamageCause.SHOT, damage, x, y, now, out);
   }
 
   /**
@@ -412,6 +441,19 @@ final class Combat {
     ships.hull[i] = 0;
     ships.sinceHurt[i] = 0;
     wreck(i, by, cause, now, out);
+  }
+
+  /** The slot a shot's owner books what it does on: the ship that fired it, or no one (-1). */
+  private static int slotOf(int owner) {
+    return owner >= 0 ? owner : -1;
+  }
+
+  /** The level's turrets, whose shots know their team. */
+  private Turrets turrets;
+
+  /** Gives the combat the turrets, which need the shots and the walls the combat has. */
+  void aimWith(Turrets turrets) {
+    this.turrets = turrets;
   }
 
   /** Gives the combat its explosions, which need the waves that need the combat. */

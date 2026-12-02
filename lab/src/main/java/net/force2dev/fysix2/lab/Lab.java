@@ -27,6 +27,7 @@ final class Lab {
         new SpeedCapScene(),
         new WeaponsScene(),
         new WorldScene(),
+        new ObjectsScene(),
         new StepTimeScene());
   }
 

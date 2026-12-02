@@ -89,6 +89,14 @@ public final class EditorSession {
     PAD,
     /** Places a gate. */
     GATE,
+    /** Places a cannon turret (FX_R07.03.07). */
+    TURRET,
+    /** Places a pickup (FX_R07.03.11). */
+    PICKUP,
+    /** Places an explosive container (FX_R07.03.14). */
+    CONTAINER,
+    /** Places a mine (FX_R06.04.06). */
+    MINE,
     /** Lets go a probe body: press where, drag its velocity (FX_R11.09). */
     PROBE,
     /** Test plays the level from where it is clicked (FX_R11.01). */

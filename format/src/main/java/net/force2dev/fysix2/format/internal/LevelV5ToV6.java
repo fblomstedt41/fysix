@@ -1,0 +1,47 @@
+package net.force2dev.fysix2.format.internal;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+/**
+ * Level format 5 to 6. Version 6 holds the objects of wave W6: a body can be a star, and a level
+ * can hold cannon turrets, pickups, explosive containers and mines. A level of version 5 gets none
+ * of them, and every body stays a planet or moon; it plays exactly as it did. Version 6 grows while
+ * wave W6 is built and is fixed at its gate.
+ */
+public final class LevelV5ToV6 implements Migration {
+
+  private static final String[] LISTS = {"turrets", "pickups", "containers", "mines"};
+
+  /** Creates the migration. */
+  public LevelV5ToV6() {}
+
+  @Override
+  public int from() {
+    return 5;
+  }
+
+  @Override
+  public JsonNode apply(JsonNode document) {
+    if (document instanceof ObjectNode level) {
+      for (String list : LISTS) {
+        if (level.has(list)) {
+          // Version 5 had no such field, and an unknown field is an error in any version.
+          throw new IllegalArgumentException("unknown field '" + list + "' in version 5");
+        }
+        level.putArray(list);
+      }
+      if (level.get("bodies") != null) {
+        for (JsonNode body : level.get("bodies")) {
+          if (body instanceof ObjectNode object) {
+            if (object.has("star")) {
+              throw new IllegalArgumentException("unknown field 'star' in version 5");
+            }
+            object.putNull("star");
+          }
+        }
+      }
+    }
+    return document;
+  }
+}

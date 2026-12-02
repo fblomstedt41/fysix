@@ -7,13 +7,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
+import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.StarDef;
+import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 
@@ -129,6 +134,39 @@ public final class Transforms {
                   t.angle(gate.directionDegrees()),
                   "width",
                   gate.width() * s));
+      case TurretDef turret ->
+          RecordFields.copy(
+              turret,
+              changes(
+                  "x",
+                  t.x(turret.x(), turret.y()),
+                  "y",
+                  t.y(turret.x(), turret.y()),
+                  "directionDegrees",
+                  t.angle(turret.directionDegrees())));
+      case PickupDef pickup ->
+          RecordFields.copy(
+              pickup, changes("x", t.x(pickup.x(), pickup.y()), "y", t.y(pickup.x(), pickup.y())));
+      case ContainerDef container ->
+          RecordFields.copy(
+              container,
+              changes(
+                  "x",
+                  t.x(container.x(), container.y()),
+                  "y",
+                  t.y(container.x(), container.y()),
+                  "radius",
+                  container.radius() * s));
+      case MineDef mine ->
+          RecordFields.copy(
+              mine,
+              changes(
+                  "x",
+                  t.x(mine.x(), mine.y()),
+                  "y",
+                  t.y(mine.x(), mine.y()),
+                  "trigger",
+                  mine.trigger() * s));
       default -> throw new IllegalArgumentException("not an object of a level: " + def.getClass());
     };
   }
@@ -185,7 +223,9 @@ public final class Transforms {
             "range",
             body.range() * s,
             "orbit",
-            moved));
+            moved,
+            "star",
+            body.star() == null ? null : new StarDef(body.star().heat(), body.star().reach() * s)));
   }
 
   /**

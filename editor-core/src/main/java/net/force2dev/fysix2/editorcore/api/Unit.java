@@ -25,7 +25,11 @@ public enum Unit {
   /** Hull or shield points. */
   POINTS("points"),
   /** Hull and shield points per second. */
-  POINTS_PER_SECOND("points/s");
+  POINTS_PER_SECOND("points/s"),
+  /** A turning speed. */
+  DEGREES_PER_SECOND("°/s"),
+  /** An impulse, such as a blast's push: mass units times e/s. */
+  IMPULSE("mass·e/s");
 
   private final String symbol;
 

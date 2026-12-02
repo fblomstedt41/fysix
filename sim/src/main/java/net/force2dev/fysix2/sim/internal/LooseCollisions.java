@@ -141,7 +141,15 @@ final class LooseCollisions {
     return ship(k) ? ships.mass(k, tuning) : free.defs[k - ships.count].mass();
   }
 
+  /** Tells whether one stays where it is: an anchored loose object, which nothing moves. */
+  private boolean anchored(int k) {
+    return !ship(k) && free.anchored[k - ships.count];
+  }
+
   private void velocity(int k, double vx, double vy) {
+    if (anchored(k)) {
+      return;
+    }
     if (ship(k)) {
       ships.vx[k] = vx;
       ships.vy[k] = vy;
@@ -153,6 +161,9 @@ final class LooseCollisions {
   }
 
   private void moveTo(int k, double x, double y) {
+    if (anchored(k)) {
+      return;
+    }
     if (ship(k)) {
       ships.x[k] = x;
       ships.y[k] = y;
@@ -198,7 +209,17 @@ final class LooseCollisions {
     }
     double ma = mass(a);
     double mb = mass(b);
-    double impulse = -(1 + tuning.shipRestitution) * closing / (1 / ma + 1 / mb);
+    boolean fixedA = anchored(a);
+    boolean fixedB = anchored(b);
+    if (fixedA && fixedB) {
+      return;
+    }
+    // An anchored object gives way to nothing: it is as heavy as can be, and the other bounces
+    // off it alone.
+    double impulse =
+        fixedA || fixedB
+            ? -(1 + tuning.shipRestitution) * closing * (fixedA ? mb : ma)
+            : -(1 + tuning.shipRestitution) * closing / (1 / ma + 1 / mb);
     velocity(a, vx(a) + impulse / ma * nx, vy(a) + impulse / ma * ny);
     velocity(b, vx(b) - impulse / mb * nx, vy(b) - impulse / mb * ny);
     if (t > 0) {
@@ -223,7 +244,10 @@ final class LooseCollisions {
             ay,
             impact));
     // In thousands, as between ships.
-    double energy = 0.5 * ma * mb / (ma + mb) * impact * impact / 1000;
+    double energy =
+        fixedA || fixedB
+            ? 0.5 * (fixedA ? mb : ma) * impact * impact / 1000
+            : 0.5 * ma * mb / (ma + mb) * impact * impact / 1000;
     double over = energy - tuning.shipDamageThreshold;
     if (over > 0) {
       double damage = over * tuning.shipDamageFactor;
@@ -262,9 +286,12 @@ final class LooseCollisions {
       nx /= distance;
       ny /= distance;
     }
+    if (anchored(a) && anchored(b)) {
+      return false;
+    }
     double ma = mass(a);
     double mb = mass(b);
-    double shareA = mb / (ma + mb);
+    double shareA = anchored(a) ? 0 : anchored(b) ? 1 : mb / (ma + mb);
     boolean movedA = push(a, nx, ny, overlap * shareA);
     boolean movedB = push(b, -nx, -ny, overlap * (movedA ? 1 - shareA : 1));
     if (!movedB && movedA && shareA < 1) {
@@ -274,6 +301,9 @@ final class LooseCollisions {
   }
 
   private boolean push(int k, double nx, double ny, double distance) {
+    if (anchored(k)) {
+      return false;
+    }
     double x = x(k) + nx * distance;
     double y = y(k) + ny * distance;
     if (!fits(k, x, y, radius(k))) {

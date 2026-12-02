@@ -5,18 +5,23 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.StarDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
@@ -88,6 +93,16 @@ public final class TestWorlds {
     values.put("jet.range", 60.0);
     values.put("jet.halfAngle", 15.0);
     values.put("jet.referenceForce", 2200.0);
+    values.put("mine.radius", 5.0);
+    values.put("mine.mass", 2.0);
+    values.put("mine.hull", 1.0);
+    values.put("explosive.reachPerImpulse", 0.5);
+    values.put("explosive.waveTrigger", 300.0);
+    values.put("turret.radius", 8.0);
+    values.put("turret.mass", 20.0);
+    values.put("turret.aimTolerance", 2.0);
+    values.put("pickup.radius", 10.0);
+    values.put("pickup.changeTime", 10.0);
     return new TuningSet(1, values);
   }
 
@@ -113,6 +128,10 @@ public final class TestWorlds {
     private final List<PadDef> pads = new ArrayList<>();
     private final List<ZoneDef> zones = new ArrayList<>();
     private final List<GateDef> gates = new ArrayList<>();
+    private final List<TurretDef> turrets = new ArrayList<>();
+    private final List<PickupDef> pickups = new ArrayList<>();
+    private final List<ContainerDef> containers = new ArrayList<>();
+    private final List<MineDef> mines = new ArrayList<>();
     private List<String> modes = List.of("duel");
     private double drag;
 
@@ -268,6 +287,53 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a star that stands still, with Newtonian falloff (FX_R07.03.02). */
+    public Builder star(
+        String id,
+        double x,
+        double y,
+        double radius,
+        double gravity,
+        double range,
+        double heat,
+        double reach) {
+      bodies.add(
+          new BodyDef(id, x, y, radius, gravity, 2.0, range, null, 0, new StarDef(heat, reach)));
+      return this;
+    }
+
+    /** Adds a cannon turret (FX_R07.03.07). */
+    public Builder turret(TurretDef turret) {
+      turrets.add(turret);
+      return this;
+    }
+
+    /** Adds a pickup (FX_R07.03.11). */
+    public Builder pickup(PickupDef pickup) {
+      pickups.add(pickup);
+      return this;
+    }
+
+    /** Adds an explosive container (FX_R07.03.14). */
+    public Builder container(
+        String id, double x, double y, double radius, double mass, double hull, double strength) {
+      containers.add(new ContainerDef(id, x, y, radius, mass, hull, strength));
+      return this;
+    }
+
+    /** Adds a mine (FX_R06.04.06). */
+    public Builder mine(
+        String id,
+        double x,
+        double y,
+        boolean anchored,
+        int team,
+        double trigger,
+        double strength) {
+      mines.add(new MineDef(id, x, y, anchored, team, trigger, strength));
+      return this;
+    }
+
     /** Sets the modes the level is for. */
     public Builder modes(String... names) {
       modes = List.of(names);
@@ -317,7 +383,11 @@ public final class TestWorlds {
           points,
           pads,
           zones,
-          gates);
+          gates,
+          turrets,
+          pickups,
+          containers,
+          mines);
     }
   }
 

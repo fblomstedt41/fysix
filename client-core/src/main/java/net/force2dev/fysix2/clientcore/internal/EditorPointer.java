@@ -226,6 +226,10 @@ final class EditorPointer {
       case GRAVITY_POINT -> place(ObjectKind.GRAVITY_POINT, wx, wy);
       case PAD -> place(ObjectKind.PAD, wx, wy);
       case GATE -> place(ObjectKind.GATE, wx, wy);
+      case TURRET -> place(ObjectKind.TURRET, wx, wy);
+      case PICKUP -> place(ObjectKind.PICKUP, wx, wy);
+      case CONTAINER -> place(ObjectKind.CONTAINER, wx, wy);
+      case MINE -> place(ObjectKind.MINE, wx, wy);
       case TEST -> m.testFrom(new Point(wx, wy));
       default -> {
         // Choosing and turning tools do nothing on a click.

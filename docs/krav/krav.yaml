@@ -227,7 +227,7 @@ krav:
     prio: Kan
     vag: W8
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R03.11
     text: "Skeppens former ska vara polygoner i datafiler, ritade som linjegrafik."
     prio: Ska
@@ -257,7 +257,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R04.01
     text: "Simuleringen ska gå med fast tidssteg, 120 steg per sekund, oberoende av bildfrekvensen, med högst 8 steg per ritad bildruta och utjämnad ritning mellan stegen."
     prio: Ska
@@ -515,7 +515,7 @@ krav:
     prio: Bör
     vag: W6
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R05.11
     text: "Skott ska röra sig i gravitationsfältet, så att de kröker runt kroppar och kan gå i bana tills livstiden tar slut."
     prio: Ska
@@ -611,7 +611,7 @@ krav:
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R06.04.07
     text: "Bomb ska finnas: Exploderar med stor tryckvåg som knuffar mer än den skadar."
     prio: Ska
@@ -683,7 +683,7 @@ krav:
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R06.11
     text: "Sköld i riktningar (fram, sidor, bak) som kan slås ut var för sig."
     prio: Kan
@@ -725,7 +725,7 @@ krav:
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.03.03
     text: "Föremålet gravitationspunkt ska finnas: källa utan kropp; dragande eller stötande. Egenskaper: kärnradie, styrka (även negativ), räckvidd."
     prio: Ska
@@ -755,7 +755,7 @@ krav:
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.03.08
     text: "Föremålet platta, station ska finnas: landningsplats: tanka, laga, byta utrustning, kontrollpunkt. Egenskaper: ägare (lag eller alla), tjänster."
     prio: Ska
@@ -779,7 +779,7 @@ krav:
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R07.03.12
     text: "Föremålet last ska finnas: kropp som bärs med vajer. Egenskaper: massa, skörhet."
     prio: Ska
@@ -797,7 +797,7 @@ krav:
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.03.15
     text: "Föremålet maskhål ska finnas: par som flyttar föremål med bibehållen hastighet. Egenskaper: par, radie."
     prio: Kan
