@@ -42,6 +42,16 @@ final class TestScanner {
 
   private TestScanner() {}
 
+  /** Tells whether a path goes through a folder whose name starts with a dot. */
+  private static boolean hidden(Path relative) {
+    for (Path part : relative) {
+      if (part.toString().startsWith(".")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * Scans every {@code src/test/java} tree below the root.
    *
@@ -57,6 +67,9 @@ final class TestScanner {
               .filter(path -> slashed(root.relativize(path)).contains("/src/test/java/"))
               .filter(path -> !slashed(root.relativize(path)).startsWith("build/"))
               .filter(path -> !slashed(root.relativize(path)).contains("/build/"))
+              // Hidden folders, such as .git, .gradle and the agents' worktrees in .claude, hold
+              // copies and tools, never the repository's own tests.
+              .filter(path -> !hidden(root.relativize(path)))
               .sorted()
               .toList();
       for (Path source : sources) {

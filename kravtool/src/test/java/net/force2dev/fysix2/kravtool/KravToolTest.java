@@ -176,6 +176,20 @@ class KravToolTest {
   }
 
   @Test
+  void testsInHiddenFoldersSuchAsAnAgentsWorktreeAreNotCounted() throws IOException {
+    registry(entry("FX_R01.01", "planerad"));
+    testSource("ATest", citing("\"FX_R01.01\""));
+    // A copy of the repository in a hidden folder, as an agent's git worktree is, cites more.
+    Path copy = root.resolve(".claude/worktrees/agent/sim/src/test/java/x");
+    Files.createDirectories(copy);
+    Files.writeString(
+        copy.resolve("BTest.java"),
+        "package x;\nclass BTest {\n" + citing("{\"FX_R01.01\", \"FX_R09.99\"}") + "}\n");
+    KravTool.generate(root);
+    assertEquals(List.of(), check(), "the hidden copy is no part of the repository");
+  }
+
+  @Test
   void aTestCitingADroppedRequirementFails() throws IOException {
     registry(entry("FX_R01.01", "struken"));
     testSource("ATest", citing("\"FX_R01.01\""));
