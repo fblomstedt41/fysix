@@ -12,6 +12,7 @@ import net.force2dev.fysix2.ai.internal.DuelBot;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
@@ -23,10 +24,12 @@ import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.ShotState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -628,5 +631,100 @@ class ComputerShipsTest {
           run.count(e -> e instanceof SimEvent.Destroyed d && d.slot() == 1),
           difficulty + ": it never crashed");
     }
+  }
+
+  @Test
+  @Krav("FX_R12.02")
+  void aShipOnItsPathDodgesFireAndGoesForRepairBeforeGoingOn() {
+    // A fighter flies a loop above a cave floor with a repair pad; the player is far away. At each
+    // step a pilot thinking afresh is shown the world as it is, where it follows its path; the
+    // same world with its shield gone and a shot coming down on it, where it dodges first; and the
+    // world with its hull low, where it goes for the pad first (krav-verktyg.md W6, B1).
+    PathDef loop =
+        new PathDef("slingan", List.of(new Point(8000, 11_000), new Point(12_000, 11_000)), true);
+    EnemyDef flier =
+        with(ship("flygare", "enemy-fighter", 8000, 11_000, "path"), "slingan", "", "");
+    LevelDef base =
+        level(
+            List.of(new SpawnDef(16_000, 16_000, 0)),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(flier),
+            List.of(loop));
+    WallDef floor =
+        new WallDef(
+            "golv",
+            List.of(
+                new Point(6000, 9800),
+                new Point(14_000, 9800),
+                new Point(14_000, 10_000),
+                new Point(6000, 10_000)));
+    LevelDef level =
+        new LevelDef(
+            base.formatVersion(),
+            base.name(),
+            base.width(),
+            base.height(),
+            List.of(floor),
+            base.bodies(),
+            base.freeBodies(),
+            base.spawns(),
+            new Point(0, -40),
+            false,
+            "",
+            "",
+            base.edge(),
+            base.drag(),
+            base.fuel(),
+            base.modes(),
+            base.gravityRole(),
+            base.minView(),
+            base.maxView(),
+            List.of(),
+            List.of(new PadDef("platta", 9000, 10_020, 300, -1, List.of(PadDef.REPAIR))),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
+            base.enemies(),
+            base.paths(),
+            List.of());
+    for (String difficulty : BotWorlds.LEVELS) {
+      Run run = new Run(level, MatchSetup.DUEL, difficulty, 3);
+      double low = BotWorlds.fighter().hull() / 10;
+      int compared = 0;
+      for (int t = 0; t < 120 * 3; t++) {
+        run.step();
+        WorldView view = run.sim.view();
+        if (run.doing(1) == null || view.status(1).destroyed()) {
+          continue;
+        }
+        ShipState me = view.ship(1);
+        ShotState shot =
+            new ShotState(
+                me.x(), me.y() + 140, me.velocityX(), me.velocityY() - 700, 2, 0, "cannon", 0);
+        assertEquals(DuelBot.Doing.TASK, fresh(level, difficulty, view), difficulty + " at " + t);
+        assertEquals(
+            DuelBot.Doing.AVOID_SHOT,
+            fresh(level, difficulty, new AlteredView(view, List.of(shot), 1, Double.NaN, 0)),
+            difficulty + ": fire before the path, at " + t);
+        assertEquals(
+            DuelBot.Doing.SERVICE,
+            fresh(level, difficulty, new AlteredView(view, List.of(), 1, low, Double.NaN)),
+            difficulty + ": repair before the path, at " + t);
+        compared++;
+      }
+      assertTrue(compared > 100, difficulty + ": compared at " + compared + " steps");
+    }
+  }
+
+  /** What the pilot of the computer's ship in slot 1 chooses when it thinks for the first time. */
+  private static DuelBot.Doing fresh(LevelDef level, String difficulty, WorldView view) {
+    ComputerBot bot = (ComputerBot) BotWorlds.computer(level, difficulty, 1);
+    bot.decide(view, 1);
+    return bot.pilot().doing();
   }
 }
