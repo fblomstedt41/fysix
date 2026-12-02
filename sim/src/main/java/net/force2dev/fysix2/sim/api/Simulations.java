@@ -52,8 +52,10 @@ public final class Simulations {
    * weighed down by the equipment and the rounds each pilot starts with (FX_R03.06). In the mode
    * Waves the players must share the first player's team (FX_R09.01.04). A computer ship's class
    * must be among the match's {@link MatchSetup#ships()}, carry only weapons the match has, and its
-   * place must fit it and let its engine lift off, as a start point's (FX_R12.06). Like the other
-   * check it never throws.
+   * place must fit it and let its engine lift off, as a start point's (FX_R12.06). Its place must
+   * also leave room, clear of walls and bodies, for a ship it pushes aside when it comes in: its
+   * own radius and twice the largest ship's, a player's or the computer's, as a race's gate does.
+   * Like the other check it never throws.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played

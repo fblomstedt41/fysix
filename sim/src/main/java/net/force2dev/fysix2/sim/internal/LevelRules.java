@@ -206,6 +206,18 @@ public final class LevelRules {
             new Zones(level.zones()),
             Rules.of(setup.rules(), level));
     double[] gravity = new double[2];
+    // The largest ship that may stand on a computer ship's place when it comes in: a player's, or
+    // another computer ship's.
+    double largest = 0;
+    for (Pilot pilot : setup.pilots()) {
+      largest = StrictMath.max(largest, pilot.ship().radius());
+    }
+    for (EnemyDef enemy : level.enemies()) {
+      ShipDef ship = Computers.classOf(enemy, setup.ships());
+      if (ship != null) {
+        largest = StrictMath.max(largest, ship.radius());
+      }
+    }
     for (EnemyDef enemy : level.enemies()) {
       String where = "enemies[" + enemy.id() + "]";
       ShipDef ship = Computers.classOf(enemy, setup.ships());
@@ -225,7 +237,22 @@ public final class LevelRules {
                   + "', which the match does not have");
         }
       }
+      int before = problems.size();
       placement(level, walls, bodies, enemy.x(), enemy.y(), ship.radius(), true, where, problems);
+      if (problems.size() == before) {
+        // A ship already there is pushed aside, its radius and the incoming one's away, and must
+        // have room there too, as at a race's gate (flight lab W6, H1).
+        placement(
+            level,
+            walls,
+            bodies,
+            enemy.x(),
+            enemy.y(),
+            ship.radius() + 2 * largest + 1,
+            false,
+            where + " (room for a ship pushed aside)",
+            problems);
+      }
       pullAt.at(enemy.x(), enemy.y(), gravity);
       double pull =
           StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1])

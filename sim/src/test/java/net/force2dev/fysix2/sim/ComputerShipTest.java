@@ -448,6 +448,48 @@ class ComputerShipTest {
     assertTrue(StrictMath.hypot(dx, dy) >= 4 + 20, "pushed clear of the drone");
   }
 
+  @Test
+  @Krav({"FX_R12.06", "FX_R19.05"})
+  void aComputerShipsPlaceNeedsRoomForAShipItPushesAsideWhenItComesIn() {
+    // A drone (4 e) among Fighters (6 e) pushes a Fighter on its place 11 e aside, so it needs 17 e
+    // to a wall, as a race's gate does for its racers (flight lab W6, H1).
+    java.util.function.BiFunction<Double, EnemyDef, List<String>> problems =
+        (x, other) -> {
+          TestWorlds.Builder level =
+              TestWorlds.level(4000, 4000)
+                  .box("vägg", 1000, 1000, 1100, 3000)
+                  .spawn(3000, 2000, 90)
+                  .modes("waves")
+                  .enemy(enemy("e", x, 2000, "g"))
+                  .wave(1.0, "g");
+          if (other != null) {
+            level.enemy(other);
+          }
+          MatchSetup setup = match(level.build(), TestWorlds.modern(), MatchSetup.WAVES, 1);
+          ShipDef big = TestWorlds.shipClass("enemy-big", 10, 10, 2200, 300);
+          return Simulations.check(
+              new MatchSetup(
+                  setup.level(),
+                  setup.tuning(),
+                  setup.rules(),
+                  setup.weapons(),
+                  setup.pilots(),
+                  setup.seed(),
+                  setup.mode(),
+                  List.of(DRONE, big)));
+        };
+    assertEquals(
+        List.of("enemies[e] (room for a ship pushed aside): inside or touching a wall"),
+        problems.apply(985.0, null));
+    assertEquals(List.of(), problems.apply(983.0, null));
+    // A larger class among the computer's ships may stand there too: 4 + 2 × 10 + 1 e.
+    EnemyDef big = new EnemyDef("b", "enemy-big", 3000, 3000, 0, 1, EnemyDef.HUNT, "", "", "", "g");
+    assertEquals(
+        List.of("enemies[e] (room for a ship pushed aside): inside or touching a wall"),
+        problems.apply(983.0, big));
+    assertEquals(List.of(), problems.apply(975.0, big));
+  }
+
   /** The minelayer's weapon as it ships, with a time to lie and an anchor of the test's own. */
   private static WeaponDef mines(double life, boolean anchored, int maxLive, double rate) {
     return new WeaponDef(
