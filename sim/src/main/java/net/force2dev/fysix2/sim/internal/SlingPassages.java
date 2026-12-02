@@ -10,7 +10,7 @@ import net.force2dev.fysix2.sim.api.SimEvent;
 final class SlingPassages {
 
   /** The near zone of a body reaches two surface radii out from its surface (FX_R04.14). */
-  private static final double NEAR_ZONE_RADII = 3.0;
+  static final double NEAR_ZONE_RADII = 3.0;
 
   // Per ship and body: whether the ship is inside the near zone, how fast it came in, how far
   // around it has gone, its last angle around the body, and whether it touched the body.

@@ -270,6 +270,21 @@ public final class Formats {
   }
 
   /**
+   * Reads a mission (FX_R10.01, docs/adr/0067) and checks that it is well formed by itself ({@link
+   * MissionChecks#structure}). What it names in its level is checked against the level with {@link
+   * MissionChecks#references}.
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the mission
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static MissionDef readMission(InputStream in, String source) {
+    return MissionChecks.structure(
+        JsonCodec.read(in, source, MissionDef.class, NO_MIGRATIONS, FormatVersion.MISSION), source);
+  }
+
+  /**
    * Reads the parameters of a sound.
    *
    * @param in the JSON text

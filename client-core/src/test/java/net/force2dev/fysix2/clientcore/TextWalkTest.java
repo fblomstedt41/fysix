@@ -337,6 +337,34 @@ class TextWalkTest {
     playWatching(waves, seen, 240);
     seen.menu(waves.menu());
 
+    // A mission: its difficulty, then lost when its time is up with a goal reached and one failed,
+    // and another without a time limit that an event ends won (docs/adr/0067).
+    for (String walked : List.of("walk-lost.json", "walk-won.json")) {
+      byte[] mission;
+      try (var in = TextWalkTest.class.getResourceAsStream("/missions/" + walked)) {
+        mission = in.readAllBytes();
+      } catch (java.io.IOException e) {
+        throw new java.io.UncheckedIOException(e);
+      }
+      GameSessionTest.Game played =
+          game(Map.of("missions/prov.json", mission), language, new MemoryHome());
+      played.press("Enter");
+      played.select(seen.mark("setup.mode"));
+      for (int i = 0; i < 4; i++) {
+        played.press("Right");
+      }
+      seen.menu(played.menu());
+      played.select(seen.mark("setup.difficulty"));
+      for (int i = 0; i < 3; i++) {
+        played.press("Right");
+        seen.menu(played.menu());
+      }
+      played.select(seen.mark("setup.start"));
+      played.press("Enter");
+      playWatching(played, seen, 30);
+      seen.menu(played.menu());
+    }
+
     walkTheEditor(seen, language);
 
     // A game that cannot start.

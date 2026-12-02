@@ -971,7 +971,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R08.14
     text: "En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende."
     prio: Ska
@@ -1025,7 +1025,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R09.01.04
     text: "Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall."
     prio: Ska
@@ -1163,31 +1163,31 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R10.02
     text: "Måltyperna i tabellen ska finnas, var och en med sina inställningar."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R10.02.01
     text: "Måltypen Nå plats ska finnas: uppfyllt när skeppet är i en zon eller har passerat en port. Inställningar: zon, minsta eller högsta fart, måste landa."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.02.02
     text: "Måltypen Förstör ska finnas: uppfyllt när angivna föremål är förstörda. Inställningar: vilka, antal av en grupp."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.02.03
     text: "Måltypen Skydda ska finnas: uppfyllt när angivet föremål finns kvar när uppdraget slutar. Inställningar: vilket, lägsta skrov."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.02.04
     text: "Måltypen Leverera ska finnas: uppfyllt när en last har lämnats i en zon. Inställningar: last, zon, högsta skada."
     prio: Ska
@@ -1199,73 +1199,73 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.02.06
     text: "Måltypen Överlev ska finnas: uppfyllt när en tid har gått. Inställningar: tid."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.02.07
     text: "Måltypen Håll ska finnas: uppfyllt när skeppet har varit i en zon en sammanlagd tid. Inställningar: zon, tid."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.02.08
     text: "Måltypen Flygkonst ska finnas: uppfyllt när en fart, en bana eller en slunga har uppnåtts. Inställningar: minsta fart, antal varv runt en kropp, slunga förbi en viss kropp."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.02.09
     text: "Måltypen Osedd ska finnas: uppfyllt när ingen vakt har upptäckt skeppet. Inställningar: vilka vakter."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.03
     text: "Ett uppdrag ska vara vunnet när alla obligatoriska mål är uppfyllda, och förlorat när ett obligatoriskt mål misslyckas eller spelaren saknar liv."
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R10.04
     text: "Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R10.04.01
     text: "Utlösaren »uppdraget börjar« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.02
     text: "Utlösaren »en tid har gått« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.03
     text: "Utlösaren »ett föremål går in i eller ut ur en zon« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.04
     text: "Utlösaren »ett föremål förstörs« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.05
     text: "Utlösaren »ett föremåls skrov går under en gräns« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.06
     text: "Utlösaren »en last lämnas« ska finnas."
     prio: Ska
@@ -1277,103 +1277,103 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.08
     text: "Utlösaren »en räknare når ett värde« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.09
     text: "Utlösaren »ett mål uppfylls eller misslyckas« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.10
     text: "Utlösaren »spelaren landar« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.11
     text: "Utlösaren »spelaren förstörs« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.12
     text: "Utlösaren »en fart uppnås i en zon« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.13
     text: "Utlösaren »en tryckvåg når en zon« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.14
     text: "Villkoret »en räknare jämförs med ett värde« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.15
     text: "Villkoret »en flagga är satt« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.16
     text: "Villkoret »ett föremål finns kvar« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.17
     text: "Villkoret »spelaren har ett visst plock eller en viss last« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R10.04.18
     text: "Villkoret »tiden är före eller efter en gräns« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.19
     text: "Villkoret »svårighetsgraden är en viss« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.20
     text: "Åtgärden »visa text« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.21
     text: "Åtgärden »visa eller dölj ett mål« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.22
     text: "Åtgärden »sätt ett mål som uppfyllt eller misslyckat« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.23
     text: "Åtgärden »skicka in en grupp skepp« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.24
     text: "Åtgärden »öppna eller stäng en dörr« ska finnas."
     prio: Ska
@@ -1385,91 +1385,91 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.26
     text: "Åtgärden »starta eller stoppa en kropps bana« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.27
     text: "Åtgärden »utlös en explosion eller tryckvåg« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.28
     text: "Åtgärden »ge eller ta ett plock« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.29
     text: "Åtgärden »ändra en räknare eller flagga« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.30
     text: "Åtgärden »starta en tidräknare« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.31
     text: "Åtgärden »flytta kameran« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.32
     text: "Åtgärden »spela ett ljud eller byt musik« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R10.04.33
     text: "Åtgärden »spara kontrollpunkt« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.34
     text: "Åtgärden »flytta ett föremål« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.35
     text: "Åtgärden »byt lag på ett torn« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.36
     text: "Åtgärden »avsluta uppdraget som vunnet eller förlorat« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.04.37
     text: "Utlösaren »ett föremål som uppdraget behöver går förlorat« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R10.05
     text: "Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar."
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R10.06
     text: "Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R10.07
     text: "Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget."
     prio: Bör
@@ -1481,13 +1481,13 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R10.09
     text: "Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån."
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R10.10
     text: "Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada."
     prio: Bör
@@ -1505,19 +1505,19 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R10.13
     text: "Uppdragslogiken ska köras i simuleringen och vara deterministisk."
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R10.14
     text: "Inget i ett uppdrag ska kräva programmering."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R10.15
     text: "Egna skript som komplement för avancerade byggare."
     prio: Kan

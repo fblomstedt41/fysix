@@ -8,6 +8,7 @@ import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -21,6 +22,7 @@ import net.force2dev.fysix2.sim.api.EventSink;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.MatchStatus;
+import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.PredictedPath;
@@ -104,6 +106,11 @@ public final class World implements Simulation {
 
   private final Zones zones;
 
+  private final GravityPoints points;
+
+  /** The mission, when the match is one (FX_R09.01.03, FX_R10.13). */
+  private final Mission mission;
+
   /** Whether the level has a star, whose heat is looked for each step. */
   private final boolean stars;
 
@@ -133,7 +140,9 @@ public final class World implements Simulation {
         false,
         false,
         false,
-        List.of());
+        List.of(),
+        null,
+        "");
   }
 
   /**
@@ -153,7 +162,9 @@ public final class World implements Simulation {
         setup.race(),
         MatchSetup.RACE_FIRST.equals(setup.mode()),
         setup.waves(),
-        setup.ships());
+        setup.ships(),
+        setup.isMission() ? setup.mission() : null,
+        setup.difficulty());
   }
 
   private World(
@@ -167,21 +178,25 @@ public final class World implements Simulation {
       boolean race,
       boolean firstPast,
       boolean wavesMode,
-      List<ShipDef> classes) {
+      List<ShipDef> classes,
+      MissionDef missionDef,
+      String difficulty) {
     this.level = level;
     this.seed = seed;
     this.rules = rules;
     this.tuning = new Tuning(tuningSet);
     this.bodies = new Bodies(level.bodies());
     this.zones = new Zones(level.zones());
-    this.pull = new Gravity(bodies, new GravityPoints(level.gravityPoints()), zones, rules);
+    this.points = new GravityPoints(level.gravityPoints());
+    this.pull = new Gravity(bodies, points, zones, rules);
     this.pads = new Pads(level.pads());
     this.allWalls = Edges.walls(level, pads.walls());
     this.walls = new Walls(allWalls, level.width(), level.height());
     this.nearEdges = new int[walls.edgeCount];
     this.mover = new Mover(walls, bodies, tuning);
     // Only a match has computer ships: the flight lab's level holds none (FX_R12.06).
-    int computerSlots = pilots.isEmpty() ? 0 : Computers.slots(level, wavesMode);
+    List<String> groups = Computers.groupsOf(missionDef);
+    int computerSlots = pilots.isEmpty() ? 0 : Computers.slots(level, wavesMode, groups);
     this.ships = new Ships(level.spawns(), players, pilots, weapons, computerSlots);
     this.free = new FreeBodies(level.freeBodies(), players + computerSlots);
     for (ContainerDef container : level.containers()) {
@@ -209,7 +224,8 @@ public final class World implements Simulation {
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.mines = new Mines(ships, free, combat);
-    this.pickups = new Pickups(level.pickups(), ships, tuning);
+    this.pickups =
+        new Pickups(level.pickups(), ships, tuning, missionDef != null ? players : ships.count);
     this.duel = new Duel(ships, rules, players);
     this.race =
         new Race(
@@ -224,8 +240,28 @@ public final class World implements Simulation {
             level.height(),
             LevelDef.EDGE_WRAP.equals(level.edge()),
             players);
-    this.computers = new Computers(level, ships, respawns, players, wavesMode, classes, weapons);
+    this.computers =
+        new Computers(level, ships, respawns, players, wavesMode, groups, classes, weapons);
     this.enemyWaves = new EnemyWaves(wavesMode, level.waves(), computers, ships, rules, players);
+    this.mission =
+        new Mission(
+            missionDef,
+            difficulty,
+            level,
+            ships,
+            free,
+            bodies,
+            points,
+            turrets,
+            pickups,
+            computers,
+            zones,
+            pads,
+            walls,
+            waves,
+            combat,
+            rules,
+            tuning);
     this.abilities =
         new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
     if (LevelDef.FUEL_SCARCE.equals(level.fuel())) {
@@ -241,6 +277,7 @@ public final class World implements Simulation {
     if (computerSlots > 0) {
       computers.start();
     }
+    mission.start();
   }
 
   @Override
@@ -301,7 +338,7 @@ public final class World implements Simulation {
             waves.start(blast.x(), blast.y(), blast.push(), blast.radius(), -1, now, happened);
       }
     }
-    respawns.step(now, duel.over || enemyWaves.over, happened);
+    respawns.step(now, duel.over || enemyWaves.over || mission.over(), happened);
     combat.rememberStart();
     for (int i = 0; i < ships.count; i++) {
       if (ships.destroyed[i]) {
@@ -372,12 +409,16 @@ public final class World implements Simulation {
       wrap();
     }
     enemyWaves.step(now, happened);
+    // Last, so that the mission sees everything the step did (FX_R10.13).
+    mission.step(now, happened);
     tick++;
     bodies.update(tick);
     if (race.on) {
       race.check(now, tick, happened);
     } else if (enemyWaves.on) {
       enemyWaves.check(now, tick, happened);
+    } else if (mission.on) {
+      mission.check(now, happened);
     } else {
       duel.check(now, tick, happened);
     }
@@ -777,6 +818,8 @@ public final class World implements Simulation {
         pickups.hash(turrets.hash(race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash)))))));
     // Nothing is added for a match without computer ships or waves: its sum is what it was.
     hash = enemyWaves.hash(computers.hash(hash));
+    // Nor for a match that is no mission.
+    hash = mission.hash(hash);
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -840,9 +883,21 @@ public final class World implements Simulation {
       if (race.on) {
         return new MatchStatus(race.over, race.winner, left);
       }
+      if (mission.on) {
+        long limit = mission.limitSteps();
+        return new MatchStatus(
+            mission.over(),
+            mission.winner(),
+            limit > 0 ? StrictMath.max(0, limit - tick) * DT : -1);
+      }
       return enemyWaves.on
           ? new MatchStatus(enemyWaves.over, enemyWaves.winner, left)
           : new MatchStatus(duel.over, duel.winner, left);
+    }
+
+    @Override
+    public MissionStatus mission() {
+      return mission.status();
     }
 
     @Override
@@ -966,7 +1021,7 @@ public final class World implements Simulation {
     public double pullFrom(int body, double x, double y) {
       double dx = bodies.x[body] - x;
       double dy = bodies.y[body] - y;
-      return Bodies.pull(bodies.defs[body], StrictMath.sqrt(dx * dx + dy * dy));
+      return bodies.pullOf(body, StrictMath.sqrt(dx * dx + dy * dy));
     }
 
     @Override

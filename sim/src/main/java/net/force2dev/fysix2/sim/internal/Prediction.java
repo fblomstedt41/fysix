@@ -79,12 +79,12 @@ final class Prediction {
         double dx = bodies.positionX(b, at) - px;
         double dy = bodies.positionY(b, at) - py;
         double distance = StrictMath.sqrt(dx * dx + dy * dy);
-        double pull = Bodies.pull(bodies.defs[b], distance);
+        double pull = bodies.pullOf(b, distance);
         if (pull > 0 && distance > 0) {
           ax += dx / distance * pull;
           ay += dy / distance * pull;
         }
-        inRange |= distance < bodies.defs[b].range();
+        inRange |= bodies.reaches(b, distance);
       }
       pull[0] = ax;
       pull[1] = ay;

@@ -2,6 +2,7 @@ package net.force2dev.fysix2.sim.api;
 
 import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -17,11 +18,15 @@ import net.force2dev.fysix2.format.api.WeaponDef;
  * @param weapons the weapons the ship classes may carry, by id
  * @param pilots one per player slot, in slot order; slot i starts at the level's start point i
  * @param seed the seed of everything random in the match
- * @param mode how the match is played and won: {@link #DUEL}, {@link #RACE}, {@link #RACE_FIRST} or
- *     {@link #WAVES}; the level must name it among its modes, a race of either kind as {@code race}
- *     (FX_R09.02)
+ * @param mode how the match is played and won: {@link #DUEL}, {@link #RACE}, {@link #RACE_FIRST},
+ *     {@link #WAVES} or {@link #MISSION}; the level must name it among its modes, a race of either
+ *     kind as {@code race} (FX_R09.02)
  * @param ships the ship classes the level's computer ships may fly, by their ids (FX_R12.06); a
  *     match on a level whose computer ships fly a class not among them is refused
+ * @param mission the mission played, for the mode {@link #MISSION}; null for any other mode
+ *     (FX_R09.01.03, docs/adr/0067)
+ * @param difficulty the level of difficulty the mission is played at, one of {@link
+ *     MissionDef#DIFFICULTIES}, which the mission's conditions can ask for (FX_R10.04.19)
  */
 public record MatchSetup(
     LevelDef level,
@@ -31,7 +36,9 @@ public record MatchSetup(
     List<Pilot> pilots,
     long seed,
     String mode,
-    List<ShipDef> ships) {
+    List<ShipDef> ships,
+    MissionDef mission,
+    String difficulty) {
 
   /** The last ship or team in play wins (FX_R09.01.01). */
   public static final String DUEL = "duel";
@@ -53,6 +60,13 @@ public record MatchSetup(
    */
   public static final String WAVES = "waves";
 
+  /**
+   * One player fulfils a mission's goals (FX_R09.01.03, chapter 10): the match is won when every
+   * required goal is reached, and lost when one fails or the player has no life left (FX_R10.03).
+   * The level must be made for missions; the mission names it.
+   */
+  public static final String MISSION = "mission";
+
   /** Copies the lists, and refuses a mode the game does not know. */
   public MatchSetup {
     weapons = List.copyOf(weapons);
@@ -61,9 +75,71 @@ public record MatchSetup(
     if (!DUEL.equals(mode)
         && !RACE.equals(mode)
         && !RACE_FIRST.equals(mode)
-        && !WAVES.equals(mode)) {
+        && !WAVES.equals(mode)
+        && !MISSION.equals(mode)) {
       throw new IllegalArgumentException("unknown mode: " + mode);
     }
+  }
+
+  /**
+   * A match that is no mission, on a level whose computer ships fly some of the given classes.
+   *
+   * @param level the level
+   * @param tuning the tuning values
+   * @param rules the rule set
+   * @param weapons the weapons
+   * @param pilots one per player slot
+   * @param seed the seed
+   * @param mode how the match is played and won
+   * @param ships the ship classes the level's computer ships may fly
+   */
+  public MatchSetup(
+      LevelDef level,
+      TuningSet tuning,
+      RuleSet rules,
+      List<WeaponDef> weapons,
+      List<Pilot> pilots,
+      long seed,
+      String mode,
+      List<ShipDef> ships) {
+    this(level, tuning, rules, weapons, pilots, seed, mode, ships, null, MissionDef.MEDIUM);
+  }
+
+  /**
+   * A mission (FX_R09.01.03) for one player, played at a level of difficulty.
+   *
+   * @param level the mission's level
+   * @param tuning the tuning values
+   * @param rules the rule set
+   * @param weapons the weapons
+   * @param pilot the player, flying what the mission starts it with
+   * @param seed the seed
+   * @param ships the ship classes the level's computer ships may fly
+   * @param mission the mission
+   * @param difficulty the level of difficulty, one of {@link MissionDef#DIFFICULTIES}
+   * @return the setup
+   */
+  public static MatchSetup mission(
+      LevelDef level,
+      TuningSet tuning,
+      RuleSet rules,
+      List<WeaponDef> weapons,
+      Pilot pilot,
+      long seed,
+      List<ShipDef> ships,
+      MissionDef mission,
+      String difficulty) {
+    return new MatchSetup(
+        level, tuning, rules, weapons, List.of(pilot), seed, MISSION, ships, mission, difficulty);
+  }
+
+  /**
+   * Tells whether the match is of the mode Mission.
+   *
+   * @return true for {@link #MISSION}
+   */
+  public boolean isMission() {
+    return MISSION.equals(mode);
   }
 
   /**

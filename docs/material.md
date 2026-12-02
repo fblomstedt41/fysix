@@ -32,7 +32,9 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/snalskjutsen.json` | Bana: Snålskjutsen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/solvinden.json` | Bana: Solvinden (lopp, 100 000 e bred) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/tvillingarna.json` | Bana: Tvillingarna | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `levels/uppdragsprov.json` | Bana: Uppdragsprov (uppdrag) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/vagbrytaren.json` | Bana: Vågbrytaren (vågor) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
+| `missions/prov.json` | Uppdrag: Provuppdraget, på Uppdragsprov (`docs/adr/0067`) | Skriven för projektet i uppdragsformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/pass.vert` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |

@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
+import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.WavesStatus;
@@ -166,6 +167,7 @@ public final class GameFlow {
             data.levelNames("duel"),
             data.levelNames("race"),
             data.levelNames("waves"),
+            data.missionNames(),
             data.ruleNames(),
             data.ruleLives());
     made.carry(data.fighter);
@@ -310,7 +312,9 @@ public final class GameFlow {
       match.frame(seconds);
       audio.update(match.view(), match.events, match.picture.listeners(match.view()), seconds);
       if (match.finished()) {
-        environment.recordings().accept(match.recording());
+        if (match.recorded()) {
+          environment.recordings().accept(match.recording());
+        }
         audio.stopAll();
         series.matchEnded(match.view().match().winner());
         keepBestTime();
@@ -470,7 +474,9 @@ public final class GameFlow {
           resume();
         } else {
           audio.stopAll();
-          environment.recordings().accept(match.recording());
+          if (match.recorded()) {
+            environment.recordings().accept(match.recording());
+          }
           match = null;
           go(State.MAIN);
         }
@@ -837,6 +843,7 @@ public final class GameFlow {
                   switch (setup.modeName()) {
                     case MatchSetup.DUEL -> "setup.title";
                     case MatchSetup.WAVES -> "setup.wavesTitle";
+                    case MatchSetup.MISSION -> "setup.missionTitle";
                     default -> "setup.raceTitle";
                   }),
               rows,
@@ -922,6 +929,13 @@ public final class GameFlow {
    * (FX_R01.08), wrapped at whole words; then what is wrong, if anything.
    */
   private List<String> setupLines() {
+    if (setup.mission()) {
+      // A mission is told by its briefing.
+      List<String> lines =
+          new ArrayList<>(wrap(data.missions.get(setup.level).briefing(), DESCRIPTION_WIDTH));
+      lines.add(message);
+      return lines;
+    }
     LevelDef level =
         data.levels.get(data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level));
     List<String> lines = new ArrayList<>(wrap(level.description(), DESCRIPTION_WIDTH));
@@ -1026,6 +1040,12 @@ public final class GameFlow {
 
   private String resultTitle(Texts texts) {
     int winner = match.view().match().winner();
+    if (match.mission != null) {
+      // A mission: won or lost (FX_R10.03).
+      return texts.format(
+          match.view().mission().won() ? "results.missionWon" : "results.missionLost",
+          match.mission.name());
+    }
     WavesStatus waves = match.view().waves();
     if (waves.waves() > 0) {
       // The waves: beaten, or how far the players came (FX_R09.01.04).
@@ -1117,6 +1137,23 @@ public final class GameFlow {
     if (waves.waves() > 0) {
       lines.add("");
       lines.add(texts.format("results.waves", waves.beaten(), waves.waves(), enemiesDown()));
+    }
+    if (match.mission != null) {
+      // Each goal the player was shown, reached or not (FX_R10.08).
+      lines.add("");
+      List<GoalStatus> goals = match.view().mission().goals();
+      for (int g = 0; g < goals.size(); g++) {
+        if (goals.get(g).shown()) {
+          lines.add(
+              texts.format(
+                  switch (goals.get(g).state()) {
+                    case DONE -> "hud.goalDone";
+                    case FAILED -> "hud.goalFailed";
+                    case PENDING -> "hud.goal";
+                  },
+                  match.mission.goals().get(g).text()));
+        }
+      }
     }
     if (series.winsNeeded() > 1) {
       StringBuilder standing =

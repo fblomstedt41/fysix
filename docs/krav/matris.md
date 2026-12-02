@@ -13,7 +13,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 29 | 50 | 0 |
 | W6 | 15 | 12 | 15 | 0 |
-| W7 | 80 | 0 | 0 | 0 |
+| W7 | 80 | 47 | 56 | 0 |
 | W8 | 40 | 1 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
@@ -91,7 +91,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R18.23 | Ska | klar | `GameSessionTest.aDuelIsRecordedAndPlaysBackToTheSameEndWithTheSameProgramAndFilesOnly`, `LabSessionTest.everyFlightIsRecordedAndPlaysBackToTheSameEndIncludingTunedValues`, `LabSessionTest.theRecordingCarriesTheChecksumsOfTheFilesTheLabRead`, `VersionTest.theProgramVersionIsTheCommitTheProgramWasBuiltFrom`, `ReplayTest.aRecordingMadeWithAnotherProgramLevelOrDataIsRefused`, `ReplayTest.theHeaderCarriesProgramVersionAndChecksums` | – |
 | FX_R18.24 | Ska | klar | `CameraAndSceneTest.shapesFarOutInALargeLevelArePlacedAsExactlyAsNearTheOrigin`, `CameraAndSceneTest.theShipIsDrawnAtTheCentreWhereverItIsInTheWorld`, `CameraAndSceneTest.bodiesAndWallsFarOutAreDrawnAsExactlyAsNearTheOrigin`, `GameViewTest.farFromTheOriginADuelIsDrawnExactlyAsNearIt`, `GameViewTest.farFromTheOriginAnExplosionsFrontIsPlacedExactlyAsNearIt` | – |
 | FX_R19.03 | Ska | pågår | `LabSessionTest.aControlHeldWhenAFrameBeginsActsInThatFramesFirstStep`, `MatchTest.controlsReachTheSimulationInTheVeryNextStep` | – |
-| FX_R19.05 | Ska | klar | `GameSessionTest.anOwnLevelTooLargeForTheGameIsNamedAndTheGameOpensWithoutIt`, `GameSessionTest.anOwnLevelWhoseReadingFailsIsNamedAndTheGameOpensWithoutIt`, `GameSessionTest.aShipClassWithAWeaponTheGameHasNotIsFoundWhenTheGameOpens`, `GameSessionTest.aTuningFileWithoutOneOfTheClientsValuesIsNamedWhenTheGameOpens`, `GameSessionTest.aClientValueTheGameCannotUseIsNamedWhenTheGameOpens`, `GameSessionTest.aTuningValueNoPartOfTheGameUsesIsNamedWhenTheGameOpens`, `GameSessionTest.aTuningValueThatMakesALevelUnplayableIsNamedWithItsFile`, `GameSessionTest.settingsThatNameAnActionTheGameHasNotStillOpenTheGame`, `GameSessionTest.aBotsFileWithoutALevelTheSetupOffersIsNamedWhenTheGameOpens`, `GameSessionTest.everyBrokenDataFileIsNamedWhenTheGameOpens`, `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.aClientValueTheGameHasNoMeaningForIsAnErrorThatNamesFileAndValue`, `BotsFormatTest.aValueTheBotsHaveNoMeaningForIsNamed`, `BotsFormatTest.aFileWithFewerThanThreeLevelsIsRefused`, `FormatsTest.eachWorldSettingOfALevelIsCheckedAndAWrongOneIsNamed`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `FormatsTest.eachFieldOfAComputerShipAPathAndAWaveIsCheckedAndAWrongOneIsNamed`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aMissingOrMistypedFieldIsAnErrorThatNamesTheField`, `FormatsTest.brokenJsonIsAnErrorNotACrash`, `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `FormatsTest.bodiesThatCircleEachOtherAreRejected`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `FormatsTest.aBrokenTuningFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBrokenShipFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBodyWithAnAbsurdRangeAndANameKeptForTheGameAreRejected`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile`, `FormatsTest.aVersionOneSettingsFileGivesEachEffectTheShareItHadAndEachIsCheckedOnItsOwn`, `FormatsTest.everyShippedSoundIsAParameterFileAndAWrongValueNamesTheFileAndTheField`, `FormatsTest.aWeaponFromVersionTwoFiresShotsAndTheMinelayersWeaponLaysMines`, `NumbersTest.everyNumberInEveryShippedFileIsRefusedNamingItsFieldWhenNoDoubleCanHoldIt`, `NumbersTest.everyNumberOfEveryShippedLevelIsRefusedNamingItsFieldBeyondAMillionOrBelowAMillionth`, `NumbersTest.aFieldLargerThanAnyWorldCanHoldIsRefusedThoughItIsANumber`, `NumbersTest.aLevelMadeInMemoryWithANumberThatIsNoNumberIsRefusedNamingIt`, `ComputerShipTest.aMatchIsRefusedWhenAComputerShipCannotFlyThere`, `ComputerShipTest.whatAComputerShipOrAWaveNamesMustBeThereAndBeItsBehavioursOwn`, `ComputerShipTest.aComputerShipWithoutABehaviourIsNamedAndTheCheckDoesNotThrow`, `ComputerShipTest.aMatchOfTheWavesWhosePlayersAreOnDifferentTeamsIsRefused`, `LevelRulesTest.aWallOfLongSlantingEdgesAcrossTheLargestFieldIsCheckedWithoutFillingTheGrid` | – |
+| FX_R19.05 | Ska | klar | `GameSessionTest.anOwnLevelTooLargeForTheGameIsNamedAndTheGameOpensWithoutIt`, `GameSessionTest.anOwnLevelWhoseReadingFailsIsNamedAndTheGameOpensWithoutIt`, `GameSessionTest.aShipClassWithAWeaponTheGameHasNotIsFoundWhenTheGameOpens`, `GameSessionTest.aTuningFileWithoutOneOfTheClientsValuesIsNamedWhenTheGameOpens`, `GameSessionTest.aClientValueTheGameCannotUseIsNamedWhenTheGameOpens`, `GameSessionTest.aTuningValueNoPartOfTheGameUsesIsNamedWhenTheGameOpens`, `GameSessionTest.aTuningValueThatMakesALevelUnplayableIsNamedWithItsFile`, `GameSessionTest.settingsThatNameAnActionTheGameHasNotStillOpenTheGame`, `GameSessionTest.aBotsFileWithoutALevelTheSetupOffersIsNamedWhenTheGameOpens`, `GameSessionTest.everyBrokenDataFileIsNamedWhenTheGameOpens`, `LabSessionTest.aMissingOrBrokenFileStopsTheLabWithItsNameAndNoStandInLevel`, `LabSessionTest.aTuningFileWithAnUnusedOrMissingValueIsAnErrorThatNamesFileAndValue`, `LabSessionTest.aClientValueTheGameHasNoMeaningForIsAnErrorThatNamesFileAndValue`, `BotsFormatTest.aValueTheBotsHaveNoMeaningForIsNamed`, `BotsFormatTest.aFileWithFewerThanThreeLevelsIsRefused`, `FormatsTest.eachWorldSettingOfALevelIsCheckedAndAWrongOneIsNamed`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `FormatsTest.eachFieldOfAComputerShipAPathAndAWaveIsCheckedAndAWrongOneIsNamed`, `FormatsTest.aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected`, `FormatsTest.anUnknownFieldIsAnErrorThatNamesTheField`, `FormatsTest.aMissingOrMistypedFieldIsAnErrorThatNamesTheField`, `FormatsTest.brokenJsonIsAnErrorNotACrash`, `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `FormatsTest.bodiesThatCircleEachOtherAreRejected`, `FormatsTest.aShipClassWithValuesTheGameHasNoMeaningForIsRejected`, `FormatsTest.aRuleSetWithValuesOutsideTheirRangeIsRejected`, `FormatsTest.aBrokenTuningFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBrokenShipFileIsAnErrorThatNamesTheFileAndTheField`, `FormatsTest.aBodyWithAnAbsurdRangeAndANameKeptForTheGameAreRejected`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile`, `FormatsTest.aVersionOneSettingsFileGivesEachEffectTheShareItHadAndEachIsCheckedOnItsOwn`, `FormatsTest.everyShippedSoundIsAParameterFileAndAWrongValueNamesTheFileAndTheField`, `FormatsTest.aWeaponFromVersionTwoFiresShotsAndTheMinelayersWeaponLaysMines`, `MissionFormatTest.aValueWithNoMeaningIsNamedWithTheFileAndTheField`, `NumbersTest.everyNumberInEveryShippedFileIsRefusedNamingItsFieldWhenNoDoubleCanHoldIt`, `NumbersTest.everyNumberOfEveryShippedLevelIsRefusedNamingItsFieldBeyondAMillionOrBelowAMillionth`, `NumbersTest.aFieldLargerThanAnyWorldCanHoldIsRefusedThoughItIsANumber`, `NumbersTest.aLevelMadeInMemoryWithANumberThatIsNoNumberIsRefusedNamingIt`, `ComputerShipTest.aMatchIsRefusedWhenAComputerShipCannotFlyThere`, `ComputerShipTest.whatAComputerShipOrAWaveNamesMustBeThereAndBeItsBehavioursOwn`, `ComputerShipTest.aComputerShipWithoutABehaviourIsNamedAndTheCheckDoesNotThrow`, `ComputerShipTest.aMatchOfTheWavesWhosePlayersAreOnDifferentTeamsIsRefused`, `LevelRulesTest.aWallOfLongSlantingEdgesAcrossTheLargestFieldIsCheckedWithoutFillingTheGrid` | – |
 | FX_R19.06 | Ska | pågår | `LabSessionTest.aLabThatCouldNotStartLogsItOnceAndIsNotTriedAgain`, `LabSessionTest.anErrorWhileFlyingIsLoggedOnceShownAndNotRepeatedEveryFrame` | – |
 | FX_R19.07 | Ska | klar | `ArchitectureTest.nothingInTheGameUsesTheNetwork`, `ArchitectureTest.networkRuleCatchesThePlantedViolation` | – |
 
@@ -175,7 +175,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R15.11 | Ska | pågår | `AudioTest.everySoundIsAFileMadeFromItsParameterFile` | – |
 | FX_R15.12 | Ska | pågår | `AudioTest.theInventoryListsEveryFileTheGameShipsWith` | – |
 | FX_R16.01 | Ska | klar | `GameViewTest.theHeadsUpDisplayShowsWhatTheShipHasLeftItsSpeedWeaponLivesAndGoal`, `GameViewTest.theDisplayShowsWhatTheShipHasLeftAsItChanges`, `GameViewTest.theDisplayShowsTheFuelBurntAndTheLivesLost`, `GameRenderTest.aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays` | – |
-| FX_R16.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `WavesGameTest.theWavesAreChosenPlayedShownEndedWithTheirResultsAndRecorded`, `GameRenderTest.theMainMenuAndTheDuelSetupMatchTheirReferences` | – |
+| FX_R16.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `MissionGameTest.aMissionIsChosenInTheSetupWithItsDifficultyAndBriefing`, `WavesGameTest.theWavesAreChosenPlayedShownEndedWithTheirResultsAndRecorded`, `GameRenderTest.theMainMenuAndTheDuelSetupMatchTheirReferences` | – |
 | FX_R16.05 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `GameSessionTest.escapeGoesBackFromEveryMenuAndTheProgramEndsFromTheMainMenu`, `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads`, `GameRenderTest.thePauseMenuIsDrawnOverTheMatchWithoutTheDisplays`, `GameTest.theWindowEndsTheProgramWhenTheGameAsksAndOnlyThen` | – |
 | FX_R16.06 | Ska | pågår | `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.settingsThatNameAnActionTheGameHasNotStillOpenTheGame`, `GameViewTest.theEffectsSettingDecidesHowMuchExhaustAndHowManyFrontsAreDrawn`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
 | FX_R16.14 | Bör | klar | `GameSessionTest.theKeyTesterListsTheKeysHeldTogether`, `InputMapperTest.theKeyTesterSeesEveryKeyHeldAtOnce` | – |
@@ -242,7 +242,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.08 | Ska | klar | `GameViewTest.padsZonesAndGravityPointsAreDrawnSoThatTheirUseCanBeSeen`, `GameRenderTest.padsZonesGravityPointsAndWallMaterialsAreDrawnByWhatTheyDo`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `LevelWorldTest.aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone` | – |
 | FX_R08.07 | Ska | klar | `GameViewTest.theCameraComesNoCloserAndGoesNoFartherThanTheLevelSays`, `GameViewTest.aBodyTooLargeForTheFarthestViewIsShownWholeByTheRadar` | – |
 | FX_R09.01.02 | Ska | klar | `RaceBotTest.aRacingBotFinishesEveryShippedRaceLevel`, `GameSessionTest.fourRacersRaceFromTheMenuAndAllFourAreInTheResults`, `GameSessionTest.aRaceFirstToTheFinishEndsWhenTheFirstRacerIsThrough`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `GameSessionTest.theRacingBotFliesARaceFromTheMenuAndTheResultsShowTheBestTimeItCannotBeat`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.whenARacesTimeRunsOutTheFastestFinisherWinsAndWithoutOneNobody`, `RaceTest.firstToTheFinishEndsTheRaceWhenOneShipHasPassedTheLastGate` | – |
-| FX_R09.02 | Ska | klar | `GameSessionTest.aLevelThatIsNotForDuelsIsNotOfferedForADuel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `RaceTest.aRaceIsRefusedOnALevelThatIsNotForRaces` | – |
+| FX_R09.02 | Ska | klar | `GameSessionTest.aLevelThatIsNotForDuelsIsNotOfferedForADuel`, `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `MissionFormatTest.aLevelCanBeMadeForMissions`, `MissionMatchTest.theCheckRefusesAMissionThatCannotBePlayed`, `RaceTest.aRaceIsRefusedOnALevelThatIsNotForRaces` | – |
 | FX_R09.03 | Ska | pågår | `RaceTest.whenARacesTimeRunsOutTheFastestFinisherWinsAndWithoutOneNobody`, `RespawnTest.whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw` | – |
 | FX_R09.05 | Ska | klar | `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `GameSessionTest.theRacingBotFliesARaceFromTheMenuAndTheResultsShowTheBestTimeItCannotBeat`, `BestTimesTest.aFasterTimeIsKeptPerLevelAndRuleSetAndSurvivesARestart`, `BestTimesTest.aBotsTimeAndAnUnfinishedRaceAreNoRecord`, `GameRenderTest.aRaceInTheCanalShowsTheNextGateTheCurrentAndTheRaceDisplay`, `RecordsFormatTest.aBestTimeIsKeptPerLevelModeAndRuleSetWithTheMarkOfChangedRules`, `LevelRulesTest.aRaceGateWhoseCentreIsInAWallIsAnErrorSinceRacersComeBackThere`, `LevelRulesTest.aRaceGateNeedsRoomForAPushedRacerAndAnEngineThatCanLeave`, `RaceTest.aRaceIsWonByPassingTheGatesInOrderTheWayTheyPoint`, `RaceTest.passingTheLastGateFinishesTheRaceAndTheFastestWins`, `RaceTest.aRacerThatComesNoNearerItsNextGateForAWhileIsBroughtBackToTheLastGate`, `RaceTest.whereTheEdgeWrapsFallingThroughItTowardTheGateCountsAsComingNearer`, `RaceTest.aRacerSlowlyNearingAFarGateIsNotTakenBack`, `RaceTest.aDryRacerGlidingTowardItsNextGateFliesOnAndFinishes`, `RaceTest.aRacerLandedWithAnEmptyTankComesBackAtItsLastGateWithThePenaltyAndAFullTank`, `RaceTest.aDestroyedRacerComesBackAtItsLastGateWithAPenalty` | – |
 | FX_R09.11 | Ska | klar | `EditorWindowTest.everyShippedLevelOpensInTheEditorAndIsSavedAsOwn`, `GameSessionTest.theGameOffersFiveDuelLevelsTwoOfThemCavesAndFiveRaceLevels`, `ShippedLevelsTest.noGateOfARaceLevelReachesIntoABody`, `ShippedLevelsTest.inTheCanalEveryGateInACurrentSpansItFromBankToBank`, `ShippedLevelsTest.inTheCanalEveryGateReachesFromWallToWall` | – |
@@ -305,69 +305,69 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.03.12 | Ska | planerad | – | – |
 | FX_R07.13 | Ska | planerad | – | – |
 | FX_R07.15 | Ska | planerad | – | – |
-| FX_R08.13 | Bör | planerad | – | – |
-| FX_R09.01.03 | Ska | planerad | – | – |
+| FX_R08.13 | Bör | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.moveTheCameraIsToldWithThePlaceAndTheTime` | – |
+| FX_R09.01.03 | Ska | pågår | `MissionGameTest.aMissionIsChosenInTheSetupWithItsDifficultyAndBriefing`, `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionGameTest.aMissionLostEndsWithItsResults`, `MissionFormatTest.aLevelCanBeMadeForMissions`, `MissionMatchTest.aMissionIsPlayedByOnePlayerFlyingWhatTheMissionStartsItWith`, `MissionMatchTest.theCheckRefusesAMissionThatCannotBePlayed` | – |
 | FX_R09.16 | Ska | planerad | – | – |
-| FX_R10.01 | Ska | planerad | – | – |
-| FX_R10.02 | Ska | planerad | – | – |
-| FX_R10.02.01 | Ska | planerad | – | – |
-| FX_R10.02.02 | Ska | planerad | – | – |
-| FX_R10.02.03 | Ska | planerad | – | – |
+| FX_R10.01 | Ska | pågår | `MissionFormatTest.aMissionHoldsItsLevelGoalsEventsStartingEquipmentAndTexts`, `MissionFormatTest.aValueWithNoMeaningIsNamedWithTheFileAndTheField`, `MissionMatchTest.aMissionIsPlayedByOnePlayerFlyingWhatTheMissionStartsItWith` | – |
+| FX_R10.02 | Ska | pågår | `MissionFormatTest.everyGoalTriggerConditionAndActionOfThisVersionIsFilledInNotProgrammed`, `MissionGoalTest.aHiddenGoalIsNotJudgedUntilShownAndItsLimitsCountFromThen`, `MissionGoalTest.aGoalFailsWhenItsTimeOrItsFuelRunsOut` | – |
+| FX_R10.02.01 | Ska | klar | `MissionGoalTest.reachIsDoneInTheZoneAndWinsTheMission`, `MissionGoalTest.reachAsksForItsSpeedsAndALanding`, `MissionGoalTest.reachIsAGatePassedTheWayItPointsOrAPadLandedOn` | – |
+| FX_R10.02.02 | Ska | klar | `MissionGoalTest.destroyIsDoneWhenTheObjectsNamedAreDestroyed`, `MissionGoalTest.anObjectToDestroyThatIsLostOtherwiseCountsAsDestroyed`, `MissionGoalTest.destroyCountsTheShipsOfAGroup` | – |
+| FX_R10.02.03 | Ska | klar | `MissionGoalTest.protectFailsWhenItsObjectIsDestroyedAndTheMissionIsLost`, `MissionGoalTest.protectKeptToTheEndIsReachedWhenTheMissionIsWon` | – |
 | FX_R10.02.04 | Ska | planerad | – | – |
-| FX_R10.02.05 | Ska | planerad | – | – |
-| FX_R10.02.06 | Ska | planerad | – | – |
-| FX_R10.02.07 | Ska | planerad | – | – |
-| FX_R10.02.08 | Ska | planerad | – | – |
-| FX_R10.02.09 | Ska | planerad | – | – |
-| FX_R10.03 | Ska | planerad | – | – |
-| FX_R10.04 | Ska | planerad | – | – |
-| FX_R10.04.01 | Ska | planerad | – | – |
-| FX_R10.04.02 | Ska | planerad | – | – |
-| FX_R10.04.03 | Ska | planerad | – | – |
-| FX_R10.04.04 | Ska | planerad | – | – |
-| FX_R10.04.05 | Ska | planerad | – | – |
+| FX_R10.02.05 | Ska | klar | `MissionGoalTest.collectCountsThePickupsTaken`, `MissionGoalTest.inAMissionOnlyThePlayerTakesPickups`, `MissionGoalTest.collectWithABaseCountsOnlyWhatIsBroughtHome` | – |
+| FX_R10.02.06 | Ska | klar | `MissionGoalTest.surviveIsDoneWhenItsTimeHasPassed` | – |
+| FX_R10.02.07 | Ska | klar | `MissionGoalTest.holdCountsTheTimeInTheZoneInAll` | – |
+| FX_R10.02.08 | Ska | klar | `MissionGoalTest.aerobaticsIsASpeedReached`, `MissionGoalTest.aerobaticsCountsLapsRoundABody`, `MissionGoalTest.aerobaticsIsASlingPastABody` | – |
+| FX_R10.02.09 | Ska | klar | `MissionGoalTest.unseenFailsWhenAGuardSeesTheShipAndItsEngineIsSeenFarther`, `MissionGoalTest.onlyTheGuardsTheGoalNamesKeepWatch`, `MissionGoalTest.unseenWithATimeLimitIsReachedWhenTheTimeIsUpUnseen` | – |
+| FX_R10.03 | Ska | klar | `MissionGameTest.aMissionLostEndsWithItsResults`, `MissionFormatTest.aMissionThatCanNeverBeWonIsRefused`, `MissionFormatTest.aRequiredGoalHiddenAndNeverShownIsRefused`, `MissionActionTest.setAGoalReachedOrFailed`, `MissionActionTest.endTheMissionWonOrLost`, `MissionChaosTest.missionsPushedAboutAtRandomNeverLock`, `MissionChaosTest.missionsPushedAboutAtRandomForLongNeverLock`, `MissionGoalTest.reachIsDoneInTheZoneAndWinsTheMission`, `MissionGoalTest.protectFailsWhenItsObjectIsDestroyedAndTheMissionIsLost`, `MissionGoalTest.protectKeptToTheEndIsReachedWhenTheMissionIsWon`, `MissionGoalTest.surviveIsDoneWhenItsTimeHasPassed`, `MissionGoalTest.oneRequiredGoalReachedOfTwoDoesNotWinTheMission`, `MissionGoalTest.anOptionalGoalNeitherHoldsBackNorLosesTheMission`, `MissionGoalTest.theMissionIsLostWhenThePlayerHasNoLifeLeft`, `MissionGoalTest.whenItsTimeIsUpTheMissionIsLostWithARequiredGoalStillToReach` | – |
+| FX_R10.04 | Ska | pågår | `MissionFormatTest.everyGoalTriggerConditionAndActionOfThisVersionIsFilledInNotProgrammed`, `MissionActionTest.theActionsOfAnEventAreDoneInOrderAndStopWhenOneEndsTheMission`, `MissionEventTest.aTimeHappensEveryTimeItHasPassedOrOnlyOnce`, `MissionEventTest.everyConditionMustHoldAndASpentEventWaitsNoMore`, `MissionEventTest.anEventWithADelayDoesItsActionsAfterIt` | – |
+| FX_R10.04.01 | Ska | klar | `MissionEventTest.startHappensInTheFirstStepOnly` | – |
+| FX_R10.04.02 | Ska | klar | `MissionEventTest.aTimeHappensEveryTimeItHasPassedOrOnlyOnce`, `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime` | – |
+| FX_R10.04.03 | Ska | klar | `MissionEventTest.aShipGoingIntoAZoneAndAnObjectLeavingOneSetEventsOff` | – |
+| FX_R10.04.04 | Ska | klar | `MissionEventTest.anObjectDestroyedSetsAnEventOff` | – |
+| FX_R10.04.05 | Ska | klar | `MissionEventTest.aHullGoingBelowALimitSetsAnEventOffOnce` | – |
 | FX_R10.04.06 | Ska | planerad | – | – |
-| FX_R10.04.07 | Ska | planerad | – | – |
-| FX_R10.04.08 | Ska | planerad | – | – |
-| FX_R10.04.09 | Ska | planerad | – | – |
-| FX_R10.04.10 | Ska | planerad | – | – |
-| FX_R10.04.11 | Ska | planerad | – | – |
-| FX_R10.04.12 | Ska | planerad | – | – |
-| FX_R10.04.13 | Ska | planerad | – | – |
-| FX_R10.04.14 | Ska | planerad | – | – |
-| FX_R10.04.15 | Ska | planerad | – | – |
-| FX_R10.04.16 | Ska | planerad | – | – |
-| FX_R10.04.17 | Ska | planerad | – | – |
-| FX_R10.04.18 | Ska | planerad | – | – |
-| FX_R10.04.19 | Ska | planerad | – | – |
-| FX_R10.04.20 | Ska | planerad | – | – |
-| FX_R10.04.21 | Ska | planerad | – | – |
-| FX_R10.04.22 | Ska | planerad | – | – |
-| FX_R10.04.23 | Ska | planerad | – | – |
+| FX_R10.04.07 | Ska | klar | `MissionEventTest.aPickupTakenSetsAnEventOff` | – |
+| FX_R10.04.08 | Ska | klar | `MissionEventTest.aCounterReachingAValueSetsAnEventOffInTheSameStep` | – |
+| FX_R10.04.09 | Ska | klar | `MissionEventTest.aGoalReachedOrFailedSetsAnEventOff` | – |
+| FX_R10.04.10 | Ska | klar | `MissionEventTest.thePlayerLandingSetsAnEventOff` | – |
+| FX_R10.04.11 | Ska | klar | `MissionEventTest.thePlayerDestroyedSetsAnEventOff` | – |
+| FX_R10.04.12 | Ska | klar | `MissionEventTest.aSpeedReachedInAZoneSetsAnEventOff` | – |
+| FX_R10.04.13 | Ska | klar | `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff` | – |
+| FX_R10.04.14 | Ska | klar | `MissionEventTest.aCounterComparedWithAValueHoldsOrNot` | – |
+| FX_R10.04.15 | Ska | klar | `MissionEventTest.aFlagSetHoldsOnlyOnceAnEventHasSetIt` | – |
+| FX_R10.04.16 | Ska | klar | `MissionEventTest.anObjectStillThereHoldsUntilItIsGone` | – |
+| FX_R10.04.17 | Ska | pågår | `MissionActionTest.aPickupIsGivenAndTakenAway`, `MissionEventTest.thePlayerHoldingAPickupHolds` | – |
+| FX_R10.04.18 | Ska | klar | `MissionEventTest.theTimeBeforeOrAfterALimitHolds` | – |
+| FX_R10.04.19 | Ska | klar | `MissionNamesTest.theSetupsLevelsOfDifficultyAreTheMissionsOwn`, `MissionEventTest.theLevelOfDifficultyHoldsWhenItIsTheOnePlayed` | – |
+| FX_R10.04.20 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showTextToldWithItsWords` | – |
+| FX_R10.04.21 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showOrHideAGoalChangesTheGoalsShown`, `MissionGoalTest.aHiddenGoalIsNotJudgedUntilShownAndItsLimitsCountFromThen` | – |
+| FX_R10.04.22 | Ska | klar | `MissionActionTest.setAGoalReachedOrFailed` | – |
+| FX_R10.04.23 | Ska | klar | `MissionActionTest.sendInAGroupBringsItsShipsInAndOnlyThoseNotInPlay` | – |
 | FX_R10.04.24 | Ska | planerad | – | – |
-| FX_R10.04.25 | Ska | planerad | – | – |
-| FX_R10.04.26 | Ska | planerad | – | – |
-| FX_R10.04.27 | Ska | planerad | – | – |
-| FX_R10.04.28 | Ska | planerad | – | – |
-| FX_R10.04.29 | Ska | planerad | – | – |
-| FX_R10.04.30 | Ska | planerad | – | – |
-| FX_R10.04.31 | Ska | planerad | – | – |
-| FX_R10.04.32 | Ska | planerad | – | – |
-| FX_R10.04.33 | Ska | planerad | – | – |
-| FX_R10.04.34 | Ska | planerad | – | – |
-| FX_R10.04.35 | Ska | planerad | – | – |
-| FX_R10.04.36 | Ska | planerad | – | – |
-| FX_R10.04.37 | Ska | planerad | – | – |
-| FX_R10.05 | Ska | planerad | – | – |
-| FX_R10.06 | Ska | planerad | – | – |
+| FX_R10.04.25 | Ska | klar | `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn` | – |
+| FX_R10.04.26 | Ska | klar | `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood` | – |
+| FX_R10.04.27 | Ska | klar | `MissionActionTest.anExplosionHurtsNearItsCentreAndAShockwaveOnlyPushes`, `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff` | – |
+| FX_R10.04.28 | Ska | klar | `MissionActionTest.aPickupIsGivenAndTakenAway` | – |
+| FX_R10.04.29 | Ska | klar | `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled`, `MissionEventTest.aFlagSetHoldsOnlyOnceAnEventHasSetIt` | – |
+| FX_R10.04.30 | Ska | klar | `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime` | – |
+| FX_R10.04.31 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.moveTheCameraIsToldWithThePlaceAndTheTime` | – |
+| FX_R10.04.32 | Ska | pågår | `AudioTest.everyEventHasASoundOfItsOwn`, `MissionNamesTest.aMissionThatPlaysASoundTheGameLacksStopsTheGameAtStart`, `MissionActionTest.playASoundOrChangeTheMusicIsTold` | – |
+| FX_R10.04.33 | Ska | klar | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` | – |
+| FX_R10.04.34 | Ska | klar | `MissionActionTest.anObjectIsMovedToAPlaceAtRestUnlessThePlaceIsInAWall` | – |
+| FX_R10.04.35 | Ska | klar | `MissionActionTest.aTurretChangesTeamAndSparesItsNewTeam` | – |
+| FX_R10.04.36 | Ska | klar | `MissionActionTest.endTheMissionWonOrLost` | – |
+| FX_R10.04.37 | Ska | klar | `MissionEventTest.anObjectTheMissionNeedsLostSetsAnEventOff`, `MissionEventTest.anObjectCaughtInABodyOrBeyondASoftEdgeIsLost` | – |
+| FX_R10.05 | Ska | klar | `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled`, `MissionActionTest.namedCountersFlagsAndTimersStartAtNothingAndAreShownByName`, `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime`, `MissionEventTest.aCounterReachingAValueSetsAnEventOffInTheSameStep` | – |
+| FX_R10.06 | Ska | klar | `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn`, `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood`, `MissionActionTest.anExplosionHurtsNearItsCentreAndAShockwaveOnlyPushes`, `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff` | – |
 | FX_R10.07 | Bör | planerad | – | – |
-| FX_R10.08 | Ska | planerad | – | – |
-| FX_R10.09 | Ska | planerad | – | – |
+| FX_R10.08 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showOrHideAGoalChangesTheGoalsShown` | – |
+| FX_R10.09 | Ska | pågår | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` | – |
 | FX_R10.10 | Bör | planerad | – | – |
 | FX_R10.11 | Ska | planerad | – | – |
-| FX_R10.12 | Ska | planerad | – | – |
-| FX_R10.13 | Ska | planerad | – | – |
-| FX_R10.14 | Ska | planerad | – | – |
+| FX_R10.12 | Ska | pågår | `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind`, `MissionFormatTest.theCheckOfNamesNeverThrows`, `MissionMatchTest.theCheckRefusesAMissionThatCannotBePlayed`, `MissionMatchTest.theCheckOfAMissionNeverThrows` | – |
+| FX_R10.13 | Ska | klar | `MissionMatchTest.theMissionRunsInTheSimulationAndTheSameInputGivesTheSameMission`, `MissionMatchTest.theMissionsStateIsPartOfTheStateSum`, `MissionMatchTest.aMatchThatIsNoMissionSumsAsItDid` | – |
+| FX_R10.14 | Ska | pågår | `MissionFormatTest.everyGoalTriggerConditionAndActionOfThisVersionIsFilledInNotProgrammed`, `MissionFormatTest.aFieldItsTypeDoesNotUseIsRefusedSoThatEveryFieldWrittenHasAnEffect` | – |
 | FX_R11.11 | Ska | planerad | – | – |
 | FX_R11.16 | Bör | planerad | – | – |
 | FX_R11.19 | Bör | planerad | – | – |

@@ -1,0 +1,138 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.GamePane;
+import net.force2dev.fysix2.clientcore.api.HudBlock;
+import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The mode Mission in the game (FX_R09.01.03, docs/adr/0067): chosen in the setup with its level of
+ * difficulty and its briefing, played with its goals on the display, marked in the world and on the
+ * radar, its texts shown and its camera moved, and ended with its results.
+ */
+class MissionGameTest {
+
+  /** Into the setup, with the mode Mission chosen. */
+  private static GameSessionTest.Game toMission() {
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    return game;
+  }
+
+  private static List<String> hud(GameSessionTest.Game game) {
+    List<String> lines = new ArrayList<>();
+    for (GamePane pane : game.session.panes(1280, 720)) {
+      for (HudBlock block : pane.hud()) {
+        lines.addAll(block.lines());
+      }
+    }
+    return lines;
+  }
+
+  @Test
+  @Krav({"FX_R09.01.03", "FX_R16.04"})
+  void aMissionIsChosenInTheSetupWithItsDifficultyAndBriefing() {
+    GameSessionTest.Game game = toMission();
+    assertEquals("Uppdrag", game.value("Läge"));
+    assertEquals("Uppdrag", game.menu().title());
+    assertEquals("Provuppdraget", game.value("Uppdrag"));
+    assertTrue(
+        String.join(" ", game.menu().lines()).contains("Tre kristaller ligger utspridda"),
+        game.menu().lines().toString());
+    game.select("Svårighetsgrad");
+    List<String> levels = new ArrayList<>();
+    for (int i = 0; i < 3; i++) {
+      levels.add(game.value("Svårighetsgrad"));
+      game.press("Right");
+    }
+    assertEquals(List.of("medel", "svår", "lätt"), levels);
+    // One player flies it, with what the mission gives: the second seat has nothing to choose.
+    assertEquals("", game.value("Spelare 2"));
+  }
+
+  @Test
+  @Krav({"FX_R09.01.03", "FX_R10.08", "FX_R10.04.20", "FX_R10.04.21", "FX_R10.04.31", "FX_R08.13"})
+  void theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut() {
+    GameSessionTest.Game game = toMission();
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    game.session.frame(GameSessionTest.FRAME);
+    List<String> shown = hud(game);
+    assertTrue(
+        shown.contains("> Hämta de tre kristallerna och landa med dem på hemmaplattan."),
+        "the mission's first text: " + shown);
+    assertTrue(
+        shown.contains("[ ] Landa med tre kristaller på hemmaplattan (0/3)"),
+        "a required goal and how far it has come: " + shown);
+    assertTrue(
+        shown.contains("( ) Skjut inte på bränslelagret (valfritt)"), "an optional goal: " + shown);
+    assertFalse(
+        shown.stream().anyMatch(line -> line.contains("stenblocket")),
+        "the hidden goal is not listed: " + shown);
+    assertTrue(
+        shown.stream().anyMatch(line -> line.startsWith("Liv 3   Tid kvar ")), shown.toString());
+    GamePane pane = game.session.panes(1280, 720).get(0);
+    // The camera is at the middle of the field for three seconds: the planet in the middle of the
+    // picture, and the goals ringed in the world and dotted on the radar.
+    List<DrawList.Disc> rings = new ArrayList<>();
+    for (DrawList.Shape shape : pane.scene().shapes()) {
+      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.FLAME && !disc.filled()) {
+        rings.add(disc);
+      }
+    }
+    assertTrue(rings.size() >= 4, "the three crystals and the pad: " + rings.size());
+    long dots =
+        pane.overlay().shapes().stream()
+            .filter(s -> s instanceof DrawList.Dot dot && dot.colour() == Palette.FLAME)
+            .count();
+    assertTrue(dots >= 4, "on the radar: " + dots);
+    // With the camera on the planet, the pad lies off the picture to the left.
+    assertTrue(rings.stream().anyMatch(r -> r.x() < 0), "the pad, off to the left");
+    for (int f = 0; f < 60 * 4; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    // Back with the player at the pad: its ring is in the picture now.
+    GamePane after = game.session.panes(1280, 720).get(0);
+    assertTrue(
+        after.scene().shapes().stream()
+            .anyMatch(
+                s ->
+                    s instanceof DrawList.Disc disc
+                        && disc.colour() == Palette.FLAME
+                        && disc.x() > 0
+                        && disc.x() < 640
+                        && disc.y() >= 0
+                        && disc.y() < 360),
+        "the pad's ring in the picture, low on the left, once the camera has come back");
+  }
+
+  @Test
+  @Krav({"FX_R09.01.03", "FX_R10.03"})
+  void aMissionLostEndsWithItsResults() {
+    GameSessionTest.Game game = toMission();
+    game.select("Starta");
+    game.press("Enter");
+    // Lost once its time is up: ten minutes of game time, crystals untouched.
+    for (int f = 0; f < 60 * 610 && game.menu() == null; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertEquals("Provuppdraget: uppdraget misslyckades", game.menu().title());
+    assertTrue(
+        game.menu().lines().contains("[ ] Landa med tre kristaller på hemmaplattan"),
+        game.menu().lines().toString());
+    assertTrue(game.recordings.isEmpty(), "a mission is not recorded yet");
+  }
+}

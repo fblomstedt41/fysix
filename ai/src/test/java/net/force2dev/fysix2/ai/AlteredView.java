@@ -9,6 +9,7 @@ import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.MatchStatus;
+import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -135,6 +136,11 @@ final class AlteredView implements WorldView {
   @Override
   public WavesStatus waves() {
     return world.waves();
+  }
+
+  @Override
+  public MissionStatus mission() {
+    return world.mission();
   }
 
   @Override

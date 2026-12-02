@@ -184,6 +184,15 @@ public final class AudioDirector {
         case SimEvent.Respawned back -> at(Sound.RESPAWN, back.x(), back.y(), listeners);
         // A wave coming in concerns every player: heard from no side, at full strength.
         case SimEvent.WaveBegan began -> start(Sound.WAVE, 1, 1, 0, -1);
+        case SimEvent.MissionSound mission when !mission.music() -> {
+          // A mission's sound is heard as the interface's are, wherever the camera is
+          // (FX_R10.04.32). The game has no music yet: a change of music waits for it (W9).
+          for (Sound sound : Sound.values()) {
+            if (sound.id().equals(mission.name())) {
+              ui(sound);
+            }
+          }
+        }
         default -> {}
       }
     }

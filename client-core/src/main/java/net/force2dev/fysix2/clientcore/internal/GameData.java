@@ -15,6 +15,8 @@ import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionChecks;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -48,6 +50,18 @@ public final class GameData {
 
   /** The modes the game offers, in the order the menu offers them (FX_R09.02). */
   static final List<String> MODES = List.of("duel", "race", "waves");
+
+  /**
+   * The missions that ship with the game, in the order the menu offers them (FX_R09.01.03,
+   * docs/adr/0067): each names its level, which is made for missions only.
+   */
+  public static final List<String> MISSIONS = List.of("missions/prov.json");
+
+  /** The shipped missions, in the order of {@link #MISSIONS}. */
+  final List<MissionDef> missions = new ArrayList<>();
+
+  /** The level of each mission in {@link #missions}. */
+  final List<LevelDef> missionLevels = new ArrayList<>();
 
   /** The ship classes of the enemy types, which the computer flies (FX_R12.06). */
   static final List<String> ENEMY_SHIPS =
@@ -133,6 +147,9 @@ public final class GameData {
       checkPlayable(levels.get(l), levelPaths.get(l));
     }
     shipped = levels.size();
+    for (String path : MISSIONS) {
+      readMission(read, path);
+    }
     bots = Formats.readBots(bytes(read, "data/bots.json"), "data/bots.json");
     for (String level : DuelSetup.BOT_LEVELS) {
       // The setup names each level it offers; one the file lacks is found here, not in a match.
@@ -165,10 +182,80 @@ public final class GameData {
     return new ByteArrayInputStream(content);
   }
 
-  /** Throws, naming the level, when four fighters cannot play it under every rule set. */
+  /**
+   * Reads a mission and its level, and throws, naming the mission's file, when what it names is not
+   * in the level (FX_R10.12) or the fighter cannot play it under every rule set.
+   */
+  private void readMission(Function<String, byte[]> read, String path) {
+    MissionDef mission = Formats.readMission(bytes(read, path), path);
+    LevelDef level = Formats.readLevel(bytes(read, mission.level()), mission.level());
+    List<String> named = MissionChecks.references(mission, level);
+    if (!named.isEmpty()) {
+      throw new FormatException(path, named.get(0));
+    }
+    // A sound the game does not have would be silent (FX_R10.04.32); music waits for W9.
+    for (MissionDef.Event event : mission.events()) {
+      for (int a = 0; a < event.actions().size(); a++) {
+        MissionDef.Action action = event.actions().get(a);
+        boolean sound =
+            MissionDef.Action.SOUND.equals(action.type()) && "sound".equals(action.option());
+        if (sound
+            && java.util.Arrays.stream(Sound.values())
+                .noneMatch(s -> s.id().equals(action.name()))) {
+          throw new FormatException(
+              path,
+              "events["
+                  + event.id()
+                  + "].actions["
+                  + a
+                  + "].name: the game has no sound named '"
+                  + action.name()
+                  + "'");
+        }
+      }
+    }
+    Pilot pilot;
+    try {
+      pilot = Pilot.forMission(mission, fighter, 0);
+    } catch (IllegalArgumentException e) {
+      throw new FormatException(path, "start: " + e.getMessage());
+    }
+    for (RuleSet set : rules) {
+      for (String difficulty : MissionDef.DIFFICULTIES) {
+        List<String> problems =
+            Simulations.check(
+                MatchSetup.mission(
+                    level, tuning, set, weapons(), pilot, 0L, enemyShips, mission, difficulty));
+        if (!problems.isEmpty()) {
+          throw new FormatException(
+              path + " (with " + mission.level() + ")",
+              "cannot be played under " + set.name() + ": " + problems);
+        }
+      }
+    }
+    missions.add(mission);
+    missionLevels.add(level);
+  }
+
+  /** The names of the shipped missions, in order. */
+  List<String> missionNames() {
+    List<String> names = new ArrayList<>();
+    for (MissionDef mission : missions) {
+      names.add(mission.name());
+    }
+    return names;
+  }
+
+  /**
+   * Throws, naming the level, when four fighters cannot play it under every rule set. A level made
+   * for missions is judged with each mission that names it, not here.
+   */
   private void checkPlayable(LevelDef level, String path) {
     for (RuleSet set : rules) {
       for (String mode : level.modes()) {
+        if (MatchSetup.MISSION.equals(mode)) {
+          continue;
+        }
         List<Pilot> pilots = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
           // In the mode Waves the players fly together (FX_R09.01.04).

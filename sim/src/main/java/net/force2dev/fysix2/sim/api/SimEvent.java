@@ -25,7 +25,13 @@ public sealed interface SimEvent
         SimEvent.EquipmentChanged,
         SimEvent.TurretFired,
         SimEvent.PickedUp,
-        SimEvent.WaveBegan {
+        SimEvent.WaveBegan,
+        SimEvent.EventFired,
+        SimEvent.MissionText,
+        SimEvent.GoalChanged,
+        SimEvent.CameraMoved,
+        SimEvent.MissionSound,
+        SimEvent.CheckpointSaved {
 
   /**
    * The step in which the event happened.
@@ -303,4 +309,64 @@ public sealed interface SimEvent
    * @param ships how many computer ships it sent in
    */
   record WaveBegan(long tick, int wave, int ships) implements SimEvent {}
+
+  /**
+   * An event of the mission happened: its trigger came and its conditions held (FX_R10.04). Its
+   * actions are carried out now, or after its delay.
+   *
+   * @param tick the step in which it happened
+   * @param event the event's name in the mission
+   */
+  record EventFired(long tick, String event) implements SimEvent {}
+
+  /**
+   * The mission shows the player a text (FX_R10.04.20).
+   *
+   * @param tick the step in which it happened
+   * @param id the text's name in the mission
+   * @param text the words
+   */
+  record MissionText(long tick, String id, String text) implements SimEvent {}
+
+  /**
+   * A goal of the mission was shown, hidden, reached or failed (FX_R10.04.21, FX_R10.04.22,
+   * FX_R10.08).
+   *
+   * @param tick the step in which it happened
+   * @param goal the goal's name in the mission
+   * @param state where it stands now
+   * @param shown whether the player is shown it now
+   */
+  record GoalChanged(long tick, String goal, GoalStatus.State state, boolean shown)
+      implements SimEvent {}
+
+  /**
+   * The mission moves the camera to a place for a while, after which the camera goes back to
+   * following the player (FX_R10.04.31, FX_R08.13).
+   *
+   * @param tick the step in which it happened
+   * @param x x of the place
+   * @param y y of the place
+   * @param seconds how long the camera stays there
+   */
+  record CameraMoved(long tick, double x, double y, double seconds) implements SimEvent {}
+
+  /**
+   * The mission plays a sound or changes the music (FX_R10.04.32).
+   *
+   * @param tick the step in which it happened
+   * @param name the sound's or the piece of music's name
+   * @param music true for music, false for a sound
+   */
+  record MissionSound(long tick, String name, boolean music) implements SimEvent {}
+
+  /**
+   * The mission saved a checkpoint: its state as it is now, and the place a destroyed player's ship
+   * comes back at (FX_R10.04.33, FX_R10.09).
+   *
+   * @param tick the step in which it happened
+   * @param x x of where the ship comes back
+   * @param y y of where the ship comes back
+   */
+  record CheckpointSaved(long tick, double x, double y) implements SimEvent {}
 }

@@ -48,6 +48,8 @@ final class Radar {
    * @param players the player who flies each slot, for the colours
    * @param owners the slots whose nearest enemy, or in a race next gate, is pointed out
    * @param gates the race's gates; empty in a duel
+   * @param goals the places of a mission's goals still to reach, x and y each (FX_R10.08); empty
+   *     for a match that is no mission
    * @param wraps whether the level's edge wraps: an arrow then points the short way, across it
    * @return the shapes, in the pane's pixels
    */
@@ -59,11 +61,35 @@ final class Radar {
       List<Integer> players,
       List<Integer> owners,
       List<GateDef> gates,
+      List<double[]> goals,
       boolean wraps) {
     double scale = Camera.screenScale(height);
     DrawList out = new DrawList((float) Math.max(1.0, scale));
-    map(view, camera, width, height, players, scale, out, gates, nextGates(view, owners, gates));
+    map(
+        view,
+        camera,
+        width,
+        height,
+        players,
+        scale,
+        out,
+        gates,
+        nextGates(view, owners, gates),
+        goals);
     for (int owner : owners) {
+      double[] goal = nearestGoal(view, owner, goals);
+      if (goal != null) {
+        // In a mission the nearest goal is pointed out (FX_R10.08, FX_R08.14).
+        arrow(
+            nearest(goal[0], camera.x(), view.width(), wraps),
+            nearest(goal[1], camera.y(), view.height(), wraps),
+            camera,
+            width,
+            height,
+            Palette.FLAME,
+            scale,
+            out);
+      }
       GateDef next = nextGate(view, owner, gates);
       if (next != null) {
         // In a race the goal is the next gate (FX_R08.14); rivals are pointed out as well.
@@ -92,6 +118,24 @@ final class Radar {
       }
     }
     return out;
+  }
+
+  /** The goal's place nearest a slot's ship, or null when it has none or is destroyed. */
+  static double[] nearestGoal(WorldView view, int slot, List<double[]> goals) {
+    if (goals.isEmpty() || view.status(slot).destroyed()) {
+      return null;
+    }
+    ShipState ship = view.ship(slot);
+    double[] best = null;
+    double bestDistance = Double.MAX_VALUE;
+    for (double[] goal : goals) {
+      double distance = Math.hypot(goal[0] - ship.x(), goal[1] - ship.y());
+      if (distance < bestDistance) {
+        best = goal;
+        bestDistance = distance;
+      }
+    }
+    return best;
   }
 
   /** The gate a slot must pass next in a race, or null when there is none to pass. */
@@ -134,7 +178,8 @@ final class Radar {
       double scale,
       DrawList out,
       List<GateDef> gates,
-      List<GateDef> next) {
+      List<GateDef> next,
+      List<double[]> goals) {
     double side = SIDE * height;
     double left = (width - side) / 2;
     double bottom = MARGIN * scale;
@@ -222,6 +267,16 @@ final class Radar {
               (float) ((goal ? 5 : 3) * scale),
               Palette.LIGHT,
               (goal ? 1f : 0.5f) * fade));
+    }
+    // A mission's goals still to reach (FX_R10.08).
+    for (double[] goal : goals) {
+      out.add(
+          new DrawList.Dot(
+              (float) (x0 + goal[0] * k),
+              (float) (y0 + goal[1] * k),
+              (float) (5 * scale),
+              Palette.FLAME,
+              fade));
     }
     for (int slot = 0; slot < view.shipCount(); slot++) {
       if (view.status(slot).destroyed()) {
