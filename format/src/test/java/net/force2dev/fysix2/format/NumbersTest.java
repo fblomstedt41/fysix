@@ -48,8 +48,42 @@ class NumbersTest {
   void everyNumberInEveryShippedFileIsRefusedNamingItsFieldWhenNoDoubleCanHoldIt()
       throws IOException {
     List<String> failures = new ArrayList<>();
-    int tried = 0;
+    int tried = refusals(files(), TOO_LARGE, false, failures);
+    assertTrue(failures.isEmpty(), String.join("\n", failures));
+    assertTrue(tried > 100, tried + " fields tried");
+  }
+
+  @Test
+  @Krav({"FX_R19.05", "FX_R07.10"})
+  void everyNumberOfEveryShippedLevelIsRefusedNamingItsFieldBeyondAMillionEitherWay()
+      throws IOException {
+    // 1e155 is a number, but its square is not: a wall corner there left the ships at NaN
+    // (architecture review W5, round 2, D3).
+    List<Path> levels = new ArrayList<>();
     for (Path file : files()) {
+      if (ASSETS.relativize(file).toString().replace('\\', '/').startsWith("levels/")) {
+        levels.add(file);
+      }
+    }
+    List<String> failures = new ArrayList<>();
+    int tried = refusals(levels, "1e155", true, failures);
+    tried += refusals(levels, "-1000001", true, failures);
+    assertTrue(failures.isEmpty(), String.join("\n", failures));
+    assertTrue(tried > 100, tried + " fields tried");
+  }
+
+  /**
+   * Puts a value in place of each number of each file in turn, one of each field, and lists those
+   * read anyway or refused without naming their field.
+   *
+   * @param byId whether the field is named with each entry's id, as the level's own checks name it,
+   *     or with its place in the list, as the reader does
+   * @return how many fields were tried
+   */
+  private static int refusals(List<Path> files, String value, boolean byId, List<String> failures)
+      throws IOException {
+    int tried = 0;
+    for (Path file : files) {
       BiFunction<InputStream, String, Object> reader = reader(file);
       JsonNode tree = JSON.readTree(file.toFile());
       List<Found> numbers = new ArrayList<>();
@@ -68,21 +102,62 @@ class NumbersTest {
         List<Found> again = new ArrayList<>();
         numbers(copy, "", again);
         put(again.get(k), MARK);
-        String text = JSON.writeValueAsString(copy).replace(String.valueOf(MARK), TOO_LARGE);
+        String text = JSON.writeValueAsString(copy).replace(String.valueOf(MARK), value);
         String name = ASSETS.relativize(file).toString();
+        String field = byId ? named(tree, number.path()) : number.path();
         try {
           Object read =
               reader.apply(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)), name);
-          failures.add(name + " " + number.path() + ": " + TOO_LARGE + " was read as " + read);
+          failures.add(name + " " + field + ": " + value + " was read, into a " + read.getClass());
         } catch (FormatException e) {
-          if (!e.getMessage().contains(number.path() + ":")) {
-            failures.add(name + " " + number.path() + ": not named in '" + e.getMessage() + "'");
+          if (!names(e.getMessage(), field) && !names(e.getMessage(), number.path())) {
+            failures.add(name + " " + field + ": not named in '" + e.getMessage() + "'");
           }
         }
       }
     }
-    assertTrue(failures.isEmpty(), String.join("\n", failures));
-    assertTrue(tried > 100, tried + " fields tried");
+    return tried;
+  }
+
+  /**
+   * Whether a message names a field: the field itself, or the entry of a list it belongs to
+   * (gravityPoints[skölden-sv]), or for a field of the level the field's own name, which a check of
+   * two fields together names with the other (width, height).
+   */
+  private static boolean names(String message, String field) {
+    if (message.contains(field + ":")) {
+      return true;
+    }
+    int entry = field.indexOf(']');
+    if (entry >= 0) {
+      return message.contains(field.substring(0, entry + 1));
+    }
+    String top = field.contains(".") ? field.substring(0, field.indexOf('.')) : field;
+    return message.contains(top);
+  }
+
+  /** A path with each list entry that has an id named by it: walls[ram-nere].points[0].x. */
+  private static String named(JsonNode root, String path) {
+    StringBuilder out = new StringBuilder();
+    JsonNode at = root;
+    java.util.regex.Matcher step =
+        java.util.regex.Pattern.compile("([^.\\[]+)|\\[(\\d+)\\]").matcher(path);
+    while (step.find()) {
+      if (step.group(1) != null) {
+        if (out.length() > 0) {
+          out.append('.');
+        }
+        out.append(step.group(1));
+        at = at.get(step.group(1));
+      } else {
+        at = at.get(Integer.parseInt(step.group(2)));
+        JsonNode id = at.get("id");
+        out.append('[')
+            .append(id != null && id.isTextual() ? id.asText() : step.group(2))
+            .append(']');
+      }
+    }
+    return out.toString();
   }
 
   @Test
@@ -159,7 +234,7 @@ class NumbersTest {
             level.gates());
     FormatException e =
         assertThrows(FormatException.class, () -> LevelChecks.structure(broken, "minne"));
-    assertEquals("minne: walls[0].points[1].y: must be a number, not NaN", e.getMessage());
+    assertEquals("minne: walls[ram-nere].points[1].y: must be a number, not NaN", e.getMessage());
   }
 
   private static List<Path> files() throws IOException {

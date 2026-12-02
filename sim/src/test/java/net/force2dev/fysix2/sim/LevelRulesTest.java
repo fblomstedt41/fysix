@@ -2,6 +2,7 @@ package net.force2dev.fysix2.sim;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -165,6 +166,26 @@ class LevelRulesTest {
 
   @Test
   @Krav({"FX_R04.19", "FX_R07.05"})
+  void aSeamIsJudgedAlongItsWholeLengthWhereverItsSidesDiffer() {
+    // A wall on the bottom edge from 1,000 to 2,000 and one on the top edge from 1,500 to 2,500:
+    // out at the top from 996 comes in inside the lower wall, and out at the bottom from 2,007
+    // inside the upper one. Each place is judged, also after the seam has passed a wall's edge.
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .edge("wrap")
+            .box("nere", 1000, 0, 2000, 300)
+            .box("uppe", 1500, 3700, 2500, 4000)
+            .spawn(3000, 2000, 0)
+            .build();
+    assertEquals(
+        List.of(
+            "a ship: what leaves through the top at x = 996 comes in inside a wall at the bottom",
+            "a ship: what leaves through the bottom at x = 2007 comes in inside a wall at the top"),
+        Simulations.check(level, TestWorlds.tuning(), 1));
+  }
+
+  @Test
+  @Krav({"FX_R04.19", "FX_R07.05"})
   void aLooseObjectIsCheckedAcrossTheSeamWithItsOwnSize() {
     // A ledge 30 e above the bottom edge: a ship of radius 6 comes in under it, a stone of 50 not.
     LevelDef level =
@@ -191,5 +212,31 @@ class LevelRulesTest {
             .spawn(500, 500, 0)
             .build();
     assertOneProblem(level, "gates[g1] (where a racer comes back): inside or touching a wall");
+  }
+
+  @Test
+  @Krav({"FX_R04.19", "FX_R07.05"})
+  void theSeamsOfTheLargestWrappingLevelAreCheckedInAMomentWhateverItHolds() {
+    // The architecture review's slow case: 200,000 e each way, 50 walls, five sizes of loose
+    // object. Asking every wall at every place along the seams took 15.7 s (W5, round 2, D4).
+    TestWorlds.Builder builder = TestWorlds.level(200_000, 200_000).edge("wrap");
+    for (int i = 0; i < 50; i++) {
+      double x = 2000 + (i % 10) * 19_000;
+      double y = 2000 + (i / 10) * 39_000;
+      builder.box("vägg-" + i, x, y, x + 800, y + 300);
+    }
+    for (int i = 0; i < 5; i++) {
+      builder.free("sten-" + i, 10_000 + i * 1000, 150_000, 0, 0, 5 + 5 * i);
+    }
+    // A floor along the bottom edge: the seam check must still find it.
+    LevelDef level = builder.box("golv", 0, 0, 200_000, 100).spawn(100_000, 100_000, 0).build();
+    List<String> problems =
+        assertTimeoutPreemptively(
+            java.time.Duration.ofSeconds(2),
+            () -> Simulations.check(level, TestWorlds.tuning(), 1));
+    assertEquals(6, problems.size(), problems.toString());
+    assertTrue(
+        problems.get(0).startsWith("a ship: what leaves through the top at x = 0"),
+        problems.toString());
   }
 }

@@ -115,4 +115,10 @@ class GameRenderTest {
   void padsZonesGravityPointsAndWallMaterialsAreDrawnByWhatTheyDo() {
     RenderChainTest.assertMatchesReference("game-marks.png", MAX_DIFFERING_FRACTION);
   }
+
+  @Test
+  @Krav("FX_R18.15")
+  void theEditorShowsTheLevelItsGravityFieldAndTheChosenMoonsProperties() {
+    RenderChainTest.assertMatchesReference("editor.png", MAX_DIFFERING_FRACTION);
+  }
 }

@@ -329,11 +329,13 @@ public final class LevelRules {
       String outHigh,
       String outLow,
       List<String> problems) {
+    Probe highSide = new Probe(walls, radius, step);
+    Probe lowSide = new Probe(walls, radius, step);
     boolean highNamed = false;
     boolean lowNamed = false;
     for (double t = 0; t <= length && !(highNamed && lowNamed); t += step) {
-      boolean highOpen = open(walls, high.apply(t, radius), radius);
-      boolean lowOpen = open(walls, low.apply(t, radius), radius);
+      boolean highOpen = highSide.open(high.apply(t, radius));
+      boolean lowOpen = lowSide.open(low.apply(t, radius));
       if (highOpen && !lowOpen && !highNamed) {
         problems.add(String.format(java.util.Locale.ROOT, outHigh, StrictMath.round(t)));
         highNamed = true;
@@ -344,10 +346,39 @@ public final class LevelRules {
     }
   }
 
-  /** Whether an object of the radius can be at the place without touching a wall. */
-  private static boolean open(Walls walls, double[] place, double radius) {
-    return !walls.contains(place[0], place[1])
-        && walls.distanceToNearestEdge(place[0], place[1]) >= radius;
+  /**
+   * Whether an object of a radius can be at the places along one side of a seam, tried in order.
+   * The grid tells whether an edge is near. Whether the place is inside a wall is asked of every
+   * wall only after an edge was near: with no edge within the radius of two places less than a
+   * radius apart, no edge lies between them, so both are inside or both outside (architecture
+   * review W5, round 2, D4).
+   */
+  private static final class Probe {
+    private final Walls walls;
+    private final double radius;
+    private final boolean carries;
+    private final int[] near;
+    private boolean known;
+    private boolean inside;
+
+    Probe(Walls walls, double radius, double step) {
+      this.walls = walls;
+      this.radius = radius;
+      this.carries = step < radius;
+      this.near = new int[walls.edgeCount];
+    }
+
+    boolean open(double[] place) {
+      if (walls.edgeWithin(place[0], place[1], radius, near)) {
+        known = false;
+        return false;
+      }
+      if (!known || !carries) {
+        inside = walls.contains(place[0], place[1]);
+        known = true;
+      }
+      return !inside;
+    }
   }
 
   /** The mass a pilot's ship starts with: hull, a full tank, its equipment and its rounds. */

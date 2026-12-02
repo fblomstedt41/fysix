@@ -22,7 +22,12 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -37,7 +42,7 @@ class ExtremeNumbersTest {
   private static final Schema SCHEMA = Schema.of(DEFAULTS);
   private static final PlayData PLAY = Shipped.play();
 
-  private static final List<Double> DOUBLES = List.of(1e20, -1e20, 1e9, 0.0, -1.0);
+  private static final List<Double> DOUBLES = List.of(1e155, -1e155, 1e20, -1e20, 1e9, 0.0, -1.0);
   private static final List<Integer> INTS =
       List.of(Integer.MAX_VALUE, Integer.MIN_VALUE, 1_000_000_000, 0, -1);
 
@@ -97,6 +102,7 @@ class ExtremeNumbersTest {
    * than the aids' promised {@link IllegalArgumentException}, or too long a time.
    */
   private static String handled(LevelDef level) {
+    String[] played = new String[1];
     try {
       assertTimeoutPreemptively(
           LIMIT,
@@ -113,7 +119,7 @@ class ExtremeNumbersTest {
               for (int seat = 0; seat < PLAY.players(); seat++) {
                 pilots.add(new Pilot(PLAY.fighter(), seat, 3));
               }
-              Simulations.check(
+              MatchSetup setup =
                   new MatchSetup(
                       level,
                       PLAY.tuning(),
@@ -121,13 +127,38 @@ class ExtremeNumbersTest {
                       PLAY.weapons(),
                       pilots,
                       0L,
-                      mode));
+                      mode);
+              if (Simulations.check(setup).isEmpty()) {
+                played[0] = played(setup);
+              }
             }
           });
-      return null;
+      return played[0];
     } catch (RuntimeException | AssertionError | OutOfMemoryError e) {
       return e.toString();
     }
+  }
+
+  /**
+   * Plays a level the checks accept for half a second, every ship at full gas and firing, and says
+   * what went wrong: a ship that is no longer at a number (W5 architecture review, round 2, D3).
+   */
+  private static String played(MatchSetup setup) {
+    Simulation sim = Simulations.create(setup);
+    List<PlayerInput> inputs = new ArrayList<>();
+    for (int seat = 0; seat < setup.pilots().size(); seat++) {
+      inputs.add(new PlayerInput(0.3f, 1f, PlayerInput.BUTTON_FIRE, Float.NaN));
+    }
+    for (int t = 0; t < SimConstants.TICKS_PER_SECOND / 2; t++) {
+      sim.step(new TickInput(sim.tick(), inputs, List.of()), event -> {});
+    }
+    for (int seat = 0; seat < setup.pilots().size(); seat++) {
+      ShipState ship = sim.view().ship(seat);
+      if (!Double.isFinite(ship.x()) || !Double.isFinite(ship.y())) {
+        return "in a " + setup.mode() + ", ship " + seat + " is at " + ship.x() + ", " + ship.y();
+      }
+    }
+    return null;
   }
 
   /** A level with one object of every kind, a moving body among them, for duels and races. */

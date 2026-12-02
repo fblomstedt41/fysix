@@ -121,6 +121,23 @@ final class Walls {
     return n;
   }
 
+  /**
+   * Tells whether some wall edge comes nearer a point than a distance, asking only the grid cells
+   * round the point.
+   *
+   * @param scratch room for the edges found; at least {@link #edgeCount} long
+   */
+  boolean edgeWithin(double px, double py, double distance, int[] scratch) {
+    int n = query(px - distance, py - distance, px + distance, py + distance, scratch);
+    for (int k = 0; k < n; k++) {
+      int i = scratch[k];
+      if (Geometry.distanceToSegment(px, py, ax[i], ay[i], bx[i], by[i]) < distance) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** Tells whether a point is inside any wall polygon. */
   boolean contains(double px, double py) {
     for (WallDef wall : walls) {

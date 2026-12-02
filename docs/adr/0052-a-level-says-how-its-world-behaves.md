@@ -79,3 +79,22 @@ A shaft whose walls go on across the seam passes. So does any level whose edge d
 The predicted path (`WorldView.predictPath`, FX_R04.21) followed gravity alone. Over its 6 s it was off by up to 2,296 e on Solvinden and 1,123 e on Kanalen. A fighter at rest at a gate in a current was shown a dot, but it drifted 1,180–4,778 e.
 
 **It now does, step by step, what the simulation does to a ship after it has moved:** the level's drag, a soft edge's pull, the zones' drag toward their current, and then the wrap. A test compares the prediction with the path flown on a level of each kind, to a millionth of an e. Walls are still not considered. The editor's probe uses the same prediction and keeps the level's drag and edge, so it follows them too. `WorldView.predictPath`'s Javadoc says so; its signature is unchanged.
+
+## Addendum, 2026-12-02 (later): every number bounded, and a quick seam check (W5 gate, architecture round 2, D3 and D4)
+
+The second architecture review found two gaps the first fix left:
+
+- **D3: a number whose square overflows.** A wall corner or a pad's width at about 1e155 passed both the format and the check, because it is a number. The ships then ended at NaN. In the game's editor, a pad width of 1e155 gave "Inga fel."; test play then crashed the program.
+- **D4: a slow seam check.** On a 200,000 e wrapping level, the seam check asked every wall at every place, once for each size of loose object. With 50 walls and five sizes it took 15.7 s, on the editor's thread.
+
+**Decisions:**
+
+- **No number in a level may exceed 1,000,000 either way** (`LevelChecks`), in the same walk that refuses a number that is no number. This is ten times the largest number in any shipped level. Whole numbers are bounded too. The walk runs last, so a field's own check names it first where it has one. It names an entry of a list by its id, as the other checks do.
+- **The seam check asks the wall grid** for the edges near a place. It asks whether the place is inside a wall only where an edge has come near. Between two places less than a radius apart with no edge near either, no edge can lie, so both are inside or both outside. The reviewer's case now takes 0.13 s.
+
+**Shown by tests:**
+
+- every number of every shipped level, set in turn to `1e155` and to `-1,000,001`, is refused, naming the field or its entry;
+- the editor's sweep tries `±1e155` too, and plays half a second of every level the checks accept, every ship at full gas and firing; no ship may end at NaN;
+- the reviewer's slow case is checked within 2 s and still finds a floor along the seam;
+- two walls that overlap the seam in part are each found.
