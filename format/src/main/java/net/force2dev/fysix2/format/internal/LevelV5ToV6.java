@@ -6,14 +6,14 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 /**
  * Level format 5 to 6. Version 6 holds the objects of wave W6: a body can be a star, and a level
  * can hold cannon turrets, pickups, explosive containers and mines, ships the computer flies, the
- * paths they follow and the waves of the mode Waves, and, from wave W7, doors. A level of version 5
- * gets none of them, and every body stays a planet or moon; it plays exactly as it did. Version 6
- * grows while wave W6 is built and is fixed at its gate.
+ * paths they follow and the waves of the mode Waves, and, from wave W7, doors and cargo. A level of
+ * version 5 gets none of them, and every body stays a planet or moon; it plays exactly as it did.
+ * Version 6 grows while wave W6 is built and is fixed at its gate.
  */
 public final class LevelV5ToV6 implements Migration {
 
   private static final String[] LISTS = {
-    "turrets", "pickups", "containers", "mines", "enemies", "paths", "waves", "doors"
+    "turrets", "pickups", "containers", "mines", "enemies", "paths", "waves", "doors", "cargo"
   };
 
   /** Creates the migration. */

@@ -337,6 +337,17 @@ final class EditorTexts {
     field(labels, help, "DoorDef.width", "field.doorDef.width", "fieldHelp.doorDef.width");
     field(labels, help, "DoorDef.open", "field.doorDef.open", "fieldHelp.doorDef.open");
     field(labels, help, "DoorDef.speed", "field.doorDef.speed", "fieldHelp.doorDef.speed");
+    field(labels, help, "CargoDef.id", "field.cargoDef.id", "fieldHelp.cargoDef.id");
+    field(labels, help, "CargoDef.x", "field.cargoDef.x", "fieldHelp.cargoDef.x");
+    field(labels, help, "CargoDef.y", "field.cargoDef.y", "fieldHelp.cargoDef.y");
+    field(labels, help, "CargoDef.radius", "field.cargoDef.radius", "fieldHelp.cargoDef.radius");
+    field(labels, help, "CargoDef.mass", "field.cargoDef.mass", "fieldHelp.cargoDef.mass");
+    field(
+        labels,
+        help,
+        "CargoDef.fragility",
+        "field.cargoDef.fragility",
+        "fieldHelp.cargoDef.fragility");
     LABELS = Collections.unmodifiableMap(labels);
     HELP = Collections.unmodifiableMap(help);
 

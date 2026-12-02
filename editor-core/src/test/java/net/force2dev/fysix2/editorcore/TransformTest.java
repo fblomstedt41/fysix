@@ -111,6 +111,10 @@ class TransformTest {
     role(Role.Y, "DoorDef.y");
     role(Role.FAR_X, "DoorDef.toX");
     role(Role.FAR_Y, "DoorDef.toY");
+    role(Role.KEPT, "CargoDef.id", "CargoDef.mass", "CargoDef.fragility");
+    role(Role.X, "CargoDef.x");
+    role(Role.Y, "CargoDef.y");
+    role(Role.SIZE, "CargoDef.radius");
     role(Role.CORNERS, "PathDef.points");
   }
 

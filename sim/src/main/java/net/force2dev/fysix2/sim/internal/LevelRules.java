@@ -3,6 +3,7 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
@@ -208,7 +209,8 @@ public final class LevelRules {
         level.freeBodies().size()
             + level.containers().size()
             + level.mines().size()
-            + level.turrets().size();
+            + level.turrets().size()
+            + level.cargo().size();
     if (slots > 0 && loose + setup.pilots().size() + slots > SimConstants.MAX_LEVEL_A) {
       problems.add(
           "the level has "
@@ -307,12 +309,13 @@ public final class LevelRules {
         level.freeBodies().size()
             + level.containers().size()
             + level.mines().size()
-            + level.turrets().size();
+            + level.turrets().size()
+            + level.cargo().size();
     if (loose + players > SimConstants.MAX_LEVEL_A) {
       problems.add(
           "the level has "
               + loose
-              + " loose objects, containers, mines and turrets; with "
+              + " loose objects, containers, mines, turrets and cargo; with "
               + players
               + " ships that is more than the "
               + SimConstants.MAX_LEVEL_A
@@ -392,6 +395,18 @@ public final class LevelRules {
           free.radius(),
           free.anchored(),
           "freeBodies[" + free.id() + "]",
+          problems);
+    }
+    for (CargoDef cargo : level.cargo()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          cargo.x(),
+          cargo.y(),
+          cargo.radius(),
+          false,
+          "cargo[" + cargo.id() + "]",
           problems);
     }
     for (ContainerDef container : level.containers()) {

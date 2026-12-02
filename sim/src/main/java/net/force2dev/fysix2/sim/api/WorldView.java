@@ -204,6 +204,13 @@ public interface WorldView {
   DoorState door(int index);
 
   /**
+   * The ships' tethers that hold something: a cargo or another ship (FX_R04.24, FX_R06.04.08).
+   *
+   * @return one per ship whose tether holds something, in slot order; empty when none does
+   */
+  List<TetherState> tethers();
+
+  /**
    * Number of shockwaves under way (FX_R14.01).
    *
    * @return the number of waves

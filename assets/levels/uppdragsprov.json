@@ -43,5 +43,6 @@
   ],
   "paths" : [ ],
   "waves" : [ ],
-  "doors" : [ ]
+  "doors" : [ ],
+  "cargo" : [ ]
 }

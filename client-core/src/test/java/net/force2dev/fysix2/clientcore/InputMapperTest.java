@@ -99,6 +99,18 @@ class InputMapperTest {
   }
 
   @Test
+  @Krav({"FX_R06.04.08", "FX_R02.05"})
+  void theTetherHasAKeyOfItsOwnForEachPlayer() {
+    InputMapper mapper = new InputMapper(shipped());
+    mapper.keyDown("Enter");
+    mapper.keyDown("F");
+    assertTrue(input(mapper, 0).isHeld(PlayerInput.BUTTON_TETHER), "player 1's Enter");
+    assertTrue(input(mapper, 1).isHeld(PlayerInput.BUTTON_TETHER), "player 2's F");
+    assertFalse(input(mapper, 0).isHeld(PlayerInput.BUTTON_ABILITY), "not the ability's button");
+    assertEquals("Enter", mapper.keyFor(0, Action.TETHER), "as the menus show it");
+  }
+
+  @Test
   @Krav({"FX_R02.05", "FX_R02.07"})
   void everyKeyCanBeChangedPerPlayerAndTheMenusShowTheKeysInForce() {
     SettingsDef shipped = shipped();

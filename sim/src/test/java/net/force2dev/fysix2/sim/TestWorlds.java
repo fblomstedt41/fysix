@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
@@ -107,6 +108,11 @@ public final class TestWorlds {
     values.put("turret.aimTolerance", 2.0);
     values.put("pickup.radius", 10.0);
     values.put("pickup.changeTime", 10.0);
+    values.put("tether.length", 80.0);
+    values.put("tether.stiffness", 800.0);
+    values.put("tether.damping", 0.3);
+    values.put("tether.breakForce", 8000.0);
+    values.put("cargo.hull", 100.0);
     return new TuningSet(1, values);
   }
 
@@ -140,6 +146,7 @@ public final class TestWorlds {
     private final List<PathDef> paths = new ArrayList<>();
     private final List<WaveDef> waves = new ArrayList<>();
     private final List<DoorDef> doors = new ArrayList<>();
+    private final List<CargoDef> cargo = new ArrayList<>();
     private List<String> modes = List.of("duel");
     private double drag;
 
@@ -404,6 +411,13 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a cargo at rest (FX_R07.03.12). */
+    public Builder cargo(
+        String id, double x, double y, double radius, double mass, double fragility) {
+      cargo.add(new CargoDef(id, x, y, radius, mass, fragility));
+      return this;
+    }
+
     /** Finishes the level. */
     public LevelDef build() {
       return new LevelDef(
@@ -437,7 +451,8 @@ public final class TestWorlds {
           enemies,
           paths,
           waves,
-          doors);
+          doors,
+          cargo);
     }
   }
 

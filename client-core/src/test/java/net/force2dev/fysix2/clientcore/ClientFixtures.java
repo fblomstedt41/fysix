@@ -103,6 +103,11 @@ final class ClientFixtures {
     v.put("turret.aimTolerance", 2.0);
     v.put("pickup.radius", 10.0);
     v.put("pickup.changeTime", 10.0);
+    v.put("tether.length", 80.0);
+    v.put("tether.stiffness", 800.0);
+    v.put("tether.damping", 0.3);
+    v.put("tether.breakForce", 8000.0);
+    v.put("cargo.hull", 100.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
     v.put("camera.openView", 480.0);

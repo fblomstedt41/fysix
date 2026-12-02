@@ -110,6 +110,8 @@ public final class EditorSession {
     ENEMY,
     /** Places a door, which a mission's events open and close (FX_R07.03.06). */
     DOOR,
+    /** Places a cargo, which a ship carries on its tether (FX_R07.03.12). */
+    CARGO,
     /**
      * Composes a group of computer ships that a wave sends in: a click on a ship puts it in the
      * group in hand, or takes it out; the property panel shows the group, its ships by class and

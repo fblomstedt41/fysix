@@ -83,6 +83,11 @@ public final class Fixtures {
     v.put("turret.aimTolerance", 2.0);
     v.put("pickup.radius", 10.0);
     v.put("pickup.changeTime", 10.0);
+    v.put("tether.length", 80.0);
+    v.put("tether.stiffness", 800.0);
+    v.put("tether.damping", 0.3);
+    v.put("tether.breakForce", 8000.0);
+    v.put("cargo.hull", 100.0);
     return new TuningSet(1, v);
   }
 

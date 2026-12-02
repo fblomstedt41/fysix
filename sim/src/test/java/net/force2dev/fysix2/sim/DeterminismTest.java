@@ -92,9 +92,10 @@ class DeterminismTest {
    * 0056), on top of the W4 gate's raised least mass of a shot in a wave (0055). Recorded again at
    * the W5 gate, when the tuning values gained the time a lost racer is given (race.lostTime,
    * 0056), and in wave W6, when they gained the mines, what sets off an explosive, and the turrets
-   * (0062).
+   * (0062). Recorded again in wave W7, when they gained the tether's and the cargo's values, which
+   * the sum covers; with those five left out of the sum it is the value before (0068).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x65c6a854a2ff43c4L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x7f32d4426c473cf7L;
 
   @Test
   @Krav("FX_R04.03")

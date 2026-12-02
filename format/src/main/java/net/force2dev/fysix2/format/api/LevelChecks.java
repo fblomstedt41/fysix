@@ -274,6 +274,17 @@ public final class LevelChecks {
     objects(level, ids, source);
     computerShips(level, ids, source);
     doors(level, ids, source);
+    for (CargoDef cargo : level.cargo()) {
+      unique(ids, cargo.id(), "cargo", source);
+      notReserved(cargo.id(), "cargo", source);
+      String where = "cargo[" + cargo.id() + "].";
+      require(cargo.radius() > 0, source, where + "radius: must be positive");
+      require(cargo.mass() > 0, source, where + "mass: must be positive");
+      require(
+          Double.isFinite(cargo.fragility()) && cargo.fragility() >= 0,
+          source,
+          where + "fragility: must not be negative; 0 for a cargo that cannot be hurt");
+    }
     require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
     // Last, so that a field's own check names it first where it has one.
     finite(level, "", source);

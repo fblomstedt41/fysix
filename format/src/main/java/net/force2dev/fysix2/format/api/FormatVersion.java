@@ -25,9 +25,9 @@ public final class FormatVersion {
    * The tuning format this build writes. Version 2 holds the values added in wave W2
    * (docs/adr/0020), version 3 those of wave W3 (docs/adr/0023), version 4 the shockwave's
    * (docs/adr/0040), version 5 those of wave W5 (docs/adr/0052), version 6 those of wave W6
-   * (docs/adr/0062).
+   * (docs/adr/0062), version 7 the tether's and the cargo's of wave W7 (docs/adr/0068).
    */
-  public static final int TUNING = 6;
+  public static final int TUNING = 7;
 
   /**
    * The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021),

@@ -2,6 +2,7 @@ package net.force2dev.fysix2.sim.internal;
 
 import java.util.List;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 
 /**
@@ -66,6 +67,10 @@ final class Explosions {
    * @param by the slot the explosion is booked on, or -1
    */
   void object(int f, int by, long now, List<SimEvent> out) {
+    if (free.kind[f] == FreeBodyState.Kind.CARGO) {
+      // A cargo breaks; it does not explode (FX_R07.03.12).
+      return;
+    }
     if (free.blast[f] != null) {
       blast(free.x[f], free.y[f], free.blast[f], by, now, out);
       return;

@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.sim.internal;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.MineDef;
@@ -71,6 +72,12 @@ final class FreeBodies {
    */
   final int[] home = new int[SimConstants.MAX_FREE_BODIES];
 
+  /** What the damage each object takes is multiplied by: a cargo's fragility, 1 for the rest. */
+  final double[] fragility = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** The slot of the ship whose tether holds each object; -1 for none (FX_R04.24). */
+  final int[] tetheredBy = new int[SimConstants.MAX_FREE_BODIES];
+
   int count;
 
   /** How many objects have been made while the game runs; numbers their names. */
@@ -116,6 +123,8 @@ final class FreeBodies {
     lifeLeft[count] = 0;
     blast[count] = null;
     home[count] = -1;
+    fragility[count] = 1;
+    tetheredBy[count] = -1;
     count++;
   }
 
@@ -127,6 +136,26 @@ final class FreeBodies {
     kind[count - 1] = FreeBodyState.Kind.CONTAINER;
     anchored[count - 1] = def.anchored();
     strength[count - 1] = def.strength();
+  }
+
+  /**
+   * Puts a level's cargo into the world, at rest, with the hull the tuning values give a cargo
+   * (FX_R07.03.12).
+   */
+  void addCargo(CargoDef def, Tuning tuning) {
+    add(
+        new FreeBodyDef(
+            def.id(),
+            def.x(),
+            def.y(),
+            0,
+            0,
+            def.radius(),
+            def.mass(),
+            tuning.cargoHull,
+            List.of()));
+    kind[count - 1] = FreeBodyState.Kind.CARGO;
+    fragility[count - 1] = def.fragility();
   }
 
   /** Puts a level's mine into the world, at rest, of the size the tuning values give mines. */
@@ -256,6 +285,8 @@ final class FreeBodies {
     lifeLeft[i] = lifeLeft[count];
     blast[i] = blast[count];
     home[i] = home[count];
+    fragility[i] = fragility[count];
+    tetheredBy[i] = tetheredBy[count];
     defs[count] = null;
     kind[count] = null;
     blast[count] = null;
@@ -310,7 +341,9 @@ final class FreeBodies {
                   case CONTAINER -> 1;
                   case MINE -> 2;
                   case TURRET -> 3;
+                  case CARGO -> 4;
                 });
+        h = StateHash.mix(h, Double.doubleToLongBits(fragility[i]));
         h = StateHash.mix(h, anchored[i] ? 1 : 0);
         h = StateHash.mix(h, Double.doubleToLongBits(strength[i]));
         h = StateHash.mix(h, team[i]);

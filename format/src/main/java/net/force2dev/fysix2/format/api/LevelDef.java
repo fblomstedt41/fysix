@@ -41,6 +41,7 @@ import java.util.List;
  * @param waves the attacks of the mode Waves, in order (FX_R09.01.04); none for a level not made
  *     for that mode
  * @param doors doors and locks, which a mission's events open and close (FX_R07.03.06)
+ * @param cargo cargo a ship carries on its tether (FX_R07.03.12)
  */
 public record LevelDef(
     int formatVersion,
@@ -73,7 +74,8 @@ public record LevelDef(
     List<EnemyDef> enemies,
     List<PathDef> paths,
     List<WaveDef> waves,
-    List<DoorDef> doors) {
+    List<DoorDef> doors,
+    List<CargoDef> cargo) {
 
   /** The edge is a wall that nothing passes. */
   public static final String EDGE_WALL = "wall";
@@ -134,6 +136,7 @@ public record LevelDef(
     paths = List.copyOf(paths);
     waves = List.copyOf(waves);
     doors = List.copyOf(doors);
+    cargo = List.copyOf(cargo);
     if (uniformGravity == null) {
       throw new IllegalArgumentException("uniformGravity must be given; use (0, 0) for none");
     }
@@ -186,6 +189,7 @@ public record LevelDef(
         "none",
         DEFAULT_MIN_VIEW,
         DEFAULT_MAX_VIEW,
+        List.of(),
         List.of(),
         List.of(),
         List.of(),
@@ -275,6 +279,7 @@ public record LevelDef(
         pads,
         zones,
         gates,
+        List.of(),
         List.of(),
         List.of(),
         List.of(),
@@ -376,11 +381,12 @@ public record LevelDef(
         List.of(),
         List.of(),
         List.of(),
+        List.of(),
         List.of());
   }
 
   /**
-   * A level with everything a level of format 6 had in wave W6: no doors.
+   * A level with everything a level of format 6 had in wave W6: no doors and no cargo.
    *
    * @param formatVersion version of the file format
    * @param name name shown to the player
@@ -475,6 +481,7 @@ public record LevelDef(
         enemies,
         paths,
         waves,
+        List.of(),
         List.of());
   }
 

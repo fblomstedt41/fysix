@@ -44,7 +44,9 @@ public record FreeBodyState(
     /** A mine, which goes off when a ship comes near or it is set off (FX_R06.04.06). */
     MINE,
     /** A cannon turret's body, which shots hit; its barrel is {@link WorldView#turret(int)}. */
-    TURRET
+    TURRET,
+    /** A cargo, which a ship carries on its tether (FX_R07.03.12, FX_R04.24). */
+    CARGO
   }
 
   /** Copies the outline. */

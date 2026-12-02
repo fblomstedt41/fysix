@@ -20,6 +20,7 @@ import net.force2dev.fysix2.format.internal.TuningV2ToV3;
 import net.force2dev.fysix2.format.internal.TuningV3ToV4;
 import net.force2dev.fysix2.format.internal.TuningV4ToV5;
 import net.force2dev.fysix2.format.internal.TuningV5ToV6;
+import net.force2dev.fysix2.format.internal.TuningV6ToV7;
 import net.force2dev.fysix2.format.internal.WeaponV1ToV2;
 import net.force2dev.fysix2.format.internal.WeaponV2ToV3;
 
@@ -41,7 +42,8 @@ public final class Formats {
           new TuningV2ToV3(),
           new TuningV3ToV4(),
           new TuningV4ToV5(),
-          new TuningV5ToV6());
+          new TuningV5ToV6(),
+          new TuningV6ToV7());
 
   /**
    * Level format 1 to 2: every body gets the slingshot bonus it did not have, none. 2 to 3: no pull

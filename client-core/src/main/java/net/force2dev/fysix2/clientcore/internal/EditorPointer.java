@@ -236,6 +236,7 @@ final class EditorPointer {
       case MINE -> place(ObjectKind.MINE, wx, wy);
       case ENEMY -> place(ObjectKind.ENEMY, wx, wy);
       case DOOR -> place(ObjectKind.DOOR, wx, wy);
+      case CARGO -> place(ObjectKind.CARGO, wx, wy);
       case TEST -> m.testFrom(new Point(wx, wy));
       default -> {
         // Choosing and turning tools do nothing on a click.

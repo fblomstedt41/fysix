@@ -2,36 +2,38 @@ package net.force2dev.fysix2.sim.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.sim.api.SimEvent;
 
 /**
- * Objects a level marks to be put back (FX_R07.13, FX_R07.15): a loose object or a container that
- * is destroyed, caught inside a body, or gone beyond a soft edge is taken out of the world and put
- * back where it started, at rest and whole, as soon as its place is clear. It comes back at the
- * earliest in the step after it was lost, so that the mission sees the loss first (FX_R10.04.37).
+ * Objects a level marks to be put back, and every cargo (FX_R07.13, FX_R07.15): a loose object, a
+ * container or a cargo that is destroyed, caught inside a body, or gone beyond a soft edge is taken
+ * out of the world and put back where it started, at rest and whole, as soon as its place is clear.
+ * It comes back at the earliest in the step after it was lost, so that the mission sees the loss
+ * first (FX_R10.04.37).
  */
 final class Resets {
 
-  /** What a lost object is made again from: a loose object, or a container. */
-  private record Home(FreeBodyDef free, ContainerDef container) {
+  /** What a lost object is made again from: a loose object, a container or a cargo. */
+  private record Home(FreeBodyDef free, ContainerDef container, CargoDef cargo) {
 
     String id() {
-      return free != null ? free.id() : container.id();
+      return free != null ? free.id() : container != null ? container.id() : cargo.id();
     }
 
     double x() {
-      return free != null ? free.x() : container.x();
+      return free != null ? free.x() : container != null ? container.x() : cargo.x();
     }
 
     double y() {
-      return free != null ? free.y() : container.y();
+      return free != null ? free.y() : container != null ? container.y() : cargo.y();
     }
 
     double radius() {
-      return free != null ? free.radius() : container.radius();
+      return free != null ? free.radius() : container != null ? container.radius() : cargo.radius();
     }
   }
 
@@ -63,13 +65,17 @@ final class Resets {
     this.soft = LevelDef.EDGE_SOFT.equals(level.edge());
     for (FreeBodyDef def : level.freeBodies()) {
       if (def.resets()) {
-        homes.add(new Home(def, null));
+        homes.add(new Home(def, null, null));
       }
     }
     for (ContainerDef def : level.containers()) {
       if (def.resets()) {
-        homes.add(new Home(null, def));
+        homes.add(new Home(null, def, null));
       }
+    }
+    // A cargo is always put back: a mode or mission that has one needs it (FX_R07.13).
+    for (CargoDef def : level.cargo()) {
+      homes.add(new Home(null, null, def));
     }
     present = new boolean[homes.size()];
     waiting = new boolean[homes.size()];
@@ -164,8 +170,10 @@ final class Resets {
               def.shape(),
               def.anchored(),
               def.resets()));
-    } else {
+    } else if (home.container() != null) {
       free.addContainer(home.container());
+    } else {
+      free.addCargo(home.cargo(), tuning);
     }
     free.home[free.count - 1] = h;
     waiting[h] = false;

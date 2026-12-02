@@ -354,7 +354,8 @@ public final class InputMapper {
     int buttons =
         (now.contains(Action.FIRE) ? PlayerInput.BUTTON_FIRE : 0)
             | (now.contains(Action.ABILITY) ? PlayerInput.BUTTON_ABILITY : 0)
-            | (now.contains(Action.SECONDARY) ? PlayerInput.BUTTON_SECONDARY : 0);
+            | (now.contains(Action.SECONDARY) ? PlayerInput.BUTTON_SECONDARY : 0)
+            | (now.contains(Action.TETHER) ? PlayerInput.BUTTON_TETHER : 0);
     SettingsDef.PlayerControlsDef controls = players.get(player);
     if (controls.device().startsWith("gamepad")) {
       GamepadState pad = pads[Integer.parseInt(controls.device().substring(7)) - 1];

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.editorcore.api.Snapping;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
@@ -195,6 +196,16 @@ public final class Transforms {
                   t.x(door.toX(), door.toY()),
                   "toY",
                   t.y(door.toX(), door.toY())));
+      case CargoDef cargo ->
+          RecordFields.copy(
+              cargo,
+              changes(
+                  "x",
+                  t.x(cargo.x(), cargo.y()),
+                  "y",
+                  t.y(cargo.x(), cargo.y()),
+                  "radius",
+                  cargo.radius() * s));
       case PathDef path -> {
         // A path keeps its order when it is mirrored: its image is flown the mirrored way.
         List<Point> points = new ArrayList<>();

@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.editorcore.api;
 
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
@@ -47,7 +48,9 @@ public enum ObjectKind {
   /** A path computer ships can follow: points in order, open or a loop (FX_R11.23). */
   PATH("paths", PathDef.class),
   /** A door or lock, which a mission's events open and close (FX_R07.03.06). */
-  DOOR("doors", DoorDef.class);
+  DOOR("doors", DoorDef.class),
+  /** A cargo, which a ship carries on its tether (FX_R07.03.12). */
+  CARGO("cargo", CargoDef.class);
 
   private final String listName;
   private final Class<? extends Record> type;

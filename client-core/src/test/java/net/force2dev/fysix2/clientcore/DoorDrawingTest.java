@@ -76,7 +76,8 @@ class DoorDrawingTest {
             List.of(
                 new DoorDef("stängd", 700, 40, 700, 340, 20, false, 100),
                 new DoorDef("öppen", 800, 40, 800, 340, 20, true, 100),
-                new DoorDef("rör", 900, 40, 900, 340, 20, false, 30)));
+                new DoorDef("rör", 900, 40, 900, 340, 20, false, 30)),
+            List.of());
     MissionDef.Event open =
         new MissionDef.Event(
             "öppna",

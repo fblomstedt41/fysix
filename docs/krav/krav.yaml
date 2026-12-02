@@ -401,7 +401,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R04.25
     text: "Fria föremål ska kunna rotera och få vridning av krockar."
     prio: Bör
@@ -623,7 +623,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R06.04.09
     text: "Efterbrännare ska finnas: Kort stöt av dubbel motorkraft, drar bränsle."
     prio: Ska
@@ -785,7 +785,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.03.13
     text: "Föremålet flagga, boll, kristall ska finnas: spelföremål för lägena i kapitel 9. Egenskaper: massa, hemmabas."
     prio: Ska

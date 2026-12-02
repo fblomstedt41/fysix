@@ -146,6 +146,7 @@ public final class FieldTexts {
             + " made for that mode.");
     put.put(
         "LevelDef.doors", Unit.NONE, "Doors and locks, which a mission's events open and close.");
+    put.put("LevelDef.cargo", Unit.NONE, "Cargo, which a ship carries on its tether.");
     put.put("Point.x", Unit.NONE, "The part to the right, in the unit of the field that holds it.");
     put.put("Point.y", Unit.NONE, "The part upward, in the unit of the field that holds it.");
   }
@@ -477,5 +478,16 @@ public final class FieldTexts {
         "DoorDef.speed",
         Unit.E_PER_SECOND,
         "How fast its end moves as it opens or closes. Closing, it waits for what is in its way.");
+
+    put.put("CargoDef.id", Unit.NONE, "The cargo's name, which no other object has.");
+    put.put("CargoDef.x", Unit.E, "x of its centre at the start, where it lies at rest.");
+    put.put("CargoDef.y", Unit.E, "y of its centre at the start.");
+    put.put("CargoDef.radius", Unit.E, "The radius of the circle it collides with.");
+    put.put("CargoDef.mass", Unit.MASS, "Its mass, which the tether drags the ship with.");
+    put.put(
+        "CargoDef.fragility",
+        Unit.FACTOR,
+        "What the damage of a knock, a shot or a wave is multiplied by: 0 for a cargo that cannot"
+            + " be hurt, 1 for one hurt as a ship's hull is.");
   }
 }

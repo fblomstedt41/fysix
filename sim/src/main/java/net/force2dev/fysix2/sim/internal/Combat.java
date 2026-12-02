@@ -387,7 +387,8 @@ final class Combat {
     if (!free.destructible(f) || damage <= 0) {
       return;
     }
-    free.hull[f] -= damage * rules.damageFactor;
+    // A cargo takes its fragility's share; anything else all of it (FX_R07.03.12).
+    free.hull[f] -= damage * rules.damageFactor * free.fragility[f];
     if (free.hull[f] <= 0) {
       setOff(f, by, now, out);
     }

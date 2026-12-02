@@ -27,9 +27,10 @@ class MatchDeterminismTest {
    * (0060), and at the W5 gate, when the tuning values gained race.lostTime (0056). Recorded again
    * in wave W6, when the tuning values gained the mines, what sets off an explosive, the turrets
    * and the pickups (0062), and when the simple bot gave way to the duel bot at the middle level,
-   * with seeds 0 and 1 (0063).
+   * with seeds 0 and 1 (0063). Recorded again in wave W7, when the tuning values gained the
+   * tether's and the cargo's; with those five left out of the sum it is the value before (0068).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x766e050950472185L;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x88dd3744ab0d7c36L;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

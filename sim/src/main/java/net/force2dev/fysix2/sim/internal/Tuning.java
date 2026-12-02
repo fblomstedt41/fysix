@@ -103,6 +103,26 @@ public final class Tuning {
   /** How long a pickup's change of mass or size lasts, in seconds (FX_R03.10). */
   double pickupChangeTime;
 
+  /**
+   * The tether's length unstretched, in e: how near the ship's centre an object's must be for the
+   * ship to hook it, and how far apart the two hang (FX_R04.24).
+   */
+  double tetherLength;
+
+  /** How hard the tether pulls per e it is stretched, in mass units per s². */
+  double tetherStiffness;
+
+  /**
+   * How much of the critical damping the tether has: how soon a bounce dies out; above 1 it creeps.
+   */
+  double tetherDamping;
+
+  /** The pull of its stretch at which the tether breaks, in mass units times e/s². */
+  double tetherBreakForce;
+
+  /** The damage a cargo takes before it breaks, times its fragility (FX_R07.03.12). */
+  double cargoHull;
+
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
     shipThrustAccel = set.value("ship.thrustAccel");
@@ -166,6 +186,11 @@ public final class Tuning {
     turretAimTolerance = StrictMath.toRadians(set.value("turret.aimTolerance"));
     pickupRadius = set.value("pickup.radius");
     pickupChangeTime = set.value("pickup.changeTime");
+    tetherLength = set.value("tether.length");
+    tetherStiffness = set.value("tether.stiffness");
+    tetherDamping = set.value("tether.damping");
+    tetherBreakForce = set.value("tether.breakForce");
+    cargoHull = set.value("cargo.hull");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -235,7 +260,12 @@ public final class Tuning {
           "turret.mass",
           "turret.aimTolerance",
           "pickup.radius",
-          "pickup.changeTime");
+          "pickup.changeTime",
+          "tether.length",
+          "tether.stiffness",
+          "tether.damping",
+          "tether.breakForce",
+          "cargo.hull");
 
   /**
    * The names of the values the simulation uses.
@@ -280,7 +310,11 @@ public final class Tuning {
             || name.equals("mine.hull")
             || name.equals("explosive.reachPerImpulse")
             || name.equals("turret.radius")
-            || name.equals("turret.mass"))
+            || name.equals("turret.mass")
+            || name.equals("tether.length")
+            || name.equals("tether.stiffness")
+            || name.equals("tether.breakForce")
+            || name.equals("cargo.hull"))
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
@@ -352,6 +386,11 @@ public final class Tuning {
       case "turret.aimTolerance" -> StrictMath.toDegrees(turretAimTolerance);
       case "pickup.radius" -> pickupRadius;
       case "pickup.changeTime" -> pickupChangeTime;
+      case "tether.length" -> tetherLength;
+      case "tether.stiffness" -> tetherStiffness;
+      case "tether.damping" -> tetherDamping;
+      case "tether.breakForce" -> tetherBreakForce;
+      case "cargo.hull" -> cargoHull;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -421,6 +460,11 @@ public final class Tuning {
       case "turret.aimTolerance" -> turretAimTolerance = StrictMath.toRadians(value);
       case "pickup.radius" -> pickupRadius = value;
       case "pickup.changeTime" -> pickupChangeTime = value;
+      case "tether.length" -> tetherLength = value;
+      case "tether.stiffness" -> tetherStiffness = value;
+      case "tether.damping" -> tetherDamping = value;
+      case "tether.breakForce" -> tetherBreakForce = value;
+      case "cargo.hull" -> cargoHull = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

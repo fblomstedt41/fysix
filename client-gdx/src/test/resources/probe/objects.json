@@ -24,7 +24,7 @@
   "spawns" : [ { "x" : 1000, "y" : 1000, "headingDegrees" : 0 }, { "x" : 1400, "y" : 1000, "headingDegrees" : 180 }, { "x" : 1000, "y" : 2400, "headingDegrees" : 0 }, { "x" : 1400, "y" : 2400, "headingDegrees" : 180 } ],
   "uniformGravity" : { "x" : 0, "y" : 0 },
   "deadlyWalls" : false,
-  "description" : "Probe level for the picture test: a star, turrets, pickups, containers and mines. Gravity has no role here.",
+  "description" : "Probe level for the picture test: a star, turrets, pickups, containers, mines, doors and a cargo. Gravity has no role here.",
   "builder" : "Fysix 2",
   "edge" : "wall",
   "drag" : 0,
@@ -120,5 +120,31 @@
   "enemies" : [ ],
   "paths" : [ ],
   "waves" : [ ],
-  "doors" : [ ]
+  "doors" : [ {
+    "id" : "stängd",
+    "x" : 1300,
+    "y" : 600,
+    "toX" : 1300,
+    "toY" : 800,
+    "width" : 20,
+    "open" : false,
+    "speed" : 100
+  }, {
+    "id" : "öppen",
+    "x" : 1100,
+    "y" : 600,
+    "toX" : 1100,
+    "toY" : 800,
+    "width" : 20,
+    "open" : true,
+    "speed" : 100
+  } ],
+  "cargo" : [ {
+    "id" : "last",
+    "x" : 900,
+    "y" : 700,
+    "radius" : 8,
+    "mass" : 5,
+    "fragility" : 1
+  } ]
 }

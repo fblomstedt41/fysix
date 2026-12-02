@@ -39,6 +39,12 @@ final class LooseCollisions {
   /** The slot of the ship that hurt each loose object most recently in the step, or -1. */
   private final int[] objectDamageBy = new int[SimConstants.MAX_FREE_BODIES];
 
+  /**
+   * The damage each cargo takes in the step from knocks against walls and bodies as it moved, given
+   * with the damage of the impacts (FX_R07.03.12).
+   */
+  private final double[] knocks = new double[SimConstants.MAX_FREE_BODIES];
+
   LooseCollisions(
       Ships ships, FreeBodies free, Walls walls, Bodies bodies, Combat combat, Tuning tuning) {
     this.ships = ships;
@@ -55,7 +61,13 @@ final class LooseCollisions {
     for (int f = 0; f < free.count; f++) {
       startX[f] = free.x[f];
       startY[f] = free.y[f];
+      knocks[f] = 0;
     }
+  }
+
+  /** Notes the damage a loose object took knocking against a wall or a body as it moved. */
+  void knock(int f, double damage) {
+    knocks[f] += damage;
   }
 
   /**
@@ -66,6 +78,10 @@ final class LooseCollisions {
   void resolve(long now, List<SimEvent> out) {
     if (free.count == 0) {
       return;
+    }
+    boolean knocked = false;
+    for (int f = 0; f < free.count; f++) {
+      knocked |= knocks[f] > 0;
     }
     int n = ships.count + free.count;
     for (int f = 0; f < free.count; f++) {
@@ -97,6 +113,15 @@ final class LooseCollisions {
     for (int f = free.count - 1; f >= 0; f--) {
       if (objectDamage[f] > 0) {
         combat.hurtObject(f, objectDamageBy[f], objectDamage[f], now, out);
+      }
+    }
+    if (knocked) {
+      // After the impacts, from the last index down, so that the order of a stone world's damage
+      // is as it was.
+      for (int f = free.count - 1; f >= 0; f--) {
+        if (knocks[f] > 0) {
+          combat.hurtObject(f, -1, knocks[f], now, out);
+        }
       }
     }
   }

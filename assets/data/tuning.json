@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 6,
+  "formatVersion" : 7,
   "values" : {
     "ship.radius" : 6,
     "ship.thrustAccel" : 200,
@@ -63,6 +63,11 @@
     "turret.aimTolerance" : 2,
     "pickup.radius" : 10,
     "pickup.changeTime" : 10,
+    "tether.length" : 80,
+    "tether.stiffness" : 800,
+    "tether.damping" : 0.3,
+    "tether.breakForce" : 8000,
+    "cargo.hull" : 100,
     "camera.zoom" : 1.0,
     "camera.baseView" : 160,
     "camera.openView" : 300,

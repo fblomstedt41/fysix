@@ -184,6 +184,11 @@ final class AlteredView implements WorldView {
   }
 
   @Override
+  public List<net.force2dev.fysix2.sim.api.TetherState> tethers() {
+    return world.tethers();
+  }
+
+  @Override
   public int doorCount() {
     return world.doorCount();
   }

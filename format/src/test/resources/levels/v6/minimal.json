@@ -40,5 +40,6 @@
   "enemies" : [ { "id" : "vakt", "ship" : "enemy-fighter", "x" : 800, "y" : 650, "headingDegrees" : 180, "team" : 1, "behaviour" : "path", "path" : "runda", "zone" : "", "escort" : "", "group" : "" }, { "id" : "bombare", "ship" : "enemy-bomber", "x" : 900, "y" : 700, "headingDegrees" : 180, "team" : 1, "behaviour" : "hunt", "path" : "", "zone" : "", "escort" : "", "group" : "" }, { "id" : "eskort", "ship" : "enemy-drone", "x" : 950, "y" : 700, "headingDegrees" : 180, "team" : 1, "behaviour" : "escort", "path" : "", "zone" : "", "escort" : "bombare", "group" : "" } ],
   "paths" : [ { "id" : "runda", "points" : [ { "x" : 800, "y" : 650 }, { "x" : 200, "y" : 650 }, { "x" : 200, "y" : 150 } ], "loop" : true } ],
   "waves" : [ ],
-  "doors" : [ ]
+  "doors" : [ ],
+  "cargo" : [ ]
 }

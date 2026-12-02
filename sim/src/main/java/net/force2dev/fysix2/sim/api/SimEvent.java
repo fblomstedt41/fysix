@@ -32,7 +32,8 @@ public sealed interface SimEvent
         SimEvent.CameraMoved,
         SimEvent.MissionSound,
         SimEvent.CheckpointSaved,
-        SimEvent.ObjectReset {
+        SimEvent.ObjectReset,
+        SimEvent.TetherReleased {
 
   /**
    * The step in which the event happened.
@@ -382,4 +383,20 @@ public sealed interface SimEvent
    * @param y y of where it is back
    */
   record ObjectReset(long tick, String id, double x, double y) implements SimEvent {}
+
+  /**
+   * A ship's tether let go of what it held (FX_R04.24, FX_R06.04.08): the player let go of it with
+   * the tether's button, or it broke.
+   *
+   * @param tick the step in which it happened
+   * @param slot the slot of the ship whose tether it was
+   * @param cargo the name of the cargo it held; empty when it towed a ship
+   * @param towed the slot of the ship it towed; -1 when it held a cargo
+   * @param x x of the centre of what it held, where it was let go
+   * @param y y of the same
+   * @param broke true when it broke, pulled beyond its limit; false when it was let go
+   */
+  record TetherReleased(
+      long tick, int slot, String cargo, int towed, double x, double y, boolean broke)
+      implements SimEvent {}
 }

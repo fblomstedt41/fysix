@@ -3,6 +3,7 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GateDef;
@@ -34,6 +35,7 @@ import net.force2dev.fysix2.sim.api.ShotState;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.TetherState;
 import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.sim.api.TurretState;
 import net.force2dev.fysix2.sim.api.Vec2;
@@ -105,6 +107,9 @@ public final class World implements Simulation {
 
   /** The objects put back where they started when they are lost (FX_R07.13). */
   private final Resets resets;
+
+  /** The ships' tethers (FX_R04.24, FX_R06.04.08). */
+  private final Tethers tethers;
 
   private final Pads pads;
 
@@ -225,7 +230,11 @@ public final class World implements Simulation {
     for (int t = 0; t < level.turrets().size(); t++) {
       free.addTurret(level.turrets().get(t), t, tuning);
     }
+    for (CargoDef cargo : level.cargo()) {
+      free.addCargo(cargo, tuning);
+    }
     this.resets = new Resets(level, free, ships, tuning);
+    this.tethers = new Tethers(ships, free, tuning, level);
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(ships.count, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, free);
@@ -361,6 +370,8 @@ public final class World implements Simulation {
     doors.step(ships, free, tuning);
     respawns.step(now, duel.over || enemyWaves.over || mission.over(), happened);
     combat.rememberStart();
+    // The tethers' pull, before anything moves (FX_R04.24).
+    tethers.step(input.players(), now, happened);
     for (int i = 0; i < ships.count; i++) {
       if (ships.destroyed[i]) {
         // A ship destroyed in a near zone has not passed through it (telemetri B1).
@@ -779,9 +790,17 @@ public final class World implements Simulation {
     mover.move(
         free.defs[i].radius(),
         StrictMath.sqrt(ax * ax + ay * ay) * DT,
-        (body, surface, x, y, speed) ->
-            happened.add(
-                collided(now, SimEvent.Mover.FREE_BODY, index, body, surface, x, y, speed)));
+        (body, surface, x, y, speed) -> {
+          happened.add(collided(now, SimEvent.Mover.FREE_BODY, index, body, surface, x, y, speed));
+          if (free.kind[index] == FreeBodyState.Kind.CARGO) {
+            // A cargo is knocked as a ship is, by its fragility (FX_R07.03.12).
+            double over = speed - tuning.wallDamageThreshold;
+            double material = body ? 1 : allWalls.get(surface).material().damage();
+            if (over > 0) {
+              looseCollisions.knock(index, over * tuning.wallDamageFactor * material);
+            }
+          }
+        });
     free.x[i] = mover.x;
     free.y[i] = mover.y;
     free.vx[i] = mover.vx;
@@ -842,7 +861,7 @@ public final class World implements Simulation {
     // Nothing is added for a match without computer ships or waves: its sum is what it was.
     hash = enemyWaves.hash(computers.hash(hash));
     // Nor for a match that is no mission, nor a level without doors.
-    hash = resets.hash(doors.hash(mission.hash(hash)));
+    hash = tethers.hash(resets.hash(doors.hash(mission.hash(hash))));
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -1011,6 +1030,11 @@ public final class World implements Simulation {
         throw new IndexOutOfBoundsException("no turret " + index + " of " + turrets.count());
       }
       return turrets.state(index);
+    }
+
+    @Override
+    public List<TetherState> tethers() {
+      return tethers.states();
     }
 
     @Override

@@ -170,5 +170,13 @@
     "width" : 20,
     "open" : false,
     "speed" : 100
+  } ],
+  "cargo" : [ {
+    "id" : "cargo",
+    "x" : 5300,
+    "y" : 1200,
+    "radius" : 8,
+    "mass" : 5,
+    "fragility" : 1
   } ]
 }

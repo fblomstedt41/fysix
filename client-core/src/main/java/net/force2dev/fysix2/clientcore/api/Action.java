@@ -19,6 +19,8 @@ public enum Action {
   ABILITY,
   /** Fire the weapon in the second mount, such as the bomb (FX_R06.04.07). */
   SECONDARY,
+  /** Hook a cargo or another ship with the tether, or let go of it (FX_R06.04.08). */
+  TETHER,
   /** Zoom all the way out while held (FX_R08.11). */
   ZOOM_FULL,
   /** Zoom in while held. */

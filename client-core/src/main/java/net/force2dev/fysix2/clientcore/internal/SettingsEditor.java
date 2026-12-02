@@ -85,6 +85,7 @@ public final class SettingsEditor {
       case FIRE -> "action.fire";
       case ABILITY -> "action.ability";
       case SECONDARY -> "action.secondary";
+      case TETHER -> "action.tether";
       case ZOOM_FULL -> "action.zoomFull";
       case ZOOM_IN -> "action.zoomIn";
       case ZOOM_OUT -> "action.zoomOut";

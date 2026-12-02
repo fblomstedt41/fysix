@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
@@ -126,6 +127,9 @@ final class LevelMarks {
     }
     for (DoorDef door : level.doors()) {
       DoorMarks.addPlaced(door, camera, width, height, scale, out);
+    }
+    for (CargoDef cargo : level.cargo()) {
+      CargoMarks.addPlaced(cargo, camera, width, height, scale, out);
     }
   }
 

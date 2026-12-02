@@ -11,6 +11,7 @@ import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.TetherState;
 import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
 
@@ -248,6 +249,16 @@ public final class SceneBuilder {
         // Drawn with the level's marks, barrel and team (LevelMarks).
         continue;
       }
+      if (free.kind() == FreeBodyState.Kind.CARGO) {
+        CargoMarks.addCargo(
+            free,
+            camera.screenX(fx, screenWidth),
+            camera.screenY(fy, screenHeight),
+            camera,
+            scale,
+            out);
+        continue;
+      }
       if (free.kind() != FreeBodyState.Kind.LOOSE) {
         addExplosive(
             free,
@@ -274,6 +285,9 @@ public final class SceneBuilder {
         }
         out.add(new DrawList.Polyline(xy, true, Palette.SMOKE, 1f));
       }
+    }
+    for (TetherState tether : view.tethers()) {
+      CargoMarks.addTether(tether, view, ahead, camera, screenWidth, screenHeight, out);
     }
   }
 

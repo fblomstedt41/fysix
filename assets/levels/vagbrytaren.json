@@ -293,5 +293,6 @@
       "pause": 15
     }
   ],
-  "doors" : [ ]
+  "doors" : [ ],
+  "cargo" : [ ]
 }
