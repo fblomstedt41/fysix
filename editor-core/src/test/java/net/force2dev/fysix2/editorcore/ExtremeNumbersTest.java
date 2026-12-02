@@ -16,10 +16,12 @@ import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.editorcore.api.PhysicsAids;
 import net.force2dev.fysix2.editorcore.api.PlayData;
+import net.force2dev.fysix2.editorcore.api.Problem;
 import net.force2dev.fysix2.editorcore.api.Schema;
 import net.force2dev.fysix2.editorcore.api.SchemaField;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -62,6 +64,14 @@ class ExtremeNumbersTest {
   void everyNumberOfALevelIsRefusedOrHandledWhateverItsSize() {
     long seed = Long.getLong("fysix2.seed", System.nanoTime());
     LevelDocument base = base();
+    // The base level is playable, so that a value its check accepts is played (architecture
+    // review W6, D2: with every object on one spot, nothing ever got past the check).
+    List<Problem> errors =
+        LevelCheck.check(base.level(), PLAY).stream()
+            .filter(p -> p.severity() == Problem.Severity.ERROR)
+            .toList();
+    assertTrue(errors.isEmpty(), "the base level: " + errors);
+    PLAYS.set(0);
     List<Field> fields = fields();
     assertTrue(fields.size() > 50, fields.size() + " numeric fields found");
     List<String> failures = new ArrayList<>();
@@ -95,7 +105,12 @@ class ExtremeNumbersTest {
       }
     }
     assertTrue(failures.isEmpty(), "seed " + seed + "; " + String.join("\n", failures));
+    assertTrue(PLAYS.get() > cases.size() / 4, PLAYS.get() + " of " + cases.size() + " played");
   }
+
+  /** How many matches the sweep played. */
+  private static final java.util.concurrent.atomic.AtomicInteger PLAYS =
+      new java.util.concurrent.atomic.AtomicInteger();
 
   /**
    * Runs what the editor and the game run on a level, and says what went wrong: an exception other
@@ -114,10 +129,11 @@ class ExtremeNumbersTest {
               // The aids refuse a malformed level, as their contract says.
             }
             Simulations.check(level, PLAY.tuning(), PLAY.players());
-            for (String mode : List.of(MatchSetup.DUEL, MatchSetup.RACE)) {
+            for (String mode : List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.WAVES)) {
               List<Pilot> pilots = new ArrayList<>();
               for (int seat = 0; seat < PLAY.players(); seat++) {
-                pilots.add(new Pilot(PLAY.fighter(), seat, 3));
+                // In the waves the players are one team.
+                pilots.add(new Pilot(PLAY.fighter(), MatchSetup.WAVES.equals(mode) ? 0 : seat, 3));
               }
               MatchSetup setup =
                   new MatchSetup(
@@ -127,9 +143,12 @@ class ExtremeNumbersTest {
                       PLAY.weapons(),
                       pilots,
                       0L,
-                      mode);
+                      mode,
+                      PLAY.ships());
               if (Simulations.check(setup).isEmpty()) {
-                played[0] = played(setup);
+                PLAYS.incrementAndGet();
+                String failure = played(setup);
+                played[0] = played[0] != null ? played[0] : failure;
               }
             }
           });
@@ -145,32 +164,61 @@ class ExtremeNumbersTest {
    */
   private static String played(MatchSetup setup) {
     Simulation sim = Simulations.create(setup);
+    // Every slot, the computer's ships' too, at full gas and firing.
     List<PlayerInput> inputs = new ArrayList<>();
-    for (int seat = 0; seat < setup.pilots().size(); seat++) {
+    for (int slot = 0; slot < sim.view().shipCount(); slot++) {
       inputs.add(new PlayerInput(0.3f, 1f, PlayerInput.BUTTON_FIRE, Float.NaN));
     }
     for (int t = 0; t < SimConstants.TICKS_PER_SECOND / 2; t++) {
       sim.step(new TickInput(sim.tick(), inputs, List.of()), event -> {});
     }
-    for (int seat = 0; seat < setup.pilots().size(); seat++) {
-      ShipState ship = sim.view().ship(seat);
+    for (int slot = 0; slot < sim.view().shipCount(); slot++) {
+      ShipState ship = sim.view().ship(slot);
       if (!Double.isFinite(ship.x()) || !Double.isFinite(ship.y())) {
-        return "in a " + setup.mode() + ", ship " + seat + " is at " + ship.x() + ", " + ship.y();
+        return "in a " + setup.mode() + ", ship " + slot + " is at " + ship.x() + ", " + ship.y();
       }
     }
     return null;
   }
 
-  /** A level with one object of every kind, a moving body among them, for duels and races. */
+  /**
+   * A playable level with one object of every kind, each at a place of its own clear of the start
+   * points and the others: a star, a moving body, a computer ship sent in by a wave; for duels,
+   * races and the waves.
+   */
   private static LevelDocument base() {
     LevelDocument document = LevelDocument.create(DEFAULTS);
+    java.util.Map<ObjectKind, double[]> places = new java.util.EnumMap<>(ObjectKind.class);
+    places.put(ObjectKind.WALL, new double[] {5000, 3500});
+    places.put(ObjectKind.BODY, new double[] {3000, 2000});
+    places.put(ObjectKind.FREE_BODY, new double[] {4500, 2800});
+    places.put(ObjectKind.SPAWN, new double[] {2000, 2600});
+    places.put(ObjectKind.GRAVITY_POINT, new double[] {1500, 3200});
+    places.put(ObjectKind.PAD, new double[] {4500, 600});
+    places.put(ObjectKind.ZONE, new double[] {1500, 800});
+    places.put(ObjectKind.GATE, new double[] {4500, 3200});
+    places.put(ObjectKind.TURRET, new double[] {2000, 3600});
+    places.put(ObjectKind.PICKUP, new double[] {2000, 3000});
+    places.put(ObjectKind.CONTAINER, new double[] {4000, 3200});
+    places.put(ObjectKind.MINE, new double[] {2000, 1200});
+    places.put(ObjectKind.ENEMY, new double[] {1000, 3500});
+    places.put(ObjectKind.PATH, new double[] {500, 3700});
     for (ObjectKind kind : ObjectKind.values()) {
-      document.apply(new Edit.Place(kind, 1500, 1500));
+      double[] at = places.get(kind);
+      assertTrue(at != null, "a place for " + kind);
+      document.apply(new Edit.Place(kind, at[0], at[1]));
     }
-    document.apply(new Edit.Place(ObjectKind.BODY, 4000, 3000));
+    // The planet is a star (W6), and a moon goes round.
+    document.apply(new Edit.SetField(last(document, ObjectKind.BODY), "star", DEFAULTS.star()));
+    document.apply(new Edit.Place(ObjectKind.BODY, 4000, 1200));
     ObjectId moving = last(document, ObjectKind.BODY);
     document.apply(new Edit.SetField(moving, "orbit", DEFAULTS.orbit()));
-    document.apply(new Edit.SetLevelField("modes", List.of(MatchSetup.DUEL, MatchSetup.RACE)));
+    // The computer's ship comes in with a wave.
+    document.apply(new Edit.SetField(last(document, ObjectKind.ENEMY), "group", "grupp"));
+    document.apply(new Edit.SetLevelField("waves", List.of(new WaveDef(List.of("grupp"), 2))));
+    document.apply(
+        new Edit.SetLevelField(
+            "modes", List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.WAVES)));
     return document;
   }
 

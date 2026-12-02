@@ -28,7 +28,11 @@ public final class Simulations {
    *   <li>on a level for races, a gate whose centre, where a racer comes back, is inside a wall or
    *       a body or outside the field (FX_R09.05);
    *   <li>where the edge wraps, a place along a seam that is open on one side and walled on the
-   *       other, for a ship or a loose object, which would come in inside the wall (FX_R04.19).
+   *       other, for a ship or a loose object, which would come in inside the wall (FX_R04.19);
+   *   <li>for a computer ship (FX_R12.07): a path, zone or ship to escort named that the level
+   *       lacks, or named in the field its behaviour does not use ({@link
+   *       net.force2dev.fysix2.format.api.EnemyDef#uses}); a group no wave sends in; and a wave's
+   *       group that no ship is of.
    * </ul>
    *
    * @param level the level
@@ -45,7 +49,10 @@ public final class Simulations {
    * any of its ship classes, a level not made for the match's mode, and a ship class or a turret
    * that carries a weapon the match does not have. Every start point must fit the largest ship and
    * let the weakest engine lift off, since a ship may come back at any of them; the engine is
-   * weighed down by the equipment and the rounds each pilot starts with (FX_R03.06). Like the other
+   * weighed down by the equipment and the rounds each pilot starts with (FX_R03.06). In the mode
+   * Waves the players must share the first player's team (FX_R09.01.04). A computer ship's class
+   * must be among the match's {@link MatchSetup#ships()}, carry only weapons the match has, and its
+   * place must fit it and let its engine lift off, as a start point's (FX_R12.06). Like the other
    * check it never throws.
    *
    * @param setup the match
@@ -57,7 +64,9 @@ public final class Simulations {
 
   /**
    * Creates a match at tick 0: one ship per pilot, of the pilot's class, at the level's start
-   * points, under the setup's rules.
+   * points, under the setup's rules. The level's computer ships take the slots after the pilots',
+   * in the order the level lists them (FX_R12.07); in the mode Waves a ship of a group comes into
+   * play with the first wave that sends the group in.
    *
    * @param setup the match
    * @return the simulation

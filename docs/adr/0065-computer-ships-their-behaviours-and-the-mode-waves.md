@@ -191,3 +191,16 @@ The plan's automatic proofs for W6, for the enemies. It runs in `check`, about 4
 - **"Harder and harder"** is the shipped level's, measured by the hull and shield each wave sends; the mode does not make a builder's waves harder by itself.
 - **Small numbers still in code:** `Combat.MINE_GAP` (1 e behind the ship) and the bot's factors carried over from `0063`.
 - **`SimEvent.WaveBegan` has no consumer in the game yet;** a sound or a banner for it is for W9.
+
+## Addendum, 2026-12-03: what the W6 gate's architecture review found (D1, D2)
+
+- **D1, Javadoc.** `Simulations.check` (both forms), `Simulations.create`, `SimEvent.MatchOver` and `Bots.computer` now say what W6 made them do:
+  - which names a computer ship may use (`EnemyDef.uses`), and its checks;
+  - that the players of the Waves share one team;
+  - that the computer's ships take the slots after the players';
+  - that `MatchOver`'s winner −1 is the players' loss in the Waves;
+  - when the computer's bot throws.
+- **D2, number guards that did not reach W6.**
+  - The editor's sweep over extreme numbers (`ExtremeNumbersTest`) never played a level: its base level put every object on one spot, so the check refused each case. Now each object has a place of its own, the planet is a star, a computer ship comes in with a wave, and the match has the enemies' ship classes. Duels, races and the Waves are played, and the test asserts that more than a quarter of its cases were played.
+  - The format's walk over numbers (`NumbersTest`) also reads a test level with every W6 object, a computer ship on a path and a wave.
+  - Planted faults are caught: a play that always fails, and a walk that skips turrets.
