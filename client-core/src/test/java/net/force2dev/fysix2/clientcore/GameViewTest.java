@@ -98,6 +98,27 @@ class GameViewTest {
       this(level, rules, players, InputMapperTest.shipped());
     }
 
+    /** A match of any setup, such as a mission, flown by player 1 in slot 0. */
+    Duel(MatchSetup setup) {
+      sim = Simulations.create(setup);
+      for (int i = 0; i < setup.pilots().size(); i++) {
+        controls.add(PlayerInput.NONE);
+      }
+      SettingsDef settings = InputMapperTest.shipped();
+      view =
+          new GameView(
+              setup.level(),
+              setup.tuning(),
+              setup.pilots().get(0).ship(),
+              setup.weapons(),
+              setup.rules(),
+              settings,
+              List.of(0),
+              List.of(false),
+              SWEDISH);
+      input = new InputMapper(settings);
+    }
+
     void frames(int count) {
       for (int f = 0; f < count; f++) {
         List<net.force2dev.fysix2.sim.api.SimEvent> events = new ArrayList<>();

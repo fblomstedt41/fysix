@@ -57,6 +57,7 @@ public final class ProbeWorld {
     fields.put("enemies", List.of());
     fields.put("paths", List.of());
     fields.put("waves", List.of());
+    fields.put("doors", List.of());
     fields.put("bodies", List.of());
     fields.put("gravityPoints", List.of());
     fields.put("zones", List.of());

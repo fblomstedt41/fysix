@@ -433,6 +433,16 @@
           "y": 0,
           "value": -1,
           "reach": 0
+        },
+        {
+          "type": "door",
+          "name": "",
+          "object": "sluss",
+          "option": "open",
+          "x": 0,
+          "y": 0,
+          "value": 0,
+          "reach": 0
         }
       ],
       "repeat": false,

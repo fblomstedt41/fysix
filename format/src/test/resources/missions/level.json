@@ -46,5 +46,6 @@
     { "id" : "jägare", "ship" : "enemy-drone", "x" : 1900, "y" : 900, "headingDegrees" : 180, "team" : 1, "behaviour" : "hunt", "path" : "", "zone" : "", "escort" : "", "group" : "anfall" }
   ],
   "paths" : [ ],
-  "waves" : [ ]
+  "waves" : [ ],
+  "doors" : [ { "id" : "sluss", "x" : 1800, "y" : 20, "toX" : 1800, "toY" : 400, "width" : 20, "open" : false, "speed" : 100 } ]
 }

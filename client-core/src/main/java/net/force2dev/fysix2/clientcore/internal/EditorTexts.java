@@ -305,6 +305,14 @@ final class EditorTexts {
     field(labels, help, "PathDef.loop", "field.pathDef.loop", "fieldHelp.pathDef.loop");
     field(labels, help, "WaveDef.groups", "field.waveDef.groups", "fieldHelp.waveDef.groups");
     field(labels, help, "WaveDef.pause", "field.waveDef.pause", "fieldHelp.waveDef.pause");
+    field(labels, help, "DoorDef.id", "field.doorDef.id", "fieldHelp.doorDef.id");
+    field(labels, help, "DoorDef.x", "field.doorDef.x", "fieldHelp.doorDef.x");
+    field(labels, help, "DoorDef.y", "field.doorDef.y", "fieldHelp.doorDef.y");
+    field(labels, help, "DoorDef.toX", "field.doorDef.toX", "fieldHelp.doorDef.toX");
+    field(labels, help, "DoorDef.toY", "field.doorDef.toY", "fieldHelp.doorDef.toY");
+    field(labels, help, "DoorDef.width", "field.doorDef.width", "fieldHelp.doorDef.width");
+    field(labels, help, "DoorDef.open", "field.doorDef.open", "fieldHelp.doorDef.open");
+    field(labels, help, "DoorDef.speed", "field.doorDef.speed", "fieldHelp.doorDef.speed");
     LABELS = Collections.unmodifiableMap(labels);
     HELP = Collections.unmodifiableMap(help);
 

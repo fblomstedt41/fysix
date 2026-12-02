@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
@@ -138,6 +139,7 @@ public final class TestWorlds {
     private final List<EnemyDef> enemies = new ArrayList<>();
     private final List<PathDef> paths = new ArrayList<>();
     private final List<WaveDef> waves = new ArrayList<>();
+    private final List<DoorDef> doors = new ArrayList<>();
     private List<String> modes = List.of("duel");
     private double drag;
 
@@ -382,6 +384,20 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a door from its frame end to its far end, closed or open (FX_R07.03.06). */
+    public Builder door(
+        String id,
+        double x,
+        double y,
+        double toX,
+        double toY,
+        double width,
+        boolean open,
+        double speed) {
+      doors.add(new DoorDef(id, x, y, toX, toY, width, open, speed));
+      return this;
+    }
+
     /** Finishes the level. */
     public LevelDef build() {
       return new LevelDef(
@@ -414,7 +430,8 @@ public final class TestWorlds {
           mines,
           enemies,
           paths,
-          waves);
+          waves,
+          doors);
     }
   }
 

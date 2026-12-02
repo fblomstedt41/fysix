@@ -98,12 +98,12 @@ class MissionFormatTest {
     assertEquals(sorted(MissionDef.Trigger.TYPES), sorted(triggers));
     assertEquals(sorted(MissionDef.Condition.TYPES), sorted(conditions));
     assertEquals(sorted(MissionDef.Action.TYPES), sorted(actions));
-    // Twelve triggers of the table and the one of FX_R10.04.37, six conditions and sixteen
-    // actions; the cargo's goal, trigger and action and the door's action come later.
+    // Twelve triggers of the table and the one of FX_R10.04.37, six conditions and the
+    // seventeen actions of the table; the cargo's goal and trigger come later.
     assertEquals(8, MissionDef.Goal.TYPES.size());
     assertEquals(13, MissionDef.Trigger.TYPES.size());
     assertEquals(6, MissionDef.Condition.TYPES.size());
-    assertEquals(17, MissionDef.Action.TYPES.size());
+    assertEquals(18, MissionDef.Action.TYPES.size());
   }
 
   private static void add(List<String> list, String value) {
@@ -139,7 +139,7 @@ class MissionFormatTest {
       {"\"id\": \"räknare\"", "\"value\": 3", "\"value\": 3.5", "events[räknare].when.value"},
       {"\"id\": \"fart\"", "\"hard\"", "\"nightmare\"", "events[fart].conditions[0].name"},
       {"\"id\": \"asteroiden-ut\"", "\"toggle\"", "\"flip\"", "events[asteroiden-ut].actions[0]"},
-      {"\"id\": \"skrov\"", "\"turret\"", "\"door\"", "events[skrov].actions[0].type"},
+      {"\"id\": \"skrov\"", "\"turret\"", "\"teleport\"", "events[skrov].actions[0].type"},
       {
         "\"id\": \"förlorad\"",
         "\"reach\": 500",
@@ -247,6 +247,7 @@ class MissionFormatTest {
       {"\"id\": \"våg\"", "\"sten\"", "\"torn\"", "events[våg].actions[0].object", "loose object"},
       {"\"id\": \"in\"", "\"basen\"", "\"baser\"", "events[in].when.zone", "zone"},
       {"\"id\": \"död\"", "\"virvel\"", "\"porten\"", "events[död].actions[0].object", "gravity"},
+      {"\"id\": \"skrov\"", "\"sluss\"", "\"torn\"", "events[skrov].actions[1].object", "door"},
     };
     for (String[] bad : cases) {
       List<String> problems =

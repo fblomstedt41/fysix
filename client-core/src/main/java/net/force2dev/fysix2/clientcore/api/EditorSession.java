@@ -108,6 +108,8 @@ public final class EditorSession {
     MINE,
     /** Places a ship the computer flies, with a behaviour (FX_R12.06, FX_R12.07). */
     ENEMY,
+    /** Places a door, which a mission's events open and close (FX_R07.03.06). */
+    DOOR,
     /**
      * Composes a group of computer ships that a wave sends in: a click on a ship puts it in the
      * group in hand, or takes it out; the property panel shows the group, its ships by class and

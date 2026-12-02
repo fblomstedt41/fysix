@@ -156,5 +156,15 @@
     "points" : [ { "x" : 400, "y" : 3700 }, { "x" : 1600, "y" : 3700 } ],
     "loop" : false
   } ],
-  "waves" : [ ]
+  "waves" : [ ],
+  "doors" : [ {
+    "id" : "door",
+    "x" : 4800,
+    "y" : 1200,
+    "toX" : 4800,
+    "toY" : 1500,
+    "width" : 20,
+    "open" : false,
+    "speed" : 100
+  } ]
 }

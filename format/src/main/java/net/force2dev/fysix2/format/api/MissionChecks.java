@@ -402,6 +402,10 @@ public final class MissionChecks {
           require(action.value() >= -1, where + ".value: a team, or -1 for none");
         }
         case MissionDef.Action.END -> option(action.option(), List.of("won", "lost"), where);
+        case MissionDef.Action.DOOR -> {
+          require(!action.object().isEmpty(), where + ".object: the door");
+          option(action.option(), List.of("open", "close"), where);
+        }
         default -> {
           // checkpoint: any place; the simulation judges it.
         }
@@ -643,7 +647,7 @@ public final class MissionChecks {
           MissionDef.Action.SOUND ->
           List.of("name", "option");
       case MissionDef.Action.GRAVITY, MissionDef.Action.TURRET -> List.of("object", "value");
-      case MissionDef.Action.ORBIT -> List.of("object", "option");
+      case MissionDef.Action.ORBIT, MissionDef.Action.DOOR -> List.of("object", "option");
       case MissionDef.Action.EXPLODE -> List.of("option", "x", "y", "value", "reach");
       case MissionDef.Action.COUNTER -> List.of("name", "option", "value");
       case MissionDef.Action.TIMER -> List.of("name", "value");
@@ -766,6 +770,7 @@ public final class MissionChecks {
             find(action.object(), where + ".object", "loose object, container or mine", loose());
         case MissionDef.Action.TURRET ->
             find(action.object(), where + ".object", "turret", turrets());
+        case MissionDef.Action.DOOR -> find(action.object(), where + ".object", "door", doors());
         default -> {
           // The rest name only the mission's own things, or a place.
         }
@@ -835,6 +840,10 @@ public final class MissionChecks {
 
     private List<String> turrets() {
       return level.turrets().stream().map(TurretDef::id).toList();
+    }
+
+    private List<String> doors() {
+      return level.doors().stream().map(DoorDef::id).toList();
     }
 
     /** The loose objects an event may move: stones, asteroids, containers and mines. */

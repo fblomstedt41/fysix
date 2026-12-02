@@ -184,6 +184,16 @@ final class AlteredView implements WorldView {
   }
 
   @Override
+  public int doorCount() {
+    return world.doorCount();
+  }
+
+  @Override
+  public net.force2dev.fysix2.sim.api.DoorState door(int index) {
+    return world.door(index);
+  }
+
+  @Override
   public int waveCount() {
     return world.waveCount();
   }

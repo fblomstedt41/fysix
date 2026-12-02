@@ -87,7 +87,7 @@ public final class EditorModel {
   static final double TIME_SPAN = 60;
 
   /** The keys of the tools (FX_R11.17). */
-  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZYBASGPOKLCIHUQT".split(""));
+  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZYBASGPOKLCIHDUQT".split(""));
 
   /** The keys of the commands. */
   static final Map<Command, String> COMMAND_KEYS =
@@ -298,6 +298,7 @@ public final class EditorModel {
       case CONTAINER -> texts.get("tool.container");
       case MINE -> texts.get("tool.mine");
       case ENEMY -> texts.get("tool.enemy");
+      case DOOR -> texts.get("tool.door");
       case GROUP -> texts.get("tool.group");
       case PROBE -> texts.get("tool.probe");
       case TEST -> texts.get("tool.test");
@@ -335,6 +336,7 @@ public final class EditorModel {
       case MINE -> texts.get("kind.mine");
       case ENEMY -> texts.get("kind.enemy");
       case PATH -> texts.get("kind.path");
+      case DOOR -> texts.get("kind.door");
     };
   }
 

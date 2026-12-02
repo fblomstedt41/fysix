@@ -40,6 +40,7 @@ import java.util.List;
  * @param paths paths computer ships can follow (FX_R11.23)
  * @param waves the attacks of the mode Waves, in order (FX_R09.01.04); none for a level not made
  *     for that mode
+ * @param doors doors and locks, which a mission's events open and close (FX_R07.03.06)
  */
 public record LevelDef(
     int formatVersion,
@@ -71,7 +72,8 @@ public record LevelDef(
     List<MineDef> mines,
     List<EnemyDef> enemies,
     List<PathDef> paths,
-    List<WaveDef> waves) {
+    List<WaveDef> waves,
+    List<DoorDef> doors) {
 
   /** The edge is a wall that nothing passes. */
   public static final String EDGE_WALL = "wall";
@@ -131,6 +133,7 @@ public record LevelDef(
     enemies = List.copyOf(enemies);
     paths = List.copyOf(paths);
     waves = List.copyOf(waves);
+    doors = List.copyOf(doors);
     if (uniformGravity == null) {
       throw new IllegalArgumentException("uniformGravity must be given; use (0, 0) for none");
     }
@@ -183,6 +186,7 @@ public record LevelDef(
         "none",
         DEFAULT_MIN_VIEW,
         DEFAULT_MAX_VIEW,
+        List.of(),
         List.of(),
         List.of(),
         List.of(),
@@ -271,6 +275,7 @@ public record LevelDef(
         pads,
         zones,
         gates,
+        List.of(),
         List.of(),
         List.of(),
         List.of(),
@@ -370,6 +375,106 @@ public record LevelDef(
         mines,
         List.of(),
         List.of(),
+        List.of(),
+        List.of());
+  }
+
+  /**
+   * A level with everything a level of format 6 had in wave W6: no doors.
+   *
+   * @param formatVersion version of the file format
+   * @param name name shown to the player
+   * @param width width of the playing field in e
+   * @param height height of the playing field in e
+   * @param walls solid walls
+   * @param bodies planets and moons
+   * @param freeBodies loose objects
+   * @param spawns start points
+   * @param uniformGravity a pull in a fixed direction over the whole field
+   * @param deadlyWalls true when any contact with a wall destroys a ship
+   * @param description what the level is about
+   * @param builder who built the level
+   * @param edge what the edge of the field does
+   * @param drag the share of its speed an object loses per second
+   * @param fuel how much fuel the ships have
+   * @param modes the modes the level can be played in
+   * @param gravityRole what gravity is for in the level
+   * @param minView the closest the camera comes
+   * @param maxView the farthest the camera goes by itself
+   * @param gravityPoints sources of gravity without a body
+   * @param pads landing pads and stations
+   * @param zones areas with rules of their own
+   * @param gates gates that count when passed
+   * @param turrets cannon turrets
+   * @param pickups pickups
+   * @param containers explosive containers
+   * @param mines mines laid out
+   * @param enemies ships the computer flies
+   * @param paths paths computer ships can follow
+   * @param waves the attacks of the mode Waves
+   */
+  public LevelDef(
+      int formatVersion,
+      String name,
+      double width,
+      double height,
+      List<WallDef> walls,
+      List<BodyDef> bodies,
+      List<FreeBodyDef> freeBodies,
+      List<SpawnDef> spawns,
+      Point uniformGravity,
+      boolean deadlyWalls,
+      String description,
+      String builder,
+      String edge,
+      double drag,
+      String fuel,
+      List<String> modes,
+      String gravityRole,
+      double minView,
+      double maxView,
+      List<GravityPointDef> gravityPoints,
+      List<PadDef> pads,
+      List<ZoneDef> zones,
+      List<GateDef> gates,
+      List<TurretDef> turrets,
+      List<PickupDef> pickups,
+      List<ContainerDef> containers,
+      List<MineDef> mines,
+      List<EnemyDef> enemies,
+      List<PathDef> paths,
+      List<WaveDef> waves) {
+    this(
+        formatVersion,
+        name,
+        width,
+        height,
+        walls,
+        bodies,
+        freeBodies,
+        spawns,
+        uniformGravity,
+        deadlyWalls,
+        description,
+        builder,
+        edge,
+        drag,
+        fuel,
+        modes,
+        gravityRole,
+        minView,
+        maxView,
+        gravityPoints,
+        pads,
+        zones,
+        gates,
+        turrets,
+        pickups,
+        containers,
+        mines,
+        enemies,
+        paths,
+        waves,
         List.of());
   }
 

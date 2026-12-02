@@ -13,7 +13,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 29 | 50 | 0 |
 | W6 | 15 | 12 | 15 | 0 |
-| W7 | 80 | 47 | 56 | 0 |
+| W7 | 80 | 49 | 58 | 0 |
 | W8 | 40 | 1 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
@@ -48,7 +48,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R03.11 | Ska | klar | `CameraAndSceneTest.theShipOutlineTurnsWithTheHeading`, `FlightLabRenderTest.theShipIsDrawnAsAnOutlineNearTheMiddleOfTheScreen`, `FlightLabRenderTest.theFirstViewShowsTheShipStandingOnThePlanetWithReadableText` | – |
 | FX_R04.01 | Ska | klar | `CameraAndSceneTest.betweenStepsTheCameraMovesOnWithTheShip`, `CameraAndSceneTest.betweenStepsEverythingThatMovesIsDrawnFurtherAlongItsWay`, `CameraAndSceneTest.betweenStepsABodyInOrbitIsDrawnFurtherAlongItsWay`, `GameSessionTest.betweenStepsTheGameDrawsTheShipsFurtherAlong`, `GameViewTest.betweenStepsAShotIsDrawnFurtherAlongItsWay`, `GameViewTest.betweenStepsTheSharedCameraMovesOnWithTheShipsItFrames`, `GameViewTest.betweenStepsTheSharedCameraMovesUpWithTheShipsItFrames`, `GameViewTest.betweenStepsAShipFlyingUpIsDrawnFurtherUp`, `GameViewTest.betweenStepsAShotFlyingUpIsDrawnFurtherUp`, `GameViewTest.betweenStepsATurningShipIsDrawnTurnedFurther`, `LabSessionTest.betweenStepsTheLabDrawsTheShipFurtherAlong`, `MatchTest.oneSecondOfRealTimeIs120StepsWhateverTheFrameRate`, `MatchTest.theCourseOfTheGameDoesNotDependOnTheFrameRate`, `MatchTest.atMostEightStepsAreTakenPerFrameAndTheBacklogIsDropped`, `MatchTest.alphaTellsHowFarIntoTheNextStepRealTimeHasCome`, `SimApiContractTest.simulationRunsAt120StepsPerSecond` | – |
 | FX_R04.02 | Ska | klar | `CannonTest.aShotMovesWithTheVelocityItHasAfterTheStepsGravity`, `ShipControlTest.positionMovesWithTheNewVelocity` | – |
-| FX_R04.03 | Ska | pågår | `MatchDeterminismTest.aMinuteOfABotDuelEndsInTheRecordedState`, `ArchitectureTest.simulationFormatBotsAndSessionAreDeterministic`, `ArchitectureTest.wallClockRuleCatchesEveryPlantedViolation`, `ArchitectureTest.threadRuleCatchesEveryPlantedViolation`, `ArchitectureTest.staticStateRuleCatchesThePlantedViolation`, `LabTest.theShippedLevelFlownTwiceWithTheSameControlsGivesTheSameCourse`, `MatchTest.theCourseOfTheGameDoesNotDependOnTheFrameRate`, `DeterminismTest.theSameInputsGiveExactlyTheSameCourseOfEvents`, `DeterminismTest.differentInputsGiveADifferentState`, `DeterminismTest.theStateAfterAFixedScriptMatchesTheRecordedReference`, `SandboxTest.sandboxCommandsArePartOfTheStateAndGiveTheSameCourseEveryTime`, `SimApiContractTest.theStateSumCoversTuningValuesAndTheSeed` | – |
+| FX_R04.03 | Ska | pågår | `MatchDeterminismTest.aMinuteOfABotDuelEndsInTheRecordedState`, `ArchitectureTest.simulationFormatBotsAndSessionAreDeterministic`, `ArchitectureTest.wallClockRuleCatchesEveryPlantedViolation`, `ArchitectureTest.threadRuleCatchesEveryPlantedViolation`, `ArchitectureTest.staticStateRuleCatchesThePlantedViolation`, `LabTest.theShippedLevelFlownTwiceWithTheSameControlsGivesTheSameCourse`, `MatchTest.theCourseOfTheGameDoesNotDependOnTheFrameRate`, `DeterminismTest.theSameInputsGiveExactlyTheSameCourseOfEvents`, `DeterminismTest.differentInputsGiveADifferentState`, `DeterminismTest.theStateAfterAFixedScriptMatchesTheRecordedReference`, `DoorTest.aDoorsStateIsPartOfTheStateSum`, `SandboxTest.sandboxCommandsArePartOfTheStateAndGiveTheSameCourseEveryTime`, `SimApiContractTest.theStateSumCoversTuningValuesAndTheSeed` | – |
 | FX_R04.04 | Ska | klar | `ShipControlTest.aFieldAHundredThousandWideKeepsFullPrecisionAtItsFarEdge` | – |
 | FX_R04.05 | Ska | klar | `FormatsTest.malformedLevelsAreRejectedWithTheOffendingEntry`, `LabTest.pullNeverExceedsSurfaceGravityAndIsZeroFromTheRangeOut`, `GravityTest.pullFollowsSurfaceGravityRadiusAndFalloff`, `GravityTest.pullPointsAtTheBody` | – |
 | FX_R04.06 | Ska | klar | `GravityTest.objectsFallAlikeWhateverTheirMass`, `GravityTest.theShipHasItsOwnGravityFactor`, `GravityTest.aGravityFactorOutsideZeroToTwoIsRefused`, `GravityTest.theGravityFactorScalesThePull` | – |
@@ -301,7 +301,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R02.16 | Ska | planerad | – | – |
 | FX_R04.24 | Bör | planerad | – | – |
 | FX_R06.04.08 | Ska | planerad | – | – |
-| FX_R07.03.06 | Ska | planerad | – | – |
+| FX_R07.03.06 | Ska | klar | `DoorDrawingTest.aDoorIsDrawnClosedOpenAndMovingSoThatItsStateCanBeRead`, `DoorTest.aClosedDoorIsAWallAndAnOpenOneLetsAShipThrough`, `DoorTest.anEventOpensAndClosesADoorAtItsSpeed`, `DoorTest.aClosingDoorWaitsForWhatIsInItsWayAndNeverClosesOnIt`, `DoorTest.aShipLandedOnADoorThatOpensFalls`, `DoorTest.nothingMayStartWhereADoorCanComeAndADoorLiesInTheField`, `DoorTest.aDoorsStateIsPartOfTheStateSum` | – |
 | FX_R07.03.12 | Ska | planerad | – | – |
 | FX_R07.13 | Ska | planerad | – | – |
 | FX_R07.15 | Ska | planerad | – | – |
@@ -344,7 +344,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.04.21 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showOrHideAGoalChangesTheGoalsShown`, `MissionGoalTest.aHiddenGoalIsNotJudgedUntilShownAndItsLimitsCountFromThen` | – |
 | FX_R10.04.22 | Ska | klar | `MissionActionTest.setAGoalReachedOrFailed` | – |
 | FX_R10.04.23 | Ska | klar | `MissionActionTest.sendInAGroupBringsItsShipsInAndOnlyThoseNotInPlay` | – |
-| FX_R10.04.24 | Ska | planerad | – | – |
+| FX_R10.04.24 | Ska | klar | `DoorTest.anEventOpensAndClosesADoorAtItsSpeed` | – |
 | FX_R10.04.25 | Ska | klar | `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn` | – |
 | FX_R10.04.26 | Ska | klar | `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood` | – |
 | FX_R10.04.27 | Ska | klar | `MissionActionTest.anExplosionHurtsNearItsCentreAndAShockwaveOnlyPushes`, `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff` | – |

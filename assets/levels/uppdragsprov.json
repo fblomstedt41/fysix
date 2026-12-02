@@ -42,5 +42,6 @@
     { "id" : "vakten", "ship" : "enemy-drone", "x" : 2000, "y" : 1700, "headingDegrees" : 180, "team" : 1, "behaviour" : "guard", "path" : "", "zone" : "utkiken", "escort" : "", "group" : "" }
   ],
   "paths" : [ ],
-  "waves" : [ ]
+  "waves" : [ ],
+  "doors" : [ ]
 }

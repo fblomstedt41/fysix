@@ -357,12 +357,13 @@ public record MissionDef(
    *     ({@link #FLAG}), timer ({@link #TIMER}) or sound or piece of music ({@link #SOUND}), by
    *     name
    * @param object the gravity source ({@link #GRAVITY}: a body or a gravity point), body ({@link
-   *     #ORBIT}), loose object ({@link #MOVE}) or turret ({@link #TURRET}) acted on, by name
+   *     #ORBIT}), loose object ({@link #MOVE}), turret ({@link #TURRET}) or door ({@link #DOOR})
+   *     acted on, by name
    * @param option {@link #SHOW_GOAL}: "show" or "hide"; {@link #SET_GOAL}: "done" or "failed";
    *     {@link #ORBIT}: "start" or "stop"; {@link #EXPLODE}: {@code explosion}, which also hurts
    *     near its centre, or "wave", which only pushes; {@link #PICKUP}: "give" or "take"; {@link
    *     #COUNTER}: "set" or "add"; {@link #FLAG}: "set", "clear" or "toggle"; {@link #SOUND}:
-   *     "sound" or "music"; {@link #END}: "won" or "lost"
+   *     "sound" or "music"; {@link #END}: "won" or "lost"; {@link #DOOR}: "open" or "close"
    * @param x {@link #EXPLODE}, {@link #CAMERA}, {@link #CHECKPOINT}, {@link #MOVE}: x of the place
    * @param y the same places' y
    * @param value {@link #GRAVITY}: what the source's strength is multiplied by, 0 (off) to 4, 1 as
@@ -434,7 +435,10 @@ public record MissionDef(
     /** End the mission as won or lost (FX_R10.04.36). */
     public static final String END = "end";
 
-    /** The actions of this version. Opening and closing a door comes with the doors. */
+    /** Open or close a door (FX_R10.04.24). */
+    public static final String DOOR = "door";
+
+    /** The actions of this version. */
     public static final List<String> TYPES =
         List.of(
             TEXT,
@@ -453,6 +457,7 @@ public record MissionDef(
             CHECKPOINT,
             MOVE,
             TURRET,
-            END);
+            END,
+            DOOR);
   }
 }

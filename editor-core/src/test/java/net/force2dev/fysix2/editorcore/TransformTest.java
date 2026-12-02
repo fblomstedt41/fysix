@@ -38,6 +38,10 @@ class TransformTest {
     X,
     /** y of a place. */
     Y,
+    /** x of a second place, such as a door's far end: moved, turned, scaled with its y. */
+    FAR_X,
+    /** y of a second place. */
+    FAR_Y,
     /** A length: scaled. */
     SIZE,
     /** An angle in degrees: turned. */
@@ -100,6 +104,11 @@ class TransformTest {
     role(Role.SIZE, "StarDef.reach", "ContainerDef.radius", "MineDef.trigger");
     role(Role.ANGLE, "TurretDef.directionDegrees");
     role(Role.KEPT, "PathDef.id", "PathDef.loop");
+    role(Role.KEPT, "DoorDef.id", "DoorDef.width", "DoorDef.open", "DoorDef.speed");
+    role(Role.X, "DoorDef.x");
+    role(Role.Y, "DoorDef.y");
+    role(Role.FAR_X, "DoorDef.toX");
+    role(Role.FAR_Y, "DoorDef.toY");
     role(Role.CORNERS, "PathDef.points");
   }
 
@@ -151,7 +160,7 @@ class TransformTest {
         Object was = read(before, component);
         Object now = read(scaled, component);
         switch (ROLES.get(field)) {
-          case X, Y, SIZE -> assertEquals(2 * (double) was, (double) now, EPS, field);
+          case X, Y, FAR_X, FAR_Y, SIZE -> assertEquals(2 * (double) was, (double) now, EPS, field);
           case CORNERS, OUTLINE -> assertEquals(times(was, 2), now, field);
           default -> assertEquals(was, now, field);
         }
@@ -166,6 +175,10 @@ class TransformTest {
         switch (ROLES.get(field)) {
           case X -> assertEquals(-(double) other(scaled, component, "y"), (double) now, EPS, field);
           case Y -> assertEquals((double) other(scaled, component, "x"), (double) now, EPS, field);
+          case FAR_X ->
+              assertEquals(-(double) other(scaled, component, "toY"), (double) now, EPS, field);
+          case FAR_Y ->
+              assertEquals((double) other(scaled, component, "toX"), (double) now, EPS, field);
           case ANGLE -> assertEquals((double) was + 90, (double) now, EPS, field);
           case VECTOR -> assertNear(quarter((Point) was), (Point) now, field);
           case VECTOR_X ->

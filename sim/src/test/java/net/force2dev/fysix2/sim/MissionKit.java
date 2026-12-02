@@ -335,6 +335,10 @@ final class MissionKit {
     return action(MissionDef.Action.TURRET, "", turret, "", 0, 0, team, 0);
   }
 
+  static MissionDef.Action door(String door, boolean open) {
+    return action(MissionDef.Action.DOOR, "", door, open ? "open" : "close", 0, 0, 0, 0);
+  }
+
   static MissionDef.Action end(boolean won) {
     return action(MissionDef.Action.END, "", "", won ? "won" : "lost", 0, 0, 0, 0);
   }

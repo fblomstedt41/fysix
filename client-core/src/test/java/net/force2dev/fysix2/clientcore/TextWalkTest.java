@@ -431,6 +431,7 @@ class TextWalkTest {
     place(seen, editor, hand, EditorSession.Tool.CONTAINER, 3500, 3600);
     place(seen, editor, hand, EditorSession.Tool.MINE, 4800, 2000);
     place(seen, editor, hand, EditorSession.Tool.ENEMY, 1500, 1200);
+    place(seen, editor, hand, EditorSession.Tool.DOOR, 2200, 1500);
 
     // A wall round a start point, too short at first, and a zone.
     editor.tool(EditorSession.Tool.WALL);

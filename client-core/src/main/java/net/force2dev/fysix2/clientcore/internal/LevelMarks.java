@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -29,7 +30,8 @@ import net.force2dev.fysix2.sim.api.WorldView;
  *       it pushes;
  *   <li>a cannon turret's ring and barrel in its team's colour, red when it aims at every ship, and
  *       the edges of its field of view (FX_R07.03.07);
- *   <li>a pickup as a white diamond, with a mark for each thing it gives (FX_R07.03.11).
+ *   <li>a pickup as a white diamond, with a mark for each thing it gives (FX_R07.03.11);
+ *   <li>a door as {@link DoorMarks} draws it (FX_R07.03.06).
  * </ul>
  */
 final class LevelMarks {
@@ -76,6 +78,9 @@ final class LevelMarks {
     for (PickupDef pickup : view.pickups()) {
       addPickup(pickup, camera, width, height, scale, out);
     }
+    for (int d = 0; d < view.doorCount(); d++) {
+      DoorMarks.add(view.door(d), camera, width, height, scale, out);
+    }
   }
 
   /**
@@ -118,6 +123,9 @@ final class LevelMarks {
     }
     for (EnemyDef enemy : level.enemies()) {
       addEnemy(enemy, camera, width, height, scale, out);
+    }
+    for (DoorDef door : level.doors()) {
+      DoorMarks.addPlaced(door, camera, width, height, scale, out);
     }
   }
 

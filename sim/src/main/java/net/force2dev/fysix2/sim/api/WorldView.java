@@ -189,6 +189,21 @@ public interface WorldView {
   TurretState turret(int index);
 
   /**
+   * Number of the level's doors (FX_R07.03.06).
+   *
+   * @return the number of doors
+   */
+  int doorCount();
+
+  /**
+   * One of the level's doors: how far it is out, and which way it goes.
+   *
+   * @param index 0 to {@link #doorCount()} - 1, in level order
+   * @return the door's current state
+   */
+  DoorState door(int index);
+
+  /**
    * Number of shockwaves under way (FX_R14.01).
    *
    * @return the number of waves
@@ -204,7 +219,8 @@ public interface WorldView {
   WaveState wave(int index);
 
   /**
-   * The walls of the level. They do not move.
+   * The walls of the level. They do not move. The doors, which do, are not among them: see {@link
+   * #door(int)}.
    *
    * @return the walls, in level order
    */

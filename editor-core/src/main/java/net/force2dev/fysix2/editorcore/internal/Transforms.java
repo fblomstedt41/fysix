@@ -9,6 +9,7 @@ import java.util.Map;
 import net.force2dev.fysix2.editorcore.api.Snapping;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
@@ -180,6 +181,20 @@ public final class Transforms {
                   t.y(enemy.x(), enemy.y()),
                   "headingDegrees",
                   t.angle(enemy.headingDegrees())));
+      // A door's ends follow the transform; it keeps its width, so that a door scaled up is a
+      // longer slab of the same wall.
+      case DoorDef door ->
+          RecordFields.copy(
+              door,
+              changes(
+                  "x",
+                  t.x(door.x(), door.y()),
+                  "y",
+                  t.y(door.x(), door.y()),
+                  "toX",
+                  t.x(door.toX(), door.toY()),
+                  "toY",
+                  t.y(door.toX(), door.toY())));
       case PathDef path -> {
         // A path keeps its order when it is mirrored: its image is flown the mirrored way.
         List<Point> points = new ArrayList<>();

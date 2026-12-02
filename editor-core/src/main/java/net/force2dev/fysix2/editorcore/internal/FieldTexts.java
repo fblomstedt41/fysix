@@ -144,6 +144,8 @@ public final class FieldTexts {
         Unit.NONE,
         "The attacks of the mode Waves, in order: the groups each sends in. None for a level not"
             + " made for that mode.");
+    put.put(
+        "LevelDef.doors", Unit.NONE, "Doors and locks, which a mission's events open and close.");
     put.put("Point.x", Unit.NONE, "The part to the right, in the unit of the field that holds it.");
     put.put("Point.y", Unit.NONE, "The part upward, in the unit of the field that holds it.");
   }
@@ -442,5 +444,20 @@ public final class FieldTexts {
         "WaveDef.pause",
         Unit.SECONDS,
         "The time between the wave before being beaten, or the start, and this one.");
+
+    put.put("DoorDef.id", Unit.NONE, "The door's name, which no other object has.");
+    put.put("DoorDef.x", Unit.E, "x of its frame end, where it draws back to as it opens.");
+    put.put("DoorDef.y", Unit.E, "y of its frame end.");
+    put.put("DoorDef.toX", Unit.E, "x of its far end, which it reaches when closed.");
+    put.put("DoorDef.toY", Unit.E, "y of its far end.");
+    put.put("DoorDef.width", Unit.E, "How thick the door is, across its length.");
+    put.put(
+        "DoorDef.open",
+        Unit.NONE,
+        "Whether it is open at the start; otherwise closed. A mission's events open and close it.");
+    put.put(
+        "DoorDef.speed",
+        Unit.E_PER_SECOND,
+        "How fast its end moves as it opens or closes. Closing, it waits for what is in its way.");
   }
 }

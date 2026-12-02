@@ -84,8 +84,8 @@ final class MissionRules {
   static void places(MatchSetup setup, List<String> problems) {
     LevelDef level = setup.level();
     Tuning tuning = new Tuning(setup.tuning());
-    // As a start point is judged: against the level's own walls.
-    Walls walls = new Walls(level.walls(), level.width(), level.height());
+    // As a start point is judged: against the level's own walls and its doors, closed.
+    Walls walls = Doors.placing(level);
     Bodies bodies = new Bodies(level.bodies());
     bodies.update(0);
     Gravity pullAt =

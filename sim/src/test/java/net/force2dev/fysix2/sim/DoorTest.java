@@ -1,0 +1,178 @@
+package net.force2dev.fysix2.sim;
+
+import static net.force2dev.fysix2.sim.MissionKit.coast;
+import static net.force2dev.fysix2.sim.MissionKit.door;
+import static net.force2dev.fysix2.sim.MissionKit.mission;
+import static net.force2dev.fysix2.sim.MissionKit.on;
+import static net.force2dev.fysix2.sim.MissionKit.play;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.sim.api.DoorState;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Doors and locks (FX_R07.03.06): a slab of wall with a state, open or closed, that a mission's
+ * event opens and closes (FX_R10.04.24) at its speed; it never closes on anything.
+ */
+class DoorTest {
+
+  /** A field with a door across it from bottom to top, closed or open, and a ship to its left. */
+  private static Simulation across(boolean open) {
+    LevelDef level =
+        TestWorlds.level(2000, 1000)
+            .door("sluss", 1000, 0, 1000, 1000, 20, open, 100)
+            .spawn(500, 500, 0)
+            .build();
+    return Simulations.create(level, TestWorlds.tuning(), 1);
+  }
+
+  private static DoorState state(Simulation sim) {
+    return sim.view().door(0);
+  }
+
+  @Test
+  @Krav("FX_R07.03.06")
+  void aClosedDoorIsAWallAndAnOpenOneLetsAShipThrough() {
+    Simulation closed = across(false);
+    Simulation open = across(true);
+    double farthest = 0;
+    for (int t = 0; t < 360; t++) {
+      TestWorlds.run(closed, 1, TestWorlds.thrust());
+      farthest = StrictMath.max(farthest, closed.view().ship(0).x());
+    }
+    TestWorlds.run(open, 360, TestWorlds.thrust());
+    assertTrue(farthest < 990, "the closed door stopped the ship: " + farthest);
+    assertTrue(open.view().ship(0).x() > 1100, "through the open door");
+    assertEquals(1, state(closed).out());
+    assertEquals(0, state(open).out());
+    assertTrue(state(closed).closing());
+    assertFalse(state(open).closing());
+    assertEquals(
+        List.of(),
+        closed.view().walls().stream().filter(w -> w.id().equals("sluss")).toList(),
+        "a door is told of as a door, not among the walls that do not move");
+  }
+
+  @Test
+  @Krav({"FX_R07.03.06", "FX_R10.04.24"})
+  void anEventOpensAndClosesADoorAtItsSpeed() {
+    // 400 e long at 100 e/s: four seconds each way.
+    LevelDef level = MissionKit.level().door("sluss", 1000, 40, 1000, 440, 20, false, 100).build();
+    MissionDef mission =
+        mission()
+            .event(on("open", MissionKit.every(1), door("sluss", true)))
+            .event(on("close", MissionKit.every(7), door("sluss", false)))
+            .build();
+    Simulation sim = play(level, mission);
+    coast(sim, 119);
+    assertEquals(1, state(sim).out(), "closed until the event");
+    assertTrue(state(sim).closing());
+    coast(sim, 241);
+    assertEquals(0.5, state(sim).out(), 0.01, "half open after two seconds");
+    assertTrue(state(sim).moving());
+    assertFalse(state(sim).closing());
+    coast(sim, 360);
+    assertEquals(0, state(sim).out(), "open after four");
+    assertFalse(state(sim).moving());
+    coast(sim, 360);
+    assertEquals(0.5, state(sim).out(), 0.01, "half closed two seconds after the second event");
+    assertTrue(state(sim).closing());
+    coast(sim, 360);
+    assertEquals(1, state(sim).out(), "closed again");
+    assertFalse(state(sim).moving());
+  }
+
+  @Test
+  @Krav("FX_R07.03.06")
+  void aClosingDoorWaitsForWhatIsInItsWayAndNeverClosesOnIt() {
+    LevelDef level =
+        MissionKit.level()
+            .door("sluss", 1000, 40, 1000, 440, 20, true, 100)
+            .free("sten", 300, 600, 0, 0, 10, 50)
+            .build();
+    MissionDef mission =
+        mission()
+            .event(
+                on(
+                    "in the way",
+                    MissionKit.start(),
+                    MissionKit.move("sten", 1000, 300),
+                    door("sluss", false)))
+            .event(on("gone", MissionKit.every(3), MissionKit.move("sten", 300, 600)))
+            .build();
+    Simulation sim = play(level, mission);
+    // Unheld, it would be out 2.8 s × 100 e/s = 280 e, past the stone, by now.
+    coast(sim, 336);
+    // Its end stops where it touches the stone, 10 e below its centre at 300.
+    assertEquals((290.0 - 40) / 400, state(sim).out(), 0.01);
+    assertFalse(state(sim).moving(), "held");
+    assertTrue(state(sim).closing());
+    assertEquals(1000, sim.view().freeBody(0).x(), 1e-9, "not pushed aside");
+    assertEquals(300, sim.view().freeBody(0).y(), 1e-9);
+    coast(sim, 300);
+    assertEquals(1, state(sim).out(), "closed once the way was clear");
+  }
+
+  @Test
+  @Krav("FX_R07.03.06")
+  void aShipLandedOnADoorThatOpensFalls() {
+    LevelDef level =
+        TestWorlds.level(2000, 2000)
+            .modes(LevelDef.MODE_MISSION)
+            .box("floor", 0, 0, 2000, 40)
+            .door("lucka", 900, 400, 1300, 400, 20, false, 200)
+            .uniformGravity(0, -40)
+            .spawn(1250, 440, 90)
+            .build();
+    MissionDef mission =
+        mission().event(on("open", MissionKit.every(3), door("lucka", true))).build();
+    Simulation sim = play(level, mission);
+    coast(sim, 300);
+    double resting = sim.view().ship(0).y();
+    assertTrue(resting > 410 && resting < 420, "landed on the door: " + resting);
+    coast(sim, 360);
+    assertTrue(sim.view().ship(0).y() < 350, "fell once the door drew back from under it");
+  }
+
+  @Test
+  @Krav("FX_R07.03.06")
+  void nothingMayStartWhereADoorCanComeAndADoorLiesInTheField() {
+    LevelDef inTheWay =
+        TestWorlds.level(2000, 1000)
+            .door("sluss", 1000, 0, 1000, 1000, 20, true, 100)
+            .spawn(1000, 500, 0)
+            .build();
+    List<String> problems = Simulations.check(inTheWay, TestWorlds.tuning(), 1);
+    assertTrue(
+        problems.stream().anyMatch(p -> p.startsWith("spawns[0]") && p.contains("wall")),
+        problems.toString());
+    LevelDef outside =
+        TestWorlds.level(2000, 1000)
+            .door("sluss", 1000, 0, 1000, 1200, 20, true, 100)
+            .spawn(500, 500, 0)
+            .build();
+    assertEquals(
+        List.of("doors[sluss]: outside the playing field"),
+        Simulations.check(outside, TestWorlds.tuning(), 1));
+  }
+
+  @Test
+  @Krav({"FX_R07.03.06", "FX_R04.03"})
+  void aDoorsStateIsPartOfTheStateSum() {
+    assertNotEquals(across(false).stateHash(), across(true).stateHash());
+    Simulation a = across(false);
+    Simulation b = across(false);
+    TestWorlds.run(a, 200, TestWorlds.thrust());
+    TestWorlds.run(b, 200, TestWorlds.thrust());
+    assertEquals(a.stateHash(), b.stateHash());
+  }
+}

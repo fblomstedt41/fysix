@@ -51,6 +51,15 @@ public final class Shapes {
       box[2] = StrictMath.max(box[2], x);
       box[3] = StrictMath.max(box[3], y);
     }
+    if (fields.contains("toX") && fields.contains("toY")) {
+      // A door's far end.
+      double x = (double) RecordFields.get(def, "toX");
+      double y = (double) RecordFields.get(def, "toY");
+      box[0] = StrictMath.min(box[0], x);
+      box[1] = StrictMath.min(box[1], y);
+      box[2] = StrictMath.max(box[2], x);
+      box[3] = StrictMath.max(box[3], y);
+    }
     if (box[0] > box[2]) {
       return new double[] {0, 0, 0, 0};
     }

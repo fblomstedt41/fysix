@@ -373,7 +373,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.03.03 | Föremålet gravitationspunkt ska finnas: källa utan kropp; dragande eller stötande. Egenskaper: kärnradie, styrka (även negativ), räckvidd. | Ska | W5 | FS-2007 | klar |
 | FX_R07.03.04 | Föremålet asteroid ska finnas: fri kropp som kan knuffas och gå i bana. Egenskaper: massa, form, skrov, starthastighet. | Ska | W4 | FS-2007 | klar |
 | FX_R07.03.05 | Föremålet vägg ska finnas: fast polygon. Egenskaper: material: studs, friktion, skada, förstörbar. | Ska | W1 | FS-2007 | pågår |
-| FX_R07.03.06 | Föremålet dörr, sluss ska finnas: vägg som öppnas och stängs av händelser. Egenskaper: tillstånd, fart. | Ska | W7 | FS-2007 | planerad |
+| FX_R07.03.06 | Föremålet dörr, sluss ska finnas: vägg som öppnas och stängs av händelser. Egenskaper: tillstånd, fart. | Ska | W7 | FS-2007 | klar |
 | FX_R07.03.07 | Föremålet kanontorn ska finnas: fast vapen som siktar själv. Egenskaper: vapen, synfält, lag. | Ska | W6 | FS-2007 | klar |
 | FX_R07.03.08 | Föremålet platta, station ska finnas: landningsplats: tanka, laga, byta utrustning, kontrollpunkt. Egenskaper: ägare (lag eller alla), tjänster. | Ska | W5 | FS-2007 | klar |
 | FX_R07.03.09 | Föremålet zon ska finnas: område med egna regler. Egenskaper: gravitation, motstånd, ström, skada, eldförbud, utlösare. | Ska | W5 | FS-2007 | pågår |
@@ -591,7 +591,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.21 | Åtgärden »visa eller dölj ett mål« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.22 | Åtgärden »sätt ett mål som uppfyllt eller misslyckat« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.23 | Åtgärden »skicka in en grupp skepp« ska finnas. | Ska | W7 | Önskemål | klar |
-| FX_R10.04.24 | Åtgärden »öppna eller stäng en dörr« ska finnas. | Ska | W7 | Önskemål | planerad |
+| FX_R10.04.24 | Åtgärden »öppna eller stäng en dörr« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.25 | Åtgärden »slå på eller av en gravitationskälla eller ändra dess styrka« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.26 | Åtgärden »starta eller stoppa en kropps bana« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.27 | Åtgärden »utlös en explosion eller tryckvåg« ska finnas. | Ska | W7 | Önskemål | klar |

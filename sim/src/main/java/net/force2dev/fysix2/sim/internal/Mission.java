@@ -79,6 +79,7 @@ final class Mission {
   private final Zones zones;
   private final Pads pads;
   private final Walls walls;
+  private final Doors doors;
   private final Waves waves;
   private final Combat combat;
   private final Rules rules;
@@ -168,6 +169,7 @@ final class Mission {
       Zones zones,
       Pads pads,
       Walls walls,
+      Doors doors,
       Waves waves,
       Combat combat,
       Rules rules,
@@ -186,6 +188,7 @@ final class Mission {
     this.zones = zones;
     this.pads = pads;
     this.walls = walls;
+    this.doors = doors;
     this.waves = waves;
     this.combat = combat;
     this.rules = rules;
@@ -1011,6 +1014,12 @@ final class Mission {
         }
       }
       case MissionDef.Action.END -> end("won".equals(action.option()), now, out);
+      case MissionDef.Action.DOOR -> {
+        int d = doors.index(action.object());
+        if (d >= 0) {
+          doors.set(d, "open".equals(action.option()));
+        }
+      }
       default -> {
         // Every type is above; the format refuses any other.
       }

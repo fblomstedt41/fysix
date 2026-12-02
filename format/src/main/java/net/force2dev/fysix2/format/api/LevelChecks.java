@@ -273,6 +273,7 @@ public final class LevelChecks {
     }
     objects(level, ids, source);
     computerShips(level, ids, source);
+    doors(level, ids, source);
     require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
     // Last, so that a field's own check names it first where it has one.
     finite(level, "", source);
@@ -412,6 +413,30 @@ public final class LevelChecks {
           wave.pause() >= 0 && wave.pause() <= MAX_PAUSE,
           source,
           where + "pause: 0 to " + (long) MAX_PAUSE + " s");
+    }
+  }
+
+  /**
+   * Checks the doors (FX_R07.03.06): a slab of some length and width, that opens and closes at a
+   * speed. Whether it lies in the field is the simulation's check, as for every object.
+   */
+  private static void doors(LevelDef level, List<String> ids, String source) {
+    for (DoorDef door : level.doors()) {
+      unique(ids, door.id(), "doors", source);
+      notReserved(door.id(), "doors", source);
+      String where = "doors[" + door.id() + "].";
+      require(
+          door.x() != door.toX() || door.y() != door.toY(),
+          source,
+          where + "toX, toY: the far end must be away from the frame end");
+      require(
+          Double.isFinite(door.width()) && door.width() > 0,
+          source,
+          where + "width: must be positive");
+      require(
+          Double.isFinite(door.speed()) && door.speed() > 0,
+          source,
+          where + "speed: must be positive");
     }
   }
 

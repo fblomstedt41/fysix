@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
@@ -219,7 +220,7 @@ public final class LevelRules {
               + " a world holds (FX_R05.01.01)");
     }
     Tuning tuning = new Tuning(setup.tuning());
-    Walls walls = new Walls(level.walls(), level.width(), level.height());
+    Walls walls = Doors.placing(level);
     Bodies bodies = new Bodies(level.bodies());
     bodies.update(0);
     Gravity pullAt =
@@ -296,7 +297,7 @@ public final class LevelRules {
     }
     references(level, groups, problems);
     Tuning tuning = new Tuning(tuningSet);
-    Walls walls = new Walls(level.walls(), level.width(), level.height());
+    Walls walls = Doors.placing(level);
     Bodies bodies = new Bodies(level.bodies());
     bodies.update(0);
     if (players < 1) {
@@ -367,6 +368,11 @@ public final class LevelRules {
           radii.add(free.radius());
           seams(level, walls, free.radius(), "freeBodies[" + free.id() + "]", problems);
         }
+      }
+    }
+    for (DoorDef door : level.doors()) {
+      if (!inField(level, door.x(), door.y()) || !inField(level, door.toX(), door.toY())) {
+        problems.add("doors[" + door.id() + "]: outside the playing field");
       }
     }
     for (FreeBodyDef free : level.freeBodies()) {
@@ -635,6 +641,10 @@ public final class LevelRules {
         }
       }
     }
+  }
+
+  private static boolean inField(LevelDef level, double x, double y) {
+    return x >= 0 && y >= 0 && x <= level.width() && y <= level.height();
   }
 
   private static double distance(double ax, double ay, double bx, double by) {

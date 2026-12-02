@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.DoorState;
 import net.force2dev.fysix2.sim.api.EventSink;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.MatchSetup;
@@ -90,8 +91,17 @@ public final class World implements Simulation {
   /** What is left of a speed after a step of the level's drag (FX_R04.16). */
   private final double keep;
 
-  /** The level's walls, its pads, and the walls round the field when its edge is a wall. */
+  /**
+   * The level's walls, its pads, the walls round the field when its edge is a wall, and last its
+   * doors' slabs, closed.
+   */
   private final List<WallDef> allWalls;
+
+  /** The walls without the doors: what does not move (FX_R07.03.06). */
+  private final List<WallDef> fixedWalls;
+
+  /** The level's doors (FX_R07.03.06). */
+  private final Doors doors;
 
   private final Pads pads;
 
@@ -190,8 +200,12 @@ public final class World implements Simulation {
     this.points = new GravityPoints(level.gravityPoints());
     this.pull = new Gravity(bodies, points, zones, rules);
     this.pads = new Pads(level.pads());
-    this.allWalls = Edges.walls(level, pads.walls());
-    this.walls = new Walls(allWalls, level.width(), level.height());
+    this.fixedWalls = Edges.walls(level, pads.walls());
+    List<WallDef> withDoors = new ArrayList<>(fixedWalls);
+    withDoors.addAll(Doors.slabs(level.doors()));
+    this.allWalls = List.copyOf(withDoors);
+    this.walls = new Walls(allWalls, level.doors().size(), level.width(), level.height());
+    this.doors = new Doors(level.doors(), walls);
     this.nearEdges = new int[walls.edgeCount];
     this.mover = new Mover(walls, bodies, tuning);
     // Only a match has computer ships: the flight lab's level holds none (FX_R12.06).
@@ -258,6 +272,7 @@ public final class World implements Simulation {
             zones,
             pads,
             walls,
+            doors,
             waves,
             combat,
             rules,
@@ -338,6 +353,8 @@ public final class World implements Simulation {
             waves.start(blast.x(), blast.y(), blast.push(), blast.radius(), -1, now, happened);
       }
     }
+    // First, so that everything moves against the doors as they stand in this step.
+    doors.step(ships, free, tuning);
     respawns.step(now, duel.over || enemyWaves.over || mission.over(), happened);
     combat.rememberStart();
     for (int i = 0; i < ships.count; i++) {
@@ -818,8 +835,8 @@ public final class World implements Simulation {
         pickups.hash(turrets.hash(race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash)))))));
     // Nothing is added for a match without computer ships or waves: its sum is what it was.
     hash = enemyWaves.hash(computers.hash(hash));
-    // Nor for a match that is no mission.
-    hash = mission.hash(hash);
+    // Nor for a match that is no mission, nor a level without doors.
+    hash = doors.hash(mission.hash(hash));
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -991,6 +1008,19 @@ public final class World implements Simulation {
     }
 
     @Override
+    public int doorCount() {
+      return doors.count;
+    }
+
+    @Override
+    public DoorState door(int index) {
+      if (index < 0 || index >= doors.count) {
+        throw new IndexOutOfBoundsException("no door " + index + " of " + doors.count);
+      }
+      return doors.state(index);
+    }
+
+    @Override
     public int waveCount() {
       return waves.count();
     }
@@ -1002,7 +1032,7 @@ public final class World implements Simulation {
 
     @Override
     public List<WallDef> walls() {
-      return allWalls;
+      return fixedWalls;
     }
 
     @Override
