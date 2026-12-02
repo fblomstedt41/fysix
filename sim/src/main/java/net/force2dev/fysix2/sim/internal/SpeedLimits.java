@@ -43,13 +43,14 @@ final class SpeedLimits {
   }
 
   /**
-   * In open space, where no body pulls, speed above the soft cap falls back toward it with the time
-   * constant of the tuning values. Inside a body's range nothing is taken, so a passage is never
-   * braked (FX_R04.15).
+   * In open space, where nothing of the level pulls or carries, speed above the soft cap falls back
+   * toward it with the time constant of the tuning values. Within a body's or a gravity point's
+   * range, and in a zone that pulls or carries, nothing is taken, so a passage is never braked and
+   * a current carries at its own speed (FX_R04.15).
    */
-  static void fallBack(double[] v, boolean inAnyRange, Tuning tuning, Rules rules) {
+  static void fallBack(double[] v, boolean moved, Tuning tuning, Rules rules) {
     double speed = StrictMath.sqrt(v[0] * v[0] + v[1] * v[1]);
-    if (!rules.softCap || speed <= tuning.softSpeedCap || inAnyRange) {
+    if (!rules.softCap || speed <= tuning.softSpeedCap || moved) {
       return;
     }
     double keep = tuning.softCapSeconds > 0 ? StrictMath.exp(-DT / tuning.softCapSeconds) : 0;

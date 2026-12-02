@@ -46,3 +46,11 @@ Chapter 7 lists the objects a level can hold. W5 brings four of them: the gravit
 ## Addendum, 2026-12-01: a pad fills the level's tank
 
 A pad fills a ship's tank to what a full tank holds on the level: the class's tank, or on a level with scarce fuel its share (`fuel.scarceShare`). Before, it filled a scarce tank to the class's whole tank, so that scarce fuel was scarce only until the first landing (`docs/waves/W5/banor.md`, B4).
+
+## Addendum, 2026-12-02: the soft cap spares what the level moves (W5 gate, flight lab B1)
+
+The soft cap brakes speed above 450 e/s in open space, but never within a body's range, so that a passage is never braked (FX_R04.15). Gravity points and zones were not spared, so the cap braked what they gave. Solvinden's 1,200 e/s wind carried at about 898 e/s wherever no planet was in range. A fast pass by a gravity point lost up to 112 e/s, and a slow one could be caught into orbit.
+
+**The cap now spares an object within a gravity point's range, and in a zone that pulls or carries** (a gravity, or a current with drag). The path prediction spares the same places. A current therefore carries at its own speed, and a pass by a gravity point is not braked. Outside them, speed above the cap falls back as before.
+
+Solvinden's wind now carries at its own 1,200 e/s, so its race is faster than before. Whether the level is still fair with that wind is a question for the playtest.

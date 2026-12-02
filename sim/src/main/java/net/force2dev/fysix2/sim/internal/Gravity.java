@@ -19,6 +19,20 @@ final class Gravity {
     this.rules = rules;
   }
 
+  /**
+   * Tells whether the level moves things at a place: a body or a gravity point pulls there, or a
+   * zone pulls or carries. There the soft cap takes nothing, so that what the level gives is not
+   * braked away (FX_R04.15; flyglabb.md W5, B1).
+   */
+  boolean moves(double x, double y) {
+    return bodies.inAnyRange(x, y) || movesBesideBodies(x, y);
+  }
+
+  /** Tells whether a gravity point or a zone moves things at a place; see {@link #moves}. */
+  boolean movesBesideBodies(double x, double y) {
+    return points.inAnyRange(x, y) || zones.moves(x, y);
+  }
+
   /** The pull at a point, in e/s², written into {@code out}. */
   void at(double x, double y, double[] out) {
     bodies.gravityAt(x, y, out);

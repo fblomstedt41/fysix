@@ -17,6 +17,18 @@ final class GravityPoints {
     points = defs.toArray(new GravityPointDef[0]);
   }
 
+  /** Tells whether any gravity point pulls or pushes at a place. */
+  boolean inAnyRange(double px, double py) {
+    for (GravityPointDef point : points) {
+      double dx = point.x() - px;
+      double dy = point.y() - py;
+      if (dx * dx + dy * dy < point.range() * point.range()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** Adds the points' pull at a place to a pull, in e/s². */
   void addAt(double px, double py, double[] out) {
     for (GravityPointDef point : points) {

@@ -155,6 +155,43 @@ class ShipControlTest {
   }
 
   @Test
+  @Krav({"FX_R04.15", "FX_R07.03.03", "FX_R07.03.09"})
+  void aGravityPointsReachAndAZoneThatMovesThingsAreNotBrakedByTheSoftCap() {
+    // Three loose objects at 750 e/s, 300 over the cap: one within the reach of a gravity point
+    // too weak to matter, one in a zone with a current along its way, one in open space. Only the
+    // last is braked; the zone's current carries its object at the current's own 1,200 e/s.
+    LevelDef level =
+        TestWorlds.level(100_000, 100_000)
+            .point("svag", 20_000, 20_000, 10, 0.001, 20_000)
+            .zone(
+                "vind",
+                0,
+                45_000,
+                100_000,
+                55_000,
+                new Point(0, 0),
+                2,
+                new Point(1200, 0),
+                0,
+                false)
+            .free("vid-punkten", 15_000, 20_000, 750, 0, 5)
+            .free("i-vinden", 10_000, 50_000, 750, 0, 5)
+            .free("fri", 10_000, 80_000, 750, 0, 5)
+            .spawn(1000, 1000, 0)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 360);
+    assertEquals(750.0, sim.view().freeBody(0).velocityX(), 0.01, "within the point's reach");
+    // The zone's drag of 2 closes all but e^-6 of the 450 e/s gap in three seconds.
+    assertEquals(
+        1200 - 450 * Math.exp(-6),
+        sim.view().freeBody(1).velocityX(),
+        0.01,
+        "carried toward the current's speed");
+    assertEquals(450 + 300 / Math.E, sim.view().freeBody(2).velocityX(), 0.01, "open space");
+  }
+
+  @Test
   @Krav("FX_R04.15")
   void speedAboveTheSoftCapInOpenSpaceFallsBackWithTheTimeConstant() {
     // A loose object starts at 750 e/s in empty space: 300 over the cap. After three seconds, one

@@ -489,7 +489,7 @@ public final class World implements Simulation {
     double pushY = push[1];
     double escape = pushX == 0 && pushY == 0 ? 0 : bodies.escapeSpeedAt(ships.x[i], ships.y[i]);
     SpeedLimits.addThrust(velocity, pushX, pushY, escape, tuning, rules);
-    SpeedLimits.fallBack(velocity, bodies.inAnyRange(ships.x[i], ships.y[i]), tuning, rules);
+    SpeedLimits.fallBack(velocity, pull.moves(ships.x[i], ships.y[i]), tuning, rules);
     SpeedLimits.cap(velocity, tuning);
     mover.x = ships.x[i];
     mover.y = ships.y[i];
@@ -532,7 +532,7 @@ public final class World implements Simulation {
     double ay = gravity[1] * tuning.gravityFreeBodyFactor;
     velocity[0] = free.vx[i] + ax * DT;
     velocity[1] = free.vy[i] + ay * DT;
-    SpeedLimits.fallBack(velocity, bodies.inAnyRange(free.x[i], free.y[i]), tuning, rules);
+    SpeedLimits.fallBack(velocity, pull.moves(free.x[i], free.y[i]), tuning, rules);
     SpeedLimits.cap(velocity, tuning);
     mover.x = free.x[i];
     mover.y = free.y[i];

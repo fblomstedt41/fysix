@@ -48,6 +48,19 @@ final class Zones {
     return inside;
   }
 
+  /** Tells whether a zone a place lies in pulls, or carries things along by a current. */
+  boolean moves(double x, double y) {
+    for (int z = 0; z < defs.length; z++) {
+      ZoneDef zone = defs[z];
+      boolean pulls = zone.gravity().x() != 0 || zone.gravity().y() != 0;
+      boolean carries = zone.drag() > 0 && (zone.current().x() != 0 || zone.current().y() != 0);
+      if ((pulls || carries) && contains(z, x, y)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** Adds the pull of the zones a place lies in to a pull, in e/s². */
   void addGravity(double x, double y, double[] out) {
     for (int z = 0; z < defs.length; z++) {
