@@ -183,6 +183,8 @@ public final class GameSession {
   public EditorSession editor() {
     EditorModel model = flow.editor();
     if (model == null) {
+      // Let go of the last level and its history once the editor is left.
+      editor = null;
       return null;
     }
     if (editor == null || editor.model != model) {

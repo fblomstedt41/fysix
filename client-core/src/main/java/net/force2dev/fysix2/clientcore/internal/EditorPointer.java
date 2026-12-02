@@ -39,6 +39,10 @@ final class EditorPointer {
 
   private final EditorModel m;
   Drag drag = Drag.NONE;
+
+  /** Whether a press on the canvas is going on; a release or drag without one is ignored. */
+  private boolean pressed;
+
   float downX;
   float downY;
   float nowX;
@@ -59,6 +63,7 @@ final class EditorPointer {
   }
 
   void down(float x, float y, int button, boolean shift) {
+    pressed = true;
     downX = x;
     downY = y;
     nowX = x;
@@ -133,6 +138,9 @@ final class EditorPointer {
   }
 
   void dragged(float x, float y) {
+    if (!pressed) {
+      return;
+    }
     nowX = x;
     nowY = y;
     moved |= Math.hypot(x - downX, y - downY) > DRAG;
@@ -146,6 +154,10 @@ final class EditorPointer {
   }
 
   void up(float x, float y, int button) {
+    if (!pressed) {
+      return;
+    }
+    pressed = false;
     nowX = x;
     nowY = y;
     Drag was = drag;
@@ -281,6 +293,7 @@ final class EditorPointer {
   boolean cancel() {
     boolean busy = drag != Drag.NONE || !drawing.isEmpty();
     drag = Drag.NONE;
+    pressed = false;
     drawing.clear();
     return busy;
   }

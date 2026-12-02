@@ -84,8 +84,13 @@ final class EditorCanvas {
       }
     }
     for (WallDef wall : level.walls()) {
+      // As the game draws walls: red when they hurt more, dotted when they bounce more.
       Palette colour = wall.material().damage() > 1 ? Palette.EMBER : Palette.WALL;
-      out.add(new DrawList.Polyline(screen(wall.points(), camera, w, h), true, colour, 1f));
+      float[] xy = screen(wall.points(), camera, w, h);
+      out.add(new DrawList.Polyline(xy, true, colour, 1f));
+      if (wall.material().bounce() > 1) {
+        SceneBuilder.addSpringDots(xy, scale, out);
+      }
     }
     for (FreeBodyDef free : level.freeBodies()) {
       float x = camera.screenX(free.x(), w);

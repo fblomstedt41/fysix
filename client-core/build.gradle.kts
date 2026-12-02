@@ -5,7 +5,7 @@ plugins { id("fysix.pure-module") }
 
 dependencies {
   api(project(":session"))
-  api(project(":editor-core"))
+  implementation(project(":editor-core"))
   testImplementation(project(":testkit"))
 }
 

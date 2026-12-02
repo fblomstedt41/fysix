@@ -278,18 +278,41 @@ public final class LevelDocument {
 
   /**
    * Saves the level under a new file name, which it keeps (FX_R11.02). This is how a shipped level
-   * is saved as one's own (FX_R11.26).
+   * is saved as one's own (FX_R11.26). It is {@link #file} and {@link #saved} together, for a
+   * program that cannot fail to write.
    *
    * @param name the file's new name
    * @return the bytes of the file, which the program writes
    * @throws FormatException when the level is malformed, as for {@link #save()}
    */
   public byte[] saveAs(String name) {
+    byte[] bytes = file(name);
+    saved(name);
+    return bytes;
+  }
+
+  /**
+   * The level as a file, without marking it saved: the program writes it, and calls {@link #saved}
+   * when the file is written.
+   *
+   * @param name the file's name, for the error message
+   * @return the bytes of the file
+   * @throws FormatException when the level is malformed, as for {@link #save()}
+   */
+  public byte[] file(String name) {
     LevelDef level = LevelChecks.structure(state.level(), name);
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeLevel(level, out);
+    return out.toByteArray();
+  }
+
+  /**
+   * Marks the level as it is now saved under a name, which it keeps.
+   *
+   * @param name the file's name
+   */
+  public void saved(String name) {
     fileName = name;
     saved = state;
-    return out.toByteArray();
   }
 }

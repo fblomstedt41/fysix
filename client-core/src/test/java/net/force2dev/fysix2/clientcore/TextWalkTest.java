@@ -436,6 +436,9 @@ class TextWalkTest {
     seen.editor(editor);
     editor.saveAsOwn("clean");
     seen.editor(editor);
+    home.refused.add("banor/locked.json");
+    editor.saveAsOwn("locked");
+    seen.editor(editor);
     List<String> levels = editor.levels();
     for (int i = 0; i < levels.size(); i++) {
       if (levels.get(i).contains("trasig")) {

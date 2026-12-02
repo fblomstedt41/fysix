@@ -23,7 +23,7 @@ import net.force2dev.fysix2.clientcore.api.EditorSession;
  * the rows are, what they hold and what a change does are the editor's; this only shows them and
  * passes every change back, so that every change goes through the level document and can be undone.
  */
-public final class PropertyPanel extends VisTable {
+final class PropertyPanel extends VisTable {
 
   private final EditorSession editor;
   private final VisLabel heading = new VisLabel();
@@ -43,7 +43,7 @@ public final class PropertyPanel extends VisTable {
    *
    * @param editor the editor it shows the properties of
    */
-  public PropertyPanel(EditorSession editor) {
+  PropertyPanel(EditorSession editor) {
     this.editor = editor;
     top().left();
     add(heading).left().padBottom(6).row();
@@ -55,7 +55,7 @@ public final class PropertyPanel extends VisTable {
   }
 
   /** Shows the editor's rows as they are now; call each frame. */
-  public void refresh() {
+  void refresh() {
     heading.setText(EditorSkin.printable(editor.propertiesTitle()));
     List<EditorSession.PropertyRow> now = editor.properties();
     List<String> nowShape = new ArrayList<>();

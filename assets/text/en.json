@@ -410,6 +410,7 @@
     "fieldHelp.gateDef.directionDegrees" : "The way a ship must pass, counter-clockwise from the x axis. The line lies across it.",
     "field.gateDef.width" : "Width",
     "fieldHelp.gateDef.width" : "The length of the line.",
-    "editor.preset" : "Default: {0}"
+    "editor.preset" : "Default: {0}",
+    "editor.cannotWrite" : "The file {0} could not be written; the level is not saved."
   }
 }

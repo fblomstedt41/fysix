@@ -20,10 +20,17 @@ public final class MemoryHome implements HomeFiles {
     return files.get(name);
   }
 
+  /** The names of files that cannot be written, as on a full or locked disk. */
+  public final List<String> refused = new ArrayList<>();
+
   @Override
-  public void write(String name, byte[] content) {
+  public boolean write(String name, byte[] content) {
+    if (refused.contains(name)) {
+      return false;
+    }
     files.put(name, content.clone());
     written.add(name);
+    return true;
   }
 
   @Override

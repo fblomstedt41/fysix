@@ -18,12 +18,14 @@ public interface HomeFiles {
   byte[] read(String name);
 
   /**
-   * Writes a file, replacing what it held.
+   * Writes a file, replacing what it held. A file that cannot be written is left as it was, and the
+   * program around the game logs why.
    *
    * @param name the file's name
    * @param content the bytes
+   * @return whether the file was written
    */
-  void write(String name, byte[] content);
+  boolean write(String name, byte[] content);
 
   /**
    * The files in a folder of the player's directory, such as the player's own levels (FX_R18.14).

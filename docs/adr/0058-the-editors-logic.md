@@ -1,6 +1,6 @@
 # 0058 The editor's logic
 
-**Status:** in force. 2026-12-01. Wave W5. Adds the module `editor-core` with its `api` package (`editorcore.api`). Adds a data file, `assets/data/editor/defaults.json`, in level format 5. Changes no other module's interface. Written in English at the customer's request.
+**Status:** in force. 2026-12-01. Wave W5. Adds the module `editor-core` with its `api` package (`editorcore.api`). Adds a data file, `assets/data/editor/defaults.json`, in level format 5. Its addenda add `EditorSession` to `clientcore.api`, `players` to `PlayData`, and make `HomeFiles.write` say whether the file was written. Written in English at the customer's request.
 
 ## Context
 
@@ -131,3 +131,13 @@ The rest of W5's editor, on the trial's pattern: every decision in `EditorSessio
 - **Requirement statuses are left as they were** (`pågår`) in this commit. Which of them the tests now show whole is for the requirement audit and the customer to settle.
 
 Still open: goals and events, which FX_R11.12 asks the check to follow, and missions, which FX_R11.26 asks to open, come in W7; a level handed out to someone else (FX_R11.15) is read when it is put in `banor/`, but the game has no way yet to show where the file lies or to fetch it from elsewhere; with several objects chosen, the property panel shows none of their fields.
+
+## Addendum, 2026-12-02: what the reviews of the window changed
+
+The architecture review and the requirement audit of the window (`docs/waves/W5/arkitektur-editor-window.md`, `docs/waves/W5/krav-editor-window.md`) found two faults and some smaller things.
+
+- **A release is a click only after a press on the canvas.** A press on the overview map, or outside the canvas, followed by a release on it, placed an object or started a test play. `EditorSession.pointerDragged` and `pointerUp` now do nothing without a `pointerDown` first, and `EditorScreen` passes a drag or release on only when the canvas took the press.
+- **A file not written is not saved.** `HomeFiles.write` returns whether the file was written; a program that cannot write it logs why and returns false. The editor marks the level saved only then; otherwise the status line says the file could not be written, the title keeps "(ändrad)", and leaving warns. `LevelDocument` gets `file(name)`, the bytes without marking anything, and `saved(name)`, which marks the level saved; `save` and `saveAs` are the two together, as before.
+- **`client-core` uses `editor-core` as `implementation`.** `EditorSession` names no type of `editorcore.api`, so the window module needs no access to it.
+- **Smaller things.** A test play that cannot start is logged as well as shown. The session of a visit is let go when the editor is left. A test play is never asked for its recording. Springy walls are dotted on the canvas, as the game draws them. A moon's orbit saved from the panel is reckoned with `StrictMath`. Going to a line of the object list or the problem list that is no longer there does nothing.
+- **More tests.** `EditorDetailTest` shows what is drawn and done in detail: Ctrl+S writes to `banor/`; a side is fastened to 15°; several objects are turned, scaled, copied and deleted, each as one step; each source's reach and engine boundary lie round it; the orbit circle has its centre and radius; the probe's path is the prediction for the dragged velocity; the other button pans; going to an object centres it; the readings are those of the physics aids at the cursor; a release without a press does nothing; a file not written leaves the level unsaved.

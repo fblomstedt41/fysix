@@ -315,7 +315,7 @@ public final class SceneBuilder {
   private static final double SPRING_GAP = 10;
 
   /** Dots along every edge of a closed outline, a fixed gap apart on screen. */
-  private static void addSpringDots(float[] xy, double scale, DrawList out) {
+  static void addSpringDots(float[] xy, double scale, DrawList out) {
     double gap = SPRING_GAP * scale;
     int corners = xy.length / 2;
     for (int i = 0; i < corners; i++) {

@@ -7,7 +7,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.Supplier;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.EditorSession.Button;
@@ -723,11 +722,12 @@ public final class EditorModel {
   private OrbitDef orbitHere() {
     OrbitDef orbit = data.editorDefaults.orbit();
     ListedObject listed = ObjectList.locate(document, selection.get(0));
-    double phase = Math.toRadians(orbit.phaseDegrees());
+    // What is saved is reckoned with StrictMath, the same on every platform (docs/adr/0058).
+    double phase = StrictMath.toRadians(orbit.phaseDegrees());
     return new OrbitDef(
         null,
-        listed.x() - orbit.radius() * Math.cos(phase),
-        listed.y() - orbit.radius() * Math.sin(phase),
+        listed.x() - orbit.radius() * StrictMath.cos(phase),
+        listed.y() - orbit.radius() * StrictMath.sin(phase),
         orbit.radius(),
         orbit.periodSeconds(),
         orbit.phaseDegrees());
@@ -876,7 +876,7 @@ public final class EditorModel {
       status = texts.get("editor.saveAsFirst");
       return;
     }
-    write(document.fileName(), () -> document.save());
+    write(document.fileName());
   }
 
   /**
@@ -895,13 +895,18 @@ public final class EditorModel {
       return;
     }
     String path = GameFlow.OWN_LEVELS + "/" + file + ".json";
-    write(path, () -> document.saveAs(path));
+    write(path);
   }
 
-  private void write(String path, Supplier<byte[]> save) {
+  /** Writes the level to an own file; only a file written marks the level saved. */
+  private void write(String path) {
     try {
-      byte[] bytes = save.get();
-      home.write(path, bytes);
+      byte[] bytes = document.file(path);
+      if (!home.write(path, bytes)) {
+        status = texts.format("editor.cannotWrite", path);
+        return;
+      }
+      document.saved(path);
       own = true;
       savedOwn = true;
       boolean errors = false;
@@ -1027,7 +1032,11 @@ public final class EditorModel {
    * @param row its line
    */
   public void goTo(int row) {
-    ObjectId id = ObjectList.search(document, query).get(row).id();
+    List<ListedObject> found = ObjectList.search(document, query);
+    if (row < 0 || row >= found.size()) {
+      return;
+    }
+    ObjectId id = found.get(row).id();
     selection.clear();
     selection.add(id);
     show(id);
@@ -1070,7 +1079,7 @@ public final class EditorModel {
    */
   public void showProblem(int row) {
     List<Problem> found = problems(document.level());
-    if (row >= found.size() || found.get(row).kind() == null) {
+    if (row < 0 || row >= found.size() || found.get(row).kind() == null) {
       return;
     }
     ObjectId id = document.idOf(found.get(row).kind(), found.get(row).index());

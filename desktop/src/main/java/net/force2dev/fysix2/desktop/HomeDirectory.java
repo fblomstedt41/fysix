@@ -46,15 +46,17 @@ final class HomeDirectory implements HomeFiles {
   }
 
   @Override
-  public void write(String name, byte[] content) {
+  public boolean write(String name, byte[] content) {
     Path file = root.resolve(name);
     Path fresh = root.resolve(name + ".ny");
     try {
       Files.createDirectories(file.getParent());
       Files.write(fresh, content);
       Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
+      return true;
     } catch (IOException e) {
       LOG.log(Level.ERROR, "Filen gick inte att spara: " + file, e);
+      return false;
     }
   }
 

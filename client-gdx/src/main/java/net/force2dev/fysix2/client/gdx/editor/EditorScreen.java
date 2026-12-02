@@ -76,6 +76,9 @@ public final class EditorScreen implements Disposable {
   /** Set while the widgets are given the editor's values, which must not be sent back. */
   private boolean updating;
 
+  /** Whether the canvas took the press going on, so that its drags and release are the canvas's. */
+  private boolean pressing;
+
   /**
    * Makes the screen. VisUI must be loaded ({@link EditorSkin#load()}).
    *
@@ -225,12 +228,16 @@ public final class EditorScreen implements Disposable {
             if (!onCanvas(at)) {
               return false;
             }
+            pressing = true;
             editor.pointerDown(at[0], at[1], button, shift());
             return true;
           }
 
           @Override
           public boolean touchDragged(int x, int y, int pointer) {
+            if (!pressing) {
+              return false;
+            }
             float[] at = local(x, y);
             editor.pointerDragged(at[0], at[1]);
             return true;
@@ -238,6 +245,10 @@ public final class EditorScreen implements Disposable {
 
           @Override
           public boolean touchUp(int x, int y, int pointer, int button) {
+            if (!pressing) {
+              return false;
+            }
+            pressing = false;
             float[] at = local(x, y);
             editor.pointerUp(at[0], at[1], button);
             return true;

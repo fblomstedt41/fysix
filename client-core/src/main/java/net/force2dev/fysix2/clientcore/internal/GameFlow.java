@@ -549,9 +549,10 @@ public final class GameFlow {
     go(State.MATCH);
   }
 
-  /** Passes on to the editor why a test play could not start, for the player to read. */
+  /** Passes on to the editor, and to the log, why a test play could not start. */
   private void failed(RuntimeException e) {
-    editor.testRefused(List.of(e.getMessage()));
+    environment.logger().log(System.Logger.Level.WARNING, "provspelet kunde inte börja", e);
+    editor.testRefused(List.of(String.valueOf(e.getMessage())));
   }
 
   /** Back from a test play to the editor, as it was. */
@@ -900,15 +901,6 @@ public final class GameFlow {
    */
   public EditorModel editor() {
     return state == State.EDITOR ? editor : null;
-  }
-
-  /**
-   * Whether the match on the screen is a test play from the editor.
-   *
-   * @return true while one is played
-   */
-  public boolean testPlaying() {
-    return testPlay && state == State.MATCH;
   }
 
   /** The longest line of a level's description in the setup menu, in characters. */

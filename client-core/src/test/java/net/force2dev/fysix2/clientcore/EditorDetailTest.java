@@ -1,0 +1,322 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayInputStream;
+import java.util.List;
+import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.EditorSession;
+import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.editorcore.api.BodyPlace;
+import net.force2dev.fysix2.editorcore.api.CursorReading;
+import net.force2dev.fysix2.editorcore.api.GravitySource;
+import net.force2dev.fysix2.editorcore.api.PhysicsAids;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.sim.api.PredictedPath;
+import net.force2dev.fysix2.sim.api.Vec2;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The editor's window in detail: what is drawn and done is what it should be, not only that it is.
+ */
+class EditorDetailTest {
+
+  private static final TuningSet TUNING =
+      Formats.readTuning(
+          new ByteArrayInputStream(ClientFixtures.asset("data/tuning.json")), "tuning.json");
+  private static final ShipDef FIGHTER =
+      Formats.readShip(
+          new ByteArrayInputStream(ClientFixtures.asset("data/ships/fighter.json")), "fighter");
+  private static final float PIXEL = 0.01f;
+
+  private static boolean disc(
+      List<DrawList.Shape> shapes, float x, float y, double radius, Palette colour) {
+    for (DrawList.Shape shape : shapes) {
+      if (shape instanceof DrawList.Disc d
+          && d.colour() == colour
+          && Math.abs(d.x() - x) < PIXEL
+          && Math.abs(d.y() - y) < PIXEL
+          && Math.abs(d.radius() - radius) < PIXEL) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @Test
+  @Krav({"FX_R11.17", "FX_R11.04"})
+  void aReleaseOrADragWithoutAPressOnTheCanvasDoesNothing() {
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorSession editor = game.session.editor();
+    EditorHand hand = new EditorHand(editor);
+    LevelDef before = editor.level();
+    // A press on the overview map, which is not the canvas's; then its release on the canvas.
+    editor.tool(EditorSession.Tool.BODY);
+    editor.overviewClicked(0.5f, 0.5f);
+    editor.pointerDragged(hand.x(2000), hand.y(2000));
+    editor.pointerUp(hand.x(2000), hand.y(2000), 0);
+    assertEquals(before, editor.level(), "no planet placed");
+    editor.tool(EditorSession.Tool.TEST);
+    editor.pointerUp(hand.x(1500), hand.y(3000), 0);
+    game.session.frame(1.0 / 60);
+    assertNotNull(game.session.editor(), "no test play started");
+  }
+
+  @Test
+  @Krav("FX_R11.02")
+  void ctrlSSavesOnesOwnLevelAndAFileThatCannotBeWrittenLeavesItUnsaved() {
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorSession editor = game.session.editor();
+    editor.saveAsOwn("egen");
+    editor.enter("name", "Andra namnet");
+    assertTrue(editor.title().endsWith("(ändrad)"));
+    editor.key("S", true, false);
+    LevelDef saved =
+        Formats.readLevel(
+            new ByteArrayInputStream(game.home.files.get("banor/egen.json")), "banor/egen.json");
+    assertEquals("Andra namnet", saved.name(), "Ctrl+S wrote the change");
+    assertFalse(editor.title().endsWith("(ändrad)"));
+    // A full or locked disk: the level stays changed, and the status says so.
+    game.home.refused.add("banor/egen.json");
+    editor.enter("name", "Tredje");
+    editor.command(EditorSession.Command.SAVE);
+    assertEquals(
+        "Filen banor/egen.json gick inte att skriva; banan är inte sparad.", editor.status());
+    assertTrue(editor.title().endsWith("(ändrad)"), "not marked saved");
+    editor.key("Escape", false, false);
+    assertTrue(editor.status().startsWith("Banan har ändringar"), "leaving warns");
+  }
+
+  @Test
+  @Krav("FX_R11.03")
+  void aWallsSideIsFastenedToAStepOfFifteenDegrees() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.WALL);
+    hand.click(1000, 1000);
+    hand.click(2000, 1000);
+    hand.click(2400, 1700);
+    hand.key("Enter");
+    List<Point> corners = editor.level().walls().get(0).points();
+    double degrees =
+        Math.toDegrees(
+            Math.atan2(
+                corners.get(2).y() - corners.get(1).y(), corners.get(2).x() - corners.get(1).x()));
+    assertEquals(60, degrees, 1e-6, "60.3° is fastened to 60°");
+    assertEquals(
+        Math.hypot(400, 700),
+        Math.hypot(corners.get(2).x() - 2000, corners.get(2).y() - 1000),
+        1e-6,
+        "keeping the side's length");
+  }
+
+  @Test
+  @Krav("FX_R11.04")
+  void severalObjectsAreTurnedScaledCopiedAndDeletedTogetherEachAsOneStep() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(2000, 2000);
+    hand.click(4000, 2000);
+    editor.tool(EditorSession.Tool.SELECT);
+    hand.key("Escape");
+    hand.drag(1500, 1500, 4500, 2500);
+    assertEquals("2 föremål valda", editor.propertiesTitle());
+    // Turned half a turn about their middle (3000, 2000): they change places.
+    editor.tool(EditorSession.Tool.ROTATE);
+    hand.drag(3500, 2000, 2500, 2001);
+    assertEquals(4000, editor.level().bodies().get(0).x(), 1e-6);
+    assertEquals(2000, editor.level().bodies().get(1).x(), 1e-6);
+    // Scaled twice about the middle: twice as far from it and twice as large.
+    editor.tool(EditorSession.Tool.SCALE);
+    hand.drag(3500, 2000, 4000, 2000);
+    assertEquals(5000, editor.level().bodies().get(0).x(), 1e-6);
+    assertEquals(400, editor.level().bodies().get(1).radius(), 1e-6);
+    hand.control("D");
+    assertEquals(4, editor.level().bodies().size());
+    hand.key("Delete");
+    assertEquals(2, editor.level().bodies().size(), "the two copies removed");
+    LevelDef placed = editor.level();
+    for (int i = 0; i < 4; i++) {
+      hand.control("Z");
+    }
+    assertEquals(2000, editor.level().bodies().get(0).x(), 1e-6, "four steps back to the start");
+    assertEquals(200, editor.level().bodies().get(0).radius());
+    hand.control("Y");
+    hand.control("Y");
+    hand.control("Y");
+    hand.control("Y");
+    assertEquals(placed, editor.level());
+  }
+
+  @Test
+  @Krav("FX_R11.07")
+  void eachSourcesReachAndEngineBoundaryAreDrawnRoundIt() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(3000, 2000);
+    editor.enter("surfaceGravity", "400");
+    editor.tool(EditorSession.Tool.GRAVITY_POINT);
+    hand.click(1500, 3000);
+    editor.enter("strength", "500");
+    hand.key("F");
+    List<DrawList.Shape> shapes = editor.canvas(1280, 720).shapes();
+    List<GravitySource> sources = PhysicsAids.of(editor.level(), TUNING, FIGHTER).sources(0);
+    assertEquals(2, sources.size());
+    for (GravitySource source : sources) {
+      float x = hand.x(source.x());
+      float y = hand.y(source.y());
+      assertTrue(disc(shapes, x, y, source.range() * hand.zoom(), Palette.LIGHT), "reach");
+      assertTrue(source.engineBoundary() > 0, source.toString());
+      assertTrue(
+          disc(shapes, x, y, source.engineBoundary() * hand.zoom(), Palette.EMBER), "boundary");
+    }
+  }
+
+  @Test
+  @Krav("FX_R11.08")
+  void theOrbitIsDrawnRoundItsCentreAndTheBodyWhereItIsAtTheTimeShown() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(3000, 2000);
+    hand.click(3000, 3000);
+    editor.enter("radius", "60");
+    editor.choose("orbit", 1);
+    editor.choose("orbit.around", 1);
+    editor.enter("orbit.radius", "900");
+    editor.time(20);
+    List<BodyPlace> places = PhysicsAids.of(editor.level(), TUNING, FIGHTER).bodies(20);
+    BodyPlace moon = places.get(1);
+    List<DrawList.Shape> shapes = editor.canvas(1280, 720).shapes();
+    BodyPlace.Circle orbit = moon.orbit();
+    assertTrue(
+        disc(
+            shapes,
+            hand.x(orbit.centerX()),
+            hand.y(orbit.centerY()),
+            orbit.radius() * hand.zoom(),
+            Palette.BODY),
+        "the circle round the planet");
+    assertTrue(
+        disc(shapes, hand.x(moon.x()), hand.y(moon.y()), moon.radius() * hand.zoom(), Palette.BODY),
+        "the moon at 20 s");
+  }
+
+  @Test
+  @Krav("FX_R11.09")
+  void theProbesPathIsThePredictionForTheDraggedVelocity() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(3000, 2000);
+    editor.tool(EditorSession.Tool.PROBE);
+    hand.drag(1500, 2000, 1600, 2250);
+    PredictedPath expected =
+        PhysicsAids.of(editor.level(), TUNING, FIGHTER).probe(0, 1500, 2000, 100, 250, 20, 400);
+    Vec2 end = expected.points().get(expected.points().size() - 1);
+    boolean drawn = false;
+    for (DrawList.Shape shape : editor.canvas(1280, 720).shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && line.colour() == Palette.FLAME
+          && line.strength() == 0.8f) {
+        drawn =
+            Math.abs(line.x(line.size() - 1) - hand.x(end.x())) < PIXEL
+                && Math.abs(line.y(line.size() - 1) - hand.y(end.y())) < PIXEL;
+      }
+    }
+    assertTrue(drawn, "the path drawn ends where the prediction for (100, 250) e/s does");
+  }
+
+  @Test
+  @Krav("FX_R11.17")
+  void aDragWithTheOtherButtonMovesTheView() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(3000, 2000);
+    editor.tool(EditorSession.Tool.SELECT);
+    hand.key("Escape");
+    float before = planetX(editor);
+    hand.rightDrag(1000, 1000, 1500, 1000);
+    assertEquals(before + 500 * hand.zoom(), planetX(editor), 1e-3, "the level follows the mouse");
+    assertEquals(1, editor.level().bodies().size(), "nothing placed or moved");
+  }
+
+  private static float planetX(EditorSession editor) {
+    for (DrawList.Shape shape : editor.canvas(1280, 720).shapes()) {
+      if (shape instanceof DrawList.Disc d && d.colour() == Palette.BODY && d.strength() == 1f) {
+        return d.x();
+      }
+    }
+    throw new AssertionError("no planet");
+  }
+
+  @Test
+  @Krav("FX_R11.24")
+  void goingToAnObjectPutsItInTheMiddleOfTheView() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(5000, 3000);
+    editor.tool(EditorSession.Tool.SELECT);
+    hand.key("Escape");
+    editor.search("planet");
+    editor.goTo(0);
+    assertEquals(640, planetX(editor), 1e-3, "in the middle across");
+  }
+
+  @Test
+  @Krav("FX_R11.25")
+  void theReadingsAreThoseOfThePhysicsAidsAtTheCursorsPlace() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.BODY);
+    hand.click(3000, 2000);
+    editor.enter("surfaceGravity", "400");
+    editor.passSpeed("500");
+    editor.pointerMoved(hand.x(3000), hand.y(2700));
+    CursorReading expected =
+        PhysicsAids.of(editor.level(), TUNING, FIGHTER).reading(0, 3000, 2700, 500, 60);
+    assertEquals(
+        List.of(
+            "Flykthastighet: " + Math.round(expected.escapeSpeed()) + " e/s",
+            "Cirkelbana: " + Math.round(expected.circularSpeed()) + " e/s runt planet-1",
+            "En passage i 500 e/s svänger "
+                + Math.round(expected.pass().turnDegrees())
+                + " grader."),
+        editor.reading());
+  }
+
+  @Test
+  @Krav("FX_R11.03")
+  void aBouncyWallIsDottedAndAHurtfulOneRedAsTheGameDrawsThem() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.WALL);
+    hand.click(1000, 1000);
+    hand.click(2000, 1000);
+    hand.click(1500, 1500);
+    hand.key("Enter");
+    editor.enter("material.bounce", "2");
+    editor.enter("material.damage", "3");
+    WallDef wall = editor.level().walls().get(0);
+    assertEquals(new WallDef.Material(2, 1, 3), wall.material());
+    List<DrawList.Shape> shapes = editor.canvas(1280, 720).shapes();
+    assertTrue(
+        shapes.stream()
+            .anyMatch(s -> s instanceof DrawList.Polyline l && l.colour() == Palette.EMBER));
+    assertTrue(
+        shapes.stream().anyMatch(s -> s instanceof DrawList.Dot d && d.colour() == Palette.WALL));
+  }
+}

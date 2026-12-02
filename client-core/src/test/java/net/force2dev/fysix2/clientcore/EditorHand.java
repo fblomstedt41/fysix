@@ -64,6 +64,18 @@ final class EditorHand {
     editor.pointerUp(x(toX), y(toY), 0);
   }
 
+  /** Pixels per e of the fitted view. */
+  double zoom() {
+    return zoom;
+  }
+
+  /** A drag with the other mouse button, which moves the view. */
+  void rightDrag(double fromX, double fromY, double toX, double toY) {
+    editor.pointerDown(x(fromX), y(fromY), 1, false);
+    editor.pointerDragged(x(toX), y(toY));
+    editor.pointerUp(x(toX), y(toY), 1);
+  }
+
   /** A key, as the window reports it. */
   void key(String key) {
     editor.key(key, false, false);

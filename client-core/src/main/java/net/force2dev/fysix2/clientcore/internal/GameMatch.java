@@ -238,6 +238,9 @@ public final class GameMatch {
    * @return the recording
    */
   Replay recording() {
+    if (recorder == null) {
+      throw new IllegalStateException("a test play from the editor is not recorded");
+    }
     return recorder.finish(match.stateHash());
   }
 

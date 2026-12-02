@@ -410,6 +410,7 @@
     "fieldHelp.gateDef.directionDegrees" : "Hållet ett skepp ska passera åt, moturs från x-axeln. Linjen ligger tvärs över.",
     "field.gateDef.width" : "Bredd",
     "fieldHelp.gateDef.width" : "Linjens längd.",
-    "editor.preset" : "Förval: {0}"
+    "editor.preset" : "Förval: {0}",
+    "editor.cannotWrite" : "Filen {0} gick inte att skriva; banan är inte sparad."
   }
 }

@@ -308,7 +308,8 @@ public final class EditorSession {
 
   /**
    * The canvas as it is to be drawn: the level, the chosen objects, what the tool is doing, the
-   * mirror lines, and the aids that are shown.
+   * mirror lines, and the aids that are shown. The size given is the size the mouse is read against
+   * until the next call, and the first call shows the whole level.
    *
    * @param width the canvas's width in pixels
    * @param height its height

@@ -1625,7 +1625,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R11.18
     text: "Dekor ska kunna läggas i lager bakom och framför spelplanet."
     prio: Bör

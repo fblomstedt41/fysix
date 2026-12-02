@@ -464,7 +464,9 @@ public final class RenderProbe extends ApplicationAdapter {
               }
 
               @Override
-              public void write(String name, byte[] content) {}
+              public boolean write(String name, byte[] content) {
+                return false;
+              }
 
               @Override
               public java.util.List<String> list(String folder) {
