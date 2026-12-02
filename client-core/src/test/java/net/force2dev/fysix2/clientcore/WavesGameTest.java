@@ -267,6 +267,44 @@ class WavesGameTest {
   }
 
   @Test
+  @Krav({"FX_R09.01.04", "FX_R07.09"})
+  void onTheWaveLevelThePlayersStartOnThePlanetUnhurtAndTheirSharedPadIsNoOnesColour() {
+    // Two players together on Vågbrytaren, before the first wave: both have come to rest landed
+    // and whole, not fallen onto the planet's slope (bildgranskare W6, B2), and the pad of the
+    // team they share is drawn in the light of no one player (B3).
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 3; i++) {
+      game.press("Right");
+    }
+    assertEquals("Vågor", game.value("Läge"));
+    assertEquals("Vågbrytaren", game.value("Bana"));
+    game.select("Starta");
+    game.press("Enter");
+    for (int f = 0; f < 60 * 4; f++) {
+      game.session.frame(1.0 / 60);
+    }
+    var view = game.session.view();
+    for (int slot = 0; slot < 2; slot++) {
+      assertTrue(view.ship(slot).landed(), "player " + (slot + 1) + ": " + view.ship(slot));
+      assertEquals(100, view.status(slot).hull(), 1e-9, "player " + (slot + 1) + " is unhurt");
+    }
+    List<DrawList.Polyline> tops = new ArrayList<>();
+    for (DrawList.Shape shape : game.session.panes(1280, 720).get(0).scene().shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && !line.closed()
+          && line.size() == 2
+          && line.y(0) == line.y(1)
+          && line.strength() == 1f) {
+        tops.add(line);
+      }
+    }
+    assertEquals(1, tops.size(), "the pad's top");
+    assertEquals(Palette.LIGHT, tops.get(0).colour(), "the shared team's pad");
+  }
+
+  @Test
   @Krav("FX_R09.01.04")
   void eachWaveOfTheShippedLevelIsHarderThanTheOneBefore() throws java.io.IOException {
     java.nio.file.Path assets = java.nio.file.Path.of(System.getProperty("fysix.assets"));

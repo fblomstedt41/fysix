@@ -21,24 +21,24 @@
   "freeBodies": [],
   "spawns": [
     {
-      "x": 3700,
-      "y": 3750,
-      "headingDegrees": 90
+      "x": 3829,
+      "y": 3427,
+      "headingDegrees": 111.8
     },
     {
-      "x": 4300,
-      "y": 3750,
-      "headingDegrees": 90
+      "x": 4171,
+      "y": 3427,
+      "headingDegrees": 68.2
     },
     {
-      "x": 3700,
-      "y": 2250,
-      "headingDegrees": -90
+      "x": 3829,
+      "y": 2573,
+      "headingDegrees": -111.8
     },
     {
-      "x": 4300,
-      "y": 2250,
-      "headingDegrees": -90
+      "x": 4171,
+      "y": 2573,
+      "headingDegrees": -68.2
     }
   ],
   "uniformGravity": {
