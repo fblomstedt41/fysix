@@ -141,6 +141,18 @@ final class EditorTexts {
         "FreeBodyDef.shape",
         "field.freeBodyDef.shape",
         "fieldHelp.freeBodyDef.shape");
+    field(
+        labels,
+        help,
+        "FreeBodyDef.anchored",
+        "field.freeBodyDef.anchored",
+        "fieldHelp.freeBodyDef.anchored");
+    field(
+        labels,
+        help,
+        "FreeBodyDef.resets",
+        "field.freeBodyDef.resets",
+        "fieldHelp.freeBodyDef.resets");
     field(labels, help, "SpawnDef.x", "field.spawnDef.x", "fieldHelp.spawnDef.x");
     field(labels, help, "SpawnDef.y", "field.spawnDef.y", "fieldHelp.spawnDef.y");
     field(
@@ -272,6 +284,18 @@ final class EditorTexts {
         "ContainerDef.strength",
         "field.containerDef.strength",
         "fieldHelp.containerDef.strength");
+    field(
+        labels,
+        help,
+        "ContainerDef.anchored",
+        "field.containerDef.anchored",
+        "fieldHelp.containerDef.anchored");
+    field(
+        labels,
+        help,
+        "ContainerDef.resets",
+        "field.containerDef.resets",
+        "fieldHelp.containerDef.resets");
     field(labels, help, "MineDef.id", "field.mineDef.id", "fieldHelp.mineDef.id");
     field(labels, help, "MineDef.x", "field.mineDef.x", "fieldHelp.mineDef.x");
     field(labels, help, "MineDef.y", "field.mineDef.y", "fieldHelp.mineDef.y");

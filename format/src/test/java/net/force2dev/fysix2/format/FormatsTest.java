@@ -107,7 +107,9 @@ class FormatsTest {
         List.of(new TurretDef("torn", 300, 40, -1, "cannon", 90, 120, 90, 40)), level.turrets());
     assertEquals(
         List.of(new PickupDef("tank", 700, 200, 30, 0, "bomb", 2, 1, 1.5)), level.pickups());
-    assertEquals(List.of(new ContainerDef("fat", 200, 600, 8, 20, 10, 1500)), level.containers());
+    assertEquals(
+        List.of(new ContainerDef("fat", 200, 600, 8, 20, 10, 1500, false, true)),
+        level.containers());
     assertEquals(List.of(new MineDef("mina", 900, 300, true, -1, 40, 800)), level.mines());
     assertEquals("En liten bana", level.description());
     assertEquals("Provet", level.builder());

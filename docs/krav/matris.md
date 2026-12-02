@@ -13,7 +13,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 29 | 50 | 0 |
 | W6 | 15 | 12 | 15 | 0 |
-| W7 | 80 | 49 | 58 | 0 |
+| W7 | 80 | 50 | 60 | 0 |
 | W8 | 40 | 1 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
@@ -301,10 +301,10 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R02.16 | Ska | planerad | – | – |
 | FX_R04.24 | Bör | planerad | – | – |
 | FX_R06.04.08 | Ska | planerad | – | – |
-| FX_R07.03.06 | Ska | klar | `DoorDrawingTest.aDoorIsDrawnClosedOpenAndMovingSoThatItsStateCanBeRead`, `DoorTest.aClosedDoorIsAWallAndAnOpenOneLetsAShipThrough`, `DoorTest.anEventOpensAndClosesADoorAtItsSpeed`, `DoorTest.aClosingDoorWaitsForWhatIsInItsWayAndNeverClosesOnIt`, `DoorTest.aShipLandedOnADoorThatOpensFalls`, `DoorTest.nothingMayStartWhereADoorCanComeAndADoorLiesInTheField`, `DoorTest.aDoorsStateIsPartOfTheStateSum` | – |
+| FX_R07.03.06 | Ska | klar | `DoorDrawingTest.aDoorIsDrawnClosedOpenAndMovingSoThatItsStateCanBeRead`, `DoorTest.aClosedDoorIsAWallAndAnOpenOneLetsAShipThrough`, `DoorTest.anEventOpensAndClosesADoorAtItsSpeed`, `DoorTest.aClosingDoorWaitsForWhatIsInItsWayAndNeverClosesOnIt`, `DoorTest.nothingIsMovedIntoAClosedDoorButItsPlaceOpenIsFree`, `DoorTest.aShipLandedOnADoorThatOpensFalls`, `DoorTest.nothingMayStartWhereADoorCanComeAndADoorLiesInTheField`, `DoorTest.aDoorsStateIsPartOfTheStateSum` | – |
 | FX_R07.03.12 | Ska | planerad | – | – |
-| FX_R07.13 | Ska | planerad | – | – |
-| FX_R07.15 | Ska | planerad | – | – |
+| FX_R07.13 | Ska | pågår | `ResetTest.anObjectThatResetsIsPutBackWhereItStartedWhenItIsDestroyed`, `ResetTest.aContainerThatResetsIsBackAfterItBlowsUp`, `ResetTest.anObjectGoneBeyondASoftEdgeIsPutBackWhenItsPlaceIsClear`, `ResetTest.anObjectPutBackCanBeLostAgainAndTheMissionSeesItEachTime` | – |
+| FX_R07.15 | Ska | klar | `ResetTest.anAnchoredObjectIsNotPushedNorPulledAndOneNotAnchoredIs`, `ResetTest.anAnchoredObjectStartsAtRestAndOutOfAMovingBodysPath`, `ResetTest.anObjectThatResetsIsPutBackWhereItStartedWhenItIsDestroyed`, `ResetTest.aContainerThatResetsIsBackAfterItBlowsUp`, `ResetTest.anObjectGoneBeyondASoftEdgeIsPutBackWhenItsPlaceIsClear` | – |
 | FX_R08.13 | Bör | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.moveTheCameraIsToldWithThePlaceAndTheTime` | – |
 | FX_R09.01.03 | Ska | pågår | `MissionGameTest.aMissionIsChosenInTheSetupWithItsDifficultyAndBriefing`, `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionGameTest.aMissionLostEndsWithItsResults`, `MissionFormatTest.aLevelCanBeMadeForMissions`, `MissionMatchTest.aMissionIsPlayedByOnePlayerFlyingWhatTheMissionStartsItWith`, `MissionMatchTest.theCheckRefusesAMissionThatCannotBePlayed` | – |
 | FX_R09.16 | Ska | planerad | – | – |
@@ -354,10 +354,10 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.04.31 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.moveTheCameraIsToldWithThePlaceAndTheTime` | – |
 | FX_R10.04.32 | Ska | pågår | `AudioTest.everyEventHasASoundOfItsOwn`, `MissionNamesTest.aMissionThatPlaysASoundTheGameLacksStopsTheGameAtStart`, `MissionActionTest.playASoundOrChangeTheMusicIsTold` | – |
 | FX_R10.04.33 | Ska | klar | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` | – |
-| FX_R10.04.34 | Ska | klar | `MissionActionTest.anObjectIsMovedToAPlaceAtRestUnlessThePlaceIsInAWall` | – |
+| FX_R10.04.34 | Ska | klar | `DoorTest.nothingIsMovedIntoAClosedDoorButItsPlaceOpenIsFree`, `MissionActionTest.anObjectIsMovedToAPlaceAtRestUnlessThePlaceIsInAWall` | – |
 | FX_R10.04.35 | Ska | klar | `MissionActionTest.aTurretChangesTeamAndSparesItsNewTeam` | – |
 | FX_R10.04.36 | Ska | klar | `MissionActionTest.endTheMissionWonOrLost` | – |
-| FX_R10.04.37 | Ska | klar | `MissionEventTest.anObjectTheMissionNeedsLostSetsAnEventOff`, `MissionEventTest.anObjectCaughtInABodyOrBeyondASoftEdgeIsLost` | – |
+| FX_R10.04.37 | Ska | klar | `MissionEventTest.anObjectTheMissionNeedsLostSetsAnEventOff`, `MissionEventTest.anObjectCaughtInABodyOrBeyondASoftEdgeIsLost`, `ResetTest.anObjectPutBackCanBeLostAgainAndTheMissionSeesItEachTime` | – |
 | FX_R10.05 | Ska | klar | `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled`, `MissionActionTest.namedCountersFlagsAndTimersStartAtNothingAndAreShownByName`, `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime`, `MissionEventTest.aCounterReachingAValueSetsAnEventOffInTheSameStep` | – |
 | FX_R10.06 | Ska | klar | `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn`, `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood`, `MissionActionTest.anExplosionHurtsNearItsCentreAndAShockwaveOnlyPushes`, `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff` | – |
 | FX_R10.07 | Bör | planerad | – | – |

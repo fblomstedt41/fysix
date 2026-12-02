@@ -309,6 +309,14 @@ final class Mission {
           kills[e]++;
         }
       }
+      if (event instanceof SimEvent.ObjectReset back) {
+        // Put back where it started (FX_R07.13): it can be destroyed and lost again.
+        int w = watched.indexOf(back.id());
+        if (w >= 0) {
+          destroyed[w] = false;
+          lost[w] = false;
+        }
+      }
       if (event instanceof SimEvent.PickedUp taken && taken.slot() == PLAYER) {
         int p = pickups.index(taken.pickup());
         if (p >= 0 && pickupState[p] == NOT_HELD) {

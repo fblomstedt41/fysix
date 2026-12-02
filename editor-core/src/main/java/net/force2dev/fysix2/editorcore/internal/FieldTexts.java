@@ -242,6 +242,15 @@ public final class FieldTexts {
         "FreeBodyDef.shape",
         Unit.E,
         "Its outline around its centre, as drawn. None for a round object.");
+    put.put(
+        "FreeBodyDef.anchored",
+        Unit.NONE,
+        "Whether it stays where it is: nothing pushes or pulls it. It starts at rest.");
+    put.put(
+        "FreeBodyDef.resets",
+        Unit.NONE,
+        "Whether it is put back where it started, at rest and whole, once it is destroyed, caught"
+            + " inside a body or gone beyond a soft edge.");
 
     put.put("SpawnDef.x", Unit.E, "x of the ship's centre.");
     put.put("SpawnDef.y", Unit.E, "y of the ship's centre.");
@@ -374,6 +383,15 @@ public final class FieldTexts {
         "ContainerDef.strength",
         Unit.IMPULSE,
         "The push of its blast's shockwave. The stronger, the farther it reaches.");
+    put.put(
+        "ContainerDef.anchored",
+        Unit.NONE,
+        "Whether it stays where it is: nothing pushes or pulls it.");
+    put.put(
+        "ContainerDef.resets",
+        Unit.NONE,
+        "Whether it is put back where it started, whole, once it has blown up, been caught inside a"
+            + " body or gone beyond a soft edge.");
 
     put.put("MineDef.id", Unit.NONE, "The mine's name, which no other object has.");
     put.put("MineDef.x", Unit.E, "x of its centre at the start.");

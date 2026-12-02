@@ -881,7 +881,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R07.14
     text: "Är en startpunkt upptagen när ett skepp ska återuppstå ska nästa lediga startpunkt för laget användas; finns ingen ska det som står i vägen knuffas undan."
     prio: Ska
@@ -893,7 +893,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R08.01
     text: "Kameran ska följa det egna skeppet och förskjutas i färdriktningen i proportion till farten."
     prio: Ska

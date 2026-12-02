@@ -376,6 +376,13 @@ public final class LevelRules {
       }
     }
     for (FreeBodyDef free : level.freeBodies()) {
+      if (free.anchored() && (free.velocityX() != 0 || free.velocityY() != 0)) {
+        // Nothing moves it: a velocity it starts with would never have an effect (FX_R07.04).
+        problems.add(
+            "freeBodies["
+                + free.id()
+                + "].anchored: an anchored object starts at rest; its velocity must be 0");
+      }
       placement(
           level,
           walls,
@@ -383,7 +390,7 @@ public final class LevelRules {
           free.x(),
           free.y(),
           free.radius(),
-          false,
+          free.anchored(),
           "freeBodies[" + free.id() + "]",
           problems);
     }
@@ -395,7 +402,7 @@ public final class LevelRules {
           container.x(),
           container.y(),
           container.radius(),
-          false,
+          container.anchored(),
           "containers[" + container.id() + "]",
           problems);
     }

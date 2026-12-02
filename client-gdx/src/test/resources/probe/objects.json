@@ -86,7 +86,9 @@
     "radius" : 10,
     "mass" : 20,
     "hull" : 10,
-    "strength" : 1500
+    "strength" : 1500,
+    "anchored" : false,
+    "resets" : false
   }, {
     "id" : "fat2",
     "x" : 1740,
@@ -94,7 +96,9 @@
     "radius" : 10,
     "mass" : 20,
     "hull" : 10,
-    "strength" : 1500
+    "strength" : 1500,
+    "anchored" : false,
+    "resets" : false
   } ],
   "mines" : [ {
     "id" : "ankrad",

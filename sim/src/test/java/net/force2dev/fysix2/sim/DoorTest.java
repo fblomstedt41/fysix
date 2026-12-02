@@ -123,6 +123,29 @@ class DoorTest {
   }
 
   @Test
+  @Krav({"FX_R07.03.06", "FX_R10.04.34"})
+  void nothingIsMovedIntoAClosedDoorButItsPlaceOpenIsFree() {
+    // A thick door: its middle lies farther from its edges than the stone's radius.
+    LevelDef level =
+        MissionKit.level()
+            .door("tjock", 1000, 40, 1000, 640, 300, false, 50)
+            .free("sten", 300, 1200, 0, 0, 10, 50)
+            .build();
+    MissionDef mission =
+        mission()
+            .event(on("in", MissionKit.every(1), MissionKit.move("sten", 1000, 300)))
+            .event(on("open", MissionKit.every(2), door("tjock", true)))
+            .event(on("again", MissionKit.every(16), MissionKit.move("sten", 1000, 300)))
+            .build();
+    Simulation sim = play(level, mission);
+    coast(sim, 130);
+    assertEquals(300, sim.view().freeBody(0).x(), 1e-9, "not into the closed door");
+    coast(sim, 1900);
+    assertEquals(0, state(sim).out(), "open after twelve seconds");
+    assertEquals(1000, sim.view().freeBody(0).x(), 1e-9, "into its place once it is open");
+  }
+
+  @Test
   @Krav("FX_R07.03.06")
   void aShipLandedOnADoorThatOpensFalls() {
     LevelDef level =

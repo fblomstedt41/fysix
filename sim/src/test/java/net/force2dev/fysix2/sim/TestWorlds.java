@@ -329,6 +329,12 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds any container, such as one anchored or put back (FX_R07.15). */
+    public Builder container(ContainerDef container) {
+      containers.add(container);
+      return this;
+    }
+
     /** Adds a mine (FX_R06.04.06). */
     public Builder mine(
         String id,

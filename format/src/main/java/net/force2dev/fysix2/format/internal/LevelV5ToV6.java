@@ -34,6 +34,19 @@ public final class LevelV5ToV6 implements Migration {
         }
         level.putArray(list);
       }
+      if (level.get("freeBodies") != null) {
+        // Version 6 lets a loose object be anchored and be put back (FX_R07.15); none was.
+        for (JsonNode free : level.get("freeBodies")) {
+          if (free instanceof ObjectNode object) {
+            for (String field : new String[] {"anchored", "resets"}) {
+              if (object.has(field)) {
+                throw new IllegalArgumentException("unknown field '" + field + "' in version 5");
+              }
+              object.put(field, false);
+            }
+          }
+        }
+      }
       if (level.get("bodies") != null) {
         for (JsonNode body : level.get("bodies")) {
           if (body instanceof ObjectNode object) {

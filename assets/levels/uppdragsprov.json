@@ -10,7 +10,7 @@
     { "id" : "klotet", "x" : 1500, "y" : 1000, "radius" : 150, "surfaceGravity" : 70, "falloff" : 2, "range" : 700, "orbit" : null, "slingBonus" : 0.1, "star" : null }
   ],
   "freeBodies" : [
-    { "id" : "stenblocket", "x" : 2500, "y" : 1500, "velocityX" : 0, "velocityY" : 0, "radius" : 20, "mass" : 200, "hull" : 30, "shape" : [ ] }
+    { "id" : "stenblocket", "x" : 2500, "y" : 1500, "velocityX" : 0, "velocityY" : 0, "radius" : 20, "mass" : 200, "hull" : 30, "shape" : [ ], "anchored" : false, "resets" : false }
   ],
   "spawns" : [ { "x" : 300, "y" : 52, "headingDegrees" : 90 } ],
   "uniformGravity" : { "x" : 0, "y" : -20 },
@@ -36,7 +36,7 @@
     { "id" : "kristall-2", "x" : 1500, "y" : 1500, "fuel" : 10, "energy" : 0, "weapon" : "", "rounds" : 0, "mass" : 1, "size" : 1 },
     { "id" : "kristall-3", "x" : 2400, "y" : 400, "fuel" : 10, "energy" : 0, "weapon" : "", "rounds" : 0, "mass" : 1, "size" : 1 }
   ],
-  "containers" : [ { "id" : "bränslelagret", "x" : 700, "y" : 52, "radius" : 10, "mass" : 20, "hull" : 10, "strength" : 1200 } ],
+  "containers" : [ { "id" : "bränslelagret", "x" : 700, "y" : 52, "radius" : 10, "mass" : 20, "hull" : 10, "strength" : 1200, "anchored" : false, "resets" : false } ],
   "mines" : [ ],
   "enemies" : [
     { "id" : "vakten", "ship" : "enemy-drone", "x" : 2000, "y" : 1700, "headingDegrees" : 180, "team" : 1, "behaviour" : "guard", "path" : "", "zone" : "utkiken", "escort" : "", "group" : "" }

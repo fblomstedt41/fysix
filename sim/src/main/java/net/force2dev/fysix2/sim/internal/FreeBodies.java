@@ -65,6 +65,12 @@ final class FreeBodies {
   /** The weapon whose blast a laid mine has; null for any other object. */
   final WeaponDef[] blast = new WeaponDef[SimConstants.MAX_FREE_BODIES];
 
+  /**
+   * Where each object is put back to when it is lost, as an index among {@link Resets}' homes; -1
+   * for an object that is not put back (FX_R07.13).
+   */
+  final int[] home = new int[SimConstants.MAX_FREE_BODIES];
+
   int count;
 
   /** How many objects have been made while the game runs; numbers their names. */
@@ -100,7 +106,7 @@ final class FreeBodies {
     hull[count] = def.hull();
     waved[count] = 0;
     kind[count] = FreeBodyState.Kind.LOOSE;
-    anchored[count] = false;
+    anchored[count] = def.anchored();
     strength[count] = 0;
     team[count] = -1;
     trigger[count] = 0;
@@ -109,6 +115,7 @@ final class FreeBodies {
     arming[count] = 0;
     lifeLeft[count] = 0;
     blast[count] = null;
+    home[count] = -1;
     count++;
   }
 
@@ -118,6 +125,7 @@ final class FreeBodies {
         new FreeBodyDef(
             def.id(), def.x(), def.y(), 0, 0, def.radius(), def.mass(), def.hull(), List.of()));
     kind[count - 1] = FreeBodyState.Kind.CONTAINER;
+    anchored[count - 1] = def.anchored();
     strength[count - 1] = def.strength();
   }
 
@@ -247,6 +255,7 @@ final class FreeBodies {
     arming[i] = arming[count];
     lifeLeft[i] = lifeLeft[count];
     blast[i] = blast[count];
+    home[i] = home[count];
     defs[count] = null;
     kind[count] = null;
     blast[count] = null;

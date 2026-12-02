@@ -104,6 +104,8 @@ class TransformTest {
     role(Role.SIZE, "StarDef.reach", "ContainerDef.radius", "MineDef.trigger");
     role(Role.ANGLE, "TurretDef.directionDegrees");
     role(Role.KEPT, "PathDef.id", "PathDef.loop");
+    role(Role.KEPT, "FreeBodyDef.anchored", "FreeBodyDef.resets");
+    role(Role.KEPT, "ContainerDef.anchored", "ContainerDef.resets");
     role(Role.KEPT, "DoorDef.id", "DoorDef.width", "DoorDef.open", "DoorDef.speed");
     role(Role.X, "DoorDef.x");
     role(Role.Y, "DoorDef.y");

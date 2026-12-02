@@ -31,7 +31,8 @@ public sealed interface SimEvent
         SimEvent.GoalChanged,
         SimEvent.CameraMoved,
         SimEvent.MissionSound,
-        SimEvent.CheckpointSaved {
+        SimEvent.CheckpointSaved,
+        SimEvent.ObjectReset {
 
   /**
    * The step in which the event happened.
@@ -369,4 +370,16 @@ public sealed interface SimEvent
    * @param y y of where the ship comes back
    */
   record CheckpointSaved(long tick, double x, double y) implements SimEvent {}
+
+  /**
+   * An object that is put back was lost, and is back where it started, at rest and whole
+   * (FX_R07.13, FX_R07.15): it had been destroyed, caught inside a body, or gone beyond a soft
+   * edge.
+   *
+   * @param tick the step in which it came back
+   * @param id the object's name
+   * @param x x of where it is back
+   * @param y y of where it is back
+   */
+  record ObjectReset(long tick, String id, double x, double y) implements SimEvent {}
 }

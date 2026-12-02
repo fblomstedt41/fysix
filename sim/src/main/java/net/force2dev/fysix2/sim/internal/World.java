@@ -103,6 +103,9 @@ public final class World implements Simulation {
   /** The level's doors (FX_R07.03.06). */
   private final Doors doors;
 
+  /** The objects put back where they started when they are lost (FX_R07.13). */
+  private final Resets resets;
+
   private final Pads pads;
 
   /** The race, when the match is one (FX_R09.01.02). */
@@ -222,6 +225,7 @@ public final class World implements Simulation {
     for (int t = 0; t < level.turrets().size(); t++) {
       free.addTurret(level.turrets().get(t), t, tuning);
     }
+    this.resets = new Resets(level, free, ships, tuning);
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(ships.count, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, free);
@@ -426,6 +430,8 @@ public final class World implements Simulation {
       wrap();
     }
     enemyWaves.step(now, happened);
+    // Before the mission, which sees what was lost in the step before it comes back.
+    resets.step(now, happened);
     // Last, so that the mission sees everything the step did (FX_R10.13).
     mission.step(now, happened);
     tick++;
@@ -836,7 +842,7 @@ public final class World implements Simulation {
     // Nothing is added for a match without computer ships or waves: its sum is what it was.
     hash = enemyWaves.hash(computers.hash(hash));
     // Nor for a match that is no mission, nor a level without doors.
-    hash = doors.hash(mission.hash(hash));
+    hash = resets.hash(doors.hash(mission.hash(hash)));
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
