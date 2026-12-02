@@ -13,9 +13,20 @@ public final class Simulations {
   private Simulations() {}
 
   /**
-   * Lists what makes a level unplayable under the given tuning: a start point inside a wall or a
-   * body, in the path of a moving body, outside the field, or where gravity is stronger than the
-   * ship's engine; a loose object that starts inside a wall or a body (FX_R07.09).
+   * Lists what makes a level unplayable under the given tuning. It never throws, whatever the level
+   * holds: a level the format would refuse ({@link
+   * net.force2dev.fysix2.format.api.LevelChecks#structure}) gives the format's message as its one
+   * problem. Otherwise it lists:
+   *
+   * <ul>
+   *   <li>a start point inside a wall or a body, in the path of a moving body, outside the field,
+   *       or where gravity is stronger than the ship's engine (FX_R07.09);
+   *   <li>a loose object that starts inside a wall or a body;
+   *   <li>on a level for races, a gate whose centre, where a racer comes back, is inside a wall or
+   *       a body or outside the field (FX_R09.05);
+   *   <li>where the edge wraps, a place along a seam that is open on one side and walled on the
+   *       other, for a ship or a loose object, which would come in inside the wall (FX_R04.19).
+   * </ul>
    *
    * @param level the level
    * @param tuning the tuning values the level is to be played with
@@ -28,9 +39,11 @@ public final class Simulations {
 
   /**
    * Lists what makes a match unplayable: what {@link #check(LevelDef, TuningSet, int)} finds for
-   * any of its ship classes, and a ship class that carries a weapon the match does not have. Every
-   * start point must fit the largest ship and let the weakest engine lift off, since a ship may
-   * come back at any of them.
+   * any of its ship classes, a level not made for the match's mode, and a ship class that carries a
+   * weapon the match does not have. Every start point must fit the largest ship and let the weakest
+   * engine lift off, since a ship may come back at any of them; the engine is weighed down by the
+   * equipment and the rounds each pilot starts with (FX_R03.06). Like the other check it never
+   * throws.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played

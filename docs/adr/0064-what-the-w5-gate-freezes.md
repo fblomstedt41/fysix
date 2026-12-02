@@ -6,7 +6,7 @@
 
 The gate's architecture review (`docs/waves/W5/arkitektur.md`) asked for a decision on what this gate freezes, as `0055` did for W4. It made two conditions:
 
-- **D1:** level format 5 must refuse what the simulation cannot hold, before it is frozen. Tightening a frozen format later would need format 6. This is done: `0052`, addendum of 2026-12-02.
+- **D1:** level format 5 must refuse what the simulation cannot hold, before it is frozen. Tightening a frozen format later would need format 6. This is done in `0052`'s two addenda of 2026-12-02. The second answers the review's second round (D3): every number is bounded to 1,000,000 either way, since a finite number whose square overflows still turned ships to NaN.
 - **D2:** the documents and the Javadoc must say what the code does. This is done in the same commit as this note.
 
 ## Decisions
@@ -15,7 +15,7 @@ The gate's architecture review (`docs/waves/W5/arkitektur.md`) asked for a decis
 
 | Item | What exactly | A later change means |
 |---|---|---|
-| Level format 5 | **Fields:** every field as at the gate, including `description`, `builder`, `edge`, `drag`, `fuel`, `modes`, `gravityRole`, `minView`, `maxView`, the wall's `material`, `gravityPoints`, `pads`, `zones` and `gates`.<br>**Value lists:** `EDGES`, `FUELS`, `MODES`, `ROLES` and `PadDef.SERVICES`.<br>**Bounds:** those of `LevelChecks`, among them a field of at most 200,000 e each way (`0052`). | A new value in a list is a change, since an older game would refuse it. W6's objects, W7's zone triggers and any new mode therefore mean level format 6. |
+| Level format 5 | **Fields:** every field as at the gate, including `description`, `builder`, `edge`, `drag`, `fuel`, `modes`, `gravityRole`, `minView`, `maxView`, the wall's `material`, `gravityPoints`, `pads`, `zones` and `gates`.<br>**Value lists:** `EDGES`, `FUELS`, `MODES`, `ROLES` and `PadDef.SERVICES`.<br>**Bounds:** those of `LevelChecks`, among them a field of at most 200,000 e each way and no number beyond 1,000,000 either way (`0052`). Both are the builder's choice; the customer's signature accepts them unless the customer says otherwise. | A new value in a list is a change, since an older game would refuse it. W6's objects, W7's zone triggers and any new mode therefore mean level format 6. |
 | Tuning format 5 | 84 names: the 77 of `0055` and `fuel.engineRate`, `fuel.scarceShare`, `edge.softPush`, `pad.fuelRate`, `pad.repairRate`, `race.respawnPenalty` and `race.lostTime` | Version 6 |
 | Ship format 3 | `equipment` by name with its mass, and `magazines` by weapon | New equipment (W8) means version 4 |
 | Records format 1, profiles format 1 | Both live in the player's directory, which an update must not break (FX_R19.09) | Progress in missions (W7, `0061`) means profiles format 2, with a migration |
@@ -34,7 +34,7 @@ The gate's architecture review (`docs/waves/W5/arkitektur.md`) asked for a decis
 
 ## Consequences
 
-- **W6 changes level format 5 at once.** The W6 branch built before the gate (objects, `0062`) brings level format 6 and tuning format 6, each with a migration from 5. Bringing that branch in after the gate is what this note allows.
+- **W6 changes level format 5 at once.** The W6 branch built before the gate (objects, `0062`) brings level format 6 and tuning format 6, each with a migration from 5. Bringing that branch in after the gate is what this note allows, on one condition: the merge keeps every fix of this gate. That branch split off before them, without the bounds, the number walk and `race.lostTime`. `0062` lies on that branch and comes with it.
 - **Known limits of a frozen item**, listed in the gate report as open:
   - **`HomeFiles.setAside`** returns the name the file would have had even when the move fails. The program logs the failure. The menu still says the file was set aside, and a later save may write over it. This is the architecture review's N6.
   - **`HomeFiles.read`** gives no bytes for a file that is there but cannot be read, so the game treats it as broken. The Javadoc now says so.

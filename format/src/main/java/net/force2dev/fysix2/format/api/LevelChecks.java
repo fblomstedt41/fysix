@@ -17,6 +17,13 @@ public final class LevelChecks {
    */
   private static final double MAX_SIZE = 200_000;
 
+  /**
+   * The largest number, either way, that a level may hold: ten times the largest shipped number.
+   * Beyond it the simulation's squares and sums lose their meaning long before a double overflows
+   * (a corner at 1e155 squares to infinity).
+   */
+  private static final double MAX_NUMBER = 1_000_000;
+
   /** No body pulls farther than this; a larger number in a file is a mistake. */
   private static final double MAX_RANGE = 100_000;
 
@@ -56,7 +63,6 @@ public final class LevelChecks {
         level.width() <= MAX_SIZE && level.height() <= MAX_SIZE,
         source,
         "width, height: at most " + (long) MAX_SIZE + " e each");
-    finite(level, "", source);
     Point pull = level.uniformGravity();
     require(
         Double.isFinite(pull.x())
@@ -228,6 +234,8 @@ public final class LevelChecks {
           where + "shape: empty for a round object, or at least three points");
     }
     require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
+    // Last, so that a field's own check names it first where it has one.
+    finite(level, "", source);
     return level;
   }
 
@@ -258,12 +266,22 @@ public final class LevelChecks {
   }
 
   /**
-   * Every number of the level must be a number. A file cannot hold anything else (its reader
-   * refuses it), but a level made in memory, by the editor or a test, can.
+   * Every number of the level must be a number, and no larger than {@link #MAX_NUMBER} either way.
+   * A file cannot hold a number that is no number (its reader refuses it), but a level made in
+   * memory, by the editor or a test, can.
    */
   private static void finite(Object value, String where, String source) {
     if (value instanceof Double number) {
       require(Double.isFinite(number), source, where + ": must be a number, not " + number);
+      require(
+          StrictMath.abs(number) <= MAX_NUMBER,
+          source,
+          where + ": must be within " + (long) MAX_NUMBER + " either way");
+    } else if (value instanceof Integer whole) {
+      require(
+          StrictMath.abs((long) whole) <= MAX_NUMBER,
+          source,
+          where + ": must be within " + (long) MAX_NUMBER + " either way");
     } else if (value instanceof Record record) {
       for (RecordComponent component : record.getClass().getRecordComponents()) {
         Object inner;
@@ -279,9 +297,25 @@ public final class LevelChecks {
       }
     } else if (value instanceof List<?> list) {
       for (int i = 0; i < list.size(); i++) {
-        finite(list.get(i), where + "[" + i + "]", source);
+        Object item = list.get(i);
+        String id = item instanceof Record record ? idOf(record) : null;
+        finite(item, where + "[" + (id != null ? id : String.valueOf(i)) + "]", source);
       }
     }
+  }
+
+  /** A record's id, by which the checks name an entry of a list; null for one without. */
+  private static String idOf(Record record) {
+    for (RecordComponent component : record.getClass().getRecordComponents()) {
+      if (component.getName().equals("id") && component.getType() == String.class) {
+        try {
+          return (String) component.getAccessor().invoke(record);
+        } catch (ReflectiveOperationException e) {
+          throw new IllegalStateException("a level's id cannot be read", e);
+        }
+      }
+    }
+    return null;
   }
 
   /** A factor that is a number and not negative. */
