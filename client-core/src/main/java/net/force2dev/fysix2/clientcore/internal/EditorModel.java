@@ -1,43 +1,185 @@
 package net.force2dev.fysix2.clientcore.internal;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
+import net.force2dev.fysix2.clientcore.api.EditorSession.Button;
+import net.force2dev.fysix2.clientcore.api.EditorSession.Command;
+import net.force2dev.fysix2.clientcore.api.EditorSession.Heading;
+import net.force2dev.fysix2.clientcore.api.EditorSession.ListRow;
+import net.force2dev.fysix2.clientcore.api.EditorSession.Tool;
+import net.force2dev.fysix2.clientcore.api.HomeFiles;
+import net.force2dev.fysix2.clientcore.api.LabSession;
+import net.force2dev.fysix2.editorcore.api.BodyPlace;
+import net.force2dev.fysix2.editorcore.api.CursorReading;
 import net.force2dev.fysix2.editorcore.api.Edit;
+import net.force2dev.fysix2.editorcore.api.LevelCheck;
 import net.force2dev.fysix2.editorcore.api.LevelDocument;
+import net.force2dev.fysix2.editorcore.api.LevelObject;
+import net.force2dev.fysix2.editorcore.api.ListedObject;
+import net.force2dev.fysix2.editorcore.api.ObjectId;
+import net.force2dev.fysix2.editorcore.api.ObjectKind;
+import net.force2dev.fysix2.editorcore.api.ObjectList;
+import net.force2dev.fysix2.editorcore.api.PhysicsAids;
+import net.force2dev.fysix2.editorcore.api.Problem;
 import net.force2dev.fysix2.editorcore.api.Schema;
+import net.force2dev.fysix2.editorcore.api.Snapping;
+import net.force2dev.fysix2.editorcore.api.Symmetry;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.Point;
 
 /**
- * The editor's window as logic (docs/adr/0058): the level being edited, what the panels show, and
- * what the buttons and keys do. Every change goes through the document's edits, so every change can
- * be undone (FX_R11.05).
+ * The editor's window as logic (docs/adr/0058): the level being edited, the chosen objects, the
+ * tool in hand, the view of the canvas, what the panels show, and what the buttons and keys do.
+ * Every change of the level goes through the document's edits, so every change can be undone
+ * (FX_R11.05). The mouse is {@link EditorPointer}'s, the picture {@link EditorCanvas}'s.
  */
 public final class EditorModel {
 
-  private final Texts texts;
+  /** The grid corners and places are fastened to, in e (FX_R11.03). */
+  static final double GRID = 50;
+
+  /** The step of angle a wall's sides and a turn are fastened to. */
+  static final double ANGLE_STEP = Math.toRadians(15);
+
+  /** How far, in pixels, the mouse may be from an object or a corner and still hit it. */
+  static final double HIT = 8;
+
+  /** How much one click of the mouse wheel or one press of a zoom key zooms. */
+  static final double ZOOM_STEP = 1.25;
+
+  /** The share of the canvas a fitted level fills. */
+  static final double FIT = 0.9;
+
+  /** The share of the view one press of an arrow key moves it. */
+  static final double PAN = 0.1;
+
+  /** How far a copy lies from its original, in e, right and down. */
+  static final double COPY_OFFSET = 100;
+
+  /** How far ahead a probe's path is drawn, in seconds (FX_R11.09). */
+  static final double PROBE_SECONDS = 20;
+
+  /** How many points of a probe's path are drawn. */
+  static final int PROBE_POINTS = 400;
+
+  /** How long before and after the cursor a pass is followed, in seconds (FX_R11.25). */
+  static final double PASS_SECONDS = 60;
+
+  /** The speed of a pass when the player has given none, in e/s. */
+  static final double PASS_SPEED = 300;
+
+  /** The time slider's span when no body goes round, in seconds. */
+  static final double TIME_SPAN = 60;
+
+  /** The keys of the tools (FX_R11.17). */
+  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZBASGPOQT".split(""));
+
+  /** The keys of the commands. */
+  static final Map<Command, String> COMMAND_KEYS =
+      keys(
+          Command.class,
+          "Ctrl+N",
+          "Ctrl+S",
+          "Ctrl+Z",
+          "Ctrl+Y",
+          "Ctrl+D",
+          "Delete",
+          "N",
+          "M",
+          "F",
+          "Home",
+          "F5",
+          "Escape");
+
+  /** The keys of an enum's values, given in the order the enum lists them. */
+  private static <E extends Enum<E>> Map<E, String> keys(Class<E> type, String... keys) {
+    Map<E, String> map = new EnumMap<>(type);
+    E[] values = type.getEnumConstants();
+    for (int i = 0; i < values.length; i++) {
+      map.put(values[i], keys[i]);
+    }
+    return Collections.unmodifiableMap(map);
+  }
+
+  final GameData data;
+  final Texts texts;
+  private final HomeFiles home;
   private final Schema schema;
-  private LevelDocument document;
-  private String status = "";
+  LevelDocument document;
+  private boolean own;
+  final List<ObjectId> selection = new ArrayList<>();
+  Tool tool = Tool.SELECT;
+  private boolean snap = true;
+  boolean field;
+  double time;
+  private double passSpeed = PASS_SPEED;
+  private String query = "";
+  String status = "";
   private boolean leave;
-  private boolean warnedOfLeaving;
+  private boolean warned;
+  private boolean savedOwn;
+  private Point testFrom;
+
+  /** The view: the world point in the middle of the canvas, and pixels per e. */
+  double cameraX;
+
+  double cameraY;
+  double zoom = 1;
+  int width = 1280;
+  int height = 720;
+  private boolean fitted;
+
+  /** Where the mouse is on the canvas, in pixels; negative when it is not on it. */
+  float cursorX = -1;
+
+  float cursorY = -1;
+
+  /** The probe body let go: where, and with what velocity; null before one is. */
+  Point probeFrom;
+
+  Point probeVelocity;
+
+  final EditorPointer pointer = new EditorPointer(this);
+
+  private LevelDef aidsLevel;
+  private PhysicsAids aids;
+  private String aidsProblem = "";
+  private LevelDef checkedLevel;
+  private List<Problem> checked = List.of();
 
   /**
    * Opens the editor on a new level.
    *
    * @param data the game's files
    * @param texts the interface's words in the language in force
+   * @param home the player's own files, where own levels are saved
    */
-  public EditorModel(GameData data, Texts texts) {
+  public EditorModel(GameData data, Texts texts, HomeFiles home) {
+    this.data = data;
     this.texts = texts;
+    this.home = home;
     this.schema = Schema.of(data.editorDefaults);
     this.document = LevelDocument.create(data.editorDefaults);
   }
 
+  // ---- What the window shows
+
   /**
-   * The editor's title: the level's name, and whether it has changes not saved.
+   * The editor's title.
    *
-   * @return the title
+   * @return the level's file, or that it is new, and whether it has changes not saved
    */
   public String title() {
     String name = document.fileName() == null ? texts.get("editor.newLevel") : document.fileName();
@@ -45,18 +187,452 @@ public final class EditorModel {
   }
 
   /**
+   * What the editor last has to say.
+   *
+   * @return the line
+   */
+  public String status() {
+    return status;
+  }
+
+  /**
+   * The keys of the editor.
+   *
+   * @return the help line
+   */
+  public String help() {
+    return texts.get("editor.help");
+  }
+
+  /**
+   * A heading of a panel.
+   *
+   * @param heading which
+   * @return its words
+   */
+  public String heading(Heading heading) {
+    return switch (heading) {
+      case OPEN -> texts.get("editor.open");
+      case SAVE_AS_OWN -> texts.get("editor.saveAsOwn");
+      case OBJECTS -> texts.get("editor.objects");
+      case SEARCH -> texts.get("editor.search");
+      case PROBLEMS -> texts.get("editor.problems");
+      case READING -> texts.get("editor.reading");
+      case PASS_SPEED -> texts.get("editor.passSpeed");
+      case TIME -> texts.get("editor.time");
+    };
+  }
+
+  /**
+   * The command buttons.
+   *
+   * @return in the order of {@link Command}
+   */
+  public List<Button> buttons() {
+    boolean chosen = !selection.isEmpty();
+    List<Button> buttons = new ArrayList<>();
+    for (Command command : Command.values()) {
+      String key = COMMAND_KEYS.get(command);
+      buttons.add(
+          switch (command) {
+            case NEW -> new Button(texts.get("editor.new"), key, false, true);
+            case SAVE -> new Button(texts.get("editor.save"), key, false, own);
+            case UNDO -> new Button(texts.get("editor.undo"), key, false, document.canUndo());
+            case REDO -> new Button(texts.get("editor.redo"), key, false, document.canRedo());
+            case COPY -> new Button(texts.get("editor.copy"), key, false, chosen);
+            case DELETE -> new Button(texts.get("editor.delete"), key, false, chosen);
+            case SNAP -> new Button(texts.get("editor.snap"), key, snap, true);
+            case MIRROR ->
+                new Button(
+                    texts.format("editor.mirror", symmetryWord(document.symmetry())),
+                    key,
+                    document.symmetry() != Symmetry.NONE,
+                    true);
+            case FIELD -> new Button(texts.get("editor.field"), key, field, true);
+            case FIT -> new Button(texts.get("editor.fit"), key, false, true);
+            case TEST_PLAY -> new Button(texts.get("editor.testPlay"), key, false, true);
+            case LEAVE -> new Button(texts.get("editor.leave"), key, false, true);
+          });
+    }
+    return buttons;
+  }
+
+  /**
+   * The tool buttons.
+   *
+   * @return in the order of {@link Tool}
+   */
+  public List<Button> tools() {
+    List<Button> buttons = new ArrayList<>();
+    for (Tool each : Tool.values()) {
+      buttons.add(new Button(toolWord(each), TOOL_KEYS.get(each), each == tool, true));
+    }
+    return buttons;
+  }
+
+  private String toolWord(Tool each) {
+    return switch (each) {
+      case SELECT -> texts.get("tool.select");
+      case ROTATE -> texts.get("tool.rotate");
+      case SCALE -> texts.get("tool.scale");
+      case WALL -> texts.get("tool.wall");
+      case ZONE -> texts.get("tool.zone");
+      case BODY -> texts.get("tool.body");
+      case FREE_BODY -> texts.get("tool.freeBody");
+      case SPAWN -> texts.get("tool.spawn");
+      case GRAVITY_POINT -> texts.get("tool.gravityPoint");
+      case PAD -> texts.get("tool.pad");
+      case GATE -> texts.get("tool.gate");
+      case PROBE -> texts.get("tool.probe");
+      case TEST -> texts.get("tool.test");
+    };
+  }
+
+  String symmetryWord(Symmetry symmetry) {
+    return switch (symmetry) {
+      case NONE -> texts.get("symmetry.none");
+      case LEFT_RIGHT -> texts.get("symmetry.leftRight");
+      case TOP_BOTTOM -> texts.get("symmetry.topBottom");
+      case HALF_TURN -> texts.get("symmetry.halfTurn");
+      case QUARTERS -> texts.get("symmetry.quarters");
+    };
+  }
+
+  String kindWord(ObjectKind kind) {
+    return switch (kind) {
+      case WALL -> texts.get("kind.wall");
+      case BODY -> texts.get("kind.body");
+      case FREE_BODY -> texts.get("kind.freeBody");
+      case SPAWN -> texts.get("kind.spawn");
+      case GRAVITY_POINT -> texts.get("kind.gravityPoint");
+      case PAD -> texts.get("kind.pad");
+      case ZONE -> texts.get("kind.zone");
+      case GATE -> texts.get("kind.gate");
+    };
+  }
+
+  // ---- Buttons and keys
+
+  /**
+   * Does what a button does.
+   *
+   * @param command the command
+   */
+  public void command(Command command) {
+    switch (command) {
+      case NEW -> {
+        if (mayDiscard()) {
+          document = LevelDocument.create(data.editorDefaults);
+          own = false;
+          opened();
+        }
+      }
+      case SAVE -> save();
+      case UNDO -> {
+        if (document.canUndo()) {
+          document.undo();
+          afterChange();
+        } else {
+          status = texts.get("editor.nothingToUndo");
+        }
+      }
+      case REDO -> {
+        if (document.canRedo()) {
+          document.redo();
+          afterChange();
+        } else {
+          status = texts.get("editor.nothingToRedo");
+        }
+      }
+      case COPY -> copy();
+      case DELETE -> {
+        if (selection.isEmpty()) {
+          status = texts.get("editor.nothingChosen");
+        } else if (apply(new Edit.Delete(List.copyOf(selection)))) {
+          selection.clear();
+        }
+      }
+      case SNAP -> {
+        snap = !snap;
+        status = texts.get(snap ? "editor.snapOn" : "editor.snapOff");
+      }
+      case MIRROR -> {
+        List<Symmetry> all = List.of(Symmetry.values());
+        Symmetry next = all.get((all.indexOf(document.symmetry()) + 1) % all.size());
+        document.setSymmetry(next);
+        status = texts.format("editor.mirror", symmetryWord(next));
+      }
+      case FIELD -> field = !field;
+      case FIT -> fit();
+      case TEST_PLAY -> {
+        List<Point> starts = new ArrayList<>();
+        document.level().spawns().forEach(s -> starts.add(new Point(s.x(), s.y())));
+        testFrom = starts.isEmpty() ? new Point(cameraX, cameraY) : starts.get(0);
+      }
+      case LEAVE -> {
+        if (mayDiscard()) {
+          leave = true;
+        }
+      }
+    }
+  }
+
+  /**
+   * Takes a tool in hand; a wall being drawn is let go.
+   *
+   * @param next the tool
+   */
+  public void tool(Tool next) {
+    pointer.cancel();
+    tool = next;
+    status = "";
+  }
+
+  /**
+   * A key pressed while the editor has the keyboard (FX_R11.17).
+   *
+   * @param key the key's name, as libGDX names it
+   * @param control whether Ctrl or Cmd is held
+   * @param shift whether Shift is held
+   * @return whether the key did something
+   */
+  public boolean key(String key, boolean control, boolean shift) {
+    if (control) {
+      Command command =
+          switch (key) {
+            case "Z" -> shift ? Command.REDO : Command.UNDO;
+            case "Y" -> Command.REDO;
+            case "N" -> Command.NEW;
+            case "S" -> Command.SAVE;
+            case "D" -> Command.COPY;
+            default -> null;
+          };
+      if (command != null) {
+        command(command);
+      }
+      return command != null;
+    }
+    for (Map.Entry<Tool, String> toolKey : TOOL_KEYS.entrySet()) {
+      if (toolKey.getValue().equals(key)) {
+        tool(toolKey.getKey());
+        return true;
+      }
+    }
+    switch (key) {
+      case "Escape" -> {
+        if (!pointer.cancel()) {
+          if (tool != Tool.SELECT) {
+            tool(Tool.SELECT);
+          } else if (!selection.isEmpty()) {
+            selection.clear();
+          } else {
+            command(Command.LEAVE);
+          }
+        }
+      }
+      case "Enter" -> pointer.finishPolygon();
+      case "Delete", "Forward Delete" -> {
+        if (!pointer.removeLastCorner()) {
+          command(Command.DELETE);
+        }
+      }
+      case "N" -> command(Command.SNAP);
+      case "M" -> command(Command.MIRROR);
+      case "F" -> command(Command.FIELD);
+      case "Home" -> command(Command.FIT);
+      case "F5" -> command(Command.TEST_PLAY);
+      case "Left" -> cameraX -= PAN * width / zoom;
+      case "Right" -> cameraX += PAN * width / zoom;
+      case "Up" -> cameraY += PAN * height / zoom;
+      case "Down" -> cameraY -= PAN * height / zoom;
+      case "Plus", "=" -> zoomAbout(width / 2f, height / 2f, ZOOM_STEP);
+      case "Minus", "-" -> zoomAbout(width / 2f, height / 2f, 1 / ZOOM_STEP);
+      default -> {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // ---- The mouse, through the pointer
+
+  /**
+   * A button pressed on the canvas.
+   *
+   * @param x pixels from the left
+   * @param y pixels from the bottom
+   * @param button 0 main, 1 other, 2 middle
+   * @param shift whether Shift is held
+   */
+  public void pointerDown(float x, float y, int button, boolean shift) {
+    cursorX = x;
+    cursorY = y;
+    pointer.down(x, y, button, shift);
+  }
+
+  /**
+   * The mouse moved with a button held.
+   *
+   * @param x pixels from the left
+   * @param y pixels from the bottom
+   */
+  public void pointerDragged(float x, float y) {
+    cursorX = x;
+    cursorY = y;
+    pointer.dragged(x, y);
+  }
+
+  /**
+   * A button let go.
+   *
+   * @param x pixels from the left
+   * @param y pixels from the bottom
+   * @param button the button
+   */
+  public void pointerUp(float x, float y, int button) {
+    pointer.up(x, y, button);
+  }
+
+  /**
+   * The mouse moved with no button held.
+   *
+   * @param x pixels from the left
+   * @param y pixels from the bottom
+   */
+  public void pointerMoved(float x, float y) {
+    cursorX = x;
+    cursorY = y;
+  }
+
+  /**
+   * The wheel turned: zooms about the mouse.
+   *
+   * @param amount clicks; positive zooms out
+   */
+  public void scrolled(float amount) {
+    float x = cursorX >= 0 ? cursorX : width / 2f;
+    float y = cursorY >= 0 ? cursorY : height / 2f;
+    zoomAbout(x, y, Math.pow(ZOOM_STEP, -amount));
+  }
+
+  void zoomAbout(float x, float y, double factor) {
+    double wx = worldX(x);
+    double wy = worldY(y);
+    zoom *= factor;
+    cameraX = wx - (x - width / 2.0) / zoom;
+    cameraY = wy - (y - height / 2.0) / zoom;
+  }
+
+  double worldX(float x) {
+    return cameraX + (x - width / 2.0) / zoom;
+  }
+
+  double worldY(float y) {
+    return cameraY + (y - height / 2.0) / zoom;
+  }
+
+  /** A world point fastened to the grid when fastening is on. */
+  Point snapped(double x, double y) {
+    Point p = new Point(x, y);
+    return snap ? Snapping.toGrid(p, GRID) : p;
+  }
+
+  /** A corner of a wall being drawn, fastened to the grid and to angles from the last one. */
+  Point snappedCorner(Point last, double x, double y) {
+    Point p = snapped(x, y);
+    return snap && last != null ? Snapping.toAngle(last, p, ANGLE_STEP) : p;
+  }
+
+  boolean snapping() {
+    return snap;
+  }
+
+  // ---- The picture
+
+  /**
+   * The canvas.
+   *
+   * @param canvasWidth width in pixels
+   * @param canvasHeight height in pixels
+   * @return what to draw
+   */
+  public DrawList canvas(int canvasWidth, int canvasHeight) {
+    width = Math.max(1, canvasWidth);
+    height = Math.max(1, canvasHeight);
+    if (!fitted) {
+      fit();
+    }
+    return EditorCanvas.draw(this);
+  }
+
+  /**
+   * The overview map.
+   *
+   * @param mapWidth width in pixels
+   * @param mapHeight height in pixels
+   * @return what to draw
+   */
+  public DrawList overview(int mapWidth, int mapHeight) {
+    return EditorCanvas.overview(this, mapWidth, mapHeight);
+  }
+
+  /**
+   * The overview map clicked.
+   *
+   * @param across 0 to 1 across the map
+   * @param up 0 to 1 up the map
+   */
+  public void overviewClicked(float across, float up) {
+    LevelDef level = document.level();
+    cameraX = across * level.width();
+    cameraY = up * level.height();
+  }
+
+  /** Shows the whole level. */
+  void fit() {
+    LevelDef level = document.level();
+    zoom = FIT * Math.min(width / level.width(), height / level.height());
+    cameraX = level.width() / 2;
+    cameraY = level.height() / 2;
+    fitted = true;
+  }
+
+  /** Moves the view to an object, zoomed so that it fills about a third of the canvas. */
+  private void show(ObjectId id) {
+    ListedObject listed = ObjectList.locate(document, id);
+    cameraX = listed.x();
+    cameraY = listed.y();
+    double size = Math.max(listed.width(), listed.height());
+    if (size > 0) {
+      zoom = Math.min(width, height) / 3.0 / size;
+    }
+    fitted = true;
+  }
+
+  // ---- The property panel
+
+  /**
    * The heading of the property panel.
    *
-   * @return what the panel shows the properties of
+   * @return what it shows the properties of
    */
   public String propertiesTitle() {
+    if (selection.size() > 1) {
+      return texts.format("editor.chosenMany", selection.size());
+    }
+    if (selection.size() == 1) {
+      ListedObject listed = ObjectList.locate(document, selection.get(0));
+      return texts.format(
+          "editor.propertiesOf",
+          texts.format("editor.objectLine", listed.name(), kindWord(selection.get(0).kind())));
+    }
     return texts.format("editor.propertiesOf", texts.get("editor.theLevel"));
   }
 
   /**
    * The rows of the property panel.
    *
-   * @return the level's fields
+   * @return the chosen object's fields, the level's when nothing is chosen, none for several
    */
   public List<EditorSession.PropertyRow> properties() {
     List<EditorSession.PropertyRow> shown = new ArrayList<>();
@@ -68,9 +644,24 @@ public final class EditorModel {
 
   private List<PropertyRows.Row> rows() {
     LevelDef level = document.level();
+    String self =
+        selection.size() == 1 && document.object(selection.get(0)).def() instanceof BodyDef body
+            ? body.id()
+            : null;
     List<String> bodies = new ArrayList<>();
-    level.bodies().forEach(body -> bodies.add(body.id()));
-    return new PropertyRows(schema, texts, bodies).of(level);
+    for (BodyDef body : level.bodies()) {
+      if (!body.id().equals(self)) {
+        bodies.add(body.id());
+      }
+    }
+    PropertyRows maker = new PropertyRows(schema, texts, bodies);
+    if (selection.isEmpty()) {
+      return maker.of(level);
+    }
+    if (selection.size() == 1) {
+      return maker.of(document.object(selection.get(0)).def());
+    }
+    return List.of();
   }
 
   private PropertyRows.Row row(String path) {
@@ -105,10 +696,10 @@ public final class EditorModel {
   }
 
   /**
-   * Chooses in the panel: a choice of a list, yes or no, or one of several that are on or off.
+   * Chooses in the panel.
    *
    * @param path the row's path
-   * @param index the choice, from 0; for yes or no, 1 is yes
+   * @param index the choice; for yes or no, 1 is yes
    */
   public void choose(String path, int index) {
     PropertyRows.Row row = row(path);
@@ -122,75 +713,216 @@ public final class EditorModel {
         }
       }
       value = chosen;
+    } else if (row.shown().kind() == EditorSession.Kind.FLAG && path.equals("orbit")) {
+      // An orbit set going circles a point beside the body, as the defaults' orbit does.
+      value = (boolean) value ? orbitHere() : null;
     }
     set(path, value);
   }
 
-  private void set(String path, Object value) {
-    apply(new Edit.SetLevelField(path, value));
+  private OrbitDef orbitHere() {
+    OrbitDef orbit = data.editorDefaults.orbit();
+    ListedObject listed = ObjectList.locate(document, selection.get(0));
+    double phase = Math.toRadians(orbit.phaseDegrees());
+    return new OrbitDef(
+        null,
+        listed.x() - orbit.radius() * Math.cos(phase),
+        listed.y() - orbit.radius() * Math.sin(phase),
+        orbit.radius(),
+        orbit.periodSeconds(),
+        orbit.phaseDegrees());
   }
 
-  private void apply(Edit edit) {
+  private void set(String path, Object value) {
+    if (selection.isEmpty()) {
+      apply(new Edit.SetLevelField(path, value));
+    } else {
+      apply(new Edit.SetField(selection.get(0), path, value));
+    }
+  }
+
+  /**
+   * Carries out an edit as one step; a refused one is told in the status line.
+   *
+   * @param edit the edit
+   * @return whether it was carried out
+   */
+  boolean apply(Edit edit) {
     try {
       document.apply(edit);
-      status = "";
-      warnedOfLeaving = false;
+      afterChange();
+      return true;
     } catch (IllegalArgumentException e) {
-      failed(e);
-    }
-  }
-
-  /** Passes a refused edit's reason on to the status line, where the player reads it. */
-  private void failed(IllegalArgumentException e) {
-    status = texts.format("editor.refused", e.getMessage());
-  }
-
-  /** Undoes the latest change. */
-  public void undo() {
-    if (document.canUndo()) {
-      document.undo();
-      status = "";
-    } else {
-      status = texts.get("editor.nothingToUndo");
-    }
-  }
-
-  /** Does the latest undone change again. */
-  public void redo() {
-    if (document.canRedo()) {
-      document.redo();
-      status = "";
-    } else {
-      status = texts.get("editor.nothingToRedo");
+      status = failed("editor.refused", e);
+      return false;
     }
   }
 
   /**
-   * Whether there is something to undo.
+   * Passes an error on to the player, who reads it in the status line or the readings: why an edit
+   * was refused, a file could not be opened or saved, or gravity cannot be shown (FX_R18.10).
    *
-   * @return true when undo would change the level
+   * @param key the text that says what could not be done
+   * @param e what went wrong
+   * @return the line
    */
-  public boolean canUndo() {
-    return document.canUndo();
+  private String failed(String key, RuntimeException e) {
+    return texts.format(key, e.getMessage());
   }
 
-  /**
-   * Whether there is something to do again.
-   *
-   * @return true when redo would change the level
-   */
-  public boolean canRedo() {
-    return document.canRedo();
+  /** After a change: what is chosen and no longer there is let go. */
+  private void afterChange() {
+    status = "";
+    warned = false;
+    List<ObjectId> gone = new ArrayList<>();
+    for (ObjectId id : selection) {
+      boolean there = false;
+      for (LevelObject object : document.objects()) {
+        there |= object.id().equals(id);
+      }
+      if (!there) {
+        gone.add(id);
+      }
+    }
+    selection.removeAll(gone);
   }
 
-  /** Leaves the editor. With changes not saved, the first time only warns. */
-  public void leave() {
-    if (document.modified() && !warnedOfLeaving) {
-      warnedOfLeaving = true;
-      status = texts.get("editor.unsavedLeave");
+  private void copy() {
+    if (selection.isEmpty()) {
+      status = texts.get("editor.nothingChosen");
       return;
     }
-    leave = true;
+    List<ObjectId> before = new ArrayList<>();
+    document.objects().forEach(object -> before.add(object.id()));
+    if (apply(new Edit.Copy(List.copyOf(selection), COPY_OFFSET, -COPY_OFFSET))) {
+      selection.clear();
+      for (LevelObject object : document.objects()) {
+        if (!before.contains(object.id())) {
+          selection.add(object.id());
+        }
+      }
+    }
+  }
+
+  // ---- Files
+
+  /**
+   * The levels that can be opened: the shipped ones, the flight lab's among them, then the player's
+   * own.
+   *
+   * @return their names
+   */
+  public List<String> levels() {
+    List<String> names = new ArrayList<>(shipped());
+    for (String path : ownLevels()) {
+      names.add(texts.format("editor.ownFile", path));
+    }
+    return names;
+  }
+
+  private static List<String> shipped() {
+    List<String> paths = new ArrayList<>(GameData.LEVELS);
+    paths.add(LabSession.LEVEL_FILE);
+    return paths;
+  }
+
+  private List<String> ownLevels() {
+    List<String> paths = new ArrayList<>();
+    for (String name : home.list(GameFlow.OWN_LEVELS)) {
+      if (name.endsWith(".json")) {
+        paths.add(GameFlow.OWN_LEVELS + "/" + name);
+      }
+    }
+    return paths;
+  }
+
+  /**
+   * Opens a level of {@link #levels()}; with changes not saved, the first time only warns.
+   *
+   * @param index its place
+   */
+  public void open(int index) {
+    if (!mayDiscard()) {
+      return;
+    }
+    List<String> shipped = shipped();
+    boolean isOwn = index >= shipped.size();
+    String path = isOwn ? ownLevels().get(index - shipped.size()) : shipped.get(index);
+    byte[] bytes = isOwn ? home.read(path) : data.read.apply(path);
+    try {
+      document = LevelDocument.open(bytes == null ? new byte[0] : bytes, path, data.editorDefaults);
+      own = isOwn;
+      opened();
+      status = texts.format("editor.opened", path);
+    } catch (FormatException e) {
+      status = failed("editor.cannotOpen", e);
+    }
+  }
+
+  private void opened() {
+    selection.clear();
+    pointer.cancel();
+    tool = Tool.SELECT;
+    time = 0;
+    probeFrom = null;
+    fitted = false;
+    warned = false;
+    status = "";
+  }
+
+  /** Saves an own level under its name; another level is to be saved as own first. */
+  private void save() {
+    if (!own) {
+      status = texts.get("editor.saveAsFirst");
+      return;
+    }
+    write(document.fileName(), () -> document.save());
+  }
+
+  /**
+   * Saves the level as one of the player's own.
+   *
+   * @param name the name typed
+   */
+  public void saveAsOwn(String name) {
+    String file =
+        name.strip()
+            .toLowerCase(Locale.ROOT)
+            .replaceAll("\\s+", "-")
+            .replaceAll("[^\\p{L}\\p{N}_-]", "");
+    if (!file.matches(".*[\\p{L}\\p{N}].*")) {
+      status = texts.get("editor.badName");
+      return;
+    }
+    String path = GameFlow.OWN_LEVELS + "/" + file + ".json";
+    write(path, () -> document.saveAs(path));
+  }
+
+  private void write(String path, Supplier<byte[]> save) {
+    try {
+      byte[] bytes = save.get();
+      home.write(path, bytes);
+      own = true;
+      savedOwn = true;
+      boolean errors = false;
+      for (Problem problem : problems(document.level())) {
+        errors |= problem.severity() == Problem.Severity.ERROR;
+      }
+      status = texts.format(errors ? "editor.savedNotOffered" : "editor.saved", path);
+    } catch (FormatException e) {
+      status = failed("editor.cannotSave", e);
+    }
+  }
+
+  /** Whether the level being edited may be let go: unchanged, or warned of once already. */
+  private boolean mayDiscard() {
+    if (document.modified() && !warned) {
+      warned = true;
+      status = texts.get("editor.unsavedDiscard");
+      return false;
+    }
+    warned = false;
+    return true;
   }
 
   /**
@@ -205,22 +937,264 @@ public final class EditorModel {
   }
 
   /**
-   * What the editor last has to say: why a change was refused, or what was done.
+   * Whether an own level was saved since last asked; asking clears it.
    *
-   * @return the line, empty when there is nothing to say
+   * @return true once per saving
    */
-  public String status() {
-    return status;
+  public boolean takeSavedOwn() {
+    boolean saved = savedOwn;
+    savedOwn = false;
+    return saved;
   }
 
   /**
-   * The word for a button.
+   * Where a test play is asked to start; asking clears it.
    *
-   * @param key the key of its text
-   * @return the word
+   * @return the world point, or null when none is asked for
    */
-  public String word(String key) {
-    return texts.get(key);
+  public Point takeTestPlay() {
+    Point from = testFrom;
+    testFrom = null;
+    return from;
+  }
+
+  /**
+   * The level to test play: as it is, with its first start point moved to where the play starts.
+   *
+   * @param from the world point
+   * @return the level
+   * @throws FormatException when the level's file could not be read back
+   */
+  public LevelDef testLevel(Point from) {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    Formats.writeLevel(document.level(), bytes);
+    LevelDocument copy = LevelDocument.open(bytes.toByteArray(), "test play", data.editorDefaults);
+    if (copy.level().spawns().isEmpty()) {
+      copy.apply(new Edit.Place(ObjectKind.SPAWN, from.x(), from.y()));
+    } else {
+      ObjectId first = copy.idOf(ObjectKind.SPAWN, 0);
+      copy.apply(
+          List.of(
+              new Edit.SetField(first, "x", from.x()), new Edit.SetField(first, "y", from.y())));
+    }
+    return copy.level();
+  }
+
+  /** Asks for a test play from a world point: the test tool's click. */
+  void testFrom(Point from) {
+    testFrom = from;
+  }
+
+  /**
+   * Says why a test play could not start.
+   *
+   * @param problems what the simulation found
+   */
+  public void testRefused(List<String> problems) {
+    status = texts.format("editor.testRefused", String.join("; ", problems));
+  }
+
+  // ---- The object list and the problems
+
+  /**
+   * Finds objects by name.
+   *
+   * @param text any part of a name
+   */
+  public void search(String text) {
+    query = text;
+  }
+
+  /**
+   * The object list.
+   *
+   * @return the lines
+   */
+  public List<ListRow> objects() {
+    List<ListRow> rows = new ArrayList<>();
+    for (ListedObject listed : ObjectList.search(document, query)) {
+      rows.add(
+          new ListRow(
+              texts.format("editor.objectLine", listed.name(), kindWord(listed.id().kind())),
+              selection.contains(listed.id())));
+    }
+    return rows;
+  }
+
+  /**
+   * Chooses an object of the list and shows it.
+   *
+   * @param row its line
+   */
+  public void goTo(int row) {
+    ObjectId id = ObjectList.search(document, query).get(row).id();
+    selection.clear();
+    selection.add(id);
+    show(id);
+  }
+
+  /**
+   * The check's problems.
+   *
+   * @return the lines; one saying there are none, when there are none
+   */
+  public List<ListRow> problems() {
+    List<ListRow> rows = new ArrayList<>();
+    for (Problem problem : problems(document.level())) {
+      String key =
+          problem.severity() == Problem.Severity.ERROR ? "problem.error" : "problem.warning";
+      ObjectId about =
+          problem.kind() == null ? null : document.idOf(problem.kind(), problem.index());
+      rows.add(
+          new ListRow(
+              texts.format(key, problem.message()), about != null && selection.contains(about)));
+    }
+    if (rows.isEmpty()) {
+      rows.add(new ListRow(texts.get("editor.noProblems"), false));
+    }
+    return rows;
+  }
+
+  List<Problem> problems(LevelDef level) {
+    if (!level.equals(checkedLevel)) {
+      checked = LevelCheck.check(level, data.play());
+      checkedLevel = level;
+    }
+    return checked;
+  }
+
+  /**
+   * Chooses the object a problem is about and shows it.
+   *
+   * @param row its line
+   */
+  public void showProblem(int row) {
+    List<Problem> found = problems(document.level());
+    if (row >= found.size() || found.get(row).kind() == null) {
+      return;
+    }
+    ObjectId id = document.idOf(found.get(row).kind(), found.get(row).index());
+    selection.clear();
+    selection.add(id);
+    show(id);
+  }
+
+  // ---- The aids
+
+  /** The physics aids of the level as it is, or null when its gravity cannot be shown. */
+  PhysicsAids aids() {
+    LevelDef level = document.level();
+    if (!level.equals(aidsLevel)) {
+      aidsLevel = level;
+      try {
+        aids = PhysicsAids.of(level, data.tuning, data.fighter);
+        aidsProblem = "";
+      } catch (IllegalArgumentException e) {
+        aids = null;
+        aidsProblem = failed("editor.aidsUnavailable", e);
+      }
+    }
+    return aids;
+  }
+
+  /**
+   * Where a body is at the time shown: from the aids, or its own place when gravity cannot be
+   * shown.
+   */
+  Point bodyAt(int index, BodyDef body) {
+    PhysicsAids now = aids();
+    if (now != null) {
+      BodyPlace place = now.bodies(time).get(index);
+      return new Point(place.x(), place.y());
+    }
+    return new Point(body.x(), body.y());
+  }
+
+  /**
+   * The readings at the mouse.
+   *
+   * @return the lines
+   */
+  public List<String> reading() {
+    if (cursorX < 0) {
+      return List.of();
+    }
+    PhysicsAids now = aids();
+    if (now == null) {
+      return List.of(aidsProblem);
+    }
+    CursorReading reading =
+        now.reading(time, worldX(cursorX), worldY(cursorY), passSpeed, PASS_SECONDS);
+    if (reading.around().isEmpty()) {
+      return List.of(texts.get("reading.noPull"));
+    }
+    String speed = Texts.number(passSpeed, 0);
+    CursorReading.Pass pass = reading.pass();
+    return List.of(
+        texts.format("reading.escape", Texts.number(reading.escapeSpeed(), 0)),
+        texts.format(
+            "reading.circular", Texts.number(reading.circularSpeed(), 0), reading.around()),
+        switch (pass.outcome()) {
+          case LEAVES -> texts.format("reading.turns", speed, Texts.number(pass.turnDegrees(), 0));
+          case BOUND -> texts.format("reading.bound", speed);
+          case HITS -> texts.format("reading.hits", speed, pass.body());
+        });
+  }
+
+  /**
+   * The speed of a pass.
+   *
+   * @return in e/s, as text
+   */
+  public String passSpeed() {
+    return Texts.number(passSpeed, 0);
+  }
+
+  /**
+   * Sets the speed of a pass.
+   *
+   * @param text the speed typed
+   */
+  public void passSpeed(String text) {
+    Double number = PropertyRows.parse(text);
+    if (number == null || !(number > 0)) {
+      status = texts.format("editor.notANumber", texts.get("editor.passSpeed"), text);
+      return;
+    }
+    passSpeed = number;
+  }
+
+  /**
+   * The game time the bodies are shown at.
+   *
+   * @return seconds
+   */
+  public double time() {
+    return time;
+  }
+
+  /**
+   * The time slider's span.
+   *
+   * @return the longest lap of a body, or a minute
+   */
+  public double timeSpan() {
+    double longest = 0;
+    for (BodyDef body : document.level().bodies()) {
+      if (body.orbit() != null) {
+        longest = Math.max(longest, Math.abs(body.orbit().periodSeconds()));
+      }
+    }
+    return longest > 0 ? longest : TIME_SPAN;
+  }
+
+  /**
+   * Moves the time slider.
+   *
+   * @param seconds the game time
+   */
+  public void time(double seconds) {
+    time = Math.max(0, Math.min(timeSpan(), seconds));
   }
 
   /**

@@ -183,8 +183,9 @@ public final class GameSession {
   public EditorSession editor() {
     EditorModel model = flow.editor();
     if (model == null) {
-      editor = null;
-    } else if (editor == null) {
+      return null;
+    }
+    if (editor == null || editor.model != model) {
       editor = new EditorSession(model);
     }
     return editor;

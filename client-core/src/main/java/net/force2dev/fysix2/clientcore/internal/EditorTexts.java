@@ -59,6 +59,148 @@ final class EditorTexts {
         "fieldHelp.levelDef.gravityRole");
     field(labels, help, "LevelDef.minView", "field.levelDef.minView", "fieldHelp.levelDef.minView");
     field(labels, help, "LevelDef.maxView", "field.levelDef.maxView", "fieldHelp.levelDef.maxView");
+    field(labels, help, "WallDef.id", "field.wallDef.id", "fieldHelp.wallDef.id");
+    field(labels, help, "WallDef.points", "field.wallDef.points", "fieldHelp.wallDef.points");
+    field(labels, help, "Material.bounce", "field.material.bounce", "fieldHelp.material.bounce");
+    field(
+        labels,
+        help,
+        "Material.friction",
+        "field.material.friction",
+        "fieldHelp.material.friction");
+    field(labels, help, "Material.damage", "field.material.damage", "fieldHelp.material.damage");
+    field(labels, help, "BodyDef.id", "field.bodyDef.id", "fieldHelp.bodyDef.id");
+    field(labels, help, "BodyDef.x", "field.bodyDef.x", "fieldHelp.bodyDef.x");
+    field(labels, help, "BodyDef.y", "field.bodyDef.y", "fieldHelp.bodyDef.y");
+    field(labels, help, "BodyDef.radius", "field.bodyDef.radius", "fieldHelp.bodyDef.radius");
+    field(
+        labels,
+        help,
+        "BodyDef.surfaceGravity",
+        "field.bodyDef.surfaceGravity",
+        "fieldHelp.bodyDef.surfaceGravity");
+    field(labels, help, "BodyDef.falloff", "field.bodyDef.falloff", "fieldHelp.bodyDef.falloff");
+    field(labels, help, "BodyDef.range", "field.bodyDef.range", "fieldHelp.bodyDef.range");
+    field(labels, help, "BodyDef.orbit", "field.bodyDef.orbit", "fieldHelp.bodyDef.orbit");
+    field(
+        labels,
+        help,
+        "BodyDef.slingBonus",
+        "field.bodyDef.slingBonus",
+        "fieldHelp.bodyDef.slingBonus");
+    field(labels, help, "OrbitDef.around", "field.orbitDef.around", "fieldHelp.orbitDef.around");
+    field(labels, help, "OrbitDef.centerX", "field.orbitDef.centerX", "fieldHelp.orbitDef.centerX");
+    field(labels, help, "OrbitDef.centerY", "field.orbitDef.centerY", "fieldHelp.orbitDef.centerY");
+    field(labels, help, "OrbitDef.radius", "field.orbitDef.radius", "fieldHelp.orbitDef.radius");
+    field(
+        labels,
+        help,
+        "OrbitDef.periodSeconds",
+        "field.orbitDef.periodSeconds",
+        "fieldHelp.orbitDef.periodSeconds");
+    field(
+        labels,
+        help,
+        "OrbitDef.phaseDegrees",
+        "field.orbitDef.phaseDegrees",
+        "fieldHelp.orbitDef.phaseDegrees");
+    field(labels, help, "FreeBodyDef.id", "field.freeBodyDef.id", "fieldHelp.freeBodyDef.id");
+    field(labels, help, "FreeBodyDef.x", "field.freeBodyDef.x", "fieldHelp.freeBodyDef.x");
+    field(labels, help, "FreeBodyDef.y", "field.freeBodyDef.y", "fieldHelp.freeBodyDef.y");
+    field(
+        labels,
+        help,
+        "FreeBodyDef.velocityX",
+        "field.freeBodyDef.velocityX",
+        "fieldHelp.freeBodyDef.velocityX");
+    field(
+        labels,
+        help,
+        "FreeBodyDef.velocityY",
+        "field.freeBodyDef.velocityY",
+        "fieldHelp.freeBodyDef.velocityY");
+    field(
+        labels,
+        help,
+        "FreeBodyDef.radius",
+        "field.freeBodyDef.radius",
+        "fieldHelp.freeBodyDef.radius");
+    field(labels, help, "FreeBodyDef.mass", "field.freeBodyDef.mass", "fieldHelp.freeBodyDef.mass");
+    field(labels, help, "FreeBodyDef.hull", "field.freeBodyDef.hull", "fieldHelp.freeBodyDef.hull");
+    field(
+        labels,
+        help,
+        "FreeBodyDef.shape",
+        "field.freeBodyDef.shape",
+        "fieldHelp.freeBodyDef.shape");
+    field(labels, help, "SpawnDef.x", "field.spawnDef.x", "fieldHelp.spawnDef.x");
+    field(labels, help, "SpawnDef.y", "field.spawnDef.y", "fieldHelp.spawnDef.y");
+    field(
+        labels,
+        help,
+        "SpawnDef.headingDegrees",
+        "field.spawnDef.headingDegrees",
+        "fieldHelp.spawnDef.headingDegrees");
+    field(
+        labels,
+        help,
+        "GravityPointDef.id",
+        "field.gravityPointDef.id",
+        "fieldHelp.gravityPointDef.id");
+    field(
+        labels,
+        help,
+        "GravityPointDef.x",
+        "field.gravityPointDef.x",
+        "fieldHelp.gravityPointDef.x");
+    field(
+        labels,
+        help,
+        "GravityPointDef.y",
+        "field.gravityPointDef.y",
+        "fieldHelp.gravityPointDef.y");
+    field(
+        labels,
+        help,
+        "GravityPointDef.coreRadius",
+        "field.gravityPointDef.coreRadius",
+        "fieldHelp.gravityPointDef.coreRadius");
+    field(
+        labels,
+        help,
+        "GravityPointDef.strength",
+        "field.gravityPointDef.strength",
+        "fieldHelp.gravityPointDef.strength");
+    field(
+        labels,
+        help,
+        "GravityPointDef.range",
+        "field.gravityPointDef.range",
+        "fieldHelp.gravityPointDef.range");
+    field(labels, help, "PadDef.id", "field.padDef.id", "fieldHelp.padDef.id");
+    field(labels, help, "PadDef.x", "field.padDef.x", "fieldHelp.padDef.x");
+    field(labels, help, "PadDef.y", "field.padDef.y", "fieldHelp.padDef.y");
+    field(labels, help, "PadDef.width", "field.padDef.width", "fieldHelp.padDef.width");
+    field(labels, help, "PadDef.team", "field.padDef.team", "fieldHelp.padDef.team");
+    field(labels, help, "PadDef.services", "field.padDef.services", "fieldHelp.padDef.services");
+    field(labels, help, "ZoneDef.id", "field.zoneDef.id", "fieldHelp.zoneDef.id");
+    field(labels, help, "ZoneDef.points", "field.zoneDef.points", "fieldHelp.zoneDef.points");
+    field(labels, help, "ZoneDef.gravity", "field.zoneDef.gravity", "fieldHelp.zoneDef.gravity");
+    field(labels, help, "ZoneDef.drag", "field.zoneDef.drag", "fieldHelp.zoneDef.drag");
+    field(labels, help, "ZoneDef.current", "field.zoneDef.current", "fieldHelp.zoneDef.current");
+    field(labels, help, "ZoneDef.damage", "field.zoneDef.damage", "fieldHelp.zoneDef.damage");
+    field(labels, help, "ZoneDef.noFire", "field.zoneDef.noFire", "fieldHelp.zoneDef.noFire");
+    field(labels, help, "GateDef.id", "field.gateDef.id", "fieldHelp.gateDef.id");
+    field(labels, help, "GateDef.number", "field.gateDef.number", "fieldHelp.gateDef.number");
+    field(labels, help, "GateDef.x", "field.gateDef.x", "fieldHelp.gateDef.x");
+    field(labels, help, "GateDef.y", "field.gateDef.y", "fieldHelp.gateDef.y");
+    field(
+        labels,
+        help,
+        "GateDef.directionDegrees",
+        "field.gateDef.directionDegrees",
+        "fieldHelp.gateDef.directionDegrees");
+    field(labels, help, "GateDef.width", "field.gateDef.width", "fieldHelp.gateDef.width");
     LABELS = Collections.unmodifiableMap(labels);
     HELP = Collections.unmodifiableMap(help);
 
@@ -76,6 +218,10 @@ final class EditorTexts {
     choices.put("LevelDef.gravityRole=obstacle", "choice.role.obstacle");
     choices.put("LevelDef.gravityRole=resource", "choice.role.resource");
     choices.put("LevelDef.gravityRole=none", "choice.role.none");
+    choices.put("PadDef.services=fuel", "choice.service.fuel");
+    choices.put("PadDef.services=repair", "choice.service.repair");
+    choices.put("PadDef.services=equipment", "choice.service.equipment");
+    choices.put("PadDef.services=checkpoint", "choice.service.checkpoint");
     CHOICES = Collections.unmodifiableMap(choices);
   }
 
@@ -92,12 +238,21 @@ final class EditorTexts {
   }
 
   /**
-   * How a unit is written after a value.
+   * How a unit is written after a value, in the language in force: a sign, or a word for the units
+   * that are words.
    *
    * @param unit the unit
-   * @return the unit's sign
+   * @param texts the language's words
+   * @return the unit as written
    */
-  static String unit(Unit unit) {
-    return unit.symbol();
+  static String unit(Unit unit, Texts texts) {
+    return switch (unit) {
+      case DEGREES -> texts.get("unit.degrees");
+      case FACTOR -> texts.get("unit.factor");
+      case MASS -> texts.get("unit.mass");
+      case POINTS -> texts.get("unit.points");
+      case POINTS_PER_SECOND -> texts.get("unit.pointsPerSecond");
+      default -> unit.symbol();
+    };
   }
 }

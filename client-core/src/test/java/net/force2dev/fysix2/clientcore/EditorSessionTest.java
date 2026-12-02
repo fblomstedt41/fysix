@@ -25,6 +25,10 @@ class EditorSessionTest {
     return game;
   }
 
+  static EditorSession.Button button(EditorSession editor, EditorSession.Command command) {
+    return editor.buttons().get(List.of(EditorSession.Command.values()).indexOf(command));
+  }
+
   static EditorSession.PropertyRow row(EditorSession editor, String path) {
     for (EditorSession.PropertyRow row : editor.properties()) {
       if (row.path().equals(path)) {
@@ -77,6 +81,33 @@ class EditorSessionTest {
   }
 
   @Test
+  @Krav("FX_R11.06")
+  void everyRowShowsItsFieldsDefaultAsANewLevelOrPlacedObjectHasIt() {
+    EditorSession editor = inEditor().session.editor();
+    assertEquals("Förval: 6000", row(editor, "width").preset());
+    assertEquals("Förval: duell", row(editor, "modes").preset());
+    assertEquals("Förval: vägg", row(editor, "edge").preset());
+    assertEquals("Förval: 0", row(editor, "uniformGravity.y").preset());
+    editor.tool(EditorSession.Tool.BODY);
+    EditorHand hand = new EditorHand(editor);
+    hand.click(3000, 2000);
+    editor.enter("radius", "333");
+    assertEquals("333", row(editor, "radius").value());
+    assertEquals("Förval: 200", row(editor, "radius").preset(), "the default, not the value");
+    assertEquals("Förval: nej", row(editor, "orbit").preset(), "a placed body stands still");
+    editor.choose("orbit", 1);
+    assertEquals("Förval: 700", row(editor, "orbit.radius").preset());
+    assertEquals("Förval: ingen", row(editor, "orbit.around").preset());
+    editor.tool(EditorSession.Tool.WALL);
+    hand.click(500, 500);
+    hand.click(1000, 500);
+    hand.click(750, 900);
+    hand.key("Enter");
+    assertEquals("Förval: 1", row(editor, "material.bounce").preset());
+    assertEquals("Förval: 4 hörn", row(editor, "points").preset());
+  }
+
+  @Test
   @Krav({"FX_R11.02", "FX_R11.05", "FX_R11.06"})
   void aChangeInThePanelGoesThroughTheDocumentAndIsUndoneAndRedoneByKey() {
     EditorSession editor = inEditor().session.editor();
@@ -100,7 +131,7 @@ class EditorSessionTest {
       editor.key("Z", true, false);
     }
     assertEquals(before, editor.level());
-    assertFalse(editor.buttons().get(0).enabled(), "nothing more to undo");
+    assertFalse(button(editor, EditorSession.Command.UNDO).enabled(), "nothing more to undo");
     editor.key("Z", true, false);
     assertEquals("Det finns inget att ångra.", editor.status());
     editor.key("Y", true, false);
@@ -120,7 +151,8 @@ class EditorSessionTest {
     editor.enter("drag", "1e400");
     assertTrue(editor.status().startsWith("Motstånd: ett tal behövs"), editor.status());
     assertEquals(before, editor.level());
-    assertFalse(editor.buttons().get(0).enabled(), "a refused change is no step");
+    assertFalse(
+        button(editor, EditorSession.Command.UNDO).enabled(), "a refused change is no step");
   }
 
   @Test

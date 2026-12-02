@@ -1,0 +1,480 @@
+package net.force2dev.fysix2.clientcore.internal;
+
+import java.util.List;
+import net.force2dev.fysix2.clientcore.api.DrawList;
+import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.editorcore.api.BodyPlace;
+import net.force2dev.fysix2.editorcore.api.FieldSample;
+import net.force2dev.fysix2.editorcore.api.GravitySource;
+import net.force2dev.fysix2.editorcore.api.ListedObject;
+import net.force2dev.fysix2.editorcore.api.ObjectId;
+import net.force2dev.fysix2.editorcore.api.ObjectKind;
+import net.force2dev.fysix2.editorcore.api.ObjectList;
+import net.force2dev.fysix2.editorcore.api.PhysicsAids;
+import net.force2dev.fysix2.editorcore.api.Symmetry;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.GateDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.sim.api.PredictedPath;
+import net.force2dev.fysix2.sim.api.Vec2;
+
+/**
+ * The editor's canvas and overview map as shapes (docs/adr/0058): the level as the game draws it,
+ * the bodies where they are at the time shown with the circles they follow (FX_R11.08), the gravity
+ * field when it is shown (FX_R11.07), the probe's path (FX_R11.09), the mirror's lines (FX_R11.10),
+ * the chosen objects and what the mouse is doing.
+ */
+final class EditorCanvas {
+
+  /** The smallest gap between the grid's lines that is drawn, in pixels. */
+  private static final double GRID_GAP = 12;
+
+  /** How many field arrows are drawn across the canvas. */
+  private static final int FIELD_ARROWS = 24;
+
+  /** Pixels of a field arrow per e/s² of pull. */
+  private static final double ARROW_PER_PULL = 0.25;
+
+  /** The size of a start point's mark and a corner's handle, in pixels at the reference height. */
+  private static final double MARK = 9;
+
+  private EditorCanvas() {}
+
+  static DrawList draw(EditorModel m) {
+    DrawList out = new DrawList();
+    CameraState camera = new CameraState(m.cameraX, m.cameraY, m.zoom);
+    int w = m.width;
+    int h = m.height;
+    double scale = Camera.screenScale(h);
+    LevelDef level = m.document.level();
+    PhysicsAids aids = m.aids();
+
+    grid(m, level, camera, out);
+    out.add(rectangle(camera, w, h, 0, 0, level.width(), level.height(), Palette.LIGHT, 0.5f));
+    mirrorLines(m, level, camera, out);
+    if (m.field && aids != null) {
+      field(m, aids, camera, scale, out);
+    }
+    LevelMarks.add(level, null, camera, w, h, List.of(), out);
+
+    List<BodyPlace> places = aids == null ? null : aids.bodies(m.time);
+    for (int i = 0; i < level.bodies().size(); i++) {
+      BodyDef body = level.bodies().get(i);
+      Point at = m.bodyAt(i, body);
+      float x = camera.screenX(at.x(), w);
+      float y = camera.screenY(at.y(), h);
+      float radius = (float) (body.radius() * m.zoom);
+      out.add(new DrawList.Disc(x, y, radius, true, Palette.BODY, 0.18f));
+      out.add(new DrawList.Disc(x, y, radius, false, Palette.BODY, 1f));
+      out.add(new DrawList.Disc(x, y, (float) (body.range() * m.zoom), false, Palette.BODY, 0.1f));
+      BodyPlace.Circle orbit = places == null ? null : places.get(i).orbit();
+      if (orbit != null) {
+        out.add(
+            new DrawList.Disc(
+                camera.screenX(orbit.centerX(), w),
+                camera.screenY(orbit.centerY(), h),
+                (float) (orbit.radius() * m.zoom),
+                false,
+                Palette.BODY,
+                0.35f));
+      }
+    }
+    for (WallDef wall : level.walls()) {
+      Palette colour = wall.material().damage() > 1 ? Palette.EMBER : Palette.WALL;
+      out.add(new DrawList.Polyline(screen(wall.points(), camera, w, h), true, colour, 1f));
+    }
+    for (FreeBodyDef free : level.freeBodies()) {
+      float x = camera.screenX(free.x(), w);
+      float y = camera.screenY(free.y(), h);
+      if (free.shape().isEmpty()) {
+        out.add(
+            new DrawList.Disc(
+                x, y, (float) Math.max(2, free.radius() * m.zoom), false, Palette.SMOKE, 1f));
+      } else {
+        float[] xy = new float[free.shape().size() * 2];
+        for (int k = 0; k < free.shape().size(); k++) {
+          xy[k * 2] = camera.screenX(free.x() + free.shape().get(k).x(), w);
+          xy[k * 2 + 1] = camera.screenY(free.y() + free.shape().get(k).y(), h);
+        }
+        out.add(new DrawList.Polyline(xy, true, Palette.SMOKE, 1f));
+      }
+    }
+    for (SpawnDef spawn : level.spawns()) {
+      spawnMark(spawn, camera, w, h, scale, out);
+    }
+    for (GateDef gate : level.gates()) {
+      gateLine(gate, camera, w, h, out);
+    }
+    probe(m, aids, camera, scale, out);
+    chosen(m, camera, scale, out);
+    pointer(m, camera, out);
+    return out;
+  }
+
+  private static void grid(EditorModel m, LevelDef level, CameraState camera, DrawList out) {
+    if (!m.snapping() || EditorModel.GRID * m.zoom < GRID_GAP) {
+      return;
+    }
+    double left = Math.max(0, m.worldX(0));
+    double right = Math.min(level.width(), m.worldX(m.width));
+    double bottom = Math.max(0, m.worldY(0));
+    double top = Math.min(level.height(), m.worldY(m.height));
+    for (double x = Math.ceil(left / EditorModel.GRID) * EditorModel.GRID;
+        x <= right;
+        x += EditorModel.GRID) {
+      out.add(line(camera, m.width, m.height, x, bottom, x, top, Palette.SMOKE, 0.12f));
+    }
+    for (double y = Math.ceil(bottom / EditorModel.GRID) * EditorModel.GRID;
+        y <= top;
+        y += EditorModel.GRID) {
+      out.add(line(camera, m.width, m.height, left, y, right, y, Palette.SMOKE, 0.12f));
+    }
+  }
+
+  private static void mirrorLines(EditorModel m, LevelDef level, CameraState camera, DrawList out) {
+    Symmetry symmetry = m.document.symmetry();
+    double cx = level.width() / 2;
+    double cy = level.height() / 2;
+    if (symmetry == Symmetry.LEFT_RIGHT || symmetry == Symmetry.QUARTERS) {
+      out.add(line(camera, m.width, m.height, cx, 0, cx, level.height(), Palette.FLAME, 0.4f));
+    }
+    if (symmetry == Symmetry.TOP_BOTTOM || symmetry == Symmetry.QUARTERS) {
+      out.add(line(camera, m.width, m.height, 0, cy, level.width(), cy, Palette.FLAME, 0.4f));
+    }
+    if (symmetry == Symmetry.HALF_TURN) {
+      out.add(
+          new DrawList.Disc(
+              camera.screenX(cx, m.width),
+              camera.screenY(cy, m.height),
+              (float) MARK,
+              false,
+              Palette.FLAME,
+              0.6f));
+    }
+  }
+
+  /** The field's arrows, each source's reach and the circle where its pull beats the engine. */
+  private static void field(
+      EditorModel m, PhysicsAids aids, CameraState camera, double scale, DrawList out) {
+    int rows = Math.max(1, FIELD_ARROWS * m.height / m.width);
+    List<FieldSample> samples =
+        aids.field(
+            m.time,
+            m.worldX(0),
+            m.worldY(0),
+            m.worldX(m.width),
+            m.worldY(m.height),
+            FIELD_ARROWS,
+            rows);
+    for (FieldSample sample : samples) {
+      SceneBuilder.addArrow(
+          camera.screenX(sample.x(), m.width),
+          camera.screenY(sample.y(), m.height),
+          sample.pullX(),
+          sample.pullY(),
+          ARROW_PER_PULL,
+          scale,
+          sample.beyondEngine() ? Palette.EMBER : Palette.BODY,
+          out);
+    }
+    for (GravitySource source : aids.sources(m.time)) {
+      float x = camera.screenX(source.x(), m.width);
+      float y = camera.screenY(source.y(), m.height);
+      out.add(
+          new DrawList.Disc(x, y, (float) (source.range() * m.zoom), false, Palette.LIGHT, 0.3f));
+      if (source.engineBoundary() > 0) {
+        out.add(
+            new DrawList.Disc(
+                x, y, (float) (source.engineBoundary() * m.zoom), false, Palette.EMBER, 0.8f));
+      }
+    }
+  }
+
+  private static void probe(
+      EditorModel m, PhysicsAids aids, CameraState camera, double scale, DrawList out) {
+    if (m.probeFrom == null) {
+      return;
+    }
+    float x = camera.screenX(m.probeFrom.x(), m.width);
+    float y = camera.screenY(m.probeFrom.y(), m.height);
+    out.add(new DrawList.Disc(x, y, (float) (3 * scale), true, Palette.FLAME, 1f));
+    Point velocity = m.probeVelocity;
+    if (velocity.x() != 0 || velocity.y() != 0) {
+      SceneBuilder.addHeadedLine(
+          x,
+          y,
+          camera.screenX(m.probeFrom.x() + velocity.x(), m.width),
+          camera.screenY(m.probeFrom.y() + velocity.y(), m.height),
+          scale,
+          Palette.FLAME,
+          0.6f,
+          out);
+    }
+    if (aids == null) {
+      return;
+    }
+    PredictedPath path =
+        aids.probe(
+            m.time,
+            m.probeFrom.x(),
+            m.probeFrom.y(),
+            velocity.x(),
+            velocity.y(),
+            EditorModel.PROBE_SECONDS,
+            EditorModel.PROBE_POINTS);
+    float[] xy = new float[(path.points().size() + 1) * 2];
+    xy[0] = x;
+    xy[1] = y;
+    for (int i = 0; i < path.points().size(); i++) {
+      Vec2 p = path.points().get(i);
+      xy[i * 2 + 2] = camera.screenX(p.x(), m.width);
+      xy[i * 2 + 3] = camera.screenY(p.y(), m.height);
+    }
+    out.add(new DrawList.Polyline(xy, false, Palette.FLAME, 0.8f));
+  }
+
+  /** The chosen objects: a box round each, and the corners of one chosen wall or zone. */
+  private static void chosen(EditorModel m, CameraState camera, double scale, DrawList out) {
+    for (ObjectId id : m.selection) {
+      ListedObject listed = ObjectList.locate(m.document, id);
+      double halfWidth = listed.width() / 2 + EditorModel.HIT / m.zoom;
+      double halfHeight = listed.height() / 2 + EditorModel.HIT / m.zoom;
+      Point centre = new Point(listed.x(), listed.y());
+      if (id.kind() == ObjectKind.BODY) {
+        BodyDef body = (BodyDef) m.document.object(id).def();
+        centre = m.bodyAt(m.document.level().bodies().indexOf(body), body);
+      }
+      out.add(
+          rectangle(
+              camera,
+              m.width,
+              m.height,
+              centre.x() - halfWidth,
+              centre.y() - halfHeight,
+              centre.x() + halfWidth,
+              centre.y() + halfHeight,
+              Palette.FLAME,
+              0.9f));
+    }
+    List<Point> corners = m.pointer.chosenCorners();
+    if (corners != null) {
+      for (Point corner : corners) {
+        out.add(
+            new DrawList.Dot(
+                camera.screenX(corner.x(), m.width),
+                camera.screenY(corner.y(), m.height),
+                (float) (MARK * scale * 0.7),
+                Palette.FLAME,
+                1f));
+      }
+    }
+  }
+
+  /** What the mouse is doing: a wall being drawn, a box, a move, a turn or a scale. */
+  private static void pointer(EditorModel m, CameraState camera, DrawList out) {
+    EditorPointer p = m.pointer;
+    if (!p.drawing.isEmpty()) {
+      float[] xy = new float[(p.drawing.size() + 1) * 2];
+      for (int i = 0; i < p.drawing.size(); i++) {
+        xy[i * 2] = camera.screenX(p.drawing.get(i).x(), m.width);
+        xy[i * 2 + 1] = camera.screenY(p.drawing.get(i).y(), m.height);
+      }
+      Point next =
+          m.snappedCorner(
+              p.drawing.get(p.drawing.size() - 1), m.worldX(m.cursorX), m.worldY(m.cursorY));
+      xy[p.drawing.size() * 2] = camera.screenX(next.x(), m.width);
+      xy[p.drawing.size() * 2 + 1] = camera.screenY(next.y(), m.height);
+      out.add(new DrawList.Polyline(xy, false, Palette.FLAME, 1f));
+    }
+    switch (p.drag) {
+      case BOX ->
+          out.add(
+              new DrawList.Polyline(
+                  new float[] {p.downX, p.downY, p.nowX, p.downY, p.nowX, p.nowY, p.downX, p.nowY},
+                  true,
+                  Palette.LIGHT,
+                  0.6f));
+      case MOVE -> {
+        Point offset = p.moveOffset();
+        for (ObjectId id : m.selection) {
+          ListedObject listed = ObjectList.locate(m.document, id);
+          double x = listed.x() + offset.x();
+          double y = listed.y() + offset.y();
+          double half = Math.max(listed.width(), listed.height()) / 2 + EditorModel.HIT / m.zoom;
+          out.add(
+              rectangle(
+                  camera,
+                  m.width,
+                  m.height,
+                  x - half,
+                  y - half,
+                  x + half,
+                  y + half,
+                  Palette.FLAME,
+                  0.5f));
+        }
+      }
+      case ROTATE, SCALE -> {
+        float cx = camera.screenX(p.pivotX, m.width);
+        float cy = camera.screenY(p.pivotY, m.height);
+        out.add(
+            new DrawList.Polyline(
+                new float[] {cx, cy, p.nowX, p.nowY}, false, Palette.FLAME, 0.7f));
+        out.add(
+            new DrawList.Disc(
+                cx, cy, (float) Math.hypot(p.nowX - cx, p.nowY - cy), false, Palette.FLAME, 0.3f));
+      }
+      default -> {
+        // Nothing is being dragged.
+      }
+    }
+  }
+
+  /** The overview map: the field, the walls and bodies, and the part the canvas shows. */
+  static DrawList overview(EditorModel m, int width, int height) {
+    DrawList out = new DrawList();
+    LevelDef level = m.document.level();
+    double zoom = Math.min(width / level.width(), height / level.height());
+    CameraState camera = new CameraState(level.width() / 2, level.height() / 2, zoom);
+    out.add(
+        rectangle(camera, width, height, 0, 0, level.width(), level.height(), Palette.LIGHT, 0.6f));
+    for (WallDef wall : level.walls()) {
+      out.add(
+          new DrawList.Polyline(
+              screen(wall.points(), camera, width, height), true, Palette.WALL, 0.8f));
+    }
+    for (int i = 0; i < level.bodies().size(); i++) {
+      BodyDef body = level.bodies().get(i);
+      Point at = m.bodyAt(i, body);
+      out.add(
+          new DrawList.Disc(
+              camera.screenX(at.x(), width),
+              camera.screenY(at.y(), height),
+              (float) Math.max(1.5, body.radius() * zoom),
+              true,
+              Palette.BODY,
+              0.8f));
+    }
+    for (SpawnDef spawn : level.spawns()) {
+      out.add(
+          new DrawList.Dot(
+              camera.screenX(spawn.x(), width),
+              camera.screenY(spawn.y(), height),
+              3f,
+              Palette.SHIP,
+              1f));
+    }
+    out.add(
+        rectangle(
+            camera,
+            width,
+            height,
+            m.worldX(0),
+            m.worldY(0),
+            m.worldX(m.width),
+            m.worldY(m.height),
+            Palette.FLAME,
+            0.9f));
+    return out;
+  }
+
+  /** A start point: a ship's nose pointing the way it starts. */
+  private static void spawnMark(
+      SpawnDef spawn, CameraState camera, int w, int h, double scale, DrawList out) {
+    float x = camera.screenX(spawn.x(), w);
+    float y = camera.screenY(spawn.y(), h);
+    double heading = Math.toRadians(spawn.headingDegrees());
+    double size = MARK * scale;
+    float[] xy = new float[6];
+    double[] angles = {0, 2.5, -2.5};
+    double[] lengths = {size, size * 0.7, size * 0.7};
+    for (int i = 0; i < 3; i++) {
+      xy[i * 2] = x + (float) (Math.cos(heading + angles[i]) * lengths[i]);
+      xy[i * 2 + 1] = y + (float) (Math.sin(heading + angles[i]) * lengths[i]);
+    }
+    out.add(new DrawList.Polyline(xy, true, Palette.SHIP, 1f));
+  }
+
+  /** A gate: a line across its direction, with a chevron the way it is passed. */
+  private static void gateLine(GateDef gate, CameraState camera, int w, int h, DrawList out) {
+    double dirX = Math.cos(Math.toRadians(gate.directionDegrees()));
+    double dirY = Math.sin(Math.toRadians(gate.directionDegrees()));
+    double hx = -dirY * gate.width() / 2;
+    double hy = dirX * gate.width() / 2;
+    out.add(
+        line(
+            camera,
+            w,
+            h,
+            gate.x() - hx,
+            gate.y() - hy,
+            gate.x() + hx,
+            gate.y() + hy,
+            Palette.LIGHT,
+            1f));
+    double size = gate.width() / 8;
+    out.add(
+        new DrawList.Polyline(
+            new float[] {
+              camera.screenX(gate.x() - dirX * size + hx / 4, w),
+              camera.screenY(gate.y() - dirY * size + hy / 4, h),
+              camera.screenX(gate.x(), w),
+              camera.screenY(gate.y(), h),
+              camera.screenX(gate.x() - dirX * size - hx / 4, w),
+              camera.screenY(gate.y() - dirY * size - hy / 4, h)
+            },
+            false,
+            Palette.LIGHT,
+            1f));
+  }
+
+  private static float[] screen(List<Point> points, CameraState camera, int w, int h) {
+    float[] xy = new float[points.size() * 2];
+    for (int i = 0; i < points.size(); i++) {
+      xy[i * 2] = camera.screenX(points.get(i).x(), w);
+      xy[i * 2 + 1] = camera.screenY(points.get(i).y(), h);
+    }
+    return xy;
+  }
+
+  private static DrawList.Polyline line(
+      CameraState camera,
+      int w,
+      int h,
+      double x1,
+      double y1,
+      double x2,
+      double y2,
+      Palette colour,
+      float strength) {
+    return new DrawList.Polyline(
+        new float[] {
+          camera.screenX(x1, w), camera.screenY(y1, h), camera.screenX(x2, w), camera.screenY(y2, h)
+        },
+        false,
+        colour,
+        strength);
+  }
+
+  private static DrawList.Polyline rectangle(
+      CameraState camera,
+      int w,
+      int h,
+      double left,
+      double bottom,
+      double right,
+      double top,
+      Palette colour,
+      float strength) {
+    float x1 = camera.screenX(left, w);
+    float y1 = camera.screenY(bottom, h);
+    float x2 = camera.screenX(right, w);
+    float y2 = camera.screenY(top, h);
+    return new DrawList.Polyline(
+        new float[] {x1, y1, x2, y1, x2, y2, x1, y2}, true, colour, strength);
+  }
+}

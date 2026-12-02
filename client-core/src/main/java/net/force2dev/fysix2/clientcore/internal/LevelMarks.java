@@ -45,7 +45,8 @@ final class LevelMarks {
    * Adds the marks to a pane's scene.
    *
    * @param level the level
-   * @param view the world, for the teams of the slots
+   * @param view the world, for the teams of the slots; null in the editor, where a pad is drawn in
+   *     the colour of no team
    * @param camera the pane's camera
    * @param width the pane's width in pixels
    * @param height the pane's height in pixels
@@ -156,7 +157,7 @@ final class LevelMarks {
       double scale,
       DrawList out) {
     Palette owner = Palette.LIGHT;
-    for (int slot = 0; slot < view.shipCount(); slot++) {
+    for (int slot = 0; view != null && slot < view.shipCount(); slot++) {
       if (pad.team() >= 0 && view.status(slot).team() == pad.team()) {
         owner = GameScene.colour(players, slot);
       }

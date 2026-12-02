@@ -56,45 +56,113 @@ final class PropertyRows {
       if (!field.editable()) {
         continue;
       }
+      int before = rows.size();
+      fieldRows(type, value, prefix, field, rows);
+      // The field's own rows get its default; a nested record's rows have their fields' own.
       String path = prefix + field.path();
-      String key = type.getSimpleName() + "." + field.path();
-      Object current = read(value, field.path());
-      Class<?> valueType = field.valueType();
-      if (valueType == Point.class) {
-        Point point = (Point) current;
-        String unit = unit(type, field.path());
-        rows.add(number(path + ".x", label(key) + " x", help(key), point.x(), unit));
-        rows.add(number(path + ".y", label(key) + " y", help(key), point.y(), unit));
-      } else if (valueType.isRecord()) {
-        if (field.optional()) {
-          rows.add(flag(path, label(key), help(key), current != null));
+      for (int i = before; i < rows.size(); i++) {
+        Row row = rows.get(i);
+        String at = row.shown().path();
+        if (at.equals(path) || at.equals(path + ".x") || at.equals(path + ".y")) {
+          rows.set(i, withPreset(row, preset(field, at.substring(path.length()))));
         }
-        if (current != null) {
-          add(valueType.asSubclass(Record.class), (Record) current, path + ".", rows);
-        }
-      } else if (valueType == double.class || valueType == int.class) {
-        rows.add(number(path, label(key), help(key), current, unit(type, field.path())));
-      } else if (valueType == boolean.class) {
-        rows.add(flag(path, label(key), help(key), (boolean) current));
-      } else if (valueType == String.class && (!field.choices().isEmpty() || field.optional())) {
-        rows.add(choice(path, key, field, (String) current));
-      } else if (valueType == String.class) {
-        rows.add(row(path, label(key), help(key), EditorSession.Kind.TEXT, (String) current, ""));
-      } else if (valueType == List.class && field.elementType() == String.class) {
-        rows.add(choices(path, key, field, (List<?>) current));
-      } else {
-        // A list of corners, edited on the level rather than in the panel.
-        int count = current instanceof List<?> list ? list.size() : 0;
-        rows.add(
-            row(
-                path,
-                label(key),
-                help(key),
-                EditorSession.Kind.INFO,
-                texts.format("editor.corners", count),
-                ""));
       }
     }
+  }
+
+  private void fieldRows(
+      Class<? extends Record> type,
+      Record value,
+      String prefix,
+      SchemaField field,
+      List<Row> rows) {
+    String path = prefix + field.path();
+    String key = type.getSimpleName() + "." + field.path();
+    Object current = read(value, field.path());
+    Class<?> valueType = field.valueType();
+    if (valueType == Point.class) {
+      Point point = (Point) current;
+      String unit = unit(type, field.path());
+      rows.add(number(path + ".x", label(key) + " x", help(key), point.x(), unit));
+      rows.add(number(path + ".y", label(key) + " y", help(key), point.y(), unit));
+    } else if (valueType.isRecord()) {
+      if (field.optional()) {
+        rows.add(flag(path, label(key), help(key), current != null));
+      }
+      if (current != null) {
+        add(valueType.asSubclass(Record.class), (Record) current, path + ".", rows);
+      }
+    } else if (valueType == double.class || valueType == int.class) {
+      rows.add(number(path, label(key), help(key), current, unit(type, field.path())));
+    } else if (valueType == boolean.class) {
+      rows.add(flag(path, label(key), help(key), (boolean) current));
+    } else if (valueType == String.class && (!field.choices().isEmpty() || field.optional())) {
+      rows.add(choice(path, key, field, (String) current));
+    } else if (valueType == String.class) {
+      rows.add(row(path, label(key), help(key), EditorSession.Kind.TEXT, (String) current, ""));
+    } else if (valueType == List.class && field.elementType() == String.class) {
+      rows.add(choices(path, key, field, (List<?>) current));
+    } else {
+      // A list of corners, edited on the level rather than in the panel.
+      int count = current instanceof List<?> list ? list.size() : 0;
+      rows.add(
+          row(
+              path,
+              label(key),
+              help(key),
+              EditorSession.Kind.INFO,
+              texts.format("editor.corners", count),
+              ""));
+    }
+  }
+
+  /**
+   * A field's default in words, for the row of a point's part when {@code part} is ".x" or ".y".
+   */
+  private String preset(SchemaField field, String part) {
+    Object value = field.defaultValue();
+    String text;
+    if (value instanceof Point point) {
+      text = format(part.equals(".y") ? point.y() : point.x());
+    } else if (value instanceof Double || value instanceof Integer) {
+      text = format(value);
+    } else if (value instanceof Boolean flag) {
+      text = texts.get(flag ? "editor.yes" : "editor.no");
+    } else if (value instanceof Record) {
+      text = texts.get("editor.yes");
+    } else if (value == null) {
+      text = texts.get(field.valueType().isRecord() ? "editor.no" : "editor.none");
+    } else if (value instanceof List<?> list && field.elementType() == String.class) {
+      List<String> words = new ArrayList<>();
+      for (Object choice : list) {
+        words.add(
+            texts.get(EditorTexts.CHOICES.get(field.type() + "." + field.path() + "=" + choice)));
+      }
+      text = String.join(", ", words);
+    } else if (value instanceof List<?> list) {
+      text = texts.format("editor.corners", list.size());
+    } else if (!field.choices().isEmpty()) {
+      text = texts.get(EditorTexts.CHOICES.get(field.type() + "." + field.path() + "=" + value));
+    } else {
+      text = value.toString();
+    }
+    return texts.format("editor.preset", text);
+  }
+
+  private static Row withPreset(Row row, String preset) {
+    EditorSession.PropertyRow shown = row.shown();
+    return new Row(
+        new EditorSession.PropertyRow(
+            shown.path(),
+            shown.label(),
+            shown.help(),
+            shown.kind(),
+            shown.value(),
+            shown.unit(),
+            preset,
+            shown.choices(),
+            shown.chosen()),
+        row.values());
   }
 
   private Row choice(String path, String key, SchemaField field, String current) {
@@ -126,7 +194,7 @@ final class PropertyRows {
     }
     return new Row(
         new EditorSession.PropertyRow(
-            path, label(key), help(key), EditorSession.Kind.CHOICE, value, "", words, chosen),
+            path, label(key), help(key), EditorSession.Kind.CHOICE, value, "", "", words, chosen),
         values);
   }
 
@@ -152,6 +220,7 @@ final class PropertyRows {
             EditorSession.Kind.CHOICES,
             String.join(", ", shown),
             "",
+            "",
             words,
             chosen),
         values);
@@ -170,6 +239,7 @@ final class PropertyRows {
             EditorSession.Kind.FLAG,
             texts.get(on ? "editor.yes" : "editor.no"),
             "",
+            "",
             List.of(texts.get("editor.no"), texts.get("editor.yes")),
             List.of(!on, on)),
         List.of(false, true));
@@ -178,12 +248,13 @@ final class PropertyRows {
   private static Row row(
       String path, String label, String help, EditorSession.Kind kind, String value, String unit) {
     return new Row(
-        new EditorSession.PropertyRow(path, label, help, kind, value, unit, List.of(), List.of()),
+        new EditorSession.PropertyRow(
+            path, label, help, kind, value, unit, "", List.of(), List.of()),
         List.of());
   }
 
   private String unit(Class<? extends Record> type, String path) {
-    return EditorTexts.unit(schema.field(type, path).unit());
+    return EditorTexts.unit(schema.field(type, path).unit(), texts);
   }
 
   private String label(String key) {

@@ -48,7 +48,7 @@ public final class GameMatch {
   final GameView picture;
   private final InputMapper input;
 
-  /** Records every step of the duel (FX_R18.09). */
+  /** Records every step of the duel (FX_R18.09); null for a test play from the editor. */
   private final Recorder recorder;
 
   private double overFor;
@@ -166,6 +166,59 @@ public final class GameMatch {
       names.add(profile == null ? null : profile.name());
     }
     return names;
+  }
+
+  /**
+   * A test play from the editor (FX_R11.01): player 1 alone on the level being edited, in its race
+   * when it has gates for one and otherwise its duel, under the standard rules of that mode. It is
+   * not recorded and keeps no best time.
+   *
+   * @param data the game's files
+   * @param edited the level as edited, its first start point where the play starts
+   * @param input the keys
+   * @param settings the settings in force
+   * @param texts the interface's words
+   * @throws IllegalArgumentException naming what the simulation finds wrong, when it cannot start
+   */
+  GameMatch(GameData data, LevelDef edited, InputMapper input, SettingsDef settings, Texts texts) {
+    this.input = input;
+    level = edited;
+    levelPath = "";
+    mode =
+        edited.modes().contains(MatchSetup.RACE) && !edited.gates().isEmpty()
+            ? MatchSetup.RACE
+            : MatchSetup.DUEL;
+    RuleSet standard = data.rules.get(0);
+    for (RuleSet set : data.rules) {
+      if (set.standardFor().contains(mode) && !standard.standardFor().contains(mode)) {
+        standard = set;
+      }
+    }
+    rules = standard;
+    players = List.of(0);
+    bots.add(false);
+    List<Pilot> pilots = List.of(new Pilot(data.fighter, 0, rules.lives()));
+    match =
+        new Match(
+            Simulations.create(
+                new MatchSetup(level, data.tuning, rules, data.weapons(), pilots, 0L, mode)),
+            List.of(input.source(0, 0)));
+    recorder = null;
+    match.setSpeed(rules.gameSpeed());
+    stats = new MatchStats(match.view());
+    match.addEventListener(stats);
+    match.addInputListener(stats);
+    picture =
+        new GameView(
+            level,
+            data.tuning,
+            data.fighter,
+            List.of(data.cannon),
+            rules,
+            settings,
+            players,
+            bots,
+            texts);
   }
 
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */

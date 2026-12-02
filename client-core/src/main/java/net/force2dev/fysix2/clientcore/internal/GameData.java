@@ -169,6 +169,14 @@ public final class GameData {
     levelPaths.add(path);
   }
 
+  /** Lets go of the player's own levels, so that they can be read again. */
+  void dropOwnLevels() {
+    while (levels.size() > shipped) {
+      levels.remove(levels.size() - 1);
+      levelPaths.remove(levelPaths.size() - 1);
+    }
+  }
+
   /** Tells whether a level is one of the player's own. */
   boolean own(int level) {
     return level >= shipped;

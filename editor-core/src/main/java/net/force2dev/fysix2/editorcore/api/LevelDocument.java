@@ -138,6 +138,15 @@ public final class LevelDocument {
   }
 
   /**
+   * The mirror on, which the editor's window shows (FX_R11.10).
+   *
+   * @return the symmetry objects are placed with
+   */
+  public Symmetry symmetry() {
+    return editor.symmetry();
+  }
+
+  /**
    * The objects linked to an object as its mirror images.
    *
    * @param id the object

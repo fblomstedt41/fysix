@@ -73,8 +73,8 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code lab-blast.png}, {@code lab-blast-flat.png}: a third of a second after an explosion,
  *       with its front and, the same moment, without
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
- *   <li>{@code editor.png}: the level editor's window with its property panel, after the level was
- *       given a name and a second mode (no reference image yet: the image review judges it)
+ *   <li>{@code editor.png}: the level editor's window on Tvillingarna, with the gravity field shown
+ *       and the moon chosen (no reference image yet: the image review judges it)
  * </ul>
  */
 public final class RenderProbe extends ApplicationAdapter {
@@ -397,8 +397,11 @@ public final class RenderProbe extends ApplicationAdapter {
     select(game, "Editor");
     press(game, "Enter");
     EditorSession editor = game.editor();
-    editor.enter("name", "Provbanan");
-    editor.choose("modes", 1);
+    editor.open(editor.levels().indexOf("levels/tvillingarna.json"));
+    editor.command(EditorSession.Command.FIELD);
+    editor.search("lillm");
+    editor.goTo(0);
+    editor.search("");
     EditorSkin.load();
     int width = 1280;
     int height = 720;
@@ -413,7 +416,13 @@ public final class RenderProbe extends ApplicationAdapter {
       // frame buffer has pixels, so they are taken as pixels while it is drawn.
       HdpiUtils.setMode(HdpiMode.Pixels);
       screen.resize(width, height);
+      // The first frame lays the window out; then the whole level is shown, with the mouse on it.
       screen.render(0f);
+      editor.command(EditorSession.Command.FIT);
+      editor.pointerMoved(300, 300);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+      screen.render(0f);
+      Gdx.gl.glViewport(0, 0, width, height);
       Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
       target.end();
       ByteBuffer bytes = pixels.getPixels();

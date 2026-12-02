@@ -74,7 +74,9 @@ public final class PropertyPanel extends VisTable {
     fields.clear();
     for (EditorSession.PropertyRow row : now) {
       VisLabel label = new VisLabel(EditorSkin.printable(row.label()));
-      new Tooltip.Builder(EditorSkin.printable(row.help())).target(label).build();
+      new Tooltip.Builder(EditorSkin.printable(row.help() + "\n" + row.preset()))
+          .target(label)
+          .build();
       rows.add(label).left().padRight(8);
       List<Actor> widgets = widgets(row);
       VisTable cell = new VisTable();

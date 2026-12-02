@@ -13,6 +13,7 @@ import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
@@ -62,7 +63,7 @@ public final class GameFlow {
   private final SettingsStore store;
   private SettingsDef settings;
   private InputMapper input;
-  private final DuelSetup setup;
+  private DuelSetup setup;
   private final MenuList list = new MenuList();
   private final AudioDirector audio;
   private final BestTimes bestTimes;
@@ -79,8 +80,11 @@ public final class GameFlow {
   private boolean quit;
   private boolean labRequest;
 
-  /** The editor, while the player is in it. */
+  /** The editor, while the player is in it and while a level is test played from it. */
   private EditorModel editor;
+
+  /** Whether the match on the screen is a test play from the editor (FX_R11.01). */
+  private boolean testPlay;
 
   /**
    * Seconds left before the results take a key. A player still firing when the match ends must not
@@ -138,18 +142,7 @@ public final class GameFlow {
     if (data != null) {
       loadOwnLevels(data, environment);
     }
-    this.setup =
-        data == null
-            ? null
-            : new DuelSetup(
-                data.levelNames("duel"),
-                data.levelNames("race"),
-                data.ruleNames(),
-                data.ruleLives());
-    if (setup != null) {
-      setup.carry(data.fighter);
-      setup.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"));
-    }
+    this.setup = data == null ? null : makeSetup(data);
     this.state = data == null ? State.FAILED : State.MAIN;
     this.bestTimes = data == null ? null : new BestTimes(environment.home(), environment.logger());
     this.profiles =
@@ -163,6 +156,16 @@ public final class GameFlow {
                 new ClientTuning(data.tuning),
                 settings,
                 environment.logger());
+  }
+
+  /** The setup of a match, offering the game's levels and then the player's own. */
+  private static DuelSetup makeSetup(GameData data) {
+    DuelSetup made =
+        new DuelSetup(
+            data.levelNames("duel"), data.levelNames("race"), data.ruleNames(), data.ruleLives());
+    made.carry(data.fighter);
+    made.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"));
+    return made;
   }
 
   /** Every language has the game's own few words, when the text files cannot be read. */
@@ -256,7 +259,13 @@ public final class GameFlow {
     if (state == State.EDITOR) {
       // The editor takes its keys and the mouse from the window; the menus' keys wait.
       input.clearPresses();
-      if (editor.takeLeave()) {
+      Point from = editor.takeTestPlay();
+      if (from != null) {
+        startTestPlay(from);
+      } else if (editor.takeLeave()) {
+        if (editor.takeSavedOwn()) {
+          reloadOwnLevels();
+        }
         editor = null;
         go(State.MAIN);
       }
@@ -271,6 +280,19 @@ public final class GameFlow {
       return;
     }
     List<MenuRow> rows = rows();
+    if (state == State.MATCH && testPlay) {
+      if (input.takeMenuPress(MenuKey.BACK)) {
+        endTestPlay();
+        return;
+      }
+      input.clearPresses();
+      match.frame(seconds);
+      audio.update(match.view(), match.events, match.picture.listeners(match.view()), seconds);
+      if (match.finished()) {
+        endTestPlay();
+      }
+      return;
+    }
     if (state == State.MATCH) {
       if (input.takeMenuPress(MenuKey.BACK)) {
         match.match.setPaused(true);
@@ -383,7 +405,7 @@ public final class GameFlow {
           }
           case 1 -> labRequest = true;
           case 2 -> {
-            editor = new EditorModel(data, texts());
+            editor = new EditorModel(data, texts(), environment.home());
             go(State.EDITOR);
           }
           case 3 -> go(State.SETTINGS);
@@ -513,6 +535,42 @@ public final class GameFlow {
     match.match.setPaused(false);
     state = State.MATCH;
     input.clearPresses();
+  }
+
+  /** Starts a test play of the level being edited, from a world point (FX_R11.01). */
+  private void startTestPlay(Point from) {
+    try {
+      match = new GameMatch(data, editor.testLevel(from), input, settings, texts());
+    } catch (IllegalArgumentException | FormatException e) {
+      failed(e);
+      return;
+    }
+    testPlay = true;
+    go(State.MATCH);
+  }
+
+  /** Passes on to the editor why a test play could not start, for the player to read. */
+  private void failed(RuntimeException e) {
+    editor.testRefused(List.of(e.getMessage()));
+  }
+
+  /** Back from a test play to the editor, as it was. */
+  private void endTestPlay() {
+    audio.stopAll();
+    match = null;
+    testPlay = false;
+    go(State.EDITOR);
+  }
+
+  /**
+   * Reads the player's own levels again, after the editor saved one, so that the setup offers it at
+   * once.
+   */
+  private void reloadOwnLevels() {
+    data.dropOwnLevels();
+    brokenOwnLevels.clear();
+    loadOwnLevels(data, environment);
+    setup = makeSetup(data);
   }
 
   private void startMatch() {
@@ -842,6 +900,15 @@ public final class GameFlow {
    */
   public EditorModel editor() {
     return state == State.EDITOR ? editor : null;
+  }
+
+  /**
+   * Whether the match on the screen is a test play from the editor.
+   *
+   * @return true while one is played
+   */
+  public boolean testPlaying() {
+    return testPlay && state == State.MATCH;
   }
 
   /** The longest line of a level's description in the setup menu, in characters. */

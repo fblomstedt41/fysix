@@ -120,15 +120,28 @@ class TextWalkTest {
     void editor(EditorSession editor) {
       words(editor.title(), "the editor's title");
       words(editor.propertiesTitle(), "the panel's heading");
+      words(editor.help(), "the editor's help");
+      for (EditorSession.Heading heading : EditorSession.Heading.values()) {
+        words(editor.heading(heading), "a heading");
+      }
       for (EditorSession.PropertyRow row : editor.properties()) {
         words(row.label(), "a field's label");
         words(row.help(), "a field's help");
+        words(row.preset(), "a field's default");
         text(row.value());
+        text(row.unit());
         row.choices().forEach(this::text);
       }
       for (EditorSession.Button button : editor.buttons()) {
         words(button.label(), "a button");
       }
+      for (EditorSession.Button button : editor.tools()) {
+        words(button.label(), "a tool");
+      }
+      editor.levels().forEach(this::text);
+      editor.objects().forEach(row -> text(row.text()));
+      editor.problems().forEach(row -> text(row.text()));
+      editor.reading().forEach(this::text);
       text(editor.status());
     }
 
@@ -309,22 +322,138 @@ class TextWalkTest {
     return seen;
   }
 
-  /** The editor: its panel and buttons, and what it says when a change cannot be made. */
+  /**
+   * The editor: every kind of object placed and chosen, a wall and a zone drawn, the readings at
+   * the cursor, and every message it gives.
+   */
   private static void walkTheEditor(Seen seen, String language) {
-    GameSessionTest.Game game = game(Map.of(), language, new MemoryHome());
+    MemoryHome home = new MemoryHome();
+    home.files.put("banor/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
+    GameSessionTest.Game game = game(Map.of(), language, home);
     game.select(seen.mark("main.editor"));
     game.press("Enter");
     EditorSession editor = game.session.editor();
+    EditorHand hand = new EditorHand(editor);
     seen.editor(editor);
-    editor.command(EditorSession.Command.UNDO);
-    seen.editor(editor);
-    editor.command(EditorSession.Command.REDO);
+    for (EditorSession.Command command :
+        List.of(
+            EditorSession.Command.UNDO,
+            EditorSession.Command.REDO,
+            EditorSession.Command.SAVE,
+            EditorSession.Command.DELETE,
+            EditorSession.Command.SNAP,
+            EditorSession.Command.SNAP,
+            EditorSession.Command.MIRROR,
+            EditorSession.Command.MIRROR,
+            EditorSession.Command.MIRROR,
+            EditorSession.Command.MIRROR,
+            EditorSession.Command.MIRROR)) {
+      editor.command(command);
+      seen.editor(editor);
+    }
+    editor.saveAsOwn("!!!");
     seen.editor(editor);
     editor.enter("width", "wide");
     seen.editor(editor);
-    editor.choose("modes", 1);
+
+    // One object of every kind, each chosen as it is placed; the planet set going in an orbit.
+    place(seen, editor, hand, EditorSession.Tool.BODY, 3000, 2000);
+    editor.choose("orbit", 1);
     seen.editor(editor);
-    editor.command(EditorSession.Command.LEAVE);
+    place(seen, editor, hand, EditorSession.Tool.FREE_BODY, 2000, 3000);
+    place(seen, editor, hand, EditorSession.Tool.SPAWN, 4000, 3000);
+    place(seen, editor, hand, EditorSession.Tool.GRAVITY_POINT, 1500, 3200);
+    editor.enter("id", "planet-1");
+    seen.editor(editor);
+    place(seen, editor, hand, EditorSession.Tool.PAD, 4500, 600);
+    place(seen, editor, hand, EditorSession.Tool.GATE, 4500, 3200);
+    place(seen, editor, hand, EditorSession.Tool.BODY, 3000, 600);
+    place(seen, editor, hand, EditorSession.Tool.BODY, 5000, 1000);
+
+    // A wall round a start point, too short at first, and a zone.
+    editor.tool(EditorSession.Tool.WALL);
+    hand.click(900, 1900);
+    hand.click(1100, 1900);
+    hand.key("Enter");
+    seen.editor(editor);
+    hand.click(1000, 2100);
+    seen.editor(editor);
+    hand.key("Enter");
+    seen.editor(editor);
+    editor.tool(EditorSession.Tool.ZONE);
+    hand.click(5200, 3500);
+    hand.click(5600, 3500);
+    hand.click(5400, 3800);
+    hand.key("Enter");
+    seen.editor(editor);
+
+    // Everything chosen at once; then the readings beside the planet, at its surface and far out.
+    editor.tool(EditorSession.Tool.SELECT);
+    hand.drag(100, 100, 5900, 3900);
+    seen.editor(editor);
+    hand.key("Escape");
+    editor.pointerMoved(hand.x(3000), hand.y(2600));
+    seen.editor(editor);
+    // Beside a planet alone, 600 e out, the escape speed is 86 e/s: a pass at 70 stays in orbit.
+    editor.pointerMoved(hand.x(5000), hand.y(1600));
+    editor.passSpeed("70");
+    seen.editor(editor);
+    editor.pointerMoved(hand.x(3000), hand.y(2600));
+    editor.passSpeed("5000");
+    seen.editor(editor);
+    editor.passSpeed("300");
+    editor.pointerMoved(hand.x(3000), hand.y(805));
+    seen.editor(editor);
+    editor.pointerMoved(hand.x(5950), hand.y(3950));
+    seen.editor(editor);
+    // A body whose reach ends inside it: its gravity cannot be shown.
+    editor.search("planet-2");
+    editor.goTo(0);
+    editor.enter("range", "10");
+    editor.search("");
+    editor.pointerMoved(hand.x(3000), hand.y(2600));
+    seen.editor(editor);
+    editor.command(EditorSession.Command.UNDO);
+
+    // A test play from inside a planet cannot start.
+    hand.key("Home");
+    editor.tool(EditorSession.Tool.TEST);
+    hand.click(3000, 600);
+    game.session.frame(FRAME);
+    seen.editor(editor);
+
+    // Saving: with errors, unreadable, and clean; opening: with changes, a level, a broken file.
+    editor.tool(EditorSession.Tool.SELECT);
+    hand.key("Escape");
+    editor.saveAsOwn("walk");
+    seen.editor(editor);
+    editor.choose("modes", 0);
+    editor.saveAsOwn("no modes");
+    seen.editor(editor);
+    editor.open(0);
+    seen.editor(editor);
+    editor.open(0);
+    seen.editor(editor);
+    editor.saveAsOwn("clean");
+    seen.editor(editor);
+    List<String> levels = editor.levels();
+    for (int i = 0; i < levels.size(); i++) {
+      if (levels.get(i).contains("trasig")) {
+        editor.open(i);
+      }
+    }
+    seen.editor(editor);
+  }
+
+  private static void place(
+      Seen seen,
+      EditorSession editor,
+      EditorHand hand,
+      EditorSession.Tool tool,
+      double x,
+      double y) {
+    editor.tool(tool);
+    hand.click(x, y);
     seen.editor(editor);
   }
 
@@ -453,12 +582,7 @@ class TextWalkTest {
               "results.draw",
               "results.noFinish",
               // A person's time that beats the saved one: BestTimesTest.
-              "records.new",
-              // The editor's objects, which the panel shows once they can be chosen on the level:
-              // a wall's corners, an orbit around no body, and a name already taken.
-              "editor.corners",
-              "editor.none",
-              "editor.refused"));
+              "records.new"));
 
   @Test
   @Krav("FX_R16.09")

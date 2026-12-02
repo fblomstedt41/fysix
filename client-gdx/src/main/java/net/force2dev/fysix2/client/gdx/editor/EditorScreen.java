@@ -1,39 +1,80 @@
 package net.force2dev.fysix2.client.gdx.editor;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.kotcrab.vis.ui.widget.VisLabel;
+import com.kotcrab.vis.ui.widget.VisList;
+import com.kotcrab.vis.ui.widget.VisScrollPane;
+import com.kotcrab.vis.ui.widget.VisSelectBox;
+import com.kotcrab.vis.ui.widget.VisSlider;
 import com.kotcrab.vis.ui.widget.VisTable;
 import com.kotcrab.vis.ui.widget.VisTextButton;
+import com.kotcrab.vis.ui.widget.VisTextField;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
+import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
+import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
+import net.force2dev.fysix2.clientcore.api.EditorSession.Heading;
+import net.force2dev.fysix2.clientcore.api.FrameContext;
 
 /**
- * The editor's window: VisUI widgets over an {@link EditorSession}. It places the title, the
- * buttons, the property panel and the status line, passes clicks, typing and keys to the editor,
- * and shows what the editor returns. It decides nothing about the level.
+ * The editor's window: VisUI widgets and the canvas over an {@link EditorSession}. It places the
+ * title, the buttons, the canvas with its overview map, and the panels; passes clicks, drags,
+ * typing and keys to the editor; and shows what the editor returns. It decides nothing about the
+ * level: an {@code if} about levels or editing belongs in the session.
  */
 public final class EditorScreen implements Disposable {
 
   /** The width of the panels on the right, in pixels. */
-  private static final float PANEL_WIDTH = 380;
+  private static final float PANEL_WIDTH = 400;
+
+  /** The size of the overview map in the canvas's lower left corner, in pixels. */
+  private static final int MAP_WIDTH = 200;
+
+  private static final int MAP_HEIGHT = 130;
 
   private final EditorSession editor;
+  private final IntPredicate held;
   private final Stage stage = new Stage(new ScreenViewport());
+  private final ShapeRenderer shapes = new ShapeRenderer();
+  private final DrawListPainter painter = new DrawListPainter();
   private final VisLabel title = new VisLabel();
   private final VisLabel status = new VisLabel();
+  private final VisLabel help = new VisLabel();
+  private final VisLabel reading = new VisLabel();
   private final PropertyPanel properties;
-  private final List<VisTextButton> buttons = new ArrayList<>();
-  private final IntPredicate held;
+  private final List<VisTextButton> commands = new ArrayList<>();
+  private final List<VisTextButton> tools = new ArrayList<>();
+  private final VisList<String> objects = new VisList<>();
+  private final VisList<String> problems = new VisList<>();
+  private final VisSelectBox<String> levels = new VisSelectBox<>();
+  private final VisSlider time = new VisSlider(0, 1, 0.1f, false);
+  private final VisTextField passSpeed = new VisTextField();
+  private final VisTextField search = new VisTextField();
+  private final VisTextField name = new VisTextField();
+
+  /** The window's layout. */
+  private final VisTable root = new VisTable();
+
+  /** Where the canvas lies on the screen: filled in by the layout. */
+  private final Actor canvas = new Actor();
+
+  /** Set while the widgets are given the editor's values, which must not be sent back. */
+  private boolean updating;
 
   /**
    * Makes the screen. VisUI must be loaded ({@link EditorSkin#load()}).
@@ -45,33 +86,114 @@ public final class EditorScreen implements Disposable {
     this.editor = editor;
     this.held = held;
     this.properties = new PropertyPanel(editor);
-    VisTable root = new VisTable();
     root.setFillParent(true);
-    root.top().left().pad(8);
+    root.top().left().pad(6);
     root.add(title).left().colspan(2).row();
-    VisTable bar = new VisTable();
-    for (EditorSession.Button button : editor.buttons()) {
-      VisTextButton widget = new VisTextButton(EditorSkin.printable(button.label()));
-      widget.addListener(
-          new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-              editor.command(button.command());
-            }
-          });
-      buttons.add(widget);
-      bar.add(widget).padRight(4);
+    VisTable commandBar = new VisTable();
+    List<EditorSession.Command> all = List.of(EditorSession.Command.values());
+    for (int i = 0; i < all.size(); i++) {
+      EditorSession.Command command = all.get(i);
+      commands.add(button(commandBar, () -> editor.command(command)));
     }
-    root.add(bar).left().colspan(2).padTop(4).row();
-    // The canvas will lie left of the panel; the panel holds the properties.
-    root.add().grow();
-    root.add(properties).width(PANEL_WIDTH).growY().top().padLeft(8).row();
-    root.add(status).left().colspan(2).padTop(4);
+    root.add(commandBar).left().colspan(2).padTop(4).row();
+    VisTable toolBar = new VisTable();
+    for (EditorSession.Tool tool : EditorSession.Tool.values()) {
+      tools.add(button(toolBar, () -> editor.tool(tool)));
+    }
+    root.add(toolBar).left().colspan(2).padTop(2).row();
+    root.add(canvas).grow();
+    root.add(side()).width(PANEL_WIDTH).growY().top().padLeft(6).row();
+    root.add(status).left().colspan(2).padTop(4).row();
+    root.add(help).left().colspan(2).growX();
+    help.setWrap(true);
     stage.addActor(root);
   }
 
+  private VisTextButton button(VisTable bar, Runnable action) {
+    VisTextButton widget = new VisTextButton("");
+    widget.addListener(changed(action));
+    bar.add(widget).padRight(3);
+    return widget;
+  }
+
+  /** The panels on the right: properties, objects, problems, readings, time, files. */
+  private VisScrollPane side() {
+    VisTable side = new VisTable();
+    side.top().left();
+    side.add(properties).growX().top().row();
+    side.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.OBJECTS))))
+        .left()
+        .padTop(8)
+        .row();
+    VisTable searching = new VisTable();
+    searching.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.SEARCH)))).padRight(4);
+    searching.add(search).growX();
+    search.setTextFieldListener((field, c) -> editor.search(field.getText()));
+    side.add(searching).growX().row();
+    objects.addListener(listChosen(objects, editor::goTo));
+    side.add(list(objects)).growX().height(110).row();
+    side.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.PROBLEMS))))
+        .left()
+        .padTop(8)
+        .row();
+    problems.addListener(listChosen(problems, editor::showProblem));
+    side.add(list(problems)).growX().height(90).row();
+    side.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.READING))))
+        .left()
+        .padTop(8)
+        .row();
+    side.add(reading).left().row();
+    VisTable speed = new VisTable();
+    speed.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.PASS_SPEED)))).padRight(4);
+    speed.add(passSpeed).width(80);
+    passSpeed.setTextFieldListener(
+        (field, c) -> {
+          if (c == '\r' || c == '\n') {
+            editor.passSpeed(field.getText());
+          }
+        });
+    side.add(speed).left().row();
+    VisTable slider = new VisTable();
+    slider.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.TIME)))).padRight(4);
+    slider.add(time).growX();
+    time.addListener(changed(() -> editor.time(time.getValue())));
+    side.add(slider).growX().padTop(4).row();
+    VisTable opening = new VisTable();
+    opening.add(levels).growX().padRight(4);
+    VisTextButton open = new VisTextButton(EditorSkin.printable(editor.heading(Heading.OPEN)));
+    open.addListener(changed(() -> editor.open(levels.getSelectedIndex())));
+    opening.add(open);
+    side.add(opening).growX().padTop(8).row();
+    VisTable saving = new VisTable();
+    saving.add(name).growX().padRight(4);
+    VisTextButton save =
+        new VisTextButton(EditorSkin.printable(editor.heading(Heading.SAVE_AS_OWN)));
+    save.addListener(changed(() -> editor.saveAsOwn(name.getText())));
+    saving.add(save);
+    side.add(saving).growX().padTop(4).row();
+    VisScrollPane scroll = new VisScrollPane(side);
+    scroll.setFadeScrollBars(false);
+    scroll.setScrollingDisabled(true, false);
+    return scroll;
+  }
+
+  private static VisScrollPane list(VisList<String> list) {
+    VisScrollPane scroll = new VisScrollPane(list);
+    scroll.setFadeScrollBars(false);
+    return scroll;
+  }
+
+  private ChangeListener listChosen(VisList<String> list, IntConsumer chosen) {
+    return changed(
+        () -> {
+          if (list.getSelectedIndex() >= 0) {
+            chosen.accept(list.getSelectedIndex());
+          }
+        });
+  }
+
   /**
-   * Where the window's input goes: first the widgets, then the editor's keys.
+   * Where the window's input goes: first the widgets, then the canvas and the editor's keys.
    *
    * @return the input processor of the editor's window
    */
@@ -81,14 +203,82 @@ public final class EditorScreen implements Disposable {
         new InputAdapter() {
           @Override
           public boolean keyDown(int keycode) {
-            boolean control =
-                held.test(Input.Keys.CONTROL_LEFT)
-                    || held.test(Input.Keys.CONTROL_RIGHT)
-                    || held.test(Input.Keys.SYM);
-            boolean shift = held.test(Input.Keys.SHIFT_LEFT) || held.test(Input.Keys.SHIFT_RIGHT);
-            return editor.key(Input.Keys.toString(keycode), control, shift);
+            if (stage.getKeyboardFocus() != null) {
+              // Typing in a field: only Escape, which lets go of the field.
+              if (keycode == Input.Keys.ESCAPE) {
+                stage.setKeyboardFocus(null);
+                return true;
+              }
+              return false;
+            }
+            return editor.key(Input.Keys.toString(keycode), control(), shift());
+          }
+
+          @Override
+          public boolean touchDown(int x, int y, int pointer, int button) {
+            stage.setKeyboardFocus(null);
+            float[] at = local(x, y);
+            if (at[0] < MAP_WIDTH && at[1] < MAP_HEIGHT && at[0] >= 0 && at[1] >= 0) {
+              editor.overviewClicked(at[0] / MAP_WIDTH, at[1] / MAP_HEIGHT);
+              return true;
+            }
+            if (!onCanvas(at)) {
+              return false;
+            }
+            editor.pointerDown(at[0], at[1], button, shift());
+            return true;
+          }
+
+          @Override
+          public boolean touchDragged(int x, int y, int pointer) {
+            float[] at = local(x, y);
+            editor.pointerDragged(at[0], at[1]);
+            return true;
+          }
+
+          @Override
+          public boolean touchUp(int x, int y, int pointer, int button) {
+            float[] at = local(x, y);
+            editor.pointerUp(at[0], at[1], button);
+            return true;
+          }
+
+          @Override
+          public boolean mouseMoved(int x, int y) {
+            float[] at = local(x, y);
+            if (onCanvas(at)) {
+              editor.pointerMoved(at[0], at[1]);
+            }
+            return false;
+          }
+
+          @Override
+          public boolean scrolled(float amountX, float amountY) {
+            editor.scrolled(amountY);
+            return true;
           }
         });
+  }
+
+  private boolean control() {
+    return held.test(Input.Keys.CONTROL_LEFT)
+        || held.test(Input.Keys.CONTROL_RIGHT)
+        || held.test(Input.Keys.SYM);
+  }
+
+  private boolean shift() {
+    return held.test(Input.Keys.SHIFT_LEFT) || held.test(Input.Keys.SHIFT_RIGHT);
+  }
+
+  /** A point of the window, y down, as pixels of the canvas, from its lower left corner. */
+  private float[] local(int x, int y) {
+    Vector2 point = stage.screenToStageCoordinates(new Vector2(x, y));
+    Vector2 corner = canvas.localToStageCoordinates(new Vector2(0, 0));
+    return new float[] {point.x - corner.x, point.y - corner.y};
+  }
+
+  private boolean onCanvas(float[] at) {
+    return at[0] >= 0 && at[1] >= 0 && at[0] < canvas.getWidth() && at[1] < canvas.getHeight();
   }
 
   /**
@@ -107,19 +297,115 @@ public final class EditorScreen implements Disposable {
    * @param seconds the time since the previous frame
    */
   public void render(float seconds) {
-    title.setText(EditorSkin.printable(editor.title()));
-    status.setText(EditorSkin.printable(editor.status()));
-    List<EditorSession.Button> now = editor.buttons();
-    for (int i = 0; i < buttons.size(); i++) {
-      buttons.get(i).setDisabled(!now.get(i).enabled());
-    }
-    properties.refresh();
+    refresh();
     stage.act(seconds);
+    root.validate();
+    int width = (int) canvas.getWidth();
+    int height = (int) canvas.getHeight();
+    if (width > 0 && height > 0) {
+      Vector2 corner = canvas.localToStageCoordinates(new Vector2(0, 0));
+      paint(editor.canvas(width, height), (int) corner.x, (int) corner.y, width, height);
+      paint(
+          editor.overview(MAP_WIDTH, MAP_HEIGHT),
+          (int) corner.x,
+          (int) corner.y,
+          MAP_WIDTH,
+          MAP_HEIGHT);
+    }
+    stage.getViewport().apply();
     stage.draw();
+  }
+
+  /** Draws a list of shapes in a part of the window. */
+  private void paint(DrawList list, int x, int y, int width, int height) {
+    HdpiUtils.glViewport(x, y, width, height);
+    shapes.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
+    shapes.updateMatrices();
+    painter.show(list);
+    painter.paint(shapes, new FrameContext(width, height, List.of()));
+    Gdx.gl.glFlush();
+  }
+
+  /** Gives the widgets what the editor shows now. */
+  private void refresh() {
+    updating = true;
+    try {
+      title.setText(EditorSkin.printable(editor.title()));
+      status.setText(EditorSkin.printable(editor.status()));
+      help.setText(EditorSkin.printable(editor.help()));
+      show(commands, editor.buttons());
+      show(tools, editor.tools());
+      properties.refresh();
+      items(objects, editor.objects());
+      items(problems, editor.problems());
+      reading.setText(EditorSkin.printable(String.join("\n", editor.reading())));
+      if (!passSpeed.hasKeyboardFocus()) {
+        passSpeed.setText(editor.passSpeed());
+      }
+      time.setRange(0, (float) editor.timeSpan());
+      time.setValue((float) editor.time());
+      List<String> files = new ArrayList<>();
+      editor.levels().forEach(level -> files.add(EditorSkin.printable(level)));
+      if (!files.equals(listOf(levels))) {
+        levels.setItems(files.toArray(new String[0]));
+      }
+    } finally {
+      updating = false;
+    }
+  }
+
+  private static List<String> listOf(VisSelectBox<String> box) {
+    List<String> items = new ArrayList<>();
+    box.getItems().forEach(items::add);
+    return items;
+  }
+
+  private static void show(List<VisTextButton> widgets, List<EditorSession.Button> buttons) {
+    for (int i = 0; i < widgets.size(); i++) {
+      EditorSession.Button button = buttons.get(i);
+      String label = EditorSkin.printable(button.label());
+      String text = button.active() ? "[" + label + "]" : label;
+      if (!widgets.get(i).getText().toString().equals(text)) {
+        widgets.get(i).setText(text);
+      }
+      widgets.get(i).setDisabled(!button.enabled());
+    }
+  }
+
+  private static void items(VisList<String> list, List<EditorSession.ListRow> rows) {
+    List<String> texts = new ArrayList<>();
+    int chosen = -1;
+    for (int i = 0; i < rows.size(); i++) {
+      texts.add(EditorSkin.printable(rows.get(i).text()));
+      if (rows.get(i).selected() && chosen < 0) {
+        chosen = i;
+      }
+    }
+    List<String> now = new ArrayList<>();
+    list.getItems().forEach(now::add);
+    if (!texts.equals(now)) {
+      list.setItems(texts.toArray(new String[0]));
+    }
+    if (list.getSelectedIndex() != chosen) {
+      list.setSelectedIndex(chosen);
+    }
+  }
+
+  /** A listener that passes a change of a widget on, unless the editor's values are being shown. */
+  private ChangeListener changed(Runnable action) {
+    return new ChangeListener() {
+      @Override
+      public void changed(ChangeEvent event, Actor actor) {
+        if (!updating) {
+          action.run();
+        }
+      }
+    };
   }
 
   @Override
   public void dispose() {
     stage.dispose();
+    shapes.dispose();
   }
 }
