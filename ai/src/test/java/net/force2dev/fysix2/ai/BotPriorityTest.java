@@ -8,23 +8,29 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.ai.api.Bot;
+import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.ai.internal.DuelBot;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.ShotState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -75,6 +81,96 @@ class BotPriorityTest {
           List.of(),
           events.stream().filter(e -> e instanceof SimEvent.Destroyed d && d.slot() == 0).toList(),
           difficulty + ": the bot was never destroyed");
+    }
+  }
+
+  /**
+   * A shot of slot 1 coming straight down on the ship in slot 0, a fifth of a second away: well
+   * within the time a bot dodges in, so that a bot whose shield is down would get out of its way,
+   * sideways.
+   */
+  private static ShotState shotFromAbove(WorldView view) {
+    ShipState me = view.ship(0);
+    return new ShotState(
+        me.x(), me.y() + 140, me.velocityX(), me.velocityY() - 700, 2, 1, "cannon", 0);
+  }
+
+  /** What a bot that thinks for the first time chooses, at a difficulty level, in a world. */
+  private static DuelBot.Doing fresh(String difficulty, WorldView view, PlayerInput[] input) {
+    DuelBot bot = (DuelBot) Bots.duel(BOTS, difficulty, FIGHTER, CANNON, 0);
+    input[0] = bot.decide(view, 0);
+    return bot.doing();
+  }
+
+  private static final BotsDef BOTS = BotWorlds.bots();
+  private static final ShipDef FIGHTER = BotWorlds.fighter();
+  private static final WeaponDef CANNON = BotWorlds.cannon();
+
+  @Test
+  @Krav("FX_R12.02")
+  void keepingOutOfACrashWinsOverDodgingFire() {
+    // The bot falls toward the planet below it with its engine off. At each step a bot thinking
+    // afresh is shown the world as it is, and the same world with its shield gone and a shot
+    // coming down on it: while its path is safe it dodges the shot, sideways; once its path ends
+    // on the planet it keeps out of the crash instead, upward and away from the enemy landed
+    // there, though the shot is still coming.
+    LevelDef level =
+        BotWorlds.level(
+            List.of(new SpawnDef(10_000, 10_906, -90), new SpawnDef(10_000, 10_507, 90)),
+            List.of(),
+            List.of(new BodyDef("planet", 10_000, 10_000, 500, 150, 2, 6000, null, 0)),
+            new Point(0, 0));
+    for (String difficulty : BotWorlds.LEVELS) {
+      Simulation sim = Simulations.create(BotWorlds.match(level, 3, 3));
+      int dodged = 0;
+      int keptOut = 0;
+      PlayerInput[] input = new PlayerInput[1];
+      for (int t = 0; t < 120 * 10 && !sim.view().status(0).destroyed(); t++) {
+        WorldView view = sim.view();
+        DuelBot.Doing plain = fresh(difficulty, view, input);
+        WorldView underFire = new AlteredView(view, List.of(shotFromAbove(view)), 0, Double.NaN, 0);
+        DuelBot.Doing both = fresh(difficulty, underFire, input);
+        double aim = input[0].aimAngle();
+        if (plain == DuelBot.Doing.AVOID_CRASH) {
+          assertEquals(DuelBot.Doing.AVOID_CRASH, both, difficulty + " at step " + t);
+          assertTrue(StrictMath.sin(aim) > 0.5, difficulty + ": up, away from the planet " + aim);
+          keptOut++;
+        } else {
+          assertEquals(DuelBot.Doing.AVOID_SHOT, both, difficulty + " at step " + t);
+          assertTrue(StrictMath.abs(StrictMath.cos(aim)) > 0.9, difficulty + ": sideways " + aim);
+          dodged++;
+        }
+        sim.step(
+            new TickInput(sim.tick(), List.of(PlayerInput.NONE, PlayerInput.NONE), List.of()),
+            e -> {});
+      }
+      assertTrue(dodged > 0, difficulty + ": the shot alone made it dodge");
+      assertTrue(keptOut > 0, difficulty + ": the crash and the shot together");
+    }
+  }
+
+  @Test
+  @Krav("FX_R12.02")
+  void dodgingFireWinsOverGoingToAPadForRepair() {
+    // In the cave with a repair pad, the bot's hull is set low, so that it goes to the pad; shown
+    // the same world with its shield gone and a shot coming down on it, it dodges the shot first.
+    for (String difficulty : BotWorlds.LEVELS) {
+      Simulation sim = padWorld(List.of(PadDef.REPAIR));
+      double low = BotWorlds.fighter().hull() / 10;
+      PlayerInput[] input = new PlayerInput[1];
+      int compared = 0;
+      for (int t = 0; t < 60; t++) {
+        WorldView view = sim.view();
+        WorldView inNeed = new AlteredView(view, List.of(), 0, low, Double.NaN);
+        assertEquals(DuelBot.Doing.SERVICE, fresh(difficulty, inNeed, input), difficulty);
+        WorldView underFire = new AlteredView(view, List.of(shotFromAbove(view)), 0, low, 0);
+        assertEquals(DuelBot.Doing.AVOID_SHOT, fresh(difficulty, underFire, input), difficulty);
+        compared++;
+        sim.step(
+            new TickInput(sim.tick(), List.of(PlayerInput.NONE, PlayerInput.NONE), List.of()),
+            e -> {});
+      }
+      assertEquals(60, compared);
     }
   }
 
