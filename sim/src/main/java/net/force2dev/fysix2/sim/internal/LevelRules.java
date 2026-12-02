@@ -90,11 +90,6 @@ public final class LevelRules {
     }
     // The objects of W6 come into the game one by one; until each does what it says, a level that
     // holds one cannot be played (FX_R07.04).
-    for (BodyDef body : level.bodies()) {
-      if (body.star() != null) {
-        problems.add("bodies[" + body.id() + "].star: not yet part of the game");
-      }
-    }
     for (String list : new String[] {"turrets", "pickups", "containers", "mines"}) {
       boolean any =
           switch (list) {

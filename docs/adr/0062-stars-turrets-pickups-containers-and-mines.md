@@ -17,6 +17,13 @@ Wave W6 brings the last objects of chapter 7 that the bots and the mode Waves ne
 - **In the editor** the four lists are kinds of object (`ObjectKind.TURRET`, `PICKUP`, `CONTAINER`, `MINE`), placed from the examples in `data/editor/defaults.json`, which also holds a star: a body is made a star with the template's first star (`EditorDefaults.star`). Moving and turning move a turret's direction; scaling scales a container's radius, a mine's trigger and a star's reach. `Unit` gets `DEGREES_PER_SECOND` and `IMPULSE`.
 - **Until each object does what it says in the game,** the simulation refuses a level that holds one, with "not yet part of the game" (`LevelRules`), as W5 did with its objects (`0054`).
 
+## The star in the game
+
+- **The surface:** a ship whose move touches a star is destroyed, with the new cause `DamageCause.STAR` in `sim.api`, and nothing lands on a star. A ship protected after coming back is not destroyed, but does not land either: it bounces off.
+- **The heat:** each step a ship loses `heat × (1 − (d − radius) / (reach − radius))` per second, at its distance `d` from the centre: the whole heat at and inside the surface, nothing from the reach on. It is taken as other damage is, from the shield first, with the cause `STAR`. It hurts ships only; loose objects bounce off a star as off a planet.
+- **The view:** `BodyState` gets `heat` and `heatReach` (0 for a planet) and `star()`.
+- **Drawn:** a star is filled bright, with twelve rays round its rim, so that its shape and not only its colour tells it from a planet; a faint red ring shows where its heat ends.
+
 ## Consequences
 
 - No reference sum changes with the format alone: no shipped level holds a new object.

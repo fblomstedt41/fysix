@@ -3,11 +3,12 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.StarDef;
 import net.force2dev.fysix2.sim.api.SimConstants;
 
 /**
- * Planets and moons. Their positions are a pure function of the tick number: a body either stands
- * still or circles a fixed point or another body (FX_R04.12).
+ * Planets, moons and stars. Their positions are a pure function of the tick number: a body either
+ * stands still or circles a fixed point or another body (FX_R04.12).
  */
 final class Bodies {
 
@@ -110,6 +111,34 @@ final class Bodies {
     double part = radius - below;
     double sum = below + 1 < table.length ? table[below] * (1 - part) + table[below + 1] * part : 0;
     return StrictMath.sqrt(2 * sum);
+  }
+
+  /** Tells whether a body is a star, whose surface destroys a ship (FX_R07.03.02). */
+  boolean star(int body) {
+    return defs[body].star() != null;
+  }
+
+  /**
+   * The heat of the stars at a point, the stars being where they are at the current tick: what a
+   * ship there loses per second (FX_R07.03.02). Each star gives its full heat at and inside its
+   * surface, falling evenly to nothing at its reach.
+   */
+  double heatAt(double px, double py) {
+    double heat = 0;
+    for (int i = 0; i < count; i++) {
+      StarDef star = defs[i].star();
+      if (star == null) {
+        continue;
+      }
+      double dx = x[i] - px;
+      double dy = y[i] - py;
+      double distance = StrictMath.sqrt(dx * dx + dy * dy);
+      if (distance < star.reach()) {
+        double beyond = StrictMath.max(0, distance - defs[i].radius());
+        heat += star.heat() * (1 - beyond / (star.reach() - defs[i].radius()));
+      }
+    }
+    return heat;
   }
 
   /** Tells whether any body pulls at a point. */

@@ -81,6 +81,9 @@ public final class World implements Simulation {
 
   private final Zones zones;
 
+  /** Whether the level has a star, whose heat is looked for each step. */
+  private final boolean stars;
+
   private final WorldView view = new View();
   private final List<SimEvent> happened = new ArrayList<>();
   private boolean busy;
@@ -160,6 +163,11 @@ public final class World implements Simulation {
       ships.fillTanks(tuning.fuelScarceShare);
     }
     this.keep = StrictMath.exp(-level.drag() * DT);
+    boolean anyStar = false;
+    for (BodyDef body : level.bodies()) {
+      anyStar |= body.star() != null;
+    }
+    this.stars = anyStar;
     bodies.update(0);
   }
 
@@ -262,6 +270,7 @@ public final class World implements Simulation {
     }
     servePads();
     hurtInZones(now);
+    hurtByStars(now);
     jets.push();
     dragAndSoftEdge();
     looseCollisions.rememberStart();
@@ -298,6 +307,23 @@ public final class World implements Simulation {
       if (damage > 0) {
         combat.hurt(
             i, -1, SimEvent.DamageCause.ZONE, damage * DT, ships.x[i], ships.y[i], now, happened);
+      }
+    }
+  }
+
+  /** A ship near a star is hurt by its heat a little each step (FX_R07.03.02). */
+  private void hurtByStars(long now) {
+    if (!stars) {
+      return;
+    }
+    for (int i = 0; i < ships.count; i++) {
+      if (ships.destroyed[i]) {
+        continue;
+      }
+      double heat = bodies.heatAt(ships.x[i], ships.y[i]);
+      if (heat > 0) {
+        combat.hurt(
+            i, -1, SimEvent.DamageCause.STAR, heat * DT, ships.x[i], ships.y[i], now, happened);
       }
     }
   }
@@ -500,9 +526,14 @@ public final class World implements Simulation {
     if (rules.deadlyWalls && touchedDeadlyWall()) {
       combat.destroy(i, -1, SimEvent.DamageCause.WALL, now, happened);
     }
-    // Nothing lands on a deadly wall, not even a ship protected after coming back: it would sit
-    // there for good (docs/adr/0035).
-    if (!ships.destroyed[i] && !(rules.deadlyWalls && touchedDeadlyWall())) {
+    boolean touchedStar = mover.touchedBody != Mover.NONE && bodies.star(mover.touchedBody);
+    if (touchedStar) {
+      // A star's surface destroys what touches it (FX_R07.03.02).
+      combat.destroy(i, -1, SimEvent.DamageCause.STAR, now, happened);
+    }
+    // Nothing lands on a deadly wall or a star, not even a ship protected after coming back: it
+    // would sit there for good (docs/adr/0035).
+    if (!ships.destroyed[i] && !(rules.deadlyWalls && touchedDeadlyWall()) && !touchedStar) {
       landing.landIfTouchingDownSoftly(i, mover, now, happened);
     }
     if (mover.crushedBy != Mover.NONE && !ships.crushed[i]) {
@@ -689,7 +720,9 @@ public final class World implements Simulation {
           bodies.vy[index],
           def.radius(),
           def.surfaceGravity(),
-          def.range());
+          def.range(),
+          def.star() == null ? 0 : def.star().heat(),
+          def.star() == null ? 0 : def.star().reach());
     }
 
     @Override

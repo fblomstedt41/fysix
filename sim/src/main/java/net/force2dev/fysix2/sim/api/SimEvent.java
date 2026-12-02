@@ -148,7 +148,9 @@ public sealed interface SimEvent
     /** Hitting a loose object, or being hit by one (FX_R05.13). */
     OBJECT,
     /** Being inside a zone that hurts (FX_R07.03.09). */
-    ZONE
+    ZONE,
+    /** A star's heat, or touching its surface (FX_R07.03.02). */
+    STAR
   }
 
   /**

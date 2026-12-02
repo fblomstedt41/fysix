@@ -279,7 +279,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.10 | Bör | pågår | – | – |
 | FX_R06.04.06 | Ska | pågår | `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed` | – |
 | FX_R06.10 | Ska | pågår | – | – |
-| FX_R07.03.02 | Ska | pågår | `TransformTest.aStarsHeatReachesAsFarAgainWhenItsBodyIsScaledTwiceAndItsHeatStays`, `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed` | – |
+| FX_R07.03.02 | Ska | pågår | `TransformTest.aStarsHeatReachesAsFarAgainWhenItsBodyIsScaledTwiceAndItsHeatStays`, `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `StarTest.aStarPullsExactlyAsAPlanetOfTheSameSizeAndStrength`, `StarTest.aShipThatTouchesAStarIsDestroyedWhereOnAPlanetItWouldLand`, `StarTest.theHeatIsFullAtTheSurfaceAndFallsEvenlyToNothingAtItsReach` | – |
 | FX_R07.03.07 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed` | – |
 | FX_R07.03.11 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed` | – |
 | FX_R07.03.14 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed` | – |

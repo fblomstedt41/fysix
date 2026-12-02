@@ -208,6 +208,10 @@ public final class SceneBuilder {
       float radius = (float) (body.radius() * camera.zoom());
       // A body is solid: it hides the stars behind it before it is tinted.
       out.add(new DrawList.Disc(x, y, radius, true, Palette.BACKGROUND, 1f));
+      if (body.star()) {
+        addStar(body, x, y, radius, camera, scale, out);
+        continue;
+      }
       out.add(new DrawList.Disc(x, y, radius, true, Palette.BODY, 0.18f));
       out.add(new DrawList.Disc(x, y, radius, false, Palette.BODY, 1f));
       // The edge of the body's pull, faint, so the field can be read.
@@ -257,6 +261,51 @@ public final class SceneBuilder {
         out.add(new DrawList.Polyline(xy, true, Palette.SMOKE, 1f));
       }
     }
+  }
+
+  /** How many rays a star has round its rim. */
+  private static final int STAR_RAYS = 12;
+
+  /** How long a star's rays are: a share of its radius, and at least these pixels. */
+  private static final double RAY_SHARE = 0.35;
+
+  private static final double SHORTEST_RAY = 4;
+
+  /**
+   * A star shines (FX_R07.03.02): it is filled bright, with rays round its rim, so that its shape
+   * and not only its colour tells it from a planet; a faint ring shows where its heat ends, and the
+   * edge of its pull is drawn as a planet's is.
+   */
+  private static void addStar(
+      BodyState body,
+      float x,
+      float y,
+      float radius,
+      CameraState camera,
+      double scale,
+      DrawList out) {
+    out.add(new DrawList.Disc(x, y, radius, true, Palette.FLAME, 0.45f));
+    out.add(new DrawList.Disc(x, y, radius, false, Palette.FLAME, 1f));
+    double ray = Math.max(SHORTEST_RAY * scale, radius * RAY_SHARE);
+    for (int k = 0; k < STAR_RAYS; k++) {
+      double angle = 2 * Math.PI * k / STAR_RAYS;
+      float cos = (float) Math.cos(angle);
+      float sin = (float) Math.sin(angle);
+      float from = radius + (float) (scale * 2);
+      float to = from + (float) ray;
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x + cos * from, y + sin * from, x + cos * to, y + sin * to},
+              false,
+              Palette.FLAME,
+              0.8f));
+    }
+    out.add(
+        new DrawList.Disc(
+            x, y, (float) (body.heatReach() * camera.zoom()), false, Palette.EMBER, 0.3f));
+    out.add(
+        new DrawList.Disc(
+            x, y, (float) (body.range() * camera.zoom()), false, Palette.BODY, 0.12f));
   }
 
   /** The predicted path: a faint line from the ship, with a mark where it runs into a body. */
