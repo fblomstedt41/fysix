@@ -219,6 +219,83 @@ class RaceTest {
   }
 
   @Test
+  @Krav("FX_R09.05")
+  void aRacerThatComesNoNearerItsNextGateForAWhileIsBroughtBackToTheLastGate() {
+    // Past gate 1 the racer flies on, away from gate 2 behind it: lost, as one swept past a gate
+    // by a wind would be. Unlimited fuel, so the dry rule plays no part.
+    Simulation sim =
+        Simulations.create(
+            race(
+                TestWorlds.level(100_000, 100_000)
+                    .spawn(10_000, 50_000, 0)
+                    .gate("ett", 1, 10_400, 50_000, 0, 200)
+                    .gate("bakom", 2, 9_000, 52_000, 90, 200)
+                    .modes("race")
+                    .build()));
+    List<SimEvent> out = new ArrayList<>();
+    for (int t = 0; t < 120 * 2; t++) {
+      out.addAll(TestWorlds.runAll(sim, 1, GAS));
+    }
+    assertEquals(List.of(1), gates(out).stream().map(SimEvent.GatePassed::gate).toList());
+    double lost = TestWorlds.tuning().value("race.lostTime");
+    long from = sim.tick();
+    SimEvent.Respawned back = null;
+    for (int t = 0; t < 120 * 30 && back == null; t++) {
+      for (SimEvent e : TestWorlds.runAll(sim, 1, GAS)) {
+        if (e instanceof SimEvent.Respawned r) {
+          back = r;
+        }
+      }
+    }
+    assertTrue(back != null, "a racer flying away is not left lost");
+    assertTrue(
+        (back.tick() - from) / 120.0 <= lost + 1 && (back.tick() - from) / 120.0 >= lost - 1,
+        "after about race.lostTime: " + (back.tick() - from) / 120.0);
+    assertEquals(-1, back.spawn(), "at its last gate");
+    assertEquals(10_400, back.x(), 50, "gate 1");
+    assertEquals(
+        5, sim.view().race(0).seconds() - sim.tick() / 120.0, 1e-9, "with the race's penalty");
+  }
+
+  @Test
+  @Krav({"FX_R09.05", "FX_R07.05"})
+  void whereTheEdgeWrapsFallingThroughItTowardTheGateCountsAsComingNearer() {
+    // Gate 1 is near the top; the racer falls slowly through the bottom edge to reach it from
+    // above: straight up it grows farther for some 14 s, across the edge it comes nearer.
+    Simulation sim =
+        Simulations.create(
+            race(
+                TestWorlds.level(4_000, 4_000)
+                    .spawn(2_000, 1_000, 270)
+                    .uniformGravity(0, -10)
+                    .edge(LevelDef.EDGE_WRAP)
+                    .gate("uppe", 1, 2_000, 3_700, 270, 400)
+                    .modes("race")
+                    .build()));
+    List<SimEvent> out = run(sim, 120 * 20, List.of(PlayerInput.NONE));
+    assertTrue(out.stream().noneMatch(SimEvent.Respawned.class::isInstance), "not taken back");
+    assertEquals(List.of(1), gates(out).stream().map(SimEvent.GatePassed::gate).toList());
+  }
+
+  @Test
+  @Krav("FX_R09.05")
+  void aRacerSlowlyNearingAFarGateIsNotTakenBack() {
+    // Two minutes at a gentle gas toward a gate 30,000 e off: always nearer, never brought back.
+    Simulation sim =
+        Simulations.create(
+            race(
+                TestWorlds.level(100_000, 100_000)
+                    .spawn(10_000, 50_000, 0)
+                    .gate("fjärran", 1, 40_000, 50_000, 0, 400)
+                    .modes("race")
+                    .build()));
+    PlayerInput gentle = new PlayerInput(0f, 0.05f, 0, Float.NaN);
+    List<SimEvent> out = run(sim, 120 * 120, List.of(gentle));
+    assertTrue(out.stream().noneMatch(SimEvent.Respawned.class::isInstance), "never taken back");
+    assertEquals(0, sim.view().race(0).seconds() - sim.tick() / 120.0, 1e-9, "and no penalty");
+  }
+
+  @Test
   @Krav({"FX_R09.05", "FX_R03.09"})
   void aRacerWhoseTankRunsDryComesBackAtItsLastGateWithThePenaltyAndAFullTank() {
     // Scarce fuel: 30 units, a unit a second at full gas. Gate 2 is too far to reach on it.

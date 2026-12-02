@@ -153,7 +153,18 @@ public final class World implements Simulation {
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.duel = new Duel(ships, rules);
-    this.race = new Race(level.gates(), ships, combat, rules, tuning, race, firstPast);
+    this.race =
+        new Race(
+            level.gates(),
+            ships,
+            combat,
+            rules,
+            tuning,
+            race,
+            firstPast,
+            level.width(),
+            level.height(),
+            LevelDef.EDGE_WRAP.equals(level.edge()));
     this.abilities =
         new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
     if (LevelDef.FUEL_SCARCE.equals(level.fuel())) {

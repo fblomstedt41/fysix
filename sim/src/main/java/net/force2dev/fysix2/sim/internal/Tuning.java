@@ -53,6 +53,12 @@ public final class Tuning {
   /** Seconds added to a racer's time each time it is destroyed (FX_R09.05). */
   double raceRespawnPenalty;
 
+  /**
+   * Seconds a racer may go without coming nearer its next gate before it is brought back at its
+   * last gate, with the penalty: a racer swept past a gate is never lost for good.
+   */
+  double raceLostTime;
+
   double waveFrontSpeed;
   double waveFrontWidth;
   double waveSmallRadius;
@@ -106,6 +112,7 @@ public final class Tuning {
     padFuelRate = set.value("pad.fuelRate");
     padRepairRate = set.value("pad.repairRate");
     raceRespawnPenalty = set.value("race.respawnPenalty");
+    raceLostTime = set.value("race.lostTime");
     waveFrontSpeed = set.value("wave.frontSpeed");
     waveFrontWidth = set.value("wave.frontWidth");
     waveSmallRadius = set.value("wave.smallRadius");
@@ -165,6 +172,7 @@ public final class Tuning {
           "pad.fuelRate",
           "pad.repairRate",
           "race.respawnPenalty",
+          "race.lostTime",
           "wave.frontSpeed",
           "wave.frontWidth",
           "wave.smallRadius",
@@ -264,6 +272,7 @@ public final class Tuning {
       case "pad.fuelRate" -> padFuelRate;
       case "pad.repairRate" -> padRepairRate;
       case "race.respawnPenalty" -> raceRespawnPenalty;
+      case "race.lostTime" -> raceLostTime;
       case "wave.frontSpeed" -> waveFrontSpeed;
       case "wave.frontWidth" -> waveFrontWidth;
       case "wave.smallRadius" -> waveSmallRadius;
@@ -322,6 +331,7 @@ public final class Tuning {
       case "pad.fuelRate" -> padFuelRate = value;
       case "pad.repairRate" -> padRepairRate = value;
       case "race.respawnPenalty" -> raceRespawnPenalty = value;
+      case "race.lostTime" -> raceLostTime = value;
       case "wave.frontSpeed" -> waveFrontSpeed = value;
       case "wave.frontWidth" -> waveFrontWidth = value;
       case "wave.smallRadius" -> waveSmallRadius = value;

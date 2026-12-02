@@ -45,7 +45,10 @@ final class Race {
       Rules rules,
       Tuning tuning,
       boolean on,
-      boolean firstPast) {
+      boolean firstPast,
+      double width,
+      double height,
+      boolean wraps) {
     List<GateDef> sorted = new ArrayList<>(defs);
     sorted.sort(Comparator.comparingInt(GateDef::number));
     this.gates = sorted.toArray(new GateDef[0]);
@@ -55,11 +58,19 @@ final class Race {
     this.tuning = tuning;
     this.on = on;
     this.firstPast = firstPast;
+    this.width = width;
+    this.height = height;
+    this.wraps = wraps;
     next = new int[ships.count];
     finished = new boolean[ships.count];
     finishSeconds = new double[ships.count];
     penalty = new double[ships.count];
     dryTicks = new int[ships.count];
+    closest = new double[ships.count];
+    java.util.Arrays.fill(closest, Double.MAX_VALUE);
+    closestAcross = new double[ships.count];
+    java.util.Arrays.fill(closestAcross, Double.MAX_VALUE);
+    lostTicks = new int[ships.count];
     if (on) {
       for (int i = 0; i < ships.count; i++) {
         ships.lives[i] = ENDLESS;
@@ -81,6 +92,10 @@ final class Race {
     for (SimEvent event : List.copyOf(out)) {
       if (event instanceof SimEvent.Destroyed destroyed && !finished[destroyed.slot()]) {
         penalty[destroyed.slot()] += tuning.raceRespawnPenalty;
+        // It comes back at its last gate and starts nearing the next one afresh.
+        closest[destroyed.slot()] = Double.MAX_VALUE;
+        closestAcross[destroyed.slot()] = Double.MAX_VALUE;
+        lostTicks[destroyed.slot()] = 0;
       }
     }
     for (int i = 0; i < ships.count; i++) {
@@ -110,6 +125,9 @@ final class Race {
         continue;
       }
       next[i]++;
+      closest[i] = Double.MAX_VALUE;
+      closestAcross[i] = Double.MAX_VALUE;
+      lostTicks[i] = 0;
       ships.placeAt(i, gate.x(), gate.y(), StrictMath.atan2(dirY, dirX));
       boolean last = next[i] == gates.length;
       if (last) {
@@ -140,17 +158,71 @@ final class Race {
    * @return true when it is to be brought back now
    */
   boolean stillDry(int i, boolean dry) {
-    if (!on || over || finished[i] || !dry) {
+    if (!on || over || finished[i]) {
       dryTicks[i] = 0;
+      lostTicks[i] = 0;
       return false;
     }
-    if (++dryTicks[i] >= StrictMath.max(1, StrictMath.round(tuning.respawnDelay / DT))) {
+    boolean back = false;
+    if (!dry) {
       dryTicks[i] = 0;
-      penalty[i] += tuning.raceRespawnPenalty;
-      return true;
+    } else if (++dryTicks[i] >= StrictMath.max(1, StrictMath.round(tuning.respawnDelay / DT))) {
+      back = true;
     }
-    return false;
+    // A racer that has come no nearer its next gate for race.lostTime is brought back too: swept
+    // past a gate by a wind or a current, it would otherwise never finish (banor-runda-2.md, H3).
+    // Nearer either way counts: straight, or across a wrapping edge where that is shorter, so
+    // that both the long climb and the short fall through the edge are progress.
+    double straight = distanceToNext(i, false);
+    double across = wraps ? distanceToNext(i, true) : Double.MAX_VALUE;
+    boolean nearer = false;
+    if (straight < closest[i] - 1) {
+      closest[i] = straight;
+      nearer = true;
+    }
+    if (across < closestAcross[i] - 1) {
+      closestAcross[i] = across;
+      nearer = true;
+    }
+    if (nearer) {
+      lostTicks[i] = 0;
+    } else if (++lostTicks[i] >= StrictMath.max(1, StrictMath.round(tuning.raceLostTime / DT))) {
+      back = true;
+    }
+    if (back) {
+      dryTicks[i] = 0;
+      lostTicks[i] = 0;
+      closest[i] = Double.MAX_VALUE;
+      closestAcross[i] = Double.MAX_VALUE;
+      penalty[i] += tuning.raceRespawnPenalty;
+    }
+    return back;
   }
+
+  /** How far a racer is from its next gate's middle: straight, or across a wrapping edge. */
+  private double distanceToNext(int i, boolean acrossEdge) {
+    GateDef gate = gates[next[i]];
+    double dx = gate.x() - ships.x[i];
+    double dy = gate.y() - ships.y[i];
+    if (acrossEdge) {
+      dx = StrictMath.IEEEremainder(dx, width);
+      dy = StrictMath.IEEEremainder(dy, height);
+    }
+    return StrictMath.sqrt(dx * dx + dy * dy);
+  }
+
+  /** Each racer's closest distance to its next gate since it last passed one or came back. */
+  private final double[] closest;
+
+  /** The same, measured across a wrapping edge. */
+  private final double[] closestAcross;
+
+  /** How many steps each racer has gone without coming nearer its next gate. */
+  private final int[] lostTicks;
+
+  private final double width;
+  private final double height;
+  private final boolean wraps;
 
   /** The steps done when the race ended; -1 while it runs. */
   private long endTicks = -1;
@@ -200,6 +272,9 @@ final class Race {
       h = StateHash.mix(h, Double.doubleToLongBits(finishSeconds[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(penalty[i]));
       h = StateHash.mix(h, dryTicks[i]);
+      h = StateHash.mix(h, Double.doubleToLongBits(closest[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(closestAcross[i]));
+      h = StateHash.mix(h, lostTicks[i]);
     }
     return h;
   }

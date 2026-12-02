@@ -70,6 +70,7 @@ public final class TestWorlds {
     values.put("pad.fuelRate", 25.0);
     values.put("pad.repairRate", 20.0);
     values.put("race.respawnPenalty", 5.0);
+    values.put("race.lostTime", 12.0);
     values.put("wave.frontSpeed", 800.0);
     values.put("wave.frontWidth", 60.0);
     values.put("wave.smallRadius", 300.0);

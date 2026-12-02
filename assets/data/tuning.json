@@ -35,6 +35,7 @@
     "pad.fuelRate" : 25,
     "pad.repairRate" : 20,
     "race.respawnPenalty" : 5,
+    "race.lostTime" : 12,
     "wave.frontSpeed" : 800,
     "wave.frontWidth" : 60,
     "wave.smallRadius" : 300,

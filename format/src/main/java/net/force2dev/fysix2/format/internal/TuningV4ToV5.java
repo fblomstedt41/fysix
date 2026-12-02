@@ -17,10 +17,11 @@ public final class TuningV4ToV5 implements Migration {
     "edge.softPush",
     "pad.fuelRate",
     "pad.repairRate",
-    "race.respawnPenalty"
+    "race.respawnPenalty",
+    "race.lostTime"
   };
 
-  private static final double[] VALUES = {1, 0.3, 2, 25, 20, 5};
+  private static final double[] VALUES = {1, 0.3, 2, 25, 20, 5, 12};
 
   /** Creates the migration. */
   public TuningV4ToV5() {}

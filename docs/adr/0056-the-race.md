@@ -52,3 +52,10 @@ FX_R09.01.02 asks for the race (1–4 players): through numbered gates on time, 
 
 - **A racer whose tank has been empty** for as long as a destroyed ship waits to come back (`respawn.delay`) is brought back at its last gate, or at its start, with the race's penalty and the tank it started with. It is not destroyed. Before, a racer that ran dry where it could not glide on could never finish, and no rule set has a time limit (`docs/waves/W5/banor.md`, H2).
 - This happens only where fuel is burnt: the rule set uses fuel and the level's fuel is not unlimited.
+
+## Addendum, 2026-12-02: a lost racer comes back
+
+- **A racer that has come no nearer its next gate for `race.lostTime` (12 s)** is brought back at its last gate, or its start, with the race's penalty, as a dry racer is. A racer swept past a gate by a wind or a current would otherwise never finish: on Solvinden the wind carries it to the field's far end, with unlimited fuel and a soft edge (`docs/waves/W5/banor-runda-2.md`, H3, and B7 in Kanalen).
+- **"Nearer" counts both ways:** straight, and, where the edge wraps, across it. So both the long climb and the short fall through Brunnen's edge are progress. Passing a gate, being destroyed and being brought back each start the measure afresh. A racer may be as slow as it likes, as long as it comes nearer.
+- **Tuning format 5 gains `race.lostTime`.** Both reference sums and the flight lab's version-1 sample are recorded again.
+- **Kanalen's gate 7** moved into the mouth of the rapids and spans them bank to bank, like gates 8 and 9.
