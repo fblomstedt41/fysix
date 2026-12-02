@@ -74,6 +74,8 @@ class NumbersTest {
     // (architecture review W5, round 3, D6); in a whole-number field it is no whole number.
     tried += refusals(levels, "5e-324", true, failures);
     tried += refusals(levels, "1e-307", true, failures);
+    // And just under the bound, so that a weaker bound is caught too.
+    tried += refusals(levels, "9e-7", true, failures);
     assertTrue(failures.isEmpty(), String.join("\n", failures));
     assertTrue(tried > 100, tried + " fields tried");
   }

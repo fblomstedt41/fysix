@@ -99,7 +99,7 @@ The second architecture review found two gaps the first fix left:
 - the reviewer's slow case is checked within 2 s and still finds a floor along the seam;
 - two walls that overlap the seam in part are each found.
 
-## Addendum, 2026-12-02 (last): the edge holds back a wrap into a wall (W5 gate, flight lab round 2, D1 and D4)
+## Addendum, 2026-12-02 (fourth): the edge holds back a wrap into a wall (W5 gate, flight lab round 2, D1 and D4)
 
 The flight lab's second round fooled the seam check with a ceiling 6.5–12 e below a wrapping edge. Looking one radius in from the edge, the check saw that place closed on both sides. A ship or stone in the thin band above the ceiling still crossed the edge and came in deep inside the floor, where it stayed.
 
@@ -121,3 +121,19 @@ The third architecture round found the same kind of gap at the small end, a way 
 - an object of radius 1 is judged along the whole seam, also where it passes in and out of walls.
 
 Planted faults against each new guard are caught: the bound of whole numbers, the small bound, a fraction cut to a whole number, a grid that lists each edge across whole columns, a carry across a crossing, and a full scan.
+
+## Addendum, 2026-12-02 (sixth): the editor's tools round to zero (W5 gate, architecture round 4, D8)
+
+The small bound of the third round refused numbers the editor's own tools compute. A wall drawn straight up from (0, 0) with snapping on had a corner at x = 6.1e-14; a quarter turn left 6e-16 in a velocity and 9e-15 in a corner. The editor then listed an error, and saving was refused.
+
+- **The editor rounds what its tools compute** to zero where it lies closer to zero than the format allows. This covers the snapped corner, the move, turn, scale and mirror, and the orbit's placement. The rule is `editorcore.api.Snapping.tidy`, which reads `LevelChecks.SMALLEST_NUMBER`; that bound is now public, so the two cannot drift apart. What the builder types is not rounded, so a typed `5e-324` is still listed as an error.
+- **The stricter reading of whole numbers** of the third round applies to every kind of file, not only levels. A fraction in a whole-number field, `lives: 3.5` or `3.0` alike, is refused where it used to be cut. No shipped file held one. `0064`'s weapon row says so.
+
+**Shown by a test:** the reviewer's three cases come out as exact zeros, and the level is saved. A planted fault that turns the rounding off is caught. A format test also refuses `9e-7`, so a weakened small bound is caught as well.
+
+**Left as notes** (`arkitektur-runda-4.md`):
+
+- N20: the seam carry can be wrong at a rounding step when an edge runs along the seam line. The simulation holds back any wrap into a wall since `2f9d492`.
+- N21: the grid's rounding margin and the query box of `edgeCrosses` are shown only by the reviewer's random probes, not by a test.
+- N23: a very large own level, 5 MB, can still exhaust memory or stall the check.
+- N24: the gate's room, `3 * radius + 1`, restates the push distance of `Respawns` without being tied to it.

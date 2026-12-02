@@ -6,7 +6,7 @@
 
 The gate's architecture review (`docs/waves/W5/arkitektur.md`) asked for a decision on what this gate freezes, as `0055` did for W4. It made two conditions:
 
-- **D1:** level format 5 must refuse what the simulation cannot hold, before it is frozen. Tightening a frozen format later would need format 6. This is done in `0052`'s two addenda of 2026-12-02. The second answers the review's second round (D3): every number is bounded to 1,000,000 either way, since a finite number whose square overflows still turned ships to NaN. The third round's addendum adds the small end (D6): a number other than zero is at least 0.000001 either way, and a whole-number field takes no fraction.
+- **D1:** level format 5 must refuse what the simulation cannot hold, before it is frozen. Tightening a frozen format later would need format 6. This is done in `0052`'s addenda of 2026-12-02. The second answers the review's second round (D3): every number is bounded to 1,000,000 either way, since a finite number whose square overflows still turned ships to NaN. The third round's addendum adds the small end (D6): a number other than zero is at least 0.000001 either way, and a whole-number field takes no fraction.
 - **D2:** the documents and the Javadoc must say what the code does. This is done in the same commit as this note.
 
 ## Decisions
@@ -19,7 +19,7 @@ The gate's architecture review (`docs/waves/W5/arkitektur.md`) asked for a decis
 | Tuning format 5 | 84 names: the 77 of `0055` and `fuel.engineRate`, `fuel.scarceShare`, `edge.softPush`, `pad.fuelRate`, `pad.repairRate`, `race.respawnPenalty` and `race.lostTime` | Version 6 |
 | Ship format 3 | `equipment` by name with its mass, and `magazines` by weapon | New equipment (W8) means version 4 |
 | Records format 1, profiles format 1 | Both live in the player's directory, which an update must not break (FX_R19.09) | Progress in missions (W7, `0061`) means profiles format 2, with a migration |
-| Weapon format 2 | As `0055` froze it. `0060` let `ammoCost` be a whole number of rounds where it had to be 0. Every file that was valid still means the same, so this widened the format rather than changed it, and the version stays 2. | Version 3 |
+| Weapon format 2 | As `0055` froze it. `0060` let `ammoCost` be a whole number of rounds where it had to be 0. Every file that was valid still means the same, so this widened the format rather than changed it, and the version stays 2. Since the gate's third round, every format reads a whole-number field strictly: a fraction there, `3.5` or `3.0` alike, is refused, where it was cut to its whole part (`0052`). No shipped file held one. | Version 3 |
 | `sim.api`, W5's additions | `MatchSetup` and its modes (`DUEL`, `RACE`, `RACE_FIRST`), `Pilot.rounds`, `ShipStatus` (equipment, rounds, mass, acceleration), `RaceStatus`, `Ability.item`, `GatePassed`, `EquipmentChanged`, `DamageCause.ZONE`, `WorldView.race` and `gates`; and `Respawned.spawn` may be −1 (`0054`) | New modes, events and queries are additions |
 | `HomeFiles` | Its four methods, as their Javadoc now says. This is the boundary every file of the player's passes. | A new method is an addition; a changed meaning is not |
 | The contract of `Simulations.check` | For any level, it returns a list of problems and does not throw (`0052`) | — |

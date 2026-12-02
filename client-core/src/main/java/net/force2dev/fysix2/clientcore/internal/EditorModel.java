@@ -736,8 +736,8 @@ public final class EditorModel {
     double phase = StrictMath.toRadians(orbit.phaseDegrees());
     return new OrbitDef(
         null,
-        listed.x() - orbit.radius() * StrictMath.cos(phase),
-        listed.y() - orbit.radius() * StrictMath.sin(phase),
+        Snapping.tidy(listed.x() - orbit.radius() * StrictMath.cos(phase)),
+        Snapping.tidy(listed.y() - orbit.radius() * StrictMath.sin(phase)),
         orbit.radius(),
         orbit.periodSeconds(),
         orbit.phaseDegrees());

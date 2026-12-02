@@ -70,7 +70,7 @@ The dry rule took a racer back 2 s after its tank ran dry, even while it was sti
 
 **A dry racer now counts as stuck only while it is landed.** One that glides or falls on an empty tank flies on, to its gate or to a pad. If it comes no nearer its next gate for `race.lostTime` (12 s), the lost-racer rule takes it back as before. So no racer can be stuck for good: one that sits landed and dry comes back after `respawn.delay`, and one that drifts comes back after `race.lostTime`. This also answers the level critic's question N10 (`banor-runda-2.md`), which had been left to the customer, in the builder's way. The customer may want it otherwise.
 
-## Addendum, 2026-12-02 (last): a gate a racer can come back to (W5 gate, flight lab round 2, D2 and D3)
+## Addendum, 2026-12-02 (third): a gate a racer can come back to (W5 gate, flight lab round 2, D2 and D3)
 
 - **Room for two.** A racer who comes back at a gate where another sits pushes it two radii aside. A wall 7–12 e from the gate's centre then took the pushed racer inside it. A gate's centre must now have three radii of room and one e more, 19 e for the Fighter, as against the six asked before. Every shipped gate has at least 400 e.
 - **An engine that can leave.** A gate's centre gets the start points' test, that the weakest laden engine beats the pull there. A gate 60 e above a sling body passed before, and its racer was brought back sixteen times without ever finishing.
