@@ -10,6 +10,8 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -17,6 +19,7 @@ import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -110,6 +113,34 @@ class LevelWorldTest {
     assertEquals(before, sim.view().ship(0).y(), 1e-9, "at the same height");
     assertTrue(sim.view().ship(0).velocityX() < 0, "still flying left");
     assertEquals(0, sim.view().walls().size(), "no walls round the field");
+  }
+
+  @Test
+  @Krav({"FX_R04.19", "FX_R07.05"})
+  void whatWouldWrapIntoAWallIsHeldBackAtTheEdgeInstead() {
+    // A floor on the bottom edge, and a ceiling 7 e below the top edge, straight above it: the
+    // seam check passes for a ship (closed on both sides), but a stone in the thin band above the
+    // ceiling, rising, would come in inside the floor (flight lab W5, round 2, D1).
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .edge(LevelDef.EDGE_WRAP)
+            .box("golv", 1000, 0, 2000, 300)
+            .box("tak", 1000, 3700, 2000, 3993)
+            .spawn(3000, 2000, 0)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    sim.step(
+        new TickInput(
+            sim.tick(),
+            List.of(PlayerInput.NONE),
+            List.of(new Command.SpawnFreeBody(1500, 3998, 0, 60, 2, 1))),
+        event -> {});
+    for (int t = 0; t < 120; t++) {
+      sim.step(new TickInput(sim.tick(), List.of(PlayerInput.NONE), List.of()), event -> {});
+      FreeBodyState stone = sim.view().freeBody(0);
+      assertTrue(stone.y() > 3990, "held on its own side of the edge, not wrapped: " + stone);
+    }
+    assertTrue(sim.view().freeBody(0).velocityY() <= 0, "turned back at the edge");
   }
 
   @Test

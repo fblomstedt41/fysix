@@ -52,6 +52,13 @@ public final class World implements Simulation {
   private final Tuning tuning;
   private final Bodies bodies;
   private final Walls walls;
+
+  /** Room for the wall edges the grid finds near a place. */
+  private final int[] nearEdges;
+
+  /** Where a wrapped object comes in, and its velocity there. */
+  private final double[] place = new double[4];
+
   private final Mover mover;
   private final Ships ships;
   private final FreeBodies free;
@@ -171,6 +178,7 @@ public final class World implements Simulation {
     this.pads = new Pads(level.pads());
     this.allWalls = Edges.walls(level, pads.walls());
     this.walls = new Walls(allWalls, level.width(), level.height());
+    this.nearEdges = new int[walls.edgeCount];
     this.mover = new Mover(walls, bodies, tuning);
     // Only a match has computer ships: the flight lab's level holds none (FX_R12.06).
     int computerSlots = pilots.isEmpty() ? 0 : Computers.slots(level, wavesMode);
@@ -565,12 +573,21 @@ public final class World implements Simulation {
   /** What leaves the field on one side comes in on the other (FX_R07.05). */
   private void wrap() {
     for (int i = 0; i < ships.count; i++) {
-      ships.x[i] = around(ships.x[i], level.width());
-      ships.y[i] = around(ships.y[i], level.height());
+      if (across(
+          ships.x[i], ships.y[i], ships.vx[i], ships.vy[i], ships.radius(i, tuning), place)) {
+        ships.x[i] = place[0];
+        ships.y[i] = place[1];
+        ships.vx[i] = place[2];
+        ships.vy[i] = place[3];
+      }
     }
     for (int f = 0; f < free.count; f++) {
-      free.x[f] = around(free.x[f], level.width());
-      free.y[f] = around(free.y[f], level.height());
+      if (across(free.x[f], free.y[f], free.vx[f], free.vy[f], free.defs[f].radius(), place)) {
+        free.x[f] = place[0];
+        free.y[f] = place[1];
+        free.vx[f] = place[2];
+        free.vy[f] = place[3];
+      }
     }
     for (int s = 0; s < shots.count; s++) {
       shots.x[s] = around(shots.x[s], level.width());
@@ -580,6 +597,42 @@ public final class World implements Simulation {
 
   private static double around(double at, double size) {
     return Edges.around(at, size);
+  }
+
+  /**
+   * Where an object that has left the field comes in on the other side. If it would come in inside
+   * or touching a wall, which it could not leave (FX_R04.19), the edge holds it back there instead:
+   * it stays at the edge on its own side and turns back across it. The level's check refuses most
+   * such places (LevelRules); this catches what that check cannot see (flight lab W5, round 2, D1).
+   *
+   * @param place receives x, y and the velocity's x and y
+   * @return whether the object had left the field
+   */
+  private boolean across(double x, double y, double vx, double vy, double radius, double[] place) {
+    double inX = around(x, level.width());
+    double inY = around(y, level.height());
+    if (inX == x && inY == y) {
+      return false;
+    }
+    if (walls.edgeWithin(inX, inY, radius, nearEdges) || walls.contains(inX, inY)) {
+      boolean leftSide = inX != x;
+      boolean leftTop = inY != y;
+      place[0] = leftSide ? held(x, level.width()) : x;
+      place[1] = leftTop ? held(y, level.height()) : y;
+      place[2] = leftSide ? -vx : vx;
+      place[3] = leftTop ? -vy : vy;
+    } else {
+      place[0] = inX;
+      place[1] = inY;
+      place[2] = vx;
+      place[3] = vy;
+    }
+    return true;
+  }
+
+  /** The last place inside the field at an edge an object has crossed. */
+  private static double held(double at, double size) {
+    return at < 0 ? 0 : StrictMath.nextDown(size);
   }
 
   private void moveShip(int i, long now) {

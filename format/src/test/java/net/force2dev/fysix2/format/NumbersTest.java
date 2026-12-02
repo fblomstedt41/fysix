@@ -55,7 +55,7 @@ class NumbersTest {
 
   @Test
   @Krav({"FX_R19.05", "FX_R07.10"})
-  void everyNumberOfEveryShippedLevelIsRefusedNamingItsFieldBeyondAMillionEitherWay()
+  void everyNumberOfEveryShippedLevelIsRefusedNamingItsFieldBeyondAMillionOrBelowAMillionth()
       throws IOException {
     // 1e155 is a number, but its square is not: a wall corner there left the ships at NaN
     // (architecture review W5, round 2, D3).
@@ -68,6 +68,14 @@ class NumbersTest {
     List<String> failures = new ArrayList<>();
     int tried = refusals(levels, "1e155", true, failures);
     tried += refusals(levels, "-1000001", true, failures);
+    // A whole number beyond the bound too, such as a pad's team of a million and one.
+    tried += refusals(levels, "1000001", true, failures);
+    // And at the small end: a period or a mass of 5e-324 is a number that no division survives
+    // (architecture review W5, round 3, D6); in a whole-number field it is no whole number.
+    tried += refusals(levels, "5e-324", true, failures);
+    tried += refusals(levels, "1e-307", true, failures);
+    // And just under the bound, so that a weaker bound is caught too.
+    tried += refusals(levels, "9e-7", true, failures);
     assertTrue(failures.isEmpty(), String.join("\n", failures));
     assertTrue(tried > 100, tried + " fields tried");
   }

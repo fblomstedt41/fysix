@@ -50,7 +50,17 @@ final class GameScene {
       PredictedPath path = paths.get(slot);
       if (path != null && !path.points().isEmpty() && !view.status(slot).destroyed()) {
         SceneBuilder.addPath(
-            path, view.ship(slot), ahead, camera, width, height, scale, colour(players, slot), out);
+            path,
+            view.ship(slot),
+            ahead,
+            view.width(),
+            view.height(),
+            camera,
+            width,
+            height,
+            scale,
+            colour(players, slot),
+            out);
       }
     }
     SceneBuilder.addParticles(particles, camera, width, height, scale, out);

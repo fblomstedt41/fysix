@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.editorcore.internal;
 
+import net.force2dev.fysix2.editorcore.api.Snapping;
 import net.force2dev.fysix2.format.api.Point;
 
 /**
@@ -141,7 +142,7 @@ public record Affine(double a, double b, double c, double d, double tx, double t
    * @return its new x
    */
   public double x(double x, double y) {
-    return a * x + b * y + tx;
+    return Snapping.tidy(a * x + b * y + tx);
   }
 
   /**
@@ -152,7 +153,7 @@ public record Affine(double a, double b, double c, double d, double tx, double t
    * @return its new y
    */
   public double y(double x, double y) {
-    return c * x + d * y + ty;
+    return Snapping.tidy(c * x + d * y + ty);
   }
 
   /**
@@ -166,7 +167,8 @@ public record Affine(double a, double b, double c, double d, double tx, double t
       return v;
     }
     double s = scale();
-    return new Point((a * v.x() + b * v.y()) / s, (c * v.x() + d * v.y()) / s);
+    return new Point(
+        Snapping.tidy((a * v.x() + b * v.y()) / s), Snapping.tidy((c * v.x() + d * v.y()) / s));
   }
 
   /**
@@ -176,7 +178,7 @@ public record Affine(double a, double b, double c, double d, double tx, double t
    * @return where it goes, relative to the centre
    */
   public Point shape(Point v) {
-    return new Point(a * v.x() + b * v.y(), c * v.x() + d * v.y());
+    return new Point(Snapping.tidy(a * v.x() + b * v.y()), Snapping.tidy(c * v.x() + d * v.y()));
   }
 
   /**
@@ -190,7 +192,7 @@ public record Affine(double a, double b, double c, double d, double tx, double t
       return degrees;
     }
     double turn = StrictMath.toDegrees(StrictMath.atan2(c, a));
-    return flips() ? turn - degrees : degrees + turn;
+    return Snapping.tidy(flips() ? turn - degrees : degrees + turn);
   }
 
   /**

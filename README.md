@@ -6,7 +6,7 @@ Spelet byggs i vågor. **Läget just nu: W1:s grind är passerad 2026-11-28 på 
 
 ## Det här fungerar
 
-Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`. Genomgången av alla krav 2026-12-01 (`docs/krav/audit-2026-12-01.md`) fann luckor i bevisen för 40 krav som stod som klara. Efter rättningarna och kravrevisorns omgranskningar var 36 av dem visade igen vid W4:s granskning; fyra är `pågår` (FX_R04.18, FX_R04.22, FX_R08.03, FX_R18.11). Vid W4-grindens granskning (`docs/waves/W4/krav.md`) gick 18 krav tillbaka till `pågår` för att deras bevis var ofullständiga; några är visade igen efter nya tester, resten står i `docs/waves/W4/grindrapport.md`. Raderna nedan är rättade där de sade för mycket.
+Bara sådant som en testkörning eller en människa har visat står här. Bevisen finns i `docs/krav/matris.md` och `docs/waves/`. Genomgången av alla krav 2026-12-01 (`docs/krav/audit-2026-12-01.md`) fann luckor i bevisen för 40 krav som stod som klara. Efter rättningarna och kravrevisorns omgranskningar var 36 av dem visade igen vid W4:s granskning; fyra är `pågår` (FX_R04.18, FX_R04.22, FX_R08.03, FX_R18.11). Vid W4-grindens granskning (`docs/waves/W4/krav.md`) gick 18 krav tillbaka till `pågår` för att deras bevis var ofullständiga; några är visade igen efter nya tester, resten står i `docs/waves/W4/grindrapport.md`. Vid W5-grindens granskning (`docs/waves/W5/krav.md`) fann kravrevisorn sex klara krav bara delvis visade; fyra är visade efter nya tester och två är `pågår` i väntan på beställarens svar. Raderna nedan är rättade där de sade för mycket.
 
 | Våg | Vad | Bevis |
 |---|---|---|
@@ -16,7 +16,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W1 | Simuleringen: gravitation, kroppar i banor, krockar utan tunnling, skeppets styrning, samma förlopp vid samma indata. Undantag: ett föremål som en måne i rörelse trycker mot en vägg hamnar inne i månen (W1-fråga 15 d, obesvarad) | Testerna i `sim` (`./gradlew quick`) |
 | W1 | Banor och avstämningsvärden i JSON, med fel som anger fil och fält. | Testerna i `format` |
 | W1, W4 | Matchslinga i fast takt; inspelning av flyglabbets flygningar och av dueller, som spelas upp till samma slut och vägrar en annan programversion, bana eller data. Programversionen är den commit bygget gjordes från | Testerna i `session`, `client-core` och `desktop` |
-| W1 | Fysiken mätt i nio uppställda scener mot startvärdena i kapitel 21: alla mätningar som rör krav håller; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
+| W1, W5 | Fysiken mätt i uppställda scener mot startvärdena i kapitel 21, nio sedan W1 och elva sedan W5: alla mätningar som rör krav håller; avvikelser från riktvärden redovisas | `./gradlew labb` skriver `build/labb/rapport.md` |
 | W1 | Flyglabbets logik utan fönster: kamera, motorstoft, stjärnbakgrund, reglagepanel där varje rad går att ändra, fel som stoppar labbet med filens namn, inspelning av varje flygning | Testerna i `client-core`, mot de medföljande filerna |
 | W1 | Samma logik ritad genom ritkedjan till bilder | Bildtesterna i `client-gdx` (`./gradlew check`) |
 | W1 | Flyglabbet i fönster: flugit av beställaren 2026-11-28 | `docs/waves/W1/grindrapport.md`; hur det kändes är till största delen obesvarat |
@@ -31,8 +31,17 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W3 | Menyer, uppställning, paus, resultat, inställningar, tangentval per spelare på tangentbord, tangenttestare, delad och gemensam kamera, HUD, ljudstyrning | Testerna i `client-core`, genom en skriptad körning från huvudmenyn genom en duell och tillbaka. Att fönstret avslutas när spelaren väljer Avsluta är inte prövat genom fönstret |
 | W3 | Spelets skärmar ritade: meny, uppställning, delad duell, paus, duell i en ruta | Bildtesterna i `client-gdx`, mot referenser godkända av `bildgranskare` |
 | W3 | En duell mellan två botar i det riktiga fönstret med ljud i en minut, utan loggade fel | `./gradlew :desktop:smoke` skriver `build/smoke/rapport.md` |
+| W4 | Tryckvågor, explosioner med splitter, motorstrålen, asteroider, bomben, krockar med lösa föremål, och taken för nivå A och B, med en stegtid under 4 ms | Testerna i `sim`; `./gradlew perf` |
+| W4 | Vågornas ringar, explosionernas blixt och rök, skärmskak, sköldmärken, radar och kantpilar. Att åtta ringar böjer bilden samtidigt visar ingen bild | Testerna i `client-core`; bildtesterna i `client-gdx` |
+| W5 | Banans värld: kant (vägg, runtgång, mjuk gräns), motstånd, bränsle, lägen och gravitationens roll; väggmaterial; gravitationspunkter, plattor, zoner och portar. Banformatet vägrar tal som spelet inte kan hålla, och simuleringens kontroll en runtgång eller port som skulle föra ett skepp in i en vägg | Testerna i `format` och `sim` |
+| W5 | Loppet på tid och först i mål, för en till fyra: portar i ordning, ett förstört, torrt eller vilset skepp tillbaka vid senaste porten med tidstillägg, bästa tider per bana och regeluppsättning | Testerna i `sim` och `client-core` |
+| W5 | Utrustning och ammunition väger, och lasten väljs i menyn | Testerna i `sim` och `client-core` |
+| W5 | Spelarens egna filer i hemkatalogen: inställningar, rekord, profiler och egna banor; en trasig fil flyttas undan eller nämns, och spelet startar ändå | Testerna i `client-core` och `desktop` |
+| W5 | Gränssnittets texter på svenska och engelska. Banornas och regeluppsättningarnas namn är svenska | Testerna i `client-core` och `archtest` |
+| W5 | Tio banor: fem duellbanor, två av dem grottor, och fem loppbanor, en av dem 100 000 e bred. Alla klarar kontrollen, öppnas i editorn, och loppboten tar sig i mål på alla fem | Testerna i `client-core`, `ai` och `editor-core` |
+| W5 | Editorns logik: dokument med 500 steg ångra, varje fälts beskrivning, enhet och förval, kontrollen, spegeln, gravitationsfältet och banprognosen, föremålslistan; och fönstrets logik: verktyg, paneler, översiktskarta, tangenter, provspel | Testerna i `editor-core` och `client-core`. Om en bana kan byggas på en kvart utan hjälp är inte prövat av någon människa |
 
-W2 i fönster är startat av byggaren 2026-11-29 och gick i 14 sekunder utan fel enligt loggen; det avbröts utifrån, så ingen flygning sparades. W3 i fönster är startat av byggaren 2026-11-30 och stod i huvudmenyn i knappt 30 sekunder utan fel; röktestet gick igen efter grindens rättningar (`58efdfd`) utan fel. Ingen har sett det eller hört ljudet, och ingen handkontroll är prövad. Hur zoomen, flyghjälpen, sandlådan, duellen och ljuden känns och låter står därför inte i tabellen.
+W2 i fönster är startat av byggaren 2026-11-29 och gick i 14 sekunder utan fel enligt loggen; det avbröts utifrån, så ingen flygning sparades. W3 i fönster är startat av byggaren 2026-11-30 och stod i huvudmenyn i knappt 30 sekunder utan fel; röktestet gick igen efter grindens rättningar (`58efdfd`) utan fel. W4 och W5 i fönster: röktestet körde en duell mellan två botar i en minut utan loggade fel, senast vid W5-grinden (`6f4bf51`: huvudmenyn efter 2,3 s, duellen 0,04 s efter tangenten). Editorns fönster och loppen är bara ritade till bilder och prövade genom logiken, inte spelade i fönstret. Ingen har sett det eller hört ljudet, och ingen handkontroll är prövad. Hur zoomen, flyghjälpen, sandlådan, duellen och ljuden känns och låter står därför inte i tabellen.
 
 Allt är prövat på macOS med Apple M1. Windows och Linux är inte prövade.
 
@@ -80,12 +89,13 @@ format/      dataformat (ren Java)
 sim/         simuleringen (ren Java)
 ai/          botar (ren Java)
 session/     matchslinga, repris, statistik (ren Java)
-client-core/ spelets flöde, menyer, kamera, HUD, reglage, ljudstyrning (ren Java)
+client-core/ spelets flöde, menyer, kamera, HUD, reglage, ljudstyrning, editorns fönster som logik (ren Java)
+editor-core/ banredigerarens logik utan fönster (ren Java)
 testkit/     testhjälp: kravmärkning
 kravtool/    kravspårning: matris och kontroll
 lab/         fysiklabbet: scener som mäter simuleringen
 archtest/    arkitekturregler
-client-gdx/  ritkedja, ritning av ritlistan, text, ljud, handkontroller (libGDX)
+client-gdx/  ritkedja, ritning av ritlistan, text, ljud, handkontroller, editorns fönster i scene2d (libGDX)
 desktop/     programmets fönster (libGDX)
 assets/      shaders, data, banor och ljud
 docs/        krav, plan, beslut, arkitektur, vågrapporter, underlag

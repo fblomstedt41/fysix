@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.editorcore.api.Snapping;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
@@ -254,13 +255,13 @@ public final class Transforms {
     for (int depth = 0; depth <= bodies.size(); depth++) {
       OrbitDef orbit = body.orbit();
       if (orbit == null) {
-        return new Point(x + body.x(), y + body.y());
+        return new Point(Snapping.tidy(x + body.x()), Snapping.tidy(y + body.y()));
       }
       double phase = StrictMath.toRadians(orbit.phaseDegrees());
       x += orbit.radius() * StrictMath.cos(phase);
       y += orbit.radius() * StrictMath.sin(phase);
       if (orbit.around() == null) {
-        return new Point(x + orbit.centerX(), y + orbit.centerY());
+        return new Point(Snapping.tidy(x + orbit.centerX()), Snapping.tidy(y + orbit.centerY()));
       }
       body = bodies.get(orbit.around());
       if (body == null) {

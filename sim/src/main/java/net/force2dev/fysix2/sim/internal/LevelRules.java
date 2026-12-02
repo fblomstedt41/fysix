@@ -328,35 +328,16 @@ public final class LevelRules {
       SpawnDef spawn = level.spawns().get(i);
       String where = "spawns[" + i + "]";
       placement(level, walls, bodies, spawn.x(), spawn.y(), radius, true, where, problems);
-      pullAt.at(spawn.x(), spawn.y(), gravity);
-      double pull =
-          StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1])
-              * tuning.gravityShipFactor;
-      if (pull > engine) {
-        problems.add(
-            where
-                + ": gravity here is "
-                + StrictMath.round(pull)
-                + " e/s² with the tuning value gravity.shipFactor at "
-                + tuning.gravityShipFactor
-                + ", stronger than the ship's engine ("
-                + StrictMath.round(engine)
-                + " e/s²)");
-      }
+      liftOff(pullAt, spawn.x(), spawn.y(), engine, tuning, gravity, where, problems);
     }
     if (level.modes().contains(MatchSetup.RACE)) {
       // A racer that runs dry or is lost comes back at its last gate's centre (FX_R09.05).
       for (GateDef gate : level.gates()) {
-        placement(
-            level,
-            walls,
-            bodies,
-            gate.x(),
-            gate.y(),
-            radius,
-            false,
-            "gates[" + gate.id() + "] (where a racer comes back)",
-            problems);
+        String where = "gates[" + gate.id() + "] (where a racer comes back)";
+        // A racer already there is pushed two radii aside, and must have room there too; and the
+        // one who comes back must be able to leave (flight lab W5, round 2, D2 and D3).
+        placement(level, walls, bodies, gate.x(), gate.y(), 3 * radius + 1, false, where, problems);
+        liftOff(pullAt, gate.x(), gate.y(), engine, tuning, gravity, where, problems);
       }
     }
     if (LevelDef.EDGE_WRAP.equals(level.edge())) {
@@ -486,8 +467,8 @@ public final class LevelRules {
       String outHigh,
       String outLow,
       List<String> problems) {
-    Probe highSide = new Probe(walls, radius, step);
-    Probe lowSide = new Probe(walls, radius, step);
+    Probe highSide = new Probe(walls, radius);
+    Probe lowSide = new Probe(walls, radius);
     boolean highNamed = false;
     boolean lowNamed = false;
     for (double t = 0; t <= length && !(highNamed && lowNamed); t += step) {
@@ -506,35 +487,36 @@ public final class LevelRules {
   /**
    * Whether an object of a radius can be at the places along one side of a seam, tried in order.
    * The grid tells whether an edge is near. Whether the place is inside a wall is asked of every
-   * wall only after an edge was near: with no edge within the radius of two places less than a
-   * radius apart, no edge lies between them, so both are inside or both outside (architecture
-   * review W5, round 2, D4).
+   * wall only at the first place, and after a step that a wall edge crosses: with no edge across
+   * the step, two places are both inside or both outside (architecture review W5, rounds 2 and 3,
+   * D4). This holds however far apart the places are, so a small object costs no more than a large
+   * one.
    */
   private static final class Probe {
     private final Walls walls;
     private final double radius;
-    private final boolean carries;
     private final int[] near;
     private boolean known;
     private boolean inside;
+    private double lastX;
+    private double lastY;
 
-    Probe(Walls walls, double radius, double step) {
+    Probe(Walls walls, double radius) {
       this.walls = walls;
       this.radius = radius;
-      this.carries = step < radius;
       this.near = new int[walls.edgeCount];
     }
 
     boolean open(double[] place) {
-      if (walls.edgeWithin(place[0], place[1], radius, near)) {
-        known = false;
-        return false;
-      }
-      if (!known || !carries) {
-        inside = walls.contains(place[0], place[1]);
+      double x = place[0];
+      double y = place[1];
+      if (!known || walls.edgeCrosses(lastX, lastY, x, y, near)) {
+        inside = walls.contains(x, y);
         known = true;
       }
-      return !inside;
+      lastX = x;
+      lastY = y;
+      return !inside && !walls.edgeWithin(x, y, radius, near);
     }
   }
 
@@ -549,6 +531,33 @@ public final class LevelRules {
       mass += pilot.rounds().get(w) * Ships.shotMass(weapons, ship.weapons().get(w));
     }
     return mass;
+  }
+
+  /** A place where gravity is stronger than the weakest engine is a problem (FX_R07.09). */
+  private static void liftOff(
+      Gravity pullAt,
+      double x,
+      double y,
+      double engine,
+      Tuning tuning,
+      double[] gravity,
+      String where,
+      List<String> problems) {
+    pullAt.at(x, y, gravity);
+    double pull =
+        StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1])
+            * tuning.gravityShipFactor;
+    if (pull > engine) {
+      problems.add(
+          where
+              + ": gravity here is "
+              + StrictMath.round(pull)
+              + " e/s² with the tuning value gravity.shipFactor at "
+              + tuning.gravityShipFactor
+              + ", stronger than the ship's engine ("
+              + StrictMath.round(engine)
+              + " e/s²)");
+    }
   }
 
   /** Hands the format's refusal on to the caller as the one problem that can be judged. */

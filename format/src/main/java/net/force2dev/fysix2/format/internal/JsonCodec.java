@@ -27,6 +27,9 @@ public final class JsonCodec {
           .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
           // A field given twice would otherwise be read as its last value, without a word.
           .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
+          // A fraction given for a whole number would otherwise be cut to its whole part, so that
+          // a team of 5e-324 became team 0 without a word.
+          .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
           .enable(SerializationFeature.INDENT_OUTPUT);
 
   /** The library's words for a field given twice in one object. */

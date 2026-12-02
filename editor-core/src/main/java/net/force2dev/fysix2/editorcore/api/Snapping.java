@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.editorcore.api;
 
+import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.Point;
 
 /**
@@ -41,7 +42,20 @@ public final class Snapping {
     }
     double angle = StrictMath.rint(StrictMath.atan2(dy, dx) / stepRadians) * stepRadians;
     return new Point(
-        from.x() + length * StrictMath.cos(angle), from.y() + length * StrictMath.sin(angle));
+        tidy(from.x() + length * StrictMath.cos(angle)),
+        tidy(from.y() + length * StrictMath.sin(angle)));
+  }
+
+  /**
+   * A number the editor has computed, with what lies closer to zero than the level format allows
+   * made zero: a quarter turn leaves 6e-17 where 0 is meant, which the format would refuse ({@link
+   * LevelChecks#SMALLEST_NUMBER}; architecture review W5, round 4, D8).
+   *
+   * @param value the computed number
+   * @return zero when it is that close to zero; else the number itself
+   */
+  public static double tidy(double value) {
+    return StrictMath.abs(value) < LevelChecks.SMALLEST_NUMBER ? 0 : value;
   }
 
   private static void requirePositive(double value) {

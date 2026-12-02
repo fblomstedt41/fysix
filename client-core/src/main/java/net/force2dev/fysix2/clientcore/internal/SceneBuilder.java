@@ -113,6 +113,8 @@ public final class SceneBuilder {
           aid.path(),
           view.ship(0),
           ahead,
+          view.width(),
+          view.height(),
           camera,
           screenWidth,
           screenHeight,
@@ -383,6 +385,8 @@ public final class SceneBuilder {
       PredictedPath path,
       ShipState ship,
       double ahead,
+      double fieldWidth,
+      double fieldHeight,
       CameraState camera,
       int screenWidth,
       int screenHeight,
@@ -390,23 +394,60 @@ public final class SceneBuilder {
       Palette colour,
       DrawList out) {
     List<Vec2> points = path.points();
-    float[] xy = new float[(points.size() + 1) * 2];
-    xy[0] = camera.screenX(ship.x() + ship.velocityX() * ahead, screenWidth);
-    xy[1] = camera.screenY(ship.y() + ship.velocityY() * ahead, screenHeight);
+    double[] xs = new double[points.size() + 1];
+    double[] ys = new double[points.size() + 1];
+    xs[0] = ship.x() + ship.velocityX() * ahead;
+    ys[0] = ship.y() + ship.velocityY() * ahead;
     for (int i = 0; i < points.size(); i++) {
-      xy[(i + 1) * 2] = camera.screenX(points.get(i).x(), screenWidth);
-      xy[(i + 1) * 2 + 1] = camera.screenY(points.get(i).y(), screenHeight);
+      xs[i + 1] = points.get(i).x();
+      ys[i + 1] = points.get(i).y();
     }
-    out.add(new DrawList.Polyline(xy, false, colour, 0.35f));
+    addLine(xs, ys, fieldWidth, fieldHeight, camera, screenWidth, screenHeight, colour, 0.35f, out);
     if (!path.endsOn().isEmpty()) {
       out.add(
           new DrawList.Disc(
-              xy[xy.length - 2],
-              xy[xy.length - 1],
+              camera.screenX(xs[xs.length - 1], screenWidth),
+              camera.screenY(ys[ys.length - 1], screenHeight),
               (float) (5 * scale),
               false,
               Palette.EMBER,
               0.9f));
+    }
+  }
+
+  /**
+   * A line through points of the world, broken where it crosses a wrapping edge: a step longer than
+   * half the field is the wrap, not a flight across the field, and is not drawn (flight lab W5,
+   * round 2, D4).
+   */
+  static void addLine(
+      double[] xs,
+      double[] ys,
+      double fieldWidth,
+      double fieldHeight,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      Palette colour,
+      float strength,
+      DrawList out) {
+    int start = 0;
+    for (int i = 1; i <= xs.length; i++) {
+      boolean wraps =
+          i < xs.length
+              && (Math.abs(xs[i] - xs[i - 1]) > fieldWidth / 2
+                  || Math.abs(ys[i] - ys[i - 1]) > fieldHeight / 2);
+      if (i == xs.length || wraps) {
+        if (i - start >= 2) {
+          float[] xy = new float[(i - start) * 2];
+          for (int k = start; k < i; k++) {
+            xy[(k - start) * 2] = camera.screenX(xs[k], screenWidth);
+            xy[(k - start) * 2 + 1] = camera.screenY(ys[k], screenHeight);
+          }
+          out.add(new DrawList.Polyline(xy, false, colour, strength));
+        }
+        start = i;
+      }
     }
   }
 

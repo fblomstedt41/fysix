@@ -24,6 +24,14 @@ public final class LevelChecks {
    */
   private static final double MAX_NUMBER = 1_000_000;
 
+  /**
+   * The smallest number, either way, other than zero, that a level may hold: a twenty-thousandth of
+   * the smallest shipped number. A period or a mass of 5e-324 is a number, but dividing by it is
+   * not (architecture review W5, round 3, D6). A tool that computes a level's numbers, such as the
+   * editor's, rounds what lies closer to zero than this to zero.
+   */
+  public static final double SMALLEST_NUMBER = 1e-6;
+
   /** No body pulls farther than this; a larger number in a file is a mistake. */
   private static final double MAX_RANGE = 100_000;
 
@@ -457,9 +465,9 @@ public final class LevelChecks {
   }
 
   /**
-   * Every number of the level must be a number, and no larger than {@link #MAX_NUMBER} either way.
-   * A file cannot hold a number that is no number (its reader refuses it), but a level made in
-   * memory, by the editor or a test, can.
+   * Every number of the level must be a number, no larger than {@link #MAX_NUMBER} either way, and
+   * zero or no smaller than {@link #SMALLEST_NUMBER} either way. A file cannot hold a number that
+   * is no number (its reader refuses it), but a level made in memory, by the editor or a test, can.
    */
   private static void finite(Object value, String where, String source) {
     if (value instanceof Double number) {
@@ -468,6 +476,10 @@ public final class LevelChecks {
           StrictMath.abs(number) <= MAX_NUMBER,
           source,
           where + ": must be within " + (long) MAX_NUMBER + " either way");
+      require(
+          number == 0 || StrictMath.abs(number) >= SMALLEST_NUMBER,
+          source,
+          where + ": must be 0, or at least 0.000001 either way");
     } else if (value instanceof Integer whole) {
       require(
           StrictMath.abs((long) whole) <= MAX_NUMBER,
