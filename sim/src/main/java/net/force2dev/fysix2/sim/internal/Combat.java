@@ -250,10 +250,13 @@ final class Combat {
           hit(s, target, now, hitX, hitY, out);
           push(s, target);
         } else if (loose >= 0) {
-          // The shot's momentum relative to the object passes to it (FX_R05.03, FX_R05.13).
-          double share = weapon.shotMass() / free.defs[loose].mass();
-          free.vx[loose] += share * (shots.vx[s] - free.vx[loose]);
-          free.vy[loose] += share * (shots.vy[s] - free.vy[loose]);
+          // The shot's momentum relative to the object passes to it (FX_R05.03, FX_R05.13); an
+          // anchored object stays where it is.
+          if (!free.anchored[loose]) {
+            double share = weapon.shotMass() / free.defs[loose].mass();
+            free.vx[loose] += share * (shots.vx[s] - free.vx[loose]);
+            free.vy[loose] += share * (shots.vy[s] - free.vy[loose]);
+          }
           // An asteroid is hurt as a ship is: the damage and the energy of the hit.
           double rvx = shots.vx[s] - free.vx[loose];
           double rvy = shots.vy[s] - free.vy[loose];
@@ -294,8 +297,9 @@ final class Combat {
   }
 
   /**
-   * Hurts a loose object: an asteroid loses hull, and when it runs out it explodes and is gone
-   * (FX_R07.03.04). An object that cannot be destroyed takes no harm.
+   * Hurts a loose object: an asteroid, a container or a mine loses hull, and when it runs out it
+   * explodes and is gone (FX_R07.03.04, FX_R05.10). An object that cannot be destroyed takes no
+   * harm.
    *
    * @param by the slot of the player who hurt it, or -1
    */
@@ -305,12 +309,22 @@ final class Combat {
     }
     free.hull[f] -= damage * rules.damageFactor;
     if (free.hull[f] <= 0) {
-      if (explosions != null) {
-        explosions.object(f, by, now, out);
-      }
-      out.add(new SimEvent.ObjectDestroyed(now, free.defs[f].id(), free.x[f], free.y[f], by));
-      free.remove(f);
+      setOff(f, by, now, out);
     }
+  }
+
+  /**
+   * A loose object explodes where it is and is gone: an asteroid by its mass, a container or a mine
+   * by its strength (FX_R05.10). The last object takes its place.
+   *
+   * @param by the slot of the player it is booked on, or -1
+   */
+  void setOff(int f, int by, long now, List<SimEvent> out) {
+    if (explosions != null) {
+      explosions.object(f, by, now, out);
+    }
+    out.add(new SimEvent.ObjectDestroyed(now, free.defs[f].id(), free.x[f], free.y[f], by));
+    free.remove(f);
   }
 
   /**

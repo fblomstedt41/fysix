@@ -25,9 +25,10 @@ class MatchDeterminismTest {
    * W5, when the engine began to burn fuel and the tuning values gained the fuel and edge values
    * (docs/adr/0052), on top of the W4 gate's changes to the jet and the least mass of a shot in a
    * wave (0055). Recorded again when the fighter came to carry equipment and bombs that weigh
-   * (0060).
+   * (0060). Recorded again in wave W6, when the tuning values gained the mines and what sets off an
+   * explosive (0062).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x32a54f6dcc8e106eL;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x44f5493156a6c750L;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

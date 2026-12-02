@@ -89,9 +89,10 @@ class DeterminismTest {
    * gained the values for weapons, damage, respawn and the afterburner, and the sum covers every
    * tuning value (docs/adr/0023). Recorded again in wave W5, when the tuning values gained the
    * engine's fuel, the scarce tank, the soft edge, the pads and the race (docs/adr/0052, 0054,
-   * 0056), on top of the W4 gate's raised least mass of a shot in a wave (0055).
+   * 0056), on top of the W4 gate's raised least mass of a shot in a wave (0055). Recorded again in
+   * wave W6, when the tuning values gained the mines and what sets off an explosive (0062).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x6e0e66ced4e562f6L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x76dfe4eaf7eda5f8L;
 
   @Test
   @Krav("FX_R04.03")

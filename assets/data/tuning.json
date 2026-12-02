@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 5,
+  "formatVersion" : 6,
   "values" : {
     "ship.radius" : 6,
     "ship.thrustAccel" : 200,
@@ -52,6 +52,11 @@
     "jet.range" : 60,
     "jet.halfAngle" : 15,
     "jet.referenceForce" : 2200,
+    "mine.radius" : 5,
+    "mine.mass" : 2,
+    "mine.hull" : 1,
+    "explosive.reachPerImpulse" : 0.5,
+    "explosive.waveTrigger" : 300,
     "camera.zoom" : 1.0,
     "camera.baseView" : 160,
     "camera.openView" : 300,

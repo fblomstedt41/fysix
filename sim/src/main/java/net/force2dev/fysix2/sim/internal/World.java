@@ -3,8 +3,10 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
@@ -63,6 +65,7 @@ public final class World implements Simulation {
   private final Abilities abilities;
   private final Waves waves;
   private final Jets jets;
+  private final Mines mines;
   private final double[] push = new double[2];
 
   private final double[] gravity = new double[2];
@@ -143,6 +146,12 @@ public final class World implements Simulation {
     this.mover = new Mover(walls, bodies, tuning);
     this.ships = new Ships(level.spawns(), players, pilots, weapons);
     this.free = new FreeBodies(level.freeBodies(), players);
+    for (ContainerDef container : level.containers()) {
+      free.addContainer(container);
+    }
+    for (MineDef mine : level.mines()) {
+      free.addMine(mine, tuning);
+    }
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, free);
@@ -155,6 +164,7 @@ public final class World implements Simulation {
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
+    this.mines = new Mines(ships, free, combat);
     this.duel = new Duel(ships, rules);
     this.race = new Race(level.gates(), ships, combat, rules, tuning, race, firstPast);
     this.abilities =
@@ -278,6 +288,7 @@ public final class World implements Simulation {
       moveFreeBody(i, now);
     }
     looseCollisions.resolve(now, happened);
+    mines.step(now, happened);
     combat.moveShots(now, happened);
     combat.fire(input.players(), now, happened);
     combat.recharge();
@@ -436,6 +447,9 @@ public final class World implements Simulation {
       }
     }
     for (int f = 0; f < free.count; f++) {
+      if (free.anchored[f]) {
+        continue;
+      }
       free.vx[f] = free.vx[f] * keep + (soft ? back(free.x[f], level.width()) : 0);
       free.vy[f] = free.vy[f] * keep + (soft ? back(free.y[f], level.height()) : 0);
       if (zones.any()) {
@@ -545,6 +559,10 @@ public final class World implements Simulation {
   }
 
   private void moveFreeBody(int i, long now) {
+    if (free.anchored[i]) {
+      // An anchored mine stays where it is laid (FX_R06.04.06).
+      return;
+    }
     pull.at(free.x[i], free.y[i], gravity);
     double ax = gravity[0] * tuning.gravityFreeBodyFactor;
     double ay = gravity[1] * tuning.gravityFreeBodyFactor;

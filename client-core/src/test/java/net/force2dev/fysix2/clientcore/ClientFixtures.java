@@ -92,6 +92,11 @@ final class ClientFixtures {
     v.put("jet.range", 60.0);
     v.put("jet.halfAngle", 15.0);
     v.put("jet.referenceForce", 2200.0);
+    v.put("mine.radius", 5.0);
+    v.put("mine.mass", 2.0);
+    v.put("mine.hull", 1.0);
+    v.put("explosive.reachPerImpulse", 0.5);
+    v.put("explosive.waveTrigger", 300.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
     v.put("camera.openView", 480.0);

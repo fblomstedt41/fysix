@@ -304,7 +304,9 @@ class TextWalkTest {
     lab.frame(FRAME);
     lab.controls().set(Control.PANEL_TOGGLE, false);
     seen.lab(lab);
-    for (int i = 0; i < 100; i++) {
+    // Down past the first screenful of values, so that the line of those above shows, and short
+    // of going round to the first again: the panel wraps, and holds well over eighty values.
+    for (int i = 0; i < 40; i++) {
       lab.controls().set(Control.PANEL_DOWN, true);
       lab.frame(FRAME);
       lab.controls().set(Control.PANEL_DOWN, false);

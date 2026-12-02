@@ -24,7 +24,21 @@ Wave W6 brings the last objects of chapter 7 that the bots and the mode Waves ne
 - **The view:** `BodyState` gets `heat` and `heatReach` (0 for a planet) and `star()`.
 - **Drawn:** a star is filled bright, with twelve rays round its rim, so that its shape and not only its colour tells it from a planet; a faint red ring shows where its heat ends.
 
+## Containers and mines in the game
+
+- **They are loose objects** (`FreeBodies`): they collide with ships, walls, bodies and each other, are hit by shots and pushed by shots, jets and waves, and count in level A. A container lies still at its place at the start and then falls and is pushed. A mine has the size, mass and hull of the tuning values `mine.radius` (5 e), `mine.mass` (2) and `mine.hull` (1).
+- **An anchored object stays where it is:** gravity, drag, currents, a soft edge, shots, jets and waves do not move it, a ship coming back does not push it aside, and in a collision it gives way to nothing: the other bounces off it alone, and is hurt by the energy of the impact as against an object of its own mass.
+- **Set off by damage:** a container or a mine whose hull runs out, from shots, impacts or a wave's damage near its centre, blows up and is gone. The blast is booked on whoever hurt it.
+- **Set off by a shockwave:** a front that passes a container or a mine with an impulse there of at least `explosive.waveTrigger` (300) sets it off at once, before it is pushed or hurt. The blast is booked on the wave's player.
+- **The blast** is one shockwave from where the object was, with an impulse of its `strength` and a reach of `strength × explosive.reachPerImpulse` (0.5), hurting near its centre as any wave does; no shrapnel. The front travels at the wave's speed, so a chain of containers and mines goes off one after the other as it reaches each (FX_R05.10). `ObjectDestroyed` and `Exploded` tell of it, as for an asteroid.
+- **Nearness:** a mine goes off when the centre of a ship in play comes within its `trigger` of the mine's centre, unless the ship is of the mine's team. A level's mine is no one's: its blast is booked on no one.
+- **The view:** `FreeBodyState` gets `kind` (`LOOSE`, `CONTAINER`, `MINE`), `anchored`, `team` and `trigger`, and keeps a constructor with the fields it had.
+- **Not built:** the minelayer, the enemy type that lays mines in flight. A mine it lays will be a loose object of the kind `MINE`, added as the level's are; its owner, and an arming delay, come with it.
+- **Tuning format 6** adds `mine.radius`, `mine.mass`, `mine.hull`, `explosive.reachPerImpulse` and `explosive.waveTrigger`; a file of version 5 gets them with the shipped values. The sample in version 5 is `format/src/test/resources/data/v5/tuning.json`.
+
 ## Consequences
 
-- No reference sum changes with the format alone: no shipped level holds a new object.
 - The shipped levels stay of version 5 and are migrated when read.
+- **Reference sums change** with the tuning values, which the sum covers: the simulation's (`DeterminismTest`, `0x76dfe4eaf7eda5f8`) and the duel's (`MatchDeterminismTest`, `0x44f5493156a6c750`); the flight lab's version 1 recording sample ends in `c52d5c9e41ca035c`.
+- **The lab screen's reference image** (`golden/macos-aarch64/lab-screen.png`) shows the number of tuning values below the panel, which grows; it must be recorded anew, after the image review, in a commit of its own.
+- The text walk pressed the panel's key down a hundred times, which with more values went round to the top; it now presses it forty times.

@@ -71,6 +71,18 @@ public final class Tuning {
   double jetHalfAngle;
   double jetReferenceForce;
 
+  /** A mine's radius, mass and hull (FX_R06.04.06). */
+  double mineRadius;
+
+  double mineMass;
+  double mineHull;
+
+  /** How far a container's or a mine's blast reaches per unit of its strength, in e (FX_R05.10). */
+  double explosiveReachPerImpulse;
+
+  /** The least impulse of a shockwave that sets off a container or a mine it passes (FX_R05.10). */
+  double explosiveWaveTrigger;
+
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
     shipThrustAccel = set.value("ship.thrustAccel");
@@ -123,6 +135,11 @@ public final class Tuning {
     jetRange = set.value("jet.range");
     jetHalfAngle = set.value("jet.halfAngle");
     jetReferenceForce = set.value("jet.referenceForce");
+    mineRadius = set.value("mine.radius");
+    mineMass = set.value("mine.mass");
+    mineHull = set.value("mine.hull");
+    explosiveReachPerImpulse = set.value("explosive.reachPerImpulse");
+    explosiveWaveTrigger = set.value("explosive.waveTrigger");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -181,7 +198,12 @@ public final class Tuning {
           "wave.leastMass",
           "jet.range",
           "jet.halfAngle",
-          "jet.referenceForce");
+          "jet.referenceForce",
+          "mine.radius",
+          "mine.mass",
+          "mine.hull",
+          "explosive.reachPerImpulse",
+          "explosive.waveTrigger");
 
   /**
    * The names of the values the simulation uses.
@@ -220,7 +242,11 @@ public final class Tuning {
             || name.equals("wave.frontSpeed")
             || name.equals("wave.frontWidth")
             || name.equals("jet.referenceForce")
-            || name.equals("fuel.scarceShare"))
+            || name.equals("fuel.scarceShare")
+            || name.equals("mine.radius")
+            || name.equals("mine.mass")
+            || name.equals("mine.hull")
+            || name.equals("explosive.reachPerImpulse"))
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
@@ -281,6 +307,11 @@ public final class Tuning {
       case "jet.range" -> jetRange;
       case "jet.halfAngle" -> jetHalfAngle;
       case "jet.referenceForce" -> jetReferenceForce;
+      case "mine.radius" -> mineRadius;
+      case "mine.mass" -> mineMass;
+      case "mine.hull" -> mineHull;
+      case "explosive.reachPerImpulse" -> explosiveReachPerImpulse;
+      case "explosive.waveTrigger" -> explosiveWaveTrigger;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -339,6 +370,11 @@ public final class Tuning {
       case "jet.range" -> jetRange = value;
       case "jet.halfAngle" -> jetHalfAngle = value;
       case "jet.referenceForce" -> jetReferenceForce = value;
+      case "mine.radius" -> mineRadius = value;
+      case "mine.mass" -> mineMass = value;
+      case "mine.hull" -> mineHull = value;
+      case "explosive.reachPerImpulse" -> explosiveReachPerImpulse = value;
+      case "explosive.waveTrigger" -> explosiveWaveTrigger = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

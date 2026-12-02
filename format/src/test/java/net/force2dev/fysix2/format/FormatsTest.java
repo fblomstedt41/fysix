@@ -641,6 +641,25 @@ class FormatsTest {
   }
 
   @Test
+  @Krav({"FX_R11.14", "FX_R06.04.06", "FX_R05.10"})
+  void aTuningFileFromWaveFiveGetsTheValuesOfWaveSix() throws IOException {
+    TuningSet old;
+    try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v5/tuning.json")) {
+      assertNotNull(in, "the version 5 tuning fixture is missing");
+      old = Formats.readTuning(in, "data/v5/tuning.json");
+    }
+    assertEquals(FormatVersion.TUNING, old.formatVersion());
+    assertEquals(5.0, old.value("mine.radius"));
+    assertEquals(300.0, old.value("explosive.waveTrigger"));
+    TuningSet shipped;
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {
+      shipped = Formats.readTuning(in, "tuning.json");
+    }
+    assertEquals(shipped.values().keySet(), old.values().keySet());
+    assertEquals(shipped.values(), old.values(), "a file of W5 gets the values the game ships");
+  }
+
+  @Test
   @Krav("FX_R14.01")
   void aTuningFileFromWaveThreeGetsTheShockwaveValuesOfWaveFour() throws IOException {
     TuningSet old;

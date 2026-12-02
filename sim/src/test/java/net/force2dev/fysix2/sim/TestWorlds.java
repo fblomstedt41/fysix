@@ -92,6 +92,11 @@ public final class TestWorlds {
     values.put("jet.range", 60.0);
     values.put("jet.halfAngle", 15.0);
     values.put("jet.referenceForce", 2200.0);
+    values.put("mine.radius", 5.0);
+    values.put("mine.mass", 2.0);
+    values.put("mine.hull", 1.0);
+    values.put("explosive.reachPerImpulse", 0.5);
+    values.put("explosive.waveTrigger", 300.0);
     return new TuningSet(1, values);
   }
 

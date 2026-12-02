@@ -60,6 +60,9 @@ final class Jets {
         }
       }
       for (int f = 0; f < free.count; f++) {
+        if (free.anchored[f]) {
+          continue;
+        }
         double change =
             change(nx, ny, ax, ay, range, half, free.x[f], free.y[f], free.defs[f].radius());
         if (change > 0) {

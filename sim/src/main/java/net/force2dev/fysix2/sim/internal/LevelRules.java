@@ -3,8 +3,10 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
@@ -90,13 +92,11 @@ public final class LevelRules {
     }
     // The objects of W6 come into the game one by one; until each does what it says, a level that
     // holds one cannot be played (FX_R07.04).
-    for (String list : new String[] {"turrets", "pickups", "containers", "mines"}) {
+    for (String list : new String[] {"turrets", "pickups"}) {
       boolean any =
           switch (list) {
             case "turrets" -> !level.turrets().isEmpty();
-            case "pickups" -> !level.pickups().isEmpty();
-            case "containers" -> !level.containers().isEmpty();
-            default -> !level.mines().isEmpty();
+            default -> !level.pickups().isEmpty();
           };
       if (any) {
         problems.add(list + ": not yet part of the game");
@@ -109,11 +109,12 @@ public final class LevelRules {
     if (players < 1) {
       problems.add("at least one player slot is needed");
     }
-    if (level.freeBodies().size() + players > SimConstants.MAX_LEVEL_A) {
+    int loose = level.freeBodies().size() + level.containers().size() + level.mines().size();
+    if (loose + players > SimConstants.MAX_LEVEL_A) {
       problems.add(
           "the level has "
-              + level.freeBodies().size()
-              + " loose objects; with "
+              + loose
+              + " loose objects, containers and mines; with "
               + players
               + " ships that is more than the "
               + SimConstants.MAX_LEVEL_A
@@ -174,6 +175,30 @@ public final class LevelRules {
           free.radius(),
           false,
           "freeBodies[" + free.id() + "]",
+          problems);
+    }
+    for (ContainerDef container : level.containers()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          container.x(),
+          container.y(),
+          container.radius(),
+          false,
+          "containers[" + container.id() + "]",
+          problems);
+    }
+    for (MineDef mine : level.mines()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          mine.x(),
+          mine.y(),
+          tuning.mineRadius,
+          false,
+          "mines[" + mine.id() + "]",
           problems);
     }
     return problems;
