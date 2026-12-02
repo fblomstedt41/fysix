@@ -9,8 +9,8 @@ import net.force2dev.fysix2.sim.api.MatchSetup;
 
 /**
  * The choices before a match (FX_R16.04): the mode, level, rule set, series, and for each of four
- * players whether a person, a bot or no one plays, with lives as a handicap (FX_R09.04), the
- * equipment and the bombs carried (FX_R03.07).
+ * players whether a person, a bot of a difficulty level (FX_R12.04) or no one plays, with lives as
+ * a handicap (FX_R09.04), the equipment and the bombs carried (FX_R03.07).
  */
 public final class DuelSetup {
 
@@ -18,7 +18,10 @@ public final class DuelSetup {
   public enum Seat {
     /** A person at the keyboard or a gamepad. */
     PERSON("setup.person"),
-    /** The simple bot (FX_R12.13). */
+    /**
+     * A bot: in a duel at the difficulty level chosen for the seat (FX_R12.04), in a race the
+     * racing bot.
+     */
     BOT("setup.bot"),
     /** No one. */
     NONE("setup.nobody");
@@ -74,6 +77,33 @@ public final class DuelSetup {
   private final int[] profile = {-1, -1, -1, -1};
 
   /**
+   * The difficulty levels a bot's seat offers in a duel, easiest first, by their names in the bots'
+   * data (FX_R12.04, docs/adr/0063).
+   */
+  static final List<String> BOT_LEVELS = List.of("easy", "medium", "hard");
+
+  /** Each player's bot level, an index into {@link #BOT_LEVELS}, kept while the seat is a bot. */
+  private final int[] botLevel = {0, 0, 0, 0};
+
+  /**
+   * The level of the bot that flies a player's seat in a duel.
+   *
+   * @return the level's name, or null when a person or no one plays the seat, or the bot races
+   */
+  String botLevelOf(int player) {
+    return seats[player] == Seat.BOT && mode == 0 ? BOT_LEVELS.get(botLevel[player]) : null;
+  }
+
+  /** The name of the level a bot's seat shows in a duel. */
+  private static String botKey(int level) {
+    return switch (level) {
+      case 0 -> "setup.botEasy";
+      case 1 -> "setup.botMedium";
+      default -> "setup.botHard";
+    };
+  }
+
+  /**
    * Offers the profiles a person can play as; a choice no longer offered falls back to a guest.
    *
    * @param names the profiles' names, in order
@@ -93,7 +123,8 @@ public final class DuelSetup {
   }
 
   /**
-   * The next choice of a seat: a guest, each profile no other seat has, a bot, no one, and round.
+   * The next choice of a seat: a guest, each profile no other seat has, a bot at each level (in a
+   * race the one racing bot), no one, and round.
    */
   private void nextSeat(int player, int direction) {
     List<int[]> choices = new ArrayList<>();
@@ -107,18 +138,28 @@ public final class DuelSetup {
         choices.add(new int[] {0, i});
       }
     }
-    choices.add(new int[] {1, -1});
+    if (mode == 0) {
+      for (int level = 0; level < BOT_LEVELS.size(); level++) {
+        choices.add(new int[] {1, level});
+      }
+    } else {
+      choices.add(new int[] {1, -1});
+    }
     choices.add(new int[] {2, -1});
+    int kind = seats[player] == Seat.PERSON ? 0 : seats[player] == Seat.BOT ? 1 : 2;
+    int which = kind == 0 ? profile[player] : kind == 1 && mode == 0 ? botLevel[player] : -1;
     int at = 0;
     for (int c = 0; c < choices.size(); c++) {
-      int kind = seats[player] == Seat.PERSON ? 0 : seats[player] == Seat.BOT ? 1 : 2;
-      if (choices.get(c)[0] == kind && choices.get(c)[1] == (kind == 0 ? profile[player] : -1)) {
+      if (choices.get(c)[0] == kind && choices.get(c)[1] == which) {
         at = c;
       }
     }
     int[] chosen = choices.get(Math.floorMod(at + direction, choices.size()));
     seats[player] = chosen[0] == 0 ? Seat.PERSON : chosen[0] == 1 ? Seat.BOT : Seat.NONE;
-    profile[player] = chosen[1];
+    profile[player] = chosen[0] == 0 ? chosen[1] : -1;
+    if (chosen[0] == 1 && chosen[1] >= 0) {
+      botLevel[player] = chosen[1];
+    }
   }
 
   /** The bombs each player chooses to carry, 0 to the magazine (FX_R03.07). */
@@ -261,7 +302,11 @@ public final class DuelSetup {
       rows.add(
           new MenuRow(
               texts.format("player.name", i + 1),
-              profileOf(i) >= 0 ? profileNames.get(profileOf(i)) : texts.get(seats[i].key),
+              profileOf(i) >= 0
+                  ? profileNames.get(profileOf(i))
+                  : botLevelOf(i) != null
+                      ? texts.get(botKey(botLevel[i]))
+                      : texts.get(seats[i].key),
               true));
       boolean plays = seats[i] != Seat.NONE;
       rows.add(

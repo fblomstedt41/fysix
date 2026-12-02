@@ -240,6 +240,19 @@ public final class Formats {
   }
 
   /**
+   * Reads the bots' data: how every bot flies and the difficulty levels (FX_R12.04).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the bots' data
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static BotsDef readBots(InputStream in, String source) {
+    return DataChecks.bots(
+        JsonCodec.read(in, source, BotsDef.class, NO_MIGRATIONS, FormatVersion.BOTS), source);
+  }
+
+  /**
    * Reads the parameters of a sound.
    *
    * @param in the JSON text

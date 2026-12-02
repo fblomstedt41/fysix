@@ -14,7 +14,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.ai.api.Bot;
-import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -41,14 +40,20 @@ class SoakTest {
   private static final int MATCHES = Integer.getInteger("fysix.soak.matches", 1000);
   private static final double TIME_LIMIT = 180;
 
+  /** A rule set with the soak's time limit. */
   private static RuleSet limited(RuleSet r) {
+    return limited(r, TIME_LIMIT);
+  }
+
+  /** A rule set with a time limit, so that every match ends. */
+  static RuleSet limited(RuleSet r, double limit) {
     return new RuleSet(
         r.formatVersion(),
         r.id(),
         r.name(),
         r.standardFor(),
         r.lives(),
-        TIME_LIMIT,
+        limit,
         r.weapons(),
         r.damageFactor(),
         r.gravityFactor(),
@@ -106,7 +111,7 @@ class SoakTest {
       Simulation sim = Simulations.create(DuelLevelsTest.setup(level, rules, players));
       List<Bot> bots = new ArrayList<>();
       for (int i = 0; i < players; i++) {
-        bots.add(Bots.simple(BotWorlds.cannon().muzzleSpeed()));
+        bots.add(BotWorlds.bot(BotWorlds.LEVELS.get((n + i) % 3), n * 4L + i));
       }
       SplittableRandom random = new SplittableRandom(n);
       List<SimEvent> events = new ArrayList<>();

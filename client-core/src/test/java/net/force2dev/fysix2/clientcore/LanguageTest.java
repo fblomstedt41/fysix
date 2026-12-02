@@ -113,7 +113,7 @@ class LanguageTest {
     // Player 2 a bot, player 1 with one life, as in the Swedish duel of GameSessionTest.
     game.selectNth("Player 2", 1);
     game.press("Right");
-    assertEquals("bot", game.value("Player 2"));
+    assertEquals("bot, easy", game.value("Player 2"));
     game.selectNth("   lives", 1);
     game.press("Left");
     game.press("Left");

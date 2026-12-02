@@ -2,6 +2,7 @@ package net.force2dev.fysix2.format.internal;
 
 import java.util.Map;
 import java.util.regex.Pattern;
+import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -146,6 +147,130 @@ public final class DataChecks {
 
   private static boolean share(double value) {
     return value >= 0 && value <= 1;
+  }
+
+  /** The fewest difficulty levels the bots' file may hold (FX_R12.04). */
+  private static final int LEAST_LEVELS = 3;
+
+  /** The simulation's step, in seconds: no bot can think more often. */
+  private static final double ONE_STEP = 1.0 / 120;
+
+  /** The slowest reaction a level may have, in seconds. */
+  private static final double SLOWEST_REACTION = 2;
+
+  /** The largest aim error a level may have, in radians: a quarter of a turn would never hit. */
+  private static final double LARGEST_AIM_ERROR = 0.5;
+
+  /**
+   * Checks the bots' data: every value has a meaning, and there are at least three difficulty
+   * levels with names of their own.
+   *
+   * @param bots the bots' data
+   * @param source name used in the error message
+   * @return the same data
+   * @throws FormatException naming the first value that is wrong
+   */
+  public static BotsDef bots(BotsDef bots, String source) {
+    BotsDef.Behaviour b = bots.behaviour();
+    require(b != null, source, "behaviour: the field is missing");
+    String[] names = {
+      "lookAhead",
+      "pathStep",
+      "margin",
+      "contactGap",
+      "dodgeTime",
+      "dodgeMargin",
+      "serviceGiveUp",
+      "padApproach",
+      "descentSpeed",
+      "landingTilt",
+      "cruiseSpeed",
+      "steerGain",
+      "placeGain",
+      "aligned",
+      "approachSpeed",
+      "standoff",
+      "firingRange",
+      "aimed",
+      "orbitPull"
+    };
+    double[] values = {
+      b.lookAhead(),
+      b.pathStep(),
+      b.margin(),
+      b.contactGap(),
+      b.dodgeTime(),
+      b.dodgeMargin(),
+      b.serviceGiveUp(),
+      b.padApproach(),
+      b.descentSpeed(),
+      b.landingTilt(),
+      b.cruiseSpeed(),
+      b.steerGain(),
+      b.placeGain(),
+      b.aligned(),
+      b.approachSpeed(),
+      b.standoff(),
+      b.firingRange(),
+      b.aimed(),
+      b.orbitPull()
+    };
+    for (int i = 0; i < names.length; i++) {
+      require(positive(values[i]), source, "behaviour." + names[i] + ": must be positive");
+    }
+    require(b.pathStep() <= b.lookAhead(), source, "behaviour.pathStep: at most lookAhead");
+    require(
+        b.aligned() < StrictMath.PI && b.aimed() < StrictMath.PI && b.landingTilt() < StrictMath.PI,
+        source,
+        "behaviour.aligned, behaviour.aimed, behaviour.landingTilt: less than half a turn");
+    String[] shareNames = {"dodgeBelow", "refuelBelow", "repairBelow", "serviceUntil", "closeIn"};
+    double[] shares = {
+      b.dodgeBelow(), b.refuelBelow(), b.repairBelow(), b.serviceUntil(), b.closeIn()
+    };
+    for (int i = 0; i < shares.length; i++) {
+      require(share(shares[i]), source, "behaviour." + shareNames[i] + ": must be 0 to 1");
+    }
+    require(
+        b.serviceUntil() > b.refuelBelow() && b.serviceUntil() > b.repairBelow(),
+        source,
+        "behaviour.serviceUntil: must be above refuelBelow and repairBelow");
+    for (Double offset : b.detourOffsets()) {
+      require(
+          offset != null && positive(offset), source, "behaviour.detourOffsets: positive lengths");
+    }
+    for (Double step : b.detourSteps()) {
+      require(step != null && positive(step), source, "behaviour.detourSteps: positive lengths");
+    }
+    require(
+        bots.levels().size() >= LEAST_LEVELS,
+        source,
+        "levels: at least " + LEAST_LEVELS + " difficulty levels");
+    java.util.List<String> ids = new java.util.ArrayList<>();
+    for (int i = 0; i < bots.levels().size(); i++) {
+      BotsDef.Level level = bots.levels().get(i);
+      String where = "levels[" + i + "].";
+      require(level != null, source, "levels[" + i + "]: an empty entry");
+      require(
+          level.id() != null && level.id().matches("[a-z]+"),
+          source,
+          where + "id: lower-case letters");
+      require(!ids.contains(level.id()), source, where + "id: '" + level.id() + "' is given twice");
+      ids.add(level.id());
+      require(
+          level.reactionTime() >= ONE_STEP && level.reactionTime() <= SLOWEST_REACTION,
+          source,
+          where + "reactionTime: one step to " + SLOWEST_REACTION + " s");
+      require(
+          level.aimError() >= 0 && level.aimError() <= LARGEST_AIM_ERROR,
+          source,
+          where + "aimError: 0 to " + LARGEST_AIM_ERROR + " radians");
+      require(
+          level.eagerness() > 0 && level.eagerness() <= 1,
+          source,
+          where + "eagerness: above 0, at most 1");
+      require(BotsDef.AIMS.contains(level.aim()), source, where + "aim: one of " + BotsDef.AIMS);
+    }
+    return bots;
   }
 
   /**

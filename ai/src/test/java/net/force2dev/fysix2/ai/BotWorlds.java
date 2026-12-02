@@ -7,7 +7,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.ai.api.Bot;
+import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -58,6 +61,19 @@ final class BotWorlds {
         cannon(),
         read("data/weapons/bomb.json", Formats::readWeapon),
         read("data/weapons/shrapnel.json", Formats::readWeapon));
+  }
+
+  /** The bots' data the game ships with. */
+  static BotsDef bots() {
+    return read("data/bots.json", Formats::readBots);
+  }
+
+  /** The difficulty levels the game ships with, easiest first. */
+  static final List<String> LEVELS = List.of("easy", "medium", "hard");
+
+  /** A duel bot of a level, flying the fighter with the cannon. */
+  static Bot bot(String level, long seed) {
+    return Bots.duel(bots(), level, fighter(), cannon(), seed);
   }
 
   static RuleSet modern() {

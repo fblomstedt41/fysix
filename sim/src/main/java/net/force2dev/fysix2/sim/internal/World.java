@@ -661,6 +661,11 @@ public final class World implements Simulation {
     }
 
     @Override
+    public List<PadDef> pads() {
+      return level.pads();
+    }
+
+    @Override
     public int shotCount() {
       return shots.count;
     }

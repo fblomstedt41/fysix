@@ -35,10 +35,22 @@ tasks.named<JavaCompile>("compileJava") { options.compilerArgs.add("-Xdoclint:al
 // Fast tests: run by `quick` at every commit. Tests tagged "render" need a window and run in the
 // render test task of the module that has them; tests tagged "soak" are long runs for the wave gate
 // and nightly, run by `./gradlew soak` (docs/adr/0028); tests tagged "perf" measure the step time,
-// run by `./gradlew perf` (docs/adr/0045).
+// run by `./gradlew perf` (docs/adr/0045); tests tagged "slow" take too long for every commit and
+// run in `check` (docs/adr/0008, 0063).
 tasks.named<Test>("test") {
-  useJUnitPlatform { excludeTags("render", "soak", "perf") }
+  useJUnitPlatform { excludeTags("render", "soak", "perf", "slow") }
 }
+
+val slowTest =
+    tasks.register<Test>("slowTest") {
+      description = "Runs the tests tagged slow: too long for every commit, part of check."
+      group = "verification"
+      testClassesDirs = project.the<SourceSetContainer>()["test"].output.classesDirs
+      classpath = project.the<SourceSetContainer>()["test"].runtimeClasspath
+      useJUnitPlatform { includeTags("slow") }
+    }
+
+tasks.named("check") { dependsOn(slowTest) }
 
 tasks.withType<Test>().configureEach {
   // Tests read the files the game ships with; a change to one must run them again, or the commit

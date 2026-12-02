@@ -1,0 +1,82 @@
+package net.force2dev.fysix2.format;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import net.force2dev.fysix2.format.api.BotsDef;
+import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/** The bots' data file, {@code data/bots.json} (docs/adr/0063). */
+class BotsFormatTest {
+
+  private static final Path FILE = Path.of("..", "assets", "data", "bots.json");
+
+  private static BotsDef read(String json) {
+    return Formats.readBots(
+        new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), "bots.json");
+  }
+
+  @Test
+  @Krav({"FX_R12.04", "FX_R18.07"})
+  void theShippedFileHoldsHowBotsFlyAndThreeLevels() throws IOException {
+    BotsDef bots = read(Files.readString(FILE));
+    assertEquals(FormatVersion.BOTS, bots.formatVersion());
+    assertEquals(
+        List.of("easy", "medium", "hard"), bots.levels().stream().map(BotsDef.Level::id).toList());
+    assertEquals(BotsDef.AIM_PATH, bots.level("hard").aim());
+    assertTrue(bots.behaviour().firingRange() > 0);
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aValueTheBotsHaveNoMeaningForIsNamed() throws IOException {
+    String text = Files.readString(FILE);
+    for (String[] bad :
+        new String[][] {
+          {"\"id\" : \"hard\"", "\"id\" : \"medium\"", "given twice"},
+          {"\"id\" : \"hard\"", "\"id\" : \"Svår\"", "levels[2].id"},
+          {"\"aim\" : \"path\"", "\"aim\" : \"curved\"", "levels[2].aim"},
+          {"\"eagerness\" : 1,", "\"eagerness\" : 0,", "levels[2].eagerness"},
+          {"\"eagerness\" : 1,", "\"eagerness\" : 1.5,", "levels[2].eagerness"},
+          {"\"reactionTime\" : 0.05,", "\"reactionTime\" : 0,", "levels[2].reactionTime"},
+          {"\"reactionTime\" : 0.05,", "\"reactionTime\" : 3,", "levels[2].reactionTime"},
+          {"\"aimError\" : 0,", "\"aimError\" : -0.1,", "levels[2].aimError"},
+          {"\"aimError\" : 0,", "\"aimError\" : 1,", "levels[2].aimError"},
+          {"\"margin\" : 55,", "\"margin\" : 0,", "behaviour.margin"},
+          {"\"serviceUntil\" : 0.95,", "\"serviceUntil\" : 0.2,", "behaviour.serviceUntil"},
+          {"\"closeIn\" : 0.6,", "\"closeIn\" : 1.2,", "behaviour.closeIn"},
+          {"\"detourSteps\" : [ 800, 1600 ]", "\"detourSteps\" : [ 800, -1 ]", "detourSteps"},
+          {"\"margin\" : 55,", "\"margin\" : 55, \"courage\" : 1,", "courage"},
+          {"\"margin\" : 55,", "", "margin"},
+          {"\"formatVersion\" : 1", "\"formatVersion\" : 2", "newer game"},
+        }) {
+      assertTrue(text.contains(bad[0]), bad[0]);
+      FormatException error =
+          assertThrows(FormatException.class, () -> read(text.replace(bad[0], bad[1])), bad[1]);
+      assertTrue(error.getMessage().contains("bots.json"), error.getMessage());
+      assertTrue(error.getMessage().contains(bad[2]), bad[1] + ": " + error.getMessage());
+    }
+  }
+
+  @Test
+  @Krav({"FX_R12.04", "FX_R19.05"})
+  void aFileWithFewerThanThreeLevelsIsRefused() throws IOException {
+    String text = Files.readString(FILE);
+    int hard = text.indexOf(", {\n    \"id\" : \"hard\"");
+    assertTrue(hard > 0, "the hard level in the file");
+    String two = text.substring(0, hard) + " ]\n}\n";
+    FormatException error = assertThrows(FormatException.class, () -> read(two));
+    assertTrue(error.getMessage().contains("at least 3"), error.getMessage());
+  }
+}

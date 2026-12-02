@@ -48,5 +48,8 @@ public final class FormatVersion {
   /** The format of the interface's texts, one file per language, that this build reads. */
   public static final int TEXTS = 1;
 
+  /** The bots' data format this build reads (docs/adr/0063). */
+  public static final int BOTS = 1;
+
   private FormatVersion() {}
 }

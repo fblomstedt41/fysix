@@ -119,7 +119,7 @@ class ProfilesTest {
     game.press("Left");
     game.selectNth("Spelare 2", 1);
     game.press("Right");
-    assertEquals("bot", game.value("Spelare 2"), "Bertil is not offered twice");
+    assertEquals("bot, lätt", game.value("Spelare 2"), "Bertil is not offered twice");
     game.select("Starta");
     game.press("Enter");
     assertTrue(game.session.matchVisible());

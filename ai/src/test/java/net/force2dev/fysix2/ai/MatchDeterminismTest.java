@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import java.io.IOException;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bot;
-import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.Simulation;
@@ -19,23 +18,24 @@ import org.junit.jupiter.api.Test;
 class MatchDeterminismTest {
 
   /**
-   * The state after a minute of a duel between two simple bots on Månringen under Modern, as
-   * computed when this test was written (macOS on Apple M1, Java 21). Any platform, and any later
-   * change that is not meant to alter the game, must give the same value. Recorded again in wave
-   * W5, when the engine began to burn fuel and the tuning values gained the fuel and edge values
+   * The state after a minute of a duel between two bots on Månringen under Modern, as computed when
+   * this test was written (macOS on Apple M1, Java 21). Any platform, and any later change that is
+   * not meant to alter the game, must give the same value. Recorded again in wave W5, when the
+   * engine began to burn fuel and the tuning values gained the fuel and edge values
    * (docs/adr/0052), on top of the W4 gate's changes to the jet and the least mass of a shot in a
    * wave (0055). Recorded again when the fighter came to carry equipment and bombs that weigh
-   * (0060).
+   * (0060). Recorded again in W6, when the simple bot gave way to the duel bot at the middle level,
+   * with seeds 0 and 1 (0063): the simulation is the same, the controls are not.
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x32a54f6dcc8e106eL;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x82a4080b6ebda88fL;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =
         Simulations.create(
             DuelLevelsTest.setup(
                 level, classic ? DuelLevelsTest.classic() : BotWorlds.modern(), 2));
-    Bot a = Bots.simple(600);
-    Bot b = Bots.simple(600);
+    Bot a = BotWorlds.bot("medium", 0);
+    Bot b = BotWorlds.bot("medium", 1);
     for (int t = 0; t < steps; t++) {
       List<PlayerInput> inputs = List.of(a.decide(sim.view(), 0), b.decide(sim.view(), 1));
       sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});

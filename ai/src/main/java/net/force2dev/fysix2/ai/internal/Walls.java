@@ -15,8 +15,21 @@ final class Walls {
    * @return x, y and the distance, or null when there are no walls
    */
   static double[] nearestPoint(List<WallDef> walls, double px, double py) {
+    return nearestPoint(walls, px, py, "");
+  }
+
+  /**
+   * The nearest point on any wall edge but those of one wall.
+   *
+   * @param skip the id of the wall to leave out, or an empty text for none
+   * @return x, y and the distance, or null when there are no other walls
+   */
+  static double[] nearestPoint(List<WallDef> walls, double px, double py, String skip) {
     double[] best = null;
     for (WallDef wall : walls) {
+      if (wall.id().equals(skip)) {
+        continue;
+      }
       List<Point> points = wall.points();
       for (int i = 0; i < points.size(); i++) {
         Point a = points.get(i);
@@ -39,7 +52,15 @@ final class Walls {
 
   /** Even-odd test: is the point inside any wall? */
   static boolean inside(List<WallDef> walls, double px, double py) {
+    return inside(walls, px, py, "");
+  }
+
+  /** Even-odd test: is the point inside any wall but the one named? */
+  static boolean inside(List<WallDef> walls, double px, double py, String skip) {
     for (WallDef wall : walls) {
+      if (wall.id().equals(skip)) {
+        continue;
+      }
       boolean in = false;
       List<Point> polygon = wall.points();
       int n = polygon.size();
@@ -56,6 +77,21 @@ final class Walls {
       }
     }
     return false;
+  }
+
+  /** Tells whether no wall edge crosses the line between two points. */
+  static boolean clearLine(List<WallDef> walls, double ax, double ay, double bx, double by) {
+    for (WallDef wall : walls) {
+      List<Point> points = wall.points();
+      for (int i = 0; i < points.size(); i++) {
+        Point p = points.get(i);
+        Point q = points.get((i + 1) % points.size());
+        if (segmentsCross(ax, ay, bx, by, p.x(), p.y(), q.x(), q.y())) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   /** Tells whether two segments cross. */

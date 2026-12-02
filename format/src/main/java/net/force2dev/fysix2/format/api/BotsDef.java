@@ -1,0 +1,149 @@
+package net.force2dev.fysix2.format.api;
+
+import java.util.List;
+
+/**
+ * The bots' data (FX_R12.02, FX_R12.03, FX_R12.04): the values every bot flies by, and the
+ * difficulty levels, which differ in reaction time, aim error, eagerness to attack and whether the
+ * aim allows for gravity. Read from {@code data/bots.json} (docs/adr/0063).
+ *
+ * @param formatVersion version of the file format, see {@link FormatVersion}
+ * @param behaviour the values every bot flies by, whatever its level
+ * @param levels the difficulty levels, easiest first
+ */
+public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels) {
+
+  /** The aim does not allow for gravity: the shot and the target are taken to fly straight. */
+  public static final String AIM_STRAIGHT = "straight";
+
+  /**
+   * The aim allows for the pull where the bot and the target are now, as if it were the same all
+   * the way: right in a cave, rough near a planet.
+   */
+  public static final String AIM_LOCAL = "local";
+
+  /** The aim follows the shot's and the target's predicted paths through the field (FX_R04.21). */
+  public static final String AIM_PATH = "path";
+
+  /** How a level's aim may allow for gravity. */
+  public static final List<String> AIMS = List.of(AIM_STRAIGHT, AIM_LOCAL, AIM_PATH);
+
+  /** Copies the list; a file without one is wrong. */
+  public BotsDef {
+    if (levels == null) {
+      throw new IllegalArgumentException("levels: must be a list");
+    }
+    levels = List.copyOf(levels);
+  }
+
+  /**
+   * A difficulty level by its id.
+   *
+   * @param id the level's id
+   * @return the level
+   * @throws IllegalArgumentException when there is no level with that id
+   */
+  public Level level(String id) {
+    for (Level level : levels) {
+      if (level.id().equals(id)) {
+        return level;
+      }
+    }
+    throw new IllegalArgumentException("no bot level '" + id + "'");
+  }
+
+  /**
+   * The values every bot flies by. Distances are in e, times in seconds, angles in radians, shares
+   * from 0 to 1.
+   *
+   * @param lookAhead how far ahead, in seconds of coasting beyond its reaction time, the bot looks
+   *     for a body, a wall or the edge of the field in its way (FX_R12.03)
+   * @param pathStep the time between two points of that path that it checks
+   * @param margin how near a wall or the edge, beyond its own radius, counts as danger
+   * @param contactGap ships whose hulls are nearer than this count as touching, and the bot pulls
+   *     away from the other ship
+   * @param dodgeTime a shot of another team that will pass within reach within this time is fire to
+   *     dodge
+   * @param dodgeMargin how near beyond the two radii a shot's passing counts as a hit
+   * @param dodgeBelow it dodges only when its shield is below this share of a full one; above, it
+   *     lets the shield take the shot and keeps fighting
+   * @param refuelBelow below this share of a full tank the bot goes to a pad that gives fuel, when
+   *     the level has one for its team
+   * @param repairBelow below this share of a whole hull it goes to a pad that mends
+   * @param serviceUntil it stays landed on the pad until it has this share of what it came for
+   * @param serviceGiveUp a trip to a pad that has not ended on the pad after this many seconds is
+   *     given up, and it tries no more in that life
+   * @param padApproach how high above the pad it starts its descent
+   * @param descentSpeed how fast it sinks onto the pad, and the most it moves sideways meanwhile
+   * @param landingTilt the most its nose leans from straight up as it sinks, so that it lands
+   * @param cruiseSpeed the speed it keeps toward a pad or the place it holds
+   * @param steerGain how hard it corrects its velocity: the inverse of the time it gives itself to
+   *     make up a difference
+   * @param placeGain how fast it closes on a place it heads for, in e/s for each e away; well below
+   *     the steer gain, so that it comes to rest there instead of swinging past
+   * @param aligned it gives gas only when its nose is this close to where it wants to push
+   * @param closeIn the share of its firing range within which it stops closing in on its target
+   * @param approachSpeed the fastest it closes in on its target, before its eagerness
+   * @param standoff how high above a landed target it climbs to fire down at it; where nothing
+   *     pulls, nearer than this to a landed target it backs away to get room to aim
+   * @param firingRange the farthest it fires at a target, before its eagerness
+   * @param aimed it fires when its nose is this close to the aim
+   * @param orbitPull with no one to fight, it holds an orbit round a body that pulls harder than
+   *     this at its place, in e/s², and otherwise hovers where it is
+   * @param detourOffsets the sideways offsets from the middle of the line to a target behind a
+   *     wall, tried in this order, for a place from which the target can be seen
+   * @param detourSteps the distances up, down and to the sides of the bot and the target, tried in
+   *     this order, for such a place
+   */
+  public record Behaviour(
+      double lookAhead,
+      double pathStep,
+      double margin,
+      double contactGap,
+      double dodgeTime,
+      double dodgeMargin,
+      double dodgeBelow,
+      double refuelBelow,
+      double repairBelow,
+      double serviceUntil,
+      double serviceGiveUp,
+      double padApproach,
+      double descentSpeed,
+      double landingTilt,
+      double cruiseSpeed,
+      double steerGain,
+      double placeGain,
+      double aligned,
+      double closeIn,
+      double approachSpeed,
+      double standoff,
+      double firingRange,
+      double aimed,
+      double orbitPull,
+      List<Double> detourOffsets,
+      List<Double> detourSteps) {
+
+    /** Copies the lists; a file without them is wrong. */
+    public Behaviour {
+      if (detourOffsets == null || detourSteps == null) {
+        throw new IllegalArgumentException("detourOffsets, detourSteps: must be lists");
+      }
+      detourOffsets = List.copyOf(detourOffsets);
+      detourSteps = List.copyOf(detourSteps);
+    }
+  }
+
+  /**
+   * A difficulty level (FX_R12.04).
+   *
+   * @param id the level's name in the program, such as {@code easy}
+   * @param reactionTime how often the bot thinks again, in seconds; between times it keeps to its
+   *     plan
+   * @param aimError the most its aim is off, in radians, drawn anew each time it thinks
+   * @param eagerness from 0 to 1: the share of the firing range it fires within, and of the speed
+   *     it closes in at
+   * @param aim whether and how the aim allows for gravity: one of {@link #AIMS}
+   */
+  public record Level(
+      String id, double reactionTime, double aimError, double eagerness, String aim) {}
+}

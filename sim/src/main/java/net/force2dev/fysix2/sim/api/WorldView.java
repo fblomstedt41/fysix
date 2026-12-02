@@ -2,6 +2,7 @@ package net.force2dev.fysix2.sim.api;
 
 import java.util.List;
 import net.force2dev.fysix2.format.api.GateDef;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.WallDef;
 
 /**
@@ -79,6 +80,15 @@ public interface WorldView {
    * @return the gates; empty on a level without
    */
   List<GateDef> gates();
+
+  /**
+   * The level's pads, as the level gives them (FX_R07.03.08): where a landed ship is given fuel, is
+   * mended or changes its equipment, so that a bot can find one (FX_R12.02). A pad is also a wall,
+   * among {@link #walls()}, named as the pad.
+   *
+   * @return the pads; empty on a level without
+   */
+  List<PadDef> pads();
 
   /**
    * The number of shots in flight.

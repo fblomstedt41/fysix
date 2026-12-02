@@ -15,9 +15,10 @@ import net.force2dev.fysix2.sim.api.Simulations;
 
 /**
  * How a duel is recorded and played back (FX_R18.09): the recording's header names the level, the
- * rule set and each slot's lives and ability, and carries the program version and the checksums of
- * the level and of the data the duel was played with (FX_R18.23). Every slot flies the fighter with
- * the game's weapons, on its own team.
+ * rule set and each slot's lives, ability, rounds and who flew it, and carries the program version
+ * and the checksums of the level and of the data the duel was played with (FX_R18.23). Every slot
+ * flies the fighter with the game's weapons, on its own team. A bot's controls are recorded like a
+ * person's, so a recording plays back without the bot.
  */
 public final class DuelRecording {
 
@@ -30,6 +31,12 @@ public final class DuelRecording {
           "data/weapons/bomb.json",
           "data/weapons/shrapnel.json");
 
+  /** In a recording's setup line: a person flew the slot. */
+  static final String PERSON = "person";
+
+  /** In a recording's setup line: the racing bot flew the slot. */
+  static final String RACER = "racer";
+
   private DuelRecording() {}
 
   /**
@@ -40,6 +47,7 @@ public final class DuelRecording {
    * @param level the level's path
    * @param rules the rule set's path
    * @param pilots the slots
+   * @param flown who flew each slot: a person, a bot's level, or the racing bot
    * @param seed the simulation's seed
    * @param mode the match's mode: a duel or a race
    * @return the header
@@ -50,6 +58,7 @@ public final class DuelRecording {
       String level,
       String rules,
       List<Pilot> pilots,
+      List<String> flown,
       long seed,
       String mode) {
     ByteArrayOutputStream all = new ByteArrayOutputStream();
@@ -59,13 +68,16 @@ public final class DuelRecording {
     all.writeBytes(data.file(rules));
     StringBuilder setup =
         new StringBuilder(mode).append(' ').append(level).append(' ').append(rules);
-    for (Pilot pilot : pilots) {
+    for (int slot = 0; slot < pilots.size(); slot++) {
+      Pilot pilot = pilots.get(slot);
       setup.append(' ').append(pilot.lives()).append(':').append(pilot.ability().name());
       // The rounds carried, one number per mount (docs/adr/0060).
       setup.append(':');
       for (int m = 0; m < pilot.rounds().size(); m++) {
         setup.append(m == 0 ? "" : ",").append(pilot.rounds().get(m));
       }
+      // Who flew it: a person, a bot's level or the racing bot (docs/adr/0063).
+      setup.append(':').append(flown.get(slot));
     }
     return new ReplayHeader(
         build,
@@ -98,6 +110,7 @@ public final class DuelRecording {
       throw new ReplayException("the duel was played on a level or under rules this game lacks");
     }
     List<Pilot> pilots = new ArrayList<>();
+    List<String> flown = new ArrayList<>();
     try {
       for (int slot = 0; slot + 3 < words.length; slot++) {
         String[] pilot = words[slot + 3].split(":", -1);
@@ -112,12 +125,14 @@ public final class DuelRecording {
         pilots.add(
             new Pilot(
                 data.fighter, slot, Integer.parseInt(pilot[0]), Ability.valueOf(pilot[1]), rounds));
+        // A recording from before W6 does not say who flew; what flew is in the controls.
+        flown.add(pilot.length > 3 ? pilot[3] : "");
       }
     } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
       throw new ReplayException("the recording's setup is damaged: " + replay.header().setup());
     }
     ReplayHeader current =
-        header(data, build, words[1], words[2], pilots, replay.header().seed(), words[0]);
+        header(data, build, words[1], words[2], pilots, flown, replay.header().seed(), words[0]);
     Simulation simulation =
         Simulations.create(
             new MatchSetup(
