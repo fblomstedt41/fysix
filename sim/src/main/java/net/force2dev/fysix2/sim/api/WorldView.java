@@ -38,14 +38,15 @@ public interface WorldView {
   double height();
 
   /**
-   * Number of ships, one per player slot.
+   * Number of ships, one per slot: the players' slots first, then those of the ships the computer
+   * flies (docs/adr/0065).
    *
    * @return the number of ships
    */
   int shipCount();
 
   /**
-   * The ship of a player slot.
+   * The ship of a slot.
    *
    * @param slot 0 to {@link #shipCount()} - 1
    * @return the ship's current state
@@ -53,8 +54,8 @@ public interface WorldView {
   ShipState ship(int slot);
 
   /**
-   * What the ship of a player slot has left: hull, shield, energy, fuel, whether it is destroyed,
-   * and its team (FX_R03.08).
+   * What the ship of a slot has left: hull, shield, energy, fuel, whether it is destroyed, and its
+   * team (FX_R03.08).
    *
    * @param slot 0 to {@link #shipCount()} - 1
    * @return the ship's resources

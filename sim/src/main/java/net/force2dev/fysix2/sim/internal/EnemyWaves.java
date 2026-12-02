@@ -9,9 +9,11 @@ import net.force2dev.fysix2.sim.api.WavesStatus;
 /**
  * The mode Waves (FX_R09.01.04): the players together against the level's waves of computer ships,
  * one after another. Each wave comes after its pause, counted from the start or from when the wave
- * before it was beaten: when none of its ships is left. The players win when the last wave is
- * beaten, or when the time is up with one of them still in the match; they lose when none of them
- * is left. Not to be confused with {@link Waves}, the shockwaves.
+ * before it was beaten: when none of its ships is left. A wave after another comes at least a step
+ * after that one was beaten, whatever its pause, so that the slots are seen empty in between. The
+ * players win when the last wave is beaten, or when the time is up with one of them still in the
+ * match; they lose when none of them is left. Not to be confused with {@link Waves}, the
+ * shockwaves.
  */
 final class EnemyWaves {
 
@@ -73,7 +75,9 @@ final class EnemyWaves {
       }
       wave++;
       sent = false;
-      countdown = steps(waves.get(wave).pause());
+      // At least one step with the waves' slots empty, so that whoever flies a slot sees its ship
+      // gone before the next comes in it, even after a pause of 0.
+      countdown = StrictMath.max(1, steps(waves.get(wave).pause()));
     }
     if (!sent) {
       if (countdown > 0) {

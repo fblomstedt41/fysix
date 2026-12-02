@@ -411,6 +411,9 @@ class FormatsTest {
     assertRejected(
         json.replace("\"behaviour\" : \"path\"", "\"behaviour\" : \"dance\""),
         "enemies[vakt].behaviour");
+    assertRejected(
+        json.replace("\"behaviour\" : \"path\"", "\"behaviour\" : null"),
+        "enemies[vakt].behaviour");
     // What a ship names is the simulation's to check (ComputerShipTest); the file may name nothing
     // yet, so that the editor can hold a ship whose path is still to be drawn.
     read(json.replace("\"path\" : \"runda\"", "\"path\" : \"\""));

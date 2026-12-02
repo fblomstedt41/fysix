@@ -98,7 +98,8 @@ public final class MatchStats implements EventSink, Match.InputListener {
   /**
    * What each player did so far.
    *
-   * @return one entry per player slot, in slot order
+   * @return one entry per slot, in slot order; the computer's ships' slots come after the players'
+   *     (docs/adr/0065)
    */
   public List<PlayerStats> players() {
     List<PlayerStats> all = new ArrayList<>();

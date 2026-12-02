@@ -6,7 +6,8 @@ import java.util.List;
  * Everything the simulation is told for one step.
  *
  * @param tick number of the step this input belongs to, starting at 0
- * @param players one entry per player slot, in slot order
+ * @param players one entry per slot, in slot order: the players' slots, and after them the slots of
+ *     the ships the computer flies, whose controls come from its bots (docs/adr/0065)
  * @param commands world changes to apply at the start of the step, in order
  */
 public record TickInput(long tick, List<PlayerInput> players, List<Command> commands) {

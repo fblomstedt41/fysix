@@ -293,7 +293,7 @@ public final class World implements Simulation {
             waves.start(blast.x(), blast.y(), blast.push(), blast.radius(), -1, now, happened);
       }
     }
-    respawns.step(now, duel.over, happened);
+    respawns.step(now, duel.over || enemyWaves.over, happened);
     combat.rememberStart();
     for (int i = 0; i < ships.count; i++) {
       if (ships.destroyed[i]) {

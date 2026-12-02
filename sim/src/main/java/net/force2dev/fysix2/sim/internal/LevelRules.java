@@ -58,6 +58,17 @@ public final class LevelRules {
     if (setup.race() && setup.level().gates().isEmpty()) {
       problems.add("a race needs at least one gate");
     }
+    if (setup.waves()) {
+      for (int i = 1; i < setup.pilots().size(); i++) {
+        if (setup.pilots().get(i).team() != setup.pilots().get(0).team()) {
+          problems.add(
+              "pilots["
+                  + i
+                  + "]: the players of the waves share one team, the first player's"
+                  + " (FX_R09.01.04)");
+        }
+      }
+    }
     List<String> weapons = new ArrayList<>();
     for (WeaponDef weapon : setup.weapons()) {
       weapons.add(weapon.id());

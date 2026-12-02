@@ -21,9 +21,9 @@ public interface Simulation {
    * @param input controls and commands for this step
    * @param out receives the events of the step
    * @throws IllegalArgumentException when {@code input.tick()} is not {@link #tick()}, when the
-   *     number of player inputs is not the number of player slots, or when a command names a tuning
-   *     value that does not exist or gives it a value the simulation has no meaning for. The world
-   *     is unchanged in that case.
+   *     number of inputs is not the number of slots, the players' and the computer's, or when a
+   *     command names a tuning value that does not exist or gives it a value the simulation has no
+   *     meaning for. The world is unchanged in that case.
    * @throws IllegalStateException when called from the sink of a step in progress
    */
   void step(TickInput input, EventSink out);

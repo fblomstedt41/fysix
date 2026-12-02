@@ -179,6 +179,15 @@ class WavesGameTest {
       game.session.frame(GameSessionTest.FRAME);
     }
     assertTrue(game.session.view().shipCount() > 4, "the computer's slots after the players'");
+    for (int slot = 0; slot < 4; slot++) {
+      assertEquals(
+          game.session.view().status(0).team(),
+          game.session.view().status(slot).team(),
+          "the four seats fly for one team");
+    }
+    assertTrue(
+        game.session.view().status(4).team() != game.session.view().status(0).team(),
+        "the computer's ship is of another");
     assertTrue(
         !game.session.view().status(4).destroyed(), "the first wave's first ship is in play");
     game.press("Escape");

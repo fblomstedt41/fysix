@@ -231,6 +231,58 @@ class ComputerShipTest {
         Simulations.check(stray, TestWorlds.tuning(), 1));
   }
 
+  @Test
+  @Krav({"FX_R19.05", "FX_R12.07"})
+  void aComputerShipWithoutABehaviourIsNamedAndTheCheckDoesNotThrow() {
+    List<String> problems =
+        check(new EnemyDef("a", "enemy-drone", 2500, 2500, 0, 1, null, "", "", "", ""));
+    assertEquals(1, problems.size(), problems.toString());
+    assertTrue(problems.get(0).contains("enemies[a].behaviour"), problems.toString());
+  }
+
+  @Test
+  @Krav("FX_R09.01.04")
+  void theNextWaveComesAStepAfterTheOneBeforeIsBeatenThoughItsPauseIsNone() {
+    // So that whoever flies a slot sees its ship gone before the next comes in it.
+    LevelDef level =
+        fire(TestWorlds.level(6000, 3000), 4000, 1000)
+            .spawn(500, 500, 0)
+            .modes("waves")
+            .enemy(enemy("a1", 4500, 1500, "a"))
+            .wave(0, "a")
+            .wave(0, "a")
+            .build();
+    Simulation sim = Simulations.create(match(level, TestWorlds.modern(), MatchSetup.WAVES, 1));
+    List<SimEvent> events = run(sim, 120 * 10, Map.of());
+    List<Long> began =
+        events.stream().filter(SimEvent.WaveBegan.class::isInstance).map(SimEvent::tick).toList();
+    long beaten =
+        events.stream()
+            .filter(e -> e instanceof SimEvent.Destroyed d && d.slot() == 1)
+            .findFirst()
+            .orElseThrow()
+            .tick();
+    assertEquals(List.of(0L, beaten + 1), began);
+  }
+
+  @Test
+  @Krav({"FX_R09.01.04", "FX_R19.05"})
+  void aMatchOfTheWavesWhosePlayersAreOnDifferentTeamsIsRefused() {
+    MatchSetup apart =
+        new MatchSetup(
+            twoWaves(500, 500),
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(TestWorlds.cannon()),
+            List.of(new Pilot(TestWorlds.fighter(), 0, 1), new Pilot(TestWorlds.fighter(), 1, 1)),
+            0L,
+            MatchSetup.WAVES,
+            List.of(DRONE));
+    assertTrue(
+        Simulations.check(apart).stream().anyMatch(p -> p.startsWith("pilots[1]: the players")),
+        Simulations.check(apart).toString());
+  }
+
   /** What the simulation finds wrong with a level that has the zone, the path and one ship. */
   private static List<String> check(EnemyDef enemy) {
     LevelDef level =

@@ -54,12 +54,13 @@ public final class Match {
    * Creates a match.
    *
    * @param simulation the simulation to drive
-   * @param sources one input source per player slot, in slot order
+   * @param sources one input source per slot of the simulation, in slot order: the players', and
+   *     after them one for each slot of the ships the computer flies (docs/adr/0065)
    */
   public Match(Simulation simulation, List<InputSource> sources) {
     if (sources.size() != simulation.view().shipCount()) {
       throw new IllegalArgumentException(
-          "need one input source per player slot: "
+          "need one input source per slot: "
               + simulation.view().shipCount()
               + " slots, "
               + sources.size()

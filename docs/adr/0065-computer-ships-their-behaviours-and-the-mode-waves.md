@@ -170,3 +170,24 @@ The plan's automatic proofs for W6, for the enemies. It runs in `check`, about 4
 1. Should the mode Waves end when the level's last wave is beaten, as built, or go on without end, each round harder?
 2. The enemy types are separate ship classes with the prefix `enemy-`. Should W8's player Fighter and Bomber be the same classes as the enemy fighter and bomber instead?
 3. A ship of a wave comes in protected for as long as a ship that comes back. Is that wanted, or should it come in unprotected?
+
+## Addendum, 2026-12-02: what the reviews found
+
+`arkitekturvakt` (`docs/waves/W6/arkitektur-fiender.md`) and `kravrevisor` (`docs/waves/W6/krav-fiender.md`) reviewed `3c6d363`, `4ec9061` and `e9e233c`.
+
+**Done:**
+- **A `null` behaviour** made the level reader, and so `Simulations.check`, throw instead of naming the field. It is now refused with `enemies[…].behaviour` named, and a test shows the check does not throw.
+- **A wave with a pause of 0** could come in the same step as the wave before was beaten, so that a slot's pilot never saw its ship gone and flew the new ship with the old class and orders. A wave after another now comes at least one step after the one before is beaten; a test shows it, and fails with the old rule.
+- **The players of the Waves on different teams** are refused by the simulation's check of a match; the winner is the first player's team.
+- **No ship comes back once the waves are over,** as none does once a duel is over.
+- **"Player slot"** in the Javadoc of `TickInput`, `Simulation.step`, `WorldView`, `Match`, `ReplayHeader` and `MatchStats` now says "slot", the players' and the computer's; `granssnitt.md` and `moduler.md` follow.
+- **The constructor of `Ships` that no one called** is gone.
+- **The players of the Waves on one team in the game** is now asserted by `WavesGameTest` (slots 0 to 3 on one team, the computer's slot 4 on another); a planted fault giving each seat its own team was not caught before.
+
+**Still open, or a note:**
+- **`MatchSetup` was frozen at W5** (`0064`), where new modes are additions. The new component `ships` changes the record's canonical constructor and its equality; the constructors of W5 are kept, so no caller had to change. It is a change to a frozen type, decided here.
+- **Not shown by a test:** how the game draws a computer ship (its class's outline in the embers' colour; no probe image has one), and that the enemies' difficulty chosen in the setup reaches their pilots (a planted fault flying them always at medium passed every test). Both are for the playtest, and the image review when a probe is made.
+- **The plan counts the deaths by planets and walls in matches;** the waves are bounded per ship. By matches, `fiender.md` gives 4 of 8 at easy, 1 of 8 at medium and 2 of 8 at hard. The unit is a question for the customer.
+- **"Harder and harder"** is the shipped level's, measured by the hull and shield each wave sends; the mode does not make a builder's waves harder by itself.
+- **Small numbers still in code:** `Combat.MINE_GAP` (1 e behind the ship) and the bot's factors carried over from `0063`.
+- **`SimEvent.WaveBegan` has no consumer in the game yet;** a sound or a banner for it is for W9.

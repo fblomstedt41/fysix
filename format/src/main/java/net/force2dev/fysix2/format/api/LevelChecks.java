@@ -376,7 +376,7 @@ public final class LevelChecks {
           where + "ship: must name the ship class it flies");
       require(enemy.team() >= 0, source, where + "team: a team, 0 or more");
       require(
-          EnemyDef.BEHAVIOURS.contains(enemy.behaviour()),
+          enemy.behaviour() != null && EnemyDef.BEHAVIOURS.contains(enemy.behaviour()),
           source,
           where + "behaviour: must be one of " + EnemyDef.BEHAVIOURS);
       require(

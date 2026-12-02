@@ -135,10 +135,6 @@ final class Ships {
   /** Steps left of a change of mass or size; 0 when there is none. */
   final int[] changeLeft;
 
-  Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots, List<WeaponDef> weapons) {
-    this(spawns, players, pilots, weapons, 0);
-  }
-
   /**
    * The players' ships at their start points, and after them the computer's slots, out of play.
    *
