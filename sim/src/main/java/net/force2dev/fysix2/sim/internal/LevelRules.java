@@ -51,6 +51,17 @@ public final class LevelRules {
    */
   public static List<String> problems(MatchSetup setup) {
     List<String> problems = new ArrayList<>();
+    for (int w = 0; w < setup.weapons().size(); w++) {
+      String id = setup.weapons().get(w).id();
+      if (id == null || id.isBlank()) {
+        // Ships and turrets name their weapons; nothing more can be judged without the name. The
+        // format refuses such a weapon in a file (architecture review W6, N5).
+        problems.add("weapons[" + w + "].id: must not be empty");
+      }
+    }
+    if (!problems.isEmpty()) {
+      return problems;
+    }
     if (!setup.level().modes().contains(MatchSetup.levelMode(setup.mode()))) {
       problems.add("the level is not for the mode '" + setup.mode() + "' (FX_R09.02)");
     }

@@ -232,3 +232,13 @@ The review is `docs/waves/W6/flyglabb.md`, of `9a6a186`.
   - **Why not let the body set it off:** the rule already holds for the level's own mines and turrets, and a blast set off by a moon would be booked on the layer at a time the layer did not choose.
   - **Not covered, as in the level's check:** a moon of a body that itself moves sweeps no fixed ring. Both check only where such a moon is now. No shipped level has one.
   - **Test:** `ComputerShipTest.anAnchoredMineIsNotLaidWhereAMovingBodyWouldPassThroughIt`, which fails with the old rule. A planted fault that makes the shared rule find no way is caught by it and by three tests of the level's check.
+
+## Addendum, 2026-12-03: the W6 gate architecture review's notes N1, N3 and N5
+
+The review is `docs/waves/W6/arkitektur.md`, of `9a6a186`. Weapon format 3 and level format 6 are not yet frozen, so these are settled before they are.
+
+- **N5, a weapon without a name, and a list given as null.**
+  - **A weapon's `id`** must now be given and not blank (`DataChecks.weapon`, `id: must not be empty`). A file with `"id": null` was read, and the match's check then threw in `Ships.shotMass`. This holds for a weapon file of any version, as it is checked after the migration; a weapon of version 2 without a name could not be used either, since ships and turrets name their weapons. The match's check also names such a weapon made in memory, `weapons[i].id: must not be empty`, and judges nothing more, so it does not throw. Other data files with an id, the ship class among them, are frozen at W5 and keep their rules; a nameless ship class made in memory can still make the check throw.
+  - **A list or a map given as null, and an entry of a list given as null,** are refused in every file as before, but now named: `walls: must be a list, not null`, `paths[0].points[1]: must not be null` (`JsonCodec`). The reader walks the document along the record type it is to become, before the library builds it, so every format is covered alike. Nothing that was read before is refused now: the records copy their lists and maps, which never took null.
+  - **Not done:** number bounds for weapons, which the review also raised. A weapon is the game's own file; its values are the game's tuning, checked to be meaningful, not bounded as a builder's level is.
+  - **Tests:** `FormatsTest.aWeaponWithoutANameIsRefusedNamingItsId`, `FormatsTest.aListOrAnEntryOfOneGivenAsNullIsRefusedNamingIt` and `LevelRulesTest.aMatchWithAWeaponWithoutANameIsRefusedNamingItAndTheCheckDoesNotThrow`; each fails without its change.

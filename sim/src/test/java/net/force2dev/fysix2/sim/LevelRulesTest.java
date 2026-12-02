@@ -303,4 +303,39 @@ class LevelRulesTest {
             () -> Simulations.check(level, TestWorlds.tuning(), 1));
     assertTrue(problems.stream().noneMatch(p -> p.contains("Memory")), problems.toString());
   }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aMatchWithAWeaponWithoutANameIsRefusedNamingItAndTheCheckDoesNotThrow() {
+    // The format refuses such a weapon in a file; made in memory, it made the check throw
+    // (architecture review W6, N5).
+    net.force2dev.fysix2.format.api.WeaponDef nameless =
+        new net.force2dev.fysix2.format.api.WeaponDef(
+            net.force2dev.fysix2.format.api.FormatVersion.WEAPON,
+            null,
+            600,
+            6,
+            0.05,
+            1.5,
+            10,
+            0.0005,
+            3,
+            1,
+            4,
+            0,
+            12);
+    LevelDef level = TestWorlds.level(4000, 4000).spawn(500, 500, 0).spawn(3500, 500, 0).build();
+    List<String> problems =
+        Simulations.check(
+            new net.force2dev.fysix2.sim.api.MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(nameless, TestWorlds.cannon()),
+                List.of(
+                    new net.force2dev.fysix2.sim.api.Pilot(TestWorlds.fighter(), 0, 3),
+                    new net.force2dev.fysix2.sim.api.Pilot(TestWorlds.fighter(), 1, 3)),
+                0L));
+    assertEquals(List.of("weapons[0].id: must not be empty"), problems);
+  }
 }
