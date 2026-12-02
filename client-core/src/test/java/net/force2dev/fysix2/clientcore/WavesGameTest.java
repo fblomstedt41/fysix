@@ -50,7 +50,7 @@ class WavesGameTest {
       """;
 
   @Test
-  @Krav({"FX_R09.01.04", "FX_R16.04", "FX_R18.09"})
+  @Krav({"FX_R09.01.04", "FX_R16.04"})
   void theWavesAreChosenPlayedShownEndedWithTheirResultsAndRecorded() {
     MemoryHome home = new MemoryHome();
     home.files.put("banor/provvagen.json", ONE_WAVE.getBytes(StandardCharsets.UTF_8));
@@ -143,8 +143,8 @@ class WavesGameTest {
   }
 
   @Test
-  @Krav("FX_R09.01.04")
-  void fourSeatsFlyTheWavesTogether() {
+  @Krav({"FX_R09.01.04", "FX_R18.09"})
+  void fourSeatsFlyTheWavesTogetherAndTheMatchPlaysBack() {
     GameSessionTest.Game game = new GameSessionTest.Game();
     game.press("Enter");
     game.select("Läge");
@@ -173,5 +173,25 @@ class WavesGameTest {
         java.util.Collections.nCopies(4, "Liv 3   Överlev vågorna"),
         shown,
         "four players, each with the lives of the waves");
+    // The first wave comes after five seconds; a while into it the match is left, and its
+    // recording, the computer's ships' controls with the players', plays back to the same end.
+    for (int f = 0; f < 60 * 12; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertTrue(game.session.view().shipCount() > 4, "the computer's slots after the players'");
+    assertTrue(
+        !game.session.view().status(4).destroyed(), "the first wave's first ship is in play");
+    game.press("Escape");
+    game.select("Avbryt matchen");
+    game.press("Enter");
+    net.force2dev.fysix2.session.api.Replay recorded = game.recordings.get(0);
+    assertTrue(recorded.header().setup().startsWith("waves levels/vagbrytaren.json "));
+    assertEquals(
+        recorded.endHash(),
+        net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
+            GameSessionTest.data(Map.of()),
+            "test-build",
+            net.force2dev.fysix2.session.api.Replay.read(recorded.write())),
+        "it plays back, without the bots, to the same end");
   }
 }

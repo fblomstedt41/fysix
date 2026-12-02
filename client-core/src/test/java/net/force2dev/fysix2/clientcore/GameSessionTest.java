@@ -341,7 +341,7 @@ class GameSessionTest {
   }
 
   /** The game's files, with some replaced. */
-  private static net.force2dev.fysix2.clientcore.internal.GameData data(
+  static net.force2dev.fysix2.clientcore.internal.GameData data(
       java.util.Map<String, byte[]> replaced) {
     Path assets = Path.of(System.getProperty("fysix.assets"));
     return net.force2dev.fysix2.clientcore.internal.GameData.read(
