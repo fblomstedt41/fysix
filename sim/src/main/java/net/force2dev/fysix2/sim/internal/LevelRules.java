@@ -13,6 +13,7 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -91,6 +92,15 @@ public final class LevelRules {
                 + "]: fires the weapon '"
                 + turret.weapon()
                 + "', which the match does not have");
+      } else if (setup.weapons().get(weapons.indexOf(turret.weapon())).laysMines()) {
+        // A turret fires shots; one of a weapon that lays mines would never go off, and the
+        // field would have no effect (FX_R07.04; architecture review W6, N1).
+        problems.add(
+            "turrets["
+                + turret.id()
+                + "].weapon: '"
+                + turret.weapon()
+                + "' lays mines, and a turret fires shots");
       }
     }
     for (int i = 0; i < setup.pilots().size(); i++) {
@@ -155,6 +165,19 @@ public final class LevelRules {
       named(enemy.escort(), uses.equals("escort"), others, where + "escort", problems);
       if (!enemy.group().isEmpty() && !sent.contains(enemy.group())) {
         problems.add(where + "group: no wave sends in the group '" + enemy.group() + "'");
+      }
+    }
+    for (PathDef path : level.paths()) {
+      // A ship told to fly to a point beyond the field flies into the edge (architecture review
+      // W6, N3).
+      for (int p = 0; p < path.points().size(); p++) {
+        Point point = path.points().get(p);
+        if (point.x() < 0
+            || point.y() < 0
+            || point.x() > level.width()
+            || point.y() > level.height()) {
+          problems.add("paths[" + path.id() + "].points[" + p + "]: outside the playing field");
+        }
       }
     }
     for (int w = 0; w < level.waves().size(); w++) {

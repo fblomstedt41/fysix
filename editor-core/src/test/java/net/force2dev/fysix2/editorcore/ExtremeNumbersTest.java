@@ -202,7 +202,7 @@ class ExtremeNumbersTest {
     places.put(ObjectKind.CONTAINER, new double[] {4000, 3200});
     places.put(ObjectKind.MINE, new double[] {2000, 1200});
     places.put(ObjectKind.ENEMY, new double[] {1000, 3500});
-    places.put(ObjectKind.PATH, new double[] {500, 3700});
+    places.put(ObjectKind.PATH, new double[] {1000, 3700});
     for (ObjectKind kind : ObjectKind.values()) {
       double[] at = places.get(kind);
       assertTrue(at != null, "a place for " + kind);

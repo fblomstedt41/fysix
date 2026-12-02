@@ -422,4 +422,48 @@ class TurretTest {
         problems.stream().anyMatch(p -> p.startsWith("turrets[torn]: in the path of the body")),
         problems.toString());
   }
+
+  @Test
+  @Krav({"FX_R07.03.07", "FX_R07.04"})
+  void aTurretGivenAWeaponThatLaysMinesIsRefusedAndEveryOtherShippedWeaponIsTaken()
+      throws java.io.IOException {
+    // A turret fires shots; given the minelayer's weapon it fired shots that never went off, of no
+    // effect (architecture review W6, N1).
+    List<WeaponDef> shipped = new ArrayList<>();
+    try (var files = java.nio.file.Files.list(java.nio.file.Path.of("..", "assets/data/weapons"))) {
+      for (java.nio.file.Path file : files.sorted().toList()) {
+        try (var in = java.nio.file.Files.newInputStream(file)) {
+          shipped.add(
+              net.force2dev.fysix2.format.api.Formats.readWeapon(
+                  in, file.getFileName().toString()));
+        }
+      }
+    }
+    assertTrue(shipped.stream().anyMatch(WeaponDef::laysMines), "a shipped weapon lays mines");
+    for (WeaponDef weapon : shipped) {
+      LevelDef level =
+          TestWorlds.level(3000, 3000)
+              .turret(new TurretDef("torn", 1500, 1500, 1, weapon.id(), 90, 360, 90, 0))
+              .spawn(500, 500, 0)
+              .build();
+      List<String> problems =
+          Simulations.check(
+              new MatchSetup(
+                  level,
+                  TestWorlds.tuning(),
+                  TestWorlds.modern(),
+                  shipped,
+                  List.of(new Pilot(TestWorlds.fighter(), 0, 3)),
+                  0L));
+      assertEquals(
+          weapon.laysMines()
+              ? List.of(
+                  "turrets[torn].weapon: '"
+                      + weapon.id()
+                      + "' lays mines, and a turret fires shots")
+              : List.of(),
+          problems,
+          weapon.id());
+    }
+  }
 }

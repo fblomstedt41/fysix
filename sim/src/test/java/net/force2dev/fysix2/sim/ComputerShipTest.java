@@ -232,6 +232,34 @@ class ComputerShipTest {
   }
 
   @Test
+  @Krav({"FX_R12.07", "FX_R07.09"})
+  void aPathsPointOutsideThePlayingFieldIsAProblem() {
+    // A ship sent there would fly into the edge (architecture review W6, N3).
+    for (Point outside :
+        new Point[] {new Point(-1, 2000), new Point(4001, 2000), new Point(2000, 1_000_000)}) {
+      LevelDef level =
+          TestWorlds.level(4000, 4000)
+              .spawn(500, 500, 0)
+              .path(
+                  new net.force2dev.fysix2.format.api.PathDef(
+                      "runda", List.of(new Point(1000, 3000), outside), false))
+              .build();
+      assertEquals(
+          List.of("paths[runda].points[1]: outside the playing field"),
+          Simulations.check(level, TestWorlds.tuning(), 1),
+          outside.toString());
+    }
+    LevelDef edge =
+        TestWorlds.level(4000, 4000)
+            .spawn(500, 500, 0)
+            .path(
+                new net.force2dev.fysix2.format.api.PathDef(
+                    "runda", List.of(new Point(0, 0), new Point(4000, 4000)), false))
+            .build();
+    assertEquals(List.of(), Simulations.check(edge, TestWorlds.tuning(), 1), "on the edge");
+  }
+
+  @Test
   @Krav({"FX_R19.05", "FX_R12.07"})
   void aComputerShipWithoutABehaviourIsNamedAndTheCheckDoesNotThrow() {
     List<String> problems =
