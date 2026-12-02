@@ -284,7 +284,7 @@ class WavesGameTest {
   }
 
   @Test
-  @Krav({"FX_R09.01.04", "FX_R07.09"})
+  @Krav("FX_R09.01.04")
   void onTheWaveLevelThePlayersStartOnThePlanetUnhurtAndTheirSharedPadIsNoOnesColour() {
     // Two players together on Vågbrytaren, before the first wave: both have come to rest landed
     // and whole, not fallen onto the planet's slope (bildgranskare W6, B2), and the pad of the
