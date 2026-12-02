@@ -121,7 +121,7 @@ The cannon turret exists (`0062`). **Turrets on mother ships (FX_R06.10) wait fo
 - **The display:** a computer ship is drawn with its class's outline in the embers' colour, and its shots in the same; player 4 shares the colour but has the fighter's outline and its mark. Each player's display shows its lives and the wave: "Wave 2 of 6 in 8 s", then "Wave 2 of 6   Enemies left 5".
 - **The results:** every wave beaten, or after how many the players fell; the players' rows only; and the waves beaten and the enemies shot down.
 - **The recording:** a match of the waves is recorded and played back as a duel is; its header counts the computer's slots among its slots, and its checksums cover the enemy classes and the mine weapon.
-- **The shipped level:** `levels/vagbrytaren.json`, "Vågbrytaren": a planet in the middle that shelters the players (gravity role shelter), a pad on its top that fills and mends team 0, and six waves of drones, fighters, a bomber with two escorting drones, and a minelayer with a fighter on a ring path round the planet. Its description is in Swedish, as every shipped level's is.
+- **The shipped level:** `levels/vagbrytaren.json`, "Vågbrytaren": a planet in the middle that shelters the players (gravity role shelter), a pad on its top that fills and mends team 0, and six waves, each stronger than the one before by the hull and shield it sends in: drones; fighters; both; the bomber with two escorting drones and the drones; the minelayer with a fighter on a ring path round the planet, the fighters and the drones; and the bomber, the fighters and the minelayer. Its description is in Swedish, as every shipped level's is.
 
 ### The editor
 
@@ -143,6 +143,27 @@ The cannon turret exists (`0062`). **Turrets on mother ships (FX_R06.10) wait fo
 - **Not shown by a test here:** the per-step check of a bomb against protection (the aim is already not set for a protected target, so the step check is a second guard that no test can tell from the first); the shot colour of a computer ship; the editor's drawing of an enemy (no probe image was made).
 - **No reference sum changed:** the simulation of every match without computer ships and every duel bot flies as before (`DeterminismTest`, `MatchDeterminismTest` and the replay sample are untouched).
 - **Only a person can judge** whether the enemies are fair and fun, and whether the waves feel harder and harder. That is the wave's human check.
+
+## The long measurement (`EnemyLadderTest`, tagged slow)
+
+The plan's automatic proofs for W6, for the enemies. It runs in `check`, about 40 s, and writes `ai/build/bots/fiender.md`.
+
+- **The ladder in the waves:** Vågbrytaren, four duel bots at medium as the players with three lives each, the computer's ships at each level, eight seeds, at most 300 s. The enemies' score is the players' lives they took and ten for each wave not beaten. **A harder level must score more than the easier one in more than half of the seeds, at each step.** Every enemy type flies here, the bomber and the minelayer too.
+- **The ladder in duels:** the drone and the fighter, the types that fight with a gun alone, flown as the duel bot flies them against their own type at the next level: five duel levels, both rule sets, both start places, two seeds, 40 matches a step. **The harder must win more than half.** The bomber and the minelayer do not duel; their ladder is the waves'.
+- **Planets and walls:** in the waves, at most **2.5 % of the computer's ships that came into play** may die of a body, a wall or a star, whoever pushed them; in the duels, at most 7.5 % of the matches may have such a death, the bound of `0063`. A share of matches would not do for the waves: a match sends in some thirty ships, and nearly every match with one such death would count. The duels' 7.5 % of matches of two ships allows up to about 3.75 % of ships; the waves' bound holds the enemies below that.
+- **The first measurement, 2026-12-02:**
+
+| Enemies | Score per seed | Waves beaten | Players won | Ships in | Died of a body or wall |
+|---|---|---|---|---|---|
+| easy | 13, 8, 13, 11, 3, 5, 5, 13 | 44 | 8 | 240 | 4 (1.7 %) |
+| medium | 10, 17, 19, 28, 19, 32, 16, 17 | 39 | 7 | 226 | 1 (0.4 %) |
+| hard | 42, 42, 42, 42, 52, 32, 32, 32 | 26 | 0 | 143 | 2 (1.4 %) |
+
+  - medium over easy in 7 of 8 seeds, hard over medium in 7 of 8;
+  - in duels: the drone at medium beat easy 40 of 40, at hard beat medium 36 of 40; the fighter 37 and 39 of 40;
+  - duels with a death by a body or wall: drone 0 of 80, fighter 2 of 80 (2.5 %).
+- **The shipped waves were made gentler while measuring.** At first two medium duel bots fell in the second wave against easy enemies in half the seeds, and the medium and hard enemies both took every life, so the ladder could not tell them apart. The waves now start with three drones, then two fighters, and grow by strength to the bomber, the fighters and the minelayer together; the pauses grew from 5–10 s to 5–15 s, time to land on the pad. Whether this is right for people is the playtest's to say.
+- **The existing ladder of `0063` is unchanged** by this part: medium beat easy 38 of 40, hard beat medium 36 of 40.
 
 ## Questions for the customer
 

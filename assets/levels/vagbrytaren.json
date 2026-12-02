@@ -258,41 +258,39 @@
     },
     {
       "groups": [
+        "jakt"
+      ],
+      "pause": 10
+    },
+    {
+      "groups": [
         "drönare",
         "jakt"
-      ],
-      "pause": 8
-    },
-    {
-      "groups": [
-        "jakt",
-        "minor"
-      ],
-      "pause": 8
-    },
-    {
-      "groups": [
-        "bomb",
-        "jakt"
-      ],
-      "pause": 8
-    },
-    {
-      "groups": [
-        "bomb",
-        "jakt",
-        "minor"
       ],
       "pause": 10
     },
     {
       "groups": [
         "bomb",
+        "drönare"
+      ],
+      "pause": 12
+    },
+    {
+      "groups": [
+        "minor",
         "jakt",
-        "drönare",
+        "drönare"
+      ],
+      "pause": 12
+    },
+    {
+      "groups": [
+        "bomb",
+        "jakt",
         "minor"
       ],
-      "pause": 10
+      "pause": 15
     }
   ]
 }
