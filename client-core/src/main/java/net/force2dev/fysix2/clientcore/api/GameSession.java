@@ -28,7 +28,7 @@ public final class GameSession {
    * @param build the program's version, which every recording carries (FX_R18.23)
    * @param recordings is given the recording of every duel that ends, played out or left
    *     (FX_R18.09)
-   * @param home the player's own files: settings and best times (FX_R19.09)
+   * @param home the player's own files: settings, best times, profiles and own levels (FX_R19.09)
    */
   public record Environment(
       System.Logger logger,
