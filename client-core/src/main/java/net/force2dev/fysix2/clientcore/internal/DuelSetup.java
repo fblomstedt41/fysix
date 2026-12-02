@@ -35,7 +35,7 @@ public final class DuelSetup {
   private static final int MAX_LIVES = 9;
 
   /** The levels of each mode, duel first, then race (FX_R09.02). */
-  private final List<List<String>> levelNames;
+  private List<List<String>> levelNames;
 
   /**
    * The mode chosen: 0 for the duel, 1 for the race on time, 2 for the race first to the finish
@@ -184,6 +184,20 @@ public final class DuelSetup {
   /** The mode chosen, as the simulation names it. */
   String modeName() {
     return MODES.get(mode);
+  }
+
+  /**
+   * Offers new lists of levels, as when the player has saved a level of their own, and keeps the
+   * other choices; the level chosen stays chosen where it still is.
+   *
+   * @param duelLevels the names of the levels for a duel
+   * @param raceLevels the names of the levels for a race
+   */
+  void relist(List<String> duelLevels, List<String> raceLevels) {
+    String chosen = levels().get(level);
+    levelNames = List.of(List.copyOf(duelLevels), List.copyOf(raceLevels));
+    int at = levels().indexOf(chosen);
+    level = at >= 0 ? at : Math.min(level, levels().size() - 1);
   }
 
   /** The levels of the mode chosen: those of the duel, or those made for races. */

@@ -194,6 +194,26 @@ class EditorWindowTest {
   }
 
   @Test
+  @Krav("FX_R11.02")
+  void aNewLevelSavedAsOwnTakesTheNameTypedAndTheSetupKeepsItsChoices() {
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    game.press("Enter");
+    game.select("Regler");
+    game.press("Right");
+    assertEquals("Klassisk", game.value("Regler"));
+    game.press("Escape");
+    game.select("Editor");
+    game.press("Enter");
+    EditorSession editor = game.session.editor();
+    editor.saveAsOwn("Min första");
+    assertEquals("Min första", editor.level().name(), "not \"New level\"");
+    new EditorHand(editor).key("Escape");
+    game.session.frame(FRAME);
+    game.press("Enter");
+    assertEquals("Klassisk", game.value("Regler"), "saving a level kept the setup's choices");
+  }
+
+  @Test
   @Krav("FX_R11.17")
   void theOverviewMapHasABackgroundOfItsOwnAndAFittedLevelLiesClearOfIt() {
     EditorSession editor = EditorSessionTest.inEditor().session.editor();

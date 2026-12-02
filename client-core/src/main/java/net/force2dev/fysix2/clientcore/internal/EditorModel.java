@@ -905,6 +905,11 @@ public final class EditorModel {
       return;
     }
     String path = GameFlow.OWN_LEVELS + "/" + file + ".json";
+    if (document.level().name().equals(data.editorDefaults.newLevel().name())) {
+      // A level still called by the new level's name takes the name typed, so that the setup
+      // offers it as the player called it (spelprov W5, F3).
+      document.apply(new Edit.SetLevelField("name", name.strip()));
+    }
     write(path);
   }
 

@@ -571,7 +571,9 @@ public final class GameFlow {
     data.dropOwnLevels();
     brokenOwnLevels.clear();
     loadOwnLevels(data, environment);
-    setup = makeSetup(data);
+    // The setup keeps the player's choices; only its lists of levels change (spelprov W5, F2).
+    setup.relist(data.levelNames("duel"), data.levelNames("race"));
+    setup.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"));
   }
 
   private void startMatch() {
