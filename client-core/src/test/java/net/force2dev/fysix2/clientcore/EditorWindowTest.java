@@ -89,7 +89,7 @@ class EditorWindowTest {
   }
 
   @Test
-  @Krav({"FX_R11.26", "FX_R11.02", "FX_R11.15"})
+  @Krav({"FX_R11.26", "FX_R11.02", "FX_R11.15", "FX_R09.11"})
   void everyShippedLevelOpensInTheEditorAndIsSavedAsOwn() throws java.io.IOException {
     GameSessionTest.Game game = EditorSessionTest.inEditor();
     EditorSession editor = game.session.editor();

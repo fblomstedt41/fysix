@@ -1121,7 +1121,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R09.12
     text: "Uppdrag ska kunna spelas av 2–4 spelare tillsammans."
     prio: Bör
