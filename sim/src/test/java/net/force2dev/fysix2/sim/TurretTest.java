@@ -161,12 +161,31 @@ class TurretTest {
         assertTrue(sim.view().ship(0).landed(), "the ship stands on the floor");
         assertEquals(0, hits(events), "with gravity every shot falls short");
       } else {
-        // Every shot fired has hit, but for those still on their way.
-        assertEquals(
-            count(events, SimEvent.TurretFired.class),
-            hits(events) + sim.view().shotCount(),
-            "without, all hit");
-        assertTrue(hits(events) > 10);
+        // Shot by shot: each hits after the time the shot takes to the ship's edge, 592.5 e at
+        // 600 e/s, or 118.5 steps; only the last are still on their way.
+        List<Long> fired =
+            events.stream()
+                .filter(e -> e instanceof SimEvent.TurretFired)
+                .map(SimEvent::tick)
+                .toList();
+        List<Long> hit =
+            events.stream()
+                .filter(
+                    e -> e instanceof SimEvent.Damaged d && d.cause() == SimEvent.DamageCause.SHOT)
+                .map(SimEvent::tick)
+                .toList();
+        long end = sim.tick();
+        int arrived = 0;
+        for (long t : fired) {
+          arrived += t + 121 <= end ? 1 : 0;
+        }
+        assertTrue(arrived > 10);
+        assertTrue(hit.size() >= arrived, hit.size() + " hits of " + arrived + " shots");
+        for (int k = 0; k < arrived; k++) {
+          long flight = hit.get(k) - fired.get(k);
+          assertTrue(
+              flight >= 118 && flight <= 120, "shot " + k + " hit after " + flight + " steps");
+        }
       }
     }
   }

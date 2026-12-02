@@ -95,10 +95,16 @@ class LabTest {
   }
 
   @Test
+  @Krav({"FX_R07.03.02", "FX_R06.10", "FX_R05.10", "FX_R06.04.06", "FX_R03.10"})
+  void theObjectsOfWaveSixMeasureAsTheyShould() {
+    assertRequirementsHold("foremal", 16);
+  }
+
+  @Test
   @Krav("FX_R18.08")
   void theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds() {
     assertEquals(0, Report.failedRequirements(results));
-    assertEquals(11, results.size());
+    assertEquals(12, results.size());
   }
 
   @Test
