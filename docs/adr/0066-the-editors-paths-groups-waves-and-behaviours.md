@@ -23,3 +23,8 @@
   - its hull set low in the cave with a repair pad: it goes to the pad; with the shot as well, it dodges first.
 - **Planted faults:** with the crash and the dodge swapped in `DuelBot.think`, the first test fails; with the dodge and the service swapped, the second. Both were caught.
 - **With the pairs of `0063` and `0065`** the whole order is shown, one step against the next: crash over shots, shots over service, service over attack (`0063`), a task or an attack over patrol (the tasks of `0065` never patrol while there is a path; a bot with no one to fight patrols). FX_R12.02 is set to `klar`.
+
+### What `0065`'s reviews found unshown
+
+- **The enemies' difficulty chosen in the setup reaches their pilots** (`WavesGameTest.theEnemiesDifficultyChosenInTheSetupIsTheOneTheirPilotsFlyAt`). The game is given bots' data whose hard level thinks again only every two seconds (the slowest the format allows). A drone of a level of the player's own is flown for six seconds with "svåra" chosen, then with "medel", and its recorded controls are read: the hard pilot changed its turn, thrust and aim at most three times, the medium pilot some forty. A planted fault flying the computer's ships always at medium, the one `0065`'s audit found unnoticed, now fails it.
+- **A computer ship is drawn with its class's outline in the embers' colour** (`WavesGameTest.aComputerShipIsDrawnWithItsClassesOutlineInTheEmbersColour`). Before the wave no closed outline of the pane is in the embers' colour; with the drone in play exactly one is, and its sides, each as a share of the first, are the drone's within 1 %. Three planted faults were caught: the player's outline for the computer's ship (the fighter's sides differ by 7 %), the player's colour, and no computer ship drawn.

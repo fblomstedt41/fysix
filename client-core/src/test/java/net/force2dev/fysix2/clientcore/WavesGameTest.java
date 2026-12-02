@@ -7,8 +7,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -109,6 +111,158 @@ class WavesGameTest {
         recording.header().setup().startsWith("waves banor/provvagen.json "),
         recording.header().setup());
     assertEquals(2, recording.header().players(), "the player's slot and the wave's");
+  }
+
+  /**
+   * A level of the player's own for the waves: one wave of one drone that hunts, which comes in
+   * after a second, near the player.
+   */
+  private static final String ONE_DRONE =
+      ONE_WAVE
+          .replace("\"Provvågen\"", "\"Drönaren\"")
+          .replace("\"damage\" : 1000", "\"damage\" : 0")
+          .replace("\"x\" : 4500, \"y\" : 2000", "\"x\" : 1700, \"y\" : 2000")
+          .replace("\"minView\" : 180", "\"minView\" : 1200");
+
+  /**
+   * The shipped bots, but for the hard level, which thinks again only every two seconds and keeps
+   * to its plan between; the other levels think again within a fifth of a second.
+   */
+  private static byte[] slowHardBots() throws java.io.IOException {
+    java.nio.file.Path assets = java.nio.file.Path.of(System.getProperty("fysix.assets"));
+    String bots = java.nio.file.Files.readString(assets.resolve("data/bots.json"));
+    String hard = "\"id\" : \"hard\",\n    \"reactionTime\" : 0.05";
+    assertTrue(bots.contains(hard), "the shipped hard level");
+    return bots.replace(hard, "\"id\" : \"hard\",\n    \"reactionTime\" : 2")
+        .getBytes(StandardCharsets.UTF_8);
+  }
+
+  /**
+   * Plays the waves of {@link #ONE_DRONE} alone, with the enemies chosen in the setup, until the
+   * drone has flown for six seconds, and leaves the match.
+   */
+  private static GameSessionTest.Game oneDrone(String enemies, List<GamePane> drawn)
+      throws java.io.IOException {
+    MemoryHome home = new MemoryHome();
+    home.files.put("banor/dronaren.json", ONE_DRONE.getBytes(StandardCharsets.UTF_8));
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            Map.of("data/bots.json", slowHardBots()), null, System.getLogger("test"), home);
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 3; i++) {
+      game.press("Right");
+    }
+    game.select("Bana");
+    game.press("Right");
+    assertEquals("Drönaren (egen)", game.value("Bana"));
+    game.select("Fiender");
+    for (int i = 0; i < 3 && !game.value("Fiender").equals(enemies); i++) {
+      game.press("Right");
+    }
+    assertEquals(enemies, game.value("Fiender"));
+    game.selectNth("Spelare 2", 1);
+    game.press("Left");
+    game.select("Starta");
+    game.press("Enter");
+    for (int f = 0; f < 60 * 7; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+      if (f == 30 || f == 60 * 3) {
+        // Before the wave, and while the drone is in play.
+        drawn.addAll(game.session.panes(1280, 720));
+      }
+    }
+    assertTrue(!game.session.view().status(1).destroyed(), "the drone is in play");
+    game.press("Escape");
+    game.select("Avbryt matchen");
+    game.press("Enter");
+    return game;
+  }
+
+  /**
+   * How many times the drone's pilot changed its plan, from the step it came in: its turn, thrust
+   * and aim, which a bot keeps between the times it thinks; whether it fires is checked each step.
+   */
+  private static int plansOfTheDrone(net.force2dev.fysix2.session.api.Replay recorded) {
+    int changes = 0;
+    net.force2dev.fysix2.sim.api.PlayerInput before = null;
+    for (net.force2dev.fysix2.sim.api.TickInput step : recorded.steps()) {
+      net.force2dev.fysix2.sim.api.PlayerInput now = step.players().get(1);
+      if (before != null
+          && (now.turn() != before.turn()
+              || now.thrust() != before.thrust()
+              || now.aimAngle() != before.aimAngle())) {
+        changes++;
+      }
+      if (before != null || !now.equals(net.force2dev.fysix2.sim.api.PlayerInput.NONE)) {
+        before = now;
+      }
+    }
+    return changes;
+  }
+
+  @Test
+  @Krav({"FX_R12.04", "FX_R09.01.04"})
+  void theEnemiesDifficultyChosenInTheSetupIsTheOneTheirPilotsFlyAt() throws Exception {
+    // The hard level is made to think every two seconds: chosen, the drone's pilot changes its
+    // plan at most once in each two seconds of its six; at the medium level, many times.
+    GameSessionTest.Game hard = oneDrone("svåra", new ArrayList<>());
+    int hardPlans = plansOfTheDrone(hard.recordings.get(0));
+    assertTrue(hardPlans <= 3, "the hard pilot thinks every two seconds: " + hardPlans);
+    GameSessionTest.Game medium = oneDrone("medel", new ArrayList<>());
+    int mediumPlans = plansOfTheDrone(medium.recordings.get(0));
+    assertTrue(mediumPlans > 15, "the medium pilot thinks again and again: " + mediumPlans);
+  }
+
+  /** The drone's outline: its sides, each as a share of the first. */
+  private static List<Double> sides(List<double[]> points) {
+    List<Double> sides = new ArrayList<>();
+    double first = 0;
+    for (int i = 0; i < points.size(); i++) {
+      double[] a = points.get(i);
+      double[] b = points.get((i + 1) % points.size());
+      double side = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      first = i == 0 ? side : first;
+      sides.add(side / first);
+    }
+    return sides;
+  }
+
+  /** The closed outlines of a pane drawn in a colour. */
+  private static List<List<Double>> outlines(GamePane pane, Palette colour) {
+    List<List<Double>> found = new ArrayList<>();
+    for (DrawList.Shape shape : pane.scene().shapes()) {
+      if (shape instanceof DrawList.Polyline line && line.closed() && line.colour() == colour) {
+        List<double[]> points = new ArrayList<>();
+        for (int i = 0; i < line.size(); i++) {
+          points.add(new double[] {line.x(i), line.y(i)});
+        }
+        found.add(sides(points));
+      }
+    }
+    return found;
+  }
+
+  @Test
+  @Krav({"FX_R12.06", "FX_R14.19"})
+  void aComputerShipIsDrawnWithItsClassesOutlineInTheEmbersColour() throws Exception {
+    List<GamePane> drawn = new ArrayList<>();
+    oneDrone("medel", drawn);
+    java.nio.file.Path assets = java.nio.file.Path.of(System.getProperty("fysix.assets"));
+    ShipDef drone =
+        Formats.readShip(
+            java.nio.file.Files.newInputStream(assets.resolve("data/ships/enemy-drone.json")),
+            "drone");
+    List<double[]> model = new ArrayList<>();
+    drone.shape().forEach(p -> model.add(new double[] {p.x(), p.y()}));
+    List<Double> droneSides = sides(model);
+    assertEquals(List.of(), outlines(drawn.get(0), Palette.EMBER), "no computer ship yet");
+    List<List<Double>> embers = outlines(drawn.get(1), Palette.EMBER);
+    assertEquals(1, embers.size(), "one outline in the embers' colour: " + embers);
+    assertEquals(droneSides.size(), embers.get(0).size(), "the drone's corners");
+    for (int i = 0; i < droneSides.size(); i++) {
+      assertEquals(droneSides.get(i), embers.get(0).get(i), 0.01, "the drone's side " + i);
+    }
   }
 
   @Test
