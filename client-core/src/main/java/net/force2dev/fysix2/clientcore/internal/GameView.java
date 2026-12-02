@@ -12,11 +12,14 @@ import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.Ring;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.GoalStatus;
+import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -113,6 +116,20 @@ public final class GameView {
 
   /** Whether any person held the fire key this frame (FX_R08.16). */
   private boolean anyoneFiring;
+
+  /** The mission played, whose goals the display lists and marks; null for any other match. */
+  private MissionDef mission;
+
+  /** The mission's latest text, shown until the next (FX_R10.04.20); empty before any. */
+  private String missionText = "";
+
+  /** Where a mission's event has sent the camera (FX_R10.04.31, FX_R08.13). */
+  private double cameraX;
+
+  private double cameraY;
+
+  /** Seconds the camera stays there; 0 when it follows the players. */
+  private double cameraLeft;
 
   /**
    * Starts the picture of a duel.
@@ -218,8 +235,16 @@ public final class GameView {
     }
     flashes.update(seconds);
     shieldHits.update(seconds);
+    cameraLeft = Math.max(0, cameraLeft - seconds);
     for (SimEvent event : events) {
       switch (event) {
+        case SimEvent.MissionText text -> missionText = text.text();
+        case SimEvent.CameraMoved moved -> {
+          // The camera goes to the place for a while, and then back to the players (FX_R08.13).
+          cameraX = moved.x();
+          cameraY = moved.y();
+          cameraLeft = moved.seconds();
+        }
         case SimEvent.Exploded explosion -> explode(view, explosion);
         case SimEvent.Collided hit when hit.mover() == SimEvent.Mover.SHIP ->
             // Sparks in proportion to how hard the ship hit (FX_R14.14).
@@ -441,6 +466,9 @@ public final class GameView {
 
   /** Where the shared camera looks: the middle of the ships in play, or of all when none is. */
   private double[] sharedCentre(WorldView view, double alpha) {
+    if (cameraLeft > 0) {
+      return new double[] {cameraX, cameraY};
+    }
     // Between steps the ships are drawn further along their way, and the camera goes with them
     // (FX_R04.01).
     double between = alpha * SimConstants.TICK_SECONDS;
@@ -558,6 +586,7 @@ public final class GameView {
               : null);
     }
     List<Ring> rings = WaveRings.rings(view, alpha, camera, width, height, distortion);
+    List<double[]> goals = MissionMarks.of(mission, level, view);
     DrawList scene =
         GameScene.build(
             view,
@@ -575,6 +604,7 @@ public final class GameView {
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
               addGates(view, camera, width, height, owners, under);
+              MissionMarks.draw(goals, camera, width, height, under);
             });
     return new GamePane(
         x,
@@ -591,6 +621,7 @@ public final class GameView {
             looks,
             owners,
             gates,
+            goals,
             LevelDef.EDGE_WRAP.equals(level.edge())),
         hud);
   }
@@ -726,6 +757,8 @@ public final class GameView {
               ? texts.format(
                   "hud.waveComing", waves.wave(), waves.waves(), Texts.number(waves.nextIn(), 0))
               : texts.format("hud.wave", waves.wave(), waves.waves(), waves.left()));
+    } else if (mission != null) {
+      missionLines(view, status, lines);
     } else if (race.gates() > 0) {
       // In a race: the next gate and the time, or the time at the finish (FX_R09.05).
       lines.add(
@@ -744,6 +777,54 @@ public final class GameView {
       lines.add(texts.format("hud.protected", Texts.number(status.invulnerable(), 1)));
     }
     return new HudBlock(PlayerLook.COLOURS.get(looks.get(slot)), lines, corner);
+  }
+
+  /**
+   * The mission's lines of the display (FX_R10.08): the lives and the time left, the latest text,
+   * and each goal shown, with a mark for reached or failed and how far it has come.
+   */
+  private void missionLines(WorldView view, ShipStatus status, List<String> lines) {
+    double left = view.match().secondsLeft();
+    lines.add(
+        left >= 0
+            ? texts.format("hud.missionTime", status.lives(), Texts.number(left, 0))
+            : texts.format("hud.missionLives", status.lives()));
+    if (!missionText.isEmpty()) {
+      lines.add(texts.format("hud.missionText", missionText));
+    }
+    MissionStatus standing = view.mission();
+    for (int g = 0; g < standing.goals().size() && g < mission.goals().size(); g++) {
+      GoalStatus goal = standing.goals().get(g);
+      if (!goal.shown()) {
+        continue;
+      }
+      String text = mission.goals().get(g).text();
+      if (goal.needed() > 0 && goal.state() == GoalStatus.State.PENDING) {
+        text =
+            texts.format(
+                "hud.goalProgress",
+                text,
+                Texts.number(goal.amount(), 0),
+                Texts.number(goal.needed(), 0));
+      }
+      lines.add(
+          texts.format(
+              switch (goal.state()) {
+                case DONE -> "hud.goalDone";
+                case FAILED -> "hud.goalFailed";
+                case PENDING -> mission.goals().get(g).required() ? "hud.goal" : "hud.goalOptional";
+              },
+              text));
+    }
+  }
+
+  /**
+   * Gives the mission played, whose goals the display lists and marks (FX_R10.08).
+   *
+   * @param played the mission
+   */
+  void mission(MissionDef played) {
+    this.mission = played;
   }
 
   /**

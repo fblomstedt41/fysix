@@ -971,7 +971,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R08.14
     text: "En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende."
     prio: Ska
@@ -1355,13 +1355,13 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.21
     text: "Åtgärden »visa eller dölj ett mål« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.22
     text: "Åtgärden »sätt ett mål som uppfyllt eller misslyckat« ska finnas."
     prio: Ska
@@ -1421,7 +1421,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.32
     text: "Åtgärden »spela ett ljud eller byt musik« ska finnas."
     prio: Ska
@@ -1481,7 +1481,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R10.09
     text: "Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån."
     prio: Ska

@@ -432,7 +432,7 @@ När skeppet blir litet på skärmen blir dess riktning svår att se, och den ä
 | FX_R08.10 | När det egna skeppet är mindre än 12 bildpunkter på skärmen ska en ring med riktningspil ritas runt det. Skeppet ska aldrig ritas mindre än 6 bildpunkter. | Ska | W2 | Förebild | klar |
 | FX_R08.11 | Spelaren ska kunna hålla en tangent för att zooma ut helt, justera zoomen för hand och stänga av den automatiska zoomen i inställningarna. Inställningen ska ha verkan. | Ska | W3 | Fysix | klar |
 | FX_R08.12 | Vid lokalt spel ska en gemensam kamera rama in alla spelare. Räcker inte minsta zoom ska bilden delas i en fast ruta per spelare. Fast delad skärm ska också kunna väljas från början. | Ska | W3 | FS-2007 | klar |
-| FX_R08.13 | Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den. | Bör | W7 | Förslag | pågår |
+| FX_R08.13 | Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den. | Bör | W7 | Förslag | klar |
 | FX_R08.14 | En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende. | Ska | W4 | Förebild | klar |
 | FX_R08.15 | Skärmskak ska läggas på kameran som en förskjutning som avtar i tiden, och skalas med en inställning från 0 till 100 %. | Ska | W4 | Förslag | klar |
 | FX_R08.16 | Medan spelaren skjuter ska zoomen ändras högst hälften så fort som annars. | Bör | W3 | Granskning | klar |
@@ -587,8 +587,8 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.17 | Villkoret »spelaren har ett visst plock eller en viss last« ska finnas. | Ska | W7 | Önskemål | pågår |
 | FX_R10.04.18 | Villkoret »tiden är före eller efter en gräns« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.19 | Villkoret »svårighetsgraden är en viss« ska finnas. | Ska | W7 | Önskemål | klar |
-| FX_R10.04.20 | Åtgärden »visa text« ska finnas. | Ska | W7 | Önskemål | pågår |
-| FX_R10.04.21 | Åtgärden »visa eller dölj ett mål« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.20 | Åtgärden »visa text« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.21 | Åtgärden »visa eller dölj ett mål« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.22 | Åtgärden »sätt ett mål som uppfyllt eller misslyckat« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.23 | Åtgärden »skicka in en grupp skepp« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.24 | Åtgärden »öppna eller stäng en dörr« ska finnas. | Ska | W7 | Önskemål | planerad |
@@ -598,7 +598,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.28 | Åtgärden »ge eller ta ett plock« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.29 | Åtgärden »ändra en räknare eller flagga« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.30 | Åtgärden »starta en tidräknare« ska finnas. | Ska | W7 | Önskemål | klar |
-| FX_R10.04.31 | Åtgärden »flytta kameran« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.31 | Åtgärden »flytta kameran« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.32 | Åtgärden »spela ett ljud eller byt musik« ska finnas. | Ska | W7 | Önskemål | pågår |
 | FX_R10.04.33 | Åtgärden »spara kontrollpunkt« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.34 | Åtgärden »flytta ett föremål« ska finnas. | Ska | W7 | Önskemål | klar |
@@ -608,7 +608,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.05 | Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar. | Ska | W7 | Förslag | klar |
 | FX_R10.06 | Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen. | Ska | W7 | Önskemål | klar |
 | FX_R10.07 | Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget. | Bör | W7 | FS-2007 | planerad |
-| FX_R10.08 | Aktuella mål ska visas på skärmen, med markering i världen och på radarn. | Ska | W7 | Förslag | pågår |
+| FX_R10.08 | Aktuella mål ska visas på skärmen, med markering i världen och på radarn. | Ska | W7 | Förslag | klar |
 | FX_R10.09 | Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån. | Ska | W7 | Förslag | klar |
 | FX_R10.10 | Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada. | Bör | W7 | Förslag | planerad |
 | FX_R10.11 | Uppdrag ska kunna ordnas i en kampanj, där ett uppdrag låses upp av ett eller flera andra. Framstegen ska sparas. | Ska | W7 | FS-2007 | planerad |

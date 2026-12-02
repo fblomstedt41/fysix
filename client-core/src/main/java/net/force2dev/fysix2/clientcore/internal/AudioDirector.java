@@ -182,6 +182,15 @@ public final class AudioDirector {
           landedAt[landed.slot()] = clock;
         }
         case SimEvent.Respawned back -> at(Sound.RESPAWN, back.x(), back.y(), listeners);
+        case SimEvent.MissionSound mission when !mission.music() -> {
+          // A mission's sound is heard as the interface's are, wherever the camera is
+          // (FX_R10.04.32). The game has no music yet: a change of music waits for it (W9).
+          for (Sound sound : Sound.values()) {
+            if (sound.id().equals(mission.name())) {
+              ui(sound);
+            }
+          }
+        }
         default -> {}
       }
     }

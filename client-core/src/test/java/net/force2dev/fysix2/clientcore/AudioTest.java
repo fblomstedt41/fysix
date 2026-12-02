@@ -190,7 +190,7 @@ class AudioTest {
   }
 
   @Test
-  @Krav("FX_R15.02")
+  @Krav({"FX_R15.02", "FX_R10.04.32"})
   void everyEventHasASoundOfItsOwn() throws IOException {
     Recorder port = new Recorder();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
@@ -220,6 +220,21 @@ class AudioTest {
             Sound.LANDING,
             Sound.RESPAWN),
         heard);
+    // A mission's sound is heard by its name; its music waits for the game's music (W9).
+    Recorder missionPort = new Recorder();
+    AudioDirector missionAudio =
+        new AudioDirector(missionPort, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+    missionAudio.update(
+        duel.sim.view(),
+        List.of(
+            new SimEvent.MissionSound(1, "explosion", false),
+            new SimEvent.MissionSound(1, "tension", true),
+            new SimEvent.MissionSound(1, "no-such-sound", false)),
+        HERE,
+        0.01);
+    List<Sound> mission = new ArrayList<>(missionPort.played());
+    mission.removeIf(sound -> sound == Sound.ENGINE);
+    assertEquals(List.of(Sound.EXPLOSION), mission);
     // No two sounds share a file, and no two files sound alike.
     Set<String> contents = new HashSet<>();
     for (Sound sound : Sound.values()) {

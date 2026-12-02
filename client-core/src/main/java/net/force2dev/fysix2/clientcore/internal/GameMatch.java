@@ -6,6 +6,7 @@ import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
@@ -42,6 +43,9 @@ public final class GameMatch {
   /** The mode played. */
   final String mode;
 
+  /** The mission played, in the mode Mission (FX_R09.01.03); null for any other mode. */
+  final MissionDef mission;
+
   /** The player, 0 to 3, who flies each slot. */
   final List<Integer> players;
 
@@ -52,7 +56,10 @@ public final class GameMatch {
   final GameView picture;
   private final InputMapper input;
 
-  /** Records every step of the duel (FX_R18.09); null for a test play from the editor. */
+  /**
+   * Records every step of the duel (FX_R18.09); null for a test play from the editor and for a
+   * mission, which is not recorded yet (docs/adr/0067).
+   */
   private final Recorder recorder;
 
   private double overFor;
@@ -66,10 +73,11 @@ public final class GameMatch {
       Texts texts,
       List<ProfilesDef.Profile> seated) {
     this.input = input;
-    int index = data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level);
-    level = data.levels.get(index);
-    levelPath = data.levelPaths.get(index);
     mode = setup.modeName();
+    mission = setup.mission() ? data.missions.get(setup.level) : null;
+    int index = mission == null ? data.levelsFor(MatchSetup.levelMode(mode)).get(setup.level) : -1;
+    level = mission == null ? data.levels.get(index) : data.missionLevels.get(setup.level);
+    levelPath = mission == null ? data.levelPaths.get(index) : mission.level();
     rules = data.rules.get(setup.rules);
     players = setup.players();
     List<Pilot> pilots = new ArrayList<>();
@@ -85,13 +93,16 @@ public final class GameMatch {
       if (bombMount >= 0) {
         rounds.set(bombMount, setup.bombs[player]);
       }
+      // A mission's player flies what the mission starts it with (FX_R10.01).
       pilots.add(
-          new Pilot(
-              data.fighter,
-              together ? 0 : slot,
-              setup.lives[player],
-              setup.abilities[player],
-              rounds));
+          mission != null
+              ? Pilot.forMission(mission, data.fighter, 0)
+              : new Pilot(
+                  data.fighter,
+                  together ? 0 : slot,
+                  setup.lives[player],
+                  setup.abilities[player],
+                  rounds));
       boolean bot = setup.seats[player] == DuelSetup.Seat.BOT;
       bots.add(bot);
       // A duel's bot flies at the level chosen for its seat, seeded by its slot (FX_R12.04); a
@@ -109,30 +120,45 @@ public final class GameMatch {
     }
     Simulation simulation =
         Simulations.create(
-            new MatchSetup(
-                level,
-                data.tuning,
-                rules,
-                data.weapons(),
-                pilots,
-                0L,
-                setup.modeName(),
-                data.enemyShips));
+            mission != null
+                ? MatchSetup.mission(
+                    level,
+                    data.tuning,
+                    rules,
+                    data.weapons(),
+                    pilots.get(0),
+                    0L,
+                    data.enemyShips,
+                    mission,
+                    setup.difficulty())
+                : new MatchSetup(
+                    level,
+                    data.tuning,
+                    rules,
+                    data.weapons(),
+                    pilots,
+                    0L,
+                    setup.modeName(),
+                    data.enemyShips));
     computers(data, simulation, sources, setup.enemyLevel());
     match = new Match(simulation, sources);
     recorder =
-        new Recorder(
-            DuelRecording.header(
-                data,
-                build,
-                data.levelPaths.get(index),
-                GameData.RULE_SETS.get(setup.rules),
-                pilots,
-                flown,
-                0L,
-                setup.modeName(),
-                simulation.view().shipCount()));
-    match.addInputListener(recorder);
+        mission != null
+            ? null
+            : new Recorder(
+                DuelRecording.header(
+                    data,
+                    build,
+                    data.levelPaths.get(index),
+                    GameData.RULE_SETS.get(setup.rules),
+                    pilots,
+                    flown,
+                    0L,
+                    setup.modeName(),
+                    simulation.view().shipCount()));
+    if (recorder != null) {
+      match.addInputListener(recorder);
+    }
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());
     match.addEventListener(stats);
@@ -149,6 +175,7 @@ public final class GameMatch {
             bots,
             texts);
     picture.computers(data.enemyShips);
+    picture.mission(mission);
     picture.dress(looks(players, seated), names(players, seated));
   }
 
@@ -224,6 +251,7 @@ public final class GameMatch {
     this.input = input;
     level = edited;
     levelPath = "";
+    mission = null;
     mode =
         edited.modes().contains(MatchSetup.RACE) && !edited.gates().isEmpty()
             ? MatchSetup.RACE
@@ -285,9 +313,14 @@ public final class GameMatch {
    */
   Replay recording() {
     if (recorder == null) {
-      throw new IllegalStateException("a test play from the editor is not recorded");
+      throw new IllegalStateException("a test play from the editor and a mission are not recorded");
     }
     return recorder.finish(match.stateHash());
+  }
+
+  /** Tells whether the match is recorded: a duel, a race or the waves, not a mission. */
+  boolean recorded() {
+    return recorder != null;
   }
 
   /** Tells whether the match is over and its end has been shown long enough. */
