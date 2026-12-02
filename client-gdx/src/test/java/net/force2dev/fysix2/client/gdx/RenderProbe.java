@@ -75,6 +75,8 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  *   <li>{@code editor.png}: the level editor's window on Tvillingarna, with the gravity field shown
  *       and the moon chosen
+ *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
+ *       into the first wave (no reference image yet: the image review judges it)
  * </ul>
  */
 public final class RenderProbe extends ApplicationAdapter {
@@ -580,6 +582,25 @@ public final class RenderProbe extends ApplicationAdapter {
       race.frame(1.0 / 60);
     }
     renderGameScreen(race, 1280, 720, "game-race.png");
+
+    // The mode Waves on Vågbrytaren, two players together, two seconds after the first wave came
+    // in: the computer ships in their class outlines, the wave display, the radar.
+    GameSession waves = openGame();
+    press(waves, "Enter");
+    select(waves, "Läge");
+    for (int i = 0; i < 6; i++) {
+      MenuScreen menu = waves.menu();
+      if (menu.rows().get(menu.selected()).value().equals("Vågor")) {
+        break;
+      }
+      press(waves, "Right");
+    }
+    select(waves, "Starta");
+    press(waves, "Enter");
+    for (int f = 0; f < 60 * 7; f++) {
+      waves.frame(1.0 / 60);
+    }
+    renderGameScreen(waves, 1280, 720, "game-waves.png");
   }
 
   private void renderGameScreen(GameSession game, int width, int height, String file) {
