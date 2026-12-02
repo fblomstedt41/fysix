@@ -16,8 +16,10 @@ import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
+import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.Simulations;
@@ -101,9 +103,11 @@ public final class Checks {
         if (!MatchSetup.DUEL.equals(mode) && !MatchSetup.RACE.equals(mode)) {
           continue;
         }
+        // Each with the heaviest load a player may choose: full magazines and the heaviest
+        // equipment, the weakest the engine can be at a start point (FX_R07.09, FX_R03.06).
         List<Pilot> pilots = new ArrayList<>();
         for (int seat = 0; seat < play.players(); seat++) {
-          pilots.add(new Pilot(play.fighter(), seat, rules.lives()));
+          pilots.add(new Pilot(play.fighter(), seat, rules.lives(), heaviest(play.fighter())));
         }
         MatchSetup setup =
             new MatchSetup(level, play.tuning(), rules, play.weapons(), pilots, 0L, mode);
@@ -154,6 +158,22 @@ public final class Checks {
       }
     }
     return finite;
+  }
+
+  /** The ability whose equipment weighs the most of what the class can carry; none if nothing. */
+  private static Ability heaviest(ShipDef ship) {
+    Ability heaviest = Ability.NONE;
+    double most = 0;
+    for (Ability ability : Ability.values()) {
+      if (ability != Ability.NONE && ship.equipment().containsKey(ability.item())) {
+        double mass = ship.equipment().get(ability.item());
+        if (mass > most) {
+          most = mass;
+          heaviest = ability;
+        }
+      }
+    }
+    return heaviest;
   }
 
   /** Each mode the level names needs its objects. */

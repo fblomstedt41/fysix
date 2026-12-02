@@ -120,4 +120,76 @@ class LevelRulesTest {
         Math.hypot(sim.view().freeBody(0).x() - 2500, sim.view().freeBody(0).y() - 4000);
     assertEquals(600.0, fromHome, 30.0);
   }
+
+  @Test
+  @Krav({"FX_R04.19", "FX_R07.05"})
+  void whereTheEdgeWrapsAFloorWithOpenSkyAcrossTheSeamIsAnError() {
+    // A cave floor along the bottom edge: a ship flying out at the top would come in inside it.
+    LevelDef floor =
+        TestWorlds.level(4000, 4000)
+            .edge("wrap")
+            .box("floor", 0, 0, 4000, 200)
+            .spawn(2000, 2000, 0)
+            .build();
+    assertOneProblem(
+        floor, "a ship: what leaves through the top at x = 0 comes in inside a wall at the bottom");
+    // The same along the left edge, the other way round.
+    LevelDef side =
+        TestWorlds.level(4000, 4000)
+            .edge("wrap")
+            .box("side", 3800, 0, 4000, 4000)
+            .spawn(2000, 2000, 0)
+            .build();
+    assertOneProblem(
+        side, "a ship: what leaves through the left at y = 0 comes in inside a wall at the right");
+  }
+
+  @Test
+  @Krav({"FX_R04.19", "FX_R07.05"})
+  void whereTheEdgeWrapsAShaftWhoseWallsGoOnAcrossTheSeamIsNoProblem() {
+    LevelDef shaft =
+        TestWorlds.level(4000, 4000)
+            .edge("wrap")
+            .box("left", 0, 0, 1500, 4000)
+            .box("right", 2500, 0, 4000, 4000)
+            .spawn(2000, 2000, 0)
+            .build();
+    assertEquals(List.of(), Simulations.check(shaft, TestWorlds.tuning(), 1));
+    LevelDef walled =
+        TestWorlds.level(4000, 4000).box("floor", 0, 0, 4000, 200).spawn(2000, 2000, 0).build();
+    assertEquals(
+        List.of(),
+        Simulations.check(walled, TestWorlds.tuning(), 1),
+        "an edge that does not wrap has no seam");
+  }
+
+  @Test
+  @Krav({"FX_R04.19", "FX_R07.05"})
+  void aLooseObjectIsCheckedAcrossTheSeamWithItsOwnSize() {
+    // A ledge 30 e above the bottom edge: a ship of radius 6 comes in under it, a stone of 50 not.
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .edge("wrap")
+            .box("ledge", 1000, 30, 1100, 60)
+            .free("sten", 3000, 2000, 0, 0, 50)
+            .spawn(2000, 2000, 0)
+            .build();
+    assertOneProblem(
+        level,
+        "freeBodies[sten]: what leaves through the top at x = 975 comes in inside a wall at the"
+            + " bottom");
+  }
+
+  @Test
+  @Krav("FX_R09.05")
+  void aRaceGateWhoseCentreIsInAWallIsAnErrorSinceRacersComeBackThere() {
+    LevelDef level =
+        base()
+            .modes("race")
+            .gate("g1", 1, 1200, 1200, 0, 600)
+            .gate("g2", 2, 500, 2000, 0, 300)
+            .spawn(500, 500, 0)
+            .build();
+    assertOneProblem(level, "gates[g1] (where a racer comes back): inside or touching a wall");
+  }
 }

@@ -214,7 +214,8 @@ final class Ships {
     return mass;
   }
 
-  private static double shotMass(List<WeaponDef> weapons, String id) {
+  /** The mass of one round of a weapon, as the match has it; 0 for a weapon it lacks. */
+  static double shotMass(List<WeaponDef> weapons, String id) {
     for (WeaponDef weapon : weapons) {
       if (weapon.id().equals(id)) {
         return weapon.shotMass();

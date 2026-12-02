@@ -102,6 +102,18 @@ class CheckTest {
   }
 
   @Test
+  @Krav({"FX_R11.12", "FX_R07.09", "FX_R03.06"})
+  void theStartPointsAreJudgedWithTheHeaviestLoadAPlayerMayChoose() {
+    LevelDocument document = fresh();
+    ObjectId start = document.idOf(ObjectKind.SPAWN, 1);
+    ObjectId planet = place(document, ObjectKind.BODY, 5000, 2300);
+    // 405 e/s² at 200 e is 180 at 300 e: the bare Fighter's 200 would lift off, but with its four
+    // bombs, its rounds and its afterburner it has 163, and a player may choose that load.
+    document.apply(new Edit.SetField(planet, "surfaceGravity", 405));
+    only(document, Severity.ERROR, start, "stronger than the ship's engine (163 e/s²)");
+  }
+
+  @Test
   @Krav("FX_R11.12")
   void theStartPointsAreJudgedWithTheFighterTheGamePlaysWith() {
     LevelDocument document = fresh();

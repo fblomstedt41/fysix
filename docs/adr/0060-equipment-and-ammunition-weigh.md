@@ -81,3 +81,17 @@ A version 2 file is carried over: it gets both pieces at mass 0 and no magazines
 
 - **The setup menu** has four rows per player: who plays, lives, the equipment (what the class carries, then none), and the bombs carried, from none to the magazine. Every player starts with a full magazine and the first piece the class carries.
 - **A recording's setup line** gives each pilot as `lives:ABILITY:rounds`, the rounds one number per mount, separated by commas (`3:BRAKE:0,2`). A line without rounds, from before, is read as full magazines.
+
+## Addendum, 2026-12-02: the start check weighs the load (W5 gate, flight lab B5)
+
+The check that the engine can lift a ship off every start point (FX_R07.09) used the bare hull with a full tank: 200 e/s² for the Fighter. A start point pulling 173 e/s² passed, yet the Fighter as the menu starts it, laden at 163 e/s², could not leave it.
+
+- **The game's check** now uses each pilot's ship as it starts: hull, full tank, the chosen equipment, and the chosen rounds, each weighing its weapon's shot mass.
+- **The editor's check** uses the heaviest load a player may choose: full magazines and the heaviest equipment the class carries, which comes to 163 e/s² for the Fighter.
+
+**Still at the bare 200 e/s²:**
+
+- the editor's aids: the circle within which a pull beats the engine, and the readings;
+- the flight lab's scene "Banans värld".
+
+These wait for the customer's answer to what the Fighter flies by default. A pilot who swaps to heavier equipment on a pad, and then comes back at a start point, is not covered either: the check uses what the pilot starts with.

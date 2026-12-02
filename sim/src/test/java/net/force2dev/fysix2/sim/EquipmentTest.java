@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
@@ -220,5 +221,40 @@ class EquipmentTest {
     assertThrows(
         IllegalArgumentException.class, () -> new Pilot(bare, 0, 3, Ability.NONE, List.of(1)));
     assertEquals(List.of(4), new Pilot(LADEN, 0, 3).rounds(), "full magazines unless chosen");
+  }
+
+  @Test
+  @Krav({"FX_R07.09", "FX_R03.06"})
+  void aStartPointIsCheckedForTheEngineWithTheLoadThePilotCarries() {
+    // 354 e from the planet the pull is 250 × (300/354)² = 180 e/s²: the bare ship (2200/11 =
+    // 200 e/s²) lifts off, the laden one (2200/14 = 157 e/s²) cannot.
+    LevelDef level =
+        TestWorlds.level(6000, 6000)
+            .body("planet", 3000, 3000, 300, 250, 1500)
+            .spawn(3354, 3000, 0)
+            .build();
+    MatchSetup bare =
+        new MatchSetup(
+            level,
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(DART),
+            List.of(new Pilot(LADEN, 0, 3, Ability.NONE, List.of(0))),
+            0L);
+    assertEquals(List.of(), Simulations.check(bare));
+    MatchSetup laden =
+        new MatchSetup(
+            level,
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(DART),
+            List.of(new Pilot(LADEN, 0, 3, Ability.AFTERBURNER, List.of(4))),
+            0L);
+    List<String> problems = Simulations.check(laden);
+    assertEquals(1, problems.size(), problems.toString());
+    assertTrue(
+        problems.get(0).startsWith("spawns[0]: gravity here is 180 e/s²")
+            && problems.get(0).contains("stronger than the ship's engine (157 e/s²)"),
+        problems.toString());
   }
 }

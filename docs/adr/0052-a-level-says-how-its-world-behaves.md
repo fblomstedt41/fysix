@@ -63,3 +63,13 @@ The gate's architecture review found that format 5 accepted sizes and numbers th
 **What was not done.** The reviewer also proposed letting the editor's check and aids catch any exception and show it in the status line. That was not done: after the fix nothing known reaches such a catch, and the sweep above guards the cause. A catch with nothing to catch would hide the next fault rather than show it.
 
 **One test changed its world.** `CannonTest.aShotLeavesAShipThatIsAtTheHardCap` flew in a field of 1,000,000 × 100,000 e, so it now flies in one of 200,000 × 100,000 e. The ship covers about 11,000 e there. Two test levels in `client-core` the format would refuse (a zone with a current and no drag, a wall and a body with the same id) are made well formed.
+
+## Addendum, 2026-12-02: a wrapping edge must not lead into a wall (W5 gate, flight lab H1)
+
+The flight lab review found a level whose edge wraps, with a cave floor along its bottom edge. A fighter that flew out at the top came in 204.5 e deep inside the floor. A stone did the same and stayed inside for the whole run. Contact pushes an object out of a wall only when it is near a wall's edge, not deep inside, so FX_R04.19 broke.
+
+**The simulation's check now refuses such a level** (`LevelRules`, which the game and the editor both use). Where the edge wraps, each place along a seam must be as open on one side as on the other, for an object of the ship's radius and of each loose object's radius. Places are tried half a radius apart. The first place on each side is named, for example "a ship: what leaves through the top at x = 0 comes in inside a wall at the bottom".
+
+A shaft whose walls go on across the seam passes. So does any level whose edge does not wrap. No shipped level is refused: Brunnen wraps, and its walls pass.
+
+**Not covered:** shots, which are smaller than ships. A shot that wraps into a wall is not checked.

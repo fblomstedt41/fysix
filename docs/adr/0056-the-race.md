@@ -59,3 +59,7 @@ FX_R09.01.02 asks for the race (1–4 players): through numbered gates on time, 
 - **"Nearer" counts both ways:** straight, and, where the edge wraps, across it. So both the long climb and the short fall through Brunnen's edge are progress. Passing a gate, being destroyed and being brought back each start the measure afresh. A racer may be as slow as it likes, as long as it comes nearer.
 - **Tuning format 5 gains `race.lostTime`.** Both reference sums and the flight lab's version-1 sample are recorded again.
 - **Kanalen's gate 7** moved into the mouth of the rapids and spans them bank to bank, like gates 8 and 9.
+
+## Addendum, 2026-12-02: a gate's centre must have room for a racer (W5 gate, flight lab H1)
+
+A racer that is destroyed, runs dry or is lost comes back at its last gate's centre. If that centre lies in a wall, the racer is put inside the wall every time, and the race never ends. The simulation's check now treats each gate of a level for races like a start point: its centre must lie inside the field, away from walls and bodies, with room for the largest ship ("gates[g1] (where a racer comes back): inside or touching a wall"). No shipped gate is refused.

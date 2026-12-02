@@ -5,6 +5,7 @@ import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
@@ -12,6 +13,7 @@ import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.SimConstants;
@@ -30,7 +32,7 @@ public final class LevelRules {
    * @return the problems; empty when the level can be played
    */
   public static List<String> problems(LevelDef level, TuningSet tuningSet, int players) {
-    return problems(level, tuningSet, players, List.of(), Rules.lab(level));
+    return problems(level, tuningSet, players, List.of(), List.of(), Rules.lab(level));
   }
 
   /**
@@ -73,12 +75,18 @@ public final class LevelRules {
             setup.tuning(),
             setup.pilots().size(),
             setup.pilots(),
+            setup.weapons(),
             Rules.of(setup.rules(), setup.level())));
     return problems;
   }
 
   private static List<String> problems(
-      LevelDef level, TuningSet tuningSet, int players, List<Pilot> pilots, Rules rules) {
+      LevelDef level,
+      TuningSet tuningSet,
+      int players,
+      List<Pilot> pilots,
+      List<WeaponDef> weapons,
+      Rules rules) {
     List<String> problems = new ArrayList<>();
     for (String name : Tuning.NAMES) {
       String problem = Tuning.problem(name, tuningSet.value(name));
@@ -132,7 +140,8 @@ public final class LevelRules {
       for (Pilot pilot : pilots) {
         ShipDef ship = pilot.ship();
         radius = StrictMath.max(radius, ship.radius());
-        engine = StrictMath.min(engine, ship.engineForce() / ship.totalMass(ship.fuel()));
+        // As laden as the pilot starts: the equipment and the rounds weigh (FX_R03.06).
+        engine = StrictMath.min(engine, ship.engineForce() / laden(pilot, weapons));
       }
     }
     Gravity pullAt =
@@ -159,6 +168,31 @@ public final class LevelRules {
                 + " e/s²)");
       }
     }
+    if (level.modes().contains(MatchSetup.RACE)) {
+      // A racer that runs dry or is lost comes back at its last gate's centre (FX_R09.05).
+      for (GateDef gate : level.gates()) {
+        placement(
+            level,
+            walls,
+            bodies,
+            gate.x(),
+            gate.y(),
+            radius,
+            false,
+            "gates[" + gate.id() + "] (where a racer comes back)",
+            problems);
+      }
+    }
+    if (LevelDef.EDGE_WRAP.equals(level.edge())) {
+      seams(level, walls, radius, "a ship", problems);
+      List<Double> radii = new ArrayList<>();
+      for (FreeBodyDef free : level.freeBodies()) {
+        if (!radii.contains(free.radius())) {
+          radii.add(free.radius());
+          seams(level, walls, free.radius(), "freeBodies[" + free.id() + "]", problems);
+        }
+      }
+    }
     for (FreeBodyDef free : level.freeBodies()) {
       placement(
           level,
@@ -172,6 +206,84 @@ public final class LevelRules {
           problems);
     }
     return problems;
+  }
+
+  /**
+   * Where the edge wraps, what leaves the field on one side comes in on the other at the same place
+   * along the edge. It must not come in inside a wall, which it could not leave (FX_R04.19): each
+   * place along a seam must be as open on one side as on the other, for an object of the radius.
+   * Places are tried at half the radius apart, and the first of each side is named.
+   */
+  private static void seams(
+      LevelDef level, Walls walls, double radius, String what, List<String> problems) {
+    double step = StrictMath.max(radius / 2, 1);
+    double w = level.width();
+    double h = level.height();
+    seam(
+        walls,
+        radius,
+        step,
+        w,
+        (t, d) -> new double[] {t, h - d},
+        (t, d) -> new double[] {t, d},
+        what + ": what leaves through the top at x = %d comes in inside a wall at the bottom",
+        what + ": what leaves through the bottom at x = %d comes in inside a wall at the top",
+        problems);
+    seam(
+        walls,
+        radius,
+        step,
+        h,
+        (t, d) -> new double[] {w - d, t},
+        (t, d) -> new double[] {d, t},
+        what + ": what leaves through the right at y = %d comes in inside a wall at the left",
+        what + ": what leaves through the left at y = %d comes in inside a wall at the right",
+        problems);
+  }
+
+  /** One seam: the side a place is on, and the side it comes in on across the seam. */
+  private static void seam(
+      Walls walls,
+      double radius,
+      double step,
+      double length,
+      java.util.function.BiFunction<Double, Double, double[]> high,
+      java.util.function.BiFunction<Double, Double, double[]> low,
+      String outHigh,
+      String outLow,
+      List<String> problems) {
+    boolean highNamed = false;
+    boolean lowNamed = false;
+    for (double t = 0; t <= length && !(highNamed && lowNamed); t += step) {
+      boolean highOpen = open(walls, high.apply(t, radius), radius);
+      boolean lowOpen = open(walls, low.apply(t, radius), radius);
+      if (highOpen && !lowOpen && !highNamed) {
+        problems.add(String.format(java.util.Locale.ROOT, outHigh, StrictMath.round(t)));
+        highNamed = true;
+      } else if (lowOpen && !highOpen && !lowNamed) {
+        problems.add(String.format(java.util.Locale.ROOT, outLow, StrictMath.round(t)));
+        lowNamed = true;
+      }
+    }
+  }
+
+  /** Whether an object of the radius can be at the place without touching a wall. */
+  private static boolean open(Walls walls, double[] place, double radius) {
+    return !walls.contains(place[0], place[1])
+        && walls.distanceToNearestEdge(place[0], place[1]) >= radius;
+  }
+
+  /** The mass a pilot's ship starts with: hull, a full tank, its equipment and its rounds. */
+  private static double laden(Pilot pilot, List<WeaponDef> weapons) {
+    ShipDef ship = pilot.ship();
+    double mass = ship.totalMass(ship.fuel());
+    if (pilot.ability() != Ability.NONE) {
+      mass += ship.equipment().get(pilot.ability().item());
+    }
+    for (int w = 0; w < pilot.rounds().size(); w++) {
+      mass += pilot.rounds().get(w) * Ships.shotMass(weapons, ship.weapons().get(w));
+    }
+    return mass;
   }
 
   /** Hands the format's refusal on to the caller as the one problem that can be judged. */
