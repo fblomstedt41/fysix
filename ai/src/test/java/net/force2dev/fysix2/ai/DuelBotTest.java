@@ -10,8 +10,11 @@ import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
@@ -156,7 +159,96 @@ class DuelBotTest {
   }
 
   @Test
-  @Krav({"FX_R12.03", "FX_R12.13"})
+  @Krav("FX_R12.03")
+  void aBotCoastingTowardAWallWithItsTargetAlongsideBrakesBeforeItHitsIt() {
+    // Both ships are driven east at full thrust for a second, 100 e apart, and then coast toward a
+    // wall 1 400 e ahead at 200 e/s. The target, alongside and in range, keeps coasting, and its
+    // hull is too thick to shoot through in the time: attacking it the bot would give no gas.
+    // Nothing is near the bot but what lies along its coasting path.
+    LevelDef level =
+        BotWorlds.level(
+            List.of(new SpawnDef(5000, 5000, 0), new SpawnDef(5000, 5100, 0)),
+            List.of(
+                new WallDef(
+                    "muren",
+                    List.of(
+                        new Point(6500, 3000),
+                        new Point(6700, 3000),
+                        new Point(6700, 7000),
+                        new Point(6500, 7000)))),
+            List.of(),
+            new Point(0, 0));
+    PlayerInput east = new PlayerInput(0f, 1f, 0, 0f);
+    ShipDef f = BotWorlds.fighter();
+    ShipDef armoured =
+        new ShipDef(
+            f.formatVersion(),
+            f.id(),
+            f.shape(),
+            f.radius(),
+            f.mass(),
+            f.engineForce(),
+            f.turnRate(),
+            1_000_000,
+            f.shield(),
+            f.shieldDelay(),
+            f.shieldRate(),
+            f.energy(),
+            f.energyRate(),
+            f.fuel(),
+            f.fuelMass(),
+            f.weapons(),
+            f.equipment(),
+            f.magazines());
+    MatchSetup setup =
+        new MatchSetup(
+            level,
+            BotWorlds.tuning(),
+            BotWorlds.modern(),
+            BotWorlds.weapons(),
+            List.of(new Pilot(f, 0, 3), new Pilot(armoured, 1, 3)),
+            0L);
+    for (String difficulty : BotWorlds.LEVELS) {
+      Simulation sim = Simulations.create(setup);
+      Bot bot = BotWorlds.bot(difficulty, 0);
+      List<SimEvent> events = new ArrayList<>();
+      for (int t = 0; t < 120 * 15 && !sim.view().match().over(); t++) {
+        PlayerInput input = t < 120 ? east : bot.decide(sim.view(), 0);
+        PlayerInput other = t < 120 ? east : PlayerInput.NONE;
+        sim.step(new TickInput(sim.tick(), List.of(input, other), List.of()), events::add);
+      }
+      assertEquals(
+          List.of(),
+          events.stream()
+              .filter(
+                  e ->
+                      e instanceof SimEvent.Collided c
+                          && c.mover() == SimEvent.Mover.SHIP
+                          && c.moverIndex() == 0
+                          && c.surface() == SimEvent.Surface.WALL)
+              .toList(),
+          difficulty + ": the bot never touched the wall");
+    }
+    // Left to coast after the first second, the bot's ship would have hit the wall.
+    Simulation idle = Simulations.create(setup);
+    List<SimEvent> coasted = new ArrayList<>();
+    for (int t = 0; t < 120 * 15; t++) {
+      PlayerInput input = t < 120 ? east : PlayerInput.NONE;
+      idle.step(new TickInput(idle.tick(), List.of(input, input), List.of()), coasted::add);
+    }
+    assertTrue(
+        coasted.stream()
+            .anyMatch(
+                e ->
+                    e instanceof SimEvent.Collided c
+                        && c.mover() == SimEvent.Mover.SHIP
+                        && c.moverIndex() == 0
+                        && c.surface() == SimEvent.Surface.WALL),
+        "without the bot the ship hits the wall");
+  }
+
+  @Test
+  @Krav("FX_R12.13")
   void aBotOfEveryLevelKeepsOffTheFloorOfACave() {
     // A cave that pulls down 60 e/s², with a floor 100 e below the start point.
     LevelDef level =

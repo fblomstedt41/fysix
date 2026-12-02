@@ -47,6 +47,8 @@ class BotsFormatTest {
           {"\"id\" : \"hard\"", "\"id\" : \"medium\"", "given twice"},
           {"\"id\" : \"hard\"", "\"id\" : \"Svår\"", "levels[2].id"},
           {"\"aim\" : \"path\"", "\"aim\" : \"curved\"", "levels[2].aim"},
+          {"\"aim\" : \"path\"", "\"aim\" : null", "levels[2].aim"},
+          {"\"lookAhead\" : 1.5,", "\"lookAhead\" : 1e12,", "behaviour.lookAhead"},
           {"\"eagerness\" : 1,", "\"eagerness\" : 0,", "levels[2].eagerness"},
           {"\"eagerness\" : 1,", "\"eagerness\" : 1.5,", "levels[2].eagerness"},
           {"\"reactionTime\" : 0.05,", "\"reactionTime\" : 0,", "levels[2].reactionTime"},

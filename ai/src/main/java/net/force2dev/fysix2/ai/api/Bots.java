@@ -24,7 +24,8 @@ public final class Bots {
    *
    * @param bots the bots' data: how every bot flies, and the levels
    * @param level the id of the level, one of {@code bots.levels()}
-   * @param ship the class of the ship the bot flies, for its tank and hull
+   * @param ship the class of the ship the bot flies, for a whole hull and shield; the bot learns
+   *     its full tank as the most fuel it has seen, for a level may give less (FX_R03.09)
    * @param weapon the weapon it fires, for the lead
    * @param seed the seed of its aim error; the same seed gives the same bot
    * @return the bot

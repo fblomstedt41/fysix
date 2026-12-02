@@ -122,7 +122,7 @@ class BotFlightTest {
             Simulations.create(DuelLevelsTest.setup(level, DuelLevelsTest.classic(), 2));
         Bot a = BotWorlds.bot(difficulty, 0);
         Bot b = BotWorlds.bot(difficulty, 1);
-        int touching = 0;
+        long parted = -1;
         long firstKill = -1;
         List<SimEvent> events = new ArrayList<>();
         for (int t = 0; t < 120 * 60 && firstKill < 0; t++) {
@@ -130,15 +130,22 @@ class BotFlightTest {
           sim.step(new TickInput(sim.tick(), inputs, List.of()), events::add);
           ShipState one = sim.view().ship(0);
           ShipState two = sim.view().ship(1);
-          if (StrictMath.hypot(one.x() - two.x(), one.y() - two.y()) < 14) {
-            touching++;
+          if (parted < 0 && StrictMath.hypot(one.x() - two.x(), one.y() - two.y()) >= 14) {
+            parted = t;
           }
-          if (events.stream().anyMatch(e -> e instanceof SimEvent.Destroyed)) {
+          // A shot by the other bot: under Klassisk the floor kills too, and that is no fight.
+          if (events.stream()
+              .anyMatch(
+                  e ->
+                      e instanceof SimEvent.Destroyed d
+                          && d.cause() == SimEvent.DamageCause.SHOT
+                          && d.by() == 1 - d.slot())) {
             firstKill = t;
           }
         }
         String where = difficulty + " at x " + x;
-        assertTrue(touching < 120, where + ": touched for less than a second: " + touching);
+        assertTrue(
+            parted >= 0 && parted < 120, where + ": they parted within a second: step " + parted);
         assertTrue(firstKill >= 0, where + ": one shot the other down within a minute");
       }
     }

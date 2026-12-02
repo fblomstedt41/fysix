@@ -158,8 +158,14 @@ public final class DataChecks {
   /** The slowest reaction a level may have, in seconds. */
   private static final double SLOWEST_REACTION = 2;
 
-  /** The largest aim error a level may have, in radians: a quarter of a turn would never hit. */
+  /** The largest aim error a level may have, in radians: about 29°, beyond which it never hits. */
   private static final double LARGEST_AIM_ERROR = 0.5;
+
+  /**
+   * The farthest a bot may look ahead along its path, in seconds: each look works out the path step
+   * by step, so a very long one would hold up the game.
+   */
+  private static final double LONGEST_LOOK = 10;
 
   /**
    * Checks the bots' data: every value has a meaning, and there are at least three difficulty
@@ -220,6 +226,10 @@ public final class DataChecks {
     }
     require(b.pathStep() <= b.lookAhead(), source, "behaviour.pathStep: at most lookAhead");
     require(
+        b.lookAhead() <= LONGEST_LOOK,
+        source,
+        "behaviour.lookAhead: at most " + LONGEST_LOOK + " s");
+    require(
         b.aligned() < StrictMath.PI && b.aimed() < StrictMath.PI && b.landingTilt() < StrictMath.PI,
         source,
         "behaviour.aligned, behaviour.aimed, behaviour.landingTilt: less than half a turn");
@@ -268,7 +278,10 @@ public final class DataChecks {
           level.eagerness() > 0 && level.eagerness() <= 1,
           source,
           where + "eagerness: above 0, at most 1");
-      require(BotsDef.AIMS.contains(level.aim()), source, where + "aim: one of " + BotsDef.AIMS);
+      require(
+          level.aim() != null && BotsDef.AIMS.contains(level.aim()),
+          source,
+          where + "aim: one of " + BotsDef.AIMS);
     }
     return bots;
   }

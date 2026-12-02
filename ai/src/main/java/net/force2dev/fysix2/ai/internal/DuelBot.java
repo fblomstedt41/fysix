@@ -97,7 +97,7 @@ public final class DuelBot implements Bot {
    *
    * @param values how every bot flies
    * @param level its difficulty level
-   * @param ship the class it flies, for its tank and hull
+   * @param ship the class it flies, for a whole hull and shield
    * @param weapon the weapon it fires, for the lead and how far a shot lives
    * @param seed the seed of its aim error
    */

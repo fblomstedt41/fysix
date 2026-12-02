@@ -1375,6 +1375,21 @@ class GameSessionTest {
 
   @Test
   @Krav("FX_R19.05")
+  void aBotsFileWithoutALevelTheSetupOffersIsNamedWhenTheGameOpens() {
+    // The file is well formed with three levels, but names the hardest "expert", which the setup
+    // does not offer, and lacks "hard", which it does.
+    Game game =
+        new Game(
+            changed("data/bots.json", "\"id\" : \"hard\"", "\"id\" : \"expert\""),
+            InputMapperTest.shipped(),
+            System.getLogger("t"));
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    String lines = String.join(" ", game.menu().lines());
+    assertTrue(lines.contains("data/bots.json") && lines.contains("hard"), lines);
+  }
+
+  @Test
+  @Krav("FX_R19.05")
   void everyBrokenDataFileIsNamedWhenTheGameOpens() {
     for (String path :
         List.of(

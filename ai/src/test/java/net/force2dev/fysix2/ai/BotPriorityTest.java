@@ -91,10 +91,13 @@ class BotPriorityTest {
     List<SimEvent> events = new ArrayList<>();
     long shieldDown = -1;
     int dodged = 0;
+    int dodgedWithShieldUp = 0;
     for (int t = 0; t < 120 * 6 && !sim.view().match().over(); t++) {
       PlayerInput input = bot.decide(sim.view(), 0);
       if (bot.doing() == DuelBot.Doing.AVOID_SHOT) {
         dodged++;
+        // Until the shield first falls under half, every choice was made with it above half.
+        dodgedWithShieldUp += shieldDown < 0 ? 1 : 0;
       }
       ShipState me = sim.view().ship(0);
       ShipState turret = sim.view().ship(1);
@@ -128,6 +131,7 @@ class BotPriorityTest {
                             && d.tick() > down + 120)
                 .count());
     counts.put("dodged", dodged);
+    counts.put("dodged with the shield up", dodgedWithShieldUp);
     counts.put("down", (int) down);
     return counts;
   }
@@ -136,11 +140,16 @@ class BotPriorityTest {
   @Krav("FX_R12.02")
   void aBotWithItsShieldDownDodgesTheShotsItWouldOtherwiseTake() {
     // The turret is out of the bot's range, so the bot closes in on it straight down the turret's
-    // line of fire. Once the shield is under half, the bot dodges instead: of the shots fired from
-    // then on, few hit after the first second, which the shots already on their way take.
-    for (String difficulty : List.of("medium", "hard")) {
+    // line of fire, and lets its shield take the hits while the shield is above half. Once it is
+    // under half, the bot dodges instead: of the shots fired from then on, few hit after the first
+    // second, which the shots already on their way take.
+    for (String difficulty : BotWorlds.LEVELS) {
       Map<String, Integer> counts = underFire(difficulty);
       assertTrue(counts.get("down") > 0, difficulty + ": the shield went down " + counts);
+      assertEquals(
+          0,
+          counts.get("dodged with the shield up"),
+          difficulty + ": no dodging while the shield takes it " + counts);
       assertTrue(counts.get("dodged") > 0, difficulty + ": it dodged " + counts);
       assertTrue(
           counts.get("hit after") * 4 < counts.get("fired after"),
@@ -199,7 +208,7 @@ class BotPriorityTest {
   /**
    * Runs the bot until it sits on the pad with at least nine tenths of a tank and a hull, or the
    * time is up, and says whether it chose to attack after it came to be in need. The first half
-   * second of need is not counted: the slowest level keeps to a plan for 0.35 s.
+   * second of need is not counted: the slowest level keeps to a plan for 0.3 s.
    */
   private static String service(
       Simulation sim, Bot bot, java.util.function.Function<Simulation, List<Command>> commands) {

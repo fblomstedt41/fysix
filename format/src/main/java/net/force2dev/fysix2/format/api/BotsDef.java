@@ -17,8 +17,9 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
   public static final String AIM_STRAIGHT = "straight";
 
   /**
-   * The aim allows for the pull where the bot and the target are now, as if it were the same all
-   * the way: right in a cave, rough near a planet.
+   * The aim allows for gravity as it is now: the pull on the target where it is, none when it has
+   * landed, and the pull on the shot halfway to it, as if each were the same all the way. Right in
+   * a cave, rough near a planet.
    */
   public static final String AIM_LOCAL = "local";
 

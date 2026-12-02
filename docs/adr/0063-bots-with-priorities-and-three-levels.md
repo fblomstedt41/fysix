@@ -33,7 +33,7 @@ Each time the bot thinks, it takes the first of these that applies:
 2. **Avoid shots.**
    - Only when its shield is below `dodgeBelow` (half) of a full one; above that it lets the shield take the shot and keeps fighting.
    - It dodges the shot of another team that will come within reach soonest within `dodgeTime`, across the shot's line, never toward a wall or the edge.
-   - Without this condition two bots dodged each other's fire for minutes: 7 % of shots hit and matches did not end.
+   - Without this condition, in a trial of 20 duels between hard bots made while building, two bots dodged each other's fire for minutes: 7 % of shots hit, and most matches ran to the 180 s limit.
 3. **Refuel or repair.**
    - Below `refuelBelow` (a quarter) of its tank, or `repairBelow` (40 %) of its hull, it goes to the nearest pad of its team that gives what it lacks.
    - It flies round a wall in the way, sinks onto the pad upright, coasts the last bit with the engine off so that it lands, and sits there until it has `serviceUntil` (95 %).
@@ -81,21 +81,22 @@ Each time the bot thinks, it takes the first of these that applies:
 
 ### The recording
 
-Each slot in a recording's setup line gets a fourth field: who flew it, `person`, the bot's level, or `racer`. For example: `duel levels/tvillingarna.json data/rules/modern.json 3:AFTERBURNER:0,4:easy 3:AFTERBURNER:0,4:hard`. A recording from before W6, without the field, still plays.
+Each slot in a recording's setup line gets a fourth field: who flew it, `person`, the bot's level, or `racer`. For example: `duel levels/tvillingarna.json data/rules/modern.json 3:AFTERBURNER:0,4:easy 3:AFTERBURNER:0,4:hard`. The parser still reads a line without the field; a recording is in any case played back only by the build that made it (`0050`).
 
 ### Telemetry B1
 
 - **Two bots that touch pull apart:** a ship within `contactGap` (8 e) of another pushes the bot away, as part of avoiding a crash.
 - **Firing is no longer tied to attacking:** a bot that escapes the floor still fires when its nose comes round onto the other ship.
-- **Shown by** `BotFlightTest.twoBotsTouchingAboveTheCaveFloorPullApartAndFightOn`. Bots of every level start touching at three places above Grottan's floor, under Klassisk; they must touch for less than a second and one must shoot the other down within a minute.
+- **Shown by** `BotFlightTest.twoBotsTouchingAboveTheCaveFloorPullApartAndFightOn`. Bots of every level start touching at three places above Grottan's floor, under Klassisk; they must part within a second, and one must shoot the other down within a minute; a death on the floor does not count.
 
 ### The long measurement
 
 - **A new test tag, `slow`,** has its own task, `slowTest`, in `build-logic/` (`docs/adr/0008`). It runs in `check`, not in `quick`.
 - **`BotLadderTest`** plays 40 duels for each pair of levels: five duel levels, two rule sets, both start places, two seeds, a first second of seeded random controls as in the soak, at most 180 s. That makes 240 matches in about 75 s, reported in `ai/build/bots/stege.md`.
   - **A harder bot must win more than half** of its 40 matches against the next easier one.
-  - **Planets and walls:** for each level, ships of that level may die of a planet or a wall, whoever pushed them, in at most 7.5 % of its matches. The W3 bot came to about one match in thirteen: 77 such deaths in the thousand soak matches at the W4 gate (`docs/waves/W4/telemetri.md`). The W6 bots should do better at every level.
-- **The soak** flies bots of all three levels, a slot's level taken in turn from the match number.
+  - **Planets and walls:** for each level, ships of that level may die of a planet or a wall, whoever pushed them, in at most 7.5 % of its duels. The W3 bot's soak at the W4 gate had 77 such deaths in its thousand matches of two to four ships (`docs/waves/W4/telemetri.md`), so at most 7.7 % of those matches had one; the number of matches with one was not counted. The bound holds the W6 bots to no worse than that upper bound, in duels; matches of three and four are measured by the soak and reported, not bounded.
+- **The soak** flies bots of all three levels. A slot's level turns with the repeats of the match's level, rules and number of players, so that every start place meets every level. It now also counts the matches in which a ship was destroyed by a body or a wall, by number of players.
+- **The predicted path in a quick test:** `DuelBotTest.aBotCoastingTowardAWallWithItsTargetAlongsideBrakesBeforeItHitsIt`. The bot coasts at 200 e/s toward a wall beside a target it cannot shoot down in the time; attacking, it would give no gas, so only the path shows the danger. With the path left out of the crash avoidance, this test and the planet test fail.
 
 ## Consequences
 
@@ -105,6 +106,33 @@ Each slot in a recording's setup line gets a fourth field: who flew it, `person`
   - hard beat medium 36 of 40, with 1 lost and 3 drawn;
   - hard beat easy 40 of 40;
   - matches with a death by planet or wall: easy 6 of 120 (5.0 %), medium 3 (2.5 %), hard 2 (1.7 %).
+- **The soak, 2026-12-02,** with the schedule above:
+  - 1 000 matches and no problems: no failed step, no number that is not a number, no ship in a wall, every match over by its limit. It took 11 min 23 s.
+  - 886 decided, 114 drawn; 323 ran to the 180 s limit, against 1 at the W4 gate. Matches of three and four bots on Gruvan and Bastionerna mostly do.
+  - Duels won by start place 0 and 1: 150 and 180.
+  - Matches in which a ship was destroyed by a body or a wall: 13 of 340 duels (3.8 %), 25 of 330 with three ships (7.6 %), 37 of 330 with four (11.2 %).
+  - Ships destroyed: 5 970 shot down, 202 rammed, and on their own 65 by a wall, 19 by a body and 14 by a wave. At the W4 gate the soak had 45 deaths by a wall and 32 by a body, so the bots die about as often by planets and walls as the W3 bot did in crowded matches, and less in duels.
 - **Matches between bots of the same level are long.** Two easy bots reach the 180 s limit in about half their matches, two medium in about 40 %. The shipped rules have no time limit.
 - **No reference image changes.** The setup's image shows no bot seat.
 - **Only a person can judge** whether the bots are fair, and whether one can win against the easy one and lose against the hard one. That is the wave's human check.
+
+## Addendum, 2026-12-02: what the reviews found
+
+`arkitekturvakt` (`docs/waves/W6/arkitektur-botar.md`) and `kravrevisor` (`docs/waves/W6/krav-botar.md`) reviewed `4e3f5b1`.
+
+**Done:**
+- **No ladder result of the committed code was on disk;** the last one was from a planted fault. The ladder was run again on the committed bot: medium beat easy 38 of 40, hard beat medium 36 of 40, hard beat easy 40 of 40, and matches with a death by planet or wall were 5.0, 2.5 and 1.7 %, as above.
+- **No quick test showed the predicted path at work;** a lone bot by a planet or a floor is kept up by its patrol too. The coasting test above now does, and the floor test no longer cites FX_R12.03.
+- **The touching test counted any death as the kill.** It now counts only a shot by the other bot, and measures when the two first part.
+- **The crash bound's comparison was unfair:** 77 deaths in the W4 soak are at most 77 matches, not about 77. Reworded above; matches of three and four are reported by the soak, not bounded.
+- **The dodge test** now also shows that a bot does not dodge while its shield is above half, and covers the easy level.
+- **`"aim": null`** made the reading throw instead of naming the field; it is now refused with the field named. **`lookAhead`** has a ceiling of 10 s; a huge value would have held up the game.
+- **A test now shows the game refusing at start** a bots' file that lacks a level the setup offers.
+- **`docs/arkitektur/moduler.md`** names `BotsDef`, and, while there, `ProfilesDef` and the ship format's version 3. Two Javadoc sentences were corrected.
+
+**Still open:**
+- **FX_R12.02** stays in progress: there is no task to do until the editor's behaviours (FX_R12.07) or the missions (W7). The order between the three highest behaviours is shown only against attack: no test sets a crash against fire, or fire against a pad.
+- **Untested here:** giving up a trip to a pad after 25 s, and the sense of an orbit.
+- **Crowded matches:** with three or four bots, 7.6 and 11.2 % of the soak's matches have a death by a planet or a wall. That is above the duels' bound, which they are not held to; whether it matters is for the gate and the playtest.
+- **The same bare-exception pattern on a `null`** is in the checks of the profile colours and the sounds, from before this wave.
+- **The reviewers' proposals for build rules** were not taken up: a slow test's passing result required for `klar`, a `null` sweep over every data file, and a check that every versioned format is named in both architecture documents.
