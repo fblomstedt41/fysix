@@ -56,6 +56,18 @@ Wave W6 brings the last objects of chapter 7 that the bots and the mode Waves ne
 - **The view:** `ShipStatus` gets `massChange`, `sizeChange` and `changeLeft`, and keeps a constructor with the fields it had; `ShipState.radius` is the changed radius.
 - **Tuning format 6** adds `pickup.radius` and `pickup.changeTime`.
 
+## Drawn by what they do
+
+Each object has a shape of its own, so that colour alone never tells two apart (`bildgranskare` W5), and all are drawn on the world, under everything that flies:
+
+- **A container** is a yellow crate: a square with a cross. **A mine** is a red ring with six spikes, with a faint ring where a ship sets it off; an anchored mine stands on a foot, a line down and a bar across, so that it can be told from one that falls (`SceneBuilder`).
+- **A turret** is a ring with a barrel along where it aims, in its team's colour, or red when it aims at every ship; faint lines mark the edges of a field of view narrower than all round. A destroyed turret is a faint ring with a cross (`LevelMarks`).
+- **A pickup** is a white diamond with a mark for each thing it gives: a yellow dot for fuel, a white ring for energy, a red tick for rounds, an arrow for a change of mass (down for heavier, up for lighter) and a square for a change of size (`LevelMarks`).
+- **A ship whose size a pickup changed** is drawn as much larger or smaller; **one whose mass it changed** gets a second outline, inside the first when heavier and a faint halo outside it when lighter (`GameScene`, FX_R03.10).
+- The flight lab draws containers, mines and stars, but not turrets or pickups, as it draws no pads or zones.
+- A turret's shot sounds as a ship's.
+- **A probe picture without a reference,** `game-objects.png`, renders every object of W6 from the probe level `client-gdx/src/test/resources/probe/objects.json`; the image review judges it.
+
 ## Consequences
 
 - The shipped levels stay of version 5 and are migrated when read.

@@ -242,7 +242,19 @@ public final class SceneBuilder {
       FreeBodyState free = view.freeBody(i);
       double fx = free.x() + free.velocityX() * ahead;
       double fy = free.y() + free.velocityY() * ahead;
-      if (free.shape().isEmpty()) {
+      if (free.kind() == FreeBodyState.Kind.TURRET) {
+        // Drawn with the level's marks, barrel and team (LevelMarks).
+        continue;
+      }
+      if (free.kind() != FreeBodyState.Kind.LOOSE) {
+        addExplosive(
+            free,
+            camera.screenX(fx, screenWidth),
+            camera.screenY(fy, screenHeight),
+            camera,
+            scale,
+            out);
+      } else if (free.shape().isEmpty()) {
         out.add(
             new DrawList.Disc(
                 camera.screenX(fx, screenWidth),
@@ -261,6 +273,64 @@ public final class SceneBuilder {
         out.add(new DrawList.Polyline(xy, true, Palette.SMOKE, 1f));
       }
     }
+  }
+
+  /** The fewest pixels a container's or a mine's body is drawn across, at the reference height. */
+  private static final double SMALLEST_EXPLOSIVE = 3;
+
+  /** How many spikes a mine has. */
+  private static final int MINE_SPIKES = 6;
+
+  /**
+   * An explosive container or a mine, by its shape (FX_R07.03.14, FX_R06.04.06). A container is a
+   * yellow crate: a square with a cross. A mine is a red ball with spikes, with a faint ring where
+   * a ship sets it off; an anchored mine stands on a short foot, so that it can be told from one
+   * that falls.
+   */
+  private static void addExplosive(
+      FreeBodyState free, float x, float y, CameraState camera, double scale, DrawList out) {
+    float r = (float) Math.max(SMALLEST_EXPLOSIVE * scale, free.radius() * camera.zoom());
+    if (free.kind() == FreeBodyState.Kind.CONTAINER) {
+      float h = r * 0.8f;
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x - h, y - h, x + h, y - h, x + h, y + h, x - h, y + h},
+              true,
+              Palette.FLAME,
+              1f));
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x - h, y - h, x + h, y + h}, false, Palette.FLAME, 0.7f));
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x - h, y + h, x + h, y - h}, false, Palette.FLAME, 0.7f));
+      return;
+    }
+    out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, 1f));
+    for (int k = 0; k < MINE_SPIKES; k++) {
+      double angle = 2 * Math.PI * k / MINE_SPIKES;
+      float cos = (float) Math.cos(angle);
+      float sin = (float) Math.sin(angle);
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x + cos * r, y + sin * r, x + cos * r * 1.7f, y + sin * r * 1.7f},
+              false,
+              Palette.EMBER,
+              1f));
+    }
+    if (free.anchored()) {
+      // A foot: a line down from the mine and a bar across its end; screen y grows upward.
+      float foot = y - r * 2.6f;
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x, y - r * 1.7f, x, foot, x - r, foot, x + r, foot},
+              false,
+              Palette.EMBER,
+              0.8f));
+    }
+    out.add(
+        new DrawList.Disc(
+            x, y, (float) (free.trigger() * camera.zoom()), false, Palette.EMBER, 0.15f));
   }
 
   /** How many rays a star has round its rim. */

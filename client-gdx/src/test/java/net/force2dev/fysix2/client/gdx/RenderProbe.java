@@ -483,6 +483,22 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     renderGameScreen(marks, 1280, 720, "game-marks.png");
 
+    // W6's objects in one picture, without a reference yet: a star, two turrets, two pickups,
+    // two containers and an anchored and a free mine round the two ships.
+    GameSession objects =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json")
+                    ? asset("probe/objects.json")
+                    : asset(path));
+    press(objects, "Enter");
+    select(objects, "Starta");
+    press(objects, "Enter");
+    for (int f = 0; f < 30; f++) {
+      objects.frame(1.0 / 60);
+    }
+    renderGameScreen(objects, 1280, 720, "game-objects.png");
+
     // A race alone in the canal: gates, currents, the race display and the goal on the radar.
     GameSession race = openGame();
     press(race, "Enter");
