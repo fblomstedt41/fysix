@@ -837,12 +837,6 @@ public final class EditorModel {
       set(path, sent);
       return;
     }
-    if (path.equals("behaviour")
-        && selection.size() == 1
-        && document.object(selection.get(0)).def() instanceof EnemyDef enemy) {
-      behaviour(enemy, (String) value);
-      return;
-    }
     if (row.shown().kind() == EditorSession.Kind.CHOICES) {
       List<Object> chosen = new ArrayList<>();
       for (int i = 0; i < row.values().size(); i++) {
@@ -864,23 +858,6 @@ public final class EditorModel {
 
   /** The path of a wave's groups in the panel, such as {@code "waves.2.groups"}. */
   private static final Pattern WAVE_GROUPS = Pattern.compile("waves\\.(\\d+)\\.groups");
-
-  /**
-   * Gives the chosen computer ship a behaviour (FX_R12.07). What it names for another behaviour is
-   * cleared in the same step, so that it names only what its behaviour uses.
-   */
-  private void behaviour(EnemyDef enemy, String behaviour) {
-    ObjectId id = selection.get(0);
-    List<Edit> edits = new ArrayList<>();
-    edits.add(new Edit.SetField(id, "behaviour", behaviour));
-    for (String field : PropertyRows.BEHAVIOUR_FIELDS.values()) {
-      boolean used = field.equals(PropertyRows.BEHAVIOUR_FIELDS.get(behaviour));
-      if (!used && !((String) PropertyRows.read(enemy, field)).isEmpty()) {
-        edits.add(new Edit.SetField(id, field, ""));
-      }
-    }
-    apply(edits);
-  }
 
   /**
    * Sets how many waves the level has (FX_R11.22): fewer drops the last ones; more adds copies of

@@ -95,13 +95,16 @@ public final class Schema {
     SchemaField found = null;
     Unit holder = null;
     Class<? extends Record> entry = null;
+    boolean place = false;
     for (String name : path.split("\\.", -1)) {
       if (entry != null && name.matches("\\d{1,9}")) {
         // The place of an entry in a list of records: its fields follow.
         at = entry;
         entry = null;
+        place = true;
         continue;
       }
+      place = false;
       if (at == null) {
         throw new IllegalArgumentException("'" + path + "' goes inside a field that has none");
       }
@@ -115,6 +118,10 @@ public final class Schema {
           found.elementType() != null && found.elementType().isRecord()
               ? found.elementType().asSubclass(Record.class)
               : null;
+    }
+    if (place) {
+      // An entry is no field: a field of it is, or the whole list.
+      throw new IllegalArgumentException("'" + path + "' ends at an entry of a list, not a field");
     }
     return new SchemaField(
         type.getSimpleName(),

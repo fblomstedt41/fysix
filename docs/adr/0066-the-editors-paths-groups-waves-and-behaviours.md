@@ -1,6 +1,6 @@
 # 0066 The editor's paths, groups, waves and behaviours, and the rest of W6
 
-**Status:** in force. 2026-12-02. Wave W6, its last part. Changes `editorcore.api`: `ObjectKind.PATH` with `drawn()` and `fewestPoints()`, `Edit.AddPath` and `Edit.RenameGroup`, `SchemaField.names`; `EditorSession.Tool` (`PATH`, `GROUP`) and `Sound.WAVE` in `clientcore.api`. The tuning format version 6, not yet frozen, gains the client's value `waves.bannerSeconds`; no other file format changes. Written in English at the customer's request.
+**Status:** in force. 2026-12-02. Wave W6, its last part. Changes `editorcore.api`: `ObjectKind.PATH` with `drawn()` and `fewestPoints()`, `Edit.AddPath` and `Edit.RenameGroup`, `SchemaField.names`; `EditorSession.Tool` (`PATH`, `GROUP`) and `Sound.WAVE` in `clientcore.api`. The tuning format version 6, not yet frozen, gains the client's value `waves.bannerSeconds`; no other file format changes. Amended the same day by an addendum (last): `format.api` gains `EnemyDef.uses` and `EnemyDef.NAMING_FIELDS`, and the editor's logic, not the window's, lets go of what a ship named for another behaviour. Written in English at the customer's request.
 
 ## Context
 
@@ -117,3 +117,27 @@ Two faults planted against the ships' flight were caught too: a ship that never 
 2. **A group sent twice:** the level format lets a wave name a group twice, so that it comes in twice; the panel turns a group on or off. Is a count per group wanted in the panel?
 3. **"By class and count":** a group is the ships placed on the level that carry its name, as the format has it; the panel counts them by class. Is a group of a class and a count, placed by the game rather than the builder, wanted, which would change the level format?
 4. **The wave's line on the display** shows for three seconds. Is that long enough, and is a line in each player's display the right place, rather than one line across the middle of the screen?
+
+## Addendum, 2026-12-02: what the reviews found
+
+`arkitekturvakt` reviewed the five commits `b94901d`–`f1c6a63` (`docs/waves/W6/arkitektur-verktyg.md`): no Hinder, one Brist, eight Noteringar.
+
+**Done:**
+
+- **B1, the rule of which field a behaviour names its object in, had two copies:** the simulation's check (`LevelRules.references`) and the window's logic (`PropertyRows.BEHAVIOUR_FIELDS`, `EditorModel.behaviour`). Through `LevelDocument` a change of behaviour left the old name behind. Now:
+  - **`format.api` gains `EnemyDef.uses(behaviour)`** (the field a behaviour names its object in: `path`, `zone`, `escort`, or none) **and `EnemyDef.NAMING_FIELDS`.** Level format 6 is not frozen; the file is unchanged.
+  - **The simulation's check, the editor and the panel all use it.** `Editor` lets go of what a ship named for another behaviour in the same step as `SetField(ship, "behaviour", …)`, as a rename carries its names; `EditorModel.behaviour` and `PropertyRows.BEHAVIOUR_FIELDS` are gone. The simulation checks the same rule as before; no reference sum can move, since only the check of a level's names changed.
+  - **A test ties the copies together** (`PathsAndGroupsTest.aShipNamesAnObjectOnlyInItsBehavioursField…`): `References` on `EnemyDef` names exactly `NAMING_FIELDS`; for every behaviour and every field, the check refuses the name exactly when `uses` says the behaviour does not use it; and a ship given each behaviour in turn through the document is never left naming what the check refuses. Two planted faults were caught: the editor not letting go, and the check taking a guard's path.
+- **N2, a path ending at a list's entry:** `SetLevelField("waves.0", …)` replaced a wave whole and `SetField(wall, "points.0", …)` moved a corner, neither documented, and `Schema.field("waves.0")` described the list. Both `RecordFields` and `Schema.field` now refuse a path that ends at an entry: a field of an entry is reached by its place, or the whole list is set. A test shows it; a planted fault setting an entry whole was caught.
+- **N3:** `EditorSession.PropertyRow.path` now says it is the row's key: a field's path in the level format, `waves` for how many waves there are, and names of its own for the group tool's rows.
+- **N5:** a test shows that for each kind drawn point by point, one point fewer than `ObjectKind.fewestPoints()` is refused by the format when the level is saved, and that many are not.
+- **N7:** `moduler.md`'s row for `client-core` names the wave's line and sound. The changed meanings the status line did not list are in the body: `Schema.field` and `Edit.SetLevelField` with list places, `AddPoint`/`MovePoint`/`RemovePoint` on a path, `SetField` and `Copy` carrying names. Two behaviours not said before: one number typed into the waves' row adds at most twenty waves (`EditorModel.MOST_NEW_WAVES`), so that a slip of the keys adds no thousands; and renaming a group to its own name is no step.
+
+**Still open, or a note:**
+
+- **N1:** two fields that name something not an object of the level, a ship's class (`EnemyDef.ship`) and a wave's groups (`WaveDef.groups`), are known to the panel by their keys; `SchemaField.names` can say only an object kind. Widening it is left until another such field comes.
+- **N4:** a level's groups are reckoned in two places (`EditorModel.groups`, `Editor.renameGroup`). When W7's events send groups, three places need them: `RenameGroup`, `EditorModel.groups`, and `EditorTexts.ENTRIES` for any new list of records in the level.
+- **N6:** a new group's name follows the interface's language (`grupp-1`, `group-1`), where every object's comes from the editor's defaults. A question for the customer (5, below).
+- **N8:** `./gradlew check` fails the render tests of `editor.png` and `lab-screen.png`, as said above.
+
+5. **(A question added to the list above.)** A new group is named in the interface's language, `grupp-1` or `group-1`, and the name is saved in the level. Should it rather come from the editor's defaults file, as every object's name does, whatever the language?

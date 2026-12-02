@@ -57,4 +57,27 @@ public record EnemyDef(
 
   /** The behaviours a computer ship can be given (FX_R12.07). */
   public static final List<String> BEHAVIOURS = List.of(PATH, GUARD, ESCORT, HUNT, FLEE);
+
+  /** The fields a computer ship names another object of the level in, each for one behaviour. */
+  public static final List<String> NAMING_FIELDS = List.of("path", "zone", "escort");
+
+  /**
+   * The field a behaviour names its object in (FX_R12.07): a ship that follows a path names the
+   * path, a guard its zone, an escort the ship it escorts; one that hunts or flees names nothing. A
+   * ship names an object only in its behaviour's field; the others are empty.
+   *
+   * @param behaviour one of {@link #BEHAVIOURS}
+   * @return one of {@link #NAMING_FIELDS}, or an empty text for a behaviour that names nothing
+   */
+  public static String uses(String behaviour) {
+    if (behaviour == null) {
+      return "";
+    }
+    return switch (behaviour) {
+      case PATH -> "path";
+      case GUARD -> "zone";
+      case ESCORT -> "escort";
+      default -> "";
+    };
+  }
 }

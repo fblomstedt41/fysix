@@ -32,7 +32,8 @@ public sealed interface Edit {
    * Sets a field of an object (FX_R11.06). Renaming an object renames it where other objects name
    * it: a body in the orbits of the bodies that circle it, a path, zone or computer ship in the
    * computer ships that follow, guard or escort it (FX_R12.07). A name that is empty or already
-   * taken is refused.
+   * taken is refused. A computer ship given a behaviour lets go, in the same step, of what it named
+   * for another: it names an object only in the field of its behaviour ({@code EnemyDef.uses}).
    *
    * @param target the object
    * @param path the field, such as {@code "radius"}, {@code "material"} or {@code "orbit.radius"}

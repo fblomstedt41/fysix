@@ -91,23 +91,19 @@ public final class RecordFields {
   }
 
   /**
-   * A list of records with one entry, or a field of it, changed: {@code rest} begins with the
-   * entry's place.
+   * A list of records with a field of one entry changed: {@code rest} begins with the entry's place
+   * and goes on to the field. An entry is not set whole by its place; the list is.
    */
   private static List<Object> withEntry(
       Record record, RecordComponent component, String rest, String path, Object value) {
     List<Object> list = new ArrayList<>((List<?>) read(record, component));
     int dot = rest.indexOf('.');
     int at = index(list, dot < 0 ? rest : rest.substring(0, dot), path);
-    Class<?> element = elementType(component.getGenericType());
-    if (dot >= 0 && list.get(at) instanceof Record entry) {
-      list.set(at, with(entry, rest.substring(dot + 1), value));
-    } else if (dot < 0 && element.isInstance(value) && finite(value)) {
-      list.set(at, value);
-    } else {
+    if (dot < 0 || !(list.get(at) instanceof Record entry)) {
       throw new IllegalArgumentException(
-          "'" + path + "': a " + element.getSimpleName() + " is needed, not " + value);
+          "'" + path + "': a field of an entry is set by its place, or the whole list");
     }
+    list.set(at, with(entry, rest.substring(dot + 1), value));
     return list;
   }
 

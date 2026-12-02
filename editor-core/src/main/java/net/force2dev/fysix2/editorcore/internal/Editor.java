@@ -146,6 +146,15 @@ public final class Editor {
     int at = existing(state, set.target());
     LevelObject object = state.objects().get(at);
     Record changed = RecordFields.with(object.def(), set.path(), set.value());
+    if (changed instanceof EnemyDef enemy && set.path().equals("behaviour")) {
+      // A ship names an object only for the behaviour that uses it: the others are let go in the
+      // same step (FX_R12.07).
+      for (String field : EnemyDef.NAMING_FIELDS) {
+        if (!field.equals(EnemyDef.uses(enemy.behaviour()))) {
+          changed = RecordFields.with(changed, field, "");
+        }
+      }
+    }
     List<LevelObject> objects = new ArrayList<>(state.objects());
     objects.set(at, new LevelObject(object.id(), changed));
     if (set.path().equals("id")) {

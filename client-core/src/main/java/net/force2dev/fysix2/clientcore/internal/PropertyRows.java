@@ -2,9 +2,7 @@ package net.force2dev.fysix2.clientcore.internal;
 
 import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -116,19 +114,8 @@ final class PropertyRows {
     if (!(value instanceof EnemyDef enemy) || field.names() == null) {
       return true;
     }
-    String uses = BEHAVIOUR_FIELDS.get(enemy.behaviour());
-    return field.path().equals(uses) || !((String) read(value, field.path())).isEmpty();
-  }
-
-  /** The field of a computer ship each behaviour names its object in. */
-  static final Map<String, String> BEHAVIOUR_FIELDS = behaviourFields();
-
-  private static Map<String, String> behaviourFields() {
-    Map<String, String> fields = new LinkedHashMap<>();
-    fields.put(EnemyDef.PATH, "path");
-    fields.put(EnemyDef.GUARD, "zone");
-    fields.put(EnemyDef.ESCORT, "escort");
-    return Collections.unmodifiableMap(fields);
+    return field.path().equals(EnemyDef.uses(enemy.behaviour()))
+        || !((String) read(value, field.path())).isEmpty();
   }
 
   private static Row headed(Row row, String heading) {

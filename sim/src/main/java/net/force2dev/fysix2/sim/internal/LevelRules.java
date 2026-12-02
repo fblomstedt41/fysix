@@ -133,21 +133,16 @@ public final class LevelRules {
     }
     for (EnemyDef enemy : level.enemies()) {
       String where = "enemies[" + enemy.id() + "].";
-      named(enemy.path(), EnemyDef.PATH.equals(enemy.behaviour()), paths, where + "path", problems);
-      named(
-          enemy.zone(), EnemyDef.GUARD.equals(enemy.behaviour()), zones, where + "zone", problems);
+      String uses = EnemyDef.uses(enemy.behaviour());
+      named(enemy.path(), uses.equals("path"), paths, where + "path", problems);
+      named(enemy.zone(), uses.equals("zone"), zones, where + "zone", problems);
       List<String> others = new ArrayList<>();
       for (EnemyDef other : level.enemies()) {
         if (!other.id().equals(enemy.id())) {
           others.add(other.id());
         }
       }
-      named(
-          enemy.escort(),
-          EnemyDef.ESCORT.equals(enemy.behaviour()),
-          others,
-          where + "escort",
-          problems);
+      named(enemy.escort(), uses.equals("escort"), others, where + "escort", problems);
       if (!enemy.group().isEmpty() && !sent.contains(enemy.group())) {
         problems.add(where + "group: no wave sends in the group '" + enemy.group() + "'");
       }

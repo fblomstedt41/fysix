@@ -36,7 +36,9 @@ public final class EditorSession {
   /**
    * One row of the property panel (FX_R11.06).
    *
-   * @param path the field's path in the level format, which the panel gives back when it is edited
+   * @param path the row's key, which the panel gives back when it is edited: the field's path in
+   *     the level format, such as {@code "radius"} or {@code "waves.1.pause"}; {@code "waves"} for
+   *     how many waves there are; and names of their own for the group tool's rows
    * @param label the field's name
    * @param help what the field does
    * @param kind how it is edited

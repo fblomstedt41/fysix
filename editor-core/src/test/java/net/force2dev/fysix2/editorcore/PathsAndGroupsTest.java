@@ -279,4 +279,102 @@ class PathsAndGroupsTest {
         () -> document.apply(new Edit.SetLevelField("waves.0.pause", Double.NaN)));
     assertEquals(List.of(), LevelCheck.check(document.level(), Shipped.play()), "every group sent");
   }
+
+  @Test
+  @Krav({"FX_R12.07", "FX_R11.12"})
+  void aShipNamesAnObjectOnlyInItsBehavioursFieldAndTheEditorAndTheCheckAgree() {
+    List<String> referring = new java.util.ArrayList<>();
+    for (net.force2dev.fysix2.editorcore.internal.References.Reference reference :
+        net.force2dev.fysix2.editorcore.internal.References.ALL) {
+      if (reference.owner() == EnemyDef.class) {
+        referring.add(reference.path());
+      }
+    }
+    assertEquals(EnemyDef.NAMING_FIELDS, referring, "one table of what a ship names");
+    java.util.Map<String, String> existing = new java.util.LinkedHashMap<>();
+    existing.put("path", "path-1");
+    existing.put("zone", "zone-1");
+    existing.put("escort", "enemy-1");
+    for (String behaviour : EnemyDef.BEHAVIOURS) {
+      for (String field : EnemyDef.NAMING_FIELDS) {
+        LevelDocument document = shipsWithTasks();
+        ObjectId ship = document.idOf(ObjectKind.ENEMY, 2);
+        document.apply(new Edit.SetField(ship, "behaviour", behaviour));
+        document.apply(new Edit.SetField(ship, field, existing.get(field)));
+        boolean refused =
+            LevelCheck.check(document.level(), Shipped.play()).stream()
+                .anyMatch(
+                    p ->
+                        p.message()
+                            .equals(
+                                "enemies[enemy-3]."
+                                    + field
+                                    + ": only for the behaviour that uses it; empty"));
+        assertEquals(
+            !field.equals(EnemyDef.uses(behaviour)), refused, behaviour + " naming its " + field);
+        // Given each behaviour in turn, it names only what that behaviour uses.
+        for (String next : EnemyDef.BEHAVIOURS) {
+          document.apply(new Edit.SetField(ship, "behaviour", next));
+          assertTrue(
+              LevelCheck.check(document.level(), Shipped.play()).stream()
+                  .noneMatch(p -> p.message().contains("only for the behaviour")),
+              behaviour + " then " + next);
+        }
+      }
+    }
+  }
+
+  @Test
+  @Krav("FX_R11.22")
+  void aFieldOfAListEntryIsReachedByItsPlaceButTheEntryItselfIsNot() {
+    LevelDocument document = twoGroups();
+    LevelDef before = document.level();
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> document.apply(new Edit.SetLevelField("waves.0", new WaveDef(List.of("jakt"), 1))));
+    document.apply(
+        new Edit.AddPolygon(
+            ObjectKind.WALL, List.of(new Point(0, 0), new Point(100, 0), new Point(100, 100))));
+    LevelDef withWall = document.level();
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            document.apply(
+                new Edit.SetField(document.idOf(ObjectKind.WALL, 0), "points.0", new Point(5, 5))));
+    assertEquals(withWall, document.level());
+    assertEquals(before.waves(), document.level().waves());
+    Schema schema = Schema.of(DEFAULTS);
+    assertThrows(IllegalArgumentException.class, () -> schema.field(LevelDef.class, "waves.0"));
+    assertEquals(double.class, schema.field(LevelDef.class, "waves.0.pause").valueType());
+  }
+
+  @Test
+  @Krav({"FX_R11.23", "FX_R11.03"})
+  void theFewestPointsTheEditorDrawsAreTheFewestTheFormatTakes() {
+    for (ObjectKind kind : ObjectKind.values()) {
+      if (!kind.drawn()) {
+        assertEquals(0, kind.fewestPoints(), kind.toString());
+        continue;
+      }
+      for (int count = kind.fewestPoints() - 1; count <= kind.fewestPoints(); count++) {
+        List<Point> points = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+          points.add(new Point(1000 + 100 * i, 1000 + (i % 2) * 150));
+        }
+        LevelDocument document = LevelDocument.create(DEFAULTS);
+        document.apply(
+            kind == ObjectKind.PATH
+                ? new Edit.AddPath(points, false)
+                : new Edit.AddPolygon(kind, points));
+        boolean saved;
+        try {
+          document.file("points.json");
+          saved = true;
+        } catch (net.force2dev.fysix2.format.api.FormatException e) {
+          saved = false;
+        }
+        assertEquals(count >= kind.fewestPoints(), saved, kind + " with " + count + " points");
+      }
+    }
+  }
 }
