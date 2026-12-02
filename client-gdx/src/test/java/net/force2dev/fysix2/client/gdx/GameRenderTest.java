@@ -117,6 +117,12 @@ class GameRenderTest {
   }
 
   @Test
+  @Krav("FX_R07.03.02")
+  void aStarTurretsPickupsContainersAndMinesAreDrawnByWhatTheyAre() {
+    RenderChainTest.assertMatchesReference("game-objects.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
   @Krav("FX_R18.15")
   void theEditorShowsTheLevelItsGravityFieldAndTheChosenMoonsProperties() {
     RenderChainTest.assertMatchesReference("editor.png", MAX_DIFFERING_FRACTION);
