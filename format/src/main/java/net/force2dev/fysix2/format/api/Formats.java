@@ -3,6 +3,7 @@ package net.force2dev.fysix2.format.api;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
+import net.force2dev.fysix2.format.internal.BotsV1ToV2;
 import net.force2dev.fysix2.format.internal.DataChecks;
 import net.force2dev.fysix2.format.internal.JsonCodec;
 import net.force2dev.fysix2.format.internal.LevelV1ToV2;
@@ -20,6 +21,7 @@ import net.force2dev.fysix2.format.internal.TuningV3ToV4;
 import net.force2dev.fysix2.format.internal.TuningV4ToV5;
 import net.force2dev.fysix2.format.internal.TuningV5ToV6;
 import net.force2dev.fysix2.format.internal.WeaponV1ToV2;
+import net.force2dev.fysix2.format.internal.WeaponV2ToV3;
 
 /**
  * Reads and writes the game's data files.
@@ -55,7 +57,8 @@ public final class Formats {
           new LevelV5ToV6());
 
   /** Weapon format 1 to 2: a weapon that does not explode. */
-  private static final List<Migration> WEAPON_MIGRATIONS = List.of(new WeaponV1ToV2());
+  private static final List<Migration> WEAPON_MIGRATIONS =
+      List.of(new WeaponV1ToV2(), new WeaponV2ToV3());
 
   /** Ship format 1 to 2: the outline gets the class values of the fighter. */
   private static final List<Migration> SHIP_MIGRATIONS =
@@ -262,7 +265,8 @@ public final class Formats {
    */
   public static BotsDef readBots(InputStream in, String source) {
     return DataChecks.bots(
-        JsonCodec.read(in, source, BotsDef.class, NO_MIGRATIONS, FormatVersion.BOTS), source);
+        JsonCodec.read(in, source, BotsDef.class, List.of(new BotsV1ToV2()), FormatVersion.BOTS),
+        source);
   }
 
   /**

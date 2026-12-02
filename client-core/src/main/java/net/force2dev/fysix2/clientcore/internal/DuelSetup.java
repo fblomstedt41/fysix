@@ -10,7 +10,9 @@ import net.force2dev.fysix2.sim.api.MatchSetup;
 /**
  * The choices before a match (FX_R16.04): the mode, level, rule set, series, and for each of four
  * players whether a person, a bot of a difficulty level (FX_R12.04) or no one plays, with lives as
- * a handicap (FX_R09.04), the equipment and the bombs carried (FX_R03.07).
+ * a handicap (FX_R09.04), the equipment and the bombs carried (FX_R03.07). In the mode Waves
+ * (FX_R09.01.04) the players fly together, and the row of the series chooses how hard the
+ * computer's ships fly instead: a mode of one match.
  */
 public final class DuelSetup {
 
@@ -37,18 +39,34 @@ public final class DuelSetup {
   private static final int[] SERIES = {1, 2, 3, 5};
   private static final int MAX_LIVES = 9;
 
-  /** The levels of each mode, duel first, then race (FX_R09.02). */
+  /** The levels of each mode: duel, race and waves (FX_R09.02). */
   private List<List<String>> levelNames;
 
   /**
    * The mode chosen: 0 for the duel, 1 for the race on time, 2 for the race first to the finish
-   * (FX_R09.01.02).
+   * (FX_R09.01.02), 3 for the waves (FX_R09.01.04).
    */
   int mode;
 
   /** The modes in the order the menu offers them, as the simulation names them. */
   private static final List<String> MODES =
-      List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST);
+      List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST, MatchSetup.WAVES);
+
+  /** The mode Waves, by its place among {@link #MODES}. */
+  private static final int WAVES = 3;
+
+  /** How hard the computer's ships fly in the mode Waves: an index into {@link #BOT_LEVELS}. */
+  private int enemyLevel = 1;
+
+  /**
+   * The difficulty level the computer's ships fly at (FX_R12.04, FX_R12.06): chosen in the mode
+   * Waves, and medium elsewhere, as on a level a player has built.
+   *
+   * @return the level's name in the bots' data
+   */
+  String enemyLevel() {
+    return BOT_LEVELS.get(mode == WAVES ? enemyLevel : 1);
+  }
 
   /** The equipment the ship class carries, and none, in the order the menu offers them. */
   private List<Ability> equipment = List.of(Ability.AFTERBURNER, Ability.BRAKE, Ability.NONE);
@@ -56,8 +74,8 @@ public final class DuelSetup {
   /** The most bombs the ship class carries (FX_R03.06). */
   private int magazine;
 
-  /** Where the player's own levels begin in the duel's list and in the race's. */
-  private final int[] ownFrom = {Integer.MAX_VALUE, Integer.MAX_VALUE};
+  /** Where the player's own levels begin in the duel's list, the race's and the waves'. */
+  private final int[] ownFrom = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE};
 
   /**
    * Says where the player's own levels begin in each mode's list; they are marked as the player's.
@@ -66,8 +84,20 @@ public final class DuelSetup {
    * @param race the first own level among the race's
    */
   void ownFrom(int duel, int race) {
+    ownFrom(duel, race, Integer.MAX_VALUE);
+  }
+
+  /**
+   * Says where the player's own levels begin in each mode's list; they are marked as the player's.
+   *
+   * @param duel the first own level among the duel's
+   * @param race the first own level among the race's
+   * @param waves the first own level among those of the waves
+   */
+  void ownFrom(int duel, int race, int waves) {
     ownFrom[0] = duel;
     ownFrom[1] = race;
+    ownFrom[2] = waves;
   }
 
   /** The profiles' names, in order, that a person's seat can choose (FX_R13.09). */
@@ -91,7 +121,12 @@ public final class DuelSetup {
    * @return the level's name, or null when a person or no one plays the seat, or the bot races
    */
   String botLevelOf(int player) {
-    return seats[player] == Seat.BOT && mode == 0 ? BOT_LEVELS.get(botLevel[player]) : null;
+    return seats[player] == Seat.BOT && fights() ? BOT_LEVELS.get(botLevel[player]) : null;
+  }
+
+  /** Tells whether the mode is fought, where a bot's seat has a level: the duel and the waves. */
+  private boolean fights() {
+    return mode == 0 || mode == WAVES;
   }
 
   /** The name of the level a bot's seat shows in a duel. */
@@ -138,7 +173,7 @@ public final class DuelSetup {
         choices.add(new int[] {0, i});
       }
     }
-    if (mode == 0) {
+    if (fights()) {
       for (int level = 0; level < BOT_LEVELS.size(); level++) {
         choices.add(new int[] {1, level});
       }
@@ -147,7 +182,7 @@ public final class DuelSetup {
     }
     choices.add(new int[] {2, -1});
     int kind = seats[player] == Seat.PERSON ? 0 : seats[player] == Seat.BOT ? 1 : 2;
-    int which = kind == 0 ? profile[player] : kind == 1 && mode == 0 ? botLevel[player] : -1;
+    int which = kind == 0 ? profile[player] : kind == 1 && fights() ? botLevel[player] : -1;
     int at = 0;
     for (int c = 0; c < choices.size(); c++) {
       if (choices.get(c)[0] == kind && choices.get(c)[1] == which) {
@@ -200,15 +235,34 @@ public final class DuelSetup {
       List<String> raceLevels,
       List<String> ruleNames,
       List<Integer> ruleLives) {
-    this.levelNames = List.of(List.copyOf(duelLevels), List.copyOf(raceLevels));
+    this(duelLevels, raceLevels, List.of(), ruleNames, ruleLives);
+  }
+
+  /**
+   * Starts with the duel on its first level and the first rule set, two people, three lives each.
+   *
+   * @param duelLevels the names of the levels for a duel
+   * @param raceLevels the names of the levels for a race; empty when the game has none
+   * @param wavesLevels the names of the levels for the waves; empty when the game has none
+   * @param ruleNames the names of the rule sets to choose from, the standard for duel first
+   * @param ruleLives the lives each rule set starts every player with, in the same order
+   */
+  public DuelSetup(
+      List<String> duelLevels,
+      List<String> raceLevels,
+      List<String> wavesLevels,
+      List<String> ruleNames,
+      List<Integer> ruleLives) {
+    this.levelNames =
+        List.of(List.copyOf(duelLevels), List.copyOf(raceLevels), List.copyOf(wavesLevels));
     this.ruleNames = List.copyOf(ruleNames);
     this.ruleLives = List.copyOf(ruleLives);
     java.util.Arrays.fill(lives, ruleLives.get(0));
   }
 
-  /** The number of wins that takes the series; 1 for a single match. */
+  /** The number of wins that takes the series; 1 for a single match, as the waves always are. */
   int winsNeeded() {
-    return SERIES[series];
+    return mode == WAVES ? 1 : SERIES[series];
   }
 
   /** The slots that play, in order. */
@@ -235,15 +289,38 @@ public final class DuelSetup {
    * @param raceLevels the names of the levels for a race
    */
   void relist(List<String> duelLevels, List<String> raceLevels) {
+    relist(duelLevels, raceLevels, levelNames.get(2));
+  }
+
+  /**
+   * Offers new lists of levels, as {@link #relist(List, List)}, with those of the waves.
+   *
+   * @param duelLevels the names of the levels for a duel
+   * @param raceLevels the names of the levels for a race
+   * @param wavesLevels the names of the levels for the waves
+   */
+  void relist(List<String> duelLevels, List<String> raceLevels, List<String> wavesLevels) {
     String chosen = levels().get(level);
-    levelNames = List.of(List.copyOf(duelLevels), List.copyOf(raceLevels));
+    levelNames =
+        List.of(List.copyOf(duelLevels), List.copyOf(raceLevels), List.copyOf(wavesLevels));
     int at = levels().indexOf(chosen);
     level = at >= 0 ? at : Math.min(level, levels().size() - 1);
   }
 
-  /** The levels of the mode chosen: those of the duel, or those made for races. */
+  /** The levels of the mode chosen: those of the duel, those made for races, or for the waves. */
   private List<String> levels() {
-    return levelNames.get(mode == 0 ? 0 : 1);
+    return levelNames.get(list());
+  }
+
+  /** Which list of levels the mode chosen plays: 0 the duel's, 1 the races', 2 the waves'. */
+  private int list() {
+    return mode == 0 ? 0 : mode == WAVES ? 2 : 1;
+  }
+
+  /** Tells whether the menu offers a mode: one that has levels made for it. */
+  private boolean offered(int candidate) {
+    int at = candidate == 0 ? 0 : candidate == WAVES ? 2 : 1;
+    return !levelNames.get(at).isEmpty();
   }
 
   /**
@@ -270,7 +347,10 @@ public final class DuelSetup {
     }
   }
 
-  /** Tells whether the match can start: a duel takes at least two (FX_R01.04), a race one. */
+  /**
+   * Tells whether the match can start: a duel takes at least two (FX_R01.04), a race and the waves
+   * one.
+   */
   boolean ready() {
     return players().size() >= (mode == 0 ? 2 : 1);
   }
@@ -293,25 +373,38 @@ public final class DuelSetup {
                 switch (mode) {
                   case 0 -> "setup.duel";
                   case 1 -> "setup.race";
-                  default -> "setup.raceFirst";
+                  case 2 -> "setup.raceFirst";
+                  default -> "setup.waves";
                 }),
-            !levelNames.get(1).isEmpty()));
+            !levelNames.get(1).isEmpty() || !levelNames.get(2).isEmpty()));
     String levelName = levels().get(level);
     rows.add(
         new MenuRow(
             texts.get("setup.level"),
-            level >= ownFrom[mode == 0 ? 0 : 1]
-                ? texts.format("setup.ownLevel", levelName)
-                : levelName,
+            level >= ownFrom[list()] ? texts.format("setup.ownLevel", levelName) : levelName,
             true));
     rows.add(new MenuRow(texts.get("setup.rules"), ruleNames.get(rules), true));
-    rows.add(
-        new MenuRow(
-            texts.get("setup.series"),
-            winsNeeded() == 1
-                ? texts.get("setup.oneMatch")
-                : texts.format("setup.firstTo", winsNeeded()),
-            true));
+    if (mode == WAVES) {
+      // The waves are one match: the row chooses how hard the computer's ships fly instead.
+      rows.add(
+          new MenuRow(
+              texts.get("setup.enemies"),
+              texts.get(
+                  switch (enemyLevel) {
+                    case 0 -> "setup.enemiesEasy";
+                    case 1 -> "setup.enemiesMedium";
+                    default -> "setup.enemiesHard";
+                  }),
+              true));
+    } else {
+      rows.add(
+          new MenuRow(
+              texts.get("setup.series"),
+              winsNeeded() == 1
+                  ? texts.get("setup.oneMatch")
+                  : texts.format("setup.firstTo", winsNeeded()),
+              true));
+    }
     for (int i = 0; i < seats.length; i++) {
       rows.add(
           new MenuRow(
@@ -361,13 +454,15 @@ public final class DuelSetup {
   public void change(int row, int direction) {
     switch (row) {
       case 0 -> {
-        // The race is offered only when a level is made for it (FX_R09.02).
-        if (!levelNames.get(1).isEmpty()) {
-          int before = mode;
-          mode = Math.floorMod(mode + direction, MODES.size());
-          if ((before == 0) != (mode == 0)) {
-            level = 0;
-          }
+        // A mode is offered only when a level is made for it (FX_R09.02).
+        int before = list();
+        int next = mode;
+        do {
+          next = Math.floorMod(next + direction, MODES.size());
+        } while (!offered(next) && next != mode);
+        mode = next;
+        if (before != list()) {
+          level = 0;
         }
       }
       case 1 -> level = Math.floorMod(level + direction, levels().size());
@@ -376,7 +471,13 @@ public final class DuelSetup {
         rules = Math.floorMod(rules + direction, ruleNames.size());
         java.util.Arrays.fill(lives, ruleLives.get(rules));
       }
-      case 3 -> series = Math.floorMod(series + direction, SERIES.length);
+      case 3 -> {
+        if (mode == WAVES) {
+          enemyLevel = Math.floorMod(enemyLevel + direction, BOT_LEVELS.size());
+        } else {
+          series = Math.floorMod(series + direction, SERIES.length);
+        }
+      }
       default -> {
         int player = (row - 4) / PER_PLAYER;
         if (player >= seats.length) {

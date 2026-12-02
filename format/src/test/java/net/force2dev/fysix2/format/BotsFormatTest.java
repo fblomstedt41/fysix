@@ -39,6 +39,23 @@ class BotsFormatTest {
   }
 
   @Test
+  @Krav({"FX_R11.14", "FX_R12.07"})
+  void aFileOfVersionOneGetsWhatTheComputersShipsNeedAsTheGameShipsIt() throws IOException {
+    BotsDef old;
+    try (var in = BotsFormatTest.class.getResourceAsStream("/data/v1/bots.json")) {
+      old = Formats.readBots(in, "data/v1/bots.json");
+    }
+    BotsDef shipped = read(Files.readString(FILE));
+    assertEquals(FormatVersion.BOTS, old.formatVersion());
+    assertEquals(shipped.behaviour(), old.behaviour());
+    assertEquals(shipped.levels(), old.levels());
+    // A file of version 1 may not hold a field of version 2.
+    String v1 = Files.readString(FILE).replace("\"formatVersion\" : 2", "\"formatVersion\" : 1");
+    FormatException error = assertThrows(FormatException.class, () -> read(v1));
+    assertTrue(error.getMessage().contains("notice"), error.getMessage());
+  }
+
+  @Test
   @Krav("FX_R19.05")
   void aValueTheBotsHaveNoMeaningForIsNamed() throws IOException {
     String text = Files.readString(FILE);
@@ -56,12 +73,14 @@ class BotsFormatTest {
           {"\"aimError\" : 0,", "\"aimError\" : -0.1,", "levels[2].aimError"},
           {"\"aimError\" : 0,", "\"aimError\" : 1,", "levels[2].aimError"},
           {"\"margin\" : 55,", "\"margin\" : 0,", "behaviour.margin"},
+          {"\"notice\" : 600,", "\"notice\" : 0,", "behaviour.notice"},
+          {"\"bombMiss\" : 50", "\"bombMiss\" : -1", "behaviour.bombMiss"},
           {"\"serviceUntil\" : 0.95,", "\"serviceUntil\" : 0.2,", "behaviour.serviceUntil"},
           {"\"closeIn\" : 0.6,", "\"closeIn\" : 1.2,", "behaviour.closeIn"},
           {"\"detourSteps\" : [ 800, 1600 ]", "\"detourSteps\" : [ 800, -1 ]", "detourSteps"},
           {"\"margin\" : 55,", "\"margin\" : 55, \"courage\" : 1,", "courage"},
           {"\"margin\" : 55,", "", "margin"},
-          {"\"formatVersion\" : 1", "\"formatVersion\" : 2", "newer game"},
+          {"\"formatVersion\" : 2", "\"formatVersion\" : 3", "newer game"},
         }) {
       assertTrue(text.contains(bad[0]), bad[0]);
       FormatException error =

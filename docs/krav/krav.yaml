@@ -611,7 +611,7 @@ krav:
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R06.04.07
     text: "Bomb ska finnas: Exploderar med stor tryckvåg som knuffar mer än den skadar."
     prio: Ska
@@ -1031,7 +1031,7 @@ krav:
     prio: Ska
     vag: W6
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R09.01.05
     text: "Läget Strid ska finnas (2–16, alla mot alla eller lag): flest poäng när tiden är ute, eller först till ett antal."
     prio: Ska
@@ -1655,13 +1655,13 @@ krav:
     prio: Ska
     vag: W6
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R11.23
     text: "Editorn ska ha ett verktyg för att rita vägar som skepp kan följa."
     prio: Ska
     vag: W6
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R11.24
     text: "Editorn ska ha en lista över banans föremål med sökning på namn och möjlighet att gå till föremålet."
     prio: Ska
@@ -1727,13 +1727,13 @@ krav:
     prio: Ska
     vag: W6
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R12.07
     text: "Byggaren ska i editorn kunna ge varje skepp ett beteende: följ en väg, vakta en zon, eskortera, jaga, fly."
     prio: Ska
     vag: W6
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R12.08
     text: "Ett moderskepp ska röra sig trögt, låta tornen sikta var för sig, kunna släppa jaktskepp, och ändra beteende när delar slås ut."
     prio: Ska

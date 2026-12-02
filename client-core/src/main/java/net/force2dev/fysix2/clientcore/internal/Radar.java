@@ -121,7 +121,7 @@ final class Radar {
   }
 
   private static Palette colour(List<Integer> players, int slot) {
-    return PlayerLook.COLOURS.get(players.get(slot));
+    return GameScene.colour(players, slot);
   }
 
   /** The map of the level, with the world's longer side across the radar. */

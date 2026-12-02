@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 1,
+  "formatVersion" : 2,
   "behaviour" : {
     "lookAhead" : 1.5,
     "pathStep" : 0.1,
@@ -26,7 +26,12 @@
     "aimed" : 0.08,
     "orbitPull" : 5,
     "detourOffsets" : [ 600, 1200, 1800, 2400 ],
-    "detourSteps" : [ 800, 1600 ]
+    "detourSteps" : [ 800, 1600 ],
+    "notice" : 600,
+    "waypoint" : 60,
+    "escortDistance" : 80,
+    "mineSpacing" : 120,
+    "bombMiss" : 50
   },
   "levels" : [ {
     "id" : "easy",

@@ -1,0 +1,22 @@
+{
+  "formatVersion" : 3,
+  "id" : "enemy-bomber",
+  "shape" : [ { "x" : 8, "y" : 0 }, { "x" : 2, "y" : 4 }, { "x" : -6, "y" : 8 }, { "x" : -8, "y" : 0 }, { "x" : -6, "y" : -8 }, { "x" : 2, "y" : -4 } ],
+  "radius" : 9,
+  "mass" : 24,
+  "engineForce" : 4800,
+  "turnRate" : 240,
+  "hull" : 180,
+  "shield" : 60,
+  "shieldDelay" : 4,
+  "shieldRate" : 8,
+  "energy" : 160,
+  "energyRate" : 20,
+  "fuel" : 160,
+  "fuelMass" : 0.01,
+  "weapons" : [ "cannon", "bomb" ],
+  "equipment" : { },
+  "magazines" : {
+    "bomb" : 8
+  }
+}

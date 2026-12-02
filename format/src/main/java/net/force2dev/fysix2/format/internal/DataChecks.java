@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.LaidMineDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
@@ -115,8 +116,31 @@ public final class DataChecks {
         notNegative(weapon.blastDamagePerImpulse()),
         source,
         "blastDamagePerImpulse: must not be negative");
+    LaidMineDef mine = weapon.mine();
+    if (mine != null) {
+      // A mine hurts by its blast alone (FX_R06.04.06).
+      require(positive(weapon.blastImpulse()), source, "blastImpulse: a mine must explode");
+      require(
+          weapon.damage() == 0 && weapon.impactDamage() == 0,
+          source,
+          "damage, impactDamage: a mine hurts by its blast alone; 0");
+      require(
+          positive(mine.trigger()) && mine.trigger() <= MAX_MINE_TRIGGER,
+          source,
+          "mine.trigger: above 0 and at most " + (long) MAX_MINE_TRIGGER + " e");
+      require(
+          notNegative(mine.arming()) && mine.arming() <= LONGEST_ARMING,
+          source,
+          "mine.arming: 0 to " + (long) LONGEST_ARMING + " s");
+    }
     return weapon;
   }
+
+  /** The farthest a laid mine may sense a ship, in e, as a level's mine. */
+  private static final double MAX_MINE_TRIGGER = 1000;
+
+  /** The longest a laid mine may take to arm, in seconds. */
+  private static final double LONGEST_ARMING = 60;
 
   /**
    * Checks a rule set.
@@ -198,7 +222,12 @@ public final class DataChecks {
       "standoff",
       "firingRange",
       "aimed",
-      "orbitPull"
+      "orbitPull",
+      "notice",
+      "waypoint",
+      "escortDistance",
+      "mineSpacing",
+      "bombMiss"
     };
     double[] values = {
       b.lookAhead(),
@@ -219,7 +248,12 @@ public final class DataChecks {
       b.standoff(),
       b.firingRange(),
       b.aimed(),
-      b.orbitPull()
+      b.orbitPull(),
+      b.notice(),
+      b.waypoint(),
+      b.escortDistance(),
+      b.mineSpacing(),
+      b.bombMiss()
     };
     for (int i = 0; i < names.length; i++) {
       require(positive(values[i]), source, "behaviour." + names[i] + ": must be positive");

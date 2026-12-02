@@ -123,6 +123,9 @@ final class Combat {
    * ammunition fires only while the rounds last (FX_R03.06).
    */
   private boolean fireOne(int i, int mount, WeaponDef weapon, long now, List<SimEvent> out) {
+    if (weapon != null && weapon.laysMines()) {
+      return layMine(i, mount, weapon, now, out);
+    }
     if (!rules.weapons
         || weapon == null
         || ships.energy[i] < weapon.energyCost()
@@ -152,6 +155,74 @@ final class Combat {
     // Firing ends the protection a ship has when it comes back (FX_R02.10).
     ships.invulnerable[i] = 0;
     out.add(new SimEvent.Fired(now, i, weapon.id(), ships.x[i], ships.y[i]));
+    return true;
+  }
+
+  /** How far behind a ship's circle, in e, a mine it lays is put: clear of the ship. */
+  private static final double MINE_GAP = 1;
+
+  /**
+   * Lays a mine of a mount's weapon if the ship can (FX_R06.04.06): just behind the ship, still
+   * where it is laid when the mine is anchored and otherwise leaving backward at the muzzle speed.
+   * It is laid only where it fits, touching no wall, body or loose object, while the ship has fewer
+   * of the weapon's mines lying than it allows, and while level A has room; a mine that is not laid
+   * takes nothing. Laying ends the protection of a ship that came back, as firing does.
+   */
+  private boolean layMine(int i, int mount, WeaponDef weapon, long now, List<SimEvent> out) {
+    if (!rules.weapons
+        || ships.energy[i] < weapon.energyCost()
+        || ships.rounds[i][mount] < weapon.ammoCost()
+        || free.laidBy(i, weapon) >= weapon.maxLive()
+        || free.room() <= 0) {
+      return false;
+    }
+    double cos = StrictMath.cos(ships.heading[i]);
+    double sin = StrictMath.sin(ships.heading[i]);
+    double radius = tuning.mineRadius;
+    double back = ships.radius(i, tuning) + radius + MINE_GAP;
+    double x = ships.x[i] - cos * back;
+    double y = ships.y[i] - sin * back;
+    if (!clear(x, y, radius)) {
+      return false;
+    }
+    boolean anchored = weapon.mine().anchored();
+    double vx = anchored ? 0 : ships.vx[i] - cos * weapon.muzzleSpeed();
+    double vy = anchored ? 0 : ships.vy[i] - sin * weapon.muzzleSpeed();
+    free.layMine(x, y, vx, vy, i, ships.team[i], weapon, tuning);
+    ships.rounds[i][mount] -= (int) weapon.ammoCost();
+    if (!anchored && !ships.landed(i)) {
+      // Pushing the mine out backward pushes the ship forward (FX_R05.04).
+      double recoil = weapon.shotMass() * weapon.muzzleSpeed() / ships.mass(i, tuning);
+      ships.vx[i] += cos * recoil;
+      ships.vy[i] += sin * recoil;
+    }
+    ships.energy[i] -= weapon.energyCost();
+    ships.invulnerable[i] = 0;
+    out.add(new SimEvent.Fired(now, i, weapon.id(), x, y));
+    return true;
+  }
+
+  /** Tells whether a circle touches no wall, body or loose object. */
+  private boolean clear(double x, double y, double radius) {
+    if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
+      return false;
+    }
+    for (int b = 0; b < bodies.count; b++) {
+      double dx = x - bodies.x[b];
+      double dy = y - bodies.y[b];
+      double reach = bodies.defs[b].radius() + radius;
+      if (dx * dx + dy * dy < reach * reach) {
+        return false;
+      }
+    }
+    for (int f = 0; f < free.count; f++) {
+      double dx = x - free.x[f];
+      double dy = y - free.y[f];
+      double reach = free.defs[f].radius() + radius;
+      if (dx * dx + dy * dy < reach * reach) {
+        return false;
+      }
+    }
     return true;
   }
 

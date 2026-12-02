@@ -16,8 +16,8 @@ public final class FormatVersion {
    * (docs/adr/0019), version 3 a pull in a fixed direction and deadly walls (docs/adr/0021),
    * version 4 the hull and outline of a loose object (docs/adr/0043), version 5 how a level's world
    * behaves and the objects of W5 (docs/adr/0052, 0054), version 6 the stars, turrets, pickups,
-   * containers and mines of W6 (docs/adr/0062). Raise together with a migration and a file in the
-   * old version among the tests.
+   * containers and mines of W6 (docs/adr/0062) and its computer ships, paths and waves
+   * (docs/adr/0065). Raise together with a migration and a file in the old version among the tests.
    */
   public static final int LEVEL = 6;
 
@@ -35,8 +35,11 @@ public final class FormatVersion {
    */
   public static final int SHIP = 3;
 
-  /** The weapon format this build writes. */
-  public static final int WEAPON = 2;
+  /**
+   * The weapon format this build writes. Version 2 lets a shot explode where it ends
+   * (docs/adr/0044), version 3 lets a weapon lay mines (docs/adr/0065).
+   */
+  public static final int WEAPON = 3;
 
   /** The rule set format this build writes. */
   public static final int RULES = 1;
@@ -56,8 +59,11 @@ public final class FormatVersion {
   /** The format of the interface's texts, one file per language, that this build reads. */
   public static final int TEXTS = 1;
 
-  /** The bots' data format this build reads (docs/adr/0063). */
-  public static final int BOTS = 1;
+  /**
+   * The bots' data format this build reads (docs/adr/0063). Version 2 adds what the ships the
+   * computer flies need (docs/adr/0065).
+   */
+  public static final int BOTS = 2;
 
   private FormatVersion() {}
 }

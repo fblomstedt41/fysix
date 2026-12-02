@@ -10,7 +10,11 @@ import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimConstants;
 
-/** The ships of the player slots: where they are, how they move and turn, and what they sit on. */
+/**
+ * The ships of the slots: where they are, how they move and turn, and what they sit on. The
+ * players' slots come first; after them come the slots of the ships the computer flies (FX_R12.06),
+ * which wait out of play until a ship of the level is put in them.
+ */
 final class Ships {
 
   /** A ship in flight. */
@@ -132,46 +136,74 @@ final class Ships {
   final int[] changeLeft;
 
   Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots, List<WeaponDef> weapons) {
-    count = players;
-    x = new double[players];
-    y = new double[players];
-    vx = new double[players];
-    vy = new double[players];
-    heading = new double[players];
-    turnRate = new double[players];
-    thrust = new double[players];
-    landedOn = new int[players];
-    restX = new double[players];
-    restY = new double[players];
-    crushed = new boolean[players];
-    classes = new ShipDef[players];
-    fuel = new double[players];
-    team = new int[players];
-    hull = new double[players];
-    shield = new double[players];
-    energy = new double[players];
-    sinceHurt = new double[players];
-    cooldown = new double[players];
-    secondCooldown = new double[players];
-    destroyed = new boolean[players];
-    lives = new int[players];
-    respawnIn = new int[players];
-    invulnerable = new int[players];
-    ability = new Ability[players];
-    abilityHeld = new boolean[players];
-    burst = new int[players];
-    braking = new boolean[players];
-    placed = new boolean[players];
-    placeX = new double[players];
-    placeY = new double[players];
-    placeHeading = new double[players];
-    rounds = new int[players][];
-    load = new int[players][];
-    roundMass = new double[players][];
-    massFactor = new double[players];
-    sizeFactor = new double[players];
-    sizeTarget = new double[players];
-    changeLeft = new int[players];
+    this(spawns, players, pilots, weapons, 0);
+  }
+
+  /**
+   * The players' ships at their start points, and after them the computer's slots, out of play.
+   *
+   * @param computers how many slots the computer's ships have
+   */
+  Ships(
+      List<SpawnDef> spawns,
+      int players,
+      List<Pilot> pilots,
+      List<WeaponDef> weapons,
+      int computers) {
+    int all = players + computers;
+    count = all;
+    x = new double[all];
+    y = new double[all];
+    vx = new double[all];
+    vy = new double[all];
+    heading = new double[all];
+    turnRate = new double[all];
+    thrust = new double[all];
+    landedOn = new int[all];
+    restX = new double[all];
+    restY = new double[all];
+    crushed = new boolean[all];
+    classes = new ShipDef[all];
+    fuel = new double[all];
+    team = new int[all];
+    hull = new double[all];
+    shield = new double[all];
+    energy = new double[all];
+    sinceHurt = new double[all];
+    cooldown = new double[all];
+    secondCooldown = new double[all];
+    destroyed = new boolean[all];
+    lives = new int[all];
+    respawnIn = new int[all];
+    invulnerable = new int[all];
+    ability = new Ability[all];
+    abilityHeld = new boolean[all];
+    burst = new int[all];
+    braking = new boolean[all];
+    placed = new boolean[all];
+    placeX = new double[all];
+    placeY = new double[all];
+    placeHeading = new double[all];
+    rounds = new int[all][];
+    load = new int[all][];
+    roundMass = new double[all][];
+    massFactor = new double[all];
+    sizeFactor = new double[all];
+    sizeTarget = new double[all];
+    changeLeft = new int[all];
+    for (int i = players; i < all; i++) {
+      // A computer's slot waits out of play, with no class and no life, until a ship is put in it.
+      massFactor[i] = 1;
+      sizeFactor[i] = 1;
+      sizeTarget[i] = 1;
+      team[i] = -1;
+      ability[i] = Ability.NONE;
+      rounds[i] = new int[0];
+      load[i] = new int[0];
+      roundMass[i] = new double[0];
+      landedOn[i] = NOT_LANDED;
+      destroyed[i] = true;
+    }
     for (int i = 0; i < players; i++) {
       massFactor[i] = 1;
       sizeFactor[i] = 1;
@@ -206,6 +238,27 @@ final class Ships {
       y[i] = spawn.y();
       heading[i] = StrictMath.toRadians(spawn.headingDegrees());
     }
+  }
+
+  /**
+   * Gives a computer's slot a ship of a class, with full magazines, one life and no equipment, on a
+   * team (FX_R12.06). It is still out of play: {@link Respawns#bringIn} puts it at its place.
+   */
+  void equip(int i, ShipDef ship, int shipTeam, List<WeaponDef> weapons) {
+    classes[i] = ship;
+    team[i] = shipTeam;
+    lives[i] = 1;
+    ability[i] = Ability.NONE;
+    load[i] = new int[ship.weapons().size()];
+    roundMass[i] = new double[ship.weapons().size()];
+    for (int w = 0; w < load[i].length; w++) {
+      load[i][w] = ship.magazine(ship.weapons().get(w));
+      roundMass[i][w] = shotMass(weapons, ship.weapons().get(w));
+    }
+    rounds[i] = load[i].clone();
+    placed[i] = false;
+    abilityHeld[i] = false;
+    respawnIn[i] = 0;
   }
 
   /** The radius of the ship's collision circle (FX_R03.03), times a pickup's change of size. */

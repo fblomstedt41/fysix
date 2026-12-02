@@ -60,11 +60,16 @@ final class Explosions {
   /**
    * Explodes a loose object where it is. An asteroid explodes by its mass, with shrapnel that is no
    * one's (FX_R07.03.04, FX_R14.05); a container or a mine with a shockwave of its strength, which
-   * reaches the farther the stronger it is, and no shrapnel (FX_R05.10).
+   * reaches the farther the stronger it is, and no shrapnel (FX_R05.10); a mine a ship laid with
+   * the blast of the weapon that laid it (FX_R06.04.06).
    *
    * @param by the slot the explosion is booked on, or -1
    */
   void object(int f, int by, long now, List<SimEvent> out) {
+    if (free.blast[f] != null) {
+      blast(free.x[f], free.y[f], free.blast[f], by, now, out);
+      return;
+    }
     if (free.explosive(f)) {
       double strength = free.strength[f];
       waves.start(

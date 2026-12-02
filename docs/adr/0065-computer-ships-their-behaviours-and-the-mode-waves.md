@@ -1,0 +1,151 @@
+# 0065 Computer ships, their behaviours, and the mode Waves
+
+**Status:** in force. 2026-12-02. Wave W6. Changes the level format 6 (not yet frozen): `LevelDef` gets `enemies` (`EnemyDef`), `paths` (`PathDef`) and `waves` (`WaveDef`), and `MODES` the mode `waves`. Changes the weapon format from version 2 to 3 (`WeaponDef.mine`, `LaidMineDef`) and the bots' data format from version 1 to 2 (five values in `BotsDef.Behaviour`). In `sim.api`: `MatchSetup.WAVES` and `MatchSetup.ships`, `WorldView.enemy` and `waves` with `WavesStatus`, and `SimEvent.WaveBegan`. In `ai.api`: `Bots.computer`. In `editorcore.api`: `ObjectKind.ENEMY` and `PlayData.ships`. Written in English at the customer's request.
+
+## Context
+
+The requirements:
+- **FX_R12.06:** the enemy types drone, fighter, bomber, minelayer and cannon turret.
+- **FX_R12.07:** the builder gives each ship a behaviour in the editor: follow a path, guard a zone, escort, hunt, flee.
+- **FX_R12.02:** the priority order of a bot, whose fourth step is "do the task or attack". The duel bot of `0063` had no task.
+- **FX_R11.22, FX_R11.23:** editor tools for groups of ships that an event can send in, and for paths ships can follow.
+- **FX_R09.01.04:** the mode Waves, 1–4 players together against harder and harder attacks.
+- **FX_R06.04.06:** mines are laid out, fall in gravity or are anchored, and go off when a ship comes near. The level's mines of `0062` are not laid by anyone.
+
+The cannon turret exists (`0062`). **Turrets on mother ships (FX_R06.10) wait for the mother ships of W8**; nothing of them is built here.
+
+## Decisions
+
+### The level format: computer ships, paths and waves
+
+- **`EnemyDef`** is a ship the computer flies: `id`, `ship` (a ship class by id), `x`, `y`, `headingDegrees`, `team` (0 or more), `behaviour`, `path`, `zone`, `escort` and `group`.
+- **The behaviours** are `path`, `guard`, `escort`, `hunt` and `flee` (`EnemyDef.BEHAVIOURS`), the five of FX_R12.07.
+- **A guarded zone is a zone of the level** (`ZoneDef`). A zone with no gravity, drag, current, damage or ban on fire is an area and nothing else; the editor already draws zones.
+- **`group`:** empty for a ship in play from the start; otherwise the name of the group it comes in with. A group is the ships that carry its name: there is no list of groups of its own. The editor's later tool composes a group by giving ships the name.
+- **`PathDef`:** `id`, `points` (at least two) and `loop`. A ship on a path that is not a loop turns at each end.
+- **`WaveDef`:** `groups` (by name; a group named twice comes in twice) and `pause`, 0 to 600 s.
+- **What the format checks** is the form: names unique among all the level's objects, a class named, a team of 0 or more, a behaviour among the five, the reference fields given (maybe empty), a path of at least two points, a wave of at least one group, a pause within bounds, and waves on a level for the mode `waves` and only there.
+- **What the simulation checks** (`Simulations.check`, so that the editor lists it) is what the fields name:
+  - `path`, `zone` and `escort` name a path, a zone or another computer ship of the level, and only for the behaviour that uses them. Empty is allowed: a ship told to follow a path, or guard a zone, before one is chosen patrols where it is; one told to escort no ship hunts.
+  - a ship's group must be sent in by some wave, and every group a wave sends must have ships.
+  - **Why not in the format:** the editor saves through the format's reader. A level whose ship is to follow a path not yet drawn must be savable, as a level with a start point in a wall is (FX_R07.04 asks that each field can be changed in the editor; `SchemaTest` changes them one at a time).
+- **A path no ship follows is allowed:** a path is drawn before ships are given it.
+- **Group names and W7:** a group no wave sends would never come in, so it is a problem; W7's events will also send groups, and the rule will then read "by some wave or event".
+- **The migration from version 5** gives a level none of the three; a version 5 file that has one of them is refused. Version 6 is still not frozen; files of version 6 written before these fields came need them added. The shipped levels of version 5 are migrated when read; the editor's defaults and the test samples of version 6 were given the fields.
+
+### The weapon format 3: a weapon that lays mines
+
+- **`WeaponDef.mine`** (`LaidMineDef`): `trigger`, `anchored` and `arming`, or null for a weapon that fires shots. Version 2 weapons get null (`WeaponV2ToV3`); the sample in version 2 is `format/src/test/resources/data/v2/weapons/cannon.json`.
+- **For a weapon that lays mines** the other fields mean:
+  - `life`: how long a laid mine lies before it is gone, without a blast;
+  - `maxLive`: how many of one ship's mines may lie at once;
+  - `muzzleSpeed`: how fast a mine that is not anchored leaves the ship, backward; it pushes the ship forward as a shot pushes it back;
+  - the blast fields: the mine's blast;
+  - `fireRate`, `energyCost`, `ammoCost` and `shotMass` as for a shot.
+- **A mine hurts by its blast alone:** a weapon that lays mines must explode, and its `damage` and `impactDamage` must be 0. `explodes()` is false for it.
+- **The shipped weapon `mine`** (`data/weapons/mine.json`, version 3): anchored, a trigger of 40 e, armed after 1 s, lying 45 s, at most six at once.
+- **`gravityFactor` and `shotRadius` have no effect on a laid mine.** It falls as loose objects do, and its size, mass and hull are the tuning values of every mine (`0062`). A known gap against FX_R07.04's spirit, for weapons; a separate record per kind of weapon was more than this part needed.
+- **The shipped weapons stay of version 2** and are migrated when read.
+
+### The bots' data format 2
+
+- **Five values** in `BotsDef.Behaviour`, each read by the bot (FX_R01.07):
+  - `notice` (600 e): within this distance a computer ship on a path, guarding or escorting takes on a ship of another team, and a fleeing one keeps away;
+  - `waypoint` (60 e): how near a point of its path counts as reached;
+  - `escortDistance` (80 e): how far behind the escorted ship it keeps;
+  - `mineSpacing` (120 e): how far from a mine of its team the next one must lie;
+  - `bombMiss` (50 e): how near the bomb's predicted path must pass the target for it to let a bomb go.
+- **A file of version 1** gets the shipped values (`BotsV1ToV2`); the sample in version 1 is `format/src/test/resources/data/v1/bots.json`.
+
+### The enemy types (FX_R12.06)
+
+- **Four ship classes in data**, `data/ships/enemy-drone.json`, `enemy-fighter.json`, `enemy-bomber.json` and `enemy-minelayer.json`. The prefix keeps them apart from the player classes of W8 (Scout, Fighter, Bomber, Defender).
+
+| | Drone | Fighter | Bomber | Minelayer |
+|---|---|---|---|---|
+| Radius, e | 4 | 6 | 9 | 8 |
+| Hull + shield | 25 + 0 | 80 + 40 | 180 + 60 | 120 + 40 |
+| Acceleration, full load, e/s² | about 240 | 200 | about 160 | about 180 |
+| Turn rate, °/s | 420 | 300 | 240 | 200 |
+| Weapons | cannon | cannon | cannon, 8 bombs | 8 mines |
+
+- **The cannon turret** is the turret of `0062`.
+- **How a class is flown** follows from what it carries, not from a table: a gun in the first mount is fired as the duel bot fires it; a weapon whose shots explode in the second mount is dropped as bombs; a weapon that lays mines is laid. So a new enemy class needs no code, only a file.
+- **The bomber** comes at its target from above, as the duel bot comes at a landed one, and lets a bomb go when the bomb's predicted path passes within `bombMiss` of the target's, at the same moment. Its turn rate was raised from 160 to 240 °/s while building: slower, it could not bring its nose down before its crash avoidance lifted it again, and never bombed in a cave.
+- **The minelayer** lays a mine when the place behind it lies `mineSpacing` from every mine of its team, while it flies and has mines left.
+
+### Computer ships in the simulation
+
+- **Slots after the players'.** A match has, after the pilots' slots, one slot for each computer ship in play from the start, and in the mode Waves as many more as the largest wave sends in (`Computers`). A wave's ships fill the waves' slots anew; a slot may fly a drone in one wave and a bomber in the next.
+- **They are ships like any other:** they move, collide, fire, land, take pads of their team and pickups, and are hurt as the players' ships are. Their controls come through `TickInput` like a player's (FX_R12.01), so a recording holds them and plays back without the bots.
+- **One life each.** A ship in play from the start comes in unprotected, as the players do at the start; a wave's ship comes in with the protection of a ship that comes back, and pushes aside what stands on its place.
+- **`MatchSetup.ships`** gives the classes they may fly. A match is refused when a computer ship flies a class the match lacks, carries a weapon it lacks, starts in a wall, a body or a moving body's path, or where gravity beats its engine, or when the ships and loose objects together exceed level A.
+- **They neither win nor lose a duel or a race:** the duel counts the players' teams, and the race the players' ships, as for turrets.
+- **The view:** `WorldView.enemy(slot)` gives the level's `EnemyDef` a slot flies, or null for a player's slot; that is what a bot reads to learn its class and its task.
+- **The flight lab has none:** its world is made without pilots, and a level's computer ships are left out.
+
+### Laid mines
+
+- **A ship lays a mine** of a weapon that lays mines with that weapon's button: just behind it, clear of its circle, if it fits there, touching no wall, body or loose object, while level A has room and the ship has fewer of the weapon's mines lying than `maxLive`. A mine not laid takes nothing.
+- **It is a mine as a level's** (kind `MINE`, the tuning values' size, mass and hull), with the team of its layer, which passes, its weapon's trigger, and its weapon's blast. Laying ends the protection of a ship that came back, as firing does.
+- **Nearness sets it off only once it is armed**, after `arming`. Its blast is booked on the slot that laid it. When its time to lie is over it is gone without a blast or an event.
+- **The state sum** takes a mine's layer, arming and time left only for a laid mine, so that a level's mines sum as they did.
+
+### The mode Waves (FX_R09.01.04)
+
+- **`MatchSetup.WAVES`** and the level mode `waves`. The players fly for one team, which the caller gives each of them: the client gives every seat team 0.
+- **The waves come in order** (`EnemyWaves`). Each after its pause, counted from the start for the first and from the step its wave before was beaten for the others: when none of the ships it sent in is left. `SimEvent.WaveBegan` tells of each, with how many ships it sent.
+- **The match ends:**
+  - the players win when the last wave is beaten;
+  - they also win when the rule set's time is up with one of them still in the match: they survived;
+  - they lose when none of them is left.
+- **Harder and harder** is the level's to say: its waves send more and stronger groups. The waves are finite; after the last the match is won. Whether the customer wants an endless mode is a question (below).
+- **`WorldView.waves()`** with `WavesStatus`: the wave under way or coming, how many there are, the seconds until the next comes, the ships of the wave still in play, and the waves beaten. Not to be confused with `WaveState`, a shockwave.
+
+### The bots (`ai`)
+
+- **`Bots.computer`** makes the pilot of a computer's slot (`ComputerBot`). Each time a ship comes into play in the slot it reads `WorldView.enemy` and flies the ship as a `DuelBot` of the difficulty level, with the class, its weapons and its behaviour; the seed of each new ship of a slot is spread from the slot's.
+- **The duel bot's fourth priority is now "task or attack"** (FX_R12.02). Its `Doing` gets `TASK`, of the same rank as `ATTACK`. The duel bot's task is to hunt, and it flies exactly as before: the reference sum of a bot duel did not change.
+- **The behaviours as tasks:**
+  - **path:** it flies its path at the cruise speed, through each point within `waypoint` and on, round on a loop and back at each end of a line, starting at the nearest point and going round a wall in the way. A ship of another team within `notice` it attacks, and then goes back to its path.
+  - **guard:** it attacks the nearest intruder in its zone, even before a nearer ship outside; with no intruder it goes back into the zone and patrols there.
+  - **escort:** it keeps `escortDistance` behind the ship it escorts, moving with it, and attacks a ship of another team within `notice` of itself or of that ship. With that ship gone it hunts.
+  - **hunt:** the duel bot's attack, wherever the target is.
+  - **flee:** it flies straight away from a ship of another team within `notice`; with none near it patrols.
+- **Above the task**, as for the duel bot: keep out of a crash, dodge fire, refuel or repair.
+- **It never fires or bombs at a ship that is protected** after coming back (FX_R12.10): the aim is not set for one, and both the gun and the bomb are checked every step.
+
+### The client
+
+- **The setup:** the mode cycles duel, race on time, race first past the post and waves, offering only a mode with levels. In the waves the row of the series chooses how hard the computer's ships fly (easy, medium, hard), and the match is one; one player is enough; a bot's seat flies a duel bot of its level on the players' team. Elsewhere the computer's ships fly at medium, as in a test play from the editor.
+- **The display:** a computer ship is drawn with its class's outline in the embers' colour, and its shots in the same; player 4 shares the colour but has the fighter's outline and its mark. Each player's display shows its lives and the wave: "Wave 2 of 6 in 8 s", then "Wave 2 of 6   Enemies left 5".
+- **The results:** every wave beaten, or after how many the players fell; the players' rows only; and the waves beaten and the enemies shot down.
+- **The recording:** a match of the waves is recorded and played back as a duel is; its header counts the computer's slots among its slots, and its checksums cover the enemy classes and the mine weapon.
+- **The shipped level:** `levels/vagbrytaren.json`, "Vågbrytaren": a planet in the middle that shelters the players (gravity role shelter), a pad on its top that fills and mends team 0, and six waves of drones, fighters, a bomber with two escorting drones, and a minelayer with a fighter on a ring path round the planet. Its description is in Swedish, as every shipped level's is.
+
+### The editor
+
+- **The schema and the texts:** every new field has a description and a unit in `FieldTexts`, and a label and a help line in both languages in `EditorTexts`; the behaviours and the mode `waves` have words as choices.
+- **`ObjectKind.ENEMY`** with the tool **Enemy** (key H) places a computer ship from the example in `data/editor/defaults.json` (an enemy fighter that hunts). It is moved, turned (its heading) and mirrored as a start point is, and drawn on the canvas as a ring with an arrow the way it points, fainter when it belongs to a group. Its panel shows every field: the behaviour as a choice, the path, zone, escort and group as text.
+- **`PlayData.ships`:** the editor's check judges the computer ships with the game's enemy classes, and the mode Waves with the players on one team.
+- **Not typed in the panel:** a list of records of the level is placed or drawn, never typed as a field. That was true of the object kinds; it now holds by rule for every such list, so `paths` and `waves` are not rows of the level's panel.
+- **A record no tool makes yet starts empty** in the schema (`RecordFields.blank`): a path or a wave has no example in the editor's defaults until its tool comes.
+- **Not built, left for W6's last part:** the tools that draw paths (FX_R11.23), compose groups and waves (FX_R11.22), and choose a ship's behaviour with what it names in the window rather than as text (FX_R12.07). Until then FX_R07.04 is not met for `paths` and `waves`, which `SchemaTest` names as awaiting their tools.
+
+## Consequences
+
+- **What the tests show:**
+  - the formats: every new field read; each wrong value refused and named; the migrations from level 5, weapon 2 and bots 1;
+  - the simulation (`ComputerShipTest`): a computer ship in a slot after the players', flying by its slot's controls; not part of the duel; a match refused for a class it lacks, a weapon it lacks, or a place in a wall; what a ship or wave names; waves one after another with their pauses, won when the last is beaten, won when the time is up, lost when no player is left; a mine laid behind its layer, armed after a second, set off by another team only, booked on its layer, gone when its time is over, falling when not anchored, and no more lying than the weapon allows;
+  - the bots (`ComputerShipsTest`): the drone and the fighter hunting with their guns, the bomber bombing a landed ship, the minelayer laying its mines apart along its path, the turret firing; a looped path flown in order and a line turned at its ends, never patrolling while there is a path; a path left for a ship that comes near, and only then; a guard going into its zone and taking on only a ship inside it; an escort keeping by its ship and taking on a ship near it; a ship that flees never coming nearer; a path through a planet left to keep clear of it; no gun fired and no bomb dropped at a protected ship;
+  - the simulation also shows four players on one team, the match going on while one of them is left;
+  - the client (`WavesGameTest`): the mode, its level and the enemies' difficulty chosen in the setup, the wave on the display, the results of a won match, and the recording's header; four seats flying the waves together; and each wave of the shipped level stronger than the one before, by the hull and shield it sends in; the text walk plays a lost match of the waves in both languages.
+- **Not shown by a test here:** the per-step check of a bomb against protection (the aim is already not set for a protected target, so the step check is a second guard that no test can tell from the first); the shot colour of a computer ship; the editor's drawing of an enemy (no probe image was made).
+- **No reference sum changed:** the simulation of every match without computer ships and every duel bot flies as before (`DeterminismTest`, `MatchDeterminismTest` and the replay sample are untouched).
+- **Only a person can judge** whether the enemies are fair and fun, and whether the waves feel harder and harder. That is the wave's human check.
+
+## Questions for the customer
+
+1. Should the mode Waves end when the level's last wave is beaten, as built, or go on without end, each round harder?
+2. The enemy types are separate ship classes with the prefix `enemy-`. Should W8's player Fighter and Bomber be the same classes as the enemy fighter and bomber instead?
+3. A ship of a wave comes in protected for as long as a ship that comes back. Is that wanted, or should it come in unprotected?

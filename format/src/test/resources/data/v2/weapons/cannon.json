@@ -1,0 +1,18 @@
+{
+  "formatVersion" : 2,
+  "id" : "cannon",
+  "muzzleSpeed" : 600,
+  "fireRate" : 6,
+  "shotMass" : 0.05,
+  "shotRadius" : 1.5,
+  "damage" : 10,
+  "impactDamage" : 0.0005,
+  "life" : 3,
+  "gravityFactor" : 1,
+  "energyCost" : 4,
+  "ammoCost" : 0,
+  "maxLive" : 12,
+  "blastImpulse" : 0,
+  "blastReach" : 0,
+  "blastDamagePerImpulse" : 0
+}

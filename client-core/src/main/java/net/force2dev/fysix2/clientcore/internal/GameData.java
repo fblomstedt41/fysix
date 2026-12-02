@@ -30,7 +30,7 @@ public final class GameData {
 
   /**
    * The levels that ship with the game, in the order the menu offers them: five for the duel, two
-   * of them caves, and five for the race (FX_R09.11).
+   * of them caves, five for the race (FX_R09.11), and one for the waves (FX_R09.01.04).
    */
   public static final List<String> LEVELS =
       List.of(
@@ -43,10 +43,19 @@ public final class GameData {
           "levels/snalskjutsen.json",
           "levels/kanalen.json",
           "levels/brunnen.json",
-          "levels/solvinden.json");
+          "levels/solvinden.json",
+          "levels/vagbrytaren.json");
 
   /** The modes the game offers, in the order the menu offers them (FX_R09.02). */
-  static final List<String> MODES = List.of("duel", "race");
+  static final List<String> MODES = List.of("duel", "race", "waves");
+
+  /** The ship classes of the enemy types, which the computer flies (FX_R12.06). */
+  static final List<String> ENEMY_SHIPS =
+      List.of(
+          "data/ships/enemy-drone.json",
+          "data/ships/enemy-fighter.json",
+          "data/ships/enemy-bomber.json",
+          "data/ships/enemy-minelayer.json");
 
   /** The rule sets that ship with the game; the standard for duel is offered first. */
   public static final List<String> RULE_SETS =
@@ -61,6 +70,14 @@ public final class GameData {
 
   /** The fighter's second weapon (FX_R06.04.07). */
   final WeaponDef bomb;
+
+  /** The minelayer's weapon, which lays mines (FX_R06.04.06). */
+  final WeaponDef mine;
+
+  /**
+   * The classes the level's computer ships fly (FX_R12.06), in the order of {@link #ENEMY_SHIPS}.
+   */
+  final List<ShipDef> enemyShips = new ArrayList<>();
 
   final List<RuleSet> rules = new ArrayList<>();
 
@@ -98,6 +115,10 @@ public final class GameData {
     shrapnel =
         Formats.readWeapon(bytes(read, "data/weapons/shrapnel.json"), "data/weapons/shrapnel.json");
     bomb = Formats.readWeapon(bytes(read, "data/weapons/bomb.json"), "data/weapons/bomb.json");
+    mine = Formats.readWeapon(bytes(read, "data/weapons/mine.json"), "data/weapons/mine.json");
+    for (String path : ENEMY_SHIPS) {
+      enemyShips.add(Formats.readShip(bytes(read, path), path));
+    }
     for (String path : RULE_SETS) {
       rules.add(Formats.readRules(bytes(read, path), path));
     }
@@ -150,10 +171,12 @@ public final class GameData {
       for (String mode : level.modes()) {
         List<Pilot> pilots = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-          pilots.add(new Pilot(fighter, i, set.lives()));
+          // In the mode Waves the players fly together (FX_R09.01.04).
+          pilots.add(new Pilot(fighter, MatchSetup.WAVES.equals(mode) ? 0 : i, set.lives()));
         }
         List<String> problems =
-            Simulations.check(new MatchSetup(level, tuning, set, weapons(), pilots, 0L, mode));
+            Simulations.check(
+                new MatchSetup(level, tuning, set, weapons(), pilots, 0L, mode, enemyShips));
         if (!problems.isEmpty()) {
           // The level, the tuning and the ship class are only wrong together: all are named.
           throw new FormatException(
@@ -223,12 +246,15 @@ public final class GameData {
 
   /** What the editor's check judges a level with: what the game plays it with, four seats. */
   PlayData play() {
-    return new PlayData(tuning, fighter, rules, weapons(), InputMapper.PLAYERS);
+    return new PlayData(tuning, fighter, rules, weapons(), InputMapper.PLAYERS, enemyShips);
   }
 
-  /** The weapons every match has: the cannon, the bomb, and the shrapnel of explosions. */
+  /**
+   * The weapons every match has: the cannon, the bomb, the minelayer's mine, and the shrapnel of
+   * explosions.
+   */
   List<WeaponDef> weapons() {
-    return List.of(cannon, bomb, shrapnel);
+    return List.of(cannon, bomb, mine, shrapnel);
   }
 
   /** The indices of the levels that can be played in a mode (FX_R09.02). */

@@ -23,6 +23,7 @@ import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.WavesStatus;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -231,7 +232,8 @@ public final class GameView {
                     Math.round(hit.impactSpeed() * tuning.contactSparksPerSpeed() * particleShare),
                 hit.impactSpeed(),
                 tuning.explosionSparkLife());
-        case SimEvent.Damaged damaged when damaged.shieldLoss() > 0 -> {
+        case SimEvent.Damaged damaged
+            when damaged.shieldLoss() > 0 && damaged.slot() < players.size() -> {
           // The shield shows the side the hit came from (FX_R14.14).
           ShipState ship = view.ship(damaged.slot());
           shieldHits.hit(
@@ -240,6 +242,13 @@ public final class GameView {
               tuning.shieldMarkLife());
         }
         default -> {}
+      }
+    }
+    for (int slot = players.size(); slot < view.shipCount(); slot++) {
+      // The computer's ships burn as the players' do (FX_R12.06).
+      if (!view.status(slot).destroyed()) {
+        particles.emitExhaust(
+            view.ship(slot), view.ship(slot).thrust() * particleShare, seconds, tuning);
       }
     }
     for (int slot = 0; slot < players.size(); slot++) {
@@ -558,6 +567,7 @@ public final class GameView {
             flashes,
             shieldHits,
             ship,
+            computerShapes,
             looks,
             predicted,
             width,
@@ -707,7 +717,16 @@ public final class GameView {
                   : 0));
     }
     RaceStatus race = view.race(slot);
-    if (race.gates() > 0) {
+    WavesStatus waves = view.waves();
+    if (waves.waves() > 0) {
+      // In the waves: the lives, and the wave under way or coming (FX_R09.01.04).
+      lines.add(texts.format("hud.livesTogether", status.lives()));
+      lines.add(
+          waves.nextIn() > 0
+              ? texts.format(
+                  "hud.waveComing", waves.wave(), waves.waves(), Texts.number(waves.nextIn(), 0))
+              : texts.format("hud.wave", waves.wave(), waves.waves(), waves.left()));
+    } else if (race.gates() > 0) {
       // In a race: the next gate and the time, or the time at the finish (FX_R09.05).
       lines.add(
           race.finished()
@@ -726,6 +745,19 @@ public final class GameView {
     }
     return new HudBlock(PlayerLook.COLOURS.get(looks.get(slot)), lines, corner);
   }
+
+  /**
+   * Gives the classes the computer's ships fly, so that each is drawn with its own outline
+   * (FX_R12.06).
+   *
+   * @param classes the ship classes of the match's computer ships
+   */
+  void computers(List<ShipDef> classes) {
+    this.computerShapes = List.copyOf(classes);
+  }
+
+  /** The outlines of the computer's ships, by their classes. */
+  private List<ShipDef> computerShapes = List.of();
 
   /**
    * Draws each slot in a look of its own and names it, as the players' profiles say (FX_R13.09).

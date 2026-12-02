@@ -20,6 +20,7 @@ import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.RaceStatus;
+import net.force2dev.fysix2.sim.api.WavesStatus;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -162,9 +163,13 @@ public final class GameFlow {
   private static DuelSetup makeSetup(GameData data) {
     DuelSetup made =
         new DuelSetup(
-            data.levelNames("duel"), data.levelNames("race"), data.ruleNames(), data.ruleLives());
+            data.levelNames("duel"),
+            data.levelNames("race"),
+            data.levelNames("waves"),
+            data.ruleNames(),
+            data.ruleLives());
     made.carry(data.fighter);
-    made.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"));
+    made.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"), shippedOf(data, "waves"));
     return made;
   }
 
@@ -572,8 +577,8 @@ public final class GameFlow {
     brokenOwnLevels.clear();
     loadOwnLevels(data, environment);
     // The setup keeps the player's choices; only its lists of levels change (spelprov W5, F2).
-    setup.relist(data.levelNames("duel"), data.levelNames("race"));
-    setup.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"));
+    setup.relist(data.levelNames("duel"), data.levelNames("race"), data.levelNames("waves"));
+    setup.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"), shippedOf(data, "waves"));
   }
 
   private void startMatch() {
@@ -829,7 +834,11 @@ public final class GameFlow {
       case SETUP ->
           new MenuScreen(
               texts.get(
-                  MatchSetup.DUEL.equals(setup.modeName()) ? "setup.title" : "setup.raceTitle"),
+                  switch (setup.modeName()) {
+                    case MatchSetup.DUEL -> "setup.title";
+                    case MatchSetup.WAVES -> "setup.wavesTitle";
+                    default -> "setup.raceTitle";
+                  }),
               rows,
               selected,
               setupLines(),
@@ -1017,6 +1026,13 @@ public final class GameFlow {
 
   private String resultTitle(Texts texts) {
     int winner = match.view().match().winner();
+    WavesStatus waves = match.view().waves();
+    if (waves.waves() > 0) {
+      // The waves: beaten, or how far the players came (FX_R09.01.04).
+      return winner >= 0
+          ? texts.format("results.wavesWon", waves.beaten())
+          : texts.format("results.wavesLost", waves.beaten(), waves.waves());
+    }
     if (match.view().race(0).gates() > 0) {
       // A race: who was fastest, and in what time (FX_R09.05).
       if (winner < 0) {
@@ -1035,6 +1051,16 @@ public final class GameFlow {
     return series.winsNeeded() > 1 && series.winner() >= 0
         ? texts.format("results.wonSeries", player)
         : texts.format("results.won", player);
+  }
+
+  /** How many of the computer's ships the players shot down, together, in the match. */
+  private long enemiesDown() {
+    List<PlayerStats> stats = match.stats.players();
+    long down = 0;
+    for (int slot = 0; slot < match.players.size(); slot++) {
+      down += stats.get(slot).kills();
+    }
+    return down;
   }
 
   /** Offers a race's times to the best times, and keeps what the results say of them. */
@@ -1068,7 +1094,8 @@ public final class GameFlow {
     String bot = " " + texts.get("results.bot");
     String person = " ".repeat(bot.length());
     List<PlayerStats> stats = match.stats.players();
-    for (int slot = 0; slot < stats.size(); slot++) {
+    // The players' slots only: the computer's ships have none in the results (FX_R12.06).
+    for (int slot = 0; slot < match.players.size(); slot++) {
       PlayerStats s = stats.get(slot);
       lines.add(
           texts.format("player.name", match.players.get(slot) + 1)
@@ -1086,10 +1113,15 @@ public final class GameFlow {
                   s.topSpeed(),
                   s.slings()));
     }
+    WavesStatus waves = match.view().waves();
+    if (waves.waves() > 0) {
+      lines.add("");
+      lines.add(texts.format("results.waves", waves.beaten(), waves.waves(), enemiesDown()));
+    }
     if (series.winsNeeded() > 1) {
       StringBuilder standing =
           new StringBuilder(texts.format("results.series", series.winsNeeded()));
-      for (int slot = 0; slot < stats.size(); slot++) {
+      for (int slot = 0; slot < match.players.size(); slot++) {
         standing
             .append(GAP)
             .append(

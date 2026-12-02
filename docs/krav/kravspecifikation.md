@@ -320,7 +320,7 @@ Skott är föremål i världen: de ärver skeppets fart, har massa, faller i gra
 | FX_R06.04.03 | Raket ska finnas: Ostyrd, tung, exploderar med liten tryckvåg. | Ska | W8 | FS-2007 | planerad |
 | FX_R06.04.04 | Målsökande missil ska finnas: Svänger mot målet med begränsad rotationsfart; faller i gravitation och kan luras runt en kropp. | Ska | W8 | FS-2007 | planerad |
 | FX_R06.04.05 | Laser ska finnas: Träffar direkt, drar mycket energi, lång laddtid. Böjs inte av gravitation. | Ska | W8 | FS-2007 | planerad |
-| FX_R06.04.06 | Mina ska finnas: Läggs ut, faller i gravitation eller ankras; utlöses av närhet. | Ska | W6 | FS-2007 | pågår |
+| FX_R06.04.06 | Mina ska finnas: Läggs ut, faller i gravitation eller ankras; utlöses av närhet. | Ska | W6 | FS-2007 | klar |
 | FX_R06.04.07 | Bomb ska finnas: Exploderar med stor tryckvåg som knuffar mer än den skadar. | Ska | W4 | Förebild | klar |
 | FX_R06.04.08 | Vajer ska finnas: Kopplar last eller annat skepp till det egna (krav FX_R04.24). | Ska | W7 | Förebild | planerad |
 | FX_R06.04.09 | Efterbrännare ska finnas: Kort stöt av dubbel motorkraft, drar bränsle. | Ska | W3 | FS-2007 | klar |
@@ -500,7 +500,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.01.01 | Läget Duell ska finnas (2–4 lokalt): sista skepp kvar; var och en har ett antal liv. | Ska | W3 | Förebild | klar |
 | FX_R09.01.02 | Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål. | Ska | W5 | FS-2007 | klar |
 | FX_R09.01.03 | Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10). | Ska | W7 | FS-2007 | planerad |
-| FX_R09.01.04 | Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall. | Ska | W6 | Förslag | planerad |
+| FX_R09.01.04 | Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall. | Ska | W6 | Förslag | klar |
 | FX_R09.01.05 | Läget Strid ska finnas (2–16, alla mot alla eller lag): flest poäng när tiden är ute, eller först till ett antal. | Ska | W8 | FS-2007 | planerad |
 | FX_R09.01.06 | Läget Erövra flaggan ska finnas (Två lag): hämta motståndarens flagga och ta hem den medan den egna står kvar. | Ska | W8 | FS-2007 | planerad |
 | FX_R09.01.07 | Läget Samlarkamp ska finnas (2–8, ensam eller lag): flest kristaller hemburna till basen; den som bär är tyngre. | Ska | W8 | Önskemål | planerad |
@@ -646,8 +646,8 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.19 | Kampanjer ska sättas ihop i editorn: ordning, upplåsning och texter. | Bör | W7 | Förslag | planerad |
 | FX_R11.20 | En editor för skeppsformer och skeppsklasser. | Kan | W8 | Förslag | planerad |
 | FX_R11.21 | Provspelet ska ha en panel som visar utlösta händelser i ordning, räknarnas värden och målens läge, och där en händelse kan utlösas för hand. | Ska | W7 | Granskning | planerad |
-| FX_R11.22 | Editorn ska ha ett verktyg för att sätta ihop grupper av skepp som en händelse kan skicka in. | Ska | W6 | Granskning | planerad |
-| FX_R11.23 | Editorn ska ha ett verktyg för att rita vägar som skepp kan följa. | Ska | W6 | Granskning | planerad |
+| FX_R11.22 | Editorn ska ha ett verktyg för att sätta ihop grupper av skepp som en händelse kan skicka in. | Ska | W6 | Granskning | pågår |
+| FX_R11.23 | Editorn ska ha ett verktyg för att rita vägar som skepp kan följa. | Ska | W6 | Granskning | pågår |
 | FX_R11.24 | Editorn ska ha en lista över banans föremål med sökning på namn och möjlighet att gå till föremålet. | Ska | W5 | Granskning | klar |
 | FX_R11.25 | Editorn ska vid markören visa flykthastighet, fart för cirkelbana och hur många grader en passage i angiven fart svänger. | Bör | W5 | Granskning | klar |
 | FX_R11.26 | Varje medföljande bana och uppdrag ska kunna öppnas i editorn och sparas som eget. | Ska | W5 | Granskning | pågår |
@@ -667,8 +667,8 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | FX_R12.03 | Datorstyrda skepp ska använda banprognosen (FX_R04.21) för att inte falla in i kroppar eller flyga in i väggar, och ska kunna sväva och hålla en bana. | Ska | W6 | Förebild | klar |
 | FX_R12.04 | Minst tre svårighetsgrader ska finnas, som skiljer i reaktionstid, siktfel, anfallslust och om sikten tar hänsyn till gravitationen. | Ska | W6 | FS-2007 | klar |
 | FX_R12.05 | På högsta svårighetsgrad ska datorstyrda skepp kunna använda slungor och krökta skott. | Kan | W8 | Förslag | planerad |
-| FX_R12.06 | Fiendetyperna drönare, jaktskepp, bombare, minläggare och kanontorn ska finnas. | Ska | W6 | Förslag | planerad |
-| FX_R12.07 | Byggaren ska i editorn kunna ge varje skepp ett beteende: följ en väg, vakta en zon, eskortera, jaga, fly. | Ska | W6 | FS-2007 | planerad |
+| FX_R12.06 | Fiendetyperna drönare, jaktskepp, bombare, minläggare och kanontorn ska finnas. | Ska | W6 | Förslag | klar |
+| FX_R12.07 | Byggaren ska i editorn kunna ge varje skepp ett beteende: följ en väg, vakta en zon, eskortera, jaga, fly. | Ska | W6 | FS-2007 | pågår |
 | FX_R12.08 | Ett moderskepp ska röra sig trögt, låta tornen sikta var för sig, kunna släppa jaktskepp, och ändra beteende när delar slås ut. | Ska | W8 | FS-2007 | planerad |
 | FX_R12.09 | Datorstyrda motståndare i flerspelarlägen ska ha namn och personlighet (anfallslust, försiktighet) och minnas vem som senast sköt ned dem. | Bör | W8 | Förebild | planerad |
 | FX_R12.10 | Datorstyrda skepp ska inte skjuta på ett skepp som har osårbarhet efter återuppståndelse. | Ska | W3 | Förslag | klar |

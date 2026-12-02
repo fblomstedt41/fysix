@@ -97,6 +97,8 @@ public final class EditorSession {
     CONTAINER,
     /** Places a mine (FX_R06.04.06). */
     MINE,
+    /** Places a ship the computer flies, with a behaviour (FX_R12.06, FX_R12.07). */
+    ENEMY,
     /** Lets go a probe body: press where, drag its velocity (FX_R11.09). */
     PROBE,
     /** Test plays the level from where it is clicked (FX_R11.01). */

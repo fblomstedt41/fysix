@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.editorcore.api.Unit;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.PadDef;
 
@@ -38,6 +39,7 @@ public final class FieldTexts {
     choices.put("LevelDef.modes", LevelDef.MODES);
     choices.put("LevelDef.gravityRole", LevelDef.ROLES);
     choices.put("PadDef.services", PadDef.SERVICES);
+    choices.put("EnemyDef.behaviour", EnemyDef.BEHAVIOURS);
     CHOICES = Collections.unmodifiableMap(choices);
   }
 
@@ -131,6 +133,17 @@ public final class FieldTexts {
     put.put("LevelDef.pickups", Unit.NONE, "Pickups, taken by the first ship that touches them.");
     put.put("LevelDef.containers", Unit.NONE, "Explosive containers.");
     put.put("LevelDef.mines", Unit.NONE, "Mines, which go off when a ship comes near.");
+    put.put(
+        "LevelDef.enemies",
+        Unit.NONE,
+        "Ships the computer flies, each with a behaviour: in play from the start, or coming in with"
+            + " its group.");
+    put.put("LevelDef.paths", Unit.NONE, "Paths that ships the computer flies can follow.");
+    put.put(
+        "LevelDef.waves",
+        Unit.NONE,
+        "The attacks of the mode Waves, in order: the groups each sends in. None for a level not"
+            + " made for that mode.");
     put.put("Point.x", Unit.NONE, "The part to the right, in the unit of the field that holds it.");
     put.put("Point.y", Unit.NONE, "The part upward, in the unit of the field that holds it.");
   }
@@ -376,5 +389,58 @@ public final class FieldTexts {
         "MineDef.strength",
         Unit.IMPULSE,
         "The push of its blast's shockwave. The stronger, the farther it reaches.");
+
+    put.put(
+        "EnemyDef.id",
+        Unit.NONE,
+        "The ship's name, which no other object has. Another ship escorts it by this name.");
+    put.put("EnemyDef.ship", Unit.NONE, "The ship class it flies, by name, such as enemy-drone.");
+    put.put("EnemyDef.x", Unit.E, "x of its centre where it starts or comes in.");
+    put.put("EnemyDef.y", Unit.E, "y of its centre where it starts or comes in.");
+    put.put(
+        "EnemyDef.headingDegrees",
+        Unit.DEGREES,
+        "The way its nose points there, counter-clockwise from the x axis.");
+    put.put(
+        "EnemyDef.team",
+        Unit.NONE,
+        "Its team: it fights the ships of every other team. The players of Waves are team 0.");
+    put.put(
+        "EnemyDef.behaviour",
+        Unit.NONE,
+        "Its task: follow a path, guard a zone, escort another ship, hunt, or flee.");
+    put.put(
+        "EnemyDef.path",
+        Unit.NONE,
+        "The path it follows, by name, when its behaviour is to follow one. Empty otherwise.");
+    put.put(
+        "EnemyDef.zone",
+        Unit.NONE,
+        "The zone it guards, by name, when its behaviour is to guard. Empty otherwise.");
+    put.put(
+        "EnemyDef.escort",
+        Unit.NONE,
+        "The ship it escorts, by name, when its behaviour is to escort. Empty otherwise.");
+    put.put(
+        "EnemyDef.group",
+        Unit.NONE,
+        "The group it comes in with when a wave sends the group in. Empty for a ship in play from"
+            + " the start.");
+
+    put.put("PathDef.id", Unit.NONE, "The path's name, which no other object has.");
+    put.put("PathDef.points", Unit.E, "The points in order, at least two.");
+    put.put(
+        "PathDef.loop",
+        Unit.NONE,
+        "Whether a ship flies on from the last point to the first; otherwise it turns at each end.");
+
+    put.put(
+        "WaveDef.groups",
+        Unit.NONE,
+        "The groups the wave sends in, by name. A group named twice comes in twice.");
+    put.put(
+        "WaveDef.pause",
+        Unit.SECONDS,
+        "The time between the wave before being beaten, or the start, and this one.");
   }
 }

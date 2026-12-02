@@ -48,7 +48,8 @@ final class Race {
       boolean firstPast,
       double width,
       double height,
-      boolean wraps) {
+      boolean wraps,
+      int racers) {
     List<GateDef> sorted = new ArrayList<>(defs);
     sorted.sort(Comparator.comparingInt(GateDef::number));
     this.gates = sorted.toArray(new GateDef[0]);
@@ -61,6 +62,7 @@ final class Race {
     this.width = width;
     this.height = height;
     this.wraps = wraps;
+    this.racers = racers;
     next = new int[ships.count];
     finished = new boolean[ships.count];
     finishSeconds = new double[ships.count];
@@ -72,7 +74,7 @@ final class Race {
     java.util.Arrays.fill(closestAcross, Double.MAX_VALUE);
     lostTicks = new int[ships.count];
     if (on) {
-      for (int i = 0; i < ships.count; i++) {
+      for (int i = 0; i < racers; i++) {
         ships.lives[i] = ENDLESS;
       }
     }
@@ -90,7 +92,9 @@ final class Race {
       return;
     }
     for (SimEvent event : List.copyOf(out)) {
-      if (event instanceof SimEvent.Destroyed destroyed && !finished[destroyed.slot()]) {
+      if (event instanceof SimEvent.Destroyed destroyed
+          && destroyed.slot() < racers
+          && !finished[destroyed.slot()]) {
         penalty[destroyed.slot()] += tuning.raceRespawnPenalty;
         // It comes back at its last gate and starts nearing the next one afresh.
         closest[destroyed.slot()] = Double.MAX_VALUE;
@@ -98,7 +102,7 @@ final class Race {
         lostTicks[destroyed.slot()] = 0;
       }
     }
-    for (int i = 0; i < ships.count; i++) {
+    for (int i = 0; i < racers; i++) {
       if (ships.destroyed[i] || finished[i]) {
         continue;
       }
@@ -158,7 +162,7 @@ final class Race {
    * @return true when it is to be brought back now
    */
   boolean stillDry(int i, boolean dry) {
-    if (!on || over || finished[i]) {
+    if (!on || over || i >= racers || finished[i]) {
       dryTicks[i] = 0;
       lostTicks[i] = 0;
       return false;
@@ -224,6 +228,9 @@ final class Race {
   private final double height;
   private final boolean wraps;
 
+  /** The players' slots, which race: the first ones. A ship the computer flies does not race. */
+  private final int racers;
+
   /** The steps done when the race ended; -1 while it runs. */
   private long endTicks = -1;
 
@@ -234,7 +241,7 @@ final class Race {
     }
     boolean all = true;
     boolean any = false;
-    for (int i = 0; i < ships.count; i++) {
+    for (int i = 0; i < racers; i++) {
       all &= finished[i];
       any |= finished[i];
     }
@@ -243,7 +250,7 @@ final class Race {
       over = true;
       endTicks = ticksDone;
       int best = -1;
-      for (int i = 0; i < ships.count; i++) {
+      for (int i = 0; i < racers; i++) {
         if (finished[i] && (best < 0 || finishSeconds[i] < finishSeconds[best])) {
           best = i;
         }
@@ -266,7 +273,7 @@ final class Race {
       return hash;
     }
     long h = StateHash.mix(StateHash.mix(hash, over ? 1 : 0), winner);
-    for (int i = 0; i < ships.count; i++) {
+    for (int i = 0; i < racers; i++) {
       h = StateHash.mix(h, next[i]);
       h = StateHash.mix(h, finished[i] ? 1 : 0);
       h = StateHash.mix(h, Double.doubleToLongBits(finishSeconds[i]));

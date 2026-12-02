@@ -24,7 +24,8 @@ public sealed interface SimEvent
         SimEvent.GatePassed,
         SimEvent.EquipmentChanged,
         SimEvent.TurretFired,
-        SimEvent.PickedUp {
+        SimEvent.PickedUp,
+        SimEvent.WaveBegan {
 
   /**
    * The step in which the event happened.
@@ -293,4 +294,13 @@ public sealed interface SimEvent
    * @param pickup the pickup's name in the level
    */
   record PickedUp(long tick, int slot, String pickup) implements SimEvent {}
+
+  /**
+   * A wave of the mode Waves came: its computer ships are in play (FX_R09.01.04).
+   *
+   * @param tick the step in which it happened
+   * @param wave the wave's number, from 1
+   * @param ships how many computer ships it sent in
+   */
+  record WaveBegan(long tick, int wave, int ships) implements SimEvent {}
 }

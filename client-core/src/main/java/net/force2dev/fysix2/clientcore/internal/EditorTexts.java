@@ -271,6 +271,32 @@ final class EditorTexts {
     field(labels, help, "MineDef.team", "field.mineDef.team", "fieldHelp.mineDef.team");
     field(labels, help, "MineDef.trigger", "field.mineDef.trigger", "fieldHelp.mineDef.trigger");
     field(labels, help, "MineDef.strength", "field.mineDef.strength", "fieldHelp.mineDef.strength");
+    field(labels, help, "EnemyDef.id", "field.enemyDef.id", "fieldHelp.enemyDef.id");
+    field(labels, help, "EnemyDef.ship", "field.enemyDef.ship", "fieldHelp.enemyDef.ship");
+    field(labels, help, "EnemyDef.x", "field.enemyDef.x", "fieldHelp.enemyDef.x");
+    field(labels, help, "EnemyDef.y", "field.enemyDef.y", "fieldHelp.enemyDef.y");
+    field(
+        labels,
+        help,
+        "EnemyDef.headingDegrees",
+        "field.enemyDef.headingDegrees",
+        "fieldHelp.enemyDef.headingDegrees");
+    field(labels, help, "EnemyDef.team", "field.enemyDef.team", "fieldHelp.enemyDef.team");
+    field(
+        labels,
+        help,
+        "EnemyDef.behaviour",
+        "field.enemyDef.behaviour",
+        "fieldHelp.enemyDef.behaviour");
+    field(labels, help, "EnemyDef.path", "field.enemyDef.path", "fieldHelp.enemyDef.path");
+    field(labels, help, "EnemyDef.zone", "field.enemyDef.zone", "fieldHelp.enemyDef.zone");
+    field(labels, help, "EnemyDef.escort", "field.enemyDef.escort", "fieldHelp.enemyDef.escort");
+    field(labels, help, "EnemyDef.group", "field.enemyDef.group", "fieldHelp.enemyDef.group");
+    field(labels, help, "PathDef.id", "field.pathDef.id", "fieldHelp.pathDef.id");
+    field(labels, help, "PathDef.points", "field.pathDef.points", "fieldHelp.pathDef.points");
+    field(labels, help, "PathDef.loop", "field.pathDef.loop", "fieldHelp.pathDef.loop");
+    field(labels, help, "WaveDef.groups", "field.waveDef.groups", "fieldHelp.waveDef.groups");
+    field(labels, help, "WaveDef.pause", "field.waveDef.pause", "fieldHelp.waveDef.pause");
     LABELS = Collections.unmodifiableMap(labels);
     HELP = Collections.unmodifiableMap(help);
 
@@ -283,6 +309,7 @@ final class EditorTexts {
     choices.put("LevelDef.fuel=scarce", "choice.fuel.scarce");
     choices.put("LevelDef.modes=duel", "choice.mode.duel");
     choices.put("LevelDef.modes=race", "choice.mode.race");
+    choices.put("LevelDef.modes=waves", "choice.mode.waves");
     choices.put("LevelDef.gravityRole=sling", "choice.role.sling");
     choices.put("LevelDef.gravityRole=shelter", "choice.role.shelter");
     choices.put("LevelDef.gravityRole=obstacle", "choice.role.obstacle");
@@ -292,6 +319,11 @@ final class EditorTexts {
     choices.put("PadDef.services=repair", "choice.service.repair");
     choices.put("PadDef.services=equipment", "choice.service.equipment");
     choices.put("PadDef.services=checkpoint", "choice.service.checkpoint");
+    choices.put("EnemyDef.behaviour=path", "choice.behaviour.path");
+    choices.put("EnemyDef.behaviour=guard", "choice.behaviour.guard");
+    choices.put("EnemyDef.behaviour=escort", "choice.behaviour.escort");
+    choices.put("EnemyDef.behaviour=hunt", "choice.behaviour.hunt");
+    choices.put("EnemyDef.behaviour=flee", "choice.behaviour.flee");
     CHOICES = Collections.unmodifiableMap(choices);
   }
 

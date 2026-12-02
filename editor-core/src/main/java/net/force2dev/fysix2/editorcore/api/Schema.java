@@ -30,6 +30,12 @@ public final class Schema {
     collect(defaults.orbit(), examples);
     collect(defaults.star(), examples);
     for (Class<? extends Record> type : types(LevelDef.class)) {
+      // A record no tool makes yet, such as a path or a wave, starts empty.
+      if (!examples.containsKey(type)) {
+        collect(RecordFields.blank(type), examples);
+      }
+    }
+    for (Class<? extends Record> type : types(LevelDef.class)) {
       List<SchemaField> list = new ArrayList<>();
       for (RecordComponent component : type.getRecordComponents()) {
         list.add(field(type, component, examples.get(type)));
@@ -128,10 +134,9 @@ public final class Schema {
         component.getType() == List.class
             ? RecordFields.elementType(component.getGenericType())
             : null;
-    boolean objectList = false;
-    for (ObjectKind kind : ObjectKind.values()) {
-      objectList |= type == LevelDef.class && kind.listName().equals(component.getName());
-    }
+    // The level's lists of records are placed or drawn, not typed: its objects, and the paths and
+    // waves that the editor's later tools will make.
+    boolean objectList = type == LevelDef.class && element != null && element.isRecord();
     return new SchemaField(
         type.getSimpleName(),
         component.getName(),

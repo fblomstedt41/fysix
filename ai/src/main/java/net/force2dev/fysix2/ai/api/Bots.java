@@ -1,8 +1,11 @@
 package net.force2dev.fysix2.ai.api;
 
+import java.util.List;
+import net.force2dev.fysix2.ai.internal.ComputerBot;
 import net.force2dev.fysix2.ai.internal.DuelBot;
 import net.force2dev.fysix2.ai.internal.RacingBot;
 import net.force2dev.fysix2.format.api.BotsDef;
+import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
@@ -33,6 +36,36 @@ public final class Bots {
    */
   public static Bot duel(BotsDef bots, String level, ShipDef ship, WeaponDef weapon, long seed) {
     return new DuelBot(bots.behaviour(), bots.level(level), ship, weapon, seed);
+  }
+
+  /**
+   * The pilot of a slot of the ships the computer flies (FX_R12.06, FX_R12.07, docs/adr/0065). Each
+   * time a ship comes into play in its slot it reads which of the level's computer ships it is
+   * ({@code WorldView.enemy}) and flies it as the duel bot of the level does, with the priority
+   * order of FX_R12.02, its class, and its behaviour as its task: it follows its path, guards its
+   * zone, escorts its ship, hunts, or flees, and takes on a ship of another team that comes near
+   * where its behaviour says so. What the class carries decides how it fights: a gun in its first
+   * mount it fires as the duel bot does; bombs in its second it drops on its target from above; a
+   * weapon that lays mines it lays along its way. It never fires or bombs at a ship that is
+   * protected (FX_R12.10). A slot of the mode Waves flies the ships of one wave after another.
+   *
+   * @param bots the bots' data
+   * @param level the id of the difficulty level, one of {@code bots.levels()}
+   * @param map the level played, whose paths and zones its ships name
+   * @param ships the ship classes its ships may fly, as the match has them
+   * @param weapons the match's weapons
+   * @param seed the seed of its aim errors; the same seed gives the same bot
+   * @return the bot
+   * @throws IllegalArgumentException when the data has no such level
+   */
+  public static Bot computer(
+      BotsDef bots,
+      String level,
+      LevelDef map,
+      List<ShipDef> ships,
+      List<WeaponDef> weapons,
+      long seed) {
+    return new ComputerBot(bots, bots.level(level), map, ships, weapons, seed);
   }
 
   /**

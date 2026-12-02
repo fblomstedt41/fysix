@@ -33,6 +33,7 @@ final class GameScene {
       Flashes flashes,
       ShieldHits shieldHits,
       ShipDef shipShape,
+      List<ShipDef> computerShapes,
       List<Integer> players,
       List<PredictedPath> paths,
       int width,
@@ -45,7 +46,7 @@ final class GameScene {
     // The level's marks and gates lie on the world, under everything that flies (bildgranskare
     // W5, B2): a ship on a pad or in a gate is drawn whole over them.
     level.accept(out);
-    for (int slot = 0; slot < view.shipCount(); slot++) {
+    for (int slot = 0; slot < Math.min(view.shipCount(), paths.size()); slot++) {
       PredictedPath path = paths.get(slot);
       if (path != null && !path.points().isEmpty() && !view.status(slot).destroyed()) {
         SceneBuilder.addPath(
@@ -83,19 +84,21 @@ final class GameScene {
         long phase = (long) Math.floor(view.tick() * SimConstants.TICK_SECONDS * BLINKS * 2);
         strength = phase % 2 == 0 ? 1f : 0.3f;
       }
+      // A ship the computer flies has the outline of its own class (FX_R12.06).
+      boolean computer = slot >= players.size();
       addShip(
           view.ship(slot),
           status,
           ahead,
           camera,
-          shipShape,
-          players.get(slot),
+          computer ? shapeOf(view.enemy(slot), computerShapes, shipShape) : shipShape,
+          computer ? -1 : players.get(slot),
           strength,
           width,
           height,
           scale,
           out);
-      float mark = shieldHits.strength(slot);
+      float mark = computer ? 0f : shieldHits.strength(slot);
       if (mark > 0) {
         shieldMark(
             view.ship(slot), ahead, shieldHits.angle(slot), mark, camera, width, height, out);
@@ -141,7 +144,24 @@ final class GameScene {
   }
 
   static Palette colour(List<Integer> players, int slot) {
-    return PlayerLook.COLOURS.get(players.get(slot));
+    return slot < players.size() ? PlayerLook.COLOURS.get(players.get(slot)) : COMPUTER;
+  }
+
+  /**
+   * The colour of a ship the computer flies and of its shots (FX_R12.06): the embers'. Player 4
+   * shares it, but its ships have outlines of their own and no player's mark.
+   */
+  static final Palette COMPUTER = Palette.EMBER;
+
+  /** The class a computer ship flies, by its id, for its outline; the player's when none. */
+  private static ShipDef shapeOf(
+      net.force2dev.fysix2.format.api.EnemyDef enemy, List<ShipDef> shapes, ShipDef fallback) {
+    for (ShipDef shape : shapes) {
+      if (enemy != null && shape.id().equals(enemy.ship())) {
+        return shape;
+      }
+    }
+    return fallback;
   }
 
   /**
@@ -163,7 +183,7 @@ final class GameScene {
       int height,
       double scale,
       DrawList out) {
-    Palette colour = PlayerLook.COLOURS.get(player);
+    Palette colour = player < 0 ? COMPUTER : PlayerLook.COLOURS.get(player);
     double heading = ship.heading() + ship.turnRate() * ahead;
     double cos = Math.cos(heading);
     double sin = Math.sin(heading);
@@ -225,7 +245,7 @@ final class GameScene {
               strength * 0.4f));
     }
     double unit = camera.zoom() * enlarge;
-    switch (PlayerLook.MARKS.get(player)) {
+    switch (player < 0 ? PlayerLook.Mark.NONE : PlayerLook.MARKS.get(player)) {
       case NONE -> {}
       case DOT ->
           out.add(

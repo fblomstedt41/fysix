@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.PadDef;
@@ -115,6 +116,35 @@ final class LevelMarks {
     for (PickupDef pickup : level.pickups()) {
       addPickup(pickup, camera, width, height, scale, out);
     }
+    for (EnemyDef enemy : level.enemies()) {
+      addEnemy(enemy, camera, width, height, scale, out);
+    }
+  }
+
+  /** How large the mark of a computer ship is drawn in the editor, in pixels before the scale. */
+  private static final double ENEMY_MARK = 12;
+
+  /**
+   * A ship the computer flies, where the level puts it (FX_R12.06): a ring in the computer's colour
+   * with an arrow the way its nose points; one that comes in with a group is drawn fainter.
+   */
+  private static void addEnemy(
+      EnemyDef enemy, CameraState camera, int width, int height, double scale, DrawList out) {
+    float x = camera.screenX(enemy.x(), width);
+    float y = camera.screenY(enemy.y(), height);
+    float r = (float) (ENEMY_MARK * scale);
+    float strength = enemy.group().isEmpty() ? 1f : 0.5f;
+    out.add(new DrawList.Disc(x, y, r, false, GameScene.COMPUTER, strength));
+    double heading = Math.toRadians(enemy.headingDegrees());
+    SceneBuilder.addHeadedLine(
+        x,
+        y,
+        x + (float) (Math.cos(heading) * r * 1.8),
+        y + (float) (Math.sin(heading) * r * 1.8),
+        scale,
+        GameScene.COMPUTER,
+        strength,
+        out);
   }
 
   /** The zones, the gravity points and the pads, which do not move. */

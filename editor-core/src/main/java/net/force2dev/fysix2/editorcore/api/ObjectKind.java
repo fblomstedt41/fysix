@@ -2,6 +2,7 @@ package net.force2dev.fysix2.editorcore.api;
 
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
@@ -38,7 +39,9 @@ public enum ObjectKind {
   /** An explosive container. */
   CONTAINER("containers", ContainerDef.class),
   /** A mine. */
-  MINE("mines", MineDef.class);
+  MINE("mines", MineDef.class),
+  /** A ship the computer flies, with a behaviour (FX_R12.06, FX_R12.07). */
+  ENEMY("enemies", EnemyDef.class);
 
   private final String listName;
   private final Class<? extends Record> type;

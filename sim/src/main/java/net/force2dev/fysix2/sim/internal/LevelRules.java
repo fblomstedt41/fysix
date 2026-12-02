@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
@@ -11,12 +12,15 @@ import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.TurretDef;
+import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
@@ -91,7 +95,148 @@ public final class LevelRules {
             setup.pilots(),
             setup.weapons(),
             Rules.of(setup.rules(), setup.level())));
+    if (problems.isEmpty()) {
+      computerShips(setup, weapons, problems);
+    }
     return problems;
+  }
+
+  /**
+   * What the level's computer ships and waves name (FX_R12.07, FX_R09.01.04): a ship's path, zone
+   * and escort must be there and be its behaviour's, and may be empty while none is chosen, when it
+   * patrols, or hunts for want of a ship to escort; a ship's group must be sent in by a wave, and
+   * every group a wave sends must have ships. So every field has an effect (FX_R07.04).
+   */
+  private static void references(LevelDef level, List<String> problems) {
+    List<String> paths = new ArrayList<>();
+    for (PathDef path : level.paths()) {
+      paths.add(path.id());
+    }
+    List<String> zones = new ArrayList<>();
+    for (ZoneDef zone : level.zones()) {
+      zones.add(zone.id());
+    }
+    List<String> sent = new ArrayList<>();
+    for (WaveDef wave : level.waves()) {
+      sent.addAll(wave.groups());
+    }
+    for (EnemyDef enemy : level.enemies()) {
+      String where = "enemies[" + enemy.id() + "].";
+      named(enemy.path(), EnemyDef.PATH.equals(enemy.behaviour()), paths, where + "path", problems);
+      named(
+          enemy.zone(), EnemyDef.GUARD.equals(enemy.behaviour()), zones, where + "zone", problems);
+      List<String> others = new ArrayList<>();
+      for (EnemyDef other : level.enemies()) {
+        if (!other.id().equals(enemy.id())) {
+          others.add(other.id());
+        }
+      }
+      named(
+          enemy.escort(),
+          EnemyDef.ESCORT.equals(enemy.behaviour()),
+          others,
+          where + "escort",
+          problems);
+      if (!enemy.group().isEmpty() && !sent.contains(enemy.group())) {
+        problems.add(where + "group: no wave sends in the group '" + enemy.group() + "'");
+      }
+    }
+    for (int w = 0; w < level.waves().size(); w++) {
+      for (String group : level.waves().get(w).groups()) {
+        if (level.enemies().stream().noneMatch(e -> e.group().equals(group))) {
+          problems.add("waves[" + w + "].groups: no ship is of the group '" + group + "'");
+        }
+      }
+    }
+  }
+
+  /**
+   * A field that names another entry: when not empty, it must name one of the given, and only for
+   * the behaviour that uses it.
+   */
+  private static void named(
+      String name, boolean used, List<String> among, String where, List<String> problems) {
+    if (name.isEmpty()) {
+      return;
+    }
+    if (!used) {
+      problems.add(where + ": only for the behaviour that uses it; empty");
+    } else if (!among.contains(name)) {
+      problems.add(where + ": there is none named '" + name + "'");
+    }
+  }
+
+  /**
+   * The level's computer ships in a match (FX_R12.06): each flies a class the match has, whose
+   * weapons it has; each starts or comes in where a ship may start, of its class's size and with
+   * its engine; and the ships and the loose objects fit level A together.
+   */
+  private static void computerShips(MatchSetup setup, List<String> weapons, List<String> problems) {
+    LevelDef level = setup.level();
+    int slots = Computers.slots(level, setup.waves());
+    int loose =
+        level.freeBodies().size()
+            + level.containers().size()
+            + level.mines().size()
+            + level.turrets().size();
+    if (slots > 0 && loose + setup.pilots().size() + slots > SimConstants.MAX_LEVEL_A) {
+      problems.add(
+          "the level has "
+              + slots
+              + " slots of computer ships; with the players' ships and "
+              + loose
+              + " loose objects that is more than the "
+              + SimConstants.MAX_LEVEL_A
+              + " a world holds (FX_R05.01.01)");
+    }
+    Tuning tuning = new Tuning(setup.tuning());
+    Walls walls = new Walls(level.walls(), level.width(), level.height());
+    Bodies bodies = new Bodies(level.bodies());
+    bodies.update(0);
+    Gravity pullAt =
+        new Gravity(
+            bodies,
+            new GravityPoints(level.gravityPoints()),
+            new Zones(level.zones()),
+            Rules.of(setup.rules(), level));
+    double[] gravity = new double[2];
+    for (EnemyDef enemy : level.enemies()) {
+      String where = "enemies[" + enemy.id() + "]";
+      ShipDef ship = Computers.classOf(enemy, setup.ships());
+      if (ship == null) {
+        problems.add(
+            where + ".ship: the match has no ship class '" + enemy.ship() + "' (FX_R12.06)");
+        continue;
+      }
+      for (String weapon : ship.weapons()) {
+        if (!weapons.contains(weapon)) {
+          problems.add(
+              where
+                  + ": the ship class '"
+                  + ship.id()
+                  + "' carries the weapon '"
+                  + weapon
+                  + "', which the match does not have");
+        }
+      }
+      placement(level, walls, bodies, enemy.x(), enemy.y(), ship.radius(), true, where, problems);
+      pullAt.at(enemy.x(), enemy.y(), gravity);
+      double pull =
+          StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1])
+              * tuning.gravityShipFactor;
+      double engine = ship.engineForce() / laden(new Pilot(ship, 0, 1), setup.weapons());
+      if (pull > engine) {
+        problems.add(
+            where
+                + ": gravity here is "
+                + StrictMath.round(pull)
+                + " e/s², stronger than the engine of the class '"
+                + ship.id()
+                + "' ("
+                + StrictMath.round(engine)
+                + " e/s²)");
+      }
+    }
   }
 
   private static List<String> problems(
@@ -119,6 +264,7 @@ public final class LevelRules {
       // negative. The format's own words say what is wrong.
       return failed(e, problems);
     }
+    references(level, problems);
     Tuning tuning = new Tuning(tuningSet);
     Walls walls = new Walls(level.walls(), level.width(), level.height());
     Bodies bodies = new Bodies(level.bodies());

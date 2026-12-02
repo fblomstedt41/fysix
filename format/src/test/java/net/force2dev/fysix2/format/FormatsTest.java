@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
@@ -24,6 +25,7 @@ import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
+import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -33,6 +35,7 @@ import net.force2dev.fysix2.format.api.StarDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
@@ -232,8 +235,16 @@ class FormatsTest {
         .replaceAll("\"turrets\" : \\[[^\\]]*\\]", "\"turrets\" : [ ]")
         .replaceAll("\"pickups\" : \\[[^\\]]*\\]", "\"pickups\" : [ ]")
         .replaceAll("\"containers\" : \\[[^\\]]*\\]", "\"containers\" : [ ]")
-        .replaceAll("\"mines\" : \\[[^\\]]*\\]", "\"mines\" : [ ]");
+        .replaceAll("\"mines\" : \\[[^\\]]*\\]", "\"mines\" : [ ]")
+        .replaceAll(ENEMIES, "\"enemies\" : [ ],")
+        .replaceAll(PATHS, "\"paths\" : [ ],");
   }
+
+  /** The computer ships of the example level, on one line. */
+  private static final String ENEMIES = "\"enemies\" : \\[[^\\n]*\\],";
+
+  /** The paths of the example level, on one line. */
+  private static final String PATHS = "\"paths\" : \\[[^\\n]*\\],";
 
   /** The planet of the example level is a star; this is how the file says so. */
   private static final String STAR = ",\n      \"star\" : { \"heat\" : 10, \"reach\" : 120 }";
@@ -245,7 +256,9 @@ class FormatsTest {
         .replaceAll("\"turrets\" : \\[[^\\]]*\\]", "\"turrets\" : [ ]")
         .replaceAll("\"pickups\" : \\[[^\\]]*\\]", "\"pickups\" : [ ]")
         .replaceAll("\"containers\" : \\[[^\\]]*\\]", "\"containers\" : [ ]")
-        .replaceAll("\"mines\" : \\[[^\\]]*\\]", "\"mines\" : [ ]");
+        .replaceAll("\"mines\" : \\[[^\\]]*\\]", "\"mines\" : [ ]")
+        .replaceAll(ENEMIES, "\"enemies\" : [ ],")
+        .replaceAll(PATHS, "\"paths\" : [ ],");
   }
 
   @Test
@@ -260,10 +273,15 @@ class FormatsTest {
     assertTrue(old.pickups().isEmpty());
     assertTrue(old.containers().isEmpty());
     assertTrue(old.mines().isEmpty());
+    assertTrue(old.enemies().isEmpty());
+    assertTrue(old.paths().isEmpty());
+    assertTrue(old.waves().isEmpty());
     // Everything else is exactly as the file has it.
     assertEquals(read(withoutVersionSix(minimal())), old);
     // A version 5 file that already has a field of version 6 is wrong.
     assertRejected(minimalV5().replace("\"name\"", "\"mines\" : [ ], \"name\""), "mines");
+    assertRejected(minimalV5().replace("\"name\"", "\"enemies\" : [ ], \"name\""), "enemies");
+    assertRejected(minimalV5().replace("\"name\"", "\"waves\" : [ ], \"name\""), "waves");
     assertRejected(
         minimalV5().replace("\"slingBonus\" : 0.15", "\"slingBonus\" : 0.15, \"star\" : null"),
         "star",
@@ -337,6 +355,84 @@ class FormatsTest {
     assertRejected(json.replace("\"id\" : \"mina\"", "\"id\" : \"fat\""), "fat", "more than once");
     assertRejected(
         json.replace("\"anchored\" : true", "\"anchored\" : \"yes\""), "mines[0].anchored");
+  }
+
+  /** The example level made for the mode Waves: its ship on a path comes in with a group. */
+  private static String forWaves(String level) {
+    return level
+        .replace("\"modes\" : [ \"duel\", \"race\" ]", "\"modes\" : [ \"duel\", \"waves\" ]")
+        .replaceAll("\"gates\" : \\[[^\\]]*\\]", "\"gates\" : [ ]")
+        .replace(
+            "\"behaviour\" : \"hunt\", \"path\" : \"\", \"zone\" : \"\", \"escort\" : \"\", \"group\" : \"\"",
+            "\"behaviour\" : \"hunt\", \"path\" : \"\", \"zone\" : \"\", \"escort\" : \"\", \"group\" : \"forsta\"")
+        .replace("\"waves\" : [ ]", WAVES);
+  }
+
+  private static final String WAVES =
+      "\"waves\" : [ { \"groups\" : [ \"forsta\" ], \"pause\" : 3 },"
+          + " { \"groups\" : [ \"forsta\", \"forsta\" ], \"pause\" : 5 } ]";
+
+  @Test
+  @Krav({"FX_R12.07", "FX_R09.01.04", "FX_R11.14"})
+  void aLevelHoldsComputerShipsWithABehaviourTheirPathsAndTheWavesThatSendThemIn()
+      throws IOException {
+    LevelDef level = read(minimal());
+    assertEquals(
+        new EnemyDef("vakt", "enemy-fighter", 800, 650, 180, 1, "path", "runda", "", "", ""),
+        level.enemies().get(0));
+    assertEquals("escort", level.enemies().get(2).behaviour());
+    assertEquals("bombare", level.enemies().get(2).escort());
+    assertEquals(
+        List.of(
+            new PathDef(
+                "runda",
+                List.of(new Point(800, 650), new Point(200, 650), new Point(200, 150)),
+                true)),
+        level.paths());
+    assertTrue(level.waves().isEmpty());
+    LevelDef waves = read(forWaves(minimal()));
+    assertEquals(
+        List.of(new WaveDef(List.of("forsta"), 3), new WaveDef(List.of("forsta", "forsta"), 5)),
+        waves.waves());
+    assertEquals("forsta", waves.enemies().get(1).group());
+    assertTrue(LevelDef.MODES.contains(LevelDef.MODE_WAVES));
+  }
+
+  @Test
+  @Krav({"FX_R07.04", "FX_R19.05", "FX_R12.07", "FX_R09.01.04"})
+  void eachFieldOfAComputerShipAPathAndAWaveIsCheckedAndAWrongOneIsNamed() throws IOException {
+    String json = minimal();
+    String ship = "\"ship\" : \"enemy-fighter\"";
+    assertRejected(json.replace(ship, "\"ship\" : \"\""), "enemies[vakt].ship");
+    assertRejected(
+        json.replace(
+            "\"team\" : 1, \"behaviour\" : \"path\"", "\"team\" : -1, \"behaviour\" : \"path\""),
+        "enemies[vakt].team");
+    assertRejected(
+        json.replace("\"behaviour\" : \"path\"", "\"behaviour\" : \"dance\""),
+        "enemies[vakt].behaviour");
+    // What a ship names is the simulation's to check (ComputerShipTest); the file may name nothing
+    // yet, so that the editor can hold a ship whose path is still to be drawn.
+    read(json.replace("\"path\" : \"runda\"", "\"path\" : \"\""));
+    assertRejected(
+        json.replace("\"escort\" : \"bombare\"", "\"escort\" : null"), "enemies[eskort]");
+    assertRejected(json.replace("\"id\" : \"vakt\"", "\"id\" : \"fat\""), "fat", "more than once");
+    assertRejected(
+        json.replace("\"id\" : \"runda\"", "\"id\" : \"mina\""), "mina", "more than once");
+    assertRejected(
+        json.replace(", { \"x\" : 200, \"y\" : 650 }, { \"x\" : 200, \"y\" : 150 } ]", " ]"),
+        "paths[runda].points");
+    // Waves only on a level for the mode, and a level for it has some.
+    String waves = forWaves(json);
+    read(waves);
+    assertRejected(waves.replace(WAVES, "\"waves\" : [ ]"), "waves", "at least one");
+    assertRejected(
+        waves.replace("\"modes\" : [ \"duel\", \"waves\" ]", "\"modes\" : [ \"duel\" ]"),
+        "waves",
+        "only a level for the mode waves");
+    assertRejected(waves.replace("\"pause\" : 3", "\"pause\" : -1"), "waves[0].pause");
+    assertRejected(
+        waves.replace("\"groups\" : [ \"forsta\" ]", "\"groups\" : [ ]"), "waves[0].groups");
   }
 
   @Test
@@ -1079,5 +1175,43 @@ class FormatsTest {
                 Formats.readWeapon(
                     text(text.replace("\"blastReach\" : 250", "\"blastReach\" : 0")), "b.json"));
     assertTrue(error.getMessage().contains("blastReach"), error.getMessage());
+  }
+
+  @Test
+  @Krav({"FX_R06.04.06", "FX_R11.14", "FX_R19.05"})
+  void aWeaponFromVersionTwoFiresShotsAndTheMinelayersWeaponLaysMines() throws IOException {
+    WeaponDef old;
+    try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v2/weapons/cannon.json")) {
+      assertNotNull(in, "the version 2 weapon fixture is missing");
+      old = Formats.readWeapon(in, "data/v2/weapons/cannon.json");
+    }
+    assertEquals(FormatVersion.WEAPON, old.formatVersion());
+    assertFalse(old.laysMines());
+    assertNull(old.mine());
+    String text = Files.readString(ASSETS.resolve("data/weapons/mine.json"));
+    WeaponDef mine = Formats.readWeapon(text(text), "data/weapons/mine.json");
+    assertTrue(mine.laysMines());
+    assertFalse(mine.explodes(), "a mine explodes as a mine, not where a shot ends");
+    assertTrue(mine.mine().trigger() > 0);
+    for (String[] bad :
+        new String[][] {
+          {"\"trigger\" : 40", "\"trigger\" : 0", "mine.trigger"},
+          {"\"trigger\" : 40", "\"trigger\" : 5000", "mine.trigger"},
+          {"\"arming\" : 1", "\"arming\" : -1", "mine.arming"},
+          {"\"damage\" : 0,", "\"damage\" : 5,", "damage"},
+          {"\"blastImpulse\" : 1200", "\"blastImpulse\" : 0", "blastImpulse"},
+        }) {
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () -> Formats.readWeapon(text(text.replace(bad[0], bad[1])), "m.json"),
+              bad[1]);
+      assertTrue(error.getMessage().contains(bad[2]), error.getMessage());
+    }
+    // A file of version 2 may not hold the field of version 3.
+    String v2 = text.replace("\"formatVersion\" : 3", "\"formatVersion\" : 2");
+    FormatException error =
+        assertThrows(FormatException.class, () -> Formats.readWeapon(text(v2), "m.json"));
+    assertTrue(error.getMessage().contains("mine"), error.getMessage());
   }
 }

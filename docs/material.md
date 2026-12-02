@@ -12,9 +12,14 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/rules/modern.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/settings.json` | Förvalda inställningar | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/fighter.json` | Skeppsklass: jagaren | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/enemy-drone.json` | Fiendetyp: drönaren | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/enemy-fighter.json` | Fiendetyp: jaktskeppet | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/enemy-bomber.json` | Fiendetyp: bombaren | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/enemy-minelayer.json` | Fiendetyp: minläggaren | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/tuning.json` | Avstämningsvärden | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/bomb.json` | Vapen: bomben | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/cannon.json` | Vapen: kanonen | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/weapons/mine.json` | Vapen: minläggarens minor | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/shrapnel.json` | Splitter från en explosion | Skriven för projektet | Projektets egen; beställaren äger |
 | `levels/bastionerna.json` | Bana: Bastionerna (duell) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/brunnen.json` | Bana: Brunnen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
@@ -27,6 +32,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/snalskjutsen.json` | Bana: Snålskjutsen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/solvinden.json` | Bana: Solvinden (lopp, 100 000 e bred) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/tvillingarna.json` | Bana: Tvillingarna | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `levels/vagbrytaren.json` | Bana: Vågbrytaren (vågor) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/pass.vert` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |

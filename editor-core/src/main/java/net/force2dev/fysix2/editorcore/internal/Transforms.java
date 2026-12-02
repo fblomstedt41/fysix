@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
@@ -167,6 +168,16 @@ public final class Transforms {
                   t.y(mine.x(), mine.y()),
                   "trigger",
                   mine.trigger() * s));
+      case EnemyDef enemy ->
+          RecordFields.copy(
+              enemy,
+              changes(
+                  "x",
+                  t.x(enemy.x(), enemy.y()),
+                  "y",
+                  t.y(enemy.x(), enemy.y()),
+                  "headingDegrees",
+                  t.angle(enemy.headingDegrees())));
       default -> throw new IllegalArgumentException("not an object of a level: " + def.getClass());
     };
   }

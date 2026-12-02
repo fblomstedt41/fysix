@@ -18,10 +18,14 @@ import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.WorldView;
 
-/** A duel being played: the match, its statistics, and who flies each ship. */
+/**
+ * A match being played: the match, its statistics, and who flies each ship. The players' slots come
+ * first; the computer's ships, when the level has any, fly in the slots after them (FX_R12.06).
+ */
 public final class GameMatch {
 
   /** How long the end of a match is shown before the results, in seconds. */
@@ -71,6 +75,8 @@ public final class GameMatch {
     List<Pilot> pilots = new ArrayList<>();
     List<InputSource> sources = new ArrayList<>();
     List<String> flown = new ArrayList<>();
+    // In the mode Waves the players fly together, on one team (FX_R09.01.04).
+    boolean together = MatchSetup.WAVES.equals(mode);
     for (int slot = 0; slot < players.size(); slot++) {
       int player = players.get(slot);
       // The bombs the player chose, and the rest of the class's magazines full (FX_R03.07).
@@ -80,7 +86,12 @@ public final class GameMatch {
         rounds.set(bombMount, setup.bombs[player]);
       }
       pilots.add(
-          new Pilot(data.fighter, slot, setup.lives[player], setup.abilities[player], rounds));
+          new Pilot(
+              data.fighter,
+              together ? 0 : slot,
+              setup.lives[player],
+              setup.abilities[player],
+              rounds));
       boolean bot = setup.seats[player] == DuelSetup.Seat.BOT;
       bots.add(bot);
       // A duel's bot flies at the level chosen for its seat, seeded by its slot (FX_R12.04); a
@@ -96,12 +107,19 @@ public final class GameMatch {
               : input.source(player, slot));
       flown.add(bot ? (level == null ? DuelRecording.RACER : level) : DuelRecording.PERSON);
     }
-    match =
-        new Match(
-            Simulations.create(
-                new MatchSetup(
-                    level, data.tuning, rules, data.weapons(), pilots, 0L, setup.modeName())),
-            sources);
+    Simulation simulation =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                data.tuning,
+                rules,
+                data.weapons(),
+                pilots,
+                0L,
+                setup.modeName(),
+                data.enemyShips));
+    computers(data, simulation, sources, setup.enemyLevel());
+    match = new Match(simulation, sources);
     recorder =
         new Recorder(
             DuelRecording.header(
@@ -112,7 +130,8 @@ public final class GameMatch {
                 pilots,
                 flown,
                 0L,
-                setup.modeName()));
+                setup.modeName(),
+                simulation.view().shipCount()));
     match.addInputListener(recorder);
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());
@@ -129,7 +148,22 @@ public final class GameMatch {
             players,
             bots,
             texts);
+    picture.computers(data.enemyShips);
     picture.dress(looks(players, seated), names(players, seated));
+  }
+
+  /**
+   * Seats the pilots of the computer's ships, one bot per slot after the players', seeded by its
+   * slot (FX_R12.06, FX_R12.07).
+   */
+  private void computers(
+      GameData data, Simulation simulation, List<InputSource> sources, String difficulty) {
+    for (int slot = sources.size(); slot < simulation.view().shipCount(); slot++) {
+      sources.add(
+          new BotInput(
+              Bots.computer(data.bots, difficulty, level, data.enemyShips, data.weapons(), slot),
+              slot));
+    }
   }
 
   /**
@@ -193,7 +227,9 @@ public final class GameMatch {
     mode =
         edited.modes().contains(MatchSetup.RACE) && !edited.gates().isEmpty()
             ? MatchSetup.RACE
-            : MatchSetup.DUEL;
+            : edited.modes().contains(MatchSetup.WAVES) && !edited.modes().contains(MatchSetup.DUEL)
+                ? MatchSetup.WAVES
+                : MatchSetup.DUEL;
     RuleSet standard = data.rules.get(0);
     for (RuleSet set : data.rules) {
       if (set.standardFor().contains(mode) && !standard.standardFor().contains(mode)) {
@@ -204,11 +240,14 @@ public final class GameMatch {
     players = List.of(0);
     bots.add(false);
     List<Pilot> pilots = List.of(new Pilot(data.fighter, 0, rules.lives()));
-    match =
-        new Match(
-            Simulations.create(
-                new MatchSetup(level, data.tuning, rules, data.weapons(), pilots, 0L, mode)),
-            List.of(input.source(0, 0)));
+    Simulation simulation =
+        Simulations.create(
+            new MatchSetup(
+                level, data.tuning, rules, data.weapons(), pilots, 0L, mode, data.enemyShips));
+    List<InputSource> sources = new ArrayList<>(List.of(input.source(0, 0)));
+    // The level's computer ships fly at the middle level in a test play.
+    computers(data, simulation, sources, DuelSetup.BOT_LEVELS.get(1));
+    match = new Match(simulation, sources);
     recorder = null;
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());
@@ -225,6 +264,7 @@ public final class GameMatch {
             players,
             bots,
             texts);
+    picture.computers(data.enemyShips);
   }
 
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */

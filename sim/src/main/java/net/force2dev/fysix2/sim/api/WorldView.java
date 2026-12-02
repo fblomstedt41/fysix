@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.sim.api;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PickupDef;
@@ -81,6 +82,26 @@ public interface WorldView {
    * @return the gates; empty on a level without
    */
   List<GateDef> gates();
+
+  /**
+   * The computer ship a slot flies (FX_R12.06, FX_R12.07): its class, team, behaviour and what the
+   * behaviour names, as the level gives it. The slots after the players' are the computer's; a slot
+   * of the mode Waves flies the ships of one wave after another, and this is the one it flies now
+   * or flew last.
+   *
+   * @param slot 0 to {@link #shipCount()} - 1
+   * @return the ship as the level has it, or null for a player's slot, and for a computer's slot
+   *     that has not yet had a ship
+   */
+  EnemyDef enemy(int slot);
+
+  /**
+   * How far the mode Waves has come (FX_R09.01.04).
+   *
+   * @return the wave that is coming or under way, and how many there are; all zero when the match
+   *     is not of that mode
+   */
+  WavesStatus waves();
 
   /**
    * The level's pads, as the level gives them (FX_R07.03.08): where a landed ship is given fuel, is

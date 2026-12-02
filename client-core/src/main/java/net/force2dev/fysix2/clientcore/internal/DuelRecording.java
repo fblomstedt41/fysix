@@ -17,8 +17,9 @@ import net.force2dev.fysix2.sim.api.Simulations;
  * How a duel is recorded and played back (FX_R18.09): the recording's header names the level, the
  * rule set and each slot's lives, ability, rounds and who flew it, and carries the program version
  * and the checksums of the level and of the data the duel was played with (FX_R18.23). Every slot
- * flies the fighter with the game's weapons, on its own team. A bot's controls are recorded like a
- * person's, so a recording plays back without the bot.
+ * flies the fighter with the game's weapons, on its own team, or in the mode Waves all on one. A
+ * bot's controls are recorded like a person's, and so are those of the computer's ships in the
+ * slots after the players', so a recording plays back without the bots.
  */
 public final class DuelRecording {
 
@@ -27,8 +28,13 @@ public final class DuelRecording {
       List.of(
           "data/tuning.json",
           "data/ships/fighter.json",
+          "data/ships/enemy-drone.json",
+          "data/ships/enemy-fighter.json",
+          "data/ships/enemy-bomber.json",
+          "data/ships/enemy-minelayer.json",
           "data/weapons/cannon.json",
           "data/weapons/bomb.json",
+          "data/weapons/mine.json",
           "data/weapons/shrapnel.json");
 
   /** In a recording's setup line: a person flew the slot. */
@@ -49,7 +55,8 @@ public final class DuelRecording {
    * @param pilots the slots
    * @param flown who flew each slot: a person, a bot's level, or the racing bot
    * @param seed the simulation's seed
-   * @param mode the match's mode: a duel or a race
+   * @param mode the match's mode: a duel, a race or the waves
+   * @param slots how many slots the match has: the players' and the computer's ships'
    * @return the header
    */
   static ReplayHeader header(
@@ -60,7 +67,8 @@ public final class DuelRecording {
       List<Pilot> pilots,
       List<String> flown,
       long seed,
-      String mode) {
+      String mode,
+      int slots) {
     ByteArrayOutputStream all = new ByteArrayOutputStream();
     for (String path : DATA) {
       all.writeBytes(data.file(path));
@@ -83,7 +91,7 @@ public final class DuelRecording {
         build,
         Replay.checksum(data.file(level)),
         Replay.checksum(all.toByteArray()),
-        pilots.size(),
+        slots,
         seed,
         setup.toString());
   }
@@ -101,7 +109,8 @@ public final class DuelRecording {
   public static long play(GameData data, String build, Replay replay) {
     String[] words = replay.header().setup().split(" ", -1);
     if (words.length < 4
-        || !List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST).contains(words[0])) {
+        || !List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST, MatchSetup.WAVES)
+            .contains(words[0])) {
       throw new ReplayException("the recording is not of a match: " + replay.header().setup());
     }
     int level = data.levelPaths.indexOf(words[1]);
@@ -124,15 +133,17 @@ public final class DuelRecording {
         }
         pilots.add(
             new Pilot(
-                data.fighter, slot, Integer.parseInt(pilot[0]), Ability.valueOf(pilot[1]), rounds));
+                data.fighter,
+                MatchSetup.WAVES.equals(words[0]) ? 0 : slot,
+                Integer.parseInt(pilot[0]),
+                Ability.valueOf(pilot[1]),
+                rounds));
         // A recording from before W6 does not say who flew; what flew is in the controls.
         flown.add(pilot.length > 3 ? pilot[3] : "");
       }
     } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
       throw new ReplayException("the recording's setup is damaged: " + replay.header().setup());
     }
-    ReplayHeader current =
-        header(data, build, words[1], words[2], pilots, flown, replay.header().seed(), words[0]);
     Simulation simulation =
         Simulations.create(
             new MatchSetup(
@@ -142,7 +153,19 @@ public final class DuelRecording {
                 data.weapons(),
                 pilots,
                 replay.header().seed(),
-                words[0]));
+                words[0],
+                data.enemyShips));
+    ReplayHeader current =
+        header(
+            data,
+            build,
+            words[1],
+            words[2],
+            pilots,
+            flown,
+            replay.header().seed(),
+            words[0],
+            simulation.view().shipCount());
     Playback.run(replay, current, simulation, event -> {});
     return simulation.stateHash();
   }

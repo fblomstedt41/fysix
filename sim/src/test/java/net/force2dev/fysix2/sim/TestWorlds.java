@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
@@ -14,6 +15,7 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -23,6 +25,7 @@ import net.force2dev.fysix2.format.api.StarDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.EventSink;
@@ -132,6 +135,9 @@ public final class TestWorlds {
     private final List<PickupDef> pickups = new ArrayList<>();
     private final List<ContainerDef> containers = new ArrayList<>();
     private final List<MineDef> mines = new ArrayList<>();
+    private final List<EnemyDef> enemies = new ArrayList<>();
+    private final List<PathDef> paths = new ArrayList<>();
+    private final List<WaveDef> waves = new ArrayList<>();
     private List<String> modes = List.of("duel");
     private double drag;
 
@@ -334,6 +340,24 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a ship the computer flies (FX_R12.06). */
+    public Builder enemy(EnemyDef enemy) {
+      enemies.add(enemy);
+      return this;
+    }
+
+    /** Adds a path computer ships can follow (FX_R12.07). */
+    public Builder path(PathDef path) {
+      paths.add(path);
+      return this;
+    }
+
+    /** Adds a wave of the mode Waves (FX_R09.01.04). */
+    public Builder wave(double pause, String... groups) {
+      waves.add(new WaveDef(List.of(groups), pause));
+      return this;
+    }
+
     /** Sets the modes the level is for. */
     public Builder modes(String... names) {
       modes = List.of(names);
@@ -387,7 +411,10 @@ public final class TestWorlds {
           turrets,
           pickups,
           containers,
-          mines);
+          mines,
+          enemies,
+          paths,
+          waves);
     }
   }
 

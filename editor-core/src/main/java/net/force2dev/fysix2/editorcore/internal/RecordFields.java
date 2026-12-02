@@ -114,6 +114,44 @@ public final class RecordFields {
   }
 
   /**
+   * A record of a type with every field empty: no text, no number, no list, false, and an empty
+   * record or none for a nested one. It is what a record starts as that the editor's defaults have
+   * no example of, such as a path or a wave, which no tool makes yet.
+   *
+   * @param <R> the record's type
+   * @param type the record type
+   * @return the empty record
+   */
+  public static <R extends Record> R blank(Class<R> type) {
+    RecordComponent[] components = type.getRecordComponents();
+    Object[] values = new Object[components.length];
+    Class<?>[] types = new Class<?>[components.length];
+    for (int i = 0; i < components.length; i++) {
+      Class<?> field = components[i].getType();
+      types[i] = field;
+      String key = type.getSimpleName() + "." + components[i].getName();
+      if (field == double.class) {
+        values[i] = 0.0;
+      } else if (field == int.class) {
+        values[i] = 0;
+      } else if (field == boolean.class) {
+        values[i] = false;
+      } else if (field == String.class) {
+        values[i] = NULLABLE.contains(key) ? null : "";
+      } else if (field == List.class) {
+        values[i] = List.of();
+      } else if (field.isRecord() && !NULLABLE.contains(key)) {
+        values[i] = blank(field.asSubclass(Record.class));
+      }
+    }
+    try {
+      return type.getDeclaredConstructor(types).newInstance(values);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException("cannot make an empty " + type.getSimpleName(), e);
+    }
+  }
+
+  /**
    * The names of a record's fields, in order.
    *
    * @param type the record type

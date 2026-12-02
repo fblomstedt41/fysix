@@ -94,7 +94,7 @@ class EditorWindowTest {
     GameSessionTest.Game game = EditorSessionTest.inEditor();
     EditorSession editor = game.session.editor();
     List<String> shipped = editor.levels();
-    assertEquals(11, shipped.size(), "ten for the menu and the flight lab's");
+    assertEquals(12, shipped.size(), "eleven for the menu and the flight lab's");
     for (int i = 0; i < shipped.size(); i++) {
       editor.open(i);
       String path = shipped.get(i);
@@ -105,9 +105,9 @@ class EditorWindowTest {
           editor.status().startsWith("Sparad som banor/kopia-" + i + ".json"), editor.status());
     }
     List<String> all = editor.levels();
-    assertEquals(22, all.size());
-    assertEquals("banor/kopia-0.json (egen)", all.get(11));
-    editor.open(11);
+    assertEquals(24, all.size());
+    assertEquals("banor/kopia-0.json (egen)", all.get(12));
+    editor.open(12);
     LevelDef first =
         Formats.readLevel(new ByteArrayInputStream(ClientFixtures.asset(shipped.get(0))), "x");
     assertEquals(first, editor.level(), "one's own copy is the same level");

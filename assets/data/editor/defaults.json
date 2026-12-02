@@ -137,5 +137,20 @@
     "team" : -1,
     "trigger" : 40,
     "strength" : 800
-  } ]
+  } ],
+  "enemies" : [ {
+    "id" : "enemy",
+    "ship" : "enemy-fighter",
+    "x" : 1000,
+    "y" : 3500,
+    "headingDegrees" : 0,
+    "team" : 1,
+    "behaviour" : "hunt",
+    "path" : "",
+    "zone" : "",
+    "escort" : "",
+    "group" : ""
+  } ],
+  "paths" : [ ],
+  "waves" : [ ]
 }

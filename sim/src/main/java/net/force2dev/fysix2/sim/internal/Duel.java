@@ -6,7 +6,8 @@ import net.force2dev.fysix2.sim.api.SimEvent;
 
 /**
  * When a duel is over: when one team is left with ships in the match, or when the time is up
- * (FX_R09.01.01). The flight lab never ends.
+ * (FX_R09.01.01). Only the players' ships count: a ship the computer flies is part of the level, as
+ * a turret is, and neither wins nor loses. The flight lab never ends.
  */
 final class Duel {
 
@@ -15,19 +16,24 @@ final class Duel {
 
   private final Ships ships;
   private final Rules rules;
+
+  /** The players' slots: the first ones. */
+  private final int players;
+
   private final int teamsAtStart;
   boolean over;
   int winner = NO_TEAM;
 
-  Duel(Ships ships, Rules rules) {
+  Duel(Ships ships, Rules rules, int players) {
     this.ships = ships;
     this.rules = rules;
+    this.players = players;
     this.teamsAtStart = teams(true).size();
   }
 
   private List<Integer> teams(boolean all) {
     List<Integer> teams = new ArrayList<>();
-    for (int i = 0; i < ships.count; i++) {
+    for (int i = 0; i < players; i++) {
       if ((all || ships.inMatch(i)) && !teams.contains(ships.team[i])) {
         teams.add(ships.team[i]);
       }
@@ -55,7 +61,7 @@ final class Duel {
     boolean tied = false;
     for (int team : teams) {
       int lives = 0;
-      for (int i = 0; i < ships.count; i++) {
+      for (int i = 0; i < players; i++) {
         lives += ships.team[i] == team ? ships.lives[i] : 0;
       }
       if (lives > bestLives) {

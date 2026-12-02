@@ -1,0 +1,20 @@
+{
+  "formatVersion" : 3,
+  "id" : "enemy-drone",
+  "shape" : [ { "x" : 5, "y" : 0 }, { "x" : -3.5, "y" : 3.5 }, { "x" : -2, "y" : 0 }, { "x" : -3.5, "y" : -3.5 } ],
+  "radius" : 4,
+  "mass" : 4,
+  "engineForce" : 1100,
+  "turnRate" : 420,
+  "hull" : 25,
+  "shield" : 0,
+  "shieldDelay" : 3,
+  "shieldRate" : 0,
+  "energy" : 60,
+  "energyRate" : 20,
+  "fuel" : 60,
+  "fuelMass" : 0.01,
+  "weapons" : [ "cannon" ],
+  "equipment" : { },
+  "magazines" : { }
+}

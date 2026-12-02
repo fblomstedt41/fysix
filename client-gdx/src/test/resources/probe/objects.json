@@ -112,5 +112,8 @@
     "team" : -1,
     "trigger" : 40,
     "strength" : 800
-  } ]
+  } ],
+  "enemies" : [ ],
+  "paths" : [ ],
+  "waves" : [ ]
 }

@@ -55,12 +55,43 @@ final class BotWorlds {
     return read("data/weapons/cannon.json", Formats::readWeapon);
   }
 
-  /** Every weapon the game ships with: the fighter's cannon and bomb, and shrapnel. */
+  /** Every weapon the game ships with: the cannon, the bomb, the minelayer's mine, and shrapnel. */
   static List<WeaponDef> weapons() {
     return List.of(
         cannon(),
         read("data/weapons/bomb.json", Formats::readWeapon),
+        read("data/weapons/mine.json", Formats::readWeapon),
         read("data/weapons/shrapnel.json", Formats::readWeapon));
+  }
+
+  /** The enemy types the computer flies, as they ship (FX_R12.06). */
+  static final List<String> ENEMY_TYPES =
+      List.of("enemy-drone", "enemy-fighter", "enemy-bomber", "enemy-minelayer");
+
+  /** The ship classes of the enemy types, as they ship. */
+  static List<ShipDef> enemyShips() {
+    List<ShipDef> ships = new ArrayList<>();
+    for (String type : ENEMY_TYPES) {
+      ships.add(read("data/ships/" + type + ".json", Formats::readShip));
+    }
+    return ships;
+  }
+
+  /** A pilot for a computer's slot, at a difficulty level, flying the shipped enemy types. */
+  static Bot computer(LevelDef level, String difficulty, long seed) {
+    return Bots.computer(bots(), difficulty, level, enemyShips(), weapons(), seed);
+  }
+
+  /**
+   * A match with the shipped data, of a mode, whose players fly fighters with the given lives, each
+   * on a team of its own in a duel and all on team 0 in the mode Waves.
+   */
+  static MatchSetup computerMatch(LevelDef level, String mode, int... lives) {
+    List<Pilot> pilots = new ArrayList<>();
+    for (int i = 0; i < lives.length; i++) {
+      pilots.add(new Pilot(fighter(), MatchSetup.WAVES.equals(mode) ? 0 : i, lives[i]));
+    }
+    return new MatchSetup(level, tuning(), modern(), weapons(), pilots, 0L, mode, enemyShips());
   }
 
   /** The bots' data the game ships with. */

@@ -5,6 +5,7 @@ import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.TurretDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.SimConstants;
 
@@ -52,6 +53,18 @@ final class FreeBodies {
   /** A turret's index among the level's turrets; -1 for any other object. */
   final int[] turret = new int[SimConstants.MAX_FREE_BODIES];
 
+  /** The slot of the ship that laid a mine (FX_R06.04.06); -1 for any other object. */
+  final int[] owner = new int[SimConstants.MAX_FREE_BODIES];
+
+  /** Steps until a laid mine is armed: until then no ship coming near sets it off. */
+  final int[] arming = new int[SimConstants.MAX_FREE_BODIES];
+
+  /** Steps a laid mine has left to lie before it is gone; 0 for an object that lies for good. */
+  final int[] lifeLeft = new int[SimConstants.MAX_FREE_BODIES];
+
+  /** The weapon whose blast a laid mine has; null for any other object. */
+  final WeaponDef[] blast = new WeaponDef[SimConstants.MAX_FREE_BODIES];
+
   int count;
 
   /** How many objects have been made while the game runs; numbers their names. */
@@ -92,6 +105,10 @@ final class FreeBodies {
     team[count] = -1;
     trigger[count] = 0;
     turret[count] = -1;
+    owner[count] = -1;
+    arming[count] = 0;
+    lifeLeft[count] = 0;
+    blast[count] = null;
     count++;
   }
 
@@ -148,6 +165,57 @@ final class FreeBodies {
     turret[count - 1] = index;
   }
 
+  /**
+   * Lays a mine of a weapon that lays mines (FX_R06.04.06): a mine as a level's, of the size, mass
+   * and hull the tuning values give mines, named by the running number, that lets the layer's team
+   * pass and blows up with the weapon's blast. There must be room for it.
+   *
+   * @param layer the slot of the ship that lays it
+   * @param team the layer's team
+   */
+  void layMine(
+      double px,
+      double py,
+      double pvx,
+      double pvy,
+      int layer,
+      int team,
+      WeaponDef weapon,
+      Tuning tuning) {
+    made++;
+    add(
+        new FreeBodyDef(
+            MADE_PREFIX + made,
+            px,
+            py,
+            pvx,
+            pvy,
+            tuning.mineRadius,
+            tuning.mineMass,
+            tuning.mineHull,
+            List.of()));
+    int f = count - 1;
+    kind[f] = FreeBodyState.Kind.MINE;
+    anchored[f] = weapon.mine().anchored();
+    strength[f] = weapon.blastImpulse();
+    this.team[f] = team;
+    trigger[f] = weapon.mine().trigger();
+    owner[f] = layer;
+    arming[f] = (int) StrictMath.round(weapon.mine().arming() * SimConstants.TICKS_PER_SECOND);
+    lifeLeft[f] =
+        StrictMath.max(1, (int) StrictMath.round(weapon.life() * SimConstants.TICKS_PER_SECOND));
+    blast[f] = weapon;
+  }
+
+  /** How many mines of a weapon a ship has laid that still lie. */
+  int laidBy(int layer, WeaponDef weapon) {
+    int n = 0;
+    for (int f = 0; f < count; f++) {
+      n += owner[f] == layer && blast[f] != null && blast[f].id().equals(weapon.id()) ? 1 : 0;
+    }
+    return n;
+  }
+
   /** Tells whether an object is an asteroid, which damage can destroy (FX_R07.03.04). */
   boolean destructible(int i) {
     return defs[i].hull() > 0;
@@ -175,8 +243,13 @@ final class FreeBodies {
     team[i] = team[count];
     trigger[i] = trigger[count];
     turret[i] = turret[count];
+    owner[i] = owner[count];
+    arming[i] = arming[count];
+    lifeLeft[i] = lifeLeft[count];
+    blast[i] = blast[count];
     defs[count] = null;
     kind[count] = null;
+    blast[count] = null;
   }
 
   /** Makes a new object while the game runs, named by the running number. */
@@ -234,6 +307,12 @@ final class FreeBodies {
         h = StateHash.mix(h, team[i]);
         h = StateHash.mix(h, Double.doubleToLongBits(trigger[i]));
         h = StateHash.mix(h, turret[i]);
+        if (owner[i] >= 0) {
+          // Only a laid mine adds these, so that a level's objects sum as they did.
+          h = StateHash.mix(h, owner[i]);
+          h = StateHash.mix(h, arming[i]);
+          h = StateHash.mix(h, lifeLeft[i]);
+        }
       }
     }
     return h;

@@ -1,0 +1,514 @@
+package net.force2dev.fysix2.sim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.format.api.EnemyDef;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.WavesStatus;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Ships the computer flies, in the simulation (FX_R12.06, FX_R12.07): they have slots after the
+ * players', fly by the controls given for their slots, are part of the level and not of the duel,
+ * and in the mode Waves come in wave after wave (FX_R09.01.04).
+ */
+class ComputerShipTest {
+
+  /** A small class of the computer's, with the cannon. */
+  private static final ShipDef DRONE = TestWorlds.shipClass("enemy-drone", 4, 4, 1000, 400);
+
+  private static EnemyDef enemy(String id, double x, double y, String group) {
+    return new EnemyDef(id, "enemy-drone", x, y, 90, 1, EnemyDef.HUNT, "", "", "", group);
+  }
+
+  private static MatchSetup match(LevelDef level, RuleSet rules, String mode, int players) {
+    List<Pilot> pilots = new ArrayList<>();
+    for (int i = 0; i < players; i++) {
+      pilots.add(new Pilot(TestWorlds.fighter(), MatchSetup.WAVES.equals(mode) ? 0 : i, 1));
+    }
+    return new MatchSetup(
+        level,
+        TestWorlds.tuning(),
+        rules,
+        List.of(TestWorlds.cannon()),
+        pilots,
+        0L,
+        mode,
+        List.of(DRONE));
+  }
+
+  private static List<SimEvent> run(Simulation sim, int ticks, Map<Integer, PlayerInput> held) {
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < ticks && !sim.view().match().over(); t++) {
+      List<PlayerInput> inputs = new ArrayList<>();
+      for (int i = 0; i < sim.view().shipCount(); i++) {
+        inputs.add(held.getOrDefault(i, PlayerInput.NONE));
+      }
+      sim.step(new TickInput(sim.tick(), inputs, List.of()), events::add);
+    }
+    return events;
+  }
+
+  /** A zone that burns 500 hull and shield a second. */
+  private static TestWorlds.Builder fire(TestWorlds.Builder level, double x0, double y0) {
+    return level.zone(
+        "fire", x0, y0, x0 + 1000, y0 + 1000, new Point(0, 0), 0, new Point(0, 0), 500, false);
+  }
+
+  @Test
+  @Krav({"FX_R12.06", "FX_R12.07"})
+  void aComputerShipOfTheLevelIsInPlayFromTheStartInASlotAfterThePlayers() {
+    EnemyDef vakt = enemy("vakt", 2000, 2000, "");
+    LevelDef level =
+        TestWorlds.level(4000, 4000).spawn(500, 500, 0).spawn(3500, 500, 0).enemy(vakt).build();
+    Simulation sim = Simulations.create(match(level, TestWorlds.modern(), MatchSetup.DUEL, 2));
+    assertEquals(3, sim.view().shipCount(), "two players and the computer's ship");
+    assertNull(sim.view().enemy(0));
+    assertNull(sim.view().enemy(1));
+    assertEquals(vakt, sim.view().enemy(2));
+    ShipState ship = sim.view().ship(2);
+    assertEquals(2000, ship.x());
+    assertEquals(2000, ship.y());
+    assertEquals(StrictMath.PI / 2, ship.heading(), 1e-12);
+    assertEquals(4, ship.radius(), "of its class");
+    assertEquals(1, sim.view().status(2).team());
+    assertEquals(1, sim.view().status(2).lives(), "one life");
+    assertEquals(DRONE.hull(), sim.view().status(2).hull());
+    assertEquals(
+        0, sim.view().status(2).invulnerable(), "unprotected, as the players at the start");
+    // It flies by the controls given for its slot, as a player's ship does.
+    run(sim, 120, Map.of(2, new PlayerInput(0f, 1f, 0, (float) (StrictMath.PI / 2))));
+    assertTrue(sim.view().ship(2).y() > 2050, "climbed: " + sim.view().ship(2).y());
+  }
+
+  @Test
+  @Krav("FX_R12.06")
+  void aComputerShipNeitherWinsNorLosesTheDuel() {
+    LevelDef level =
+        fire(TestWorlds.level(4000, 4000), 3000, 0)
+            .spawn(500, 500, 0)
+            .spawn(3500, 500, 0)
+            .enemy(enemy("vakt", 2000, 2000, ""))
+            .build();
+    Simulation sim = Simulations.create(match(level, TestWorlds.modern(), MatchSetup.DUEL, 2));
+    run(sim, 120 * 3, Map.of());
+    // Player 2 burned in the zone; the computer's ship still flies, and player 1 has won.
+    assertTrue(sim.view().match().over());
+    assertEquals(0, sim.view().match().winner());
+    assertFalse(sim.view().status(2).destroyed());
+  }
+
+  @Test
+  @Krav({"FX_R12.06", "FX_R19.05"})
+  void aMatchIsRefusedWhenAComputerShipCannotFlyThere() {
+    TestWorlds.Builder level =
+        TestWorlds.level(4000, 4000)
+            .spawn(500, 500, 0)
+            .spawn(3500, 500, 0)
+            .box("block", 1900, 1900, 2100, 2100);
+    MatchSetup inWall =
+        match(
+            level.enemy(enemy("vakt", 2000, 2000, "")).build(),
+            TestWorlds.modern(),
+            MatchSetup.DUEL,
+            2);
+    assertTrue(
+        Simulations.check(inWall).stream().anyMatch(p -> p.startsWith("enemies[vakt]: inside")),
+        Simulations.check(inWall).toString());
+    LevelDef open =
+        TestWorlds.level(4000, 4000)
+            .spawn(500, 500, 0)
+            .spawn(3500, 500, 0)
+            .enemy(new EnemyDef("vakt", "enemy-ghost", 2000, 2000, 0, 1, "hunt", "", "", "", ""))
+            .build();
+    List<String> problems = Simulations.check(match(open, TestWorlds.modern(), "duel", 2));
+    assertTrue(
+        problems.stream().anyMatch(p -> p.contains("enemies[vakt].ship") && p.contains("ghost")),
+        problems.toString());
+    ShipDef bomber =
+        new ShipDef(
+            FormatVersion.SHIP,
+            "enemy-drone",
+            DRONE.shape(),
+            4,
+            4,
+            1000,
+            400,
+            100,
+            50,
+            3,
+            10,
+            100,
+            20,
+            100,
+            0.01,
+            List.of("cannon", "bomb"));
+    MatchSetup unarmed =
+        new MatchSetup(
+            TestWorlds.level(4000, 4000)
+                .spawn(500, 500, 0)
+                .spawn(3500, 500, 0)
+                .enemy(enemy("vakt", 2000, 2000, ""))
+                .build(),
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(TestWorlds.cannon()),
+            List.of(new Pilot(TestWorlds.fighter(), 0, 1), new Pilot(TestWorlds.fighter(), 1, 1)),
+            0L,
+            MatchSetup.DUEL,
+            List.of(bomber));
+    assertTrue(
+        Simulations.check(unarmed).stream()
+            .anyMatch(p -> p.startsWith("enemies[vakt]") && p.contains("'bomb'")),
+        Simulations.check(unarmed).toString());
+  }
+
+  @Test
+  @Krav({"FX_R12.07", "FX_R07.04", "FX_R19.05"})
+  void whatAComputerShipOrAWaveNamesMustBeThereAndBeItsBehavioursOwn() {
+    TestWorlds.Builder base =
+        TestWorlds.level(4000, 4000)
+            .spawn(500, 500, 0)
+            .zone("gard", 1000, 1000, 2000, 2000, new Point(0, 0), 0, new Point(0, 0), 0, false)
+            .path(
+                new net.force2dev.fysix2.format.api.PathDef(
+                    "runda", List.of(new Point(1000, 3000), new Point(3000, 3000)), true));
+    java.util.function.Function<EnemyDef, List<String>> problems =
+        e -> Simulations.check(base.enemy(e).build(), TestWorlds.tuning(), 1);
+    EnemyDef walker =
+        new EnemyDef("a", "enemy-drone", 2500, 2500, 0, 1, "path", "runda", "", "", "");
+    assertEquals(List.of(), problems.apply(walker));
+    // A new builder each time: the ships of one case are not the next one's.
+    assertEquals(
+        List.of("enemies[a].path: there is none named 'nowhere'"),
+        check(new EnemyDef("a", "enemy-drone", 2500, 2500, 0, 1, "path", "nowhere", "", "", "")));
+    assertEquals(
+        List.of("enemies[a].path: only for the behaviour that uses it; empty"),
+        check(new EnemyDef("a", "enemy-drone", 2500, 2500, 0, 1, "hunt", "runda", "", "", "")));
+    assertEquals(
+        List.of("enemies[a].zone: there is none named 'ute'"),
+        check(new EnemyDef("a", "enemy-drone", 2500, 2500, 0, 1, "guard", "", "ute", "", "")));
+    assertEquals(
+        List.of("enemies[a].escort: there is none named 'a'"),
+        check(new EnemyDef("a", "enemy-drone", 2500, 2500, 0, 1, "escort", "", "", "a", "")),
+        "a ship escorts another, not itself");
+    assertEquals(
+        List.of(),
+        check(new EnemyDef("a", "enemy-drone", 2500, 2500, 0, 1, "path", "", "", "", "")),
+        "a ship given no path yet patrols where it is");
+    LevelDef stray =
+        TestWorlds.level(4000, 4000)
+            .spawn(500, 500, 0)
+            .modes("waves")
+            .enemy(new EnemyDef("a", "enemy-drone", 2500, 2500, 0, 1, "hunt", "", "", "", "x"))
+            .wave(1, "y")
+            .build();
+    assertEquals(
+        List.of(
+            "enemies[a].group: no wave sends in the group 'x'",
+            "waves[0].groups: no ship is of the group 'y'"),
+        Simulations.check(stray, TestWorlds.tuning(), 1));
+  }
+
+  /** What the simulation finds wrong with a level that has the zone, the path and one ship. */
+  private static List<String> check(EnemyDef enemy) {
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .spawn(500, 500, 0)
+            .zone("gard", 1000, 1000, 2000, 2000, new Point(0, 0), 0, new Point(0, 0), 0, false)
+            .path(
+                new net.force2dev.fysix2.format.api.PathDef(
+                    "runda", List.of(new Point(1000, 3000), new Point(3000, 3000)), true))
+            .enemy(enemy)
+            .build();
+    return Simulations.check(level, TestWorlds.tuning(), 1);
+  }
+
+  /** A level of the mode Waves: two waves into a burning zone, the second of three ships. */
+  private static LevelDef twoWaves(double playerX, double playerY) {
+    return fire(TestWorlds.level(6000, 3000), 4000, 1000)
+        .spawn(playerX, playerY, 0)
+        .modes("waves")
+        .enemy(enemy("a1", 4500, 1500, "a"))
+        .enemy(enemy("b1", 4300, 1500, "b"))
+        .enemy(enemy("b2", 4700, 1500, "b"))
+        .wave(1.0, "a")
+        .wave(2.0, "b", "a")
+        .build();
+  }
+
+  @Test
+  @Krav("FX_R09.01.04")
+  void wavesComeOneAfterAnotherAndThePlayersWinWhenTheLastIsBeaten() {
+    Simulation sim =
+        Simulations.create(match(twoWaves(500, 500), TestWorlds.modern(), MatchSetup.WAVES, 1));
+    assertEquals(4, sim.view().shipCount(), "a player, and the largest wave's three slots");
+    assertEquals(new WavesStatus(1, 2, 1.0, 0, 0), sim.view().waves());
+    for (int slot = 1; slot < 4; slot++) {
+      assertTrue(sim.view().status(slot).destroyed(), "no ship before the first wave");
+    }
+    List<SimEvent> events = run(sim, 120 * 30, Map.of());
+    List<SimEvent.WaveBegan> began =
+        events.stream()
+            .filter(SimEvent.WaveBegan.class::isInstance)
+            .map(SimEvent.WaveBegan.class::cast)
+            .toList();
+    assertEquals(2, began.size(), events.toString());
+    assertEquals(new SimEvent.WaveBegan(120, 1, 1), began.get(0), "after its pause of a second");
+    assertEquals(2, began.get(1).wave());
+    assertEquals(3, began.get(1).ships());
+    // Each wave's ships came in protected, burned when the protection ended, and the next wave
+    // came two seconds after the first was beaten.
+    long firstBeaten =
+        events.stream()
+            .filter(e -> e instanceof SimEvent.Destroyed d && d.slot() == 1)
+            .findFirst()
+            .orElseThrow()
+            .tick();
+    assertTrue(firstBeaten >= 120 + 240, "protected for its first two seconds: " + firstBeaten);
+    assertEquals(firstBeaten + 240, began.get(1).tick(), "two seconds after the first fell");
+    assertTrue(sim.view().match().over());
+    assertEquals(0, sim.view().match().winner(), "the players' team");
+    assertEquals(2, sim.view().waves().beaten());
+    assertEquals(
+        List.of("b1", "b2", "a1"),
+        List.of(sim.view().enemy(1).id(), sim.view().enemy(2).id(), sim.view().enemy(3).id()),
+        "the second wave flew group b, then a, in the waves' slots");
+  }
+
+  @Test
+  @Krav("FX_R09.01.04")
+  void fourPlayersFlyTogetherAndTheMatchGoesOnWhileOneOfThemIsLeft() {
+    // Three of the four start in the burning zone; the fourth is safe and sees the waves out.
+    LevelDef level =
+        fire(TestWorlds.level(6000, 3000), 4000, 1000)
+            .spawn(4200, 1200, 0)
+            .spawn(4400, 1200, 0)
+            .spawn(4600, 1200, 0)
+            .spawn(500, 500, 0)
+            .modes("waves")
+            .enemy(enemy("a1", 4500, 1500, "a"))
+            .wave(1.0, "a")
+            .build();
+    Simulation sim = Simulations.create(match(level, TestWorlds.modern(), MatchSetup.WAVES, 4));
+    for (int slot = 0; slot < 4; slot++) {
+      assertEquals(0, sim.view().status(slot).team(), "one team");
+    }
+    List<SimEvent> events = run(sim, 120 * 2, Map.of());
+    assertEquals(
+        3,
+        events.stream().filter(e -> e instanceof SimEvent.Destroyed d && d.slot() < 3).count(),
+        "three burned");
+    assertFalse(sim.view().match().over(), "one is left");
+    run(sim, 120 * 10, Map.of());
+    assertTrue(sim.view().match().over());
+    assertEquals(0, sim.view().match().winner(), "the four won together");
+  }
+
+  @Test
+  @Krav("FX_R09.01.04")
+  void thePlayersLoseWhenNoneOfThemIsLeft() {
+    Simulation sim =
+        Simulations.create(match(twoWaves(4200, 1200), TestWorlds.modern(), MatchSetup.WAVES, 1));
+    run(sim, 120 * 10, Map.of());
+    assertTrue(sim.view().match().over());
+    assertEquals(-1, sim.view().match().winner(), "the computer's attacks won");
+    assertEquals(0, sim.view().waves().beaten());
+  }
+
+  @Test
+  @Krav("FX_R09.01.04")
+  void thePlayersWinWhenTheyAreStillInTheMatchWhenTheTimeIsUp() {
+    RuleSet m = TestWorlds.modern();
+    RuleSet limited =
+        new RuleSet(
+            m.formatVersion(),
+            "short",
+            "Short",
+            List.of(),
+            m.lives(),
+            2,
+            m.weapons(),
+            m.damageFactor(),
+            m.gravityFactor(),
+            m.fuel(),
+            m.deadlyWalls(),
+            m.slingBonus(),
+            m.softCap(),
+            m.predictedPath(),
+            m.autoZoom(),
+            m.gameSpeed(),
+            m.selfHit(),
+            m.friendlyFire());
+    Simulation sim = Simulations.create(match(twoWaves(500, 500), limited, MatchSetup.WAVES, 1));
+    run(sim, 120 * 10, Map.of());
+    assertTrue(sim.view().match().over());
+    assertEquals(0, sim.view().match().winner());
+    assertEquals(240, sim.view().tick(), "over when the time was up");
+  }
+
+  /** The minelayer's weapon as it ships, with a time to lie and an anchor of the test's own. */
+  private static WeaponDef mines(double life, boolean anchored, int maxLive, double rate) {
+    return new WeaponDef(
+        FormatVersion.WEAPON,
+        "mine",
+        40,
+        rate,
+        2,
+        5,
+        0,
+        0,
+        life,
+        1,
+        0,
+        1,
+        maxLive,
+        1200,
+        200,
+        0.03,
+        new net.force2dev.fysix2.format.api.LaidMineDef(40, anchored, 1));
+  }
+
+  private static ShipDef minelayer() {
+    Map<String, Double> equipment = new LinkedHashMap<>();
+    Map<String, Integer> magazines = new LinkedHashMap<>();
+    magazines.put("mine", 8);
+    return new ShipDef(
+        FormatVersion.SHIP,
+        "enemy-minelayer",
+        DRONE.shape(),
+        8,
+        16,
+        6000,
+        200,
+        120,
+        40,
+        3,
+        10,
+        100,
+        20,
+        100,
+        0.01,
+        List.of("mine"),
+        equipment,
+        magazines);
+  }
+
+  /** The minelayer at (1000, 2000) facing right; a ship of its team and one of another nearby. */
+  private static Simulation mineField(
+      WeaponDef weapon, double friendY, double foeY, Point gravity) {
+    TestWorlds.Builder level =
+        TestWorlds.level(4000, 4000)
+            .spawn(1000, 2000, 0)
+            .spawn(986, friendY, 0)
+            .spawn(986, foeY, 0)
+            .uniformGravity(gravity.x(), gravity.y());
+    List<Pilot> pilots =
+        List.of(
+            new Pilot(minelayer(), 0, 1),
+            new Pilot(TestWorlds.fighter(), 0, 1),
+            new Pilot(TestWorlds.fighter(), 1, 1));
+    return Simulations.create(
+        new MatchSetup(
+            level.build(),
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(TestWorlds.cannon(), weapon),
+            pilots,
+            0L));
+  }
+
+  private static final PlayerInput LAY =
+      new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN);
+
+  @Test
+  @Krav("FX_R06.04.06")
+  void aShipLaysAMineBehindItThatArmsAndGoesOffForAnotherTeamOnly() {
+    Simulation sim = mineField(mines(45, true, 6, 1), 2030, 1965, new Point(0, 0));
+    List<SimEvent> events = run(sim, 1, Map.of(0, LAY));
+    assertTrue(
+        events.stream().anyMatch(e -> e instanceof SimEvent.Fired f && f.weaponId().equals("mine")),
+        events.toString());
+    assertEquals(1, sim.view().freeBodyCount());
+    var mine = sim.view().freeBody(0);
+    assertEquals(net.force2dev.fysix2.sim.api.FreeBodyState.Kind.MINE, mine.kind());
+    assertEquals(1000 - (8 + 5 + 1), mine.x(), 1e-9, "just behind the ship");
+    assertEquals(2000, mine.y(), 1e-9);
+    assertTrue(mine.anchored());
+    assertEquals(0, mine.team(), "the layer's team passes");
+    assertEquals(40, mine.trigger());
+    assertEquals(List.of(7), sim.view().status(0).rounds(), "a round of the magazine laid");
+    // The foe sits 35 e from it, within the trigger, but it is not armed for a second.
+    List<SimEvent> waiting = run(sim, 118, Map.of());
+    assertTrue(
+        waiting.stream().noneMatch(SimEvent.ObjectDestroyed.class::isInstance), "not yet armed");
+    List<SimEvent> armed = run(sim, 4, Map.of());
+    SimEvent.ObjectDestroyed blast =
+        armed.stream()
+            .filter(SimEvent.ObjectDestroyed.class::isInstance)
+            .map(SimEvent.ObjectDestroyed.class::cast)
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("the armed mine went off: " + armed));
+    assertEquals(0, blast.by(), "booked on the ship that laid it");
+    assertTrue(armed.stream().anyMatch(SimEvent.Exploded.class::isInstance));
+  }
+
+  @Test
+  @Krav("FX_R06.04.06")
+  void aShipOfTheLayersTeamPassesAndALaidMineIsGoneWhenItsTimeIsOver() {
+    // The foe far away; the friend 30 e from the mine for its whole life of two seconds.
+    Simulation sim = mineField(mines(2, true, 6, 1), 2030, 3500, new Point(0, 0));
+    run(sim, 1, Map.of(0, LAY));
+    assertEquals(1, sim.view().freeBodyCount());
+    List<SimEvent> events = run(sim, 238, Map.of());
+    assertEquals(1, sim.view().freeBodyCount(), "still lying, its own team beside it");
+    events.addAll(run(sim, 2, Map.of()));
+    assertEquals(0, sim.view().freeBodyCount(), "gone after two seconds");
+    assertTrue(events.stream().noneMatch(SimEvent.Exploded.class::isInstance), "without a blast");
+  }
+
+  @Test
+  @Krav("FX_R06.04.06")
+  void aMineThatIsNotAnchoredLeavesBackwardAndFallsAndNoMoreLieThanTheWeaponAllows() {
+    Simulation sim = mineField(mines(45, false, 2, 10), 3800, 3500, new Point(0, -50));
+    run(sim, 1, Map.of(0, LAY));
+    var mine = sim.view().freeBody(0);
+    assertFalse(mine.anchored());
+    assertTrue(mine.velocityX() < -39, "backward at the muzzle speed: " + mine.velocityX());
+    run(sim, 120, Map.of());
+    assertTrue(sim.view().freeBody(0).y() < 1990, "fell: " + sim.view().freeBody(0).y());
+    // Flying up and laying all the while: never more than two of its mines lie at once.
+    PlayerInput climbAndLay =
+        new PlayerInput(0f, 1f, PlayerInput.BUTTON_FIRE, (float) (StrictMath.PI / 2));
+    int most = 0;
+    int laid = 0;
+    for (int t = 0; t < 240; t++) {
+      List<SimEvent> events = run(sim, 1, Map.of(0, climbAndLay));
+      laid += (int) events.stream().filter(SimEvent.Fired.class::isInstance).count();
+      most = StrictMath.max(most, sim.view().freeBodyCount());
+    }
+    assertEquals(2, most, "at most the weapon's two");
+    assertTrue(laid >= 1, "laid again once one was gone or set off: " + laid);
+  }
+}

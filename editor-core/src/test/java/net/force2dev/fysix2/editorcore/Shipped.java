@@ -77,8 +77,20 @@ final class Shipped {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
+    List<ShipDef> enemies = new ArrayList<>();
+    try (Stream<Path> files = Files.list(ASSETS.resolve("data/ships"))) {
+      for (Path file : files.sorted().toList()) {
+        if (file.getFileName().toString().startsWith("enemy-")) {
+          try (InputStream in = Files.newInputStream(file)) {
+            enemies.add(Formats.readShip(in, file.getFileName().toString()));
+          }
+        }
+      }
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
     // The game offers a level to four players (GameData.checkPlayable).
-    return new PlayData(tuning(), fighter(), rules, weapons, 4);
+    return new PlayData(tuning(), fighter(), rules, weapons, 4, enemies);
   }
 
   /** Every level in {@code assets/levels}, as paths under the assets, in name order. */

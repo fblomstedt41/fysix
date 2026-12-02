@@ -314,6 +314,29 @@ class TextWalkTest {
     playWatching(race, seen, 240);
     seen.menu(race.menu());
 
+    // The waves: how hard the computer's ships fly, then a match the lone player loses.
+    GameSessionTest.Game waves = game(Map.of(), language, new MemoryHome());
+    waves.press("Enter");
+    waves.select(seen.mark("setup.mode"));
+    for (int i = 0; i < 3; i++) {
+      waves.press("Right");
+    }
+    seen.menu(waves.menu());
+    waves.select(seen.mark("setup.enemies"));
+    for (int i = 0; i < 3; i++) {
+      waves.press("Right");
+      seen.menu(waves.menu());
+    }
+    waves.selectNth(seen.mark("player.name").replace("⟧", "⟧ 2"), 1);
+    waves.press("Left");
+    waves.selectNth("   " + seen.mark("setup.lives"), 1);
+    waves.press("Left");
+    waves.press("Left");
+    waves.select(seen.mark("setup.start"));
+    waves.press("Enter");
+    playWatching(waves, seen, 240);
+    seen.menu(waves.menu());
+
     walkTheEditor(seen, language);
 
     // A game that cannot start.
@@ -379,6 +402,7 @@ class TextWalkTest {
     place(seen, editor, hand, EditorSession.Tool.PICKUP, 2500, 3500);
     place(seen, editor, hand, EditorSession.Tool.CONTAINER, 3500, 3600);
     place(seen, editor, hand, EditorSession.Tool.MINE, 4800, 2000);
+    place(seen, editor, hand, EditorSession.Tool.ENEMY, 1500, 1200);
 
     // A wall round a start point, too short at first, and a zone.
     editor.tool(EditorSession.Tool.WALL);
@@ -597,7 +621,21 @@ class TextWalkTest {
               "results.draw",
               "results.noFinish",
               // A person's time that beats the saved one: BestTimesTest.
-              "records.new"));
+              "records.new",
+              // Every wave beaten: WavesGameTest.
+              "results.wavesWon",
+              // The fields of a path and a wave: no tool of the editor makes them yet (FX_R11.22,
+              // FX_R11.23); TextKeysTest finds them named, and EditorTexts names them.
+              "field.pathDef.id",
+              "fieldHelp.pathDef.id",
+              "field.pathDef.points",
+              "fieldHelp.pathDef.points",
+              "field.pathDef.loop",
+              "fieldHelp.pathDef.loop",
+              "field.waveDef.groups",
+              "fieldHelp.waveDef.groups",
+              "field.waveDef.pause",
+              "fieldHelp.waveDef.pause"));
 
   @Test
   @Krav("FX_R16.09")

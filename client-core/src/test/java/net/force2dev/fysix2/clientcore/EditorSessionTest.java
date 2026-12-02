@@ -58,7 +58,7 @@ class EditorSessionTest {
     assertEquals("vägg", edge.value());
     EditorSession.PropertyRow modes = row(editor, "modes");
     assertEquals(EditorSession.Kind.CHOICES, modes.kind());
-    assertEquals(List.of(true, false), modes.chosen());
+    assertEquals(List.of(true, false, false), modes.chosen());
     // Every field of the level the panel edits is there: the format's own, by the schema.
     assertEquals(
         List.of(

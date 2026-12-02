@@ -100,17 +100,22 @@ public final class Checks {
     Map<String, List<String>> found = new LinkedHashMap<>();
     for (RuleSet rules : play.ruleSets()) {
       for (String mode : level.modes()) {
-        if (!MatchSetup.DUEL.equals(mode) && !MatchSetup.RACE.equals(mode)) {
+        if (!MatchSetup.DUEL.equals(mode)
+            && !MatchSetup.RACE.equals(mode)
+            && !MatchSetup.WAVES.equals(mode)) {
           continue;
         }
         // Each with the heaviest load a player may choose: full magazines and the heaviest
-        // equipment, the weakest the engine can be at a start point (FX_R07.09, FX_R03.06).
+        // equipment, the weakest the engine can be at a start point (FX_R07.09, FX_R03.06). In
+        // the mode Waves the players fly together, on one team (FX_R09.01.04).
         List<Pilot> pilots = new ArrayList<>();
         for (int seat = 0; seat < play.players(); seat++) {
-          pilots.add(new Pilot(play.fighter(), seat, rules.lives(), heaviest(play.fighter())));
+          int team = MatchSetup.WAVES.equals(mode) ? 0 : seat;
+          pilots.add(new Pilot(play.fighter(), team, rules.lives(), heaviest(play.fighter())));
         }
         MatchSetup setup =
-            new MatchSetup(level, play.tuning(), rules, play.weapons(), pilots, 0L, mode);
+            new MatchSetup(
+                level, play.tuning(), rules, play.weapons(), pilots, 0L, mode, play.ships());
         for (String problem : Simulations.check(setup)) {
           List<String> sets = found.computeIfAbsent(problem, p -> new ArrayList<>());
           if (!sets.contains(rules.name())) {

@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 /** The game's menus and flow, played by script without a window (W3). */
 class GameSessionTest {
 
-  private static final double FRAME = 1.0 / 60;
+  static final double FRAME = 1.0 / 60;
 
   /** The menus in the game's first language. */
   private static final net.force2dev.fysix2.clientcore.internal.Texts SWEDISH =

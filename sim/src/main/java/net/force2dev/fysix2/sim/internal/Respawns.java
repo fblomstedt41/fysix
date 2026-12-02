@@ -74,6 +74,26 @@ final class Respawns {
   }
 
   /**
+   * Puts a computer's ship in play at the place the level gives it, at rest and with everything
+   * full (FX_R12.06); what stands there is pushed aside, as when a ship comes back. A ship of a
+   * wave comes in with the protection of a ship that comes back; one in play from the start has
+   * none, as the players' ships have none at the start.
+   *
+   * @param protect whether it comes in protected
+   */
+  void bringIn(int i, double x, double y, double headingDegrees, boolean protect) {
+    SpawnDef at = new SpawnDef(x, y, headingDegrees);
+    double radius = ships.radius(i, tuning);
+    if (taken(i, at, radius)) {
+      pushAside(i, at, radius);
+    }
+    place(i, at);
+    if (!protect) {
+      ships.invulnerable[i] = 0;
+    }
+  }
+
+  /**
    * Puts a ship back in play at a place, at rest, with everything full and a while of protection.
    */
   private void place(int i, SpawnDef spawn) {

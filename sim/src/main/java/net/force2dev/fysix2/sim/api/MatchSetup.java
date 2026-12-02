@@ -3,6 +3,7 @@ package net.force2dev.fysix2.sim.api;
 import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
@@ -16,8 +17,11 @@ import net.force2dev.fysix2.format.api.WeaponDef;
  * @param weapons the weapons the ship classes may carry, by id
  * @param pilots one per player slot, in slot order; slot i starts at the level's start point i
  * @param seed the seed of everything random in the match
- * @param mode how the match is played and won: {@link #DUEL}, {@link #RACE} or {@link #RACE_FIRST};
- *     the level must name it among its modes, a race of either kind as {@code race} (FX_R09.02)
+ * @param mode how the match is played and won: {@link #DUEL}, {@link #RACE}, {@link #RACE_FIRST} or
+ *     {@link #WAVES}; the level must name it among its modes, a race of either kind as {@code race}
+ *     (FX_R09.02)
+ * @param ships the ship classes the level's computer ships may fly, by their ids (FX_R12.06); a
+ *     match on a level whose computer ships fly a class not among them is refused
  */
 public record MatchSetup(
     LevelDef level,
@@ -26,7 +30,8 @@ public record MatchSetup(
     List<WeaponDef> weapons,
     List<Pilot> pilots,
     long seed,
-    String mode) {
+    String mode,
+    List<ShipDef> ships) {
 
   /** The last ship or team in play wins (FX_R09.01.01). */
   public static final String DUEL = "duel";
@@ -40,13 +45,56 @@ public record MatchSetup(
    */
   public static final String RACE_FIRST = "race-first";
 
+  /**
+   * The players together against harder and harder attacks of computer ships, wave by wave
+   * (FX_R09.01.04). The players fly for one team, which the caller gives each of them; they win
+   * when the last wave is beaten, or when the time is up with one of them still in the match, and
+   * lose when none of them is left.
+   */
+  public static final String WAVES = "waves";
+
   /** Copies the lists, and refuses a mode the game does not know. */
   public MatchSetup {
     weapons = List.copyOf(weapons);
     pilots = List.copyOf(pilots);
-    if (!DUEL.equals(mode) && !RACE.equals(mode) && !RACE_FIRST.equals(mode)) {
+    ships = List.copyOf(ships);
+    if (!DUEL.equals(mode)
+        && !RACE.equals(mode)
+        && !RACE_FIRST.equals(mode)
+        && !WAVES.equals(mode)) {
       throw new IllegalArgumentException("unknown mode: " + mode);
     }
+  }
+
+  /**
+   * A match whose level has no computer ships, or none that fly: no ship classes for them.
+   *
+   * @param level the level
+   * @param tuning the tuning values
+   * @param rules the rule set
+   * @param weapons the weapons
+   * @param pilots one per player slot
+   * @param seed the seed
+   * @param mode how the match is played and won
+   */
+  public MatchSetup(
+      LevelDef level,
+      TuningSet tuning,
+      RuleSet rules,
+      List<WeaponDef> weapons,
+      List<Pilot> pilots,
+      long seed,
+      String mode) {
+    this(level, tuning, rules, weapons, pilots, seed, mode, List.of());
+  }
+
+  /**
+   * Tells whether the match is of the mode Waves.
+   *
+   * @return true for {@link #WAVES}
+   */
+  public boolean waves() {
+    return WAVES.equals(mode);
   }
 
   /**

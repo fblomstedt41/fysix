@@ -5,7 +5,8 @@ import java.util.List;
 /**
  * The bots' data (FX_R12.02, FX_R12.03, FX_R12.04): the values every bot flies by, and the
  * difficulty levels, which differ in reaction time, aim error, eagerness to attack and whether the
- * aim allows for gravity. Read from {@code data/bots.json} (docs/adr/0063).
+ * aim allows for gravity. Read from {@code data/bots.json} (docs/adr/0063); version 2 adds what the
+ * ships the computer flies need (FX_R12.06, FX_R12.07, docs/adr/0065).
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param behaviour the values every bot flies by, whatever its level
@@ -95,6 +96,16 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
    *     wall, tried in this order, for a place from which the target can be seen
    * @param detourSteps the distances up, down and to the sides of the bot and the target, tried in
    *     this order, for such a place
+   * @param notice a computer ship that follows a path, guards a zone or escorts takes on a ship of
+   *     another team within this distance (of itself, or of the ship it escorts), and one that
+   *     flees keeps this far from such a ship
+   * @param waypoint how near a point of its path a computer ship must come for it to count as
+   *     reached
+   * @param escortDistance how far behind the ship it escorts a computer ship keeps
+   * @param mineSpacing how far a computer ship that lays mines flies from its last mine before it
+   *     lays the next
+   * @param bombMiss a computer ship that carries bombs lets one go when the bomb's predicted path
+   *     passes this near the target's
    */
   public record Behaviour(
       double lookAhead,
@@ -122,7 +133,12 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
       double aimed,
       double orbitPull,
       List<Double> detourOffsets,
-      List<Double> detourSteps) {
+      List<Double> detourSteps,
+      double notice,
+      double waypoint,
+      double escortDistance,
+      double mineSpacing,
+      double bombMiss) {
 
     /** Copies the lists; a file without them is wrong. */
     public Behaviour {

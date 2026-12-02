@@ -92,6 +92,11 @@ class TransformTest {
     role(Role.KEPT, "MineDef.id", "MineDef.anchored", "MineDef.team", "MineDef.strength");
     role(Role.X, "TurretDef.x", "PickupDef.x", "ContainerDef.x", "MineDef.x");
     role(Role.Y, "TurretDef.y", "PickupDef.y", "ContainerDef.y", "MineDef.y");
+    role(Role.KEPT, "EnemyDef.id", "EnemyDef.ship", "EnemyDef.team", "EnemyDef.behaviour");
+    role(Role.KEPT, "EnemyDef.path", "EnemyDef.zone", "EnemyDef.escort", "EnemyDef.group");
+    role(Role.X, "EnemyDef.x");
+    role(Role.Y, "EnemyDef.y");
+    role(Role.ANGLE, "EnemyDef.headingDegrees");
     role(Role.SIZE, "StarDef.reach", "ContainerDef.radius", "MineDef.trigger");
     role(Role.ANGLE, "TurretDef.directionDegrees");
   }

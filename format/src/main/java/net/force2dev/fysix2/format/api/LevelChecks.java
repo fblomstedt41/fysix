@@ -264,6 +264,7 @@ public final class LevelChecks {
           where + "shape: empty for a round object, or at least three points");
     }
     objects(level, ids, source);
+    computerShips(level, ids, source);
     require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
     // Last, so that a field's own check names it first where it has one.
     finite(level, "", source);
@@ -354,6 +355,60 @@ public final class LevelChecks {
       blast(mine.strength(), where, source);
     }
   }
+
+  /**
+   * Checks the form of the ships the computer flies, the paths they follow and the waves that send
+   * them in (FX_R12.06, FX_R12.07, FX_R09.01.04). Whether what a ship or a wave names is there, and
+   * fits its behaviour, is the simulation's check, so that the editor can hold a level whose ships
+   * are not yet given all they name.
+   */
+  private static void computerShips(LevelDef level, List<String> ids, String source) {
+    for (PathDef path : level.paths()) {
+      unique(ids, path.id(), "paths", source);
+      require(path.points().size() >= 2, source, "paths[" + path.id() + "].points: at least two");
+    }
+    for (EnemyDef enemy : level.enemies()) {
+      unique(ids, enemy.id(), "enemies", source);
+      String where = "enemies[" + enemy.id() + "].";
+      require(
+          enemy.ship() != null && !enemy.ship().isBlank(),
+          source,
+          where + "ship: must name the ship class it flies");
+      require(enemy.team() >= 0, source, where + "team: a team, 0 or more");
+      require(
+          EnemyDef.BEHAVIOURS.contains(enemy.behaviour()),
+          source,
+          where + "behaviour: must be one of " + EnemyDef.BEHAVIOURS);
+      require(
+          enemy.path() != null
+              && enemy.zone() != null
+              && enemy.escort() != null
+              && enemy.group() != null,
+          source,
+          where + "path, zone, escort, group: must be given, maybe empty");
+    }
+    boolean forWaves = level.modes().contains(LevelDef.MODE_WAVES);
+    require(
+        !forWaves || !level.waves().isEmpty(),
+        source,
+        "waves: a level for the mode waves needs at least one");
+    require(
+        forWaves || level.waves().isEmpty(),
+        source,
+        "waves: only a level for the mode waves sends waves");
+    for (int w = 0; w < level.waves().size(); w++) {
+      WaveDef wave = level.waves().get(w);
+      String where = "waves[" + w + "].";
+      require(!wave.groups().isEmpty(), source, where + "groups: at least one");
+      require(
+          wave.pause() >= 0 && wave.pause() <= MAX_PAUSE,
+          source,
+          where + "pause: 0 to " + (long) MAX_PAUSE + " s");
+    }
+  }
+
+  /** The longest pause before a wave, in seconds. */
+  private static final double MAX_PAUSE = 600;
 
   private static void blast(double strength, String where, String source) {
     require(

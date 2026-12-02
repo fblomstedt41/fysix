@@ -5,11 +5,14 @@ import java.util.List;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.format.api.BotsDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -20,12 +23,14 @@ import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
- * The duel bot (FX_R12.02, FX_R12.03, FX_R12.04). Each time it thinks, it chooses what to do in
- * priority order: keep out of a crash, dodge fire, refuel or repair when it needs to and the level
- * has a pad for it, attack, and with no one to fight hover or hold an orbit. Its difficulty level
- * sets how often it thinks, how far off its aim may be, how eager it is to attack and whether its
- * aim allows for gravity. Whether to fire is checked every step, and never at a ship that is
- * protected (FX_R12.10).
+ * The bot that fights (FX_R12.02, FX_R12.03, FX_R12.04): the duel bot, and the pilot of a ship the
+ * computer flies (FX_R12.06, FX_R12.07). Each time it thinks, it chooses what to do in priority
+ * order: keep out of a crash, dodge fire, refuel or repair when it needs to and the level has a pad
+ * for it, do its task or attack, and otherwise hover or hold an orbit. The duel bot's task is to
+ * hunt; a computer ship's is its behaviour. Its difficulty level sets how often it thinks, how far
+ * off its aim may be, how eager it is to attack and whether its aim allows for gravity. Whether to
+ * fire, drop a bomb or lay a mine is checked every step, and it never fires or bombs at a ship that
+ * is protected (FX_R12.10).
  */
 public final class DuelBot implements Bot {
 
@@ -37,7 +42,12 @@ public final class DuelBot implements Bot {
     AVOID_SHOT,
     /** Low on fuel or hull, it goes to a pad that serves it, or sits on it. */
     SERVICE,
-    /** It hunts the nearest ship of another team. */
+    /**
+     * It does its task (FX_R12.07): follows its path, goes back to the zone it guards, keeps by the
+     * ship it escorts, or keeps away from a ship of another team. Of the same rank as attacking.
+     */
+    TASK,
+    /** It attacks a ship of another team: the nearest, or the one in the zone it guards. */
     ATTACK,
     /** No one to fight: it hovers where it is or holds an orbit. */
     PATROL
@@ -45,6 +55,10 @@ public final class DuelBot implements Bot {
 
   private final BotsDef.Behaviour values;
   private final BotsDef.Level level;
+
+  /** What it is to do, and with what. */
+  private final Orders orders;
+
   private final double muzzleSpeed;
   private final double shotLife;
   private final double fullHull;
@@ -92,6 +106,15 @@ public final class DuelBot implements Bot {
   private double orbitRadius;
   private double orbitSense;
 
+  /** The point of its path it flies to, or -1 before it has chosen one. */
+  private int waypoint = -1;
+
+  /** Which way along a path that is no loop it flies: +1 or -1. */
+  private int pathStep = 1;
+
+  /** Whether its bomb, let go now, would meet the target. */
+  private boolean dropBomb;
+
   /**
    * Creates the bot.
    *
@@ -103,10 +126,24 @@ public final class DuelBot implements Bot {
    */
   public DuelBot(
       BotsDef.Behaviour values, BotsDef.Level level, ShipDef ship, WeaponDef weapon, long seed) {
+    this(values, level, ship, seed, Orders.duel(weapon));
+  }
+
+  /**
+   * Creates the pilot of a computer ship, with its orders.
+   *
+   * @param values how every bot flies
+   * @param level its difficulty level
+   * @param ship the class it flies
+   * @param seed the seed of its aim error
+   * @param orders its behaviour, and what it carries
+   */
+  DuelBot(BotsDef.Behaviour values, BotsDef.Level level, ShipDef ship, long seed, Orders orders) {
     this.values = values;
     this.level = level;
-    this.muzzleSpeed = weapon.muzzleSpeed();
-    this.shotLife = weapon.life();
+    this.orders = orders;
+    this.muzzleSpeed = orders.gun() == null ? 0 : orders.gun().muzzleSpeed();
+    this.shotLife = orders.gun() == null ? 0 : orders.gun().life();
     this.fullHull = ship.hull();
     this.fullShield = ship.shield();
     this.thinkEvery =
@@ -136,6 +173,8 @@ public final class DuelBot implements Bot {
       gaveUp = false;
       holdX = Double.NaN;
       orbiting = -1;
+      waypoint = -1;
+      dropBomb = false;
       return PlayerInput.NONE;
     }
     long tick = view.tick();
@@ -143,10 +182,56 @@ public final class DuelBot implements Bot {
       lastThought = tick;
       plan = think(view, slot);
     }
+    int buttons = 0;
     if (mayFire(view, slot)) {
-      return new PlayerInput(plan.turn(), plan.thrust(), PlayerInput.BUTTON_FIRE, plan.aimAngle());
+      buttons |= PlayerInput.BUTTON_FIRE;
+    }
+    if (dropBomb && open(view)) {
+      buttons |= Orders.button(orders.bombMount());
+    }
+    if (layMine(view, slot)) {
+      buttons |= Orders.button(orders.mineMount());
+    }
+    if (buttons != 0) {
+      return new PlayerInput(plan.turn(), plan.thrust(), buttons, plan.aimAngle());
     }
     return plan;
+  }
+
+  /** Tells whether its target is in play and not protected after coming back (FX_R12.10). */
+  private boolean open(WorldView view) {
+    if (target < 0) {
+      return false;
+    }
+    ShipStatus other = view.status(target);
+    return !other.destroyed() && other.invulnerable() <= 0;
+  }
+
+  /**
+   * Lays a mine when it carries a weapon that lays them, has rounds left, flies, and the mine would
+   * lie no nearer than the spacing to a mine of its team (FX_R06.04.06). A mine is laid behind the
+   * ship, so it is the place behind the ship that is measured.
+   */
+  private boolean layMine(WorldView view, int slot) {
+    if (orders.mineMount() < 0) {
+      return false;
+    }
+    ShipState ship = view.ship(slot);
+    if (view.status(slot).rounds().get(orders.mineMount()) <= 0 || ship.landed()) {
+      return false;
+    }
+    double backX = ship.x() - StrictMath.cos(ship.heading()) * 2 * ship.radius();
+    double backY = ship.y() - StrictMath.sin(ship.heading()) * 2 * ship.radius();
+    int team = view.status(slot).team();
+    for (int f = 0; f < view.freeBodyCount(); f++) {
+      FreeBodyState mine = view.freeBody(f);
+      if (mine.kind() == FreeBodyState.Kind.MINE
+          && mine.team() == team
+          && StrictMath.hypot(mine.x() - backX, mine.y() - backY) < values.mineSpacing()) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
@@ -154,7 +239,7 @@ public final class DuelBot implements Bot {
    * target is in play and not protected after coming back (FX_R12.10).
    */
   private boolean mayFire(WorldView view, int slot) {
-    if (target < 0 || Double.isNaN(attackAim)) {
+    if (orders.gun() == null || target < 0 || Double.isNaN(attackAim)) {
       return false;
     }
     ShipStatus other = view.status(target);
@@ -174,18 +259,28 @@ public final class DuelBot implements Bot {
     // Drawn every time, so that what it draws does not hang on what it chose to do.
     double error =
         level.aimError() > 0 ? random.nextDouble(-level.aimError(), level.aimError()) : 0;
-    target = nearestEnemy(view, slot, ship);
+    target = nearestEnemy(view, slot, ship, null);
+    if (EnemyDef.GUARD.equals(orders.behaviour())) {
+      // An intruder in the zone it guards comes before a nearer ship outside it.
+      int intruder = nearestEnemy(view, slot, ship, orders);
+      target = intruder >= 0 ? intruder : target;
+    }
     double aim = Double.NaN;
     attackAim = Double.NaN;
+    dropBomb = false;
     if (target >= 0) {
       ShipState other = view.ship(target);
-      aim = aimAt(view, ship, other) + error;
+      aim =
+          orders.gun() == null
+              ? StrictMath.atan2(other.y() - ship.y(), other.x() - ship.x())
+              : aimAt(view, ship, other) + error;
       double dx = other.x() - ship.x();
       double dy = other.y() - ship.y();
       if (StrictMath.sqrt(dx * dx + dy * dy) < values.firingRange() * level.eagerness()
           && Walls.clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y())
           && view.status(target).invulnerable() <= 0) {
         attackAim = aim;
+        dropBomb = bombWouldHit(view, ship, me, other);
       }
     }
     if (doing != Doing.PATROL) {
@@ -207,12 +302,251 @@ public final class DuelBot implements Bot {
       doing = Doing.SERVICE;
       return service;
     }
-    if (target >= 0) {
-      doing = Doing.ATTACK;
-      return attack(view, ship, me, view.ship(target), aim);
+    PlayerInput task = task(view, slot, ship, me, aim);
+    if (task != null) {
+      return task;
     }
     doing = Doing.PATROL;
     return patrol(view, ship, me);
+  }
+
+  // ---- 4. Task or attack (FX_R12.02, FX_R12.07) ----
+
+  /**
+   * Its task, or an attack, by its behaviour; null when there is neither and it patrols. A ship
+   * that hunts attacks its target wherever it is. One on a path attacks a ship of another team
+   * within notice, and otherwise flies its path. A guard attacks an intruder in its zone, and
+   * otherwise goes back into the zone and patrols there. An escort attacks a ship of another team
+   * within notice of itself or of the ship it escorts, and otherwise keeps by that ship; with that
+   * ship gone it hunts. One that flees keeps away from a ship of another team within notice.
+   */
+  private PlayerInput task(WorldView view, int slot, ShipState ship, ShipStatus me, double aim) {
+    double near = target >= 0 ? distance(ship, view.ship(target)) : Double.MAX_VALUE;
+    return switch (orders.behaviour()) {
+      case EnemyDef.PATH ->
+          near < values.notice()
+              ? attacking(view, ship, me, aim)
+              : orders.path().isEmpty() ? null : onPath(view, ship, me);
+      case EnemyDef.GUARD -> guard(view, ship, me, aim);
+      case EnemyDef.ESCORT -> escort(view, slot, ship, me, aim, near);
+      case EnemyDef.FLEE -> near < values.notice() ? flee(view, ship, me) : null;
+      default -> target >= 0 ? attacking(view, ship, me, aim) : null;
+    };
+  }
+
+  private PlayerInput onPath(WorldView view, ShipState ship, ShipStatus me) {
+    doing = Doing.TASK;
+    return followPath(view, ship, me);
+  }
+
+  /** Attacks an intruder in its zone; otherwise goes back into the zone, or patrols in it. */
+  private PlayerInput guard(WorldView view, ShipState ship, ShipStatus me, double aim) {
+    if (orders.zone().isEmpty()) {
+      // No zone chosen yet: it patrols where it is.
+      return null;
+    }
+    if (target >= 0 && orders.inZone(view.ship(target).x(), view.ship(target).y())) {
+      return attacking(view, ship, me, aim);
+    }
+    if (!orders.inZone(ship.x(), ship.y())) {
+      doing = Doing.TASK;
+      Point middle = orders.zoneMiddle();
+      return cruise(view, ship, me, middle.x(), middle.y());
+    }
+    return null;
+  }
+
+  /**
+   * Attacks a ship near itself or the ship it escorts; otherwise keeps by that ship. With that ship
+   * gone it hunts.
+   */
+  private PlayerInput escort(
+      WorldView view, int slot, ShipState ship, ShipStatus me, double aim, double near) {
+    int escorted = escorted(view, slot, ship);
+    if (escorted < 0) {
+      return target >= 0 ? attacking(view, ship, me, aim) : null;
+    }
+    ShipState other = view.ship(escorted);
+    double nearEscorted = target >= 0 ? distance(other, view.ship(target)) : Double.MAX_VALUE;
+    if (near < values.notice() || nearEscorted < values.notice()) {
+      return attacking(view, ship, me, aim);
+    }
+    doing = Doing.TASK;
+    return keepBy(view, ship, me, other);
+  }
+
+  /** Flies straight away from the ship of another team that came near. */
+  private PlayerInput flee(WorldView view, ShipState ship, ShipStatus me) {
+    doing = Doing.TASK;
+    ShipState threat = view.ship(target);
+    double[] away = unit(ship.x() - threat.x(), ship.y() - threat.y());
+    if (away[0] == 0 && away[1] == 0) {
+      away = new double[] {0, 1};
+    }
+    return cruise(
+        view, ship, me, ship.x() + away[0] * values.notice(), ship.y() + away[1] * values.notice());
+  }
+
+  private PlayerInput attacking(WorldView view, ShipState ship, ShipStatus me, double aim) {
+    doing = Doing.ATTACK;
+    return attack(view, ship, me, view.ship(target), aim);
+  }
+
+  private static double distance(ShipState a, ShipState b) {
+    return StrictMath.hypot(a.x() - b.x(), a.y() - b.y());
+  }
+
+  /**
+   * Flies its path: to the point it heads for, and on to the next once it is within reach of it,
+   * round again on a loop and back again at each end of one that is not. It starts at the nearest
+   * point, and goes round a wall in the way.
+   */
+  private PlayerInput followPath(WorldView view, ShipState ship, ShipStatus me) {
+    List<Point> path = orders.path();
+    if (waypoint < 0) {
+      double best = Double.MAX_VALUE;
+      for (int k = 0; k < path.size(); k++) {
+        double d = StrictMath.hypot(path.get(k).x() - ship.x(), path.get(k).y() - ship.y());
+        if (d < best) {
+          best = d;
+          waypoint = k;
+        }
+      }
+    }
+    Point at = path.get(waypoint);
+    if (StrictMath.hypot(at.x() - ship.x(), at.y() - ship.y()) < values.waypoint()) {
+      if (orders.loop()) {
+        waypoint = (waypoint + 1) % path.size();
+      } else {
+        if (waypoint + pathStep < 0 || waypoint + pathStep >= path.size()) {
+          pathStep = -pathStep;
+        }
+        waypoint += pathStep;
+      }
+      at = path.get(waypoint);
+    }
+    return cruise(view, ship, me, at.x(), at.y());
+  }
+
+  /**
+   * Flies toward a place at the cruise speed, making up for gravity, without stopping there; round
+   * a wall in the way.
+   */
+  private PlayerInput cruise(
+      WorldView view, ShipState ship, ShipStatus me, double goalX, double goalY) {
+    double gx = goalX;
+    double gy = goalY;
+    if (!Walls.clearLine(view.walls(), ship.x(), ship.y(), gx, gy)) {
+      double[] via = detourPoint(view, ship.x(), ship.y(), gx, gy);
+      if (via != null) {
+        gx = via[0];
+        gy = via[1];
+      }
+    }
+    Vec2 pull = view.gravityAt(ship.x(), ship.y());
+    double[] toward = unit(gx - ship.x(), gy - ship.y());
+    double ax =
+        (toward[0] * values.cruiseSpeed() - ship.velocityX()) * values.steerGain() - pull.x();
+    double ay =
+        (toward[1] * values.cruiseSpeed() - ship.velocityY()) * values.steerGain() - pull.y();
+    return push(ship, me, ax, ay, StrictMath.atan2(ay, ax));
+  }
+
+  /** The slot of the ship it escorts that is in play, the nearest when several fly it; -1. */
+  private int escorted(WorldView view, int slot, ShipState ship) {
+    int best = -1;
+    double bestDistance = Double.MAX_VALUE;
+    for (int i = 0; i < view.shipCount(); i++) {
+      EnemyDef other = view.enemy(i);
+      if (i == slot
+          || other == null
+          || !other.id().equals(orders.escort())
+          || view.status(i).destroyed()) {
+        continue;
+      }
+      double d = distance(ship, view.ship(i));
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Keeps by the ship it escorts: at the escort distance behind it, or on its own side of it when
+   * it stands still, moving with it and closing on that place no faster than the cruise speed.
+   */
+  private PlayerInput keepBy(WorldView view, ShipState ship, ShipStatus me, ShipState other) {
+    double[] behind = unit(-other.velocityX(), -other.velocityY());
+    if (StrictMath.hypot(other.velocityX(), other.velocityY()) < 1) {
+      behind = unit(ship.x() - other.x(), ship.y() - other.y());
+    }
+    if (behind[0] == 0 && behind[1] == 0) {
+      behind = new double[] {0, 1};
+    }
+    double px = other.x() + behind[0] * values.escortDistance();
+    double py = other.y() + behind[1] * values.escortDistance();
+    double cx = (px - ship.x()) * values.placeGain();
+    double cy = (py - ship.y()) * values.placeGain();
+    double closing = StrictMath.hypot(cx, cy);
+    if (closing > values.cruiseSpeed()) {
+      cx *= values.cruiseSpeed() / closing;
+      cy *= values.cruiseSpeed() / closing;
+    }
+    Vec2 pull = view.gravityAt(ship.x(), ship.y());
+    double ax = (other.velocityX() + cx - ship.velocityX()) * values.steerGain() - pull.x();
+    double ay = (other.velocityY() + cy - ship.velocityY()) * values.steerGain() - pull.y();
+    return push(ship, me, ax, ay, StrictMath.atan2(ay, ax));
+  }
+
+  /**
+   * Tells whether a bomb let go now would meet the target: its predicted path passes within the
+   * bomb miss of the target's at the same moment, or ends, on a body, that near it. Never for a bot
+   * without bombs, or with none left.
+   */
+  private boolean bombWouldHit(WorldView view, ShipState ship, ShipStatus me, ShipState other) {
+    WeaponDef bomb = orders.bomb();
+    if (bomb == null || me.rounds().get(orders.bombMount()) < bomb.ammoCost()) {
+      return false;
+    }
+    double life = bomb.life();
+    int points =
+        StrictMath.max(2, (int) StrictMath.ceil(life / (AIM_STEPS * SimConstants.TICK_SECONDS)));
+    List<Vec2> bombPath =
+        view.predictPath(
+                ship.x(),
+                ship.y(),
+                ship.velocityX() + bomb.muzzleSpeed() * StrictMath.cos(ship.heading()),
+                ship.velocityY() + bomb.muzzleSpeed() * StrictMath.sin(ship.heading()),
+                life,
+                points)
+            .points();
+    List<Vec2> targetPath =
+        other.landed()
+            ? List.of()
+            : view.predictPath(
+                    other.x(), other.y(), other.velocityX(), other.velocityY(), life, points)
+                .points();
+    for (int k = 0; k < bombPath.size(); k++) {
+      Vec2 at = bombPath.get(k);
+      double tx = other.landed() || targetPath.isEmpty() ? other.x() : nth(targetPath, k).x();
+      double ty = other.landed() || targetPath.isEmpty() ? other.y() : nth(targetPath, k).y();
+      if (StrictMath.hypot(at.x() - tx, at.y() - ty) < values.bombMiss()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** The k-th point of a path, or its last when it ended sooner. */
+  private static Vec2 nth(List<Vec2> path, int k) {
+    return path.get(StrictMath.min(k, path.size() - 1));
+  }
+
+  /** Tells whether it attacks with bombs from above: it carries bombs, and has one left. */
+  private boolean bombing(ShipStatus me) {
+    return orders.bomb() != null && me.rounds().get(orders.bombMount()) >= orders.bomb().ammoCost();
   }
 
   // ---- 1. Keep out of a crash (FX_R12.03) ----
@@ -534,7 +868,8 @@ public final class DuelBot implements Bot {
     double dx = other.x() - ship.x();
     double dy = other.y() - ship.y();
     double distance = StrictMath.sqrt(dx * dx + dy * dy);
-    if (other.landed()) {
+    if (other.landed() || bombing(me)) {
+      // A bomber comes at its target as at a landed one: from above, where its bombs fall on it.
       Vec2 pull = view.gravityAt(other.x(), other.y());
       double g = StrictMath.sqrt(pull.x() * pull.x() + pull.y() * pull.y());
       if (g > 0) {
@@ -660,8 +995,11 @@ public final class DuelBot implements Bot {
     }
   }
 
-  /** The nearest ship of another team that is in play, or -1. */
-  private static int nearestEnemy(WorldView view, int slot, ShipState ship) {
+  /**
+   * The nearest ship of another team that is in play, or -1; given a guard's orders, the nearest
+   * inside the zone it guards.
+   */
+  private static int nearestEnemy(WorldView view, int slot, ShipState ship, Orders inZone) {
     int team = view.status(slot).team();
     int best = -1;
     double bestDistance = Double.MAX_VALUE;
@@ -671,6 +1009,9 @@ public final class DuelBot implements Bot {
         continue;
       }
       ShipState other = view.ship(i);
+      if (inZone != null && !inZone.inZone(other.x(), other.y())) {
+        continue;
+      }
       double dx = other.x() - ship.x();
       double dy = other.y() - ship.y();
       double distance = dx * dx + dy * dy;
