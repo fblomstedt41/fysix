@@ -75,8 +75,16 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  *   <li>{@code editor.png}: the level editor's window on Tvillingarna, with the gravity field shown
  *       and the moon chosen
+ *   <li>{@code game-menu.png}, {@code game-setup.png}, {@code game-split.png}, {@code
+ *       game-pause.png}, {@code game-shared.png}: the main menu, the duel's setup, a split duel,
+ *       the pause and a shared duel
+ *   <li>{@code game-marks.png}, {@code game-objects.png}: W5's and W6's objects of a level round
+ *       two ships, on probe levels of their own
+ *   <li>{@code game-enemies.png}: one computer ship of each enemy class beside the two players, in
+ *       their class outlines (no reference image yet)
+ *   <li>{@code game-race.png}: a race alone in the canal
  *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
- *       into the first wave (no reference image yet: the image review judges it)
+ *       into the first wave (no reference image yet)
  * </ul>
  */
 public final class RenderProbe extends ApplicationAdapter {
@@ -559,6 +567,22 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     renderGameScreen(objects, 1280, 720, "game-objects.png");
 
+    // W6's enemies in one picture, without a reference yet: a drone, a fighter, a bomber and a
+    // minelayer of the computer's, each in its class's outline, beside the two players.
+    GameSession enemies =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json")
+                    ? asset("probe/enemies.json")
+                    : asset(path));
+    press(enemies, "Enter");
+    select(enemies, "Starta");
+    press(enemies, "Enter");
+    for (int f = 0; f < 30; f++) {
+      enemies.frame(1.0 / 60);
+    }
+    renderGameScreen(enemies, 1280, 720, "game-enemies.png");
+
     // A race alone in the canal: gates, currents, the race display and the goal on the radar.
     GameSession race = openGame();
     press(race, "Enter");
@@ -584,7 +608,8 @@ public final class RenderProbe extends ApplicationAdapter {
     renderGameScreen(race, 1280, 720, "game-race.png");
 
     // The mode Waves on Vågbrytaren, two players together, two seconds after the first wave came
-    // in: the computer ships in their class outlines, the wave display, the radar.
+    // in: the wave display, the computer ships on the radar and pointed out at the edge. Their
+    // class outlines are game-enemies.png's.
     GameSession waves = openGame();
     press(waves, "Enter");
     select(waves, "Läge");
