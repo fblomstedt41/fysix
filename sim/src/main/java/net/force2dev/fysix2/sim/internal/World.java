@@ -207,7 +207,7 @@ public final class World implements Simulation {
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
-    this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
+    this.respawns = new Respawns(ships, level.spawns(), walls, bodies, free, tuning);
     this.mines = new Mines(ships, free, combat);
     this.pickups = new Pickups(level.pickups(), ships, tuning);
     this.duel = new Duel(ships, rules, players);

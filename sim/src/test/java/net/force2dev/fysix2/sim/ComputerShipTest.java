@@ -420,6 +420,34 @@ class ComputerShipTest {
     assertEquals(240, sim.view().tick(), "over when the time was up");
   }
 
+  @Test
+  @Krav({"FX_R09.01.04", "FX_R04.19"})
+  void whatLiesWhereAShipOfAWaveComesInIsPushedAsideIntoRoomNeverIntoAWall() {
+    // A stone of radius 20 lies 4 e from where a drone comes in, beside a wall's face at x 1000.
+    // Pushed straight away from the drone's place it would end with its middle on the face (flight
+    // lab W6, H1).
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .box("vägg", 1000, 1000, 1100, 3000)
+            .free("sten", 979, 2000, 0, 0, 20)
+            .spawn(3000, 2000, 90)
+            .modes("waves")
+            .enemy(enemy("e", 975, 2000, "g"))
+            .wave(1.0, "g")
+            .build();
+    Simulation sim = Simulations.create(match(level, TestWorlds.modern(), MatchSetup.WAVES, 1));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 3; t++) {
+      events.addAll(run(sim, 1, Map.of()));
+      double x = sim.view().freeBody(0).x();
+      assertTrue(x <= 1000 - 20 + 1e-6, "the stone touches the wall at x " + x);
+    }
+    assertTrue(events.stream().anyMatch(SimEvent.WaveBegan.class::isInstance), "the wave came");
+    double dx = sim.view().freeBody(0).x() - 975;
+    double dy = sim.view().freeBody(0).y() - 2000;
+    assertTrue(StrictMath.hypot(dx, dy) >= 4 + 20, "pushed clear of the drone");
+  }
+
   /** The minelayer's weapon as it ships, with a time to lie and an anchor of the test's own. */
   private static WeaponDef mines(double life, boolean anchored, int maxLive, double rate) {
     return new WeaponDef(

@@ -8,22 +8,40 @@ import net.force2dev.fysix2.sim.api.SimEvent;
 /**
  * Brings destroyed ships back: after the delay, at the slot's own start point, with everything full
  * and a while of protection (FX_R02.10). A start point that is taken gives way to the next free
- * one; when none is free, what stands on the slot's own is pushed aside (FX_R07.14).
+ * one; when none is free, what stands on the slot's own is pushed aside (FX_R07.14), into room and
+ * never into a wall or a body (FX_R04.19).
  */
 final class Respawns {
 
+  /**
+   * How many directions round a place are tried, evenly spread, for room to push something aside
+   * into.
+   */
+  private static final int DIRECTIONS = 32;
+
   private final Ships ships;
   private final List<SpawnDef> spawns;
+  private final Walls walls;
   private final Bodies bodies;
   private final FreeBodies free;
   private final Tuning tuning;
+  private final int[] nearby;
+  private final double[] aside = new double[2];
 
-  Respawns(Ships ships, List<SpawnDef> spawns, Bodies bodies, FreeBodies free, Tuning tuning) {
+  Respawns(
+      Ships ships,
+      List<SpawnDef> spawns,
+      Walls walls,
+      Bodies bodies,
+      FreeBodies free,
+      Tuning tuning) {
     this.ships = ships;
     this.spawns = spawns;
+    this.walls = walls;
     this.bodies = bodies;
     this.free = free;
     this.tuning = tuning;
+    this.nearby = new int[walls.edgeCount];
   }
 
   /** Counts down the delays and the protection, and brings back the ships whose delay is over. */
@@ -141,15 +159,21 @@ final class Respawns {
     return dx * dx + dy * dy < reach * reach;
   }
 
-  /** Moves the ships and loose objects on a start point straight away from it until they clear. */
+  /**
+   * Moves the ships and loose objects on a place aside until they clear it: straight away from it
+   * when there is room there, and otherwise to the nearest direction round it where there is (see
+   * {@link #aside}). One with room in no direction stays where it is, and the collisions then push
+   * it and the ship that came apart, as they do two ships that overlap, never into a wall (flight
+   * lab W6, H1).
+   */
   private void pushAside(int i, SpawnDef spawn, double radius) {
     for (int j = 0; j < ships.count; j++) {
       if (j != i && !ships.destroyed[j]) {
         double r = ships.radius(j, tuning);
-        if (overlaps(spawn, radius, ships.x[j], ships.y[j], r)) {
-          double[] to = away(spawn, ships.x[j], ships.y[j], radius + r);
-          ships.x[j] = to[0];
-          ships.y[j] = to[1];
+        if (overlaps(spawn, radius, ships.x[j], ships.y[j], r)
+            && aside(spawn, ships.x[j], ships.y[j], radius + r, r)) {
+          ships.x[j] = aside[0];
+          ships.y[j] = aside[1];
           ships.landedOn[j] = Ships.NOT_LANDED;
         }
       }
@@ -160,15 +184,24 @@ final class Respawns {
         continue;
       }
       double r = free.defs[f].radius();
-      if (overlaps(spawn, radius, free.x[f], free.y[f], r)) {
-        double[] to = away(spawn, free.x[f], free.y[f], radius + r);
-        free.x[f] = to[0];
-        free.y[f] = to[1];
+      if (overlaps(spawn, radius, free.x[f], free.y[f], r)
+          && aside(spawn, free.x[f], free.y[f], radius + r, r)) {
+        free.x[f] = aside[0];
+        free.y[f] = aside[1];
       }
     }
   }
 
-  private static double[] away(SpawnDef spawn, double x, double y, double distance) {
+  /**
+   * Finds where something of a radius at a place beside a spawn is put aside: 1 e farther from the
+   * spawn than the distance, straight away from it if that place has room, and otherwise in the
+   * nearest of {@link #DIRECTIONS} directions round the spawn that has, trying either side in turn.
+   * A place has room when it touches no wall and no body, and no wall lies between it and the
+   * spawn. The place is left in {@link #aside}.
+   *
+   * @return whether a place with room was found
+   */
+  private boolean aside(SpawnDef spawn, double x, double y, double distance, double radius) {
     double dx = x - spawn.x();
     double dy = y - spawn.y();
     double length = StrictMath.sqrt(dx * dx + dy * dy);
@@ -177,7 +210,44 @@ final class Respawns {
       dy = 0;
       length = 1;
     }
+    double ux = dx / length;
+    double uy = dy / length;
     double reach = distance + 1;
-    return new double[] {spawn.x() + dx / length * reach, spawn.y() + dy / length * reach};
+    for (int k = 0; k < DIRECTIONS; k++) {
+      // 0, +1, -1, +2, -2 … steps round, and the opposite way last.
+      int turns = k % 2 == 1 ? (k + 1) / 2 : -(k / 2);
+      double angle = 2 * StrictMath.PI * turns / DIRECTIONS;
+      double cos = StrictMath.cos(angle);
+      double sin = StrictMath.sin(angle);
+      double toX = spawn.x() + (k == 0 ? ux : ux * cos - uy * sin) * reach;
+      double toY = spawn.y() + (k == 0 ? uy : ux * sin + uy * cos) * reach;
+      if (room(spawn, toX, toY, radius)) {
+        aside[0] = toX;
+        aside[1] = toY;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Tells whether a circle at a place touches no wall and no body, and no wall lies between the
+   * place and a spawn.
+   */
+  private boolean room(SpawnDef spawn, double x, double y, double radius) {
+    if (walls.contains(x, y)
+        || walls.edgeWithin(x, y, radius, nearby)
+        || walls.edgeCrosses(spawn.x(), spawn.y(), x, y, nearby)) {
+      return false;
+    }
+    for (int b = 0; b < bodies.count; b++) {
+      double dx = x - bodies.x[b];
+      double dy = y - bodies.y[b];
+      double reach = bodies.defs[b].radius() + radius;
+      if (dx * dx + dy * dy < reach * reach) {
+        return false;
+      }
+    }
+    return true;
   }
 }

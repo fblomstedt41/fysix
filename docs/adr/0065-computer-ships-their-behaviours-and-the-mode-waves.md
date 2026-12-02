@@ -204,3 +204,14 @@ The plan's automatic proofs for W6, for the enemies. It runs in `check`, about 4
   - The editor's sweep over extreme numbers (`ExtremeNumbersTest`) never played a level: its base level put every object on one spot, so the check refused each case. Now each object has a place of its own, the planet is a star, a computer ship comes in with a wave, and the match has the enemies' ship classes. Duels, races and the Waves are played, and the test asserts that more than a quarter of its cases were played.
   - The format's walk over numbers (`NumbersTest`) also reads a test level with every W6 object, a computer ship on a path and a wave.
   - Planted faults are caught: a play that always fails, and a walk that skips turrets.
+
+## Addendum, 2026-12-03: what the W6 gate's physics review found
+
+The review is `docs/waves/W6/flyglabb.md`, of `9a6a186`.
+
+- **H1, what a ship coming in pushes aside goes into room.**
+  - **Before:** a ship of a wave, a computer ship at the start, and a ship that comes back to a taken start point or place all push aside what stands where they come in (`Respawns`). The push went straight away from the place, whatever lay there. A player or another ship of the wave could so end with its middle in a wall, and stay there. Under Modern a wave with such a ship was never beaten.
+  - **Now:** each ship and loose object in the way goes 1 e clear of the incoming ship, as before. It goes straight away from the place if it has room there, and otherwise in the nearest of 32 directions round the place that has room: touching no wall and no body, with no wall between it and the place.
+  - **With room in no direction** it stays where it is. The collisions then push the two apart as they push any two ships that overlap: along walls, never into them.
+  - **Nothing else moves differently:** when the straight way has room, the push is the same to the bit, so no reference sum changed.
+  - **Tests:** `RespawnTest.aShipPushedOffAStartPointBesideAWallGoesWhereThereIsRoomNotIntoTheWall` and `ComputerShipTest.whatLiesWhereAShipOfAWaveComesInIsPushedAsideIntoRoomNeverIntoAWall`. Both fail with the old push. A planted fault that takes every place as having room is caught by both; one that forgets that a place may touch a wall is caught by the second. A planted fault that forgets a wall between the place and the new spot is caught by none: such a wall must fit in the 1 e between the two circles.
