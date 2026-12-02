@@ -162,10 +162,11 @@ final class Combat {
   private static final double MINE_GAP = 1;
 
   /**
-   * Lays a mine of a mount's weapon if the ship can (FX_R06.04.06): just behind the ship, still
-   * where it is laid when the mine is anchored and otherwise leaving backward at the muzzle speed.
-   * It is laid only where it fits, touching no wall, body or loose object, while the ship has fewer
-   * of the weapon's mines lying than it allows, and while level A has room; a mine that is not laid
+   * Lays a mine of a mount's weapon if the ship can (FX_R06.04.06): just behind the ship. An
+   * anchored mine stays where it is laid, behind the ship's motion, or behind its nose when it is
+   * still; any other leaves backward along the nose at the muzzle speed, from behind the nose. It
+   * is laid only where it fits, touching no wall, body or loose object, while the ship has fewer of
+   * the weapon's mines lying than it allows, and while level A has room; a mine that is not laid
    * takes nothing. Laying ends the protection of a ship that came back, as firing does.
    */
   private boolean layMine(int i, int mount, WeaponDef weapon, long now, List<SimEvent> out) {
@@ -180,12 +181,18 @@ final class Combat {
     double sin = StrictMath.sin(ships.heading[i]);
     double radius = tuning.mineRadius;
     double back = ships.radius(i, tuning) + radius + MINE_GAP;
-    double x = ships.x[i] - cos * back;
-    double y = ships.y[i] - sin * back;
+    boolean anchored = weapon.mine().anchored();
+    double speed = StrictMath.sqrt(ships.vx[i] * ships.vx[i] + ships.vy[i] * ships.vy[i]);
+    // An anchored mine stays where it is laid: behind the ship's motion, the ship moves away from
+    // it, whichever way its nose points (flight lab W6, B1). One that leaves backward along the
+    // nose at the muzzle speed moves away from the ship from behind the nose.
+    double behindX = anchored && speed > 0 ? ships.vx[i] / speed : cos;
+    double behindY = anchored && speed > 0 ? ships.vy[i] / speed : sin;
+    double x = ships.x[i] - behindX * back;
+    double y = ships.y[i] - behindY * back;
     if (!clear(x, y, radius)) {
       return false;
     }
-    boolean anchored = weapon.mine().anchored();
     double vx = anchored ? 0 : ships.vx[i] - cos * weapon.muzzleSpeed();
     double vy = anchored ? 0 : ships.vy[i] - sin * weapon.muzzleSpeed();
     free.layMine(x, y, vx, vy, i, ships.team[i], weapon, tuning);

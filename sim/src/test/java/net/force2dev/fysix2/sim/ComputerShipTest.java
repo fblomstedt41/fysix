@@ -564,6 +564,75 @@ class ComputerShipTest {
   private static final PlayerInput LAY =
       new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN);
 
+  /** The minelayer at a place facing right, and a ship of another team at another. */
+  private static Simulation layerAndFoe(
+      WeaponDef weapon, double layerX, double foeX, double foeY, Point gravity) {
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .spawn(layerX, 2000, 0)
+            .spawn(foeX, foeY, 0)
+            .uniformGravity(gravity.x(), gravity.y())
+            .build();
+    return Simulations.create(
+        new MatchSetup(
+            level,
+            TestWorlds.tuning(),
+            TestWorlds.modern(),
+            List.of(TestWorlds.cannon(), weapon),
+            List.of(new Pilot(minelayer(), 0, 1), new Pilot(TestWorlds.fighter(), 1, 1)),
+            0L));
+  }
+
+  @Test
+  @Krav("FX_R06.04.06")
+  void aShipMovingBackwardLaysItsAnchoredMineBehindItsMotionAndDoesNotRunIntoIt() {
+    // A pull to the left carries the minelayer backward, its nose to the right. Laid behind its
+    // nose, the mine would lie in its way: it ran into it (flight lab W6, B1).
+    Simulation sim = layerAndFoe(mines(45, true, 6, 1), 2000, 3000, 3500, new Point(-100, 0));
+    run(sim, 180, Map.of());
+    double x = sim.view().ship(0).x();
+    double vx = sim.view().ship(0).velocityX();
+    assertTrue(vx < -140, "falling backward: " + vx);
+    run(sim, 1, Map.of(0, LAY));
+    assertEquals(1, sim.view().freeBodyCount(), "laid");
+    var mine = sim.view().freeBody(0);
+    assertTrue(mine.x() > sim.view().ship(0).x(), "behind its motion: " + mine.x() + " at " + x);
+    assertEquals(2000, mine.y(), 1e-6);
+    List<SimEvent> after = run(sim, 240, Map.of());
+    assertTrue(
+        after.stream().noneMatch(SimEvent.ObjectDestroyed.class::isInstance), after.toString());
+    assertTrue(
+        after.stream().noneMatch(e -> e instanceof SimEvent.Damaged d && d.slot() == 0),
+        after.toString());
+    assertEquals(1, sim.view().freeBodyCount(), "the mine still lies");
+  }
+
+  @Test
+  @Krav("FX_R06.04.06")
+  void aMineNotYetArmedTakesNoHarmFromWhatRunsIntoItAndGoesOffOnceArmed() {
+    // The minelayer at rest lays its mine 14 e behind it; a ship of another team flies into the
+    // mine at about 130 e/s before it is armed. It bounces off; the mine lies on, and goes off for
+    // the ship's nearness once armed.
+    Simulation sim = layerAndFoe(mines(45, true, 6, 1), 1000, 930, 2000, new Point(0, 0));
+    run(sim, 1, Map.of(0, LAY));
+    assertEquals(986, sim.view().freeBody(0).x(), 1e-9);
+    List<SimEvent> unarmed = run(sim, 118, Map.of(1, TestWorlds.thrust()));
+    assertTrue(
+        unarmed.stream()
+            .anyMatch(
+                e ->
+                    e instanceof SimEvent.Collided c
+                        && c.moverIndex() == 1
+                        && c.surface() == SimEvent.Surface.OBJECT
+                        && c.impactSpeed() > 100),
+        "ran into it: " + unarmed);
+    assertTrue(
+        unarmed.stream().noneMatch(SimEvent.ObjectDestroyed.class::isInstance),
+        "not set off before it is armed: " + unarmed);
+    List<SimEvent> armed = run(sim, 4, Map.of());
+    assertTrue(armed.stream().anyMatch(SimEvent.ObjectDestroyed.class::isInstance), "armed");
+  }
+
   @Test
   @Krav("FX_R06.04.06")
   void aShipLaysAMineBehindItThatArmsAndGoesOffForAnotherTeamOnly() {
