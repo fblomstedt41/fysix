@@ -956,16 +956,26 @@ public final class GameFlow {
         continue;
       }
       String path = OWN_LEVELS + "/" + name;
-      byte[] content = environment.home().read(path);
       try {
+        byte[] content = environment.home().read(path);
         data.addOwnLevel(path, content == null ? new byte[0] : content);
       } catch (FormatException e) {
-        brokenOwnLevels.add(e.getMessage());
-        environment
-            .logger()
-            .log(System.Logger.Level.WARNING, "en egen bana gick inte att läsa: " + path, e);
+        failed(path, e.getMessage(), e, environment);
+      } catch (RuntimeException e) {
+        // Whatever goes wrong with one of the player's files, the game goes on without it
+        // (FX_R19.05); the file is named, and the log keeps the cause.
+        failed(path, path + ": " + e.getMessage(), e, environment);
       }
     }
+  }
+
+  /** Names a broken own level in the menu and logs why it is left out. */
+  private void failed(
+      String path, String message, RuntimeException cause, GameSession.Environment environment) {
+    brokenOwnLevels.add(message);
+    environment
+        .logger()
+        .log(System.Logger.Level.WARNING, "en egen bana gick inte att läsa: " + path, cause);
   }
 
   /** How many of a mode's levels ship with the game; the player's own follow them. */

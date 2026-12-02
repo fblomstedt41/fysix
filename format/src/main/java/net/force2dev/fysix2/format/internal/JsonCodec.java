@@ -54,6 +54,7 @@ public final class JsonCodec {
       if (tree == null || !tree.isObject()) {
         throw new FormatException(source, "the file must contain a JSON object");
       }
+      finite(tree, "", source);
       JsonNode versionNode = tree.get("formatVersion");
       if (versionNode == null || !versionNode.isInt()) {
         throw new FormatException(source, "formatVersion: missing or not a whole number");
@@ -105,6 +106,29 @@ public final class JsonCodec {
       throw new FormatException(source, "not valid JSON: " + shortMessage(e));
     } catch (IOException e) {
       throw new UncheckedIOException(e);
+    }
+  }
+
+  /**
+   * Refuses a number that no double holds, such as {@code 1e999}, which the library would read as
+   * an infinity: the game can do nothing with it, and it is named before anything is built from it.
+   */
+  private static void finite(JsonNode node, String path, String source) {
+    if (node.isNumber()) {
+      if (!Double.isFinite(node.doubleValue())) {
+        throw new FormatException(source, path + ": the number is too large to be used");
+      }
+    } else if (node.isObject()) {
+      for (var field : node.properties()) {
+        finite(
+            field.getValue(),
+            path.isEmpty() ? field.getKey() : path + "." + field.getKey(),
+            source);
+      }
+    } else if (node.isArray()) {
+      for (int i = 0; i < node.size(); i++) {
+        finite(node.get(i), path + "[" + i + "]", source);
+      }
     }
   }
 

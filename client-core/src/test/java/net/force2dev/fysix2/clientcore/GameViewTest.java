@@ -1863,7 +1863,7 @@ class GameViewTest {
                     "allas", 1_200, 1_100, 100, -1, List.of("equipment"))),
             List.of(
                 new net.force2dev.fysix2.format.api.ZoneDef(
-                    "het", f.square(900, 1_100, 100), f.p(0, 0), 0, f.p(50, 0), 5, false),
+                    "het", f.square(900, 1_100, 100), f.p(0, 0), 1, f.p(50, 0), 5, false),
                 new net.force2dev.fysix2.format.api.ZoneDef(
                     "lugn", f.square(1_300, 1_100, 100), f.p(0, 0), 0, f.p(0, 0), 0, true)),
             List.of());

@@ -15,8 +15,17 @@ public final class MemoryHome implements HomeFiles {
   /** The name of every file written, in order. */
   public final List<String> written = new ArrayList<>();
 
+  /**
+   * The names of files whose reading throws, as a store of another program's might: the game must
+   * go on without them.
+   */
+  public final List<String> unreadable = new ArrayList<>();
+
   @Override
   public byte[] read(String name) {
+    if (unreadable.contains(name)) {
+      throw new java.io.UncheckedIOException(new java.io.IOException("the disk failed: " + name));
+    }
     return files.get(name);
   }
 

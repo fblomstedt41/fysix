@@ -361,7 +361,7 @@ class CameraAndSceneTest {
             100_000,
             List.of(
                 new WallDef(
-                    "far",
+                    "far-vagg",
                     List.of(
                         new Point(99_000.01, 40_000),
                         new Point(99_500, 40_000),

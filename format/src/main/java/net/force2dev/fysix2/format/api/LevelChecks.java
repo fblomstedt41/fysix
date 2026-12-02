@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.format.api;
 
+import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +10,12 @@ import java.util.List;
  * decided by the simulation, which knows the rules.
  */
 public final class LevelChecks {
+
+  /**
+   * The widest and highest a field may be, in e: twice the largest shipped level. The simulation
+   * keeps a grid over the field, and a larger one would not fit in memory.
+   */
+  private static final double MAX_SIZE = 200_000;
 
   /** No body pulls farther than this; a larger number in a file is a mistake. */
   private static final double MAX_RANGE = 100_000;
@@ -45,6 +52,11 @@ public final class LevelChecks {
     if (!(level.width() > 0) || !(level.height() > 0)) {
       throw new FormatException(source, "width, height: the playing field must have a size");
     }
+    require(
+        level.width() <= MAX_SIZE && level.height() <= MAX_SIZE,
+        source,
+        "width, height: at most " + (long) MAX_SIZE + " e each");
+    finite(level, "", source);
     Point pull = level.uniformGravity();
     require(
         Double.isFinite(pull.x())
@@ -242,6 +254,33 @@ public final class LevelChecks {
   private static void require(boolean ok, String source, String problem) {
     if (!ok) {
       throw new FormatException(source, problem);
+    }
+  }
+
+  /**
+   * Every number of the level must be a number. A file cannot hold anything else (its reader
+   * refuses it), but a level made in memory, by the editor or a test, can.
+   */
+  private static void finite(Object value, String where, String source) {
+    if (value instanceof Double number) {
+      require(Double.isFinite(number), source, where + ": must be a number, not " + number);
+    } else if (value instanceof Record record) {
+      for (RecordComponent component : record.getClass().getRecordComponents()) {
+        Object inner;
+        try {
+          inner = component.getAccessor().invoke(record);
+        } catch (ReflectiveOperationException e) {
+          throw new IllegalStateException("a field of the level cannot be read", e);
+        }
+        finite(
+            inner,
+            where.isEmpty() ? component.getName() : where + "." + component.getName(),
+            source);
+      }
+    } else if (value instanceof List<?> list) {
+      for (int i = 0; i < list.size(); i++) {
+        finite(list.get(i), where + "[" + i + "]", source);
+      }
     }
   }
 

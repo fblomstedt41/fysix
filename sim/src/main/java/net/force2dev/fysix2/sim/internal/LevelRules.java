@@ -3,7 +3,9 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -88,6 +90,13 @@ public final class LevelRules {
       // Nothing more can be judged with values the simulation has no meaning for.
       return problems;
     }
+    try {
+      LevelChecks.structure(level, "the level");
+    } catch (FormatException e) {
+      // A malformed level cannot be built: its field may not fit in memory, or a body's reach be
+      // negative. The format's own words say what is wrong.
+      return failed(e, problems);
+    }
     Tuning tuning = new Tuning(tuningSet);
     Walls walls = new Walls(level.walls(), level.width(), level.height());
     Bodies bodies = new Bodies(level.bodies());
@@ -162,6 +171,12 @@ public final class LevelRules {
           "freeBodies[" + free.id() + "]",
           problems);
     }
+    return problems;
+  }
+
+  /** Hands the format's refusal on to the caller as the one problem that can be judged. */
+  private static List<String> failed(FormatException e, List<String> problems) {
+    problems.add(e.getMessage());
     return problems;
   }
 

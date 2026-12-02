@@ -484,7 +484,7 @@ class CannonTest {
   void aShotLeavesAShipThatIsAtTheHardCap() {
     // Under Klassisk the engine is not held back: after ten seconds the ship is at 1500 e/s.
     LevelDef open =
-        TestWorlds.level(1_000_000, 100_000)
+        TestWorlds.level(200_000, 100_000)
             .spawn(10_000, 50_000, 0)
             .spawn(10_000, 90_000, 0)
             .build();

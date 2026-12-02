@@ -920,6 +920,60 @@ class GameSessionTest {
   }
 
   @Test
+  @Krav({"FX_R18.14", "FX_R19.05"})
+  void anOwnLevelTooLargeForTheGameIsNamedAndTheGameOpensWithoutIt() throws IOException {
+    MemoryHome home = new MemoryHome();
+    String whole = new String(ownLevel("Stor"), java.nio.charset.StandardCharsets.UTF_8);
+    // No double holds the first; the second is a number, but a field no world can hold.
+    for (String width : List.of("1e999", "1e9")) {
+      home.files.put(
+          "banor/bred-" + width + ".json",
+          whole
+              .replaceFirst("\"width\"\\s*:\\s*[0-9.]+", "\"width\": " + width)
+              .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    Game game = new Game(java.util.Map.of(), null, log, home);
+    assertEquals("Fysix 2", game.menu().title(), "the game opens");
+    List<String> lines = game.menu().lines();
+    assertEquals(2, lines.size(), lines.toString());
+    assertTrue(lines.get(0).contains("banor/bred-1e9.json"), lines.toString());
+    assertTrue(lines.get(0).contains("width"), "the field is named: " + lines);
+    assertTrue(lines.get(1).contains("banor/bred-1e999.json"), lines.toString());
+    assertTrue(lines.get(1).contains("width"), "the field is named: " + lines);
+    game.press("Enter");
+    game.select("Bana");
+    for (int i = 0; i < 5; i++) {
+      game.press("Right");
+    }
+    assertEquals("Tvillingarna", game.value("Bana"), "neither is offered");
+  }
+
+  @Test
+  @Krav({"FX_R18.14", "FX_R19.05"})
+  void anOwnLevelWhoseReadingFailsIsNamedAndTheGameOpensWithoutIt() throws IOException {
+    MemoryHome home = new MemoryHome();
+    home.files.put("banor/a-disk.json", ownLevel("Disk"));
+    home.unreadable.add("banor/a-disk.json");
+    home.files.put("banor/b-hel.json", ownLevel("Hel"));
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    Game game = new Game(java.util.Map.of(), null, log, home);
+    assertEquals("Fysix 2", game.menu().title(), "the game opens");
+    List<String> lines = game.menu().lines();
+    assertEquals(1, lines.size(), lines.toString());
+    assertTrue(
+        lines.get(0).startsWith("En egen bana gick inte att läsa: banor/a-disk.json"),
+        lines.toString());
+    assertEquals(1, log.count("WARNING en egen bana gick inte att läsa"), log.lines.toString());
+    game.press("Enter");
+    game.select("Bana");
+    for (int i = 0; i < 5; i++) {
+      game.press("Right");
+    }
+    assertEquals("Hel (egen)", game.value("Bana"), "the whole one is offered");
+  }
+
+  @Test
   @Krav("FX_R19.09")
   void settingsSavedInOneRunAreInForceInTheNext() {
     MemoryHome home = new MemoryHome();

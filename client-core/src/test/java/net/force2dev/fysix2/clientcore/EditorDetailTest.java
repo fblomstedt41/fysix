@@ -77,6 +77,29 @@ class EditorDetailTest {
   }
 
   @Test
+  @Krav("FX_R11.12")
+  void aWidthTooLargeForTheGameIsListedAsAProblemAndTheEditorGoesOn() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    EditorHand hand = new EditorHand(editor);
+    for (String width : List.of("1e20", "1e9", "200001")) {
+      editor.enter("width", width);
+      assertEquals(Double.parseDouble(width), editor.level().width(), width);
+      List<String> problems = editor.problems().stream().map(EditorSession.ListRow::text).toList();
+      assertTrue(
+          problems.stream().anyMatch(p -> p.contains("at most 200000 e")), width + ": " + problems);
+      // What the window asks for every frame answers, and the pointer still works.
+      assertNotNull(editor.canvas(800, 600), width);
+      assertNotNull(editor.overview(200, 130), width);
+      editor.pointerMoved(hand.x(1000), hand.y(1000));
+      assertNotNull(editor.reading(), width);
+    }
+    editor.enter("width", "6000");
+    assertTrue(
+        editor.problems().stream().noneMatch(p -> p.text().contains("at most")),
+        "a field of a size the game can hold is no problem");
+  }
+
+  @Test
   @Krav("FX_R11.02")
   void ctrlSSavesOnesOwnLevelAndAFileThatCannotBeWrittenLeavesItUnsaved() {
     GameSessionTest.Game game = EditorSessionTest.inEditor();

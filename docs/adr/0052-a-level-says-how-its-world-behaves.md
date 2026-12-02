@@ -37,3 +37,29 @@ FX_R07.01 asks that a level states its size, its edge, global gravity, global dr
 - **The camera's limits come from the level:** in a duel the camera comes no closer than the level's `minView` and goes by itself no farther than its `maxView`; the full-zoom key shows `maxView`. The flight lab keeps the tuning values, so that they can still be tuned there. That a body which does not fit is shown by the radar (the rest of FX_R08.07) is not done.
 - **Beyond a soft edge** the player's display says "Utanför banan – vänd tillbaka" until the ship is back in the field.
 - **Only levels whose modes include the duel are offered for a duel** (FX_R09.02). The game's list of shipped levels is `GameData.LEVELS`; the duel's are those of them that name it.
+
+## Addendum, 2026-12-02: numbers the game cannot hold (W5 gate, architecture D1)
+
+The gate's architecture review found that format 5 accepted sizes and numbers the simulation cannot hold. An own level with `"width": 1e999` stopped the game from starting. A width of `1e20` typed in the editor crashed the program. A width of `1e9` ran the memory out. Refusing such values after format 5 is frozen would need format 6, so they are refused now:
+
+- **Every file the game reads** (`JsonCodec`) refuses a number that no double can hold, such as `1e999`. A reader would otherwise take it as an infinity. The refusal names the field by its path, for example `walls[3].points[0].x`. It applies to every kind of file, not only levels.
+- **A level's field** is at most **200,000 e wide and high**, which is twice the largest shipped level (Solvinden is 100,000 × 20,000 e). The simulation keeps a grid over the field, and a larger field would not fit in memory. The value is the builder's choice, and a question for the customer.
+- **Every number of a level must be a number** (`LevelChecks.structure`). A file cannot hold anything else, but a level made in memory can.
+- **`Simulations.check`** runs the format's check first. A malformed level is then listed as the format's one problem, instead of throwing from deep in the simulation (`IndexOutOfBoundsException`, `NegativeArraySizeException` or running out of memory). Its promise, "a list of problems", now holds for any level.
+- **An own level whose reading throws anything** is a broken file: it is named in the main menu and logged, and the game goes on without it (`GameFlow.loadOwnLevels`, FX_R19.05).
+
+**Shown by tests:**
+
+- **`NumbersTest` (format):**
+  - every number field of every shipped file, replaced in turn by `1e999`, is refused, and the field is named;
+  - a field above 200,000 e is refused, while 200,000 e is read;
+  - a NaN corner made in memory is refused and named.
+- **`ExtremeNumbersTest` (editor-core):** sets every numeric field of the level and of each kind of object to `±1e20`, `1e9`, `0` and `−1` (whole-number fields to their extremes) in the editor: every field with every value, in a shuffled order whose seed a failure prints. Each value is either refused by the edit, or the editor's check, its physics aids and the simulation's checks answer within 3 s and throw nothing they do not promise.
+- **In `client-core`:**
+  - own levels with a width of `1e999` and of `1e9` are named in the menu and not offered;
+  - an own level whose reading throws is named, and the game opens;
+  - a width of `1e20`, `1e9` or 200,001 typed in the editor is listed as a problem, and the canvas, the map and the readings still answer.
+
+**What was not done.** The reviewer also proposed letting the editor's check and aids catch any exception and show it in the status line. That was not done: after the fix nothing known reaches such a catch, and the sweep above guards the cause. A catch with nothing to catch would hide the next fault rather than show it.
+
+**One test changed its world.** `CannonTest.aShotLeavesAShipThatIsAtTheHardCap` flew in a field of 1,000,000 × 100,000 e, so it now flies in one of 200,000 × 100,000 e. The ship covers about 11,000 e there. Two test levels in `client-core` the format would refuse (a zone with a current and no drag, a wall and a body with the same id) are made well formed.
