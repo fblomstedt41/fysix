@@ -356,15 +356,15 @@
       "x": 8000,
       "y": 5300,
       "directionDegrees": 270,
-      "width": 1100
+      "width": 1200
     },
     {
       "id": "östra-utfarten",
       "number": 4,
-      "x": 7900,
+      "x": 7350,
       "y": 4000,
       "directionDegrees": 180,
-      "width": 1400
+      "width": 1600
     },
     {
       "id": "mellanrännan",
@@ -372,15 +372,15 @@
       "x": 4500,
       "y": 4000,
       "directionDegrees": 180,
-      "width": 1400
+      "width": 1600
     },
     {
       "id": "västra-kröken",
       "number": 6,
       "x": 1000,
-      "y": 3500,
+      "y": 3000,
       "directionDegrees": 270,
-      "width": 1100
+      "width": 1200
     },
     {
       "id": "västra-utfarten",

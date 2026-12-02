@@ -356,8 +356,9 @@ class RaceTest {
   @Test
   @Krav({"FX_R09.05", "FX_R03.09"})
   void aRacerLandedWithAnEmptyTankComesBackAtItsLastGateWithThePenaltyAndAFullTank() {
-    // A fighter with a tank of 1, so a scarce 0.3: half a second at 0.6 gas against a pull of 100
-    // lifts it 3 e, through gate 1 just above its start, and it settles back on the floor dry.
+    // A fighter with a tank of 1, so a scarce 0.3: 0.3 s of full gas against a pull of 50 lifts it
+    // some 27 e, through gate 1 above its start, and it settles back on the floor dry. The gate
+    // is 20 e above the floor: room for a racer pushed aside there.
     ShipDef f = TestWorlds.fighter();
     ShipDef small =
         new ShipDef(
@@ -381,10 +382,10 @@ class RaceTest {
             f.magazines());
     LevelDef level =
         TestWorlds.level(20_000, 20_000)
-            .uniformGravity(0, -100)
+            .uniformGravity(0, -50)
             .box("golv", 0, 0, 20_000, 1000)
             .spawn(10_000, 1010, 90)
-            .gate("ett", 1, 10_000, 1012, 90, 200)
+            .gate("ett", 1, 10_000, 1020, 90, 200)
             .gate("högt", 2, 10_000, 15_000, 90, 200)
             .fuel(LevelDef.FUEL_SCARCE)
             .modes("race")
@@ -400,7 +401,7 @@ class RaceTest {
                 0L,
                 MatchSetup.RACE));
     List<SimEvent> out = new ArrayList<>();
-    PlayerInput gentle = new PlayerInput(0f, 0.6f, 0, Float.NaN);
+    PlayerInput gentle = new PlayerInput(0f, 1f, 0, Float.NaN);
     for (int t = 0; t < 120 * 5 && sim.view().status(0).fuel() > 0; t++) {
       out.addAll(TestWorlds.runAll(sim, 1, List.of(gentle)));
     }
@@ -431,7 +432,7 @@ class RaceTest {
             + out.stream().map(e -> e.getClass().getSimpleName() + "@" + e.tick()).toList());
     assertEquals(delay, (back.tick() - landed + 2) / 120.0, 2.0 / 120, "after the respawn delay");
     assertEquals(-1, back.spawn(), "at its last gate");
-    assertEquals(1012, back.y(), 1, "gate 1");
+    assertEquals(1020, back.y(), 1, "gate 1");
     assertEquals(0.3, sim.view().status(0).fuel(), 1e-9, "the tank it started with");
     assertFalse(sim.view().status(0).destroyed(), "brought back, not destroyed");
   }

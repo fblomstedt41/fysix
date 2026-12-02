@@ -152,35 +152,16 @@ public final class LevelRules {
       SpawnDef spawn = level.spawns().get(i);
       String where = "spawns[" + i + "]";
       placement(level, walls, bodies, spawn.x(), spawn.y(), radius, true, where, problems);
-      pullAt.at(spawn.x(), spawn.y(), gravity);
-      double pull =
-          StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1])
-              * tuning.gravityShipFactor;
-      if (pull > engine) {
-        problems.add(
-            where
-                + ": gravity here is "
-                + StrictMath.round(pull)
-                + " e/s² with the tuning value gravity.shipFactor at "
-                + tuning.gravityShipFactor
-                + ", stronger than the ship's engine ("
-                + StrictMath.round(engine)
-                + " e/s²)");
-      }
+      liftOff(pullAt, spawn.x(), spawn.y(), engine, tuning, gravity, where, problems);
     }
     if (level.modes().contains(MatchSetup.RACE)) {
       // A racer that runs dry or is lost comes back at its last gate's centre (FX_R09.05).
       for (GateDef gate : level.gates()) {
-        placement(
-            level,
-            walls,
-            bodies,
-            gate.x(),
-            gate.y(),
-            radius,
-            false,
-            "gates[" + gate.id() + "] (where a racer comes back)",
-            problems);
+        String where = "gates[" + gate.id() + "] (where a racer comes back)";
+        // A racer already there is pushed two radii aside, and must have room there too; and the
+        // one who comes back must be able to leave (flight lab W5, round 2, D2 and D3).
+        placement(level, walls, bodies, gate.x(), gate.y(), 3 * radius + 1, false, where, problems);
+        liftOff(pullAt, gate.x(), gate.y(), engine, tuning, gravity, where, problems);
       }
     }
     if (LevelDef.EDGE_WRAP.equals(level.edge())) {
@@ -315,6 +296,33 @@ public final class LevelRules {
       mass += pilot.rounds().get(w) * Ships.shotMass(weapons, ship.weapons().get(w));
     }
     return mass;
+  }
+
+  /** A place where gravity is stronger than the weakest engine is a problem (FX_R07.09). */
+  private static void liftOff(
+      Gravity pullAt,
+      double x,
+      double y,
+      double engine,
+      Tuning tuning,
+      double[] gravity,
+      String where,
+      List<String> problems) {
+    pullAt.at(x, y, gravity);
+    double pull =
+        StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1])
+            * tuning.gravityShipFactor;
+    if (pull > engine) {
+      problems.add(
+          where
+              + ": gravity here is "
+              + StrictMath.round(pull)
+              + " e/s² with the tuning value gravity.shipFactor at "
+              + tuning.gravityShipFactor
+              + ", stronger than the ship's engine ("
+              + StrictMath.round(engine)
+              + " e/s²)");
+    }
   }
 
   /** Hands the format's refusal on to the caller as the one problem that can be judged. */

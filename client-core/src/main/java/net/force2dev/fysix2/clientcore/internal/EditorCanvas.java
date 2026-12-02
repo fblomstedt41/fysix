@@ -231,15 +231,18 @@ final class EditorCanvas {
             velocity.y(),
             EditorModel.PROBE_SECONDS,
             EditorModel.PROBE_POINTS);
-    float[] xy = new float[(path.points().size() + 1) * 2];
-    xy[0] = x;
-    xy[1] = y;
+    double[] xs = new double[path.points().size() + 1];
+    double[] ys = new double[path.points().size() + 1];
+    xs[0] = m.probeFrom.x();
+    ys[0] = m.probeFrom.y();
     for (int i = 0; i < path.points().size(); i++) {
       Vec2 p = path.points().get(i);
-      xy[i * 2 + 2] = camera.screenX(p.x(), m.width);
-      xy[i * 2 + 3] = camera.screenY(p.y(), m.height);
+      xs[i + 1] = p.x();
+      ys[i + 1] = p.y();
     }
-    out.add(new DrawList.Polyline(xy, false, Palette.FLAME, 0.8f));
+    LevelDef level = m.document.level();
+    SceneBuilder.addLine(
+        xs, ys, level.width(), level.height(), camera, m.width, m.height, Palette.FLAME, 0.8f, out);
   }
 
   /** The chosen objects: a box round each, and the corners of one chosen wall or zone. */

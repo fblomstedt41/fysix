@@ -98,3 +98,10 @@ The second architecture review found two gaps the first fix left:
 - the editor's sweep tries `±1e155` too, and plays half a second of every level the checks accept, every ship at full gas and firing; no ship may end at NaN;
 - the reviewer's slow case is checked within 2 s and still finds a floor along the seam;
 - two walls that overlap the seam in part are each found.
+
+## Addendum, 2026-12-02 (last): the edge holds back a wrap into a wall (W5 gate, flight lab round 2, D1 and D4)
+
+The flight lab's second round fooled the seam check with a ceiling 6.5–12 e below a wrapping edge. Looking one radius in from the edge, the check saw that place closed on both sides. A ship or stone in the thin band above the ceiling still crossed the edge and came in deep inside the floor, where it stayed.
+
+- **The simulation now refuses such a wrap itself.** An object, ship or loose object, that would come in inside or touching a wall is held at the edge on its own side, and its velocity across the edge is turned back. So FX_R04.19 holds in the step, not only by the level's check. The check still names the places it can see, so that the builder fixes the level. The test lets a stone rise across the edge above such a ceiling; it stays on its side and turns back. Shots are not held: a shot that wraps into a wall ends there, as at any wall.
+- **A predicted path that wraps is drawn in pieces** (D4). A step longer than half the field is the wrap, not a flight across it, and is not drawn. This holds in the game, the flight lab and the editor's probe.

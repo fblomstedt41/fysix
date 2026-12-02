@@ -155,4 +155,38 @@ class ShippedLevelsTest {
     }
     assertTrue(checked >= 3, "gates in currents: " + checked);
   }
+
+  @Test
+  @Krav("FX_R09.11")
+  void inTheCanalEveryGateReachesFromWallToWall() throws IOException {
+    // A gate that stops short of a bank, or lies where a lane passes under it, can be flown past
+    // on a line a player naturally takes (docs/waves/W5/banor-runda-3.md, B8).
+    LevelDef canal =
+        levels().stream().filter(l -> l.name().equals("Kanalen")).findFirst().orElseThrow();
+    for (var gate : canal.gates()) {
+      double[] e = ends(gate);
+      for (int end = 0; end < 2; end++) {
+        double x = e[end * 2];
+        double y = e[end * 2 + 1];
+        double nearest = Double.MAX_VALUE;
+        for (var wall : canal.walls()) {
+          var points = wall.points();
+          for (int i = 0; i < points.size(); i++) {
+            var a = points.get(i);
+            var b = points.get((i + 1) % points.size());
+            nearest = Math.min(nearest, segment(x, y, a.x(), a.y(), b.x(), b.y()));
+          }
+        }
+        assertTrue(nearest <= 1, gate.id() + " ends " + nearest + " e from the nearest wall");
+      }
+    }
+  }
+
+  /** The distance from a point to a segment. */
+  private static double segment(double px, double py, double ax, double ay, double bx, double by) {
+    double dx = bx - ax;
+    double dy = by - ay;
+    double t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(ax + t * dx - px, ay + t * dy - py);
+  }
 }

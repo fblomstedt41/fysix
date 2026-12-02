@@ -215,6 +215,20 @@ class LevelRulesTest {
   }
 
   @Test
+  @Krav({"FX_R09.05", "FX_R07.09"})
+  void aRaceGateNeedsRoomForAPushedRacerAndAnEngineThatCanLeave() {
+    // 15 e from the block's side: room for one racer, but not for one already there and pushed
+    // two radii aside (flight lab W5, round 2, D2).
+    LevelDef near =
+        base().modes("race").gate("g1", 1, 1415, 1200, 0, 100).spawn(500, 500, 0).build();
+    assertOneProblem(near, "gates[g1] (where a racer comes back): inside or touching a wall");
+    // 320 e from the planet's centre the pull is 220 e/s², more than the engine's 200 (D3).
+    LevelDef pulled =
+        base().modes("race").gate("g1", 1, 3320, 3000, 90, 100).spawn(500, 500, 0).build();
+    assertOneProblem(pulled, "gates[g1] (where a racer comes back): gravity here is 220 e/s²");
+  }
+
+  @Test
   @Krav({"FX_R04.19", "FX_R07.05"})
   void theSeamsOfTheLargestWrappingLevelAreCheckedInAMomentWhateverItHolds() {
     // The architecture review's slow case: 200,000 e each way, 50 walls, five sizes of loose

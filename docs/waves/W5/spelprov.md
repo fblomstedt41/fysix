@@ -165,16 +165,19 @@ If 15 minutes pass, note the time and what you are doing. You may go on to 25 mi
 
 **Setting up.** At `Läge`, choose `Lopp`, and at `Regler`, `Modern`. At `Spelare 2`, choose `ingen` to fly alone, or `bot` to race the bot. Play one race on each level. Read the description under `Bana` before you start.
 
+*Updated by the builder after the gate's fixes, 2026-12-02 (level critic, round 3, N17).* A racer who comes no nearer the next gate for 12 s comes back at the last gate, with 5 s added (`race.lostTime`). This also applies to a racer swept past a gate. The display gives no warning when it happens; the time just jumps by 5 s (level critic, N16). Note whether that ever surprised you.
+
 - **Snålskjutsen** (scarce fuel; the role is the sling).
   - The tank holds 30 of 100; watch `Bränsle`. The engine burns 1 a second at full thrust, and the afterburner 20 a second while it fires (`tuning.json`).
   - The pads on the two planets refill the tank to 30.
-  - If the tank runs dry, you come back at your last gate 2 s later, with 5 s added and a tank of 30 (`docs/adr/0056`, last addendum).
+  - If the tank runs dry while you sit landed, you come back at your last gate 2 s later, with 5 s added and a tank of 30. If you run dry while gliding or falling, you fly on; the 12 s rule above takes you back if you come no nearer your gate (`docs/adr/0056`, the addenda of 2026-12-02).
   - The racing bot finishes on 14 of its 30 units without landing (level critic, measured).
   - Note whether you ran dry, the fuel left at the finish, whether you landed, and whether swinging round a planet was the cheap way to speed.
   - If there is time, race once under `Klassisk`. There is no sling bonus there, and these planets stand still, so a sling should give no speed (level critic, measured).
 - **Kanalen** (no gravity; the race is about currents, drag and walls).
   - The upper channel flows with you. The middle channel flows against you, with calm water along its edges. The lower channel is rapids.
   - You start inside a zone where you cannot fire. The outer walls in the bends are rubber.
+  - Gates 3 to 6 now reach from wall to wall, so the inside of a bend no longer leads past a gate (`docs/waves/W5/banor-runda-3.md`, B8).
   - Note whether you can see where each current runs and how strong it is.
 - **Brunnen** (gravity is a resource; the edge wraps).
   - Whatever falls out at the bottom comes in at the top, with its speed kept. The arrow to the next gate points the short way, through the edge (`1693bd3`).
@@ -183,7 +186,7 @@ If 15 minutes pass, note the time and what you are doing. You may go on to 25 mi
   - Note whether you found the fall, and whether you could follow your ship across the wrap.
 - **Solvinden** (gravity is an obstacle; 100,000 e long).
   - A wind blows to the right through the middle of the level. The level critic measured that full thrust against it still leaves you moving with it.
-  - The planets beside the gates pull you in if you do not steer away.
+  - The wind now carries at its full 1,200 e/s (since `1e39b02`). The planets beside the gates pull only off the centre line (level critic, round 3, N15).
   - Fuel is unlimited. The edge is soft: beyond it, a growing push sends you back, and the display says `Utanför banan – vänd tillbaka`.
   - The arrow that shows the wind is drawn only once, near the middle of the level, and the radar is about 11 times coarser here than on a small level (level critic, N3).
   - Note whether you could see the wind, and what a missed gate cost. Does it play like a small level? Did it take noticeably long to start?
