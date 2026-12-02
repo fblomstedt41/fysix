@@ -42,9 +42,6 @@ public record MissionDef(
     List<Goal> goals,
     List<Event> events) {
 
-  /** The mode a level must name to be played as a mission (FX_R09.02). */
-  public static final String MODE = LevelDef.MODE_MISSION;
-
   /** The easiest level of difficulty. */
   public static final String EASY = "easy";
 

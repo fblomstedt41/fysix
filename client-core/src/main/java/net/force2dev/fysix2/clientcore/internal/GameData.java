@@ -193,6 +193,27 @@ public final class GameData {
     if (!named.isEmpty()) {
       throw new FormatException(path, named.get(0));
     }
+    // A sound the game does not have would be silent (FX_R10.04.32); music waits for W9.
+    for (MissionDef.Event event : mission.events()) {
+      for (int a = 0; a < event.actions().size(); a++) {
+        MissionDef.Action action = event.actions().get(a);
+        boolean sound =
+            MissionDef.Action.SOUND.equals(action.type()) && "sound".equals(action.option());
+        if (sound
+            && java.util.Arrays.stream(Sound.values())
+                .noneMatch(s -> s.id().equals(action.name()))) {
+          throw new FormatException(
+              path,
+              "events["
+                  + event.id()
+                  + "].actions["
+                  + a
+                  + "].name: the game has no sound named '"
+                  + action.name()
+                  + "'");
+        }
+      }
+    }
     Pilot pilot;
     try {
       pilot = Pilot.forMission(mission, fighter, 0);

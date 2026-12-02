@@ -13,7 +13,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 29 | 50 | 0 |
 | W6 | 15 | 9 | 13 | 0 |
-| W7 | 80 | 48 | 56 | 0 |
+| W7 | 80 | 47 | 56 | 0 |
 | W8 | 40 | 1 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
@@ -318,8 +318,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.02.06 | Ska | klar | `MissionGoalTest.surviveIsDoneWhenItsTimeHasPassed` | – |
 | FX_R10.02.07 | Ska | klar | `MissionGoalTest.holdCountsTheTimeInTheZoneInAll` | – |
 | FX_R10.02.08 | Ska | klar | `MissionGoalTest.aerobaticsIsASpeedReached`, `MissionGoalTest.aerobaticsCountsLapsRoundABody`, `MissionGoalTest.aerobaticsIsASlingPastABody` | – |
-| FX_R10.02.09 | Ska | klar | `MissionGoalTest.unseenFailsWhenAGuardSeesTheShipAndItsEngineIsSeenFarther`, `MissionGoalTest.unseenWithATimeLimitIsReachedWhenTheTimeIsUpUnseen` | – |
-| FX_R10.03 | Ska | klar | `MissionGameTest.aMissionLostEndsWithItsResults`, `MissionFormatTest.aMissionThatCanNeverBeWonIsRefused`, `MissionFormatTest.aRequiredGoalHiddenAndNeverShownIsRefused`, `MissionActionTest.setAGoalReachedOrFailed`, `MissionActionTest.endTheMissionWonOrLost`, `MissionChaosTest.missionsPushedAboutAtRandomNeverLock`, `MissionChaosTest.missionsPushedAboutAtRandomForLongNeverLock`, `MissionGoalTest.reachIsDoneInTheZoneAndWinsTheMission`, `MissionGoalTest.protectFailsWhenItsObjectIsDestroyedAndTheMissionIsLost`, `MissionGoalTest.protectKeptToTheEndIsReachedWhenTheMissionIsWon`, `MissionGoalTest.surviveIsDoneWhenItsTimeHasPassed`, `MissionGoalTest.anOptionalGoalNeitherHoldsBackNorLosesTheMission`, `MissionGoalTest.theMissionIsLostWhenThePlayerHasNoLifeLeft`, `MissionGoalTest.whenItsTimeIsUpTheMissionIsLostWithARequiredGoalStillToReach` | – |
+| FX_R10.02.09 | Ska | klar | `MissionGoalTest.unseenFailsWhenAGuardSeesTheShipAndItsEngineIsSeenFarther`, `MissionGoalTest.onlyTheGuardsTheGoalNamesKeepWatch`, `MissionGoalTest.unseenWithATimeLimitIsReachedWhenTheTimeIsUpUnseen` | – |
+| FX_R10.03 | Ska | klar | `MissionGameTest.aMissionLostEndsWithItsResults`, `MissionFormatTest.aMissionThatCanNeverBeWonIsRefused`, `MissionFormatTest.aRequiredGoalHiddenAndNeverShownIsRefused`, `MissionActionTest.setAGoalReachedOrFailed`, `MissionActionTest.endTheMissionWonOrLost`, `MissionChaosTest.missionsPushedAboutAtRandomNeverLock`, `MissionChaosTest.missionsPushedAboutAtRandomForLongNeverLock`, `MissionGoalTest.reachIsDoneInTheZoneAndWinsTheMission`, `MissionGoalTest.protectFailsWhenItsObjectIsDestroyedAndTheMissionIsLost`, `MissionGoalTest.protectKeptToTheEndIsReachedWhenTheMissionIsWon`, `MissionGoalTest.surviveIsDoneWhenItsTimeHasPassed`, `MissionGoalTest.oneRequiredGoalReachedOfTwoDoesNotWinTheMission`, `MissionGoalTest.anOptionalGoalNeitherHoldsBackNorLosesTheMission`, `MissionGoalTest.theMissionIsLostWhenThePlayerHasNoLifeLeft`, `MissionGoalTest.whenItsTimeIsUpTheMissionIsLostWithARequiredGoalStillToReach` | – |
 | FX_R10.04 | Ska | pågår | `MissionFormatTest.everyGoalTriggerConditionAndActionOfThisVersionIsFilledInNotProgrammed`, `MissionActionTest.theActionsOfAnEventAreDoneInOrderAndStopWhenOneEndsTheMission`, `MissionEventTest.aTimeHappensEveryTimeItHasPassedOrOnlyOnce`, `MissionEventTest.everyConditionMustHoldAndASpentEventWaitsNoMore`, `MissionEventTest.anEventWithADelayDoesItsActionsAfterIt` | – |
 | FX_R10.04.01 | Ska | klar | `MissionEventTest.startHappensInTheFirstStepOnly` | – |
 | FX_R10.04.02 | Ska | klar | `MissionEventTest.aTimeHappensEveryTimeItHasPassedOrOnlyOnce`, `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime` | – |
@@ -339,7 +339,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.04.16 | Ska | klar | `MissionEventTest.anObjectStillThereHoldsUntilItIsGone` | – |
 | FX_R10.04.17 | Ska | pågår | `MissionActionTest.aPickupIsGivenAndTakenAway`, `MissionEventTest.thePlayerHoldingAPickupHolds` | – |
 | FX_R10.04.18 | Ska | klar | `MissionEventTest.theTimeBeforeOrAfterALimitHolds` | – |
-| FX_R10.04.19 | Ska | klar | `MissionEventTest.theLevelOfDifficultyHoldsWhenItIsTheOnePlayed` | – |
+| FX_R10.04.19 | Ska | klar | `MissionNamesTest.theSetupsLevelsOfDifficultyAreTheMissionsOwn`, `MissionEventTest.theLevelOfDifficultyHoldsWhenItIsTheOnePlayed` | – |
 | FX_R10.04.20 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showTextToldWithItsWords` | – |
 | FX_R10.04.21 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showOrHideAGoalChangesTheGoalsShown`, `MissionGoalTest.aHiddenGoalIsNotJudgedUntilShownAndItsLimitsCountFromThen` | – |
 | FX_R10.04.22 | Ska | klar | `MissionActionTest.setAGoalReachedOrFailed` | – |
@@ -352,7 +352,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.04.29 | Ska | klar | `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled`, `MissionEventTest.aFlagSetHoldsOnlyOnceAnEventHasSetIt` | – |
 | FX_R10.04.30 | Ska | klar | `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime` | – |
 | FX_R10.04.31 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.moveTheCameraIsToldWithThePlaceAndTheTime` | – |
-| FX_R10.04.32 | Ska | pågår | `AudioTest.everyEventHasASoundOfItsOwn`, `MissionActionTest.playASoundOrChangeTheMusicIsTold` | – |
+| FX_R10.04.32 | Ska | pågår | `AudioTest.everyEventHasASoundOfItsOwn`, `MissionNamesTest.aMissionThatPlaysASoundTheGameLacksStopsTheGameAtStart`, `MissionActionTest.playASoundOrChangeTheMusicIsTold` | – |
 | FX_R10.04.33 | Ska | klar | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` | – |
 | FX_R10.04.34 | Ska | klar | `MissionActionTest.anObjectIsMovedToAPlaceAtRestUnlessThePlaceIsInAWall` | – |
 | FX_R10.04.35 | Ska | klar | `MissionActionTest.aTurretChangesTeamAndSparesItsNewTeam` | – |
@@ -362,7 +362,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.06 | Ska | klar | `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn`, `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood`, `MissionActionTest.anExplosionHurtsNearItsCentreAndAShockwaveOnlyPushes`, `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff` | – |
 | FX_R10.07 | Bör | planerad | – | – |
 | FX_R10.08 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showOrHideAGoalChangesTheGoalsShown` | – |
-| FX_R10.09 | Ska | klar | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` | – |
+| FX_R10.09 | Ska | pågår | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` | – |
 | FX_R10.10 | Bör | planerad | – | – |
 | FX_R10.11 | Ska | planerad | – | – |
 | FX_R10.12 | Ska | pågår | `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind`, `MissionFormatTest.theCheckOfNamesNeverThrows`, `MissionMatchTest.theCheckRefusesAMissionThatCannotBePlayed`, `MissionMatchTest.theCheckOfAMissionNeverThrows` | – |

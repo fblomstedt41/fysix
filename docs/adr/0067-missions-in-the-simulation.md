@@ -108,3 +108,112 @@ What the game needs to show a mission, kept small; no interface in `clientcore.a
 - **A mission is not recorded yet:** a recording would need its header to name the mission and its difficulty, and its playback to set them up. That is left for a later part.
 - **What the tests show** (`MissionGameTest`, `AudioTest`, `TextWalkTest`): the mode, the mission, its difficulty and briefing chosen in the setup; the first text, the goals with their marks and progress, a hidden goal not listed, the rings in the world and the dots on the radar, the camera at the planet for its three seconds and back with the player; a mission lost when its time is up, with its results; a mission's sound heard by its name and music not; and every new text reached in both languages by the walk, through a mission lost with a goal reached and one failed, and one won by an event.
 - **Not shown by a test:** how it looks and sounds, and whether the shipped mission can be won by a person (no script plays it through yet). The probe images were not made again: no reference image has a mission.
+
+## Addendum, 2026-12-02 (later): what the first reviews found, and the planted faults counted again
+
+`arkitekturvakt` (`docs/waves/W7/arkitektur-uppdrag.md`) and `kravrevisor` (`docs/waves/W7/krav-uppdrag.md`) reviewed `573104e` and `ca438e5`.
+
+**Done:**
+- **`Simulations.check` threw on a null difficulty.** It is now a problem named `difficulty`, and a test shows it.
+- **A mission given to a match of another mode** was ignored without a word; the check now names it.
+- **Three rules were not shown by a test,** and a fault planted in each passed every test: Hold counting its time in all (a test now flies through a band and back), the guards an Unseen goal names (a test now has a computer ship that sees the player and is no guard), and a mission with two required goals not won by one (a test now shows it going on). Each fault is now caught.
+- **A mission's sound the game lacks** is refused at start, naming the file and the action, rather than being silent; **the setup's levels of difficulty are the mission's** (a test asks that the two lists are one).
+- **Smaller:** the sling's near zone is `SlingPassages`' own constant, not a copy; `MissionStatus.shownGoals` and `MissionDef.MODE`, which only tests used, are gone; `Computers.send` for a group returns nothing; the results list only the goals the player was shown; `granssnitt.md`'s status column names W7.
+- **The view follows a mission's gravity:** `gravityAt`, `escapeSpeedAt`, `pullFrom` and `predictPath` count a body's or gravity point's changed strength, and a stopped body standing where it stopped. Their signatures are unchanged.
+
+**Changed back:**
+- **FX_R10.09 is in progress again,** not done: the saved state is shown and the ship comes back at the checkpoint, but whether the mission's state should go back too is question 2, and until it is answered the requirement is not shown whole.
+
+**The planted faults, counted again.** The first count above was wrong: its script read test results left over from the fault before, and fifteen faults that did not compile (an unused method or variable is an error here) were counted as caught. They were planted again in a form that compiles, with the results cleared before each run. The list below is that count.
+
+**Still open, or a note:**
+- The checks of a mission (`MissionChecks`) and of a level (`LevelChecks`) each have their own walk over the numbers, with the same bounds; one shared walk is for a later part.
+- The rings and dots of FX_R10.08 are counted in the test, not matched to their goals; how long the camera stays is not measured; of the objects an event may move, only a loose stone is moved in a test.
+
+82 of 83 faults were caught; the one left changes nothing.
+
+| Fault planted | Caught by |
+|---|---|
+| G.01 reach zone ignored | `MissionGoalTest.reachAsksForItsSpeedsAndALanding`, `MissionGoalTest.reachIsDoneInTheZoneAndWinsTheMission` |
+| G.01 gate either way | `MissionGoalTest.reachIsAGatePassedTheWayItPointsOrAPadLandedOn` |
+| G.01 landing not asked | `MissionGoalTest.reachAsksForItsSpeedsAndALanding` |
+| G.01 speeds not asked | `MissionGoalTest.reachAsksForItsSpeedsAndALanding` |
+| G.01 pad not asked | `MissionGoalTest.reachIsAGatePassedTheWayItPointsOrAPadLandedOn` |
+| G.02 equivalent | not caught: it changes nothing, since every destroyed object is also lost |
+| G.02 objects not counted (no lost either) | `MissionChaosTest.missionsPushedAboutAtRandomNeverLock`, `MissionGoalTest.anObjectToDestroyThatIsLostOtherwiseCountsAsDestroyed`, `MissionGoalTest.destroyIsDoneWhenTheObjectsNamedAreDestroyed` |
+| G.02 lost not counted | `MissionGoalTest.anObjectToDestroyThatIsLostOtherwiseCountsAsDestroyed` |
+| G.02 group not counted | `MissionGoalTest.destroyCountsTheShipsOfAGroup` |
+| G.03 protect never fails | `MissionGoalTest.protectFailsWhenItsObjectIsDestroyedAndTheMissionIsLost`, `MissionGoalTest.protectKeptToTheEndIsReachedWhenTheMissionIsWon` |
+| G.03 least hull ignored | `MissionGoalTest.protectKeptToTheEndIsReachedWhenTheMissionIsWon` |
+| G.05 base ignored | `MissionGoalTest.collectWithABaseCountsOnlyWhatIsBroughtHome` |
+| G.05 computer ships take pickups | `MissionChaosTest.missionsPushedAboutAtRandomNeverLock`, `MissionGoalTest.inAMissionOnlyThePlayerTakesPickups` |
+| G.06 survive twice as long | `MissionEventTest.aGoalReachedOrFailedSetsAnEventOff`, `MissionGoalTest.aHiddenGoalIsNotJudgedUntilShownAndItsLimitsCountFromThen`, `MissionGoalTest.anOptionalGoalNeitherHoldsBackNorLosesTheMission`, `MissionGoalTest.protectKeptToTheEndIsReachedWhenTheMissionIsWon`, `MissionGoalTest.surviveIsDoneWhenItsTimeHasPassed` |
+| G.07 hold counts outside | `MissionGoalTest.holdCountsTheTimeInTheZoneInAll` |
+| G.08 speed never reached | `MissionGoalTest.aerobaticsIsASpeedReached` |
+| G.08 laps not counted | `MissionGoalTest.aerobaticsCountsLapsRoundABody` |
+| G.08 sling never | `MissionGoalTest.aerobaticsIsASlingPastABody` |
+| G.08 sling touching allowed | `MissionGoalTest.aerobaticsIsASlingPastABody` |
+| G.09 engine not seen farther | `MissionGoalTest.unseenFailsWhenAGuardSeesTheShipAndItsEngineIsSeenFarther` |
+| G.09 walls do not hide | `MissionGoalTest.unseenFailsWhenAGuardSeesTheShipAndItsEngineIsSeenFarther` |
+| G.09 unseen never fails | `MissionGoalTest.onlyTheGuardsTheGoalNamesKeepWatch`, `MissionGoalTest.unseenFailsWhenAGuardSeesTheShipAndItsEngineIsSeenFarther` |
+| R.03 never won | `MissionActionTest.setAGoalReachedOrFailed`, `MissionGoalTest.anOptionalGoalNeitherHoldsBackNorLosesTheMission`, `MissionGoalTest.protectKeptToTheEndIsReachedWhenTheMissionIsWon`, `MissionGoalTest.reachIsDoneInTheZoneAndWinsTheMission`, `MissionGoalTest.surviveIsDoneWhenItsTimeHasPassed`, `MissionGoalTest.unseenWithATimeLimitIsReachedWhenTheTimeIsUpUnseen` |
+| R.03 failure does not lose | `MissionActionTest.setAGoalReachedOrFailed`, `MissionChaosTest.missionsPushedAboutAtRandomNeverLock`, `MissionGoalTest.protectFailsWhenItsObjectIsDestroyedAndTheMissionIsLost`, `MissionGoalTest.unseenFailsWhenAGuardSeesTheShipAndItsEngineIsSeenFarther` |
+| R.03 no lives does not lose | `MissionGoalTest.theMissionIsLostWhenThePlayerHasNoLifeLeft` |
+| R.03 optional failing loses | `MissionEventTest.aGoalReachedOrFailedSetsAnEventOff`, `MissionGoalTest.anOptionalGoalNeitherHoldsBackNorLosesTheMission` |
+| R.03 time up wins anyway | `MissionGoalTest.whenItsTimeIsUpTheMissionIsLostWithARequiredGoalStillToReach` |
+| R.02 hidden goal judged | `MissionGoalTest.aHiddenGoalIsNotJudgedUntilShownAndItsLimitsCountFromThen` |
+| R.02 time limit ignored | `MissionEventTest.aGoalReachedOrFailedSetsAnEventOff`, `MissionGoalTest.aGoalFailsWhenItsTimeOrItsFuelRunsOut`, `MissionGoalTest.anOptionalGoalNeitherHoldsBackNorLosesTheMission`, `MissionGoalTest.unseenWithATimeLimitIsReachedWhenTheTimeIsUpUnseen` |
+| R.02 fuel limit ignored | `MissionGoalTest.aGoalFailsWhenItsTimeOrItsFuelRunsOut` |
+| T.01 start late | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere`, `MissionActionTest.anObjectIsMovedToAPlaceAtRestUnlessThePlaceIsInAWall`, `MissionActionTest.endTheMissionWonOrLost`, `MissionActionTest.moveTheCameraIsToldWithThePlaceAndTheTime`, `MissionActionTest.playASoundOrChangeTheMusicIsTold`, `MissionActionTest.showTextToldWithItsWords`, `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff`, `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime`, `MissionEventTest.anEventWithADelayDoesItsActionsAfterIt`, `MissionEventTest.startHappensInTheFirstStepOnly` |
+| T.02 time off by one | `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood`, `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled`, `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn`, `MissionActionTest.aPickupIsGivenAndTakenAway`, `MissionActionTest.showOrHideAGoalChangesTheGoalsShown`, `MissionEventTest.aCounterComparedWithAValueHoldsOrNot`, `MissionEventTest.aCounterReachingAValueSetsAnEventOffInTheSameStep`, `MissionEventTest.aFlagSetHoldsOnlyOnceAnEventHasSetIt`, `MissionEventTest.aTimeHappensEveryTimeItHasPassedOrOnlyOnce`, `MissionEventTest.anObjectStillThereHoldsUntilItIsGone`, `MissionEventTest.everyConditionMustHoldAndASpentEventWaitsNoMore`, `MissionEventTest.thePlayerHoldingAPickupHolds`, `MissionEventTest.theTimeBeforeOrAfterALimitHolds`, `MissionGoalTest.aHiddenGoalIsNotJudgedUntilShownAndItsLimitsCountFromThen`, `MissionMatchTest.theMissionsStateIsPartOfTheStateSum` |
+| T.02 timer never rings | `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime` |
+| T.03 enter and leave swapped | `MissionEventTest.aShipGoingIntoAZoneAndAnObjectLeavingOneSetEventsOff` |
+| T.04 destroyed never | `MissionActionTest.sendInAGroupBringsItsShipsInAndOnlyThoseNotInPlay`, `MissionEventTest.anObjectDestroyedSetsAnEventOff` |
+| T.05 hull above | `MissionEventTest.aHullGoingBelowALimitSetsAnEventOffOnce` |
+| T.07 any pickup | `MissionEventTest.aPickupTakenSetsAnEventOff` |
+| T.08 counter any value | `MissionEventTest.aCounterReachingAValueSetsAnEventOffInTheSameStep` |
+| T.09 goal either way | `MissionEventTest.aGoalReachedOrFailedSetsAnEventOff` |
+| T.10 any surface | `MissionEventTest.thePlayerLandingSetsAnEventOff` |
+| T.11 other ships | `MissionEventTest.thePlayerDestroyedSetsAnEventOff` |
+| T.12 any speed | `MissionEventTest.aSpeedReachedInAZoneSetsAnEventOff` |
+| T.13 every step | `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff` |
+| T.37 never lost | `MissionEventTest.anObjectCaughtInABodyOrBeyondASoftEdgeIsLost`, `MissionEventTest.anObjectTheMissionNeedsLostSetsAnEventOff` |
+| T.37 soft edge not lost | `MissionEventTest.anObjectCaughtInABodyOrBeyondASoftEdgeIsLost`, `MissionGoalTest.anObjectToDestroyThatIsLostOtherwiseCountsAsDestroyed` |
+| C.14 compare | `MissionEventTest.aCounterComparedWithAValueHoldsOrNot`, `MissionEventTest.theTimeBeforeOrAfterALimitHolds` |
+| C.15 flag inverted | `MissionEventTest.aFlagSetHoldsOnlyOnceAnEventHasSetIt`, `MissionEventTest.everyConditionMustHoldAndASpentEventWaitsNoMore` |
+| C.16 always there | `MissionEventTest.anObjectStillThereHoldsUntilItIsGone` |
+| C.17 always held | `MissionActionTest.aPickupIsGivenAndTakenAway`, `MissionEventTest.thePlayerHoldingAPickupHolds` |
+| C.18 time late | `MissionEventTest.theTimeBeforeOrAfterALimitHolds` |
+| C.19 any difficulty | `MissionEventTest.theLevelOfDifficultyHoldsWhenItIsTheOnePlayed` |
+| E one condition enough | `MissionEventTest.everyConditionMustHoldAndASpentEventWaitsNoMore` |
+| E once is every time | `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled`, `MissionActionTest.sendInAGroupBringsItsShipsInAndOnlyThoseNotInPlay`, `MissionEventTest.aTimeHappensEveryTimeItHasPassedOrOnlyOnce`, `MissionEventTest.everyConditionMustHoldAndASpentEventWaitsNoMore` |
+| E delay ignored | `MissionActionTest.sendInAGroupBringsItsShipsInAndOnlyThoseNotInPlay`, `MissionEventTest.anEventWithADelayDoesItsActionsAfterIt` |
+| E actions go on after the end | `MissionActionTest.theActionsOfAnEventAreDoneInOrderAndStopWhenOneEndsTheMission` |
+| A.20 no words | `MissionActionTest.showTextToldWithItsWords` |
+| A.21 show ignored | `MissionActionTest.showOrHideAGoalChangesTheGoalsShown`, `MissionGoalTest.aHiddenGoalIsNotJudgedUntilShownAndItsLimitsCountFromThen` |
+| A.22 set ignored | `MissionActionTest.setAGoalReachedOrFailed` |
+| A.23 send ignored | `MissionActionTest.sendInAGroupBringsItsShipsInAndOnlyThoseNotInPlay`, `MissionGoalTest.destroyCountsTheShipsOfAGroup` |
+| A.23 sends ships in play again | `MissionActionTest.sendInAGroupBringsItsShipsInAndOnlyThoseNotInPlay` |
+| A.25 body strength ignored | `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn` |
+| A.25 point strength ignored | `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn` |
+| A.26 orbit not stopped | `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood` |
+| A.26 restart jumps | `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood` |
+| A.27 wave hurts | `MissionActionTest.anExplosionHurtsNearItsCentreAndAShockwaveOnlyPushes` |
+| A.28 take ignored | `MissionActionTest.aPickupIsGivenAndTakenAway` |
+| A.28 give gives nothing | `MissionActionTest.aPickupIsGivenAndTakenAway` |
+| A.29 add is set | `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled`, `MissionActionTest.aPickupIsGivenAndTakenAway`, `MissionActionTest.theActionsOfAnEventAreDoneInOrderAndStopWhenOneEndsTheMission`, `MissionEventTest.aCounterComparedWithAValueHoldsOrNot`, `MissionEventTest.aCounterReachingAValueSetsAnEventOffInTheSameStep` |
+| A.29 toggle is set | `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled` |
+| A.30 timer short | `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime` |
+| A.31 camera swapped | `MissionActionTest.moveTheCameraIsToldWithThePlaceAndTheTime` |
+| A.32 music inverted | `MissionActionTest.playASoundOrChangeTheMusicIsTold` |
+| A.33 no place to come back | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` |
+| A.33 nothing saved | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` |
+| A.34 moved keeps its speed | `MissionActionTest.anObjectIsMovedToAPlaceAtRestUnlessThePlaceIsInAWall` |
+| A.34 moved into a wall | `MissionActionTest.anObjectIsMovedToAPlaceAtRestUnlessThePlaceIsInAWall` |
+| A.35 team kept | `MissionActionTest.aTurretChangesTeamAndSparesItsNewTeam` |
+| A.35 aim ignores new team | `MissionActionTest.aTurretChangesTeamAndSparesItsNewTeam` |
+| A.36 won is lost | `MissionActionTest.endTheMissionWonOrLost` |
+| 13 state not summed | `MissionMatchTest.theMissionsStateIsPartOfTheStateSum` |
+| G.07 hold starts over on each entry | `MissionGoalTest.holdCountsTheTimeInTheZoneInAll` |
+| G.09 every computer ship a guard | `MissionGoalTest.onlyTheGuardsTheGoalNamesKeepWatch` |
+| R.03 won by any one required goal | `MissionGoalTest.oneRequiredGoalReachedOfTwoDoesNotWinTheMission` |

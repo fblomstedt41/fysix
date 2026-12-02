@@ -222,7 +222,7 @@ class MissionEventTest {
   void thePlayerLandingSetsAnEventOff() {
     LevelDef level =
         TestWorlds.level(2000, 2000)
-            .modes(MissionDef.MODE)
+            .modes(LevelDef.MODE_MISSION)
             .box("floor", 0, 0, 2000, 40)
             .uniformGravity(0, -50)
             .pad("pad", 300, 60, 80, -1, "fuel")
@@ -277,7 +277,15 @@ class MissionEventTest {
             .counters("n")
             .event(
                 on("blast", MissionKit.start(), MissionKit.explode(false, 1000, 1000, 500, 2000)))
-            .event(on("reached", MissionKit.shockwaveReaches("far"), counter("n", "add", 1)))
+            // Every time it happens: the front reaches the zone once, not every step it is there.
+            .event(
+                on(
+                    "reached",
+                    MissionKit.shockwaveReaches("far"),
+                    List.of(),
+                    true,
+                    0,
+                    counter("n", "add", 1)))
             .build();
     Simulation sim = play(level, mission);
     List<SimEvent> start = coast(sim, 1);

@@ -42,7 +42,7 @@ class MissionGoalTest {
   /** A level where the ship falls gently onto a pad just under its start point. */
   private static TestWorlds.Builder overPad() {
     return TestWorlds.level(2000, 2000)
-        .modes(MissionDef.MODE)
+        .modes(LevelDef.MODE_MISSION)
         .box("floor", 0, 0, 2000, 40)
         .uniformGravity(0, -50)
         .pad("pad", 300, 60, 80, -1, "fuel")
@@ -309,6 +309,22 @@ class MissionGoalTest {
     run(leaves, 240, PlayerInput.NONE);
     assertEquals(GoalStatus.State.PENDING, state(leaves, "hold"));
     assertTrue(status(leaves, "hold").amount() < 1);
+    // Up through a band and, under a pull, back down through it: the time adds up.
+    LevelDef band =
+        MissionKit.level()
+            .uniformGravity(0, -50)
+            .zone("band", 250, 300, 350, 350, NONE, 0, NONE, 0, false)
+            .build();
+    MissionDef twice =
+        mission().goal(goal("hold", MissionDef.Goal.HOLD).place("band").seconds(0.8)).build();
+    Simulation through = play(band, twice);
+    run(through, 120, UP);
+    coast(through, 240);
+    double once = status(through, "hold").amount();
+    assertTrue(once > 0.3 && once < 0.8, "one way through: " + once);
+    assertEquals(GoalStatus.State.PENDING, state(through, "hold"));
+    coast(through, 360);
+    assertEquals(GoalStatus.State.DONE, state(through, "hold"), "both ways through, in all");
   }
 
   @Test
@@ -331,7 +347,7 @@ class MissionGoalTest {
     // ship goes round the moon as the moon goes round it.
     LevelDef level =
         TestWorlds.level(4000, 4000)
-            .modes(MissionDef.MODE)
+            .modes(LevelDef.MODE_MISSION)
             .orbiting("moon", 10, 0.5, 2000, 2000, 2000, 400, 2, 0)
             .spawn(2000, 2000, 90)
             .build();
@@ -352,7 +368,7 @@ class MissionGoalTest {
     // Up past a small planet 30 e to its left: a third of a turn round it within three radii.
     LevelDef level =
         TestWorlds.level(4000, 4000)
-            .modes(MissionDef.MODE)
+            .modes(LevelDef.MODE_MISSION)
             .body("planet", 1000, 1000, 20, 1, 400)
             .spawn(970, 700, 90)
             .build();
@@ -368,7 +384,7 @@ class MissionGoalTest {
     // Straight at it from below: it lands on it, and that is no sling.
     LevelDef headOn =
         TestWorlds.level(4000, 4000)
-            .modes(MissionDef.MODE)
+            .modes(LevelDef.MODE_MISSION)
             .body("planet", 1000, 1000, 20, 1, 400)
             .spawn(1000, 700, 90)
             .build();
@@ -382,7 +398,7 @@ class MissionGoalTest {
     // Past it so close that it glances off the surface and goes on: touched, no sling.
     LevelDef grazing =
         TestWorlds.level(4000, 4000)
-            .modes(MissionDef.MODE)
+            .modes(LevelDef.MODE_MISSION)
             .body("planet", 1000, 1000, 20, 120, 400)
             .spawn(976, 700, 90)
             .build();
@@ -429,6 +445,48 @@ class MissionGoalTest {
     Simulation hidden = play(guarded(true), sneak);
     run(hidden, 2, UP);
     assertEquals(GoalStatus.State.PENDING, state(hidden, "unseen"), "a wall between");
+  }
+
+  @Test
+  @Krav("FX_R10.02.09")
+  void onlyTheGuardsTheGoalNamesKeepWatch() {
+    // Another computer ship, close by and seeing the ship, is no guard of this goal.
+    LevelDef level =
+        MissionKit.level()
+            .enemy(MissionKit.enemy("guard", 300, 600, ""))
+            .enemy(MissionKit.enemy("bystander", 400, 100, ""))
+            .build();
+    MissionDef named =
+        mission()
+            .goal(goal("unseen", MissionDef.Goal.UNSEEN).objects("guard").sight(200, 600))
+            .goal(goal("wait", MissionDef.Goal.SURVIVE).seconds(30))
+            .build();
+    Simulation sim = play(level, named);
+    coast(sim, 120);
+    assertEquals(GoalStatus.State.PENDING, state(sim, "unseen"));
+    MissionDef everyone =
+        mission()
+            .goal(goal("unseen", MissionDef.Goal.UNSEEN).sight(200, 600))
+            .goal(goal("wait", MissionDef.Goal.SURVIVE).seconds(30))
+            .build();
+    Simulation all = play(level, everyone);
+    coast(all, 2);
+    assertEquals(GoalStatus.State.FAILED, state(all, "unseen"), "with no guard named, all watch");
+  }
+
+  @Test
+  @Krav("FX_R10.03")
+  void oneRequiredGoalReachedOfTwoDoesNotWinTheMission() {
+    MissionDef two =
+        mission()
+            .goal(goal("live", MissionDef.Goal.SURVIVE).seconds(1))
+            .goal(goal("far", MissionDef.Goal.REACH).place("far"))
+            .build();
+    Simulation sim = play(withZone("far", 1800, 1800, 1900, 1900).build(), two);
+    coast(sim, 240);
+    assertEquals(GoalStatus.State.DONE, state(sim, "live"));
+    assertFalse(sim.view().mission().over(), "the other required goal is still to reach");
+    assertFalse(sim.view().match().over());
   }
 
   @Test

@@ -42,9 +42,6 @@ final class Mission {
   /** A counter never goes beyond this, either way. */
   private static final long COUNTER_LIMIT = 1_000_000_000L;
 
-  /** How near a body, in its radii from its centre, a sling passes (as FX_R04.14's near zone). */
-  private static final double SLING_RADII = 3.0;
-
   /** A sling must take the ship at least this far round the body, in radians. */
   private static final double SLING_SWEEP = StrictMath.PI / 2;
 
@@ -607,7 +604,7 @@ final class Mission {
     if (s >= 0) {
       double dx = x - bodies.x[s];
       double dy = y - bodies.y[s];
-      double near = SLING_RADII * bodies.defs[s].radius();
+      double near = SlingPassages.NEAR_ZONE_RADII * bodies.defs[s].radius();
       boolean in = !ships.destroyed[PLAYER] && dx * dx + dy * dy < near * near;
       double angle = StrictMath.atan2(dy, dx);
       if (in && slingIn[g]) {

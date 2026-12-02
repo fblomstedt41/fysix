@@ -1487,7 +1487,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R10.10
     text: "Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada."
     prio: Bör

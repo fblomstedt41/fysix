@@ -272,7 +272,7 @@ class MissionFormatTest {
   @Test
   @Krav({"FX_R09.02", "FX_R09.01.03"})
   void aLevelCanBeMadeForMissions() throws IOException {
-    assertTrue(LevelDef.MODES.contains(MissionDef.MODE));
+    assertTrue(LevelDef.MODES.contains(LevelDef.MODE_MISSION));
     assertEquals(List.of("mission"), level().modes());
   }
 }

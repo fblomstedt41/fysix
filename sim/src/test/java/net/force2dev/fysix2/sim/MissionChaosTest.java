@@ -57,7 +57,7 @@ class MissionChaosTest {
   private static LevelDef level() {
     TestWorlds.Builder level =
         TestWorlds.level(3000, 3000)
-            .modes(MissionDef.MODE)
+            .modes(LevelDef.MODE_MISSION)
             .box("floor", 0, 0, 3000, 40)
             .box("block", 1400, 600, 1600, 700)
             .box("shelf", 2350, 1450, 2650, 1480)

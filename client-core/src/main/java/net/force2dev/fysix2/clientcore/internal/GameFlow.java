@@ -1143,7 +1143,7 @@ public final class GameFlow {
       lines.add("");
       List<GoalStatus> goals = match.view().mission().goals();
       for (int g = 0; g < goals.size(); g++) {
-        if (goals.get(g).shown() || goals.get(g).state() != GoalStatus.State.PENDING) {
+        if (goals.get(g).shown()) {
           lines.add(
               texts.format(
                   switch (goals.get(g).state()) {

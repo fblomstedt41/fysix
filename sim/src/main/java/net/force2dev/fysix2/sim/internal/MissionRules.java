@@ -27,7 +27,7 @@ final class MissionRules {
       problems.add("a match of the mode mission needs its mission (FX_R09.01.03)");
       return;
     }
-    if (!MissionDef.DIFFICULTIES.contains(setup.difficulty())) {
+    if (setup.difficulty() == null || !MissionDef.DIFFICULTIES.contains(setup.difficulty())) {
       problems.add(
           "difficulty: '" + setup.difficulty() + "' is not one of " + MissionDef.DIFFICULTIES);
     }

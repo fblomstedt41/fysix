@@ -1,6 +1,5 @@
 package net.force2dev.fysix2.sim.api;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,20 +40,5 @@ public record MissionStatus(
     flags = List.copyOf(flags);
     timers = List.copyOf(timers);
     held = List.copyOf(held);
-  }
-
-  /**
-   * The goals the player is shown now, in the mission's order (FX_R10.08).
-   *
-   * @return the shown goals
-   */
-  public List<GoalStatus> shownGoals() {
-    List<GoalStatus> shown = new ArrayList<>();
-    for (GoalStatus goal : goals) {
-      if (goal.shown()) {
-        shown.add(goal);
-      }
-    }
-    return shown;
   }
 }

@@ -97,6 +97,21 @@ class MissionMatchTest {
     cases.add(new Object[] {with(good, good.pilots(), reachTop(), "nightmare"), "difficulty"});
     cases.add(
         new Object[] {
+          new MatchSetup(
+              good.level(),
+              good.tuning(),
+              good.rules(),
+              good.weapons(),
+              good.pilots(),
+              good.seed(),
+              MatchSetup.DUEL,
+              good.ships(),
+              reachTop(),
+              "medium"),
+          "it would not be played"
+        });
+    cases.add(
+        new Object[] {
           with(good, List.of(good.pilots().get(0), new Pilot(fighter, 0, 3)), reachTop(), "medium"),
           "one player"
         });
@@ -158,6 +173,10 @@ class MissionMatchTest {
     List<String> problems =
         assertDoesNotThrow(() -> Simulations.check(with(good, good.pilots(), broken, "medium")));
     assertTrue(problems.get(0).startsWith("mission: the mission: name"), problems.toString());
+    assertTrue(
+        assertDoesNotThrow(() -> Simulations.check(with(good, good.pilots(), reachTop(), null)))
+            .stream()
+            .anyMatch(p -> p.contains("difficulty")));
     MissionDef huge = mission().goal(goal("live", MissionDef.Goal.SURVIVE).seconds(1e300)).build();
     assertTrue(
         assertDoesNotThrow(() -> Simulations.check(with(good, good.pilots(), huge, "medium")))

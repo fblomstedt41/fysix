@@ -68,10 +68,18 @@ class MissionActionTest {
     Simulation sim = play(MissionKit.level().build(), mission);
     coast(sim, 1);
     assertEquals(
-        List.of("a"), sim.view().mission().shownGoals().stream().map(GoalStatus::id).toList());
+        List.of("a"),
+        sim.view().mission().goals().stream()
+            .filter(GoalStatus::shown)
+            .map(GoalStatus::id)
+            .toList());
     List<SimEvent> events = coast(sim, 120);
     assertEquals(
-        List.of("b"), sim.view().mission().shownGoals().stream().map(GoalStatus::id).toList());
+        List.of("b"),
+        sim.view().mission().goals().stream()
+            .filter(GoalStatus::shown)
+            .map(GoalStatus::id)
+            .toList());
     assertEquals(
         List.of(
             new SimEvent.GoalChanged(119, "a", GoalStatus.State.PENDING, false),
@@ -201,7 +209,7 @@ class MissionActionTest {
   void aBodysOrbitIsStoppedAndStartedFromWhereItStood() {
     LevelDef level =
         TestWorlds.level(4000, 4000)
-            .modes(MissionDef.MODE)
+            .modes(LevelDef.MODE_MISSION)
             .orbiting("moon", 20, 10, 200, 2000, 2000, 800, 8, 0)
             .spawn(500, 500, 90)
             .build();

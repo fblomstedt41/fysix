@@ -100,6 +100,12 @@ public final class LevelRules {
     }
     List<String> missionProblems = new ArrayList<>();
     List<String> groups = List.of();
+    if (!setup.isMission() && setup.mission() != null) {
+      problems.add(
+          "a mission is given, but the match is of the mode '"
+              + setup.mode()
+              + "'; it would not be played (FX_R09.01.03)");
+    }
     if (setup.isMission()) {
       MissionRules.problems(setup, missionProblems);
       groups = missionProblems.isEmpty() ? Computers.groupsOf(setup.mission()) : List.of();

@@ -431,7 +431,7 @@ final class MissionKit {
   /** A level for missions: 2000 by 2000, a floor, a start point at (300, 100) pointing up. */
   static TestWorlds.Builder level() {
     return TestWorlds.level(2000, 2000)
-        .modes(MissionDef.MODE)
+        .modes(LevelDef.MODE_MISSION)
         .box("floor", 0, 0, 2000, 40)
         .spawn(300, 100, 90);
   }

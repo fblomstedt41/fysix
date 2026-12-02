@@ -179,29 +179,24 @@ final class Computers {
    * Sends a group in for a mission (FX_R10.04.23): each of its ships not in play comes in at its
    * place, protected as a ship that comes back is, in the group's own slots. A ship of the group
    * still in play stays where it is.
-   *
-   * @return how many came in
    */
-  int send(String group) {
+  void send(String group) {
     int g = groups.indexOf(group);
     if (g < 0) {
-      return 0;
+      return;
     }
     int slot = first + fixed + waveSlots;
     for (int k = 0; k < g; k++) {
       slot += ofGroup(level, groups.get(k));
     }
-    int sent = 0;
     for (int e = 0; e < level.enemies().size(); e++) {
       if (level.enemies().get(e).group().equals(group)) {
         if (ships.destroyed[slot]) {
           bringIn(slot, e, true);
-          sent++;
         }
         slot++;
       }
     }
-    return sent;
   }
 
   /** How many of the waves' slots, of the first {@code used}, have a ship still in the match. */
