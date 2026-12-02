@@ -494,11 +494,12 @@ class ComputerShipsTest {
   void aGuardGoesIntoItsZoneAndTakesOnOnlyAShipInsideIt() {
     ZoneDef zone = area("gard", 9500, 9500, 10_500, 10_500);
     EnemyDef guard = with(ship("vakt", "enemy-fighter", 11_500, 10_000, "guard"), "", "gard", "");
-    // The player hovers outside the zone, within the guard's range.
+    // The player hovers outside the zone, 350 e from the guard's way in: well within the
+    // distance at which a ship on a path or an escort would take it on.
     Run outside =
         new Run(
             level(
-                List.of(new SpawnDef(11_200, 10_600, 0)),
+                List.of(new SpawnDef(11_000, 10_350, 0)),
                 List.of(),
                 List.of(zone),
                 List.of(),

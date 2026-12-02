@@ -22,6 +22,13 @@ final class EditorTexts {
   /** The word for each choice of a field, by field, an equals sign and the choice. */
   static final Map<String, String> CHOICES;
 
+  /**
+   * The heading of each entry of a list of records the panel shows, by the list, such as {@code
+   * "Våg {0}"} for the level's waves: the entry's number fills it.
+   */
+  static final Map<String, String> ENTRIES =
+      Collections.singletonMap("LevelDef.waves", "editor.wave");
+
   static {
     Map<String, String> labels = new LinkedHashMap<>();
     Map<String, String> help = new LinkedHashMap<>();
@@ -58,6 +65,7 @@ final class EditorTexts {
         "field.levelDef.gravityRole",
         "fieldHelp.levelDef.gravityRole");
     field(labels, help, "LevelDef.minView", "field.levelDef.minView", "fieldHelp.levelDef.minView");
+    field(labels, help, "LevelDef.waves", "field.levelDef.waves", "fieldHelp.levelDef.waves");
     field(labels, help, "LevelDef.maxView", "field.levelDef.maxView", "fieldHelp.levelDef.maxView");
     field(labels, help, "WallDef.id", "field.wallDef.id", "fieldHelp.wallDef.id");
     field(labels, help, "WallDef.points", "field.wallDef.points", "fieldHelp.wallDef.points");

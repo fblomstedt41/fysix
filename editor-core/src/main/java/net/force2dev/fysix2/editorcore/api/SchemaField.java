@@ -20,6 +20,8 @@ import java.util.List;
  * @param optional whether the field may be left out (null), such as a body's orbit
  * @param editable whether it is changed in the panel; the format version is the editor's, and the
  *     level's lists of objects are changed by placing and removing objects
+ * @param names the kind of object of the level whose name the field holds, such as a path for a
+ *     computer ship's path, so that it is chosen among them; null when it names none
  */
 public record SchemaField(
     String type,
@@ -31,7 +33,8 @@ public record SchemaField(
     Object defaultValue,
     List<String> choices,
     boolean optional,
-    boolean editable) {
+    boolean editable,
+    ObjectKind names) {
 
   /** Copies the list. */
   public SchemaField {

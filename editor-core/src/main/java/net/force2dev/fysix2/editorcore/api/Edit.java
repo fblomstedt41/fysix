@@ -18,17 +18,21 @@ public sealed interface Edit {
 
   /**
    * Sets a field of the level itself: its name, builder, description, modes and settings
-   * (FX_R11.02). The lists of objects are changed with the other edits, and the format version is
-   * the editor's.
+   * (FX_R11.02), and its waves (FX_R09.01.04, FX_R11.22). The lists of objects are changed with the
+   * other edits, and the format version is the editor's. A list of records is set whole, or one of
+   * its records' fields by its place in the list, from 0.
    *
-   * @param path the field, such as {@code "edge"} or {@code "uniformGravity.y"}
+   * @param path the field, such as {@code "edge"}, {@code "uniformGravity.y"}, {@code "waves"} or
+   *     {@code "waves.2.pause"}
    * @param value the new value, of the field's type; a whole number may be given for a decimal one
    */
   record SetLevelField(String path, Object value) implements Edit {}
 
   /**
-   * Sets a field of an object (FX_R11.06). Renaming a body also renames it in the orbits of the
-   * bodies that circle it. A name that is empty or already taken is refused.
+   * Sets a field of an object (FX_R11.06). Renaming an object renames it where other objects name
+   * it: a body in the orbits of the bodies that circle it, a path, zone or computer ship in the
+   * computer ships that follow, guard or escort it (FX_R12.07). A name that is empty or already
+   * taken is refused.
    *
    * @param target the object
    * @param path the field, such as {@code "radius"}, {@code "material"} or {@code "orbit.radius"}
@@ -62,6 +66,32 @@ public sealed interface Edit {
       points = List.copyOf(points);
     }
   }
+
+  /**
+   * Draws a new path through the given points (FX_R11.23); its name is the editor's defaults'. With
+   * a mirror on, its images are drawn too (FX_R11.10).
+   *
+   * @param points the points in the order a ship flies them
+   * @param loop true when a ship flies on from the last point to the first; false when it turns at
+   *     each end
+   */
+  record AddPath(List<Point> points, boolean loop) implements Edit {
+
+    /** Copies the list. */
+    public AddPath {
+      points = List.copyOf(points);
+    }
+  }
+
+  /**
+   * Renames a group of computer ships (FX_R11.22): every ship of the group, and every wave that
+   * sends the group in, take the new name. A name that is empty, or that another group has, is
+   * refused, and so is a group no ship and no wave has.
+   *
+   * @param from the group's name
+   * @param to its new name
+   */
+  record RenameGroup(String from, String to) implements Edit {}
 
   /**
    * Moves objects (FX_R11.04). A body in orbit around a fixed point moves its whole orbit; a moon
@@ -117,7 +147,9 @@ public sealed interface Edit {
 
   /**
    * Copies objects, the copies moved by a distance (FX_R11.04). Each copy gets a name of its own,
-   * and a gate the number after the highest; a moon copied with its body circles the copy.
+   * and a gate the number after the highest; a copy names the copies of what its original names
+   * among the objects copied with it: a moon copied with its body circles the copy, and a computer
+   * ship copied with its path, zone or escorted ship follows, guards or escorts the copy.
    *
    * @param targets the objects, one or more
    * @param dx distance to the right of the copies from the originals, in e
@@ -133,7 +165,8 @@ public sealed interface Edit {
 
   /**
    * Removes objects (FX_R11.04), and the mirror images linked to them (FX_R11.10). A moon whose
-   * body is removed is left pointing at a body that is missing, which the check reports.
+   * body is removed, or a computer ship whose path, zone or escorted ship is, is left pointing at
+   * one that is missing, which the check reports.
    *
    * @param targets the objects, one or more
    */
@@ -146,27 +179,28 @@ public sealed interface Edit {
   }
 
   /**
-   * Adds a corner to a wall or zone (FX_R11.03).
+   * Adds a corner to a wall or zone, or a point to a path (FX_R11.03, FX_R11.23).
    *
-   * @param target the wall or zone
+   * @param target the wall, zone or path
    * @param index where the new corner goes, 0 to the number of corners
    * @param point the corner
    */
   record AddPoint(ObjectId target, int index, Point point) implements Edit {}
 
   /**
-   * Moves a corner of a wall or zone (FX_R11.03).
+   * Moves a corner of a wall or zone, or a point of a path (FX_R11.03, FX_R11.23).
    *
-   * @param target the wall or zone
+   * @param target the wall, zone or path
    * @param index the corner, from 0
    * @param point where it goes
    */
   record MovePoint(ObjectId target, int index, Point point) implements Edit {}
 
   /**
-   * Removes a corner of a wall or zone (FX_R11.03).
+   * Removes a corner of a wall or zone, or a point of a path (FX_R11.03, FX_R11.23). One left with
+   * fewer than {@link ObjectKind#fewestPoints()} is the check's to report.
    *
-   * @param target the wall or zone
+   * @param target the wall, zone or path
    * @param index the corner, from 0
    */
   record RemovePoint(ObjectId target, int index) implements Edit {}

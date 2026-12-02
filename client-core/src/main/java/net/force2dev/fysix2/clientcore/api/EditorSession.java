@@ -67,7 +67,9 @@ public final class EditorSession {
 
   /** What a tool of the canvas does with the mouse (FX_R11.03, FX_R11.04). */
   public enum Tool {
-    /** Chooses objects, moves them, and moves, adds and removes a wall's corners. */
+    /**
+     * Chooses objects, moves them, and moves, adds and removes a wall's corners or a path's points.
+     */
     SELECT,
     /** Turns the chosen objects about their middle. */
     ROTATE,
@@ -77,6 +79,11 @@ public final class EditorSession {
     WALL,
     /** Draws a zone, corner by corner. */
     ZONE,
+    /**
+     * Draws a path for computer ships, point by point: Enter ends it open, a click on its first
+     * point ends it as a loop (FX_R11.23).
+     */
+    PATH,
     /** Places a planet. */
     BODY,
     /** Places a loose object. */
@@ -99,6 +106,12 @@ public final class EditorSession {
     MINE,
     /** Places a ship the computer flies, with a behaviour (FX_R12.06, FX_R12.07). */
     ENEMY,
+    /**
+     * Composes a group of computer ships that a wave sends in: a click on a ship puts it in the
+     * group in hand, or takes it out; the property panel shows the group, its ships by class and
+     * count, and the waves that send it (FX_R11.22).
+     */
+    GROUP,
     /** Lets go a probe body: press where, drag its velocity (FX_R11.09). */
     PROBE,
     /** Test plays the level from where it is clicked (FX_R11.01). */
@@ -366,7 +379,9 @@ public final class EditorSession {
 
   /**
    * The rows of the property panel, made from the level format's schema: the chosen object's, or
-   * the level's own when nothing is chosen.
+   * the level's own when nothing is chosen, with its waves when it is made for the mode Waves; with
+   * the group tool in hand, the group's. A field that names an object, as a computer ship's path,
+   * zone or ship to escort, is chosen among the level's objects of that kind (FX_R12.07).
    *
    * @return the rows
    */

@@ -16,6 +16,7 @@ import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
@@ -179,6 +180,14 @@ public final class Transforms {
                   t.y(enemy.x(), enemy.y()),
                   "headingDegrees",
                   t.angle(enemy.headingDegrees())));
+      case PathDef path -> {
+        // A path keeps its order when it is mirrored: its image is flown the mirrored way.
+        List<Point> points = new ArrayList<>();
+        for (Point p : path.points()) {
+          points.add(t.apply(p));
+        }
+        yield RecordFields.copy(path, changes("points", points));
+      }
       default -> throw new IllegalArgumentException("not an object of a level: " + def.getClass());
     };
   }

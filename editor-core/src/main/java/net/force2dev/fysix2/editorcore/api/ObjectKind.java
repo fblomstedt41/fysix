@@ -8,6 +8,7 @@ import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TurretDef;
@@ -41,7 +42,9 @@ public enum ObjectKind {
   /** A mine. */
   MINE("mines", MineDef.class),
   /** A ship the computer flies, with a behaviour (FX_R12.06, FX_R12.07). */
-  ENEMY("enemies", EnemyDef.class);
+  ENEMY("enemies", EnemyDef.class),
+  /** A path computer ships can follow: points in order, open or a loop (FX_R11.23). */
+  PATH("paths", PathDef.class);
 
   private final String listName;
   private final Class<? extends Record> type;
@@ -85,5 +88,26 @@ public enum ObjectKind {
    */
   public boolean polygon() {
     return this == WALL || this == ZONE;
+  }
+
+  /**
+   * Whether objects of this kind are drawn point by point, and their points can be added, moved and
+   * removed one by one (FX_R11.03, FX_R11.23): the polygons, and the paths, whose points are a line
+   * flown in order.
+   *
+   * @return true for walls, zones and paths
+   */
+  public boolean drawn() {
+    return polygon() || this == PATH;
+  }
+
+  /**
+   * The fewest points an object of this kind that is drawn has in a level file: three corners for a
+   * polygon, two points for a path.
+   *
+   * @return the least number of points; 0 for a kind that is not drawn
+   */
+  public int fewestPoints() {
+    return polygon() ? 3 : this == PATH ? 2 : 0;
   }
 }

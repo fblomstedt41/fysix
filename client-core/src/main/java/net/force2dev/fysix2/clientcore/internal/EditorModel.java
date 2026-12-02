@@ -7,6 +7,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.EditorSession.Button;
@@ -32,11 +34,13 @@ import net.force2dev.fysix2.editorcore.api.Schema;
 import net.force2dev.fysix2.editorcore.api.Snapping;
 import net.force2dev.fysix2.editorcore.api.Symmetry;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.WaveDef;
 
 /**
  * The editor's window as logic (docs/adr/0058): the level being edited, the chosen objects, the
@@ -83,7 +87,7 @@ public final class EditorModel {
   static final double TIME_SPAN = 60;
 
   /** The keys of the tools (FX_R11.17). */
-  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZBASGPOKLCIHQT".split(""));
+  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZYBASGPOKLCIHUQT".split(""));
 
   /** The keys of the commands. */
   static final Map<Command, String> COMMAND_KEYS =
@@ -130,6 +134,12 @@ public final class EditorModel {
   private boolean warned;
   private boolean savedOwn;
   private Point testFrom;
+
+  /**
+   * The group the group tool composes (FX_R11.22): a group of the level's computer ships, or the
+   * name a new group will have once a ship is put in it.
+   */
+  String group = "";
 
   /** The view: the world point in the middle of the canvas, and pixels per e. */
   double cameraX;
@@ -276,6 +286,7 @@ public final class EditorModel {
       case SCALE -> texts.get("tool.scale");
       case WALL -> texts.get("tool.wall");
       case ZONE -> texts.get("tool.zone");
+      case PATH -> texts.get("tool.path");
       case BODY -> texts.get("tool.body");
       case FREE_BODY -> texts.get("tool.freeBody");
       case SPAWN -> texts.get("tool.spawn");
@@ -287,6 +298,7 @@ public final class EditorModel {
       case CONTAINER -> texts.get("tool.container");
       case MINE -> texts.get("tool.mine");
       case ENEMY -> texts.get("tool.enemy");
+      case GROUP -> texts.get("tool.group");
       case PROBE -> texts.get("tool.probe");
       case TEST -> texts.get("tool.test");
     };
@@ -322,6 +334,7 @@ public final class EditorModel {
       case CONTAINER -> texts.get("kind.container");
       case MINE -> texts.get("kind.mine");
       case ENEMY -> texts.get("kind.enemy");
+      case PATH -> texts.get("kind.path");
     };
   }
 
@@ -400,6 +413,21 @@ public final class EditorModel {
     pointer.cancel();
     tool = next;
     status = "";
+    if (next == Tool.GROUP) {
+      // The group of a chosen ship in one; else the group last in hand; else the level's first,
+      // or a new one.
+      String chosen = "";
+      for (ObjectId id : selection) {
+        if (chosen.isEmpty() && document.object(id).def() instanceof EnemyDef enemy) {
+          chosen = enemy.group();
+        }
+      }
+      List<String> groups = groups(document.level());
+      group =
+          !chosen.isEmpty()
+              ? chosen
+              : !group.isEmpty() ? group : groups.isEmpty() ? newGroup() : groups.get(0);
+    }
   }
 
   /**
@@ -641,6 +669,9 @@ public final class EditorModel {
    * @return what it shows the properties of
    */
   public String propertiesTitle() {
+    if (tool == Tool.GROUP) {
+      return texts.format("editor.groupTitle", group);
+    }
     if (selection.size() > 1) {
       return texts.format("editor.chosenMany", selection.size());
     }
@@ -668,24 +699,77 @@ public final class EditorModel {
 
   private List<PropertyRows.Row> rows() {
     LevelDef level = document.level();
-    String self =
-        selection.size() == 1 && document.object(selection.get(0)).def() instanceof BodyDef body
-            ? body.id()
-            : null;
-    List<String> bodies = new ArrayList<>();
-    for (BodyDef body : level.bodies()) {
-      if (!body.id().equals(self)) {
-        bodies.add(body.id());
-      }
+    if (tool == Tool.GROUP) {
+      return GroupRows.of(this);
     }
-    PropertyRows maker = new PropertyRows(schema, texts, bodies);
+    PropertyRows maker = new PropertyRows(schema, texts, names());
     if (selection.isEmpty()) {
-      return maker.of(level);
+      List<PropertyRows.Row> rows = new ArrayList<>(maker.of(level));
+      if (!level.modes().contains(LevelDef.MODE_WAVES) && level.waves().isEmpty()) {
+        // Waves are for the mode Waves; a level not made for it is not offered them.
+        rows.removeIf(row -> row.shown().path().equals(WAVES));
+      }
+      return rows;
     }
     if (selection.size() == 1) {
       return maker.of(document.object(selection.get(0)).def());
     }
     return List.of();
+  }
+
+  /** The level's list of waves, and the row of how many there are. */
+  static final String WAVES = "waves";
+
+  /**
+   * What the fields that name something can name: the level's objects of each kind but the one
+   * chosen, its groups, and the classes the game's computer ships fly.
+   */
+  private PropertyRows.Names names() {
+    ObjectId self = selection.size() == 1 ? selection.get(0) : null;
+    Map<ObjectKind, List<String>> objects = new EnumMap<>(ObjectKind.class);
+    for (ListedObject listed : ObjectList.search(document, "")) {
+      if (listed.id().kind().named() && !listed.id().equals(self)) {
+        objects.computeIfAbsent(listed.id().kind(), k -> new ArrayList<>()).add(listed.name());
+      }
+    }
+    List<String> ships = new ArrayList<>();
+    data.enemyShips.forEach(ship -> ships.add(ship.id()));
+    return new PropertyRows.Names(objects, groups(document.level()), ships);
+  }
+
+  /**
+   * The groups of a level's computer ships (FX_R11.22): the names its ships carry, in the order
+   * they first come, then any a wave sends that no ship carries.
+   *
+   * @param level the level
+   * @return the names
+   */
+  static List<String> groups(LevelDef level) {
+    List<String> groups = new ArrayList<>();
+    for (EnemyDef enemy : level.enemies()) {
+      if (!enemy.group().isEmpty() && !groups.contains(enemy.group())) {
+        groups.add(enemy.group());
+      }
+    }
+    for (WaveDef wave : level.waves()) {
+      for (String name : wave.groups()) {
+        if (!groups.contains(name)) {
+          groups.add(name);
+        }
+      }
+    }
+    return groups;
+  }
+
+  /** A name for a new group that no group of the level has. */
+  String newGroup() {
+    List<String> taken = groups(document.level());
+    String base = texts.get("editor.groupBase");
+    int n = 1;
+    while (taken.contains(base + "-" + n) || (base + "-" + n).equals(group)) {
+      n++;
+    }
+    return base + "-" + n;
   }
 
   private PropertyRows.Row row(String path) {
@@ -705,6 +789,14 @@ public final class EditorModel {
    */
   public void enter(String path, String text) {
     PropertyRows.Row row = row(path);
+    if (tool == Tool.GROUP) {
+      GroupRows.enter(this, path, text);
+      return;
+    }
+    if (path.equals(WAVES)) {
+      waves(row, text);
+      return;
+    }
     if (row.shown().kind() == EditorSession.Kind.NUMBER) {
       Double number = PropertyRows.parse(text);
       if (number == null) {
@@ -728,6 +820,29 @@ public final class EditorModel {
   public void choose(String path, int index) {
     PropertyRows.Row row = row(path);
     Object value = row.values().get(index);
+    if (tool == Tool.GROUP) {
+      GroupRows.choose(this, path, value);
+      return;
+    }
+    Matcher waveGroups = WAVE_GROUPS.matcher(path);
+    if (waveGroups.matches()) {
+      // A wave's groups keep their order: a group turned on is sent last, one turned off goes.
+      int wave = Integer.parseInt(waveGroups.group(1));
+      List<String> sent = new ArrayList<>(document.level().waves().get(wave).groups());
+      if (sent.contains((String) value)) {
+        sent.removeIf(value::equals);
+      } else {
+        sent.add((String) value);
+      }
+      set(path, sent);
+      return;
+    }
+    if (path.equals("behaviour")
+        && selection.size() == 1
+        && document.object(selection.get(0)).def() instanceof EnemyDef enemy) {
+      behaviour(enemy, (String) value);
+      return;
+    }
     if (row.shown().kind() == EditorSession.Kind.CHOICES) {
       List<Object> chosen = new ArrayList<>();
       for (int i = 0; i < row.values().size(); i++) {
@@ -746,6 +861,55 @@ public final class EditorModel {
     }
     set(path, value);
   }
+
+  /** The path of a wave's groups in the panel, such as {@code "waves.2.groups"}. */
+  private static final Pattern WAVE_GROUPS = Pattern.compile("waves\\.(\\d+)\\.groups");
+
+  /**
+   * Gives the chosen computer ship a behaviour (FX_R12.07). What it names for another behaviour is
+   * cleared in the same step, so that it names only what its behaviour uses.
+   */
+  private void behaviour(EnemyDef enemy, String behaviour) {
+    ObjectId id = selection.get(0);
+    List<Edit> edits = new ArrayList<>();
+    edits.add(new Edit.SetField(id, "behaviour", behaviour));
+    for (String field : PropertyRows.BEHAVIOUR_FIELDS.values()) {
+      boolean used = field.equals(PropertyRows.BEHAVIOUR_FIELDS.get(behaviour));
+      if (!used && !((String) PropertyRows.read(enemy, field)).isEmpty()) {
+        edits.add(new Edit.SetField(id, field, ""));
+      }
+    }
+    apply(edits);
+  }
+
+  /**
+   * Sets how many waves the level has (FX_R11.22): fewer drops the last ones; more adds copies of
+   * the last, or a first that sends every group of the level after no pause.
+   */
+  private void waves(PropertyRows.Row row, String text) {
+    Double number = PropertyRows.parse(text);
+    if (number == null || number < 0 || number != Math.rint(number)) {
+      status = texts.format("editor.notANumber", row.shown().label(), text);
+      return;
+    }
+    LevelDef level = document.level();
+    List<WaveDef> waves = new ArrayList<>(level.waves());
+    int wanted = (int) Math.min(number, waves.size() + MOST_NEW_WAVES);
+    while (waves.size() > wanted) {
+      waves.remove(waves.size() - 1);
+    }
+    while (waves.size() < wanted) {
+      if (waves.isEmpty() && groups(level).isEmpty()) {
+        status = texts.get("editor.noGroups");
+        return;
+      }
+      waves.add(waves.isEmpty() ? new WaveDef(groups(level), 0) : waves.get(waves.size() - 1));
+    }
+    apply(new Edit.SetLevelField(WAVES, waves));
+  }
+
+  /** How many waves one number typed adds at most, so that a slip of the keys adds no thousands. */
+  private static final int MOST_NEW_WAVES = 20;
 
   private OrbitDef orbitHere() {
     OrbitDef orbit = data.editorDefaults.orbit();
@@ -776,8 +940,18 @@ public final class EditorModel {
    * @return whether it was carried out
    */
   boolean apply(Edit edit) {
+    return apply(List.of(edit));
+  }
+
+  /**
+   * Carries out edits as one step; when one is refused, none is, and the status says why.
+   *
+   * @param edits the edits
+   * @return whether they were carried out
+   */
+  boolean apply(List<Edit> edits) {
     try {
-      document.apply(edit);
+      document.apply(edits);
       afterChange();
       return true;
     } catch (IllegalArgumentException e) {
@@ -891,6 +1065,7 @@ public final class EditorModel {
     selection.clear();
     pointer.cancel();
     tool = Tool.SELECT;
+    group = "";
     time = 0;
     probeFrom = null;
     fitted = false;

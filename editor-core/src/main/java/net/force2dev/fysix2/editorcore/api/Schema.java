@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.editorcore.internal.FieldTexts;
 import net.force2dev.fysix2.editorcore.internal.RecordFields;
+import net.force2dev.fysix2.editorcore.internal.References;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 
@@ -30,7 +31,7 @@ public final class Schema {
     collect(defaults.orbit(), examples);
     collect(defaults.star(), examples);
     for (Class<? extends Record> type : types(LevelDef.class)) {
-      // A record no tool makes yet, such as a path or a wave, starts empty.
+      // A record the defaults have no example of, such as a wave, starts empty.
       if (!examples.containsKey(type)) {
         collect(RecordFields.blank(type), examples);
       }
@@ -84,7 +85,8 @@ public final class Schema {
    * "uniformGravity.y"}, has the unit of the field that holds the point.
    *
    * @param type the record the path starts from
-   * @param path the field's name, or a path with dots such as {@code "orbit.radius"}
+   * @param path the field's name, or a path with dots such as {@code "orbit.radius"}; an entry of a
+   *     list of records by its place, as {@code "waves.0.pause"}
    * @return the field, with {@link SchemaField#path()} as given
    * @throws IllegalArgumentException when there is no such field
    */
@@ -92,7 +94,14 @@ public final class Schema {
     Class<? extends Record> at = type;
     SchemaField found = null;
     Unit holder = null;
+    Class<? extends Record> entry = null;
     for (String name : path.split("\\.", -1)) {
+      if (entry != null && name.matches("\\d{1,9}")) {
+        // The place of an entry in a list of records: its fields follow.
+        at = entry;
+        entry = null;
+        continue;
+      }
       if (at == null) {
         throw new IllegalArgumentException("'" + path + "' goes inside a field that has none");
       }
@@ -102,6 +111,10 @@ public final class Schema {
       }
       found = named(at, name, path);
       at = found.valueType().isRecord() ? found.valueType().asSubclass(Record.class) : null;
+      entry =
+          found.elementType() != null && found.elementType().isRecord()
+              ? found.elementType().asSubclass(Record.class)
+              : null;
     }
     return new SchemaField(
         type.getSimpleName(),
@@ -113,7 +126,8 @@ public final class Schema {
         found.defaultValue(),
         found.choices(),
         found.optional(),
-        found.editable());
+        found.editable(),
+        found.names());
   }
 
   private SchemaField named(Class<? extends Record> type, String name, String path) {
@@ -134,9 +148,12 @@ public final class Schema {
         component.getType() == List.class
             ? RecordFields.elementType(component.getGenericType())
             : null;
-    // The level's lists of records are placed or drawn, not typed: its objects, and the paths and
-    // waves that the editor's later tools will make.
-    boolean objectList = type == LevelDef.class && element != null && element.isRecord();
+    // The level's lists of objects are placed or drawn, not typed; its waves are the panel's
+    // (FX_R11.22).
+    boolean objectList = false;
+    for (ObjectKind kind : ObjectKind.values()) {
+      objectList |= type == LevelDef.class && kind.listName().equals(component.getName());
+    }
     return new SchemaField(
         type.getSimpleName(),
         component.getName(),
@@ -147,7 +164,8 @@ public final class Schema {
         example == null ? null : RecordFields.get(example, component.getName()),
         FieldTexts.choices(key),
         RecordFields.NULLABLE.contains(key),
-        !objectList && !key.equals("LevelDef.formatVersion"));
+        !objectList && !key.equals("LevelDef.formatVersion"),
+        References.named(type, component.getName()));
   }
 
   /** The record types reachable from a record type, itself first. */

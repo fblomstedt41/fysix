@@ -13,9 +13,11 @@ import net.force2dev.fysix2.editorcore.api.ObjectList;
 import net.force2dev.fysix2.editorcore.api.PhysicsAids;
 import net.force2dev.fysix2.editorcore.api.Symmetry;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.WallDef;
@@ -26,7 +28,8 @@ import net.force2dev.fysix2.sim.api.Vec2;
  * The editor's canvas and overview map as shapes (docs/adr/0058): the level as the game draws it,
  * the bodies where they are at the time shown with the circles they follow (FX_R11.08), the gravity
  * field when it is shown (FX_R11.07), the probe's path (FX_R11.09), the mirror's lines (FX_R11.10),
- * the chosen objects and what the mouse is doing.
+ * the paths of computer ships with the way they are flown (FX_R11.23), the ships of the group in
+ * hand (FX_R11.22), the chosen objects and what the mouse is doing.
  */
 final class EditorCanvas {
 
@@ -41,6 +44,12 @@ final class EditorCanvas {
 
   /** The size of a start point's mark and a corner's handle, in pixels at the reference height. */
   private static final double MARK = 9;
+
+  /** How strongly a path is drawn: it is a plan, not a thing in the world. */
+  private static final float PATH = 0.55f;
+
+  /** How large a ship of the group in hand is ringed, in pixels at the reference height. */
+  private static final double GROUP_RING = 20;
 
   private EditorCanvas() {}
 
@@ -60,6 +69,21 @@ final class EditorCanvas {
       field(m, aids, camera, scale, out);
     }
     LevelMarks.addPlaced(level, m.turretRadius(), camera, w, h, out);
+    for (PathDef path : level.paths()) {
+      pathLine(path, camera, w, h, scale, out);
+    }
+    for (EnemyDef enemy : level.enemies()) {
+      if (GroupRows.inHand(m, enemy)) {
+        out.add(
+            new DrawList.Disc(
+                camera.screenX(enemy.x(), w),
+                camera.screenY(enemy.y(), h),
+                (float) (GROUP_RING * scale),
+                false,
+                Palette.FLAME,
+                0.9f));
+      }
+    }
 
     List<BodyPlace> places = aids == null ? null : aids.bodies(m.time);
     for (int i = 0; i < level.bodies().size(); i++) {
@@ -245,7 +269,7 @@ final class EditorCanvas {
         xs, ys, level.width(), level.height(), camera, m.width, m.height, Palette.FLAME, 0.8f, out);
   }
 
-  /** The chosen objects: a box round each, and the corners of one chosen wall or zone. */
+  /** The chosen objects: a box round each, and the corners of one chosen wall, zone or path. */
   private static void chosen(EditorModel m, CameraState camera, double scale, DrawList out) {
     for (ObjectId id : m.selection) {
       ListedObject listed = ObjectList.locate(m.document, id);
@@ -282,7 +306,9 @@ final class EditorCanvas {
     }
   }
 
-  /** What the mouse is doing: a wall being drawn, a box, a move, a turn or a scale. */
+  /**
+   * What the mouse is doing: a wall, zone or path being drawn, a box, a move, a turn or a scale.
+   */
   private static void pointer(EditorModel m, CameraState camera, DrawList out) {
     EditorPointer p = m.pointer;
     if (!p.drawing.isEmpty()) {
@@ -413,6 +439,34 @@ final class EditorCanvas {
             Palette.FLAME,
             0.9f));
     return out;
+  }
+
+  /**
+   * A path of computer ships (FX_R11.23): its line, closed when it is a loop, a dot at each point,
+   * and an arrow along its first side the way it is flown.
+   */
+  private static void pathLine(
+      PathDef path, CameraState camera, int w, int h, double scale, DrawList out) {
+    float[] xy = screen(path.points(), camera, w, h);
+    out.add(new DrawList.Polyline(xy, path.loop(), GameScene.COMPUTER, PATH));
+    for (int i = 0; i < xy.length; i += 2) {
+      out.add(
+          new DrawList.Dot(
+              xy[i], xy[i + 1], (float) (MARK * scale * 0.5), GameScene.COMPUTER, PATH));
+    }
+    if (xy.length >= 4) {
+      float dx = xy[2] - xy[0];
+      float dy = xy[3] - xy[1];
+      SceneBuilder.addHeadedLine(
+          xy[0] + dx * 0.4f,
+          xy[1] + dy * 0.4f,
+          xy[0] + dx * 0.6f,
+          xy[1] + dy * 0.6f,
+          scale,
+          GameScene.COMPUTER,
+          PATH,
+          out);
+    }
   }
 
   /** A start point: a ship's nose pointing the way it starts. */

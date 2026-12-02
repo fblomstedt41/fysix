@@ -1,6 +1,6 @@
 # 0066 The editor's paths, groups, waves and behaviours, and the rest of W6
 
-**Status:** in force. 2026-12-02. Wave W6, its last part. Written in English at the customer's request.
+**Status:** in force. 2026-12-02. Wave W6, its last part. Changes `editorcore.api`: `ObjectKind.PATH` with `drawn()` and `fewestPoints()`, `Edit.AddPath` and `Edit.RenameGroup`, `SchemaField.names`; and `EditorSession.Tool` (`PATH`, `GROUP`) in `clientcore.api`. No file format changes. Written in English at the customer's request.
 
 ## Context
 
@@ -28,3 +28,66 @@
 
 - **The enemies' difficulty chosen in the setup reaches their pilots** (`WavesGameTest.theEnemiesDifficultyChosenInTheSetupIsTheOneTheirPilotsFlyAt`). The game is given bots' data whose hard level thinks again only every two seconds (the slowest the format allows). A drone of a level of the player's own is flown for six seconds with "svåra" chosen, then with "medel", and its recorded controls are read: the hard pilot changed its turn, thrust and aim at most three times, the medium pilot some forty. A planted fault flying the computer's ships always at medium, the one `0065`'s audit found unnoticed, now fails it.
 - **A computer ship is drawn with its class's outline in the embers' colour** (`WavesGameTest.aComputerShipIsDrawnWithItsClassesOutlineInTheEmbersColour`). Before the wave no closed outline of the pane is in the embers' colour; with the drone in play exactly one is, and its sides, each as a share of the first, are the drone's within 1 %. Three planted faults were caught: the player's outline for the computer's ship (the fighter's sides differ by 7 %), the player's colour, and no computer ship drawn.
+
+### The path tool (FX_R11.23)
+
+- **A path is an object of the level** (`ObjectKind.PATH`, the list `paths`), as walls and zones are: it has a name, is in the object list, is chosen, moved, turned, scaled, mirrored, copied and removed as they are, and undone as they are.
+- **Drawn point by point** with the tool **Väg / Path** (key Y): each click adds a point, fastened to the grid and to angles as a wall's corners are; Enter ends the path open; a click on its first point, once it has three, ends it as a loop; Delete takes back the last point; Esc lets it go. Fewer than two points are refused with a word in the status line (`ObjectKind.fewestPoints`: three for a polygon, two for a path).
+- **Its points are edited as a wall's corners** with the select tool: dragged; the other button on a point removes it, on a side adds one there. A path that is no loop has no side from its last point back to its first.
+- **`Edit.AddPath(points, loop)`** draws it as one step; `AddPoint`, `MovePoint` and `RemovePoint` take a path as they take a wall (`ObjectKind.drawn()`). A path left with one point is the check's to report, as a wall with two corners is: the format refuses it when the level is saved.
+- **Transforms:** its points move, turn and scale with it. A mirrored path keeps the order of its points, so that its image is flown the mirrored way; a mirrored polygon is listed backwards, which a path must not be.
+- **The canvas** draws a path in the computer's colour, fainter than the world: its line, closed when it is a loop, a dot at each point, and an arrow along its first side the way it is flown.
+- **The editor's defaults** (`data/editor/defaults.json`) have an example path, so that a placed path, which `SchemaTest` places of every kind, has a form; the tool draws a path rather than places one.
+
+### Choosing a ship's behaviour in the window (FX_R12.07)
+
+- **The behaviour is a choice** of the five, as before. **What it names is chosen among the level's objects of that kind**, not typed: the path among the paths, the zone among the zones, the ship to escort among the other computer ships; "none" first. A name the ship holds of an object that is gone is offered too, so that it shows and can be changed.
+- **Only the field of its behaviour is shown,** or one that is still set, so that a name left from another behaviour can be cleared.
+- **Changing the behaviour clears in the same step** what the ship named for another behaviour, since the simulation's check refuses a name the behaviour does not use. Undo brings both back.
+- **The ship's class is a choice** among the classes the game's computer ships fly.
+- **What a field names is in the schema:** `SchemaField.names` gives the kind of object, for `OrbitDef.around` (a body), `EnemyDef.path`, `EnemyDef.zone` and `EnemyDef.escort`; one table in `editor-core` (`References`) says it, and the editor renames and copies by it.
+- **Renaming** a path, zone or computer ship renames it in the ships that follow, guard or escort it, as a body is renamed in its moons' orbits. **A copy** of a ship copied with its path, zone or escorted ship names the copy; copied alone, it names the original.
+- **The check** lists a ship whose behaviour names something the level lacks, with the ship as the object to go to. It is the simulation's own check (`0065`); a test now shows it reaches the editor's list and the window.
+- **A whole run:** a path drawn with the mouse, a ship placed and told in the panel to follow it, and a test play from the editor: the ship flies round the loop, point after point in order, more than once (`EditorShipsTest`).
+
+### The group tool and the waves (FX_R11.22)
+
+- **A group is the ships that carry its name,** as the level format has it (`0065`). The tool composes a group from placed ships; "by class and count" is how the panel shows it, since the format has no group of classes.
+- **The tool Grupp / Group** (key U): a click on a computer ship puts it in the group in hand; a click on one already in it takes it out, and it is then in play from the start. A click on anything else says to click a ship. The ships of the group in hand are ringed on the canvas.
+- **The group in hand** is the group of a chosen ship when the tool is taken, else the one last in hand, else the level's first, else a new one, named `grupp-1` (`group-1` in English) or the first such name free.
+- **Its panel** replaces the property panel while the tool is in hand: the group in hand, chosen among the level's groups or a new one; its name, which renames it (`Edit.RenameGroup`: in every ship of it and every wave that sends it, in one step; an empty name, a name another group has, and a group nothing has are refused); its ships by class and count; and the waves that send it, each turned on or off.
+- **The waves are fields of the level's panel,** shown when the level is made for the mode Waves or has waves: how many there are, and for each wave its groups, each turned on or off, and its pause. More waves add copies of the last, or a first that sends every group after no pause; fewer drop the last. A level with no group is told to make one first.
+- **A wave's groups keep their order:** a group turned on is sent last, and one turned off goes, every time it is named. The panel names a group once; a file that names one twice keeps it so until it is turned off.
+- **A field of a list of records is reached by its place:** `Edit.SetLevelField("waves.1.pause", 8)`, which `RecordFields` and `Schema.field` read. The schema's level lists that are not objects, the waves, are now editable; `SchemaTest` changes the waves and each field of a wave, and saves and reads them back.
+- **A whole run:** two ships put in a group with the tool, a wave set to send it after two seconds, and a test play: the ship in play from the start is there, the group's two wait, and come in with the wave (`EditorShipsTest`).
+- **FX_R11.22 stays `pågår`.** Its text is a tool for groups "som en händelse kan skicka in". In this wave the waves send groups; the events that can send them come with the missions in W7. Whether a wave counts as such an event is a question for the customer (below).
+
+### Planted faults against the editor's rules
+
+Each was planted alone, the tests run, and the source put back. All twelve were caught:
+
+| Fault | Caught by |
+|---|---|
+| a path drawn is never a loop | `PathsAndGroupsTest.aPathIsDrawnOpenOrAsALoop…` |
+| a renamed path, zone or ship is not renamed in the ships that name it | `PathsAndGroupsTest.aShipGoesOnFollowing…`, `…aShipCopiedWith…` |
+| a renamed group keeps its old name in the waves | `PathsAndGroupsTest.aGroupRenamedIsRenamed…` |
+| the schema says no field names an object | `PathsAndGroupsTest.theSchemaSays…` |
+| a changed behaviour keeps what another named | `EditorShipsTest.aShipsBehaviourIsChosen…` |
+| every reference row shown whatever the behaviour | `EditorShipsTest.aShipsBehaviourIsChosen…` |
+| an open path has a side back to its first point | `EditorShipsTest.aPathIsDrawnWithTheMouse…` |
+| a click on the first point ends the path open | `EditorShipsTest.aPathIsDrawnWithTheMouse…`, `…aShipGivenAPath…` |
+| the group tool never takes a ship out | `EditorShipsTest.groupsAreComposed…` |
+| a new wave sends no group | `EditorShipsTest.groupsAreComposed…`, `…aGroupComposed…` |
+| a level not for the waves is offered them | `EditorShipsTest.groupsAreComposed…` |
+| a wave's groups lose their order | `EditorShipsTest.groupsAreComposed…` |
+
+Two faults planted against the ships' flight were caught too: a ship that never flies its path (`EditorShipsTest.aShipGivenAPath…`), and the panel's choice of behaviour ignored.
+
+### A guard's test made sharper
+
+`0065`'s audit (its note 7) asked whether `ComputerShipsTest.aGuardGoesIntoItsZoneAndTakesOnOnlyAShipInsideIt` tells "only a ship inside the zone" from "inside the zone or within notice". It did not: a planted fault making the guard attack a ship within notice too passed. The player outside the zone now hovers 350 e from the guard's way in, well within notice; the fault now fails the test, and the guard as built passes it.
+
+### What the editor changes as data
+
+- **FX_R07.04's exception is gone:** `SchemaTest` no longer names paths and waves as waiting for their tools. Every field of a path and of a wave is changed with an edit and read back from the saved file.
+- **The text walk** (`TextWalkTest`) reaches every new text: it draws a path, gives the computer ship each behaviour with what it names, asks for waves before there is a group, works the group tool through each thing it says, and sets the waves in the level's panel.

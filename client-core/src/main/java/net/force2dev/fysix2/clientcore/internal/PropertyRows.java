@@ -2,12 +2,19 @@ package net.force2dev.fysix2.clientcore.internal;
 
 import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
+import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.editorcore.api.Schema;
 import net.force2dev.fysix2.editorcore.api.SchemaField;
+import net.force2dev.fysix2.format.api.EnemyDef;
+import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.Point;
 
 /**
@@ -15,7 +22,9 @@ import net.force2dev.fysix2.format.api.Point;
  * (FX_R11.06): every field the panel edits, with its label, help, unit and value in the language in
  * force. A point is two rows, x and y; a nested record, such as a wall's material, is its fields; a
  * field that may be left out, such as a body's orbit, is a row that sets it going or stops it, and
- * its fields when it is set.
+ * its fields when it is set. A field that names an object of the level is chosen among them
+ * (FX_R12.07); a list of records, as the level's waves, is a row of how many there are and the rows
+ * of each, by its number (FX_R11.22).
  */
 final class PropertyRows {
 
@@ -27,16 +36,34 @@ final class PropertyRows {
    */
   record Row(EditorSession.PropertyRow shown, List<Object> values) {}
 
+  /**
+   * The names the fields that name something can take, besides none.
+   *
+   * @param objects the level's objects of each kind a field names, by kind; the object whose panel
+   *     it is left out, for a body cannot circle itself, nor a ship escort itself
+   * @param groups the groups of the level's computer ships, for a wave's groups
+   * @param ships the classes the game's computer ships fly, for a computer ship's class
+   */
+  record Names(Map<ObjectKind, List<String>> objects, List<String> groups, List<String> ships) {
+
+    /** Copies the lists. */
+    Names {
+      Map<ObjectKind, List<String>> copied = new EnumMap<>(ObjectKind.class);
+      objects.forEach((kind, list) -> copied.put(kind, List.copyOf(list)));
+      objects = copied;
+      groups = List.copyOf(groups);
+      ships = List.copyOf(ships);
+    }
+  }
+
   private final Schema schema;
   private final Texts texts;
+  private final Names names;
 
-  /** The names a field that names a body can take, besides none. */
-  private final List<String> bodies;
-
-  PropertyRows(Schema schema, Texts texts, List<String> bodies) {
+  PropertyRows(Schema schema, Texts texts, Names names) {
     this.schema = schema;
     this.texts = texts;
-    this.bodies = List.copyOf(bodies);
+    this.names = names;
   }
 
   /**
@@ -52,12 +79,23 @@ final class PropertyRows {
   }
 
   private void add(Class<? extends Record> type, Record value, String prefix, List<Row> rows) {
+    add(type, value, prefix, "", rows);
+  }
+
+  /** The rows of a record, their labels after a heading, as an entry's of a list has. */
+  private void add(
+      Class<? extends Record> type, Record value, String prefix, String heading, List<Row> rows) {
     for (SchemaField field : schema.fields(type)) {
-      if (!field.editable()) {
+      if (!field.editable() || !shown(value, field)) {
         continue;
       }
       int before = rows.size();
       fieldRows(type, value, prefix, field, rows);
+      if (!heading.isEmpty()) {
+        for (int i = before; i < rows.size(); i++) {
+          rows.set(i, headed(rows.get(i), heading));
+        }
+      }
       // The field's own rows get its default; a nested record's rows have their fields' own.
       String path = prefix + field.path();
       for (int i = before; i < rows.size(); i++) {
@@ -70,6 +108,45 @@ final class PropertyRows {
     }
   }
 
+  /**
+   * Whether a field's row is shown: a computer ship's path, zone and ship to escort only for the
+   * behaviour that uses it, or while it is set, so that one left over can be cleared (FX_R12.07).
+   */
+  private static boolean shown(Record value, SchemaField field) {
+    if (!(value instanceof EnemyDef enemy) || field.names() == null) {
+      return true;
+    }
+    String uses = BEHAVIOUR_FIELDS.get(enemy.behaviour());
+    return field.path().equals(uses) || !((String) read(value, field.path())).isEmpty();
+  }
+
+  /** The field of a computer ship each behaviour names its object in. */
+  static final Map<String, String> BEHAVIOUR_FIELDS = behaviourFields();
+
+  private static Map<String, String> behaviourFields() {
+    Map<String, String> fields = new LinkedHashMap<>();
+    fields.put(EnemyDef.PATH, "path");
+    fields.put(EnemyDef.GUARD, "zone");
+    fields.put(EnemyDef.ESCORT, "escort");
+    return Collections.unmodifiableMap(fields);
+  }
+
+  private static Row headed(Row row, String heading) {
+    EditorSession.PropertyRow shown = row.shown();
+    return new Row(
+        new EditorSession.PropertyRow(
+            shown.path(),
+            heading + shown.label(),
+            shown.help(),
+            shown.kind(),
+            shown.value(),
+            shown.unit(),
+            shown.preset(),
+            shown.choices(),
+            shown.chosen()),
+        row.values());
+  }
+
   private void fieldRows(
       Class<? extends Record> type,
       Record value,
@@ -80,7 +157,31 @@ final class PropertyRows {
     String key = type.getSimpleName() + "." + field.path();
     Object current = read(value, field.path());
     Class<?> valueType = field.valueType();
-    if (valueType == Point.class) {
+    if (field.names() != null || key.equals("EnemyDef.ship")) {
+      List<String> among =
+          field.names() != null
+              ? names.objects().getOrDefault(field.names(), List.of())
+              : names.ships();
+      rows.add(named(path, key, field, (String) current, among));
+    } else if (key.equals("WaveDef.groups")) {
+      rows.add(groups(path, key, (List<?>) current));
+    } else if (valueType == List.class
+        && field.elementType().isRecord()
+        && field.elementType() != Point.class) {
+      // A list of records, as the level's waves: how many, and each by its number.
+      List<?> entries = (List<?>) current;
+      rows.add(number(path, label(key), help(key), entries.size(), ""));
+      for (int i = 0; i < entries.size(); i++) {
+        String heading =
+            texts.format("editor.entry", texts.format(EditorTexts.ENTRIES.get(key), i + 1));
+        add(
+            field.elementType().asSubclass(Record.class),
+            (Record) entries.get(i),
+            path + "." + i + ".",
+            heading,
+            rows);
+      }
+    } else if (valueType == Point.class) {
       Point point = (Point) current;
       String unit = unit(type, field.path());
       rows.add(number(path + ".x", label(key) + " x", help(key), point.x(), unit));
@@ -96,14 +197,14 @@ final class PropertyRows {
       rows.add(number(path, label(key), help(key), current, unit(type, field.path())));
     } else if (valueType == boolean.class) {
       rows.add(flag(path, label(key), help(key), (boolean) current));
-    } else if (valueType == String.class && (!field.choices().isEmpty() || field.optional())) {
+    } else if (valueType == String.class && !field.choices().isEmpty()) {
       rows.add(choice(path, key, field, (String) current));
     } else if (valueType == String.class) {
       rows.add(row(path, label(key), help(key), EditorSession.Kind.TEXT, (String) current, ""));
     } else if (valueType == List.class && field.elementType() == String.class) {
       rows.add(choices(path, key, field, (List<?>) current));
     } else {
-      // A list of corners, edited on the level rather than in the panel.
+      // A list of corners or points, edited on the level rather than in the panel.
       int count = current instanceof List<?> list ? list.size() : 0;
       rows.add(
           row(
@@ -111,9 +212,14 @@ final class PropertyRows {
               label(key),
               help(key),
               EditorSession.Kind.INFO,
-              texts.format("editor.corners", count),
+              texts.format(pointsWord(type), count),
               ""));
     }
+  }
+
+  /** How the points of a record are counted: a path's are points, a polygon's corners. */
+  private static String pointsWord(Class<?> type) {
+    return type == PathDef.class ? "editor.points" : "editor.corners";
   }
 
   /**
@@ -130,17 +236,21 @@ final class PropertyRows {
       text = texts.get(flag ? "editor.yes" : "editor.no");
     } else if (value instanceof Record) {
       text = texts.get("editor.yes");
-    } else if (value == null) {
+    } else if (value == null || (field.names() != null && value.equals(""))) {
       text = texts.get(field.valueType().isRecord() ? "editor.no" : "editor.none");
     } else if (value instanceof List<?> list && field.elementType() == String.class) {
       List<String> words = new ArrayList<>();
       for (Object choice : list) {
-        words.add(
-            texts.get(EditorTexts.CHOICES.get(field.type() + "." + field.path() + "=" + choice)));
+        String word = EditorTexts.CHOICES.get(field.type() + "." + field.path() + "=" + choice);
+        words.add(word == null ? (String) choice : texts.get(word));
       }
       text = String.join(", ", words);
+    } else if (value instanceof List<?> list && field.elementType() == Point.class) {
+      text =
+          texts.format(
+              field.type().equals("PathDef") ? "editor.points" : "editor.corners", list.size());
     } else if (value instanceof List<?> list) {
-      text = texts.format("editor.corners", list.size());
+      text = format(list.size());
     } else if (!field.choices().isEmpty()) {
       text = texts.get(EditorTexts.CHOICES.get(field.type() + "." + field.path() + "=" + value));
     } else {
@@ -165,26 +275,84 @@ final class PropertyRows {
         row.values());
   }
 
+  /**
+   * A field that names something, chosen among what there is to name: none first, then each by its
+   * name. None is null for a field that may be left out, as a moon's body, and empty for one that
+   * may not; a computer ship's class has no none. A name the field holds that is not among them is
+   * offered too, so that it shows.
+   */
+  private Row named(
+      String path, String key, SchemaField field, String current, List<String> among) {
+    List<String> words = new ArrayList<>();
+    List<Object> values = new ArrayList<>();
+    List<Boolean> chosen = new ArrayList<>();
+    if (field.names() != null) {
+      words.add(texts.get("editor.none"));
+      String none = field.optional() ? null : "";
+      values.add(none);
+      chosen.add(current == null || current.equals(none));
+    }
+    List<String> offered = new ArrayList<>(among);
+    if (current != null && !current.isEmpty() && !offered.contains(current)) {
+      offered.add(current);
+    }
+    for (String name : offered) {
+      words.add(name);
+      values.add(name);
+      chosen.add(name.equals(current));
+    }
+    String shown = texts.get("editor.none");
+    for (int i = 0; i < values.size(); i++) {
+      if (chosen.get(i)) {
+        shown = words.get(i);
+      }
+    }
+    return new Row(
+        new EditorSession.PropertyRow(
+            path, label(key), help(key), EditorSession.Kind.CHOICE, shown, "", "", words, chosen),
+        values);
+  }
+
+  /**
+   * A wave's groups: each group of the level's computer ships, on when the wave sends it, and one
+   * the wave sends that no ship has, so that it can be turned off.
+   */
+  private Row groups(String path, String key, List<?> current) {
+    List<String> offered = new ArrayList<>(names.groups());
+    for (Object group : current) {
+      if (!offered.contains((String) group)) {
+        offered.add((String) group);
+      }
+    }
+    List<Object> values = new ArrayList<>(offered);
+    List<Boolean> chosen = new ArrayList<>();
+    for (String group : offered) {
+      chosen.add(current.contains(group));
+    }
+    List<String> sent = new ArrayList<>();
+    current.forEach(group -> sent.add((String) group));
+    return new Row(
+        new EditorSession.PropertyRow(
+            path,
+            label(key),
+            help(key),
+            EditorSession.Kind.CHOICES,
+            String.join(", ", sent),
+            "",
+            "",
+            offered,
+            chosen),
+        values);
+  }
+
   private Row choice(String path, String key, SchemaField field, String current) {
     List<String> words = new ArrayList<>();
     List<Object> values = new ArrayList<>();
     List<Boolean> chosen = new ArrayList<>();
-    if (field.optional()) {
-      // A field naming a body: none, or one of the level's bodies.
-      words.add(texts.get("editor.none"));
-      values.add(null);
-      chosen.add(current == null);
-      for (String body : bodies) {
-        words.add(body);
-        values.add(body);
-        chosen.add(body.equals(current));
-      }
-    } else {
-      for (String choice : field.choices()) {
-        words.add(texts.get(EditorTexts.CHOICES.get(key + "=" + choice)));
-        values.add(choice);
-        chosen.add(choice.equals(current));
-      }
+    for (String choice : field.choices()) {
+      words.add(texts.get(EditorTexts.CHOICES.get(key + "=" + choice)));
+      values.add(choice);
+      chosen.add(choice.equals(current));
     }
     String value = current == null ? texts.get("editor.none") : current;
     for (int i = 0; i < values.size(); i++) {
@@ -302,7 +470,7 @@ final class PropertyRows {
     return Double.isFinite(value) ? value : null;
   }
 
-  private static Object read(Record record, String name) {
+  static Object read(Record record, String name) {
     for (RecordComponent component : record.getClass().getRecordComponents()) {
       if (component.getName().equals(name)) {
         try {

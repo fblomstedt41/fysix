@@ -25,6 +25,7 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -144,13 +145,6 @@ class SchemaTest {
   }
 
   /**
-   * The lists of the level that no tool of the editor makes yet: the paths of computer ships and
-   * the waves, whose tools come in W6's last part (FX_R11.22, FX_R11.23). Until then FX_R07.04 is
-   * not met for them.
-   */
-  private static final List<String> AWAITING_TOOLS = List.of("paths", "waves");
-
-  /**
    * FX_R07.04: every field a level file stores can be changed in the editor. Each field of the
    * level and of every kind of object is set to a new value with an edit, and the level saved and
    * read back has it.
@@ -164,11 +158,14 @@ class SchemaTest {
     List<String> changed = new ArrayList<>();
     for (SchemaField field : SCHEMA.fields(LevelDef.class)) {
       if (field.editable()) {
+        if (field.path().equals("waves")) {
+          // Waves belong to the mode Waves alone.
+          document.apply(new Edit.SetLevelField("modes", List.of(LevelDef.MODE_WAVES)));
+        }
         changeAll(document, null, LevelDef.class, field.path(), changed);
       } else {
         assertTrue(
             field.path().equals("formatVersion")
-                || AWAITING_TOOLS.contains(field.path())
                 || (field.valueType() == List.class
                     && List.of(ObjectKind.values()).stream()
                         .anyMatch(k -> k.listName().equals(field.path()))),
@@ -194,6 +191,11 @@ class SchemaTest {
     assertTrue(changed.contains("BodyDef.star.reach"), changed.toString());
     assertTrue(changed.contains("MineDef.anchored"), changed.toString());
     assertTrue(changed.contains("PickupDef.rounds"), changed.toString());
+    assertTrue(changed.contains("PathDef.points"), changed.toString());
+    assertTrue(changed.contains("PathDef.loop"), changed.toString());
+    assertTrue(changed.contains("LevelDef.waves"), changed.toString());
+    assertTrue(changed.contains("LevelDef.waves.0.groups"), changed.toString());
+    assertTrue(changed.contains("LevelDef.waves.0.pause"), changed.toString());
     assertTrue(changed.size() > 70, changed.size() + " fields changed");
   }
 
@@ -224,6 +226,13 @@ class SchemaTest {
         id == null ? new Edit.SetLevelField(path, after) : new Edit.SetField(id, path, after));
     assertEquals(after, saved(document, id, path), type.getSimpleName() + "." + path);
     changed.add(type.getSimpleName() + "." + path);
+    if (field.valueType() == List.class && field.elementType().isRecord()) {
+      // A list of records, as the waves: each field of its first entry, by its place.
+      Class<? extends Record> element = field.elementType().asSubclass(Record.class);
+      for (SchemaField inner : SCHEMA.fields(element)) {
+        changeAll(document, id, type, path + ".0." + inner.path(), changed);
+      }
+    }
   }
 
   /** The value of a field after saving the level and opening it again. */
@@ -275,9 +284,16 @@ class SchemaTest {
       }
       return now + "-changed";
     }
+    if (type == List.class && field.elementType() == String.class && field.choices().isEmpty()) {
+      // A wave's groups: any names.
+      return List.of("second", "third");
+    }
     if (type == List.class && field.elementType() == String.class) {
       List<String> first = List.of(field.choices().get(0));
       return first.equals(now) ? List.of(field.choices().get(1)) : first;
+    }
+    if (type == List.class && field.elementType() == WaveDef.class) {
+      return List.of(new WaveDef(List.of("first"), 5));
     }
     if (type == List.class && field.elementType() == Point.class) {
       List<Point> moved = new ArrayList<>();
@@ -294,6 +310,10 @@ class SchemaTest {
   private static Object read(Record record, String path) {
     Object at = record;
     for (String name : path.split("\\.", -1)) {
+      if (at instanceof List<?> list) {
+        at = list.get(Integer.parseInt(name));
+        continue;
+      }
       Object next = null;
       for (RecordComponent component : at.getClass().getRecordComponents()) {
         if (component.getName().equals(name)) {

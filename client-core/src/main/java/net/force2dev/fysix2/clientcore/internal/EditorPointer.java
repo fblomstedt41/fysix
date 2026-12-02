@@ -10,14 +10,16 @@ import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.editorcore.api.ObjectList;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 
 /**
  * What the mouse does on the editor's canvas, by the tool in hand (FX_R11.03, FX_R11.04): choose,
- * move, turn and scale objects, move, add and remove a polygon's corners, draw walls and zones
- * corner by corner, place objects, let go a probe body, and pan the view. A drag is shown while it
+ * move, turn and scale objects, move, add and remove a polygon's corners and a path's points, draw
+ * walls, zones and paths point by point (FX_R11.23), place objects, put computer ships in a group
+ * and take them out (FX_R11.22), let go a probe body, and pan the view. A drag is shown while it
  * goes on, and becomes one edit when the button is let go, so that it is one step to undo.
  */
 final class EditorPointer {
@@ -55,7 +57,7 @@ final class EditorPointer {
   double pivotX;
   double pivotY;
 
-  /** The corners of the wall or zone being drawn, in the world. */
+  /** The corners of the wall or zone, or the points of the path, being drawn, in the world. */
   final List<Point> drawing = new ArrayList<>();
 
   EditorPointer(EditorModel model) {
@@ -206,20 +208,22 @@ final class EditorPointer {
     double wx = m.worldX(x);
     double wy = m.worldY(y);
     switch (m.tool) {
-      case WALL, ZONE -> {
+      case WALL, ZONE, PATH -> {
         if (drawing.size() >= 3) {
           Point first = drawing.get(0);
           double fx = (first.x() - m.cameraX) * m.zoom + m.width / 2.0;
           double fy = (first.y() - m.cameraY) * m.zoom + m.height / 2.0;
           if (Math.hypot(fx - x, fy - y) <= EditorModel.HIT) {
-            finishPolygon();
+            // Back at the first point: a polygon is closed, a path made a loop.
+            finish(true);
             return;
           }
         }
         drawing.add(
             m.snappedCorner(drawing.isEmpty() ? null : drawing.get(drawing.size() - 1), wx, wy));
-        m.status = m.texts.format("editor.drawing", drawing.size());
+        drawingStatus();
       }
+      case GROUP -> GroupRows.click(m, hit(x, y));
       case BODY -> place(ObjectKind.BODY, wx, wy);
       case FREE_BODY -> place(ObjectKind.FREE_BODY, wx, wy);
       case SPAWN -> place(ObjectKind.SPAWN, wx, wy);
@@ -252,21 +256,47 @@ final class EditorPointer {
     }
   }
 
-  /** Finishes the wall or zone being drawn. */
+  /** What the status line says while a wall, zone or path is drawn. */
+  private void drawingStatus() {
+    m.status =
+        m.tool == Tool.PATH
+            ? m.texts.format("editor.drawingPath", drawing.size())
+            : m.texts.format("editor.drawing", drawing.size());
+  }
+
+  /** Finishes the wall or zone being drawn, or the path, open: Enter's. */
   void finishPolygon() {
+    finish(false);
+  }
+
+  /**
+   * Finishes what is being drawn: a wall or zone, or a path, a loop when it is closed.
+   *
+   * @param closed whether it was closed at its first point
+   */
+  private void finish(boolean closed) {
     if (drawing.isEmpty()) {
       return;
     }
-    if (drawing.size() < 3) {
-      m.status = m.texts.get("editor.polygonShort");
+    ObjectKind kind =
+        switch (m.tool) {
+          case ZONE -> ObjectKind.ZONE;
+          case PATH -> ObjectKind.PATH;
+          default -> ObjectKind.WALL;
+        };
+    if (drawing.size() < kind.fewestPoints()) {
+      m.status = m.texts.get(kind == ObjectKind.PATH ? "editor.pathShort" : "editor.polygonShort");
       return;
     }
-    ObjectKind kind = m.tool == Tool.ZONE ? ObjectKind.ZONE : ObjectKind.WALL;
     List<Point> corners = List.copyOf(drawing);
     drawing.clear();
     List<ObjectId> before = new ArrayList<>();
     m.document.objects().forEach(object -> before.add(object.id()));
-    if (m.apply(new Edit.AddPolygon(kind, corners))) {
+    Edit drawn =
+        kind == ObjectKind.PATH
+            ? new Edit.AddPath(corners, closed)
+            : new Edit.AddPolygon(kind, corners);
+    if (m.apply(drawn)) {
       m.selection.clear();
       for (LevelObject object : m.document.objects()) {
         if (!before.contains(object.id()) && m.selection.isEmpty()) {
@@ -286,7 +316,7 @@ final class EditorPointer {
       return false;
     }
     drawing.remove(drawing.size() - 1);
-    m.status = m.texts.format("editor.drawing", drawing.size());
+    drawingStatus();
     return true;
   }
 
@@ -304,7 +334,8 @@ final class EditorPointer {
   }
 
   /**
-   * The other button on a corner of the one chosen wall or zone removes it; on a side, adds one.
+   * The other button on a corner of the one chosen wall or zone, or a point of the one chosen path,
+   * removes it; on a side, adds one there.
    */
   private boolean cornerClick(float x, float y) {
     List<Point> corners = chosenCorners();
@@ -316,7 +347,7 @@ final class EditorPointer {
       m.apply(new Edit.RemovePoint(m.selection.get(0), at));
       return true;
     }
-    for (int i = 0; i < corners.size(); i++) {
+    for (int i = 0; i < sides(m.document.object(m.selection.get(0)).def(), corners); i++) {
       Point a = screen(corners.get(i));
       Point b = screen(corners.get((i + 1) % corners.size()));
       if (distanceToSegment(x, y, a, b) <= EditorModel.HIT) {
@@ -343,7 +374,10 @@ final class EditorPointer {
     return -1;
   }
 
-  /** The corners of the chosen object when one wall or zone is chosen, otherwise null. */
+  /**
+   * The corners of the chosen object when one wall or zone is chosen, or the points of one chosen
+   * path; otherwise null.
+   */
   List<Point> chosenCorners() {
     if (m.selection.size() != 1) {
       return null;
@@ -355,7 +389,20 @@ final class EditorPointer {
     if (def instanceof ZoneDef zone) {
       return zone.points();
     }
+    if (def instanceof PathDef path) {
+      return path.points();
+    }
     return null;
+  }
+
+  /**
+   * How many sides an object drawn point by point has: one from each point to the next, and from
+   * the last back to the first but for a path that is no loop.
+   */
+  private static int sides(Record def, List<Point> points) {
+    return def instanceof PathDef path && !path.loop()
+        ? Math.max(0, points.size() - 1)
+        : points.size();
   }
 
   /** The object under the mouse, the one drawn last first, or null. */
@@ -366,29 +413,27 @@ final class EditorPointer {
     for (int i = objects.size() - 1; i >= 0; i--) {
       LevelObject object = objects.get(i);
       Record def = object.def();
-      if (def instanceof BodyDef shape) {
-        body--;
-        Point centre = screen(m.bodyAt(body, shape));
-        if (Math.hypot(centre.x() - x, centre.y() - y)
-            <= shape.radius() * m.zoom + EditorModel.HIT) {
-          return object.id();
-        }
-      } else if (def instanceof WallDef wall) {
-        if (onPolygon(wall.points(), x, y)) {
-          return object.id();
-        }
-      } else if (def instanceof ZoneDef zone) {
-        if (onPolygon(zone.points(), x, y)) {
-          return object.id();
-        }
-      } else {
-        ListedObject listed = ObjectList.locate(m.document, object.id());
-        Point centre = screen(new Point(listed.x(), listed.y()));
-        double halfWidth = listed.width() * m.zoom / 2 + EditorModel.HIT;
-        double halfHeight = listed.height() * m.zoom / 2 + EditorModel.HIT;
-        if (Math.abs(centre.x() - x) <= halfWidth && Math.abs(centre.y() - y) <= halfHeight) {
-          return object.id();
-        }
+      boolean under =
+          switch (def) {
+            case BodyDef shape -> {
+              body--;
+              Point centre = screen(m.bodyAt(body, shape));
+              yield Math.hypot(centre.x() - x, centre.y() - y)
+                  <= shape.radius() * m.zoom + EditorModel.HIT;
+            }
+            case WallDef wall -> onPolygon(wall.points(), x, y);
+            case ZoneDef zone -> onPolygon(zone.points(), x, y);
+            case PathDef path -> onLine(path, x, y);
+            default -> {
+              ListedObject listed = ObjectList.locate(m.document, object.id());
+              Point centre = screen(new Point(listed.x(), listed.y()));
+              double halfWidth = listed.width() * m.zoom / 2 + EditorModel.HIT;
+              double halfHeight = listed.height() * m.zoom / 2 + EditorModel.HIT;
+              yield Math.abs(centre.x() - x) <= halfWidth && Math.abs(centre.y() - y) <= halfHeight;
+            }
+          };
+      if (under) {
+        return object.id();
       }
     }
     return null;
@@ -408,6 +453,19 @@ final class EditorPointer {
       }
     }
     return inside;
+  }
+
+  /** Whether the mouse lies on one of a path's sides: a path is a line, with no inside. */
+  private boolean onLine(PathDef path, float x, float y) {
+    List<Point> points = path.points();
+    for (int i = 0; i < sides(path, points); i++) {
+      Point a = screen(points.get(i));
+      Point b = screen(points.get((i + 1) % points.size()));
+      if (distanceToSegment(x, y, a, b) <= EditorModel.HIT) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void box() {

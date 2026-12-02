@@ -151,6 +151,10 @@
     "escort" : "",
     "group" : ""
   } ],
-  "paths" : [ ],
+  "paths" : [ {
+    "id" : "path",
+    "points" : [ { "x" : 400, "y" : 3700 }, { "x" : 1600, "y" : 3700 } ],
+    "loop" : false
+  } ],
   "waves" : [ ]
 }

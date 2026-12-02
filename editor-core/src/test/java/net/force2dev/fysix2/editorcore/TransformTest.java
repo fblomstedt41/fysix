@@ -99,6 +99,8 @@ class TransformTest {
     role(Role.ANGLE, "EnemyDef.headingDegrees");
     role(Role.SIZE, "StarDef.reach", "ContainerDef.radius", "MineDef.trigger");
     role(Role.ANGLE, "TurretDef.directionDegrees");
+    role(Role.KEPT, "PathDef.id", "PathDef.loop");
+    role(Role.CORNERS, "PathDef.points");
   }
 
   private static void role(Role role, String... fields) {

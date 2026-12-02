@@ -420,6 +420,7 @@ class TextWalkTest {
     hand.click(5400, 3800);
     hand.key("Enter");
     seen.editor(editor);
+    walkTheComputersShips(seen, editor, hand);
 
     // Everything chosen at once; then the readings beside the planet, at its surface and far out.
     editor.tool(EditorSession.Tool.SELECT);
@@ -479,6 +480,71 @@ class TextWalkTest {
         editor.open(i);
       }
     }
+    seen.editor(editor);
+  }
+
+  /**
+   * A path, too short at first; the computer ship given each behaviour with what it names; the
+   * waves, before there is a group and after; and the group tool with each thing it says.
+   */
+  private static void walkTheComputersShips(Seen seen, EditorSession editor, EditorHand hand) {
+    editor.tool(EditorSession.Tool.PATH);
+    hand.click(300, 300);
+    hand.key("Enter");
+    seen.editor(editor);
+    hand.click(700, 300);
+    seen.editor(editor);
+    hand.key("Enter");
+    seen.editor(editor);
+    editor.tool(EditorSession.Tool.SELECT);
+    hand.click(1500, 1200);
+    for (int behaviour = 0; behaviour < 5; behaviour++) {
+      editor.choose("behaviour", behaviour);
+      seen.editor(editor);
+      for (String named : List.of("path", "zone", "escort")) {
+        if (editor.properties().stream().anyMatch(row -> row.path().equals(named))) {
+          editor.choose(
+              named,
+              editor.properties().stream()
+                      .filter(row -> row.path().equals(named))
+                      .findFirst()
+                      .orElseThrow()
+                      .choices()
+                      .size()
+                  - 1);
+          seen.editor(editor);
+        }
+      }
+    }
+    hand.key("Escape");
+    editor.choose("modes", 2);
+    editor.enter("waves", "1");
+    seen.editor(editor);
+    editor.tool(EditorSession.Tool.GROUP);
+    seen.editor(editor);
+    hand.click(1500, 1200);
+    seen.editor(editor);
+    hand.click(1500, 1200);
+    seen.editor(editor);
+    hand.click(3000, 3000);
+    seen.editor(editor);
+    editor.enter("groupName", " ");
+    seen.editor(editor);
+    hand.click(1500, 1200);
+    seen.editor(editor);
+    editor.tool(EditorSession.Tool.SELECT);
+    hand.key("Escape");
+    editor.enter("waves", "2");
+    seen.editor(editor);
+    editor.tool(EditorSession.Tool.GROUP);
+    seen.editor(editor);
+    List<String> groups = editor.properties().get(0).choices();
+    editor.choose("group", groups.size() - 1);
+    seen.editor(editor);
+    // The level as it was for the rest of the walk: no waves, its mode off.
+    editor.tool(EditorSession.Tool.SELECT);
+    editor.enter("waves", "0");
+    editor.choose("modes", 2);
     seen.editor(editor);
   }
 
@@ -623,19 +689,7 @@ class TextWalkTest {
               // A person's time that beats the saved one: BestTimesTest.
               "records.new",
               // Every wave beaten: WavesGameTest.
-              "results.wavesWon",
-              // The fields of a path and a wave: no tool of the editor makes them yet (FX_R11.22,
-              // FX_R11.23); TextKeysTest finds them named, and EditorTexts names them.
-              "field.pathDef.id",
-              "fieldHelp.pathDef.id",
-              "field.pathDef.points",
-              "fieldHelp.pathDef.points",
-              "field.pathDef.loop",
-              "fieldHelp.pathDef.loop",
-              "field.waveDef.groups",
-              "fieldHelp.waveDef.groups",
-              "field.waveDef.pause",
-              "fieldHelp.waveDef.pause"));
+              "results.wavesWon"));
 
   @Test
   @Krav("FX_R16.09")

@@ -30,19 +30,32 @@ public final class RecordFields {
    * Reads a field.
    *
    * @param record the record
-   * @param path the field, with dots between the names of nested records
+   * @param path the field, with dots between the names of nested records, and a place from 0 for an
+   *     entry of a list, as in {@code "waves.1.pause"}
    * @return the value
    * @throws IllegalArgumentException when there is no such field
    */
   public static Object get(Record record, String path) {
     Object at = record;
     for (String name : path.split("\\.", -1)) {
-      if (!(at instanceof Record inner)) {
+      if (at instanceof List<?> list) {
+        at = list.get(index(list, name, path));
+      } else if (at instanceof Record inner) {
+        at = read(inner, component(inner.getClass(), name, path));
+      } else {
         throw new IllegalArgumentException("'" + path + "': '" + name + "' is inside nothing");
       }
-      at = read(inner, component(inner.getClass(), name, path));
     }
     return at;
+  }
+
+  /** The place in a list a part of a path names, or an error naming the path. */
+  private static int index(List<?> list, String name, String path) {
+    if (!name.matches("\\d{1,9}") || Integer.parseInt(name) >= list.size()) {
+      throw new IllegalArgumentException(
+          "'" + path + "': '" + name + "' is no place in a list of " + list.size());
+    }
+    return Integer.parseInt(name);
   }
 
   /**
@@ -50,7 +63,8 @@ public final class RecordFields {
    *
    * @param <R> the record's type
    * @param record the record
-   * @param path the field, with dots between the names of nested records
+   * @param path the field, with dots between the names of nested records, and a place from 0 for an
+   *     entry of a list of records, as in {@code "waves.1.pause"}
    * @param value the new value, of the field's type; a whole number may be given for a decimal one
    * @return the copy
    * @throws IllegalArgumentException when there is no such field, or the value does not fit it
@@ -62,6 +76,8 @@ public final class RecordFields {
     Object changed;
     if (dot < 0) {
       changed = fit(record.getClass().getSimpleName() + "." + head, component, value);
+    } else if (component.getType() == List.class) {
+      changed = withEntry(record, component, path.substring(dot + 1), path, value);
     } else {
       Object inner = read(record, component);
       if (!(inner instanceof Record nested)) {
@@ -72,6 +88,27 @@ public final class RecordFields {
     Map<String, Object> changes = new LinkedHashMap<>();
     changes.put(head, changed);
     return copy(record, changes);
+  }
+
+  /**
+   * A list of records with one entry, or a field of it, changed: {@code rest} begins with the
+   * entry's place.
+   */
+  private static List<Object> withEntry(
+      Record record, RecordComponent component, String rest, String path, Object value) {
+    List<Object> list = new ArrayList<>((List<?>) read(record, component));
+    int dot = rest.indexOf('.');
+    int at = index(list, dot < 0 ? rest : rest.substring(0, dot), path);
+    Class<?> element = elementType(component.getGenericType());
+    if (dot >= 0 && list.get(at) instanceof Record entry) {
+      list.set(at, with(entry, rest.substring(dot + 1), value));
+    } else if (dot < 0 && element.isInstance(value) && finite(value)) {
+      list.set(at, value);
+    } else {
+      throw new IllegalArgumentException(
+          "'" + path + "': a " + element.getSimpleName() + " is needed, not " + value);
+    }
+    return list;
   }
 
   /**
@@ -116,7 +153,7 @@ public final class RecordFields {
   /**
    * A record of a type with every field empty: no text, no number, no list, false, and an empty
    * record or none for a nested one. It is what a record starts as that the editor's defaults have
-   * no example of, such as a path or a wave, which no tool makes yet.
+   * no example of, such as a wave, which a level of the defaults may not have.
    *
    * @param <R> the record's type
    * @param type the record type

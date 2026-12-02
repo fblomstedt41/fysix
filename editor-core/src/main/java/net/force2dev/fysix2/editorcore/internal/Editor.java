@@ -13,10 +13,11 @@ import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.editorcore.api.Symmetry;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
-import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.WaveDef;
 
 /**
  * Carries out edits: each takes a state and gives a new one, or refuses with an {@link
@@ -94,6 +95,8 @@ public final class Editor {
           case Edit.SetField set -> setField(state, set);
           case Edit.Place place -> place(state, place);
           case Edit.AddPolygon polygon -> addPolygon(state, polygon);
+          case Edit.AddPath path -> addPath(state, path);
+          case Edit.RenameGroup rename -> renameGroup(state, rename);
           case Edit.Move move -> {
             finite(move.dx(), move.dy());
             yield transform(state, move.targets(), Affine.translation(move.dx(), move.dy()));
@@ -154,18 +157,62 @@ public final class Editor {
       if (!now.equals(old) && names(state).contains(now)) {
         throw new IllegalArgumentException("id: '" + now + "' is already the name of an object");
       }
-      // The moons of a renamed body go on circling it.
+      // What names the object goes on naming it: a moon its body, a computer ship its path, zone
+      // or escorted ship.
+      Map<String, String> renamed = new LinkedHashMap<>();
+      renamed.put(old, now);
       for (int i = 0; i < objects.size(); i++) {
-        if (objects.get(i).def() instanceof BodyDef body
-            && body.orbit() != null
-            && old.equals(body.orbit().around())) {
-          objects.set(
-              i,
-              new LevelObject(objects.get(i).id(), RecordFields.with(body, "orbit.around", now)));
-        }
+        LevelObject other = objects.get(i);
+        objects.set(
+            i,
+            new LevelObject(other.id(), References.renamed(other.def(), object.kind(), renamed)));
       }
     }
     return state.withObjects(objects);
+  }
+
+  /**
+   * Renames a group of computer ships in every ship of it and every wave that sends it (FX_R11.22).
+   */
+  private static State renameGroup(State state, Edit.RenameGroup rename) {
+    String from = rename.from();
+    String to = rename.to() == null ? "" : rename.to().strip();
+    if (to.isEmpty()) {
+      throw new IllegalArgumentException("group: a name is needed");
+    }
+    List<String> groups = new ArrayList<>();
+    for (LevelObject object : state.objects()) {
+      if (object.def() instanceof EnemyDef enemy && !enemy.group().isEmpty()) {
+        groups.add(enemy.group());
+      }
+    }
+    for (WaveDef wave : state.settings().waves()) {
+      groups.addAll(wave.groups());
+    }
+    if (!groups.contains(from)) {
+      throw new IllegalArgumentException("group: no ship and no wave has the group '" + from + "'");
+    }
+    if (!to.equals(from) && groups.contains(to)) {
+      throw new IllegalArgumentException("group: '" + to + "' is already the name of a group");
+    }
+    List<LevelObject> objects = new ArrayList<>();
+    for (LevelObject object : state.objects()) {
+      objects.add(
+          object.def() instanceof EnemyDef enemy && enemy.group().equals(from)
+              ? new LevelObject(object.id(), RecordFields.with(enemy, "group", to))
+              : object);
+    }
+    List<WaveDef> waves = new ArrayList<>();
+    for (WaveDef wave : state.settings().waves()) {
+      List<String> sent = new ArrayList<>();
+      for (String group : wave.groups()) {
+        sent.add(group.equals(from) ? to : group);
+      }
+      waves.add(new WaveDef(sent, wave.pause()));
+    }
+    return state
+        .withObjects(objects)
+        .withSettings(RecordFields.with(state.settings(), "waves", waves));
   }
 
   private State place(State state, Edit.Place place) {
@@ -182,9 +229,26 @@ public final class Editor {
     if (!polygon.kind().polygon()) {
       throw new IllegalArgumentException("only walls and zones are drawn as polygons");
     }
+    finite(polygon.points());
     Record drawn =
         RecordFields.with(defaults.prototype(polygon.kind()), "points", polygon.points());
     return withImages(state, named(state, polygon.kind(), drawn, List.of()));
+  }
+
+  private State addPath(State state, Edit.AddPath path) {
+    finite(path.points());
+    Record drawn =
+        RecordFields.with(
+            RecordFields.with(defaults.prototype(ObjectKind.PATH), "points", path.points()),
+            "loop",
+            path.loop());
+    return withImages(state, named(state, ObjectKind.PATH, drawn, List.of()));
+  }
+
+  private static void finite(List<Point> points) {
+    for (Point point : points) {
+      finite(point.x(), point.y());
+    }
   }
 
   /** Puts a new object in the level, and with a mirror on, its images too. */
@@ -224,8 +288,10 @@ public final class Editor {
   private State copy(State state, Edit.Copy copy) {
     finite(copy.dx(), copy.dy());
     Set<ObjectId> chosen = chosen(state, copy.targets());
-    // First the copies, each with a name of its own; a moon copied with its body circles the copy.
-    Map<String, String> renamed = new LinkedHashMap<>();
+    // First the copies, each with a name of its own; a copy names the copies of what its original
+    // names among those copied: a moon circles the copy of its body, a computer ship follows,
+    // guards or escorts the copy of its path, zone or ship.
+    Map<ObjectKind, Map<String, String>> renamed = new LinkedHashMap<>();
     List<LevelObject> copies = new ArrayList<>();
     List<String> taken = new ArrayList<>();
     for (LevelObject object : state.objects()) {
@@ -233,7 +299,9 @@ public final class Editor {
         LevelObject twin = named(state, object.kind(), object.def(), taken);
         String name = Levels.name(object.def());
         if (name != null) {
-          renamed.put(name, Levels.name(twin.def()));
+          renamed
+              .computeIfAbsent(object.kind(), k -> new LinkedHashMap<>())
+              .put(name, Levels.name(twin.def()));
           taken.add(Levels.name(twin.def()));
         }
         copies.add(twin);
@@ -241,15 +309,11 @@ public final class Editor {
     }
     List<LevelObject> pointed = new ArrayList<>();
     for (LevelObject twin : copies) {
-      if (twin.def() instanceof BodyDef body
-          && body.orbit() != null
-          && renamed.containsKey(body.orbit().around())) {
-        OrbitDef orbit = body.orbit();
-        twin =
-            new LevelObject(
-                twin.id(), RecordFields.with(body, "orbit.around", renamed.get(orbit.around())));
+      Record def = twin.def();
+      for (Map.Entry<ObjectKind, Map<String, String>> kind : renamed.entrySet()) {
+        def = References.renamed(def, kind.getKey(), kind.getValue());
       }
-      pointed.add(twin);
+      pointed.add(new LevelObject(twin.id(), def));
     }
     State withCopies = insert(state, pointed);
     List<ObjectId> ids = new ArrayList<>();
@@ -270,11 +334,11 @@ public final class Editor {
     return state.withObjects(objects);
   }
 
-  /** Adds (0), moves (1) or removes (2) a corner of a wall or zone. */
+  /** Adds (0), moves (1) or removes (2) a corner of a wall or zone, or a point of a path. */
   private static State corners(State state, ObjectId target, int index, Point point, int how) {
     int at = existing(state, target);
     LevelObject object = state.objects().get(at);
-    if (!object.kind().polygon()) {
+    if (!object.kind().drawn()) {
       throw new IllegalArgumentException(object.kind() + " has no corners to edit");
     }
     @SuppressWarnings("unchecked")
