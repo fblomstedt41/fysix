@@ -190,7 +190,7 @@ final class Combat {
     double behindY = anchored && speed > 0 ? ships.vy[i] / speed : sin;
     double x = ships.x[i] - behindX * back;
     double y = ships.y[i] - behindY * back;
-    if (!clear(x, y, radius)) {
+    if (!clear(x, y, radius, anchored)) {
       return false;
     }
     double vx = anchored ? 0 : ships.vx[i] - cos * weapon.muzzleSpeed();
@@ -209,8 +209,11 @@ final class Combat {
     return true;
   }
 
-  /** Tells whether a circle touches no wall, body or loose object. */
-  private boolean clear(double x, double y, double radius) {
+  /**
+   * Tells whether a circle touches no wall, body or loose object; and, for an anchored mine, lies
+   * in no moving body's way, as the level's check asks of the level's own (flight lab W6, B3).
+   */
+  private boolean clear(double x, double y, double radius, boolean anchored) {
     if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
       return false;
     }
@@ -218,7 +221,7 @@ final class Combat {
       double dx = x - bodies.x[b];
       double dy = y - bodies.y[b];
       double reach = bodies.defs[b].radius() + radius;
-      if (dx * dx + dy * dy < reach * reach) {
+      if (dx * dx + dy * dy < reach * reach || (anchored && bodies.inPathOf(b, x, y, radius))) {
         return false;
       }
     }

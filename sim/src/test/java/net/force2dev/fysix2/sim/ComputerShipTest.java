@@ -608,6 +608,40 @@ class ComputerShipTest {
   }
 
   @Test
+  @Krav({"FX_R06.04.06", "FX_R04.18"})
+  void anAnchoredMineIsNotLaidWhereAMovingBodyWouldPassThroughIt() {
+    // A moon of radius 50 circles (2000, 2000) at 600 e. The minelayer, still, 660 e from the
+    // centre and clear of the moon's way, lays its mine 14 e behind its nose: facing out, that is
+    // 646 e from the centre, where the moon would pass through it, as nothing moves an anchored
+    // mine (flight lab W6, B3); facing in, 674 e, clear of the moon.
+    for (double heading : new double[] {180, 0}) {
+      LevelDef level =
+          TestWorlds.level(4000, 4000)
+              .orbiting("måne", 50, 10, 100, 2000, 2000, 600, 20, 0)
+              .spawn(2000 - 660, 2000, heading)
+              .spawn(3500, 3500, 0)
+              .build();
+      Simulation sim =
+          Simulations.create(
+              new MatchSetup(
+                  level,
+                  TestWorlds.tuning(),
+                  TestWorlds.modern(),
+                  List.of(TestWorlds.cannon(), mines(45, true, 6, 1)),
+                  List.of(new Pilot(minelayer(), 0, 1), new Pilot(TestWorlds.fighter(), 1, 1)),
+                  0L));
+      run(sim, 1, Map.of(0, LAY));
+      if (heading == 180) {
+        assertEquals(0, sim.view().freeBodyCount(), "not laid in the moon's way");
+        assertEquals(List.of(8), sim.view().status(0).rounds(), "and it took nothing");
+      } else {
+        assertEquals(1, sim.view().freeBodyCount(), "laid clear of the moon's way");
+        assertEquals(2000 - 674, sim.view().freeBody(0).x(), 1e-9);
+      }
+    }
+  }
+
+  @Test
   @Krav("FX_R06.04.06")
   void aMineNotYetArmedTakesNoHarmFromWhatRunsIntoItAndGoesOffOnceArmed() {
     // The minelayer at rest lays its mine 14 e behind it; a ship of another team flies into the

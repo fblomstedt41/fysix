@@ -11,7 +11,6 @@ import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
-import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -606,36 +605,21 @@ public final class LevelRules {
     }
     for (int b = 0; b < bodies.count; b++) {
       BodyDef body = bodies.defs[b];
-      OrbitDef orbit = body.orbit();
       double reach = body.radius() + radius;
-      if (orbit == null) {
+      if (body.orbit() == null) {
         if (distance(x, y, body.x(), body.y()) < reach) {
           problems.add(where + ": inside the body '" + body.id() + "'");
         }
-      } else {
-        // The body sweeps a ring around its centre, when that centre stands still.
-        double centreX = orbit.centerX();
-        double centreY = orbit.centerY();
-        boolean fixedCentre = orbit.around() == null;
-        for (BodyDef other : bodies.defs) {
-          if (other.id().equals(orbit.around()) && other.orbit() == null) {
-            centreX = other.x();
-            centreY = other.y();
-            fixedCentre = true;
-          }
-        }
+      } else if (fixed && bodies.circlesStillCentre(b)) {
         // A ship must not start where a body will run it over, nor stand there anchored, as a
         // turret or an anchored mine does: nothing pushes it aside. A loose object may lie in a
         // body's path, as long as it does not start inside the body.
-        if (fixedCentre && fixed) {
-          double fromCentre = distance(x, y, centreX, centreY);
-          if (StrictMath.abs(fromCentre - orbit.radius()) < reach) {
-            problems.add(where + ": in the path of the body '" + body.id() + "'");
-          }
-        } else if (distance(x, y, bodies.x[b], bodies.y[b]) < reach) {
-          // Checked where the body is at the start.
-          problems.add(where + ": inside the body '" + body.id() + "'");
+        if (bodies.inPathOf(b, x, y, radius)) {
+          problems.add(where + ": in the path of the body '" + body.id() + "'");
         }
+      } else if (distance(x, y, bodies.x[b], bodies.y[b]) < reach) {
+        // Checked where the body is at the start.
+        problems.add(where + ": inside the body '" + body.id() + "'");
       }
     }
   }
