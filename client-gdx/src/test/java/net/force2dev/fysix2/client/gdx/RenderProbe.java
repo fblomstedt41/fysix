@@ -74,7 +74,7 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *       with its front and, the same moment, without
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  *   <li>{@code editor.png}: the level editor's window on Tvillingarna, with the gravity field shown
- *       and the moon chosen (no reference image yet: the image review judges it)
+ *       and the moon chosen
  * </ul>
  */
 public final class RenderProbe extends ApplicationAdapter {
@@ -390,7 +390,7 @@ public final class RenderProbe extends ApplicationAdapter {
     }
   }
 
-  /** The editor's window, entered from the main menu, with the level given a name and a mode. */
+  /** The editor's window, entered from the main menu, on Tvillingarna with its moon chosen. */
   private void renderEditor() {
     GameSession game = openGame();
     game.frame(1.0 / 60);
