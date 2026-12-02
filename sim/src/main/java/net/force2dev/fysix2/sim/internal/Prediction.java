@@ -2,13 +2,15 @@ package net.force2dev.fysix2.sim.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.Vec2;
 
 /**
- * Works out where a ship would go with the engine off (FX_R04.21): the same gravity and speed
- * limits as the step, with the bodies where they will be. Walls are not considered.
+ * Works out where a ship would go with the engine off (FX_R04.21): the same gravity, speed limits,
+ * drag, currents, soft edge and wrap as the step, with the bodies where they will be. Walls are not
+ * considered.
  */
 final class Prediction {
 
@@ -21,13 +23,32 @@ final class Prediction {
   private final Ships ships;
   private final double[] velocity = new double[2];
   private final double[] pull = new double[2];
+  private final Zones zones;
+  private final double keep;
+  private final boolean soft;
+  private final boolean wraps;
+  private final double width;
+  private final double height;
 
-  Prediction(Bodies bodies, Tuning tuning, Gravity gravity, Rules rules, Ships ships) {
+  Prediction(
+      Bodies bodies,
+      Tuning tuning,
+      Gravity gravity,
+      Rules rules,
+      Ships ships,
+      LevelDef level,
+      Zones zones) {
     this.bodies = bodies;
     this.tuning = tuning;
     this.gravity = gravity;
     this.rules = rules;
     this.ships = ships;
+    this.zones = zones;
+    this.keep = StrictMath.exp(-level.drag() * DT);
+    this.soft = LevelDef.EDGE_SOFT.equals(level.edge());
+    this.wraps = LevelDef.EDGE_WRAP.equals(level.edge());
+    this.width = level.width();
+    this.height = level.height();
   }
 
   PredictedPath path(
@@ -74,6 +95,21 @@ final class Prediction {
       SpeedLimits.cap(velocity, tuning);
       px += velocity[0] * DT;
       py += velocity[1] * DT;
+      // As the step does after moving a ship: the level's drag, the soft edge, the zones' drag
+      // toward their current, and then the wrap (flyglabb.md W5, B2).
+      if (keep != 1 || soft || zones.any()) {
+        velocity[0] =
+            velocity[0] * keep + (soft ? Edges.back(px, width, tuning.edgeSoftPush, DT) : 0);
+        velocity[1] =
+            velocity[1] * keep + (soft ? Edges.back(py, height, tuning.edgeSoftPush, DT) : 0);
+        if (zones.any()) {
+          zones.drag(px, py, velocity, DT);
+        }
+      }
+      if (wraps) {
+        px = Edges.around(px, width);
+        py = Edges.around(py, height);
+      }
       for (int b = 0; b < bodies.count; b++) {
         double dx = bodies.positionX(b, at + 1) - px;
         double dy = bodies.positionY(b, at + 1) - py;

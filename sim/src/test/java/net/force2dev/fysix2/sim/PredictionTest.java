@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.Simulation;
@@ -67,6 +69,46 @@ class PredictionTest {
       bent = Math.max(bent, Math.abs(now.y() - 12_500));
     }
     assertTrue(bent > 100, "the path should have been bent by gravity: " + bent);
+  }
+
+  @Test
+  @Krav({"FX_R04.21", "FX_R04.16", "FX_R07.03.09", "FX_R07.05"})
+  void thePredictedPathFollowsTheLevelsDragCurrentsSoftEdgeAndWrap() {
+    List<LevelDef> levels =
+        List.of(
+            TestWorlds.level(50_000, 50_000).drag(0.2).spawn(10_000, 25_000, 0).build(),
+            TestWorlds.level(50_000, 50_000)
+                .zone(
+                    "ström", 0, 0, 50_000, 50_000, new Point(0, 0), 1, new Point(0, 300), 0, false)
+                .spawn(10_000, 25_000, 0)
+                .build(),
+            TestWorlds.level(5000, 5000).edge(LevelDef.EDGE_SOFT).spawn(4000, 2500, 0).build(),
+            TestWorlds.level(5000, 5000).edge(LevelDef.EDGE_WRAP).spawn(4000, 2500, 0).build());
+    for (LevelDef level : levels) {
+      Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+      TestWorlds.run(sim, 240, TestWorlds.thrust());
+      ShipState start = sim.view().ship(0);
+      PredictedPath path =
+          sim.view()
+              .predictPath(start.x(), start.y(), start.velocityX(), start.velocityY(), 12.0, 48);
+      double straight = 0;
+      for (int i = 0; i < path.points().size(); i++) {
+        TestWorlds.coast(sim, 30);
+        ShipState now = sim.view().ship(0);
+        Vec2 expected = path.points().get(i);
+        String where = level.edge() + ", drag " + level.drag() + ", point " + i;
+        assertEquals(expected.x(), now.x(), 1e-6, where);
+        assertEquals(expected.y(), now.y(), 1e-6, where);
+        double t = 0.25 * (i + 1);
+        straight =
+            Math.max(
+                straight,
+                Math.hypot(
+                    start.x() + start.velocityX() * t - now.x(),
+                    start.y() + start.velocityY() * t - now.y()));
+      }
+      assertTrue(straight > 100, "the level bent or slowed the path: " + straight);
+    }
   }
 
   @Test

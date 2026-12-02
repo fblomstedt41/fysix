@@ -192,9 +192,10 @@ public interface WorldView {
   double escapeSpeedAt(double x, double y);
 
   /**
-   * Works out where a ship would go from a given state with the engine off: under gravity only,
-   * with the bodies moving as they will (FX_R04.21). Walls are not considered. Nothing in the world
-   * is changed.
+   * Works out where a ship would go from a given state with the engine off: under gravity, the
+   * level's drag, the zones' drag and currents, a soft edge's pull and a wrapping edge, with the
+   * bodies moving as they will (FX_R04.21). Walls are not considered. Nothing in the world is
+   * changed.
    *
    * @param x x of the start
    * @param y y of the start

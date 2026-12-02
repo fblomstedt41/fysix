@@ -143,7 +143,7 @@ public final class World implements Simulation {
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, free);
-    this.prediction = new Prediction(bodies, tuning, pull, rules, ships);
+    this.prediction = new Prediction(bodies, tuning, pull, rules, ships, level, zones);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     this.waves = new Waves(ships, free, shots, combat, tuning);
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
@@ -446,8 +446,7 @@ public final class World implements Simulation {
 
   /** The change of speed in a step that a soft edge gives at a place along one axis. */
   private double back(double at, double size) {
-    double beyond = at < 0 ? at : (at > size ? at - size : 0);
-    return -beyond * tuning.edgeSoftPush * DT;
+    return Edges.back(at, size, tuning.edgeSoftPush, DT);
   }
 
   /** What leaves the field on one side comes in on the other (FX_R07.05). */
@@ -467,8 +466,7 @@ public final class World implements Simulation {
   }
 
   private static double around(double at, double size) {
-    double inside = at - StrictMath.floor(at / size) * size;
-    return inside >= size ? 0 : inside;
+    return Edges.around(at, size);
   }
 
   private void moveShip(int i, long now) {

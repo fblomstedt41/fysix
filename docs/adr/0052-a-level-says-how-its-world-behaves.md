@@ -73,3 +73,9 @@ The flight lab review found a level whose edge wraps, with a cave floor along it
 A shaft whose walls go on across the seam passes. So does any level whose edge does not wrap. No shipped level is refused: Brunnen wraps, and its walls pass.
 
 **Not covered:** shots, which are smaller than ships. A shot that wraps into a wall is not checked.
+
+## Addendum, 2026-12-02: the predicted path knows the level's world (W5 gate, flight lab B2)
+
+The predicted path (`WorldView.predictPath`, FX_R04.21) followed gravity alone. Over its 6 s it was off by up to 2,296 e on Solvinden and 1,123 e on Kanalen. A fighter at rest at a gate in a current was shown a dot, but it drifted 1,180–4,778 e.
+
+**It now does, step by step, what the simulation does to a ship after it has moved:** the level's drag, a soft edge's pull, the zones' drag toward their current, and then the wrap. A test compares the prediction with the path flown on a level of each kind, to a millionth of an e. Walls are still not considered. The editor's probe uses the same prediction and keeps the level's drag and edge, so it follows them too. `WorldView.predictPath`'s Javadoc says so; its signature is unchanged.

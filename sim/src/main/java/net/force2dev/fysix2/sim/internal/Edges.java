@@ -43,6 +43,21 @@ final class Edges {
     return List.copyOf(all);
   }
 
+  /**
+   * The change of speed in a step that a soft edge gives at a place along one axis: none inside the
+   * field, and beyond it a pull back that grows with the distance (FX_R07.05).
+   */
+  static double back(double at, double size, double push, double dt) {
+    double beyond = at < 0 ? at : (at > size ? at - size : 0);
+    return -beyond * push * dt;
+  }
+
+  /** Where a place along one axis comes in when the edge wraps (FX_R07.05). */
+  static double around(double at, double size) {
+    double inside = at - StrictMath.floor(at / size) * size;
+    return inside >= size ? 0 : inside;
+  }
+
   private static WallDef box(String id, double x0, double y0, double x1, double y1) {
     return new WallDef(
         id, List.of(new Point(x0, y0), new Point(x1, y0), new Point(x1, y1), new Point(x0, y1)));
