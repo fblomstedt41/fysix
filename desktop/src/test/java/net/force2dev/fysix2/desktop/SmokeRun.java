@@ -48,13 +48,20 @@ public final class SmokeRun extends ApplicationAdapter {
   /** Seconds from that key until the duel was first drawn (FX_R19.04). */
   private double toMatch = -1;
 
+  /** The steps of the key script carried out: a press and a release per key. */
+  private int stepsDone;
+
+  /** Where each key of the script landed: the menu's title and row, for a run that goes wrong. */
+  private final List<String> path = new ArrayList<>();
+
   private SmokeRun(double seconds, Path report) {
     this.seconds = seconds;
     this.report = report;
-    // Spela; player 1 and player 2 made bots; down to Starta; start.
+    // Spela; player 1 and player 2 made bots (each player has four rows: seat, lives, equipment,
+    // bombs; the empty seats' rows are passed by); down to Starta; start.
     String[] keys = {
-      "Enter", "Down", "Down", "Down", "Down", "Right", "Down", "Down", "Down", "Right", "Down",
-      "Down", "Down", "Down", "Down", "Enter"
+      "Enter", "Down", "Down", "Down", "Down", "Right", "Down", "Down", "Down", "Down", "Right",
+      "Down", "Down", "Down", "Down", "Down", "Down", "Enter"
     };
     for (String key : keys) {
       script.add(new String[] {key});
@@ -114,13 +121,29 @@ public final class SmokeRun extends ApplicationAdapter {
     double delta = Gdx.graphics.getDeltaTime();
     elapsed += delta;
     // One key of the script every quarter second: down in one frame, up in the next.
-    int step = (int) (elapsed / 0.25);
-    if (step > 0 && step <= script.size() * 2) {
-      String key = script.get((step - 1) / 2)[0];
-      if (step % 2 == 1) {
-        if ((step - 1) / 2 == script.size() - 1 && startPressed == 0) {
+    // One step of the script a quarter second, and never more than one a frame, so that each press
+    // and release is seen by a frame of its own and none is lost when a frame takes long.
+    int due = Math.min((int) (elapsed / 0.25), script.size() * 2);
+    if (stepsDone < due) {
+      stepsDone++;
+      String key = script.get((stepsDone - 1) / 2)[0];
+      if (stepsDone % 2 == 1) {
+        if ((stepsDone - 1) / 2 == script.size() - 1 && startPressed == 0) {
           startPressed = System.nanoTime();
         }
+        net.force2dev.fysix2.clientcore.api.MenuScreen menu = game.session().menu();
+        path.add(
+            (menu == null
+                    ? "(spelet)"
+                    : menu.title()
+                        + ": "
+                        + (menu.selected() < 0
+                            ? "-"
+                            : menu.rows().get(menu.selected()).label()
+                                + "="
+                                + menu.rows().get(menu.selected()).value()))
+                + " <- "
+                + key);
         game.session().input().keyDown(key);
       } else {
         game.session().input().keyUp(key);
@@ -181,6 +204,10 @@ public final class SmokeRun extends ApplicationAdapter {
         .append('\n');
     text.append("- loggade varningar och fel: ").append(logged.size()).append("\n\n");
     for (String line : logged) {
+      text.append("  - ").append(line).append('\n');
+    }
+    text.append("\nMenyvägen, en rad per tangent:\n\n");
+    for (String line : path) {
       text.append("  - ").append(line).append('\n');
     }
     try {
