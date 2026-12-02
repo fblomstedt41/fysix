@@ -5,16 +5,24 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * Tuning format 5 to 6. Version 6 holds the values that wave W6 adds: a mine's size, mass and hull,
- * and how far an explosive's blast reaches and what sets it off. A version 5 file gets them with
- * the values the game ships with. Version 6 grows while wave W6 is built and is fixed at its gate.
+ * how far an explosive's blast reaches and what sets it off, and a turret's size, mass and aim. A
+ * version 5 file gets them with the values the game ships with. Version 6 grows while wave W6 is
+ * built and is fixed at its gate.
  */
 public final class TuningV5ToV6 implements Migration {
 
   private static final String[] NAMES = {
-    "mine.radius", "mine.mass", "mine.hull", "explosive.reachPerImpulse", "explosive.waveTrigger"
+    "mine.radius",
+    "mine.mass",
+    "mine.hull",
+    "explosive.reachPerImpulse",
+    "explosive.waveTrigger",
+    "turret.radius",
+    "turret.mass",
+    "turret.aimTolerance"
   };
 
-  private static final double[] VALUES = {5, 2, 1, 0.5, 300};
+  private static final double[] VALUES = {5, 2, 1, 0.5, 300, 8, 20, 2};
 
   /** Creates the migration. */
   public TuningV5ToV6() {}

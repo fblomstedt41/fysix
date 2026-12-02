@@ -97,6 +97,9 @@ public final class TestWorlds {
     values.put("mine.hull", 1.0);
     values.put("explosive.reachPerImpulse", 0.5);
     values.put("explosive.waveTrigger", 300.0);
+    values.put("turret.radius", 8.0);
+    values.put("turret.mass", 20.0);
+    values.put("turret.aimTolerance", 2.0);
     return new TuningSet(1, values);
   }
 

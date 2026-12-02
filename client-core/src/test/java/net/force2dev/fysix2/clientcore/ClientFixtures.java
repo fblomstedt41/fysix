@@ -97,6 +97,9 @@ final class ClientFixtures {
     v.put("mine.hull", 1.0);
     v.put("explosive.reachPerImpulse", 0.5);
     v.put("explosive.waveTrigger", 300.0);
+    v.put("turret.radius", 8.0);
+    v.put("turret.mass", 20.0);
+    v.put("turret.aimTolerance", 2.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
     v.put("camera.openView", 480.0);

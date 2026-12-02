@@ -11,6 +11,7 @@ import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
@@ -52,6 +53,16 @@ public final class LevelRules {
     for (WeaponDef weapon : setup.weapons()) {
       weapons.add(weapon.id());
     }
+    for (TurretDef turret : setup.level().turrets()) {
+      if (!weapons.contains(turret.weapon())) {
+        problems.add(
+            "turrets["
+                + turret.id()
+                + "]: fires the weapon '"
+                + turret.weapon()
+                + "', which the match does not have");
+      }
+    }
     for (int i = 0; i < setup.pilots().size(); i++) {
       ShipDef ship = setup.pilots().get(i).ship();
       for (String weapon : ship.weapons()) {
@@ -92,15 +103,8 @@ public final class LevelRules {
     }
     // The objects of W6 come into the game one by one; until each does what it says, a level that
     // holds one cannot be played (FX_R07.04).
-    for (String list : new String[] {"turrets", "pickups"}) {
-      boolean any =
-          switch (list) {
-            case "turrets" -> !level.turrets().isEmpty();
-            default -> !level.pickups().isEmpty();
-          };
-      if (any) {
-        problems.add(list + ": not yet part of the game");
-      }
+    if (!level.pickups().isEmpty()) {
+      problems.add("pickups: not yet part of the game");
     }
     Tuning tuning = new Tuning(tuningSet);
     Walls walls = new Walls(level.walls(), level.width(), level.height());
@@ -109,12 +113,16 @@ public final class LevelRules {
     if (players < 1) {
       problems.add("at least one player slot is needed");
     }
-    int loose = level.freeBodies().size() + level.containers().size() + level.mines().size();
+    int loose =
+        level.freeBodies().size()
+            + level.containers().size()
+            + level.mines().size()
+            + level.turrets().size();
     if (loose + players > SimConstants.MAX_LEVEL_A) {
       problems.add(
           "the level has "
               + loose
-              + " loose objects, containers and mines; with "
+              + " loose objects, containers, mines and turrets; with "
               + players
               + " ships that is more than the "
               + SimConstants.MAX_LEVEL_A
@@ -187,6 +195,18 @@ public final class LevelRules {
           container.radius(),
           false,
           "containers[" + container.id() + "]",
+          problems);
+    }
+    for (TurretDef turret : level.turrets()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          turret.x(),
+          turret.y(),
+          tuning.turretRadius,
+          false,
+          "turrets[" + turret.id() + "]",
           problems);
     }
     for (MineDef mine : level.mines()) {

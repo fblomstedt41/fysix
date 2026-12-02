@@ -126,6 +126,21 @@ public interface WorldView {
   FreeBodyState freeBody(int index);
 
   /**
+   * Number of the level's cannon turrets, destroyed or not (FX_R07.03.07).
+   *
+   * @return the number of turrets
+   */
+  int turretCount();
+
+  /**
+   * One of the level's cannon turrets.
+   *
+   * @param index 0 to {@link #turretCount()} - 1, in level order
+   * @return the turret's current state
+   */
+  TurretState turret(int index);
+
+  /**
    * Number of shockwaves under way (FX_R14.01).
    *
    * @return the number of waves

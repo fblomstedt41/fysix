@@ -12,7 +12,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W3 | 59 | 37 | 57 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 19 | 47 | 0 |
-| W6 | 15 | 0 | 6 | 0 |
+| W6 | 15 | 0 | 7 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
 | W8 | 40 | 0 | 0 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
@@ -278,9 +278,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R05.10 | Bör | pågår | `FormatsTest.aTuningFileFromWaveFiveGetsTheValuesOfWaveSix`, `ExplosiveTest.aContainerBlowsUpWithAWaveOfItsStrengthOnceDamageHasUsedUpItsHull`, `ExplosiveTest.aStrongEnoughShockwaveSetsOffAContainerAndAWeakerOneOnlyPushesIt`, `ExplosiveTest.containersAndMinesSetEachOtherOffOneAfterTheOtherInAChain`, `ExplosiveTest.aShotSetsOffAMineThatTheShipItselfWouldPass` | – |
 | FX_R06.04.06 | Ska | pågår | `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `FormatsTest.aTuningFileFromWaveFiveGetsTheValuesOfWaveSix`, `ExplosiveTest.containersAndMinesSetEachOtherOffOneAfterTheOtherInAChain`, `ExplosiveTest.aMineFallsInGravityAndAnAnchoredOneStaysWhereItIsLaidWhateverPushesIt`, `ExplosiveTest.aMineGoesOffWhenAShipComesWithinItsTriggerUnlessTheShipIsOfItsTeam`, `ExplosiveTest.aShotSetsOffAMineThatTheShipItselfWouldPass` | – |
-| FX_R06.10 | Ska | pågår | – | – |
+| FX_R06.10 | Ska | pågår | `TurretTest.everyShotItFiresHitsAShipThatFliesStraightAtAConstantSpeedWithoutGravity`, `TurretTest.itAimsAtTheShipAsIfThereWereNoGravityAndSoMissesWhereGravityBendsTheShot`, `TurretTest.itsBarrelTurnsNoFasterThanItsRate`, `TurretTest.itFiresOnlyAtAShipWithinItsFieldOfViewAndTheBarrelNeverLeavesIt` | – |
 | FX_R07.03.02 | Ska | pågår | `TransformTest.aStarsHeatReachesAsFarAgainWhenItsBodyIsScaledTwiceAndItsHeatStays`, `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `StarTest.aStarPullsExactlyAsAPlanetOfTheSameSizeAndStrength`, `StarTest.aShipThatTouchesAStarIsDestroyedWhereOnAPlanetItWouldLand`, `StarTest.theHeatIsFullAtTheSurfaceAndFallsEvenlyToNothingAtItsReach` | – |
-| FX_R07.03.07 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed` | – |
+| FX_R07.03.07 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `TurretTest.everyShotItFiresHitsAShipThatFliesStraightAtAConstantSpeedWithoutGravity`, `TurretTest.itAimsAtTheShipAsIfThereWereNoGravityAndSoMissesWhereGravityBendsTheShot`, `TurretTest.itsBarrelTurnsNoFasterThanItsRate`, `TurretTest.itFiresOnlyAtAShipWithinItsFieldOfViewAndTheBarrelNeverLeavesIt`, `TurretTest.itNeverAimsAtAShipOfItsOwnTeamNorThroughAWall`, `TurretTest.aTurretWithAHullIsDestroyedByShotsAndFiresNoMore` | – |
 | FX_R07.03.11 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed` | – |
 | FX_R07.03.14 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `ExplosiveTest.aContainerBlowsUpWithAWaveOfItsStrengthOnceDamageHasUsedUpItsHull`, `ExplosiveTest.aStrongEnoughShockwaveSetsOffAContainerAndAWeakerOneOnlyPushesIt`, `ExplosiveTest.containersAndMinesSetEachOtherOffOneAfterTheOtherInAChain` | – |
 | FX_R09.01.04 | Ska | planerad | – | – |

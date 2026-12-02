@@ -136,6 +136,7 @@ public final class AudioDirector {
     for (SimEvent event : events) {
       switch (event) {
         case SimEvent.Fired fired -> at(Sound.SHOT, fired.x(), fired.y(), listeners);
+        case SimEvent.TurretFired fired -> at(Sound.SHOT, fired.x(), fired.y(), listeners);
         case SimEvent.Damaged damaged -> {
           if (damaged.cause() == SimEvent.DamageCause.SHOT) {
             at(

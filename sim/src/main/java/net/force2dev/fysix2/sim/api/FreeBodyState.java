@@ -17,7 +17,7 @@ import net.force2dev.fysix2.format.api.Point;
  * @param shape its outline around its centre; empty for a round object
  * @param kind what the object is
  * @param anchored true when it stays where it is: nothing moves it
- * @param team a mine's team, whose ships it lets pass; -1 for none
+ * @param team a mine's team, whose ships it lets pass, or a turret's; -1 for none
  * @param trigger how near a ship must come to set off a mine, in e; 0 for any other object
  */
 public record FreeBodyState(
@@ -42,7 +42,9 @@ public record FreeBodyState(
     /** An explosive container, which blows up when it is set off (FX_R07.03.14). */
     CONTAINER,
     /** A mine, which goes off when a ship comes near or it is set off (FX_R06.04.06). */
-    MINE
+    MINE,
+    /** A cannon turret's body, which shots hit; its barrel is {@link WorldView#turret(int)}. */
+    TURRET
   }
 
   /** Copies the outline. */

@@ -4,14 +4,15 @@ import java.util.List;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.MineDef;
+import net.force2dev.fysix2.format.api.TurretDef;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.SimConstants;
 
 /**
  * The loose objects: those the level starts with and those made while the game runs. Besides stones
- * and asteroids they are the level's explosive containers and mines (FX_R07.03.14, FX_R06.04.06),
- * which collide, are hit and are pushed as loose objects are. An anchored object stays where it is:
- * nothing moves it, and it gives way to nothing.
+ * and asteroids they are the level's explosive containers and mines (FX_R07.03.14, FX_R06.04.06)
+ * and its cannon turrets (FX_R07.03.07), which collide, are hit and are pushed as loose objects
+ * are. An anchored object stays where it is: nothing moves it, and it gives way to nothing.
  */
 final class FreeBodies {
 
@@ -42,11 +43,14 @@ final class FreeBodies {
   /** The impulse of a container's or a mine's blast; 0 for an object that does not explode. */
   final double[] strength = new double[SimConstants.MAX_FREE_BODIES];
 
-  /** A mine's team, whose ships it lets pass; -1 for none. */
+  /** A mine's team, whose ships it lets pass, or a turret's; -1 for none. */
   final int[] team = new int[SimConstants.MAX_FREE_BODIES];
 
   /** How near a ship must come to set off a mine; 0 for any other object. */
   final double[] trigger = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** A turret's index among the level's turrets; -1 for any other object. */
+  final int[] turret = new int[SimConstants.MAX_FREE_BODIES];
 
   int count;
 
@@ -87,6 +91,7 @@ final class FreeBodies {
     strength[count] = 0;
     team[count] = -1;
     trigger[count] = 0;
+    turret[count] = -1;
     count++;
   }
 
@@ -119,6 +124,30 @@ final class FreeBodies {
     trigger[count - 1] = def.trigger();
   }
 
+  /**
+   * Puts a level's turret into the world: anchored, of the size and mass the tuning values give
+   * turrets (FX_R07.03.07).
+   *
+   * @param index the turret's index among the level's turrets
+   */
+  void addTurret(TurretDef def, int index, Tuning tuning) {
+    add(
+        new FreeBodyDef(
+            def.id(),
+            def.x(),
+            def.y(),
+            0,
+            0,
+            tuning.turretRadius,
+            tuning.turretMass,
+            def.hull(),
+            List.of()));
+    kind[count - 1] = FreeBodyState.Kind.TURRET;
+    anchored[count - 1] = true;
+    team[count - 1] = def.team();
+    turret[count - 1] = index;
+  }
+
   /** Tells whether an object is an asteroid, which damage can destroy (FX_R07.03.04). */
   boolean destructible(int i) {
     return defs[i].hull() > 0;
@@ -145,6 +174,7 @@ final class FreeBodies {
     strength[i] = strength[count];
     team[i] = team[count];
     trigger[i] = trigger[count];
+    turret[i] = turret[count];
     defs[count] = null;
     kind[count] = null;
   }
@@ -197,11 +227,13 @@ final class FreeBodies {
                   case LOOSE -> 0;
                   case CONTAINER -> 1;
                   case MINE -> 2;
+                  case TURRET -> 3;
                 });
         h = StateHash.mix(h, anchored[i] ? 1 : 0);
         h = StateHash.mix(h, Double.doubleToLongBits(strength[i]));
         h = StateHash.mix(h, team[i]);
         h = StateHash.mix(h, Double.doubleToLongBits(trigger[i]));
+        h = StateHash.mix(h, turret[i]);
       }
     }
     return h;

@@ -1,0 +1,281 @@
+package net.force2dev.fysix2.sim.internal;
+
+import java.util.List;
+import net.force2dev.fysix2.format.api.TurretDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.TurretState;
+
+/**
+ * The level's cannon turrets (FX_R07.03.07, FX_R06.10): fixed weapons that aim by themselves. Each
+ * step a turret picks, among the ships it may aim at, the one its shot would meet soonest: a ship
+ * in play, not protected, not of its team, that a shot from the turret can reach within its life,
+ * at a point within the field of view and with no wall between. It leads the ship for the shot's
+ * speed as if the ship flies on straight and the shot does too: it does not allow for gravity,
+ * which is the lowest of the difficulties FX_R06.10 names. Its barrel turns toward that point no
+ * faster than the turn rate, never leaving the field of view, and it fires along the barrel when
+ * the barrel points within the aim tolerance of the point and its weapon is ready.
+ *
+ * <p>A turret's body is a loose object, anchored, that shots hit and that a turret with a hull can
+ * lose (see {@link FreeBodies}); once it is gone the turret is destroyed. Its shots carry an owner
+ * below -1, so that they are no ship's, hurt no ship of the turret's team unless the rules let
+ * shots hurt teammates, and do not hit the turret they leave.
+ */
+final class Turrets {
+
+  private static final double DT = SimConstants.TICK_SECONDS;
+
+  private final TurretDef[] defs;
+  private final WeaponDef[] weapons;
+  private final double[] heading;
+  private final double[] direction;
+  private final double[] halfView;
+  private final double[] cooldown;
+  private final boolean[] destroyed;
+  private final int[] body;
+
+  private final Ships ships;
+  private final FreeBodies free;
+  private final Shots shots;
+  private final Walls walls;
+  private final Rules rules;
+  private final Tuning tuning;
+  private final int[] nearby;
+
+  Turrets(
+      List<TurretDef> turrets,
+      List<WeaponDef> matchWeapons,
+      Ships ships,
+      FreeBodies free,
+      Shots shots,
+      Walls walls,
+      Rules rules,
+      Tuning tuning) {
+    this.defs = turrets.toArray(new TurretDef[0]);
+    this.ships = ships;
+    this.free = free;
+    this.shots = shots;
+    this.walls = walls;
+    this.rules = rules;
+    this.tuning = tuning;
+    this.nearby = new int[walls.edgeCount];
+    int n = defs.length;
+    weapons = new WeaponDef[n];
+    heading = new double[n];
+    direction = new double[n];
+    halfView = new double[n];
+    cooldown = new double[n];
+    destroyed = new boolean[n];
+    body = new int[n];
+    for (int t = 0; t < n; t++) {
+      for (WeaponDef weapon : matchWeapons) {
+        if (weapon.id().equals(defs[t].weapon())) {
+          weapons[t] = weapon;
+        }
+      }
+      direction[t] = StrictMath.toRadians(defs[t].directionDegrees());
+      heading[t] = direction[t];
+      halfView[t] = StrictMath.toRadians(defs[t].fieldOfViewDegrees()) / 2;
+    }
+  }
+
+  /** The owner a turret's shots carry: below -1, so that it is no ship's slot and not no one's. */
+  static int owner(int turret) {
+    return -2 - turret;
+  }
+
+  /** The turret a shot's owner names, or -1 when a ship or no one fired it. */
+  static int turretOf(int owner) {
+    return owner <= -2 ? -2 - owner : -1;
+  }
+
+  /** A turret's team, whose ships it does not aim at; -1 for none. */
+  int team(int turret) {
+    return defs[turret].team();
+  }
+
+  int count() {
+    return defs.length;
+  }
+
+  /** Every turret still standing turns toward its target and fires when it can. */
+  void step(long now, List<SimEvent> out) {
+    if (defs.length == 0) {
+      return;
+    }
+    for (int t = 0; t < defs.length; t++) {
+      body[t] = -1;
+    }
+    for (int f = 0; f < free.count; f++) {
+      if (free.kind[f] == FreeBodyState.Kind.TURRET) {
+        body[free.turret[f]] = f;
+      }
+    }
+    for (int t = 0; t < defs.length; t++) {
+      destroyed[t] |= body[t] < 0;
+      if (destroyed[t] || weapons[t] == null) {
+        continue;
+      }
+      cooldown[t] = StrictMath.max(0, cooldown[t] - 1);
+      double aim = aim(t);
+      if (Double.isNaN(aim)) {
+        continue;
+      }
+      turn(t, aim);
+      WeaponDef weapon = weapons[t];
+      double off = StrictMath.abs(StrictMath.IEEEremainder(aim - heading[t], 2 * StrictMath.PI));
+      if (rules.weapons
+          && cooldown[t] <= 0
+          && off <= tuning.turretAimTolerance
+          && shots.live(owner(t), weapon) < weapon.maxLive()) {
+        double cos = StrictMath.cos(heading[t]);
+        double sin = StrictMath.sin(heading[t]);
+        shots.add(
+            defs[t].x(),
+            defs[t].y(),
+            cos * weapon.muzzleSpeed(),
+            sin * weapon.muzzleSpeed(),
+            owner(t),
+            weapon);
+        cooldown[t] += SimConstants.TICKS_PER_SECOND / weapon.fireRate();
+        out.add(new SimEvent.TurretFired(now, defs[t].id(), weapon.id(), defs[t].x(), defs[t].y()));
+      }
+    }
+  }
+
+  /**
+   * Where a turret should point to meet the ship its shot would meet soonest, in radians; NaN when
+   * there is none it may aim at.
+   */
+  private double aim(int t) {
+    WeaponDef weapon = weapons[t];
+    double speed = weapon.muzzleSpeed();
+    double best = Double.POSITIVE_INFINITY;
+    double angle = Double.NaN;
+    double tx = defs[t].x();
+    double ty = defs[t].y();
+    for (int i = 0; i < ships.count; i++) {
+      if (ships.destroyed[i]
+          || ships.invulnerable[i] > 0
+          || (defs[t].team() >= 0 && ships.team[i] == defs[t].team())) {
+        continue;
+      }
+      double px = ships.x[i] - tx;
+      double py = ships.y[i] - ty;
+      double vx = ships.vx[i];
+      double vy = ships.vy[i];
+      double time = meeting(px, py, vx, vy, speed);
+      if (!(time < best) || time > weapon.life()) {
+        continue;
+      }
+      double ax = px + vx * time;
+      double ay = py + vy * time;
+      double toward = StrictMath.atan2(ay, ax);
+      if (inView(t, toward) && clear(tx, ty, ax, ay)) {
+        best = time;
+        angle = toward;
+      }
+    }
+    return angle;
+  }
+
+  /**
+   * The time in which a shot from the origin at a speed meets a ship at a place flying straight at
+   * a velocity: the least positive root of |p + v·t| = speed·t; infinity when there is none.
+   */
+  static double meeting(double px, double py, double vx, double vy, double speed) {
+    double a = vx * vx + vy * vy - speed * speed;
+    double b = 2 * (px * vx + py * vy);
+    double c = px * px + py * py;
+    if (StrictMath.abs(a) < 1e-12) {
+      return b < 0 ? -c / b : Double.POSITIVE_INFINITY;
+    }
+    double discriminant = b * b - 4 * a * c;
+    if (discriminant < 0) {
+      return Double.POSITIVE_INFINITY;
+    }
+    double root = StrictMath.sqrt(discriminant);
+    double first = (-b - root) / (2 * a);
+    double second = (-b + root) / (2 * a);
+    double least = Double.POSITIVE_INFINITY;
+    if (first > 0) {
+      least = first;
+    }
+    if (second > 0 && second < least) {
+      least = second;
+    }
+    return least;
+  }
+
+  /** Tells whether a direction lies within a turret's field of view. */
+  private boolean inView(int t, double angle) {
+    return StrictMath.abs(StrictMath.IEEEremainder(angle - direction[t], 2 * StrictMath.PI))
+        <= halfView[t] + 1e-12;
+  }
+
+  /** Tells whether no wall lies on the straight way from a turret to a point, given from it. */
+  private boolean clear(double tx, double ty, double dx, double dy) {
+    int n =
+        walls.query(
+            StrictMath.min(tx, tx + dx),
+            StrictMath.min(ty, ty + dy),
+            StrictMath.max(tx, tx + dx),
+            StrictMath.max(ty, ty + dy),
+            nearby);
+    for (int k = 0; k < n; k++) {
+      int e = nearby[k];
+      if (Geometry.pathCrossesSegment(
+              tx, ty, dx, dy, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e])
+          <= 1) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Turns a barrel toward a direction by at most the turn rate in a step. A turret that sees all
+   * round turns the short way; any other turns within its field of view, never across its back.
+   */
+  private void turn(int t, double aim) {
+    double most = StrictMath.toRadians(defs[t].turnRate()) * DT;
+    if (halfView[t] >= StrictMath.PI) {
+      double delta = StrictMath.IEEEremainder(aim - heading[t], 2 * StrictMath.PI);
+      heading[t] =
+          StrictMath.IEEEremainder(
+              heading[t] + StrictMath.max(-most, StrictMath.min(most, delta)), 2 * StrictMath.PI);
+      return;
+    }
+    double off = StrictMath.IEEEremainder(heading[t] - direction[t], 2 * StrictMath.PI);
+    double want = StrictMath.IEEEremainder(aim - direction[t], 2 * StrictMath.PI);
+    off += StrictMath.max(-most, StrictMath.min(most, want - off));
+    off = StrictMath.max(-halfView[t], StrictMath.min(halfView[t], off));
+    heading[t] = StrictMath.IEEEremainder(direction[t] + off, 2 * StrictMath.PI);
+  }
+
+  TurretState state(int t) {
+    return new TurretState(
+        defs[t].id(),
+        defs[t].x(),
+        defs[t].y(),
+        tuning.turretRadius,
+        heading[t],
+        defs[t].team(),
+        direction[t],
+        halfView[t] * 2,
+        destroyed[t]);
+  }
+
+  /** Adds the turrets' state to a state sum; a level without turrets adds nothing. */
+  long hash(long hash) {
+    long h = hash;
+    for (int t = 0; t < defs.length; t++) {
+      h = StateHash.mix(h, Double.doubleToLongBits(heading[t]));
+      h = StateHash.mix(h, Double.doubleToLongBits(cooldown[t]));
+      h = StateHash.mix(h, destroyed[t] ? 1 : 0);
+    }
+    return h;
+  }
+}

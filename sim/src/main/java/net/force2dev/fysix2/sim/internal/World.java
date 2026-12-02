@@ -29,6 +29,7 @@ import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.TurretState;
 import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WaveState;
 import net.force2dev.fysix2.sim.api.WorldView;
@@ -66,6 +67,7 @@ public final class World implements Simulation {
   private final Waves waves;
   private final Jets jets;
   private final Mines mines;
+  private final Turrets turrets;
   private final double[] push = new double[2];
 
   private final double[] gravity = new double[2];
@@ -152,6 +154,9 @@ public final class World implements Simulation {
     for (MineDef mine : level.mines()) {
       free.addMine(mine, tuning);
     }
+    for (int t = 0; t < level.turrets().size(); t++) {
+      free.addTurret(level.turrets().get(t), t, tuning);
+    }
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(players, level.bodies().size(), rules.slingBonus);
     this.sandbox = new Sandbox(level, walls, bodies, free);
@@ -160,6 +165,8 @@ public final class World implements Simulation {
     this.waves = new Waves(ships, free, shots, combat, tuning);
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     combat.forbidFireIn(zones);
+    this.turrets = new Turrets(level.turrets(), weapons, ships, free, shots, walls, rules, tuning);
+    combat.aimWith(turrets);
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
@@ -291,6 +298,7 @@ public final class World implements Simulation {
     mines.step(now, happened);
     combat.moveShots(now, happened);
     combat.fire(input.players(), now, happened);
+    turrets.step(now, happened);
     combat.recharge();
     waves.step(now, happened);
     if (LevelDef.EDGE_WRAP.equals(level.edge())) {
@@ -636,7 +644,7 @@ public final class World implements Simulation {
       hash = ships.hash(hash, i);
       hash = passages.hash(hash, i, bodies.count);
     }
-    hash = race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash)))));
+    hash = turrets.hash(race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash))))));
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -751,6 +759,19 @@ public final class World implements Simulation {
     @Override
     public FreeBodyState freeBody(int index) {
       return free.state(index);
+    }
+
+    @Override
+    public int turretCount() {
+      return turrets.count();
+    }
+
+    @Override
+    public TurretState turret(int index) {
+      if (index < 0 || index >= turrets.count()) {
+        throw new IndexOutOfBoundsException("no turret " + index + " of " + turrets.count());
+      }
+      return turrets.state(index);
     }
 
     @Override

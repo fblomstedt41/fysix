@@ -36,9 +36,22 @@ Wave W6 brings the last objects of chapter 7 that the bots and the mode Waves ne
 - **Not built:** the minelayer, the enemy type that lays mines in flight. A mine it lays will be a loose object of the kind `MINE`, added as the level's are; its owner, and an arming delay, come with it.
 - **Tuning format 6** adds `mine.radius`, `mine.mass`, `mine.hull`, `explosive.reachPerImpulse` and `explosive.waveTrigger`; a file of version 5 gets them with the shipped values. The sample in version 5 is `format/src/test/resources/data/v5/tuning.json`.
 
+## The turret in the game
+
+- **Its body** is a loose object of the kind `TURRET`, anchored, of the tuning values' `turret.radius` (8 e) and `turret.mass` (20, which sizes its explosion as an asteroid's mass does). Ships bounce off it, shots and waves hurt it, and with a hull it is destroyed and explodes; it then neither aims nor fires. Its place is checked as a loose object's is, and it counts in level A.
+- **Whom it aims at:** each step, of the ships in play that are not protected and not of its team (every ship for team −1), the one its shot would meet soonest, if the meeting point lies within its field of view, no wall lies on the straight way to it, and the shot gets there within its life.
+- **How it aims (FX_R06.10):** at the point where a shot fired now along the barrel at the weapon's muzzle speed meets the ship if both fly on straight: the least positive root of `|p + v·t| = speed·t`. It leads for the shot's speed and the ship's velocity, not for gravity or drag; that is the lowest of the difficulties FX_R06.10 names, and the only one built. Higher difficulties come with the bots' difficulties of W6.
+- **How it turns:** by at most `turnRate` a second; a turret that sees all round turns the short way, any other within its view, never across its back, so the barrel never leaves the view.
+- **When it fires:** when its weapon is ready by the weapon's rate, the barrel points within `turret.aimTolerance` (2°) of the meeting point, the rules allow weapons, and it has fewer of its shots in the air than the weapon allows. The shot leaves the turret's middle along the barrel, without the turret's velocity (it has none), and does not hit the turret it leaves. A turret's ammunition and energy do not run out.
+- **Its shots** carry an owner below −1 in the simulation; what they hit is booked on no one (`Damaged.by`, `ObjectDestroyed.by` and a blast's player are −1), and the view gives their owner as −1. They hurt a ship of the turret's team only when the rules let shots hurt teammates.
+- **A turret is not a ship's slot:** the duel's and the race's rules count ships only, and a turret neither wins nor loses.
+- **The view and the events:** `WorldView.turretCount()` and `turret(i)` give a `TurretState` per turret of the level, in level order: place, radius, barrel heading, team, the view's middle and width, and whether it is destroyed. `SimEvent.TurretFired` tells of a shot, with the turret's name.
+- **A match is refused** when a turret fires a weapon the match does not have.
+- **Tuning format 6** adds `turret.radius`, `turret.mass` and `turret.aimTolerance`.
+
 ## Consequences
 
 - The shipped levels stay of version 5 and are migrated when read.
-- **Reference sums change** with the tuning values, which the sum covers: the simulation's (`DeterminismTest`, `0x76dfe4eaf7eda5f8`) and the duel's (`MatchDeterminismTest`, `0x44f5493156a6c750`); the flight lab's version 1 recording sample ends in `c52d5c9e41ca035c`.
+- **Reference sums change** with the tuning values, which the sum covers: the simulation's (`DeterminismTest`, `0x0820366823ef545c`) and the duel's (`MatchDeterminismTest`, `0x524aa1ee1fd7a2cc`); the flight lab's version 1 recording sample ends in `ff791ad99dcb4488`.
 - **The lab screen's reference image** (`golden/macos-aarch64/lab-screen.png`) shows the number of tuning values below the panel, which grows; it must be recorded anew, after the image review, in a commit of its own.
 - The text walk pressed the panel's key down a hundred times, which with more values went round to the top; it now presses it forty times.

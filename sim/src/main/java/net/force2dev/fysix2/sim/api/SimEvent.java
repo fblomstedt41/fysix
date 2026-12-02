@@ -22,7 +22,8 @@ public sealed interface SimEvent
         SimEvent.Respawned,
         SimEvent.MatchOver,
         SimEvent.GatePassed,
-        SimEvent.EquipmentChanged {
+        SimEvent.EquipmentChanged,
+        SimEvent.TurretFired {
 
   /**
    * The step in which the event happened.
@@ -266,5 +267,18 @@ public sealed interface SimEvent
    * @param seconds the ship's race time when it passed, with its penalties
    */
   record GatePassed(long tick, int slot, int gate, boolean last, double seconds)
+      implements SimEvent {}
+
+  /**
+   * A cannon turret of the level fired a shot (FX_R07.03.07). Its shots are no ship's: what they
+   * hit is booked on no one.
+   *
+   * @param tick the step in which it happened
+   * @param turret the turret's name in the level
+   * @param weaponId the weapon
+   * @param x x of the shot when it left
+   * @param y y of the shot when it left
+   */
+  record TurretFired(long tick, String turret, String weaponId, double x, double y)
       implements SimEvent {}
 }

@@ -83,6 +83,14 @@ public final class Tuning {
   /** The least impulse of a shockwave that sets off a container or a mine it passes (FX_R05.10). */
   double explosiveWaveTrigger;
 
+  /** A turret's radius and mass, which decides how large its explosion is (FX_R07.03.07). */
+  double turretRadius;
+
+  double turretMass;
+
+  /** How near the barrel must point to where the shot will meet the ship, in radians. */
+  double turretAimTolerance;
+
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
     shipThrustAccel = set.value("ship.thrustAccel");
@@ -140,6 +148,9 @@ public final class Tuning {
     mineHull = set.value("mine.hull");
     explosiveReachPerImpulse = set.value("explosive.reachPerImpulse");
     explosiveWaveTrigger = set.value("explosive.waveTrigger");
+    turretRadius = set.value("turret.radius");
+    turretMass = set.value("turret.mass");
+    turretAimTolerance = StrictMath.toRadians(set.value("turret.aimTolerance"));
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -203,7 +214,10 @@ public final class Tuning {
           "mine.mass",
           "mine.hull",
           "explosive.reachPerImpulse",
-          "explosive.waveTrigger");
+          "explosive.waveTrigger",
+          "turret.radius",
+          "turret.mass",
+          "turret.aimTolerance");
 
   /**
    * The names of the values the simulation uses.
@@ -246,7 +260,9 @@ public final class Tuning {
             || name.equals("mine.radius")
             || name.equals("mine.mass")
             || name.equals("mine.hull")
-            || name.equals("explosive.reachPerImpulse"))
+            || name.equals("explosive.reachPerImpulse")
+            || name.equals("turret.radius")
+            || name.equals("turret.mass"))
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
@@ -312,6 +328,9 @@ public final class Tuning {
       case "mine.hull" -> mineHull;
       case "explosive.reachPerImpulse" -> explosiveReachPerImpulse;
       case "explosive.waveTrigger" -> explosiveWaveTrigger;
+      case "turret.radius" -> turretRadius;
+      case "turret.mass" -> turretMass;
+      case "turret.aimTolerance" -> StrictMath.toDegrees(turretAimTolerance);
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -375,6 +394,9 @@ public final class Tuning {
       case "mine.hull" -> mineHull = value;
       case "explosive.reachPerImpulse" -> explosiveReachPerImpulse = value;
       case "explosive.waveTrigger" -> explosiveWaveTrigger = value;
+      case "turret.radius" -> turretRadius = value;
+      case "turret.mass" -> turretMass = value;
+      case "turret.aimTolerance" -> turretAimTolerance = StrictMath.toRadians(value);
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }
