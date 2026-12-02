@@ -81,7 +81,7 @@ final class Pickups {
         left.add(defs[p]);
       }
     }
-    return left;
+    return List.copyOf(left);
   }
 
   /** Adds which pickups are taken to a state sum; a level without pickups adds nothing. */

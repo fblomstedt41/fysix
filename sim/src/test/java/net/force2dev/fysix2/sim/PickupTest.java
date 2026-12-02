@@ -219,4 +219,63 @@ class PickupTest {
     assertEquals(mixed[0].rounds(), mixed[1].rounds());
     assertEquals(mixed[0].fuel() + 1, mixed[1].fuel(), 1e-12);
   }
+
+  @Test
+  @Krav({"FX_R07.03.11", "FX_R03.10"})
+  void aShipMadeLighterAndSmallerPushesHarderAndIsHitAsSmaller() {
+    Simulation sim = match(pickup("lätt", 1300, 0, 0, 0, 0.5, 0.75));
+    List<SimEvent> events = new ArrayList<>();
+    Map<String, ShipStatus[]> around = fly(sim, 120 * 3, events);
+    ShipStatus before = around.get("lätt")[0];
+    ShipStatus after = around.get("lätt")[1];
+    assertEquals(before.mass() / 2, after.mass(), 1e-9, "half as heavy");
+    assertEquals(2 * before.acceleration(), after.acceleration(), 1e-9, "twice the push");
+    assertEquals(4.5, sim.view().ship(0).radius(), "three quarters as large");
+  }
+
+  @Test
+  @Krav({"FX_R07.03.11", "FX_R03.10"})
+  void aShipGrowsOnlyWhereItsLargerCircleFits() {
+    // A corridor 20 e high: the fighter's 6 fits, twice that does not. The pickup lies in it.
+    TestWorlds.Builder level =
+        TestWorlds.level(20_000, 4000)
+            .fuel(LevelDef.FUEL_PLENTY)
+            .box("tak", 1100, 1010, 1600, 1100)
+            .box("golv", 1100, 900, 1600, 990)
+            .pickup(pickup("stor", 1300, 0, 0, 0, 1, 2))
+            .spawn(1000, 1000, 0)
+            .spawn(10_000, 3000, 0);
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level.build(),
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(TestWorlds.cannon(), TestWorlds.bomb()),
+                List.of(
+                    new Pilot(bomber(), 0, 3, Ability.NONE, List.of(0, 1)),
+                    new Pilot(bomber(), 1, 3)),
+                0L));
+    List<SimEvent> events = new ArrayList<>();
+    double widest = 0;
+    boolean grown = false;
+    for (int t = 0; t < 120 * 5 && !grown; t++) {
+      events.addAll(step(sim, t < 120 ? TestWorlds.thrust() : PlayerInput.NONE));
+      double x = sim.view().ship(0).x();
+      double radius = sim.view().ship(0).radius();
+      if (x > 1100 && x < 1600) {
+        widest = Math.max(widest, radius);
+      }
+      grown = radius == 12;
+      if (grown) {
+        // The walls' nearest corner is at the corridor's end, 10 e above or below its middle.
+        double y = sim.view().ship(0).y();
+        double corner = Math.hypot(x - 1600, Math.min(1010 - y, y - 990));
+        assertTrue(x > 1600 && corner >= 12, "it grew only once its circle fitted: at " + x);
+      }
+    }
+    assertEquals(1, taken(events).size(), "taken in the corridor");
+    assertEquals(6.0, widest, "not grown in the corridor");
+    assertTrue(grown, "grown once out of it");
+  }
 }

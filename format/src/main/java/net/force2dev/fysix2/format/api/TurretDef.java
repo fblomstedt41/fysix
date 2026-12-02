@@ -2,9 +2,9 @@ package net.force2dev.fysix2.format.api;
 
 /**
  * A cannon turret: a fixed weapon that aims by itself (FX_R07.03.07, FX_R06.10). It turns its
- * barrel toward the nearest ship of another team within its field of view, no faster than its turn
- * rate, leading the ship for the speed of its shot but not for gravity, and fires when the barrel
- * points where the shot will meet the ship.
+ * barrel toward the ship of another team its shot would meet soonest within its field of view, no
+ * faster than its turn rate, leading the ship for the speed of its shot but not for gravity, and
+ * fires when the barrel points where the shot will meet the ship.
  *
  * @param id name of the turret, unique within the level
  * @param x x of the turret's centre

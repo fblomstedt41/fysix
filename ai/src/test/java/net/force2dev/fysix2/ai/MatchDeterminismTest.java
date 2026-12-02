@@ -28,7 +28,7 @@ class MatchDeterminismTest {
    * (0060). Recorded again in wave W6, when the tuning values gained the mines, what sets off an
    * explosive, the turrets and the pickups (0062).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0xbb06fec8122b984cL;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x46aa853d0e192d30L;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

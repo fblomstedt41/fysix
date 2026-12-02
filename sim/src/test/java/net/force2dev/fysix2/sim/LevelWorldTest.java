@@ -320,7 +320,7 @@ class LevelWorldTest {
   }
 
   @Test
-  @Krav({"FX_R07.08", "FX_R07.03.08"})
+  @Krav({"FX_R07.08", "FX_R07.03.08", "FX_R03.15"})
   void aPadOfAnotherTeamServesNothingAndAPadOpenToAllServesEveryone() {
     for (int team : new int[] {1, -1}) {
       Simulation sim = onPad(team, PadDef.FUEL);

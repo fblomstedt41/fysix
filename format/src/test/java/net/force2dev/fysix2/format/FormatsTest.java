@@ -641,7 +641,7 @@ class FormatsTest {
   }
 
   @Test
-  @Krav({"FX_R11.14", "FX_R06.04.06", "FX_R05.10"})
+  @Krav("FX_R11.14")
   void aTuningFileFromWaveFiveGetsTheValuesOfWaveSix() throws IOException {
     TuningSet old;
     try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v5/tuning.json")) {

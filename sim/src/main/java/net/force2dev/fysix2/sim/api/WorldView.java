@@ -97,14 +97,14 @@ public interface WorldView {
   ShotState shot(int index);
 
   /**
-   * Number of planets and moons.
+   * Number of planets, moons and stars.
    *
    * @return the number of bodies
    */
   int bodyCount();
 
   /**
-   * A planet or moon.
+   * A planet, moon or star.
    *
    * @param index 0 to {@link #bodyCount()} - 1, in level order
    * @return the body's current state

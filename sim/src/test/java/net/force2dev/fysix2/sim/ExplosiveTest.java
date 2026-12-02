@@ -165,8 +165,8 @@ class ExplosiveTest {
         lab(
             TestWorlds.level(4000, 4000)
                 .uniformGravity(0, -50)
-                .mine("fri", 1000, 2000, false, -1, 10, 800)
-                .mine("ankrad", 2000, 2000, true, -1, 10, 800)
+                .mine("fri", 1000, 2000, false, -1, 20, 800)
+                .mine("ankrad", 2000, 2000, true, -1, 20, 800)
                 .spawn(3500, 3500, 0)
                 .build());
     TestWorlds.coast(sim, 120);
@@ -242,5 +242,32 @@ class ExplosiveTest {
     assertEquals(List.of("mina"), destroyed(events).stream().map(e -> e.id()).toList());
     assertEquals(0, destroyed(events).get(0).by());
     assertFalse(sim.view().status(0).destroyed(), "far from its own blast");
+  }
+
+  @Test
+  @Krav("FX_R06.04.06")
+  void anAnchoredMineMayNotStandInTheWayOfAMoonNorHaveATriggerAShipCannotReach() {
+    for (boolean anchored : new boolean[] {true, false}) {
+      LevelDef level =
+          TestWorlds.level(4000, 3000)
+              .orbiting("måne", 50, 10, 200, 2000, 1500, 400, 30, 0)
+              .mine("mina", 2000, 1900, anchored, -1, 40, 800)
+              .spawn(500, 500, 0)
+              .build();
+      List<String> problems = Simulations.check(level, TestWorlds.tuning(), 1);
+      assertEquals(
+          anchored,
+          problems.stream().anyMatch(p -> p.startsWith("mines[mina]: in the path of the body")),
+          problems.toString());
+    }
+    // The lab's ship has a radius of 6 and a mine 5: a trigger under 11 is touched first.
+    LevelDef tight =
+        TestWorlds.level(4000, 3000)
+            .mine("mina", 2000, 1900, true, -1, 10, 800)
+            .spawn(500, 500, 0)
+            .build();
+    assertTrue(
+        Simulations.check(tight, TestWorlds.tuning(), 1).stream()
+            .anyMatch(p -> p.startsWith("mines[mina].trigger: shorter than a ship's reach")));
   }
 }

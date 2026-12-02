@@ -13,7 +13,7 @@ import net.force2dev.fysix2.format.api.Point;
  * @param velocityY velocity upward, in e/s
  * @param radius radius of the collision circle
  * @param mass mass in mass units
- * @param hull what is left of an asteroid's hull; 0 for an object that cannot be destroyed
+ * @param hull what is left of the object's hull; 0 for an object that cannot be destroyed
  * @param shape its outline around its centre; empty for a round object
  * @param kind what the object is
  * @param anchored true when it stays where it is: nothing moves it
@@ -50,31 +50,5 @@ public record FreeBodyState(
   /** Copies the outline. */
   public FreeBodyState {
     shape = List.copyOf(shape);
-  }
-
-  /**
-   * A stone or an asteroid, which moves freely.
-   *
-   * @param id name of the object in the level
-   * @param x x of the centre
-   * @param y y of the centre
-   * @param velocityX velocity to the right, in e/s
-   * @param velocityY velocity upward, in e/s
-   * @param radius radius of the collision circle
-   * @param mass mass in mass units
-   * @param hull what is left of an asteroid's hull; 0 for an object that cannot be destroyed
-   * @param shape its outline around its centre; empty for a round object
-   */
-  public FreeBodyState(
-      String id,
-      double x,
-      double y,
-      double velocityX,
-      double velocityY,
-      double radius,
-      double mass,
-      double hull,
-      List<Point> shape) {
-    this(id, x, y, velocityX, velocityY, radius, mass, hull, shape, Kind.LOOSE, false, -1, 0);
   }
 }

@@ -12,11 +12,11 @@ import net.force2dev.fysix2.sim.api.TurretState;
  * The level's cannon turrets (FX_R07.03.07, FX_R06.10): fixed weapons that aim by themselves. Each
  * step a turret picks, among the ships it may aim at, the one its shot would meet soonest: a ship
  * in play, not protected, not of its team, that a shot from the turret can reach within its life,
- * at a point within the field of view and with no wall between. It leads the ship for the shot's
- * speed as if the ship flies on straight and the shot does too: it does not allow for gravity,
- * which is the lowest of the difficulties FX_R06.10 names. Its barrel turns toward that point no
- * faster than the turn rate, never leaving the field of view, and it fires along the barrel when
- * the barrel points within the aim tolerance of the point and its weapon is ready.
+ * at a point within the field of view and with no wall or body between. It leads the ship for the
+ * shot's speed as if the ship flies on straight and the shot does too: it does not allow for
+ * gravity, which is the lowest of the difficulties FX_R06.10 names. Its barrel turns toward that
+ * point no faster than the turn rate, never leaving the field of view, and it fires along the
+ * barrel when the barrel points within the aim tolerance of the point and its weapon is ready.
  *
  * <p>A turret's body is a loose object, anchored, that shots hit and that a turret with a hull can
  * lose (see {@link FreeBodies}); once it is gone the turret is destroyed. Its shots carry an owner
@@ -36,10 +36,14 @@ final class Turrets {
   private final boolean[] destroyed;
   private final int[] body;
 
+  /** The radius the turrets' bodies were made with. */
+  private final double radius;
+
   private final Ships ships;
   private final FreeBodies free;
   private final Shots shots;
   private final Walls walls;
+  private final Bodies bodies;
   private final Rules rules;
   private final Tuning tuning;
   private final int[] nearby;
@@ -51,9 +55,11 @@ final class Turrets {
       FreeBodies free,
       Shots shots,
       Walls walls,
+      Bodies bodies,
       Rules rules,
       Tuning tuning) {
     this.defs = turrets.toArray(new TurretDef[0]);
+    this.bodies = bodies;
     this.ships = ships;
     this.free = free;
     this.shots = shots;
@@ -61,6 +67,7 @@ final class Turrets {
     this.rules = rules;
     this.tuning = tuning;
     this.nearby = new int[walls.edgeCount];
+    this.radius = tuning.turretRadius;
     int n = defs.length;
     weapons = new WeaponDef[n];
     heading = new double[n];
@@ -215,8 +222,18 @@ final class Turrets {
         <= halfView[t] + 1e-12;
   }
 
-  /** Tells whether no wall lies on the straight way from a turret to a point, given from it. */
+  /**
+   * Tells whether no wall and no body lies on the straight way from a turret to a point, given from
+   * it, the bodies being where they are now.
+   */
   private boolean clear(double tx, double ty, double dx, double dy) {
+    for (int b = 0; b < bodies.count; b++) {
+      if (Geometry.pathReachesCircle(
+              tx - bodies.x[b], ty - bodies.y[b], dx, dy, bodies.defs[b].radius())
+          <= 1) {
+        return false;
+      }
+    }
     int n =
         walls.query(
             StrictMath.min(tx, tx + dx),
@@ -256,16 +273,24 @@ final class Turrets {
   }
 
   TurretState state(int t) {
+    boolean gone = destroyed[t];
+    if (!gone) {
+      // Its body may have gone since this step's aim, to a wave or a shot after it.
+      gone = true;
+      for (int f = 0; f < free.count; f++) {
+        gone &= !(free.kind[f] == FreeBodyState.Kind.TURRET && free.turret[f] == t);
+      }
+    }
     return new TurretState(
         defs[t].id(),
         defs[t].x(),
         defs[t].y(),
-        tuning.turretRadius,
+        radius,
         heading[t],
         defs[t].team(),
         direction[t],
         halfView[t] * 2,
-        destroyed[t]);
+        gone);
   }
 
   /** Adds the turrets' state to a state sum; a level without turrets adds nothing. */

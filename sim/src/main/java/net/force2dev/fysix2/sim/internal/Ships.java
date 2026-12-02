@@ -122,6 +122,12 @@ final class Ships {
 
   final double[] sizeFactor;
 
+  /**
+   * The size factor each ship is to have; it takes it as soon as the larger circle fits where the
+   * ship is, and at once when smaller.
+   */
+  final double[] sizeTarget;
+
   /** Steps left of a change of mass or size; 0 when there is none. */
   final int[] changeLeft;
 
@@ -164,10 +170,12 @@ final class Ships {
     roundMass = new double[players][];
     massFactor = new double[players];
     sizeFactor = new double[players];
+    sizeTarget = new double[players];
     changeLeft = new int[players];
     for (int i = 0; i < players; i++) {
       massFactor[i] = 1;
       sizeFactor[i] = 1;
+      sizeTarget[i] = 1;
       if (!pilots.isEmpty()) {
         classes[i] = pilots.get(i).ship();
         fuel[i] = classes[i].fuel();
@@ -219,21 +227,36 @@ final class Ships {
   }
 
   /**
-   * Changes a ship's mass and size for a while, in place of any change it had (FX_R03.10). A landed
-   * ship lets go of what it sits on, so that it settles anew at its new size.
+   * Changes a ship's mass and size for a while, in place of any change it had (FX_R03.10). The mass
+   * changes at once; the size as {@link #resize} lets it.
    */
   void change(int i, double mass, double size, int steps) {
     massFactor[i] = mass;
-    sizeFactor[i] = size;
+    sizeTarget[i] = size;
     changeLeft[i] = steps;
-    landedOn[i] = NOT_LANDED;
   }
 
-  /** Counts down a change of mass or size; when it is over the ship is as it was. */
+  /** Counts down a change of mass or size; when it is over the ship is to be as it was. */
   void wearOff(int i) {
     if (changeLeft[i] > 0 && --changeLeft[i] == 0) {
       massFactor[i] = 1;
-      sizeFactor[i] = 1;
+      sizeTarget[i] = 1;
+    }
+  }
+
+  /**
+   * Gives a ship the size it is to have: at once when smaller, and when larger only if the larger
+   * circle fits where the ship is, so that a ship never grows into a wall or a body (FX_R04.19). A
+   * landed ship lets go of what it sits on, so that it settles anew at its new size.
+   *
+   * @param fits tells whether a circle of a radius fits at the ship's place
+   */
+  void resize(int i, java.util.function.DoublePredicate fits) {
+    if (sizeFactor[i] == sizeTarget[i] || classes[i] == null) {
+      return;
+    }
+    if (sizeTarget[i] < sizeFactor[i] || fits.test(classes[i].radius() * sizeTarget[i])) {
+      sizeFactor[i] = sizeTarget[i];
       landedOn[i] = NOT_LANDED;
     }
   }
@@ -338,6 +361,7 @@ final class Ships {
     rounds[i] = load[i].clone();
     massFactor[i] = 1;
     sizeFactor[i] = 1;
+    sizeTarget[i] = 1;
     changeLeft[i] = 0;
   }
 
@@ -397,6 +421,7 @@ final class Ships {
       }
       h = StateHash.mix(h, Double.doubleToLongBits(massFactor[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(sizeFactor[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(sizeTarget[i]));
       h = StateHash.mix(h, changeLeft[i]);
     }
     return h;

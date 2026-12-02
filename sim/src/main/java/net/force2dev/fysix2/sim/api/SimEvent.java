@@ -156,7 +156,9 @@ public sealed interface SimEvent
   }
 
   /**
-   * An asteroid's hull ran out and it exploded (FX_R07.03.04); it is gone from the world.
+   * A loose object exploded and is gone from the world: an asteroid, a container, a mine or a
+   * turret's body whose hull ran out (FX_R07.03.04), or a container or mine set off by a strong
+   * enough shockwave or, for a mine, by a ship that came near (FX_R05.10, FX_R06.04.06).
    *
    * @param tick the step in which it happened
    * @param id the object's name

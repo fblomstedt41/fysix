@@ -201,7 +201,7 @@ public final class LevelRules {
           turret.x(),
           turret.y(),
           tuning.turretRadius,
-          false,
+          true,
           "turrets[" + turret.id() + "]",
           problems);
     }
@@ -226,9 +226,18 @@ public final class LevelRules {
           mine.x(),
           mine.y(),
           tuning.mineRadius,
-          false,
+          mine.anchored(),
           "mines[" + mine.id() + "]",
           problems);
+      if (mine.trigger() < tuning.mineRadius + radius) {
+        // A ship would bounce off the mine before it came near enough to set it off.
+        problems.add(
+            "mines["
+                + mine.id()
+                + "].trigger: shorter than a ship's reach to touch it, "
+                + StrictMath.round(tuning.mineRadius + radius)
+                + " e");
+      }
     }
     return problems;
   }
@@ -240,7 +249,7 @@ public final class LevelRules {
       double x,
       double y,
       double radius,
-      boolean startPoint,
+      boolean fixed,
       String where,
       List<String> problems) {
     if (x < 0 || y < 0 || x > level.width() || y > level.height()) {
@@ -269,9 +278,10 @@ public final class LevelRules {
             fixedCentre = true;
           }
         }
-        // A ship must not start where a body will run it over. A loose object may lie in a
+        // A ship must not start where a body will run it over, nor stand there anchored, as a
+        // turret or an anchored mine does: nothing pushes it aside. A loose object may lie in a
         // body's path, as long as it does not start inside the body.
-        if (fixedCentre && startPoint) {
+        if (fixedCentre && fixed) {
           double fromCentre = distance(x, y, centreX, centreY);
           if (StrictMath.abs(fromCentre - orbit.radius()) < reach) {
             problems.add(where + ": in the path of the body '" + body.id() + "'");

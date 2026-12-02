@@ -318,4 +318,76 @@ class TurretTest {
     assertEquals(0, sim.view().freeBodyCount(), "its body is gone");
     assertEquals(new Point(2400, 1500), new Point(gone.x(), gone.y()));
   }
+
+  @Test
+  @Krav("FX_R07.03.07")
+  void itFiresTheWeaponItNamesAndAMatchWithoutThatWeaponIsRefused() {
+    LevelDef level =
+        TestWorlds.level(4000, 3000)
+            .turret(new TurretDef("torn", 2000, 1000, 1, "bomb", 90, 360, 360, 0))
+            .spawn(2000, 1300, 0)
+            .build();
+    List<WeaponDef> both = List.of(weightless(), TestWorlds.bomb());
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                both,
+                List.of(new Pilot(tough(), 0, 3)),
+                0L));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120; t++) {
+      events.addAll(step(sim, PlayerInput.NONE));
+    }
+    List<String> fired =
+        events.stream()
+            .filter(e -> e instanceof SimEvent.TurretFired)
+            .map(e -> ((SimEvent.TurretFired) e).weaponId())
+            .toList();
+    assertFalse(fired.isEmpty());
+    assertTrue(fired.stream().allMatch("bomb"::equals), "the second weapon of the match: " + fired);
+    List<String> problems =
+        Simulations.check(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(weightless()),
+                List.of(new Pilot(tough(), 0, 3)),
+                0L));
+    assertTrue(
+        problems.stream().anyMatch(p -> p.startsWith("turrets[torn]: fires the weapon 'bomb'")),
+        problems.toString());
+  }
+
+  @Test
+  @Krav("FX_R07.03.07")
+  void itDoesNotAimThroughAPlanetAndMayNotStandInTheWayOfAMoon() {
+    // The ship stands behind a planet, seen from the turret.
+    LevelDef behind =
+        TestWorlds.level(4000, 3000)
+            .body("klot", 2000, 1500, 100, 10, 300)
+            .turret(turret(2000, 1300, 1, 90, 360, 360, 0))
+            .spawn(2000, 1700, 0)
+            .build();
+    Simulation sim = match(behind, 2);
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 240; t++) {
+      events.addAll(step(sim, PlayerInput.NONE));
+    }
+    assertEquals(0, count(events, SimEvent.TurretFired.class), "the planet is in the way");
+    // A turret on a moon's circle would be run over: nothing pushes an anchored object aside.
+    LevelDef inTheWay =
+        TestWorlds.level(4000, 3000)
+            .orbiting("måne", 50, 10, 200, 2000, 1500, 400, 30, 0)
+            .turret(turret(2000, 1900, 1, 90, 360, 360, 0))
+            .spawn(500, 500, 0)
+            .build();
+    List<String> problems = Simulations.check(inTheWay, TestWorlds.tuning(), 1);
+    assertTrue(
+        problems.stream().anyMatch(p -> p.startsWith("turrets[torn]: in the path of the body")),
+        problems.toString());
+  }
 }

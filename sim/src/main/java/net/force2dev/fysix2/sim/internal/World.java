@@ -167,7 +167,8 @@ public final class World implements Simulation {
     this.waves = new Waves(ships, free, shots, combat, tuning);
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     combat.forbidFireIn(zones);
-    this.turrets = new Turrets(level.turrets(), weapons, ships, free, shots, walls, rules, tuning);
+    this.turrets =
+        new Turrets(level.turrets(), weapons, ships, free, shots, walls, bodies, rules, tuning);
     combat.aimWith(turrets);
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
@@ -286,6 +287,12 @@ public final class World implements Simulation {
       ships.wearOff(i);
     }
     pickups.step(now, happened);
+    for (int i = 0; i < ships.count; i++) {
+      if (!ships.destroyed[i]) {
+        final int slot = i;
+        ships.resize(i, r -> fits(ships.x[slot], ships.y[slot], r));
+      }
+    }
     race.step(now, happened);
     for (int i = 0; i < ships.count; i++) {
       if (!ships.destroyed[i] && race.stillDry(i, abilities.dry(i))) {
@@ -318,6 +325,22 @@ public final class World implements Simulation {
     } else {
       duel.check(now, tick, happened);
     }
+  }
+
+  /** Tells whether a circle fits at a place: in no wall, and touching no wall or body. */
+  private boolean fits(double x, double y, double radius) {
+    if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
+      return false;
+    }
+    for (int b = 0; b < bodies.count; b++) {
+      double dx = x - bodies.x[b];
+      double dy = y - bodies.y[b];
+      double reach = bodies.defs[b].radius() + radius;
+      if (dx * dx + dy * dy < reach * reach) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** A ship inside a damaging zone is hurt a little each step (FX_R07.03.09). */
