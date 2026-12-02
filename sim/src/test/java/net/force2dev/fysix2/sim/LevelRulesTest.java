@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -231,16 +232,18 @@ class LevelRulesTest {
   @Test
   @Krav({"FX_R04.19", "FX_R07.05"})
   void theSeamsOfTheLargestWrappingLevelAreCheckedInAMomentWhateverItHolds() {
-    // The architecture review's slow case: 200,000 e each way, 50 walls, five sizes of loose
-    // object. Asking every wall at every place along the seams took 15.7 s (W5, round 2, D4).
+    // The architecture review's slow cases: 200,000 e each way, a thousand walls, and loose
+    // objects as small as half an e. Asking every wall at every place took 29 s (W5, rounds 2 and
+    // 3, D4).
     TestWorlds.Builder builder = TestWorlds.level(200_000, 200_000).edge("wrap");
-    for (int i = 0; i < 50; i++) {
-      double x = 2000 + (i % 10) * 19_000;
-      double y = 2000 + (i / 10) * 39_000;
+    for (int i = 0; i < 1000; i++) {
+      double x = 2000 + (i % 40) * 4900;
+      double y = 2000 + (i / 40) * 7800;
       builder.box("vägg-" + i, x, y, x + 800, y + 300);
     }
-    for (int i = 0; i < 5; i++) {
-      builder.free("sten-" + i, 10_000 + i * 1000, 150_000, 0, 0, 5 + 5 * i);
+    double[] radii = {0.5, 1, 2, 5, 25};
+    for (int i = 0; i < radii.length; i++) {
+      builder.free("sten-" + i, 3000 + i * 1000, 199_000, 0, 0, radii[i]);
     }
     // A floor along the bottom edge: the seam check must still find it.
     LevelDef level = builder.box("golv", 0, 0, 200_000, 100).spawn(100_000, 100_000, 0).build();
@@ -252,5 +255,52 @@ class LevelRulesTest {
     assertTrue(
         problems.get(0).startsWith("a ship: what leaves through the top at x = 0"),
         problems.toString());
+  }
+
+  @Test
+  @Krav({"FX_R04.19", "FX_R07.05"})
+  void aSmallObjectIsJudgedAlongTheWholeSeamToo() {
+    // An object of radius 1 is tried at places 1 e apart, no nearer than its radius: whether a
+    // place is inside a wall must still follow the walls the seam passes through.
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .edge("wrap")
+            .box("nere", 1000, 0, 2000, 300)
+            .box("uppe", 1500, 3700, 2500, 4000)
+            .free("korn", 3000, 3000, 0, 0, 1)
+            .spawn(3000, 2000, 0)
+            .build();
+    List<String> problems = Simulations.check(level, TestWorlds.tuning(), 1);
+    assertTrue(
+        problems.contains(
+            "freeBodies[korn]: what leaves through the bottom at x = 2001 comes in inside a wall"
+                + " at the top"),
+        problems.toString());
+  }
+
+  @Test
+  @Krav({"FX_R04.22", "FX_R19.05"})
+  void aWallOfLongSlantingEdgesAcrossTheLargestFieldIsCheckedWithoutFillingTheGrid() {
+    // 400 corners zigzagging from one corner of a 200,000 e field to the other: listed in every
+    // cell of its bounding box, each edge filled the whole grid, and the check ran out of memory
+    // (architecture review W5, round 3, D7).
+    List<Double> corners = new ArrayList<>();
+    for (int k = 0; k < 200; k++) {
+      corners.add(0.0);
+      corners.add(1000.0 + k * 10);
+      corners.add(200_000.0);
+      corners.add(199_000.0 - k * 10);
+    }
+    double[] xy = new double[corners.size()];
+    for (int i = 0; i < xy.length; i++) {
+      xy[i] = corners.get(i);
+    }
+    LevelDef level =
+        TestWorlds.level(200_000, 200_000).wall("sicksack", xy).spawn(500, 100_000, 0).build();
+    List<String> problems =
+        assertTimeoutPreemptively(
+            java.time.Duration.ofSeconds(5),
+            () -> Simulations.check(level, TestWorlds.tuning(), 1));
+    assertTrue(problems.stream().noneMatch(p -> p.contains("Memory")), problems.toString());
   }
 }

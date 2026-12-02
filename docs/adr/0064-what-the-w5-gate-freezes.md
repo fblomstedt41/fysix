@@ -6,7 +6,7 @@
 
 The gate's architecture review (`docs/waves/W5/arkitektur.md`) asked for a decision on what this gate freezes, as `0055` did for W4. It made two conditions:
 
-- **D1:** level format 5 must refuse what the simulation cannot hold, before it is frozen. Tightening a frozen format later would need format 6. This is done in `0052`'s two addenda of 2026-12-02. The second answers the review's second round (D3): every number is bounded to 1,000,000 either way, since a finite number whose square overflows still turned ships to NaN.
+- **D1:** level format 5 must refuse what the simulation cannot hold, before it is frozen. Tightening a frozen format later would need format 6. This is done in `0052`'s two addenda of 2026-12-02. The second answers the review's second round (D3): every number is bounded to 1,000,000 either way, since a finite number whose square overflows still turned ships to NaN. The third round's addendum adds the small end (D6): a number other than zero is at least 0.000001 either way, and a whole-number field takes no fraction.
 - **D2:** the documents and the Javadoc must say what the code does. This is done in the same commit as this note.
 
 ## Decisions
@@ -15,7 +15,7 @@ The gate's architecture review (`docs/waves/W5/arkitektur.md`) asked for a decis
 
 | Item | What exactly | A later change means |
 |---|---|---|
-| Level format 5 | **Fields:** every field as at the gate, including `description`, `builder`, `edge`, `drag`, `fuel`, `modes`, `gravityRole`, `minView`, `maxView`, the wall's `material`, `gravityPoints`, `pads`, `zones` and `gates`.<br>**Value lists:** `EDGES`, `FUELS`, `MODES`, `ROLES` and `PadDef.SERVICES`.<br>**Bounds:** those of `LevelChecks`, among them a field of at most 200,000 e each way and no number beyond 1,000,000 either way (`0052`). Both are the builder's choice; the customer's signature accepts them unless the customer says otherwise. | A new value in a list is a change, since an older game would refuse it. W6's objects, W7's zone triggers and any new mode therefore mean level format 6. |
+| Level format 5 | **Fields:** every field as at the gate, including `description`, `builder`, `edge`, `drag`, `fuel`, `modes`, `gravityRole`, `minView`, `maxView`, the wall's `material`, `gravityPoints`, `pads`, `zones` and `gates`.<br>**Value lists:** `EDGES`, `FUELS`, `MODES`, `ROLES` and `PadDef.SERVICES`.<br>**Bounds:** those of `LevelChecks`, among them a field of at most 200,000 e each way, no number beyond 1,000,000 either way, and none but zero below 0.000001 either way (`0052`). Both are the builder's choice; the customer's signature accepts them unless the customer says otherwise. | A new value in a list is a change, since an older game would refuse it. W6's objects, W7's zone triggers and any new mode therefore mean level format 6. |
 | Tuning format 5 | 84 names: the 77 of `0055` and `fuel.engineRate`, `fuel.scarceShare`, `edge.softPush`, `pad.fuelRate`, `pad.repairRate`, `race.respawnPenalty` and `race.lostTime` | Version 6 |
 | Ship format 3 | `equipment` by name with its mass, and `magazines` by weapon | New equipment (W8) means version 4 |
 | Records format 1, profiles format 1 | Both live in the player's directory, which an update must not break (FX_R19.09) | Progress in missions (W7, `0061`) means profiles format 2, with a migration |

@@ -8,9 +8,11 @@ import net.force2dev.fysix2.format.api.WallDef;
 /**
  * The wall edges of a level, with a grid for finding the edges near a moving object.
  *
- * <p>Every edge is listed in each grid cell its bounding box touches, and a query returns the edges
- * of every cell the queried box touches. An object in one cell therefore always finds an edge that
- * lies in a neighbouring cell but within reach (FX_R04.22).
+ * <p>Every edge is listed in each grid cell it passes through, and a query returns the edges of
+ * every cell the queried box touches. An edge within reach of an object has its nearest point
+ * inside the object's box, in a cell the edge passes through, so the object always finds it
+ * (FX_R04.22). Listing an edge only where it passes, not in every cell of its bounding box, keeps a
+ * long slanting edge from filling the whole grid (architecture review W5, round 3, D7).
  */
 final class Walls {
 
@@ -66,12 +68,21 @@ final class Walls {
       building.add(new ArrayList<>());
     }
     for (int i = 0; i < edgeCount; i++) {
-      int c0 = column(StrictMath.min(ax[i], bx[i]));
-      int c1 = column(StrictMath.max(ax[i], bx[i]));
-      int r0 = row(StrictMath.min(ay[i], by[i]));
-      int r1 = row(StrictMath.max(ay[i], by[i]));
-      for (int r = r0; r <= r1; r++) {
-        for (int c = c0; c <= c1; c++) {
+      double left = StrictMath.min(ax[i], bx[i]);
+      double right = StrictMath.max(ax[i], bx[i]);
+      int c0 = column(left);
+      int c1 = column(right);
+      for (int c = c0; c <= c1; c++) {
+        // The part of the edge within the column, widened a little against rounding; the rows it
+        // spans there are the cells it passes through.
+        double from = c == c0 ? left : c * CELL;
+        double to = c == c1 ? right : (c + 1) * CELL;
+        boolean vertical = ax[i] == bx[i];
+        double y0 = vertical ? StrictMath.min(ay[i], by[i]) : yAt(i, from);
+        double y1 = vertical ? StrictMath.max(ay[i], by[i]) : yAt(i, to);
+        int r0 = row(StrictMath.min(y0, y1) - MARGIN);
+        int r1 = row(StrictMath.max(y0, y1) + MARGIN);
+        for (int r = r0; r <= r1; r++) {
           building.get(r * columns + c).add(i);
         }
       }
@@ -85,6 +96,15 @@ final class Walls {
       }
     }
     stamp = new int[edgeCount];
+  }
+
+  /** How far beyond its exact cells an edge is listed, against rounding, in e. */
+  private static final double MARGIN = 1e-6;
+
+  /** A slanting or level edge's y where it has a given x, clamped to the edge. */
+  private double yAt(int i, double x) {
+    double t = StrictMath.max(0, StrictMath.min(1, (x - ax[i]) / (bx[i] - ax[i])));
+    return ay[i] + t * (by[i] - ay[i]);
   }
 
   private int column(double x) {
@@ -132,6 +152,31 @@ final class Walls {
     for (int k = 0; k < n; k++) {
       int i = scratch[k];
       if (Geometry.distanceToSegment(px, py, ax[i], ay[i], bx[i], by[i]) < distance) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Tells whether some wall edge crosses the straight step between two places, asking only the grid
+   * cells round the step.
+   *
+   * @param scratch room for the edges found; at least {@link #edgeCount} long
+   */
+  boolean edgeCrosses(double fromX, double fromY, double toX, double toY, int[] scratch) {
+    int n =
+        query(
+            StrictMath.min(fromX, toX),
+            StrictMath.min(fromY, toY),
+            StrictMath.max(fromX, toX),
+            StrictMath.max(fromY, toY),
+            scratch);
+    for (int k = 0; k < n; k++) {
+      int i = scratch[k];
+      if (Geometry.pathCrossesSegment(
+              fromX, fromY, toX - fromX, toY - fromY, ax[i], ay[i], bx[i], by[i])
+          <= 1) {
         return true;
       }
     }

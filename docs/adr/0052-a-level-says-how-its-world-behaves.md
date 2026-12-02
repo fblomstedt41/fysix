@@ -90,7 +90,7 @@ The second architecture review found two gaps the first fix left:
 **Decisions:**
 
 - **No number in a level may exceed 1,000,000 either way** (`LevelChecks`), in the same walk that refuses a number that is no number. This is ten times the largest number in any shipped level. Whole numbers are bounded too. The walk runs last, so a field's own check names it first where it has one. It names an entry of a list by its id, as the other checks do.
-- **The seam check asks the wall grid** for the edges near a place. It asks whether the place is inside a wall only where an edge has come near. Between two places less than a radius apart with no edge near either, no edge can lie, so both are inside or both outside. The reviewer's case now takes 0.13 s.
+- **The seam check asks the wall grid** for the edges near a place. It asks whether the place is inside a wall only where an edge has come near. Between two places less than a radius apart with no edge near either, no edge can lie, so both are inside or both outside. *Corrected in the third round:* a case of 50 walls and loose objects of 5–25 e took 0.13 s, but the reviewer's case, with objects of 0.5–2 e, still took 2.6 s; the addendum below finishes it.
 
 **Shown by tests:**
 
@@ -105,3 +105,19 @@ The flight lab's second round fooled the seam check with a ceiling 6.5–12 e be
 
 - **The simulation now refuses such a wrap itself.** An object, ship or loose object, that would come in inside or touching a wall is held at the edge on its own side, and its velocity across the edge is turned back. So FX_R04.19 holds in the step, not only by the level's check. The check still names the places it can see, so that the builder fixes the level. The test lets a stone rise across the edge above such a ceiling; it stays on its side and turns back. Shots are not held: a shot that wraps into a wall ends there, as at any wall.
 - **A predicted path that wraps is drawn in pieces** (D4). A step longer than half the field is the wrap, not a flight across it, and is not drawn. This holds in the game, the flight lab and the editor's probe.
+
+## Addendum, 2026-12-02 (third round): small numbers, long edges, small objects (W5 gate, architecture round 3, D6, D7, D4)
+
+The third architecture round found the same kind of gap at the small end, a way to fill the wall grid, and the rest of the slow seam check:
+
+- **D6: a number too small to divide by.** An orbit's period or a loose object's mass of `5e-324` passed both checks, and the ships ended at NaN. **Now a level's number must be 0, or at least 0.000001 either way.** The smallest number in a shipped level is 0.05. The reader also no longer cuts a fraction given for a whole number to its whole part: `"team": 5e-324` used to be read as team 0.
+- **D7: the wall grid could exhaust memory.** An edge was listed in every grid cell of its bounding box. One wall of 400 corners zigzagging across a 200,000 e field, within every bound of the format, made each edge fill the whole grid: `Simulations.check` ran out of memory, and as an own level it stopped the game from starting. **Now an edge is listed only in the cells it passes through.** An edge within reach of an object has its nearest point inside the object's box, in a cell the edge passes through, so queries find what they found before. The state sums are unchanged. The zigzag wall is checked in 0.06 s.
+- **D4, the rest: small objects.** The seam check carried "inside" from one place to the next only when the places were less than the object's radius apart. Objects of 1 e or less therefore asked every wall at every place. **Now it carries "inside" unless a wall edge crosses the step between the two places**, asked of the grid, whatever the object's size. The reviewer's slowest case is now 1,000 walls with objects of 0.5–25 e, checked in 0.29 s against a 2 s limit. With the full scan put back, the test fails.
+
+**Shown by tests:**
+
+- every number of every shipped level, set in turn to `1000001`, `5e-324` and `1e-307`, is refused, naming the field;
+- the zigzag wall is checked within 5 s;
+- an object of radius 1 is judged along the whole seam, also where it passes in and out of walls.
+
+Planted faults against each new guard are caught: the bound of whole numbers, the small bound, a fraction cut to a whole number, a grid that lists each edge across whole columns, a carry across a crossing, and a full scan.

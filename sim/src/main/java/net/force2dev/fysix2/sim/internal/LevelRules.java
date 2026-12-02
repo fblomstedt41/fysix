@@ -233,8 +233,8 @@ public final class LevelRules {
       String outHigh,
       String outLow,
       List<String> problems) {
-    Probe highSide = new Probe(walls, radius, step);
-    Probe lowSide = new Probe(walls, radius, step);
+    Probe highSide = new Probe(walls, radius);
+    Probe lowSide = new Probe(walls, radius);
     boolean highNamed = false;
     boolean lowNamed = false;
     for (double t = 0; t <= length && !(highNamed && lowNamed); t += step) {
@@ -253,35 +253,36 @@ public final class LevelRules {
   /**
    * Whether an object of a radius can be at the places along one side of a seam, tried in order.
    * The grid tells whether an edge is near. Whether the place is inside a wall is asked of every
-   * wall only after an edge was near: with no edge within the radius of two places less than a
-   * radius apart, no edge lies between them, so both are inside or both outside (architecture
-   * review W5, round 2, D4).
+   * wall only at the first place, and after a step that a wall edge crosses: with no edge across
+   * the step, two places are both inside or both outside (architecture review W5, rounds 2 and 3,
+   * D4). This holds however far apart the places are, so a small object costs no more than a large
+   * one.
    */
   private static final class Probe {
     private final Walls walls;
     private final double radius;
-    private final boolean carries;
     private final int[] near;
     private boolean known;
     private boolean inside;
+    private double lastX;
+    private double lastY;
 
-    Probe(Walls walls, double radius, double step) {
+    Probe(Walls walls, double radius) {
       this.walls = walls;
       this.radius = radius;
-      this.carries = step < radius;
       this.near = new int[walls.edgeCount];
     }
 
     boolean open(double[] place) {
-      if (walls.edgeWithin(place[0], place[1], radius, near)) {
-        known = false;
-        return false;
-      }
-      if (!known || !carries) {
-        inside = walls.contains(place[0], place[1]);
+      double x = place[0];
+      double y = place[1];
+      if (!known || walls.edgeCrosses(lastX, lastY, x, y, near)) {
+        inside = walls.contains(x, y);
         known = true;
       }
-      return !inside;
+      lastX = x;
+      lastY = y;
+      return !inside && !walls.edgeWithin(x, y, radius, near);
     }
   }
 
