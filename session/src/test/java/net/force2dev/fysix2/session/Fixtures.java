@@ -80,6 +80,8 @@ public final class Fixtures {
     v.put("turret.radius", 8.0);
     v.put("turret.mass", 20.0);
     v.put("turret.aimTolerance", 2.0);
+    v.put("pickup.radius", 10.0);
+    v.put("pickup.changeTime", 10.0);
     return new TuningSet(1, v);
   }
 

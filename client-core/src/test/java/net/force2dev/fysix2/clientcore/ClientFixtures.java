@@ -100,6 +100,8 @@ final class ClientFixtures {
     v.put("turret.radius", 8.0);
     v.put("turret.mass", 20.0);
     v.put("turret.aimTolerance", 2.0);
+    v.put("pickup.radius", 10.0);
+    v.put("pickup.changeTime", 10.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
     v.put("camera.openView", 480.0);

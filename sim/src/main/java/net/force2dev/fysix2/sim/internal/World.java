@@ -8,6 +8,7 @@ import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
@@ -68,6 +69,7 @@ public final class World implements Simulation {
   private final Jets jets;
   private final Mines mines;
   private final Turrets turrets;
+  private final Pickups pickups;
   private final double[] push = new double[2];
 
   private final double[] gravity = new double[2];
@@ -172,6 +174,7 @@ public final class World implements Simulation {
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
     this.mines = new Mines(ships, free, combat);
+    this.pickups = new Pickups(level.pickups(), ships, tuning);
     this.duel = new Duel(ships, rules);
     this.race = new Race(level.gates(), ships, combat, rules, tuning, race, firstPast);
     this.abilities =
@@ -279,6 +282,10 @@ public final class World implements Simulation {
       abilities.afterStep(i);
     }
     collisions.resolve(now, happened);
+    for (int i = 0; i < ships.count; i++) {
+      ships.wearOff(i);
+    }
+    pickups.step(now, happened);
     race.step(now, happened);
     for (int i = 0; i < ships.count; i++) {
       if (!ships.destroyed[i] && race.stillDry(i, abilities.dry(i))) {
@@ -644,7 +651,8 @@ public final class World implements Simulation {
       hash = ships.hash(hash, i);
       hash = passages.hash(hash, i, bodies.count);
     }
-    hash = turrets.hash(race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash))))));
+    hash =
+        pickups.hash(turrets.hash(race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash)))))));
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -695,7 +703,10 @@ public final class World implements Simulation {
           ships.ability[slot],
           rounds(slot),
           ships.classes[slot] == null ? 0 : ships.mass(slot, tuning),
-          ships.classes[slot] == null ? 0 : ships.acceleration(slot, tuning));
+          ships.classes[slot] == null ? 0 : ships.acceleration(slot, tuning),
+          ships.massFactor[slot],
+          ships.sizeFactor[slot],
+          ships.changeLeft[slot] * DT);
     }
 
     @Override
@@ -759,6 +770,11 @@ public final class World implements Simulation {
     @Override
     public FreeBodyState freeBody(int index) {
       return free.state(index);
+    }
+
+    @Override
+    public List<PickupDef> pickups() {
+      return World.this.pickups.left();
     }
 
     @Override

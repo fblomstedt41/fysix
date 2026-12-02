@@ -1,6 +1,6 @@
 # 0062 Stars, turrets, pickups, containers and mines
 
-**Status:** in force. 2026-12-02. Wave W6. Changes the level format from version 5 to 6: `BodyDef` gets `star` (`StarDef`), and `LevelDef` four lists, of `TurretDef`, `PickupDef`, `ContainerDef` and `MineDef`, in `format.api`. The editor's `ObjectKind` gets the four kinds and `Unit` two units. Written in English at the customer's request.
+**Status:** in force. 2026-12-02. Wave W6. Changes the level format from version 5 to 6: `BodyDef` gets `star` (`StarDef`), and `LevelDef` four lists, of `TurretDef`, `PickupDef`, `ContainerDef` and `MineDef`, in `format.api`; and the tuning format from 5 to 6. In `sim.api`: `DamageCause.STAR`, `SimEvent.TurretFired` and `PickedUp`, `TurretState`, `WorldView.turretCount`, `turret` and `pickups`, and new fields in `BodyState`, `FreeBodyState` and `ShipStatus`. The editor's `ObjectKind` gets the four kinds and `Unit` two units. Written in English at the customer's request.
 
 ## Context
 
@@ -15,7 +15,7 @@ Wave W6 brings the last objects of chapter 7 that the bots and the mode Waves ne
 - **A container** has a place, a `radius`, a `mass`, a `hull` (above 0) and a `strength`: the impulse of its blast's shockwave. **A mine** has a place, `anchored`, a `team` whose ships it lets pass (−1 for none), a `trigger` distance (above 0, at most 1,000 e) and a `strength`. A strength is above 0 and at most 20,000. The mine's size, mass and hull are tuning values, the same for every mine.
 - **Names:** every object's id is unique in the level. Turrets, containers and mines may not begin with `nr-`, which the simulation keeps for the loose objects it makes.
 - **In the editor** the four lists are kinds of object (`ObjectKind.TURRET`, `PICKUP`, `CONTAINER`, `MINE`), placed from the examples in `data/editor/defaults.json`, which also holds a star: a body is made a star with the template's first star (`EditorDefaults.star`). Moving and turning move a turret's direction; scaling scales a container's radius, a mine's trigger and a star's reach. `Unit` gets `DEGREES_PER_SECOND` and `IMPULSE`.
-- **Until each object does what it says in the game,** the simulation refuses a level that holds one, with "not yet part of the game" (`LevelRules`), as W5 did with its objects (`0054`).
+- **While each object was built,** the simulation refused a level that held one not yet in the game, with "not yet part of the game" (`LevelRules`), as W5 did with its objects (`0054`). All five now do what they say, and the refusals are gone.
 
 ## The star in the game
 
@@ -49,9 +49,16 @@ Wave W6 brings the last objects of chapter 7 that the bots and the mode Waves ne
 - **A match is refused** when a turret fires a weapon the match does not have.
 - **Tuning format 6** adds `turret.radius`, `turret.mass` and `turret.aimTolerance`.
 
+## The pickup in the game
+
+- **Taken** by the first ship of a class in play, by slot order, whose circle comes within `pickup.radius` (10 e) of the pickup's middle; then it is gone for the rest of the match, `WorldView.pickups()` no longer lists it, and `SimEvent.PickedUp` tells which ship took which. The flight lab's ship, made of the tuning values, takes none. Its place is checked: its middle in the field and not inside a wall or a body.
+- **What it gives:** fuel up to what a full tank holds on the level (FX_R03.15); energy up to the class's most; rounds of its weapon up to the class's magazine, when the class carries the weapon, and none otherwise, though the rest is given; and, for `pickup.changeTime` (10 s), its factors on the ship's mass and size (FX_R03.10), in place of any change the ship had. A changed mass changes what the engine pushes, how collisions and waves move the ship, and its acceleration on the display; a changed size changes the circle the ship collides and is hit with. A ship that is landed when its size changes lets go, and settles anew. A ship that comes back is as its class is.
+- **The view:** `ShipStatus` gets `massChange`, `sizeChange` and `changeLeft`, and keeps a constructor with the fields it had; `ShipState.radius` is the changed radius.
+- **Tuning format 6** adds `pickup.radius` and `pickup.changeTime`.
+
 ## Consequences
 
 - The shipped levels stay of version 5 and are migrated when read.
-- **Reference sums change** with the tuning values, which the sum covers: the simulation's (`DeterminismTest`, `0x0820366823ef545c`) and the duel's (`MatchDeterminismTest`, `0x524aa1ee1fd7a2cc`); the flight lab's version 1 recording sample ends in `ff791ad99dcb4488`.
+- **Reference sums change** with the tuning values, which the sum covers: the simulation's (`DeterminismTest`, `0x6385c33fd02e415c`) and the duel's (`MatchDeterminismTest`, `0xbb06fec8122b984c`); the flight lab's version 1 recording sample ends in `c3a9684da8200388`.
 - **The lab screen's reference image** (`golden/macos-aarch64/lab-screen.png`) shows the number of tuning values below the panel, which grows; it must be recorded anew, after the image review, in a commit of its own.
 - The text walk pressed the panel's key down a hundred times, which with more values went round to the top; it now presses it forty times.

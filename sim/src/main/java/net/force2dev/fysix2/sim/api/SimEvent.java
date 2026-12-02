@@ -23,7 +23,8 @@ public sealed interface SimEvent
         SimEvent.MatchOver,
         SimEvent.GatePassed,
         SimEvent.EquipmentChanged,
-        SimEvent.TurretFired {
+        SimEvent.TurretFired,
+        SimEvent.PickedUp {
 
   /**
    * The step in which the event happened.
@@ -281,4 +282,13 @@ public sealed interface SimEvent
    */
   record TurretFired(long tick, String turret, String weaponId, double x, double y)
       implements SimEvent {}
+
+  /**
+   * A ship took a pickup, and got what it held (FX_R07.03.11). The pickup is gone.
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param pickup the pickup's name in the level
+   */
+  record PickedUp(long tick, int slot, String pickup) implements SimEvent {}
 }

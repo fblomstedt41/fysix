@@ -93,7 +93,7 @@ class DeterminismTest {
    * wave W6, when the tuning values gained the mines, what sets off an explosive, and the turrets
    * (0062).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x0820366823ef545cL;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x6385c33fd02e415cL;
 
   @Test
   @Krav("FX_R04.03")

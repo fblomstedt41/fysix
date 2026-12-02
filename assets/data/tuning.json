@@ -60,6 +60,8 @@
     "turret.radius" : 8,
     "turret.mass" : 20,
     "turret.aimTolerance" : 2,
+    "pickup.radius" : 10,
+    "pickup.changeTime" : 10,
     "camera.zoom" : 1.0,
     "camera.baseView" : 160,
     "camera.openView" : 300,

@@ -91,6 +91,12 @@ public final class Tuning {
   /** How near the barrel must point to where the shot will meet the ship, in radians. */
   double turretAimTolerance;
 
+  /** How near a ship's circle must come to a pickup's middle to take it, in e (FX_R07.03.11). */
+  double pickupRadius;
+
+  /** How long a pickup's change of mass or size lasts, in seconds (FX_R03.10). */
+  double pickupChangeTime;
+
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
     shipThrustAccel = set.value("ship.thrustAccel");
@@ -151,6 +157,8 @@ public final class Tuning {
     turretRadius = set.value("turret.radius");
     turretMass = set.value("turret.mass");
     turretAimTolerance = StrictMath.toRadians(set.value("turret.aimTolerance"));
+    pickupRadius = set.value("pickup.radius");
+    pickupChangeTime = set.value("pickup.changeTime");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -217,7 +225,9 @@ public final class Tuning {
           "explosive.waveTrigger",
           "turret.radius",
           "turret.mass",
-          "turret.aimTolerance");
+          "turret.aimTolerance",
+          "pickup.radius",
+          "pickup.changeTime");
 
   /**
    * The names of the values the simulation uses.
@@ -331,6 +341,8 @@ public final class Tuning {
       case "turret.radius" -> turretRadius;
       case "turret.mass" -> turretMass;
       case "turret.aimTolerance" -> StrictMath.toDegrees(turretAimTolerance);
+      case "pickup.radius" -> pickupRadius;
+      case "pickup.changeTime" -> pickupChangeTime;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -397,6 +409,8 @@ public final class Tuning {
       case "turret.radius" -> turretRadius = value;
       case "turret.mass" -> turretMass = value;
       case "turret.aimTolerance" -> turretAimTolerance = StrictMath.toRadians(value);
+      case "pickup.radius" -> pickupRadius = value;
+      case "pickup.changeTime" -> pickupChangeTime = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

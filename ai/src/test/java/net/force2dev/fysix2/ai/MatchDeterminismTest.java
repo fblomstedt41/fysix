@@ -26,9 +26,9 @@ class MatchDeterminismTest {
    * (docs/adr/0052), on top of the W4 gate's changes to the jet and the least mass of a shot in a
    * wave (0055). Recorded again when the fighter came to carry equipment and bombs that weigh
    * (0060). Recorded again in wave W6, when the tuning values gained the mines, what sets off an
-   * explosive, and the turrets (0062).
+   * explosive, the turrets and the pickups (0062).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x524aa1ee1fd7a2ccL;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0xbb06fec8122b984cL;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

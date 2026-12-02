@@ -100,6 +100,8 @@ public final class TestWorlds {
     values.put("turret.radius", 8.0);
     values.put("turret.mass", 20.0);
     values.put("turret.aimTolerance", 2.0);
+    values.put("pickup.radius", 10.0);
+    values.put("pickup.changeTime", 10.0);
     return new TuningSet(1, values);
   }
 

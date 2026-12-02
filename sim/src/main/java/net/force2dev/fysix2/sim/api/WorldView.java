@@ -2,6 +2,7 @@ package net.force2dev.fysix2.sim.api;
 
 import java.util.List;
 import net.force2dev.fysix2.format.api.GateDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.WallDef;
 
 /**
@@ -124,6 +125,13 @@ public interface WorldView {
    * @return the object's current state
    */
   FreeBodyState freeBody(int index);
+
+  /**
+   * The level's pickups that no ship has taken yet (FX_R07.03.11).
+   *
+   * @return the pickups left, in level order; empty on a level without
+   */
+  List<PickupDef> pickups();
 
   /**
    * Number of the level's cannon turrets, destroyed or not (FX_R07.03.07).

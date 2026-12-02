@@ -8,6 +8,7 @@ import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -100,11 +101,6 @@ public final class LevelRules {
     if (!problems.isEmpty()) {
       // Nothing more can be judged with values the simulation has no meaning for.
       return problems;
-    }
-    // The objects of W6 come into the game one by one; until each does what it says, a level that
-    // holds one cannot be played (FX_R07.04).
-    if (!level.pickups().isEmpty()) {
-      problems.add("pickups: not yet part of the game");
     }
     Tuning tuning = new Tuning(tuningSet);
     Walls walls = new Walls(level.walls(), level.width(), level.height());
@@ -207,6 +203,19 @@ public final class LevelRules {
           tuning.turretRadius,
           false,
           "turrets[" + turret.id() + "]",
+          problems);
+    }
+    for (PickupDef pickup : level.pickups()) {
+      // A pickup has no circle of its own to collide with: its middle must be where a ship can go.
+      placement(
+          level,
+          walls,
+          bodies,
+          pickup.x(),
+          pickup.y(),
+          0,
+          false,
+          "pickups[" + pickup.id() + "]",
           problems);
     }
     for (MineDef mine : level.mines()) {

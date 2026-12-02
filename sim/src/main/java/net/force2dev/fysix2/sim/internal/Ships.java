@@ -117,6 +117,14 @@ final class Ships {
   /** What one round of each mount's weapon weighs: its shot's mass. */
   private final double[][] roundMass;
 
+  /** What each ship's mass and size are multiplied by for a while after a pickup (FX_R03.10). */
+  final double[] massFactor;
+
+  final double[] sizeFactor;
+
+  /** Steps left of a change of mass or size; 0 when there is none. */
+  final int[] changeLeft;
+
   Ships(List<SpawnDef> spawns, int players, List<Pilot> pilots, List<WeaponDef> weapons) {
     count = players;
     x = new double[players];
@@ -154,7 +162,12 @@ final class Ships {
     rounds = new int[players][];
     load = new int[players][];
     roundMass = new double[players][];
+    massFactor = new double[players];
+    sizeFactor = new double[players];
+    changeLeft = new int[players];
     for (int i = 0; i < players; i++) {
+      massFactor[i] = 1;
+      sizeFactor[i] = 1;
       if (!pilots.isEmpty()) {
         classes[i] = pilots.get(i).ship();
         fuel[i] = classes[i].fuel();
@@ -187,9 +200,9 @@ final class Ships {
     }
   }
 
-  /** The radius of the ship's collision circle (FX_R03.03). */
+  /** The radius of the ship's collision circle (FX_R03.03), times a pickup's change of size. */
   double radius(int i, Tuning tuning) {
-    return classes[i] == null ? tuning.shipRadius : classes[i].radius();
+    return classes[i] == null ? tuning.shipRadius : classes[i].radius() * sizeFactor[i];
   }
 
   /** The acceleration at full throttle: the engine's force over the total mass (FX_R03.02). */
@@ -198,11 +211,31 @@ final class Ships {
   }
 
   /**
-   * The ship's total mass: hull, equipment, ammunition and fuel (FX_R03.02, FX_R03.06); the flight
-   * lab's ship weighs 1.
+   * The ship's total mass: hull, equipment, ammunition and fuel (FX_R03.02, FX_R03.06), times a
+   * pickup's change of mass (FX_R03.10); the flight lab's ship weighs 1.
    */
   double mass(int i, Tuning tuning) {
-    return classes[i] == null ? 1.0 : classes[i].totalMass(fuel[i]) + carried(i);
+    return classes[i] == null ? 1.0 : (classes[i].totalMass(fuel[i]) + carried(i)) * massFactor[i];
+  }
+
+  /**
+   * Changes a ship's mass and size for a while, in place of any change it had (FX_R03.10). A landed
+   * ship lets go of what it sits on, so that it settles anew at its new size.
+   */
+  void change(int i, double mass, double size, int steps) {
+    massFactor[i] = mass;
+    sizeFactor[i] = size;
+    changeLeft[i] = steps;
+    landedOn[i] = NOT_LANDED;
+  }
+
+  /** Counts down a change of mass or size; when it is over the ship is as it was. */
+  void wearOff(int i) {
+    if (changeLeft[i] > 0 && --changeLeft[i] == 0) {
+      massFactor[i] = 1;
+      sizeFactor[i] = 1;
+      landedOn[i] = NOT_LANDED;
+    }
   }
 
   /** What the equipment and the rounds a ship carries weigh. */
@@ -303,6 +336,9 @@ final class Ships {
     burst[i] = 0;
     braking[i] = false;
     rounds[i] = load[i].clone();
+    massFactor[i] = 1;
+    sizeFactor[i] = 1;
+    changeLeft[i] = 0;
   }
 
   boolean landed(int i) {
@@ -359,6 +395,9 @@ final class Ships {
       for (int r : rounds[i]) {
         h = StateHash.mix(h, r);
       }
+      h = StateHash.mix(h, Double.doubleToLongBits(massFactor[i]));
+      h = StateHash.mix(h, Double.doubleToLongBits(sizeFactor[i]));
+      h = StateHash.mix(h, changeLeft[i]);
     }
     return h;
   }

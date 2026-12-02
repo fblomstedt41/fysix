@@ -14,7 +14,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W5 | 50 | 19 | 47 | 0 |
 | W6 | 15 | 0 | 7 | 0 |
 | W7 | 80 | 0 | 0 | 0 |
-| W8 | 40 | 0 | 0 | 0 |
+| W8 | 40 | 0 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
@@ -228,7 +228,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R03.06 | Ska | klar | `GameSessionTest.theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded`, `FormatsTest.aShipFileOfVersionTwoCarriesBothPiecesOfEquipmentWeightlessAndNoAmmunition`, `EquipmentTest.aShipAcceleratesByItsEngineOverTheMassOfHullEquipmentAmmunitionAndFuel`, `EquipmentTest.eachRoundFiredLeavesTheShipLighterAndWithoutRoundsTheWeaponIsSilent` | – |
 | FX_R03.07 | Ska | klar | `GameSessionTest.theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded`, `EquipmentTest.aShipLandedOnAnEquipmentPadSwapsItsEquipmentAndHasItsRoundsFilled`, `EquipmentTest.onAPadWithoutEquipmentTheAbilityFiresAndNothingIsFilled`, `EquipmentTest.aShipComesBackWithTheRoundsItsPilotChose`, `EquipmentTest.aPilotCarriesOnlyWhatItsClassCanCarry` | – |
 | FX_R03.09 | Ska | pågår | `GravityRolesTest.withScarceFuelASlingRoundAPlanetGivesSpeedThatCostsNoFuel`, `LevelWorldTest.theEngineBurnsFuelByItsGasAndADryEngineGivesNothing`, `LevelWorldTest.unlimitedFuelNeverRunsOutAndScarceFuelIsAShareOfTheTank`, `LevelWorldTest.aShipComesBackWithTheShareOfATankItStartedWith`, `RaceTest.aRacerWhoseTankRunsDryComesBackAtItsLastGateWithThePenaltyAndAFullTank` | – |
-| FX_R03.15 | Ska | pågår | `LevelWorldTest.theEngineBurnsFuelByItsGasAndADryEngineGivesNothing`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended` | – |
+| FX_R03.15 | Ska | pågår | `LevelWorldTest.theEngineBurnsFuelByItsGasAndADryEngineGivesNothing`, `LevelWorldTest.aShipLandedOnAPadOfItsTeamIsFilledUpAndMended`, `PickupTest.fuelEnergyAndRoundsAreGivenUpToWhatTheShipHoldsOnceAndThePickupIsGone` | – |
 | FX_R04.16 | Ska | klar | `LevelWorldTest.dragSlowsEverythingInFlightByItsSharePerSecondAndNoneMeansNone`, `LevelWorldTest.aZonePullsAndCarriesWhatIsInsideItAndNothingOutside` | – |
 | FX_R07.01 | Ska | pågår | `FormatsTest.aLevelOfVersionFourGetsAWallAtTheEdgeNoDragAFullTankAndTheDuel`, `FormatsTest.eachWorldSettingOfALevelIsCheckedAndAWrongOneIsNamed` | – |
 | FX_R07.02 | Ska | pågår | `WideLevelTest.aShipFliesTheSameAtTheFarEndOfTheWidestLevelAsOnALevelOneScreenWide`, `GameSessionTest.theWidestLevelIsRacedFromTheMenuAsOneAScreenWide` | – |
@@ -281,7 +281,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.10 | Ska | pågår | `TurretTest.everyShotItFiresHitsAShipThatFliesStraightAtAConstantSpeedWithoutGravity`, `TurretTest.itAimsAtTheShipAsIfThereWereNoGravityAndSoMissesWhereGravityBendsTheShot`, `TurretTest.itsBarrelTurnsNoFasterThanItsRate`, `TurretTest.itFiresOnlyAtAShipWithinItsFieldOfViewAndTheBarrelNeverLeavesIt` | – |
 | FX_R07.03.02 | Ska | pågår | `TransformTest.aStarsHeatReachesAsFarAgainWhenItsBodyIsScaledTwiceAndItsHeatStays`, `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `StarTest.aStarPullsExactlyAsAPlanetOfTheSameSizeAndStrength`, `StarTest.aShipThatTouchesAStarIsDestroyedWhereOnAPlanetItWouldLand`, `StarTest.theHeatIsFullAtTheSurfaceAndFallsEvenlyToNothingAtItsReach` | – |
 | FX_R07.03.07 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `TurretTest.everyShotItFiresHitsAShipThatFliesStraightAtAConstantSpeedWithoutGravity`, `TurretTest.itAimsAtTheShipAsIfThereWereNoGravityAndSoMissesWhereGravityBendsTheShot`, `TurretTest.itsBarrelTurnsNoFasterThanItsRate`, `TurretTest.itFiresOnlyAtAShipWithinItsFieldOfViewAndTheBarrelNeverLeavesIt`, `TurretTest.itNeverAimsAtAShipOfItsOwnTeamNorThroughAWall`, `TurretTest.aTurretWithAHullIsDestroyedByShotsAndFiresNoMore` | – |
-| FX_R07.03.11 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed` | – |
+| FX_R07.03.11 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `PickupTest.fuelEnergyAndRoundsAreGivenUpToWhatTheShipHoldsOnceAndThePickupIsGone`, `PickupTest.aPickupIsTakenByTheFirstShipToTouchItAndByNoOtherAfter`, `PickupTest.aChangeOfMassAndSizeLastsItsTimeAndThenTheShipIsAsItWas`, `PickupTest.roundsOfAWeaponTheShipDoesNotCarryAreNotGivenButTheRestIs` | – |
 | FX_R07.03.14 | Ska | pågår | `FormatsTest.aLevelOfVersionFiveGetsNoStarsTurretsPickupsContainersOrMines`, `FormatsTest.eachFieldOfTheNewObjectsIsCheckedAndAWrongOneIsNamed`, `ExplosiveTest.aContainerBlowsUpWithAWaveOfItsStrengthOnceDamageHasUsedUpItsHull`, `ExplosiveTest.aStrongEnoughShockwaveSetsOffAContainerAndAWeakerOneOnlyPushesIt`, `ExplosiveTest.containersAndMinesSetEachOtherOffOneAfterTheOtherInAChain` | – |
 | FX_R09.01.04 | Ska | planerad | – | – |
 | FX_R11.22 | Ska | planerad | – | – |
@@ -382,7 +382,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
 | FX_R03.04 | Ska | planerad | – | – |
-| FX_R03.10 | Kan | pågår | – | – |
+| FX_R03.10 | Kan | pågår | `PickupTest.aChangeOfMassAndSizeLastsItsTimeAndThenTheShipIsAsItWas` | – |
 | FX_R03.12 | Ska | planerad | – | – |
 | FX_R03.13 | Kan | planerad | – | – |
 | FX_R03.14 | Kan | planerad | – | – |
