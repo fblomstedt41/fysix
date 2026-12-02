@@ -122,7 +122,7 @@ class PickupTest {
   void fuelEnergyAndRoundsAreGivenUpToWhatTheShipHoldsOnceAndThePickupIsGone() {
     Simulation sim =
         match(
-            pickup("bränsle", 1400, 1, 0, 0, 1, 1),
+            pickup("bränsle", 1400, 0.5, 0, 0, 1, 1),
             pickup("energi", 1800, 0, 10, 0, 1, 1),
             pickup("bomber", 2200, 0, 0, 2, 1, 1),
             pickup("mer", 2600, 30, 30, 5, 1, 1));
@@ -134,9 +134,10 @@ class PickupTest {
         taken(events).stream().map(SimEvent.PickedUp::pickup).toList(),
         "each once, in the order flown through");
     assertTrue(taken(events).stream().allMatch(p -> p.slot() == 0));
-    // The engine was off while it coasted through them: the fuel went up by the pickup's 1.
+    // A second of full thrust burnt a unit of the tank of 100, so there was room for the half.
     ShipStatus[] fuel = around.get("bränsle");
-    assertEquals(fuel[0].fuel() + 1, fuel[1].fuel(), 1e-12);
+    assertEquals(99.0, fuel[0].fuel(), 1e-9);
+    assertEquals(99.5, fuel[1].fuel(), 1e-9);
     // Four shots took 16 of the energy; the pickup gives 10 of it back.
     ShipStatus[] energy = around.get("energi");
     assertEquals(84.0, energy[0].energy(), 1e-9);

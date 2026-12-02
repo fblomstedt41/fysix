@@ -197,6 +197,45 @@ class ObjectMarksTest {
     assertTrue(width(other) < outer);
   }
 
+  @Test
+  @Krav({"FX_R03.10", "FX_R07.03.11"})
+  void aShipMadeLighterAndSmallerIsDrawnSmallerWithAFaintHaloOutside() {
+    // Player 1 starts on a pickup that halves its mass and makes it three quarters as large.
+    List<DrawList.Shape> scene =
+        scene(
+            level(
+                List.of(new PickupDef("lätt", 2_000, 2_000, 0, 0, "", 0, 0.5, 0.75)),
+                List.of(new SpawnDef(2_000, 2_000, 0), new SpawnDef(2_100, 2_000, 180))));
+    List<DrawList.Polyline> outlines =
+        scene.stream()
+            .filter(
+                s ->
+                    s instanceof DrawList.Polyline l
+                        && l.closed()
+                        && l.colour() == Palette.SHIP
+                        && l.size() == 4)
+            .map(DrawList.Polyline.class::cast)
+            .toList();
+    assertEquals(2, outlines.size(), "the outline and, outside it, a halo: lighter");
+    DrawList.Polyline ship = outlines.get(0);
+    DrawList.Polyline halo = outlines.get(1);
+    assertEquals(1.4, width(halo) / width(ship), 1e-3);
+    assertTrue(halo.strength() < ship.strength(), "the halo is faint");
+    // Player 2's ship is drawn after player 1's, in its own colour.
+    DrawList.Polyline other =
+        scene.subList(scene.indexOf(ship), scene.size()).stream()
+            .filter(
+                s ->
+                    s instanceof DrawList.Polyline l
+                        && l.closed()
+                        && l.colour() == Palette.FLAME
+                        && l.size() == 4)
+            .map(DrawList.Polyline.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(0.75, width(ship) / width(other), 1e-3, "three quarters as long as the other");
+  }
+
   private static double width(DrawList.Polyline l) {
     double least = Double.POSITIVE_INFINITY;
     double most = Double.NEGATIVE_INFINITY;
