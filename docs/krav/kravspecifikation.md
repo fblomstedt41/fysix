@@ -365,7 +365,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 <!-- KRAV-TABELL kapitel=07 -->
 | ID | Krav | Prio | Våg | Ursprung | Status |
 |---|---|---|---|---|---|
-| FX_R07.01 | En bana ska ange storlek, kantbeteende, global gravitation, globalt motstånd, bränsleläge, tillåtna spellägen och gravitationens roll. | Ska | W5 | FS-2007 | pågår |
+| FX_R07.01 | En bana ska ange storlek, kantbeteende, global gravitation, globalt motstånd, bränsleläge, tillåtna spellägen och gravitationens roll. | Ska | W5 | FS-2007 | klar |
 | FX_R07.02 | Banor ska kunna vara från en skärm stora upp till minst 100 000 e breda, och spelas på samma sätt oavsett storlek. | Ska | W5 | FS-2007 | pågår |
 | FX_R07.03 | Föremålen i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
 | FX_R07.03.01 | Föremålet planet, måne ska finnas: gravitationskälla med fast yta. Egenskaper: radie, ytgravitation, avtagande, räckvidd, bana, slungbonus, atmosfär. | Ska | W1 | FS-2007 | pågår |
@@ -507,7 +507,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.01.08 | Läget Boll ska finnas (Två lag): dra en tung boll i vajer till motståndarens mål. | Ska | W8 | Förebild | planerad |
 | FX_R09.01.09 | Läget Håll zonen ska finnas (2–8): poäng för varje sekund i en zon, till exempel en bana runt en måne. | Ska | W8 | Förslag | planerad |
 | FX_R09.02 | Banan ska ange vilka lägen den stöder, och spelet ska bara erbjuda dem. | Ska | W5 | FS-2007 | klar |
-| FX_R09.03 | Alla lägen ska kunna ha tidsgräns. | Ska | W5 | FS-2007 | klar |
+| FX_R09.03 | Alla lägen ska kunna ha tidsgräns. | Ska | W5 | FS-2007 | pågår |
 | FX_R09.04 | I Duell ska antalet liv gå att ställa in per spelare, som handikapp. | Ska | W3 | Förebild | klar |
 | FX_R09.05 | I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas. | Ska | W5 | Förebild | klar |
 | FX_R09.06 | I Lopp ska en skugga av det egna bästa varvet kunna visas. | Bör | W9 | Förslag | planerad |
@@ -685,7 +685,7 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | FX_R13.01 | Per spelare och match ska följande räknas: avlossade skott, träffar, förstörda skepp, förluster, egna krascher, flygtid, bränsle, högsta fart och antal slungor. | Ska | W3 | FS-2007 | klar |
 | FX_R13.02 | En resultatskärm ska visas efter varje match och uppdrag. | Ska | W3 | FS-2007 | pågår |
 | FX_R13.03 | Duell ska kunna spelas i serie, först till ett antal vunna matcher. | Bör | W3 | Förslag | klar |
-| FX_R13.04 | Rekord ska sparas per bana och regeluppsättning. Ett rekord satt med andra regler än banans standard ska märkas "Ändrade regler". | Ska | W5 | Förebild | klar |
+| FX_R13.04 | Rekord ska sparas per bana och regeluppsättning. Ett rekord satt med andra regler än banans standard ska märkas "Ändrade regler". | Ska | W5 | Förebild | pågår |
 | FX_R13.05 | Flygkonst ska ge poäng och synligt erkännande: slunga, nära passage, fullt varv i bana, träff med krökt skott, landning på rörlig kropp. | Bör | W7 | Förslag | planerad |
 | FX_R13.06 | Uppdrag ska ge stjärnor enligt FX_R10.10 och kampanjen ska visa dem. | Bör | W7 | Förslag | planerad |
 | FX_R13.07 | En turnering för upp till åtta lokala spelare ska kunna spelas, alla mot alla, med 3 poäng för vinst och 1 för oavgjort. | Bör | W8 | Förebild | planerad |

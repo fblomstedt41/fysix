@@ -86,7 +86,7 @@ class NumbersTest {
   }
 
   @Test
-  @Krav({"FX_R19.05", "FX_R07.10"})
+  @Krav({"FX_R19.05", "FX_R07.10", "FX_R07.01"})
   void aFieldLargerThanAnyWorldCanHoldIsRefusedThoughItIsANumber() throws IOException {
     String text = Files.readString(ASSETS.resolve("levels/tvillingarna.json"));
     LevelDef level =

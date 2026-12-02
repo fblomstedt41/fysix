@@ -701,7 +701,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R07.02
     text: "Banor ska kunna vara från en skärm stora upp till minst 100 000 e breda, och spelas på samma sätt oavsett storlek."
     prio: Ska
@@ -1073,7 +1073,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: klar
+    status: pågår
   - id: FX_R09.04
     text: "I Duell ska antalet liv gå att ställa in per spelare, som handikapp."
     prio: Ska
@@ -1793,7 +1793,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förebild
-    status: klar
+    status: pågår
   - id: FX_R13.05
     text: "Flygkonst ska ge poäng och synligt erkännande: slunga, nära passage, fullt varv i bana, träff med krökt skott, landning på rörlig kropp."
     prio: Bör

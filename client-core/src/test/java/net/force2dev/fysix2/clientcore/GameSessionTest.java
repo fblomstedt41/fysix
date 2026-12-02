@@ -416,6 +416,36 @@ class GameSessionTest {
 
   @Test
   @Krav("FX_R09.01.02")
+  void fourRacersRaceFromTheMenuAndAllFourAreInTheResults() {
+    Game game = new Game();
+    game.press("Enter");
+    game.select("Läge");
+    game.press("Right");
+    for (int p = 1; p <= 4; p++) {
+      game.selectNth("Spelare " + p, 1);
+      for (int i = 0; i < 10 && !game.value("Spelare " + p).equals("bot"); i++) {
+        game.press("Right");
+      }
+      assertEquals("bot", game.value("Spelare " + p), "seat " + p);
+    }
+    game.select("Starta");
+    game.press("Enter");
+    assertEquals(4, game.session.view().shipCount(), "four racers start");
+    game.playUntilResults(240);
+    assertTrue(game.menu().title().contains("vann loppet på"), game.menu().title());
+    for (int slot = 0; slot < 4; slot++) {
+      assertTrue(game.session.view().race(slot).finished(), "racer " + (slot + 1) + " finished");
+      double seconds = game.session.view().race(slot).seconds();
+      assertTrue(seconds > 20 && seconds < 60, "racer " + (slot + 1) + " flew " + seconds + " s");
+    }
+    String results = String.join("\n", game.menu().lines());
+    for (int p = 1; p <= 4; p++) {
+      assertTrue(results.contains("Spelare " + p), "racer " + p + " in the results: " + results);
+    }
+  }
+
+  @Test
+  @Krav("FX_R09.01.02")
   void aRaceFirstToTheFinishEndsWhenTheFirstRacerIsThrough() {
     Game game = new Game();
     game.press("Enter");
@@ -710,6 +740,84 @@ class GameSessionTest {
                         && line.size() == 3
                         && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT),
         "an arrow toward gate 1");
+  }
+
+  @Test
+  @Krav("FX_R08.14")
+  void theRadarMarksEveryGateTheNextLargestAndTheArrowPointsTowardIt() {
+    Game game = new Game();
+    game.press("Enter");
+    game.select("Läge");
+    game.press("Right");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    game.press("Right");
+    game.select("Starta");
+    game.press("Enter");
+    var view = game.session.view();
+    List<net.force2dev.fysix2.format.api.GateDef> gates = view.gates();
+    assertEquals(5, gates.size(), "Runt planeten has five gates");
+    net.force2dev.fysix2.clientcore.api.GamePane pane = game.session.panes(1280, 720).get(0);
+    List<net.force2dev.fysix2.clientcore.api.DrawList.Shape> overlay = pane.overlay().shapes();
+    // The gates' marks: one light dot each, drawn as the radar maps the field (x0 + x·k).
+    List<net.force2dev.fysix2.clientcore.api.DrawList.Dot> marks = new ArrayList<>();
+    for (var shape : overlay) {
+      if (shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Dot dot
+          && dot.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT) {
+        marks.add(dot);
+      }
+    }
+    assertEquals(gates.size(), marks.size(), "a mark per gate: " + marks);
+    double k = (marks.get(1).x() - marks.get(0).x()) / (gates.get(1).x() - gates.get(0).x());
+    assertTrue(k > 0, "the radar is a small map of the field");
+    for (int i = 0; i < gates.size(); i++) {
+      String gate = "gate " + gates.get(i).number();
+      assertEquals(
+          marks.get(0).x() + (gates.get(i).x() - gates.get(0).x()) * k,
+          marks.get(i).x(),
+          0.01,
+          gate);
+      assertEquals(
+          marks.get(0).y() + (gates.get(i).y() - gates.get(0).y()) * k,
+          marks.get(i).y(),
+          0.01,
+          gate);
+      boolean next = gates.get(i).number() == 1;
+      assertTrue(
+          next
+              ? marks.get(i).size() > marks.get((i + 1) % gates.size()).size()
+              : marks.get(i).size() < marks.get(gates.indexOf(gate(gates, 1))).size(),
+          gate + (next ? " is the goal, marked larger" : " is marked smaller than the goal"));
+    }
+    // The arrow at the edge: its tip lies on the line from the pane's middle toward gate 1, as
+    // seen from the ship the camera follows.
+    net.force2dev.fysix2.clientcore.api.DrawList.Polyline arrow = null;
+    for (var shape : overlay) {
+      if (shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Polyline line
+          && line.closed()
+          && line.size() == 3
+          && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT) {
+        arrow = line;
+      }
+    }
+    assertNotNull(arrow, "an arrow toward gate 1");
+    var ship = view.ship(0);
+    var goal = gate(gates, 1);
+    double towardX = goal.x() - ship.x();
+    double towardY = goal.y() - ship.y();
+    double tipX = arrow.x(0) - pane.width() / 2.0;
+    double tipY = arrow.y(0) - pane.height() / 2.0;
+    double degrees =
+        Math.toDegrees(
+            Math.acos(
+                (towardX * tipX + towardY * tipY)
+                    / (Math.hypot(towardX, towardY) * Math.hypot(tipX, tipY))));
+    assertTrue(degrees < 3, "the arrow points " + degrees + "° off the way to gate 1");
+  }
+
+  private static net.force2dev.fysix2.format.api.GateDef gate(
+      List<net.force2dev.fysix2.format.api.GateDef> gates, int number) {
+    return gates.stream().filter(g -> g.number() == number).findFirst().orElseThrow();
   }
 
   @Test

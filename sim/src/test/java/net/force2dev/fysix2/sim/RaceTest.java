@@ -74,6 +74,29 @@ class RaceTest {
   }
 
   @Test
+  @Krav("FX_R07.03.10")
+  void aGateCountsOnlyWhenTheShipPassesWithinItsWidth() {
+    // The ship flies along y = 50,000; the gate is 200 e wide, so it reaches 100 e either side.
+    for (double off : new double[] {95, -95, 105, -105, 300}) {
+      Simulation sim =
+          Simulations.create(
+              race(
+                  TestWorlds.level(100_000, 100_000)
+                      .spawn(10_000, 50_000, 0)
+                      .gate("port", 1, 10_500, 50_000 + off, 0, 200)
+                      .gate("mål", 2, 20_000, 50_000, 0, 200)
+                      .modes("race")
+                      .build()));
+      List<SimEvent> out = run(sim, 120 * 3, GAS);
+      boolean within = Math.abs(off) < 100;
+      assertEquals(
+          within ? List.of(1) : List.of(),
+          gates(out).stream().map(SimEvent.GatePassed::gate).toList(),
+          "passing " + off + " e from the gate's middle");
+    }
+  }
+
+  @Test
   @Krav({"FX_R09.01.02", "FX_R09.05", "FX_R07.03.10"})
   void passingTheLastGateFinishesTheRaceAndTheFastestWins() {
     Simulation sim =

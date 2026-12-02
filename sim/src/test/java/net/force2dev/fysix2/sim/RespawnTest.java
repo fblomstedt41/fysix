@@ -188,7 +188,7 @@ class RespawnTest {
   }
 
   @Test
-  @Krav({"FX_R09.01.01", "FX_R09.10"})
+  @Krav({"FX_R09.01.01", "FX_R09.10", "FX_R09.03"})
   void whenTheTimeIsUpTheTeamWithTheMostLivesWinsAndEqualLivesAreADraw() {
     RuleSet m = TestWorlds.modern();
     RuleSet timed =

@@ -83,7 +83,7 @@ class FormatsTest {
   }
 
   @Test
-  @Krav("FX_R11.14")
+  @Krav({"FX_R11.14", "FX_R07.01"})
   void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
     assertEquals(5, level.formatVersion());
@@ -103,6 +103,7 @@ class FormatsTest {
     assertEquals(new Point(0, -40), level.uniformGravity());
     assertTrue(level.deadlyWalls());
     assertEquals(1000.0, level.width());
+    assertEquals(800.0, level.height());
     assertEquals(4, level.walls().get(0).points().size());
     assertEquals(2, level.bodies().size());
     assertEquals(0.15, level.bodies().get(0).slingBonus());
@@ -225,7 +226,7 @@ class FormatsTest {
   }
 
   @Test
-  @Krav({"FX_R04.10", "FX_R19.05"})
+  @Krav({"FX_R04.10", "FX_R19.05", "FX_R07.01"})
   void aPullInOneDirectionStrongerThanAnyLevelNeedsIsRejected() throws IOException {
     assertRejected(minimal().replace("\"y\" : -40 }", "\"y\" : -4000 }"), "uniformGravity", "1000");
     String withoutWalls = minimal().replace(",\n  \"deadlyWalls\" : true", "");

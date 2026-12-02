@@ -13,6 +13,7 @@ import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
@@ -128,6 +129,32 @@ class LevelWorldTest {
     assertTrue(sim.view().ship(0).x() >= 0, "the pull brought it back in");
     assertTrue(deepest > -2000, "before it went far: " + deepest);
     assertEquals(0, sim.view().walls().size(), "no walls round the field");
+  }
+
+  @Test
+  @Krav("FX_R07.05")
+  void beyondASoftEdgeThePullGrowsWithTheDistanceOut() {
+    Simulation sim =
+        one(TestWorlds.level(5000, 5000).spawn(100, 2500, 180).edge(LevelDef.EDGE_SOFT));
+    run(sim, 120, GAS);
+    double push = TestWorlds.tuning().value("edge.softPush");
+    double dt = 1.0 / SimConstants.TICKS_PER_SECOND;
+    // Coasting out and back: each step's change of speed over the depth is the same everywhere,
+    // edge.softPush, so the pull at twice the depth is twice as strong.
+    double shallow = Double.NaN;
+    double deep = Double.NaN;
+    for (int t = 0; t < 120 * 20 && sim.view().ship(0).x() < 0; t++) {
+      double vx = sim.view().ship(0).velocityX();
+      run(sim, 1, IDLE);
+      double depth = -sim.view().ship(0).x();
+      if (depth > 10) {
+        double pull = (sim.view().ship(0).velocityX() - vx) / dt;
+        assertEquals(push * depth, pull, push * depth * 1e-9, "at " + depth + " e out");
+        shallow = Double.isNaN(shallow) || depth < shallow ? depth : shallow;
+        deep = Double.isNaN(deep) || depth > deep ? depth : deep;
+      }
+    }
+    assertTrue(deep > 2 * shallow, "measured from " + shallow + " to " + deep + " e out");
   }
 
   @Test
