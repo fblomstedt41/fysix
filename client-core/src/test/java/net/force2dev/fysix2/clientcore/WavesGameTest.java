@@ -319,6 +319,21 @@ class WavesGameTest {
     }
     assertEquals(1, tops.size(), "the pad's top");
     assertEquals(Palette.LIGHT, tops.get(0).colour(), "the shared team's pad");
+    // The first wave comes after 5 s. The line that it has come lasts waves.bannerSeconds (3 s):
+    // six samples half a second apart, give or take one, while the wave lasts longer (krav.md W6,
+    // N4).
+    int announced = 0;
+    int underWay = 0;
+    for (int f = 0; f < 60 * 8; f++) {
+      game.session.frame(1.0 / 60);
+      if (f % 30 == 0) {
+        List<String> now = game.session.panes(1280, 720).get(0).hud().get(0).lines();
+        announced += now.stream().anyMatch(l -> l.startsWith("Våg 1 av 6 är här!")) ? 1 : 0;
+        underWay += now.stream().anyMatch(l -> l.startsWith("Våg 1 av 6   Fiender kvar")) ? 1 : 0;
+      }
+    }
+    assertTrue(underWay > 8, "the wave lasts longer than its line: " + underWay + " samples");
+    assertTrue(announced >= 5 && announced <= 7, "the line stays 3 s: " + announced + " samples");
   }
 
   @Test
