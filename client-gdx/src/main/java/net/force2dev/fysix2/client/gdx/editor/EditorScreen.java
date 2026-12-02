@@ -119,11 +119,25 @@ public final class EditorScreen implements Disposable {
     return widget;
   }
 
-  /** The panels on the right: properties, objects, problems, readings, time, files. */
+  /** The panels on the right: files, properties, objects, problems, readings, time. */
   private VisScrollPane side() {
     VisTable side = new VisTable();
     side.top().left();
-    side.add(properties).growX().top().row();
+    // The files first, so that opening and saving are in sight at once (bildgranskare W5, N14).
+    VisTable opening = new VisTable();
+    opening.add(levels).growX().padRight(4);
+    VisTextButton open = new VisTextButton(EditorSkin.printable(editor.heading(Heading.OPEN)));
+    open.addListener(changed(() -> editor.open(levels.getSelectedIndex())));
+    opening.add(open);
+    side.add(opening).growX().row();
+    VisTable saving = new VisTable();
+    saving.add(name).growX().padRight(4);
+    VisTextButton save =
+        new VisTextButton(EditorSkin.printable(editor.heading(Heading.SAVE_AS_OWN)));
+    save.addListener(changed(() -> editor.saveAsOwn(name.getText())));
+    saving.add(save);
+    side.add(saving).growX().padTop(4).row();
+    side.add(properties).growX().top().padTop(8).row();
     side.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.OBJECTS))))
         .left()
         .padTop(8)
@@ -161,19 +175,6 @@ public final class EditorScreen implements Disposable {
     slider.add(time).growX();
     time.addListener(changed(() -> editor.time(time.getValue())));
     side.add(slider).growX().padTop(4).row();
-    VisTable opening = new VisTable();
-    opening.add(levels).growX().padRight(4);
-    VisTextButton open = new VisTextButton(EditorSkin.printable(editor.heading(Heading.OPEN)));
-    open.addListener(changed(() -> editor.open(levels.getSelectedIndex())));
-    opening.add(open);
-    side.add(opening).growX().padTop(8).row();
-    VisTable saving = new VisTable();
-    saving.add(name).growX().padRight(4);
-    VisTextButton save =
-        new VisTextButton(EditorSkin.printable(editor.heading(Heading.SAVE_AS_OWN)));
-    save.addListener(changed(() -> editor.saveAsOwn(name.getText())));
-    saving.add(save);
-    side.add(saving).growX().padTop(4).row();
     VisScrollPane scroll = new VisScrollPane(side);
     scroll.setFadeScrollBars(false);
     scroll.setScrollingDisabled(true, false);
@@ -315,13 +316,10 @@ public final class EditorScreen implements Disposable {
     int height = (int) canvas.getHeight();
     if (width > 0 && height > 0) {
       Vector2 corner = canvas.localToStageCoordinates(new Vector2(0, 0));
+      // The map first, so that a level opened now is fitted clear of it.
+      var map = editor.overview(MAP_WIDTH, MAP_HEIGHT);
       paint(editor.canvas(width, height), (int) corner.x, (int) corner.y, width, height);
-      paint(
-          editor.overview(MAP_WIDTH, MAP_HEIGHT),
-          (int) corner.x,
-          (int) corner.y,
-          MAP_WIDTH,
-          MAP_HEIGHT);
+      paint(map, (int) corner.x, (int) corner.y, MAP_WIDTH, MAP_HEIGHT);
     }
     stage.getViewport().apply();
     stage.draw();

@@ -356,6 +356,17 @@ final class EditorCanvas {
   /** The overview map: the field, the walls and bodies, and the part the canvas shows. */
   static DrawList overview(EditorModel m, int width, int height) {
     DrawList out = new DrawList();
+    // An opaque background of its own, in squares across the map, so that the canvas does not
+    // show through it (bildgranskare W5 gate, B1); then a frame round it.
+    for (float x = 0; x < width; x += height) {
+      float side = Math.min(height, width - x);
+      out.add(
+          new DrawList.Dot(
+              x + side / 2, height / 2f, Math.max(side, height), Palette.BACKGROUND, 1f));
+    }
+    out.add(
+        new DrawList.Polyline(
+            new float[] {0, 0, width, 0, width, height, 0, height}, true, Palette.SMOKE, 1f));
     LevelDef level = m.document.level();
     CameraState camera = overviewCamera(level, width, height);
     double zoom = camera.zoom();

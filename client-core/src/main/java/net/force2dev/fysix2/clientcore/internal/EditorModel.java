@@ -572,6 +572,7 @@ public final class EditorModel {
    * @return what to draw
    */
   public DrawList overview(int mapWidth, int mapHeight) {
+    this.mapHeight = mapHeight;
     return EditorCanvas.overview(this, mapWidth, mapHeight);
   }
 
@@ -592,11 +593,18 @@ public final class EditorModel {
   /** Shows the whole level. */
   void fit() {
     LevelDef level = document.level();
-    zoom = FIT * Math.min(width / level.width(), height / level.height());
+    // The level is fitted into the canvas above the overview map's band in the lower left corner,
+    // so that nothing of it lies under the map, where a click goes to the map (bildgranskare W5
+    // gate, B1).
+    double room = Math.max(1, height - mapHeight);
+    zoom = FIT * Math.min(width / level.width(), room / level.height());
     cameraX = level.width() / 2;
-    cameraY = level.height() / 2;
+    cameraY = level.height() / 2 - mapHeight / 2.0 / zoom;
     fitted = true;
   }
+
+  /** The overview map's height in pixels, as last drawn; 0 before it is. */
+  private int mapHeight;
 
   /** Moves the view to an object, zoomed so that it fills about a third of the canvas. */
   private void show(ObjectId id) {

@@ -194,10 +194,29 @@ class EditorWindowTest {
   }
 
   @Test
+  @Krav("FX_R11.17")
+  void theOverviewMapHasABackgroundOfItsOwnAndAFittedLevelLiesClearOfIt() {
+    EditorSession editor = EditorSessionTest.inEditor().session.editor();
+    var map = editor.overview(200, 130).shapes();
+    assertTrue(
+        map.get(0) instanceof DrawList.Dot d
+            && d.colour() == Palette.BACKGROUND
+            && d.strength() == 1f,
+        "the map hides the canvas under it");
+    new EditorHand(editor).key("Home");
+    // The fitted level's lower left corner, and so all of it, lies above the map's band.
+    float[] corner = fieldCorner(editor);
+    assertTrue(corner[1] >= 130 - 1e-3, "the level's lower edge clear of the map: " + corner[1]);
+  }
+
+  @Test
   @Krav({"FX_R11.17", "FX_R11.10"})
   void theViewPansZoomsAndFollowsTheOverviewAndTheShortcutsChooseTools() {
     EditorSession editor = EditorSessionTest.inEditor().session.editor();
     EditorHand hand = new EditorHand(editor);
+    // The window draws the overview map before the canvas, and the level is fitted clear of it.
+    editor.overview(200, 130);
+    hand.key("Home");
     float[] start = fieldCorner(editor);
     hand.key("Right");
     float[] panned = fieldCorner(editor);
@@ -219,7 +238,7 @@ class EditorWindowTest {
     float[] across = fieldCorner(editor);
     assertEquals(360, across[1], 1, "the map's lower right: the level's lower edge in the middle");
     assertTrue(across[0] < 0, "and its left edge far to the left: " + across[0]);
-    assertFalse(editor.overview(200, 140).shapes().isEmpty());
+    assertFalse(editor.overview(200, 130).shapes().isEmpty());
     hand.key("Home");
     assertEquals(start[0], fieldCorner(editor)[0], 1e-3);
     // Every tool has its key.
@@ -236,9 +255,14 @@ class EditorWindowTest {
     hand.key("M");
     assertEquals("Spegel: vänster och höger", editor.status());
     hand.key("S");
-    hand.click(1000, 1000);
+    int before = editor.level().spawns().size();
+    hand.click(1000, 400);
     List<SpawnDef> spawns = editor.level().spawns();
-    assertEquals(new SpawnDef(5000, 1000, 180), spawns.get(spawns.size() - 1));
+    assertEquals(before + 2, spawns.size(), "the start point and its image");
+    SpawnDef placed = spawns.get(spawns.size() - 2);
+    SpawnDef image = spawns.get(spawns.size() - 1);
+    assertEquals(editor.level().width() - placed.x(), image.x(), 1e-6, "mirrored across");
+    assertEquals(placed.y(), image.y(), 1e-6);
   }
 
   /** Where the level's lower left corner is drawn: the first point of the field's outline. */
