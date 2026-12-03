@@ -38,6 +38,7 @@ import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WaveDef;
@@ -87,7 +88,7 @@ public final class EditorModel {
   static final double TIME_SPAN = 60;
 
   /** The keys of the tools (FX_R11.17). */
-  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZYBASGPOKLCIHDXUQT".split(""));
+  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZYBASGPOKLCIHDXUJQT".split(""));
 
   /** The keys of the commands. */
   static final Map<Command, String> COMMAND_KEYS =
@@ -140,6 +141,15 @@ public final class EditorModel {
    * name a new group will have once a ship is put in it.
    */
   String group = "";
+
+  /**
+   * The part of the mission the mission tool's panel shows (FX_R11.11): empty for the mission
+   * itself, {@code "goals.N"}, {@code "events.N"}, or the texts and names.
+   */
+  String missionPart = "";
+
+  /** The field a click of the mission tool fills in, by its path; empty for the part's first. */
+  String missionPick = "";
 
   /** The view: the world point in the middle of the canvas, and pixels per e. */
   double cameraX;
@@ -301,6 +311,7 @@ public final class EditorModel {
       case DOOR -> texts.get("tool.door");
       case CARGO -> texts.get("tool.cargo");
       case GROUP -> texts.get("tool.group");
+      case MISSION -> texts.get("tool.mission");
       case PROBE -> texts.get("tool.probe");
       case TEST -> texts.get("tool.test");
     };
@@ -379,8 +390,15 @@ public final class EditorModel {
       case DELETE -> {
         if (selection.isEmpty()) {
           status = texts.get("editor.nothingChosen");
-        } else if (apply(new Edit.Delete(List.copyOf(selection)))) {
-          selection.clear();
+        } else {
+          List<String> names = new ArrayList<>();
+          for (ObjectId id : selection) {
+            names.add(ObjectList.locate(document, id).name());
+          }
+          if (apply(new Edit.Delete(List.copyOf(selection)))) {
+            selection.clear();
+            warnMissionNames(names);
+          }
         }
       }
       case SNAP -> {
@@ -673,6 +691,11 @@ public final class EditorModel {
    * @return what it shows the properties of
    */
   public String propertiesTitle() {
+    if (tool == Tool.MISSION) {
+      return texts.format(
+          "editor.missionTitle",
+          document.mission() == null ? texts.get("editor.missionNone") : document.mission().name());
+    }
     if (tool == Tool.GROUP) {
       return texts.format("editor.groupTitle", group);
     }
@@ -705,6 +728,9 @@ public final class EditorModel {
     LevelDef level = document.level();
     if (tool == Tool.GROUP) {
       return GroupRows.of(this);
+    }
+    if (tool == Tool.MISSION) {
+      return MissionRows.of(this);
     }
     PropertyRows maker = new PropertyRows(schema, texts, names());
     if (selection.isEmpty()) {
@@ -797,6 +823,10 @@ public final class EditorModel {
       GroupRows.enter(this, path, text);
       return;
     }
+    if (tool == Tool.MISSION) {
+      MissionRows.enter(this, row, text);
+      return;
+    }
     if (path.equals(WAVES)) {
       waves(row, text);
       return;
@@ -823,6 +853,10 @@ public final class EditorModel {
    */
   public void choose(String path, int index) {
     PropertyRows.Row row = row(path);
+    if (tool == Tool.MISSION) {
+      MissionRows.choose(this, row, index);
+      return;
+    }
     Object value = row.values().get(index);
     if (tool == Tool.GROUP) {
       GroupRows.choose(this, path, value);
@@ -953,6 +987,16 @@ public final class EditorModel {
     return texts.format(key, e.getMessage());
   }
 
+  /**
+   * Passes an error on to the player as words for a line that says more around it.
+   *
+   * @param e what went wrong
+   * @return its words
+   */
+  private static String failed(RuntimeException e) {
+    return e.getMessage();
+  }
+
   /** After a change: what is chosen and no longer there is let go. */
   private void afterChange() {
     status = "";
@@ -1000,7 +1044,24 @@ public final class EditorModel {
     for (String path : ownLevels()) {
       names.add(texts.format("editor.ownFile", path));
     }
+    // The missions, each opened with its level (docs/adr/0071).
+    for (String path : GameData.MISSIONS) {
+      names.add(texts.format("editor.missionFile", path));
+    }
+    for (String path : ownMissions()) {
+      names.add(texts.format("editor.ownMissionFile", path));
+    }
     return names;
+  }
+
+  private List<String> ownMissions() {
+    List<String> paths = new ArrayList<>();
+    for (String name : home.list(GameFlow.OWN_MISSIONS)) {
+      if (name.endsWith(".json")) {
+        paths.add(GameFlow.OWN_MISSIONS + "/" + name);
+      }
+    }
+    return paths;
   }
 
   private static List<String> shipped() {
@@ -1029,8 +1090,14 @@ public final class EditorModel {
       return;
     }
     List<String> shipped = shipped();
+    List<String> ownLevels = ownLevels();
+    int missions = shipped.size() + ownLevels.size();
+    if (index >= missions) {
+      openMission(index - missions);
+      return;
+    }
     boolean isOwn = index >= shipped.size();
-    String path = isOwn ? ownLevels().get(index - shipped.size()) : shipped.get(index);
+    String path = isOwn ? ownLevels.get(index - shipped.size()) : shipped.get(index);
     byte[] bytes = isOwn ? home.read(path) : data.read.apply(path);
     try {
       document = LevelDocument.open(bytes == null ? new byte[0] : bytes, path, data.editorDefaults);
@@ -1042,11 +1109,41 @@ public final class EditorModel {
     }
   }
 
+  /**
+   * Opens a mission with its level (docs/adr/0071): a shipped one, or one of the player's own,
+   * whose level may be one of the player's own too.
+   */
+  private void openMission(int index) {
+    boolean isOwn = index >= GameData.MISSIONS.size();
+    String path =
+        isOwn ? ownMissions().get(index - GameData.MISSIONS.size()) : GameData.MISSIONS.get(index);
+    byte[] bytes = isOwn ? home.read(path) : data.read.apply(path);
+    try {
+      byte[] file = bytes == null ? new byte[0] : bytes;
+      String levelPath = Formats.readMission(new java.io.ByteArrayInputStream(file), path).level();
+      byte[] level =
+          levelPath.startsWith(GameFlow.OWN_LEVELS + "/")
+              ? home.read(levelPath)
+              : data.read.apply(levelPath);
+      document =
+          LevelDocument.open(
+              file, path, level == null ? new byte[0] : level, levelPath, data.editorDefaults);
+      own = isOwn;
+      opened();
+      tool = Tool.MISSION;
+      status = texts.format("editor.opened", path);
+    } catch (FormatException e) {
+      status = failed("editor.cannotOpenMission", e);
+    }
+  }
+
   private void opened() {
     selection.clear();
     pointer.cancel();
     tool = Tool.SELECT;
     group = "";
+    missionPart = "";
+    missionPick = "";
     time = 0;
     probeFrom = null;
     fitted = false;
@@ -1069,16 +1166,11 @@ public final class EditorModel {
    * @param name the name typed
    */
   public void saveAsOwn(String name) {
-    String file =
-        name.strip()
-            .toLowerCase(Locale.ROOT)
-            .replaceAll("\\s+", "-")
-            .replaceAll("[^\\p{L}\\p{N}_-]", "");
-    if (!file.matches(".*[\\p{L}\\p{N}].*")) {
+    String path = ownPath(name);
+    if (path == null) {
       status = texts.get("editor.badName");
       return;
     }
-    String path = GameFlow.OWN_LEVELS + "/" + file + ".json";
     if (document.level().name().equals(data.editorDefaults.newLevel().name())) {
       // A level still called by the new level's name takes the name typed, so that the setup
       // offers it as the player called it (spelprov W5, F3).
@@ -1087,17 +1179,67 @@ public final class EditorModel {
     write(path);
   }
 
-  /** Writes the level to an own file; only a file written marks the level saved. */
+  /**
+   * The file among the player's own levels a name makes: letters, digits and dashes.
+   *
+   * @param name the name typed
+   * @return the path, or null when the name has no letter or digit
+   */
+  static String ownPath(String name) {
+    String file =
+        name.strip()
+            .toLowerCase(Locale.ROOT)
+            .replaceAll("\\s+", "-")
+            .replaceAll("[^\\p{L}\\p{N}_-]", "");
+    if (!file.matches(".*[\\p{L}\\p{N}].*")) {
+      return null;
+    }
+    return GameFlow.OWN_LEVELS + "/" + file + ".json";
+  }
+
+  /**
+   * Writes the level to an own file; only a file written marks the level saved. A mission edited
+   * with it is written beside it, among the player's own missions, naming the level's file; one the
+   * format refuses is not written, and the status says why (docs/adr/0071).
+   */
   private void write(String path) {
     try {
       byte[] bytes = document.file(path);
+      String missionPath = null;
+      byte[] mission = null;
+      String refused = "";
+      if (document.mission() != null) {
+        missionPath = GameFlow.OWN_MISSIONS + "/" + path.substring(path.lastIndexOf('/') + 1);
+        if (!document.mission().level().equals(path)) {
+          document.apply(new Edit.SetMissionField("level", path));
+        }
+        try {
+          mission = document.missionFile(missionPath);
+        } catch (FormatException e) {
+          refused = failed(e);
+        }
+      }
       if (!home.write(path, bytes)) {
         status = texts.format("editor.cannotWrite", path);
         return;
       }
-      document.saved(path);
+      if (mission != null && !home.write(missionPath, mission)) {
+        document.saved(path);
+        status = texts.format("editor.cannotWrite", missionPath);
+        return;
+      }
       own = true;
       savedOwn = true;
+      if (mission != null) {
+        document.saved(path, missionPath);
+        status = texts.format("editor.missionSaved", path, missionPath);
+        return;
+      }
+      document.saved(path);
+      if (document.mission() != null) {
+        status = texts.format("editor.missionNotSaved", path, refused);
+        return;
+      }
       boolean errors = false;
       for (Problem problem : problems(document.level())) {
         errors |= problem.severity() == Problem.Severity.ERROR;
@@ -1254,11 +1396,36 @@ public final class EditorModel {
   }
 
   List<Problem> problems(LevelDef level) {
-    if (!level.equals(checkedLevel)) {
-      checked = LevelCheck.check(level, data.play());
+    MissionDef mission = document.mission();
+    if (!level.equals(checkedLevel) || !java.util.Objects.equals(mission, checkedMission)) {
+      // With a mission, the check is the level's and the mission's (FX_R10.12, docs/adr/0071).
+      checked = LevelCheck.check(level, mission, data.play());
       checkedLevel = level;
+      checkedMission = mission;
     }
     return checked;
+  }
+
+  private MissionDef checkedMission;
+
+  /**
+   * Says at once when the mission names objects just removed from the level (FX_R10.12); the check
+   * goes on listing them.
+   */
+  private void warnMissionNames(List<String> removed) {
+    MissionDef mission = document.mission();
+    if (mission == null) {
+      return;
+    }
+    List<String> named = new ArrayList<>();
+    for (String name : removed) {
+      if (name != null && MissionRows.names(mission).contains(name) && !named.contains(name)) {
+        named.add(name);
+      }
+    }
+    if (!named.isEmpty()) {
+      status = texts.format("editor.missionNamesRemoved", String.join(", ", named));
+    }
   }
 
   /**
@@ -1268,7 +1435,17 @@ public final class EditorModel {
    */
   public void showProblem(int row) {
     List<Problem> found = problems(document.level());
-    if (row < 0 || row >= found.size() || found.get(row).kind() == null) {
+    if (row >= 0 && row < found.size() && found.get(row).kind() == null) {
+      // A problem of the mission's: the mission tool, with the goal or event it is about.
+      String part = MissionRows.partOf(document.mission(), found.get(row).message());
+      if (part != null) {
+        tool(Tool.MISSION);
+        missionPart = part;
+        missionPick = "";
+      }
+      return;
+    }
+    if (row < 0 || row >= found.size()) {
       return;
     }
     ObjectId id = document.idOf(found.get(row).kind(), found.get(row).index());
@@ -1402,5 +1579,14 @@ public final class EditorModel {
    */
   public LevelDef level() {
     return document.level();
+  }
+
+  /**
+   * The mission edited with the level.
+   *
+   * @return the mission, or null for none
+   */
+  public MissionDef mission() {
+    return document.mission();
   }
 }

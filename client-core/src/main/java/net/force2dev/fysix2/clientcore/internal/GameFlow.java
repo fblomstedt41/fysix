@@ -970,6 +970,12 @@ public final class GameFlow {
   static final String OWN_LEVELS = "banor";
 
   /**
+   * The folder of the player's own missions among the player's files, each beside its level among
+   * the own levels (docs/adr/0071).
+   */
+  static final String OWN_MISSIONS = "missions";
+
+  /**
    * Reads the player's own levels and offers them after the shipped ones. One that cannot be read
    * or played is left out and named in the main menu; it is the player's work, so it is not moved.
    */

@@ -94,8 +94,10 @@ class EditorWindowTest {
     GameSessionTest.Game game = EditorSessionTest.inEditor();
     EditorSession editor = game.session.editor();
     List<String> shipped = editor.levels();
-    assertEquals(12, shipped.size(), "eleven for the menu and the flight lab's");
-    for (int i = 0; i < shipped.size(); i++) {
+    assertEquals(
+        13, shipped.size(), "eleven for the menu, the flight lab's, and the shipped mission last");
+    assertEquals("missions/prov.json (uppdrag)", shipped.get(12));
+    for (int i = 0; i < 12; i++) {
       editor.open(i);
       String path = shipped.get(i);
       LevelDef file = Formats.readLevel(new ByteArrayInputStream(ClientFixtures.asset(path)), path);
@@ -105,8 +107,9 @@ class EditorWindowTest {
           editor.status().startsWith("Sparad som banor/kopia-" + i + ".json"), editor.status());
     }
     List<String> all = editor.levels();
-    assertEquals(24, all.size());
+    assertEquals(25, all.size());
     assertEquals("banor/kopia-0.json (egen)", all.get(12));
+    assertEquals("missions/prov.json (uppdrag)", all.get(24), "the missions after the levels");
     editor.open(12);
     LevelDef first =
         Formats.readLevel(new ByteArrayInputStream(ClientFixtures.asset(shipped.get(0))), "x");

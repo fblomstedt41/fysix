@@ -10,6 +10,7 @@ import com.kotcrab.vis.ui.widget.VisLabel;
 import com.kotcrab.vis.ui.widget.VisScrollPane;
 import com.kotcrab.vis.ui.widget.VisSelectBox;
 import com.kotcrab.vis.ui.widget.VisTable;
+import com.kotcrab.vis.ui.widget.VisTextButton;
 import com.kotcrab.vis.ui.widget.VisTextField;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -19,9 +20,10 @@ import net.force2dev.fysix2.clientcore.api.EditorSession;
 
 /**
  * The property panel (FX_R11.06): VisUI widgets over the editor's rows. A row is a label with its
- * help as a tooltip, a field to type in, a box to tick or a list to choose from, and the unit. What
- * the rows are, what they hold and what a change does are the editor's; this only shows them and
- * passes every change back, so that every change goes through the level document and can be undone.
+ * help as a tooltip, a field to type in, a box to tick, a list to choose from or a button, and the
+ * unit. What the rows are, what they hold and what a change does are the editor's; this only shows
+ * them and passes every change back, so that every change goes through the level document and can
+ * be undone.
  */
 final class PropertyPanel extends VisTable {
 
@@ -141,6 +143,11 @@ final class PropertyPanel extends VisTable {
         info.setAlignment(Align.left);
         yield List.of(info);
       }
+      case BUTTON -> {
+        VisTextButton button = new VisTextButton(EditorSkin.printable(row.choices().get(0)));
+        button.addListener(changed(() -> editor.choose(path, 0)));
+        yield List.of(button);
+      }
     };
   }
 
@@ -173,6 +180,9 @@ final class PropertyPanel extends VisTable {
             }
           }
           case INFO -> ((VisLabel) widgets.get(0)).setText(EditorSkin.printable(row.value()));
+          case BUTTON -> {
+            // A button's word is its row's; it has no value to show.
+          }
         }
       }
     } finally {
