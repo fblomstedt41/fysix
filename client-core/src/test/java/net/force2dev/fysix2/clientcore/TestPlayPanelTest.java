@@ -85,7 +85,8 @@ class TestPlayPanelTest {
                         act(MissionDef.Action.EXPLODE, "", "explosion", 300, 90, 4000, 200),
                         act(MissionDef.Action.FLAG, "f", "set", 0, 0, 0, 0),
                         act(MissionDef.Action.SHOW_GOAL, "porten", "show", 0, 0, 0, 0),
-                        act(MissionDef.Action.SET_GOAL, "miste", "failed", 0, 0, 0, 0)),
+                        act(MissionDef.Action.SET_GOAL, "miste", "failed", 0, 0, 0, 0),
+                        act(MissionDef.Action.CHECKPOINT, "", "", 300, 300, 90, 0)),
                     false,
                     0)));
     ByteArrayOutputStream out = new ByteArrayOutputStream();

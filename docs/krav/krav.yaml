@@ -1691,7 +1691,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R12.01
     text: "Datorstyrda skepp ska styras genom samma indata som en spelare (rotera, gasa, skjuta) och lyda samma fysik."
     prio: Ska

@@ -268,7 +268,7 @@ public final class GameFlow {
       input.clearPresses();
       Point from = editor.takeTestPlay();
       if (from != null) {
-        startTestPlay(from);
+        startTestPlay(from, editor.takeCheckpointPlay());
       } else if (editor.takeLeave()) {
         if (editor.takeSavedOwn()) {
           reloadOwnLevels();
@@ -552,18 +552,23 @@ public final class GameFlow {
     input.clearPresses();
   }
 
-  /** Starts a test play of the level being edited, from a world point (FX_R11.01). */
-  private void startTestPlay(Point from) {
+  /**
+   * Starts a test play of the level being edited, from a world point (FX_R11.01), or from a
+   * checkpoint an earlier test play saved (FX_R11.28).
+   */
+  private void startTestPlay(Point from, GameMatch.Checkpoint resume) {
     try {
       match =
           new GameMatch(
               data,
               editor.testLevel(from),
               editor.mission(),
-              editor.testDifficulty(),
+              resume != null ? resume.difficulty() : editor.testDifficulty(),
               input,
               settings,
-              texts());
+              texts(),
+              from,
+              resume);
     } catch (IllegalArgumentException | FormatException e) {
       failed(e);
       return;
@@ -578,8 +583,9 @@ public final class GameFlow {
     editor.testRefused(List.of(e.getMessage() != null ? e.getMessage() : e.toString()));
   }
 
-  /** Back from a test play to the editor, as it was. */
+  /** Back from a test play to the editor, as it was, with the checkpoint it saved. */
   private void endTestPlay() {
+    editor.testEnded(match.checkpoint());
     audio.stopAll();
     match = null;
     testPlay = false;

@@ -517,7 +517,8 @@ class TextWalkTest {
 
   /**
    * A mission test played from the editor: its panel before any step, while events are set off,
-   * goals reached and failed, and with an event set off by hand.
+   * goals reached and failed, and with an event set off by hand; then a test play from the
+   * checkpoint it saved, and one refused.
    */
   private static void walkTheTestPanel(Seen seen, GameSessionTest.Game game, MemoryHome home) {
     EditorSession editor = game.session.editor();
@@ -546,6 +547,21 @@ class TextWalkTest {
     seen.display(game.session.panes(1280, 720));
     game.press("Escape");
     game.session.frame(FRAME);
+    // Its checkpoint offered, started from, and refused once the event that saves it saves none.
+    editor.tool(EditorSession.Tool.MISSION);
+    seen.editor(editor);
+    editor.choose("mission.fromCheckpoint", 0);
+    game.session.frame(FRAME);
+    seen.display(game.session.panes(1280, 720));
+    game.press("Escape");
+    game.session.frame(FRAME);
+    List<String> parts = row(editor, "mission.part").choices();
+    editor.choose("mission.part", parts.size() - 2);
+    editor.choose("mission.remove.events.2.actions.4", 0);
+    editor.choose("mission.part", 0);
+    editor.choose("mission.fromCheckpoint", 0);
+    game.session.frame(FRAME);
+    seen.editor(editor);
   }
 
   /**

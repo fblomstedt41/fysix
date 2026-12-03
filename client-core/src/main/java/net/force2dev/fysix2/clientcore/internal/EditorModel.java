@@ -157,6 +157,12 @@ public final class EditorModel {
    */
   String testDifficulty = MissionDef.MEDIUM;
 
+  /** The latest checkpoint a test play saved, to start a test play from (FX_R11.28). */
+  GameMatch.Checkpoint checkpoint;
+
+  /** Whether the test play asked for starts from {@link #checkpoint}. */
+  private boolean fromCheckpoint;
+
   /** The view: the world point in the middle of the canvas, and pixels per e. */
   double cameraX;
 
@@ -1325,6 +1331,41 @@ public final class EditorModel {
   /** Asks for a test play from a world point: the test tool's click. */
   void testFrom(Point from) {
     testFrom = from;
+  }
+
+  /**
+   * Asks for a test play from the latest checkpoint a test play saved (FX_R11.28): from where that
+   * play started, wound forward to the checkpoint.
+   */
+  void testFromCheckpoint() {
+    if (checkpoint == null) {
+      status = texts.get("editor.missionNoCheckpoint");
+      return;
+    }
+    testFrom = checkpoint.from();
+    fromCheckpoint = true;
+  }
+
+  /**
+   * The checkpoint the test play asked for starts from; asking clears it.
+   *
+   * @return the checkpoint, or null for a test play from the beginning
+   */
+  GameMatch.Checkpoint takeCheckpointPlay() {
+    GameMatch.Checkpoint resume = fromCheckpoint ? checkpoint : null;
+    fromCheckpoint = false;
+    return resume;
+  }
+
+  /**
+   * A test play ended: the checkpoint it saved, if any, is the one a test play can start from.
+   *
+   * @param saved the latest checkpoint it saved, or null for none
+   */
+  void testEnded(GameMatch.Checkpoint saved) {
+    if (saved != null) {
+      checkpoint = saved;
+    }
   }
 
   /**

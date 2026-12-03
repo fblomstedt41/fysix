@@ -652,7 +652,7 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.25 | Editorn ska vid markören visa flykthastighet, fart för cirkelbana och hur många grader en passage i angiven fart svänger. | Bör | W5 | Granskning | klar |
 | FX_R11.26 | Varje medföljande bana och uppdrag ska kunna öppnas i editorn och sparas som eget. | Ska | W5 | Granskning | pågår |
 | FX_R11.27 | Editorn ska varna när en kropps bana korsar en vägg eller en annan kropps bana. | Ska | W5 | Granskning | klar |
-| FX_R11.28 | Provspel ska kunna börja från en kontrollpunkt med dess sparade uppdragsläge. | Bör | W7 | Granskning | planerad |
+| FX_R11.28 | Provspel ska kunna börja från en kontrollpunkt med dess sparade uppdragsläge. | Bör | W7 | Granskning | pågår |
 <!-- /KRAV-TABELL -->
 
 ## 12. Datorstyrda skepp

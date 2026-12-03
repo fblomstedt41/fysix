@@ -979,6 +979,11 @@
     "testPlay.event" : "  {0} s  {1}",
     "testPlay.eventByHand" : "  {0} s  {1} (by hand)",
     "testPlay.noEvents" : "  none yet",
-    "testPlay.byHand" : "F6 F7 choose, F8 sets off: {0}"
+    "testPlay.byHand" : "F6 F7 choose, F8 sets off: {0}",
+    "editor.missionFromCheckpoint" : "Test play from the checkpoint",
+    "editor.missionFromCheckpointHelp" : "Starts a test play where the latest test play saved its checkpoint, with the mission's state as it was saved: the test play is wound forward to it.",
+    "editor.missionCheckpointAt" : "{0} s into the test play",
+    "editor.missionNoCheckpoint" : "No test play has saved a checkpoint yet.",
+    "editor.checkpointRefused" : "The test play no longer reaches the checkpoint {0} s in, since the level or the mission changed; test play up to it again."
   }
 }

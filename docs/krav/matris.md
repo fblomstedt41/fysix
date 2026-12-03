@@ -13,7 +13,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 29 | 50 | 0 |
 | W6 | 15 | 12 | 15 | 0 |
-| W7 | 80 | 57 | 68 | 0 |
+| W7 | 80 | 57 | 69 | 0 |
 | W8 | 40 | 1 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
@@ -372,7 +372,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.16 | Bör | pågår | `TestPlayPanelTest.theTestPlayShowsItsTimeFuelTopSpeedAndDamage`, `TestPlayPanelTest.aLevelTestPlayedWithoutAMissionShowsTheSameNumbersAndNothingOfAMission` | – |
 | FX_R11.19 | Bör | planerad | – | – |
 | FX_R11.21 | Ska | pågår | `TestPlayPanelTest.thePanelShowsTheEventsSetOffInOrderTheCountersAndTheGoalsAndSetsOneOffByHand`, `MissionByHandTest.anEventSetOffByHandHappensWithoutItsTriggerOrConditionsAndIsSpentLikeAnyOther`, `MissionByHandTest.anEventTheMissionLacksOrAMatchWithoutAMissionRefusesTheCommand` | – |
-| FX_R11.28 | Bör | planerad | – | – |
+| FX_R11.28 | Bör | pågår | `CheckpointPlayTest.aTestPlayStartsFromTheCheckpointAnEarlierOneSavedWithTheMissionsStateAsSaved`, `CheckpointPlayTest.aMissionChangedSoThatThePlayNoLongerSavesTheCheckpointThenIsRefusedWithAWord` | – |
 | FX_R13.05 | Bör | planerad | – | – |
 | FX_R13.06 | Bör | planerad | – | – |
 | FX_R16.08 | Bör | planerad | – | – |

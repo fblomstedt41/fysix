@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.MissionFields;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.sim.api.SimConstants;
 
 /**
  * The mission tool (FX_R11.11, docs/adr/0071): the mission's forms in the property panel, and a
@@ -62,6 +63,9 @@ final class MissionRows {
 
   /** The row that chooses the level of difficulty of a test play. */
   static final String DIFFICULTY = "mission.difficulty";
+
+  /** The button that starts a test play from the latest checkpoint (FX_R11.28). */
+  static final String FROM_CHECKPOINT = "mission.fromCheckpoint";
 
   /** The part in hand that is the texts and the names of the counters, flags and timers. */
   static final String NAMES = "names";
@@ -233,6 +237,41 @@ final class MissionRows {
             words,
             chosen,
             new ArrayList<>(MissionDef.DIFFICULTIES)));
+    if (m.checkpoint == null) {
+      rows.add(
+          row(
+              FROM_CHECKPOINT,
+              m.texts.get("editor.missionFromCheckpoint"),
+              m.texts.get("editor.missionFromCheckpointHelp"),
+              EditorSession.Kind.INFO,
+              m.texts.get("editor.missionNoCheckpoint"),
+              none(m.texts),
+              List.of(),
+              List.of(),
+              List.of()));
+    } else {
+      PropertyRows.Row start =
+          button(
+              FROM_CHECKPOINT,
+              m.texts,
+              "editor.missionFromCheckpoint",
+              "editor.missionFromCheckpointHelp",
+              "");
+      EditorSession.PropertyRow shown = start.shown();
+      rows.add(
+          row(
+              shown.path(),
+              shown.label(),
+              shown.help(),
+              shown.kind(),
+              m.texts.format(
+                  "editor.missionCheckpointAt",
+                  Texts.number(m.checkpoint.tick() * SimConstants.TICK_SECONDS, 1)),
+              shown.preset(),
+              shown.choices(),
+              shown.chosen(),
+              start.values()));
+    }
     rows.add(
         button(
             REMOVE_MISSION,
@@ -791,6 +830,8 @@ final class MissionRows {
       m.missionPick = (String) value;
     } else if (path.equals(DIFFICULTY)) {
       m.testDifficulty = (String) value;
+    } else if (path.equals(FROM_CHECKPOINT)) {
+      m.testFromCheckpoint();
     } else if (path.equals(ADD_GOAL)) {
       if (m.apply(new Edit.AddMissionEntry("goals"))) {
         m.missionPart = "goals." + mission.goals().size();
