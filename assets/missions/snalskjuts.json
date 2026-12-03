@@ -1,0 +1,156 @@
+{
+  "formatVersion" : 1,
+  "name" : "Snålskjuts",
+  "level" : "levels/jatten.json",
+  "briefing" : "Fyrleden ligger i norr, och den som ska in i den måste hålla minst 450 i fart. Men du får bränna högst två och en halv enhet bränsle: mätaren får inte visa under 98. Rakt på räcker det inte. Ge skeppet en knuff söderut, fall under Jätten och bränn resten när du är som närmast den. Där ger samma bränsle mest fart, och du kommer upp mot leden på andra sidan.",
+  "start" : {
+    "ship" : "fighter",
+    "ability" : "brake",
+    "rounds" : [ ],
+    "lives" : 1
+  },
+  "timeLimit" : 150.0,
+  "counters" : [ ],
+  "flags" : [ ],
+  "timers" : [ ],
+  "texts" : [ {
+    "id" : "start",
+    "text" : "Du faller mot Jätten. Ge en kort knuff söderut (nedåt) så att banan går förbi den, och stäng sedan av motorn."
+  }, {
+    "id" : "djupet",
+    "text" : "Nu går det fort. Vänd nosen i färdriktningen och bränn resten när du är som närmast Jätten."
+  }, {
+    "id" : "runt",
+    "text" : "Runt Jätten! Nu bär farten ända till fyrleden."
+  } ],
+  "goals" : [ {
+    "id" : "leden",
+    "type" : "reach",
+    "text" : "In i fyrleden i minst 450, på högst 2,5 bränsle",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 2.5,
+    "place" : "fyrleden",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 450.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "svängen",
+    "type" : "aerobatics",
+    "text" : "Runda Jätten på nära håll",
+    "required" : false,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "Jätten",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  } ],
+  "events" : [ {
+    "id" : "början",
+    "when" : {
+      "type" : "start",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "start",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "djupet",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "djupet",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "djupet",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "runt",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "svängen",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "runt",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  } ],
+  "stars" : [ {
+    "seconds" : 0.0,
+    "fuel" : 0.0,
+    "damage" : 0.0
+  }, {
+    "seconds" : 80.0,
+    "fuel" : 0.0,
+    "damage" : 50.0
+  }, {
+    "seconds" : 45.0,
+    "fuel" : 0.0,
+    "damage" : 20.0
+  } ],
+  "summaryWon" : "In i fyrleden på nästan ingenting. Jätten stod för farten.",
+  "summaryLost" : "Bränn inte här uppe, och sikta bredvid Jätten, inte på den. En kort knuff söderut, fall under Jätten, och gasa först när du är som närmast den. Mätaren får inte gå under 98."
+}

@@ -3,6 +3,9 @@
   "name": "Stjärnvägen",
   "description": "Övningen först och sedan uppdragen, vart och ett öppnat av det före.",
   "missions": [
-    { "mission": "missions/ovningen.json", "after": [] }
+    { "mission": "missions/ovningen.json", "after": [] },
+    { "mission": "missions/slungan.json", "after": ["missions/ovningen.json"] },
+    { "mission": "missions/snalskjuts.json", "after": ["missions/slungan.json"] },
+    { "mission": "missions/budet.json", "after": ["missions/snalskjuts.json"] }
   ]
 }

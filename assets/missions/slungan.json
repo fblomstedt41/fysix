@@ -1,0 +1,182 @@
+{
+  "formatVersion" : 1,
+  "name" : "Slungan",
+  "level" : "levels/manporten.json",
+  "briefing" : "Fartporten släpper bara igenom den som kommer fort, fortare än motorn ensam orkar. Månen går runt Fyrklotet och kommer förbi porten en gång per varv. Vänta in den, flyg tätt bakom den med gasen i botten och låt den slunga dig genom porten. Håll dig från Månens yta: den drar hårdare än motorn orkar.",
+  "start" : {
+    "ship" : "fighter",
+    "ability" : "afterburner",
+    "rounds" : [ ],
+    "lives" : 3
+  },
+  "timeLimit" : 240.0,
+  "counters" : [ ],
+  "flags" : [ ],
+  "timers" : [ ],
+  "texts" : [ {
+    "id" : "start",
+    "text" : "Vänta tills Månen närmar sig porten. Passera tätt bakom den med full gas, och fortsätt rakt genom fartporten."
+  }, {
+    "id" : "slungad",
+    "text" : "Det var en slunga! Håll farten genom porten."
+  }, {
+    "id" : "tips",
+    "text" : "Månen kommer förbi porten en gång per varv. Flyg tillbaka, vänta in den och starta när den närmar sig porten."
+  }, {
+    "id" : "igen",
+    "text" : "Skeppet gick förlorat. Vänta in Månen och försök igen."
+  } ],
+  "goals" : [ {
+    "id" : "porten",
+    "type" : "reach",
+    "text" : "Genom fartporten i minst 540",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "fartporten",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 540.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "slungan",
+    "type" : "aerobatics",
+    "text" : "Slunga dig förbi Månen",
+    "required" : false,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "Månen",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  } ],
+  "events" : [ {
+    "id" : "början",
+    "when" : {
+      "type" : "start",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "start",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "slungad",
+    "when" : {
+      "type" : "goal",
+      "object" : "",
+      "zone" : "",
+      "name" : "slungan",
+      "value" : 0.0,
+      "option" : "done"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "slungad",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tips",
+    "when" : {
+      "type" : "time",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 60.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "tips",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "igen",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "igen",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  } ],
+  "stars" : [ {
+    "seconds" : 0.0,
+    "fuel" : 0.0,
+    "damage" : 0.0
+  }, {
+    "seconds" : 100.0,
+    "fuel" : 0.0,
+    "damage" : 60.0
+  }, {
+    "seconds" : 30.0,
+    "fuel" : 14.0,
+    "damage" : 10.0
+  } ],
+  "summaryWon" : "Genom porten i en fart som motorn aldrig hade gett dig. Månen gjorde resten.",
+  "summaryLost" : "Porten kräver mer fart än motorn ger. Passera tätt bakom Månen med gasen i botten, när den är på väg förbi porten."
+}

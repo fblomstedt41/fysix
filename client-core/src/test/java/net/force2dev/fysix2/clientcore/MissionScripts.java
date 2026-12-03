@@ -9,7 +9,11 @@ import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
+import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.PredictedPath;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -38,6 +42,9 @@ final class MissionScripts {
   private static Map<String, Script> scripts() {
     Map<String, Script> scripts = new LinkedHashMap<>();
     scripts.put("missions/ovningen.json", MissionScripts::ovningen);
+    scripts.put("missions/slungan.json", MissionScripts::slungan);
+    scripts.put("missions/snalskjuts.json", MissionScripts::snalskjuts);
+    scripts.put("missions/budet.json", MissionScripts::budet);
     return scripts;
   }
 
@@ -97,6 +104,111 @@ final class MissionScripts {
     };
   }
 
+  /**
+   * Slungan: wait at the start until the moon is on its way past the gate, pass close behind it
+   * with the engine on, and go on through the gate.
+   */
+  static MissionPilot slungan(MissionDef mission, LevelDef level) {
+    GateDef gate = gate(level, "fartporten");
+    BodyDef moon = body(level, "Månen");
+    BodyDef hub = body(level, moon.orbit().around());
+    Sling sling =
+        new Sling(
+            moon.id(),
+            new Point(level.spawns().get(0).x(), level.spawns().get(0).y()),
+            new Point(gate.x(), gate.y()),
+            moon.radius() * 1.8,
+            new Point(hub.x(), hub.y()));
+    return flight -> {
+      if (flight.flying()) {
+        sling.fly(flight);
+      }
+    };
+  }
+
+  /**
+   * Snålskjuts: a push sideways until the path ahead clears the giant, then nothing until the ship
+   * is nearest it, and there the rest of what the goal lets it burn, the way it flies.
+   */
+  static MissionPilot snalskjuts(MissionDef mission, LevelDef level) {
+    double budget = goal(mission, "leden").fuelLimit();
+    int[] frame = {0};
+    double[] nearest = {0, 0};
+    return flight -> {
+      if (!flight.flying()) {
+        return;
+      }
+      ShipState ship = flight.ship();
+      BodyState giant = flight.body("Jätten");
+      double rx = ship.x() - giant.x();
+      double ry = ship.y() - giant.y();
+      double r = Math.hypot(rx, ry);
+      double burnt = flight.view().mission().fuel();
+      if (frame[0]++ % 6 == 0) {
+        // Where the path ahead comes nearest the giant, and when, with the engine off.
+        PredictedPath path =
+            flight
+                .view()
+                .predictPath(ship.x(), ship.y(), ship.velocityX(), ship.velocityY(), 45, 450);
+        nearest[0] = path.endsOn().isEmpty() ? r : 0;
+        nearest[1] = 0;
+        for (int p = 0; p < path.points().size() && path.endsOn().isEmpty(); p++) {
+          Vec2 point = path.points().get(p);
+          double d = Math.hypot(point.x() - giant.x(), point.y() - giant.y());
+          if (d < nearest[0]) {
+            nearest[0] = d;
+            nearest[1] = (p + 1) * path.secondsBetween();
+          }
+        }
+      }
+      boolean falling = rx * ship.velocityX() + ry * ship.velocityY() <= 0;
+      double left = budget - 0.1 - burnt;
+      if (falling && nearest[0] < giant.radius() * 1.3 && burnt < budget * 0.45) {
+        // The push sideways: the way it already goes round, counter-clockwise from rest.
+        double way = rx * ship.velocityY() - ry * ship.velocityX() < -r ? -1 : 1;
+        flight.push(way * -ry / r * flight.engine(), way * rx / r * flight.engine(), Flight.EXACT);
+      } else if (ship.speed() > 1) {
+        // The nose the way it flies; the rest is burnt about the nearest point.
+        double off = flight.turnTo(Math.atan2(ship.velocityY(), ship.velocityX()));
+        boolean near = !falling || nearest[1] <= left / 2;
+        if (near && left > 0 && off < Flight.EXACT && r < giant.range()) {
+          flight.push(ship.velocityX(), ship.velocityY(), Flight.EXACT);
+        }
+      }
+    };
+  }
+
+  /**
+   * Budet: to the box and hook it, round the planet to the drop at a gentle speed, stop there, and
+   * let go when the box hangs over the drop.
+   */
+  static MissionPilot budet(MissionDef mission, LevelDef level) {
+    ZoneDef drop = zone(level, "lossplatsen");
+    Point over = middle(level, "lossplatsen");
+    return flight -> {
+      FreeBodyState box = object(flight.view(), "lådan");
+      if (!flight.flying() || box == null) {
+        return;
+      }
+      boolean held =
+          flight.view().tethers().stream().anyMatch(tether -> tether.cargo().equals(box.id()));
+      if (!held) {
+        // Beside the box, above it, at rest: within the tether's reach.
+        flight.flyTo(box.x(), box.y() + 50, 200, 0);
+        if (flight.distanceTo(box.x(), box.y()) < 65 && flight.ship().speed() < 15) {
+          flight.tether();
+        }
+        return;
+      }
+      flight.flyTo(over.x(), over.y(), 150, 0);
+      if (inside(drop, box.x(), box.y())
+          && flight.ship().speed() < 15
+          && Math.hypot(box.velocityX(), box.velocityY()) < 40) {
+        flight.tether();
+      }
+    };
+  }
+
   /** The middle of a zone of the level: the mean of its corners. */
   static Point middle(LevelDef level, String name) {
     ZoneDef zone = zone(level, name);
@@ -107,6 +219,21 @@ final class MissionScripts {
       y += point.y() / zone.points().size();
     }
     return new Point(x, y);
+  }
+
+  /** Tells whether a point is inside a zone whose sides lie along the axes. */
+  static boolean inside(ZoneDef zone, double x, double y) {
+    double x0 = Double.MAX_VALUE;
+    double y0 = Double.MAX_VALUE;
+    double x1 = -Double.MAX_VALUE;
+    double y1 = -Double.MAX_VALUE;
+    for (Point point : zone.points()) {
+      x0 = Math.min(x0, point.x());
+      y0 = Math.min(y0, point.y());
+      x1 = Math.max(x1, point.x());
+      y1 = Math.max(y1, point.y());
+    }
+    return x > x0 && x < x1 && y > y0 && y < y1;
   }
 
   static ZoneDef zone(LevelDef level, String name) {
