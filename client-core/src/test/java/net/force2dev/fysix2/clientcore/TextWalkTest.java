@@ -360,6 +360,12 @@ class TextWalkTest {
         played.press("Right");
         seen.menu(played.menu());
       }
+      // The second mission, locked: its row and start say so, and its star limits name the
+      // time, the fuel and the damage (docs/adr/0078).
+      played.select(seen.mark("setup.missionRow"));
+      played.press("Right");
+      seen.menu(played.menu());
+      played.press("Left");
       played.select(seen.mark("setup.start"));
       played.press("Enter");
       // The briefing, typed out on the board (FX_R10.07).
@@ -979,10 +985,8 @@ class TextWalkTest {
               "records.new",
               // Every wave beaten: WavesGameTest.
               "results.wavesWon",
-              // A locked mission chosen, a won one's stars in its row, a profile's progress and a
-              // broken progress file: CampaignGameTest, in both languages.
-              "setup.lockedMission",
-              "setup.lockedStart",
+              // A won mission's stars in its row, a profile's progress and a broken progress
+              // file: CampaignGameTest, in both languages.
               "setup.missionStars",
               "profile.progress",
               "notice.progress",

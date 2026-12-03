@@ -15,6 +15,7 @@ import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
@@ -841,7 +842,8 @@ public final class GameFlow {
    * Beside the setup's rows: the campaign of the mission chosen, its missions in order, each with
    * its best stars or what is still to win before it opens, and the chosen one marked (FX_R10.11,
    * FX_R13.06). The list is fitted to the window: a campaign longer than the room beside the rows
-   * shows the missions round the chosen one ({@link CampaignList}).
+   * shows the missions round the chosen one ({@link CampaignList}). Under the list stand the star
+   * limits of the mission chosen ({@link #starLimitLines}).
    */
   private List<String> campaignLines(Texts texts, ScreenLayout.Menu layout, int rows) {
     String chosen = data.missionPaths.get(setup.level);
@@ -867,14 +869,58 @@ public final class GameFlow {
       lines.add(line.stripTrailing());
       at = path.equals(chosen) ? m : at;
     }
-    return CampaignList.lines(
-        texts,
-        texts.format("campaign.title", campaign.name()),
-        campaign.description(),
-        lines,
-        at,
-        layout.linesBeside(rows),
-        layout.sideRoom());
+    // The chosen mission's star limits stand under the list, when there is room for them and
+    // for some of the list (docs/adr/0078).
+    List<String> limits = starLimitLines(texts, data.missions.get(setup.level), layout.sideRoom());
+    int room = layout.linesBeside(rows);
+    if (room - limits.size() < LIST_LINES) {
+      limits = List.of();
+    }
+    List<String> beside =
+        new ArrayList<>(
+            CampaignList.lines(
+                texts,
+                texts.format("campaign.title", campaign.name()),
+                campaign.description(),
+                lines,
+                at,
+                room - limits.size(),
+                layout.sideRoom()));
+    beside.addAll(limits);
+    return beside;
+  }
+
+  /**
+   * The fewest lines the campaign's list keeps beside the setup's rows before the star limits are
+   * left out: its heading, the mission chosen, and the lines that say how many lie above and below.
+   */
+  private static final int LIST_LINES = 4;
+
+  /** How far a star's line stands in under the limits' heading, as a mission under its campaign. */
+  private static final String INDENT = "  ";
+
+  /**
+   * The star limits of a mission as the setup shows them beside its rows (FX_R13.06,
+   * docs/adr/0078): an empty line, a heading, and a line for each star that has a limit, with the
+   * star's marks and the most time, fuel and damage it allows. A star without a limit is earned by
+   * a win and has no line; a mission with no limit at all has no lines.
+   */
+  private static List<String> starLimitLines(Texts texts, MissionDef mission, double width) {
+    List<String> lines = new ArrayList<>();
+    int[] decimals = Stars.decimals(mission.stars());
+    for (int s = 0; s < mission.stars().size(); s++) {
+      String limits = Stars.limits(texts, mission.stars().get(s), decimals);
+      if (!limits.isEmpty()) {
+        String line =
+            texts.format("setup.starLimit", Stars.marks(s + 1, mission.stars().size()), limits);
+        lines.add(INDENT + TextMetrics.fit(line, width - TextMetrics.width(INDENT)));
+      }
+    }
+    if (!lines.isEmpty()) {
+      lines.add(0, TextMetrics.fit(texts.get("setup.starLimits"), width));
+      lines.add(0, "");
+    }
+    return lines;
   }
 
   /** The text of a profile's colour. */
@@ -1555,15 +1601,26 @@ public final class GameFlow {
     if (match.mission != null) {
       lines.add("");
       MissionStatus end = match.view().mission();
-      if (!match.mission.stars().isEmpty()) {
-        // The stars earned, and the time, fuel and damage they were judged by (FX_R13.06).
+      List<MissionDef.Star> stars = match.mission.stars();
+      if (!stars.isEmpty()) {
+        // The stars earned, and the time, fuel and damage they were judged by (FX_R13.06), each
+        // as exactly as the mission's limits of it are given (docs/adr/0078).
+        int[] decimals = Stars.decimals(stars);
         lines.add(
             texts.format(
                 "results.stars",
-                Stars.marks(end.stars(), match.mission.stars().size()),
-                Texts.number(end.seconds(), 0),
-                Texts.number(end.fuel(), 0),
-                Texts.number(end.damage(), 0)));
+                Stars.marks(end.stars(), stars.size()),
+                Stars.measure(end.seconds(), decimals[0]),
+                Stars.measure(end.fuel(), decimals[1]),
+                Stars.measure(end.damage(), decimals[2])));
+        // What the next star asks: the limits of the first star not earned. A star without a
+        // limit of its own asks for a win and has no line.
+        String next =
+            end.stars() < stars.size() ? Stars.limits(texts, stars.get(end.stars()), decimals) : "";
+        if (!next.isEmpty()) {
+          lines.add(
+              texts.format("results.nextStar", Stars.marks(end.stars() + 1, stars.size()), next));
+        }
       }
       // Each goal the player was shown, reached or not (FX_R10.08).
       List<GoalStatus> goals = end.goals();
