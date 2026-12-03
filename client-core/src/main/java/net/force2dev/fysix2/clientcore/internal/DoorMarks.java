@@ -68,14 +68,15 @@ final class DoorMarks {
               STRIPES));
     }
     if (door.moving()) {
-      // A chevron at its end, pointing the way it goes.
+      // A chevron at its end, pointing the way it goes. The screen's y goes up, as the world's:
+      // the tip is ahead of the end along the door, and the arms start across it.
       double way = door.closing() ? 1 : -1;
       double endX = door.x() + ux * reach;
       double endY = door.y() + uy * reach;
       float tipX = camera.screenX(endX, width) + (float) (ux * way * CHEVRON * scale);
-      float tipY = camera.screenY(endY, height) - (float) (uy * way * CHEVRON * scale);
+      float tipY = camera.screenY(endY, height) + (float) (uy * way * CHEVRON * scale);
       float sideX = (float) (-uy * CHEVRON * scale);
-      float sideY = (float) (-ux * CHEVRON * scale);
+      float sideY = (float) (ux * CHEVRON * scale);
       float baseX = camera.screenX(endX, width);
       float baseY = camera.screenY(endY, height);
       out.add(

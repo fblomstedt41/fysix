@@ -10,7 +10,9 @@ import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.MenuKey;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.clientcore.api.Sound;
+import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -789,12 +791,24 @@ public final class GameFlow {
     String name = data.missions.get(setup.level).name();
     int stars = progress.stars(progressPlayer(), data.missionPaths.get(setup.level));
     int of = data.missions.get(setup.level).stars().size();
+    // The name is cut before the lock or the stars are, so that they are in view whatever its
+    // length, clear of the campaign beside the rows.
+    double room = ScreenLayout.Menu.valueRoom();
+    String marks = Stars.marks(stars, of);
     String value =
         !stillToWin().isEmpty()
-            ? texts.format("setup.lockedMission", name)
+            ? texts.format(
+                "setup.lockedMission",
+                TextMetrics.fit(
+                    name, room - TextMetrics.width(texts.format("setup.lockedMission", ""))))
             : stars != Progress.NOT_WON && of > 0
-                ? texts.format("setup.missionStars", name, Stars.marks(stars, of))
-                : name;
+                ? texts.format(
+                    "setup.missionStars",
+                    TextMetrics.fit(
+                        name,
+                        room - TextMetrics.width(texts.format("setup.missionStars", "", marks))),
+                    marks)
+                : TextMetrics.fit(name, room);
     rows.set(1, new MenuRow(row.label(), value, row.enabled()));
     if (!stillToWin().isEmpty()) {
       int start = setup.startRow();
@@ -804,21 +818,20 @@ public final class GameFlow {
   }
 
   /**
-   * Under the briefing: the campaign of the mission chosen, its missions in order, each with its
-   * best stars or what is still to win before it opens; the chosen one marked (FX_R10.11,
-   * FX_R13.06).
+   * Beside the setup's rows: the campaign of the mission chosen, its missions in order, each with
+   * its best stars or what is still to win before it opens, and the chosen one marked (FX_R10.11,
+   * FX_R13.06). The list is fitted to the window: a campaign longer than the room beside the rows
+   * shows the missions round the chosen one ({@link CampaignList}).
    */
-  private List<String> campaignLines(Texts texts) {
-    List<String> lines = new ArrayList<>();
+  private List<String> campaignLines(Texts texts, ScreenLayout.Menu layout, int rows) {
     String chosen = data.missionPaths.get(setup.level);
     var campaign = data.campaignOf(chosen);
     if (campaign == null) {
-      return lines;
+      return List.of();
     }
     String player = progressPlayer();
-    lines.add("");
-    lines.add(texts.format("campaign.title", campaign.name()));
-    lines.addAll(wrap(campaign.description(), DESCRIPTION_WIDTH));
+    List<String> lines = new ArrayList<>();
+    int at = 0;
     for (int m = 0; m < campaign.missions().size(); m++) {
       String path = campaign.missions().get(m).mission();
       var mission = data.missions.get(data.missionPaths.indexOf(path));
@@ -831,9 +844,17 @@ public final class GameFlow {
                   mission.name(),
                   Stars.marks(Math.max(0, progress.stars(player, path)), mission.stars().size()))
               : texts.format("campaign.locked", m + 1, mission.name(), missionNames(missing));
-      lines.add((path.equals(chosen) ? "> " : "  ") + line.stripTrailing());
+      lines.add(line.stripTrailing());
+      at = path.equals(chosen) ? m : at;
     }
-    return lines;
+    return CampaignList.lines(
+        texts,
+        texts.format("campaign.title", campaign.name()),
+        campaign.description(),
+        lines,
+        at,
+        layout.linesBeside(rows),
+        layout.sideRoom());
   }
 
   /** The text of a profile's colour. */
@@ -991,17 +1012,97 @@ public final class GameFlow {
   }
 
   /**
-   * The menu to show now, in the language in force (FX_R16.09).
+   * The menu to show now in a window of the size the game opens with.
    *
    * @return the menu, or null while a match is played
    */
   public MenuScreen menu() {
+    return menu(ScreenLayout.REFERENCE_WIDTH, ScreenLayout.REFERENCE_HEIGHT);
+  }
+
+  /**
+   * The menu to show now, in the language in force (FX_R16.09), with its lists fitted to the window
+   * it is shown in.
+   *
+   * @param width the window's width in pixels
+   * @param height the window's height in pixels
+   * @return the menu, or null while a match is played
+   */
+  public MenuScreen menu(int width, int height) {
     if (state == State.MATCH || state == State.EDITOR) {
       return null;
     }
     Texts texts = texts();
     List<MenuRow> rows = rows();
     int selected = rows.isEmpty() ? -1 : list.selected(rows);
+    ScreenLayout.Menu layout = new ScreenLayout.Menu(width, height, settings().textScale());
+    MenuScreen menu = menu(texts, rows, selected, layout);
+    return new MenuScreen(
+        menu.title(),
+        rows,
+        selected,
+        fitted(menu.lines(), rows.size(), layout, texts),
+        menu.help(),
+        menu.side());
+  }
+
+  /** How the lines under a menu's rows are shortened when there is not room for them all. */
+  private enum Shortened {
+    /** The first lines are shown, and a last line says how many more there are. */
+    END,
+    /** The same, and the message, the last line, is kept in view under that line. */
+    END_BEFORE_MESSAGE,
+    /** The last lines are shown, as a text being typed out; a first line says how many went. */
+    START
+  }
+
+  /**
+   * The lines under a menu's rows as the window has room for them: each no wider than the window,
+   * and no more of them than stand clear of the key help ({@link ScreenLayout.Menu}). Lines that
+   * fit are passed on as they are.
+   */
+  private List<String> fitted(List<String> lines, int rows, ScreenLayout.Menu layout, Texts texts) {
+    List<String> fitted = new ArrayList<>();
+    for (String line : lines) {
+      fitted.add(TextMetrics.fit(line, layout.lineRoom()));
+    }
+    int used = fitted.size();
+    while (used > 0 && fitted.get(used - 1).isEmpty()) {
+      used--;
+    }
+    int room = layout.linesUnder(rows);
+    if (used <= room) {
+      return fitted;
+    }
+    if (room == 0) {
+      return List.of();
+    }
+    Shortened how =
+        state == State.BRIEFING
+            ? Shortened.START
+            : state == State.SETUP && !message.isEmpty() && room >= 2
+                ? Shortened.END_BEFORE_MESSAGE
+                : Shortened.END;
+    List<String> shown = new ArrayList<>();
+    switch (how) {
+      case START -> {
+        shown.add(texts.format("menu.above", used - (room - 1)));
+        shown.addAll(fitted.subList(used - (room - 1), used));
+      }
+      case END_BEFORE_MESSAGE -> {
+        shown.addAll(fitted.subList(0, room - 2));
+        shown.add(texts.format("menu.more", used - 1 - (room - 2)));
+        shown.add(fitted.get(used - 1));
+      }
+      case END -> {
+        shown.addAll(fitted.subList(0, room - 1));
+        shown.add(texts.format("menu.more", used - (room - 1)));
+      }
+    }
+    return shown;
+  }
+
+  private MenuScreen menu(Texts texts, List<MenuRow> rows, int selected, ScreenLayout.Menu layout) {
     return switch (state) {
       case MAIN ->
           new MenuScreen(
@@ -1018,7 +1119,8 @@ public final class GameFlow {
               rows,
               selected,
               setupLines(),
-              texts.get("help.change"));
+              texts.get("help.change"),
+              setup.mission() ? campaignLines(texts, layout, rows.size()) : List.of());
       case PAUSE ->
           new MenuScreen(
               texts.get("pause.title"), rows, selected, List.of(), texts.get("help.pause"));
@@ -1111,10 +1213,9 @@ public final class GameFlow {
    */
   private List<String> setupLines() {
     if (setup.mission()) {
-      // A mission is told by its briefing, and its campaign follows.
+      // A mission is told by its briefing; its campaign stands beside the rows.
       List<String> lines =
           new ArrayList<>(wrap(data.missions.get(setup.level).briefing(), DESCRIPTION_WIDTH));
-      lines.addAll(campaignLines(texts()));
       lines.add(message);
       return lines;
     }
@@ -1262,6 +1363,27 @@ public final class GameFlow {
         : texts.format("results.won", player);
   }
 
+  /**
+   * Where each heading of the results' header ends, in pixels from the line's start: its words are
+   * two spaces or more apart, so that a heading of two words is one.
+   */
+  private static List<Integer> columnEnds(String header) {
+    List<Integer> ends = new ArrayList<>();
+    int at = 0;
+    while (at < header.length()) {
+      while (at < header.length() && header.charAt(at) == ' ') {
+        at++;
+      }
+      int end = header.indexOf(GAP, at);
+      end = end < 0 ? header.length() : end;
+      if (end > at) {
+        ends.add(TextMetrics.width(header.substring(0, end)));
+      }
+      at = end;
+    }
+    return ends;
+  }
+
   /** How many of the computer's ships the players shot down, together, in the match. */
   private long enemiesDown() {
     List<PlayerStats> stats = match.stats.players();
@@ -1294,8 +1416,11 @@ public final class GameFlow {
   }
 
   /**
-   * The results table: a header of the columns, then a row per player. The numbers stand in columns
-   * of fixed widths; each language's header is written to stand over them.
+   * The results table: a header of the columns, then a row per player. Each number ends under the
+   * end of its column's heading, set there by the widths the interface's font gives the letters
+   * ({@link TextMetrics}), to within half a space: the font's letters are not one width, so a count
+   * of characters does not line a row up with its headings. Each language's header names the nine
+   * columns two spaces or more apart, after room for a player's name.
    */
   private List<String> resultLines(Texts texts) {
     List<String> lines = new ArrayList<>(recordLines);
@@ -1304,28 +1429,36 @@ public final class GameFlow {
       lines.addAll(wrap(board.visible(), DESCRIPTION_WIDTH));
       lines.add("");
     }
-    lines.add(texts.get("results.header"));
+    String header = texts.get("results.header");
+    lines.add(header);
+    List<Integer> columns = columnEnds(header);
     String bot = " " + texts.get("results.bot");
-    String person = " ".repeat(bot.length());
     List<PlayerStats> stats = match.stats.players();
     // The players' slots only: the computer's ships have none in the results (FX_R12.06).
     for (int slot = 0; slot < match.players.size(); slot++) {
       PlayerStats s = stats.get(slot);
-      lines.add(
-          texts.format("player.name", match.players.get(slot) + 1)
-              + (match.bots.get(slot) ? bot : person)
-              + String.format(
-                  Locale.ROOT,
-                  " %6d %8d %11d %10d %9d %7.0f s %8.0f %9.0f %8d",
-                  s.shotsFired(),
-                  s.hits(),
-                  s.kills(),
-                  s.losses(),
-                  s.ownCrashes(),
-                  s.flightSeconds(),
-                  s.fuelUsed(),
-                  s.topSpeed(),
-                  s.slings()));
+      StringBuilder row =
+          new StringBuilder(texts.format("player.name", match.players.get(slot) + 1))
+              .append(match.bots.get(slot) ? bot : "");
+      List<String> numbers =
+          List.of(
+              Long.toString(s.shotsFired()),
+              Long.toString(s.hits()),
+              Long.toString(s.kills()),
+              Long.toString(s.losses()),
+              Long.toString(s.ownCrashes()),
+              String.format(Locale.ROOT, "%.0f s", s.flightSeconds()),
+              String.format(Locale.ROOT, "%.0f", s.fuelUsed()),
+              String.format(Locale.ROOT, "%.0f", s.topSpeed()),
+              Long.toString(s.slings()));
+      for (int n = 0; n < numbers.size(); n++) {
+        // Under its heading; with a header that does not name the columns, a gap apart.
+        int end = n < columns.size() ? columns.get(n) : 0;
+        int room = end - TextMetrics.width(row.toString()) - TextMetrics.width(numbers.get(n));
+        int spaces = Math.max(1, Math.round(room / (float) TextMetrics.width(" ")));
+        row.append(" ".repeat(spaces)).append(numbers.get(n));
+      }
+      lines.add(row.toString());
     }
     WavesStatus waves = match.view().waves();
     if (waves.waves() > 0) {

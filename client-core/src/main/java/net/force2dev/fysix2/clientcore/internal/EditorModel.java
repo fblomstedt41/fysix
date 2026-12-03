@@ -225,12 +225,28 @@ public final class EditorModel {
    * @return the level's file, or that it is new, and whether it has changes not saved
    */
   public String title() {
+    if (tool == Tool.CAMPAIGN && campaigns.inHand()) {
+      // The campaign is what is being built: the title names it, not the level behind it.
+      return campaigns.windowTitle();
+    }
     String name = document.fileName() == null ? texts.get("editor.newLevel") : document.fileName();
     if (document.missionFileName() != null) {
       // A mission opened or saved: its file beside its level's.
       name = name + ", " + document.missionFileName();
     }
     return texts.format(document.modified() ? "editor.titleModified" : "editor.title", name);
+  }
+
+  /** The file last asked to be opened, as {@link #levels()} names it; empty before any. */
+  private String asked = "";
+
+  /**
+   * The file last asked to be opened.
+   *
+   * @return its line of {@link #levels()}; empty before any is asked for
+   */
+  public String askedFor() {
+    return asked;
   }
 
   /**
@@ -1144,6 +1160,7 @@ public final class EditorModel {
    * @param index its place
    */
   public void open(int index) {
+    asked = levels().get(index);
     List<String> shipped = shipped();
     List<String> ownLevels = ownLevels();
     int missions = shipped.size() + ownLevels.size();

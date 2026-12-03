@@ -221,12 +221,26 @@ final class MissionRun {
     Flight flight = new Flight(ShippedMatches.tuning(data), ShippedMatches.fighter(data));
     Set<Action> held = EnumSet.noneOf(Action.class);
     InputMapper input = game.session.input();
+    List<String> misplaced = new ArrayList<>();
     for (int f = 0; f < mostSeconds * 60 && game.menu() == null; f++) {
       flight.look(game.session.view());
       pilot.fly(flight);
       hold(input, held, flight.keys());
       game.session.frame(FRAME);
       eachFrame.accept(game.session);
+      if (f % 120 == 0 && game.menu() == null) {
+        // Every other second: the display stands inside its pane, in both windows.
+        for (int[] window : ScreenFit.WINDOWS) {
+          for (String fault : ScreenFit.faults(game.session.panes(window[0], window[1]))) {
+            if (!misplaced.contains(fault)) {
+              misplaced.add(fault);
+            }
+          }
+        }
+      }
+    }
+    if (!misplaced.isEmpty()) {
+      throw new AssertionError("the display of " + name + " does not fit its pane: " + misplaced);
     }
     hold(input, held, EnumSet.noneOf(Action.class));
     MissionStatus status = game.session.view().mission();
@@ -248,17 +262,31 @@ final class MissionRun {
         kept = entry.stars();
       }
     }
-    return new Result(
-        status.won(),
-        status.stars(),
-        status.seconds(),
-        status.fuel(),
-        status.damage(),
-        status.goals(),
-        game.menu().title(),
-        game.menu().lines(),
-        kept,
-        rules);
+    Result result =
+        new Result(
+            status.won(),
+            status.stars(),
+            status.seconds(),
+            status.fuel(),
+            status.damage(),
+            status.goals(),
+            game.menu().title(),
+            game.menu().lines(),
+            kept,
+            rules);
+    // The results with the summary typed out stand inside the window, in both windows.
+    for (int f = 0; f < 30 * 60; f++) {
+      game.session.frame(FRAME);
+    }
+    for (int[] window : ScreenFit.WINDOWS) {
+      List<String> faults =
+          ScreenFit.faults(game.session.menu(window[0], window[1]), window[0], window[1]);
+      if (!faults.isEmpty()) {
+        throw new AssertionError(
+            "the results of " + name + " do not fit a window of " + window[0] + ": " + faults);
+      }
+    }
+    return result;
   }
 
   /** Presses and lets go of player 1's keys so that exactly the actions asked for are held. */

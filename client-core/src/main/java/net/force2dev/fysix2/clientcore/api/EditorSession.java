@@ -236,12 +236,24 @@ public final class EditorSession {
 
   /**
    * The editor's title: the level's file, its mission's when it has one, and whether they have
-   * changes not saved. A campaign's file and changes are shown on its own page.
+   * changes not saved. With the campaign tool in hand and a campaign in it, the title is the
+   * campaign's instead: its name, its file or that it has none yet, and whether it has changes not
+   * saved (docs/adr/0074, addendum 2026-12-03).
    *
    * @return the title
    */
   public String title() {
     return model.title();
+  }
+
+  /**
+   * The file last asked to be opened, as {@link #levels()} names it, so that the window's list of
+   * files can show it whoever asked (docs/adr/0074, addendum 2026-12-03).
+   *
+   * @return the file's line of {@link #levels()}; empty before any is asked for
+   */
+  public String opened() {
+    return model.askedFor();
   }
 
   /**

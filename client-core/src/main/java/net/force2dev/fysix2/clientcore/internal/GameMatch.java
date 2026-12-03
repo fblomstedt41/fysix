@@ -6,6 +6,7 @@ import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -78,6 +79,9 @@ public final class GameMatch {
    */
   private final TestPanel panel;
 
+  /** The player's text size, which says how many lines a pane has room for (FX_R16.15). */
+  private final double textScale;
+
   /**
    * Where a test play from the editor saved a checkpoint, so that a test play can start from it
    * with the mission's state as it was saved (FX_R11.28, docs/adr/0071): the play's start, its
@@ -127,6 +131,7 @@ public final class GameMatch {
       Texts texts,
       List<ProfilesDef.Profile> seated) {
     this.input = input;
+    this.textScale = settings.textScale();
     mode = setup.modeName();
     mission = setup.mission() ? data.missions.get(setup.level) : null;
     missionPath = mission == null ? "" : data.missionPaths.get(setup.level);
@@ -330,6 +335,7 @@ public final class GameMatch {
       Point from,
       Checkpoint resume) {
     this.input = input;
+    this.textScale = settings.textScale();
     this.from = from;
     this.difficulty = difficulty;
     level = edited;
@@ -532,7 +538,9 @@ public final class GameMatch {
         panel.block(
             match.tick() * SimConstants.TICK_SECONDS,
             stats.players().get(0),
-            match.view().mission()));
+            match.view().mission(),
+            new ScreenLayout.Hud(pane.width(), pane.height(), textScale).lines(),
+            new ScreenLayout.Hud(pane.width(), pane.height(), textScale).room(1)));
     List<GamePane> shown = new ArrayList<>(panes);
     shown.set(
         0,

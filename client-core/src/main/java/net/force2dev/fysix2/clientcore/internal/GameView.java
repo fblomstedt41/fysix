@@ -10,6 +10,7 @@ import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.Ring;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
@@ -80,6 +81,10 @@ public final class GameView {
   private final boolean autoZoom;
   private final boolean paths;
   private final boolean splitFromStart;
+
+  /** The player's text size, which says how many lines a pane has room for (FX_R16.15). */
+  private final double textScale;
+
   private final double afterburnerFactor;
 
   /** How much exhaust, sparks and smoke is drawn, from the settings (FX_R14.16). */
@@ -185,6 +190,7 @@ public final class GameView {
     this.autoZoom = rules.autoZoom() && settings.autoZoom();
     this.paths = rules.predictedPath() && settings.predictedPath();
     this.splitFromStart = settings.splitScreen();
+    this.textScale = settings.textScale();
     this.afterburnerFactor = tuningSet.value("afterburner.factor");
     this.particleShare = settings.particles();
     this.distortion = settings.distortion();
@@ -544,7 +550,7 @@ public final class GameView {
               view.height());
       List<HudBlock> hud = new ArrayList<>();
       for (int slot = 0; slot < n; slot++) {
-        hud.add(hud(view, slot, slot));
+        hud.add(hud(view, slot, slot, width, height));
       }
       List<Integer> people = new ArrayList<>();
       for (int slot = 0; slot < n; slot++) {
@@ -576,7 +582,7 @@ public final class GameView {
               y,
               paneWidth,
               paneHeight,
-              List.of(hud(view, slot, 0)),
+              List.of(hud(view, slot, 0, paneWidth, paneHeight)),
               List.of(slot)));
     }
     return panes;
@@ -747,8 +753,12 @@ public final class GameView {
     return ship.x() < 0 || ship.y() < 0 || ship.x() > view.width() || ship.y() > view.height();
   }
 
-  /** One player's heads-up display: what the ship has left, its speed, weapon, lives and goal. */
-  HudBlock hud(WorldView view, int slot, int corner) {
+  /**
+   * One player's heads-up display: what the ship has left, its speed, weapon, lives and goal. A
+   * mission's lines are fitted to the pane the display stands in ({@link #missionLines}).
+   */
+  HudBlock hud(WorldView view, int slot, int corner, int paneWidth, int paneHeight) {
+    ScreenLayout.Hud layout = new ScreenLayout.Hud(paneWidth, paneHeight, textScale);
     ShipStatus status = view.status(slot);
     ShipState state = view.ship(slot);
     List<String> lines = new ArrayList<>();
@@ -805,7 +815,8 @@ public final class GameView {
             texts.format("hud.waveBegan", waveBegan.wave(), waves.waves(), waveBegan.ships()));
       }
     } else if (mission != null) {
-      missionLines(view, status, lines);
+      // The lines that follow the mission's keep their room: at most four.
+      missionLines(view, status, lines, layout.lines() - lines.size() - 4, layout.room(corner));
     } else if (race.gates() > 0) {
       // In a race: the next gate and the time, or the time at the finish (FX_R09.05).
       lines.add(
@@ -830,41 +841,69 @@ public final class GameView {
 
   /**
    * The mission's lines of the display (FX_R10.08): the lives and the time left, the latest text,
-   * and each goal shown, with a mark for reached or failed and how far it has come.
+   * and each goal shown, with a mark for reached or failed and how far it has come. They are fitted
+   * to the pane (docs/adr/0070, addendum 2026-12-03): a text or a goal's text too wide for the pane
+   * is cut, not the mark or the count round it; and of more goals than the pane has room for, the
+   * first are shown and a last line says how many more there are.
+   *
+   * @param room how many lines the mission may take
+   * @param width how wide a line may be, in pixels as {@code TextMetrics.width} counts
    */
-  private void missionLines(WorldView view, ShipStatus status, List<String> lines) {
+  private void missionLines(
+      WorldView view, ShipStatus status, List<String> lines, int room, double width) {
     double left = view.match().secondsLeft();
     lines.add(
         left >= 0
             ? texts.format("hud.missionTime", status.lives(), Texts.number(left, 0))
             : texts.format("hud.missionLives", status.lives()));
     if (!missionText.visible().isEmpty()) {
-      lines.add(texts.format("hud.missionText", missionText.visible()));
+      lines.add(
+          TextFit.named(
+              missionText.visible(), width, typed -> texts.format("hud.missionText", typed)));
     }
+    int forGoals = room - (missionText.visible().isEmpty() ? 1 : 2);
+    List<String> goals = goalLines(view, width);
+    if (goals.size() <= Math.max(2, forGoals)) {
+      lines.addAll(goals);
+    } else {
+      int shown = Math.max(1, forGoals - 1);
+      lines.addAll(goals.subList(0, shown));
+      lines.add(texts.format("hud.goalsMore", goals.size() - shown));
+    }
+  }
+
+  /** A line for each goal the player is shown, in the mission's order. */
+  private List<String> goalLines(WorldView view, double width) {
+    List<String> lines = new ArrayList<>();
     MissionStatus standing = view.mission();
     for (int g = 0; g < standing.goals().size() && g < mission.goals().size(); g++) {
       GoalStatus goal = standing.goals().get(g);
       if (!goal.shown()) {
         continue;
       }
-      String text = mission.goals().get(g).text();
-      if (goal.needed() > 0 && goal.state() == GoalStatus.State.PENDING) {
-        text =
-            texts.format(
-                "hud.goalProgress",
-                text,
-                Texts.number(goal.amount(), 0),
-                Texts.number(goal.needed(), 0));
-      }
+      boolean counted = goal.needed() > 0 && goal.state() == GoalStatus.State.PENDING;
+      String key =
+          switch (goal.state()) {
+            case DONE -> "hud.goalDone";
+            case FAILED -> "hud.goalFailed";
+            case PENDING -> mission.goals().get(g).required() ? "hud.goal" : "hud.goalOptional";
+          };
       lines.add(
-          texts.format(
-              switch (goal.state()) {
-                case DONE -> "hud.goalDone";
-                case FAILED -> "hud.goalFailed";
-                case PENDING -> mission.goals().get(g).required() ? "hud.goal" : "hud.goalOptional";
-              },
-              text));
+          TextFit.named(
+              mission.goals().get(g).text(),
+              width,
+              text ->
+                  texts.format(
+                      key,
+                      counted
+                          ? texts.format(
+                              "hud.goalProgress",
+                              text,
+                              Texts.number(goal.amount(), 0),
+                              Texts.number(goal.needed(), 0))
+                          : text)));
     }
+    return lines;
   }
 
   /**

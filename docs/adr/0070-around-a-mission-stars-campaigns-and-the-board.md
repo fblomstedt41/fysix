@@ -280,3 +280,106 @@ The physics review at the W7 gate (`docs/waves/W7/flyglabb.md`, B1) flew Kometen
 - **Test.** `AerobaticsTest.aShipHoppingOnAMovingBodyHasLandedOnItOnceUntilItHasLeftTheBody`: a ship that lifts a hair and lands again for a minute lands more than twenty times and earns one stunt; before the change it earned 3 424.
 - **The state sum changed, the physics did not.** With the new state left out of the sum in a copy, the three reference tests passed at their old values. With it in, they are `0xe647ccfbd394ee05` (`DeterminismTest`), `0x9623fde489aaff52` (`MatchDeterminismTest`) and `d1114fd9596a463d` (the version 1 recording sample).
 - **Not decided here:** the review's notes that a sling and a near pass are judged by geometry alone (question 6 above), and that a ship at rest with a moon circling it earns laps.
+
+## Addendum 2026-12-03: the setup's campaign list fits its window (the W7 image review, H1)
+
+Changes `clientcore.api`: the new `ScreenLayout` and `TextMetrics`; `MenuScreen` gains `side`, text beside the rows (the constructor without it stays); `GameSession` gains `menu(width, height)`, and `menu()` is the menu of the window the game opens with. `client-gdx`'s `MenuPainter` and `HudPainter` place text by `ScreenLayout` and no longer hold the numbers themselves. No file format changes.
+
+**What was wrong.** The image review of the W7 gate (`docs/waves/W7/bilder-grind.md`, H1) rejected `game-campaign.png`: with the shipped campaign of eleven missions the setup printed the campaign's list under the briefing, through the key help and out of the window; missions 8 to 11 could not be seen whichever was chosen. The tests asserted the lines, not where they land.
+
+### Decisions
+
+- **The campaign stands beside the setup's rows, not under the briefing.** The setup has 21 rows in every mode, and at 720 pixels of height they leave ten lines above the key help, which the briefing and the message need. The room to the right of the rows' values was empty. `MenuScreen.side` is text in a column there, its first line level with the first row; the mission setup puts the campaign in it: its name, its description, its missions in order.
+- **The list is fitted to the window by the logic** (`CampaignList`, `ScreenLayout.Menu`), and the painter draws what it is given:
+  - it takes at most one line beside each row, and none lower than stands clear of the key help; it does not go on beside the text under the rows, which may reach it;
+  - a campaign with more missions than that shows the missions round the one chosen, between a line that says how many lie above and one that says how many lie below (`(12 till ovanför)`, `(27 till nedanför)`, as the lab's panel does). Moving through the missions with the mission's row moves the list, so every mission is seen;
+  - the mission chosen is always among those shown and marked `>`;
+  - the description takes at most three lines and then ends in `...`; with room for few lines the missions keep theirs and the heading and description go first;
+  - a line wider than the room to the window's right edge is cut and ends in `...`.
+- **The campaign format sets no limit** on how many missions a campaign has, nor on how long a name is (`CampaignChecks.structure`, `MissionChecks`). So the list is built to hold for any number, not for eleven: the tests use sixty missions with names far wider than the column.
+- **The mission's own row keeps its lock and its stars in view:** the name is cut, not what follows it (`Ett långt nam... (låst)`), and the value never reaches the campaign beside it.
+- **The lines under a menu's rows are fitted too,** in every menu: a line wider than the window is cut, and lines there is no room for above the key help are left out, with a last line that says how many (`(3 rader till får inte plats)`). In the setup the message, which says why a match cannot start, is kept in view under that line. The briefing's board, which is typed out, shows its latest lines instead, under a line that says how many lie above. Lines that fit are passed on untouched.
+- **One place for where text stands** (`ScreenLayout`): the menu's margins, columns and line heights, and the corners of the displays. The painters draw by it and the logic fits by it, so that what the logic takes to fit is what is drawn. The numbers are the ones the painters had.
+- **The widths of text are known to the logic** (`TextMetrics`): the line height and each letter's advance in the interface's font, libGDX's built-in `lsans-15`, as a table. It is a copy of the font's numbers, so a test beside the painters (`InterfaceFontTest`, without a window) holds it to the font's own file: the line height, every letter's advance, the mark for a letter the font lacks, and that no pair of letters is drawn wider apart than their advances. A width is the sum of the advances; the last letter's shape may pass that by up to four pixels (an I with an accent), so a width is right to within four pixels and otherwise on the wide side.
+- **The smallest window is taken to be 1024 by 640** (`ScreenLayout.SMALLEST_WIDTH`, `SMALLEST_HEIGHT`). Nothing had said what the smallest window is: the game opens at 1280 by 720, the interface is laid out for a height of 720 and grows with a higher window, and the window can be dragged to any size. 1024 by 640 is a window with room to spare on a display of 1366 by 768. There the setup's rows leave six lines above the key help: the longest shipped briefing is five. **The window is not stopped from being made smaller.** In a smaller one the lists still show only what fits, counted, and never lie on the key help; but below about 520 pixels of height the setup's own 21 rows reach the help, in every mode, as before (reckoned from the layout's numbers; no test asserts it).
+- **The player's text size (FX_R16.15)** is part of the fitting: at a larger size fewer lines fit and fewer are shown. The setup's own rows are not fitted: at 125 % they stand clear of the key help at 720 pixels of height, and at 150 % and above they reach it, with or without a campaign (reckoned from the layout's numbers; the tests measure at the standard size only). That is FX_R16.15's, which is in progress, and is not changed here.
+
+### What the tests show, and what they do not
+
+- **A guard on where text lands** (`ScreenFit`, a helper of `client-core`'s tests): it places every line of a menu where `ScreenLayout` places it, measures it with `TextMetrics`, and names what passes the window's edge, reaches the key help, or reaches the column beside it: the title, each row's label and value, the text beside the rows, the lines under them, the help. It measures at the standard text size, in the window the game opens with and in the smallest.
+- `SetupFitTest`:
+  - the setup of the campaign the game ships with, each of its eleven missions chosen in turn, in both windows: nothing outside the window or on the help; the mission chosen marked; every mission seen with its stars or its lock; and at 1280 by 720 the whole campaign in view at once;
+  - a campaign of sixty missions with long names and a long description: the same in both windows, every mission seen by moving through the list, the lines above and below counting the rest, and the mission's row ending in its lock or its stars;
+  - windows from 720 pixels of height down to 300: no line of the briefing or the campaign on the help or outside the window; the lines left out counted; the briefing's board showing its latest lines.
+  The first two were written first and failed on the list as it was: with the shipped campaign, missions 4 to 11 were named as reaching the key help.
+- `CampaignGameTest` reads the campaign's lines beside the rows (`side`) where it read them under the briefing; what it asserts of them is unchanged. `TextWalkTest` reads the marks of the text beside the rows too.
+- **FX_R10.11 and FX_R13.06 stay `klar`.** The image review found that a player could not see the stars or the state of missions 8 to 11. `SetupFitTest` now shows, by where each line lands, that every mission of the shipped campaign is in view with its stars or its lock, in both windows, and that in a longer campaign every mission comes into view as the chosen one moves. Both tests carry the two requirements.
+- **Not shown by a test:** the picture. The guard measures text by the font's numbers and the layout's; it does not see what is drawn. `game-campaign.png` was rendered again and looked at by the builder (below); the image review judges it. **Not covered:** other text sizes than the standard; other fonts; the editor's window, which libGDX's widgets lay out (see `0074`).
+
+### Images
+
+Rendered with `./gradlew :client-gdx:renderProbe`. `game-campaign.png` changes: the campaign stands to the right of the rows, all eleven missions in view, the briefing under the rows, the key help clear. The moved painters change no other image: `game-menu.png`, `game-setup.png` and the other installed references are byte-identical, and so are the seven images approved at the W7 gate (`game-briefing.png`, `game-map.png`, `game-tutorial.png`, `editor.png`, `editor-mission.png`, `game-objects.png`, `lab-screen.png`), by their SHA-256.
+
+### Questions for the customer
+
+9. **The campaign beside the rows.** The list now stands to the right of the setup's rows, and a campaign longer than the rows shows the missions round the chosen one. Is that where the campaign should be, or should the setup of a mission lose the rows it cannot use (players 2 to 4, lives, equipment, bombs) and give their room to the campaign?
+10. **The smallest window** is taken as 1024 by 640, and the window is not stopped from being dragged smaller. Is that the size to support, and should the window refuse to go below it?
+11. **A briefing longer than the room under the setup's rows** (ten lines at 720, six at 640) is cut there with a count; the whole text is on the board before the mission. Is that enough, or should the setup scroll it?
+
+## Addendum 2026-12-03 (later): the same guard on the other lists that grow
+
+Changes `clientcore.api`: `ScreenLayout.Hud.room(corner)`, how wide a line of a display may be. Nothing else of the interfaces changes.
+
+The image review asked whether the lists it had not seen have the same fault as the two it rejected (its B2). The guard of the addendum above was put on the three other lists that grow with the game's data or the player's: the panel of a test play from the editor (`0071`), the results of a mission, and the player's display during a mission.
+
+### What the guard found
+
+- **The test play's panel, with the shipped missions:** the line of the event to set off by hand passed the pane's right edge in Bärgning (`F6 F7 väljer, F8 utlöser: i Härden kapsel-1`, 270 pixels where a display has 230 and the pane's edge is 14 further). The test stops at the first mission with a fault, so it is not known whether another had one.
+- **The test play's panel, with a mission of forty goals, counters, flags and timers:** 177 lines in a pane with room for 38, and names passing the right edge.
+- **The display, with the same mission:** 47 lines in the same pane.
+- **The results:** nothing with the shipped missions. A mission with a long summary and forty more goals has more lines than stand above the key help; the addendum above's rule for the lines under a menu's rows counts and cuts them, and the test here shows that it does.
+- **The display and the results of the eleven shipped missions,** each played through from the menu by its scripted pilot: nothing.
+
+### Decisions
+
+- **The test play's panel is fitted to its pane** (`TestPanel`):
+  - its four lists (goals, counters, flags, timers) share the lines the pane has left when the heading lines, the latest eight events and the keys have theirs: each list shows its beginning, as many of each as fit, and a line under it that says how many more it has (`  (n till)`). Every heading stays, so the builder sees that the list is there;
+  - a name too long for its line is cut and ends in `...`, and not the state or the number after it;
+  - the event to set off by hand stands on the line of its keys when it fits there, as before; when it does not, its name has a line of its own under the keys, so that the builder always reads which event F8 sets off.
+- **The display's mission lines are fitted to the pane** (`GameView`): of more goals than the pane has room for, the first are shown and a last line says how many more there are (`(n mål till)`); a goal's text or the mission's text too wide for the pane is cut, and not the mark or the count round it. The lines that may follow the goals (outside the field, protected, aerobatics) keep their room.
+- **Only what comes from data is cut.** A line's own words are the interface's and fit by how they are written; a name, a goal's text and a mission's text are the builder's and may be any length (`TextFit`).
+- **The results need no rule of their own:** they are lines under a menu's rows, which are counted and cut as the addendum above says. What is left out is the end: the goals after the first ones, and the aerobatics line if it comes to that.
+
+### What the tests show, and what they do not
+
+- `ListsFitTest`:
+  - the test play of each of the eleven shipped missions, as it starts and with up to eight of its events set off by hand one after another: no line of the panel or the display outside the pane, in both windows. Written first; it failed on Bärgning as above;
+  - a mission with forty each of goals, counters, flags and timers, twelve events and long names: the same; each of the four lists shows its beginning and counts the rest, every goal is shown or counted, the latest events and the keys are there with the event's name on its own line, and the display lists the goals it has room for and counts the rest. Written first; it failed as above;
+  - the results of a won mission with a summary of several lines and more than forty goals: nothing on the key help or outside the window, the summary first, the stars in view, the last line counting what was left out.
+- `MissionRun.fromMenu`, which every shipped mission's own test plays it through: every other second of the mission the display is measured in both windows, and at the end the results, with the summary typed out. A fault fails the mission's test.
+- `TestPlayPanelTest` is unchanged and passes: a panel that fits is what it was.
+- **Not covered:** the results of a duel, a race and the waves with four players, which no test measures (their lines do not grow with data: a row per player); a split screen's panes with a mission, which the game does not have; the test play's panel beside a second player's display, which a test play does not have; other text sizes than the standard. **Not shown:** the pictures. The probe draws a test play's panel and a mission's results (the addendum below names the images); the image review judges them.
+
+### Questions for the customer
+
+12. **Which goals the display shows when not all fit.** The first in the mission's order are shown and the rest counted. Should the goals not yet reached come first, or the required ones?
+13. **A test play's panel that is cut** shows the beginning of each list. Should the builder be able to page through a list during the test play?
+
+## Addendum 2026-12-03 (later still): what the new probe images showed
+
+The image review's B1 and B2 asked for images of what no image showed: a moving door, a tether, a test play's panel and a mission's results. The probe was given them (the images are listed at the end). Two of them showed faults that no test had seen, since the tests counted shapes and compared lengths and did not look where things stand. Both are mended here, each with a test written first and seen to fail. No interface changes.
+
+- **A moving door's chevron pointed the wrong way on an upright door** (`DoorMarks`, `0068`). The chevron at a moving door's end is to point the way the end goes. Its tip was placed as if the screen's y went down, and its arms as if the door lay along an axis: on a door that lies along x it was right; on an upright door it pointed back into the slab while the door closed and away from it while it opened; on a slanted door its arms did not stand across the door. The probe's first picture of two upright doors showed it. Now the tip is ahead of the end along the door and the arms start on either side of it, whichever way the door lies. `DoorChevronTest` places a door half out along seven directions, closing and opening, and measures the tip and both arms; it failed on the upright door closing.
+- **The results' numbers did not stand under their headings** (`GameFlow.resultLines`, FX_R13.02). Each row was spaced by a count of characters under a header written to match, which lines up only where every letter is one width. In the interface's font it does not: the probe's picture of a mission's results had the flight time under "krascher" and the fuel under "flygtid". Now each number ends where its heading ends, set by the font's widths (`TextMetrics`) to within half a space. Each language's header names its nine columns two spaces or more apart and leaves room before the first for a player's name with "bot" after it; both headers were given that room. `ResultsTableTest` measures a mission's results in both languages, and the duel's results against a bot are measured in `GameSessionTest` (Swedish) and `LanguageTest` (English), where the rows were held to line up by having as many characters. It failed on the first column, 23 pixels off.
+
+### The new probe images
+
+Rendered with `./gradlew :client-gdx:renderProbe`. None has a reference image, and none is installed here: the image review judges them first.
+
+- **`game-tether.png`** (B1): a duel on a probe level of its own (`probe/tether.json`), where each ship has a cargo within its tether's reach and both have hooked theirs. Player 1 stays, and its tether hangs slack; player 2 thrusts away from its cargo, and its tether is taut with the cargo carried after it. The probe stops if the tethers are not one slack and one taut.
+- **`game-door.png`** and **`game-door-map.png`** (B1): two seconds into the probe's own mission, on its own level (`probe/mission.json`; the mission is made in the probe, through the mission format's writer): a door half out and closing and one half in and opening, each with its chevron, clear of the radar; and the same moment on the map, which draws each door as far as it is out. The probe stops if a door is not half way and moving. `game-objects.png`, which is approved, is not touched.
+- **`game-results.png`** (B2): the same mission won by flying straight into its zone: the summary typed out on three lines, the table, two stars of three (`**·`), the goals, and the aerobatics line, for a near pass of the body the ship starts beside. The probe stops if the stars or the aerobatics are not there.
+- **`editor-testplay.png`** (B2): a test play of the same mission from the editor, 3.7 seconds in: the panel with three goals, one of them hidden, a counter, a flag, a timer, six events set off, the last by hand, and the event to set off next on a line of its own under the keys.
+- **`editor-campaign-long.png`** and **`layout.txt`** are `0074`'s (its addendum of the same day).
+
+What the builder saw in them is in the report of the work; what they show is the image review's to judge. Not in any image: a tether near its break (yellow, red), a cargo or a door in the editor's canvas, and an orbit on the map.

@@ -46,6 +46,10 @@ import net.force2dev.fysix2.clientcore.api.HomeFiles;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Ring;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.MissionDef;
 
 /**
  * Renders fixed scenes through the real pipeline in a hidden window and writes them as PNG files,
@@ -74,27 +78,50 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *       with its front and, the same moment, without
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  *   <li>{@code editor.png}: the level editor's window on Tvillingarna, with the gravity field shown
- *       and the moon chosen
+ *       and the moon chosen (approved at the W7 gate's image review; its help line has been broken
+ *       anew since, so it waits for a new review)
  *   <li>{@code editor-mission.png}: the editor's mission tool on the shipped tutorial, its goal to
- *       hover in hand and the goal's zone, which a click chooses, ringed (no reference image yet:
- *       the image review judges it)
+ *       hover in hand and the goal's zone, which a click chooses, ringed (approved at the W7 gate's
+ *       image review; its help line and its list of files have changed since, so it waits for a new
+ *       review)
  *   <li>{@code editor-campaign.png}: the editor's campaign tool on the first shipped campaign, its
- *       missions in order, each with what opens it and its buttons (docs/adr/0074; no reference
- *       image yet: the image review judges it)
+ *       missions in order, each with what opens it, as boxes on as many lines as the panel's width
+ *       needs, and its buttons (docs/adr/0074; no reference image yet: the image review judges it)
+ *   <li>{@code editor-campaign-long.png}: the campaign tool on a campaign of forty missions whose
+ *       files have long names and are not there: a name broken onto lines, and boxes one to a line
+ *       with their words cut (no reference image: the image review judges it)
+ *   <li>{@code layout.txt}: for each editor window above, laid out at 1280 by 720 and at the
+ *       smallest window the interface is laid out for, what of it was cut at the property panel's
+ *       edge or the window's; a line per window that says nothing was, when nothing was
  *   <li>{@code game-menu.png}, {@code game-setup.png}, {@code game-split.png}, {@code
  *       game-pause.png}, {@code game-shared.png}: the main menu, the duel's setup, a split duel,
  *       the pause and a shared duel
- *   <li>{@code game-marks.png}, {@code game-objects.png}: W5's and W6's objects of a level round
- *       two ships, on probe levels of their own
+ *   <li>{@code game-marks.png}, {@code game-objects.png}: W5's objects, and W6's with W7's closed
+ *       door, open door and cargo at rest, round two ships, on probe levels of their own
+ *   <li>{@code game-tether.png}: W7's tether on a probe level of its own: player 1 with a cargo on
+ *       a slack tether, and player 2 under thrust with a cargo carried on a taut one (no reference
+ *       image: the image review judges it)
+ *   <li>{@code game-door.png}, {@code game-door-map.png}: two seconds into the probe's own mission,
+ *       a door half out and closing and one half in and opening, each with its chevron; and the
+ *       same moment on the map of the level, which draws the doors as far as they are out (no
+ *       reference image: the image review judges them)
+ *   <li>{@code game-results.png}: the results of the same mission, won: its summary typed out, two
+ *       stars of three earned, its goals, and the line of the aerobatics, a near pass (no reference
+ *       image: the image review judges it)
+ *   <li>{@code editor-testplay.png}: a test play of the same mission from the editor, with the test
+ *       play's panel: goals, a counter, a flag, a timer, the events set off, one of them by hand,
+ *       and the event to set off next (no reference image: the image review judges it)
  *   <li>{@code game-enemies.png}: one computer ship of each enemy class beside the two players, in
  *       their class outlines
  *   <li>{@code game-race.png}: a race alone in the canal
  *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
  *       into the first wave
- *   <li>{@code game-campaign.png}, {@code game-briefing.png}, {@code game-map.png}, {@code
- *       game-tutorial.png}: the tutorial's setup with the shipped campaign, its briefing a second
- *       into being typed out, the map of its level, and its first step six seconds in (no reference
- *       image yet: the image review judges them)
+ *   <li>{@code game-campaign.png}: the tutorial's setup with the shipped campaign beside its rows
+ *       (docs/adr/0070, addendum 2026-12-03; no reference image yet: the image review judges it)
+ *   <li>{@code game-briefing.png}, {@code game-map.png}, {@code game-tutorial.png}: the tutorial's
+ *       briefing a second into being typed out, the map of its level, and its first step six
+ *       seconds in (approved at the W7 gate's image review; their references are installed by a
+ *       commit of their own)
  * </ul>
  */
 public final class RenderProbe extends ApplicationAdapter {
@@ -144,9 +171,14 @@ public final class RenderProbe extends ApplicationAdapter {
       renderImages();
       renderFlightLab();
       renderGame();
+      renderTether();
+      renderProbeMission();
+      renderTestPlay();
       renderEditor();
       renderMissionEditor();
       renderCampaignEditor();
+      renderLongCampaign();
+      Files.write(outputDir.resolve(LAYOUT_REPORT), layout);
       measureFullChain();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -462,11 +494,80 @@ public final class RenderProbe extends ApplicationAdapter {
     renderEditorScreen(editor, "editor-campaign.png");
   }
 
-  /** The editor's window as it is, drawn at 1280 by 720 and written to a file. */
+  /** How many missions the long campaign has. */
+  private static final int LONG_CAMPAIGN = 40;
+
+  /**
+   * The campaign tool on a campaign of the player's own that is far longer than the shipped one,
+   * its forty missions named by long file names that are not there: what the page does with more
+   * boxes and longer words than its panel holds (docs/adr/0074, addendum 2026-12-03).
+   */
+  private void renderLongCampaign() {
+    StringBuilder campaign =
+        new StringBuilder(
+            "{ \"formatVersion\": 1, \"name\": \"En lång kampanj\", \"description\": \"\","
+                + " \"missions\": [");
+    for (int m = 0; m < LONG_CAMPAIGN; m++) {
+      campaign
+          .append(m == 0 ? "" : ",")
+          .append("{ \"mission\": \"")
+          .append(longMission(m))
+          .append("\", \"after\": [")
+          .append(m == 0 ? "" : "\"" + longMission(m - 1) + "\"")
+          .append("] }");
+    }
+    campaign.append("] }");
+    byte[] file = campaign.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    GameSession game =
+        openGame(
+            RenderProbe::asset,
+            new NoFiles() {
+              @Override
+              public byte[] read(String name) {
+                return name.equals("campaigns/lang.json") ? file : null;
+              }
+
+              @Override
+              public List<String> list(String folder) {
+                return folder.equals("campaigns") ? List.of("lang.json") : List.of();
+              }
+            });
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    List<String> files = editor.levels();
+    editor.open(files.indexOf("campaigns/lang.json (egen kampanj)"));
+    renderEditorScreen(editor, "editor-campaign-long.png");
+  }
+
+  private static String longMission(int mission) {
+    return "missions/ett-uppdrag-med-ett-mycket-langt-filnamn-nummer-" + mission + ".json";
+  }
+
+  /** The file that says, for each editor window laid out, what of it was cut at an edge. */
+  static final String LAYOUT_REPORT = "layout.txt";
+
+  /** What ends the line of a window in which nothing was cut. */
+  static final String NOTHING_CUT = ": nothing cut";
+
+  /** The lines of {@link #LAYOUT_REPORT}. */
+  private final List<String> layout = new ArrayList<>();
+
+  /**
+   * The editor's window as it is, drawn at 1280 by 720 and written to a file, and laid out once
+   * more in the smallest window the interface is laid out for; what is cut at an edge in either is
+   * noted for {@link #LAYOUT_REPORT}.
+   */
   private void renderEditorScreen(EditorSession editor, String file) {
+    renderEditorScreen(editor, ScreenLayout.REFERENCE_WIDTH, ScreenLayout.REFERENCE_HEIGHT, file);
+    renderEditorScreen(editor, ScreenLayout.SMALLEST_WIDTH, ScreenLayout.SMALLEST_HEIGHT, null);
+    layout.add("");
+  }
+
+  /** Lays the editor's window out in a window of a size and notes what is cut; draws to a file. */
+  private void renderEditorScreen(EditorSession editor, int width, int height, String file) {
     EditorSkin.load();
-    int width = 1280;
-    int height = 720;
     EditorScreen screen = new EditorScreen(editor, key -> false);
     FrameBuffer target = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
     try {
@@ -491,7 +592,19 @@ public final class RenderProbe extends ApplicationAdapter {
       for (int i = 3; i < bytes.limit(); i += 4) {
         bytes.put(i, (byte) 0xFF);
       }
-      write(file, pixels);
+      if (file != null) {
+        write(file, pixels);
+      } else {
+        pixels.dispose();
+      }
+      String window = editor.propertiesTitle() + " in " + width + " by " + height;
+      List<String> cut = screen.cut();
+      if (cut.isEmpty()) {
+        layout.add(window + NOTHING_CUT);
+      }
+      for (String fault : cut) {
+        layout.add(window + ": " + fault);
+      }
     } finally {
       HdpiUtils.setMode(HdpiMode.Logical);
       screen.dispose();
@@ -512,34 +625,38 @@ public final class RenderProbe extends ApplicationAdapter {
   }
 
   private static GameSession openGame(LabSession.Assets assets) {
+    return openGame(assets, new NoFiles());
+  }
+
+  private static GameSession openGame(LabSession.Assets assets, HomeFiles home) {
     return GameSession.open(
         assets,
         new GameSession.Environment(
-            System.getLogger("probe"),
-            AudioPort.SILENT,
-            "probe",
-            replay -> {},
-            new HomeFiles() {
-              @Override
-              public byte[] read(String name) {
-                return null;
-              }
+            System.getLogger("probe"), AudioPort.SILENT, "probe", replay -> {}, home));
+  }
 
-              @Override
-              public boolean write(String name, byte[] content) {
-                return false;
-              }
+  /** A player without files of their own, which nothing can be written for. */
+  private static class NoFiles implements HomeFiles {
+    @Override
+    @SuppressWarnings("ReturnsNullCollection") // HomeFiles: null means no such file.
+    public byte[] read(String name) {
+      return null;
+    }
 
-              @Override
-              public java.util.List<String> list(String folder) {
-                return java.util.List.of();
-              }
+    @Override
+    public boolean write(String name, byte[] content) {
+      return false;
+    }
 
-              @Override
-              public String setAside(String name) {
-                return name;
-              }
-            }));
+    @Override
+    public List<String> list(String folder) {
+      return List.of();
+    }
+
+    @Override
+    public String setAside(String name) {
+      return name;
+    }
   }
 
   private static void press(GameSession game, String key) {
@@ -683,7 +800,7 @@ public final class RenderProbe extends ApplicationAdapter {
     renderGameScreen(waves, 1280, 720, "game-waves.png");
 
     // The mode Mission on the tutorial, Övningen (docs/adr/0070, docs/adr/0073): the setup with
-    // the campaign under the briefing; the briefing a second into being typed out on its board;
+    // the campaign beside its rows; the briefing a second into being typed out on its board;
     // two seconds into the mission, the map of the whole level while player 1 holds the map key;
     // and four seconds later the tutorial's first step, its text typed out on the display.
     GameSession mission = openGame();
@@ -715,6 +832,253 @@ public final class RenderProbe extends ApplicationAdapter {
       mission.frame(1.0 / 60);
     }
     renderGameScreen(mission, 1280, 720, "game-tutorial.png");
+  }
+
+  /**
+   * W7's tether (docs/adr/0068): a duel on a probe level where each ship has a cargo within its
+   * tether's reach. Both hook theirs; player 1 stays, so its tether hangs slack, and player 2
+   * thrusts away from its cargo, so its tether is taut and the cargo carried.
+   */
+  private void renderTether() {
+    GameSession tether =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json") ? asset("probe/tether.json") : asset(path));
+    press(tether, "Enter");
+    select(tether, "Starta");
+    press(tether, "Enter");
+    press(tether, "Enter");
+    press(tether, "F");
+    tether.input().keyDown("W");
+    for (int f = 0; f < 45; f++) {
+      tether.frame(1.0 / 60);
+    }
+    // The taut tether swings a little as it takes up the slack: the picture is of a frame in
+    // which it pulls.
+    for (int f = 0; f < 60 && taut(tether) != 1; f++) {
+      tether.frame(1.0 / 60);
+    }
+    if (tether.view().tethers().size() != 2 || taut(tether) != 1) {
+      throw new IllegalStateException(
+          "the probe's tethers are not one slack and one taut: " + tether.view().tethers());
+    }
+    renderGameScreen(tether, 1280, 720, "game-tether.png");
+    tether.input().keyUp("W");
+  }
+
+  /** How many of the tethers of a match pull now. */
+  private static int taut(GameSession game) {
+    int taut = 0;
+    for (var tether : game.view().tethers()) {
+      taut += tether.tension() > 0 ? 1 : 0;
+    }
+    return taut;
+  }
+
+  /** The files of the probe's own mission, under the names the game reads them by. */
+  private static final String PROBE_MISSION = "missions/provflygningen.json";
+
+  private static final String PROBE_LEVEL = "levels/provbanan.json";
+
+  private static MissionDef.Goal goal(
+      String id, String type, String text, boolean required, boolean hidden, String place) {
+    double seconds = type.equals(MissionDef.Goal.SURVIVE) ? 60 : 0;
+    return new MissionDef.Goal(
+        id, type, text, required, hidden, 0, 0, place, List.of(), "", 0, 0, 0, false, 0, seconds,
+        "", "", 0, 0, 0);
+  }
+
+  private static MissionDef.Action act(
+      String type, String name, String object, String option, double value) {
+    return new MissionDef.Action(type, name, object, option, 0, 0, value, 0);
+  }
+
+  private static MissionDef.Event event(
+      String id,
+      String trigger,
+      String name,
+      double value,
+      boolean repeat,
+      MissionDef.Action... actions) {
+    return new MissionDef.Event(
+        id,
+        new MissionDef.Trigger(trigger, "", "", name, value, ""),
+        List.of(),
+        List.of(actions),
+        repeat,
+        0);
+  }
+
+  /**
+   * The probe's own mission, on its own level ({@code probe/mission.json}): reach the zone straight
+   * ahead. At its start an event closes one door and opens the other and starts a timer; an event
+   * counts the seconds; one sets a flag after three; and one never comes by itself. It gives three
+   * stars, the last for a win within a second, which the probe does not make.
+   */
+  private static byte[] probeMission() {
+    MissionDef mission =
+        new MissionDef(
+            FormatVersion.MISSION,
+            "Provflygningen",
+            PROBE_LEVEL,
+            "Flyg in i målrutan rakt fram. Luckorna sköter sig själva.",
+            new MissionDef.Start("fighter", "", List.of(), 3),
+            0,
+            List.of("sekunder"),
+            List.of("larm"),
+            List.of("nedräkning"),
+            List.of(new MissionDef.Text("start", "Flyg in i målrutan rakt fram.")),
+            List.of(
+                goal(
+                    "målrutan",
+                    MissionDef.Goal.REACH,
+                    "Flyg in i målrutan",
+                    true,
+                    false,
+                    "målrutan"),
+                goal("uthållig", MissionDef.Goal.SURVIVE, "Håll ut en minut", false, false, ""),
+                goal("hemlig", MissionDef.Goal.SURVIVE, "En sak till", false, true, "")),
+            List.of(
+                event(
+                    "början",
+                    MissionDef.Trigger.START,
+                    "",
+                    0,
+                    false,
+                    act(MissionDef.Action.TEXT, "start", "", "", 0),
+                    act(MissionDef.Action.TIMER, "nedräkning", "", "", 30),
+                    act(MissionDef.Action.DOOR, "", "stängs", "close", 0),
+                    act(MissionDef.Action.DOOR, "", "öppnas", "open", 0)),
+                event(
+                    "varje-sekund",
+                    MissionDef.Trigger.TIME,
+                    "",
+                    1,
+                    true,
+                    act(MissionDef.Action.COUNTER, "sekunder", "", "add", 1)),
+                event(
+                    "larmet",
+                    MissionDef.Trigger.TIME,
+                    "",
+                    3,
+                    false,
+                    act(MissionDef.Action.FLAG, "larm", "", "set", 0)),
+                event(
+                    "aldrig-av-sig-själv",
+                    MissionDef.Trigger.COUNTER,
+                    "sekunder",
+                    999,
+                    false,
+                    act(MissionDef.Action.FLAG, "larm", "", "clear", 0))),
+            List.of(
+                new MissionDef.Star(0, 0, 0),
+                new MissionDef.Star(60, 0, 0),
+                new MissionDef.Star(1, 0, 0)),
+            "Målrutan är nådd och luckorna gick som de skulle. Basen tackar för provflygningen:"
+                + " nästa gång blir det på riktigt, med last under skeppet och ont om tid.",
+            "Provflygningen misslyckades.");
+    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+    Formats.writeMission(mission, out);
+    return out.toByteArray();
+  }
+
+  /** The game with the probe's own mission as its only campaign's only mission. */
+  private static GameSession openProbeMission() {
+    byte[] campaign =
+        ("{ \"formatVersion\": 1, \"name\": \"Provkampanjen\", \"description\": \"\","
+                + " \"missions\": [ { \"mission\": \""
+                + PROBE_MISSION
+                + "\", \"after\": [] } ] }")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    byte[] mission = probeMission();
+    return openGame(
+        path ->
+            switch (path) {
+              case "campaigns/stjarnvagen.json" -> campaign;
+              case PROBE_MISSION -> mission;
+              case PROBE_LEVEL -> asset("probe/mission.json");
+              default -> asset(path);
+            });
+  }
+
+  /**
+   * The probe's own mission played from the menu (docs/adr/0068, docs/adr/0070): two seconds in,
+   * with both doors half way and moving; the same moment on the map; and, after a flight straight
+   * into the zone past the body the ship starts beside, the results with the summary typed out.
+   */
+  private void renderProbeMission() {
+    GameSession mission = openProbeMission();
+    press(mission, "Enter");
+    select(mission, "Läge");
+    for (int i = 0; i < 6; i++) {
+      MenuScreen menu = mission.menu();
+      if (menu.rows().get(menu.selected()).value().equals("Uppdrag")) {
+        break;
+      }
+      press(mission, "Right");
+    }
+    select(mission, "Starta");
+    press(mission, "Enter");
+    press(mission, "Enter");
+    while (mission.view().tick() < 240) {
+      mission.frame(1.0 / 60);
+    }
+    for (int d = 0; d < mission.view().doorCount(); d++) {
+      var door = mission.view().door(d);
+      if (!door.moving() || door.out() < 0.4 || door.out() > 0.6) {
+        throw new IllegalStateException("the probe's door is not half way and moving: " + door);
+      }
+    }
+    renderGameScreen(mission, 1280, 720, "game-door.png");
+    mission.input().keyDown("N");
+    mission.frame(1.0 / 60);
+    renderGameScreen(mission, 1280, 720, "game-door-map.png");
+    mission.input().keyUp("N");
+    // Straight ahead into the zone, and then until the results' board has typed the summary out.
+    mission.input().keyDown("Up");
+    for (int f = 0; f < 60 * 20 && mission.menu() == null; f++) {
+      mission.frame(1.0 / 60);
+    }
+    mission.input().keyUp("Up");
+    for (int f = 0; f < 60 * 12; f++) {
+      mission.frame(1.0 / 60);
+    }
+    MenuScreen results = mission.menu(1280, 720);
+    boolean stars = results != null && results.lines().stream().anyMatch(l -> l.contains("**·"));
+    boolean stunts = results != null && results.lines().stream().anyMatch(l -> l.contains(" p"));
+    if (!stars || !stunts) {
+      throw new IllegalStateException(
+          "the probe's mission did not end with two stars and aerobatics: "
+              + (results == null ? "no results" : results.title() + " " + results.lines()));
+    }
+    renderGameScreen(mission, 1280, 720, "game-results.png");
+  }
+
+  /**
+   * A test play of the probe's own mission from the editor (docs/adr/0071): three and a half
+   * seconds in, with its fourth event chosen and set off by hand.
+   */
+  private void renderTestPlay() {
+    GameSession game = openProbeMission();
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    editor.open(editor.levels().indexOf(PROBE_MISSION + " (uppdrag)"));
+    editor.command(EditorSession.Command.TEST_PLAY);
+    game.frame(1.0 / 60);
+    if (!game.matchVisible()) {
+      throw new IllegalStateException("the probe's test play did not start: " + editor.status());
+    }
+    for (int f = 0; f < 210; f++) {
+      game.frame(1.0 / 60);
+    }
+    for (int i = 0; i < 3; i++) {
+      press(game, "F7");
+    }
+    press(game, "F8");
+    game.frame(1.0 / 60);
+    renderGameScreen(game, 1280, 720, "editor-testplay.png");
   }
 
   private void renderGameScreen(GameSession game, int width, int height, String file) {
@@ -754,7 +1118,7 @@ public final class RenderProbe extends ApplicationAdapter {
       }
       screen.begin();
       Gdx.gl.glViewport(0, 0, width, height);
-      MenuScreen menu = game.menu();
+      MenuScreen menu = game.menu(width, height);
       if (menu != null) {
         MenuPainter.paint(text, width, height, menu, 1.0);
       }

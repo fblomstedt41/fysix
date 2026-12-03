@@ -92,12 +92,28 @@ public final class GameSession {
   }
 
   /**
-   * The menu to show, on its own or over the paused match.
+   * The menu to show, on its own or over the paused match, as a window of the size the game opens
+   * with shows it ({@link ScreenLayout#REFERENCE_WIDTH} by {@link ScreenLayout#REFERENCE_HEIGHT}).
    *
    * @return the menu, or null while a match is being played
    */
   public MenuScreen menu() {
     return flow.menu();
+  }
+
+  /**
+   * The menu to show in a window of a given size, at the player's text size. Its lists are fitted
+   * to the window ({@link ScreenLayout.Menu}, docs/adr/0070): the campaign beside the setup's rows
+   * shows the missions round the one chosen, with a line for how many more lie above and below; a
+   * line too wide for its place is cut; and lines under the rows that there is no room for above
+   * the key help are left out, with a last line that says how many.
+   *
+   * @param width the window's width in pixels
+   * @param height the window's height in pixels
+   * @return the menu, or null while a match is being played
+   */
+  public MenuScreen menu(int width, int height) {
+    return flow.menu(width, height);
   }
 
   /**

@@ -2,15 +2,13 @@ package net.force2dev.fysix2.client.gdx.render;
 
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 
-/** Places the players' heads-up displays in the corners of a pane (FX_R16.01). */
+/**
+ * Places the players' heads-up displays in the corners of a pane (FX_R16.01), where {@link
+ * ScreenLayout.Hud} says they stand.
+ */
 public final class HudPainter {
-
-  private static final float REFERENCE_HEIGHT = 720f;
-  private static final float MARGIN = 14f;
-
-  /** How wide a display is taken to be, for placing those on the right. */
-  private static final float BLOCK_WIDTH = 230f;
 
   private HudPainter() {}
 
@@ -25,16 +23,15 @@ public final class HudPainter {
    */
   public static void paint(
       TextPainter text, int width, int height, List<HudBlock> blocks, double textScale) {
-    float scale = (float) (Math.max(1f, height / REFERENCE_HEIGHT) * textScale);
-    float margin = MARGIN * scale;
-    text.begin(width, height, scale);
+    ScreenLayout.Hud layout = new ScreenLayout.Hud(width, height, textScale);
+    text.begin(width, height, layout.scale());
     for (HudBlock block : blocks) {
-      boolean right = block.corner() % 2 == 1;
-      boolean low = block.corner() >= 2;
-      float x = right ? width - margin - BLOCK_WIDTH * scale : margin;
-      float lineHeight = 18 * scale;
-      float top = low ? margin + block.lines().size() * lineHeight : height - margin;
-      text.lines(block.lines(), x, top, block.colour(), 0.95f);
+      text.lines(
+          block.lines(),
+          layout.left(block.corner()),
+          layout.top(block.corner(), block.lines().size()),
+          block.colour(),
+          0.95f);
     }
     text.end();
   }
