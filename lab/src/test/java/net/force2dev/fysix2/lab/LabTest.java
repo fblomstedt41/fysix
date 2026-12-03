@@ -101,10 +101,16 @@ class LabTest {
   }
 
   @Test
+  @Krav("FX_R04.24")
+  void theTetherHangsSwingsDragsAndBreaksAsItShould() {
+    assertRequirementsHold("vajer", 6);
+  }
+
+  @Test
   @Krav("FX_R18.08")
   void theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds() {
     assertEquals(0, Report.failedRequirements(results));
-    assertEquals(12, results.size());
+    assertEquals(13, results.size());
   }
 
   @Test
