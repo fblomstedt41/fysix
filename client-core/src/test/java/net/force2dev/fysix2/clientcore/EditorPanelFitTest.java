@@ -98,20 +98,20 @@ class EditorPanelFitTest {
             "{ \"formatVersion\": 1, \"name\": \"En mycket lång kampanj med ett långt namn\","
                 + " \"description\": \"\", \"missions\": [");
     for (int m = 0; m < missions; m++) {
-      String path = "missions/ett-eget-uppdrag-med-ett-langt-filnamn-" + m + ".json";
+      String path = "uppdrag/ett-eget-uppdrag-med-ett-langt-filnamn-" + m + ".json";
       home.files.put(path, EditorCampaignTest.mission(longName(m)));
       campaign.append(m == 0 ? "" : ",").append("{ \"mission\": \"").append(path);
       campaign.append("\", \"after\": [] }");
     }
     home.files.put(
-        "campaigns/lang.json", campaign.append("] }").toString().getBytes(StandardCharsets.UTF_8));
+        "kampanjer/lang.json", campaign.append("] }").toString().getBytes(StandardCharsets.UTF_8));
     GameSessionTest.Game game =
         new GameSessionTest.Game(Map.of(), InputMapperTest.shipped(), System.getLogger("t"), home);
     game.select("Editor");
     game.press("Enter");
     EditorSession own = game.session.editor();
-    own.open(own.levels().indexOf("campaigns/lang.json (egen kampanj)"));
-    assertEquals("Öppnade campaigns/lang.json.", own.status());
+    own.open(own.levels().indexOf("kampanjer/lang.json (egen kampanj)"));
+    assertEquals("Öppnade kampanjer/lang.json.", own.status());
     EditorSession.PropertyRow last = EditorSessionTest.row(own, "missions.59.after");
     assertEquals(Kind.CHOICES, last.kind());
     assertEquals(missions - 1, last.choices().size(), "every other mission is offered");

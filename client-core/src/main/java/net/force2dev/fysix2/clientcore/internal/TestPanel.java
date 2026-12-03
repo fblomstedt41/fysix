@@ -73,6 +73,17 @@ final class TestPanel implements EventSink {
   }
 
   /**
+   * An event is set off by hand: when the simulation tells of it, the panel lists it as such. Said
+   * for the key that sets one off, and for each one among the steps a test play from a checkpoint
+   * is wound forward through (FX_R11.28).
+   *
+   * @param event the event's name
+   */
+  void setOffByHand(String event) {
+    asked.add(event);
+  }
+
+  /**
    * A key pressed during the test play: the event before or after is chosen, or the one chosen is
    * set off by hand.
    *
@@ -89,7 +100,7 @@ final class TestPanel implements EventSink {
       case NEXT -> chosen = Math.floorMod(chosen + 1, events);
       case SET_OFF -> {
         String event = mission.events().get(chosen).id();
-        asked.add(event);
+        setOffByHand(event);
         return event;
       }
       default -> {

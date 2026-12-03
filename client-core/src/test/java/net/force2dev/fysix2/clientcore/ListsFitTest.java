@@ -171,10 +171,10 @@ class ListsFitTest {
   @Krav("FX_R11.21")
   void aMissionWithMoreGoalsCountersFlagsAndTimersThanThePaneHoldsKeepsItsPanelInsideIt() {
     GameSessionTest.Game game = EditorSessionTest.inEditor();
-    game.home.files.put("missions/trangseln.json", crowded());
+    game.home.files.put("uppdrag/trangseln.json", crowded());
     EditorSession editor = game.session.editor();
-    editor.open(editor.levels().indexOf("missions/trangseln.json (eget uppdrag)"));
-    assertEquals("Öppnade missions/trangseln.json.", editor.status());
+    editor.open(editor.levels().indexOf("uppdrag/trangseln.json (eget uppdrag)"));
+    assertEquals("Öppnade uppdrag/trangseln.json.", editor.status());
     editor.command(EditorSession.Command.TEST_PLAY);
     game.session.frame(GameSessionTest.FRAME);
     assertTrue(game.session.matchVisible(), editor.status());

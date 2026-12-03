@@ -15,6 +15,7 @@ import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
@@ -189,6 +190,7 @@ public final class GameFlow {
             data.ruleNames(),
             data.ruleLives());
     made.carry(data.fighter);
+    made.missionRules(data.standardRules(MatchSetup.MISSION));
     made.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"), shippedOf(data, "waves"));
     return made;
   }
@@ -264,7 +266,7 @@ public final class GameFlow {
   }
 
   private void go(State next) {
-    if ((next == State.MAIN || next == State.SETUP)
+    if ((next == State.MAIN || next == State.SETUP || next == State.BRIEFING)
         && (state == State.RESULTS || state == State.PAUSE)) {
       // A match played with profiles' keys is over: the settings' own keys are in force again.
       input = new InputMapper(settings);
@@ -527,21 +529,40 @@ public final class GameFlow {
       case PAUSE -> {
         if (row == 0) {
           resume();
+          return;
+        }
+        // The match is left before its end: its recording is kept (FX_R18.09), and it is no match
+        // played in a profile's statistics and no loss anywhere.
+        audio.stopAll();
+        if (match.recorded()) {
+          environment.recordings().accept(match.recording());
+        }
+        if (match.mission != null && row == 1) {
+          // The same mission from its start, with the same setup (docs/adr/0078).
+          startMatch();
         } else {
-          audio.stopAll();
-          if (match.recorded()) {
-            environment.recordings().accept(match.recording());
-          }
           match = null;
           go(State.MAIN);
         }
       }
       case RESULTS -> {
-        if (row == 0 && series.winner() < 0) {
+        int after = afterResults().get(row);
+        if (after == AGAIN) {
+          // The next match of a series, or the same mission anew: a series of one, started again.
+          if (series.winner() >= 0) {
+            series = new Series(setup.winsNeeded());
+          }
           startMatch();
-        } else {
+        } else if (after == TO_MENU) {
           match = null;
           go(State.MAIN);
+        } else {
+          // On to a mission the win opened: its briefing first, as from the setup.
+          setup.level = after;
+          series = new Series(setup.winsNeeded());
+          match = null;
+          board.show(data.missions.get(setup.level).briefing());
+          go(State.BRIEFING);
         }
       }
       case SETTINGS -> {
@@ -821,14 +842,12 @@ public final class GameFlow {
    * Beside the setup's rows: the campaign of the mission chosen, its missions in order, each with
    * its best stars or what is still to win before it opens, and the chosen one marked (FX_R10.11,
    * FX_R13.06). The list is fitted to the window: a campaign longer than the room beside the rows
-   * shows the missions round the chosen one ({@link CampaignList}).
+   * shows the missions round the chosen one ({@link CampaignList}). Under the list stand the star
+   * limits of the mission chosen ({@link #starLimitLines}).
    */
   private List<String> campaignLines(Texts texts, ScreenLayout.Menu layout, int rows) {
     String chosen = data.missionPaths.get(setup.level);
     var campaign = data.campaignOf(chosen);
-    if (campaign == null) {
-      return List.of();
-    }
     String player = progressPlayer();
     List<String> lines = new ArrayList<>();
     int at = 0;
@@ -847,14 +866,58 @@ public final class GameFlow {
       lines.add(line.stripTrailing());
       at = path.equals(chosen) ? m : at;
     }
-    return CampaignList.lines(
-        texts,
-        texts.format("campaign.title", campaign.name()),
-        campaign.description(),
-        lines,
-        at,
-        layout.linesBeside(rows),
-        layout.sideRoom());
+    // The chosen mission's star limits stand under the list, when there is room for them and
+    // for some of the list (docs/adr/0078).
+    List<String> limits = starLimitLines(texts, data.missions.get(setup.level), layout.sideRoom());
+    int room = layout.linesBeside(rows);
+    if (room - limits.size() < LIST_LINES) {
+      limits = List.of();
+    }
+    List<String> beside =
+        new ArrayList<>(
+            CampaignList.lines(
+                texts,
+                texts.format("campaign.title", campaign.name()),
+                campaign.description(),
+                lines,
+                at,
+                room - limits.size(),
+                layout.sideRoom()));
+    beside.addAll(limits);
+    return beside;
+  }
+
+  /**
+   * The fewest lines the campaign's list keeps beside the setup's rows before the star limits are
+   * left out: its heading, the mission chosen, and the lines that say how many lie above and below.
+   */
+  private static final int LIST_LINES = 4;
+
+  /** How far a star's line stands in under the limits' heading, as a mission under its campaign. */
+  private static final String INDENT = "  ";
+
+  /**
+   * The star limits of a mission as the setup shows them beside its rows (FX_R13.06,
+   * docs/adr/0078): an empty line, a heading, and a line for each star that has a limit, with the
+   * star's marks and the most time, fuel and damage it allows. A star without a limit is earned by
+   * a win and has no line; a mission with no limit at all has no lines.
+   */
+  private static List<String> starLimitLines(Texts texts, MissionDef mission, double width) {
+    List<String> lines = new ArrayList<>();
+    int[] decimals = Stars.decimals(mission.stars());
+    for (int s = 0; s < mission.stars().size(); s++) {
+      String limits = Stars.limits(texts, mission.stars().get(s), decimals);
+      if (!limits.isEmpty()) {
+        String line =
+            texts.format("setup.starLimit", Stars.marks(s + 1, mission.stars().size()), limits);
+        lines.add(INDENT + TextMetrics.fit(line, width - TextMetrics.width(INDENT)));
+      }
+    }
+    if (!lines.isEmpty()) {
+      lines.add(0, TextMetrics.fit(texts.get("setup.starLimits"), width));
+      lines.add(0, "");
+    }
+    return lines;
   }
 
   /** The text of a profile's colour. */
@@ -965,6 +1028,55 @@ public final class GameFlow {
     input.clearPresses();
   }
 
+  /** In {@link #afterResults()}: back to the main menu. */
+  private static final int TO_MENU = -1;
+
+  /** In {@link #afterResults()}: the match again, with the same setup. */
+  private static final int AGAIN = -2;
+
+  /**
+   * What each row of the results leads to, in the rows' order: {@link #TO_MENU}, {@link #AGAIN}, or
+   * the index of a mission to go on to. A duel, a race or the waves has the next match while the
+   * series is undecided (FX_R13.03). A mission (docs/adr/0078) is tried again after a loss; after a
+   * win it has a row for each mission of its campaign that this mission opens and that is open to
+   * the player now, in the campaign's order, and can be flown again, for more stars.
+   */
+  private List<Integer> afterResults() {
+    List<Integer> after = new ArrayList<>();
+    if (match.mission == null) {
+      if (series.winner() < 0) {
+        after.add(AGAIN);
+      }
+    } else {
+      if (match.view().mission().won()) {
+        var campaign = data.campaignOf(match.missionPath);
+        for (var entry : campaign.missions()) {
+          if (entry.after().contains(match.missionPath)
+              && progress.stillToWin(campaign, missionPlayer, entry.mission()).isEmpty()) {
+            after.add(data.missionPaths.indexOf(entry.mission()));
+          }
+        }
+      }
+      after.add(AGAIN);
+    }
+    after.add(TO_MENU);
+    return after;
+  }
+
+  /** The text of a row of the results, by what it leads to ({@link #afterResults()}). */
+  private String resultRow(int after) {
+    if (after == TO_MENU) {
+      return "results.menu";
+    }
+    if (after != AGAIN) {
+      return "results.nextMission";
+    }
+    if (match.mission == null) {
+      return "results.next";
+    }
+    return match.view().mission().won() ? "results.again" : "results.retry";
+  }
+
   private List<MenuRow> rows() {
     Texts texts = texts();
     return switch (state) {
@@ -978,15 +1090,23 @@ public final class GameFlow {
               new MenuRow(texts.get("menu.quit"), "", true));
       case SETUP -> setup.mission() ? missionRows(texts) : setup.rows(texts);
       case PAUSE ->
-          List.of(
-              new MenuRow(texts.get("pause.resume"), "", true),
-              new MenuRow(texts.get("pause.abandon"), "", true));
-      case RESULTS ->
-          series.winner() < 0
+          match.mission != null
               ? List.of(
-                  new MenuRow(texts.get("results.next"), "", true),
-                  new MenuRow(texts.get("results.menu"), "", true))
-              : List.of(new MenuRow(texts.get("results.menu"), "", true));
+                  new MenuRow(texts.get("pause.resume"), "", true),
+                  new MenuRow(texts.get("pause.restart"), "", true),
+                  new MenuRow(texts.get("pause.abandon"), "", true))
+              : List.of(
+                  new MenuRow(texts.get("pause.resume"), "", true),
+                  new MenuRow(texts.get("pause.abandon"), "", true));
+      case RESULTS -> {
+        List<MenuRow> rows = new ArrayList<>();
+        for (int after : afterResults()) {
+          // A mission to go on to is named on its row.
+          String value = after >= 0 ? data.missions.get(after).name() : "";
+          rows.add(new MenuRow(texts.get(resultRow(after)), value, true));
+        }
+        yield rows;
+      }
       case SETTINGS -> SettingsEditor.rows(settings, texts);
       case CONTROLS, REBIND -> SettingsEditor.controlRows(settings, input, controlsPlayer, texts);
       case FAILED -> List.of(new MenuRow(texts.get("menu.quit"), "", true));
@@ -1169,10 +1289,11 @@ public final class GameFlow {
                 texts.format("profile.stats2", s.shotsFired(), s.hits()),
                 texts.format("profile.stats3", s.kills(), s.losses(), s.ownCrashes()),
                 texts.format("profile.stats4", Texts.number(s.flightSeconds(), 0)),
+                // Of the missions the game has: a win of one it no longer has is not counted.
                 texts.format(
                     "profile.progress",
-                    progress.wins(profiles.get(profileIndex).name()),
-                    progress.allStars(profiles.get(profileIndex).name())),
+                    progress.wins(profiles.get(profileIndex).name(), data.missionPaths),
+                    progress.allStars(profiles.get(profileIndex).name(), data.missionPaths)),
                 message),
             texts.get("help.change"));
       }
@@ -1249,14 +1370,24 @@ public final class GameFlow {
   /** What was wrong with the player's own levels that could not be read, file by file. */
   private final List<String> brokenOwnLevels = new ArrayList<>();
 
-  /** The folder of the player's own levels in the player's directory (FX_R18.14). */
+  /**
+   * The folder of the player's own levels in the player's directory (FX_R18.14). The game's own lie
+   * under {@code levels/}: no folder of the player's files has the name of one of the game's, so
+   * that a path names one file (docs/adr/0078).
+   */
   static final String OWN_LEVELS = "banor";
 
   /**
    * The folder of the player's own missions among the player's files, each beside its level among
-   * the own levels (docs/adr/0071).
+   * the own levels (docs/adr/0071); the game's own lie under {@code missions/} (docs/adr/0078).
    */
-  static final String OWN_MISSIONS = "missions";
+  static final String OWN_MISSIONS = "uppdrag";
+
+  /**
+   * The folder of the player's own campaigns among the player's files (docs/adr/0074); the game's
+   * own lie under {@code campaigns/} (docs/adr/0078).
+   */
+  static final String OWN_CAMPAIGNS = "kampanjer";
 
   /**
    * Reads the player's own levels and offers them after the shipped ones. One that cannot be read
@@ -1468,15 +1599,26 @@ public final class GameFlow {
     if (match.mission != null) {
       lines.add("");
       MissionStatus end = match.view().mission();
-      if (!match.mission.stars().isEmpty()) {
-        // The stars earned, and the time, fuel and damage they were judged by (FX_R13.06).
+      List<MissionDef.Star> stars = match.mission.stars();
+      if (!stars.isEmpty()) {
+        // The stars earned, and the time, fuel and damage they were judged by (FX_R13.06), each
+        // as exactly as the mission's limits of it are given (docs/adr/0078).
+        int[] decimals = Stars.decimals(stars);
         lines.add(
             texts.format(
                 "results.stars",
-                Stars.marks(end.stars(), match.mission.stars().size()),
-                Texts.number(end.seconds(), 0),
-                Texts.number(end.fuel(), 0),
-                Texts.number(end.damage(), 0)));
+                Stars.marks(end.stars(), stars.size()),
+                Stars.measure(end.seconds(), decimals[0]),
+                Stars.measure(end.fuel(), decimals[1]),
+                Stars.measure(end.damage(), decimals[2])));
+        // What the next star asks: the limits of the first star not earned. A star without a
+        // limit of its own asks for a win and has no line.
+        String next =
+            end.stars() < stars.size() ? Stars.limits(texts, stars.get(end.stars()), decimals) : "";
+        if (!next.isEmpty()) {
+          lines.add(
+              texts.format("results.nextStar", Stars.marks(end.stars() + 1, stars.size()), next));
+        }
       }
       // Each goal the player was shown, reached or not (FX_R10.08).
       List<GoalStatus> goals = end.goals();

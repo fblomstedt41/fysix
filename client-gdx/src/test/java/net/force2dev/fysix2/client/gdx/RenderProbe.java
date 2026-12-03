@@ -105,9 +105,10 @@ import net.force2dev.fysix2.format.api.MissionDef;
  *       a door half out and closing and one half in and opening, each with its chevron; and the
  *       same moment on the map of the level, which draws the doors as far as they are out (no
  *       reference image: the image review judges them)
- *   <li>{@code game-results.png}: the results of the same mission, won: its summary typed out, two
- *       stars of three earned, its goals, and the line of the aerobatics, a near pass (no reference
- *       image: the image review judges it)
+ *   <li>{@code game-results.png}: the results of the same mission, won: the rows of a won mission
+ *       (docs/adr/0078), its summary typed out, two stars of three earned and under them what the
+ *       third asks, its goals, and the line of the aerobatics, a near pass (no reference image: the
+ *       image review judges it)
  *   <li>{@code editor-testplay.png}: a test play of the same mission from the editor, with the test
  *       play's panel: goals, a counter, a flag, a timer, the events set off, one of them by hand,
  *       and the event to set off next (no reference image: the image review judges it)
@@ -117,7 +118,9 @@ import net.force2dev.fysix2.format.api.MissionDef;
  *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
  *       into the first wave
  *   <li>{@code game-campaign.png}: the tutorial's setup with the shipped campaign beside its rows
- *       (docs/adr/0070, addendum 2026-12-03; no reference image yet: the image review judges it)
+ *       (docs/adr/0070, addendum 2026-12-03), and since docs/adr/0078 the limits of the mission's
+ *       stars under the campaign's list and the rule row shown and not chosen (no reference image
+ *       yet: the image review judges it)
  *   <li>{@code game-briefing.png}, {@code game-map.png}, {@code game-tutorial.png}: the tutorial's
  *       briefing a second into being typed out, the map of its level, and its first step six
  *       seconds in (approved at the W7 gate's image review; their references are installed by a
@@ -524,12 +527,12 @@ public final class RenderProbe extends ApplicationAdapter {
             new NoFiles() {
               @Override
               public byte[] read(String name) {
-                return name.equals("campaigns/lang.json") ? file : null;
+                return name.equals("kampanjer/lang.json") ? file : null;
               }
 
               @Override
               public List<String> list(String folder) {
-                return folder.equals("campaigns") ? List.of("lang.json") : List.of();
+                return folder.equals("kampanjer") ? List.of("lang.json") : List.of();
               }
             });
     game.frame(1.0 / 60);
@@ -537,12 +540,12 @@ public final class RenderProbe extends ApplicationAdapter {
     press(game, "Enter");
     EditorSession editor = game.editor();
     List<String> files = editor.levels();
-    editor.open(files.indexOf("campaigns/lang.json (egen kampanj)"));
+    editor.open(files.indexOf("kampanjer/lang.json (egen kampanj)"));
     renderEditorScreen(editor, "editor-campaign-long.png");
   }
 
   private static String longMission(int mission) {
-    return "missions/ett-uppdrag-med-ett-mycket-langt-filnamn-nummer-" + mission + ".json";
+    return "uppdrag/ett-uppdrag-med-ett-mycket-langt-filnamn-nummer-" + mission + ".json";
   }
 
   /** The file that says, for each editor window laid out, what of it was cut at an edge. */

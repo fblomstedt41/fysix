@@ -1254,6 +1254,17 @@ public final class EditorModel {
     fitted = false;
     warned = false;
     status = "";
+    // The latest test play's checkpoint was of what was open before (FX_R11.28).
+    forgetCheckpoint();
+  }
+
+  /**
+   * Lets go of the latest test play's checkpoint: another level or mission is open, or a new one is
+   * made, and the checkpoint is not theirs (docs/adr/0071, addendum on the playtest's P13).
+   */
+  void forgetCheckpoint() {
+    checkpoint = null;
+    fromCheckpoint = false;
   }
 
   /** Saves an own level under its name; another level is to be saved as own first. */

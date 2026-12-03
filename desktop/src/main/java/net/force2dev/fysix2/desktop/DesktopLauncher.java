@@ -55,7 +55,7 @@ public final class DesktopLauncher {
                 () -> LocalDateTime.now(ZoneId.systemDefault()).format(stamp),
                 LOG);
         flights = files::save;
-        recordings = files::saveDuel;
+        recordings = files::saveMatch;
       }
       new Lwjgl3Application(new Game(flights, recordings), config);
     } catch (RuntimeException e) {

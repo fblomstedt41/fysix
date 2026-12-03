@@ -42,6 +42,17 @@ final class SwedishLiterals {
           new Exemption(
               "FlightFiles.java", "duell-", "the start of a saved duel's file name, not shown"),
           new Exemption(
+              "FlightFiles.java", "lopp-", "the start of a saved race's file name, not shown"),
+          new Exemption(
+              "FlightFiles.java",
+              "uppdrag-",
+              "the start of a saved mission's file name, not shown"),
+          new Exemption(
+              "GameFlow.java",
+              "uppdrag",
+              "the folder of the player's own missions among the player's files, as banor is of"
+                  + " the own levels (docs/adr/0078); a folder's name, the same in every language"),
+          new Exemption(
               "LabTuning.java",
               "   (startvärde %s)",
               "written into the values file saved beside a flight, for the developer; not shown"),

@@ -355,7 +355,7 @@ class MissionGameTest {
     assertEquals("Provuppdraget: uppdraget klart", game.menu().title());
     assertTrue(
         game.menu().lines().stream()
-            .anyMatch(line -> line.startsWith("Stjärnor **·   tid 1 s, bränsle 0, skada 0")),
+            .anyMatch(line -> line.startsWith("Stjärnor **·   tid 1.1 s, bränsle 0, skada 0")),
         game.menu().lines().toString());
   }
 

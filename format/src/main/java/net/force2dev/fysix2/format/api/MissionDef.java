@@ -5,9 +5,10 @@ import java.util.List;
 /**
  * A mission, format version 1 (FX_R10.01, docs/adr/0067): a level, the goals to fulfil, the events
  * that happen on the way, the equipment the player starts with and the mission's texts. It lies in
- * a file of its own, {@code missions/<name>.json}, and names its level by the level's path among
- * the game's files. Everything in it is filled in, not programmed (FX_R10.14); every reference to
- * the level is by the name an object has in the level (FX_R10.12).
+ * a file of its own, {@code missions/<name>.json} among the game's files and {@code
+ * uppdrag/<name>.json} among the player's own (docs/adr/0078), and names its level by the level's
+ * path. Everything in it is filled in, not programmed (FX_R10.14); every reference to the level is
+ * by the name an object has in the level (FX_R10.12).
  *
  * <p>Goals, triggers, conditions and actions are flat records: each has a {@code type} and the
  * fields every type may use. A field a type does not use is empty, zero or false; the format

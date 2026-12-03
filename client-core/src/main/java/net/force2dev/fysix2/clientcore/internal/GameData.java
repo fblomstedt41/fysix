@@ -282,10 +282,12 @@ public final class GameData {
   }
 
   /**
-   * The campaign a mission belongs to: the first that lists it.
+   * The campaign a mission belongs to: the first that lists it. Every mission the game has is
+   * listed in one, since a mission ships by being listed (docs/adr/0073).
    *
    * @param mission the mission's file
-   * @return the campaign, or null for a mission that belongs to none
+   * @return the campaign
+   * @throws IllegalArgumentException for a file that is no mission of the game's
    */
   CampaignDef campaignOf(String mission) {
     for (CampaignDef campaign : campaigns) {
@@ -295,7 +297,7 @@ public final class GameData {
         }
       }
     }
-    return null;
+    throw new IllegalArgumentException("not a mission of one of the game's campaigns: " + mission);
   }
 
   /** The names of the shipped missions, in order. */
@@ -423,6 +425,24 @@ public final class GameData {
       names.add(levels.get(l).name());
     }
     return names;
+  }
+
+  /**
+   * The rule set a mode is played under when the player has no choice of one: the first that is the
+   * standard for the mode (FX_R09.10), or, when none is, the game's first rule set. A mission is
+   * flown under it (docs/adr/0078), from the setup and in the editor's test play alike, and so is
+   * every other test play.
+   *
+   * @param mode the mode, as the simulation names it
+   * @return the rule set's place among {@link #rules}
+   */
+  int standardRules(String mode) {
+    for (int r = 0; r < rules.size(); r++) {
+      if (rules.get(r).standardFor().contains(mode)) {
+        return r;
+      }
+    }
+    return 0;
   }
 
   List<Integer> ruleLives() {

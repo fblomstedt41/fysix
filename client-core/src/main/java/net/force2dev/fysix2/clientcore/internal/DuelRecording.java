@@ -48,6 +48,31 @@ public final class DuelRecording {
   private DuelRecording() {}
 
   /**
+   * The words of a recording's setup line: the mode, the path of the level or mission played, the
+   * rule set's path, and what follows. The words stand a space apart, and the path may hold spaces
+   * of its own, as a file placed by hand may: it is all that stands between the mode and the rule
+   * set, which is one of the game's own paths ({@link GameData#RULE_SETS}). So what is recorded is
+   * what is played back (docs/adr/0078).
+   *
+   * @param setup the setup line
+   * @return its words, the path whole as the second; a line that names no rule set of the game's
+   *     split at its spaces, for the playback to refuse
+   */
+  static List<String> words(String setup) {
+    List<String> split = List.of(setup.split(" ", -1));
+    for (int rules = 2; rules < split.size(); rules++) {
+      if (GameData.RULE_SETS.contains(split.get(rules))) {
+        List<String> words = new ArrayList<>();
+        words.add(split.get(0));
+        words.add(String.join(" ", split.subList(1, rules)));
+        words.addAll(split.subList(rules, split.size()));
+        return words;
+      }
+    }
+    return split;
+  }
+
+  /**
    * The header of a duel's recording.
    *
    * @param data the game's files
@@ -204,7 +229,7 @@ public final class DuelRecording {
    *     program version, level or data, or does not lead to the state it recorded
    */
   public static long play(GameData data, String build, Replay replay) {
-    String[] words = replay.header().setup().split(" ", -1);
+    String[] words = words(replay.header().setup()).toArray(new String[0]);
     if (MatchSetup.MISSION.equals(words[0])) {
       return playMission(data, build, replay, words);
     }

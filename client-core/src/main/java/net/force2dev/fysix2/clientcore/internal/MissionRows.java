@@ -251,27 +251,21 @@ final class MissionRows {
               List.of(),
               List.of()));
     } else {
-      PropertyRows.Row start =
-          button(
-              FROM_CHECKPOINT,
-              m.texts,
-              "editor.missionFromCheckpoint",
-              "editor.missionFromCheckpointHelp",
-              "");
-      EditorSession.PropertyRow shown = start.shown();
+      // The button itself says how far in the checkpoint was saved: the window draws a button
+      // row as its label and nothing else (docs/adr/0071, addendum on the playtest's P11).
+      String seconds = Texts.number(m.checkpoint.tick() * SimConstants.TICK_SECONDS, 1);
+      String label = m.texts.format("editor.missionFromCheckpointAt", seconds);
       rows.add(
           row(
-              shown.path(),
-              shown.label(),
-              shown.help(),
-              shown.kind(),
-              m.texts.format(
-                  "editor.missionCheckpointAt",
-                  Texts.number(m.checkpoint.tick() * SimConstants.TICK_SECONDS, 1)),
-              shown.preset(),
-              shown.choices(),
-              shown.chosen(),
-              start.values()));
+              FROM_CHECKPOINT,
+              label,
+              m.texts.get("editor.missionFromCheckpointHelp"),
+              EditorSession.Kind.BUTTON,
+              m.texts.format("editor.missionCheckpointAt", seconds),
+              none(m.texts),
+              List.of(label),
+              List.of(false),
+              List.of(true)));
     }
     rows.add(
         button(
@@ -861,6 +855,8 @@ final class MissionRows {
               new Edit.SetMission(m.data.editorDefaults.newMission(level)),
               new Edit.SetLevelField("modes", modes)))) {
         m.missionPart = "";
+        // A checkpoint kept is of a mission that was here before and has been taken away.
+        m.forgetCheckpoint();
       }
     } else if (path.equals(PART)) {
       m.missionPart = (String) value;

@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Test;
  */
 class EditorCampaignTest {
 
-  private static final String EGEN_A = "missions/egen-a.json";
-  private static final String EGEN_B = "missions/egen-b.json";
+  private static final String EGEN_A = "uppdrag/egen-a.json";
+  private static final String EGEN_B = "uppdrag/egen-b.json";
 
   /** A mission file: the game's first mission under another name. */
   static byte[] mission(String name) {
@@ -240,8 +240,8 @@ class EditorCampaignTest {
 
     // Saved among the player's own files, under the file its name makes, through the format.
     press(editor, "campaignPage.save");
-    assertEquals("Kampanjen är sparad som campaigns/egna-uppdrag.json.", editor.status());
-    assertEquals("campaigns/egna-uppdrag.json", row(editor, "campaignPage.file").value());
+    assertEquals("Kampanjen är sparad som kampanjer/egna-uppdrag.json.", editor.status());
+    assertEquals("kampanjer/egna-uppdrag.json", row(editor, "campaignPage.file").value());
     assertEquals(
         new CampaignDef(
             1,
@@ -251,10 +251,43 @@ class EditorCampaignTest {
                 new CampaignDef.Entry(EGEN_B, List.of()),
                 new CampaignDef.Entry(shipped, List.of(EGEN_B)),
                 new CampaignDef.Entry(EGEN_A, List.of(shipped, EGEN_B)))),
-        saved(game, "campaigns/egna-uppdrag.json"));
+        saved(game, "kampanjer/egna-uppdrag.json"));
     assertTrue(
-        editor.levels().contains("campaigns/egna-uppdrag.json (egen kampanj)"),
+        editor.levels().contains("kampanjer/egna-uppdrag.json (egen kampanj)"),
         editor.levels().toString());
+  }
+
+  @Test
+  @Krav("FX_R11.19")
+  void aShippedMissionSavedAsOnesOwnUnderItsNameHasAPathOfItsOwnAndBothGoInACampaign() {
+    // Own missions have a folder of their own (docs/adr/0078): a path names one file.
+    GameSessionTest.Game game = inEditor(new MemoryHome());
+    EditorSession editor = game.session.editor();
+    String shipped = GameSessionTest.MISSIONS.get(0);
+    assertEquals("missions/prov.json", shipped);
+    editor.open(editor.levels().indexOf(shipped + " (uppdrag)"));
+    editor.saveAsOwn("prov");
+    String own = "uppdrag/prov.json";
+    assertEquals("Sparad som banor/prov.json med uppdraget " + own + ".", editor.status());
+    assertFalse(
+        game.home.files.containsKey(shipped), "nothing of the player's has the game's path");
+    assertTrue(editor.levels().contains(shipped + " (uppdrag)"), editor.levels().toString());
+    assertTrue(editor.levels().contains(own + " (eget uppdrag)"), editor.levels().toString());
+    // The campaign tool offers both, each by its own path, and a campaign names both.
+    editor.tool(Tool.CAMPAIGN);
+    press(editor, "campaignPage.new");
+    add(editor, shipped);
+    add(editor, own);
+    assertEquals(
+        List.of("Provuppdraget (" + shipped + ")", "Provuppdraget (" + own + ")"),
+        shownMissions(editor));
+    assertEquals(List.of("Inga fel."), problems(editor));
+    editor.enter("name", "Två prov");
+    press(editor, "campaignPage.save");
+    assertEquals("Kampanjen är sparad som kampanjer/två-prov.json.", editor.status());
+    assertEquals(
+        List.of(new CampaignDef.Entry(shipped, List.of()), new CampaignDef.Entry(own, List.of())),
+        saved(game, "kampanjer/två-prov.json").missions());
   }
 
   @Test
@@ -266,7 +299,7 @@ class EditorCampaignTest {
     openedBy(editor, 1, "1: Egen B");
     editor.enter("name", "Kedjan");
     press(editor, "campaignPage.save");
-    CampaignDef first = saved(game, "campaigns/kedjan.json");
+    CampaignDef first = saved(game, "kampanjer/kedjan.json");
 
     // Another visit to the editor: the campaign is among the files, and opens in its tool.
     editor.command(Command.LEAVE);
@@ -275,13 +308,13 @@ class EditorCampaignTest {
     game.select("Editor");
     game.press("Enter");
     editor = game.session.editor();
-    int at = editor.levels().indexOf("campaigns/kedjan.json (egen kampanj)");
+    int at = editor.levels().indexOf("kampanjer/kedjan.json (egen kampanj)");
     assertTrue(at > editor.levels().indexOf(EGEN_B + " (eget uppdrag)"), "after the missions");
     editor.open(at);
-    assertEquals("Öppnade campaigns/kedjan.json.", editor.status());
+    assertEquals("Öppnade kampanjer/kedjan.json.", editor.status());
     assertTrue(tool(editor, Tool.CAMPAIGN).active());
     assertEquals("Kampanj: Kedjan", editor.propertiesTitle());
-    assertEquals("campaigns/kedjan.json", row(editor, "campaignPage.file").value());
+    assertEquals("kampanjer/kedjan.json", row(editor, "campaignPage.file").value());
     assertEquals(List.of(true, false), row(editor, "missions.1.after").chosen());
     assertFalse(EditorSessionTest.button(editor, Command.UNDO).enabled());
 
@@ -308,16 +341,16 @@ class EditorCampaignTest {
     assertTrue(
         editor
             .status()
-            .startsWith("Kampanjen kan inte sparas: campaigns/kedjan.json: missions[0].after"),
+            .startsWith("Kampanjen kan inte sparas: kampanjer/kedjan.json: missions[0].after"),
         editor.status());
-    assertEquals(first, saved(game, "campaigns/kedjan.json"));
+    assertEquals(first, saved(game, "kampanjer/kedjan.json"));
 
     // Undo and Redo are the campaign's while its tool is in hand.
     assertTrue(EditorSessionTest.button(editor, Command.UNDO).enabled());
     editor.command(Command.UNDO);
     assertEquals(3, shownMissions(editor).size());
     assertEquals(List.of("Inga fel."), problems(editor));
-    assertEquals("campaigns/kedjan.json", row(editor, "campaignPage.file").value(), "as saved");
+    assertEquals("kampanjer/kedjan.json", row(editor, "campaignPage.file").value(), "as saved");
     editor.command(Command.REDO);
     assertEquals(2, shownMissions(editor).size());
     // The name left behind is turned off, and the campaign saved again in its own file.
@@ -325,11 +358,11 @@ class EditorCampaignTest {
     assertEquals(List.of("2: Egen A"), row(editor, "missions.0.after").choices());
     assertEquals(List.of("Inga fel."), problems(editor));
     press(editor, "campaignPage.save");
-    assertEquals("Kampanjen är sparad som campaigns/kedjan.json.", editor.status());
+    assertEquals("Kampanjen är sparad som kampanjer/kedjan.json.", editor.status());
     assertEquals(
         List.of(
             new CampaignDef.Entry(shipped, List.of()), new CampaignDef.Entry(EGEN_A, List.of())),
-        saved(game, "campaigns/kedjan.json").missions());
+        saved(game, "kampanjer/kedjan.json").missions());
   }
 
   @Test
@@ -347,17 +380,17 @@ class EditorCampaignTest {
     // Saved, changed and saved again: the second time in the same file, which is its own now.
     editor.enter("name", "Två");
     press(editor, "campaignPage.save");
-    assertEquals("Kampanjen är sparad som campaigns/två.json.", editor.status());
+    assertEquals("Kampanjen är sparad som kampanjer/två.json.", editor.status());
     editor.enter("description", "Sparad en gång till.");
-    assertEquals("campaigns/två.json (ändrad)", row(editor, "campaignPage.file").value());
+    assertEquals("kampanjer/två.json (ändrad)", row(editor, "campaignPage.file").value());
     press(editor, "campaignPage.save");
-    assertEquals("Kampanjen är sparad som campaigns/två.json.", editor.status());
-    CampaignDef saved = saved(game, "campaigns/två.json");
+    assertEquals("Kampanjen är sparad som kampanjer/två.json.", editor.status());
+    CampaignDef saved = saved(game, "kampanjer/två.json");
     assertEquals("Sparad en gång till.", saved.description());
     assertEquals(
         List.of(new CampaignDef.Entry(EGEN_A, List.of()), new CampaignDef.Entry(EGEN_B, List.of())),
         saved.missions());
-    assertEquals(List.of("två.json"), game.home.list("campaigns"));
+    assertEquals(List.of("två.json"), game.home.list("kampanjer"));
   }
 
   @Test
@@ -457,7 +490,7 @@ class EditorCampaignTest {
         campaignProblems(editor));
     press(editor, "campaignPage.save");
     assertTrue(editor.status().startsWith("Kampanjen kan inte sparas: "), editor.status());
-    assertTrue(game.home.list("campaigns").isEmpty(), "nothing is written");
+    assertTrue(game.home.list("kampanjer").isEmpty(), "nothing is written");
     // One of the two turned off: the chain can be opened.
     openedBy(editor, 1, "3: Egen A");
     assertEquals(List.of(), campaignProblems(editor));
@@ -482,55 +515,55 @@ class EditorCampaignTest {
   void aCampaignThatNamesAMissionFileThatIsNotThereIsOpenedAndTheCheckListsIt() {
     MemoryHome home = homeWithMissions();
     home.files.put(
-        "campaigns/saknar.json",
+        "kampanjer/saknar.json",
         ("{ \"formatVersion\": 1, \"name\": \"Saknar\", \"description\": \"\", \"missions\": ["
-                + " { \"mission\": \"missions/egen-a.json\", \"after\": [] },"
-                + " { \"mission\": \"missions/borta.json\", \"after\": [\"missions/egen-a.json\"] }"
+                + " { \"mission\": \"uppdrag/egen-a.json\", \"after\": [] },"
+                + " { \"mission\": \"uppdrag/borta.json\", \"after\": [\"uppdrag/egen-a.json\"] }"
                 + " ] }")
             .getBytes(StandardCharsets.UTF_8));
     // A campaign that lists a mission twice is no campaign file: the format refuses it.
     home.files.put(
-        "campaigns/dubbel.json",
+        "kampanjer/dubbel.json",
         ("{ \"formatVersion\": 1, \"name\": \"Dubbel\", \"description\": \"\", \"missions\": ["
-                + " { \"mission\": \"missions/egen-a.json\", \"after\": [] },"
-                + " { \"mission\": \"missions/egen-a.json\", \"after\": [] } ] }")
+                + " { \"mission\": \"uppdrag/egen-a.json\", \"after\": [] },"
+                + " { \"mission\": \"uppdrag/egen-a.json\", \"after\": [] } ] }")
             .getBytes(StandardCharsets.UTF_8));
     GameSessionTest.Game game = inEditor(home);
     EditorSession editor = game.session.editor();
-    editor.open(editor.levels().indexOf("campaigns/saknar.json (egen kampanj)"));
+    editor.open(editor.levels().indexOf("kampanjer/saknar.json (egen kampanj)"));
     assertEquals(
-        List.of("Egen A (" + EGEN_A + ")", "missions/borta.json (filen finns inte)"),
+        List.of("Egen A (" + EGEN_A + ")", "uppdrag/borta.json (filen finns inte)"),
         shownMissions(editor));
     assertEquals(
         List.of(
             "Fel: campaign: missions[1].mission: there is no mission file"
-                + " 'missions/borta.json'"),
+                + " 'uppdrag/borta.json'"),
         campaignProblems(editor));
     // It is saved all the same, and the status says that it has problems.
     editor.enter("description", "Ett uppdrag kommer senare.");
     press(editor, "campaignPage.save");
     assertEquals(
-        "Kampanjen är sparad som campaigns/saknar.json, men har fel; se felen.", editor.status());
-    assertEquals("Ett uppdrag kommer senare.", saved(game, "campaigns/saknar.json").description());
+        "Kampanjen är sparad som kampanjer/saknar.json, men har fel; se felen.", editor.status());
+    assertEquals("Ett uppdrag kommer senare.", saved(game, "kampanjer/saknar.json").description());
     // The file made: the mission is there, and nothing is wrong.
-    home.files.put("missions/borta.json", mission("Borta"));
+    home.files.put("uppdrag/borta.json", mission("Borta"));
     editor.tool(Tool.CAMPAIGN);
     assertEquals(List.of(), campaignProblems(editor));
-    assertEquals("Borta (missions/borta.json)", shownMissions(editor).get(1));
+    assertEquals("Borta (uppdrag/borta.json)", shownMissions(editor).get(1));
 
     // The one the format refuses is named with the reason, and the campaign open stays open.
-    editor.open(editor.levels().indexOf("campaigns/dubbel.json (egen kampanj)"));
+    editor.open(editor.levels().indexOf("kampanjer/dubbel.json (egen kampanj)"));
     assertEquals(
-        "Kampanjen gick inte att öppna: campaigns/dubbel.json: missions[1].mission:"
-            + " 'missions/egen-a.json' is listed more than once",
+        "Kampanjen gick inte att öppna: kampanjer/dubbel.json: missions[1].mission:"
+            + " 'uppdrag/egen-a.json' is listed more than once",
         editor.status());
     assertEquals("Kampanj: Saknar", editor.propertiesTitle());
     // So is one whose reading fails.
-    home.files.put("campaigns/disk.json", new byte[] {'{'});
-    home.unreadable.add("campaigns/disk.json");
-    editor.open(editor.levels().indexOf("campaigns/disk.json (egen kampanj)"));
+    home.files.put("kampanjer/disk.json", new byte[] {'{'});
+    home.unreadable.add("kampanjer/disk.json");
+    editor.open(editor.levels().indexOf("kampanjer/disk.json (egen kampanj)"));
     assertTrue(
-        editor.status().startsWith("Kampanjen gick inte att öppna: campaigns/disk.json: ")
+        editor.status().startsWith("Kampanjen gick inte att öppna: kampanjer/disk.json: ")
             && editor.status().contains("the disk failed"),
         editor.status());
     assertEquals("Kampanj: Saknar", editor.propertiesTitle());
@@ -554,8 +587,8 @@ class EditorCampaignTest {
       // Saved as one's own under a name of its own; the shipped file is not written to.
       editor.enter("name", "Min kampanj");
       press(editor, "campaignPage.save");
-      assertEquals("Kampanjen är sparad som campaigns/min-kampanj.json.", editor.status());
-      CampaignDef own = saved(game, "campaigns/min-kampanj.json");
+      assertEquals("Kampanjen är sparad som kampanjer/min-kampanj.json.", editor.status());
+      CampaignDef own = saved(game, "kampanjer/min-kampanj.json");
       assertEquals(shipped.missions(), own.missions());
       assertEquals(shipped.description(), own.description());
       assertFalse(game.home.files.containsKey(path), "nothing is written over the game's own");
@@ -565,10 +598,10 @@ class EditorCampaignTest {
       add(editor, GameSessionTest.MISSIONS.get(0));
       press(editor, "campaignPage.save");
       assertEquals(
-          "Det finns redan en egen kampanj campaigns/min-kampanj.json. Ge kampanjen ett annat"
+          "Det finns redan en egen kampanj kampanjer/min-kampanj.json. Ge kampanjen ett annat"
               + " namn, eller öppna den i listan.",
           editor.status());
-      assertEquals(own, saved(game, "campaigns/min-kampanj.json"));
+      assertEquals(own, saved(game, "kampanjer/min-kampanj.json"));
       // A name that makes no file name, and a file that cannot be written.
       editor.enter("name", "!?");
       press(editor, "campaignPage.save");
@@ -576,10 +609,10 @@ class EditorCampaignTest {
           "Ge kampanjen ett namn med en bokstav eller siffra; det ger filens namn.",
           editor.status());
       editor.enter("name", "Låst");
-      game.home.refused.add("campaigns/låst.json");
+      game.home.refused.add("kampanjer/låst.json");
       press(editor, "campaignPage.save");
       assertEquals(
-          "Filen campaigns/låst.json gick inte att skriva; kampanjen är inte sparad.",
+          "Filen kampanjer/låst.json gick inte att skriva; kampanjen är inte sparad.",
           editor.status());
       assertEquals("inte sparad (ändrad)", row(editor, "campaignPage.file").value());
     }

@@ -33,9 +33,24 @@ class ProgressTest {
     assertEquals(List.of("a"), progress.stillToWin(CAMPAIGN, "", "c"));
     progress.win("", "a", 0);
     assertEquals(List.of(), progress.stillToWin(CAMPAIGN, "", "c"));
-    // Another player has won nothing; a mission in no campaign is open to all.
+    // Another player has won nothing.
     assertEquals(List.of("a", "b"), progress.stillToWin(CAMPAIGN, "Anna", "c"));
-    assertEquals(List.of(), progress.stillToWin(null, "Anna", "x"));
+  }
+
+  @Test
+  @Krav("FX_R13.09")
+  void theWinsAndStarsCountedAreThoseOfTheMissionsAskedFor() {
+    // A win of a mission the game no longer has is kept, and not counted (docs/adr/0078).
+    Progress progress = new Progress(new MemoryHome(), System.getLogger("test"));
+    progress.win("Anna", "a", 2);
+    progress.win("Anna", "gone", 3);
+    progress.win("", "a", 1);
+    assertEquals(1, progress.wins("Anna", List.of("a", "b")));
+    assertEquals(2, progress.allStars("Anna", List.of("a", "b")));
+    assertEquals(2, progress.wins("anna", List.of("a", "gone")), "by the name, whatever its case");
+    assertEquals(5, progress.allStars("Anna", List.of("a", "gone")));
+    assertEquals(3, progress.stars("Anna", "gone"), "the win is still there");
+    assertEquals(0, progress.wins("Anna", List.of()));
   }
 
   @Test
@@ -54,14 +69,15 @@ class ProgressTest {
         "the better win is in the file before anything else is saved");
     assertEquals(Progress.NOT_WON, progress.stars("", "a"), "the guest has won nothing");
     progress.win("Anna", "b", 1);
-    assertEquals(2, progress.wins("Anna"));
-    assertEquals(4, progress.allStars("Anna"));
+    List<String> missions = List.of("a", "b", "c");
+    assertEquals(2, progress.wins("Anna", missions));
+    assertEquals(4, progress.allStars("Anna", missions));
     progress.rename("Anna", "Bo");
     assertEquals(3, progress.stars("Bo", "a"));
-    assertEquals(0, progress.wins("Anna"));
+    assertEquals(0, progress.wins("Anna", missions));
     // What was saved is read back.
-    assertEquals(4, new Progress(home, System.getLogger("test")).allStars("Bo"));
+    assertEquals(4, new Progress(home, System.getLogger("test")).allStars("Bo", missions));
     progress.forget("Bo");
-    assertEquals(0, new Progress(home, System.getLogger("test")).wins("Bo"));
+    assertEquals(0, new Progress(home, System.getLogger("test")).wins("Bo", missions));
   }
 }

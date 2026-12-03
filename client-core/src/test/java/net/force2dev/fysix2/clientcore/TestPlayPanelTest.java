@@ -134,7 +134,7 @@ class TestPlayPanelTest {
   @Test
   @Krav("FX_R11.21")
   void thePanelShowsTheEventsSetOffInOrderTheCountersAndTheGoalsAndSetsOneOffByHand() {
-    GameSessionTest.Game game = testPlayed("missions/panelen.json", panelMission());
+    GameSessionTest.Game game = testPlayed("uppdrag/panelen.json", panelMission());
     play(game, 2.2);
     List<String> lines = panel(game);
     int goals = lines.indexOf("Mål:");
@@ -183,7 +183,7 @@ class TestPlayPanelTest {
   @Krav("FX_R11.21")
   void thePanelListsTheLatestEightEventsSetOff() {
     // The start and nine seconds counted are ten events: the two first are no longer listed.
-    GameSessionTest.Game game = testPlayed("missions/panelen.json", panelMission());
+    GameSessionTest.Game game = testPlayed("uppdrag/panelen.json", panelMission());
     play(game, 9.2);
     List<String> lines = panel(game);
     int events = lines.indexOf("Utlösta händelser:");
@@ -308,7 +308,7 @@ class TestPlayPanelTest {
   @Test
   @Krav("FX_R11.16")
   void theTestPlayShowsItsTimeFuelTopSpeedAndDamage() {
-    GameSessionTest.Game game = testPlayed("missions/panelen.json", panelMission());
+    GameSessionTest.Game game = testPlayed("uppdrag/panelen.json", panelMission());
     Watched watched = new Watched(game);
     watched.play(0.5);
     // Nothing burnt and whole; the ship has sunk the little way down onto its pad.
@@ -377,7 +377,7 @@ class TestPlayPanelTest {
     // mission's own time, fuel and damage, which its stars judge (docs/adr/0070, 0071).
     // The mission is won at one second; the player goes on burning fuel in the end's two seconds,
     // which the stars do not judge and the panel does not count.
-    GameSessionTest.Game game = testPlayed("missions/sekunden.json", wonAtOneSecond());
+    GameSessionTest.Game game = testPlayed("uppdrag/sekunden.json", wonAtOneSecond());
     game.press("F8");
     game.session.input().keyDown("Up");
     play(game, 1.8);

@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
 import net.force2dev.fysix2.format.api.CampaignDef;
@@ -87,18 +88,15 @@ final class Progress {
 
   /**
    * The missions of a campaign a player has still to win before a mission of it is opened: none for
-   * a mission open to the player (FX_R10.11). A mission in no campaign is always open.
+   * a mission open to the player (FX_R10.11).
    *
-   * @param campaign the mission's campaign, or null
+   * @param campaign the mission's campaign
    * @param player the profile's name, or empty
    * @param mission the mission's file
    * @return the files of the missions still to win, in the campaign's order
    */
   List<String> stillToWin(CampaignDef campaign, String player, String mission) {
     List<String> missing = new ArrayList<>();
-    if (campaign == null) {
-      return missing;
-    }
     for (CampaignDef.Entry entry : campaign.missions()) {
       if (entry.mission().equals(mission)) {
         for (String before : entry.after()) {
@@ -111,22 +109,40 @@ final class Progress {
     return missing;
   }
 
-  /** How many missions a player has won. */
-  int wins(String player) {
+  /**
+   * How many of some missions a player has won. The file may hold wins of missions the game no
+   * longer has; they are kept, for the day the mission is back, and not counted (docs/adr/0078).
+   *
+   * @param player the profile's name, or empty
+   * @param missions the files of the missions to count: those the game has
+   * @return the number of them the player has won
+   */
+  int wins(String player, Collection<String> missions) {
     int n = 0;
     for (ProgressDef.Entry entry : won) {
-      n += entry.player().equalsIgnoreCase(player) ? 1 : 0;
+      n += counted(entry, player, missions) ? 1 : 0;
     }
     return n;
   }
 
-  /** How many stars a player's wins have earned, the best of each mission. */
-  int allStars(String player) {
+  /**
+   * How many stars a player's wins of some missions have earned, the best of each mission.
+   *
+   * @param player the profile's name, or empty
+   * @param missions the files of the missions to count: those the game has
+   * @return the stars
+   */
+  int allStars(String player, Collection<String> missions) {
     int n = 0;
     for (ProgressDef.Entry entry : won) {
-      n += entry.player().equalsIgnoreCase(player) ? entry.stars() : 0;
+      n += counted(entry, player, missions) ? entry.stars() : 0;
     }
     return n;
+  }
+
+  private static boolean counted(
+      ProgressDef.Entry entry, String player, Collection<String> missions) {
+    return entry.player().equalsIgnoreCase(player) && missions.contains(entry.mission());
   }
 
   /** A profile has a new name: its wins go with it (FX_R13.09). */
