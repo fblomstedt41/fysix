@@ -81,7 +81,7 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code game-marks.png}, {@code game-objects.png}: W5's and W6's objects of a level round
  *       two ships, on probe levels of their own
  *   <li>{@code game-enemies.png}: one computer ship of each enemy class beside the two players, in
- *       their class outlines (no reference image yet)
+ *       their class outlines
  *   <li>{@code game-race.png}: a race alone in the canal
  *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
  *       into the first wave (no reference image yet)
@@ -508,7 +508,10 @@ public final class RenderProbe extends ApplicationAdapter {
     throw new IllegalStateException("no row " + label);
   }
 
-  /** The game's screens: the main menu, the duel setup, a split duel, the pause, a shared duel. */
+  /**
+   * The game's screens: the main menu, the duel setup, a split duel, the pause, a shared duel, the
+   * marks and W6's objects and enemies on probe levels, a race, and the mode Waves.
+   */
   private void renderGame() {
     GameSession game = openGame();
     game.frame(1.0 / 60);
@@ -551,7 +554,7 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     renderGameScreen(marks, 1280, 720, "game-marks.png");
 
-    // W6's objects in one picture, without a reference yet: a star, two turrets, two pickups,
+    // W6's objects in one picture: a star, two turrets, two pickups,
     // two containers and an anchored and a free mine round the two ships.
     GameSession objects =
         openGame(
@@ -567,7 +570,7 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     renderGameScreen(objects, 1280, 720, "game-objects.png");
 
-    // W6's enemies in one picture, without a reference yet: a drone, a fighter, a bomber and a
+    // W6's enemies in one picture: a drone, a fighter, a bomber and a
     // minelayer of the computer's, each in its class's outline, beside the two players.
     GameSession enemies =
         openGame(

@@ -123,6 +123,12 @@ class GameRenderTest {
   }
 
   @Test
+  @Krav({"FX_R12.06", "FX_R14.19"})
+  void eachEnemyClassIsDrawnInItsOwnOutlineInTheEmbersColourBesideThePlayers() {
+    RenderChainTest.assertMatchesReference("game-enemies.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
   @Krav("FX_R18.15")
   void theEditorShowsTheLevelItsGravityFieldAndTheChosenMoonsProperties() {
     RenderChainTest.assertMatchesReference("editor.png", MAX_DIFFERING_FRACTION);
