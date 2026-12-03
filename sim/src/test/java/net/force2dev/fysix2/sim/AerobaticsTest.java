@@ -243,6 +243,32 @@ class AerobaticsTest {
     assertEquals(0, count(quiet, SimEvent.Stunt.MOVING_LANDING));
   }
 
+  @Test
+  @Krav("FX_R13.05")
+  void aShipHoppingOnAMovingBodyHasLandedOnItOnceUntilItHasLeftTheBody() {
+    // The same moon and ship as above. Once landed, the pilot gives the engine a step whenever the
+    // ship stands, so that it lifts a hair and lands again, over and over (flyglabb W7, B1).
+    double period = 2 * Math.PI * 1600 / 120;
+    LevelDef moving =
+        TestWorlds.level(12_000, 12_000)
+            .orbiting("moon", 150, 200, 900, 6000, 6000, 1600, period, 0)
+            .spawn(7600 + 156, 6000, 0)
+            .build();
+    Simulation sim = Simulations.create(moving, TestWorlds.tuning(), 1);
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 60; t++) {
+      double out =
+          Math.atan2(
+              sim.view().ship(0).y() - sim.view().body(0).y(),
+              sim.view().ship(0).x() - sim.view().body(0).x());
+      float engine = sim.view().ship(0).landed() ? 1f : 0f;
+      events.addAll(TestWorlds.run(sim, 1, new PlayerInput(0f, engine, 0, (float) out)));
+    }
+    long landings = events.stream().filter(e -> e instanceof SimEvent.Landed).count();
+    assertTrue(landings > 20, "it landed again and again: " + landings);
+    assertEquals(1, count(events, SimEvent.Stunt.MOVING_LANDING), "and that is one landing");
+  }
+
   /** Coasts, the pilot keeping the nose pointing out from the moon, the first body. */
   private static List<SimEvent> noseOut(Simulation sim, int ticks) {
     List<SimEvent> events = new ArrayList<>();

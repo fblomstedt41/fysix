@@ -271,3 +271,12 @@ B6 was first planted here with both branches the same, which Error Prone refuses
 
 - **N2** (FX_R01.09 shown through `GameSession`, not the window), **N4** (three readings that wait for the customer) and **N5** (the part's own review judged FX_R10.07 and FX_R16.08 shown) are as the audit says; nothing is changed for them. **N6** (the editor's form for a star's limits) is the editor's.
 - **Not shown by a test, as before:** how the summary's typing sounds and reads, and how the map looks. The summary's and the map's tests look at what the game session hands the window, not at the window.
+
+## Addendum 2026-12-03: a landing on a moving body is one landing until the ship has left it
+
+The physics review at the W7 gate (`docs/waves/W7/flyglabb.md`, B1) flew Kometen's ship on the comet with a frame of engine whenever it stood: 790 landings and 790 stunts in a minute, 79 000 points against a sling's 100. Every `Landed` on a moving body was told of as the stunt.
+
+- **Decision.** A landing on a moving body is told of once for a ship and a body. It can be told of again when the ship has been out of the body's near zone (the same zone a sling is judged in), or has been destroyed and come back. `Feats` keeps this per ship and body, and it is part of the state sum.
+- **Test.** `AerobaticsTest.aShipHoppingOnAMovingBodyHasLandedOnItOnceUntilItHasLeftTheBody`: a ship that lifts a hair and lands again for a minute lands more than twenty times and earns one stunt; before the change it earned 3 424.
+- **The state sum changed, the physics did not.** With the new state left out of the sum in a copy, the three reference tests passed at their old values. With it in, they are `0xe647ccfbd394ee05` (`DeterminismTest`), `0x9623fde489aaff52` (`MatchDeterminismTest`) and `d1114fd9596a463d` (the version 1 recording sample).
+- **Not decided here:** the review's notes that a sling and a near pass are judged by geometry alone (question 6 above), and that a ship at rest with a moon circling it earns laps.

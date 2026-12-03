@@ -98,7 +98,7 @@ class DeterminismTest {
    * the sum began to cover what each ship does round each body and the way each shot was fired;
    * with those left out of the sum it is the value before, 0x7f32d4426c473cf7 (0070).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x0acdee8adce132c5L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xe647ccfbd394ee05L;
 
   @Test
   @Krav("FX_R04.03")

@@ -236,7 +236,7 @@ public final class World implements Simulation {
     for (CargoDef cargo : level.cargo()) {
       free.addCargo(cargo, tuning);
     }
-    this.resets = new Resets(level, free, ships, tuning);
+    this.resets = new Resets(level, free, ships, bodies, tuning);
     this.tethers = new Tethers(ships, free, tuning, walls, level);
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(ships.count, level.bodies().size(), rules.slingBonus);

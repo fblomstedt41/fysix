@@ -32,7 +32,7 @@ class MatchDeterminismTest {
    * Recorded again in W7's part A, when the tuning values gained when a pass is near and a shot
    * curved and the sum the aerobatics' state; with those left out it is 0x88dd3744ab0d7c36 (0070).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0xb7ca0e6fb7ca6af2L;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x9623fde489aaff52L;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

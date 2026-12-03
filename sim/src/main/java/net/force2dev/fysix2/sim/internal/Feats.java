@@ -9,7 +9,8 @@ import net.force2dev.fysix2.sim.api.SimEvent;
  * to give points for. A sling and a lap are what a mission's goal Aerobatics asks for
  * (FX_R10.02.08): a quarter of a turn round a body within its near zone without touching it, and a
  * whole turn within its range while flying. A near pass, a curved shot and a landing on a moving
- * body have no goal of their own. It reads the world and changes nothing in it.
+ * body have no goal of their own. A landing on a moving body is told of once until the ship has
+ * been out of the body's near zone. It reads the world and changes nothing in it.
  */
 final class Feats {
 
@@ -28,6 +29,10 @@ final class Feats {
   private final double[][] lapSwept;
   private final double[][] lapAngle;
 
+  // Per ship and body: a landing on the body has been told of, and the ship has not been out of
+  // the body's near zone since; a ship that hops where it stands has landed once.
+  private final boolean[][] landedHere;
+
   /** Per ship and body: whether the ship hit the body in this step; not kept from step to step. */
   private final boolean[][] hitNow;
 
@@ -40,6 +45,7 @@ final class Feats {
     lapIn = new boolean[ships][bodies];
     lapSwept = new double[ships][bodies];
     lapAngle = new double[ships][bodies];
+    landedHere = new boolean[ships][bodies];
     hitNow = new boolean[ships][bodies];
   }
 
@@ -49,6 +55,7 @@ final class Feats {
       near[i][b] = false;
       touched[i][b] = false;
       lapIn[i][b] = false;
+      landedHere[i][b] = false;
       swept[i][b] = 0;
       lapSwept[i][b] = 0;
     }
@@ -74,12 +81,14 @@ final class Feats {
           hitNow[hit.moverIndex()][b] = true;
         }
       }
-      if (event instanceof SimEvent.Landed landed
-          && landed.surface() == SimEvent.Surface.BODY
-          && moving(bodies, index(bodies, landed.surfaceId()))) {
-        found.add(
-            new SimEvent.Aerobatics(
-                now, landed.slot(), SimEvent.Stunt.MOVING_LANDING, landed.surfaceId()));
+      if (event instanceof SimEvent.Landed landed && landed.surface() == SimEvent.Surface.BODY) {
+        int b = index(bodies, landed.surfaceId());
+        if (moving(bodies, b) && !landedHere[landed.slot()][b]) {
+          landedHere[landed.slot()][b] = true;
+          found.add(
+              new SimEvent.Aerobatics(
+                  now, landed.slot(), SimEvent.Stunt.MOVING_LANDING, landed.surfaceId()));
+        }
       }
     }
     for (int i = 0; i < ships.count; i++) {
@@ -121,6 +130,9 @@ final class Feats {
       if (gap[i][b] <= tuning.featNearPass * radius) {
         found.add(new SimEvent.Aerobatics(now, i, SimEvent.Stunt.NEAR_PASS, id));
       }
+    }
+    if (!in) {
+      landedHere[i][b] = false;
     }
     near[i][b] = in;
     angle[i][b] = round;
@@ -187,6 +199,7 @@ final class Feats {
         h = StateHash.mix(h, lapIn[i][b] ? 1 : 0);
         h = StateHash.mix(h, Double.doubleToLongBits(lapSwept[i][b]));
         h = StateHash.mix(h, Double.doubleToLongBits(lapAngle[i][b]));
+        h = StateHash.mix(h, landedHere[i][b] ? 1 : 0);
       }
     }
     return h;

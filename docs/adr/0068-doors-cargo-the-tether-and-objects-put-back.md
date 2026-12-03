@@ -177,3 +177,11 @@ The slice the last addendum foresaw is made (`0072`, addendum 2026-12-03). This 
 **The samples.** The version 6 samples are W6's, unchanged. This part's richer samples are version 7's (`format/src/test/resources/levels/v7/`).
 
 **So "a version 6 level file written before this part is refused" no longer holds.** A version 6 file is read, through the migration.
+
+## Addendum 2026-12-03: nothing is put back while a body lies over its place
+
+The physics review at the W7 gate (`docs/waves/W7/flyglabb.md`, B2) found that an object was put back without looking at the bodies: Kometen's probe has its place in the comet's way, and put back while the comet was over the place it lay up to 88.9 e inside the comet, and was thrown out the far side or carried off.
+
+- **Decision.** A place is clear when no ship, no loose object and no body lies over it. For a body both where it is in this step and where it is after it are asked, so the object waits until the body has passed (`Resets.clear`).
+- **Test.** `ResetTest.anObjectIsNotPutBackWhileABodyLiesOverItsPlace`: a stone that resets is lost while a body in orbit has its middle on the stone's place, and comes back when the two no longer touch; before the change it came back 0.4 e from the body's middle.
+- No shipped level's start is changed by this, and no reference sum: the three reference matches have nothing that is put back.

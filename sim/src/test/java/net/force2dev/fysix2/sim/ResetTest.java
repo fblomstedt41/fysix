@@ -246,6 +246,60 @@ class ResetTest {
     assertEquals(0, again.velocityX(), "at rest");
   }
 
+  /** A level whose stone has its place in the way of a body in orbit, and leaves it at a speed. */
+  private static LevelDef inTheWayOfABody(double stoneSpeed) {
+    return TestWorlds.level(4000, 4000)
+        .edge(LevelDef.EDGE_SOFT)
+        .orbiting("klot", 100, 1, 150, 700, 2000, 500, 120, 145)
+        .free(stone("åter", 200, 2000, stoneSpeed, false, true))
+        .spawn(3000, 3000, 0)
+        .build();
+  }
+
+  private static double bodyFromThePlace(Simulation sim) {
+    return Math.hypot(sim.view().body(0).x() - 200, sim.view().body(0).y() - 2000);
+  }
+
+  @Test
+  @Krav({"FX_R07.13", "FX_R07.15"})
+  void anObjectIsNotPutBackWhileABodyLiesOverItsPlace() {
+    // The stone's place lies in the way of a body in orbit, as a mission may have it (flyglabb
+    // W7, B2). When is the body's middle on the place?
+    Simulation probe = lab(inTheWayOfABody(-600));
+    int over = 0;
+    double nearest = Double.MAX_VALUE;
+    for (int t = 1; t <= 120 * 125; t++) {
+      TestWorlds.coast(probe, 1);
+      if (bodyFromThePlace(probe) < nearest) {
+        nearest = bodyFromThePlace(probe);
+        over = t;
+      }
+    }
+    assertTrue(nearest < 5, "the body passes over the place: " + nearest);
+    // The stone drifts off over the soft edge, 200 e away, and is lost just then.
+    Simulation sim = lab(inTheWayOfABody(-200 / (over / 120.0)));
+    int lostAt = -1;
+    int backAt = -1;
+    for (int t = 1; t <= over + 120 * 30 && backAt < 0; t++) {
+      List<SimEvent> events = TestWorlds.coast(sim, 1);
+      if (lostAt < 0 && find(sim.view(), "åter") == null) {
+        lostAt = t;
+        assertTrue(bodyFromThePlace(sim) < 100, "lost with the body over its place");
+      }
+      if (!reset(events).isEmpty()) {
+        backAt = t;
+      }
+    }
+    assertTrue(lostAt > 0, "the stone was lost");
+    assertTrue(backAt > lostAt, "and put back");
+    // The body's radius is 100 and the stone's 10: they do not touch.
+    assertTrue(
+        bodyFromThePlace(sim) >= 100 + 10,
+        "when the body had left its place: " + bodyFromThePlace(sim) + " e at step " + backAt);
+    FreeBodyState again = find(sim.view(), "åter");
+    assertEquals(200, again.x(), 1e-9, "back where it started");
+  }
+
   @Test
   @Krav({"FX_R10.04.37", "FX_R07.13"})
   void anObjectPutBackCanBeLostAgainAndTheMissionSeesItEachTime() {

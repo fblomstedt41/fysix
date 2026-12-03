@@ -41,6 +41,7 @@ final class Resets {
   private final LevelDef level;
   private final FreeBodies free;
   private final Ships ships;
+  private final Bodies bodies;
   private final Tuning tuning;
   private final boolean soft;
 
@@ -57,10 +58,11 @@ final class Resets {
    *
    * @param free the loose objects, with the level's already in the world
    */
-  Resets(LevelDef level, FreeBodies free, Ships ships, Tuning tuning) {
+  Resets(LevelDef level, FreeBodies free, Ships ships, Bodies bodies, Tuning tuning) {
     this.level = level;
     this.free = free;
     this.ships = ships;
+    this.bodies = bodies;
     this.tuning = tuning;
     this.soft = LevelDef.EDGE_SOFT.equals(level.edge());
     for (FreeBodyDef def : level.freeBodies()) {
@@ -130,8 +132,19 @@ final class Resets {
     return free.crushed[f] || outside;
   }
 
-  /** Tells whether no ship and no loose object lies where a home's object would come back. */
+  /**
+   * Tells whether no ship, no loose object and no body lies where a home's object would come back.
+   * A body in orbit may pass over the place: the object waits until it has passed, where it is now
+   * and where it is after this step.
+   */
   private boolean clear(Home home) {
+    for (int b = 0; b < bodies.count; b++) {
+      double reach = bodies.defs[b].radius() + home.radius();
+      if (near(bodies.x[b], bodies.y[b], home, reach)
+          || near(bodies.nextX[b], bodies.nextY[b], home, reach)) {
+        return false;
+      }
+    }
     for (int i = 0; i < ships.count; i++) {
       double reach = ships.radius(i, tuning) + home.radius();
       if (!ships.destroyed[i] && near(ships.x[i], ships.y[i], home, reach)) {
