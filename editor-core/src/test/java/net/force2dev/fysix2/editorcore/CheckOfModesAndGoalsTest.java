@@ -1,0 +1,178 @@
+package net.force2dev.fysix2.editorcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import java.util.List;
+import net.force2dev.fysix2.editorcore.api.Edit;
+import net.force2dev.fysix2.editorcore.api.EditorDefaults;
+import net.force2dev.fysix2.editorcore.api.LevelCheck;
+import net.force2dev.fysix2.editorcore.api.LevelDocument;
+import net.force2dev.fysix2.editorcore.api.LevelObject;
+import net.force2dev.fysix2.editorcore.api.ObjectId;
+import net.force2dev.fysix2.editorcore.api.ObjectKind;
+import net.force2dev.fysix2.editorcore.api.PlayData;
+import net.force2dev.fysix2.editorcore.api.Problem;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.WaveDef;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The two parts of the editor's check (FX_R11.12) that came with W6 and W7: a mode without what it
+ * needs, for every mode the level format has, and a goal that names an object or a zone the level
+ * lacks.
+ */
+class CheckOfModesAndGoalsTest {
+
+  private static final EditorDefaults DEFAULTS = Shipped.defaults();
+  private static final PlayData PLAY = Shipped.play();
+
+  private static List<String> errors(LevelDocument document) {
+    return LevelCheck.check(document.level(), document.mission(), PLAY).stream()
+        .filter(problem -> problem.severity() == Problem.Severity.ERROR)
+        .map(Problem::message)
+        .toList();
+  }
+
+  private static ObjectId place(LevelDocument document, ObjectKind kind, double x, double y) {
+    document.apply(new Edit.Place(kind, x, y));
+    List<LevelObject> objects = document.objects();
+    for (int i = objects.size() - 1; ; i--) {
+      if (objects.get(i).kind() == kind) {
+        return objects.get(i).id();
+      }
+    }
+  }
+
+  /** A new level made for one mode only, with what a new level has: its start points. */
+  private static LevelDocument levelFor(String mode) {
+    LevelDocument document = LevelDocument.create(DEFAULTS);
+    document.apply(new Edit.SetLevelField("modes", List.of(mode)));
+    return document;
+  }
+
+  @Test
+  @Krav("FX_R11.12")
+  void everyModeOfTheLevelFormatIsAnErrorWithoutWhatItNeeds() {
+    for (String mode : LevelDef.MODES) {
+      LevelDocument document = levelFor(mode);
+      switch (mode) {
+        case "duel" -> {
+          assertEquals(List.of(), errors(document), "a new level has what a duel needs");
+          // A start point for each player the game seats.
+          document.apply(new Edit.Delete(List.of(document.idOf(ObjectKind.SPAWN, 3))));
+          assertEquals(
+              List.of("the level has 3 start points but 4 are needed"), errors(document), mode);
+        }
+        case "race" -> {
+          // A gate to fly through, and start points as a duel.
+          assertEquals(
+              List.of("gates: a level for races needs at least one"), errors(document), mode);
+          place(document, ObjectKind.GATE, 3000, 3000);
+          assertEquals(List.of(), errors(document), mode);
+          document.apply(new Edit.Delete(List.of(document.idOf(ObjectKind.SPAWN, 3))));
+          assertEquals(
+              List.of("the level has 3 start points but 4 are needed"), errors(document), mode);
+        }
+        case LevelDef.MODE_WAVES -> {
+          // A wave to send, a group for it, and a computer ship in the group.
+          assertEquals(
+              List.of("waves: a level for the mode waves needs at least one"),
+              errors(document),
+              mode);
+          document.apply(
+              new Edit.SetLevelField("waves", List.of(new WaveDef(List.of("anfall"), 0))));
+          List<String> withoutShips = errors(document);
+          assertEquals(1, withoutShips.size(), withoutShips.toString());
+          assertTrue(
+              withoutShips.get(0).startsWith("waves[0].groups: ")
+                  && withoutShips.get(0).contains("'anfall'"),
+              withoutShips.toString());
+          ObjectId ship = place(document, ObjectKind.ENEMY, 3000, 3000);
+          document.apply(new Edit.SetField(ship, "group", "anfall"));
+          assertEquals(List.of(), errors(document), mode);
+          document.apply(new Edit.Delete(List.of(document.idOf(ObjectKind.SPAWN, 3))));
+          assertEquals(
+              List.of("the level has 3 start points but 4 are needed"), errors(document), mode);
+        }
+        case LevelDef.MODE_MISSION -> {
+          // A start point for the one who flies it, and its mission's level must be for missions.
+          assertEquals(List.of(), errors(document), mode);
+          for (int spawn = 3; spawn >= 0; spawn--) {
+            document.apply(new Edit.Delete(List.of(document.idOf(ObjectKind.SPAWN, spawn))));
+          }
+          assertEquals(
+              List.of("spawns: a level needs at least one start point"), errors(document), mode);
+          document.undo();
+          assertEquals(List.of(), errors(document), "one start point is enough for a mission");
+          mission(document);
+          assertEquals(List.of(), errors(document), "with a mission that can be won");
+          document.apply(new Edit.SetLevelField("modes", List.of("duel")));
+          List<String> notForMissions = errors(document);
+          assertTrue(
+              notForMissions.contains("the level is not for the mode 'mission' (FX_R09.02)"),
+              notForMissions.toString());
+        }
+        default -> fail("the mode '" + mode + "' has no case here: say what it needs");
+      }
+    }
+  }
+
+  /** Gives the level a mission with one goal, to survive, which names nothing in the level. */
+  private static void mission(LevelDocument document) {
+    document.apply(new Edit.SetMission(DEFAULTS.newMission("banor/ny.json")));
+    document.apply(new Edit.AddMissionEntry("goals"));
+    document.apply(new Edit.SetMissionField("goals.0.type", MissionDef.Goal.SURVIVE));
+  }
+
+  @Test
+  @Krav("FX_R11.12")
+  void aGoalThatNamesAnObjectOrAZoneTheLevelLacksIsAnError() {
+    LevelDocument document = levelFor(LevelDef.MODE_MISSION);
+    document.apply(
+        new Edit.AddPolygon(
+            ObjectKind.ZONE,
+            List.of(
+                new net.force2dev.fysix2.format.api.Point(4000, 1000),
+                new net.force2dev.fysix2.format.api.Point(4400, 1000),
+                new net.force2dev.fysix2.format.api.Point(4400, 1400),
+                new net.force2dev.fysix2.format.api.Point(4000, 1400))));
+    ObjectId zone = document.idOf(ObjectKind.ZONE, 0);
+    ObjectId container = place(document, ObjectKind.CONTAINER, 3000, 3000);
+    String zoneName = document.level().zones().get(0).id();
+    String containerName = document.level().containers().get(0).id();
+    document.apply(new Edit.SetMission(DEFAULTS.newMission("banor/ny.json")));
+    // A goal to hold the zone, and a goal to destroy the container.
+    document.apply(new Edit.AddMissionEntry("goals"));
+    document.apply(new Edit.SetMissionField("goals.0.type", MissionDef.Goal.HOLD));
+    document.apply(new Edit.SetMissionField("goals.0.place", zoneName));
+    document.apply(new Edit.AddMissionEntry("goals"));
+    document.apply(new Edit.SetMissionField("goals.1.type", MissionDef.Goal.DESTROY));
+    document.apply(new Edit.SetMissionField("goals.1.objects", List.of(containerName)));
+    assertEquals(List.of(), errors(document), "both are there");
+    String hold = document.mission().goals().get(0).id();
+    String destroy = document.mission().goals().get(1).id();
+    // The zone removed: the goal that names it is listed.
+    document.apply(new Edit.Delete(List.of(zone)));
+    assertEquals(
+        List.of(
+            "mission: goals[" + hold + "].place: the level has no zone named '" + zoneName + "'"),
+        errors(document));
+    // The object removed too: each goal is listed, by its name.
+    document.apply(new Edit.Delete(List.of(container)));
+    List<String> both = errors(document);
+    assertEquals(2, both.size(), both.toString());
+    assertTrue(both.get(0).startsWith("mission: goals[" + hold + "].place: "), both.toString());
+    assertTrue(
+        both.get(1).startsWith("mission: goals[" + destroy + "].objects")
+            && both.get(1).contains("'" + containerName + "'"),
+        both.toString());
+    // Put back, nothing is wrong.
+    document.undo();
+    document.undo();
+    assertEquals(List.of(), errors(document));
+  }
+}

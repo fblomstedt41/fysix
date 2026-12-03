@@ -84,6 +84,14 @@ class CampaignCheckTest {
     assertEquals(
         List.of("campaign: missions[2].mission: 'missions/a.json' is listed more than once"),
         messages(campaign(entry(A), entry(B, A), entry(A))));
+    // It is listed also when the format stops at something before it: here the first mission's
+    // lock, which is all the format's own check says of this campaign.
+    assertEquals(
+        List.of(
+            "campaign: missions[0].after: the campaign's first mission is locked: it waits for"
+                + " 'missions/b.json', and the first must be open from the start",
+            "campaign: missions[2].mission: 'missions/a.json' is listed more than once"),
+        messages(campaign(entry(A, B), entry(B), entry(A))));
   }
 
   @Test

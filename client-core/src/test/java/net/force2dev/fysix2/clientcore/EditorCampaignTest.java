@@ -329,6 +329,34 @@ class EditorCampaignTest {
 
   @Test
   @Krav("FX_R11.19")
+  void theMissionWhoseButtonIsPressedIsTheOneRemovedAndACampaignSavedIsSavedAgainInItsFile() {
+    GameSessionTest.Game game = inEditor(homeWithMissions());
+    EditorSession editor = threeMissions(game);
+    // The one in the middle removed: the ones round it stay, in their order.
+    press(editor, "missions.1.remove");
+    assertEquals(
+        List.of("Egen B (" + EGEN_B + ")", "Egen A (" + EGEN_A + ")"), shownMissions(editor));
+    press(editor, "missions.0.down");
+    assertEquals(
+        List.of("Egen A (" + EGEN_A + ")", "Egen B (" + EGEN_B + ")"), shownMissions(editor));
+    // Saved, changed and saved again: the second time in the same file, which is its own now.
+    editor.enter("name", "Två");
+    press(editor, "campaignPage.save");
+    assertEquals("Kampanjen är sparad som campaigns/två.json.", editor.status());
+    editor.enter("description", "Sparad en gång till.");
+    assertEquals("campaigns/två.json (ändrad)", row(editor, "campaignPage.file").value());
+    press(editor, "campaignPage.save");
+    assertEquals("Kampanjen är sparad som campaigns/två.json.", editor.status());
+    CampaignDef saved = saved(game, "campaigns/två.json");
+    assertEquals("Sparad en gång till.", saved.description());
+    assertEquals(
+        List.of(new CampaignDef.Entry(EGEN_A, List.of()), new CampaignDef.Entry(EGEN_B, List.of())),
+        saved.missions());
+    assertEquals(List.of("två.json"), game.home.list("campaigns"));
+  }
+
+  @Test
+  @Krav("FX_R11.19")
   void undoWithTheCampaignToolInHandLeavesTheLevelAsItIsAndTheOtherWayRound() {
     GameSessionTest.Game game = inEditor(homeWithMissions());
     EditorSession editor = game.session.editor();

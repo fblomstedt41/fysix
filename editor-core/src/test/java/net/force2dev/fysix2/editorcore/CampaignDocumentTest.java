@@ -141,6 +141,10 @@ class CampaignDocumentTest {
     document.setOpenedBy(0, A, false);
     document.setOpenedBy(1, A, false);
     assertEquals(List.of(), CampaignCheck.check(document.campaign(), List.of(A, B, C)));
+    // One in the middle removed: the ones round it stay, in their order.
+    CampaignDocument middle = three();
+    middle.remove(1);
+    assertEquals(List.of(A, C), order(middle));
   }
 
   @Test
