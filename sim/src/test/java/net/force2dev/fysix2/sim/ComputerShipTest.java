@@ -12,6 +12,7 @@ import java.util.Map;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -567,6 +568,51 @@ class ComputerShipTest {
         List.of("enemies[e] (room for a ship pushed aside): inside or touching a wall"),
         problems.apply(983.0, big));
     assertEquals(List.of(), problems.apply(975.0, big));
+  }
+
+  @Test
+  @Krav("FX_R04.19")
+  void aComputerShipsPlaceInTheWallRoundTheFieldOrInAPadIsAProblem() {
+    // The game puts a wall round a field whose edge is a wall, and a slab 20 e deep under each pad;
+    // a bomber placed in either started inside a wall, and the check did not see them (flight lab
+    // W6, round 2, B4).
+    ShipDef bomber = TestWorlds.shipClass("enemy-bomber", 9, 10, 2200, 300);
+    java.util.function.BiFunction<Double, Double, List<String>> problems =
+        (x, y) -> {
+          LevelDef level =
+              TestWorlds.level(4000, 4000)
+                  .pad("plattan", 2000, 1000, 200, -1, PadDef.FUEL)
+                  .spawn(3000, 3000, 90)
+                  .modes("waves")
+                  .enemy(
+                      new EnemyDef(
+                          "b", "enemy-bomber", x, y, 90, 1, EnemyDef.HUNT, "", "", "", "g"))
+                  .wave(1.0, "g")
+                  .build();
+          MatchSetup setup = match(level, TestWorlds.modern(), MatchSetup.WAVES, 1);
+          return Simulations.check(
+              new MatchSetup(
+                  level,
+                  setup.tuning(),
+                  setup.rules(),
+                  setup.weapons(),
+                  setup.pilots(),
+                  0L,
+                  MatchSetup.WAVES,
+                  List.of(bomber)));
+        };
+    String inside = "enemies[b]: inside or touching a wall";
+    String room = "enemies[b] (room for a ship pushed aside): inside or touching a wall";
+    // 4 e into the wall round the field, and clear of it but without room for a ship pushed aside:
+    // 9 + 2 × 9 + 1 e.
+    assertEquals(List.of(inside), problems.apply(5.0, 2000.0));
+    assertEquals(List.of(room), problems.apply(20.0, 2000.0));
+    assertEquals(List.of(), problems.apply(28.0, 2000.0));
+    // 4 e into the pad, with its middle 10 e down in the slab, and above it without room.
+    assertEquals(List.of(inside), problems.apply(2000.0, 1005.0));
+    assertEquals(List.of(inside), problems.apply(2000.0, 990.0));
+    assertEquals(List.of(room), problems.apply(2000.0, 1020.0));
+    assertEquals(List.of(), problems.apply(2000.0, 1028.0));
   }
 
   @Test

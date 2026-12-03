@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
@@ -51,6 +52,43 @@ class LevelRulesTest {
     assertOneProblem(base().spawn(1200, 1200, 0).build(), "spawns[0]: inside or touching a wall");
     // The ship's radius is 6: 3 e outside the block's edge is still touching.
     assertOneProblem(base().spawn(997, 1200, 0).build(), "spawns[0]: inside or touching a wall");
+  }
+
+  @Test
+  @Krav({"FX_R07.09", "FX_R04.19"})
+  void aStartPointInTheWallRoundTheFieldOrInAPadIsAnError() {
+    // The game puts a wall round a field whose edge is a wall, and a slab under each pad; the check
+    // did not see them (flight lab W6, round 2, B4).
+    assertOneProblem(
+        TestWorlds.level(4000, 4000).spawn(3, 2000, 0).build(),
+        "spawns[0]: inside or touching a wall");
+    TestWorlds.Builder padded =
+        TestWorlds.level(4000, 4000).pad("plattan", 2000, 1000, 200, -1, PadDef.FUEL);
+    assertOneProblem(padded.spawn(2000, 1003, 90).build(), "spawns[0]: inside or touching a wall");
+    // A radius from the frame, and standing on the pad, are no problem.
+    assertEquals(
+        List.of(),
+        Simulations.check(
+            TestWorlds.level(4000, 4000).spawn(6, 2000, 0).build(), TestWorlds.tuning(), 1));
+    assertEquals(
+        List.of(),
+        Simulations.check(
+            TestWorlds.level(4000, 4000)
+                .pad("plattan", 2000, 1000, 200, -1, PadDef.FUEL)
+                .spawn(2000, 1006, 90)
+                .build(),
+            TestWorlds.tuning(),
+            1));
+    // Where the edge wraps or is soft, there is no wall round the field.
+    for (String edge : List.of(LevelDef.EDGE_WRAP, LevelDef.EDGE_SOFT)) {
+      assertEquals(
+          List.of(),
+          Simulations.check(
+              TestWorlds.level(4000, 4000).edge(edge).spawn(3, 2000, 0).build(),
+              TestWorlds.tuning(),
+              1),
+          edge);
+    }
   }
 
   @Test

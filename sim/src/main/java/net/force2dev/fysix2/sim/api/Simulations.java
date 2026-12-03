@@ -36,6 +36,9 @@ public final class Simulations {
    *   <li>a point of a path that lies outside the field.
    * </ul>
    *
+   * <p>A wall here is every wall a ship meets in play: the level's own, the slab under each pad,
+   * and the wall round a field whose edge is a wall (FX_R07.05, FX_R07.03.08).
+   *
    * @param level the level
    * @param tuning the tuning values the level is to be played with
    * @param players the number of player slots wanted
@@ -57,13 +60,14 @@ public final class Simulations {
    * has, and its place must fit it and let its engine lift off, as a start point's (FX_R12.06). Its
    * place must also leave room, clear of walls and bodies, for a ship it pushes aside when it comes
    * in: its own radius and twice the largest ship's, a player's or the computer's, as a race's gate
-   * does. The level's loose objects, containers, mines and turrets, the players' ships and the
-   * computer's slots must together fit level A (FX_R05.01.01): one slot for each computer ship in
-   * play from the start and, in the mode Waves, as many as the largest wave sends in. A weapon of
-   * the match, or a ship class of {@link MatchSetup#ships()}, without a name is reported alone,
-   * since ships and turrets name their weapons and computer ships their classes, and nothing else
-   * can be judged without it. Like the other check it never throws, whatever a level or a class
-   * made in memory holds.
+   * does. The walls are those of play, the pads' slabs and the wall round the field among them, as
+   * for the other check. The level's loose objects, containers, mines and turrets, the players'
+   * ships and the computer's slots must together fit level A (FX_R05.01.01): one slot for each
+   * computer ship in play from the start and, in the mode Waves, as many as the largest wave sends
+   * in. A weapon of the match, or a ship class of {@link MatchSetup#ships()}, without a name is
+   * reported alone, since ships and turrets name their weapons and computer ships their classes,
+   * and nothing else can be judged without it. Like the other check it never throws, whatever a
+   * level or a class made in memory holds.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played
