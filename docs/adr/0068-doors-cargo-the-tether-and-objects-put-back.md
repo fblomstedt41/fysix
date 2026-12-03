@@ -1,6 +1,6 @@
 # 0068 Doors, cargo, the tether and objects put back
 
-**Status:** in force. 2026-12-02. Wave W7, second part: the physical objects missions need. Written in English at the customer's request. This note decides the doors; the rest of the part comes in its addenda, as it is built.
+**Status:** in force. 2026-12-02. Wave W7, second part: the physical objects missions need. Written in English at the customer's request. This note decides the doors; the rest of the part comes in its addenda, as it is built. Its fields of the level format move to level format 7 in a later slice (ADR 0069; see the last addendum).
 
 ## Context
 
@@ -93,3 +93,73 @@ Changes: the mission format 1, new in this wave and not frozen, gets the goal ty
 - **The flight lab** hooks the hanging and swinging cargo through a gap between two beams, since the tether no longer hooks through the beam under the ship; the swing's period still matches a pendulum's (6.92 s against 7.01 s at 75°). It now also measures the slack the afterburner takes up without breaking the tether: 40 e for a cargo of 5, 20 e for a cargo of 20; the cargo lies behind the ship there, so the jet pushes it too.
 
 **Left, as notes:** the rope goes through walls once hooked, and a landed ship holds its cargo whatever it weighs; the damping's pull is not counted towards the break, so a step can pull more than the limit while the shown tension reads less; a cargo larger than 14 e in radius hangs in the fighter's jet; a towed ship can break free only by a dash; the swing dies down slowly (60° to 51° in ten minutes); `Mission.damage` uses the tuning's cargo hull as it is now, so a change of it during a match changes what a Deliver goal counts; a gamepad has no button for the tether (FX_R02.05, FX_R02.06); a closing door holding for a ship, rather than a stone, is not tested; the W6 constructor of `LevelDef` is used only by tests.
+
+## Addendum, 2026-12-03: the level format, and the planted faults counted
+
+**The level format.** Where this note says that level format 6 "is not frozen yet" (Context) and that its fields are added to version 6, that no longer holds: the W6 gate's freeze (ADR 0069) freezes level format 6 as it stands on branch `w6`. The level fields of this part, `doors` (`DoorDef`), `cargo` (`CargoDef`), and `anchored` and `resets` on `FreeBodyDef` and `ContainerDef`, together with ADR 0067's mode `mission` and this part's change to `LevelV5ToV6`, join **level format 7** in a later slice, with a migration `LevelV6ToV7` and a sample in version 6, per ADR 0069. That slice is not part of this one; until it is made, the files of this branch carry the fields under version 6. The mission format 1 and the tuning format 7 are not affected.
+
+**Planted faults.** Each fault below was planted alone in a copy of the tree (`git archive`), the named tests run with their results cleared, and the copy put back. A fault that did not compile (an unused variable or a constant condition is an error here) was planted again in a form that compiles; only those are counted. 61 faults; 59 caught, 2 not. Several were caught only after the tests were made stronger, as the reviews asked: D9, D13–D16, T4, T11, T12, C5, M6, M7 and M9–M12.
+
+| Fault planted | Caught by |
+|---|---|
+| D1 an open door still blocks | `DoorTest.aClosedDoorIsAWallAndAnOpenOneLetsAShipThrough` |
+| D2 a closing door ignores what is in its way | `DoorTest.aClosingDoorWaitsForWhatIsInItsWayAndNeverClosesOnIt` (the chaos run alone does not catch it: the step pushes what a door closes on out of it) |
+| D3 a door moves at twice its speed | `DoorTest.anEventOpensAndClosesADoorAtItsSpeed` |
+| D4 a landed ship does not let go of an opening door | `DoorTest.aShipLandedOnADoorThatOpensFalls` |
+| D5 the action always opens | `DoorTest.anEventOpensAndClosesADoorAtItsSpeed`, `DoorTest.aClosingDoorWaitsForWhatIsInItsWayAndNeverClosesOnIt` |
+| D6 doors not in the state sum | `DoorTest.aDoorsStateIsPartOfTheStateSum` |
+| D7 placement ignores doors | `DoorTest.nothingMayStartWhereADoorCanComeAndADoorLiesInTheField` |
+| D8 a door whose far end is outside the field passes | `DoorTest.nothingMayStartWhereADoorCanComeAndADoorLiesInTheField` |
+| D9 inside a door is not inside a wall | `DoorTest.nothingIsMovedIntoAClosedDoorButItsPlaceOpenIsFree` |
+| D10 no stripes | `DoorDrawingTest.aDoorIsDrawnClosedOpenAndMovingSoThatItsStateCanBeRead` |
+| D11 no chevron | `DoorDrawingTest.aDoorIsDrawnClosedOpenAndMovingSoThatItsStateCanBeRead` |
+| D12 the action's door is not looked up | `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind` |
+| D13 a door moves at a fixed speed | `DoorTest.anEventOpensAndClosesADoorAtItsSpeed` |
+| D14 every landed ship near an opening door lets go | `DoorTest.aShipLandedBesideADoorThatOpensStaysLanded` |
+| D15 a door is listed in every cell of its box | `WallsTest.aSlantingDoorIsListedOnlyInTheCellsItCovers` |
+| D16 a door may be any thickness | `DoorTest.nothingMayStartWhereADoorCanComeAndADoorLiesInTheField` |
+| R1 a loose object is never anchored | `ResetTest.anAnchoredObjectIsNotPushedNorPulledAndOneNotAnchoredIs` |
+| R2 a container is never anchored | `ResetTest.anAnchoredObjectIsNotPushedNorPulledAndOneNotAnchoredIs` |
+| R3 an anchored object may start moving | `ResetTest.anAnchoredObjectStartsAtRestAndOutOfAMovingBodysPath` |
+| R4 an anchored object may lie in a body's path | `ResetTest.anAnchoredObjectStartsAtRestAndOutOfAMovingBodysPath` |
+| R5 nothing is put back | `ResetTest.aContainerThatResetsIsBackAfterItBlowsUp` and three more of `ResetTest` |
+| R6 put back in the step it was lost | `ResetTest.anObjectThatResetsIsPutBackWhereItStartedWhenItIsDestroyed`, `ResetTest.anObjectPutBackCanBeLostAgainAndTheMissionSeesItEachTime` |
+| R7 put back where its place is taken | `ResetTest.anObjectGoneBeyondASoftEdgeIsPutBackWhenItsPlaceIsClear` |
+| R8 put back with its velocity | `ResetTest.anObjectGoneBeyondASoftEdgeIsPutBackWhenItsPlaceIsClear` |
+| R9 beyond a soft edge is not lost | `ResetTest.anObjectGoneBeyondASoftEdgeIsPutBackWhenItsPlaceIsClear`, `ResetTest.anObjectPutBackCanBeLostAgainAndTheMissionSeesItEachTime` |
+| R10 the mission keeps a returned object lost | `ResetTest.anObjectPutBackCanBeLostAgainAndTheMissionSeesItEachTime` |
+| R11 what waits to be put back is not in the state sum | **not caught**: it changes nothing, since what waits is which object is missing from the world, and the sum takes each object's home |
+| T1 hooks beyond the length | `TetherTest.nothingBeyondTheTethersLengthIsHooked` |
+| T2 a press while holding does not let go | `TetherTest.thePlayerHooksTheNearestCargoWithinReachWithTheButtonAndLetsGoWithTheNextPress` |
+| T3 holding the key presses again each step | `TetherTest.thePlayerHooksTheNearestCargoWithinReachWithTheButtonAndLetsGoWithTheNextPress` |
+| T4 a slack rope pulls when its ends part | `TetherTest.aSlackTetherNeitherPullsNorPushes` |
+| T5 twice the stiffness | `TetherTest.aCargoHangsStillAtTheTethersLengthStretchedByItsWeightOverTheStiffness` |
+| T6 never breaks | `TetherTest.aYankBreaksTheTetherAndAGentlePullDoesNot` |
+| T7 the ship is not pulled | `TetherTest.aCargoDragsTheShipAsTheirMassesTogether`, `TetherTest.thePlayerHooksTheNearestCargoWithinReachWithTheButtonAndLetsGoWithTheNextPress` |
+| T8 a landed ship is pulled | **not caught**: a landed ship's velocity is set to its surface's each step, so the pull moves nothing; it changes only the damping's reduced mass, how soon a bounce dies |
+| T9 ships are never towed | `TetherTest.aShipTowsAnotherShip` |
+| T10 tethers not in the state sum | `TetherTest.aTethersStateIsPartOfTheStateSum` |
+| T11 the first cargo in reach, not the nearest | `TetherTest.ofTwoCargoWithinReachTheNearestIsHookedAndNoneBehindAWall` |
+| T12 hooks through walls | `TetherTest.ofTwoCargoWithinReachTheNearestIsHookedAndNoneBehindAWall` |
+| C1 fragility ignored | `CargoTest.aCargoIsHurtByItsKnocksTimesItsFragilityAndPutBackWhenItBreaks` |
+| C2 a cargo explodes when it breaks | `CargoTest.aCargoIsHurtByItsKnocksTimesItsFragilityAndPutBackWhenItBreaks` |
+| C3 a cargo is not knocked by walls | `CargoTest.aCargoIsHurtByItsKnocksTimesItsFragilityAndPutBackWhenItBreaks` |
+| C4 a cargo is not put back | `CargoTest.aCargoIsHurtByItsKnocksTimesItsFragilityAndPutBackWhenItBreaks` |
+| C5 a knock given to another index | `CargoTest.aCargoIsHurtByItsKnocksTimesItsFragilityAndPutBackWhenItBreaks` |
+| K1 no key for the tether | `InputMapperTest.theTetherHasAKeyOfItsOwnForEachPlayer` |
+| K2 a slack tether drawn straight | `CargoDrawingTest.aCargoIsACrateAndTheTetherSagsSlackAndIsStraightOnceItPulls` |
+| M1 delivered anywhere | `MissionCargoTest.deliverIsReachedWhenTheCargoIsLeftInItsZone` |
+| M2 damage never fails a delivery | `MissionCargoTest.deliverFailsWhenTheCargoHasTakenMoreDamageThanItAllows` |
+| M3 a broken tether delivers | `MissionCargoTest.aCargoLeftSetsAnEventOffWhereTheEventAsksAndNotWhenItBreaks` |
+| M4 carried through counts as delivered | `MissionCargoTest.deliverIsReachedWhenTheCargoIsLeftInItsZone` |
+| M5 the trigger ignores its zone | `MissionCargoTest.aCargoLeftSetsAnEventOffWhereTheEventAsksAndNotWhenItBreaks` |
+| M6 the trigger ignores its cargo | `MissionCargoTest.aCargoLeftSetsAnEventOffWhereTheEventAsksAndNotWhenItBreaks` |
+| M7 "has" holds for any cargo held | `MissionCargoTest.thePlayerHasOnlyTheCargoAndThePickupNamed` |
+| M8 a cargo to deliver is not needed | `MissionCargoTest.aCargoTheMissionNeedsLostSetsTheTriggerOffAndComesBack` |
+| M9 "has" holds for any pickup held | `MissionCargoTest.thePlayerHasOnlyTheCargoAndThePickupNamed` |
+| M10 Deliver takes any cargo left | `MissionCargoTest.deliverAsksForTheCargoItNamesAndEachOfThem` |
+| M11 Deliver is reached by one of its cargo | `MissionCargoTest.deliverAsksForTheCargoItNamesAndEachOfThem` |
+| M12 a limit of 0 allows no damage | `MissionCargoTest.deliverFailsWhenTheCargoHasTakenMoreDamageThanItAllows` |
+| F1 a Deliver goal names any loose object | `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind` |
+| F2 the trigger's cargo is not looked up | `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind` |
+| F3 a Deliver goal without a zone passes | `MissionFormatTest.aValueWithNoMeaningIsNamedWithTheFileAndTheField` |
