@@ -1185,6 +1185,66 @@ class GameSessionTest {
 
   @Test
   @Krav("FX_R19.10")
+  void aPlayersFileWithANullWhereItsFormatTakesNoneIsSetAsideAndTheGameStarts() throws IOException {
+    // A settings file with "language": null stopped the game from starting (architecture review
+    // W6, round 2, D3).
+    MemoryHome home = new MemoryHome();
+    String settings =
+        Files.readString(Path.of(System.getProperty("fysix.assets"), "data", "settings.json"));
+    home.files.put(
+        "settings.json",
+        settings
+            .replace("\"language\" : \"sv\"", "\"language\" : null")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    home.files.put(
+        "profiler.json",
+        ("{ \"formatVersion\" : 1, \"profiles\" : [ { \"name\" : \"Ada\", \"colour\" : null,"
+                + " \"controls\" : { \"device\" : \"keyboard\", \"steering\" : \"turn\","
+                + " \"keys\" : { } }, \"stats\" : { \"matches\" : 0, \"wins\" : 0,"
+                + " \"shotsFired\" : 0, \"hits\" : 0, \"kills\" : 0, \"losses\" : 0,"
+                + " \"ownCrashes\" : 0, \"flightSeconds\" : 0 } } ] }")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    Game game = new Game(java.util.Map.of(), null, log, home);
+    assertEquals("Fysix 2", game.menu().title(), "the game starts");
+    assertEquals(
+        List.of(
+            "Inställningarna gick inte att läsa och är sparade som settings.json.trasig;"
+                + " spelet börjar med förvalen.",
+            "Profilerna gick inte att läsa och är sparade som profiler.json.trasig."),
+        game.menu().lines());
+    assertEquals(InputMapperTest.shipped(), game.session.settings(), "the shipped settings");
+    assertEquals(1, log.count("WARNING Inställningarna gick inte att läsa"), log.lines.toString());
+    assertEquals(1, log.count("WARNING profilerna gick inte att läsa"), log.lines.toString());
+  }
+
+  @Test
+  @Krav("FX_R19.10")
+  void aPlayersFileThatCannotBeReadAtAllIsSetAsideAndTheGameStartsWithTheDefaults() {
+    // Whatever goes wrong with reading one of the player's files, the game starts without it.
+    MemoryHome home = new MemoryHome();
+    for (String file : List.of("settings.json", "profiler.json", "rekord.json")) {
+      home.files.put(file, "{ }".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      home.unreadable.add(file);
+    }
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    Game game = new Game(java.util.Map.of(), null, log, home);
+    assertEquals("Fysix 2", game.menu().title(), "the game starts");
+    assertEquals(
+        List.of(
+            "Inställningarna gick inte att läsa och är sparade som settings.json.trasig;"
+                + " spelet börjar med förvalen.",
+            "Rekorden gick inte att läsa och är sparade som rekord.json.trasig.",
+            "Profilerna gick inte att läsa och är sparade som profiler.json.trasig."),
+        game.menu().lines());
+    assertEquals(InputMapperTest.shipped(), game.session.settings(), "the shipped settings");
+    assertEquals(1, log.count("WARNING Inställningarna gick inte att läsa"), log.lines.toString());
+    assertEquals(1, log.count("WARNING Rekorden gick inte att läsa"), log.lines.toString());
+    assertEquals(1, log.count("WARNING profilerna gick inte att läsa"), log.lines.toString());
+  }
+
+  @Test
+  @Krav("FX_R19.10")
   void aBrokenRecordsFileIsSetAsideAndTheMainMenuSaysSo() {
     MemoryHome home = new MemoryHome();
     home.files.put("rekord.json", "inte json".getBytes(java.nio.charset.StandardCharsets.UTF_8));

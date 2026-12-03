@@ -119,6 +119,7 @@ public final class EditorModel {
   final GameData data;
   final Texts texts;
   private final HomeFiles home;
+  private final System.Logger logger;
   private final Schema schema;
   LevelDocument document;
   private boolean own;
@@ -174,11 +175,13 @@ public final class EditorModel {
    * @param data the game's files
    * @param texts the interface's words in the language in force
    * @param home the player's own files, where own levels are saved
+   * @param logger where a level that cannot be opened for a reason other than its form is logged
    */
-  public EditorModel(GameData data, Texts texts, HomeFiles home) {
+  public EditorModel(GameData data, Texts texts, HomeFiles home, System.Logger logger) {
     this.data = data;
     this.texts = texts;
     this.home = home;
+    this.logger = logger;
     this.schema = Schema.of(data.editorDefaults);
     this.document = LevelDocument.create(data.editorDefaults);
   }
@@ -1016,7 +1019,9 @@ public final class EditorModel {
   }
 
   /**
-   * Opens a level of {@link #levels()}; with changes not saved, the first time only warns.
+   * Opens a level of {@link #levels()}; with changes not saved, the first time only warns. A level
+   * that cannot be opened, for whatever reason, is named with the reason, and the level open before
+   * stays open.
    *
    * @param index its place
    */
@@ -1027,14 +1032,20 @@ public final class EditorModel {
     List<String> shipped = shipped();
     boolean isOwn = index >= shipped.size();
     String path = isOwn ? ownLevels().get(index - shipped.size()) : shipped.get(index);
-    byte[] bytes = isOwn ? home.read(path) : data.read.apply(path);
     try {
+      byte[] bytes = isOwn ? home.read(path) : data.read.apply(path);
       document = LevelDocument.open(bytes == null ? new byte[0] : bytes, path, data.editorDefaults);
       own = isOwn;
       opened();
       status = texts.format("editor.opened", path);
     } catch (FormatException e) {
       status = failed("editor.cannotOpen", e);
+    } catch (RuntimeException e) {
+      // Whatever else goes wrong with a file, the editor goes on, naming it, as the game does with
+      // an own level it cannot read; the log keeps the cause (FX_R19.05; architecture review W6,
+      // round 2, D3).
+      logger.log(System.Logger.Level.WARNING, "en bana gick inte att öppna i editorn: " + path, e);
+      status = texts.format("editor.cannotOpen", path + ": " + e.getMessage());
     }
   }
 
