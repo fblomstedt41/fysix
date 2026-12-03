@@ -22,8 +22,9 @@ import org.junit.jupiter.api.Test;
 class CheckpointPlayTest {
 
   /**
-   * A mission on the shipped mission level: a counter counted every second, a hundred more at one
-   * second when it is played at medium, and at two seconds ten more and a checkpoint saved.
+   * A mission on the test level for missions: a counter counted every second, a hundred more at one
+   * second when it is played at medium, at two seconds ten more and a checkpoint saved, and two
+   * seconds after that a thousand more and a checkpoint saved at another place.
    */
   private static byte[] checkpointMission(double savedAt) {
     MissionDef mission =
@@ -91,6 +92,17 @@ class CheckpointPlayTest {
                             MissionDef.Action.COUNTER, "n", "", "add", 0, 0, 10, 0),
                         new MissionDef.Action(
                             MissionDef.Action.CHECKPOINT, "", "", "", 600, 300, 90, 0)),
+                    false,
+                    0),
+                new MissionDef.Event(
+                    "senare",
+                    new MissionDef.Trigger(MissionDef.Trigger.TIME, "", "", "", savedAt + 2, ""),
+                    List.of(),
+                    List.of(
+                        new MissionDef.Action(
+                            MissionDef.Action.COUNTER, "n", "", "add", 0, 0, 1000, 0),
+                        new MissionDef.Action(
+                            MissionDef.Action.CHECKPOINT, "", "", "", 900, 300, 90, 0)),
                     false,
                     0)),
             List.of(),
@@ -180,5 +192,89 @@ class CheckpointPlayTest {
         "Provspelet kan inte börja: Provspelet når inte längre kontrollpunkten 2.0 s in, sedan"
             + " banan eller uppdraget ändrats; provspela fram till den igen.",
         editor.status());
+  }
+
+  /** Plays the mission past its first checkpoint and goes back to the editor's mission tool. */
+  private static GameSessionTest.Game playedPastTheFirstCheckpoint() {
+    GameSessionTest.Game game =
+        TestPlayPanelTest.testPlayed("missions/kontroll.json", checkpointMission(2));
+    play(game, 2.5);
+    backToTheMissionTool(game);
+    return game;
+  }
+
+  private static void backToTheMissionTool(GameSessionTest.Game game) {
+    game.press("Escape");
+    game.session.frame(GameSessionTest.FRAME);
+    assertNotNull(game.session.editor(), "back in the editor");
+    game.session.editor().tool(EditorSession.Tool.MISSION);
+  }
+
+  @Test
+  @Krav("FX_R11.28")
+  void aCheckpointNowSavedInTheSameStepButAtAnotherPlaceIsRefused() {
+    GameSessionTest.Game game = playedPastTheFirstCheckpoint();
+    EditorSession editor = game.session.editor();
+    // The checkpoint's place moved 100 e: the steps of the earlier play still save one at two
+    // seconds, but not the one that was saved.
+    EditorMissionTest.choose(editor, "mission.part", "händelse: spara");
+    editor.enter("events.2.actions.1.x", "700");
+    assertEquals(700, editor.mission().events().get(2).actions().get(1).x());
+    EditorMissionTest.choose(editor, "mission.part", "uppdraget");
+    editor.choose("mission.fromCheckpoint", 0);
+    game.session.frame(GameSessionTest.FRAME);
+    assertFalse(game.session.matchVisible());
+    assertEquals(
+        "Provspelet kan inte börja: Provspelet når inte längre kontrollpunkten 2.0 s in, sedan"
+            + " banan eller uppdraget ändrats; provspela fram till den igen.",
+        editor.status());
+  }
+
+  @Test
+  @Krav("FX_R11.28")
+  void aTestPlayThatSavesNoCheckpointLeavesTheOneSavedBefore() {
+    GameSessionTest.Game game = playedPastTheFirstCheckpoint();
+    EditorSession editor = game.session.editor();
+    // Played again from the start for half a second: no checkpoint is saved.
+    editor.command(EditorSession.Command.TEST_PLAY);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTrue(game.session.matchVisible(), String.valueOf(editor.status()));
+    play(game, 0.5);
+    assertEquals(null, game.session.view().mission().checkpoint());
+    backToTheMissionTool(game);
+    EditorSession.PropertyRow resume = EditorMissionTest.row(editor, "mission.fromCheckpoint");
+    assertEquals(EditorSession.Kind.BUTTON, resume.kind());
+    assertEquals("2.0 s in i provspelet", resume.value(), "the earlier play's is still offered");
+    editor.choose("mission.fromCheckpoint", 0);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTrue(game.session.matchVisible(), String.valueOf(editor.status()));
+    assertEquals(2.0, game.session.view().mission().seconds(), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R11.28")
+  void aCheckpointSavedInAPlayFromACheckpointIsTheOneOfferedNext() {
+    GameSessionTest.Game game = playedPastTheFirstCheckpoint();
+    EditorSession editor = game.session.editor();
+    editor.choose("mission.fromCheckpoint", 0);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTrue(game.session.matchVisible(), String.valueOf(editor.status()));
+    // From two seconds on past four, where the mission saves its second checkpoint.
+    play(game, 2.5);
+    MissionStatus second = game.session.view().mission().checkpoint();
+    assertEquals(List.of(1114), second.counters(), "a thousand more at four seconds");
+    backToTheMissionTool(game);
+    assertEquals(
+        "4.0 s in i provspelet",
+        EditorMissionTest.row(editor, "mission.fromCheckpoint").value(),
+        "the latest saved");
+    // It is reached through the steps of both plays: the first's two seconds and the second's.
+    editor.choose("mission.fromCheckpoint", 0);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTrue(game.session.matchVisible(), String.valueOf(editor.status()));
+    MissionStatus resumed = game.session.view().mission();
+    assertEquals(4.0, resumed.seconds(), 1e-9);
+    assertEquals(List.of(1114), resumed.counters());
+    assertEquals(second, resumed.checkpoint());
   }
 }

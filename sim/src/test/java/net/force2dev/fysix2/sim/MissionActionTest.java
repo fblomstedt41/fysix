@@ -175,6 +175,54 @@ class MissionActionTest {
   }
 
   @Test
+  @Krav("FX_R10.04.23")
+  void ofTwoGroupsOnlyTheOneSentComesIn() {
+    LevelDef level =
+        MissionKit.level()
+            .enemy(MissionKit.enemy("a", 1500, 400, "raid"))
+            .enemy(MissionKit.enemy("b", 1500, 1500, "rear"))
+            .build();
+    // The groups have their slots in the order the mission first names them: raid's, then rear's.
+    MissionDef mission =
+        mission()
+            .event(on("raid", MissionKit.every(2), MissionKit.send("raid")))
+            .event(on("rear", MissionKit.every(1), MissionKit.send("rear")))
+            .build();
+    Simulation sim = play(level, mission);
+    coast(sim, 119);
+    assertTrue(sim.view().status(1).destroyed());
+    assertTrue(sim.view().status(2).destroyed());
+    coast(sim, 1);
+    assertTrue(sim.view().status(1).destroyed(), "the group raid is not sent yet");
+    assertFalse(sim.view().status(2).destroyed());
+    assertEquals("b", sim.view().enemy(2).id());
+    coast(sim, 120);
+    assertFalse(sim.view().status(1).destroyed());
+    assertEquals("a", sim.view().enemy(1).id());
+  }
+
+  @Test
+  @Krav({"FX_R10.04.25", "FX_R10.06"})
+  void aGravityPointIsTurnedOffUpAndOnAgain() {
+    LevelDef level = MissionKit.level().point("well", 1700, 1700, 20, 50, 200).build();
+    MissionDef mission =
+        mission()
+            .event(on("off", MissionKit.every(1), MissionKit.gravity("well", 0)))
+            .event(on("up", MissionKit.every(2), MissionKit.gravity("well", 2)))
+            .event(on("on", MissionKit.every(3), MissionKit.gravity("well", 1)))
+            .build();
+    Simulation sim = play(level, mission);
+    double before = sim.view().gravityAt(1700, 1750).y();
+    assertTrue(before < 0);
+    coast(sim, 120);
+    assertEquals(0, sim.view().gravityAt(1700, 1750).y());
+    coast(sim, 120);
+    assertEquals(2 * before, sim.view().gravityAt(1700, 1750).y(), 1e-9);
+    coast(sim, 120);
+    assertEquals(before, sim.view().gravityAt(1700, 1750).y(), 1e-9);
+  }
+
+  @Test
   @Krav({"FX_R10.04.25", "FX_R10.06"})
   void aGravitySourceIsTurnedOffUpAndOn() {
     LevelDef level =
@@ -317,6 +365,23 @@ class MissionActionTest {
   }
 
   @Test
+  @Krav({"FX_R10.04.29", "FX_R10.05"})
+  void aCounterSetTakesTheValueWhateverItHeldAndOnlyTheCounterNamed() {
+    MissionDef mission =
+        mission()
+            .counters("other", "n")
+            .event(
+                on("add", MissionKit.every(1), counter("n", "add", 5), counter("other", "add", 2)))
+            .event(on("set", MissionKit.every(2), counter("n", "set", 10)))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    coast(sim, 120);
+    assertEquals(List.of(2, 5), sim.view().mission().counters());
+    coast(sim, 120);
+    assertEquals(List.of(2, 10), sim.view().mission().counters(), "set to 10, not 5 and 10 more");
+  }
+
+  @Test
   @Krav({"FX_R10.04.31", "FX_R08.13"})
   void moveTheCameraIsToldWithThePlaceAndTheTime() {
     List<SimEvent> events =
@@ -409,6 +474,23 @@ class MissionActionTest {
     assertEquals(0, sim.view().turret(0).team());
     List<SimEvent> after = coast(sim, 240);
     assertTrue(only(after, SimEvent.TurretFired.class).isEmpty(), "the player is of its team now");
+  }
+
+  @Test
+  @Krav("FX_R10.04.35")
+  void aTurretMovedToAThirdTeamIsOfThatTeamAndStillFiresAtThePlayer() {
+    LevelDef level =
+        MissionKit.level()
+            .turret(new TurretDef("gun", 300, 600, 1, "cannon", 270, 360, 360, 0))
+            .build();
+    MissionDef mission =
+        mission().event(on("turn", MissionKit.every(1), MissionKit.turret("gun", 2))).build();
+    Simulation sim = play(level, mission);
+    assertEquals(1, sim.view().turret(0).team());
+    coast(sim, 180);
+    assertEquals(2, sim.view().turret(0).team());
+    List<SimEvent> after = coast(sim, 240);
+    assertFalse(only(after, SimEvent.TurretFired.class).isEmpty(), "the player is not of team 2");
   }
 
   @Test

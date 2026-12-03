@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.PickupDef;
@@ -146,6 +147,37 @@ class MissionEventTest {
     assertEquals(1, count(sim));
   }
 
+  /** Two containers in the line of fire: the near one is shot down first, then the far one. */
+  private static LevelDef twoCrates() {
+    return MissionKit.level()
+        .container("near", 300, 300, 8, 20, 5, 100)
+        .container("far", 300, 520, 8, 20, 5, 100)
+        .build();
+  }
+
+  /** Steps with the cannon firing until the counter at a place is no longer 0, or a time is up. */
+  private static void fireUntilCounted(Simulation sim, int counter) {
+    for (int t = 0; t < 1200 && sim.view().mission().counters().get(counter) == 0; t++) {
+      run(sim, 1, FIRE);
+    }
+  }
+
+  @Test
+  @Krav("FX_R10.04.04")
+  void ofTwoObjectsDestroyedEachSetsOffOnlyTheEventThatNamesIt() {
+    MissionDef mission =
+        mission()
+            .counters("far", "near")
+            .event(on("far", MissionKit.destroyed("far"), counter("far", "add", 1)))
+            .event(on("near", MissionKit.destroyed("near"), counter("near", "add", 1)))
+            .build();
+    Simulation sim = play(twoCrates(), mission);
+    fireUntilCounted(sim, 1);
+    assertEquals(List.of(0, 1), sim.view().mission().counters(), "the near one alone is gone");
+    fireUntilCounted(sim, 0);
+    assertEquals(List.of(1, 1), sim.view().mission().counters());
+  }
+
   @Test
   @Krav("FX_R10.04.05")
   void aHullGoingBelowALimitSetsAnEventOffOnce() {
@@ -192,6 +224,25 @@ class MissionEventTest {
     List<SimEvent> events = coast(sim, 250);
     assertEquals(List.of(179L), ticks(events, "three"));
     assertEquals(List.of(4, 1), sim.view().mission().counters());
+  }
+
+  @Test
+  @Krav({"FX_R10.04.08", "FX_R10.05"})
+  void ofTwoCountersAnEventWaitsForTheValueOfTheOneItNames() {
+    // "fast" goes up twice a second and "slow" once: each reaches three at its own time.
+    MissionDef mission =
+        mission()
+            .counters("fast", "slow", "rang")
+            .event(on("f", MissionKit.every(0.5), List.of(), true, 0, counter("fast", "add", 1)))
+            .event(on("s", MissionKit.every(1), List.of(), true, 0, counter("slow", "add", 1)))
+            .event(on("slowThree", MissionKit.counterReaches("slow", 3), counter("rang", "add", 1)))
+            .event(on("fastThree", MissionKit.counterReaches("fast", 3), counter("rang", "add", 1)))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    List<SimEvent> events = coast(sim, 370);
+    assertEquals(List.of(179L), ticks(events, "fastThree"));
+    assertEquals(List.of(359L), ticks(events, "slowThree"), "not when the other counter is 3");
+    assertEquals(List.of(6, 3, 2), sim.view().mission().counters());
   }
 
   @Test
@@ -250,6 +301,81 @@ class MissionEventTest {
     coast(sim, 140);
     assertEquals(1, count(sim));
     assertTrue(sim.view().status(0).destroyed());
+  }
+
+  @Test
+  @Krav("FX_R10.04.10")
+  void aComputerShipLandingSetsNoEventOffThatWaitsForThePlayerToLand() {
+    // The player comes down on its pad at once; the computer's ship, from higher up, on another
+    // pad later.
+    LevelDef level =
+        TestWorlds.level(2000, 2000)
+            .modes(LevelDef.MODE_MISSION)
+            .box("floor", 0, 0, 2000, 40)
+            .uniformGravity(0, -50)
+            .pad("pad", 300, 60, 80, -1, "fuel")
+            .pad("other", 1000, 60, 80, -1, "fuel")
+            .enemy(new EnemyDef("guest", "fighter", 1000, 95, 90, 1, EnemyDef.HUNT, "", "", "", ""))
+            .spawn(300, 75, 90)
+            .build();
+    MissionDef mission =
+        mission()
+            .counters("pad", "other", "any")
+            .event(
+                on("pad", MissionKit.landed("pad"), List.of(), true, 0, counter("pad", "add", 1)))
+            .event(
+                on(
+                    "other",
+                    MissionKit.landed("other"),
+                    List.of(),
+                    true,
+                    0,
+                    counter("other", "add", 1)))
+            .event(on("any", MissionKit.landed(""), List.of(), true, 0, counter("any", "add", 1)))
+            .build();
+    Simulation sim = play(level, mission);
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 1200 && !sim.view().ship(1).landed(); t++) {
+      events.addAll(coast(sim, 1));
+    }
+    List<SimEvent.Landed> landings = MissionKit.only(events, SimEvent.Landed.class);
+    assertEquals(List.of(0, 1), landings.stream().map(SimEvent.Landed::slot).toList());
+    assertEquals("pad", landings.get(0).surfaceId());
+    assertEquals("other", landings.get(1).surfaceId());
+    assertTrue(landings.get(1).tick() > landings.get(0).tick(), "the player's first");
+    assertEquals(List.of(landings.get(0).tick()), ticks(events, "pad"));
+    assertEquals(List.of(landings.get(0).tick()), ticks(events, "any"), "any surface, the player");
+    assertEquals(List.of(), ticks(events, "other"), "the pad the computer's ship landed on");
+    assertEquals(List.of(1, 0, 1), sim.view().mission().counters());
+  }
+
+  @Test
+  @Krav("FX_R10.04.11")
+  void aComputerShipDestroyedSetsNoEventOffThatWaitsForThePlayerToBe() {
+    // Both fall onto a deadly floor, the computer's ship from lower down and so first.
+    LevelDef level =
+        MissionKit.level()
+            .uniformGravity(0, -100)
+            .deadlyWalls()
+            .enemy(MissionKit.enemy("guest", 1000, 60, ""))
+            .build();
+    Simulation sim = play(level, counting(MissionKit.playerDestroyed(), true));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 600 && !sim.view().status(1).destroyed(); t++) {
+      events.addAll(coast(sim, 1));
+    }
+    assertEquals(
+        List.of(1),
+        MissionKit.only(events, SimEvent.Destroyed.class).stream()
+            .map(SimEvent.Destroyed::slot)
+            .toList(),
+        "the computer's ship, and not yet the player's");
+    assertEquals(0, count(sim));
+    for (int t = 0; t < 600 && !sim.view().status(0).destroyed(); t++) {
+      coast(sim, 1);
+    }
+    assertTrue(sim.view().status(0).destroyed());
+    assertEquals(1, count(sim));
   }
 
   @Test
@@ -316,6 +442,25 @@ class MissionEventTest {
 
   @Test
   @Krav("FX_R10.04.37")
+  void ofTwoObjectsTheMissionNeedsAnEventThatNamesOneWaitsForThatOne() {
+    MissionDef mission =
+        mission()
+            .counters("far", "needed")
+            .goal(goal("keep", MissionDef.Goal.PROTECT).objects("far", "near").optional())
+            .goal(goal("live", MissionDef.Goal.SURVIVE).seconds(30))
+            .event(on("far", MissionKit.lost("far"), counter("far", "add", 1)))
+            .event(
+                on("needed", MissionKit.lost(""), List.of(), true, 0, counter("needed", "add", 1)))
+            .build();
+    Simulation sim = play(twoCrates(), mission);
+    fireUntilCounted(sim, 1);
+    assertEquals(List.of(0, 1), sim.view().mission().counters(), "the near one is lost, not far");
+    fireUntilCounted(sim, 0);
+    assertEquals(List.of(1, 2), sim.view().mission().counters());
+  }
+
+  @Test
+  @Krav("FX_R10.04.37")
   void anObjectCaughtInABodyOrBeyondASoftEdgeIsLost() {
     // A stone drifting out over a soft edge.
     LevelDef soft =
@@ -344,6 +489,91 @@ class MissionEventTest {
     Simulation sim = play(MissionKit.level().build(), mission);
     List<SimEvent> events = coast(sim, 250);
     assertEquals(List.of(119L, 179L, 239L), ticks(events, "look"));
+  }
+
+  @Test
+  @Krav({"FX_R10.04.14", "FX_R10.05"})
+  void ofTwoCountersAConditionReadsTheOneItNames() {
+    // "still" is never changed; "n" goes up twice a second.
+    MissionDef mission =
+        mission()
+            .counters("still", "n")
+            .event(on("add", MissionKit.every(0.5), List.of(), true, 0, counter("n", "add", 1)))
+            .event(
+                on(
+                    "n",
+                    MissionKit.every(0.5),
+                    List.of(MissionKit.counterIs("n", ">=", 2)),
+                    true,
+                    0))
+            .event(
+                on(
+                    "still",
+                    MissionKit.every(0.5),
+                    List.of(MissionKit.counterIs("still", ">=", 2)),
+                    true,
+                    0))
+            .event(
+                on(
+                    "stillNought",
+                    MissionKit.every(1),
+                    List.of(MissionKit.counterIs("still", "=", 0)),
+                    true,
+                    0))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    List<SimEvent> events = coast(sim, 250);
+    assertEquals(List.of(119L, 179L, 239L), ticks(events, "n"));
+    assertEquals(List.of(), ticks(events, "still"));
+    assertEquals(List.of(119L, 239L), ticks(events, "stillNought"));
+    assertEquals(List.of(0, 4), sim.view().mission().counters());
+  }
+
+  @Test
+  @Krav({"FX_R10.04.02", "FX_R10.04.30", "FX_R10.05"})
+  void ofTwoTimersEachRunsItsOwnTimeAndSetsOffTheEventThatNamesIt() {
+    MissionDef mission =
+        mission()
+            .timers("long", "short")
+            .event(
+                on(
+                    "set",
+                    MissionKit.start(),
+                    MissionKit.timer("short", 0.5),
+                    MissionKit.timer("long", 1)))
+            .event(on("longRings", MissionKit.timerEnds("long")))
+            .event(on("shortRings", MissionKit.timerEnds("short")))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    coast(sim, 1);
+    assertEquals(List.of(1.0, 0.5), sim.view().mission().timers());
+    List<SimEvent> events = coast(sim, 70);
+    assertEquals(List.of(60L), ticks(events, "shortRings"));
+    assertEquals(List.of(), ticks(events, "longRings"), "the other timer still runs");
+    assertEquals(-1, sim.view().mission().timers().get(1));
+    assertTrue(sim.view().mission().timers().get(0) > 0);
+    assertEquals(List.of(120L), ticks(coast(sim, 70), "longRings"));
+    assertEquals(List.of(-1.0, -1.0), sim.view().mission().timers());
+  }
+
+  @Test
+  @Krav("FX_R10.04.15")
+  void aFlagAskedForClearedHoldsUntilAnEventSetsIt() {
+    MissionDef mission =
+        mission()
+            .flags("open")
+            .event(on("open", MissionKit.every(1), MissionKit.flag("open", "set")))
+            .event(
+                on(
+                    "closed",
+                    MissionKit.every(0.25),
+                    List.of(MissionKit.flagIs("open", false)),
+                    true,
+                    0))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    List<SimEvent> events = coast(sim, 250);
+    assertEquals(List.of(29L, 59L, 89L), ticks(events, "closed"));
   }
 
   @Test

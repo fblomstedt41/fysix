@@ -97,7 +97,7 @@ class EditorWindowTest {
     assertEquals(
         15,
         shipped.size(),
-        "eleven for the menu, the flight lab's, the two shipped missions, and the campaign last");
+        "eleven for the menu, the flight lab's, the test campaign's two missions, and the campaign");
     assertEquals("missions/prov.json (uppdrag)", shipped.get(12));
     assertEquals("missions/provflygning.json (uppdrag)", shipped.get(13));
     for (int i = 0; i < 12; i++) {

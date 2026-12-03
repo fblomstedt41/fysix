@@ -242,6 +242,105 @@ class EditorMissionTest {
     assertEquals(List.of("ingen", "enemy-1", "tunnan"), object.choices());
   }
 
+  /**
+   * The level of {@link #withObjects} with a pickup, and a mission to survive whose one event names
+   * the container in a condition only, by a click, and the pickup in an action only.
+   */
+  private static EditorSession withAConditionAndAnActionThatName(
+      GameSessionTest.Game game, EditorHand hand) {
+    EditorSession editor = withObjects(game, hand);
+    editor.tool(Tool.PICKUP);
+    hand.click(2500, 3000);
+    editor.tool(Tool.MISSION);
+    press(editor, "mission.new");
+    press(editor, "mission.addGoal");
+    choose(editor, "goals.0.type", "överleva");
+    press(editor, "mission.addEvent");
+    press(editor, "mission.addCondition");
+    choose(editor, "events.0.conditions.0.type", "något finns kvar");
+    hand.click(4000, 3000);
+    press(editor, "mission.addAction");
+    choose(editor, "events.0.actions.0.type", "ge eller ta ett plock");
+    choose(editor, "events.0.actions.0.name", "pickup-1");
+    return editor;
+  }
+
+  @Test
+  @Krav("FX_R11.11")
+  void aConditionsObjectIsChosenByAClickAndIngenClearsAName() {
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorHand hand = new EditorHand(game.session.editor());
+    EditorSession editor = withAConditionAndAnActionThatName(game, hand);
+    MissionDef.Event event = editor.mission().events().get(0);
+    assertEquals("container-1", event.conditions().get(0).object(), "chosen by the click");
+    assertEquals("pickup-1", event.actions().get(0).name());
+    // The first choice of a list of names is "ingen", which leaves the field with no name.
+    assertEquals("ingen", row(editor, "events.0.conditions.0.object").choices().get(0));
+    choose(editor, "events.0.conditions.0.object", "ingen");
+    assertEquals("", editor.mission().events().get(0).conditions().get(0).object());
+    assertEquals("ingen", row(editor, "events.0.conditions.0.object").value());
+    choose(editor, "events.0.actions.0.name", "ingen");
+    assertEquals("", editor.mission().events().get(0).actions().get(0).name());
+  }
+
+  @Test
+  @Krav("FX_R11.11")
+  void aNameOfAListIsTurnedOnAndOffAgainInThePanel() {
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorHand hand = new EditorHand(game.session.editor());
+    EditorSession editor = withObjects(game, hand);
+    editor.tool(Tool.MISSION);
+    press(editor, "mission.new");
+    press(editor, "mission.addGoal");
+    choose(editor, "goals.0.type", "förstöra");
+    assertEquals(List.of("enemy-1", "container-1"), row(editor, "goals.0.objects").choices());
+    editor.choose("goals.0.objects", 0);
+    editor.choose("goals.0.objects", 1);
+    assertEquals(List.of("enemy-1", "container-1"), editor.mission().goals().get(0).objects());
+    assertEquals(List.of(true, true), row(editor, "goals.0.objects").chosen());
+    editor.choose("goals.0.objects", 0);
+    assertEquals(List.of("container-1"), editor.mission().goals().get(0).objects());
+    assertEquals(List.of(false, true), row(editor, "goals.0.objects").chosen());
+    editor.choose("goals.0.objects", 1);
+    assertEquals(List.of(), editor.mission().goals().get(0).objects());
+  }
+
+  @Test
+  @Krav("FX_R10.12")
+  void anObjectOnlyAConditionOrAnActionNamesIsWarnedOfWhenRemoved() {
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorHand hand = new EditorHand(game.session.editor());
+    EditorSession editor = withAConditionAndAnActionThatName(game, hand);
+    editor.tool(Tool.SELECT);
+    hand.click(4000, 3000);
+    editor.command(EditorSession.Command.DELETE);
+    assertEquals(
+        "Uppdraget nämner container-1, som inte längre finns i banan; se felen.",
+        editor.status(),
+        "named by a condition");
+    hand.click(2500, 3000);
+    editor.command(EditorSession.Command.DELETE);
+    assertEquals(
+        "Uppdraget nämner pickup-1, som inte längre finns i banan; se felen.",
+        editor.status(),
+        "named by an action");
+    // One the mission does not name goes without a word of the mission.
+    hand.click(4500, 600);
+    editor.command(EditorSession.Command.DELETE);
+    assertTrue(!editor.status().startsWith("Uppdraget nämner"), editor.status());
+    // And the check lists both, each at its part of the event.
+    List<String> problems = new ArrayList<>();
+    editor.problems().forEach(r -> problems.add(r.text()));
+    assertTrue(
+        problems.stream()
+            .anyMatch(p -> p.contains("events[event-1].conditions[0].object: the level has no")),
+        problems.toString());
+    assertTrue(
+        problems.stream()
+            .anyMatch(p -> p.contains("events[event-1].actions[0].name: the level has no")),
+        problems.toString());
+  }
+
   @Test
   @Krav({"FX_R11.22", "FX_R11.11"})
   void aGroupComposedWithTheGroupToolIsSentInByAnEventOfTheMission() {
@@ -289,8 +388,48 @@ class EditorMissionTest {
   }
 
   @Test
+  @Krav("FX_R11.26")
+  void aMissionTheGameShipsIsOpenedInTheEditorCheckedAndTestPlayed() {
+    // The tests' game has the test campaign in place of the shipped one (docs/adr/0073); this one
+    // has the shipped campaign as itself, and so the missions the game ships.
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            GameSessionTest.shipped(), InputMapperTest.shipped(), System.getLogger("test"));
+    game.select("Editor");
+    game.press("Enter");
+    EditorSession editor = game.session.editor();
+    String path = "missions/slungan.json";
+    List<String> files = editor.levels();
+    int at = files.indexOf(path + " (uppdrag)");
+    assertTrue(at >= 0, files.toString());
+    editor.open(at);
+    assertEquals("Öppnade " + path + ".", editor.status());
+    MissionDef file =
+        Formats.readMission(new ByteArrayInputStream(ClientFixtures.asset(path)), path);
+    assertEquals(file, editor.mission(), "the mission as its file has it");
+    assertEquals("Editor: " + file.level() + ", " + path, editor.title());
+    List<String> problems = new ArrayList<>();
+    editor.problems().forEach(r -> problems.add(r.text()));
+    assertEquals(List.of("Inga fel."), problems, "the check lists nothing");
+    // Test played for a second: the mission's own goals are judged and its first event set off.
+    editor.command(EditorSession.Command.TEST_PLAY);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTrue(game.session.matchVisible(), String.valueOf(editor.status()));
+    for (int f = 0; f < 60; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    net.force2dev.fysix2.sim.api.MissionStatus status = game.session.view().mission();
+    assertEquals(1.0, status.seconds(), 0.05);
+    assertEquals(
+        file.goals().stream().map(MissionDef.Goal::id).toList(),
+        status.goals().stream().map(net.force2dev.fysix2.sim.api.GoalStatus::id).toList());
+    List<String> panel = TestPlayPanelTest.panel(game);
+    assertTrue(panel.contains("  0.0 s  " + file.events().get(0).id()), panel.toString());
+  }
+
+  @Test
   @Krav("FX_R11.11")
-  void theShippedMissionIsOpenedWithItsLevelAndItsPartsShownOneAtATime() {
+  void theTestMissionIsOpenedWithItsLevelAndItsPartsShownOneAtATime() {
     GameSessionTest.Game game = EditorSessionTest.inEditor();
     EditorSession editor = game.session.editor();
     List<String> files = editor.levels();
@@ -335,7 +474,7 @@ class EditorMissionTest {
   }
 
   @Test
-  @Krav({"FX_R11.11", "FX_R10.10", "FX_R10.07"})
+  @Krav({"FX_R11.11", "FX_R10.10"})
   void aMissionsStarLimitsAndSummariesAreMadeOnItsOwnPageAndSaved() {
     // Part A's stars and summaries (docs/adr/0070) in part B's forms (docs/adr/0071).
     GameSessionTest.Game game = EditorSessionTest.inEditor();

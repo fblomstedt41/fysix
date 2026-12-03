@@ -83,6 +83,12 @@ class MissionGoalTest {
             mission().goal(goal("top", MissionDef.Goal.REACH).place("top").speeds(250, 0)).build());
     run(fast, 240, UP);
     assertEquals(GoalStatus.State.DONE, state(fast, "top"));
+    Simulation tooSlow =
+        play(
+            level,
+            mission().goal(goal("top", MissionDef.Goal.REACH).place("top").speeds(400, 0)).build());
+    run(tooSlow, 240, UP);
+    assertEquals(GoalStatus.State.PENDING, state(tooSlow, "top"), "not fast enough for 400");
     // Started in the zone by the pad: done only once landed.
     Simulation landing =
         play(
@@ -221,6 +227,28 @@ class MissionGoalTest {
     run(hurt, 1, FIRE);
     coast(hurt, 60);
     assertEquals(GoalStatus.State.FAILED, state(hurt, "keep"));
+  }
+
+  @Test
+  @Krav("FX_R10.02.03")
+  void protectFailsWhenAnyOfItsObjectsGoesBelowTheLeastHull() {
+    // Two containers, the one named last in the line of fire: one shot takes it from 20 to 10.
+    LevelDef level =
+        MissionKit.level()
+            .container("aside", 1500, 1500, 8, 20, 20, 100)
+            .container("crate", 300, 300, 8, 20, 20, 100)
+            .build();
+    MissionDef keep =
+        mission()
+            .goal(goal("keep", MissionDef.Goal.PROTECT).objects("aside", "crate").minHull(15))
+            .goal(goal("wait", MissionDef.Goal.SURVIVE).seconds(30))
+            .build();
+    Simulation sim = play(level, keep);
+    coast(sim, 60);
+    assertEquals(GoalStatus.State.PENDING, state(sim, "keep"));
+    run(sim, 1, FIRE);
+    coast(sim, 60);
+    assertEquals(GoalStatus.State.FAILED, state(sim, "keep"));
   }
 
   private static PickupDef pickup(String id, double x, double y) {
@@ -566,6 +594,30 @@ class MissionGoalTest {
     assertEquals(GoalStatus.State.PENDING, state(sim, "live"));
     coast(sim, 1);
     assertEquals(GoalStatus.State.DONE, state(sim, "live"));
+  }
+
+  @Test
+  @Krav({"FX_R10.02", "FX_R10.04.21"})
+  void aHiddenGoalsFuelLimitCountsTheFuelBurntSinceItWasShown() {
+    // The fighter burns a unit of fuel a second at full thrust; the goal allows half a unit.
+    LevelDef level = withZone("far", 1800, 1800, 1900, 1900).fuel(LevelDef.FUEL_PLENTY).build();
+    MissionDef mission =
+        mission()
+            .goal(
+                goal("far", MissionDef.Goal.REACH).place("far").fuelLimit(0.5).optional().hidden())
+            .goal(goal("live", MissionDef.Goal.SURVIVE).seconds(30))
+            .event(on("show", MissionKit.every(2), MissionKit.showGoal("far", true)))
+            .build();
+    Simulation sim = play(level, mission);
+    run(sim, 120, UP);
+    coast(sim, 130);
+    assertTrue(status(sim, "far").shown());
+    assertEquals(1, sim.view().mission().fuel(), 0.01, "a unit burnt before the goal was shown");
+    assertEquals(GoalStatus.State.PENDING, state(sim, "far"));
+    run(sim, 30, UP);
+    assertEquals(GoalStatus.State.PENDING, state(sim, "far"), "a quarter of a unit since");
+    run(sim, 60, UP);
+    assertEquals(GoalStatus.State.FAILED, state(sim, "far"));
   }
 
   @Test
