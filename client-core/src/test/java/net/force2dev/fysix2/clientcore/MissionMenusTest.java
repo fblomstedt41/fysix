@@ -24,6 +24,7 @@ import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
+import net.force2dev.fysix2.format.api.ProgressDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.sim.api.GoalStatus;
@@ -515,5 +516,90 @@ class MissionMenusTest {
     start(last);
     last.playUntilResults(10);
     assertEquals(List.of("Flyg igen", "Till menyn"), labels(last));
+  }
+
+  // ---- From the architecture review (arkitektur-oberoende N2, N3)
+
+  @Test
+  @Krav({"FX_R13.09", "FX_R10.11"})
+  void aProfilesPageCountsTheWinsOfMissionsTheGameHasAndKeepsTheOthersInTheFile() {
+    // Anna has won the first mission, and one the game no longer has.
+    MemoryHome home = new MemoryHome();
+    SettingsDef shipped = InputMapperTest.shipped();
+    ByteArrayOutputStream profiles = new ByteArrayOutputStream();
+    Formats.writeProfiles(
+        new ProfilesDef(
+            FormatVersion.PROFILES,
+            List.of(
+                new ProfilesDef.Profile(
+                    "Anna", "red", shipped.players().get(0), ProfilesDef.Stats.NONE))),
+        profiles);
+    home.files.put("profiler.json", profiles.toByteArray());
+    List<ProgressDef.Entry> won =
+        List.of(
+            new ProgressDef.Entry("Anna", "missions/prov.json", 2),
+            new ProgressDef.Entry("Anna", "missions/borta.json", 3));
+    ByteArrayOutputStream progress = new ByteArrayOutputStream();
+    Formats.writeProgress(new ProgressDef(FormatVersion.PROGRESS, won), progress);
+    home.files.put("framsteg.json", progress.toByteArray());
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(Map.of(), shipped, System.getLogger("test"), home);
+    game.select("Profiler");
+    game.press("Enter");
+    game.select("Anna");
+    game.press("Enter");
+    assertTrue(
+        game.menu().lines().contains("Uppdrag vunna 1   Stjärnor 2"),
+        "the mission the game has, and its stars: " + game.menu().lines());
+    // The other win is not thrown away: it stays in the file, through a change of the name too.
+    game.select("Namn");
+    game.press("Enter");
+    game.press("B");
+    game.press("Enter");
+    assertEquals("Annab", game.menu().title());
+    assertEquals(
+        List.of(
+            new ProgressDef.Entry("Annab", "missions/prov.json", 2),
+            new ProgressDef.Entry("Annab", "missions/borta.json", 3)),
+        Formats.readProgress(
+                new ByteArrayInputStream(home.files.get("framsteg.json")), "framsteg.json")
+            .won());
+  }
+
+  @Test
+  @Krav({"FX_R18.09", "FX_R18.23"})
+  void aMissionWhoseFileHasASpaceInItsPathIsRecordedAndPlaysBackToTheSameEnd() {
+    // A campaign written by hand may name such a file; the editor's own names have no spaces.
+    String spaced = "missions/med mellanslag.json";
+    String campaign =
+        "{ \"formatVersion\": 1, \"name\": \"Mellanslag\", \"description\": \"\","
+            + " \"missions\": [ { \"mission\": \""
+            + spaced
+            + "\", \"after\": [] } ] }";
+    Map<String, byte[]> files =
+        Map.of(
+            spaced,
+            resource("walk-won.json"),
+            TestFiles.CAMPAIGN,
+            campaign.getBytes(StandardCharsets.UTF_8));
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(files, InputMapperTest.shipped(), System.getLogger("test"));
+    toMissions(game);
+    start(game);
+    game.playUntilResults(10);
+    assertEquals("Provuppdraget: uppdraget klart", game.menu().title());
+    Replay recorded = game.recordings.get(0);
+    assertTrue(
+        recorded
+            .header()
+            .setup()
+            .startsWith("mission " + spaced + " data/rules/modern.json medium "),
+        recorded.header().setup());
+    // Through its text, as a file of it is read.
+    Replay read = Replay.read(recorded.write());
+    assertEquals(
+        recorded.endHash(),
+        DuelRecording.play(GameSessionTest.data(files), "test-build", read),
+        "it plays back to the same end");
   }
 }

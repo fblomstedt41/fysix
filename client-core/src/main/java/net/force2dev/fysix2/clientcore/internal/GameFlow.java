@@ -848,9 +848,6 @@ public final class GameFlow {
   private List<String> campaignLines(Texts texts, ScreenLayout.Menu layout, int rows) {
     String chosen = data.missionPaths.get(setup.level);
     var campaign = data.campaignOf(chosen);
-    if (campaign == null) {
-      return List.of();
-    }
     String player = progressPlayer();
     List<String> lines = new ArrayList<>();
     int at = 0;
@@ -1292,10 +1289,11 @@ public final class GameFlow {
                 texts.format("profile.stats2", s.shotsFired(), s.hits()),
                 texts.format("profile.stats3", s.kills(), s.losses(), s.ownCrashes()),
                 texts.format("profile.stats4", Texts.number(s.flightSeconds(), 0)),
+                // Of the missions the game has: a win of one it no longer has is not counted.
                 texts.format(
                     "profile.progress",
-                    progress.wins(profiles.get(profileIndex).name()),
-                    progress.allStars(profiles.get(profileIndex).name())),
+                    progress.wins(profiles.get(profileIndex).name(), data.missionPaths),
+                    progress.allStars(profiles.get(profileIndex).name(), data.missionPaths)),
                 message),
             texts.get("help.change"));
       }
