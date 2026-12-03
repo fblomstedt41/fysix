@@ -44,6 +44,24 @@ class WallsTest {
   }
 
   @Test
+  @Krav({"FX_R04.22", "FX_R07.03.06"})
+  void aSlantingDoorIsListedOnlyInTheCellsItCovers() {
+    LevelDef level =
+        TestWorlds.level(20_000, 20_000)
+            .door("snett", 1000, 1000, 19_000, 19_000, 40, true, 100)
+            .spawn(50, 50, 0)
+            .build();
+    List<net.force2dev.fysix2.format.api.WallDef> slabs = Doors.slabs(level.doors());
+    Walls walls = new Walls(slabs, 1, level.width(), level.height());
+    walls.door(0, 1);
+    int[] out = new int[walls.edgeCount];
+    assertEquals(4, walls.query(9_900, 9_900, 10_100, 10_100, out), "along the door");
+    assertEquals(0, walls.query(15_000, 3_000, 15_200, 3_200, out), "in its box, far from it");
+    walls.door(0, 0);
+    assertEquals(0, walls.query(9_900, 9_900, 10_100, 10_100, out), "open: no edges at all");
+  }
+
+  @Test
   @Krav("FX_R04.22")
   void queriesOutsideTheFieldAreClampedNotLost() {
     LevelDef level =
