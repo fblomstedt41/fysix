@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.CharConversionException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -115,6 +116,10 @@ public final class JsonCodec {
       throw new FormatException(source, fieldPath(e) + shortMessage(e));
     } catch (JsonProcessingException e) {
       throw new FormatException(source, "not valid JSON: " + shortMessage(e));
+    } catch (CharConversionException e) {
+      // Bytes the library takes for UTF-32 that hold no character: the file is broken, not the
+      // disk (architecture review W6, round 2).
+      throw new FormatException(source, "not valid text: " + e.getMessage());
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

@@ -524,6 +524,35 @@ class FormatsTest {
   }
 
   @Test
+  @Krav("FX_R19.05")
+  void aFileWhoseBytesAreNoTextIsRefusedNamingTheFileInEveryReader() {
+    // Four bytes that begin like UTF-32, then a character beyond Unicode: the library's decoder
+    // threw an I/O error of its own, which escaped the readers (architecture review W6, round 2).
+    byte[] garbled = {0, 0, 0, '{', 0, 0, 0, '"', -1, -1, -1, -1};
+    List<java.util.function.BiFunction<InputStream, String, Object>> readers =
+        List.of(
+            Formats::readLevel,
+            Formats::readTuning,
+            Formats::readShip,
+            Formats::readWeapon,
+            Formats::readRules,
+            Formats::readSettings,
+            Formats::readRecords,
+            Formats::readTexts,
+            Formats::readProfiles,
+            Formats::readBots,
+            Formats::readSound);
+    for (var reader : readers) {
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () -> reader.apply(new java.io.ByteArrayInputStream(garbled), "trasig.json"));
+      assertTrue(
+          error.getMessage().startsWith("trasig.json: not valid text: "), error.getMessage());
+    }
+  }
+
+  @Test
   @Krav({"FX_R19.05", "FX_R04.05"})
   void malformedLevelsAreRejectedWithTheOffendingEntry() throws IOException {
     String json = minimal();
