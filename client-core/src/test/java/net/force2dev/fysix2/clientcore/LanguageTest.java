@@ -154,7 +154,9 @@ class LanguageTest {
     assertTrue(lines.get(2).startsWith("Player 2 bot "), lines.toString());
     assertTrue(
         lines.get(4).startsWith("Series, first to 2:  player 1: 0  player 2: 1"), lines.get(4));
-    assertEquals(lines.get(1).length(), lines.get(2).length(), "the rows line up");
+    // The rows line up under the headings as the font draws them, not by a count of characters.
+    ResultsTableTest.assertColumns(lines, "Player 1", "Player 1");
+    ResultsTableTest.assertColumns(lines, "Player 1", "Player 2 bot");
     game.press("Enter");
     game.playUntilResults(300);
     assertEquals("Player 2 wins the series", game.menu().title());

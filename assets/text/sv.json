@@ -112,7 +112,7 @@
     "results.stars" : "Stjärnor {0}   tid {1} s, bränsle {2}, skada {3}",
     "results.stunts" : "Flygkonst: {0}",
     "results.stuntPlayer" : "spelare {0} {1} p",
-    "results.header" : "              skott  träffar  nedskjutna  förluster  krascher  flygtid  bränsle  toppfart  slungor",
+    "results.header" : "                        skott  träffar  nedskjutna  förluster  krascher  flygtid  bränsle  toppfart  slungor",
     "results.bot" : "bot",
     "results.series" : "Serien, först till {0}:",
     "results.seriesPlayer" : "spelare {0} {1}",

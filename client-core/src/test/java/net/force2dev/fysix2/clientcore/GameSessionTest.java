@@ -202,6 +202,8 @@ class GameSessionTest {
 
     assertTrue(results.lines().get(1).startsWith("Spelare 1"), results.lines().toString());
     assertTrue(results.lines().get(2).startsWith("Spelare 2 bot"), results.lines().toString());
+    ResultsTableTest.assertColumns(results.lines(), "Spelare 1", "Spelare 1");
+    ResultsTableTest.assertColumns(results.lines(), "Spelare 1", "Spelare 2 bot");
     assertEquals(List.of("Till menyn"), results.rows().stream().map(MenuRow::label).toList());
     game.press("Enter");
     assertEquals("Fysix 2", game.menu().title());

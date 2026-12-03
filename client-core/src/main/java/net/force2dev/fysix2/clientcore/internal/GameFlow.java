@@ -1363,6 +1363,27 @@ public final class GameFlow {
         : texts.format("results.won", player);
   }
 
+  /**
+   * Where each heading of the results' header ends, in pixels from the line's start: its words are
+   * two spaces or more apart, so that a heading of two words is one.
+   */
+  private static List<Integer> columnEnds(String header) {
+    List<Integer> ends = new ArrayList<>();
+    int at = 0;
+    while (at < header.length()) {
+      while (at < header.length() && header.charAt(at) == ' ') {
+        at++;
+      }
+      int end = header.indexOf(GAP, at);
+      end = end < 0 ? header.length() : end;
+      if (end > at) {
+        ends.add(TextMetrics.width(header.substring(0, end)));
+      }
+      at = end;
+    }
+    return ends;
+  }
+
   /** How many of the computer's ships the players shot down, together, in the match. */
   private long enemiesDown() {
     List<PlayerStats> stats = match.stats.players();
@@ -1395,8 +1416,11 @@ public final class GameFlow {
   }
 
   /**
-   * The results table: a header of the columns, then a row per player. The numbers stand in columns
-   * of fixed widths; each language's header is written to stand over them.
+   * The results table: a header of the columns, then a row per player. Each number ends under the
+   * end of its column's heading, set there by the widths the interface's font gives the letters
+   * ({@link TextMetrics}), to within half a space: the font's letters are not one width, so a count
+   * of characters does not line a row up with its headings. Each language's header names the nine
+   * columns two spaces or more apart, after room for a player's name.
    */
   private List<String> resultLines(Texts texts) {
     List<String> lines = new ArrayList<>(recordLines);
@@ -1405,28 +1429,36 @@ public final class GameFlow {
       lines.addAll(wrap(board.visible(), DESCRIPTION_WIDTH));
       lines.add("");
     }
-    lines.add(texts.get("results.header"));
+    String header = texts.get("results.header");
+    lines.add(header);
+    List<Integer> columns = columnEnds(header);
     String bot = " " + texts.get("results.bot");
-    String person = " ".repeat(bot.length());
     List<PlayerStats> stats = match.stats.players();
     // The players' slots only: the computer's ships have none in the results (FX_R12.06).
     for (int slot = 0; slot < match.players.size(); slot++) {
       PlayerStats s = stats.get(slot);
-      lines.add(
-          texts.format("player.name", match.players.get(slot) + 1)
-              + (match.bots.get(slot) ? bot : person)
-              + String.format(
-                  Locale.ROOT,
-                  " %6d %8d %11d %10d %9d %7.0f s %8.0f %9.0f %8d",
-                  s.shotsFired(),
-                  s.hits(),
-                  s.kills(),
-                  s.losses(),
-                  s.ownCrashes(),
-                  s.flightSeconds(),
-                  s.fuelUsed(),
-                  s.topSpeed(),
-                  s.slings()));
+      StringBuilder row =
+          new StringBuilder(texts.format("player.name", match.players.get(slot) + 1))
+              .append(match.bots.get(slot) ? bot : "");
+      List<String> numbers =
+          List.of(
+              Long.toString(s.shotsFired()),
+              Long.toString(s.hits()),
+              Long.toString(s.kills()),
+              Long.toString(s.losses()),
+              Long.toString(s.ownCrashes()),
+              String.format(Locale.ROOT, "%.0f s", s.flightSeconds()),
+              String.format(Locale.ROOT, "%.0f", s.fuelUsed()),
+              String.format(Locale.ROOT, "%.0f", s.topSpeed()),
+              Long.toString(s.slings()));
+      for (int n = 0; n < numbers.size(); n++) {
+        // Under its heading; with a header that does not name the columns, a gap apart.
+        int end = n < columns.size() ? columns.get(n) : 0;
+        int room = end - TextMetrics.width(row.toString()) - TextMetrics.width(numbers.get(n));
+        int spaces = Math.max(1, Math.round(room / (float) TextMetrics.width(" ")));
+        row.append(" ".repeat(spaces)).append(numbers.get(n));
+      }
+      lines.add(row.toString());
     }
     WavesStatus waves = match.view().waves();
     if (waves.waves() > 0) {

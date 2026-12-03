@@ -112,7 +112,7 @@
     "results.stars" : "Stars {0}   time {1} s, fuel {2}, damage {3}",
     "results.stunts" : "Aerobatics: {0}",
     "results.stuntPlayer" : "player {0} {1} pts",
-    "results.header" : "                  shots     hits        kills  deaths  crashes  airtime  fuel  top speed  slings",
+    "results.header" : "                    shots     hits        kills  deaths  crashes  airtime    fuel  top speed  slings",
     "results.bot" : "bot",
     "results.series" : "Series, first to {0}:",
     "results.seriesPlayer" : "player {0}: {1}",
