@@ -6,10 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -32,6 +35,9 @@ import org.junit.jupiter.api.Test;
 class KroktaSkottTest {
 
   static final String FILE = "missions/krokta-skott.json";
+
+  /** The planet the shots are bent round. */
+  static final String PLANET = "Svartklotet";
 
   /** Whether the ship's weapons are jammed at a place: it lies in a zone that forbids fire. */
   private static boolean jammed(LevelDef level, double x, double y) {
@@ -68,7 +74,7 @@ class KroktaSkottTest {
   @Krav({"FX_R09.16", "FX_R05.11"})
   void kroktaSkottIsWonFromTheMenuByShotsBentRoundThePlanet() {
     LevelDef level = MissionRun.level(FILE);
-    BodyDef planet = MissionScripts.body(level, "Blyklotet");
+    BodyDef planet = MissionScripts.body(level, PLANET);
     int[] fired = {0};
     MissionPilot script = MissionRun.script(FILE);
     MissionRun.Result result =
@@ -104,7 +110,7 @@ class KroktaSkottTest {
   @Krav({"FX_R09.16", "FX_R05.11"})
   void noStraightShotReachesTheTurretFromAnywhereTheCannonCanBeFired() {
     LevelDef level = MissionRun.level(FILE);
-    BodyDef planet = MissionScripts.body(level, "Blyklotet");
+    BodyDef planet = MissionScripts.body(level, PLANET);
     WeaponDef cannon = MissionRun.weapon("cannon");
     // Worked out from the level: the ship cannot leave the field, and at every place in it where
     // its weapons are not jammed, the straight way to the turret and to its mast goes through the
@@ -161,7 +167,7 @@ class KroktaSkottTest {
   @Krav("FX_R09.16")
   void whereTheTurretSeesTheShipItCannotFireAndTheTurretDoes() {
     LevelDef level = MissionRun.level(FILE);
-    BodyDef planet = MissionScripts.body(level, "Blyklotet");
+    BodyDef planet = MissionScripts.body(level, PLANET);
     MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
     // Round to the far side, with the fire key held all the way: north of the planet and then
     // east of the turret, in full view of it.
@@ -218,7 +224,7 @@ class KroktaSkottTest {
 
     // A ship flown into the planet is lost, comes back where its cannon fires, and the script
     // wins from there.
-    BodyDef planet = MissionScripts.body(level, "Blyklotet");
+    BodyDef planet = MissionScripts.body(level, PLANET);
     MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
     assertTrue(
         match.fly(
@@ -229,6 +235,181 @@ class KroktaSkottTest {
     assertTrue(match.fly(MissionRun.script(FILE), 150, () -> match.mission().over()));
     assertTrue(match.mission().won(), "won with the second ship");
     assertNull(MissionScripts.object(match.view(), "tornet"));
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theTurretIsNotRammedAShipFlownAtItIsLostBeforeItComesThere() {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef planet = MissionScripts.body(level, PLANET);
+    TurretDef turret = level.turrets().get(0);
+    // The mission review's shortcut H4 (docs/adr/0077): the turret is a thing in the world with
+    // a hull, and a ship that strikes it at speed hurts it more than the hull holds. Over the
+    // planet's rim, above it or below, and then straight at the turret, at the engine's top
+    // speed or all it will give; every life of the mission's three.
+    List<String> won = new ArrayList<>();
+    int lost = 0;
+    int byZone = 0;
+    double least = turret.hull();
+    for (double over = 165; over <= 215; over += 10) {
+      for (int side = -1; side <= 1; side += 2) {
+        for (double speed : new double[] {450, 600}) {
+          MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+          double[] rim = {planet.x(), planet.y() + side * over};
+          boolean[] past = {false};
+          boolean[] alive = {true};
+          match.fly(
+              flight -> {
+                if (!flight.flying()) {
+                  past[0] = false;
+                  alive[0] = false;
+                  return;
+                }
+                ShipState ship = flight.ship();
+                if (!alive[0]) {
+                  alive[0] = true;
+                }
+                past[0] |= ship.x() > rim[0] - 40;
+                double tx = past[0] ? turret.x() : rim[0];
+                double ty = past[0] ? turret.y() : rim[1];
+                double far = Math.max(1, flight.distanceTo(tx, ty));
+                flight.steer(
+                    (tx - ship.x()) / far * speed, (ty - ship.y()) / far * speed, 0.4, false);
+              },
+              60,
+              () -> match.mission().over() || match.view().status(0).lives() <= 0);
+          lost += match.told(SimEvent.Destroyed.class).size();
+          for (SimEvent.Damaged damage : match.told(SimEvent.Damaged.class)) {
+            byZone += damage.cause() == SimEvent.DamageCause.ZONE ? 1 : 0;
+          }
+          least =
+              Math.min(
+                  least,
+                  MissionScripts.object(match.view(), "tornet") == null
+                      ? 0
+                      : hull(match, "tornet"));
+          assertEquals(0, match.told(SimEvent.Fired.class).size(), "the ship fired no shot");
+          if (match.mission().won()) {
+            won.add(
+                String.format(
+                    Locale.ROOT,
+                    "%.0f e %s the planet's middle at %.0f e/s: won at %.1f s with %d lives left",
+                    over,
+                    side > 0 ? "over" : "under",
+                    speed,
+                    match.mission().seconds(),
+                    match.view().status(0).lives()));
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), won, "won without a shot, by flying into the turret");
+    // What reaches the turret is a wreck's shrapnel, thrown on from where the ship was lost: one
+    // piece a wreck at the most, and three wrecks do not add up to the turret's hull.
+    assertTrue(
+        least > turret.hull() / 2, "the turret's hull after three wrecks, at the least " + least);
+    assertTrue(byZone > 0, "the turret's close defence took the ships");
+    assertTrue(lost >= 24 * 3 - 6, "the ships were lost on the way in: " + lost);
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aShipThatComesToRestOnThePlanetIsLostAndComesBackAndDoesNotStandThereToTheClock() {
+    LevelDef level = MissionRun.level(FILE);
+    MissionDef mission = MissionRun.mission(FILE);
+    BodyDef planet = MissionScripts.body(level, PLANET);
+    double engine =
+        new MissionRun.Match(MissionRun.shipped(), FILE).view().status(0).acceleration();
+    assertTrue(
+        planet.surfaceGravity() > 2 * engine,
+        "nothing lifts from the planet, the afterburner's double push neither");
+    // The mission review's defect B1 (docs/adr/0077): let go at rest a little above the planet's
+    // west face, a ship fell, lived through the knock, and stood on the ground, where it can
+    // neither lift nor fire, until the clock ran out. From three heights.
+    for (double west : new double[] {315, 400, 500}) {
+      MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+      double x = planet.x() - west;
+      match.fly(
+          flight -> flight.flyTo(x, planet.y(), 300, 0),
+          30,
+          () -> Math.abs(match.view().ship(0).x() - x) < 12 && match.view().ship(0).speed() < 6);
+      double let = match.mission().seconds();
+      boolean lost = match.fly(flight -> {}, 20, () -> match.view().status(0).destroyed());
+      ShipState ship = match.view().ship(0);
+      assertTrue(
+          lost,
+          "let go "
+              + west
+              + " e west of the planet's middle at "
+              + let
+              + " s, the ship still stands at "
+              + Math.round(ship.x())
+              + ", "
+              + Math.round(ship.y())
+              + ", landed "
+              + ship.landed()
+              + ", at "
+              + match.mission().seconds()
+              + " s of "
+              + mission.timeLimit());
+      assertEquals(mission.start().lives() - 1, match.view().status(0).lives());
+      assertFalse(match.mission().over(), "a life lost, and the mission goes on");
+    }
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theTurretsOwnFireIsNotDrawnThroughItsMastByAShipThatStandsBehindIt() {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef planet = MissionScripts.body(level, PLANET);
+    TurretDef turret = level.turrets().get(0);
+    FreeBodyDef mast = level.freeBodies().get(0);
+    WeaponDef cannon = MissionRun.weapon("cannon");
+    // Found with the mission review's family of shortcuts (docs/adr/0077): a turret's shots hurt
+    // what stands in their way, its own mast too, so a ship that stood beyond the mast as the
+    // turret sees it had the mast shot down for it. Worked out from the level: every line from
+    // the turret that a shot can touch the mast along ends on the planet, so no ship stands
+    // beyond the mast.
+    double far = Math.hypot(mast.x() - turret.x(), mast.y() - turret.y());
+    double bearing = Math.atan2(mast.y() - turret.y(), mast.x() - turret.x());
+    double half = Math.asin((mast.radius() + cannon.shotRadius()) / far);
+    for (int k = -10; k <= 10; k++) {
+      double way = bearing + half * k / 10;
+      double clear =
+          nearest(
+              planet,
+              turret.x(),
+              turret.y(),
+              turret.x() + Math.cos(way) * 2 * level.width(),
+              turret.y() + Math.sin(way) * 2 * level.width());
+      assertTrue(
+          clear < planet.radius() - 10,
+          "a shot from the turret past the mast, "
+              + Math.toDegrees(way)
+              + "° from the x axis, misses the planet's middle by "
+              + clear
+              + " and flies on to a ship beyond");
+    }
+    // Flown: at three places round the turret, in its sight and outside its close defence, the
+    // ship is fired at, and the mast is not hurt.
+    for (double degrees : new double[] {-85, -30, 70}) {
+      MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+      double x = turret.x() + Math.cos(Math.toRadians(degrees)) * 420;
+      double y = turret.y() + Math.sin(Math.toRadians(degrees)) * 420;
+      match.fly(
+          flight -> {
+            if (flight.flying()) {
+              flight.flyTo(x, y, 300, 0);
+            }
+          },
+          25,
+          () -> match.mission().over());
+      assertTrue(
+          match.told(SimEvent.TurretFired.class).size() > 5,
+          "the turret fired at the ship " + degrees + "° round it");
+      assertEquals(mast.hull(), hull(match, "radarmasten"), "the mast, the ship " + degrees + "°");
+      assertEquals(GoalStatus.State.PENDING, match.goal("masten").state());
+    }
   }
 
   private static double hull(MissionRun.Match match, String name) {

@@ -6,7 +6,7 @@
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
-    "rounds" : [ ],
+    "rounds" : [ 0, 0 ],
     "lives" : 99
   },
   "timeLimit" : 0.0,

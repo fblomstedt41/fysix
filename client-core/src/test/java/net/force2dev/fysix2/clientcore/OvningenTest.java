@@ -393,6 +393,131 @@ class OvningenTest {
     assertTrue(match.mission().won(), "won after a ship lost");
   }
 
+  @Test
+  @Krav({"FX_R02.16", "FX_R09.16"})
+  void theSlingStepIsNotMadeOnTheCannonsRecoilOrABombsBlast() {
+    GateDef gate = MissionScripts.gate(MissionRun.level(FILE), "fartporten");
+    MissionPilot script = MissionRun.script(FILE);
+    double softCap =
+        net.force2dev.fysix2.clientcore.internal.ShippedMatches.tuning(MissionRun.shipped())
+            .value("speed.softCap");
+    List<String> made = new ArrayList<>();
+    List<String> tried = new ArrayList<>();
+    int[] shots = {0};
+    // The mission review's shortcuts H1 and H5, tried at the tutorial's gate (docs/adr/0077).
+    // Recoil: to the engine's top speed in open space, and then the nose backward and the fire
+    // key held, the engine off, all the way to the gate. Within a body's pull, speed above the
+    // engine's limit does not fall back. From the step's own start, toward a pass beside the heavy
+    // body; and from the hall in the west, through the pulls of both bodies.
+    for (double[] run : new double[][] {{0, 0, 600}, {0, 0, 1000}, {2900, 3500, 900}}) {
+      MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+      assertTrue(
+          match.fly(script, 200, () -> open(match.mission().goals()).equals(List.of("slunga"))));
+      BodyState iron = match.view().body(1);
+      int before = match.told(SimEvent.Fired.class).size();
+      if (run[0] > 0) {
+        match.fly(
+            flight -> flight.flyTo(run[0], run[1], 300, 0),
+            90,
+            () ->
+                Math.hypot(match.view().ship(0).x() - run[0], match.view().ship(0).y() - run[1])
+                        < 30
+                    && match.view().ship(0).speed() < 8);
+      }
+      boolean[] turned = {false};
+      match.fly(
+          flight -> {
+            ShipState ship = flight.ship();
+            turned[0] |= ship.speed() > softCap - 2;
+            if (!turned[0]) {
+              flight.flyTo(iron.x(), iron.y() + run[2], 5000, 5000);
+            } else {
+              flight.turnTo(Math.atan2(-ship.velocityY(), -ship.velocityX()));
+              flight.fire();
+            }
+          },
+          60,
+          () -> match.view().ship(0).x() > gate.x() + 50 || match.view().status(0).destroyed());
+      shots[0] += firedInAPull(match, before);
+      String told =
+          "on recoil from "
+              + (run[0] > 0 ? "the hall" : "the step's start")
+              + ", passing "
+              + run[2]
+              + " e beside the heavy body: at the gate's line at "
+              + Math.round(match.view().ship(0).speed())
+              + " e/s";
+      tried.add(told);
+      if (done(match, "slunga")) {
+        made.add(told);
+      }
+    }
+    // A bomb: from rest, let go ahead with the nose a little off the line, passed at full thrust,
+    // and its blast behind the ship. Before the gate; and far to the west, in the hall, with the
+    // engine off from the blast on, since what a blast gives is kept through both bodies' pulls.
+    for (double[] from : new double[][] {{gate.x() - 800, gate.y()}, {2900, gate.y() + 900}}) {
+      for (double off : new double[] {4, 6, 8}) {
+        MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+        assertTrue(
+            match.fly(script, 200, () -> open(match.mission().goals()).equals(List.of("slunga"))));
+        int before = match.told(SimEvent.Fired.class).size();
+        int[] phase = {0};
+        int[] since = {0};
+        match.fly(
+            flight -> {
+              ShipState ship = flight.ship();
+              if (phase[0] == 0) {
+                flight.flyTo(from[0], from[1], 300, 0);
+                phase[0] = flight.distanceTo(from[0], from[1]) < 30 && ship.speed() < 8 ? 1 : 0;
+              } else if (phase[0] == 1) {
+                if (flight.turnTo(0) < Math.toRadians(1)) {
+                  flight.thrust();
+                }
+                phase[0] = ship.speed() >= 110 ? 2 : 1;
+              } else if (phase[0] == 2) {
+                if (flight.turnTo(Math.toRadians(off)) < Math.toRadians(1)) {
+                  flight.fireSecond();
+                  phase[0] = 3;
+                }
+              } else if (since[0]++ < 150 || from[0] > 5000) {
+                flight.turnTo(0);
+                flight.thrust();
+              }
+            },
+            120,
+            () -> match.view().ship(0).x() > gate.x() + 50 || match.view().status(0).destroyed());
+        shots[0] += firedInAPull(match, before);
+        String run =
+            "on a bomb let go at x "
+                + from[0]
+                + ", "
+                + off
+                + "° off the line: at the gate's line at "
+                + Math.round(match.view().ship(0).speed())
+                + " e/s";
+        tried.add(run);
+        if (done(match, "slunga")) {
+          made.add(run);
+        }
+      }
+    }
+    assertEquals(List.of(), made, "the sling step made without a sling; tried: " + tried);
+    assertEquals(0, shots[0], "no weapon fires within the pull of the planet or the heavy body");
+  }
+
+  /** How many of a match's shots, from a count on, were fired within a body's pull. */
+  private static int firedInAPull(MissionRun.Match match, int from) {
+    List<SimEvent.Fired> fired = match.told(SimEvent.Fired.class);
+    int within = 0;
+    for (SimEvent.Fired shot : fired.subList(from, fired.size())) {
+      for (int b = 0; b < match.view().bodyCount(); b++) {
+        BodyState body = match.view().body(b);
+        within += Math.hypot(shot.x() - body.x(), shot.y() - body.y()) < body.range() ? 1 : 0;
+      }
+    }
+    return within;
+  }
+
   private static List<String> lastTexts(MissionRun.Match match, int count) {
     List<SimEvent.MissionText> texts = match.told(SimEvent.MissionText.class);
     List<String> last = new ArrayList<>();

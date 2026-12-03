@@ -6,10 +6,10 @@
   "start" : {
     "ship" : "fighter",
     "ability" : "afterburner",
-    "rounds" : [ ],
+    "rounds" : [ 0, 0 ],
     "lives" : 3
   },
-  "timeLimit" : 240.0,
+  "timeLimit" : 170.0,
   "counters" : [ ],
   "flags" : [ ],
   "timers" : [ ],

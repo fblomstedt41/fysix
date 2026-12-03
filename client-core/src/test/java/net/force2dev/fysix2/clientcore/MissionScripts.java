@@ -467,7 +467,8 @@ final class MissionScripts {
    * behind it; its radar mast first, since the mission is over when the turret falls.
    */
   static MissionPilot kroktaSkott(MissionDef mission, LevelDef level) {
-    CurvedFire fire = new CurvedFire(level, body(level, "Blyklotet"), MissionRun.weapon("cannon"));
+    CurvedFire fire =
+        new CurvedFire(level, body(level, "Svartklotet"), MissionRun.weapon("cannon"));
     return flight -> {
       if (!flight.flying()) {
         return;
