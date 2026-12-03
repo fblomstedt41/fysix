@@ -424,6 +424,12 @@ public final class GameMatch {
    */
   private void windTo(Simulation simulation, Checkpoint resume, Texts texts) {
     for (TickInput step : resume.steps()) {
+      // An event the earlier play set off by hand is among its steps, and is listed as such.
+      for (Command command : step.commands()) {
+        if (command instanceof Command.SetOffEvent byHand) {
+          panel.setOffByHand(byHand.event());
+        }
+      }
       simulation.step(
           step,
           event -> {

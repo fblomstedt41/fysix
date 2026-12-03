@@ -318,3 +318,34 @@ The independent audit of the requirements (`docs/waves/W7/krav-oberoende-b.md`) 
 **Requirements.** FX_R11.16, FX_R10.12 and FX_R11.21 are `klar` again.
 
 **Not shown by a test, as before:** the window's part and how the forms and the panel look and read; whether a person can build a mission. The audit's note 7 (FX_R01.11 is shown as the editor's logic) and note 10 (`editor.png`) are for the human check and the image review.
+
+## Addendum, 2026-12-03: the checkpoint's button after the gate's playtest protocol (P11, P13, P16)
+
+No interface changes: `MissionRows`, `EditorModel`, `GameMatch` and `TestPanel` are inside `client-core`. The findings are those of `docs/waves/W7/spelprov.md`, section 13. The rest of what the gate's reviews found round a mission is in `0078`.
+
+**P11, the button says which checkpoint.** The addendum on the test play from a checkpoint says the button stands "with how far in it was saved". The session's row carried the seconds as its value, and the window draws a button row as a button with the row's label and nothing else (`PropertyPanel`), so the builder saw `Provspela från kontrollpunkten` and no time.
+
+- **The time is in the button's label:** `Provspela från kontrollpunkten 2.0 s in` (`Test play from the checkpoint 2.0 s in`). The row's value still says it too (`2.0 s in i provspelet`), for whoever reads a row's value.
+- **The window needed no change.** It lays the panel out again when a row's choices change, and a button row's one choice is its label, so a later checkpoint gives a new button.
+- **While no test play has saved a checkpoint** the row is words, as before: the label without a time and `Inget provspel har sparat en kontrollpunkt än.`
+
+**P13, a checkpoint is let go with the mission it was saved in.** The editor kept the latest test play's checkpoint when another level or mission was opened or a new level made, and offered it for the mission then in hand. It was refused with the words about a changed level, unless the other mission happened to save a checkpoint in the same step at the same place.
+
+- **The checkpoint is let go** when a level or a mission is opened, when a new level is made, and when a new mission is made on the level in place of one taken away. The mission the checkpoint was saved in, opened again from its file, has none either: what is open then is the file as saved, not what was test played.
+- **It is kept** through every other change to the level and the mission, undo and redo among them, where the rule of the earlier addendum decides: a play that no longer reaches the checkpoint is refused. Opening a campaign leaves the level as it is (`0074`), and so its checkpoint.
+
+**P16, a checkpoint reached after an event set off by hand.** The protocol assumed that a match's input listeners are given each step's commands, so that an event set off by hand is among a checkpoint's steps. No test showed it.
+
+- **It holds, and the test play starts:** the steps kept for a checkpoint hold `Command.SetOffEvent` in the step it was sent in, and winding forward gives it to the simulation again, so the mission's state is as it was saved.
+- **One fault found and fixed:** in the play from the checkpoint, the panel listed the event among those set off on the way without `(för hand)`. The panel learns that an event is by hand from the key that sets it off, and winding forward presses no key. `GameMatch.windTo` now tells the panel of each `SetOffEvent` among the steps before it takes the step.
+- **Not changed:** an event set off by hand is still the one command that is not recorded (the addendum above); a test play is not recorded, and its steps are kept in memory for as long as the editor is open.
+
+**What the tests show** (`CheckpointPlayTest`), each written first and seen to fail:
+
+- `theButtonItselfSaysHowFarInTheCheckpointWasSaved`: after a play past a checkpoint at two seconds the row is a button whose label and one choice are `Provspela från kontrollpunkten 2.0 s in`; after a play from it past the second checkpoint, `4.0 s in`; and the button is narrower than the panel with a time of 99999.9 s.
+- `theCheckpointOfOneMissionIsNotOfferedForAnotherOneOpenedOrANewOneMade`: with a checkpoint saved, the row is words without a button after another mission is opened, after the first is opened again, after a level is opened and a mission made for it, after a new level and a new mission, and after the mission is taken away and a new one made.
+- `aTestPlayStartsFromACheckpointReachedAfterAnEventWasSetOffByHand`: the panel's mission, whose event `smäll` never comes by itself, sets a flag, shows a goal, fails another, sets off a blast and saves a checkpoint. It is chosen with F7 and set off with F8 a second and a half in. Back in the editor the button names that time; the play from it begins at that time with the counters, flags, timers, goals and the checkpoint as saved, its panel lists `smäll (för hand)` at that time, and a second later the next second is counted and no new checkpoint is saved. It failed first on the button's label, which had no time yet; with that mended, the assertion on `(för hand)` was the one that failed, and everything it asks of the mission's state passed without a change to the code.
+
+**The text walk** (`TextWalkTest`) reaches the new text in both languages.
+
+**Not shown by a test:** how the button reads in the window, and whether its place on the mission's own page is where a builder looks for it. `editor-testplay.png` shows the panel in play, not this button.

@@ -1080,6 +1080,7 @@
     "testPlay.byHandEvent" : "  {0}",
     "testPlay.more" : "  ({0} more)",
     "editor.missionFromCheckpoint" : "Test play from the checkpoint",
+    "editor.missionFromCheckpointAt" : "Test play from the checkpoint {0} s in",
     "editor.missionFromCheckpointHelp" : "Starts a test play where the latest test play saved its checkpoint, with the mission's state as it was saved: the test play is wound forward to it.",
     "editor.missionCheckpointAt" : "{0} s into the test play",
     "editor.missionNoCheckpoint" : "No test play has saved a checkpoint yet.",
