@@ -71,7 +71,9 @@ class ExtremeNumbersTest {
             .filter(p -> p.severity() == Problem.Severity.ERROR)
             .toList();
     assertTrue(errors.isEmpty(), "the base level: " + errors);
-    PLAYS.set(0);
+    for (int mode = 0; mode < MODES.size(); mode++) {
+      PLAYS.set(mode, 0);
+    }
     List<Field> fields = fields();
     assertTrue(fields.size() > 50, fields.size() + " numeric fields found");
     List<String> failures = new ArrayList<>();
@@ -105,12 +107,25 @@ class ExtremeNumbersTest {
       }
     }
     assertTrue(failures.isEmpty(), "seed " + seed + "; " + String.join("\n", failures));
-    assertTrue(PLAYS.get() > cases.size() / 4, PLAYS.get() + " of " + cases.size() + " played");
+    int played = 0;
+    for (int mode = 0; mode < MODES.size(); mode++) {
+      played += PLAYS.get(mode);
+      // Each mode on its own, so that one whose matches all stop at the check fails the test
+      // (architecture review W6, round 2, N2).
+      assertTrue(
+          PLAYS.get(mode) > cases.size() / 10,
+          MODES.get(mode) + ": " + PLAYS.get(mode) + " of " + cases.size() + " played");
+    }
+    assertTrue(played > cases.size() / 4, played + " of " + cases.size() + " played");
   }
 
-  /** How many matches the sweep played. */
-  private static final java.util.concurrent.atomic.AtomicInteger PLAYS =
-      new java.util.concurrent.atomic.AtomicInteger();
+  /** The modes the sweep plays each level in. */
+  private static final List<String> MODES =
+      List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.WAVES);
+
+  /** How many matches the sweep played, by mode, in the order of {@link #MODES}. */
+  private static final java.util.concurrent.atomic.AtomicIntegerArray PLAYS =
+      new java.util.concurrent.atomic.AtomicIntegerArray(MODES.size());
 
   /**
    * Runs what the editor and the game run on a level, and says what went wrong: an exception other
@@ -129,7 +144,7 @@ class ExtremeNumbersTest {
               // The aids refuse a malformed level, as their contract says.
             }
             Simulations.check(level, PLAY.tuning(), PLAY.players());
-            for (String mode : List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.WAVES)) {
+            for (String mode : MODES) {
               List<Pilot> pilots = new ArrayList<>();
               for (int seat = 0; seat < PLAY.players(); seat++) {
                 // In the waves the players are one team.
@@ -146,7 +161,7 @@ class ExtremeNumbersTest {
                       mode,
                       PLAY.ships());
               if (Simulations.check(setup).isEmpty()) {
-                PLAYS.incrementAndGet();
+                PLAYS.incrementAndGet(MODES.indexOf(mode));
                 String failure = played(setup);
                 played[0] = played[0] != null ? played[0] : failure;
               }
