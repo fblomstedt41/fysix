@@ -6,11 +6,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Supplier;
 import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.sim.api.MatchSetup;
 
 /**
  * Saves every flight of the lab as two files: the recording, and the tuning values that were in use
- * when the flight ended; and the recording of every duel (FX_R18.09). They are what a test flight
- * or a playtest leaves behind for the reviewers.
+ * when the flight ended; and the recording of every match, named by its mode (FX_R18.09,
+ * docs/adr/0078). They are what a test flight or a playtest leaves behind for the reviewers.
  */
 public final class FlightFiles {
 
@@ -54,20 +55,51 @@ public final class FlightFiles {
   }
 
   /**
-   * Saves the recording of a duel. One that cannot be saved is reported in the log and otherwise
-   * ignored.
+   * Saves the recording of a match under a name that says what was played (docs/adr/0078): {@code
+   * duell-}, {@code lopp-}, {@code vagor-} or {@code uppdrag-}, then the time of saving and the
+   * number of the file among those saved. The mode is the first word of the recording's setup; a
+   * recording that names none of the others is saved as a duel's, as every match was before. One
+   * that cannot be saved is reported in the log and otherwise ignored.
    *
    * @param replay the recording
    */
-  public void saveDuel(Replay replay) {
+  public void saveMatch(Replay replay) {
     saved++;
-    Path file = directory.resolve("duell-" + stamp.get() + "-" + saved + ".replay");
+    String mode = replay.header().setup().split(" ", 2)[0];
+    Path file = directory.resolve(prefix(mode) + stamp.get() + "-" + saved + ".replay");
     try {
       Files.createDirectories(directory);
       Files.writeString(file, replay.write(), StandardCharsets.UTF_8);
-      logger.log(System.Logger.Level.INFO, "Duellen sparad i " + file);
+      logger.log(
+          System.Logger.Level.INFO,
+          switch (mode) {
+                case MatchSetup.RACE, MatchSetup.RACE_FIRST -> "Loppet sparat i ";
+                case MatchSetup.WAVES -> "Vågorna sparade i ";
+                case MatchSetup.MISSION -> "Uppdraget sparat i ";
+                default -> "Duellen sparad i ";
+              }
+              + file);
     } catch (IOException e) {
-      logger.log(System.Logger.Level.WARNING, "Duellen kunde inte sparas i " + directory, e);
+      logger.log(
+          System.Logger.Level.WARNING,
+          switch (mode) {
+                case MatchSetup.RACE, MatchSetup.RACE_FIRST -> "Loppet kunde inte sparas i ";
+                case MatchSetup.WAVES -> "Vågorna kunde inte sparas i ";
+                case MatchSetup.MISSION -> "Uppdraget kunde inte sparas i ";
+                default -> "Duellen kunde inte sparas i ";
+              }
+              + directory,
+          e);
     }
+  }
+
+  /** How the file of a mode's recording begins. */
+  private static String prefix(String mode) {
+    return switch (mode) {
+      case MatchSetup.RACE, MatchSetup.RACE_FIRST -> "lopp-";
+      case MatchSetup.WAVES -> "vagor-";
+      case MatchSetup.MISSION -> "uppdrag-";
+      default -> "duell-";
+    };
   }
 }
