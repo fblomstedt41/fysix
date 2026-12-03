@@ -1,0 +1,12 @@
+{
+  "formatVersion" : 1,
+  "won" : [ {
+    "player" : "",
+    "mission" : "missions/prov.json",
+    "stars" : 2
+  }, {
+    "player" : "Ada",
+    "mission" : "missions/provflygning.json",
+    "stars" : 3
+  } ]
+}

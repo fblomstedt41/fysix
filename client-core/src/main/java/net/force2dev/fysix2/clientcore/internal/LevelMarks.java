@@ -214,12 +214,8 @@ final class LevelMarks {
       List<Integer> players,
       double scale,
       DrawList out) {
-    Palette colour = turret.team() < 0 ? Palette.EMBER : Palette.LIGHT;
-    for (int slot = 0; view != null && slot < view.shipCount(); slot++) {
-      if (turret.team() >= 0 && view.status(slot).team() == turret.team()) {
-        colour = GameScene.colour(players, slot);
-      }
-    }
+    Palette colour =
+        turret.team() < 0 ? Palette.EMBER : teamColour(view, turret.team(), players, Palette.LIGHT);
     float x = camera.screenX(turret.x(), width);
     float y = camera.screenY(turret.y(), height);
     float r = (float) Math.max(SMALLEST_TURRET * scale, turret.radius() * camera.zoom());
@@ -371,6 +367,22 @@ final class LevelMarks {
         out);
   }
 
+  /**
+   * The colour of a team's mark: its one ship's colour, or, for a team that several ships share as
+   * the players do in the waves, the light of no one player (bildgranskare W6, B3).
+   */
+  private static Palette teamColour(WorldView view, int team, List<Integer> players, Palette none) {
+    Palette colour = none;
+    int ships = 0;
+    for (int slot = 0; view != null && team >= 0 && slot < view.shipCount(); slot++) {
+      if (view.status(slot).team() == team) {
+        colour = GameScene.colour(players, slot);
+        ships++;
+      }
+    }
+    return ships == 1 ? colour : none;
+  }
+
   private static void addPad(
       PadDef pad,
       WorldView view,
@@ -380,12 +392,7 @@ final class LevelMarks {
       List<Integer> players,
       double scale,
       DrawList out) {
-    Palette owner = Palette.LIGHT;
-    for (int slot = 0; view != null && slot < view.shipCount(); slot++) {
-      if (pad.team() >= 0 && view.status(slot).team() == pad.team()) {
-        owner = GameScene.colour(players, slot);
-      }
-    }
+    Palette owner = teamColour(view, pad.team(), players, Palette.LIGHT);
     float left = camera.screenX(pad.x() - pad.width() / 2, width);
     float right = camera.screenX(pad.x() + pad.width() / 2, width);
     float top = camera.screenY(pad.y(), height);

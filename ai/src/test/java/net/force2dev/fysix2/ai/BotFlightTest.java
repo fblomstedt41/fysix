@@ -12,6 +12,8 @@ import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -149,6 +151,77 @@ class BotFlightTest {
         assertTrue(firstKill >= 0, where + ": one shot the other down within a minute");
       }
     }
+  }
+
+  @Test
+  @Krav("FX_R12.02")
+  void aBotLowOnFuelLandsOnAPadThatStandsOnAPlanetAndFillsUp() throws IOException {
+    // Vågbrytaren's pad stands 15 e above its planet, so the path of a bot sinking onto it ends on
+    // the planet: its crash avoidance lifted it off every time, and it ran dry above the pad
+    // (level review W6, B1; telemetry W6, D1). Here it duels an idle ship on the far side, with a
+    // burn rate ten times the shipped one, so that it needs the pad within seconds.
+    LevelDef waves = DuelLevelsTest.level("levels/vagbrytaren.json");
+    LevelDef level = asDuel(waves);
+    double full = BotWorlds.fighter().fuel();
+    for (String difficulty : BotWorlds.LEVELS) {
+      MatchSetup plain = DuelLevelsTest.setup(level, BotWorlds.modern(), 2);
+      MatchSetup setup =
+          new MatchSetup(
+              level,
+              BotWorlds.tuning().with("fuel.engineRate", 10),
+              plain.rules(),
+              plain.weapons(),
+              List.of(plain.pilots().get(0), new Pilot(BotWorlds.fighter(), 1, 3)),
+              0L);
+      Simulation sim = Simulations.create(setup);
+      Bot bot = BotWorlds.bot(difficulty, 0);
+      double lowest = full;
+      boolean filled = false;
+      for (int t = 0; t < 120 * 60 && !filled; t++) {
+        List<PlayerInput> inputs = List.of(bot.decide(sim.view(), 0), PlayerInput.NONE);
+        sim.step(new TickInput(sim.tick(), inputs, List.of()), e -> {});
+        double fuel = sim.view().status(0).fuel();
+        lowest = StrictMath.min(lowest, fuel);
+        filled = lowest < 0.25 * full && fuel > 0.9 * full && sim.view().ship(0).landed();
+      }
+      assertTrue(lowest < 0.25 * full, difficulty + ": it ran low: " + lowest);
+      assertTrue(filled, difficulty + ": it filled up on the pad");
+    }
+  }
+
+  /** A level of the Waves made a duel's: the same field, without the computer's ships. */
+  private static LevelDef asDuel(LevelDef l) {
+    return new LevelDef(
+        l.formatVersion(),
+        l.name(),
+        l.width(),
+        l.height(),
+        l.walls(),
+        l.bodies(),
+        l.freeBodies(),
+        l.spawns(),
+        l.uniformGravity(),
+        l.deadlyWalls(),
+        l.description(),
+        l.builder(),
+        l.edge(),
+        l.drag(),
+        l.fuel(),
+        List.of(MatchSetup.DUEL),
+        l.gravityRole(),
+        l.minView(),
+        l.maxView(),
+        l.gravityPoints(),
+        l.pads(),
+        l.zones(),
+        l.gates(),
+        l.turrets(),
+        l.pickups(),
+        l.containers(),
+        l.mines(),
+        List.of(),
+        List.of(),
+        List.of());
   }
 
   static LevelDef withSpawns(LevelDef l, List<SpawnDef> spawns) {

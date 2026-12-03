@@ -30,6 +30,11 @@ import net.force2dev.fysix2.format.internal.WeaponV2ToV3;
  * <p>Reading is strict: an unknown field, a missing field, a wrong type or a file from a newer
  * version of the game is an error that names the file and the field (FX_R11.14, FX_R19.05). A file
  * from an older version is migrated on the way in.
+ *
+ * <p>A value given as {@code null} is refused in every file, naming its field, except in the four
+ * fields that are null by design: a body's {@code orbit} and {@code star} ({@link BodyDef}), an
+ * orbit's {@code around} ({@link OrbitDef}) and a weapon's {@code mine} ({@link WeaponDef}). That
+ * holds for a list, an entry of a list or of a map, a text and a record alike.
  */
 public final class Formats {
 

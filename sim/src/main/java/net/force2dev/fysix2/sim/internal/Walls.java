@@ -277,6 +277,18 @@ final class Walls {
     return false;
   }
 
+  /**
+   * Tells whether a point is inside one wall: its polygon, or for a door the slab as far as it is
+   * out, so that what lies where a door will come is not inside it yet.
+   *
+   * @param w the wall, as {@link #wallOf} names it
+   */
+  boolean inWall(int w, double px, double py) {
+    return w < firstDoor
+        ? Geometry.inPolygon(walls.get(w).points(), px, py)
+        : insideDoor(w - firstDoor, px, py);
+  }
+
   /** Tells whether a point is inside a door as far as it is out: crossings of its four edges. */
   private boolean insideDoor(int d, double px, double py) {
     int first = firstDoorEdge + 4 * d;

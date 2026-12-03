@@ -1,0 +1,33 @@
+{
+  "formatVersion" : 1,
+  "profiles" : [ {
+    "name" : "Ada",
+    "colour" : "green",
+    "controls" : {
+      "device" : "keyboard",
+      "steering" : "turn",
+      "keys" : {
+        "TURN_LEFT" : "Left",
+        "TURN_RIGHT" : "Right",
+        "THRUST" : "Up",
+        "RETRO" : "Down",
+        "FIRE" : ".",
+        "ABILITY" : ",",
+        "SECONDARY" : "-",
+        "ZOOM_FULL" : "M",
+        "ZOOM_IN" : "L",
+        "ZOOM_OUT" : "K"
+      }
+    },
+    "stats" : {
+      "matches" : 1,
+      "wins" : 0,
+      "shotsFired" : 3,
+      "hits" : 1,
+      "kills" : 0,
+      "losses" : 1,
+      "ownCrashes" : 0,
+      "flightSeconds" : 12.5
+    }
+  } ]
+}

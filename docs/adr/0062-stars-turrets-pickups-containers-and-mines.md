@@ -81,3 +81,13 @@ Each object has a shape of its own, so that colour alone never tells two apart (
 - **Reference sums change** with the tuning values, which the sum covers: the simulation's (`DeterminismTest`, `0x6385c33fd02e415c`) and the duel's (`MatchDeterminismTest`, `0x46aa853d0e192d30`); the flight lab's version 1 recording sample ends in `c3a9684da8200388`.
 - **The lab screen's reference image** (`golden/macos-aarch64/lab-screen.png`) shows the number of tuning values below the panel, which grows; it must be recorded anew, after the image review, in a commit of its own.
 - The text walk pressed the panel's key down a hundred times, which with more values went round to the top; it now presses it forty times.
+
+## Addendum, 2026-12-03: what the W6 gate's reviews found
+
+The physics review is `docs/waves/W6/flyglabb.md` and the architecture review `docs/waves/W6/arkitektur.md`, both of `9a6a186`.
+
+- **B2, the turret's lead knows the level's drag.** It led for the muzzle speed alone, while the level's drag slows every shot on its way. On a level with drag 0.1 it hit 48 % of shots at a ship crossing at 100 e/s, and none at 200 or 400 e/s.
+  - **Now,** on a level with drag `d`, it leads for the shot's way under that drag, `speed × (1 − e^(−d·t)) / d`. The meeting time is the least positive root of `|p + v·t|` equal to that way, found by Newton's method from the moment of firing; the difference of the two is concave in time, so the method climbs to the first root from below and finds none when there is none. The shot's reach within its life shrinks with the drag in the same way.
+  - **Without drag** the turret aims exactly as before, by the same formula, so no reference sum changed.
+  - **Still not led for:** gravity, as before (the lowest difficulty of FX_R06.10); the ship's own slowing by the drag (it is taken to fly on straight at its velocity, as it is taken to ignore gravity); and a zone's drag and current. A zone acts only where the shot is inside it, so leading for it means following the shot through the zones step by step, as the predicted path does; that belongs with the turret's higher difficulties, not this one.
+  - **Test:** `TurretTest.itLeadsForTheLevelsDragOnItsShotAndHitsAShipThatHoldsItsSpeed`: a ship that holds 200 e/s against drag 0.1 with its engine, 600 e from the turret. With the old lead none of its 44 shots hit; now every shot hits.

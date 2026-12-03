@@ -57,6 +57,9 @@ public final class Bots {
    * @param seed the seed of its aim errors; the same seed gives the same bot
    * @return the bot
    * @throws IllegalArgumentException when the data has no such level
+   * @throws IllegalStateException from {@link Bot#decide}, when it is asked to fly a slot of the
+   *     players, or a ship whose class is not among the given ships: a match that {@code
+   *     Simulations.check} accepts has neither
    */
   public static Bot computer(
       BotsDef bots,

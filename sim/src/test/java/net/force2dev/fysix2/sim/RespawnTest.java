@@ -305,4 +305,53 @@ class RespawnTest {
     long lost = only(events, SimEvent.Destroyed.class).stream().filter(d -> d.slot() == 0).count();
     assertTrue(lost >= 2, "destroyed again once its protection was over: " + lost);
   }
+
+  @Test
+  @Krav({"FX_R07.14", "FX_R04.19"})
+  void aShipPushedOffAStartPointBesideAWallGoesWhereThereIsRoomNotIntoTheWall() {
+    // Two start points 3 e apart, 10 and 7 e from a wall's face at x 1000, and a pull toward the
+    // wall. The ships push apart at the start: the second against the wall, where it stays, the
+    // first into a fire that burns it. When the first comes back, both points are taken, and the
+    // second is pushed off the first's: straight away from it would be 3 e into the wall (flight
+    // lab W6, H1).
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .box("vägg", 1000, 1000, 1100, 3000)
+            .uniformGravity(50, 0)
+            .zone(
+                "eld",
+                0,
+                1500,
+                987,
+                2500,
+                new net.force2dev.fysix2.format.api.Point(0, 0),
+                0,
+                new net.force2dev.fysix2.format.api.Point(0, 0),
+                500,
+                false)
+            .spawn(990, 2000, 90)
+            .spawn(993, 2000, 90)
+            .build();
+    Simulation sim = Simulations.create(setup(level, TestWorlds.modern(), 3, 3));
+    List<SimEvent> events = until(sim, SimEvent.Respawned.class, List.of(IDLE, IDLE));
+    SimEvent.Respawned back = only(events, SimEvent.Respawned.class).get(0);
+    assertEquals(0, back.slot());
+    assertEquals(0, back.spawn(), "at its own start point, with none free");
+    // Pushed aside into room, it lies clear of the ship that came back, which stays on its start
+    // point. The old push, straight into the wall and led out again across the wall's face, left
+    // the two overlapping, and their collision knocked the returning ship 8 e off its start point
+    // toward the fire (requirements review W6 round 2, B2).
+    double apart =
+        StrictMath.hypot(
+            sim.view().ship(1).x() - sim.view().ship(0).x(),
+            sim.view().ship(1).y() - sim.view().ship(0).y());
+    assertTrue(apart >= 2 * 6 - 1e-6, "the two ships lie " + apart + " e apart");
+    assertEquals(990, sim.view().ship(0).x(), 0.5, "the ship that came back, on its start point");
+    assertEquals(2000, sim.view().ship(0).y(), 0.5, "the ship that came back, on its start point");
+    for (int t = 0; t < 120; t++) {
+      double x = sim.view().ship(1).x();
+      assertTrue(x <= 1000 - 6 + 1e-6, "the second ship touches the wall at x " + x);
+      TestWorlds.runAll(sim, 1, List.of(IDLE, IDLE));
+    }
+  }
 }

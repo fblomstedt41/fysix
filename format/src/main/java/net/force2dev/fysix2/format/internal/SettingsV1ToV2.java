@@ -29,6 +29,12 @@ public final class SettingsV1ToV2 implements Migration {
         }
       }
       JsonNode effects = settings.remove("effects");
+      if (effects != null && !effects.isNumber()) {
+        // Anything but a number is refused: a null or a word was read as a share of 0 without a
+        // word, true as 1 and a number in quotes as that number (architecture review W6, round 2,
+        // D3; round 3, N9).
+        throw new IllegalArgumentException("effects: the value is of the wrong kind");
+      }
       double share = effects == null ? 1.0 : effects.asDouble();
       for (String field : FIELDS) {
         settings.put(field, share);

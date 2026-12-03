@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.ai;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -53,8 +54,14 @@ import org.junit.jupiter.api.Test;
 @Tag("slow")
 class EnemyLadderTest {
 
-  /** A waves match ends here at the latest; the players then win, having survived. */
-  private static final double WAVES_LIMIT = 300;
+  /**
+   * A waves match is stopped here at the latest. It is played under the shipped rule set, which has
+   * no time limit, so a match still on here is neither won nor lost: it is counted apart, so that a
+   * match that cannot end is seen (level review W6, N7). The level review's second round played
+   * these matches on to this limit and saw the last end at 442 s; one still on here has locked, and
+   * fails the test that every match ends (requirements review W6 round 2, N5).
+   */
+  private static final double WAVES_LIMIT = 3600;
 
   /** A duel ends here at the latest; one that does is a draw. */
   private static final double DUEL_LIMIT = 180;
@@ -77,9 +84,19 @@ class EnemyLadderTest {
    */
   static final double MOST_SHIP_CRASHES = 0.025;
 
-  /** What the waves at one enemy level came to. */
+  /**
+   * What the waves at one enemy level came to: the players won by beating the last wave, lost when
+   * none of them was left, and the seeds of the matches still on at the limit.
+   */
   record WavesRun(
-      String level, List<Integer> scores, int beaten, int won, int ships, int crashes) {}
+      String level,
+      List<Integer> scores,
+      int beaten,
+      int won,
+      int lost,
+      List<Integer> undecided,
+      int ships,
+      int crashes) {}
 
   /** What one step of the duels of an enemy type came to. */
   record Step(String type, String harder, String easier, int matches, int wins, int losses) {}
@@ -107,11 +124,14 @@ class EnemyLadderTest {
 
   private static void playWaves() throws IOException {
     LevelDef level = breakwater();
-    RuleSet rules = SoakTest.limited(BotWorlds.modern(), WAVES_LIMIT);
+    RuleSet rules = BotWorlds.modern();
+    long limit = StrictMath.round(WAVES_LIMIT * 120);
     for (String difficulty : BotWorlds.LEVELS) {
       List<Integer> scores = new ArrayList<>();
       int beaten = 0;
       int won = 0;
+      int lost = 0;
+      List<Integer> undecided = new ArrayList<>();
       int ships = 0;
       int crashes = 0;
       for (int s = 0; s < WAVE_SEEDS; s++) {
@@ -139,7 +159,7 @@ class EnemyLadderTest {
         }
         SplittableRandom random = new SplittableRandom(s);
         int livesTaken = 0;
-        while (!sim.view().match().over()) {
+        while (!sim.view().match().over() && sim.tick() < limit) {
           List<PlayerInput> inputs = new ArrayList<>();
           for (int k = 0; k < sim.view().shipCount(); k++) {
             // The players' first second drawn from the seed, as in the soak.
@@ -172,10 +192,16 @@ class EnemyLadderTest {
         }
         int beatenHere = sim.view().waves().beaten();
         beaten += beatenHere;
-        won += sim.view().match().winner() >= 0 ? 1 : 0;
+        if (!sim.view().match().over()) {
+          undecided.add(s);
+        } else if (sim.view().match().winner() >= 0) {
+          won++;
+        } else {
+          lost++;
+        }
         scores.add(livesTaken + 10 * (sim.view().waves().waves() - beatenHere));
       }
-      WAVES.add(new WavesRun(difficulty, scores, beaten, won, ships, crashes));
+      WAVES.add(new WavesRun(difficulty, scores, beaten, won, lost, undecided, ships, crashes));
     }
   }
 
@@ -281,19 +307,25 @@ class EnemyLadderTest {
             + WAVE_SEEDS
             + " frön per nivå, högst "
             + (int) WAVES_LIMIT
-            + " s. Fiendernas poäng: tagna liv och tio för varje våg som inte slogs.\n\n");
+            + " s, under Modern utan tidsgräns. Fiendernas poäng: tagna liv och tio för varje våg"
+            + " som inte slogs. Spelarna vann när sista vågen slogs och förlorade när ingen av dem"
+            + " var kvar; en match som pågick vid gränsen är oavgjord, med fröet.\n\n");
     report.append(
-        "| Fiender | Poäng per frö | Slagna vågor | Spelarna vann | Skepp in | Döda mot kropp eller vägg |\n");
-    report.append("|---|---|---|---|---|---|\n");
+        "| Fiender | Poäng per frö | Slagna vågor | Spelarna vann | Spelarna förlorade |"
+            + " Oavgjorda vid gränsen (frön) | Skepp in | Döda mot kropp eller vägg |\n");
+    report.append("|---|---|---|---|---|---|---|---|\n");
     for (WavesRun run : WAVES) {
       report.append(
           String.format(
               Locale.ROOT,
-              "| %s | %s | %d | %d | %d | %d (%.1f %%) |%n",
+              "| %s | %s | %d | %d | %d | %d %s | %d | %d (%.1f %%) |%n",
               run.level(),
               run.scores(),
               run.beaten(),
               run.won(),
+              run.lost(),
+              run.undecided().size(),
+              run.undecided(),
               run.ships(),
               run.crashes(),
               100.0 * run.crashes() / StrictMath.max(1, run.ships())));
@@ -329,6 +361,22 @@ class EnemyLadderTest {
     Path out = Path.of("build", "bots", "fiender.md");
     Files.createDirectories(out.getParent());
     Files.writeString(out, report.toString(), StandardCharsets.UTF_8);
+  }
+
+  @Test
+  @Krav("FX_R09.01.04")
+  void everyMatchOfTheWavesEndsWonOrLostBeforeTheLimit() throws IOException {
+    play();
+    for (WavesRun run : WAVES) {
+      assertTrue(
+          run.undecided().isEmpty(),
+          run.level()
+              + " enemies: still on at "
+              + (int) WAVES_LIMIT
+              + " s with the seeds "
+              + run.undecided());
+      assertEquals(WAVE_SEEDS, run.won() + run.lost(), run.level() + ": won and lost");
+    }
   }
 
   @Test

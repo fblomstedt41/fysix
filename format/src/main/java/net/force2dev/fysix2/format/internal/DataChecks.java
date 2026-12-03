@@ -92,6 +92,9 @@ public final class DataChecks {
    * @throws FormatException naming the first value that is wrong
    */
   public static WeaponDef weapon(WeaponDef weapon, String source) {
+    // Ships, turrets and pickups name it; without a name nothing could (architecture review W6,
+    // N5).
+    require(weapon.id() != null && !weapon.id().isBlank(), source, "id: must not be empty");
     require(notNegative(weapon.muzzleSpeed()), source, "muzzleSpeed: must not be negative");
     require(positive(weapon.fireRate()), source, "fireRate: must be positive");
     require(positive(weapon.shotMass()), source, "shotMass: must be positive");

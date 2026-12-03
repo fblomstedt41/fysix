@@ -30,6 +30,9 @@ final class EnemyWaves {
   /** The players' slots: the first ones. */
   private final int players;
 
+  /** How long each player's ship has sat landed with its tank empty. */
+  private final Stranded stranded;
+
   /** The wave under way or coming, from 0. */
   private int wave;
 
@@ -49,13 +52,20 @@ final class EnemyWaves {
   int winner = Duel.NO_TEAM;
 
   EnemyWaves(
-      boolean on, List<WaveDef> waves, Computers computers, Ships ships, Rules rules, int players) {
+      boolean on,
+      List<WaveDef> waves,
+      Computers computers,
+      Ships ships,
+      Rules rules,
+      int players,
+      Tuning tuning) {
     this.on = on && !waves.isEmpty();
     this.waves = waves;
     this.computers = computers;
     this.ships = ships;
     this.rules = rules;
     this.players = players;
+    this.stranded = new Stranded(players, tuning);
     this.countdown = this.on ? steps(waves.get(0).pause()) : 0;
   }
 
@@ -88,6 +98,32 @@ final class EnemyWaves {
         out.add(new SimEvent.WaveBegan(now, wave + 1, sentShips));
       }
     }
+  }
+
+  /**
+   * Counts the steps a player's ship has sat landed with its tank empty, in a match of the Waves
+   * where fuel is burnt. When it has done so as long as a destroyed ship waits to come back, the
+   * caller brings it back, at its start point and with its lives: with no time limit, a player that
+   * could neither lift off nor be reached would otherwise keep the match from ending (level review
+   * W6, H1). The computer's ships are not brought back.
+   *
+   * @param i the slot
+   * @param dry whether its ship is landed with the tank empty, in a match where fuel is burnt
+   * @return true when it is to be brought back now
+   */
+  boolean stillDry(int i, boolean dry) {
+    if (i >= players) {
+      return false;
+    }
+    if (!on || over) {
+      stranded.reset(i);
+      return false;
+    }
+    if (!stranded.count(i, dry)) {
+      return false;
+    }
+    stranded.reset(i);
+    return true;
   }
 
   /** Decides, after a step, whether the match is over and whether the players won. */
@@ -142,6 +178,10 @@ final class EnemyWaves {
     h = StateHash.mix(h, countdown);
     h = StateHash.mix(h, beaten);
     h = StateHash.mix(h, over ? 1 : 0);
-    return StateHash.mix(h, winner);
+    h = StateHash.mix(h, winner);
+    for (int i = 0; i < players; i++) {
+      h = StateHash.mix(h, stranded.ticks(i));
+    }
+    return h;
   }
 }

@@ -126,15 +126,22 @@ class WavesGameTest {
           .replace("\"minView\" : 180", "\"minView\" : 1200");
 
   /**
-   * The shipped bots, but for the hard level, which thinks again only every two seconds and keeps
-   * to its plan between; the other levels think again within a fifth of a second.
+   * The shipped bots, but for one level, which thinks again only every two seconds and keeps to its
+   * plan between; the other levels think again within a third of a second.
    */
-  private static byte[] slowHardBots() throws java.io.IOException {
+  private static byte[] slowBots(String level) throws java.io.IOException {
     java.nio.file.Path assets = java.nio.file.Path.of(System.getProperty("fysix.assets"));
     String bots = java.nio.file.Files.readString(assets.resolve("data/bots.json"));
-    String hard = "\"id\" : \"hard\",\n    \"reactionTime\" : 0.05";
-    assertTrue(bots.contains(hard), "the shipped hard level");
-    return bots.replace(hard, "\"id\" : \"hard\",\n    \"reactionTime\" : 2")
+    java.util.regex.Matcher shipped =
+        java.util.regex.Pattern.compile(
+                "\"id\" : \"" + level + "\",\\n    \"reactionTime\" : [0-9.]+")
+            .matcher(bots);
+    assertTrue(shipped.find(), "the shipped " + level + " level");
+    return (bots.substring(0, shipped.start())
+            + "\"id\" : \""
+            + level
+            + "\",\n    \"reactionTime\" : 2"
+            + bots.substring(shipped.end()))
         .getBytes(StandardCharsets.UTF_8);
   }
 
@@ -144,11 +151,17 @@ class WavesGameTest {
    */
   private static GameSessionTest.Game oneDrone(String enemies, List<GamePane> drawn)
       throws java.io.IOException {
+    return oneDrone(enemies, "hard", drawn);
+  }
+
+  /** As {@link #oneDrone(String, List)}, with the given level of the bots' data the slow one. */
+  private static GameSessionTest.Game oneDrone(String enemies, String slow, List<GamePane> drawn)
+      throws java.io.IOException {
     MemoryHome home = new MemoryHome();
     home.files.put("banor/dronaren.json", ONE_DRONE.getBytes(StandardCharsets.UTF_8));
     GameSessionTest.Game game =
         new GameSessionTest.Game(
-            Map.of("data/bots.json", slowHardBots()), null, System.getLogger("test"), home);
+            Map.of("data/bots.json", slowBots(slow)), null, System.getLogger("test"), home);
     game.press("Enter");
     game.select("Läge");
     for (int i = 0; i < 3; i++) {
@@ -213,6 +226,10 @@ class WavesGameTest {
     GameSessionTest.Game medium = oneDrone("medel", new ArrayList<>());
     int mediumPlans = plansOfTheDrone(medium.recordings.get(0));
     assertTrue(mediumPlans > 15, "the medium pilot thinks again and again: " + mediumPlans);
+    // And the easy level, made the slow one in its turn (krav.md W6, N3).
+    GameSessionTest.Game easy = oneDrone("lätta", "easy", new ArrayList<>());
+    int easyPlans = plansOfTheDrone(easy.recordings.get(0));
+    assertTrue(easyPlans <= 3, "the easy pilot, chosen, is the slowed one: " + easyPlans);
   }
 
   /** The drone's outline: its sides, each as a share of the first. */
@@ -264,6 +281,59 @@ class WavesGameTest {
     for (int i = 0; i < droneSides.size(); i++) {
       assertEquals(droneSides.get(i), embers.get(0).get(i), 0.01, "the drone's side " + i);
     }
+  }
+
+  @Test
+  @Krav("FX_R09.01.04")
+  void onTheWaveLevelThePlayersStartOnThePlanetUnhurtAndTheirSharedPadIsNoOnesColour() {
+    // Two players together on Vågbrytaren, before the first wave: both have come to rest landed
+    // and whole, not fallen onto the planet's slope (bildgranskare W6, B2), and the pad of the
+    // team they share is drawn in the light of no one player (B3).
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 3; i++) {
+      game.press("Right");
+    }
+    assertEquals("Vågor", game.value("Läge"));
+    assertEquals("Vågbrytaren", game.value("Bana"));
+    game.select("Starta");
+    game.press("Enter");
+    for (int f = 0; f < 60 * 4; f++) {
+      game.session.frame(1.0 / 60);
+    }
+    var view = game.session.view();
+    for (int slot = 0; slot < 2; slot++) {
+      assertTrue(view.ship(slot).landed(), "player " + (slot + 1) + ": " + view.ship(slot));
+      assertEquals(100, view.status(slot).hull(), 1e-9, "player " + (slot + 1) + " is unhurt");
+    }
+    List<DrawList.Polyline> tops = new ArrayList<>();
+    for (DrawList.Shape shape : game.session.panes(1280, 720).get(0).scene().shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && !line.closed()
+          && line.size() == 2
+          && line.y(0) == line.y(1)
+          && line.strength() == 1f) {
+        tops.add(line);
+      }
+    }
+    assertEquals(1, tops.size(), "the pad's top");
+    assertEquals(Palette.LIGHT, tops.get(0).colour(), "the shared team's pad");
+    // The first wave comes after 5 s. The line that it has come lasts waves.bannerSeconds (3 s):
+    // six samples half a second apart, give or take one, while the wave lasts longer (krav.md W6,
+    // N4).
+    int announced = 0;
+    int underWay = 0;
+    for (int f = 0; f < 60 * 8; f++) {
+      game.session.frame(1.0 / 60);
+      if (f % 30 == 0) {
+        List<String> now = game.session.panes(1280, 720).get(0).hud().get(0).lines();
+        announced += now.stream().anyMatch(l -> l.startsWith("Våg 1 av 6 är här!")) ? 1 : 0;
+        underWay += now.stream().anyMatch(l -> l.startsWith("Våg 1 av 6   Fiender kvar")) ? 1 : 0;
+      }
+    }
+    assertTrue(underWay > 8, "the wave lasts longer than its line: " + underWay + " samples");
+    assertTrue(announced >= 5 && announced <= 7, "the line stays 3 s: " + announced + " samples");
   }
 
   @Test

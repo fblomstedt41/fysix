@@ -3,7 +3,6 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.DoorDef;
-import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.DoorState;
@@ -84,19 +83,6 @@ final class Doors {
                   new Point(door.x() - nx, door.y() - ny))));
     }
     return slabs;
-  }
-
-  /**
-   * The level's walls, and its doors as walls closed, for judging where things may be placed:
-   * nothing may start where a door can come, nor be put there.
-   *
-   * @param level the level
-   * @return the walls, none of them a door that moves
-   */
-  static Walls placing(LevelDef level) {
-    List<WallDef> all = new ArrayList<>(level.walls());
-    all.addAll(slabs(level.doors()));
-    return new Walls(all, level.width(), level.height());
   }
 
   /** The index of a door by its name, or -1. */

@@ -141,3 +141,8 @@ Two faults planted against the ships' flight were caught too: a ship that never 
 - **N8:** `./gradlew check` fails the render tests of `editor.png` and `lab-screen.png`, as said above.
 
 5. **(A question added to the list above.)** A new group is named in the interface's language, `grupp-1` or `group-1`, and the name is saved in the level. Should it rather come from the editor's defaults file, as every object's name does, whatever the language?
+
+## Addendum, 2026-12-03: the probe images after the W6 gate
+
+The sentence above that no probe image shows a computer ship no longer holds. Since the W6 gate, `game-enemies.png` shows one computer ship of each enemy class beside the players, and `game-waves.png` shows the computer ships of the first wave on the radar; both are approved and installed (`docs/waves/W6/bilder-runda-2.md`, `bilder-runda-3.md`; `f09a0e5`, `9908d19`). No image shows a path (requirements review W6, round 1, N7).
+

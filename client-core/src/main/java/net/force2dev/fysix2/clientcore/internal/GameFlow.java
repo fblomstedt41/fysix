@@ -450,7 +450,7 @@ public final class GameFlow {
           }
           case 1 -> labRequest = true;
           case 2 -> {
-            editor = new EditorModel(data, texts(), environment.home());
+            editor = new EditorModel(data, texts(), environment.home(), environment.logger());
             go(State.EDITOR);
           }
           case 3 -> go(State.SETTINGS);

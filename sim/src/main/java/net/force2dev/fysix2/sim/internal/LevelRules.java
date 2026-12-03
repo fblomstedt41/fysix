@@ -13,9 +13,9 @@ import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
-import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -46,14 +46,41 @@ public final class LevelRules {
   }
 
   /**
-   * Lists everything that makes a match unplayable: what makes its level unplayable for any of its
-   * ship classes, and a ship class that carries a weapon the match does not have.
+   * Lists everything that makes a match unplayable, as {@link
+   * net.force2dev.fysix2.sim.api.Simulations#check(MatchSetup)} says: first a weapon or a computer
+   * ship class without a name, alone; then a level not for the mode, a race without a gate, the
+   * Waves' players on more than one team, a turret's weapon the match lacks or that lays mines, a
+   * pilot's class carrying a weapon the match lacks, and what makes the level unplayable for the
+   * pilots' classes; and, when all that holds, the computer ships (FX_R12.06): their slots in level
+   * A, their classes and weapons, their places, the room round them and their engines.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played
    */
   public static List<String> problems(MatchSetup setup) {
-    List<String> problems = new ArrayList<>();
+    List<String> problems = missingTuning(setup.tuning());
+    if (!problems.isEmpty()) {
+      return problems;
+    }
+    for (int w = 0; w < setup.weapons().size(); w++) {
+      String id = setup.weapons().get(w).id();
+      if (id == null || id.isBlank()) {
+        // Ships and turrets name their weapons; nothing more can be judged without the name. The
+        // format refuses such a weapon in a file (architecture review W6, N5).
+        problems.add("weapons[" + w + "].id: must not be empty");
+      }
+    }
+    for (int s = 0; s < setup.ships().size(); s++) {
+      String id = setup.ships().get(s).id();
+      if (id == null || id.isBlank()) {
+        // The level's computer ships name their classes, as ships name their weapons
+        // (architecture review W6, round 2, D3).
+        problems.add("ships[" + s + "].id: must not be empty");
+      }
+    }
+    if (!problems.isEmpty()) {
+      return problems;
+    }
     if (!setup.level().modes().contains(MatchSetup.levelMode(setup.mode()))) {
       problems.add("the level is not for the mode '" + setup.mode() + "' (FX_R09.02)");
     }
@@ -83,6 +110,15 @@ public final class LevelRules {
                 + "]: fires the weapon '"
                 + turret.weapon()
                 + "', which the match does not have");
+      } else if (setup.weapons().get(weapons.indexOf(turret.weapon())).laysMines()) {
+        // A turret fires shots; one of a weapon that lays mines would never go off, and the
+        // field would have no effect (FX_R07.04; architecture review W6, N1).
+        problems.add(
+            "turrets["
+                + turret.id()
+                + "].weapon: '"
+                + turret.weapon()
+                + "' lays mines, and a turret fires shots");
       }
     }
     for (int i = 0; i < setup.pilots().size(); i++) {
@@ -171,6 +207,19 @@ public final class LevelRules {
         problems.add(where + "group: no wave sends in the group '" + enemy.group() + "'");
       }
     }
+    for (PathDef path : level.paths()) {
+      // A ship told to fly to a point beyond the field flies into the edge (architecture review
+      // W6, N3).
+      for (int p = 0; p < path.points().size(); p++) {
+        Point point = path.points().get(p);
+        if (point.x() < 0
+            || point.y() < 0
+            || point.x() > level.width()
+            || point.y() > level.height()) {
+          problems.add("paths[" + path.id() + "].points[" + p + "]: outside the playing field");
+        }
+      }
+    }
     for (int w = 0; w < level.waves().size(); w++) {
       for (String group : level.waves().get(w).groups()) {
         if (level.enemies().stream().noneMatch(e -> e.group().equals(group))) {
@@ -222,7 +271,7 @@ public final class LevelRules {
               + " a world holds (FX_R05.01.01)");
     }
     Tuning tuning = new Tuning(setup.tuning());
-    Walls walls = Doors.placing(level);
+    Walls walls = wallsInPlay(level);
     Bodies bodies = new Bodies(level.bodies());
     bodies.update(0);
     Gravity pullAt =
@@ -232,6 +281,18 @@ public final class LevelRules {
             new Zones(level.zones()),
             Rules.of(setup.rules(), level));
     double[] gravity = new double[2];
+    // The largest ship that may stand on a computer ship's place when it comes in: a player's, or
+    // another computer ship's.
+    double largest = 0;
+    for (Pilot pilot : setup.pilots()) {
+      largest = StrictMath.max(largest, pilot.ship().radius());
+    }
+    for (EnemyDef enemy : level.enemies()) {
+      ShipDef ship = Computers.classOf(enemy, setup.ships());
+      if (ship != null) {
+        largest = StrictMath.max(largest, ship.radius());
+      }
+    }
     for (EnemyDef enemy : level.enemies()) {
       String where = "enemies[" + enemy.id() + "]";
       ShipDef ship = Computers.classOf(enemy, setup.ships());
@@ -251,7 +312,22 @@ public final class LevelRules {
                   + "', which the match does not have");
         }
       }
+      int before = problems.size();
       placement(level, walls, bodies, enemy.x(), enemy.y(), ship.radius(), true, where, problems);
+      if (problems.size() == before) {
+        // A ship already there is pushed aside, its radius and the incoming one's away, and must
+        // have room there too, as at a race's gate (flight lab W6, H1).
+        placement(
+            level,
+            walls,
+            bodies,
+            enemy.x(),
+            enemy.y(),
+            ship.radius() + 2 * largest + Respawns.GAP,
+            false,
+            where + " (room for a ship pushed aside)",
+            problems);
+      }
       pullAt.at(enemy.x(), enemy.y(), gravity);
       double pull =
           StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1])
@@ -279,7 +355,10 @@ public final class LevelRules {
       List<WeaponDef> weapons,
       Rules rules,
       List<String> groups) {
-    List<String> problems = new ArrayList<>();
+    List<String> problems = missingTuning(tuningSet);
+    if (!problems.isEmpty()) {
+      return problems;
+    }
     for (String name : Tuning.NAMES) {
       String problem = Tuning.problem(name, tuningSet.value(name));
       if (problem != null) {
@@ -299,7 +378,7 @@ public final class LevelRules {
     }
     references(level, groups, problems);
     Tuning tuning = new Tuning(tuningSet);
-    Walls walls = Doors.placing(level);
+    Walls walls = wallsInPlay(level);
     Bodies bodies = new Bodies(level.bodies());
     bodies.update(0);
     if (players < 1) {
@@ -359,7 +438,16 @@ public final class LevelRules {
         String where = "gates[" + gate.id() + "] (where a racer comes back)";
         // A racer already there is pushed two radii aside, and must have room there too; and the
         // one who comes back must be able to leave (flight lab W5, round 2, D2 and D3).
-        placement(level, walls, bodies, gate.x(), gate.y(), 3 * radius + 1, false, where, problems);
+        placement(
+            level,
+            walls,
+            bodies,
+            gate.x(),
+            gate.y(),
+            3 * radius + Respawns.GAP,
+            false,
+            where,
+            problems);
         liftOff(pullAt, gate.x(), gate.y(), engine, tuning, gravity, where, problems);
       }
     }
@@ -624,49 +712,59 @@ public final class LevelRules {
       String where,
       List<String> problems) {
     if (x < 0 || y < 0 || x > level.width() || y > level.height()) {
+      // Outside a field whose edge is a wall is inside the wall round it too; one problem says it.
       problems.add(where + ": outside the playing field");
-    }
-    if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
+    } else if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
       problems.add(where + ": inside or touching a wall");
     }
     for (int b = 0; b < bodies.count; b++) {
       BodyDef body = bodies.defs[b];
-      OrbitDef orbit = body.orbit();
       double reach = body.radius() + radius;
-      if (orbit == null) {
+      if (body.orbit() == null) {
         if (distance(x, y, body.x(), body.y()) < reach) {
           problems.add(where + ": inside the body '" + body.id() + "'");
         }
-      } else {
-        // The body sweeps a ring around its centre, when that centre stands still.
-        double centreX = orbit.centerX();
-        double centreY = orbit.centerY();
-        boolean fixedCentre = orbit.around() == null;
-        for (BodyDef other : bodies.defs) {
-          if (other.id().equals(orbit.around()) && other.orbit() == null) {
-            centreX = other.x();
-            centreY = other.y();
-            fixedCentre = true;
-          }
-        }
+      } else if (fixed && bodies.circlesStillCentre(b)) {
         // A ship must not start where a body will run it over, nor stand there anchored, as a
         // turret or an anchored mine does: nothing pushes it aside. A loose object may lie in a
         // body's path, as long as it does not start inside the body.
-        if (fixedCentre && fixed) {
-          double fromCentre = distance(x, y, centreX, centreY);
-          if (StrictMath.abs(fromCentre - orbit.radius()) < reach) {
-            problems.add(where + ": in the path of the body '" + body.id() + "'");
-          }
-        } else if (distance(x, y, bodies.x[b], bodies.y[b]) < reach) {
-          // Checked where the body is at the start.
-          problems.add(where + ": inside the body '" + body.id() + "'");
+        if (bodies.inPathOf(b, x, y, radius)) {
+          problems.add(where + ": in the path of the body '" + body.id() + "'");
         }
+      } else if (distance(x, y, bodies.x[b], bodies.y[b]) < reach) {
+        // Checked where the body is at the start.
+        problems.add(where + ": inside the body '" + body.id() + "'");
       }
     }
   }
 
   private static boolean inField(LevelDef level, double x, double y) {
     return x >= 0 && y >= 0 && x <= level.width() && y <= level.height();
+  }
+
+  /**
+   * The walls a ship meets in play, as the world builds them ({@link Edges#inPlay}), every door
+   * among them closed: nothing may start where a door can come. A place, a start point or the room
+   * round them is judged against all of them (FX_R04.19; flight lab W6, round 2, B4), here and for
+   * a mission's places ({@link MissionRules}).
+   */
+  static Walls wallsInPlay(LevelDef level) {
+    return new Walls(Edges.inPlay(level), level.width(), level.height());
+  }
+
+  /**
+   * Names each value the simulation uses that a tuning set lacks or holds no number for. Nothing
+   * else can be judged without them, so they are reported alone, and the check does not throw
+   * (architecture review W6, round 3, N7).
+   */
+  private static List<String> missingTuning(TuningSet tuningSet) {
+    List<String> missing = new ArrayList<>();
+    for (String name : Tuning.NAMES) {
+      if (tuningSet == null || tuningSet.values().get(name) == null) {
+        missing.add("tuning: missing value '" + name + "'");
+      }
+    }
+    return missing;
   }
 
   private static double distance(double ax, double ay, double bx, double by) {

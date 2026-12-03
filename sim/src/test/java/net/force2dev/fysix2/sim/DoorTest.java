@@ -237,6 +237,51 @@ class DoorTest {
   }
 
   @Test
+  @Krav({"FX_R07.03.06", "FX_R07.09"})
+  void everyCheckJudgesAPlaceAgainstTheWallsOfPlayWithEveryDoorClosedAmongThem() {
+    // The world and the checks take one list of walls (Edges.inPlay): the level's own, the pads'
+    // slabs, the wall round the field and the doors, closed. Before the merge of W6's gate into W7
+    // the match's check left out the doors, and the mission's the pads and the frame.
+    java.util.function.BiFunction<Double, Double, List<String>> enemyAt =
+        (x, y) ->
+            Simulations.check(
+                MissionKit.setup(
+                    MissionKit.level()
+                        .door("sluss", 1000, 40, 1000, 440, 20, true, 100)
+                        .enemy(MissionKit.enemy("b", x, y, ""))
+                        .build(),
+                    mission().build()));
+    // The door starts open; closed, its side is at x = 1010. A fighter is 6 e in radius, and the
+    // room round a computer ship's place is its radius, twice the largest ship's and 1 e: 19 e.
+    String inside = "enemies[b]: inside or touching a wall";
+    String room = "enemies[b] (room for a ship pushed aside): inside or touching a wall";
+    assertEquals(List.of(inside), enemyAt.apply(1012.0, 300.0));
+    assertEquals(List.of(room), enemyAt.apply(1025.0, 300.0));
+    assertEquals(List.of(), enemyAt.apply(1030.0, 300.0));
+    // A mission's checkpoint in the wall round the field, or in a pad's slab, 20 e deep under it.
+    java.util.function.BiFunction<Double, Double, List<String>> checkpointAt =
+        (x, y) ->
+            Simulations.check(
+                MissionKit.setup(
+                    MissionKit.level()
+                        .pad(
+                            "plattan",
+                            1500,
+                            1000,
+                            200,
+                            -1,
+                            net.force2dev.fysix2.format.api.PadDef.FUEL)
+                        .build(),
+                    mission()
+                        .event(on("spara", MissionKit.start(), MissionKit.checkpoint(x, y, 90)))
+                        .build()));
+    String checkpoint = "mission: events[spara].actions[0]: inside or touching a wall";
+    assertEquals(List.of(checkpoint), checkpointAt.apply(3.0, 1000.0));
+    assertEquals(List.of(checkpoint), checkpointAt.apply(1500.0, 995.0));
+    assertEquals(List.of(), checkpointAt.apply(1500.0, 1010.0));
+  }
+
+  @Test
   @Krav("FX_R07.03.06")
   void evenFieldWideSlantingDoorsCostTheGridOnlyTheCellsTheyCover() {
     TestWorlds.Builder level = TestWorlds.level(200_000, 200_000).spawn(100, 100, 0);

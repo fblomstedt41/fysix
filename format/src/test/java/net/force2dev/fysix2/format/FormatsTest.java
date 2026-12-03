@@ -415,12 +415,13 @@ class FormatsTest {
         "enemies[vakt].behaviour");
     assertRejected(
         json.replace("\"behaviour\" : \"path\"", "\"behaviour\" : null"),
-        "enemies[vakt].behaviour");
+        "enemies[0].behaviour: must not be null");
     // What a ship names is the simulation's to check (ComputerShipTest); the file may name nothing
     // yet, so that the editor can hold a ship whose path is still to be drawn.
     read(json.replace("\"path\" : \"runda\"", "\"path\" : \"\""));
     assertRejected(
-        json.replace("\"escort\" : \"bombare\"", "\"escort\" : null"), "enemies[eskort]");
+        json.replace("\"escort\" : \"bombare\"", "\"escort\" : null"),
+        "enemies[2].escort: must not be null");
     assertRejected(json.replace("\"id\" : \"vakt\"", "\"id\" : \"fat\""), "fat", "more than once");
     assertRejected(
         json.replace("\"id\" : \"runda\"", "\"id\" : \"mina\""), "mina", "more than once");
@@ -522,6 +523,35 @@ class FormatsTest {
     assertRejected("{ \"formatVersion\" : 1, ", "not valid JSON");
     assertRejected("[1, 2, 3]", "JSON object");
     assertRejected("", "JSON object");
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aFileWhoseBytesAreNoTextIsRefusedNamingTheFileInEveryReader() {
+    // Four bytes that begin like UTF-32, then a character beyond Unicode: the library's decoder
+    // threw an I/O error of its own, which escaped the readers (architecture review W6, round 2).
+    byte[] garbled = {0, 0, 0, '{', 0, 0, 0, '"', -1, -1, -1, -1};
+    List<java.util.function.BiFunction<InputStream, String, Object>> readers =
+        List.of(
+            Formats::readLevel,
+            Formats::readTuning,
+            Formats::readShip,
+            Formats::readWeapon,
+            Formats::readRules,
+            Formats::readSettings,
+            Formats::readRecords,
+            Formats::readTexts,
+            Formats::readProfiles,
+            Formats::readBots,
+            Formats::readSound);
+    for (var reader : readers) {
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () -> reader.apply(new java.io.ByteArrayInputStream(garbled), "trasig.json"));
+      assertTrue(
+          error.getMessage().startsWith("trasig.json: not valid text: "), error.getMessage());
+    }
   }
 
   @Test
@@ -1198,6 +1228,53 @@ class FormatsTest {
                 Formats.readWeapon(
                     text(text.replace("\"blastReach\" : 250", "\"blastReach\" : 0")), "b.json"));
     assertTrue(error.getMessage().contains("blastReach"), error.getMessage());
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aWeaponWithoutANameIsRefusedNamingItsId() throws IOException {
+    // Read, a weapon with a null id made the match's check throw (architecture review W6, N5).
+    String cannon = Files.readString(ASSETS.resolve("data/weapons/cannon.json"));
+    for (String id : new String[] {"null", "\"\"", "\"  \""}) {
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () ->
+                  Formats.readWeapon(
+                      text(cannon.replace("\"id\" : \"cannon\"", "\"id\" : " + id)), "c.json"),
+              id);
+      assertTrue(error.getMessage().startsWith("c.json: id: "), error.getMessage());
+    }
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aListOrAnEntryOfOneGivenAsNullIsRefusedNamingIt() throws IOException {
+    // The library's own words named the record and not the field (architecture review W6, N5).
+    com.fasterxml.jackson.databind.ObjectMapper json =
+        new com.fasterxml.jackson.databind.ObjectMapper();
+    com.fasterxml.jackson.databind.node.ObjectNode level =
+        (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(minimal());
+    List<String> lists = new java.util.ArrayList<>();
+    level.properties().forEach(f -> lists.add(f.getValue().isArray() ? f.getKey() : null));
+    for (String name : lists) {
+      if (name != null) {
+        com.fasterxml.jackson.databind.node.ObjectNode copy = level.deepCopy();
+        copy.putNull(name);
+        assertRejected(json.writeValueAsString(copy), "test.json: " + name + ": must be a list");
+      }
+    }
+    com.fasterxml.jackson.databind.node.ObjectNode inner = level.deepCopy();
+    ((com.fasterxml.jackson.databind.node.ObjectNode) inner.get("paths").get(0)).putNull("points");
+    assertRejected(json.writeValueAsString(inner), "test.json: paths[0].points: must be a list");
+    com.fasterxml.jackson.databind.node.ObjectNode entry = level.deepCopy();
+    ((com.fasterxml.jackson.databind.node.ArrayNode) entry.get("paths").get(0).get("points"))
+        .insertNull(1);
+    assertRejected(
+        json.writeValueAsString(entry), "test.json: paths[0].points[1]: must not be null");
+    com.fasterxml.jackson.databind.node.ObjectNode mode = level.deepCopy();
+    ((com.fasterxml.jackson.databind.node.ArrayNode) mode.get("modes")).insertNull(0);
+    assertRejected(json.writeValueAsString(mode), "test.json: modes[0]: must not be null");
   }
 
   @Test

@@ -14,9 +14,10 @@ public final class Simulations {
 
   /**
    * Lists what makes a level unplayable under the given tuning. It never throws, whatever the level
-   * holds: a level the format would refuse ({@link
-   * net.force2dev.fysix2.format.api.LevelChecks#structure}) gives the format's message as its one
-   * problem. Otherwise it lists:
+   * or the tuning set holds: a value of {@link #tuningNames()} that the set lacks, or holds no
+   * number for, is named first and alone ({@code tuning: missing value '…'}), and a level the
+   * format would refuse ({@link net.force2dev.fysix2.format.api.LevelChecks#structure}) gives the
+   * format's message as its one problem. Otherwise it lists:
    *
    * <ul>
    *   <li>a start point inside a wall or a body, in the path of a moving body, outside the field,
@@ -29,11 +30,20 @@ public final class Simulations {
    *       a body or outside the field (FX_R09.05);
    *   <li>where the edge wraps, a place along a seam that is open on one side and walled on the
    *       other, for a ship or a loose object, which would come in inside the wall (FX_R04.19);
+   *   <li>for a computer ship (FX_R12.07): a path, zone or ship to escort named that the level
+   *       lacks, or named in the field its behaviour does not use ({@link
+   *       net.force2dev.fysix2.format.api.EnemyDef#uses}); a group no wave sends in; and a wave's
+   *       group that no ship is of;
+   *   <li>a point of a path that lies outside the field;
    *   <li>since W7 (docs/adr/0068): a door whose end lies outside the field; anything placed where
    *       a door can come, every door counted as a wall closed; a cargo inside or touching a wall,
    *       a body or a door; an anchored loose object that starts moving, or an anchored loose
    *       object or container in the path of a moving body; and cargo counted in level A.
    * </ul>
+   *
+   * <p>A wall here is every wall a ship meets in play: the level's own, the slab under each pad,
+   * every door as it stands closed, and the wall round a field whose edge is a wall (FX_R07.05,
+   * FX_R07.03.08, FX_R07.03.06).
    *
    * @param level the level
    * @param tuning the tuning values the level is to be played with
@@ -46,11 +56,24 @@ public final class Simulations {
 
   /**
    * Lists what makes a match unplayable: what {@link #check(LevelDef, TuningSet, int)} finds for
-   * any of its ship classes, a level not made for the match's mode, and a ship class or a turret
-   * that carries a weapon the match does not have. Every start point must fit the largest ship and
-   * let the weakest engine lift off, since a ship may come back at any of them; the engine is
-   * weighed down by the equipment and the rounds each pilot starts with (FX_R03.06). Like the other
-   * check it never throws.
+   * any of its ship classes, a level not made for the match's mode, a race on a level without a
+   * gate, a ship class or a turret that carries a weapon the match does not have, and a turret
+   * given a weapon that lays mines, since a turret fires shots. Every start point must fit the
+   * largest ship and let the weakest engine lift off, since a ship may come back at any of them;
+   * the engine is weighed down by the equipment and the rounds each pilot starts with (FX_R03.06).
+   * In the mode Waves the players must share the first player's team (FX_R09.01.04). A computer
+   * ship's class must be among the match's {@link MatchSetup#ships()}, carry only weapons the match
+   * has, and its place must fit it and let its engine lift off, as a start point's (FX_R12.06). Its
+   * place must also leave room, clear of walls and bodies, for a ship it pushes aside when it comes
+   * in: its own radius and twice the largest ship's, a player's or the computer's, as a race's gate
+   * does. The walls are those of play, the pads' slabs and the wall round the field among them, as
+   * for the other check. The level's loose objects, containers, mines and turrets, the players'
+   * ships and the computer's slots must together fit level A (FX_R05.01.01): one slot for each
+   * computer ship in play from the start and, in the mode Waves, as many as the largest wave sends
+   * in. A weapon of the match, or a ship class of {@link MatchSetup#ships()}, without a name is
+   * reported alone, since ships and turrets name their weapons and computer ships their classes,
+   * and nothing else can be judged without it; so is a value the match's tuning set lacks, first.
+   * Like the other check it never throws, whatever a level or a class made in memory holds.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played
@@ -61,7 +84,9 @@ public final class Simulations {
 
   /**
    * Creates a match at tick 0: one ship per pilot, of the pilot's class, at the level's start
-   * points, under the setup's rules.
+   * points, under the setup's rules. The level's computer ships take the slots after the pilots',
+   * in the order the level lists them (FX_R12.07); in the mode Waves a ship of a group comes into
+   * play with the first wave that sends the group in.
    *
    * @param setup the match
    * @return the simulation

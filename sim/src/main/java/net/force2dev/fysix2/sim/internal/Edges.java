@@ -24,14 +24,30 @@ final class Edges {
   private Edges() {}
 
   /**
+   * Every wall a ship meets in play: the level's own, its pads' slabs, the walls round the field,
+   * and its doors as they stand closed (FX_R07.03.06). The world and the check both take their
+   * walls from here, so that a place is judged against the walls it will meet (architecture review
+   * W6, round 3, N8): the check judges every door closed, whether it starts open or not, and the
+   * world moves the doors, which come last, one wall each in the level's order.
+   *
+   * @param level the level
+   * @return the walls, the doors' slabs last
+   */
+  static List<WallDef> inPlay(LevelDef level) {
+    List<WallDef> all = new ArrayList<>(walls(level, new Pads(level.pads()).walls()));
+    all.addAll(Doors.slabs(level.doors()));
+    return List.copyOf(all);
+  }
+
+  /**
    * The level's walls, then its pads' slabs (FX_R07.03.08), then the walls round the field when its
    * edge is a wall.
    */
-  static List<WallDef> walls(LevelDef level, List<WallDef> pads) {
+  private static List<WallDef> walls(LevelDef level, List<WallDef> pads) {
     List<WallDef> all = new ArrayList<>(level.walls());
     all.addAll(pads);
     if (!LevelDef.EDGE_WALL.equals(level.edge())) {
-      return List.copyOf(all);
+      return all;
     }
     double w = level.width();
     double h = level.height();
@@ -40,7 +56,7 @@ final class Edges {
     all.add(box(PREFIX + "uppe", -t, h, w + t, h + t));
     all.add(box(PREFIX + "vänster", -t, 0, 0, h));
     all.add(box(PREFIX + "höger", w, 0, w + t, h));
-    return List.copyOf(all);
+    return all;
   }
 
   /**

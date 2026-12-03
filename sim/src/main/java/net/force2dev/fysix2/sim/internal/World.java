@@ -212,10 +212,9 @@ public final class World implements Simulation {
     this.points = new GravityPoints(level.gravityPoints());
     this.pull = new Gravity(bodies, points, zones, rules);
     this.pads = new Pads(level.pads());
-    this.fixedWalls = Edges.walls(level, pads.walls());
-    List<WallDef> withDoors = new ArrayList<>(fixedWalls);
-    withDoors.addAll(Doors.slabs(level.doors()));
-    this.allWalls = List.copyOf(withDoors);
+    // Every wall of play, the doors last (Edges.inPlay); the doors move, the rest stand.
+    this.allWalls = Edges.inPlay(level);
+    this.fixedWalls = allWalls.subList(0, allWalls.size() - level.doors().size());
     this.walls = new Walls(allWalls, level.doors().size(), level.width(), level.height());
     this.doors = new Doors(level.doors(), walls);
     this.nearEdges = new int[walls.edgeCount];
@@ -249,12 +248,22 @@ public final class World implements Simulation {
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     combat.forbidFireIn(zones);
     this.turrets =
-        new Turrets(level.turrets(), weapons, ships, free, shots, walls, bodies, rules, tuning);
+        new Turrets(
+            level.turrets(),
+            weapons,
+            ships,
+            free,
+            shots,
+            walls,
+            bodies,
+            rules,
+            tuning,
+            level.drag());
     combat.aimWith(turrets);
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
-    this.respawns = new Respawns(ships, level.spawns(), bodies, free, tuning);
+    this.respawns = new Respawns(ships, level.spawns(), walls, bodies, free, tuning);
     this.mines = new Mines(ships, free, combat);
     this.pickups =
         new Pickups(level.pickups(), ships, tuning, missionDef != null ? players : ships.count);
@@ -274,7 +283,8 @@ public final class World implements Simulation {
             players);
     this.computers =
         new Computers(level, ships, respawns, players, wavesMode, groups, classes, weapons);
-    this.enemyWaves = new EnemyWaves(wavesMode, level.waves(), computers, ships, rules, players);
+    this.enemyWaves =
+        new EnemyWaves(wavesMode, level.waves(), computers, ships, rules, players, tuning);
     this.mission =
         new Mission(
             missionDef,
@@ -422,9 +432,13 @@ public final class World implements Simulation {
     race.step(now, happened);
     for (int i = 0; i < ships.count; i++) {
       // Dry counts only while landed: a racer gliding or falling on an empty tank flies on, to
-      // its gate or a pad, and the lost rule takes it if it comes no nearer (flyglabb.md, B3).
-      if (!ships.destroyed[i] && race.stillDry(i, abilities.dry(i) && ships.landed(i))) {
-        respawns.comeBack(i, now, happened);
+      // its gate or a pad, and the lost rule takes it if it comes no nearer (flyglabb.md, B3). In
+      // the Waves a stranded player comes back too (level review W6, H1).
+      if (!ships.destroyed[i]) {
+        boolean dry = abilities.dry(i) && ships.landed(i);
+        if (race.stillDry(i, dry) || enemyWaves.stillDry(i, dry)) {
+          respawns.comeBack(i, now, happened);
+        }
       }
     }
     servePads();

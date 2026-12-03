@@ -32,6 +32,14 @@ import org.junit.jupiter.api.Test;
 class NumbersTest {
 
   private static final Path ASSETS = Path.of("..", "assets");
+
+  /**
+   * A level with one object of every kind W6 added, a computer ship on a path and a wave: no
+   * shipped level has them all (architecture review W6, D2).
+   */
+  private static final Path EVERYTHING =
+      Path.of("src", "test", "resources", "levels", "v6", "everything.json");
+
   private static final ObjectMapper JSON = new ObjectMapper();
 
   /** A number no double holds; the library would read it as an infinity. */
@@ -61,7 +69,7 @@ class NumbersTest {
     // (architecture review W5, round 2, D3).
     List<Path> levels = new ArrayList<>();
     for (Path file : files()) {
-      if (ASSETS.relativize(file).toString().replace('\\', '/').startsWith("levels/")) {
+      if (file.equals(EVERYTHING) || nameOf(file).replace('\\', '/').startsWith("levels/")) {
         levels.add(file);
       }
     }
@@ -111,7 +119,7 @@ class NumbersTest {
         numbers(copy, "", again);
         put(again.get(k), MARK);
         String text = JSON.writeValueAsString(copy).replace(String.valueOf(MARK), value);
-        String name = ASSETS.relativize(file).toString();
+        String name = nameOf(file);
         String field = byId ? named(tree, number.path()) : number.path();
         try {
           Object read =
@@ -253,10 +261,19 @@ class NumbersTest {
       }
     }
     files.add(ASSETS.resolve("data/tuning.json"));
+    files.add(EVERYTHING);
     return files;
   }
 
+  /** A file's name as its errors give it: its path under the assets, or its own for a test's. */
+  private static String nameOf(Path file) {
+    return file.equals(EVERYTHING) ? file.toString() : ASSETS.relativize(file).toString();
+  }
+
   private static BiFunction<InputStream, String, Object> reader(Path file) {
+    if (file.equals(EVERYTHING)) {
+      return Formats::readLevel;
+    }
     String path = ASSETS.relativize(file).toString().replace('\\', '/');
     if (path.startsWith("levels/")) {
       return Formats::readLevel;
