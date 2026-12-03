@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.ai;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -56,9 +57,11 @@ class EnemyLadderTest {
   /**
    * A waves match is stopped here at the latest. It is played under the shipped rule set, which has
    * no time limit, so a match still on here is neither won nor lost: it is counted apart, so that a
-   * match that cannot end is seen (level review W6, N7).
+   * match that cannot end is seen (level review W6, N7). The level review's second round played
+   * these matches on to this limit and saw the last end at 442 s; one still on here has locked, and
+   * fails the test that every match ends (requirements review W6 round 2, N5).
    */
-  private static final double WAVES_LIMIT = 300;
+  private static final double WAVES_LIMIT = 3600;
 
   /** A duel ends here at the latest; one that does is a draw. */
   private static final double DUEL_LIMIT = 180;
@@ -358,6 +361,22 @@ class EnemyLadderTest {
     Path out = Path.of("build", "bots", "fiender.md");
     Files.createDirectories(out.getParent());
     Files.writeString(out, report.toString(), StandardCharsets.UTF_8);
+  }
+
+  @Test
+  @Krav("FX_R09.01.04")
+  void everyMatchOfTheWavesEndsWonOrLostWellBeforeTheLimit() throws IOException {
+    play();
+    for (WavesRun run : WAVES) {
+      assertTrue(
+          run.undecided().isEmpty(),
+          run.level()
+              + " enemies: still on at "
+              + (int) WAVES_LIMIT
+              + " s with the seeds "
+              + run.undecided());
+      assertEquals(WAVE_SEEDS, run.won() + run.lost(), run.level() + ": won and lost");
+    }
   }
 
   @Test
