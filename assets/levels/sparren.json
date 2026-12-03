@@ -1,0 +1,256 @@
+{
+  "formatVersion" : 7,
+  "name" : "Spärren",
+  "width" : 4200.0,
+  "height" : 3150.0,
+  "walls" : [ {
+    "id" : "spärren",
+    "points" : [ {
+      "x" : 2700.0,
+      "y" : 0.0
+    }, {
+      "x" : 2730.0,
+      "y" : 0.0
+    }, {
+      "x" : 2730.0,
+      "y" : 1800.0
+    }, {
+      "x" : 2700.0,
+      "y" : 1800.0
+    } ],
+    "material" : {
+      "bounce" : 0.5,
+      "friction" : 0.1,
+      "damage" : 1.0
+    }
+  } ],
+  "bodies" : [ {
+    "id" : "Smygklotet",
+    "x" : 3225.0,
+    "y" : 1875.0,
+    "radius" : 195.0,
+    "surfaceGravity" : 800.0,
+    "falloff" : 2.0,
+    "range" : 1125.0,
+    "orbit" : null,
+    "slingBonus" : 0.0,
+    "star" : null
+  } ],
+  "freeBodies" : [ ],
+  "spawns" : [ {
+    "x" : 500.0,
+    "y" : 1000.0,
+    "headingDegrees" : 0.0
+  } ],
+  "uniformGravity" : {
+    "x" : 0.0,
+    "y" : 0.0
+  },
+  "deadlyWalls" : false,
+  "description" : "Uppdraget Tjuvens bana: ett valv bakom en spärr, tre vakter som hör motorer, och planeten Smygklotet vid spärrens ände. Gravitationen är verktyget: bara den kan böja en motorlös bana runt spärren och in i valvet.",
+  "builder" : "Fysix",
+  "edge" : "wall",
+  "drag" : 0.0,
+  "fuel" : "plenty",
+  "modes" : [ "mission" ],
+  "gravityRole" : "resource",
+  "minView" : 160.0,
+  "maxView" : 2400.0,
+  "gravityPoints" : [ ],
+  "pads" : [ ],
+  "zones" : [ {
+    "id" : "valvet",
+    "points" : [ {
+      "x" : 2760.0,
+      "y" : 150.0
+    }, {
+      "x" : 3150.0,
+      "y" : 150.0
+    }, {
+      "x" : 3150.0,
+      "y" : 675.0
+    }, {
+      "x" : 2760.0,
+      "y" : 675.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  }, {
+    "id" : "hörhållet",
+    "points" : [ {
+      "x" : 400.0,
+      "y" : 3150.0
+    }, {
+      "x" : 400.0,
+      "y" : 3080.0
+    }, {
+      "x" : 470.0,
+      "y" : 2549.0
+    }, {
+      "x" : 675.0,
+      "y" : 2055.0
+    }, {
+      "x" : 1000.0,
+      "y" : 1630.0
+    }, {
+      "x" : 1425.0,
+      "y" : 1305.0
+    }, {
+      "x" : 1919.0,
+      "y" : 1100.0
+    }, {
+      "x" : 2450.0,
+      "y" : 1030.0
+    }, {
+      "x" : 2700.0,
+      "y" : 1030.0
+    }, {
+      "x" : 2700.0,
+      "y" : 3150.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  }, {
+    "id" : "posten norr",
+    "points" : [ {
+      "x" : 3165.0,
+      "y" : 3015.0
+    }, {
+      "x" : 3285.0,
+      "y" : 3015.0
+    }, {
+      "x" : 3285.0,
+      "y" : 3135.0
+    }, {
+      "x" : 3165.0,
+      "y" : 3135.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  }, {
+    "id" : "posten syd",
+    "points" : [ {
+      "x" : 3840.0,
+      "y" : 465.0
+    }, {
+      "x" : 3960.0,
+      "y" : 465.0
+    }, {
+      "x" : 3960.0,
+      "y" : 585.0
+    }, {
+      "x" : 3840.0,
+      "y" : 585.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  }, {
+    "id" : "posten väst",
+    "points" : [ {
+      "x" : 2390.0,
+      "y" : 3020.0
+    }, {
+      "x" : 2510.0,
+      "y" : 3020.0
+    }, {
+      "x" : 2510.0,
+      "y" : 3140.0
+    }, {
+      "x" : 2390.0,
+      "y" : 3140.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  } ],
+  "gates" : [ ],
+  "turrets" : [ ],
+  "pickups" : [ ],
+  "containers" : [ ],
+  "mines" : [ ],
+  "enemies" : [ {
+    "id" : "vakt-norr",
+    "ship" : "enemy-fighter",
+    "x" : 3225.0,
+    "y" : 3075.0,
+    "headingDegrees" : -90.0,
+    "team" : 1,
+    "behaviour" : "guard",
+    "path" : "",
+    "zone" : "posten norr",
+    "escort" : "",
+    "group" : ""
+  }, {
+    "id" : "vakt-syd",
+    "ship" : "enemy-fighter",
+    "x" : 3900.0,
+    "y" : 525.0,
+    "headingDegrees" : -90.0,
+    "team" : 1,
+    "behaviour" : "guard",
+    "path" : "",
+    "zone" : "posten syd",
+    "escort" : "",
+    "group" : ""
+  }, {
+    "id" : "vakt-väst",
+    "ship" : "enemy-fighter",
+    "x" : 2450.0,
+    "y" : 3080.0,
+    "headingDegrees" : -90.0,
+    "team" : 1,
+    "behaviour" : "guard",
+    "path" : "",
+    "zone" : "posten väst",
+    "escort" : "",
+    "group" : ""
+  } ],
+  "paths" : [ ],
+  "waves" : [ ],
+  "doors" : [ ],
+  "cargo" : [ ]
+}

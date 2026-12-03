@@ -8,6 +8,7 @@
     { "mission": "missions/snalskjuts.json", "after": ["missions/slungan.json"] },
     { "mission": "missions/budet.json", "after": ["missions/snalskjuts.json"] },
     { "mission": "missions/krokta-skott.json", "after": ["missions/budet.json"] },
-    { "mission": "missions/rivningen.json", "after": ["missions/krokta-skott.json"] }
+    { "mission": "missions/rivningen.json", "after": ["missions/krokta-skott.json"] },
+    { "mission": "missions/tjuven.json", "after": ["missions/rivningen.json"] }
   ]
 }

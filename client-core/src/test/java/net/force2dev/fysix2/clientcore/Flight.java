@@ -165,6 +165,27 @@ final class Flight {
   }
 
   /**
+   * Turns the nose toward a heading and brings it nearer than a held key leaves it: once it rests
+   * within reach of a tap, by taps of one frame, each of which moves the nose a step.
+   *
+   * @param heading where the nose shall point, in radians
+   * @return how far off the nose is now, in radians
+   */
+  double turnFine(double heading) {
+    double off = turnTo(heading);
+    double left = wrap(heading - ship.heading());
+    if (ship.turnRate() == 0 && off <= AIM && off > tap * 0.55) {
+      keys.add(left > 0 ? Action.TURN_LEFT : Action.TURN_RIGHT);
+    }
+    return off;
+  }
+
+  /** Burns the engine for the frame, the way the nose points. */
+  void thrust() {
+    keys.add(Action.THRUST);
+  }
+
+  /**
    * Asks the engine for an acceleration: the nose is turned its way, and the engine burns in the
    * frames that add up to the share of its force asked for.
    *
@@ -377,8 +398,8 @@ final class Flight {
   /**
    * Aims a shot that falls in gravity (FX_R05.11): turns the nose to the heading from which a shot
    * fired now passes nearest a place within its life ({@link #bestShot}). While the ship and the
-   * place stay where they were, the heading found is only narrowed again. The nose is brought
-   * nearer than a held key leaves it, by taps.
+   * place stay where they were, the heading found is only narrowed again. The nose is brought there
+   * by {@link #turnFine}.
    *
    * @param x x of the place to hit
    * @param y y of the place
@@ -404,12 +425,7 @@ final class Flight {
             y,
             weapon,
             moved ? Double.NaN : aimed)[0];
-    turnTo(aimed);
-    double left = wrap(aimed - ship.heading());
-    if (ship.turnRate() == 0 && Math.abs(left) <= AIM && Math.abs(left) > tap * 0.55) {
-      // Nearer than a held key brings it: one tap, which moves the nose a step.
-      keys.add(left > 0 ? Action.TURN_LEFT : Action.TURN_RIGHT);
-    }
+    turnFine(aimed);
     return miss(
         ship.x(), ship.y(), ship.velocityX(), ship.velocityY(), ship.heading(), x, y, weapon);
   }

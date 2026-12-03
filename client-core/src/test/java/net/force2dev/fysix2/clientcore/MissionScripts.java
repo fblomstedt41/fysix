@@ -51,6 +51,7 @@ final class MissionScripts {
     scripts.put("missions/budet.json", MissionScripts::budet);
     scripts.put("missions/krokta-skott.json", MissionScripts::kroktaSkott);
     scripts.put("missions/rivningen.json", MissionScripts::rivningen);
+    scripts.put("missions/tjuven.json", MissionScripts::tjuven);
     return scripts;
   }
 
@@ -301,6 +302,15 @@ final class MissionScripts {
         away[0] = 300;
       }
     };
+  }
+
+  /**
+   * Tjuven: a run-up where no guard hears the engine, let go so that the path ahead, bent by the
+   * planet, ends in the vault; and then nothing, all the way in.
+   */
+  static MissionPilot tjuven(MissionDef mission, LevelDef level) {
+    Glide glide = new Glide(level, goal(mission, "ohörd"), zone(level, "valvet"));
+    return glide::fly;
   }
 
   /**
