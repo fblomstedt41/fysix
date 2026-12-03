@@ -299,7 +299,7 @@ class FormatsTest {
   }
 
   @Test
-  @Krav({"FX_R11.14", "FX_R07.03.06", "FX_R07.03.12", "FX_R07.15"})
+  @Krav("FX_R11.14")
   void aLevelOfVersionSixGetsNoDoorsNorCargoAndNothingAnchoredOrPutBack() throws IOException {
     // Each sample of version 6, as W6's gate froze it (docs/adr/0069, 0072).
     int loose = 0;
@@ -848,7 +848,7 @@ class FormatsTest {
   }
 
   @Test
-  @Krav({"FX_R11.14", "FX_R04.24"})
+  @Krav("FX_R11.14")
   void aTuningFileFromWaveSixGetsTheTethersAndTheCargosValues() throws IOException {
     TuningSet old;
     try (InputStream in = FormatsTest.class.getResourceAsStream("/data/v6/tuning.json")) {

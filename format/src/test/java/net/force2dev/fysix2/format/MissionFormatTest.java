@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.format;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -168,6 +169,526 @@ class MissionFormatTest {
         json.replace("\"timeLimit\": 600,", "\"timeLimit\": 600, \"stars\": 3,"), "stars");
     assertRefused(
         json.replace("\"timeLimit\": 600,", "\"timeLimit\": 600, \"timeLimit\": 5,"), "twice");
+  }
+
+  /** A list of one name as the file writes it, to be found and emptied. */
+  private static String listOf(String name) {
+    return "\"objects\": [\n        \"" + name + "\"\n      ]";
+  }
+
+  /** A condition's or an action's type and the name on the line after it, as the file has them. */
+  private static String typed(String type, String name) {
+    return "\"type\": \"" + type + "\",\n          \"name\": \"" + name + "\"";
+  }
+
+  /**
+   * One row per rule of the check of a goal, a trigger, a condition and an action: the message the
+   * rule gives, the event or goal it is found after, and what is replaced there, one pair or more.
+   * Each row changes a mission that is read in one part only.
+   */
+  private static String[][] oneWrongPartPerRule() {
+    return new String[][] {
+      // Goals.
+      {"goals[överlev].type: must be one of", "\"id\": \"överlev\"", "\"survive\"", "\"carry\""},
+      {
+        "goals[osedd].timeLimit: must not be negative",
+        "\"id\": \"osedd\"",
+        "\"timeLimit\": 120",
+        "\"timeLimit\": -120"
+      },
+      {
+        "goals[håll].fuelLimit: must not be negative",
+        "\"id\": \"håll\"",
+        "\"fuelLimit\": 50",
+        "\"fuelLimit\": -50"
+      },
+      {
+        "goals[nå-målet].place: the zone, gate or pad to reach",
+        "\"id\": \"nå-målet\"",
+        "\"place\": \"målet\"",
+        "\"place\": \"\""
+      },
+      {
+        "goals[porten].minSpeed: must not be negative",
+        "\"id\": \"porten\"",
+        "\"minSpeed\": 100",
+        "\"minSpeed\": -100"
+      },
+      {
+        "goals[nå-målet].maxSpeed: must not be negative",
+        "\"id\": \"nå-målet\"",
+        "\"maxSpeed\": 60",
+        "\"maxSpeed\": -60"
+      },
+      {
+        "goals[porten].maxSpeed: at least the least speed",
+        "\"id\": \"porten\"",
+        "\"maxSpeed\": 0",
+        "\"maxSpeed\": 50"
+      },
+      {
+        "goals[förstör].objects, group: the objects to destroy, or a group",
+        "\"id\": \"förstör\"",
+        listOf("torn"),
+        "\"objects\": []",
+        "\"group\": \"anfall\"",
+        "\"group\": \"\"",
+        "\"count\": 1",
+        "\"count\": 0"
+      },
+      {"goals[förstör].count: 0 to 1000", "\"id\": \"förstör\"", "\"count\": 1", "\"count\": -1"},
+      {
+        "goals[förstör].count: counts the ships of a group",
+        "\"id\": \"förstör\"",
+        "\"group\": \"anfall\"",
+        "\"group\": \"\""
+      },
+      {
+        "goals[skydda].objects: at least one to protect",
+        "\"id\": \"skydda\"",
+        listOf("fat"),
+        "\"objects\": []"
+      },
+      {
+        "goals[skydda].minHull: must not be negative",
+        "\"id\": \"skydda\"",
+        "\"minHull\": 5",
+        "\"minHull\": -5"
+      },
+      {"goals[samla].count: 1 to 1000", "\"id\": \"samla\"", "\"count\": 1", "\"count\": 0"},
+      {
+        "goals[överlev].seconds: above 0",
+        "\"id\": \"överlev\"",
+        "\"seconds\": 60",
+        "\"seconds\": 0"
+      },
+      {
+        "goals[håll].place: the zone to hold",
+        "\"id\": \"håll\"",
+        "\"place\": \"basen\"",
+        "\"place\": \"\""
+      },
+      {"goals[håll].seconds: above 0", "\"id\": \"håll\"", "\"seconds\": 10", "\"seconds\": 0"},
+      {
+        "goals[flygkonst].minSpeed: must not be negative",
+        "\"id\": \"flygkonst\"",
+        "\"minSpeed\": 300",
+        "\"minSpeed\": -300"
+      },
+      {
+        "goals[flygkonst].body, count: a body and how many laps",
+        "\"id\": \"flygkonst\"",
+        "\"count\": 2",
+        "\"count\": 0"
+      },
+      {
+        "goals[flygkonst].count: 0 to 1000",
+        "\"id\": \"flygkonst\"",
+        "\"count\": 2",
+        "\"count\": 2000"
+      },
+      {
+        "goals[flygkonst]: a speed, laps round a body or a sling, at least one",
+        "\"id\": \"flygkonst\"",
+        "\"count\": 2",
+        "\"count\": 0",
+        "\"minSpeed\": 300",
+        "\"minSpeed\": 0",
+        "\"body\": \"planet\"",
+        "\"body\": \"\"",
+        "\"sling\": \"måne\"",
+        "\"sling\": \"\""
+      },
+      {
+        "goals[osedd].sight: must be positive",
+        "\"id\": \"osedd\"",
+        "\"sight\": 150",
+        "\"sight\": 0"
+      },
+      {
+        "goals[osedd].engineSight: at least the sight",
+        "\"id\": \"osedd\"",
+        "\"engineSight\": 400",
+        "\"engineSight\": 100"
+      },
+      {
+        "goals[leverera].objects: at least one cargo to deliver",
+        "\"id\": \"leverera\"",
+        listOf("låda"),
+        "\"objects\": []"
+      },
+      {
+        "goals[leverera].place: the zone to leave it in",
+        "\"id\": \"leverera\"",
+        "\"place\": \"basen\"",
+        "\"place\": \"\""
+      },
+      {
+        "goals[leverera].maxDamage: must not be negative",
+        "\"id\": \"leverera\"",
+        "\"maxDamage\": 20",
+        "\"maxDamage\": -20"
+      },
+      // Triggers.
+      {
+        "events[död].when.type: must be one of",
+        "\"id\": \"död\"",
+        "\"playerDestroyed\"",
+        "\"cargo\""
+      },
+      {
+        "events[tick].when.value: every how many seconds, above 0",
+        "\"id\": \"tick\"",
+        "\"value\": 30",
+        "\"value\": 0"
+      },
+      {
+        "events[nedräkningen].when.name: the mission has no timer named 'klockan'",
+        "\"id\": \"nedräkningen\"",
+        "\"name\": \"nedräkning\"",
+        "\"name\": \"klockan\""
+      },
+      {
+        "events[nedräkningen].when.value: a timer says when; 0",
+        "\"id\": \"nedräkningen\"",
+        "\"value\": 0",
+        "\"value\": 5"
+      },
+      {"events[in].when.zone: the zone", "\"id\": \"in\"", "\"zone\": \"basen\"", "\"zone\": \"\""},
+      {"events[in].when.option: one of", "\"id\": \"in\"", "\"enter\"", "\"into\""},
+      {
+        "events[förstörd].when.object: the object",
+        "\"id\": \"förstörd\"",
+        "\"object\": \"torn\"",
+        "\"object\": \"\""
+      },
+      {"events[skrov].when.value: above 0", "\"id\": \"skrov\"", "\"value\": 30", "\"value\": 0"},
+      {
+        "events[räknare].when.name: the mission has no counter named 'poäng'",
+        "\"id\": \"räknare\"",
+        "\"name\": \"fångster\"",
+        "\"name\": \"poäng\""
+      },
+      {
+        "events[räknare].when.value: a whole number",
+        "\"id\": \"räknare\"",
+        "\"value\": 3",
+        "\"value\": 3.5"
+      },
+      {
+        "events[mål].when.name: the mission has no goal named 'inget'",
+        "\"id\": \"mål\"",
+        "\"name\": \"förstör\"",
+        "\"name\": \"inget\""
+      },
+      {
+        "events[mål].when.option: one of",
+        "\"id\": \"mål\"",
+        "\"option\": \"done\"",
+        "\"option\": \"finished\""
+      },
+      {
+        "events[fart].when.zone: the zone",
+        "\"id\": \"fart\"",
+        "\"zone\": \"målet\"",
+        "\"zone\": \"\""
+      },
+      {
+        "events[fart].when.value: the speed, above 0",
+        "\"id\": \"fart\"",
+        "\"value\": 200",
+        "\"value\": 0"
+      },
+      {
+        "events[våg].when.zone: the zone",
+        "\"id\": \"våg\"",
+        "\"zone\": \"basen\"",
+        "\"zone\": \"\""
+      },
+      {"events[våg].delay: 0 to 36000", "\"id\": \"våg\"", "\"delay\": 2", "\"delay\": -2"},
+      // Conditions.
+      {
+        "events[fart].conditions[0].type: must be one of",
+        "\"id\": \"fart\"",
+        "\"type\": \"difficulty\"",
+        "\"type\": \"weather\""
+      },
+      {
+        "events[räknare].conditions[0].name: the mission has no counter named 'poäng'",
+        "\"id\": \"räknare\"",
+        typed("counter", "fångster"),
+        typed("counter", "poäng")
+      },
+      {"events[räknare].conditions[0].compare: one of", "\"id\": \"räknare\"", "\">=\"", "\"=>\""},
+      {
+        "events[räknare].conditions[0].value: a whole number",
+        "\"id\": \"räknare\"",
+        "\"compare\": \">=\",\n          \"value\": 3",
+        "\"compare\": \">=\",\n          \"value\": 3.5"
+      },
+      {
+        "events[mål].conditions[0].name: the mission has no flag named 'tyst'",
+        "\"id\": \"mål\"",
+        typed("flag", "larm"),
+        typed("flag", "tyst")
+      },
+      {
+        "events[mål].conditions[0].value: 1 for set, 0 for cleared",
+        "\"id\": \"mål\"",
+        "\"compare\": \"\",\n          \"value\": 0",
+        "\"compare\": \"\",\n          \"value\": 2"
+      },
+      {
+        "events[landat].conditions[0].object: the object",
+        "\"id\": \"landat\"",
+        "\"object\": \"fat\"",
+        "\"object\": \"\""
+      },
+      {
+        "events[plock].conditions[0].object: the object",
+        "\"id\": \"plock\"",
+        typed("has", "") + ",\n          \"object\": \"nyckel\"",
+        typed("has", "") + ",\n          \"object\": \"\""
+      },
+      {
+        "events[död].conditions[0].compare: one of",
+        "\"id\": \"död\"",
+        "\"compare\": \"<\"",
+        "\"compare\": \"before\""
+      },
+      {
+        "events[död].conditions[0].value: the time, not negative",
+        "\"id\": \"död\"",
+        "\"value\": 300",
+        "\"value\": -300"
+      },
+      {"events[fart].conditions[0].name: one of", "\"id\": \"fart\"", "\"hard\"", "\"nightmare\""},
+      // Actions.
+      {
+        "events[skrov].actions[0].type: must be one of",
+        "\"id\": \"skrov\"",
+        "\"type\": \"turret\"",
+        "\"type\": \"teleport\""
+      },
+      {
+        "events[början].actions[0].name: the mission has no text named 'hej'",
+        "\"id\": \"början\"",
+        "\"välkommen\"",
+        "\"hej\""
+      },
+      {
+        "events[in].actions[1].name: the mission has no goal named 'inget'",
+        "\"id\": \"in\"",
+        "\"name\": \"samla\"",
+        "\"name\": \"inget\""
+      },
+      {
+        "events[in].actions[1].option: one of",
+        "\"id\": \"in\"",
+        "\"option\": \"show\"",
+        "\"option\": \"reveal\""
+      },
+      {
+        "events[räknare].actions[0].name: the mission has no goal named 'inget'",
+        "\"id\": \"räknare\"",
+        "\"name\": \"porten\"",
+        "\"name\": \"inget\""
+      },
+      {
+        "events[räknare].actions[0].option: one of",
+        "\"id\": \"räknare\"",
+        "\"option\": \"done\"",
+        "\"option\": \"finished\""
+      },
+      {
+        "events[förstörd].actions[0].name: the group to send in",
+        "\"id\": \"förstörd\"",
+        "\"name\": \"anfall\"",
+        "\"name\": \"\""
+      },
+      {
+        "events[landat].actions[0].name: the pickup",
+        "\"id\": \"landat\"",
+        "\"name\": \"tank\"",
+        "\"name\": \"\""
+      },
+      {
+        "events[landat].actions[0].option: one of",
+        "\"id\": \"landat\"",
+        "\"option\": \"give\"",
+        "\"option\": \"lend\""
+      },
+      {
+        "events[död].actions[0].object: the body or gravity point",
+        "\"id\": \"död\"",
+        "\"object\": \"virvel\"",
+        "\"object\": \"\""
+      },
+      {
+        "events[död].actions[0].value: 0 (off) to 4",
+        "\"id\": \"död\"",
+        "\"y\": 0,\n          \"value\": 0",
+        "\"y\": 0,\n          \"value\": -1"
+      },
+      {
+        "events[död].actions[0].value: 0 (off) to 4",
+        "\"id\": \"död\"",
+        "\"y\": 0,\n          \"value\": 0",
+        "\"y\": 0,\n          \"value\": 5"
+      },
+      {
+        "events[fart].actions[0].object: the body",
+        "\"id\": \"fart\"",
+        "\"object\": \"måne\"",
+        "\"object\": \"\""
+      },
+      {
+        "events[fart].actions[0].option: one of",
+        "\"id\": \"fart\"",
+        "\"option\": \"stop\"",
+        "\"option\": \"halt\""
+      },
+      {
+        "events[förlorad].actions[0].option: one of",
+        "\"id\": \"förlorad\"",
+        "\"option\": \"wave\"",
+        "\"option\": \"bang\""
+      },
+      {
+        "events[förlorad].actions[0].value: the impulse, above 0",
+        "\"id\": \"förlorad\"",
+        "\"value\": 2000",
+        "\"value\": 0"
+      },
+      {
+        "events[förlorad].actions[0].reach: above 0",
+        "\"id\": \"förlorad\"",
+        "\"reach\": 500",
+        "\"reach\": 0"
+      },
+      {
+        "events[tick].actions[0].name: the mission has no counter named 'poäng'",
+        "\"id\": \"tick\"",
+        "\"name\": \"fångster\"",
+        "\"name\": \"poäng\""
+      },
+      {
+        "events[tick].actions[0].option: one of",
+        "\"id\": \"tick\"",
+        "\"option\": \"add\"",
+        "\"option\": \"plus\""
+      },
+      {
+        "events[tick].actions[0].value: a whole number",
+        "\"id\": \"tick\"",
+        "\"value\": 1,",
+        "\"value\": 1.5,"
+      },
+      {
+        "events[asteroiden-ut].actions[0].name: the mission has no flag named 'tyst'",
+        "\"id\": \"asteroiden-ut\"",
+        "\"name\": \"larm\"",
+        "\"name\": \"tyst\""
+      },
+      {
+        "events[asteroiden-ut].actions[0].option: one of",
+        "\"id\": \"asteroiden-ut\"",
+        "\"toggle\"",
+        "\"flip\""
+      },
+      {
+        "events[plock].actions[0].name: the mission has no timer named 'klockan'",
+        "\"id\": \"plock\"",
+        "\"nedräkning\"",
+        "\"klockan\""
+      },
+      {
+        "events[plock].actions[0].value: the timer's seconds, above 0",
+        "\"id\": \"plock\"",
+        "\"value\": 90",
+        "\"value\": 0"
+      },
+      {
+        "events[början].actions[1].value: seconds, above 0",
+        "\"id\": \"början\"",
+        "\"value\": 3",
+        "\"value\": 0"
+      },
+      {
+        "events[mål].actions[0].name: the sound or music",
+        "\"id\": \"mål\"",
+        "\"name\": \"explosion\"",
+        "\"name\": \"\""
+      },
+      {
+        "events[mål].actions[0].option: one of",
+        "\"id\": \"mål\"",
+        "\"option\": \"sound\"",
+        "\"option\": \"noise\""
+      },
+      {
+        "events[våg].actions[0].object: the loose object",
+        "\"id\": \"våg\"",
+        "\"object\": \"sten\"",
+        "\"object\": \"\""
+      },
+      {
+        "events[skrov].actions[0].object: the turret",
+        "\"id\": \"skrov\"",
+        "\"object\": \"torn\"",
+        "\"object\": \"\""
+      },
+      {
+        "events[skrov].actions[0].value: a whole number",
+        "\"id\": \"skrov\"",
+        "\"value\": -1",
+        "\"value\": -0.5"
+      },
+      {
+        "events[skrov].actions[0].value: a team, or -1 for none",
+        "\"id\": \"skrov\"",
+        "\"value\": -1",
+        "\"value\": -2"
+      },
+      {
+        "events[nedräkningen].actions[0].option: one of",
+        "\"id\": \"nedräkningen\"",
+        "\"option\": \"lost\"",
+        "\"option\": \"draw\""
+      },
+      {
+        "events[skrov].actions[1].object: the door",
+        "\"id\": \"skrov\"",
+        "\"object\": \"sluss\"",
+        "\"object\": \"\""
+      },
+      {
+        "events[skrov].actions[1].option: one of",
+        "\"id\": \"skrov\"",
+        "\"option\": \"open\"",
+        "\"option\": \"ajar\""
+      },
+    };
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void eachRuleOfTheCheckOfAMissionsPartsRefusesItsOwnCaseAndNamesTheField() throws IOException {
+    String json = text(FILE);
+    // The mission the rows change is one the check lets through.
+    assertDoesNotThrow(() -> read(json));
+    for (String[] row : oneWrongPartPerRule()) {
+      String wrong = json;
+      for (int k = 2; k < row.length; k += 2) {
+        wrong = after(wrong, row[1], row[k], row[k + 1]);
+      }
+      String changed = wrong;
+      FormatException error =
+          assertThrows(FormatException.class, () -> read(changed), row[0] + " is let through");
+      assertTrue(
+          error.getMessage().startsWith("every-kind.json: " + row[0]),
+          error.getMessage() + " is not the refusal of " + row[0]);
+    }
   }
 
   @Test

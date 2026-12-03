@@ -7,6 +7,7 @@ import static net.force2dev.fysix2.sim.MissionKit.on;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -185,6 +186,64 @@ class MissionMatchTest {
         assertDoesNotThrow(() -> Simulations.check(with(good, good.pilots(), huge, "medium")))
             .stream()
             .anyMatch(p -> p.contains("seconds")));
+  }
+
+  @Test
+  @Krav("FX_R10.05")
+  void aCounterFlagOrTimerTheMissionLacksIsListedByTheCheckAndNeverPlayed() {
+    // Each of these names would be looked up among the mission's own while it is played.
+    List<Object[]> cases = new ArrayList<>();
+    cases.add(
+        new Object[] {
+          on("e", MissionKit.every(1), List.of(MissionKit.counterIs("lost", ">=", 1)), true, 0),
+          "events[e].conditions[0].name: the mission has no counter named 'lost'"
+        });
+    cases.add(
+        new Object[] {
+          on("e", MissionKit.start(), counter("lost", "add", 1)),
+          "events[e].actions[0].name: the mission has no counter named 'lost'"
+        });
+    cases.add(
+        new Object[] {
+          on("e", MissionKit.counterReaches("lost", 1)),
+          "events[e].when.name: the mission has no counter named 'lost'"
+        });
+    cases.add(
+        new Object[] {
+          on("e", MissionKit.every(1), List.of(MissionKit.flagIs("lost", true)), true, 0),
+          "events[e].conditions[0].name: the mission has no flag named 'lost'"
+        });
+    cases.add(
+        new Object[] {
+          on("e", MissionKit.start(), MissionKit.flag("lost", "set")),
+          "events[e].actions[0].name: the mission has no flag named 'lost'"
+        });
+    cases.add(
+        new Object[] {
+          on("e", MissionKit.start(), MissionKit.timer("lost", 1)),
+          "events[e].actions[0].name: the mission has no timer named 'lost'"
+        });
+    cases.add(
+        new Object[] {
+          on("e", MissionKit.timerEnds("lost")),
+          "events[e].when.name: the mission has no timer named 'lost'"
+        });
+    for (Object[] bad : cases) {
+      MissionDef mission =
+          mission()
+              .counters("n")
+              .flags("f")
+              .timers("t")
+              .goal(goal("top", MissionDef.Goal.REACH).place("top"))
+              .event((MissionDef.Event) bad[0])
+              .build();
+      MatchSetup setup = MissionKit.setup(plain(), mission);
+      List<String> problems = assertDoesNotThrow(() -> Simulations.check(setup));
+      assertEquals(List.of("mission: the mission: " + bad[1]), problems);
+      IllegalArgumentException refused =
+          assertThrows(IllegalArgumentException.class, () -> Simulations.create(setup));
+      assertTrue(refused.getMessage().contains((String) bad[1]), refused.getMessage());
+    }
   }
 
   /** Plays a mission with seeded random controls, and the state sum after each step. */

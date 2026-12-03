@@ -225,3 +225,50 @@ Where this note says that the mode `mission` was added to level format 6, that n
 ## Addendum, 2026-12-03 (later): the shipped mission is a test file
 
 `missions/prov.json` and its level `levels/uppdragsprov.json` are no longer shipped: the game ships a tutorial and a campaign (`0073`), and Provuppdraget is a test file in the test kit, which the tests of this note play under the same path. `GameData.MISSIONS` is gone: the game reads the missions its campaigns list. "Whether the shipped mission can be won by a person (no script plays it through yet)" no longer stands for what ships: a script plays every shipped mission through.
+
+## Addendum, 2026-12-03 (later still): what the independent audit found in the mission lines, and what was done
+
+The independent audit of the requirements (`docs/waves/W7/krav-oberoende-b.md`) planted a fault or more in each line of chapter 10 and dropped each rule of the format's check of a mission, one at a time. It found no obstacle. Of what it found, three defects and three notes are this note's:
+
+- **"Spelaren" was not shown** (FX_R10.04.10, FX_R10.04.11): each test had the player's ship alone, so a trigger set off by any ship landing, or any ship destroyed, passed.
+- **Read by name was not shown** (FX_R10.05, FX_R10.04.08, FX_R10.04.14): the counter or timer an event read was always the first or the only one, so a trigger set off by any counter reaching the value, a condition that read the first counter, and a timer that told of the first timer each passed.
+- **The format's check had no refused case for most rules:** 34 of the 41 rules dropped passed every test. Two of them guard a place in the simulation's lists that is -1 for a name the mission lacks (a condition's counter, an action's counter).
+- **Notes:** a goal's least speed shown only by tests that do not cite it; "which one" not told apart where a test had one thing (an object destroyed, a group sent, a needed object lost, several protected objects, a turret's team); and choices no test took (a flag asked for cleared, a gravity point turned up or on again, a counter set when it is not 0, a hidden goal's fuel limit).
+
+**No code of the simulation or the format changed.** Every fault was planted in code that is right: the simulation asks for the player's slot, looks a counter, a flag and a timer up by the name the event holds, and the check has the rules. What was missing was a test that tells a right game from a wrong one. Only tests were added, so the simulation's behaviour is what it was; the lab was not run for this.
+
+**Tests added:**
+
+- *The player, and no other ship* (`MissionEventTest`): `aComputerShipLandingSetsNoEventOffThatWaitsForThePlayerToLand` (the player lands on its pad, a computer ship later on another; the events of the player's pad and of any surface happen once, at the player's landing, and the event of the other pad never); `aComputerShipDestroyedSetsNoEventOffThatWaitsForThePlayerToBe` (both fall on a deadly floor, the computer's ship first; the event happens at the player's loss only).
+- *Read by name* (`MissionEventTest`): `ofTwoCountersAnEventWaitsForTheValueOfTheOneItNames`, `ofTwoCountersAConditionReadsTheOneItNames`, `ofTwoTimersEachRunsItsOwnTimeAndSetsOffTheEventThatNamesIt`; and `MissionActionTest.aCounterSetTakesTheValueWhateverItHeldAndOnlyTheCounterNamed`. In each the one read is not the first of the mission's list.
+- *Which one* : `MissionEventTest.ofTwoObjectsDestroyedEachSetsOffOnlyTheEventThatNamesIt`, `ofTwoObjectsTheMissionNeedsAnEventThatNamesOneWaitsForThatOne`; `MissionActionTest.ofTwoGroupsOnlyTheOneSentComesIn`, `aTurretMovedToAThirdTeamIsOfThatTeamAndStillFiresAtThePlayer`; `MissionGoalTest.protectFailsWhenAnyOfItsObjectsGoesBelowTheLeastHull`.
+- *Choices not taken before:* `MissionEventTest.aFlagAskedForClearedHoldsUntilAnEventSetsIt`; `MissionActionTest.aGravityPointIsTurnedOffUpAndOnAgain`; `MissionGoalTest.aHiddenGoalsFuelLimitCountsTheFuelBurntSinceItWasShown`; and a ship too slow for a goal's least speed in `MissionGoalTest.reachAsksForItsSpeedsAndALanding`.
+- *The check, a rule at a time* (`MissionFormatTest.eachRuleOfTheCheckOfAMissionsPartsRefusesItsOwnCaseAndNamesTheField`): a table of 86 rows, one for each rule of the check of a goal (25), a trigger and an event's delay (16), a condition (11) and an action (34). Each row changes the sample mission, which the check lets through, in one part, and the refusal must begin with the file and that rule's field and words. A rule dropped lets its row's mission through; a rule that answers for another's case gives other words.
+- *A name of its own the mission lacks is never played* (`MissionMatchTest.aCounterFlagOrTimerTheMissionLacksIsListedByTheCheckAndNeverPlayed`): for a counter, a flag and a timer named by a trigger, a condition and an action, `Simulations.check` lists the format's refusal as its one problem and throws nothing, and `Simulations.create` refuses the match with those words. The simulation's look-up of a name the mission lacks is so never reached.
+
+**Planted again.** Each fault of the audit that passed was planted again, alone, with the audit's own text (`spec_sim1.py`, `spec_fmt.py`), the named tests run, and the file put back: 15 faults of the simulation against the mission tests of `sim`, and the 41 rules of the check with the one the audit could not compile, 42 in all, against `MissionFormatTest` and `MissionMatchTest`. **All 57 are caught.**
+
+| Fault | Where | Caught by |
+|---|---|---|
+| any ship landing sets the event off | `Mission.triggered`, landed | `MissionEventTest.aComputerShipLandingSetsNoEventOffThatWaitsForThePlayerToLand` |
+| any ship destroyed sets the event off | `Mission.triggered`, player destroyed | `MissionEventTest.aComputerShipDestroyedSetsNoEventOffThatWaitsForThePlayerToBe` |
+| any counter reaching the value | `Mission.answers` | `MissionEventTest.ofTwoCountersAnEventWaitsForTheValueOfTheOneItNames` |
+| a condition reads the first counter | `Mission.holds` | `MissionEventTest.ofTwoCountersAConditionReadsTheOneItNames` |
+| a timer that runs out tells of the first timer | `Mission.countTimers` | `MissionEventTest.ofTwoTimersEachRunsItsOwnTimeAndSetsOffTheEventThatNamesIt` |
+| any object destroyed sets the event off | `Mission.triggered`, destroyed | `MissionEventTest.ofTwoObjectsDestroyedEachSetsOffOnlyTheEventThatNamesIt` |
+| a trigger that names one object set off by any needed object lost | `Mission.triggered`, lost | `MissionEventTest.ofTwoObjectsTheMissionNeedsAnEventThatNamesOneWaitsForThatOne` |
+| a flag asked for cleared always holds | `Mission.holds` | `MissionEventTest.aFlagAskedForClearedHoldsUntilAnEventSetsIt` |
+| every group's ships sent | `Computers.send` | `MissionActionTest.ofTwoGroupsOnlyTheOneSentComesIn` |
+| a gravity point only ever turned off | `Mission.act`, gravity | `MissionActionTest.aGravityPointIsTurnedOffUpAndOnAgain` |
+| "set" adds to the counter | `Mission.act`, counter | `MissionActionTest.aCounterSetTakesTheValueWhateverItHeldAndOnlyTheCounterNamed` |
+| a turret always moved to team 0 | `Mission.act`, turret | `MissionActionTest.aTurretMovedToAThirdTeamIsOfThatTeamAndStillFiresAtThePlayer` |
+| only the first protected object's hull judged | `Mission`, protect | `MissionGoalTest.protectFailsWhenAnyOfItsObjectsGoesBelowTheLeastHull` |
+| a hidden goal's fuel counted from the start | `Mission.judgeGoals` | `MissionGoalTest.aHiddenGoalsFuelLimitCountsTheFuelBurntSinceItWasShown` |
+| a goal's least speed ignored | `Mission`, reach | `MissionGoalTest.reachAsksForItsSpeedsAndALanding` |
+| each of 42 rules of the check dropped (goals 10, triggers 9, conditions 6, actions 17) | `MissionChecks.Structure` | `MissionFormatTest.eachRuleOfTheCheckOfAMissionsPartsRefusesItsOwnCaseAndNamesTheField`, each; four also by `aValueWithNoMeaningIsNamedWithTheFileAndTheField`, as before; the five that guard a counter's or a flag's name also by `MissionMatchTest.aCounterFlagOrTimerTheMissionLacksIsListedByTheCheckAndNeverPlayed` |
+
+**Requirements.** FX_R10.04.08, FX_R10.04.10, FX_R10.04.11, FX_R10.04.14 and FX_R10.05, set back to `pågår` after the audit, are `klar` again: each has a test in which another ship, counter or timer is there to be taken for the one named, and is not.
+
+**Tags removed** (the audit's note 8), from tests that show no clause of the requirement: FX_R07.03.06, FX_R07.03.12 and FX_R07.15 from `FormatsTest.aLevelOfVersionSixGetsNoDoorsNorCargoAndNothingAnchoredOrPutBack`, and FX_R04.24 from `FormatsTest.aTuningFileFromWaveSixGetsTheTethersAndTheCargosValues`: both show what an old file gets (FX_R11.14), not a door, a cargo, an anchored object or a tether. Each of the four keeps the tests that play it.
+
+**Not done here:** the editor's side of the audit is `0071`'s addendum of the same day.

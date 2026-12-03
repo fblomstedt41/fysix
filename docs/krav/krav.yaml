@@ -1283,7 +1283,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.09
     text: "Utlösaren »ett mål uppfylls eller misslyckas« ska finnas."
     prio: Ska
@@ -1295,13 +1295,13 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.11
     text: "Utlösaren »spelaren förstörs« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.12
     text: "Utlösaren »en fart uppnås i en zon« ska finnas."
     prio: Ska
@@ -1319,7 +1319,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.15
     text: "Villkoret »en flagga är satt« ska finnas."
     prio: Ska
@@ -1463,7 +1463,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R10.06
     text: "Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen."
     prio: Ska

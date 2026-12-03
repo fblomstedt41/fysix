@@ -575,13 +575,13 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.05 | Utlösaren »ett föremåls skrov går under en gräns« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.06 | Utlösaren »en last lämnas« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.07 | Utlösaren »ett plock tas« ska finnas. | Ska | W7 | Önskemål | klar |
-| FX_R10.04.08 | Utlösaren »en räknare når ett värde« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.08 | Utlösaren »en räknare når ett värde« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.09 | Utlösaren »ett mål uppfylls eller misslyckas« ska finnas. | Ska | W7 | Önskemål | klar |
-| FX_R10.04.10 | Utlösaren »spelaren landar« ska finnas. | Ska | W7 | Önskemål | pågår |
-| FX_R10.04.11 | Utlösaren »spelaren förstörs« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.10 | Utlösaren »spelaren landar« ska finnas. | Ska | W7 | Önskemål | klar |
+| FX_R10.04.11 | Utlösaren »spelaren förstörs« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.12 | Utlösaren »en fart uppnås i en zon« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.13 | Utlösaren »en tryckvåg når en zon« ska finnas. | Ska | W7 | Önskemål | klar |
-| FX_R10.04.14 | Villkoret »en räknare jämförs med ett värde« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.14 | Villkoret »en räknare jämförs med ett värde« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.15 | Villkoret »en flagga är satt« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.16 | Villkoret »ett föremål finns kvar« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.17 | Villkoret »spelaren har ett visst plock eller en viss last« ska finnas. | Ska | W7 | Önskemål | klar |
@@ -605,7 +605,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.35 | Åtgärden »byt lag på ett torn« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.36 | Åtgärden »avsluta uppdraget som vunnet eller förlorat« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.37 | Utlösaren »ett föremål som uppdraget behöver går förlorat« ska finnas. | Ska | W7 | Granskning | klar |
-| FX_R10.05 | Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar. | Ska | W7 | Förslag | pågår |
+| FX_R10.05 | Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar. | Ska | W7 | Förslag | klar |
 | FX_R10.06 | Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen. | Ska | W7 | Önskemål | klar |
 | FX_R10.07 | Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget. | Bör | W7 | FS-2007 | klar |
 | FX_R10.08 | Aktuella mål ska visas på skärmen, med markering i världen och på radarn. | Ska | W7 | Förslag | klar |
