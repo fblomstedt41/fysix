@@ -102,6 +102,7 @@ class TextWalkTest {
         text(row.value());
       }
       menu.lines().forEach(this::text);
+      menu.side().forEach(this::text);
       if (!menu.help().isEmpty()) {
         words(menu.help(), "a help line");
       }
@@ -980,6 +981,12 @@ class TextWalkTest {
               "setup.missionStars",
               "profile.progress",
               "notice.progress",
+              // A campaign longer than the room beside the setup's rows, and more lines under a
+              // menu's rows than the window has room for: SetupFitTest, in Swedish.
+              "campaign.above",
+              "campaign.below",
+              "menu.more",
+              "menu.above",
               // The walk's matches fly slings; the other stunts' names: AerobaticsGameTest, in
               // Swedish.
               "stunt.nearPass",

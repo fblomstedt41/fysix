@@ -271,3 +271,47 @@ B6 was first planted here with both branches the same, which Error Prone refuses
 
 - **N2** (FX_R01.09 shown through `GameSession`, not the window), **N4** (three readings that wait for the customer) and **N5** (the part's own review judged FX_R10.07 and FX_R16.08 shown) are as the audit says; nothing is changed for them. **N6** (the editor's form for a star's limits) is the editor's.
 - **Not shown by a test, as before:** how the summary's typing sounds and reads, and how the map looks. The summary's and the map's tests look at what the game session hands the window, not at the window.
+
+## Addendum 2026-12-03: the setup's campaign list fits its window (the W7 image review, H1)
+
+Changes `clientcore.api`: the new `ScreenLayout` and `TextMetrics`; `MenuScreen` gains `side`, text beside the rows (the constructor without it stays); `GameSession` gains `menu(width, height)`, and `menu()` is the menu of the window the game opens with. `client-gdx`'s `MenuPainter` and `HudPainter` place text by `ScreenLayout` and no longer hold the numbers themselves. No file format changes.
+
+**What was wrong.** The image review of the W7 gate (`docs/waves/W7/bilder-grind.md`, H1) rejected `game-campaign.png`: with the shipped campaign of eleven missions the setup printed the campaign's list under the briefing, through the key help and out of the window; missions 8 to 11 could not be seen whichever was chosen. The tests asserted the lines, not where they land.
+
+### Decisions
+
+- **The campaign stands beside the setup's rows, not under the briefing.** The setup has 21 rows in every mode, and at 720 pixels of height they leave ten lines above the key help, which the briefing and the message need. The room to the right of the rows' values was empty. `MenuScreen.side` is text in a column there, its first line level with the first row; the mission setup puts the campaign in it: its name, its description, its missions in order.
+- **The list is fitted to the window by the logic** (`CampaignList`, `ScreenLayout.Menu`), and the painter draws what it is given:
+  - it takes at most one line beside each row, and none lower than stands clear of the key help; it does not go on beside the text under the rows, which may reach it;
+  - a campaign with more missions than that shows the missions round the one chosen, between a line that says how many lie above and one that says how many lie below (`(12 till ovanför)`, `(27 till nedanför)`, as the lab's panel does). Moving through the missions with the mission's row moves the list, so every mission is seen;
+  - the mission chosen is always among those shown and marked `>`;
+  - the description takes at most three lines and then ends in `...`; with room for few lines the missions keep theirs and the heading and description go first;
+  - a line wider than the room to the window's right edge is cut and ends in `...`.
+- **The campaign format sets no limit** on how many missions a campaign has, nor on how long a name is (`CampaignChecks.structure`, `MissionChecks`). So the list is built to hold for any number, not for eleven: the tests use sixty missions with names far wider than the column.
+- **The mission's own row keeps its lock and its stars in view:** the name is cut, not what follows it (`Ett långt nam... (låst)`), and the value never reaches the campaign beside it.
+- **The lines under a menu's rows are fitted too,** in every menu: a line wider than the window is cut, and lines there is no room for above the key help are left out, with a last line that says how many (`(3 rader till får inte plats)`). In the setup the message, which says why a match cannot start, is kept in view under that line. The briefing's board, which is typed out, shows its latest lines instead, under a line that says how many lie above. Lines that fit are passed on untouched.
+- **One place for where text stands** (`ScreenLayout`): the menu's margins, columns and line heights, and the corners of the displays. The painters draw by it and the logic fits by it, so that what the logic takes to fit is what is drawn. The numbers are the ones the painters had.
+- **The widths of text are known to the logic** (`TextMetrics`): the line height and each letter's advance in the interface's font, libGDX's built-in `lsans-15`, as a table. It is a copy of the font's numbers, so a test beside the painters (`InterfaceFontTest`, without a window) holds it to the font's own file: the line height, every letter's advance, the mark for a letter the font lacks, and that no pair of letters is drawn wider apart than their advances. A width is the sum of the advances; the last letter's shape may pass that by up to four pixels (an I with an accent), so a width is right to within four pixels and otherwise on the wide side.
+- **The smallest window is taken to be 1024 by 640** (`ScreenLayout.SMALLEST_WIDTH`, `SMALLEST_HEIGHT`). Nothing had said what the smallest window is: the game opens at 1280 by 720, the interface is laid out for a height of 720 and grows with a higher window, and the window can be dragged to any size. 1024 by 640 is a window with room to spare on a display of 1366 by 768. There the setup's rows leave six lines above the key help: the longest shipped briefing is five. **The window is not stopped from being made smaller.** In a smaller one the lists still show only what fits, counted, and never lie on the key help; but below about 520 pixels of height the setup's own 21 rows reach the help, in every mode, as before.
+- **The player's text size (FX_R16.15)** is part of the fitting: at a larger size fewer lines fit and fewer are shown. The setup's own rows are not fitted: at 125 % they stand clear of the key help at 720 pixels of height, and at 150 % and above they reach it, with or without a campaign. That is FX_R16.15's, which is in progress, and is not changed here.
+
+### What the tests show, and what they do not
+
+- **A guard on where text lands** (`ScreenFit`, a helper of `client-core`'s tests): it places every line of a menu where `ScreenLayout` places it, measures it with `TextMetrics`, and names what passes the window's edge, reaches the key help, or reaches the column beside it: the title, each row's label and value, the text beside the rows, the lines under them, the help. It measures at the standard text size, in the window the game opens with and in the smallest.
+- `SetupFitTest`:
+  - the setup of the campaign the game ships with, each of its eleven missions chosen in turn, in both windows: nothing outside the window or on the help; the mission chosen marked; every mission seen with its stars or its lock; and at 1280 by 720 the whole campaign in view at once;
+  - a campaign of sixty missions with long names and a long description: the same in both windows, every mission seen by moving through the list, the lines above and below counting the rest, and the mission's row ending in its lock or its stars;
+  - windows from 720 pixels of height down to 300: no line of the briefing or the campaign on the help or outside the window; the lines left out counted; the briefing's board showing its latest lines.
+  The first two were written first and failed on the list as it was: with the shipped campaign, missions 4 to 11 were named as reaching the key help.
+- `CampaignGameTest` reads the campaign's lines beside the rows (`side`) where it read them under the briefing; what it asserts of them is unchanged. `TextWalkTest` reads the marks of the text beside the rows too.
+- **Not shown by a test:** the picture. The guard measures text by the font's numbers and the layout's; it does not see what is drawn. `game-campaign.png` was rendered again and looked at by the builder (below); the image review judges it. **Not covered:** other text sizes than the standard; other fonts; the editor's window, which libGDX's widgets lay out (see `0074`).
+
+### Images
+
+Rendered with `./gradlew :client-gdx:renderProbe`. `game-campaign.png` changes: the campaign stands to the right of the rows, all eleven missions in view, the briefing under the rows, the key help clear. The moved painters change no other image: `game-menu.png`, `game-setup.png` and the other installed references are byte-identical, and so are the seven images approved at the W7 gate (`game-briefing.png`, `game-map.png`, `game-tutorial.png`, `editor.png`, `editor-mission.png`, `game-objects.png`, `lab-screen.png`), by their SHA-256.
+
+### Questions for the customer
+
+9. **The campaign beside the rows.** The list now stands to the right of the setup's rows, and a campaign longer than the rows shows the missions round the chosen one. Is that where the campaign should be, or should the setup of a mission lose the rows it cannot use (players 2 to 4, lives, equipment, bombs) and give their room to the campaign?
+10. **The smallest window** is taken as 1024 by 640, and the window is not stopped from being dragged smaller. Is that the size to support, and should the window refuse to go below it?
+11. **A briefing longer than the room under the setup's rows** (ten lines at 720, six at 640) is cut there with a count; the whole text is on the board before the mission. Is that enough, or should the setup scroll it?

@@ -75,7 +75,7 @@ class CampaignGameTest {
   void theCampaignShowsItsMissionsInOrderWithTheirStarsAndKeepsALockedOneShut() {
     GameSessionTest.Game game = game(new MemoryHome());
     toMissions(game);
-    List<String> lines = game.menu().lines();
+    List<String> lines = game.menu().side();
     assertTrue(lines.contains("Kampanjen Provkampanjen"), lines.toString());
     assertTrue(lines.contains("> 1. Provuppdraget  ···"), lines.toString());
     assertTrue(
@@ -84,7 +84,7 @@ class CampaignGameTest {
     game.select("Uppdrag");
     game.press("Right");
     assertEquals("Provflygningen (låst)", game.value("Uppdrag"));
-    assertTrue(game.menu().lines().contains("> 2. Provflygningen  låst: vinn först Provuppdraget"));
+    assertTrue(game.menu().side().contains("> 2. Provflygningen  låst: vinn först Provuppdraget"));
     MenuRow start = row(game, "Starta");
     assertFalse(start.enabled());
     assertEquals("låst", start.value());
@@ -98,7 +98,7 @@ class CampaignGameTest {
     winTheFirst(game);
     assertEquals(List.of(new ProgressDef.Entry("", "missions/prov.json", 2)), saved(home).won());
     toMissions(game);
-    List<String> lines = game.menu().lines();
+    List<String> lines = game.menu().side();
     assertTrue(lines.contains("> 1. Provuppdraget  **·"), lines.toString());
     assertTrue(lines.contains("  2. Provflygningen  ···"), lines.toString());
     assertEquals("Provuppdraget  **·", game.value("Uppdrag"));
@@ -109,7 +109,7 @@ class CampaignGameTest {
     // The next start of the game reads the progress from the player's files.
     GameSessionTest.Game next = game(home);
     toMissions(next);
-    assertTrue(next.menu().lines().contains("  2. Provflygningen  ···"));
+    assertTrue(next.menu().side().contains("  2. Provflygningen  ···"));
     // A better win keeps the better stars; a worse one does not lower them.
     home.files.put("framsteg.json", written(new ProgressDef.Entry("", "missions/prov.json", 3)));
     GameSessionTest.Game better = game(home);
@@ -126,8 +126,7 @@ class CampaignGameTest {
     GameSessionTest.Game before = game(home);
     toMissions(before);
     assertTrue(
-        before.menu().lines().contains("> 1. Provuppdraget  *··"),
-        before.menu().lines().toString());
+        before.menu().side().contains("> 1. Provuppdraget  *··"), before.menu().side().toString());
     // The game's win earns two stars: one more than the file has.
     GameSessionTest.Game game = game(home);
     winTheFirst(game);
@@ -136,7 +135,7 @@ class CampaignGameTest {
     GameSessionTest.Game next = game(home);
     toMissions(next);
     assertTrue(
-        next.menu().lines().contains("> 1. Provuppdraget  **·"), next.menu().lines().toString());
+        next.menu().side().contains("> 1. Provuppdraget  **·"), next.menu().side().toString());
     assertEquals("Provuppdraget  **·", next.value("Uppdrag"));
   }
 
@@ -177,13 +176,13 @@ class CampaignGameTest {
     toMissions(game);
     assertEquals("Anna", game.value("Spelare 1"));
     assertTrue(
-        game.menu().lines().contains("  2. Provflygningen  ···"), game.menu().lines().toString());
+        game.menu().side().contains("  2. Provflygningen  ···"), game.menu().side().toString());
     game.selectNth("Spelare 1", 1);
     game.press("Left");
     assertEquals("människa", game.value("Spelare 1"));
     assertTrue(
-        game.menu().lines().contains("  2. Provflygningen  låst: vinn först Provuppdraget"),
-        game.menu().lines().toString());
+        game.menu().side().contains("  2. Provflygningen  låst: vinn först Provuppdraget"),
+        game.menu().side().toString());
     game.press("Escape");
     // The profile's page shows it, and a new name keeps it.
     game.select("Profiler");
@@ -235,7 +234,7 @@ class CampaignGameTest {
     game.select("Till menyn");
     game.press("Enter");
     toMissions(game);
-    assertTrue(game.menu().lines().contains("  2. Provflygningen  låst: vinn först Provuppdraget"));
+    assertTrue(game.menu().side().contains("  2. Provflygningen  låst: vinn först Provuppdraget"));
   }
 
   @Test
@@ -273,6 +272,6 @@ class CampaignGameTest {
         game.menu().lines().toString());
     assertTrue(home.files.containsKey("framsteg.json.trasig"));
     toMissions(game);
-    assertTrue(game.menu().lines().contains("  2. Provflygningen  låst: vinn först Provuppdraget"));
+    assertTrue(game.menu().side().contains("  2. Provflygningen  låst: vinn först Provuppdraget"));
   }
 }

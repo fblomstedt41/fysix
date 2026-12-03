@@ -195,7 +195,7 @@ final class Game extends ApplicationAdapter {
       }
       dividers.paint(width, height, panes);
     }
-    MenuScreen menu = game.menu();
+    MenuScreen menu = game.menu(width, height);
     if (menu != null) {
       MenuPainter.paint(text, width, height, menu, textScale);
     }

@@ -754,7 +754,7 @@ public final class RenderProbe extends ApplicationAdapter {
       }
       screen.begin();
       Gdx.gl.glViewport(0, 0, width, height);
-      MenuScreen menu = game.menu();
+      MenuScreen menu = game.menu(width, height);
       if (menu != null) {
         MenuPainter.paint(text, width, height, menu, 1.0);
       }
