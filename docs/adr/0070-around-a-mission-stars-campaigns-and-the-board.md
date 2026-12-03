@@ -223,3 +223,10 @@ The part was reviewed by the methods of `arkitekturvakt` (`docs/waves/W7/arkitek
 ## Addendum, 2026-12-03 (later): the test campaign is no longer shipped
 
 Question 4 is settled by part C (`0073`): the game now ships the campaign Stjärnvägen, the tutorial and the missions after it. Provkampanjen, Provuppdraget, Provflygningen and their level are no longer among the game's files; they are test files in the test kit, and the tests of this note play them from there under the same paths. The game no longer has a list of missions in its code (`GameData.MISSIONS`): it offers the missions its campaigns list. Where this note says the game ships them, that no longer holds.
+
+## Addendum 2026-12-03: what the independent architecture review found
+
+From `docs/waves/W7/arkitektur-oberoende.md`:
+
+- **D1, a profile made before W7 had no key for the tether or the map.** `0068` and this note gave the shipped keys to an older settings file, but a seated profile's keys replaced the settings' keys as they were. Now the keys a match is flown with are filled in the same way after the profiles are seated (`GameFlow.startMatch`, `SettingsEditor.withMissingKeys`): an action a profile has no key for gets the shipped key of that seat, where no one seated has that key. The profile's file is not rewritten. Test: `ProfilesTest.aProfileMadeBeforeAnActionCameFliesWithTheShippedKeyForItWhereThatKeyIsFree`. Where the shipped key is taken, the action stays without a key until the player gives it one on the profile's page.
+- **D2, `Progress` caught only `FormatException`.** It now catches `RuntimeException`, as `ProfileStore`, `BestTimes` and `SettingsStore` do since W6's gate. No input is known that makes the reader throw anything else, so no test fails without the change; it is a contract brought in line, not a crash fixed.

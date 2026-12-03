@@ -6,8 +6,10 @@ package net.force2dev.fysix2.sim.api;
  * test play.
  *
  * <p>Commands enter through {@link TickInput} only, so they are recorded and replayed together with
- * the players' controls (FX_R18.20). The set of commands is closed: every command is one of the
- * records below. New records may be added.
+ * the players' controls (FX_R18.20). The one exception is {@link SetOffEvent}: only the editor's
+ * test play sends it, a test play is not recorded, and a recording refuses a step that holds one.
+ * The set of commands is closed: every command is one of the records below. New records may be
+ * added.
  */
 public sealed interface Command
     permits Command.SetTuning, Command.SpawnFreeBody, Command.Explode, Command.SetOffEvent {

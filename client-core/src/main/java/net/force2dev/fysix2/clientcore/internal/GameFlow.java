@@ -664,7 +664,12 @@ public final class GameFlow {
         controls.set(p, seated.get(p).controls());
       }
     }
-    input = new InputMapper(SettingsEditor.withPlayers(settings, controls));
+    // A profile made before an action came has no key for it, as an older settings file has not:
+    // it flies with the shipped key where no one seated has that key (docs/adr/0068, 0070).
+    input =
+        new InputMapper(
+            SettingsEditor.withMissingKeys(
+                SettingsEditor.withPlayers(settings, controls), data.shippedSettings));
     missionPlayer = progressPlayer();
     match = new GameMatch(data, setup, input, settings, environment.build(), texts(), seated);
     go(State.MATCH);

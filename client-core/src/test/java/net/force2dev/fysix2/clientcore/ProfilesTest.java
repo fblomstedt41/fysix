@@ -145,6 +145,38 @@ class ProfilesTest {
 
   @Test
   @Krav("FX_R13.09")
+  void aProfileMadeBeforeAnActionCameFliesWithTheShippedKeyForItWhereThatKeyIsFree() {
+    // A profile from before W7 has no key for the tether or the map (docs/adr/0068, 0070).
+    MemoryHome home = new MemoryHome();
+    SettingsDef shipped = InputMapperTest.shipped();
+    java.util.Map<String, String> old =
+        new java.util.LinkedHashMap<>(shipped.players().get(0).keys());
+    String tether = old.remove("TETHER");
+    String map = old.remove("MAP");
+    // Its fire is on the key the shipped settings give the map: that key is not taken from it.
+    String fire = old.put("FIRE", map);
+    SettingsDef.PlayerControlsDef controls =
+        new SettingsDef.PlayerControlsDef(
+            shipped.players().get(0).device(), shipped.players().get(0).steering(), old);
+    put(home, new ProfilesDef.Profile("Gunnel", "green", controls, ProfilesDef.Stats.NONE));
+    GameSessionTest.Game game = game(home, null);
+    game.press("Enter");
+    game.selectNth("Spelare 1", 1);
+    game.press("Right");
+    assertEquals("Gunnel", game.value("Spelare 1"));
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    assertEquals(tether, game.session.input().keyFor(0, Action.TETHER), "the shipped key");
+    assertEquals(map, game.session.input().keyFor(0, Action.FIRE), "her own key stays hers");
+    assertEquals("–", game.session.input().keyFor(0, Action.MAP), "and is not given twice");
+    assertFalse(fire.equals(map));
+    // The profile itself is not rewritten.
+    assertFalse(saved(home).profiles().get(0).controls().keys().containsKey("TETHER"));
+  }
+
+  @Test
+  @Krav("FX_R13.09")
   void twoPeopleWhoseKeysShareAKeyCannotStart() {
     MemoryHome home = new MemoryHome();
     SettingsDef shipped = InputMapperTest.shipped();

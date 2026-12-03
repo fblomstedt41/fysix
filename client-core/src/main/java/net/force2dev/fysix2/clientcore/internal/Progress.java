@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
 import net.force2dev.fysix2.format.api.CampaignDef;
-import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.ProgressDef;
@@ -38,7 +37,8 @@ final class Progress {
     if (content != null) {
       try {
         won.addAll(Formats.readProgress(new ByteArrayInputStream(content), FILE).won());
-      } catch (FormatException e) {
+      } catch (RuntimeException e) {
+        // Whatever the reading throws, the game starts: as the other stores of the player's files.
         aside = files.setAside(FILE);
         logger.log(
             System.Logger.Level.WARNING,

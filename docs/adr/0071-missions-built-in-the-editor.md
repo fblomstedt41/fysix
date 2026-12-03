@@ -248,3 +248,7 @@ Part B was built on `64b6faf`. It is merged onto part A (`0070`), W6's gate (`00
 | OM1 a mission's file that cannot be read stops the game | `EditorWindowTest.anOwnMissionOrItsOwnLevelThatCannotBeReadIsNamedWhenOpenedAndTheEditorGoesOn` |
 
 The first try at SF1 did not compile and is not counted.
+
+## Addendum 2026-12-03: an event set off by hand is the one command not recorded
+
+The independent architecture review of W7 (`docs/waves/W7/arkitektur-oberoende.md`, D3) found that `Command`'s Javadoc said every command is recorded, while a recording refuses `SetOffEvent`, and that the comment at the refusal still said missions are not recorded. The behaviour stays: only the editor's test play sends the command, and a test play has no recorder. The Javadoc of `Command` now names the exception, and the comment in `Replay` says what holds since `0070`. No behaviour and no format changed.
