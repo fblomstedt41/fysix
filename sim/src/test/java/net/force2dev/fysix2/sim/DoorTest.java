@@ -160,7 +160,7 @@ class DoorTest {
             .box("floor", 0, 0, 2000, 40)
             .door("port", 1000, 40, 1000, 440, 20, false, 50)
             .uniformGravity(0, -40)
-            .spawn(1017, 47, 90)
+            .spawn(1016.5, 47, 90)
             .build();
     MissionDef mission =
         mission().event(on("open", MissionKit.every(2), door("port", true))).build();
@@ -215,6 +215,15 @@ class DoorTest {
     assertEquals(
         List.of("doors[sluss]: outside the playing field"),
         Simulations.check(outside, TestWorlds.tuning(), 1));
+    LevelDef thick =
+        TestWorlds.level(4000, 4000)
+            .door("vall", 1000, 0, 1000, 1000, 1001, true, 100)
+            .spawn(3000, 3000, 0)
+            .build();
+    List<String> tooThick = Simulations.check(thick, TestWorlds.tuning(), 1);
+    assertTrue(
+        tooThick.size() == 1 && tooThick.get(0).contains("doors[vall].width"),
+        "a door is a slab, at most 1 000 e thick: " + tooThick);
     // A mission's checkpoint where the door comes when it closes, though it starts open.
     LevelDef open = MissionKit.level().door("sluss", 1000, 40, 1000, 440, 20, true, 100).build();
     MissionDef checkpoint =

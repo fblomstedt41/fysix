@@ -33,7 +33,7 @@ class CargoTest {
   @Test
   @Krav({"FX_R07.03.12", "FX_R07.13"})
   void aCargoIsHurtByItsKnocksTimesItsFragilityAndPutBackWhenItBreaks() {
-    // Three cargo dropped 100 e under 200 e/s²: they land at 200 e/s, 120 over the threshold of
+    // Two cargo dropped 100 e under 200 e/s² land at 200 e/s, 120 over the threshold of
     // 80, which hurts a ship's hull by 120 × 0.5 = 60.
     Simulation sim =
         Simulations.create(
@@ -42,7 +42,7 @@ class CargoTest {
                     .uniformGravity(0, -200)
                     .box("golv", 0, 0, 4000, 40)
                     .cargo("seg", 1000, 146, 6, 5, 0)
-                    .cargo("vanlig", 1200, 146, 6, 5, 1)
+                    .cargo("vanlig", 1200, 196, 6, 5, 1)
                     .cargo("skör", 1400, 146, 6, 5, 2)
                     .spawn(3000, 47, 90)
                     .spawn(3500, 47, 90)
@@ -58,7 +58,9 @@ class CargoTest {
     }
     assertEquals(100, find(sim, "seg").hull(), "fragility 0: nothing hurts it");
     double ordinary = find(sim, "vanlig").hull();
-    assertEquals(100 - 60, ordinary, 1, "fragility 1: hurt as a ship's hull is");
+    // Dropped from 150 e, at √(2 × 200 × 150) = 245 e/s, 165 over the threshold, alone in its
+    // step: hurt by 165 × 0.5 = 82.5, its own and no other's.
+    assertEquals(100 - 82.5, ordinary, 1, "fragility 1: hurt as a ship's hull is");
     assertTrue(
         events.stream()
             .anyMatch(e -> e instanceof SimEvent.ObjectDestroyed d && d.id().equals("skör")),
