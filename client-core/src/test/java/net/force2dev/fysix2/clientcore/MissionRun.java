@@ -132,9 +132,18 @@ final class MissionRun {
     return Formats.readLevel(new ByteArrayInputStream(bytes(level)), level);
   }
 
-  /** The game's data as it ships: with the shipped campaign, not the tests' own. */
+  /**
+   * The game's data as it ships: with the shipped campaign, not the tests' own. Read and checked
+   * once for all the tests of a run, since nothing changes it and reading it checks every level and
+   * mission under every rule set.
+   */
   static GameData shipped() {
-    return GameSessionTest.data(GameSessionTest.shipped());
+    return Shipped.DATA;
+  }
+
+  /** Holds the shipped data, read when it is first asked for. */
+  private static final class Shipped {
+    static final GameData DATA = GameSessionTest.data(GameSessionTest.shipped());
   }
 
   /** A weapon of the game as it ships, by its name. */
