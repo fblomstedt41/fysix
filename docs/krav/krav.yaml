@@ -1475,13 +1475,13 @@ krav:
     prio: Bör
     vag: W7
     ursprung: FS-2007
-    status: klar
+    status: pågår
   - id: FX_R10.08
     text: "Aktuella mål ska visas på skärmen, med markering i världen och på radarn."
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R10.09
     text: "Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån."
     prio: Ska
@@ -1499,7 +1499,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: FS-2007
-    status: klar
+    status: pågår
   - id: FX_R10.12
     text: "Mål och händelser ska peka på föremål med de namn de fått i editorn. Byter ett föremål namn ska alla hänvisningar följa med; tas det bort ska editorn varna."
     prio: Ska
@@ -2082,7 +2082,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: FS-2007
-    status: klar
+    status: pågår
   - id: FX_R16.09
     text: "Gränssnittet ska finnas på svenska och engelska, med texterna i resursfiler."
     prio: Ska
