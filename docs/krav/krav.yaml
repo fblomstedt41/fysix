@@ -1283,7 +1283,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R10.04.09
     text: "Utlösaren »ett mål uppfylls eller misslyckas« ska finnas."
     prio: Ska
@@ -1295,13 +1295,13 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R10.04.11
     text: "Utlösaren »spelaren förstörs« ska finnas."
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R10.04.12
     text: "Utlösaren »en fart uppnås i en zon« ska finnas."
     prio: Ska
@@ -1319,7 +1319,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R10.04.15
     text: "Villkoret »en flagga är satt« ska finnas."
     prio: Ska
@@ -1463,7 +1463,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R10.06
     text: "Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen."
     prio: Ska
@@ -1505,7 +1505,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R10.13
     text: "Uppdragslogiken ska köras i simuleringen och vara deterministisk."
     prio: Ska
@@ -1619,7 +1619,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: klar
+    status: pågår
   - id: FX_R11.17
     text: "Editorn ska ha fri panorering och zoom, översiktskarta och tangentbordsgenvägar för de vanligaste verktygen."
     prio: Ska
@@ -1649,7 +1649,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Granskning
-    status: klar
+    status: pågår
   - id: FX_R11.22
     text: "Editorn ska ha ett verktyg för att sätta ihop grupper av skepp som en händelse kan skicka in."
     prio: Ska
