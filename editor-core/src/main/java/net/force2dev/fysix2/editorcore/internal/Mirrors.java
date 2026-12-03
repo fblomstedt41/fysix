@@ -83,7 +83,7 @@ public final class Mirrors {
     }
     List<MirrorGroup> groups = new ArrayList<>(next.mirrors());
     groups.add(new MirrorGroup(symmetry, members, numbers));
-    return new State(next.settings(), next.objects(), groups);
+    return next.withMirrors(groups);
   }
 
   /**
@@ -108,7 +108,7 @@ public final class Mirrors {
       }
       groups.add(group);
     }
-    State next = new State(after.settings(), objects, groups);
+    State next = after.withObjects(objects).withMirrors(groups);
     boolean resized =
         before.settings().width() != after.settings().width()
             || before.settings().height() != after.settings().height();

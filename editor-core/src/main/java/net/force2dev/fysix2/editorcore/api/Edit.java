@@ -1,6 +1,8 @@
 package net.force2dev.fysix2.editorcore.api;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MissionFields;
 import net.force2dev.fysix2.format.api.Point;
 
 /**
@@ -31,9 +33,10 @@ public sealed interface Edit {
   /**
    * Sets a field of an object (FX_R11.06). Renaming an object renames it where other objects name
    * it: a body in the orbits of the bodies that circle it, a path, zone or computer ship in the
-   * computer ships that follow, guard or escort it (FX_R12.07). A name that is empty or already
-   * taken is refused. A computer ship given a behaviour lets go, in the same step, of what it named
-   * for another: it names an object only in the field of its behaviour ({@code EnemyDef.uses}).
+   * computer ships that follow, guard or escort it (FX_R12.07), and the mission's goals and events
+   * where they name it (FX_R10.12). A name that is empty or already taken is refused. A computer
+   * ship given a behaviour lets go, in the same step, of what it named for another: it names an
+   * object only in the field of its behaviour ({@code EnemyDef.uses}).
    *
    * @param target the object
    * @param path the field, such as {@code "radius"}, {@code "material"} or {@code "orbit.radius"}
@@ -85,9 +88,9 @@ public sealed interface Edit {
   }
 
   /**
-   * Renames a group of computer ships (FX_R11.22): every ship of the group, and every wave that
-   * sends the group in, take the new name. A name that is empty, or that another group has, is
-   * refused, and so is a group no ship and no wave has.
+   * Renames a group of computer ships (FX_R11.22): every ship of the group, every wave that sends
+   * the group in, and the mission's goals and events that name it take the new name. A name that is
+   * empty, or that another group has, is refused, and so is a group no ship and no wave has.
    *
    * @param from the group's name
    * @param to its new name
@@ -205,4 +208,49 @@ public sealed interface Edit {
    * @param index the corner, from 0
    */
   record RemovePoint(ObjectId target, int index) implements Edit {}
+
+  /**
+   * Gives the level a mission to edit with it, or takes it away (FX_R11.11, docs/adr/0071). A new
+   * mission is {@link EditorDefaults#newMission}.
+   *
+   * @param mission the mission, or null for none
+   */
+  record SetMission(MissionDef mission) implements Edit {}
+
+  /**
+   * Sets a field of the mission (FX_R11.11), by its path in the mission format: {@code "name"},
+   * {@code "start.lives"}, {@code "goals.2.place"}, {@code "events.0.when.zone"}, {@code
+   * "events.0.conditions.1.value"} or {@code "events.0.actions.2.option"}; a name of the mission's
+   * lists of names by its place, as {@code "counters.1"}.
+   *
+   * <p>A part given another type keeps the fields both types use alike (a field that names
+   * something only when it names the same), takes for each other field the type uses what the
+   * editor's defaults give that type, with no name chosen, and empties the fields the type does not
+   * use, since the format refuses them ({@link MissionFields#used}). A goal, text, counter, flag or
+   * timer renamed is renamed in every field of the mission that names it; an empty name, or one
+   * another of its list has, is refused.
+   *
+   * @param path the field
+   * @param value the new value, of the field's type; a whole number may be given for a decimal one
+   */
+  record SetMissionField(String path, Object value) implements Edit {}
+
+  /**
+   * Adds a new entry at the end of a list of the mission, as the editor's defaults have it, with a
+   * name of its own and no name of the level chosen: a goal, an event, a condition or an action of
+   * an event, a text, a counter, a flag or a timer (FX_R11.11).
+   *
+   * @param list the list: {@code "goals"}, {@code "events"}, {@code "events.0.conditions"}, {@code
+   *     "events.0.actions"}, {@code "texts"}, {@code "counters"}, {@code "flags"} or {@code
+   *     "timers"}
+   */
+  record AddMissionEntry(String list) implements Edit {}
+
+  /**
+   * Removes an entry of a list of the mission. What names it is left naming one that is missing,
+   * which the check reports.
+   *
+   * @param path the entry, such as {@code "goals.2"} or {@code "events.0.actions.1"}
+   */
+  record RemoveMissionEntry(String path) implements Edit {}
 }

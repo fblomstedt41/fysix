@@ -14,6 +14,8 @@ import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionChecks;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -64,6 +66,97 @@ public final class Checks {
     return errors;
   }
 
+  /** The source the mission's checks are told: its messages begin with it and a colon. */
+  private static final String MISSION = "mission";
+
+  /**
+   * Lists a level's problems with those of the mission it is edited with (FX_R10.12, FX_R11.12):
+   * the format's check of the mission by itself, of which only the first is found; each name it
+   * holds that the level lacks, or has of another kind; and the simulation's check of the mission
+   * played on the level, as the game makes it, under each rule set. Every problem of the mission is
+   * an error, since the mission cannot be played with it, and begins with {@code "mission: "}.
+   *
+   * @param level the level
+   * @param mission the mission, or null for none
+   * @param play what it is played with
+   * @return errors first, then warnings
+   */
+  public static List<Problem> problems(LevelDef level, MissionDef mission, PlayData play) {
+    List<Problem> found = problems(level, play);
+    if (mission == null) {
+      return found;
+    }
+    List<String> messages = new ArrayList<>();
+    // A level the format refuses is told among the level's own problems.
+    boolean whole = readable(level, new ArrayList<>());
+    try {
+      MissionChecks.structure(mission, MISSION);
+    } catch (FormatException e) {
+      failed(e, "", messages);
+      whole = false;
+    }
+    if (whole) {
+      for (String problem : MissionChecks.references(mission, level)) {
+        messages.add(MISSION + ": " + problem);
+      }
+      whole = messages.isEmpty();
+    }
+    if (whole) {
+      missionMatches(level, mission, play, messages);
+    }
+    List<Problem> all = new ArrayList<>();
+    for (String message : messages) {
+      all.add(problem(level, Severity.ERROR, message));
+    }
+    for (Problem problem : found) {
+      if (problem.severity() == Severity.ERROR) {
+        all.add(problem);
+      }
+    }
+    for (Problem problem : found) {
+      if (problem.severity() == Severity.WARNING) {
+        all.add(problem);
+      }
+    }
+    return all;
+  }
+
+  /**
+   * The simulation's check of the mission played on the level under each rule set, with the player
+   * in what the mission starts it with: a checkpoint in a wall, a start point in a body, a ship
+   * class the game does not have.
+   */
+  private static void missionMatches(
+      LevelDef level, MissionDef mission, PlayData play, List<String> out) {
+    Pilot pilot;
+    try {
+      pilot = Pilot.forMission(mission, play.fighter(), 0);
+    } catch (IllegalArgumentException e) {
+      failed(e, MISSION + ": start: ", out);
+      return;
+    }
+    for (RuleSet rules : play.ruleSets()) {
+      MatchSetup setup =
+          MatchSetup.mission(
+              level,
+              play.tuning(),
+              rules,
+              play.weapons(),
+              pilot,
+              0L,
+              play.ships(),
+              mission,
+              MissionDef.MEDIUM);
+      // The simulation's messages about the mission begin with "mission:"; the others name the
+      // level's object, as a start point in a body.
+      for (String problem : Simulations.check(setup)) {
+        if (!out.contains(problem)) {
+          out.add(problem);
+        }
+      }
+    }
+  }
+
   /**
    * The format's check of what would make the file unreadable. It stops at the first problem.
    *
@@ -76,6 +169,17 @@ public final class Checks {
     } catch (FormatException e) {
       failed(e, out);
       return false;
+    }
+  }
+
+  /**
+   * Passes an error of the mission on to the list the editor shows the builder (FX_R18.10), after
+   * words that say where it is.
+   */
+  private static void failed(RuntimeException e, String before, List<String> out) {
+    String message = before + e.getMessage();
+    if (!out.contains(message)) {
+      out.add(message);
     }
   }
 

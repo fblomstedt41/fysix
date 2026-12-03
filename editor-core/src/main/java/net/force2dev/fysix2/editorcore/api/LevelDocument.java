@@ -13,6 +13,8 @@ import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionChecks;
+import net.force2dev.fysix2.format.api.MissionDef;
 
 /**
  * A level being edited (FX_R11.02). Every change is an {@link Edit}, and the last {@link
@@ -20,6 +22,10 @@ import net.force2dev.fysix2.format.api.LevelDef;
  * level file as bytes; where the file lies is the program's business. A level is one file that
  * holds everything it needs, so the bytes can be given to someone else and opened there
  * (FX_R11.15).
+ *
+ * <p>A level may be edited with a mission, which lies in a file of its own and names the level
+ * (docs/adr/0067, 0071): the mission is part of the document's history, so that an edit of the
+ * level that renames what the mission names, and its undoing, change both as one step.
  *
  * <p>A document is used from one thread.
  */
@@ -37,12 +43,19 @@ public final class LevelDocument {
   private State state;
   private State saved;
   private String fileName;
+  private String missionName;
 
-  private LevelDocument(EditorDefaults defaults, LevelDef level, String fileName) {
+  private LevelDocument(
+      EditorDefaults defaults,
+      LevelDef level,
+      String fileName,
+      MissionDef mission,
+      String missionName) {
     this.editor = new Editor(defaults);
-    this.state = editor.open(level);
+    this.state = editor.open(level).withMission(mission);
     this.saved = state;
     this.fileName = fileName;
+    this.missionName = missionName;
   }
 
   /**
@@ -52,7 +65,7 @@ public final class LevelDocument {
    * @return the document
    */
   public static LevelDocument create(EditorDefaults defaults) {
-    return new LevelDocument(defaults, defaults.newLevel(), null);
+    return new LevelDocument(defaults, defaults.newLevel(), null, null, null);
   }
 
   /**
@@ -66,7 +79,35 @@ public final class LevelDocument {
    */
   public static LevelDocument open(byte[] file, String fileName, EditorDefaults defaults) {
     LevelDef level = Formats.readLevel(new ByteArrayInputStream(file), fileName);
-    return new LevelDocument(defaults, level, fileName);
+    return new LevelDocument(defaults, level, fileName, null, null);
+  }
+
+  /**
+   * Opens a mission file with the file of its level (docs/adr/0071). Each is read by its format's
+   * reader, so that a file of an older version is brought up to date and a malformed one refused.
+   *
+   * @param mission the bytes of the mission's file
+   * @param missionName the mission file's name, used when saving and in error messages
+   * @param level the bytes of the level's file, the one the mission names
+   * @param levelName the level file's name
+   * @param defaults what placed objects and the mission's new parts start as
+   * @return the document
+   * @throws FormatException naming the file and the field when a file cannot be read
+   */
+  public static LevelDocument open(
+      byte[] mission, String missionName, byte[] level, String levelName, EditorDefaults defaults) {
+    MissionDef read = Formats.readMission(new ByteArrayInputStream(mission), missionName);
+    LevelDef map = Formats.readLevel(new ByteArrayInputStream(level), levelName);
+    return new LevelDocument(defaults, map, levelName, read, missionName);
+  }
+
+  /**
+   * The mission edited with the level, as it is now.
+   *
+   * @return the mission, or null when the level is edited without one
+   */
+  public MissionDef mission() {
+    return state.mission();
   }
 
   /**
@@ -286,6 +327,51 @@ public final class LevelDocument {
    */
   public void saved(String name) {
     fileName = name;
+    // The mission, which lies in a file of its own, is as it was last saved.
+    saved = state.withMission(saved.mission());
+  }
+
+  /**
+   * The name of the file the mission was opened from or last saved as.
+   *
+   * @return the name, or null for a mission not yet saved, or none
+   */
+  public String missionFileName() {
+    return missionName;
+  }
+
+  /**
+   * The mission as a file, the first half of saving it (docs/adr/0071): written by the format's
+   * writer, after the format's check of the mission by itself, so that the file reads back equal.
+   * What it names in the level is the check's to list ({@link LevelCheck}), and does not stop the
+   * saving.
+   *
+   * @param name the file's name, for the error message
+   * @return the bytes of the file
+   * @throws IllegalStateException when the level has no mission
+   * @throws FormatException naming the field when the mission is malformed: a field of no meaning,
+   *     a name of its own that is missing, or a mission that can never be won
+   */
+  public byte[] missionFile(String name) {
+    if (state.mission() == null) {
+      throw new IllegalStateException("the level has no mission");
+    }
+    MissionDef mission = MissionChecks.structure(state.mission(), name);
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeMission(mission, out);
+    return out.toByteArray();
+  }
+
+  /**
+   * Marks the level and its mission as they are now saved under their names: the second half of
+   * saving both, once the bytes from {@link #file} and {@link #missionFile} are written.
+   *
+   * @param name the level file's name
+   * @param mission the mission file's name
+   */
+  public void saved(String name, String mission) {
+    fileName = name;
+    missionName = mission;
     saved = state;
   }
 }
