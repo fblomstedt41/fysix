@@ -304,9 +304,29 @@ public final class Formats {
    * @throws FormatException naming the file and the field when it is wrong
    */
   public static CampaignDef readCampaign(InputStream in, String source) {
-    return DataChecks.campaign(
+    return CampaignChecks.structure(
         JsonCodec.read(in, source, CampaignDef.class, NO_MIGRATIONS, FormatVersion.CAMPAIGN),
         source);
+  }
+
+  /**
+   * Writes a campaign as readable JSON, in the current version of the campaign format (FX_R11.19,
+   * docs/adr/0074). A campaign the editor saves is written so, after {@link
+   * CampaignChecks#structure}, and reads back equal.
+   *
+   * @param campaign the campaign
+   * @param out receives the JSON text
+   * @throws IllegalArgumentException when the campaign says it is of another version
+   */
+  public static void writeCampaign(CampaignDef campaign, OutputStream out) {
+    if (campaign.formatVersion() != FormatVersion.CAMPAIGN) {
+      throw new IllegalArgumentException(
+          "a campaign is written in version "
+              + FormatVersion.CAMPAIGN
+              + ", not "
+              + campaign.formatVersion());
+    }
+    JsonCodec.write(campaign, out);
   }
 
   /**

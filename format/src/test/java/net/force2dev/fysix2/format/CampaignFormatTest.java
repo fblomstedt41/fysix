@@ -8,6 +8,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import net.force2dev.fysix2.format.api.CampaignChecks;
 import net.force2dev.fysix2.format.api.CampaignDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
@@ -86,6 +87,62 @@ class CampaignFormatTest {
         "missions",
         "at least one");
     refused(CAMPAIGN.replace("\"Provkampanjen\"", "\" \""), "name");
+  }
+
+  @Test
+  void aCampaignWrittenReadsBackEqualWithItsOrderItsUnlockingAndItsTexts() {
+    // What the editor saves (docs/adr/0074): the name and the description, the missions in their
+    // order, and what opens each.
+    CampaignDef written =
+        new CampaignDef(
+            FormatVersion.CAMPAIGN,
+            "Egna uppdrag",
+            "Tre i rad, det sista efter de två första.",
+            List.of(
+                new CampaignDef.Entry("missions/b.json", List.of()),
+                new CampaignDef.Entry("missions/a.json", List.of("missions/b.json")),
+                new CampaignDef.Entry(
+                    "missions/c.json", List.of("missions/a.json", "missions/b.json"))));
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeCampaign(written, out);
+    assertEquals(written, campaign(out.toString(StandardCharsets.UTF_8)));
+    // A campaign that says it is of another version is not written.
+    CampaignDef newer =
+        new CampaignDef(
+            FormatVersion.CAMPAIGN + 1, written.name(), written.description(), written.missions());
+    IllegalArgumentException refused =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> Formats.writeCampaign(newer, new ByteArrayOutputStream()));
+    assertTrue(refused.getMessage().contains("version " + FormatVersion.CAMPAIGN));
+  }
+
+  @Test
+  void aCampaignMadeInMemoryIsCheckedAsAFileOfItIsWhenRead() {
+    CampaignDef read = campaign(CAMPAIGN);
+    assertEquals(read, CampaignChecks.structure(read, "kampanj.json"));
+    // Its last mission first: opened by two that are listed after it.
+    List<CampaignDef.Entry> turned =
+        List.of(read.missions().get(2), read.missions().get(0), read.missions().get(1));
+    CampaignDef made =
+        new CampaignDef(read.formatVersion(), read.name(), read.description(), turned);
+    FormatException error =
+        assertThrows(
+            FormatException.class, () -> CampaignChecks.structure(made, "campaigns/egen.json"));
+    assertEquals(
+        "campaigns/egen.json: missions[0].after: 'missions/a.json' is not a mission listed before"
+            + " it, so it could never be opened",
+        error.getMessage());
+    // The writer writes what it is given, and the reader refuses it with the same words.
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeCampaign(made, out);
+    FormatException reading =
+        assertThrows(
+            FormatException.class,
+            () ->
+                Formats.readCampaign(
+                    new ByteArrayInputStream(out.toByteArray()), "campaigns/egen.json"));
+    assertEquals(error.getMessage(), reading.getMessage());
   }
 
   private static ProgressDef progress(String json) {

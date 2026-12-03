@@ -1637,7 +1637,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R11.20
     text: "En editor för skeppsformer och skeppsklasser."
     prio: Kan
