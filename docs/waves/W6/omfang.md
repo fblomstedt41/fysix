@@ -13,7 +13,7 @@
 | Computer ships placed in a level with a behaviour (follow a path, guard a zone, escort, hunt, flee); four enemy types (drone, fighter, bomber, minelayer); mines laid by ships; the mode Waves; the level Vågbrytaren | `format`, `sim`, `ai`, `client-core` | 3c6d363, 4ec9061, e9e233c, 54c0a99 | `0065` |
 | The editor's tools for paths, groups and waves, and a ship's behaviour chosen with what it names | `editor-core`, `client-core`, `client-gdx` | 12ebba9, 49a0c52 | `0066` |
 | A wave's coming in shown and heard | `client-core` | b9906c8 | `0066` |
-| Tests the gate's reviews asked for: the priority order at every level and for every task, the chosen difficulty reaching the enemies, a wave's line lasting its time, Vågbrytaren's starts, a shared team's colour, two probe images | `ai`, `client-core`, `client-gdx` | b94901d, 4e58784, a346f8d, bc7bcb3, d59a30c, d319fc6, c060901, 4a98d5e | – |
+| Tests the gate's reviews asked for: the priority order at every level, and for a ship on a path, a guard and an escort (not yet for a ship that flees), the chosen difficulty reaching the enemies, a wave's line lasting its time, Vågbrytaren's starts, a shared team's colour, two probe images | `ai`, `client-core`, `client-gdx` | b94901d, 4e58784, a346f8d, bc7bcb3, d59a30c, d319fc6, c060901, 4a98d5e | – |
 
 ## Reviews during the wave
 

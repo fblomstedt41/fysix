@@ -232,7 +232,7 @@ class ComputerShipTest {
   }
 
   @Test
-  @Krav({"FX_R12.07", "FX_R07.09"})
+  @Krav("FX_R12.07")
   void aPathsPointOutsideThePlayingFieldIsAProblem() {
     // A ship sent there would fly into the edge (architecture review W6, N3).
     for (Point outside :
@@ -528,7 +528,36 @@ class ComputerShipTest {
   }
 
   @Test
-  @Krav({"FX_R12.06", "FX_R19.05"})
+  void aComputerShipPlacedWhereGravityBeatsItsEngineIsAProblem() {
+    // A gravity point pulls hard round the place of a drone (250 e/s² of engine), far from the
+    // players' start points; it could never lift off there (requirements review W6 round 2, N3).
+    java.util.function.DoubleFunction<List<String>> problems =
+        strength ->
+            Simulations.check(
+                match(
+                    TestWorlds.level(4000, 4000)
+                        .spawn(500, 500, 0)
+                        .spawn(3500, 500, 0)
+                        .point("brunn", 2000, 2000, 100, strength, 400)
+                        .enemy(enemy("vakt", 2000, 2050, ""))
+                        .build(),
+                    TestWorlds.modern(),
+                    MatchSetup.DUEL,
+                    2));
+    List<String> strong = problems.apply(1000);
+    assertTrue(
+        strong.stream()
+            .anyMatch(
+                p ->
+                    p.startsWith("enemies[vakt]: gravity here is")
+                        && p.contains("stronger than the engine of the class 'enemy-drone'")),
+        strong.toString());
+    List<String> weak = problems.apply(1);
+    assertTrue(weak.stream().noneMatch(p -> p.contains("gravity here")), "a weak pull: " + weak);
+  }
+
+  @Test
+  @Krav("FX_R19.05")
   void aComputerShipsPlaceNeedsRoomForAShipItPushesAsideWhenItComesIn() {
     // A drone (4 e) among Fighters (6 e) pushes a Fighter on its place 11 e aside, so it needs 17 e
     // to a wall, as a race's gate does for its racers (flight lab W6, H1).
