@@ -567,7 +567,15 @@ public final class DuelBot implements Bot {
         view.predictPath(ship.x(), ship.y(), ship.velocityX(), ship.velocityY(), seconds, points);
     double pushX = 0;
     double pushY = 0;
-    if (!path.endsOn().isEmpty()) {
+    PadDef landing = landingOn(view, ship);
+    // Sinking onto the pad it wants, a path that ends on a body in the column under the pad ends
+    // on what the pad stands on: the pad comes first, and is no danger (level review W6, B1).
+    List<Vec2> along = path.points();
+    boolean underPad =
+        landing != null
+            && !along.isEmpty()
+            && aboveColumn(landing, ship, along.get(along.size() - 1));
+    if (!path.endsOn().isEmpty() && !underPad) {
       for (int b = 0; b < view.bodyCount(); b++) {
         BodyState body = view.body(b);
         if (body.id().equals(path.endsOn())) {
@@ -577,7 +585,6 @@ public final class DuelBot implements Bot {
         }
       }
     }
-    PadDef landing = landingOn(view, ship);
     String skip = landing == null ? "" : landing.id();
     double reach = ship.radius() + values.margin();
     List<WallDef> walls = view.walls();
