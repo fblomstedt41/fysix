@@ -93,27 +93,27 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
 
 - **What the tests show** (`format`: `MissionFormatTest`; `sim`: `MissionStarsTest`; `client-core`: `MissionGameTest`):
   - the format reads one to three stars and none, refuses a fourth, a star asking less than the one before it by any of the three limits, and a negative limit; it reads the two summaries and refuses a mission without one;
-  - a mission won within every limit earns three stars; each of time, fuel and damage holds back the stars it limits; a lost mission and a mission without stars earn none; the fuel is what the engine burnt and the damage what the shield and hull lost;
+  - a mission won within every limit earns three stars; each of time, fuel and damage holds back the stars it limits; a lost mission and a mission without stars earn none; the fuel is what the engine burnt and the damage what the shield and hull lost; fuel taken on at a pad does not count back, and the damage of a ship lost counts on in the next life, each holding back a star in the win that follows;
   - the results of a won mission show its stars and the time, fuel and damage.
 - **What the tests show of campaigns and progress** (`format`: `CampaignFormatTest`; `client-core`: `CampaignGameTest`, `internal.ProgressTest`):
   - a campaign is read with its missions in order and a mission opened by two others; a mission opened by one listed after it or by itself, a mission listed twice, no mission and no name are refused; progress is written and read back, and progress of four stars, of a mission without a name, or of one player's win given twice in another case is refused;
-  - the shipped campaign is shown under the briefing with its stars, and its second mission is locked and cannot be started; winning the first opens it, shows the stars won in the campaign and in the mission's row, and keeps the progress in `framsteg.json`, which the next start reads; a better win raises the stars and a worse one does not lower them;
+  - the shipped campaign is shown under the briefing with its stars, and its second mission is locked and cannot be started; winning the first opens it, shows the stars won in the campaign and in the mission's row, and keeps the progress in `framsteg.json`, which the next start reads; a better win raises the stars, in the file and at the next start, and a worse one does not lower them;
   - a mission opened by two is opened when both are won, not one; each player's progress is its own, whatever the case of its name; a profile's win is its own and the guest's campaign stays locked; the profile's page shows its wins and stars, a new name keeps them and taking the profile away takes them;
   - a campaign that names a mission the game lacks stops the game at start, naming the file; a broken progress file is set aside and the main menu says so.
 - **What the tests show of the board** (`client-core`: `internal.MessageBoardTest`, `MissionGameTest`):
-  - a text is typed at the board's rate, each character but a space counted to be heard; a new text starts from its first character; a text can be shown whole;
+  - a text is typed at the board's rate, each character but a space counted to be heard; a new text starts from its first character;
   - the briefing has a screen of its own, typed out over a few seconds with a `TYPE` sound as each character comes, more than 25 of them in a second; Escape goes back, and Enter starts the mission;
   - the mission's first text is typed out on the display over a second and a half, heard as it comes;
-  - a won mission's summary stands first in its results.
+  - a mission's summary, the win's after a win and the loss's after a loss, is typed out first in its results: a few characters after three frames, about twenty after half a second, each with a `TYPE` sound, then whole, and the board silent.
 - **Not shown by a test, and not to be judged by its builder:** how the click sounds, whether 40 characters a second reads well, and how the board looks. These are for a person.
-- **What the tests show of the map** (`client-core`: `MapViewTest`): in a duel on Tvillingarna, holding the key shows a frame of the field's shape filling the pane, a body where it lies, the moon's orbit round its planet with the orbit's radius, and player 1 ringed in its colour at its start point, with no radar and no bending; letting go brings the radar back. In Provuppdraget, the sphere is in the middle of the map, the three crystals and the home pad are ringed, and the hidden goal is not.
+- **What the tests show of the map** (`client-core`: `MapViewTest`): in a duel on Tvillingarna, holding the key shows a frame of the field's shape filling the pane, a body where it lies, the moon's orbit round its planet with the orbit's radius, and player 1 ringed in its colour at its start point, with no radar and no bending; letting go brings the radar back. After three seconds of thrust and two of gliding, the one ring in player 1's colour is where the ship is now, well away from the start point, and the moon's disc is where the moon is now in its orbit and not where it started. In Provuppdraget, the sphere is in the middle of the map, the three crystals and the home pad are ringed, and the hidden goal is not.
 - **Not shown by a test:** how the map looks and whether it reads at a glance; that is for a person, and no probe image has it yet.
 - **What the tests show of aerobatics** (`sim`: `AerobaticsTest`; `client-core`: `AerobaticsGameTest`):
-  - a pass whose hull comes 20 e from a planet of radius 100 is a sling and near, told as the ship leaves the near zone and not before; 60 e out it is a sling and not near; through the planet's edge it is neither;
-  - a moon circling the ship gives a lap after a turn and another after two; riding round a planet landed on its moon gives none;
+  - a pass whose hull comes 20 e from a planet of radius 100 is a sling and near, told as the ship leaves the near zone and not before; 60 e out it is a sling and not near; through the planet's edge it is neither; 260 e from its centre, 60° round it within the near zone, it is no sling;
+  - a moon circling the ship gives a lap after a turn and another after two; riding round a planet landed on its moon gives none, and neither does going round a moon outside its range;
   - a hit with a shot a pull of 1000 e/s² has turned 40° is curved, for the one who fired; one turned 9° is not;
   - a landing on the moon of chapter 21 in its orbit is a landing on a moving body; on the same moon standing still it is not;
-  - on the display each stunt shows its name and points, fades after its time, and adds to the sum; the other player's display is its own; the results' line names each player's points.
+  - on the display each stunt shows its name and points, fades after its time, and adds to the sum; the other player's display is its own; the results' line names each player's points; a stunt of a computer ship's slot, one after the players', gives no one points and no line.
 - **What the tests show of recording a mission** (`client-core`: `MissionGameTest`): a mission won at the hard level is recorded, its setup line names the mission, the rule set and the level, and it plays back to its own end; with another version of the mission's file it is refused for its data, and played back at another level it ends elsewhere and is refused; a mission lost is recorded too.
 - **Not shown by a test, and for a person:** whether the stunts feel earned, whether the points are fair, and whether the recognition is seen in the heat of a match.
 
@@ -165,9 +165,9 @@ Each fault was planted alone in the working tree, in a form that compiles, the t
 | B3 the briefing and the summary typed without a sound | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt` |
 | B4 the display types without a sound | `MissionGameTest.theMissionsTextsAreTypedOutOnTheDisplayWithASound` |
 | B5 the display shows a mission's text whole at once | `MissionGameTest.theMissionsTextsAreTypedOutOnTheDisplayWithASound` |
-| B6 a win's summary is the loss's | `MissionGameTest.theSummaryIsTypedOutAfterTheMission` (first planted in a form that did not compile; planted again) |
+| B6 a win's summary is the loss's | `MissionGameTest.aWonMissionsSummaryIsTypedOutInItsResultsCharacterByCharacterWithASound` and `aLostMissionsSummaryIsItsOwnAndIsTypedOutTheSameWay`, planted again 2026-12-03 when the test it named was replaced (first planted in a form that did not compile; planted again) |
 | B7 no briefing before the mission | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt` |
-| B8 a new text goes on from where the old one was | `MessageBoardTest.aNewTextStartsOverAndATextCanBeShownWholeAtOnce` |
+| B8 a new text goes on from where the old one was | `MessageBoardTest.aNewTextStartsOverFromItsFirstCharacter` |
 | B9 the interface's sounds never end outside a match | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt` |
 | B10 the board's rate is not the tuning's | `MessageBoardTest` (both), and the two `MissionGameTest` tests of typing |
 | P1 no orbits on the map | `MapViewTest.theMapShowsTheWholeLevelItsBodiesTheirOrbitsAndThePlayersOwnPosition` |
@@ -198,11 +198,11 @@ Each fault was planted alone in the working tree, in a form that compiles, the t
 | R4 a mission is not recorded | the same, and `MissionGameTest.aMissionLostEndsWithItsResults` |
 | R5 the level of difficulty is not in the mission's state sum | the same (first planted in a form Error Prone refused; planted again) |
 | K1 the progress never written to the player's files (the review's) | `CampaignGameTest.winningAMissionOpensTheNextAndTheProgressIsKeptForTheNextStart`, `CampaignGameTest.aProfileKeepsItsOwnProgressThroughARenameAndShowsIt`, `ProgressTest.eachPlayerKeepsTheBestStarsOfEachWinUnderItsNameWhateverItsCase` |
-| K2 the results show no summary (the review's) | `MissionGameTest.theSummaryIsTypedOutAfterTheMission` |
+| K2 the results show no summary (the review's) | `MissionGameTest.aWonMissionsSummaryIsTypedOutInItsResultsCharacterByCharacterWithASound` and `aLostMissionsSummaryIsItsOwnAndIsTypedOutTheSameWay`, planted again 2026-12-03 when the test it named was replaced |
 | K7 a profile's page shows the guest's progress (the review's) | `CampaignGameTest.aProfileKeepsItsOwnProgressThroughARenameAndShowsIt` |
 | K9 the stunt just flown never shown, only the sum (the review's) | `AerobaticsGameTest.eachStuntIsShownWithItsPointsAndTheSumIsKept` |
 | K10 the board typing with the menu's sound (the review's) | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt` |
-| K12 no bodies on the map (the review's) | both `MapViewTest` tests |
+| K12 the bodies drawn as rings, not discs, on the map (the review's, as `docs/waves/W7/krav-spela.md` has it) | the `MapViewTest` tests, all three when planted again 2026-12-03 |
 
 **The count.** 69 faults were planted, 63 while the part was built and 6 by its review (`docs/waves/W7/krav-spela.md`); every one was caught. Eight (C2, C9, B2, B6, A9, A14, R2 and R5) were first planted in a form that did not compile, or where formatting had moved the line, and were planted again so that they compiled; those first tries are not counted as caught. One, C8, survived every test at first, and `CampaignGameTest.aLostMissionOpensNothingAndIsNotKept` was written for it. One equivalent fault was thought of and not planted: a star counted on its own rather than after the ones before it, which the format's order of the stars makes the same.
 
@@ -230,3 +230,44 @@ From `docs/waves/W7/arkitektur-oberoende.md`:
 
 - **D1, a profile made before W7 had no key for the tether or the map.** `0068` and this note gave the shipped keys to an older settings file, but a seated profile's keys replaced the settings' keys as they were. Now the keys a match is flown with are filled in the same way after the profiles are seated (`GameFlow.startMatch`, `SettingsEditor.withMissingKeys`): an action a profile has no key for gets the shipped key of that seat, where no one seated has that key. The profile's file is not rewritten. Test: `ProfilesTest.aProfileMadeBeforeAnActionCameFliesWithTheShippedKeyForItWhereThatKeyIsFree`. Where the shipped key is taken, the action stays without a key until the player gives it one on the profile's page.
 - **D2, `Progress` caught only `FormatException`.** It now catches `RuntimeException`, as `ProfileStore`, `BestTimes` and `SettingsStore` do since W6's gate. No input is known that makes the reader throw anything else, so no test fails without the change; it is a contract brought in line, not a crash fixed.
+
+## Addendum 2026-12-03: what the independent requirements audit found
+
+From `docs/waves/W7/krav-oberoende-a.md`, the audit of the play side. It found one statement of this note about the tests that was false (H1), five places where a requirement or a decision of this note was shown less than claimed (D2 to D6), and three lines no test pinned (N1). In every case the game did what this note says and no test showed it; **no production code and no shipped file was changed**, only tests and this note. What the audit found of the tutorial (D1) is in `0073`'s addendum.
+
+**Done:**
+
+- **H1, "a star asking less than the one before it by any of the three limits, and a negative limit"** was asserted for the seconds and the damage, and a negative limit for the fuel only. `MissionFormatTest.aStarAsksNoLessThanTheOneBeforeItAndNoLimitIsNegative` now asserts the fuel too (with 40 units asked by the second star, the third can ask neither 60 nor none, and may ask 40), and a negative limit for the seconds and the damage, in a third star whose second star asks nothing, where the file would otherwise be read. The sentence under "What the tests show" is true now.
+- **D2, the summary (FX_R10.07).** The old test `theSummaryIsTypedOutAfterTheMission` asserted only that the whole text stood first in the results 100 frames after they came. It is replaced by `MissionGameTest.aWonMissionsSummaryIsTypedOutInItsResultsCharacterByCharacterWithASound` and `aLostMissionsSummaryIsItsOwnAndIsTypedOutTheSameWay`: a test mission with a summary of over fifty characters for a win and another for a loss is played through the game session to its results; three frames in, fewer than five characters of the right summary stand first; half a second later between 15 and 30, with more than ten `TYPE` sounds in between; then the whole text; and then no `TYPE` sound in half a second.
+- **D3, the map (FX_R16.08).** `MapViewTest.theMapsOwnPositionFollowsTheShipAndABodyInOrbitIsWhereItIsNow`: in the duel on Tvillingarna, after three seconds of thrust and two of gliding the map has one ring in player 1's colour, where the ship is now, more than 50 pixels from the start point; and the moon's disc is where the moon is now, more than 30 pixels along its orbit, with no disc where it started.
+- **D4, what a star's fuel and damage measure over a pad and several lives.** `MissionStarsTest.fuelTakenOnAtAPadDoesNotCountBackAndHoldsTheStarBackAllTheSame`: a ship hops off a fuel pad on 0.3 units, comes down and is filled; the mission's fuel stays 0.3 with the tank full, and a second star asking at most 0.15 is not earned, one asking 0.5 is. `MissionStarsTest.damageIsCountedInEveryLifeAndHoldsTheStarBackInTheLifeThatWins`: the first ship is lost in a zone that hurts, 150 points; the second flies through the zone and wins having lost less than 100; the mission's damage is the two together, and a second star asking at most 100 is not earned.
+- **D5, a better win reaches the file (FX_R13.06, FX_R19.09).** `CampaignGameTest.aBetterWinRaisesTheStarsInThePlayersFileAndTheNextStartShowsThem`: with one star in `framsteg.json`, a win of two is written to the file, and the next start of the game shows two in the campaign and in the mission's row. `ProgressTest.eachPlayerKeepsTheBestStarsOfEachWinUnderItsNameWhateverItsCase` now reads the file back right after the better win, before anything else is saved.
+- **D6, three stale places of this note** are corrected above: "a text can be shown whole" is struck (the board has had `show`, `type` and `visible` only since the part's own review); row B8 names `MessageBoardTest.aNewTextStartsOverFromItsFirstCharacter`; and K12 is described as the review planted it and `krav-spela.md` has it, the bodies drawn as rings and not discs. Planted again so, it is caught by all three `MapViewTest` tests. Rows B6 and K2 named the replaced summary test; both faults were planted again and are caught by the two new ones.
+- **N1, three lines of the aerobatics pinned:** `AerobaticsTest.aPassThroughTheNearZoneOfLessThanAQuarterTurnIsNoSling` (a straight pass 260 e from the centre of a planet of radius 100, 60° round it within the near zone), `AerobaticsTest.goingRoundABodyOutsideItsRangeIsNoLap` (the lap test's moon with a range of 300 e, 400 e away), and `AerobaticsGameTest.aComputerShipsStuntGivesNoOnePoints` (in the test mission, a stunt told of slot 1, a computer ship's, shows nothing on the player's display and gives the results no line). **What "a computer ship" means there:** the computer's ships of a mission or the waves, whose slots come after the players'. A bot seated as a player in a duel flies a player's slot; by `StuntScore` it has a sum of its own and a place in the results' line, and no test looks at that.
+- **FX_R10.07 and FX_R16.08 are set to done again** on these tests. FX_R10.07: the briefing, the mission's texts and the summary, each typed character by character with a sound. FX_R16.08: the whole level, the bodies where they are now, the orbits, the goals and the own position where the ship is now.
+
+**The audit's faults, planted again.** Each was planted alone in the working tree, the tests named run, and the file put back.
+
+| Fault planted | Where | Caught by |
+|---|---|---|
+| S-c a later star may ask less fuel | `MissionChecks.stars`, the fuel's `noLess` removed | `MissionFormatTest.aStarAsksNoLessThanTheOneBeforeItAndNoLimitIsNegative` |
+| S-d a negative damage limit read | `MissionChecks.stars`, the damage's `>= 0` removed | the same |
+| S-a fuel taken on counts back | `Mission.note`, the guard `fuel < lastFuel` removed | `MissionStarsTest.fuelTakenOnAtAPadDoesNotCountBackAndHoldsTheStarBackAllTheSame` |
+| S-b damage forgotten at a new life | `Mission.note`, the damage set to nothing at `SimEvent.Respawned` | `MissionStarsTest.damageIsCountedInEveryLifeAndHoldsTheStarBackInTheLifeThatWins` |
+| C-a a better win's stars not written | `Progress.win`, no `save()` when the stars are raised | `CampaignGameTest.aBetterWinRaisesTheStarsInThePlayersFileAndTheNextStartShowsThem`, `ProgressTest.eachPlayerKeepsTheBestStarsOfEachWinUnderItsNameWhateverItsCase` |
+| M1 the summary whole at once, silent | `GameFlow`, `board.type(100_000)` after the summary's `board.show` | both new `MissionGameTest` tests of the summary |
+| M1, its other half: the summary typed without a sound | `GameFlow`, the `TYPE` sound for the briefing only | the same two |
+| M2 no summary after a lost mission | `GameFlow`, the loss's summary replaced by nothing | `MissionGameTest.aLostMissionsSummaryIsItsOwnAndIsTypedOutTheSameWay` |
+| P-own the own ring stays at the start point | `MapView`, the ring drawn at the slot's start point | `MapViewTest.theMapsOwnPositionFollowsTheShipAndABodyInOrbitIsWhereItIsNow` |
+| P-moon bodies in orbit left off the map | `MapView`, `continue` after the orbit's circle | the same |
+| A-b any pass through the near zone is a sling | `Feats.follow`, the sweep compared with 0 | `AerobaticsTest.aPassThroughTheNearZoneOfLessThanAQuarterTurnIsNoSling` |
+| A-d a lap counts outside the body's range | `Feats.follow`, the range dropped from `lap` | `AerobaticsTest.goingRoundABodyOutsideItsRangeIsNoLap` |
+| A-c a computer ship's stunt gives player 1 points | `StuntScore.add`, a slot after the players' counted as slot 0 | `AerobaticsGameTest.aComputerShipsStuntGivesNoOnePoints` |
+| B6, K2 and K12 of the table above | as there | as the corrected rows say |
+
+B6 was first planted here with both branches the same, which Error Prone refuses, and planted again with the two summaries swapped; that first try is not counted. S-b's form is this builder's reading of the audit's "damage forgotten at a new life"; the audit does not give its code.
+
+**Left, and said:**
+
+- **N2** (FX_R01.09 shown through `GameSession`, not the window), **N4** (three readings that wait for the customer) and **N5** (the part's own review judged FX_R10.07 and FX_R16.08 shown) are as the audit says; nothing is changed for them. **N6** (the editor's form for a star's limits) is the editor's.
+- **Not shown by a test, as before:** how the summary's typing sounds and reads, and how the map looks. The summary's and the map's tests look at what the game session hands the window, not at the window.

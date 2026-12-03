@@ -117,6 +117,29 @@ class CampaignGameTest {
     assertEquals(3, saved(home).won().get(0).stars());
   }
 
+  @Test
+  @Krav({"FX_R13.06", "FX_R19.09"})
+  void aBetterWinRaisesTheStarsInThePlayersFileAndTheNextStartShowsThem() {
+    MemoryHome home = new MemoryHome();
+    byte[] oneStar = written(new ProgressDef.Entry("", "missions/prov.json", 1));
+    home.files.put("framsteg.json", oneStar);
+    GameSessionTest.Game before = game(home);
+    toMissions(before);
+    assertTrue(
+        before.menu().lines().contains("> 1. Provuppdraget  *··"),
+        before.menu().lines().toString());
+    // The game's win earns two stars: one more than the file has.
+    GameSessionTest.Game game = game(home);
+    winTheFirst(game);
+    assertEquals(List.of(new ProgressDef.Entry("", "missions/prov.json", 2)), saved(home).won());
+    // The next start of the game reads the better stars from the player's files.
+    GameSessionTest.Game next = game(home);
+    toMissions(next);
+    assertTrue(
+        next.menu().lines().contains("> 1. Provuppdraget  **·"), next.menu().lines().toString());
+    assertEquals("Provuppdraget  **·", next.value("Uppdrag"));
+  }
+
   private static byte[] written(ProgressDef.Entry... entries) {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeProgress(new ProgressDef(FormatVersion.PROGRESS, List.of(entries)), out);

@@ -224,14 +224,49 @@ class MissionGameTest {
         "> Hämta de tre kristallerna och landa med dem på hemmaplattan.", missionLine(game));
   }
 
-  @Test
-  @Krav("FX_R10.07")
-  void theSummaryIsTypedOutAfterTheMission() {
+  private static final String WON_SUMMARY = "Kristallerna är hemma och utkiken är fri. Bra flugit!";
+  private static final String LOST_SUMMARY =
+      "Tiden tog slut innan kristallerna var hemma. Försök igen.";
+
+  /** A test mission with a summary for a win and another for a loss, each over a second to type. */
+  private static byte[] withSummaries(String resource) {
+    try (var in = MissionGameTest.class.getResourceAsStream("/missions/" + resource)) {
+      String json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+      String changed =
+          json.replaceFirst("\"summaryWon\": \"[^\"]*\"", "\"summaryWon\": \"" + WON_SUMMARY + "\"")
+              .replaceFirst(
+                  "\"summaryLost\": \"[^\"]*\"", "\"summaryLost\": \"" + LOST_SUMMARY + "\"");
+      assertTrue(changed.contains(WON_SUMMARY) && changed.contains(LOST_SUMMARY), resource);
+      return changed.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+  }
+
+  /** The summary as far as the results show it: their lines before the first empty one. */
+  private static String summary(GameSessionTest.Game game) {
+    List<String> lines = game.menu().lines();
+    int gap = lines.indexOf("");
+    return gap < 0 ? "" : String.join(" ", lines.subList(0, gap)).trim();
+  }
+
+  private static long typeSounds(AudioTest.Recorder port) {
+    return port.played().stream().filter(s -> s == Sound.TYPE).count();
+  }
+
+  /**
+   * Plays a test mission through the game to its results, and sees its summary come there a
+   * character at a time, each heard, until it stands whole and the board is silent.
+   */
+  private static void assertTheSummaryIsTypedOut(String resource, String title, String summary) {
+    AudioTest.Recorder port = new AudioTest.Recorder();
     GameSessionTest.Game game =
         new GameSessionTest.Game(
-            java.util.Map.of("missions/prov.json", wonAfterASecond()),
+            java.util.Map.of("missions/prov.json", withSummaries(resource)),
             InputMapperTest.shipped(),
-            System.getLogger("test"));
+            System.getLogger("test"),
+            new MemoryHome(),
+            port);
     game.press("Enter");
     game.select("Läge");
     for (int i = 0; i < 4; i++) {
@@ -240,9 +275,54 @@ class MissionGameTest {
     game.select("Starta");
     game.press("Enter");
     game.press("Enter");
-    game.playUntilResults(10);
-    // The mission's summary of a win stands first in the results, typed out.
-    assertEquals("Klart.", game.menu().lines().get(0));
+    assertTrue(game.session.matchVisible());
+    for (int f = 0; f < 60 * 10 && game.menu() == null; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertEquals(title, game.menu().title());
+    // What the display typed during the mission is not the summary's sound.
+    port.calls.clear();
+    // At 40 characters a second, a few frames type the first few characters.
+    for (int f = 0; f < 3; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    String first = summary(game);
+    assertTrue(
+        !first.isEmpty() && first.length() < 5 && summary.startsWith(first),
+        "typed, not shown whole at once: " + game.menu().lines());
+    assertTrue(port.played().contains(Sound.TYPE), "each character is heard: " + port.played());
+    long clicks = typeSounds(port);
+    for (int f = 0; f < 30; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    String later = summary(game);
+    assertTrue(
+        later.length() > 15 && later.length() < 30 && summary.startsWith(later),
+        "half a second later: " + game.menu().lines());
+    assertTrue(typeSounds(port) > clicks + 10, "a sound as each character comes");
+    for (int f = 0; f < 120; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertEquals(summary, summary(game), "the whole summary, first in the results");
+    // Typed out, the board is silent.
+    port.calls.clear();
+    for (int f = 0; f < 30; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertFalse(port.played().contains(Sound.TYPE), "silent once typed out: " + port.played());
+  }
+
+  @Test
+  @Krav("FX_R10.07")
+  void aWonMissionsSummaryIsTypedOutInItsResultsCharacterByCharacterWithASound() {
+    assertTheSummaryIsTypedOut("walk-won.json", "Provuppdraget: uppdraget klart", WON_SUMMARY);
+  }
+
+  @Test
+  @Krav("FX_R10.07")
+  void aLostMissionsSummaryIsItsOwnAndIsTypedOutTheSameWay() {
+    assertTheSummaryIsTypedOut(
+        "walk-lost.json", "Provuppdraget: uppdraget misslyckades", LOST_SUMMARY);
   }
 
   /** A mission an event wins after a second: two stars of three, the third asking half of one. */

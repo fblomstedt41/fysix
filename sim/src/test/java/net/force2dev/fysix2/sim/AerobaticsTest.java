@@ -103,6 +103,45 @@ class AerobaticsTest {
 
   @Test
   @Krav("FX_R13.05")
+  void aPassThroughTheNearZoneOfLessThanAQuarterTurnIsNoSling() {
+    // Straight past the planet 260 e from its centre: within the near zone of three radii, 300 e,
+    // it goes 60 degrees round the planet. A quarter of a turn is 90.
+    Simulation sim = pastAPlanet(1000 - 260);
+    List<SimEvent> events = new ArrayList<>();
+    double nearest = Double.MAX_VALUE;
+    for (int t = 0; t < 580; t++) {
+      events.addAll(TestWorlds.run(sim, 1, t < 120 ? UP : PlayerInput.NONE));
+      nearest =
+          Math.min(
+              nearest, Math.hypot(sim.view().ship(0).x() - 1000, sim.view().ship(0).y() - 1000));
+    }
+    assertTrue(nearest > 255 && nearest < 265, "through the near zone's edge: " + nearest);
+    assertTrue(sim.view().ship(0).y() > 1300, "and out of it again: " + sim.view().ship(0).y());
+    assertEquals(List.of(), stunts(events));
+  }
+
+  @Test
+  @Krav("FX_R13.05")
+  void goingRoundABodyOutsideItsRangeIsNoLap() {
+    // The moon of the lap's test, circling the ship's start point 400 e out, with a range of 300 e:
+    // the ship goes round it twice and is never within its range.
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .orbiting("moon", 10, 0.5, 300, 2000, 2000, 400, 2, 0)
+            .spawn(2000, 2000, 90)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    List<SimEvent> events = new ArrayList<>(TestWorlds.coast(sim, 500));
+    double away =
+        Math.hypot(
+            sim.view().ship(0).x() - sim.view().body(0).x(),
+            sim.view().ship(0).y() - sim.view().body(0).y());
+    assertTrue(away > 390 && away < 410, "the ship stayed 400 e from the moon: " + away);
+    assertEquals(0, count(events, SimEvent.Stunt.LAP), events.toString());
+  }
+
+  @Test
+  @Krav("FX_R13.05")
   void goingRoundAPlanetLandedOnItsMoonIsNoLap() {
     // The moon of chapter 21 circles a planet in 84 s, the ship landed on it: once round the
     // planet,

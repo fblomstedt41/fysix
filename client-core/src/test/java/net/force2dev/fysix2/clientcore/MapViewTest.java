@@ -13,6 +13,8 @@ import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -138,6 +140,79 @@ class MapViewTest {
     // Let go, and the world is back.
     game.session.frame(GameSessionTest.FRAME);
     assertFalse(game.session.panes(WIDTH, HEIGHT).get(0).overlay().shapes().isEmpty());
+  }
+
+  private static BodyState moon(GameSessionTest.Game game) {
+    WorldView view = game.session.view();
+    for (int b = 0; b < view.bodyCount(); b++) {
+      if (view.body(b).id().equals("lillmånen")) {
+        return view.body(b);
+      }
+    }
+    throw new AssertionError("no moon");
+  }
+
+  /** The rings the map draws in player 1's colour: its own position. */
+  private static List<DrawList.Disc> ownRings(GamePane pane) {
+    List<DrawList.Disc> rings = new java.util.ArrayList<>();
+    for (DrawList.Shape shape : pane.scene().shapes()) {
+      if (shape instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.SHIP) {
+        rings.add(d);
+      }
+    }
+    return rings;
+  }
+
+  @Test
+  @Krav("FX_R16.08")
+  void theMapsOwnPositionFollowsTheShipAndABodyInOrbitIsWhereItIsNow() throws IOException {
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    game.press("Enter");
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    LevelDef level = level("levels/tvillingarna.json");
+    BodyState moonAtFirst = moon(game);
+    double startX = level.spawns().get(0).x();
+    double startY = level.spawns().get(0).y();
+    // Player 1 burns for three seconds and glides for two; the moon goes on round its planet.
+    game.session.input().keyDown("Up");
+    for (int f = 0; f < 60 * 3; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    game.session.input().keyUp("Up");
+    for (int f = 0; f < 60 * 2; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    GamePane pane = held(game);
+    Fit fit = fit(pane, level);
+    WorldView view = game.session.view();
+    assertFalse(view.status(0).destroyed());
+    double shipX = view.ship(0).x();
+    double shipY = view.ship(0).y();
+    double flown = Math.hypot(shipX - startX, shipY - startY) * fit.scale();
+    assertTrue(flown > 50, "the ship is well away from its start point on the map: " + flown);
+    List<DrawList.Disc> own = ownRings(pane);
+    assertEquals(1, own.size(), "one ring for the pane's own player");
+    assertEquals(fit.x(shipX), own.get(0).x(), 1.5, "the own position, where the ship is now");
+    assertEquals(fit.y(shipY), own.get(0).y(), 1.5, "the own position, where the ship is now");
+    // The moon is drawn where it is after five seconds of its orbit, not where it started.
+    BodyState moonNow = moon(game);
+    double moved =
+        Math.hypot(moonNow.x() - moonAtFirst.x(), moonNow.y() - moonAtFirst.y()) * fit.scale();
+    assertTrue(moved > 30, "the moon has moved on the map: " + moved);
+    assertTrue(
+        disc(
+            pane.scene(),
+            fit.x(moonNow.x()),
+            fit.y(moonNow.y()),
+            moonNow.radius() * fit.scale(),
+            true,
+            Palette.BODY),
+        "the moon where it is now");
+    assertFalse(
+        disc(pane.scene(), fit.x(moonAtFirst.x()), fit.y(moonAtFirst.y()), -1, true, Palette.BODY),
+        "no moon where it started");
   }
 
   @Test

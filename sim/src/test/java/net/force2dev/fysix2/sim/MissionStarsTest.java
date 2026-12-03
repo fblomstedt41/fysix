@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.sim;
 
+import static net.force2dev.fysix2.sim.MissionKit.coast;
 import static net.force2dev.fysix2.sim.MissionKit.goal;
 import static net.force2dev.fysix2.sim.MissionKit.mission;
 import static net.force2dev.fysix2.sim.MissionKit.play;
@@ -125,5 +126,91 @@ class MissionStarsTest {
             - sim.view().status(0).hull();
     assertTrue(lost > 0, "the zone hurt the ship");
     assertEquals(lost, status.damage(), 1e-9);
+  }
+
+  /**
+   * What a star's fuel measures at a pad (docs/adr/0070): the fuel burnt, which the fuel taken on
+   * does not take off. The ship hops off a fuel pad, comes down on it and is filled again.
+   */
+  @Test
+  @Krav("FX_R10.10")
+  void fuelTakenOnAtAPadDoesNotCountBackAndHoldsTheStarBackAllTheSame() {
+    LevelDef level =
+        TestWorlds.level(2000, 2000)
+            .modes(LevelDef.MODE_MISSION)
+            .box("floor", 0, 0, 2000, 40)
+            .uniformGravity(0, -50)
+            .pad("pad", 300, 60, 80, -1, "fuel")
+            .spawn(300, 75, 90)
+            .fuel(LevelDef.FUEL_PLENTY)
+            .build();
+    double full = TestWorlds.fighter().fuel();
+    for (double limit : new double[] {0.15, 0.5}) {
+      Simulation sim =
+          play(
+              level,
+              mission()
+                  .goal(goal("live", MissionDef.Goal.SURVIVE).seconds(8))
+                  .star(0, 0, 0)
+                  .star(0, limit, 0)
+                  .build());
+      coast(sim, 120);
+      assertTrue(sim.view().ship(0).landed(), "down on the pad");
+      assertEquals(0, sim.view().mission().fuel());
+      // A hop: 0.3 s of thrust, a unit of fuel a second.
+      run(sim, 36, UP);
+      double burnt = sim.view().mission().fuel();
+      assertEquals(0.3, burnt, 0.01);
+      assertEquals(full - burnt, sim.view().status(0).fuel(), 1e-9);
+      for (int i = 0; i < 600 && sim.view().status(0).fuel() < full; i++) {
+        coast(sim, 1);
+      }
+      assertTrue(sim.view().ship(0).landed(), "down on the pad again");
+      assertEquals(full, sim.view().status(0).fuel(), "the pad filled the tank");
+      assertEquals(burnt, sim.view().mission().fuel(), 1e-9, "taken on, not counted back");
+      for (int i = 0; i < 1200 && !sim.view().mission().over(); i++) {
+        coast(sim, 1);
+      }
+      MissionStatus end = sim.view().mission();
+      assertTrue(end.won());
+      assertEquals(burnt, end.fuel(), 1e-9);
+      // Half a unit allows the hop; 0.15 does not, though the tank is full at the end.
+      assertEquals(limit > burnt ? 2 : 1, end.stars(), "the star asking at most " + limit);
+    }
+  }
+
+  /**
+   * What a star's damage measures over several lives (docs/adr/0070): what the player's ships lost
+   * in every life. The first ship drifts into the zone that hurts and is lost there; the second
+   * flies through it and wins.
+   */
+  @Test
+  @Krav("FX_R10.10")
+  void damageIsCountedInEveryLifeAndHoldsTheStarBackInTheLifeThatWins() {
+    double whole = TestWorlds.fighter().shield() + TestWorlds.fighter().hull();
+    for (double limit : new double[] {100, 1000}) {
+      Simulation sim = play(hurting(), reachTop().lives(3).star(0, 0, 0).star(0, 0, limit).build());
+      run(sim, 12, UP);
+      for (int i = 0; i < 1800 && !sim.view().status(0).destroyed(); i++) {
+        coast(sim, 1);
+      }
+      assertTrue(sim.view().status(0).destroyed(), "lost in the zone");
+      assertFalse(sim.view().mission().over());
+      assertEquals(whole, sim.view().mission().damage(), 1e-6, "all the first ship had");
+      for (int i = 0; i < 600 && sim.view().status(0).destroyed(); i++) {
+        coast(sim, 1);
+      }
+      assertEquals(2, sim.view().status(0).lives());
+      // The new ship cannot be hurt at first (respawn.invulnerable); it waits that out.
+      coast(sim, 300);
+      assertEquals(whole, sim.view().mission().damage(), 1e-6, "the new life forgets nothing");
+      MissionStatus end = flyUp(sim);
+      assertTrue(end.won());
+      double second = whole - sim.view().status(0).shield() - sim.view().status(0).hull();
+      assertTrue(second > 1 && second < 100, "the second ship lost " + second);
+      assertEquals(whole + second, end.damage(), 1e-6);
+      // The second life alone is within 100 points; the two together are not.
+      assertEquals(limit > whole + second ? 2 : 1, end.stars(), "the star asking at most " + limit);
+    }
   }
 }

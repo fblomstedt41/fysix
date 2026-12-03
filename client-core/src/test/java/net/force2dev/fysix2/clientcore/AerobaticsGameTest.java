@@ -57,4 +57,24 @@ class AerobaticsGameTest {
     assertEquals(
         "Flygkonst: spelare 1 600 p  spelare 2 200 p", duel.view.aerobaticsResults(), "results");
   }
+
+  @Test
+  @Krav("FX_R13.05")
+  void aComputerShipsStuntGivesNoOnePoints() {
+    // The test mission: player 1 in slot 0, and the slots after it are the computer's ships.
+    GameViewTest.Duel mission =
+        new GameViewTest.Duel(
+            net.force2dev.fysix2.clientcore.internal.ShippedMatches.setup(
+                GameSessionTest.data(java.util.Map.of()), "missions/prov.json"));
+    assertTrue(mission.sim.view().shipCount() > 1, "the mission has a computer ship's slot");
+    flown(mission, 1, SimEvent.Stunt.LAP);
+    assertFalse(
+        String.join("\n", display(mission, 0)).contains("Flygkonst"),
+        display(mission, 0).toString());
+    assertEquals("", mission.view.aerobaticsResults(), "no one has any points");
+    // The player's own stunt is the only one counted.
+    flown(mission, 0, SimEvent.Stunt.SLING);
+    assertTrue(display(mission, 0).contains("Flygkonst 100 p"), display(mission, 0).toString());
+    assertEquals("Flygkonst: spelare 1 100 p", mission.view.aerobaticsResults());
+  }
 }

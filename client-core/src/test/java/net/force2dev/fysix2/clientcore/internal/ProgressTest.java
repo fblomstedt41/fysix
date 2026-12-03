@@ -48,6 +48,10 @@ class ProgressTest {
     assertEquals(2, progress.stars("Anna", "a"), "a worse win does not lower the stars");
     progress.win("ANNA", "a", 3);
     assertEquals(3, progress.stars("anna", "a"));
+    assertEquals(
+        3,
+        new Progress(home, System.getLogger("test")).stars("Anna", "a"),
+        "the better win is in the file before anything else is saved");
     assertEquals(Progress.NOT_WON, progress.stars("", "a"), "the guest has won nothing");
     progress.win("Anna", "b", 1);
     assertEquals(2, progress.wins("Anna"));

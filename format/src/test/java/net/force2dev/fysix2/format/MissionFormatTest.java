@@ -332,10 +332,38 @@ class MissionFormatTest {
         after(json, "\"stars\"", "\"damage\": 20", "\"damage\": 0"),
         "stars[2].damage",
         "no less than the star before");
+    // The fuel too: with 40 units asked by the second, the third can neither ask 60 nor none.
+    String fuelBefore =
+        after(json, "\"stars\"", "\"seconds\": 300, \"fuel\": 0", "\"seconds\": 300, \"fuel\": 40");
+    assertRefused(fuelBefore, "stars[2].fuel", "no less than the star before");
+    assertRefused(
+        after(fuelBefore, "\"stars\"", "\"fuel\": 60", "\"fuel\": 0"),
+        "stars[2].fuel",
+        "no less than the star before");
+    assertEquals(
+        new MissionDef.Star(180, 40, 20),
+        read(after(fuelBefore, "\"stars\"", "\"fuel\": 60", "\"fuel\": 40")).stars().get(2));
     assertRefused(
         after(json, "\"stars\"", "\"fuel\": 60", "\"fuel\": -5"),
         "stars[2].fuel",
         "must not be negative");
+    // The seconds and the damage too, also where the star before asks nothing and the limit would
+    // otherwise be read.
+    String noneBefore =
+        after(
+            json,
+            "\"stars\"",
+            "\"seconds\": 300, \"fuel\": 0, \"damage\": 50",
+            "\"seconds\": 0, \"fuel\": 0, \"damage\": 0");
+    assertRefused(
+        after(noneBefore, "\"stars\"", "\"seconds\": 180", "\"seconds\": -1"),
+        "stars[2].seconds",
+        "0 for any");
+    assertRefused(
+        after(noneBefore, "\"stars\"", "\"damage\": 20", "\"damage\": -5"),
+        "stars[2].damage",
+        "must not be negative");
+    assertEquals(new MissionDef.Star(180, 60, 20), read(noneBefore).stars().get(2));
   }
 
   @Test
