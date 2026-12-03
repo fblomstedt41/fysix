@@ -141,7 +141,7 @@ Förslag på styrning (allt går att ändra):
 | FX_R02.13 | Paus ska stoppa all speltid. Alla tidräknare i spelet ska gå på simuleringens tid, inte datorns klocka. | Ska | W3 | Fysix | pågår |
 | FX_R02.14 | Paus, menyval och andra engångshandlingar ska utlösas en gång per tryck, oavsett hur länge tangenten hålls. | Ska | W3 | Fysix | klar |
 | FX_R02.15 | En flyghjälp ska kunna slås på: banprognos (krav FX_R04.21) och en "vänd mot färdriktningen"-tangent som vrider skeppet rakt bakåt mot hastigheten för bromsning. | Bör | W2 | Förslag | klar |
-| FX_R02.16 | Ett övningsuppdrag ska lära ut rotation, gas, broms, svävning, bana runt en planet och slunga, ett moment i taget. | Ska | W7 | Förslag | klar |
+| FX_R02.16 | Ett övningsuppdrag ska lära ut rotation, gas, broms, svävning, bana runt en planet och slunga, ett moment i taget. | Ska | W7 | Förslag | pågår |
 <!-- /KRAV-TABELL -->
 
 ## 3. Skepp
@@ -607,7 +607,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.37 | Utlösaren »ett föremål som uppdraget behöver går förlorat« ska finnas. | Ska | W7 | Granskning | klar |
 | FX_R10.05 | Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar. | Ska | W7 | Förslag | klar |
 | FX_R10.06 | Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen. | Ska | W7 | Önskemål | klar |
-| FX_R10.07 | Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget. | Bör | W7 | FS-2007 | klar |
+| FX_R10.07 | Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget. | Bör | W7 | FS-2007 | pågår |
 | FX_R10.08 | Aktuella mål ska visas på skärmen, med markering i världen och på radarn. | Ska | W7 | Förslag | klar |
 | FX_R10.09 | Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån. | Ska | W7 | Förslag | pågår |
 | FX_R10.10 | Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada. | Bör | W7 | Förslag | klar |
@@ -764,7 +764,7 @@ libGDX ljud kan ställa styrka, tonhöjd och sidoläge per ljud, men har inget f
 | FX_R16.05 | Esc ska pausa under spel och gå tillbaka i menyer. Programmet ska avslutas från menyn. | Ska | W3 | Fysix | pågår |
 | FX_R16.06 | Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan. | Ska | W3 | Fysix | pågår |
 | FX_R16.07 | Spelet ska kunna köras i fönster och i helskärm utan att byta skärmens upplösning. | Ska | W1 | Fysix | pågår |
-| FX_R16.08 | En kartvy ska visa hela banan med kroppar, banor, mål och den egna positionen. | Bör | W7 | FS-2007 | klar |
+| FX_R16.08 | En kartvy ska visa hela banan med kroppar, banor, mål och den egna positionen. | Bör | W7 | FS-2007 | pågår |
 | FX_R16.09 | Gränssnittet ska finnas på svenska och engelska, med texterna i resursfiler. | Ska | W5 | Förslag | pågår |
 | FX_R16.10 | Gränssnittet ska ha färgval som fungerar vid nedsatt färgseende, möjlighet att minska blixtar, och val mellan att hålla och växla för gas och förmågor. | Bör | W9 | Förslag | planerad |
 | FX_R16.11 | I utvecklingsläge ska en panel visa bildfrekvens, stegtid, antal föremål per nivå och reglage för avstämningsvärden. | Ska | W1 | Förslag | klar |
