@@ -364,6 +364,31 @@ class CheckpointPlayTest {
   }
 
   @Test
+  @Krav("FX_R11.28")
+  void aCampaignOpenedLeavesTheCheckpointOfTheMissionInHand() {
+    // A campaign is no level: opening one leaves the level and its mission as they are
+    // (docs/adr/0074), and so the checkpoint a test play of them saved (docs/adr/0071).
+    GameSessionTest.Game game = playedPastTheFirstCheckpoint();
+    EditorSession editor = game.session.editor();
+    String button = "Provspela från kontrollpunkten 2.0 s in";
+    assertEquals(button, checkpointRow(editor).label());
+    String campaign = GameSessionTest.SHIPPED_CAMPAIGN;
+    editor.open(editor.levels().indexOf(campaign + " (kampanj)"));
+    assertEquals("Öppnade " + campaign + ".", editor.status());
+    assertNotNull(editor.mission(), "the mission is still in hand");
+    EditorSession.PropertyRow resume = checkpointRow(editor);
+    assertEquals(EditorSession.Kind.BUTTON, resume.kind());
+    assertEquals(button, resume.label());
+    // And the play still starts from it.
+    editor.choose("mission.fromCheckpoint", 0);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTrue(game.session.matchVisible(), String.valueOf(editor.status()));
+    assertEquals(2.0, game.session.view().mission().seconds(), 0.05, "two seconds in");
+    game.press("Escape");
+    game.session.frame(GameSessionTest.FRAME);
+  }
+
+  @Test
   @Krav({"FX_R11.28", "FX_R11.21"})
   void aTestPlayStartsFromACheckpointReachedAfterAnEventWasSetOffByHand() {
     // The panel's mission has an event that never comes by itself: it sets a flag, shows a goal,

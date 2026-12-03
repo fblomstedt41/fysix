@@ -247,6 +247,28 @@ class MissionDocumentTest {
 
   @Test
   @Krav("FX_R10.12")
+  void anObjectRenamedInAListOfSeveralNamesLeavesTheOtherNamesOfTheListAsTheyWere() {
+    // The goal to protect names two objects: the fuel store and the boulder.
+    LevelDocument document = Shipped.provMission();
+    document.apply(
+        new Edit.SetMissionField("goals.2.objects", List.of("bränslelagret", "stenblocket")));
+    assertEquals(
+        List.of("bränslelagret", "stenblocket"), document.mission().goals().get(2).objects());
+    // The second of the list renamed: the first stays, and the order.
+    document.apply(new Edit.SetField(document.idOf(ObjectKind.FREE_BODY, 0), "id", "blocket"));
+    assertEquals(List.of("bränslelagret", "blocket"), document.mission().goals().get(2).objects());
+    assertEquals(List.of("blocket"), document.mission().goals().get(1).objects());
+    // The first renamed: the second stays.
+    document.apply(new Edit.SetField(document.idOf(ObjectKind.CONTAINER, 0), "id", "tanken"));
+    assertEquals(List.of("tanken", "blocket"), document.mission().goals().get(2).objects());
+    assertEquals(
+        List.of("tanken", "blocket"), saved(document).goals().get(2).objects(), "and is saved so");
+    document.undo();
+    assertEquals(List.of("bränslelagret", "blocket"), document.mission().goals().get(2).objects());
+  }
+
+  @Test
+  @Krav("FX_R10.12")
   void aGroupRenamedIsRenamedInTheMissionAndTheMissionsOwnNamesWhereItNamesThem() {
     LevelDocument document = Shipped.provMission();
     document.apply(new Edit.SetField(document.idOf(ObjectKind.ENEMY, 0), "group", "vakter"));

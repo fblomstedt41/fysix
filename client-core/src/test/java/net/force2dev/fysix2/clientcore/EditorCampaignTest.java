@@ -208,15 +208,20 @@ class EditorCampaignTest {
     assertEquals("Uppdrag 2: Öppnas av", second.label());
     assertEquals(List.of("1: Egen B", "3: Egen A"), second.choices());
     assertEquals(List.of(false, false), second.chosen());
+    assertEquals("ingen", second.value(), "the row's own words: none chosen");
     openedBy(editor, 1, "1: Egen B");
     assertEquals(List.of(true, false), row(editor, "missions.1.after").chosen());
+    assertEquals("1: Egen B", row(editor, "missions.1.after").value(), "the one chosen");
     assertEquals(2, row(editor, "missions.2.after").choices().size());
     openedBy(editor, 2, "1: Egen B");
     editor.choose("missions.2.after", 1);
     assertEquals(List.of(true, true), row(editor, "missions.2.after").chosen());
+    EditorSession.PropertyRow third = row(editor, "missions.2.after");
+    assertEquals(String.join(", ", third.choices()), third.value(), "both chosen, both named");
     // One of the two turned off leaves the other on; turned on again, it is named last.
     openedBy(editor, 2, "1: Egen B");
     assertEquals(List.of(false, true), row(editor, "missions.2.after").chosen());
+    assertEquals(third.choices().get(1), row(editor, "missions.2.after").value());
     openedBy(editor, 2, "1: Egen B");
     assertEquals(List.of(true, true), row(editor, "missions.2.after").chosen());
     assertEquals(List.of("Inga fel."), problems(editor));

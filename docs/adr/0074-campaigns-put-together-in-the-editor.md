@@ -287,3 +287,17 @@ No reference image is installed. Rendered with `./gradlew :client-gdx:renderProb
 - **`editor-campaign.png`** changes: each mission's boxes stand under "Uppdrag n: Öppnas av", three to a line, all ten in view with their names whole; the mission's name and file stand whole on one line; the title names the campaign and the list of files shows it.
 - **`editor-campaign-long.png`** is new: the campaign tool on forty missions whose files have long names and are not there.
 - **`editor.png` and `editor-mission.png` change,** though both were approved at the W7 gate: the help's first line now ends `U grupp` and its second begins `J uppdrag` (N5), and in `editor-mission.png` the list of files shows `missions/ovningen.json (uppdrag)` where it showed the first level (N6). Nothing else of them moves: wrapping the texts shown and letting the lists shrink moved no pixel of either, by their SHA-256 before the two notes were mended. They come back to the image review.
+
+## Addendum, 2026-12-03: the second audit, the words of the row "Öppnas av" (FX_R11.19)
+
+The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`, note 7) planted one fault in the campaign tool that passed every test: the value of the row "Öppnas av" naming every other mission of the campaign and not those chosen. The tests read the row's boxes, which is what the window draws. **No code changed.**
+
+`EditorCampaignTest.aCampaignIsPutTogetherInTheEditorWithItsOrderItsUnlockingAndItsTextsAndSaved` now reads the row's own words too: `ingen` with none chosen, the one mission chosen, both when both are, and the one left when one of two is turned off.
+
+**Planted again** with the audit's own text (its `scope3.py`), `:client-core:test --tests '*EditorCampaignTest*'` run, and the file put back.
+
+| The audit's fault | Where | Caught by |
+|---|---|---|
+| C19m the row's value names every other mission, not those chosen | `CampaignTool.missionRows` | `EditorCampaignTest.aCampaignIsPutTogetherInTheEditorWithItsOrderItsUnlockingAndItsTextsAndSaved` |
+
+The audit's other fault that passed here, K12e (the editor's own rule for a level without a start point removed), is equivalent, as the audit says: the format's check lists the same words. Nothing was done for it.

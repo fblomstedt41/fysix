@@ -179,6 +179,64 @@ class TestPlayPanelTest {
     assertEquals("F6 F7 väljer, F8 utlöser: sekund", panel(game).get(panel(game).size() - 1));
   }
 
+  /**
+   * A mission with three goals that stay hidden: a second in, an event sets the first reached and
+   * the second failed, and shows neither.
+   */
+  private static byte[] hiddenGoalsSettled() {
+    MissionDef mission =
+        new MissionDef(
+            FormatVersion.MISSION,
+            "Dolda",
+            "levels/uppdragsprov.json",
+            "",
+            new MissionDef.Start("fighter", "", List.of(), 3),
+            0,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(
+                goal("överlev", MissionDef.Goal.SURVIVE, true, false, "", 600),
+                goal("nådd", MissionDef.Goal.REACH, false, true, "porten", 0),
+                goal("missad", MissionDef.Goal.REACH, false, true, "porten", 0),
+                goal("väntar", MissionDef.Goal.REACH, false, true, "porten", 0)),
+            List.of(
+                new MissionDef.Event(
+                    "avgör",
+                    when(MissionDef.Trigger.TIME, "", 1),
+                    List.of(),
+                    List.of(
+                        act(MissionDef.Action.SET_GOAL, "nådd", "done", 0, 0, 0, 0),
+                        act(MissionDef.Action.SET_GOAL, "missad", "failed", 0, 0, 0, 0)),
+                    false,
+                    0)),
+            List.of(),
+            "",
+            "");
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeMission(mission, out);
+    return out.toByteArray();
+  }
+
+  @Test
+  @Krav("FX_R11.21")
+  void aHiddenGoalIsListedWithTheStateItHasReachedFailedOrPending() {
+    GameSessionTest.Game game = testPlayed("uppdrag/dolda.json", hiddenGoalsSettled());
+    play(game, 0.5);
+    List<String> lines = panel(game);
+    int goals = lines.indexOf("Mål:");
+    assertEquals(
+        List.of("  nådd: pågår, dolt", "  missad: pågår, dolt", "  väntar: pågår, dolt"),
+        lines.subList(goals + 2, goals + 5));
+    play(game, 1.0);
+    lines = panel(game);
+    assertEquals(
+        List.of("  nådd: nått, dolt", "  missad: misslyckat, dolt", "  väntar: pågår, dolt"),
+        lines.subList(goals + 2, goals + 5),
+        "each still hidden, with its own state");
+  }
+
   @Test
   @Krav("FX_R11.21")
   void thePanelListsTheLatestEightEventsSetOff() {
@@ -337,8 +395,9 @@ class TestPlayPanelTest {
   }
 
   /**
-   * A mission won once the player has lasted a second, with one star for winning, and an event that
-   * never comes by itself: a blast where the player starts.
+   * A mission won once the player has lasted a second, with one star for winning, and two events
+   * that never come by themselves: a blast where the player starts, and a blast 1250 e above it,
+   * whose front takes more than a second to come to the ship.
    */
   private static byte[] wonAtOneSecond() {
     MissionDef mission =
@@ -361,6 +420,13 @@ class TestPlayPanelTest {
                     List.of(),
                     List.of(act(MissionDef.Action.EXPLODE, "", "explosion", 300, 90, 4000, 200)),
                     false,
+                    0),
+                new MissionDef.Event(
+                    "sent",
+                    when(MissionDef.Trigger.COUNTER, "n", 998),
+                    List.of(),
+                    List.of(act(MissionDef.Action.EXPLODE, "", "explosion", 300, 1300, 1200, 8000)),
+                    false,
                     0)),
             List.of(new MissionDef.Star(0, 0, 0)),
             "",
@@ -377,13 +443,26 @@ class TestPlayPanelTest {
     // mission's own time, fuel and damage, which its stars judge (docs/adr/0070, 0071).
     // The mission is won at one second; the player goes on burning fuel in the end's two seconds,
     // which the stars do not judge and the panel does not count.
+    // The far blast is set off before the end and hurts the ship after it: the mission does not
+    // count that damage, and the panel does not either.
     GameSessionTest.Game game = testPlayed("uppdrag/sekunden.json", wonAtOneSecond());
     game.press("F8");
+    game.press("F7");
+    game.press("F8");
     game.session.input().keyDown("Up");
-    play(game, 1.8);
+    for (int f = 0; f < 120 && !game.session.view().mission().over(); f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    net.force2dev.fysix2.sim.api.ShipStatus atTheEnd = game.session.view().status(0);
+    double countedAtTheEnd = game.session.view().mission().damage();
+    play(game, 0.8);
     game.session.input().keyUp("Up");
     net.force2dev.fysix2.sim.api.MissionStatus status = game.session.view().mission();
     assertTrue(status.over() && status.won() && status.stars() == 1, status.toString());
+    net.force2dev.fysix2.sim.api.ShipStatus later = game.session.view().status(0);
+    double after = atTheEnd.hull() + atTheEnd.shield() - later.hull() - later.shield();
+    assertTrue(after > 5, "the far blast hurt the ship after the mission's end: " + after);
+    assertEquals(countedAtTheEnd, status.damage(), 1e-9, "which the mission does not count");
     List<String> lines = panel(game);
     double seconds = Double.parseDouble(lines.get(1).split(" ", -1)[1]);
     double fuel = Double.parseDouble(lines.get(1).substring(lines.get(1).lastIndexOf(' ') + 1));
@@ -428,5 +507,64 @@ class TestPlayPanelTest {
     // A second, two frames of a key, two seconds and a half.
     assertPanelShows(panel(game), 3.5, 2.0, watched);
     assertEquals(3, panel(game).size());
+  }
+
+  // ---- From the second requirements audit (krav-runda-2, note 1)
+
+  @Test
+  @Krav("FX_R11.16")
+  void aHitTheShieldTakesWholeIsDamageInTheLevelsPanel() {
+    // A new level, and a mine as the editor places it, 50 e in front of the ship: its blast is
+    // weaker than the shield.
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorSession editor = game.session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.MINE);
+    hand.click(1050, 2000);
+    editor.command(EditorSession.Command.TEST_PLAY);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTrue(game.session.matchVisible(), String.valueOf(editor.status()));
+    Watched watched = new Watched(game);
+    game.session.input().keyDown("Up");
+    watched.play(1.5);
+    game.session.input().keyUp("Up");
+    watched.play(0.5);
+    assertEquals(0, watched.hullLost, "the hull is whole");
+    assertTrue(watched.shieldLost > 5, "the shield took the blast: " + watched.shieldLost);
+    assertEquals(watched.shieldLost, numbers(panel(game))[3], 1.0, panel(game).toString());
+  }
+
+  @Test
+  @Krav("FX_R11.16")
+  void theDamageInTheLevelsPanelIsThePlayersAndNotAComputerShips() {
+    // A new level with a computer ship 150 e in front of the player, who fires at it.
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorSession editor = game.session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.ENEMY);
+    hand.click(1150, 2000);
+    assertEquals(1, editor.level().enemies().size());
+    editor.command(EditorSession.Command.TEST_PLAY);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTrue(game.session.matchVisible(), String.valueOf(editor.status()));
+    assertEquals(2, game.session.view().shipCount(), "the player and the computer's ship");
+    Watched watched = new Watched(game);
+    net.force2dev.fysix2.sim.api.ShipStatus other = game.session.view().status(1);
+    double whole = other.hull() + other.shield();
+    double otherLost = 0;
+    game.session.input().keyDown(".");
+    for (int f = 0; f < 90 && otherLost < 20; f++) {
+      watched.play(1.0 / 60);
+      other = game.session.view().status(1);
+      otherLost =
+          Math.max(otherLost, other.destroyed() ? whole : whole - other.hull() - other.shield());
+    }
+    game.session.input().keyUp(".");
+    assertTrue(otherLost >= 20, "the computer's ship is hurt: " + otherLost);
+    assertEquals(
+        watched.hullLost + watched.shieldLost,
+        numbers(panel(game))[3],
+        1.0,
+        "what the player's own ship lost, and no more: " + panel(game));
   }
 }

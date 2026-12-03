@@ -342,6 +342,29 @@ class EditorMissionTest {
   }
 
   @Test
+  @Krav("FX_R10.12")
+  void ofSeveralObjectsRemovedTogetherTheWarningNamesEveryOneTheMissionNames() {
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorHand hand = new EditorHand(game.session.editor());
+    EditorSession editor = withAConditionAndAnActionThatName(game, hand);
+    editor.tool(Tool.SELECT);
+    // The pad, which the mission does not name, and with it the container and the pickup, which
+    // a condition and an action name.
+    hand.click(4500, 600);
+    hand.shiftClick(4000, 3000);
+    hand.shiftClick(2500, 3000);
+    assertEquals(1, editor.level().pads().size());
+    editor.command(EditorSession.Command.DELETE);
+    assertEquals(0, editor.level().pads().size(), "the three are gone");
+    assertEquals(0, editor.level().containers().size());
+    assertEquals(0, editor.level().pickups().size());
+    assertEquals(
+        "Uppdraget nämner container-1, pickup-1, som inte längre finns i banan; se felen.",
+        editor.status(),
+        "the second and the third removed, not only the first");
+  }
+
+  @Test
   @Krav({"FX_R11.22", "FX_R11.11"})
   void aGroupComposedWithTheGroupToolIsSentInByAnEventOfTheMission() {
     GameSessionTest.Game game = EditorSessionTest.inEditor();

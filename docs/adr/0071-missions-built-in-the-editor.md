@@ -353,3 +353,36 @@ No interface changes: `MissionRows`, `EditorModel`, `GameMatch` and `TestPanel` 
 ## Addendum 2026-12-03: computer pilots after a checkpoint
 
 The architecture reviews at the W7 gate (round 1, N5; round 2, N8) noted what this note had not said: a test play from a checkpoint winds the simulation forward through the earlier play's steps, and the computer's pilots are then seated anew. They have seen none of the wound steps, so what a pilot was in the middle of (a turn begun, a target chosen) starts over at the checkpoint. The world is the same as it was; the pilots' own memory is not. A mission played in the game is not started from a checkpoint this way, so this touches the builder's test play only.
+
+## Addendum, 2026-12-03: the second audit, the editor's side (FX_R10.12, FX_R11.16, FX_R11.21, FX_R11.28)
+
+The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`) judged the four requirements shown and planted seven faults in their code that passed every test: its defect D7 and its notes 1, 2 and 6. **No production code changed:** each fault was planted in code that is right. Tests were added and one was made to assert what its name says. The campaign tool's fault (note 7) is `0074`'s addendum of the same day.
+
+**A rename in a list of several names, and several objects removed at once (FX_R10.12, D7).** Every list a test renamed in held one name, and every removal was of one object.
+
+- `MissionDocumentTest.anObjectRenamedInAListOfSeveralNamesLeavesTheOtherNamesOfTheListAsTheyWere`: the goal to protect names the fuel store and the boulder. The boulder renamed in the level, then the fuel store: after each the list holds both names, in their order, and it is saved so.
+- `EditorMissionTest.ofSeveralObjectsRemovedTogetherTheWarningNamesEveryOneTheMissionNames`: a pad the mission does not name is chosen first, and with it a container a condition names and a pickup an action names. Removed together, the status names the container and the pickup.
+
+**The panel's own count of damage (FX_R11.16, note 1).** The panel counts the damage of a level test played alone itself; of a mission it shows the mission's count, which stops at the mission's end.
+
+- `TestPlayPanelTest.aHitTheShieldTakesWholeIsDamageInTheLevelsPanel`: a mine as the editor places it, which the shield takes whole: the hull is whole, and the panel's damage is what the shield lost.
+- `TestPlayPanelTest.theDamageInTheLevelsPanelIsThePlayersAndNotAComputerShips`: a computer ship placed in front of the player, who fires at it until it has lost 20 or more: the panel's damage is what the player's own ship lost and no more.
+- `TestPlayPanelTest.aMissionsPanelShowsTheTimeFuelAndDamageItsStarsAreJudgedBy` said more of the damage than it asserted: its blast came before the mission's end, where the panel's own count and the mission's are the same. Its mission now has a second blast, 1250 e away and set off before the end, whose front comes to the ship after the mission is won. The test asserts that the ship is hurt after the end, that the mission's count stands still from the end, and that the panel shows the mission's count. The name is kept; it is true now.
+
+**A hidden goal's state (FX_R11.21, note 2).** No hidden goal was settled in a test. `TestPlayPanelTest.aHiddenGoalIsListedWithTheStateItHasReachedFailedOrPending`: three goals that stay hidden; an event sets one reached and one failed and shows neither. The panel lists them as `nått, dolt`, `misslyckat, dolt` and `pågår, dolt`.
+
+**A campaign opened leaves the checkpoint (FX_R11.28, note 6).** The addendum on the checkpoint's button says so, and the code does it; no test held it. `CheckpointPlayTest.aCampaignOpenedLeavesTheCheckpointOfTheMissionInHand`: after a test play that saved a checkpoint a campaign is opened; the mission is still in hand, the button still names the checkpoint two seconds in, and the play starts from it.
+
+**Planted again**, each alone with the audit's own text (its `client1.py` and `scope3.py`), the named test class run (`:editor-core:test` for the rename), and the file put back. **All seven are caught.**
+
+| The audit's fault | Where | Caught by |
+|---|---|---|
+| R12a renaming one of several names a field holds drops the others | `MissionEditor.renamedIn` | `MissionDocumentTest.anObjectRenamedInAListOfSeveralNamesLeavesTheOtherNamesOfTheListAsTheyWere` |
+| R12c the warning looks at the first object removed only | `EditorModel.warnMissionNames` | `EditorMissionTest.ofSeveralObjectsRemovedTogetherTheWarningNamesEveryOneTheMissionNames` |
+| TPc any ship's damage counted as the player's | `TestPanel.accept` | `TestPlayPanelTest.theDamageInTheLevelsPanelIsThePlayersAndNotAComputerShips` |
+| TPg a hit the shield takes whole is not counted | `TestPanel.accept` | `TestPlayPanelTest.aHitTheShieldTakesWholeIsDamageInTheLevelsPanel` |
+| TPj a mission's damage is the panel's own count | `TestPanel.block` | `TestPlayPanelTest.aMissionsPanelShowsTheTimeFuelAndDamageItsStarsAreJudgedBy` |
+| PNa a hidden goal is always shown as pending | `TestPanel.missionLines` | `TestPlayPanelTest.aHiddenGoalIsListedWithTheStateItHasReachedFailedOrPending` |
+| CPa opening a campaign lets the level's checkpoint go | `CampaignTool.open` | `CheckpointPlayTest.aCampaignOpenedLeavesTheCheckpointOfTheMissionInHand` |
+
+**Requirements.** FX_R10.12, FX_R11.16, FX_R11.21 and FX_R11.28 were `klar` and stay so. **Not shown by a test:** that the panel can be read during a test play and the button found, which is a person's; no image was looked at or changed for this.
