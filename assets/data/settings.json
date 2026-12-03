@@ -14,7 +14,8 @@
       "TETHER" : "Enter",
       "ZOOM_FULL" : "M",
       "ZOOM_IN" : "L",
-      "ZOOM_OUT" : "K"
+      "ZOOM_OUT" : "K",
+      "MAP" : "N"
     }
   }, {
     "device" : "keyboard",
@@ -30,7 +31,8 @@
       "TETHER" : "F",
       "ZOOM_FULL" : "E",
       "ZOOM_IN" : "2",
-      "ZOOM_OUT" : "1"
+      "ZOOM_OUT" : "1",
+      "MAP" : "Tab"
     }
   }, {
     "device" : "gamepad1",

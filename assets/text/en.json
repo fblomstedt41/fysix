@@ -153,6 +153,7 @@
     "action.zoomFull" : "Full zoom out",
     "action.zoomIn" : "Zoom in",
     "action.zoomOut" : "Zoom out",
+    "action.map" : "Map",
     "rebind.prompt" : "Press the new key for {0}.  Esc cancels.",
     "rebind.taken" : "{0} is already in use; choose another key.",
     "rebind.done" : "{0}: {1}",

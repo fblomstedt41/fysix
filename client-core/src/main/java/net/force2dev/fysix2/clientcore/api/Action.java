@@ -26,5 +26,7 @@ public enum Action {
   /** Zoom in while held. */
   ZOOM_IN,
   /** Zoom out while held. */
-  ZOOM_OUT
+  ZOOM_OUT,
+  /** Show the map of the whole level while held (FX_R16.08). */
+  MAP
 }

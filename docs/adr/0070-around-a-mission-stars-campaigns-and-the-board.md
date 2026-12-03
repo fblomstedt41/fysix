@@ -2,7 +2,7 @@
 
 **Status:** in force. 2026-12-03. Wave W7, part A: what a player meets around a mission. Written in English at the customer's request. This note grows with the part: each section below came with the commit that built it.
 
-Changes so far: the mission format 1 gets the fields `stars`, `summaryWon` and `summaryLost` (`MissionDef.Star`, `MissionDef.MOST_STARS`); `sim.api` `MissionStatus` gets `fuel`, `damage` and `stars`. Two new file formats in `format.api`: the campaign format 1 (`CampaignDef`, `Formats.readCampaign`, `FormatVersion.CAMPAIGN`) and the progress format 1 (`ProgressDef`, `Formats.readProgress`, `writeProgress`, `FormatVersion.PROGRESS`), the latter a new file in the player's own files, `framsteg.json`. The game ships a campaign, `campaigns/prov.json`, and a second test mission, `missions/provflygning.json`. `clientcore.api` `Sound` gets `TYPE` (an addition, `0034`); the tuning format 7 gets the client value `board.charsPerSecond`.
+Changes so far: the mission format 1 gets the fields `stars`, `summaryWon` and `summaryLost` (`MissionDef.Star`, `MissionDef.MOST_STARS`); `sim.api` `MissionStatus` gets `fuel`, `damage` and `stars`. Two new file formats in `format.api`: the campaign format 1 (`CampaignDef`, `Formats.readCampaign`, `FormatVersion.CAMPAIGN`) and the progress format 1 (`ProgressDef`, `Formats.readProgress`, `writeProgress`, `FormatVersion.PROGRESS`), the latter a new file in the player's own files, `framsteg.json`. The game ships a campaign, `campaigns/prov.json`, and a second test mission, `missions/provflygning.json`. `clientcore.api` `Sound` gets `TYPE` (an addition, `0034`); the tuning format 7 gets the client value `board.charsPerSecond`. `clientcore.api` `Action` gets `MAP` (an addition, `0034`), and the shipped settings its keys.
 
 ## Context
 
@@ -62,6 +62,13 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
 - **Interface sounds now end outside a match.** Until now the interface's sounds gave their voices back only while a match ran: in the menus, after 32 sounds the next of the same priority was not heard. The board would reach that in a second. `AudioDirector.pass` lets time pass in the menus, and a match's frame does it as before.
 - **The tuning format 7** gets `board.charsPerSecond` (the client's; the simulation never sees it, so no state sum changes). Version 7 is not frozen (`0068`), so the name is added to it, and a version 6 file gets it from `TuningV6ToV7`, with the value the game ships.
 
+### The map view (FX_R16.08)
+
+- **Held, not toggled.** A player who holds the map key (`Action.MAP`: N for player 1 and Tab for player 2 in the shipped settings; it can be rebound like the others) sees the map instead of the world in the player's pane, and the world comes back when the key is let go, as the zoom keys work while held. `Action.MAP` is an addition to the frozen `Action` as `0034` counts additions, as `TETHER` was; an older settings file gets the shipped keys for it, as it got the tether's.
+- **What the map shows** (`MapView` in `clientcore.internal`): the whole field fitted into the pane with a margin, its edge as a frame; the walls and the doors as far as they are out; every body where it is now, at least three pixels across; for a body with an orbit, the circle it follows, round the body it circles where that body is now, or round its fixed centre; the goals still to reach, ringed as in the world (`MissionMarks`, FX_R10.08); and the ships as dots in their colours, the pane's own players ringed so that the player finds their own position at once.
+- **What it leaves out:** the radar and the arrows at the edge (the map is the whole level), and the bending of explosions. The display stays. In a pane shared by several players, any one of them holding the key shows the map to all in that pane.
+- **Drawn as a pane's world is drawn**, so `client-gdx` needed no change: the pane's scene is the map, its overlay empty and its rings none.
+
 ## Consequences
 
 - **What the tests show** (`format`: `MissionFormatTest`; `sim`: `MissionStarsTest`; `client-core`: `MissionGameTest`):
@@ -79,6 +86,8 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
   - the mission's first text is typed out on the display over a second and a half, heard as it comes;
   - a won mission's summary stands first in its results.
 - **Not shown by a test, and not to be judged by its builder:** how the click sounds, whether 40 characters a second reads well, and how the board looks. These are for a person.
+- **What the tests show of the map** (`client-core`: `MapViewTest`): in a duel on Tvillingarna, holding the key shows a frame of the field's shape filling the pane, a body where it lies, the moon's orbit round its planet with the orbit's radius, and player 1 ringed in its colour at its start point, with no radar and no bending; letting go brings the radar back. In Provuppdraget, the sphere is in the middle of the map, the three crystals and the home pad are ringed, and the hidden goal is not.
+- **Not shown by a test:** how the map looks and whether it reads at a glance; that is for a person, and no probe image has it yet.
 
 ## Questions for the customer
 
@@ -130,3 +139,11 @@ Each fault was planted alone in the working tree, in a form that compiles, the t
 | B8 a new text goes on from where the old one was | `MessageBoardTest.aNewTextStartsOverAndATextCanBeShownWholeAtOnce` |
 | B9 the interface's sounds never end outside a match | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt` |
 | B10 the board's rate is not the tuning's | `MessageBoardTest` (both), and the two `MissionGameTest` tests of typing |
+| P1 no orbits on the map | `MapViewTest.theMapShowsTheWholeLevelItsBodiesTheirOrbitsAndThePlayersOwnPosition` |
+| P2 an orbit round a body drawn round the fixed point | the same |
+| P3 bodies not where they are | both `MapViewTest` tests |
+| P4 no goals on the map | `MapViewTest.inAMissionTheMapRingsTheGoalsStillToReach` |
+| P5 the player's own position not ringed | `MapViewTest.theMapShowsTheWholeLevelItsBodiesTheirOrbitsAndThePlayersOwnPosition` |
+| P6 the map fitted so that the field spills out of the pane | both `MapViewTest` tests |
+| P7 the map key does nothing | both `MapViewTest` tests |
+| P8 the radar stays over the map | `MapViewTest.theMapShowsTheWholeLevelItsBodiesTheirOrbitsAndThePlayersOwnPosition` |

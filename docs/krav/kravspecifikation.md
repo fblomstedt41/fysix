@@ -764,7 +764,7 @@ libGDX ljud kan ställa styrka, tonhöjd och sidoläge per ljud, men har inget f
 | FX_R16.05 | Esc ska pausa under spel och gå tillbaka i menyer. Programmet ska avslutas från menyn. | Ska | W3 | Fysix | pågår |
 | FX_R16.06 | Inställningar ska finnas för bild (upplösning, fönster eller helskärm, bildsynk, effektnivåer), ljud, styrning, flyghjälp och språk. Varje inställning ska ha verkan. | Ska | W3 | Fysix | pågår |
 | FX_R16.07 | Spelet ska kunna köras i fönster och i helskärm utan att byta skärmens upplösning. | Ska | W1 | Fysix | pågår |
-| FX_R16.08 | En kartvy ska visa hela banan med kroppar, banor, mål och den egna positionen. | Bör | W7 | FS-2007 | planerad |
+| FX_R16.08 | En kartvy ska visa hela banan med kroppar, banor, mål och den egna positionen. | Bör | W7 | FS-2007 | klar |
 | FX_R16.09 | Gränssnittet ska finnas på svenska och engelska, med texterna i resursfiler. | Ska | W5 | Förslag | pågår |
 | FX_R16.10 | Gränssnittet ska ha färgval som fungerar vid nedsatt färgseende, möjlighet att minska blixtar, och val mellan att hålla och växla för gas och förmågor. | Bör | W9 | Förslag | planerad |
 | FX_R16.11 | I utvecklingsläge ska en panel visa bildfrekvens, stegtid, antal föremål per nivå och reglage för avstämningsvärden. | Ska | W1 | Förslag | klar |

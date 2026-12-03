@@ -13,7 +13,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 31 | 50 | 0 |
 | W6 | 15 | 12 | 15 | 0 |
-| W7 | 80 | 61 | 69 | 0 |
+| W7 | 80 | 62 | 70 | 0 |
 | W8 | 40 | 1 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
@@ -375,7 +375,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.28 | Bör | planerad | – | – |
 | FX_R13.05 | Bör | planerad | – | – |
 | FX_R13.06 | Bör | klar | `CampaignGameTest.theCampaignShowsItsMissionsInOrderWithTheirStarsAndKeepsALockedOneShut`, `CampaignGameTest.winningAMissionOpensTheNextAndTheProgressIsKeptForTheNextStart`, `MissionGameTest.aMissionWonShowsTheStarsItEarnedAndWhatTheyWereEarnedWith`, `MissionStarsTest.aMissionWonWithinEveryLimitOfAStarEarnsIt`, `MissionStarsTest.eachOfTimeFuelAndDamageHoldsBackTheStarsThatLimitIt`, `MissionStarsTest.aLostMissionEarnsNoStarAndOneWithoutLimitsGivesNone` | – |
-| FX_R16.08 | Bör | planerad | – | – |
+| FX_R16.08 | Bör | klar | `MapViewTest.theMapShowsTheWholeLevelItsBodiesTheirOrbitsAndThePlayersOwnPosition`, `MapViewTest.inAMissionTheMapRingsTheGoalsStillToReach` | – |
 
 ## W8
 

@@ -89,6 +89,7 @@ public final class SettingsEditor {
       case ZOOM_FULL -> "action.zoomFull";
       case ZOOM_IN -> "action.zoomIn";
       case ZOOM_OUT -> "action.zoomOut";
+      case MAP -> "action.map";
     };
   }
 

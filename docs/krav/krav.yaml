@@ -2082,7 +2082,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R16.09
     text: "Gränssnittet ska finnas på svenska och engelska, med texterna i resursfiler."
     prio: Ska

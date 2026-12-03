@@ -96,6 +96,10 @@ public final class GameView {
 
   private final List<AutoZoom> zooms = new ArrayList<>();
   private final double[] half;
+
+  /** Whether each slot's player holds the map key (FX_R16.08). */
+  private final boolean[] map;
+
   private final double[] factor;
   private final Particles particles = new Particles(MAX_PARTICLES, 1L);
   private final Flashes flashes = new Flashes();
@@ -186,6 +190,7 @@ public final class GameView {
     shake = new double[players.size()];
     shieldHits = new ShieldHits(players.size());
     half = new double[players.size()];
+    map = new boolean[players.size()];
     factor = new double[players.size()];
     for (int slot = 0; slot < players.size(); slot++) {
       zooms.add(new AutoZoom());
@@ -302,6 +307,7 @@ public final class GameView {
       }
       int player = players.get(slot);
       boolean person = !bots.get(slot);
+      map[slot] = person && input.isHeld(player, Action.MAP);
       int direction =
           person
               ? (input.isHeld(player, Action.ZOOM_IN) ? 1 : 0)
@@ -585,6 +591,22 @@ public final class GameView {
       int height,
       List<HudBlock> hud,
       List<Integer> owners) {
+    for (int owner : owners) {
+      if (map[owner]) {
+        // While a player of the pane holds the map key, the pane is the map of the whole level,
+        // without the radar or the bending of explosions (FX_R16.08).
+        return new GamePane(
+            x,
+            y,
+            width,
+            height,
+            MapView.build(
+                level, view, MissionMarks.of(mission, level, view), owners, looks, width, height),
+            List.of(),
+            new DrawList(),
+            hud);
+      }
+    }
     List<PredictedPath> predicted = new ArrayList<>();
     for (int slot = 0; slot < players.size(); slot++) {
       ShipState state = view.ship(slot);

@@ -153,6 +153,7 @@
     "action.zoomFull" : "Zooma ut helt",
     "action.zoomIn" : "Zooma in",
     "action.zoomOut" : "Zooma ut",
+    "action.map" : "Karta",
     "rebind.prompt" : "Tryck den nya tangenten för {0}.  Esc avbryter.",
     "rebind.taken" : "{0} används redan; välj en annan tangent.",
     "rebind.done" : "{0}: {1}",
