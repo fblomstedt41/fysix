@@ -97,7 +97,7 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
   - the results of a won mission show its stars and the time, fuel and damage.
 - **What the tests show of campaigns and progress** (`format`: `CampaignFormatTest`; `client-core`: `CampaignGameTest`, `internal.ProgressTest`):
   - a campaign is read with its missions in order and a mission opened by two others; a mission opened by one listed after it or by itself, a mission listed twice, no mission and no name are refused; progress is written and read back, and progress of four stars, of a mission without a name, or of one player's win given twice in another case is refused;
-  - the shipped campaign is shown under the briefing with its stars, and its second mission is locked and cannot be started; winning the first opens it, shows the stars won in the campaign and in the mission's row, and keeps the progress in `framsteg.json`, which the next start reads; a better win raises the stars, in the file and at the next start, and a worse one does not lower them;
+  - the test campaign (`0073`) is shown beside the setup's rows with its stars, and its second mission is locked and cannot be started; winning the first opens it, shows the stars won in the campaign and in the mission's row, and keeps the progress in `framsteg.json`, which the next start reads; a better win raises the stars, in the file and at the next start, and a worse one does not lower them;
   - a mission opened by two is opened when both are won, not one; each player's progress is its own, whatever the case of its name; a profile's win is its own and the guest's campaign stays locked; the profile's page shows its wins and stars, a new name keeps them and taking the profile away takes them;
   - a campaign that names a mission the game lacks stops the game at start, naming the file; a broken progress file is set aside and the main menu says so.
 - **What the tests show of the board** (`client-core`: `internal.MessageBoardTest`, `MissionGameTest`):
@@ -412,3 +412,33 @@ The three tests fly on a small moon the engine beats: 20 e/s² at its surface of
 | A13d landed on one body is landed on all | `Feats.step` | `AerobaticsTest.aLandingOnOneMovingBodyIsNotALandingOnAnotherInItsNearZone` |
 
 **Not shown by a test:** "synligt erkännande" in the heat of a match, which is a person's to judge.
+
+## Addendum 2026-12-03: the second audit, the play side (FX_R16.08, FX_R10.08, FX_R13.09)
+
+The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`) found FX_R16.08 partly shown, and FX_R10.08 with it (its D2): three faults passed every test. It found one stale sentence in this note (D9), a passing fault in the keys a profile is given (note 5), and a tag that stretches (note 10). FX_R16.08 and FX_R10.08 were set back to `pågår` after it. **No code changed for any of this:** each fault was planted in code that is right. The briefing's text (D1) and the lock on the results' way to a mission (D3) are `0078`'s addendum of the same day.
+
+**The map and the marks (D2).** Three tests added to `MapViewTest`:
+
+- `theMapShowsTheLevelsWallsEachWhereItStands`: each of the four walls of Tvillingarna is on the map as a closed outline in the walls' colour, corner for corner where the map's frame puts it, and there is no other outline of that colour.
+- `inAMatchOfTwoEachPanesMapRingsItsOwnPlayerAndNotTheOther`: both players hold their map keys. Each pane has one ring of the own position's size, at its own player's ship and in that player's colour.
+- `aGoalReachedLosesItsMarkInTheWorldOnTheRadarAndOnTheMapAndAGoalShownLaterGetsOne` (FX_R16.08 and FX_R10.08): the test mission with two events more: a second in, the optional goal of the gate is set reached; two seconds in, the hidden goal of the boulder is shown. At the start the gate is ringed in the world, dotted on the radar and ringed on the map, and the boulder in none of the three. After the first event the gate's mark is gone from all three while the pad's stays; after the second the boulder is marked in all three, where it is then. The world's rings are placed by how they lie from the pad's ring at the picture's own scale, the radar's dots by the radar's frame of the field, and the map's rings by the map's frame.
+
+**The stale sentence (D9)** under "What the tests show of campaigns and progress" said "the shipped campaign is shown under the briefing with its stars". It is corrected in place: the campaign `CampaignGameTest` plays is the test campaign since `0073`, and it is read beside the setup's rows since the addendum on the list's fit.
+
+**A profile's missing keys (FX_R13.09, note 5).** `ProfilesTest.aProfileSeatedAsPlayerTwoGetsThatSeatsShippedKeyWhereItIsFreeAndNoKeySomeoneHas`: a profile without the tether and the map, its fire on the key the shipped settings give the second seat's map, seated as player 2. It flies with the second seat's shipped key for the tether, keeps its own key for the fire, and gets no key for the map; the first seat keeps the first seat's keys. That a profile seated as player 2 gets its missing keys was held by a test of the settings file only; this test of the profile holds it too (the audit's P13a is caught by it).
+
+- **The audit's fault P13b cannot be seen, as the code stands.** It gives a later player a key someone already has. `SettingsEditor.withMissingKeys` gives a key through `SettingsEditor.bind`, and `bind` refuses any key that would be held twice by anyone (`InputMapper.conflicts`); a key in the set of used keys is always held by someone, since keys are only added. So the set of used keys guards nothing that `bind` does not guard, and with the fault planted the player still gets no key. Planted again with the new test in place and all of `:client-core:test` run: passed, as an equivalent fault. The guard is left as it is.
+
+**A tag removed (note 10).** `DoorChevronTest.aMovingDoorsChevronPointsTheWayItsEndGoesWhicheverWayTheDoorLies` cited FX_R07.03.06, "vägg som öppnas och stängs av händelser. Egenskaper: tillstånd, fart". Where the mark of a moving door points is how a door is drawn; it shows no clause of that text. The test now cites no requirement, and its comment says why. FX_R07.03.06 keeps the tests that play a door.
+
+**Planted again**, each alone with the audit's own text (its `client1.py` and `scope3.py`), the named test class of `client-core` run, and the file put back.
+
+| The audit's fault | Where | Caught by |
+|---|---|---|
+| M16a a goal reached is still marked | `MissionMarks.of` | `MapViewTest.aGoalReachedLosesItsMarkInTheWorldOnTheRadarAndOnTheMapAndAGoalShownLaterGetsOne` |
+| M16b every pane rings player 1 as its own | `MapView.build` | `MapViewTest.inAMatchOfTwoEachPanesMapRingsItsOwnPlayerAndNotTheOther` |
+| M16e the walls are left off the map | `MapView.build` | `MapViewTest.theMapShowsTheLevelsWallsEachWhereItStands` |
+| P13a only player 1 gets the missing keys (caught before, by a test of FX_R02.05) | `SettingsEditor.withMissingKeys` | `ProfilesTest.aProfileSeatedAsPlayerTwoGetsThatSeatsShippedKeyWhereItIsFreeAndNoKeySomeoneHas` |
+| P13b a key someone has is given to a later player | `SettingsEditor.withMissingKeys` | none: equivalent, see above |
+
+**Requirements.** FX_R16.08 and FX_R10.08 are `klar` again: the walls, the own position in each pane, and a goal's mark that goes when the goal is reached and comes when a goal is shown, in the world, on the radar and on the map. **Not shown by a test:** that the marks and the map are seen and understood, which is a person's; no image was looked at or changed for this.

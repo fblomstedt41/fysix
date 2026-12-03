@@ -4,18 +4,28 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
+import net.force2dev.fysix2.testkit.TestFiles;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -247,5 +257,282 @@ class MapViewTest {
     }
     // The hidden goal at the lookout is not shown.
     assertFalse(disc(pane.scene(), fit.x(2500), fit.y(1500), -1, false, Palette.FLAME));
+  }
+
+  // ---- From the second requirements audit (krav-runda-2 D2)
+
+  /** Whether the map has the closed outline of a wall, corner for corner, in the walls' colour. */
+  private static boolean outline(DrawList scene, Fit fit, WallDef wall) {
+    List<Point> points = wall.points();
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && line.closed()
+          && line.colour() == Palette.WALL
+          && line.size() == points.size()) {
+        boolean same = true;
+        for (int i = 0; i < points.size(); i++) {
+          same &=
+              Math.abs(line.x(i) - fit.x(points.get(i).x())) < 1.5
+                  && Math.abs(line.y(i) - fit.y(points.get(i).y())) < 1.5;
+        }
+        if (same) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  @Test
+  @Krav("FX_R16.08")
+  void theMapShowsTheLevelsWallsEachWhereItStands() throws IOException {
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    game.press("Enter");
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    LevelDef level = level("levels/tvillingarna.json");
+    assertEquals(4, level.walls().size(), "the level's four walls");
+    GamePane pane = held(game);
+    Fit fit = fit(pane, level);
+    for (WallDef wall : level.walls()) {
+      assertTrue(outline(pane.scene(), fit, wall), "the wall " + wall.id());
+    }
+    long outlines =
+        pane.scene().shapes().stream()
+            .filter(s -> s instanceof DrawList.Polyline l && l.colour() == Palette.WALL)
+            .count();
+    assertEquals(4, outlines, "and no other: the field's edge is the frame");
+  }
+
+  /** The rings of the size the map draws round a pane's own player, whatever their colour. */
+  private static List<DrawList.Disc> ringsOfOwn(GamePane pane) {
+    List<DrawList.Disc> rings = new ArrayList<>();
+    for (DrawList.Shape shape : pane.scene().shapes()) {
+      if (shape instanceof DrawList.Disc d && !d.filled() && Math.abs(d.radius() - 9) < 0.01) {
+        rings.add(d);
+      }
+    }
+    return rings;
+  }
+
+  @Test
+  @Krav("FX_R16.08")
+  void inAMatchOfTwoEachPanesMapRingsItsOwnPlayerAndNotTheOther() throws IOException {
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    game.press("Enter");
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    LevelDef level = level("levels/tvillingarna.json");
+    // Both hold their map keys: N for player 1 and Tab for player 2 in the shipped settings.
+    game.session.input().keyDown("N");
+    game.session.input().keyDown("Tab");
+    game.session.frame(GameSessionTest.FRAME);
+    List<GamePane> panes = game.session.panes(WIDTH, HEIGHT);
+    game.session.input().keyUp("N");
+    game.session.input().keyUp("Tab");
+    assertEquals(2, panes.size());
+    WorldView view = game.session.view();
+    assertTrue(
+        Math.hypot(view.ship(0).x() - view.ship(1).x(), view.ship(0).y() - view.ship(1).y()) > 500,
+        "the two ships are far apart");
+    Palette[] colours = {Palette.SHIP, Palette.FLAME};
+    for (int slot = 0; slot < 2; slot++) {
+      GamePane pane = panes.get(slot);
+      Fit fit = fit(pane, level);
+      List<DrawList.Disc> own = ringsOfOwn(pane);
+      assertEquals(1, own.size(), "one ring in the pane of player " + (slot + 1));
+      assertEquals(fit.x(view.ship(slot).x()), own.get(0).x(), 1.5, "at its own ship");
+      assertEquals(fit.y(view.ship(slot).y()), own.get(0).y(), 1.5, "at its own ship");
+      assertEquals(colours[slot], own.get(0).colour(), "in its own colour");
+    }
+  }
+
+  /**
+   * The test mission with two events: a second in, the optional goal of the gate is reached; two
+   * seconds in, the hidden goal of the boulder is shown.
+   */
+  private static byte[] aGoalReachedAndAGoalShown() {
+    String path = "missions/prov.json";
+    MissionDef prov = Formats.readMission(new ByteArrayInputStream(TestFiles.bytes(path)), path);
+    List<MissionDef.Event> events = new ArrayList<>(prov.events());
+    events.add(
+        new MissionDef.Event(
+            "portenKlar",
+            new MissionDef.Trigger(MissionDef.Trigger.TIME, "", "", "", 1, ""),
+            List.of(),
+            List.of(
+                new MissionDef.Action(
+                    MissionDef.Action.SET_GOAL, "porten", "", "done", 0, 0, 0, 0)),
+            false,
+            0));
+    events.add(
+        new MissionDef.Event(
+            "visaBlocket",
+            new MissionDef.Trigger(MissionDef.Trigger.TIME, "", "", "", 2, ""),
+            List.of(),
+            List.of(
+                new MissionDef.Action(
+                    MissionDef.Action.SHOW_GOAL, "stenblocket", "", "show", 0, 0, 0, 0)),
+            false,
+            0));
+    MissionDef changed =
+        new MissionDef(
+            prov.formatVersion(),
+            prov.name(),
+            prov.level(),
+            prov.briefing(),
+            prov.start(),
+            prov.timeLimit(),
+            prov.counters(),
+            prov.flags(),
+            prov.timers(),
+            prov.texts(),
+            prov.goals(),
+            events,
+            prov.stars(),
+            prov.summaryWon(),
+            prov.summaryLost());
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeMission(changed, out);
+    return out.toByteArray();
+  }
+
+  private static GoalStatus goal(GameSessionTest.Game game, String id) {
+    return game.session.view().mission().goals().stream()
+        .filter(g -> g.id().equals(id))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  /** Where the boulder of the test level is now; it falls. */
+  private static FreeBodyState boulder(GameSessionTest.Game game) {
+    WorldView view = game.session.view();
+    for (int f = 0; f < view.freeBodyCount(); f++) {
+      if (view.freeBody(f).id().equals("stenblocket")) {
+        return view.freeBody(f);
+      }
+    }
+    throw new AssertionError("no boulder");
+  }
+
+  /**
+   * Whether the world's picture rings a goal at a place: a goal's ring that lies from the home
+   * pad's ring as the place lies from the pad, at the picture's own scale. A goal's ring is 40 e in
+   * the world, and the pad's goal is pending through the test.
+   */
+  private static boolean ringedInTheWorld(GamePane pane, double x, double y) {
+    List<DrawList.Disc> rings = new ArrayList<>();
+    for (DrawList.Shape shape : pane.scene().shapes()) {
+      if (shape instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.FLAME) {
+        rings.add(d);
+      }
+    }
+    for (DrawList.Disc pad : rings) {
+      double zoom = pad.radius() / 40;
+      for (DrawList.Disc other : rings) {
+        if (Math.abs(other.x() - pad.x() - (x - 300) * zoom) < 1.5
+            && Math.abs(other.y() - pad.y() - (y - 40) * zoom) < 1.5) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether the radar dots a goal at a place: the radar is a map of the field, fitted by its frame.
+   */
+  private static boolean dottedOnTheRadar(GamePane pane, LevelDef level, double x, double y) {
+    DrawList radar = pane.overlay();
+    for (DrawList.Shape shape : radar.shapes()) {
+      if (shape instanceof DrawList.Polyline frame
+          && frame.closed()
+          && frame.colour() == Palette.LIGHT
+          && frame.size() == 4) {
+        // The first such outline is the field's.
+        double left = Math.min(frame.x(0), frame.x(2));
+        double right = Math.max(frame.x(0), frame.x(2));
+        double bottom = Math.min(frame.y(0), frame.y(2));
+        double scale = (right - left) / level.width();
+        for (DrawList.Shape mark : radar.shapes()) {
+          if (mark instanceof DrawList.Dot dot
+              && dot.colour() == Palette.FLAME
+              && Math.abs(dot.x() - (left + x * scale)) < 1
+              && Math.abs(dot.y() - (bottom + y * scale)) < 1) {
+            return true;
+          }
+        }
+        return false;
+      }
+    }
+    throw new AssertionError("no frame of the field on the radar");
+  }
+
+  private static boolean ringedOnTheMap(GamePane map, Fit fit, double x, double y) {
+    return disc(map.scene(), fit.x(x), fit.y(y), 7, false, Palette.FLAME);
+  }
+
+  @Test
+  @Krav({"FX_R16.08", "FX_R10.08"})
+  void aGoalReachedLosesItsMarkInTheWorldOnTheRadarAndOnTheMapAndAGoalShownLaterGetsOne()
+      throws IOException {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            Map.of("missions/prov.json", aGoalReachedAndAGoalShown()),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    LevelDef level = level("levels/uppdragsprov.json");
+    // At the start the gate's goal is pending and marked, and the boulder's goal is hidden.
+    assertEquals(GoalStatus.State.PENDING, goal(game, "porten").state());
+    assertFalse(goal(game, "stenblocket").shown());
+    GamePane world = game.session.panes(WIDTH, HEIGHT).get(0);
+    assertTrue(ringedInTheWorld(world, 300, 40), "the pad, which the others are measured from");
+    assertTrue(ringedInTheWorld(world, 1500, 400), "the gate in the world");
+    assertTrue(dottedOnTheRadar(world, level, 1500, 400), "the gate on the radar");
+    assertFalse(ringedInTheWorld(world, boulder(game).x(), boulder(game).y()));
+    assertFalse(dottedOnTheRadar(world, level, boulder(game).x(), boulder(game).y()));
+    GamePane map = held(game);
+    assertTrue(ringedOnTheMap(map, fit(map, level), 1500, 400), "the gate on the map");
+    assertFalse(ringedOnTheMap(map, fit(map, level), boulder(game).x(), boulder(game).y()));
+    // A second and a half in, the gate's goal is reached: its mark is gone from all three.
+    for (int f = 0; f < 90; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertEquals(GoalStatus.State.DONE, goal(game, "porten").state());
+    assertFalse(goal(game, "stenblocket").shown());
+    world = game.session.panes(WIDTH, HEIGHT).get(0);
+    assertTrue(ringedInTheWorld(world, 300, 40), "the pad's goal is still to reach");
+    assertFalse(ringedInTheWorld(world, 1500, 400), "no ring at the gate in the world");
+    assertFalse(dottedOnTheRadar(world, level, 1500, 400), "no dot at the gate on the radar");
+    assertTrue(dottedOnTheRadar(world, level, 300, 40), "the pad on the radar still");
+    map = held(game);
+    assertFalse(ringedOnTheMap(map, fit(map, level), 1500, 400), "no ring at the gate on the map");
+    assertTrue(ringedOnTheMap(map, fit(map, level), 300, 40), "the pad on the map still");
+    // Two and a half seconds in, the boulder's goal is shown: it is marked in all three.
+    for (int f = 0; f < 60; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertTrue(goal(game, "stenblocket").shown());
+    assertEquals(GoalStatus.State.PENDING, goal(game, "stenblocket").state());
+    world = game.session.panes(WIDTH, HEIGHT).get(0);
+    double x = boulder(game).x();
+    double y = boulder(game).y();
+    assertTrue(ringedInTheWorld(world, x, y), "the boulder in the world");
+    assertTrue(dottedOnTheRadar(world, level, x, y), "the boulder on the radar");
+    map = held(game);
+    assertTrue(
+        ringedOnTheMap(map, fit(map, level), boulder(game).x(), boulder(game).y()),
+        "the boulder on the map");
   }
 }

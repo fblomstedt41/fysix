@@ -130,3 +130,31 @@ Three probe images (`./gradlew :client-gdx:renderProbe`) differ from the ones th
 5. **The star limits** stand beside the setup's rows under the campaign's list, and the results show what the next star asks. They are not on the briefing's board or on the display in play. Is that where they are wanted?
 6. **A time, a fuel or a damage in the results is rounded up** to the precision of the mission's limits, so that a number shown within a limit kept it: a mission over at 37.02 s shows 38 s where the limits are whole seconds. The alternative is to round to the nearest and now and then show 37 s beside a star whose limit of 37 s was not kept. Which is wanted?
 7. **A recording's file** begins with `duell-`, `lopp-`, `vagor-` or `uppdrag-`. Are the words right, and shall the mission's name be in the file's name too?
+
+## Addendum, 2026-12-03: the second audit, the briefing's text and the lock on the way from the results (FX_R10.07, FX_R10.11)
+
+The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`) found two things on the way this note opened from a win to the next mission. The briefing's text was asserted for the first mission, started from the setup, only; on the way from the results the tests read the screen's title (its D1). And no test had a mission that still waits for another win, so the condition that keeps such a mission off the results could be dropped with every test passing (its D3). FX_R10.07 and FX_R10.11 were set back to `pågår` after it.
+
+**No code changed.** The audit read from the code that a mission is started from its briefing without its lock being asked for, and that the results' condition is so the only lock on that way. That is how it is built, and the test shows it holds: there are two ways to a mission's briefing, the setup's start row and the results' row, and each asks for the lock before the briefing is shown. A second asking at the briefing itself would be code that no way through the menus reaches (read from `GameFlow`, as the audit read it; no test can show a way that is not there), and was not added.
+
+**Tests** (`MissionMenusTest`):
+
+- `aMissionThatTwoOthersOpenIsNeitherOfferedNorToBeStartedUntilBothAreWon` (FX_R10.11, FX_R10.07): a campaign of three missions, the first and the second open from the start and both opening the third.
+  - With the first won, the results have `Flyg igen` and `Till menyn` and no row for the third.
+  - In the setup the third is `Tredje (låst)`, the campaign beside the rows says it waits for the second, and its start row cannot be chosen: the cursor passes it by and the screen stays the setup.
+  - The second is started from the setup, and the board is given the second mission's own briefing, typed from its first characters to its end.
+  - With the second won too, the results offer `Nästa uppdrag` with the third's name; the row leads to the third's briefing, with the third's own text on the board, and the briefing starts the third mission, as its recording's setup line says.
+- `theBriefingOnTheBoardIsTheChosenMissionsFromTheResultsAndFromTheSetup` (FX_R10.07): in the test campaign, the first mission is won and its summary stands on the board, typed to its end. From the results' row the board is given the second mission's briefing: its first characters first, then the whole text and nothing else. Back in the setup with the second mission chosen, the start row gives the board the same briefing from its start again.
+- `afterAWonMissionTheResultsOfferTheMissionItOpenedAndToFlyItAgain` now reads the board's text at the next mission's briefing, where it read the title only.
+
+The board's text is read as the screen's lines put together, which on the briefing's screen are the board and nothing else.
+
+**Planted again**, each alone with the audit's own text (its `client1.py` and `scope3.py`), `:client-core:test --tests '*MissionMenusTest*'` run, and the file put back. **All three are caught.**
+
+| The audit's fault | Where | Caught by |
+|---|---|---|
+| MMa a mission that still waits for another win is offered after this win | `GameFlow.afterResults` | `MissionMenusTest.aMissionThatTwoOthersOpenIsNeitherOfferedNorToBeStartedUntilBothAreWon` |
+| P07a the next mission's briefing is not put on the board after a win | `GameFlow`, the results' row | the three tests above |
+| P07b the briefing is always the first mission's | `GameFlow`, the setup's start row | `MissionMenusTest.aMissionThatTwoOthersOpenIsNeitherOfferedNorToBeStartedUntilBothAreWon`, `theBriefingOnTheBoardIsTheChosenMissionsFromTheResultsAndFromTheSetup` |
+
+**Requirements.** FX_R10.07 and FX_R10.11 are `klar` again: the briefing shown is the chosen mission's, from the setup and from the results, for a mission that is not the game's first; and a mission that two others open is kept shut on both ways until both are won. **Not shown by a test:** how the typing sounds and reads, and whether the campaign's lines can be read in the window; both are a person's, and `game-campaign.png` is the image review's.

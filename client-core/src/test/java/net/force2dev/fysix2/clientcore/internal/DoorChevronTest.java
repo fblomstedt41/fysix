@@ -7,15 +7,18 @@ import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.sim.api.DoorState;
-import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
 /**
- * The chevron at a moving door's end (FX_R07.03.06, docs/adr/0068): it points the way the end goes,
- * out from the frame while the door closes and back to it while it opens, whichever way the door
- * lies on the screen; and its two arms start on either side of the door's line. The probe image of
- * two upright doors showed it pointing the wrong way; the test of how a door is drawn counted the
- * chevron and did not look where it points.
+ * The chevron at a moving door's end (docs/adr/0068): it points the way the end goes, out from the
+ * frame while the door closes and back to it while it opens, whichever way the door lies on the
+ * screen; and its two arms start on either side of the door's line. The probe image of two upright
+ * doors showed it pointing the wrong way; the test of how a door is drawn counted the chevron and
+ * did not look where it points.
+ *
+ * <p>The test cites no requirement: the door's own, FX_R07.03.06, asks for a wall that events open
+ * and close, with a state and a speed, and where a mark points shows no clause of that (the second
+ * requirements audit of the W7 gate, note 10).
  */
 class DoorChevronTest {
 
@@ -40,7 +43,6 @@ class DoorChevronTest {
   }
 
   @Test
-  @Krav("FX_R07.03.06")
   void aMovingDoorsChevronPointsTheWayItsEndGoesWhicheverWayTheDoorLies() {
     double[][] ways = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}, {0.6, 0.8}, {0.8, -0.6}, {-0.6, -0.8}};
     for (double[] way : ways) {

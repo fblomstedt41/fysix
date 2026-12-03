@@ -177,6 +177,43 @@ class ProfilesTest {
 
   @Test
   @Krav("FX_R13.09")
+  void aProfileSeatedAsPlayerTwoGetsThatSeatsShippedKeyWhereItIsFreeAndNoKeySomeoneHas() {
+    // As above, with the keys of the second seat: the profile lacks the tether and the map, and
+    // its fire is on the key the shipped settings give the second seat's map.
+    MemoryHome home = new MemoryHome();
+    SettingsDef shipped = InputMapperTest.shipped();
+    java.util.Map<String, String> old =
+        new java.util.LinkedHashMap<>(shipped.players().get(1).keys());
+    String tether = old.remove("TETHER");
+    String map = old.remove("MAP");
+    String fire = old.put("FIRE", map);
+    assertFalse(fire.equals(map));
+    assertFalse(tether.equals(shipped.players().get(0).keys().get("TETHER")), "a key of its own");
+    SettingsDef.PlayerControlsDef controls =
+        new SettingsDef.PlayerControlsDef(
+            shipped.players().get(1).device(), shipped.players().get(1).steering(), old);
+    put(home, new ProfilesDef.Profile("Hedvig", "green", controls, ProfilesDef.Stats.NONE));
+    GameSessionTest.Game game = game(home, null);
+    game.press("Enter");
+    game.selectNth("Spelare 2", 1);
+    game.press("Right");
+    assertEquals("Hedvig", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    assertEquals(tether, game.session.input().keyFor(1, Action.TETHER), "the second seat's key");
+    assertEquals(map, game.session.input().keyFor(1, Action.FIRE), "her own key stays hers");
+    assertEquals("–", game.session.input().keyFor(1, Action.MAP), "and is not given twice");
+    // The first seat, which has no profile, keeps the shipped keys of the first seat.
+    assertEquals(
+        shipped.players().get(0).keys().get("MAP"), game.session.input().keyFor(0, Action.MAP));
+    assertEquals(
+        shipped.players().get(0).keys().get("TETHER"),
+        game.session.input().keyFor(0, Action.TETHER));
+  }
+
+  @Test
+  @Krav("FX_R13.09")
   void twoPeopleWhoseKeysShareAKeyCannotStart() {
     MemoryHome home = new MemoryHome();
     SettingsDef shipped = InputMapperTest.shipped();

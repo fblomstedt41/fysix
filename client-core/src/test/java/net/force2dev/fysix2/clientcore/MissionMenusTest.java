@@ -439,6 +439,7 @@ class MissionMenusTest {
     game.select("Nästa uppdrag");
     game.press("Enter");
     assertEquals("Genomgång: Provflygningen", game.menu().title());
+    assertTypedOut(game, FLIGHT_BRIEFING);
     game.press("Escape");
     assertEquals("Uppdrag", game.menu().title(), "back from the briefing is the setup");
     assertEquals("Provflygningen", game.value("Uppdrag"));
@@ -516,6 +517,167 @@ class MissionMenusTest {
     start(last);
     last.playUntilResults(10);
     assertEquals(List.of("Flyg igen", "Till menyn"), labels(last));
+  }
+
+  // ---- From the second requirements audit (krav-runda-2 D1, D3)
+
+  private static final String FLIGHT_BRIEFING =
+      "Flyg österut genom porten under klotet och landa sedan på hemmaplattan igen. Klotet drar;"
+          + " ta inte för mycket fart.";
+
+  /** What stands on the briefing's or the results' board now, its lines put together. */
+  private static String board(GameSessionTest.Game game) {
+    return String.join(" ", game.menu().lines()).trim();
+  }
+
+  /**
+   * The board has just been given a text: its first characters come first, and after a time the
+   * whole of it stands there, and nothing else.
+   */
+  private static void assertTypedOut(GameSessionTest.Game game, String text) {
+    // At 40 characters a second, a few frames type the first few characters.
+    for (int f = 0; f < 3; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    String first = board(game);
+    assertTrue(
+        !first.isEmpty() && first.length() < 10 && text.startsWith(first),
+        "the first characters of \"" + text + "\": \"" + first + "\"");
+    play(game, 2 + text.length() / 40.0);
+    assertEquals(text, board(game));
+  }
+
+  /** The mission that is won at once, under another name and with another briefing. */
+  private static byte[] wonAs(String name, String briefing) {
+    String won = new String(resource("walk-won.json"), StandardCharsets.UTF_8);
+    String firstBriefing =
+        "\"briefing\": \"Tre kristaller ligger utspridda runt klotet. Hämta dem och landa med dem"
+            + " på hemmaplattan. Vid utkiken väntar ett stenblock, och en vakt håller ögonen"
+            + " öppna.\"";
+    assertTrue(won.contains("\"name\": \"Provuppdraget\""));
+    assertTrue(won.contains(firstBriefing));
+    return won.replace("\"name\": \"Provuppdraget\"", "\"name\": \"" + name + "\"")
+        .replace(firstBriefing, "\"briefing\": \"" + briefing + "\"")
+        .getBytes(StandardCharsets.UTF_8);
+  }
+
+  private static final String SECOND_BRIEFING =
+      "Det andra uppdraget: kristallerna en gång till, från andra hållet.";
+  private static final String THIRD_BRIEFING =
+      "Det tredje uppdraget öppnas först när båda de andra är vunna.";
+
+  /** A campaign of three missions; the first and the second are open, and both open the third. */
+  private static Map<String, byte[]> openedByTwo() {
+    String campaign =
+        "{ \"formatVersion\": 1, \"name\": \"Två öppnar\", \"description\": \"\", \"missions\": ["
+            + " { \"mission\": \"missions/prov.json\", \"after\": [] },"
+            + " { \"mission\": \"missions/andra.json\", \"after\": [] },"
+            + " { \"mission\": \"missions/tredje.json\","
+            + " \"after\": [\"missions/prov.json\", \"missions/andra.json\"] } ] }";
+    return Map.of(
+        "missions/prov.json",
+        resource("walk-won.json"),
+        "missions/andra.json",
+        wonAs("Andra", SECOND_BRIEFING),
+        "missions/tredje.json",
+        wonAs("Tredje", THIRD_BRIEFING),
+        TestFiles.CAMPAIGN,
+        campaign.getBytes(StandardCharsets.UTF_8));
+  }
+
+  @Test
+  @Krav({"FX_R10.11", "FX_R10.07"})
+  void aMissionThatTwoOthersOpenIsNeitherOfferedNorToBeStartedUntilBothAreWon() {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            openedByTwo(), InputMapperTest.shipped(), System.getLogger("test"));
+    toMissions(game);
+    assertTrue(
+        game.menu().side().contains("  3. Tredje  låst: vinn först Provuppdraget, Andra"),
+        game.menu().side().toString());
+    start(game);
+    game.playUntilResults(10);
+    assertEquals("Provuppdraget: uppdraget klart", game.menu().title());
+    // One of the two is won: the results do not offer the third, which still waits for the other.
+    assertEquals(List.of("Flyg igen", "Till menyn"), labels(game));
+    game.select("Till menyn");
+    game.press("Enter");
+    // Nor can it be started from the setup, the other way to a mission's briefing.
+    toMissions(game);
+    game.select("Uppdrag");
+    game.press("Right");
+    game.press("Right");
+    assertEquals("Tredje (låst)", game.value("Uppdrag"));
+    assertTrue(
+        game.menu().side().contains("> 3. Tredje  låst: vinn först Andra"),
+        game.menu().side().toString());
+    assertFalse(row(game, "Starta").enabled());
+    for (int i = 0; i < game.menu().rows().size(); i++) {
+      game.press("Down");
+      assertNotEquals("Starta", game.selected(), "the start row is passed by");
+    }
+    assertEquals("Uppdrag", game.menu().title(), "still the setup, and no briefing");
+    assertEquals("Tredje (låst)", game.value("Uppdrag"));
+    // The second is open from the start. Its briefing is its own, not the first mission's.
+    game.select("Uppdrag");
+    game.press("Left");
+    assertEquals("Andra", game.value("Uppdrag"));
+    game.select("Starta");
+    game.press("Enter");
+    assertEquals("Genomgång: Andra", game.menu().title());
+    assertTypedOut(game, SECOND_BRIEFING);
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    game.playUntilResults(10);
+    assertEquals("Andra: uppdraget klart", game.menu().title());
+    // Both are won: the third is offered, and its briefing leads to it.
+    assertEquals(List.of("Nästa uppdrag", "Flyg igen", "Till menyn"), labels(game));
+    assertEquals("Tredje", game.value("Nästa uppdrag"));
+    game.select("Nästa uppdrag");
+    game.press("Enter");
+    assertEquals("Genomgång: Tredje", game.menu().title());
+    assertTypedOut(game, THIRD_BRIEFING);
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    game.press("Escape");
+    game.select("Avbryt matchen");
+    game.press("Enter");
+    assertTrue(
+        game.recordings
+            .get(game.recordings.size() - 1)
+            .header()
+            .setup()
+            .startsWith("mission missions/tredje.json "),
+        "the third mission is the one flown");
+  }
+
+  @Test
+  @Krav("FX_R10.07")
+  void theBriefingOnTheBoardIsTheChosenMissionsFromTheResultsAndFromTheSetup() {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            Map.of("missions/prov.json", resource("walk-won.json")),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    toMissions(game);
+    start(game);
+    game.playUntilResults(10);
+    // The summary of the mission won stands on the board, typed out to its end.
+    play(game, 2);
+    assertEquals("Klart.", game.menu().lines().get(0));
+    // From the results: the board is given the next mission's briefing, typed from its start.
+    game.select("Nästa uppdrag");
+    game.press("Enter");
+    assertEquals("Genomgång: Provflygningen", game.menu().title());
+    assertTypedOut(game, FLIGHT_BRIEFING);
+    // From the setup, with the second mission chosen: its briefing again, typed from its start,
+    // and not the first mission's.
+    game.press("Escape");
+    assertEquals("Provflygningen", game.value("Uppdrag"));
+    game.select("Starta");
+    game.press("Enter");
+    assertEquals("Genomgång: Provflygningen", game.menu().title());
+    assertTypedOut(game, FLIGHT_BRIEFING);
   }
 
   // ---- From the architecture review (arkitektur-oberoende N2, N3)
