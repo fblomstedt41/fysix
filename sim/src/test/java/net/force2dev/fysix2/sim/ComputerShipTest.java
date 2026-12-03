@@ -923,6 +923,6 @@ class ComputerShipTest {
       most = StrictMath.max(most, sim.view().freeBodyCount());
     }
     assertEquals(2, most, "at most the weapon's two");
-    assertTrue(laid >= 1, "laid again once one was gone or set off: " + laid);
+    assertTrue(laid >= 1, "a mine laid in these steps: " + laid);
   }
 }

@@ -365,7 +365,7 @@ class EnemyLadderTest {
 
   @Test
   @Krav("FX_R09.01.04")
-  void everyMatchOfTheWavesEndsWonOrLostWellBeforeTheLimit() throws IOException {
+  void everyMatchOfTheWavesEndsWonOrLostBeforeTheLimit() throws IOException {
     play();
     for (WavesRun run : WAVES) {
       assertTrue(

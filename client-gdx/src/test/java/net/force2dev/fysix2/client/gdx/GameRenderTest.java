@@ -130,7 +130,7 @@ class GameRenderTest {
 
   @Test
   @Krav("FX_R09.01.04")
-  void theWavesShowTheWaveItsEnemiesLeftAndWhereTheyAreOnTheRadarAndAtTheEdge() {
+  void theWavesShowTheWaveItsEnemiesLeftAndTheirMarksOnTheRadar() {
     RenderChainTest.assertMatchesReference("game-waves.png", MAX_DIFFERING_FRACTION);
   }
 
