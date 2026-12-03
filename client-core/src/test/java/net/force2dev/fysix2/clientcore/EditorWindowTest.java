@@ -541,21 +541,21 @@ class EditorWindowTest {
     String mission =
         new String(net.force2dev.fysix2.testkit.TestFiles.bytes("missions/prov.json"), utf8);
     byte[] level = net.force2dev.fysix2.testkit.TestFiles.bytes("levels/uppdragsprov.json");
-    game.home.files.put("missions/disk.json", mission.getBytes(utf8));
-    game.home.unreadable.add("missions/disk.json");
+    game.home.files.put("uppdrag/disk.json", mission.getBytes(utf8));
+    game.home.unreadable.add("uppdrag/disk.json");
     game.home.files.put("banor/disk.json", level);
     game.home.unreadable.add("banor/disk.json");
     game.home.files.put(
-        "missions/egen.json",
+        "uppdrag/egen.json",
         mission.replace("\"levels/uppdragsprov.json\"", "\"banor/disk.json\"").getBytes(utf8));
     String title = editor.title();
-    editor.open(editor.levels().indexOf("missions/disk.json (eget uppdrag)"));
+    editor.open(editor.levels().indexOf("uppdrag/disk.json (eget uppdrag)"));
     assertTrue(
-        editor.status().startsWith("Uppdraget gick inte att öppna: missions/disk.json: "),
+        editor.status().startsWith("Uppdraget gick inte att öppna: uppdrag/disk.json: "),
         editor.status());
-    editor.open(editor.levels().indexOf("missions/egen.json (eget uppdrag)"));
+    editor.open(editor.levels().indexOf("uppdrag/egen.json (eget uppdrag)"));
     assertTrue(
-        editor.status().startsWith("Uppdraget gick inte att öppna: missions/egen.json: ")
+        editor.status().startsWith("Uppdraget gick inte att öppna: uppdrag/egen.json: ")
             && editor.status().contains("banor/disk.json"),
         editor.status());
     assertEquals(title, editor.title(), "the level open before is still open");

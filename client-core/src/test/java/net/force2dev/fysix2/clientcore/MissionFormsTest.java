@@ -216,10 +216,10 @@ class MissionFormsTest {
 
     // Saved through the format and read back: every type is in the file, as made.
     editor.saveAsOwn("alla");
-    assertEquals("Sparad som banor/alla.json med uppdraget missions/alla.json.", editor.status());
+    assertEquals("Sparad som banor/alla.json med uppdraget uppdrag/alla.json.", editor.status());
     MissionDef saved =
         Formats.readMission(
-            new ByteArrayInputStream(game.home.files.get("missions/alla.json")), "alla");
+            new ByteArrayInputStream(game.home.files.get("uppdrag/alla.json")), "alla");
     assertEquals(editor.mission(), saved);
     assertEquals(goals, saved.goals().stream().map(MissionDef.Goal::type).toList());
     assertEquals(triggers, saved.events().stream().map(e -> e.when().type()).toList());

@@ -527,10 +527,10 @@ class TextWalkTest {
    */
   private static void walkTheTestPanel(Seen seen, GameSessionTest.Game game, MemoryHome home) {
     EditorSession editor = game.session.editor();
-    home.files.put("missions/panelen.json", TestPlayPanelTest.panelMission());
+    home.files.put("uppdrag/panelen.json", TestPlayPanelTest.panelMission());
     List<String> files = editor.levels();
     for (int i = 0; i < files.size(); i++) {
-      if (files.get(i).contains("missions/panelen.json")) {
+      if (files.get(i).contains("uppdrag/panelen.json")) {
         editor.open(i);
         editor.open(i);
       }
@@ -649,7 +649,7 @@ class TextWalkTest {
    */
   private static void walkTheMission(
       Seen seen, EditorSession editor, EditorHand hand, MemoryHome home) {
-    home.files.put("missions/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
+    home.files.put("uppdrag/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
     editor.tool(EditorSession.Tool.MISSION);
     seen.editor(editor);
     hand.click(5400, 3600);
@@ -733,12 +733,12 @@ class TextWalkTest {
     seen.editor(editor);
     List<String> files = editor.levels();
     for (int i = 0; i < files.size(); i++) {
-      if (files.get(i).contains("missions/trasig.json")) {
+      if (files.get(i).contains("uppdrag/trasig.json")) {
         editor.open(i);
         seen.editor(editor);
       }
     }
-    home.files.remove("missions/trasig.json");
+    home.files.remove("uppdrag/trasig.json");
     // An object the mission names, removed: the pad, the place the first goal reaches.
     editor.choose("mission.part", 1);
     hand.click(4500, 600);
@@ -766,15 +766,15 @@ class TextWalkTest {
    */
   private static void walkTheCampaign(Seen seen, EditorSession editor, MemoryHome home) {
     String shipped = GameSessionTest.MISSIONS.get(0);
-    home.files.put("missions/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
-    home.files.put("campaigns/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
+    home.files.put("uppdrag/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
+    home.files.put("kampanjer/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
     home.files.put(
-        "campaigns/saknar.json",
+        "kampanjer/saknar.json",
         ("{ \"formatVersion\": 1, \"name\": \"Saknar\", \"description\": \"\", \"missions\": ["
                 + " { \"mission\": \""
                 + shipped
                 + "\", \"after\": [] },"
-                + " { \"mission\": \"missions/borta.json\", \"after\": [] } ] }")
+                + " { \"mission\": \"uppdrag/borta.json\", \"after\": [] } ] }")
             .getBytes(StandardCharsets.UTF_8));
     editor.tool(EditorSession.Tool.CAMPAIGN);
     seen.editor(editor);
@@ -813,14 +813,14 @@ class TextWalkTest {
     editor.choose("campaignPage.save", 0);
     seen.editor(editor);
     editor.enter("name", "walk");
-    home.refused.add("campaigns/walk.json");
+    home.refused.add("kampanjer/walk.json");
     editor.choose("campaignPage.save", 0);
     seen.editor(editor);
-    home.refused.remove("campaigns/walk.json");
+    home.refused.remove("kampanjer/walk.json");
     editor.choose("campaignPage.save", 0);
     // A campaign that names a mission file that is not there, saved all the same; a broken one.
     List<String> files = editor.levels();
-    for (String file : List.of("campaigns/saknar.json", "campaigns/trasig.json")) {
+    for (String file : List.of("kampanjer/saknar.json", "kampanjer/trasig.json")) {
       for (int i = 0; i < files.size(); i++) {
         if (files.get(i).contains(file)) {
           editor.open(i);
@@ -831,8 +831,8 @@ class TextWalkTest {
     editor.enter("description", "x");
     editor.choose("campaignPage.save", 0);
     seen.editor(editor);
-    home.files.remove("missions/trasig.json");
-    home.files.remove("campaigns/trasig.json");
+    home.files.remove("uppdrag/trasig.json");
+    home.files.remove("kampanjer/trasig.json");
     editor.tool(EditorSession.Tool.SELECT);
   }
 

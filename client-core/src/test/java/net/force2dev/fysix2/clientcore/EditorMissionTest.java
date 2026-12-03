@@ -178,15 +178,15 @@ class EditorMissionTest {
 
     // Saved as one's own: the level, and the mission beside it, naming it, through the format.
     editor.saveAsOwn("prov");
-    assertEquals("Sparad som banor/prov.json med uppdraget missions/prov.json.", editor.status());
+    assertEquals("Sparad som banor/prov.json med uppdraget uppdrag/prov.json.", editor.status());
     MissionDef saved =
         Formats.readMission(
-            new ByteArrayInputStream(game.home.files.get("missions/prov.json")),
-            "missions/prov.json");
+            new ByteArrayInputStream(game.home.files.get("uppdrag/prov.json")),
+            "uppdrag/prov.json");
     assertEquals(editor.mission(), saved, "it reads back equal");
     assertEquals("banor/prov.json", saved.level());
     assertEquals(List.of(), MissionChecks.references(saved, editor.level()));
-    assertEquals("Editor: banor/prov.json, missions/prov.json", editor.title());
+    assertEquals("Editor: banor/prov.json, uppdrag/prov.json", editor.title());
   }
 
   /** The rings of the mission tool on the canvas. */
@@ -502,7 +502,7 @@ class EditorMissionTest {
     editor.saveAsOwn("stjarnor");
     MissionDef saved =
         Formats.readMission(
-            new ByteArrayInputStream(game.home.files.get("missions/stjarnor.json")), "saved");
+            new ByteArrayInputStream(game.home.files.get("uppdrag/stjarnor.json")), "saved");
     assertEquals(
         List.of(
             new MissionDef.Star(0, 0, 0),

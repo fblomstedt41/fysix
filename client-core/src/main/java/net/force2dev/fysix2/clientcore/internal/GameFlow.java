@@ -1249,14 +1249,24 @@ public final class GameFlow {
   /** What was wrong with the player's own levels that could not be read, file by file. */
   private final List<String> brokenOwnLevels = new ArrayList<>();
 
-  /** The folder of the player's own levels in the player's directory (FX_R18.14). */
+  /**
+   * The folder of the player's own levels in the player's directory (FX_R18.14). The game's own lie
+   * under {@code levels/}: no folder of the player's files has the name of one of the game's, so
+   * that a path names one file (docs/adr/0078).
+   */
   static final String OWN_LEVELS = "banor";
 
   /**
    * The folder of the player's own missions among the player's files, each beside its level among
-   * the own levels (docs/adr/0071).
+   * the own levels (docs/adr/0071); the game's own lie under {@code missions/} (docs/adr/0078).
    */
-  static final String OWN_MISSIONS = "missions";
+  static final String OWN_MISSIONS = "uppdrag";
+
+  /**
+   * The folder of the player's own campaigns among the player's files (docs/adr/0074); the game's
+   * own lie under {@code campaigns/} (docs/adr/0078).
+   */
+  static final String OWN_CAMPAIGNS = "kampanjer";
 
   /**
    * Reads the player's own levels and offers them after the shipped ones. One that cannot be read

@@ -123,7 +123,7 @@ class CheckpointPlayTest {
   @Krav("FX_R11.28")
   void aTestPlayStartsFromTheCheckpointAnEarlierOneSavedWithTheMissionsStateAsSaved() {
     GameSessionTest.Game game =
-        TestPlayPanelTest.testPlayed("missions/kontroll.json", checkpointMission(2));
+        TestPlayPanelTest.testPlayed("uppdrag/kontroll.json", checkpointMission(2));
     // The first test play: thrust a while, so that the world has moved, then on past the
     // checkpoint saved at two seconds.
     game.session.input().keyDown("Up");
@@ -173,7 +173,7 @@ class CheckpointPlayTest {
   @Krav("FX_R11.28")
   void aMissionChangedSoThatThePlayNoLongerSavesTheCheckpointThenIsRefusedWithAWord() {
     GameSessionTest.Game game =
-        TestPlayPanelTest.testPlayed("missions/kontroll.json", checkpointMission(2));
+        TestPlayPanelTest.testPlayed("uppdrag/kontroll.json", checkpointMission(2));
     play(game, 2.5);
     game.press("Escape");
     game.session.frame(GameSessionTest.FRAME);
@@ -197,7 +197,7 @@ class CheckpointPlayTest {
   /** Plays the mission past its first checkpoint and goes back to the editor's mission tool. */
   private static GameSessionTest.Game playedPastTheFirstCheckpoint() {
     GameSessionTest.Game game =
-        TestPlayPanelTest.testPlayed("missions/kontroll.json", checkpointMission(2));
+        TestPlayPanelTest.testPlayed("uppdrag/kontroll.json", checkpointMission(2));
     play(game, 2.5);
     backToTheMissionTool(game);
     return game;

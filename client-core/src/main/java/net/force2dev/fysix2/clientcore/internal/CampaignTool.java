@@ -27,9 +27,6 @@ import net.force2dev.fysix2.format.api.Formats;
  */
 final class CampaignTool {
 
-  /** The folder of the player's own campaigns among the player's files. */
-  private static final String OWN_CAMPAIGNS = "campaigns";
-
   /** The button that starts a new campaign. */
   private static final String NEW = "campaignPage.new";
 
@@ -88,8 +85,8 @@ final class CampaignTool {
 
   /**
    * Looks for the mission files there are: the game's, then the player's own, each with its
-   * mission's name. An own file under a path the game has is the game's here: a campaign names a
-   * mission by its path, and the path does not say which (docs/adr/0074).
+   * mission's name. A campaign names a mission by its path, and the player's own missions have a
+   * folder of their own, so a path is the game's or the player's and never both (docs/adr/0078).
    */
   void lookForMissions() {
     Map<String, MissionFile> found = new LinkedHashMap<>();
@@ -97,9 +94,7 @@ final class CampaignTool {
       found.put(m.data.missionPaths.get(i), new MissionFile(m.data.missions.get(i).name(), ""));
     }
     for (String path : m.ownMissions()) {
-      if (!found.containsKey(path)) {
-        found.put(path, ownMission(path));
-      }
+      found.put(path, ownMission(path));
     }
     missions = found;
     // The check is made again with the files there are now.
@@ -125,9 +120,9 @@ final class CampaignTool {
   /** The player's own campaigns, as paths among the player's files. */
   private List<String> ownCampaigns() {
     List<String> paths = new ArrayList<>();
-    for (String name : m.home.list(OWN_CAMPAIGNS)) {
+    for (String name : m.home.list(GameFlow.OWN_CAMPAIGNS)) {
       if (name.endsWith(".json")) {
-        paths.add(OWN_CAMPAIGNS + "/" + name);
+        paths.add(GameFlow.OWN_CAMPAIGNS + "/" + name);
       }
     }
     return paths;
@@ -197,7 +192,7 @@ final class CampaignTool {
         m.status = m.texts.get("editor.campaignBadName");
         return;
       }
-      path = OWN_CAMPAIGNS + "/" + file + ".json";
+      path = GameFlow.OWN_CAMPAIGNS + "/" + file + ".json";
       if (ownCampaigns().contains(path)) {
         m.status = m.texts.format("editor.campaignFileTaken", path);
         return;

@@ -524,12 +524,12 @@ public final class RenderProbe extends ApplicationAdapter {
             new NoFiles() {
               @Override
               public byte[] read(String name) {
-                return name.equals("campaigns/lang.json") ? file : null;
+                return name.equals("kampanjer/lang.json") ? file : null;
               }
 
               @Override
               public List<String> list(String folder) {
-                return folder.equals("campaigns") ? List.of("lang.json") : List.of();
+                return folder.equals("kampanjer") ? List.of("lang.json") : List.of();
               }
             });
     game.frame(1.0 / 60);
@@ -537,12 +537,12 @@ public final class RenderProbe extends ApplicationAdapter {
     press(game, "Enter");
     EditorSession editor = game.editor();
     List<String> files = editor.levels();
-    editor.open(files.indexOf("campaigns/lang.json (egen kampanj)"));
+    editor.open(files.indexOf("kampanjer/lang.json (egen kampanj)"));
     renderEditorScreen(editor, "editor-campaign-long.png");
   }
 
   private static String longMission(int mission) {
-    return "missions/ett-uppdrag-med-ett-mycket-langt-filnamn-nummer-" + mission + ".json";
+    return "uppdrag/ett-uppdrag-med-ett-mycket-langt-filnamn-nummer-" + mission + ".json";
   }
 
   /** The file that says, for each editor window laid out, what of it was cut at an edge. */
