@@ -287,6 +287,25 @@ public final class Formats {
   }
 
   /**
+   * Writes a mission as readable JSON, in the current version of the mission format (FX_R11.11,
+   * docs/adr/0071). A mission the editor saves is written so, and reads back equal.
+   *
+   * @param mission the mission
+   * @param out receives the JSON text
+   * @throws IllegalArgumentException when the mission says it is of another version
+   */
+  public static void writeMission(MissionDef mission, OutputStream out) {
+    if (mission.formatVersion() != FormatVersion.MISSION) {
+      throw new IllegalArgumentException(
+          "a mission is written in version "
+              + FormatVersion.MISSION
+              + ", not "
+              + mission.formatVersion());
+    }
+    JsonCodec.write(mission, out);
+  }
+
+  /**
    * Reads the parameters of a sound.
    *
    * @param in the JSON text

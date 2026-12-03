@@ -297,7 +297,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
 | FX_R01.09 | Ska | planerad | – | – |
-| FX_R01.11 | Ska | planerad | – | – |
+| FX_R01.11 | Ska | pågår | – | – |
 | FX_R02.16 | Ska | planerad | – | – |
 | FX_R04.24 | Bör | klar | `CargoDrawingTest.aCargoIsACrateAndTheTetherSagsSlackAndIsStraightOnceItPulls`, `FormatsTest.aTuningFileFromWaveSixGetsTheTethersAndTheCargosValues`, `LabTest.theTetherHangsSwingsDragsAndBreaksAsItShould`, `TetherTest.thePlayerHooksTheNearestCargoWithinReachWithTheButtonAndLetsGoWithTheNextPress`, `TetherTest.ofTwoCargoWithinReachTheNearestIsHookedAndNoneBehindAWall`, `TetherTest.nothingBeyondTheTethersLengthIsHooked`, `TetherTest.aCargoHangsStillAtTheTethersLengthStretchedByItsWeightOverTheStiffness`, `TetherTest.aCargoSwingsUnderTheShipAsAPendulumOfTheTethersLength`, `TetherTest.aSlackTetherNeitherPullsNorPushes`, `TetherTest.aCargoDragsTheShipAsTheirMassesTogether`, `TetherTest.aYankBreaksTheTetherAndAGentlePullDoesNot`, `TetherTest.aShipTowsAnotherShip`, `TetherTest.aTethersStateIsPartOfTheStateSum` | – |
 | FX_R06.04.08 | Ska | klar | `InputMapperTest.theTetherHasAKeyOfItsOwnForEachPlayer`, `TetherTest.thePlayerHooksTheNearestCargoWithinReachWithTheButtonAndLetsGoWithTheNextPress`, `TetherTest.ofTwoCargoWithinReachTheNearestIsHookedAndNoneBehindAWall`, `TetherTest.nothingBeyondTheTethersLengthIsHooked`, `TetherTest.aShipTowsAnotherShip` | – |
@@ -365,10 +365,10 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.09 | Ska | pågår | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` | – |
 | FX_R10.10 | Bör | planerad | – | – |
 | FX_R10.11 | Ska | planerad | – | – |
-| FX_R10.12 | Ska | pågår | `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind`, `MissionFormatTest.theCheckOfNamesNeverThrows`, `MissionMatchTest.theCheckRefusesAMissionThatCannotBePlayed`, `MissionMatchTest.theCheckOfAMissionNeverThrows` | – |
+| FX_R10.12 | Ska | pågår | `MissionFieldsTest.whatAFieldNamesIsWhatTheCheckLooksTheNameUpAmong`, `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind`, `MissionFormatTest.theCheckOfNamesNeverThrows`, `MissionMatchTest.theCheckRefusesAMissionThatCannotBePlayed`, `MissionMatchTest.theCheckOfAMissionNeverThrows` | – |
 | FX_R10.13 | Ska | klar | `MissionMatchTest.theMissionRunsInTheSimulationAndTheSameInputGivesTheSameMission`, `MissionMatchTest.theMissionsStateIsPartOfTheStateSum`, `MissionMatchTest.aMatchThatIsNoMissionSumsAsItDid` | – |
 | FX_R10.14 | Ska | pågår | `MissionFormatTest.everyGoalTriggerConditionAndActionOfThisVersionIsFilledInNotProgrammed`, `MissionFormatTest.aFieldItsTypeDoesNotUseIsRefusedSoThatEveryFieldWrittenHasAnEffect` | – |
-| FX_R11.11 | Ska | planerad | – | – |
+| FX_R11.11 | Ska | pågår | – | – |
 | FX_R11.16 | Bör | planerad | – | – |
 | FX_R11.19 | Bör | planerad | – | – |
 | FX_R11.21 | Ska | planerad | – | – |

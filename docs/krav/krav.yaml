@@ -71,7 +71,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R02.01
     text: "Rotation ska styras direkt: vinkelhastigheten når skeppsklassens maxvärde inom 0,1 s och upphör inom 0,05 s när tangenten släpps. Ingen rotationströghet som förval."
     prio: Ska
@@ -1589,7 +1589,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R11.12
     text: "Editorn ska kontrollera banan och lista fel: startpunkt i vägg eller kropp, för stark dragning vid start, mål som pekar på föremål eller zoner som saknas, zon som ligger helt i en vägg, läge utan nödvändiga föremål."
     prio: Ska
