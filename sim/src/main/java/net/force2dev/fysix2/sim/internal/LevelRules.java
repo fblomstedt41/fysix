@@ -60,6 +60,14 @@ public final class LevelRules {
         problems.add("weapons[" + w + "].id: must not be empty");
       }
     }
+    for (int s = 0; s < setup.ships().size(); s++) {
+      String id = setup.ships().get(s).id();
+      if (id == null || id.isBlank()) {
+        // The level's computer ships name their classes, as ships name their weapons
+        // (architecture review W6, round 2, D3).
+        problems.add("ships[" + s + "].id: must not be empty");
+      }
+    }
     if (!problems.isEmpty()) {
       return problems;
     }

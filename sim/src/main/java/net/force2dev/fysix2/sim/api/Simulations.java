@@ -56,9 +56,10 @@ public final class Simulations {
    * MatchSetup#ships()}, carry only weapons the match has, and its place must fit it and let its
    * engine lift off, as a start point's (FX_R12.06). Its place must also leave room, clear of walls
    * and bodies, for a ship it pushes aside when it comes in: its own radius and twice the largest
-   * ship's, a player's or the computer's, as a race's gate does. A weapon of the match without a
-   * name is reported alone, since ships and turrets name their weapons and nothing else can be
-   * judged without it. Like the other check it never throws.
+   * ship's, a player's or the computer's, as a race's gate does. A weapon of the match, or a ship
+   * class of {@link MatchSetup#ships()}, without a name is reported alone, since ships and turrets
+   * name their weapons and computer ships their classes, and nothing else can be judged without it.
+   * Like the other check it never throws, whatever a level or a class made in memory holds.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played
