@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 import net.force2dev.fysix2.clientcore.api.FlightFiles;
 import net.force2dev.fysix2.clientcore.api.LabSession;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.session.api.Replay;
 
 /** Starts the game in a desktop window. */
@@ -25,7 +26,10 @@ public final class DesktopLauncher {
   static Lwjgl3ApplicationConfiguration configuration(String title) {
     Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
     config.setTitle(title);
-    config.setWindowedMode(1280, 720);
+    config.setWindowedMode(ScreenLayout.REFERENCE_WIDTH, ScreenLayout.REFERENCE_HEIGHT);
+    // The interface is laid out to fit from this size up, so the window goes no smaller
+    // (docs/adr/0070; whether that is wanted is a question for the customer there).
+    config.setWindowSizeLimits(ScreenLayout.SMALLEST_WIDTH, ScreenLayout.SMALLEST_HEIGHT, -1, -1);
     config.setHdpiMode(HdpiMode.Pixels);
     config.useVsync(true);
     // More sources than the 32 voices the game uses, so that libGDX never refuses a sound first

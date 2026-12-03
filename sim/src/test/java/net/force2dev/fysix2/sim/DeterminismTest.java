@@ -96,7 +96,10 @@ class DeterminismTest {
    * the sum covers; with those five left out of the sum it is the value before (0068). Recorded
    * again in W7's part A, when the tuning values gained when a pass is near and a shot curved, and
    * the sum began to cover what each ship does round each body and the way each shot was fired;
-   * with those left out of the sum it is the value before, 0x7f32d4426c473cf7 (0070).
+   * with those left out of the sum it is the value before, 0x7f32d4426c473cf7 (0070). Recorded
+   * again at the W7 gate, when the sum began to cover whether a ship's landing on a moving body has
+   * been told of; with that left out of the sum it is the value before, 0x0acdee8adce132c5 (0070,
+   * the addendum on a landing).
    */
   static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xe647ccfbd394ee05L;
 

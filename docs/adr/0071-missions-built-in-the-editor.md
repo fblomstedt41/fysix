@@ -349,3 +349,7 @@ No interface changes: `MissionRows`, `EditorModel`, `GameMatch` and `TestPanel` 
 **The text walk** (`TextWalkTest`) reaches the new text in both languages.
 
 **Not shown by a test:** how the button reads in the window, and whether its place on the mission's own page is where a builder looks for it. `editor-testplay.png` shows the panel in play, not this button.
+
+## Addendum 2026-12-03: computer pilots after a checkpoint
+
+The architecture reviews at the W7 gate (round 1, N5; round 2, N8) noted what this note had not said: a test play from a checkpoint winds the simulation forward through the earlier play's steps, and the computer's pilots are then seated anew. They have seen none of the wound steps, so what a pilot was in the middle of (a turn begun, a target chosen) starts over at the checkpoint. The world is the same as it was; the pilots' own memory is not. A mission played in the game is not started from a checkpoint this way, so this touches the builder's test play only.

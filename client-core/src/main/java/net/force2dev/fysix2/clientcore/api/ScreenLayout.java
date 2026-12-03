@@ -19,8 +19,9 @@ public final class ScreenLayout {
   public static final int REFERENCE_HEIGHT = 720;
 
   /**
-   * The width of the smallest window the interface is laid out to fit, in pixels. In a smaller one
-   * a list still shows only what fits, but a menu's own rows may reach its key help.
+   * The width of the smallest window the interface is laid out to fit, in pixels. The desktop
+   * window is not let go below it. In a smaller one a list would still show only what fits, but a
+   * menu's own rows could reach its key help.
    */
   public static final int SMALLEST_WIDTH = 1024;
 

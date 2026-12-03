@@ -16,8 +16,8 @@ import net.force2dev.fysix2.format.api.WallDef;
  *
  * <p>The last walls of the list may be doors (FX_R07.03.06): slabs of four corners that draw back
  * into their frame end and come out again. A door's four edges change as it moves, and are listed
- * in every cell of the box round the door closed, which holds the door however far it is out. A
- * door that is fully open has no edges: they are off, and nothing finds them.
+ * in every cell the door covers when closed, which holds the door however far it is out. A door
+ * that is fully open has no edges: they are off, and nothing finds them.
  */
 final class Walls {
 

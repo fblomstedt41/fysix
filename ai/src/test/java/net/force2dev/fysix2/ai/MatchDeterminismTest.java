@@ -31,6 +31,8 @@ class MatchDeterminismTest {
    * tether's and the cargo's; with those five left out of the sum it is the value before (0068).
    * Recorded again in W7's part A, when the tuning values gained when a pass is near and a shot
    * curved and the sum the aerobatics' state; with those left out it is 0x88dd3744ab0d7c36 (0070).
+   * Recorded again at the W7 gate, when the sum began to cover whether a landing on a moving body
+   * has been told of; with that left out it is the value before, 0xb7ca0e6fb7ca6af2 (0070).
    */
   static final long REFERENCE_AFTER_ONE_MINUTE = 0x9623fde489aaff52L;
 

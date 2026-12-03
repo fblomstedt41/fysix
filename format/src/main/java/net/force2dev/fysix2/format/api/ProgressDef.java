@@ -21,7 +21,7 @@ public record ProgressDef(int formatVersion, List<Entry> won) {
    * A mission a player has won.
    *
    * @param player the profile's name, as the profiles have it; empty for a player without a profile
-   * @param mission the mission's path among the game's files, such as {@code missions/prov.json}
+   * @param mission the mission's path among the game's files, such as {@code missions/slungan.json}
    * @param stars the most stars a win of it has earned, 0 to {@link MissionDef#MOST_STARS}
    */
   public record Entry(String player, String mission, int stars) {}

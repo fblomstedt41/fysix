@@ -13,12 +13,12 @@ import net.force2dev.fysix2.format.api.MissionDef;
  * document, so that it can be undone (FX_R11.05).
  *
  * <p>A campaign is put together beside the level, in a document of its own (FX_R11.19,
- * docs/adr/0074). While the campaign tool is in hand ({@link Tool#CAMPAIGN}), four things are the
+ * docs/adr/0074). While the campaign tool is in hand ({@link Tool#CAMPAIGN}), five things are the
  * campaign's and not the level's: {@link Command#UNDO} and {@link Command#REDO} and whether their
- * buttons are lit ({@link #buttons()}), the rows of the property panel ({@link #properties()}), and
- * the first lines of {@link #problems()}. Everything else stays the level's with any tool: {@link
- * Command#NEW}, {@link Command#SAVE}, {@link #saveAsOwn} and {@link #title()}. The campaign is made
- * new and saved by buttons of its own page.
+ * buttons are lit ({@link #buttons()}), the rows of the property panel ({@link #properties()}), the
+ * first lines of {@link #problems()}, and the {@link #title()}. Everything else stays the level's
+ * with any tool: {@link Command#NEW}, {@link Command#SAVE} and {@link #saveAsOwn}. The campaign is
+ * made new and saved by buttons of its own page.
  *
  * <p>The canvas is in pixels with the origin in its lower left corner, as a {@link DrawList} is;
  * the window gives the mouse in the same pixels. The game gives the editor through {@link
