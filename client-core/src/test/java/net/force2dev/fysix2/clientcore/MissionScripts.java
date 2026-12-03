@@ -50,12 +50,13 @@ final class MissionScripts {
 
   /**
    * Övningen: the six steps in the order the mission shows them. Shoot the target, fly into the
-   * ring, stop in the square, hover over the pad, a lap round Klotet, and the sling past Järnklotet
-   * through the speed gate.
+   * ring, stop in the square with the brake, hover over the pad, a lap round Klotet, and the sling
+   * past Järnklotet through the speed gate.
    */
   static MissionPilot ovningen(MissionDef mission, LevelDef level) {
     Point ring = middle(level, "ringen");
     Point stop = middle(level, "stopprutan");
+    ZoneDef square = zone(level, "stopprutan");
     Point hover = middle(level, "svävrutan");
     GateDef gate = gate(level, "fartporten");
     SpawnDef start = level.spawns().get(0);
@@ -95,7 +96,29 @@ final class MissionScripts {
           }
         }
         case "gasa" -> flight.flyTo(ring.x(), ring.y(), 300, 150);
-        case "bromsa" -> flight.flyTo(stop.x(), stop.y(), 300, 0);
+        case "bromsa" -> {
+          // Into the square nose first at speed, and there the brake's key and nothing else: the
+          // step's text says to use the brake, and the script does not turn round to stop.
+          ShipState ship = flight.ship();
+          double dx = stop.x() - ship.x();
+          double dy = stop.y() - ship.y();
+          double away = Math.hypot(dx, dy);
+          double closing = (ship.velocityX() * dx + ship.velocityY() * dy) / away;
+          double across = (ship.velocityX() * dy - ship.velocityY() * dx) / away;
+          if (inside(square, ship.x() - 20, ship.y() - 20)
+              && inside(square, ship.x() + 20, ship.y() + 20)) {
+            flight.brake();
+          } else if (away > 700) {
+            flight.flyTo(stop.x(), stop.y(), 300, 250);
+          } else if (closing < -20 || Math.abs(across) > 40) {
+            // Going another way than to the square: the brake takes that off first.
+            flight.brake();
+          } else if (closing < 250) {
+            flight.push(dx / away * flight.engine(), dy / away * flight.engine(), Flight.EXACT);
+          } else {
+            flight.turnTo(Math.atan2(dy, dx));
+          }
+        }
         case "sväva" -> flight.flyTo(hover.x(), hover.y(), 250, 0);
         case "bana" -> flight.orbit("Klotet", 400);
         case "slunga" -> sling.fly(flight);

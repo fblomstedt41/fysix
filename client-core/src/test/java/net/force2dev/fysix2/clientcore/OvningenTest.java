@@ -6,12 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -86,7 +88,7 @@ class OvningenTest {
     assertTrue(result.won(), result.told());
     assertEquals("Övningen: uppdraget klart", result.title());
     assertEquals("Modern", result.rules(), "the rule set the setup starts a mission under");
-    // The scripted pilot's run: 3 stars (75 s, no damage; the level's fuel never runs out).
+    // The scripted pilot's run: 3 stars (73 s, no damage; the level's fuel never runs out).
     assertEquals(3, result.stars(), result.told());
     assertEquals(3, result.kept(), "the win is kept in the player's own files");
     assertTrue(
@@ -232,6 +234,127 @@ class OvningenTest {
 
   private static boolean done(MissionRun.Match match, String goal) {
     return match.goal(goal).state() == GoalStatus.State.DONE;
+  }
+
+  /** What the script's run of the third step did with the brake and the engine. */
+  private static final class Stop {
+    /** Frames the script held the key of the ship's equipment. */
+    int brakeKey;
+
+    /** Frames the simulation told of the brake being on. */
+    int braking;
+
+    /** The ship's speed when the brake first was on, and how far its nose was off its way. */
+    double speedAtBrake;
+
+    double noseOff;
+
+    /** Frames the engine's key was held, or the engine on, from the brake's first step on. */
+    int engineAfter;
+
+    /** The most speed the ship had inside the square. */
+    double fastestInside;
+  }
+
+  /** Flies the script to the third step and through it, at most some seconds, and watches. */
+  private static Stop flyTheThirdStep(MissionRun.Match match, double seconds) {
+    MissionPilot script = MissionRun.script(FILE);
+    ZoneDef square = MissionScripts.zone(MissionRun.level(FILE), "stopprutan");
+    assertTrue(
+        match.fly(script, 60, () -> open(match.mission().goals()).equals(List.of("bromsa"))),
+        "the script came to the third step");
+    Stop stop = new Stop();
+    match.fly(
+        flight -> {
+          ShipState ship = flight.ship();
+          if (MissionScripts.inside(square, ship.x(), ship.y())) {
+            stop.fastestInside = Math.max(stop.fastestInside, ship.speed());
+          }
+          if (flight.view().status(0).braking() && stop.braking++ == 0) {
+            stop.speedAtBrake = ship.speed();
+            stop.noseOff =
+                Math.abs(
+                    Flight.wrap(ship.heading() - Math.atan2(ship.velocityY(), ship.velocityX())));
+          }
+          script.fly(flight);
+          if (flight.keys().contains(Action.ABILITY)) {
+            stop.brakeKey++;
+          }
+          if (stop.braking > 0 && (flight.keys().contains(Action.THRUST) || ship.thrust() > 0)) {
+            stop.engineAfter++;
+          }
+        },
+        seconds,
+        () -> done(match, "bromsa"));
+    return stop;
+  }
+
+  /**
+   * The third step as the script flies it (docs/adr/0073): into the square nose first at speed, and
+   * there the brake's key alone. The mission format cannot ask for the brake itself, so this shows
+   * that the tutorial's ship has a brake that stops it when the step's text says to use it, and
+   * that the scripted run rests on it; it does not show that the step needs the brake, and it does
+   * not: turning round and burning stops the ship too.
+   */
+  @Test
+  @Krav("FX_R02.16")
+  void theScriptStopsInTheThirdStepWithTheBrakeAloneAndWithoutABrakeItDoesNotStop() {
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    Stop stop = flyTheThirdStep(match, 40);
+    assertTrue(done(match, "bromsa"), "stopped in the square");
+    assertTrue(stop.brakeKey > 0 && stop.braking > 0, "the brake's key was held, and it braked");
+    assertTrue(stop.speedAtBrake > 200, "it came into the square at " + stop.speedAtBrake);
+    assertTrue(
+        stop.noseOff < Math.toRadians(30),
+        "nose first, not turned round: " + Math.toDegrees(stop.noseOff));
+    assertEquals(0, stop.engineAfter, "the engine was off from the brake's first step to the stop");
+    assertTrue(match.view().ship(0).speed() <= 10, "at rest: " + match.view().ship(0).speed());
+
+    // The same mission with the brake taken off its ship: the script holds the same key, nothing
+    // brakes, and the ship goes through the square at speed with the step left to do.
+    MissionRun.Match without = withoutTheBrake();
+    Stop none = flyTheThirdStep(without, 40);
+    assertTrue(none.brakeKey > 0, "the script held the brake's key");
+    assertEquals(0, none.braking, "and nothing braked");
+    assertTrue(none.fastestInside > 200, "through the square at " + none.fastestInside);
+    assertEquals(List.of("bromsa"), open(without.mission().goals()), "the step is still to do");
+  }
+
+  /**
+   * The tutorial in a match of its own, with the brake taken off its ship in the mission's file.
+   */
+  private static MissionRun.Match withoutTheBrake() {
+    String file = new String(MissionRun.bytes(FILE), java.nio.charset.StandardCharsets.UTF_8);
+    String bare = file.replace("\"ability\" : \"brake\"", "\"ability\" : \"\"");
+    assertFalse(bare.equals(file), "the tutorial's ship carries the brake");
+    java.util.Map<String, byte[]> files = new java.util.LinkedHashMap<>(GameSessionTest.shipped());
+    files.put(FILE, bare.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    return new MissionRun.Match(GameSessionTest.data(files), FILE);
+  }
+
+  /**
+   * What the tutorial does not ask (docs/adr/0073): the third step is made without a brake too, by
+   * turning round and burning, as its text also says. Not tagged with FX_R02.16: it shows a limit
+   * of the step, not a part of the requirement.
+   */
+  @Test
+  void theThirdStepIsAlsoMadeWithoutABrakeByTurningRoundAndBurning() {
+    MissionRun.Match without = withoutTheBrake();
+    MissionPilot script = MissionRun.script(FILE);
+    Point stop = MissionScripts.middle(MissionRun.level(FILE), "stopprutan");
+    assertTrue(
+        without.fly(script, 60, () -> open(without.mission().goals()).equals(List.of("bromsa"))));
+    int[] braking = {0};
+    assertTrue(
+        without.fly(
+            flight -> {
+              braking[0] += flight.view().status(0).braking() ? 1 : 0;
+              flight.flyTo(stop.x(), stop.y(), 300, 0);
+            },
+            40,
+            () -> done(without, "bromsa")),
+        "stopped in the square with the engine alone");
+    assertEquals(0, braking[0], "no brake was on");
   }
 
   @Test

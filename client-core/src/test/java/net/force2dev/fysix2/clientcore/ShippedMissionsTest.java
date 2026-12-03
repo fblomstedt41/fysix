@@ -60,8 +60,8 @@ class ShippedMissionsTest {
       assertTrue(
           MissionScripts.SCRIPTS.containsKey(file),
           file
-              + " has no scripted pilot: give it one in MissionScripts and a playthrough in"
-              + " MissionPlaythroughTest before it ships");
+              + " has no scripted pilot: give it one in MissionScripts and a test class of its"
+              + " own with a playthrough, beside SlunganTest, before it ships (docs/adr/0073)");
       assertTrue(
           offered.contains(file),
           file + " lies among the game's files, and no campaign of the game lists it");

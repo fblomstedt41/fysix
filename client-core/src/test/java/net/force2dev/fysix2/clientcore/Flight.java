@@ -17,8 +17,8 @@ import net.force2dev.fysix2.sim.api.WorldView;
 /**
  * What a scripted pilot flies with (docs/adr/0073): the keys of player 1 held in the next frame,
  * worked out from the world as it is. Every manoeuvre is a rule from the view to keys, as a person
- * at the keyboard has them: turn left or right, the engine on or off, fire, the tether. Nothing
- * here is a list of key frames, so a script still flies when a tuning value moves.
+ * at the keyboard has them: turn left or right, the engine on or off, fire, the brake, the tether.
+ * Nothing here is a list of key frames, so a script still flies when a tuning value moves.
  *
  * <p>A pilot calls {@link #look} once a frame and then one manoeuvre; the keys are then in {@link
  * #keys}.
@@ -347,6 +347,11 @@ final class Flight {
   /** Fires the primary weapon. */
   void fire() {
     keys.add(Action.FIRE);
+  }
+
+  /** Holds the key of the ship's equipment: the brake, for a ship that carries it. */
+  void brake() {
+    keys.add(Action.ABILITY);
   }
 
   /** Presses the tether's key once: down for a frame, and then up for some before the next. */
