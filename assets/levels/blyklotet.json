@@ -10,7 +10,7 @@
     "y" : 2400.0,
     "radius" : 300.0,
     "surfaceGravity" : 110.0,
-    "falloff" : 2.0,
+    "falloff" : 1.5,
     "range" : 2400.0,
     "orbit" : null,
     "slingBonus" : 0.0,

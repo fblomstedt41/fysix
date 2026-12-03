@@ -216,16 +216,18 @@ class SlunganTest {
     // engine doubled, and the engine's limit holds it.
     MissionRun.Match burner = new MissionRun.Match(MissionRun.shipped(), FILE);
     double[] fastest = {0};
+    int[] bursts = {0};
     burner.fly(
         flight -> {
           fastest[0] = Math.max(fastest[0], flight.ship().speed());
+          bursts[0] += flight.view().status(0).afterburner() ? 1 : 0;
           flight.flyTo(gate.x() + 600, gate.y(), 5000, 5000);
           flight.afterburner();
         },
         40,
         () -> burner.view().ship(0).x() > gate.x() + 50);
     assertTrue(burner.view().ship(0).x() > gate.x() + 50, "through the gate's line");
-    assertTrue(burner.mission().fuel() > 15, "the afterburner burnt: " + burner.mission().fuel());
+    assertTrue(bursts[0] > 300, "the afterburner burned for " + bursts[0] + " frames");
     assertTrue(fastest[0] < asked - 30, "with the afterburner as fast as " + fastest[0]);
     assertEquals(GoalStatus.State.PENDING, burner.goal("porten").state());
   }

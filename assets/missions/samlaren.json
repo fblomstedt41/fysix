@@ -2,15 +2,15 @@
   "formatVersion" : 1,
   "name" : "Samlaren",
   "level" : "levels/kristallringen.json",
-  "briefing" : "Runt gasjätten Dimjätten ligger en ring av kristaller, och basen vill ha sex av dem. Ringen ligger så djupt att jätten drar hårdare än motorn orkar: den som stannar där sjunker ner i atmosfären och blir kvar. Flyg i bana i stället. Kom in snett, håll farten i sidled och låt jätten böja banan runt genom ringen. Gasa sedan i färdriktningen tills banan bär ut igen, och flyg hem till basen.",
+  "briefing" : "Runt gasjätten Dimjätten ligger en ring av kristaller, och basen vill ha sex av dem. Ringen ligger så djupt att jätten drar hårdare än motorn orkar: den som stannar där sjunker ner i atmosfären och blir kvar. Flyg i bana i stället. Kom in snett, håll farten i sidled och låt jätten böja banan runt genom ringen. Gasa sedan i färdriktningen tills banan bär ut igen, och flyg hem till basen. Ett skepp som jätten tar med kristaller ombord tar uppdraget med sig; ett tomt skepp kostar bara ett liv. Bromsen (komma, om tangenterna inte är ändrade) hjälper inte vid ringen: den som bromsar där sjunker.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
     "rounds" : [ ],
     "lives" : 3
   },
-  "timeLimit" : 180.0,
-  "counters" : [ "kristaller" ],
+  "timeLimit" : 150.0,
+  "counters" : [ "kristaller", "ombord" ],
   "flags" : [ ],
   "timers" : [ ],
   "texts" : [ {
@@ -27,7 +27,7 @@
     "text" : "Sex kristaller ombord. Gasa i färdriktningen så vidgas banan, och flyg hem till basen."
   }, {
     "id" : "slukad",
-    "text" : "Dimjätten tog skeppet. Kristallerna du redan har plockat finns kvar ombord."
+    "text" : "Dimjätten tog skeppet, men det var tomt. Tas ett skepp med kristaller ombord är uppdraget förlorat."
   } ],
   "goals" : [ {
     "id" : "kristallerna",
@@ -163,6 +163,15 @@
       "y" : 0.0,
       "value" : 1.0,
       "reach" : 0.0
+    }, {
+      "type" : "counter",
+      "name" : "ombord",
+      "object" : "",
+      "option" : "add",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 1.0,
+      "reach" : 0.0
     } ],
     "repeat" : true,
     "delay" : 0.0
@@ -190,6 +199,29 @@
     "repeat" : false,
     "delay" : 0.0
   }, {
+    "id" : "hemma",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "basen",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "counter",
+      "name" : "ombord",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
     "id" : "slukad",
     "when" : {
       "type" : "playerDestroyed",
@@ -199,7 +231,13 @@
       "value" : 0.0,
       "option" : ""
     },
-    "conditions" : [ ],
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "ombord",
+      "object" : "",
+      "compare" : "=",
+      "value" : 0.0
+    } ],
     "actions" : [ {
       "type" : "text",
       "name" : "slukad",
@@ -211,6 +249,35 @@
       "reach" : 0.0
     } ],
     "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "lasten förlorad",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "ombord",
+      "object" : "",
+      "compare" : ">",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "end",
+      "name" : "",
+      "object" : "",
+      "option" : "lost",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
     "delay" : 0.0
   } ],
   "stars" : [ {
@@ -227,5 +294,5 @@
     "damage" : 10.0
   } ],
   "summaryWon" : "Sex kristaller hemma. I ringen var det banan, inte motorn, som höll dig uppe.",
-  "summaryLost" : "Det går inte att stanna vid ringen: jätten drar hårdare än motorn. Kom in snett och håll farten i sidled, så bär banan dig."
+  "summaryLost" : "Det går inte att stanna vid ringen: jätten drar hårdare än motorn. Kom in snett, håll farten i sidled, och gasa ut ur ringen med lasten."
 }

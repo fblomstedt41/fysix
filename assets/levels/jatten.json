@@ -20,7 +20,7 @@
   "spawns" : [ {
     "x" : 2800.0,
     "y" : 5300.0,
-    "headingDegrees" : 90.0
+    "headingDegrees" : 270.0
   } ],
   "uniformGravity" : {
     "x" : 0.0,

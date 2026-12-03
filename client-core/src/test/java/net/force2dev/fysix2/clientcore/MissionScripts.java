@@ -486,7 +486,7 @@ final class MissionScripts {
   /**
    * Rivningen: first the guard turret, fired at from beside its field of view, on a way there that
    * keeps out of its fire; then a bomb at the wall the first barrel stands behind, from as far as a
-   * bomb flies; and away from the blast.
+   * bomb flies; and away from the blast, on the afterburner.
    */
   static MissionPilot rivningen(MissionDef mission, LevelDef level) {
     WeaponDef cannon = MissionRun.weapon("cannon");
@@ -510,9 +510,16 @@ final class MissionScripts {
         return;
       }
       if (away[0] > 0) {
-        // The bomb is on its way: back from the blast that follows.
+        // The bomb is on its way: back from the blast that follows, and, once the nose points
+        // away, on the afterburner until the ship flies as fast as the engine takes it.
         away[0]--;
         flight.flyTo(start.x(), start.y(), flight.softCap(), 0);
+        ShipState ship = flight.ship();
+        double back = Math.atan2(start.y() - ship.y(), start.x() - ship.x());
+        boolean nose = Math.abs(Flight.wrap(back - ship.heading())) < Flight.ROUGH;
+        if (nose && ship.speed() < flight.softCap() - 60) {
+          flight.afterburner();
+        }
         return;
       }
       TurretState turret = null;

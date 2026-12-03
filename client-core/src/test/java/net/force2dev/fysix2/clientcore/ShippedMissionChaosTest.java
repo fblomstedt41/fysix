@@ -2,20 +2,32 @@ package net.force2dev.fysix2.clientcore;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.TreeMap;
 import net.force2dev.fysix2.clientcore.internal.GameData;
+import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.sim.api.Ability;
+import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.ShipStatus;
+import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
 import net.force2dev.fysix2.testkit.Props;
@@ -23,8 +35,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
- * The chaos run of W7's plan over every shipped mission (docs/adr/0073; the mission system's own
- * chaos run is {@code MissionChaosTest} in the simulation): each mission is played with random
+ * The chaos run of W7's plan over every shipped mission (docs/adr/0073, 0077; the mission system's
+ * own chaos run is {@code MissionChaosTest} in the simulation): each mission is played with random
  * controls for a while, the tether's key among them, while explosions near the ship push everything
  * about and stones are thrown in; and then the mission's own scripted pilot takes over from
  * wherever that left things. A mission is locked when it can then be neither won nor lost: it must
@@ -32,8 +44,15 @@ import org.junit.jupiter.api.Test;
  * failure names the mission and the seed that plays it again.
  *
  * <p>After every frame the mission must not stand still either: not go on with a required goal
- * failed, with every required goal reached, or with the player out of lives; and a cargo it needs
- * must not be gone for longer than any wait for its place could last.
+ * failed, with every required goal reached, or with the player out of lives; a cargo it needs must
+ * not be gone for longer than any wait for its place could last; and the ship must not stand
+ * landed, for longer than a ground that takes a ship needs, on a body that pulls harder than
+ * anything it carries can lift it against.
+ *
+ * <p>A win counts as the script's only when the mission was still going on when the script took
+ * over: the harness's own explosions win some missions during the chaos, and those wins say nothing
+ * of the script. The slow run's counts, mission by mission, are written to the file the property
+ * {@code fysix.chaos.report} names.
  */
 class ShippedMissionChaosTest {
 
@@ -43,66 +62,182 @@ class ShippedMissionChaosTest {
   /** The longest a script may take to win a mission that has no clock, in seconds. */
   private static final int LONGEST_SCRIPT = 600;
 
+  /** The longest a ship may stand on a body it cannot lift from, in frames. */
+  private static final int LONGEST_STRANDED = 8 * 60;
+
+  /** What the afterburner multiplies the engine's push by: read from the tuning in force. */
+  private static double burst() {
+    return ShippedMatches.tuning(MissionRun.shipped()).value("afterburner.factor");
+  }
+
   @Test
   @Krav({"FX_R10.03", "FX_R09.16"})
   void everyShippedMissionPushedAboutAtRandomCanStillBeFinished() {
-    chaos(3, 2026_12_03L, 20);
+    String report = chaos(3, 2026_12_03L, 20);
+    assertTrue(report.contains("| ovningen |"), report);
   }
 
   @Test
   @Tag("slow")
   @Krav({"FX_R10.03", "FX_R09.16"})
   void everyShippedMissionPushedAboutAtRandomForLongCanStillBeFinished() {
-    chaos(100, 9_000L, 60);
+    // A short push, after which the script must win every mission but the one that random thrust
+    // loses by its fuel; and a long one, after which every mission must still come to its end.
+    String shortly = chaos(40, 5_000L, 5);
+    String long60 = chaos(100, 9_000L, 60);
+    String to = System.getProperty("fysix.chaos.report");
+    if (to != null) {
+      try {
+        Files.createDirectories(Path.of(to).getParent());
+        Files.writeString(Path.of(to), long60 + "\n" + shortly, StandardCharsets.UTF_8);
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
+    }
   }
 
-  private static void chaos(int seeds, long base, int seconds) {
+  /** How one mission's runs went. */
+  private static final class Counts {
+    /** Runs over before the script took over, by how they ended. */
+    final Map<String, Integer> duringChaos = new TreeMap<>();
+
+    /** Runs still going on when the script took over. */
+    int handed;
+
+    /** Of those, the runs whose tank was empty then. */
+    int dry;
+
+    /** Of those, the runs the script won. */
+    int wonByScript;
+
+    /** Of those, the runs lost, by how. */
+    final Map<String, Integer> lostAfter = new TreeMap<>();
+
+    /** The seconds from the script taking over to the end, for the runs lost on the clock. */
+    final List<Double> waits = new ArrayList<>();
+
+    /** The same for the runs lost on the clock with an empty tank at the end. */
+    final List<Double> dryWaits = new ArrayList<>();
+  }
+
+  /**
+   * Plays every mission with a number of seeds, and tells how it went.
+   *
+   * @return the run's counts as a table
+   */
+  private static String chaos(int seeds, long base, int seconds) {
     GameData data = MissionRun.shipped();
-    Map<String, Integer> won = new LinkedHashMap<>();
+    Map<String, Counts> all = new LinkedHashMap<>();
     long[] pushed = new long[1];
     for (String file : MissionRun.missionFiles()) {
-      won.put(file, 0);
+      Counts counts = new Counts();
+      all.put(file, counts);
       MissionDef mission = MissionRun.mission(file);
       LevelDef level = MissionRun.level(file);
       try {
         Props.forAll(
             seeds,
             base,
-            random -> {
-              if (play(data, file, mission, level, random, seconds, pushed)) {
-                won.merge(file, 1, Integer::sum);
-              }
-            });
+            random -> play(data, file, mission, level, random, seconds, pushed, counts));
       } catch (AssertionError e) {
         String why = e.getCause() == null ? "" : ": " + e.getCause().getMessage();
         throw new AssertionError(file + ": " + e.getMessage() + why, e);
       }
     }
-    assertTrue(pushed[0] > 0, "the explosions never moved or hurt the ship");
-    for (Map.Entry<String, Integer> entry : won.entrySet()) {
-      // The script does take over: after the chaos, it wins at least once in each mission. A
-      // mission that limits the fuel is the exception: random thrust burns what it allows, and
-      // the mission is then lost by its own rule, which is an end and no lock.
-      boolean limited =
-          MissionRun.mission(entry.getKey()).goals().stream()
-              .anyMatch(goal -> goal.required() && goal.fuelLimit() > 0);
+    String report = report(all, seeds, base, seconds);
+    assertTrue(pushed[0] > 0 || seconds < 10, "the explosions never moved or hurt the ship");
+    for (Map.Entry<String, Counts> entry : all.entrySet()) {
+      // The script does take over: of the runs handed to it still going on, it wins at least
+      // one in each mission. A mission that random thrust loses by its own rule is the
+      // exception, since that is an end and no lock: one that limits the fuel, whatever the
+      // chaos; and, after more than a short push, one in which the engine must not be heard.
+      List<MissionDef.Goal> goals = MissionRun.mission(entry.getKey()).goals();
+      boolean limited = goals.stream().anyMatch(goal -> goal.required() && goal.fuelLimit() > 0);
+      boolean heard =
+          seconds >= 30
+              && goals.stream()
+                  .anyMatch(goal -> goal.required() && goal.type().equals(MissionDef.Goal.UNSEEN));
       assertTrue(
-          limited || entry.getValue() > 0,
-          entry.getKey() + " was never won after the chaos, in " + seeds + " seeds: " + won);
+          limited || heard || entry.getValue().wonByScript > 0,
+          entry.getKey()
+              + " was never won by its script after the chaos, in "
+              + seeds
+              + " seeds:\n"
+              + report);
     }
+    return report;
   }
 
-  /** Plays one mission with one seed; returns whether it was won. */
-  private static boolean play(
+  /** The run's counts as a table, for the file and for a failure's message. */
+  private static String report(Map<String, Counts> all, int seeds, long base, int seconds) {
+    StringBuilder text = new StringBuilder();
+    text.append("# The chaos run over the shipped missions\n\n");
+    text.append(
+        String.format(
+            Locale.ROOT,
+            "%d seeds from %d, %d s of chaos each, and then the mission's own script"
+                + " (`ShippedMissionChaosTest`).\n\n",
+            seeds,
+            base,
+            seconds));
+    text.append(
+        "| Mission | Over during the chaos | Handed to the script | Tank empty then |"
+            + " Won by the script | Lost after | Wait for the clock, median | The same, tank empty"
+            + " at the end |\n");
+    text.append("|---|---|---|---|---|---|---|---|\n");
+    for (Map.Entry<String, Counts> entry : all.entrySet()) {
+      Counts c = entry.getValue();
+      text.append(
+          String.format(
+              Locale.ROOT,
+              "| %s | %s | %d | %d | %d | %s | %s | %s |\n",
+              entry.getKey().replace("missions/", "").replace(".json", ""),
+              told(c.duringChaos),
+              c.handed,
+              c.dry,
+              c.wonByScript,
+              told(c.lostAfter),
+              median(c.waits),
+              median(c.dryWaits)));
+    }
+    return text.toString();
+  }
+
+  private static String told(Map<String, Integer> ways) {
+    if (ways.isEmpty()) {
+      return "none";
+    }
+    List<String> parts = new ArrayList<>();
+    int sum = 0;
+    for (Map.Entry<String, Integer> way : ways.entrySet()) {
+      parts.add(way.getValue() + " " + way.getKey());
+      sum += way.getValue();
+    }
+    return sum + ": " + String.join(", ", parts);
+  }
+
+  private static String median(List<Double> values) {
+    if (values.isEmpty()) {
+      return "none";
+    }
+    List<Double> sorted = values.stream().sorted().toList();
+    return String.format(
+        Locale.ROOT, "%.0f s (%d runs)", sorted.get(sorted.size() / 2), sorted.size());
+  }
+
+  /** Plays one mission with one seed, and counts how it went. */
+  private static void play(
       GameData data,
       String file,
       MissionDef mission,
       LevelDef level,
       SplittableRandom random,
       int seconds,
-      long[] pushed) {
+      long[] pushed,
+      Counts counts) {
     MissionRun.Match match = new MissionRun.Match(data, file);
     int[] gone = new int[level.cargo().size()];
+    int[] stranded = new int[1];
     PlayerInput player = PlayerInput.NONE;
     for (int f = 0; f < seconds * 60 && !match.mission().over(); f++) {
       WorldView view = match.view();
@@ -140,14 +275,22 @@ class ShippedMissionChaosTest {
       double before = match.mission().damage();
       match.frame(player, commands);
       pushed[0] += match.mission().damage() > before ? 1 : 0;
-      check(match, mission, level, gone);
+      check(match, mission, level, gone, stranded);
+    }
+    if (match.mission().over()) {
+      // Over before the script flew a frame: whatever won or lost it, it was not the script.
+      counts.duringChaos.merge(how(match, mission), 1, Integer::sum);
+      return;
     }
     // The script takes over, from wherever the chaos left things.
+    counts.handed++;
+    counts.dry += dry(match.view()) ? 1 : 0;
+    double handedAt = match.mission().seconds();
     MissionPilot script = MissionRun.script(file);
     int most = mission.timeLimit() > 0 ? (int) mission.timeLimit() + 5 : LONGEST_SCRIPT;
     for (int f = 0; f < most * 60 && !match.mission().over(); f++) {
       match.frame(script, List.of());
-      check(match, mission, level, gone);
+      check(match, mission, level, gone, stranded);
     }
     MissionStatus end = match.mission();
     if (!end.over()) {
@@ -165,7 +308,60 @@ class ShippedMissionChaosTest {
     if (mission.timeLimit() == 0 && !end.won() && match.view().status(0).lives() > 0) {
       throw new AssertionError("lost without a clock and with lives left: " + end.goals());
     }
-    return end.won();
+    if (end.won()) {
+      counts.wonByScript++;
+      return;
+    }
+    String how = how(match, mission);
+    counts.lostAfter.merge(how, 1, Integer::sum);
+    if (how.equals("lost: clock")) {
+      counts.waits.add(end.seconds() - handedAt);
+      if (dry(match.view())) {
+        counts.dryWaits.add(end.seconds() - handedAt);
+      }
+    }
+  }
+
+  /** Tells whether the player's ship is in play with an empty tank: its engine is dead. */
+  private static boolean dry(WorldView view) {
+    return !view.status(0).destroyed() && view.status(0).fuel() <= 0;
+  }
+
+  /** How a mission that is over ended, in a word or two. */
+  private static String how(MissionRun.Match match, MissionDef mission) {
+    MissionStatus end = match.mission();
+    if (end.won()) {
+      return "won";
+    }
+    for (int g = 0; g < mission.goals().size(); g++) {
+      MissionDef.Goal goal = mission.goals().get(g);
+      if (goal.required() && end.goals().get(g).state() == GoalStatus.State.FAILED) {
+        if (goal.type().equals(MissionDef.Goal.UNSEEN)) {
+          return "lost: seen";
+        }
+        if (goal.type().equals(MissionDef.Goal.DELIVER)) {
+          return "lost: cargo";
+        }
+        return goal.fuelLimit() > 0 ? "lost: fuel goal" : "lost: goal " + goal.id();
+      }
+    }
+    if (match.view().status(0).lives() <= 0) {
+      return "lost: lives";
+    }
+    // An event that ends the mission: the last one told of that has such an action.
+    List<SimEvent.EventFired> fired = match.told(SimEvent.EventFired.class);
+    if (!fired.isEmpty() && fired.getLast().tick() >= match.simulation.tick() - 1) {
+      for (MissionDef.Event event : mission.events()) {
+        boolean ends =
+            event.actions().stream().anyMatch(a -> a.type().equals(MissionDef.Action.END));
+        if (ends && event.id().equals(fired.getLast().event())) {
+          return "lost: the event " + event.id();
+        }
+      }
+    }
+    return mission.timeLimit() > 0 && end.seconds() >= mission.timeLimit() - 0.1
+        ? "lost: clock"
+        : "lost: otherwise";
   }
 
   private static double clamp(double at, double size) {
@@ -174,7 +370,7 @@ class ShippedMissionChaosTest {
 
   /** Fails when the mission stands still after a frame. */
   private static void check(
-      MissionRun.Match match, MissionDef mission, LevelDef level, int[] gone) {
+      MissionRun.Match match, MissionDef mission, LevelDef level, int[] gone, int[] stranded) {
     String lock = lock(mission, match.view());
     if (lock != null) {
       throw new AssertionError("locked after " + match.simulation.tick() + " steps: " + lock);
@@ -191,6 +387,47 @@ class ShippedMissionChaosTest {
                 + " never came back");
       }
     }
+    // A ship that stands on a body it cannot lift from is as good as locked until the clock is
+    // out (the mission review's B1, docs/adr/0077): the ground of such a body takes the ship.
+    String ground = match.mission().over() ? null : heldDown(match.view());
+    stranded[0] = ground == null ? 0 : stranded[0] + 1;
+    if (stranded[0] > LONGEST_STRANDED) {
+      throw new AssertionError(
+          "stranded after "
+              + match.simulation.tick()
+              + " steps: the ship has stood on "
+              + ground
+              + " for "
+              + stranded[0] / 60
+              + " s, and nothing it carries lifts it from there; the mission goes on, with "
+              + match.mission().seconds()
+              + " s gone of "
+              + mission.timeLimit());
+    }
+  }
+
+  /**
+   * The body the player's ship stands landed on and cannot lift from, with fuel in its tank: one
+   * that pulls harder there than the engine pushes, the afterburner's burst counted for a ship that
+   * carries it. Null when the ship flies, stands where it can lift, or has an empty tank, which is
+   * a dead engine anywhere and is counted, not failed.
+   */
+  private static String heldDown(WorldView view) {
+    ShipState ship = view.ship(0);
+    ShipStatus status = view.status(0);
+    if (status.destroyed() || !ship.landed() || status.fuel() <= 0) {
+      return null;
+    }
+    double lift = status.acceleration() * (status.ability() == Ability.AFTERBURNER ? burst() : 1);
+    for (int b = 0; b < view.bodyCount(); b++) {
+      BodyState body = view.body(b);
+      boolean on =
+          Math.hypot(ship.x() - body.x(), ship.y() - body.y()) < body.radius() + ship.radius() + 3;
+      if (on && view.pullFrom(b, ship.x(), ship.y()) > lift) {
+        return body.id();
+      }
+    }
+    return null;
   }
 
   /**

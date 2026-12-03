@@ -49,7 +49,8 @@ class BogseringenTest {
   @Krav("FX_R09.16")
   void bogseringenIsWonFromTheMenuWithTheWreckTowedOutOfThePlanetsPull() {
     boolean[] towed = {false};
-    double[] pulled = {0};
+    double[] pulled = {0, 0, 0};
+    CargoDef def = MissionRun.level(FILE).cargo().get(0);
     MissionRun.Result result =
         MissionRun.fromMenu(
             FILE,
@@ -57,16 +58,35 @@ class BogseringenTest {
             180,
             session -> {
               WorldView view = session.view();
-              if (!view.tethers().isEmpty()) {
+              FreeBodyState wreck = MissionScripts.object(view, def.id());
+              if (!view.tethers().isEmpty() && wreck != null) {
+                double pull = view.pullFrom(0, wreck.x(), wreck.y());
+                if (!towed[0]) {
+                  pulled[0] = pull;
+                  pulled[2] = view.mission().seconds();
+                }
                 towed[0] = true;
-                pulled[0] =
-                    Math.max(pulled[0], view.pullFrom(0, view.ship(0).x(), view.ship(0).y()));
+                pulled[1] = Math.max(pulled[1], pull);
               }
             });
     assertTrue(result.won(), result.told());
     assertEquals("Bogseringen: uppdraget klart", result.title());
     assertTrue(towed[0], "the wreck hung on the tether");
-    assertTrue(pulled[0] > 0, "hooked within the planet's pull, where the wreck falls");
+    // The mission review's defect B5 (docs/adr/0077): a pilot who went at once hooked the wreck
+    // where the planet hardly pulled, 2.3 e/s² of the 51 the engine gives in tow. Now the pull on
+    // the wreck where it is hooked is a real share of that.
+    double inTow = laden(new MissionRun.Match(MissionRun.shipped(), FILE).view(), def);
+    assertTrue(
+        pulled[0] > 0.15 * inTow,
+        "hooked at "
+            + pulled[2]
+            + " s where the planet pulls at the wreck with "
+            + pulled[0]
+            + " e/s², and at the most "
+            + pulled[1]
+            + " while in tow, of the "
+            + inTow
+            + " the engine gives in tow");
     assertEquals(GoalStatus.State.DONE, result.goal("vraket"));
     assertEquals(
         GoalStatus.State.DONE, result.goal("helt"), "the optional goal: never struck, not hurt");
@@ -115,7 +135,7 @@ class BogseringenTest {
             mission.timeLimit() / 3,
             () -> back[0]),
         "the wreck struck the planet and was put back");
-    assertTrue(crossed[0] > 25, "past the line after " + crossed[0] + " s");
+    assertTrue(crossed[0] > 20, "past the line after " + crossed[0] + " s");
     assertEquals(GoalStatus.State.PENDING, match.goal("vraket").state());
     assertEquals(GoalStatus.State.FAILED, match.goal("helt").state(), "it did strike the planet");
     assertFalse(match.mission().over(), "a wreck lost is put back; the mission goes on");

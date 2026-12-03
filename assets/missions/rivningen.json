@@ -2,29 +2,29 @@
   "formatVersion" : 1,
   "name" : "Rivningen",
   "level" : "levels/depan.json",
-  "briefing" : "Depån är en sluten bunker: ingen kanon når in genom murarna, och en bomb mot muren rår inte på reaktorn därinne. Men tryckvågor går genom väggar. Innanför västra muren står en rad tunnor som leder fram till reaktorn och förrådet. En bomb mitt på västra muren tänder den första tunnan, och sedan tänder varje smäll nästa. Vakttornet på bunkerns hörn täcker västsidan; norrifrån ser det dig inte. Släpp bomben på håll och vänd: reaktorns tryckvåg skadar allt som är nära och kastar iväg resten. Du har tre bomber.",
+  "briefing" : "Depån är en sluten bunker: ingen kanon når in genom murarna, och en bomb mot muren rår inte på reaktorn därinne. Men tryckvågor går genom väggar. Innanför västra muren står en rad tunnor som leder fram till reaktorn och förrådet. En bomb mitt på västra muren tänder den första tunnan, och sedan tänder varje smäll nästa. Vakttornet på bunkerns hörn täcker västsidan; norrifrån ser det dig inte. Släpp bomben på håll, vänd och dra på efterbrännaren: reaktorns tryckvåg förstör den som är kvar vid muren, skadar på längre håll och kastar iväg resten. Ett skepp som vågen tar är uppdraget förlorat. Du har tre bomber. Bomben släpps med minus (-) och efterbrännaren tänds med komma för spelare 1, om tangenterna inte är ändrade.",
   "start" : {
     "ship" : "fighter",
     "ability" : "afterburner",
     "rounds" : [ 0, 3 ],
     "lives" : 2
   },
-  "timeLimit" : 150.0,
+  "timeLimit" : 110.0,
   "counters" : [ ],
-  "flags" : [ ],
+  "flags" : [ "reaktorn gick" ],
   "timers" : [ ],
   "texts" : [ {
     "id" : "start",
-    "text" : "Bomba mitten av bunkerns västra mur. Vakttornet täcker västsidan men ser dig inte norrifrån. Du har tre bomber."
+    "text" : "Bomba mitten av bunkerns västra mur (minus släpper bomben). Vakttornet täcker västsidan men ser dig inte norrifrån."
   }, {
     "id" : "tornet",
-    "text" : "Vakttornet är borta. Bomba nu mitten av västra muren på håll, och vänd om direkt."
+    "text" : "Vakttornet är borta. Bomba nu mitten av västra muren på håll, vänd direkt och dra på efterbrännaren (komma)."
   }, {
     "id" : "tips",
-    "text" : "Bomben flyger bara två sekunder. Gå närmare västra murens mitt, sikta rakt på den, släpp bomben och vänd!"
+    "text" : "Bomben flyger bara två sekunder. Gå närmare västra murens mitt, sikta rakt på den, släpp bomben med minus och vänd!"
   }, {
     "id" : "vågen",
-    "text" : "Reaktorn går! Håll undan för tryckvågen."
+    "text" : "Reaktorn går! Bort från muren, för fullt: tryckvågen förstör den som är nära."
   }, {
     "id" : "igen",
     "text" : "Skeppet gick förlorat. Kom norrifrån, där vakttornet inte ser dig."
@@ -67,7 +67,7 @@
     "maxSpeed" : 0.0,
     "land" : false,
     "minHull" : 0.0,
-    "seconds" : 4.0,
+    "seconds" : 6.0,
     "body" : "",
     "sling" : "",
     "sight" : 0.0,
@@ -76,7 +76,7 @@
   }, {
     "id" : "tornet",
     "type" : "destroy",
-    "text" : "Slå ut vakttornet",
+    "text" : "Slå ut vakttornet innan reaktorn går",
     "required" : false,
     "hidden" : false,
     "timeLimit" : 0.0,
@@ -143,6 +143,35 @@
     "repeat" : false,
     "delay" : 0.0
   }, {
+    "id" : "tornet kvar",
+    "when" : {
+      "type" : "destroyed",
+      "object" : "reaktorn",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "exists",
+      "name" : "",
+      "object" : "vakttornet",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "setGoal",
+      "name" : "tornet",
+      "object" : "",
+      "option" : "failed",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
     "id" : "vågen",
     "when" : {
       "type" : "destroyed",
@@ -154,6 +183,15 @@
     },
     "conditions" : [ ],
     "actions" : [ {
+      "type" : "flag",
+      "name" : "reaktorn gick",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
       "type" : "showGoal",
       "name" : "vågen",
       "object" : "",
@@ -220,6 +258,35 @@
     } ],
     "repeat" : true,
     "delay" : 0.0
+  }, {
+    "id" : "tagen av vågen",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "reaktorn gick",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    } ],
+    "actions" : [ {
+      "type" : "end",
+      "name" : "",
+      "object" : "",
+      "option" : "lost",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
   } ],
   "stars" : [ {
     "seconds" : 0.0,
@@ -230,8 +297,8 @@
     "fuel" : 0.0,
     "damage" : 60.0
   }, {
-    "seconds" : 45.0,
-    "fuel" : 15.0,
+    "seconds" : 46.0,
+    "fuel" : 52.0,
     "damage" : 10.0
   } ],
   "summaryWon" : "Depån är borta. En bomb och fyra smällar: varje tryckvåg tände nästa.",

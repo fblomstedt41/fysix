@@ -2,14 +2,14 @@
   "formatVersion" : 1,
   "name" : "Krökta skott",
   "level" : "levels/skuggsidan.json",
-  "briefing" : "Ett kanontorn står bakom den tunga planeten Svartklotet, med sin radarmast bredvid sig, och överallt där det ser dig stör det ut dina vapen. Bara i planetens skugga fungerar kanonen, och därifrån går inget rakt skott fram. Men skott faller som allt annat: sikta strax utanför planetens kant och låt gravitationen böja dem runt den. Håll avstånd till Svartklotet: nära ytan drar det hårdare än motorn orkar.",
+  "briefing" : "Ett kanontorn står bakom den tunga planeten Svartklotet, med sin radarmast bredvid sig, och överallt där det ser dig stör det ut dina vapen. Bara i planetens skugga fungerar kanonen, och därifrån går inget rakt skott fram. Men skott faller som allt annat: sikta strax utanför planetens kant och låt gravitationen böja dem runt den. Håll avstånd till Svartklotet: nära ytan drar det hårdare än motorn orkar. Bromsen (komma, om tangenterna inte är ändrade) hjälper dig att stå still där du siktar.",
   "start" : {
     "ship" : "fighter",
-    "ability" : "afterburner",
+    "ability" : "brake",
     "rounds" : [ ],
     "lives" : 3
   },
-  "timeLimit" : 180.0,
+  "timeLimit" : 120.0,
   "counters" : [ ],
   "flags" : [ ],
   "timers" : [ ],
@@ -290,12 +290,12 @@
     "fuel" : 0.0,
     "damage" : 0.0
   }, {
-    "seconds" : 60.0,
+    "seconds" : 75.0,
     "fuel" : 0.0,
     "damage" : 60.0
   }, {
-    "seconds" : 23.0,
-    "fuel" : 5.0,
+    "seconds" : 43.0,
+    "fuel" : 7.0,
     "damage" : 10.0
   } ],
   "summaryWon" : "Tornet såg dig aldrig. Skotten föll runt Svartklotet, som allt annat faller.",

@@ -33,6 +33,15 @@ class SamlarenTest {
     return level.pickups().size() - view.pickups().size();
   }
 
+  /** What last hurt the player's ship. */
+  private static SimEvent.DamageCause lastDamage(MissionRun.Match match) {
+    SimEvent.DamageCause cause = null;
+    for (SimEvent.Damaged damage : match.told(SimEvent.Damaged.class)) {
+      cause = damage.slot() == 0 ? damage.cause() : cause;
+    }
+    return cause;
+  }
+
   @Test
   @Krav("FX_R09.16")
   void samlarenIsWonFromTheMenuByAnOrbitThroughTheRingOfCrystals() {
@@ -105,8 +114,8 @@ class SamlarenTest {
     assertTrue(
         match.view().pullFrom(0, base.points().get(0).x(), base.points().get(0).y()) < engine / 4);
 
-    // Flown: a pilot who flies to a crystal to stop there, as at a pad, takes it and then sinks:
-    // each crystal costs a ship, and the lives run out before the crystals do.
+    // Flown: a pilot who flies to a crystal to stop there, as at a pad, takes it and then sinks,
+    // and a ship lost with a crystal on board is the mission lost.
     assertTrue(
         match.fly(
             flight -> {
@@ -126,44 +135,150 @@ class SamlarenTest {
             () -> match.mission().over()),
         "the mission ended");
     assertFalse(match.mission().won());
-    int lost = match.told(SimEvent.Destroyed.class).size();
-    assertEquals(mission.start().lives(), lost, "every life was lost to the giant");
+    assertEquals(1, match.told(SimEvent.Destroyed.class).size(), "the ship was lost to the giant");
+    assertEquals(SimEvent.DamageCause.ZONE, lastDamage(match), "in its atmosphere");
     assertTrue(
-        held(match.view(), level) < asked,
+        held(match.view(), level) > 0 && held(match.view(), level) < asked,
         "with " + held(match.view(), level) + " crystals of " + asked);
     assertTrue(match.mission().seconds() < mission.timeLimit() - 1, "before the clock");
   }
 
   @Test
   @Krav("FX_R09.16")
-  void aShipLostToTheGiantComesBackWithItsCrystalsAndOneThatKeepsAwayLosesByTheClock() {
+  void aShipTakenByTheGiantWithTheCrystalsOnBoardIsNoWayHomeTheMissionIsLost() {
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    LevelDef level = MissionRun.level(FILE);
+    int asked = MissionScripts.goal(MissionRun.mission(FILE), "kristallerna").count();
+    MissionPilot script = MissionRun.script(FILE);
+    // The mission review's defect B2 (docs/adr/0077): a ship that was lost came back at the base
+    // with what it had taken, so the way out of the ring, the hardest part, could be left out.
+    // The script's orbit until the ship holds what the goal asks for, and then the brake's key
+    // and nothing else: the ship sinks into the giant.
+    boolean[] full = {false};
+    assertTrue(
+        match.fly(
+            flight -> {
+              full[0] |= held(flight.view(), level) >= asked;
+              if (!full[0]) {
+                script.fly(flight);
+              } else {
+                flight.brake();
+              }
+            },
+            90,
+            () -> match.mission().over()),
+        "the mission ended");
+    String told =
+        (match.mission().won() ? "won" : "lost")
+            + " at "
+            + match.mission().seconds()
+            + " s with "
+            + match.mission().stars()
+            + " stars, "
+            + held(match.view(), level)
+            + " crystals taken, "
+            + match.told(SimEvent.Destroyed.class).size()
+            + " ships lost, "
+            + match.view().status(0).lives()
+            + " lives left";
+    assertTrue(full[0], "the ship held the crystals: " + told);
+    assertEquals(1, match.told(SimEvent.Destroyed.class).size(), told);
+    assertFalse(match.mission().won(), "won by a ship the giant took: " + told);
+    assertEquals(GoalStatus.State.PENDING, match.goal("kristallerna").state(), told);
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void anEmptyShipLostComesBackOneLostWithCrystalsEndsItAndOneThatKeepsAwayLosesByTheClock() {
     MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
     LevelDef level = MissionRun.level(FILE);
     MissionDef mission = MissionRun.mission(FILE);
     BodyState giant = match.view().body(0);
     MissionPilot script = MissionRun.script(FILE);
-    // The script takes three crystals, and then the ship dives into the giant.
-    boolean[] dive = {false};
+    // A ship with nothing on board dives into the giant, between two crystals of the ring: a life
+    // lost, and the mission goes on.
+    double gap = Math.toRadians(168.75);
+    double fromX = giant.x() + Math.cos(gap) * 2500;
+    double fromY = giant.y() + Math.sin(gap) * 2500;
+    boolean[] there = {false};
     assertTrue(
         match.fly(
             flight -> {
+              there[0] |= flight.distanceTo(fromX, fromY) < 20 && flight.ship().speed() < 6;
+              if (!there[0]) {
+                flight.flyTo(fromX, fromY, 300, 0);
+              } else if (flight.flying()) {
+                flight.push(
+                    giant.x() - flight.ship().x(), giant.y() - flight.ship().y(), Flight.EXACT);
+              }
+            },
+            90,
+            () -> !match.told(SimEvent.Destroyed.class).isEmpty()),
+        "the ship was lost");
+    assertEquals(0, held(match.view(), level), "it had taken nothing");
+    assertFalse(match.mission().over(), "a life lost is not the mission lost");
+    assertEquals(mission.start().lives() - 1, match.view().status(0).lives());
+    // The script goes on with the next ship, and brings the crystals home.
+    assertTrue(match.fly(script, mission.timeLimit(), () -> match.mission().over()));
+    assertTrue(match.mission().won(), "won with the second ship");
+
+    // The script takes three crystals, and then the ship dives into the giant: lost with crystals
+    // on board, which ends the mission, with lives left.
+    MissionRun.Match laden = new MissionRun.Match(MissionRun.shipped(), FILE);
+    MissionPilot second = MissionRun.script(FILE);
+    boolean[] dive = {false};
+    assertTrue(
+        laden.fly(
+            flight -> {
               dive[0] |= held(flight.view(), level) >= 3;
               if (!dive[0]) {
-                script.fly(flight);
+                second.fly(flight);
               } else if (flight.flying()) {
                 flight.push(
                     giant.x() - flight.ship().x(), giant.y() - flight.ship().y(), Flight.ROUGH);
               }
             },
             90,
-            () -> !match.told(SimEvent.Destroyed.class).isEmpty()),
-        "the ship was lost");
-    int kept = held(match.view(), level);
-    assertTrue(kept >= 3, "the crystals taken are still held: " + kept);
-    assertFalse(match.mission().over(), "a life lost is not the mission lost");
-    // The script goes on with the next ship, and brings the crystals home.
-    assertTrue(match.fly(script, mission.timeLimit(), () -> match.mission().over()));
-    assertTrue(match.mission().won(), "won with the second ship");
+            () -> laden.mission().over()),
+        "the mission ended");
+    assertEquals(1, laden.told(SimEvent.Destroyed.class).size(), "the ship was lost");
+    assertFalse(laden.mission().won());
+    assertTrue(laden.view().status(0).lives() > 0, "ended by the crystals lost, not by the lives");
+
+    // A ship that has brought its crystals home and is lost on the next trip, empty, costs a
+    // life only: what is at the base is safe.
+    MissionRun.Match twice = new MissionRun.Match(MissionRun.shipped(), FILE);
+    Point home = MissionScripts.middle(level, "basen");
+    int[] trip = {0};
+    twice.fly(
+        flight -> {
+          if (!flight.flying()) {
+            return;
+          }
+          boolean atHome = flight.distanceTo(home.x(), home.y()) < 150;
+          if (trip[0] == 0 && held(flight.view(), level) < 2) {
+            flight.orbit(giant.id(), 1125);
+          } else if (trip[0] == 0) {
+            trip[0] = 1;
+          } else if (trip[0] == 1) {
+            // Out of the ring the way the script goes, and home with what is on board.
+            if (flight.view().pullFrom(0, flight.ship().x(), flight.ship().y())
+                > 0.5 * flight.engine()) {
+              flight.orbit(giant.id(), flight.distanceTo(giant.x(), giant.y()) + 400);
+            } else {
+              flight.flyTo(home.x(), home.y(), 300, 0);
+            }
+            trip[0] = atHome ? 2 : 1;
+          } else {
+            flight.push(giant.x() - flight.ship().x(), giant.y() - flight.ship().y(), Flight.ROUGH);
+          }
+        },
+        120,
+        () -> twice.mission().over() || !twice.told(SimEvent.Destroyed.class).isEmpty());
+    assertEquals(2, trip[0], "two crystals were brought home");
+    assertTrue(twice.goal("kristallerna").amount() >= 2, "and count as brought");
+    assertEquals(1, twice.told(SimEvent.Destroyed.class).size(), "the ship was lost after that");
+    assertFalse(twice.mission().over(), "empty, so the mission goes on");
 
     // A pilot who keeps to a wide orbit, far above the ring, is never lost and fetches nothing:
     // the clock ends the mission, so it never hangs.

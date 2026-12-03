@@ -2,14 +2,14 @@
   "formatVersion" : 1,
   "name" : "Bogseringen",
   "level" : "levels/blyklotet.json",
-  "briefing" : "Ett skadat skepp har tappat farten och faller mot Blyklotet. Haka i vraket med vajern och bogsera det till varvet här. Vraket väger mer än dubbelt så mycket som du: med det i vajern orkar motorn bara en tredjedel, och en vajer som rycks spänd brister. Lägg dig intill med samma fart, gasa mjukt tills vajern är sträckt och dra sedan för fullt. Vänta inte: nära planeten drar den hårdare än du orkar hålla emot. Vajerknappen är Enter för spelare 1, om tangenterna inte är ändrade.",
+  "briefing" : "Ett skadat skepp har tappat farten och faller mot Blyklotet. Haka i vraket med vajern och bogsera det till varvet här. Vraket väger mer än dubbelt så mycket som du: med det i vajern orkar motorn bara en tredjedel, och en vajer som rycks spänd brister. Lägg dig intill med samma fart, gasa mjukt tills vajern är sträckt och dra sedan för fullt. Vänta inte: nära planeten drar den hårdare än du orkar hålla emot. Vajerknappen är Enter och bromsen komma för spelare 1, om tangenterna inte är ändrade.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
     "rounds" : [ ],
     "lives" : 3
   },
-  "timeLimit" : 180.0,
+  "timeLimit" : 130.0,
   "counters" : [ ],
   "flags" : [ "hakad" ],
   "timers" : [ ],
@@ -239,7 +239,7 @@
     "damage" : 60.0
   }, {
     "seconds" : 44.0,
-    "fuel" : 20.0,
+    "fuel" : 21.0,
     "damage" : 10.0
   } ],
   "summaryWon" : "Vraket ligger i varvet. Två massor i en vajer rör sig som en, när den som drar har tålamod.",

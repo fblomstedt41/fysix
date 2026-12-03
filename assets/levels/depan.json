@@ -174,7 +174,7 @@
     "radius" : 20.0,
     "mass" : 600.0,
     "hull" : 120.0,
-    "strength" : 9000.0,
+    "strength" : 16000.0,
     "anchored" : true,
     "resets" : false
   }, {

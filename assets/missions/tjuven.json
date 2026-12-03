@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Tjuven",
   "level" : "levels/sparren.json",
-  "briefing" : "Valvet ligger bakom spärren, och tre vakter lyssnar efter motorer. En motor som brinner hör de på långt håll; ett skepp som glider med släckt motor märker de bara på nära håll. Ta sats i väster, sikta in glidet och släpp gasen innan du når hörhållet. Rakt fram går det inte: bara planeten Smygklotet kan böja din bana runt spärrens ände och ned i valvet. Rör du gasen innanför hörhållet är uppdraget förlorat.",
+  "briefing" : "Valvet ligger bakom spärren, och tre vakter lyssnar efter motorer. En motor som brinner hör de på långt håll; ett skepp som glider med släckt motor märker de bara på nära håll. Ta sats i väster, sikta in glidet och släpp gasen innan du når hörhållet. Rakt fram går det inte: bara planeten Smygklotet kan böja din bana runt spärrens ände och ned i valvet. Rör du gasen innanför hörhållet är uppdraget förlorat. Kartan visas med N, och den svaga linjen från skeppet visar glidets närmaste sekunder. Vapnen är låsta här. Komma är efterbrännare, inte broms, om tangenterna inte är ändrade, och den hörs lika långt som motorn.",
   "start" : {
     "ship" : "fighter",
     "ability" : "afterburner",

@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Övningen",
   "level" : "levels/ovningsfaltet.json",
-  "briefing" : "Här lär du dig flyga, ett steg i taget: vrida, gasa, bromsa, sväva, gå i bana runt en planet och slunga dig förbi en tung kropp. Förvalda tangenter för spelare 1: vänster och höger pil vrider, uppåtpil gasar, nedåtpil vänder nosen mot färdriktningen, punkt skjuter och komma bromsar.",
+  "briefing" : "Här lär du dig flyga, ett steg i taget: vrida, gasa, bromsa, sväva, gå i bana runt en planet och slunga dig förbi en tung kropp. Stegens texter nämner tangenterna för spelare 1 som de är om du inte har bytt dem: vänster och höger pil vrider, uppåtpil gasar, nedåtpil vänder nosen bakåt, mot färden, punkt skjuter och komma bromsar. N visar kartan, och den svaga linjen från skeppet visar vart du är på väg. Vapnen fungerar bara i hallen i väster.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
@@ -15,22 +15,22 @@
   "timers" : [ ],
   "texts" : [ {
     "id" : "vrid",
-    "text" : "Steg 1 av 6, vrid: styr åt vänster tills nosen pekar på måltavlan, och skjut den."
+    "text" : "Steg 1 av 6, vrid: vänsterpil och högerpil vrider nosen. Peka på måltavlan till vänster och skjut den med punkt."
   }, {
     "id" : "gasa",
-    "text" : "Steg 2 av 6, gasa: vrid nosen mot ringen åt andra hållet och gasa in i den."
+    "text" : "Steg 2 av 6, gasa: vrid nosen mot ringen åt andra hållet och gasa in i den med uppåtpil."
   }, {
     "id" : "bromsa",
-    "text" : "Steg 3 av 6, bromsa: stanna i nästa ruta. Använd bromsen, eller vänd nosen bakåt och gasa."
+    "text" : "Steg 3 av 6, bromsa: stanna i nästa ruta. Håll komma för bromsen, eller vänd nosen bakåt med nedåtpil och gasa."
   }, {
     "id" : "sväva",
     "text" : "Steg 4 av 6, sväva: över plattan snett nedåt drar tyngden. Håll dig i rutan där i fyra sekunder med korta gaspådrag."
   }, {
     "id" : "bana",
-    "text" : "Steg 5 av 6, bana: flyg ett varv runt Klotet utan att landa. Sikta bredvid planeten, så böjer den banan."
+    "text" : "Steg 5 av 6, bana: flyg ett varv runt Klotet utan att landa. Håll farten under 100 och styr runt med korta gaspådrag."
   }, {
     "id" : "slunga",
-    "text" : "Steg 6 av 6, slunga: porten kräver mer fart än motorn ger. Flyg tätt förbi Järnklotet med full gas och vidare genom porten."
+    "text" : "Steg 6 av 6, slunga: porten kräver mer fart än motorn ger. Flyg österut tätt förbi Järnklotet med full gas och genom porten."
   }, {
     "id" : "igen",
     "text" : "Ingen fara. Du börjar om vid det steg du var på."
