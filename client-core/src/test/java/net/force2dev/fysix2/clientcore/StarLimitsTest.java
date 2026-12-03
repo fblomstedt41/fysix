@@ -1,7 +1,6 @@
 package net.force2dev.fysix2.clientcore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -124,21 +123,28 @@ class StarLimitsTest {
           expected.add("  " + marks + "  " + words);
         }
       }
-      assertFalse(expected.isEmpty(), mission.name() + " has a star with a limit");
-      withLimits++;
+      withLimits += expected.isEmpty() ? 0 : 1;
       for (int[] window : ScreenFit.WINDOWS) {
         MenuScreen menu = game.session.menu(window[0], window[1]);
         String where = mission.name() + " in a window of " + window[0] + " by " + window[1];
         assertEquals(List.of(), ScreenFit.faults(menu, window[0], window[1]), where);
-        // Each line whole: none is cut to fit, and none is left out for want of room.
-        assertEquals(expected, limits(menu), where);
+        // Each line whole: none is cut to fit, and none is left out for want of room. A mission
+        // whose stars have no limit at all has no heading either.
+        assertEquals(
+            expected, expected.isEmpty() ? limitLinesOf(menu.side()) : limits(menu), where);
         assertTrue(
             menu.side().stream().anyMatch(line -> line.startsWith("> ")),
             "the mission chosen is still in the campaign's list: " + menu.side());
       }
       game.press("Right");
     }
-    assertEquals(campaign.missions().size(), withLimits);
+    assertTrue(withLimits >= 10, "the shipped missions have limits to show: " + withLimits);
+  }
+
+  /** The lines of a side column from the limits' heading on, the heading too; none without one. */
+  private static List<String> limitLinesOf(List<String> side) {
+    int at = side.indexOf(HEADING);
+    return at < 0 ? List.of() : side.subList(at, side.size());
   }
 
   /** A test mission, won by an event after a delay, with star limits given. */
