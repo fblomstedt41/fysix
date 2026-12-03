@@ -41,6 +41,15 @@ final class Flight {
   /** How wide a berth the ship gives a wall it flies round, in e. */
   private static final double WALL_ROOM = 45;
 
+  /** How far above its spot a landing lets the engine go and falls from, in e. */
+  private static final double LANDING_HEIGHT = 14;
+
+  /** The most speed along the ground a landing starts its fall with, in e/s. */
+  private static final double LANDING_SLIDE = 8;
+
+  /** The speed of a fall that a landing brakes against, in e/s. */
+  private static final double LANDING_FALL = 35;
+
   /** The share of the speed that breaks a rope coming taut that a pilot minding it allows. */
   private static final double ROPE_CARE = 0.4;
 
@@ -345,6 +354,51 @@ final class Flight {
     steer(wx + dx / distance * speed, wy + dy / distance * speed, 0.4, true);
   }
 
+  /**
+   * Lands on a body, still or in orbit, at a spot on its surface: to a place a little above the
+   * spot, at rest against the body, and then down with the nose away from the ground and the engine
+   * off, so that the body's own pull sets the ship down (FX_R02.11). A body that pulls too hard for
+   * that is braked against on the way down, but for the last few e.
+   *
+   * @param name the body
+   * @param angle where on the body the spot is: the way from its centre, in radians
+   * @return true once the ship stands landed
+   */
+  boolean land(String name, double angle) {
+    if (ship.landed()) {
+      return true;
+    }
+    BodyState body = body(name);
+    double nx = Math.cos(angle);
+    double ny = Math.sin(angle);
+    double ground = body.radius() + ship.radius();
+    double above = ground + LANDING_HEIGHT;
+    double px = body.x() + nx * above;
+    double py = body.y() + ny * above;
+    double rvx = ship.velocityX() - body.velocityX();
+    double rvy = ship.velocityY() - body.velocityY();
+    double along = (ship.x() - body.x()) * nx + (ship.y() - body.y()) * ny;
+    double aside = -(ship.x() - body.x()) * ny + (ship.y() - body.y()) * nx;
+    double sideways = -rvx * ny + rvy * nx;
+    boolean over =
+        along > ground - 1
+            && along < above + 6
+            && Math.abs(aside) < 10
+            && Math.abs(sideways) < LANDING_SLIDE;
+    if (!over) {
+      meet(px, py, body.velocityX(), body.velocityY(), 250, 0);
+      return false;
+    }
+    // Down: the nose away from the ground, and the engine only against a fall too fast.
+    double falling = -(rvx * nx + rvy * ny);
+    if (falling > LANDING_FALL && along > ground + 5) {
+      push(nx, ny, EXACT);
+    } else {
+      turnTo(angle);
+    }
+    return false;
+  }
+
   /** Tells whether a straight way crosses a box whose sides lie along the axes. */
   private static boolean crosses(
       double ax, double ay, double bx, double by, double x0, double y0, double x1, double y1) {
@@ -397,6 +451,16 @@ final class Flight {
       }
     }
     return "";
+  }
+
+  /** How a goal of the mission stands, by its name. */
+  GoalStatus.State goal(String id) {
+    for (GoalStatus goal : view.mission().goals()) {
+      if (goal.id().equals(id)) {
+        return goal.state();
+      }
+    }
+    throw new AssertionError("the mission has no goal " + id);
   }
 
   /**

@@ -9,6 +9,7 @@ import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
@@ -50,7 +51,9 @@ final class MissionScripts {
     scripts.put("missions/snalskjuts.json", MissionScripts::snalskjuts);
     scripts.put("missions/budet.json", MissionScripts::budet);
     scripts.put("missions/bogseringen.json", MissionScripts::bogseringen);
+    scripts.put("missions/samlaren.json", MissionScripts::samlaren);
     scripts.put("missions/bargning.json", MissionScripts::bargning);
+    scripts.put("missions/kometen.json", MissionScripts::kometen);
     return scripts;
   }
 
@@ -211,6 +214,115 @@ final class MissionScripts {
           && flight.ship().speed() < 15
           && Math.hypot(box.velocityX(), box.velocityY()) < 40) {
         flight.tether();
+      }
+    };
+  }
+
+  /**
+   * Samlaren: into an orbit through the ring of crystals, round until the ship holds what the goal
+   * asks for and the lap is flown, then a wider and wider orbit until the giant's pull is weak, and
+   * home.
+   */
+  static MissionPilot samlaren(MissionDef mission, LevelDef level) {
+    BodyDef giant = body(level, "Dimjätten");
+    Point home = middle(level, "basen");
+    int asked = goal(mission, "kristallerna").count();
+    // The ring is where most crystals lie: the radius most of them share.
+    double ring = 0;
+    int most = 0;
+    for (PickupDef one : level.pickups()) {
+      double radius = Math.rint(Math.hypot(one.x() - giant.x(), one.y() - giant.y()));
+      int same = 0;
+      for (PickupDef other : level.pickups()) {
+        same +=
+            Math.abs(Math.hypot(other.x() - giant.x(), other.y() - giant.y()) - radius) < 2 ? 1 : 0;
+      }
+      if (same > most) {
+        most = same;
+        ring = radius;
+      }
+    }
+    double radius = ring;
+    return flight -> {
+      if (!flight.flying()) {
+        return;
+      }
+      int held = level.pickups().size() - flight.view().pickups().size();
+      boolean lap = flight.goal("varvet") != GoalStatus.State.PENDING;
+      if (held < asked || !lap) {
+        flight.orbit(giant.id(), radius);
+        return;
+      }
+      ShipState ship = flight.ship();
+      int index = flight.bodyIndex(giant.id());
+      double pull = flight.view().pullFrom(index, ship.x(), ship.y());
+      if (pull <= 0.5 * flight.engine()) {
+        flight.flyTo(home.x(), home.y(), flight.softCap(), flight.softCap());
+        return;
+      }
+      // Deep in the pull: on round the orbit until it points home, and then the engine that way,
+      // so that the orbit opens toward the base.
+      double hx = home.x() - ship.x();
+      double hy = home.y() - ship.y();
+      double far = Math.max(1, Math.hypot(hx, hy));
+      double speed = Math.max(1, ship.speed());
+      if ((ship.velocityX() * hx + ship.velocityY() * hy) / (far * speed) > 0.9) {
+        flight.steer(hx / far * (speed + 200), hy / far * (speed + 200), 0.5, false);
+      } else {
+        flight.orbit(giant.id(), flight.distanceTo(giant.x(), giant.y()));
+      }
+    };
+  }
+
+  /**
+   * Kometen: land on the comet beside the probe, hook the probe, lift, and carry it home to the
+   * drop as Budet's box is carried. A probe that is not on the comet is fetched where it is.
+   */
+  static MissionPilot kometen(MissionDef mission, LevelDef level) {
+    ZoneDef drop = zone(level, "lossplatsen");
+    Point over = middle(level, "lossplatsen");
+    return flight -> {
+      FreeBodyState probe = object(flight.view(), "sonden");
+      if (!flight.flying() || probe == null) {
+        return;
+      }
+      ShipState ship = flight.ship();
+      BodyState comet = flight.body("Kometen");
+      double out = Math.atan2(ship.y() - comet.y(), ship.x() - comet.x());
+      if (flight.goal("landa") == GoalStatus.State.PENDING) {
+        // The spot: beside the probe where it lies on the comet, on the ship's side of it.
+        double spot = out;
+        if (Math.hypot(probe.x() - comet.x(), probe.y() - comet.y()) < comet.radius() + 40) {
+          double lies = Math.atan2(probe.y() - comet.y(), probe.x() - comet.x());
+          spot = lies + (Flight.wrap(out - lies) < 0 ? -1 : 1) * Math.toRadians(35);
+        }
+        flight.land(comet.id(), spot);
+        return;
+      }
+      if (flight.holds(probe.id())) {
+        if (ship.landed()) {
+          flight.push(Math.cos(out), Math.sin(out), Flight.ROUGH);
+          return;
+        }
+        flight.flyTo(over.x(), over.y(), 150, 0);
+        if (inside(drop, probe.x(), probe.y())
+            && ship.speed() < 15
+            && Math.hypot(probe.velocityX(), probe.velocityY()) < 40) {
+          flight.tether();
+        }
+        return;
+      }
+      if (ship.landed() && flight.distanceTo(probe.x(), probe.y()) < 70) {
+        flight.tether();
+      } else if (ship.landed()) {
+        flight.push(Math.cos(out), Math.sin(out), Flight.ROUGH);
+      } else {
+        // From the side away from whatever pulls at it.
+        double far = Math.hypot(probe.x() - comet.x(), probe.y() - comet.y());
+        boolean onComet = far < comet.radius() + 60;
+        double sx = onComet ? (probe.x() - comet.x()) / far : 0;
+        double sy = onComet ? (probe.y() - comet.y()) / far : 1;
+        flight.hook(probe, sx, sy);
       }
     };
   }

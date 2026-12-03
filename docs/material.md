@@ -32,6 +32,8 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/harden.json` | Bana: Härden (uppdraget Bärgning, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/jatten.json` | Bana: Jätten (uppdraget Snålskjuts, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/kanalen.json` | Bana: Kanalen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
+| `levels/kometbanan.json` | Bana: Kometbanan (uppdraget Kometen, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `levels/kristallringen.json` | Bana: Kristallringen (uppdraget Samlaren, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/manringen.json` | Bana: Månringen | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/manporten.json` | Bana: Månporten (uppdraget Slungan, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/runt-planeten.json` | Bana: Runt planeten (lopp) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
@@ -45,7 +47,9 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `missions/snalskjuts.json` | Uppdrag: Snålskjuts, på Jätten (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/budet.json` | Uppdrag: Budet, på Budvägen (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/bogseringen.json` | Uppdrag: Bogseringen, på Blyklotet (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `missions/samlaren.json` | Uppdrag: Samlaren, på Kristallringen (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/bargning.json` | Uppdrag: Bärgning, på Härden (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `missions/kometen.json` | Uppdrag: Kometen, på Kometbanan (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `campaigns/stjarnvagen.json` | Kampanj: Stjärnvägen, övningen och uppdragen efter den, vart och ett öppnat av det före (`docs/adr/0073`, `0075`) | Skriven för projektet i kampanjformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
