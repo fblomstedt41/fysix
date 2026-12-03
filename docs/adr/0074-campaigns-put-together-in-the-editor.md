@@ -1,6 +1,6 @@
 # 0074 Campaigns put together in the editor
 
-**Status:** in force. 2026-12-03. Wave W7: putting campaigns together in the editor (FX_R11.19). This note decides the format's half: `format.api` gains `Formats.writeCampaign` and `CampaignChecks`. The campaign format stays version 1, and no file changes. The editor's half comes in its addenda, as it is built. Written in English at the customer's request.
+**Status:** in force. 2026-12-03. Wave W7: putting campaigns together in the editor (FX_R11.19). This note decides the format's half: `format.api` gains `Formats.writeCampaign` and `CampaignChecks`. The campaign format stays version 1, and no file changes. The editor's half comes in its addenda, as it is built: the campaign as a document and its check, the campaign tool, why the game does not yet offer the player's own campaigns, the questions, and the planted faults. Written in English at the customer's request.
 
 ## Context
 
@@ -57,3 +57,62 @@ The check lists every problem it finds, mission by mission in the campaign's ord
 - **The first mission's rule is the format's, not the game's.** The game opens a mission when the missions it names are won, whatever their order (`Progress.stillToWin`), so a first mission that waits for a later, open one could be played. The format asks for an order the missions can be won in, and the check follows the format, since the file must be read.
 
 **What the tests show** (`CampaignDocumentTest`, `CampaignCheckTest`): a new campaign named, described, given three missions and what opens each, saved through the format and read back equal; a mission moved up and down, and past either end refused; a mission removed, with what it opened left naming it, and the name turned off; a mission not added twice, not opened by itself or by one outside the campaign; every change undone and done again step by step, and five hundred steps kept; a campaign the format refuses not made a file; every shipped campaign opened, passing the check, saved back equal, and saved under another name with its missions; each rule of the table above listed with its words, and gone when mended; nothing listed twice; and the check and the format agreeing on two thousand drawn campaigns.
+
+## Addendum, 2026-12-03: the campaign tool (FX_R11.19)
+
+Changes `clientcore.api`: `EditorSession.Tool.CAMPAIGN` (key 1), an addition to the enum; the Javadoc of `EditorSession.levels`, `open` and `problems` says what the tool adds to them, and `HomeFiles`'s names the player's own missions and campaigns among the files it holds. No method is added or changed. `client-gdx` is unchanged: the campaign's page is rows of the property panel, of the kinds the panel already shows, and the tool bar and the list of files are made from what the session returns.
+
+- **The campaign tool** (`Kampanj`/`Campaign`, key 1: every letter is another tool's or a command's) shows the campaign's page in the property panel. Without a campaign it offers one (`Ny kampanj`); a campaign is also opened from the list of files.
+- **The page:** the campaign's file, and whether it has changes; its name and its description, typed; then each mission in the campaign's order, with:
+  - its name and its file (`Provuppdraget (missions/prov.json)`), or that the file is not there or cannot be read;
+  - `Öppnas av`: the campaign's other missions, each a box turned on or off, named by place and name (`1: Provuppdraget`). The mission itself is not among them. A name the mission holds that is no mission of the campaign, as after a mission is removed, is offered too (`… (inte i kampanjen)`), so that it shows and can be turned off;
+  - buttons `Flytta upp`, `Flytta ned` and `Ta bort`; the first has no button up and the last none down.
+  Last come a list that adds a mission, and the buttons `Spara kampanjen` and `Ny kampanj`.
+- **The missions to add are the files there are:** the game's (`GameData`), in its order, then the player's own (`missions/` in the player's files), each with the name its file gives; those in the campaign already are not offered. Nothing is copied into the editor: the list is asked for each time the tool is taken in hand. The check is given the same list, so a mission whose file is not there is listed.
+- **Undo and Redo are the campaign's while its tool is in hand,** the buttons and Ctrl+Z, Ctrl+Y alike, and their buttons are lit by the campaign's steps. With any other tool they are the level's, as before. The campaign is not part of the level's history (addendum above), so one of the two must be meant, and the page in view says which.
+- **Saving is the page's own button,** not the tool bar's Save, which goes on saving the level. An own campaign is written to its file again. A new campaign, and one of the game's, is saved as one of the player's own under the file its name makes (`campaigns/<name>.json` in the player's files; letters, digits and dashes, as an own level's): so a shipped campaign is opened and saved as one's own, and the game's file is never written. A name that makes no file name is refused with a word; so is a name whose file another own campaign has, so that a campaign called "Ny kampanj" does not write over the one saved before it.
+- **A campaign the format refuses is not written,** and the status says why; one whose only problem is a mission file that is not there is written, and the status says it has problems. What is written is the document's file, so it reads back equal.
+- **The check's list** begins with the campaign's problems while the tool is in hand, each as `Fel: campaign: …`; the level's follow. With another tool in hand the list is the level's own: the campaign is then not what is being built.
+- **Changes not saved are warned of once,** as a level's: before a new campaign or another one opened takes the campaign's place, and before the editor is left. Opening a level leaves the campaign as it is, and opening a campaign the level.
+- **A campaign that cannot be opened,** because the format refuses it or its reading fails, is named with the reason in the status line, and the campaign in hand stays, as for a level and a mission (`0072`).
+- **`HomeFiles`, frozen at W5 (`0064`), is unchanged:** `campaigns/` is one more folder the game lists, reads and writes through its four methods, as `missions/` became in `0071`.
+
+**What the tests show** (`EditorCampaignTest`, `TextWalkTest`, `EditorWindowTest`): through `EditorSession` alone, a campaign made with the key 1 and the page's button, missions added from the game's and the player's own in that order, a mission in the campaign not offered again, the name and description typed, what opens a mission chosen among the others and never itself, a mission moved up above one that opens it listed by the check and moved back, and the campaign saved under the file its name makes, reading back with its order, its unlocking and its texts; the saved campaign found in the list of files on another visit, opened in its tool, a mission removed, the name left behind offered and listed, the saving refused with the format's words and the file as it was, the removal undone and done again, and the campaign saved in its own file; Undo with the campaign tool in hand leaving the level alone, and the other way round; missions that open each other and a locked first mission listed, and nothing written; a campaign that names a missing mission file opened, listed, saved with a word, and whole once the file is there; a campaign the format refuses and one whose reading fails named, with the one in hand kept; every shipped campaign opened and saved as one's own with its missions, nothing written to the game's file, a taken file name, a name that makes none and a file that cannot be written each refused with its word; changes not saved warned of once before a new campaign, another opened and the editor left, and a level opened without touching the campaign; every new word reached in both languages by the walk.
+
+**Not shown by a test, and not judged by the builder:** how the page reads and whether putting a campaign together with the mouse is easy. The builder cannot work the window by hand. What the probe image shows without judging it: the page fits the panel for the shipped campaign of two missions; a long mission name with its file is cut at the panel's edge (`Provflygningen (missions/provflyg…`); the description is a one-line field that shows its first twenty letters or so; and the file list's own box at the top goes on showing a level's name while a campaign is in hand.
+
+### Own missions and the game's share a folder name
+
+A campaign names a mission by its path (`0070`), and `0071` put the player's own missions under `missions/` in the player's files, the folder name the game's own have among its files. So `missions/prov.json` can be the game's or the player's, and the path does not say which. Here the game's wins: an own mission under a path the game has is not offered to a campaign as a mission of its own. Levels do not have the problem (`levels/` and `banor/`). This is part of question 1 below.
+
+## Addendum, 2026-12-03: the player's own campaigns and missions in the game (0071's question 1)
+
+**Not built; it stays a question.** The part was asked to build it if the game's campaign list could offer the player's own with little code. It cannot, for three reasons found in the code:
+
+- **The game has no list of campaigns to add to.** The setup offers every mission in one row and shows, under the briefing, the first campaign that lists the mission chosen (`GameData.campaignOf`). An own campaign of the game's missions would never be shown, since the shipped campaign lists them first; offering it needs a choice of campaign in the setup, which is new interface.
+- **Own missions are not loaded by the game at all.** They would need what own levels have (`GameFlow.loadOwnLevels`): read at start and again when the editor saves one, checked as a shipped mission is (its level, its names, a match under each rule set and level of difficulty), and left out with a notice in the main menu when broken, since a player's file must not stop the game.
+- **A mission is known by its path in three places that would then meet two files of one path:** the progress (`framsteg.json`), a recording's setup line, and a campaign's entries. Own and shipped missions share the folder name `missions/` (above), so a win of the player's `missions/prov.json` would count as a win of the game's.
+
+What exists now: own missions and campaigns are built, saved and opened again in the editor, and missions are test played there.
+
+## Questions for the customer
+
+1. **The player's own missions and campaigns in the game** (0071's question 1, still open): should the setup offer them, with a choice of campaign? If so, own missions need a folder name of their own, as own levels have, or another way to tell them from the game's; see the two sections above.
+2. **Undo, Redo and the check's list follow the tool in hand:** with the campaign tool they are the campaign's, otherwise the level's. Saving the campaign is a button of its page, and the tool bar's Save stays the level's. Is that the wanted division, or should the campaign have a window of its own?
+3. **A campaign's file name is made from its name** the first time it is saved, and a name another own campaign's file has is refused. Should the builder type a file name instead, as for a level?
+4. **A first mission that waits for a later, open one is refused,** because the campaign format asks that a mission be opened only by missions listed before it (`0070`); the game itself would open it. Is the format's rule wanted, or should the order shown and the order of unlocking be free of each other?
+5. **A mission removed from a campaign stays named by the missions it opened,** which the check lists until the builder turns the name off. Should removing it also take it out of what opens the others?
+6. **The key 1** takes the campaign tool, since every letter is taken. Is a digit acceptable, or should the tool have no key?
+7. **0070's question 2** ("any one of several" opening a mission) is not built here either: the page offers what the format has, all of the missions named.
+
+## Images
+
+No reference image is installed by this part. Rendered with `./gradlew :client-gdx:renderProbe` and compared pixel by pixel with the images of the part's starting point (`4dcb271`):
+
+- **`editor-campaign.png` is new,** without a reference: the campaign tool on the first shipped campaign, its two missions in order, each with what opens it and its buttons, the list that adds a mission, and the two buttons.
+- **`editor.png` and `editor-mission.png` change,** each in the same four places and nowhere else (15 598 of 921 600 pixels):
+  - the tool bar's second row has the button `Kampanj` at its end;
+  - `Provkropp` has moved from the end of the second row to the third, before `Provspela här`. The tool bar had three rows already;
+  - the help line names `1 kampanj` after `J uppdrag`, so its second line ends `Ctrl+D kopiera` and its third begins `Delete ta bort`.
+  The canvas, the panels and the overview map do not move. `editor.png` differed from its reference image before this part (`0071`) and still waits for the image review.
+- **No other probe image differs.**

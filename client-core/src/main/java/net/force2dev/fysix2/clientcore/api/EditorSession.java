@@ -127,6 +127,15 @@ public final class EditorSession {
      * the level chooses it for the field in hand, or a place for a place.
      */
     MISSION,
+    /**
+     * Puts a campaign together (FX_R11.19, docs/adr/0074): the property panel shows the campaign's
+     * page, its name and description, its missions in order, each with the other missions that open
+     * it and buttons that move it up and down and remove it, a list that adds a mission from those
+     * there are, and buttons that save the campaign and start a new one. The campaign is a file of
+     * its own beside the level: while the tool is in hand, {@link Command#UNDO} and {@link
+     * Command#REDO} are the campaign's, and the check's list begins with the campaign's problems.
+     */
+    CAMPAIGN,
     /** Lets go a probe body: press where, drag its velocity (FX_R11.09). */
     PROBE,
     /** Test plays the level from where it is clicked (FX_R11.01). */
@@ -426,7 +435,9 @@ public final class EditorSession {
   }
 
   /**
-   * The levels that can be opened: the shipped ones, then the player's own (FX_R11.26).
+   * The files that can be opened: the shipped levels, then the player's own (FX_R11.26); the
+   * missions, shipped and own, each opened with its level (docs/adr/0071); and the campaigns,
+   * shipped and own, each opened in the campaign tool (docs/adr/0074).
    *
    * @return their names
    */
@@ -435,7 +446,8 @@ public final class EditorSession {
   }
 
   /**
-   * Opens a level. With changes not saved, the first time only warns.
+   * Opens a level, a mission with its level, or a campaign. With changes not saved, the first time
+   * only warns. A campaign opened leaves the level as it is, and a level opened the campaign.
    *
    * @param index its place in {@link #levels()}
    */
@@ -481,7 +493,8 @@ public final class EditorSession {
   }
 
   /**
-   * The check's errors and warnings (FX_R11.12, FX_R11.27).
+   * The check's errors and warnings (FX_R11.12, FX_R11.27); with the campaign tool in hand, the
+   * campaign's problems first (FX_R11.19).
    *
    * @return the lines
    */
