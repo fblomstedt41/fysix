@@ -62,6 +62,8 @@ class CampaignGameTest {
     game.press("Enter");
     game.playUntilResults(10);
     assertEquals("Provuppdraget: uppdraget klart", game.menu().title());
+    // The results offer the mission the win opened first (docs/adr/0078).
+    game.select("Till menyn");
     game.press("Enter");
   }
 
@@ -169,6 +171,7 @@ class CampaignGameTest {
     // Through the briefing (FX_R10.07).
     game.press("Enter");
     game.playUntilResults(10);
+    game.select("Till menyn");
     game.press("Enter");
     assertEquals(
         List.of(new ProgressDef.Entry("Anna", "missions/prov.json", 2)), saved(home).won());

@@ -189,6 +189,7 @@ public final class GameFlow {
             data.ruleNames(),
             data.ruleLives());
     made.carry(data.fighter);
+    made.missionRules(data.standardRules(MatchSetup.MISSION));
     made.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"), shippedOf(data, "waves"));
     return made;
   }
@@ -264,7 +265,7 @@ public final class GameFlow {
   }
 
   private void go(State next) {
-    if ((next == State.MAIN || next == State.SETUP)
+    if ((next == State.MAIN || next == State.SETUP || next == State.BRIEFING)
         && (state == State.RESULTS || state == State.PAUSE)) {
       // A match played with profiles' keys is over: the settings' own keys are in force again.
       input = new InputMapper(settings);
@@ -527,21 +528,40 @@ public final class GameFlow {
       case PAUSE -> {
         if (row == 0) {
           resume();
+          return;
+        }
+        // The match is left before its end: its recording is kept (FX_R18.09), and it is no match
+        // played in a profile's statistics and no loss anywhere.
+        audio.stopAll();
+        if (match.recorded()) {
+          environment.recordings().accept(match.recording());
+        }
+        if (match.mission != null && row == 1) {
+          // The same mission from its start, with the same setup (docs/adr/0078).
+          startMatch();
         } else {
-          audio.stopAll();
-          if (match.recorded()) {
-            environment.recordings().accept(match.recording());
-          }
           match = null;
           go(State.MAIN);
         }
       }
       case RESULTS -> {
-        if (row == 0 && series.winner() < 0) {
+        int after = afterResults().get(row);
+        if (after == AGAIN) {
+          // The next match of a series, or the same mission anew: a series of one, started again.
+          if (series.winner() >= 0) {
+            series = new Series(setup.winsNeeded());
+          }
           startMatch();
-        } else {
+        } else if (after == TO_MENU) {
           match = null;
           go(State.MAIN);
+        } else {
+          // On to a mission the win opened: its briefing first, as from the setup.
+          setup.level = after;
+          series = new Series(setup.winsNeeded());
+          match = null;
+          board.show(data.missions.get(setup.level).briefing());
+          go(State.BRIEFING);
         }
       }
       case SETTINGS -> {
@@ -965,6 +985,55 @@ public final class GameFlow {
     input.clearPresses();
   }
 
+  /** In {@link #afterResults()}: back to the main menu. */
+  private static final int TO_MENU = -1;
+
+  /** In {@link #afterResults()}: the match again, with the same setup. */
+  private static final int AGAIN = -2;
+
+  /**
+   * What each row of the results leads to, in the rows' order: {@link #TO_MENU}, {@link #AGAIN}, or
+   * the index of a mission to go on to. A duel, a race or the waves has the next match while the
+   * series is undecided (FX_R13.03). A mission (docs/adr/0078) is tried again after a loss; after a
+   * win it has a row for each mission of its campaign that this mission opens and that is open to
+   * the player now, in the campaign's order, and can be flown again, for more stars.
+   */
+  private List<Integer> afterResults() {
+    List<Integer> after = new ArrayList<>();
+    if (match.mission == null) {
+      if (series.winner() < 0) {
+        after.add(AGAIN);
+      }
+    } else {
+      if (match.view().mission().won()) {
+        var campaign = data.campaignOf(match.missionPath);
+        for (var entry : campaign.missions()) {
+          if (entry.after().contains(match.missionPath)
+              && progress.stillToWin(campaign, missionPlayer, entry.mission()).isEmpty()) {
+            after.add(data.missionPaths.indexOf(entry.mission()));
+          }
+        }
+      }
+      after.add(AGAIN);
+    }
+    after.add(TO_MENU);
+    return after;
+  }
+
+  /** The text of a row of the results, by what it leads to ({@link #afterResults()}). */
+  private String resultRow(int after) {
+    if (after == TO_MENU) {
+      return "results.menu";
+    }
+    if (after != AGAIN) {
+      return "results.nextMission";
+    }
+    if (match.mission == null) {
+      return "results.next";
+    }
+    return match.view().mission().won() ? "results.again" : "results.retry";
+  }
+
   private List<MenuRow> rows() {
     Texts texts = texts();
     return switch (state) {
@@ -978,15 +1047,23 @@ public final class GameFlow {
               new MenuRow(texts.get("menu.quit"), "", true));
       case SETUP -> setup.mission() ? missionRows(texts) : setup.rows(texts);
       case PAUSE ->
-          List.of(
-              new MenuRow(texts.get("pause.resume"), "", true),
-              new MenuRow(texts.get("pause.abandon"), "", true));
-      case RESULTS ->
-          series.winner() < 0
+          match.mission != null
               ? List.of(
-                  new MenuRow(texts.get("results.next"), "", true),
-                  new MenuRow(texts.get("results.menu"), "", true))
-              : List.of(new MenuRow(texts.get("results.menu"), "", true));
+                  new MenuRow(texts.get("pause.resume"), "", true),
+                  new MenuRow(texts.get("pause.restart"), "", true),
+                  new MenuRow(texts.get("pause.abandon"), "", true))
+              : List.of(
+                  new MenuRow(texts.get("pause.resume"), "", true),
+                  new MenuRow(texts.get("pause.abandon"), "", true));
+      case RESULTS -> {
+        List<MenuRow> rows = new ArrayList<>();
+        for (int after : afterResults()) {
+          // A mission to go on to is named on its row.
+          String value = after >= 0 ? data.missions.get(after).name() : "";
+          rows.add(new MenuRow(texts.get(resultRow(after)), value, true));
+        }
+        yield rows;
+      }
       case SETTINGS -> SettingsEditor.rows(settings, texts);
       case CONTROLS, REBIND -> SettingsEditor.controlRows(settings, input, controlsPlayer, texts);
       case FAILED -> List.of(new MenuRow(texts.get("menu.quit"), "", true));

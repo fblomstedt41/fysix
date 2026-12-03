@@ -138,7 +138,7 @@ public final class GameMatch {
     int index = mission == null ? data.levelsFor(MatchSetup.levelMode(mode)).get(setup.level) : -1;
     level = mission == null ? data.levels.get(index) : data.missionLevels.get(setup.level);
     levelPath = mission == null ? data.levelPaths.get(index) : mission.level();
-    rules = data.rules.get(setup.rules);
+    rules = data.rules.get(setup.ruleSet());
     players = setup.players();
     List<Pilot> pilots = new ArrayList<>();
     List<InputSource> sources = new ArrayList<>();
@@ -209,7 +209,7 @@ public final class GameMatch {
                     data,
                     build,
                     missionPath,
-                    GameData.RULE_SETS.get(setup.rules),
+                    GameData.RULE_SETS.get(setup.ruleSet()),
                     setup.difficulty(),
                     pilots.get(0),
                     flown.get(0),
@@ -219,7 +219,7 @@ public final class GameMatch {
                     data,
                     build,
                     data.levelPaths.get(index),
-                    GameData.RULE_SETS.get(setup.rules),
+                    GameData.RULE_SETS.get(setup.ruleSet()),
                     pilots,
                     flown,
                     0L,
@@ -352,13 +352,7 @@ public final class GameMatch {
                         && !edited.modes().contains(MatchSetup.DUEL)
                     ? MatchSetup.WAVES
                     : MatchSetup.DUEL;
-    RuleSet standard = data.rules.get(0);
-    for (RuleSet set : data.rules) {
-      if (set.standardFor().contains(mode) && !standard.standardFor().contains(mode)) {
-        standard = set;
-      }
-    }
-    rules = standard;
+    rules = data.rules.get(data.standardRules(mode));
     players = List.of(0);
     bots.add(false);
     Simulation simulation =

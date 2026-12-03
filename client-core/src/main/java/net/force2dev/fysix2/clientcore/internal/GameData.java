@@ -425,6 +425,24 @@ public final class GameData {
     return names;
   }
 
+  /**
+   * The rule set a mode is played under when the player has no choice of one: the first that is the
+   * standard for the mode (FX_R09.10), or, when none is, the game's first rule set. A mission is
+   * flown under it (docs/adr/0078), from the setup and in the editor's test play alike, and so is
+   * every other test play.
+   *
+   * @param mode the mode, as the simulation names it
+   * @return the rule set's place among {@link #rules}
+   */
+  int standardRules(String mode) {
+    for (int r = 0; r < rules.size(); r++) {
+      if (rules.get(r).standardFor().contains(mode)) {
+        return r;
+      }
+    }
+    return 0;
+  }
+
   List<Integer> ruleLives() {
     List<Integer> lives = new ArrayList<>();
     for (RuleSet set : rules) {

@@ -14,7 +14,8 @@ import net.force2dev.fysix2.sim.api.MatchSetup;
  * (FX_R09.01.04) the players fly together, and the row of the series chooses how hard the
  * computer's ships fly instead: a mode of one match. In the mode Mission (FX_R09.01.03) the first
  * seat that plays flies one of the game's missions, with what the mission starts it with, and the
- * row chooses the level of difficulty (docs/adr/0067).
+ * row chooses the level of difficulty (docs/adr/0067); the rule set is the one a mission is flown
+ * under, shown and not chosen (docs/adr/0078).
  */
 public final class DuelSetup {
 
@@ -233,7 +234,32 @@ public final class DuelSetup {
   private final List<String> ruleNames;
   private final List<Integer> ruleLives;
   int level;
-  int rules;
+
+  /** The rule set chosen for the modes that have a choice of one: every mode but Mission. */
+  private int rules;
+
+  /** The rule set a mission is flown under (docs/adr/0078), by its place among the rule sets. */
+  private int missionRules;
+
+  /**
+   * Says which rule set a mission is flown under. A mission is built for one rule set, so the mode
+   * Mission has no choice of it: the row shows it and cannot be changed (docs/adr/0078).
+   *
+   * @param rules the rule set's place among those the setup was given
+   */
+  void missionRules(int rules) {
+    missionRules = rules;
+  }
+
+  /**
+   * The rule set the match is played under: the one chosen, or in the mode Mission the mission's.
+   *
+   * @return its place among the rule sets the setup was given
+   */
+  int ruleSet() {
+    return mode == MISSION ? missionRules : rules;
+  }
+
   private int series;
   final Seat[] seats = {Seat.PERSON, Seat.PERSON, Seat.NONE, Seat.NONE};
   final int[] lives = {3, 3, 3, 3};
@@ -450,7 +476,8 @@ public final class DuelSetup {
             texts.get(mode == MISSION ? "setup.missionRow" : "setup.level"),
             level >= ownFrom[list()] ? texts.format("setup.ownLevel", levelName) : levelName,
             true));
-    rows.add(new MenuRow(texts.get("setup.rules"), ruleNames.get(rules), true));
+    // A mission is flown under the rule set it was built for: shown, not chosen (docs/adr/0078).
+    rows.add(new MenuRow(texts.get("setup.rules"), ruleNames.get(ruleSet()), mode != MISSION));
     if (mode == MISSION) {
       // A mission is one match: the row chooses its level of difficulty (FX_R10.04.19).
       rows.add(
@@ -561,6 +588,9 @@ public final class DuelSetup {
       }
       case 1 -> level = Math.floorMod(level + direction, levels().size());
       case 2 -> {
+        if (mode == MISSION) {
+          return;
+        }
         // A new rule set gives every player its lives; a handicap is set after it (FX_R09.10).
         rules = Math.floorMod(rules + direction, ruleNames.size());
         java.util.Arrays.fill(lives, ruleLives.get(rules));

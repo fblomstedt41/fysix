@@ -365,6 +365,11 @@ class TextWalkTest {
       // The briefing, typed out on the board (FX_R10.07).
       seen.menu(played.menu());
       played.press("Enter");
+      // A mission's pause menu, with its row that starts the mission again (docs/adr/0078).
+      played.session.frame(FRAME);
+      played.press("Escape");
+      seen.menu(played.menu());
+      played.press("Escape");
       playWatching(played, seen, 30);
       seen.menu(played.menu());
     }
