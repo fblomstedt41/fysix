@@ -1,0 +1,173 @@
+{
+  "formatVersion" : 7,
+  "name" : "Blyklotet",
+  "width" : 6000.0,
+  "height" : 5200.0,
+  "walls" : [ ],
+  "bodies" : [ {
+    "id" : "Blyklotet",
+    "x" : 3800.0,
+    "y" : 2400.0,
+    "radius" : 300.0,
+    "surfaceGravity" : 110.0,
+    "falloff" : 2.0,
+    "range" : 2400.0,
+    "orbit" : null,
+    "slingBonus" : 0.0,
+    "star" : null
+  } ],
+  "freeBodies" : [ ],
+  "spawns" : [ {
+    "x" : 700.0,
+    "y" : 2400.0,
+    "headingDegrees" : 0.0
+  } ],
+  "uniformGravity" : {
+    "x" : 0.0,
+    "y" : 0.0
+  },
+  "deadlyWalls" : false,
+  "description" : "Uppdraget Bogseringens bana: den tunga planeten Blyklotet och ett vrak som faller mot den. Gravitationen är hindret: med vraket i vajern orkar motorn en tredjedel så mycket, och nära planeten räcker det inte.",
+  "builder" : "Fysix",
+  "edge" : "soft",
+  "drag" : 0.0,
+  "fuel" : "plenty",
+  "modes" : [ "mission" ],
+  "gravityRole" : "obstacle",
+  "minView" : 160.0,
+  "maxView" : 2400.0,
+  "gravityPoints" : [ ],
+  "pads" : [ ],
+  "zones" : [ {
+    "id" : "varvet",
+    "points" : [ {
+      "x" : 300.0,
+      "y" : 2000.0
+    }, {
+      "x" : 1100.0,
+      "y" : 2000.0
+    }, {
+      "x" : 1100.0,
+      "y" : 2800.0
+    }, {
+      "x" : 300.0,
+      "y" : 2800.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 1.5,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  }, {
+    "id" : "klotets närhet",
+    "points" : [ {
+      "x" : 2900.0,
+      "y" : 1500.0
+    }, {
+      "x" : 4700.0,
+      "y" : 1500.0
+    }, {
+      "x" : 4700.0,
+      "y" : 3300.0
+    }, {
+      "x" : 2900.0,
+      "y" : 3300.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  }, {
+    "id" : "marken",
+    "points" : [ {
+      "x" : 4145.0,
+      "y" : 2400.0
+    }, {
+      "x" : 4119.0,
+      "y" : 2532.0
+    }, {
+      "x" : 4044.0,
+      "y" : 2644.0
+    }, {
+      "x" : 3932.0,
+      "y" : 2719.0
+    }, {
+      "x" : 3800.0,
+      "y" : 2745.0
+    }, {
+      "x" : 3668.0,
+      "y" : 2719.0
+    }, {
+      "x" : 3556.0,
+      "y" : 2644.0
+    }, {
+      "x" : 3481.0,
+      "y" : 2532.0
+    }, {
+      "x" : 3455.0,
+      "y" : 2400.0
+    }, {
+      "x" : 3481.0,
+      "y" : 2268.0
+    }, {
+      "x" : 3556.0,
+      "y" : 2156.0
+    }, {
+      "x" : 3668.0,
+      "y" : 2081.0
+    }, {
+      "x" : 3800.0,
+      "y" : 2055.0
+    }, {
+      "x" : 3932.0,
+      "y" : 2081.0
+    }, {
+      "x" : 4044.0,
+      "y" : 2156.0
+    }, {
+      "x" : 4119.0,
+      "y" : 2268.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  } ],
+  "gates" : [ ],
+  "turrets" : [ ],
+  "pickups" : [ ],
+  "containers" : [ ],
+  "mines" : [ ],
+  "enemies" : [ ],
+  "paths" : [ ],
+  "waves" : [ ],
+  "doors" : [ ],
+  "cargo" : [ {
+    "id" : "vraket",
+    "x" : 2280.0,
+    "y" : 3920.0,
+    "radius" : 12.0,
+    "mass" : 30.0,
+    "fragility" : 1.2
+  } ]
+}

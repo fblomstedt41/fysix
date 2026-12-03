@@ -23,11 +23,13 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/weapons/mine.json` | Vapen: minläggarens minor | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/shrapnel.json` | Splitter från en explosion | Skriven för projektet | Projektets egen; beställaren äger |
 | `levels/bastionerna.json` | Bana: Bastionerna (duell) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
+| `levels/blyklotet.json` | Bana: Blyklotet (uppdraget Bogseringen, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/brunnen.json` | Bana: Brunnen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/budvagen.json` | Bana: Budvägen (uppdraget Budet, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/flyglabb.json` | Bana: Flyglabbet | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/grottan.json` | Bana: Grottan | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/gruvan.json` | Bana: Gruvan (duell, grotta) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
+| `levels/harden.json` | Bana: Härden (uppdraget Bärgning, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/jatten.json` | Bana: Jätten (uppdraget Snålskjuts, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/kanalen.json` | Bana: Kanalen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/manringen.json` | Bana: Månringen | Skriven för hand i banformatet | Projektets egen; beställaren äger |
@@ -42,7 +44,9 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `missions/slungan.json` | Uppdrag: Slungan, på Månporten (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/snalskjuts.json` | Uppdrag: Snålskjuts, på Jätten (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/budet.json` | Uppdrag: Budet, på Budvägen (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
-| `campaigns/stjarnvagen.json` | Kampanj: Stjärnvägen, övningen och uppdragen efter den, vart och ett öppnat av det före (`docs/adr/0073`) | Skriven för projektet i kampanjformatet | Projektets egen; beställaren äger |
+| `missions/bogseringen.json` | Uppdrag: Bogseringen, på Blyklotet (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `missions/bargning.json` | Uppdrag: Bärgning, på Härden (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `campaigns/stjarnvagen.json` | Kampanj: Stjärnvägen, övningen och uppdragen efter den, vart och ett öppnat av det före (`docs/adr/0073`, `0075`) | Skriven för projektet i kampanjformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/pass.vert` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
