@@ -46,6 +46,7 @@ import net.force2dev.fysix2.clientcore.api.HomeFiles;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Ring;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 
 /**
  * Renders fixed scenes through the real pipeline in a hidden window and writes them as PNG files,
@@ -79,8 +80,14 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *       hover in hand and the goal's zone, which a click chooses, ringed (no reference image yet:
  *       the image review judges it)
  *   <li>{@code editor-campaign.png}: the editor's campaign tool on the first shipped campaign, its
- *       missions in order, each with what opens it and its buttons (docs/adr/0074; no reference
- *       image yet: the image review judges it)
+ *       missions in order, each with what opens it, as boxes on as many lines as the panel's width
+ *       needs, and its buttons (docs/adr/0074; no reference image yet: the image review judges it)
+ *   <li>{@code editor-campaign-long.png}: the campaign tool on a campaign of forty missions whose
+ *       files have long names and are not there: a name broken onto lines, and boxes one to a line
+ *       with their words cut (no reference image: the image review judges it)
+ *   <li>{@code layout.txt}: for each editor window above, laid out at 1280 by 720 and at the
+ *       smallest window the interface is laid out for, what of it was cut at the property panel's
+ *       edge or the window's; a line per window that says nothing was, when nothing was
  *   <li>{@code game-menu.png}, {@code game-setup.png}, {@code game-split.png}, {@code
  *       game-pause.png}, {@code game-shared.png}: the main menu, the duel's setup, a split duel,
  *       the pause and a shared duel
@@ -147,6 +154,8 @@ public final class RenderProbe extends ApplicationAdapter {
       renderEditor();
       renderMissionEditor();
       renderCampaignEditor();
+      renderLongCampaign();
+      Files.write(outputDir.resolve(LAYOUT_REPORT), layout);
       measureFullChain();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -462,11 +471,80 @@ public final class RenderProbe extends ApplicationAdapter {
     renderEditorScreen(editor, "editor-campaign.png");
   }
 
-  /** The editor's window as it is, drawn at 1280 by 720 and written to a file. */
+  /** How many missions the long campaign has. */
+  private static final int LONG_CAMPAIGN = 40;
+
+  /**
+   * The campaign tool on a campaign of the player's own that is far longer than the shipped one,
+   * its forty missions named by long file names that are not there: what the page does with more
+   * boxes and longer words than its panel holds (docs/adr/0074, addendum 2026-12-03).
+   */
+  private void renderLongCampaign() {
+    StringBuilder campaign =
+        new StringBuilder(
+            "{ \"formatVersion\": 1, \"name\": \"En lång kampanj\", \"description\": \"\","
+                + " \"missions\": [");
+    for (int m = 0; m < LONG_CAMPAIGN; m++) {
+      campaign
+          .append(m == 0 ? "" : ",")
+          .append("{ \"mission\": \"")
+          .append(longMission(m))
+          .append("\", \"after\": [")
+          .append(m == 0 ? "" : "\"" + longMission(m - 1) + "\"")
+          .append("] }");
+    }
+    campaign.append("] }");
+    byte[] file = campaign.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    GameSession game =
+        openGame(
+            RenderProbe::asset,
+            new NoFiles() {
+              @Override
+              public byte[] read(String name) {
+                return name.equals("campaigns/lang.json") ? file : null;
+              }
+
+              @Override
+              public List<String> list(String folder) {
+                return folder.equals("campaigns") ? List.of("lang.json") : List.of();
+              }
+            });
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    List<String> files = editor.levels();
+    editor.open(files.indexOf("campaigns/lang.json (egen kampanj)"));
+    renderEditorScreen(editor, "editor-campaign-long.png");
+  }
+
+  private static String longMission(int mission) {
+    return "missions/ett-uppdrag-med-ett-mycket-langt-filnamn-nummer-" + mission + ".json";
+  }
+
+  /** The file that says, for each editor window laid out, what of it was cut at an edge. */
+  static final String LAYOUT_REPORT = "layout.txt";
+
+  /** What ends the line of a window in which nothing was cut. */
+  static final String NOTHING_CUT = ": nothing cut";
+
+  /** The lines of {@link #LAYOUT_REPORT}. */
+  private final List<String> layout = new ArrayList<>();
+
+  /**
+   * The editor's window as it is, drawn at 1280 by 720 and written to a file, and laid out once
+   * more in the smallest window the interface is laid out for; what is cut at an edge in either is
+   * noted for {@link #LAYOUT_REPORT}.
+   */
   private void renderEditorScreen(EditorSession editor, String file) {
+    renderEditorScreen(editor, ScreenLayout.REFERENCE_WIDTH, ScreenLayout.REFERENCE_HEIGHT, file);
+    renderEditorScreen(editor, ScreenLayout.SMALLEST_WIDTH, ScreenLayout.SMALLEST_HEIGHT, null);
+    layout.add("");
+  }
+
+  /** Lays the editor's window out in a window of a size and notes what is cut; draws to a file. */
+  private void renderEditorScreen(EditorSession editor, int width, int height, String file) {
     EditorSkin.load();
-    int width = 1280;
-    int height = 720;
     EditorScreen screen = new EditorScreen(editor, key -> false);
     FrameBuffer target = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
     try {
@@ -491,7 +569,19 @@ public final class RenderProbe extends ApplicationAdapter {
       for (int i = 3; i < bytes.limit(); i += 4) {
         bytes.put(i, (byte) 0xFF);
       }
-      write(file, pixels);
+      if (file != null) {
+        write(file, pixels);
+      } else {
+        pixels.dispose();
+      }
+      String window = editor.propertiesTitle() + " in " + width + " by " + height;
+      List<String> cut = screen.cut();
+      if (cut.isEmpty()) {
+        layout.add(window + NOTHING_CUT);
+      }
+      for (String fault : cut) {
+        layout.add(window + ": " + fault);
+      }
     } finally {
       HdpiUtils.setMode(HdpiMode.Logical);
       screen.dispose();
@@ -512,34 +602,38 @@ public final class RenderProbe extends ApplicationAdapter {
   }
 
   private static GameSession openGame(LabSession.Assets assets) {
+    return openGame(assets, new NoFiles());
+  }
+
+  private static GameSession openGame(LabSession.Assets assets, HomeFiles home) {
     return GameSession.open(
         assets,
         new GameSession.Environment(
-            System.getLogger("probe"),
-            AudioPort.SILENT,
-            "probe",
-            replay -> {},
-            new HomeFiles() {
-              @Override
-              public byte[] read(String name) {
-                return null;
-              }
+            System.getLogger("probe"), AudioPort.SILENT, "probe", replay -> {}, home));
+  }
 
-              @Override
-              public boolean write(String name, byte[] content) {
-                return false;
-              }
+  /** A player without files of their own, which nothing can be written for. */
+  private static class NoFiles implements HomeFiles {
+    @Override
+    @SuppressWarnings("ReturnsNullCollection") // HomeFiles: null means no such file.
+    public byte[] read(String name) {
+      return null;
+    }
 
-              @Override
-              public java.util.List<String> list(String folder) {
-                return java.util.List.of();
-              }
+    @Override
+    public boolean write(String name, byte[] content) {
+      return false;
+    }
 
-              @Override
-              public String setAside(String name) {
-                return name;
-              }
-            }));
+    @Override
+    public List<String> list(String folder) {
+      return List.of();
+    }
+
+    @Override
+    public String setAside(String name) {
+      return name;
+    }
   }
 
   private static void press(GameSession game, String key) {

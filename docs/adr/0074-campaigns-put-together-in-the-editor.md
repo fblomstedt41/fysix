@@ -230,3 +230,58 @@ This part was built beside `0073`, which removed `GameData.MISSIONS` and moved t
 - The campaign tool's tests take the tests' game's missions from `GameSessionTest.MISSIONS` (those the test campaign lists) and read files as the tests' game does (`GameSessionTest.file`). In the tests' game the test campaign lies under the shipped campaign's path, so the file list names that path.
 - A new test, `theCampaignTheGameShipsWithOpensInTheToolWholeWithEveryMissionItLists`, opens the campaign the game ships with, Stjärnvägen, in the tool: it opens with nothing to remark on, lists every mission, leaves none to add, and a new campaign is offered every one of them.
 - The probe's `editor-campaign.png` now shows the shipped campaign. No reference image is installed; the image review at the W7 gate judges it.
+
+## Addendum 2026-12-03: the campaign's page fits its panel (the W7 image review, H2)
+
+Changes `clientcore.api`: `EditorSession.opened()`, new; `EditorSession.title()` names the campaign while its tool is in hand; `ScreenLayout.EDITOR_PANEL_WIDTH` (`ScreenLayout` is `0070`'s, addendum of the same day). The rows of the campaign's page are unchanged: what changed is how `client-gdx`'s property panel lays a row out.
+
+**What was wrong.** The image review of the W7 gate (`docs/waves/W7/bilder-grind.md`, H2) rejected `editor-campaign.png`: each mission's row "Öppnas av" had one box for each other mission of the campaign, all on one line, in a panel 400 pixels wide that does not scroll sideways. With eleven missions two or three boxes showed, and from mission 5 on the ticked one was outside the panel, where it could be neither seen nor clicked. Mission names with their files were cut too. The tests went through `EditorSession` and asserted the rows, not where the panel puts them. The line above that says the page fits "for the shipped campaign of two missions" was true of two.
+
+### Decisions
+
+- **The fault is the panel's, and so is the fix.** A row of choices (`Kind.CHOICES`) is any set of a list, each on or off: the campaign's "Öppnas av", and also a level's modes, the groups a wave sends, the waves that send a group and the objects a goal names. All of them were laid out as boxes on one line. The row itself says the right thing, so the page keeps its rows, and the panel lays out any row so that it fits:
+  - **boxes that do not fit beside their label stand under it,** on as many lines as the panel's width needs, each line laid out by the boxes' own widths, as the tool bar's rows are since the W6 gate. Boxes that do fit beside the label stay there, so a short row looks as it did;
+  - **a box whose own word is wider than the panel** is as wide as the panel and shows its word cut, with `...`;
+  - **a text that is only shown** (`Kind.INFO`) is broken onto lines in its place: a mission's name with its file, and a file name with no space in it, which is broken where the line ends;
+  - **a list to choose from** (`Kind.CHOICE`) is no wider than its place and shows its chosen word cut with `...`; the list that drops down shows the words whole, and libGDX moves it to the left when it would pass the window's right edge.
+- **The panel lays its rows out by its width,** which it knows once the window has been laid out: the first frame of a page is laid out as before and the next one fitted. So that the panel has one width and not two to go between, the scroll bar of the panels keeps its place also when the panels are short enough not to need it.
+- **What the page can do is as it was:** each mission is opened by any set of the campaign's other missions, never itself; a name that is no mission of the campaign is offered so that it can be turned off; the check's rules are the check's. No row, path or word of the page changed, so `EditorCampaignTest` and `TextWalkTest` are as they were for it.
+- **The page grows with the square of the campaign.** Each mission has a box for each other one, three to a line with the shipped names: four lines for each of eleven missions, and thirteen for each of forty with names of that length; a box whose word fills the panel stands alone on its line. Everything is reachable by scrolling the panel, and nothing is cut, but a long campaign makes a long page. A list to pick from would grow with the campaign and no faster; that is question 10.
+- **The title and the list of files name the campaign** (N6 of the same review). With the campaign tool in hand and a campaign in it, the window's title is the campaign's: `Editor: kampanjen Stjärnvägen, campaigns/stjarnvagen.json`, with `(ändrad)` when it has changes and `inte sparad` in the file's place before it has one. With any other tool the title is the level's, as before. The list of files at the top of the panel shows the file last asked for (`EditorSession.opened()`), whoever asked: it showed the first level's name whenever a file was opened some other way than by the list itself, as in the probe. After that the list is the player's to choose in.
+- **The help line keeps a key with what it does** (N5): the one space between them is not a place to break the line at, so the line no longer ends with `J` and begins the next with `uppdrag`. This is the panel's too (`EditorScreen`): the text is unchanged.
+
+### The guard
+
+- **Where the widgets land is measured where they are laid out.** libGDX's widgets place themselves, with a skin's frames and a font, and that needs the graphics card's window. So the render probe measures: for each editor window it draws, laid out at 1280 by 720 and once more at 1024 by 640 (`0070`'s smallest window), it asks the window what is cut (`EditorScreen.cut()`): a widget of the property panel whose right edge passes the panel's, and a button, the title, the status line or the help that passes the window's. It writes the answer to `layout.txt`, and `EditorLayoutRenderTest` (tag `render`, so in `check`, not in `quick`) fails on any line that is not "nothing cut". The pages measured are the probe's: a body's properties, a goal of the mission tool, the campaign tool on the shipped campaign, and the campaign tool on a campaign of forty missions with long file names.
+- **In `client-core`, what the panel cannot break is measured in the font** (`EditorPanelFitTest`, in `quick`): for the shipped campaign and for one of sixty own missions with long names, no row's label, no button's word and no box with the beginning of its word is wider than the panel's 400 pixels less its scroll bar, by `TextMetrics`. It takes the widgets' frames as allowances written in the test, so it is a first line, not the measure: the measure is `layout.txt`.
+- **Not covered:** the lists that drop down; the panel's other pages with rows of many boxes (a goal that names many objects, a wave of many groups), which the panel now lays out the same way but no probe page shows; windows smaller than 1024 by 640; and the picture itself, which the image review judges.
+
+### What the tests show
+
+- `EditorCampaignTest` and `TextWalkTest`: unchanged, and passing: the page's rows are what they were.
+- `EditorPanelFitTest`: the guard above; and the title and the file last asked for, through `EditorSession`: nothing asked for at first, the campaign's line once it is opened, the title naming the campaign and its file, a change shown, the level's title with another tool in hand, a new campaign without a file, and a level asked for next.
+- `EditorLayoutRenderTest`: nothing cut in any of the eight windows measured.
+
+### Planted faults
+
+**No row of the table above changed:** its faults are planted in the document, the check and the tool's rows, which are as they were, and the tests that catch them are unchanged. Three more were planted for this addendum, each alone and in a form that compiles, and put back:
+
+| Fault | Planted | Caught by |
+|---|---|---|
+| L1 | the panel puts a row's boxes on one line whatever their width, as it did | `layout.txt`: 3,628 lines of widgets past the panel's edge, the shipped campaign's among them (`missions.0.after: a widget ends 432.0 of 383.0`), which `EditorLayoutRenderTest` fails on |
+| L2 | the title is the level's with the campaign tool in hand | `EditorPanelFitTest.theTitleAndTheFileLastAskedForNameTheCampaignWhileItsToolIsInHand` |
+| L3 | the file asked for is always taken to be the first | the same test |
+
+### Questions for the customer
+
+10. **"Öppnas av" as boxes or as a list.** The boxes are kept and wrapped onto lines, so every other mission is one click from on or off and all are in view; the page then grows with the square of the campaign. Should it be a short text of the missions chosen with a list to add or take one away, which stays short however long the campaign is?
+11. **The window's title is the campaign's while its tool is in hand,** and the level's otherwise. Is that right, or should the title always name both?
+12. **The panel is 400 pixels wide in every window.** In a window wider than 1280 the canvas takes the room. Should the panel grow too?
+
+### Images
+
+No reference image is installed. Rendered with `./gradlew :client-gdx:renderProbe`:
+
+- **`editor-campaign.png`** changes: each mission's boxes stand under "Uppdrag n: Öppnas av", three to a line, all ten in view with their names whole; the mission's name and file stand whole on one line; the title names the campaign and the list of files shows it.
+- **`editor-campaign-long.png`** is new: the campaign tool on forty missions whose files have long names and are not there.
+- **`editor.png` and `editor-mission.png` change,** though both were approved at the W7 gate: the help's first line now ends `U grupp` and its second begins `J uppdrag` (N5), and in `editor-mission.png` the list of files shows `missions/ovningen.json (uppdrag)` where it showed the first level (N6). Nothing else of them moves: wrapping the texts shown and letting the lists shrink moved no pixel of either, by their SHA-256 before the two notes were mended. They come back to the image review.

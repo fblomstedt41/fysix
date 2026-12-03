@@ -221,6 +221,8 @@
     "lab.restartHelp" : "R restarts with the starting values. Esc quits.",
     "editor.title" : "Editor: {0}",
     "editor.titleModified" : "Editor: {0} (changed)",
+    "editor.titleCampaign" : "Editor: the campaign {0}, {1}",
+    "editor.titleCampaignModified" : "Editor: the campaign {0}, {1} (changed)",
     "editor.newLevel" : "new level",
     "editor.theLevel" : "The level",
     "editor.undo" : "Undo",

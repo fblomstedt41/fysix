@@ -27,6 +27,12 @@ public final class ScreenLayout {
   /** The height of the smallest window the interface is laid out to fit, in pixels. */
   public static final int SMALLEST_HEIGHT = 640;
 
+  /**
+   * The width of the panels at the right of the editor's window, in pixels (docs/adr/0074). The
+   * panels do not scroll sideways, so a row of theirs must fit this width less the scroll bar's.
+   */
+  public static final int EDITOR_PANEL_WIDTH = 400;
+
   private ScreenLayout() {}
 
   /**

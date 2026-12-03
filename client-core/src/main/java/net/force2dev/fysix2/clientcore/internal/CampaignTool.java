@@ -278,6 +278,24 @@ final class CampaignTool {
 
   // ---- The page
 
+  /** Tells whether a campaign is in hand: one made or opened. */
+  boolean inHand() {
+    return document != null;
+  }
+
+  /**
+   * The window's title while the campaign is what is being built: its name, its file or that it has
+   * none yet, and whether it has changes not saved.
+   */
+  String windowTitle() {
+    String file =
+        document.fileName() == null ? m.texts.get("editor.campaignNotSaved") : document.fileName();
+    return m.texts.format(
+        document.modified() ? "editor.titleCampaignModified" : "editor.titleCampaign",
+        document.campaign().name(),
+        file);
+  }
+
   /**
    * The heading of the campaign's page.
    *

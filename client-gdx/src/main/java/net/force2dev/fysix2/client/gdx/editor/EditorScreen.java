@@ -30,6 +30,7 @@ import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.EditorSession.Heading;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
+import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 
 /**
  * The editor's window: VisUI widgets and the canvas over an {@link EditorSession}. It places the
@@ -40,7 +41,7 @@ import net.force2dev.fysix2.clientcore.api.FrameContext;
 public final class EditorScreen implements Disposable {
 
   /** The width of the panels on the right, in pixels. */
-  private static final float PANEL_WIDTH = 400;
+  private static final float PANEL_WIDTH = ScreenLayout.EDITOR_PANEL_WIDTH;
 
   /** The size of the overview map in the canvas's lower left corner, in pixels. */
   private static final int MAP_WIDTH = 200;
@@ -84,6 +85,9 @@ public final class EditorScreen implements Disposable {
 
   /** Whether the canvas took the press going on, so that its drags and release are the canvas's. */
   private boolean pressing;
+
+  /** The file the list of files last showed as asked for, so that it follows the editor once. */
+  private String shownOpened = "";
 
   /**
    * Makes the screen. VisUI must be loaded ({@link EditorSkin#load()}).
@@ -185,6 +189,9 @@ public final class EditorScreen implements Disposable {
     VisScrollPane scroll = new VisScrollPane(side);
     scroll.setFadeScrollBars(false);
     scroll.setScrollingDisabled(true, false);
+    // The scroll bar keeps its place when the panels are short, so that the property panel, which
+    // lays its rows out by its width, has one width and not two to go between.
+    scroll.setForceScroll(false, true);
     return scroll;
   }
 
@@ -311,6 +318,30 @@ public final class EditorScreen implements Disposable {
   }
 
   /**
+   * What of the window is cut at an edge as it is laid out now, for the tests that measure it
+   * (docs/adr/0074, addendum 2026-12-03): a widget of the property panel that passes the panel's
+   * right edge, and a button, the title, the status line or the help that passes the window's. Call
+   * after {@link #render}.
+   *
+   * @return a line for each such widget; empty when everything is inside
+   */
+  public List<String> cut() {
+    List<String> cut = new ArrayList<>(properties.cut());
+    float width = stage.getViewport().getWorldWidth();
+    List<Actor> framed = new ArrayList<>(commands);
+    framed.addAll(tools);
+    framed.addAll(List.of(title, status, help));
+    for (Actor widget : framed) {
+      float right = widget.localToStageCoordinates(new Vector2(widget.getWidth(), 0)).x;
+      float bottom = widget.localToStageCoordinates(new Vector2(0, 0)).y;
+      if (right > width + 0.5f || bottom < -0.5f) {
+        cut.add("outside the window, to " + right + " of " + width + ": " + widget);
+      }
+    }
+    return cut;
+  }
+
+  /**
    * Shows the editor as it is now and draws it.
    *
    * @param seconds the time since the previous frame
@@ -349,7 +380,7 @@ public final class EditorScreen implements Disposable {
     try {
       title.setText(EditorSkin.printable(editor.title()));
       status.setText(EditorSkin.printable(editor.status()));
-      help.setText(EditorSkin.printable(editor.help()));
+      help.setText(keptTogether(EditorSkin.printable(editor.help())));
       show(commands, editor.buttons());
       show(tools, editor.tools());
       properties.refresh();
@@ -365,6 +396,15 @@ public final class EditorScreen implements Disposable {
       editor.levels().forEach(level -> files.add(EditorSkin.printable(level)));
       if (!files.equals(listOf(levels))) {
         levels.setItems(files.toArray(new String[0]));
+      }
+      // The list shows the file last asked for, whoever asked; after that it is the player's to
+      // choose in again.
+      String opened = EditorSkin.printable(editor.opened());
+      if (!opened.equals(shownOpened)) {
+        shownOpened = opened;
+        if (files.contains(opened)) {
+          levels.setSelectedIndex(files.indexOf(opened));
+        }
       }
     } finally {
       updating = false;
@@ -398,6 +438,14 @@ public final class EditorScreen implements Disposable {
       used += wide;
     }
     toolBar.add(row).left().padTop(toolBar.getChildren().isEmpty() ? 0 : 2);
+  }
+
+  /**
+   * The help line with each key kept on the line of what it does: the one space between them is
+   * made one the line is not broken at; the help's parts stand two spaces apart, where it is.
+   */
+  private static String keptTogether(String help) {
+    return help.replaceAll("(?<! ) (?! )", "\u00a0");
   }
 
   private static List<String> listOf(VisSelectBox<String> box) {

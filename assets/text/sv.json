@@ -221,6 +221,8 @@
     "lab.restartHelp" : "R börjar om med startvärdena. Esc avslutar.",
     "editor.title" : "Editor: {0}",
     "editor.titleModified" : "Editor: {0} (ändrad)",
+    "editor.titleCampaign" : "Editor: kampanjen {0}, {1}",
+    "editor.titleCampaignModified" : "Editor: kampanjen {0}, {1} (ändrad)",
     "editor.newLevel" : "ny bana",
     "editor.theLevel" : "Banan",
     "editor.undo" : "Ångra",
