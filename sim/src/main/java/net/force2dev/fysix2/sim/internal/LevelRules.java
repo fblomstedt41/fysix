@@ -44,8 +44,13 @@ public final class LevelRules {
   }
 
   /**
-   * Lists everything that makes a match unplayable: what makes its level unplayable for any of its
-   * ship classes, and a ship class that carries a weapon the match does not have.
+   * Lists everything that makes a match unplayable, as {@link
+   * net.force2dev.fysix2.sim.api.Simulations#check(MatchSetup)} says: first a weapon or a computer
+   * ship class without a name, alone; then a level not for the mode, a race without a gate, the
+   * Waves' players on more than one team, a turret's weapon the match lacks or that lays mines, a
+   * pilot's class carrying a weapon the match lacks, and what makes the level unplayable for the
+   * pilots' classes; and, when all that holds, the computer ships (FX_R12.06): their slots in level
+   * A, their classes and weapons, their places, the room round them and their engines.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played

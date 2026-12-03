@@ -47,19 +47,23 @@ public final class Simulations {
 
   /**
    * Lists what makes a match unplayable: what {@link #check(LevelDef, TuningSet, int)} finds for
-   * any of its ship classes, a level not made for the match's mode, a ship class or a turret that
-   * carries a weapon the match does not have, and a turret given a weapon that lays mines, since a
-   * turret fires shots. Every start point must fit the largest ship and let the weakest engine lift
-   * off, since a ship may come back at any of them; the engine is weighed down by the equipment and
-   * the rounds each pilot starts with (FX_R03.06). In the mode Waves the players must share the
-   * first player's team (FX_R09.01.04). A computer ship's class must be among the match's {@link
-   * MatchSetup#ships()}, carry only weapons the match has, and its place must fit it and let its
-   * engine lift off, as a start point's (FX_R12.06). Its place must also leave room, clear of walls
-   * and bodies, for a ship it pushes aside when it comes in: its own radius and twice the largest
-   * ship's, a player's or the computer's, as a race's gate does. A weapon of the match, or a ship
-   * class of {@link MatchSetup#ships()}, without a name is reported alone, since ships and turrets
-   * name their weapons and computer ships their classes, and nothing else can be judged without it.
-   * Like the other check it never throws, whatever a level or a class made in memory holds.
+   * any of its ship classes, a level not made for the match's mode, a race on a level without a
+   * gate, a ship class or a turret that carries a weapon the match does not have, and a turret
+   * given a weapon that lays mines, since a turret fires shots. Every start point must fit the
+   * largest ship and let the weakest engine lift off, since a ship may come back at any of them;
+   * the engine is weighed down by the equipment and the rounds each pilot starts with (FX_R03.06).
+   * In the mode Waves the players must share the first player's team (FX_R09.01.04). A computer
+   * ship's class must be among the match's {@link MatchSetup#ships()}, carry only weapons the match
+   * has, and its place must fit it and let its engine lift off, as a start point's (FX_R12.06). Its
+   * place must also leave room, clear of walls and bodies, for a ship it pushes aside when it comes
+   * in: its own radius and twice the largest ship's, a player's or the computer's, as a race's gate
+   * does. The level's loose objects, containers, mines and turrets, the players' ships and the
+   * computer's slots must together fit level A (FX_R05.01.01): one slot for each computer ship in
+   * play from the start and, in the mode Waves, as many as the largest wave sends in. A weapon of
+   * the match, or a ship class of {@link MatchSetup#ships()}, without a name is reported alone,
+   * since ships and turrets name their weapons and computer ships their classes, and nothing else
+   * can be judged without it. Like the other check it never throws, whatever a level or a class
+   * made in memory holds.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played

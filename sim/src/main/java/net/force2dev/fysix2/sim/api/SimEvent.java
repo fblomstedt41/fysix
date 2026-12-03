@@ -245,12 +245,15 @@ public sealed interface SimEvent
 
   /**
    * The match is over (FX_R09.01.01): one team is left with ships in the match, none is, or the
-   * time is up. In the mode Waves (FX_R09.01.04) the players' team wins when the last wave is
-   * beaten, or when the time runs out with one of them in play, and loses when none is left.
+   * time is up. A race (FX_R09.01.02) is over when every racer has finished, when the first has in
+   * {@link MatchSetup#RACE_FIRST}, or when the time is up; the winner is the team of the fastest
+   * finished time, penalties included, and -1 when no racer finished. In the mode Waves
+   * (FX_R09.01.04) the players' team wins when the last wave is beaten, or when the time runs out
+   * with one of them in play, and loses when none is left.
    *
    * @param tick the step in which it happened
-   * @param winner the winning team; -1 for a draw in a duel or a race, and in the mode Waves for
-   *     the players' loss, since the computer's ships are no team that wins
+   * @param winner the winning team; -1 for a draw in a duel, for a race no racer finished, and in
+   *     the mode Waves for the players' loss, since the computer's ships are no team that wins
    */
   record MatchOver(long tick, int winner) implements SimEvent {}
 
