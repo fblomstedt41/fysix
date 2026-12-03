@@ -11,9 +11,9 @@ import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
-import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -52,6 +52,17 @@ public final class LevelRules {
    */
   public static List<String> problems(MatchSetup setup) {
     List<String> problems = new ArrayList<>();
+    for (int w = 0; w < setup.weapons().size(); w++) {
+      String id = setup.weapons().get(w).id();
+      if (id == null || id.isBlank()) {
+        // Ships and turrets name their weapons; nothing more can be judged without the name. The
+        // format refuses such a weapon in a file (architecture review W6, N5).
+        problems.add("weapons[" + w + "].id: must not be empty");
+      }
+    }
+    if (!problems.isEmpty()) {
+      return problems;
+    }
     if (!setup.level().modes().contains(MatchSetup.levelMode(setup.mode()))) {
       problems.add("the level is not for the mode '" + setup.mode() + "' (FX_R09.02)");
     }
@@ -81,6 +92,15 @@ public final class LevelRules {
                 + "]: fires the weapon '"
                 + turret.weapon()
                 + "', which the match does not have");
+      } else if (setup.weapons().get(weapons.indexOf(turret.weapon())).laysMines()) {
+        // A turret fires shots; one of a weapon that lays mines would never go off, and the
+        // field would have no effect (FX_R07.04; architecture review W6, N1).
+        problems.add(
+            "turrets["
+                + turret.id()
+                + "].weapon: '"
+                + turret.weapon()
+                + "' lays mines, and a turret fires shots");
       }
     }
     for (int i = 0; i < setup.pilots().size(); i++) {
@@ -147,6 +167,19 @@ public final class LevelRules {
         problems.add(where + "group: no wave sends in the group '" + enemy.group() + "'");
       }
     }
+    for (PathDef path : level.paths()) {
+      // A ship told to fly to a point beyond the field flies into the edge (architecture review
+      // W6, N3).
+      for (int p = 0; p < path.points().size(); p++) {
+        Point point = path.points().get(p);
+        if (point.x() < 0
+            || point.y() < 0
+            || point.x() > level.width()
+            || point.y() > level.height()) {
+          problems.add("paths[" + path.id() + "].points[" + p + "]: outside the playing field");
+        }
+      }
+    }
     for (int w = 0; w < level.waves().size(); w++) {
       for (String group : level.waves().get(w).groups()) {
         if (level.enemies().stream().noneMatch(e -> e.group().equals(group))) {
@@ -206,6 +239,18 @@ public final class LevelRules {
             new Zones(level.zones()),
             Rules.of(setup.rules(), level));
     double[] gravity = new double[2];
+    // The largest ship that may stand on a computer ship's place when it comes in: a player's, or
+    // another computer ship's.
+    double largest = 0;
+    for (Pilot pilot : setup.pilots()) {
+      largest = StrictMath.max(largest, pilot.ship().radius());
+    }
+    for (EnemyDef enemy : level.enemies()) {
+      ShipDef ship = Computers.classOf(enemy, setup.ships());
+      if (ship != null) {
+        largest = StrictMath.max(largest, ship.radius());
+      }
+    }
     for (EnemyDef enemy : level.enemies()) {
       String where = "enemies[" + enemy.id() + "]";
       ShipDef ship = Computers.classOf(enemy, setup.ships());
@@ -225,7 +270,22 @@ public final class LevelRules {
                   + "', which the match does not have");
         }
       }
+      int before = problems.size();
       placement(level, walls, bodies, enemy.x(), enemy.y(), ship.radius(), true, where, problems);
+      if (problems.size() == before) {
+        // A ship already there is pushed aside, its radius and the incoming one's away, and must
+        // have room there too, as at a race's gate (flight lab W6, H1).
+        placement(
+            level,
+            walls,
+            bodies,
+            enemy.x(),
+            enemy.y(),
+            ship.radius() + 2 * largest + 1,
+            false,
+            where + " (room for a ship pushed aside)",
+            problems);
+      }
       pullAt.at(enemy.x(), enemy.y(), gravity);
       double pull =
           StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1])
@@ -579,36 +639,21 @@ public final class LevelRules {
     }
     for (int b = 0; b < bodies.count; b++) {
       BodyDef body = bodies.defs[b];
-      OrbitDef orbit = body.orbit();
       double reach = body.radius() + radius;
-      if (orbit == null) {
+      if (body.orbit() == null) {
         if (distance(x, y, body.x(), body.y()) < reach) {
           problems.add(where + ": inside the body '" + body.id() + "'");
         }
-      } else {
-        // The body sweeps a ring around its centre, when that centre stands still.
-        double centreX = orbit.centerX();
-        double centreY = orbit.centerY();
-        boolean fixedCentre = orbit.around() == null;
-        for (BodyDef other : bodies.defs) {
-          if (other.id().equals(orbit.around()) && other.orbit() == null) {
-            centreX = other.x();
-            centreY = other.y();
-            fixedCentre = true;
-          }
-        }
+      } else if (fixed && bodies.circlesStillCentre(b)) {
         // A ship must not start where a body will run it over, nor stand there anchored, as a
         // turret or an anchored mine does: nothing pushes it aside. A loose object may lie in a
         // body's path, as long as it does not start inside the body.
-        if (fixedCentre && fixed) {
-          double fromCentre = distance(x, y, centreX, centreY);
-          if (StrictMath.abs(fromCentre - orbit.radius()) < reach) {
-            problems.add(where + ": in the path of the body '" + body.id() + "'");
-          }
-        } else if (distance(x, y, bodies.x[b], bodies.y[b]) < reach) {
-          // Checked where the body is at the start.
-          problems.add(where + ": inside the body '" + body.id() + "'");
+        if (bodies.inPathOf(b, x, y, radius)) {
+          problems.add(where + ": in the path of the body '" + body.id() + "'");
         }
+      } else if (distance(x, y, bodies.x[b], bodies.y[b]) < reach) {
+        // Checked where the body is at the start.
+        problems.add(where + ": inside the body '" + body.id() + "'");
       }
     }
   }

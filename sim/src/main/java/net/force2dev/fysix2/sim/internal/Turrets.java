@@ -13,10 +13,11 @@ import net.force2dev.fysix2.sim.api.TurretState;
  * step a turret picks, among the ships it may aim at, the one its shot would meet soonest: a ship
  * in play, not protected, not of its team, that a shot from the turret can reach within its life,
  * at a point within the field of view and with no wall or body between. It leads the ship for the
- * shot's speed as if the ship flies on straight and the shot does too: it does not allow for
- * gravity, which is the lowest of the difficulties FX_R06.10 names. Its barrel turns toward that
- * point no faster than the turn rate, never leaving the field of view, and it fires along the
- * barrel when the barrel points within the aim tolerance of the point and its weapon is ready.
+ * shot's speed as if the ship flies on straight, and the shot does too, slowed by the level's drag
+ * as it is: it does not allow for gravity, which is the lowest of the difficulties FX_R06.10 names,
+ * nor for a zone's drag or current along the way. Its barrel turns toward that point no faster than
+ * the turn rate, never leaving the field of view, and it fires along the barrel when the barrel
+ * points within the aim tolerance of the point and its weapon is ready.
  *
  * <p>A turret's body is a loose object, anchored, that shots hit and that a turret with a hull can
  * lose (see {@link FreeBodies}); once it is gone the turret is destroyed. Its shots carry an owner
@@ -39,6 +40,9 @@ final class Turrets {
   /** The radius the turrets' bodies were made with. */
   private final double radius;
 
+  /** The level's drag, per second, which slows the shots on their way (FX_R04.16). */
+  private final double drag;
+
   private final Ships ships;
   private final FreeBodies free;
   private final Shots shots;
@@ -57,8 +61,10 @@ final class Turrets {
       Walls walls,
       Bodies bodies,
       Rules rules,
-      Tuning tuning) {
+      Tuning tuning,
+      double drag) {
     this.defs = turrets.toArray(new TurretDef[0]);
+    this.drag = drag;
     this.bodies = bodies;
     this.ships = ships;
     this.free = free;
@@ -173,7 +179,8 @@ final class Turrets {
       double py = ships.y[i] - ty;
       double vx = ships.vx[i];
       double vy = ships.vy[i];
-      double time = meeting(px, py, vx, vy, speed);
+      double time =
+          drag > 0 ? meeting(px, py, vx, vy, speed, drag) : meeting(px, py, vx, vy, speed);
       if (!(time < best) || time > weapon.life()) {
         continue;
       }
@@ -214,6 +221,41 @@ final class Turrets {
       least = second;
     }
     return least;
+  }
+
+  /** Rounds of Newton's method for the meeting time under drag; each doubles the digits right. */
+  private static final int NEWTON_ROUNDS = 32;
+
+  /**
+   * The time in which a shot from the origin at a speed, slowed by a drag, meets a ship at a place
+   * flying straight at a velocity: the least positive root of |p + v·t| = speed·(1 − e^(−drag·t)) /
+   * drag; infinity when there is none. The shot's way is concave in time and the ship's distance
+   * convex, so their difference is concave: Newton's method from the moment of firing climbs to its
+   * first root from below, and finds none if the difference turns down before reaching it, or if it
+   * has not reached it in its rounds.
+   */
+  static double meeting(double px, double py, double vx, double vy, double speed, double drag) {
+    double t = 0;
+    for (int round = 0; round < NEWTON_ROUNDS; round++) {
+      double ax = px + vx * t;
+      double ay = py + vy * t;
+      double apart = StrictMath.sqrt(ax * ax + ay * ay);
+      double fade = StrictMath.exp(-drag * t);
+      double gap = speed * (1 - fade) / drag - apart;
+      if (gap >= 0) {
+        return t;
+      }
+      double slope = speed * fade - (ax * vx + ay * vy) / apart;
+      if (!(slope > 0)) {
+        return Double.POSITIVE_INFINITY;
+      }
+      double next = t - gap / slope;
+      if (next == t) {
+        return t;
+      }
+      t = next;
+    }
+    return Double.POSITIVE_INFINITY;
   }
 
   /** Tells whether a direction lies within a turret's field of view. */

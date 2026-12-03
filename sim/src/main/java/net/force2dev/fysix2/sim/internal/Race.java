@@ -67,7 +67,7 @@ final class Race {
     finished = new boolean[ships.count];
     finishSeconds = new double[ships.count];
     penalty = new double[ships.count];
-    dryTicks = new int[ships.count];
+    stranded = new Stranded(ships.count, tuning);
     closest = new double[ships.count];
     java.util.Arrays.fill(closest, Double.MAX_VALUE);
     closestAcross = new double[ships.count];
@@ -148,8 +148,8 @@ final class Race {
     return finished[i] ? finishSeconds[i] : counted * DT + penalty[i];
   }
 
-  /** How many steps in a row each racer's tank has been empty while it raced. */
-  private final int[] dryTicks;
+  /** How many steps in a row each racer has sat landed with its tank empty while it raced. */
+  private final Stranded stranded;
 
   /**
    * Counts the steps a racer has sat landed with an empty tank in a race that burns fuel. When it
@@ -163,16 +163,11 @@ final class Race {
    */
   boolean stillDry(int i, boolean dry) {
     if (!on || over || i >= racers || finished[i]) {
-      dryTicks[i] = 0;
+      stranded.reset(i);
       lostTicks[i] = 0;
       return false;
     }
-    boolean back = false;
-    if (!dry) {
-      dryTicks[i] = 0;
-    } else if (++dryTicks[i] >= StrictMath.max(1, StrictMath.round(tuning.respawnDelay / DT))) {
-      back = true;
-    }
+    boolean back = stranded.count(i, dry);
     // A racer that has come no nearer its next gate for race.lostTime is brought back too: swept
     // past a gate by a wind or a current, it would otherwise never finish (banor-runda-2.md, H3).
     // Nearer either way counts: straight, or across a wrapping edge where that is shorter, so
@@ -194,7 +189,7 @@ final class Race {
       back = true;
     }
     if (back) {
-      dryTicks[i] = 0;
+      stranded.reset(i);
       lostTicks[i] = 0;
       closest[i] = Double.MAX_VALUE;
       closestAcross[i] = Double.MAX_VALUE;
@@ -278,7 +273,7 @@ final class Race {
       h = StateHash.mix(h, finished[i] ? 1 : 0);
       h = StateHash.mix(h, Double.doubleToLongBits(finishSeconds[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(penalty[i]));
-      h = StateHash.mix(h, dryTicks[i]);
+      h = StateHash.mix(h, stranded.ticks(i));
       h = StateHash.mix(h, Double.doubleToLongBits(closest[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(closestAcross[i]));
       h = StateHash.mix(h, lostTicks[i]);

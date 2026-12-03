@@ -113,6 +113,35 @@ final class Bodies {
     return StrictMath.sqrt(2 * sum);
   }
 
+  /**
+   * Tells whether a body circles a centre that stands still: a point, or a body that does not move.
+   */
+  boolean circlesStillCentre(int body) {
+    OrbitDef orbit = defs[body].orbit();
+    if (orbit == null) {
+      return false;
+    }
+    return orbit.around() == null || (parent[body] >= 0 && defs[parent[body]].orbit() == null);
+  }
+
+  /**
+   * Tells whether a circle lies in the way of a body that circles a centre that stands still:
+   * nearer the body's circle than the two radii. Nothing pushes an anchored object aside, so the
+   * body would pass through it (FX_R04.18). False for any other body.
+   */
+  boolean inPathOf(int body, double px, double py, double radius) {
+    if (!circlesStillCentre(body)) {
+      return false;
+    }
+    OrbitDef orbit = defs[body].orbit();
+    double centreX = parent[body] < 0 ? orbit.centerX() : defs[parent[body]].x();
+    double centreY = parent[body] < 0 ? orbit.centerY() : defs[parent[body]].y();
+    double dx = px - centreX;
+    double dy = py - centreY;
+    double fromCentre = StrictMath.sqrt(dx * dx + dy * dy);
+    return StrictMath.abs(fromCentre - orbit.radius()) < defs[body].radius() + radius;
+  }
+
   /** Tells whether a body is a star, whose surface destroys a ship (FX_R07.03.02). */
   boolean star(int body) {
     return defs[body].star() != null;

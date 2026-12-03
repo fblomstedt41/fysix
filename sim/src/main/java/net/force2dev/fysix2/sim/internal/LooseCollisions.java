@@ -256,12 +256,18 @@ final class LooseCollisions {
     }
   }
 
-  /** Hurts a ship at once, or notes the damage of an asteroid for the end of the pass. */
+  /**
+   * Hurts a ship at once, or notes the damage of an asteroid for the end of the pass. A laid mine
+   * that is not yet armed takes no harm from what runs into it: until then it is a solid thing and
+   * nothing more, so that its layer and the ships near it are safe from it (flight lab W6, B1).
+   */
   private void hurt(
       int k, int by, double damage, double x, double y, long now, List<SimEvent> out) {
     int slot = ship(by) ? by : -1;
     if (ship(k)) {
       combat.hurt(k, slot, SimEvent.DamageCause.OBJECT, damage, x, y, now, out);
+    } else if (free.arming[k - ships.count] > 0) {
+      return;
     } else {
       objectDamage[k - ships.count] += damage;
       if (slot >= 0) {

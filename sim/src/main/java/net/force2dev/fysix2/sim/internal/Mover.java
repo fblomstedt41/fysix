@@ -316,6 +316,11 @@ final class Mover {
         moved |= pushOutOfBody(b, radius);
       }
       int n = walls.query(x - radius, y - radius, x + radius, y + radius, nearby);
+      if (leaveWall(n, radius)) {
+        // Out of the wall: the next pass asks for the edges round the new place.
+        moved = true;
+        continue;
+      }
       for (int i = 0; i < n; i++) {
         int edge = nearby[i];
         double ex = walls.bx[edge] - walls.ax[edge];
@@ -420,6 +425,58 @@ final class Mover {
       vy -= inward * ny;
     }
     return share > 0;
+  }
+
+  /**
+   * Leads a circle whose middle lies inside a wall out of it: across the nearest edge of that wall
+   * to a radius outside, taking away its velocity into the wall. Pushed away from the nearest point
+   * of the edge, as a circle outside is, it would go deeper in, to a radius deep, and stay there as
+   * if only touching the wall (flight lab W5 round 2 and W6, N4). Only the walls of the given edges
+   * that come within the radius are asked whether they hold the middle, so the cost falls on a
+   * circle that touches a wall, and a middle deeper in than the radius is not found.
+   *
+   * @param n how many of {@link #nearby} are the edges round the circle
+   * @return whether the circle was moved
+   */
+  private boolean leaveWall(int n, double radius) {
+    double best = Double.POSITIVE_INFINITY;
+    double outX = 0;
+    double outY = 0;
+    for (int i = 0; i < n; i++) {
+      int edge = nearby[i];
+      double ex = walls.bx[edge] - walls.ax[edge];
+      double ey = walls.by[edge] - walls.ay[edge];
+      double lengthSquared = ex * ex + ey * ey;
+      if (lengthSquared == 0) {
+        continue;
+      }
+      double u = ((x - walls.ax[edge]) * ex + (y - walls.ay[edge]) * ey) / lengthSquared;
+      u = StrictMath.max(0, StrictMath.min(1, u));
+      double cx = walls.ax[edge] + ex * u;
+      double cy = walls.ay[edge] + ey * u;
+      double distance = StrictMath.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+      if (distance < best
+          && distance < radius + OVERLAP_TOLERANCE
+          && Geometry.inPolygon(walls.walls.get(walls.wallOf[edge]).points(), x, y)) {
+        best = distance;
+        outX = cx;
+        outY = cy;
+      }
+    }
+    if (best == Double.POSITIVE_INFINITY || best == 0) {
+      return false;
+    }
+    // From the middle toward the nearest point of the edge is out of the wall.
+    double nx = (outX - x) / best;
+    double ny = (outY - y) / best;
+    x = outX + nx * radius;
+    y = outY + ny * radius;
+    double inward = vx * nx + vy * ny;
+    if (inward < 0) {
+      vx -= inward * nx;
+      vy -= inward * ny;
+    }
+    return true;
   }
 
   private boolean pushAwayFrom(

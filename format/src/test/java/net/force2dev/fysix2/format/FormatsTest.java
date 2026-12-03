@@ -1181,6 +1181,53 @@ class FormatsTest {
   }
 
   @Test
+  @Krav("FX_R19.05")
+  void aWeaponWithoutANameIsRefusedNamingItsId() throws IOException {
+    // Read, a weapon with a null id made the match's check throw (architecture review W6, N5).
+    String cannon = Files.readString(ASSETS.resolve("data/weapons/cannon.json"));
+    for (String id : new String[] {"null", "\"\"", "\"  \""}) {
+      FormatException error =
+          assertThrows(
+              FormatException.class,
+              () ->
+                  Formats.readWeapon(
+                      text(cannon.replace("\"id\" : \"cannon\"", "\"id\" : " + id)), "c.json"),
+              id);
+      assertTrue(error.getMessage().startsWith("c.json: id: "), error.getMessage());
+    }
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aListOrAnEntryOfOneGivenAsNullIsRefusedNamingIt() throws IOException {
+    // The library's own words named the record and not the field (architecture review W6, N5).
+    com.fasterxml.jackson.databind.ObjectMapper json =
+        new com.fasterxml.jackson.databind.ObjectMapper();
+    com.fasterxml.jackson.databind.node.ObjectNode level =
+        (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(minimal());
+    List<String> lists = new java.util.ArrayList<>();
+    level.properties().forEach(f -> lists.add(f.getValue().isArray() ? f.getKey() : null));
+    for (String name : lists) {
+      if (name != null) {
+        com.fasterxml.jackson.databind.node.ObjectNode copy = level.deepCopy();
+        copy.putNull(name);
+        assertRejected(json.writeValueAsString(copy), "test.json: " + name + ": must be a list");
+      }
+    }
+    com.fasterxml.jackson.databind.node.ObjectNode inner = level.deepCopy();
+    ((com.fasterxml.jackson.databind.node.ObjectNode) inner.get("paths").get(0)).putNull("points");
+    assertRejected(json.writeValueAsString(inner), "test.json: paths[0].points: must be a list");
+    com.fasterxml.jackson.databind.node.ObjectNode entry = level.deepCopy();
+    ((com.fasterxml.jackson.databind.node.ArrayNode) entry.get("paths").get(0).get("points"))
+        .insertNull(1);
+    assertRejected(
+        json.writeValueAsString(entry), "test.json: paths[0].points[1]: must not be null");
+    com.fasterxml.jackson.databind.node.ObjectNode mode = level.deepCopy();
+    ((com.fasterxml.jackson.databind.node.ArrayNode) mode.get("modes")).insertNull(0);
+    assertRejected(json.writeValueAsString(mode), "test.json: modes[0]: must not be null");
+  }
+
+  @Test
   @Krav({"FX_R06.04.06", "FX_R11.14", "FX_R19.05"})
   void aWeaponFromVersionTwoFiresShotsAndTheMinelayersWeaponLaysMines() throws IOException {
     WeaponDef old;

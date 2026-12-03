@@ -180,6 +180,37 @@ class ComputerShipsTest {
   }
 
   @Test
+  @Krav("FX_R12.06")
+  void aDroneFarAboveALandedShipComesWithinReachOfItsGun() {
+    // The player stands on a planet; the drone is 2 500 e straight above it, beyond the planet's
+    // pull. Above a landed target a ship holds still and aims, so that its shots fall on it; it
+    // held at any distance, out of its cannon's reach of 1 800 e, and hung there for good (level
+    // review W6, B2; telemetry W6, D2).
+    BodyDef planet = new BodyDef("klot", 10_000, 10_000, 300, 100, 2, 1500, null, 0);
+    for (String difficulty : BotWorlds.LEVELS) {
+      LevelDef level =
+          level(
+              List.of(new SpawnDef(10_000, 10_307, 90)),
+              List.of(planet),
+              List.of(),
+              List.of(),
+              List.of(ship("jakt", "enemy-drone", 10_000, 12_800, "hunt")),
+              List.of());
+      Run run = new Run(level, MatchSetup.DUEL, difficulty, 3);
+      double nearest = Double.MAX_VALUE;
+      for (int t = 0; t < 120 * 30 && !run.sim.view().match().over(); t++) {
+        run.step();
+        if (!run.sim.view().status(1).destroyed() && run.sim.view().ship(0).landed()) {
+          nearest =
+              StrictMath.min(nearest, distance(run.sim.view().ship(0), run.sim.view().ship(1)));
+        }
+      }
+      double reach = 600 * 3;
+      assertTrue(nearest < reach, difficulty + ": came no nearer than " + nearest);
+    }
+  }
+
+  @Test
   @Krav({"FX_R12.10", "FX_R12.06"})
   void noComputerShipFiresOrBombsAtAShipThatIsProtectedAfterComingBack() {
     for (String difficulty : BotWorlds.LEVELS) {

@@ -13,7 +13,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.RecordComponent;
+import java.lang.reflect.Type;
 import java.util.List;
+import java.util.Map;
 import net.force2dev.fysix2.format.api.FormatException;
 
 /** Strict JSON reading with migration, and readable JSON writing. */
@@ -83,6 +87,7 @@ public final class JsonCodec {
           object.put("formatVersion", version);
         }
       }
+      nulls(tree, type, "", source);
       return MAPPER.treeToValue(tree, type);
     } catch (UnrecognizedPropertyException e) {
       throw new FormatException(
@@ -133,6 +138,64 @@ public final class JsonCodec {
         finite(node.get(i), path + "[" + i + "]", source);
       }
     }
+  }
+
+  /**
+   * Refuses a list or a map given as null, and an entry of a list given as null, naming it. The
+   * records copy their lists and maps, which takes neither, and the library would say so in its own
+   * words, naming the record rather than the field (architecture review W6, N5). The document is
+   * walked along the record type it is to become, so every format is covered alike. A missing field
+   * is left to the library, which names it.
+   */
+  private static void nulls(JsonNode node, Type type, String path, String source) {
+    Class<?> raw = raw(type);
+    if (raw.isRecord() && node.isObject()) {
+      for (RecordComponent component : raw.getRecordComponents()) {
+        JsonNode value = node.get(component.getName());
+        if (value == null) {
+          continue;
+        }
+        String where = path.isEmpty() ? component.getName() : path + "." + component.getName();
+        Class<?> kind = component.getType();
+        if (value.isNull() && List.class.isAssignableFrom(kind)) {
+          throw new FormatException(source, where + ": must be a list, not null");
+        }
+        if (value.isNull() && Map.class.isAssignableFrom(kind)) {
+          throw new FormatException(source, where + ": must be an object, not null");
+        }
+        nulls(value, component.getGenericType(), where, source);
+      }
+    } else if (List.class.isAssignableFrom(raw)
+        && node.isArray()
+        && type instanceof ParameterizedType list) {
+      Type entry = list.getActualTypeArguments()[0];
+      for (int i = 0; i < node.size(); i++) {
+        String where = path + "[" + i + "]";
+        if (node.get(i).isNull()) {
+          throw new FormatException(source, where + ": must not be null");
+        }
+        nulls(node.get(i), entry, where, source);
+      }
+    } else if (Map.class.isAssignableFrom(raw)
+        && node.isObject()
+        && type instanceof ParameterizedType map) {
+      Type entry = map.getActualTypeArguments()[1];
+      for (var field : node.properties()) {
+        nulls(field.getValue(), entry, path + "." + field.getKey(), source);
+      }
+    }
+  }
+
+  /** The class of a type, or of the type a parameterized type parameterizes. */
+  private static Class<?> raw(Type type) {
+    if (type instanceof Class<?> plain) {
+      return plain;
+    }
+    if (type instanceof ParameterizedType parameterized
+        && parameterized.getRawType() instanceof Class<?> plain) {
+      return plain;
+    }
+    return Object.class;
   }
 
   private static JsonNode migrate(
