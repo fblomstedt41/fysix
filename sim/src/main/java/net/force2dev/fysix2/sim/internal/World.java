@@ -235,7 +235,8 @@ public final class World implements Simulation {
             LevelDef.EDGE_WRAP.equals(level.edge()),
             players);
     this.computers = new Computers(level, ships, respawns, players, wavesMode, classes, weapons);
-    this.enemyWaves = new EnemyWaves(wavesMode, level.waves(), computers, ships, rules, players);
+    this.enemyWaves =
+        new EnemyWaves(wavesMode, level.waves(), computers, ships, rules, players, tuning);
     this.abilities =
         new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
     if (LevelDef.FUEL_SCARCE.equals(level.fuel())) {
@@ -357,9 +358,13 @@ public final class World implements Simulation {
     race.step(now, happened);
     for (int i = 0; i < ships.count; i++) {
       // Dry counts only while landed: a racer gliding or falling on an empty tank flies on, to
-      // its gate or a pad, and the lost rule takes it if it comes no nearer (flyglabb.md, B3).
-      if (!ships.destroyed[i] && race.stillDry(i, abilities.dry(i) && ships.landed(i))) {
-        respawns.comeBack(i, now, happened);
+      // its gate or a pad, and the lost rule takes it if it comes no nearer (flyglabb.md, B3). In
+      // the Waves a stranded player comes back too (level review W6, H1).
+      if (!ships.destroyed[i]) {
+        boolean dry = abilities.dry(i) && ships.landed(i);
+        if (race.stillDry(i, dry) || enemyWaves.stillDry(i, dry)) {
+          respawns.comeBack(i, now, happened);
+        }
       }
     }
     servePads();

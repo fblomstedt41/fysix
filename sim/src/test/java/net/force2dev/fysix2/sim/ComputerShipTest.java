@@ -408,6 +408,57 @@ class ComputerShipTest {
 
   @Test
   @Krav("FX_R09.01.04")
+  void aPlayerLandedWithAnEmptyTankInTheWavesComesBackAtItsStartWithItsLives() {
+    // The player burns its tank in a short hop and settles back on the floor, far from the one
+    // enemy left, which never comes near. With no time limit nothing would end the match: the
+    // player could neither lift off nor be reached (level review W6, H1). After the delay of a
+    // destroyed ship it comes back at its start point, fuelled, with its life kept.
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .box("golv", 0, 0, 4000, 100)
+            .uniformGravity(0, -50)
+            .fuel(LevelDef.FUEL_PLENTY)
+            .spawn(1000, 107, 90)
+            .modes("waves")
+            .enemy(enemy("e", 3000, 3800, "g"))
+            .wave(0.5, "g")
+            .build();
+    MatchSetup plain = match(level, TestWorlds.modern(), MatchSetup.WAVES, 1);
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning().with("fuel.engineRate", 1000),
+                plain.rules(),
+                plain.weapons(),
+                plain.pilots(),
+                plain.seed(),
+                plain.mode(),
+                plain.ships()));
+    run(sim, 13, Map.of(0, TestWorlds.thrust()));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 240 && !sim.view().ship(0).landed(); t++) {
+      events.addAll(run(sim, 1, Map.of()));
+    }
+    assertTrue(sim.view().ship(0).landed(), "back on the floor");
+    assertEquals(0, sim.view().status(0).fuel(), "with an empty tank");
+    double full = TestWorlds.fighter().fuel();
+    events.addAll(run(sim, 120 * 2 + 2, Map.of()));
+    SimEvent.Respawned back =
+        events.stream()
+            .filter(e -> e instanceof SimEvent.Respawned r && r.slot() == 0)
+            .map(SimEvent.Respawned.class::cast)
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("never came back"));
+    assertEquals(0, back.spawn(), "at its own start point");
+    assertTrue(events.stream().noneMatch(SimEvent.Destroyed.class::isInstance), "not destroyed");
+    assertEquals(1, sim.view().status(0).lives(), "its life kept");
+    assertTrue(sim.view().status(0).fuel() > 0.5 * full, "fuelled: " + sim.view().status(0).fuel());
+    assertFalse(sim.view().match().over(), "the match goes on");
+  }
+
+  @Test
+  @Krav("FX_R09.01.04")
   void thePlayersLoseWhenNoneOfThemIsLeft() {
     Simulation sim =
         Simulations.create(match(twoWaves(4200, 1200), TestWorlds.modern(), MatchSetup.WAVES, 1));
