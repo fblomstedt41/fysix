@@ -729,7 +729,13 @@ class TextWalkTest {
               "setup.lockedStart",
               "setup.missionStars",
               "profile.progress",
-              "notice.progress"));
+              "notice.progress",
+              // The walk's matches fly slings; the other stunts' names: AerobaticsGameTest, in
+              // Swedish.
+              "stunt.nearPass",
+              "stunt.lap",
+              "stunt.curvedShot",
+              "stunt.movingLanding"));
 
   @Test
   @Krav("FX_R16.09")

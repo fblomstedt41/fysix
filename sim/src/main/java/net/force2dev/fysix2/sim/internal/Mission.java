@@ -42,8 +42,11 @@ final class Mission {
   /** A counter never goes beyond this, either way. */
   private static final long COUNTER_LIMIT = 1_000_000_000L;
 
-  /** A sling must take the ship at least this far round the body, in radians. */
-  private static final double SLING_SWEEP = StrictMath.PI / 2;
+  /**
+   * A sling must take the ship at least this far round the body, in radians: a quarter of a turn
+   * (FX_R10.02.08). The aerobatics the game gives points for count a sling the same way (`Feats`).
+   */
+  static final double SLING_SWEEP = StrictMath.PI / 2;
 
   private static final int PENDING = 0;
   private static final int DONE = 1;

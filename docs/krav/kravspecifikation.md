@@ -686,7 +686,7 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | FX_R13.02 | En resultatskärm ska visas efter varje match och uppdrag. | Ska | W3 | FS-2007 | pågår |
 | FX_R13.03 | Duell ska kunna spelas i serie, först till ett antal vunna matcher. | Bör | W3 | Förslag | klar |
 | FX_R13.04 | Rekord ska sparas per bana och regeluppsättning. Ett rekord satt med andra regler än banans standard ska märkas "Ändrade regler". | Ska | W5 | Förebild | pågår |
-| FX_R13.05 | Flygkonst ska ge poäng och synligt erkännande: slunga, nära passage, fullt varv i bana, träff med krökt skott, landning på rörlig kropp. | Bör | W7 | Förslag | planerad |
+| FX_R13.05 | Flygkonst ska ge poäng och synligt erkännande: slunga, nära passage, fullt varv i bana, träff med krökt skott, landning på rörlig kropp. | Bör | W7 | Förslag | klar |
 | FX_R13.06 | Uppdrag ska ge stjärnor enligt FX_R10.10 och kampanjen ska visa dem. | Bör | W7 | Förslag | klar |
 | FX_R13.07 | En turnering för upp till åtta lokala spelare ska kunna spelas, alla mot alla, med 3 poäng för vinst och 1 för oavgjort. | Bör | W8 | Förebild | planerad |
 | FX_R13.08 | I Strid ska poängen för ett nedskjutet skepp bero på skillnaden i poäng mellan de två, så att den som ligger under tjänar mer. | Bör | W10 | Förebild | planerad |

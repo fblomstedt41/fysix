@@ -133,6 +133,9 @@ public final class GameView {
   /** The characters other than spaces the display has typed since it was last asked. */
   private int typed;
 
+  /** The points of each player's aerobatics, and the stunt just flown (FX_R13.05). */
+  private final StuntScore stunts;
+
   /** Where a mission's event has sent the camera (FX_R10.04.31, FX_R08.13). */
   private double cameraX;
 
@@ -166,6 +169,7 @@ public final class GameView {
       Texts texts) {
     this.tuning = new ClientTuning(tuningSet);
     this.missionText = new MessageBoard(tuning.boardCharactersPerSecond());
+    this.stunts = new StuntScore(tuning, players.size());
     this.gates = level.gates();
     this.level = level;
     // The level sets how close the camera comes and how far it goes by itself (FX_R08.07).
@@ -252,6 +256,7 @@ public final class GameView {
     for (SimEvent event : events) {
       switch (event) {
         case SimEvent.MissionText text -> missionText.show(text.text());
+        case SimEvent.Aerobatics flown -> stunts.add(flown);
         case SimEvent.CameraMoved moved -> {
           // The camera goes to the place for a while, and then back to the players (FX_R08.13).
           cameraX = moved.x();
@@ -288,6 +293,7 @@ public final class GameView {
       }
     }
     typed += missionText.type(seconds);
+    stunts.age(seconds);
     for (int slot = players.size(); slot < view.shipCount(); slot++) {
       // The computer's ships burn as the players' do (FX_R12.06).
       if (!view.status(slot).destroyed()) {
@@ -817,6 +823,8 @@ public final class GameView {
     if (status.invulnerable() > 0 && !status.destroyed()) {
       lines.add(texts.format("hud.protected", Texts.number(status.invulnerable(), 1)));
     }
+    // The points of the player's aerobatics, and the stunt just flown (FX_R13.05).
+    stunts.display(slot, texts, lines);
     return new HudBlock(PlayerLook.COLOURS.get(looks.get(slot)), lines, corner);
   }
 
@@ -857,6 +865,15 @@ public final class GameView {
               },
               text));
     }
+  }
+
+  /**
+   * The line of the results that tells each player's points for aerobatics (FX_R13.05).
+   *
+   * @return the line; empty when no one flew any
+   */
+  public String aerobaticsResults() {
+    return stunts.results(texts, players);
   }
 
   /**

@@ -445,6 +445,8 @@ final class Combat {
     double energy = 0.5 * weapon.shotMass() * (rvx * rvx + rvy * rvy);
     double damage = weapon.damage() + weapon.impactDamage() * energy;
     hurt(i, slotOf(shots.owner[s]), SimEvent.DamageCause.SHOT, damage, x, y, now, out);
+    // A hit with a shot gravity has turned is aerobatics of the one who fired it (FX_R13.05).
+    Feats.hit(shots, s, i, tuning, now, out);
   }
 
   /**

@@ -33,7 +33,8 @@ public sealed interface SimEvent
         SimEvent.MissionSound,
         SimEvent.CheckpointSaved,
         SimEvent.ObjectReset,
-        SimEvent.TetherReleased {
+        SimEvent.TetherReleased,
+        SimEvent.Aerobatics {
 
   /**
    * The step in which the event happened.
@@ -400,4 +401,40 @@ public sealed interface SimEvent
   record TetherReleased(
       long tick, int slot, String cargo, int towed, double x, double y, boolean broke)
       implements SimEvent {}
+
+  /** A piece of aerobatics the simulation recognises (FX_R13.05). */
+  enum Stunt {
+    /**
+     * A sling: the ship went at least a quarter of a turn round a body within three of its radii,
+     * its near zone (FX_R04.14), without touching it; told as it leaves the zone.
+     */
+    SLING,
+    /**
+     * A near pass: the ship's hull came within a share of a body's radius of its surface ({@code
+     * feat.nearPass}) without touching it; told as it leaves the near zone.
+     */
+    NEAR_PASS,
+    /**
+     * A whole lap round a body, flown within the body's range without landing or leaving it; told
+     * once for each lap.
+     */
+    LAP,
+    /**
+     * A hit on another ship with a shot that gravity has turned by at least {@code
+     * feat.curveDegrees} since it was fired; told for the ship that fired it.
+     */
+    CURVED_SHOT,
+    /** A landing on a body that moves. */
+    MOVING_LANDING
+  }
+
+  /**
+   * A ship flew a piece of aerobatics (FX_R13.05). The game gives points for it and shows it.
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param stunt what it flew
+   * @param body the body it flew round, past or onto; empty for a curved shot
+   */
+  record Aerobatics(long tick, int slot, Stunt stunt, String body) implements SimEvent {}
 }

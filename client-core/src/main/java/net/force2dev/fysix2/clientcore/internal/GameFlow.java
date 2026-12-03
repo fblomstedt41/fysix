@@ -1344,6 +1344,12 @@ public final class GameFlow {
       lines.add("");
       lines.add(standing.toString());
     }
+    String stunts = match.picture.aerobaticsResults();
+    if (!stunts.isEmpty()) {
+      // The points each player's aerobatics gave (FX_R13.05).
+      lines.add("");
+      lines.add(stunts);
+    }
     return lines;
   }
 }

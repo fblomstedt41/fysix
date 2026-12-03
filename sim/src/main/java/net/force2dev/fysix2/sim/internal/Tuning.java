@@ -123,6 +123,17 @@ public final class Tuning {
   /** The damage a cargo takes before it breaks, times its fragility (FX_R07.03.12). */
   double cargoHull;
 
+  /**
+   * How near a ship's hull must come to a body's surface for a near pass (FX_R13.05), as a share of
+   * the body's radius.
+   */
+  double featNearPass;
+
+  /**
+   * How far gravity must turn a shot that hits for the hit to be curved (FX_R13.05), in radians.
+   */
+  double featCurve;
+
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
     shipThrustAccel = set.value("ship.thrustAccel");
@@ -191,6 +202,8 @@ public final class Tuning {
     tetherDamping = set.value("tether.damping");
     tetherBreakForce = set.value("tether.breakForce");
     cargoHull = set.value("cargo.hull");
+    featNearPass = set.value("feat.nearPass");
+    featCurve = StrictMath.toRadians(set.value("feat.curveDegrees"));
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -265,7 +278,9 @@ public final class Tuning {
           "tether.stiffness",
           "tether.damping",
           "tether.breakForce",
-          "cargo.hull");
+          "cargo.hull",
+          "feat.nearPass",
+          "feat.curveDegrees");
 
   /**
    * The names of the values the simulation uses.
@@ -391,6 +406,8 @@ public final class Tuning {
       case "tether.damping" -> tetherDamping;
       case "tether.breakForce" -> tetherBreakForce;
       case "cargo.hull" -> cargoHull;
+      case "feat.nearPass" -> featNearPass;
+      case "feat.curveDegrees" -> StrictMath.toDegrees(featCurve);
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -465,6 +482,8 @@ public final class Tuning {
       case "tether.damping" -> tetherDamping = value;
       case "tether.breakForce" -> tetherBreakForce = value;
       case "cargo.hull" -> cargoHull = value;
+      case "feat.nearPass" -> featNearPass = value;
+      case "feat.curveDegrees" -> featCurve = StrictMath.toRadians(value);
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

@@ -113,6 +113,8 @@ public final class TestWorlds {
     values.put("tether.damping", 0.3);
     values.put("tether.breakForce", 8000.0);
     values.put("cargo.hull", 100.0);
+    values.put("feat.nearPass", 0.25);
+    values.put("feat.curveDegrees", 30.0);
     return new TuningSet(1, values);
   }
 

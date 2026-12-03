@@ -2,7 +2,7 @@
 
 **Status:** in force. 2026-12-03. Wave W7, part A: what a player meets around a mission. Written in English at the customer's request. This note grows with the part: each section below came with the commit that built it.
 
-Changes so far: the mission format 1 gets the fields `stars`, `summaryWon` and `summaryLost` (`MissionDef.Star`, `MissionDef.MOST_STARS`); `sim.api` `MissionStatus` gets `fuel`, `damage` and `stars`. Two new file formats in `format.api`: the campaign format 1 (`CampaignDef`, `Formats.readCampaign`, `FormatVersion.CAMPAIGN`) and the progress format 1 (`ProgressDef`, `Formats.readProgress`, `writeProgress`, `FormatVersion.PROGRESS`), the latter a new file in the player's own files, `framsteg.json`. The game ships a campaign, `campaigns/prov.json`, and a second test mission, `missions/provflygning.json`. `clientcore.api` `Sound` gets `TYPE` (an addition, `0034`); the tuning format 7 gets the client value `board.charsPerSecond`. `clientcore.api` `Action` gets `MAP` (an addition, `0034`), and the shipped settings its keys.
+Changes so far: the mission format 1 gets the fields `stars`, `summaryWon` and `summaryLost` (`MissionDef.Star`, `MissionDef.MOST_STARS`); `sim.api` `MissionStatus` gets `fuel`, `damage` and `stars`. Two new file formats in `format.api`: the campaign format 1 (`CampaignDef`, `Formats.readCampaign`, `FormatVersion.CAMPAIGN`) and the progress format 1 (`ProgressDef`, `Formats.readProgress`, `writeProgress`, `FormatVersion.PROGRESS`), the latter a new file in the player's own files, `framsteg.json`. The game ships a campaign, `campaigns/prov.json`, and a second test mission, `missions/provflygning.json`. `clientcore.api` `Sound` gets `TYPE` (an addition, `0034`); the tuning format 7 gets the client value `board.charsPerSecond`. `clientcore.api` `Action` gets `MAP` (an addition, `0034`), and the shipped settings its keys. `sim.api` `SimEvent` gets `Aerobatics` and `Stunt` (additions, `0055`); the tuning format 7 gets the simulation's `feat.nearPass` and `feat.curveDegrees` and the client's points for each stunt and `feat.shownSeconds`, and the reference sums are recorded anew.
 
 ## Context
 
@@ -69,6 +69,19 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
 - **What it leaves out:** the radar and the arrows at the edge (the map is the whole level), and the bending of explosions. The display stays. In a pane shared by several players, any one of them holding the key shows the map to all in that pane.
 - **Drawn as a pane's world is drawn**, so `client-gdx` needed no change: the pane's scene is the map, its overlay empty and its rings none.
 
+### Aerobatics (FX_R13.05)
+
+- **Recognised in the simulation, scored in the game.** What counts as a piece of aerobatics is physics, and must be the same in every run and in a recording played back, so the simulation recognises it, step by step (`Feats` in `sim.internal`), and tells of it as a new event, `SimEvent.Aerobatics` with its kind, `SimEvent.Stunt`, the ship's slot and the body. What a stunt is worth is the game's, as the display is: the client's tuning gives the points, and `StuntScore` adds them up per player. No mode is won by points yet; when one is, or when looks are unlocked by them (FX_R13.12, W9), the points may move into the simulation.
+- **The five stunts:**
+  - **a sling:** at least a quarter of a turn round a body within its near zone, three radii (FX_R04.14), without touching it; told as the ship leaves the zone. This is the same sling as a mission's goal Aerobatics asks for (FX_R10.02.08); `Feats` takes the quarter turn from `Mission.SLING_SWEEP`, so the two cannot drift apart;
+  - **a near pass:** in the same pass, the ship's hull came within `feat.nearPass` (a quarter) of the body's radius of its surface, without touching it. A pass can be both a sling and near; each gives its points;
+  - **a full lap:** a whole turn round a body, flown within the body's range without landing, leaving the range or being destroyed, as the goal counts its laps; told once for each lap. Riding round a planet landed on its moon is no lap;
+  - **a hit with a curved shot:** a shot of a ship hits another ship after gravity has turned it by at least `feat.curveDegrees` (30°) since it was fired; told for the ship that fired it. A shot now keeps the way it flew as it was fired (`Shots.firstAngle`). Only a hit on a ship counts, not on an object or a turret;
+  - **a landing on a moving body:** a ship lands on a body whose orbit runs.
+- **Seen on the display.** The player's display shows the stunt just flown and its points, `Slunga! +100`, for `feat.shownSeconds` (2.5 s), and the sum, `Flygkonst 300 p`, once there is one. The results end with each player's points when anyone has any. A computer ship's stunts give no one points.
+- **The tuning format 7** gets two values of the simulation, `feat.nearPass` (0.25) and `feat.curveDegrees` (30), and six of the client, `feat.slingPoints` (100), `feat.nearPassPoints` (50), `feat.lapPoints` (200), `feat.curvedShotPoints` (150), `feat.movingLandingPoints` (100) and `feat.shownSeconds` (2.5). A version 6 file gets them from `TuningV6ToV7`.
+- **The state sum changed, the physics did not.** The sum takes every tuning value of the simulation, and now also what each ship is doing round each body and the way each shot was fired. So the reference sums are recorded anew: `DeterminismTest` (`0x0acdee8adce132c5`), `MatchDeterminismTest` (`0xb7ca0e6fb7ca6af2`) and the version 1 recording sample's end (`4c1345d61a85079d`). With the two new values, the new state and the shots' first way left out of the sum, each of the three gives its old value, which shows that nothing moves differently.
+
 ## Consequences
 
 - **What the tests show** (`format`: `MissionFormatTest`; `sim`: `MissionStarsTest`; `client-core`: `MissionGameTest`):
@@ -88,6 +101,13 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
 - **Not shown by a test, and not to be judged by its builder:** how the click sounds, whether 40 characters a second reads well, and how the board looks. These are for a person.
 - **What the tests show of the map** (`client-core`: `MapViewTest`): in a duel on Tvillingarna, holding the key shows a frame of the field's shape filling the pane, a body where it lies, the moon's orbit round its planet with the orbit's radius, and player 1 ringed in its colour at its start point, with no radar and no bending; letting go brings the radar back. In Provuppdraget, the sphere is in the middle of the map, the three crystals and the home pad are ringed, and the hidden goal is not.
 - **Not shown by a test:** how the map looks and whether it reads at a glance; that is for a person, and no probe image has it yet.
+- **What the tests show of aerobatics** (`sim`: `AerobaticsTest`; `client-core`: `AerobaticsGameTest`):
+  - a pass whose hull comes 20 e from a planet of radius 100 is a sling and near, told as the ship leaves the near zone and not before; 60 e out it is a sling and not near; through the planet's edge it is neither;
+  - a moon circling the ship gives a lap after a turn and another after two; riding round a planet landed on its moon gives none;
+  - a hit with a shot a pull of 1000 e/s² has turned 40° is curved, for the one who fired; one turned 9° is not;
+  - a landing on the moon of chapter 21 in its orbit is a landing on a moving body; on the same moon standing still it is not;
+  - on the display each stunt shows its name and points, fades after its time, and adds to the sum; the other player's display is its own; the results' line names each player's points.
+- **Not shown by a test, and for a person:** whether the stunts feel earned, whether the points are fair, and whether the recognition is seen in the heat of a match.
 
 ## Questions for the customer
 
@@ -147,3 +167,17 @@ Each fault was planted alone in the working tree, in a form that compiles, the t
 | P6 the map fitted so that the field spills out of the pane | both `MapViewTest` tests |
 | P7 the map key does nothing | both `MapViewTest` tests |
 | P8 the radar stays over the map | `MapViewTest.theMapShowsTheWholeLevelItsBodiesTheirOrbitsAndThePlayersOwnPosition` |
+| A1 no sling is ever recognised | `AerobaticsTest.aSlingAndANearPassAreRecognisedWhenTheShipLeavesTheNearZoneUntouched` |
+| A2 a pass that touched the body counts | the same |
+| A3 every pass is near | the same |
+| A4 the near pass measured from the ship's centre, not its hull | the same; it survived until the test's pass was moved to where the two differ |
+| A5 a lap is two turns | `AerobaticsTest.aWholeLapRoundABodyIsRecognisedOnceForEachLap` |
+| A6 a lap counts while landed | `AerobaticsTest.goingRoundAPlanetLandedOnItsMoonIsNoLap`, written for it |
+| A7 every hit is curved | `AerobaticsTest.aHitWithAShotThatGravityBentIsRecognisedForTheOneWhoFired` |
+| A8 a curved hit credited to the one hit | the same |
+| A9 a landing on a still body counts as moving | `AerobaticsTest.aLandingOnABodyThatMovesIsRecognisedAndOnOneThatStandsStillNot` (first planted where formatting had moved the line; planted again) |
+| A10 a shot's turn measured from a fixed way, not its first | `AerobaticsTest.aHitWithAShotThatGravityBentIsRecognisedForTheOneWhoFired` |
+| A11 a near pass worth a sling's points | `AerobaticsGameTest.eachStuntIsShownWithItsPointsAndTheSumIsKept` |
+| A12 a stunt shown for ever | the same |
+| A13 the points not added up | the same |
+| A14 the display shows no stunt | the same (first planted in a form Error Prone refused; planted again) |

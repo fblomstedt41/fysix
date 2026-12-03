@@ -69,6 +69,10 @@ public final class World implements Simulation {
   private final FreeBodies free;
   private final Landing landing;
   private final SlingPassages passages;
+
+  /** The aerobatics the ships fly (FX_R13.05). */
+  private final Feats feats;
+
   private final Sandbox sandbox;
   private final Prediction prediction;
   private final Rules rules;
@@ -237,6 +241,7 @@ public final class World implements Simulation {
     this.tethers = new Tethers(ships, free, tuning, walls, level);
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
     this.passages = new SlingPassages(ships.count, level.bodies().size(), rules.slingBonus);
+    this.feats = new Feats(ships.count, level.bodies().size());
     this.sandbox = new Sandbox(level, walls, bodies, free);
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships, level, zones);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
@@ -441,6 +446,8 @@ public final class World implements Simulation {
     if (LevelDef.EDGE_WRAP.equals(level.edge())) {
       wrap();
     }
+    // After everything has moved and fired: the aerobatics of the step (FX_R13.05).
+    feats.step(now, ships, bodies, tuning, happened);
     enemyWaves.step(now, happened);
     // Before the mission, which sees what was lost in the step before it comes back.
     resets.step(now, happened);
@@ -857,6 +864,7 @@ public final class World implements Simulation {
       hash = ships.hash(hash, i);
       hash = passages.hash(hash, i, bodies.count);
     }
+    hash = feats.hash(hash);
     hash =
         pickups.hash(turrets.hash(race.hash(waves.hash(duel.hash(shots.hash(free.hash(hash)))))));
     // Nothing is added for a match without computer ships or waves: its sum is what it was.

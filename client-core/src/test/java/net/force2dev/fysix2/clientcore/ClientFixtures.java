@@ -108,6 +108,8 @@ final class ClientFixtures {
     v.put("tether.damping", 0.3);
     v.put("tether.breakForce", 8000.0);
     v.put("cargo.hull", 100.0);
+    v.put("feat.nearPass", 0.25);
+    v.put("feat.curveDegrees", 30.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
     v.put("camera.openView", 480.0);
@@ -142,6 +144,12 @@ final class ClientFixtures {
     v.put("shield.markLife", 0.35);
     v.put("waves.bannerSeconds", 3.0);
     v.put("board.charsPerSecond", 40.0);
+    v.put("feat.slingPoints", 100.0);
+    v.put("feat.nearPassPoints", 50.0);
+    v.put("feat.lapPoints", 200.0);
+    v.put("feat.curvedShotPoints", 150.0);
+    v.put("feat.movingLandingPoints", 100.0);
+    v.put("feat.shownSeconds", 2.5);
     return new TuningSet(1, v);
   }
 

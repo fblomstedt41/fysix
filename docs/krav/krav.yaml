@@ -1799,7 +1799,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R13.06
     text: "Uppdrag ska ge stjärnor enligt FX_R10.10 och kampanjen ska visa dem."
     prio: Bör

@@ -88,6 +88,8 @@ public final class Fixtures {
     v.put("tether.damping", 0.3);
     v.put("tether.breakForce", 8000.0);
     v.put("cargo.hull", 100.0);
+    v.put("feat.nearPass", 0.25);
+    v.put("feat.curveDegrees", 30.0);
     return new TuningSet(1, v);
   }
 

@@ -23,6 +23,11 @@ final class Shots {
   /** One bit for each shockwave that has pushed the shot. */
   final long[] waved = new long[SimConstants.MAX_SHOTS];
 
+  /**
+   * The way each shot flew as it was fired, in radians: how far gravity has turned it (FX_R13.05).
+   */
+  final double[] firstAngle = new double[SimConstants.MAX_SHOTS];
+
   final int[] owner = new int[SimConstants.MAX_SHOTS];
   final WeaponDef[] weapon = new WeaponDef[SimConstants.MAX_SHOTS];
   int count;
@@ -81,6 +86,7 @@ final class Shots {
     vy[count] = pvy;
     age[count] = 0;
     waved[count] = 0;
+    firstAngle[count] = StrictMath.atan2(pvy, pvx);
     owner[count] = from;
     weapon[count] = def;
     count++;
@@ -94,6 +100,7 @@ final class Shots {
     vy[i] = vy[count];
     age[i] = age[count];
     waved[i] = waved[count];
+    firstAngle[i] = firstAngle[count];
     owner[i] = owner[count];
     weapon[i] = weapon[count];
     weapon[count] = null;
@@ -131,6 +138,7 @@ final class Shots {
       h = StateHash.mix(h, Double.doubleToLongBits(vx[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(vy[i]));
       h = StateHash.mix(h, age[i]);
+      h = StateHash.mix(h, Double.doubleToLongBits(firstAngle[i]));
       h = StateHash.mix(h, owner[i]);
       for (int c = 0; c < weapon[i].id().length(); c++) {
         h = StateHash.mix(h, weapon[i].id().charAt(c));

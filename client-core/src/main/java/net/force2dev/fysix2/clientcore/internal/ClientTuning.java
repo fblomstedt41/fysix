@@ -43,6 +43,12 @@ public final class ClientTuning {
   private double shieldMarkLife;
   private double wavesBannerSeconds;
   private double boardCharactersPerSecond;
+  private double featSlingPoints;
+  private double featNearPassPoints;
+  private double featLapPoints;
+  private double featCurvedShotPoints;
+  private double featMovingLandingPoints;
+  private double featShownSeconds;
 
   /**
    * The names of the values the client uses.
@@ -84,7 +90,13 @@ public final class ClientTuning {
         "contact.sparksPerSpeed",
         "shield.markLife",
         "waves.bannerSeconds",
-        "board.charsPerSecond");
+        "board.charsPerSecond",
+        "feat.slingPoints",
+        "feat.nearPassPoints",
+        "feat.lapPoints",
+        "feat.curvedShotPoints",
+        "feat.movingLandingPoints",
+        "feat.shownSeconds");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -105,7 +117,8 @@ public final class ClientTuning {
           "explosion.flashLife",
           "shake.seconds",
           "shield.markLife",
-          "board.charsPerSecond");
+          "board.charsPerSecond",
+          "feat.shownSeconds");
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -200,6 +213,12 @@ public final class ClientTuning {
     shieldMarkLife = set.value("shield.markLife");
     wavesBannerSeconds = set.value("waves.bannerSeconds");
     boardCharactersPerSecond = set.value("board.charsPerSecond");
+    featSlingPoints = set.value("feat.slingPoints");
+    featNearPassPoints = set.value("feat.nearPassPoints");
+    featLapPoints = set.value("feat.lapPoints");
+    featCurvedShotPoints = set.value("feat.curvedShotPoints");
+    featMovingLandingPoints = set.value("feat.movingLandingPoints");
+    featShownSeconds = set.value("feat.shownSeconds");
   }
 
   /**
@@ -245,6 +264,12 @@ public final class ClientTuning {
       case "shield.markLife" -> shieldMarkLife = value;
       case "waves.bannerSeconds" -> wavesBannerSeconds = value;
       case "board.charsPerSecond" -> boardCharactersPerSecond = value;
+      case "feat.slingPoints" -> featSlingPoints = value;
+      case "feat.nearPassPoints" -> featNearPassPoints = value;
+      case "feat.lapPoints" -> featLapPoints = value;
+      case "feat.curvedShotPoints" -> featCurvedShotPoints = value;
+      case "feat.movingLandingPoints" -> featMovingLandingPoints = value;
+      case "feat.shownSeconds" -> featShownSeconds = value;
       default -> {
         return false;
       }
@@ -562,5 +587,59 @@ public final class ClientTuning {
    */
   public double boardCharactersPerSecond() {
     return boardCharactersPerSecond;
+  }
+
+  /**
+   * The points a sling is worth (FX_R13.05).
+   *
+   * @return points
+   */
+  public double featSlingPoints() {
+    return featSlingPoints;
+  }
+
+  /**
+   * The points a near pass is worth (FX_R13.05).
+   *
+   * @return points
+   */
+  public double featNearPassPoints() {
+    return featNearPassPoints;
+  }
+
+  /**
+   * The points a whole lap round a body is worth (FX_R13.05).
+   *
+   * @return points
+   */
+  public double featLapPoints() {
+    return featLapPoints;
+  }
+
+  /**
+   * The points a hit with a curved shot is worth (FX_R13.05).
+   *
+   * @return points
+   */
+  public double featCurvedShotPoints() {
+    return featCurvedShotPoints;
+  }
+
+  /**
+   * The points a landing on a moving body is worth (FX_R13.05).
+   *
+   * @return points
+   */
+  public double featMovingLandingPoints() {
+    return featMovingLandingPoints;
+  }
+
+  /**
+   * How long the display shows a stunt just flown (FX_R13.05).
+   *
+   * @return seconds
+   */
+  public double featShownSeconds() {
+    return featShownSeconds;
   }
 }

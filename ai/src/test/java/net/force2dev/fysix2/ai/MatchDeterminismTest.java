@@ -29,8 +29,10 @@ class MatchDeterminismTest {
    * and the pickups (0062), and when the simple bot gave way to the duel bot at the middle level,
    * with seeds 0 and 1 (0063). Recorded again in wave W7, when the tuning values gained the
    * tether's and the cargo's; with those five left out of the sum it is the value before (0068).
+   * Recorded again in W7's part A, when the tuning values gained when a pass is near and a shot
+   * curved and the sum the aerobatics' state; with those left out it is 0x88dd3744ab0d7c36 (0070).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x88dd3744ab0d7c36L;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0xb7ca0e6fb7ca6af2L;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =
