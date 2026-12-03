@@ -17,9 +17,10 @@ import java.util.List;
  * @param hull what it takes to destroy it; 0 for an object that cannot be destroyed
  * @param shape its outline around its centre, as drawn; empty for a round object
  * @param anchored true when it stays where it is: nothing pushes it, and it starts at rest
- *     (FX_R07.15)
+ *     (FX_R07.15); level format 7, false for a level of an older version
  * @param resets true when it is put back where it started, at rest and whole, once it is destroyed
- *     or lost: caught inside a body, or gone beyond a soft edge (FX_R07.13, FX_R07.15)
+ *     or lost: caught inside a body, or gone beyond a soft edge (FX_R07.13, FX_R07.15); level
+ *     format 7, false for a level of an older version
  */
 public record FreeBodyDef(
     String id,

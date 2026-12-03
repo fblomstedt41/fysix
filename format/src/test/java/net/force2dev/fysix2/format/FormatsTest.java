@@ -46,6 +46,14 @@ class FormatsTest {
 
   /** The example level in the current version of the format. */
   private static String minimal() throws IOException {
+    return fixture("/levels/v7/minimal.json");
+  }
+
+  /**
+   * The same level as it was written in version 6, at W6's gate (docs/adr/0069), before doors,
+   * cargo, anchored and reset objects and the mode Mission.
+   */
+  private static String minimalV6() throws IOException {
     return fixture("/levels/v6/minimal.json");
   }
 
@@ -100,7 +108,7 @@ class FormatsTest {
   @Krav({"FX_R11.14", "FX_R07.01"})
   void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
-    assertEquals(6, level.formatVersion());
+    assertEquals(7, level.formatVersion());
     assertEquals(new StarDef(10, 120), level.bodies().get(0).star());
     assertNull(level.bodies().get(1).star());
     assertEquals(
@@ -154,7 +162,7 @@ class FormatsTest {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeLevel(old, out);
     String written = out.toString(StandardCharsets.UTF_8);
-    assertTrue(written.contains("\"formatVersion\" : 6"), written);
+    assertTrue(written.contains("\"formatVersion\" : 7"), written);
     assertTrue(written.contains("\"hull\""), written);
     assertTrue(written.contains("\"slingBonus\""), written);
     assertEquals(old, read(written));
@@ -288,6 +296,54 @@ class FormatsTest {
         minimalV5().replace("\"slingBonus\" : 0.15", "\"slingBonus\" : 0.15, \"star\" : null"),
         "star",
         "version 5");
+  }
+
+  @Test
+  @Krav({"FX_R11.14", "FX_R07.03.06", "FX_R07.03.12", "FX_R07.15"})
+  void aLevelOfVersionSixGetsNoDoorsNorCargoAndNothingAnchoredOrPutBack() throws IOException {
+    // Each sample of version 6, as W6's gate froze it (docs/adr/0069, 0072).
+    int loose = 0;
+    int containers = 0;
+    for (String sample : List.of("minimal.json", "everything.json")) {
+      LevelDef old = read(fixture("/levels/v6/" + sample));
+      assertEquals(FormatVersion.LEVEL, old.formatVersion(), sample);
+      assertEquals(List.of(), old.doors(), sample + ": no doors");
+      assertEquals(List.of(), old.cargo(), sample + ": no cargo");
+      for (FreeBodyDef free : old.freeBodies()) {
+        assertFalse(free.anchored(), sample + " " + free.id() + " is not anchored");
+        assertFalse(free.resets(), sample + " " + free.id() + " is not put back");
+        loose++;
+      }
+      for (ContainerDef container : old.containers()) {
+        assertFalse(container.anchored(), sample + " " + container.id() + " is not anchored");
+        assertFalse(container.resets(), sample + " " + container.id() + " is not put back");
+        containers++;
+      }
+    }
+    assertTrue(
+        loose > 0 && containers > 0, loose + " loose objects, " + containers + " containers");
+    // Everything else is exactly as the file has it: the current sample is the same level, with a
+    // container that is put back.
+    assertEquals(
+        read(minimal().replace("\"resets\" : true", "\"resets\" : false")), read(minimalV6()));
+    // A version 6 file that already has a field of version 7 is wrong, and so is the mode Mission.
+    assertRejected(
+        minimalV6().replace("\"name\"", "\"doors\" : [ ], \"name\""), "doors", "version 6");
+    assertRejected(
+        minimalV6().replace("\"name\"", "\"cargo\" : [ ], \"name\""), "cargo", "version 6");
+    assertRejected(
+        minimalV6().replace("\"shape\" : []", "\"shape\" : [], \"anchored\" : false"),
+        "freeBodies[0].anchored",
+        "version 6");
+    assertRejected(
+        minimalV6().replace("\"strength\" : 1500", "\"strength\" : 1500, \"resets\" : false"),
+        "containers[0].resets",
+        "version 6");
+    assertRejected(
+        minimalV6().replace("[ \"duel\", \"race\" ]", "[ \"duel\", \"mission\" ]"),
+        "modes",
+        "mission",
+        "version 6");
   }
 
   @Test
@@ -509,12 +565,12 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aFileFromANewerGameIsRejectedWithBothVersions() throws IOException {
     assertRejected(
-        minimal().replace("\"formatVersion\" : 6", "\"formatVersion\" : 7"),
+        minimal().replace("\"formatVersion\" : 7", "\"formatVersion\" : 8"),
         "formatVersion",
-        "version 7",
-        "up to version 6");
-    assertRejected(minimal().replace("\"formatVersion\" : 6,", ""), "formatVersion");
-    assertRejected(minimal().replace("\"formatVersion\" : 6", "\"formatVersion\" : 0"), "0");
+        "version 8",
+        "up to version 7");
+    assertRejected(minimal().replace("\"formatVersion\" : 7,", ""), "formatVersion");
+    assertRejected(minimal().replace("\"formatVersion\" : 7", "\"formatVersion\" : 0"), "0");
   }
 
   @Test

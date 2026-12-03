@@ -163,3 +163,17 @@ Changes: the mission format 1, new in this wave and not frozen, gets the goal ty
 | F1 a Deliver goal names any loose object | `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind` |
 | F2 the trigger's cargo is not looked up | `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind` |
 | F3 a Deliver goal without a zone passes | `MissionFormatTest.aValueWithNoMeaningIsNamedWithTheFileAndTheField` |
+
+## Addendum, 2026-12-03: the level fields are level format 7's
+
+The slice the last addendum foresaw is made (`0072`, addendum 2026-12-03). This part's level fields are level format 7's, not version 6's:
+- `doors` (`DoorDef`) and `cargo` (`CargoDef`);
+- `anchored` and `resets` on `FreeBodyDef` and `ContainerDef`.
+
+**The migration.** `LevelV6ToV7` gives a version 6 file empty `doors` and `cargo`, and `anchored` and `resets` false on every loose object and container. A version 6 file that already holds one of these fields is refused.
+
+**`LevelV5ToV6`** is again as W6's gate left it: this part's change to it is undone, and a version 5 file gets the two fields from `LevelV6ToV7`.
+
+**The samples.** The version 6 samples are W6's, unchanged. This part's richer samples are version 7's (`format/src/test/resources/levels/v7/`).
+
+**So "a version 6 level file written before this part is refused" no longer holds.** A version 6 file is read, through the migration.

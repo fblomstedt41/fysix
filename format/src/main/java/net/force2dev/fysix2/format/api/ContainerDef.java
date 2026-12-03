@@ -14,9 +14,11 @@ package net.force2dev.fysix2.format.api;
  * @param hull the damage it takes before it blows up; above 0
  * @param strength the impulse of its blast's shockwave, in mass units times e/s; the wave reaches
  *     the farther the stronger it is
- * @param anchored true when it stays where it is: nothing pushes it (FX_R07.15)
+ * @param anchored true when it stays where it is: nothing pushes it (FX_R07.15); level format 7,
+ *     false for a level of version 6
  * @param resets true when it is put back where it started, whole, once it has blown up or is lost:
- *     caught inside a body, or gone beyond a soft edge (FX_R07.13, FX_R07.15)
+ *     caught inside a body, or gone beyond a soft edge (FX_R07.13, FX_R07.15); level format 7,
+ *     false for a level of version 6
  */
 public record ContainerDef(
     String id,

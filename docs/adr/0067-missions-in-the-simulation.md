@@ -217,3 +217,7 @@ What the game needs to show a mission, kept small; no interface in `clientcore.a
 | G.07 hold starts over on each entry | `MissionGoalTest.holdCountsTheTimeInTheZoneInAll` |
 | G.09 every computer ship a guard | `MissionGoalTest.onlyTheGuardsTheGoalNamesKeepWatch` |
 | R.03 won by any one required goal | `MissionGoalTest.oneRequiredGoalReachedOfTwoDoesNotWinTheMission` |
+
+## Addendum, 2026-12-03: the mode Mission is level format 7's
+
+Where this note says that the mode `mission` was added to level format 6, that no longer holds: W6's gate froze level format 6 without it (`0069`). The mode `mission` is a value of level format 7. A file of version 6 that names it is refused, and `LevelV6ToV7` gives a version 6 file nothing else (`0072`, addendum 2026-12-03). The shipped level made for missions, `levels/uppdragsprov.json`, and the mission tests' level are now written in version 7. The mission format 1 is not affected.

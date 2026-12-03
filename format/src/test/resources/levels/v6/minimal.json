@@ -13,7 +13,7 @@
       "orbit" : { "around" : "planet", "centerX" : 0, "centerY" : 0, "radius" : 200, "periodSeconds" : 30, "phaseDegrees" : 0 }, "slingBonus" : 0, "star" : null }
   ],
   "freeBodies" : [
-    { "id" : "sten", "x" : 500, "y" : 500, "velocityX" : 60, "velocityY" : 0, "radius" : 4, "mass" : 50, "hull" : 0, "shape" : [], "anchored" : false, "resets" : false }
+    { "id" : "sten", "x" : 500, "y" : 500, "velocityX" : 60, "velocityY" : 0, "radius" : 4, "mass" : 50, "hull" : 0, "shape" : [] }
   ],
   "spawns" : [
     { "x" : 100, "y" : 400, "headingDegrees" : 0 }
@@ -35,11 +35,9 @@
   "gates" : [ { "id" : "port", "number" : 1, "x" : 500, "y" : 700, "directionDegrees" : 0, "width" : 100 } ],
   "turrets" : [ { "id" : "torn", "x" : 300, "y" : 40, "team" : -1, "weapon" : "cannon", "directionDegrees" : 90, "fieldOfViewDegrees" : 120, "turnRate" : 90, "hull" : 40 } ],
   "pickups" : [ { "id" : "tank", "x" : 700, "y" : 200, "fuel" : 30, "energy" : 0, "weapon" : "bomb", "rounds" : 2, "mass" : 1, "size" : 1.5 } ],
-  "containers" : [ { "id" : "fat", "x" : 200, "y" : 600, "radius" : 8, "mass" : 20, "hull" : 10, "strength" : 1500, "anchored" : false, "resets" : true } ],
+  "containers" : [ { "id" : "fat", "x" : 200, "y" : 600, "radius" : 8, "mass" : 20, "hull" : 10, "strength" : 1500 } ],
   "mines" : [ { "id" : "mina", "x" : 900, "y" : 300, "anchored" : true, "team" : -1, "trigger" : 40, "strength" : 800 } ],
   "enemies" : [ { "id" : "vakt", "ship" : "enemy-fighter", "x" : 800, "y" : 650, "headingDegrees" : 180, "team" : 1, "behaviour" : "path", "path" : "runda", "zone" : "", "escort" : "", "group" : "" }, { "id" : "bombare", "ship" : "enemy-bomber", "x" : 900, "y" : 700, "headingDegrees" : 180, "team" : 1, "behaviour" : "hunt", "path" : "", "zone" : "", "escort" : "", "group" : "" }, { "id" : "eskort", "ship" : "enemy-drone", "x" : 950, "y" : 700, "headingDegrees" : 180, "team" : 1, "behaviour" : "escort", "path" : "", "zone" : "", "escort" : "bombare", "group" : "" } ],
   "paths" : [ { "id" : "runda", "points" : [ { "x" : 800, "y" : 650 }, { "x" : 200, "y" : 650 }, { "x" : 200, "y" : 150 } ], "loop" : true } ],
-  "waves" : [ ],
-  "doors" : [ ],
-  "cargo" : [ ]
+  "waves" : [ ]
 }

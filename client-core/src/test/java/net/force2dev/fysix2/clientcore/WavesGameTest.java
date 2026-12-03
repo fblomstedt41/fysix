@@ -48,7 +48,7 @@ class WavesGameTest {
           "headingDegrees" : 180, "team" : 1, "behaviour" : "hunt", "path" : "", "zone" : "",
           "escort" : "", "group" : "a" } ],
         "paths" : [ ],
-        "waves" : [ { "groups" : [ "a" ], "pause" : 1 } ], "doors" : [ ], "cargo" : [ ] }
+        "waves" : [ { "groups" : [ "a" ], "pause" : 1 } ] }
       """;
 
   @Test

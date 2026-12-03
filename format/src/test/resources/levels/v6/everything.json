@@ -148,9 +148,7 @@
       "radius": 10,
       "mass": 20,
       "hull": 10,
-      "strength": 1500,
-      "anchored": false,
-      "resets": false
+      "strength": 1500
     },
     {
       "id": "fat2",
@@ -159,9 +157,7 @@
       "radius": 10,
       "mass": 20,
       "hull": 10,
-      "strength": 1500,
-      "anchored": false,
-      "resets": false
+      "strength": 1500
     }
   ],
   "mines": [
@@ -226,7 +222,5 @@
       ],
       "pause": 4
     }
-  ],
-  "doors": [],
-  "cargo": []
+  ]
 }

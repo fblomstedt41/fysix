@@ -17,9 +17,11 @@ public final class FormatVersion {
    * version 4 the hull and outline of a loose object (docs/adr/0043), version 5 how a level's world
    * behaves and the objects of W5 (docs/adr/0052, 0054), version 6 the stars, turrets, pickups,
    * containers and mines of W6 (docs/adr/0062) and its computer ships, paths and waves
-   * (docs/adr/0065). Raise together with a migration and a file in the old version among the tests.
+   * (docs/adr/0065), frozen at W6's gate (docs/adr/0069), and version 7 the mode Mission
+   * (docs/adr/0067), and the doors, cargo and anchored and reset objects of W7 (docs/adr/0068,
+   * 0072). Raise together with a migration and a file in the old version among the tests.
    */
-  public static final int LEVEL = 6;
+  public static final int LEVEL = 7;
 
   /**
    * The tuning format this build writes. Version 2 holds the values added in wave W2

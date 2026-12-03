@@ -1,6 +1,6 @@
 # 0072 W6's gate brought into W7, and the level format 7
 
-**Status:** in force. 2026-12-03. Wave W7. Written in English at the customer's request. This note records the merge of W6's gate commit (`4c7f4c2`) into W7 (`eb78675`). The level format 7 that `0069` asks for comes in the next commit, as an addendum to this note.
+**Status:** in force. 2026-12-03. Wave W7. Written in English at the customer's request. This note records the merge of W6's gate commit (`4c7f4c2`) into W7 (`eb78675`). The level format 7 that `0069` asks for is its addendum of the same day.
 
 ## Context
 
@@ -97,3 +97,52 @@ The next commit puts both back as W6 has them.
 | N5 a cargo with a null name passes it | the same |
 
 **Not settled here:** `0069` freezes level format 6 as W6 has it, and in this commit W7's level fields still stand in version 6. The next commit moves them to version 7.
+
+## Addendum, 2026-12-03: the level format moves to 7
+
+Changes `format.api`: `FormatVersion.LEVEL` is 7; the Javadoc of `LevelDef`, `FreeBodyDef`, `ContainerDef`, `FormatVersion` and `Formats` says which fields are version 7's. A new migration, `LevelV6ToV7`, in `format.internal`. Per `0069`, level format 6 stays as W6's gate froze it, and what W7 adds to a level is version 7.
+
+**What moved from version 6 to version 7:**
+- the mode `mission` in `LevelDef.MODES` (`0067`);
+- the lists `doors` (`DoorDef`) and `cargo` (`CargoDef`) (`0068`);
+- `anchored` and `resets` on `FreeBodyDef` and `ContainerDef` (`0068`).
+
+No record changes its shape: the fields were already there, written under version 6 on W7's branch.
+
+**The migration** (`LevelV6ToV7`):
+- **What it adds.** A level of version 6 gets empty `doors` and `cargo`, and `anchored` and `resets` false on each loose object and container. It plays exactly as it did.
+- **What it refuses**, naming the field and version 6:
+  - a version 6 file that already holds one of these fields;
+  - a version 6 file that names the mode `mission`, since version 6 had no missions.
+- **`LevelV5ToV6`** is back to exactly what it is at `4c7f4c2`. W7's change to it gave a version 5 file's loose objects `anchored` and `resets`; they now come from `LevelV6ToV7`, which a version 5 file passes through after `LevelV5ToV6`.
+
+**The samples and the files:**
+- **Version 6 samples.** `format/src/test/resources/levels/v6/minimal.json` and `everything.json` are W6's, byte for byte as at `4c7f4c2`.
+- **Version 7 samples** (`levels/v7/`):
+  - `minimal.json` is W7's former version 6 sample: a container that is put back, empty doors and cargo;
+  - `everything.json` holds one object of every kind W6 and W7 added: an anchored stone that is put back, an anchored container that is put back, a door, a cargo and the mode `mission`. The number sweep (`NumbersTest`) and the null walk (`NullsTest`) read it.
+- **Written in version 7:**
+  - the shipped levels of version 6, `levels/vagbrytaren.json` and `levels/uppdragsprov.json`;
+  - the editor's defaults, `data/editor/defaults.json`;
+  - the mission tests' level, `missions/level.json`;
+  - the probe level with doors and cargo, `client-gdx/src/test/resources/probe/objects.json`.
+- **Left in their old versions:**
+  - the shipped levels of version 5, which the game has always read through the migrations;
+  - the probe level `probe/enemies.json` and the Waves test's own level (`WavesGameTest`), which are W6's version 6 files again, read through `LevelV6ToV7`.
+- **Unchanged checksums.** Rewriting the version 5 levels would change the checksum a recording binds them by, the flight lab's version 1 sample among them.
+
+**What the tests show** (`FormatsTest.aLevelOfVersionSixGetsNoDoorsNorCargoAndNothingAnchoredOrPutBack`, written before the migration and seen to fail):
+- each version 6 sample, read through the migration, has no doors and no cargo, and no loose object or container in it is anchored or put back;
+- W6's minimal sample is, field for field, the current sample with its container not put back;
+- a version 6 file with `doors`, `cargo`, a loose object's `anchored` or a container's `resets` is refused, naming the field and version 6;
+- so is one that names the mode `mission`.
+
+**Planted faults.** Each was planted alone in the working tree, in a form that compiles, with the tests named run and the file put back. Every one was caught:
+
+| Fault planted | Caught by |
+|---|---|
+| L1 the migration puts every object back (`resets` true) | `FormatsTest.aLevelOfVersionSixGetsNoDoorsNorCargoAndNothingAnchoredOrPutBack`, and the tests of versions 1, 2 and 5 |
+| L2 a version 6 file may name the mode `mission` | `FormatsTest.aLevelOfVersionSixGetsNoDoorsNorCargoAndNothingAnchoredOrPutBack` |
+| L3 a version 6 file may hold an empty `doors` | the same |
+| L4 a version 6 file may hold `anchored` false | the same |
+| L5 no migration from version 6 | the same, `FormatsTest.theShippedDataFilesAreValid`, the tests of versions 1 to 5, and `NullsTest` |

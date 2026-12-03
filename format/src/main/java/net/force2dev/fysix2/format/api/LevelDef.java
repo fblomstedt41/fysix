@@ -3,7 +3,7 @@ package net.force2dev.fysix2.format.api;
 import java.util.List;
 
 /**
- * A level as stored on disk, format version 6.
+ * A level as stored on disk, format version 7.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param name name shown to the player
@@ -40,8 +40,10 @@ import java.util.List;
  * @param paths paths computer ships can follow (FX_R11.23)
  * @param waves the attacks of the mode Waves, in order (FX_R09.01.04); none for a level not made
  *     for that mode
- * @param doors doors and locks, which a mission's events open and close (FX_R07.03.06)
- * @param cargo cargo a ship carries on its tether (FX_R07.03.12)
+ * @param doors doors and locks, which a mission's events open and close (FX_R07.03.06); level
+ *     format 7, none for a level of an older version
+ * @param cargo cargo a ship carries on its tether (FX_R07.03.12); level format 7, none for a level
+ *     of an older version
  */
 public record LevelDef(
     int formatVersion,
@@ -106,7 +108,7 @@ public record LevelDef(
 
   /**
    * The mode Mission: the level is played with a mission that names it (FX_R09.01.03,
-   * docs/adr/0067).
+   * docs/adr/0067). New in level format 7; a file of version 6 cannot name it (docs/adr/0072).
    */
   public static final String MODE_MISSION = "mission";
 
@@ -386,7 +388,7 @@ public record LevelDef(
   }
 
   /**
-   * A level with everything a level of format 6 had in wave W6: no doors and no cargo.
+   * A level with everything a level of format 6 had at W6's gate: no doors and no cargo.
    *
    * @param formatVersion version of the file format
    * @param name name shown to the player
