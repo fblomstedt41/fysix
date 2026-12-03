@@ -111,6 +111,16 @@ No interface changes; `Progress`, `GameData`, `GameFlow` and `DuelRecording` are
 - **The setup's column beside the rows is fuller:** the shipped campaign and its limits take 17 of its 21 lines. With a heading and three lines of description, a campaign showed up to 17 missions at once; with the limits' four lines it shows up to 13, and one longer than that shows those round the mission chosen, as a long one did before.
 - **A mission flown under Klassisk is no longer possible from the setup.** The customer's answer to question 2 may bring it back as the mission's own choice.
 
+## Images
+
+Three probe images (`./gradlew :client-gdx:renderProbe`) differ from the ones this part started from, each by what is decided here, and none of them has a reference image. They are for the image review; no reference image was installed, copied or changed.
+
+- **`game-campaign.png`** (the tutorial's setup beside the shipped campaign): the rule row reads `Modern` and is dimmed as a row that cannot be chosen, and under the campaign's list stand the heading of the star limits and the tutorial's two lines.
+- **`game-results.png`** (the probe's own mission, won): the rows are `Flyg igen` and `Till menyn` where there was `Till menyn` alone, and under the stars earned stands what the third star asks.
+- **`editor-campaign-long.png`** (a long campaign of the player's own): the campaign's file is `kampanjer/lang.json` and its missions' files are under `uppdrag/`.
+
+`game-pause.png` shows a duel's pause and is as its reference from W5. `game-setup.png` shows a duel's setup and is unchanged. `editor-testplay.png` shows the panel in play, not the checkpoint's button, and is unchanged. No probe image shows a mission's pause menu or a lost mission's results.
+
 ## Questions for the customer
 
 1. **The folder names** of the player's own files are Swedish (`banor/`, `uppdrag/`, `kampanjer/`) and the game's own are English (`levels/`, `missions/`, `campaigns/`). That is what keeps them apart. Are the names wanted, or others?
