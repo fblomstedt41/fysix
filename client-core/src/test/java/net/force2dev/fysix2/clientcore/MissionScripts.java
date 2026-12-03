@@ -3,17 +3,20 @@ package net.force2dev.fysix2.clientcore;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.TurretState;
 import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
 
@@ -47,6 +50,7 @@ final class MissionScripts {
     scripts.put("missions/snalskjuts.json", MissionScripts::snalskjuts);
     scripts.put("missions/budet.json", MissionScripts::budet);
     scripts.put("missions/krokta-skott.json", MissionScripts::kroktaSkott);
+    scripts.put("missions/rivningen.json", MissionScripts::rivningen);
     return scripts;
   }
 
@@ -229,6 +233,113 @@ final class MissionScripts {
         }
       }
     };
+  }
+
+  /**
+   * Rivningen: first the guard turret, fired at from beside its field of view, on a way there that
+   * keeps out of its fire; then a bomb at the wall the first barrel stands behind, from as far as a
+   * bomb flies; and away from the blast.
+   */
+  static MissionPilot rivningen(MissionDef mission, LevelDef level) {
+    WeaponDef cannon = MissionRun.weapon("cannon");
+    WeaponDef bomb = MissionRun.weapon("bomb");
+    // How near a bomb's blast sets an explosive off: where its wave still has the impulse.
+    double trigger =
+        bomb.blastReach()
+            * (1
+                - ShippedMatches.tuning(MissionRun.shipped()).value("explosive.waveTrigger")
+                    / bomb.blastImpulse());
+    SpawnDef start = level.spawns().get(0);
+    FireStand fire = new FireStand();
+    Point[] blind = {null};
+    Point[] stand = {null};
+    Point[] next = {null};
+    int[] frame = {0};
+    int[] away = {0};
+    return flight -> {
+      FreeBodyState fuse = object(flight.view(), "tunna-1");
+      if (!flight.flying() || fuse == null) {
+        return;
+      }
+      if (away[0] > 0) {
+        // The bomb is on its way: back from the blast that follows.
+        away[0]--;
+        flight.flyTo(start.x(), start.y(), flight.softCap(), 0);
+        return;
+      }
+      TurretState turret = null;
+      for (int t = 0; t < flight.view().turretCount(); t++) {
+        if (!flight.view().turret(t).destroyed()) {
+          turret = flight.view().turret(t);
+        }
+      }
+      if (turret != null && blind[0] == null) {
+        blind[0] = Sights.blindStand(flight, level, cannon, turret);
+      }
+      boolean gunnery = turret != null && blind[0] != null;
+      Point goal = gunnery ? blind[0] : stand[0];
+      if (goal == null) {
+        stand[0] = bombStand(flight, fuse, bomb, trigger);
+        goal = stand[0];
+      }
+      if (goal == null) {
+        return;
+      }
+      if (frame[0]++ % 20 == 0 || next[0] == null) {
+        next[0] = Sights.wayTo(flight, level, cannon, goal.x(), goal.y());
+      }
+      if (!next[0].equals(goal)) {
+        flight.flyTo(next[0].x(), next[0].y(), 400, 250);
+      } else if (gunnery) {
+        fire.fly(flight, goal, turret.x(), turret.y(), cannon, 5);
+      } else if (flight.distanceTo(goal.x(), goal.y()) > 8 || flight.ship().speed() > 4) {
+        flight.flyTo(goal.x(), goal.y(), 300, 0);
+      } else if (flight.rounds(1) > 0
+          && flight.turnTo(Math.atan2(fuse.y() - goal.y(), fuse.x() - goal.x()))
+              < Math.toRadians(1.5)) {
+        flight.fireSecond();
+        away[0] = 300;
+      }
+    };
+  }
+
+  /**
+   * Where to let a bomb go at an explosive behind a wall, so that it bursts on the wall within the
+   * reach at which its blast sets the explosive off: straight out through the wall from the
+   * explosive, three quarters of a bomb's flight from the wall's far side; the nearest to the ship
+   * of such places. Null when no wall is thin and near enough.
+   */
+  static Point bombStand(Flight flight, FreeBodyState explosive, WeaponDef bomb, double trigger) {
+    Point best = null;
+    double least = Double.MAX_VALUE;
+    for (int k = 0; k < 24; k++) {
+      double ux = Math.cos(Math.toRadians(k * 15));
+      double uy = Math.sin(Math.toRadians(k * 15));
+      boolean crossed = false;
+      double out = -1;
+      for (double d = 5; d <= trigger * 0.85 && out < 0; d += 5) {
+        if (Sights.inWall(flight.view(), explosive.x() + ux * d, explosive.y() + uy * d)) {
+          crossed = true;
+        } else if (crossed) {
+          out = d;
+        }
+      }
+      double far = out + bomb.muzzleSpeed() * bomb.life() * 0.75;
+      double x = explosive.x() + ux * far;
+      double y = explosive.y() + uy * far;
+      if (out > 0
+          && flight.distanceTo(x, y) < least
+          && Sights.open(
+              flight.view(),
+              x,
+              y,
+              explosive.x() + ux * (out + 2),
+              explosive.y() + uy * (out + 2))) {
+        least = flight.distanceTo(x, y);
+        best = new Point(x, y);
+      }
+    }
+    return best;
   }
 
   /** The middle of a zone of the level: the mean of its corners. */

@@ -113,6 +113,11 @@ final class Flight {
     return !status.destroyed();
   }
 
+  /** The rounds left for a weapon mount of the ship; the second is the Fighter's bombs. */
+  int rounds(int mount) {
+    return status.rounds().get(mount);
+  }
+
   /** The speed the engine alone can give in open space (FX_R04.15). */
   double softCap() {
     return softCap;

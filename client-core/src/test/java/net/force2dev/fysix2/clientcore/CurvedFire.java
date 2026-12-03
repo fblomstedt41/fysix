@@ -11,8 +11,7 @@ import net.force2dev.fysix2.format.api.ZoneDef;
 /**
  * Scripted fire at a target that lies behind a body, with shots bent round the body by its gravity
  * (FX_R05.11): the ship flies to a stand in the body's shadow, near the shadow's edge, where the
- * straight line to the target only just cuts the body; stops there; and aims with {@link
- * Flight#aim}, firing while a shot fired now would hit.
+ * straight line to the target only just cuts the body, and fires from there ({@link FireStand}).
  *
  * <p>The stands are worked out from the level: along the lines from the target past the body's rim,
  * some degrees into the shadow, where the ship may fire (in no zone that forbids it), outside every
@@ -28,10 +27,9 @@ final class CurvedFire {
   private final BodyDef body;
   private final WeaponDef weapon;
   private final List<Point> stands = new ArrayList<>();
+  private final FireStand fire = new FireStand();
   private Point target;
   private int stand;
-  private boolean there;
-  private int misses;
 
   /**
    * Fire round a body.
@@ -52,32 +50,12 @@ final class CurvedFire {
       target = new Point(x, y);
       stands(flight);
       stand = 0;
-      there = false;
     }
     if (stands.isEmpty()) {
       return;
     }
-    Point at = stands.get(stand % stands.size());
-    double away = flight.distanceTo(at.x(), at.y());
-    if (there && (away > 30 || flight.ship().speed() > 12)) {
-      there = false;
-    } else if (!there && away < 6 && flight.ship().speed() < 3) {
-      there = true;
-      misses = 0;
-    }
-    if (!there) {
-      flight.flyTo(at.x(), at.y(), 250, 0);
-      return;
-    }
-    double off = Math.abs(flight.ship().turnRate());
-    double miss = flight.aim(x, y, weapon);
-    if (miss < HIT) {
-      flight.fire();
-      misses = 0;
-    } else if (off < 1e-3 && ++misses > 40) {
-      // The nose has come to rest on the best heading there is, and it does not hit: the next.
+    if (!fire.fly(flight, stands.get(stand % stands.size()), x, y, weapon, HIT)) {
       stand++;
-      there = false;
     }
   }
 
