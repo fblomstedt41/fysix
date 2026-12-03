@@ -607,10 +607,10 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.37 | Utlösaren »ett föremål som uppdraget behöver går förlorat« ska finnas. | Ska | W7 | Granskning | klar |
 | FX_R10.05 | Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar. | Ska | W7 | Förslag | klar |
 | FX_R10.06 | Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen. | Ska | W7 | Önskemål | klar |
-| FX_R10.07 | Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget. | Bör | W7 | FS-2007 | planerad |
+| FX_R10.07 | Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget. | Bör | W7 | FS-2007 | pågår |
 | FX_R10.08 | Aktuella mål ska visas på skärmen, med markering i världen och på radarn. | Ska | W7 | Förslag | klar |
 | FX_R10.09 | Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån. | Ska | W7 | Förslag | pågår |
-| FX_R10.10 | Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada. | Bör | W7 | Förslag | planerad |
+| FX_R10.10 | Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada. | Bör | W7 | Förslag | klar |
 | FX_R10.11 | Uppdrag ska kunna ordnas i en kampanj, där ett uppdrag låses upp av ett eller flera andra. Framstegen ska sparas. | Ska | W7 | FS-2007 | planerad |
 | FX_R10.12 | Mål och händelser ska peka på föremål med de namn de fått i editorn. Byter ett föremål namn ska alla hänvisningar följa med; tas det bort ska editorn varna. | Ska | W7 | Förslag | pågår |
 | FX_R10.13 | Uppdragslogiken ska köras i simuleringen och vara deterministisk. | Ska | W7 | Förslag | klar |
@@ -687,7 +687,7 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | FX_R13.03 | Duell ska kunna spelas i serie, först till ett antal vunna matcher. | Bör | W3 | Förslag | klar |
 | FX_R13.04 | Rekord ska sparas per bana och regeluppsättning. Ett rekord satt med andra regler än banans standard ska märkas "Ändrade regler". | Ska | W5 | Förebild | pågår |
 | FX_R13.05 | Flygkonst ska ge poäng och synligt erkännande: slunga, nära passage, fullt varv i bana, träff med krökt skott, landning på rörlig kropp. | Bör | W7 | Förslag | planerad |
-| FX_R13.06 | Uppdrag ska ge stjärnor enligt FX_R10.10 och kampanjen ska visa dem. | Bör | W7 | Förslag | planerad |
+| FX_R13.06 | Uppdrag ska ge stjärnor enligt FX_R10.10 och kampanjen ska visa dem. | Bör | W7 | Förslag | pågår |
 | FX_R13.07 | En turnering för upp till åtta lokala spelare ska kunna spelas, alla mot alla, med 3 poäng för vinst och 1 för oavgjort. | Bör | W8 | Förebild | planerad |
 | FX_R13.08 | I Strid ska poängen för ett nedskjutet skepp bero på skillnaden i poäng mellan de två, så att den som ligger under tjänar mer. | Bör | W10 | Förebild | planerad |
 | FX_R13.09 | En spelarprofil ska spara namn, färg, tangenter, framsteg och statistik. | Ska | W5 | FS-2007 | pågår |

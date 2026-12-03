@@ -119,6 +119,38 @@ class MissionGameTest {
         "the pad's ring in the picture, low on the left, once the camera has come back");
   }
 
+  /** A mission an event wins after a second: two stars of three, the third asking half of one. */
+  static byte[] wonAfterASecond() {
+    try (var in = MissionGameTest.class.getResourceAsStream("/missions/walk-won.json")) {
+      return in.readAllBytes();
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+  }
+
+  @Test
+  @Krav("FX_R13.06")
+  void aMissionWonShowsTheStarsItEarnedAndWhatTheyWereEarnedWith() {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            java.util.Map.of("missions/prov.json", wonAfterASecond()),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    game.playUntilResults(10);
+    assertEquals("Provuppdraget: uppdraget klart", game.menu().title());
+    assertTrue(
+        game.menu().lines().stream()
+            .anyMatch(line -> line.startsWith("Stjärnor **·   tid 1 s, bränsle 0, skada 0")),
+        game.menu().lines().toString());
+  }
+
   @Test
   @Krav({"FX_R09.01.03", "FX_R10.03"})
   void aMissionLostEndsWithItsResults() {

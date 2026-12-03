@@ -378,8 +378,15 @@ final class MissionKit {
     private final List<String> flags = new ArrayList<>();
     private final List<String> timers = new ArrayList<>();
     private final List<MissionDef.Text> texts = new ArrayList<>();
+    private final List<MissionDef.Star> stars = new ArrayList<>();
     private double timeLimit = 3600;
     private int lives = 3;
+
+    /** A star's limits: seconds, fuel and damage, 0 for none (FX_R10.10). */
+    Mission star(double seconds, double fuel, double damage) {
+      stars.add(new MissionDef.Star(seconds, fuel, damage));
+      return this;
+    }
 
     Mission goal(Goal goal) {
       goals.add(goal.build());
@@ -435,7 +442,10 @@ final class MissionKit {
           timers,
           texts,
           goals,
-          events);
+          events,
+          stars,
+          "",
+          "");
     }
   }
 

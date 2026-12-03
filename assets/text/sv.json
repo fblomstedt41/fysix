@@ -94,6 +94,7 @@
     "results.wavesLost" : "Föll efter {0} av {1} vågor",
     "results.missionWon" : "{0}: uppdraget klart",
     "results.missionLost" : "{0}: uppdraget misslyckades",
+    "results.stars" : "Stjärnor {0}   tid {1} s, bränsle {2}, skada {3}",
     "results.header" : "              skott  träffar  nedskjutna  förluster  krascher  flygtid  bränsle  toppfart  slungor",
     "results.bot" : "bot",
     "results.series" : "Serien, först till {0}:",

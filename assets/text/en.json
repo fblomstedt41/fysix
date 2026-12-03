@@ -94,6 +94,7 @@
     "results.wavesLost" : "Fell after {0} of {1} waves",
     "results.missionWon" : "{0}: mission accomplished",
     "results.missionLost" : "{0}: mission failed",
+    "results.stars" : "Stars {0}   time {1} s, fuel {2}, damage {3}",
     "results.header" : "                  shots     hits        kills  deaths  crashes  airtime  fuel  top speed  slings",
     "results.bot" : "bot",
     "results.series" : "Series, first to {0}:",

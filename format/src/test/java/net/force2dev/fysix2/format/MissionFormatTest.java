@@ -218,7 +218,10 @@ class MissionFormatTest {
         List.of(),
         List.of(),
         goals,
-        List.of());
+        List.of(),
+        List.of(),
+        "",
+        "");
   }
 
   @Test
@@ -279,12 +282,69 @@ class MissionFormatTest {
   @Krav("FX_R10.12")
   void theCheckOfNamesNeverThrows() throws IOException {
     MissionDef broken =
-        new MissionDef(1, null, null, null, null, 0, null, null, null, null, null, null);
+        new MissionDef(
+            1, null, null, null, null, 0, null, null, null, null, null, null, null, null, null);
     List<String> problems = MissionChecks.references(broken, level());
     assertEquals(1, problems.size());
     assertTrue(problems.get(0).contains("name"), problems.toString());
     List<String> noLevel = MissionChecks.references(read(text(FILE)), null);
     assertEquals(1, noLevel.size(), noLevel.toString());
+  }
+
+  @Test
+  @Krav("FX_R10.10")
+  void theBuilderGivesLimitsOfTimeFuelAndDamageForOneToThreeStars() throws IOException {
+    MissionDef mission = read(text(FILE));
+    assertEquals(
+        List.of(
+            new MissionDef.Star(0, 0, 0),
+            new MissionDef.Star(300, 0, 50),
+            new MissionDef.Star(180, 60, 20)),
+        mission.stars());
+    // None is a mission that gives no stars; a fourth is refused.
+    String none =
+        text(FILE)
+            .replaceFirst(
+                "(?s)\"stars\": \\[.*?\\],\n  \"summaryLost\"",
+                "\"stars\": [],\n  \"summaryLost\"");
+    assertEquals(List.of(), read(none).stars());
+    String four =
+        after(
+            text(FILE),
+            "\"stars\"",
+            "{ \"seconds\": 0, \"fuel\": 0, \"damage\": 0 },",
+            "{ \"seconds\": 0, \"fuel\": 0, \"damage\": 0 }, "
+                + "{ \"seconds\": 0, \"fuel\": 0, \"damage\": 0 },");
+    assertRefused(four, "stars", "at most 3");
+  }
+
+  @Test
+  @Krav("FX_R10.10")
+  void aStarAsksNoLessThanTheOneBeforeItAndNoLimitIsNegative() throws IOException {
+    String json = text(FILE);
+    // The third star asks 180 s; the second's 300 s cannot be beaten by asking 400.
+    assertRefused(
+        after(json, "\"stars\"", "\"seconds\": 180", "\"seconds\": 400"),
+        "stars[2].seconds",
+        "no less than the star before");
+    // The second asks 50 damage at most; the third may not drop the limit.
+    assertRefused(
+        after(json, "\"stars\"", "\"damage\": 20", "\"damage\": 0"),
+        "stars[2].damage",
+        "no less than the star before");
+    assertRefused(
+        after(json, "\"stars\"", "\"fuel\": 60", "\"fuel\": -5"),
+        "stars[2].fuel",
+        "must not be negative");
+  }
+
+  @Test
+  @Krav("FX_R10.07")
+  void aMissionHasASummaryForAWinAndOneForALoss() throws IOException {
+    MissionDef mission = read(text(FILE));
+    assertEquals("Väl flugit.", mission.summaryWon());
+    assertEquals("Försök igen.", mission.summaryLost());
+    assertRefused(text(FILE).replace("\"summaryLost\": \"Försök igen.\",\n", ""), "summaryLost");
   }
 
   @Test

@@ -13,7 +13,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 29 | 50 | 0 |
 | W6 | 15 | 12 | 15 | 0 |
-| W7 | 80 | 57 | 65 | 0 |
+| W7 | 80 | 58 | 68 | 0 |
 | W8 | 40 | 1 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
@@ -360,10 +360,10 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.04.37 | Ska | klar | `MissionCargoTest.aCargoTheMissionNeedsLostSetsTheTriggerOffAndComesBack`, `MissionEventTest.anObjectTheMissionNeedsLostSetsAnEventOff`, `MissionEventTest.anObjectCaughtInABodyOrBeyondASoftEdgeIsLost`, `ResetTest.anObjectPutBackCanBeLostAgainAndTheMissionSeesItEachTime` | – |
 | FX_R10.05 | Ska | klar | `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled`, `MissionActionTest.namedCountersFlagsAndTimersStartAtNothingAndAreShownByName`, `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime`, `MissionEventTest.aCounterReachingAValueSetsAnEventOffInTheSameStep` | – |
 | FX_R10.06 | Ska | klar | `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn`, `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood`, `MissionActionTest.anExplosionHurtsNearItsCentreAndAShockwaveOnlyPushes`, `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff` | – |
-| FX_R10.07 | Bör | planerad | – | – |
+| FX_R10.07 | Bör | pågår | `MissionFormatTest.aMissionHasASummaryForAWinAndOneForALoss` | – |
 | FX_R10.08 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showOrHideAGoalChangesTheGoalsShown` | – |
 | FX_R10.09 | Ska | pågår | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` | – |
-| FX_R10.10 | Bör | planerad | – | – |
+| FX_R10.10 | Bör | klar | `MissionFormatTest.theBuilderGivesLimitsOfTimeFuelAndDamageForOneToThreeStars`, `MissionFormatTest.aStarAsksNoLessThanTheOneBeforeItAndNoLimitIsNegative`, `MissionStarsTest.aMissionWonWithinEveryLimitOfAStarEarnsIt`, `MissionStarsTest.eachOfTimeFuelAndDamageHoldsBackTheStarsThatLimitIt`, `MissionStarsTest.aLostMissionEarnsNoStarAndOneWithoutLimitsGivesNone`, `MissionStarsTest.theFuelIsWhatTheEngineBurntAndTheDamageWhatTheShieldAndHullLost` | – |
 | FX_R10.11 | Ska | planerad | – | – |
 | FX_R10.12 | Ska | pågår | `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind`, `MissionFormatTest.theCheckOfNamesNeverThrows`, `MissionMatchTest.theCheckRefusesAMissionThatCannotBePlayed`, `MissionMatchTest.theCheckOfAMissionNeverThrows` | – |
 | FX_R10.13 | Ska | klar | `MissionMatchTest.theMissionRunsInTheSimulationAndTheSameInputGivesTheSameMission`, `MissionMatchTest.theMissionsStateIsPartOfTheStateSum`, `MissionMatchTest.aMatchThatIsNoMissionSumsAsItDid` | – |
@@ -374,7 +374,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.21 | Ska | planerad | – | – |
 | FX_R11.28 | Bör | planerad | – | – |
 | FX_R13.05 | Bör | planerad | – | – |
-| FX_R13.06 | Bör | planerad | – | – |
+| FX_R13.06 | Bör | pågår | `MissionGameTest.aMissionWonShowsTheStarsItEarnedAndWhatTheyWereEarnedWith`, `MissionStarsTest.aMissionWonWithinEveryLimitOfAStarEarnsIt`, `MissionStarsTest.eachOfTimeFuelAndDamageHoldsBackTheStarsThatLimitIt`, `MissionStarsTest.aLostMissionEarnsNoStarAndOneWithoutLimitsGivesNone` | – |
 | FX_R16.08 | Bör | planerad | – | – |
 
 ## W8

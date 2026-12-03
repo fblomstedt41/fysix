@@ -1475,7 +1475,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R10.08
     text: "Aktuella mål ska visas på skärmen, med markering i världen och på radarn."
     prio: Ska
@@ -1493,7 +1493,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R10.11
     text: "Uppdrag ska kunna ordnas i en kampanj, där ett uppdrag låses upp av ett eller flera andra. Framstegen ska sparas."
     prio: Ska
@@ -1805,7 +1805,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R13.07
     text: "En turnering för upp till åtta lokala spelare ska kunna spelas, alla mot alla, med 3 poäng för vinst och 1 för oavgjort."
     prio: Bör

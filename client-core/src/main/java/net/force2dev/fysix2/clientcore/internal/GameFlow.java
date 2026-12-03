@@ -20,6 +20,7 @@ import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.RaceStatus;
 import net.force2dev.fysix2.sim.api.WavesStatus;
 import net.force2dev.fysix2.sim.api.WorldView;
@@ -1139,9 +1140,20 @@ public final class GameFlow {
       lines.add(texts.format("results.waves", waves.beaten(), waves.waves(), enemiesDown()));
     }
     if (match.mission != null) {
-      // Each goal the player was shown, reached or not (FX_R10.08).
       lines.add("");
-      List<GoalStatus> goals = match.view().mission().goals();
+      MissionStatus end = match.view().mission();
+      if (!match.mission.stars().isEmpty()) {
+        // The stars earned, and the time, fuel and damage they were judged by (FX_R13.06).
+        lines.add(
+            texts.format(
+                "results.stars",
+                Stars.marks(end.stars(), match.mission.stars().size()),
+                Texts.number(end.seconds(), 0),
+                Texts.number(end.fuel(), 0),
+                Texts.number(end.damage(), 0)));
+      }
+      // Each goal the player was shown, reached or not (FX_R10.08).
+      List<GoalStatus> goals = end.goals();
       for (int g = 0; g < goals.size(); g++) {
         if (goals.get(g).shown()) {
           lines.add(

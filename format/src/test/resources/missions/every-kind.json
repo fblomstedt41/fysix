@@ -782,5 +782,12 @@
       "repeat": false,
       "delay": 0
     }
-  ]
+  ],
+  "stars": [
+    { "seconds": 0, "fuel": 0, "damage": 0 },
+    { "seconds": 300, "fuel": 0, "damage": 50 },
+    { "seconds": 180, "fuel": 60, "damage": 20 }
+  ],
+  "summaryLost": "Försök igen.",
+  "summaryWon": "Väl flugit."
 }

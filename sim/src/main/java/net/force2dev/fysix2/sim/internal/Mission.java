@@ -150,8 +150,14 @@ final class Mission {
 
   private double lastFuel;
 
+  /** The damage the player's ships have taken since the mission began (FX_R10.10). */
+  private double damageTaken;
+
   private boolean over;
   private boolean won;
+
+  /** The stars the win earned (FX_R10.10); 0 until it is won. */
+  private int stars;
 
   /** The mission as it stood at the latest checkpoint; null before any (FX_R10.09). */
   private MissionStatus saved;
@@ -331,6 +337,9 @@ final class Mission {
       }
       if (event instanceof SimEvent.TetherReleased left && left(left)) {
         leave(left);
+      }
+      if (event instanceof SimEvent.Damaged hurt && hurt.slot() == PLAYER) {
+        damageTaken += hurt.shieldLoss() + hurt.hullLoss();
       }
       if (event instanceof SimEvent.PickedUp taken && taken.slot() == PLAYER) {
         int p = pickups.index(taken.pickup());
@@ -1242,7 +1251,30 @@ final class Mission {
     }
     over = true;
     won = winning;
+    stars = winning ? starsEarned() : 0;
     out.add(new SimEvent.MatchOver(now, winning ? ships.team[PLAYER] : Duel.NO_TEAM));
+  }
+
+  /**
+   * The stars a win earns (FX_R10.10): one for each star, from the first, whose every limit the
+   * mission kept, and every star's before it.
+   */
+  private int starsEarned() {
+    int earned = 0;
+    for (MissionDef.Star star : def.stars()) {
+      if (!within(time * DT, star.seconds())
+          || !within(fuelUsed, star.fuel())
+          || !within(damageTaken, star.damage())) {
+        break;
+      }
+      earned++;
+    }
+    return earned;
+  }
+
+  /** A measure within a limit; a limit of 0 is none. */
+  private static boolean within(double measure, double limit) {
+    return limit == 0 || measure <= limit;
   }
 
   boolean over() {
@@ -1481,7 +1513,19 @@ final class Mission {
         holding.add(level.pickups().get(p).id());
       }
     }
-    return new MissionStatus(time * DT, goals, counted, set, left, holding, over, won, checkpoint);
+    return new MissionStatus(
+        time * DT,
+        goals,
+        counted,
+        set,
+        left,
+        holding,
+        fuelUsed,
+        damageTaken,
+        over,
+        won,
+        stars,
+        checkpoint);
   }
 
   /** The view's status: as it stands, with the latest checkpoint. */
@@ -1558,8 +1602,10 @@ final class Mission {
     }
     h = StateHash.mix(h, Double.doubleToLongBits(fuelUsed));
     h = StateHash.mix(h, Double.doubleToLongBits(lastFuel));
+    h = StateHash.mix(h, Double.doubleToLongBits(damageTaken));
     h = StateHash.mix(h, over ? 1 : 0);
     h = StateHash.mix(h, won ? 1 : 0);
+    h = StateHash.mix(h, stars);
     return saved == null ? StateHash.mix(h, 0) : hash(StateHash.mix(h, 1), saved);
   }
 
@@ -1589,6 +1635,7 @@ final class Mission {
       // A text's hash code is the same on every platform: the language fixes how it is made.
       h = StateHash.mix(h, pickup.hashCode());
     }
-    return h;
+    h = StateHash.mix(h, Double.doubleToLongBits(status.fuel()));
+    return StateHash.mix(h, Double.doubleToLongBits(status.damage()));
   }
 }

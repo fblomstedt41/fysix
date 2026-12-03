@@ -169,6 +169,9 @@ class MissionMatchTest {
             null,
             null,
             null,
+            null,
+            null,
+            null,
             null);
     List<String> problems =
         assertDoesNotThrow(() -> Simulations.check(with(good, good.pilots(), broken, "medium")));

@@ -3,8 +3,8 @@ package net.force2dev.fysix2.sim.api;
 import java.util.List;
 
 /**
- * How a mission stands after the latest step (FX_R10.02–FX_R10.05, FX_R10.09). Its counters, flags
- * and timers are in the order the mission names them.
+ * How a mission stands after the latest step (FX_R10.02–FX_R10.05, FX_R10.09, FX_R10.10). Its
+ * counters, flags and timers are in the order the mission names them.
  *
  * @param seconds how long the mission has run
  * @param goals every goal, in the mission's order, shown or not
@@ -12,8 +12,14 @@ import java.util.List;
  * @param flags whether each flag is set
  * @param timers the seconds each timer has left; -1 for one that is not running
  * @param held the pickups the player holds, carried or brought home, in the level's order
+ * @param fuel the fuel the player has burnt since the mission began; fuel taken on is not taken off
+ *     it (FX_R10.10)
+ * @param damage the damage the player's ships have taken since the mission began, the shield's and
+ *     the hull's together, in points; a ship destroyed outright counts what it had left
  * @param over true from the step the mission was won or lost
  * @param won true when it was won
+ * @param stars the stars the win earned, 0 to 3, by the mission's limits (FX_R10.10); 0 while it
+ *     runs and when it was lost
  * @param checkpoint the mission as it stood when the latest checkpoint was saved, without a
  *     checkpoint of its own; null before any is saved
  */
@@ -24,14 +30,17 @@ public record MissionStatus(
     List<Boolean> flags,
     List<Double> timers,
     List<String> held,
+    double fuel,
+    double damage,
     boolean over,
     boolean won,
+    int stars,
     MissionStatus checkpoint) {
 
   /** The status of a match that is no mission. */
   public static final MissionStatus NONE =
       new MissionStatus(
-          0, List.of(), List.of(), List.of(), List.of(), List.of(), false, false, null);
+          0, List.of(), List.of(), List.of(), List.of(), List.of(), 0, 0, false, false, 0, null);
 
   /** Copies the lists. */
   public MissionStatus {

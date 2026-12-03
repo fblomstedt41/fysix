@@ -129,6 +129,9 @@ public final class MissionChecks {
         unique(eventIds, event == null ? null : event.id(), "events");
         event(event, "events[" + event.id() + "]", textIds, goalIds);
       }
+      stars(mission.stars());
+      text(mission.summaryWon(), "summaryWon", true);
+      text(mission.summaryLost(), "summaryLost", true);
       numbers(mission, "");
       canBeWon();
       hiddenGoalsShown();
@@ -148,6 +151,38 @@ public final class MissionChecks {
             "start.rounds[" + r + "]: must not be negative");
       }
       require(start.lives() >= 1 && start.lives() <= MAX_LIVES, "start.lives: 1 to " + MAX_LIVES);
+    }
+
+    /**
+     * One to three stars, or none (FX_R10.10); no limit negative, no time beyond the longest a
+     * mission may last, and each star asking no less than the one before it.
+     */
+    private void stars(List<MissionDef.Star> stars) {
+      list(stars, "stars");
+      require(stars.size() <= MissionDef.MOST_STARS, "stars: at most " + MissionDef.MOST_STARS);
+      MissionDef.Star before = null;
+      for (int s = 0; s < stars.size(); s++) {
+        MissionDef.Star star = stars.get(s);
+        String where = "stars[" + s + "]";
+        require(
+            star.seconds() >= 0 && star.seconds() <= MAX_SECONDS,
+            where + ".seconds: 0 for any, or at most " + (long) MAX_SECONDS + " s");
+        require(star.fuel() >= 0, where + ".fuel: must not be negative");
+        require(star.damage() >= 0, where + ".damage: must not be negative");
+        if (before != null) {
+          noLess(before.seconds(), star.seconds(), where + ".seconds");
+          noLess(before.fuel(), star.fuel(), where + ".fuel");
+          noLess(before.damage(), star.damage(), where + ".damage");
+        }
+        before = star;
+      }
+    }
+
+    /** A limit where the star before has one: present, and no larger (0 is none). */
+    private void noLess(double before, double limit, String where) {
+      require(
+          before == 0 || (limit > 0 && limit <= before),
+          where + ": a star asks no less than the star before it, " + before);
     }
 
     private void goal(MissionDef.Goal goal, String where) {

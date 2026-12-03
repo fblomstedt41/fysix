@@ -27,6 +27,11 @@ import java.util.List;
  * @param texts the texts the action {@link Action#TEXT} shows, by name
  * @param goals the goals, in the order they are listed to the player (FX_R10.02)
  * @param events the events, each of the form when, if, do, in the order they are judged (FX_R10.04)
+ * @param stars the limits for one to three stars, the first star first (FX_R10.10); empty for a
+ *     mission that gives none
+ * @param summaryWon what the player is told after the mission when it was won (FX_R10.07); may be
+ *     empty
+ * @param summaryLost what the player is told after the mission when it was lost; may be empty
  */
 public record MissionDef(
     int formatVersion,
@@ -40,7 +45,10 @@ public record MissionDef(
     List<String> timers,
     List<Text> texts,
     List<Goal> goals,
-    List<Event> events) {
+    List<Event> events,
+    List<Star> stars,
+    String summaryWon,
+    String summaryLost) {
 
   /** The easiest level of difficulty. */
   public static final String EASY = "easy";
@@ -54,6 +62,9 @@ public record MissionDef(
   /** The levels of difficulty a mission is played at, which a condition can ask for. */
   public static final List<String> DIFFICULTIES = List.of(EASY, MEDIUM, HARD);
 
+  /** The most stars a mission gives (FX_R10.10). */
+  public static final int MOST_STARS = 3;
+
   /** Copies the lists; a list that is not given is left for the format's check to name. */
   public MissionDef {
     counters = copy(counters);
@@ -62,6 +73,7 @@ public record MissionDef(
     texts = copy(texts);
     goals = copy(goals);
     events = copy(events);
+    stars = copy(stars);
   }
 
   /**
@@ -98,6 +110,18 @@ public record MissionDef(
       rounds = copy(rounds);
     }
   }
+
+  /**
+   * The limits for one star (FX_R10.10): a mission won within every limit of a star, and of every
+   * star before it, earns it. A limit of 0 is none. Each star asks no less than the one before it:
+   * where the one before has a limit, it has one too, no larger.
+   *
+   * @param seconds the most seconds the mission may have lasted when it is won; 0 for any
+   * @param fuel the most fuel the player may have burnt, from the start to the win; 0 for any
+   * @param damage the most damage the player's ships may have taken, the shield's and the hull's
+   *     together, in points; 0 for any
+   */
+  public record Star(double seconds, double fuel, double damage) {}
 
   /**
    * A text of the mission, shown by an event.

@@ -99,7 +99,10 @@ class DoorDrawingTest {
             List.of(),
             List.of(),
             List.of(),
-            List.of(open));
+            List.of(open),
+            List.of(),
+            "",
+            "");
     TuningSet tuning = GameViewTest.read("data/tuning.json", Formats::readTuning);
     ShipDef fighter = GameViewTest.read("data/ships/fighter.json", Formats::readShip);
     RuleSet rules = GameViewTest.read("data/rules/modern.json", Formats::readRules);

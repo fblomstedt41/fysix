@@ -369,5 +369,12 @@
         }
       ]
     }
-  ]
+  ],
+  "stars": [
+    { "seconds": 0, "fuel": 0, "damage": 0 },
+    { "seconds": 60, "fuel": 0, "damage": 0 },
+    { "seconds": 0.5, "fuel": 0, "damage": 0 }
+  ],
+  "summaryWon": "Klart.",
+  "summaryLost": ""
 }

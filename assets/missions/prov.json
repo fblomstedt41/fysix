@@ -343,5 +343,12 @@
       "repeat": false,
       "delay": 0
     }
-  ]
+  ],
+  "stars": [
+    { "seconds": 0, "fuel": 0, "damage": 0 },
+    { "seconds": 300, "fuel": 0, "damage": 100 },
+    { "seconds": 180, "fuel": 90, "damage": 40 }
+  ],
+  "summaryWon": "Kristallerna är hemma och utkiken är fri. Bra flugit!",
+  "summaryLost": "Uppdraget misslyckades. Försök igen; klotet drar hårdare än det ser ut."
 }
