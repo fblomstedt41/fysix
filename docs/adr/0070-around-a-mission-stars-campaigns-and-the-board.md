@@ -2,7 +2,7 @@
 
 **Status:** in force. 2026-12-03. Wave W7, part A: what a player meets around a mission. Written in English at the customer's request. This note grows with the part: each section below came with the commit that built it.
 
-Changes so far: the mission format 1 gets the fields `stars`, `summaryWon` and `summaryLost` (`MissionDef.Star`, `MissionDef.MOST_STARS`); `sim.api` `MissionStatus` gets `fuel`, `damage` and `stars`. Two new file formats in `format.api`: the campaign format 1 (`CampaignDef`, `Formats.readCampaign`, `FormatVersion.CAMPAIGN`) and the progress format 1 (`ProgressDef`, `Formats.readProgress`, `writeProgress`, `FormatVersion.PROGRESS`), the latter a new file in the player's own files, `framsteg.json`. The game ships a campaign, `campaigns/prov.json`, and a second test mission, `missions/provflygning.json`. `clientcore.api` `Sound` gets `TYPE` (an addition, `0034`); the tuning format 7 gets the client value `board.charsPerSecond`. `clientcore.api` `Action` gets `MAP` (an addition, `0034`), and the shipped settings its keys. `sim.api` `SimEvent` gets `Aerobatics` and `Stunt` (additions, `0055`); the tuning format 7 gets the simulation's `feat.nearPass` and `feat.curveDegrees` and the client's points for each stunt and `feat.shownSeconds`, and the reference sums are recorded anew.
+Changes so far: the mission format 1 gets the fields `stars`, `summaryWon` and `summaryLost` (`MissionDef.Star`, `MissionDef.MOST_STARS`); `sim.api` `MissionStatus` gets `fuel`, `damage` and `stars`. Two new file formats in `format.api`: the campaign format 1 (`CampaignDef`, `Formats.readCampaign`, `FormatVersion.CAMPAIGN`) and the progress format 1 (`ProgressDef`, `Formats.readProgress`, `writeProgress`, `FormatVersion.PROGRESS`), the latter a new file in the player's own files, `framsteg.json`. The game ships a campaign, `campaigns/prov.json`, and a second test mission, `missions/provflygning.json`. `clientcore.api` `Sound` gets `TYPE` (an addition, `0034`); the tuning format 7 gets the client value `board.charsPerSecond`. `clientcore.api` `Action` gets `MAP` (an addition, `0034`), and the shipped settings its keys. `sim.api` `SimEvent` gets `Aerobatics` and `Stunt` (additions, `0055`); the tuning format 7 gets the simulation's `feat.nearPass` and `feat.curveDegrees` and the client's points for each stunt and `feat.shownSeconds`, and the reference sums are recorded anew. A mission is recorded, its setup line naming the mission and the level of difficulty, and the level of difficulty is part of the mission's state sum.
 
 ## Context
 
@@ -82,6 +82,13 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
 - **The tuning format 7** gets two values of the simulation, `feat.nearPass` (0.25) and `feat.curveDegrees` (30), and six of the client, `feat.slingPoints` (100), `feat.nearPassPoints` (50), `feat.lapPoints` (200), `feat.curvedShotPoints` (150), `feat.movingLandingPoints` (100) and `feat.shownSeconds` (2.5). A version 6 file gets them from `TuningV6ToV7`.
 - **The state sum changed, the physics did not.** The sum takes every tuning value of the simulation, and now also what each ship is doing round each body and the way each shot was fired. So the reference sums are recorded anew: `DeterminismTest` (`0x0acdee8adce132c5`), `MatchDeterminismTest` (`0xb7ca0e6fb7ca6af2`) and the version 1 recording sample's end (`4c1345d61a85079d`). With the two new values, the new state and the shots' first way left out of the sum, each of the three gives its old value, which shows that nothing moves differently.
 
+### A mission is recorded (`0067`'s addendum)
+
+- **The recording's setup line of a mission** reads `mission <mission's file> <rule set> <level of difficulty> <slot>`, the slot as a duel's: lives, equipment, rounds and who flew it. Its level checksum is the mission's level's, and its data checksum takes in the mission's file after the data and the rule set, since the mission decides what happens. `ReplayHeader` and the recording format 2 are unchanged: the setup line has been the game's own words since `0050`.
+- **Played back** (`DuelRecording.play`), the mission is found by its file, the player flies what the mission starts it with, and the match is set up at the recorded level of difficulty. A recording of a mission the game lacks, or of another version of its file, is refused.
+- **The level of difficulty is now part of the mission's state sum.** It decides what a condition finds and how the computer ships fly; without it, a recording played back at another level could end in the same sum and pass. A match that is no mission adds nothing to its sum, as before.
+- So `0067`'s "a mission is not recorded yet" no longer holds. FX_R09.01.03 stays in progress for its other half: 2–4 players together (FX_R09.12).
+
 ## Consequences
 
 - **What the tests show** (`format`: `MissionFormatTest`; `sim`: `MissionStarsTest`; `client-core`: `MissionGameTest`):
@@ -107,6 +114,7 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
   - a hit with a shot a pull of 1000 e/s² has turned 40° is curved, for the one who fired; one turned 9° is not;
   - a landing on the moon of chapter 21 in its orbit is a landing on a moving body; on the same moon standing still it is not;
   - on the display each stunt shows its name and points, fades after its time, and adds to the sum; the other player's display is its own; the results' line names each player's points.
+- **What the tests show of recording a mission** (`client-core`: `MissionGameTest`): a mission won at the hard level is recorded, its setup line names the mission, the rule set and the level, and it plays back to its own end; with another version of the mission's file it is refused for its data, and played back at another level it ends elsewhere and is refused; a mission lost is recorded too.
 - **Not shown by a test, and for a person:** whether the stunts feel earned, whether the points are fair, and whether the recognition is seen in the heat of a match.
 
 ## Questions for the customer
@@ -181,3 +189,8 @@ Each fault was planted alone in the working tree, in a form that compiles, the t
 | A12 a stunt shown for ever | the same |
 | A13 the points not added up | the same |
 | A14 the display shows no stunt | the same (first planted in a form Error Prone refused; planted again) |
+| R1 the setup line names another level of difficulty | `MissionGameTest.aMissionIsRecordedWithItsMissionAndDifficultyAndPlaysBackToTheSameEnd` |
+| R2 the mission's file is not among the data | the same (first planted with a call that does not exist; planted again) |
+| R3 a mission played back at another level of difficulty | the same |
+| R4 a mission is not recorded | the same, and `MissionGameTest.aMissionLostEndsWithItsResults` |
+| R5 the level of difficulty is not in the mission's state sum | the same (first planted in a form Error Prone refused; planted again) |

@@ -60,8 +60,8 @@ public final class GameMatch {
   private final InputMapper input;
 
   /**
-   * Records every step of the duel (FX_R18.09); null for a test play from the editor and for a
-   * mission, which is not recorded yet (docs/adr/0067).
+   * Records every step of the match (FX_R18.09), a mission's too (docs/adr/0070); null for a test
+   * play from the editor.
    */
   private final Recorder recorder;
 
@@ -147,10 +147,19 @@ public final class GameMatch {
     computers(data, simulation, sources, setup.enemyLevel());
     match = new Match(simulation, sources);
     recorder =
-        mission != null
-            ? null
-            : new Recorder(
-                DuelRecording.header(
+        new Recorder(
+            mission != null
+                ? DuelRecording.missionHeader(
+                    data,
+                    build,
+                    missionPath,
+                    GameData.RULE_SETS.get(setup.rules),
+                    setup.difficulty(),
+                    pilots.get(0),
+                    flown.get(0),
+                    0L,
+                    simulation.view().shipCount())
+                : DuelRecording.header(
                     data,
                     build,
                     data.levelPaths.get(index),
@@ -160,9 +169,7 @@ public final class GameMatch {
                     0L,
                     setup.modeName(),
                     simulation.view().shipCount()));
-    if (recorder != null) {
-      match.addInputListener(recorder);
-    }
+    match.addInputListener(recorder);
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());
     match.addEventListener(stats);
@@ -318,12 +325,12 @@ public final class GameMatch {
    */
   Replay recording() {
     if (recorder == null) {
-      throw new IllegalStateException("a test play from the editor and a mission are not recorded");
+      throw new IllegalStateException("a test play from the editor is not recorded");
     }
     return recorder.finish(match.stateHash());
   }
 
-  /** Tells whether the match is recorded: a duel, a race or the waves, not a mission. */
+  /** Tells whether the match is recorded: every match but a test play from the editor. */
   boolean recorded() {
     return recorder != null;
   }

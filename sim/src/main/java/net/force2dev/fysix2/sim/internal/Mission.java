@@ -1550,6 +1550,8 @@ final class Mission {
       return hash;
     }
     long h = StateHash.mix(hash, time);
+    // The level of difficulty decides what the conditions find, and the computer ships' pilots.
+    h = StateHash.mix(h, MissionDef.DIFFICULTIES.indexOf(difficulty));
     h = bodies.hash(points.hash(turrets.hashTeams(h)));
     for (long value : counters) {
       h = StateHash.mix(h, value);

@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.session.api.Playback;
 import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.session.api.ReplayException;
@@ -19,7 +20,8 @@ import net.force2dev.fysix2.sim.api.Simulations;
  * and the checksums of the level and of the data the duel was played with (FX_R18.23). Every slot
  * flies the fighter with the game's weapons, on its own team, or in the mode Waves all on one. A
  * bot's controls are recorded like a person's, and so are those of the computer's ships in the
- * slots after the players', so a recording plays back without the bots.
+ * slots after the players', so a recording plays back without the bots. A mission is recorded too,
+ * its setup line naming the mission, the rule set and the level of difficulty (docs/adr/0070).
  */
 public final class DuelRecording {
 
@@ -69,23 +71,11 @@ public final class DuelRecording {
       long seed,
       String mode,
       int slots) {
-    ByteArrayOutputStream all = new ByteArrayOutputStream();
-    for (String path : DATA) {
-      all.writeBytes(data.file(path));
-    }
-    all.writeBytes(data.file(rules));
+    ByteArrayOutputStream all = data(data, rules);
     StringBuilder setup =
         new StringBuilder(mode).append(' ').append(level).append(' ').append(rules);
     for (int slot = 0; slot < pilots.size(); slot++) {
-      Pilot pilot = pilots.get(slot);
-      setup.append(' ').append(pilot.lives()).append(':').append(pilot.ability().name());
-      // The rounds carried, one number per mount (docs/adr/0060).
-      setup.append(':');
-      for (int m = 0; m < pilot.rounds().size(); m++) {
-        setup.append(m == 0 ? "" : ",").append(pilot.rounds().get(m));
-      }
-      // Who flew it: a person, a bot's level or the racing bot (docs/adr/0063).
-      setup.append(':').append(flown.get(slot));
+      setup.append(' ').append(slot(pilots.get(slot), flown.get(slot)));
     }
     return new ReplayHeader(
         build,
@@ -97,7 +87,114 @@ public final class DuelRecording {
   }
 
   /**
-   * Plays a recorded duel back with the game's files.
+   * The header of a mission's recording (docs/adr/0070): its setup line names the mission's file,
+   * the rule set, the level of difficulty and the player's slot; the level's checksum is the
+   * mission's level's, and the data's take in the mission's file too, since the mission decides
+   * what happens.
+   *
+   * @param data the game's files
+   * @param build the program version
+   * @param mission the mission's file
+   * @param rules the rule set's path
+   * @param difficulty the level of difficulty played
+   * @param pilot the player's slot
+   * @param flown who flew it
+   * @param seed the simulation's seed
+   * @param slots how many slots the match has: the player's and the computer's ships'
+   * @return the header
+   */
+  static ReplayHeader missionHeader(
+      GameData data,
+      String build,
+      String mission,
+      String rules,
+      String difficulty,
+      Pilot pilot,
+      String flown,
+      long seed,
+      int slots) {
+    ByteArrayOutputStream all = data(data, rules);
+    all.writeBytes(data.file(mission));
+    String level = data.missions.get(data.missionPaths.indexOf(mission)).level();
+    return new ReplayHeader(
+        build,
+        Replay.checksum(data.file(level)),
+        Replay.checksum(all.toByteArray()),
+        slots,
+        seed,
+        String.join(" ", MatchSetup.MISSION, mission, rules, difficulty, slot(pilot, flown)));
+  }
+
+  /** The files that decide a match besides its level: the data and the rule set. */
+  private static ByteArrayOutputStream data(GameData data, String rules) {
+    ByteArrayOutputStream all = new ByteArrayOutputStream();
+    for (String path : DATA) {
+      all.writeBytes(data.file(path));
+    }
+    all.writeBytes(data.file(rules));
+    return all;
+  }
+
+  /** A slot in the setup line: lives, equipment, the rounds carried and who flew it. */
+  private static String slot(Pilot pilot, String flown) {
+    StringBuilder slot =
+        new StringBuilder().append(pilot.lives()).append(':').append(pilot.ability().name());
+    // The rounds carried, one number per mount (docs/adr/0060).
+    slot.append(':');
+    for (int m = 0; m < pilot.rounds().size(); m++) {
+      slot.append(m == 0 ? "" : ",").append(pilot.rounds().get(m));
+    }
+    // Who flew it: a person, a bot's level or the racing bot (docs/adr/0063).
+    return slot.append(':').append(flown).toString();
+  }
+
+  /**
+   * Plays a recorded mission back: its mission, rule set and level of difficulty from the setup
+   * line, the player flying what the mission starts it with.
+   */
+  private static long playMission(GameData data, String build, Replay replay, String[] words) {
+    int mission = words.length == 5 ? data.missionPaths.indexOf(words[1]) : -1;
+    int rules = words.length == 5 ? GameData.RULE_SETS.indexOf(words[2]) : -1;
+    if (mission < 0 || rules < 0) {
+      throw new ReplayException(
+          "the mission was played under rules or in a mission this game lacks");
+    }
+    String difficulty = words[3];
+    if (!MissionDef.DIFFICULTIES.contains(difficulty)) {
+      throw new ReplayException("the recording's setup is damaged: " + replay.header().setup());
+    }
+    MissionDef def = data.missions.get(mission);
+    Pilot pilot = Pilot.forMission(def, data.fighter, 0);
+    String[] slot = words[4].split(":", -1);
+    Simulation simulation =
+        Simulations.create(
+            MatchSetup.mission(
+                data.missionLevels.get(mission),
+                data.tuning,
+                data.rules.get(rules),
+                data.weapons(),
+                pilot,
+                replay.header().seed(),
+                data.enemyShips,
+                def,
+                difficulty));
+    ReplayHeader current =
+        missionHeader(
+            data,
+            build,
+            words[1],
+            words[2],
+            difficulty,
+            pilot,
+            slot[slot.length - 1],
+            replay.header().seed(),
+            simulation.view().shipCount());
+    Playback.run(replay, current, simulation, event -> {});
+    return simulation.stateHash();
+  }
+
+  /**
+   * Plays a recorded duel, race, waves or mission back with the game's files.
    *
    * @param data the game's files
    * @param build this program's version
@@ -108,6 +205,9 @@ public final class DuelRecording {
    */
   public static long play(GameData data, String build, Replay replay) {
     String[] words = replay.header().setup().split(" ", -1);
+    if (MatchSetup.MISSION.equals(words[0])) {
+      return playMission(data, build, replay, words);
+    }
     if (words.length < 4
         || !List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST, MatchSetup.WAVES)
             .contains(words[0])) {

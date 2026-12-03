@@ -280,6 +280,60 @@ class MissionGameTest {
   }
 
   @Test
+  @Krav({"FX_R18.09", "FX_R18.23", "FX_R09.01.03"})
+  void aMissionIsRecordedWithItsMissionAndDifficultyAndPlaysBackToTheSameEnd() {
+    java.util.Map<String, byte[]> files = java.util.Map.of("missions/prov.json", wonAfterASecond());
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(files, InputMapperTest.shipped(), System.getLogger("test"));
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    game.select("Svårighetsgrad");
+    game.press("Right");
+    assertEquals("svår", game.value("Svårighetsgrad"));
+    game.select("Starta");
+    game.press("Enter");
+    game.press("Enter");
+    game.playUntilResults(10);
+    assertEquals(1, game.recordings.size(), "the mission was recorded");
+    net.force2dev.fysix2.session.api.Replay recorded = game.recordings.get(0);
+    assertTrue(
+        recorded
+            .header()
+            .setup()
+            .startsWith("mission missions/prov.json data/rules/modern.json hard "),
+        recorded.header().setup());
+    assertEquals(
+        recorded.endHash(),
+        net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
+            GameSessionTest.data(files), "test-build", recorded),
+        "it plays back to the same end");
+    // Another mission file, or another level of difficulty, is not the mission recorded.
+    byte[] changed =
+        new String(wonAfterASecond(), java.nio.charset.StandardCharsets.UTF_8)
+            .replace("\"summaryWon\": \"Klart.\"", "\"summaryWon\": \"Klart!\"")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    net.force2dev.fysix2.session.api.ReplayException other =
+        org.junit.jupiter.api.Assertions.assertThrows(
+            net.force2dev.fysix2.session.api.ReplayException.class,
+            () ->
+                net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
+                    GameSessionTest.data(java.util.Map.of("missions/prov.json", changed)),
+                    "test-build",
+                    recorded));
+    assertTrue(other.getMessage().contains("data"), other.getMessage());
+    net.force2dev.fysix2.session.api.Replay easier =
+        net.force2dev.fysix2.session.api.Replay.read(recorded.write().replace(" hard ", " easy "));
+    org.junit.jupiter.api.Assertions.assertThrows(
+        net.force2dev.fysix2.session.api.ReplayException.class,
+        () ->
+            net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
+                GameSessionTest.data(files), "test-build", easier));
+  }
+
+  @Test
   @Krav({"FX_R09.01.03", "FX_R10.03"})
   void aMissionLostEndsWithItsResults() {
     GameSessionTest.Game game = toMission();
@@ -295,6 +349,6 @@ class MissionGameTest {
     assertTrue(
         game.menu().lines().contains("[ ] Landa med tre kristaller på hemmaplattan"),
         game.menu().lines().toString());
-    assertTrue(game.recordings.isEmpty(), "a mission is not recorded yet");
+    assertEquals(1, game.recordings.size(), "a mission is recorded");
   }
 }
