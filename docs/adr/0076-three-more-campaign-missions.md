@@ -118,7 +118,7 @@ The three are listed after Budet in `campaigns/stjarnvagen.json`, each opened by
 
 ## Planted faults
 
-Each fault was planted alone in a shipped file, as text, so that the file kept its form; the mission's test class, `ShippedMissionsTest` and `ShippedMissionChaosTest` (its three quick seeds) were run with their results cleared; and the file was put back. A fault counts as caught only when a test failed.
+Each fault was planted alone in a shipped file, as text, so that the file kept its form; the mission's test class, `ShippedMissionsTest` and `ShippedMissionChaosTest` (its three quick seeds) were run with their results cleared; and the file was put back. A fault counts as caught only when a test failed. Every fault was planted twice: while its mission was built, and again when the scripts and the tests were as they are committed; the tests that failed were the same both times.
 
 | Fault planted | Caught by |
 |---|---|

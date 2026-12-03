@@ -16,10 +16,11 @@ import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
- * What a scripted pilot flies with (docs/adr/0073): the keys of player 1 held in the next frame,
- * worked out from the world as it is. Every manoeuvre is a rule from the view to keys, as a person
- * at the keyboard has them: turn left or right, the engine on or off, fire, the tether. Nothing
- * here is a list of key frames, so a script still flies when a tuning value moves.
+ * What a scripted pilot flies with (docs/adr/0073, 0076): the keys of player 1 held in the next
+ * frame, worked out from the world as it is. Every manoeuvre is a rule from the view to keys, as a
+ * person at the keyboard has them: turn left or right, the engine on or off, fire, the second
+ * weapon, the tether. Nothing here is a list of key frames, so a script still flies when a tuning
+ * value moves.
  *
  * <p>A pilot calls {@link #look} once a frame and then one manoeuvre; the keys are then in {@link
  * #keys}.
