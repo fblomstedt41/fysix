@@ -16,6 +16,9 @@ tasks.test {
   systemProperty("fysix.assets", assets.absolutePath)
 }
 
+// The long chaos run over the shipped missions reads the game's files too (docs/adr/0073).
+tasks.named<Test>("slowTest") { systemProperty("fysix.assets", assets.absolutePath) }
+
 // The client's share of a frame with 20,000 particles (FX_R05.01.03). Not part of `quick` or
 // `check`; run with `./gradlew perf` at the wave gate (docs/adr/0045).
 tasks.register<Test>("perfTest") {

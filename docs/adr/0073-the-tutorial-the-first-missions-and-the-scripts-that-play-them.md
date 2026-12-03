@@ -29,14 +29,17 @@ The rule for this part: a mission needs no code of its own, only the mission for
 
 - **A pilot holds the keys of player 1** (`MissionPilot`, `Flight`): turn left, turn right, the engine, fire, the tether. It is asked once a frame, sees the world through `GameSession.view()`, and chooses the keys to hold. Everything a script does a person at the keyboard can do, but for the timing.
 - **Manoeuvres are rules from the world to keys, not key frames:** turn to a heading (held while the nose is far off, let go so early that it stops there); ask the engine for an acceleration (the nose turned its way, the engine on in the frames that add up to the share asked for); steer to a velocity; fly to a place, braking to come there at a speed, round bodies and walls; hold an orbit at the speed gravity bends into a circle; sling past a body, still or in orbit, to a place beyond it (`Sling`); press the tether's key. They read the ship's own acceleration and the tuning values in force, so a script flies on when a value moves.
-- **A script chooses its manoeuvre from the goal the player is shown next and from the world** (`MissionScripts`), and each manoeuvre flies from wherever the ship is. So a script wins from the start, and goes on from wherever a test leaves things.
+- **A script chooses its manoeuvre from the goal the player is shown next and from the world** (`MissionScripts`), and each manoeuvre flies from wherever the ship is. So a script wins from the start, and goes on from wherever the chaos run leaves things.
 - **Played from the menu** (`MissionRun.fromMenu`): the main menu, the mode Mission, the mission chosen in its row, the briefing, then the pilot's keys frame by frame until the results. It tells whether the mission was won, with how many stars, the time, the fuel and the damage, the results' lines, and the stars kept in the player's files.
 - **Played in a match of its own** (`MissionRun.Match`), for the tests that look closer or send commands: set up as the game sets it up (`ShippedMatches`), with the same keys through the game's own mapper of keys (`InputMapper`), and the computer's pilots seated as the game seats them.
 
-### The walks
+### The walks and the chaos run
 
 - **Every file under `assets/missions`** (`ShippedMissionsTest`) is offered by the game, has a script, and is won by it with at least a star; and nothing has a script that does not ship. A mission file without a script fails the test, naming the file.
 - **Every shipped mission is what the editor makes:** it opens in the editor's document with its level (`LevelDocument.open`), the editor's check (`LevelCheck.check` with the mission, under every rule set) lists nothing, and what the editor saves is the mission's file and the level's file, byte for byte. Its level names the mode Mission alone.
+- **The chaos run over the shipped missions** (`ShippedMissionChaosTest`; the mission system's own is `MissionChaosTest`, `0067`): each mission is played with random controls, the tether's key among them, while an explosion near the ship every two seconds pushes everything about and a stone is thrown past it every four; then the mission's own script takes over. After every frame the mission must not stand still (a required goal failed, every required goal reached, or the player out of lives, and the mission going on; or a cargo gone for more than 30 s). At the end it must be over: within its own time, or, for a mission without a clock, won by the script within ten minutes. A failure names the mission and the seed. Three seeds of 20 s of chaos run with every commit, a hundred of 60 s in `slowTest`. The script must win at least once after the chaos in each mission that does not limit the fuel; random thrust burns what Snålskjuts allows, and it is then lost by its own rule, which is an end.
+- **What the run found on this part's files:** no lock. After 20 s of chaos the script won 3 of 3 runs of Övningen, 2 of 3 of Budet, 1 of 3 of Slungan and none of Snålskjuts; after 60 s, 100, 41, 42 and 0 of 100. Every other run ended lost by the mission's own rules: its clock, its lives, its fuel or its cargo's damage. **In Snålskjuts the script never gets to take over:** the mission is one fall of 35 s past the giant, and the chaos burns its fuel or lets it fall in. For that mission the run shows only that it always ends. The first run of the tutorial did fail, on the script and not on the mission: with the ship thrown across the level, the script fired at a target a shot cannot reach. It now flies back to the start first.
+- `client-core`'s `slowTest` is given the game's files (`fysix.assets`), as its `test` is.
 
 ### How the next mission is added
 
@@ -45,7 +48,7 @@ The rule for this part: a mission needs no code of its own, only the mission for
 3. Add a line for both files in `docs/material.md`.
 4. Give it a script in `MissionScripts` (`SCRIPTS`, by the mission's file): a `MissionPilot` put together from `Flight`'s manoeuvres.
 5. Give it a test class of its own beside `SlunganTest`: the playthrough from the menu (`MissionRun.fromMenu(FILE, seconds)`: won, the stars, the optional goals), and what the mission is there to show (what must not be enough is not enough; a failure is an end and no lock).
-6. Run `./gradlew spotlessApply quick`: the walks take the new file up by themselves. Plant a fault in it and see a test fail.
+6. Run `./gradlew spotlessApply quick` and `./gradlew :client-core:slowTest`: the walks and the chaos run take the new file up by themselves. Plant a fault in it and see a test fail.
 
 ### The tutorial, Övningen
 
@@ -107,12 +110,12 @@ One star for winning, two and three by the limits below. The three-star limits a
 
 ## Consequences
 
-- **What the tests show** (`client-core`: `OvningenTest`, `SlunganTest`, `SnalskjutsTest`, `BudetTest`, `ShippedMissionsTest`):
+- **What the tests show** (`client-core`: `OvningenTest`, `SlunganTest`, `SnalskjutsTest`, `BudetTest`, `ShippedMissionsTest`, `ShippedMissionChaosTest`):
   - the tutorial is won from the menu under the rule set Modern; the player is never shown two steps; the six steps come in order, and half a second into each the board is typing "Steg n av 6" and the step's word; the win is kept in the player's files with its stars;
   - each step is reached only by doing it: firing without turning, turning without thrust, flying through the stop square at speed, flying and falling through the hover square, half a lap and away, and the gate at the engine's own top speed each leave the step to do, and the tutorial is then still won; each step is told as it comes, and five checkpoints are saved;
   - a ship lost in the last step comes back at that step's checkpoint, past the planet and outside the heavy body's pull, with the step still to do, and the tutorial is won;
   - Slungan, Snålskjuts and Budet are each won from the menu with their optional goals; Slungan's gate asks more than the engine gives alone or with the planet, a pass without the moon is too slow, a missed try is won on a later lap, and a player who does nothing loses when the time is up; Snålskjuts' fuel gives less speed than the lane asks, all of it burnt straight for the lane comes too slow and the clock ends it, and burning more loses at once; Budet's cargo is carried through the planet's pull, breaks when thrown at the planet, which loses the mission, and one let go of on the way is fetched and delivered;
-  - the walks, as above.
+  - the walks and the chaos run, as above.
 - **FX_R02.16** and **FX_R01.09** are set to done; **FX_R09.16** is in progress: four of eleven missions are there, and whether they are "built in its own editor" is a question below. FX_R01.09's parts: alone (a race from the menu, and each mission), against computer ships (a duel against the bot, the waves), in missions (the four playthroughs).
 - **Not shown by a test, and not to be judged by the builder:** whether a beginner understands the tutorial and completes it without help (the wave's human check); whether the missions are fun, fair or too hard for a person; whether the star limits are fair; how the levels look; sound. The scripts' timing is a machine's: that a script can do it shows that the keys can, not that a person will.
 - **Probe images for the image review** (no reference image installed): `editor-mission.png` (the mission tool on the tutorial, its goal to hover in hand), `game-campaign.png` (the tutorial's setup with Stjärnvägen), `game-briefing.png` (the tutorial's briefing), `game-map.png` (the map of Övningsfältet) and, new, `game-tutorial.png` (the tutorial's first step).
@@ -129,3 +132,36 @@ One star for winning, two and three by the limits below. The three-star limits a
 8. **The star limits** are the builder's, from a script's runs. Are they fair once flown? And is a tutorial of 75 s for a script the right length for a beginner?
 9. **The display does not wrap a mission's text.** A text longer than the pane is wide is cut off, so the shipped texts are kept short. Shall the display wrap it, as the briefing is wrapped?
 10. **The names:** the campaign Stjärnvägen; the levels Övningsfältet, Månporten, Jätten and Budvägen; the bodies Klotet, Järnklotet, Fyrklotet, Månen, Jätten and Stenklotet. The mission Snålskjuts' level is not the race level Snålskjutsen.
+
+## Planted faults
+
+Each fault was planted alone in a shipped file, as text, so that the file kept its form; the tests named above were run with their results cleared; and the file was put back. A fault counts as caught only when a test failed.
+
+| Fault planted | Caught by |
+|---|---|
+| O1 the tutorial's last checkpoint removed | `OvningenTest` (`eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`, `aShipLostInAStepComesBackAtThatStepAndTheTutorialIsStillWon`) |
+| O2 the tutorial's gate asks a speed no sling gives (900) | `OvningenTest` (3 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| O3 the tutorial's second step shown from the start | `OvningenTest` (`theTutorialIsWonFromTheMenuOneStepAtATimeEachToldOnTheBoard`, `eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`) |
+| O4 no pull over the tutorial's pad | `OvningenTest` (`eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`) |
+| O5 the tutorial's gate asks a speed the engine gives (400) | `OvningenTest` (`eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`) |
+| O6 the tutorial has one life | `OvningenTest` (`aShipLostInAStepComesBackAtThatStepAndTheTutorialIsStillWon`) |
+| O7 the tutorial's stop square takes any speed | `OvningenTest` (`eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`) |
+| O8 the tutorial's lap is no lap (count 0) | the mission format, which refuses a goal that asks for nothing: the game does not start, and every test of the six classes fails |
+| S1 Slungan's gate asks a speed the moon does not give (700) | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `SlunganTest` (3 tests) |
+| S2 Slungan's gate asks a speed the engine gives (440) | `SlunganTest` (`aGateMissedIsNoLockTheMoonComesRoundAgainAndTheClockEndsItOtherwise`, `theGateAsksForMoreSpeedThanTheEngineGivesAloneOrWithThePlanetAndTheMoonGivesIt`) |
+| S3 Slungan has no clock | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `SlunganTest` (`aGateMissedIsNoLockTheMoonComesRoundAgainAndTheClockEndsItOtherwise`) |
+| S4 Slungan's moon pulls as weakly as its planet | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `SlunganTest` (3 tests) |
+| N1 Snålskjuts limits no fuel | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `SnalskjutsTest` (`snalskjutsIsWonFromTheMenuOnTheFuelItAllows`, `burningMoreThanTheGoalAllowsLosesTheMission`) |
+| N2 Snålskjuts' lane asks a speed its fuel cannot give (700) | `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `SnalskjutsTest` (`snalskjutsIsWonFromTheMenuOnTheFuelItAllows`) |
+| N3 Snålskjuts has no clock | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `SnalskjutsTest` (`allTheFuelBurntStraightForTheLaneComesThereTooSlowAndTheMissionEndsLost`) |
+| N4 Snålskjuts allows fuel enough to go straight (4) | `SnalskjutsTest` (`allTheFuelBurntStraightForTheLaneComesThereTooSlowAndTheMissionEndsLost`) |
+| B1 Budet's cargo is to be left where it starts | `BudetTest` (`aCargoLeftShortOfTheStationIsNotDeliveredAndCanBeFetchedAgain`, `budetIsWonFromTheMenuWithTheCargoCarriedOnTheTetherPastThePlanet`); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| B2 Budet's cargo cannot be hurt | `BudetTest` (`theCargoIsFragileThrownAtThePlanetItBreaksAndTheMissionIsLost`) |
+| B3 Budet's cargo lies under the quay, out of the tether's sight | `BudetTest` (3 tests); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| B4 Budet takes a cargo however damaged | `BudetTest` (`theCargoIsFragileThrownAtThePlanetItBreaksAndTheMissionIsLost`) |
+| B5 Budet's cargo is too heavy to carry there in time (mass 400) | `BudetTest` (3 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| W1 a mission file added without a script or a place in the campaign | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`theShippedCampaignStartsWithTheTutorialAndEachMissionIsOpenedByTheOneBefore`, `everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| W2 the campaign's second mission open from the start | `ShippedMissionsTest` (`theShippedCampaignStartsWithTheTutorialAndEachMissionIsOpenedByTheOneBefore`) |
+| W3 a level file written another way than the editor writes it | `ShippedMissionsTest` (`everyShippedMissionOpensInTheEditorWithoutAProblemAndIsSavedBackAsItsFiles`) |
+
+**The count.** 24 faults were planted, and every one was caught. Two tests were made stronger before their faults were planted, since reading them showed that the fault would pass: for O1, a ship that comes back at an earlier checkpoint also comes back "at the checkpoint saved last", so the test now asks where that is; for O4, nothing asked that hovering needs the engine, so the test now lets the ship fall through the square with the engine off. O2, S1, S4, B1 and B5 are the "goal that can no longer be reached" kind: the playthrough fails, and so does the chaos run, whose script can no longer win. W1 is a mission shipped unplayed. No fault was planted in the simulation: this part changes none of it.

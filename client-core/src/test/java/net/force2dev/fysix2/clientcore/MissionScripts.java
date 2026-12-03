@@ -24,7 +24,7 @@ import net.force2dev.fysix2.sim.api.WorldView;
  *
  * <p>A script chooses its manoeuvre from the goal the player is shown next and from the world, and
  * each manoeuvre flies from wherever the ship is. So a script wins from the start, and goes on from
- * wherever a test leaves the ship.
+ * wherever the chaos run leaves the ship.
  */
 final class MissionScripts {
 

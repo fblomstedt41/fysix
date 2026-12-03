@@ -256,7 +256,7 @@ final class MissionRun {
   /**
    * A shipped mission played in a match of its own, a frame at a time, set up as the game sets it
    * up: the pilot's keys go through the game's own mapper of keys, and a test may send commands
-   * with a frame.
+   * with a frame, as the chaos run does.
    */
   static final class Match {
     final Simulation simulation;
@@ -309,7 +309,12 @@ final class MissionRun {
       flight.look(simulation.view());
       pilot.fly(flight);
       hold(input, held, flight.keys());
-      steps(commands);
+      steps(null, commands);
+    }
+
+    /** One frame with controls given outright, as the chaos run's random ones are. */
+    void frame(PlayerInput player, List<Command> commands) {
+      steps(player, commands);
     }
 
     /**
@@ -327,11 +332,11 @@ final class MissionRun {
       return until.getAsBoolean();
     }
 
-    private void steps(List<Command> commands) {
+    private void steps(PlayerInput given, List<Command> commands) {
       for (int s = 0; s < STEPS && !simulation.view().mission().over(); s++) {
         WorldView view = simulation.view();
         List<PlayerInput> inputs = new ArrayList<>();
-        inputs.add(input.source(0, 0).inputFor(simulation.tick(), view));
+        inputs.add(given != null ? given : input.source(0, 0).inputFor(simulation.tick(), view));
         for (int slot = 1; slot < view.shipCount(); slot++) {
           inputs.add(computers.get(slot - 1).decide(view, slot));
         }

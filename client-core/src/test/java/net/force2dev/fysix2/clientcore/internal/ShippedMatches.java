@@ -14,8 +14,8 @@ import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 
 /**
- * The matches the game makes of its shipped missions, for the tests that play them without the menu
- * and look closer than the menu lets them (docs/adr/0073).
+ * The matches the game makes of its shipped missions, for the tests that play them without the
+ * menu: the chaos run sends commands a player cannot (docs/adr/0073).
  */
 public final class ShippedMatches {
 
