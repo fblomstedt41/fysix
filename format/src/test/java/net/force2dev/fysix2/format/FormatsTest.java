@@ -413,12 +413,13 @@ class FormatsTest {
         "enemies[vakt].behaviour");
     assertRejected(
         json.replace("\"behaviour\" : \"path\"", "\"behaviour\" : null"),
-        "enemies[vakt].behaviour");
+        "enemies[0].behaviour: must not be null");
     // What a ship names is the simulation's to check (ComputerShipTest); the file may name nothing
     // yet, so that the editor can hold a ship whose path is still to be drawn.
     read(json.replace("\"path\" : \"runda\"", "\"path\" : \"\""));
     assertRejected(
-        json.replace("\"escort\" : \"bombare\"", "\"escort\" : null"), "enemies[eskort]");
+        json.replace("\"escort\" : \"bombare\"", "\"escort\" : null"),
+        "enemies[2].escort: must not be null");
     assertRejected(json.replace("\"id\" : \"vakt\"", "\"id\" : \"fat\""), "fat", "more than once");
     assertRejected(
         json.replace("\"id\" : \"runda\"", "\"id\" : \"mina\""), "mina", "more than once");

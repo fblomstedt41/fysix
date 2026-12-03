@@ -66,7 +66,7 @@ class TextsFormatTest {
   @Test
   @Krav("FX_R16.09")
   void aFileThatCannotBeTrustedIsRefusedNamingTheFileAndTheKey() {
-    assertRejected("\"hud.gate\" : null", "texts.hud.gate: the text is missing");
+    assertRejected("\"hud.gate\" : null", "texts.hud.gate: must not be null");
     assertRejected("\"Hud gate\" : \"Gate\"", "texts.Hud gate: a key is a dotted name");
     assertRejected("\"hud.gate\" : [ \"Gate\" ]", "texts.hud.gate: the value is of the wrong kind");
     assertRejected(
