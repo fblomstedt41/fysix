@@ -90,6 +90,38 @@ class ResetTest {
 
   @Test
   @Krav("FX_R07.15")
+  void aShipThatRunsIntoAnAnchoredObjectBouncesOffAndDoesNotPushIt() {
+    for (boolean anchored : new boolean[] {true, false}) {
+      LevelDef level =
+          TestWorlds.level(4000, 4000)
+              .free(stone("sten", 1100, 1000, 0, anchored, false))
+              .container(new ContainerDef("fat", 1100, 2000, 10, 50, 1000, 1500, anchored, false))
+              .spawn(1000, 1000, 0)
+              .spawn(1000, 2000, 0)
+              .build();
+      Simulation sim =
+          Simulations.create(
+              TestWorlds.match(
+                  level, TestWorlds.modern(), TestWorlds.fighter(), TestWorlds.fighter()));
+      PlayerInput thrust = TestWorlds.thrust();
+      for (int t = 0; t < 180; t++) {
+        sim.step(new TickInput(sim.tick(), List.of(thrust, thrust), List.of()), event -> {});
+      }
+      FreeBodyState stone = find(sim.view(), "sten");
+      FreeBodyState barrel = find(sim.view(), "fat");
+      if (anchored) {
+        assertEquals(1100, stone.x(), "the ship did not push the anchored stone");
+        assertEquals(1100, barrel.x(), "nor the anchored container");
+        assertTrue(sim.view().ship(0).velocityX() < 100, "the ship bounced off");
+      } else {
+        assertTrue(stone.x() > 1110, "a stone not anchored is pushed: " + stone.x());
+        assertTrue(barrel.x() > 1110, "and a container: " + barrel.x());
+      }
+    }
+  }
+
+  @Test
+  @Krav("FX_R07.15")
   void anAnchoredObjectStartsAtRestAndOutOfAMovingBodysPath() {
     LevelDef moving =
         TestWorlds.level(2000, 2000)
@@ -155,7 +187,7 @@ class ResetTest {
             .findFirst()
             .orElseThrow();
     assertEquals("åter", back.id());
-    assertTrue(back.tick() > destroyedAt);
+    assertEquals(destroyedAt + 1, back.tick(), "back the step after, its place being clear");
     FreeBodyState again = find(sim.view(), "åter");
     assertEquals(1300, again.x(), 1e-9, "where it started");
     assertEquals(1000, again.y(), 1e-9);

@@ -108,20 +108,19 @@ final class LooseCollisions {
         break;
       }
     }
+    if (knocked) {
+      // A cargo's knocks against walls and bodies are hurt with its impacts, in one pass, so that
+      // an object that breaks and is replaced by the last one takes no other's damage
+      // (architecture review W7, objects, finding 1).
+      for (int f = 0; f < free.count; f++) {
+        objectDamage[f] += knocks[f];
+      }
+    }
     // From the last index down, so that an asteroid that explodes and is replaced by the last one
     // has its place taken by one already dealt with.
     for (int f = free.count - 1; f >= 0; f--) {
       if (objectDamage[f] > 0) {
         combat.hurtObject(f, objectDamageBy[f], objectDamage[f], now, out);
-      }
-    }
-    if (knocked) {
-      // After the impacts, from the last index down, so that the order of a stone world's damage
-      // is as it was.
-      for (int f = free.count - 1; f >= 0; f--) {
-        if (knocks[f] > 0) {
-          combat.hurtObject(f, -1, knocks[f], now, out);
-        }
       }
     }
   }

@@ -14,6 +14,7 @@ import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.sim.api.DoorState;
+import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.testkit.Krav;
@@ -65,11 +66,15 @@ class DoorTest {
   @Test
   @Krav({"FX_R07.03.06", "FX_R10.04.24"})
   void anEventOpensAndClosesADoorAtItsSpeed() {
-    // 400 e long at 100 e/s: four seconds each way.
-    LevelDef level = MissionKit.level().door("sluss", 1000, 40, 1000, 440, 20, false, 100).build();
+    // 400 e long at 100 e/s: four seconds each way; the other, at 50 e/s, eight.
+    LevelDef level =
+        MissionKit.level()
+            .door("sluss", 1000, 40, 1000, 440, 20, false, 100)
+            .door("långsam", 1200, 40, 1200, 440, 20, false, 50)
+            .build();
     MissionDef mission =
         mission()
-            .event(on("open", MissionKit.every(1), door("sluss", true)))
+            .event(on("open", MissionKit.every(1), door("sluss", true), door("långsam", true)))
             .event(on("close", MissionKit.every(7), door("sluss", false)))
             .build();
     Simulation sim = play(level, mission);
@@ -78,6 +83,7 @@ class DoorTest {
     assertTrue(state(sim).closing());
     coast(sim, 241);
     assertEquals(0.5, state(sim).out(), 0.01, "half open after two seconds");
+    assertEquals(0.75, sim.view().door(1).out(), 0.01, "at half the speed, a quarter open");
     assertTrue(state(sim).moving());
     assertFalse(state(sim).closing());
     coast(sim, 360);
@@ -147,6 +153,29 @@ class DoorTest {
 
   @Test
   @Krav("FX_R07.03.06")
+  void aShipLandedBesideADoorThatOpensStaysLanded() {
+    LevelDef level =
+        TestWorlds.level(2000, 2000)
+            .modes(LevelDef.MODE_MISSION)
+            .box("floor", 0, 0, 2000, 40)
+            .door("port", 1000, 40, 1000, 440, 20, false, 50)
+            .uniformGravity(0, -40)
+            .spawn(1017, 47, 90)
+            .build();
+    MissionDef mission =
+        mission().event(on("open", MissionKit.every(2), door("port", true))).build();
+    Simulation sim = play(level, mission);
+    coast(sim, 240);
+    List<SimEvent> after = coast(sim, 480);
+    assertTrue(state(sim).out() < 1, "the door opened beside it");
+    assertEquals(
+        0,
+        after.stream().filter(e -> e instanceof SimEvent.Landed).count(),
+        "the ship on the floor never let go, so never landed again");
+  }
+
+  @Test
+  @Krav("FX_R07.03.06")
   void aShipLandedOnADoorThatOpensFalls() {
     LevelDef level =
         TestWorlds.level(2000, 2000)
@@ -186,6 +215,30 @@ class DoorTest {
     assertEquals(
         List.of("doors[sluss]: outside the playing field"),
         Simulations.check(outside, TestWorlds.tuning(), 1));
+    // A mission's checkpoint where the door comes when it closes, though it starts open.
+    LevelDef open = MissionKit.level().door("sluss", 1000, 40, 1000, 440, 20, true, 100).build();
+    MissionDef checkpoint =
+        mission()
+            .event(on("spara", MissionKit.start(), MissionKit.checkpoint(1000, 300, 90)))
+            .build();
+    List<String> refused = Simulations.check(MissionKit.setup(open, checkpoint));
+    assertTrue(
+        refused.stream().anyMatch(p -> p.contains("checkpoint") || p.contains("actions[0]")),
+        refused.toString());
+  }
+
+  @Test
+  @Krav("FX_R07.03.06")
+  void evenFieldWideSlantingDoorsCostTheGridOnlyTheCellsTheyCover() {
+    TestWorlds.Builder level = TestWorlds.level(200_000, 200_000).spawn(100, 100, 0);
+    for (int d = 0; d < 24; d++) {
+      level.door("d" + d, 500 + d * 2000, 1000, 199_000, 198_000 - d * 2000, 1000, true, 100);
+    }
+    LevelDef wide = level.build();
+    assertEquals(List.of(), Simulations.check(wide, TestWorlds.tuning(), 1));
+    Simulation sim = Simulations.create(wide, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 2);
+    assertEquals(24, sim.view().doorCount());
   }
 
   @Test

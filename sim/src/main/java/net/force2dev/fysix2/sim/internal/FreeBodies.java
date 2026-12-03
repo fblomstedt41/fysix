@@ -330,6 +330,10 @@ final class FreeBodies {
       h = StateHash.mix(h, Double.doubleToLongBits(y[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(vx[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(vy[i]));
+      if (kind[i] == FreeBodyState.Kind.LOOSE && anchored[i]) {
+        // Only an anchored stone adds it (FX_R07.15), so that a world of stones sums as it did.
+        h = StateHash.mix(h, 1);
+      }
       if (kind[i] != FreeBodyState.Kind.LOOSE) {
         // Only the objects of W6 add these, so that a world of stones sums as it always has.
         // A fixed number per kind, so that the sum does not follow the enum's order.

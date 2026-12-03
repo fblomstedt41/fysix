@@ -108,6 +108,27 @@ class TetherTest {
 
   @Test
   @Krav({"FX_R06.04.08", "FX_R04.24"})
+  void ofTwoCargoWithinReachTheNearestIsHookedAndNoneBehindAWall() {
+    Simulation sim =
+        match(
+            TestWorlds.level(4000, 4000)
+                .cargo("fjärran", 1070, 1000, 6, 5, 1)
+                .cargo("nära", 1000, 950, 6, 5, 1)
+                .spawn(1000, 1000, 90));
+    run(sim, 1, TETHER);
+    assertEquals("nära", sim.view().tethers().get(0).cargo(), "50 e off before 70");
+    Simulation walled =
+        match(
+            TestWorlds.level(4000, 4000)
+                .box("mur", 1020, 900, 1030, 1100)
+                .cargo("bakom", 1060, 1000, 6, 5, 1)
+                .spawn(1000, 1000, 90));
+    run(walled, 1, TETHER);
+    assertEquals(List.of(), walled.view().tethers(), "60 e off, but behind a wall");
+  }
+
+  @Test
+  @Krav({"FX_R06.04.08", "FX_R04.24"})
   void nothingBeyondTheTethersLengthIsHooked() {
     Simulation sim =
         match(TestWorlds.level(4000, 4000).cargo("låda", 1090, 1000, 6, 5, 1).spawn(1000, 1000, 0));
@@ -118,14 +139,16 @@ class TetherTest {
   @Test
   @Krav("FX_R04.24")
   void aCargoHangsStillAtTheTethersLengthStretchedByItsWeightOverTheStiffness() {
-    // The ship stands landed on a beam; the cargo, hooked 70 e below it, falls and settles.
+    // The ship stands landed across a gap between two beams; the cargo, hooked through the gap
+    // 70 e below it, falls and settles.
     Simulation sim =
         match(
             TestWorlds.level(4000, 4000)
                 .uniformGravity(0, -80)
-                .box("bom", 1000, 1000, 1100, 1010)
+                .box("vänster", 1000, 1000, 1089, 1010)
+                .box("höger", 1091, 1000, 1180, 1010)
                 .cargo("låda", 1090, 946, 6, 5, 1)
-                .spawn(1090, 1017, 90));
+                .spawn(1090, 1020, 90));
     run(sim, 1, TETHER);
     assertEquals(1, sim.view().tethers().size(), "hooked");
     run(sim, 600, PlayerInput.NONE);
@@ -140,14 +163,16 @@ class TetherTest {
   @Test
   @Krav("FX_R04.24")
   void aCargoSwingsUnderTheShipAsAPendulumOfTheTethersLength() {
-    // The ship stands landed on a beam; the cargo, hooked to one side, swings under it.
+    // The ship stands landed across a gap between two beams; the cargo, hooked to one side,
+    // swings under it.
     Simulation sim =
         match(
             TestWorlds.level(4000, 4000)
                 .uniformGravity(0, -80)
-                .box("bom", 1000, 1000, 1100, 1010)
-                .cargo("låda", 1150, 1000, 6, 5, 1)
-                .spawn(1090, 1017, 90));
+                .box("vänster", 1000, 1000, 1089, 1010)
+                .box("höger", 1091, 1000, 1120, 1010)
+                .cargo("låda", 1150, 1025, 6, 5, 1)
+                .spawn(1090, 1020, 90));
     run(sim, 1, TETHER);
     assertEquals(1, sim.view().tethers().size(), "hooked");
     run(sim, 120, PlayerInput.NONE);
@@ -173,7 +198,7 @@ class TetherTest {
     }
     assertEquals(shipX, sim.view().ship(0).x(), 1e-9, "the landed ship is held where it stands");
     assertTrue(most > LENGTH && most < LENGTH + 4, "held at its length, stretched: " + most);
-    assertTrue(lowest < 1017 - LENGTH + 2, "it swung through below the ship: " + lowest);
+    assertTrue(lowest < 1020 - LENGTH + 2, "it swung through below the ship: " + lowest);
     assertTrue(crossings.size() >= 4, "it swung from side to side: " + crossings);
     // A pendulum of 80 e under 80 e/s² swings in 2π √(80 / 80) = 6.28 s when it swings narrowly,
     // and longer the wider it swings: (1 + θ²/16 + 11θ⁴/3072) times that, for a swing of θ.

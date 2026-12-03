@@ -133,7 +133,7 @@ final class Doors {
         continue;
       }
       if (!closing[d]) {
-        letGo(d, ships, tuning);
+        letGo(d, next, ships, tuning);
       }
       out[d] = next;
       moved[d] = true;
@@ -163,12 +163,19 @@ final class Doors {
     return false;
   }
 
-  /** A ship landed on or against a door that opens lets go: what it stood on draws back. */
-  private void letGo(int d, Ships ships, Tuning tuning) {
+  /**
+   * A ship landed on or against a door that opens lets go once the door draws back from under it:
+   * when the door, as far out as it is going, is farther from the ship than it was. A ship that
+   * stands beside the door, on the floor, stays landed (flight-lab review W7, tether, finding 2).
+   */
+  private void letGo(int d, double next, Ships ships, Tuning tuning) {
     for (int i = 0; i < ships.count; i++) {
-      if (!ships.destroyed[i]
-          && ships.landedOn[i] == Ships.ON_WALL
-          && distance(d, out[d], ships.x[i], ships.y[i]) < ships.radius(i, tuning) + 1) {
+      if (ships.destroyed[i] || ships.landedOn[i] != Ships.ON_WALL) {
+        continue;
+      }
+      double now = distance(d, out[d], ships.x[i], ships.y[i]);
+      if (now < ships.radius(i, tuning) + 1
+          && distance(d, next, ships.x[i], ships.y[i]) > now + TOUCH) {
         ships.landedOn[i] = Ships.NOT_LANDED;
       }
     }

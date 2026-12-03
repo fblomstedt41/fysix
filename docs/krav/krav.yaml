@@ -1235,7 +1235,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: klar
+    status: pågår
   - id: FX_R10.04.01
     text: "Utlösaren »uppdraget börjar« ska finnas."
     prio: Ska

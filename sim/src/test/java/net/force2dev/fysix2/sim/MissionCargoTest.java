@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
@@ -133,6 +134,36 @@ class MissionCargoTest {
     Simulation allowed = play(level().build(), lenient);
     coast(allowed, 30);
     assertEquals(GoalStatus.State.PENDING, state(allowed, "leverera"), "24 of 60 allowed");
+    MissionDef any =
+        mission()
+            .goal(goal("leverera", MissionDef.Goal.DELIVER).objects("låda").place("basen"))
+            .event(on("smäll", MissionKit.start(), MissionKit.explode(true, 250, 100, 2000, 100)))
+            .build();
+    Simulation anyDamage = play(level().build(), any);
+    coast(anyDamage, 30);
+    assertTrue(cargo(anyDamage).hull() < 100 - 20, "as damaged");
+    assertEquals(GoalStatus.State.PENDING, state(anyDamage, "leverera"), "a limit of 0 is none");
+  }
+
+  @Test
+  @Krav({"FX_R10.02.04", "FX_R10.02"})
+  void deliverAsksForTheCargoItNamesAndEachOfThem() {
+    MissionDef mission =
+        mission()
+            .goal(goal("kistan", MissionDef.Goal.DELIVER).objects("kista").place("basen"))
+            .goal(
+                goal("båda", MissionDef.Goal.DELIVER)
+                    .objects("låda", "kista")
+                    .place("basen")
+                    .optional())
+            .build();
+    Simulation sim = play(level().build(), mission);
+    carryUpTo(sim, 500);
+    assertEquals(GoalStatus.State.PENDING, state(sim, "kistan"), "another cargo was left");
+    assertEquals(0.0, MissionKit.status(sim, "kistan").amount());
+    assertEquals(GoalStatus.State.PENDING, state(sim, "båda"), "one of the two left");
+    assertEquals(1.0, MissionKit.status(sim, "båda").amount());
+    assertEquals(2.0, MissionKit.status(sim, "båda").needed());
   }
 
   @Test
@@ -197,6 +228,54 @@ class MissionCargoTest {
     MissionKit.run(sim, 1, TETHER);
     MissionKit.run(sim, 120, PlayerInput.NONE);
     assertEquals(2, sim.view().mission().counters().get(0), "let go: no longer held");
+  }
+
+  @Test
+  @Krav("FX_R10.04.17")
+  void thePlayerHasOnlyTheCargoAndThePickupNamed() {
+    MissionDef mission =
+        mission()
+            .counters("kistan", "nyckel", "lampa")
+            .event(on("ge", MissionKit.start(), MissionKit.give("nyckel")))
+            .event(
+                on(
+                    "kistan",
+                    MissionKit.every(0.5),
+                    List.of(MissionKit.has("kista")),
+                    true,
+                    0,
+                    counter("kistan", "add", 1)))
+            .event(
+                on(
+                    "nyckel",
+                    MissionKit.every(0.5),
+                    List.of(MissionKit.has("nyckel")),
+                    true,
+                    0,
+                    counter("nyckel", "add", 1)))
+            .event(
+                on(
+                    "lampa",
+                    MissionKit.every(0.5),
+                    List.of(MissionKit.has("lampa")),
+                    true,
+                    0,
+                    counter("lampa", "add", 1)))
+            .build();
+    Simulation sim =
+        play(
+            level()
+                .pickup(new PickupDef("nyckel", 1500, 1500, 5, 0, "", 0, 1, 1))
+                .pickup(new PickupDef("lampa", 1600, 1500, 5, 0, "", 0, 1, 1))
+                .build(),
+            mission);
+    MissionKit.run(sim, 1, TETHER);
+    MissionKit.run(sim, 119, PlayerInput.NONE);
+    assertEquals("låda", sim.view().tethers().get(0).cargo());
+    assertEquals(
+        List.of(0, 2, 0),
+        sim.view().mission().counters(),
+        "holding the box and the key: not the chest, nor the lamp");
   }
 
   @Test

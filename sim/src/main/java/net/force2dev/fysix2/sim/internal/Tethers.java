@@ -11,8 +11,9 @@ import net.force2dev.fysix2.sim.api.TetherState;
 
 /**
  * The ships' tethers (FX_R04.24, FX_R06.04.08). A press of the tether's button hooks the nearest
- * cargo or other ship whose centre is within the tether's length of the ship's, and the next press
- * lets go. The tether is a rope: slack, it does nothing; stretched beyond its length, it pulls both
+ * cargo or other ship whose centre is within the tether's length of the ship's, with no wall or
+ * closed door between them, and the next press lets go. Once hooked, the rope itself goes through
+ * walls. The tether is a rope: slack, it does nothing; stretched beyond its length, it pulls both
  * ends together in proportion to the stretch, with some damping, so that a cargo swings under the
  * ship and drags it, by the masses at the two ends. When the stretch pulls harder than the limit,
  * the tether breaks.
@@ -29,6 +30,8 @@ final class Tethers {
   private final Ships ships;
   private final FreeBodies free;
   private final Tuning tuning;
+  private final Walls walls;
+  private final int[] nearby;
   private final boolean wrap;
   private final double width;
   private final double height;
@@ -47,10 +50,12 @@ final class Tethers {
 
   private final double[] other = new double[5];
 
-  Tethers(Ships ships, FreeBodies free, Tuning tuning, LevelDef level) {
+  Tethers(Ships ships, FreeBodies free, Tuning tuning, Walls walls, LevelDef level) {
     this.ships = ships;
     this.free = free;
     this.tuning = tuning;
+    this.walls = walls;
+    this.nearby = new int[walls.edgeCount];
     this.wrap = LevelDef.EDGE_WRAP.equals(level.edge());
     this.width = level.width();
     this.height = level.height();
@@ -108,7 +113,10 @@ final class Tethers {
     return -1;
   }
 
-  /** Hooks the nearest cargo or other ship within the tether's length; nothing when none is. */
+  /**
+   * Hooks the nearest cargo or other ship within the tether's length, in sight: no wall or closed
+   * door between their centres (flight-lab review W7, tether, finding 1). Nothing when none is.
+   */
   private void hook(int s) {
     double best = tuning.tetherLength;
     int cargo = -1;
@@ -116,7 +124,7 @@ final class Tethers {
     for (int f = 0; f < free.count; f++) {
       if (free.kind[f] == FreeBodyState.Kind.CARGO && free.tetheredBy[f] < 0) {
         double d = distance(s, free.x[f], free.y[f]);
-        if (d <= best) {
+        if (d <= best && inSight(s, free.x[f], free.y[f])) {
           best = d;
           cargo = f;
           ship = -1;
@@ -130,7 +138,8 @@ final class Tethers {
           && towing[o] != s
           && towedBy(o) < 0) {
         double d = distance(s, ships.x[o], ships.y[o]);
-        if (d < best || (d == best && cargo < 0 && ship < 0)) {
+        if ((d < best || (d == best && cargo < 0 && ship < 0))
+            && inSight(s, ships.x[o], ships.y[o])) {
           best = d;
           ship = o;
           cargo = -1;
@@ -151,6 +160,13 @@ final class Tethers {
       }
     }
     return -1;
+  }
+
+  /** Tells whether no wall edge, nor a closed door's, crosses the way from a ship to a place. */
+  private boolean inSight(int s, double x, double y) {
+    double toX = ships.x[s] + shortest(x - ships.x[s], width);
+    double toY = ships.y[s] + shortest(y - ships.y[s], height);
+    return !walls.edgeCrosses(ships.x[s], ships.y[s], toX, toY, nearby);
   }
 
   private double distance(int s, double x, double y) {
@@ -251,7 +267,10 @@ final class Tethers {
     return f >= 0 ? free.defs[f].id() : "";
   }
 
-  /** The tethers that hold something, in slot order. */
+  /**
+   * The tethers that hold something, in slot order. Across a wrapping edge the other end is given
+   * where it is the shorter way round from the ship, which may be outside the field.
+   */
   List<TetherState> states() {
     List<TetherState> states = new ArrayList<>();
     for (int s = 0; s < ships.count; s++) {
@@ -262,13 +281,13 @@ final class Tethers {
                 s,
                 cargoName(s),
                 towing[s],
-                other[0],
-                other[1],
+                ships.x[s] + shortest(other[0] - ships.x[s], width),
+                ships.y[s] + shortest(other[1] - ships.y[s], height),
                 tuning.tetherLength,
                 StrictMath.min(1, tension[s])));
       }
     }
-    return states;
+    return List.copyOf(states);
   }
 
   /** Adds the tethers to a state sum; nothing until a tether's button has been pressed. */

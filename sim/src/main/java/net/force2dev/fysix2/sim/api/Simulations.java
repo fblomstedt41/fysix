@@ -28,7 +28,11 @@ public final class Simulations {
    *   <li>on a level for races, a gate whose centre, where a racer comes back, is inside a wall or
    *       a body or outside the field (FX_R09.05);
    *   <li>where the edge wraps, a place along a seam that is open on one side and walled on the
-   *       other, for a ship or a loose object, which would come in inside the wall (FX_R04.19).
+   *       other, for a ship or a loose object, which would come in inside the wall (FX_R04.19);
+   *   <li>since W7 (docs/adr/0068): a door whose end lies outside the field; anything placed where
+   *       a door can come, every door counted as a wall closed; a cargo inside or touching a wall,
+   *       a body or a door; an anchored loose object that starts moving, or an anchored loose
+   *       object or container in the path of a moving body; and cargo counted in level A.
    * </ul>
    *
    * @param level the level

@@ -118,21 +118,24 @@ final class Walls {
       }
     }
     for (int d = 0; d < doors; d++) {
-      // Every cell of the box round the door closed: wherever its moving end is, it is in one.
-      double[] box = {
-        Double.POSITIVE_INFINITY,
-        Double.POSITIVE_INFINITY,
-        Double.NEGATIVE_INFINITY,
-        Double.NEGATIVE_INFINITY
-      };
-      for (Point p : walls.get(firstDoor + d).points()) {
-        box[0] = StrictMath.min(box[0], p.x());
-        box[1] = StrictMath.min(box[1], p.y());
-        box[2] = StrictMath.max(box[2], p.x());
-        box[3] = StrictMath.max(box[3], p.y());
+      // Every cell the door closed covers: wherever its moving end is, it is in one. Only the
+      // cells the slab passes through, column by column, not its whole box, so that a long
+      // slanting door does not fill the grid (architecture review W7, objects, finding 2).
+      List<Point> slab = walls.get(firstDoor + d).points();
+      double minX = Double.POSITIVE_INFINITY;
+      double maxX = Double.NEGATIVE_INFINITY;
+      for (Point p : slab) {
+        minX = StrictMath.min(minX, p.x());
+        maxX = StrictMath.max(maxX, p.x());
       }
-      for (int r = row(box[1] - MARGIN); r <= row(box[3] + MARGIN); r++) {
-        for (int c = column(box[0] - MARGIN); c <= column(box[2] + MARGIN); c++) {
+      for (int c = column(minX - MARGIN); c <= column(maxX + MARGIN); c++) {
+        double left = StrictMath.max(minX, c * CELL) - MARGIN;
+        double right = StrictMath.min(maxX, (c + 1) * CELL) + MARGIN;
+        double[] span = spanWithin(slab, left, right);
+        if (span[0] > span[1]) {
+          continue;
+        }
+        for (int r = row(span[0] - MARGIN); r <= row(span[1] + MARGIN); r++) {
           for (int k = 0; k < 4; k++) {
             building.get(r * columns + c).add(firstDoorEdge + 4 * d + k);
           }
@@ -148,6 +151,30 @@ final class Walls {
       }
     }
     stamp = new int[edgeCount];
+  }
+
+  /**
+   * The least and greatest y of a convex polygon between two x: its corners there, and where its
+   * edges cross the two lines. The least is above the greatest when none of it lies between them.
+   */
+  private static double[] spanWithin(List<Point> polygon, double left, double right) {
+    double[] span = {Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
+    for (int i = 0; i < polygon.size(); i++) {
+      Point a = polygon.get(i);
+      Point b = polygon.get((i + 1) % polygon.size());
+      if (a.x() >= left && a.x() <= right) {
+        span[0] = StrictMath.min(span[0], a.y());
+        span[1] = StrictMath.max(span[1], a.y());
+      }
+      for (double x : new double[] {left, right}) {
+        if ((a.x() - x) * (b.x() - x) < 0) {
+          double y = a.y() + (b.y() - a.y()) * (x - a.x()) / (b.x() - a.x());
+          span[0] = StrictMath.min(span[0], y);
+          span[1] = StrictMath.max(span[1], y);
+        }
+      }
+    }
+    return span;
   }
 
   /** How far beyond its exact cells an edge is listed, against rounding, in e. */

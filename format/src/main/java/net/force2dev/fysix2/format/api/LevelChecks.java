@@ -441,15 +441,21 @@ public final class LevelChecks {
           source,
           where + "toX, toY: the far end must be away from the frame end");
       require(
-          Double.isFinite(door.width()) && door.width() > 0,
+          Double.isFinite(door.width()) && door.width() > 0 && door.width() <= MAX_DOOR_WIDTH,
           source,
-          where + "width: must be positive");
+          where + "width: must be above 0 and at most " + (long) MAX_DOOR_WIDTH + " e");
       require(
           Double.isFinite(door.speed()) && door.speed() > 0,
           source,
           where + "speed: must be positive");
     }
   }
+
+  /**
+   * The thickest a door may be, in e: a slab, not a field. The simulation lists a door in every
+   * cell of its grid it covers, so a door as thick as the field would fill it.
+   */
+  private static final double MAX_DOOR_WIDTH = 1000;
 
   /** The longest pause before a wave, in seconds. */
   private static final double MAX_PAUSE = 600;

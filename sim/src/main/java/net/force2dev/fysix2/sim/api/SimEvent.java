@@ -386,7 +386,8 @@ public sealed interface SimEvent
 
   /**
    * A ship's tether let go of what it held (FX_R04.24, FX_R06.04.08): the player let go of it with
-   * the tether's button, or it broke.
+   * the tether's button, or it broke. A tether whose ship or towed ship is destroyed, or whose
+   * cargo breaks or is lost, is gone without this event; the destruction or the loss tells of it.
    *
    * @param tick the step in which it happened
    * @param slot the slot of the ship whose tether it was

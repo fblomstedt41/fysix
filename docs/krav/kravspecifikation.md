@@ -567,7 +567,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.02.08 | Måltypen Flygkonst ska finnas: uppfyllt när en fart, en bana eller en slunga har uppnåtts. Inställningar: minsta fart, antal varv runt en kropp, slunga förbi en viss kropp. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.09 | Måltypen Osedd ska finnas: uppfyllt när ingen vakt har upptäckt skeppet. Inställningar: vilka vakter. | Ska | W7 | Önskemål | klar |
 | FX_R10.03 | Ett uppdrag ska vara vunnet när alla obligatoriska mål är uppfyllda, och förlorat när ett obligatoriskt mål misslyckas eller spelaren saknar liv. | Ska | W7 | Förslag | klar |
-| FX_R10.04 | Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning. | Ska | W7 | Önskemål | klar |
+| FX_R10.04 | Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning. | Ska | W7 | Önskemål | pågår |
 | FX_R10.04.01 | Utlösaren »uppdraget börjar« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.02 | Utlösaren »en tid har gått« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.03 | Utlösaren »ett föremål går in i eller ut ur en zon« ska finnas. | Ska | W7 | Önskemål | klar |
