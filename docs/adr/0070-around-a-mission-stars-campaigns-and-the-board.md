@@ -124,6 +124,9 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
 3. **Progress lives in `framsteg.json`, per profile by name and for the player without a profile,** rather than in profiles format 2 as `0064` foresaw. Is that acceptable as the profile "keeping" its progress (FX_R13.09)?
 4. **Provflygningen and Provkampanjen** are shipped to show a campaign in the game until part C brings the real ones. Should they stay as a practice campaign, or go when part C's campaign comes?
 5. **The stars of Provuppdraget and Provflygningen** are first guesses (see above). Are they fair once flown?
+6. **What counts as aerobatics.** A sling is the mission goal's sling, so a straight pass close enough to go a quarter of a turn round a body counts; a near pass is within a quarter of the body's radius; a shot is curved when gravity has turned it 30°, and only a hit on a ship counts; the points are 100, 50, 200, 150 and 100. Are those the lines and the worth the customer wants?
+7. **The briefing starts on Enter at once**, whether its text is typed out or not, and a mission played again from the results goes straight to the match without it. Should the first Enter show the whole text and the second start, or should a retry show the briefing again?
+8. **The map is held on a key of its own** (N and Tab), not toggled, and it shows the whole level in the player's pane. Is holding right, and should it also be offered from the pause?
 
 ## Planted faults
 
