@@ -294,7 +294,7 @@ public final class LevelRules {
             bodies,
             enemy.x(),
             enemy.y(),
-            ship.radius() + 2 * largest + 1,
+            ship.radius() + 2 * largest + Respawns.GAP,
             false,
             where + " (room for a ship pushed aside)",
             problems);
@@ -404,7 +404,16 @@ public final class LevelRules {
         String where = "gates[" + gate.id() + "] (where a racer comes back)";
         // A racer already there is pushed two radii aside, and must have room there too; and the
         // one who comes back must be able to leave (flight lab W5, round 2, D2 and D3).
-        placement(level, walls, bodies, gate.x(), gate.y(), 3 * radius + 1, false, where, problems);
+        placement(
+            level,
+            walls,
+            bodies,
+            gate.x(),
+            gate.y(),
+            3 * radius + Respawns.GAP,
+            false,
+            where,
+            problems);
         liftOff(pullAt, gate.x(), gate.y(), engine, tuning, gravity, where, problems);
       }
     }
