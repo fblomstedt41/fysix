@@ -71,7 +71,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R02.01
     text: "Rotation ska styras direkt: vinkelhastigheten når skeppsklassens maxvärde inom 0,1 s och upphör inom 0,05 s när tangenten släpps. Ingen rotationströghet som förval."
     prio: Ska
@@ -1505,7 +1505,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R10.13
     text: "Uppdragslogiken ska köras i simuleringen och vara deterministisk."
     prio: Ska
@@ -1517,7 +1517,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.15
     text: "Egna skript som komplement för avancerade byggare."
     prio: Kan
@@ -1589,7 +1589,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R11.12
     text: "Editorn ska kontrollera banan och lista fel: startpunkt i vägg eller kropp, för stark dragning vid start, mål som pekar på föremål eller zoner som saknas, zon som ligger helt i en vägg, läge utan nödvändiga föremål."
     prio: Ska
@@ -1619,7 +1619,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R11.17
     text: "Editorn ska ha fri panorering och zoom, översiktskarta och tangentbordsgenvägar för de vanligaste verktygen."
     prio: Ska
@@ -1649,13 +1649,13 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R11.22
     text: "Editorn ska ha ett verktyg för att sätta ihop grupper av skepp som en händelse kan skicka in."
     prio: Ska
     vag: W6
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R11.23
     text: "Editorn ska ha ett verktyg för att rita vägar som skepp kan följa."
     prio: Ska
@@ -1691,7 +1691,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Granskning
-    status: planerad
+    status: klar
   - id: FX_R12.01
     text: "Datorstyrda skepp ska styras genom samma indata som en spelare (rotera, gasa, skjuta) och lyda samma fysik."
     prio: Ska

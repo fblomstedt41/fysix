@@ -19,8 +19,9 @@ import net.force2dev.fysix2.format.api.ZoneDef;
  * What the mouse does on the editor's canvas, by the tool in hand (FX_R11.03, FX_R11.04): choose,
  * move, turn and scale objects, move, add and remove a polygon's corners and a path's points, draw
  * walls, zones and paths point by point (FX_R11.23), place objects, put computer ships in a group
- * and take them out (FX_R11.22), let go a probe body, and pan the view. A drag is shown while it
- * goes on, and becomes one edit when the button is let go, so that it is one step to undo.
+ * and take them out (FX_R11.22), choose objects and places for the mission's forms (FX_R11.11), let
+ * go a probe body, and pan the view. A drag is shown while it goes on, and becomes one edit when
+ * the button is let go, so that it is one step to undo.
  */
 final class EditorPointer {
 
@@ -224,6 +225,7 @@ final class EditorPointer {
         drawingStatus();
       }
       case GROUP -> GroupRows.click(m, hit(x, y));
+      case MISSION -> MissionRows.click(m, hit(x, y), m.snapped(wx, wy));
       case BODY -> place(ObjectKind.BODY, wx, wy);
       case FREE_BODY -> place(ObjectKind.FREE_BODY, wx, wy);
       case SPAWN -> place(ObjectKind.SPAWN, wx, wy);

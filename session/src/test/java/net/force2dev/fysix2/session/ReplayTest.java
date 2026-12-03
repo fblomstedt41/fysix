@@ -246,6 +246,15 @@ class ReplayTest {
   }
 
   @Test
+  void anEventSetOffByHandInATestPlayIsNotRecorded() {
+    TickInput byHand =
+        new TickInput(0, List.of(PlayerInput.NONE), List.of(new Command.SetOffEvent("e")));
+    IllegalArgumentException refused =
+        assertThrows(IllegalArgumentException.class, () -> new Replay(HEADER, List.of(byHand), 0L));
+    assertTrue(refused.getMessage().contains("not recorded"), refused.getMessage());
+  }
+
+  @Test
   @Krav("FX_R18.09")
   void aRecordedCommandTheSimulationRefusesIsADamagedRecording() {
     TickInput bad =

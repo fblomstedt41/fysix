@@ -51,6 +51,39 @@ final class EditorCanvas {
   /** How large a ship of the group in hand is ringed, in pixels at the reference height. */
   private static final double GROUP_RING = 20;
 
+  /**
+   * Rings, in the mission tool, what the field in hand names, and marks the place it holds, so that
+   * what is chosen by clicking can be seen in the level (FX_R11.11).
+   */
+  private static void missionMarks(EditorModel m, CameraState camera, double scale, DrawList out) {
+    List<String> named = MissionRows.ringed(m);
+    if (!named.isEmpty()) {
+      for (ListedObject listed : ObjectList.search(m.document, "")) {
+        if (named.contains(listed.name())) {
+          double size = Math.max(listed.width(), listed.height()) * m.zoom / 2;
+          out.add(
+              new DrawList.Disc(
+                  camera.screenX(listed.x(), m.width),
+                  camera.screenY(listed.y(), m.height),
+                  (float) (size + GROUP_RING * scale),
+                  false,
+                  Palette.FLAME,
+                  0.9f));
+        }
+      }
+    }
+    Point place = MissionRows.place(m);
+    if (place != null) {
+      float x = camera.screenX(place.x(), m.width);
+      float y = camera.screenY(place.y(), m.height);
+      float arm = (float) (GROUP_RING * scale);
+      out.add(
+          new DrawList.Polyline(new float[] {x - arm, y, x + arm, y}, false, Palette.FLAME, 1f));
+      out.add(
+          new DrawList.Polyline(new float[] {x, y - arm, x, y + arm}, false, Palette.FLAME, 1f));
+    }
+  }
+
   private EditorCanvas() {}
 
   static DrawList draw(EditorModel m) {
@@ -84,6 +117,7 @@ final class EditorCanvas {
                 0.9f));
       }
     }
+    missionMarks(m, camera, scale, out);
 
     List<BodyPlace> places = aids == null ? null : aids.bodies(m.time);
     for (int i = 0; i < level.bodies().size(); i++) {

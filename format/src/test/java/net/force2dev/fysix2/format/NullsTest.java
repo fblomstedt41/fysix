@@ -140,7 +140,7 @@ class NullsTest {
         || path.equals("missions/level.json")) {
       return new Kind(Formats::readLevel, LevelDef.class);
     }
-    if (path.startsWith("missions/")) {
+    if (path.startsWith("missions/") || path.equals("data/editor/mission.json")) {
       return new Kind(Formats::readMission, MissionDef.class);
     }
     if (path.startsWith("campaigns/")) {

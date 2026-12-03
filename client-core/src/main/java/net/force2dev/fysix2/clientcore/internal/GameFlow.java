@@ -288,7 +288,7 @@ public final class GameFlow {
       input.clearPresses();
       Point from = editor.takeTestPlay();
       if (from != null) {
-        startTestPlay(from);
+        startTestPlay(from, editor.takeCheckpointPlay());
       } else if (editor.takeLeave()) {
         if (editor.takeSavedOwn()) {
           reloadOwnLevels();
@@ -315,6 +315,10 @@ public final class GameFlow {
       if (input.takeMenuPress(MenuKey.BACK)) {
         endTestPlay();
         return;
+      }
+      String key = input.takeKeyPress();
+      if (key != null) {
+        match.testKey(key);
       }
       input.clearPresses();
       match.frame(seconds);
@@ -598,10 +602,23 @@ public final class GameFlow {
     input.clearPresses();
   }
 
-  /** Starts a test play of the level being edited, from a world point (FX_R11.01). */
-  private void startTestPlay(Point from) {
+  /**
+   * Starts a test play of the level being edited, from a world point (FX_R11.01), or from a
+   * checkpoint an earlier test play saved (FX_R11.28).
+   */
+  private void startTestPlay(Point from, GameMatch.Checkpoint resume) {
     try {
-      match = new GameMatch(data, editor.testLevel(from), input, settings, texts());
+      match =
+          new GameMatch(
+              data,
+              editor.testLevel(from),
+              editor.mission(),
+              resume != null ? resume.difficulty() : editor.testDifficulty(),
+              input,
+              settings,
+              texts(),
+              from,
+              resume);
     } catch (IllegalArgumentException | FormatException e) {
       failed(e);
       return;
@@ -616,8 +633,9 @@ public final class GameFlow {
     editor.testRefused(List.of(e.getMessage() != null ? e.getMessage() : e.toString()));
   }
 
-  /** Back from a test play to the editor, as it was. */
+  /** Back from a test play to the editor, as it was, with the checkpoint it saved. */
   private void endTestPlay() {
+    editor.testEnded(match.checkpoint());
     audio.stopAll();
     match = null;
     testPlay = false;
@@ -1127,6 +1145,12 @@ public final class GameFlow {
 
   /** The folder of the player's own levels in the player's directory (FX_R18.14). */
   static final String OWN_LEVELS = "banor";
+
+  /**
+   * The folder of the player's own missions among the player's files, each beside its level among
+   * the own levels (docs/adr/0071).
+   */
+  static final String OWN_MISSIONS = "missions";
 
   /**
    * Reads the player's own levels and offers them after the shipped ones. One that cannot be read

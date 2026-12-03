@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.api;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.internal.EditorModel;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 
 /**
  * The level editor as the window shows it (FX_R11.01, docs/adr/0058): the level being edited, the
@@ -30,7 +31,9 @@ public final class EditorSession {
     /** Any of a list of choices, each on or off. */
     CHOICES,
     /** Shown, not edited here. */
-    INFO
+    INFO,
+    /** A button, which does what its row says: choice 0 presses it (docs/adr/0071). */
+    BUTTON
   }
 
   /**
@@ -118,6 +121,12 @@ public final class EditorSession {
      * count, and the waves that send it (FX_R11.22).
      */
     GROUP,
+    /**
+     * Builds the level's mission in forms (FX_R11.11, docs/adr/0071): the property panel shows the
+     * mission's parts, each field chosen among what the format takes, and a click on an object of
+     * the level chooses it for the field in hand, or a place for a place.
+     */
+    MISSION,
     /** Lets go a probe body: press where, drag its velocity (FX_R11.09). */
     PROBE,
     /** Test plays the level from where it is clicked (FX_R11.01). */
@@ -551,5 +560,14 @@ public final class EditorSession {
    */
   public LevelDef level() {
     return model.level();
+  }
+
+  /**
+   * The mission edited with the level, as it is now (FX_R11.11, docs/adr/0071).
+   *
+   * @return the mission, or null when the level is edited without one
+   */
+  public MissionDef mission() {
+    return model.mission();
   }
 }

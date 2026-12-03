@@ -1,11 +1,15 @@
 package net.force2dev.fysix2.editorcore.api;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.editorcore.internal.Levels;
 import net.force2dev.fysix2.editorcore.internal.RecordFields;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MissionFields;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.StarDef;
 
@@ -17,18 +21,40 @@ import net.force2dev.fysix2.format.api.StarDef;
  * The first body without an orbit that is not a star is the planet; the first with an orbit gives a
  * body the orbit it starts with when it is set going, and the first star gives a body what it has
  * of a star when it is made one.
+ *
+ * <p>What a new mission and its parts start as are read from a mission file, {@link #MISSION_FILE},
+ * in the same way ({@link #withMission}, docs/adr/0071): its own fields are what a new mission
+ * gets, its first goal, event, text, counter, flag and timer what a new one of those starts as, its
+ * first star what a mission's first star starts as (a later star starts as the one before it), and
+ * its first goal, trigger, condition and action of each type what a part given that type takes for
+ * the fields the type uses.
  */
 public final class EditorDefaults {
 
   /** The file of the defaults, under the game's data directory. */
   public static final String FILE = "data/editor/defaults.json";
 
+  /** The file of a new mission's defaults, under the game's data directory (docs/adr/0071). */
+  public static final String MISSION_FILE = "data/editor/mission.json";
+
   private final LevelDef newLevel;
   private final Map<ObjectKind, Record> prototypes = new EnumMap<>(ObjectKind.class);
   private final OrbitDef orbit;
   private final StarDef star;
 
+  /** The mission template; null when the defaults have none. */
+  private final MissionDef mission;
+
+  private EditorDefaults(EditorDefaults level, MissionDef mission) {
+    this.newLevel = level.newLevel;
+    this.prototypes.putAll(level.prototypes);
+    this.orbit = level.orbit;
+    this.star = level.star;
+    this.mission = mission;
+  }
+
   private EditorDefaults(LevelDef template) {
+    this.mission = null;
     this.newLevel = RecordFields.with(Levels.settings(template), "spawns", template.spawns());
     OrbitDef firstOrbit = null;
     StarDef firstStar = null;
@@ -93,6 +119,114 @@ public final class EditorDefaults {
    */
   public Record prototype(ObjectKind kind) {
     return prototypes.get(kind);
+  }
+
+  /**
+   * These defaults with what a new mission and its parts start as (docs/adr/0071).
+   *
+   * @param template the mission read from {@link #MISSION_FILE}
+   * @return the defaults with the mission's
+   * @throws IllegalArgumentException when the template lacks a goal, trigger, condition or action
+   *     of some type, or an event, a text, a counter, a flag, a timer or a star
+   */
+  public EditorDefaults withMission(MissionDef template) {
+    List<String> lacking = new ArrayList<>();
+    for (Class<? extends Record> part : MissionFields.parts()) {
+      for (String type : MissionFields.types(part)) {
+        if (find(template, part, type) == null) {
+          lacking.add(part.getSimpleName() + " " + type);
+        }
+      }
+    }
+    if (template.events().isEmpty()
+        || template.texts().isEmpty()
+        || template.counters().isEmpty()
+        || template.flags().isEmpty()
+        || template.timers().isEmpty()
+        || template.stars().isEmpty()) {
+      lacking.add("an event, a text, a counter, a flag, a timer and a star");
+    }
+    if (!lacking.isEmpty()) {
+      throw new IllegalArgumentException(
+          MISSION_FILE + ": needs an example of each part; there is none of " + lacking);
+    }
+    return new EditorDefaults(this, template);
+  }
+
+  /**
+   * The mission "new mission" makes: the template's own fields, naming the level it is for, and no
+   * counters, flags, timers, texts, goals, events or stars.
+   *
+   * @param level the path of its level among the game's files or the player's own
+   * @return the new mission
+   * @throws IllegalStateException when these defaults have no mission's
+   */
+  public MissionDef newMission(String level) {
+    MissionDef template = missionTemplate();
+    return new MissionDef(
+        template.formatVersion(),
+        template.name(),
+        level,
+        template.briefing(),
+        template.start(),
+        template.timeLimit(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        template.summaryWon(),
+        template.summaryLost());
+  }
+
+  /**
+   * The mission the parts of a mission start as: its first goal, event, text, counter, flag, timer
+   * and star, and its first part of each type.
+   *
+   * @return the template, as read from {@link #MISSION_FILE}
+   * @throws IllegalStateException when these defaults have no mission's
+   */
+  public MissionDef missionTemplate() {
+    if (mission == null) {
+      throw new IllegalStateException("the editor's defaults have no mission's");
+    }
+    return mission;
+  }
+
+  /**
+   * What a part of a mission given a type starts as: the template's first goal, trigger, condition
+   * or action of that type.
+   *
+   * @param <R> the part's record
+   * @param part one of {@link MissionFields#parts()}
+   * @param type one of the part's types
+   * @return the part, as the template has it, names and all
+   * @throws IllegalStateException when these defaults have no mission's
+   * @throws IllegalArgumentException when the type is not one of the part's
+   */
+  public <R extends Record> R missionPart(Class<R> part, String type) {
+    R found = find(missionTemplate(), part, type);
+    if (found == null) {
+      throw new IllegalArgumentException(part.getSimpleName() + " has no type " + type);
+    }
+    return found;
+  }
+
+  private static <R extends Record> R find(MissionDef template, Class<R> part, String type) {
+    List<Record> all = new ArrayList<>(template.goals());
+    for (MissionDef.Event event : template.events()) {
+      all.add(event.when());
+      all.addAll(event.conditions());
+      all.addAll(event.actions());
+    }
+    for (Record each : all) {
+      if (part.isInstance(each) && type.equals(RecordFields.get(each, "type"))) {
+        return part.cast(each);
+      }
+    }
+    return null;
   }
 
   /**

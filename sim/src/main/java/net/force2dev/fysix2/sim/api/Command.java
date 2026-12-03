@@ -2,13 +2,15 @@ package net.force2dev.fysix2.sim.api;
 
 /**
  * Something that changes the world from outside the rules of play: a tuning value set from the
- * developer panel, or an action in the sandbox.
+ * developer panel, an action in the sandbox, or a mission's event set off by hand in the editor's
+ * test play.
  *
  * <p>Commands enter through {@link TickInput} only, so they are recorded and replayed together with
  * the players' controls (FX_R18.20). The set of commands is closed: every command is one of the
  * records below. New records may be added.
  */
-public sealed interface Command permits Command.SetTuning, Command.SpawnFreeBody, Command.Explode {
+public sealed interface Command
+    permits Command.SetTuning, Command.SpawnFreeBody, Command.Explode, Command.SetOffEvent {
 
   /**
    * Changes one of the simulation's tuning values from this step on.
@@ -45,4 +47,16 @@ public sealed interface Command permits Command.SetTuning, Command.SpawnFreeBody
    * @param radius how far the explosion reaches, greater than zero
    */
   record Explode(double x, double y, double push, double radius) implements Command {}
+
+  /**
+   * Sets off an event of the mission by hand, as the editor's test play does (FX_R11.21,
+   * docs/adr/0071). It stands in for the event's trigger and its conditions: the event happens in
+   * this step, after the events whose triggers came, as when it is set off: it is told as {@link
+   * SimEvent.EventFired}, its actions are done after its delay, and one that happens once is spent
+   * from then on. It happens even when it is spent. Nothing happens once the mission is over.
+   * Refused when the match is no mission, or the mission has no event of the name.
+   *
+   * @param event the event's name in the mission
+   */
+  record SetOffEvent(String event) implements Command {}
 }

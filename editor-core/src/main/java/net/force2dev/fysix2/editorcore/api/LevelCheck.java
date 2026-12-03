@@ -3,6 +3,7 @@ package net.force2dev.fysix2.editorcore.api;
 import java.util.List;
 import net.force2dev.fysix2.editorcore.internal.Checks;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 
 /**
  * Lists what is wrong with a level (FX_R11.12), as the editor shows it while the level is built.
@@ -17,8 +18,9 @@ import net.force2dev.fysix2.format.api.LevelDef;
  * Warnings: a body whose path crosses a wall, the path of another body, or a body that stands still
  * (FX_R11.27).
  *
- * <p>Goals and events, which can point at objects and zones that are missing, come with the
- * missions in W7.
+ * <p>A level edited with a mission is checked with it ({@link #check(LevelDef, MissionDef,
+ * PlayData)}): goals and events that name objects and zones that are missing, or of another kind,
+ * are errors (FX_R10.12), as is anything else that stops the mission being played.
  */
 public final class LevelCheck {
 
@@ -35,5 +37,21 @@ public final class LevelCheck {
    */
   public static List<Problem> check(LevelDef level, PlayData play) {
     return Checks.problems(level, play);
+  }
+
+  /**
+   * Checks a level with the mission it is edited with (docs/adr/0071): the level's problems, and
+   * the mission's, each of which begins with {@code "mission: "} or names the level's object it is
+   * about. The mission's are the format's check of it by itself (its first problem only), each name
+   * it holds that the level lacks or has of another kind, and the simulation's check of the mission
+   * played on the level under each rule set.
+   *
+   * @param level the level, which may be unfinished
+   * @param mission the mission, which may be unfinished; null for none, which checks the level only
+   * @param play what the level is played with
+   * @return the problems, errors first; empty when there is nothing to report
+   */
+  public static List<Problem> check(LevelDef level, MissionDef mission, PlayData play) {
+    return Checks.problems(level, mission, play);
   }
 }

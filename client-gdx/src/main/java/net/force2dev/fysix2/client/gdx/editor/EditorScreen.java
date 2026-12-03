@@ -70,6 +70,12 @@ public final class EditorScreen implements Disposable {
   /** The window's layout. */
   private final VisTable root = new VisTable();
 
+  /** The tools' buttons, in as many rows as the window's width needs. */
+  private final VisTable toolBar = new VisTable();
+
+  /** The width and words the tool bar was last laid out for. */
+  private String toolsLaid = "";
+
   /** Where the canvas lies on the screen: filled in by the layout. */
   private final Actor canvas = new Actor();
 
@@ -99,9 +105,10 @@ public final class EditorScreen implements Disposable {
       commands.add(button(commandBar, () -> editor.command(command)));
     }
     root.add(commandBar).left().colspan(2).padTop(4).row();
-    VisTable toolBar = new VisTable();
     for (EditorSession.Tool tool : EditorSession.Tool.values()) {
-      tools.add(button(toolBar, () -> editor.tool(tool)));
+      VisTextButton widget = new VisTextButton("");
+      widget.addListener(changed(() -> editor.tool(tool)));
+      tools.add(widget);
     }
     root.add(toolBar).left().colspan(2).padTop(2).row();
     root.add(canvas).grow();
@@ -310,6 +317,7 @@ public final class EditorScreen implements Disposable {
    */
   public void render(float seconds) {
     refresh();
+    layoutTools();
     stage.act(seconds);
     root.validate();
     int width = (int) canvas.getWidth();
@@ -361,6 +369,35 @@ public final class EditorScreen implements Disposable {
     } finally {
       updating = false;
     }
+  }
+
+  /**
+   * Lays the tool buttons out in rows no wider than the window, so that the window is not widened
+   * past its edge when there are more tools than fit in one row.
+   */
+  private void layoutTools() {
+    float width = stage.getViewport().getWorldWidth() - 12;
+    StringBuilder laid = new StringBuilder(Float.toString(width));
+    tools.forEach(widget -> laid.append('|').append(widget.getText()));
+    if (laid.toString().equals(toolsLaid)) {
+      return;
+    }
+    toolsLaid = laid.toString();
+    toolBar.clearChildren();
+    // Each row a table of its own, so that a button's width in one row widens nothing in another.
+    VisTable row = new VisTable();
+    float used = 0;
+    for (VisTextButton widget : tools) {
+      float wide = widget.getPrefWidth() + 3;
+      if (used > 0 && used + wide > width) {
+        toolBar.add(row).left().row();
+        row = new VisTable();
+        used = 0;
+      }
+      row.add(widget).padRight(3);
+      used += wide;
+    }
+    toolBar.add(row).left().padTop(toolBar.getChildren().isEmpty() ? 0 : 2);
   }
 
   private static List<String> listOf(VisSelectBox<String> box) {

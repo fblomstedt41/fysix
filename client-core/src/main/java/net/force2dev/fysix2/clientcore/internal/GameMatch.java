@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.clientcore.api.GamePane;
+import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
@@ -16,11 +18,14 @@ import net.force2dev.fysix2.session.api.Match;
 import net.force2dev.fysix2.session.api.MatchStats;
 import net.force2dev.fysix2.session.api.Recorder;
 import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -66,6 +71,52 @@ public final class GameMatch {
   private final Recorder recorder;
 
   private double overFor;
+
+  /**
+   * The panel of a test play from the editor (FX_R11.16, FX_R11.21, docs/adr/0071); null for any
+   * other match.
+   */
+  private final TestPanel panel;
+
+  /**
+   * Where a test play from the editor saved a checkpoint, so that a test play can start from it
+   * with the mission's state as it was saved (FX_R11.28, docs/adr/0071): the play's start, its
+   * level of difficulty, every step up to the one the checkpoint was saved in, and the checkpoint's
+   * place.
+   *
+   * @param from the point the test play started from
+   * @param difficulty the level of difficulty it was played at
+   * @param steps every step's input, from the first up to the one the checkpoint was saved in
+   * @param x x of the checkpoint
+   * @param y y of the checkpoint
+   */
+  record Checkpoint(Point from, String difficulty, List<TickInput> steps, double x, double y) {
+
+    /** Copies the list. */
+    Checkpoint {
+      steps = List.copyOf(steps);
+    }
+
+    /**
+     * The step the checkpoint was saved in.
+     *
+     * @return its number
+     */
+    long tick() {
+      return steps.size() - 1L;
+    }
+  }
+
+  /** Every step of a test play from the editor, for a checkpoint; empty for any other match. */
+  private final List<TickInput> played = new ArrayList<>();
+
+  /** The latest checkpoint saved: its step, or -1 for none, and its place. */
+  private long savedAt = -1;
+
+  private double savedX;
+  private double savedY;
+  private Point from;
+  private String difficulty;
 
   GameMatch(
       GameData data,
@@ -170,6 +221,7 @@ public final class GameMatch {
                     setup.modeName(),
                     simulation.view().shipCount()));
     match.addInputListener(recorder);
+    panel = null;
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());
     match.addEventListener(stats);
@@ -247,29 +299,53 @@ public final class GameMatch {
   }
 
   /**
-   * A test play from the editor (FX_R11.01): player 1 alone on the level being edited, in its race
-   * when it has gates for one and otherwise its duel, under the standard rules of that mode. It is
-   * not recorded and keeps no best time.
+   * A test play from the editor (FX_R11.01): player 1 alone on the level being edited, in its
+   * mission when it is edited with one (docs/adr/0071), else in its race when it has gates for one
+   * and otherwise its duel, under the standard rules of that mode. It is not recorded and keeps no
+   * best time. Its panel shows what the play has come to (FX_R11.16) and, of a mission, its events,
+   * counters and goals, and sets an event off by hand (FX_R11.21).
    *
    * @param data the game's files
    * @param edited the level as edited, its first start point where the play starts
+   * @param mission the mission edited with it, or null for none
+   * @param difficulty the level of difficulty the mission is played at, and its computer ships fly
    * @param input the keys
    * @param settings the settings in force
    * @param texts the interface's words
-   * @throws IllegalArgumentException naming what the simulation finds wrong, when it cannot start
+   * @param from the point the play starts from, where the level's first start point is
+   * @param resume a checkpoint of an earlier test play to start from, or null to start at the
+   *     beginning (FX_R11.28): the play is wound forward through its steps, which must save the
+   *     checkpoint again in the same step and at the same place
+   * @throws IllegalArgumentException naming what the simulation finds wrong, when it cannot start,
+   *     or that the play no longer reaches the checkpoint
    */
-  GameMatch(GameData data, LevelDef edited, InputMapper input, SettingsDef settings, Texts texts) {
+  GameMatch(
+      GameData data,
+      LevelDef edited,
+      MissionDef mission,
+      String difficulty,
+      InputMapper input,
+      SettingsDef settings,
+      Texts texts,
+      Point from,
+      Checkpoint resume) {
     this.input = input;
+    this.from = from;
+    this.difficulty = difficulty;
     level = edited;
     levelPath = "";
-    mission = null;
+    this.mission = mission;
+    // A test play is not won for anyone's progress, nor recorded (docs/adr/0070, 0071).
     missionPath = "";
     mode =
-        edited.modes().contains(MatchSetup.RACE) && !edited.gates().isEmpty()
-            ? MatchSetup.RACE
-            : edited.modes().contains(MatchSetup.WAVES) && !edited.modes().contains(MatchSetup.DUEL)
-                ? MatchSetup.WAVES
-                : MatchSetup.DUEL;
+        mission != null
+            ? MatchSetup.MISSION
+            : edited.modes().contains(MatchSetup.RACE) && !edited.gates().isEmpty()
+                ? MatchSetup.RACE
+                : edited.modes().contains(MatchSetup.WAVES)
+                        && !edited.modes().contains(MatchSetup.DUEL)
+                    ? MatchSetup.WAVES
+                    : MatchSetup.DUEL;
     RuleSet standard = data.rules.get(0);
     for (RuleSet set : data.rules) {
       if (set.standardFor().contains(mode) && !standard.standardFor().contains(mode)) {
@@ -279,20 +355,45 @@ public final class GameMatch {
     rules = standard;
     players = List.of(0);
     bots.add(false);
-    List<Pilot> pilots = List.of(new Pilot(data.fighter, 0, rules.lives()));
     Simulation simulation =
         Simulations.create(
-            new MatchSetup(
-                level, data.tuning, rules, data.weapons(), pilots, 0L, mode, data.enemyShips));
+            mission != null
+                ? MatchSetup.mission(
+                    level,
+                    data.tuning,
+                    rules,
+                    data.weapons(),
+                    Pilot.forMission(mission, data.fighter, 0),
+                    0L,
+                    data.enemyShips,
+                    mission,
+                    difficulty)
+                : new MatchSetup(
+                    level,
+                    data.tuning,
+                    rules,
+                    data.weapons(),
+                    List.of(new Pilot(data.fighter, 0, rules.lives())),
+                    0L,
+                    mode,
+                    data.enemyShips));
     List<InputSource> sources = new ArrayList<>(List.of(input.source(0, 0)));
-    // The level's computer ships fly at the middle level in a test play.
-    computers(data, simulation, sources, DuelSetup.BOT_LEVELS.get(1));
+    // The level's computer ships fly at the mission's level of difficulty, or the middle one.
+    computers(
+        data, simulation, sources, mission != null ? difficulty : DuelSetup.BOT_LEVELS.get(1));
+    stats = new MatchStats(simulation.view());
+    panel = new TestPanel(mission, texts);
+    if (resume != null) {
+      windTo(simulation, resume, texts);
+    }
     match = new Match(simulation, sources);
     recorder = null;
     match.setSpeed(rules.gameSpeed());
-    stats = new MatchStats(match.view());
     match.addEventListener(stats);
     match.addInputListener(stats);
+    match.addEventListener(panel);
+    match.addEventListener(this::checkpoint);
+    match.addInputListener(played::add);
     picture =
         new GameView(
             level,
@@ -305,6 +406,74 @@ public final class GameMatch {
             bots,
             texts);
     picture.computers(data.enemyShips);
+    picture.mission(mission);
+    if (resume != null) {
+      // Wound forward, the world is under way: its camera settles on it before the first frame,
+      // as on a shockwave still spreading.
+      picture.update(match.view(), input, List.of(), 0);
+    }
+  }
+
+  /**
+   * Winds a test play forward through the steps of an earlier one, up to the step its checkpoint
+   * was saved in (FX_R11.28): the mission's state, and the world's, are then as they were saved.
+   * The statistics and the panel count the steps as if they were played.
+   *
+   * @throws IllegalArgumentException when the steps no longer save the checkpoint in that step and
+   *     at that place, since the level or the mission has changed
+   */
+  private void windTo(Simulation simulation, Checkpoint resume, Texts texts) {
+    for (TickInput step : resume.steps()) {
+      simulation.step(
+          step,
+          event -> {
+            stats.accept(event);
+            panel.accept(event);
+            checkpoint(event);
+          });
+      stats.stepped(step);
+      played.add(step);
+    }
+    if (savedAt != resume.tick() || savedX != resume.x() || savedY != resume.y()) {
+      throw new IllegalArgumentException(
+          texts.format(
+              "editor.checkpointRefused",
+              Texts.number(resume.tick() * SimConstants.TICK_SECONDS, 1)));
+    }
+  }
+
+  /** Notes a checkpoint the mission saved. */
+  private void checkpoint(SimEvent event) {
+    if (event instanceof SimEvent.CheckpointSaved saved) {
+      savedAt = saved.tick();
+      savedX = saved.x();
+      savedY = saved.y();
+    }
+  }
+
+  /**
+   * The latest checkpoint the test play saved, to start a test play from (FX_R11.28).
+   *
+   * @return the checkpoint, or null when none was saved
+   */
+  Checkpoint checkpoint() {
+    if (savedAt < 0 || played.size() <= savedAt) {
+      return null;
+    }
+    return new Checkpoint(from, difficulty, played.subList(0, (int) savedAt + 1), savedX, savedY);
+  }
+
+  /**
+   * A key pressed during a test play from the editor: the panel's keys choose an event of the
+   * mission and set it off by hand (FX_R11.21); others are the player's.
+   *
+   * @param key the key's name
+   */
+  void testKey(String key) {
+    String event = panel == null ? null : panel.key(key);
+    if (event != null) {
+      match.submit(new Command.SetOffEvent(event));
+    }
   }
 
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */
@@ -352,6 +521,30 @@ public final class GameMatch {
    * @return one pane, or one per player when the screen is split
    */
   public List<GamePane> panes(int width, int height) {
-    return picture.panes(match.view(), match.alpha(), width, height);
+    List<GamePane> panes = picture.panes(match.view(), match.alpha(), width, height);
+    if (panel == null) {
+      return panes;
+    }
+    // A test play's panel, in the upper right corner of its one pane.
+    GamePane pane = panes.get(0);
+    List<HudBlock> hud = new ArrayList<>(pane.hud());
+    hud.add(
+        panel.block(
+            match.tick() * SimConstants.TICK_SECONDS,
+            stats.players().get(0),
+            match.view().mission()));
+    List<GamePane> shown = new ArrayList<>(panes);
+    shown.set(
+        0,
+        new GamePane(
+            pane.x(),
+            pane.y(),
+            pane.width(),
+            pane.height(),
+            pane.scene(),
+            pane.rings(),
+            pane.overlay(),
+            hud));
+    return shown;
   }
 }

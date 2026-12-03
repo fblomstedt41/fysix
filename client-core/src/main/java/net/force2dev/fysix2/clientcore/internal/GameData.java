@@ -177,12 +177,22 @@ public final class GameData {
       }
     }
     shippedSettings = Formats.readSettings(bytes(read, "data/settings.json"), "data/settings.json");
+    EditorDefaults levelDefaults;
     try {
-      editorDefaults =
+      levelDefaults =
           EditorDefaults.of(
               Formats.readLevel(bytes(read, EditorDefaults.FILE), EditorDefaults.FILE));
     } catch (IllegalArgumentException e) {
       throw new FormatException(EditorDefaults.FILE, e.getMessage());
+    }
+    try {
+      // What a new mission and its parts start as in the editor (docs/adr/0071).
+      editorDefaults =
+          levelDefaults.withMission(
+              Formats.readMission(
+                  bytes(read, EditorDefaults.MISSION_FILE), EditorDefaults.MISSION_FILE));
+    } catch (IllegalArgumentException e) {
+      throw new FormatException(EditorDefaults.MISSION_FILE, e.getMessage());
     }
     for (Sound sound : Sound.values()) {
       String path = "sounds/" + sound.id() + ".json";

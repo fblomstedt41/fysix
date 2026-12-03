@@ -4,6 +4,7 @@ import java.util.List;
 import net.force2dev.fysix2.editorcore.api.LevelObject;
 import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 
 /**
  * Everything a document holds at one moment. It never changes: an edit makes a new one, and undo
@@ -12,13 +13,35 @@ import net.force2dev.fysix2.format.api.LevelDef;
  * @param settings the level's own fields, with its lists of objects empty
  * @param objects the objects in the order of the file: kind by kind, each kind in its own order
  * @param mirrors the groups of objects that are each other's mirror images (FX_R11.10)
+ * @param mission the mission edited with the level, or null when there is none (docs/adr/0071)
  */
-public record State(LevelDef settings, List<LevelObject> objects, List<MirrorGroup> mirrors) {
+public record State(
+    LevelDef settings, List<LevelObject> objects, List<MirrorGroup> mirrors, MissionDef mission) {
 
   /** Copies the lists. */
   public State {
     objects = List.copyOf(objects);
     mirrors = List.copyOf(mirrors);
+  }
+
+  /**
+   * The same state with other mirror groups.
+   *
+   * @param changed the groups
+   * @return the new state
+   */
+  public State withMirrors(List<MirrorGroup> changed) {
+    return new State(settings, objects, changed, mission);
+  }
+
+  /**
+   * The same state with another mission.
+   *
+   * @param changed the mission, or null for none
+   * @return the new state
+   */
+  public State withMission(MissionDef changed) {
+    return new State(settings, objects, mirrors, changed);
   }
 
   /**
@@ -28,7 +51,7 @@ public record State(LevelDef settings, List<LevelObject> objects, List<MirrorGro
    * @return the new state
    */
   public State withObjects(List<LevelObject> changed) {
-    return new State(settings, changed, mirrors);
+    return new State(settings, changed, mirrors, mission);
   }
 
   /**
@@ -38,7 +61,7 @@ public record State(LevelDef settings, List<LevelObject> objects, List<MirrorGro
    * @return the new state
    */
   public State withSettings(LevelDef changed) {
-    return new State(changed, objects, mirrors);
+    return new State(changed, objects, mirrors, mission);
   }
 
   /**

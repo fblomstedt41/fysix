@@ -454,6 +454,7 @@ class TextWalkTest {
     hand.key("Enter");
     seen.editor(editor);
     walkTheComputersShips(seen, editor, hand);
+    walkTheMission(seen, editor, hand, home);
 
     // Everything chosen at once; then the readings beside the planet, at its surface and far out.
     editor.tool(EditorSession.Tool.SELECT);
@@ -513,6 +514,56 @@ class TextWalkTest {
         editor.open(i);
       }
     }
+    seen.editor(editor);
+    walkTheTestPanel(seen, game, home);
+  }
+
+  /**
+   * A mission test played from the editor: its panel before any step, while events are set off,
+   * goals reached and failed, and with an event set off by hand; then a test play from the
+   * checkpoint it saved, and one refused.
+   */
+  private static void walkTheTestPanel(Seen seen, GameSessionTest.Game game, MemoryHome home) {
+    EditorSession editor = game.session.editor();
+    home.files.put("missions/panelen.json", TestPlayPanelTest.panelMission());
+    List<String> files = editor.levels();
+    for (int i = 0; i < files.size(); i++) {
+      if (files.get(i).contains("missions/panelen.json")) {
+        editor.open(i);
+        editor.open(i);
+      }
+    }
+    seen.editor(editor);
+    editor.command(EditorSession.Command.TEST_PLAY);
+    game.session.frame(FRAME);
+    seen.display(game.session.panes(1280, 720));
+    for (int f = 0; f < 150; f++) {
+      game.session.frame(FRAME);
+    }
+    seen.display(game.session.panes(1280, 720));
+    game.press("F7");
+    game.press("F7");
+    game.press("F8");
+    for (int f = 0; f < 10; f++) {
+      game.session.frame(FRAME);
+    }
+    seen.display(game.session.panes(1280, 720));
+    game.press("Escape");
+    game.session.frame(FRAME);
+    // Its checkpoint offered, started from, and refused once the event that saves it saves none.
+    editor.tool(EditorSession.Tool.MISSION);
+    seen.editor(editor);
+    editor.choose("mission.fromCheckpoint", 0);
+    game.session.frame(FRAME);
+    seen.display(game.session.panes(1280, 720));
+    game.press("Escape");
+    game.session.frame(FRAME);
+    List<String> parts = row(editor, "mission.part").choices();
+    editor.choose("mission.part", parts.size() - 2);
+    editor.choose("mission.remove.events.2.actions.4", 0);
+    editor.choose("mission.part", 0);
+    editor.choose("mission.fromCheckpoint", 0);
+    game.session.frame(FRAME);
     seen.editor(editor);
   }
 
@@ -578,6 +629,130 @@ class TextWalkTest {
     editor.tool(EditorSession.Tool.SELECT);
     editor.enter("waves", "0");
     editor.choose("modes", 2);
+    seen.editor(editor);
+  }
+
+  /** A row of the panel by its path. */
+  private static EditorSession.PropertyRow row(EditorSession editor, String path) {
+    return editor.properties().stream()
+        .filter(row -> row.path().equals(path))
+        .findFirst()
+        .orElseThrow(() -> new AssertionError("no row " + path));
+  }
+
+  /**
+   * The mission tool: a goal of every type, an event with every trigger, condition and action, the
+   * clicks and what each says, the texts and names, the saving, a broken mission opened, an object
+   * the mission names removed, and the mission taken away again for the rest of the walk.
+   */
+  private static void walkTheMission(
+      Seen seen, EditorSession editor, EditorHand hand, MemoryHome home) {
+    home.files.put("missions/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
+    editor.tool(EditorSession.Tool.MISSION);
+    seen.editor(editor);
+    hand.click(5400, 3600);
+    seen.editor(editor);
+    editor.choose("mission.new", 0);
+    seen.editor(editor);
+    editor.choose("mission.addGoal", 0);
+    int goalTypes = row(editor, "goals.0.type").choices().size();
+    for (int t = 0; t < goalTypes; t++) {
+      editor.choose("goals.0.type", t);
+      seen.editor(editor);
+    }
+    editor.choose("goals.0.type", 0);
+    hand.click(300, 3900);
+    seen.editor(editor);
+    hand.click(2600, 1500);
+    seen.editor(editor);
+    hand.click(5400, 3600);
+    seen.editor(editor);
+    editor.choose("mission.addGoal", 0);
+    editor.choose("goals.1.type", 1);
+    hand.click(3500, 3600);
+    seen.editor(editor);
+    hand.click(3500, 3600);
+    seen.editor(editor);
+    editor.choose("goals.1.type", 5);
+    hand.click(3500, 3600);
+    seen.editor(editor);
+    editor.choose("goals.1.type", 1);
+    hand.click(3500, 3600);
+    // An event with every trigger, condition and action.
+    editor.choose("mission.addEvent", 0);
+    seen.editor(editor);
+    int triggers = row(editor, "events.0.when.type").choices().size();
+    for (int t = 0; t < triggers; t++) {
+      editor.choose("events.0.when.type", t);
+      seen.editor(editor);
+    }
+    editor.choose("mission.addCondition", 0);
+    int conditions = row(editor, "events.0.conditions.0.type").choices().size();
+    for (int c = 0; c < conditions; c++) {
+      editor.choose("events.0.conditions.0.type", c);
+      seen.editor(editor);
+    }
+    editor.choose("mission.addAction", 0);
+    int actions = row(editor, "events.0.actions.0.type").choices().size();
+    for (int a = 0; a < actions; a++) {
+      editor.choose("events.0.actions.0.type", a);
+      seen.editor(editor);
+      if (row(editor, "events.0.actions.0.type")
+          .value()
+          .equals(seen.mark("missionAction.explode"))) {
+        List<String> targets = row(editor, "mission.pick").choices();
+        editor.choose("mission.pick", targets.size() - 1);
+        hand.click(3000, 3000);
+        seen.editor(editor);
+      }
+    }
+    editor.choose("mission.remove.events.0.conditions.0", 0);
+    seen.editor(editor);
+    // The texts and names, and the mission's own fields.
+    List<String> parts = row(editor, "mission.part").choices();
+    editor.choose("mission.part", parts.size() - 1);
+    for (String list : List.of("texts", "counters", "flags", "timers")) {
+      editor.choose("mission.add." + list, 0);
+    }
+    seen.editor(editor);
+    editor.choose("mission.part", 0);
+    seen.editor(editor);
+    // A star's limits, on the mission's own page (docs/adr/0070).
+    editor.choose("mission.add.stars", 0);
+    seen.editor(editor);
+    // Saved with its door still to choose, then with it chosen; a broken mission opened.
+    editor.saveAsOwn("uppdraget");
+    seen.editor(editor);
+    editor.choose("mission.part", parts.size() - 2);
+    List<String> targets = row(editor, "mission.pick").choices();
+    editor.choose("mission.pick", targets.size() - 1);
+    hand.click(2200, 1500);
+    editor.saveAsOwn("uppdraget");
+    seen.editor(editor);
+    List<String> files = editor.levels();
+    for (int i = 0; i < files.size(); i++) {
+      if (files.get(i).contains("missions/trasig.json")) {
+        editor.open(i);
+        seen.editor(editor);
+      }
+    }
+    home.files.remove("missions/trasig.json");
+    // An object the mission names, removed: the pad, the place the first goal reaches.
+    editor.choose("mission.part", 1);
+    hand.click(4500, 600);
+    editor.tool(EditorSession.Tool.SELECT);
+    hand.click(4500, 600);
+    editor.command(EditorSession.Command.DELETE);
+    seen.editor(editor);
+    editor.command(EditorSession.Command.UNDO);
+    // Taken away, and its mode off: the level as it was for the rest of the walk.
+    editor.tool(EditorSession.Tool.MISSION);
+    editor.choose("mission.part", 0);
+    editor.choose("mission.removeMission", 0);
+    seen.editor(editor);
+    editor.tool(EditorSession.Tool.SELECT);
+    hand.key("Escape");
+    editor.choose("modes", 3);
     seen.editor(editor);
   }
 
@@ -687,10 +862,6 @@ class TextWalkTest {
               "weapon.none",
               // A ship beyond the soft edge: GameViewTest.
               "hud.outside",
-              // Equipment other than the afterburner on the display:
-              // GameSessionTest.theEquipmentAndBombsChosenBeforeTheDuelAreFlownAndRecorded.
-              "hud.brake",
-              "hud.noEquipment",
               // The player's own levels: GameSessionTest.aPlayersOwnLevelIsOffered... and
               // anOwnLevelThatCannotBeReadIsNamed...
               "setup.ownLevel",

@@ -200,7 +200,11 @@ public final class MissionChecks {
       }
       require(goal.timeLimit() >= 0, where + ".timeLimit: must not be negative");
       require(goal.fuelLimit() >= 0, where + ".fuelLimit: must not be negative");
-      unused(goal, where, goalFields(goal.type()), List.of("id", "type", "text"));
+      unused(
+          goal,
+          where,
+          MissionFields.used(MissionDef.Goal.class, goal.type()),
+          MissionFields.always(MissionDef.Goal.class));
       switch (goal.type()) {
         case MissionDef.Goal.REACH -> {
           require(!goal.place().isEmpty(), where + ".place: the zone, gate or pad to reach");
@@ -292,7 +296,11 @@ public final class MissionChecks {
       text(when.zone(), where + ".zone", true);
       text(when.name(), where + ".name", true);
       text(when.option(), where + ".option", true);
-      unused(when, where, triggerFields(when.type()), List.of("type"));
+      unused(
+          when,
+          where,
+          MissionFields.used(MissionDef.Trigger.class, when.type()),
+          MissionFields.always(MissionDef.Trigger.class));
       switch (when.type()) {
         case MissionDef.Trigger.TIME -> {
           if (when.name().isEmpty()) {
@@ -306,7 +314,7 @@ public final class MissionChecks {
         }
         case MissionDef.Trigger.ZONE -> {
           require(!when.zone().isEmpty(), where + ".zone: the zone");
-          option(when.option(), List.of("enter", "leave"), where);
+          option(when, where);
         }
         case MissionDef.Trigger.DESTROYED ->
             require(!when.object().isEmpty(), where + ".object: the object");
@@ -317,7 +325,7 @@ public final class MissionChecks {
         }
         case MissionDef.Trigger.GOAL -> {
           named(goalIds, when.name(), where + ".name", "goal");
-          option(when.option(), List.of("done", "failed"), where);
+          option(when, where);
         }
         case MissionDef.Trigger.SPEED -> {
           require(!when.zone().isEmpty(), where + ".zone: the zone");
@@ -339,11 +347,15 @@ public final class MissionChecks {
       text(condition.name(), where + ".name", true);
       text(condition.object(), where + ".object", true);
       text(condition.compare(), where + ".compare", true);
-      unused(condition, where, conditionFields(condition.type()), List.of("type"));
+      unused(
+          condition,
+          where,
+          MissionFields.used(MissionDef.Condition.class, condition.type()),
+          MissionFields.always(MissionDef.Condition.class));
       switch (condition.type()) {
         case MissionDef.Condition.COUNTER -> {
           named(mission.counters(), condition.name(), where + ".name", "counter");
-          compare(condition.compare(), where);
+          compare(condition, where);
           whole(condition.value(), where + ".value");
         }
         case MissionDef.Condition.FLAG -> {
@@ -355,13 +367,14 @@ public final class MissionChecks {
         case MissionDef.Condition.EXISTS, MissionDef.Condition.HAS ->
             require(!condition.object().isEmpty(), where + ".object: the object");
         case MissionDef.Condition.TIME -> {
-          compare(condition.compare(), where);
+          compare(condition, where);
           require(condition.value() >= 0, where + ".value: the time, not negative");
         }
-        case MissionDef.Condition.DIFFICULTY ->
-            require(
-                MissionDef.DIFFICULTIES.contains(condition.name()),
-                where + ".name: one of " + MissionDef.DIFFICULTIES);
+        case MissionDef.Condition.DIFFICULTY -> {
+          List<String> levels =
+              MissionFields.choices(MissionDef.Condition.class, condition.type(), "name");
+          require(levels.contains(condition.name()), where + ".name: one of " + levels);
+        }
         default -> throw new IllegalStateException("a type was let through: " + condition.type());
       }
     }
@@ -375,22 +388,26 @@ public final class MissionChecks {
       text(action.name(), where + ".name", true);
       text(action.object(), where + ".object", true);
       text(action.option(), where + ".option", true);
-      unused(action, where, actionFields(action.type()), List.of("type"));
+      unused(
+          action,
+          where,
+          MissionFields.used(MissionDef.Action.class, action.type()),
+          MissionFields.always(MissionDef.Action.class));
       switch (action.type()) {
         case MissionDef.Action.TEXT -> named(textIds, action.name(), where + ".name", "text");
         case MissionDef.Action.SHOW_GOAL -> {
           named(goalIds, action.name(), where + ".name", "goal");
-          option(action.option(), List.of("show", "hide"), where);
+          option(action, where);
         }
         case MissionDef.Action.SET_GOAL -> {
           named(goalIds, action.name(), where + ".name", "goal");
-          option(action.option(), List.of("done", "failed"), where);
+          option(action, where);
         }
         case MissionDef.Action.SEND ->
             require(!action.name().isEmpty(), where + ".name: the group to send in");
         case MissionDef.Action.PICKUP -> {
           require(!action.name().isEmpty(), where + ".name: the pickup");
-          option(action.option(), List.of("give", "take"), where);
+          option(action, where);
         }
         case MissionDef.Action.GRAVITY -> {
           require(!action.object().isEmpty(), where + ".object: the body or gravity point");
@@ -400,10 +417,10 @@ public final class MissionChecks {
         }
         case MissionDef.Action.ORBIT -> {
           require(!action.object().isEmpty(), where + ".object: the body");
-          option(action.option(), List.of("start", "stop"), where);
+          option(action, where);
         }
         case MissionDef.Action.EXPLODE -> {
-          option(action.option(), List.of("explosion", "wave"), where);
+          option(action, where);
           require(
               action.value() > 0 && action.value() <= MAX_BLAST,
               where + ".value: the impulse, above 0 and at most " + (long) MAX_BLAST);
@@ -413,12 +430,12 @@ public final class MissionChecks {
         }
         case MissionDef.Action.COUNTER -> {
           named(mission.counters(), action.name(), where + ".name", "counter");
-          option(action.option(), List.of("set", "add"), where);
+          option(action, where);
           whole(action.value(), where + ".value");
         }
         case MissionDef.Action.FLAG -> {
           named(mission.flags(), action.name(), where + ".name", "flag");
-          option(action.option(), List.of("set", "clear", "toggle"), where);
+          option(action, where);
         }
         case MissionDef.Action.TIMER -> {
           named(mission.timers(), action.name(), where + ".name", "timer");
@@ -432,7 +449,7 @@ public final class MissionChecks {
                 where + ".value: seconds, above 0 and at most " + (long) MAX_CAMERA);
         case MissionDef.Action.SOUND -> {
           require(!action.name().isEmpty(), where + ".name: the sound or music");
-          option(action.option(), List.of("sound", "music"), where);
+          option(action, where);
         }
         case MissionDef.Action.MOVE ->
             require(!action.object().isEmpty(), where + ".object: the loose object");
@@ -441,10 +458,10 @@ public final class MissionChecks {
           whole(action.value(), where + ".value");
           require(action.value() >= -1, where + ".value: a team, or -1 for none");
         }
-        case MissionDef.Action.END -> option(action.option(), List.of("won", "lost"), where);
+        case MissionDef.Action.END -> option(action, where);
         case MissionDef.Action.DOOR -> {
           require(!action.object().isEmpty(), where + ".object: the door");
-          option(action.option(), List.of("open", "close"), where);
+          option(action, where);
         }
         default -> {
           // checkpoint: any place; the simulation judges it.
@@ -499,14 +516,19 @@ public final class MissionChecks {
       }
     }
 
-    private void option(String option, List<String> allowed, String where) {
+    /** A trigger's or an action's option is one of the words its type takes. */
+    private void option(Record part, String where) {
+      String type = (String) field(part, "type");
+      List<String> allowed =
+          MissionFields.choices(part.getClass().asSubclass(Record.class), type, "option");
+      Object option = field(part, "option");
       require(allowed.contains(option), where + ".option: one of " + allowed);
     }
 
-    private void compare(String compare, String where) {
-      require(
-          MissionDef.Condition.COMPARES.contains(compare),
-          where + ".compare: one of " + MissionDef.Condition.COMPARES);
+    private void compare(MissionDef.Condition condition, String where) {
+      List<String> allowed =
+          MissionFields.choices(MissionDef.Condition.class, condition.type(), "compare");
+      require(allowed.contains(condition.compare()), where + ".compare: one of " + allowed);
     }
 
     private void whole(double value, String where) {
@@ -625,82 +647,21 @@ public final class MissionChecks {
     }
   }
 
-  /** The fields a goal of a type uses, besides its name, type, text and the common settings. */
-  private static List<String> goalFields(String type) {
-    List<String> common = List.of("required", "hidden", "timeLimit", "fuelLimit");
-    List<String> own =
-        switch (type) {
-          case MissionDef.Goal.REACH -> List.of("place", "minSpeed", "maxSpeed", "land");
-          case MissionDef.Goal.DESTROY -> List.of("objects", "group", "count");
-          case MissionDef.Goal.PROTECT -> List.of("objects", "minHull");
-          case MissionDef.Goal.COLLECT -> List.of("place", "count");
-          case MissionDef.Goal.SURVIVE -> List.of("seconds");
-          case MissionDef.Goal.HOLD -> List.of("place", "seconds");
-          case MissionDef.Goal.AEROBATICS -> List.of("minSpeed", "count", "body", "sling");
-          case MissionDef.Goal.UNSEEN -> List.of("objects", "sight", "engineSight");
-          case MissionDef.Goal.DELIVER -> List.of("objects", "place", "maxDamage");
-          default -> List.of();
-        };
-    List<String> all = new ArrayList<>(common);
-    all.addAll(own);
-    return all;
+  /** The value of a field of a record, by its name. */
+  private static Object field(Record record, String name) {
+    for (RecordComponent component : record.getClass().getRecordComponents()) {
+      if (component.getName().equals(name)) {
+        return read(component, record);
+      }
+    }
+    throw new IllegalArgumentException(record.getClass().getSimpleName() + " has no " + name);
   }
 
-  /** The fields a trigger of a type uses. */
-  private static List<String> triggerFields(String type) {
-    return switch (type) {
-      case MissionDef.Trigger.TIME -> List.of("name", "value");
-      case MissionDef.Trigger.ZONE -> List.of("object", "zone", "option");
-      case MissionDef.Trigger.DESTROYED,
-          MissionDef.Trigger.PICKUP,
-          MissionDef.Trigger.LANDED,
-          MissionDef.Trigger.LOST ->
-          List.of("object");
-      case MissionDef.Trigger.HULL -> List.of("object", "value");
-      case MissionDef.Trigger.DELIVERED -> List.of("object", "zone");
-      case MissionDef.Trigger.COUNTER -> List.of("name", "value");
-      case MissionDef.Trigger.GOAL -> List.of("name", "option");
-      case MissionDef.Trigger.SPEED -> List.of("zone", "value");
-      case MissionDef.Trigger.SHOCKWAVE -> List.of("zone");
-      default -> List.of();
-    };
-  }
-
-  /** The fields a condition of a type uses. */
-  private static List<String> conditionFields(String type) {
-    return switch (type) {
-      case MissionDef.Condition.COUNTER -> List.of("name", "compare", "value");
-      case MissionDef.Condition.FLAG -> List.of("name", "value");
-      case MissionDef.Condition.EXISTS, MissionDef.Condition.HAS -> List.of("object");
-      case MissionDef.Condition.TIME -> List.of("compare", "value");
-      case MissionDef.Condition.DIFFICULTY -> List.of("name");
-      default -> List.of();
-    };
-  }
-
-  /** The fields an action of a type uses. */
-  private static List<String> actionFields(String type) {
-    return switch (type) {
-      case MissionDef.Action.TEXT, MissionDef.Action.SEND -> List.of("name");
-      case MissionDef.Action.SHOW_GOAL,
-          MissionDef.Action.SET_GOAL,
-          MissionDef.Action.PICKUP,
-          MissionDef.Action.FLAG,
-          MissionDef.Action.SOUND ->
-          List.of("name", "option");
-      case MissionDef.Action.GRAVITY, MissionDef.Action.TURRET -> List.of("object", "value");
-      case MissionDef.Action.ORBIT, MissionDef.Action.DOOR -> List.of("object", "option");
-      case MissionDef.Action.EXPLODE -> List.of("option", "x", "y", "value", "reach");
-      case MissionDef.Action.COUNTER -> List.of("name", "option", "value");
-      case MissionDef.Action.TIMER -> List.of("name", "value");
-      case MissionDef.Action.CAMERA, MissionDef.Action.CHECKPOINT -> List.of("x", "y", "value");
-      case MissionDef.Action.MOVE -> List.of("object", "x", "y");
-      case MissionDef.Action.END -> List.of("option");
-      default -> List.of();
-    };
-  }
-
-  /** The check of what the mission names in its level (FX_R10.12). */
+  /**
+   * The check of what the mission names in its level (FX_R10.12): each field that names objects of
+   * the level, or a group of its computer ships, by the table of {@link MissionFields}. The
+   * mission's own names are the structure's to check.
+   */
   private static final class References {
 
     private final MissionDef mission;
@@ -715,228 +676,67 @@ public final class MissionChecks {
 
     void check() {
       for (MissionDef.Goal goal : mission.goals()) {
-        goal(goal, "goals[" + goal.id() + "]");
+        part(MissionDef.Goal.class, goal, goal.type(), "goals[" + goal.id() + "]");
       }
       for (MissionDef.Event event : mission.events()) {
         String where = "events[" + event.id() + "]";
-        trigger(event.when(), where + ".when");
+        part(MissionDef.Trigger.class, event.when(), event.when().type(), where + ".when");
         for (int c = 0; c < event.conditions().size(); c++) {
-          condition(event.conditions().get(c), where + ".conditions[" + c + "]");
+          MissionDef.Condition condition = event.conditions().get(c);
+          part(
+              MissionDef.Condition.class,
+              condition,
+              condition.type(),
+              where + ".conditions[" + c + "]");
         }
         for (int a = 0; a < event.actions().size(); a++) {
-          action(event.actions().get(a), where + ".actions[" + a + "]");
+          MissionDef.Action action = event.actions().get(a);
+          part(MissionDef.Action.class, action, action.type(), where + ".actions[" + a + "]");
         }
       }
     }
 
-    private void goal(MissionDef.Goal goal, String where) {
-      switch (goal.type()) {
-        case MissionDef.Goal.REACH ->
-            find(goal.place(), where + ".place", "zone, gate or pad", zones(), gates(), pads());
-        case MissionDef.Goal.HOLD -> find(goal.place(), where + ".place", "zone", zones());
-        case MissionDef.Goal.COLLECT ->
-            find(goal.place(), where + ".place", "zone or pad", zones(), pads());
-        case MissionDef.Goal.DESTROY -> {
-          for (String name : goal.objects()) {
-            find(name, where + ".objects", "object that can be destroyed", destructible());
+    /** Looks each name a part holds of the level's objects and groups up in the level. */
+    private void part(Class<? extends Record> kind, Record part, String type, String where) {
+      for (String name : MissionFields.used(kind, type)) {
+        MissionFields.Naming naming = MissionFields.naming(kind, type, name);
+        boolean groups = naming != null && naming.among().equals(GROUPS);
+        if (naming == null || !(naming.objects() || groups)) {
+          continue;
+        }
+        Object value = field(part, name);
+        List<String> named = new ArrayList<>();
+        if (value instanceof List<?> list) {
+          list.forEach(each -> named.add((String) each));
+        } else {
+          named.add((String) value);
+        }
+        List<String> there = naming.names(mission, level);
+        for (String each : named) {
+          if (each.isEmpty() || there.contains(each)) {
+            continue;
           }
-          group(goal.group(), where + ".group");
-        }
-        case MissionDef.Goal.PROTECT -> {
-          for (String name : goal.objects()) {
-            find(name, where + ".objects", "ship or object", things());
-          }
-        }
-        case MissionDef.Goal.AEROBATICS -> {
-          find(goal.body(), where + ".body", "body", bodies());
-          find(goal.sling(), where + ".sling", "body", bodies());
-        }
-        case MissionDef.Goal.UNSEEN -> {
-          for (String name : goal.objects()) {
-            find(name, where + ".objects", "computer ship", enemies());
-          }
-        }
-        case MissionDef.Goal.DELIVER -> {
-          for (String name : goal.objects()) {
-            find(name, where + ".objects", "cargo", cargo());
-          }
-          find(goal.place(), where + ".place", "zone", zones());
-        }
-        default -> {
-          // survive names nothing in the level.
+          problems.add(
+              groups
+                  ? where
+                      + "."
+                      + name
+                      + ": no computer ship of the level is of the group '"
+                      + each
+                      + "'"
+                  : where
+                      + "."
+                      + name
+                      + ": the level has no "
+                      + naming.what()
+                      + " named '"
+                      + each
+                      + "'");
         }
       }
-    }
-
-    private void trigger(MissionDef.Trigger when, String where) {
-      find(when.zone(), where + ".zone", "zone", zones());
-      switch (when.type()) {
-        case MissionDef.Trigger.ZONE ->
-            find(when.object(), where + ".object", "ship or loose object", movers());
-        case MissionDef.Trigger.DESTROYED ->
-            find(when.object(), where + ".object", "object that can be destroyed", destructible());
-        case MissionDef.Trigger.HULL ->
-            find(when.object(), where + ".object", "object with a hull", destructible());
-        case MissionDef.Trigger.PICKUP ->
-            find(when.object(), where + ".object", "pickup", pickups());
-        case MissionDef.Trigger.LANDED ->
-            find(when.object(), where + ".object", "pad, wall or body", pads(), walls(), bodies());
-        case MissionDef.Trigger.LOST ->
-            find(when.object(), where + ".object", "ship or object", things());
-        case MissionDef.Trigger.DELIVERED ->
-            find(when.object(), where + ".object", "cargo", cargo());
-        default -> {
-          // The rest name only the mission's own counters, goals and timers.
-        }
-      }
-    }
-
-    private void condition(MissionDef.Condition condition, String where) {
-      switch (condition.type()) {
-        case MissionDef.Condition.EXISTS ->
-            find(
-                condition.object(),
-                where + ".object",
-                "ship, object or pickup",
-                things(),
-                pickups());
-        case MissionDef.Condition.HAS ->
-            find(condition.object(), where + ".object", "pickup or cargo", pickups(), cargo());
-        default -> {
-          // The rest name only the mission's own counters and flags.
-        }
-      }
-    }
-
-    private void action(MissionDef.Action action, String where) {
-      switch (action.type()) {
-        case MissionDef.Action.SEND -> group(action.name(), where + ".name");
-        case MissionDef.Action.PICKUP -> find(action.name(), where + ".name", "pickup", pickups());
-        case MissionDef.Action.GRAVITY ->
-            find(action.object(), where + ".object", "body or gravity point", bodies(), points());
-        case MissionDef.Action.ORBIT ->
-            find(action.object(), where + ".object", "body in orbit", orbiting());
-        case MissionDef.Action.MOVE ->
-            find(action.object(), where + ".object", "loose object, container or mine", loose());
-        case MissionDef.Action.TURRET ->
-            find(action.object(), where + ".object", "turret", turrets());
-        case MissionDef.Action.DOOR -> find(action.object(), where + ".object", "door", doors());
-        default -> {
-          // The rest name only the mission's own things, or a place.
-        }
-      }
-    }
-
-    private void group(String group, String where) {
-      if (group.isEmpty()) {
-        return;
-      }
-      for (EnemyDef enemy : level.enemies()) {
-        if (enemy.group().equals(group)) {
-          return;
-        }
-      }
-      problems.add(where + ": no computer ship of the level is of the group '" + group + "'");
-    }
-
-    @SafeVarargs
-    private void find(String name, String where, String what, List<String>... among) {
-      if (name.isEmpty()) {
-        return;
-      }
-      for (List<String> names : among) {
-        if (names.contains(name)) {
-          return;
-        }
-      }
-      problems.add(where + ": the level has no " + what + " named '" + name + "'");
-    }
-
-    private List<String> zones() {
-      return level.zones().stream().map(ZoneDef::id).toList();
-    }
-
-    private List<String> gates() {
-      return level.gates().stream().map(GateDef::id).toList();
-    }
-
-    private List<String> pads() {
-      return level.pads().stream().map(PadDef::id).toList();
-    }
-
-    private List<String> walls() {
-      return level.walls().stream().map(WallDef::id).toList();
-    }
-
-    private List<String> bodies() {
-      return level.bodies().stream().map(BodyDef::id).toList();
-    }
-
-    private List<String> orbiting() {
-      return level.bodies().stream().filter(b -> b.orbit() != null).map(BodyDef::id).toList();
-    }
-
-    private List<String> points() {
-      return level.gravityPoints().stream().map(GravityPointDef::id).toList();
-    }
-
-    private List<String> pickups() {
-      return level.pickups().stream().map(PickupDef::id).toList();
-    }
-
-    private List<String> enemies() {
-      return level.enemies().stream().map(EnemyDef::id).toList();
-    }
-
-    private List<String> turrets() {
-      return level.turrets().stream().map(TurretDef::id).toList();
-    }
-
-    private List<String> doors() {
-      return level.doors().stream().map(DoorDef::id).toList();
-    }
-
-    private List<String> cargo() {
-      return level.cargo().stream().map(CargoDef::id).toList();
-    }
-
-    /** The loose objects an event may move: stones, asteroids, containers, mines and cargo. */
-    private List<String> loose() {
-      List<String> names = new ArrayList<>();
-      level.freeBodies().forEach(f -> names.add(f.id()));
-      level.containers().forEach(c -> names.add(c.id()));
-      level.mines().forEach(m -> names.add(m.id()));
-      names.addAll(cargo());
-      return names;
-    }
-
-    /** What moves and can be in a zone: the computer ships and the loose objects. */
-    private List<String> movers() {
-      List<String> names = new ArrayList<>(enemies());
-      names.addAll(loose());
-      return names;
-    }
-
-    /** Every ship and object of the level: the computer ships, loose objects and turrets. */
-    private List<String> things() {
-      List<String> names = movers();
-      names.addAll(turrets());
-      return names;
-    }
-
-    /**
-     * What can be destroyed: the computer ships, asteroids, containers, mines and turrets with a
-     * hull.
-     */
-    private List<String> destructible() {
-      List<String> names = new ArrayList<>(enemies());
-      level.freeBodies().stream().filter(f -> f.hull() > 0).forEach(f -> names.add(f.id()));
-      level.containers().forEach(c -> names.add(c.id()));
-      level.mines().forEach(m -> names.add(m.id()));
-      level.turrets().stream().filter(t -> t.hull() > 0).forEach(t -> names.add(t.id()));
-      // A cargo breaks when its hull, the tuning values', is used up.
-      names.addAll(cargo());
-      return names;
     }
   }
+
+  /** The groups of the level's computer ships, alone. */
+  private static final List<MissionFields.Among> GROUPS = List.of(MissionFields.Among.GROUPS);
 }

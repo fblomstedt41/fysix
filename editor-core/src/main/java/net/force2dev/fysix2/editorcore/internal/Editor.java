@@ -26,6 +26,7 @@ import net.force2dev.fysix2.format.api.WaveDef;
 public final class Editor {
 
   private final EditorDefaults defaults;
+  private final MissionEditor missions;
   private long nextSerial;
   private Symmetry symmetry = Symmetry.NONE;
 
@@ -36,6 +37,7 @@ public final class Editor {
    */
   public Editor(EditorDefaults defaults) {
     this.defaults = defaults;
+    this.missions = new MissionEditor(defaults);
   }
 
   /**
@@ -77,7 +79,7 @@ public final class Editor {
     for (Map.Entry<ObjectKind, Record> object : Levels.objects(level)) {
       objects.add(new LevelObject(newId(object.getKey()), object.getValue()));
     }
-    return new State(Levels.settings(level), objects, List.of());
+    return new State(Levels.settings(level), objects, List.of(), null);
   }
 
   /**
@@ -123,6 +125,10 @@ public final class Editor {
           case Edit.AddPoint add -> corners(state, add.target(), add.index(), add.point(), 0);
           case Edit.MovePoint move -> corners(state, move.target(), move.index(), move.point(), 1);
           case Edit.RemovePoint remove -> corners(state, remove.target(), remove.index(), null, 2);
+          case Edit.SetMission set -> missions.set(state, set);
+          case Edit.SetMissionField set -> missions.setField(state, set);
+          case Edit.AddMissionEntry add -> missions.add(state, add);
+          case Edit.RemoveMissionEntry remove -> missions.remove(state, remove);
         };
     // A changed object's mirror images follow it; a removed one's go with it.
     return Mirrors.follow(state, next);
@@ -176,6 +182,10 @@ public final class Editor {
             i,
             new LevelObject(other.id(), References.renamed(other.def(), object.kind(), renamed)));
       }
+      // And the mission's goals and events that name it (FX_R10.12).
+      return state
+          .withObjects(objects)
+          .withMission(MissionEditor.renamedObject(state.mission(), old, now));
     }
     return state.withObjects(objects);
   }
@@ -221,7 +231,8 @@ public final class Editor {
     }
     return state
         .withObjects(objects)
-        .withSettings(RecordFields.with(state.settings(), "waves", waves));
+        .withSettings(RecordFields.with(state.settings(), "waves", waves))
+        .withMission(MissionEditor.renamedGroup(state.mission(), from, to));
   }
 
   private State place(State state, Edit.Place place) {

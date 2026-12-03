@@ -32,11 +32,23 @@ final class Shipped {
   }
 
   static EditorDefaults defaults() {
-    try (InputStream in = Files.newInputStream(ASSETS.resolve(EditorDefaults.FILE))) {
-      return EditorDefaults.of(Formats.readLevel(in, EditorDefaults.FILE));
+    try (InputStream in = Files.newInputStream(ASSETS.resolve(EditorDefaults.FILE));
+        InputStream mission = Files.newInputStream(ASSETS.resolve(EditorDefaults.MISSION_FILE))) {
+      return EditorDefaults.of(Formats.readLevel(in, EditorDefaults.FILE))
+          .withMission(Formats.readMission(mission, EditorDefaults.MISSION_FILE));
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
+  }
+
+  /** The mission that ships with the game, and its level. */
+  static net.force2dev.fysix2.editorcore.api.LevelDocument provMission() {
+    return net.force2dev.fysix2.editorcore.api.LevelDocument.open(
+        bytes("missions/prov.json"),
+        "missions/prov.json",
+        bytes("levels/uppdragsprov.json"),
+        "levels/uppdragsprov.json",
+        defaults());
   }
 
   static TuningSet tuning() {
