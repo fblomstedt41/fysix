@@ -9,8 +9,16 @@ import net.force2dev.fysix2.format.api.MissionDef;
  * The level editor as the window shows it (FX_R11.01, docs/adr/0058): the level being edited, the
  * models of its panels, the picture of its canvas, and what its buttons, keys and mouse do. The
  * window draws what this returns and reports what the player does; every decision is made here,
- * where it can be tested without a window, and every change goes through the level document, so
- * that it can be undone (FX_R11.05).
+ * where it can be tested without a window, and every change of the level goes through the level
+ * document, so that it can be undone (FX_R11.05).
+ *
+ * <p>A campaign is put together beside the level, in a document of its own (FX_R11.19,
+ * docs/adr/0074). While the campaign tool is in hand ({@link Tool#CAMPAIGN}), four things are the
+ * campaign's and not the level's: {@link Command#UNDO} and {@link Command#REDO} and whether their
+ * buttons are lit ({@link #buttons()}), the rows of the property panel ({@link #properties()}), and
+ * the first lines of {@link #problems()}. Everything else stays the level's with any tool: {@link
+ * Command#NEW}, {@link Command#SAVE}, {@link #saveAsOwn} and {@link #title()}. The campaign is made
+ * new and saved by buttons of its own page.
  *
  * <p>The canvas is in pixels with the origin in its lower left corner, as a {@link DrawList} is;
  * the window gives the mouse in the same pixels. The game gives the editor through {@link
@@ -41,7 +49,9 @@ public final class EditorSession {
    *
    * @param path the row's key, which the panel gives back when it is edited: the field's path in
    *     the level format, such as {@code "radius"} or {@code "waves.1.pause"}; {@code "waves"} for
-   *     how many waves there are; and names of their own for the group tool's rows
+   *     how many waves there are; names of their own for the group tool's rows and the mission
+   *     tool's; and for the campaign tool's page {@code "name"}, {@code "description"}, {@code
+   *     "missions.1.after"} and names of its own for its buttons
    * @param label the field's name
    * @param help what the field does
    * @param kind how it is edited
@@ -146,11 +156,20 @@ public final class EditorSession {
   public enum Command {
     /** Starts a new level. */
     NEW,
-    /** Saves the player's own level under its name. */
+    /**
+     * Saves the player's own level under its name, with any tool in hand; a campaign is saved by
+     * the button of its page.
+     */
     SAVE,
-    /** Undoes the latest change. */
+    /**
+     * Undoes the latest change: of the level, or of the campaign while the campaign tool is in
+     * hand.
+     */
     UNDO,
-    /** Does the latest undone change again. */
+    /**
+     * Does the latest undone change again: of the level, or of the campaign while the campaign tool
+     * is in hand.
+     */
     REDO,
     /** Copies the chosen objects. */
     COPY,
@@ -216,7 +235,8 @@ public final class EditorSession {
   }
 
   /**
-   * The editor's title: the level's file and whether it has changes not saved.
+   * The editor's title: the level's file, its mission's when it has one, and whether they have
+   * changes not saved. A campaign's file and changes are shown on its own page.
    *
    * @return the title
    */
@@ -253,7 +273,8 @@ public final class EditorSession {
   }
 
   /**
-   * The command buttons, in the order of {@link Command}.
+   * The command buttons, in the order of {@link Command}. Undo and Redo are enabled by the level's
+   * steps, or by the campaign's while the campaign tool is in hand.
    *
    * @return the buttons
    */
@@ -404,7 +425,8 @@ public final class EditorSession {
   /**
    * The rows of the property panel, made from the level format's schema: the chosen object's, or
    * the level's own when nothing is chosen, with its waves when it is made for the mode Waves; with
-   * the group tool in hand, the group's. A field that names an object, as a computer ship's path,
+   * the group tool in hand, the group's; with the mission tool, the mission's forms; with the
+   * campaign tool, the campaign's page. A field that names an object, as a computer ship's path,
    * zone or ship to escort, is chosen among the level's objects of that kind (FX_R12.07).
    *
    * @return the rows
@@ -503,7 +525,9 @@ public final class EditorSession {
   }
 
   /**
-   * Chooses the object a problem is about and moves the canvas to it.
+   * Chooses the object a problem is about and moves the canvas to it; a problem of the mission's
+   * takes the mission tool with its goal or event in hand. A problem of the campaign's, listed
+   * while its tool is in hand, is about what its page already shows, and choosing it does nothing.
    *
    * @param row its line in {@link #problems()}
    */

@@ -218,7 +218,8 @@ class CampaignCheckTest {
 
   /** A campaign of a few missions with what opens each drawn at random, some of it wrong. */
   private static CampaignDef drawn(java.util.SplittableRandom random) {
-    List<String> pool = List.of(A, B, C, "missions/d.json", "missions/e.json");
+    List<String> pool =
+        List.of(A, B, C, "missions/d.json", "missions/e.json", "missions/borta.json", "");
     List<CampaignDef.Entry> entries = new ArrayList<>();
     int count = 1 + random.nextInt(5);
     for (int m = 0; m < count; m++) {
@@ -238,6 +239,7 @@ class CampaignCheckTest {
   void theCheckFindsNothingExactlyWhenTheFormatTakesTheCampaign() {
     List<String> pool = List.of(A, B, C, "missions/d.json", "missions/e.json");
     int[] taken = {0};
+    int[] withMissing = {0};
     Props.forAll(
         2000,
         7419,
@@ -251,9 +253,35 @@ class CampaignCheckTest {
           } catch (FormatException e) {
             accepted = false;
           }
-          assertEquals(accepted, problems.isEmpty(), campaign + " gives " + problems);
+          // A mission file that is not there is listed, and is all the format does not refuse.
+          List<String> refused = new ArrayList<>();
+          int missing = 0;
+          for (Problem problem : problems) {
+            if (problem.message().contains(": there is no mission file '")) {
+              missing++;
+            } else {
+              refused.add(problem.message());
+            }
+          }
+          assertEquals(accepted, refused.isEmpty(), campaign + " gives " + problems);
+          long notThere =
+              campaign.missions().stream().filter(e -> !pool.contains(e.mission())).count();
+          assertEquals(notThere, missing, campaign + " gives " + problems);
           taken[0] += accepted ? 1 : 0;
+          withMissing[0] += accepted && missing > 0 ? 1 : 0;
         });
     assertTrue(taken[0] > 100 && taken[0] < 1900, "both kinds are drawn: " + taken[0]);
+    assertTrue(withMissing[0] > 20, "taken with a file missing: " + withMissing[0]);
+  }
+
+  @Test
+  @Krav("FX_R11.19")
+  void aMissionFileThatIsNotThereDoesNotHideWhatTheFormatRefusesInTheSameField() {
+    // A mission without a path, which the editor does not make: no such file, and no campaign.
+    assertEquals(
+        List.of(
+            "campaign: missions[1].mission: there is no mission file ''",
+            "campaign: missions[1].mission: the mission's file"),
+        messages(campaign(entry(A), entry(""))));
   }
 }

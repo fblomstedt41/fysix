@@ -214,6 +214,11 @@ class EditorCampaignTest {
     openedBy(editor, 2, "1: Egen B");
     editor.choose("missions.2.after", 1);
     assertEquals(List.of(true, true), row(editor, "missions.2.after").chosen());
+    // One of the two turned off leaves the other on; turned on again, it is named last.
+    openedBy(editor, 2, "1: Egen B");
+    assertEquals(List.of(false, true), row(editor, "missions.2.after").chosen());
+    openedBy(editor, 2, "1: Egen B");
+    assertEquals(List.of(true, true), row(editor, "missions.2.after").chosen());
     assertEquals(List.of("Inga fel."), problems(editor));
 
     // The order: the last moved up, above one that opens it, which the check lists; and back.
@@ -245,7 +250,7 @@ class EditorCampaignTest {
             List.of(
                 new CampaignDef.Entry(EGEN_B, List.of()),
                 new CampaignDef.Entry(shipped, List.of(EGEN_B)),
-                new CampaignDef.Entry(EGEN_A, List.of(EGEN_B, shipped)))),
+                new CampaignDef.Entry(EGEN_A, List.of(shipped, EGEN_B)))),
         saved(game, "campaigns/egna-uppdrag.json"));
     assertTrue(
         editor.levels().contains("campaigns/egna-uppdrag.json (egen kampanj)"),
@@ -353,6 +358,55 @@ class EditorCampaignTest {
         List.of(new CampaignDef.Entry(EGEN_A, List.of()), new CampaignDef.Entry(EGEN_B, List.of())),
         saved.missions());
     assertEquals(List.of("två.json"), game.home.list("campaigns"));
+  }
+
+  @Test
+  @Krav("FX_R11.19")
+  void aWarningOfTheLevelsChangesDoesNotLetTheCampaignsGoNorTheOtherWayRound() {
+    GameSessionTest.Game game = inEditor(homeWithMissions());
+    EditorSession editor = game.session.editor();
+    EditorHand hand = new EditorHand(editor);
+    String ofTheLevel = "Banan har ändringar som inte är sparade. Välj igen för att släppa dem.";
+    String ofTheCampaign =
+        "Kampanjen har ändringar som inte är sparade. Välj igen för att släppa dem.";
+    int bodies = editor.level().bodies().size();
+    editor.tool(Tool.BODY);
+    hand.click(3000, 2000);
+    editor = threeMissions(game);
+    // Warned of the campaign; then a level opened is warned of for the level's own changes.
+    press(editor, "campaignPage.new");
+    assertEquals(ofTheCampaign, editor.status());
+    editor.open(0);
+    assertEquals(ofTheLevel, editor.status());
+    assertEquals(bodies + 1, editor.level().bodies().size(), "the level is still there");
+    // Both changed again. Warned of the level; then a new campaign is warned of for its own.
+    editor.tool(Tool.BODY);
+    hand.click(3000, 3000);
+    editor.tool(Tool.CAMPAIGN);
+    editor.enter("description", "En ändring.");
+    editor.command(Command.NEW);
+    assertEquals(ofTheLevel, editor.status());
+    press(editor, "campaignPage.new");
+    assertEquals(ofTheCampaign, editor.status());
+    assertEquals(3, shownMissions(editor).size(), "the campaign is still there");
+    // Leaving the editor with both changed and neither warned of says both, once.
+    editor.tool(Tool.BODY);
+    hand.click(2000, 3000);
+    editor.tool(Tool.CAMPAIGN);
+    editor.enter("description", "En till.");
+    editor.command(Command.LEAVE);
+    game.session.frame(GameSessionTest.FRAME);
+    assertEquals(ofTheLevel + " " + ofTheCampaign, editor.status());
+    assertNotNull(game.session.editor());
+    // Warned of the level only, leaving still warns of the campaign.
+    editor.enter("description", "Och en.");
+    editor.command(Command.LEAVE);
+    game.session.frame(GameSessionTest.FRAME);
+    assertEquals(ofTheCampaign, editor.status());
+    assertNotNull(game.session.editor(), "the campaign was not warned of since its change");
+    editor.command(Command.LEAVE);
+    game.session.frame(GameSessionTest.FRAME);
+    assertNull(game.session.editor());
   }
 
   @Test

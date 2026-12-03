@@ -280,11 +280,14 @@ class MissionDocumentTest {
     assertEquals(
         "mission: events[utkiken].when.zone: the level has no zone named 'utkiken'",
         problems.get(0).message());
-    // Without its mission, the level alone has nothing to say of it.
+    // Without its mission, the level alone has nothing to say of the mission's event. What it does
+    // list is its own: the guard whose zone it was (the level's start point and its computer
+    // ships are judged for a level made for missions too, docs/adr/0074).
     assertEquals(
-        List.of(),
+        List.of("enemies[vakten].zone: there is none named 'utkiken'"),
         LevelCheck.check(document.level(), null, Shipped.play()).stream()
             .filter(p -> p.severity() == Problem.Severity.ERROR)
+            .map(Problem::message)
             .toList());
     // A malformed mission is told by the format's first problem.
     document.undo();

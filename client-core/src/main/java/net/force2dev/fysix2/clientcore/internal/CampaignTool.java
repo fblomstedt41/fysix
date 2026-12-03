@@ -28,24 +28,24 @@ import net.force2dev.fysix2.format.api.Formats;
 final class CampaignTool {
 
   /** The folder of the player's own campaigns among the player's files. */
-  static final String OWN_CAMPAIGNS = "campaigns";
+  private static final String OWN_CAMPAIGNS = "campaigns";
 
   /** The button that starts a new campaign. */
-  static final String NEW = "campaignPage.new";
+  private static final String NEW = "campaignPage.new";
 
   /** The button that saves the campaign. */
-  static final String SAVE = "campaignPage.save";
+  private static final String SAVE = "campaignPage.save";
 
   /** The row that adds a mission. */
-  static final String ADD = "campaignPage.add";
+  private static final String ADD = "campaignPage.add";
 
   /** The row that shows the campaign's file. */
-  static final String FILE = "campaignPage.file";
+  private static final String FILE = "campaignPage.file";
 
   /** The rows of the campaign's texts, by the format's names. */
-  static final String NAME = "name";
+  private static final String NAME = "name";
 
-  static final String DESCRIPTION = "description";
+  private static final String DESCRIPTION = "description";
 
   /** A mission's rows, by its place: itself, what opens it, and its buttons. */
   private static final String MISSIONS = "missions.";

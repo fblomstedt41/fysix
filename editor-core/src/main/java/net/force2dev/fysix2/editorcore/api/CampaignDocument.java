@@ -15,7 +15,8 @@ import net.force2dev.fysix2.format.api.Formats;
 /**
  * A campaign being put together in the editor (FX_R11.19, docs/adr/0074): its name and its
  * description, its missions in order, and for each the missions that open it. Every change is a
- * step that can be undone and done again, as many as a level's ({@link #UNDO_STEPS}). The document
+ * step that can be undone and done again, as many as a level's ({@link #UNDO_STEPS}); a change that
+ * leaves the campaign as it was is no step, and one that is refused changes nothing. The document
  * reads and writes the campaign's file as bytes, through the format; where the file lies, and which
  * mission files there are, is the program's business.
  *
@@ -47,6 +48,7 @@ public final class CampaignDocument {
    *
    * @param name the name it starts with, which the builder changes
    * @return the document
+   * @throws IllegalArgumentException when the name is null
    */
   public static CampaignDocument create(String name) {
     return new CampaignDocument(
@@ -230,7 +232,8 @@ public final class CampaignDocument {
    * @param name the file's name, for the error message
    * @return the bytes of the file
    * @throws FormatException naming the field when the format refuses the campaign: no name, no
-   *     mission, or a mission that waits for one not listed before it
+   *     mission, a mission listed twice, or a mission opened by one that is not listed before it
+   *     (one outside the campaign, itself, or one listed after it) or that it names twice
    */
   public byte[] file(String name) {
     CampaignDef campaign = CampaignChecks.structure(state, name);

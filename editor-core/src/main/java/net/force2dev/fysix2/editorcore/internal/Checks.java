@@ -45,6 +45,16 @@ public final class Checks {
    * @return errors first, then warnings
    */
   public static List<Problem> problems(LevelDef level, PlayData play) {
+    return problems(level, play, true);
+  }
+
+  /**
+   * Lists a level's problems.
+   *
+   * @param alone whether no match of a mission judges the level's start point: then a level made
+   *     for missions only is judged with one ship at its first start point
+   */
+  private static List<Problem> problems(LevelDef level, PlayData play, boolean alone) {
     List<Problem> errors = new ArrayList<>();
     List<String> messages = new ArrayList<>();
     boolean numbers = numbers(level, "", messages);
@@ -53,7 +63,7 @@ public final class Checks {
     zones(level, messages);
     boolean readable = numbers && bodiesWhole && readable(level, messages);
     if (readable) {
-      matches(level, play, messages);
+      matches(level, play, alone, messages);
     }
     for (String message : messages) {
       errors.add(problem(level, Severity.ERROR, message));
@@ -76,15 +86,19 @@ public final class Checks {
    * played on the level, as the game makes it, under each rule set. Every problem of the mission is
    * an error, since the mission cannot be played with it, and begins with {@code "mission: "}.
    *
+   * <p>The mission's match judges the level's start point too, with the ship the mission starts the
+   * player in. A mission that is not whole yet, or names what the level lacks, has no match to
+   * judge: the start point of a level made for missions only is then judged as without a mission,
+   * so that a start point in a wall is listed while the mission is being built (FX_R11.12).
+   *
    * @param level the level
    * @param mission the mission, or null for none
    * @param play what it is played with
    * @return errors first, then warnings
    */
   public static List<Problem> problems(LevelDef level, MissionDef mission, PlayData play) {
-    List<Problem> found = problems(level, play);
     if (mission == null) {
-      return found;
+      return problems(level, play);
     }
     List<String> messages = new ArrayList<>();
     // A level the format refuses is told among the level's own problems.
@@ -104,6 +118,7 @@ public final class Checks {
     if (whole) {
       missionMatches(level, mission, play, messages);
     }
+    List<Problem> found = problems(level, play, !whole);
     List<Problem> all = new ArrayList<>();
     for (String message : messages) {
       all.add(problem(level, Severity.ERROR, message));
@@ -199,9 +214,16 @@ public final class Checks {
    * many Fighters as the game seats, under each rule set, in each mode the level names (FX_R07.09);
    * a level with too few start points for them is told so here. A problem found under some rule
    * sets only says which.
+   *
+   * <p>A mission's match is made with its mission, which the level alone does not have. A level
+   * made for missions only would so have its start point judged by nothing: unless a mission's
+   * match judges it, it is judged with one ship at its first start point, as the simulation checks
+   * a level by itself ({@code Simulations.check(level, tuning, 1)}), with the engine of the tuning
+   * values, since the mission that names the level decides the ship (FX_R11.12).
    */
-  private static void matches(LevelDef level, PlayData play, List<String> out) {
+  private static void matches(LevelDef level, PlayData play, boolean alone, List<String> out) {
     Map<String, List<String>> found = new LinkedHashMap<>();
+    boolean judged = false;
     for (RuleSet rules : play.ruleSets()) {
       for (String mode : level.modes()) {
         if (!MatchSetup.DUEL.equals(mode)
@@ -209,6 +231,7 @@ public final class Checks {
             && !MatchSetup.WAVES.equals(mode)) {
           continue;
         }
+        judged = true;
         // Each with the heaviest load a player may choose: full magazines and the heaviest
         // equipment, the weakest the engine can be at a start point (FX_R07.09, FX_R03.06). In
         // the mode Waves the players fly together, on one team (FX_R09.01.04).
@@ -225,6 +248,13 @@ public final class Checks {
           if (!sets.contains(rules.name())) {
             sets.add(rules.name());
           }
+        }
+      }
+    }
+    if (alone && !judged && level.modes().contains(LevelDef.MODE_MISSION)) {
+      for (String problem : Simulations.check(level, play.tuning(), 1)) {
+        if (!out.contains(problem)) {
+          out.add(problem);
         }
       }
     }

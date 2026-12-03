@@ -128,6 +128,90 @@ class CheckOfModesAndGoalsTest {
     document.apply(new Edit.SetMissionField("goals.0.type", MissionDef.Goal.SURVIVE));
   }
 
+  /** The errors about the level's first start point. */
+  private static List<String> ofTheFirstStart(LevelDocument document) {
+    return errors(document).stream().filter(text -> text.startsWith("spawns[0]: ")).toList();
+  }
+
+  /** A level made for one mode only, with what the mode needs, so that nothing is wrong with it. */
+  private static LevelDocument wholeLevelFor(String mode) {
+    LevelDocument document = levelFor(mode);
+    if (mode.equals("race")) {
+      place(document, ObjectKind.GATE, 3000, 3000);
+    }
+    if (mode.equals(LevelDef.MODE_WAVES)) {
+      ObjectId ship = place(document, ObjectKind.ENEMY, 3000, 3000);
+      document.apply(new Edit.SetField(ship, "group", "anfall"));
+      document.apply(new Edit.SetLevelField("waves", List.of(new WaveDef(List.of("anfall"), 0))));
+    }
+    assertEquals(List.of(), errors(document), mode);
+    return document;
+  }
+
+  /** A wall over the first start point, a planet on it, and a planet that pulls too hard at it. */
+  private static void theFirstStartIsJudged(LevelDocument document, String what) {
+    assertEquals(List.of(), ofTheFirstStart(document), what);
+    document.apply(
+        new Edit.AddPolygon(
+            ObjectKind.WALL,
+            List.of(
+                new net.force2dev.fysix2.format.api.Point(900, 1900),
+                new net.force2dev.fysix2.format.api.Point(1100, 1900),
+                new net.force2dev.fysix2.format.api.Point(1000, 2100))));
+    List<String> inWall = ofTheFirstStart(document);
+    assertEquals(1, inWall.size(), what + ": " + errors(document));
+    assertTrue(inWall.get(0).contains("inside or touching a wall"), what + ": " + inWall);
+    document.undo();
+    ObjectId planet = place(document, ObjectKind.BODY, 1100, 2000);
+    List<String> inBody = ofTheFirstStart(document);
+    assertEquals(1, inBody.size(), what + ": " + errors(document));
+    assertTrue(inBody.get(0).contains("inside the body"), what + ": " + inBody);
+    // 300 e from the start point: a pull of 250 e/s² at the surface, 200 e out, is 111 there, and
+    // the engine wins; 500 e/s² is 222 there, more than any ship of the game lifts with.
+    document.apply(new Edit.SetField(planet, "y", 2300));
+    document.apply(new Edit.SetField(planet, "x", 1000));
+    document.apply(new Edit.SetField(planet, "surfaceGravity", 250));
+    assertEquals(List.of(), ofTheFirstStart(document), what);
+    document.apply(new Edit.SetField(planet, "surfaceGravity", 500));
+    List<String> pulled = ofTheFirstStart(document);
+    assertEquals(1, pulled.size(), what + ": " + errors(document));
+    assertTrue(pulled.get(0).contains("stronger than the ship's engine"), what + ": " + pulled);
+    for (int step = 0; step < 5; step++) {
+      document.undo();
+    }
+    assertEquals(List.of(), ofTheFirstStart(document), what);
+  }
+
+  @Test
+  @Krav("FX_R11.12")
+  void aStartPointInAWallOrABodyOrPulledTooHardIsAnErrorInALevelForEveryMode() {
+    for (String mode : LevelDef.MODES) {
+      theFirstStartIsJudged(wholeLevelFor(mode), mode);
+    }
+    // A level made for missions is judged the same with its mission in hand: one that is whole,
+    // and one with a goal just added, whose place is still to choose.
+    LevelDocument whole = wholeLevelFor(LevelDef.MODE_MISSION);
+    mission(whole);
+    assertEquals(List.of(), errors(whole));
+    theFirstStartIsJudged(whole, "with a mission that is whole");
+    LevelDocument unfinished = wholeLevelFor(LevelDef.MODE_MISSION);
+    unfinished.apply(new Edit.SetMission(DEFAULTS.newMission("banor/ny.json")));
+    unfinished.apply(new Edit.AddMissionEntry("goals"));
+    unfinished.apply(new Edit.SetMissionField("goals.0.type", MissionDef.Goal.HOLD));
+    List<String> unfinishedErrors = errors(unfinished);
+    assertEquals(1, unfinishedErrors.size(), unfinishedErrors.toString());
+    assertTrue(unfinishedErrors.get(0).startsWith("mission: goals["), unfinishedErrors.toString());
+    theFirstStartIsJudged(unfinished, "with a mission that is not finished");
+    // And with a goal that names a zone the level lacks.
+    LevelDocument naming = wholeLevelFor(LevelDef.MODE_MISSION);
+    naming.apply(new Edit.SetMission(DEFAULTS.newMission("banor/ny.json")));
+    naming.apply(new Edit.AddMissionEntry("goals"));
+    naming.apply(new Edit.SetMissionField("goals.0.type", MissionDef.Goal.HOLD));
+    naming.apply(new Edit.SetMissionField("goals.0.place", "borta"));
+    assertEquals(1, errors(naming).size(), errors(naming).toString());
+    theFirstStartIsJudged(naming, "with a goal that names a zone the level lacks");
+  }
+
   @Test
   @Krav("FX_R11.12")
   void aGoalThatNamesAnObjectOrAZoneTheLevelLacksIsAnError() {

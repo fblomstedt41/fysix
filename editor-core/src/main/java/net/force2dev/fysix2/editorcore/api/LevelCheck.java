@@ -21,6 +21,13 @@ import net.force2dev.fysix2.format.api.MissionDef;
  * <p>A level edited with a mission is checked with it ({@link #check(LevelDef, MissionDef,
  * PlayData)}): goals and events that name objects and zones that are missing, or of another kind,
  * are errors (FX_R10.12), as is anything else that stops the mission being played.
+ *
+ * <p>A level made for missions only is played in no match without its mission. Its first start
+ * point, and its computer ships, are judged all the same (docs/adr/0074): by the mission's match
+ * when a mission that is whole is in hand, with the ship the mission starts the player in; and
+ * otherwise by the simulation's check of the level by itself, with one ship and the engine of the
+ * tuning values, so that a start point in a wall is listed while the mission is still being built
+ * or is not there.
  */
 public final class LevelCheck {
 

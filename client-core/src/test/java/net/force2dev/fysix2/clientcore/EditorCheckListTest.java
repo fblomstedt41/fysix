@@ -76,6 +76,18 @@ class EditorCheckListTest {
     assertTrue(
         problems(editor).stream().noneMatch(text -> text.contains("goals[")),
         problems(editor).toString());
+    // A change of the mission alone: the container turned off in the goal's own row, which
+    // leaves the goal nothing to destroy, and on again. The list follows each time.
+    List<String> objects = EditorSessionTest.row(editor, "goals.1.objects").choices();
+    editor.choose("goals.1.objects", objects.indexOf("container-1"));
+    assertEquals(List.of(), editor.mission().goals().get(1).objects());
+    assertTrue(
+        problems(editor).get(line(editor, "mission: goals[goal-2]")).startsWith("Fel: "),
+        problems(editor).toString());
+    editor.choose("goals.1.objects", objects.indexOf("container-1"));
+    assertTrue(
+        problems(editor).stream().noneMatch(text -> text.contains("goals[")),
+        problems(editor).toString());
 
     // A mode without what it needs: the level made for races too, which need a gate.
     editor.tool(Tool.SELECT);

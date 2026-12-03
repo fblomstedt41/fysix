@@ -112,6 +112,9 @@ class CampaignDocumentTest {
     document.setOpenedBy(1, B, false);
     assertEquals(List.of(), document.campaign().missions().get(1).after());
     assertTrue(document.modified());
+    // One of two turned off leaves the other.
+    document.setOpenedBy(2, A, false);
+    assertEquals(List.of(B), document.campaign().missions().get(2).after());
   }
 
   @Test

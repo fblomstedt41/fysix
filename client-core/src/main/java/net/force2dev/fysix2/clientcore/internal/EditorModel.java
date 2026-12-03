@@ -133,7 +133,13 @@ public final class EditorModel {
   private String query = "";
   String status = "";
   private boolean leave;
+
+  /** Whether the level's changes not saved have been warned of since its latest change. */
   private boolean warned;
+
+  /** The same for the campaign's: a warning of the one never lets the other go. */
+  private boolean campaignWarned;
+
   private boolean savedOwn;
   private Point testFrom;
 
@@ -1348,35 +1354,42 @@ public final class EditorModel {
   /**
    * Whether what is being edited may be let go: unchanged, or warned of once already. The level and
    * the campaign are each asked about only when it is the one let go; leaving the editor lets go
-   * both.
+   * both. Each is warned of by itself: a warning of the level's changes does not let the campaign's
+   * go, nor the other way round.
    *
    * @param level whether the level is let go
    * @param campaign whether the campaign is
    * @return whether to go on
    */
   boolean mayDiscard(boolean level, boolean campaign) {
-    boolean unsavedLevel = level && document.modified();
-    boolean unsavedCampaign = campaign && campaigns.modified();
-    if ((unsavedLevel || unsavedCampaign) && !warned) {
-      warned = true;
+    boolean unsavedLevel = level && document.modified() && !warned;
+    boolean unsavedCampaign = campaign && campaigns.modified() && !campaignWarned;
+    if (unsavedLevel || unsavedCampaign) {
       List<String> said = new ArrayList<>();
       if (unsavedLevel) {
+        warned = true;
         said.add(texts.get("editor.unsavedDiscard"));
       }
       if (unsavedCampaign) {
+        campaignWarned = true;
         said.add(texts.get("editor.campaignUnsaved"));
       }
       status = String.join(" ", said);
       return false;
     }
-    warned = false;
+    if (level) {
+      warned = false;
+    }
+    if (campaign) {
+      campaignWarned = false;
+    }
     return true;
   }
 
-  /** After a change of the campaign: nothing left to say, and nothing warned of. */
+  /** After a change of the campaign: nothing left to say, and nothing of it warned of. */
   void campaignChanged() {
     status = "";
-    warned = false;
+    campaignWarned = false;
   }
 
   /**

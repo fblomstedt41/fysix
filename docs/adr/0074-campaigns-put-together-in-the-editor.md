@@ -1,6 +1,6 @@
 # 0074 Campaigns put together in the editor
 
-**Status:** in force. 2026-12-03. Wave W7: putting campaigns together in the editor (FX_R11.19). This note decides the format's half: `format.api` gains `Formats.writeCampaign` and `CampaignChecks`. The campaign format stays version 1, and no file changes. The editor's half comes in its addenda, as it is built: the campaign as a document and its check, the campaign tool, why the game does not yet offer the player's own campaigns, the check of a level shown whole (FX_R11.12), the requirements and the planted faults, the questions, and the images. Written in English at the customer's request.
+**Status:** in force. 2026-12-03. Wave W7: putting campaigns together in the editor (FX_R11.19). This note decides the format's half: `format.api` gains `Formats.writeCampaign` and `CampaignChecks`. The campaign format stays version 1, and no file changes. The editor's half comes in its addenda, as it is built: the campaign as a document and its check, the campaign tool, why the game does not yet offer the player's own campaigns, the check of a level shown whole (FX_R11.12), the requirements and the planted faults, what the part's reviews found and what was changed for it (the check of a level is changed there), the questions, and the images. Written in English at the customer's request.
 
 ## Context
 
@@ -167,6 +167,37 @@ Neither is shown as to how it is to use: that the campaign's page reads well and
 | M5 | FX_R11.12, the list | the mission's problems are not in the window's list | `CheckOfModesAndGoalsTest.aGoalThatNamesAnObjectOrAZoneTheLevelLacksIsAnError`, `CheckOfModesAndGoalsTest.everyModeOfTheLevelFormatIsAnErrorWithoutWhatItNeeds`, `EditorCheckListTest.theWindowListsAGoalThatNamesWhatTheLevelLacksAndAModeWithoutWhatItNeeds`, `EditorMissionTest.anObjectRenamedInThePanelIsRenamedInTheMissionAndOneRemovedIsWarnedOf`, `MissionDocumentTest.anObjectTheMissionNamesRemovedFromTheLevelIsListedByTheCheck` |
 | M6 | FX_R11.12, modes | a race without a gate is not listed | **not caught:** it changes nothing, since the format's own check of the level, which the editor's check lists, says the same with the same words (`LevelChecks.structure`) |
 
+## Addendum, 2026-12-03: what the part's reviews found
+
+The part was reviewed by `arkitekturvakt` (`docs/waves/W7/arkitektur-kampanj.md`: no Hinder, four Brist, six Notering) and `kravrevisor` (`docs/waves/W7/krav-kampanj.md`: no Hinder, four Brist, five Notering). The reports are as the reviewers wrote them. This addendum says what was done about each; where it differs from what stands above, this is what holds.
+
+**Done:**
+
+- **A start point of a level made for missions only was judged by nothing** (kravrevisor 1, a Brist on FX_R11.12). The check judged start points in the modes duel, race and waves, and through a mission's match only when the mission was whole and found its names. A wall drawn over the start point of a mission level listed no error until the mission was finished. So the addendum above was wrong to say that the check needed no change and that FX_R11.12 was whole. **The check is changed** (`Checks`, `editorcore.internal`; `LevelCheck`'s Javadoc says so): the start point of a level made for missions only is judged by the mission's match when a whole mission is in hand, and otherwise by the simulation's check of the level by itself, with one ship (`Simulations.check(level, tuning, 1)`). The engine is then the tuning values', since the mission that will name the level decides the ship. A level that is also made for another mode is judged by that mode's matches, as before.
+  - The same check lists what else of the level stops a ship being put in it, so a computer ship of a mission level that guards a zone the level lacks is now listed without the mission too (`enemies[vakten].zone: there is none named 'utkiken'`, in `MissionDocumentTest`).
+  - `CheckOfModesAndGoalsTest.aStartPointInAWallOrABodyOrPulledTooHardIsAnErrorInALevelForEveryMode` shows the three kinds for every mode of `LevelDef.MODES`, and for a mission level with a whole mission, with a goal not yet filled in, and with a goal that names a zone the level lacks. It was written first and failed for the mode mission.
+- **A warning of the level's changes let the campaign's go, and the other way round** (arkitekturvakt 1): one flag served two documents. Each now has its own, set when it is warned of and cleared by its own next change. `EditorCampaignTest.aWarningOfTheLevelsChangesDoesNotLetTheCampaignsGoNorTheOtherWayRound`, written first and seen to fail, has both changed at once: a warning of the campaign and then a level opened, a warning of the level and then a new campaign, and the editor left.
+- **A mission file that is not there hid what the format refuses in the same field** (arkitekturvakt 3): a mission with an empty path was listed only as a file that is not there, which does not stop the saving, while the format refuses it. The format's message is now left out only where the check has listed something the format refuses too. The seeded comparison draws missing files and empty paths as well, and asserts that the format refuses a campaign exactly when the check lists something other than a missing file, and that each missing file is listed.
+- **Turning off one of several missions that open a mission was asserted nowhere** (kravrevisor 2): now in `CampaignDocumentTest` and in `EditorCampaignTest`.
+- **The window's list after a change of the mission alone was asserted nowhere** (kravrevisor 3): `EditorCheckListTest` now turns an object of a goal off and on in the goal's own row and reads the list each time.
+- **`EditorSession`'s Javadoc** (arkitekturvakt 2) now says in its class comment what is the campaign's while its tool is in hand and what stays the level's, and at Undo, Redo, Save, the buttons, the title, the panel's rows and `showProblem`. **`CampaignDef`'s** (arkitekturvakt 4) no longer says that a campaign's missions are among the game's files only. **`CampaignDocument`'s** (Notering 9) names the null name, the change that is no step, and all that the format refuses.
+- **The tool's constants** are private (Notering 8).
+
+**Planted for these,** each alone and in a form that compiles, as above: the reviewer's three survivors again, P1 (turning one opener off turns them all off), P4 (the window's list not made again when only the mission changes; first planted without the brackets the build asks for) and P7 (a start point's problems dropped with a whole mission in hand), and five for the fixes: R1 (an unfinished mission leaves the start point judged by nothing), R2 (so does no mission), R4 and R5 (a warning of the one lets the other go, each way), and R6 (a missing file hides the format's refusal). All eight are caught: P1 by `CampaignDocumentTest` and `EditorCampaignTest`, P4 by `EditorCheckListTest`, P7, R1 and R2 by the new test of `CheckOfModesAndGoalsTest` (R2 also by `MissionDocumentTest`), R4 and R5 by the new test of `EditorCampaignTest`, R6 by the two tests of `CampaignCheckTest`. With them the part has 51 planted faults, 50 caught.
+
+**M6, said more exactly** (kravrevisor 5): a race without a gate not listed by the editor's own rule changes nothing only while the format has no earlier problem with the level, since the format stops at its first. No test shows the case where it has one.
+
+**Left, and said:**
+
+- **Own and shipped missions share the folder name `missions/`** (arkitekturvakt 6, who ran it: the shipped `missions/prov.json` saved as one's own under the name `prov` gives the same path in the player's files, and the campaign tool then offers only the game's). It is question 1 below, and the reviewer's advice is to decide it in this wave, with a folder name of their own for own missions as `banor/` is for levels, and a test that no folder of own files is the folder of a shipped path. Not changed here: `0071` chose the folder, and moving it is a decision about files players may already have.
+- **The list of missions to add is looked for when the tool is taken in hand,** not when a mission is saved with the tool in hand (arkitekturvakt 7); taking the tool again shows it.
+- **`CampaignProblems` tells the format's rule a second time, in the builder's words** (arkitekturvakt 5), and knows the format's message by its shape, `source: field: text`. The seeded test ties the two; the reviewer proposes that the format list its problems as data, so that the editor reads no message. Not done: it changes `format.api` for the level and the mission too.
+- **Who may open a mission is worked out in three places** (arkitekturvakt 10): the format, the document's change and the page's list.
+- **"Texter"** is read as the campaign's name and its description, the two texts the format has (kravrevisor 7); it is question 8 below.
+- **Tests that show only the headline of their requirement** (kravrevisor 8): the check's and the document's tests carry FX_R11.19 for the parts of the tool they hold up, as W5's did for FX_R11.12.
+
+**FX_R11.12 stays `klar`,** now with the start point judged in every mode and shown so. **FX_R11.19 stays `klar`.**
+
 ## Questions for the customer
 
 1. **The player's own missions and campaigns in the game** (0071's question 1, still open): should the setup offer them, with a choice of campaign? If so, own missions need a folder name of their own, as own levels have, or another way to tell them from the game's; see the two sections above.
@@ -176,6 +207,8 @@ Neither is shown as to how it is to use: that the campaign's page reads well and
 5. **A mission removed from a campaign stays named by the missions it opened,** which the check lists until the builder turns the name off. Should removing it also take it out of what opens the others?
 6. **The key 1** takes the campaign tool, since every letter is taken. Is a digit acceptable, or should the tool have no key?
 7. **0070's question 2** ("any one of several" opening a mission) is not built here either: the page offers what the format has, all of the missions named.
+8. **"Texter"** in FX_R11.19 is read as the campaign's name and its description. Are other texts meant, such as a text shown when the campaign is finished?
+9. **A level made for missions only, with no whole mission in hand,** has its start point judged with one ship and the engine of the tuning values (see the reviews' addendum). Is that the right ship to judge with before the mission says which?
 
 ## Images
 
