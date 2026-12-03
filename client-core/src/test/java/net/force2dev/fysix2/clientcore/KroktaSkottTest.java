@@ -1,0 +1,239 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import net.force2dev.fysix2.clientcore.api.Action;
+import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.TurretDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.format.api.ZoneDef;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.GoalStatus;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The shipped mission Krökta skott (docs/adr/0076, the idea table of chapter 9): a turret and its
+ * radar mast behind a planet, which no straight shot reaches from where the cannon can be fired,
+ * knocked out by shots that gravity bends round the planet.
+ */
+class KroktaSkottTest {
+
+  static final String FILE = "missions/krokta-skott.json";
+
+  /** Whether the ship's weapons are jammed at a place: it lies in a zone that forbids fire. */
+  private static boolean jammed(LevelDef level, double x, double y) {
+    for (ZoneDef zone : level.zones()) {
+      if (zone.noFire() && MissionScripts.within(zone, x, y)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Where the mission's two targets stand: the turret and its radar mast. */
+  private static List<Point> targets(LevelDef level) {
+    assertEquals(1, level.turrets().size());
+    assertEquals("tornet", level.turrets().get(0).id());
+    assertEquals(1, level.freeBodies().size());
+    assertEquals("radarmasten", level.freeBodies().get(0).id());
+    return List.of(
+        new Point(level.turrets().get(0).x(), level.turrets().get(0).y()),
+        new Point(level.freeBodies().get(0).x(), level.freeBodies().get(0).y()));
+  }
+
+  /** How near the middle of a body the straight way between two points passes. */
+  private static double nearest(BodyDef body, double ax, double ay, double bx, double by) {
+    double dx = bx - ax;
+    double dy = by - ay;
+    double along =
+        Math.max(
+            0, Math.min(1, ((body.x() - ax) * dx + (body.y() - ay) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(ax + dx * along - body.x(), ay + dy * along - body.y());
+  }
+
+  @Test
+  @Krav({"FX_R09.16", "FX_R05.11"})
+  void kroktaSkottIsWonFromTheMenuByShotsBentRoundThePlanet() {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef planet = MissionScripts.body(level, "Blyklotet");
+    int[] fired = {0};
+    MissionPilot script = MissionRun.script(FILE);
+    MissionRun.Result result =
+        MissionRun.fromMenu(
+            FILE,
+            flight -> {
+              script.fly(flight);
+              if (flight.keys().contains(Action.FIRE)) {
+                // Every shot is fired from where the straight way to both targets is cut by the
+                // planet: what hits has been bent.
+                fired[0]++;
+                ShipState ship = flight.ship();
+                for (Point target : targets(level)) {
+                  assertTrue(
+                      nearest(planet, ship.x(), ship.y(), target.x(), target.y()) < planet.radius(),
+                      "fired with a free line to the target at " + target);
+                }
+              }
+            },
+            180,
+            session -> {});
+    assertTrue(result.won(), result.told());
+    assertEquals("Krökta skott: uppdraget klart", result.title());
+    assertTrue(fired[0] > 0, "the pilot fired");
+    assertEquals(GoalStatus.State.DONE, result.goal("tornet"));
+    assertEquals(GoalStatus.State.DONE, result.goal("masten"), "the optional goal: the radar mast");
+    // The scripted pilot's run: 3 stars (15 s, 3.2 units of fuel, no damage).
+    assertEquals(3, result.stars(), result.told());
+    assertEquals(3, result.kept());
+  }
+
+  @Test
+  @Krav({"FX_R09.16", "FX_R05.11"})
+  void noStraightShotReachesTheTurretFromAnywhereTheCannonCanBeFired() {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef planet = MissionScripts.body(level, "Blyklotet");
+    WeaponDef cannon = MissionRun.weapon("cannon");
+    // Worked out from the level: the ship cannot leave the field, and at every place in it where
+    // its weapons are not jammed, the straight way to the turret and to its mast goes through the
+    // planet, with more than a shot's width to spare.
+    assertEquals(LevelDef.EDGE_WALL, level.edge(), "nothing passes the edge of the field");
+    double ship = ShippedMatches.fighter(MissionRun.shipped()).radius();
+    int open = 0;
+    for (double x = ship; x <= level.width() - ship; x += 10) {
+      for (double y = ship; y <= level.height() - ship; y += 10) {
+        if (jammed(level, x, y) || Math.hypot(x - planet.x(), y - planet.y()) < planet.radius()) {
+          continue;
+        }
+        open++;
+        for (Point target : targets(level)) {
+          double clear = nearest(planet, x, y, target.x(), target.y());
+          assertTrue(
+              clear < planet.radius() - 2 * cannon.shotRadius(),
+              "a straight shot from "
+                  + x
+                  + ", "
+                  + y
+                  + " passes the planet's middle at "
+                  + clear
+                  + " and reaches the target at "
+                  + target);
+        }
+      }
+    }
+    // The pocket where the cannon fires is there, and the mission starts the ship in it.
+    assertTrue(open > 5_000, "places where the cannon fires: " + open);
+    SpawnDef start = level.spawns().get(0);
+    assertFalse(jammed(level, start.x(), start.y()), "the ship starts where its cannon fires");
+    // And the bend asked for is real: from the start, the heading that hits lies well off the
+    // straight line, and the straight line's own shot ends on the planet.
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    TurretDef main = level.turrets().get(0);
+    double[] hull = {hull(match, "tornet"), hull(match, "radarmasten")};
+    double straight = Math.atan2(main.y() - start.y(), main.x() - start.x());
+    match.fly(
+        flight -> {
+          if (flight.turnTo(straight) < Math.toRadians(0.5)) {
+            flight.fire();
+          }
+        },
+        8,
+        () -> false);
+    assertTrue(match.told(SimEvent.Fired.class).size() > 20, "the cannon fired straight at it");
+    assertEquals(hull[0], hull(match, "tornet"), "no straight shot hurt the turret");
+    assertEquals(hull[1], hull(match, "radarmasten"), "nor its mast");
+    assertEquals(GoalStatus.State.PENDING, match.goal("tornet").state());
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void whereTheTurretSeesTheShipItCannotFireAndTheTurretDoes() {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef planet = MissionScripts.body(level, "Blyklotet");
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    // Round to the far side, with the fire key held all the way: north of the planet and then
+    // east of the turret, in full view of it.
+    double[][] way = {
+      {planet.x(), planet.y() + 700}, {planet.x() + 900, planet.y() + 300},
+    };
+    int[] leg = {0};
+    boolean[] seen = {false};
+    match.fly(
+        flight -> {
+          ShipState ship = flight.ship();
+          if (leg[0] == 0 && flight.distanceTo(way[0][0], way[0][1]) < 80) {
+            leg[0] = 1;
+          }
+          flight.flyTo(way[leg[0]][0], way[leg[0]][1], 300, 0);
+          flight.fire();
+          boolean free = flight.flying();
+          for (Point target : targets(level)) {
+            free &= nearest(planet, ship.x(), ship.y(), target.x(), target.y()) > planet.radius();
+          }
+          seen[0] |= free;
+        },
+        25,
+        () -> false);
+    assertTrue(seen[0], "the ship came to where it has a free line to both targets");
+    List<SimEvent.Fired> fired = match.told(SimEvent.Fired.class);
+    assertFalse(fired.isEmpty(), "the cannon fired on the way, in the shadow");
+    for (SimEvent.Fired shot : fired) {
+      assertFalse(
+          jammed(level, shot.x(), shot.y()),
+          "a shot was fired in a jammed zone, at " + shot.x() + ", " + shot.y());
+      for (Point target : targets(level)) {
+        assertTrue(
+            nearest(planet, shot.x(), shot.y(), target.x(), target.y()) < planet.radius(),
+            "a shot was fired with a free line to the target at " + target);
+      }
+    }
+    assertFalse(match.told(SimEvent.TurretFired.class).isEmpty(), "the turret fired at the ship");
+    assertTrue(match.mission().damage() > 0, "and hit it");
+    assertNotNull(MissionScripts.object(match.view(), "tornet"));
+    assertNotNull(MissionScripts.object(match.view(), "radarmasten"));
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theMissionEndsWhenItsTimeIsUpAndAShipLostComesBackInTheShadow() {
+    MissionDef mission = MissionRun.mission(FILE);
+    LevelDef level = MissionRun.level(FILE);
+    assertTrue(mission.timeLimit() > 0, "the mission has a clock");
+    // A player who does nothing loses when the time is up: the mission never hangs.
+    MissionRun.Match idle = new MissionRun.Match(MissionRun.shipped(), FILE);
+    assertTrue(idle.fly(flight -> {}, mission.timeLimit() + 5, () -> idle.mission().over()));
+    assertFalse(idle.mission().won());
+
+    // A ship flown into the planet is lost, comes back where its cannon fires, and the script
+    // wins from there.
+    BodyDef planet = MissionScripts.body(level, "Blyklotet");
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    assertTrue(
+        match.fly(
+            flight -> flight.flyTo(planet.x(), planet.y(), 400, 400),
+            30,
+            () -> match.view().status(0).destroyed()),
+        "the ship was lost on the planet");
+    assertTrue(match.fly(MissionRun.script(FILE), 150, () -> match.mission().over()));
+    assertTrue(match.mission().won(), "won with the second ship");
+    assertNull(MissionScripts.object(match.view(), "tornet"));
+  }
+
+  private static double hull(MissionRun.Match match, String name) {
+    FreeBodyState turret = MissionScripts.object(match.view(), name);
+    assertNotNull(turret, name + " stands");
+    return turret.hull();
+  }
+}

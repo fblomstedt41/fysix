@@ -127,6 +127,8 @@ class ShippedMissionsTest {
     List<CampaignDef.Entry> missions = campaign.missions();
     assertEquals("missions/ovningen.json", missions.get(0).mission(), "the tutorial comes first");
     assertEquals(List.of(), missions.get(0).after(), "and is open from the start");
+    // The tutorial and a campaign of at least ten missions after it (FX_R09.16).
+    assertTrue(missions.size() - 1 >= 10, "ten missions after the tutorial: " + missions.size());
     for (int m = 1; m < missions.size(); m++) {
       assertEquals(
           List.of(missions.get(m - 1).mission()),

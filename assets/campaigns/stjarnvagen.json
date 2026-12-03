@@ -8,8 +8,11 @@
     { "mission": "missions/snalskjuts.json", "after": ["missions/slungan.json"] },
     { "mission": "missions/budet.json", "after": ["missions/snalskjuts.json"] },
     { "mission": "missions/bogseringen.json", "after": ["missions/budet.json"] },
-    { "mission": "missions/samlaren.json", "after": ["missions/bogseringen.json"] },
-    { "mission": "missions/bargning.json", "after": ["missions/samlaren.json"] },
-    { "mission": "missions/kometen.json", "after": ["missions/bargning.json"] }
+    { "mission": "missions/krokta-skott.json", "after": ["missions/bogseringen.json"] },
+    { "mission": "missions/samlaren.json", "after": ["missions/krokta-skott.json"] },
+    { "mission": "missions/rivningen.json", "after": ["missions/samlaren.json"] },
+    { "mission": "missions/bargning.json", "after": ["missions/rivningen.json"] },
+    { "mission": "missions/tjuven.json", "after": ["missions/bargning.json"] },
+    { "mission": "missions/kometen.json", "after": ["missions/tjuven.json"] }
   ]
 }
