@@ -315,3 +315,42 @@ Rendered with `./gradlew :client-gdx:renderProbe`. `game-campaign.png` changes: 
 9. **The campaign beside the rows.** The list now stands to the right of the setup's rows, and a campaign longer than the rows shows the missions round the chosen one. Is that where the campaign should be, or should the setup of a mission lose the rows it cannot use (players 2 to 4, lives, equipment, bombs) and give their room to the campaign?
 10. **The smallest window** is taken as 1024 by 640, and the window is not stopped from being dragged smaller. Is that the size to support, and should the window refuse to go below it?
 11. **A briefing longer than the room under the setup's rows** (ten lines at 720, six at 640) is cut there with a count; the whole text is on the board before the mission. Is that enough, or should the setup scroll it?
+
+## Addendum 2026-12-03 (later): the same guard on the other lists that grow
+
+Changes `clientcore.api`: `ScreenLayout.Hud.room(corner)`, how wide a line of a display may be. Nothing else of the interfaces changes.
+
+The image review asked whether the lists it had not seen have the same fault as the two it rejected (its B2). The guard of the addendum above was put on the three other lists that grow with the game's data or the player's: the panel of a test play from the editor (`0071`), the results of a mission, and the player's display during a mission.
+
+### What the guard found
+
+- **The test play's panel, with the shipped missions:** the line of the event to set off by hand passed the pane's right edge in Bärgning (`F6 F7 väljer, F8 utlöser: i Härden kapsel-1`, 270 pixels where a display has 230 and the pane's edge is 14 further). The test stops at the first mission with a fault, so it is not known whether another had one.
+- **The test play's panel, with a mission of forty goals, counters, flags and timers:** 177 lines in a pane with room for 38, and names passing the right edge.
+- **The display, with the same mission:** 47 lines in the same pane.
+- **The results:** nothing with the shipped missions. A mission with a long summary and forty more goals has more lines than stand above the key help; the addendum above's rule for the lines under a menu's rows counts and cuts them, and the test here shows that it does.
+- **The display and the results of the eleven shipped missions,** each played through from the menu by its scripted pilot: nothing.
+
+### Decisions
+
+- **The test play's panel is fitted to its pane** (`TestPanel`):
+  - its four lists (goals, counters, flags, timers) share the lines the pane has left when the heading lines, the latest eight events and the keys have theirs: each list shows its beginning, as many of each as fit, and a line under it that says how many more it has (`  (n till)`). Every heading stays, so the builder sees that the list is there;
+  - a name too long for its line is cut and ends in `...`, and not the state or the number after it;
+  - the event to set off by hand stands on the line of its keys when it fits there, as before; when it does not, its name has a line of its own under the keys, so that the builder always reads which event F8 sets off.
+- **The display's mission lines are fitted to the pane** (`GameView`): of more goals than the pane has room for, the first are shown and a last line says how many more there are (`(n mål till)`); a goal's text or the mission's text too wide for the pane is cut, and not the mark or the count round it. The lines that may follow the goals (outside the field, protected, aerobatics) keep their room.
+- **Only what comes from data is cut.** A line's own words are the interface's and fit by how they are written; a name, a goal's text and a mission's text are the builder's and may be any length (`TextFit`).
+- **The results need no rule of their own:** they are lines under a menu's rows, which are counted and cut as the addendum above says. What is left out is the end: the goals after the first ones, and the aerobatics line if it comes to that.
+
+### What the tests show, and what they do not
+
+- `ListsFitTest`:
+  - the test play of each of the eleven shipped missions, as it starts and with up to eight of its events set off by hand one after another: no line of the panel or the display outside the pane, in both windows. Written first; it failed on Bärgning as above;
+  - a mission with forty each of goals, counters, flags and timers, twelve events and long names: the same; each of the four lists shows its beginning and counts the rest, every goal is shown or counted, the latest events and the keys are there with the event's name on its own line, and the display lists the goals it has room for and counts the rest. Written first; it failed as above;
+  - the results of a won mission with a summary of several lines and more than forty goals: nothing on the key help or outside the window, the summary first, the stars in view, the last line counting what was left out.
+- `MissionRun.fromMenu`, which every shipped mission's own test plays it through: every other second of the mission the display is measured in both windows, and at the end the results, with the summary typed out. A fault fails the mission's test.
+- `TestPlayPanelTest` is unchanged and passes: a panel that fits is what it was.
+- **Not covered:** the results of a duel, a race and the waves with four players, which no test measures (their lines do not grow with data: a row per player); a split screen's panes with a mission, which the game does not have; the test play's panel beside a second player's display, which a test play does not have; other text sizes than the standard. **Not shown:** the pictures. The probe draws a test play's panel and a mission's results (`0074`'s addendum names the images); the image review judges them.
+
+### Questions for the customer
+
+12. **Which goals the display shows when not all fit.** The first in the mission's order are shown and the rest counted. Should the goals not yet reached come first, or the required ones?
+13. **A test play's panel that is cut** shows the beginning of each list. Should the builder be able to page through a list during the test play?

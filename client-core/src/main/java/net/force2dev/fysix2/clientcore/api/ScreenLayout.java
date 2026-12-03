@@ -301,6 +301,17 @@ public final class ScreenLayout {
     }
 
     /**
+     * How wide a line of a display may be: on the right, a display's width; on the left, the pane's
+     * width less the margins.
+     *
+     * @param corner 0 upper left, 1 upper right, 2 lower left, 3 lower right
+     * @return the width in pixels at the font's own size, as {@link TextMetrics#width} counts
+     */
+    public double room(int corner) {
+      return corner % 2 == 1 ? BLOCK_WIDTH : Math.max(0, width / (double) scale - 2 * MARGIN);
+    }
+
+    /**
      * How many lines a display in an upper corner has room for above the pane's bottom margin.
      *
      * @return the number of lines; 0 when there is room for none
