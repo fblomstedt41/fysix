@@ -1045,7 +1045,12 @@ public final class EditorModel {
       // an own level it cannot read; the log keeps the cause (FX_R19.05; architecture review W6,
       // round 2, D3).
       logger.log(System.Logger.Level.WARNING, "en bana gick inte att öppna i editorn: " + path, e);
-      status = texts.format("editor.cannotOpen", path + ": " + e.getMessage());
+      status =
+          texts.format(
+              "editor.cannotOpen",
+              path
+                  + ": "
+                  + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
     }
   }
 

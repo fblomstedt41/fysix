@@ -278,4 +278,37 @@ class NullFieldTest {
       throw new IllegalStateException(e);
     }
   }
+
+  @Test
+  void aTuningSetThatLacksAValueOrHoldsNullForItIsNamedByBothChecksAndNeitherThrows() {
+    // A tuning set made in memory: the game's own is checked for every name when it is read
+    // (architecture review W6, round 3, N7).
+    LevelDef level = TestWorlds.level(4000, 4000).spawn(500, 500, 0).spawn(3500, 500, 0).build();
+    for (boolean asNull : new boolean[] {false, true}) {
+      java.util.Map<String, Double> values =
+          new java.util.LinkedHashMap<>(TestWorlds.tuning().values());
+      if (asNull) {
+        values.put("ship.radius", null);
+      } else {
+        values.remove("ship.radius");
+      }
+      TuningSet gap = new TuningSet(TestWorlds.tuning().formatVersion(), values);
+      List<String> expected = List.of("tuning: missing value 'ship.radius'");
+      String how = asNull ? "held as null" : "left out";
+      assertEquals(expected, Simulations.check(level, gap, 2), "the level's check, " + how);
+      MatchSetup match =
+          new MatchSetup(
+              level,
+              gap,
+              TestWorlds.modern(),
+              List.of(TestWorlds.cannon()),
+              List.of(
+                  new net.force2dev.fysix2.sim.api.Pilot(TestWorlds.fighter(), 0, 1),
+                  new net.force2dev.fysix2.sim.api.Pilot(TestWorlds.fighter(), 1, 1)),
+              0L,
+              MatchSetup.DUEL,
+              List.of());
+      assertEquals(expected, Simulations.check(match), "the match's check, " + how);
+    }
+  }
 }

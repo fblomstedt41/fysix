@@ -229,8 +229,10 @@ final class Turrets {
   /**
    * The share of the distance to the ship by which the shot may fall short and still meet it. Near
    * the root, rounding leaves a gap of about an ulp of the distance (1e-13 e at 1,000 e) that steps
-   * of an ulp cannot close (flight lab W6, round 2, N2); this share is ten thousand times that, and
-   * moves the meeting by about a picosecond.
+   * of an ulp cannot close (flight lab W6, round 2, N2); this share is ten thousand times that. It
+   * is a distance, so the time it moves the meeting by is that distance over the speed at which the
+   * shot gains on the ship: well under a nanosecond in the flight lab's sweeps, and the aim moves
+   * by less than a millionth of an e (flight lab W6, round 3, N11).
    */
   private static final double CLOSE_ENOUGH = 1e-12;
 

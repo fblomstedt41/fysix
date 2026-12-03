@@ -176,7 +176,7 @@ public final class World implements Simulation {
     this.zones = new Zones(level.zones());
     this.pull = new Gravity(bodies, new GravityPoints(level.gravityPoints()), zones, rules);
     this.pads = new Pads(level.pads());
-    this.allWalls = Edges.walls(level, pads.walls());
+    this.allWalls = Edges.inPlay(level);
     this.walls = new Walls(allWalls, level.width(), level.height());
     this.nearEdges = new int[walls.edgeCount];
     this.mover = new Mover(walls, bodies, tuning);

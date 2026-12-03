@@ -14,9 +14,10 @@ public final class Simulations {
 
   /**
    * Lists what makes a level unplayable under the given tuning. It never throws, whatever the level
-   * holds: a level the format would refuse ({@link
-   * net.force2dev.fysix2.format.api.LevelChecks#structure}) gives the format's message as its one
-   * problem. Otherwise it lists:
+   * or the tuning set holds: a value of {@link #tuningNames()} that the set lacks, or holds no
+   * number for, is named first and alone ({@code tuning: missing value '…'}), and a level the
+   * format would refuse ({@link net.force2dev.fysix2.format.api.LevelChecks#structure}) gives the
+   * format's message as its one problem. Otherwise it lists:
    *
    * <ul>
    *   <li>a start point inside a wall or a body, in the path of a moving body, outside the field,
@@ -66,8 +67,8 @@ public final class Simulations {
    * computer ship in play from the start and, in the mode Waves, as many as the largest wave sends
    * in. A weapon of the match, or a ship class of {@link MatchSetup#ships()}, without a name is
    * reported alone, since ships and turrets name their weapons and computer ships their classes,
-   * and nothing else can be judged without it. Like the other check it never throws, whatever a
-   * level or a class made in memory holds.
+   * and nothing else can be judged without it; so is a value the match's tuning set lacks, first.
+   * Like the other check it never throws, whatever a level or a class made in memory holds.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played

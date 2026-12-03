@@ -24,10 +24,22 @@ final class Edges {
   private Edges() {}
 
   /**
+   * Every wall a ship meets in play: the level's own, its pads' slabs and the walls round the
+   * field. The world and the check both take their walls from here, so that a place is judged
+   * against the walls it will meet (architecture review W6, round 3, N8).
+   *
+   * @param level the level
+   * @return the walls
+   */
+  static List<WallDef> inPlay(LevelDef level) {
+    return walls(level, new Pads(level.pads()).walls());
+  }
+
+  /**
    * The level's walls, then its pads' slabs (FX_R07.03.08), then the walls round the field when its
    * edge is a wall.
    */
-  static List<WallDef> walls(LevelDef level, List<WallDef> pads) {
+  private static List<WallDef> walls(LevelDef level, List<WallDef> pads) {
     List<WallDef> all = new ArrayList<>(level.walls());
     all.addAll(pads);
     if (!LevelDef.EDGE_WALL.equals(level.edge())) {

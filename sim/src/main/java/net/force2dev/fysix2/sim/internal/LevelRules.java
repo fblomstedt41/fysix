@@ -56,7 +56,10 @@ public final class LevelRules {
    * @return the problems; empty when the match can be played
    */
   public static List<String> problems(MatchSetup setup) {
-    List<String> problems = new ArrayList<>();
+    List<String> problems = missingTuning(setup.tuning());
+    if (!problems.isEmpty()) {
+      return problems;
+    }
     for (int w = 0; w < setup.weapons().size(); w++) {
       String id = setup.weapons().get(w).id();
       if (id == null || id.isBlank()) {
@@ -325,7 +328,10 @@ public final class LevelRules {
       List<Pilot> pilots,
       List<WeaponDef> weapons,
       Rules rules) {
-    List<String> problems = new ArrayList<>();
+    List<String> problems = missingTuning(tuningSet);
+    if (!problems.isEmpty()) {
+      return problems;
+    }
     for (String name : Tuning.NAMES) {
       String problem = Tuning.problem(name, tuningSet.value(name));
       if (problem != null) {
@@ -681,13 +687,27 @@ public final class LevelRules {
   }
 
   /**
-   * The walls a ship meets in play, as the world builds them: the level's own, the pads' slabs, and
-   * the walls round the field when its edge is a wall. A place, a start point or the room round
-   * them is judged against all of them (FX_R04.19; flight lab W6, round 2, B4).
+   * The walls a ship meets in play, as the world builds them ({@link Edges#inPlay}). A place, a
+   * start point or the room round them is judged against all of them (FX_R04.19; flight lab W6,
+   * round 2, B4).
    */
   private static Walls wallsInPlay(LevelDef level) {
-    return new Walls(
-        Edges.walls(level, new Pads(level.pads()).walls()), level.width(), level.height());
+    return new Walls(Edges.inPlay(level), level.width(), level.height());
+  }
+
+  /**
+   * Names each value the simulation uses that a tuning set lacks or holds no number for. Nothing
+   * else can be judged without them, so they are reported alone, and the check does not throw
+   * (architecture review W6, round 3, N7).
+   */
+  private static List<String> missingTuning(TuningSet tuningSet) {
+    List<String> missing = new ArrayList<>();
+    for (String name : Tuning.NAMES) {
+      if (tuningSet == null || tuningSet.values().get(name) == null) {
+        missing.add("tuning: missing value '" + name + "'");
+      }
+    }
+    return missing;
   }
 
   private static double distance(double ax, double ay, double bx, double by) {
