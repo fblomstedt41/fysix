@@ -122,6 +122,18 @@ public final class AudioDirector {
   }
 
   /**
+   * Lets time pass outside a match, so that the interface's sounds that have ended give their
+   * voices back. Without it, the menus' sounds and a message board's (FX_R10.07) would fill every
+   * voice and the next would not be heard.
+   *
+   * @param seconds the time since the previous frame
+   */
+  public void pass(double seconds) {
+    clock += seconds;
+    voices.removeIf(voice -> voice.engineOf < 0 && voice.endsAt <= clock);
+  }
+
+  /**
    * Hears a frame of a match: the events of its steps and the engines.
    *
    * @param view the world
@@ -131,8 +143,7 @@ public final class AudioDirector {
    */
   public void update(
       WorldView view, List<SimEvent> events, List<Listener> listeners, double seconds) {
-    clock += seconds;
-    voices.removeIf(voice -> voice.engineOf < 0 && voice.endsAt <= clock);
+    pass(seconds);
     for (SimEvent event : events) {
       switch (event) {
         case SimEvent.Fired fired -> at(Sound.SHOT, fired.x(), fired.y(), listeners);

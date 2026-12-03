@@ -13,7 +13,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 31 | 50 | 0 |
 | W6 | 15 | 12 | 15 | 0 |
-| W7 | 80 | 60 | 69 | 0 |
+| W7 | 80 | 61 | 69 | 0 |
 | W8 | 40 | 1 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
@@ -340,7 +340,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.04.17 | Ska | klar | `MissionActionTest.aPickupIsGivenAndTakenAway`, `MissionCargoTest.thePlayerHasACargoWhileItsTetherHoldsIt`, `MissionCargoTest.thePlayerHasOnlyTheCargoAndThePickupNamed`, `MissionEventTest.thePlayerHoldingAPickupHolds` | – |
 | FX_R10.04.18 | Ska | klar | `MissionEventTest.theTimeBeforeOrAfterALimitHolds` | – |
 | FX_R10.04.19 | Ska | klar | `MissionNamesTest.theSetupsLevelsOfDifficultyAreTheMissionsOwn`, `MissionEventTest.theLevelOfDifficultyHoldsWhenItIsTheOnePlayed` | – |
-| FX_R10.04.20 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showTextToldWithItsWords` | – |
+| FX_R10.04.20 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionGameTest.theMissionsTextsAreTypedOutOnTheDisplayWithASound`, `MissionActionTest.showTextToldWithItsWords` | – |
 | FX_R10.04.21 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showOrHideAGoalChangesTheGoalsShown`, `MissionGoalTest.aHiddenGoalIsNotJudgedUntilShownAndItsLimitsCountFromThen` | – |
 | FX_R10.04.22 | Ska | klar | `MissionActionTest.setAGoalReachedOrFailed` | – |
 | FX_R10.04.23 | Ska | klar | `MissionActionTest.sendInAGroupBringsItsShipsInAndOnlyThoseNotInPlay` | – |
@@ -360,7 +360,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.04.37 | Ska | klar | `MissionCargoTest.aCargoTheMissionNeedsLostSetsTheTriggerOffAndComesBack`, `MissionEventTest.anObjectTheMissionNeedsLostSetsAnEventOff`, `MissionEventTest.anObjectCaughtInABodyOrBeyondASoftEdgeIsLost`, `ResetTest.anObjectPutBackCanBeLostAgainAndTheMissionSeesItEachTime` | – |
 | FX_R10.05 | Ska | klar | `MissionActionTest.aCounterIsSetOrAddedToAndAFlagSetClearedOrToggled`, `MissionActionTest.namedCountersFlagsAndTimersStartAtNothingAndAreShownByName`, `MissionEventTest.aTimerStartedByAnEventRunsOutAfterItsTime`, `MissionEventTest.aCounterReachingAValueSetsAnEventOffInTheSameStep` | – |
 | FX_R10.06 | Ska | klar | `MissionActionTest.aGravitySourceIsTurnedOffUpAndOn`, `MissionActionTest.aBodysOrbitIsStoppedAndStartedFromWhereItStood`, `MissionActionTest.anExplosionHurtsNearItsCentreAndAShockwaveOnlyPushes`, `MissionEventTest.aShockwaveReachingAZoneSetsAnEventOff` | – |
-| FX_R10.07 | Bör | pågår | `MissionFormatTest.aMissionHasASummaryForAWinAndOneForALoss` | – |
+| FX_R10.07 | Bör | klar | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt`, `MissionGameTest.theMissionsTextsAreTypedOutOnTheDisplayWithASound`, `MissionGameTest.theSummaryIsTypedOutAfterTheMission`, `MessageBoardTest.aTextIsTypedOutAtTheBoardsRateAndEachCharacterTypedIsCounted`, `MessageBoardTest.aNewTextStartsOverAndATextCanBeShownWholeAtOnce`, `MissionFormatTest.aMissionHasASummaryForAWinAndOneForALoss` | – |
 | FX_R10.08 | Ska | klar | `MissionGameTest.theGoalsAreShownListedMarkedAndTheMissionsTextAndCameraAreCarriedOut`, `MissionActionTest.showOrHideAGoalChangesTheGoalsShown` | – |
 | FX_R10.09 | Ska | pågår | `MissionActionTest.aCheckpointSavesTheMissionAndTheShipComesBackThere` | – |
 | FX_R10.10 | Bör | klar | `MissionFormatTest.theBuilderGivesLimitsOfTimeFuelAndDamageForOneToThreeStars`, `MissionFormatTest.aStarAsksNoLessThanTheOneBeforeItAndNoLimitIsNegative`, `MissionStarsTest.aMissionWonWithinEveryLimitOfAStarEarnsIt`, `MissionStarsTest.eachOfTimeFuelAndDamageHoldsBackTheStarsThatLimitIt`, `MissionStarsTest.aLostMissionEarnsNoStarAndOneWithoutLimitsGivesNone`, `MissionStarsTest.theFuelIsWhatTheEngineBurntAndTheDamageWhatTheShieldAndHullLost` | – |

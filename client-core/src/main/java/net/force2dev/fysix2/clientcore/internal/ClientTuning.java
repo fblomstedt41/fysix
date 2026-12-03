@@ -42,6 +42,7 @@ public final class ClientTuning {
   private double contactSparksPerSpeed;
   private double shieldMarkLife;
   private double wavesBannerSeconds;
+  private double boardCharactersPerSecond;
 
   /**
    * The names of the values the client uses.
@@ -82,7 +83,8 @@ public final class ClientTuning {
         "shake.seconds",
         "contact.sparksPerSpeed",
         "shield.markLife",
-        "waves.bannerSeconds");
+        "waves.bannerSeconds",
+        "board.charsPerSecond");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -102,7 +104,8 @@ public final class ClientTuning {
           "explosion.smokeLife",
           "explosion.flashLife",
           "shake.seconds",
-          "shield.markLife");
+          "shield.markLife",
+          "board.charsPerSecond");
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -196,6 +199,7 @@ public final class ClientTuning {
     contactSparksPerSpeed = set.value("contact.sparksPerSpeed");
     shieldMarkLife = set.value("shield.markLife");
     wavesBannerSeconds = set.value("waves.bannerSeconds");
+    boardCharactersPerSecond = set.value("board.charsPerSecond");
   }
 
   /**
@@ -240,6 +244,7 @@ public final class ClientTuning {
       case "contact.sparksPerSpeed" -> contactSparksPerSpeed = value;
       case "shield.markLife" -> shieldMarkLife = value;
       case "waves.bannerSeconds" -> wavesBannerSeconds = value;
+      case "board.charsPerSecond" -> boardCharactersPerSecond = value;
       default -> {
         return false;
       }
@@ -548,5 +553,14 @@ public final class ClientTuning {
    */
   public double wavesBannerSeconds() {
     return wavesBannerSeconds;
+  }
+
+  /**
+   * How fast a mission's message board types its texts out (FX_R10.07).
+   *
+   * @return characters per second
+   */
+  public double boardCharactersPerSecond() {
+    return boardCharactersPerSecond;
   }
 }

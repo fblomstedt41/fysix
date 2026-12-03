@@ -607,7 +607,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.37 | Utlösaren »ett föremål som uppdraget behöver går förlorat« ska finnas. | Ska | W7 | Granskning | klar |
 | FX_R10.05 | Uppdrag ska kunna ha namngivna räknare, flaggor och tidräknare som händelser läser och ändrar. | Ska | W7 | Förslag | klar |
 | FX_R10.06 | Händelser ska kunna ändra gravitationen och utlösa tryckvågor, så att banans fysik kan vara en del av berättelsen. | Ska | W7 | Önskemål | klar |
-| FX_R10.07 | Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget. | Bör | W7 | FS-2007 | pågår |
+| FX_R10.07 | Texter ska visas på en meddelandetavla som skrivs fram tecken för tecken med ljud, och som en genomgång före och en sammanfattning efter uppdraget. | Bör | W7 | FS-2007 | klar |
 | FX_R10.08 | Aktuella mål ska visas på skärmen, med markering i världen och på radarn. | Ska | W7 | Förslag | klar |
 | FX_R10.09 | Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån. | Ska | W7 | Förslag | pågår |
 | FX_R10.10 | Uppdragets byggare ska kunna ange gränser för ett till tre stjärnor efter tid, bränsle och skada. | Bör | W7 | Förslag | klar |

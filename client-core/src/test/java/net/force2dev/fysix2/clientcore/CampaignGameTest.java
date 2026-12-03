@@ -58,6 +58,8 @@ class CampaignGameTest {
     toMissions(game);
     game.select("Starta");
     game.press("Enter");
+    // Through the briefing (FX_R10.07).
+    game.press("Enter");
     game.playUntilResults(10);
     assertEquals("Provuppdraget: uppdraget klart", game.menu().title());
     game.press("Enter");
@@ -142,6 +144,8 @@ class CampaignGameTest {
     assertEquals("Anna", game.value("Spelare 1"));
     game.select("Starta");
     game.press("Enter");
+    // Through the briefing (FX_R10.07).
+    game.press("Enter");
     game.playUntilResults(10);
     game.press("Enter");
     assertEquals(
@@ -199,6 +203,8 @@ class CampaignGameTest {
             home);
     toMissions(game);
     game.select("Starta");
+    game.press("Enter");
+    // Through the briefing (FX_R10.07).
     game.press("Enter");
     game.playUntilResults(10);
     assertEquals("Provuppdraget: uppdraget misslyckades", game.menu().title());

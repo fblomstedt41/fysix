@@ -141,6 +141,7 @@ final class ClientFixtures {
     v.put("contact.sparksPerSpeed", 0.1);
     v.put("shield.markLife", 0.35);
     v.put("waves.bannerSeconds", 3.0);
+    v.put("board.charsPerSecond", 40.0);
     return new TuningSet(1, v);
   }
 

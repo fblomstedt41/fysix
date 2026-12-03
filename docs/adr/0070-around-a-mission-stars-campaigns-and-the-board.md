@@ -2,7 +2,7 @@
 
 **Status:** in force. 2026-12-03. Wave W7, part A: what a player meets around a mission. Written in English at the customer's request. This note grows with the part: each section below came with the commit that built it.
 
-Changes so far: the mission format 1 gets the fields `stars`, `summaryWon` and `summaryLost` (`MissionDef.Star`, `MissionDef.MOST_STARS`); `sim.api` `MissionStatus` gets `fuel`, `damage` and `stars`. Two new file formats in `format.api`: the campaign format 1 (`CampaignDef`, `Formats.readCampaign`, `FormatVersion.CAMPAIGN`) and the progress format 1 (`ProgressDef`, `Formats.readProgress`, `writeProgress`, `FormatVersion.PROGRESS`), the latter a new file in the player's own files, `framsteg.json`. The game ships a campaign, `campaigns/prov.json`, and a second test mission, `missions/provflygning.json`.
+Changes so far: the mission format 1 gets the fields `stars`, `summaryWon` and `summaryLost` (`MissionDef.Star`, `MissionDef.MOST_STARS`); `sim.api` `MissionStatus` gets `fuel`, `damage` and `stars`. Two new file formats in `format.api`: the campaign format 1 (`CampaignDef`, `Formats.readCampaign`, `FormatVersion.CAMPAIGN`) and the progress format 1 (`ProgressDef`, `Formats.readProgress`, `writeProgress`, `FormatVersion.PROGRESS`), the latter a new file in the player's own files, `framsteg.json`. The game ships a campaign, `campaigns/prov.json`, and a second test mission, `missions/provflygning.json`. `clientcore.api` `Sound` gets `TYPE` (an addition, `0034`); the tuning format 7 gets the client value `board.charsPerSecond`.
 
 ## Context
 
@@ -52,6 +52,16 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
 - **A broken file** is set aside as `framsteg.json.trasig`, the game starts with nothing won, logs a warning, and the main menu says so (`notice.progress`), as for the records and the profiles (FX_R19.10).
 - **A win keeps the better stars.** A worse win of a mission already won leaves its stars as they were; a lost mission adds nothing.
 
+### The message board (FX_R10.07)
+
+- **One board, three places.** A message board (`MessageBoard` in `clientcore.internal`) types a text out character by character, at `board.charsPerSecond` characters a second (40), a client value of the tuning file. It types:
+  - **the briefing before the mission**, on a screen of its own between the setup and the match (`Genomgång: Provuppdraget`), with one row, "Starta uppdraget". Enter starts the mission whether the text is typed out or not; Escape goes back to the setup. A mission played again from the results goes straight to the match;
+  - **the mission's texts during it** (FX_R10.04.20): the display's line `> …` types each new text out, from its first character;
+  - **the summary after it**: the mission's `summaryWon` or `summaryLost`, typed out first in the results.
+- **With sound.** Each character typed, other than a space, sounds the interface's new sound `TYPE` (`sounds/type.json`, a short square click with noise, made into `type.wav` by `./gradlew sounds`); at 40 characters a second and 60 frames a second, that is one click a character. `Sound.TYPE` is an addition to the frozen `Sound` as `0034` counts additions, as `WAVE` was in W6.
+- **Interface sounds now end outside a match.** Until now the interface's sounds gave their voices back only while a match ran: in the menus, after 32 sounds the next of the same priority was not heard. The board would reach that in a second. `AudioDirector.pass` lets time pass in the menus, and a match's frame does it as before.
+- **The tuning format 7** gets `board.charsPerSecond` (the client's; the simulation never sees it, so no state sum changes). Version 7 is not frozen (`0068`), so the name is added to it, and a version 6 file gets it from `TuningV6ToV7`, with the value the game ships.
+
 ## Consequences
 
 - **What the tests show** (`format`: `MissionFormatTest`; `sim`: `MissionStarsTest`; `client-core`: `MissionGameTest`):
@@ -63,6 +73,12 @@ Left out, for other parts of W7: the editor's forms, its test-play panel and the
   - the shipped campaign is shown under the briefing with its stars, and its second mission is locked and cannot be started; winning the first opens it, shows the stars won in the campaign and in the mission's row, and keeps the progress in `framsteg.json`, which the next start reads; a better win raises the stars and a worse one does not lower them;
   - a mission opened by two is opened when both are won, not one; each player's progress is its own, whatever the case of its name; a profile's win is its own and the guest's campaign stays locked; the profile's page shows its wins and stars, a new name keeps them and taking the profile away takes them;
   - a campaign that names a mission the game lacks stops the game at start, naming the file; a broken progress file is set aside and the main menu says so.
+- **What the tests show of the board** (`client-core`: `internal.MessageBoardTest`, `MissionGameTest`):
+  - a text is typed at the board's rate, each character but a space counted to be heard; a new text starts from its first character; a text can be shown whole;
+  - the briefing has a screen of its own, typed out over a few seconds with a `TYPE` sound as each character comes, more than 25 of them in a second; Escape goes back, and Enter starts the mission;
+  - the mission's first text is typed out on the display over a second and a half, heard as it comes;
+  - a won mission's summary stands first in its results.
+- **Not shown by a test, and not to be judged by its builder:** how the click sounds, whether 40 characters a second reads well, and how the board looks. These are for a person.
 
 ## Questions for the customer
 
@@ -104,3 +120,13 @@ Each fault was planted alone in the working tree, in a form that compiles, the t
 | C14 a campaign naming a mission the game lacks is accepted | `CampaignGameTest.aCampaignThatNamesAMissionTheGameLacksStopsTheGameAtStart` |
 | C15 a locked mission can be started | `CampaignGameTest.theCampaignShowsItsMissionsInOrderWithTheirStarsAndKeepsALockedOneShut` |
 | C16 a profile's page counts every player's wins | `ProgressTest.eachPlayerKeepsTheBestStarsOfEachWinUnderItsNameWhateverItsCase` |
+| B1 the board shows a text whole at once | `MessageBoardTest` (both), `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt`, `MissionGameTest.theMissionsTextsAreTypedOutOnTheDisplayWithASound` |
+| B2 a space is heard | `MessageBoardTest.aTextIsTypedOutAtTheBoardsRateAndEachCharacterTypedIsCounted` (first planted with two equal branches, which Error Prone refuses; planted again) |
+| B3 the briefing and the summary typed without a sound | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt` |
+| B4 the display types without a sound | `MissionGameTest.theMissionsTextsAreTypedOutOnTheDisplayWithASound` |
+| B5 the display shows a mission's text whole at once | `MissionGameTest.theMissionsTextsAreTypedOutOnTheDisplayWithASound` |
+| B6 a win's summary is the loss's | `MissionGameTest.theSummaryIsTypedOutAfterTheMission` (first planted in a form that did not compile; planted again) |
+| B7 no briefing before the mission | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt` |
+| B8 a new text goes on from where the old one was | `MessageBoardTest.aNewTextStartsOverAndATextCanBeShownWholeAtOnce` |
+| B9 the interface's sounds never end outside a match | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt` |
+| B10 the board's rate is not the tuning's | `MessageBoardTest` (both), and the two `MissionGameTest` tests of typing |

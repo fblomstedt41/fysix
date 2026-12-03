@@ -100,6 +100,7 @@
     "shake.seconds" : 0.35,
     "contact.sparksPerSpeed" : 0.1,
     "shield.markLife" : 0.35,
-    "waves.bannerSeconds" : 3
+    "waves.bannerSeconds" : 3,
+    "board.charsPerSecond" : 40
   }
 }

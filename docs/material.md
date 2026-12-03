@@ -64,6 +64,8 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `sounds/shield-hit.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
 | `sounds/shot.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
 | `sounds/shot.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/type.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
+| `sounds/type.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
 | `sounds/warning-fuel.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
 | `sounds/warning-fuel.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
 | `sounds/warning-hull.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |

@@ -10,6 +10,7 @@ import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -68,8 +69,13 @@ class MissionGameTest {
     GameSessionTest.Game game = toMission();
     game.select("Starta");
     game.press("Enter");
+    // Through the briefing (FX_R10.07).
+    game.press("Enter");
     assertTrue(game.session.matchVisible());
-    game.session.frame(GameSessionTest.FRAME);
+    // The first text is typed out on the display in a second and a half (FX_R10.07).
+    for (int f = 0; f < 100; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
     List<String> shown = hud(game);
     assertTrue(
         shown.contains("> Hämta de tre kristallerna och landa med dem på hemmaplattan."),
@@ -119,6 +125,126 @@ class MissionGameTest {
         "the pad's ring in the picture, low on the left, once the camera has come back");
   }
 
+  /** The lines of the display that start with the mission's text mark, "> ". */
+  private static String missionLine(GameSessionTest.Game game) {
+    return hud(game).stream().filter(line -> line.startsWith("> ")).findFirst().orElse("");
+  }
+
+  @Test
+  @Krav("FX_R10.07")
+  void theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt() {
+    AudioTest.Recorder port = new AudioTest.Recorder();
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            java.util.Map.of(),
+            InputMapperTest.shipped(),
+            System.getLogger("test"),
+            new MemoryHome(),
+            port);
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    assertEquals("Genomgång: Provuppdraget", game.menu().title(), "the briefing's board");
+    assertEquals("Starta uppdraget", game.selected());
+    String briefing =
+        "Tre kristaller ligger utspridda runt klotet. Hämta dem och landa med dem på hemmaplattan.";
+    // At 40 characters a second, a few frames type the first few characters.
+    for (int f = 0; f < 3; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    String first = String.join(" ", game.menu().lines()).trim();
+    assertTrue(
+        !first.isEmpty() && first.length() < 5 && briefing.startsWith(first), "typed: " + first);
+    assertTrue(port.played().contains(Sound.TYPE), "each character is heard: " + port.played());
+    int clicks = (int) port.played().stream().filter(s -> s == Sound.TYPE).count();
+    for (int f = 0; f < 60; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    String later = String.join(" ", game.menu().lines()).trim();
+    assertTrue(
+        later.length() > 30 && later.length() < 60 && briefing.startsWith(later),
+        "typed: " + later);
+    assertTrue(
+        port.played().stream().filter(s -> s == Sound.TYPE).count() > clicks + 25,
+        "a sound as each character comes");
+    for (int f = 0; f < 60 * 5; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertTrue(
+        String.join(" ", game.menu().lines())
+            .contains("Vid utkiken väntar ett stenblock, och en vakt håller ögonen öppna."),
+        "the whole briefing: " + game.menu().lines());
+    // Back goes to the setup; the start goes on to the mission.
+    game.press("Escape");
+    assertEquals("Uppdrag", game.menu().title());
+    game.select("Starta");
+    game.press("Enter");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+  }
+
+  @Test
+  @Krav({"FX_R10.07", "FX_R10.04.20"})
+  void theMissionsTextsAreTypedOutOnTheDisplayWithASound() {
+    AudioTest.Recorder port = new AudioTest.Recorder();
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            java.util.Map.of(),
+            InputMapperTest.shipped(),
+            System.getLogger("test"),
+            new MemoryHome(),
+            port);
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    port.calls.clear();
+    for (int f = 0; f < 30; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    String half = missionLine(game);
+    assertTrue(
+        half.length() > "> ".length() && half.length() < "> Hämta de tre kristallerna".length(),
+        "typed out, not shown at once: " + half);
+    assertTrue("> Hämta de tre kristallerna och landa med dem på hemmaplattan.".startsWith(half));
+    assertTrue(port.played().contains(Sound.TYPE), "heard as it is typed: " + port.played());
+    for (int f = 0; f < 90; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertEquals(
+        "> Hämta de tre kristallerna och landa med dem på hemmaplattan.", missionLine(game));
+  }
+
+  @Test
+  @Krav("FX_R10.07")
+  void theSummaryIsTypedOutAfterTheMission() {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            java.util.Map.of("missions/prov.json", wonAfterASecond()),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    game.press("Enter");
+    game.playUntilResults(10);
+    // The mission's summary of a win stands first in the results, typed out.
+    assertEquals("Klart.", game.menu().lines().get(0));
+  }
+
   /** A mission an event wins after a second: two stars of three, the third asking half of one. */
   static byte[] wonAfterASecond() {
     try (var in = MissionGameTest.class.getResourceAsStream("/missions/walk-won.json")) {
@@ -143,6 +269,8 @@ class MissionGameTest {
     }
     game.select("Starta");
     game.press("Enter");
+    // Through the briefing (FX_R10.07).
+    game.press("Enter");
     game.playUntilResults(10);
     assertEquals("Provuppdraget: uppdraget klart", game.menu().title());
     assertTrue(
@@ -156,6 +284,8 @@ class MissionGameTest {
   void aMissionLostEndsWithItsResults() {
     GameSessionTest.Game game = toMission();
     game.select("Starta");
+    game.press("Enter");
+    // Through the briefing (FX_R10.07).
     game.press("Enter");
     // Lost once its time is up: ten minutes of game time, crystals untouched.
     for (int f = 0; f < 60 * 610 && game.menu() == null; f++) {

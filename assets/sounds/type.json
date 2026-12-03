@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "type",
+  "category": "interface",
+  "priority": 9,
+  "wave": "square",
+  "frequency": 1400,
+  "frequencyEnd": 1100,
+  "noise": 0.3,
+  "attack": 0.002,
+  "decay": 0.01,
+  "sustain": 0.4,
+  "release": 0.01,
+  "duration": 0.025,
+  "volume": 0.25,
+  "loop": false
+}

@@ -34,7 +34,9 @@ public enum Sound {
   /** Choosing in a menu. */
   MENU_CHOOSE("menu-choose"),
   /** Going back in a menu. */
-  MENU_BACK("menu-back");
+  MENU_BACK("menu-back"),
+  /** A character typed on a mission's message board (FX_R10.07). */
+  TYPE("type");
 
   private final String id;
 

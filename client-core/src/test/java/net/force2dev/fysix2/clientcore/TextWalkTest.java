@@ -361,6 +361,9 @@ class TextWalkTest {
       }
       played.select(seen.mark("setup.start"));
       played.press("Enter");
+      // The briefing, typed out on the board (FX_R10.07).
+      seen.menu(played.menu());
+      played.press("Enter");
       playWatching(played, seen, 30);
       seen.menu(played.menu());
     }

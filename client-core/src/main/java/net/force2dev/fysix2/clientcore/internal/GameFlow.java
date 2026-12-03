@@ -47,7 +47,8 @@ public final class GameFlow {
     FAILED,
     PROFILES,
     PROFILE,
-    NAME
+    NAME,
+    BRIEFING
   }
 
   /** The actions in the order the controls menu lists them. */
@@ -73,6 +74,9 @@ public final class GameFlow {
 
   /** The missions each player has won, and their stars (FX_R10.11, FX_R13.09). */
   private final Progress progress;
+
+  /** The message board of the briefing before a mission and of the summary after it (FX_R10.07). */
+  private final MessageBoard board;
 
   /** Whose progress the mission played adds to: a profile's name, or empty for none. */
   private String missionPlayer = "";
@@ -155,6 +159,10 @@ public final class GameFlow {
     this.state = data == null ? State.FAILED : State.MAIN;
     this.bestTimes = data == null ? null : new BestTimes(environment.home(), environment.logger());
     this.progress = data == null ? null : new Progress(environment.home(), environment.logger());
+    this.board =
+        data == null
+            ? null
+            : new MessageBoard(new ClientTuning(data.tuning).boardCharactersPerSecond());
     this.profiles =
         data == null ? null : new ProfileStore(environment.home(), environment.logger());
     this.audio =
@@ -271,6 +279,10 @@ public final class GameFlow {
    * @param seconds the time since the previous frame
    */
   public void frame(double seconds) {
+    if (audio != null && state != State.MATCH) {
+      // Outside a match the interface's sounds end too, and give their voices back.
+      audio.pass(seconds);
+    }
     if (state == State.EDITOR) {
       // The editor takes its keys and the mouse from the window; the menus' keys wait.
       input.clearPresses();
@@ -293,6 +305,10 @@ public final class GameFlow {
     if (state == State.NAME) {
       typeName();
       return;
+    }
+    if ((state == State.BRIEFING || state == State.RESULTS) && board.type(seconds) > 0) {
+      // The board types the briefing or the summary out, a sound for each character (FX_R10.07).
+      sound(Sound.TYPE);
     }
     List<MenuRow> rows = rows();
     if (state == State.MATCH && testPlay) {
@@ -319,7 +335,18 @@ public final class GameFlow {
       input.clearPresses();
       match.frame(seconds);
       audio.update(match.view(), match.events, match.picture.listeners(match.view()), seconds);
+      if (match.picture.takeTyped() > 0) {
+        // The display types a mission's text out, a sound for each character (FX_R10.07).
+        sound(Sound.TYPE);
+      }
       if (match.finished()) {
+        // A mission's summary is typed out on the results' board (FX_R10.07).
+        board.show(
+            match.mission == null
+                ? ""
+                : match.view().mission().won()
+                    ? match.mission.summaryWon()
+                    : match.mission.summaryLost());
         if (match.recorded()) {
           environment.recordings().accept(match.recording());
         }
@@ -479,11 +506,18 @@ public final class GameFlow {
             return;
           }
           series = new Series(setup.winsNeeded());
-          startMatch();
+          if (setup.mission()) {
+            // A mission's briefing comes first, typed out on the board (FX_R10.07).
+            board.show(data.missions.get(setup.level).briefing());
+            go(State.BRIEFING);
+          } else {
+            startMatch();
+          }
         } else {
           setup.change(row, 1);
         }
       }
+      case BRIEFING -> startMatch();
       case PAUSE -> {
         if (row == 0) {
           resume();
@@ -537,6 +571,7 @@ public final class GameFlow {
   private void back() {
     switch (state) {
       case SETUP -> go(State.MAIN);
+      case BRIEFING -> go(State.SETUP);
       case PAUSE -> resume();
       case SETTINGS -> {
         store.save(settings);
@@ -927,6 +962,7 @@ public final class GameFlow {
             new MenuRow(texts.get("profile.keysFrom"), Integer.toString(keysFrom + 1), true),
             new MenuRow(texts.get("profile.delete"), "", true));
       }
+      case BRIEFING -> List.of(new MenuRow(texts.get("briefing.start"), "", true));
       case MATCH, KEY_TEST, NAME, EDITOR -> List.of();
     };
   }
@@ -1022,6 +1058,14 @@ public final class GameFlow {
               -1,
               List.of(nameBuffer + "_", message),
               texts.get("name.help"));
+      case BRIEFING ->
+          // The briefing, typed out on the board as it is read (FX_R10.07).
+          new MenuScreen(
+              texts.format("briefing.title", data.missions.get(setup.level).name()),
+              rows,
+              selected,
+              wrap(board.visible(), DESCRIPTION_WIDTH),
+              texts.get("help.briefing"));
       case MATCH, EDITOR -> null;
     };
   }
@@ -1226,6 +1270,11 @@ public final class GameFlow {
    */
   private List<String> resultLines(Texts texts) {
     List<String> lines = new ArrayList<>(recordLines);
+    if (match.mission != null && !board.visible().isEmpty()) {
+      // The mission's summary, typed out first (FX_R10.07).
+      lines.addAll(wrap(board.visible(), DESCRIPTION_WIDTH));
+      lines.add("");
+    }
     lines.add(texts.get("results.header"));
     String bot = " " + texts.get("results.bot");
     String person = " ".repeat(bot.length());

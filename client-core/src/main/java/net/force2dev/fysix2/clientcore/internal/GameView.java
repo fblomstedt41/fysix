@@ -120,8 +120,14 @@ public final class GameView {
   /** The mission played, whose goals the display lists and marks; null for any other match. */
   private MissionDef mission;
 
-  /** The mission's latest text, shown until the next (FX_R10.04.20); empty before any. */
-  private String missionText = "";
+  /**
+   * The mission's latest text, shown until the next (FX_R10.04.20) and typed out as on a message
+   * board (FX_R10.07); empty before any.
+   */
+  private final MessageBoard missionText;
+
+  /** The characters other than spaces the display has typed since it was last asked. */
+  private int typed;
 
   /** Where a mission's event has sent the camera (FX_R10.04.31, FX_R08.13). */
   private double cameraX;
@@ -155,6 +161,7 @@ public final class GameView {
       List<Boolean> bots,
       Texts texts) {
     this.tuning = new ClientTuning(tuningSet);
+    this.missionText = new MessageBoard(tuning.boardCharactersPerSecond());
     this.gates = level.gates();
     this.level = level;
     // The level sets how close the camera comes and how far it goes by itself (FX_R08.07).
@@ -239,7 +246,7 @@ public final class GameView {
     cameraLeft = Math.max(0, cameraLeft - seconds);
     for (SimEvent event : events) {
       switch (event) {
-        case SimEvent.MissionText text -> missionText = text.text();
+        case SimEvent.MissionText text -> missionText.show(text.text());
         case SimEvent.CameraMoved moved -> {
           // The camera goes to the place for a while, and then back to the players (FX_R08.13).
           cameraX = moved.x();
@@ -275,6 +282,7 @@ public final class GameView {
         default -> {}
       }
     }
+    typed += missionText.type(seconds);
     for (int slot = players.size(); slot < view.shipCount(); slot++) {
       // The computer's ships burn as the players' do (FX_R12.06).
       if (!view.status(slot).destroyed()) {
@@ -800,8 +808,8 @@ public final class GameView {
         left >= 0
             ? texts.format("hud.missionTime", status.lives(), Texts.number(left, 0))
             : texts.format("hud.missionLives", status.lives()));
-    if (!missionText.isEmpty()) {
-      lines.add(texts.format("hud.missionText", missionText));
+    if (!missionText.visible().isEmpty()) {
+      lines.add(texts.format("hud.missionText", missionText.visible()));
     }
     MissionStatus standing = view.mission();
     for (int g = 0; g < standing.goals().size() && g < mission.goals().size(); g++) {
@@ -827,6 +835,18 @@ public final class GameView {
               },
               text));
     }
+  }
+
+  /**
+   * How many characters other than spaces the display has typed of the mission's text since it was
+   * last asked, for the game to sound them (FX_R10.07).
+   *
+   * @return the characters
+   */
+  int takeTyped() {
+    int count = typed;
+    typed = 0;
+    return count;
   }
 
   /**

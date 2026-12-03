@@ -59,6 +59,16 @@ class GameSessionTest {
         SettingsDef settings,
         System.Logger logger,
         MemoryHome home) {
+      this(replaced, settings, logger, home, AudioPort.SILENT);
+    }
+
+    /** The same, with the game's sounds played on a port of the test's. */
+    Game(
+        java.util.Map<String, byte[]> replaced,
+        SettingsDef settings,
+        System.Logger logger,
+        MemoryHome home,
+        AudioPort audio) {
       this.home = home;
       if (settings != null && !home.files.containsKey("settings.json")) {
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
@@ -78,8 +88,7 @@ class GameSessionTest {
                   return null;
                 }
               },
-              new GameSession.Environment(
-                  logger, AudioPort.SILENT, "test-build", recordings::add, home));
+              new GameSession.Environment(logger, audio, "test-build", recordings::add, home));
     }
 
     Game() {
