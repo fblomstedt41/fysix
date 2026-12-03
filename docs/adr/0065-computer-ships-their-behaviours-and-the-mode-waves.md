@@ -260,3 +260,24 @@ The level review is `docs/waves/W6/banor.md`.
   - **Why not the reach everywhere:** tried first, it changed how a bot falls on a landed target in a uniform pull, where holding already brings it nearer, and the easy bot on Gruvan no longer finished a ship that sat still within the four minutes `DuelLevelsTest` allows; it had taken 230 s before.
   - **Test:** `ComputerShipsTest.aDroneFarAboveALandedShipComesWithinReachOfItsGun`: a drone 2,500 e above a landed player, beyond the planet's pull, comes within its gun's reach at every difficulty. It fails without the change (at medium the drone came no nearer than 2,379 e). The reference sum of a bot duel and the other bot tests are unchanged.
 - **N7, the long measurement counted survival as a win.** `EnemyLadderTest` played the Waves under a rule set limited to 300 s, so a match still on then was won by the rule for the time, and a match that could not end looked like a win. It now plays under the shipped rule set, which has no time limit, and stops at 300 s itself. `fiender.md` counts a win only when the last wave was beaten, a loss when no player was left, and lists the seeds of the matches still on at the limit apart. The enemies' score per seed is as before, so the ladder's comparison is unchanged. Telling a match that cannot end from one that is merely slow is not cheap, so an undecided match is reported, not failed.
+- **Measured after the fixes** (`./gradlew :ai:slowTest` on `6b61634`, 2026-12-03; both ladders pass):
+  - `BotLadderTest`, the duel bots of `0063`: unchanged. Medium beat easy 38 of 40, hard beat medium 36 of 40, hard beat easy 40 of 40; matches with a death by a body or wall: easy 5 of 120, medium 3, hard 2.
+  - `EnemyLadderTest`, the Waves on Vågbrytaren, 8 seeds a level, stopped at 300 s:
+
+| Enemies | Score per seed | Waves beaten | Players won | Players lost | Still on at 300 s (seeds) | Ships in | Died of a body or wall |
+|---|---|---|---|---|---|---|---|
+| easy | 11, 2, 11, 12, 12, 1, 12, 14 | 42 | 2 | 0 | 6 (0, 2, 3, 4, 6, 7) | 233 | 0 |
+| medium | 17, 30, 18, 16, 15, 21, 17, 13 | 39 | 0 | 0 | 8 (all) | 233 | 0 |
+| hard | 32, 42, 32, 30, 42, 30, 32, 27 | 30 | 0 | 5 | 3 (3, 5, 7) | 170 | 0 |
+
+  - Medium scored more than easy in 7 of 8 seeds, hard more than medium in 8 of 8. The duels of the drone and the fighter: 40, 36, 37 and 39 of 40.
+  - **Most Waves matches are still on at 300 s.** They were counted as won before. Whether they would end, and how, is not measured here; the telemetry review's longer runs are the place for that.
+  - **The minelayer's own mines,** in the telemetry review's runs with four medium players, both rule sets, the three enemy levels and seeds 0–9, up to 1,800 s (60 matches, its `WavesProbe` run against this branch): before, 23 of the minelayer's 67 deaths involved its own mines (19 rams, 4 blasts of its own side); now 2 of 76 (no rams, 2 blasts of its own side). It laid 665 mines against 580.
+
+### Questions for the customer, from the W6 gate's fixes
+
+1. **A dry player in the Waves:** should a player stranded on an empty tank come back at its start with its lives, as built, lose a life, or stay where it is?
+2. **A mine and its own team:** a mine lets a ship of its team pass when it comes near, but a ship of its team that runs into an armed mine still sets it off. Should "lets its team pass" cover a ram as well?
+3. **A mine not yet armed** is now solid and harmless to touch, though a shot or a blast still sets it off. Is that what arming should mean?
+4. **A turret that lays mines** is refused. Is such a turret wanted, as a new kind of object?
+5. **A turret's lead** now knows the level's drag but not a zone's drag or current, nor gravity. Should a higher difficulty of turret lead for those?
