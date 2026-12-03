@@ -532,10 +532,10 @@ class EditorWindowTest {
     // W6's rule for a file that fails to read (4493923) holds for the missions of W7's part B.
     GameSessionTest.Game game = EditorSessionTest.inEditor();
     EditorSession editor = game.session.editor();
-    java.nio.file.Path assets = java.nio.file.Path.of(System.getProperty("fysix.assets"));
-    String mission = java.nio.file.Files.readString(assets.resolve("missions/prov.json"));
-    byte[] level = java.nio.file.Files.readAllBytes(assets.resolve("levels/uppdragsprov.json"));
     java.nio.charset.Charset utf8 = java.nio.charset.StandardCharsets.UTF_8;
+    String mission =
+        new String(net.force2dev.fysix2.testkit.TestFiles.bytes("missions/prov.json"), utf8);
+    byte[] level = net.force2dev.fysix2.testkit.TestFiles.bytes("levels/uppdragsprov.json");
     game.home.files.put("missions/disk.json", mission.getBytes(utf8));
     game.home.unreadable.add("missions/disk.json");
     game.home.files.put("banor/disk.json", level);

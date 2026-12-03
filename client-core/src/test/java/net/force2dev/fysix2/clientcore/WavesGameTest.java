@@ -52,7 +52,7 @@ class WavesGameTest {
       """;
 
   @Test
-  @Krav({"FX_R09.01.04", "FX_R16.04"})
+  @Krav({"FX_R09.01.04", "FX_R16.04", "FX_R01.09"})
   void theWavesAreChosenPlayedShownEndedWithTheirResultsAndRecorded() {
     MemoryHome home = new MemoryHome();
     home.files.put("banor/provvagen.json", ONE_WAVE.getBytes(StandardCharsets.UTF_8));

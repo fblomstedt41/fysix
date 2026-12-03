@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.testkit.Krav;
+import net.force2dev.fysix2.testkit.TestFiles;
 import org.junit.jupiter.api.Test;
 
 /** What the game and its missions must call by the same names (docs/adr/0067). */
@@ -28,7 +29,7 @@ class MissionNamesTest {
   @Test
   @Krav("FX_R10.04.32")
   void aMissionThatPlaysASoundTheGameLacksStopsTheGameAtStart() throws IOException {
-    String shipped = Files.readString(ASSETS.resolve("missions/prov.json"), StandardCharsets.UTF_8);
+    String shipped = new String(TestFiles.bytes("missions/prov.json"), StandardCharsets.UTF_8);
     String silent = shipped.replace("\"name\": \"explosion\"", "\"name\": \"fanfare\"");
     assertTrue(!silent.equals(shipped));
     FormatException error =
@@ -37,12 +38,17 @@ class MissionNamesTest {
             () ->
                 GameData.read(
                     path -> {
+                      if (path.equals("missions/prov.json")) {
+                        return silent.getBytes(StandardCharsets.UTF_8);
+                      }
+                      if (path.equals(GameData.CAMPAIGNS.get(0))) {
+                        // The test campaign, which lists the mission.
+                        return TestFiles.bytes(TestFiles.CAMPAIGN);
+                      }
                       try {
-                        return path.equals("missions/prov.json")
-                            ? silent.getBytes(StandardCharsets.UTF_8)
-                            : Files.readAllBytes(ASSETS.resolve(path));
+                        return Files.readAllBytes(ASSETS.resolve(path));
                       } catch (IOException e) {
-                        return null;
+                        return TestFiles.bytes(path);
                       }
                     }));
     assertTrue(

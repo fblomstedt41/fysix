@@ -96,7 +96,7 @@ Planeten ska inte bara vara en fara att undvika. Den ska vara något man använd
 | FX_R01.06 | Där fysikalisk korrekthet och spelkänsla står mot varandra ska spelkänslan gå före. Simuleringen ska inte vara skalenlig. | Ska | W1 | Önskemål | pågår |
 | FX_R01.07 | Varje värde som påverkar spelkänslan ska ligga i datafiler och gå att ändra utan omkompilering, och i utvecklingsläge medan spelet körs. | Ska | W1 | Förebild | pågår |
 | FX_R01.08 | Varje bana ska ge gravitationen en uttalad roll (slunga, skydd, hinder, resurs eller ingen), angiven i banans beskrivning. | Bör | W5 | Förslag | pågår |
-| FX_R01.09 | Spelet ska kunna spelas ensam, mot datorstyrda skepp och i uppdrag. | Ska | W7 | FS-2007 | planerad |
+| FX_R01.09 | Spelet ska kunna spelas ensam, mot datorstyrda skepp och i uppdrag. | Ska | W7 | FS-2007 | klar |
 | FX_R01.10 | Spelet ska kunna spelas över nätverk. | Ska | W10 | FS-2007 | planerad |
 | FX_R01.11 | Uppdrag ska kunna byggas i den inbyggda editorn utan programmering. | Ska | W7 | Önskemål | klar |
 <!-- /KRAV-TABELL -->
@@ -141,7 +141,7 @@ Förslag på styrning (allt går att ändra):
 | FX_R02.13 | Paus ska stoppa all speltid. Alla tidräknare i spelet ska gå på simuleringens tid, inte datorns klocka. | Ska | W3 | Fysix | pågår |
 | FX_R02.14 | Paus, menyval och andra engångshandlingar ska utlösas en gång per tryck, oavsett hur länge tangenten hålls. | Ska | W3 | Fysix | klar |
 | FX_R02.15 | En flyghjälp ska kunna slås på: banprognos (krav FX_R04.21) och en "vänd mot färdriktningen"-tangent som vrider skeppet rakt bakåt mot hastigheten för bromsning. | Bör | W2 | Förslag | klar |
-| FX_R02.16 | Ett övningsuppdrag ska lära ut rotation, gas, broms, svävning, bana runt en planet och slunga, ett moment i taget. | Ska | W7 | Förslag | planerad |
+| FX_R02.16 | Ett övningsuppdrag ska lära ut rotation, gas, broms, svävning, bana runt en planet och slunga, ett moment i taget. | Ska | W7 | Förslag | klar |
 <!-- /KRAV-TABELL -->
 
 ## 3. Skepp
@@ -520,7 +520,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.13 | Läget Sandlåda ska finnas: fri flygning utan mål, där spelaren kan ställa ut föremål och utlösa explosioner medan spelet pågår. | Ska | W2 | Granskning | klar |
 | FX_R09.14 | Regeluppsättningarna Modern (banprognos, förlåtande väggar, automatisk zoom, slungbonus enligt banan) och Klassisk (dödliga väggar, fast skala, ingen banprognos, ingen slungbonus, inget mjukt fartak) ska medfölja. | Ska | W3 | Granskning | klar |
 | FX_R09.15 | Regeluppsättningen ska kunna ange spelhastighet från 50 till 150 %. | Bör | W3 | Granskning | klar |
-| FX_R09.16 | Spelet ska levereras med ett övningsuppdrag och en kampanj på minst 10 uppdrag, byggda i den egna editorn. | Ska | W7 | Förslag | planerad |
+| FX_R09.16 | Spelet ska levereras med ett övningsuppdrag och en kampanj på minst 10 uppdrag, byggda i den egna editorn. | Ska | W7 | Förslag | pågår |
 | FX_R09.17 | Spelet ska levereras med minst 3 banor för varje lagläge. | Ska | W8 | Förslag | planerad |
 <!-- /KRAV-TABELL -->
 

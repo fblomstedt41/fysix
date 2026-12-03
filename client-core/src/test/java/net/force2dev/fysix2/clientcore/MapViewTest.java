@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
@@ -28,8 +26,8 @@ class MapViewTest {
   private static final int HEIGHT = 720;
 
   private static LevelDef level(String path) throws IOException {
-    Path assets = Path.of(System.getProperty("fysix.assets"));
-    try (InputStream in = Files.newInputStream(assets.resolve(path))) {
+    try (InputStream in =
+        new java.io.ByteArrayInputStream(GameSessionTest.file(java.util.Map.of(), path))) {
       return Formats.readLevel(in, path);
     }
   }

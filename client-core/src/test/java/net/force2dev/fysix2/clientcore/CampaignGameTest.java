@@ -231,7 +231,9 @@ class CampaignGameTest {
             System.getLogger("test"));
     assertTrue(
         String.join(" ", game.menu().lines())
-            .contains("campaigns/prov.json: missions[0].mission: the game has no mission"),
+            .contains(
+                GameSessionTest.SHIPPED_CAMPAIGN
+                    + ": missions[0].mission: the game has no mission"),
         game.menu().lines().toString());
   }
 

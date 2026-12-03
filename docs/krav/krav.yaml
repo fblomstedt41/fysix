@@ -59,7 +59,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R01.10
     text: "Spelet ska kunna spelas över nätverk."
     prio: Ska
@@ -167,7 +167,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R03.01
     text: "Varje skepp ska ha egenskaperna massa, form, motorkraft, rotationsfart, skrov, sköld, energi, bränslekapacitet och vapenfästen, angivna i en datafil per klass."
     prio: Ska
@@ -1151,7 +1151,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R09.17
     text: "Spelet ska levereras med minst 3 banor för varje lagläge."
     prio: Ska

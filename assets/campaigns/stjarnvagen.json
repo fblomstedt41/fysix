@@ -1,0 +1,8 @@
+{
+  "formatVersion": 1,
+  "name": "Stjärnvägen",
+  "description": "Övningen först och sedan uppdragen, vart och ett öppnat av det före.",
+  "missions": [
+    { "mission": "missions/ovningen.json", "after": [] }
+  ]
+}

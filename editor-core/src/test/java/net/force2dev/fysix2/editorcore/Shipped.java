@@ -41,12 +41,12 @@ final class Shipped {
     }
   }
 
-  /** The mission that ships with the game, and its level. */
+  /** The test mission, which shipped with the game before its campaign did, and its level. */
   static net.force2dev.fysix2.editorcore.api.LevelDocument provMission() {
     return net.force2dev.fysix2.editorcore.api.LevelDocument.open(
-        bytes("missions/prov.json"),
+        net.force2dev.fysix2.testkit.TestFiles.bytes("missions/prov.json"),
         "missions/prov.json",
-        bytes("levels/uppdragsprov.json"),
+        net.force2dev.fysix2.testkit.TestFiles.bytes("levels/uppdragsprov.json"),
         "levels/uppdragsprov.json",
         defaults());
   }

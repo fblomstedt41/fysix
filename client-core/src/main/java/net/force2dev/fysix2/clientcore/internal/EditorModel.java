@@ -1064,7 +1064,7 @@ public final class EditorModel {
       names.add(texts.format("editor.ownFile", path));
     }
     // The missions, each opened with its level (docs/adr/0071).
-    for (String path : GameData.MISSIONS) {
+    for (String path : data.missionPaths) {
       names.add(texts.format("editor.missionFile", path));
     }
     for (String path : ownMissions()) {
@@ -1148,9 +1148,9 @@ public final class EditorModel {
    * (W6's gate, 4493923).
    */
   private void openMission(int index) {
-    boolean isOwn = index >= GameData.MISSIONS.size();
-    String path =
-        isOwn ? ownMissions().get(index - GameData.MISSIONS.size()) : GameData.MISSIONS.get(index);
+    int shippedMissions = data.missionPaths.size();
+    boolean isOwn = index >= shippedMissions;
+    String path = isOwn ? ownMissions().get(index - shippedMissions) : data.missionPaths.get(index);
     try {
       byte[] bytes = isOwn ? home.read(path) : data.read.apply(path);
       byte[] file = bytes == null ? new byte[0] : bytes;

@@ -29,7 +29,11 @@ class GameSessionTest {
   private static final net.force2dev.fysix2.clientcore.internal.Texts SWEDISH =
       ClientFixtures.texts("sv");
 
-  /** A game opened on the shipped files, with keys pressed as a player would press them. */
+  /**
+   * A game opened on the shipped files, with keys pressed as a player would press them. Its
+   * campaign is the test campaign unless the test asks for the shipped one ({@link #file}, {@link
+   * #shipped}).
+   */
   static final class Game {
     final List<net.force2dev.fysix2.session.api.Replay> recordings = new ArrayList<>();
     final MemoryHome home;
@@ -75,18 +79,11 @@ class GameSessionTest {
         net.force2dev.fysix2.format.api.Formats.writeSettings(settings, out);
         home.files.put("settings.json", out.toByteArray());
       }
-      Path assets = Path.of(System.getProperty("fysix.assets"));
       session =
           GameSession.open(
               path -> {
-                if (replaced.containsKey(path)) {
-                  return replaced.get(path).length == 0 ? null : replaced.get(path);
-                }
-                try {
-                  return Files.readAllBytes(assets.resolve(path));
-                } catch (IOException e) {
-                  return null;
-                }
+                byte[] file = file(replaced, path);
+                return file != null && file.length == 0 ? null : file;
               },
               new GameSession.Environment(logger, audio, "test-build", recordings::add, home));
     }
@@ -188,7 +185,7 @@ class GameSessionTest {
   }
 
   @Test
-  @Krav({"FX_R16.04", "FX_R13.02", "FX_R12.13", "FX_R09.04", "FX_R09.01.01"})
+  @Krav({"FX_R16.04", "FX_R13.02", "FX_R12.13", "FX_R09.04", "FX_R09.01.01", "FX_R01.09"})
   void theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd() {
     Game game = new Game();
     MenuScreen main = game.menu();
@@ -352,18 +349,49 @@ class GameSessionTest {
   /** The game's files, with some replaced. */
   static net.force2dev.fysix2.clientcore.internal.GameData data(
       java.util.Map<String, byte[]> replaced) {
-    Path assets = Path.of(System.getProperty("fysix.assets"));
-    return net.force2dev.fysix2.clientcore.internal.GameData.read(
-        path -> {
-          if (replaced.containsKey(path)) {
-            return replaced.get(path);
-          }
-          try {
-            return Files.readAllBytes(assets.resolve(path));
-          } catch (IOException e) {
-            return null;
-          }
-        });
+    return net.force2dev.fysix2.clientcore.internal.GameData.read(path -> file(replaced, path));
+  }
+
+  /** The campaign the game ships with, which the tests' game has the test campaign in place of. */
+  static final String SHIPPED_CAMPAIGN =
+      net.force2dev.fysix2.clientcore.internal.GameData.CAMPAIGNS.get(0);
+
+  /**
+   * A file of the tests' game (docs/adr/0073): one replaced by the test; else, for the shipped
+   * campaign, the test campaign ({@code TestFiles.CAMPAIGN}), itself perhaps replaced, so that the
+   * tests of the mission system, the campaign and the editor play the test missions they were
+   * written for; else the game's own file; else a test file of that path, which is where the test
+   * campaign's missions and their level lie.
+   *
+   * @return the bytes, or null when there is no such file
+   */
+  static byte[] file(java.util.Map<String, byte[]> replaced, String path) {
+    if (replaced.containsKey(path)) {
+      return replaced.get(path);
+    }
+    if (path.equals(SHIPPED_CAMPAIGN)) {
+      String test = net.force2dev.fysix2.testkit.TestFiles.CAMPAIGN;
+      return replaced.containsKey(test)
+          ? replaced.get(test)
+          : net.force2dev.fysix2.testkit.TestFiles.bytes(test);
+    }
+    try {
+      return Files.readAllBytes(Path.of(System.getProperty("fysix.assets")).resolve(path));
+    } catch (IOException e) {
+      return net.force2dev.fysix2.testkit.TestFiles.bytes(path);
+    }
+  }
+
+  /** What a test replaces to play the game as it ships: the shipped campaign as itself. */
+  static java.util.Map<String, byte[]> shipped() {
+    try {
+      return java.util.Map.of(
+          SHIPPED_CAMPAIGN,
+          Files.readAllBytes(
+              Path.of(System.getProperty("fysix.assets")).resolve(SHIPPED_CAMPAIGN)));
+    } catch (IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
   }
 
   @Test
@@ -771,7 +799,7 @@ class GameSessionTest {
   }
 
   @Test
-  @Krav({"FX_R09.01.02", "FX_R09.02", "FX_R09.05", "FX_R08.14"})
+  @Krav({"FX_R09.01.02", "FX_R09.02", "FX_R09.05", "FX_R08.14", "FX_R01.09"})
   void aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate() {
     Game game = new Game();
     game.press("Enter");

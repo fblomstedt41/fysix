@@ -75,9 +75,9 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  *   <li>{@code editor.png}: the level editor's window on Tvillingarna, with the gravity field shown
  *       and the moon chosen
- *   <li>{@code editor-mission.png}: the editor's mission tool on the shipped mission, its event at
- *       the lookout in hand and its zone, chosen for a click, ringed (no reference image yet: the
- *       image review judges it)
+ *   <li>{@code editor-mission.png}: the editor's mission tool on the shipped tutorial, its goal to
+ *       hover in hand and the goal's zone, which a click chooses, ringed (no reference image yet:
+ *       the image review judges it)
  *   <li>{@code game-menu.png}, {@code game-setup.png}, {@code game-split.png}, {@code
  *       game-pause.png}, {@code game-shared.png}: the main menu, the duel's setup, a split duel,
  *       the pause and a shared duel
@@ -88,9 +88,10 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code game-race.png}: a race alone in the canal
  *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
  *       into the first wave
- *   <li>{@code game-campaign.png}, {@code game-briefing.png}, {@code game-map.png}: the mission's
- *       setup with its campaign, the briefing a second into being typed out, and the map of
- *       Provuppdraget (no reference image yet: the image review judges them)
+ *   <li>{@code game-campaign.png}, {@code game-briefing.png}, {@code game-map.png}, {@code
+ *       game-tutorial.png}: the tutorial's setup with the shipped campaign, its briefing a second
+ *       into being typed out, the map of its level, and its first step six seconds in (no reference
+ *       image yet: the image review judges them)
  * </ul>
  */
 public final class RenderProbe extends ApplicationAdapter {
@@ -422,22 +423,20 @@ public final class RenderProbe extends ApplicationAdapter {
     renderEditorScreen(editor, "editor.png");
   }
 
-  /** The mission tool on the shipped mission, its event at the lookout in hand (docs/adr/0071). */
+  /**
+   * The mission tool on the shipped tutorial, its goal to hover in hand, whose zone a click chooses
+   * (docs/adr/0071, docs/adr/0073).
+   */
   private void renderMissionEditor() {
     GameSession game = openGame();
     game.frame(1.0 / 60);
     select(game, "Editor");
     press(game, "Enter");
     EditorSession editor = game.editor();
-    editor.open(editor.levels().indexOf("missions/prov.json (uppdrag)"));
+    editor.open(editor.levels().indexOf("missions/ovningen.json (uppdrag)"));
     for (EditorSession.PropertyRow row : editor.properties()) {
       if (row.path().equals("mission.part")) {
-        editor.choose("mission.part", row.choices().indexOf("händelse: utkiken"));
-      }
-    }
-    for (EditorSession.PropertyRow row : editor.properties()) {
-      if (row.path().equals("mission.pick")) {
-        editor.choose("mission.pick", row.choices().indexOf("När: Zon"));
+        editor.choose("mission.part", row.choices().indexOf("mål: sväva"));
       }
     }
     renderEditorScreen(editor, "editor-mission.png");
@@ -663,9 +662,10 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     renderGameScreen(waves, 1280, 720, "game-waves.png");
 
-    // The mode Mission on Provuppdraget (docs/adr/0070): the setup with the campaign under the
-    // briefing; the briefing a second into being typed out on its board; and two seconds into the
-    // mission, the map of the whole level while player 1 holds the map key.
+    // The mode Mission on the tutorial, Övningen (docs/adr/0070, docs/adr/0073): the setup with
+    // the campaign under the briefing; the briefing a second into being typed out on its board;
+    // two seconds into the mission, the map of the whole level while player 1 holds the map key;
+    // and four seconds later the tutorial's first step, its text typed out on the display.
     GameSession mission = openGame();
     press(mission, "Enter");
     select(mission, "Läge");
@@ -691,6 +691,10 @@ public final class RenderProbe extends ApplicationAdapter {
     mission.frame(1.0 / 60);
     renderGameScreen(mission, 1280, 720, "game-map.png");
     mission.input().keyUp("N");
+    for (int f = 0; f < 60 * 4; f++) {
+      mission.frame(1.0 / 60);
+    }
+    renderGameScreen(mission, 1280, 720, "game-tutorial.png");
   }
 
   private void renderGameScreen(GameSession game, int width, int height, String file) {

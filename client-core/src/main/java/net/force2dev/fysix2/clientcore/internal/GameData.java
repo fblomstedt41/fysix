@@ -53,23 +53,21 @@ public final class GameData {
   static final List<String> MODES = List.of("duel", "race", "waves");
 
   /**
-   * The missions that ship with the game, in the order the menu offers them (FX_R09.01.03,
-   * docs/adr/0067): each names its level, which is made for missions only.
+   * The shipped missions, in the order the menu offers them (FX_R09.01.03, docs/adr/0067): the
+   * missions the game's campaigns list, in the campaigns' order (docs/adr/0073). Each names its
+   * level, which is made for missions only.
    */
-  public static final List<String> MISSIONS =
-      List.of("missions/prov.json", "missions/provflygning.json");
-
-  /** The shipped missions, in the order of {@link #MISSIONS}. */
   final List<MissionDef> missions = new ArrayList<>();
 
   /** The file of each mission in {@link #missions}. */
   final List<String> missionPaths = new ArrayList<>();
 
   /**
-   * The campaigns that ship with the game (FX_R10.11, docs/adr/0070): each orders some of {@link
-   * #MISSIONS}.
+   * The campaigns that ship with the game (FX_R10.11, docs/adr/0070): the tutorial and the missions
+   * after it, each opened by the one before (FX_R09.16). A mission ships by being listed in one of
+   * them.
    */
-  public static final List<String> CAMPAIGNS = List.of("campaigns/prov.json");
+  public static final List<String> CAMPAIGNS = List.of("campaigns/stjarnvagen.json");
 
   /** The shipped campaigns, in the order of {@link #CAMPAIGNS}. */
   final List<CampaignDef> campaigns = new ArrayList<>();
@@ -161,9 +159,6 @@ public final class GameData {
       checkPlayable(levels.get(l), levelPaths.get(l));
     }
     shipped = levels.size();
-    for (String path : MISSIONS) {
-      readMission(read, path);
-    }
     for (String path : CAMPAIGNS) {
       readCampaign(read, path);
     }
@@ -266,17 +261,22 @@ public final class GameData {
   }
 
   /**
-   * Reads a campaign, and throws, naming its file, when it names a mission the game does not have
-   * (FX_R10.11).
+   * Reads a campaign and the missions it lists that are not read yet, and throws, naming its file,
+   * when it names a mission the game does not have (FX_R10.11).
    */
   private void readCampaign(Function<String, byte[]> read, String path) {
     CampaignDef campaign = Formats.readCampaign(bytes(read, path), path);
     for (int m = 0; m < campaign.missions().size(); m++) {
       String mission = campaign.missions().get(m).mission();
-      if (!missionPaths.contains(mission)) {
+      if (missionPaths.contains(mission)) {
+        continue;
+      }
+      byte[] file = read.apply(mission);
+      if (file == null || file.length == 0) {
         throw new FormatException(
             path, "missions[" + m + "].mission: the game has no mission '" + mission + "'");
       }
+      readMission(read, mission);
     }
     campaigns.add(campaign);
   }

@@ -221,3 +221,7 @@ What the game needs to show a mission, kept small; no interface in `clientcore.a
 ## Addendum, 2026-12-03: the mode Mission is level format 7's
 
 Where this note says that the mode `mission` was added to level format 6, that no longer holds: W6's gate froze level format 6 without it (`0069`). The mode `mission` is a value of level format 7. A file of version 6 that names it is refused, and `LevelV6ToV7` gives a version 6 file nothing else (`0072`, addendum 2026-12-03). The shipped level made for missions, `levels/uppdragsprov.json`, and the mission tests' level are now written in version 7. The mission format 1 is not affected.
+
+## Addendum, 2026-12-03 (later): the shipped mission is a test file
+
+`missions/prov.json` and its level `levels/uppdragsprov.json` are no longer shipped: the game ships a tutorial and a campaign (`0073`), and Provuppdraget is a test file in the test kit, which the tests of this note play under the same path. `GameData.MISSIONS` is gone: the game reads the missions its campaigns list. "Whether the shipped mission can be won by a person (no script plays it through yet)" no longer stands for what ships: a script plays every shipped mission through.

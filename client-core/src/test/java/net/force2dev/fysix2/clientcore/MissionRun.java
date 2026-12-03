@@ -1,0 +1,343 @@
+package net.force2dev.fysix2.clientcore;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import net.force2dev.fysix2.ai.api.Bot;
+import net.force2dev.fysix2.clientcore.api.Action;
+import net.force2dev.fysix2.clientcore.api.GameSession;
+import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.clientcore.internal.GameData;
+import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.ProgressDef;
+import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.GoalStatus;
+import net.force2dev.fysix2.sim.api.MissionStatus;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.WorldView;
+
+/**
+ * Plays a shipped mission with a scripted pilot (docs/adr/0073): from the game's menu to its
+ * results, with the keys of player 1 as the shipped settings have them; or in a match of its own,
+ * for the tests that look closer or send commands, with the same keys through the same mapper.
+ */
+final class MissionRun {
+
+  /** One frame of the game. */
+  static final double FRAME = 1.0 / 60;
+
+  /** The simulation's steps in a frame. */
+  private static final int STEPS = 2;
+
+  private static final Path ASSETS = Path.of(System.getProperty("fysix.assets"));
+
+  private MissionRun() {}
+
+  /**
+   * How a mission played from the menu ended.
+   *
+   * @param won whether it was won
+   * @param stars the stars the win earned
+   * @param seconds the mission's time at its end
+   * @param fuel the fuel burnt
+   * @param damage the damage taken
+   * @param goals how each goal stood at the end, in the mission's order
+   * @param title the title of the results
+   * @param lines the lines of the results
+   * @param kept the stars kept for the mission in the player's own files; -1 for none
+   * @param rules the rule set the setup played it under, as the menu names it
+   */
+  record Result(
+      boolean won,
+      int stars,
+      double seconds,
+      double fuel,
+      double damage,
+      List<GoalStatus> goals,
+      String title,
+      List<String> lines,
+      int kept,
+      String rules) {
+
+    /** The run in a line, for a failure's message and the report. */
+    String told() {
+      return String.format(
+          Locale.ROOT,
+          "%s with %d stars in %.1f s, fuel %.1f, damage %.0f",
+          won ? "won" : "lost",
+          stars,
+          seconds,
+          fuel,
+          damage);
+    }
+
+    /** How a goal stood at the end. */
+    GoalStatus.State goal(String id) {
+      for (GoalStatus goal : goals) {
+        if (goal.id().equals(id)) {
+          return goal.state();
+        }
+      }
+      throw new AssertionError("the mission has no goal " + id);
+    }
+  }
+
+  /** The files of every mission under the game's files, in name order. */
+  static List<String> missionFiles() {
+    try (Stream<Path> files = Files.list(ASSETS.resolve("missions"))) {
+      return files
+          .map(path -> "missions/" + path.getFileName())
+          .filter(name -> name.endsWith(".json"))
+          .sorted()
+          .toList();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  static byte[] bytes(String path) {
+    try {
+      return Files.readAllBytes(ASSETS.resolve(path));
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  static MissionDef mission(String file) {
+    return Formats.readMission(new ByteArrayInputStream(bytes(file)), file);
+  }
+
+  static LevelDef level(String file) {
+    String level = mission(file).level();
+    return Formats.readLevel(new ByteArrayInputStream(bytes(level)), level);
+  }
+
+  /** The game's data as it ships: with the shipped campaign, not the tests' own. */
+  static GameData shipped() {
+    return GameSessionTest.data(GameSessionTest.shipped());
+  }
+
+  /** A shipped mission's own scripted pilot, made anew. */
+  static MissionPilot script(String file) {
+    MissionScripts.Script script = MissionScripts.SCRIPTS.get(file);
+    if (script == null) {
+      throw new AssertionError(file + " has no scripted pilot in MissionScripts");
+    }
+    return script.pilot(mission(file), level(file));
+  }
+
+  /** Plays a shipped mission from the main menu with its own script. */
+  static Result fromMenu(String file, double mostSeconds) {
+    return fromMenu(file, script(file), mostSeconds, session -> {});
+  }
+
+  /**
+   * Plays a shipped mission from the main menu: the mode Mission, the mission chosen in its row,
+   * through the briefing, and then the pilot's keys frame by frame until the results are shown.
+   * Every other mission is won already in the player's files, so that the campaign has it open.
+   *
+   * @param file the mission's file
+   * @param pilot the scripted pilot
+   * @param mostSeconds the longest the mission may take
+   * @param eachFrame what a test looks at after each frame of the mission
+   * @return how it ended
+   */
+  static Result fromMenu(
+      String file, MissionPilot pilot, double mostSeconds, Consumer<GameSession> eachFrame) {
+    MemoryHome home = new MemoryHome();
+    List<ProgressDef.Entry> won = new ArrayList<>();
+    for (String other : missionFiles()) {
+      if (!other.equals(file)) {
+        won.add(new ProgressDef.Entry("", other, 1));
+      }
+    }
+    ByteArrayOutputStream progress = new ByteArrayOutputStream();
+    Formats.writeProgress(new ProgressDef(FormatVersion.PROGRESS, won), progress);
+    home.files.put("framsteg.json", progress.toByteArray());
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            GameSessionTest.shipped(), InputMapperTest.shipped(), System.getLogger("test"), home);
+    String name = mission(file).name();
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 8 && !game.value("Läge").equals("Uppdrag"); i++) {
+      game.press("Right");
+    }
+    game.select("Uppdrag");
+    for (int i = 0; i < 40 && !game.value("Uppdrag").startsWith(name); i++) {
+      game.press("Right");
+    }
+    if (!game.value("Uppdrag").startsWith(name)) {
+      throw new AssertionError("the menu does not offer the mission " + name);
+    }
+    String rules = game.value("Regler");
+    game.select("Starta");
+    game.press("Enter");
+    // Through the briefing.
+    game.press("Enter");
+    if (!game.session.matchVisible() || game.menu() != null) {
+      throw new AssertionError("the mission " + name + " did not start: " + game.menu().title());
+    }
+    GameData data = shipped();
+    Flight flight = new Flight(ShippedMatches.tuning(data), ShippedMatches.fighter(data));
+    Set<Action> held = EnumSet.noneOf(Action.class);
+    InputMapper input = game.session.input();
+    for (int f = 0; f < mostSeconds * 60 && game.menu() == null; f++) {
+      flight.look(game.session.view());
+      pilot.fly(flight);
+      hold(input, held, flight.keys());
+      game.session.frame(FRAME);
+      eachFrame.accept(game.session);
+    }
+    hold(input, held, EnumSet.noneOf(Action.class));
+    MissionStatus status = game.session.view().mission();
+    if (game.menu() == null) {
+      throw new AssertionError(
+          "the mission "
+              + name
+              + " was not over after "
+              + mostSeconds
+              + " s; its goals: "
+              + status.goals());
+    }
+    int kept = -1;
+    ProgressDef saved =
+        Formats.readProgress(
+            new ByteArrayInputStream(home.files.get("framsteg.json")), "framsteg.json");
+    for (ProgressDef.Entry entry : saved.won()) {
+      if (entry.mission().equals(file) && entry.player().isEmpty()) {
+        kept = entry.stars();
+      }
+    }
+    return new Result(
+        status.won(),
+        status.stars(),
+        status.seconds(),
+        status.fuel(),
+        status.damage(),
+        status.goals(),
+        game.menu().title(),
+        game.menu().lines(),
+        kept,
+        rules);
+  }
+
+  /** Presses and lets go of player 1's keys so that exactly the actions asked for are held. */
+  private static void hold(InputMapper input, Set<Action> held, Set<Action> wanted) {
+    for (Action action : Action.values()) {
+      boolean now = wanted.contains(action);
+      if (now && held.add(action)) {
+        input.keyDown(input.keyFor(0, action));
+      } else if (!now && held.remove(action)) {
+        input.keyUp(input.keyFor(0, action));
+      }
+    }
+  }
+
+  /**
+   * A shipped mission played in a match of its own, a frame at a time, set up as the game sets it
+   * up: the pilot's keys go through the game's own mapper of keys, and a test may send commands
+   * with a frame.
+   */
+  static final class Match {
+    final Simulation simulation;
+
+    /** Everything the world has told of since the match began. */
+    final List<SimEvent> events = new ArrayList<>();
+
+    private final Flight flight;
+    private final InputMapper input = new InputMapper(InputMapperTest.shipped());
+    private final Set<Action> held = EnumSet.noneOf(Action.class);
+    private final List<Bot> computers;
+
+    Match(GameData data, String file) {
+      simulation = Simulations.create(ShippedMatches.setup(data, file));
+      computers = ShippedMatches.computers(data, file, simulation.view().shipCount());
+      flight = new Flight(ShippedMatches.tuning(data), ShippedMatches.fighter(data));
+    }
+
+    WorldView view() {
+      return simulation.view();
+    }
+
+    MissionStatus mission() {
+      return simulation.view().mission();
+    }
+
+    /** How a goal stands now. */
+    GoalStatus goal(String id) {
+      for (GoalStatus goal : mission().goals()) {
+        if (goal.id().equals(id)) {
+          return goal;
+        }
+      }
+      throw new AssertionError("the mission has no goal " + id);
+    }
+
+    /** The events of a kind told of so far. */
+    <T extends SimEvent> List<T> told(Class<T> kind) {
+      List<T> found = new ArrayList<>();
+      for (SimEvent event : events) {
+        if (kind.isInstance(event)) {
+          found.add(kind.cast(event));
+        }
+      }
+      return found;
+    }
+
+    /** One frame flown by a pilot, with commands in its first step. */
+    void frame(MissionPilot pilot, List<Command> commands) {
+      flight.look(simulation.view());
+      pilot.fly(flight);
+      hold(input, held, flight.keys());
+      steps(commands);
+    }
+
+    /**
+     * Flies with a pilot until something holds, the mission is over, or a time has passed.
+     *
+     * @return true when it came to hold
+     */
+    boolean fly(MissionPilot pilot, double mostSeconds, BooleanSupplier until) {
+      for (int f = 0; f < mostSeconds * 60 && !mission().over(); f++) {
+        if (until.getAsBoolean()) {
+          return true;
+        }
+        frame(pilot, List.of());
+      }
+      return until.getAsBoolean();
+    }
+
+    private void steps(List<Command> commands) {
+      for (int s = 0; s < STEPS && !simulation.view().mission().over(); s++) {
+        WorldView view = simulation.view();
+        List<PlayerInput> inputs = new ArrayList<>();
+        inputs.add(input.source(0, 0).inputFor(simulation.tick(), view));
+        for (int slot = 1; slot < view.shipCount(); slot++) {
+          inputs.add(computers.get(slot - 1).decide(view, slot));
+        }
+        simulation.step(
+            new TickInput(simulation.tick(), inputs, s == 0 ? commands : List.of()), events::add);
+      }
+    }
+  }
+}
