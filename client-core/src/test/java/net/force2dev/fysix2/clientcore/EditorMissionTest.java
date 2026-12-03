@@ -37,6 +37,29 @@ class EditorMissionTest {
     editor.choose(path, choices.indexOf(word));
   }
 
+  /** A value of a record at a path of fields and places in lists, as {@code goals.1.place}. */
+  static Object read(Record root, String path) {
+    Object at = root;
+    for (String step : path.split("\\.", -1)) {
+      if (at instanceof List<?> list) {
+        at = list.get(Integer.parseInt(step));
+        continue;
+      }
+      Object value = null;
+      for (java.lang.reflect.RecordComponent component : at.getClass().getRecordComponents()) {
+        if (component.getName().equals(step)) {
+          try {
+            value = component.getAccessor().invoke(at);
+          } catch (ReflectiveOperationException e) {
+            throw new LinkageError("a field cannot be read", e);
+          }
+        }
+      }
+      at = value;
+    }
+    return at;
+  }
+
   /** Presses a button of the panel. */
   static void press(EditorSession editor, String path) {
     assertEquals(EditorSession.Kind.BUTTON, row(editor, path).kind(), path);

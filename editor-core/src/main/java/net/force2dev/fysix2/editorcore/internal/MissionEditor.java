@@ -309,8 +309,9 @@ public final class MissionEditor {
   }
 
   /**
-   * A part given another type: the fields both types use alike are kept, the other fields the new
-   * type uses are the defaults' for it with no name chosen, and the rest are emptied.
+   * A part given another type: the settings every type has are kept, and so are the fields both
+   * types use alike that are filled in; the other fields the new type uses are the defaults' for
+   * it, with no name chosen; and the rest are emptied.
    */
   private MissionDef retype(MissionDef mission, String partPath, Object value) {
     if (!(RecordFields.get(mission, partPath) instanceof Record part)) {
@@ -335,10 +336,14 @@ public final class MissionEditor {
         continue;
       }
       Object now;
+      Object held = RecordFields.get(part, field);
       if (!MissionFields.used(kind, type).contains(field)) {
         now = RecordFields.get(blank, field);
-      } else if (alike(kind, was, type, field)) {
-        now = RecordFields.get(part, field);
+      } else if (common(kind, field)
+          || (alike(kind, was, type, field) && !held.equals(empty(blank, field)))) {
+        // A setting every type has, as a goal's limits, is the builder's; so is a field both
+        // types use alike that the builder has filled in.
+        now = held;
       } else {
         now = RecordFields.get(example, field);
       }
@@ -346,6 +351,21 @@ public final class MissionEditor {
     }
     changes.put("type", type);
     return replaced(mission, partPath, RecordFields.copy(part, changes));
+  }
+
+  /** Whether every type of a part uses a field, as every goal's required, hidden and limits. */
+  private static boolean common(Class<? extends Record> kind, String field) {
+    for (String type : MissionFields.types(kind)) {
+      if (!MissionFields.used(kind, type).contains(field)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** A field's empty value: no text, no number, no list, false. */
+  private static Object empty(Record blank, String field) {
+    return RecordFields.get(blank, field);
   }
 
   /** Whether a field means the same to two types: both use it, to name the same or nothing. */

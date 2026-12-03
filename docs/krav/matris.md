@@ -13,7 +13,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 29 | 50 | 0 |
 | W6 | 15 | 12 | 15 | 0 |
-| W7 | 80 | 57 | 69 | 0 |
+| W7 | 80 | 57 | 70 | 0 |
 | W8 | 40 | 1 | 1 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
@@ -297,7 +297,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
 | FX_R01.09 | Ska | planerad | – | – |
-| FX_R01.11 | Ska | pågår | – | – |
+| FX_R01.11 | Ska | pågår | `MissionFormsTest.everyGoalTriggerConditionAndActionOfTheFormatIsMadeInTheFormsAndTheMissionIsPlayed` | – |
 | FX_R02.16 | Ska | planerad | – | – |
 | FX_R04.24 | Bör | klar | `CargoDrawingTest.aCargoIsACrateAndTheTetherSagsSlackAndIsStraightOnceItPulls`, `FormatsTest.aTuningFileFromWaveSixGetsTheTethersAndTheCargosValues`, `LabTest.theTetherHangsSwingsDragsAndBreaksAsItShould`, `TetherTest.thePlayerHooksTheNearestCargoWithinReachWithTheButtonAndLetsGoWithTheNextPress`, `TetherTest.ofTwoCargoWithinReachTheNearestIsHookedAndNoneBehindAWall`, `TetherTest.nothingBeyondTheTethersLengthIsHooked`, `TetherTest.aCargoHangsStillAtTheTethersLengthStretchedByItsWeightOverTheStiffness`, `TetherTest.aCargoSwingsUnderTheShipAsAPendulumOfTheTethersLength`, `TetherTest.aSlackTetherNeitherPullsNorPushes`, `TetherTest.aCargoDragsTheShipAsTheirMassesTogether`, `TetherTest.aYankBreaksTheTetherAndAGentlePullDoesNot`, `TetherTest.aShipTowsAnotherShip`, `TetherTest.aTethersStateIsPartOfTheStateSum` | – |
 | FX_R06.04.08 | Ska | klar | `InputMapperTest.theTetherHasAKeyOfItsOwnForEachPlayer`, `TetherTest.thePlayerHooksTheNearestCargoWithinReachWithTheButtonAndLetsGoWithTheNextPress`, `TetherTest.ofTwoCargoWithinReachTheNearestIsHookedAndNoneBehindAWall`, `TetherTest.nothingBeyondTheTethersLengthIsHooked`, `TetherTest.aShipTowsAnotherShip` | – |
@@ -367,8 +367,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R10.11 | Ska | planerad | – | – |
 | FX_R10.12 | Ska | pågår | `EditorMissionTest.anObjectRenamedInThePanelIsRenamedInTheMissionAndOneRemovedIsWarnedOf`, `MissionDocumentTest.anObjectRenamedInTheLevelIsRenamedInTheMissionsGoalsAndEventsAsOneStep`, `MissionDocumentTest.aGroupRenamedIsRenamedInTheMissionAndTheMissionsOwnNamesWhereItNamesThem`, `MissionDocumentTest.anObjectTheMissionNamesRemovedFromTheLevelIsListedByTheCheck`, `MissionFieldsTest.whatAFieldNamesIsWhatTheCheckLooksTheNameUpAmong`, `MissionFormatTest.whatTheMissionNamesIsFoundInItsLevelByNameAndKind`, `MissionFormatTest.theCheckOfNamesNeverThrows`, `MissionMatchTest.theCheckRefusesAMissionThatCannotBePlayed`, `MissionMatchTest.theCheckOfAMissionNeverThrows` | – |
 | FX_R10.13 | Ska | klar | `MissionMatchTest.theMissionRunsInTheSimulationAndTheSameInputGivesTheSameMission`, `MissionMatchTest.theMissionsStateIsPartOfTheStateSum`, `MissionMatchTest.aMatchThatIsNoMissionSumsAsItDid` | – |
-| FX_R10.14 | Ska | pågår | `MissionFormatTest.everyGoalTriggerConditionAndActionOfThisVersionIsFilledInNotProgrammed`, `MissionFormatTest.aFieldItsTypeDoesNotUseIsRefusedSoThatEveryFieldWrittenHasAnEffect` | – |
-| FX_R11.11 | Ska | pågår | `EditorMissionTest.goalsAndEventsAreBuiltInFormsWithDropDownListsAndObjectsChosenByClickingThem`, `EditorMissionTest.theShippedMissionIsOpenedWithItsLevelAndItsPartsShownOneAtATime`, `MissionDocumentTest.aMissionIsEditedWithItsLevelAndSavedThroughTheFormatReadingBackEqual`, `MissionDocumentTest.aPartGivenAnotherTypeKeepsWhatBothUseAlikeAndEmptiesWhatTheNewTypeDoesNotUse`, `MissionDocumentTest.newEntriesHaveNamesOfTheirOwnAndNoNameOfTheDefaultsLevel` | – |
+| FX_R10.14 | Ska | pågår | `MissionFormsTest.everyGoalTriggerConditionAndActionOfTheFormatIsMadeInTheFormsAndTheMissionIsPlayed`, `MissionFormatTest.everyGoalTriggerConditionAndActionOfThisVersionIsFilledInNotProgrammed`, `MissionFormatTest.aFieldItsTypeDoesNotUseIsRefusedSoThatEveryFieldWrittenHasAnEffect` | – |
+| FX_R11.11 | Ska | pågår | `EditorMissionTest.goalsAndEventsAreBuiltInFormsWithDropDownListsAndObjectsChosenByClickingThem`, `EditorMissionTest.theShippedMissionIsOpenedWithItsLevelAndItsPartsShownOneAtATime`, `MissionFormsTest.everyGoalTriggerConditionAndActionOfTheFormatIsMadeInTheFormsAndTheMissionIsPlayed`, `MissionDocumentTest.aMissionIsEditedWithItsLevelAndSavedThroughTheFormatReadingBackEqual`, `MissionDocumentTest.aPartGivenAnotherTypeKeepsWhatBothUseAlikeAndEmptiesWhatTheNewTypeDoesNotUse`, `MissionDocumentTest.aSettingEveryTypeHasAndAFieldFilledInAreKeptAndAnEmptyOneTakesTheDefaults`, `MissionDocumentTest.newEntriesHaveNamesOfTheirOwnAndNoNameOfTheDefaultsLevel` | – |
 | FX_R11.16 | Bör | pågår | `TestPlayPanelTest.theTestPlayShowsItsTimeFuelTopSpeedAndDamage`, `TestPlayPanelTest.aLevelTestPlayedWithoutAMissionShowsTheSameNumbersAndNothingOfAMission` | – |
 | FX_R11.19 | Bör | planerad | – | – |
 | FX_R11.21 | Ska | pågår | `TestPlayPanelTest.thePanelShowsTheEventsSetOffInOrderTheCountersAndTheGoalsAndSetsOneOffByHand`, `MissionByHandTest.anEventSetOffByHandHappensWithoutItsTriggerOrConditionsAndIsSpentLikeAnyOther`, `MissionByHandTest.anEventTheMissionLacksOrAMatchWithoutAMissionRefusesTheCommand` | – |

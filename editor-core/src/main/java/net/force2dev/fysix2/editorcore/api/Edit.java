@@ -223,12 +223,13 @@ public sealed interface Edit {
    * "events.0.conditions.1.value"} or {@code "events.0.actions.2.option"}; a name of the mission's
    * lists of names by its place, as {@code "counters.1"}.
    *
-   * <p>A part given another type keeps the fields both types use alike (a field that names
-   * something only when it names the same), takes for each other field the type uses what the
-   * editor's defaults give that type, with no name chosen, and empties the fields the type does not
-   * use, since the format refuses them ({@link MissionFields#used}). A goal, text, counter, flag or
-   * timer renamed is renamed in every field of the mission that names it; an empty name, or one
-   * another of its list has, is refused.
+   * <p>A part given another type keeps the settings every type has, as a goal's limits, and the
+   * fields both types use alike that are filled in (a field that names something only when it names
+   * the same); takes for each other field the type uses what the editor's defaults give that type,
+   * with no name chosen; and empties the fields the type does not use, since the format refuses
+   * them ({@link MissionFields#used}). A goal, text, counter, flag or timer renamed is renamed in
+   * every field of the mission that names it; an empty name, or one another of its list has, is
+   * refused.
    *
    * @param path the field
    * @param value the new value, of the field's type; a whole number may be given for a decimal one

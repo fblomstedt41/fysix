@@ -119,6 +119,29 @@ class MissionDocumentTest {
 
   @Test
   @Krav("FX_R11.11")
+  void aSettingEveryTypeHasAndAFieldFilledInAreKeptAndAnEmptyOneTakesTheDefaults() {
+    LevelDocument document = Shipped.provMission();
+    EditorDefaults defaults = Shipped.defaults();
+    // A goal to reach a gate fast: its least speed filled in, and made optional.
+    document.apply(new Edit.SetMissionField("goals.3.minSpeed", 150));
+    assertEquals(false, document.mission().goals().get(3).required());
+    document.apply(new Edit.SetMissionField("goals.3.type", MissionDef.Goal.AEROBATICS));
+    MissionDef.Goal kept = document.mission().goals().get(3);
+    assertEquals(150, kept.minSpeed(), "a speed both use, filled in, is kept");
+    assertEquals(false, kept.required(), "optional, as every goal may be");
+    // Back to reaching, with no least speed: aerobatics with none takes the defaults' speed, so
+    // that the goal asks for something.
+    document.apply(new Edit.SetMissionField("goals.3.type", MissionDef.Goal.REACH));
+    document.apply(new Edit.SetMissionField("goals.3.minSpeed", 0));
+    document.apply(new Edit.SetMissionField("goals.3.type", MissionDef.Goal.AEROBATICS));
+    assertEquals(
+        defaults.missionPart(MissionDef.Goal.class, MissionDef.Goal.AEROBATICS).minSpeed(),
+        document.mission().goals().get(3).minSpeed());
+    MissionChecks.structure(document.mission(), "goals");
+  }
+
+  @Test
+  @Krav("FX_R11.11")
   void newEntriesHaveNamesOfTheirOwnAndNoNameOfTheDefaultsLevel() {
     LevelDocument document = LevelDocument.create(Shipped.defaults());
     assertNull(document.mission());

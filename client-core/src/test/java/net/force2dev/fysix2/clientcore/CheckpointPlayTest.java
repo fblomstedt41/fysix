@@ -22,8 +22,8 @@ import org.junit.jupiter.api.Test;
 class CheckpointPlayTest {
 
   /**
-   * A mission on the shipped mission level: a counter counted every second, and at two seconds ten
-   * more and a checkpoint saved.
+   * A mission on the shipped mission level: a counter counted every second, a hundred more at one
+   * second when it is played at medium, and at two seconds ten more and a checkpoint saved.
    */
   private static byte[] checkpointMission(double savedAt) {
     MissionDef mission =
@@ -72,6 +72,17 @@ class CheckpointPlayTest {
                     true,
                     0),
                 new MissionDef.Event(
+                    "mellan",
+                    new MissionDef.Trigger(MissionDef.Trigger.TIME, "", "", "", 1, ""),
+                    List.of(
+                        new MissionDef.Condition(
+                            MissionDef.Condition.DIFFICULTY, MissionDef.MEDIUM, "", "", 0)),
+                    List.of(
+                        new MissionDef.Action(
+                            MissionDef.Action.COUNTER, "n", "", "add", 0, 0, 100, 0)),
+                    false,
+                    0),
+                new MissionDef.Event(
                     "spara",
                     new MissionDef.Trigger(MissionDef.Trigger.TIME, "", "", "", savedAt, ""),
                     List.of(),
@@ -106,15 +117,18 @@ class CheckpointPlayTest {
     play(game, 2.5);
     MissionStatus first = game.session.view().mission();
     assertNotNull(first.checkpoint(), "a checkpoint was saved");
-    assertEquals(List.of(12), first.checkpoint().counters(), "two seconds counted and ten more");
-    assertEquals(List.of(13), first.counters(), "and the play went on past it");
+    assertEquals(
+        List.of(112), first.checkpoint().counters(), "two seconds, a hundred at medium, ten more");
+    assertEquals(List.of(113), first.counters(), "and the play went on past it");
     game.press("Escape");
     game.session.frame(GameSessionTest.FRAME);
     EditorSession editor = game.session.editor();
     assertNotNull(editor, "back in the editor");
 
-    // The mission's page offers the checkpoint, two seconds in.
+    // The mission's page offers the checkpoint, two seconds in; played hard from now on, the
+    // checkpoint is still played at the level it was saved at.
     editor.tool(EditorSession.Tool.MISSION);
+    EditorMissionTest.choose(editor, "mission.difficulty", "svår");
     EditorSession.PropertyRow resume = EditorMissionTest.row(editor, "mission.fromCheckpoint");
     assertEquals(EditorSession.Kind.BUTTON, resume.kind());
     assertEquals("2.0 s in i provspelet", resume.value());
@@ -129,13 +143,13 @@ class CheckpointPlayTest {
     List<String> panel = TestPlayPanelTest.panel(game);
     int events = panel.indexOf("Utlösta händelser:");
     assertEquals(
-        List.of("  1.0 s  sekund", "  2.0 s  sekund", "  2.0 s  spara"),
-        panel.subList(events + 1, events + 4),
+        List.of("  1.0 s  sekund", "  1.0 s  mellan", "  2.0 s  sekund", "  2.0 s  spara"),
+        panel.subList(events + 1, events + 5),
         "the events set off on the way are in the panel");
     assertTrue(panel.get(1).matches("Tid 2\\.\\d s   Bränsle [1-9]\\d*"), "fuel burnt: " + panel);
     // It goes on from there as a test play.
     play(game, 1.2);
-    assertEquals(List.of(13), game.session.view().mission().counters());
+    assertEquals(List.of(113), game.session.view().mission().counters());
     game.press("Escape");
     game.session.frame(GameSessionTest.FRAME);
   }
@@ -154,7 +168,7 @@ class CheckpointPlayTest {
         EditorSession.Kind.BUTTON, EditorMissionTest.row(editor, "mission.fromCheckpoint").kind());
     // The checkpoint's event now at five seconds: the steps of the earlier play save none at two.
     EditorMissionTest.choose(editor, "mission.part", "händelse: spara");
-    editor.enter("events.1.when.value", "5");
+    editor.enter("events.2.when.value", "5");
     EditorMissionTest.choose(editor, "mission.part", "uppdraget");
     editor.choose("mission.fromCheckpoint", 0);
     game.session.frame(GameSessionTest.FRAME);
