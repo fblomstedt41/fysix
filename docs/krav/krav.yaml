@@ -1505,7 +1505,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R10.13
     text: "Uppdragslogiken ska köras i simuleringen och vara deterministisk."
     prio: Ska
@@ -1619,7 +1619,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R11.17
     text: "Editorn ska ha fri panorering och zoom, översiktskarta och tangentbordsgenvägar för de vanligaste verktygen."
     prio: Ska
@@ -1649,7 +1649,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Granskning
-    status: pågår
+    status: klar
   - id: FX_R11.22
     text: "Editorn ska ha ett verktyg för att sätta ihop grupper av skepp som en händelse kan skicka in."
     prio: Ska

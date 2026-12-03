@@ -37,10 +37,11 @@ class TestPlayPanelTest {
   }
 
   /**
-   * A mission on the shipped mission level: a counter counted every second, a timer started and one
-   * not, a flag, a goal to survive, a hidden one, one reached after a second and one an event
-   * fails; and an event that never comes by itself, which sets off a blast where the player starts,
-   * sets the flag, shows the hidden goal and fails the last.
+   * A mission on the test level for missions: a counter counted every second and one set to 40, a
+   * flag cleared and one set, two timers started with different times and one not, a goal to
+   * survive, a hidden one, one reached after a second and one an event fails; and an event that
+   * never comes by itself, which sets off a blast where the player starts, sets the first flag,
+   * shows the hidden goal and fails the last.
    */
   static byte[] panelMission() {
     MissionDef mission =
@@ -51,9 +52,9 @@ class TestPlayPanelTest {
             "",
             new MissionDef.Start("fighter", "", List.of(), 3),
             0,
-            List.of("n"),
-            List.of("f"),
-            List.of("t", "u"),
+            List.of("n", "m"),
+            List.of("f", "g"),
+            List.of("t", "u", "v"),
             List.of(new MissionDef.Text("hej", "Hej!")),
             List.of(
                 goal("överlev", MissionDef.Goal.SURVIVE, true, false, "", 600),
@@ -67,7 +68,10 @@ class TestPlayPanelTest {
                     List.of(),
                     List.of(
                         act(MissionDef.Action.TEXT, "hej", "", 0, 0, 0, 0),
-                        act(MissionDef.Action.TIMER, "t", "", 0, 0, 30, 0)),
+                        act(MissionDef.Action.TIMER, "t", "", 0, 0, 30, 0),
+                        act(MissionDef.Action.TIMER, "v", "", 0, 0, 10, 0),
+                        act(MissionDef.Action.COUNTER, "m", "set", 0, 0, 40, 0),
+                        act(MissionDef.Action.FLAG, "g", "set", 0, 0, 0, 0)),
                     false,
                     0),
                 new MissionDef.Event(
@@ -138,12 +142,16 @@ class TestPlayPanelTest {
     assertEquals("  porten: pågår, dolt", lines.get(goals + 2));
     assertEquals("  klar: nått (1 av 1)", lines.get(goals + 3));
     assertEquals("  miste: pågår (2 av 300)", lines.get(goals + 4));
-    assertEquals(List.of("Räknare:", "  n = 2"), lines.subList(goals + 5, goals + 7));
-    assertEquals(List.of("Flaggor:", "  f: nollställd"), lines.subList(goals + 7, goals + 9));
-    assertEquals("Tidräknare:", lines.get(goals + 9));
-    assertTrue(lines.get(goals + 10).matches("  t: 27\\.\\d s kvar"), lines.get(goals + 10));
-    assertEquals("  u: stoppad", lines.get(goals + 11));
+    // Each counter, flag and timer with its own value, by its name.
+    assertEquals(List.of("Räknare:", "  n = 2", "  m = 40"), lines.subList(goals + 5, goals + 8));
+    assertEquals(
+        List.of("Flaggor:", "  f: nollställd", "  g: satt"), lines.subList(goals + 8, goals + 11));
+    assertEquals("Tidräknare:", lines.get(goals + 11));
+    assertTrue(lines.get(goals + 12).matches("  t: 27\\.\\d s kvar"), lines.get(goals + 12));
+    assertEquals("  u: stoppad", lines.get(goals + 13));
+    assertTrue(lines.get(goals + 14).matches("  v: 7\\.\\d s kvar"), lines.get(goals + 14));
     int events = lines.indexOf("Utlösta händelser:");
+    assertEquals(goals + 15, events, "nothing more of them: " + lines);
     assertEquals(
         List.of("  0.0 s  början", "  1.0 s  sekund", "  2.0 s  sekund"),
         lines.subList(events + 1, events + 4),
@@ -172,40 +180,160 @@ class TestPlayPanelTest {
   }
 
   @Test
+  @Krav("FX_R11.21")
+  void thePanelListsTheLatestEightEventsSetOff() {
+    // The start and nine seconds counted are ten events: the two first are no longer listed.
+    GameSessionTest.Game game = testPlayed("missions/panelen.json", panelMission());
+    play(game, 9.2);
+    List<String> lines = panel(game);
+    int events = lines.indexOf("Utlösta händelser:");
+    assertEquals(
+        List.of(
+            "  2.0 s  sekund",
+            "  3.0 s  sekund",
+            "  4.0 s  sekund",
+            "  5.0 s  sekund",
+            "  6.0 s  sekund",
+            "  7.0 s  sekund",
+            "  8.0 s  sekund",
+            "  9.0 s  sekund"),
+        lines.subList(events + 1, lines.size() - 1));
+  }
+
+  /**
+   * What the player's ship did in a test play, read from the world after every frame: the highest
+   * speed it had, what its shield and its hull lost, and the fuel gone from its tank. The panel's
+   * numbers are compared with these.
+   */
+  private static final class Watched {
+    private final GameSessionTest.Game game;
+    private final double fuelAtStart;
+    private double hull;
+    private double shield;
+    double topSpeed;
+    double hullLost;
+    double shieldLost;
+
+    Watched(GameSessionTest.Game game) {
+      this.game = game;
+      net.force2dev.fysix2.sim.api.ShipStatus status = game.session.view().status(0);
+      fuelAtStart = status.fuel();
+      hull = status.hull();
+      shield = status.shield();
+    }
+
+    void play(double seconds) {
+      for (int f = 0; f < Math.round(seconds * 60); f++) {
+        frame();
+      }
+    }
+
+    void press(String key) {
+      game.session.input().keyDown(key);
+      frame();
+      game.session.input().keyUp(key);
+      frame();
+    }
+
+    private void frame() {
+      game.session.frame(GameSessionTest.FRAME);
+      net.force2dev.fysix2.sim.api.ShipStatus status = game.session.view().status(0);
+      net.force2dev.fysix2.sim.api.ShipState ship = game.session.view().ship(0);
+      topSpeed = Math.max(topSpeed, Math.hypot(ship.velocityX(), ship.velocityY()));
+      // What is lost in a frame; what the shield gains back between hits is not taken off.
+      hullLost += Math.max(0, hull - status.hull());
+      shieldLost += Math.max(0, shield - status.shield());
+      hull = status.hull();
+      shield = status.shield();
+    }
+
+    double speedNow() {
+      net.force2dev.fysix2.sim.api.ShipState ship = game.session.view().ship(0);
+      return Math.hypot(ship.velocityX(), ship.velocityY());
+    }
+
+    double fuelBurnt() {
+      return fuelAtStart - game.session.view().status(0).fuel();
+    }
+  }
+
+  /** The numbers of the panel's two first lines: the time, the fuel, the top speed, the damage. */
+  private static double[] numbers(List<String> lines) {
+    java.util.regex.Matcher first =
+        java.util.regex.Pattern.compile("Tid (\\d+\\.\\d) s   Bränsle (\\d+)")
+            .matcher(lines.get(1));
+    java.util.regex.Matcher second =
+        java.util.regex.Pattern.compile("Toppfart (\\d+) e/s   Skada (\\d+)").matcher(lines.get(2));
+    assertTrue(first.matches() && second.matches(), lines.subList(1, 3).toString());
+    return new double[] {
+      Double.parseDouble(first.group(1)),
+      Double.parseDouble(first.group(2)),
+      Double.parseDouble(second.group(1)),
+      Double.parseDouble(second.group(2))
+    };
+  }
+
+  /**
+   * Compares the panel with a flight that is known: so long played, the engine at full for so long
+   * (the Fighter burns a unit of fuel a second, {@code fuel.engineRate}), the highest speed the
+   * ship had, and what its shield and its hull lost to a blast that went through the shield.
+   */
+  private static void assertPanelShows(
+      List<String> lines, double seconds, double thrustSeconds, Watched watched) {
+    double[] shown = numbers(lines);
+    String panel =
+        lines.subList(1, 3)
+            + " for "
+            + watched.topSpeed
+            + " e/s at most, hull "
+            + watched.hullLost
+            + " and shield "
+            + watched.shieldLost
+            + " lost";
+    assertEquals(seconds, shown[0], 0.11, "the time played: " + panel);
+    assertEquals(thrustSeconds, watched.fuelBurnt(), 0.05, "a unit a second is gone from the tank");
+    assertEquals(thrustSeconds, shown[1], 1e-9, "the fuel burnt: " + panel);
+    assertTrue(watched.topSpeed > 100, "the ship flew: " + panel);
+    assertEquals(watched.topSpeed, shown[2], 1.0, "the highest speed the ship had: " + panel);
+    assertTrue(
+        watched.hullLost > 5 && watched.shieldLost > 5,
+        "the blast went through the shield to the hull: " + panel);
+    assertEquals(
+        watched.hullLost + watched.shieldLost,
+        shown[3],
+        1.0,
+        "the shield's loss and the hull's together: " + panel);
+  }
+
+  @Test
   @Krav("FX_R11.16")
   void theTestPlayShowsItsTimeFuelTopSpeedAndDamage() {
     GameSessionTest.Game game = testPlayed("missions/panelen.json", panelMission());
-    play(game, 0.5);
-    List<String> start = panel(game);
-    assertEquals(List.of("Provspel", "Tid 0.5 s   Bränsle 0"), start.subList(0, 2), "none burnt");
-    assertTrue(start.get(2).startsWith("Toppfart "), start.get(2));
-    assertTrue(start.get(2).endsWith("Skada 0"), "whole: " + start.get(2));
-    // The blast set off by hand where the ship stands hurts it.
-    double hullBefore = game.session.view().status(0).hull();
-    double shieldBefore = game.session.view().status(0).shield();
-    game.press("F7");
-    game.press("F7");
-    game.press("F8");
-    play(game, 0.1);
-    double hullLost = hullBefore - game.session.view().status(0).hull();
-    double shieldLost = shieldBefore - game.session.view().status(0).shield();
-    List<String> lines = panel(game);
-    double damage = Double.parseDouble(lines.get(2).substring(lines.get(2).indexOf("Skada") + 6));
-    assertTrue(hullLost > 0 && shieldLost > 0, "the blast went through the shield to the hull");
-    // What both lost, within the little the shield gains back in a tenth of a second.
-    assertEquals(hullLost + shieldLost, damage, 2.0, "its shield's loss and its hull's: " + lines);
-    play(game, 0.4);
-    // Thrust: fuel burnt, and a top speed.
+    Watched watched = new Watched(game);
+    watched.play(0.5);
+    // Nothing burnt and whole; the ship has sunk the little way down onto its pad.
+    double[] start = numbers(panel(game));
+    assertEquals(List.of("Provspel", "Tid 0.5 s   Bränsle 0"), panel(game).subList(0, 2));
+    assertEquals(watched.topSpeed, start[2], 1.0, "the speed it came down at");
+    assertEquals(0, start[3], "no damage");
+    // The blast set off by hand where the ship stands hurts it and throws it.
+    watched.press("F7");
+    watched.press("F7");
+    watched.press("F8");
+    watched.play(0.4);
+    // Three seconds at full thrust, then two with the engine off: the level's pull slows the ship,
+    // and the top speed is still the highest it had.
     game.session.input().keyDown("Up");
-    play(game, 1.0);
+    watched.play(3.0);
     game.session.input().keyUp("Up");
-    lines = panel(game);
-    assertTrue(lines.get(1).matches("Tid 2\\.[01] s   Bränsle \\d+"), lines.get(1));
-    double fuel = Double.parseDouble(lines.get(1).substring(lines.get(1).lastIndexOf(' ') + 1));
-    assertTrue(fuel > 0, "the engine burnt fuel: " + lines.get(1));
-    String[] second = lines.get(2).split(" ", -1);
-    double top = Double.parseDouble(second[1]);
-    assertTrue(top > 50, "the top speed: " + lines.get(2));
+    watched.play(2.0);
+    assertTrue(
+        watched.speedNow() < watched.topSpeed - 20,
+        "slower now, " + watched.speedNow() + ", than at most, " + watched.topSpeed);
+    // 0.5 s, six frames of keys, 0.4 s, 3 s and 2 s: six seconds in all.
+    assertPanelShows(panel(game), 6.0, 3.0, watched);
+    assertEquals(
+        game.session.view().mission().seconds(), numbers(panel(game))[0], 0.05, "the mission's");
   }
 
   /**
@@ -243,10 +371,10 @@ class TestPlayPanelTest {
   }
 
   @Test
-  @Krav({"FX_R11.16", "FX_R10.10"})
+  @Krav("FX_R11.16")
   void aMissionsPanelShowsTheTimeFuelAndDamageItsStarsAreJudgedBy() {
     // The panel's numbers are a basis for star limits (FX_R11.16): of a mission they are the
-    // mission's own time, fuel and damage, which its stars judge (FX_R10.10, docs/adr/0070, 0071).
+    // mission's own time, fuel and damage, which its stars judge (docs/adr/0070, 0071).
     // The mission is won at one second; the player goes on burning fuel in the end's two seconds,
     // which the stars do not judge and the panel does not count.
     GameSessionTest.Game game = testPlayed("missions/sekunden.json", wonAtOneSecond());
@@ -271,17 +399,34 @@ class TestPlayPanelTest {
   @Test
   @Krav("FX_R11.16")
   void aLevelTestPlayedWithoutAMissionShowsTheSameNumbersAndNothingOfAMission() {
+    // A new level, which has no pull: the ship starts at (1000, 2000) pointing at a mine 50 e
+    // away, made strong enough to go through the shield.
     GameSessionTest.Game game = EditorSessionTest.inEditor();
-    game.session.editor().command(EditorSession.Command.TEST_PLAY);
+    EditorSession editor = game.session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(EditorSession.Tool.MINE);
+    hand.click(1050, 2000);
+    editor.enter("strength", "6000");
+    assertEquals(6000, editor.level().mines().get(0).strength());
+    editor.command(EditorSession.Command.TEST_PLAY);
     game.session.frame(GameSessionTest.FRAME);
-    assertTrue(game.session.matchVisible(), game.session.editor() == null ? "" : "not started");
-    play(game, 1.0);
+    assertTrue(game.session.matchVisible(), String.valueOf(editor.status()));
+    Watched watched = new Watched(game);
+    watched.play(1.0);
     List<String> lines = panel(game);
-    assertEquals(3, lines.size(), lines.toString());
-    assertTrue(lines.get(1).matches("Tid 1\\.\\d s   Bränsle 0"), lines.get(1));
-    assertTrue(lines.get(2).matches("Toppfart \\d+ e/s   Skada 0"), lines.get(2));
-    game.press("F8");
-    play(game, 0.1);
+    assertEquals(
+        List.of("Provspel", "Tid 1.0 s   Bränsle 0", "Toppfart 0 e/s   Skada 0"),
+        lines,
+        "a second standing still, and nothing of a mission");
+    watched.press("F8");
     assertEquals(3, panel(game).size(), "no mission, no event to set off");
+    // Two seconds at full thrust, into the mine, and half a second on.
+    game.session.input().keyDown("Up");
+    watched.play(2.0);
+    game.session.input().keyUp("Up");
+    watched.play(0.5);
+    // A second, two frames of a key, two seconds and a half.
+    assertPanelShows(panel(game), 3.5, 2.0, watched);
+    assertEquals(3, panel(game).size());
   }
 }

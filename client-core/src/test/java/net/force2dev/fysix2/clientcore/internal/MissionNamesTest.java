@@ -29,9 +29,9 @@ class MissionNamesTest {
   @Test
   @Krav("FX_R10.04.32")
   void aMissionThatPlaysASoundTheGameLacksStopsTheGameAtStart() throws IOException {
-    String shipped = new String(TestFiles.bytes("missions/prov.json"), StandardCharsets.UTF_8);
-    String silent = shipped.replace("\"name\": \"explosion\"", "\"name\": \"fanfare\"");
-    assertTrue(!silent.equals(shipped));
+    String prov = new String(TestFiles.bytes("missions/prov.json"), StandardCharsets.UTF_8);
+    String silent = prov.replace("\"name\": \"explosion\"", "\"name\": \"fanfare\"");
+    assertTrue(!silent.equals(prov));
     FormatException error =
         assertThrows(
             FormatException.class,
