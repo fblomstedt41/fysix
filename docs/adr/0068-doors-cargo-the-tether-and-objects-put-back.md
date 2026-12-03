@@ -185,3 +185,18 @@ The physics review at the W7 gate (`docs/waves/W7/flyglabb.md`, B2) found that a
 - **Decision.** A place is clear when no ship, no loose object and no body lies over it. For a body both where it is in this step and where it is after it are asked, so the object waits until the body has passed (`Resets.clear`).
 - **Test.** `ResetTest.anObjectIsNotPutBackWhileABodyLiesOverItsPlace`: a stone that resets is lost while a body in orbit has its middle on the stone's place, and comes back when the two no longer touch; before the change it came back 0.4 e from the body's middle.
 - No shipped level's start is changed by this, and no reference sum: the three reference matches have nothing that is put back.
+
+## Addendum, 2026-12-03: the second audit, the put-back (FX_R07.15, FX_R07.13)
+
+The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`, note 4) planted two faults in `Resets.clear` that passed every test: the place asked for only where each body is now, not where it is after the step; and only the level's first body asked for. The test had one body, which was leaving the place. **No code changed:** the rule above stands as written, and two tests were added to `ResetTest`. The lab was not run and no reference sum moved.
+
+- `anObjectIsNotPutBackInTheStepThatBringsABodyOverItsPlace`: the body comes toward the place. The stone is lost in the step before the one that brings the body within its radius and the stone's of the place; the next step starts with the body clear of the place and ends with the body on it, and the stone is not put back in that step. It comes back when the body has passed.
+- `anObjectIsNotPutBackWhileABodyThatIsNotTheLevelsFirstLiesOverItsPlace`: the test of the addendum above, on a level where a still body far off is listed before the body in orbit.
+
+**Planted again**, each alone with the audit's own text (its `scope3.py`), `:sim:test --tests '*ResetTest*'` run, and the file put back. Both are caught, and the one the audit saw caught is caught still.
+
+| The audit's fault | Where | Caught by |
+|---|---|---|
+| R07a only where the body is now | `Resets.clear` | `ResetTest.anObjectIsNotPutBackInTheStepThatBringsABodyOverItsPlace` |
+| R07c only the level's first body | `Resets.clear` | `ResetTest.anObjectIsNotPutBackWhileABodyThatIsNotTheLevelsFirstLiesOverItsPlace` |
+| R07d the object's own size not counted | `Resets.clear` | all three tests of a body over the place |

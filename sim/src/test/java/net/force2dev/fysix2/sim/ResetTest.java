@@ -246,45 +246,50 @@ class ResetTest {
     assertEquals(0, again.velocityX(), "at rest");
   }
 
-  /** A level whose stone has its place in the way of a body in orbit, and leaves it at a speed. */
-  private static LevelDef inTheWayOfABody(double stoneSpeed) {
-    return TestWorlds.level(4000, 4000)
-        .edge(LevelDef.EDGE_SOFT)
+  /**
+   * A level whose stone has its place in the way of a body in orbit, and leaves it at a speed. The
+   * body in orbit is the level's body 0, or, with a still body far off listed before it, body 1.
+   */
+  private static LevelDef inTheWayOfABody(double stoneSpeed, int body) {
+    TestWorlds.Builder level = TestWorlds.level(4000, 4000).edge(LevelDef.EDGE_SOFT);
+    if (body == 1) {
+      level.body("fjärran", 3500, 500, 50, 1, 100);
+    }
+    return level
         .orbiting("klot", 100, 1, 150, 700, 2000, 500, 120, 145)
         .free(stone("åter", 200, 2000, stoneSpeed, false, true))
         .spawn(3000, 3000, 0)
         .build();
   }
 
-  private static double bodyFromThePlace(Simulation sim) {
-    return Math.hypot(sim.view().body(0).x() - 200, sim.view().body(0).y() - 2000);
+  private static double bodyFromThePlace(Simulation sim, int body) {
+    return Math.hypot(sim.view().body(body).x() - 200, sim.view().body(body).y() - 2000);
   }
 
-  @Test
-  @Krav({"FX_R07.13", "FX_R07.15"})
-  void anObjectIsNotPutBackWhileABodyLiesOverItsPlace() {
+  /** The stone is lost while the body in orbit lies over its place, and is put back after. */
+  private static void lostWithTheBodyOverItsPlace(int body) {
     // The stone's place lies in the way of a body in orbit, as a mission may have it (flyglabb
     // W7, B2). When is the body's middle on the place?
-    Simulation probe = lab(inTheWayOfABody(-600));
+    Simulation probe = lab(inTheWayOfABody(-600, body));
     int over = 0;
     double nearest = Double.MAX_VALUE;
     for (int t = 1; t <= 120 * 125; t++) {
       TestWorlds.coast(probe, 1);
-      if (bodyFromThePlace(probe) < nearest) {
-        nearest = bodyFromThePlace(probe);
+      if (bodyFromThePlace(probe, body) < nearest) {
+        nearest = bodyFromThePlace(probe, body);
         over = t;
       }
     }
     assertTrue(nearest < 5, "the body passes over the place: " + nearest);
     // The stone drifts off over the soft edge, 200 e away, and is lost just then.
-    Simulation sim = lab(inTheWayOfABody(-200 / (over / 120.0)));
+    Simulation sim = lab(inTheWayOfABody(-200 / (over / 120.0), body));
     int lostAt = -1;
     int backAt = -1;
     for (int t = 1; t <= over + 120 * 30 && backAt < 0; t++) {
       List<SimEvent> events = TestWorlds.coast(sim, 1);
       if (lostAt < 0 && find(sim.view(), "åter") == null) {
         lostAt = t;
-        assertTrue(bodyFromThePlace(sim) < 100, "lost with the body over its place");
+        assertTrue(bodyFromThePlace(sim, body) < 100, "lost with the body over its place");
       }
       if (!reset(events).isEmpty()) {
         backAt = t;
@@ -294,10 +299,64 @@ class ResetTest {
     assertTrue(backAt > lostAt, "and put back");
     // The body's radius is 100 and the stone's 10: they do not touch.
     assertTrue(
-        bodyFromThePlace(sim) >= 100 + 10,
-        "when the body had left its place: " + bodyFromThePlace(sim) + " e at step " + backAt);
+        bodyFromThePlace(sim, body) >= 100 + 10,
+        "when the body had left its place: "
+            + bodyFromThePlace(sim, body)
+            + " e at step "
+            + backAt);
     FreeBodyState again = find(sim.view(), "åter");
     assertEquals(200, again.x(), 1e-9, "back where it started");
+  }
+
+  @Test
+  @Krav({"FX_R07.13", "FX_R07.15"})
+  void anObjectIsNotPutBackWhileABodyLiesOverItsPlace() {
+    lostWithTheBodyOverItsPlace(0);
+  }
+
+  @Test
+  @Krav({"FX_R07.13", "FX_R07.15"})
+  void anObjectIsNotPutBackWhileABodyThatIsNotTheLevelsFirstLiesOverItsPlace() {
+    lostWithTheBodyOverItsPlace(1);
+  }
+
+  @Test
+  @Krav({"FX_R07.13", "FX_R07.15"})
+  void anObjectIsNotPutBackInTheStepThatBringsABodyOverItsPlace() {
+    // The body comes toward the place. Which step is the first to leave it touching the place's
+    // stone: nearer than its radius of 100 and the stone's 10?
+    Simulation probe = lab(inTheWayOfABody(-600, 0));
+    int comes = 0;
+    for (int t = 1; comes == 0 && t <= 120 * 60; t++) {
+      TestWorlds.coast(probe, 1);
+      if (bodyFromThePlace(probe, 0) < 100 + 10) {
+        comes = t;
+      }
+    }
+    assertTrue(comes > 2, "the body comes over the place: step " + comes);
+    // The stone drifts off over the soft edge, 200 e away, and is lost in the step before that
+    // one. The place is asked for in the next step, which starts with the body clear of it and
+    // ends with the body on it.
+    Simulation sim = lab(inTheWayOfABody(-200 / ((comes - 1.5) / 120.0), 0));
+    TestWorlds.coast(sim, comes - 2);
+    assertTrue(find(sim.view(), "åter") != null, "the stone is still in the field");
+    TestWorlds.coast(sim, 1);
+    assertEquals(null, find(sim.view(), "åter"), "lost in the step before the body comes");
+    assertTrue(bodyFromThePlace(sim, 0) >= 100 + 10, "the body is clear of the place as yet");
+    List<SimEvent> bringsItOver = TestWorlds.coast(sim, 1);
+    assertTrue(bodyFromThePlace(sim, 0) < 100 + 10, "and after the step it is not");
+    assertEquals(List.of(), reset(bringsItOver), "not put back under the body that comes");
+    // It waits while the body passes, and comes back when the body has left.
+    int backAt = -1;
+    for (int t = comes + 1; t <= comes + 120 * 30 && backAt < 0; t++) {
+      if (!reset(TestWorlds.coast(sim, 1)).isEmpty()) {
+        backAt = t;
+      }
+    }
+    assertTrue(backAt > comes, "put back in the end");
+    assertTrue(
+        bodyFromThePlace(sim, 0) >= 100 + 10,
+        "when the body had left its place: " + bodyFromThePlace(sim, 0) + " e at step " + backAt);
   }
 
   @Test

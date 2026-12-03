@@ -272,3 +272,40 @@ The independent audit of the requirements (`docs/waves/W7/krav-oberoende-b.md`) 
 **Tags removed** (the audit's note 8), from tests that show no clause of the requirement: FX_R07.03.06, FX_R07.03.12 and FX_R07.15 from `FormatsTest.aLevelOfVersionSixGetsNoDoorsNorCargoAndNothingAnchoredOrPutBack`, and FX_R04.24 from `FormatsTest.aTuningFileFromWaveSixGetsTheTethersAndTheCargosValues`: both show what an old file gets (FX_R11.14), not a door, a cargo, an anchored object or a tether. Each of the four keeps the tests that play it.
 
 **Not done here:** the editor's side of the audit is `0071`'s addendum of the same day.
+
+## Addendum, 2026-12-03: the second audit, the mission lines
+
+The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`) planted ten new faults in the mission lines that passed every test: its defects D4, D5 and D6 and its note 3. **No code of the simulation changed.** Every fault was planted in code that is right; what was missing was a test that tells a right game from a wrong one. Only tests were added, all in `MissionEventTest`, so the simulation's behaviour is what it was: the lab was not run for this, and no reference sum moved.
+
+- **"A counter reaches a value" (FX_R10.04.08, D4).** The triggers' line above decides it: "an action makes a counter equal a value". The way there does not matter: counted up, counted down or set. Shown now for the two ways no test took:
+  - `aCounterCountedDownToAValueSetsTheEventOffThatWaitsForIt`: three at the start and one fewer each half second; the event for 2 happens at the first half second and the event for 0 at a second and a half, and not at the start, when the counter was 0 without an action having made it so;
+  - `aCounterSetToAValueFromBelowOrFromAboveSetsTheEventOffThatWaitsForIt`: one counter set from 0 to 5 and one from 9 to 5, each setting off its own event in the step it is set.
+- **"The player lands" (FX_R10.04.10, D5).** The triggers' line above says "on a pad, wall or body of the name, or anywhere". Shown now on a body: `thePlayerLandingOnABodySetsOffTheEventThatNamesTheBodyAndTheOneForAnySurface`. The planet is not the level's first body, and the event that names the other body does not happen.
+  - **A ship does not land on a loose object.** `Landing` lands a ship on a wall, which a pad is, or on a body; a ship that meets a loose object bounces off it (`LooseCollisions`). There is no such landing for an event to wait for, and so no test of one. The audit's fault, "only a landing on a wall counts", is caught by the landing on the body.
+- **The second time (FX_R10.04.10, FX_R10.04.11, D5).** What holds today: an event that happens every time is set off by each landing and by each loss of the player, and one that happens once by the first only.
+  - `thePlayerLandingASecondTimeSetsOffAgainAnEventThatHappensEveryTime`: the ship lifts off the planet with a short burn and the planet takes it down again.
+  - `thePlayerDestroyedASecondTimeSetsOffAgainAnEventThatHappensEveryTime`: a deadly floor, and the ship back at its start point in between.
+  - Each test cites its trigger's requirement only. "Varje gång" is FX_R10.04's, which stays `pågår`; it is not cited on these two, and nothing here sets it done.
+- **The six comparisons (FX_R10.04.14, D6).** `eachOfTheSixComparisonsHoldsOnItsOwnSideOfTheValueAndAtItOrNot`: a counter that is 1, 2, 3, 4 and 5 at five half seconds, and six events that ask it against 3, one for each of `<`, `<=`, `=`, `!=`, `>=` and `>`. Each happens at exactly the half seconds where its comparison holds, so each is played below the value, at it and above it.
+- **A timer started while it runs (FX_R10.05, note 3).** The actions' line above says "starts, or starts again" and no more. **Nothing is decided here.** What the code does today is shown by `aTimerStartedWhileItRunsStartsItsTimeAgainAndRingsOnceWhenThatIsOut`: the timer takes the new time whole, from the step of the action; it rings neither at once nor when the time it was first given is out; it rings once, when the new time is out. Whether that is wanted is question 6.
+
+**Question for the customer, 6** (after the five above). An event starts a timer that is already running. Today the timer starts its time again from then and what was left is forgotten: a timer of a second, started again at half a second, rings once, at a second and a half. Is that wanted, or should a running timer be left to run out, or ring before it starts again?
+
+**Planted again.** Each of the ten with the audit's own text (its `sim1.py`), alone, `:sim:test --tests '*MissionEventTest*'` run, and the file put back by writing its text again. **All ten are caught.**
+
+| The audit's fault | Where | Caught by |
+|---|---|---|
+| S08b no word of a counter that comes down to the value | `Mission.act`, counter | `MissionEventTest.aCounterCountedDownToAValueSetsTheEventOffThatWaitsForIt`, and `aCounterSetToAValueFromBelowOrFromAboveSetsTheEventOffThatWaitsForIt` |
+| S08c no word of a counter set to the value | `Mission.act`, counter | `MissionEventTest.aCounterSetToAValueFromBelowOrFromAboveSetsTheEventOffThatWaitsForIt` |
+| S10a only a landing on a wall counts | `Mission.triggered`, landed | `MissionEventTest.thePlayerLandingOnABodySetsOffTheEventThatNamesTheBodyAndTheOneForAnySurface`, and `thePlayerLandingASecondTimeSetsOffAgainAnEventThatHappensEveryTime` |
+| S10b only the first landing of the match | `Mission.triggered`, landed | `MissionEventTest.thePlayerLandingASecondTimeSetsOffAgainAnEventThatHappensEveryTime` |
+| S11a only the first loss of the match | `Mission.triggered`, player destroyed | `MissionEventTest.thePlayerDestroyedASecondTimeSetsOffAgainAnEventThatHappensEveryTime` |
+| S14b `!=` taken as `=` | `Mission.compare` | `MissionEventTest.eachOfTheSixComparisonsHoldsOnItsOwnSideOfTheValueAndAtItOrNot` |
+| S14c `>` taken as `>=` | `Mission.compare` | the same |
+| S14d `<=` taken as `<` | `Mission.compare` | the same |
+| S05b a running timer is not started again | `Mission.act`, timer | `MissionEventTest.aTimerStartedWhileItRunsStartsItsTimeAgainAndRingsOnceWhenThatIsOut` |
+| S05c a timer started again rings at once | `Mission.act`, timer | the same |
+
+**Requirements.** FX_R10.04.08, FX_R10.04.10, FX_R10.04.11, FX_R10.04.14 and FX_R10.05 were `klar` and stay so; the audit judged each shown as its text reads. FX_R10.04 stays `pågår`.
+
+**Elsewhere.** The landing on a moving body (D8) is in `0070`'s addendum of the same day, the put-back (note 4) in `0068`'s, the play side in `0070` and `0078`, and the editor's side in `0071` and `0074`.

@@ -6,12 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -245,7 +249,7 @@ class AerobaticsTest {
 
   @Test
   @Krav("FX_R13.05")
-  void aShipHoppingOnAMovingBodyHasLandedOnItOnceUntilItHasLeftTheBody() {
+  void aShipHoppingOnAMovingBodyWithoutLeavingItHasLandedOnItOnce() {
     // The same moon and ship as above. Once landed, the pilot gives the engine a step whenever the
     // ship stands, so that it lifts a hair and lands again, over and over (flyglabb W7, B1).
     double period = 2 * Math.PI * 1600 / 120;
@@ -267,6 +271,151 @@ class AerobaticsTest {
     long landings = events.stream().filter(e -> e instanceof SimEvent.Landed).count();
     assertTrue(landings > 20, "it landed again and again: " + landings);
     assertEquals(1, count(events, SimEvent.Stunt.MOVING_LANDING), "and that is one landing");
+  }
+
+  // A small moon the engine beats: 20 e/s² at its surface of radius 100, against the fighter's
+  // 200, going 10 e/s round an orbit of 1600 e. Its near zone is three radii, 300 e from its
+  // middle.
+  private static final double SLOW = 2 * Math.PI * 1600 / 10;
+  private static final double NEAR = 3 * 100;
+
+  private static TestWorlds.Builder withASmallMoon(String id, double phaseDegrees) {
+    return TestWorlds.level(12_000, 12_000)
+        .orbiting(id, 100, 20, 900, 6000, 6000, 1600, SLOW, phaseDegrees);
+  }
+
+  private static double from(Simulation sim, int body) {
+    return Math.hypot(
+        sim.view().ship(0).x() - sim.view().body(body).x(),
+        sim.view().ship(0).y() - sim.view().body(body).y());
+  }
+
+  /** How fast the ship goes away from a body, measured against the body's own motion, in e/s. */
+  private static double leaving(Simulation sim, int body) {
+    ShipState ship = sim.view().ship(0);
+    BodyState b = sim.view().body(body);
+    double dx = ship.x() - b.x();
+    double dy = ship.y() - b.y();
+    return ((ship.velocityX() - b.velocityX()) * dx + (ship.velocityY() - b.velocityY()) * dy)
+        / Math.hypot(dx, dy);
+  }
+
+  /** One step with the nose held out from a body, the engine on or off, and commands. */
+  private static List<SimEvent> noseOutFrom(
+      Simulation sim, int body, boolean engine, Command... commands) {
+    double out =
+        Math.atan2(
+            sim.view().ship(0).y() - sim.view().body(body).y(),
+            sim.view().ship(0).x() - sim.view().body(body).x());
+    List<SimEvent> events = new ArrayList<>();
+    sim.step(
+        new TickInput(
+            sim.tick(),
+            List.of(new PlayerInput(0f, engine ? 1f : 0f, 0, (float) out)),
+            List.of(commands)),
+        events::add);
+    return events;
+  }
+
+  /**
+   * Comes down on a body until the ship stands landed, at most a minute: the nose out, the engine
+   * holding the fall at 25 e/s and off for the last few e, so that it touches down softly.
+   *
+   * @return the events, and in {@code farthest[0]} how far from the body's middle the ship got
+   */
+  private static List<SimEvent> landOn(Simulation sim, int body, double[] farthest) {
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 60 && !sim.view().ship(0).landed(); t++) {
+      boolean brake = leaving(sim, body) < -25 && from(sim, body) > 100 + 6 + 5;
+      events.addAll(noseOutFrom(sim, body, brake));
+      farthest[0] = Math.max(farthest[0], from(sim, body));
+    }
+    return events;
+  }
+
+  @Test
+  @Krav("FX_R13.05")
+  void aShipThatHasLeftAMovingBodysNearZoneAndLandsOnItAgainHasMadeTheStuntAgain() {
+    LevelDef level = withASmallMoon("moon", 0).spawn(7600 + 106, 6000, 0).build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    List<SimEvent> events = new ArrayList<>(landOn(sim, 0, new double[1]));
+    assertTrue(sim.view().ship(0).landed(), "landed on the moon");
+    assertEquals(1, count(events, SimEvent.Stunt.MOVING_LANDING));
+    // Up and out of the near zone, slowly enough for the moon to take the ship back.
+    for (int t = 0; t < 120 * 60 && from(sim, 0) < NEAR + 20; t++) {
+      events.addAll(noseOutFrom(sim, 0, leaving(sim, 0) < 12));
+    }
+    assertTrue(from(sim, 0) >= NEAR + 20, "out of the near zone: " + from(sim, 0));
+    assertEquals(1, count(events, SimEvent.Stunt.MOVING_LANDING), "leaving is no landing");
+    events.addAll(landOn(sim, 0, new double[1]));
+    assertTrue(sim.view().ship(0).landed(), "landed on the moon again");
+    assertEquals(2, count(events, SimEvent.Stunt.MOVING_LANDING), events.toString());
+  }
+
+  @Test
+  @Krav("FX_R13.05")
+  void aShipLostAndComeBackThatLandsOnTheMovingBodyAgainHasMadeTheStuntAgain() {
+    // The ship's start point lies against the moon, which has gone 30 e on when the ship comes
+    // back: it comes back inside the near zone and never leaves it.
+    LevelDef level = withASmallMoon("moon", 0).spawn(7600 + 106, 6000, 0).build();
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                TestWorlds.tuning(),
+                TestWorlds.modern(),
+                List.of(TestWorlds.cannon()),
+                List.of(new Pilot(TestWorlds.fighter(), 0, 3)),
+                0L));
+    List<SimEvent> events = new ArrayList<>(landOn(sim, 0, new double[1]));
+    assertTrue(sim.view().ship(0).landed(), "landed on the moon");
+    assertEquals(1, count(events, SimEvent.Stunt.MOVING_LANDING));
+    // A blast 5 e beside the ship, far stronger than its shield and hull.
+    ShipState ship = sim.view().ship(0);
+    events.addAll(
+        noseOutFrom(sim, 0, false, new Command.Explode(ship.x() + 5, ship.y(), 100_000, 400)));
+    assertTrue(sim.view().status(0).destroyed(), "the ship is lost");
+    for (int t = 0; t < 120 * 10 && sim.view().status(0).destroyed(); t++) {
+      events.addAll(noseOutFrom(sim, 0, false));
+    }
+    assertTrue(!sim.view().status(0).destroyed(), "and has come back");
+    double[] farthest = {from(sim, 0)};
+    events.addAll(landOn(sim, 0, farthest));
+    assertTrue(sim.view().ship(0).landed(), "landed on the moon again");
+    assertTrue(farthest[0] < NEAR, "without having been out of the near zone: " + farthest[0]);
+    assertEquals(2, count(events, SimEvent.Stunt.MOVING_LANDING), events.toString());
+  }
+
+  @Test
+  @Krav("FX_R13.05")
+  void aLandingOnOneMovingBodyIsNotALandingOnAnotherInItsNearZone() {
+    // Two small moons side by side, going round the same point in the same time, the second 250 e
+    // farther out: the gap between them is 50 e, and all of it lies in the near zone of both. The
+    // ship starts against the first, on the side that faces the second.
+    LevelDef level =
+        withASmallMoon("first", 0)
+            .orbiting("second", 100, 20, 900, 6000, 6000, 1600 + 250, SLOW, 0)
+            .spawn(7600 + 106, 6000, 0)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    double[] farthest = new double[1];
+    List<SimEvent> events = new ArrayList<>(landOn(sim, 0, farthest));
+    assertTrue(sim.view().ship(0).landed(), "landed on the first moon");
+    assertEquals(1, count(events, SimEvent.Stunt.MOVING_LANDING));
+    assertEquals("first", stunts(events).get(0).body());
+    // A push off toward the second moon, then the nose out from that one, and down on it.
+    for (int t = 0; t < 120 && leaving(sim, 0) < 20; t++) {
+      events.addAll(noseOutFrom(sim, 0, true));
+    }
+    for (int t = 0; t < 120 * 60 && !sim.view().ship(0).landed(); t++) {
+      events.addAll(noseOutFrom(sim, 1, false));
+      farthest[0] = Math.max(farthest[0], from(sim, 0));
+    }
+    assertTrue(sim.view().ship(0).landed(), "landed");
+    assertTrue(from(sim, 1) < 100 + 6 + 1e-6, "on the second moon: " + from(sim, 1));
+    assertTrue(farthest[0] < NEAR, "never out of the first moon's near zone: " + farthest[0]);
+    assertEquals(2, count(events, SimEvent.Stunt.MOVING_LANDING), events.toString());
+    assertEquals("second", stunts(events).get(1).body());
   }
 
   /** Coasts, the pilot keeping the nose pointing out from the moon, the first body. */

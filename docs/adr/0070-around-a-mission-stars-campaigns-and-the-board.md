@@ -277,7 +277,7 @@ B6 was first planted here with both branches the same, which Error Prone refuses
 The physics review at the W7 gate (`docs/waves/W7/flyglabb.md`, B1) flew Kometen's ship on the comet with a frame of engine whenever it stood: 790 landings and 790 stunts in a minute, 79 000 points against a sling's 100. Every `Landed` on a moving body was told of as the stunt.
 
 - **Decision.** A landing on a moving body is told of once for a ship and a body. It can be told of again when the ship has been out of the body's near zone (the same zone a sling is judged in), or has been destroyed and come back. `Feats` keeps this per ship and body, and it is part of the state sum.
-- **Test.** `AerobaticsTest.aShipHoppingOnAMovingBodyHasLandedOnItOnceUntilItHasLeftTheBody`: a ship that lifts a hair and lands again for a minute lands more than twenty times and earns one stunt; before the change it earned 3 424.
+- **Test.** `AerobaticsTest.aShipHoppingOnAMovingBodyWithoutLeavingItHasLandedOnItOnce` (its name since the second audit, below): a ship that lifts a hair and lands again for a minute lands more than twenty times and earns one stunt; before the change it earned 3 424.
 - **The state sum changed, the physics did not.** With the new state left out of the sum in a copy, the three reference tests passed at their old values. With it in, they are `0xe647ccfbd394ee05` (`DeterminismTest`), `0x9623fde489aaff52` (`MatchDeterminismTest`) and `d1114fd9596a463d` (the version 1 recording sample).
 - **Not decided here:** the review's notes that a sling and a near pass are judged by geometry alone (question 6 above), and that a ship at rest with a moon circling it earns laps.
 
@@ -391,3 +391,24 @@ What the builder saw in them is in the report of the work; what they show is the
 - **Notes mended:** `ProgressDef`'s example names a mission that ships; `Walls`' class comment describes the door's cells as they are since the objects' review; the two reference sums' comments name the re-recording at the gate and the values before; `granssnitt.md` names tuning 6's freeze with 95 names.
 - **Notes left, as open points for the gate report:** the interface's font is named in three places (`InterfaceFontTest`, `TextPainter`, `EditorSkin`), so a painter given another font would not fail the test that ties `TextMetrics` to it (to settle with the visual direction before W9); the window's size is still written in four more places; `EditorScreen.cut()` and `PropertyPanel.cut()` are called by tests only, as `0074` decided; `CampaignCheck.check` lists a line twice for a hand-made campaign whose `after` names a mission twice; no sample file by version exists yet for the mission and campaign formats (needed at their freeze).
 - **Two things round 1 noted that no note had recorded:** a progress file from a newer game is set aside by an older one, as records, profiles and settings are since W5 (a question for the customer: question 14 here); and a test play from a checkpoint starts its computer pilots anew, since the bots see none of the steps wound forward (`0071` should say so; recorded there).
+
+## Addendum 2026-12-03: the second audit, a landing on a moving body made again (FX_R13.05)
+
+The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`, D8) found that the addendum above decides when a landing on a moving body can be told of again, and that no test left the body: with the landing never forgotten when the ship leaves, not forgotten when the ship is lost, and kept as one for every body, each test passed. **No code changed:** `Feats` does what the addendum decides. Three tests were added to `AerobaticsTest`, and the test of the hopping ship was given a name that says what it shows. The lab was not run and no reference sum moved.
+
+The three tests fly on a small moon the engine beats: 20 e/s² at its surface of radius 100, against the Fighter's 200, going 10 e/s round its orbit. The moon of chapter 21, which the earlier tests land on, pulls 200 e/s² at its surface, as much as the Fighter's engine gives with a full tank.
+
+- `aShipThatHasLeftAMovingBodysNearZoneAndLandsOnItAgainHasMadeTheStuntAgain`: the ship lands, goes up out of the near zone of three radii, comes down and lands again: two stunts, and none for leaving.
+- `aShipLostAndComeBackThatLandsOnTheMovingBodyAgainHasMadeTheStuntAgain`: the ship lands and a blast beside it destroys it. Its start point lies against the moon, so it comes back inside the near zone, and it lands again without having been out of the zone: two stunts.
+- `aLandingOnOneMovingBodyIsNotALandingOnAnotherInItsNearZone`: two such moons side by side, the gap between them inside the near zone of both. The ship lands on the first, pushes off and lands on the second without leaving the first's near zone: a stunt for each, each named with its body.
+- `aShipHoppingOnAMovingBodyHasLandedOnItOnceUntilItHasLeftTheBody` is now `aShipHoppingOnAMovingBodyWithoutLeavingItHasLandedOnItOnce`: it never leaves the body, as the audit said, and the first of the three above shows the leaving. What it asserts is unchanged.
+
+**Planted again**, each alone with the audit's own text (its `scope3.py`), `:sim:test --tests '*AerobaticsTest*'` run, and the file put back. **All three are caught.**
+
+| The audit's fault | Where | Caught by |
+|---|---|---|
+| A13b a landing is never a stunt again once made, though the ship leaves | `Feats.follow` | `AerobaticsTest.aShipThatHasLeftAMovingBodysNearZoneAndLandsOnItAgainHasMadeTheStuntAgain` |
+| A13c a ship lost and back has still landed | `Feats.forget` | `AerobaticsTest.aShipLostAndComeBackThatLandsOnTheMovingBodyAgainHasMadeTheStuntAgain` |
+| A13d landed on one body is landed on all | `Feats.step` | `AerobaticsTest.aLandingOnOneMovingBodyIsNotALandingOnAnotherInItsNearZone` |
+
+**Not shown by a test:** "synligt erkännande" in the heat of a match, which is a person's to judge.

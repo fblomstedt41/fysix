@@ -246,6 +246,59 @@ class MissionEventTest {
   }
 
   @Test
+  @Krav({"FX_R10.04.08", "FX_R10.05"})
+  void aCounterCountedDownToAValueSetsTheEventOffThatWaitsForIt() {
+    // Three left at the start, one fewer each half second: none left at a second and a half.
+    MissionDef mission =
+        mission()
+            .counters("left", "rang")
+            .event(on("load", MissionKit.start(), counter("left", "set", 3)))
+            .event(
+                on("less", MissionKit.every(0.5), List.of(), true, 0, counter("left", "add", -1)))
+            .event(
+                on(
+                    "none",
+                    MissionKit.counterReaches("left", 0),
+                    List.of(),
+                    true,
+                    0,
+                    counter("rang", "add", 1)))
+            .event(
+                on(
+                    "two",
+                    MissionKit.counterReaches("left", 2),
+                    List.of(),
+                    true,
+                    0,
+                    counter("rang", "add", 10)))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    List<SimEvent> events = coast(sim, 250);
+    assertEquals(List.of(59L), ticks(events, "two"), "on the way down");
+    assertEquals(List.of(179L), ticks(events, "none"), "not at the start, when it was 0 unchanged");
+    assertEquals(List.of(-1, 11), sim.view().mission().counters());
+  }
+
+  @Test
+  @Krav({"FX_R10.04.08", "FX_R10.05"})
+  void aCounterSetToAValueFromBelowOrFromAboveSetsTheEventOffThatWaitsForIt() {
+    MissionDef mission =
+        mission()
+            .counters("up", "down", "rang")
+            .event(on("high", MissionKit.start(), counter("down", "set", 9)))
+            .event(on("setUp", MissionKit.every(1), counter("up", "set", 5)))
+            .event(on("setDown", MissionKit.every(1.5), counter("down", "set", 5)))
+            .event(on("upFive", MissionKit.counterReaches("up", 5), counter("rang", "add", 1)))
+            .event(on("downFive", MissionKit.counterReaches("down", 5), counter("rang", "add", 1)))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    List<SimEvent> events = coast(sim, 250);
+    assertEquals(List.of(119L), ticks(events, "upFive"));
+    assertEquals(List.of(179L), ticks(events, "downFive"));
+    assertEquals(List.of(5, 5, 2), sim.view().mission().counters());
+  }
+
+  @Test
   @Krav("FX_R10.04.09")
   void aGoalReachedOrFailedSetsAnEventOff() {
     MissionDef mission =
@@ -376,6 +429,109 @@ class MissionEventTest {
     }
     assertTrue(sim.view().status(0).destroyed());
     assertEquals(1, count(sim));
+  }
+
+  /**
+   * The landable planet of chapter 21 with the player ten units above its top, nose up, and a moon
+   * far off; the planet is not the level's first body.
+   */
+  private static LevelDef aboveAPlanet() {
+    return TestWorlds.level(10_000, 10_000)
+        .modes(LevelDef.MODE_MISSION)
+        .body("moon", 8000, 8000, 100, 1, 300)
+        .body("planet", 5000, 5000, 300, 80, 1500)
+        .spawn(5000, 5316, 90)
+        .build();
+  }
+
+  /** An event for each of three surfaces, that happens every time, and one that happens once. */
+  private static MissionDef countingLandings() {
+    return mission()
+        .counters("planet", "moon", "any", "once")
+        .event(landing("planet", "planet", true))
+        .event(landing("moon", "moon", true))
+        .event(landing("any", "", true))
+        .event(landing("once", "", false))
+        .build();
+  }
+
+  private static MissionDef.Event landing(String counter, String surface, boolean repeat) {
+    return on(
+        counter, MissionKit.landed(surface), List.of(), repeat, 0, counter(counter, "add", 1));
+  }
+
+  private static List<SimEvent.Landed> landings(List<SimEvent> events) {
+    return MissionKit.only(events, SimEvent.Landed.class);
+  }
+
+  @Test
+  @Krav("FX_R10.04.10")
+  void thePlayerLandingOnABodySetsOffTheEventThatNamesTheBodyAndTheOneForAnySurface() {
+    Simulation sim = play(aboveAPlanet(), countingLandings());
+    List<SimEvent> events = coast(sim, 360);
+    assertEquals(1, landings(events).size(), events.toString());
+    assertEquals(SimEvent.Surface.BODY, landings(events).get(0).surface());
+    assertEquals("planet", landings(events).get(0).surfaceId());
+    long at = landings(events).get(0).tick();
+    assertEquals(List.of(at), ticks(events, "planet"));
+    assertEquals(List.of(at), ticks(events, "any"));
+    assertEquals(List.of(), ticks(events, "moon"), "the body it did not land on");
+    assertEquals(List.of(1, 0, 1, 1), sim.view().mission().counters());
+  }
+
+  @Test
+  @Krav("FX_R10.04.10")
+  void thePlayerLandingASecondTimeSetsOffAgainAnEventThatHappensEveryTime() {
+    Simulation sim = play(aboveAPlanet(), countingLandings());
+    List<SimEvent> events = new ArrayList<>(coast(sim, 360));
+    assertTrue(sim.view().ship(0).landed());
+    // A short burn lifts the ship, and the planet takes it down again.
+    events.addAll(run(sim, 12, UP));
+    assertTrue(!sim.view().ship(0).landed(), "it has lifted");
+    for (int t = 0; t < 1200 && landings(events).size() < 2; t++) {
+      events.addAll(coast(sim, 1));
+    }
+    assertEquals(2, landings(events).size(), events.toString());
+    List<Long> at = landings(events).stream().map(SimEvent.Landed::tick).toList();
+    assertEquals(at, ticks(events, "planet"), "at each landing");
+    assertEquals(at, ticks(events, "any"));
+    assertEquals(
+        List.of(at.get(0)), ticks(events, "once"), "an event that happens once: the first");
+    assertEquals(List.of(2, 0, 2, 1), sim.view().mission().counters());
+  }
+
+  @Test
+  @Krav("FX_R10.04.11")
+  void thePlayerDestroyedASecondTimeSetsOffAgainAnEventThatHappensEveryTime() {
+    // The player falls onto a deadly floor, comes back at the start point and falls again.
+    LevelDef level = MissionKit.level().uniformGravity(0, -100).deadlyWalls().build();
+    MissionDef mission =
+        mission()
+            .counters("every", "once")
+            .event(
+                on(
+                    "every",
+                    MissionKit.playerDestroyed(),
+                    List.of(),
+                    true,
+                    0,
+                    counter("every", "add", 1)))
+            .event(on("once", MissionKit.playerDestroyed(), counter("once", "add", 1)))
+            .build();
+    Simulation sim = play(level, mission);
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 2400 && MissionKit.only(events, SimEvent.Destroyed.class).size() < 2; t++) {
+      events.addAll(coast(sim, 1));
+    }
+    List<Long> at =
+        MissionKit.only(events, SimEvent.Destroyed.class).stream()
+            .map(SimEvent.Destroyed::tick)
+            .toList();
+    assertEquals(2, at.size(), events.toString());
+    assertEquals(1, MissionKit.only(events, SimEvent.Respawned.class).size(), "back in between");
+    assertEquals(at, ticks(events, "every"), "at each loss");
+    assertEquals(List.of(at.get(0)), ticks(events, "once"));
+    assertEquals(List.of(2, 1), sim.view().mission().counters());
   }
 
   @Test
@@ -554,6 +710,63 @@ class MissionEventTest {
     assertTrue(sim.view().mission().timers().get(0) > 0);
     assertEquals(List.of(120L), ticks(coast(sim, 70), "longRings"));
     assertEquals(List.of(-1.0, -1.0), sim.view().mission().timers());
+  }
+
+  /** An event that asks every half second whether the counter "n" compares so with three. */
+  private static MissionDef.Event asking(String id, String compare) {
+    return on(id, MissionKit.every(0.5), List.of(MissionKit.counterIs("n", compare, 3)), true, 0);
+  }
+
+  @Test
+  @Krav("FX_R10.04.14")
+  void eachOfTheSixComparisonsHoldsOnItsOwnSideOfTheValueAndAtItOrNot() {
+    // "n" is 1, 2, 3, 4 and 5 at the five half seconds: below three, at it and above it.
+    MissionDef mission =
+        mission()
+            .counters("n")
+            .event(on("add", MissionKit.every(0.5), List.of(), true, 0, counter("n", "add", 1)))
+            .event(asking("less", "<"))
+            .event(asking("atMost", "<="))
+            .event(asking("equal", "="))
+            .event(asking("other", "!="))
+            .event(asking("atLeast", ">="))
+            .event(asking("more", ">"))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    List<SimEvent> events = coast(sim, 310);
+    assertEquals(List.of(59L, 119L, 179L, 239L, 299L), ticks(events, "add"));
+    assertEquals(List.of(59L, 119L), ticks(events, "less"));
+    assertEquals(List.of(59L, 119L, 179L), ticks(events, "atMost"));
+    assertEquals(List.of(179L), ticks(events, "equal"));
+    assertEquals(List.of(59L, 119L, 239L, 299L), ticks(events, "other"));
+    assertEquals(List.of(179L, 239L, 299L), ticks(events, "atLeast"));
+    assertEquals(List.of(239L, 299L), ticks(events, "more"));
+  }
+
+  @Test
+  @Krav("FX_R10.05")
+  void aTimerStartedWhileItRunsStartsItsTimeAgainAndRingsOnceWhenThatIsOut() {
+    // What the game does today; the customer has not been asked (docs/adr/0067, the second audit).
+    // A second's timer from the start is started again, for a second, at half a second.
+    MissionDef mission =
+        mission()
+            .timers("clock")
+            .event(on("set", MissionKit.start(), MissionKit.timer("clock", 1)))
+            .event(on("again", MissionKit.every(0.5), MissionKit.timer("clock", 1)))
+            .event(on("rings", MissionKit.timerEnds("clock"), List.of(), true, 0))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    List<SimEvent> events = coast(sim, 59);
+    assertEquals(0.5 + 2.0 / 120, sim.view().mission().timers().get(0), 1e-9, "half of it left");
+    events.addAll(coast(sim, 1));
+    assertEquals(List.of(59L), ticks(events, "again"));
+    assertEquals(1.0, sim.view().mission().timers().get(0), 1e-9, "its whole time again");
+    events.addAll(coast(sim, 240));
+    assertEquals(
+        List.of(179L),
+        ticks(events, "rings"),
+        "not when it was started again, not a second from the start: a second from the new start");
+    assertEquals(-1, sim.view().mission().timers().get(0));
   }
 
   @Test
