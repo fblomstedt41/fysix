@@ -4,8 +4,9 @@ import java.util.List;
 
 /**
  * The player's own files, kept in the user's directory and not in the game's, so that they survive
- * an update of the game (FX_R19.09): the settings, the best times, the profiles and the player's
- * own levels (FX_R18.14). The program around the game decides where they lie.
+ * an update of the game (FX_R19.09): the settings, the best times, the profiles, the progress in
+ * missions (docs/adr/0070) and the player's own levels (FX_R18.14). The program around the game
+ * decides where they lie.
  */
 public interface HomeFiles {
 

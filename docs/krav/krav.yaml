@@ -1499,7 +1499,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R10.12
     text: "Mål och händelser ska peka på föremål med de namn de fått i editorn. Byter ett föremål namn ska alla hänvisningar följa med; tas det bort ska editorn varna."
     prio: Ska
@@ -1805,7 +1805,7 @@ krav:
     prio: Bör
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R13.07
     text: "En turnering för upp till åtta lokala spelare ska kunna spelas, alla mot alla, med 3 poäng för vinst och 1 för oavgjort."
     prio: Bör
@@ -1823,7 +1823,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R13.10
     text: "I flerspelarlägen ska alla skepp och vapen vara tillgängliga från början."
     prio: Ska
@@ -2460,7 +2460,7 @@ krav:
     prio: Ska
     vag: W5
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R19.10
     text: "En trasig inställnings-, profil- eller sparfil ska sparas undan och ersättas med förval, med ett besked till spelaren."
     prio: Ska

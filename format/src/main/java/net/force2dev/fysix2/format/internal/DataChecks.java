@@ -3,9 +3,12 @@ package net.force2dev.fysix2.format.internal;
 import java.util.Map;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.format.api.BotsDef;
+import net.force2dev.fysix2.format.api.CampaignDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.LaidMineDef;
+import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
+import net.force2dev.fysix2.format.api.ProgressDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -357,6 +360,102 @@ public final class DataChecks {
         "textScale: must be 0.75 to 2");
     require(!settings.language().isBlank(), source, "language: must not be empty");
     return settings;
+  }
+
+  /**
+   * Rejects a campaign that names no mission, names one twice, or opens a mission by one that is
+   * not listed before it, which would wait for ever (FX_R10.11).
+   *
+   * @param campaign the campaign as read
+   * @param source the file's name, for the message
+   * @return the same campaign
+   * @throws FormatException naming the file and the first field that is wrong
+   */
+  public static CampaignDef campaign(CampaignDef campaign, String source) {
+    require(campaign.name() != null && !campaign.name().isBlank(), source, "name: must be given");
+    require(campaign.description() != null, source, "description: must be given, maybe empty");
+    require(
+        whole(campaign.missions()) && !campaign.missions().isEmpty(),
+        source,
+        "missions: a list of at least one mission");
+    java.util.List<String> listed = new java.util.ArrayList<>();
+    for (int m = 0; m < campaign.missions().size(); m++) {
+      CampaignDef.Entry entry = campaign.missions().get(m);
+      String where = "missions[" + m + "]";
+      require(
+          entry.mission() != null && !entry.mission().isBlank(),
+          source,
+          where + ".mission: the mission's file");
+      require(
+          !listed.contains(entry.mission()),
+          source,
+          where + ".mission: '" + entry.mission() + "' is listed more than once");
+      require(whole(entry.after()), source, where + ".after: a list, empty for none");
+      java.util.List<String> named = new java.util.ArrayList<>();
+      for (String before : entry.after()) {
+        require(
+            listed.contains(before),
+            source,
+            where
+                + ".after: '"
+                + before
+                + "' is not a mission listed before it, so it could never be opened");
+        require(
+            !named.contains(before),
+            source,
+            where + ".after: '" + before + "' is named more than once");
+        named.add(before);
+      }
+      listed.add(entry.mission());
+    }
+    return campaign;
+  }
+
+  /**
+   * Rejects progress of no meaning: a mission without a name, stars outside 0 to 3, or one player's
+   * win of a mission given twice, whatever the case of the name (FX_R10.11).
+   *
+   * @param progress the progress as read
+   * @param source the file's name, for the message
+   * @return the same progress
+   * @throws FormatException naming the file and the first field that is wrong
+   */
+  public static ProgressDef progress(ProgressDef progress, String source) {
+    require(whole(progress.won()), source, "won: a list, empty when nothing is won");
+    java.util.List<String> seen = new java.util.ArrayList<>();
+    for (int i = 0; i < progress.won().size(); i++) {
+      ProgressDef.Entry entry = progress.won().get(i);
+      String where = "won[" + i + "]";
+      require(entry.player() != null, source, where + ".player: a profile's name, or empty");
+      require(
+          entry.mission() != null && !entry.mission().isBlank(),
+          source,
+          where + ".mission: the mission's file");
+      require(
+          entry.stars() >= 0 && entry.stars() <= MissionDef.MOST_STARS,
+          source,
+          where + ".stars: 0 to " + MissionDef.MOST_STARS);
+      String key = entry.player().toLowerCase(java.util.Locale.ROOT) + "\n" + entry.mission();
+      require(
+          !seen.contains(key),
+          source,
+          where + ": '" + entry.player() + "' has won '" + entry.mission() + "' once already");
+      seen.add(key);
+    }
+    return progress;
+  }
+
+  /** A list that is there and holds no gap. */
+  private static boolean whole(java.util.List<?> list) {
+    if (list == null) {
+      return false;
+    }
+    for (Object item : list) {
+      if (item == null) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**

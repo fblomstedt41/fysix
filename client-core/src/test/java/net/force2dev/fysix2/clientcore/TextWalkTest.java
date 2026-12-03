@@ -719,7 +719,14 @@ class TextWalkTest {
               // A person's time that beats the saved one: BestTimesTest.
               "records.new",
               // Every wave beaten: WavesGameTest.
-              "results.wavesWon"));
+              "results.wavesWon",
+              // A locked mission chosen, a won one's stars in its row, a profile's progress and a
+              // broken progress file: CampaignGameTest, in both languages.
+              "setup.lockedMission",
+              "setup.lockedStart",
+              "setup.missionStars",
+              "profile.progress",
+              "notice.progress"));
 
   @Test
   @Krav("FX_R16.09")

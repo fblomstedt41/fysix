@@ -71,6 +71,12 @@ public final class GameFlow {
   private final AudioDirector audio;
   private final BestTimes bestTimes;
 
+  /** The missions each player has won, and their stars (FX_R10.11, FX_R13.09). */
+  private final Progress progress;
+
+  /** Whose progress the mission played adds to: a profile's name, or empty for none. */
+  private String missionPlayer = "";
+
   /** What the results say of the best time, after a race. */
   private final List<String> recordLines = new ArrayList<>();
 
@@ -148,6 +154,7 @@ public final class GameFlow {
     this.setup = data == null ? null : makeSetup(data);
     this.state = data == null ? State.FAILED : State.MAIN;
     this.bestTimes = data == null ? null : new BestTimes(environment.home(), environment.logger());
+    this.progress = data == null ? null : new Progress(environment.home(), environment.logger());
     this.profiles =
         data == null ? null : new ProfileStore(environment.home(), environment.logger());
     this.audio =
@@ -320,6 +327,7 @@ public final class GameFlow {
         series.matchEnded(match.view().match().winner());
         keepBestTime();
         keepProfileStats();
+        keepProgress();
         go(State.RESULTS);
         resultsLock = RESULTS_LOCK_SECONDS;
       }
@@ -451,6 +459,8 @@ public final class GameFlow {
             message = texts().format("profile.keysTaken", keysFrom + 1);
           }
           case 3 -> {
+            // The profile's wins go with it (FX_R13.09).
+            progress.forget(p.name());
             profiles.remove(profileIndex);
             go(State.PROFILES);
           }
@@ -459,6 +469,10 @@ public final class GameFlow {
       }
       case SETUP -> {
         if (row == setup.startRow()) {
+          if (setup.mission() && !stillToWin().isEmpty()) {
+            // A mission of a campaign opens once the ones it names are won (FX_R10.11).
+            return;
+          }
           String clash = keyClash();
           if (!clash.isEmpty()) {
             message = clash;
@@ -598,6 +612,7 @@ public final class GameFlow {
       }
     }
     input = new InputMapper(SettingsEditor.withPlayers(settings, controls));
+    missionPlayer = progressPlayer();
     match = new GameMatch(data, setup, input, settings, environment.build(), texts(), seated);
     go(State.MATCH);
   }
@@ -671,6 +686,98 @@ public final class GameFlow {
     }
   }
 
+  /**
+   * Keeps a won mission, with its stars, in the progress of the player who flew it: the first
+   * seat's profile, or the player without one (FX_R10.11, FX_R13.09).
+   */
+  private void keepProgress() {
+    if (match.mission != null && match.view().mission().won()) {
+      progress.win(missionPlayer, match.missionPath, match.view().mission().stars());
+    }
+  }
+
+  /**
+   * Whose progress the mission setup shows and a win adds to: the profile of the first seat that
+   * plays, by its name, or empty for the player without one (FX_R13.09).
+   */
+  private String progressPlayer() {
+    List<Integer> playing = setup.players();
+    int chosen = playing.isEmpty() ? -1 : setup.profileOf(playing.get(0));
+    return chosen < 0 ? "" : profiles.get(chosen).name();
+  }
+
+  /** The missions still to win before the mission chosen is open; none when it is. */
+  private List<String> stillToWin() {
+    String path = data.missionPaths.get(setup.level);
+    return progress.stillToWin(data.campaignOf(path), progressPlayer(), path);
+  }
+
+  /** The names of missions, by their files. */
+  private String missionNames(List<String> paths) {
+    List<String> names = new ArrayList<>();
+    for (String path : paths) {
+      names.add(data.missions.get(data.missionPaths.indexOf(path)).name());
+    }
+    return String.join(", ", names);
+  }
+
+  /**
+   * The setup's rows in the mode Mission: the mission's row says whether it is locked, or shows the
+   * best stars it has earned; a locked mission cannot be started (FX_R10.11, FX_R13.06).
+   */
+  private List<MenuRow> missionRows(Texts texts) {
+    List<MenuRow> rows = new ArrayList<>(setup.rows(texts));
+    MenuRow row = rows.get(1);
+    String name = data.missions.get(setup.level).name();
+    int stars = progress.stars(progressPlayer(), data.missionPaths.get(setup.level));
+    int of = data.missions.get(setup.level).stars().size();
+    String value =
+        !stillToWin().isEmpty()
+            ? texts.format("setup.lockedMission", name)
+            : stars != Progress.NOT_WON && of > 0
+                ? texts.format("setup.missionStars", name, Stars.marks(stars, of))
+                : name;
+    rows.set(1, new MenuRow(row.label(), value, row.enabled()));
+    if (!stillToWin().isEmpty()) {
+      int start = setup.startRow();
+      rows.set(start, new MenuRow(rows.get(start).label(), texts.get("setup.lockedStart"), false));
+    }
+    return rows;
+  }
+
+  /**
+   * Under the briefing: the campaign of the mission chosen, its missions in order, each with its
+   * best stars or what is still to win before it opens; the chosen one marked (FX_R10.11,
+   * FX_R13.06).
+   */
+  private List<String> campaignLines(Texts texts) {
+    List<String> lines = new ArrayList<>();
+    String chosen = data.missionPaths.get(setup.level);
+    var campaign = data.campaignOf(chosen);
+    if (campaign == null) {
+      return lines;
+    }
+    String player = progressPlayer();
+    lines.add("");
+    lines.add(texts.format("campaign.title", campaign.name()));
+    lines.addAll(wrap(campaign.description(), DESCRIPTION_WIDTH));
+    for (int m = 0; m < campaign.missions().size(); m++) {
+      String path = campaign.missions().get(m).mission();
+      var mission = data.missions.get(data.missionPaths.indexOf(path));
+      List<String> missing = progress.stillToWin(campaign, player, path);
+      String line =
+          missing.isEmpty()
+              ? texts.format(
+                  "campaign.open",
+                  m + 1,
+                  mission.name(),
+                  Stars.marks(Math.max(0, progress.stars(player, path)), mission.stars().size()))
+              : texts.format("campaign.locked", m + 1, mission.name(), missionNames(missing));
+      lines.add((path.equals(chosen) ? "> " : "  ") + line.stripTrailing());
+    }
+    return lines;
+  }
+
   /** The text of a profile's colour. */
   private static String colourKey(String colour) {
     return switch (colour) {
@@ -740,6 +847,8 @@ public final class GameFlow {
       ProfilesDef.Profile p = profiles.get(profileIndex);
       profiles.set(
           profileIndex, new ProfilesDef.Profile(name, p.colour(), p.controls(), p.stats()));
+      // The profile's wins keep to it under its new name (FX_R13.09).
+      progress.rename(p.name(), name);
     }
     keysFrom = 0;
     go(State.PROFILE);
@@ -788,7 +897,7 @@ public final class GameFlow {
               new MenuRow(texts.get("main.settings"), "", true),
               new MenuRow(texts.get("main.profiles"), "", true),
               new MenuRow(texts.get("menu.quit"), "", true));
-      case SETUP -> setup.rows(texts);
+      case SETUP -> setup.mission() ? missionRows(texts) : setup.rows(texts);
       case PAUSE ->
           List.of(
               new MenuRow(texts.get("pause.resume"), "", true),
@@ -899,6 +1008,10 @@ public final class GameFlow {
                 texts.format("profile.stats2", s.shotsFired(), s.hits()),
                 texts.format("profile.stats3", s.kills(), s.losses(), s.ownCrashes()),
                 texts.format("profile.stats4", Texts.number(s.flightSeconds(), 0)),
+                texts.format(
+                    "profile.progress",
+                    progress.wins(profiles.get(profileIndex).name()),
+                    progress.allStars(profiles.get(profileIndex).name())),
                 message),
             texts.get("help.change"));
       }
@@ -931,9 +1044,10 @@ public final class GameFlow {
    */
   private List<String> setupLines() {
     if (setup.mission()) {
-      // A mission is told by its briefing.
+      // A mission is told by its briefing, and its campaign follows.
       List<String> lines =
           new ArrayList<>(wrap(data.missions.get(setup.level).briefing(), DESCRIPTION_WIDTH));
+      lines.addAll(campaignLines(texts()));
       lines.add(message);
       return lines;
     }
@@ -1019,6 +1133,7 @@ public final class GameFlow {
             List.of(
                 store.notice(texts),
                 bestTimes == null ? "" : bestTimes.notice(texts),
+                progress == null ? "" : progress.notice(texts),
                 profiles == null ? "" : profiles.notice(texts)));
     for (String broken : brokenOwnLevels) {
       all.add(texts.format("notice.ownLevel", broken));

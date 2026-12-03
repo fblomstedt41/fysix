@@ -287,6 +287,46 @@ public final class Formats {
   }
 
   /**
+   * Reads a campaign (FX_R10.11, docs/adr/0070) and checks that it names at least one mission, none
+   * twice, and opens each only by missions listed before it. Whether the missions are the game's is
+   * the game's check.
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the campaign
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static CampaignDef readCampaign(InputStream in, String source) {
+    return DataChecks.campaign(
+        JsonCodec.read(in, source, CampaignDef.class, NO_MIGRATIONS, FormatVersion.CAMPAIGN),
+        source);
+  }
+
+  /**
+   * Reads the missions the players have won (FX_R10.11, FX_R13.09, docs/adr/0070).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the progress
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static ProgressDef readProgress(InputStream in, String source) {
+    return DataChecks.progress(
+        JsonCodec.read(in, source, ProgressDef.class, NO_MIGRATIONS, FormatVersion.PROGRESS),
+        source);
+  }
+
+  /**
+   * Writes the missions the players have won as readable JSON.
+   *
+   * @param progress the progress
+   * @param out receives the JSON text
+   */
+  public static void writeProgress(ProgressDef progress, OutputStream out) {
+    JsonCodec.write(progress, out);
+  }
+
+  /**
    * Reads the parameters of a sound.
    *
    * @param in the JSON text

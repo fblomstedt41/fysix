@@ -46,6 +46,9 @@ public final class GameMatch {
   /** The mission played, in the mode Mission (FX_R09.01.03); null for any other mode. */
   final MissionDef mission;
 
+  /** The mission's file, which names it in the progress (FX_R10.11); empty for no mission. */
+  final String missionPath;
+
   /** The player, 0 to 3, who flies each slot. */
   final List<Integer> players;
 
@@ -75,6 +78,7 @@ public final class GameMatch {
     this.input = input;
     mode = setup.modeName();
     mission = setup.mission() ? data.missions.get(setup.level) : null;
+    missionPath = mission == null ? "" : data.missionPaths.get(setup.level);
     int index = mission == null ? data.levelsFor(MatchSetup.levelMode(mode)).get(setup.level) : -1;
     level = mission == null ? data.levels.get(index) : data.missionLevels.get(setup.level);
     levelPath = mission == null ? data.levelPaths.get(index) : mission.level();
@@ -252,6 +256,7 @@ public final class GameMatch {
     level = edited;
     levelPath = "";
     mission = null;
+    missionPath = "";
     mode =
         edited.modes().contains(MatchSetup.RACE) && !edited.gates().isEmpty()
             ? MatchSetup.RACE

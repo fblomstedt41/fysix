@@ -12,6 +12,7 @@ import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.editorcore.api.EditorDefaults;
 import net.force2dev.fysix2.editorcore.api.PlayData;
 import net.force2dev.fysix2.format.api.BotsDef;
+import net.force2dev.fysix2.format.api.CampaignDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -55,10 +56,23 @@ public final class GameData {
    * The missions that ship with the game, in the order the menu offers them (FX_R09.01.03,
    * docs/adr/0067): each names its level, which is made for missions only.
    */
-  public static final List<String> MISSIONS = List.of("missions/prov.json");
+  public static final List<String> MISSIONS =
+      List.of("missions/prov.json", "missions/provflygning.json");
 
   /** The shipped missions, in the order of {@link #MISSIONS}. */
   final List<MissionDef> missions = new ArrayList<>();
+
+  /** The file of each mission in {@link #missions}. */
+  final List<String> missionPaths = new ArrayList<>();
+
+  /**
+   * The campaigns that ship with the game (FX_R10.11, docs/adr/0070): each orders some of {@link
+   * #MISSIONS}.
+   */
+  public static final List<String> CAMPAIGNS = List.of("campaigns/prov.json");
+
+  /** The shipped campaigns, in the order of {@link #CAMPAIGNS}. */
+  final List<CampaignDef> campaigns = new ArrayList<>();
 
   /** The level of each mission in {@link #missions}. */
   final List<LevelDef> missionLevels = new ArrayList<>();
@@ -150,6 +164,9 @@ public final class GameData {
     for (String path : MISSIONS) {
       readMission(read, path);
     }
+    for (String path : CAMPAIGNS) {
+      readCampaign(read, path);
+    }
     bots = Formats.readBots(bytes(read, "data/bots.json"), "data/bots.json");
     for (String level : DuelSetup.BOT_LEVELS) {
       // The setup names each level it offers; one the file lacks is found here, not in a match.
@@ -235,6 +252,40 @@ public final class GameData {
     }
     missions.add(mission);
     missionLevels.add(level);
+    missionPaths.add(path);
+  }
+
+  /**
+   * Reads a campaign, and throws, naming its file, when it names a mission the game does not have
+   * (FX_R10.11).
+   */
+  private void readCampaign(Function<String, byte[]> read, String path) {
+    CampaignDef campaign = Formats.readCampaign(bytes(read, path), path);
+    for (int m = 0; m < campaign.missions().size(); m++) {
+      String mission = campaign.missions().get(m).mission();
+      if (!missionPaths.contains(mission)) {
+        throw new FormatException(
+            path, "missions[" + m + "].mission: the game has no mission '" + mission + "'");
+      }
+    }
+    campaigns.add(campaign);
+  }
+
+  /**
+   * The campaign a mission belongs to: the first that lists it.
+   *
+   * @param mission the mission's file
+   * @return the campaign, or null for a mission that belongs to none
+   */
+  CampaignDef campaignOf(String mission) {
+    for (CampaignDef campaign : campaigns) {
+      for (CampaignDef.Entry entry : campaign.missions()) {
+        if (entry.mission().equals(mission)) {
+          return campaign;
+        }
+      }
+    }
+    return null;
   }
 
   /** The names of the shipped missions, in order. */

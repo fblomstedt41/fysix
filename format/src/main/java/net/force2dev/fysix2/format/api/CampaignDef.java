@@ -1,0 +1,37 @@
+package net.force2dev.fysix2.format.api;
+
+import java.util.List;
+
+/**
+ * A campaign, format version 1 (FX_R10.11, docs/adr/0070): missions in the order the campaign shows
+ * them, each opened when the player has won every mission it names. It lies in a file of its own,
+ * {@code campaigns/<name>.json}, and names its missions by their paths among the game's files.
+ *
+ * @param formatVersion version of the file format, see {@link FormatVersion}
+ * @param name the campaign's name, shown to the player
+ * @param description what the player is told of the campaign; may be empty
+ * @param missions the missions, in order; at least one
+ */
+public record CampaignDef(
+    int formatVersion, String name, String description, List<Entry> missions) {
+
+  /** Copies the list; a list that is missing or holds a gap is kept for the format's check. */
+  public CampaignDef {
+    missions = MissionDef.copy(missions);
+  }
+
+  /**
+   * A mission of the campaign.
+   *
+   * @param mission the mission's path among the game's files, such as {@code missions/prov.json}
+   * @param after the missions of this campaign, by path, that must all be won before this one is
+   *     opened; each is listed before it. Empty for a mission open from the start
+   */
+  public record Entry(String mission, List<String> after) {
+
+    /** Copies the list. */
+    public Entry {
+      after = MissionDef.copy(after);
+    }
+  }
+}

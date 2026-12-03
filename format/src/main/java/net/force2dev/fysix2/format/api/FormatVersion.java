@@ -68,5 +68,11 @@ public final class FormatVersion {
   /** The mission format this build reads (docs/adr/0067). */
   public static final int MISSION = 1;
 
+  /** The campaign format this build reads (docs/adr/0070). */
+  public static final int CAMPAIGN = 1;
+
+  /** The format of the missions the players have won, which this build writes (docs/adr/0070). */
+  public static final int PROGRESS = 1;
+
   private FormatVersion() {}
 }
