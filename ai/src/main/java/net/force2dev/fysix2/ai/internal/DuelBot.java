@@ -888,9 +888,15 @@ public final class DuelBot implements Bot {
         double aside = StrictMath.abs(-dx * upY + dy * upX);
         double overX = other.x() + upX * values.standoff();
         double overY = other.y() + upY * values.standoff();
-        if ((height < values.standoff() / 2 || aside > height)
+        // Holding, it falls toward the target in the pull, firing as it comes. Where nothing pulls
+        // it, it holds only within its gun's reach, the shot's speed times its life; farther off
+        // it comes nearer, or it would hang there for good (level review W6, B2).
+        Vec2 pullHere = view.gravityAt(ship.x(), ship.y());
+        boolean adrift = pullHere.x() == 0 && pullHere.y() == 0;
+        boolean outOfReach = adrift && distance > muzzleSpeed * shotLife;
+        if ((height < values.standoff() / 2 || aside > height || outOfReach)
             && Walls.clearLine(view.walls(), ship.x(), ship.y(), overX, overY)) {
-          return steer(ship, me, overX, overY, view.gravityAt(ship.x(), ship.y()));
+          return steer(ship, me, overX, overY, pullHere);
         }
         return new PlayerInput(0f, 0f, 0, (float) aim);
       }
