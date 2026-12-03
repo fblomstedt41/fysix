@@ -8,6 +8,7 @@ import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
@@ -40,12 +41,32 @@ final class Flight {
   /** How wide a berth the ship gives a wall it flies round, in e. */
   private static final double WALL_ROOM = 45;
 
+  /** How far above its spot a landing lets the engine go and falls from, in e. */
+  private static final double LANDING_HEIGHT = 14;
+
+  /** The most speed along the ground a landing starts its fall with, in e/s. */
+  private static final double LANDING_SLIDE = 8;
+
+  /** The speed of a fall that a landing brakes against, in e/s. */
+  private static final double LANDING_FALL = 35;
+
+  /** The share of the speed that breaks a rope coming taut that a pilot minding it allows. */
+  private static final double ROPE_CARE = 0.4;
+
   /** The share of the engine a planned braking counts on, so that it has some to spare. */
   private static final double BRAKING = 0.45;
 
   private final double turnStop;
   private final double turnRate;
   private final double softCap;
+  private final double tether;
+
+  /** The speed at which a rope coming taut pulls as hard as it can take, for a mass of one. */
+  private final double ropeSpeed;
+
+  /** What hangs on the tether and is minded in this frame; null when the pilot minds nothing. */
+  private FreeBodyState minded;
+
   private final EnumSet<Action> keys = EnumSet.noneOf(Action.class);
   private WorldView view;
   private ShipState ship;
@@ -67,6 +88,10 @@ final class Flight {
     turnStop = tuning.value("ship.turnStop");
     turnRate = Math.toRadians(ship.turnRate());
     softCap = tuning.value("speed.softCap");
+    this.tether = tuning.value("tether.length");
+    // A rope that comes taut at a speed stretches by that speed times the root of the mass over
+    // its stiffness, and breaks when the stretch pulls harder than its limit.
+    ropeSpeed = tuning.value("tether.breakForce") / Math.sqrt(tuning.value("tether.stiffness"));
   }
 
   /** Looks at the world before a frame, with no key held yet. */
@@ -75,6 +100,7 @@ final class Flight {
     ship = world.ship(0);
     status = world.status(0);
     keys.clear();
+    minded = null;
     if (tetherWait > 0) {
       tetherWait--;
     }
@@ -159,10 +185,38 @@ final class Flight {
     }
     double off = turnTo(Math.atan2(ay, ax));
     owed = Math.min(1.5, owed + Math.min(1, wanted / engine()));
-    if (off <= within && owed >= 1) {
+    if (off <= within && owed >= 1 && !yanks(Math.atan2(ay, ax))) {
       keys.add(Action.THRUST);
       owed -= 1;
     }
+  }
+
+  /**
+   * Minds the rope for the frame: with this thing on the tether, the engine is held back while the
+   * rope is slack and the ship already pulls away from the thing as fast as the rope can take
+   * coming taut. A heavy thing breaks a rope that is yanked (FX_R04.24).
+   *
+   * @param towed what hangs on the tether
+   */
+  void mind(FreeBodyState towed) {
+    minded = towed;
+  }
+
+  /** Tells whether a burn the way of a heading would pull a slack rope taut too hard. */
+  private boolean yanks(double heading) {
+    if (minded == null) {
+      return false;
+    }
+    if (distanceTo(minded.x(), minded.y()) >= tether - 0.5) {
+      // Taut: the engine pulls the thing along, and the rope takes the engine's force.
+      return false;
+    }
+    double rvx = ship.velocityX() - minded.velocityX();
+    double rvy = ship.velocityY() - minded.velocityY();
+    double reduced = status.mass() * minded.mass() / (status.mass() + minded.mass());
+    double most = ROPE_CARE * ropeSpeed / Math.sqrt(reduced);
+    boolean faster = rvx * Math.cos(heading) + rvy * Math.sin(heading) > 0;
+    return faster && Math.hypot(rvx, rvy) >= most;
   }
 
   /**
@@ -201,6 +255,22 @@ final class Flight {
    * @param arrive the speed to come there at; 0 to stop there
    */
   void flyTo(double x, double y, double cruise, double arrive) {
+    meet(x, y, 0, 0, cruise, arrive);
+  }
+
+  /**
+   * Flies to a place that moves, such as a spot beside a body in orbit or a thing that falls:
+   * toward it at a closing speed, braking so that it comes there at the place's own velocity, round
+   * any body and any wall in the way. A place that stands still is flown to as {@link #flyTo} does.
+   *
+   * @param x x of the place now
+   * @param y y of the place now
+   * @param vx the place's velocity to the right, in e/s
+   * @param vy the place's velocity upward
+   * @param cruise the most speed toward the place, measured against it, in e/s
+   * @param arrive the speed to come there at, measured against it; 0 to stay with it
+   */
+  void meet(double x, double y, double vx, double vy, double cruise, double arrive) {
     double tx = x;
     double ty = y;
     double end = arrive;
@@ -268,15 +338,65 @@ final class Flight {
     double dx = tx - ship.x();
     double dy = ty - ship.y();
     double distance = Math.hypot(dx, dy);
+    // A place gone round to stands still; the place itself has its own velocity.
+    boolean straight = tx == x && ty == y;
+    double wx = straight ? vx : 0;
+    double wy = straight ? vy : 0;
     if (distance < 2) {
-      steer(0, 0, 0.3, true);
+      steer(wx, wy, 0.3, true);
       return;
     }
     Vec2 pull = view.gravityAt(ship.x(), ship.y());
     double spare = Math.max(0.25 * engine(), engine() - Math.hypot(pull.x(), pull.y()));
-    double room = Math.max(0, distance - ship.speed() * TURN_ROUND);
+    double closing = Math.hypot(ship.velocityX() - wx, ship.velocityY() - wy);
+    double room = Math.max(0, distance - closing * TURN_ROUND);
     double speed = Math.min(cruise, Math.sqrt(end * end + 2 * BRAKING * spare * room));
-    steer(dx / distance * speed, dy / distance * speed, 0.4, true);
+    steer(wx + dx / distance * speed, wy + dy / distance * speed, 0.4, true);
+  }
+
+  /**
+   * Lands on a body, still or in orbit, at a spot on its surface: to a place a little above the
+   * spot, at rest against the body, and then down with the nose away from the ground and the engine
+   * off, so that the body's own pull sets the ship down (FX_R02.11). A body that pulls too hard for
+   * that is braked against on the way down, but for the last few e.
+   *
+   * @param name the body
+   * @param angle where on the body the spot is: the way from its centre, in radians
+   * @return true once the ship stands landed
+   */
+  boolean land(String name, double angle) {
+    if (ship.landed()) {
+      return true;
+    }
+    BodyState body = body(name);
+    double nx = Math.cos(angle);
+    double ny = Math.sin(angle);
+    double ground = body.radius() + ship.radius();
+    double above = ground + LANDING_HEIGHT;
+    double px = body.x() + nx * above;
+    double py = body.y() + ny * above;
+    double rvx = ship.velocityX() - body.velocityX();
+    double rvy = ship.velocityY() - body.velocityY();
+    double along = (ship.x() - body.x()) * nx + (ship.y() - body.y()) * ny;
+    double aside = -(ship.x() - body.x()) * ny + (ship.y() - body.y()) * nx;
+    double sideways = -rvx * ny + rvy * nx;
+    boolean over =
+        along > ground - 1
+            && along < above + 6
+            && Math.abs(aside) < 10
+            && Math.abs(sideways) < LANDING_SLIDE;
+    if (!over) {
+      meet(px, py, body.velocityX(), body.velocityY(), 250, 0);
+      return false;
+    }
+    // Down: the nose away from the ground, and the engine only against a fall too fast.
+    double falling = -(rvx * nx + rvy * ny);
+    if (falling > LANDING_FALL && along > ground + 5) {
+      push(nx, ny, EXACT);
+    } else {
+      turnTo(angle);
+    }
+    return false;
   }
 
   /** Tells whether a straight way crosses a box whose sides lie along the axes. */
@@ -333,6 +453,16 @@ final class Flight {
     return "";
   }
 
+  /** How a goal of the mission stands, by its name. */
+  GoalStatus.State goal(String id) {
+    for (GoalStatus goal : view.mission().goals()) {
+      if (goal.id().equals(id)) {
+        return goal.state();
+      }
+    }
+    throw new AssertionError("the mission has no goal " + id);
+  }
+
   /**
    * The seconds the ship needs to cover a distance from rest with the engine on all the way: up to
    * the speed the engine can give in open space, and then at that speed.
@@ -354,12 +484,46 @@ final class Flight {
     keys.add(Action.ABILITY);
   }
 
-  /** Presses the tether's key once: down for a frame, and then up for some before the next. */
-  void tether() {
-    if (tetherWait == 0) {
-      keys.add(Action.TETHER);
-      tetherWait = 30;
+  /**
+   * Hooks a loose thing with the tether, wherever it lies, drifts or falls: to a place beside it,
+   * at its own velocity, and the tether's key once it is within reach and slow against the ship.
+   *
+   * @param thing what to hook
+   * @param sideX the side of it to come to: the way from it, a unit's x
+   * @param sideY the same way's y
+   */
+  void hook(FreeBodyState thing, double sideX, double sideY) {
+    meet(
+        thing.x() + sideX * 0.6 * tether,
+        thing.y() + sideY * 0.6 * tether,
+        thing.velocityX(),
+        thing.velocityY(),
+        250,
+        0);
+    double against =
+        Math.hypot(ship.velocityX() - thing.velocityX(), ship.velocityY() - thing.velocityY());
+    if (distanceTo(thing.x(), thing.y()) < 0.8 * tether && against < 15) {
+      tether();
     }
+  }
+
+  /** Tells whether the ship's tether holds a cargo of a name. */
+  boolean holds(String cargo) {
+    return view.tethers().stream().anyMatch(held -> held.cargo().equals(cargo));
+  }
+
+  /**
+   * Presses the tether's key once: down for a frame, and then up for some before the next.
+   *
+   * @return true when the key is pressed in this frame; false while it is still up after a press
+   */
+  boolean tether() {
+    if (tetherWait > 0) {
+      return false;
+    }
+    keys.add(Action.TETHER);
+    tetherWait = 30;
+    return true;
   }
 
   /** An angle brought to within half a turn of zero. */

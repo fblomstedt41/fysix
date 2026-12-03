@@ -1,16 +1,21 @@
 package net.force2dev.fysix2.clientcore;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.Vec2;
@@ -45,6 +50,10 @@ final class MissionScripts {
     scripts.put("missions/slungan.json", MissionScripts::slungan);
     scripts.put("missions/snalskjuts.json", MissionScripts::snalskjuts);
     scripts.put("missions/budet.json", MissionScripts::budet);
+    scripts.put("missions/bogseringen.json", MissionScripts::bogseringen);
+    scripts.put("missions/samlaren.json", MissionScripts::samlaren);
+    scripts.put("missions/bargning.json", MissionScripts::bargning);
+    scripts.put("missions/kometen.json", MissionScripts::kometen);
     return scripts;
   }
 
@@ -230,6 +239,221 @@ final class MissionScripts {
         flight.tether();
       }
     };
+  }
+
+  /**
+   * Samlaren: into an orbit through the ring of crystals, round until the ship holds what the goal
+   * asks for and the lap is flown, then a wider and wider orbit until the giant's pull is weak, and
+   * home.
+   */
+  static MissionPilot samlaren(MissionDef mission, LevelDef level) {
+    BodyDef giant = body(level, "Dimjätten");
+    Point home = middle(level, "basen");
+    int asked = goal(mission, "kristallerna").count();
+    // The ring is where most crystals lie: the radius most of them share.
+    double ring = 0;
+    int most = 0;
+    for (PickupDef one : level.pickups()) {
+      double radius = Math.rint(Math.hypot(one.x() - giant.x(), one.y() - giant.y()));
+      int same = 0;
+      for (PickupDef other : level.pickups()) {
+        same +=
+            Math.abs(Math.hypot(other.x() - giant.x(), other.y() - giant.y()) - radius) < 2 ? 1 : 0;
+      }
+      if (same > most) {
+        most = same;
+        ring = radius;
+      }
+    }
+    double radius = ring;
+    return flight -> {
+      if (!flight.flying()) {
+        return;
+      }
+      int held = level.pickups().size() - flight.view().pickups().size();
+      boolean lap = flight.goal("varvet") != GoalStatus.State.PENDING;
+      if (held < asked || !lap) {
+        flight.orbit(giant.id(), radius);
+        return;
+      }
+      ShipState ship = flight.ship();
+      int index = flight.bodyIndex(giant.id());
+      double pull = flight.view().pullFrom(index, ship.x(), ship.y());
+      if (pull <= 0.5 * flight.engine()) {
+        flight.flyTo(home.x(), home.y(), flight.softCap(), flight.softCap());
+        return;
+      }
+      // Deep in the pull: on round the orbit until it points home, and then the engine that way,
+      // so that the orbit opens toward the base.
+      double hx = home.x() - ship.x();
+      double hy = home.y() - ship.y();
+      double far = Math.max(1, Math.hypot(hx, hy));
+      double speed = Math.max(1, ship.speed());
+      if ((ship.velocityX() * hx + ship.velocityY() * hy) / (far * speed) > 0.9) {
+        flight.steer(hx / far * (speed + 200), hy / far * (speed + 200), 0.5, false);
+      } else {
+        flight.orbit(giant.id(), flight.distanceTo(giant.x(), giant.y()));
+      }
+    };
+  }
+
+  /**
+   * Kometen: land on the comet beside the probe, hook the probe, lift, and carry it home to the
+   * drop as Budet's box is carried. A probe that is not on the comet is fetched where it is.
+   */
+  static MissionPilot kometen(MissionDef mission, LevelDef level) {
+    ZoneDef drop = zone(level, "lossplatsen");
+    Point over = middle(level, "lossplatsen");
+    return flight -> {
+      FreeBodyState probe = object(flight.view(), "sonden");
+      if (!flight.flying() || probe == null) {
+        return;
+      }
+      ShipState ship = flight.ship();
+      BodyState comet = flight.body("Kometen");
+      double out = Math.atan2(ship.y() - comet.y(), ship.x() - comet.x());
+      if (flight.goal("landa") == GoalStatus.State.PENDING) {
+        // The spot: beside the probe where it lies on the comet, on the ship's side of it.
+        double spot = out;
+        if (Math.hypot(probe.x() - comet.x(), probe.y() - comet.y()) < comet.radius() + 40) {
+          double lies = Math.atan2(probe.y() - comet.y(), probe.x() - comet.x());
+          spot = lies + (Flight.wrap(out - lies) < 0 ? -1 : 1) * Math.toRadians(35);
+        }
+        flight.land(comet.id(), spot);
+        return;
+      }
+      if (flight.holds(probe.id())) {
+        if (ship.landed()) {
+          flight.push(Math.cos(out), Math.sin(out), Flight.ROUGH);
+          return;
+        }
+        flight.flyTo(over.x(), over.y(), 150, 0);
+        if (inside(drop, probe.x(), probe.y())
+            && ship.speed() < 15
+            && Math.hypot(probe.velocityX(), probe.velocityY()) < 40) {
+          flight.tether();
+        }
+        return;
+      }
+      if (ship.landed() && flight.distanceTo(probe.x(), probe.y()) < 70) {
+        flight.tether();
+      } else if (ship.landed()) {
+        flight.push(Math.cos(out), Math.sin(out), Flight.ROUGH);
+      } else {
+        // From the side away from whatever pulls at it.
+        double far = Math.hypot(probe.x() - comet.x(), probe.y() - comet.y());
+        boolean onComet = far < comet.radius() + 60;
+        double sx = onComet ? (probe.x() - comet.x()) / far : 0;
+        double sy = onComet ? (probe.y() - comet.y()) / far : 1;
+        flight.hook(probe, sx, sy);
+      }
+    };
+  }
+
+  /**
+   * Bärgning: the capsule nearest the star first. Beside it on the side away from the star, at its
+   * own speed, hook it, haul it out to the sick bay and let go of it there; then the next.
+   */
+  static MissionPilot bargning(MissionDef mission, LevelDef level) {
+    BodyDef star = body(level, "Härden");
+    int[] turn = {0};
+    return flight -> {
+      if (flight.flying()) {
+        fetch(flight, level, "lasarettet", "kapslarna", star.x(), star.y(), 300, true, turn);
+      }
+    };
+  }
+
+  /**
+   * Bogseringen: to the wreck, beside it on the side away from the planet, hook it, and haul it to
+   * the yard with the rope minded: the wreck is heavier than the ship.
+   */
+  static MissionPilot bogseringen(MissionDef mission, LevelDef level) {
+    BodyDef planet = body(level, "Blyklotet");
+    int[] turn = {0};
+    return flight -> {
+      if (flight.flying()) {
+        fetch(flight, level, "varvet", "vraket", planet.x(), planet.y(), 160, true, turn);
+      }
+    };
+  }
+
+  /**
+   * Fetches the level's cargo to a zone, one at a time, the one nearest a body first: beside it on
+   * the side away from the body, at its own velocity, hooked, hauled to the zone with the rope
+   * minded, and let go of once it is well inside. A cargo that lies in the zone without having been
+   * left there is hooked and left; which of those in the zone it is cannot be seen, so they are
+   * tried in turn.
+   *
+   * @param nearestFirst true for the script's order; false for the cargo farthest from the body
+   *     first, which a test flies to show that the order matters
+   * @param turn what the pilot remembers between frames: how many cargo it has let go of in the
+   *     zone
+   */
+  static void fetch(
+      Flight flight,
+      LevelDef level,
+      String zoneName,
+      String goalName,
+      double bodyX,
+      double bodyY,
+      double cruise,
+      boolean nearestFirst,
+      int[] turn) {
+    ZoneDef zone = zone(level, zoneName);
+    Point over = middle(level, zoneName);
+    FreeBodyState held = null;
+    FreeBodyState next = null;
+    List<FreeBodyState> lying = new ArrayList<>();
+    for (CargoDef cargo : level.cargo()) {
+      FreeBodyState thing = object(flight.view(), cargo.id());
+      if (thing == null) {
+        continue;
+      }
+      if (flight.holds(cargo.id())) {
+        held = thing;
+      } else if (inside(zone, thing.x(), thing.y())) {
+        lying.add(thing);
+      } else if (next == null
+          || nearestFirst
+              == Math.hypot(thing.x() - bodyX, thing.y() - bodyY)
+                  < Math.hypot(next.x() - bodyX, next.y() - bodyY)) {
+        next = thing;
+      }
+    }
+    if (held != null) {
+      flight.mind(held);
+      // No braking on the way in: the zone's own drag stops what is left there.
+      flight.flyTo(over.x(), over.y(), cruise, cruise);
+      if (deepInside(zone, held.x(), held.y(), 120) && flight.tether()) {
+        turn[0]++;
+      }
+      return;
+    }
+    int left = 0;
+    for (GoalStatus goal : flight.view().mission().goals()) {
+      if (goal.id().equals(goalName)) {
+        left = (int) Math.rint(goal.amount());
+      }
+    }
+    if (next == null && lying.size() > left) {
+      // One in the zone was not left there: thrown in, or let go of by a rope that broke.
+      next = lying.get(turn[0] % lying.size());
+    }
+    if (next == null) {
+      flight.flyTo(over.x(), over.y(), 200, 0);
+      return;
+    }
+    double far = Math.max(1, Math.hypot(next.x() - bodyX, next.y() - bodyY));
+    flight.hook(next, (next.x() - bodyX) / far, (next.y() - bodyY) / far);
+  }
+
+  /** Tells whether a point is inside a zone whose sides lie along the axes, by a margin. */
+  static boolean deepInside(ZoneDef zone, double x, double y, double margin) {
+    return inside(zone, x - margin, y - margin)
+        && inside(zone, x + margin, y - margin)
+        && inside(zone, x - margin, y + margin)
+        && inside(zone, x + margin, y + margin);
   }
 
   /** The middle of a zone of the level: the mean of its corners. */

@@ -1,0 +1,231 @@
+{
+  "formatVersion" : 1,
+  "name" : "Samlaren",
+  "level" : "levels/kristallringen.json",
+  "briefing" : "Runt gasjätten Dimjätten ligger en ring av kristaller, och basen vill ha sex av dem. Ringen ligger så djupt att jätten drar hårdare än motorn orkar: den som stannar där sjunker ner i atmosfären och blir kvar. Flyg i bana i stället. Kom in snett, håll farten i sidled och låt jätten böja banan runt genom ringen. Gasa sedan i färdriktningen tills banan bär ut igen, och flyg hem till basen.",
+  "start" : {
+    "ship" : "fighter",
+    "ability" : "brake",
+    "rounds" : [ ],
+    "lives" : 3
+  },
+  "timeLimit" : 180.0,
+  "counters" : [ "kristaller" ],
+  "flags" : [ ],
+  "timers" : [ ],
+  "texts" : [ {
+    "id" : "start",
+    "text" : "Kristallerna ligger i en ring tätt intill Dimjätten. Flyg dit, men inte rakt på: sikta bredvid jätten."
+  }, {
+    "id" : "nära",
+    "text" : "Här drar jätten hårdare än motorn orkar. Stanna inte: håll farten i sidled, så bär banan dig runt."
+  }, {
+    "id" : "atmosfären",
+    "text" : "Atmosfären river i skrovet! Gasa i sidled och utåt, annars är skeppet förlorat."
+  }, {
+    "id" : "fullt",
+    "text" : "Sex kristaller ombord. Gasa i färdriktningen så vidgas banan, och flyg hem till basen."
+  }, {
+    "id" : "slukad",
+    "text" : "Dimjätten tog skeppet. Kristallerna du redan har plockat finns kvar ombord."
+  } ],
+  "goals" : [ {
+    "id" : "kristallerna",
+    "type" : "collect",
+    "text" : "Ta hem sex kristaller till basen",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "basen",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 6,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "varvet",
+    "type" : "aerobatics",
+    "text" : "Flyg ett helt varv runt Dimjätten",
+    "required" : false,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ ],
+    "group" : "",
+    "count" : 1,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "Dimjätten",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  } ],
+  "events" : [ {
+    "id" : "början",
+    "when" : {
+      "type" : "start",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "start",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "nära",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "jättens närhet",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "nära",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "atmosfären",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "atmosfären",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "atmosfären",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "plockad",
+    "when" : {
+      "type" : "pickup",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "counter",
+      "name" : "kristaller",
+      "object" : "",
+      "option" : "add",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 1.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "fullt",
+    "when" : {
+      "type" : "counter",
+      "object" : "",
+      "zone" : "",
+      "name" : "kristaller",
+      "value" : 6.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "fullt",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "slukad",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "slukad",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  } ],
+  "stars" : [ {
+    "seconds" : 0.0,
+    "fuel" : 0.0,
+    "damage" : 0.0
+  }, {
+    "seconds" : 120.0,
+    "fuel" : 0.0,
+    "damage" : 60.0
+  }, {
+    "seconds" : 54.0,
+    "fuel" : 12.0,
+    "damage" : 10.0
+  } ],
+  "summaryWon" : "Sex kristaller hemma. I ringen var det banan, inte motorn, som höll dig uppe.",
+  "summaryLost" : "Det går inte att stanna vid ringen: jätten drar hårdare än motorn. Kom in snett och håll farten i sidled, så bär banan dig."
+}

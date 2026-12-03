@@ -1,0 +1,247 @@
+{
+  "formatVersion" : 1,
+  "name" : "Bogseringen",
+  "level" : "levels/blyklotet.json",
+  "briefing" : "Ett skadat skepp har tappat farten och faller mot Blyklotet. Haka i vraket med vajern och bogsera det till varvet här. Vraket väger mer än dubbelt så mycket som du: med det i vajern orkar motorn bara en tredjedel, och en vajer som rycks spänd brister. Lägg dig intill med samma fart, gasa mjukt tills vajern är sträckt och dra sedan för fullt. Vänta inte: nära planeten drar den hårdare än du orkar hålla emot. Vajerknappen är Enter för spelare 1, om tangenterna inte är ändrade.",
+  "start" : {
+    "ship" : "fighter",
+    "ability" : "brake",
+    "rounds" : [ ],
+    "lives" : 3
+  },
+  "timeLimit" : 180.0,
+  "counters" : [ ],
+  "flags" : [ "hakad" ],
+  "timers" : [ ],
+  "texts" : [ {
+    "id" : "start",
+    "text" : "Vraket faller mot Blyklotet. Flyg dit, lägg dig intill med samma fart och haka i det med vajern."
+  }, {
+    "id" : "hakad",
+    "text" : "Vraket väger mer än du. Gasa mjukt tills vajern är sträckt, annars brister den, och dra sedan mot varvet."
+  }, {
+    "id" : "djupt",
+    "text" : "Vraket är nära Blyklotet nu. Här orkar motorn knappt hålla det uppe: dra rakt ut, med full gas."
+  }, {
+    "id" : "bråttom",
+    "text" : "Vraket faller allt fortare. Ju längre du väntar, desto djupare får du hämta det."
+  }, {
+    "id" : "nedslag",
+    "text" : "Vraket slog i Blyklotet. Det ligger åter där det började falla: hinn fram tidigare den här gången."
+  } ],
+  "goals" : [ {
+    "id" : "vraket",
+    "type" : "deliver",
+    "text" : "Bogsera vraket till varvet",
+    "required" : true,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "varvet",
+    "objects" : [ "vraket" ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 0.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  }, {
+    "id" : "helt",
+    "type" : "protect",
+    "text" : "Låt vraket varken slå i planeten eller ta nya skador",
+    "required" : false,
+    "hidden" : false,
+    "timeLimit" : 0.0,
+    "fuelLimit" : 0.0,
+    "place" : "",
+    "objects" : [ "vraket" ],
+    "group" : "",
+    "count" : 0,
+    "minSpeed" : 0.0,
+    "maxSpeed" : 0.0,
+    "land" : false,
+    "minHull" : 95.0,
+    "seconds" : 0.0,
+    "body" : "",
+    "sling" : "",
+    "sight" : 0.0,
+    "engineSight" : 0.0,
+    "maxDamage" : 0.0
+  } ],
+  "events" : [ {
+    "id" : "början",
+    "when" : {
+      "type" : "start",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "start",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "hakad",
+    "when" : {
+      "type" : "time",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.5,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "has",
+      "name" : "",
+      "object" : "vraket",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "hakad",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "hakad",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "djupt",
+    "when" : {
+      "type" : "zone",
+      "object" : "vraket",
+      "zone" : "klotets närhet",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "djupt",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "bråttom",
+    "when" : {
+      "type" : "time",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 15.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "hakad",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "bråttom",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "nedslag",
+    "when" : {
+      "type" : "zone",
+      "object" : "vraket",
+      "zone" : "marken",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "move",
+      "name" : "",
+      "object" : "vraket",
+      "option" : "",
+      "x" : 2280.0,
+      "y" : 3920.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "setGoal",
+      "name" : "helt",
+      "object" : "",
+      "option" : "failed",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "nedslag",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  } ],
+  "stars" : [ {
+    "seconds" : 0.0,
+    "fuel" : 0.0,
+    "damage" : 0.0
+  }, {
+    "seconds" : 100.0,
+    "fuel" : 0.0,
+    "damage" : 60.0
+  }, {
+    "seconds" : 44.0,
+    "fuel" : 20.0,
+    "damage" : 10.0
+  } ],
+  "summaryWon" : "Vraket ligger i varvet. Två massor i en vajer rör sig som en, när den som drar har tålamod.",
+  "summaryLost" : "Tiden tog slut. Hinn fram medan vraket faller sakta, sträck vajern mjukt och dra rakt ut från planeten."
+}
