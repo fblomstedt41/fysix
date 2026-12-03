@@ -260,7 +260,9 @@ Changes `clientcore.api`: `EditorSession.opened()`, new; `EditorSession.title()`
 
 - `EditorCampaignTest` and `TextWalkTest`: unchanged, and passing: the page's rows are what they were.
 - `EditorPanelFitTest`: the guard above; and the title and the file last asked for, through `EditorSession`: nothing asked for at first, the campaign's line once it is opened, the title naming the campaign and its file, a change shown, the level's title with another tool in hand, a new campaign without a file, and a level asked for next.
-- `EditorLayoutRenderTest`: nothing cut in any of the eight windows measured.
+- `EditorLayoutRenderTest`: nothing cut in any of the eight windows measured. It carries FX_R11.19 for the part of it that it shows: that what opens each mission of the shipped campaign, and of a long one, stands inside the panel in the window, where it can be reached.
+
+**FX_R11.19 stays `klar`.** The image review found that the unlocking of mission 5 and later could not be set in the window. The page's logic was whole and is unchanged (`EditorCampaignTest`); that every box of every mission now stands inside the panel is measured in the window as it is laid out (`EditorLayoutRenderTest`, in `check`). Not shown by any test, as before: a person working the page with a mouse.
 
 ### Planted faults
 

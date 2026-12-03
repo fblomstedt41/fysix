@@ -8,6 +8,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +37,7 @@ class EditorLayoutRenderTest {
   }
 
   @Test
+  @Krav("FX_R11.19")
   void noWidgetOfTheEditorsPagesIsCutAtThePanelsEdgeOrTheWindowsInEitherWindow() {
     List<String> report = report();
     List<String> cut =

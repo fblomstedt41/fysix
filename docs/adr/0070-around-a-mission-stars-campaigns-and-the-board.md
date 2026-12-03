@@ -304,6 +304,7 @@ Changes `clientcore.api`: the new `ScreenLayout` and `TextMetrics`; `MenuScreen`
   - windows from 720 pixels of height down to 300: no line of the briefing or the campaign on the help or outside the window; the lines left out counted; the briefing's board showing its latest lines.
   The first two were written first and failed on the list as it was: with the shipped campaign, missions 4 to 11 were named as reaching the key help.
 - `CampaignGameTest` reads the campaign's lines beside the rows (`side`) where it read them under the briefing; what it asserts of them is unchanged. `TextWalkTest` reads the marks of the text beside the rows too.
+- **FX_R10.11 and FX_R13.06 stay `klar`.** The image review found that a player could not see the stars or the state of missions 8 to 11. `SetupFitTest` now shows, by where each line lands, that every mission of the shipped campaign is in view with its stars or its lock, in both windows, and that in a longer campaign every mission comes into view as the chosen one moves. Both tests carry the two requirements.
 - **Not shown by a test:** the picture. The guard measures text by the font's numbers and the layout's; it does not see what is drawn. `game-campaign.png` was rendered again and looked at by the builder (below); the image review judges it. **Not covered:** other text sizes than the standard; other fonts; the editor's window, which libGDX's widgets lay out (see `0074`).
 
 ### Images
