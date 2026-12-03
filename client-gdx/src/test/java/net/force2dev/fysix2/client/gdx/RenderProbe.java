@@ -84,7 +84,7 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *       their class outlines
  *   <li>{@code game-race.png}: a race alone in the canal
  *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
- *       into the first wave (no reference image yet)
+ *       into the first wave
  * </ul>
  */
 public final class RenderProbe extends ApplicationAdapter {

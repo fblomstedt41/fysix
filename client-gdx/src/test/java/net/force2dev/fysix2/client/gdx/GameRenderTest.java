@@ -129,6 +129,12 @@ class GameRenderTest {
   }
 
   @Test
+  @Krav("FX_R09.01.04")
+  void theWavesShowTheWaveItsEnemiesLeftAndWhereTheyAreOnTheRadarAndAtTheEdge() {
+    RenderChainTest.assertMatchesReference("game-waves.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
   @Krav("FX_R18.15")
   void theEditorShowsTheLevelItsGravityFieldAndTheChosenMoonsProperties() {
     RenderChainTest.assertMatchesReference("editor.png", MAX_DIFFERING_FRACTION);
