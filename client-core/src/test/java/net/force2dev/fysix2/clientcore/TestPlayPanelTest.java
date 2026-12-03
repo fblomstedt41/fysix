@@ -179,15 +179,19 @@ class TestPlayPanelTest {
     assertTrue(start.get(2).endsWith("Skada 0"), "whole: " + start.get(2));
     // The blast set off by hand where the ship stands hurts it.
     double hullBefore = game.session.view().status(0).hull();
+    double shieldBefore = game.session.view().status(0).shield();
     game.press("F7");
     game.press("F7");
     game.press("F8");
-    play(game, 0.5);
+    play(game, 0.1);
     double hullLost = hullBefore - game.session.view().status(0).hull();
+    double shieldLost = shieldBefore - game.session.view().status(0).shield();
     List<String> lines = panel(game);
     double damage = Double.parseDouble(lines.get(2).substring(lines.get(2).indexOf("Skada") + 6));
-    assertTrue(damage > 0, "the blast hurt the ship: " + lines.get(2));
-    assertTrue(damage >= Math.floor(hullLost), "its shield's loss and its hull's: " + lines.get(2));
+    assertTrue(hullLost > 0 && shieldLost > 0, "the blast went through the shield to the hull");
+    // What both lost, within the little the shield gains back in a tenth of a second.
+    assertEquals(hullLost + shieldLost, damage, 2.0, "its shield's loss and its hull's: " + lines);
+    play(game, 0.4);
     // Thrust: fuel burnt, and a top speed.
     game.session.input().keyDown("Up");
     play(game, 1.0);

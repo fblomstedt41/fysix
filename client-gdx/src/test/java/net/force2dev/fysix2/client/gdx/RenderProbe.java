@@ -75,6 +75,9 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  *   <li>{@code editor.png}: the level editor's window on Tvillingarna, with the gravity field shown
  *       and the moon chosen
+ *   <li>{@code editor-mission.png}: the editor's mission tool on the shipped mission, its event at
+ *       the lookout in hand and its zone, chosen for a click, ringed (no reference image yet: the
+ *       image review judges it)
  *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
  *       into the first wave (no reference image yet: the image review judges it)
  * </ul>
@@ -127,6 +130,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderFlightLab();
       renderGame();
       renderEditor();
+      renderMissionEditor();
       measureFullChain();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -404,6 +408,32 @@ public final class RenderProbe extends ApplicationAdapter {
     editor.search("lillm");
     editor.goTo(0);
     editor.search("");
+    renderEditorScreen(editor, "editor.png");
+  }
+
+  /** The mission tool on the shipped mission, its event at the lookout in hand (docs/adr/0071). */
+  private void renderMissionEditor() {
+    GameSession game = openGame();
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    editor.open(editor.levels().indexOf("missions/prov.json (uppdrag)"));
+    for (EditorSession.PropertyRow row : editor.properties()) {
+      if (row.path().equals("mission.part")) {
+        editor.choose("mission.part", row.choices().indexOf("händelse: utkiken"));
+      }
+    }
+    for (EditorSession.PropertyRow row : editor.properties()) {
+      if (row.path().equals("mission.pick")) {
+        editor.choose("mission.pick", row.choices().indexOf("När: Zon"));
+      }
+    }
+    renderEditorScreen(editor, "editor-mission.png");
+  }
+
+  /** The editor's window as it is, drawn at 1280 by 720 and written to a file. */
+  private void renderEditorScreen(EditorSession editor, String file) {
     EditorSkin.load();
     int width = 1280;
     int height = 720;
@@ -431,7 +461,7 @@ public final class RenderProbe extends ApplicationAdapter {
       for (int i = 3; i < bytes.limit(); i += 4) {
         bytes.put(i, (byte) 0xFF);
       }
-      write("editor.png", pixels);
+      write(file, pixels);
     } finally {
       HdpiUtils.setMode(HdpiMode.Logical);
       screen.dispose();

@@ -191,15 +191,6 @@ public final class EditorDefaults {
   }
 
   /**
-   * Tells whether these defaults have what a new mission starts as.
-   *
-   * @return true when {@link #withMission} gave them
-   */
-  public boolean hasMission() {
-    return mission != null;
-  }
-
-  /**
    * What a part of a mission given a type starts as: the template's first goal, trigger, condition
    * or action of that type.
    *

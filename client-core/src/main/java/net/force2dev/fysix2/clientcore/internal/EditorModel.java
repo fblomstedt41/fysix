@@ -214,6 +214,10 @@ public final class EditorModel {
    */
   public String title() {
     String name = document.fileName() == null ? texts.get("editor.newLevel") : document.fileName();
+    if (document.missionFileName() != null) {
+      // A mission opened or saved: its file beside its level's.
+      name = name + ", " + document.missionFileName();
+    }
     return texts.format(document.modified() ? "editor.titleModified" : "editor.title", name);
   }
 

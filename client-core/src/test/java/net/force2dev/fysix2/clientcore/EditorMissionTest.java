@@ -144,6 +144,14 @@ class EditorMissionTest {
     assertEquals(List.of("enemy-1"), editor.mission().goals().get(1).objects());
     editor.choose("goals.1.objects", 1);
     assertEquals(List.of("enemy-1", "container-1"), editor.mission().goals().get(1).objects());
+    // Its group: a click on a ship of the group chooses the group.
+    editor.tool(Tool.GROUP);
+    hand.click(5000, 3500);
+    editor.tool(Tool.MISSION);
+    choose(editor, "mission.pick", "Grupp");
+    hand.click(5000, 3500);
+    assertEquals("Grupp: grupp-1.", editor.status());
+    assertEquals("grupp-1", editor.mission().goals().get(1).group());
 
     // An event: when the player goes into the zone, if the mission is played hard, there is an
     // explosion at the point clicked.
@@ -178,7 +186,7 @@ class EditorMissionTest {
     assertEquals(editor.mission(), saved, "it reads back equal");
     assertEquals("banor/prov.json", saved.level());
     assertEquals(List.of(), MissionChecks.references(saved, editor.level()));
-    assertTrue(editor.title().endsWith("banor/prov.json"), editor.title());
+    assertEquals("Editor: banor/prov.json, missions/prov.json", editor.title());
   }
 
   /** The rings of the mission tool on the canvas. */
@@ -235,6 +243,52 @@ class EditorMissionTest {
   }
 
   @Test
+  @Krav({"FX_R11.22", "FX_R11.11"})
+  void aGroupComposedWithTheGroupToolIsSentInByAnEventOfTheMission() {
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorSession editor = game.session.editor();
+    EditorHand hand = new EditorHand(editor);
+    editor.tool(Tool.ENEMY);
+    hand.click(1000, 3500);
+    hand.click(1500, 3500);
+    hand.click(2000, 3500);
+    editor.tool(Tool.GROUP);
+    hand.click(1000, 3500);
+    hand.click(2000, 3500);
+    // A mission: to survive; at three seconds an event sends the group in, chosen by a click on
+    // one of its ships.
+    editor.tool(Tool.MISSION);
+    press(editor, "mission.new");
+    press(editor, "mission.addGoal");
+    choose(editor, "goals.0.type", "överleva");
+    press(editor, "mission.addEvent");
+    choose(editor, "events.0.when.type", "en tid har gått");
+    editor.enter("events.0.when.value", "3");
+    press(editor, "mission.addAction");
+    choose(editor, "events.0.actions.0.type", "skicka in en grupp");
+    hand.click(2000, 3500);
+    assertEquals("grupp-1", editor.mission().events().get(0).actions().get(0).name());
+    editor.tool(Tool.TEST);
+    hand.click(5500, 500);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTrue(game.session.matchVisible(), editor.status());
+    net.force2dev.fysix2.sim.api.WorldView view = game.session.view();
+    assertEquals(4, view.shipCount(), "the player, the ship in play, the group's two");
+    assertTrue(!view.status(1).destroyed(), "enemy-2 is in play from the start");
+    assertTrue(view.status(2).destroyed() && view.status(3).destroyed(), "the group waits");
+    for (int f = 0; f < 60 * 3 + 30; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    view = game.session.view();
+    assertTrue(!view.status(2).destroyed() && !view.status(3).destroyed(), "the event sent it");
+    List<String> came = new ArrayList<>();
+    for (int slot = 2; slot < 4; slot++) {
+      came.add(view.enemy(slot).id());
+    }
+    assertEquals(List.of("enemy-1", "enemy-3"), came, "the ships of the group");
+  }
+
+  @Test
   @Krav("FX_R11.11")
   void theShippedMissionIsOpenedWithItsLevelAndItsPartsShownOneAtATime() {
     GameSessionTest.Game game = EditorSessionTest.inEditor();
@@ -244,6 +298,7 @@ class EditorMissionTest {
     assertTrue(at >= 0, files.toString());
     editor.open(at);
     assertEquals("Öppnade missions/prov.json.", editor.status());
+    assertEquals("Editor: levels/uppdragsprov.json, missions/prov.json", editor.title());
     assertEquals("Provuppdraget", editor.mission().name());
     assertTrue(editor.tools().get(List.of(Tool.values()).indexOf(Tool.MISSION)).active());
     assertEquals(

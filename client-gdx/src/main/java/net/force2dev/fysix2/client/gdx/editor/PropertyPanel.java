@@ -75,6 +75,16 @@ final class PropertyPanel extends VisTable {
     rows.clearChildren();
     fields.clear();
     for (EditorSession.PropertyRow row : now) {
+      if (row.kind() == EditorSession.Kind.BUTTON) {
+        // A button row is its button, which says what it does in the row's label.
+        VisTextButton button = new VisTextButton(EditorSkin.printable(row.label()));
+        button.addListener(changed(() -> editor.choose(row.path(), 0)));
+        new Tooltip.Builder(EditorSkin.printable(row.help())).target(button).build();
+        rows.add(button).left().colspan(3).padTop(2);
+        rows.row().padTop(2);
+        fields.put(row.path(), List.of(button));
+        continue;
+      }
       VisLabel label = new VisLabel(EditorSkin.printable(row.label()));
       new Tooltip.Builder(EditorSkin.printable(row.help() + "\n" + row.preset()))
           .target(label)
@@ -143,11 +153,7 @@ final class PropertyPanel extends VisTable {
         info.setAlignment(Align.left);
         yield List.of(info);
       }
-      case BUTTON -> {
-        VisTextButton button = new VisTextButton(EditorSkin.printable(row.choices().get(0)));
-        button.addListener(changed(() -> editor.choose(path, 0)));
-        yield List.of(button);
-      }
+      case BUTTON -> throw new IllegalStateException("a button row is laid out whole: " + path);
     };
   }
 
