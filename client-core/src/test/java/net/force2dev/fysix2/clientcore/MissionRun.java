@@ -25,6 +25,7 @@ import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.ProgressDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MissionStatus;
@@ -134,6 +135,16 @@ final class MissionRun {
   /** The game's data as it ships: with the shipped campaign, not the tests' own. */
   static GameData shipped() {
     return GameSessionTest.data(GameSessionTest.shipped());
+  }
+
+  /** A weapon of the game as it ships, by its name. */
+  static WeaponDef weapon(String id) {
+    for (WeaponDef weapon : ShippedMatches.play(shipped()).weapons()) {
+      if (weapon.id().equals(id)) {
+        return weapon;
+      }
+    }
+    throw new AssertionError("the game has no weapon " + id);
   }
 
   /** A shipped mission's own scripted pilot, made anew. */

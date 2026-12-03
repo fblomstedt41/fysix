@@ -37,11 +37,13 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/solvinden.json` | Bana: Solvinden (lopp, 100 000 e bred) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/tvillingarna.json` | Bana: Tvillingarna | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/ovningsfaltet.json` | Bana: Övningsfältet (övningsuppdraget, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `levels/skuggsidan.json` | Bana: Skuggsidan (uppdraget Krökta skott, `docs/adr/0076`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/vagbrytaren.json` | Bana: Vågbrytaren (vågor) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `missions/ovningen.json` | Uppdrag: Övningen, övningsuppdraget i sex steg, på Övningsfältet (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/slungan.json` | Uppdrag: Slungan, på Månporten (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/snalskjuts.json` | Uppdrag: Snålskjuts, på Jätten (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/budet.json` | Uppdrag: Budet, på Budvägen (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `missions/krokta-skott.json` | Uppdrag: Krökta skott, på Skuggsidan (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `campaigns/stjarnvagen.json` | Kampanj: Stjärnvägen, övningen och uppdragen efter den, vart och ett öppnat av det före (`docs/adr/0073`) | Skriven för projektet i kampanjformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |

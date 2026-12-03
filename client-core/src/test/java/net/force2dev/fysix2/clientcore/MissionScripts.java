@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.clientcore;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
@@ -45,6 +46,7 @@ final class MissionScripts {
     scripts.put("missions/slungan.json", MissionScripts::slungan);
     scripts.put("missions/snalskjuts.json", MissionScripts::snalskjuts);
     scripts.put("missions/budet.json", MissionScripts::budet);
+    scripts.put("missions/krokta-skott.json", MissionScripts::kroktaSkott);
     return scripts;
   }
 
@@ -209,6 +211,26 @@ final class MissionScripts {
     };
   }
 
+  /**
+   * Krökta skott: from a stand in the planet's shadow, shots bent round the planet onto the turret
+   * behind it; its radar mast first, since the mission is over when the turret falls.
+   */
+  static MissionPilot kroktaSkott(MissionDef mission, LevelDef level) {
+    CurvedFire fire = new CurvedFire(level, body(level, "Blyklotet"), MissionRun.weapon("cannon"));
+    return flight -> {
+      if (!flight.flying()) {
+        return;
+      }
+      for (String name : List.of("radarmasten", "tornet")) {
+        FreeBodyState target = object(flight.view(), name);
+        if (target != null) {
+          fire.fly(flight, target.x(), target.y());
+          return;
+        }
+      }
+    };
+  }
+
   /** The middle of a zone of the level: the mean of its corners. */
   static Point middle(LevelDef level, String name) {
     ZoneDef zone = zone(level, name);
@@ -234,6 +256,21 @@ final class MissionScripts {
       y1 = Math.max(y1, point.y());
     }
     return x > x0 && x < x1 && y > y0 && y < y1;
+  }
+
+  /** Tells whether a point is inside a zone of any shape: its outline is crossed an odd time. */
+  static boolean within(ZoneDef zone, double x, double y) {
+    boolean inside = false;
+    List<Point> points = zone.points();
+    for (int a = 0, b = points.size() - 1; a < points.size(); b = a++) {
+      Point p = points.get(a);
+      Point q = points.get(b);
+      if ((p.y() > y) != (q.y() > y)
+          && x < (q.x() - p.x()) * (y - p.y()) / (q.y() - p.y()) + p.x()) {
+        inside = !inside;
+      }
+    }
+    return inside;
   }
 
   static ZoneDef zone(LevelDef level, String name) {

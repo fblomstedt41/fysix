@@ -7,6 +7,7 @@ import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -45,6 +46,10 @@ final class Flight {
 
   private final double turnStop;
   private final double turnRate;
+
+  /** How far a turn key pressed for one frame moves the nose, in radians. */
+  private final double tap;
+
   private final double softCap;
   private final EnumSet<Action> keys = EnumSet.noneOf(Action.class);
   private WorldView view;
@@ -57,6 +62,12 @@ final class Flight {
   /** Frames until the tether's key may be pressed again: a press is a key down and up. */
   private int tetherWait;
 
+  /** What the last aim was worked out for: the ship's place and velocity, the place aimed at. */
+  private final double[] aimedFrom = new double[6];
+
+  /** The heading the last aim found; not a number before the first. */
+  private double aimed = Double.NaN;
+
   /**
    * A pilot's hands for a ship of a class under the tuning values in force.
    *
@@ -66,6 +77,10 @@ final class Flight {
   Flight(TuningSet tuning, ShipDef ship) {
     turnStop = tuning.value("ship.turnStop");
     turnRate = Math.toRadians(ship.turnRate());
+    // A frame is two steps: the turn rate climbs a step's worth in each, and the nose moves by
+    // one and then two of them before the key is let go and the turn stops.
+    double step = MissionRun.FRAME / 2;
+    tap = 3 * turnRate / tuning.value("ship.turnRamp") * step * step;
     softCap = tuning.value("speed.softCap");
   }
 
@@ -347,6 +362,149 @@ final class Flight {
   /** Fires the primary weapon. */
   void fire() {
     keys.add(Action.FIRE);
+  }
+
+  /** Fires the second weapon, the Fighter's bomb. */
+  void fireSecond() {
+    keys.add(Action.SECONDARY);
+  }
+
+  /**
+   * Aims a shot that falls in gravity (FX_R05.11): turns the nose to the heading from which a shot
+   * fired now passes nearest a place within its life ({@link #bestShot}). While the ship and the
+   * place stay where they were, the heading found is only narrowed again. The nose is brought
+   * nearer than a held key leaves it, by taps.
+   *
+   * @param x x of the place to hit
+   * @param y y of the place
+   * @param weapon the weapon fired
+   * @return how near the place a shot fired in this frame, as the nose points now, would pass, in e
+   */
+  double aim(double x, double y, WeaponDef weapon) {
+    double[] from = {ship.x(), ship.y(), ship.velocityX(), ship.velocityY(), x, y};
+    boolean moved = Double.isNaN(aimed);
+    for (int k = 0; k < from.length; k++) {
+      moved |= Math.abs(from[k] - aimedFrom[k]) > 1.5;
+    }
+    if (moved) {
+      System.arraycopy(from, 0, aimedFrom, 0, from.length);
+    }
+    aimed =
+        bestShot(
+            ship.x(),
+            ship.y(),
+            ship.velocityX(),
+            ship.velocityY(),
+            x,
+            y,
+            weapon,
+            moved ? Double.NaN : aimed)[0];
+    turnTo(aimed);
+    double left = wrap(aimed - ship.heading());
+    if (ship.turnRate() == 0 && Math.abs(left) <= AIM && Math.abs(left) > tap * 0.55) {
+      // Nearer than a held key brings it: one tap, which moves the nose a step.
+      keys.add(left > 0 ? Action.TURN_LEFT : Action.TURN_RIGHT);
+    }
+    return miss(
+        ship.x(), ship.y(), ship.velocityX(), ship.velocityY(), ship.heading(), x, y, weapon);
+  }
+
+  /**
+   * The heading from which a shot fired from a place, by a ship with a velocity, passes nearest
+   * another place within its life, and how near. The shot leaves at the muzzle speed along the
+   * nose, on top of the ship's velocity, and falls in the pull the world has now (bodies are taken
+   * to stand where they are for the shot's life); one that runs into a body counts only as far as
+   * it gets. Walls are not considered. The search is a sweep of headings a third of a turn to each
+   * side of the straight line, then a narrowing about the best.
+   *
+   * @param about a heading to narrow about without the sweep; not a number for the whole search
+   * @return the heading, in radians, and the miss, in e
+   */
+  double[] bestShot(
+      double fromX,
+      double fromY,
+      double velocityX,
+      double velocityY,
+      double x,
+      double y,
+      WeaponDef weapon,
+      double about) {
+    double best = about;
+    double step = Math.toRadians(3);
+    if (Double.isNaN(about)) {
+      double straight = Math.atan2(y - fromY, x - fromX);
+      double least = Double.MAX_VALUE;
+      for (int k = -40; k <= 40; k++) {
+        double heading = straight + k * step;
+        double miss = miss(fromX, fromY, velocityX, velocityY, heading, x, y, weapon);
+        if (miss < least) {
+          least = miss;
+          best = heading;
+        }
+      }
+    }
+    // Narrow about the best heading: the miss has one least value between its neighbours.
+    double low = best - step;
+    double high = best + step;
+    for (int k = 0; k < 16; k++) {
+      double a = low + (high - low) / 3;
+      double b = high - (high - low) / 3;
+      if (miss(fromX, fromY, velocityX, velocityY, a, x, y, weapon)
+          < miss(fromX, fromY, velocityX, velocityY, b, x, y, weapon)) {
+        high = b;
+      } else {
+        low = a;
+      }
+    }
+    double heading = (low + high) / 2;
+    return new double[] {heading, miss(fromX, fromY, velocityX, velocityY, heading, x, y, weapon)};
+  }
+
+  /**
+   * How near a place a shot fired along a heading would pass: the shot's flight worked out a frame
+   * at a time from the pull at each place it comes to, half a frame's pull before and after each
+   * move.
+   */
+  private double miss(
+      double fromX,
+      double fromY,
+      double velocityX,
+      double velocityY,
+      double heading,
+      double x,
+      double y,
+      WeaponDef weapon) {
+    double px = fromX;
+    double py = fromY;
+    double vx = velocityX + Math.cos(heading) * weapon.muzzleSpeed();
+    double vy = velocityY + Math.sin(heading) * weapon.muzzleSpeed();
+    double dt = MissionRun.FRAME;
+    double half = weapon.gravityFactor() * dt / 2;
+    double least = Double.MAX_VALUE;
+    Vec2 pull = view.gravityAt(px, py);
+    for (int f = 0; f < weapon.life() * 60; f++) {
+      vx += pull.x() * half;
+      vy += pull.y() * half;
+      double dx = vx * dt;
+      double dy = vy * dt;
+      // The nearest point of the stretch flown in the frame.
+      double length = dx * dx + dy * dy;
+      double along =
+          length < 1e-9 ? 0 : Math.max(0, Math.min(1, ((x - px) * dx + (y - py) * dy) / length));
+      least = Math.min(least, Math.hypot(px + dx * along - x, py + dy * along - y));
+      px += dx;
+      py += dy;
+      for (int b = 0; b < view.bodyCount(); b++) {
+        BodyState body = view.body(b);
+        if (Math.hypot(px - body.x(), py - body.y()) < body.radius() + weapon.shotRadius()) {
+          return least;
+        }
+      }
+      pull = view.gravityAt(px, py);
+      vx += pull.x() * half;
+      vy += pull.y() * half;
+    }
+    return least;
   }
 
   /** Presses the tether's key once: down for a frame, and then up for some before the next. */
