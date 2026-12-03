@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.clientcore.api.GamePane;
+import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
@@ -16,8 +17,10 @@ import net.force2dev.fysix2.session.api.Match;
 import net.force2dev.fysix2.session.api.MatchStats;
 import net.force2dev.fysix2.session.api.Recorder;
 import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
@@ -63,6 +66,12 @@ public final class GameMatch {
   private final Recorder recorder;
 
   private double overFor;
+
+  /**
+   * The panel of a test play from the editor (FX_R11.16, FX_R11.21, docs/adr/0071); null for any
+   * other match.
+   */
+  private final TestPanel panel;
 
   GameMatch(
       GameData data,
@@ -159,6 +168,7 @@ public final class GameMatch {
     if (recorder != null) {
       match.addInputListener(recorder);
     }
+    panel = null;
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());
     match.addEventListener(stats);
@@ -236,28 +246,42 @@ public final class GameMatch {
   }
 
   /**
-   * A test play from the editor (FX_R11.01): player 1 alone on the level being edited, in its race
-   * when it has gates for one and otherwise its duel, under the standard rules of that mode. It is
-   * not recorded and keeps no best time.
+   * A test play from the editor (FX_R11.01): player 1 alone on the level being edited, in its
+   * mission when it is edited with one (docs/adr/0071), else in its race when it has gates for one
+   * and otherwise its duel, under the standard rules of that mode. It is not recorded and keeps no
+   * best time. Its panel shows what the play has come to (FX_R11.16) and, of a mission, its events,
+   * counters and goals, and sets an event off by hand (FX_R11.21).
    *
    * @param data the game's files
    * @param edited the level as edited, its first start point where the play starts
+   * @param mission the mission edited with it, or null for none
+   * @param difficulty the level of difficulty the mission is played at, and its computer ships fly
    * @param input the keys
    * @param settings the settings in force
    * @param texts the interface's words
    * @throws IllegalArgumentException naming what the simulation finds wrong, when it cannot start
    */
-  GameMatch(GameData data, LevelDef edited, InputMapper input, SettingsDef settings, Texts texts) {
+  GameMatch(
+      GameData data,
+      LevelDef edited,
+      MissionDef mission,
+      String difficulty,
+      InputMapper input,
+      SettingsDef settings,
+      Texts texts) {
     this.input = input;
     level = edited;
     levelPath = "";
-    mission = null;
+    this.mission = mission;
     mode =
-        edited.modes().contains(MatchSetup.RACE) && !edited.gates().isEmpty()
-            ? MatchSetup.RACE
-            : edited.modes().contains(MatchSetup.WAVES) && !edited.modes().contains(MatchSetup.DUEL)
-                ? MatchSetup.WAVES
-                : MatchSetup.DUEL;
+        mission != null
+            ? MatchSetup.MISSION
+            : edited.modes().contains(MatchSetup.RACE) && !edited.gates().isEmpty()
+                ? MatchSetup.RACE
+                : edited.modes().contains(MatchSetup.WAVES)
+                        && !edited.modes().contains(MatchSetup.DUEL)
+                    ? MatchSetup.WAVES
+                    : MatchSetup.DUEL;
     RuleSet standard = data.rules.get(0);
     for (RuleSet set : data.rules) {
       if (set.standardFor().contains(mode) && !standard.standardFor().contains(mode)) {
@@ -267,20 +291,40 @@ public final class GameMatch {
     rules = standard;
     players = List.of(0);
     bots.add(false);
-    List<Pilot> pilots = List.of(new Pilot(data.fighter, 0, rules.lives()));
     Simulation simulation =
         Simulations.create(
-            new MatchSetup(
-                level, data.tuning, rules, data.weapons(), pilots, 0L, mode, data.enemyShips));
+            mission != null
+                ? MatchSetup.mission(
+                    level,
+                    data.tuning,
+                    rules,
+                    data.weapons(),
+                    Pilot.forMission(mission, data.fighter, 0),
+                    0L,
+                    data.enemyShips,
+                    mission,
+                    difficulty)
+                : new MatchSetup(
+                    level,
+                    data.tuning,
+                    rules,
+                    data.weapons(),
+                    List.of(new Pilot(data.fighter, 0, rules.lives())),
+                    0L,
+                    mode,
+                    data.enemyShips));
     List<InputSource> sources = new ArrayList<>(List.of(input.source(0, 0)));
-    // The level's computer ships fly at the middle level in a test play.
-    computers(data, simulation, sources, DuelSetup.BOT_LEVELS.get(1));
+    // The level's computer ships fly at the mission's level of difficulty, or the middle one.
+    computers(
+        data, simulation, sources, mission != null ? difficulty : DuelSetup.BOT_LEVELS.get(1));
     match = new Match(simulation, sources);
     recorder = null;
     match.setSpeed(rules.gameSpeed());
     stats = new MatchStats(match.view());
     match.addEventListener(stats);
     match.addInputListener(stats);
+    panel = new TestPanel(mission, texts);
+    match.addEventListener(panel);
     picture =
         new GameView(
             level,
@@ -293,6 +337,20 @@ public final class GameMatch {
             bots,
             texts);
     picture.computers(data.enemyShips);
+    picture.mission(mission);
+  }
+
+  /**
+   * A key pressed during a test play from the editor: the panel's keys choose an event of the
+   * mission and set it off by hand (FX_R11.21); others are the player's.
+   *
+   * @param key the key's name
+   */
+  void testKey(String key) {
+    String event = panel == null ? null : panel.key(key);
+    if (event != null) {
+      match.submit(new Command.SetOffEvent(event));
+    }
   }
 
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */
@@ -340,6 +398,30 @@ public final class GameMatch {
    * @return one pane, or one per player when the screen is split
    */
   public List<GamePane> panes(int width, int height) {
-    return picture.panes(match.view(), match.alpha(), width, height);
+    List<GamePane> panes = picture.panes(match.view(), match.alpha(), width, height);
+    if (panel == null) {
+      return panes;
+    }
+    // A test play's panel, in the upper right corner of its one pane.
+    GamePane pane = panes.get(0);
+    List<HudBlock> hud = new ArrayList<>(pane.hud());
+    hud.add(
+        panel.block(
+            match.tick() * SimConstants.TICK_SECONDS,
+            stats.players().get(0),
+            match.view().mission()));
+    List<GamePane> shown = new ArrayList<>(panes);
+    shown.set(
+        0,
+        new GamePane(
+            pane.x(),
+            pane.y(),
+            pane.width(),
+            pane.height(),
+            pane.scene(),
+            pane.rings(),
+            pane.overlay(),
+            hud));
+    return shown;
   }
 }

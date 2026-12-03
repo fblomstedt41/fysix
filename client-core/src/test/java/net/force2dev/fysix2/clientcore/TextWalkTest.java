@@ -512,6 +512,40 @@ class TextWalkTest {
       }
     }
     seen.editor(editor);
+    walkTheTestPanel(seen, game, home);
+  }
+
+  /**
+   * A mission test played from the editor: its panel before any step, while events are set off,
+   * goals reached and failed, and with an event set off by hand.
+   */
+  private static void walkTheTestPanel(Seen seen, GameSessionTest.Game game, MemoryHome home) {
+    EditorSession editor = game.session.editor();
+    home.files.put("missions/panelen.json", TestPlayPanelTest.panelMission());
+    List<String> files = editor.levels();
+    for (int i = 0; i < files.size(); i++) {
+      if (files.get(i).contains("missions/panelen.json")) {
+        editor.open(i);
+        editor.open(i);
+      }
+    }
+    seen.editor(editor);
+    editor.command(EditorSession.Command.TEST_PLAY);
+    game.session.frame(FRAME);
+    seen.display(game.session.panes(1280, 720));
+    for (int f = 0; f < 150; f++) {
+      game.session.frame(FRAME);
+    }
+    seen.display(game.session.panes(1280, 720));
+    game.press("F7");
+    game.press("F7");
+    game.press("F8");
+    for (int f = 0; f < 10; f++) {
+      game.session.frame(FRAME);
+    }
+    seen.display(game.session.panes(1280, 720));
+    game.press("Escape");
+    game.session.frame(FRAME);
   }
 
   /**

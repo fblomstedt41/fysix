@@ -60,6 +60,9 @@ final class MissionRows {
   /** The row that chooses the field a click on the level fills in. */
   static final String PICK = "mission.pick";
 
+  /** The row that chooses the level of difficulty of a test play. */
+  static final String DIFFICULTY = "mission.difficulty";
+
   /** The part in hand that is the texts and the names of the counters, flags and timers. */
   static final String NAMES = "names";
 
@@ -212,6 +215,24 @@ final class MissionRows {
         rows.add(valueRow(m, field, "Mission", field, "", "", value, unit));
       }
     }
+    // How a test play of it is played: not part of the mission, but chosen beside it.
+    List<String> words = new ArrayList<>();
+    for (String level : MissionDef.DIFFICULTIES) {
+      words.add(choiceWord(m.texts, "Condition", "name", level));
+    }
+    List<Boolean> chosen = new ArrayList<>();
+    MissionDef.DIFFICULTIES.forEach(level -> chosen.add(level.equals(m.testDifficulty)));
+    rows.add(
+        row(
+            DIFFICULTY,
+            m.texts.get("editor.missionDifficulty"),
+            m.texts.get("editor.missionDifficultyHelp"),
+            EditorSession.Kind.CHOICE,
+            words.get(MissionDef.DIFFICULTIES.indexOf(m.testDifficulty)),
+            m.texts.format("editor.preset", words.get(1)),
+            words,
+            chosen,
+            new ArrayList<>(MissionDef.DIFFICULTIES)));
     rows.add(
         button(
             REMOVE_MISSION,
@@ -768,6 +789,8 @@ final class MissionRows {
       m.missionPick = "";
     } else if (path.equals(PICK)) {
       m.missionPick = (String) value;
+    } else if (path.equals(DIFFICULTY)) {
+      m.testDifficulty = (String) value;
     } else if (path.equals(ADD_GOAL)) {
       if (m.apply(new Edit.AddMissionEntry("goals"))) {
         m.missionPart = "goals." + mission.goals().size();

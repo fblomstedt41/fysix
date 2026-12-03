@@ -354,6 +354,7 @@ public final class World implements Simulation {
       }
       case Command.SpawnFreeBody spawn -> sandbox.spawnProblem(spawn, spawnsBefore);
       case Command.Explode blast -> Sandbox.explodeProblem(blast);
+      case Command.SetOffEvent set -> mission.byHandProblem(set.event());
     };
   }
 
@@ -365,6 +366,7 @@ public final class World implements Simulation {
         case Command.SpawnFreeBody spawn -> sandbox.spawn(spawn);
         case Command.Explode blast ->
             waves.start(blast.x(), blast.y(), blast.push(), blast.radius(), -1, now, happened);
+        case Command.SetOffEvent set -> mission.byHand(set.event());
       }
     }
     // First, so that everything moves against the doors as they stand in this step.

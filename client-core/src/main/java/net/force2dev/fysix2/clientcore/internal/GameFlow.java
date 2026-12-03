@@ -292,6 +292,10 @@ public final class GameFlow {
         endTestPlay();
         return;
       }
+      String key = input.takeKeyPress();
+      if (key != null) {
+        match.testKey(key);
+      }
       input.clearPresses();
       match.frame(seconds);
       audio.update(match.view(), match.events, match.picture.listeners(match.view()), seconds);
@@ -551,7 +555,15 @@ public final class GameFlow {
   /** Starts a test play of the level being edited, from a world point (FX_R11.01). */
   private void startTestPlay(Point from) {
     try {
-      match = new GameMatch(data, editor.testLevel(from), input, settings, texts());
+      match =
+          new GameMatch(
+              data,
+              editor.testLevel(from),
+              editor.mission(),
+              editor.testDifficulty(),
+              input,
+              settings,
+              texts());
     } catch (IllegalArgumentException | FormatException e) {
       failed(e);
       return;

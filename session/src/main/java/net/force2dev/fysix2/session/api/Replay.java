@@ -48,6 +48,12 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
         if (command instanceof Command.SetTuning set) {
           requireWord(set.name(), "tuning name");
         }
+        if (command instanceof Command.SetOffEvent) {
+          // Only the editor's test play sets an event off by hand, and it is not recorded; a
+          // mission is not recorded yet either (docs/adr/0067, 0071).
+          throw new IllegalArgumentException(
+              "step " + i + ": an event set off by hand, in a test play, is not recorded");
+        }
       }
     }
   }
@@ -146,6 +152,8 @@ public record Replay(ReplayHeader header, List<TickInput> steps, long endHash) {
               out.append("c explode ")
                   .append(hex(blast.x(), blast.y(), blast.push(), blast.radius()))
                   .append('\n');
+          case Command.SetOffEvent set ->
+              throw new IllegalStateException("a recording holds no event set off by hand: " + set);
         }
       }
     }

@@ -159,6 +159,12 @@ final class Mission {
   /** The objects newly lost in this step. */
   private final List<String> lostNow = new ArrayList<>();
 
+  /**
+   * The events set off by hand for this step, by the command of the editor's test play (FX_R11.21);
+   * none is left once the step is over, so nothing of it is in the state sum.
+   */
+  private final List<Integer> byHand = new ArrayList<>();
+
   Mission(
       MissionDef def,
       String difficulty,
@@ -267,6 +273,37 @@ final class Mission {
     }
   }
 
+  /**
+   * Says what is wrong with setting an event off by hand (FX_R11.21).
+   *
+   * @param event the event's name
+   * @return the problem, or an empty text when it can be set off
+   */
+  String byHandProblem(String event) {
+    if (!on) {
+      return "only a mission's event can be set off by hand";
+    }
+    return eventIndex(event) < 0 ? "the mission has no event named '" + event + "'" : "";
+  }
+
+  /**
+   * Sets an event off by hand in this step, after the events whose triggers come (FX_R11.21).
+   *
+   * @param event the event's name, one the mission has
+   */
+  void byHand(String event) {
+    byHand.add(eventIndex(event));
+  }
+
+  private int eventIndex(String name) {
+    for (int e = 0; e < def.events().size(); e++) {
+      if (def.events().get(e).id().equals(name)) {
+        return e;
+      }
+    }
+    return -1;
+  }
+
   /** Notes how the world stands as the mission begins, so that its triggers see changes only. */
   void start() {
     if (!on) {
@@ -288,6 +325,8 @@ final class Mission {
    * @param out the step's events so far, to which the mission's are added
    */
   void step(long now, List<SimEvent> out) {
+    List<Integer> hand = List.copyOf(byHand);
+    byHand.clear();
     if (!on || over) {
       return;
     }
@@ -300,6 +339,11 @@ final class Mission {
     for (int e = 0; e < def.events().size() && !over; e++) {
       if (triggered(e, world)) {
         fire(e, now, out);
+      }
+    }
+    for (int e : hand) {
+      if (!over) {
+        happen(e, now, out);
       }
     }
     follow(now, out);
@@ -939,7 +983,16 @@ final class Mission {
     if (spent[e] || !conditionsHold(event)) {
       return;
     }
-    spent[e] = !event.repeat();
+    happen(e, now, out);
+  }
+
+  /**
+   * An event happens: it is told, one that happens once is spent, and its actions are done now or
+   * after its delay.
+   */
+  private void happen(int e, long now, List<SimEvent> out) {
+    MissionDef.Event event = def.events().get(e);
+    spent[e] |= !event.repeat();
     out.add(new SimEvent.EventFired(now, event.id()));
     long delay = steps(event.delay());
     if (delay == 0) {

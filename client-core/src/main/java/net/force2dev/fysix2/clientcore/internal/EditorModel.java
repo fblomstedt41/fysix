@@ -151,6 +151,12 @@ public final class EditorModel {
   /** The field a click of the mission tool fills in, by its path; empty for the part's first. */
   String missionPick = "";
 
+  /**
+   * The level of difficulty a test play of the mission is played at, which its conditions ask for
+   * and its computer ships fly at (docs/adr/0071).
+   */
+  String testDifficulty = MissionDef.MEDIUM;
+
   /** The view: the world point in the middle of the canvas, and pixels per e. */
   double cameraX;
 
@@ -1319,6 +1325,15 @@ public final class EditorModel {
   /** Asks for a test play from a world point: the test tool's click. */
   void testFrom(Point from) {
     testFrom = from;
+  }
+
+  /**
+   * The level of difficulty a test play of the mission is played at.
+   *
+   * @return one of the mission format's levels of difficulty
+   */
+  public String testDifficulty() {
+    return testDifficulty;
   }
 
   /**
