@@ -28,6 +28,9 @@ final class Feats {
   private final double[][] lapSwept;
   private final double[][] lapAngle;
 
+  /** Per ship and body: whether the ship hit the body in this step; not kept from step to step. */
+  private final boolean[][] hitNow;
+
   Feats(int ships, int bodies) {
     near = new boolean[ships][bodies];
     swept = new double[ships][bodies];
@@ -37,6 +40,7 @@ final class Feats {
     lapIn = new boolean[ships][bodies];
     lapSwept = new double[ships][bodies];
     lapAngle = new double[ships][bodies];
+    hitNow = new boolean[ships][bodies];
   }
 
   /** Forgets what a ship was doing, as when it is destroyed: it comes back having done nothing. */
@@ -58,13 +62,16 @@ final class Feats {
    */
   void step(long now, Ships ships, Bodies bodies, Tuning tuning, List<SimEvent> happened) {
     List<SimEvent> found = new ArrayList<>();
+    for (boolean[] ship : hitNow) {
+      java.util.Arrays.fill(ship, false);
+    }
     for (SimEvent event : happened) {
       if (event instanceof SimEvent.Collided hit
           && hit.mover() == SimEvent.Mover.SHIP
           && hit.surface() == SimEvent.Surface.BODY) {
         int b = index(bodies, hit.surfaceId());
-        if (b >= 0 && near[hit.moverIndex()][b]) {
-          touched[hit.moverIndex()][b] = true;
+        if (b >= 0) {
+          hitNow[hit.moverIndex()][b] = true;
         }
       }
       if (event instanceof SimEvent.Landed landed
@@ -97,23 +104,23 @@ final class Feats {
     String id = bodies.defs[b].id();
     boolean in = distance < SlingPassages.NEAR_ZONE_RADII * radius;
     double hull = distance - radius - ships.radius(i, tuning);
+    // Touched in this step: hit, or sitting on it; even in the step it came into the zone.
+    boolean hit = hitNow[i][b] || ships.landedOn[i] == b;
     if (in && !near[i][b]) {
       swept[i][b] = 0;
       gap[i][b] = hull;
-      touched[i][b] = false;
+      touched[i][b] = hit;
     } else if (in) {
       swept[i][b] += StrictMath.IEEEremainder(round - angle[i][b], TURN);
       gap[i][b] = StrictMath.min(gap[i][b], hull);
-    } else if (near[i][b] && !touched[i][b]) {
+      touched[i][b] |= hit;
+    } else if (near[i][b] && !touched[i][b] && !hit) {
       if (StrictMath.abs(swept[i][b]) >= Mission.SLING_SWEEP) {
         found.add(new SimEvent.Aerobatics(now, i, SimEvent.Stunt.SLING, id));
       }
       if (gap[i][b] <= tuning.featNearPass * radius) {
         found.add(new SimEvent.Aerobatics(now, i, SimEvent.Stunt.NEAR_PASS, id));
       }
-    }
-    if (in && ships.landedOn[i] == b) {
-      touched[i][b] = true;
     }
     near[i][b] = in;
     angle[i][b] = round;

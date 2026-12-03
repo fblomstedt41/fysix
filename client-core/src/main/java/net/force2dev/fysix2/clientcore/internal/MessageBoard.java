@@ -44,16 +44,6 @@ final class MessageBoard {
     return typed;
   }
 
-  /** Shows the whole text at once. */
-  void finish() {
-    shown = text.length();
-  }
-
-  /** Tells whether the whole text is shown. */
-  boolean done() {
-    return (int) shown >= text.length();
-  }
-
   /** The part of the text typed so far. */
   String visible() {
     return text.substring(0, (int) shown);

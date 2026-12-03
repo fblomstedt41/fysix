@@ -178,9 +178,9 @@ Each fault was planted alone in the working tree, in a form that compiles, the t
 | A1 no sling is ever recognised | `AerobaticsTest.aSlingAndANearPassAreRecognisedWhenTheShipLeavesTheNearZoneUntouched` |
 | A2 a pass that touched the body counts | the same |
 | A3 every pass is near | the same |
-| A4 the near pass measured from the ship's centre, not its hull | the same; it survived until the test's pass was moved to where the two differ |
+| A4 the near pass measured from the ship's centre, not its hull | the same; the test's pass was put where the two differ before the fault was planted |
 | A5 a lap is two turns | `AerobaticsTest.aWholeLapRoundABodyIsRecognisedOnceForEachLap` |
-| A6 a lap counts while landed | `AerobaticsTest.goingRoundAPlanetLandedOnItsMoonIsNoLap`, written for it |
+| A6 a lap counts while landed | `AerobaticsTest.goingRoundAPlanetLandedOnItsMoonIsNoLap`, written for it before it was planted |
 | A7 every hit is curved | `AerobaticsTest.aHitWithAShotThatGravityBentIsRecognisedForTheOneWhoFired` |
 | A8 a curved hit credited to the one hit | the same |
 | A9 a landing on a still body counts as moving | `AerobaticsTest.aLandingOnABodyThatMovesIsRecognisedAndOnOneThatStandsStillNot` (first planted where formatting had moved the line; planted again) |
@@ -194,3 +194,25 @@ Each fault was planted alone in the working tree, in a form that compiles, the t
 | R3 a mission played back at another level of difficulty | the same |
 | R4 a mission is not recorded | the same, and `MissionGameTest.aMissionLostEndsWithItsResults` |
 | R5 the level of difficulty is not in the mission's state sum | the same (first planted in a form Error Prone refused; planted again) |
+| K1 the progress never written to the player's files (the review's) | `CampaignGameTest.winningAMissionOpensTheNextAndTheProgressIsKeptForTheNextStart`, `CampaignGameTest.aProfileKeepsItsOwnProgressThroughARenameAndShowsIt`, `ProgressTest.eachPlayerKeepsTheBestStarsOfEachWinUnderItsNameWhateverItsCase` |
+| K2 the results show no summary (the review's) | `MissionGameTest.theSummaryIsTypedOutAfterTheMission` |
+| K7 a profile's page shows the guest's progress (the review's) | `CampaignGameTest.aProfileKeepsItsOwnProgressThroughARenameAndShowsIt` |
+| K9 the stunt just flown never shown, only the sum (the review's) | `AerobaticsGameTest.eachStuntIsShownWithItsPointsAndTheSumIsKept` |
+| K10 the board typing with the menu's sound (the review's) | `MissionGameTest.theBriefingIsTypedOutOnTheBoardWithASoundAndTheMissionStartsFromIt` |
+| K12 no bodies on the map (the review's) | both `MapViewTest` tests |
+
+**The count.** 69 faults were planted, 63 while the part was built and 6 by its review (`docs/waves/W7/krav-spela.md`); every one was caught. Eight (C2, C9, B2, B6, A9, A14, R2 and R5) were first planted in a form that did not compile, or where formatting had moved the line, and were planted again so that they compiled; those first tries are not counted as caught. One, C8, survived every test at first, and `CampaignGameTest.aLostMissionOpensNothingAndIsNotKept` was written for it. One equivalent fault was thought of and not planted: a star counted on its own rather than after the ones before it, which the format's order of the stars makes the same.
+
+## Addendum, 2026-12-03: what the part's own review found
+
+The part was reviewed by the methods of `arkitekturvakt` (`docs/waves/W7/arkitektur-spela.md`) and `kravrevisor` (`docs/waves/W7/krav-spela.md`).
+
+**Done:**
+- **Code used only by a test** (FX_R18.11): `MessageBoard.done` and `finish` were gone from the game's use once the briefing was made to start on Enter whether typed out or not. Both are removed; the board's tests show the same through what is visible.
+- **A touch in the step a ship comes into a near zone** was not counted: the collision was looked for only for a ship already in the zone, and the zone's entry then cleared the mark. A ship fast enough to come into the near zone and hit a small body in one step would have had its pass counted as a sling or a near pass. `Feats` now marks each step's hits first and counts them in the step the ship enters. No test shows this case: it needs a ship that covers two radii of a body in 1/120 s. The reference sums are unchanged by it.
+- **Probe images for the image review:** the probe now renders the mission's setup with its campaign (`game-campaign.png`), the briefing a second into being typed out (`game-briefing.png`) and the map of Provuppdraget (`game-map.png`). No reference image is installed for them.
+
+**Left, and said:**
+- **`lab-screen.png` and `editor.png` differ from their reference images**, at the tip of `w7` before this part as after it (the render test fails for both there too). This part changes `lab-screen.png` once more: the tuning panel's count of values below the fold goes from 76 to 85, the nine new tuning names. `editor.png` is the same as before this part. Both are for the image review and a `golden` commit; none is installed here.
+- **A sling and a lap are counted twice in the simulation**, by the mission's goal (`Mission.flown`) and by `Feats`, by one rule: the quarter turn (`Mission.SLING_SWEEP`) and the near zone (`SlingPassages.NEAR_ZONE_RADII`) are shared, the walk round the body is not. The goal measures round where the body stood at the start of the step, `Feats` round where it stands at its end, as the sling bonus does; on a moving body the two can differ by a step. One shared walk is for a later part.
+- **The tuning format 7 grew without a new version**: nine names were added to it, as `0068` added five. A version 7 file written before this part would now be refused for the names it lacks; none was shipped or written outside the repository. Version 7's names should be counted again when W7's gate freezes it.

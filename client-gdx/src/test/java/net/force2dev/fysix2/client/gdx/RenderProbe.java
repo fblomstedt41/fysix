@@ -601,6 +601,35 @@ public final class RenderProbe extends ApplicationAdapter {
       waves.frame(1.0 / 60);
     }
     renderGameScreen(waves, 1280, 720, "game-waves.png");
+
+    // The mode Mission on Provuppdraget (docs/adr/0070): the setup with the campaign under the
+    // briefing; the briefing a second into being typed out on its board; and two seconds into the
+    // mission, the map of the whole level while player 1 holds the map key.
+    GameSession mission = openGame();
+    press(mission, "Enter");
+    select(mission, "Läge");
+    for (int i = 0; i < 6; i++) {
+      MenuScreen menu = mission.menu();
+      if (menu.rows().get(menu.selected()).value().equals("Uppdrag")) {
+        break;
+      }
+      press(mission, "Right");
+    }
+    renderGameScreen(mission, 1280, 720, "game-campaign.png");
+    select(mission, "Starta");
+    press(mission, "Enter");
+    for (int f = 0; f < 60; f++) {
+      mission.frame(1.0 / 60);
+    }
+    renderGameScreen(mission, 1280, 720, "game-briefing.png");
+    press(mission, "Enter");
+    for (int f = 0; f < 60 * 2; f++) {
+      mission.frame(1.0 / 60);
+    }
+    mission.input().keyDown("N");
+    mission.frame(1.0 / 60);
+    renderGameScreen(mission, 1280, 720, "game-map.png");
+    mission.input().keyUp("N");
   }
 
   private void renderGameScreen(GameSession game, int width, int height, String file) {
