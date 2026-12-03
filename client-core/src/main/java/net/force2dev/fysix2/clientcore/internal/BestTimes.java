@@ -5,7 +5,6 @@ import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
-import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.RecordsDef;
@@ -31,17 +30,19 @@ final class BestTimes {
   BestTimes(HomeFiles files, System.Logger logger) {
     this.files = files;
     String aside = null;
-    byte[] content = files.read(FILE);
-    if (content != null) {
-      try {
+    try {
+      byte[] content = files.read(FILE);
+      if (content != null) {
         records.addAll(Formats.readRecords(new ByteArrayInputStream(content), FILE).records());
-      } catch (FormatException e) {
-        aside = files.setAside(FILE);
-        logger.log(
-            System.Logger.Level.WARNING,
-            "Rekorden gick inte att läsa och är sparade som " + aside + ".",
-            e);
       }
+    } catch (RuntimeException e) {
+      // A format error names the field; whatever else goes wrong with the player's file, the game
+      // starts without it too (FX_R19.10; architecture review W6, round 2, D3).
+      aside = files.setAside(FILE);
+      logger.log(
+          System.Logger.Level.WARNING,
+          "Rekorden gick inte att läsa och är sparade som " + aside + ".",
+          e);
     }
     setAside = aside;
   }

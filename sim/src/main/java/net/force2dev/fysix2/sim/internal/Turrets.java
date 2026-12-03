@@ -227,6 +227,14 @@ final class Turrets {
   private static final int NEWTON_ROUNDS = 32;
 
   /**
+   * The share of the distance to the ship by which the shot may fall short and still meet it. Near
+   * the root, rounding leaves a gap of about an ulp of the distance (1e-13 e at 1,000 e) that steps
+   * of an ulp cannot close (flight lab W6, round 2, N2); this share is ten thousand times that, and
+   * moves the meeting by about a picosecond.
+   */
+  private static final double CLOSE_ENOUGH = 1e-12;
+
+  /**
    * The time in which a shot from the origin at a speed, slowed by a drag, meets a ship at a place
    * flying straight at a velocity: the least positive root of |p + v·t| = speed·(1 − e^(−drag·t)) /
    * drag; infinity when there is none. The shot's way is concave in time and the ship's distance
@@ -242,7 +250,7 @@ final class Turrets {
       double apart = StrictMath.sqrt(ax * ax + ay * ay);
       double fade = StrictMath.exp(-drag * t);
       double gap = speed * (1 - fade) / drag - apart;
-      if (gap >= 0) {
+      if (gap >= -CLOSE_ENOUGH * apart) {
         return t;
       }
       double slope = speed * fade - (ax * vx + ay * vy) / apart;

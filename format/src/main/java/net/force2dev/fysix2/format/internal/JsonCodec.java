@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.CharConversionException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -18,7 +19,10 @@ import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 
 /** Strict JSON reading with migration, and readable JSON writing. */
 public final class JsonCodec {
@@ -112,6 +116,10 @@ public final class JsonCodec {
       throw new FormatException(source, fieldPath(e) + shortMessage(e));
     } catch (JsonProcessingException e) {
       throw new FormatException(source, "not valid JSON: " + shortMessage(e));
+    } catch (CharConversionException e) {
+      // Bytes the library takes for UTF-32 that hold no character: the file is broken, not the
+      // disk (architecture review W6, round 2).
+      throw new FormatException(source, "not valid text: " + e.getMessage());
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
@@ -141,11 +149,29 @@ public final class JsonCodec {
   }
 
   /**
-   * Refuses a list or a map given as null, and an entry of a list given as null, naming it. The
-   * records copy their lists and maps, which takes neither, and the library would say so in its own
-   * words, naming the record rather than the field (architecture review W6, N5). The document is
-   * walked along the record type it is to become, so every format is covered alike. A missing field
-   * is left to the library, which names it.
+   * The fields that may be null, each so decided and documented: a body that stands still has no
+   * orbit ({@link BodyDef#orbit}), a planet or moon is no star ({@link BodyDef#star}), an orbit
+   * round the fixed point names no body ({@link OrbitDef#around}), and a weapon that fires shots
+   * lays no mine ({@link WeaponDef#mine}). Any other field given as null is refused.
+   */
+  private static final List<Field> MAY_BE_NULL =
+      List.of(
+          new Field(BodyDef.class, "orbit"),
+          new Field(BodyDef.class, "star"),
+          new Field(OrbitDef.class, "around"),
+          new Field(WeaponDef.class, "mine"));
+
+  /** A field of a record of the formats: the record, and the field's name. */
+  private record Field(Class<?> record, String name) {}
+
+  /**
+   * Refuses a value given as null where the format allows none, naming it: a field other than those
+   * of {@link #MAY_BE_NULL}, and an entry of a list or a map. The records copy their lists and
+   * maps, which take no null, and the checks after the reader take a text or a record to be there:
+   * the library would name the record rather than the field, and a check would throw (architecture
+   * review W6, N5, and round 2, D3). A number or a truth value given as null is left to the
+   * library, which names it, as it names a missing field. The document is walked along the record
+   * type it is to become, so every format is covered alike.
    */
   private static void nulls(JsonNode node, Type type, String path, String source) {
     Class<?> raw = raw(type);
@@ -156,14 +182,11 @@ public final class JsonCodec {
           continue;
         }
         String where = path.isEmpty() ? component.getName() : path + "." + component.getName();
-        Class<?> kind = component.getType();
-        if (value.isNull() && List.class.isAssignableFrom(kind)) {
-          throw new FormatException(source, where + ": must be a list, not null");
+        if (value.isNull()) {
+          refuseNull(component, where, source);
+        } else {
+          nulls(value, component.getGenericType(), where, source);
         }
-        if (value.isNull() && Map.class.isAssignableFrom(kind)) {
-          throw new FormatException(source, where + ": must be an object, not null");
-        }
-        nulls(value, component.getGenericType(), where, source);
       }
     } else if (List.class.isAssignableFrom(raw)
         && node.isArray()
@@ -181,8 +204,27 @@ public final class JsonCodec {
         && type instanceof ParameterizedType map) {
       Type entry = map.getActualTypeArguments()[1];
       for (var field : node.properties()) {
-        nulls(field.getValue(), entry, path + "." + field.getKey(), source);
+        String where = path + "." + field.getKey();
+        if (field.getValue().isNull()) {
+          throw new FormatException(source, where + ": must not be null");
+        }
+        nulls(field.getValue(), entry, where, source);
       }
+    }
+  }
+
+  /** Refuses a field given as null, unless it holds a number or a truth value, or may be null. */
+  private static void refuseNull(RecordComponent component, String where, String source) {
+    Class<?> kind = component.getType();
+    if (List.class.isAssignableFrom(kind)) {
+      throw new FormatException(source, where + ": must be a list, not null");
+    }
+    if (Map.class.isAssignableFrom(kind)) {
+      throw new FormatException(source, where + ": must be an object, not null");
+    }
+    if (!kind.isPrimitive()
+        && !MAY_BE_NULL.contains(new Field(component.getDeclaringRecord(), component.getName()))) {
+      throw new FormatException(source, where + ": must not be null");
     }
   }
 

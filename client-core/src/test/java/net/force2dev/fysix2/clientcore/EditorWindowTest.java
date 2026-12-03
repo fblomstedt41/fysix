@@ -490,4 +490,32 @@ class EditorWindowTest {
     editor.open(editor.levels().indexOf("banor/trasig.json (egen)"));
     assertTrue(editor.status().startsWith("Banan gick inte att öppna: "), editor.status());
   }
+
+  @Test
+  @Krav("FX_R19.05")
+  void anOwnLevelWithANullEdgeOrThatCannotBeReadIsNamedWhenOpenedAndTheEditorGoesOn()
+      throws java.io.IOException {
+    // Opening an own level with "edge": null threw (architecture review W6, round 2, D3).
+    GameSessionTest.Game game = EditorSessionTest.inEditor();
+    EditorSession editor = game.session.editor();
+    String text =
+        java.nio.file.Files.readString(
+            java.nio.file.Path.of(
+                System.getProperty("fysix.assets"), "levels", "tvillingarna.json"));
+    game.home.files.put(
+        "banor/nollkant.json",
+        text.replaceFirst("\"edge\"\\s*:\\s*\"[a-z]*\"", "\"edge\" : null")
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    game.home.files.put("banor/disk.json", text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    game.home.unreadable.add("banor/disk.json");
+    String title = editor.title();
+    editor.open(editor.levels().indexOf("banor/nollkant.json (egen)"));
+    assertEquals(
+        "Banan gick inte att öppna: banor/nollkant.json: edge: must not be null", editor.status());
+    editor.open(editor.levels().indexOf("banor/disk.json (egen)"));
+    assertTrue(
+        editor.status().startsWith("Banan gick inte att öppna: banor/disk.json: "),
+        editor.status());
+    assertEquals(title, editor.title(), "the level open before is still open");
+  }
 }

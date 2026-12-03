@@ -12,6 +12,7 @@ import java.util.Map;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -596,6 +597,86 @@ class ComputerShipTest {
         List.of("enemies[e] (room for a ship pushed aside): inside or touching a wall"),
         problems.apply(983.0, big));
     assertEquals(List.of(), problems.apply(975.0, big));
+  }
+
+  @Test
+  @Krav("FX_R04.19")
+  void aComputerShipsPlaceInTheWallRoundTheFieldOrInAPadIsAProblem() {
+    // The game puts a wall round a field whose edge is a wall, and a slab 20 e deep under each pad;
+    // a bomber placed in either started inside a wall, and the check did not see them (flight lab
+    // W6, round 2, B4).
+    ShipDef bomber = TestWorlds.shipClass("enemy-bomber", 9, 10, 2200, 300);
+    java.util.function.BiFunction<Double, Double, List<String>> problems =
+        (x, y) -> {
+          LevelDef level =
+              TestWorlds.level(4000, 4000)
+                  .pad("plattan", 2000, 1000, 200, -1, PadDef.FUEL)
+                  .spawn(3000, 3000, 90)
+                  .modes("waves")
+                  .enemy(
+                      new EnemyDef(
+                          "b", "enemy-bomber", x, y, 90, 1, EnemyDef.HUNT, "", "", "", "g"))
+                  .wave(1.0, "g")
+                  .build();
+          MatchSetup setup = match(level, TestWorlds.modern(), MatchSetup.WAVES, 1);
+          return Simulations.check(
+              new MatchSetup(
+                  level,
+                  setup.tuning(),
+                  setup.rules(),
+                  setup.weapons(),
+                  setup.pilots(),
+                  0L,
+                  MatchSetup.WAVES,
+                  List.of(bomber)));
+        };
+    String inside = "enemies[b]: inside or touching a wall";
+    String room = "enemies[b] (room for a ship pushed aside): inside or touching a wall";
+    // 4 e into the wall round the field, and clear of it but without room for a ship pushed aside:
+    // 9 + 2 × 9 + 1 e.
+    assertEquals(List.of(inside), problems.apply(5.0, 2000.0));
+    assertEquals(List.of(room), problems.apply(20.0, 2000.0));
+    assertEquals(List.of(), problems.apply(28.0, 2000.0));
+    // 4 e into the pad, with its middle 10 e down in the slab, and above it without room.
+    assertEquals(List.of(inside), problems.apply(2000.0, 1005.0));
+    assertEquals(List.of(inside), problems.apply(2000.0, 990.0));
+    assertEquals(List.of(room), problems.apply(2000.0, 1020.0));
+    assertEquals(List.of(), problems.apply(2000.0, 1028.0));
+  }
+
+  @Test
+  void aShipOnAComputerShipsPlaceAsNearAWallAsTheCheckAllowsIsPushedStraightAway() {
+    // The check's room round a place and the push's gap are one rule: on a level the check passes,
+    // what is pushed aside goes straight away (architecture review W6, round 2, N3).
+    java.util.function.DoubleFunction<LevelDef> levelAt =
+        x ->
+            TestWorlds.level(4000, 4000)
+                .box("vägg", 1000, 1000, 1100, 3000)
+                .spawn(x + 1, 2000, 90)
+                .modes("waves")
+                .enemy(enemy("e", x, 2000, "g"))
+                .wave(1.0, "g")
+                .build();
+    double nearest = 900;
+    for (double x = 900; x < 1000; x += 0.25) {
+      if (Simulations.check(match(levelAt.apply(x), TestWorlds.modern(), MatchSetup.WAVES, 1))
+          .isEmpty()) {
+        nearest = x;
+      }
+    }
+    // The drone (4 e) pushes a Fighter (6 e) 4 + 6 + 1 e from its place, which must then not touch
+    // the wall's face at x 1000.
+    assertEquals(983, nearest, "the nearest place the check allows");
+    Simulation sim =
+        Simulations.create(match(levelAt.apply(nearest), TestWorlds.modern(), MatchSetup.WAVES, 1));
+    for (int t = 0; t < 120 * 2; t++) {
+      if (run(sim, 1, Map.of()).stream().anyMatch(SimEvent.WaveBegan.class::isInstance)) {
+        assertEquals(nearest + 11, sim.view().ship(0).x(), 1e-9, "pushed straight away in x");
+        assertEquals(2000, sim.view().ship(0).y(), 1e-9, "and not to a side");
+        return;
+      }
+    }
+    throw new AssertionError("the wave never came");
   }
 
   /** The minelayer's weapon as it ships, with a time to lie and an anchor of the test's own. */

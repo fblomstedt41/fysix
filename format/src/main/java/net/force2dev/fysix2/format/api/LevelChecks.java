@@ -75,7 +75,9 @@ public final class LevelChecks {
   private LevelChecks() {}
 
   /**
-   * Rejects a malformed level.
+   * Rejects a malformed level. A level made in memory, unlike one read from a file, can hold null
+   * in a field; every field but those that may be null ({@link Formats}) is then named, as {@code
+   * name: must be given}, and none makes the check throw.
    *
    * @param level the level to check
    * @param source name used in the error message
@@ -97,12 +99,13 @@ public final class LevelChecks {
             && StrictMath.hypot(pull.x(), pull.y()) <= MAX_UNIFORM_GRAVITY,
         source,
         "uniformGravity: must not exceed " + (long) MAX_UNIFORM_GRAVITY + " e/s²");
+    // A level made in memory may hold null where a file may not; the value lists take no null
+    // (architecture review W6, round 2, D3).
+    require(level.name() != null, source, "name: must be given");
+    require(oneOf(level.edge(), LevelDef.EDGES), source, "edge: must be one of " + LevelDef.EDGES);
+    require(oneOf(level.fuel(), LevelDef.FUELS), source, "fuel: must be one of " + LevelDef.FUELS);
     require(
-        LevelDef.EDGES.contains(level.edge()), source, "edge: must be one of " + LevelDef.EDGES);
-    require(
-        LevelDef.FUELS.contains(level.fuel()), source, "fuel: must be one of " + LevelDef.FUELS);
-    require(
-        LevelDef.ROLES.contains(level.gravityRole()),
+        oneOf(level.gravityRole(), LevelDef.ROLES),
         source,
         "gravityRole: must be one of " + LevelDef.ROLES);
     require(
@@ -172,6 +175,8 @@ public final class LevelChecks {
       unique(ids, zone.id(), "zones", source);
       String where = "zones[" + zone.id() + "].";
       require(zone.points().size() >= 3, source, where + "points: at least three");
+      require(zone.gravity() != null, source, where + "gravity: must be given; (0, 0) for none");
+      require(zone.current() != null, source, where + "current: must be given; (0, 0) for none");
       require(
           Double.isFinite(zone.gravity().x())
               && Double.isFinite(zone.gravity().y())
@@ -450,6 +455,11 @@ public final class LevelChecks {
     }
     throw new FormatException(
         source, "bodies[" + start.id() + "].orbit.around: the bodies circle each other");
+  }
+
+  /** Whether a text is one of a list's values; a null is none of them. */
+  private static boolean oneOf(String value, List<String> values) {
+    return value != null && values.contains(value);
   }
 
   private static void unique(List<String> seen, String id, String list, String source) {

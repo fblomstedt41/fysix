@@ -44,8 +44,13 @@ public final class LevelRules {
   }
 
   /**
-   * Lists everything that makes a match unplayable: what makes its level unplayable for any of its
-   * ship classes, and a ship class that carries a weapon the match does not have.
+   * Lists everything that makes a match unplayable, as {@link
+   * net.force2dev.fysix2.sim.api.Simulations#check(MatchSetup)} says: first a weapon or a computer
+   * ship class without a name, alone; then a level not for the mode, a race without a gate, the
+   * Waves' players on more than one team, a turret's weapon the match lacks or that lays mines, a
+   * pilot's class carrying a weapon the match lacks, and what makes the level unplayable for the
+   * pilots' classes; and, when all that holds, the computer ships (FX_R12.06): their slots in level
+   * A, their classes and weapons, their places, the room round them and their engines.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played
@@ -58,6 +63,14 @@ public final class LevelRules {
         // Ships and turrets name their weapons; nothing more can be judged without the name. The
         // format refuses such a weapon in a file (architecture review W6, N5).
         problems.add("weapons[" + w + "].id: must not be empty");
+      }
+    }
+    for (int s = 0; s < setup.ships().size(); s++) {
+      String id = setup.ships().get(s).id();
+      if (id == null || id.isBlank()) {
+        // The level's computer ships name their classes, as ships name their weapons
+        // (architecture review W6, round 2, D3).
+        problems.add("ships[" + s + "].id: must not be empty");
       }
     }
     if (!problems.isEmpty()) {
@@ -229,7 +242,7 @@ public final class LevelRules {
               + " a world holds (FX_R05.01.01)");
     }
     Tuning tuning = new Tuning(setup.tuning());
-    Walls walls = new Walls(level.walls(), level.width(), level.height());
+    Walls walls = wallsInPlay(level);
     Bodies bodies = new Bodies(level.bodies());
     bodies.update(0);
     Gravity pullAt =
@@ -281,7 +294,7 @@ public final class LevelRules {
             bodies,
             enemy.x(),
             enemy.y(),
-            ship.radius() + 2 * largest + 1,
+            ship.radius() + 2 * largest + Respawns.GAP,
             false,
             where + " (room for a ship pushed aside)",
             problems);
@@ -332,7 +345,7 @@ public final class LevelRules {
     }
     references(level, problems);
     Tuning tuning = new Tuning(tuningSet);
-    Walls walls = new Walls(level.walls(), level.width(), level.height());
+    Walls walls = wallsInPlay(level);
     Bodies bodies = new Bodies(level.bodies());
     bodies.update(0);
     if (players < 1) {
@@ -391,7 +404,16 @@ public final class LevelRules {
         String where = "gates[" + gate.id() + "] (where a racer comes back)";
         // A racer already there is pushed two radii aside, and must have room there too; and the
         // one who comes back must be able to leave (flight lab W5, round 2, D2 and D3).
-        placement(level, walls, bodies, gate.x(), gate.y(), 3 * radius + 1, false, where, problems);
+        placement(
+            level,
+            walls,
+            bodies,
+            gate.x(),
+            gate.y(),
+            3 * radius + Respawns.GAP,
+            false,
+            where,
+            problems);
         liftOff(pullAt, gate.x(), gate.y(), engine, tuning, gravity, where, problems);
       }
     }
@@ -632,9 +654,9 @@ public final class LevelRules {
       String where,
       List<String> problems) {
     if (x < 0 || y < 0 || x > level.width() || y > level.height()) {
+      // Outside a field whose edge is a wall is inside the wall round it too; one problem says it.
       problems.add(where + ": outside the playing field");
-    }
-    if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
+    } else if (walls.contains(x, y) || walls.distanceToNearestEdge(x, y) < radius) {
       problems.add(where + ": inside or touching a wall");
     }
     for (int b = 0; b < bodies.count; b++) {
@@ -656,6 +678,16 @@ public final class LevelRules {
         problems.add(where + ": inside the body '" + body.id() + "'");
       }
     }
+  }
+
+  /**
+   * The walls a ship meets in play, as the world builds them: the level's own, the pads' slabs, and
+   * the walls round the field when its edge is a wall. A place, a start point or the room round
+   * them is judged against all of them (FX_R04.19; flight lab W6, round 2, B4).
+   */
+  private static Walls wallsInPlay(LevelDef level) {
+    return new Walls(
+        Edges.walls(level, new Pads(level.pads()).walls()), level.width(), level.height());
   }
 
   private static double distance(double ax, double ay, double bx, double by) {

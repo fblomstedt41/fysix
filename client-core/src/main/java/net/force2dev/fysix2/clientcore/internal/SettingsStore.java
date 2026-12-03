@@ -5,7 +5,6 @@ import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
-import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.SettingsDef;
@@ -38,19 +37,21 @@ final class SettingsStore {
     this.files = files;
     SettingsDef read = null;
     String aside = null;
-    byte[] content = files.read(FILE);
-    if (content != null) {
-      try {
+    try {
+      byte[] content = files.read(FILE);
+      if (content != null) {
         read = Formats.readSettings(new ByteArrayInputStream(content), FILE);
-      } catch (FormatException e) {
-        aside = files.setAside(FILE);
-        logger.log(
-            System.Logger.Level.WARNING,
-            "Inställningarna gick inte att läsa och är sparade som "
-                + aside
-                + "; spelet börjar med förvalen.",
-            e);
       }
+    } catch (RuntimeException e) {
+      // A format error names the field; whatever else goes wrong with the player's file, the game
+      // starts without it too (FX_R19.10; architecture review W6, round 2, D3).
+      aside = files.setAside(FILE);
+      logger.log(
+          System.Logger.Level.WARNING,
+          "Inställningarna gick inte att läsa och är sparade som "
+              + aside
+              + "; spelet börjar med förvalen.",
+          e);
     }
     first = read != null ? read : shipped != null ? shipped : windowOnly();
     setAside = aside;

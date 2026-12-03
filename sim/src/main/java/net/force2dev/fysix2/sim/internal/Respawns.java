@@ -19,6 +19,13 @@ final class Respawns {
    */
   private static final int DIRECTIONS = 32;
 
+  /**
+   * How far clear of the incoming ship, in e, what it pushes aside is put. The match's check asks
+   * for the same room round a race's gate and a computer ship's place ({@link LevelRules}), so that
+   * on a level it passes the push goes straight away.
+   */
+  static final double GAP = 1;
+
   private final Ships ships;
   private final List<SpawnDef> spawns;
   private final Walls walls;
@@ -193,11 +200,11 @@ final class Respawns {
   }
 
   /**
-   * Finds where something of a radius at a place beside a spawn is put aside: 1 e farther from the
-   * spawn than the distance, straight away from it if that place has room, and otherwise in the
-   * nearest of {@link #DIRECTIONS} directions round the spawn that has, trying either side in turn.
-   * A place has room when it touches no wall and no body, and no wall lies between it and the
-   * spawn. The place is left in {@link #aside}.
+   * Finds where something of a radius at a place beside a spawn is put aside: {@link #GAP} farther
+   * from the spawn than the distance, straight away from it if that place has room, and otherwise
+   * in the nearest of {@link #DIRECTIONS} directions round the spawn that has, trying either side
+   * in turn. A place has room when it touches no wall and no body, and no wall lies between it and
+   * the spawn. The place is left in {@link #aside}.
    *
    * @return whether a place with room was found
    */
@@ -212,7 +219,7 @@ final class Respawns {
     }
     double ux = dx / length;
     double uy = dy / length;
-    double reach = distance + 1;
+    double reach = distance + GAP;
     for (int k = 0; k < DIRECTIONS; k++) {
       // 0, +1, -1, +2, -2 … steps round, and the opposite way last.
       int turns = k % 2 == 1 ? (k + 1) / 2 : -(k / 2);
