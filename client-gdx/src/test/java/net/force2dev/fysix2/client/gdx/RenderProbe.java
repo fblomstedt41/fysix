@@ -78,6 +78,9 @@ import net.force2dev.fysix2.clientcore.api.Ring;
  *   <li>{@code editor-mission.png}: the editor's mission tool on the shipped tutorial, its goal to
  *       hover in hand and the goal's zone, which a click chooses, ringed (no reference image yet:
  *       the image review judges it)
+ *   <li>{@code editor-campaign.png}: the editor's campaign tool on the first shipped campaign, its
+ *       missions in order, each with what opens it and its buttons (docs/adr/0074; no reference
+ *       image yet: the image review judges it)
  *   <li>{@code game-menu.png}, {@code game-setup.png}, {@code game-split.png}, {@code
  *       game-pause.png}, {@code game-shared.png}: the main menu, the duel's setup, a split duel,
  *       the pause and a shared duel
@@ -143,6 +146,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderGame();
       renderEditor();
       renderMissionEditor();
+      renderCampaignEditor();
       measureFullChain();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -440,6 +444,22 @@ public final class RenderProbe extends ApplicationAdapter {
       }
     }
     renderEditorScreen(editor, "editor-mission.png");
+  }
+
+  /** The campaign tool on the first campaign that ships with the game (docs/adr/0074). */
+  private void renderCampaignEditor() {
+    GameSession game = openGame();
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    List<String> files = editor.levels();
+    for (int i = files.size() - 1; i >= 0; i--) {
+      if (files.get(i).endsWith(" (kampanj)")) {
+        editor.open(i);
+      }
+    }
+    renderEditorScreen(editor, "editor-campaign.png");
   }
 
   /** The editor's window as it is, drawn at 1280 by 720 and written to a file. */

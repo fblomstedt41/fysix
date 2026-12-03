@@ -595,7 +595,7 @@ final class MissionRows {
     return texts.get(key);
   }
 
-  private static String none(Texts texts) {
+  static String none(Texts texts) {
     return texts.format("editor.preset", texts.get("editor.none"));
   }
 
@@ -748,7 +748,7 @@ final class MissionRows {
     return choice(m, path, part, field, heading, type, current, words, values);
   }
 
-  private static PropertyRows.Row button(
+  static PropertyRows.Row button(
       String path, Texts texts, String word, String help, String heading) {
     String label = texts.get(word);
     return row(
@@ -763,7 +763,7 @@ final class MissionRows {
         List.of(true));
   }
 
-  private static PropertyRows.Row row(
+  static PropertyRows.Row row(
       String path,
       String label,
       String help,

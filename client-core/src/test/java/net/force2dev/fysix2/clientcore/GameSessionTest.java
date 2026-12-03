@@ -382,6 +382,18 @@ class GameSessionTest {
     }
   }
 
+  /** The missions of the tests' game, in order: those the test campaign lists. */
+  static final java.util.List<String> MISSIONS =
+      net.force2dev.fysix2.format.api.Formats.readCampaign(
+              new java.io.ByteArrayInputStream(
+                  net.force2dev.fysix2.testkit.TestFiles.bytes(
+                      net.force2dev.fysix2.testkit.TestFiles.CAMPAIGN)),
+              net.force2dev.fysix2.testkit.TestFiles.CAMPAIGN)
+          .missions()
+          .stream()
+          .map(m -> m.mission())
+          .toList();
+
   /** What a test replaces to play the game as it ships: the shipped campaign as itself. */
   static java.util.Map<String, byte[]> shipped() {
     try {

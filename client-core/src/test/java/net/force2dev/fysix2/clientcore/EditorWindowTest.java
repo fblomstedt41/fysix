@@ -95,9 +95,9 @@ class EditorWindowTest {
     EditorSession editor = game.session.editor();
     List<String> shipped = editor.levels();
     assertEquals(
-        14,
+        15,
         shipped.size(),
-        "eleven for the menu, the flight lab's, and the two shipped missions last");
+        "eleven for the menu, the flight lab's, the two shipped missions, and the campaign last");
     assertEquals("missions/prov.json (uppdrag)", shipped.get(12));
     assertEquals("missions/provflygning.json (uppdrag)", shipped.get(13));
     for (int i = 0; i < 12; i++) {
@@ -110,7 +110,12 @@ class EditorWindowTest {
           editor.status().startsWith("Sparad som banor/kopia-" + i + ".json"), editor.status());
     }
     List<String> all = editor.levels();
-    assertEquals(26, all.size());
+    assertEquals(27, all.size());
+    // The tests' game has the test campaign under the shipped campaign's path (docs/adr/0073).
+    assertEquals(
+        GameSessionTest.SHIPPED_CAMPAIGN + " (kampanj)",
+        all.get(26),
+        "the campaigns after the missions");
     assertEquals("banor/kopia-0.json (egen)", all.get(12));
     assertEquals("missions/prov.json (uppdrag)", all.get(24), "the missions after the levels");
     editor.open(12);

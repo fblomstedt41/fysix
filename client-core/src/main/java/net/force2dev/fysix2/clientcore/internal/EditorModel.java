@@ -88,7 +88,7 @@ public final class EditorModel {
   static final double TIME_SPAN = 60;
 
   /** The keys of the tools (FX_R11.17). */
-  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZYBASGPOKLCIHDXUJQT".split(""));
+  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZYBASGPOKLCIHDXUJ1QT".split(""));
 
   /** The keys of the commands. */
   static final Map<Command, String> COMMAND_KEYS =
@@ -119,8 +119,8 @@ public final class EditorModel {
 
   final GameData data;
   final Texts texts;
-  private final HomeFiles home;
-  private final System.Logger logger;
+  final HomeFiles home;
+  final System.Logger logger;
   private final Schema schema;
   LevelDocument document;
   private boolean own;
@@ -133,7 +133,13 @@ public final class EditorModel {
   private String query = "";
   String status = "";
   private boolean leave;
+
+  /** Whether the level's changes not saved have been warned of since its latest change. */
   private boolean warned;
+
+  /** The same for the campaign's: a warning of the one never lets the other go. */
+  private boolean campaignWarned;
+
   private boolean savedOwn;
   private Point testFrom;
 
@@ -184,6 +190,9 @@ public final class EditorModel {
   Point probeVelocity;
 
   final EditorPointer pointer = new EditorPointer(this);
+
+  /** The campaign tool, with the campaign it puts together (FX_R11.19, docs/adr/0074). */
+  final CampaignTool campaigns = new CampaignTool(this);
 
   private LevelDef aidsLevel;
   private PhysicsAids aids;
@@ -268,6 +277,9 @@ public final class EditorModel {
    */
   public List<Button> buttons() {
     boolean chosen = !selection.isEmpty();
+    // With the campaign tool in hand, Undo and Redo are the campaign's (docs/adr/0074).
+    boolean canUndo = tool == Tool.CAMPAIGN ? campaigns.canUndo() : document.canUndo();
+    boolean canRedo = tool == Tool.CAMPAIGN ? campaigns.canRedo() : document.canRedo();
     List<Button> buttons = new ArrayList<>();
     for (Command command : Command.values()) {
       String key = COMMAND_KEYS.get(command);
@@ -275,8 +287,8 @@ public final class EditorModel {
           switch (command) {
             case NEW -> new Button(texts.get("editor.new"), key, false, true);
             case SAVE -> new Button(texts.get("editor.save"), key, false, own);
-            case UNDO -> new Button(texts.get("editor.undo"), key, false, document.canUndo());
-            case REDO -> new Button(texts.get("editor.redo"), key, false, document.canRedo());
+            case UNDO -> new Button(texts.get("editor.undo"), key, false, canUndo);
+            case REDO -> new Button(texts.get("editor.redo"), key, false, canRedo);
             case COPY -> new Button(texts.get("editor.copy"), key, false, chosen);
             case DELETE -> new Button(texts.get("editor.delete"), key, false, chosen);
             case SNAP -> new Button(texts.get("editor.snap"), key, snap, true);
@@ -331,6 +343,7 @@ public final class EditorModel {
       case CARGO -> texts.get("tool.cargo");
       case GROUP -> texts.get("tool.group");
       case MISSION -> texts.get("tool.mission");
+      case CAMPAIGN -> texts.get("tool.campaign");
       case PROBE -> texts.get("tool.probe");
       case TEST -> texts.get("tool.test");
     };
@@ -390,7 +403,9 @@ public final class EditorModel {
       }
       case SAVE -> save();
       case UNDO -> {
-        if (document.canUndo()) {
+        if (tool == Tool.CAMPAIGN) {
+          campaigns.undo();
+        } else if (document.canUndo()) {
           document.undo();
           afterChange();
         } else {
@@ -398,7 +413,9 @@ public final class EditorModel {
         }
       }
       case REDO -> {
-        if (document.canRedo()) {
+        if (tool == Tool.CAMPAIGN) {
+          campaigns.redo();
+        } else if (document.canRedo()) {
           document.redo();
           afterChange();
         } else {
@@ -438,7 +455,7 @@ public final class EditorModel {
         testFrom = starts.isEmpty() ? new Point(cameraX, cameraY) : starts.get(0);
       }
       case LEAVE -> {
-        if (mayDiscard()) {
+        if (mayDiscard(true, true)) {
           leave = true;
         }
       }
@@ -454,6 +471,10 @@ public final class EditorModel {
     pointer.cancel();
     tool = next;
     status = "";
+    if (next == Tool.CAMPAIGN) {
+      // The missions a campaign can name are looked for each time the tool is taken.
+      campaigns.lookForMissions();
+    }
     if (next == Tool.GROUP) {
       // The group of a chosen ship in one; else the group last in hand; else the level's first,
       // or a new one.
@@ -710,6 +731,9 @@ public final class EditorModel {
    * @return what it shows the properties of
    */
   public String propertiesTitle() {
+    if (tool == Tool.CAMPAIGN) {
+      return campaigns.title();
+    }
     if (tool == Tool.MISSION) {
       return texts.format(
           "editor.missionTitle",
@@ -750,6 +774,9 @@ public final class EditorModel {
     }
     if (tool == Tool.MISSION) {
       return MissionRows.of(this);
+    }
+    if (tool == Tool.CAMPAIGN) {
+      return campaigns.rows();
     }
     PropertyRows maker = new PropertyRows(schema, texts, names());
     if (selection.isEmpty()) {
@@ -846,6 +873,10 @@ public final class EditorModel {
       MissionRows.enter(this, row, text);
       return;
     }
+    if (tool == Tool.CAMPAIGN) {
+      campaigns.enter(row, text);
+      return;
+    }
     if (path.equals(WAVES)) {
       waves(row, text);
       return;
@@ -874,6 +905,10 @@ public final class EditorModel {
     PropertyRows.Row row = row(path);
     if (tool == Tool.MISSION) {
       MissionRows.choose(this, row, index);
+      return;
+    }
+    if (tool == Tool.CAMPAIGN) {
+      campaigns.choose(row, index);
       return;
     }
     Object value = row.values().get(index);
@@ -1002,7 +1037,7 @@ public final class EditorModel {
    * @param e what went wrong
    * @return the line
    */
-  private String failed(String key, RuntimeException e) {
+  String failed(String key, RuntimeException e) {
     return texts.format(key, e.getMessage());
   }
 
@@ -1070,10 +1105,12 @@ public final class EditorModel {
     for (String path : ownMissions()) {
       names.add(texts.format("editor.ownMissionFile", path));
     }
+    // The campaigns, each opened in the campaign tool (docs/adr/0074).
+    names.addAll(campaigns.files());
     return names;
   }
 
-  private List<String> ownMissions() {
+  List<String> ownMissions() {
     List<String> paths = new ArrayList<>();
     for (String name : home.list(GameFlow.OWN_MISSIONS)) {
       if (name.endsWith(".json")) {
@@ -1107,12 +1144,20 @@ public final class EditorModel {
    * @param index its place
    */
   public void open(int index) {
-    if (!mayDiscard()) {
-      return;
-    }
     List<String> shipped = shipped();
     List<String> ownLevels = ownLevels();
     int missions = shipped.size() + ownLevels.size();
+    int campaignFiles = missions + data.missionPaths.size() + ownMissions().size();
+    if (index >= campaignFiles) {
+      // A campaign is no part of the level: the level stays, and the campaign in hand is let go.
+      if (mayDiscard(false, true)) {
+        campaigns.open(index - campaignFiles);
+      }
+      return;
+    }
+    if (!mayDiscard()) {
+      return;
+    }
     if (index >= missions) {
       openMission(index - missions);
       return;
@@ -1229,15 +1274,23 @@ public final class EditorModel {
    * @return the path, or null when the name has no letter or digit
    */
   static String ownPath(String name) {
+    String file = ownFile(name);
+    return file == null ? null : GameFlow.OWN_LEVELS + "/" + file + ".json";
+  }
+
+  /**
+   * The file name a name makes, without its folder and ending: letters, digits and dashes.
+   *
+   * @param name the name typed
+   * @return the file name, or null when the name has no letter or digit
+   */
+  static String ownFile(String name) {
     String file =
         name.strip()
             .toLowerCase(Locale.ROOT)
             .replaceAll("\\s+", "-")
             .replaceAll("[^\\p{L}\\p{N}_-]", "");
-    if (!file.matches(".*[\\p{L}\\p{N}].*")) {
-      return null;
-    }
-    return GameFlow.OWN_LEVELS + "/" + file + ".json";
+    return file.matches(".*[\\p{L}\\p{N}].*") ? file : null;
   }
 
   /**
@@ -1295,13 +1348,48 @@ public final class EditorModel {
 
   /** Whether the level being edited may be let go: unchanged, or warned of once already. */
   private boolean mayDiscard() {
-    if (document.modified() && !warned) {
-      warned = true;
-      status = texts.get("editor.unsavedDiscard");
+    return mayDiscard(true, false);
+  }
+
+  /**
+   * Whether what is being edited may be let go: unchanged, or warned of once already. The level and
+   * the campaign are each asked about only when it is the one let go; leaving the editor lets go
+   * both. Each is warned of by itself: a warning of the level's changes does not let the campaign's
+   * go, nor the other way round.
+   *
+   * @param level whether the level is let go
+   * @param campaign whether the campaign is
+   * @return whether to go on
+   */
+  boolean mayDiscard(boolean level, boolean campaign) {
+    boolean unsavedLevel = level && document.modified() && !warned;
+    boolean unsavedCampaign = campaign && campaigns.modified() && !campaignWarned;
+    if (unsavedLevel || unsavedCampaign) {
+      List<String> said = new ArrayList<>();
+      if (unsavedLevel) {
+        warned = true;
+        said.add(texts.get("editor.unsavedDiscard"));
+      }
+      if (unsavedCampaign) {
+        campaignWarned = true;
+        said.add(texts.get("editor.campaignUnsaved"));
+      }
+      status = String.join(" ", said);
       return false;
     }
-    warned = false;
+    if (level) {
+      warned = false;
+    }
+    if (campaign) {
+      campaignWarned = false;
+    }
     return true;
+  }
+
+  /** After a change of the campaign: nothing left to say, and nothing of it warned of. */
+  void campaignChanged() {
+    status = "";
+    campaignWarned = false;
   }
 
   /**
@@ -1467,6 +1555,12 @@ public final class EditorModel {
    */
   public List<ListRow> problems() {
     List<ListRow> rows = new ArrayList<>();
+    if (tool == Tool.CAMPAIGN) {
+      // With the campaign tool in hand, the campaign's problems first (docs/adr/0074).
+      for (Problem problem : campaigns.problems()) {
+        rows.add(new ListRow(texts.format("problem.error", problem.message()), false));
+      }
+    }
     for (Problem problem : problems(document.level())) {
       String key =
           problem.severity() == Problem.Severity.ERROR ? "problem.error" : "problem.warning";
@@ -1518,9 +1612,15 @@ public final class EditorModel {
   /**
    * Chooses the object a problem is about and shows it.
    *
-   * @param row its line
+   * @param line its line
    */
-  public void showProblem(int row) {
+  public void showProblem(int line) {
+    // A problem of the campaign's is about no object of the level, and its page is in hand.
+    int campaignLines = tool == Tool.CAMPAIGN ? campaigns.problems().size() : 0;
+    if (line < campaignLines) {
+      return;
+    }
+    int row = line - campaignLines;
     List<Problem> found = problems(document.level());
     if (row >= 0 && row < found.size() && found.get(row).kind() == null) {
       // A problem of the mission's: the mission tool, with the goal or event it is about.

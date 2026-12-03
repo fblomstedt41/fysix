@@ -455,6 +455,7 @@ class TextWalkTest {
     seen.editor(editor);
     walkTheComputersShips(seen, editor, hand);
     walkTheMission(seen, editor, hand, home);
+    walkTheCampaign(seen, editor, home);
 
     // Everything chosen at once; then the readings beside the planet, at its surface and far out.
     editor.tool(EditorSession.Tool.SELECT);
@@ -754,6 +755,84 @@ class TextWalkTest {
     hand.key("Escape");
     editor.choose("modes", 3);
     seen.editor(editor);
+  }
+
+  /**
+   * The campaign tool (docs/adr/0074): no campaign, a new one, missions added from those there are,
+   * one of them a file that cannot be read, what opens a mission, a mission moved and removed, the
+   * savings that are refused and the one that is made, a campaign with a mission file missing, a
+   * broken campaign opened, and a change not saved.
+   */
+  private static void walkTheCampaign(Seen seen, EditorSession editor, MemoryHome home) {
+    String shipped = GameSessionTest.MISSIONS.get(0);
+    home.files.put("missions/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
+    home.files.put("campaigns/trasig.json", "{".getBytes(StandardCharsets.UTF_8));
+    home.files.put(
+        "campaigns/saknar.json",
+        ("{ \"formatVersion\": 1, \"name\": \"Saknar\", \"description\": \"\", \"missions\": ["
+                + " { \"mission\": \""
+                + shipped
+                + "\", \"after\": [] },"
+                + " { \"mission\": \"missions/borta.json\", \"after\": [] } ] }")
+            .getBytes(StandardCharsets.UTF_8));
+    editor.tool(EditorSession.Tool.CAMPAIGN);
+    seen.editor(editor);
+    editor.choose("campaignPage.new", 0);
+    seen.editor(editor);
+    // Every mission there is, added: the game's, the walk's own, and the one that cannot be read.
+    while (row(editor, "campaignPage.add").choices().size() > 1) {
+      editor.choose("campaignPage.add", 1);
+    }
+    seen.editor(editor);
+    editor.choose("missions.1.after", 0);
+    editor.choose("missions.1.up", 0);
+    seen.editor(editor);
+    editor.choose("missions.0.down", 0);
+    // The first removed: the second still names it, and the format refuses the campaign.
+    editor.choose("missions.0.remove", 0);
+    seen.editor(editor);
+    editor.choose("campaignPage.save", 0);
+    seen.editor(editor);
+    List<String> opening = row(editor, "missions.0.after").choices();
+    editor.choose("missions.0.after", opening.size() - 1);
+    editor.command(EditorSession.Command.UNDO);
+    editor.command(EditorSession.Command.REDO);
+    editor.choose("campaignPage.save", 0);
+    seen.editor(editor);
+    // A new campaign over one with a change; then one whose name is taken, one whose name makes
+    // no file, and one whose file cannot be written.
+    editor.enter("description", "x");
+    editor.choose("campaignPage.new", 0);
+    seen.editor(editor);
+    editor.choose("campaignPage.new", 0);
+    editor.choose("campaignPage.add", 1);
+    editor.choose("campaignPage.save", 0);
+    seen.editor(editor);
+    editor.enter("name", "!?");
+    editor.choose("campaignPage.save", 0);
+    seen.editor(editor);
+    editor.enter("name", "walk");
+    home.refused.add("campaigns/walk.json");
+    editor.choose("campaignPage.save", 0);
+    seen.editor(editor);
+    home.refused.remove("campaigns/walk.json");
+    editor.choose("campaignPage.save", 0);
+    // A campaign that names a mission file that is not there, saved all the same; a broken one.
+    List<String> files = editor.levels();
+    for (String file : List.of("campaigns/saknar.json", "campaigns/trasig.json")) {
+      for (int i = 0; i < files.size(); i++) {
+        if (files.get(i).contains(file)) {
+          editor.open(i);
+          seen.editor(editor);
+        }
+      }
+    }
+    editor.enter("description", "x");
+    editor.choose("campaignPage.save", 0);
+    seen.editor(editor);
+    home.files.remove("missions/trasig.json");
+    home.files.remove("campaigns/trasig.json");
+    editor.tool(EditorSession.Tool.SELECT);
   }
 
   private static void place(
