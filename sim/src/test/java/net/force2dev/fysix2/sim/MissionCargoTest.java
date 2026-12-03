@@ -44,6 +44,7 @@ class MissionCargoTest {
   private static TestWorlds.Builder level() {
     return MissionKit.level()
         .cargo("låda", 240, 100, 6, 5, 1)
+        .cargo("kista", 1700, 1700, 6, 5, 1)
         .zone("basen", 100, 450, 500, 800, NONE, 0, NONE, 0, false)
         .zone("fältet", 600, 450, 1000, 800, NONE, 0, NONE, 0, false);
   }
@@ -139,15 +140,19 @@ class MissionCargoTest {
   void aCargoLeftSetsAnEventOffWhereTheEventAsksAndNotWhenItBreaks() {
     MissionDef mission =
         mission()
-            .counters("i basen", "var som helst", "i fältet")
+            .counters("i basen", "var som helst", "i fältet", "kistan")
             .event(on("basen", MissionKit.delivered("låda", "basen"), counter("i basen", "add", 1)))
             .event(on("någon", MissionKit.delivered("", ""), counter("var som helst", "add", 1)))
             .event(
                 on("fältet", MissionKit.delivered("låda", "fältet"), counter("i fältet", "add", 1)))
+            .event(on("kistan", MissionKit.delivered("kista", ""), counter("kistan", "add", 1)))
             .build();
     Simulation sim = play(level().build(), mission);
     List<SimEvent> events = carryUpTo(sim, 500);
-    assertEquals(List.of(1, 1, 0), sim.view().mission().counters());
+    assertEquals(
+        List.of(1, 1, 0, 0),
+        sim.view().mission().counters(),
+        "in the base, anywhere, not in the field, not the other cargo");
     assertTrue(events.stream().anyMatch(e -> e instanceof SimEvent.TetherReleased));
     // A tether that breaks has not left its cargo: a cargo of 20 yanked from 15 e off.
     Simulation yank =
@@ -156,6 +161,7 @@ class MissionCargoTest {
                 .cargo("låda", 285, 100, 6, 20, 1)
                 .zone("basen", 100, 40, 500, 800, NONE, 0, NONE, 0, false)
                 .zone("fältet", 600, 450, 1000, 800, NONE, 0, NONE, 0, false)
+                .cargo("kista", 1700, 1700, 6, 5, 1)
                 .build(),
             mission);
     MissionKit.run(yank, 1, TETHER);
@@ -164,7 +170,7 @@ class MissionCargoTest {
     assertTrue(
         broke.stream().anyMatch(e -> e instanceof SimEvent.TetherReleased r && r.broke()),
         "it broke");
-    assertEquals(List.of(0, 0, 0), yank.view().mission().counters());
+    assertEquals(List.of(0, 0, 0, 0), yank.view().mission().counters());
   }
 
   @Test

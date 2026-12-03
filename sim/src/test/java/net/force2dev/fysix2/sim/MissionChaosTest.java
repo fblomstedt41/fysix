@@ -14,10 +14,12 @@ import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.DoorState;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.sim.api.WorldView;
@@ -34,8 +36,13 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Locked means, here: the mission is not over although every required goal is settled, a
  * required goal failed, or the player is out of the match; or a required goal is pending that can
- * no longer be reached: more objects left to destroy than are still there to be destroyed, or more
- * pickups left to collect than lie in the world or are held.
+ * no longer be reached: more objects left to destroy than are still there to be destroyed, more
+ * pickups left to collect than lie in the world or are held, or a cargo to deliver that has been
+ * gone for longer than any wait for its place could last.
+ *
+ * <p>Since W7's second part (docs/adr/0068) the level has doors that the missions open and close
+ * over and over, and cargo, which the explosions push about, the player hooks and lets go of at
+ * random, and a mission asks to deliver; and after every step nothing may lie inside a door.
  */
 class MissionChaosTest {
 
@@ -71,7 +78,12 @@ class MissionChaosTest {
             .container("cargo", 1100, 1500, 10, 20, 15, 800)
             .enemy(MissionKit.enemy("guard", 2600, 400, ""))
             .enemy(MissionKit.enemy("raider", 2700, 2700, "raid"))
-            .enemy(MissionKit.enemy("raider2", 2500, 2700, "raid"));
+            .enemy(MissionKit.enemy("raider2", 2500, 2700, "raid"))
+            .door("port", 1200, 40, 1200, 500, 20, false, 120)
+            .door("lucka", 2350, 1200, 2650, 1200, 20, true, 200)
+            .cargo("låda", 300, 180, 8, 5, 1)
+            .cargo("skör", 1500, 300, 8, 10, 2)
+            .zone("drop", 2300, 1500, 2800, 1900, NONE, 0, NONE, 0, false);
     for (int a = 0; a < 4; a++) {
       level.free(
           new FreeBodyDef("rock" + a, 1000 + 300 * a, 1800 - 250 * a, 0, 0, 12, 60, 12, List.of()));
@@ -118,8 +130,68 @@ class MissionChaosTest {
             .event(on("dark", MissionKit.lost(""), MissionKit.gravity("planet", 2)))
             .event(on("raid", MissionKit.every(10), MissionKit.send("raid")))
             .build();
-    return List.of(hunt, hold, protect);
+    MissionDef carry =
+        mission()
+            .timeLimit(0)
+            .lives(99)
+            .counters("left", "held", "lost")
+            .goal(goal("deliver", MissionDef.Goal.DELIVER).objects("låda").place("drop"))
+            .goal(
+                goal("fragile", MissionDef.Goal.DELIVER)
+                    .objects("skör")
+                    .place("drop")
+                    .maxDamage(50)
+                    .optional())
+            .event(
+                on("open", MissionKit.every(4), List.of(), true, 0, MissionKit.door("port", true)))
+            .event(
+                on(
+                    "close",
+                    MissionKit.every(6),
+                    List.of(),
+                    true,
+                    0,
+                    MissionKit.door("port", false)))
+            .event(
+                on(
+                    "hatch",
+                    MissionKit.every(5),
+                    List.of(),
+                    true,
+                    0,
+                    MissionKit.door("lucka", false)))
+            .event(
+                on(
+                    "unhatch",
+                    MissionKit.every(7),
+                    List.of(),
+                    true,
+                    0,
+                    MissionKit.door("lucka", true)))
+            .event(
+                on(
+                    "left",
+                    MissionKit.delivered("", ""),
+                    List.of(),
+                    true,
+                    0,
+                    counter("left", "add", 1)))
+            .event(
+                on(
+                    "held",
+                    MissionKit.every(1),
+                    List.of(MissionKit.has("låda")),
+                    true,
+                    0,
+                    counter("held", "add", 1)))
+            .event(on("lost", MissionKit.lost(""), List.of(), true, 0, counter("lost", "add", 1)))
+            .event(on("raid", MissionKit.every(20), MissionKit.send("raid")))
+            .build();
+    return List.of(hunt, hold, protect, carry);
   }
+
+  /** The longest a cargo may be gone before it is back where it started, in steps. */
+  private static final int LONGEST_GONE = 30 * 120;
 
   @Test
   @Krav("FX_R10.03")
@@ -137,27 +209,38 @@ class MissionChaosTest {
   private static void chaos(int seeds, long base, int seconds) {
     LevelDef level = level();
     List<MissionDef> missions = missions();
+    long[] seen = new long[3];
     Props.forAll(
         seeds,
         base,
         random -> {
           for (MissionDef mission : missions) {
-            play(level, mission, random.split(), seconds);
+            play(level, mission, random.split(), seconds, seen);
           }
         });
+    // The run did push cargo about, hook and let go of it, and move the doors.
+    org.junit.jupiter.api.Assertions.assertTrue(seen[0] > 0, "no tether ever let go");
+    org.junit.jupiter.api.Assertions.assertTrue(seen[1] > 0, "no door ever moved");
+    org.junit.jupiter.api.Assertions.assertTrue(seen[2] > 0, "no cargo was ever pushed");
   }
 
+  /**
+   * Plays a mission with random controls and chaos, counting into {@code seen} the tethers let go
+   * of or broken, the steps a door moved, and the steps a cargo moved without a tether.
+   */
   private static void play(
-      LevelDef level, MissionDef mission, SplittableRandom random, int seconds) {
+      LevelDef level, MissionDef mission, SplittableRandom random, int seconds, long[] seen) {
     Simulation sim = MissionKit.play(level, mission);
     PlayerInput player = PlayerInput.NONE;
+    int[] gone = new int[level.cargo().size()];
     for (int t = 0; t < seconds * 120 && !sim.view().mission().over(); t++) {
       if (t % 30 == 0) {
         player =
             new PlayerInput(
                 (float) random.nextDouble(-1, 1),
                 (float) random.nextDouble(),
-                random.nextInt(3) == 0 ? PlayerInput.BUTTON_FIRE : 0,
+                (random.nextInt(3) == 0 ? PlayerInput.BUTTON_FIRE : 0)
+                    | (random.nextInt(4) == 0 ? PlayerInput.BUTTON_TETHER : 0),
                 Float.NaN);
       }
       List<Command> commands = new ArrayList<>();
@@ -185,10 +268,37 @@ class MissionChaosTest {
             new PlayerInput(
                 (float) random.nextDouble(-1, 1), (float) random.nextDouble(), 0, Float.NaN));
       }
-      sim.step(new TickInput(sim.tick(), inputs, commands), event -> {});
+      sim.step(
+          new TickInput(sim.tick(), inputs, commands),
+          event -> seen[0] += event instanceof SimEvent.TetherReleased ? 1 : 0);
+      for (int d = 0; d < sim.view().doorCount(); d++) {
+        seen[1] += sim.view().door(d).moving() ? 1 : 0;
+      }
+      for (int f = 0; f < sim.view().freeBodyCount(); f++) {
+        FreeBodyState object = sim.view().freeBody(f);
+        boolean carried =
+            sim.view().tethers().stream().anyMatch(held -> held.cargo().equals(object.id()));
+        if (object.kind() == FreeBodyState.Kind.CARGO
+            && !carried
+            && StrictMath.hypot(object.velocityX(), object.velocityY()) > 1) {
+          seen[2]++;
+        }
+      }
       String lock = lock(mission, sim.view());
       if (lock != null) {
         throw new AssertionError("locked after " + sim.tick() + " steps: " + lock);
+      }
+      for (int c = 0; c < gone.length; c++) {
+        String name = level.cargo().get(c).id();
+        gone[c] = present(name, sim.view()) ? 0 : gone[c] + 1;
+        if (gone[c] > LONGEST_GONE) {
+          throw new AssertionError(
+              "locked after " + sim.tick() + " steps: the cargo " + name + " never came back");
+        }
+      }
+      String inside = insideADoor(sim.view());
+      if (inside != null) {
+        throw new AssertionError("after " + sim.tick() + " steps " + inside);
       }
     }
   }
@@ -247,6 +357,11 @@ class MissionChaosTest {
         return (int) left + " to destroy, " + there + " there";
       }
     }
+    if (goal.type().equals(MissionDef.Goal.DELIVER) && status.amount() < status.needed()) {
+      // A cargo is always put back: it is there, or waiting for its place (the run counts how
+      // long).
+      return null;
+    }
     if (goal.type().equals(MissionDef.Goal.COLLECT)) {
       int held = view.mission().held().size();
       double left = status.needed() - status.amount();
@@ -261,6 +376,41 @@ class MissionChaosTest {
       }
     }
     return null;
+  }
+
+  /** What lies inside a door as far as it is out, in words; null when nothing does. */
+  private static String insideADoor(WorldView view) {
+    for (int d = 0; d < view.doorCount(); d++) {
+      DoorState door = view.door(d);
+      for (int s = 0; s < view.shipCount(); s++) {
+        if (!view.status(s).destroyed()
+            && inside(door, view.ship(s).x(), view.ship(s).y(), view.ship(s).radius())) {
+          return "the ship in slot " + s + " is inside the door " + door.id();
+        }
+      }
+      for (int f = 0; f < view.freeBodyCount(); f++) {
+        FreeBodyState object = view.freeBody(f);
+        if (inside(door, object.x(), object.y(), object.radius())) {
+          return object.id() + " is inside the door " + door.id();
+        }
+      }
+    }
+    return null;
+  }
+
+  /** Tells whether a circle lies more than a hundredth of an e deep in a door. */
+  private static boolean inside(DoorState door, double x, double y, double radius) {
+    if (door.out() <= 0) {
+      return false;
+    }
+    double length = StrictMath.hypot(door.toX() - door.x(), door.toY() - door.y());
+    double ux = (door.toX() - door.x()) / length;
+    double uy = (door.toY() - door.y()) / length;
+    double along = (x - door.x()) * ux + (y - door.y()) * uy;
+    double across = StrictMath.abs(-(x - door.x()) * uy + (y - door.y()) * ux);
+    double a = StrictMath.max(0, StrictMath.max(-along, along - length * door.out()));
+    double b = StrictMath.max(0, across - door.width() / 2);
+    return StrictMath.hypot(a, b) < radius - 0.01;
   }
 
   /** Tells whether an object is there to be destroyed: in the world, and not inside a body. */
