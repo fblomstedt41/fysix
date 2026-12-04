@@ -117,10 +117,10 @@ class NewWeaponsTest {
     assertEquals(0, angles.get(2), 0.5);
     assertEquals(10, angles.get(3), 0.5);
     assertEquals(20, angles.get(4), 0.5);
-    // Short range: the shots end after their life, some 270 e out, where the cannon's reach 1 800.
+    // Short range: the shots end after their life, some 450 e out, where the cannon's reach 1 800.
     double range = spreader.muzzleSpeed() * spreader.life();
     WeaponDef cannon = TestWorlds.cannon();
-    assertTrue(range < cannon.muzzleSpeed() * cannon.life() / 4, "short: " + range);
+    assertTrue(range <= cannon.muzzleSpeed() * cannon.life() / 4, "short: " + range);
     TestWorlds.runAll(sim, (int) (spreader.life() * 120) + 1, List.of(IDLE, IDLE));
     assertEquals(0, sim.view().shotCount(), "gone after their life");
     // Three volleys of five fit under its fifteen in the air; a fourth waits for room.

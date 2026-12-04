@@ -6,8 +6,8 @@
   "mass" : 6,
   "engineForce" : 1900,
   "turnRate" : 360,
-  "hull" : 60,
-  "shield" : 30,
+  "hull" : 90,
+  "shield" : 60,
   "shieldDelay" : 3,
   "shieldRate" : 10,
   "energy" : 100,
@@ -22,6 +22,6 @@
     "shieldPulse" : 0.3
   },
   "magazines" : {
-    "missile" : 4
+    "missile" : 6
   }
 }

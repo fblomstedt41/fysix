@@ -556,18 +556,18 @@ public final class TestWorlds {
         FormatVersion.WEAPON, "bomb", 150, 1, 0.5, 3, 0, 0, 2, 1, 30, 0, 2, 2500, 250, 0.012);
   }
 
-  /** The spreader as it ships: five shots over 40 degrees that live 0.6 s (0080). */
+  /** The spreader as it ships: five shots over 40 degrees that live a second (0080). */
   public static WeaponDef spreader() {
     return new WeaponDef(
         FormatVersion.WEAPON,
         "spreader",
         450,
-        2,
+        2.5,
         0.04,
         1.5,
-        7,
+        12,
         0.0005,
-        0.6,
+        1.0,
         1,
         10,
         0,
@@ -584,7 +584,22 @@ public final class TestWorlds {
   /** The rocket as it ships: heavy and unguided, it explodes with a small wave (0080). */
   public static WeaponDef rocket() {
     return new WeaponDef(
-        FormatVersion.WEAPON, "rocket", 350, 1, 0.5, 3, 25, 0.0005, 3, 1, 0, 1, 3, 800, 120, 0.02);
+        FormatVersion.WEAPON,
+        "rocket",
+        350,
+        1.5,
+        0.5,
+        3,
+        25,
+        0.0005,
+        3,
+        1,
+        15,
+        0,
+        3,
+        800,
+        120,
+        0.02);
   }
 
   /** The homing missile as it ships: it turns 120 degrees a second toward what it sees (0080). */
@@ -596,7 +611,7 @@ public final class TestWorlds {
         0.75,
         0.4,
         2.5,
-        30,
+        40,
         0,
         5,
         1,
@@ -621,11 +636,11 @@ public final class TestWorlds {
         0.5,
         0.01,
         1,
-        35,
+        40,
         0,
         1,
         0,
-        60,
+        50,
         0,
         1,
         0,

@@ -14,7 +14,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W5 | 50 | 32 | 50 | 0 |
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 71 | 80 | 0 |
-| W8 | 40 | 1 | 7 | 0 |
+| W8 | 40 | 1 | 8 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
@@ -144,8 +144,8 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R06.02 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir`, `CannonTest.everyShotCostsEnergyAndTheEnergyRechargesItself`, `CannonTest.aWeaponUnlikeTheCannonFiresByTheValuesInItsOwnFile` | – |
 | FX_R06.03 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir`, `CannonTest.theLimitOfShotsInTheAirIsForEachShipOnItsOwn` | – |
 | FX_R06.04.01 | Ska | klar | `FormatsTest.theCannonIsAWeaponFileWithEveryValueAWeaponHas`, `CannonTest.aShotLeavesWithTheShipsVelocityPlusTheMuzzleSpeedAlongTheNose`, `CannonTest.theCannonFiresSixTimesASecondAndNeverHasMoreThanTwelveInTheAir` | – |
-| FX_R06.04.09 | Ska | klar | `AbilityTest.theAfterburnerGivesHalfASecondAtTwiceTheEngineAndDrawsFuel`, `AbilityTest.withoutFuelTheAfterburnerDoesNotLightAndWithoutTheFuelRuleItTakesNone` | – |
-| FX_R06.04.10 | Ska | klar | `AbilityTest.theBrakePushesAgainstTheMotionWithoutTurningTheShipAndStopsAtRest`, `AbilityTest.theBrakeWorksAgainstMotionInAnyDirection`, `AbilityTest.theBrakePushesWithTheShipsOwnEngine` | – |
+| FX_R06.04.09 | Ska | klar | `DuelBotKitTest.aBotLightsItsAfterburnerToCloseInOnAFarTarget`, `AbilityTest.theAfterburnerGivesHalfASecondAtTwiceTheEngineAndDrawsFuel`, `AbilityTest.withoutFuelTheAfterburnerDoesNotLightAndWithoutTheFuelRuleItTakesNone` | – |
+| FX_R06.04.10 | Ska | klar | `DuelBotKitTest.aBotBrakesWhileItKeepsOutOfACrashAtSpeed`, `AbilityTest.theBrakePushesAgainstTheMotionWithoutTurningTheShipAndStopsAtRest`, `AbilityTest.theBrakeWorksAgainstMotionInAnyDirection`, `AbilityTest.theBrakePushesWithTheShipsOwnEngine` | – |
 | FX_R06.05 | Ska | klar | `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause`, `CannonTest.hitsShotsAndTheShipDestroyedAreBookedOnTheRightPlayer` | – |
 | FX_R06.06 | Bör | klar | `CannonTest.theShieldTakesTheDamageFirstAndRechargesAfterAPause`, `CannonTest.aFasterHitDoesMoreDamage` | – |
 | FX_R06.08 | Bör | pågår | `CannonTest.aShipsOwnShotsCanHitItAfterHalfASecondUnlessTheRulesSayNo`, `CannonTest.shotsHurtATeammateOnlyWhenTheRulesAllowIt` | – |
@@ -200,7 +200,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R05.13 | Ska | pågår | `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `CannonTest.aShotMovesALooseObjectItHitsByItsMomentum`, `JetTest.theJetPushesAnotherShipByItsMass`, `JetTest.aBigObjectIsPushedByThePartOfItThatReachesIntoTheJet`, `LooseCollisionTest.aStoneThrownAtAShipPushesItByItsMomentumAndHurtsIt`, `LooseCollisionTest.aShipFlyingIntoAStonePushesItAway`, `LooseCollisionTest.twoStonesBounceOffEachOtherByMomentumAndMass`, `LooseCollisionTest.anAsteroidThatHitsAShipHardEnoughExplodesOnThatShipsAccount`, `OffAxisTest.aLooseCollisionAtAnAngleKeepsMomentumInBothDirections` | – |
 | FX_R05.14 | Ska | klar | `ParticlesTest.whenTheStoreIsFullTheOldestParticleGivesWayNotTheOneNearestItsEnd`, `CapTest.aFullLevelBLosesNoShotButByItsLifeOrAHit` | – |
 | FX_R05.16 | Ska | klar | `CapTest.whenLevelBIsFullTheOldestShotEndsSoANewOneCanBeFired`, `CapTest.whenLevelBIsFullAShotThatDestroysAShipEndsThereAndAllTheWrecksShrapnelFlies`, `CapTest.levelAHoldsTwoHundredShipsAndLooseObjectsAndRefusesAnother` | – |
-| FX_R06.04.07 | Ska | klar | `FormatsTest.aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes`, `BombTest.theSecondButtonDropsABombThatExplodesWhenItsFuseRunsOut`, `BombTest.aBombGoesOffWhereItHitsAndPushesMoreThanItHurts`, `BombTest.aBombThatGoesOffOnItsFuseLeavesItsThrowerAlone` | – |
+| FX_R06.04.07 | Ska | klar | `DuelBotKitTest.aFighterFlyingWithAllItsKitDropsABombThatWouldMeetItsTarget`, `FormatsTest.aWeaponFromVersionOneDoesNotExplodeAndTheBombDoes`, `BombTest.theSecondButtonDropsABombThatExplodesWhenItsFuseRunsOut`, `BombTest.aBombGoesOffWhereItHitsAndPushesMoreThanItHurts`, `BombTest.aBombThatGoesOffOnItsFuseLeavesItsThrowerAlone` | – |
 | FX_R06.07 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `ExplosionTest.theExplosionThrowsShrapnelThatHurtsAndPushesWhatItHits` | – |
 | FX_R07.03.04 | Ska | klar | `CameraAndSceneTest.anAsteroidIsDrawnAsItsOutlineAndAStoneAsACircle`, `FormatsTest.aLevelWrittenInVersionThreeGetsLooseObjectsThatCannotBeDestroyed`, `FormatsTest.anAsteroidHasAHullAndAnOutlineAndWrongOnesAreRejected`, `AsteroidTest.anAsteroidIsWornDownByShotsAndExplodesWhenItsHullRunsOut`, `AsteroidTest.aStoneWithoutAHullIsNeverDestroyed`, `AsteroidTest.aWaveNearItsCentreWearsAnAsteroidDownAndItsShrapnelHurtsAnyone`, `LooseCollisionTest.anAsteroidThatHitsAShipHardEnoughExplodesOnThatShipsAccount`, `OffAxisTest.aHeavierAsteroidExplodesInALargerWaveWithMoreShrapnel` | – |
 | FX_R08.14 | Ska | klar | `GameSessionTest.aRaceIsChosenInTheMenuPlayedAloneAndShownGateByGate`, `GameSessionTest.theRadarMarksEveryGateTheNextLargestAndTheArrowPointsTowardIt`, `GameViewTest.theRadarShowsTheWholeLevelWithItsBodiesWallsShipsAndThePartThePaneShows`, `GameViewTest.anArrowAtTheEdgePointsTowardTheNearestEnemyOutsideThePicture`, `GameViewTest.theRadarFadesWhileAShipIsUnderIt`, `GameViewTest.whereTheEdgeWrapsTheArrowPointsTheShortWayAcrossIt` | – |
@@ -381,19 +381,19 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
-| FX_R03.04 | Ska | planerad | – | – |
+| FX_R03.04 | Ska | planerad | `ClassBalanceTest.eachPairOfShipClassesWinsBetweenAThirdAndTwoThirdsOfItsDuels`, `ClassValuesTest.betweenEveryTwoClassesTheAccelerationOrTheTurnRateDiffersByAQuarter` | – |
 | FX_R03.10 | Kan | klar | `ObjectMarksTest.aShipThatTookAChangeOfMassAndSizeIsDrawnLargerAndWithASecondOutline`, `ObjectMarksTest.aShipMadeLighterAndSmallerIsDrawnSmallerWithAFaintHaloOutside`, `LabTest.theObjectsOfWaveSixMeasureAsTheyShould`, `PickupTest.aChangeOfMassAndSizeLastsItsTimeAndThenTheShipIsAsItWas`, `PickupTest.aShipMadeLighterAndSmallerPushesHarderAndIsHitAsSmaller`, `PickupTest.aShipGrowsOnlyWhereItsLargerCircleFits` | – |
 | FX_R03.12 | Ska | planerad | – | – |
 | FX_R03.13 | Kan | planerad | – | – |
 | FX_R03.14 | Kan | planerad | – | – |
 | FX_R04.30 | Bör | planerad | – | – |
 | FX_R06.04 | Ska | planerad | – | – |
-| FX_R06.04.02 | Ska | planerad | `NewWeaponsTest.theSpreaderFiresAFanOfShotsOnOnePressThatEndsAtAShortRange`, `NewWeaponsTest.theSpreadersFanHitsATargetAtCloseRangeWithSeveralShots` | – |
-| FX_R06.04.03 | Ska | planerad | `NewWeaponsTest.theRocketFliesUnguidedAndHeavyAndExplodesWithASmallWaveWhereItHits` | – |
-| FX_R06.04.04 | Ska | planerad | `NewWeaponsTest.theMissileTurnsTowardItsTargetNoFasterThanItsTurnRate`, `NewWeaponsTest.theMissileFallsInGravityAndLosesItsTargetBehindABody` | – |
-| FX_R06.04.05 | Ska | planerad | `NewWeaponsTest.theLaserHitsAtOnceAlongAStraightLineThatGravityDoesNotBend`, `NewWeaponsTest.theLaserStopsAtAWallAndReachesNoFartherThanItsRange` | – |
-| FX_R06.04.11 | Ska | planerad | `JumpAndPulseTest.theJumpMovesTheShipAShortWayAlongItsNoseAtOnceAndThenTakesLongToCharge`, `JumpAndPulseTest.theJumpStopsShortOfAWallInsteadOfPassingIt`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
-| FX_R06.04.12 | Ska | planerad | `JumpAndPulseTest.theShieldPulseEmptiesTheShieldInASmallWaveThatPushesOthersAndNotItsOwnShip`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
+| FX_R06.04.02 | Ska | planerad | `DuelBotKitTest.aScoutFiresItsSpreaderOnlyWithinTheFansShortReach`, `NewWeaponsTest.theSpreaderFiresAFanOfShotsOnOnePressThatEndsAtAShortRange`, `NewWeaponsTest.theSpreadersFanHitsATargetAtCloseRangeWithSeveralShots` | – |
+| FX_R06.04.03 | Ska | planerad | `DuelBotKitTest.aBomberFiresItsRocketsAndLaysAMineWhereItsTargetFollowsIt`, `NewWeaponsTest.theRocketFliesUnguidedAndHeavyAndExplodesWithASmallWaveWhereItHits` | – |
+| FX_R06.04.04 | Ska | planerad | `DuelBotKitTest.aScoutFiresItsMissileAtATargetAheadWithinItsSight`, `NewWeaponsTest.theMissileTurnsTowardItsTargetNoFasterThanItsTurnRate`, `NewWeaponsTest.theMissileFallsInGravityAndLosesItsTargetBehindABody` | – |
+| FX_R06.04.05 | Ska | planerad | `DuelBotKitTest.aDefenderFiresItsLaserOnlyWhenTheBeamWouldHit`, `NewWeaponsTest.theLaserHitsAtOnceAlongAStraightLineThatGravityDoesNotBend`, `NewWeaponsTest.theLaserStopsAtAWallAndReachesNoFartherThanItsRange` | – |
+| FX_R06.04.11 | Ska | planerad | `DuelBotKitTest.aBotJumpsTowardAFarTargetItsNoseIsOn`, `JumpAndPulseTest.theJumpMovesTheShipAShortWayAlongItsNoseAtOnceAndThenTakesLongToCharge`, `JumpAndPulseTest.theJumpStopsShortOfAWallInsteadOfPassingIt`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
+| FX_R06.04.12 | Ska | planerad | `DuelBotKitTest.aBotSendsItsShieldPulseAtATargetCloseBy`, `JumpAndPulseTest.theShieldPulseEmptiesTheShieldInASmallWaveThatPushesOthersAndNotItsOwnShip`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
 | FX_R06.11 | Kan | planerad | – | – |
 | FX_R06.12 | Kan | planerad | – | – |
 | FX_R07.03 | Ska | planerad | – | – |

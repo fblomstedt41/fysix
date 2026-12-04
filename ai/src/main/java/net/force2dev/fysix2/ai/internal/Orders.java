@@ -25,6 +25,12 @@ import net.force2dev.fysix2.format.api.ZoneDef;
  * @param bombMount the mount of a weapon whose shots explode that it drops on its target, or -1
  * @param bomb that weapon, or null
  * @param mineMount the mount of a weapon that lays mines, or -1
+ * @param seekerMount the mount of a weapon whose shot seeks its target, as the homing missile, or
+ *     -1
+ * @param seeker that weapon, or null
+ * @param fromAbove whether it comes at its target from above while it has bombs, as a computer ship
+ *     does; a duel bot lets its bombs and rockets go wherever it meets the target
+ * @param abilities whether it uses the piece of equipment its pilot carries (docs/adr/0080)
  */
 record Orders(
     String behaviour,
@@ -35,7 +41,11 @@ record Orders(
     WeaponDef gun,
     int bombMount,
     WeaponDef bomb,
-    int mineMount) {
+    int mineMount,
+    int seekerMount,
+    WeaponDef seeker,
+    boolean fromAbove,
+    boolean abilities) {
 
   /** Copies the lists. */
   Orders {
@@ -45,7 +55,57 @@ record Orders(
 
   /** What a duel bot does: hunt, with the gun it is given, and nothing else. */
   static Orders duel(WeaponDef gun) {
-    return new Orders(EnemyDef.HUNT, List.of(), false, List.of(), "", gun, -1, null, -1);
+    return new Orders(
+        EnemyDef.HUNT, List.of(), false, List.of(), "", gun, -1, null, -1, -1, null, false, false);
+  }
+
+  /**
+   * What a duel bot does with all its class carries (docs/adr/0080): hunt, firing its first mount's
+   * gun, spreader or laser at its aim; letting its second mount's bomb or rocket go where its path
+   * meets the target's; firing a seeking missile when the target is ahead within its sight; laying
+   * a mine when the target follows it; and using its pilot's piece of equipment.
+   *
+   * @param ship the class it flies
+   * @param weapons the match's weapons
+   */
+  static Orders duel(ShipDef ship, List<WeaponDef> weapons) {
+    WeaponDef gun = null;
+    int bombMount = -1;
+    WeaponDef bomb = null;
+    int mineMount = -1;
+    int seekerMount = -1;
+    WeaponDef seeker = null;
+    for (int m = 0; m < StrictMath.min(2, ship.weapons().size()); m++) {
+      WeaponDef weapon = weapon(ship.weapons().get(m), weapons);
+      if (weapon == null) {
+        continue;
+      }
+      if (weapon.laysMines()) {
+        mineMount = m;
+      } else if (m == 0) {
+        gun = weapon;
+      } else if (weapon.seeks()) {
+        seekerMount = m;
+        seeker = weapon;
+      } else {
+        bombMount = m;
+        bomb = weapon;
+      }
+    }
+    return new Orders(
+        EnemyDef.HUNT,
+        List.of(),
+        false,
+        List.of(),
+        "",
+        gun,
+        bombMount,
+        bomb,
+        mineMount,
+        seekerMount,
+        seeker,
+        false,
+        true);
   }
 
   /**
@@ -90,7 +150,19 @@ record Orders(
       }
     }
     return new Orders(
-        enemy.behaviour(), path, loop, zone, enemy.escort(), gun, bombMount, bomb, mineMount);
+        enemy.behaviour(),
+        path,
+        loop,
+        zone,
+        enemy.escort(),
+        gun,
+        bombMount,
+        bomb,
+        mineMount,
+        -1,
+        null,
+        true,
+        false);
   }
 
   private static WeaponDef weapon(String id, List<WeaponDef> weapons) {

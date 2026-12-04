@@ -6,8 +6,8 @@
   "mass" : 18,
   "engineForce" : 2720,
   "turnRate" : 220,
-  "hull" : 160,
-  "shield" : 60,
+  "hull" : 200,
+  "shield" : 80,
   "shieldDelay" : 3,
   "shieldRate" : 10,
   "energy" : 120,
@@ -22,7 +22,6 @@
     "shieldPulse" : 0.7
   },
   "magazines" : {
-    "rocket" : 6,
     "mine" : 3
   }
 }

@@ -61,6 +61,13 @@ public final class DuelBot implements Bot {
 
   private final double muzzleSpeed;
   private final double shotLife;
+
+  /** Whether its gun fires a beam that hits at once (FX_R06.04.05): it then aims straight on. */
+  private final boolean beam;
+
+  /** How far its gun reaches: a shot's speed times its life, or the beam's range. */
+  private final double gunReach;
+
   private final double fullHull;
   private final double fullShield;
 
@@ -115,6 +122,15 @@ public final class DuelBot implements Bot {
   /** Whether its bomb, let go now, would meet the target. */
   private boolean dropBomb;
 
+  /** Whether its seeking missile, fired now, would find the target ahead (FX_R06.04.04). */
+  private boolean fireSeeker;
+
+  /** Whether it presses the ability button in the step it thinks (FX_R06.04.09–.12). */
+  private boolean pressAbility;
+
+  /** Whether it holds the brake until it thinks again (FX_R06.04.10). */
+  private boolean holdBrake;
+
   /**
    * Creates the bot.
    *
@@ -127,6 +143,24 @@ public final class DuelBot implements Bot {
   public DuelBot(
       BotsDef.Behaviour values, BotsDef.Level level, ShipDef ship, WeaponDef weapon, long seed) {
     this(values, level, ship, seed, Orders.duel(weapon));
+  }
+
+  /**
+   * Creates a duel bot that fights with all its class carries and its pilot's equipment.
+   *
+   * @param values how every bot flies
+   * @param level its difficulty level
+   * @param ship the class it flies
+   * @param weapons the match's weapons
+   * @param seed the seed of its aim error
+   */
+  public DuelBot(
+      BotsDef.Behaviour values,
+      BotsDef.Level level,
+      ShipDef ship,
+      List<WeaponDef> weapons,
+      long seed) {
+    this(values, level, ship, seed, Orders.duel(ship, weapons));
   }
 
   /**
@@ -144,6 +178,8 @@ public final class DuelBot implements Bot {
     this.orders = orders;
     this.muzzleSpeed = orders.gun() == null ? 0 : orders.gun().muzzleSpeed();
     this.shotLife = orders.gun() == null ? 0 : orders.gun().life();
+    this.beam = orders.gun() != null && orders.gun().firesBeam();
+    this.gunReach = beam ? orders.gun().beam().range() : muzzleSpeed * shotLife;
     this.fullHull = ship.hull();
     this.fullShield = ship.shield();
     this.thinkEvery =
@@ -175,12 +211,18 @@ public final class DuelBot implements Bot {
       orbiting = -1;
       waypoint = -1;
       dropBomb = false;
+      fireSeeker = false;
+      pressAbility = false;
+      holdBrake = false;
       return PlayerInput.NONE;
     }
     long tick = view.tick();
+    boolean thought = false;
     if (tick < lastThought || tick >= lastThought + thinkEvery) {
       lastThought = tick;
       plan = think(view, slot);
+      equipment(view, slot);
+      thought = true;
     }
     int buttons = 0;
     if (mayFire(view, slot)) {
@@ -191,6 +233,13 @@ public final class DuelBot implements Bot {
     }
     if (layMine(view, slot)) {
       buttons |= Orders.button(orders.mineMount());
+    }
+    if (fireSeeker && open(view)) {
+      buttons |= Orders.button(orders.seekerMount());
+    }
+    // A press is new only in the step it thinks; the brake is held until it thinks again.
+    if (holdBrake || (pressAbility && thought)) {
+      buttons |= PlayerInput.BUTTON_ABILITY;
     }
     if (buttons != 0) {
       return new PlayerInput(plan.turn(), plan.thrust(), buttons, plan.aimAngle());
@@ -220,6 +269,10 @@ public final class DuelBot implements Bot {
     if (view.status(slot).rounds().get(orders.mineMount()) <= 0 || ship.landed()) {
       return false;
     }
+    if (orders.abilities() && !followed(view, ship)) {
+      // A duel bot lays its few mines where its target follows it, not as it goes.
+      return false;
+    }
     double backX = ship.x() - StrictMath.cos(ship.heading()) * 2 * ship.radius();
     double backY = ship.y() - StrictMath.sin(ship.heading()) * 2 * ship.radius();
     int team = view.status(slot).team();
@@ -246,10 +299,28 @@ public final class DuelBot implements Bot {
     if (other.destroyed() || other.invulnerable() > 0) {
       return false;
     }
+    if (beam) {
+      return beamWouldHit(view.ship(slot), view.ship(target));
+    }
     double off =
         StrictMath.abs(
             StrictMath.IEEEremainder(attackAim - view.ship(slot).heading(), 2 * StrictMath.PI));
     return off < values.aimed();
+  }
+
+  /**
+   * Tells whether a beam fired now would hit the target: its straight line along the nose passes
+   * within the target's radius of its centre, ahead and within the beam's range. A beam has a long
+   * charge, so it is not spent on a near miss.
+   */
+  private static boolean beamWouldHit(ShipState ship, ShipState other) {
+    double dx = other.x() - ship.x();
+    double dy = other.y() - ship.y();
+    double cos = StrictMath.cos(ship.heading());
+    double sin = StrictMath.sin(ship.heading());
+    double along = dx * cos + dy * sin;
+    double across = StrictMath.abs(-dx * sin + dy * cos);
+    return along > 0 && across < other.radius();
   }
 
   private PlayerInput think(WorldView view, int slot) {
@@ -268,6 +339,7 @@ public final class DuelBot implements Bot {
     double aim = Double.NaN;
     attackAim = Double.NaN;
     dropBomb = false;
+    fireSeeker = false;
     if (target >= 0) {
       ShipState other = view.ship(target);
       aim =
@@ -276,12 +348,14 @@ public final class DuelBot implements Bot {
               : aimAt(view, ship, other) + error;
       double dx = other.x() - ship.x();
       double dy = other.y() - ship.y();
-      if (StrictMath.sqrt(dx * dx + dy * dy) < values.firingRange() * level.eagerness()
-          && Walls.clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y())
-          && view.status(target).invulnerable() <= 0) {
+      boolean inSight =
+          Walls.clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y())
+              && view.status(target).invulnerable() <= 0;
+      if (StrictMath.sqrt(dx * dx + dy * dy) < range() && inSight) {
         attackAim = aim;
         dropBomb = bombWouldHit(view, ship, me, other);
       }
+      fireSeeker = inSight && seekerWouldFind(ship, me, other);
     }
     if (doing != Doing.PATROL) {
       holdX = Double.NaN;
@@ -542,6 +616,102 @@ public final class DuelBot implements Bot {
   /** The k-th point of a path, or its last when it ended sooner. */
   private static Vec2 nth(List<Vec2> path, int k) {
     return path.get(StrictMath.min(k, path.size() - 1));
+  }
+
+  /**
+   * How far off it fires: the share of the firing range its eagerness gives, and for a duel bot
+   * with all its kit no farther than its gun reaches, as the spreader's short fan (FX_R06.04.02).
+   */
+  private double range() {
+    double range = values.firingRange() * level.eagerness();
+    return orders.abilities() && orders.gun() != null ? StrictMath.min(range, gunReach) : range;
+  }
+
+  /**
+   * Tells whether a seeking missile fired now would find the target (FX_R06.04.04): it has one
+   * left, and the target lies within the missile's sight and within half its cone of the nose, so
+   * that the missile sees it as it leaves.
+   */
+  private boolean seekerWouldFind(ShipState ship, ShipStatus me, ShipState other) {
+    WeaponDef seeker = orders.seeker();
+    if (seeker == null || me.rounds().get(orders.seekerMount()) < seeker.ammoCost()) {
+      return false;
+    }
+    double dx = other.x() - ship.x();
+    double dy = other.y() - ship.y();
+    double off =
+        StrictMath.abs(
+            StrictMath.IEEEremainder(StrictMath.atan2(dy, dx) - ship.heading(), 2 * StrictMath.PI));
+    return StrictMath.hypot(dx, dy) < seeker.homing().seek()
+        && off < StrictMath.toRadians(seeker.homing().cone()) / 2;
+  }
+
+  /**
+   * Tells whether its target follows it: within notice, and behind it, more than a right angle off
+   * its nose, where a mine laid behind it lies in the target's way.
+   */
+  private boolean followed(WorldView view, ShipState ship) {
+    if (target < 0) {
+      return false;
+    }
+    ShipState other = view.ship(target);
+    double dx = other.x() - ship.x();
+    double dy = other.y() - ship.y();
+    double off =
+        StrictMath.abs(
+            StrictMath.IEEEremainder(StrictMath.atan2(dy, dx) - ship.heading(), 2 * StrictMath.PI));
+    return StrictMath.hypot(dx, dy) < values.notice() && off > StrictMath.PI / 2;
+  }
+
+  /**
+   * Chooses what to do with the pilot's piece of equipment, for a duel bot with all its kit
+   * (docs/adr/0080): the afterburner when it closes in on a target beyond its range with the nose
+   * on it and fuel to spare; the brake while it keeps out of a crash at more than its approach
+   * speed; the jump when charged, along a dodge its nose already lies on, or toward a target beyond
+   * its range with the nose on it; the shield pulse when the target is in play and within half its
+   * standoff and its shield is at least the share below which it dodges.
+   */
+  private void equipment(WorldView view, int slot) {
+    pressAbility = false;
+    holdBrake = false;
+    if (!orders.abilities()) {
+      return;
+    }
+    ShipState ship = view.ship(slot);
+    ShipStatus me = view.status(slot);
+    double distance = Double.POSITIVE_INFINITY;
+    double off = StrictMath.PI;
+    boolean clear = false;
+    if (target >= 0) {
+      ShipState other = view.ship(target);
+      distance = distance(ship, other);
+      off =
+          StrictMath.abs(
+              StrictMath.IEEEremainder(
+                  StrictMath.atan2(other.y() - ship.y(), other.x() - ship.x()) - ship.heading(),
+                  2 * StrictMath.PI));
+      clear = Walls.clearLine(view.walls(), ship.x(), ship.y(), other.x(), other.y());
+    }
+    boolean closing = doing == Doing.ATTACK && distance > range() && clear;
+    switch (me.ability()) {
+      case AFTERBURNER -> pressAbility = closing && off < values.aligned() && me.fuel() > tank / 2;
+      case BRAKE -> holdBrake = doing == Doing.AVOID_CRASH && ship.speed() > values.approachSpeed();
+      case JUMP -> {
+        double dodgeOff =
+            StrictMath.abs(
+                StrictMath.IEEEremainder(plan.aimAngle() - ship.heading(), 2 * StrictMath.PI));
+        pressAbility =
+            me.abilityCharge() <= 0
+                && ((doing == Doing.AVOID_SHOT && dodgeOff < values.aligned())
+                    || (closing && off < values.aimed()));
+      }
+      case SHIELD_PULSE ->
+          pressAbility =
+              open(view)
+                  && distance < values.standoff() / 2
+                  && me.shield() >= values.dodgeBelow() * fullShield;
+      case NONE -> {}
+    }
   }
 
   /** Tells whether it attacks with bombs from above: it carries bombs, and has one left. */
@@ -875,7 +1045,7 @@ public final class DuelBot implements Bot {
     double dx = other.x() - ship.x();
     double dy = other.y() - ship.y();
     double distance = StrictMath.sqrt(dx * dx + dy * dy);
-    if (other.landed() || bombing(me)) {
+    if (other.landed() || (orders.fromAbove() && bombing(me))) {
       // A bomber comes at its target as at a landed one: from above, where its bombs fall on it.
       Vec2 pull = view.gravityAt(other.x(), other.y());
       double g = StrictMath.sqrt(pull.x() * pull.x() + pull.y() * pull.y());
@@ -893,7 +1063,7 @@ public final class DuelBot implements Bot {
         // it comes nearer, or it would hang there for good (level review W6, B2).
         Vec2 pullHere = view.gravityAt(ship.x(), ship.y());
         boolean adrift = pullHere.x() == 0 && pullHere.y() == 0;
-        boolean outOfReach = adrift && distance > muzzleSpeed * shotLife;
+        boolean outOfReach = adrift && distance > (beam ? gunReach : muzzleSpeed * shotLife);
         if ((height < values.standoff() / 2 || aside > height || outOfReach)
             && Walls.clearLine(view.walls(), ship.x(), ship.y(), overX, overY)) {
           return steer(ship, me, overX, overY, pullHere);
@@ -911,7 +1081,7 @@ public final class DuelBot implements Bot {
                     + (ship.velocityY() - other.velocityY()) * dy)
                 / distance
             : 0;
-    double range = values.firingRange() * level.eagerness();
+    double range = range();
     float thrust =
         distance > values.closeIn() * range && closing < values.approachSpeed() * level.eagerness()
             ? 1f
@@ -1049,6 +1219,10 @@ public final class DuelBot implements Bot {
   private double aimAt(WorldView view, ShipState ship, ShipState other) {
     double rx = other.x() - ship.x();
     double ry = other.y() - ship.y();
+    if (beam) {
+      // A beam hits at once and is not bent: straight at the target.
+      return StrictMath.atan2(ry, rx);
+    }
     double vx = other.velocityX() - ship.velocityX();
     double vy = other.velocityY() - ship.velocityY();
     double t = flightTime(rx, ry, vx, vy);

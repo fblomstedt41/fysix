@@ -1,6 +1,6 @@
 # 0080 The ships and weapons of W8
 
-**Status:** in force. 2026-12-04. Wave W8, part A. Changes `format.api` (weapon format 4, ship format 4, tuning format 8; `SpreadDef`, `HomingDef`, `BeamDef`) and `sim.api` (`Ability.JUMP`, `Ability.SHIELD_PULSE`; `SimEvent.Beamed`, `Jumped`, `ShieldPulsed`; `ShipStatus.abilityCharge`). Written in English at the customer's request.
+**Status:** in force. 2026-12-04. Wave W8, part A. Changes `format.api` (weapon format 4, ship format 4, tuning format 8; `SpreadDef`, `HomingDef`, `BeamDef`) and `sim.api` (`Ability.JUMP`, `Ability.SHIELD_PULSE`; `SimEvent.Beamed`, `Jumped`, `ShieldPulsed`; `ShipStatus.abilityCharge`), and adds to `ai.api` a second `Bots.duel`. Written in English at the customer's request.
 
 ## Context
 
@@ -67,8 +67,63 @@ The state sum covers every tuning value (`World.stateHash`), so the five names m
 - **The state sum:** `Ability.JUMP` and `SHIELD_PULSE` are numbered 3 and 4 in `Ships.hash`; a ship's charge is added only when it carries the jump or has a charge, so the sum of every ship that does neither is what it was.
 - **`ShipStatus`** gets `abilityCharge`; its constructor of W6's eighteen values is kept, giving 0.
 
+### The duel bot with all its kit
+
+`Bots.duel(bots, level, ship, weapons, seed)` is new: the duel bot of `0063`, with its priorities unchanged, that uses everything its class carries and its pilot's piece of equipment (`Orders.duel(ship, weapons)`, `DuelBot.equipment`). The old `Bots.duel(bots, level, ship, weapon, seed)` is kept and flies exactly as before, with the gun alone: its orders say not to use the equipment, and every new rule is behind that. The game's bots fly the new one; the soak, the ladder and `MatchDeterminismTest` keep the old one, so their numbers are W7's.
+
+| Kit | What the bot does |
+|---|---|
+| Cannon, spreader, rocket in the first mount | fires at its lead as before, but no farther than the gun reaches (a shot's speed × its life, or a beam's range), and closes in to its share of that: the spreader's bot comes to within 0.6 × 450 e |
+| Laser | aims straight at the target, with no lead and no gravity; fires only when the beam along its nose would pass within the target's radius |
+| Bomb, rocket in the second mount | lets it go when its predicted path meets the target's within `bombMiss`, as a computer ship does, but does not come at the target from above for it (`Orders.fromAbove` is false): the Fighter's approach is that of the gun |
+| Homing missile | fires when the target is in sight, within the missile's `seek` and within half its cone of the nose |
+| Mine | lays it only when the target follows it: within `notice` and more than a right angle off the nose |
+| Afterburner | lights it while attacking a target beyond its range, in sight, the nose within `aligned` of it, with more than half its tank |
+| Brake | holds it while it keeps out of a crash at more than its `approachSpeed` |
+| Jump | when charged: along a dodge its nose already lies on (within `aligned`), or toward a target beyond its range with the nose within `aimed` of it |
+| Shield pulse | when the target is in play, within half its `standoff` (150 e), and its shield is at least `dodgeBelow` of a full one |
+
+The bot presses the ability button only in the step it thinks, so each press is a new one; the brake it holds until it thinks again. No new value in the bots' data: each rule uses one the bot already flies by.
+
+### The classes and weapons, and the balance
+
+The values come from chapter 3's table and chapter 21, with the masses divided by ten, as the Fighter's 100 is its 10, and the shields by two, as the Fighter's 100 is its 50; acceleration is the bare class with a full tank, as the Fighter's 200. They were then tuned in the data files until each pair of classes lay within 35–65 % (`ClassBalanceTest`). Where a value left the table, the table's is in brackets.
+
+| Class | Mass | Radius | Accel. (e/s²) | Turn (°/s) | Hull | Shield | Energy, per s | Weapons | Magazine |
+|---|---|---|---|---|---|---|---|---|---|
+| Scout | 6 | 5 | 280 (1 900 / 6.8) | 360 | 90 (60) | 60 (20) | 100, 20 | spreader, missile | 6 missiles |
+| Fighter | 10 | 6 | 200 | 300 | 100 | 50 | 100, 20 | cannon, bomb | 4 bombs |
+| Bomber | 18 | 8 | 140 (2 720 / 19.4) | 220 | 200 (160) | 80 (60) | 120, 20 | rocket, mine | 3 mines |
+| Defender | 30 | 11 | 100 (3 180 / 31.8) | 160 | 270 (300) | 125 | 200, 30 | laser, bomb | 4 bombs |
+
+Every class may carry each of the four pieces of equipment; their masses scale with the class: the Fighter's afterburner 0.5, brake 0.3, jump 0.5, shield pulse 0.4, and the others by the class's mass over 10.
+
+| Weapon | Speed | Rate /s | Shot mass | Damage | Life s | Energy | Rounds | Most live | Kind |
+|---|---|---|---|---|---|---|---|---|---|
+| Spreader | 450 | 2.5 | 0.04 | 12 a shot | 1.0 | 10 a volley | – | 15 | 5 shots over 40° |
+| Rocket | 350 | 1.5 | 0.5 | 25 | 3 | 15 | – | 3 | wave 800, reach 120, 0.02 per impulse |
+| Missile | 300 | 0.75 | 0.4 | 40 | 5 | – | 1 | 2 | turns 120°/s, sees 800 e, cone 90° |
+| Laser | – | 0.5 | – | 40 | – | 50 | – | – | beam 1 200 e |
+
+**FX_R03.04's 25 %:** between every two classes the acceleration differs by at least 25 % of the larger: 280, 200, 140 and 100 e/s² (the turn rates 360, 300, 220 and 160 differ by at least 17 %). `ClassValuesTest` in `ai` holds the shipped classes to it.
+
+**The balance** (`ClassBalanceTest`, tag `slow`): each pair of classes 40 duels: five duel levels, Modern and Klassisk with a 180 s limit, both start places, two seeds, one with both bots at medium and one at hard; each class with its first piece of equipment (the afterburner) and full magazines; a draw counts half.
+
+| A | B | Matches | A won | B won | Drawn | A's share |
+|---|---|---|---|---|---|---|
+| Scout | Fighter | 40 | 15 | 19 | 6 | 45.0 % |
+| Scout | Bomber | 40 | 15 | 19 | 6 | 45.0 % |
+| Scout | Defender | 40 | 17 | 20 | 3 | 46.3 % |
+| Fighter | Bomber | 40 | 13 | 16 | 11 | 46.3 % |
+| Fighter | Defender | 40 | 19 | 15 | 6 | 55.0 % |
+| Bomber | Defender | 40 | 12 | 20 | 8 | 40.0 % |
+
+How it got there, in five rounds: at the first values the Fighter won 95–98 % against the Bomber and the Defender and 94 % against the Scout. The Bomber's rockets took rounds, six a life, and then it had nothing to fire: the rocket now takes energy. The laser bot fired on its angle and missed most beams: it now fires when the beam would hit, and then the Defender won everything until its laser was brought to 40 every two seconds and its hull to 270. The Scout, whose agility the bots do not use, got the Fighter's toughness and a stronger fan.
+
 ## Consequences
 
 - **Planted faults** (each caught, then put back):
   - in the formats: `TuningV7ToV8` left out of the migrations; the check of a weapon's kind left out; `ShipV3ToV4` letting a version 3 class name the jump. `ShipsAndWeaponsFormatTest` failed three of four tests.
+  - in the classes: the Bomber's engine at 2 400 and its turn at 200, so that it differs from the Defender by under a quarter in both. `ClassValuesTest` failed.
+  - in the duel bot, all at once: no equipment used; the laser fired on its angle; the gun's reach left out of its range; a mine laid when the target does not follow. `DuelBotKitTest` failed seven of nine tests.
   - in the simulation, all at once: the spreader's shots all straight ahead; the missile never seeking; the beam reaching ten times its range; a rocket that hurts not exploding where it hits; the jump measuring no distance to a wall edge; the pulse sparing the other ship instead of its own. `NewWeaponsTest` and `JumpAndPulseTest` failed seven of eleven tests, each fault at least once.

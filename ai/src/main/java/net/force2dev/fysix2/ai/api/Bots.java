@@ -39,6 +39,31 @@ public final class Bots {
   }
 
   /**
+   * A bot that fights with all its ship class carries and with its pilot's piece of equipment
+   * (docs/adr/0080), at a difficulty level, in the priority order of {@link #duel(BotsDef, String,
+   * ShipDef, WeaponDef, long)}. Its first mount it fires at its aim as that bot fires its gun, and
+   * no farther than the gun reaches: the cannon, the spreader's short fan, or the laser, which it
+   * aims straight at the target. Its second mount it uses by its kind: a bomb or a rocket it lets
+   * go when its predicted path meets the target's, without coming at the target from above; a
+   * seeking missile it fires when the target lies ahead within the missile's sight; mines it lays
+   * when the target follows it. The afterburner it lights to close in on a target beyond its range;
+   * the brake it holds while it keeps out of a crash at speed; the jump it makes along a dodge or
+   * toward a far target its nose is on; the shield pulse it sends when the target is close.
+   *
+   * @param bots the bots' data
+   * @param level the id of the level, one of {@code bots.levels()}
+   * @param ship the class of the ship the bot flies
+   * @param weapons the match's weapons, among which are the class's
+   * @param seed the seed of its aim error; the same seed gives the same bot
+   * @return the bot
+   * @throws IllegalArgumentException when the data has no such level
+   */
+  public static Bot duel(
+      BotsDef bots, String level, ShipDef ship, List<WeaponDef> weapons, long seed) {
+    return new DuelBot(bots.behaviour(), bots.level(level), ship, weapons, seed);
+  }
+
+  /**
    * The pilot of a slot of the ships the computer flies (FX_R12.06, FX_R12.07, docs/adr/0065). Each
    * time a ship comes into play in its slot it reads which of the level's computer ships it is
    * ({@code WorldView.enemy}) and flies it as the duel bot of the level does, with the priority
