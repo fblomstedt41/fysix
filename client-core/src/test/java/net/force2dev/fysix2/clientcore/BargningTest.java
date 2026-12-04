@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
@@ -368,6 +369,79 @@ class BargningTest {
     // And the mission goes on as it does when the ship comes to the liner: the script wins it.
     assertTrue(pushed.fly(MissionRun.script(FILE), 150, () -> pushed.mission().over()));
     assertTrue(pushed.mission().won(), "won by the script after the push: " + fired(pushed));
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theCapsulesAreSentOutOnceAndAShipBackAtTheLinerDoesNotPutThemBack() {
+    LevelDef level = MissionRun.level(FILE);
+    ZoneDef liner = MissionScripts.zone(level, "vid Aurora");
+    Point middle = MissionScripts.middle(level, "vid Aurora");
+    double east = liner.points().stream().mapToDouble(Point::x).max().orElseThrow();
+    // The events that send the capsules out are kept from happening twice by a flag (H3 above).
+    // To the liner, out of its zone, and back into it once the capsules have fallen a while: the
+    // capsules are not put back where they were sent out from.
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    int[] leg = {0};
+    Point[] sentTo = {null};
+    match.fly(
+        flight -> {
+          boolean in = MissionScripts.inside(liner, flight.ship().x(), flight.ship().y());
+          if (leg[0] == 0) {
+            flight.flyTo(middle.x(), middle.y(), 300, 0);
+            leg[0] += in ? 1 : 0;
+          } else if (leg[0] == 1) {
+            if (sentTo[0] == null) {
+              FreeBodyState first = MissionScripts.object(flight.view(), "kapsel-1");
+              sentTo[0] = new Point(first.x(), first.y());
+            }
+            flight.flyTo(east + 250, middle.y(), 300, 0);
+            leg[0] += !in && match.mission().seconds() > 20 ? 1 : 0;
+          } else {
+            flight.flyTo(middle.x(), middle.y(), 300, 0);
+            leg[0] += in ? 1 : 0;
+          }
+        },
+        40,
+        () -> leg[0] == 3);
+    assertEquals(3, leg[0], "to the liner, out, and back in again");
+    long sent = 0;
+    for (SimEvent.EventFired event : match.told(SimEvent.EventFired.class)) {
+      sent += event.event().startsWith("ute") ? 1 : 0;
+    }
+    assertEquals(1, sent, "the capsules were sent out once: " + fired(match));
+    FreeBodyState first = MissionScripts.object(match.view(), "kapsel-1");
+    assertTrue(
+        Math.hypot(first.x() - sentTo[0].x(), first.y() - sentTo[0].y()) > 20,
+        "kapsel-1 has fallen on from where it was sent out");
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theWeaponsAreLockedBeyondTheFieldsEdgeTooWhereTheCannonStillReachesTheStar() {
+    LevelDef level = MissionRun.level(FILE);
+    WeaponDef cannon = MissionRun.weapon("cannon");
+    BodyDef star = MissionScripts.body(level, "Härden");
+    // A shot flies 1 800 e, and the star stands 1 400 e from the field's east edge: from beyond
+    // that edge, shots could push a falling capsule homeward. East past the edge, below the liner,
+    // the fire key held there.
+    assertTrue(
+        cannon.muzzleSpeed() * cannon.life() > level.width() - star.x(),
+        "a shot from the east edge reaches the star");
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    double[] beyond = {0};
+    match.fly(
+        flight -> {
+          beyond[0] = Math.max(beyond[0], flight.ship().x() - level.width());
+          flight.flyTo(level.width() + 800, 300, 450, 450);
+          if (flight.ship().x() > level.width() + 20) {
+            flight.fire();
+          }
+        },
+        25,
+        () -> false);
+    assertTrue(beyond[0] > 60, "the ship came " + beyond[0] + " e beyond the edge");
+    assertEquals(0, match.told(SimEvent.Fired.class).size(), "no shot fired beyond the edge");
   }
 
   /** The mission's events told of so far, in order, each once. */

@@ -511,6 +511,46 @@ class KroktaSkottTest {
         });
   }
 
+  @Test
+  @Krav("FX_R09.16")
+  void aShipLostInTheCloseDefenceLeavesNoMarkOnHowTheNextIsToldLost() {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef planet = MissionScripts.body(level, PLANET);
+    TurretDef turret = level.turrets().get(0);
+    int lives = MissionRun.mission(FILE).start().lives();
+    // The flags that tell the causes apart are cleared when the ship leaves the zone, which a
+    // ship lost there does in the step it is lost. The first ship into the close defence; the
+    // others to a stand in the turret's sight, outside it.
+    double sx = turret.x() + Math.cos(Math.toRadians(-30)) * 420;
+    double sy = turret.y() + Math.sin(Math.toRadians(-30)) * 420;
+    boolean[] past = {false};
+    List<MissionRun.Loss> losses =
+        MissionRun.lossesOnTheBoard(
+            FILE,
+            flight -> {
+              if (!flight.flying()) {
+                past[0] = false;
+                return;
+              }
+              if (flight.view().status(0).lives() < lives) {
+                flight.flyTo(sx, sy, 300, 0);
+                return;
+              }
+              ShipState ship = flight.ship();
+              past[0] |= ship.x() > planet.x() - 40;
+              double tx = past[0] ? turret.x() : planet.x();
+              double ty = past[0] ? turret.y() : planet.y() + 192;
+              double far = Math.max(1, flight.distanceTo(tx, ty));
+              flight.steer((tx - ship.x()) / far * 450, (ty - ship.y()) / far * 450, 0.4, false);
+            },
+            130);
+    assertTrue(losses.size() >= 2 && losses.get(1).whole(), "two ships lost: " + losses);
+    assertTrue(
+        losses.get(0).stood(text("bränd")), "the first: " + losses.get(0).frames().getLast());
+    assertTrue(
+        losses.get(1).stood(text("igen")), "the second: " + losses.get(1).frames().getLast());
+  }
+
   private static double hull(MissionRun.Match match, String name) {
     FreeBodyState turret = MissionScripts.object(match.view(), name);
     assertNotNull(turret, name + " stands");
