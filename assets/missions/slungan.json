@@ -9,7 +9,7 @@
     "rounds" : [ 0, 0 ],
     "lives" : 3
   },
-  "timeLimit" : 125.0,
+  "timeLimit" : 195.0,
   "counters" : [ ],
   "flags" : [ ],
   "timers" : [ ],
@@ -22,6 +22,9 @@
   }, {
     "id" : "tips",
     "text" : "Månen kommer förbi porten en gång per varv. Flyg tillbaka, vänta in den och starta när den närmar sig porten."
+  }, {
+    "id" : "månen",
+    "text" : "Står skeppet på Månen? Där drar den hårdare än motorn orkar: efterbrännaren (komma) lyfter dig."
   }, {
     "id" : "igen",
     "text" : "Skeppet gick förlorat. Vänta in Månen och försök igen."
@@ -140,6 +143,29 @@
     } ],
     "repeat" : false,
     "delay" : 0.0
+  }, {
+    "id" : "på månen",
+    "when" : {
+      "type" : "landed",
+      "object" : "Månen",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "månen",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 3.0
   }, {
     "id" : "igen",
     "when" : {

@@ -289,7 +289,7 @@
     "directionDegrees" : 0.0,
     "fieldOfViewDegrees" : 360.0,
     "turnRate" : 90.0,
-    "hull" : 60.0
+    "hull" : 90.0
   } ],
   "pickups" : [ ],
   "containers" : [ ],

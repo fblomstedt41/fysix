@@ -100,7 +100,7 @@
   "builder" : "Fysix",
   "edge" : "soft",
   "drag" : 0.0,
-  "fuel" : "plenty",
+  "fuel" : "unlimited",
   "modes" : [ "mission" ],
   "gravityRole" : "none",
   "minView" : 160.0,

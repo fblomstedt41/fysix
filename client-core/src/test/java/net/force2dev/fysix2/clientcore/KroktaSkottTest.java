@@ -101,7 +101,7 @@ class KroktaSkottTest {
     assertTrue(fired[0] > 0, "the pilot fired");
     assertEquals(GoalStatus.State.DONE, result.goal("tornet"));
     assertEquals(GoalStatus.State.DONE, result.goal("masten"), "the optional goal: the radar mast");
-    // The scripted pilot's run: 3 stars (15 s, 3.2 units of fuel, no damage).
+    // The scripted pilot's run: 3 stars (32 s, 5.1 units of fuel, no damage).
     assertEquals(3, result.stars(), result.told());
     assertEquals(3, result.kept());
   }
@@ -246,70 +246,83 @@ class KroktaSkottTest {
     // The mission review's shortcut H4 (docs/adr/0077): the turret is a thing in the world with
     // a hull, and a ship that strikes it at speed hurts it more than the hull holds. Over the
     // planet's rim, above it or below, and then straight at the turret, at the engine's top
-    // speed or all it will give; every life of the mission's three.
+    // speed or all it will give; every life of the mission's three. Since the physics review's
+    // N15 (docs/adr/0077, addendum) also its lines: rims up to 300 e out, and the engine let go
+    // past the rim.
     List<String> won = new ArrayList<>();
+    int runs = 0;
     int lost = 0;
     int byZone = 0;
     double least = turret.hull();
-    for (double over = 165; over <= 215; over += 10) {
+    for (double over = 165; over <= 300; over += 27) {
       for (int side = -1; side <= 1; side += 2) {
-        for (double speed : new double[] {450, 600}) {
-          MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
-          double[] rim = {planet.x(), planet.y() + side * over};
-          boolean[] past = {false};
-          boolean[] alive = {true};
-          match.fly(
-              flight -> {
-                if (!flight.flying()) {
-                  past[0] = false;
-                  alive[0] = false;
-                  return;
-                }
-                ShipState ship = flight.ship();
-                if (!alive[0]) {
-                  alive[0] = true;
-                }
-                past[0] |= ship.x() > rim[0] - 40;
-                double tx = past[0] ? turret.x() : rim[0];
-                double ty = past[0] ? turret.y() : rim[1];
-                double far = Math.max(1, flight.distanceTo(tx, ty));
-                flight.steer(
-                    (tx - ship.x()) / far * speed, (ty - ship.y()) / far * speed, 0.4, false);
-              },
-              60,
-              () -> match.mission().over() || match.view().status(0).lives() <= 0);
-          lost += match.told(SimEvent.Destroyed.class).size();
-          for (SimEvent.Damaged damage : match.told(SimEvent.Damaged.class)) {
-            byZone += damage.cause() == SimEvent.DamageCause.ZONE ? 1 : 0;
-          }
-          least =
-              Math.min(
-                  least,
-                  MissionScripts.object(match.view(), "tornet") == null
-                      ? 0
-                      : hull(match, "tornet"));
-          assertEquals(0, match.told(SimEvent.Fired.class).size(), "the ship fired no shot");
-          if (match.mission().won()) {
-            won.add(
-                String.format(
-                    Locale.ROOT,
-                    "%.0f e %s the planet's middle at %.0f e/s: won at %.1f s with %d lives left",
-                    over,
-                    side > 0 ? "over" : "under",
-                    speed,
-                    match.mission().seconds(),
-                    match.view().status(0).lives()));
+        for (double speed : new double[] {450, 650}) {
+          for (boolean coast : new boolean[] {false, true}) {
+            runs++;
+            MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+            double[] rim = {planet.x(), planet.y() + side * over};
+            boolean[] past = {false};
+            boolean[] alive = {true};
+            match.fly(
+                flight -> {
+                  if (!flight.flying()) {
+                    past[0] = false;
+                    alive[0] = false;
+                    return;
+                  }
+                  ShipState ship = flight.ship();
+                  if (!alive[0]) {
+                    alive[0] = true;
+                  }
+                  past[0] |= ship.x() > rim[0] - 40;
+                  if (past[0] && coast) {
+                    return;
+                  }
+                  double tx = past[0] ? turret.x() : rim[0];
+                  double ty = past[0] ? turret.y() : rim[1];
+                  double far = Math.max(1, flight.distanceTo(tx, ty));
+                  flight.steer(
+                      (tx - ship.x()) / far * speed, (ty - ship.y()) / far * speed, 0.4, false);
+                },
+                60,
+                () -> match.mission().over() || match.view().status(0).lives() <= 0);
+            lost += match.told(SimEvent.Destroyed.class).size();
+            for (SimEvent.Damaged damage : match.told(SimEvent.Damaged.class)) {
+              byZone += damage.cause() == SimEvent.DamageCause.ZONE ? 1 : 0;
+            }
+            least =
+                Math.min(
+                    least,
+                    MissionScripts.object(match.view(), "tornet") == null
+                        ? 0
+                        : hull(match, "tornet"));
+            assertEquals(0, match.told(SimEvent.Fired.class).size(), "the ship fired no shot");
+            if (match.mission().won()) {
+              won.add(
+                  String.format(
+                      Locale.ROOT,
+                      "%.0f e %s the planet's middle at %.0f e/s%s: won at %.1f s with %d lives left",
+                      over,
+                      side > 0 ? "over" : "under",
+                      speed,
+                      coast ? ", coasting" : "",
+                      match.mission().seconds(),
+                      match.view().status(0).lives()));
+            }
           }
         }
       }
     }
     assertEquals(List.of(), won, "won without a shot, by flying into the turret");
-    // What reaches the turret is a wreck's shrapnel, thrown on from where the ship was lost: one
-    // piece a wreck at the most, and three wrecks do not add up to the turret's hull.
+    // What reaches the turret is a wreck's shrapnel, thrown on from where the ship was lost. Three
+    // wrecks leave more than half the turret's hull: in these runs they took at most 18 of 90,
+    // and 22 on the worst of a wider search; the physics review counted 8.6 to 10 a wreck on its
+    // own lines, which would be 26 to 30 in three.
     assertTrue(
-        least > turret.hull() / 2, "the turret's hull after three wrecks, at the least " + least);
+        least > turret.hull() / 2,
+        "the turret's hull after three wrecks, at the least " + least + " of " + turret.hull());
     assertTrue(byZone > 0, "the turret's close defence took the ships");
-    assertTrue(lost >= 24 * 3 - 6, "the ships were lost on the way in: " + lost);
+    assertTrue(lost >= runs * 3 - runs / 4, "the ships were lost on the way in: " + lost);
   }
 
   @Test
@@ -410,6 +423,132 @@ class KroktaSkottTest {
       assertEquals(mast.hull(), hull(match, "radarmasten"), "the mast, the ship " + degrees + "°");
       assertEquals(GoalStatus.State.PENDING, match.goal("masten").state());
     }
+  }
+
+  /** A mission text by its name; a word that says it is missing when the mission has none. */
+  private static String text(String id) {
+    for (MissionDef.Text text : MissionRun.mission(FILE).texts()) {
+      if (text.id().equals(id)) {
+        return text.text();
+      }
+    }
+    return "(the mission has no text " + id + ")";
+  }
+
+  /**
+   * Plays the mission from the menu with a pilot that loses its ships one way, and asserts that
+   * after each loss the board told that cause's text, from the loss until three seconds had passed
+   * or the next ship was in play.
+   */
+  private static void toldOnTheBoard(String cause, String id, MissionPilot pilot) {
+    List<MissionRun.Loss> losses = MissionRun.lossesOnTheBoard(FILE, pilot, 130);
+    String text = text(id);
+    List<MissionRun.Loss> whole = losses.stream().filter(MissionRun.Loss::whole).toList();
+    assertFalse(whole.isEmpty(), cause + ": a ship was lost, and the mission went on");
+    for (MissionRun.Loss loss : whole) {
+      assertTrue(
+          loss.stood(text),
+          cause
+              + ": after the loss the board showed "
+              + loss.frames().getLast()
+              + ", where it should say "
+              + text);
+    }
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void eachWayOfLosingAShipIsToldOnTheBoardByItsOwnTextUntilTheNextShipComes() {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef planet = MissionScripts.body(level, PLANET);
+    TurretDef turret = level.turrets().get(0);
+    // The second mission review's defect D2 (docs/adr/0077, addendum): the close defence's text
+    // stood for 0.04 s, and a ship lost on the planet's ground was told that the turret saw it.
+    // Each cause is flown with every ship of the mission, and the board read from the display.
+    // The close defence: over the planet's rim and straight at the turret.
+    boolean[] past = {false};
+    toldOnTheBoard(
+        "the close defence",
+        "bränd",
+        flight -> {
+          if (!flight.flying()) {
+            past[0] = false;
+            return;
+          }
+          ShipState ship = flight.ship();
+          past[0] |= ship.x() > planet.x() - 40;
+          double tx = past[0] ? turret.x() : planet.x();
+          double ty = past[0] ? turret.y() : planet.y() + 192;
+          double far = Math.max(1, flight.distanceTo(tx, ty));
+          flight.steer((tx - ship.x()) / far * 450, (ty - ship.y()) / far * 450, 0.4, false);
+        });
+    // The ground: at rest west of the planet, and then no key; the ship falls in its shadow.
+    boolean[] let = {false};
+    double x = planet.x() - 400;
+    toldOnTheBoard(
+        "the planet's ground",
+        "nedfallen",
+        flight -> {
+          if (!flight.flying()) {
+            let[0] = false;
+            return;
+          }
+          let[0] |= flight.distanceTo(x, planet.y()) < 12 && flight.ship().speed() < 6;
+          if (!let[0]) {
+            flight.flyTo(x, planet.y(), 300, 0);
+          }
+        });
+    // The turret's fire: to a stand in its sight, outside its close defence, and kept there.
+    double sx = turret.x() + Math.cos(Math.toRadians(-30)) * 420;
+    double sy = turret.y() + Math.sin(Math.toRadians(-30)) * 420;
+    toldOnTheBoard(
+        "the turret's fire",
+        "igen",
+        flight -> {
+          if (flight.flying()) {
+            flight.flyTo(sx, sy, 300, 0);
+          }
+        });
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aShipLostInTheCloseDefenceLeavesNoMarkOnHowTheNextIsToldLost() {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef planet = MissionScripts.body(level, PLANET);
+    TurretDef turret = level.turrets().get(0);
+    int lives = MissionRun.mission(FILE).start().lives();
+    // The flags that tell the causes apart are cleared when the ship leaves the zone, which a
+    // ship lost there does in the step it is lost. The first ship into the close defence; the
+    // others to a stand in the turret's sight, outside it.
+    double sx = turret.x() + Math.cos(Math.toRadians(-30)) * 420;
+    double sy = turret.y() + Math.sin(Math.toRadians(-30)) * 420;
+    boolean[] past = {false};
+    List<MissionRun.Loss> losses =
+        MissionRun.lossesOnTheBoard(
+            FILE,
+            flight -> {
+              if (!flight.flying()) {
+                past[0] = false;
+                return;
+              }
+              if (flight.view().status(0).lives() < lives) {
+                flight.flyTo(sx, sy, 300, 0);
+                return;
+              }
+              ShipState ship = flight.ship();
+              past[0] |= ship.x() > planet.x() - 40;
+              double tx = past[0] ? turret.x() : planet.x();
+              double ty = past[0] ? turret.y() : planet.y() + 192;
+              double far = Math.max(1, flight.distanceTo(tx, ty));
+              flight.steer((tx - ship.x()) / far * 450, (ty - ship.y()) / far * 450, 0.4, false);
+            },
+            130);
+    assertTrue(losses.size() >= 2 && losses.get(1).whole(), "two ships lost: " + losses);
+    assertTrue(
+        losses.get(0).stood(text("bränd")), "the first: " + losses.get(0).frames().getLast());
+    assertTrue(
+        losses.get(1).stood(text("igen")), "the second: " + losses.get(1).frames().getLast());
   }
 
   private static double hull(MissionRun.Match match, String name) {

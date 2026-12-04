@@ -223,4 +223,87 @@ class BudetTest {
         least > inTow / 20,
         "the least pull on a way past the planet is " + least + " e/s², of " + inTow + " in tow");
   }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theBoxThrownThroughTheBeltAndCaughtBeyondItEarnsNoThirdStar() {
+    LevelDef level = MissionRun.level(FILE);
+    // The second mission review's M6 (docs/adr/0077, addendum): zones hurt ships only, so the
+    // box can be thrown through the north belt while the ship goes through the gap between the
+    // belt and the planet and catches it beyond. The reviewer won that once in six, at 50.0 s
+    // with two stars and 21.4 units of fuel: harder than the mission's way, and without the third
+    // star. Kept as a watch: hooked as the script hooks it, towed north, let go eastward before
+    // the belt, the ship round by the gap, the box hooked again beyond the belt and carried in.
+    ZoneDef belt = MissionScripts.zone(level, "norra strålbältet");
+    double beltWest = belt.points().stream().mapToDouble(Point::x).min().orElseThrow();
+    double beltEast = belt.points().stream().mapToDouble(Point::x).max().orElseThrow();
+    double beltSouth = belt.points().stream().mapToDouble(Point::y).min().orElseThrow();
+    List<String> flown = new ArrayList<>();
+    List<String> third = new ArrayList<>();
+    for (double y : new double[] {3150, 3250, 3350}) {
+      for (double speed : new double[] {150, 170}) {
+        MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+        MissionPilot script = MissionRun.script(FILE);
+        double[][] gap = {
+          {beltWest - 140, beltSouth - 140}, {3200, beltSouth - 260}, {beltEast + 200, 2440}
+        };
+        int[] phase = {0};
+        match.fly(
+            flight -> {
+              FreeBodyState box = MissionScripts.object(flight.view(), "lådan");
+              if (!flight.flying() || box == null) {
+                return;
+              }
+              boolean held = flight.holds("lådan");
+              if (phase[0] == 0 && held) {
+                phase[0] = 1;
+              }
+              if (phase[0] == 0 || phase[0] >= 6) {
+                script.fly(flight);
+              } else if (phase[0] == 1) {
+                flight.mind(box);
+                flight.flyTo(beltWest - 500, y, 150, 0);
+                phase[0] += flight.distanceTo(beltWest - 500, y) < 40 ? 1 : 0;
+              } else if (phase[0] == 2) {
+                // Eastward to the throw's speed, and let go before the belt.
+                flight.mind(box);
+                flight.steer(speed, 0, 0.5, true);
+                if (box.velocityX() >= speed - 8 && flight.tether()) {
+                  phase[0] = 3;
+                }
+              } else if (phase[0] < 6 && !held) {
+                double[] to = gap[phase[0] - 3];
+                if (phase[0] == 5 && box.x() > beltEast + 60) {
+                  flight.hook(box, 0, -1);
+                  phase[0] = flight.holds("lådan") ? 6 : 5;
+                } else {
+                  flight.flyTo(to[0], to[1], 300, phase[0] == 5 ? 0 : 200);
+                  phase[0] += phase[0] < 5 && flight.distanceTo(to[0], to[1]) < 80 ? 1 : 0;
+                }
+              } else {
+                phase[0] = 6;
+              }
+            },
+            MissionRun.mission(FILE).timeLimit() + 5,
+            () -> match.mission().over());
+        String told =
+            String.format(
+                Locale.ROOT,
+                "by y %.0f at %.0f e/s: %s at %.1f s with %d stars, fuel %.1f, damage %.0f, phase %d",
+                y,
+                speed,
+                match.mission().won() ? "won" : "lost",
+                match.mission().seconds(),
+                match.mission().stars(),
+                match.mission().fuel(),
+                match.mission().damage(),
+                phase[0]);
+        flown.add(told);
+        if (match.mission().won() && match.mission().stars() == MissionDef.MOST_STARS) {
+          third.add(told);
+        }
+      }
+    }
+    assertEquals(List.of(), third, "the third star for a box thrown through the belt: " + flown);
+  }
 }

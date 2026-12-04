@@ -223,6 +223,9 @@ final class MissionScripts {
   static MissionPilot budet(MissionDef mission, LevelDef level) {
     ZoneDef drop = zone(level, "lossplatsen");
     Point over = middle(level, "lossplatsen");
+    // The frames the box has hung over the drop with the ship at rest: in open space a box can
+    // swing round a ship that stands still for good, and a person lets go of it all the same.
+    int[] hung = {0};
     return flight -> {
       FreeBodyState box = object(flight.view(), "lådan");
       if (!flight.flying() || box == null) {
@@ -239,9 +242,9 @@ final class MissionScripts {
         return;
       }
       flight.flyTo(over.x(), over.y(), 150, 0);
-      if (inside(drop, box.x(), box.y())
-          && flight.ship().speed() < 15
-          && Math.hypot(box.velocityX(), box.velocityY()) < 40) {
+      boolean hanging = inside(drop, box.x(), box.y()) && flight.ship().speed() < 15;
+      hung[0] = hanging ? hung[0] + 1 : 0;
+      if (hanging && (Math.hypot(box.velocityX(), box.velocityY()) < 40 || hung[0] > 90)) {
         flight.tether();
       }
     };

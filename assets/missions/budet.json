@@ -17,6 +17,9 @@
     "id" : "start",
     "text" : "Flyg intill lådan på lastkajen och haka i den med vajern."
   }, {
+    "id" : "vajern",
+    "text" : "Haka i lådan med vajern: Enter för spelare 1, om tangenterna inte är ändrade."
+  }, {
     "id" : "hakad",
     "text" : "Lådan är med. Flyg runt Stenklotet till mottagningen, och bromsa i god tid: lådan fortsätter när du stannar."
   }, {
@@ -88,6 +91,29 @@
     "actions" : [ {
       "type" : "text",
       "name" : "start",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "vid lådan",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "lastkajen",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "vajern",
       "object" : "",
       "option" : "",
       "x" : 0.0,

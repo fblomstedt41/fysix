@@ -16,6 +16,7 @@ import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -282,5 +283,82 @@ class KometenTest {
     assertTrue(idle.fly(flight -> {}, mission.timeLimit() + 5, () -> idle.mission().over()));
     assertFalse(idle.mission().won());
     assertTrue(idle.mission().seconds() > mission.timeLimit() - 1, "ended by the clock");
+  }
+
+  /** Flies a ship at a body, from where it is, at a speed against the body, until it is lost. */
+  private static MissionRun.Match lostAt(String body, double speed) {
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    match.fly(
+        flight -> {
+          BodyState at = flight.body(body);
+          double far = Math.max(1, flight.distanceTo(at.x(), at.y()));
+          flight.steer(
+              at.velocityX() + (at.x() - flight.ship().x()) / far * speed,
+              at.velocityY() + (at.y() - flight.ship().y()) / far * speed,
+              0.4,
+              false);
+        },
+        60,
+        () -> !match.told(SimEvent.Destroyed.class).isEmpty());
+    return match;
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aShipLostToTheCometOrToTheStarsHeatIsToldWhatTookItAndOneLostElsewhereIsToldNoCause() {
+    // The playtest leader's list (docs/adr/0077, addendum): the text for a lost ship said that
+    // the comet goes faster than a landing allows, whatever took the ship. Flown at the comet
+    // and at the star Glöden.
+    MissionRun.Match comet = lostAt("Kometen", 350);
+    assertEquals("igen", MissionRun.toldAtTheLoss(comet), "lost on the comet");
+    MissionRun.Match star = lostAt("Glöden", 250);
+    assertEquals("glöden", MissionRun.toldAtTheLoss(star), "lost to the star");
+    assertTrue(
+        star.told(SimEvent.MissionText.class).stream().anyMatch(t -> t.id().equals("hettan")),
+        "the board told of the heat on the way in");
+    // Outside the comet's way nothing in the level takes a ship that was found by flight (the
+    // station's wall does not, struck at the engine's top speed); an explosion such as the chaos
+    // run sets off does, and the text names no cause.
+    MissionRun.Match home = new MissionRun.Match(MissionRun.shipped(), FILE);
+    home.fly(flight -> {}, 1, () -> false);
+    ShipState ship = home.view().ship(0);
+    home.frame(flight -> {}, List.of(new Command.Explode(ship.x() + 20, ship.y(), 60000, 400)));
+    home.fly(flight -> {}, 2, () -> !home.told(SimEvent.Destroyed.class).isEmpty());
+    assertFalse(home.told(SimEvent.Destroyed.class).isEmpty(), "the explosion took the ship");
+    assertEquals("förlorat", MissionRun.toldAtTheLoss(home), "lost by the station");
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aShipSetDownOnTheStationIsFlownToTheCometByTheScriptAndTheMissionWon() {
+    // The second mission review's M12 (docs/adr/0077, addendum): in the chaos run's seed 5003 the
+    // ship was set down on the station, and the script took a ship landed anywhere for one landed
+    // on the comet, and waited for the clock with a full tank. Set down on the station's pad by
+    // hand, and then the script.
+    LevelDef level = MissionRun.level(FILE);
+    Point pad = new Point(level.pads().get(0).x(), level.pads().get(0).y());
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    // Nothing pulls there: above the pad, a slow drift downward, and the nose turned up.
+    boolean[] above = {false, false};
+    assertTrue(
+        match.fly(
+            flight -> {
+              above[0] |= flight.distanceTo(pad.x(), pad.y() + 60) < 8;
+              above[1] |= above[0] && flight.ship().velocityY() < -10;
+              if (!above[0]) {
+                flight.flyTo(pad.x(), pad.y() + 60, 200, 0);
+              } else if (!above[1]) {
+                flight.steer(0, -12, 0.3, false);
+              } else {
+                flight.turnTo(Math.PI / 2);
+              }
+            },
+            30,
+            () -> match.view().ship(0).landed()),
+        "set down on the station's pad");
+    assertTrue(match.fly(MissionRun.script(FILE), 175, () -> match.mission().over()));
+    assertTrue(
+        match.mission().won(),
+        "won by the script from the station: lost at " + match.mission().seconds() + " s");
   }
 }

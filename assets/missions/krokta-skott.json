@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Krökta skott",
   "level" : "levels/skuggsidan.json",
-  "briefing" : "Ett kanontorn står bakom den tunga planeten Svartklotet, med sin radarmast bredvid sig, och överallt där det ser dig stör det ut dina vapen. Bara i planetens skugga fungerar kanonen, och därifrån går inget rakt skott fram. Men skott faller som allt annat: sikta strax utanför planetens kant och låt gravitationen böja dem runt den. Håll avstånd till Svartklotet: nära ytan drar det hårdare än motorn orkar. Bromsen (komma, om tangenterna inte är ändrade) hjälper dig att stå still där du siktar.",
+  "briefing" : "Ett kanontorn står bakom den tunga planeten Svartklotet, med sin radarmast bredvid sig, och överallt där det ser dig stör det ut dina vapen. Bara i planetens skugga fungerar kanonen, och därifrån går inget rakt skott fram. Men skott faller som allt annat: sikta strax utanför planetens kant och låt gravitationen böja dem runt den. Tornets närförsvar bränner ned allt som flyger nära det. Håll avstånd till Svartklotet också: nära ytan drar det hårdare än motorn orkar, och ytan bränner skrovet. Bromsen (komma, om tangenterna inte är ändrade) hjälper dig att stå still där du siktar.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
@@ -11,17 +11,20 @@
   },
   "timeLimit" : 120.0,
   "counters" : [ ],
-  "flags" : [ ],
+  "flags" : [ "i närförsvaret", "på ytan" ],
   "timers" : [ ],
   "texts" : [ {
     "id" : "start",
     "text" : "Vapnen fungerar bara här i Svartklotets skugga. Sikta strax utanför planetens kant och låt gravitationen böja skotten."
   }, {
     "id" : "störd",
-    "text" : "Här ser tornet dig, och dina vapen är utstörda. Tillbaka in i skuggan väster om Svartklotet!"
+    "text" : "Här stör tornet ut dina vapen. Tillbaka in i skuggan väster om Svartklotet, där kanonen fungerar."
   }, {
     "id" : "närförsvar",
     "text" : "Tornets närförsvar bränner ned allt som flyger nära. Det går bara att slå ut på håll, med skott runt planeten."
+  }, {
+    "id" : "ytan",
+    "text" : "Svartklotets yta bränner skrovet, och härifrån lyfter inget skepp. Håll avstånd till planeten."
   }, {
     "id" : "tips",
     "text" : "Gå närmare skuggans kant och sikta lite längre ut från planeten. Följ skotten med blicken och rätta siktet."
@@ -31,6 +34,12 @@
   }, {
     "id" : "igen",
     "text" : "Skeppet gick förlorat. Håll dig i skuggan, där tornet inte ser dig."
+  }, {
+    "id" : "bränd",
+    "text" : "Tornets närförsvar brände ned skeppet. Tornet går bara att slå ut på håll, med skott böjda runt planeten."
+  }, {
+    "id" : "nedfallen",
+    "text" : "Svartklotet drog ned skeppet: nära ytan drar planeten hårdare än motorn orkar. Håll avstånd till den."
   } ],
   "goals" : [ {
     "id" : "tornet",
@@ -204,6 +213,15 @@
     },
     "conditions" : [ ],
     "actions" : [ {
+      "type" : "flag",
+      "name" : "i närförsvaret",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
       "type" : "text",
       "name" : "närförsvar",
       "object" : "",
@@ -271,12 +289,166 @@
       "value" : 0.0,
       "option" : ""
     },
-    "conditions" : [ ],
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "i närförsvaret",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "på ytan",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
     "actions" : [ {
       "type" : "text",
       "name" : "igen",
       "object" : "",
       "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "bränd",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "i närförsvaret",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "bränd",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "nedfallen",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "på ytan",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    }, {
+      "type" : "flag",
+      "name" : "i närförsvaret",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "nedfallen",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "ur närförsvaret",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "närförsvaret",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "leave"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "i närförsvaret",
+      "object" : "",
+      "option" : "clear",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "på ytan",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "svartklotets yta",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "på ytan",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "ytan",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "från ytan",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "svartklotets yta",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "leave"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "på ytan",
+      "object" : "",
+      "option" : "clear",
       "x" : 0.0,
       "y" : 0.0,
       "value" : 0.0,

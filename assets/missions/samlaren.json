@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Samlaren",
   "level" : "levels/kristallringen.json",
-  "briefing" : "Runt gasjätten Dimjätten ligger en ring av kristaller, och basen vill ha sex av dem. Ringen ligger så djupt att jätten drar hårdare än motorn orkar: den som stannar där sjunker ner i atmosfären och blir kvar. Flyg i bana i stället. Kom in snett, håll farten i sidled och låt jätten böja banan runt genom ringen. Gasa sedan i färdriktningen tills banan bär ut igen, och flyg hem till basen. Ett skepp som jätten tar med kristaller ombord tar uppdraget med sig; ett tomt skepp kostar bara ett liv. Bromsen (komma, om tangenterna inte är ändrade) hjälper inte vid ringen: den som bromsar där sjunker.",
+  "briefing" : "Runt gasjätten Dimjätten ligger en ring av kristaller, och basen vill ha sex av dem. Ringen ligger så djupt att jätten drar hårdare än motorn orkar: den som stannar där sjunker ner i atmosfären, och den tar skeppet. Flyg i bana i stället. Kom in snett, håll farten i sidled och låt jätten böja banan runt genom ringen. Gasa sedan i färdriktningen tills banan bär ut igen, och flyg hem till basen. Ett skepp som jätten tar med kristaller ombord tar uppdraget med sig; ett tomt skepp kostar bara ett liv. Bromsen (komma, om tangenterna inte är ändrade) hjälper inte vid ringen: den som bromsar där sjunker.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
@@ -294,5 +294,5 @@
     "damage" : 10.0
   } ],
   "summaryWon" : "Sex kristaller hemma. I ringen var det banan, inte motorn, som höll dig uppe.",
-  "summaryLost" : "Det går inte att stanna vid ringen: jätten drar hårdare än motorn. Kom in snett, håll farten i sidled, och gasa ut ur ringen med lasten."
+  "summaryLost" : "Ett skepp som jätten tar med kristaller ombord förlorar uppdraget. Stanna inte vid ringen: kom in snett, håll farten i sidled och gasa ut ur ringen med lasten."
 }

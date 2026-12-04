@@ -185,6 +185,13 @@ class SamlarenTest {
     assertEquals(1, match.told(SimEvent.Destroyed.class).size(), told);
     assertFalse(match.mission().won(), "won by a ship the giant took: " + told);
     assertEquals(GoalStatus.State.PENDING, match.goal("kristallerna").state(), told);
+    assertTrue(match.mission().over(), "the mission is over: " + told);
+    // What the player is told then is the summary (the second mission review's M11, docs/adr/0077,
+    // addendum): it names the rule that lost the mission. The briefing no longer says that a ship
+    // that stops at the ring stays in the atmosphere: the atmosphere takes it.
+    MissionDef mission = MissionRun.mission(FILE);
+    assertTrue(mission.summaryLost().contains("kristaller ombord"), mission.summaryLost());
+    assertFalse(mission.briefing().contains("blir kvar"), mission.briefing());
   }
 
   @Test
