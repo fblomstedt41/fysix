@@ -11,8 +11,8 @@
   },
   "timeLimit" : 120.0,
   "counters" : [ ],
-  "flags" : [ "i närförsvaret", "på ytan" ],
-  "timers" : [ ],
+  "flags" : [ "i närförsvaret", "på ytan", "nyss förlorad" ],
+  "timers" : [ "läst" ],
   "texts" : [ {
     "id" : "start",
     "text" : "Vapnen fungerar bara här i Svartklotets skugga. Sikta strax utanför planetens kant och låt gravitationen böja skotten."
@@ -240,10 +240,22 @@
       "object" : "",
       "zone" : "",
       "name" : "",
-      "value" : 40.0,
+      "value" : 1.0,
       "option" : ""
     },
-    "conditions" : [ ],
+    "conditions" : [ {
+      "type" : "time",
+      "name" : "",
+      "object" : "",
+      "compare" : ">=",
+      "value" : 39.5
+    }, {
+      "type" : "flag",
+      "name" : "nyss förlorad",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
     "actions" : [ {
       "type" : "text",
       "name" : "tips",
@@ -379,6 +391,61 @@
     "repeat" : true,
     "delay" : 0.0
   }, {
+    "id" : "förlorad",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "nyss förlorad",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "timer",
+      "name" : "läst",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 5.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "läst",
+    "when" : {
+      "type" : "time",
+      "object" : "",
+      "zone" : "",
+      "name" : "läst",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "nyss förlorad",
+      "object" : "",
+      "option" : "clear",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
     "id" : "ur närförsvaret",
     "when" : {
       "type" : "zone",
@@ -471,5 +538,5 @@
     "damage" : 10.0
   } ],
   "summaryWon" : "Tornet såg dig aldrig. Skotten föll runt Svartklotet, som allt annat faller.",
-  "summaryLost" : "Tornet står kvar. Stanna i skuggan, sikta strax utanför planetens kant och låt gravitationen böja skotten runt den."
+  "summaryLost" : "Tornet står kvar. Antingen tog tiden slut, eller gick alla tre skeppen förlorade: i närförsvaret, mot Svartklotets yta, i tornets eld eller mot banans kant. Stanna i skuggan, sikta strax utanför planetens kant och låt gravitationen böja skotten."
 }

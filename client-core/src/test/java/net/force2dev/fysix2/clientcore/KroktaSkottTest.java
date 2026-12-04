@@ -551,6 +551,113 @@ class KroktaSkottTest {
         losses.get(1).stood(text("igen")), "the second: " + losses.get(1).frames().getLast());
   }
 
+  /**
+   * Flies from the start to a stand in the turret's sight, leaving the start at a time, and back to
+   * the start once a ship is lost; until a time.
+   *
+   * @return the match, flown
+   */
+  private static MissionRun.Match lostAt(double leave, double until) {
+    LevelDef level = MissionRun.level(FILE);
+    TurretDef turret = level.turrets().get(0);
+    SpawnDef start = level.spawns().get(0);
+    int lives = MissionRun.mission(FILE).start().lives();
+    double sx = turret.x() + Math.cos(Math.toRadians(-30)) * 420;
+    double sy = turret.y() + Math.sin(Math.toRadians(-30)) * 420;
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    match.fly(
+        flight -> {
+          if (!flight.flying()) {
+            return;
+          }
+          boolean go =
+              flight.view().status(0).lives() == lives
+                  && flight.view().mission().seconds() >= leave;
+          flight.flyTo(go ? sx : start.x(), go ? sy : start.y(), 300, 0);
+        },
+        until,
+        () -> match.mission().over());
+    return match;
+  }
+
+  /** The mission's time of the first loss of the player's ship; -1 for none. */
+  private static double firstLoss(MissionRun.Match match) {
+    return match.told(SimEvent.Destroyed.class).stream()
+        .filter(lost -> lost.slot() == 0)
+        .mapToDouble(lost -> lost.tick() / 120.0)
+        .findFirst()
+        .orElse(-1);
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theHintAtFortySecondsWaitsUntilALossTextHasStoodLongEnoughToBeRead() {
+    // The third mission review's M18 (docs/adr/0077, third addendum): the hint came at a fixed
+    // 40 s, and a ship lost just before then had its loss text replaced after about two seconds.
+    // A ship is flown into the turret's sight so that it is lost a few seconds before 40 s, and
+    // then kept at the start.
+    double flight = firstLoss(lostAt(0, 30));
+    assertTrue(flight > 0, "the turret takes a ship flown to its sight");
+    MissionRun.Match match = lostAt(38.5 - flight, 60);
+    double lost = firstLoss(match);
+    assertTrue(lost >= 35 && lost < 40, "the ship was lost at " + lost + " s");
+    List<SimEvent.MissionText> hints =
+        match.told(SimEvent.MissionText.class).stream()
+            .filter(text -> text.id().equals("tips"))
+            .toList();
+    assertEquals(1, hints.size(), "the hint is told once by 60 s");
+    double hinted = hints.getFirst().tick() / 120.0;
+    assertTrue(
+        hinted - lost >= 5 && hinted - lost < 7,
+        String.format(
+            Locale.ROOT, "the ship was lost at %.2f s and the hint told at %.2f s", lost, hinted));
+    // With no ship lost, it comes at 40 s, as before.
+    MissionRun.Match calm = lostAt(1000, 45);
+    assertEquals(
+        List.of(40.0),
+        calm.told(SimEvent.MissionText.class).stream()
+            .filter(text -> text.id().equals("tips"))
+            .map(text -> Math.rint(text.tick() / 12.0) / 10)
+            .toList(),
+        "the hint with no ship lost");
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theSummaryOfALostMissionNamesEveryWayItIsLost() {
+    // The third mission review's M18: the third ship lost ends the mission at once, so the
+    // results' summary is what the player reads after it, and it named no cause. It is one text
+    // for every loss and cannot know which took the last ship, so it names each: the clock, and
+    // each cause the board names when a ship is lost.
+    String summary = MissionRun.mission(FILE).summaryLost();
+    for (String cause : List.of("tiden", "närförsvaret", "Svartklotets yta", "tornets eld")) {
+      assertTrue(summary.contains(cause), "the summary names " + cause + ": " + summary);
+    }
+    // From the menu, three ships lost on the planet's ground, and the results with the summary
+    // typed out stand inside the window (MissionRun.fromMenu).
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef planet = MissionScripts.body(level, PLANET);
+    double x = planet.x() - 400;
+    boolean[] let = {false};
+    MissionRun.Result result =
+        MissionRun.fromMenu(
+            FILE,
+            flight -> {
+              if (!flight.flying()) {
+                let[0] = false;
+                return;
+              }
+              let[0] |= flight.distanceTo(x, planet.y()) < 12 && flight.ship().speed() < 6;
+              if (!let[0]) {
+                flight.flyTo(x, planet.y(), 300, 0);
+              }
+            },
+            130,
+            session -> {});
+    assertFalse(result.won(), result.told());
+    assertTrue(result.seconds() < MissionRun.mission(FILE).timeLimit(), result.told());
+  }
+
   private static double hull(MissionRun.Match match, String name) {
     FreeBodyState turret = MissionScripts.object(match.view(), name);
     assertNotNull(turret, name + " stands");
