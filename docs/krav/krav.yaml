@@ -72,6 +72,7 @@ krav:
     vag: W7
     ursprung: Önskemål
     status: pågår
+    manuell: docs/waves/W7/grindrapport.md
   - id: FX_R02.01
     text: "Rotation ska styras direkt: vinkelhastigheten når skeppsklassens maxvärde inom 0,1 s och upphör inom 0,05 s när tangenten släpps. Ingen rotationströghet som förval."
     prio: Ska
@@ -168,6 +169,7 @@ krav:
     vag: W7
     ursprung: Förslag
     status: pågår
+    manuell: docs/waves/W7/grindrapport.md
   - id: FX_R03.01
     text: "Varje skepp ska ha egenskaperna massa, form, motorkraft, rotationsfart, skrov, sköld, energi, bränslekapacitet och vapenfästen, angivna i en datafil per klass."
     prio: Ska
