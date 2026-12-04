@@ -57,11 +57,19 @@ class NullsTest {
 
   /**
    * The fields that may be null, each by a decision and its Javadoc: a body that stands still, a
-   * planet or moon that is no star, an orbit round a fixed point, and a weapon that fires shots. A
-   * field added here needs a decision note.
+   * planet or moon that is no star, an orbit round a fixed point, and a weapon that fires shots;
+   * since W8 a weapon that fires one shot, that flies where it is fired, and that is no beam
+   * (0080). A field added here needs a decision note.
    */
   private static final List<String> NULL_BY_DESIGN =
-      List.of("BodyDef.orbit", "BodyDef.star", "OrbitDef.around", "WeaponDef.mine");
+      List.of(
+          "BodyDef.orbit",
+          "BodyDef.star",
+          "OrbitDef.around",
+          "WeaponDef.mine",
+          "WeaponDef.spread",
+          "WeaponDef.homing",
+          "WeaponDef.beam");
 
   /** A file of a format: its reader, and the record it reads into. */
   private record Kind(BiFunction<InputStream, String, Object> reader, Class<?> type) {}

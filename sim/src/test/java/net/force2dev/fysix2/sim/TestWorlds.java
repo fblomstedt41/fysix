@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.format.api.BeamDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
@@ -13,6 +14,7 @@ import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
+import net.force2dev.fysix2.format.api.HomingDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
@@ -23,6 +25,7 @@ import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.SpreadDef;
 import net.force2dev.fysix2.format.api.StarDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.TurretDef;
@@ -551,6 +554,87 @@ public final class TestWorlds {
   public static WeaponDef bomb() {
     return new WeaponDef(
         FormatVersion.WEAPON, "bomb", 150, 1, 0.5, 3, 0, 0, 2, 1, 30, 0, 2, 2500, 250, 0.012);
+  }
+
+  /** The spreader as it ships: five shots over 40 degrees that live 0.6 s (0080). */
+  public static WeaponDef spreader() {
+    return new WeaponDef(
+        FormatVersion.WEAPON,
+        "spreader",
+        450,
+        2,
+        0.04,
+        1.5,
+        7,
+        0.0005,
+        0.6,
+        1,
+        10,
+        0,
+        15,
+        0,
+        0,
+        0,
+        null,
+        new SpreadDef(5, 40),
+        null,
+        null);
+  }
+
+  /** The rocket as it ships: heavy and unguided, it explodes with a small wave (0080). */
+  public static WeaponDef rocket() {
+    return new WeaponDef(
+        FormatVersion.WEAPON, "rocket", 350, 1, 0.5, 3, 25, 0.0005, 3, 1, 0, 1, 3, 800, 120, 0.02);
+  }
+
+  /** The homing missile as it ships: it turns 120 degrees a second toward what it sees (0080). */
+  public static WeaponDef missile() {
+    return new WeaponDef(
+        FormatVersion.WEAPON,
+        "missile",
+        300,
+        0.75,
+        0.4,
+        2.5,
+        30,
+        0,
+        5,
+        1,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        null,
+        null,
+        new HomingDef(120, 800, 90),
+        null);
+  }
+
+  /** The laser as it ships: a beam of 1 200 e that hits at once, every two seconds (0080). */
+  public static WeaponDef laser() {
+    return new WeaponDef(
+        FormatVersion.WEAPON,
+        "laser",
+        0,
+        0.5,
+        0.01,
+        1,
+        35,
+        0,
+        1,
+        0,
+        60,
+        0,
+        1,
+        0,
+        0,
+        0,
+        null,
+        null,
+        null,
+        new BeamDef(1200));
   }
 
   /** The rule set Modern as it ships. */

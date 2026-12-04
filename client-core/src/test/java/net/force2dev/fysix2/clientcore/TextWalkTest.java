@@ -249,9 +249,11 @@ class TextWalkTest {
     menus.selectNth("   " + seen.mark("setup.ship"), 1);
     menus.press("Right");
     seen.menu(menus.menu());
-    // Round to no equipment at all.
-    menus.press("Right");
-    seen.menu(menus.menu());
+    // On through the jump and the shield pulse, round to no equipment at all.
+    for (int choice = 0; choice < 3; choice++) {
+      menus.press("Right");
+      seen.menu(menus.menu());
+    }
     menus.selectNth(seen.mark("player.name").replace("⟧", "⟧ 2"), 1);
     // A bot of each level, then no one.
     for (int choice = 0; choice < 4; choice++) {
@@ -953,6 +955,9 @@ class TextWalkTest {
               "weapon.none",
               // A ship beyond the soft edge: GameViewTest.
               "hud.outside",
+              // A display of the jump or the shield pulse: no walk flies them yet.
+              "hud.jump",
+              "hud.shieldPulse",
               // The player's own levels: GameSessionTest.aPlayersOwnLevelIsOffered... and
               // anOwnLevelThatCannotBeReadIsNamed...
               "setup.ownLevel",

@@ -102,6 +102,9 @@ final class Ships {
   /** Whether the brake was on in the latest step (FX_R06.04.10). */
   final boolean[] braking;
 
+  /** Steps until the ability can be used again: the jump's charge (FX_R06.04.11). */
+  final int[] charge;
+
   /**
    * Where each ship comes back once a checkpoint pad (FX_R07.03.08) or a race's gate (FX_R09.05)
    * has given it a place; until then, at the start points.
@@ -176,6 +179,7 @@ final class Ships {
     abilityHeld = new boolean[all];
     burst = new int[all];
     braking = new boolean[all];
+    charge = new int[all];
     placed = new boolean[all];
     placeX = new double[all];
     placeY = new double[all];
@@ -408,6 +412,7 @@ final class Ships {
     secondCooldown[i] = 0;
     burst[i] = 0;
     braking[i] = false;
+    charge[i] = 0;
     rounds[i] = load[i].clone();
     massFactor[i] = 1;
     sizeFactor[i] = 1;
@@ -465,7 +470,13 @@ final class Ships {
                 case NONE -> 0;
                 case AFTERBURNER -> 1;
                 case BRAKE -> 2;
+                case JUMP -> 3;
+                case SHIELD_PULSE -> 4;
               });
+      if (charge[i] != 0 || ability[i] == Ability.JUMP) {
+        // Only a ship that has jumped has a charge: the sum of any other is what it was.
+        h = StateHash.mix(h, charge[i]);
+      }
       for (int r : rounds[i]) {
         h = StateHash.mix(h, r);
       }

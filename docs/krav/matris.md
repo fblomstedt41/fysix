@@ -14,7 +14,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W5 | 50 | 32 | 50 | 0 |
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 71 | 80 | 0 |
-| W8 | 40 | 1 | 1 | 0 |
+| W8 | 40 | 1 | 7 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
@@ -388,12 +388,12 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R03.14 | Kan | planerad | – | – |
 | FX_R04.30 | Bör | planerad | – | – |
 | FX_R06.04 | Ska | planerad | – | – |
-| FX_R06.04.02 | Ska | planerad | – | – |
-| FX_R06.04.03 | Ska | planerad | – | – |
-| FX_R06.04.04 | Ska | planerad | – | – |
-| FX_R06.04.05 | Ska | planerad | – | – |
-| FX_R06.04.11 | Ska | planerad | – | – |
-| FX_R06.04.12 | Ska | planerad | – | – |
+| FX_R06.04.02 | Ska | planerad | `NewWeaponsTest.theSpreaderFiresAFanOfShotsOnOnePressThatEndsAtAShortRange`, `NewWeaponsTest.theSpreadersFanHitsATargetAtCloseRangeWithSeveralShots` | – |
+| FX_R06.04.03 | Ska | planerad | `NewWeaponsTest.theRocketFliesUnguidedAndHeavyAndExplodesWithASmallWaveWhereItHits` | – |
+| FX_R06.04.04 | Ska | planerad | `NewWeaponsTest.theMissileTurnsTowardItsTargetNoFasterThanItsTurnRate`, `NewWeaponsTest.theMissileFallsInGravityAndLosesItsTargetBehindABody` | – |
+| FX_R06.04.05 | Ska | planerad | `NewWeaponsTest.theLaserHitsAtOnceAlongAStraightLineThatGravityDoesNotBend`, `NewWeaponsTest.theLaserStopsAtAWallAndReachesNoFartherThanItsRange` | – |
+| FX_R06.04.11 | Ska | planerad | `JumpAndPulseTest.theJumpMovesTheShipAShortWayAlongItsNoseAtOnceAndThenTakesLongToCharge`, `JumpAndPulseTest.theJumpStopsShortOfAWallInsteadOfPassingIt`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
+| FX_R06.04.12 | Ska | planerad | `JumpAndPulseTest.theShieldPulseEmptiesTheShieldInASmallWaveThatPushesOthersAndNotItsOwnShip`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
 | FX_R06.11 | Kan | planerad | – | – |
 | FX_R06.12 | Kan | planerad | – | – |
 | FX_R07.03 | Ska | planerad | – | – |

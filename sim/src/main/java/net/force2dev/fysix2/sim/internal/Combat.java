@@ -126,36 +126,194 @@ final class Combat {
     if (weapon != null && weapon.laysMines()) {
       return layMine(i, mount, weapon, now, out);
     }
+    if (weapon != null && weapon.firesBeam()) {
+      return beam(i, mount, weapon, now, out);
+    }
+    // A spreader's volley fires only when all its shots fit under its most in the air
+    // (FX_R06.04.02); any other weapon fires one shot.
+    int volley = weapon == null ? 1 : weapon.volley();
     if (!rules.weapons
         || weapon == null
         || ships.energy[i] < weapon.energyCost()
         || ships.rounds[i][mount] < weapon.ammoCost()
-        || shots.live(i, weapon) >= weapon.maxLive()) {
+        || shots.live(i, weapon) + volley > weapon.maxLive()) {
       return false;
     }
     // The round leaves the ship, which is lighter by it from now on, the recoil included.
     ships.rounds[i][mount] -= (int) weapon.ammoCost();
-    double cos = StrictMath.cos(ships.heading[i]);
-    double sin = StrictMath.sin(ships.heading[i]);
-    shots.add(
-        ships.x[i],
-        ships.y[i],
-        ships.vx[i] + cos * weapon.muzzleSpeed(),
-        ships.vy[i] + sin * weapon.muzzleSpeed(),
-        i,
-        weapon);
-    // The gun recoils by the shot's momentum relative to the ship, once the shot has left
-    // (FX_R05.04). A landed ship is held by the surface it sits on.
-    if (!ships.landed(i)) {
-      double recoil = weapon.shotMass() * weapon.muzzleSpeed() / ships.mass(i, tuning);
-      ships.vx[i] -= cos * recoil;
-      ships.vy[i] -= sin * recoil;
+    double spread = volley > 1 ? StrictMath.toRadians(weapon.spread().angle()) : 0;
+    for (int k = 0; k < volley; k++) {
+      // Evenly over the spread, centred on the nose; one shot straight along it.
+      double heading =
+          volley > 1
+              ? ships.heading[i] + spread * ((double) k / (volley - 1) - 0.5)
+              : ships.heading[i];
+      double cos = StrictMath.cos(heading);
+      double sin = StrictMath.sin(heading);
+      shots.add(
+          ships.x[i],
+          ships.y[i],
+          ships.vx[i] + cos * weapon.muzzleSpeed(),
+          ships.vy[i] + sin * weapon.muzzleSpeed(),
+          i,
+          weapon);
+      // The gun recoils by the shot's momentum relative to the ship, once the shot has left
+      // (FX_R05.04). A landed ship is held by the surface it sits on.
+      if (!ships.landed(i)) {
+        double recoil = weapon.shotMass() * weapon.muzzleSpeed() / ships.mass(i, tuning);
+        ships.vx[i] -= cos * recoil;
+        ships.vy[i] -= sin * recoil;
+      }
     }
     ships.energy[i] -= weapon.energyCost();
     // Firing ends the protection a ship has when it comes back (FX_R02.10).
     ships.invulnerable[i] = 0;
     out.add(new SimEvent.Fired(now, i, weapon.id(), ships.x[i], ships.y[i]));
     return true;
+  }
+
+  /**
+   * Fires a beam if the ship can (FX_R06.04.05): it hits at once the first wall, body, loose object
+   * or ship of another team (or any, when teammates may hurt each other) on a straight line from
+   * the ship's centre along the nose, within its range. Gravity does not bend it, and it pushes
+   * nothing; a ship it hits takes the weapon's damage, a loose object the same. Like a shot, it
+   * takes its energy and rounds, and ends the protection of a ship that came back.
+   */
+  private boolean beam(int i, int mount, WeaponDef weapon, long now, List<SimEvent> out) {
+    if (!rules.weapons
+        || ships.energy[i] < weapon.energyCost()
+        || ships.rounds[i][mount] < weapon.ammoCost()) {
+      return false;
+    }
+    ships.rounds[i][mount] -= (int) weapon.ammoCost();
+    ships.energy[i] -= weapon.energyCost();
+    ships.invulnerable[i] = 0;
+    double px = ships.x[i];
+    double py = ships.y[i];
+    double dx = StrictMath.cos(ships.heading[i]) * weapon.beam().range();
+    double dy = StrictMath.sin(ships.heading[i]) * weapon.beam().range();
+    double first = blocked(px, py, dx, dy);
+    int target = -1;
+    int loose = -1;
+    for (int f = 0; f < free.count; f++) {
+      double t =
+          Geometry.pathReachesCircle(px - free.x[f], py - free.y[f], dx, dy, free.defs[f].radius());
+      if (t < first) {
+        first = t;
+        loose = f;
+      }
+    }
+    for (int j = 0; j < ships.count; j++) {
+      if (j == i
+          || ships.classes[j] == null
+          || ships.destroyed[j]
+          || (!rules.friendlyFire && ships.team[j] == ships.team[i])) {
+        continue;
+      }
+      double t =
+          Geometry.pathReachesCircle(
+              px - ships.x[j], py - ships.y[j], dx, dy, ships.radius(j, tuning));
+      if (t < first) {
+        first = t;
+        target = j;
+        loose = -1;
+      }
+    }
+    double reach = StrictMath.min(1, first);
+    double endX = px + dx * reach;
+    double endY = py + dy * reach;
+    out.add(new SimEvent.Fired(now, i, weapon.id(), px, py));
+    out.add(new SimEvent.Beamed(now, i, weapon.id(), px, py, endX, endY, target));
+    if (target >= 0) {
+      hurt(target, i, SimEvent.DamageCause.SHOT, weapon.damage(), endX, endY, now, out);
+    } else if (loose >= 0) {
+      hurtObject(loose, i, weapon.damage(), now, out);
+    }
+    return true;
+  }
+
+  /**
+   * Where along a straight path from a point the first wall or body stands in the way: the share of
+   * the path, 0 to 1, or infinity when nothing does.
+   */
+  private double blocked(double px, double py, double dx, double dy) {
+    double first = Double.POSITIVE_INFINITY;
+    int n =
+        walls.query(
+            StrictMath.min(px, px + dx),
+            StrictMath.min(py, py + dy),
+            StrictMath.max(px, px + dx),
+            StrictMath.max(py, py + dy),
+            nearby);
+    for (int k = 0; k < n; k++) {
+      int e = nearby[k];
+      first =
+          StrictMath.min(
+              first,
+              Geometry.pathCrossesSegment(
+                  px, py, dx, dy, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e]));
+    }
+    for (int b = 0; b < bodies.count; b++) {
+      first =
+          StrictMath.min(
+              first,
+              Geometry.pathReachesCircle(
+                  px - bodies.x[b], py - bodies.y[b], dx, dy, bodies.defs[b].radius()));
+    }
+    return first;
+  }
+
+  /**
+   * Turns a seeking shot toward the nearest ship of another team than its owner's that it sees:
+   * within its reach, inside its cone ahead, with no wall or body between (FX_R06.04.04). It turns
+   * by at most its turn rate in the step and keeps its speed; gravity acts on it after, as on any
+   * shot. Behind a body it loses its target and flies on as it was going.
+   */
+  private void seek(int s, WeaponDef weapon) {
+    int owner = shots.owner[s];
+    double vx = shots.vx[s];
+    double vy = shots.vy[s];
+    double speed = StrictMath.sqrt(vx * vx + vy * vy);
+    if (owner < 0 || speed == 0) {
+      return;
+    }
+    double px = shots.x[s];
+    double py = shots.y[s];
+    double heading = StrictMath.atan2(vy, vx);
+    double cone = StrictMath.toRadians(weapon.homing().cone());
+    double nearest = weapon.homing().seek() * weapon.homing().seek();
+    double wanted = Double.NaN;
+    for (int j = 0; j < ships.count; j++) {
+      if (j == owner
+          || ships.classes[j] == null
+          || ships.destroyed[j]
+          || ships.team[j] == ships.team[owner]) {
+        continue;
+      }
+      double dx = ships.x[j] - px;
+      double dy = ships.y[j] - py;
+      double d2 = dx * dx + dy * dy;
+      if (d2 >= nearest) {
+        continue;
+      }
+      double toward = StrictMath.atan2(dy, dx);
+      if (StrictMath.abs(StrictMath.IEEEremainder(toward - heading, 2 * StrictMath.PI)) > cone
+          || blocked(px, py, dx, dy) <= 1) {
+        continue;
+      }
+      nearest = d2;
+      wanted = toward;
+    }
+    if (Double.isNaN(wanted)) {
+      return;
+    }
+    double most = StrictMath.toRadians(weapon.homing().turnRate()) * DT;
+    double turn =
+        StrictMath.max(
+            -most,
+            StrictMath.min(most, StrictMath.IEEEremainder(wanted - heading, 2 * StrictMath.PI)));
+    shots.vx[s] = speed * StrictMath.cos(heading + turn);
+    shots.vy[s] = speed * StrictMath.sin(heading + turn);
   }
 
   /** How far behind a ship's circle, in e, a mine it lays is put: clear of the ship. */
@@ -249,6 +407,9 @@ final class Combat {
   private void walk(long now, List<SimEvent> out) {
     for (int s = shots.count - 1; s >= 0; s--) {
       WeaponDef weapon = shots.weapon[s];
+      if (weapon.seeks()) {
+        seek(s, weapon);
+      }
       gravity.at(shots.x[s], shots.y[s], pull);
       velocity[0] = shots.vx[s] + pull[0] * weapon.gravityFactor() * DT;
       velocity[1] = shots.vy[s] + pull[1] * weapon.gravityFactor() * DT;
@@ -455,8 +616,11 @@ final class Combat {
     double energy = 0.5 * weapon.shotMass() * (rvx * rvx + rvy * rvy);
     double damage = weapon.damage() + weapon.impactDamage() * energy;
     hurt(i, slotOf(shots.owner[s]), SimEvent.DamageCause.SHOT, damage, x, y, now, out);
-    // A hit with a shot gravity has turned is aerobatics of the one who fired it (FX_R13.05).
-    Feats.hit(shots, s, i, tuning, now, out);
+    // A hit with a shot gravity has turned is aerobatics of the one who fired it (FX_R13.05); a
+    // seeking shot turns itself, so its hit is none.
+    if (!weapon.seeks()) {
+      Feats.hit(shots, s, i, tuning, now, out);
+    }
   }
 
   /**

@@ -1,0 +1,27 @@
+{
+  "formatVersion" : 4,
+  "id" : "defender",
+  "shape" : [ { "x" : 11, "y" : 0 }, { "x" : 6, "y" : 7 }, { "x" : -6, "y" : 9 }, { "x" : -11, "y" : 4 }, { "x" : -11, "y" : -4 }, { "x" : -6, "y" : -9 }, { "x" : 6, "y" : -7 } ],
+  "radius" : 11,
+  "mass" : 30,
+  "engineForce" : 3180,
+  "turnRate" : 160,
+  "hull" : 300,
+  "shield" : 125,
+  "shieldDelay" : 3,
+  "shieldRate" : 15,
+  "energy" : 200,
+  "energyRate" : 30,
+  "fuel" : 180,
+  "fuelMass" : 0.01,
+  "weapons" : [ "laser", "bomb" ],
+  "equipment" : {
+    "afterburner" : 1.5,
+    "brake" : 0.9,
+    "jump" : 1.5,
+    "shieldPulse" : 1.2
+  },
+  "magazines" : {
+    "bomb" : 4
+  }
+}

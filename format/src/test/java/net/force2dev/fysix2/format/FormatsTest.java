@@ -804,8 +804,9 @@ class FormatsTest {
     ShipDef shipped = shippedFighter();
     assertEquals(shipped.mass(), old.mass(), "the hull is the same");
     // The shipped fighter carries what weighs: equipment, and four bombs that each take a round.
+    // Since W8 it may carry the jump and the shield pulse too, after the two it had (0080).
     assertEquals(
-        java.util.List.of("afterburner", "brake"),
+        java.util.List.of("afterburner", "brake", "jump", "shieldPulse"),
         java.util.List.copyOf(shipped.equipment().keySet()));
     assertTrue(shipped.equipment().get("afterburner") > 0 && shipped.equipment().get("brake") > 0);
     assertEquals(4, shipped.magazine("bomb"));

@@ -545,6 +545,8 @@ public final class DuelSetup {
               switch (abilities[i]) {
                 case AFTERBURNER -> "setup.afterburner";
                 case BRAKE -> "setup.brake";
+                case JUMP -> "setup.jump";
+                case SHIELD_PULSE -> "setup.shieldPulse";
                 case NONE -> "setup.noEquipment";
               });
       rows.add(new MenuRow(INDENT + texts.get("setup.ship"), plays ? ship : "", plays));

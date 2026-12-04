@@ -34,7 +34,10 @@ public sealed interface SimEvent
         SimEvent.CheckpointSaved,
         SimEvent.ObjectReset,
         SimEvent.TetherReleased,
-        SimEvent.Aerobatics {
+        SimEvent.Aerobatics,
+        SimEvent.Beamed,
+        SimEvent.Jumped,
+        SimEvent.ShieldPulsed {
 
   /**
    * The step in which the event happened.
@@ -442,4 +445,54 @@ public sealed interface SimEvent
    * @param body the body it flew round, past or onto; empty for a curved shot
    */
   record Aerobatics(long tick, int slot, Stunt stunt, String body) implements SimEvent {}
+
+  /**
+   * A ship fired a beam, which hit at once along a straight line from its centre (FX_R06.04.05).
+   * Its {@link Fired} event comes first.
+   *
+   * @param tick the step in which it happened
+   * @param slot the slot of the ship that fired it
+   * @param weaponId the weapon
+   * @param fromX x where the beam began
+   * @param fromY y where the beam began
+   * @param toX x where it ended: on what it hit, or at its range
+   * @param toY y where it ended
+   * @param hit the slot of the ship it hit, or -1 when it hit no ship
+   */
+  record Beamed(
+      long tick,
+      int slot,
+      String weaponId,
+      double fromX,
+      double fromY,
+      double toX,
+      double toY,
+      int hit)
+      implements SimEvent {}
+
+  /**
+   * A ship jumped along its nose (FX_R06.04.11).
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param fromX x where it was
+   * @param fromY y where it was
+   * @param toX x where it is now
+   * @param toY y where it is now
+   */
+  record Jumped(long tick, int slot, double fromX, double fromY, double toX, double toY)
+      implements SimEvent {}
+
+  /**
+   * A ship emptied its shield in a shockwave round it (FX_R06.04.12). The wave's {@link Exploded}
+   * event comes with it.
+   *
+   * @param tick the step in which it happened
+   * @param slot the ship's slot
+   * @param x x of the ship, the wave's centre
+   * @param y y of the ship
+   * @param impulse the wave's impulse at its centre
+   */
+  record ShieldPulsed(long tick, int slot, double x, double y, double impulse)
+      implements SimEvent {}
 }

@@ -1,0 +1,26 @@
+{
+  "formatVersion" : 4,
+  "id" : "missile",
+  "muzzleSpeed" : 300,
+  "fireRate" : 0.75,
+  "shotMass" : 0.4,
+  "shotRadius" : 2.5,
+  "damage" : 30,
+  "impactDamage" : 0,
+  "life" : 5,
+  "gravityFactor" : 1,
+  "energyCost" : 0,
+  "ammoCost" : 1,
+  "maxLive" : 2,
+  "blastImpulse" : 0,
+  "blastReach" : 0,
+  "blastDamagePerImpulse" : 0,
+  "mine" : null,
+  "spread" : null,
+  "homing" : {
+    "turnRate" : 120,
+    "seek" : 800,
+    "cone" : 90
+  },
+  "beam" : null
+}

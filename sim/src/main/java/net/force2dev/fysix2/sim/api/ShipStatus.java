@@ -26,6 +26,8 @@ import java.util.List;
  *     (FX_R03.10)
  * @param sizeChange what a pickup has multiplied the ship's size by for a while; 1 for none
  * @param changeLeft seconds until the ship's mass and size are as they were; 0 when unchanged
+ * @param abilityCharge seconds until the ability can be used again: the jump's charge
+ *     (FX_R06.04.11); 0 when it is ready, or charges nothing
  */
 public record ShipStatus(
     double hull,
@@ -45,10 +47,74 @@ public record ShipStatus(
     double acceleration,
     double massChange,
     double sizeChange,
-    double changeLeft) {
+    double changeLeft,
+    double abilityCharge) {
 
   /** Copies the list. */
   public ShipStatus {
     rounds = List.copyOf(rounds);
+  }
+
+  /**
+   * A ship's status as W6 had it, with an ability that charges nothing.
+   *
+   * @param hull hull points
+   * @param shield shield points
+   * @param energy energy points
+   * @param fuel fuel in the tank
+   * @param destroyed true while the ship is destroyed
+   * @param team the slot's team
+   * @param lives lives the slot has left
+   * @param respawnIn seconds until a destroyed ship comes back
+   * @param invulnerable seconds the ship cannot be hurt for
+   * @param afterburner true while an afterburner burst burns
+   * @param braking true while the brake is on
+   * @param ability the piece of equipment carried
+   * @param rounds the rounds left per weapon mount
+   * @param mass the ship's total mass
+   * @param acceleration the engine's force over that mass
+   * @param massChange what a pickup has multiplied the mass by
+   * @param sizeChange what a pickup has multiplied the size by
+   * @param changeLeft seconds until mass and size are as they were
+   */
+  public ShipStatus(
+      double hull,
+      double shield,
+      double energy,
+      double fuel,
+      boolean destroyed,
+      int team,
+      int lives,
+      double respawnIn,
+      double invulnerable,
+      boolean afterburner,
+      boolean braking,
+      Ability ability,
+      List<Integer> rounds,
+      double mass,
+      double acceleration,
+      double massChange,
+      double sizeChange,
+      double changeLeft) {
+    this(
+        hull,
+        shield,
+        energy,
+        fuel,
+        destroyed,
+        team,
+        lives,
+        respawnIn,
+        invulnerable,
+        afterburner,
+        braking,
+        ability,
+        rounds,
+        mass,
+        acceleration,
+        massChange,
+        sizeChange,
+        changeLeft,
+        0);
   }
 }

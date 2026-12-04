@@ -426,8 +426,7 @@ class GameSessionTest {
     game.selectNth("Spelare 2", 1);
     game.press("Right");
     game.selectNth("   skepp och utrustning", 2);
-    game.press("Right");
-    game.press("Right");
+    game.press("Left");
     assertEquals(
         "jagare, ingen utrustning", game.menu().rows().get(game.menu().selected()).value());
     game.select("Starta");

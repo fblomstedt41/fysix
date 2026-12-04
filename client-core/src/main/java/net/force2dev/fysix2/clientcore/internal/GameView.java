@@ -793,6 +793,8 @@ public final class GameView {
                   switch (status.ability()) {
                     case AFTERBURNER -> "hud.afterburner";
                     case BRAKE -> "hud.brake";
+                    case JUMP -> "hud.jump";
+                    case SHIELD_PULSE -> "hud.shieldPulse";
                     case NONE -> "hud.noEquipment";
                   }),
               bombMount >= 0 && bombMount < status.rounds().size()

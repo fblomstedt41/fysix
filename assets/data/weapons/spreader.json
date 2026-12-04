@@ -1,0 +1,25 @@
+{
+  "formatVersion" : 4,
+  "id" : "spreader",
+  "muzzleSpeed" : 450,
+  "fireRate" : 2,
+  "shotMass" : 0.04,
+  "shotRadius" : 1.5,
+  "damage" : 7,
+  "impactDamage" : 0.0005,
+  "life" : 0.6,
+  "gravityFactor" : 1,
+  "energyCost" : 10,
+  "ammoCost" : 0,
+  "maxLive" : 15,
+  "blastImpulse" : 0,
+  "blastReach" : 0,
+  "blastDamagePerImpulse" : 0,
+  "mine" : null,
+  "spread" : {
+    "count" : 5,
+    "angle" : 40
+  },
+  "homing" : null,
+  "beam" : null
+}

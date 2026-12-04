@@ -56,12 +56,23 @@ final class Waves {
   }
 
   /**
+   * Leaves a ship out of a wave: the wave neither pushes nor hurts it, as a shield pulse spares the
+   * ship that sent it (FX_R06.04.12).
+   *
+   * @param w the wave, as {@link #start} gave it
+   */
+  void spare(int w, int ship) {
+    shipPushed[ship] |= 1L << w;
+  }
+
+  /**
    * Starts a wave that hurts by its own rate, as a bomb's does (FX_R06.04.07).
    *
    * @param damagePerImpulse what it does near its centre per unit of impulse
    * @param by the slot of the player it is booked on, or -1
+   * @return the wave's place
    */
-  void start(
+  int start(
       double cx,
       double cy,
       double push,
@@ -107,6 +118,7 @@ final class Waves {
     started[w] = now;
     live[w] = true;
     out.add(new SimEvent.Exploded(now, cx, cy, push, speed[w], width[w], far));
+    return w;
   }
 
   /** Moves every front on and pushes what it passes. */

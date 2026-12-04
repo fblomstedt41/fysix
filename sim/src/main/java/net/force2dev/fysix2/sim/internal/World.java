@@ -308,6 +308,7 @@ public final class World implements Simulation {
             tuning);
     this.abilities =
         new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
+    abilities.reachWith(walls, bodies, free, waves, combat);
     if (LevelDef.FUEL_SCARCE.equals(level.fuel())) {
       ships.fillTanks(tuning.fuelScarceShare);
     }
@@ -398,7 +399,7 @@ public final class World implements Simulation {
       }
       ships.steer(i, input.players().get(i), tuning);
       changeEquipment(i, input.players().get(i), now);
-      abilities.use(i, input.players().get(i));
+      abilities.use(i, input.players().get(i), now, happened);
       jets.use(i, abilities.thrustShare(i));
       if (ships.landed(i)) {
         if (ships.thrust[i] > 0 || ships.burst[i] > 0) {
@@ -940,7 +941,8 @@ public final class World implements Simulation {
           ships.classes[slot] == null ? 0 : ships.acceleration(slot, tuning),
           ships.massFactor[slot],
           ships.sizeFactor[slot],
-          ships.changeLeft[slot] * DT);
+          ships.changeLeft[slot] * DT,
+          ships.charge[slot] * DT);
     }
 
     @Override

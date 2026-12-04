@@ -225,4 +225,27 @@ class ShipsAndWeaponsFormatTest {
             "homing" : null"""),
         "beam");
   }
+
+  @Test
+  void theShippedClassesAndWeaponsOfWaveEightReadAsTheirKinds() throws IOException {
+    for (String id : List.of("scout", "fighter", "bomber", "defender")) {
+      try (InputStream in = Files.newInputStream(ASSETS.resolve("data/ships/" + id + ".json"))) {
+        ShipDef ship = Formats.readShip(in, id);
+        assertEquals(id, ship.id());
+        assertEquals(ShipDef.EQUIPMENT, List.copyOf(ship.equipment().keySet()), id);
+      }
+    }
+    WeaponDef spreader = weapon("spreader");
+    assertTrue(spreader.volley() > 1);
+    WeaponDef rocket = weapon("rocket");
+    assertTrue(rocket.explodes() && rocket.homing() == null && rocket.spread() == null);
+    assertTrue(weapon("missile").seeks());
+    assertTrue(weapon("laser").firesBeam());
+  }
+
+  private static WeaponDef weapon(String id) throws IOException {
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/weapons/" + id + ".json"))) {
+      return Formats.readWeapon(in, id);
+    }
+  }
 }

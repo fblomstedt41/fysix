@@ -1,0 +1,28 @@
+{
+  "formatVersion" : 4,
+  "id" : "bomber",
+  "shape" : [ { "x" : 8, "y" : 0 }, { "x" : 3, "y" : 3 }, { "x" : -2, "y" : 8 }, { "x" : -7, "y" : 7 }, { "x" : -5, "y" : 0 }, { "x" : -7, "y" : -7 }, { "x" : -2, "y" : -8 }, { "x" : 3, "y" : -3 } ],
+  "radius" : 8,
+  "mass" : 18,
+  "engineForce" : 2720,
+  "turnRate" : 220,
+  "hull" : 160,
+  "shield" : 60,
+  "shieldDelay" : 3,
+  "shieldRate" : 10,
+  "energy" : 120,
+  "energyRate" : 20,
+  "fuel" : 140,
+  "fuelMass" : 0.01,
+  "weapons" : [ "rocket", "mine" ],
+  "equipment" : {
+    "afterburner" : 0.9,
+    "brake" : 0.5,
+    "jump" : 0.9,
+    "shieldPulse" : 0.7
+  },
+  "magazines" : {
+    "rocket" : 6,
+    "mine" : 3
+  }
+}

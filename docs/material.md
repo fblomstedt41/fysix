@@ -13,6 +13,9 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/rules/modern.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/settings.json` | Förvalda inställningar | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/fighter.json` | Skeppsklass: jagaren | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/scout.json` | Skeppsklass: spanaren (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/bomber.json` | Skeppsklass: bombaren (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/defender.json` | Skeppsklass: försvararen (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-drone.json` | Fiendetyp: drönaren | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-fighter.json` | Fiendetyp: jaktskeppet | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-bomber.json` | Fiendetyp: bombaren | Skriven för projektet | Projektets egen; beställaren äger |
@@ -22,6 +25,10 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/weapons/cannon.json` | Vapen: kanonen | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/mine.json` | Vapen: minläggarens minor | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/shrapnel.json` | Splitter från en explosion | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/weapons/spreader.json` | Vapen: spridaren (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/weapons/rocket.json` | Vapen: raketen (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/weapons/missile.json` | Vapen: den målsökande missilen (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/weapons/laser.json` | Vapen: lasern (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `levels/bastionerna.json` | Bana: Bastionerna (duell) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/blyklotet.json` | Bana: Blyklotet (uppdraget Bogseringen, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/brunnen.json` | Bana: Brunnen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
