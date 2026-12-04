@@ -309,3 +309,14 @@ The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`) p
 **Requirements.** FX_R10.04.08, FX_R10.04.10, FX_R10.04.11, FX_R10.04.14 and FX_R10.05 were `klar` and stay so; the audit judged each shown as its text reads. FX_R10.04 stays `pågår`.
 
 **Elsewhere.** The landing on a moving body (D8) is in `0070`'s addendum of the same day, the put-back (note 4) in `0068`'s, the play side in `0070` and `0078`, and the editor's side in `0071` and `0074`.
+
+## Addendum, 2026-12-04: the third audit, round 2's note 9 in the mission lines (FX_R10.04.11, FX_R10.05)
+
+The third requirements audit at the W7 gate (`docs/waves/W7/krav-runda-3.md`, section 5) found two faults of round 2's note 9 in the mission lines still caught only by tests that cite another requirement. Each was planted again in a form of my own, alone, with all of `:sim:test` run, and the file put back.
+
+- **S11b, "the player is destroyed" set off only by a loss against a wall** (`Mission.triggered`): passed all of `:sim:test`. Every test of FX_R10.04.11 lost the player on a deadly floor. Added, `MissionEventTest.thePlayerLostInADamagingZoneSetsTheEventOffAsALossAgainstAWallDoes` (FX_R10.04.11): no wall is deadly and nothing falls; the player hangs in a zone that burns 400 a second. The ship is lost once, told as lost to the zone, and the event happens in the step of the loss.
+- **S05a, the flag action writes the first flag of the mission** (`Mission.act`): caught only by `everyConditionMustHoldAndASpentEventWaitsNoMore`, which cites FX_R10.04. Added, `MissionEventTest.ofTwoFlagsEachActionChangesTheOneItNamesAndAConditionReadsTheOneItNames` (FX_R10.05), beside the tests of two counters and two timers: of the flags `still` and `f`, `f` is set at a second, toggled off at two and on again at three. The event that asks for `f` set happens at 1, 1.5, 3 and 3.5 s; the one that asks for `still` set never; the one that asks for it clear at each second; at the end `f` is set and `still` is not.
+
+With the two tests in place, both faults are caught by them: S11b by the first, S05a by the second and by the test of FX_R10.04 as before. **No code of the simulation changed;** the lab was not run, and no reference sum moved.
+
+The same audit's goals on the screen (FX_R10.08) are this note's next addendum; the editor's side of round 2's notes is `0071`'s.

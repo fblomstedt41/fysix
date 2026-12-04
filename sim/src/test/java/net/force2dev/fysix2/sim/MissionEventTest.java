@@ -535,6 +535,24 @@ class MissionEventTest {
   }
 
   @Test
+  @Krav("FX_R10.04.11")
+  void thePlayerLostInADamagingZoneSetsTheEventOffAsALossAgainstAWallDoes() {
+    // No wall is deadly here and nothing falls: the player hangs in a zone that burns it up.
+    LevelDef level =
+        MissionKit.level().zone("brand", 200, 50, 400, 300, NONE, 0, NONE, 400, false).build();
+    Simulation sim = play(level, counting(MissionKit.playerDestroyed(), true));
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 1200 && !sim.view().status(0).destroyed(); t++) {
+      events.addAll(coast(sim, 1));
+    }
+    List<SimEvent.Destroyed> lost = MissionKit.only(events, SimEvent.Destroyed.class);
+    assertEquals(1, lost.size(), events.toString());
+    assertEquals(SimEvent.DamageCause.ZONE, lost.get(0).cause());
+    assertEquals(List.of(lost.get(0).tick()), ticks(events, "count"), "in the step of the loss");
+    assertEquals(1, count(sim));
+  }
+
+  @Test
   @Krav("FX_R10.04.12")
   void aSpeedReachedInAZoneSetsAnEventOff() {
     LevelDef level = withZone(MissionKit.level(), "top", 250, 300, 350, 400).build();
@@ -767,6 +785,40 @@ class MissionEventTest {
         ticks(events, "rings"),
         "not when it was started again, not a second from the start: a second from the new start");
     assertEquals(-1, sim.view().mission().timers().get(0));
+  }
+
+  @Test
+  @Krav("FX_R10.05")
+  void ofTwoFlagsEachActionChangesTheOneItNamesAndAConditionReadsTheOneItNames() {
+    // "still" is never changed; "f" is set at one second, toggled off at two and on at three.
+    MissionDef mission =
+        mission()
+            .flags("still", "f")
+            .event(on("set", MissionKit.every(1), MissionKit.flag("f", "set")))
+            .event(on("off", MissionKit.every(2), MissionKit.flag("f", "toggle")))
+            .event(on("on", MissionKit.every(3), MissionKit.flag("f", "toggle")))
+            .event(on("f", MissionKit.every(0.5), List.of(MissionKit.flagIs("f", true)), true, 0))
+            .event(
+                on(
+                    "still",
+                    MissionKit.every(0.5),
+                    List.of(MissionKit.flagIs("still", true)),
+                    true,
+                    0))
+            .event(
+                on(
+                    "stillClear",
+                    MissionKit.every(1),
+                    List.of(MissionKit.flagIs("still", false)),
+                    true,
+                    0))
+            .build();
+    Simulation sim = play(MissionKit.level().build(), mission);
+    List<SimEvent> events = coast(sim, 450);
+    assertEquals(List.of(119L, 179L, 359L, 419L), ticks(events, "f"), "while f is set");
+    assertEquals(List.of(), ticks(events, "still"));
+    assertEquals(List.of(119L, 239L, 359L), ticks(events, "stillClear"));
+    assertEquals(List.of(false, true), sim.view().mission().flags());
   }
 
   @Test

@@ -87,9 +87,10 @@ public final class Checks {
    * an error, since the mission cannot be played with it, and begins with {@code "mission: "}.
    *
    * <p>The mission's match judges the level's start point too, with the ship the mission starts the
-   * player in. A mission that is not whole yet, or names what the level lacks, has no match to
-   * judge: the start point of a level made for missions only is then judged as without a mission,
-   * so that a start point in a wall is listed while the mission is being built (FX_R11.12).
+   * player in. A mission that is not whole yet, names what the level lacks, or starts the player in
+   * a ship the game has none of, has no match to judge: the start point of a level made for
+   * missions only is then judged as without a mission, so that a start point in a wall is listed
+   * while the mission is being built (FX_R11.12).
    *
    * @param level the level
    * @param mission the mission, or null for none
@@ -116,7 +117,7 @@ public final class Checks {
       whole = messages.isEmpty();
     }
     if (whole) {
-      missionMatches(level, mission, play, messages);
+      whole = missionMatches(level, mission, play, messages);
     }
     List<Problem> found = problems(level, play, !whole);
     List<Problem> all = new ArrayList<>();
@@ -140,15 +141,18 @@ public final class Checks {
    * The simulation's check of the mission played on the level under each rule set, with the player
    * in what the mission starts it with: a checkpoint in a wall, a start point in a body, a ship
    * class the game does not have.
+   *
+   * @return whether the mission's match was made: false when the player cannot be seated in the
+   *     ship the mission names, so that no match judges the level's start point (round 2's note 8)
    */
-  private static void missionMatches(
+  private static boolean missionMatches(
       LevelDef level, MissionDef mission, PlayData play, List<String> out) {
     Pilot pilot;
     try {
       pilot = Pilot.forMission(mission, play.fighter(), 0);
     } catch (IllegalArgumentException e) {
       failed(e, MISSION + ": start: ", out);
-      return;
+      return false;
     }
     for (RuleSet rules : play.ruleSets()) {
       MatchSetup setup =
@@ -170,6 +174,7 @@ public final class Checks {
         }
       }
     }
+    return true;
   }
 
   /**
