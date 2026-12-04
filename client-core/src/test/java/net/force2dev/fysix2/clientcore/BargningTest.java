@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
@@ -19,6 +20,7 @@ import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.Command;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
+import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.TetherState;
@@ -572,5 +574,158 @@ class BargningTest {
     assertEquals(List.of(), won, "won with the capsules shot home; the flights: " + flown);
     assertEquals(0, shots, "no weapon fires in this mission");
     assertEquals(0, home, "no capsule came home without being towed there");
+  }
+
+  /**
+   * The third mission review's ramming flight: to the liner, so that the capsules are sent out;
+   * then, for each capsule in turn, to a point 70 e behind it on the side away from the sick bay,
+   * at its own velocity, and from there straight at it, faster than it by a speed, until it flies
+   * homeward; then the mission's own script, which catches them on their way. Or, with {@code
+   * hook}, each capsule hooked as soon as it was struck and towed to the sick bay before the next.
+   *
+   * @return the match, flown to its end
+   */
+  private static MissionRun.Match rammed(double faster, boolean nearestFirst, boolean hook) {
+    LevelDef level = MissionRun.level(FILE);
+    Point liner = MissionScripts.middle(level, "vid Aurora");
+    Point bay = MissionScripts.middle(level, "lasarettet");
+    ZoneDef sickBay = MissionScripts.zone(level, "lasarettet");
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    BodyState star = match.view().body(0);
+    MissionPilot script = MissionRun.script(FILE);
+    List<String> order = new ArrayList<>();
+    // The capsule being rammed, and how far: 0 on the way behind it, 1 flying at it, 2 towing.
+    int[] rammed = {0};
+    int[] phase = {0};
+    match.fly(
+        flight -> {
+          if (!flight.flying()) {
+            return;
+          }
+          FreeBodyState first = MissionScripts.object(flight.view(), "kapsel-1");
+          if (order.isEmpty()
+              && (first == null || flight.view().pullFrom(0, first.x(), first.y()) == 0)) {
+            flight.flyTo(liner.x(), liner.y(), 300, 0);
+            return;
+          }
+          if (order.isEmpty()) {
+            List<CargoDef> capsules = new ArrayList<>(level.cargo());
+            capsules.sort(
+                (a, b) -> {
+                  FreeBodyState one = MissionScripts.object(flight.view(), a.id());
+                  FreeBodyState other = MissionScripts.object(flight.view(), b.id());
+                  return Double.compare(
+                      from(star, one.x(), one.y()), from(star, other.x(), other.y()));
+                });
+            for (CargoDef capsule : nearestFirst ? capsules : capsules.reversed()) {
+              order.add(capsule.id());
+            }
+          }
+          FreeBodyState capsule =
+              rammed[0] < order.size()
+                  ? MissionScripts.object(flight.view(), order.get(rammed[0]))
+                  : null;
+          if (capsule == null) {
+            script.fly(flight);
+            return;
+          }
+          double far = Math.hypot(capsule.x() - bay.x(), capsule.y() - bay.y());
+          double ux = (capsule.x() - bay.x()) / far;
+          double uy = (capsule.y() - bay.y()) / far;
+          double homeward = -(capsule.velocityX() * ux + capsule.velocityY() * uy);
+          if (phase[0] == 2) {
+            if (!flight.holds(capsule.id())) {
+              flight.hook(capsule, ux, uy);
+              return;
+            }
+            flight.mind(capsule);
+            flight.flyTo(bay.x(), bay.y(), 300, 300);
+            if (MissionScripts.deepInside(sickBay, capsule.x(), capsule.y(), 120)
+                && flight.tether()) {
+              phase[0] = 0;
+              rammed[0]++;
+            }
+            return;
+          }
+          if (phase[0] == 1 && homeward > 30) {
+            phase[0] = hook ? 2 : 0;
+            rammed[0] += hook ? 0 : 1;
+            return;
+          }
+          double bx = capsule.x() + ux * 70;
+          double by = capsule.y() + uy * 70;
+          double against =
+              Math.hypot(
+                  flight.ship().velocityX() - capsule.velocityX(),
+                  flight.ship().velocityY() - capsule.velocityY());
+          if (phase[0] == 0 && (flight.distanceTo(bx, by) > 15 || against > 10)) {
+            flight.meet(bx, by, capsule.velocityX(), capsule.velocityY(), 300, 0);
+            return;
+          }
+          phase[0] = 1;
+          double dx = capsule.x() - flight.ship().x();
+          double dy = capsule.y() - flight.ship().y();
+          double d = Math.hypot(dx, dy);
+          flight.steer(
+              capsule.velocityX() + dx / d * faster,
+              capsule.velocityY() + dy / d * faster,
+              0.3,
+              false);
+        },
+        MissionRun.mission(FILE).timeLimit() + 5,
+        () -> match.mission().over());
+    return match;
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void capsulesRammedHomeUnhurtWinInTheStarsOrderTheFormatCannotTellThemFromTowedOnes() {
+    // The third mission review's defect D4 (docs/adr/0077, third addendum): the ship's hull
+    // pushes a capsule home, and a strike below about 114 e/s closing does it no harm, so no
+    // limit on damage sees it. A watch, not a guard: the mission's format sees whether a capsule
+    // is on the tether at a moment, not how it got its speed, and a capsule struck and hooked at
+    // once is on the tether all the way out of the star's pull. This records what ramming gives
+    // on the shipped files; when it changes, look again (and at 0077).
+    List<String> outcomes = new ArrayList<>();
+    List<String> flown = new ArrayList<>();
+    for (Object[] run :
+        new Object[][] {
+          {50.0, true, false},
+          {70.0, true, false},
+          {95.0, true, false},
+          {95.0, false, false},
+          {95.0, true, true}
+        }) {
+      double faster = (Double) run[0];
+      boolean nearestFirst = (Boolean) run[1];
+      boolean hook = (Boolean) run[2];
+      MissionRun.Match match = rammed(faster, nearestFirst, hook);
+      MissionStatus end = match.mission();
+      List<Long> hulls = new ArrayList<>();
+      for (CargoDef capsule : MissionRun.level(FILE).cargo()) {
+        FreeBodyState thing = MissionScripts.object(match.view(), capsule.id());
+        hulls.add(thing == null ? -1 : Math.round(thing.hull()));
+      }
+      outcomes.add(end.won() ? "won, " + end.stars() + " stars" : "lost");
+      flown.add(
+          String.format(
+              Locale.ROOT,
+              "%.0f e/s faster, %s%s: %s at %.1f s with %d stars, hulls %s, %d shots",
+              faster,
+              nearestFirst ? "the star's order" : "the reverse",
+              hook ? ", hooked at once" : "",
+              end.won() ? "won" : "lost",
+              end.seconds(),
+              end.stars(),
+              hulls,
+              match.told(SimEvent.Fired.class).size()));
+      if (end.won()) {
+        assertEquals(List.of(100L, 100L, 100L), hulls, "no capsule hurt: " + flown.getLast());
+      }
+    }
+    assertEquals(
+        List.of("won, 3 stars", "won, 3 stars", "won, 2 stars", "lost", "won, 3 stars"),
+        outcomes,
+        String.join("; ", flown));
   }
 }
