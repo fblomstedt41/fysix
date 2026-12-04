@@ -360,7 +360,7 @@ class MissionGameTest {
   }
 
   @Test
-  @Krav("FX_R13.06")
+  @Krav("FX_R13.01")
   void theResultsTableOfAMissionCountsItsTimeAndFuelToTheMissionsEndAsTheStarsDo() {
     // The engine is held from the start and through the two seconds between the win and the
     // results. The table and the stars' line are of one flight, and must not give two times and
