@@ -109,6 +109,20 @@ final class Waves {
     out.add(new SimEvent.Exploded(now, cx, cy, push, speed[w], width[w], far));
   }
 
+  /**
+   * One bit for each front still travelling: an object that comes into the world now, from inside
+   * something they have passed, is not pushed by them again.
+   */
+  long liveBits() {
+    long bits = 0;
+    for (int w = 0; w < MAX; w++) {
+      if (live[w]) {
+        bits |= 1L << w;
+      }
+    }
+    return bits;
+  }
+
   /** Moves every front on and pushes what it passes. */
   void step(long now, List<SimEvent> out) {
     for (int w = 0; w < MAX; w++) {

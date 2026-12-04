@@ -110,6 +110,8 @@ final class ClientFixtures {
     v.put("cargo.hull", 100.0);
     v.put("feat.nearPass", 0.25);
     v.put("feat.curveDegrees", 30.0);
+    v.put("mode.reach", 4.0);
+    v.put("collect.carry", 3.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
     v.put("camera.openView", 480.0);

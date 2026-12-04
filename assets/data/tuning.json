@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 7,
+  "formatVersion" : 8,
   "values" : {
     "ship.radius" : 6,
     "ship.thrustAccel" : 200,
@@ -109,6 +109,8 @@
     "feat.lapPoints" : 200,
     "feat.curvedShotPoints" : 150,
     "feat.movingLandingPoints" : 100,
-    "feat.shownSeconds" : 2.5
+    "feat.shownSeconds" : 2.5,
+    "mode.reach" : 4,
+    "collect.carry" : 3
   }
 }

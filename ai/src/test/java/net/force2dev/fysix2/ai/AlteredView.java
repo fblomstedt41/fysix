@@ -144,6 +144,16 @@ final class AlteredView implements WorldView {
   }
 
   @Override
+  public net.force2dev.fysix2.sim.api.TeamStatus teams() {
+    return world.teams();
+  }
+
+  @Override
+  public List<net.force2dev.fysix2.format.api.BaseDef> bases() {
+    return world.bases();
+  }
+
+  @Override
   public List<PadDef> pads() {
     return world.pads();
   }

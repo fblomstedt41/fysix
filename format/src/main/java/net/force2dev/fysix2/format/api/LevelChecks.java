@@ -293,7 +293,166 @@ public final class LevelChecks {
     require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
     // Last, so that a field's own check names it first where it has one.
     finite(level, "", source);
+    // After the numbers: whether a flag stands in its base asks where both are.
+    teamObjects(level, ids, source);
     return level;
+  }
+
+  /** The most teams a match has: sixteen players each alone (FX_R09.01.05). */
+  public static final int MAX_TEAMS = 16;
+
+  /**
+   * Checks the team modes' objects of level format 8 (FX_R07.03.13, FX_R09.01.05–.09,
+   * docs/adr/0081) and the teams of the start points. Each object is for its mode, and a level for
+   * a mode holds what the mode needs: in Erövra flaggan a flag of team 0 and one of team 1, each
+   * standing in a base of its team; in Boll one ball and a goal of each team; in Samlarkamp a
+   * crystal and a base; in Håll zonen a zone to hold. A level that holds an object its modes do not
+   * use is refused, so that every field has an effect (FX_R07.04).
+   */
+  private static void teamObjects(LevelDef level, List<String> ids, String source) {
+    boolean teamMode = false;
+    for (String mode : level.modes()) {
+      teamMode |= LevelDef.TEAM_MODES.contains(mode);
+    }
+    for (int i = 0; i < level.spawns().size(); i++) {
+      int team = level.spawns().get(i).team();
+      require(
+          team >= SpawnDef.ANY_TEAM && team < MAX_TEAMS,
+          source,
+          "spawns[" + i + "].team: -1 for every team, or a team from 0 to " + (MAX_TEAMS - 1));
+      require(
+          team == SpawnDef.ANY_TEAM || teamMode,
+          source,
+          "spawns[" + i + "].team: a start point has a team only on a level for a team mode");
+    }
+    for (FlagDef flag : level.flags()) {
+      unique(ids, flag.id(), "flags", source);
+      notReserved(flag.id(), "flags", source);
+      String where = "flags[" + flag.id() + "].";
+      require(flag.radius() > 0, source, where + "radius: must be positive");
+      require(flag.mass() > 0, source, where + "mass: must be positive");
+      require(flag.team() == 0 || flag.team() == 1, source, where + "team: 0 or 1");
+    }
+    for (BallDef ball : level.balls()) {
+      unique(ids, ball.id(), "balls", source);
+      notReserved(ball.id(), "balls", source);
+      String where = "balls[" + ball.id() + "].";
+      require(ball.radius() > 0, source, where + "radius: must be positive");
+      require(ball.mass() > 0, source, where + "mass: must be positive");
+    }
+    for (CrystalDef crystal : level.crystals()) {
+      unique(ids, crystal.id(), "crystals", source);
+      notReserved(crystal.id(), "crystals", source);
+      String where = "crystals[" + crystal.id() + "].";
+      require(crystal.radius() > 0, source, where + "radius: must be positive");
+      require(crystal.mass() > 0, source, where + "mass: must be positive");
+    }
+    for (BaseDef base : level.bases()) {
+      unique(ids, base.id(), "bases", source);
+      String where = "bases[" + base.id() + "].";
+      require(base.radius() > 0, source, where + "radius: must be positive");
+      require(
+          base.team() >= BaseDef.ANY_TEAM && base.team() < MAX_TEAMS,
+          source,
+          where + "team: -1 for every team, or a team from 0 to " + (MAX_TEAMS - 1));
+    }
+    List<String> bodyIds = new ArrayList<>();
+    for (BodyDef body : level.bodies()) {
+      bodyIds.add(body.id());
+    }
+    for (HoldZoneDef zone : level.holdZones()) {
+      unique(ids, zone.id(), "holdZones", source);
+      String where = "holdZones[" + zone.id() + "].";
+      require(
+          zone.body() != null && (zone.body().isEmpty() || bodyIds.contains(zone.body())),
+          source,
+          where + "body: empty, or a body of the level");
+      require(zone.inner() >= 0, source, where + "inner: must not be negative");
+      require(zone.outer() > zone.inner(), source, where + "outer: must be beyond inner");
+    }
+    boolean flag = level.modes().contains(LevelDef.MODE_FLAG);
+    boolean ball = level.modes().contains(LevelDef.MODE_BALL);
+    boolean collect = level.modes().contains(LevelDef.MODE_COLLECT);
+    boolean hold = level.modes().contains(LevelDef.MODE_HOLD);
+    require(flag || level.flags().isEmpty(), source, "flags: the level is not for the mode 'flag'");
+    require(ball || level.balls().isEmpty(), source, "balls: the level is not for the mode 'ball'");
+    require(
+        collect || level.crystals().isEmpty(),
+        source,
+        "crystals: the level is not for the mode 'collect'");
+    require(
+        hold || level.holdZones().isEmpty(),
+        source,
+        "holdZones: the level is not for the mode 'hold'");
+    require(
+        flag || ball || collect || level.bases().isEmpty(),
+        source,
+        "bases: the level is for none of the modes 'flag', 'collect' and 'ball'");
+    if (flag || ball) {
+      for (int team = 0; team < 2; team++) {
+        require(
+            hasBase(level, team),
+            source,
+            "bases: a level for the modes 'flag' and 'ball' needs a base of team " + team);
+      }
+    }
+    if (flag) {
+      for (int team = 0; team < 2; team++) {
+        int flags = 0;
+        for (FlagDef f : level.flags()) {
+          if (f.team() == team) {
+            flags++;
+            require(
+                inBase(level, f.x(), f.y(), team),
+                source,
+                "flags[" + f.id() + "]: must stand in a base of its team");
+          }
+        }
+        require(
+            flags == 1,
+            source,
+            "flags: a level for the mode 'flag' needs one flag of team " + team + ", not " + flags);
+      }
+    }
+    if (ball) {
+      require(
+          level.balls().size() == 1,
+          source,
+          "balls: a level for the mode 'ball' needs one ball, not " + level.balls().size());
+    }
+    if (collect) {
+      require(
+          !level.crystals().isEmpty(),
+          source,
+          "crystals: a level for the mode 'collect' needs at least one");
+      require(!level.bases().isEmpty(), source, "bases: a level for the mode 'collect' needs one");
+    }
+    if (hold) {
+      require(
+          !level.holdZones().isEmpty(),
+          source,
+          "holdZones: a level for the mode 'hold' needs at least one");
+    }
+  }
+
+  /** Tells whether a level has a base of a team, not counting a base of every team. */
+  private static boolean hasBase(LevelDef level, int team) {
+    for (BaseDef base : level.bases()) {
+      if (base.team() == team) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Tells whether a place lies in a base of a team, not counting a base of every team. */
+  private static boolean inBase(LevelDef level, double x, double y, int team) {
+    for (BaseDef base : level.bases()) {
+      if (base.team() == team && StrictMath.hypot(x - base.x(), y - base.y()) <= base.radius()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Checks the turrets, pickups, containers and mines of W6 (FX_R07.03, FX_R06.04.06). */

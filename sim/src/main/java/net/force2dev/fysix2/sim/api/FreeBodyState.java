@@ -17,7 +17,7 @@ import net.force2dev.fysix2.format.api.Point;
  * @param shape its outline around its centre; empty for a round object
  * @param kind what the object is
  * @param anchored true when it stays where it is: nothing moves it
- * @param team a mine's team, whose ships it lets pass, or a turret's; -1 for none
+ * @param team a mine's team, whose ships it lets pass, a turret's, or a flag's; -1 for none
  * @param trigger how near a ship must come to set off a mine, in e; 0 for any other object
  */
 public record FreeBodyState(
@@ -46,7 +46,19 @@ public record FreeBodyState(
     /** A cannon turret's body, which shots hit; its barrel is {@link WorldView#turret(int)}. */
     TURRET,
     /** A cargo, which a ship carries on its tether (FX_R07.03.12, FX_R04.24). */
-    CARGO
+    CARGO,
+    /**
+     * A team's flag of Erövra flaggan (FX_R07.03.13, FX_R09.07): anchored at home, loose when
+     * dropped; a carried flag is not in the world.
+     */
+    FLAG,
+    /** The ball of Boll, which a ship pulls on its tether (FX_R07.03.13, FX_R09.01.08). */
+    BALL,
+    /**
+     * A crystal of Samlarkamp (FX_R07.03.13, FX_R09.01.07): anchored at home, loose when dropped; a
+     * carried crystal is not in the world.
+     */
+    CRYSTAL
   }
 
   /** Copies the outline. */

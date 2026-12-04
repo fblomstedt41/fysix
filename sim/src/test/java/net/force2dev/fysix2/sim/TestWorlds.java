@@ -4,15 +4,20 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.format.api.BallDef;
+import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.CrystalDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
+import net.force2dev.fysix2.format.api.FlagDef;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
+import net.force2dev.fysix2.format.api.HoldZoneDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
@@ -115,6 +120,8 @@ public final class TestWorlds {
     values.put("cargo.hull", 100.0);
     values.put("feat.nearPass", 0.25);
     values.put("feat.curveDegrees", 30.0);
+    values.put("mode.reach", 4.0);
+    values.put("collect.carry", 3.0);
     return new TuningSet(1, values);
   }
 
@@ -149,6 +156,11 @@ public final class TestWorlds {
     private final List<WaveDef> waves = new ArrayList<>();
     private final List<DoorDef> doors = new ArrayList<>();
     private final List<CargoDef> cargo = new ArrayList<>();
+    private final List<FlagDef> flags = new ArrayList<>();
+    private final List<BallDef> balls = new ArrayList<>();
+    private final List<CrystalDef> crystals = new ArrayList<>();
+    private final List<BaseDef> bases = new ArrayList<>();
+    private final List<HoldZoneDef> holdZones = new ArrayList<>();
     private List<String> modes = List.of("duel");
     private double drag;
 
@@ -246,6 +258,43 @@ public final class TestWorlds {
     /** Adds a start point. */
     public Builder spawn(double x, double y, double headingDegrees) {
       spawns.add(new SpawnDef(x, y, headingDegrees));
+      return this;
+    }
+
+    /** Adds a start point of a team (FX_R07.03.16). */
+    public Builder spawn(double x, double y, double headingDegrees, int team) {
+      spawns.add(new SpawnDef(x, y, headingDegrees, team));
+      return this;
+    }
+
+    /** Adds a team's flag at its home (FX_R07.03.13). */
+    public Builder flag(String id, double x, double y, double radius, double mass, int team) {
+      flags.add(new FlagDef(id, x, y, radius, mass, team));
+      return this;
+    }
+
+    /** Adds the ball at its home (FX_R07.03.13). */
+    public Builder ball(String id, double x, double y, double radius, double mass) {
+      balls.add(new BallDef(id, x, y, radius, mass));
+      return this;
+    }
+
+    /** Adds a crystal at its home (FX_R07.03.13). */
+    public Builder crystal(String id, double x, double y, double radius, double mass) {
+      crystals.add(new CrystalDef(id, x, y, radius, mass));
+      return this;
+    }
+
+    /** Adds a team's base, or every team's with -1 (FX_R07.03.13). */
+    public Builder base(String id, double x, double y, double radius, int team) {
+      bases.add(new BaseDef(id, x, y, radius, team));
+      return this;
+    }
+
+    /** Adds a zone to hold round a place, or round a body when one is named (FX_R09.01.09). */
+    public Builder holdZone(
+        String id, double x, double y, String body, double inner, double outer) {
+      holdZones.add(new HoldZoneDef(id, x, y, body, inner, outer));
       return this;
     }
 
@@ -454,7 +503,12 @@ public final class TestWorlds {
           paths,
           waves,
           doors,
-          cargo);
+          cargo,
+          flags,
+          balls,
+          crystals,
+          bases,
+          holdZones);
     }
   }
 
@@ -616,6 +670,61 @@ public final class TestWorlds {
         m.gameSpeed(),
         m.selfHit(),
         m.friendlyFire());
+  }
+
+  /** The rule set Modern with a time limit, in seconds, as a team mode needs (FX_R09.03). */
+  public static RuleSet modernFor(double seconds) {
+    RuleSet m = modern();
+    return new RuleSet(
+        m.formatVersion(),
+        "lag",
+        "Lag",
+        List.of(),
+        m.lives(),
+        seconds,
+        m.weapons(),
+        m.damageFactor(),
+        m.gravityFactor(),
+        m.fuel(),
+        m.deadlyWalls(),
+        m.slingBonus(),
+        m.softCap(),
+        m.predictedPath(),
+        m.autoZoom(),
+        m.gameSpeed(),
+        m.selfHit(),
+        m.friendlyFire());
+  }
+
+  /**
+   * A match of a team mode with the test tuning and the cannon: one fighter for each team given, in
+   * slot order, and a limit of points, 0 for none (docs/adr/0081).
+   */
+  public static MatchSetup teamMatch(
+      LevelDef level, String mode, RuleSet rules, TuningSet tuning, int scoreLimit, int... teams) {
+    List<Pilot> pilots = new ArrayList<>();
+    for (int team : teams) {
+      pilots.add(new Pilot(fighter(), team, rules.lives()));
+    }
+    return new MatchSetup(
+        level,
+        tuning,
+        rules,
+        List.of(cannon()),
+        pilots,
+        0L,
+        mode,
+        List.of(),
+        null,
+        net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
+        scoreLimit);
+  }
+
+  /** The test tuning with some values changed. */
+  public static TuningSet tuningWith(Map<String, Double> changes) {
+    Map<String, Double> values = new LinkedHashMap<>(tuning().values());
+    values.putAll(changes);
+    return new TuningSet(1, values);
   }
 
   /** A match on a level, with the test tuning, the cannon, and one pilot per ship class. */

@@ -35,6 +35,19 @@ final class Respawns {
   private final int[] nearby;
   private final double[] aside = new double[2];
 
+  /** Which start points serve a ship's team; every point, but in a match of two teams. */
+  private TeamPlay teams;
+
+  /** Gives the respawns the team mode, whose ships come back at their teams' start points. */
+  void serveBy(TeamPlay teamPlay) {
+    this.teams = teamPlay;
+  }
+
+  /** Tells whether a start point serves a ship (FX_R07.03.16). */
+  private boolean serves(int spawn, int slot) {
+    return teams == null || teams.serves(spawns.get(spawn), ships.team[slot]);
+  }
+
   Respawns(
       Ships ships,
       List<SpawnDef> spawns,
@@ -85,12 +98,16 @@ final class Respawns {
     int chosen = -1;
     for (int k = 0; k < spawns.size() && chosen < 0; k++) {
       int candidate = (i + k) % spawns.size();
-      if (!taken(i, spawns.get(candidate), radius)) {
+      if (serves(candidate, i) && !taken(i, spawns.get(candidate), radius)) {
         chosen = candidate;
       }
     }
     if (chosen < 0) {
       chosen = i % spawns.size();
+      // In a match of two teams the ship's own point, the first of its team's from its slot on.
+      for (int k = 0; k < spawns.size() && !serves(chosen, i); k++) {
+        chosen = (i + k + 1) % spawns.size();
+      }
       pushAside(i, spawns.get(chosen), radius);
     }
     SpawnDef spawn = spawns.get(chosen);

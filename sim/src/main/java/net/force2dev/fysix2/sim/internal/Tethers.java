@@ -11,12 +11,12 @@ import net.force2dev.fysix2.sim.api.TetherState;
 
 /**
  * The ships' tethers (FX_R04.24, FX_R06.04.08). A press of the tether's button hooks the nearest
- * cargo or other ship whose centre is within the tether's length of the ship's, with no wall or
- * closed door between them, and the next press lets go. Once hooked, the rope itself goes through
- * walls. The tether is a rope: slack, it does nothing; stretched beyond its length, it pulls both
- * ends together in proportion to the stretch, with some damping, so that a cargo swings under the
- * ship and drags it, by the masses at the two ends. When the stretch pulls harder than the limit,
- * the tether breaks.
+ * cargo, ball of Boll (FX_R09.01.08) or other ship whose centre is within the tether's length of
+ * the ship's, with no wall or closed door between them, and the next press lets go. Once hooked,
+ * the rope itself goes through walls. The tether is a rope: slack, it does nothing; stretched
+ * beyond its length, it pulls both ends together in proportion to the stretch, with some damping,
+ * so that a cargo swings under the ship and drags it, by the masses at the two ends. When the
+ * stretch pulls harder than the limit, the tether breaks.
  *
  * <p>The pull is given as a change of velocity before anything moves in the step, velocity first
  * and place after (FX_R04.02). A ship that stands landed is held by what it stands on: the tether
@@ -122,7 +122,8 @@ final class Tethers {
     int cargo = -1;
     int ship = -1;
     for (int f = 0; f < free.count; f++) {
-      if (free.kind[f] == FreeBodyState.Kind.CARGO && free.tetheredBy[f] < 0) {
+      if ((free.kind[f] == FreeBodyState.Kind.CARGO || free.kind[f] == FreeBodyState.Kind.BALL)
+          && free.tetheredBy[f] < 0) {
         double d = distance(s, free.x[f], free.y[f]);
         if (d <= best && inSight(s, free.x[f], free.y[f])) {
           best = d;

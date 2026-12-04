@@ -448,6 +448,17 @@ class TextWalkTest {
     place(seen, editor, hand, EditorSession.Tool.ENEMY, 1500, 1200);
     place(seen, editor, hand, EditorSession.Tool.DOOR, 2200, 1500);
     place(seen, editor, hand, EditorSession.Tool.CARGO, 2600, 1500);
+    // W8's objects of the team modes.
+    place(seen, editor, hand, EditorSession.Tool.BASE, 600, 600);
+    place(seen, editor, hand, EditorSession.Tool.FLAG, 600, 600);
+    place(seen, editor, hand, EditorSession.Tool.BALL, 3000, 1300);
+    place(seen, editor, hand, EditorSession.Tool.CRYSTAL, 1800, 600);
+    place(seen, editor, hand, EditorSession.Tool.HOLD_ZONE, 5400, 3400);
+    // Taken away again: this level is for duels, which have no such objects.
+    for (int k = 0; k < 5; k++) {
+      editor.command(EditorSession.Command.UNDO);
+    }
+    seen.editor(editor);
 
     // A wall round a start point, too short at first, and a zone.
     editor.tool(EditorSession.Tool.WALL);

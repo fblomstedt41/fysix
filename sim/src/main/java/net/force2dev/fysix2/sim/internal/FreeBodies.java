@@ -158,6 +158,29 @@ final class FreeBodies {
     fragility[count - 1] = def.fragility();
   }
 
+  /**
+   * Puts one of a team mode's objects into the world (FX_R07.03.13): a flag, the ball or a crystal,
+   * anchored at its home or loose.
+   *
+   * @param team a flag's team; -1 for the ball and a crystal
+   */
+  void addModeObject(
+      String id,
+      double px,
+      double py,
+      double pvx,
+      double pvy,
+      double radius,
+      double mass,
+      FreeBodyState.Kind what,
+      int team,
+      boolean anchor) {
+    add(new FreeBodyDef(id, px, py, pvx, pvy, radius, mass, 0, List.of()));
+    kind[count - 1] = what;
+    anchored[count - 1] = anchor;
+    this.team[count - 1] = team;
+  }
+
   /** Puts a level's mine into the world, at rest, of the size the tuning values give mines. */
   void addMine(MineDef def, Tuning tuning) {
     add(
@@ -346,6 +369,9 @@ final class FreeBodies {
                   case MINE -> 2;
                   case TURRET -> 3;
                   case CARGO -> 4;
+                  case FLAG -> 5;
+                  case BALL -> 6;
+                  case CRYSTAL -> 7;
                 });
         h = StateHash.mix(h, Double.doubleToLongBits(fragility[i]));
         h = StateHash.mix(h, anchored[i] ? 1 : 0);

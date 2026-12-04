@@ -34,12 +34,12 @@ class NumbersTest {
   private static final Path ASSETS = Path.of("..", "assets");
 
   /**
-   * A level with one object of every kind W6 and W7 added, a computer ship on a path and a wave: no
-   * shipped level has them all (architecture review W6, D2). Its version 6 form, without W7's, is
-   * read through the migration like any other file.
+   * A level with one object of every kind W6, W7 and W8 added, a computer ship on a path and a
+   * wave: no shipped level has them all (architecture review W6, D2). Its version 6 form, without
+   * W7's, is read through the migration like any other file.
    */
   private static final Path EVERYTHING =
-      Path.of("src", "test", "resources", "levels", "v7", "everything.json");
+      Path.of("src", "test", "resources", "levels", "v8", "everything.json");
 
   private static final ObjectMapper JSON = new ObjectMapper();
 

@@ -147,6 +147,24 @@ public final class FieldTexts {
     put.put(
         "LevelDef.doors", Unit.NONE, "Doors and locks, which a mission's events open and close.");
     put.put("LevelDef.cargo", Unit.NONE, "Cargo, which a ship carries on its tether.");
+    put.put("LevelDef.flags", Unit.NONE, "The teams' flags of the mode flag, one for each team.");
+    put.put(
+        "LevelDef.balls",
+        Unit.NONE,
+        "The ball of the mode ball, which a ship pulls on its tether.");
+    put.put(
+        "LevelDef.crystals",
+        Unit.NONE,
+        "The crystals of the mode collect, brought home for points.");
+    put.put(
+        "LevelDef.bases",
+        Unit.NONE,
+        "The teams' bases: where a flag stands and is brought, crystals are brought, and the goals"
+            + " of the mode ball.");
+    put.put(
+        "LevelDef.holdZones",
+        Unit.NONE,
+        "The zones of the mode hold, round a place or round a body they go round with.");
     put.put("Point.x", Unit.NONE, "The part to the right, in the unit of the field that holds it.");
     put.put("Point.y", Unit.NONE, "The part upward, in the unit of the field that holds it.");
   }
@@ -259,6 +277,11 @@ public final class FieldTexts {
         "SpawnDef.headingDegrees",
         Unit.DEGREES,
         "The way the nose points, counter-clockwise from the x axis.");
+    put.put(
+        "SpawnDef.team",
+        Unit.NONE,
+        "In a match of two teams, the team whose ships start and come back here; -1 for every"
+            + " team.");
 
     put.put("GravityPointDef.id", Unit.NONE, "The point's name, which no other object has.");
     put.put("GravityPointDef.x", Unit.E, "x of the point.");
@@ -489,5 +512,48 @@ public final class FieldTexts {
         Unit.FACTOR,
         "What the damage of a knock, a shot or a wave is multiplied by: 0 for a cargo that cannot"
             + " be hurt, 1 for one hurt as a ship's hull is.");
+
+    put.put("FlagDef.id", Unit.NONE, "The flag's name, which no other object has.");
+    put.put("FlagDef.x", Unit.E, "x of its home, in a base of its team, where it stands.");
+    put.put("FlagDef.y", Unit.E, "y of its home.");
+    put.put("FlagDef.radius", Unit.E, "The radius of the circle it collides with and is taken by.");
+    put.put("FlagDef.mass", Unit.MASS, "Its mass, which makes the ship that carries it heavier.");
+    put.put("FlagDef.team", Unit.NONE, "The team it belongs to: 0 or 1.");
+
+    put.put("BallDef.id", Unit.NONE, "The ball's name, which no other object has.");
+    put.put("BallDef.x", Unit.E, "x of its home, where it lies at the start and after a goal.");
+    put.put("BallDef.y", Unit.E, "y of its home.");
+    put.put("BallDef.radius", Unit.E, "The radius of the circle it collides with.");
+    put.put("BallDef.mass", Unit.MASS, "Its mass, which the tether drags the ship with.");
+
+    put.put("CrystalDef.id", Unit.NONE, "The crystal's name, which no other object has.");
+    put.put("CrystalDef.x", Unit.E, "x of its home, where it stands until a ship takes it.");
+    put.put("CrystalDef.y", Unit.E, "y of its home.");
+    put.put(
+        "CrystalDef.radius", Unit.E, "The radius of the circle it collides with and is taken by.");
+    put.put(
+        "CrystalDef.mass", Unit.MASS, "Its mass, which makes the ship that carries it heavier.");
+
+    put.put("BaseDef.id", Unit.NONE, "The base's name, which no other object has.");
+    put.put("BaseDef.x", Unit.E, "x of its middle.");
+    put.put("BaseDef.y", Unit.E, "y of its middle.");
+    put.put(
+        "BaseDef.radius",
+        Unit.E,
+        "How far from its middle a ship's or a ball's centre counts as inside it.");
+    put.put(
+        "BaseDef.team",
+        Unit.NONE,
+        "The team it belongs to; -1 for a base of every team, where anyone brings crystals.");
+
+    put.put("HoldZoneDef.id", Unit.NONE, "The zone's name, which no other object has.");
+    put.put("HoldZoneDef.x", Unit.E, "x of the ring's middle when it goes round no body.");
+    put.put("HoldZoneDef.y", Unit.E, "y of the ring's middle when it goes round no body.");
+    put.put(
+        "HoldZoneDef.body",
+        Unit.NONE,
+        "The body whose middle is the ring's, which it goes round with; empty for the place.");
+    put.put("HoldZoneDef.inner", Unit.E, "The ring's inner radius; 0 for a disc.");
+    put.put("HoldZoneDef.outer", Unit.E, "The ring's outer radius, beyond the inner.");
   }
 }

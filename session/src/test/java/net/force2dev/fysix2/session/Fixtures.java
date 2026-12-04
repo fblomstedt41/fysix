@@ -90,6 +90,8 @@ public final class Fixtures {
     v.put("cargo.hull", 100.0);
     v.put("feat.nearPass", 0.25);
     v.put("feat.curveDegrees", 30.0);
+    v.put("mode.reach", 4.0);
+    v.put("collect.carry", 3.0);
     return new TuningSet(1, v);
   }
 

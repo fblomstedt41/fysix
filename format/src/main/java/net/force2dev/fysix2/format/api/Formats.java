@@ -12,6 +12,7 @@ import net.force2dev.fysix2.format.internal.LevelV3ToV4;
 import net.force2dev.fysix2.format.internal.LevelV4ToV5;
 import net.force2dev.fysix2.format.internal.LevelV5ToV6;
 import net.force2dev.fysix2.format.internal.LevelV6ToV7;
+import net.force2dev.fysix2.format.internal.LevelV7ToV8;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
@@ -22,6 +23,7 @@ import net.force2dev.fysix2.format.internal.TuningV3ToV4;
 import net.force2dev.fysix2.format.internal.TuningV4ToV5;
 import net.force2dev.fysix2.format.internal.TuningV5ToV6;
 import net.force2dev.fysix2.format.internal.TuningV6ToV7;
+import net.force2dev.fysix2.format.internal.TuningV7ToV8;
 import net.force2dev.fysix2.format.internal.WeaponV1ToV2;
 import net.force2dev.fysix2.format.internal.WeaponV2ToV3;
 
@@ -49,12 +51,14 @@ public final class Formats {
           new TuningV3ToV4(),
           new TuningV4ToV5(),
           new TuningV5ToV6(),
-          new TuningV6ToV7());
+          new TuningV6ToV7(),
+          new TuningV7ToV8());
 
   /**
    * Level format 1 to 2: every body gets the slingshot bonus it did not have, none. 2 to 3: no pull
    * in a fixed direction and ordinary walls. 5 to 6: no stars, turrets, pickups, containers or
-   * mines. 6 to 7: no doors or cargo, and nothing anchored or put back.
+   * mines. 6 to 7: no doors or cargo, and nothing anchored or put back. 7 to 8: none of the team
+   * modes' objects, and every start point every team's.
    */
   private static final List<Migration> LEVEL_MIGRATIONS =
       List.of(
@@ -63,7 +67,8 @@ public final class Formats {
           new LevelV3ToV4(),
           new LevelV4ToV5(),
           new LevelV5ToV6(),
-          new LevelV6ToV7());
+          new LevelV6ToV7(),
+          new LevelV7ToV8());
 
   /** Weapon format 1 to 2: a weapon that does not explode. */
   private static final List<Migration> WEAPON_MIGRATIONS =

@@ -715,7 +715,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R07.03.01
     text: "Föremålet planet, måne ska finnas: gravitationskälla med fast yta. Egenskaper: radie, ytgravitation, avtagande, räckvidd, bana, slungbonus, atmosfär."
     prio: Ska
@@ -793,7 +793,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R07.03.14
     text: "Föremålet explosiv behållare ska finnas: sprängs av skada eller tryckvåg. Egenskaper: styrka."
     prio: Ska
@@ -1009,7 +1009,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R09.01.01
     text: "Läget Duell ska finnas (2–4 lokalt): sista skepp kvar; var och en har ett antal liv."
     prio: Ska
@@ -1039,31 +1039,31 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R09.01.06
     text: "Läget Erövra flaggan ska finnas (Två lag): hämta motståndarens flagga och ta hem den medan den egna står kvar."
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R09.01.07
     text: "Läget Samlarkamp ska finnas (2–8, ensam eller lag): flest kristaller hemburna till basen; den som bär är tyngre."
     prio: Ska
     vag: W8
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R09.01.08
     text: "Läget Boll ska finnas (Två lag): dra en tung boll i vajer till motståndarens mål."
     prio: Ska
     vag: W8
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R09.01.09
     text: "Läget Håll zonen ska finnas (2–8): poäng för varje sekund i en zon, till exempel en bana runt en måne."
     prio: Ska
     vag: W8
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R09.02
     text: "Banan ska ange vilka lägen den stöder, och spelet ska bara erbjuda dem."
     prio: Ska
@@ -1099,19 +1099,19 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R09.08
     text: "Flaggor, kristaller och bollar ska vara föremål i nivå A med massa, så att de faller i gravitation, kan knuffas och gör bäraren tyngre."
     prio: Ska
     vag: W8
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R09.09
     text: "Lediga platser i flerspelarlägen ska kunna fyllas med datorstyrda skepp."
     prio: Ska
     vag: W8
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R09.10
     text: "Regler för en match (liv, tid, vapen, skada, gravitation, bränsle) ska sparas som namngivna regeluppsättningar, med en standard per läge."
     prio: Ska
@@ -1159,7 +1159,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R10.01
     text: "Ett uppdrag ska bestå av en bana, en lista av mål, en lista av händelser, startutrustning och texter, lagrat i banfilen."
     prio: Ska

@@ -7,14 +7,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.editorcore.api.Snapping;
+import net.force2dev.fysix2.format.api.BallDef;
+import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.CrystalDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
+import net.force2dev.fysix2.format.api.FlagDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
+import net.force2dev.fysix2.format.api.HoldZoneDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PadDef;
@@ -206,6 +211,58 @@ public final class Transforms {
                   t.y(cargo.x(), cargo.y()),
                   "radius",
                   cargo.radius() * s));
+      case FlagDef flag ->
+          RecordFields.copy(
+              flag,
+              changes(
+                  "x",
+                  t.x(flag.x(), flag.y()),
+                  "y",
+                  t.y(flag.x(), flag.y()),
+                  "radius",
+                  flag.radius() * s));
+      case BallDef ball ->
+          RecordFields.copy(
+              ball,
+              changes(
+                  "x",
+                  t.x(ball.x(), ball.y()),
+                  "y",
+                  t.y(ball.x(), ball.y()),
+                  "radius",
+                  ball.radius() * s));
+      case CrystalDef crystal ->
+          RecordFields.copy(
+              crystal,
+              changes(
+                  "x",
+                  t.x(crystal.x(), crystal.y()),
+                  "y",
+                  t.y(crystal.x(), crystal.y()),
+                  "radius",
+                  crystal.radius() * s));
+      case BaseDef base ->
+          RecordFields.copy(
+              base,
+              changes(
+                  "x",
+                  t.x(base.x(), base.y()),
+                  "y",
+                  t.y(base.x(), base.y()),
+                  "radius",
+                  base.radius() * s));
+      case HoldZoneDef zone ->
+          RecordFields.copy(
+              zone,
+              changes(
+                  "x",
+                  t.x(zone.x(), zone.y()),
+                  "y",
+                  t.y(zone.x(), zone.y()),
+                  "inner",
+                  zone.inner() * s,
+                  "outer",
+                  zone.outer() * s));
       case PathDef path -> {
         // A path keeps its order when it is mirrored: its image is flown the mirrored way.
         List<Point> points = new ArrayList<>();

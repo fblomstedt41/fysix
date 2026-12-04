@@ -116,6 +116,21 @@ class TransformTest {
     role(Role.Y, "CargoDef.y");
     role(Role.SIZE, "CargoDef.radius");
     role(Role.CORNERS, "PathDef.points");
+    // W8's team modes (docs/adr/0081): a team, a mass and a body's name are kept.
+    role(Role.KEPT, "SpawnDef.team");
+    role(Role.KEPT, "FlagDef.id", "FlagDef.mass", "FlagDef.team");
+    role(Role.KEPT, "BallDef.id", "BallDef.mass", "CrystalDef.id", "CrystalDef.mass");
+    role(Role.KEPT, "BaseDef.id", "BaseDef.team", "HoldZoneDef.id", "HoldZoneDef.body");
+    role(Role.X, "FlagDef.x", "BallDef.x", "CrystalDef.x", "BaseDef.x", "HoldZoneDef.x");
+    role(Role.Y, "FlagDef.y", "BallDef.y", "CrystalDef.y", "BaseDef.y", "HoldZoneDef.y");
+    role(
+        Role.SIZE,
+        "FlagDef.radius",
+        "BallDef.radius",
+        "CrystalDef.radius",
+        "BaseDef.radius",
+        "HoldZoneDef.inner",
+        "HoldZoneDef.outer");
   }
 
   private static void role(Role role, String... fields) {

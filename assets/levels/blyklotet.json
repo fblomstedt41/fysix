@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 7,
+  "formatVersion" : 8,
   "name" : "Blyklotet",
   "width" : 6000.0,
   "height" : 5200.0,
@@ -20,7 +20,8 @@
   "spawns" : [ {
     "x" : 700.0,
     "y" : 2400.0,
-    "headingDegrees" : 0.0
+    "headingDegrees" : 0.0,
+    "team" : -1
   } ],
   "uniformGravity" : {
     "x" : 0.0,
@@ -169,5 +170,10 @@
     "radius" : 12.0,
     "mass" : 30.0,
     "fragility" : 1.2
-  } ]
+  } ],
+  "flags" : [ ],
+  "balls" : [ ],
+  "crystals" : [ ],
+  "bases" : [ ],
+  "holdZones" : [ ]
 }

@@ -17,10 +17,11 @@ import net.force2dev.fysix2.format.api.StarDef;
  * What a new level and a newly placed object start as. They are read from a level file, {@link
  * #FILE}, so that they are data and can be changed without building the game again, and so that the
  * file can be opened and edited in the editor itself: its own fields and start points are what a
- * new level gets, and its first object of each kind is what a placed object of that kind starts as.
- * The first body without an orbit that is not a star is the planet; the first with an orbit gives a
- * body the orbit it starts with when it is set going, and the first star gives a body what it has
- * of a star when it is made one.
+ * new level gets, but for the modes that need objects of their own (those of the team modes other
+ * than Strid, which the file names so that it may hold their objects), and its first object of each
+ * kind is what a placed object of that kind starts as. The first body without an orbit that is not
+ * a star is the planet; the first with an orbit gives a body the orbit it starts with when it is
+ * set going, and the first star gives a body what it has of a star when it is made one.
  *
  * <p>What a new mission and its parts start as are read from a mission file, {@link #MISSION_FILE},
  * in the same way ({@link #withMission}, docs/adr/0071): its own fields are what a new mission
@@ -36,6 +37,10 @@ public final class EditorDefaults {
 
   /** The file of a new mission's defaults, under the game's data directory (docs/adr/0071). */
   public static final String MISSION_FILE = "data/editor/mission.json";
+
+  /** The modes a level cannot be for without objects of theirs (docs/adr/0081). */
+  private static final List<String> NEEDS_OBJECTS =
+      List.of(LevelDef.MODE_FLAG, LevelDef.MODE_COLLECT, LevelDef.MODE_BALL, LevelDef.MODE_HOLD);
 
   private final LevelDef newLevel;
   private final Map<ObjectKind, Record> prototypes = new EnumMap<>(ObjectKind.class);
@@ -55,7 +60,19 @@ public final class EditorDefaults {
 
   private EditorDefaults(LevelDef template) {
     this.mission = null;
-    this.newLevel = RecordFields.with(Levels.settings(template), "spawns", template.spawns());
+    // The modes whose objects a level without objects lacks are named in the template so that
+    // its flags, balls, crystals, bases and zones are allowed; a new level is not for them.
+    List<String> modes = new ArrayList<>();
+    for (String mode : template.modes()) {
+      if (!NEEDS_OBJECTS.contains(mode)) {
+        modes.add(mode);
+      }
+    }
+    this.newLevel =
+        RecordFields.with(
+            RecordFields.with(Levels.settings(template), "spawns", template.spawns()),
+            "modes",
+            List.copyOf(modes));
     OrbitDef firstOrbit = null;
     StarDef firstStar = null;
     for (Map.Entry<ObjectKind, Record> object : Levels.objects(template)) {

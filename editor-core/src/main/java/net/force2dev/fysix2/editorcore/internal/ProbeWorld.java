@@ -59,6 +59,11 @@ public final class ProbeWorld {
     fields.put("waves", List.of());
     fields.put("doors", List.of());
     fields.put("cargo", List.of());
+    fields.put("flags", List.of());
+    fields.put("balls", List.of());
+    fields.put("crystals", List.of());
+    fields.put("bases", List.of());
+    fields.put("holdZones", List.of());
     fields.put("bodies", List.of());
     fields.put("gravityPoints", List.of());
     fields.put("zones", List.of());
@@ -94,7 +99,11 @@ public final class ProbeWorld {
 
   /** The level with a start point the simulation accepts. */
   private static LevelDef placed(LevelDef level, TuningSet tuning) {
-    List<SpawnDef> tries = new ArrayList<>(level.spawns());
+    List<SpawnDef> tries = new ArrayList<>();
+    for (SpawnDef spawn : level.spawns()) {
+      // Every team's: this world is for a duel of one ship.
+      tries.add(new SpawnDef(spawn.x(), spawn.y(), spawn.headingDegrees()));
+    }
     for (int i = 0; i < TRIES; i++) {
       for (int j = 0; j < TRIES; j++) {
         tries.add(

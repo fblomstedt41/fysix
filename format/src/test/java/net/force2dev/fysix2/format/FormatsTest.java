@@ -46,7 +46,7 @@ class FormatsTest {
 
   /** The example level in the current version of the format. */
   private static String minimal() throws IOException {
-    return fixture("/levels/v7/minimal.json");
+    return fixture("/levels/v8/minimal.json");
   }
 
   /**
@@ -108,7 +108,7 @@ class FormatsTest {
   @Krav({"FX_R11.14", "FX_R07.01"})
   void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
-    assertEquals(7, level.formatVersion());
+    assertEquals(8, level.formatVersion());
     assertEquals(new StarDef(10, 120), level.bodies().get(0).star());
     assertNull(level.bodies().get(1).star());
     assertEquals(
@@ -162,7 +162,7 @@ class FormatsTest {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeLevel(old, out);
     String written = out.toString(StandardCharsets.UTF_8);
-    assertTrue(written.contains("\"formatVersion\" : 7"), written);
+    assertTrue(written.contains("\"formatVersion\" : 8"), written);
     assertTrue(written.contains("\"hull\""), written);
     assertTrue(written.contains("\"slingBonus\""), written);
     assertEquals(old, read(written));
@@ -565,12 +565,12 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aFileFromANewerGameIsRejectedWithBothVersions() throws IOException {
     assertRejected(
-        minimal().replace("\"formatVersion\" : 7", "\"formatVersion\" : 8"),
+        minimal().replace("\"formatVersion\" : 8", "\"formatVersion\" : 9"),
         "formatVersion",
-        "version 8",
-        "up to version 7");
-    assertRejected(minimal().replace("\"formatVersion\" : 7,", ""), "formatVersion");
-    assertRejected(minimal().replace("\"formatVersion\" : 7", "\"formatVersion\" : 0"), "0");
+        "version 9",
+        "up to version 8");
+    assertRejected(minimal().replace("\"formatVersion\" : 8,", ""), "formatVersion");
+    assertRejected(minimal().replace("\"formatVersion\" : 8", "\"formatVersion\" : 0"), "0");
   }
 
   @Test
@@ -630,7 +630,8 @@ class FormatsTest {
     assertRejected(
         json.replace("\"periodSeconds\" : 30", "\"periodSeconds\" : 0"), "periodSeconds");
     assertRejected(
-        json.replace("{ \"x\" : 100, \"y\" : 400, \"headingDegrees\" : 0 }", ""), "spawns");
+        json.replace("{ \"x\" : 100, \"y\" : 400, \"headingDegrees\" : 0, \"team\" : -1 }", ""),
+        "spawns");
     assertRejected(json.replace("\"mass\" : 50", "\"mass\" : 0"), "freeBodies[sten].mass");
   }
 

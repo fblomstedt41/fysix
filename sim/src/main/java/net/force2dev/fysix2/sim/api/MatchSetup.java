@@ -19,14 +19,18 @@ import net.force2dev.fysix2.format.api.WeaponDef;
  * @param pilots one per player slot, in slot order; slot i starts at the level's start point i
  * @param seed the seed of everything random in the match
  * @param mode how the match is played and won: {@link #DUEL}, {@link #RACE}, {@link #RACE_FIRST},
- *     {@link #WAVES} or {@link #MISSION}; the level must name it among its modes, a race of either
- *     kind as {@code race} (FX_R09.02)
+ *     {@link #WAVES}, {@link #MISSION}, or one of the team modes {@link #BATTLE}, {@link #FLAG},
+ *     {@link #COLLECT}, {@link #BALL} and {@link #HOLD}; the level must name it among its modes, a
+ *     race of either kind as {@code race} (FX_R09.02)
  * @param ships the ship classes the level's computer ships may fly, by their ids (FX_R12.06); a
  *     match on a level whose computer ships fly a class not among them is refused
  * @param mission the mission played, for the mode {@link #MISSION}; null for any other mode
  *     (FX_R09.01.03, docs/adr/0067)
  * @param difficulty the level of difficulty the mission is played at, one of {@link
  *     MissionDef#DIFFICULTIES}, which the mission's conditions can ask for (FX_R10.04.19)
+ * @param scoreLimit in a team mode, the points that win the match at once, first to them; 0 for
+ *     none, when the most points win when the time is out (FX_R09.01.05). Not negative, and 0 for
+ *     any other mode (docs/adr/0081)
  */
 public record MatchSetup(
     LevelDef level,
@@ -38,7 +42,8 @@ public record MatchSetup(
     String mode,
     List<ShipDef> ships,
     MissionDef mission,
-    String difficulty) {
+    String difficulty,
+    int scoreLimit) {
 
   /** The last ship or team in play wins (FX_R09.01.01). */
   public static final String DUEL = "duel";
@@ -67,7 +72,38 @@ public record MatchSetup(
    */
   public static final String MISSION = "mission";
 
-  /** Copies the lists, and refuses a mode the game does not know. */
+  /**
+   * Strid (FX_R09.01.05): 2 to 16 ships, each alone or in teams. A team scores a point for each
+   * ship of another team its ships destroy; the most points win when the time is out, or the first
+   * to the limit of points.
+   */
+  public static final String BATTLE = LevelDef.MODE_BATTLE;
+
+  /**
+   * Erövra flaggan (FX_R09.01.06, FX_R09.07): two teams. A team scores when one of its ships brings
+   * the other team's flag into its base while its own flag stands at home (docs/adr/0081).
+   */
+  public static final String FLAG = LevelDef.MODE_FLAG;
+
+  /**
+   * Samlarkamp (FX_R09.01.07): 2 to 8 ships, alone or in teams. A point for each crystal brought
+   * into a base of the team, or of every team; a carrier is heavier by what it carries.
+   */
+  public static final String COLLECT = LevelDef.MODE_COLLECT;
+
+  /**
+   * Boll (FX_R09.01.08): two teams. The heavy ball, pulled on the tether, scores for the other team
+   * when it comes into a team's goal.
+   */
+  public static final String BALL = LevelDef.MODE_BALL;
+
+  /**
+   * Håll zonen (FX_R09.01.09): 2 to 8 ships, alone or in teams. A team scores a point for each
+   * second it alone has ships in a zone to hold.
+   */
+  public static final String HOLD = LevelDef.MODE_HOLD;
+
+  /** Copies the lists, and refuses a mode the game does not know and a limit below 0. */
   public MatchSetup {
     weapons = List.copyOf(weapons);
     pilots = List.copyOf(pilots);
@@ -76,9 +112,51 @@ public record MatchSetup(
         && !RACE.equals(mode)
         && !RACE_FIRST.equals(mode)
         && !WAVES.equals(mode)
-        && !MISSION.equals(mode)) {
+        && !MISSION.equals(mode)
+        && !LevelDef.TEAM_MODES.contains(mode)) {
       throw new IllegalArgumentException("unknown mode: " + mode);
     }
+    if (scoreLimit < 0) {
+      throw new IllegalArgumentException("the limit of points must not be negative: " + scoreLimit);
+    }
+  }
+
+  /**
+   * A match with no limit of points, as every match before the team modes.
+   *
+   * @param level the level
+   * @param tuning the tuning values
+   * @param rules the rule set
+   * @param weapons the weapons
+   * @param pilots one per player slot
+   * @param seed the seed
+   * @param mode how the match is played and won
+   * @param ships the ship classes the level's computer ships may fly
+   * @param mission the mission played, or null
+   * @param difficulty the level of difficulty
+   */
+  public MatchSetup(
+      LevelDef level,
+      TuningSet tuning,
+      RuleSet rules,
+      List<WeaponDef> weapons,
+      List<Pilot> pilots,
+      long seed,
+      String mode,
+      List<ShipDef> ships,
+      MissionDef mission,
+      String difficulty) {
+    this(level, tuning, rules, weapons, pilots, seed, mode, ships, mission, difficulty, 0);
+  }
+
+  /**
+   * Tells whether the match is of one of the team modes of W8, played for points (docs/adr/0081).
+   *
+   * @return true for {@link #BATTLE}, {@link #FLAG}, {@link #COLLECT}, {@link #BALL} and {@link
+   *     #HOLD}
+   */
+  public boolean teamMode() {
+    return LevelDef.TEAM_MODES.contains(mode);
   }
 
   /**
