@@ -8,8 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.force2dev.fysix2.clientcore.internal.Texts;
+import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
@@ -346,6 +348,67 @@ class SnalskjutsTest {
     assertEquals("leden", braked.match().told(SimEvent.MissionText.class).getLast().id(), how);
     assertTrue(
         braked.match().mission().fuel() <= MissionScripts.goal(mission, "leden").fuelLimit());
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theZonesOfOpenSpaceLieWhereTheGiantDoesNotPullAndCoverTheFieldBeyondItsPull() {
+    // The rule "out of the pull below 450" rests on this: where the two zones are, nothing pulls,
+    // so a ship's speed there only falls back to the soft cap and the engine does not raise it
+    // above it (FX_R04.15). Every side of each zone lies outside the giant's range, and every
+    // place of the field beyond the range, but for a strip of 50 e along it, lies in one of them.
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef giant = level.bodies().get(0);
+    List<ZoneDef> open =
+        List.of(
+            MissionScripts.zone(level, "utanför draget i norr"),
+            MissionScripts.zone(level, "utanför draget i söder"));
+    List<String> wrong = new ArrayList<>();
+    for (ZoneDef zone : open) {
+      List<Point> corners = zone.points();
+      for (int k = 0; k < corners.size(); k++) {
+        Point a = corners.get(k);
+        Point b = corners.get((k + 1) % corners.size());
+        double dx = b.x() - a.x();
+        double dy = b.y() - a.y();
+        double t =
+            Math.max(
+                0,
+                Math.min(
+                    1,
+                    ((giant.x() - a.x()) * dx + (giant.y() - a.y()) * dy) / (dx * dx + dy * dy)));
+        double near = Math.hypot(a.x() + t * dx - giant.x(), a.y() + t * dy - giant.y());
+        if (near < giant.range()) {
+          wrong.add(zone.id() + ": a side " + Math.round(near) + " e from the giant's middle");
+        }
+      }
+    }
+    for (double x = 50; x < level.width(); x += 100) {
+      for (double y = 50; y < level.height(); y += 100) {
+        double far = Math.hypot(x - giant.x(), y - giant.y());
+        double px = x;
+        double py = y;
+        if (far > giant.range() + 50 && open.stream().noneMatch(zone -> within(zone, px, py))) {
+          wrong.add("(" + x + ", " + y + ") lies in neither zone");
+        }
+      }
+    }
+    assertEquals(List.of(), wrong);
+  }
+
+  /** Tells whether a point lies inside a zone's outline, of any shape. */
+  private static boolean within(ZoneDef zone, double x, double y) {
+    boolean in = false;
+    List<Point> corners = zone.points();
+    for (int i = 0, j = corners.size() - 1; i < corners.size(); j = i++) {
+      Point a = corners.get(i);
+      Point b = corners.get(j);
+      if ((a.y() > y) != (b.y() > y)
+          && x < (b.x() - a.x()) * (y - a.y()) / (b.y() - a.y()) + a.x()) {
+        in = !in;
+      }
+    }
+    return in;
   }
 
   private static String round(double value) {
