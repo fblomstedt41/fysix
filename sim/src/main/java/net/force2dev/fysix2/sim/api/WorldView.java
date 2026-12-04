@@ -86,9 +86,10 @@ public interface WorldView {
 
   /**
    * The computer ship a slot flies (FX_R12.06, FX_R12.07): its class, team, behaviour and what the
-   * behaviour names, as the level gives it. The slots after the players' are the computer's; a slot
-   * of the mode Waves flies the ships of one wave after another, and this is the one it flies now
-   * or flew last.
+   * behaviour names, as the level gives it. The slots after the players' are the computer's, in the
+   * order {@link Simulations#create} gives; a slot of the mode Waves flies the ships of one wave
+   * after another, and this is the one it flies now or flew last; a slot of a mission's group has
+   * its ship from the moment an event sends the group in.
    *
    * @param slot 0 to {@link #shipCount()} - 1
    * @return the ship as the level has it, or null for a player's slot, and for a computer's slot

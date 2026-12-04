@@ -323,7 +323,7 @@ Rendered with `./gradlew :client-gdx:renderProbe`. `game-campaign.png` changes: 
 ### Questions for the customer
 
 9. **The campaign beside the rows.** The list now stands to the right of the setup's rows, and a campaign longer than the rows shows the missions round the chosen one. Is that where the campaign should be, or should the setup of a mission lose the rows it cannot use (players 2 to 4, lives, equipment, bombs) and give their room to the campaign?
-10. **The smallest window** is taken as 1024 by 640, and the window is not stopped from being dragged smaller. Is that the size to support, and should the window refuse to go below it?
+10. **The smallest window** is taken as 1024 by 640, and the window is not stopped from being dragged smaller. Is that the size to support, and should the window refuse to go below it? (Since the second architecture review the window is held at 1024 by 640 or larger, as the builder's choice; the question stays open.)
 11. **A briefing longer than the room under the setup's rows** (ten lines at 720, six at 640) is cut there with a count; the whole text is on the board before the mission. Is that enough, or should the setup scroll it?
 
 ## Addendum 2026-12-03 (later): the same guard on the other lists that grow

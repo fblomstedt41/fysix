@@ -1,7 +1,8 @@
 package net.force2dev.fysix2.session.api;
 
 /**
- * What one player did in a match (FX_R13.01).
+ * What one player did in a match (FX_R13.01). In a mission, the flight time, fuel used and top
+ * speed are those up to and with the step that ends it (docs/adr/0078).
  *
  * @param shotsFired shots fired
  * @param hits hits on other ships with the player's shots

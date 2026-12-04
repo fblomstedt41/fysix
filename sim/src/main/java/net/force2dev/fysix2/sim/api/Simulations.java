@@ -73,7 +73,11 @@ public final class Simulations {
    * in. A weapon of the match, or a ship class of {@link MatchSetup#ships()}, without a name is
    * reported alone, since ships and turrets name their weapons and computer ships their classes,
    * and nothing else can be judged without it; so is a value the match's tuning set lacks, first.
-   * Like the other check it never throws, whatever a level or a class made in memory holds.
+   * In the mode Mission the mission is judged first: a mission given, a level of difficulty the
+   * game has, one player who flies what the mission starts it with, every name the mission uses
+   * found in the level or the mission, and checkpoints a ship can come back at; a mission that
+   * fails these is listed and not played (FX_R10.12, docs/adr/0067). Like the other check it never
+   * throws, whatever a level, a class or a mission made in memory holds.
    *
    * @param setup the match
    * @return the problems; empty when the match can be played
@@ -84,9 +88,13 @@ public final class Simulations {
 
   /**
    * Creates a match at tick 0: one ship per pilot, of the pilot's class, at the level's start
-   * points, under the setup's rules. The level's computer ships take the slots after the pilots',
-   * in the order the level lists them (FX_R12.07); in the mode Waves a ship of a group comes into
-   * play with the first wave that sends the group in.
+   * points, under the setup's rules. The slots after the pilots' are the computer's (FX_R12.07):
+   * first the level's computer ships in play from the start, in the level's order; then, in the
+   * mode Waves, as many as the largest wave sends in, a ship of a group coming into play with the
+   * first wave that sends the group in; then, in a mission, one for each ship of each group the
+   * mission's {@code send} actions send in, the groups in the order a {@code send} action first
+   * names them (the events, and each event's actions, in the mission's order) and each group's
+   * ships in the level's order (docs/adr/0067).
    *
    * @param setup the match
    * @return the simulation

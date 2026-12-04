@@ -13,7 +13,10 @@ import net.force2dev.fysix2.sim.api.WorldView;
 /**
  * Counts, per player, what happened in a match (FX_R13.01), and books every shot, hit and destroyed
  * ship on the right player (FX_R06.09). Everything is counted from the simulation's events and its
- * view after each step, so the same recording always gives the same numbers.
+ * view after each step, so the same recording always gives the same numbers. In a mission, flight
+ * time, fuel used and top speed are counted up to and with the step that ends it; shots, hits,
+ * kills, losses, crashes and sling bonuses are counted from the events until the match ends
+ * (docs/adr/0078).
  *
  * <p>Register it with {@link Match#addEventListener} and {@link Match#addInputListener}.
  */
