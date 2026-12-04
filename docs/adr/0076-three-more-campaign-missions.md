@@ -159,3 +159,16 @@ This part and `0075` were built side by side, each opening its first mission aft
 `ShippedMissionsTest.theShippedCampaignStartsWithTheTutorialAndEachMissionIsOpenedByTheOneBefore` now also asks for at least ten missions after the tutorial. FX_R09.16 stays in progress: "byggda i den egna editorn" is `0073`'s question 1, and the missions have not been through the mission review.
 
 The scripted pilot's helper `Flight` holds the manoeuvres of both parts and the brake of the tutorial's third step.
+
+## Addendum 2026-12-03: after the mission review
+
+The mission review at the W7 gate (`docs/waves/W7/banor.md`) and what was done about it are in `docs/adr/0077-the-missions-after-the-mission-review.md`. Where this note and `0077` differ, `0077` holds. What no longer holds above:
+
+- **The planet of Krökta skott's level is Svartklotet.** Two planets were called Blyklotet (the playtest protocol's P14); Bogseringen's keeps the name.
+- **Krökta skott.** The turret has a damaging zone round it, which takes a ship before it comes there (the review's H4: the turret was rammed down). The mast stands west of the turret, between it and the planet, not beside it: the turret's own shots were drawn through it. A ship at rest on the planet does not wait for the clock: the ground takes it. The mission's ship has the brake, not the afterburner, and the scripted run is 31.9 s, not 15.4 s.
+- **Rivningen.** The reactor's strength is 16 000, not 9 000: its wave destroys a ship still by the wall. The last goal lasts six seconds, not four, and a ship lost after the reactor has gone loses the mission (question 9 above is answered in data, until the customer says otherwise). The optional goal for the turret is failed when the reactor goes while the turret stands. The scripted pilot flees on the afterburner. The briefing names the bomb's key.
+- **Tjuven.** No weapon fires on the level (the review's H2: the guards were shot). The planet's ground takes a ship that comes to rest on it.
+- **The table "Stars", the clocks and the scripted runs** are in `0077`'s table.
+- **The campaign's order** in the addendum above is replaced by `0077`'s: two branches after Budet. The walk's test is `ShippedMissionsTest.theShippedCampaignStartsWithTheTutorialAndEachMissionIsOpenedByOneBeforeIt`.
+- **The chaos run's counts** (8, 60 and 3 of 100) were of every win, the harness's own among them: the telemetry review found that 4 of Krökta skott's 8 and 40 of Rivningen's 60 were won during the chaos. `0077` has the counts of the script's own wins on the files as they are.
+- **The planted faults** of the table above were planted again on the changed files; `0077` has the table.

@@ -8,10 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
+import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
@@ -272,5 +274,104 @@ class BogseringenTest {
     assertTrue(heldLate[0], "the wreck was on the tether, safe, to the end");
     assertFalse(match.mission().won(), "held, not left in the yard");
     assertTrue(match.mission().seconds() > mission.timeLimit() - 1, "ended by the clock");
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theWreckIsNotBlownToTheYardByTwoBombsAsFlownHere() {
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    LevelDef level = MissionRun.level(FILE);
+    ZoneDef yard = MissionScripts.zone(level, "varvet");
+    Point home = MissionScripts.middle(level, "varvet");
+    // Tried with the mission review's family of shortcuts (docs/adr/0077): a bomb's blast pushes
+    // a cargo as it pushes a ship. A bomb let go at the wreck from beside it, on the side away
+    // from the yard, throws the wreck toward the yard; a second one more; and it is hooked and let
+    // go of there, never having been towed against the planet's pull.
+    int[] phase = {0};
+    int[] wait = {0};
+    int[] bombs = {0};
+    boolean[] towedInThePull = {false};
+    match.fly(
+        flight -> {
+          FreeBodyState wreck = MissionScripts.object(flight.view(), "vraket");
+          if (!flight.flying() || wreck == null) {
+            return;
+          }
+          ShipState ship = flight.ship();
+          if (flight.holds("vraket")) {
+            towedInThePull[0] |= flight.view().pullFrom(0, wreck.x(), wreck.y()) > 0;
+            if (MissionScripts.deepInside(yard, wreck.x(), wreck.y(), 60)) {
+              flight.tether();
+            } else {
+              flight.mind(wreck);
+              flight.flyTo(home.x(), home.y(), 160, 160);
+            }
+            return;
+          }
+          double far = Math.hypot(wreck.x() - home.x(), wreck.y() - home.y());
+          double ux = (wreck.x() - home.x()) / far;
+          double uy = (wreck.y() - home.y()) / far;
+          boolean inYard = MissionScripts.inside(yard, wreck.x(), wreck.y());
+          if (inYard || bombs[0] >= 2) {
+            // Thrown: beside it, and the tether once it lies in the yard.
+            if (inYard) {
+              flight.hook(wreck, ux, uy);
+            } else {
+              flight.meet(
+                  wreck.x() + ux * 60,
+                  wreck.y() + uy * 60,
+                  wreck.velocityX(),
+                  wreck.velocityY(),
+                  300,
+                  0);
+            }
+          } else if (wait[0] > 0) {
+            wait[0]--;
+          } else if (phase[0] == 0) {
+            flight.meet(
+                wreck.x() + ux * 40,
+                wreck.y() + uy * 40,
+                wreck.velocityX(),
+                wreck.velocityY(),
+                300,
+                0);
+            double against =
+                Math.hypot(
+                    ship.velocityX() - wreck.velocityX(), ship.velocityY() - wreck.velocityY());
+            double off = Math.hypot(ship.x() - wreck.x() - ux * 40, ship.y() - wreck.y() - uy * 40);
+            phase[0] = off < 10 && against < 8 ? 1 : 0;
+          } else if (flight.turnTo(Math.atan2(wreck.y() - ship.y(), wreck.x() - ship.x()))
+              < Math.toRadians(2)) {
+            flight.fireSecond();
+            bombs[0]++;
+            phase[0] = 0;
+            wait[0] = 90;
+          }
+        },
+        MissionRun.mission(FILE).timeLimit() + 5,
+        () -> match.mission().over());
+    long fired = match.told(SimEvent.Fired.class).size();
+    String told =
+        (match.mission().won() ? "won" : "lost")
+            + " at "
+            + match.mission().seconds()
+            + " s with "
+            + match.mission().stars()
+            + " stars, "
+            + fired
+            + " bombs let go, the wreck towed within the pull: "
+            + towedInThePull[0]
+            + ", the wreck at the end: "
+            + MissionScripts.object(match.view(), "vraket")
+            + ", put back "
+            + match.told(SimEvent.ObjectReset.class).size()
+            + " times, the ship: "
+            + match.view().ship(0);
+    // As flown here it does not work: the blasts throw the wreck off its fall, it is lost over the
+    // field's edge and put back, and the mission ends lost. Nothing in the level forbids it; the
+    // test is here so that a change that makes it work is seen.
+    assertEquals(2, fired, told);
+    assertFalse(
+        match.mission().won() && !towedInThePull[0], "the wreck blown to the yard: " + told);
   }
 }

@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.clientcore;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -92,6 +93,56 @@ class ShippedMissionChaosTest {
         Files.writeString(Path.of(to), long60 + "\n" + shortly, StandardCharsets.UTF_8);
       } catch (IOException e) {
         throw new UncheckedIOException(e);
+      }
+    }
+  }
+
+  /**
+   * The rule for a ship held down, shown on a planted fault: the random flight of the runs above
+   * does not often set a ship down and leave it there, so the rule is flown here by hand. Not
+   * tagged with a requirement: it shows that the harness sees what it says it sees.
+   */
+  @Test
+  void theRunsRuleSeesAShipLeftStandingOnAPlanetWhoseGroundDoesItNoHarm() {
+    String file = "missions/krokta-skott.json";
+    String levelFile = MissionRun.mission(file).level();
+    String level = new String(MissionRun.bytes(levelFile), StandardCharsets.UTF_8);
+    int zone = level.indexOf("\"id\" : \"svartklotets yta\"");
+    int damage = level.indexOf("\"damage\" : 60.0", zone);
+    assertTrue(zone > 0 && damage > zone, "the planet's ground is a zone that damages");
+    String harmless =
+        level.substring(0, damage) + "\"damage\" : 0.0" + level.substring(damage + 15);
+    Map<String, byte[]> files = new LinkedHashMap<>(GameSessionTest.shipped());
+    files.put(levelFile, harmless.getBytes(StandardCharsets.UTF_8));
+    // The mission review's probe: at rest a little west of the planet, and then no key.
+    for (boolean planted : new boolean[] {false, true}) {
+      GameData data = planted ? GameSessionTest.data(files) : MissionRun.shipped();
+      MissionRun.Match match = new MissionRun.Match(data, file);
+      MissionDef mission = MissionRun.mission(file);
+      LevelDef shipped = MissionRun.level(file);
+      BodyState planet = match.view().body(0);
+      double x = planet.x() - 400;
+      match.fly(
+          flight -> flight.flyTo(x, planet.y(), 300, 0),
+          30,
+          () -> Math.abs(match.view().ship(0).x() - x) < 12 && match.view().ship(0).speed() < 6);
+      int[] gone = new int[shipped.cargo().size()];
+      int[] stranded = new int[1];
+      String found = null;
+      for (int f = 0; f < 30 * 60 && found == null && !match.mission().over(); f++) {
+        match.frame(flight -> {}, List.of());
+        try {
+          check(match, mission, shipped, gone, stranded);
+        } catch (AssertionError e) {
+          found = e.getMessage();
+        }
+      }
+      if (planted) {
+        assertTrue(found != null && found.startsWith("stranded"), "the rule's word: " + found);
+        assertTrue(found.contains(planet.id()), found);
+      } else {
+        assertEquals(null, found, "on the shipped level the ground takes the ship");
+        assertTrue(match.view().status(0).lives() < mission.start().lives(), "a life was lost");
       }
     }
   }
