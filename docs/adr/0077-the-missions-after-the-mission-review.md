@@ -745,3 +745,189 @@ Each fault was planted alone in a shipped file, in the form the editor writes, b
 - **17. Krökta skott's turret takes nine hits** (hull 90, was 60), so that three wrecks leave more than half of it. Or shall a wreck's shrapnel not hurt a turret at all (question 3)?
 - **18. Slungan's clock is 195 s:** three passes of the moon, the third for one star. Long enough, or too long for the first mission after the tutorial?
 - **19. Budet's box thrown through the belt** wins with two stars. Leave it, or shall the belts hurt cargo as they hurt ships?
+
+## Addendum 2026-12-04: after the third mission review
+
+The mission review's third round (`docs/waves/W7/banor-runda-3.md`) found no obstacle and no lock, three defects (D4–D6) and five notes (M15–M19). This addendum says what was done with each. As before: mission and level files in the form the editor saves (`ShippedMissionsTest` checks it byte for byte), and the tests; no `api` package, no file format, no code of the game, no scripted pilot and nothing in the simulation changes. One line of the playtest protocol is corrected (below). **FX_R09.16 stays in progress.**
+
+The rule is the rule above: the reviewer's flight first, as a permanent test run on the shipped files, and then the fix. Every number below was read from a test or from a temporary probe on the files named; probes are not in the repository.
+
+### D4 Bärgning: capsules rammed home. Not closed: the format cannot tell a towed capsule from a pushed one
+
+- **The flight, as a test** (`BargningTest.capsulesRammedHomeUnhurtWinInTheStarsOrderTheFormatCannotTellThemFromTowedOnes`): to the liner, so that the capsules are sent out; then for each capsule in turn a point 70 e behind it on the side away from the sick bay, at its own velocity, and from there straight at it, faster than it by 50, 70 or 95 e/s, until it flies homeward; then the mission's own script, which catches them on their way and lets them go in the sick bay. In the star's order, and at 95 in the reverse. And once more at 95 with each capsule hooked as soon as it is struck and towed in before the next. (The reviewer went to a point on the star's side; this pilot comes from where the sick bay is not. Same family, other numbers.)
+- **On the shipped files** (Bärgning's files did not change, so this is also after):
+
+  | Rammed | Result | Capsules' hull | Shots |
+  |---|---|---|---|
+  | 50 e/s faster, the star's order | won at 75.7 s, **three stars** | 100, 100, 100 | 0 |
+  | 70 e/s faster, the star's order | won at 61.2 s, **three stars** | 100, 100, 100 | 0 |
+  | 95 e/s faster, the star's order | won at 85.1 s, two stars | 100, 100, 100 | 0 |
+  | 95 e/s faster, the reverse | lost at 40.6 s | | 0 |
+  | 95 e/s faster, each hooked at once and towed in | won at 73.7 s, **three stars** | 100, 100, 100 | 0 |
+
+  The script wins at 58.7 s. The test asserts these outcomes, so that a change to them is seen; it is a watch, not a guard.
+- **What the format can see.** A cargo is delivered only when the tether's key lets it go in the zone (`0068`), so the reviewer's "a capsule delivered while not held does not count" is already the rule, and does not close this: the rammed capsules are caught and let go with the tether. Nor is the sick bay reached by drifting. What the format can say is whether a capsule is on the tether *at a moment*: a zone trigger may name a capsule, the condition "has" holds while the tether holds it, and a flag set by one event and read by the next gives its negation. So "a capsule that leaves the star's pull not on the tether loses the mission" can be written in data.
+- **Weighed and not built.** In a probe that logged each capsule's crossing of the pull's edge (2 500 e from the star), the first two capsules rammed loose crossed it off the tether (the third was hooked by the script before it crossed), so such an event would end the reviewer's flight. But the flight that hooks each capsule as soon as it is struck crossed the edge on the tether every time and wins with three stars (73.7 s): the format sees whether a capsule is held, not how it got its speed. And the capsules are sent out 40 to 250 e inside the pull's edge (`kapsel-3` at 2 460 e of 2 500), so a capsule nudged across it, by a bump or the ship's jet, would lose the mission with nothing done wrong. It would trade a narrow shortcut for an unfair loss and leave the family open. Not built; and, as asked, nothing was made up in data that the format cannot tell. The guard was reasoned from the logged crossings, not flown.
+- **Corrected.** The second addendum's D3 says that the weapons' lock "closes the family" and that "no capsule comes home without being towed". Both are wrong: the lock closes shots and bombs; the ship's hull still pushes a capsule home, unhurt below about 114 e/s of closing speed (the reviewer's sum from `LooseCollisions`; flown here at 120 e/s faster, one capsule took 13 points). The shortcut table's row for Bärgning gets the row below. Question 16 is corrected below, and question 20 is new.
+- **Seen on the way, not fixed:** the counter `räddade` counts every let-go in the sick bay, not each capsule. When the script, after the rams, hooked a capsule lying in the bay and let it go again, "Två i säkerhet" was told with one capsule in. A person would seldom do that; the texts `en` and `två` would need a counter per capsule.
+
+### D5 Slungan: the moon's text started again at every landing
+
+- **The test** (`SlunganTest.aPilotWhoTapsTheEngineOnTheMoonSeesTheMoonsTextTypedOutWholeOnTheBoard`): from the menu, landed on the moon, then the engine outward for 20 frames of every 60 for 25 s, the board read every frame; then off the moon on the afterburner, and the script.
+- **Before:** 25 landings; the text was begun 26 times and never stood whole (0.00 s); the most shown was "Står skeppet på Månen? Där drar den hår". (The reviewer: begun 26 times, never past about 40 characters.)
+- **What was done:** the event `på månen` no longer repeats: the text is told once per mission, three seconds after the first landing on the moon. Nothing sees a ship leave the moon (no trigger for it, and no zone follows a moving body), so "once per stay" cannot be said in data.
+- **After:** 25 landings; the text was begun once and stood whole on the board for 22.4 s.
+- **M16:** the text still comes three seconds after a landing the ship has already left, once now. Harmless, as the reviewer said. **Not fixed:** `tips` at 70 s replaces the moon's text, so a player still standing on the moon then reads "Flyg tillbaka, vänta in den". Nothing sees that the ship stands on the moon at 70 s.
+
+### D6 Snålskjuts: a missed sling ran silently to the clock
+
+- **The tests.** `SnalskjutsTest.aBurnMadeTooEarlyOrTooLateEndsTheTryBeforeTheClockAndTheBoardSaysWhy` flies the reviewer's N1: the script's own push south, then the rest of what the goal allows burnt along the flight from a fixed time *t* = 8, 9 … 40 s instead of at the nearest point, until 2.4 is burnt. Each try must be won, or end before the clock: the ship strikes the giant (one life; the summary names it), or the board's last text is one that says why the try is over and stood at least five seconds before the end. The text `runt` may be told only to a ship at 450 or more. `aShipThatComesIntoTheLaneTooSlowIsToldSoAndTheTryEnds` flies the burn from 16 s, which comes out of the pull at 455 e/s, and holds the brake in front of the lane until the allowance is spent.
+- **Before (the shipped files):** 15 won (*t* 16–30 s, at 33.8–62.0 s); 4 struck the giant (12, 13, 33, 34 s); **14 lost on the clock** at 90 s (8–11, 14, 15, 31, 32, 35–40 s); `runt` told at 324 to 351 e/s in 9 tries (32–40 s). (The reviewer's own pilot: 15, 6 and 12; this one is a copy of the recipe, and a burn time moves an outcome by a second.)
+- **What was done** (`levels/jatten.json` and `missions/snalskjuts.json`):
+  - **Open space as zones.** `utanför draget i norr` and `utanför draget i söder` together cover the field and 1 200 e beyond it outside a 32-cornered circle 5 030 e round Jätten, whose every side lies outside the pull's range of 5 000 e. There nothing pulls, so a ship's speed above the soft cap falls back to 450 and no lower, and the engine does not raise it above 450 (FX_R04.15: the cap plus the escape speed, which is 0 there). Two more zones, `inre draget` (4 000 e) and `nära Jätten` (3 000 e), sixteen corners each.
+  - **Out of the pull too slow** (`sakta`): a ship that comes into open space below 450 is told "Ute ur Jättens drag i under 450. Här ute ger motorn inte mer än 450, och fyrleden kräver minst det. Försöket är över." The speed is judged by a speed trigger on the same zone and step: one event sets a flag at 450 or more, and the next, on entering the zone, reads it. Going back into the pull clears the flag, so each exit is judged.
+  - **Back toward the giant after the pass** (`tillbaka`): once the ship has gone out from within 3 000 e of the giant (its pass is made), coming back within 4 000 e from beyond it, or within 3 000 e, is told "Skeppet missade fyrleden och faller tillbaka mot Jätten. Ett försök är ett varv förbi Jätten: det här är över."
+  - **Into the lane too slow** (`leden`): "In i fyrleden i under 450: för sakta. Försöket är över. Bränn resten när du är som närmast Jätten." Judged as above, by a speed trigger on the lane.
+  - **Each of the three** sets a flag that keeps the others quiet and starts a timer; six seconds later an event ends the mission lost. The text, at most 117 characters, is typed in under three seconds at the board's 40 a second, and stands three more before the results. A loss at once would put the summary over it unread.
+  - **`runt`** is told the first time the ship comes into open space at 450 or more, no longer at the sling: "Ute ur Jättens drag i minst 450! Här ute sjunker farten inte under det: går banan mot fyrleden räcker den." The sling is still the optional goal, ticked in the list of goals.
+  - **The meter** (the reviewer's 98): the text at the burn, `djupet`, ends "Mätaren får visa 98, inte 97." The tank starts at 100, the display writes it in whole numbers rounding half up, and what the goal allows leaves 97.5, which shows as 98, while anything less shows as 97 (the table test asserts this from `Texts.number`).
+  - **The summary of a loss** names the speed, the meter and the giant: "Ut ur Jättens drag och in i fyrleden krävs minst 450, och mätaren får inte gå under 98. Knuffa kort söderut, fall under Jätten, sikta bredvid den, inte på den, och gasa först när du är som närmast den." **The briefing** ends: "Ett försök är ett varv förbi Jätten: lämnar skeppet dess drag under 450, eller faller tillbaka mot den, är försöket över."
+- **After:** 15 won, at the same times; 14 told `sakta` (8–15 and 35–40 s), ended at 30.9–53.4 s; 3 told `tillbaka` (31–33 s), ended at 59.9–61.7 s; the burn from 34 s, out of the pull at 450.4 e/s, struck the giant at 60.3 s. None on the clock; `runt` only at 450 or more. The braked try came into the lane at 439 e/s with 2.47 burnt, was told `leden`, and ended at 55.2 s.
+- **How far the texts are true.**
+  - `sakta`: "Här ute ger motorn inte mer än 450" is the soft cap. The lane asks *at least* 450, and the engine can bring a ship to the cap itself: a ship out of the pull at, say, 446 with some of the allowance left might top up to exactly 450 in open space. The rule ends that try all the same. Not flown.
+  - `tillbaka` is a rule, not physics: a ship that came out at the lane's speed and falls back keeps that speed out of the pull, and could in principle come out toward the lane on a later pass, or off the soft edge. The briefing says that a try is one pass. Two winners went back into the pull after leaving it (the burns from 16 and 30 s, to 4 638 and 4 882 e from the middle); 4 000 e leaves them alone.
+  - A ship on a closed orbit that after its pass neither goes out beyond 4 000 e nor comes back within 3 000 e is not ended before the clock. None was flown.
+- **The chaos run's six seeds** (the reviewer's task 4): with the rule as first built (back toward the giant only after coming out of the pull fast), the slow run ended five of them by `sakta`; seed 5019 still went to the clock: a closed orbit out to 4 204 e and back, never leaving the pull. The rule was then widened to the pass as above. **A test now flies the six** with the chaos run's own rule (`ShippedMissionChaosTest.noTryOfSnalskjutsLeftByTheShortPushWaitsForTheClock`): on the files before this change all six were lost on the clock with the meter at 98; now each ends by the event `slut`: 5001, 5009, 5020, 5031 and 5039 told `sakta` and ended at 42.7, 49.8, 17.5, 23.2 and 45.1 s, and 5019 told `tillbaka` and ended at 74.2 s (a probe's numbers). The final slow run is below.
+- **The premise of `sakta`, as a test** (`SnalskjutsTest.theZonesOfOpenSpaceLieWhereTheGiantDoesNotPullAndCoverTheFieldBeyondItsPull`): every side of the two zones lies outside the giant's range, and every place of the field beyond the range, but for a strip of 50 e along it, lies in one of them (a grid of 100 e).
+
+### M15: the turret's hull, corrected
+
+The second addendum's N15 says "the cannon takes 10 a hit, so the turret wants nine hits where it wanted six", and question 17 "takes nine hits". A hit takes **15**: the cannon's 10 and about 5 of the shot's impact at 630 e/s (the reviewer measured it on the script: 90 → 75 → 60 → 45 → 30 → 15 → gone). **Hull 90 is six hits, where hull 60 was four.** The margin against wrecks, which is what the 90 is for, is as that addendum says. Question 17 is corrected below.
+
+### M18: Krökta skott's hint and its summary
+
+- **The hint waits** (`KroktaSkottTest.theHintAtFortySecondsWaitsUntilALossTextHasStoodLongEnoughToBeRead`): a ship flown into the turret's sight so that it is lost a little before 40 s, and the next kept at the start. **Before:** lost at 38.51 s, the hint told at 39.99 s, 1.48 s after `igen`. **What was done:** a ship lost sets a flag and starts a timer of five seconds that clears it; `tips` is judged every whole second from 40 s and told once the flag is clear. **After:** the hint at 43.99 s, 5.48 s after the loss; with no ship lost, at 40 s as before. A loss text is still replaced by `störd` when the next ship flies into a jamming zone, which is the pilot's own doing.
+- **The summary** (`theSummaryOfALostMissionNamesEveryWayItIsLost`): the third ship lost ends the mission at once, so the summary is what the player reads after it. It is one text for every loss and cannot know which took the last ship, so it names each: "Tornet står kvar. Antingen tog tiden slut, eller gick alla tre skeppen förlorade: i närförsvaret, mot Svartklotets yta, i tornets eld eller mot banans kant. Stanna i skuggan, sikta strax utanför planetens kant och låt gravitationen böja skotten." From the menu, three ships lost on the ground, the results with the summary typed out fit both windows.
+
+### M16, M17 and M19
+
+M16 is under D5. M17 (the chaos seeds of Krökta skott and Tjuven) names script failures and the harness's own stones, not states of the missions; nothing was done. M19: every text of the eleven missions is still 125 characters or fewer (the walk asserts it); the longest new one is `djupet`, 121.
+
+### The playtest protocol
+
+`docs/waves/W7/spelprov.md` line 464 said of Snålskjuts "One life: every failure ends the try", which the reviewer found untrue. It now says what ends a try (the allowance, the giant, and the three texts above, six seconds after the text), and that a ship on a wide closed orbit can still wait for the clock; and that the text before the burn names the meter's 98. Nothing else in `docs/waves/` was changed.
+
+### The changed missions as they are now
+
+| Mission | Clock, lives, equipment | Two stars | Three stars | The scripted run |
+|---|---|---|---|---|
+| Slungan | 195 s, 3, afterburner; no bombs; fuel that does not run out | 120 s, damage 60 | 61 s, damage 10 | 45.8 s, no damage |
+| Snålskjuts | 90 s, 1, brake; no weapon fires; **a try ends six seconds after the board says why it is over** | 80 s, damage 50 | 45 s, damage 20 | 34.3 s, fuel 2.4, no damage |
+| Krökta skott | 120 s, 3, brake; the turret's hull 90 (six hits) | 75 s, damage 60 | 43 s, fuel 7, damage 10 | 32.2 s, fuel 5.1, no damage |
+
+Snålskjuts' scripted run was 34.2 s in the tables above; read on the files before this change it is 34.3 s too, so the change did not move it. Its script's `runt` comes at 34.0 s, out of the pull, where it came at 28.8 s, at the sling. Bärgning did not change: 58.7 s, fuel 29.5, no damage. Every scripted run still wins with three stars and every optional goal, a quarter or more to spare (the walk asserts it).
+
+### The shortcut table: new and corrected rows
+
+| Mission | Shortcut | Result | Test |
+|---|---|---|---|
+| Bärgning | the capsules rammed home with the hull, below the speed at which a strike hurts | **open, watched**: wins with three stars in the star's order, loose or hooked at once; the reverse order loses (corrects "closed" for the family of D3) | `BargningTest.capsulesRammedHomeUnhurtWinInTheStarsOrderTheFormatCannotTellThemFromTowedOnes` |
+| Snålskjuts | the rest burnt at the wrong time, 8 to 40 s | not a shortcut; every try is won or ends before the clock, told why | `SnalskjutsTest.aBurnMadeTooEarlyOrTooLateEndsTheTryBeforeTheClockAndTheBoardSaysWhy` |
+
+### The chaos run's counts
+
+From the committed test, as the slow run wrote them to `client-core/build/chaos/uppdrag.md` on the final files (it passed). Every row of both tables is as in the second addendum's, but one:
+
+| Mission | Over during the chaos | Handed to the script | Tank empty then | Won by the script | Lost after | Wait for the clock, median | The same, tank empty at the end |
+|---|---|---|---|---|---|---|---|
+| snalskjuts, 5 s of chaos | 23: 23 lost: fuel goal | 17 | 0 | 1 | 16: 7 lost: lives, 9 lost: the event slut | none | none |
+| (was) | 23: 23 lost: fuel goal | 17 | 0 | 1 | 16: 6 lost: clock, 10 lost: lives | 85 s (6 runs) | none |
+
+- **No Snålskjuts run is lost on the clock any more** (the six seeds 5001, 5009, 5019, 5020, 5031 and 5039 were); nine end by the event `slut`, six seconds after one of the three texts, and seven by the ship lost (two fewer, since two that struck the giant are now ended before they reach it).
+- **After 60 s of chaos** every Snålskjuts run is still lost during the chaos, on the fuel goal: random thrust burns the allowance. That is the mission's own rule, as before.
+- **Lost on the clock after the script took over,** unchanged: Krökta skott 5013 and the long run's twenty, Tjuven's twelve and seven, Budet's seven, Rivningen's and Slungan's two each; none of these missions' rules was meant to change that, and the reviewer reads them as script failures (M17).
+
+### Planted faults
+
+Each fault was planted alone in a copy of the committed tree (`git archive`), in a shipped file, by a script outside the repository that reads the file, changes the one value or event and writes it back as the editor does; the mission's test class, `ShippedMissionsTest` and `ShippedMissionChaosTest` (its quick tests) were run, the failing tests read from their results, and the file put back. The three missions whose files changed here were planted again with every fault of the tables above that concerns them, and the rows `79.` are the new guards. Bärgning's files did not change, and D4 added no guard to plant. Snålskjuts' rows are from a second run, made after its last two tests were added. Before the faults, all three classes passed in the copy.
+
+| Fault planted | Caught by |
+|---|---|
+| 73.S1 Slungan's gate asks a speed the moon does not give (700) | `SlunganTest` (4 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 73.S2 Slungan's gate asks a speed the engine gives (440) | `SlunganTest` (4 tests) |
+| 73.S3 Slungan has no clock | `SlunganTest` (`aGateMissedIsNoLockTheMoonComesRoundAgainAndTheClockEndsItOtherwise`, `theClockGivesThreePassesOfTheMoonAScriptHeldBackPastTheSecondStillWinsOnTheThird`) |
+| 73.S4 Slungan's moon pulls as weakly as its planet | `SlunganTest` (5 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 77.H5 Slungan's ship carries its bombs again | `SlunganTest` (`aBombsBlastBehindTheShipIsNoMoonTheGateIsNotPassedOnIt`) |
+| 77.B1s Slungan's fuel runs out again | `SlunganTest` (`neitherTheCannonsRecoilNorTheAfterburnerTakesTheShipThroughTheGateWithTheMoonAway`); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`) |
+| 78.S1 Slungan's clock is 125 s again | `SlunganTest` (`theClockGivesThreePassesOfTheMoonAScriptHeldBackPastTheSecondStillWinsOnTheThird`) |
+| 78.S2 no text for a ship that stands on the moon | `SlunganTest` (`aShipStandingOnTheMoonIsToldThatTheAfterburnerLiftsItAndItDoes`, `aPilotWhoTapsTheEngineOnTheMoonSeesTheMoonsTextTypedOutWholeOnTheBoard`) |
+| 79.S1 Slungan's moon text is told at every landing again | `SlunganTest` (`aPilotWhoTapsTheEngineOnTheMoonSeesTheMoonsTextTypedOutWholeOnTheBoard`) |
+| 73.N1 Snålskjuts limits no fuel | `SnalskjutsTest` (4 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`, `noTryOfSnalskjutsLeftByTheShortPushWaitsForTheClock`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 73.N2 Snålskjuts' lane asks a speed its fuel cannot give (700) | `SnalskjutsTest` (3 tests); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 73.N3 Snålskjuts has no clock | `SnalskjutsTest` (3 tests); `ShippedMissionChaosTest` (`noTryOfSnalskjutsLeftByTheShortPushWaitsForTheClock`) |
+| 73.N4 Snålskjuts allows fuel enough to go straight (4) | `SnalskjutsTest` (4 tests); `ShippedMissionChaosTest` (`noTryOfSnalskjutsLeftByTheShortPushWaitsForTheClock`) |
+| 77.H1 Snålskjuts' no-fire zone does not forbid fire | `SnalskjutsTest` (`theCannonsRecoilIsNoWayRoundTheFuelLimitWithTheFuelBurntFirstOrWithNoneBurntAtAll`); `ShippedMissionChaosTest` (`noTryOfSnalskjutsLeftByTheShortPushWaitsForTheClock`) |
+| 77.H1b Snålskjuts' no-fire zone ends at the field's edge | `SnalskjutsTest` (`theCannonsRecoilIsNoWayRoundTheFuelLimitWithTheFuelBurntFirstOrWithNoneBurntAtAll`) |
+| 77.B1j Jätten's ground does no harm | `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`) |
+| 78.N1 Snålskjuts' goal writes 2,5 again | `ShippedMissionsTest` (`everyShippedMissionsTextFitsTheBoardAndWritesItsDecimalsAsTheDisplayDoes`) |
+| 79.N1 out of the pull, 400 counts as the lane's speed | `SnalskjutsTest` (`aBurnMadeTooEarlyOrTooLateEndsTheTryBeforeTheClockAndTheBoardSaysWhy`) |
+| 79.N2 nothing ends a try that falls back toward the giant | `SnalskjutsTest` (`aBurnMadeTooEarlyOrTooLateEndsTheTryBeforeTheClockAndTheBoardSaysWhy`); `ShippedMissionChaosTest` (`noTryOfSnalskjutsLeftByTheShortPushWaitsForTheClock`) |
+| 79.N2b a try that falls back is ended only near the giant (3 000 e) | **not caught** |
+| 79.N3 the try ends at once, before its text is read (0.1 s) | `SnalskjutsTest` (`aShipThatComesIntoTheLaneTooSlowIsToldSoAndTheTryEnds`, `aBurnMadeTooEarlyOrTooLateEndsTheTryBeforeTheClockAndTheBoardSaysWhy`) |
+| 79.N4 runt is told at the sling again | `SnalskjutsTest` (`aBurnMadeTooEarlyOrTooLateEndsTheTryBeforeTheClockAndTheBoardSaysWhy`) |
+| 79.N5 no text for a ship into the lane too slow | `SnalskjutsTest` (`aShipThatComesIntoTheLaneTooSlowIsToldSoAndTheTryEnds`) |
+| 79.N6 the text at the burn does not name the meter (its old words) | `SnalskjutsTest` (`aBurnMadeTooEarlyOrTooLateEndsTheTryBeforeTheClockAndTheBoardSaysWhy`) |
+| 79.N7 the zones out of the pull lie inside it (4 800 e) | `SnalskjutsTest` (`theZonesOfOpenSpaceLieWhereTheGiantDoesNotPullAndCoverTheFieldBeyondItsPull`) |
+| 79.N8 Snålskjuts' summary names no speed (its old words) | `SnalskjutsTest` (`aBurnMadeTooEarlyOrTooLateEndsTheTryBeforeTheClockAndTheBoardSaysWhy`) |
+| 76.K1 the turret takes more hits than the clock gives time for (hull 100 000) | `KroktaSkottTest` (`theMissionEndsWhenItsTimeIsUpAndAShipLostComesBackInTheShadow`, `kroktaSkottIsWonFromTheMenuByShotsBentRoundThePlanet`); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.K2 a jammed zone does not jam (the north one) | `KroktaSkottTest` (`noStraightShotReachesTheTurretFromAnywhereTheCannonCanBeFired`, `whereTheTurretSeesTheShipItCannotFireAndTheTurretDoes`) |
+| 76.K3 Krökta skott has no clock | `KroktaSkottTest` (`theMissionEndsWhenItsTimeIsUpAndAShipLostComesBackInTheShadow`, `theSummaryOfALostMissionNamesEveryWayItIsLost`) |
+| 76.K4 the planet hardly pulls (surface gravity 5) | `KroktaSkottTest` (3 tests); `ShippedMissionChaosTest` (`theRunsRuleSeesAShipLeftStandingOnAPlanetWhoseGroundDoesItNoHarm`, `everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`, `everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.K5 the turret stands beside the planet's shadow (400 e north) | `KroktaSkottTest` (5 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.K6 a soft edge, beyond which nothing is jammed | `KroktaSkottTest` (`noStraightShotReachesTheTurretFromAnywhereTheCannonCanBeFired`) |
+| 76.K7 a smaller planet (radius 110), which hides less | `KroktaSkottTest` (3 tests); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.K8 the mast cannot be destroyed (hull 0) | `KroktaSkottTest` (11 tests); `ShippedMissionChaosTest` (3 tests); `ShippedMissionsTest` (6 tests) |
+| 77.H4 the turret's close defence does no harm | `KroktaSkottTest` (`eachWayOfLosingAShipIsToldOnTheBoardByItsOwnTextUntilTheNextShipComes`, `theTurretIsNotRammedAShipFlownAtItIsLostBeforeItComesThere`) |
+| 77.H4b the turret's close defence is weak (60 a second) | `KroktaSkottTest` (`eachWayOfLosingAShipIsToldOnTheBoardByItsOwnTextUntilTheNextShipComes`, `aShipLostInTheCloseDefenceLeavesNoMarkOnHowTheNextIsToldLost`) |
+| 77.M1 the radar mast stands beside the turret (100 e north of it) | `KroktaSkottTest` (3 tests) |
+| 77.B1k Svartklotet's ground does no harm | `KroktaSkottTest` (3 tests); `ShippedMissionChaosTest` (`theRunsRuleSeesAShipLeftStandingOnAPlanetWhoseGroundDoesItNoHarm`); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`) |
+| 78.K4 a ship lost in the close defence is told the turret's text | `KroktaSkottTest` (`eachWayOfLosingAShipIsToldOnTheBoardByItsOwnTextUntilTheNextShipComes`, `aShipLostInTheCloseDefenceLeavesNoMarkOnHowTheNextIsToldLost`) |
+| 78.K5 the flag for the ground is never set | `KroktaSkottTest` (`eachWayOfLosingAShipIsToldOnTheBoardByItsOwnTextUntilTheNextShipComes`) |
+| 78.K6 the flag for the close defence is never cleared | `KroktaSkottTest` (`aShipLostInTheCloseDefenceLeavesNoMarkOnHowTheNextIsToldLost`) |
+| 78.K7 the turret's hull is 60 again | **not caught** |
+| 79.K1 the hint comes at a fixed 40 s again | `KroktaSkottTest` (`theHintAtFortySecondsWaitsUntilALossTextHasStoodLongEnoughToBeRead`) |
+| 79.K2 the flag for a ship just lost is never cleared | `KroktaSkottTest` (`theHintAtFortySecondsWaitsUntilALossTextHasStoodLongEnoughToBeRead`) |
+| 79.K3 the hint waits one second after a loss, not five | `KroktaSkottTest` (`theHintAtFortySecondsWaitsUntilALossTextHasStoodLongEnoughToBeRead`) |
+| 79.K4 Krökta skott's summary names no cause (its old words) | `KroktaSkottTest` (`theSummaryOfALostMissionNamesEveryWayItIsLost`) |
+
+**The count.** 46 faults were planted; 44 were caught. Not caught: 79.N2b, 78.K7.
+
+- **Not caught: 79.N2b, the 4 000 e zone's event taken away.** The 3 000 e zone alone still ends every try flown before the clock: seed 5019, on its closed orbit, comes back within 3 000 e at about 77 s and would end at about 83 s instead of 74 s (read from the probe's track, not flown with the fault). The 4 000 e zone ends such a try sooner; it is a quickener, not a guard, and is said here so that nobody takes it for one.
+- **Not caught: 78.K7, the turret's hull back at 60**, as in the second addendum: a margin, not a guard.
+- **Caught only after a test was added:** 79.N7 (the zones of open space drawn inside the pull, so that the speed out of it is judged where the giant still pulls) was not caught in the first run, and is caught by the test of the zones' premise. Snålskjuts' faults were then all planted again with the final tests, the six chaos seeds' test among them; its rows are from that run.
+- **Refused before any test flies:** 76.K8, as before.
+- **77.M1 and 76.K5** were planted as the mast 100 e north of the turret and the turret 400 e north, since the files do not keep where the mast stood before the second review.
+
+### What was not fixed, and why
+
+- **Bärgning's rammed capsules** (D4): the format sees whether a capsule is on the tether, not how it got its speed. A guard that ends the mission for a capsule leaving the star's pull off the tether would stop the reviewer's flight, not the one that hooks at once, and would lose the mission for a capsule nudged across the pull's edge. Question 20.
+- **Bärgning's counter** counts let-goes, not capsules (above).
+- **Slungan's `tips` at 70 s** replaces the moon's text for a ship still on the moon: nothing sees a ship standing on a moving body.
+- **Snålskjuts:** a ship out of the pull just under 450 could in principle top up to exactly the cap and be taken by the lane, and is ended; a ship that came out fast and falls back is ended by rule, not because it cannot win; a wide closed orbit can still wait for the clock.
+- **Krökta skott's hint** comes at the first whole second after five quiet seconds, so up to six seconds late.
+- **`quick`** took 81 s on the final files with every test run again and no build cache, at a load average of 11 to 17 from other work on the machine; earlier, at a load average near 40, it took 82 to 92 s. The tests added here take about five seconds by their own times. Near the limit of 90 s; nothing here was made faster.
+
+### Consequences
+
+- **Tests added** (`client-core`): eight, named above: one in `BargningTest`, one in `SlunganTest`, three in `SnalskjutsTest`, two in `KroktaSkottTest` and one in `ShippedMissionChaosTest`. By their own times they take about five seconds; the table of Snålskjuts flies its 33 tries in about a second, since its pilot predicts the path only during the push.
+- **How Snålskjuts' level looks** has changed and was not looked at: plain outlines of a circle 5 030 e round Jätten, just outside the faint ring of its pull, with a line out from it to the west and one to the east at the giant's height, to 1 200 e beyond the field, and two more circles, 4 000 and 3 000 e. No probe image shows this level.
+- **Probe images:** `./gradlew :client-gdx:renderTest` was run on the final files with the display awake and passed: 49 tests in four classes, the reference images among them. No image moved.
+- **Not shown by a test, and not to be judged by the builder:** whether a player reads the six seconds' text and understands why the try is over; whether "one pass per try" feels fair; whether the outlines round Jätten help or clutter; whether the moon's text, told once, is enough for a player stuck there; whether ramming capsules feels like cheating; sound.
+
+### Questions for the customer, new and corrected
+
+- **16, corrected. Bärgning's weapons are locked over the whole level**, so that no shot or bomb can push a capsule home. The ship's hull still can: a strike below about 114 e/s of closing speed does a capsule no harm, and rammed home in the star's order the capsules are won with three stars. Is a rescue mission without weapons the one wanted?
+- **17, corrected. Krökta skott's turret takes six hits** (hull 90, was 60 and four hits), so that three wrecks leave more than half of it. Or shall a wreck's shrapnel not hurt a turret at all (question 3)?
+- **20. Bärgning: shall a capsule pushed home by the hull count as rescued?** If not: shall the mission format be able to see whether a cargo is towed (for example a condition "towed out of a zone", or a Deliver goal that asks the cargo to have been on the tether since it left a zone), or shall a strike hurt a capsule at a lower speed than it hurts a ship?
+- **21. Snålskjuts: one pass per try.** A ship that comes out of the giant's pull below 450, falls back toward it after its pass, or comes into the lane too slow is told so, and the try ends six seconds later. Is that the rule wanted, or shall a try go on to the clock while it might in principle still win?
+- **22. Slungan's moon text is told once per mission.** Enough, or shall it come again after a while for a player still standing there?
