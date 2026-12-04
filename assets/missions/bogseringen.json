@@ -15,7 +15,7 @@
   "timers" : [ ],
   "texts" : [ {
     "id" : "start",
-    "text" : "Vraket faller mot Blyklotet. Flyg dit, lägg dig intill med samma fart och haka i det med vajern."
+    "text" : "Vraket faller mot Blyklotet. Lägg dig intill med samma fart och haka i det: vajern är Enter, om tangenterna inte är ändrade."
   }, {
     "id" : "hakad",
     "text" : "Vraket väger mer än du. Gasa mjukt tills vajern är sträckt, annars brister den, och dra sedan mot varvet."

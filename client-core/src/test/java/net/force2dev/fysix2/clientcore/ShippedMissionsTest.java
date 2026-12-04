@@ -30,6 +30,7 @@ import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MissionStatus;
+import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -111,6 +112,69 @@ class ShippedMissionsTest {
     assertEquals(shipped, MissionScripts.SCRIPTS.keySet().stream().sorted().toList());
     assertEquals(shipped, offered);
     assertEquals(files("campaigns"), GameData.CAMPAIGNS.stream().sorted().toList());
+  }
+
+  /** Every word a player of a mission is shown: its briefing, texts, goals and summaries. */
+  private static List<String> words(MissionDef mission) {
+    List<String> words = new ArrayList<>();
+    words.add(mission.briefing());
+    words.add(mission.summaryWon());
+    words.add(mission.summaryLost());
+    mission.texts().forEach(text -> words.add(text.text()));
+    mission.goals().forEach(goal -> words.add(goal.text()));
+    return words;
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void everyShippedMissionsTextFitsTheBoardAndWritesItsDecimalsAsTheDisplayDoes() {
+    // The display shows a mission's text on one line and writes a number with decimals with a
+    // point (Texts.number); Snålskjuts' goal wrote 2,5 (the playtest leader's P22).
+    List<String> wrong = new ArrayList<>();
+    for (String file : files("missions")) {
+      MissionDef mission = MissionRun.mission(file);
+      for (MissionDef.Text text : mission.texts()) {
+        if (text.text().length() > 125) {
+          wrong.add(file + " " + text.id() + ": " + text.text().length() + " characters");
+        }
+      }
+      for (String said : words(mission)) {
+        if (said.matches("(?s).*\\d,\\d.*")) {
+          wrong.add(file + ": a decimal comma in \"" + said + "\"");
+        }
+      }
+    }
+    assertEquals(List.of(), wrong);
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void everyCargoMissionNamesTheTethersKeyOnTheBoardBeforeTheCargoIsFirstHooked() {
+    // The mission review's M9 (docs/adr/0077, addendum): the tether's key was named in the
+    // briefings only, and starting a mission again skips its briefing. Each mission with cargo is
+    // flown by its script until its ship first holds a cargo on its tether; the last text the
+    // board was given before that names the key, as the briefings do.
+    List<String> cargoMissions = new ArrayList<>();
+    for (String file : files("missions")) {
+      if (MissionRun.level(file).cargo().isEmpty()) {
+        continue;
+      }
+      cargoMissions.add(file);
+      MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), file);
+      assertTrue(
+          match.fly(
+              MissionRun.script(file),
+              120,
+              () -> match.view().tethers().stream().anyMatch(held -> held.slot() == 0)),
+          file + ": the script hooked a cargo");
+      List<SimEvent.MissionText> told = match.told(SimEvent.MissionText.class);
+      assertTrue(!told.isEmpty(), file + ": a text was told");
+      String last = told.getLast().text();
+      assertTrue(
+          last.contains("Enter") && last.contains("om tangenterna inte är ändrade"),
+          file + ": the board's text when the cargo was hooked: " + last);
+    }
+    assertEquals(4, cargoMissions.size(), "the four cargo missions: " + cargoMissions);
   }
 
   @Test

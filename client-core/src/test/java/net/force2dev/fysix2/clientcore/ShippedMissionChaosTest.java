@@ -147,6 +147,41 @@ class ShippedMissionChaosTest {
     }
   }
 
+  @Test
+  @Krav("FX_R09.16")
+  void theScriptWinsTheRunsTheMissionReviewFoundItWaitingInForTheClock() {
+    // The second mission review's M12 (docs/adr/0077, addendum): after the short push, the
+    // script waited for the clock in Kometen's seed 5003 (the ship set down on the station, and
+    // taken by the script for landed on the comet) and Budet's 5009 and 5032 (the box swinging
+    // over the drop for good, and the script waiting for it to slow).
+    GameData data = MissionRun.shipped();
+    long[] pushed = new long[1];
+    for (Object[] run :
+        new Object[][] {
+          {"missions/kometen.json", 5003L},
+          {"missions/budet.json", 5009L},
+          {"missions/budet.json", 5032L}
+        }) {
+      String file = (String) run[0];
+      long seed = (Long) run[1];
+      Counts counts = new Counts();
+      play(
+          data,
+          file,
+          MissionRun.mission(file),
+          MissionRun.level(file),
+          new SplittableRandom(seed),
+          seed,
+          5,
+          pushed,
+          counts);
+      assertEquals(
+          1,
+          counts.wonByScript,
+          file + ", seed " + seed + ": " + counts.lostAfter + " " + counts.onTheClock);
+    }
+  }
+
   /** How one mission's runs went. */
   private static final class Counts {
     /** Runs over before the script took over, by how they ended. */
@@ -169,6 +204,12 @@ class ShippedMissionChaosTest {
 
     /** The same for the runs lost on the clock with an empty tank at the end. */
     final List<Double> dryWaits = new ArrayList<>();
+
+    /**
+     * The runs lost on the clock after the script took over, each by its seed and how the ship
+     * stood at the end: a failure of the script, or a state of the mission, to be looked at.
+     */
+    final List<String> onTheClock = new ArrayList<>();
   }
 
   /**
@@ -185,11 +226,12 @@ class ShippedMissionChaosTest {
       all.put(file, counts);
       MissionDef mission = MissionRun.mission(file);
       LevelDef level = MissionRun.level(file);
+      long[] seed = {base};
       try {
         Props.forAll(
             seeds,
             base,
-            random -> play(data, file, mission, level, random, seconds, pushed, counts));
+            random -> play(data, file, mission, level, random, seed[0]++, seconds, pushed, counts));
       } catch (AssertionError e) {
         String why = e.getCause() == null ? "" : ": " + e.getCause().getMessage();
         throw new AssertionError(file + ": " + e.getMessage() + why, e);
@@ -251,6 +293,18 @@ class ShippedMissionChaosTest {
               median(c.waits),
               median(c.dryWaits)));
     }
+    text.append(
+        "\nThe runs lost on the clock after the script took over, by seed, with the fuel in the"
+            + " tank and the lives left at the end:\n\n");
+    for (Map.Entry<String, Counts> entry : all.entrySet()) {
+      List<String> lost = entry.getValue().onTheClock;
+      text.append(
+          String.format(
+              Locale.ROOT,
+              "- %s: %s\n",
+              entry.getKey().replace("missions/", "").replace(".json", ""),
+              lost.isEmpty() ? "none" : String.join("; ", lost)));
+    }
     return text.toString();
   }
 
@@ -283,6 +337,7 @@ class ShippedMissionChaosTest {
       MissionDef mission,
       LevelDef level,
       SplittableRandom random,
+      long seed,
       int seconds,
       long[] pushed,
       Counts counts) {
@@ -366,6 +421,13 @@ class ShippedMissionChaosTest {
     String how = how(match, mission);
     counts.lostAfter.merge(how, 1, Integer::sum);
     if (how.equals("lost: clock")) {
+      counts.onTheClock.add(
+          String.format(
+              Locale.ROOT,
+              "%d (fuel %.0f, lives %d)",
+              seed,
+              match.view().status(0).fuel(),
+              match.view().status(0).lives()));
       counts.waits.add(end.seconds() - handedAt);
       if (dry(match.view())) {
         counts.dryWaits.add(end.seconds() - handedAt);

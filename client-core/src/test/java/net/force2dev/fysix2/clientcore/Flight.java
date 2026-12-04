@@ -404,13 +404,15 @@ final class Flight {
    *
    * @param name the body
    * @param angle where on the body the spot is: the way from its centre, in radians
-   * @return true once the ship stands landed
+   * @return true once the ship stands landed on the body; a ship landed elsewhere, as on a pad,
+   *     lifts and flies there
    */
   boolean land(String name, double angle) {
-    if (ship.landed()) {
+    BodyState body = body(name);
+    double from = Math.hypot(ship.x() - body.x(), ship.y() - body.y());
+    if (ship.landed() && from < body.radius() + ship.radius() + LANDING_HEIGHT) {
       return true;
     }
-    BodyState body = body(name);
     double nx = Math.cos(angle);
     double ny = Math.sin(angle);
     double ground = body.radius() + ship.radius();

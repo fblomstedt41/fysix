@@ -11,23 +11,32 @@
   },
   "timeLimit" : 180.0,
   "counters" : [ ],
-  "flags" : [ ],
+  "flags" : [ "i banan", "i hettan" ],
   "timers" : [ ],
   "texts" : [ {
     "id" : "start",
     "text" : "Kometen går sitt varv på en minut. Flyg ikapp den, håll dess fart och sjunk ner mot ytan med nosen uppåt."
   }, {
     "id" : "landad",
-    "text" : "Landad! Sonden ligger intill. Haka i den med vajern, lyft och flyg hem till stationen."
+    "text" : "Landad! Sonden ligger intill. Haka i den med vajern, Enter om tangenterna inte är ändrade, och lyft."
   }, {
     "id" : "hakad",
     "text" : "Sonden är med. Släpp den med vajerknappen när den hänger över lossplatsen vid stationen."
   }, {
     "id" : "borta",
-    "text" : "Sonden kom bort och ligger åter i kometens bana. Kometen tar upp den på nästa varv."
+    "text" : "Sonden kom bort och är tillbaka i kometens bana, där den satt. Kartan (N) visar var kometen och sonden är."
   }, {
     "id" : "igen",
-    "text" : "Kometen går fortare än en landning tål. Håll samma fart som den innan du sätter ner."
+    "text" : "Skeppet gick förlorat mot kometen. Den går fortare än en landning tål: håll samma fart som den innan du sätter ner."
+  }, {
+    "id" : "hettan",
+    "text" : "Glödens hetta bränner skrovet! Vänd utåt: kometen går runt stjärnan på avstånd."
+  }, {
+    "id" : "glöden",
+    "text" : "Glödens hetta tog skeppet. Kometen går runt stjärnan på avstånd: håll dig lika långt ut."
+  }, {
+    "id" : "förlorat",
+    "text" : "Skeppet gick förlorat. Ett nytt står på plattan vid stationen."
   } ],
   "goals" : [ {
     "id" : "landa",
@@ -213,12 +222,183 @@
       "value" : 0.0,
       "option" : ""
     },
-    "conditions" : [ ],
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "i banan",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    }, {
+      "type" : "flag",
+      "name" : "i hettan",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
     "actions" : [ {
       "type" : "text",
       "name" : "igen",
       "object" : "",
       "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "glöden",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "i hettan",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "glöden",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "förlorat",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "i banan",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "förlorat",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "in i banan",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "kometens bana",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "i banan",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "ur banan",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "kometens bana",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "leave"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "i banan",
+      "object" : "",
+      "option" : "clear",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "in i hettan",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "Glödens hetta",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "i hettan",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "hettan",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "ur hettan",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "Glödens hetta",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "leave"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "i hettan",
+      "object" : "",
+      "option" : "clear",
       "x" : 0.0,
       "y" : 0.0,
       "value" : 0.0,

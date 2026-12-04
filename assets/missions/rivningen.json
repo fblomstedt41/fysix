@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Rivningen",
   "level" : "levels/depan.json",
-  "briefing" : "Depån är en sluten bunker: ingen kanon når in genom murarna, och en bomb mot muren rår inte på reaktorn därinne. Men tryckvågor går genom väggar. Innanför västra muren står en rad tunnor som leder fram till reaktorn och förrådet. En bomb mitt på västra muren tänder den första tunnan, och sedan tänder varje smäll nästa. Vakttornet på bunkerns hörn täcker västsidan; norrifrån ser det dig inte. Släpp bomben på håll, vänd och dra på efterbrännaren: reaktorns tryckvåg förstör den som är kvar vid muren, skadar på längre håll och kastar iväg resten. Ett skepp som vågen tar är uppdraget förlorat. Du har tre bomber. Bomben släpps med minus (-) och efterbrännaren tänds med komma för spelare 1, om tangenterna inte är ändrade.",
+  "briefing" : "Depån är en sluten bunker: ingen kanon når in genom murarna, och en bomb mot muren rår inte på reaktorn därinne. Men tryckvågor går genom väggar. Innanför västra muren står en rad tunnor som leder fram till reaktorn och förrådet. En bomb mitt på västra muren tänder den första tunnan, och sedan tänder varje smäll nästa. Vakttornet på bunkerns hörn täcker västsidan; norrifrån ser det dig inte. Släpp bomben på håll och vänd genast bort från muren; efterbrännaren förlåter en sekunds tvekan. Reaktorns tryckvåg förstör den som är kvar vid muren, skadar på längre håll och kastar iväg resten. Ett skepp som vågen tar är uppdraget förlorat. Du har tre bomber, och bränslet tar inte slut här. Bomben släpps med minus (-) och efterbrännaren tänds med komma för spelare 1, om tangenterna inte är ändrade.",
   "start" : {
     "ship" : "fighter",
     "ability" : "afterburner",
@@ -245,7 +245,13 @@
       "value" : 0.0,
       "option" : ""
     },
-    "conditions" : [ ],
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "reaktorn gick",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
     "actions" : [ {
       "type" : "text",
       "name" : "igen",
@@ -298,9 +304,9 @@
     "damage" : 60.0
   }, {
     "seconds" : 46.0,
-    "fuel" : 52.0,
+    "fuel" : 0.0,
     "damage" : 10.0
   } ],
   "summaryWon" : "Depån är borta. En bomb och fyra smällar: varje tryckvåg tände nästa.",
-  "summaryLost" : "Depån står kvar. Kanonen når inte in. Bomba mitten av västra muren, så tänder tunnorna varandra ända in till reaktorn."
+  "summaryLost" : "Depån står kvar, eller så tog reaktorns tryckvåg skeppet. Bomba mitten av västra muren på håll, så tänder tunnorna varandra ända in till reaktorn, och vänd genast bort från muren."
 }

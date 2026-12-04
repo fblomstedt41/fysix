@@ -231,4 +231,105 @@ class SlunganTest {
     assertTrue(fastest[0] < asked - 30, "with the afterburner as fast as " + fastest[0]);
     assertEquals(GoalStatus.State.PENDING, burner.goal("porten").state());
   }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theClockGivesThreePassesOfTheMoonAScriptHeldBackPastTheSecondStillWinsOnTheThird() {
+    MissionDef mission = MissionRun.mission(FILE);
+    // The second mission review's M2 (docs/adr/0077, addendum): the clock allowed exactly two
+    // passes of the moon, 9.2 s before it ran out; one mistake, and the second was the clock.
+    // The script held back, with no key, until it takes the first pass, the second or the third.
+    List<String> runs = new ArrayList<>();
+    double before = -60;
+    int stars = MissionDef.MOST_STARS;
+    for (double held : new double[] {0, 40, 110}) {
+      MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+      MissionPilot script = MissionRun.script(FILE);
+      match.fly(
+          flight -> {
+            if (match.mission().seconds() >= held) {
+              script.fly(flight);
+            }
+          },
+          mission.timeLimit() + 5,
+          () -> match.mission().over());
+      String told =
+          String.format(
+              Locale.ROOT,
+              "held back %.0f s: %s at %.1f s with %d stars",
+              held,
+              match.mission().won() ? "won" : "lost",
+              match.mission().seconds(),
+              match.mission().stars());
+      runs.add(told);
+      assertTrue(match.mission().won(), told + "; all: " + runs);
+      assertTrue(match.mission().seconds() > before + 60, "a later pass: " + runs);
+      assertTrue(match.mission().stars() <= stars, "no more stars for a later pass: " + runs);
+      before = match.mission().seconds();
+      stars = match.mission().stars();
+    }
+    assertTrue(before < mission.timeLimit() - 5, "the third pass is inside the clock: " + runs);
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aShipStandingOnTheMoonIsToldThatTheAfterburnerLiftsItAndItDoes() {
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    // The second mission review's M1: a ship landed on the moon, without the afterburner, stood
+    // to the clock, and only the briefing said how to get off. Landed on the moon's near side.
+    assertTrue(
+        match.fly(
+            flight -> {
+              BodyState moon = flight.body("Månen");
+              flight.land(
+                  moon.id(),
+                  Math.atan2(flight.ship().y() - moon.y(), flight.ship().x() - moon.x()));
+            },
+            60,
+            () -> match.view().ship(0).landed()),
+        "landed on the moon");
+    long landed = match.simulation.tick();
+    // A few seconds of no key: the ship stands, and the board tells it how to get off.
+    assertTrue(
+        match.fly(
+            flight -> {},
+            6,
+            () ->
+                match.told(SimEvent.MissionText.class).stream()
+                    .anyMatch(text -> text.id().equals("månen"))),
+        "the board told of the afterburner; the texts told: "
+            + match.told(SimEvent.MissionText.class).stream()
+                .map(SimEvent.MissionText::id)
+                .toList());
+    SimEvent.MissionText told =
+        match.told(SimEvent.MissionText.class).stream()
+            .filter(text -> text.id().equals("månen"))
+            .findFirst()
+            .orElseThrow();
+    double after = (told.tick() - landed) / 120.0;
+    assertTrue(after >= 2.5 && after <= 4, "told " + after + " s after the landing");
+    assertTrue(match.view().ship(0).landed(), "the ship still stands on the moon");
+    assertTrue(told.text().contains("efterbrännaren"), told.text());
+    // As the text says: the afterburner, pressed anew for each burst, lifts it off.
+    double start = match.mission().seconds();
+    assertTrue(
+        match.fly(
+            flight -> {
+              BodyState moon = flight.body("Månen");
+              double out = Math.atan2(flight.ship().y() - moon.y(), flight.ship().x() - moon.x());
+              if (flight.turnTo(out) < Flight.ROUGH) {
+                flight.thrust();
+                flight.afterburner();
+              }
+            },
+            10,
+            () -> {
+              BodyState moon = match.view().body(1);
+              return Math.hypot(
+                      match.view().ship(0).x() - moon.x(), match.view().ship(0).y() - moon.y())
+                  > moon.range();
+            }),
+        "out of the moon's pull on the afterburner");
+    assertTrue(match.mission().seconds() - start < 5, "in " + (match.mission().seconds() - start));
+  }
 }

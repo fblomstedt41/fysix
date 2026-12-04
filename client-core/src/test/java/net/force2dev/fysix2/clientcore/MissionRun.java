@@ -16,8 +16,11 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.clientcore.api.Action;
+import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
+import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.clientcore.internal.GameData;
 import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
 import net.force2dev.fysix2.format.api.FormatVersion;
@@ -287,6 +290,100 @@ final class MissionRun {
       }
     }
     return result;
+  }
+
+  /**
+   * The mission's text on the display's board in a frame, as far as the board has typed it, without
+   * the sign of a line cut at the pane's edge; empty when none is shown.
+   */
+  static String board(GameSession session) {
+    for (GamePane pane : session.panes(1280, 720)) {
+      for (HudBlock block : pane.hud()) {
+        for (String line : block.lines()) {
+          if (line.startsWith("> ")) {
+            String shown = line.substring(2);
+            return shown.endsWith(TextMetrics.CUT)
+                ? shown.substring(0, shown.length() - TextMetrics.CUT.length())
+                : shown;
+          }
+        }
+      }
+    }
+    return "";
+  }
+
+  /**
+   * What the display's board showed after a ship was lost: its text in every frame from the loss
+   * until three seconds had passed or the next ship was in play, whichever came first.
+   *
+   * @param frames the board's text, frame by frame, as far as it was typed
+   * @param whole false when the mission ended before the three seconds or the next ship
+   */
+  record Loss(List<String> frames, boolean whole) {
+
+    /** Tells whether the board showed one text all through, typed on from its first letter. */
+    boolean stood(String text) {
+      if (!whole || frames.isEmpty() || frames.getLast().isEmpty()) {
+        return false;
+      }
+      for (String shown : frames) {
+        if (!text.startsWith(shown)) {
+          return false;
+        }
+      }
+      return true;
+    }
+  }
+
+  /**
+   * Plays a shipped mission from the menu with a pilot, and tells what the display's board showed
+   * after each ship that was lost.
+   */
+  static List<Loss> lossesOnTheBoard(String file, MissionPilot pilot, double mostSeconds) {
+    List<Loss> losses = new ArrayList<>();
+    List<String> frames = new ArrayList<>();
+    // Whether the ship was lost in the frame before, and whether a loss is being watched.
+    boolean[] down = {false, false};
+    fromMenu(
+        file,
+        pilot,
+        mostSeconds,
+        session -> {
+          boolean destroyed = session.view().status(0).destroyed();
+          if (destroyed && !down[0]) {
+            frames.clear();
+            down[1] = true;
+          }
+          down[0] = destroyed;
+          if (!down[1]) {
+            return;
+          }
+          if (!destroyed || frames.size() >= 3 * 60) {
+            losses.add(new Loss(List.copyOf(frames), true));
+            down[1] = false;
+          } else {
+            frames.add(board(session));
+          }
+        });
+    if (down[1]) {
+      losses.add(new Loss(List.copyOf(frames), false));
+    }
+    return losses;
+  }
+
+  /** The text the mission told last when its ship was first lost; empty when none was lost. */
+  static String toldAtTheLoss(Match match) {
+    long lost = -1;
+    for (SimEvent event : match.events) {
+      if (event instanceof SimEvent.Destroyed d && d.slot() == 0 && lost < 0) {
+        lost = d.tick();
+      }
+    }
+    String told = "";
+    for (SimEvent.MissionText text : match.told(SimEvent.MissionText.class)) {
+      told = text.tick() <= lost ? text.id() : told;
+    }
+    return lost < 0 ? "" : told;
   }
 
   /** Presses and lets go of player 1's keys so that exactly the actions asked for are held. */

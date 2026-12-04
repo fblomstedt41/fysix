@@ -613,6 +613,48 @@ class OvningenTest {
     assertTrue(laps * 4 < coasted, "coasting made the lap in " + laps + " flights of " + coasted);
   }
 
+  @Test
+  @Krav("FX_R02.16")
+  void theOrbitStepSaysThatTheLapCountsOnlyInsideTheFaintRingAndALapOutsideItDoesNot() {
+    MissionDef mission = MissionRun.mission(FILE);
+    String hint = "";
+    for (MissionDef.Text text : mission.texts()) {
+      hint = text.id().equals("bana") ? text.text() : hint;
+    }
+    // The second mission review's M8 (docs/adr/0077, addendum): the lap counts only within the
+    // planet's range, 1 300 e, which the display draws as a faint ring round it (the edge of its
+    // pull), and the step did not say so. A pilot that circles the planet at a steady distance,
+    // once outside the ring and once inside it.
+    assertTrue(hint.contains("svaga ring"), "the step names the ring: " + hint);
+    for (double radius : new double[] {1550, 1050}) {
+      MissionRun.Match match = toTheOrbitStep();
+      BodyState planet = match.view().body(0);
+      double[] swept = {0, Double.NaN};
+      match.fly(
+          flight -> {
+            ShipState ship = flight.ship();
+            double dx = ship.x() - planet.x();
+            double dy = ship.y() - planet.y();
+            double r = Math.hypot(dx, dy);
+            double angle = Math.atan2(dy, dx);
+            if (!Double.isNaN(swept[1]) && Math.abs(r - radius) < 60) {
+              swept[0] += Flight.wrap(angle - swept[1]);
+            }
+            swept[1] = angle;
+            double out = Math.max(-40, Math.min(40, (radius - r) * 0.5));
+            flight.steer(-dy / r * 90 + dx / r * out, dx / r * 90 + dy / r * out, 0.5, true);
+          },
+          200,
+          () -> Math.abs(swept[0]) > 2 * Math.PI + 0.3 || done(match, "bana"));
+      boolean inside = radius < planet.range();
+      assertTrue(Math.abs(swept[0]) > 2 * Math.PI || done(match, "bana"), "a whole turn round");
+      assertEquals(
+          inside,
+          done(match, "bana"),
+          "a lap " + radius + " e from the planet, its ring at " + planet.range());
+    }
+  }
+
   /** A match flown by the script to the fifth step, the ship then at rest at its checkpoint. */
   private static MissionRun.Match toTheOrbitStep() {
     MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
