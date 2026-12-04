@@ -237,6 +237,59 @@ class TestPlayPanelTest {
         "each still hidden, with its own state");
   }
 
+  /**
+   * Three events set off in the same step, a second in, listed in the mission in an order that is
+   * neither their names' nor its reverse; and a fourth half a second later.
+   */
+  private static byte[] oneStepsEvents() {
+    MissionDef mission =
+        new MissionDef(
+            FormatVersion.MISSION,
+            "Samtidigt",
+            "levels/uppdragsprov.json",
+            "",
+            new MissionDef.Start("fighter", "", List.of(), 3),
+            0,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(goal("överlev", MissionDef.Goal.SURVIVE, true, false, "", 600)),
+            List.of(
+                new MissionDef.Event(
+                    "mitten", when(MissionDef.Trigger.TIME, "", 1), List.of(), List.of(), false, 0),
+                new MissionDef.Event(
+                    "sist", when(MissionDef.Trigger.TIME, "", 1.5), List.of(), List.of(), false, 0),
+                new MissionDef.Event(
+                    "början", when(MissionDef.Trigger.TIME, "", 1), List.of(), List.of(), false, 0),
+                new MissionDef.Event(
+                    "slutet",
+                    when(MissionDef.Trigger.TIME, "", 1),
+                    List.of(),
+                    List.of(),
+                    false,
+                    0)),
+            List.of(),
+            "",
+            "");
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    Formats.writeMission(mission, out);
+    return out.toByteArray();
+  }
+
+  @Test
+  @Krav("FX_R11.21")
+  void theEventsSetOffInOneStepAreListedInTheOrderTheyHappenedThatOfTheMission() {
+    GameSessionTest.Game game = testPlayed("uppdrag/samtidigt.json", oneStepsEvents());
+    play(game, 1.7);
+    List<String> lines = panel(game);
+    int events = lines.indexOf("Utlösta händelser:");
+    assertEquals(
+        List.of("  1.0 s  mitten", "  1.0 s  början", "  1.0 s  slutet", "  1.5 s  sist"),
+        lines.subList(events + 1, events + 5),
+        "the three of one step in the mission's order, then the next: " + lines);
+  }
+
   @Test
   @Krav("FX_R11.21")
   void thePanelListsTheLatestEightEventsSetOff() {

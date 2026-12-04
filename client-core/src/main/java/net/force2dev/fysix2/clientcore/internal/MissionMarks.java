@@ -18,8 +18,9 @@ import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
  * Where a mission's goals are in the world (FX_R10.08): the places to reach, hold or bring home to,
- * the objects to destroy or protect, the pickups to collect and the bodies of an aerobatics goal,
- * for the goals that are shown and still pending. The world and the radar mark them.
+ * the objects to destroy or protect and the ships in play of a group to destroy, the pickups to
+ * collect and the bodies of an aerobatics goal, for the goals that are shown and still pending. The
+ * world and the radar mark them.
  */
 final class MissionMarks {
 
@@ -60,6 +61,7 @@ final class MissionMarks {
           for (String name : goal.objects()) {
             object(name, view, marks);
           }
+          group(goal.group(), view, marks);
         }
         case MissionDef.Goal.AEROBATICS -> {
           body(goal.body(), view, marks);
@@ -118,6 +120,20 @@ final class MissionMarks {
       if (view.enemy(s) != null && view.enemy(s).id().equals(name) && !view.status(s).destroyed()) {
         marks.add(new double[] {view.ship(s).x(), view.ship(s).y()});
         return;
+      }
+    }
+  }
+
+  /**
+   * Where each ship in play of a group is now: the ships a goal to destroy a group asks for
+   * (FX_R10.02.02). Empty for a goal that names no group.
+   */
+  private static void group(String name, WorldView view, List<double[]> marks) {
+    for (int s = 0; s < view.shipCount() && !name.isEmpty(); s++) {
+      if (view.enemy(s) != null
+          && view.enemy(s).group().equals(name)
+          && !view.status(s).destroyed()) {
+        marks.add(new double[] {view.ship(s).x(), view.ship(s).y()});
       }
     }
   }

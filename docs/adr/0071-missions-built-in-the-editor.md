@@ -386,3 +386,27 @@ The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`) j
 | CPa opening a campaign lets the level's checkpoint go | `CampaignTool.open` | `CheckpointPlayTest.aCampaignOpenedLeavesTheCheckpointOfTheMissionInHand` |
 
 **Requirements.** FX_R10.12, FX_R11.16, FX_R11.21 and FX_R11.28 were `klar` and stay so. **Not shown by a test:** that the panel can be read during a test play and the button found, which is a person's; no image was looked at or changed for this.
+
+## Addendum, 2026-12-04: the third audit, the editor's side (round 2's notes 2 and 8, and a locked mission in the editor)
+
+The third requirements audit at the W7 gate (`docs/waves/W7/krav-runda-3.md`, sections 2 and 5) left three things open on the editor's side: a locked mission that the editor opens (its note 1), and the second halves of round 2's notes 2 and 8.
+
+**A locked mission of the shipped campaign is opened and test played in the editor.** The editor's file list offers every shipped mission, and a test play flies one from its start to its end, whether the player has opened it in the campaign or not. Nothing is won by it: a test play ends in the editor, without the results and without keeping progress. **Nothing is changed;** it is question 9 below.
+
+**The order of one step's events in the panel (FX_R11.21; round 2's note 2, and its fault PNp of note 9).** That the panel lists the events of one step in the order they happened was held only by `CheckpointPlayTest.aTestPlayStartsFromTheCheckpointAnEarlierOneSavedWithTheMissionsStateAsSaved`, which cites FX_R11.28. Planted again in a form of my own (`TestPanel.accept` puts each event before those of its own step, so that one step's events are listed backwards), with `TestPlayPanelTest` run: it passed. Added, `TestPlayPanelTest.theEventsSetOffInOneStepAreListedInTheOrderTheyHappenedThatOfTheMission` (FX_R11.21): three events set off a second in, listed in the mission in an order that is neither their names' nor its reverse, and a fourth half a second later. The panel lists the three at 1.0 s in the mission's order, then the fourth. The fault is caught by it. The checkpoint's test keeps its one tag; the new test is the panel's own.
+
+**A mission that starts the player in a ship the game has none of (FX_R11.12; round 2's note 8, its second half).** Round 2 read it and did not run it: such a mission's match cannot be made, and the start point of a level made for missions only was then judged by nothing. Run now: `CheckOfModesAndGoalsTest.aStartPointInAWallOrABodyOrPulledTooHardIsAnErrorInALevelForEveryMode` has a fourth case, a level for missions only whose mission starts the player in `pråmen`. Written first and seen to fail: the check listed the ship and not the wall over the start point.
+
+- **The fix**, in `editor-core` (`Checks.problems`, `Checks.missionMatches`): the mission's match tells whether it was made. When it was not, the start point of a level made for missions only is judged as without a mission, as the check's comment already said of a mission that is not whole yet or names what the level lacks; the comment now names this case too.
+- Now the check lists the ship, and the wall, the body and the pull over the start point, each as for the other missions of the test. With the fix taken back (the match told as made when it was not), the test fails again.
+
+**Planted again**, each alone, the named test task run, and the file put back by writing its text again.
+
+| Fault | Where | Before the test | Now caught by |
+|---|---|---|---|
+| PNp the events of one step listed backwards | `TestPanel.accept` | passed `TestPlayPanelTest` | `TestPlayPanelTest.theEventsSetOffInOneStepAreListedInTheOrderTheyHappenedThatOfTheMission` |
+| N8s a mission's match that could not be made counted as made | `Checks.missionMatches` | the code as it was: the test, written first, failed on it | `CheckOfModesAndGoalsTest.aStartPointInAWallOrABodyOrPulledTooHardIsAnErrorInALevelForEveryMode` |
+
+**Requirements.** FX_R11.12 and FX_R11.21 were `klar` and stay so. Round 2's note 9 in the mission lines (S11b, S05a) is `0067`'s addendum of the same day.
+
+**Question for the customer, 9.** A mission of the shipped campaign that the player has not yet opened can be opened in the editor and test played from its start to its end; nothing is won by it, and the campaign's lock is not touched. Is that wanted, or should the editor offer only the shipped missions the player has opened, or show the others without a test play?

@@ -210,6 +210,18 @@ class CheckOfModesAndGoalsTest {
     naming.apply(new Edit.SetMissionField("goals.0.place", "borta"));
     assertEquals(1, errors(naming).size(), errors(naming).toString());
     theFirstStartIsJudged(naming, "with a goal that names a zone the level lacks");
+    // And with a mission that starts the player in a ship the game has none of, so that no match of
+    // the mission can be made (round 2's note 8): that is listed, and the start point is judged.
+    LevelDocument unseated = wholeLevelFor(LevelDef.MODE_MISSION);
+    mission(unseated);
+    unseated.apply(new Edit.SetMissionField("start.ship", "pråmen"));
+    List<String> unseatedErrors = errors(unseated);
+    assertEquals(1, unseatedErrors.size(), unseatedErrors.toString());
+    assertTrue(
+        unseatedErrors.get(0).startsWith("mission: start: ")
+            && unseatedErrors.get(0).contains("'pråmen'"),
+        unseatedErrors.toString());
+    theFirstStartIsJudged(unseated, "with a mission that starts the player in a ship not had");
   }
 
   @Test
