@@ -32,8 +32,8 @@
   "doors" : [ ],
   "cargo" : [ {
     "id" : "slak",
-    "x" : 1100,
-    "y" : 1060,
+    "x" : 1040,
+    "y" : 1000,
     "radius" : 8,
     "mass" : 5,
     "fragility" : 1

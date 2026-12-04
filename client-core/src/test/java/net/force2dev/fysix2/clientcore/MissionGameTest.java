@@ -360,6 +360,50 @@ class MissionGameTest {
   }
 
   @Test
+  @Krav("FX_R13.06")
+  void theResultsTableOfAMissionCountsItsTimeAndFuelToTheMissionsEndAsTheStarsDo() {
+    // The engine is held from the start and through the two seconds between the win and the
+    // results. The table and the stars' line are of one flight, and must not give two times and
+    // two fuels for it (image review W7, round 2, D2).
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            java.util.Map.of("missions/prov.json", wonAfterASecond()),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    game.press("Enter");
+    game.session.input().keyDown("Up");
+    game.playUntilResults(10);
+    game.session.input().keyUp("Up");
+    List<String> lines = game.menu().lines();
+    String stars =
+        lines.stream().filter(line -> line.startsWith("Stjärnor")).findFirst().orElseThrow();
+    java.util.regex.Matcher judged =
+        java.util.regex.Pattern.compile("tid ([0-9.]+) s, bränsle ([0-9.]+),").matcher(stars);
+    assertTrue(judged.find(), stars);
+    double seconds = Double.parseDouble(judged.group(1));
+    double fuel = Double.parseDouble(judged.group(2));
+    assertTrue(fuel > 0, "the engine burnt fuel: " + stars);
+    String row =
+        lines.stream().filter(line -> line.startsWith("Spelare 1")).findFirst().orElseThrow();
+    // Spelare 1, then shots, hits, kills, losses, crashes, the flight time with its s, the fuel.
+    java.util.regex.Matcher counted =
+        java.util.regex.Pattern.compile("Spelare 1(?:\\s+\\d+){5}\\s+(\\d+) s\\s+(\\d+)\\s")
+            .matcher(row);
+    assertTrue(counted.find(), row);
+    double tableSeconds = Double.parseDouble(counted.group(1));
+    double tableFuel = Double.parseDouble(counted.group(2));
+    assertEquals(seconds, tableSeconds, 0.6, "the table's flight time is the mission's: " + row);
+    assertEquals(fuel, tableFuel, 0.6, "the table's fuel is the mission's: " + row);
+  }
+
+  @Test
   @Krav({"FX_R18.09", "FX_R18.23", "FX_R09.01.03"})
   void aMissionIsRecordedWithItsMissionAndDifficultyAndPlaysBackToTheSameEnd() {
     java.util.Map<String, byte[]> files = java.util.Map.of("missions/prov.json", wonAfterASecond());

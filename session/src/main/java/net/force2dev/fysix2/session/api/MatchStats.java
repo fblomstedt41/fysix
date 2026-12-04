@@ -30,6 +30,7 @@ public final class MatchStats implements EventSink, Match.InputListener {
   private final double[] fuelUsed;
   private final double[] topSpeed;
   private final double[] lastFuel;
+  private boolean missionOver;
 
   /**
    * Starts counting at the start of a match.
@@ -80,6 +81,13 @@ public final class MatchStats implements EventSink, Match.InputListener {
 
   @Override
   public void stepped(TickInput input) {
+    // A mission that is over is no longer flown, though the match goes on a moment before its
+    // results: its flight time, fuel and top speed are those up to the step that ended it, as the
+    // mission's own time and fuel are (docs/adr/0078).
+    if (missionOver) {
+      return;
+    }
+    missionOver = view.mission().over();
     for (int i = 0; i < shots.length; i++) {
       ShipState ship = view.ship(i);
       ShipStatus status = view.status(i);
