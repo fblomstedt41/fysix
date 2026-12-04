@@ -442,3 +442,74 @@ The second requirements audit at the W7 gate (`docs/waves/W7/krav-runda-2.md`) f
 | P13b a key someone has is given to a later player | `SettingsEditor.withMissingKeys` | none: equivalent, see above |
 
 **Requirements.** FX_R16.08 and FX_R10.08 are `klar` again: the walls, the own position in each pane, and a goal's mark that goes when the goal is reached and comes when a goal is shown, in the world, on the radar and on the map. **Not shown by a test:** that the marks and the map are seen and understood, which is a person's; no image was looked at or changed for this.
+
+## Addendum 2026-12-04: the third audit, the board, the lock and the map (FX_R10.07, FX_R10.11, FX_R16.08)
+
+The third requirements audit at the W7 gate (`docs/waves/W7/krav-runda-3.md`) found the earlier fixes holding and the three requirements still partly shown: of its new faults aimed at their clauses, F07a, F07c, L11a, L11b, K16a, K16b and K16c passed every test (its D1, D2 and D4). Its remark on method is followed here: **the tests are written from each requirement's clauses and from the kinds the format, the menus and the shipped files have, not from the list of faults.** Each clause is asserted over each kind in one table-driven test where the behaviour lives, with missions and levels made in the test. **No production code changed for these three:** the game did what the clauses ask, and what was missing was in the tests. The goals (FX_R10.08) are `0067`'s addendum of the same day.
+
+### FX_R10.07, the board
+
+Clauses: (1) the texts are shown on a message board; (2) typed character by character; (3) with a sound; (4) as a briefing before the mission; (5) as a summary after it.
+
+Kinds: the three boards (the briefing's screen, the display's line of a mission's text, the results' board); every text of a mission (the briefing, two texts in turn, the summary won and the summary lost), for each of five missions of a campaign, the first of the game's list and four that are not, each with texts of its own; the ways that show a briefing (the setup's start row, the results' `Nästa uppdrag`) and the ways that start a mission at once (`Flyg igen`, `Försök igen`, `Börja om uppdraget`, `0078`).
+
+- `CampaignKit`: the campaign of five, `Första`, `Andra`, `Tredje`, `Fria`, `Sista`, and the hands that play it through the menus. `CampaignKit.assertTypedOut` follows a board frame by frame from the moment it is given a text: it is this text and no other, from its first character, never more than one character more in a frame, one typing sound for each character other than a space and none in a frame where none came, and once whole it stands, in silence.
+- `MissionBoardTest.everyTextOfEveryMissionIsItsOwnTypedCharacterByCharacterEachWithASoundWonAndLost`: each of the five is started from the setup, won and lost: its briefing, its two texts, and its summary, each typed out; between the texts and after the last, no typing sound.
+- `CampaignLockTest.onEveryWayIntoAMissionTheLockIsThatOfThePlayerSeatedAndTheWinsAreKeptForThatPlayer` (below) follows the boards on each way too: the briefing where the way shows one, and the texts and summary of the mission flown.
+
+### FX_R10.11, the campaign and the lock
+
+Clauses: (1) missions are ordered in a campaign; (2) a mission is opened by one other; (3) or by several, each of them won; (4) the progress is saved, and read again.
+
+Kinds: every way into a mission (the setup's start row, the results' `Nästa uppdrag`, `Flyg igen` and `Försök igen`, the pause menu's `Börja om uppdraget`), for every kind of player (seated with a profile, the player without one, a second profile), and missions open from the start, opened by one, by two, and two opened by the same win.
+
+- `CampaignLockTest.onEveryWayIntoAMissionTheLockIsThatOfThePlayerSeatedAndTheWinsAreKeptForThatPlayer`: Anna, seated with her profile, walks the campaign from nothing won by each of the five ways; then the player without a profile does the same, and meets it as shut as Anna did; the game is started anew and each of the three, Bo among them, is read from the files: Anna's, the guest's and Bo's own. Bo then walks it too. At each step the setup's mission row and the campaign's list beside it are read for every mission (open, won with its stars, or shut with the missions still to win), the start row is asserted on or off and, when off, passed by; the results' rows are asserted whole; the mission flown is read from its recording; and the player's file is read after each win and loss.
+
+### FX_R16.08, the map
+
+Clauses: (1) the map shows the whole level; (2) its bodies; (3) their orbits; (4) the goals; (5) the own position.
+
+Kinds: walls of three, four and five corners, a pad, a door closed, open and on its way; a body that stands still, one round a fixed point, one round the still one, and a moon round that one as it goes; goals at a gate, a zone and a pad, objects, ships and bodies (`0067`); panes of one player in a mission, alone against the computer, two players in one pane, and the screen split; two windows, wide and tall.
+
+- `MapPicture.assertShows` reads a map pane whole against the level and the world: the frame in the field's proportions, inside the pane and filling it one way; each wall corner for corner and each pad as a slab, and no other outline; each door from its frame end as far as it is out now, and no other line; each body where it is now at its size; the orbit of each body that has one, round its fixed centre or round the body it circles where that body is now, with the body on it, and no other circle; the goals still to reach ringed and nothing else; each ship in play a dot in its colour, each of the pane's own players larger and ringed in its colour, and no other ship ringed.
+- `MapKindsTest.inAPaneTwoPlayersShareTheMapIsShownWhenEitherHoldsTheKeyAndRingsBothEachInItsColour`, `aloneAgainstTheComputerTheMapRingsThePlayerAndNotTheComputersShip`, `withTheScreenSplitEachPanesMapIsItsOwnPlayersAndTheOtherPaneKeepsTheWorld`: a level made in the test with every kind above but the goals, played as a duel; the first read twice, four seconds apart, so that every orbit has moved.
+- `GoalKindsTest` and `ShippedGoalsOnScreenTest` (`0067`) read the map at every step of a mission: the goals, a door on its way out, and, in Kometen, the shipped comet's orbit round its fixed point (`levels/kometbanan.json`).
+
+### Planted
+
+The audit's seven that passed, with its own text, and faults of other kinds, each alone; the five new test classes run (`:client-core:test --tests` with `MissionBoardTest`, `CampaignLockTest`, `GoalKindsTest`, `MapKindsTest`, `ShippedGoalsOnScreenTest`), and the file put back by writing its text again. **All are caught.** Those marked * were written by the builder who began this work and planted again here against the finished tests; three forms that the compiler refused (an unused variable, a duplicate branch) were written again so that they compile, and only the compiled forms are counted.
+
+| Fault | Where | Caught by |
+|---|---|---|
+| F07a (audit) the summary is the game's first mission's | `GameFlow`, the summary | `CampaignLockTest`, `MissionBoardTest` |
+| F07c (audit) the display's typing sound in every frame | `GameFlow`, the match's frame | `CampaignLockTest`, `MissionBoardTest` |
+| B07s* a space sounds as a character | `MessageBoard.type` | `CampaignLockTest`, `MissionBoardTest` |
+| B07w* a text that takes another's place stands whole at once | `MessageBoard.show` | `CampaignLockTest`, `MissionBoardTest` |
+| B07b* the briefing's board sounds on once whole | `GameFlow`, the board's frame | `CampaignLockTest`, `MissionBoardTest` |
+| B07r* `Börja om uppdraget` starts the game's first mission, not the one flown | `GameFlow`, the pause menu | `CampaignLockTest` |
+| B07d the display's text stands whole at once | `GameView`, the mission's text | `CampaignLockTest`, `MissionBoardTest` |
+| B07l a lost mission's summary is the won one | `GameFlow`, the summary | `CampaignLockTest`, `MissionBoardTest` |
+| B07f the briefing's and the results' board type twice as fast | `GameFlow`, the board's frame | `CampaignLockTest`, `MissionBoardTest` |
+| L11a (audit) the results' rows by the progress of the player without a profile | `GameFlow.afterResults` | `CampaignLockTest` |
+| L11b (audit) the setup's lock by the same | `GameFlow.stillToWin` | `CampaignLockTest` |
+| M11i* the setup's lock for the player who flew last | `GameFlow.stillToWin` | `CampaignLockTest` |
+| M11b* any profile seated judged by the first profile's progress | `GameFlow.progressPlayer` | `CampaignLockTest` |
+| M11a* a win kept for the player without a profile, whoever flew | `GameFlow.keepProgress` | `CampaignLockTest` |
+| M11g* a mission opened by several waits for the last of them only | `Progress.stillToWin` | `CampaignLockTest` |
+| M11d* the results offer the first mission a win opened only | `GameFlow.afterResults` | `CampaignLockTest` |
+| M11s a win kept in memory and not saved | `Progress.win` | `CampaignLockTest` |
+| M11f any player's win counts for every player | `Progress.find` | `CampaignLockTest` |
+| K16a (audit) the doors left off the map | `MapView.build` | `GoalKindsTest`, the three of `MapKindsTest` |
+| K16b (audit) an orbit round a fixed point drawn round (0, 0) | `MapView.build` | the three of `MapKindsTest`, `ShippedGoalsOnScreenTest` (Kometen) |
+| K16c (audit) only the first owner of a pane ringed | `MapView.build` | `MapKindsTest` (the shared pane) |
+| Q16a* an orbit round another body drawn round where the level file has that body | `MapView.build` | the three of `MapKindsTest` |
+| Q16d* a door drawn whole however far it is out | `MapView.build` | `GoalKindsTest`, the three of `MapKindsTest` |
+| Q16e* the pads left off the map | `MapView.build` | `GoalKindsTest`, `MapKindsTest`, `ShippedGoalsOnScreenTest` |
+| Q16f* in a pane two share, only the first player's key shows the map | `GameView.pane` | `MapKindsTest` (the shared pane) |
+| Q16h* the computer's ship one of the pane's own, and ringed | `GameView.panes`, the pane's owners | `MapKindsTest` (against the computer) |
+| Q16s* a still body given a circle of its own | `MapView.build` | every test that reads a map |
+| Q16w* the map fitted by the pane's width alone | `MapView.build` | `GoalKindsTest`, `MapKindsTest`, `ShippedGoalsOnScreenTest` |
+| Q16g the goals left off the map | `MapView.build` | `GoalKindsTest`, `ShippedGoalsOnScreenTest` |
+| Q16r an orbit drawn at half its radius | `MapView.build` | `GoalKindsTest`, the three of `MapKindsTest`, `ShippedGoalsOnScreenTest` |
+
+**Requirements.** FX_R10.07, FX_R10.11 and FX_R16.08 are `klar` again: each clause is asserted over each kind above. **Not shown by a test**, and for the gate's human check as the audit lists it: how the typing sounds and whether the board's pace reads well; whether the campaign's list and the lock's words are understood in the window; whether the map is understood. No image was looked at or changed for this.

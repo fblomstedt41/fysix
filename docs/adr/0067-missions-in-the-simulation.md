@@ -320,3 +320,42 @@ The third requirements audit at the W7 gate (`docs/waves/W7/krav-runda-3.md`, se
 With the two tests in place, both faults are caught by them: S11b by the first, S05a by the second and by the test of FX_R10.04 as before. **No code of the simulation changed;** the lab was not run, and no reference sum moved.
 
 The same audit's goals on the screen (FX_R10.08) are this note's next addendum; the editor's side of round 2's notes is `0071`'s.
+
+## Addendum, 2026-12-04: the third audit, the goals on the screen (FX_R10.08)
+
+The third requirements audit at the W7 gate (`docs/waves/W7/krav-runda-3.md`, D3) found FX_R10.08 still partly shown: a goal reached listed as pending on the display (G08a) and in the results (G08d), a crystal taken keeping its marks (G08b), and the place a cargo is to be left at unmarked (G08c) each passed every test; and the shipped kinds deliver, hold and aerobatics had no test that reads a mark. As in `0070`'s addendum of the same day, **the test is written from the requirement's clauses and the kinds the format and the shipped missions have**, not from the list of faults.
+
+Clauses: (1) the current goals are shown on the screen: each goal the player is shown, in the mission's order, none that is hidden, pending with its count, reached or failed told so, on the display and in the results; (2) marked in the world; (3) marked on the radar. The map's rings (FX_R16.08) are read with them.
+
+Kinds: every goal type of the format (reach, destroy, protect, deliver, collect, survive, hold, aerobatics, unseen) and a goal to destroy a group; every state (hidden, shown and pending, reached, failed; hidden then shown); required and optional; for the places a gate, a zone and a pad; for the objects a loose object, a turret, a computer ship by its name, a container, a mine, a cargo and the ships of a group; a body to fly round and one to sling round; and the world changing under a pending goal: a crystal taken, objects and ships destroyed, a group sent in after its goal is shown.
+
+- `GoalPicture` says the table once: which line each state gives, and which places each type marks while it is shown and pending, and none otherwise. It reads the display's goal lines, the rings in the world (placed by the radar's frame of the view), the dots on the radar and the rings on the map.
+- `GoalKindsTest.everyKindOfGoalIsListedAndMarkedWhileShownAndPendingAndToldReachedOrFailedWithoutAMark` (FX_R10.08, FX_R16.08): a level and two missions made in the test, with a goal of each kind, all hidden at the start, besides one always shown and one never shown. Events open a door, show the goals one by one, send a group in, take a crystal and blow up a boulder (whose blast throws the guard named by the goal to destroy against the roof), let the first ship of the group burn in a zone it guards, and settle the goals one by one: reached in the one mission, which is won, failed in the other, where they are optional, which is lost. After each event the screen is read whole and compared with the table, and the map with it; the results list each goal shown as it ended. The places of the kinds that stand still are asserted as the level has them, and the counts of the goals counted.
+- `ShippedGoalsOnScreenTest` (FX_R10.08, FX_R16.08), on the shipped files through the game's menus and each mission's scripted pilot, reading the screen three times a second and the map in the frame after: `inTheTutorialEachStepsGoalIsListedAndMarkedWhenItIsShownTheHoldAndTheLapsAmongThem` (hidden, then pending and marked, then reached, the hold and the laps among them); `inKometenTheCargoIsMarkedWhereItIsCarriedAndTheMapHasTheCometsOrbitRoundItsFixedPoint` (the goal to deliver marks its cargo and the place to leave it, and the cargo's mark goes with it; the comet's orbit on the map round its fixed point); `inSamlarenEachCrystalTakenLosesItsMarkWhileTheGoalWaitsForTheRest`. The goals are found by their type, not their place in the file.
+
+**A fault in the game, and its fix.** The test fails on the game as it was (X08f below, the fix taken back): **a goal to destroy a group put no mark in the world, on the radar or on the map**, since `MissionMarks` marked the objects a goal names and not the ships of its group. It now marks each ship of the group that is in play, where it is, until it is destroyed (`MissionMarks.group`). No shipped mission has such a goal; the format has.
+
+**Planted**, each alone; the five new test classes of `0070`'s addendum run, and the file put back by writing its text again. **All are caught.** Those marked * were written by the builder who began this work and planted again here against the finished tests; one form that the compiler refused (an unused method) was written again so that it compiles.
+
+| Fault | Where | Caught by |
+|---|---|---|
+| G08a (audit) a goal reached listed as pending on the display | `GameView.goalLines` | `GoalKindsTest`, the three of `ShippedGoalsOnScreenTest` |
+| G08d (audit) the same in the results | `GameFlow`, the results' lines | `GoalKindsTest`, the three of `ShippedGoalsOnScreenTest` |
+| G08b (audit) the marks of a goal to collect are the level's pickups, not those left | `MissionMarks.of` | `GoalKindsTest`, `ShippedGoalsOnScreenTest` (Samlaren) |
+| G08c (audit) a goal to deliver marks its cargo and not its place | `MissionMarks.of` | `GoalKindsTest`, `ShippedGoalsOnScreenTest` (Kometen) |
+| N08a* a hidden goal listed on the display | `GameView.goalLines` | `GoalKindsTest`, `ShippedGoalsOnScreenTest` |
+| N08b* a failed goal keeps its marks | `MissionMarks.of` | `GoalKindsTest` |
+| N08c* an aerobatics goal marks the body to fly round and not the one to sling round | `MissionMarks.of` | `GoalKindsTest` |
+| N08d* a hold goal's place not marked | `MissionMarks.of` | `GoalKindsTest`, `ShippedGoalsOnScreenTest` (the tutorial) |
+| N08k* of several objects named, only the first marked | `MissionMarks.of` | `GoalKindsTest` |
+| N08m* a goal's pad not marked | `MissionMarks.place` | `GoalKindsTest` |
+| N08r* the radar dots the first place only | `Radar` | `GoalKindsTest`, `ShippedGoalsOnScreenTest` |
+| N08g* the results list a failed goal as pending | `GameFlow`, the results' lines | `GoalKindsTest` |
+| N08q* the ships of a group marked whether in play or not | `MissionMarks.group` | `GoalKindsTest` |
+| N08h* a counted goal's count left out while it is nought | `GameView.goalLines` | `GoalKindsTest`, the three of `ShippedGoalsOnScreenTest` |
+| X08f a goal to destroy a group marks none of its ships (the fix taken back) | `MissionMarks.of` | `GoalKindsTest` |
+| N08n a computer ship named by a goal is still marked after it is destroyed | `MissionMarks.object` | `GoalKindsTest` |
+| N08o optional goals listed and not marked | `MissionMarks.of` | `GoalKindsTest`, `ShippedGoalsOnScreenTest` (Samlaren) |
+| N08x the world rings the first place only | `MissionMarks.draw` | `GoalKindsTest`, `ShippedGoalsOnScreenTest` |
+
+**Requirements.** FX_R10.08 is `klar` again: each clause over each kind above. **Not shown by a test**, and for the gate's human check: that the list, the rings and the dots are seen and understood while flying. No image was looked at or changed for this.
