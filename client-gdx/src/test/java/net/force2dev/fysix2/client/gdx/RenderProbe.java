@@ -78,18 +78,15 @@ import net.force2dev.fysix2.format.api.MissionDef;
  *       with its front and, the same moment, without
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
  *   <li>{@code editor.png}: the level editor's window on Tvillingarna, with the gravity field shown
- *       and the moon chosen (approved at the W7 gate's image review; its help line has been broken
- *       anew since, so it waits for a new review)
+ *       and the moon chosen
  *   <li>{@code editor-mission.png}: the editor's mission tool on the shipped tutorial, its goal to
- *       hover in hand and the goal's zone, which a click chooses, ringed (approved at the W7 gate's
- *       image review; its help line and its list of files have changed since, so it waits for a new
- *       review)
+ *       hover in hand and the goal's zone, which a click chooses, ringed
  *   <li>{@code editor-campaign.png}: the editor's campaign tool on the first shipped campaign, its
  *       missions in order, each with what opens it, as boxes on as many lines as the panel's width
- *       needs, and its buttons (docs/adr/0074; no reference image yet: the image review judges it)
+ *       needs, and its buttons (docs/adr/0074)
  *   <li>{@code editor-campaign-long.png}: the campaign tool on a campaign of forty missions whose
  *       files have long names and are not there: a name broken onto lines, and boxes one to a line
- *       with their words cut (no reference image: the image review judges it)
+ *       with their words cut
  *   <li>{@code layout.txt}: for each editor window above, laid out at 1280 by 720 and at the
  *       smallest window the interface is laid out for, what of it was cut at the property panel's
  *       edge or the window's; a line per window that says nothing was, when nothing was
@@ -99,19 +96,17 @@ import net.force2dev.fysix2.format.api.MissionDef;
  *   <li>{@code game-marks.png}, {@code game-objects.png}: W5's objects, and W6's with W7's closed
  *       door, open door and cargo at rest, round two ships, on probe levels of their own
  *   <li>{@code game-tether.png}: W7's tether on a probe level of its own: player 1 with a cargo on
- *       a slack tether, and player 2 under thrust with a cargo carried on a taut one (no reference
- *       image: the image review judges it)
+ *       a slack tether that hangs beside it, and player 2 under thrust with a cargo carried on a
+ *       taut one
  *   <li>{@code game-door.png}, {@code game-door-map.png}: two seconds into the probe's own mission,
  *       a door half out and closing and one half in and opening, each with its chevron; and the
- *       same moment on the map of the level, which draws the doors as far as they are out (no
- *       reference image: the image review judges them)
+ *       same moment on the map of the level, which draws the doors as far as they are out
  *   <li>{@code game-results.png}: the results of the same mission, won: the rows of a won mission
  *       (docs/adr/0078), its summary typed out, two stars of three earned and under them what the
- *       third asks, its goals, and the line of the aerobatics, a near pass (no reference image: the
- *       image review judges it)
+ *       third asks, its goals, and the line of the aerobatics, a near pass
  *   <li>{@code editor-testplay.png}: a test play of the same mission from the editor, with the test
  *       play's panel: goals, a counter, a flag, a timer, the events set off, one of them by hand,
- *       and the event to set off next (no reference image: the image review judges it)
+ *       and the event to set off next
  *   <li>{@code game-enemies.png}: one computer ship of each enemy class beside the two players, in
  *       their class outlines
  *   <li>{@code game-race.png}: a race alone in the canal
@@ -119,13 +114,14 @@ import net.force2dev.fysix2.format.api.MissionDef;
  *       into the first wave
  *   <li>{@code game-campaign.png}: the tutorial's setup with the shipped campaign beside its rows
  *       (docs/adr/0070, addendum 2026-12-03), and since docs/adr/0078 the limits of the mission's
- *       stars under the campaign's list and the rule row shown and not chosen (no reference image
- *       yet: the image review judges it)
+ *       stars under the campaign's list and the rule row shown and not chosen
  *   <li>{@code game-briefing.png}, {@code game-map.png}, {@code game-tutorial.png}: the tutorial's
  *       briefing a second into being typed out, the map of its level, and its first step six
- *       seconds in (approved at the W7 gate's image review; their references are installed by a
- *       commit of their own)
+ *       seconds in
  * </ul>
+ *
+ * <p>The images that have a reference are those {@code GameRenderTest}, {@code FlightLabRenderTest}
+ * and {@code RenderChainTest} compare; the image review approves each before it is installed.
  */
 public final class RenderProbe extends ApplicationAdapter {
 

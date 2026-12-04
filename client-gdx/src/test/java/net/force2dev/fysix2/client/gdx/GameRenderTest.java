@@ -139,4 +139,73 @@ class GameRenderTest {
   void theEditorShowsTheLevelItsGravityFieldAndTheChosenMoonsProperties() {
     RenderChainTest.assertMatchesReference("editor.png", MAX_DIFFERING_FRACTION);
   }
+
+  @Test
+  @Krav("FX_R11.11")
+  void theEditorsMissionToolShowsTheMissionsPartsAndTheGoalInHandWithItsZoneRinged() {
+    RenderChainTest.assertMatchesReference("editor-mission.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R11.19")
+  void theEditorsCampaignToolShowsEachMissionWithWhatOpensItInsideThePanel() {
+    RenderChainTest.assertMatchesReference("editor-campaign.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R11.19")
+  void aCampaignOfFortyMissionsWithLongNamesStaysInsideThePanel() {
+    RenderChainTest.assertMatchesReference("editor-campaign-long.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R11.21")
+  void theTestPlaysPanelShowsGoalsCountersFlagsTimersAndTheEventsSetOff() {
+    RenderChainTest.assertMatchesReference("editor-testplay.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav({"FX_R10.11", "FX_R13.06"})
+  void theMissionsSetupShowsTheCampaignWithItsLocksAndTheStarsLimitsBesideTheRows() {
+    RenderChainTest.assertMatchesReference("game-campaign.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R10.07")
+  void theBriefingIsTypedOutOnTheBoardBeforeTheMission() {
+    RenderChainTest.assertMatchesReference("game-briefing.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R16.08")
+  void theMapShowsTheWholeLevelWithItsBodiesGoalsAndTheOwnPosition() {
+    RenderChainTest.assertMatchesReference("game-map.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R16.08")
+  void theMapDrawsADoorAsFarAsItIsOut() {
+    RenderChainTest.assertMatchesReference("game-door-map.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void theTutorialsFirstStepIsToldOnTheDisplayWithItsTargetRinged() {
+    RenderChainTest.assertMatchesReference("game-tutorial.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aMovingDoorIsDrawnAsFarAsItIsOutWithAChevronTheWayItsEndGoes() {
+    RenderChainTest.assertMatchesReference("game-door.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aSlackTetherHangsAndATautOneIsStraightEachToItsCargo() {
+    RenderChainTest.assertMatchesReference("game-tether.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  @Krav("FX_R13.06")
+  void aWonMissionsResultsShowItsSummaryItsStarsAndWhatTheNextStarAsks() {
+    RenderChainTest.assertMatchesReference("game-results.png", MAX_DIFFERING_FRACTION);
+  }
 }
