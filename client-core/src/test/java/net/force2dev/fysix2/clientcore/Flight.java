@@ -665,6 +665,16 @@ final class Flight {
   }
 
   /**
+   * Holds the equipment's key as a hand that wants the afterburner does: down for most of each
+   * burst and up for a frame between, since a burst is set off by the key going down.
+   */
+  void afterburner() {
+    if (view.tick() % 60 >= 4) {
+      keys.add(Action.ABILITY);
+    }
+  }
+
+  /**
    * Hooks a loose thing with the tether, wherever it lies, drifts or falls: to a place beside it,
    * at its own velocity, and the tether's key once it is within reach and slow against the ship.
    *

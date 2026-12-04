@@ -1,0 +1,442 @@
+# 0077 The missions after the mission review
+
+**Status:** in force. 2026-12-03. Wave W7, part C: the shipped tutorial and the ten campaign missions, changed after the mission review at the W7 gate (`docs/waves/W7/banor.md`), the playtest protocol's findings P1, P7 and P14 (`docs/waves/W7/spelprov.md`, section 13) and the telemetry and physics reviews' findings passed on by the coordinator. It adds to `0073`, `0075` and `0076`, whose tables it corrects by addenda that point here. No `api` package, no file format, no code of the game and nothing in the simulation changes: mission files, level files, the campaign file, the scripted pilots, the tests, and one line of `client-core`'s build file for the chaos run's report. Written in English at the customer's request.
+
+## Context
+
+The mission review won five of the ten campaign missions by a shortcut that leaves out what the mission is there to show (its obstacles H1 to H5), and found ten defects (B1 to B10) and twelve notes. Its probes were temporary and are not in the repository; its report gives each probe's rule and numbers.
+
+The rule for this part:
+
+- **Every obstacle is first a test.** The reviewer's shortcut is written as a permanent test that plays it with player 1's keys through the game's own mapper of keys (`MissionRun.Match`, `Flight`) and expects the mission not to be won that way. It is run and seen to fail, the shortcut winning, before the mission is changed.
+- **The missions are fixed as data,** in the form the editor saves; the walk in `ShippedMissionsTest` checks that byte for byte.
+- **The same family of shortcuts is then tried against every mission:** recoil as an engine, a blast as a push, ramming, shooting the thing instead of flying the manoeuvre, the equipment where the mission's sum assumes the engine, a life lost on purpose, the way round outside the pull.
+- **FX_R09.16 stays in progress.** "Built in its own editor" is still `0073`'s first question, and whether the missions are fun, fair and of the right difficulty is the playtest's.
+
+## Decisions
+
+### What a shot, a blast and a wreck do, and what the missions now do about it
+
+Three rules of the simulation make most of the shortcuts. They are not changed here; whether they should be is among the questions.
+
+- **A shot's recoil is not the engine.** It burns no fuel, costs energy that comes back by itself, and is not held by the limit on the engine's push (the soft cap plus the escape speed where the ship is, FX_R04.15). In open space, speed above the soft cap falls back with a time constant of three seconds, so the cannon alone holds a ship some 30 e/s above the cap. Within a body's range nothing falls back: there the cannon is an engine of 10 e/s² without a limit.
+- **A bomb's blast pushes a ship** by up to 190 e/s, and that is not the engine's push either.
+- **A ship that is destroyed throws shrapnel** on along its own way, which hurts what it meets.
+
+Against them the missions use what the level format has: **a zone that forbids fire** (`ZoneDef.noFire`; no weapon of a ship inside it fires, the bomb neither), **the rounds the mission's ship starts with**, and **a zone that damages** (ships only). A zone over a whole level with a soft edge reaches 1 200 e beyond the field on every side: at the fastest anything flies, the hard cap of 1 500 e/s, a ship comes 1 061 e beyond a soft edge before the edge's pull has turned it.
+
+### H1 Snålskjuts: the cannon's recoil
+
+- **The shortcut, as a test** (`SnalskjutsTest.theCannonsRecoilIsNoWayRoundTheFuelLimitWithTheFuelBurntFirstOrWithNoneBurntAtAll`): all the fuel allowed burnt straight for the lane and then the nose against the flight with the fire key held; and no fuel at all, the fire key held from the start.
+- **Before:** won in 13.5 s with three stars, 48 shots, 470 e/s; and won in 73.0 s with two stars, 300 shots and 0.00 fuel burnt. (The reviewer's own pilot: 13.3 s and 57.8 s.)
+- **What was done:** a no-fire zone over the whole of `levels/jatten.json` and 1 200 e beyond its edges (`vapenlåset`). The briefing says that the weapons are locked. The ship keeps its bombs: the zone forbids them too.
+- **After:** no shot is fired in either run, and neither is won.
+
+### H5 Slungan and the tutorial's last step: a bomb's blast, and recoil
+
+- **The shortcut, as tests.**
+  - `SlunganTest.aBombsBlastBehindTheShipIsNoMoonTheGateIsNotPassedOnIt`: with the moon on the far side of its planet, from rest 800 e before the gate, a bomb let go at 100 or 120 e/s with the nose 4°, 6° or 8° off the line, passed at full thrust, its blast behind the ship.
+  - `SlunganTest.neitherTheCannonsRecoilNorTheAfterburnerTakesTheShipThroughTheGateWithTheMoonAway`: recoil all the way from the engine's top speed, and the afterburner pressed anew for burst after burst.
+  - `OvningenTest.theSlingStepIsNotMadeOnTheCannonsRecoilOrABombsBlast`: the same two at the tutorial's gate, from the step's own start and from the hall in the west.
+- **Before, Slungan:** six of six runs with a bomb won, at 553 to 580 e/s for the 540 asked. (The reviewer won three of sixteen with the nose kept off the line; with the nose turned for the bomb only, it is no narrow thing.) Recoil alone comes through at less than 510 e/s, and the afterburner at the engine's 450: those two tests passed from the start, and are kept.
+- **Before, the tutorial:** a bomb before the gate made the step at 561 to 583 e/s for the 500 asked; a bomb let go in the hall, 7 600 e away, with the engine off from the blast on, at 545 to 551 e/s, since what a blast gives is kept through both bodies' ranges; recoil from the hall through both ranges at 529 e/s. Recoil from the step's own start came to 491 to 497 e/s.
+- **What was done:** Slungan's ship and the tutorial's start with no bombs (`"rounds" : [ 0, 0 ]`). The tutorial's level has a no-fire zone from the fifth step's planet eastward (`vapenlåset`, from x 3 900), so the cannon fires only in the hall, where the first step needs it.
+- **After:** no bomb is let go; in the tutorial no shot is fired within a body's range, and the step is not made.
+
+### H2 Tjuven: the guards shot
+
+- **The shortcut, as a test** (`TjuvenTest.theGuardsAreNotShotFromWhereTheyNeitherSeeNorHearSoThatTheEngineCouldBeUsedFreely`): a run-up along the north edge, the engine let go before the western guard hears it, a glide with the fire key held at the western and the northern guard, the same along the east edge for the third, and then into the vault with the engine.
+- **Before:** won at 60.9 s with two stars, three guards shot with 124 shots, the goal not to be heard reached. (The reviewer: 38.6 s.)
+- **What was done:** a no-fire zone over the whole of `levels/sparren.json`. It also takes away steering a glide by recoil.
+- **After:** no shot is fired, every guard stands, and the glide with the fire key held goes on into the first guard's sight, which loses the mission.
+- The guards cannot fire either. A ship that a guard would fire at is within its sight, and the mission is then lost already.
+
+### H3 Bärgning: the capsules never fell
+
+- **The shortcut, as a test** (`BargningTest.aCapsuleShotOutOfTheLinersZoneFromOutsideSendsThemAllIntoTheStarsPull`): round the liner's zone, three single shots west along the liner, the capsule that drifts out of the zone hooked from outside it and taken to the sick bay, and then the mission's own script.
+- **Before:** won at 168.5 s with one star; the event that sends the capsules out never happened, and no capsule was ever nearer the star than 2 806 e, 300 e outside its pull. (The reviewer: 113.8 s.)
+- **What was done:** the capsules are sent into the pull when the ship comes to the liner **or when a capsule leaves the liner's zone**, whichever comes first, and once: a flag (`ute`) takes the place of the counter in the condition. A capsule cannot come to the sick bay without leaving the liner's zone.
+- **After:** the capsule that drifts out sends all three into the pull before any is brought in, and the star's order and times count.
+- **A clock was not added** (the reviewer's third trigger, "a time, say 25 s"). With one, the capsules fall from the 25th second whatever the player does, the first is lost after 61 s, and the mission can never be won after the chaos run's 60 s: `0075`'s reason for sending them out on arrival.
+
+### H4 Krökta skott: the turret rammed
+
+- **The shortcut, as a test** (`KroktaSkottTest.theTurretIsNotRammedAShipFlownAtItIsLostBeforeItComesThere`): over the planet's rim, 165 to 215 e from its middle, above and below, and then straight at the turret at 450 or 600 e/s, every life of the three; 24 runs.
+- **Before:** two of 24 runs won without a shot, one at 4.1 s on the first life. (The reviewer: 9 of 44 with steps of 5 e.)
+- **What was done:** a damaging zone round the turret and its mast (`närförsvaret`, sixteen corners 260 e from the turret, 3 000 points a second): a ship at the fastest it can come there is lost before it has come half the way in. A text tells of it when a ship comes into the zone.
+- **After:** none of the 24 runs is won, and every ship is lost on the way in.
+- **What is left: the wreck's shrapnel.** A wreck's ten pieces fly on along its way, evenly spread, and from where they are thrown, 200 e or more from the turret, the builder's sum is that at most one of them meets it. A piece did about 10 points. In the 24 runs, when measured, the turret's hull of 60 was at its least 42 after three wrecks. The test asks that it stays above half. A mission cannot be won on wrecks: three lives are three wrecks, and the third ends it.
+- **Found on the way, and closed: the turret shot its own mast.** A turret's shots hurt what stands in their way (`0076`'s question 4). A ship that stood beyond the mast as the turret sees it had the mast shot down in eight seconds, unhurt itself, and the optional goal with it. The mast now stands where every line from the turret that touches it ends on the planet (`KroktaSkottTest.theTurretsOwnFireIsNotDrawnThroughItsMastByAShipThatStandsBehindIt`: worked out from the level, and flown at three places round the turret).
+
+### B1 and B9, and the telemetry's D1: the stranded ship and the dry ship
+
+A ship that cannot lift, or has an empty tank, is not brought back in a mission (`0073`'s question 6, which stays the customer's). In data:
+
+- **The ground of a body that holds a ship down takes the ship.** Svartklotet (Krökta skott), Smygklotet (Tjuven) and Jätten (Snålskjuts) each have a damaging zone on their ground, sixteen corners a few e above it, 60 points a second, as Samlaren's atmosphere has. A ship that comes to rest there is lost in under three seconds and comes back, or, with one life, the mission ends.
+  - `KroktaSkottTest.aShipThatComesToRestOnThePlanetIsLostAndComesBackAndDoesNotStandThereToTheClock` flies the reviewer's probe from three heights. Before: the ship stood from 9 s to the clock at 180 s.
+  - `ShippedMissionsTest.theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere` works it out for every body of every mission: where the pull at the ground is more than the mission's ship can lift against (the afterburner's burst counted for a ship that carries it), a star's heat or a damaging zone takes a landed ship all the way round. It holds for five bodies, which it lists.
+- **Slungan's moon cannot have such a zone:** it moves, and a zone does not. The mission's ship lifts from it on the afterburner (330 e/s² against the moon's 260), and Slungan's fuel no longer runs out, so that it always can. The same test asks that.
+- **Slungan's fuel does not run out** (`levels/manporten.json`, `"fuel" : "unlimited"`). The telemetry found the tank empty in 86 of 98 runs after 60 s of chaos, and 54 of 100 runs then drifting dry to the clock, 223 s at the median: a burst of the afterburner burns a fifth of the tank a second, on the key the tutorial taught as the brake, in the first mission after the tutorial. A pad was weighed and not built: a dry ship cannot fly to it. Fuel that does not run out is not counted, so Slungan's third star no longer limits fuel.
+- **Krökta skott's ship has the brake,** not the afterburner. The afterburner had no use there (nothing lifts from Svartklotet), and the brake helps a ship stand still where it aims from. The tank was empty in 9 of 12 runs handed to the script; now in none of 85.
+- **Tjuven and Rivningen keep the afterburner.** Rivningen now needs it (below). In Tjuven it has no use but to be heard; taking it away, and fuel that does not run out, were both tried and both left, because the glide's script then no longer found its glide: it is tuned to the ship's mass to within the weight of the equipment. That is a weakness of the script, said here and not mended.
+- **The clocks are shorter:** 2.5 to 4.5 times the scripted run, where they were 3 to 11 times. The table below has them.
+- **Slungan's moon first passes the gate at 45 s,** not 22 s (its phase is 130°, not 250°), and again at 115 s, both within the clock of 125 s. The third star, 61 s, no longer asks the player to start the run ten seconds into the mission.
+- **The chaos run has a rule for a stranded ship** (below). On the final files it found none, and it is a weak eye for this: see "Planted faults".
+
+### B2 Samlaren: won by a ship the giant took
+
+- **The shortcut, as a test** (`SamlarenTest.aShipTakenByTheGiantWithTheCrystalsOnBoardIsNoWayHomeTheMissionIsLost`): the script's orbit until the ship holds six crystals, and then the brake's key and nothing else.
+- **Before:** the ship sank, was lost, came back at the base with the crystals, and the mission was won at 30.2 s with one star and two lives left, sooner than the scripted run and without the way out of the ring.
+- **What was done:** a counter (`ombord`) counts what has been taken since the ship was last at the base. **A ship lost with crystals on board loses the mission; an empty one costs a life.** The briefing and the text for a lost ship say so.
+- **After:** lost. `SamlarenTest.anEmptyShipLostComesBackOneLostWithCrystalsEndsItAndOneThatKeepsAwayLosesByTheClock` flies the other cases: an empty ship lost and the mission then won; three crystals on board and the mission lost with lives left; two crystals brought home, and the ship then lost empty, which costs a life only.
+- One life was the other way. It would also end the mission for a ship lost on the way in, with nothing taken.
+
+### B3 Rivningen: "get clear of the wave" asked nothing
+
+- **The shortcut, as a test** (`RivningenTest.aShipThatStaysByTheWallIsTakenByTheReactorsWaveAndThatLosesTheMission`): the script as far as its bomb, and then toward the wall, 160 e from it; and, a second time, staying where the bomb was let go.
+- **Before:** won both times with two stars, 54 and 48 points of damage, the goal reached.
+- **What was done:**
+  - the reactor's blast is stronger (strength 16 000, was 9 000): by the tuning's values its wave destroys a fighter within some 1 060 e of it and hurts within 2 000 e, so a ship that is still where it bombed from, 820 e away, is lost;
+  - a flag is set when the reactor goes, and a ship lost from then on ends the mission lost, with a life left or not;
+  - the goal lasts six seconds, not four, so that the wave has the time to come to a ship that flew.
+- **After:** both ships are destroyed, and the mission is lost.
+- **The script now flees on the afterburner,** as the briefing tells the player to: flown with the engine alone, as before, it was caught by the stronger wave and took 69 points of damage. A pilot who turns and flies on the engine alone lives and wins with fewer stars; one who stays is lost.
+- **Found on the way, and closed: the reactor's wave won the optional goal.** A wave hurts a turret as it hurts a ship, and the guard turret stands 740 e from the reactor. A pilot who bombed from beside what the turret sees, and never fired at it, had the goal for the turret reached by the reactor's blast (won at 39.3 s). The goal is now failed when the reactor goes while the turret stands, and its text says "innan reaktorn går" (`RivningenTest.theReactorsWaveDoesNotWinTheOptionalGoalForAPilotWhoLeftTheGuardTurretStanding`).
+
+### B4 Budet: the way round outside the pull
+
+- **The shortcut, as a test** (`BudetTest.theWayRoundOutsideThePlanetsPullIsClosedTheBoxIsCarriedWhereThePlanetPullsAtIt`): hooked as the script hooks it, and then by way of the field's north side, and its south.
+- **Before:** won by the north side in 51.9 s with three stars and the most pull on the box 0.00 e/s²; by the south side with one star.
+- **What was done:** two damaging zones, `norra strålbältet` and `södra strålbältet`, 1 000 e wide and 100 points a second, from 900 e north and south of the planet's middle to 1 200 e beyond the field's edges. The briefing tells of them, and a text when a ship comes into one.
+- **After:** the ship is lost in the belt before it is round the planet. The test also works out, from the level, that wherever a ship can cross from the one side of the planet to the other outside the belts, the planet pulls at it by more than a twentieth of what the engine gives with the box in tow.
+
+### B5 Bogseringen: the pull where the wreck is hooked
+
+- **The measurement, as a test** (`BogseringenTest.bogseringenIsWonFromTheMenuWithTheWreckTowedOutOfThePlanetsPull`): the pull on the wreck where the script hooks it must be more than 15 % of what the engine gives in tow.
+- **Before:** hooked at 14.8 s where the planet pulls at the wreck with 2.26 e/s², at the most 2.48 while in tow, of the 50.8 e/s² the engine gives in tow.
+- **What was done:** the planet's pull falls off more slowly (`"falloff" : 1.5`, was 2). At the ground it is as it was, 110 e/s², so the ship alone still lifts.
+- **After:** hooked at 14.8 s where the pull is 8.24 e/s², at the most 9.71 in tow: 16 to 19 %.
+- **What it costs:** the wreck falls faster. Left alone it passes the line where the tow cannot hold after 24 s (36 s before). And it holds for the pilot who goes at once: a wreck that has struck is put back where it started, 2 150 e out, where the pull at rest is about 3 e/s².
+- **A bomb as a tow was tried** (`BogseringenTest.theWreckIsNotBlownToTheYardByTwoBombsAsFlownHere`): two bombs let go at the wreck from the side away from the yard. As flown it does not work: the wreck is lost over the field's edge and put back. The test is kept so that a change that makes it work is seen. Nothing in the level forbids it.
+
+### B6 The tutorial's fifth step
+
+- **The text** was "Sikta bredvid planeten, så böjer den banan", and a ship that did that and coasted made the lap in 1 flight of the reviewer's 24.
+- **It is now** "Håll farten under 100 och styr runt med korta gaspådrag."
+- **The test** (`OvningenTest.theOrbitStepsHintWorksWhenFollowedAndCoastingAloneAsTheOldHintSaidDoesNot`) reads the text, and flies a pilot that does what it says: the brake's key above 100 e/s; otherwise the nose toward what is lacking of a velocity along the way round, of 50, 70 or 90 e/s, leaning outward when nearer the planet than 400, 600, 800 or 1 000 e and inward when farther; the engine in bursts of a sixth of a second with a third between. Both ways round: 24 flights, and all 24 make the lap. The old hint's pilot is flown for the contrast, and makes the lap in fewer than a quarter of its 24.
+- A person's "short bursts" are not this pilot's. That a beginner makes the step is the wave's human check.
+
+### B7, P7 and P1: the keys
+
+- **The tutorial's steps name their keys:** the first the arrows and the full stop, the second the Up arrow, the third the comma and the Down arrow. The briefing says that the steps name player 1's keys as they are unless changed, names the map's key (N) and the faint line from the ship that shows where it is going, and says that the weapons work only in the hall.
+- **P1:** the briefing says `nedåtpil vänder nosen bakåt, mot färden`.
+- **The bomb's key** is named in Rivningen's briefing and in two of its texts (`minus`), with the reservation the cargo missions use ("om tangenterna inte är ändrade").
+- **What the comma key is** is said in each briefing where it matters: the afterburner in Slungan ("där övningen hade bromsen"), Rivningen and Tjuven; the brake beside Enter in Budet, Bogseringen, Bärgning and Kometen, in Krökta skott, and in Samlaren, where the briefing says that braking at the ring sinks the ship.
+- **The map** is named in Slungan, Snålskjuts, Tjuven and Kometen; **the line from the ship** in Snålskjuts and Tjuven.
+- Every text is 125 characters or fewer. The board still cannot name the keys a player has bound (`0073`'s question 3).
+
+### P14 and the notes
+
+- **P14:** the planet of Krökta skott's level is **Svartklotet**. Blyklotet is Bogseringen's.
+- **N9:** Snålskjuts starts the ship with its nose south, the way of the first push.
+- **N10:** Kristallringen's `gravityRole` is `resource`, as its description says.
+- **N8:** `0073` is corrected by an addendum: a ship does land on a body that pulls harder than its engine, and one on Slungan's moon lifts on the afterburner.
+- **N11, a thing put back inside a body:** the simulation's rule for it is changed by another part on `w7` (an object is no longer put back while a body lies over its place); nothing was done here and no test was added.
+- **Slungan's texts and the moon's motion.** The physics review measured 650.7 e/s past the moon in orbit against 639.3 past the same moon held still: the speed is the engine's, let through by the pull (FX_R04.15), and the moon's own motion adds little. The briefing now says "nära en tung kropp, i dess drag, ger motorn mer", the summary "I Månens drag orkade den mer", and the level's description that the moon's own speed "ger lite till".
+
+### B8 The campaign's order
+
+The reviewer's proposal is taken: **Övningen, Slungan, Snålskjuts, Budet, and then two branches from Budet: Bogseringen, Kometen, Bärgning, Samlaren; and Rivningen, Krökta skott, Tjuven.** The file lists the first branch and then the second, which is the order the menu offers them in.
+
+- **Why:** the shipped chain put Krökta skott, whose aim is 0.65° wide by the reviewer's measurement, fifth, with no way round it. In two branches no mission stands between a player and all the rest, and each branch rises by the reviewer's estimate. No probe of this part says otherwise; whether it rises for a person is the playtest's.
+- **How the game shows a branch.** The setup's lines name, for a locked mission, the missions still to win before it opens (`campaign.locked`: "låst: vinn först Budet"), whichever line they stand on, and the mission's own row says "(låst)". So a branch is told rightly by what the game has. `ShippedMissionsTest.theGameKeepsEachBranchOfTheShippedCampaignShutUntilItsOwnOpenerIsWon` plays it through the menu: with Budet not won both branches are shut; Budet opens the first mission of each and no more; Rivningen opens Krökta skott and nothing of the other branch. It reads the mission's row and the start row, not the campaign's lines, which another part is changing.
+- **The walk** is now `theShippedCampaignStartsWithTheTutorialAndEachMissionIsOpenedByOneBeforeIt`: the tutorial first and open; every other mission opened by exactly one mission listed before it, so every mission is reached from the tutorial; at least ten after the tutorial; and the campaign branches after Budet and nowhere else.
+
+### The chaos run counts the script's own wins (the telemetry's D2)
+
+`ShippedMissionChaosTest` credited the script with wins made during the chaos by the harness's own explosions: in Rivningen 40 of 60.
+
+- **A win counts as the script's only when the mission was still going on when the script took over,** and "won at least once" is asserted on that count.
+- **A ship held down fails the run,** with its seed: landed for more than eight seconds, with fuel in its tank, on a body that pulls harder there than the ship can lift against. An empty tank is counted and not failed: it is a dead engine anywhere, and no data mends it.
+- **A short push and a long one.** The slow run plays 40 seeds of 5 s of chaos and 100 of 60 s. After the short push the script must win every mission but the one that limits the fuel. After the long one, a mission in which the engine must not be heard is an exception too: random thrust is seen, which is an end by the mission's own rule, as random thrust burns Snålskjuts' fuel.
+- **The counts are written to `client-core/build/chaos/uppdrag.md`** by the slow run (the property `fysix.chaos.report`, set in `client-core/build.gradle.kts`): for each mission, the runs over during the chaos and how, the runs handed to the script, how many of those had an empty tank, the runs the script won, the runs lost after and how, and the median wait for the clock.
+
+## The missions as they are now
+
+Goals in brackets are optional. Every scripted run earns three stars and every optional goal; `ShippedMissionsTest.everyShippedMissionHasAScriptThatPlaysItThrough` asks that, and at least a quarter to spare on the third star's time and fuel.
+
+| Mission | Goals | Clock, lives, equipment | Two stars | Three stars | The scripted run |
+|---|---|---|---|---|---|
+| Övningen | the six steps | none, 99, brake; no bombs | 300 s, damage 100 | 120 s, damage 30 | 72.0 s, no damage |
+| Slungan | the gate at 540 e/s; [a sling past the moon] | 125 s, 3, afterburner; no bombs; fuel that does not run out | 120 s, damage 60 | 61 s, damage 10 | 45.8 s, no damage |
+| Snålskjuts | the lane at 450 e/s on 2.5 fuel; [round the giant] | 90 s, 1, brake; no weapon fires | 80 s, damage 50 | 45 s, damage 20 | 34.2 s, fuel 2.4, no damage |
+| Budet | the box left with at most 60 damage; [with at most 5] | 130 s, 3, brake | 100 s, damage 60 | 55 s, fuel 9, damage 10 | 40.5 s, fuel 6.5, no damage |
+| Bogseringen | the wreck left in the yard; [never struck, not hurt] | 130 s, 3, brake | 100 s, damage 60 | 44 s, fuel 21, damage 10 | 32.5 s, fuel 15.8, no damage |
+| Kometen | landed on the comet; the probe left at the drop; [landed within 40 s] | 180 s, 3, brake | 150 s, damage 60 | 62 s, fuel 19, damage 10 | 44.4 s, fuel 13.6, no damage |
+| Bärgning | three capsules left in the sick bay; [none hurt] | 150 s, 3, brake | 130 s, damage 80 | 82 s, fuel 41, damage 20 | 58.7 s, fuel 29.5, no damage |
+| Samlaren | six crystals home, and no ship lost with crystals on board; [a lap round the giant] | 150 s, 3, brake | 120 s, damage 60 | 54 s, fuel 12, damage 10 | 38.8 s, fuel 8.0, no damage |
+| Rivningen | the reactor and the store destroyed; no ship lost for six seconds after the reactor; [the turret before the reactor] | 110 s, 2, afterburner; three bombs | 90 s, damage 60 | 46 s, fuel 52, damage 10 | 34.4 s, fuel 39.4, no damage |
+| Krökta skott | the turret destroyed; [the mast first] | 120 s, 3, brake | 75 s, damage 60 | 43 s, fuel 7, damage 10 | 31.9 s, fuel 5.1, no damage |
+| Tjuven | in the vault; not seen or heard; [a sling past the planet] | 120 s, 3, afterburner; no weapon fires | 75 s, damage 60 | 37 s, fuel 3.5, damage 10 | 26.9 s, fuel 2.4, no damage |
+
+- **Krökta skott's scripted run was 15.4 s** and is 31.9 s with the brake's ship, which is 0.2 mass units lighter: the script finds its stand and its aim less quickly. The limits follow the run. It says how much a machine's time for this mission hangs on small things; the reviewer's N3 and N6 already say that its stars are out of a person's reach.
+- **Rivningen's fuel** is the afterburner's: three bursts of the flight from the wave.
+
+## The shortcuts tried, mission by mission
+
+"Closed" means: a test plays it, it won before the change, and it does not win now. "Does not work" means: a test plays it, and it did not win before either. "Not flown" means reasoned about only; nothing is claimed of it.
+
+| Mission | Shortcut | Result | Test |
+|---|---|---|---|
+| Övningen | a bomb's blast at the gate, and from the hall | closed | `OvningenTest.theSlingStepIsNotMadeOnTheCannonsRecoilOrABombsBlast` |
+| Övningen | recoil through both bodies' ranges | closed | the same |
+| Övningen | the gate round the heavy body's pull at the engine's top speed | does not work | `OvningenTest.eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo` (`0073`) |
+| Övningen | a life lost on purpose, to be put back past a step | does not work: the ship comes back at the step it is on | `OvningenTest.aShipLostInAStepComesBackAtThatStepAndTheTutorialIsStillWon` (`0073`) |
+| Slungan | a bomb's blast | closed | `SlunganTest.aBombsBlastBehindTheShipIsNoMoonTheGateIsNotPassedOnIt` |
+| Slungan | recoil; the afterburner | does not work | `SlunganTest.neitherTheCannonsRecoilNorTheAfterburnerTakesTheShipThroughTheGateWithTheMoonAway` |
+| Slungan | straight for the gate with the moon away | does not work | `SlunganTest.theGateAsksForMoreSpeedThanTheEngineGivesAloneOrWithThePlanetAndTheMoonGivesIt` (`0073`) |
+| Snålskjuts | recoil, with the fuel burnt first and with none burnt | closed | `SnalskjutsTest.theCannonsRecoilIsNoWayRoundTheFuelLimitWithTheFuelBurntFirstOrWithNoneBurntAtAll` |
+| Snålskjuts | a bomb's blast | not flown: the zone forbids the bomb as it forbids the cannon | |
+| Snålskjuts | the brake | not flown: it is the engine turned against the flight, and burns the same fuel | |
+| Budet | the way round outside the pull | closed | `BudetTest.theWayRoundOutsideThePlanetsPullIsClosedTheBoxIsCarriedWhereThePlanetPullsAtIt` |
+| Budet | the box thrown at the planet | does not work: it breaks | `BudetTest.theCargoIsFragileThrownAtThePlanetItBreaksAndTheMissionIsLost` (`0073`) |
+| Budet | the box thrown across by a bomb's blast | not flown | |
+| Bogseringen | the wreck thrown to the yard by bombs | does not work as flown | `BogseringenTest.theWreckIsNotBlownToTheYardByTwoBombsAsFlownHere` |
+| Bogseringen | hooked late and pulled straight out | does not work | `BogseringenTest.withTheWreckOnTheTetherTheEngineIsTooWeakNearThePlanetAndAPilotWhoWaitsCannotStopIt` (`0075`) |
+| Kometen | the probe taken without landing | does not work | `KometenTest.aProbeFetchedWithoutLandingDoesNotCountUntilTheShipHasStoodOnTheComet` (`0075`) |
+| Kometen | the comet waited for at rest | does not work | `KometenTest` (`0075`) |
+| Kometen | the probe thrown off the comet by a bomb | not flown; the landing is asked for whatever happens to the probe | |
+| Bärgning | a capsule shot out of the liner's zone | closed | `BargningTest.aCapsuleShotOutOfTheLinersZoneFromOutsideSendsThemAllIntoTheStarsPull` |
+| Bärgning | the last to fall fetched first | does not work | `BargningTest.eachCapsuleFallsIntoTheStarOnItsOwnTimeAndTheLastToFallFetchedFirstLosesTheFirst` (`0075`) |
+| Bärgning | a falling capsule held up or driven out by shots or a bomb | **not flown, and plausible:** a shot pushes a capsule by 7.5 e/s and takes 3 of its 100 points | |
+| Samlaren | a ship lost on purpose with the crystals | closed | `SamlarenTest.aShipTakenByTheGiantWithTheCrystalsOnBoardIsNoWayHomeTheMissionIsLost` |
+| Samlaren | stopping for a crystal | does not work | `SamlarenTest.atTheRingTheGiantPullsHarderThanTheEngineGivesAndStoppingForACrystalCostsTheShip` (`0075`) |
+| Samlaren | a bomb's blast for the way out of the ring | not flown | |
+| Rivningen | staying by the wall | closed | `RivningenTest.aShipThatStaysByTheWallIsTakenByTheReactorsWaveAndThatLosesTheMission` |
+| Rivningen | the wave taking the turret for the optional goal | closed | `RivningenTest.theReactorsWaveDoesNotWinTheOptionalGoalForAPilotWhoLeftTheGuardTurretStanding` |
+| Rivningen | the cannon and every bomb at the wall nearest the reactor | does not work | `RivningenTest.cannonAndBombsStraightAtTheBunkerLeaveItStandingAndTheClockEndsTheMission` (`0076`) |
+| Krökta skott | the turret rammed | closed | `KroktaSkottTest.theTurretIsNotRammedAShipFlownAtItIsLostBeforeItComesThere` |
+| Krökta skott | the turret's fire drawn through its mast | closed | `KroktaSkottTest.theTurretsOwnFireIsNotDrawnThroughItsMastByAShipThatStandsBehindIt` |
+| Krökta skott | wrecks' shrapnel | does not win; at most 18 of the turret's 60 points in three wrecks | the ramming test |
+| Krökta skott | straight fire; fire from where the turret sees | does not work | `KroktaSkottTest` (`0076`) |
+| Krökta skott | a bomb lobbed round the planet | not flown; a bomb that is bent onto the turret is the mission's own idea | |
+| Tjuven | the guards shot | closed | `TjuvenTest.theGuardsAreNotShotFromWhereTheyNeitherSeeNorHearSoThatTheEngineCouldBeUsedFreely` |
+| Tjuven | a glide steered by recoil | not flown: no weapon fires | |
+| Tjuven | a straight glide; the engine where it is heard | does not work | `TjuvenTest` (`0076`) |
+
+**What each mission's tests now rule out,** where its own "the shortcut is not enough" test ruled out one thing:
+
+- **Övningen:** each step done wrong; now also a bomb and recoil at the sling step.
+- **Slungan:** the engine straight for the gate with the moon away; now also the afterburner, recoil and a bomb.
+- **Snålskjuts:** the fuel burnt straight for the lane; now also recoil, with the fuel burnt and with none.
+- **Budet:** the box thrown at the planet; now also the way round outside the pull.
+- **Bogseringen:** the wreck hooked late; now also two bombs as a tow, as flown.
+- **Kometen:** as it was: the comet waited for at rest, and the probe taken without a landing.
+- **Bärgning:** the wrong order; now also a capsule shot out of the liner's zone before the ship comes.
+- **Samlaren:** stopping for a crystal; now also a ship lost on purpose with the crystals.
+- **Rivningen:** the cannon and the bombs at the wall; now also staying by the wall, and the wave taking the turret.
+- **Krökta skott:** straight fire; now also ramming, three wrecks' shrapnel, and the turret's fire drawn through its mast.
+- **Tjuven:** a straight glide and an engine heard; now also the guards shot.
+
+## The chaos run's counts
+
+From the committed test, as the slow run wrote them to `client-core/build/chaos/uppdrag.md` on the final files.
+
+**100 seeds from 9000, 60 s of chaos each, and then the mission's own script:**
+
+| Mission | Over during the chaos | Handed to the script | Tank empty then | Won by the script | Lost after | Wait for the clock, median | The same, tank empty at the end |
+|---|---|---|---|---|---|---|---|
+| bargning | 11: 2 lost: the event borta, 5 lost: the event i Härden kapsel-1, 4 lost: the event i Härden kapsel-2 | 89 | 0 | 60 | 29: 5 lost: the event borta, 17 lost: the event i Härden kapsel-1, 7 lost: the event i Härden kapsel-2 | none | none |
+| bogseringen | none | 100 | 0 | 100 | none | none | none |
+| budet | 51: 51 lost: cargo | 49 | 0 | 26 | 23: 6 lost: cargo, 17 lost: clock | 70 s (17 runs) | none |
+| kometen | none | 100 | 0 | 100 | none | none | none |
+| krokta-skott | 15: 7 lost: lives, 8 won | 85 | 0 | 65 | 20: 20 lost: clock | 60 s (20 runs) | none |
+| ovningen | none | 100 | 0 | 100 | none | none | none |
+| rivningen | 54: 15 lost: lives, 26 lost: the event tagen av vågen, 13 won | 46 | 38 | 13 | 33: 24 lost: clock, 9 lost: lives | 50 s (24 runs) | 50 s (20 runs) |
+| samlaren | 36: 24 lost: lives, 12 lost: the event lasten förlorad | 64 | 0 | 59 | 5: 2 lost: lives, 3 lost: the event lasten förlorad | none | none |
+| slungan | 1: 1 lost: lives | 99 | 0 | 93 | 6: 5 lost: clock, 1 lost: lives | 65 s (5 runs) | none |
+| snalskjuts | 100: 100 lost: fuel goal | 0 | 0 | 0 | none | none | none |
+| tjuven | 92: 24 lost: lives, 68 lost: seen | 8 | 6 | 0 | 8: 7 lost: clock, 1 lost: seen | 60 s (7 runs) | 60 s (3 runs) |
+
+**40 seeds from 5000, 5 s of chaos each, and then the mission's own script:**
+
+| Mission | Over during the chaos | Handed to the script | Tank empty then | Won by the script | Lost after | Wait for the clock, median | The same, tank empty at the end |
+|---|---|---|---|---|---|---|---|
+| bargning | none | 40 | 0 | 40 | none | none | none |
+| bogseringen | none | 40 | 0 | 40 | none | none | none |
+| budet | 3: 3 lost: cargo | 37 | 0 | 28 | 9: 7 lost: cargo, 2 lost: clock | 125 s (2 runs) | none |
+| kometen | none | 40 | 0 | 39 | 1: 1 lost: clock | 175 s (1 runs) | none |
+| krokta-skott | none | 40 | 0 | 39 | 1: 1 lost: clock | 115 s (1 runs) | none |
+| ovningen | none | 40 | 0 | 40 | none | none | none |
+| rivningen | none | 40 | 0 | 40 | none | none | none |
+| samlaren | none | 40 | 0 | 40 | none | none | none |
+| slungan | none | 40 | 0 | 40 | none | none | none |
+| snalskjuts | 23: 23 lost: fuel goal | 17 | 0 | 1 | 16: 6 lost: clock, 10 lost: lives | 85 s (6 runs) | none |
+| tjuven | 5: 5 lost: seen | 35 | 0 | 22 | 13: 12 lost: clock, 1 lost: seen | 115 s (12 runs) | none |
+
+- **What the stranded rule found:** nothing on the final files, in either run; and nothing with two grounds made harmless either (under "Planted faults"). It is a weak eye: random flight seldom leaves a ship standing.
+- **The dead wait.** A run lost on the clock after 60 s of chaos waited the clock less the 60 s, by the nature of the run. The medians are in the table; before this part the telemetry measured 223 s in Slungan, 150 s in Krökta skott, 106 s in Rivningen and 93 s in Tjuven.
+- **Rivningen's tank** is still empty in most runs handed to the script after 60 s of random bursts, and those drift to the clock. Its fuel was left as it is for the reason given above.
+- **In Tjuven** nothing is left for the script after 60 s: the chaos is seen or loses the ships. After 5 s the script wins about half of what it is handed; the rest are glides that miss and then wait, with the engine unusable, for the clock. A person ends such a wait by pressing the engine's key, which loses at once.
+
+## Planted faults
+
+Each fault was planted alone in a shipped file, in the form the editor writes, so that the file kept its form; the mission's test class, `ShippedMissionsTest` and `ShippedMissionChaosTest` (its three quick seeds) were run; and the file was put back. A fault counts as caught only when a test failed. The faults of `0073`, `0075` and `0076` were planted again for every mission, since every mission's files changed; the rows `77.` are the new guards.
+
+| Fault planted | Caught by |
+|---|---|
+| 73.O1 the tutorial's last checkpoint removed | `OvningenTest` (`eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`, `aShipLostInAStepComesBackAtThatStepAndTheTutorialIsStillWon`) |
+| 73.O2 the tutorial's gate asks a speed no sling gives (900) | `OvningenTest` (3 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 73.O3 the tutorial's second step shown from the start | `OvningenTest` (`theTutorialIsWonFromTheMenuOneStepAtATimeEachToldOnTheBoard`, `eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`) |
+| 73.O4 no pull over the tutorial's pad | `OvningenTest` (`eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`) |
+| 73.O5 the tutorial's gate asks a speed the engine gives (400) | `OvningenTest` (`theSlingStepIsNotMadeOnTheCannonsRecoilOrABombsBlast`, `eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`) |
+| 73.O6 the tutorial has one life | `OvningenTest` (`aShipLostInAStepComesBackAtThatStepAndTheTutorialIsStillWon`) |
+| 73.O7 the tutorial's stop square takes any speed | `OvningenTest` (`theScriptStopsInTheThirdStepWithTheBrakeAloneAndWithoutABrakeItDoesNotStop`, `eachStepIsReachedOnlyByDoingItAndAStepDoneWrongIsStillThereToDo`) |
+| 73.O8 the tutorial's lap is no lap (count 0) | `OvningenTest` (7 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (5 tests) |
+| 73.T7 the tutorial's ship without the brake | `OvningenTest` (7 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 73.S1 Slungan's gate asks a speed the moon does not give (700) | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `SlunganTest` (3 tests) |
+| 73.S2 Slungan's gate asks a speed the engine gives (440) | `SlunganTest` (4 tests) |
+| 73.S3 Slungan has no clock | `SlunganTest` (`aGateMissedIsNoLockTheMoonComesRoundAgainAndTheClockEndsItOtherwise`) |
+| 73.S4 Slungan's moon pulls as weakly as its planet | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `SlunganTest` (3 tests) |
+| 73.N1 Snålskjuts limits no fuel | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `SnalskjutsTest` (`snalskjutsIsWonFromTheMenuOnTheFuelItAllows`, `burningMoreThanTheGoalAllowsLosesTheMission`) |
+| 73.N2 Snålskjuts' lane asks a speed its fuel cannot give (700) | `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `SnalskjutsTest` (`snalskjutsIsWonFromTheMenuOnTheFuelItAllows`) |
+| 73.N3 Snålskjuts has no clock | `SnalskjutsTest` (`allTheFuelBurntStraightForTheLaneComesThereTooSlowAndTheMissionEndsLost`) |
+| 73.N4 Snålskjuts allows fuel enough to go straight (4) | `SnalskjutsTest` (`theCannonsRecoilIsNoWayRoundTheFuelLimitWithTheFuelBurntFirstOrWithNoneBurntAtAll`, `allTheFuelBurntStraightForTheLaneComesThereTooSlowAndTheMissionEndsLost`) |
+| 73.B1 Budet's cargo is to be left where it starts | `BudetTest` (`aCargoLeftShortOfTheStationIsNotDeliveredAndCanBeFetchedAgain`, `budetIsWonFromTheMenuWithTheCargoCarriedOnTheTetherPastThePlanet`); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 73.B2 Budet's cargo cannot be hurt | `BudetTest` (`theCargoIsFragileThrownAtThePlanetItBreaksAndTheMissionIsLost`) |
+| 73.B3 Budet's cargo lies under the quay, out of the tether's sight | `BudetTest` (4 tests); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 73.B4 Budet takes a cargo however damaged | `BudetTest` (`theCargoIsFragileThrownAtThePlanetItBreaksAndTheMissionIsLost`) |
+| 73.B5 Budet's cargo is too heavy to carry there in time (mass 400) | `BudetTest` (4 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 73.W1 a mission file added without a script or a place in the campaign | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (3 tests) |
+| 73.W2 the campaign's second mission open from the start | `ShippedMissionsTest` (`theShippedCampaignStartsWithTheTutorialAndEachMissionIsOpenedByOneBeforeIt`) |
+| 73.W3 a level file written another way than the editor writes it | `ShippedMissionsTest` (`everyShippedMissionOpensInTheEditorWithoutAProblemAndIsSavedBackAsItsFiles`) |
+| 75.G1 Bogseringen's wreck is too heavy to tow there in time (mass 400) | `BogseringenTest` (3 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.G2 Bogseringen's wreck is lighter than the ship (mass 3) | `BogseringenTest` (`withTheWreckOnTheTetherTheEngineIsTooWeakNearThePlanetAndAPilotWhoWaitsCannotStopIt`, `bogseringenIsWonFromTheMenuWithTheWreckTowedOutOfThePlanetsPull`) |
+| 75.G3 Bogseringen has no clock | `BogseringenTest` (3 tests) |
+| 75.G4 Bogseringen's planet hardly pulls (surface gravity 1) | `BogseringenTest` (`withTheWreckOnTheTetherTheEngineIsTooWeakNearThePlanetAndAPilotWhoWaitsCannotStopIt`, `bogseringenIsWonFromTheMenuWithTheWreckTowedOutOfThePlanetsPull`) |
+| 75.G5 Bogseringen's wreck is not put back when it strikes | `BogseringenTest` (`hookedInPassingAtSpeedTheRopeBreaksOnTheHeavyWreckWhichIsThenFetchedAgain`, `withTheWreckOnTheTetherTheEngineIsTooWeakNearThePlanetAndAPilotWhoWaitsCannotStopIt`) |
+| 75.G6 Bogseringen's wreck starts outside the planet's pull and never falls | `BogseringenTest` (3 tests) |
+| 75.G7 Bogseringen's wreck is to be left on the planet's ground | `BogseringenTest` (3 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.A1 Samlaren asks for more crystals than there are (17) | `SamlarenTest` (4 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.A2 Samlaren asks for one crystal | `SamlarenTest` (`atTheRingTheGiantPullsHarderThanTheEngineGivesAndStoppingForACrystalCostsTheShip`, `anEmptyShipLostComesBackOneLostWithCrystalsEndsItAndOneThatKeepsAwayLosesByTheClock`) |
+| 75.A3 Samlaren has no clock | `SamlarenTest` (`atTheRingTheGiantPullsHarderThanTheEngineGivesAndStoppingForACrystalCostsTheShip`, `anEmptyShipLostComesBackOneLostWithCrystalsEndsItAndOneThatKeepsAwayLosesByTheClock`) |
+| 75.A4 Samlaren's giant pulls less than the engine gives at the ring (surface gravity 150) | `SamlarenTest` (`aShipTakenByTheGiantWithTheCrystalsOnBoardIsNoWayHomeTheMissionIsLost`, `atTheRingTheGiantPullsHarderThanTheEngineGivesAndStoppingForACrystalCostsTheShip`); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`) |
+| 75.A5 Samlaren's atmosphere does no harm | `SamlarenTest` (3 tests); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`) |
+| 75.B1 Bärgning's capsules are too heavy to tow in time (mass 400) | `BargningTest` (5 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.B2 Bärgning's capsules are never sent out | `BargningTest` (`aCapsuleShotOutOfTheLinersZoneFromOutsideSendsThemAllIntoTheStarsPull`, `eachCapsuleFallsIntoTheStarOnItsOwnTimeAndTheLastToFallFetchedFirstLosesTheFirst`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.B3 Bärgning has no clock | `BargningTest` (3 tests) |
+| 75.B4 Bärgning's star hardly pulls (surface gravity 5) | `BargningTest` (`eachCapsuleFallsIntoTheStarOnItsOwnTimeAndTheLastToFallFetchedFirstLosesTheFirst`); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`) |
+| 75.B5 In Bärgning a capsule that falls into the star ends the mission won | `BargningTest` (`eachCapsuleFallsIntoTheStarOnItsOwnTimeAndTheLastToFallFetchedFirstLosesTheFirst`) |
+| 75.B6 In Bärgning the events for a capsule at the star's ground watch the liner's zone | `BargningTest` (3 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.B7 In Bärgning the event for a capsule lost watches the third capsule only | `BargningTest` (`aCapsuleLostOverTheFieldsEdgeEndsTheMissionAtOnce`) |
+| 75.K1 Kometen's comet goes faster than a ship can fly (6 s a lap) | `KometenTest` (4 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.K2 Kometen's comet goes slower than a landing allows (600 s a lap) | `KometenTest` (`theCometGoesFasterThanALandingAllowsAndItsOwnPullCarriesTheProbeAlong`, `kometenIsWonFromTheMenuByLandingOnTheMovingCometAndLiftingWithTheProbe`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.K3 Kometen has no clock | `KometenTest` (`aProbeLostIsPutBackInTheCometsWayAndTakenUpAgainAndAnIdlePlayerLosesByTheClock`) |
+| 75.K4 Kometen's comet hardly pulls (surface gravity 1) | `KometenTest` (3 tests); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.K5 Kometen's first goal asks for no landing | `KometenTest` (3 tests); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 75.K6 Kometen's goal for the probe is shown from the start | `KometenTest` (`theCometGoesFasterThanALandingAllowsAndItsOwnPullCarriesTheProbeAlong`, `aProbeFetchedWithoutLandingDoesNotCountUntilTheShipHasStoodOnTheComet`) |
+| 76.K1 the turret takes more hits than the clock gives time for (hull 100 000) | `KroktaSkottTest` (`theMissionEndsWhenItsTimeIsUpAndAShipLostComesBackInTheShadow`, `kroktaSkottIsWonFromTheMenuByShotsBentRoundThePlanet`); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.K2 a jammed zone does not jam (the north one) | `KroktaSkottTest` (`noStraightShotReachesTheTurretFromAnywhereTheCannonCanBeFired`, `whereTheTurretSeesTheShipItCannotFireAndTheTurretDoes`) |
+| 76.K3 Krökta skott has no clock | `KroktaSkottTest` (`theMissionEndsWhenItsTimeIsUpAndAShipLostComesBackInTheShadow`) |
+| 76.K4 the planet hardly pulls (surface gravity 5) | `KroktaSkottTest` (3 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`, `everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.K5 the turret stands beside the planet's shadow | `KroktaSkottTest` (5 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.K6 a soft edge, beyond which nothing is jammed | `KroktaSkottTest` (`noStraightShotReachesTheTurretFromAnywhereTheCannonCanBeFired`) |
+| 76.K7 a smaller planet (radius 110), which hides less | `KroktaSkottTest` (3 tests); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.K8 the mast cannot be destroyed (hull 0) | `KroktaSkottTest` (7 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (5 tests) |
+| 76.R1 the second barrel stands out of the first one's reach | `RivningenTest` (5 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.R2 the reactor stands by the north wall, within a bomb's reach from outside | `RivningenTest` (6 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.R3 Rivningen has no clock | `RivningenTest` (`cannonAndBombsStraightAtTheBunkerLeaveItStandingAndTheClockEndsTheMission`) |
+| 76.R4 the first barrel stands too deep for a bomb on the wall | `RivningenTest` (5 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.R5 the reactor's blast is a barrel's (strength 900) | `RivningenTest` (`aShipThatStaysByTheWallIsTakenByTheReactorsWaveAndThatLosesTheMission`, `rivningenIsWonFromTheMenuByOneBombAndAChainOfExplosions`) |
+| 76.R6 a gap in the bunker's east wall | `RivningenTest` (`noShotAndNoBombReachesTheReactorFromOutsideAndTheChainDoes`) |
+| 76.R7 the guard turret sees all round | `RivningenTest` (5 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.R8 the barrels are weak (strength 320) | `RivningenTest` (5 tests); `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.R9 the mission is won when the bunker goes, with no wave to get clear of | `RivningenTest` (`aShipThatStaysByTheWallIsTakenByTheReactorsWaveAndThatLosesTheMission`, `rivningenIsWonFromTheMenuByOneBombAndAChainOfExplosions`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 76.T1 the planet hardly pulls (surface gravity 80) | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`, `everyShippedMissionHasAScriptThatPlaysItThrough`); `TjuvenTest` (`tjuvenIsWonFromTheMenuByAGlideThatThePlanetBendsIntoTheVault`, `aGlideThatMissesIsNoLockAndTheGuardsFlyTheSameEveryTime`) |
+| 76.T2 the wall is short (its end at y 600) | `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `TjuvenTest` (`noStraightGlideReachesTheVaultFromAnywhereTheEngineMayBurn`, `tjuvenIsWonFromTheMenuByAGlideThatThePlanetBendsIntoTheVault`) |
+| 76.T3 Tjuven has no clock | `TjuvenTest` (`theGuardsAreNotShotFromWhereTheyNeitherSeeNorHearSoThatTheEngineCouldBeUsedFreely`, `aGlideThatMissesIsNoLockAndTheGuardsFlyTheSameEveryTime`) |
+| 76.T4 the guards hear an engine no farther than they see a ship (engine sight 600) | `TjuvenTest` (3 tests) |
+| 76.T5 being heard costs nothing (the goal Unseen is optional) | `TjuvenTest` (`noStraightGlideReachesTheVaultFromAnywhereTheEngineMayBurn`, `anEngineBurntWhereAGuardHearsItLosesTheMissionAtOnce`) |
+| 76.T6 the west guard stands far off in the west | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `TjuvenTest` (`tjuvenIsWonFromTheMenuByAGlideThatThePlanetBendsIntoTheVault`, `aGlideThatMissesIsNoLockAndTheGuardsFlyTheSameEveryTime`) |
+| 76.T7 a soft edge, which a ship can pass | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `TjuvenTest` (`noStraightGlideReachesTheVaultFromAnywhereTheEngineMayBurn`) |
+| 76.T8 the guards see a gliding ship as far as they hear an engine (sight 1 800) | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`); `TjuvenTest` (3 tests) |
+| 77.H1 Snålskjuts' no-fire zone does not forbid fire | `SnalskjutsTest` (`theCannonsRecoilIsNoWayRoundTheFuelLimitWithTheFuelBurntFirstOrWithNoneBurntAtAll`) |
+| 77.H1b Snålskjuts' no-fire zone ends at the field's edge | `SnalskjutsTest` (`theCannonsRecoilIsNoWayRoundTheFuelLimitWithTheFuelBurntFirstOrWithNoneBurntAtAll`) |
+| 77.H5 Slungan's ship carries its bombs again | `SlunganTest` (`aBombsBlastBehindTheShipIsNoMoonTheGateIsNotPassedOnIt`) |
+| 77.H5o the tutorial's ship carries its bombs again | `OvningenTest` (`theSlingStepIsNotMadeOnTheCannonsRecoilOrABombsBlast`) |
+| 77.H1o the tutorial's no-fire zone does not forbid fire | `OvningenTest` (`theSlingStepIsNotMadeOnTheCannonsRecoilOrABombsBlast`) |
+| 77.H2 Tjuven's no-fire zone does not forbid fire | `TjuvenTest` (`theGuardsAreNotShotFromWhereTheyNeitherSeeNorHearSoThatTheEngineCouldBeUsedFreely`) |
+| 77.H3 Bärgning's capsules are sent out only when the ship comes to the liner | `BargningTest` (`aCapsuleShotOutOfTheLinersZoneFromOutsideSendsThemAllIntoTheStarsPull`) |
+| 77.H3b Bärgning's capsules are sent out by the counter again, not the flag | `BargningTest` (`aCapsuleShotOutOfTheLinersZoneFromOutsideSendsThemAllIntoTheStarsPull`) |
+| 77.H4 the turret's close defence does no harm | `KroktaSkottTest` (`theTurretIsNotRammedAShipFlownAtItIsLostBeforeItComesThere`) |
+| 77.H4b the turret's close defence is weak (60 a second) | `KroktaSkottTest` (`theTurretIsNotRammedAShipFlownAtItIsLostBeforeItComesThere`) |
+| 77.M1 the radar mast stands beside the turret again | `KroktaSkottTest` (`theTurretsOwnFireIsNotDrawnThroughItsMastByAShipThatStandsBehindIt`); `ShippedMissionsTest` (`everyShippedMissionHasAScriptThatPlaysItThrough`) |
+| 77.B1k Svartklotet's ground does no harm | `KroktaSkottTest` (`aShipThatComesToRestOnThePlanetIsLostAndComesBackAndDoesNotStandThereToTheClock`); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`) |
+| 77.B1t Smygklotet's ground does no harm | `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`) |
+| 77.B1j Jätten's ground does no harm | `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`) |
+| 77.B1s Slungan's fuel runs out again | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (`theGroundOfEveryBodyAShipCannotLiftFromTakesTheShipSoThatNoneStandsStrandedThere`); `SlunganTest` (`neitherTheCannonsRecoilNorTheAfterburnerTakesTheShipThroughTheGateWithTheMoonAway`) |
+| 77.B2 In Samlaren a ship lost with crystals on board costs a life only | `SamlarenTest` (3 tests) |
+| 77.B2b In Samlaren what is on board is not forgotten at the base | `SamlarenTest` (`anEmptyShipLostComesBackOneLostWithCrystalsEndsItAndOneThatKeepsAwayLosesByTheClock`) |
+| 77.B3 Rivningen's reactor is as weak as it was (strength 9 000) | `RivningenTest` (`aShipThatStaysByTheWallIsTakenByTheReactorsWaveAndThatLosesTheMission`) |
+| 77.B3b In Rivningen a ship the wave takes costs a life only | `RivningenTest` (`aShipThatStaysByTheWallIsTakenByTheReactorsWaveAndThatLosesTheMission`) |
+| 77.B3c In Rivningen the reactor's wave wins the goal for the turret | `RivningenTest` (`theReactorsWaveDoesNotWinTheOptionalGoalForAPilotWhoLeftTheGuardTurretStanding`) |
+| 77.B4 Budet's belts do no harm | `BudetTest` (`theWayRoundOutsideThePlanetsPullIsClosedTheBoxIsCarriedWhereThePlanetPullsAtIt`) |
+| 77.B4b Budet's belts end at the field's edge | `BudetTest` (`theWayRoundOutsideThePlanetsPullIsClosedTheBoxIsCarriedWhereThePlanetPullsAtIt`) |
+| 77.B5 Bogseringen's planet pulls by the square of the distance again | `BogseringenTest` (`bogseringenIsWonFromTheMenuWithTheWreckTowedOutOfThePlanetsPull`) |
+| 77.B6 the tutorial's fifth step has its old hint | `OvningenTest` (`theOrbitStepsHintWorksWhenFollowedAndCoastingAloneAsTheOldHintSaidDoesNot`) |
+| 77.B8 the campaign is one chain again: Rivningen is opened by Samlaren | `ShippedMissionsTest` (`theGameKeepsEachBranchOfTheShippedCampaignShutUntilItsOwnOpenerIsWon`, `theShippedCampaignStartsWithTheTutorialAndEachMissionIsOpenedByOneBeforeIt`) |
+| 77.B8b a mission of the one branch is opened by a mission of the other | `ShippedMissionChaosTest` (`everyShippedMissionPushedAboutAtRandomCanStillBeFinished`); `ShippedMissionsTest` (5 tests) |
+
+**The count.** 101 faults were planted, and every one was caught: the 25 of `0073` (its 24 and the audit's T7), the 25 of `0075`, the 25 of `0076`, and 26 for the new guards.
+
+- **Three are refused before any test flies:** a lap of no laps (73.O8), a mast that cannot be destroyed (76.K8) and a mission opened by one listed after it (77.B8b) are refused when the game's files are read, and every test of the classes run fails.
+- **A missing clock** is caught by the mission's own test and not by the quick chaos run (73.S3, 73.N3, 75.G3, 75.A3, 75.B3, 75.K3, 76.K3, 76.R3, 76.T3), as `0076` found.
+- **The grounds of Smygklotet and Jätten** (77.B1t, 77.B1j) are caught by the walk that works every body's ground out, and by no flight: a ship was set down by hand on Svartklotet only (77.B1k, caught by both).
+- **The chaos run's stranded rule did not see the grounds made harmless.** With Svartklotet's and Smygklotet's grounds both harmless, the slow run passed: in 140 seeds a mission its random flight never left a ship standing on either planet for eight seconds. The rule itself is shown by `ShippedMissionChaosTest.theRunsRuleSeesAShipLeftStandingOnAPlanetWhoseGroundDoesItNoHarm`, which plants that fault in a copy of the level, flies the reviewer's probe, and has the rule report it; on the shipped level the same flight loses a life and the rule says nothing.
+- **A zone that ends at the field's edge** (77.H1b) is caught because the recoil test's ship flies on past the lane and fires beyond the edge.
+- **The table was made before the test of the stranded rule was added;** that test reads Svartklotet's ground from the shipped level and would fail on 77.B1k as well.
+- **Not planted:** "the turret's hull back to 60", since the hull was not changed; and nothing in the simulation or in `Flight`, which this part does not change but for one manoeuvre added (the afterburner's key, pressed anew for each burst).
+
+## What could not be fixed as data, and why
+
+- **A ship with an empty tank** drifts to the clock (B1, D1). No trigger sees the fuel, and a pad cannot be reached without an engine. Slungan's fuel was made endless; Rivningen's and Tjuven's were not, since their scripts no longer flew as tuned.
+- **Slungan's moon holds a ship down** and cannot carry a damaging zone, since a zone does not move. The ship lifts from it on the afterburner.
+- **A wreck's shrapnel** reaches Krökta skott's turret: at most a third of its hull in three wrecks.
+- **Bogseringen's pull after a strike** is weak again where the wreck is put back.
+- **B10, the rule set Klassisk.** Not a matter for data: the mission format has no field for the rule set (`0073`'s question 4). While this part was built it was decided elsewhere on `w7` (`0078`: a mission is flown under Modern, and the setup's rule row is fixed). Nothing here was flown under Klassisk.
+- **The keys a player has bound** cannot be named by a text (`0073`'s question 3). The texts name the shipped keys of player 1 with a reservation.
+- **Tjuven's script is tuned to the ship's mass.** With another piece of equipment, or fuel that does not run out, it finds no glide. It is a weakness of the test's pilot, not of the mission, and it kept two changes out of Tjuven.
+
+## Consequences
+
+- **Tests added** (`client-core`): eighteen, named above, in the missions' own test classes, the walks and the chaos run; one of Samlaren's was rewritten and the campaign's walk renamed. They add about 6.5 s to `quick` on the builder's machine (the sum of their own times; `quick` took 73 s in all).
+- **The slow run** takes about three and a half minutes on the builder's machine, where it took one: its long push as before, and a short one of 40 seeds, in which Tjuven's script waits out the clock after a glide that missed.
+- **`game-tutorial.png`** (a probe image, no reference image) may move: the tutorial's first step has a new text, which the first six seconds show. Nothing else that those seconds show was changed; the tutorial's no-fire zone begins 3 000 e east of where the ship starts.
+- **How the levels look** has changed and was not looked at: an outline round each level whose weapons are locked, 1 200 e outside the field; ember-coloured zones round Krökta skott's turret, on three planets' grounds and north and south of Budet's planet.
+- **Not shown by a test, and not to be judged by the builder:** whether a beginner makes the tutorial's fifth step with the new hint, or reads the Down arrow's words rightly; whether the texts are understood, and fit the board when shown; whether the branches rise for a person; whether the new clocks give a person time enough; whether Rivningen's flight from the wave is fair by hand; whether the star limits are fair; how the zones look; sound. Nothing was flown under the rule set Klassisk.
+
+## Questions for the customer
+
+1. **Shall a shot's recoil be held by the soft cap, or cost something?** Within a body's range the cannon is an engine without a limit. Three levels now forbid fire to keep it out.
+2. **Shall a bomb's blast push the ship that let the bomb go** above what its engine may give? Slungan and the tutorial start without bombs to keep it out.
+3. **Shall a turret be rammable,** and shall a wreck's shrapnel hurt what the wreck was flown at? Krökta skott's turret has a zone round it that takes a ship.
+4. **Shall a turret's shots hurt its own side's things** (`0076`'s question 4)? The mast was moved so that it cannot be used.
+5. **Shall a wave hurt turrets?** Rivningen's optional goal is failed by an event when the reactor goes, to keep the wave from winning it.
+6. **Samlaren:** a ship lost with crystals on board loses the mission, an empty one costs a life. Is that the meaning wanted for "utan att sugas in", or one life, or as it was?
+7. **Rivningen:** staying where one bombed from is now the end, and a clean flight needs the afterburner. Is that the mission wanted?
+8. **Slungan's fuel does not run out,** and the afterburner there costs nothing. Shall the afterburner missions have a pad, a tank that fills by itself, or a ship brought back when it is dry (`0073`'s question 6)?
+9. **Krökta skott's ship has the brake.** Is that right, or shall every mission of the weapons' branch have the afterburner?
+10. **The clocks** are now 2.5 to 4.5 times the scripted runs. Are they long enough by hand?
+11. **The campaign branches after Budet.** Is that the order wanted?
+12. **Krökta skott never gives the curved-shot stunt** (the telemetry's N5): only a hit on a ship counts, and its shots turn at most 27.7° of the 30° asked. Shall a hit on a turret count, or the angle be less?
+13. **Budet's belts and the locked weapons** are told in the briefings and by an outline on the screen. Is that fiction good enough?
+14. **The names:** Svartklotet; the zones vapenlåset, närförsvaret, strålbältena.
+
+## Addendum 2026-12-04: merged onto the menus of `0078`
+
+This note's work was built beside `0078` (a mission's menus) and the layout guards of `0070`. At the merge:
+
+- **The tutorial's briefing is longer** (it names the keys, the map and the path line), and in the smallest window the setup shows four of its six lines and counts the other two. `SetupFitTest`'s test of a low window had the old length written in; it now takes the length from the briefing itself.
+- **Every word of a briefing is on the board before the mission starts.** New test `SetupFitTest.withTheTestersProgressFileEveryShippedMissionStartsAndItsBriefingIsOnTheBoardWhole`: for each of the eleven shipped missions the board, typed to its end, holds the whole briefing, in both windows the layout is measured for, with nothing cut or left out. So the setup may leave lines of a long briefing out, and the board does not.
+- **A progress file for a tester**, `tools/playtest/framsteg-alla-oppna.json`: one win, with one star, of every mission of the shipped campaign for the player without a profile. Copied into the game's folder as `framsteg.json` it opens every mission (the playtest protocol's P2). The same test holds it to the campaign: it names exactly the campaign's missions, and with it every mission's start row can be chosen. It is no part of the game.
+- `./gradlew quick` and `./gradlew :client-core:slowTest` pass on the merged files (the slow run in 3 min 8 s).

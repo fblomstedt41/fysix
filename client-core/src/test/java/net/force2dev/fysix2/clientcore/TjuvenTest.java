@@ -11,9 +11,11 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
@@ -258,5 +260,95 @@ class TjuvenTest {
       sums[run] = match.simulation.stateHash() * 31 + match.simulation.tick();
     }
     assertEquals(sums[0], sums[1], "the same run both times");
+  }
+
+  /** The guard of a name, while it is in play; null once it is gone. */
+  private static ShipState guard(WorldView view, LevelDef level, String id) {
+    for (int g = 0; g < level.enemies().size(); g++) {
+      if (level.enemies().get(g).id().equals(id) && !view.status(g + 1).destroyed()) {
+        return view.ship(g + 1);
+      }
+    }
+    return null;
+  }
+
+  @Test
+  @Krav({"FX_R09.16", "FX_R10.02.09"})
+  void theGuardsAreNotShotFromWhereTheyNeitherSeeNorHearSoThatTheEngineCouldBeUsedFreely() {
+    LevelDef level = MissionRun.level(FILE);
+    WeaponDef cannon = MissionRun.weapon("cannon");
+    Point vault = MissionScripts.middle(level, "valvet");
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    // The mission review's shortcut H2 (docs/adr/0077): a guard that is gone sees nothing, and
+    // nothing answered fire from outside a guard's post. A run-up along the north edge, the
+    // engine let go before the western guard hears it, and then a glide with the fire key held:
+    // the western guard and the northern one stand in line. The same from the north-east,
+    // southward, for the third. And then into the vault with the engine.
+    double[][] runs = {{250, 3078, 0, 150}, {4150, 2950, -Math.PI / 2, 150}};
+    String[][] targets = {{"vakt-väst", "vakt-norr"}, {"vakt-syd"}};
+    int[] leg = {0};
+    int[] phase = {0};
+    match.fly(
+        flight -> {
+          if (!flight.flying()) {
+            return;
+          }
+          ShipState ship = flight.ship();
+          if (leg[0] >= runs.length) {
+            flight.flyTo(vault.x(), vault.y(), 300, 0);
+            return;
+          }
+          double[] run = runs[leg[0]];
+          ShipState target = null;
+          for (String id : targets[leg[0]]) {
+            target = target == null ? guard(flight.view(), level, id) : target;
+          }
+          if (target == null) {
+            leg[0]++;
+            phase[0] = 0;
+          } else if (phase[0] == 0) {
+            flight.flyTo(run[0], run[1], 300, 0);
+            phase[0] = flight.distanceTo(run[0], run[1]) < 25 && ship.speed() < 8 ? 1 : 0;
+          } else if (phase[0] == 1) {
+            if (flight.turnTo(run[2]) < Math.toRadians(1)) {
+              flight.thrust();
+            }
+            phase[0] = flight.distanceTo(run[0], run[1]) >= run[3] ? 2 : 1;
+          } else if (flight.aim(target.x(), target.y(), cannon) < 15) {
+            flight.fire();
+          }
+        },
+        MissionRun.mission(FILE).timeLimit() + 5,
+        () -> match.mission().over());
+    int left = 0;
+    for (EnemyDef guard : level.enemies()) {
+      left += guard(match.view(), level, guard.id()) != null ? 1 : 0;
+    }
+    ShipState ship = match.view().ship(0);
+    String told =
+        (match.mission().won() ? "won" : "lost")
+            + " at "
+            + match.mission().seconds()
+            + " s with "
+            + match.mission().stars()
+            + " stars, "
+            + (level.enemies().size() - left)
+            + " guards shot, "
+            + match.told(SimEvent.Fired.class).size()
+            + " shots, the goal not to be heard "
+            + match.goal("ohörd").state()
+            + ", the ship at "
+            + Math.round(ship.x())
+            + ", "
+            + Math.round(ship.y())
+            + " on leg "
+            + leg[0];
+    assertFalse(
+        match.mission().won(), "the engine used freely after the guards were shot: " + told);
+    assertEquals(level.enemies().size(), left, "every guard still stands: " + told);
+    assertEquals(0, match.told(SimEvent.Fired.class).size(), "no weapon fires here: " + told);
+    // The glide with the fire key held went on into the first guard's sight, which is the end.
+    assertTrue(match.mission().over());
+    assertEquals(GoalStatus.State.FAILED, match.goal("ohörd").state());
   }
 }

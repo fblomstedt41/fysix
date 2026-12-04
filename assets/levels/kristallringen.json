@@ -33,7 +33,7 @@
   "drag" : 0.0,
   "fuel" : "plenty",
   "modes" : [ "mission" ],
-  "gravityRole" : "sling",
+  "gravityRole" : "resource",
   "minView" : 160.0,
   "maxView" : 2400.0,
   "gravityPoints" : [ ],

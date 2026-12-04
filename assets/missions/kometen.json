@@ -2,14 +2,14 @@
   "formatVersion" : 1,
   "name" : "Kometen",
   "level" : "levels/kometbanan.json",
-  "briefing" : "En sond har satt sig på kometen som går runt Glöden, och den ska hem till stationen. Kometen går fortare än en landning tål, så flyg ikapp den och håll dess fart. Sjunk sedan ner mot ytan med nosen uppåt och motorn av det sista stycket: kometens svaga drag tar dig ner. Haka i sonden med vajern, lyft och bär den hem. Släpp den över lossplatsen. Vajerknappen är Enter för spelare 1, om tangenterna inte är ändrade.",
+  "briefing" : "En sond har satt sig på kometen som går runt Glöden, och den ska hem till stationen. Kometen går fortare än en landning tål, så flyg ikapp den och håll dess fart. Sjunk sedan ner mot ytan med nosen uppåt och motorn av det sista stycket: kometens svaga drag tar dig ner. Haka i sonden med vajern, lyft och bär den hem. Släpp den över lossplatsen. Kartan visas med N: där ser du var kometen är. Vajerknappen är Enter och bromsen komma för spelare 1, om tangenterna inte är ändrade.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
     "rounds" : [ ],
     "lives" : 3
   },
-  "timeLimit" : 240.0,
+  "timeLimit" : 180.0,
   "counters" : [ ],
   "flags" : [ ],
   "timers" : [ ],

@@ -226,11 +226,16 @@ class SetupFitTest {
           menu.side().isEmpty() || menu.side().stream().anyMatch(line -> line.startsWith("> ")),
           "what is shown of the campaign has the mission chosen: " + menu.side());
     }
-    // The tutorial's briefing is four lines. With room for two, one is shown and counted.
+    // The tutorial's briefing is some lines long. With room for two, its first is shown and the
+    // rest are counted.
+    List<String> all = new ArrayList<>(game.session.menu(1280, 720).lines());
+    all.removeIf(String::isEmpty);
+    assertTrue(all.size() >= 4, "the whole briefing in the window the game opens with: " + all);
+    assertTrue(all.get(all.size() - 1).endsWith("."), "its last line is the text's end: " + all);
     List<String> low = game.session.menu(1280, 570).lines();
     assertEquals(2, low.size(), low.toString());
-    assertTrue(low.get(0).startsWith("Här lär du dig flyga"), low.toString());
-    assertEquals("(3 rader till får inte plats)", low.get(1));
+    assertEquals(all.get(0), low.get(0));
+    assertEquals("(" + (all.size() - 1) + " rader till får inte plats)", low.get(1));
     // The briefing's board, typed to its end, shows its latest lines and counts those above.
     game.select("Starta");
     game.press("Enter");
@@ -238,11 +243,80 @@ class SetupFitTest {
       game.session.frame(1.0 / 60);
     }
     List<String> whole = game.session.menu().lines();
-    assertEquals(4, whole.size(), whole.toString());
+    assertTrue(whole.size() >= 4, whole.toString());
     List<String> board = game.session.menu(1280, 230).lines();
     assertEquals(
-        List.of("(2 rader ovanför)", whole.get(2), whole.get(3)), board, "a board of three lines");
+        List.of(
+            "(" + (whole.size() - 2) + " rader ovanför)",
+            whole.get(whole.size() - 2),
+            whole.get(whole.size() - 1)),
+        board,
+        "a board of three lines");
+    // In the smallest window the board holds the whole briefing: the setup may count lines it
+    // leaves out, but before the mission starts the player has been shown every word.
+    assertEquals(whole, game.session.menu(1024, 640).lines(), "the whole briefing on the board");
     assertEquals(List.of(), listFaults(game.session.menu(1280, 230), 1280, 230));
+  }
+
+  /** The file a tester copies into the game's folder to have every mission open. */
+  private static final String ALL_OPEN = "tools/playtest/framsteg-alla-oppna.json";
+
+  @Test
+  @Krav({"FX_R10.07", "FX_R10.11"})
+  void withTheTestersProgressFileEveryShippedMissionStartsAndItsBriefingIsOnTheBoardWhole()
+      throws java.io.IOException {
+    byte[] progress =
+        java.nio.file.Files.readAllBytes(
+            java.nio.file.Path.of(System.getProperty("fysix.assets")).resolveSibling(ALL_OPEN));
+    net.force2dev.fysix2.format.api.CampaignDef campaign =
+        Formats.readCampaign(
+            new java.io.ByteArrayInputStream(
+                GameSessionTest.shipped().get(GameSessionTest.SHIPPED_CAMPAIGN)),
+            GameSessionTest.SHIPPED_CAMPAIGN);
+    // The file names every mission of the shipped campaign, so that none is left locked.
+    List<String> named = new ArrayList<>();
+    for (ProgressDef.Entry entry :
+        Formats.readProgress(new java.io.ByteArrayInputStream(progress), ALL_OPEN).won()) {
+      assertEquals("", entry.player(), "for the player without a profile");
+      named.add(entry.mission());
+    }
+    List<String> shipped = new ArrayList<>();
+    campaign.missions().forEach(entry -> shipped.add(entry.mission()));
+    assertEquals(shipped, named);
+    MemoryHome home = new MemoryHome();
+    home.files.put("framsteg.json", progress);
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            GameSessionTest.shipped(), InputMapperTest.shipped(), System.getLogger("test"), home);
+    toMissions(game);
+    for (int m = 0; m < shipped.size(); m++) {
+      String path = shipped.get(m);
+      net.force2dev.fysix2.format.api.MissionDef mission =
+          Formats.readMission(new java.io.ByteArrayInputStream(ClientFixtures.asset(path)), path);
+      // The row has the mission's name and the stars of the tester's file.
+      assertTrue(game.value("Uppdrag").startsWith(mission.name()), game.value("Uppdrag"));
+      assertTrue(MissionMenusTest.row(game, "Starta").enabled(), mission.name() + " is open");
+      game.select("Starta");
+      game.press("Enter");
+      // The briefing is typed out on the board; a minute is more than the longest takes.
+      for (int f = 0; f < 60 * 60; f++) {
+        game.session.frame(1.0 / 60);
+      }
+      List<String> whole = game.session.menu().lines();
+      assertEquals(
+          mission.briefing().replaceAll("\\s+", " ").trim(),
+          String.join(" ", whole).replaceAll("\\s+", " ").trim(),
+          path + ": every word of the briefing is on the board");
+      for (int[] window : ScreenFit.WINDOWS) {
+        MenuScreen menu = game.session.menu(window[0], window[1]);
+        String where = path + " in a window of " + window[0] + " by " + window[1];
+        assertEquals(List.of(), ScreenFit.faults(menu, window[0], window[1]), where);
+        assertEquals(whole, menu.lines(), where + ": no line of the briefing is left out");
+      }
+      game.press("Escape");
+      game.select("Uppdrag");
+      game.press("Right");
+    }
   }
 
   /** The number a line such as "(12 till nedanför)" gives; 0 when the list has no such line. */

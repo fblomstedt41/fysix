@@ -16,6 +16,7 @@ import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
+import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.TetherState;
 import net.force2dev.fysix2.sim.api.WorldView;
@@ -255,5 +256,111 @@ class BargningTest {
     assertEquals(0, match.told(SimEvent.ObjectDestroyed.class).size(), "none broke");
     assertFalse(match.mission().won(), "held, not left in the sick bay");
     assertTrue(match.mission().seconds() > mission.timeLimit() - 1, "ended by the clock");
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aCapsuleShotOutOfTheLinersZoneFromOutsideSendsThemAllIntoTheStarsPull() {
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    LevelDef level = MissionRun.level(FILE);
+    ZoneDef liner = MissionScripts.zone(level, "vid Aurora");
+    BodyState star = match.view().body(0);
+    MissionPilot script = MissionRun.script(FILE);
+    // The mission review's shortcut H3 (docs/adr/0077): the capsules were sent into the star's
+    // pull when the ship came to the liner, and only while none had been brought in. So: round
+    // the liner's zone to a place east of it, single shots west along the liner until a capsule
+    // drifts, then round to the west side, where the capsule that comes out of the zone is hooked
+    // and taken to the sick bay; and then the mission's own script for the other two.
+    double[] zone = {
+      liner.points().get(0).x(), liner.points().get(0).y(),
+      liner.points().get(2).x(), liner.points().get(2).y()
+    };
+    double along = level.cargo().get(0).y();
+    double[][] east = {{zone[2] + 180, zone[3] + 160}, {zone[2] + 76, along}};
+    double[][] west = {{zone[2] + 180, zone[3] + 160}, {zone[0] - 124, zone[3] + 160}};
+    double[] wait = {zone[0] - 124, along};
+    int[] phase = {0};
+    int[] frames = {0};
+    boolean[] entered = {false};
+    double[] nearestStar = {Double.MAX_VALUE};
+    match.fly(
+        flight -> {
+          if (!flight.flying()) {
+            return;
+          }
+          ShipState ship = flight.ship();
+          FreeBodyState out = null;
+          boolean holding = false;
+          for (CargoDef capsule : level.cargo()) {
+            FreeBodyState thing = MissionScripts.object(flight.view(), capsule.id());
+            if (thing == null) {
+              continue;
+            }
+            nearestStar[0] = Math.min(nearestStar[0], from(star, thing.x(), thing.y()));
+            holding |= flight.holds(capsule.id());
+            if (!MissionScripts.inside(liner, thing.x(), thing.y())) {
+              out = thing;
+            }
+          }
+          entered[0] |= out == null && MissionScripts.inside(liner, ship.x(), ship.y());
+          if (holding || match.goal("kapslarna").amount() > 0 || phase[0] == 6) {
+            phase[0] = 6;
+            script.fly(flight);
+          } else if (phase[0] < 2) {
+            double[] to = east[phase[0]];
+            flight.flyTo(to[0], to[1], 300, 0);
+            phase[0] += flight.distanceTo(to[0], to[1]) < 20 && ship.speed() < 6 ? 1 : 0;
+          } else if (phase[0] == 2) {
+            // Three single shots, a second apart, with the nose west along the liner.
+            boolean aimed = flight.turnTo(Math.PI) < Math.toRadians(0.8);
+            if (aimed && frames[0]++ % 60 == 0) {
+              flight.fire();
+            }
+            phase[0] += frames[0] > 150 ? 1 : 0;
+          } else if (phase[0] < 5) {
+            double[] to = west[phase[0] - 3];
+            flight.flyTo(to[0], to[1], 300, 0);
+            phase[0] += flight.distanceTo(to[0], to[1]) < 40 ? 1 : 0;
+          } else if (out != null) {
+            flight.hook(out, -1, 0);
+          } else {
+            flight.flyTo(wait[0], wait[1], 300, 0);
+          }
+        },
+        MissionRun.mission(FILE).timeLimit() + 5,
+        () -> match.mission().over());
+    List<String> fired = new ArrayList<>();
+    for (SimEvent.EventFired event : match.told(SimEvent.EventFired.class)) {
+      if (!event.event().equals("räddad") || !fired.contains("räddad")) {
+        fired.add(event.event());
+      }
+    }
+    String told =
+        (match.mission().won() ? "won" : "lost")
+            + " at "
+            + match.mission().seconds()
+            + " s with "
+            + match.mission().stars()
+            + " stars, "
+            + match.told(SimEvent.Fired.class).size()
+            + " shots, "
+            + match.goal("kapslarna").amount()
+            + " capsules brought in, none ever nearer the star than "
+            + Math.round(nearestStar[0])
+            + " e, the events "
+            + fired;
+    assertFalse(entered[0], "the ship kept out of the liner's zone until a capsule was out");
+    assertTrue(match.goal("kapslarna").amount() > 0 || !match.mission().won(), told);
+    // However the first capsule came out of the liner's zone, all three were sent into the pull
+    // before any was brought in: the star's times and its order count.
+    int sent = -1;
+    for (int k = 0; k < fired.size() && sent < 0; k++) {
+      sent = fired.get(k).startsWith("ute") ? k : -1;
+    }
+    assertTrue(sent >= 0, "the capsules were never sent out: " + told);
+    assertTrue(
+        !fired.contains("räddad") || sent < fired.indexOf("räddad"),
+        "a capsule was brought in before the capsules were sent out: " + told);
+    assertTrue(nearestStar[0] < star.range() - 200, "they came into the star's pull: " + told);
   }
 }

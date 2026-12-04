@@ -2,16 +2,16 @@
   "formatVersion" : 1,
   "name" : "Bärgning",
   "level" : "levels/harden.json",
-  "briefing" : "Linjeskeppet Aurora ligger utslaget vid randen av stjärnan Härdens drag. När du kommer fram skjuter det ut sina tre räddningskapslar, men de saknar motor och börjar falla mot stjärnan: först sakta, sedan allt fortare. En kapsel som når Härden är förlorad, och uppdraget med den. Hämta dem en i taget med vajern och släpp dem i lasarettet. Börja med den som är närmast stjärnan: den faller in först. Vajerknappen är Enter för spelare 1, om tangenterna inte är ändrade.",
+  "briefing" : "Linjeskeppet Aurora ligger utslaget vid randen av stjärnan Härdens drag. När du kommer fram, eller så snart en kapsel lämnar skeppet, skjuter det ut sina tre räddningskapslar, men de saknar motor och börjar falla mot stjärnan: först sakta, sedan allt fortare. En kapsel som når Härden är förlorad, och uppdraget med den. Hämta dem en i taget med vajern och släpp dem i lasarettet. Börja med den som är närmast stjärnan: den faller in först. Vajerknappen är Enter och bromsen komma för spelare 1, om tangenterna inte är ändrade.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
     "rounds" : [ ],
     "lives" : 3
   },
-  "timeLimit" : 180.0,
+  "timeLimit" : 150.0,
   "counters" : [ "räddade" ],
-  "flags" : [ ],
+  "flags" : [ "ute" ],
   "timers" : [ ],
   "texts" : [ {
     "id" : "start",
@@ -108,13 +108,217 @@
       "option" : "enter"
     },
     "conditions" : [ {
-      "type" : "counter",
-      "name" : "räddade",
+      "type" : "flag",
+      "name" : "ute",
       "object" : "",
-      "compare" : "=",
+      "compare" : "",
       "value" : 0.0
     } ],
     "actions" : [ {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "move",
+      "name" : "",
+      "object" : "kapsel-1",
+      "option" : "",
+      "x" : 2157.0,
+      "y" : 1509.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "move",
+      "name" : "",
+      "object" : "kapsel-2",
+      "option" : "",
+      "x" : 1745.0,
+      "y" : 1979.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "move",
+      "name" : "",
+      "object" : "kapsel-3",
+      "option" : "",
+      "x" : 2485.0,
+      "y" : 861.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "ute",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "ute kapsel-1",
+    "when" : {
+      "type" : "zone",
+      "object" : "kapsel-1",
+      "zone" : "vid Aurora",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "leave"
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "move",
+      "name" : "",
+      "object" : "kapsel-1",
+      "option" : "",
+      "x" : 2157.0,
+      "y" : 1509.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "move",
+      "name" : "",
+      "object" : "kapsel-2",
+      "option" : "",
+      "x" : 1745.0,
+      "y" : 1979.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "move",
+      "name" : "",
+      "object" : "kapsel-3",
+      "option" : "",
+      "x" : 2485.0,
+      "y" : 861.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "ute",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "ute kapsel-2",
+    "when" : {
+      "type" : "zone",
+      "object" : "kapsel-2",
+      "zone" : "vid Aurora",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "leave"
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "move",
+      "name" : "",
+      "object" : "kapsel-1",
+      "option" : "",
+      "x" : 2157.0,
+      "y" : 1509.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "move",
+      "name" : "",
+      "object" : "kapsel-2",
+      "option" : "",
+      "x" : 1745.0,
+      "y" : 1979.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "move",
+      "name" : "",
+      "object" : "kapsel-3",
+      "option" : "",
+      "x" : 2485.0,
+      "y" : 861.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "text",
+      "name" : "ute",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "ute kapsel-3",
+    "when" : {
+      "type" : "zone",
+      "object" : "kapsel-3",
+      "zone" : "vid Aurora",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "leave"
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
       "type" : "move",
       "name" : "",
       "object" : "kapsel-1",

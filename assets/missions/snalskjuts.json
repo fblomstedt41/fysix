@@ -2,14 +2,14 @@
   "formatVersion" : 1,
   "name" : "Snålskjuts",
   "level" : "levels/jatten.json",
-  "briefing" : "Fyrleden ligger i norr, och den som ska in i den måste hålla minst 450 i fart. Men du får bränna högst två och en halv enhet bränsle: mätaren får inte visa under 98. Rakt på räcker det inte. Ge skeppet en knuff söderut, fall under Jätten och bränn resten när du är som närmast den. Där ger samma bränsle mest fart, och du kommer upp mot leden på andra sidan.",
+  "briefing" : "Fyrleden ligger i norr, och den som ska in i den måste hålla minst 450 i fart. Men du får bränna högst två och en halv enhet bränsle: mätaren får inte visa under 98. Rakt på räcker det inte. Ge skeppet en knuff söderut, fall under Jätten och bränn resten när du är som närmast den. Där ger samma bränsle mest fart, och du kommer upp mot leden på andra sidan. Kartan visas med N, och den svaga linjen från skeppet visar vart du är på väg de närmaste sekunderna. Vapnen är låsta på hela banan, så ingen rekyl hjälper dig: bara motorn och Jätten ger fart.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
     "rounds" : [ ],
     "lives" : 1
   },
-  "timeLimit" : 150.0,
+  "timeLimit" : 90.0,
   "counters" : [ ],
   "flags" : [ ],
   "timers" : [ ],

@@ -2,14 +2,14 @@
   "formatVersion" : 1,
   "name" : "Budet",
   "level" : "levels/budvagen.json",
-  "briefing" : "En skör låda ska från lastkajen här till mottagningen på andra sidan Stenklotet. Flyg intill lådan och haka i den med vajern. Den väger, och den svänger: gasa och bromsa mjukt, och håll avstånd till planeten. Släpp lådan med vajerknappen när den hänger över mottagningen. Vajerknappen är Enter för spelare 1, om tangenterna inte är ändrade.",
+  "briefing" : "En skör låda ska från lastkajen här till mottagningen på andra sidan Stenklotet. Flyg intill lådan och haka i den med vajern. Den väger, och den svänger: gasa och bromsa mjukt, och håll avstånd till planeten. Norr och söder om den ligger strålbälten som förstör ett skepp: vägen går mellan dem, förbi Stenklotet. Släpp lådan med vajerknappen när den hänger över mottagningen. Vajerknappen är Enter och bromsen komma för spelare 1, om tangenterna inte är ändrade.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
     "rounds" : [ ],
     "lives" : 3
   },
-  "timeLimit" : 180.0,
+  "timeLimit" : 130.0,
   "counters" : [ ],
   "flags" : [ ],
   "timers" : [ ],
@@ -22,6 +22,9 @@
   }, {
     "id" : "nära",
     "text" : "Stenklotet drar i både dig och lådan. Håll avståndet."
+  }, {
+    "id" : "bältet",
+    "text" : "Strålbältet bränner skrovet! Vänd om: enda vägen förbi går mellan bältena, nära Stenklotet."
   }, {
     "id" : "borta",
     "text" : "Lådan gick förlorad och står åter på lastkajen."
@@ -151,6 +154,52 @@
       "reach" : 0.0
     } ],
     "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "i norra strålbältet",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "norra strålbältet",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "bältet",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "i södra strålbältet",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "södra strålbältet",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "bältet",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
     "delay" : 0.0
   }, {
     "id" : "borta",

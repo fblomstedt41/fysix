@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -275,5 +276,132 @@ class RivningenTest {
     // With no bomb left the bunker cannot be lit; the clock ends the mission, lost.
     assertTrue(match.fly(flight -> {}, mission.timeLimit(), () -> match.mission().over()));
     assertFalse(match.mission().won());
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aShipThatStaysByTheWallIsTakenByTheReactorsWaveAndThatLosesTheMission() {
+    LevelDef level = MissionRun.level(FILE);
+    ContainerDef reactor = container(level, "reaktorn");
+    double wall = Double.MAX_VALUE;
+    for (var w : level.walls()) {
+      for (var point : w.points()) {
+        wall = Math.min(wall, point.x());
+      }
+    }
+    // The mission review's defect B3 (docs/adr/0077): the goal to get clear of the reactor's
+    // wave asked nothing: a ship that stood by the wall was hurt, thrown and still won, and one
+    // destroyed with a life left counted as still in the match. The script as far as its bomb,
+    // and then toward the wall instead of away: 160 e west of it, and, a second time, where the
+    // bomb was let go.
+    List<String> won = new ArrayList<>();
+    for (double fromWall : new double[] {160, Double.NaN}) {
+      MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+      MissionPilot script = MissionRun.script(FILE);
+      double[] stay = {wall - fromWall, reactor.y()};
+      boolean[] bombed = {false};
+      match.fly(
+          flight -> {
+            if (!bombed[0]) {
+              script.fly(flight);
+              bombed[0] = flight.flying() && flight.rounds(1) < 3;
+              if (bombed[0] && Double.isNaN(fromWall)) {
+                stay[0] = flight.ship().x();
+                stay[1] = flight.ship().y();
+              }
+            } else if (flight.flying()) {
+              flight.flyTo(stay[0], stay[1], 300, 0);
+            }
+          },
+          120,
+          () -> match.mission().over());
+      String told =
+          String.format(
+              Locale.ROOT,
+              "staying %.0f e from the reactor: %s at %.1f s with %d stars, damage %.0f, %d ships"
+                  + " lost, the goal to get clear %s",
+              Math.hypot(stay[0] - reactor.x(), stay[1] - reactor.y()),
+              match.mission().won() ? "won" : "lost",
+              match.mission().seconds(),
+              match.mission().stars(),
+              match.mission().damage(),
+              match.told(SimEvent.Destroyed.class).size(),
+              match.goal("vågen").state());
+      assertTrue(bombed[0], "the bomb was let go: " + told);
+      assertTrue(
+          MissionScripts.object(match.view(), "reaktorn") == null, "the chain went: " + told);
+      if (match.mission().won()) {
+        won.add(told);
+      } else {
+        assertEquals(1, match.told(SimEvent.Destroyed.class).size(), "the wave took it: " + told);
+        assertTrue(match.view().status(0).lives() > 0, "with a life left: " + told);
+      }
+    }
+    assertEquals(List.of(), won, "won by a ship that did not get clear of the wave");
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theReactorsWaveDoesNotWinTheOptionalGoalForAPilotWhoLeftTheGuardTurretStanding() {
+    LevelDef level = MissionRun.level(FILE);
+    WeaponDef bomb = MissionRun.weapon("bomb");
+    TuningSet tuning = ShippedMatches.tuning(MissionRun.shipped());
+    assertTrue(185 < sets(bomb.blastImpulse(), bomb.blastReach(), tuning), "within a bomb's reach");
+    SpawnDef start = level.spawns().get(0);
+    // Found with the mission review's family of shortcuts (docs/adr/0077): a wave hurts a turret
+    // as it hurts a ship, so the reactor's blast took the guard turret, and the optional goal
+    // with it. To a bombing place south-west of the wall's middle, just beside what the turret
+    // sees, by way of the field's south side, out of its reach; the bomb at the first barrel; and
+    // back the same way.
+    ContainerDef barrel = container(level, "tunna-1");
+    double far = 185 + bomb.muzzleSpeed() * bomb.life() * 0.75;
+    Point stand =
+        new Point(
+            barrel.x() + Math.cos(Math.toRadians(210)) * far,
+            barrel.y() + Math.sin(Math.toRadians(210)) * far);
+    double[][] way = {{start.x(), 300}, {stand.x(), 300}, {stand.x(), stand.y()}};
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    int[] leg = {0};
+    boolean[] bombed = {false};
+    match.fly(
+        flight -> {
+          if (!flight.flying()) {
+            return;
+          }
+          if (bombed[0]) {
+            flight.flyTo(stand.x(), 300, flight.softCap(), 0);
+            return;
+          }
+          double[] to = way[leg[0]];
+          boolean last = leg[0] == way.length - 1;
+          flight.flyTo(to[0], to[1], 300, 0);
+          boolean there = flight.distanceTo(to[0], to[1]) < (last ? 8 : 40);
+          if (there && !last) {
+            leg[0]++;
+          } else if (there
+              && flight.ship().speed() < 4
+              && flight.turnTo(Math.atan2(barrel.y() - stand.y(), barrel.x() - stand.x()))
+                  < Math.toRadians(1.5)) {
+            flight.fireSecond();
+            bombed[0] = true;
+          }
+        },
+        120,
+        () -> match.mission().over());
+    assertTrue(match.told(SimEvent.TurretFired.class).isEmpty(), "out of the turret's sight");
+    String told =
+        (match.mission().won() ? "won" : "lost")
+            + " at "
+            + match.mission().seconds()
+            + " s, the goal for the turret "
+            + match.goal("tornet").state()
+            + ", the turret "
+            + (MissionScripts.object(match.view(), "vakttornet") == null ? "gone" : "standing")
+            + ", "
+            + match.told(SimEvent.Fired.class).size()
+            + " shots by the ship";
+    assertTrue(MissionScripts.object(match.view(), "reaktorn") == null, "the chain went: " + told);
+    assertEquals(1, match.told(SimEvent.Fired.class).size(), "the bomb and no other shot: " + told);
+    assertEquals(GoalStatus.State.FAILED, match.goal("tornet").state(), told);
   }
 }

@@ -168,3 +168,16 @@ Each fault was planted alone in a shipped file, as text, so that the file kept i
 - **A mission was changed before its fault was planted:** with the capsules as fragile as first built (1.5) a capsule in free fall also broke on the star, and the event for a capsule lost ended the mission as well; the events at the star's ground switched off (B6) would then have changed nothing in any run flown. The capsules are now sturdy (0.3), so that it is the star's ground that ends the mission, and B6 is caught. As planted, B6 also ends the mission when a capsule is towed back past the liner; the test that asks when the mission ends (`eachCapsuleFalls…`) is the one that shows the fault meant.
 - **B3 found a fault of the script's** through the chaos run (above), which was then put right.
 - No fault was planted in the simulation or in `Flight`: this part changes none of the simulation, and the pilot's hands are shown by the playthroughs.
+
+## Addendum 2026-12-03: after the mission review
+
+The mission review at the W7 gate (`docs/waves/W7/banor.md`) and what was done about it are in `docs/adr/0077-the-missions-after-the-mission-review.md`. Where this note and `0077` differ, `0077` holds. What no longer holds above:
+
+- **The order.** The campaign branches after Budet: Bogseringen, Kometen, Bärgning, Samlaren on the one branch; Rivningen, Krökta skott, Tjuven on the other.
+- **Bogseringen.** The planet's pull falls off by the power 1.5 of the distance, not 2. So: where the wreck starts the pull is about 3 e/s², not 1.1; the tow cannot hold within about 500 e of the planet's centre, not 441; the wreck passes that line after 24 s, not 38 s; and the scripted pilot hooks it where the pull is 8.2 e/s², not 2.3.
+- **Samlaren.** "A ship lost comes back with its crystals and the mission is won" was the review's defect B2. A ship lost with crystals on board now loses the mission; an empty one costs a life. The test `aShipLostToTheGiantComesBackWithItsCrystalsAndOneThatKeepsAwayLosesByTheClock` is `anEmptyShipLostComesBackOneLostWithCrystalsEndsItAndOneThatKeepsAwayLosesByTheClock`, and "stopping for a crystal costs every life" is now "costs the mission at the first ship". The level's `gravityRole` is `resource`.
+- **Bärgning.** "When the ship comes to the liner and no capsule has been brought in yet" was the review's obstacle H3. The capsules are sent out when the ship comes or when a capsule leaves the liner's zone, once, by a flag.
+- **The table "Stars", the clocks and the scripted runs** are in `0077`'s table.
+- **The chaos run's counts** (100, 100, 69 and 55 of 100) were of every win on the files as they were; `0077` has the counts on the files as they are, and of the script's own wins.
+- **The planted faults** of the table above were planted again on the changed files; `0077` has the table.
+- **Kometen's probe put back inside the comet** (the review's N11) is being changed in the simulation by another part; nothing in the mission was changed for it.

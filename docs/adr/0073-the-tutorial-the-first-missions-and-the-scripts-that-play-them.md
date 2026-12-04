@@ -185,3 +185,18 @@ From `docs/waves/W7/krav-oberoende-a.md`, finding D1: FX_R02.16 was set to done 
 11. **The third step can be made without the brake**, by turning round and burning, and its text says so. Shall the step ask for the brake alone? That needs something new in the mission format: a trigger or a goal that sees the equipment used.
 
 **Not shown by a test, and for a person:** whether a beginner finds the comma key and understands what the brake does; the scripted pilot holds it in the frame it comes into the square.
+
+## Addendum 2026-12-03: after the mission review
+
+The mission review at the W7 gate (`docs/waves/W7/banor.md`) and what was done about it are in `docs/adr/0077-the-missions-after-the-mission-review.md`. Where this note and `0077` differ, `0077` holds. What no longer holds above:
+
+- **Two statements the review saw otherwise (its N8).**
+  - "Nothing can land softly on a body that pulls harder than the engine": a ship does come to rest on such a body. It stood landed on Slungan's moon and on Krökta skott's planet after a knock it lived through.
+  - "A ship that comes to rest on the moon cannot lift (260 e/s² against the engine's 165); the clock ends the mission": with the afterburner pressed anew for burst after burst it lifts, at 330 e/s², and leaves the moon's pull. Slungan's fuel no longer runs out, so that it always can.
+- **"Why the moon is needed", Slungan.** "Passed behind in its direction of travel, its own speed comes along too" says more than is so: the physics review measured 650.7 e/s past the moon in orbit against 639.3 past the same moon held still. The speed is the engine's, let through by the moon's pull. The mission's texts now say that.
+- **The tables "Stars" and the missions' numbers:** the clocks, the limits and the scripted runs are in `0077`'s table. Slungan's moon first passes the gate at 45 s, not 22 s; Slungan's and the tutorial's ships carry no bombs; no weapon fires in Snålskjuts, or east of the hall in the tutorial; Budet has two belts that close the way round its planet.
+- **The tutorial's texts:** the fifth step's hint, the keys in the steps, and the Down arrow's words in the briefing are new.
+- **The campaign** is not a chain: it branches after Budet. The walk's test is `ShippedMissionsTest.theShippedCampaignStartsWithTheTutorialAndEachMissionIsOpenedByOneBeforeIt`; where this note and its table of faults name `…IsOpenedByTheOneBefore`, that is the test meant.
+- **The chaos run** counts a win for the script only when the mission was still going on when the script took over, fails on a ship held down on a body it cannot lift from, and plays a short push as well as the long one. The counts given above (3, 2, 1 and 0 of 3; 100, 41, 42 and 0 of 100) were of every win, the harness's own among them, on the files as they were; `0077` has the counts on the files as they are.
+- **The planted faults** of the table above were planted again on the changed files; `0077` has the table.
+- **Question 6** (a ship that cannot lift is not brought back) is still open. The grounds of three bodies now take a ship, in data.

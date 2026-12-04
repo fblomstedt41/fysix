@@ -2,14 +2,14 @@
   "formatVersion" : 1,
   "name" : "Slungan",
   "level" : "levels/manporten.json",
-  "briefing" : "Fartporten släpper bara igenom den som kommer fort, fortare än motorn ensam orkar. Månen går runt Fyrklotet och kommer förbi porten en gång per varv. Vänta in den, flyg tätt bakom den med gasen i botten och låt den slunga dig genom porten. Håll dig från Månens yta: den drar hårdare än motorn orkar.",
+  "briefing" : "Fartporten släpper bara igenom den som kommer fort, fortare än motorn orkar i öppen rymd. Men nära en tung kropp, i dess drag, ger motorn mer. Månen går runt Fyrklotet och kommer förbi porten en gång per varv. Vänta in den, flyg tätt bakom den med gasen i botten och fortsätt genom porten. Kartan visas med N: där ser du var Månen är. Håll dig från Månens yta: den drar hårdare än motorn orkar, och bara efterbrännaren lyfter dig därifrån. Den sitter på komma här, där övningen hade bromsen, om tangenterna inte är ändrade. Bränslet tar inte slut här.",
   "start" : {
     "ship" : "fighter",
     "ability" : "afterburner",
-    "rounds" : [ ],
+    "rounds" : [ 0, 0 ],
     "lives" : 3
   },
-  "timeLimit" : 240.0,
+  "timeLimit" : 125.0,
   "counters" : [ ],
   "flags" : [ ],
   "timers" : [ ],
@@ -124,7 +124,7 @@
       "object" : "",
       "zone" : "",
       "name" : "",
-      "value" : 60.0,
+      "value" : 70.0,
       "option" : ""
     },
     "conditions" : [ ],
@@ -169,14 +169,14 @@
     "fuel" : 0.0,
     "damage" : 0.0
   }, {
-    "seconds" : 100.0,
+    "seconds" : 120.0,
     "fuel" : 0.0,
     "damage" : 60.0
   }, {
-    "seconds" : 30.0,
-    "fuel" : 14.0,
+    "seconds" : 61.0,
+    "fuel" : 0.0,
     "damage" : 10.0
   } ],
-  "summaryWon" : "Genom porten i en fart som motorn aldrig hade gett dig. Månen gjorde resten.",
+  "summaryWon" : "Genom porten i en fart som motorn aldrig ger i öppen rymd. I Månens drag orkade den mer.",
   "summaryLost" : "Porten kräver mer fart än motorn ger. Passera tätt bakom Månen med gasen i botten, när den är på väg förbi porten."
 }

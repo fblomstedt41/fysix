@@ -5,7 +5,7 @@
   "height" : 3000.0,
   "walls" : [ ],
   "bodies" : [ {
-    "id" : "Blyklotet",
+    "id" : "Svartklotet",
     "x" : 2400.0,
     "y" : 1500.0,
     "radius" : 150.0,
@@ -18,8 +18,8 @@
   } ],
   "freeBodies" : [ {
     "id" : "radarmasten",
-    "x" : 2710.0,
-    "y" : 1387.0,
+    "x" : 2593.0,
+    "y" : 1539.0,
     "velocityX" : 0.0,
     "velocityY" : 0.0,
     "radius" : 8.0,
@@ -39,7 +39,7 @@
     "y" : 0.0
   },
   "deadlyWalls" : false,
-  "description" : "Uppdraget Krökta skotts bana: ett kanontorn och dess radarmast bakom den tunga planeten Blyklotet. Gravitationen är verktyget: där tornet ser skeppet är vapnen utstörda, så skotten måste böjas runt planeten.",
+  "description" : "Uppdraget Krökta skotts bana: ett kanontorn och dess radarmast bakom den tunga planeten Svartklotet. Gravitationen är verktyget: där tornet ser skeppet är vapnen utstörda, så skotten måste böjas runt planeten.",
   "builder" : "Fysix",
   "edge" : "wall",
   "drag" : 0.0,
@@ -154,6 +154,130 @@
     },
     "damage" : 0.0,
     "noFire" : true
+  }, {
+    "id" : "närförsvaret",
+    "points" : [ {
+      "x" : 2960.0,
+      "y" : 1500.0
+    }, {
+      "x" : 2940.0,
+      "y" : 1599.0
+    }, {
+      "x" : 2884.0,
+      "y" : 1684.0
+    }, {
+      "x" : 2799.0,
+      "y" : 1740.0
+    }, {
+      "x" : 2700.0,
+      "y" : 1760.0
+    }, {
+      "x" : 2601.0,
+      "y" : 1740.0
+    }, {
+      "x" : 2516.0,
+      "y" : 1684.0
+    }, {
+      "x" : 2460.0,
+      "y" : 1599.0
+    }, {
+      "x" : 2440.0,
+      "y" : 1500.0
+    }, {
+      "x" : 2460.0,
+      "y" : 1401.0
+    }, {
+      "x" : 2516.0,
+      "y" : 1316.0
+    }, {
+      "x" : 2601.0,
+      "y" : 1260.0
+    }, {
+      "x" : 2700.0,
+      "y" : 1240.0
+    }, {
+      "x" : 2799.0,
+      "y" : 1260.0
+    }, {
+      "x" : 2884.0,
+      "y" : 1316.0
+    }, {
+      "x" : 2940.0,
+      "y" : 1401.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 3000.0,
+    "noFire" : false
+  }, {
+    "id" : "svartklotets yta",
+    "points" : [ {
+      "x" : 2566.0,
+      "y" : 1500.0
+    }, {
+      "x" : 2553.0,
+      "y" : 1564.0
+    }, {
+      "x" : 2517.0,
+      "y" : 1617.0
+    }, {
+      "x" : 2464.0,
+      "y" : 1653.0
+    }, {
+      "x" : 2400.0,
+      "y" : 1666.0
+    }, {
+      "x" : 2336.0,
+      "y" : 1653.0
+    }, {
+      "x" : 2283.0,
+      "y" : 1617.0
+    }, {
+      "x" : 2247.0,
+      "y" : 1564.0
+    }, {
+      "x" : 2234.0,
+      "y" : 1500.0
+    }, {
+      "x" : 2247.0,
+      "y" : 1436.0
+    }, {
+      "x" : 2283.0,
+      "y" : 1383.0
+    }, {
+      "x" : 2336.0,
+      "y" : 1347.0
+    }, {
+      "x" : 2400.0,
+      "y" : 1334.0
+    }, {
+      "x" : 2464.0,
+      "y" : 1347.0
+    }, {
+      "x" : 2517.0,
+      "y" : 1383.0
+    }, {
+      "x" : 2553.0,
+      "y" : 1436.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 60.0,
+    "noFire" : false
   } ],
   "gates" : [ ],
   "turrets" : [ {

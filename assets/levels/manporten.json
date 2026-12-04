@@ -29,7 +29,7 @@
       "centerY" : 0.0,
       "radius" : 1300.0,
       "periodSeconds" : 70.0,
-      "phaseDegrees" : 250.0
+      "phaseDegrees" : 130.0
     },
     "slingBonus" : 0.0,
     "star" : null
@@ -45,11 +45,11 @@
     "y" : 0.0
   },
   "deadlyWalls" : false,
-  "description" : "Uppdraget Slungans bana: en liten fyrplanet, månen som går runt den och fartporten utanför månens bana. Gravitationen är slungan: bara nära månen ger motorn mer fart än sitt tak, och månens egen fart följer med den som passerar bakom den.",
+  "description" : "Uppdraget Slungans bana: en liten fyrplanet, månen som går runt den och fartporten utanför månens bana. Gravitationen är slungan: bara nära månen, i dess drag, ger motorn mer fart än sitt tak. Månens egen fart ger lite till åt den som passerar bakom den.",
   "builder" : "Fysix",
   "edge" : "soft",
   "drag" : 0.0,
-  "fuel" : "plenty",
+  "fuel" : "unlimited",
   "modes" : [ "mission" ],
   "gravityRole" : "sling",
   "minView" : 160.0,
