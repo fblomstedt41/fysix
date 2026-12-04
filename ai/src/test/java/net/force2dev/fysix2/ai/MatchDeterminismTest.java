@@ -33,8 +33,10 @@ class MatchDeterminismTest {
    * curved and the sum the aerobatics' state; with those left out it is 0x88dd3744ab0d7c36 (0070).
    * Recorded again at the W7 gate, when the sum began to cover whether a landing on a moving body
    * has been told of; with that left out it is the value before, 0xb7ca0e6fb7ca6af2 (0070).
+   * Recorded again in W8, when the tuning values gained the jump's and the shield pulse's five;
+   * with those left out of the sum it is the value before, 0x9623fde489aaff52 (0080).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x9623fde489aaff52L;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x67babce9189b0f90L;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 7,
+  "formatVersion" : 8,
   "values" : {
     "ship.radius" : 6,
     "ship.thrustAccel" : 200,
@@ -70,6 +70,11 @@
     "cargo.hull" : 100,
     "feat.nearPass" : 0.25,
     "feat.curveDegrees" : 30,
+    "jump.distance" : 120,
+    "jump.charge" : 6,
+    "shieldPulse.impulsePerShield" : 15,
+    "shieldPulse.reach" : 160,
+    "shieldPulse.damagePerImpulse" : 0.012,
     "camera.zoom" : 1.0,
     "camera.baseView" : 160,
     "camera.openView" : 300,

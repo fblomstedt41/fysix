@@ -28,7 +28,8 @@ import java.util.Map;
  * @param fuelMass the mass of one unit of fuel
  * @param weapons the weapons on the ship's mounts, by id; the first is the primary weapon
  * @param equipment the equipment the class can carry, by name, with the mass each adds: one of
- *     {@link #EQUIPMENT}. The pilot carries one of them, or none (FX_R03.06, FX_R03.07)
+ *     {@link #EQUIPMENT}. The pilot carries one of them, or none (FX_R03.06, FX_R03.07). Since
+ *     format 4 a class may carry the jump and the shield pulse (FX_R06.04.11, FX_R06.04.12)
  * @param magazines the most rounds of ammunition the class carries, by weapon id; a weapon whose
  *     shot takes ammunition fires only while rounds are left, and each round weighs what its shot
  *     weighs (FX_R03.06). A weapon without one takes none
@@ -59,8 +60,14 @@ public record ShipDef(
   /** The brake, which pushes against the direction of travel (FX_R06.04.10). */
   public static final String BRAKE = "brake";
 
-  /** The equipment a class can carry. */
-  public static final List<String> EQUIPMENT = List.of(AFTERBURNER, BRAKE);
+  /** The jump, which moves the ship a short way along its nose (FX_R06.04.11). */
+  public static final String JUMP = "jump";
+
+  /** The shield pulse, which empties the shield in a small shockwave (FX_R06.04.12). */
+  public static final String SHIELD_PULSE = "shieldPulse";
+
+  /** The equipment a class can carry. The jump and the shield pulse came in format 4. */
+  public static final List<String> EQUIPMENT = List.of(AFTERBURNER, BRAKE, JUMP, SHIELD_PULSE);
 
   /** Copies the lists and maps, keeping the maps' order. */
   public ShipDef {
@@ -134,9 +141,9 @@ public record ShipDef(
 
   private static Map<String, Double> weightless() {
     Map<String, Double> none = new LinkedHashMap<>();
-    for (String item : EQUIPMENT) {
-      none.put(item, 0.0);
-    }
+    // Format 2 knew the afterburner and the brake only.
+    none.put(AFTERBURNER, 0.0);
+    none.put(BRAKE, 0.0);
     return none;
   }
 

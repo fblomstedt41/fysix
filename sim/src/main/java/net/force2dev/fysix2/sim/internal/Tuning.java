@@ -134,6 +134,21 @@ public final class Tuning {
    */
   double featCurve;
 
+  /** How far a jump moves a ship along its nose, in e (FX_R06.04.11). */
+  double jumpDistance;
+
+  /** Seconds after a jump before the next can be made (FX_R06.04.11). */
+  double jumpCharge;
+
+  /** The impulse of a shield pulse per point of shield it empties (FX_R06.04.12). */
+  double pulseImpulsePerShield;
+
+  /** How far a shield pulse's wave reaches, in e. */
+  double pulseReach;
+
+  /** What a shield pulse's wave does to a ship near its centre, per unit of impulse. */
+  double pulseDamagePerImpulse;
+
   Tuning(TuningSet set) {
     shipRadius = set.value("ship.radius");
     shipThrustAccel = set.value("ship.thrustAccel");
@@ -204,6 +219,11 @@ public final class Tuning {
     cargoHull = set.value("cargo.hull");
     featNearPass = set.value("feat.nearPass");
     featCurve = StrictMath.toRadians(set.value("feat.curveDegrees"));
+    jumpDistance = set.value("jump.distance");
+    jumpCharge = set.value("jump.charge");
+    pulseImpulsePerShield = set.value("shieldPulse.impulsePerShield");
+    pulseReach = set.value("shieldPulse.reach");
+    pulseDamagePerImpulse = set.value("shieldPulse.damagePerImpulse");
   }
 
   /** A gravity factor scales the pull by 0 to 2 (FX_R04.06). */
@@ -280,7 +300,13 @@ public final class Tuning {
           "tether.breakForce",
           "cargo.hull",
           "feat.nearPass",
-          "feat.curveDegrees");
+          "feat.curveDegrees",
+          // The ships' and weapons' values of W8 (docs/adr/0080).
+          "jump.distance",
+          "jump.charge",
+          "shieldPulse.impulsePerShield",
+          "shieldPulse.reach",
+          "shieldPulse.damagePerImpulse");
 
   /**
    * The names of the values the simulation uses.
@@ -329,7 +355,8 @@ public final class Tuning {
             || name.equals("tether.length")
             || name.equals("tether.stiffness")
             || name.equals("tether.breakForce")
-            || name.equals("cargo.hull"))
+            || name.equals("cargo.hull")
+            || name.equals("shieldPulse.reach"))
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
@@ -408,6 +435,11 @@ public final class Tuning {
       case "cargo.hull" -> cargoHull;
       case "feat.nearPass" -> featNearPass;
       case "feat.curveDegrees" -> StrictMath.toDegrees(featCurve);
+      case "jump.distance" -> jumpDistance;
+      case "jump.charge" -> jumpCharge;
+      case "shieldPulse.impulsePerShield" -> pulseImpulsePerShield;
+      case "shieldPulse.reach" -> pulseReach;
+      case "shieldPulse.damagePerImpulse" -> pulseDamagePerImpulse;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -484,6 +516,11 @@ public final class Tuning {
       case "cargo.hull" -> cargoHull = value;
       case "feat.nearPass" -> featNearPass = value;
       case "feat.curveDegrees" -> featCurve = StrictMath.toRadians(value);
+      case "jump.distance" -> jumpDistance = value;
+      case "jump.charge" -> jumpCharge = value;
+      case "shieldPulse.impulsePerShield" -> pulseImpulsePerShield = value;
+      case "shieldPulse.reach" -> pulseReach = value;
+      case "shieldPulse.damagePerImpulse" -> pulseDamagePerImpulse = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

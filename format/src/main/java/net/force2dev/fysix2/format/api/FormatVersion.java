@@ -27,21 +27,24 @@ public final class FormatVersion {
    * The tuning format this build writes. Version 2 holds the values added in wave W2
    * (docs/adr/0020), version 3 those of wave W3 (docs/adr/0023), version 4 the shockwave's
    * (docs/adr/0040), version 5 those of wave W5 (docs/adr/0052), version 6 those of wave W6
-   * (docs/adr/0062), version 7 the tether's and the cargo's of wave W7 (docs/adr/0068).
+   * (docs/adr/0062), version 7 the tether's and the cargo's of wave W7 (docs/adr/0068), version 8
+   * the jump's and the shield pulse's of wave W8 (docs/adr/0080).
    */
-  public static final int TUNING = 7;
+  public static final int TUNING = 8;
 
   /**
    * The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021),
-   * version 3 the mass of each piece of equipment and the magazines (docs/adr/0060).
+   * version 3 the mass of each piece of equipment and the magazines (docs/adr/0060), version 4 the
+   * jump and the shield pulse among the equipment (docs/adr/0080).
    */
-  public static final int SHIP = 3;
+  public static final int SHIP = 4;
 
   /**
    * The weapon format this build writes. Version 2 lets a shot explode where it ends
-   * (docs/adr/0044), version 3 lets a weapon lay mines (docs/adr/0065).
+   * (docs/adr/0044), version 3 lets a weapon lay mines (docs/adr/0065), version 4 lets it fire a
+   * fan of shots, a shot that seeks its target, or a beam (docs/adr/0080).
    */
-  public static final int WEAPON = 3;
+  public static final int WEAPON = 4;
 
   /** The rule set format this build writes. */
   public static final int RULES = 1;

@@ -2,9 +2,11 @@ package net.force2dev.fysix2.format.internal;
 
 import java.util.Map;
 import java.util.regex.Pattern;
+import net.force2dev.fysix2.format.api.BeamDef;
 import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.CampaignDef;
 import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.HomingDef;
 import net.force2dev.fysix2.format.api.LaidMineDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
@@ -13,6 +15,7 @@ import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SoundDef;
+import net.force2dev.fysix2.format.api.SpreadDef;
 import net.force2dev.fysix2.format.api.TextsDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
@@ -139,8 +142,68 @@ public final class DataChecks {
           source,
           "mine.arming: 0 to " + (long) LONGEST_ARMING + " s");
     }
+    kind(weapon, source);
     return weapon;
   }
+
+  /**
+   * Checks what kind of weapon it is (docs/adr/0080): a mine, a fan of shots or a beam, at most one
+   * of them; a shot that seeks may not be a mine or a beam; and a beam does not explode.
+   */
+  private static void kind(WeaponDef weapon, String source) {
+    int kinds =
+        (weapon.mine() != null ? 1 : 0)
+            + (weapon.spread() != null ? 1 : 0)
+            + (weapon.beam() != null ? 1 : 0);
+    require(kinds <= 1, source, "mine, spread, beam: a weapon is at most one of them");
+    SpreadDef spread = weapon.spread();
+    if (spread != null) {
+      require(
+          spread.count() >= 2 && spread.count() <= MOST_IN_A_FAN,
+          source,
+          "spread.count: 2 to " + MOST_IN_A_FAN + " shots");
+      require(
+          positive(spread.angle()) && spread.angle() <= 180,
+          source,
+          "spread.angle: above 0 and at most 180 degrees");
+    }
+    HomingDef homing = weapon.homing();
+    if (homing != null) {
+      require(
+          weapon.mine() == null && weapon.beam() == null,
+          source,
+          "homing: a mine or a beam does not seek");
+      require(
+          positive(homing.turnRate()) && homing.turnRate() <= FASTEST_TURN,
+          source,
+          "homing.turnRate: above 0 and at most " + (long) FASTEST_TURN + " degrees per second");
+      require(
+          positive(homing.seek()) && homing.seek() <= FARTHEST,
+          source,
+          "homing.seek: above 0 and at most " + (long) FARTHEST + " e");
+      require(
+          positive(homing.cone()) && homing.cone() <= 180,
+          source,
+          "homing.cone: above 0 and at most 180 degrees");
+    }
+    BeamDef beam = weapon.beam();
+    if (beam != null) {
+      require(
+          positive(beam.range()) && beam.range() <= FARTHEST,
+          source,
+          "beam.range: above 0 and at most " + (long) FARTHEST + " e");
+      require(weapon.blastImpulse() == 0, source, "blastImpulse: a beam does not explode; 0");
+    }
+  }
+
+  /** The most shots one volley of a fan may fire. */
+  private static final int MOST_IN_A_FAN = 16;
+
+  /** The fastest a seeking shot may turn, in degrees per second. */
+  private static final double FASTEST_TURN = 1080;
+
+  /** The farthest a seeking shot may see or a beam reach, in e. */
+  private static final double FARTHEST = 5000;
 
   /** The farthest a laid mine may sense a ship, in e, as a level's mine. */
   private static final double MAX_MINE_TRIGGER = 1000;

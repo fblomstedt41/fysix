@@ -99,9 +99,11 @@ class DeterminismTest {
    * with those left out of the sum it is the value before, 0x7f32d4426c473cf7 (0070). Recorded
    * again at the W7 gate, when the sum began to cover whether a ship's landing on a moving body has
    * been told of; with that left out of the sum it is the value before, 0x0acdee8adce132c5 (0070,
-   * the addendum on a landing).
+   * the addendum on a landing). Recorded again in W8, when the tuning values gained the jump's and
+   * the shield pulse's five; with those left out of the sum it is the value before,
+   * 0xe647ccfbd394ee05 (0080).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xe647ccfbd394ee05L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xf4e9a937045e0a77L;
 
   @Test
   @Krav("FX_R04.03")

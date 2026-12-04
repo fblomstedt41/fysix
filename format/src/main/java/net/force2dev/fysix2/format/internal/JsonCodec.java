@@ -159,7 +159,10 @@ public final class JsonCodec {
           new Field(BodyDef.class, "orbit"),
           new Field(BodyDef.class, "star"),
           new Field(OrbitDef.class, "around"),
-          new Field(WeaponDef.class, "mine"));
+          new Field(WeaponDef.class, "mine"),
+          new Field(WeaponDef.class, "spread"),
+          new Field(WeaponDef.class, "homing"),
+          new Field(WeaponDef.class, "beam"));
 
   /** A field of a record of the formats: the record, and the field's name. */
   private record Field(Class<?> record, String name) {}

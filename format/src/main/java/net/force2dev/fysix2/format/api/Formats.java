@@ -16,14 +16,17 @@ import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV2ToV3;
+import net.force2dev.fysix2.format.internal.ShipV3ToV4;
 import net.force2dev.fysix2.format.internal.TuningV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV2ToV3;
 import net.force2dev.fysix2.format.internal.TuningV3ToV4;
 import net.force2dev.fysix2.format.internal.TuningV4ToV5;
 import net.force2dev.fysix2.format.internal.TuningV5ToV6;
 import net.force2dev.fysix2.format.internal.TuningV6ToV7;
+import net.force2dev.fysix2.format.internal.TuningV7ToV8;
 import net.force2dev.fysix2.format.internal.WeaponV1ToV2;
 import net.force2dev.fysix2.format.internal.WeaponV2ToV3;
+import net.force2dev.fysix2.format.internal.WeaponV3ToV4;
 
 /**
  * Reads and writes the game's data files.
@@ -32,10 +35,11 @@ import net.force2dev.fysix2.format.internal.WeaponV2ToV3;
  * version of the game is an error that names the file and the field (FX_R11.14, FX_R19.05). A file
  * from an older version is migrated on the way in.
  *
- * <p>A value given as {@code null} is refused in every file, naming its field, except in the four
+ * <p>A value given as {@code null} is refused in every file, naming its field, except in the seven
  * fields that are null by design: a body's {@code orbit} and {@code star} ({@link BodyDef}), an
- * orbit's {@code around} ({@link OrbitDef}) and a weapon's {@code mine} ({@link WeaponDef}). That
- * holds for a list, an entry of a list or of a map, a text and a record alike.
+ * orbit's {@code around} ({@link OrbitDef}) and a weapon's {@code mine}, {@code spread}, {@code
+ * homing} and {@code beam} ({@link WeaponDef}). That holds for a list, an entry of a list or of a
+ * map, a text and a record alike.
  */
 public final class Formats {
 
@@ -49,7 +53,8 @@ public final class Formats {
           new TuningV3ToV4(),
           new TuningV4ToV5(),
           new TuningV5ToV6(),
-          new TuningV6ToV7());
+          new TuningV6ToV7(),
+          new TuningV7ToV8());
 
   /**
    * Level format 1 to 2: every body gets the slingshot bonus it did not have, none. 2 to 3: no pull
@@ -65,13 +70,19 @@ public final class Formats {
           new LevelV5ToV6(),
           new LevelV6ToV7());
 
-  /** Weapon format 1 to 2: a weapon that does not explode. */
+  /**
+   * Weapon format 1 to 2: a weapon that does not explode. 2 to 3: one that lays no mines. 3 to 4:
+   * one that fires a single shot that flies where it is fired.
+   */
   private static final List<Migration> WEAPON_MIGRATIONS =
-      List.of(new WeaponV1ToV2(), new WeaponV2ToV3());
+      List.of(new WeaponV1ToV2(), new WeaponV2ToV3(), new WeaponV3ToV4());
 
-  /** Ship format 1 to 2: the outline gets the class values of the fighter. */
+  /**
+   * Ship format 1 to 2: the outline gets the class values of the fighter. 2 to 3: weightless
+   * equipment and no magazines. 3 to 4: the equipment it had.
+   */
   private static final List<Migration> SHIP_MIGRATIONS =
-      List.of(new ShipV1ToV2(), new ShipV2ToV3());
+      List.of(new ShipV1ToV2(), new ShipV2ToV3(), new ShipV3ToV4());
 
   private Formats() {}
 

@@ -115,6 +115,11 @@ public final class TestWorlds {
     values.put("cargo.hull", 100.0);
     values.put("feat.nearPass", 0.25);
     values.put("feat.curveDegrees", 30.0);
+    values.put("jump.distance", 120.0);
+    values.put("jump.charge", 6.0);
+    values.put("shieldPulse.impulsePerShield", 15.0);
+    values.put("shieldPulse.reach", 160.0);
+    values.put("shieldPulse.damagePerImpulse", 0.012);
     return new TuningSet(1, values);
   }
 
