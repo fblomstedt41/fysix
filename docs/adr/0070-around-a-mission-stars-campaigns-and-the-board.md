@@ -513,3 +513,69 @@ The audit's seven that passed, with its own text, and faults of other kinds, eac
 | Q16r an orbit drawn at half its radius | `MapView.build` | `GoalKindsTest`, the three of `MapKindsTest`, `ShippedGoalsOnScreenTest` |
 
 **Requirements.** FX_R10.07, FX_R10.11 and FX_R16.08 are `klar` again: each clause is asserted over each kind above. **Not shown by a test**, and for the gate's human check as the audit lists it: how the typing sounds and whether the board's pace reads well; whether the campaign's list and the lock's words are understood in the window; whether the map is understood. No image was looked at or changed for this.
+
+## Addendum 2026-12-04: the fourth audit, a text shown again and several cargo (FX_R10.07, FX_R10.08, FX_R11.12, FX_R13.01)
+
+The fourth requirements audit at the W7 gate (`docs/waves/W7/krav-runda-4.md`) found two clauses beside the kinds the third audit's tests covered, and FX_R10.07 and FX_R10.08 were set to `pågår` for them: a text shown again on the display was not held to be typed again (its D1, fault B4d), and a goal to deliver several cargo was not held to mark each (its D2, fault G4b). Its notes 5 and 6 named two claims that were true by reading but held by no test. **No production code changed:** the game did what each clause and claim says; what was missing was in the tests.
+
+### FX_R10.07: a text shown again is a new showing
+
+A shipped mission shows the same text again when the same thing happens again: Krökta skott's `störd` on each jamming zone, its `igen` after each loss, and the like in Rivningen and Kometen. Each showing is typed out again from its first character, each character heard.
+
+- `CampaignKit`'s five missions show their second text a second time, at 3 s, after it has stood whole for a while; a mission now lasts 4.5 s.
+- `CampaignKit.flyToTheResults` asserts that the second text stands whole in silence until then, and that the showing again is typed out from its first character with a sound for each character (`assertTypedOut`). `MissionBoardTest` and `CampaignLockTest` fly every mission through it, won and lost, on every way in.
+
+### FX_R10.08: each cargo of a goal to deliver
+
+- `GoalKindsTest`'s level has a second cargo, `lådan-2`, and its goal `lämna` names both.
+- The screen is read against `GoalPicture`'s table after each event, as before: each cargo is ringed where it lies, dotted on the radar and ringed on the map, and the zone to leave them at with them.
+- It asserts besides that the goal's places are the two cargo and the zone, and that its line counts `(0/2)`.
+
+**Bärgning is not added to `ShippedGoalsOnScreenTest`**, for two reasons:
+
+- Its optional goal `oskadda` protects the same three capsules and stays pending through the scripted win. Its rings fall on the same places, and the readers compare places as sets, so a fault in the delivery goal's marks would not show there.
+- Another builder is changing Bärgning's mission file.
+
+### FX_R11.12: every problem with the mission's start leaves the start point judged (the audit's note 5)
+
+`CheckOfModesAndGoalsTest.aStartPointInAWallOrABodyOrPulledTooHardIsAnErrorInALevelForEveryMode` has two more cases beside the unknown ship class:
+
+- A mission that starts the Fighter with nine bombs, where four fit. The check lists `mission: start: bomb: 9 rounds, but 0 to 4 fit`, and then judges the start point in a wall, in a body and pulled too hard.
+- A mission that starts the Fighter with a brake, judged with a Fighter whose file has none. The game's Fighter carries a brake, so with the shipped data this cannot happen; the test makes the play data. The check lists `the class fighter cannot carry the brake` and judges the start point as above.
+
+### FX_R13.01: what `0078` says of the results' count (the audit's note 6)
+
+- `MissionGameTest.theResultsTableOfAMissionStopsItsTopSpeedAtTheMissionsEndThoughTheShipFliesOnFaster`. The engine is held through the two seconds between the win and the results, so the ship goes faster after the end than at it (about 140 e/s at the end, over 400 at the results).
+  - The table's top speed is the ship's speed at the frame the mission ended in, or the frame before it.
+  - It is not the speed the ship reaches after the end.
+- `DuelSessionTest.aDuelThatIsOverGoesOnCountingFlightTimeFuelAndTopSpeedUntilItsResultsUnlikeAMission`. A duel of one life each is shot to its end, and the winner flies on with its engine for the 240 steps (two seconds) the game shows the end before the results.
+  - Its flight time is every step, the end's two seconds included.
+  - Its fuel and top speed grow after the end.
+
+### Planted
+
+Each fault was planted alone, compiled and run against its module's whole test task (`:client-core:test`, 487 tests; `:editor-core:test --rerun`, 111; or `:session:test --rerun`, 34, with `:client-core:test`), and the file was put back from git after each. The five the audit named passed every test when it planted them. Each item has one or two more of the builder's own (marked *). **All are caught.**
+
+| Fault | Where | Caught by |
+|---|---|---|
+| B4d (audit) a text shown again while the display holds it is not typed again, and makes no sound | `GameView.update`, the mission's text | `MissionBoardTest`, `CampaignLockTest`: "the second text shown again is typed from its first character, not shown at once" |
+| B4e* a text shown again while the display holds it whole is typed again, but in silence | `GameView.update` | `MissionBoardTest`, `CampaignLockTest`: "the second text shown again: a sound for each character so far" |
+| G4b (audit) a goal to deliver marks only the first cargo it names | `MissionMarks.of`, deliver | `GoalKindsTest`: "not marked [(1250, 282)]" |
+| G4e* a goal to deliver several cargo does not mark the zone to leave them at | `MissionMarks.of`, deliver | `GoalKindsTest`: "not marked [(2500, 1500)]" |
+| N4 (audit) only an unknown ship class leaves the start point to be judged alone | `Checks.missionMatches` | `CheckOfModesAndGoalsTest`, the bombs' case |
+| N4c* the same for equipment only | `Checks.missionMatches` | `CheckOfModesAndGoalsTest`, the brake's case |
+| N4b* of the start's problems only an unknown ship class is listed | `Checks.missionMatches` | `CheckOfModesAndGoalsTest`, the bombs' case |
+| R13a (audit) top speed goes on being counted after a mission's end | `MatchStats.stepped` | `MissionGameTest.theResultsTableOfAMissionStopsItsTopSpeed…` (table 429, end 140–143) |
+| R13b (audit) the count stops when any match is over, a duel too | `MatchStats.stepped` | `DuelSessionTest.aDuelThatIsOverGoesOnCounting…` (flight 2.28 s, expected 4.28) |
+| R13c* top speed stops when any match is over; flight time and fuel go on | `MatchStats.stepped` | `DuelSessionTest.aDuelThatIsOverGoesOnCounting…` |
+
+**Requirements.** FX_R10.07 and FX_R10.08 are `klar` again:
+- FX_R10.07: each showing of a text is typed and heard, the first and one again.
+- FX_R10.08: a goal to deliver is marked at each cargo it names.
+
+**Not shown by a test:**
+- the clauses of FX_R10.07 and FX_R10.08 that the gate's human check judges, as the audit lists them;
+- Bärgning's own screen;
+- the audit's B4b, the text line left off while the map is held, which no test in `quick` catches (its note 1).
+
+No image was looked at or changed for this.

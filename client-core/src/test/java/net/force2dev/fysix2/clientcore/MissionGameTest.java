@@ -404,6 +404,63 @@ class MissionGameTest {
   }
 
   @Test
+  @Krav("FX_R13.01")
+  void theResultsTableOfAMissionStopsItsTopSpeedAtTheMissionsEndThoughTheShipFliesOnFaster() {
+    // The engine is held from the start and through the two seconds between the win and the
+    // results, so the ship goes faster after the end than at it. The table's top speed is that of
+    // the mission flown, up to the step that ended it (docs/adr/0078, the fourth audit's note 6).
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            java.util.Map.of("missions/prov.json", wonAfterASecond()),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 4; i++) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    game.press("Enter");
+    game.session.input().keyDown("Up");
+    // The ship's speed after the last frame before the end, and after the frame the end came in.
+    double before = 0;
+    for (int f = 0; f < 60 * 10 && !game.session.view().mission().over(); f++) {
+      before = game.session.view().ship(0).speed();
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertTrue(game.session.view().mission().won(), "the mission was won");
+    double atTheEnd = game.session.view().ship(0).speed();
+    double fastest = atTheEnd;
+    for (int f = 0; f < 60 * 10 && game.menu() == null; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+      fastest = Math.max(fastest, game.session.view().ship(0).speed());
+    }
+    game.playUntilResults(10);
+    game.session.input().keyUp("Up");
+    assertTrue(fastest > atTheEnd + 100, "it flew on faster: " + atTheEnd + ", then " + fastest);
+    String row =
+        game.menu().lines().stream()
+            .filter(line -> line.startsWith("Spelare 1"))
+            .findFirst()
+            .orElseThrow();
+    // Spelare 1, then shots, hits, kills, losses, crashes, the flight time, fuel and top speed.
+    java.util.regex.Matcher counted =
+        java.util.regex.Pattern.compile("Spelare 1(?:\\s+\\d+){5}\\s+\\d+ s\\s+\\d+\\s+(\\d+)\\s")
+            .matcher(row);
+    assertTrue(counted.find(), row);
+    double top = Double.parseDouble(counted.group(1));
+    assertTrue(
+        top >= Math.floor(before) && top <= Math.ceil(atTheEnd),
+        "the table's top speed is the ship's at the mission's end, between "
+            + before
+            + " and "
+            + atTheEnd
+            + ": "
+            + row);
+  }
+
+  @Test
   @Krav({"FX_R18.09", "FX_R18.23", "FX_R09.01.03"})
   void aMissionIsRecordedWithItsMissionAndDifficultyAndPlaysBackToTheSameEnd() {
     java.util.Map<String, byte[]> files = java.util.Map.of("missions/prov.json", wonAfterASecond());

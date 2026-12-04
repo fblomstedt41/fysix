@@ -33,7 +33,7 @@ class CampaignLockTest {
     /** Open and not won. */
     static final Standing OPEN = new Standing(true, "···");
 
-    /** Open and won with the two stars a flight of three seconds earns. */
+    /** Open and won with the two stars a flight of four and a half seconds earns. */
     static final Standing WON = new Standing(true, "**·");
 
     /** Shut until the missions named are won. */

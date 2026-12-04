@@ -80,6 +80,11 @@ class DuelSessionTest {
 
   /** Two fighters 300 e apart facing each other, and a wall far to the left of the first. */
   static Simulation duel(Ability ability) {
+    return duel(ability, 3);
+  }
+
+  /** The same duel, each fighter with so many lives. */
+  private static Simulation duel(Ability ability, int lives) {
     LevelDef level =
         new LevelDef(
             FormatVersion.LEVEL,
@@ -99,10 +104,14 @@ class DuelSessionTest {
             List.of(new SpawnDef(10_000, 10_000, 0), new SpawnDef(10_300, 10_000, 180)),
             new Point(0, 0),
             false);
-    return match(level, ability);
+    return match(level, ability, lives);
   }
 
   private static Simulation match(LevelDef level, Ability ability) {
+    return match(level, ability, 3);
+  }
+
+  private static Simulation match(LevelDef level, Ability ability, int lives) {
     WeaponDef cannon =
         new WeaponDef(
             FormatVersion.WEAPON, "cannon", 600, 6, 0.05, 1.5, 10, 0.0005, 3, 1, 4, 0, 12);
@@ -112,7 +121,7 @@ class DuelSessionTest {
             Fixtures.tuning(),
             modern(),
             List.of(cannon),
-            List.of(new Pilot(fighter(), 0, 3, ability), new Pilot(fighter(), 1, 3)),
+            List.of(new Pilot(fighter(), 0, lives, ability), new Pilot(fighter(), 1, lives)),
             0L));
   }
 
@@ -389,6 +398,39 @@ class DuelSessionTest {
     assertTrue(second > 10, "a burst and the engine: " + second);
     assertEquals(
         first + second, stats.players().get(0).fuelUsed(), 1e-9, "the new ship's fuel counts too");
+  }
+
+  @Test
+  @Krav("FX_R13.01")
+  void aDuelThatIsOverGoesOnCountingFlightTimeFuelAndTopSpeedUntilItsResultsUnlikeAMission() {
+    // Only a mission that is over stops the count (docs/adr/0078, the fourth audit's note 6). A
+    // duel of one life each: the second player shoots the first down and the duel is over; the
+    // game shows its end for two seconds before the results, and the winner flies on through them.
+    Hand first = new Hand();
+    Hand second = new Hand();
+    Match match = new Match(duel(Ability.NONE, 1), List.of(first, second));
+    MatchStats stats = new MatchStats(match.view());
+    match.addEventListener(stats);
+    match.addInputListener(stats);
+    second.now = FIRE;
+    long steps = 0;
+    while (!match.view().match().over() && steps < 120 * 60) {
+      match.step(e -> {});
+      steps++;
+    }
+    assertTrue(match.view().match().over(), "the duel is over");
+    assertFalse(match.view().mission().over(), "and it is no mission");
+    PlayerStats atTheEnd = stats.players().get(1);
+    assertEquals(steps / 120.0, atTheEnd.flightSeconds(), 1e-9, "the winner flew all along");
+    second.now = new PlayerInput(0f, 1f, 0, Float.NaN);
+    for (int t = 0; t < 240; t++) {
+      match.step(e -> {});
+      steps++;
+    }
+    PlayerStats b = stats.players().get(1);
+    assertEquals(steps / 120.0, b.flightSeconds(), 1e-9, "flight time to the results");
+    assertTrue(b.fuelUsed() > atTheEnd.fuelUsed() + 1, "fuel: " + atTheEnd + ", then " + b);
+    assertTrue(b.topSpeed() > atTheEnd.topSpeed() + 100, "top speed: " + atTheEnd + ", then " + b);
   }
 
   @Test

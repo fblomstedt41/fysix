@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.force2dev.fysix2.editorcore.api.Edit;
 import net.force2dev.fysix2.editorcore.api.EditorDefaults;
 import net.force2dev.fysix2.editorcore.api.LevelCheck;
@@ -16,6 +18,7 @@ import net.force2dev.fysix2.editorcore.api.PlayData;
 import net.force2dev.fysix2.editorcore.api.Problem;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
@@ -31,7 +34,11 @@ class CheckOfModesAndGoalsTest {
   private static final PlayData PLAY = Shipped.play();
 
   private static List<String> errors(LevelDocument document) {
-    return LevelCheck.check(document.level(), document.mission(), PLAY).stream()
+    return errors(document, PLAY);
+  }
+
+  private static List<String> errors(LevelDocument document, PlayData play) {
+    return LevelCheck.check(document.level(), document.mission(), play).stream()
         .filter(problem -> problem.severity() == Problem.Severity.ERROR)
         .map(Problem::message)
         .toList();
@@ -129,8 +136,8 @@ class CheckOfModesAndGoalsTest {
   }
 
   /** The errors about the level's first start point. */
-  private static List<String> ofTheFirstStart(LevelDocument document) {
-    return errors(document).stream().filter(text -> text.startsWith("spawns[0]: ")).toList();
+  private static List<String> ofTheFirstStart(LevelDocument document, PlayData play) {
+    return errors(document, play).stream().filter(text -> text.startsWith("spawns[0]: ")).toList();
   }
 
   /** A level made for one mode only, with what the mode needs, so that nothing is wrong with it. */
@@ -148,9 +155,13 @@ class CheckOfModesAndGoalsTest {
     return document;
   }
 
-  /** A wall over the first start point, a planet on it, and a planet that pulls too hard at it. */
   private static void theFirstStartIsJudged(LevelDocument document, String what) {
-    assertEquals(List.of(), ofTheFirstStart(document), what);
+    theFirstStartIsJudged(document, what, PLAY);
+  }
+
+  /** A wall over the first start point, a planet on it, and a planet that pulls too hard at it. */
+  private static void theFirstStartIsJudged(LevelDocument document, String what, PlayData play) {
+    assertEquals(List.of(), ofTheFirstStart(document, play), what);
     document.apply(
         new Edit.AddPolygon(
             ObjectKind.WALL,
@@ -158,28 +169,28 @@ class CheckOfModesAndGoalsTest {
                 new net.force2dev.fysix2.format.api.Point(900, 1900),
                 new net.force2dev.fysix2.format.api.Point(1100, 1900),
                 new net.force2dev.fysix2.format.api.Point(1000, 2100))));
-    List<String> inWall = ofTheFirstStart(document);
-    assertEquals(1, inWall.size(), what + ": " + errors(document));
+    List<String> inWall = ofTheFirstStart(document, play);
+    assertEquals(1, inWall.size(), what + ": " + errors(document, play));
     assertTrue(inWall.get(0).contains("inside or touching a wall"), what + ": " + inWall);
     document.undo();
     ObjectId planet = place(document, ObjectKind.BODY, 1100, 2000);
-    List<String> inBody = ofTheFirstStart(document);
-    assertEquals(1, inBody.size(), what + ": " + errors(document));
+    List<String> inBody = ofTheFirstStart(document, play);
+    assertEquals(1, inBody.size(), what + ": " + errors(document, play));
     assertTrue(inBody.get(0).contains("inside the body"), what + ": " + inBody);
     // 300 e from the start point: a pull of 250 e/s² at the surface, 200 e out, is 111 there, and
     // the engine wins; 500 e/s² is 222 there, more than any ship of the game lifts with.
     document.apply(new Edit.SetField(planet, "y", 2300));
     document.apply(new Edit.SetField(planet, "x", 1000));
     document.apply(new Edit.SetField(planet, "surfaceGravity", 250));
-    assertEquals(List.of(), ofTheFirstStart(document), what);
+    assertEquals(List.of(), ofTheFirstStart(document, play), what);
     document.apply(new Edit.SetField(planet, "surfaceGravity", 500));
-    List<String> pulled = ofTheFirstStart(document);
-    assertEquals(1, pulled.size(), what + ": " + errors(document));
+    List<String> pulled = ofTheFirstStart(document, play);
+    assertEquals(1, pulled.size(), what + ": " + errors(document, play));
     assertTrue(pulled.get(0).contains("stronger than the ship's engine"), what + ": " + pulled);
     for (int step = 0; step < 5; step++) {
       document.undo();
     }
-    assertEquals(List.of(), ofTheFirstStart(document), what);
+    assertEquals(List.of(), ofTheFirstStart(document, play), what);
   }
 
   @Test
@@ -222,6 +233,64 @@ class CheckOfModesAndGoalsTest {
             && unseatedErrors.get(0).contains("'pråmen'"),
         unseatedErrors.toString());
     theFirstStartIsJudged(unseated, "with a mission that starts the player in a ship not had");
+    // And with a mission that starts the player with more bombs than the Fighter's magazine holds
+    // (the fourth audit's note 5): that is listed, and the start point is judged.
+    LevelDocument overloaded = wholeLevelFor(LevelDef.MODE_MISSION);
+    mission(overloaded);
+    overloaded.apply(new Edit.SetMissionField("start.rounds", List.of(0, 9)));
+    List<String> overloadedErrors = errors(overloaded);
+    assertEquals(1, overloadedErrors.size(), overloadedErrors.toString());
+    assertTrue(
+        overloadedErrors.get(0).startsWith("mission: start: ")
+            && overloadedErrors.get(0).contains("bomb: 9 rounds"),
+        overloadedErrors.toString());
+    theFirstStartIsJudged(overloaded, "with a mission that starts the player with more bombs");
+    // And with equipment the ship class cannot carry: the game's Fighter carries a brake, so it is
+    // played here with a Fighter whose file has none, and a mission that starts it with one.
+    LevelDocument braked = wholeLevelFor(LevelDef.MODE_MISSION);
+    mission(braked);
+    braked.apply(new Edit.SetMissionField("start.ability", ShipDef.BRAKE));
+    assertEquals(List.of(), errors(braked), "the game's Fighter carries a brake");
+    PlayData noBrake = withoutABrake(PLAY);
+    List<String> unequipped = errors(braked, noBrake);
+    assertEquals(1, unequipped.size(), unequipped.toString());
+    assertTrue(
+        unequipped.get(0).startsWith("mission: start: ")
+            && unequipped.get(0).contains("cannot carry the brake"),
+        unequipped.toString());
+    theFirstStartIsJudged(braked, "with a mission that starts the player with a brake", noBrake);
+  }
+
+  /** The same play data, with a Fighter whose file gives it no brake. */
+  private static PlayData withoutABrake(PlayData play) {
+    ShipDef fighter = play.fighter();
+    Map<String, Double> equipment = new LinkedHashMap<>(fighter.equipment());
+    equipment.remove(ShipDef.BRAKE);
+    return new PlayData(
+        play.tuning(),
+        new ShipDef(
+            fighter.formatVersion(),
+            fighter.id(),
+            fighter.shape(),
+            fighter.radius(),
+            fighter.mass(),
+            fighter.engineForce(),
+            fighter.turnRate(),
+            fighter.hull(),
+            fighter.shield(),
+            fighter.shieldDelay(),
+            fighter.shieldRate(),
+            fighter.energy(),
+            fighter.energyRate(),
+            fighter.fuel(),
+            fighter.fuelMass(),
+            fighter.weapons(),
+            equipment,
+            fighter.magazines()),
+        play.ruleSets(),
+        play.weapons(),
+        play.players(),
+        play.ships());
   }
 
   @Test

@@ -31,9 +31,11 @@ import net.force2dev.fysix2.testkit.TestFiles;
  * (FX_R10.11), and the hands that play it through the game's menus.
  *
  * <p>Every mission has a name, a briefing, two texts and two summaries of its own, so that a text
- * of one mission shown for another is seen. Each is flown on the test level, lasts three seconds,
- * and is won at the levels of difficulty easy and medium and lost at hard: the one who plays
- * chooses the end in the setup, and the same file gives both.
+ * of one mission shown for another is seen. The second text is shown twice: a second time while it
+ * stands whole, as a shipped mission shows its text again when the same thing happens again. Each
+ * mission is flown on the test level, lasts four and a half seconds, and is won at the levels of
+ * difficulty easy and medium and lost at hard: the one who plays chooses the end in the setup, and
+ * the same file gives both.
  *
  * <p>The campaign's order is neither the names' nor the files': Första, Andra, Tredje, Fria, Sista.
  * Första and Fria are open from the start; Första opens Andra; Första and Andra together open
@@ -88,8 +90,14 @@ final class CampaignKit {
   /** When the second text is shown, in seconds of the mission. */
   static final double SECOND_TEXT_AT = 1.5;
 
+  /**
+   * When the second text is shown again, in seconds of the mission: after it has stood whole for a
+   * while, and in time to be typed out whole again before the end.
+   */
+  static final double AGAIN_AT = 3.0;
+
   /** When the mission ends, in seconds of the mission. */
-  static final double ENDS_AT = 3.0;
+  static final double ENDS_AT = 4.5;
 
   private CampaignKit() {}
 
@@ -149,6 +157,7 @@ final class CampaignKit {
                 false,
                 0),
             at("sedan", SECOND_TEXT_AT, "", action(MissionDef.Action.TEXT, "två", "")),
+            at("igen", AGAIN_AT, "", action(MissionDef.Action.TEXT, "två", "")),
             at("lätt", ENDS_AT, MissionDef.EASY, action(MissionDef.Action.END, "", "won")),
             at("medel", ENDS_AT, MissionDef.MEDIUM, action(MissionDef.Action.END, "", "won")),
             at("svår", ENDS_AT, MissionDef.HARD, action(MissionDef.Action.END, "", "lost")));
@@ -420,7 +429,8 @@ final class CampaignKit {
 
   /**
    * Flies a mission that has just started to its results with the hands off, and asserts its two
-   * texts on the display and its summary on the results' board, each typed out.
+   * texts on the display, the second of them shown again, and its summary on the results' board,
+   * each typed out.
    *
    * @param port the game's sounds, cleared since the mission started
    */
@@ -439,6 +449,19 @@ final class CampaignKit {
     game.session.frame(GameSessionTest.FRAME);
     assertNotEquals(mission.firstText(), displayText(game), "the second text takes its place");
     assertTypedOut(game, port, () -> displayText(game), mission.secondText(), "the second text");
+    // Until it is shown again it stands, in silence.
+    port.calls.clear();
+    while (game.session.view().mission().seconds() < AGAIN_AT - 0.02) {
+      game.session.frame(GameSessionTest.FRAME);
+      assertEquals(mission.secondText(), displayText(game));
+      assertEquals(0, typeSounds(port), "no typing sound while nothing is typed");
+    }
+    // The same text shown again while the display holds it whole is a new showing: it is typed
+    // again from its first character, each character heard (docs/adr/0070, the fourth audit).
+    game.session.frame(GameSessionTest.FRAME);
+    game.session.frame(GameSessionTest.FRAME);
+    assertTypedOut(
+        game, port, () -> displayText(game), mission.secondText(), "the second text shown again");
     // To the end, and on to the results: nothing is typed, and nothing sounds as if it were.
     port.calls.clear();
     for (int f = 0; f < 60 * 6 && game.menu() == null; f++) {

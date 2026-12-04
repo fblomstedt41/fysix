@@ -26,11 +26,12 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The goals on the screen over every kind of goal the mission format has and every state a goal can
- * be in (FX_R10.08, docs/adr/0067, the third audit): hidden, shown and pending, reached, failed.
- * One mission on a level made here has a goal of each kind; its events show the goals one by one,
- * change the world under three of them, and then settle them one by one. After each event the
- * display's list, the rings in the world, the dots on the radar and the rings on the map
- * (FX_R16.08) are read whole and compared with the table in {@link GoalPicture}.
+ * be in (FX_R10.08, docs/adr/0067, the third audit; a goal to deliver two cargo, docs/adr/0070, the
+ * fourth audit): hidden, shown and pending, reached, failed. One mission on a level made here has a
+ * goal of each kind; its events show the goals one by one, change the world under three of them,
+ * and then settle them one by one. After each event the display's list, the rings in the world, the
+ * dots on the radar and the rings on the map (FX_R16.08) are read whole and compared with the table
+ * in {@link GoalPicture}.
  */
 class GoalKindsTest {
 
@@ -38,7 +39,7 @@ class GoalKindsTest {
 
   /**
    * The level: a floor, a still planet with a moon round it, a pad, three zones, a gate, a door, a
-   * boulder, a container, a mine, a turret, a cargo, three crystals, a guard, and two ships that
+   * boulder, a container, a mine, a turret, two cargo, three crystals, a guard, and two ships that
    * come in as a group. The first of the two guards a fourth zone, which burns a ship up in a
    * quarter of a second; it comes in there, and burns once the two seconds a ship that comes in
    * cannot be hurt are out.
@@ -97,7 +98,10 @@ class GoalKindsTest {
         "paths" : [ ],
         "waves" : [ ],
         "doors" : [ { "id" : "slussen", "x" : 1900, "y" : 40, "toX" : 1900, "toY" : 400, "width" : 20, "open" : false, "speed" : 60 } ],
-        "cargo" : [ { "id" : "lådan", "x" : 1100, "y" : 300, "radius" : 8, "mass" : 5, "fragility" : 1 } ]
+        "cargo" : [
+          { "id" : "lådan", "x" : 1100, "y" : 300, "radius" : 8, "mass" : 5, "fragility" : 1 },
+          { "id" : "lådan-2", "x" : 1250, "y" : 300, "radius" : 8, "mass" : 5, "fragility" : 1 }
+        ]
       }
       """;
 
@@ -141,8 +145,8 @@ class GoalKindsTest {
   /**
    * The goals whose kinds the test goes through, in the mission's order: every type of the format,
    * and for the types that name things, every kind of thing: a gate, a zone and a pad as places; a
-   * loose object, a turret, a computer ship by its name, a container, a mine, a cargo and a group
-   * of ships as objects; a body to fly round and one to sling round.
+   * loose object, a turret, a computer ship by its name, a container, a mine, a group of ships, and
+   * two cargo to deliver, as objects; a body to fly round and one to sling round.
    */
   private static List<MissionDef.Goal> kinds(boolean required) {
     List<String> none = List.of();
@@ -168,7 +172,7 @@ class GoalKindsTest {
             required,
             true,
             "utkiken",
-            List.of("lådan"),
+            List.of("lådan", "lådan-2"),
             "",
             0,
             0,
@@ -481,13 +485,20 @@ class GoalKindsTest {
         "collect: the three crystals " + marks);
     assertTrue(has(marks, 300, 40), "collect: the pad to bring them to " + marks);
     assertTrue(has(marks, 2500, 1500), "deliver: the middle of the zone to leave it in " + marks);
+    // Deliver: each of the two cargo, where it lies, and the zone (the fourth audit's D2).
+    List<Place> deliver = GoalPicture.places(kinds.get(3), level, view);
+    assertEquals(3, deliver.size(), "deliver: the two cargo and the zone " + deliver);
+    assertTrue(
+        Math.abs(deliver.get(0).x() - 1100) < 1 && Math.abs(deliver.get(1).x() - 1250) < 1,
+        "deliver: the first cargo and the second, each where it lies " + deliver);
     assertTrue(has(marks, 2200, 700), "destroy: the turret " + marks);
     assertTrue(has(marks, 150, 1850), "protect: the mine " + marks);
     assertTrue(has(marks, 1500, 1000), "aerobatics: the body to sling round " + marks);
-    // The gate, the hold's zone, the crystals and the pad, the cargo and its zone, the boulder,
-    // the turret and the guard, the container and the mine, the moon and the planet, and the
-    // corner: sixteen places. The goal of the group is shown, and no ship of the group is in play.
-    assertEquals(16, marks.size(), "sixteen places are marked: " + marks);
+    // The gate, the hold's zone, the crystals and the pad, the two cargo and their zone, the
+    // boulder, the turret and the guard, the container and the mine, the moon and the planet, and
+    // the corner: seventeen places. The goal of the group is shown, and no ship of the group is in
+    // play.
+    assertEquals(17, marks.size(), "seventeen places are marked: " + marks);
     WorldView shown = view;
     assertTrue(
         GoalPicture.places(kinds.get(4), level, view).stream()
@@ -495,6 +506,7 @@ class GoalKindsTest {
         "destroy: the guard named, where it flies");
     List<String> listed = GoalPicture.listed(game.session.panes(WIDTH, HEIGHT).get(0));
     assertEquals(pending(kinds.get(2), " (0/3)"), listed.get(2), "collect, counted");
+    assertEquals(pending(kinds.get(3), " (0/2)"), listed.get(3), "deliver two, counted");
     assertEquals(pending(kinds.get(4), " (0/3)"), listed.get(4), "destroy, counted");
     assertEquals(pending(kinds.get(9), " (0/2)"), listed.get(9), "destroy a group, counted");
 
@@ -502,7 +514,7 @@ class GoalKindsTest {
     playTo(game, SENT_AT + 0.25);
     view = game.session.view();
     marks = GoalPicture.marks(mission, level, view);
-    assertEquals(18, marks.size(), "with the two ships of the group: " + marks);
+    assertEquals(19, marks.size(), "with the two ships of the group: " + marks);
     assertEquals(2, GoalPicture.places(kinds.get(9), level, view).size());
     assertTheScreen(game, mission, level, "with the group come in");
 
@@ -525,7 +537,7 @@ class GoalKindsTest {
         List.of(new Place(view.ship(3).x(), view.ship(3).y())),
         GoalPicture.places(kinds.get(9), level, view),
         "of the group, the ship still in play");
-    assertEquals(14, marks.size(), "four places fewer: " + marks);
+    assertEquals(15, marks.size(), "four places fewer: " + marks);
     listed = GoalPicture.listed(game.session.panes(WIDTH, HEIGHT).get(0));
     assertEquals(pending(kinds.get(4), " (2/3)"), listed.get(4), "two of the three destroyed");
     assertEquals(pending(kinds.get(9), " (1/2)"), listed.get(9), "one of the group destroyed");

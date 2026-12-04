@@ -1475,13 +1475,13 @@ krav:
     prio: Bör
     vag: W7
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R10.08
     text: "Aktuella mål ska visas på skärmen, med markering i världen och på radarn."
     prio: Ska
     vag: W7
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R10.09
     text: "Kontrollpunkter ska spara uppdragets läge, och ett förstört skepp ska fortsätta därifrån."
     prio: Ska
