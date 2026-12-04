@@ -164,7 +164,7 @@
       "value" : 0.0,
       "reach" : 0.0
     } ],
-    "repeat" : true,
+    "repeat" : false,
     "delay" : 3.0
   }, {
     "id" : "igen",

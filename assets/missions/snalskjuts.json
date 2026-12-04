@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Snålskjuts",
   "level" : "levels/jatten.json",
-  "briefing" : "Fyrleden ligger i norr, och den som ska in i den måste hålla minst 450 i fart. Men du får bränna högst två och en halv enhet bränsle: mätaren får inte visa under 98. Rakt på räcker det inte. Ge skeppet en knuff söderut, fall under Jätten och bränn resten när du är som närmast den. Där ger samma bränsle mest fart, och du kommer upp mot leden på andra sidan. Kartan visas med N, och den svaga linjen från skeppet visar vart du är på väg de närmaste sekunderna. Vapnen är låsta på hela banan, så ingen rekyl hjälper dig: bara motorn och Jätten ger fart.",
+  "briefing" : "Fyrleden ligger i norr, och den som ska in i den måste hålla minst 450 i fart. Men du får bränna högst två och en halv enhet bränsle: mätaren får inte visa under 98. Rakt på räcker det inte. Ge skeppet en knuff söderut, fall under Jätten och bränn resten när du är som närmast den. Där ger samma bränsle mest fart, och du kommer upp mot leden på andra sidan. Kartan visas med N, och den svaga linjen från skeppet visar vart du är på väg de närmaste sekunderna. Vapnen är låsta på hela banan, så ingen rekyl hjälper dig: bara motorn och Jätten ger fart. Ett försök är ett varv förbi Jätten: lämnar skeppet dess drag under 450, eller faller tillbaka mot den, är försöket över.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
@@ -11,17 +11,26 @@
   },
   "timeLimit" : 90.0,
   "counters" : [ ],
-  "flags" : [ ],
-  "timers" : [ ],
+  "flags" : [ "fort", "ute", "över", "leden i 450", "förbi" ],
+  "timers" : [ "slut" ],
   "texts" : [ {
     "id" : "start",
     "text" : "Du faller mot Jätten. Ge en kort knuff söderut (nedåt) så att banan går förbi den, och stäng sedan av motorn."
   }, {
     "id" : "djupet",
-    "text" : "Nu går det fort. Vänd nosen i färdriktningen och bränn resten när du är som närmast Jätten."
+    "text" : "Nu går det fort. Vänd nosen i färdriktningen och bränn resten när du är som närmast Jätten. Mätaren får visa 98, inte 97."
   }, {
     "id" : "runt",
-    "text" : "Runt Jätten! Nu bär farten ända till fyrleden."
+    "text" : "Ute ur Jättens drag i minst 450! Här ute sjunker farten inte under det: går banan mot fyrleden räcker den."
+  }, {
+    "id" : "sakta",
+    "text" : "Ute ur Jättens drag i under 450. Här ute ger motorn inte mer än 450, och fyrleden kräver minst det. Försöket är över."
+  }, {
+    "id" : "tillbaka",
+    "text" : "Skeppet missade fyrleden och faller tillbaka mot Jätten. Ett försök är ett varv förbi Jätten: det här är över."
+  }, {
+    "id" : "leden",
+    "text" : "In i fyrleden i under 450: för sakta. Försöket är över. Bränn resten när du är som närmast Jätten."
   } ],
   "goals" : [ {
     "id" : "leden",
@@ -115,21 +124,500 @@
     "repeat" : false,
     "delay" : 0.0
   }, {
-    "id" : "runt",
+    "id" : "in i draget från norr",
     "when" : {
-      "type" : "goal",
+      "type" : "zone",
       "object" : "",
-      "zone" : "",
-      "name" : "svängen",
+      "zone" : "utanför draget i norr",
+      "name" : "",
       "value" : 0.0,
-      "option" : "done"
+      "option" : "leave"
     },
     "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "fort",
+      "object" : "",
+      "option" : "clear",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "in i draget från söder",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "utanför draget i söder",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "leave"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "fort",
+      "object" : "",
+      "option" : "clear",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "runt i norr",
+    "when" : {
+      "type" : "speed",
+      "object" : "",
+      "zone" : "utanför draget i norr",
+      "name" : "",
+      "value" : 450.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
     "actions" : [ {
       "type" : "text",
       "name" : "runt",
       "object" : "",
       "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "runt i söder",
+    "when" : {
+      "type" : "speed",
+      "object" : "",
+      "zone" : "utanför draget i söder",
+      "name" : "",
+      "value" : 450.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "runt",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "fort i norr",
+    "when" : {
+      "type" : "speed",
+      "object" : "",
+      "zone" : "utanför draget i norr",
+      "name" : "",
+      "value" : 450.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "fort",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "fort i söder",
+    "when" : {
+      "type" : "speed",
+      "object" : "",
+      "zone" : "utanför draget i söder",
+      "name" : "",
+      "value" : 450.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "fort",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "ute",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "sakta i norr",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "utanför draget i norr",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "fort",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "sakta",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "timer",
+      "name" : "slut",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 6.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "sakta i söder",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "utanför draget i söder",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "fort",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "sakta",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "timer",
+      "name" : "slut",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 6.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "förbi Jätten",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "nära Jätten",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "leave"
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "förbi",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tillbaka i draget",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "inre draget",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "förbi",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "tillbaka",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "timer",
+      "name" : "slut",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 6.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tillbaka nära Jätten",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "nära Jätten",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "förbi",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "tillbaka",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "timer",
+      "name" : "slut",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 6.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "fort i leden",
+    "when" : {
+      "type" : "speed",
+      "object" : "",
+      "zone" : "fyrleden",
+      "name" : "",
+      "value" : 450.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "leden i 450",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "sakta i leden",
+    "when" : {
+      "type" : "zone",
+      "object" : "",
+      "zone" : "fyrleden",
+      "name" : "",
+      "value" : 0.0,
+      "option" : "enter"
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "leden i 450",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "leden",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "timer",
+      "name" : "slut",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 6.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "slut",
+    "when" : {
+      "type" : "time",
+      "object" : "",
+      "zone" : "",
+      "name" : "slut",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "end",
+      "name" : "",
+      "object" : "",
+      "option" : "lost",
       "x" : 0.0,
       "y" : 0.0,
       "value" : 0.0,
@@ -152,5 +640,5 @@
     "damage" : 20.0
   } ],
   "summaryWon" : "In i fyrleden på nästan ingenting. Jätten stod för farten.",
-  "summaryLost" : "Bränn inte här uppe, och sikta bredvid Jätten, inte på den. En kort knuff söderut, fall under Jätten, och gasa först när du är som närmast den. Mätaren får inte gå under 98."
+  "summaryLost" : "Ut ur Jättens drag och in i fyrleden krävs minst 450, och mätaren får inte gå under 98. Knuffa kort söderut, fall under Jätten, sikta bredvid den, inte på den, och gasa först när du är som närmast den."
 }

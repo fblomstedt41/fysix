@@ -182,6 +182,33 @@ class ShippedMissionChaosTest {
     }
   }
 
+  @Test
+  @Krav("FX_R09.16")
+  void noTryOfSnalskjutsLeftByTheShortPushWaitsForTheClock() {
+    // The third mission review's D6 and its task 4 (docs/adr/0077, third addendum): after the
+    // short push these six seeds of Snålskjuts waited for the clock, the allowance spent and the
+    // lane out of reach; seed 5019 on a closed orbit that never left the giant's pull. Each now
+    // ends six seconds after the board has said why.
+    String file = "missions/snalskjuts.json";
+    long[] pushed = new long[1];
+    Counts counts = new Counts();
+    for (long seed : new long[] {5001, 5009, 5019, 5020, 5031, 5039}) {
+      play(
+          MissionRun.shipped(),
+          file,
+          MissionRun.mission(file),
+          MissionRun.level(file),
+          new SplittableRandom(seed),
+          seed,
+          5,
+          pushed,
+          counts);
+    }
+    assertEquals(6, counts.handed, "each handed to the script: " + counts.duringChaos);
+    assertEquals(List.of(), counts.onTheClock, "lost on the clock");
+    assertEquals(Map.of("lost: the event slut", 6), counts.lostAfter);
+  }
+
   /** How one mission's runs went. */
   private static final class Counts {
     /** Runs over before the script took over, by how they ended. */

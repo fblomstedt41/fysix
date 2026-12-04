@@ -332,4 +332,90 @@ class SlunganTest {
         "out of the moon's pull on the afterburner");
     assertTrue(match.mission().seconds() - start < 5, "in " + (match.mission().seconds() - start));
   }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aPilotWhoTapsTheEngineOnTheMoonSeesTheMoonsTextTypedOutWholeOnTheBoard() {
+    // The third mission review's D5 (docs/adr/0077, third addendum): the engine lets a landed ship
+    // go, and it lands again when the engine stops, so each tap of the engine on the moon was a
+    // new landing, and the moon's text was started again at each and never typed out. From the
+    // menu: landed on the moon, then the engine pressed outward for a third of each second for
+    // 25 s, the board read every frame; then off the moon on the afterburner, and the script.
+    String moonText =
+        MissionRun.mission(FILE).texts().stream()
+            .filter(text -> text.id().equals("månen"))
+            .findFirst()
+            .orElseThrow()
+            .text();
+    int[] frames = {0, 0};
+    int[] phase = {0};
+    MissionPilot script = MissionRun.script(FILE);
+    MissionPilot pilot =
+        flight -> {
+          if (!flight.flying()) {
+            return;
+          }
+          BodyState moon = flight.body("Månen");
+          double out = Math.atan2(flight.ship().y() - moon.y(), flight.ship().x() - moon.x());
+          if (phase[0] == 0 && flight.land(moon.id(), out)) {
+            phase[0] = 1;
+          }
+          if (phase[0] == 1) {
+            frames[0]++;
+            if (frames[0] % 60 < 20) {
+              flight.turnTo(out);
+              flight.thrust();
+            }
+            if (frames[0] >= 25 * 60) {
+              phase[0] = 2;
+            }
+          } else if (phase[0] == 2) {
+            if (Math.hypot(flight.ship().x() - moon.x(), flight.ship().y() - moon.y())
+                > moon.range()) {
+              phase[0] = 3;
+            } else if (flight.turnTo(out) < Flight.ROUGH) {
+              flight.thrust();
+              flight.afterburner();
+            }
+          } else if (phase[0] == 3) {
+            script.fly(flight);
+          }
+        };
+    int[] landings = {0};
+    boolean[] standing = {false};
+    int[] whole = {0};
+    List<String> begun = new ArrayList<>();
+    MissionRun.fromMenu(
+        FILE,
+        pilot,
+        200,
+        session -> {
+          boolean landed = session.view().ship(0).landed();
+          if (phase[0] == 1 && landed && !standing[0]) {
+            landings[0]++;
+          }
+          standing[0] = landed;
+          String shown = MissionRun.board(session);
+          if (phase[0] >= 1 && phase[0] <= 2 && moonText.startsWith(shown) && !shown.isEmpty()) {
+            if (shown.equals(moonText)) {
+              whole[0]++;
+            } else if (begun.isEmpty() || shown.length() < begun.getLast().length()) {
+              begun.add(shown);
+            } else {
+              begun.set(begun.size() - 1, shown);
+            }
+          }
+        });
+    assertTrue(landings[0] >= 20, "the taps land the ship again and again: " + landings[0]);
+    assertTrue(
+        whole[0] >= 10 * 60,
+        String.format(
+            Locale.ROOT,
+            "the moon's text stood whole on the board for %.2f s of the %d landings; it was begun"
+                + " %d times, the longest part shown: %s",
+            whole[0] / 60.0,
+            landings[0],
+            begun.size(),
+            begun.stream().max((a, b) -> a.length() - b.length()).orElse("")));
+  }
 }
