@@ -4,15 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.force2dev.fysix2.clientcore.internal.Texts;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.GoalStatus;
+import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.testkit.Krav;
@@ -155,6 +159,197 @@ class SnalskjutsTest {
         "won on the cannon's recoil: " + first + "; " + second);
     assertEquals(List.of(), burnt.told(SimEvent.Fired.class), "no weapon fires on this level");
     assertEquals(List.of(), dry.told(SimEvent.Fired.class), "no weapon fires on this level");
+  }
+
+  /**
+   * A try flown as a person's likely mistake (the third mission review's N1): the script's own push
+   * south, then the rest of what the goal allows burnt along the flight from a fixed time instead
+   * of at the nearest point. With {@code brake}, the brake held in front of the lane, outside the
+   * giant's pull, until what the goal allows is spent.
+   *
+   * @param match the match, flown to its end
+   * @param out the ship's speed when it first came out of the giant's pull; -1 if it never did
+   * @param promised the ship's speed in each frame just after the text "runt" was told
+   * @param lane the ship's speed when it came into the lane; -1 if it never did
+   */
+  private record Try(MissionRun.Match match, double out, List<Double> promised, double lane) {}
+
+  private static Try burnFrom(double from, boolean brake) {
+    MissionDef mission = MissionRun.mission(FILE);
+    double budget = MissionScripts.goal(mission, "leden").fuelLimit();
+    LevelDef level = MissionRun.level(FILE);
+    ZoneDef lane = MissionScripts.zone(level, "fyrleden");
+    double range = level.bodies().get(0).range();
+    double front = lane.points().get(0).y();
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    int[] frame = {0};
+    double[] nearest = {Double.MAX_VALUE};
+    boolean[] pushed = {false};
+    double[] out = {-1};
+    double[] into = {-1};
+    List<Double> promised = new ArrayList<>();
+    int[] heard = {0};
+    match.fly(
+        flight -> {
+          if (!flight.flying()) {
+            return;
+          }
+          ShipState ship = flight.ship();
+          BodyState giant = flight.body("Jätten");
+          double rx = ship.x() - giant.x();
+          double ry = ship.y() - giant.y();
+          double r = Math.hypot(rx, ry);
+          if (out[0] < 0 && r > range) {
+            out[0] = ship.speed();
+          }
+          if (into[0] < 0 && MissionScripts.inside(lane, ship.x(), ship.y())) {
+            into[0] = ship.speed();
+          }
+          // The speed in the frame after the text "runt" was told.
+          for (SimEvent event : match.events.subList(heard[0], match.events.size())) {
+            if (event instanceof SimEvent.MissionText text && text.id().equals("runt")) {
+              promised.add(ship.speed());
+            }
+          }
+          heard[0] = match.events.size();
+          double burnt = flight.view().mission().fuel();
+          if (!pushed[0] && frame[0]++ % 6 == 0) {
+            // Where the path ahead comes nearest the giant, with the engine off, as the script's
+            // push looks.
+            PredictedPath path =
+                flight
+                    .view()
+                    .predictPath(ship.x(), ship.y(), ship.velocityX(), ship.velocityY(), 45, 450);
+            nearest[0] = path.endsOn().isEmpty() ? r : 0;
+            for (int p = 0; p < path.points().size() && path.endsOn().isEmpty(); p++) {
+              Vec2 point = path.points().get(p);
+              nearest[0] =
+                  Math.min(nearest[0], Math.hypot(point.x() - giant.x(), point.y() - giant.y()));
+            }
+          }
+          boolean falling = rx * ship.velocityX() + ry * ship.velocityY() <= 0;
+          if (!pushed[0] && falling && nearest[0] < giant.radius() * 1.3 && burnt < budget * 0.45) {
+            double way = rx * ship.velocityY() - ry * ship.velocityX() < -r ? -1 : 1;
+            flight.push(
+                way * -ry / r * flight.engine(), way * rx / r * flight.engine(), Flight.EXACT);
+            return;
+          }
+          pushed[0] |= burnt > 0.05;
+          if (flight.view().mission().seconds() >= from && burnt < budget - 0.1) {
+            if (flight.turnTo(Math.atan2(ship.velocityY(), ship.velocityX())) < Flight.EXACT) {
+              flight.push(ship.velocityX(), ship.velocityY(), Flight.EXACT);
+            }
+          } else if (brake
+              && r > range
+              && ship.y() > front - 100
+              && ship.y() < front
+              && burnt < budget - 0.04) {
+            flight.brake();
+          }
+        },
+        mission.timeLimit() + 5,
+        () -> match.mission().over());
+    return new Try(match, out[0], promised, into[0]);
+  }
+
+  /** How a try ended, in a line; and what is wrong with how it ended, if anything. */
+  private static String ended(Try flown, String at, List<String> wrong) {
+    MissionDef mission = MissionRun.mission(FILE);
+    double asked = MissionScripts.goal(mission, "leden").minSpeed();
+    // The texts that tell why a try is over: out of the giant's pull too slow, back toward it,
+    // and into the lane too slow.
+    List<String> endings = List.of("sakta", "tillbaka", "leden");
+    MissionStatus end = flown.match().mission();
+    SimEvent.MissionText last = flown.match().told(SimEvent.MissionText.class).getLast();
+    boolean struck =
+        flown.match().told(SimEvent.Destroyed.class).stream().anyMatch(lost -> lost.slot() == 0);
+    double standing = end.seconds() - last.tick() * SimConstants.TICK_SECONDS;
+    if (!end.won() && end.seconds() >= mission.timeLimit()) {
+      wrong.add(at + ": on the clock");
+    } else if (!end.won() && !struck && !endings.contains(last.id())) {
+      wrong.add(at + ": ended with the text " + last.id());
+    } else if (!end.won() && !struck && standing < 5) {
+      wrong.add(at + ": the text stood " + round(standing) + " s before the end");
+    }
+    for (double speed : flown.promised()) {
+      if (speed < asked) {
+        wrong.add(at + ": runt told at " + round(speed));
+      }
+    }
+    String how =
+        end.won() ? "won" : struck ? "struck the giant" : "told " + last.id() + ", and lost";
+    return String.format(
+        Locale.ROOT,
+        "%s: %s at %.1f s, out of the pull at %.0f",
+        at,
+        how,
+        end.seconds(),
+        flown.out());
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aBurnMadeTooEarlyOrTooLateEndsTheTryBeforeTheClockAndTheBoardSaysWhy() {
+    // The third mission review's D6 (docs/adr/0077, third addendum): of 33 tries flown as a
+    // person's likely mistake, the rest of what the goal allows burnt from a fixed time between
+    // 8 and 40 s instead of at the nearest point, 12 ran silently to the clock, and the text
+    // "runt" promised the lane to ships that never reached it at its speed. Now each try is won,
+    // or ends before the clock: the ship strikes the giant (one life, and the summary names it),
+    // or the board tells why the try is over, and that text stands long enough to be read before
+    // the mission ends. "runt" is told only to a ship out of the giant's pull at the lane's speed.
+    List<String> table = new ArrayList<>();
+    List<String> wrong = new ArrayList<>();
+    for (int at = 8; at <= 40; at++) {
+      table.add(ended(burnFrom(at, false), at + " s", wrong));
+    }
+    assertEquals(List.of(), wrong, String.join("; ", table));
+    MissionDef mission = MissionRun.mission(FILE);
+    // A ship that strikes the giant ends the mission at once, so the results' summary is what
+    // the player reads: it names the giant, the speed and the meter.
+    assertTrue(
+        mission.summaryLost().contains("inte på den")
+            && mission.summaryLost().contains("450")
+            && mission.summaryLost().contains("98"),
+        mission.summaryLost());
+    // Where the allowance matters, at the burn, the board says that the meter's 98 is the limit:
+    // the tank starts full, the display writes it in whole numbers, and what the goal allows
+    // leaves it at 97.5, which shows as 98, while anything less shows as 97.
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    double full = match.view().status(0).fuel();
+    double limit = full - MissionScripts.goal(mission, "leden").fuelLimit();
+    assertEquals("98", Texts.number(limit, 0));
+    assertEquals("97", Texts.number(Math.nextDown(limit), 0));
+    String deep =
+        mission.texts().stream()
+            .filter(text -> text.id().equals("djupet"))
+            .findFirst()
+            .orElseThrow()
+            .text();
+    assertTrue(deep.contains("Mätaren får visa 98, inte 97"), deep);
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aShipThatComesIntoTheLaneTooSlowIsToldSoAndTheTryEnds() {
+    // Out of the giant's pull at the lane's speed, the speed cannot fall below it by itself; the
+    // brake can. A try that came out barely fast enough (the burn from 16 s), and then the brake
+    // held in front of the lane until what the goal allows was spent.
+    Try braked = burnFrom(16, true);
+    List<String> wrong = new ArrayList<>();
+    String how = ended(braked, "16 s, braked", wrong);
+    assertEquals(List.of(), wrong, how);
+    MissionDef mission = MissionRun.mission(FILE);
+    double asked = MissionScripts.goal(mission, "leden").minSpeed();
+    assertTrue(braked.out() >= asked, how);
+    assertTrue(
+        braked.lane() > 0 && braked.lane() < asked, how + ", into the lane at " + braked.lane());
+    assertEquals("leden", braked.match().told(SimEvent.MissionText.class).getLast().id(), how);
+    assertTrue(
+        braked.match().mission().fuel() <= MissionScripts.goal(mission, "leden").fuelLimit());
+  }
+
+  private static String round(double value) {
+    return String.format(Locale.ROOT, "%.1f", value);
   }
 
   /** How a match stands, in a line. */
