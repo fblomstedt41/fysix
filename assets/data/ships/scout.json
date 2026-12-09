@@ -4,7 +4,7 @@
   "shape" : [ { "x" : 6, "y" : 0 }, { "x" : -4, "y" : 3.5 }, { "x" : -2.5, "y" : 0 }, { "x" : -4, "y" : -3.5 } ],
   "radius" : 5,
   "mass" : 6,
-  "engineForce" : 1900,
+  "engineForce" : 2150,
   "turnRate" : 360,
   "hull" : 90,
   "shield" : 60,

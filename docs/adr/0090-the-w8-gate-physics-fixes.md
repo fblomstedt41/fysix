@@ -76,3 +76,38 @@ The bots now play every 10-minute Samlarkamp match to its end: the last point ca
 **What was done.** Touching now also takes a clear line: no wall edge, nor a closed door's, may cross the straight line between the ship's centre and the object's (`Walls.edgeCrosses`, the test the tether's hook uses). It holds for every touch of `TeamPlay`: taking a flag or a crystal, and returning one's own dropped flag. The ball is not touched; it is hooked, and the hook already asked for sight. The other half of N6, that taking costs the ship no speed (a ship at 450 e/s that takes the flag keeps 450), is not changed: FX_R09.08's "gör bäraren tyngre" holds from the step after, and a real catch would be a design change for the customer to ask for.
 
 **Test.** `TakingObjectsTest.aCrystalOrAFlagBeyondAWallIsNotTakenThroughIt` (FX_R04.18, which `pågår`: no object passes a wall, and a taken object is carried to the ship's side). In Samlarkamp and Erövra flaggan, the judge's geometry: with no wall the object is taken within a second; behind walls 0.1, 1 and 3 e thick it is not. Seen to fail on the code before the fix ("collect: not through a wall 0.1 e thick: expected [] but was [k]"). Fault planted after: the wall asked only for crystals. Caught ("flag: not through a wall 0.1 e thick: expected [] but was [f1]"). The judge's probe (`Touch`) after the fix: the crystal is not taken through 1, 3 or 5 e.
+
+## N5. FX_R03.04's 25 % held for bare ships, not as they are flown (Note)
+
+**What the judge found.** FX_R03.04 says "Mellan två klasser ska acceleration eller rotationsfart skilja minst 25 %". ADR `0080` counts the acceleration of a bare class with a full tank. As a match starts, with full magazines, the Scout and the Fighter differed by 18 % in acceleration (206.5 against 169.2 e/s²) and by 17 % in turn rate (360 against 300 °/s): the Scout's six missiles weigh 2.4, 35 % of its bare mass.
+
+**The reading.** The requirement is read as the classes are flown: each class as it starts a match, with a full tank, full magazines and whichever piece of equipment it is given, or none. Every pair of classes, and every pair of their loads, must differ by 25 % of the larger in acceleration or in turn rate. Only the Scout and the Fighter missed (25 of their 25 pairs of loads); every other pair holds by its turn rate alone, which no load changes.
+
+**What was tuned.** The Scout's engine, 1 900 → 2 150 (`assets/data/ships/scout.json`). It is the least round value that holds: the Scout at its heaviest (afterburner, jump or pulse: mass 9.5) must reach 169.2 / 0.75 = 225.6 e/s², which takes 2 144; at 2 140 it misses by a hair (24.9 %). Nothing else changed.
+
+| Class (mass bare, with tank and magazines) | Turn °/s | Bare with full tank | As it starts: no equipment | …with the brake | …with the pulse | …with the afterburner or the jump |
+|---|---|---|---|---|---|---|
+| Scout before (6; 9.2) | 360 | 279.4 | 206.5 | 202.1 | 200.0 | 200.0 |
+| **Scout after** | 360 | **316.2** | **233.7** | **228.7** | **226.3** | **226.3** |
+| Fighter (10; 13.0) | 300 | 200.0 | 169.2 | 165.4 | 164.2 | 163.0 |
+| Bomber (18; 23.4) | 220 | 151.4 | 124.8 | 122.2 | 121.2 | 120.2 |
+| Defender (30; 33.8) | 160 | 133.2 | 125.4 | 122.2 | 121.1 | 120.1 |
+
+The narrowest pairs after: the Scout and the Fighter 25.2 % in acceleration (the Scout at its heaviest against the Fighter with nothing); the Fighter and the Bomber 26.7 % in turn rate; the Bomber and the Defender 27.3 % in turn rate.
+
+**The other way, tried and left.** The Scout's turn rate 360 → 400 °/s also meets the requirement as flown (25.0 % exactly against the Fighter's 300). It broke the plan's balance: the Scout won only 33.8 % of its duels with the Defender (below). The engine keeps the balance.
+
+**Test.** `ClassesAsFlownTest.asAMatchStartsEveryTwoClassesDifferByAQuarterInAccelerationOrTurnRateWhateverTheyCarry` (FX_R03.04, in `ai`): each of the four classes with each of its five loads (no equipment and the four pieces) is started in a match of the shipped tuning, rules and weapons; its acceleration is read from its status, and its turn rate held after a second at full turn. Seen to fail on the shipped classes before the tuning, with exactly the 25 Scout–Fighter pairs (the narrowest 15.4 % and 16.7 %). Faults planted after, each alone: the Scout's turn rate 395 with its old engine (caught: 24.1 % in turn) and the Scout's engine 2 140 (caught: 24.9 % against the Fighter with nothing). `ClassValuesTest` still holds the bare classes and the Fighter's 200 e/s² and 300 °/s of chapter 21. FX_R03.04 stays `klar`; it now has a test of the classes as flown.
+
+**The balance** (`ClassBalanceTest`, slow, run once each; 40 duels a pair as ADR `0080` describes; a draw counts half):
+
+| A | B | Before (Scout 1 900, 360 °/s): A won, B won, drawn, A's share | Scout 400 °/s, not taken | **After (Scout 2 150)** |
+|---|---|---|---|---|
+| Scout | Fighter | 15, 19, 6: 45.0 % | 24, 14, 2: 62.5 % | **22, 13, 5: 61.3 %** |
+| Scout | Bomber | 16, 19, 5: 46.3 % | 15, 19, 6: 45.0 % | **17, 18, 5: 48.8 %** |
+| Scout | Defender | 17, 20, 3: 46.3 % | 13, 26, 1: **33.8 %** (outside) | **21, 16, 3: 56.3 %** |
+| Fighter | Bomber | 14, 18, 8: 45.0 % | the same | **the same: 45.0 %** |
+| Fighter | Defender | 22, 14, 4: 60.0 % | the same | **the same: 60.0 %** |
+| Bomber | Defender | 18, 17, 5: 51.2 % | the same | **the same: 51.2 %** |
+
+All six pairs lie within 35–65 % after. The "before" column is this branch with the old Scout, and it is ADR `0080`'s table to the match. With 40 matches a share's standard error is about 8 points: the stronger Scout now wins more than half against the Fighter and the Defender, inside the plan's band. Whether the Scout now feels too strong is for the play test.
