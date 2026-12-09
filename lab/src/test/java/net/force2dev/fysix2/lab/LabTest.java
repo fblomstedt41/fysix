@@ -125,10 +125,16 @@ class LabTest {
   }
 
   @Test
+  @Krav({"FX_R06.04.11", "FX_R06.04.12", "FX_R07.12", "FX_R04.18"})
+  void theJumpThePulseAndAMotherShipsPullMeasureAsTheirValuesSay() {
+    assertRequirementsHold("formagor-w8", 18);
+  }
+
+  @Test
   @Krav("FX_R18.08")
   void theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds() {
     assertEquals(0, Report.failedRequirements(results));
-    assertEquals(16, results.size());
+    assertEquals(17, results.size());
   }
 
   @Test

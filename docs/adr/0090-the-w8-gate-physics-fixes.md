@@ -90,8 +90,8 @@ The bots now play every 10-minute Samlarkamp match to its end: the last point ca
 | Scout before (6; 9.2) | 360 | 279.4 | 206.5 | 202.1 | 200.0 | 200.0 |
 | **Scout after** | 360 | **316.2** | **233.7** | **228.7** | **226.3** | **226.3** |
 | Fighter (10; 13.0) | 300 | 200.0 | 169.2 | 165.4 | 164.2 | 163.0 |
-| Bomber (18; 23.4) | 220 | 151.4 | 124.8 | 122.2 | 121.2 | 120.2 |
-| Defender (30; 33.8) | 160 | 133.2 | 125.4 | 122.2 | 121.1 | 120.1 |
+| Bomber (18; 23.4) | 220 | 150.5 | 124.8 | 122.2 | 121.2 | 120.2 |
+| Defender (30; 33.8) | 160 | 133.3 | 125.4 | 122.2 | 121.1 | 120.1 |
 
 The narrowest pairs after: the Scout and the Fighter 25.2 % in acceleration (the Scout at its heaviest against the Fighter with nothing); the Fighter and the Bomber 26.7 % in turn rate; the Bomber and the Defender 27.3 % in turn rate.
 
@@ -111,3 +111,27 @@ The narrowest pairs after: the Scout and the Fighter 25.2 % in acceleration (the
 | Bomber | Defender | 18, 17, 5: 51.2 % | the same | **the same: 51.2 %** |
 
 All six pairs lie within 35–65 % after. The "before" column is this branch with the old Scout, and it is ADR `0080`'s table to the match. With 40 matches a share's standard error is about 8 points: the stronger Scout now wins more than half against the Fighter and the Defender, inside the plan's band. Whether the Scout now feels too strong is for the play test.
+
+## N8. The lab measured nothing of the jump, the pulse or a mother ship's pull (Note)
+
+**What was done.** A lab scene, "Hoppet, sköldstöten och moderskeppets drag" (`AbilitiesScene`, id `formagor-w8`), with the shipped tuning, Fighter, carrier and rules. Its rows are in Swedish, as every other row of the lab's report. It has 18 requirement rows, against the tuning values and class data they come from, so that `./gradlew labb` reports them and a later wave sees them move:
+
+| Part | Rows (requirement) | Measured |
+|---|---|---|
+| The jump (FX_R06.04.11) | length against `jump.distance`; angle off the nose; time to the next jump against `jump.charge` | 120 e; 0°; 6.000 s |
+| The jump at a wall 1 e thick, 50 e ahead (FX_R04.18) | the ship's edge still before the wall; ended beyond it | 2 e (it went 42 e); no |
+| The pulse (FX_R06.04.12) | impulse against shield × `shieldPulse.impulsePerShield`; own shield after; the push on a Fighter 20, 80 and 159 e away against impulse × (1 − d/`shieldPulse.reach`) / its mass; nothing beyond the reach (170 e) | 750; 0; 50.48, 28.85 and 0.36 e/s; 0 |
+| The pulse sent in flight (FX_R06.04.12) | own change of velocity; own hull lost | 0 at 41 e/s; 0 |
+| A mother ship's pull (FX_R07.12) | at its radius, against the class's `pull`; at twice the radius, a quarter; the strongest; at its `pullRange` and beyond; its direction off the centre | 6; 1.5; 6; 0; 0° (and, as plain values, 0.43 at 600 e where it fades, and 0.017 the largest step between samples a quarter e apart) |
+
+The pulse is sent in flight because a ship at rest stands where the front starts, and the front never reaches it whether it is spared or not. The first version of the scene measured the pulser at rest only, and a planted fault (the pulser not spared) passed it. `JumpAndPulseTest`'s own-ship check is made at rest too, so it does not hold the spare either; the lab row now does. Left as it is in `sim`, for the requirement auditors to weigh.
+
+**Test.** `LabTest.theJumpThePulseAndAMotherShipsPullMeasureAsTheirValuesSay` (FX_R06.04.11, FX_R06.04.12, FX_R07.12, FX_R04.18): every requirement row of the scene holds, and there are at least 18. The lab now runs 17 scenes. Faults planted, each alone, in `sim`:
+
+| Fault | Result |
+|---|---|
+| The jump goes nine tenths of `jump.distance` (`Abilities.jump`) | caught ("Hoppets längd = 108.0") |
+| The pulse spares nothing (`Abilities.pulse`) | caught once the scene pulses in flight ("Egna skeppets fartändring av stöten = 55.9", "Egna skeppets förlust av skrov = 8.9") |
+| A mother ship's pull does not end at its range (`MotherShips.addPull`) | caught ("Draget vid räckvidden och bortom = 0.686") |
+
+**The lab, before and after.** 98 of 98 requirements and 6 of 6 guide values (80 and 6 before). Every row the gate's copy (`gate8/labb/matvarden.csv`) has is the same in this run but the step times; the five plots are the same byte for byte; the state sum of the scripted flight is the gate's, `0x3109249f7b185a09`.
