@@ -2,6 +2,7 @@ package net.force2dev.fysix2.sim.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
@@ -13,6 +14,7 @@ import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
@@ -35,6 +37,7 @@ import net.force2dev.fysix2.sim.api.ShotState;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.TeamStatus;
 import net.force2dev.fysix2.sim.api.TetherState;
 import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.sim.api.TurretState;
@@ -133,6 +136,9 @@ public final class World implements Simulation {
   /** The mission, when the match is one (FX_R09.01.03, FX_R10.13). */
   private final Mission mission;
 
+  /** The team modes of W8, when the match is of one (docs/adr/0081). */
+  private final TeamPlay teamPlay;
+
   /** Whether the level has a star, whose heat is looked for each step. */
   private final boolean stars;
 
@@ -164,7 +170,8 @@ public final class World implements Simulation {
         false,
         List.of(),
         null,
-        "");
+        "",
+        null);
   }
 
   /**
@@ -186,7 +193,8 @@ public final class World implements Simulation {
         setup.waves(),
         setup.ships(),
         setup.isMission() ? setup.mission() : null,
-        setup.difficulty());
+        setup.difficulty(),
+        setup);
   }
 
   private World(
@@ -202,7 +210,8 @@ public final class World implements Simulation {
       boolean wavesMode,
       List<ShipDef> classes,
       MissionDef missionDef,
-      String difficulty) {
+      String difficulty,
+      MatchSetup setup) {
     this.level = level;
     this.seed = seed;
     this.rules = rules;
@@ -223,6 +232,17 @@ public final class World implements Simulation {
     List<String> groups = Computers.groupsOf(missionDef);
     int computerSlots = pilots.isEmpty() ? 0 : Computers.slots(level, wavesMode, groups);
     this.ships = new Ships(level.spawns(), players, pilots, weapons, computerSlots);
+    int[] starts =
+        setup != null && setup.teamMode() ? TeamPlay.starts(level.spawns(), pilots) : null;
+    if (starts != null) {
+      // In two teams each ship starts at a start point of its team (FX_R07.03.16).
+      for (int i = 0; i < players; i++) {
+        SpawnDef spawn = level.spawns().get(starts[i]);
+        ships.x[i] = spawn.x();
+        ships.y[i] = spawn.y();
+        ships.heading[i] = StrictMath.toRadians(spawn.headingDegrees());
+      }
+    }
     this.free = new FreeBodies(level.freeBodies(), players + computerSlots);
     for (ContainerDef container : level.containers()) {
       free.addContainer(container);
@@ -246,6 +266,7 @@ public final class World implements Simulation {
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     this.waves = new Waves(ships, free, shots, combat, tuning);
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
+    this.teamPlay = new TeamPlay(setup, level, ships, free, bodies, waves, tuning, rules);
     combat.forbidFireIn(zones);
     this.turrets =
         new Turrets(
@@ -264,6 +285,9 @@ public final class World implements Simulation {
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
     this.respawns = new Respawns(ships, level.spawns(), walls, bodies, free, tuning);
+    if (teamPlay.byTeam) {
+      respawns.serveBy(teamPlay);
+    }
     this.mines = new Mines(ships, free, combat);
     this.pickups =
         new Pickups(level.pickups(), ships, tuning, missionDef != null ? players : ships.count);
@@ -387,7 +411,7 @@ public final class World implements Simulation {
     }
     // First, so that everything moves against the doors as they stand in this step.
     doors.step(ships, free, tuning);
-    respawns.step(now, duel.over || enemyWaves.over || mission.over(), happened);
+    respawns.step(now, duel.over || enemyWaves.over || mission.over() || teamPlay.over, happened);
     combat.rememberStart();
     // The tethers' pull, before anything moves (FX_R04.24).
     tethers.step(input.players(), now, happened);
@@ -466,6 +490,8 @@ public final class World implements Simulation {
     // After everything has moved and fired: the aerobatics of the step (FX_R13.05).
     feats.step(now, ships, bodies, tuning, happened);
     enemyWaves.step(now, happened);
+    // The team modes, after everything has moved and before what is lost is put back.
+    teamPlay.step(now, happened);
     // Before the mission, which sees what was lost in the step before it comes back.
     resets.step(now, happened);
     // Last, so that the mission sees everything the step did (FX_R10.13).
@@ -478,6 +504,8 @@ public final class World implements Simulation {
       enemyWaves.check(now, tick, happened);
     } else if (mission.on) {
       mission.check(now, happened);
+    } else if (teamPlay.on) {
+      teamPlay.check(now, tick, happened);
     } else {
       duel.check(now, tick, happened);
     }
@@ -875,7 +903,10 @@ public final class World implements Simulation {
     hash = StateHash.mix(hash, seed);
     // The tuning values decide what happens next, so they are part of the state.
     for (String name : Tuning.NAMES) {
-      hash = StateHash.mix(hash, Double.doubleToLongBits(tuning.get(name)));
+      if (teamPlay.on || !Tuning.TEAM_NAMES.contains(name)) {
+        // The team modes' values only in a match of a team mode: every other sums as before W8.
+        hash = StateHash.mix(hash, Double.doubleToLongBits(tuning.get(name)));
+      }
     }
     for (int i = 0; i < ships.count; i++) {
       hash = ships.hash(hash, i);
@@ -888,6 +919,8 @@ public final class World implements Simulation {
     hash = enemyWaves.hash(computers.hash(hash));
     // Nor for a match that is no mission, nor a level without doors.
     hash = tethers.hash(resets.hash(doors.hash(mission.hash(hash))));
+    // Nor for a match of no team mode (docs/adr/0081).
+    hash = teamPlay.hash(hash);
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -959,9 +992,22 @@ public final class World implements Simulation {
             mission.winner(),
             limit > 0 ? StrictMath.max(0, limit - tick) * DT : -1);
       }
+      if (teamPlay.on) {
+        return new MatchStatus(teamPlay.over, teamPlay.winner, left);
+      }
       return enemyWaves.on
           ? new MatchStatus(enemyWaves.over, enemyWaves.winner, left)
           : new MatchStatus(duel.over, duel.winner, left);
+    }
+
+    @Override
+    public TeamStatus teams() {
+      return teamPlay.status();
+    }
+
+    @Override
+    public List<BaseDef> bases() {
+      return teamPlay.bases();
     }
 
     @Override

@@ -239,6 +239,11 @@ final class EditorPointer {
       case ENEMY -> place(ObjectKind.ENEMY, wx, wy);
       case DOOR -> place(ObjectKind.DOOR, wx, wy);
       case CARGO -> place(ObjectKind.CARGO, wx, wy);
+      case FLAG -> place(ObjectKind.FLAG, wx, wy);
+      case BALL -> place(ObjectKind.BALL, wx, wy);
+      case CRYSTAL -> place(ObjectKind.CRYSTAL, wx, wy);
+      case BASE -> place(ObjectKind.BASE, wx, wy);
+      case HOLD_ZONE -> place(ObjectKind.HOLD_ZONE, wx, wy);
       case TEST -> m.testFrom(new Point(wx, wy));
       default -> {
         // Choosing and turning tools do nothing on a click.

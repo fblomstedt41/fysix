@@ -172,7 +172,7 @@ class SimApiContractTest {
   @Test
   @Krav("FX_R01.07")
   void theSimulationNamesTheTuningValuesItUsesAndRefusesOthers() {
-    assertEquals(74, Simulations.tuningNames().size());
+    assertEquals(76, Simulations.tuningNames().size());
     assertTrue(Simulations.tuningNames().contains("ship.thrustAccel"));
     assertEquals(
         Simulations.tuningNames().size(),

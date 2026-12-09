@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.sim.api;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.PadDef;
@@ -112,6 +113,22 @@ public interface WorldView {
    * @return the mission's state; {@link MissionStatus#NONE} when the match is no mission
    */
   MissionStatus mission();
+
+  /**
+   * The state of a match of a team mode: points, flags, what the ships carry and who holds each
+   * zone (docs/adr/0081).
+   *
+   * @return the state; {@link TeamStatus#NONE} in a match of any other mode, and in the flight lab
+   */
+  TeamStatus teams();
+
+  /**
+   * The bases and goals of a match of a team mode that has them: Erövra flaggan, Samlarkamp and
+   * Boll (FX_R07.03.13); a base of every team only in Samlarkamp, where it is one.
+   *
+   * @return the bases, in the level's order; empty in any other match
+   */
+  List<BaseDef> bases();
 
   /**
    * The level's pads, as the level gives them (FX_R07.03.08): where a landed ship is given fuel, is

@@ -88,7 +88,8 @@ public final class EditorModel {
   static final double TIME_SPAN = 60;
 
   /** The keys of the tools (FX_R11.17). */
-  static final Map<Tool, String> TOOL_KEYS = keys(Tool.class, "VREWZYBASGPOKLCIHDXUJ1QT".split(""));
+  static final Map<Tool, String> TOOL_KEYS =
+      keys(Tool.class, "VREWZYBASGPOKLCIHDX23456UJ1QT".split(""));
 
   /** The keys of the commands. */
   static final Map<Command, String> COMMAND_KEYS =
@@ -357,6 +358,11 @@ public final class EditorModel {
       case ENEMY -> texts.get("tool.enemy");
       case DOOR -> texts.get("tool.door");
       case CARGO -> texts.get("tool.cargo");
+      case FLAG -> texts.get("tool.flag");
+      case BALL -> texts.get("tool.ball");
+      case CRYSTAL -> texts.get("tool.crystal");
+      case BASE -> texts.get("tool.base");
+      case HOLD_ZONE -> texts.get("tool.holdZone");
       case GROUP -> texts.get("tool.group");
       case MISSION -> texts.get("tool.mission");
       case CAMPAIGN -> texts.get("tool.campaign");
@@ -398,6 +404,11 @@ public final class EditorModel {
       case PATH -> texts.get("kind.path");
       case DOOR -> texts.get("kind.door");
       case CARGO -> texts.get("kind.cargo");
+      case FLAG -> texts.get("kind.flag");
+      case BALL -> texts.get("kind.ball");
+      case CRYSTAL -> texts.get("kind.crystal");
+      case BASE -> texts.get("kind.base");
+      case HOLD_ZONE -> texts.get("kind.holdZone");
     };
   }
 

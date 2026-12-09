@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 7,
+  "formatVersion" : 8,
   "name" : "New level",
   "width" : 6000,
   "height" : 4000,
@@ -55,7 +55,7 @@
     "anchored" : false,
     "resets" : false
   } ],
-  "spawns" : [ { "x" : 1000, "y" : 2000, "headingDegrees" : 0 }, { "x" : 5000, "y" : 2000, "headingDegrees" : 180 }, { "x" : 3000, "y" : 700, "headingDegrees" : 90 }, { "x" : 3000, "y" : 3300, "headingDegrees" : -90 } ],
+  "spawns" : [ { "x" : 1000, "y" : 2000, "headingDegrees" : 0, "team" : -1 }, { "x" : 5000, "y" : 2000, "headingDegrees" : 180, "team" : -1 }, { "x" : 3000, "y" : 700, "headingDegrees" : 90, "team" : -1 }, { "x" : 3000, "y" : 3300, "headingDegrees" : -90, "team" : -1 } ],
   "uniformGravity" : { "x" : 0, "y" : 0 },
   "deadlyWalls" : false,
   "description" : "",
@@ -63,7 +63,7 @@
   "edge" : "wall",
   "drag" : 0,
   "fuel" : "plenty",
-  "modes" : [ "duel" ],
+  "modes" : [ "duel", "flag", "collect", "ball", "hold" ],
   "gravityRole" : "none",
   "minView" : 160,
   "maxView" : 2400,
@@ -178,5 +178,55 @@
     "radius" : 8,
     "mass" : 5,
     "fragility" : 1
+  } ],
+  "flags" : [ {
+    "id" : "flag",
+    "x" : 600,
+    "y" : 600,
+    "radius" : 6,
+    "mass" : 3,
+    "team" : 0
+  }, {
+    "id" : "flag-1",
+    "x" : 5400,
+    "y" : 600,
+    "radius" : 6,
+    "mass" : 3,
+    "team" : 1
+  } ],
+  "balls" : [ {
+    "id" : "ball",
+    "x" : 3000,
+    "y" : 1200,
+    "radius" : 12,
+    "mass" : 40
+  } ],
+  "crystals" : [ {
+    "id" : "crystal",
+    "x" : 2000,
+    "y" : 600,
+    "radius" : 5,
+    "mass" : 2
+  } ],
+  "bases" : [ {
+    "id" : "base",
+    "x" : 600,
+    "y" : 600,
+    "radius" : 150,
+    "team" : 0
+  }, {
+    "id" : "base-1",
+    "x" : 5400,
+    "y" : 600,
+    "radius" : 150,
+    "team" : 1
+  } ],
+  "holdZones" : [ {
+    "id" : "hold",
+    "x" : 4000,
+    "y" : 1200,
+    "body" : "",
+    "inner" : 0,
+    "outer" : 200
   } ]
 }

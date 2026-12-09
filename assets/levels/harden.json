@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 7,
+  "formatVersion" : 8,
   "name" : "Härden",
   "width" : 5400.0,
   "height" : 5600.0,
@@ -43,7 +43,8 @@
   "spawns" : [ {
     "x" : 650.0,
     "y" : 2250.0,
-    "headingDegrees" : 0.0
+    "headingDegrees" : 0.0,
+    "team" : -1
   } ],
   "uniformGravity" : {
     "x" : 0.0,
@@ -258,5 +259,10 @@
     "radius" : 8.0,
     "mass" : 4.0,
     "fragility" : 0.3
-  } ]
+  } ],
+  "flags" : [ ],
+  "balls" : [ ],
+  "crystals" : [ ],
+  "bases" : [ ],
+  "holdZones" : [ ]
 }

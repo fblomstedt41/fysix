@@ -138,30 +138,46 @@ final class Resets {
    * and where it is after this step.
    */
   private boolean clear(Home home) {
+    return placeClear(home.x(), home.y(), home.radius(), bodies, ships, free, tuning);
+  }
+
+  /**
+   * Tells whether no ship, no loose object and no body lies over a place where an object of a
+   * radius would come back; a body is asked where it is now and where it is after this step. The
+   * rule of the objects put back (FX_R07.13), also for the team modes' (docs/adr/0081).
+   */
+  static boolean placeClear(
+      double x,
+      double y,
+      double radius,
+      Bodies bodies,
+      Ships ships,
+      FreeBodies free,
+      Tuning tuning) {
     for (int b = 0; b < bodies.count; b++) {
-      double reach = bodies.defs[b].radius() + home.radius();
-      if (near(bodies.x[b], bodies.y[b], home, reach)
-          || near(bodies.nextX[b], bodies.nextY[b], home, reach)) {
+      double reach = bodies.defs[b].radius() + radius;
+      if (near(bodies.x[b], bodies.y[b], x, y, reach)
+          || near(bodies.nextX[b], bodies.nextY[b], x, y, reach)) {
         return false;
       }
     }
     for (int i = 0; i < ships.count; i++) {
-      double reach = ships.radius(i, tuning) + home.radius();
-      if (!ships.destroyed[i] && near(ships.x[i], ships.y[i], home, reach)) {
+      double reach = ships.radius(i, tuning) + radius;
+      if (!ships.destroyed[i] && near(ships.x[i], ships.y[i], x, y, reach)) {
         return false;
       }
     }
     for (int f = 0; f < free.count; f++) {
-      if (near(free.x[f], free.y[f], home, free.defs[f].radius() + home.radius())) {
+      if (near(free.x[f], free.y[f], x, y, free.defs[f].radius() + radius)) {
         return false;
       }
     }
     return true;
   }
 
-  private static boolean near(double x, double y, Home home, double reach) {
-    double dx = x - home.x();
-    double dy = y - home.y();
+  private static boolean near(double ax, double ay, double bx, double by, double reach) {
+    double dx = ax - bx;
+    double dy = ay - by;
     return dx * dx + dy * dy < reach * reach;
   }
 

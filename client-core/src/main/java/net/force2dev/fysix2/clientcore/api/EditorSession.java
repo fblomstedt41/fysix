@@ -125,6 +125,16 @@ public final class EditorSession {
     DOOR,
     /** Places a cargo, which a ship carries on its tether (FX_R07.03.12). */
     CARGO,
+    /** Places a team's flag of Erövra flaggan (FX_R07.03.13, FX_R09.07). */
+    FLAG,
+    /** Places the ball of Boll (FX_R07.03.13, FX_R09.01.08). */
+    BALL,
+    /** Places a crystal of Samlarkamp (FX_R07.03.13, FX_R09.01.07). */
+    CRYSTAL,
+    /** Places a team's base, or a goal of Boll (FX_R07.03.13). */
+    BASE,
+    /** Places a zone of Håll zonen (FX_R09.01.09). */
+    HOLD_ZONE,
     /**
      * Composes a group of computer ships that a wave sends in: a click on a ship puts it in the
      * group in hand, or takes it out; the property panel shows the group, its ships by class and

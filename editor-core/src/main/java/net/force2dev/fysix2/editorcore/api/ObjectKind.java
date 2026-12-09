@@ -1,13 +1,18 @@
 package net.force2dev.fysix2.editorcore.api;
 
+import net.force2dev.fysix2.format.api.BallDef;
+import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.CrystalDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
+import net.force2dev.fysix2.format.api.FlagDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
+import net.force2dev.fysix2.format.api.HoldZoneDef;
 import net.force2dev.fysix2.format.api.MineDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PathDef;
@@ -50,7 +55,17 @@ public enum ObjectKind {
   /** A door or lock, which a mission's events open and close (FX_R07.03.06). */
   DOOR("doors", DoorDef.class),
   /** A cargo, which a ship carries on its tether (FX_R07.03.12). */
-  CARGO("cargo", CargoDef.class);
+  CARGO("cargo", CargoDef.class),
+  /** A team's flag of Erövra flaggan (FX_R07.03.13, FX_R09.07). */
+  FLAG("flags", FlagDef.class),
+  /** The ball of Boll (FX_R07.03.13, FX_R09.01.08). */
+  BALL("balls", BallDef.class),
+  /** A crystal of Samlarkamp (FX_R07.03.13, FX_R09.01.07). */
+  CRYSTAL("crystals", CrystalDef.class),
+  /** A team's base, or a goal of Boll (FX_R07.03.13). */
+  BASE("bases", BaseDef.class),
+  /** A zone of Håll zonen (FX_R09.01.09). */
+  HOLD_ZONE("holdZones", HoldZoneDef.class);
 
   private final String listName;
   private final Class<? extends Record> type;

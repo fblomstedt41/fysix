@@ -129,16 +129,17 @@ final class GameScene {
         long phase = (long) Math.floor(view.tick() * SimConstants.TICK_SECONDS * BLINKS * 2);
         strength = phase % 2 == 0 ? 1f : 0.3f;
       }
-      // A ship the computer flies has the outline of its own class (FX_R12.06).
+      // A ship the computer flies has the outline of its own class (FX_R12.06), and so has a bot
+      // in a team mode's free place, whose class is among the slots' (docs/adr/0083).
       boolean computer = slot >= players.size();
       addShip(
           view.ship(slot),
           status,
           ahead,
           camera,
-          computer
-              ? shapeOf(view.enemy(slot), computerShapes, playerShapes.get(0))
-              : playerShapes.get(slot),
+          slot < playerShapes.size()
+              ? playerShapes.get(slot)
+              : shapeOf(view.enemy(slot), computerShapes, playerShapes.get(0)),
           computer ? -1 : players.get(slot),
           strength,
           width,

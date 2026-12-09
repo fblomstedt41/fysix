@@ -1,0 +1,338 @@
+{
+  "formatVersion": 8,
+  "name": "Allt",
+  "width": 4000,
+  "height": 4000,
+  "walls": [
+    {
+      "id": "golv",
+      "points": [
+        {
+          "x": 600,
+          "y": 560
+        },
+        {
+          "x": 1800,
+          "y": 560
+        },
+        {
+          "x": 1800,
+          "y": 600
+        },
+        {
+          "x": 600,
+          "y": 600
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    }
+  ],
+  "bodies": [
+    {
+      "id": "sol",
+      "x": 1200,
+      "y": 1350,
+      "radius": 40,
+      "surfaceGravity": 15,
+      "falloff": 2,
+      "range": 200,
+      "orbit": null,
+      "slingBonus": 0,
+      "star": {
+        "heat": 10,
+        "reach": 120
+      }
+    }
+  ],
+  "freeBodies": [
+    {
+      "id": "sten",
+      "x": 2200,
+      "y": 1800,
+      "velocityX": 0,
+      "velocityY": 0,
+      "radius": 6,
+      "mass": 30,
+      "hull": 20,
+      "shape": [],
+      "anchored": true,
+      "resets": true
+    }
+  ],
+  "spawns": [
+    {
+      "x": 1000,
+      "y": 1000,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 1400,
+      "y": 1000,
+      "headingDegrees": 180,
+      "team": 1
+    },
+    {
+      "x": 1000,
+      "y": 2400,
+      "headingDegrees": 0,
+      "team": 0
+    },
+    {
+      "x": 1400,
+      "y": 2400,
+      "headingDegrees": 180,
+      "team": 1
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Test level for the format's number checks: one object of every kind W6, W7 and W8 added, a computer ship on a path, and a wave.",
+  "builder": "Fysix 2",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel",
+    "waves",
+    "mission",
+    "battle",
+    "flag",
+    "collect",
+    "ball",
+    "hold"
+  ],
+  "gravityRole": "none",
+  "minView": 480,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [],
+  "turrets": [
+    {
+      "id": "egen",
+      "x": 800,
+      "y": 610,
+      "team": 0,
+      "weapon": "cannon",
+      "directionDegrees": 90,
+      "fieldOfViewDegrees": 120,
+      "turnRate": 90,
+      "hull": 40
+    },
+    {
+      "id": "allas",
+      "x": 1600,
+      "y": 610,
+      "team": -1,
+      "weapon": "cannon",
+      "directionDegrees": 90,
+      "fieldOfViewDegrees": 360,
+      "turnRate": 90,
+      "hull": 0
+    }
+  ],
+  "pickups": [
+    {
+      "id": "allt",
+      "x": 1200,
+      "y": 800,
+      "fuel": 30,
+      "energy": 20,
+      "weapon": "bomb",
+      "rounds": 2,
+      "mass": 1,
+      "size": 1.5
+    },
+    {
+      "id": "lätt",
+      "x": 1500,
+      "y": 1300,
+      "fuel": 0,
+      "energy": 0,
+      "weapon": "",
+      "rounds": 0,
+      "mass": 0.5,
+      "size": 1
+    }
+  ],
+  "containers": [
+    {
+      "id": "fat",
+      "x": 1700,
+      "y": 1100,
+      "radius": 10,
+      "mass": 20,
+      "hull": 10,
+      "strength": 1500,
+      "anchored": false,
+      "resets": false
+    },
+    {
+      "id": "fat2",
+      "x": 1740,
+      "y": 1140,
+      "radius": 10,
+      "mass": 20,
+      "hull": 10,
+      "strength": 1500,
+      "anchored": true,
+      "resets": true
+    }
+  ],
+  "mines": [
+    {
+      "id": "ankrad",
+      "x": 700,
+      "y": 900,
+      "anchored": true,
+      "team": -1,
+      "trigger": 40,
+      "strength": 800
+    },
+    {
+      "id": "fri",
+      "x": 650,
+      "y": 1150,
+      "anchored": false,
+      "team": -1,
+      "trigger": 40,
+      "strength": 800
+    }
+  ],
+  "enemies": [
+    {
+      "id": "vakten",
+      "ship": "enemy-fighter",
+      "x": 3000,
+      "y": 3000,
+      "headingDegrees": 90,
+      "team": 1,
+      "behaviour": "path",
+      "path": "rundan",
+      "zone": "",
+      "escort": "",
+      "group": "anfallet"
+    }
+  ],
+  "paths": [
+    {
+      "id": "rundan",
+      "points": [
+        {
+          "x": 2600,
+          "y": 3000
+        },
+        {
+          "x": 3400,
+          "y": 3000
+        },
+        {
+          "x": 3000,
+          "y": 3400
+        }
+      ],
+      "loop": true
+    }
+  ],
+  "waves": [
+    {
+      "groups": [
+        "anfallet"
+      ],
+      "pause": 4
+    }
+  ],
+  "doors": [
+    {
+      "id": "sluss",
+      "x": 2400,
+      "y": 600,
+      "toX": 2400,
+      "toY": 900,
+      "width": 20,
+      "open": false,
+      "speed": 100
+    }
+  ],
+  "cargo": [
+    {
+      "id": "last",
+      "x": 2600,
+      "y": 1800,
+      "radius": 8,
+      "mass": 5,
+      "fragility": 1
+    }
+  ],
+  "flags": [
+    {
+      "id": "flagga-a",
+      "x": 800,
+      "y": 1700,
+      "radius": 6,
+      "mass": 3,
+      "team": 0
+    },
+    {
+      "id": "flagga-b",
+      "x": 3200,
+      "y": 1700,
+      "radius": 6,
+      "mass": 3,
+      "team": 1
+    }
+  ],
+  "balls": [
+    {
+      "id": "boll",
+      "x": 2000,
+      "y": 3000,
+      "radius": 12,
+      "mass": 40
+    }
+  ],
+  "crystals": [
+    {
+      "id": "kristall",
+      "x": 2000,
+      "y": 600,
+      "radius": 5,
+      "mass": 2
+    }
+  ],
+  "bases": [
+    {
+      "id": "bas-a",
+      "x": 800,
+      "y": 1700,
+      "radius": 120,
+      "team": 0
+    },
+    {
+      "id": "bas-b",
+      "x": 3200,
+      "y": 1700,
+      "radius": 120,
+      "team": 1
+    }
+  ],
+  "holdZones": [
+    {
+      "id": "ring",
+      "x": 2000,
+      "y": 2000,
+      "body": "",
+      "inner": 100,
+      "outer": 250
+    }
+  ]
+}

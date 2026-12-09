@@ -59,7 +59,85 @@ public final class DuelSetup {
           MatchSetup.RACE,
           MatchSetup.RACE_FIRST,
           MatchSetup.WAVES,
-          MatchSetup.MISSION);
+          MatchSetup.MISSION,
+          MatchSetup.BATTLE,
+          MatchSetup.FLAG,
+          MatchSetup.COLLECT,
+          MatchSetup.BALL,
+          MatchSetup.HOLD);
+
+  /** A mode's place in the menu, by the simulation's name of it; -1 for none. */
+  static int modeIndex(String name) {
+    return MODES.indexOf(name);
+  }
+
+  /** The first of the team modes of W8 among {@link #MODES} (docs/adr/0081). */
+  private static final int FIRST_TEAM = 5;
+
+  /** The seats the menu shows: four players at one computer (FX_R16.04). */
+  static final int SEATS = 4;
+
+  /**
+   * The places of a match: the four seats, and in a team mode as many places after them as the
+   * sixteen of Strid need when the seats are empty, flown by bots (FX_R09.01.05, FX_R09.09).
+   */
+  static final int PLACES = SEATS + 16;
+
+  /** The limits of points a team mode offers; 0 for none, when the most points win. */
+  private static final int[] GOALS = {0, 3, 5, 10};
+
+  /** The lengths of a match of a team mode it offers, in minutes (FX_R09.03). */
+  private static final int[] MINUTES = {2, 3, 5, 10};
+
+  /** The limit of points chosen, an index into {@link #GOALS}. */
+  private int goal = 1;
+
+  /** The length chosen, an index into {@link #MINUTES}. */
+  private int minutes = 1;
+
+  /** How many ships a match of a team mode has, the seats' and the bots' (FX_R09.09). */
+  private int shipCount = 4;
+
+  /** Whether a mode that may be played alone or in teams is played in two teams. */
+  private boolean inTeams = true;
+
+  /** Tells whether the mode chosen is a team mode of W8. */
+  boolean teamMode() {
+    return mode >= FIRST_TEAM;
+  }
+
+  /** The most ships the mode chosen has: eight in Samlarkamp and Håll zonen, else sixteen. */
+  private int mostShips() {
+    return MatchSetup.COLLECT.equals(modeName()) || MatchSetup.HOLD.equals(modeName()) ? 8 : 16;
+  }
+
+  /** Whether the mode chosen is always played in two teams: Erövra flaggan and Boll. */
+  private boolean twoTeamsOnly() {
+    return MatchSetup.FLAG.equals(modeName()) || MatchSetup.BALL.equals(modeName());
+  }
+
+  /** Whether the match is played in two teams. */
+  boolean inTeams() {
+    return twoTeamsOnly() || inTeams;
+  }
+
+  /**
+   * The team of a match's place, by its order among {@link #players}: in two teams every other,
+   * else each its own.
+   */
+  int teamOf(int place) {
+    return inTeams() ? place % 2 : place;
+  }
+
+  /** The limit of points chosen; 0 for none. */
+  int scoreLimit() {
+    return teamMode() ? GOALS[goal] : 0;
+  }
+
+  /** The length of a match of a team mode, in seconds. */
+  double seconds() {
+    return MINUTES[minutes] * 60.0;
+  }
 
   /** The mode Waves, by its place among {@link #MODES}. */
   private static final int WAVES = 3;
@@ -118,7 +196,15 @@ public final class DuelSetup {
    * missions'.
    */
   private final int[] ownFrom = {
-    Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE
+    Integer.MAX_VALUE,
+    Integer.MAX_VALUE,
+    Integer.MAX_VALUE,
+    Integer.MAX_VALUE,
+    Integer.MAX_VALUE,
+    Integer.MAX_VALUE,
+    Integer.MAX_VALUE,
+    Integer.MAX_VALUE,
+    Integer.MAX_VALUE
   };
 
   /**
@@ -147,8 +233,14 @@ public final class DuelSetup {
   /** The profiles' names, in order, that a person's seat can choose (FX_R13.09). */
   private List<String> profileNames = List.of();
 
-  /** Each player's profile, or -1 for none: a guest, a bot or no one. */
-  private final int[] profile = {-1, -1, -1, -1};
+  /** Each place's profile, or -1 for none: a guest, a bot or no one. */
+  private final int[] profile = filled(-1);
+
+  private static int[] filled(int value) {
+    int[] all = new int[PLACES];
+    java.util.Arrays.fill(all, value);
+    return all;
+  }
 
   /**
    * The difficulty levels a bot's seat offers in a duel, easiest first, by their names in the bots'
@@ -157,7 +249,7 @@ public final class DuelSetup {
   static final List<String> BOT_LEVELS = List.of("easy", "medium", "hard");
 
   /** Each player's bot level, an index into {@link #BOT_LEVELS}, kept while the seat is a bot. */
-  private final int[] botLevel = {0, 0, 0, 0};
+  private final int[] botLevel = filled(1);
 
   /**
    * The level of the bot that flies a player's seat in a duel.
@@ -168,9 +260,12 @@ public final class DuelSetup {
     return seats[player] == Seat.BOT && fights() ? BOT_LEVELS.get(botLevel[player]) : null;
   }
 
-  /** Tells whether the mode is fought, where a bot's seat has a level: the duel and the waves. */
+  /**
+   * Tells whether the mode is fought, where a bot's seat has a level: the duel, the waves and the
+   * team modes.
+   */
   private boolean fights() {
-    return mode == 0 || mode == WAVES;
+    return mode == 0 || mode == WAVES || teamMode();
   }
 
   /** The name of the level a bot's seat shows in a duel. */
@@ -242,13 +337,16 @@ public final class DuelSetup {
   }
 
   /**
-   * The rounds of the second weapon each player chooses to carry, such as the fighter's bombs, 0 to
+   * The rounds of the second weapon each place chooses to carry, such as the fighter's bombs, 0 to
    * the class's magazine (FX_R03.07).
    */
-  final int[] bombs = new int[4];
+  final int[] bombs = new int[PLACES];
 
-  /** The class each player flies, by its place among the classes offered (FX_R03.04). */
-  final int[] ships = new int[4];
+  /**
+   * The class each place flies, by its place among the classes offered (FX_R03.04). The places
+   * after the seats, which bots fill in a team mode, keep the first: the fighter (docs/adr/0083).
+   */
+  final int[] ships = new int[PLACES];
 
   private final List<String> ruleNames;
   private final List<Integer> ruleLives;
@@ -280,11 +378,28 @@ public final class DuelSetup {
   }
 
   private int series;
-  final Seat[] seats = {Seat.PERSON, Seat.PERSON, Seat.NONE, Seat.NONE};
-  final int[] lives = {3, 3, 3, 3};
-  final Ability[] abilities = {
-    Ability.AFTERBURNER, Ability.AFTERBURNER, Ability.AFTERBURNER, Ability.AFTERBURNER
-  };
+
+  /** Who plays each place: the four seats the menu shows, and the bots of the places after. */
+  final Seat[] seats = seats();
+
+  final int[] lives = filled(3);
+  final Ability[] abilities = abilities();
+
+  private static Seat[] seats() {
+    Seat[] all = new Seat[PLACES];
+    java.util.Arrays.fill(all, Seat.BOT);
+    all[0] = Seat.PERSON;
+    all[1] = Seat.PERSON;
+    all[2] = Seat.NONE;
+    all[3] = Seat.NONE;
+    return all;
+  }
+
+  private static Ability[] abilities() {
+    Ability[] all = new Ability[PLACES];
+    java.util.Arrays.fill(all, Ability.AFTERBURNER);
+    return all;
+  }
 
   /**
    * Starts with the first level and the first rule set, two people, three lives each.
@@ -353,22 +468,64 @@ public final class DuelSetup {
             List.copyOf(duelLevels),
             List.copyOf(raceLevels),
             List.copyOf(wavesLevels),
-            List.copyOf(missions));
+            List.copyOf(missions),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of());
     this.ruleNames = List.copyOf(ruleNames);
     this.ruleLives = List.copyOf(ruleLives);
     java.util.Arrays.fill(lives, ruleLives.get(0));
   }
 
+  /**
+   * Offers the levels of the team modes (docs/adr/0081), each mode's in order; a mode with none is
+   * not offered.
+   *
+   * @param teamLevels the names of the levels of Strid, Erövra flaggan, Samlarkamp, Boll and Håll
+   *     zonen, in that order
+   * @param shipped where the player's own levels begin in each of those lists
+   */
+  void teamLevels(List<List<String>> teamLevels, List<Integer> shipped) {
+    List<List<String>> all = new ArrayList<>(levelNames.subList(0, FIRST_TEAM - 1));
+    for (List<String> names : teamLevels) {
+      all.add(List.copyOf(names));
+    }
+    levelNames = List.copyOf(all);
+    for (int m = 0; m < shipped.size(); m++) {
+      ownFrom[FIRST_TEAM - 1 + m] = shipped.get(m);
+    }
+  }
+
   /** The number of wins that takes the series; 1 for a single match, as the waves always are. */
   int winsNeeded() {
-    return mode == WAVES || mode == MISSION ? 1 : SERIES[series];
+    return mode == WAVES || mode == MISSION || teamMode() ? 1 : SERIES[series];
   }
 
   /** The slots that play, in order; in a mission the first seat that plays, alone. */
   List<Integer> players() {
+    return players(PLACES);
+  }
+
+  /**
+   * The places that play, in order: the seats that play, and in a team mode the places after them
+   * that bots fly, until the match has as many ships as chosen, at most as many as the level has
+   * start points (FX_R09.09). In a mission the first seat that plays, alone.
+   *
+   * @param most the most ships the level holds
+   * @return the places
+   */
+  List<Integer> players(int most) {
     List<Integer> players = new ArrayList<>();
-    for (int i = 0; i < seats.length; i++) {
+    for (int i = 0; i < SEATS; i++) {
       if (seats[i] != Seat.NONE && !(mode == MISSION && !players.isEmpty())) {
+        players.add(i);
+      }
+    }
+    if (teamMode()) {
+      int count = Math.min(Math.min(shipCount, mostShips()), most);
+      for (int i = SEATS; players.size() < count && i < PLACES; i++) {
         players.add(i);
       }
     }
@@ -400,12 +557,11 @@ public final class DuelSetup {
    */
   void relist(List<String> duelLevels, List<String> raceLevels, List<String> wavesLevels) {
     String chosen = levels().get(level);
-    levelNames =
-        List.of(
-            List.copyOf(duelLevels),
-            List.copyOf(raceLevels),
-            List.copyOf(wavesLevels),
-            levelNames.get(3));
+    List<List<String>> all = new ArrayList<>(levelNames);
+    all.set(0, List.copyOf(duelLevels));
+    all.set(1, List.copyOf(raceLevels));
+    all.set(2, List.copyOf(wavesLevels));
+    levelNames = List.copyOf(all);
     int at = levels().indexOf(chosen);
     level = at >= 0 ? at : Math.min(level, levels().size() - 1);
   }
@@ -424,6 +580,9 @@ public final class DuelSetup {
   }
 
   private static int listOf(int mode) {
+    if (mode >= FIRST_TEAM) {
+      return mode - 1;
+    }
     return mode == 0 ? 0 : mode == WAVES ? 2 : mode == MISSION ? 3 : 1;
   }
 
@@ -487,7 +646,7 @@ public final class DuelSetup {
    * one.
    */
   boolean ready() {
-    return players().size() >= (mode == 0 ? 2 : 1);
+    return players().size() >= (mode == 0 || teamMode() ? 2 : 1);
   }
 
   /** How far the rows of a player's lives and ship stand in under the player's row. */
@@ -510,11 +669,14 @@ public final class DuelSetup {
                   case 1 -> "setup.race";
                   case 2 -> "setup.raceFirst";
                   case WAVES -> "setup.waves";
-                  default -> "setup.mission";
+                  case MISSION -> "setup.mission";
+                  case FIRST_TEAM -> "setup.battle";
+                  case FIRST_TEAM + 1 -> "setup.flag";
+                  case FIRST_TEAM + 2 -> "setup.collect";
+                  case FIRST_TEAM + 3 -> "setup.ball";
+                  default -> "setup.hold";
                 }),
-            !levelNames.get(1).isEmpty()
-                || !levelNames.get(2).isEmpty()
-                || !levelNames.get(3).isEmpty()));
+            levelNames.stream().skip(1).anyMatch(names -> !names.isEmpty())));
     String levelName = levels().get(level);
     rows.add(
         new MenuRow(
@@ -547,6 +709,25 @@ public final class DuelSetup {
                     default -> "setup.enemiesHard";
                   }),
               true));
+    } else if (teamMode()) {
+      // A team mode is one match: its limit of points, its length, its ships and its teams
+      // (docs/adr/0081).
+      rows.add(
+          new MenuRow(
+              texts.get("setup.goal"),
+              scoreLimit() == 0
+                  ? texts.get("setup.mostPoints")
+                  : texts.format("setup.firstToPoints", scoreLimit()),
+              true));
+      rows.add(
+          new MenuRow(
+              texts.get("setup.time"), texts.format("setup.minutes", MINUTES[minutes]), true));
+      rows.add(new MenuRow(texts.get("setup.ships"), Integer.toString(shipCount), true));
+      rows.add(
+          new MenuRow(
+              texts.get("setup.teams"),
+              texts.get(inTeams() ? "setup.twoTeams" : "setup.alone"),
+              !twoTeamsOnly()));
     } else {
       rows.add(
           new MenuRow(
@@ -556,7 +737,7 @@ public final class DuelSetup {
                   : texts.format("setup.firstTo", winsNeeded()),
               true));
     }
-    for (int i = 0; i < seats.length; i++) {
+    for (int i = 0; i < SEATS; i++) {
       if (mode == MISSION) {
         // The first seat that plays flies the mission, with what the mission starts it with.
         boolean flies = players().contains(i);
@@ -582,10 +763,15 @@ public final class DuelSetup {
                       : texts.get(seats[i].key),
               true));
       boolean plays = seats[i] != Seat.NONE;
+      // A ship of a team mode never runs out of lives (docs/adr/0081).
+      boolean counted = plays && !teamMode();
       rows.add(
           new MenuRow(
-              INDENT + texts.get("setup.lives"), plays ? Integer.toString(lives[i]) : "", plays));
-      // The class and the piece of equipment, as "jagare, efterbrännare" (docs/adr/0080).
+              INDENT + texts.get("setup.lives"),
+              counted ? Integer.toString(lives[i]) : "",
+              counted));
+      // The class and the piece of equipment, as "jagare, efterbrännare" (docs/adr/0080); in every
+      // mode with players' choices, the team modes too (FX_R13.10, docs/adr/0083).
       String ship =
           texts.format(
               "setup.loadout",
@@ -635,9 +821,14 @@ public final class DuelSetup {
   /** The rows each player has: who plays, lives, class and equipment, rounds. */
   private static final int PER_PLAYER = 4;
 
+  /** The first of the players' rows: after the team modes' three rows more in those modes. */
+  private int first() {
+    return teamMode() ? 7 : 4;
+  }
+
   /** The index of the row that starts the duel. */
   int startRow() {
-    return 4 + seats.length * PER_PLAYER;
+    return first() + SEATS * PER_PLAYER;
   }
 
   /**
@@ -672,18 +863,28 @@ public final class DuelSetup {
       case 3 -> {
         if (mode == WAVES || mode == MISSION) {
           enemyLevel = Math.floorMod(enemyLevel + direction, BOT_LEVELS.size());
+        } else if (teamMode()) {
+          goal = Math.floorMod(goal + direction, GOALS.length);
         } else {
           series = Math.floorMod(series + direction, SERIES.length);
         }
       }
       default -> {
-        int player = (row - 4) / PER_PLAYER;
-        if (player >= seats.length) {
+        if (teamMode() && row < first()) {
+          changeTeamRow(row, direction);
           return;
         }
-        switch ((row - 4) % PER_PLAYER) {
+        int player = (row - first()) / PER_PLAYER;
+        if (player >= SEATS) {
+          return;
+        }
+        switch ((row - first()) % PER_PLAYER) {
           case 0 -> nextSeat(player, direction);
-          case 1 -> lives[player] = Math.floorMod(lives[player] - 1 + direction, MAX_LIVES) + 1;
+          case 1 -> {
+            if (!teamMode()) {
+              lives[player] = Math.floorMod(lives[player] - 1 + direction, MAX_LIVES) + 1;
+            }
+          }
           case 2 -> {
             int at = loadouts.indexOf(new Loadout(ships[player], abilities[player]));
             Loadout next = loadouts.get(Math.floorMod(at + direction, loadouts.size()));
@@ -696,6 +897,19 @@ public final class DuelSetup {
             }
           }
           default -> bombs[player] = Math.floorMod(bombs[player] + direction, magazine(player) + 1);
+        }
+      }
+    }
+  }
+
+  /** The team modes' rows after the limit of points: the length, the ships and the teams. */
+  private void changeTeamRow(int row, int direction) {
+    switch (row) {
+      case 4 -> minutes = Math.floorMod(minutes + direction, MINUTES.length);
+      case 5 -> shipCount = Math.floorMod(shipCount - 2 + direction, mostShips() - 1) + 2;
+      default -> {
+        if (!twoTeamsOnly()) {
+          inTeams = !inTeams;
         }
       }
     }

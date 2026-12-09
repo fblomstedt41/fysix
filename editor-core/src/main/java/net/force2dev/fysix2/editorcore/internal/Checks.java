@@ -231,23 +231,33 @@ public final class Checks {
     boolean judged = false;
     for (RuleSet rules : play.ruleSets()) {
       for (String mode : level.modes()) {
+        boolean team = LevelDef.TEAM_MODES.contains(mode);
         if (!MatchSetup.DUEL.equals(mode)
             && !MatchSetup.RACE.equals(mode)
-            && !MatchSetup.WAVES.equals(mode)) {
+            && !MatchSetup.WAVES.equals(mode)
+            && !team) {
           continue;
         }
         judged = true;
         // Each with the heaviest load a player may choose: full magazines and the heaviest
         // equipment, the weakest the engine can be at a start point (FX_R07.09, FX_R03.06). In
-        // the mode Waves the players fly together, on one team (FX_R09.01.04).
+        // the mode Waves the players fly together, on one team (FX_R09.01.04); in a team mode
+        // they fly in two teams, as the seats take turns (docs/adr/0081).
         List<Pilot> pilots = new ArrayList<>();
         for (int seat = 0; seat < play.players(); seat++) {
-          int team = MatchSetup.WAVES.equals(mode) ? 0 : seat;
-          pilots.add(new Pilot(play.fighter(), team, rules.lives(), heaviest(play.fighter())));
+          int side = MatchSetup.WAVES.equals(mode) ? 0 : team ? seat % 2 : seat;
+          pilots.add(new Pilot(play.fighter(), side, rules.lives(), heaviest(play.fighter())));
         }
         MatchSetup setup =
             new MatchSetup(
-                level, play.tuning(), rules, play.weapons(), pilots, 0L, mode, play.ships());
+                level,
+                play.tuning(),
+                team ? timed(rules) : rules,
+                play.weapons(),
+                pilots,
+                0L,
+                mode,
+                play.ships());
         for (String problem : Simulations.check(setup)) {
           List<String> sets = found.computeIfAbsent(problem, p -> new ArrayList<>());
           if (!sets.contains(rules.name())) {
@@ -303,6 +313,38 @@ public final class Checks {
     }
     return finite;
   }
+
+  /**
+   * A rule set as the game plays a team mode with it: with a time limit, which the setup always
+   * gives such a match (FX_R09.03). How long does not change what the check finds.
+   */
+  private static RuleSet timed(RuleSet rules) {
+    if (rules.timeLimit() > 0) {
+      return rules;
+    }
+    return new RuleSet(
+        rules.formatVersion(),
+        rules.id(),
+        rules.name(),
+        rules.standardFor(),
+        rules.lives(),
+        ANY_TIME,
+        rules.weapons(),
+        rules.damageFactor(),
+        rules.gravityFactor(),
+        rules.fuel(),
+        rules.deadlyWalls(),
+        rules.slingBonus(),
+        rules.softCap(),
+        rules.predictedPath(),
+        rules.autoZoom(),
+        rules.gameSpeed(),
+        rules.selfHit(),
+        rules.friendlyFire());
+  }
+
+  /** A time limit for the check's match of a team mode, in seconds: any will do. */
+  private static final double ANY_TIME = 1;
 
   /** The ability whose equipment weighs the most of what the class can carry; none if nothing. */
   private static Ability heaviest(ShipDef ship) {

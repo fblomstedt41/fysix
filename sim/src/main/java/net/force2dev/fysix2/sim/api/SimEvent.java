@@ -37,7 +37,11 @@ public sealed interface SimEvent
         SimEvent.Aerobatics,
         SimEvent.Beamed,
         SimEvent.Jumped,
-        SimEvent.ShieldPulsed {
+        SimEvent.ShieldPulsed,
+        SimEvent.ObjectTaken,
+        SimEvent.ObjectDropped,
+        SimEvent.FlagReturned,
+        SimEvent.Scored {
 
   /**
    * The step in which the event happened.
@@ -495,4 +499,63 @@ public sealed interface SimEvent
    */
   record ShieldPulsed(long tick, int slot, double x, double y, double impulse)
       implements SimEvent {}
+
+  /**
+   * A ship took a flag or a crystal of a team mode by touching it (FX_R09.07, FX_R09.01.07): it
+   * carries it from now on, and is heavier by its mass (FX_R09.08).
+   *
+   * @param tick the step
+   * @param slot the slot of the ship that took it
+   * @param id the flag's or the crystal's name
+   */
+  record ObjectTaken(long tick, int slot, String id) implements SimEvent {}
+
+  /**
+   * A destroyed ship dropped what it carried: the object lies in the world where the ship was, with
+   * the velocity it had, falls in gravity and can be pushed (FX_R09.07, FX_R09.08).
+   *
+   * @param tick the step
+   * @param slot the slot of the ship that carried it
+   * @param id the flag's or the crystal's name
+   * @param x x of where it was dropped
+   * @param y y of where it was dropped
+   */
+  record ObjectDropped(long tick, int slot, String id, double x, double y) implements SimEvent {}
+
+  /**
+   * A ship of a flag's own team touched the flag where it lay dropped, and so returned it: it is
+   * put back at home (FX_R09.07).
+   *
+   * @param tick the step
+   * @param slot the slot of the ship that returned it
+   * @param id the flag's name
+   */
+  record FlagReturned(long tick, int slot, String id) implements SimEvent {}
+
+  /** How a team scored in a team mode (docs/adr/0081). */
+  enum Score {
+    /** Strid: its ship destroyed a ship of another team (FX_R09.01.05). */
+    KILL,
+    /** Erövra flaggan: the other team's flag brought home while its own stood there (FX_R09.07). */
+    CAPTURE,
+    /** Samlarkamp: crystals brought into a base (FX_R09.01.07). */
+    CRYSTAL,
+    /** Boll: the ball came into another team's goal (FX_R09.01.08). */
+    GOAL,
+    /** Håll zonen: a second alone in a zone (FX_R09.01.09). */
+    HOLD
+  }
+
+  /**
+   * A team scored in a team mode (docs/adr/0081).
+   *
+   * @param tick the step
+   * @param team the team that scored
+   * @param slot the slot of the ship that scored: the one that destroyed, brought home or pulled
+   *     the ball; -1 when no single ship did, as when a zone is held or a ball comes into a goal on
+   *     its own
+   * @param points how many points
+   * @param how what scored
+   */
+  record Scored(long tick, int team, int slot, int points, Score how) implements SimEvent {}
 }

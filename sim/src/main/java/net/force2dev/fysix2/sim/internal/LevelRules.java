@@ -2,14 +2,19 @@ package net.force2dev.fysix2.sim.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.BallDef;
+import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
+import net.force2dev.fysix2.format.api.CrystalDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
+import net.force2dev.fysix2.format.api.FlagDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
+import net.force2dev.fysix2.format.api.HoldZoneDef;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
@@ -87,6 +92,7 @@ public final class LevelRules {
     if (setup.race() && setup.level().gates().isEmpty()) {
       problems.add("a race needs at least one gate");
     }
+    teamMode(setup, problems);
     if (setup.waves()) {
       for (int i = 1; i < setup.pilots().size(); i++) {
         if (setup.pilots().get(i).team() != setup.pilots().get(0).team()) {
@@ -166,6 +172,80 @@ public final class LevelRules {
     }
     return problems;
   }
+
+  /**
+   * What a match of a team mode needs (docs/adr/0081): a time limit, so that it ends (FX_R09.03);
+   * as many players as the mode is for; in Erövra flaggan and Boll two teams, 0 and 1; in two teams
+   * enough start points of each team for its ships; in Samlarkamp a base for each team. A limit of
+   * points is for a team mode only.
+   */
+  private static void teamMode(MatchSetup setup, List<String> problems) {
+    if (!setup.teamMode()) {
+      if (setup.scoreLimit() > 0) {
+        problems.add("a limit of points is for the team modes, not '" + setup.mode() + "'");
+      }
+      return;
+    }
+    if (setup.rules() == null || !(setup.rules().timeLimit() > 0)) {
+      problems.add("a match of the mode '" + setup.mode() + "' needs a time limit (FX_R09.03)");
+    }
+    int most =
+        MatchSetup.COLLECT.equals(setup.mode()) || MatchSetup.HOLD.equals(setup.mode())
+            ? MOST_IN_SMALL_MODES
+            : LevelChecks.MAX_TEAMS;
+    int n = setup.pilots().size();
+    if (n < 2 || n > most) {
+      problems.add("the mode '" + setup.mode() + "' is for 2 to " + most + " players, not " + n);
+    }
+    boolean two = true;
+    boolean zero = false;
+    boolean one = false;
+    for (Pilot pilot : setup.pilots()) {
+      two &= pilot.team() <= 1;
+      zero |= pilot.team() == 0;
+      one |= pilot.team() == 1;
+    }
+    two &= zero && one;
+    if ((MatchSetup.FLAG.equals(setup.mode()) || MatchSetup.BALL.equals(setup.mode())) && !two) {
+      problems.add("the mode '" + setup.mode() + "' is played by two teams, 0 and 1");
+    }
+    if (two) {
+      int[] ships = new int[2];
+      for (Pilot pilot : setup.pilots()) {
+        ships[pilot.team()]++;
+      }
+      // Too few in all is told by the level's own check.
+      if (n <= setup.level().spawns().size()
+          && !TeamPlay.enoughStarts(setup.level().spawns(), ships)) {
+        problems.add(
+            "the level has too few start points for "
+                + ships[0]
+                + " ships of team 0 and "
+                + ships[1]
+                + " of team 1: each team's own, and those of every team (FX_R07.03.16)");
+      }
+    }
+    if (MatchSetup.COLLECT.equals(setup.mode())) {
+      for (int i = 0; i < n; i++) {
+        int team = setup.pilots().get(i).team();
+        boolean base = false;
+        for (BaseDef b : setup.level().bases()) {
+          base |= b.team() == team || b.team() == BaseDef.ANY_TEAM;
+        }
+        if (!base) {
+          problems.add(
+              "pilots["
+                  + i
+                  + "]: the level has no base of team "
+                  + team
+                  + " nor of every team to bring crystals to (FX_R09.01.07)");
+        }
+      }
+    }
+  }
+
+  /** The most players of Samlarkamp and Håll zonen (FX_R09.01.07, FX_R09.01.09). */
+  private static final int MOST_IN_SMALL_MODES = 8;
 
   /**
    * What the level's computer ships and waves name (FX_R12.07, FX_R09.01.04): a ship's path, zone
@@ -389,12 +469,15 @@ public final class LevelRules {
             + level.containers().size()
             + level.mines().size()
             + level.turrets().size()
-            + level.cargo().size();
+            + level.cargo().size()
+            + level.flags().size()
+            + level.balls().size()
+            + level.crystals().size();
     if (loose + players > SimConstants.MAX_LEVEL_A) {
       problems.add(
           "the level has "
               + loose
-              + " loose objects, containers, mines, turrets and cargo; with "
+              + " loose objects, containers, mines, turrets, cargo, flags, balls and crystals; with "
               + players
               + " ships that is more than the "
               + SimConstants.MAX_LEVEL_A
@@ -484,6 +567,54 @@ public final class LevelRules {
           free.anchored(),
           "freeBodies[" + free.id() + "]",
           problems);
+    }
+    // The team modes' objects (FX_R07.03.13): a flag and a crystal stand anchored at home, the ball
+    // lies there; nothing in a wall or a body, a flag and a crystal nowhere a body passes.
+    for (FlagDef flag : level.flags()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          flag.x(),
+          flag.y(),
+          flag.radius(),
+          true,
+          "flags[" + flag.id() + "]",
+          problems);
+    }
+    for (CrystalDef crystal : level.crystals()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          crystal.x(),
+          crystal.y(),
+          crystal.radius(),
+          true,
+          "crystals[" + crystal.id() + "]",
+          problems);
+    }
+    for (BallDef ball : level.balls()) {
+      placement(
+          level,
+          walls,
+          bodies,
+          ball.x(),
+          ball.y(),
+          ball.radius(),
+          false,
+          "balls[" + ball.id() + "]",
+          problems);
+    }
+    for (BaseDef base : level.bases()) {
+      if (!inField(level, base.x(), base.y())) {
+        problems.add("bases[" + base.id() + "]: outside the playing field");
+      }
+    }
+    for (HoldZoneDef zone : level.holdZones()) {
+      if (zone.body().isEmpty() && !inField(level, zone.x(), zone.y())) {
+        problems.add("holdZones[" + zone.id() + "]: outside the playing field");
+      }
     }
     for (CargoDef cargo : level.cargo()) {
       placement(

@@ -124,6 +124,16 @@ public final class Tuning {
   double cargoHull;
 
   /**
+   * How far beyond touching, in e, a ship's circle may be from a flag's or a crystal's and still
+   * take it or bring it back (FX_R09.07, FX_R09.01.07): an object at home stands anchored, and a
+   * ship that bumps it is pushed off before the circles overlap.
+   */
+  double modeReach;
+
+  /** The most crystals a ship carries at once in Samlarkamp (FX_R09.01.07). */
+  double collectCarry;
+
+  /**
    * How near a ship's hull must come to a body's surface for a near pass (FX_R13.05), as a share of
    * the body's radius.
    */
@@ -217,6 +227,8 @@ public final class Tuning {
     tetherDamping = set.value("tether.damping");
     tetherBreakForce = set.value("tether.breakForce");
     cargoHull = set.value("cargo.hull");
+    modeReach = set.value("mode.reach");
+    collectCarry = set.value("collect.carry");
     featNearPass = set.value("feat.nearPass");
     featCurve = StrictMath.toRadians(set.value("feat.curveDegrees"));
     jumpDistance = set.value("jump.distance");
@@ -306,7 +318,16 @@ public final class Tuning {
           "jump.charge",
           "shieldPulse.impulsePerShield",
           "shieldPulse.reach",
-          "shieldPulse.damagePerImpulse");
+          "shieldPulse.damagePerImpulse",
+          // The team modes' values of W8 (docs/adr/0081).
+          "mode.reach",
+          "collect.carry");
+
+  /**
+   * The values only the team modes use (docs/adr/0081): they are in a match's state sum only when
+   * it is of such a mode, so that the sums of every other match are what they were before W8.
+   */
+  static final List<String> TEAM_NAMES = List.of("mode.reach", "collect.carry");
 
   /**
    * The names of the values the simulation uses.
@@ -356,7 +377,8 @@ public final class Tuning {
             || name.equals("tether.stiffness")
             || name.equals("tether.breakForce")
             || name.equals("cargo.hull")
-            || name.equals("shieldPulse.reach"))
+            || name.equals("shieldPulse.reach")
+            || name.equals("collect.carry"))
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
@@ -433,6 +455,8 @@ public final class Tuning {
       case "tether.damping" -> tetherDamping;
       case "tether.breakForce" -> tetherBreakForce;
       case "cargo.hull" -> cargoHull;
+      case "mode.reach" -> modeReach;
+      case "collect.carry" -> collectCarry;
       case "feat.nearPass" -> featNearPass;
       case "feat.curveDegrees" -> StrictMath.toDegrees(featCurve);
       case "jump.distance" -> jumpDistance;
@@ -514,6 +538,8 @@ public final class Tuning {
       case "tether.damping" -> tetherDamping = value;
       case "tether.breakForce" -> tetherBreakForce = value;
       case "cargo.hull" -> cargoHull = value;
+      case "mode.reach" -> modeReach = value;
+      case "collect.carry" -> collectCarry = value;
       case "feat.nearPass" -> featNearPass = value;
       case "feat.curveDegrees" -> featCurve = StrictMath.toRadians(value);
       case "jump.distance" -> jumpDistance = value;

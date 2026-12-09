@@ -221,11 +221,22 @@ class ExtremeNumbersTest {
     // W7's: a door, closed, running up from its frame end, and a cargo.
     places.put(ObjectKind.DOOR, new double[] {5500, 1500});
     places.put(ObjectKind.CARGO, new double[] {5500, 2400});
+    // W8's: a base of team 0 with its flag, the ball, a crystal and a zone to hold; a base and a
+    // flag of team 1 come after.
+    places.put(ObjectKind.FLAG, new double[] {600, 600});
+    places.put(ObjectKind.BALL, new double[] {3500, 1000});
+    places.put(ObjectKind.CRYSTAL, new double[] {1000, 1000});
+    places.put(ObjectKind.BASE, new double[] {600, 600});
+    places.put(ObjectKind.HOLD_ZONE, new double[] {2500, 3500});
     for (ObjectKind kind : ObjectKind.values()) {
       double[] at = places.get(kind);
       assertTrue(at != null, "a place for " + kind);
       document.apply(new Edit.Place(kind, at[0], at[1]));
     }
+    document.apply(new Edit.Place(ObjectKind.BASE, 5600, 1000));
+    document.apply(new Edit.SetField(last(document, ObjectKind.BASE), "team", 1));
+    document.apply(new Edit.Place(ObjectKind.FLAG, 5600, 1000));
+    document.apply(new Edit.SetField(last(document, ObjectKind.FLAG), "team", 1));
     // The planet is a star (W6), and a moon goes round.
     document.apply(new Edit.SetField(last(document, ObjectKind.BODY), "star", DEFAULTS.star()));
     document.apply(new Edit.Place(ObjectKind.BODY, 4000, 1200));
@@ -236,7 +247,16 @@ class ExtremeNumbersTest {
     document.apply(new Edit.SetLevelField("waves", List.of(new WaveDef(List.of("grupp"), 2))));
     document.apply(
         new Edit.SetLevelField(
-            "modes", List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.WAVES)));
+            "modes",
+            List.of(
+                MatchSetup.DUEL,
+                MatchSetup.RACE,
+                MatchSetup.WAVES,
+                MatchSetup.BATTLE,
+                MatchSetup.FLAG,
+                MatchSetup.COLLECT,
+                MatchSetup.BALL,
+                MatchSetup.HOLD)));
     return document;
   }
 

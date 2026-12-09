@@ -3,14 +3,17 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.FlagStatus;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.WorldView;
+import net.force2dev.fysix2.sim.api.ZoneStatus;
 
 /**
  * The radar and the arrows at the edge of a pane (FX_R08.14). The radar is a map of the whole level
@@ -238,13 +241,53 @@ final class Radar {
     }
     for (int f = 0; f < view.freeBodyCount(); f++) {
       FreeBodyState free = view.freeBody(f);
+      // A team mode's flag, ball and crystal are marked larger, a flag in its team's colour
+      // (docs/adr/0081).
+      boolean mode =
+          free.kind() == FreeBodyState.Kind.FLAG
+              || free.kind() == FreeBodyState.Kind.BALL
+              || free.kind() == FreeBodyState.Kind.CRYSTAL;
       out.add(
           new DrawList.Dot(
               (float) (x0 + free.x() * k),
               (float) (y0 + free.y() * k),
-              (float) (2 * scale),
-              Palette.SMOKE,
+              (float) ((mode ? free.kind() == FreeBodyState.Kind.CRYSTAL ? 3 : 5 : 2) * scale),
+              free.kind() == FreeBodyState.Kind.FLAG
+                  ? TeamMarks.colour(free.team())
+                  : mode ? Palette.LIGHT : Palette.SMOKE,
               0.9f * fade));
+    }
+    // The bases, and a flag carried, over its carrier.
+    for (BaseDef base : view.bases()) {
+      out.add(
+          new DrawList.Disc(
+              (float) (x0 + base.x() * k),
+              (float) (y0 + base.y() * k),
+              (float) Math.max(3 * scale, base.radius() * k),
+              false,
+              TeamMarks.colour(base.team()),
+              0.8f * fade));
+    }
+    for (FlagStatus flag : view.teams().flags()) {
+      if (flag.carrier() >= 0) {
+        out.add(
+            new DrawList.Dot(
+                (float) (x0 + flag.x() * k),
+                (float) (y0 + flag.y() * k),
+                (float) (5 * scale),
+                TeamMarks.colour(flag.team()),
+                fade));
+      }
+    }
+    for (ZoneStatus zone : view.teams().zones()) {
+      out.add(
+          new DrawList.Disc(
+              (float) (x0 + zone.x() * k),
+              (float) (y0 + zone.y() * k),
+              (float) Math.max(3 * scale, zone.outer() * k),
+              false,
+              zone.holder() >= 0 ? TeamMarks.colour(zone.holder()) : Palette.LIGHT,
+              0.8f * fade));
     }
     // The part of the world the pane shows, kept inside the map.
     double halfWidth = width / 2.0 / camera.zoom();

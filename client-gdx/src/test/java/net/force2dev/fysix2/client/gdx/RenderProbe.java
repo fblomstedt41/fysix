@@ -114,6 +114,9 @@ import net.force2dev.fysix2.format.api.MissionDef;
  *   <li>{@code game-enemies.png}: one computer ship of each enemy class beside the two players, in
  *       their class outlines
  *   <li>{@code game-race.png}: a race alone in the canal
+ *   <li>{@code game-battle.png}, {@code game-flag.png}, {@code game-collect.png}, {@code
+ *       game-ball.png}, {@code game-hold.png}: the team modes of W8, each on a shipped level of its
+ *       own, two persons and bots, some seconds in (docs/adr/0081)
  *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
  *       into the first wave
  *   <li>{@code game-campaign.png}: the tutorial's setup with the shipped campaign beside its rows
@@ -663,6 +666,34 @@ public final class RenderProbe extends ApplicationAdapter {
     }
   }
 
+  /** A match of a team mode on a level, a number of seconds in, rendered to a file. */
+  private void teamProbe(String mode, String level, int seconds, String file) {
+    GameSession game = openGame();
+    press(game, "Enter");
+    select(game, "Läge");
+    for (int i = 0; i < 12; i++) {
+      MenuScreen menu = game.menu();
+      if (menu.rows().get(menu.selected()).value().equals(mode)) {
+        break;
+      }
+      press(game, "Right");
+    }
+    select(game, "Bana");
+    for (int i = 0; i < 6; i++) {
+      MenuScreen menu = game.menu();
+      if (menu.rows().get(menu.selected()).value().equals(level)) {
+        break;
+      }
+      press(game, "Right");
+    }
+    select(game, "Starta");
+    press(game, "Enter");
+    for (int f = 0; f < 60 * seconds; f++) {
+      game.frame(1.0 / 60);
+    }
+    renderGameScreen(game, 1280, 720, file);
+  }
+
   private static void press(GameSession game, String key) {
     game.input().keyDown(key);
     game.frame(1.0 / 60);
@@ -802,6 +833,16 @@ public final class RenderProbe extends ApplicationAdapter {
       waves.frame(1.0 / 60);
     }
     renderGameScreen(waves, 1280, 720, "game-waves.png");
+
+    // The team modes of W8 (docs/adr/0081), each on a shipped level of its own, the two seats and
+    // bots in the free places, some seconds in: the points and the time on the display, the
+    // bases, flags, ball, crystals and zones drawn and on the radar, and a ring of each ship's
+    // team. Not references: a person judges them.
+    teamProbe("Strid", "Fyrklövern", 25, "game-battle.png");
+    teamProbe("Erövra flaggan", "Dubbelstjärnan", 25, "game-flag.png");
+    teamProbe("Samlarkamp", "Månkarusellen", 12, "game-collect.png");
+    teamProbe("Boll", "Brunnarna", 20, "game-ball.png");
+    teamProbe("Håll zonen", "Vågskålen", 20, "game-hold.png");
 
     // The mode Mission on the tutorial, Övningen (docs/adr/0070, docs/adr/0073): the setup with
     // the campaign beside its rows; the briefing a second into being typed out on its board;

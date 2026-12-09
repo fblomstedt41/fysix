@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 7,
+  "formatVersion" : 8,
   "name" : "Budvägen",
   "width" : 6400.0,
   "height" : 3600.0,
@@ -60,7 +60,8 @@
   "spawns" : [ {
     "x" : 500.0,
     "y" : 1752.0,
-    "headingDegrees" : 90.0
+    "headingDegrees" : 90.0,
+    "team" : -1
   } ],
   "uniformGravity" : {
     "x" : 0.0,
@@ -239,5 +240,10 @@
     "radius" : 8.0,
     "mass" : 5.0,
     "fragility" : 1.5
-  } ]
+  } ],
+  "flags" : [ ],
+  "balls" : [ ],
+  "crystals" : [ ],
+  "bases" : [ ],
+  "holdZones" : [ ]
 }

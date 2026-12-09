@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 7,
+  "formatVersion" : 8,
   "name" : "Depån",
   "width" : 6400.0,
   "height" : 3600.0,
@@ -89,7 +89,8 @@
   "spawns" : [ {
     "x" : 700.0,
     "y" : 1800.0,
-    "headingDegrees" : 0.0
+    "headingDegrees" : 0.0,
+    "team" : -1
   } ],
   "uniformGravity" : {
     "x" : 0.0,
@@ -193,5 +194,10 @@
   "paths" : [ ],
   "waves" : [ ],
   "doors" : [ ],
-  "cargo" : [ ]
+  "cargo" : [ ],
+  "flags" : [ ],
+  "balls" : [ ],
+  "crystals" : [ ],
+  "bases" : [ ],
+  "holdZones" : [ ]
 }

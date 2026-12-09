@@ -25,6 +25,7 @@ import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.RaceStatus;
+import net.force2dev.fysix2.sim.api.TeamStatus;
 import net.force2dev.fysix2.sim.api.WavesStatus;
 import net.force2dev.fysix2.sim.api.WorldView;
 
@@ -192,6 +193,13 @@ public final class GameFlow {
     made.carry(data.classes);
     made.missionRules(data.standardRules(MatchSetup.MISSION));
     made.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"), shippedOf(data, "waves"));
+    List<List<String>> team = new ArrayList<>();
+    List<Integer> shipped = new ArrayList<>();
+    for (String mode : LevelDef.TEAM_MODES) {
+      team.add(data.levelNames(mode));
+      shipped.add(shippedOf(data, mode));
+    }
+    made.teamLevels(team, shipped);
     return made;
   }
 
@@ -1476,6 +1484,27 @@ public final class GameFlow {
       return texts.format(
           match.view().mission().won() ? "results.missionWon" : "results.missionLost",
           match.mission.name());
+    }
+    TeamStatus teams = match.view().teams();
+    if (teams.on()) {
+      // A team mode: who won, and the points (docs/adr/0081).
+      List<String> points = new ArrayList<>();
+      for (int s : teams.scores()) {
+        points.add(Integer.toString(s));
+      }
+      // A hyphen: the interface's font has no dash.
+      String line = String.join(" - ", points);
+      if (winner < 0) {
+        return texts.format("results.teamDraw", line);
+      }
+      if (teams.byTeam()) {
+        return texts.format(
+            "results.teamWon", texts.get(winner == 0 ? "team.red" : "team.blue"), line);
+      }
+      int place = winner < match.players.size() ? match.players.get(winner) : winner;
+      return place < DuelSetup.SEATS
+          ? texts.format("results.won", place + 1) + "  " + line
+          : texts.format("results.botWon", winner + 1, line);
     }
     WavesStatus waves = match.view().waves();
     if (waves.waves() > 0) {

@@ -1,0 +1,538 @@
+package net.force2dev.fysix2.sim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.MatchSetup;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.ZoneStatus;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The team modes of W8 besides the flag rule (docs/adr/0081): Strid, Samlarkamp, Boll and Håll
+ * zonen, the objects they play with, and the teams' start points.
+ */
+class TeamModesTest {
+
+  private static final PlayerInput FORWARD = new PlayerInput(0f, 1f, 0, Float.NaN);
+
+  private static final PlayerInput FIRE =
+      new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN);
+
+  private static final PlayerInput TETHER =
+      new PlayerInput(0f, 0f, PlayerInput.BUTTON_TETHER, Float.NaN);
+
+  private static List<SimEvent> step(Simulation sim, List<Command> commands, PlayerInput... in) {
+    List<SimEvent> events = new ArrayList<>();
+    sim.step(new TickInput(sim.tick(), List.of(in), commands), events::add);
+    return events;
+  }
+
+  private static List<SimEvent> steps(Simulation sim, int n, PlayerInput... in) {
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < n && !sim.view().match().over(); t++) {
+      events.addAll(step(sim, List.of(), in));
+    }
+    return events;
+  }
+
+  private static List<SimEvent.Scored> scored(List<SimEvent> events) {
+    List<SimEvent.Scored> scores = new ArrayList<>();
+    for (SimEvent e : events) {
+      if (e instanceof SimEvent.Scored s) {
+        scores.add(s);
+      }
+    }
+    return scores;
+  }
+
+  // ---- Strid (FX_R09.01.05) ----
+
+  @Test
+  @Krav("FX_R09.01.05")
+  void inBattleEachShipDestroyedByAnotherTeamScoresAndTheFirstToTheLimitWins() {
+    // Ship 0 sits 100 e from ship 1, its nose on it, and fires; ship 1 comes back where it was.
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                TestWorlds.level(2000, 2000)
+                    .modes(LevelDef.MODE_BATTLE)
+                    .spawn(900, 1000, 0)
+                    .spawn(1000, 1000, 180)
+                    .build(),
+                MatchSetup.BATTLE,
+                TestWorlds.modernFor(120),
+                TestWorlds.tuning(),
+                2,
+                0,
+                1));
+    List<SimEvent> events = steps(sim, 120 * 60, FIRE, PlayerInput.NONE);
+    List<SimEvent.Scored> scores = scored(events);
+    assertEquals(2, scores.size(), "two kills to the limit");
+    for (SimEvent.Scored s : scores) {
+      assertEquals(0, s.team());
+      assertEquals(SimEvent.Score.KILL, s.how());
+      assertEquals(0, s.slot());
+    }
+    assertTrue(sim.view().match().over());
+    assertEquals(0, sim.view().match().winner());
+    assertEquals(List.of(2, 0), sim.view().teams().scores());
+    assertTrue(sim.tick() < 120 * 60, "ended by the points, not the clock: " + sim.tick());
+  }
+
+  @Test
+  @Krav({"FX_R09.01.05", "FX_R09.03"})
+  void whenTheTimeIsOutTheMostPointsWinAndEvenPointsAreADraw() {
+    LevelDef level =
+        TestWorlds.level(2000, 2000)
+            .modes(LevelDef.MODE_BATTLE)
+            .spawn(900, 1000, 0)
+            .spawn(1000, 1000, 180)
+            .spawn(300, 300, 0)
+            .build();
+    // Three ships alone; ship 0 kills ship 1 once in the 5 s, ship 2 nothing.
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level,
+                MatchSetup.BATTLE,
+                TestWorlds.modernFor(5),
+                TestWorlds.tuning(),
+                0,
+                0,
+                1,
+                2));
+    steps(sim, 120 * 60, FIRE, PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(5 * 120, sim.tick(), "over when the time is out");
+    assertEquals(0, sim.view().match().winner());
+    assertEquals(1, (int) sim.view().teams().scores().get(0));
+    // No one scores: a draw.
+    Simulation still =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level, MatchSetup.BATTLE, TestWorlds.modernFor(2), TestWorlds.tuning(), 0, 0, 1));
+    steps(still, 120 * 60, PlayerInput.NONE, PlayerInput.NONE);
+    assertTrue(still.view().match().over());
+    assertEquals(-1, still.view().match().winner());
+  }
+
+  // ---- Samlarkamp (FX_R09.01.07) ----
+
+  private static TestWorlds.Builder crystalField() {
+    return TestWorlds.level(3000, 2000)
+        .modes(LevelDef.MODE_COLLECT)
+        .base("hem", 1000, 1000, 100, -1)
+        .crystal("k1", 1300, 1000, 5, 4)
+        .crystal("k2", 1280, 1000, 5, 4)
+        .crystal("k3", 2500, 1000, 5, 4);
+  }
+
+  @Test
+  @Krav({"FX_R09.01.07", "FX_R09.08"})
+  void aCrystalBroughtHomeScoresAndItsCarrierIsHeavierUntilThen() {
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                crystalField().spawn(1290, 1000, 180).spawn(2000, 1500, 0).build(),
+                MatchSetup.COLLECT,
+                TestWorlds.modernFor(60),
+                TestWorlds.tuning(),
+                0,
+                0,
+                1));
+    double mass = sim.view().status(0).mass();
+    step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(2, sim.view().teams().crystals().get(0), "both crystals it touches");
+    assertEquals(mass + 8, sim.view().status(0).mass(), 1e-9, "the carrier is heavier");
+    assertEquals(null, FlagRuleTest.find(sim, "k1"), "a carried crystal is no loose object");
+    List<SimEvent> events = steps(sim, 600, FORWARD, PlayerInput.NONE);
+    List<SimEvent.Scored> scores = scored(events);
+    assertEquals(1, scores.size());
+    assertEquals(SimEvent.Score.CRYSTAL, scores.get(0).how());
+    assertEquals(2, scores.get(0).points(), "a point for each crystal brought home");
+    assertEquals(List.of(2, 0), sim.view().teams().scores());
+    assertEquals(mass, sim.view().status(0).mass(), 1e-9);
+    // Both are back at home, anchored.
+    step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+    FreeBodyState k1 = FlagRuleTest.find(sim, "k1");
+    assertNotNull(k1);
+    assertEquals(1300, k1.x(), 1e-9);
+    assertEquals(FreeBodyState.Kind.CRYSTAL, k1.kind());
+  }
+
+  @Test
+  @Krav("FX_R09.01.07")
+  void aShipCarriesNoMoreCrystalsThanTheTuningAllows() {
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                crystalField().spawn(1290, 1000, 180).spawn(2000, 1500, 0).build(),
+                MatchSetup.COLLECT,
+                TestWorlds.modernFor(60),
+                TestWorlds.tuningWith(Map.of("collect.carry", 1.0)),
+                0,
+                0,
+                1));
+    step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(1, sim.view().teams().crystals().get(0));
+  }
+
+  // ---- Flags, balls and crystals as objects (FX_R09.08) ----
+
+  @Test
+  @Krav({"FX_R09.08", "FX_R07.03.13"})
+  void droppedCrystalsAndTheBallFallInGravityAndArePushed() {
+    // A pull downward; a floor. The crystals of a carrier blown up fall to the floor; the ball,
+    // free from the start, falls too; a blast pushes them.
+    LevelDef level =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_COLLECT)
+            .uniformGravity(0, -50)
+            .box("golv", 0, 0, 3000, 40)
+            .base("hem", 2500, 60, 100, -1)
+            .crystal("k1", 1300, 1000, 5, 4)
+            .spawn(1290, 1000, 90)
+            .spawn(400, 60, 90)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level,
+                MatchSetup.COLLECT,
+                TestWorlds.modernFor(60),
+                // The carrier stays away once destroyed, so that it does not fall onto the crystal.
+                TestWorlds.tuningWith(Map.of("respawn.delay", 60.0)),
+                0,
+                0,
+                1));
+    step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(1, sim.view().teams().crystals().get(0));
+    double x0 = sim.view().ship(0).x();
+    double y0 = sim.view().ship(0).y();
+    List<SimEvent> events =
+        step(
+            sim,
+            List.of(new Command.Explode(x0 - 3, y0, 20_000, 30)),
+            PlayerInput.NONE,
+            PlayerInput.NONE);
+    assertTrue(
+        events.stream()
+            .anyMatch(e -> e instanceof SimEvent.ObjectDropped d && d.id().equals("k1")));
+    assertEquals(0, sim.view().teams().crystals().get(0));
+    FreeBodyState k1 = FlagRuleTest.find(sim, "k1");
+    assertNotNull(k1, "a dropped crystal lies in the world");
+    double y = k1.y();
+    // Dropped from 1000 e, it bounces on the floor by half its speed each time until it lies.
+    steps(sim, 3600, PlayerInput.NONE, PlayerInput.NONE);
+    k1 = FlagRuleTest.find(sim, "k1");
+    assertTrue(k1.y() < y - 500, "it fell: from " + y + " to " + k1.y());
+    assertEquals(45, k1.y(), 1, "it lies on the floor");
+    assertEquals(0, StrictMath.hypot(k1.velocityX(), k1.velocityY()), 1, "at rest");
+    double x = k1.x();
+    step(
+        sim,
+        List.of(new Command.Explode(x - 20, k1.y(), 2000, 100)),
+        PlayerInput.NONE,
+        PlayerInput.NONE);
+    steps(sim, 60, PlayerInput.NONE, PlayerInput.NONE);
+    assertTrue(FlagRuleTest.find(sim, "k1").x() > x + 5, "the blast pushed it");
+    // The ball: free from the start, it falls as well.
+    LevelDef ballLevel =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_BALL)
+            .uniformGravity(0, -50)
+            .box("golv", 0, 0, 3000, 40)
+            .base("mal-a", 200, 1000, 80, 0)
+            .base("mal-b", 2800, 1000, 80, 1)
+            .ball("boll", 1500, 1000, 12, 40)
+            .spawn(400, 1000, 0, 0)
+            .spawn(2600, 1000, 180, 1)
+            .build();
+    Simulation ball =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                ballLevel,
+                MatchSetup.BALL,
+                TestWorlds.modernFor(60),
+                TestWorlds.tuning(),
+                0,
+                0,
+                1));
+    steps(ball, 3600, PlayerInput.NONE, PlayerInput.NONE);
+    FreeBodyState b = FlagRuleTest.find(ball, "boll");
+    assertEquals(FreeBodyState.Kind.BALL, b.kind());
+    assertEquals(40, b.mass());
+    assertEquals(52, b.y(), 1, "the ball fell to the floor");
+  }
+
+  // ---- Boll (FX_R09.01.08) ----
+
+  @Test
+  @Krav({"FX_R09.01.08", "FX_R07.13"})
+  void aBallPulledOnTheTetherIntoTheOtherTeamsGoalScoresAndGoesHome() {
+    LevelDef level =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_BALL)
+            .base("mal-a", 200, 1000, 80, 0)
+            .base("mal-b", 2000, 1000, 80, 1)
+            .ball("boll", 1500, 1000, 12, 40)
+            .spawn(1560, 1000, 0, 0)
+            .spawn(2600, 1500, 180, 1)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level, MatchSetup.BALL, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1));
+    step(sim, List.of(), TETHER, PlayerInput.NONE);
+    assertEquals("boll", sim.view().tethers().get(0).cargo(), "the tether holds the ball");
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 120 * 20 && scored(events).isEmpty(); t++) {
+      events.addAll(step(sim, List.of(), FORWARD, PlayerInput.NONE));
+    }
+    events.addAll(step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE));
+    List<SimEvent.Scored> scores = scored(events);
+    assertEquals(1, scores.size(), "one goal");
+    assertEquals(0, scores.get(0).team(), "for the team whose goal it is not");
+    assertEquals(SimEvent.Score.GOAL, scores.get(0).how());
+    assertEquals(0, scores.get(0).slot(), "the ship whose tether held it");
+    assertTrue(sim.view().tethers().isEmpty(), "the tether let go");
+    FreeBodyState b = FlagRuleTest.find(sim, "boll");
+    assertNotNull(b, "the ball is back");
+    assertEquals(1500, b.x(), 1e-9);
+    assertEquals(0, b.velocityX(), 1e-9);
+  }
+
+  // ---- Håll zonen (FX_R09.01.09) ----
+
+  @Test
+  @Krav("FX_R09.01.09")
+  void aTeamAloneInAZoneScoresAPointEachSecondAndAZoneOfTwoTeamsScoresNothing() {
+    LevelDef level =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_HOLD)
+            .holdZone("ensam", 800, 1000, "", 50, 150)
+            .holdZone("delad", 2000, 1000, "", 0, 150)
+            .spawn(900, 1000, 90)
+            .spawn(2000, 1000, 90)
+            .spawn(2050, 1000, 90)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level, MatchSetup.HOLD, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1, 0));
+    List<SimEvent> events =
+        steps(sim, 3 * 120, PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(List.of(3, 0), sim.view().teams().scores());
+    assertEquals(3, scored(events).size());
+    assertEquals(SimEvent.Score.HOLD, scored(events).get(0).how());
+    assertEquals(0, sim.view().teams().zones().get(0).holder());
+    assertEquals(-1, sim.view().teams().zones().get(1).holder(), "two teams: held by none");
+  }
+
+  @Test
+  @Krav("FX_R09.01.09")
+  void aZoneRoundAMoonGoesRoundWithIt() {
+    BodyDef planet = new BodyDef("planet", 1500, 1000, 100, 0.001, 2, 300, null, 0);
+    BodyDef moon =
+        new BodyDef("mane", 0, 0, 30, 0.001, 2, 100, new OrbitDef("planet", 0, 0, 500, 20, 0), 0);
+    LevelDef level =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_HOLD)
+            .body(planet)
+            .body(moon)
+            .holdZone("bana", 0, 0, "mane", 40, 90)
+            .spawn(300, 300, 90)
+            .spawn(2700, 300, 90)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level, MatchSetup.HOLD, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1));
+    for (int k = 0; k < 4; k++) {
+      steps(sim, 300, PlayerInput.NONE, PlayerInput.NONE);
+      ZoneStatus zone = sim.view().teams().zones().get(0);
+      assertEquals(sim.view().body(1).x(), zone.x(), 1e-9);
+      assertEquals(sim.view().body(1).y(), zone.y(), 1e-9);
+    }
+  }
+
+  // ---- The teams' start points (FX_R07.03.16) ----
+
+  @Test
+  @Krav("FX_R07.03.16")
+  void inTwoTeamsEachShipStartsAndComesBackAtAStartPointOfItsTeam() {
+    LevelDef level =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_BATTLE)
+            .spawn(500, 500, 0, 1)
+            .spawn(2500, 500, 0, 0)
+            .spawn(500, 1500, 0, 1)
+            .spawn(2500, 1500, 0, 0)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level,
+                MatchSetup.BATTLE,
+                TestWorlds.modernFor(60),
+                TestWorlds.tuning(),
+                0,
+                0,
+                0,
+                1,
+                1));
+    assertEquals(2500, sim.view().ship(0).x());
+    assertEquals(500, sim.view().ship(0).y());
+    assertEquals(2500, sim.view().ship(1).x());
+    assertEquals(1500, sim.view().ship(1).y());
+    assertEquals(500, sim.view().ship(2).x());
+    assertEquals(500, sim.view().ship(3).x());
+    assertEquals(1500, sim.view().ship(3).y());
+    // Ship 2, of team 1, is blown up and comes back at one of its team's start points.
+    step(
+        sim,
+        List.of(new Command.Explode(497, 500, 20_000, 30)),
+        PlayerInput.NONE,
+        PlayerInput.NONE,
+        PlayerInput.NONE,
+        PlayerInput.NONE);
+    assertTrue(sim.view().status(2).destroyed());
+    steps(sim, 3 * 120, PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE);
+    assertTrue(!sim.view().status(2).destroyed(), "it came back: lives are endless");
+    assertEquals(500, sim.view().ship(2).x(), 1, "at a start point of team 1");
+  }
+
+  // ---- What a match of each mode is for ----
+
+  @Test
+  @Krav({"FX_R09.01.05", "FX_R09.01.06", "FX_R09.01.07", "FX_R09.01.08", "FX_R09.01.09"})
+  void eachTeamModeIsForTheNumberOfPlayersAndTheTeamsItNames() {
+    TestWorlds.Builder field = TestWorlds.level(4000, 4000);
+    for (int i = 0; i < 17; i++) {
+      field.spawn(200 + 200 * i, 2000, 0);
+    }
+    LevelDef level =
+        field
+            .modes(
+                LevelDef.MODE_BATTLE,
+                LevelDef.MODE_FLAG,
+                LevelDef.MODE_COLLECT,
+                LevelDef.MODE_BALL,
+                LevelDef.MODE_HOLD)
+            .base("a", 500, 500, 100, 0)
+            .base("b", 3500, 500, 100, 1)
+            .base("alla", 2000, 500, 100, -1)
+            .flag("fa", 500, 500, 6, 3, 0)
+            .flag("fb", 3500, 500, 6, 3, 1)
+            .ball("boll", 2000, 3000, 12, 40)
+            .crystal("k", 2000, 1000, 5, 2)
+            .holdZone("z", 2000, 3500, "", 0, 200)
+            .build();
+    Object[][] cases = {
+      {MatchSetup.BATTLE, 2, 16},
+      {MatchSetup.FLAG, 2, 16},
+      {MatchSetup.COLLECT, 2, 8},
+      {MatchSetup.BALL, 2, 16},
+      {MatchSetup.HOLD, 2, 8},
+    };
+    for (Object[] c : cases) {
+      String mode = (String) c[0];
+      int least = (int) c[1];
+      int most = (int) c[2];
+      for (int n : new int[] {least - 1, least, most, most + 1}) {
+        int[] teams = new int[n];
+        for (int i = 0; i < n; i++) {
+          teams[i] = i % 2;
+        }
+        List<String> problems =
+            Simulations.check(
+                TestWorlds.teamMatch(
+                    level, mode, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, teams));
+        boolean fits = n >= least && n <= most;
+        assertEquals(fits, problems.isEmpty(), mode + " with " + n + ": " + problems);
+      }
+    }
+    // Alone: every mode but Erövra flaggan and Boll, which are played by two teams.
+    for (String mode : List.of(MatchSetup.BATTLE, MatchSetup.COLLECT, MatchSetup.HOLD)) {
+      assertEquals(
+          List.of(),
+          Simulations.check(
+              TestWorlds.teamMatch(
+                  level, mode, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1, 2)),
+          mode + " alone");
+    }
+    for (String mode : List.of(MatchSetup.FLAG, MatchSetup.BALL)) {
+      assertTrue(
+          Simulations.check(
+                  TestWorlds.teamMatch(
+                      level, mode, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1, 2))
+              .stream()
+              .anyMatch(p -> p.contains("two teams")),
+          mode + " is for two teams");
+    }
+    // A team mode without a time limit would not end: refused (FX_R09.03).
+    assertTrue(
+        Simulations.check(
+                TestWorlds.teamMatch(
+                    level, MatchSetup.BATTLE, TestWorlds.modern(), TestWorlds.tuning(), 0, 0, 1))
+            .stream()
+            .anyMatch(p -> p.contains("time limit")));
+  }
+
+  @Test
+  @Krav({"FX_R07.13", "FX_R09.01.08"})
+  void aBallThatLeavesTheFieldIsPutBackAtHome() {
+    LevelDef level =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_BALL)
+            .edge(LevelDef.EDGE_SOFT)
+            .base("mal-a", 200, 1000, 80, 0)
+            .base("mal-b", 2800, 1000, 80, 1)
+            .ball("boll", 1500, 1900, 12, 40)
+            .spawn(400, 1000, 0, 0)
+            .spawn(2600, 1000, 180, 1)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level, MatchSetup.BALL, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1));
+    // A blast under the ball throws it up beyond the soft edge.
+    List<SimEvent> events =
+        new ArrayList<>(
+            step(
+                sim,
+                List.of(new Command.Explode(1500, 1880, 40_000, 100)),
+                PlayerInput.NONE,
+                PlayerInput.NONE));
+    boolean out = false;
+    boolean back = false;
+    for (int t = 0; t < 120 * 20 && !back; t++) {
+      events = step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+      FreeBodyState b = FlagRuleTest.find(sim, "boll");
+      out |= b == null || b.y() > 2000;
+      back |=
+          events.stream()
+              .anyMatch(e -> e instanceof SimEvent.ObjectReset r && r.id().equals("boll"));
+    }
+    assertTrue(out, "the ball went beyond the edge");
+    assertTrue(back, "and was put back");
+    FreeBodyState b = FlagRuleTest.find(sim, "boll");
+    assertEquals(1500, b.x(), 1e-9);
+    assertEquals(1900, b.y(), 1e-9);
+    assertEquals(List.of(0, 0), sim.view().teams().scores(), "a ball lost scores nothing");
+  }
+}

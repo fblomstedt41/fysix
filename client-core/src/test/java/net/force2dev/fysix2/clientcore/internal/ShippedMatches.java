@@ -100,4 +100,24 @@ public final class ShippedMatches {
     }
     return index;
   }
+
+  /** A level the game ships with, by its path among {@link GameData#LEVELS}. */
+  public static LevelDef shippedLevel(GameData data, String path) {
+    return data.levels.get(data.levelPaths.indexOf(path));
+  }
+
+  /** A file of the game's, as it reads it. */
+  public static byte[] file(GameData data, String path) {
+    return data.file(path);
+  }
+
+  /** The game's weapons. */
+  public static List<net.force2dev.fysix2.format.api.WeaponDef> weapons(GameData data) {
+    return data.weapons();
+  }
+
+  /** The game's first rule set with a time limit, as the setup plays a team mode. */
+  public static net.force2dev.fysix2.format.api.RuleSet timed(GameData data, double seconds) {
+    return GameMatch.timed(data.rules.get(0), seconds);
+  }
 }

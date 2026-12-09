@@ -19,6 +19,7 @@ import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
 import net.force2dev.fysix2.sim.api.ShotState;
 import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.TeamStatus;
 import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
 
@@ -241,6 +242,9 @@ public final class DuelBot implements Bot {
     if (holdBrake || (pressAbility && thought)) {
       buttons |= PlayerInput.BUTTON_ABILITY;
     }
+    if (TeamTasks.tetherPress(view, slot)) {
+      buttons |= PlayerInput.BUTTON_TETHER;
+    }
     if (buttons != 0) {
       return new PlayerInput(plan.turn(), plan.thrust(), buttons, plan.aimAngle());
     }
@@ -331,6 +335,12 @@ public final class DuelBot implements Bot {
     double error =
         level.aimError() > 0 ? random.nextDouble(-level.aimError(), level.aimError()) : 0;
     target = nearestEnemy(view, slot, ship, null);
+    TeamStatus teams = view.teams();
+    if (teams.on()) {
+      // In a team mode a ship that carries what is the team's to keep comes first (docs/adr/0081).
+      int first = TeamTasks.priorityTarget(view, slot, ship, teams, values);
+      target = first >= 0 ? first : target;
+    }
     if (EnemyDef.GUARD.equals(orders.behaviour())) {
       // An intruder in the zone it guards comes before a nearer ship outside it.
       int intruder = nearestEnemy(view, slot, ship, orders);
@@ -404,7 +414,10 @@ public final class DuelBot implements Bot {
       case EnemyDef.GUARD -> guard(view, ship, me, aim);
       case EnemyDef.ESCORT -> escort(view, slot, ship, me, aim, near);
       case EnemyDef.FLEE -> near < values.notice() ? flee(view, ship, me) : null;
-      default -> target >= 0 ? attacking(view, ship, me, aim) : null;
+      default ->
+          view.teams().on()
+              ? TeamTasks.task(flier, view, slot, ship, me, aim, near)
+              : target >= 0 ? attacking(view, ship, me, aim) : null;
     };
   }
 
@@ -1030,6 +1043,54 @@ public final class DuelBot implements Bot {
     }
     return best;
   }
+
+  // ---- 4. The team modes (FX_R09.01.05–.09, docs/adr/0081): in TeamTasks ----
+
+  /** What the team modes' tasks ask of this bot: its values, its target and how it flies. */
+  private final TeamTasks.Flier flier =
+      new TeamTasks.Flier() {
+        @Override
+        public BotsDef.Behaviour values() {
+          return values;
+        }
+
+        @Override
+        public int target() {
+          return target;
+        }
+
+        @Override
+        public void onTask() {
+          doing = Doing.TASK;
+        }
+
+        @Override
+        public PlayerInput attacking(WorldView view, ShipState ship, ShipStatus me, double aim) {
+          return DuelBot.this.attacking(view, ship, me, aim);
+        }
+
+        @Override
+        public PlayerInput cruise(
+            WorldView view, ShipState ship, ShipStatus me, double goalX, double goalY) {
+          return DuelBot.this.cruise(view, ship, me, goalX, goalY);
+        }
+
+        @Override
+        public PlayerInput steer(
+            ShipState ship, ShipStatus me, double goalX, double goalY, Vec2 pull) {
+          return DuelBot.this.steer(ship, me, goalX, goalY, pull);
+        }
+
+        @Override
+        public PlayerInput keepBy(WorldView view, ShipState ship, ShipStatus me, ShipState other) {
+          return DuelBot.this.keepBy(view, ship, me, other);
+        }
+
+        @Override
+        public PlayerInput push(ShipState ship, ShipStatus me, double ax, double ay, double aim) {
+          return DuelBot.this.push(ship, me, ax, ay, aim);
+        }
+      };
 
   // ---- 4. Attack ----
 

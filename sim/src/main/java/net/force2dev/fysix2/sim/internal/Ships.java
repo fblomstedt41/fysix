@@ -139,6 +139,12 @@ final class Ships {
   final int[] changeLeft;
 
   /**
+   * The mass of what each ship carries in a team mode, a flag or crystals (FX_R09.08); 0 in every
+   * other mode, so that a ship weighs what it did before W8.
+   */
+  final double[] modeMass;
+
+  /**
    * The players' ships at their start points, and after them the computer's slots, out of play.
    *
    * @param computers how many slots the computer's ships have
@@ -191,6 +197,7 @@ final class Ships {
     sizeFactor = new double[all];
     sizeTarget = new double[all];
     changeLeft = new int[all];
+    modeMass = new double[all];
     for (int i = players; i < all; i++) {
       // A computer's slot waits out of play, with no class and no life, until a ship is put in it.
       massFactor[i] = 1;
@@ -276,7 +283,9 @@ final class Ships {
    * pickup's change of mass (FX_R03.10); the flight lab's ship weighs 1.
    */
   double mass(int i, Tuning tuning) {
-    return classes[i] == null ? 1.0 : (classes[i].totalMass(fuel[i]) + carried(i)) * massFactor[i];
+    return classes[i] == null
+        ? 1.0
+        : (classes[i].totalMass(fuel[i]) + carried(i) + modeMass[i]) * massFactor[i];
   }
 
   /**

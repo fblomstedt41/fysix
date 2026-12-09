@@ -123,9 +123,75 @@ class CheckOfModesAndGoalsTest {
               notForMissions.contains("the level is not for the mode 'mission' (FX_R09.02)"),
               notForMissions.toString());
         }
+        case LevelDef.MODE_BATTLE -> {
+          // Start points, as a duel; nothing more (FX_R09.01.05).
+          assertEquals(List.of(), errors(document), mode);
+          document.apply(new Edit.Delete(List.of(document.idOf(ObjectKind.SPAWN, 3))));
+          assertEquals(
+              List.of("the level has 3 start points but 4 are needed"), errors(document), mode);
+        }
+        case LevelDef.MODE_FLAG -> {
+          // A base of each team, and a flag of each standing in its team's base (FX_R09.07).
+          assertEquals(
+              List.of("bases: a level for the modes 'flag' and 'ball' needs a base of team 0"),
+              errors(document),
+              mode);
+          teamBases(document);
+          assertEquals(
+              List.of("flags: a level for the mode 'flag' needs one flag of team 0, not 0"),
+              errors(document),
+              mode);
+          place(document, ObjectKind.FLAG, 1000, 600);
+          ObjectId other = place(document, ObjectKind.FLAG, 5000, 600);
+          document.apply(new Edit.SetField(other, "team", 1));
+          assertEquals(List.of(), errors(document), mode);
+        }
+        case LevelDef.MODE_BALL -> {
+          // A goal of each team, and the ball (FX_R09.01.08).
+          assertEquals(
+              List.of("bases: a level for the modes 'flag' and 'ball' needs a base of team 0"),
+              errors(document),
+              mode);
+          teamBases(document);
+          assertEquals(
+              List.of("balls: a level for the mode 'ball' needs one ball, not 0"),
+              errors(document),
+              mode);
+          place(document, ObjectKind.BALL, 3000, 3600);
+          assertEquals(List.of(), errors(document), mode);
+        }
+        case LevelDef.MODE_COLLECT -> {
+          // A crystal, and a base to bring it to (FX_R09.01.07).
+          assertEquals(
+              List.of("crystals: a level for the mode 'collect' needs at least one"),
+              errors(document),
+              mode);
+          place(document, ObjectKind.CRYSTAL, 2000, 600);
+          assertEquals(
+              List.of("bases: a level for the mode 'collect' needs one"), errors(document), mode);
+          ObjectId base = place(document, ObjectKind.BASE, 1000, 600);
+          document.apply(new Edit.SetField(base, "team", -1));
+          assertEquals(List.of(), errors(document), mode);
+        }
+        case LevelDef.MODE_HOLD -> {
+          // A zone to hold (FX_R09.01.09).
+          assertEquals(
+              List.of("holdZones: a level for the mode 'hold' needs at least one"),
+              errors(document),
+              mode);
+          place(document, ObjectKind.HOLD_ZONE, 4500, 3500);
+          assertEquals(List.of(), errors(document), mode);
+        }
         default -> fail("the mode '" + mode + "' has no case here: say what it needs");
       }
     }
+  }
+
+  /** A base of team 0 and one of team 1, far apart. */
+  private static void teamBases(LevelDocument document) {
+    place(document, ObjectKind.BASE, 1000, 600);
+    ObjectId other = place(document, ObjectKind.BASE, 5000, 600);
+    document.apply(new Edit.SetField(other, "team", 1));
   }
 
   /** Gives the level a mission with one goal, to survive, which names nothing in the level. */
@@ -150,6 +216,25 @@ class CheckOfModesAndGoalsTest {
       ObjectId ship = place(document, ObjectKind.ENEMY, 3000, 3000);
       document.apply(new Edit.SetField(ship, "group", "anfall"));
       document.apply(new Edit.SetLevelField("waves", List.of(new WaveDef(List.of("anfall"), 0))));
+    }
+    if (mode.equals(LevelDef.MODE_FLAG) || mode.equals(LevelDef.MODE_BALL)) {
+      teamBases(document);
+    }
+    if (mode.equals(LevelDef.MODE_FLAG)) {
+      place(document, ObjectKind.FLAG, 1000, 600);
+      ObjectId other = place(document, ObjectKind.FLAG, 5000, 600);
+      document.apply(new Edit.SetField(other, "team", 1));
+    }
+    if (mode.equals(LevelDef.MODE_BALL)) {
+      place(document, ObjectKind.BALL, 3000, 3600);
+    }
+    if (mode.equals(LevelDef.MODE_COLLECT)) {
+      place(document, ObjectKind.CRYSTAL, 2000, 600);
+      ObjectId base = place(document, ObjectKind.BASE, 1000, 600);
+      document.apply(new Edit.SetField(base, "team", -1));
+    }
+    if (mode.equals(LevelDef.MODE_HOLD)) {
+      place(document, ObjectKind.HOLD_ZONE, 4500, 3500);
     }
     assertEquals(List.of(), errors(document), mode);
     return document;

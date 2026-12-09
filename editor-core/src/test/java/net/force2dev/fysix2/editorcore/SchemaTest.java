@@ -173,6 +173,11 @@ class SchemaTest {
       }
     }
     for (ObjectKind kind : ObjectKind.values()) {
+      if (TeamObjectsEditorTest.TEAM_KINDS.contains(kind)) {
+        // The team modes' objects are for their modes, which need them together: changed one by
+        // one in TeamObjectsEditorTest.
+        continue;
+      }
       document.apply(new Edit.Place(kind, 1500, 1500));
       ObjectId id =
           document.objects().stream()
@@ -182,6 +187,10 @@ class SchemaTest {
               .id();
       for (SchemaField field : SCHEMA.fields(kind.type())) {
         assertTrue(field.editable(), field.path());
+        if (kind == ObjectKind.SPAWN && field.path().equals("team")) {
+          // A start point's team is for a team mode's level: TeamObjectsEditorTest.
+          continue;
+        }
         changeAll(document, id, kind.type(), field.path(), changed);
       }
     }

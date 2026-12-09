@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 7,
+  "formatVersion" : 8,
   "name" : "Kristallringen",
   "width" : 8200.0,
   "height" : 7000.0,
@@ -20,7 +20,8 @@
   "spawns" : [ {
     "x" : 1500.0,
     "y" : 3500.0,
-    "headingDegrees" : 0.0
+    "headingDegrees" : 0.0,
+    "team" : -1
   } ],
   "uniformGravity" : {
     "x" : 0.0,
@@ -322,5 +323,10 @@
   "paths" : [ ],
   "waves" : [ ],
   "doors" : [ ],
-  "cargo" : [ ]
+  "cargo" : [ ],
+  "flags" : [ ],
+  "balls" : [ ],
+  "crystals" : [ ],
+  "bases" : [ ],
+  "holdZones" : [ ]
 }

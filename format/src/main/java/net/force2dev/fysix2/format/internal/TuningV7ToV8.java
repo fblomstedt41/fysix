@@ -4,23 +4,27 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
- * Tuning format 7 to 8. Version 8 holds the values of wave W8. Those of the ships and weapons
- * (docs/adr/0080) are the jump's distance and charge time (FX_R06.04.11), and the shield pulse's
- * impulse per shield point, reach and damage per unit of impulse (FX_R06.04.12). A version 7 file
- * gets them with the values the game ships with.
+ * Tuning format 7 to 8. Version 8 holds the values of wave W8, one version for both its parts
+ * (docs/adr/0083). Those of the ships and weapons (docs/adr/0080) are the jump's distance and
+ * charge time (FX_R06.04.11), and the shield pulse's impulse per shield point, reach and damage per
+ * unit of impulse (FX_R06.04.12). Those of the team modes (docs/adr/0081) are how far beyond
+ * touching a ship reaches a flag or a crystal to take it, and how many crystals a ship carries at
+ * most. A version 7 file gets them with the values the game ships with.
  */
 public final class TuningV7ToV8 implements Migration {
 
-  // The ships' and weapons' names of W8 (docs/adr/0080), kept together.
+  // The ships' and weapons' names (docs/adr/0080), then the team modes' (docs/adr/0081).
   private static final String[] NAMES = {
     "jump.distance",
     "jump.charge",
     "shieldPulse.impulsePerShield",
     "shieldPulse.reach",
-    "shieldPulse.damagePerImpulse"
+    "shieldPulse.damagePerImpulse",
+    "mode.reach",
+    "collect.carry"
   };
 
-  private static final double[] VALUES = {120, 6, 15, 160, 0.012};
+  private static final double[] VALUES = {120, 6, 15, 160, 0.012, 4, 3};
 
   /** Creates the migration. */
   public TuningV7ToV8() {}

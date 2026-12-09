@@ -451,6 +451,17 @@ class TextWalkTest {
     place(seen, editor, hand, EditorSession.Tool.ENEMY, 1500, 1200);
     place(seen, editor, hand, EditorSession.Tool.DOOR, 2200, 1500);
     place(seen, editor, hand, EditorSession.Tool.CARGO, 2600, 1500);
+    // W8's objects of the team modes.
+    place(seen, editor, hand, EditorSession.Tool.BASE, 600, 600);
+    place(seen, editor, hand, EditorSession.Tool.FLAG, 600, 600);
+    place(seen, editor, hand, EditorSession.Tool.BALL, 3000, 1300);
+    place(seen, editor, hand, EditorSession.Tool.CRYSTAL, 1800, 600);
+    place(seen, editor, hand, EditorSession.Tool.HOLD_ZONE, 5400, 3400);
+    // Taken away again: this level is for duels, which have no such objects.
+    for (int k = 0; k < 5; k++) {
+      editor.command(EditorSession.Command.UNDO);
+    }
+    seen.editor(editor);
 
     // A wall round a start point, too short at first, and a zone.
     editor.tool(EditorSession.Tool.WALL);
@@ -951,6 +962,38 @@ class TextWalkTest {
   private static final Set<String> NOT_REACHED =
       new TreeSet<>(
           List.of(
+              // The team modes' setup, display and results (docs/adr/0081): TeamGameTest, in
+              // Swedish; the walk plays no team mode.
+              "setup.battle",
+              "setup.flag",
+              "setup.collect",
+              "setup.ball",
+              "setup.hold",
+              "setup.goal",
+              "setup.mostPoints",
+              "setup.firstToPoints",
+              "setup.time",
+              "setup.minutes",
+              "setup.ships",
+              "setup.teams",
+              "setup.twoTeams",
+              "setup.alone",
+              "hud.teamScore",
+              "hud.ownScore",
+              "hud.timeLeft",
+              "hud.timeToPoints",
+              "hud.carriesFlag",
+              "hud.carriesCrystals",
+              "hud.flagHome",
+              "hud.flagCarried",
+              "hud.flagDropped",
+              "hud.flagAway",
+              "hud.towsBall",
+              "results.teamDraw",
+              "results.teamWon",
+              "results.botWon",
+              "team.red",
+              "team.blue",
               // The shipped cannon uses energy, and the fighter has a weapon.
               "weapon.ammo",
               "weapon.none",

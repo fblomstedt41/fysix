@@ -3,7 +3,7 @@ package net.force2dev.fysix2.format.api;
 import java.util.List;
 
 /**
- * A level as stored on disk, format version 7.
+ * A level as stored on disk, format version 8.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param name name shown to the player
@@ -44,6 +44,16 @@ import java.util.List;
  *     format 7, none for a level of an older version
  * @param cargo cargo a ship carries on its tether (FX_R07.03.12); level format 7, none for a level
  *     of an older version
+ * @param flags the teams' flags of Erövra flaggan (FX_R07.03.13, FX_R09.07); level format 8, none
+ *     for a level of an older version
+ * @param balls the ball of Boll (FX_R07.03.13, FX_R09.01.08); level format 8, none for a level of
+ *     an older version
+ * @param crystals the crystals of Samlarkamp (FX_R07.03.13, FX_R09.01.07); level format 8, none for
+ *     a level of an older version
+ * @param bases the teams' bases and goals of the team modes (FX_R07.03.13); level format 8, none
+ *     for a level of an older version
+ * @param holdZones the zones of Håll zonen (FX_R09.01.09); level format 8, none for a level of an
+ *     older version
  */
 public record LevelDef(
     int formatVersion,
@@ -77,7 +87,12 @@ public record LevelDef(
     List<PathDef> paths,
     List<WaveDef> waves,
     List<DoorDef> doors,
-    List<CargoDef> cargo) {
+    List<CargoDef> cargo,
+    List<FlagDef> flags,
+    List<BallDef> balls,
+    List<CrystalDef> crystals,
+    List<BaseDef> bases,
+    List<HoldZoneDef> holdZones) {
 
   /** The edge is a wall that nothing passes. */
   public static final String EDGE_WALL = "wall";
@@ -112,8 +127,42 @@ public record LevelDef(
    */
   public static final String MODE_MISSION = "mission";
 
+  /**
+   * The mode Strid: points for ships of other teams destroyed, alone or in teams (FX_R09.01.05).
+   * New in level format 8, as are the four modes after it (docs/adr/0081).
+   */
+  public static final String MODE_BATTLE = "battle";
+
+  /** The mode Erövra flaggan: two teams fetch each other's flag (FX_R09.01.06, FX_R09.07). */
+  public static final String MODE_FLAG = "flag";
+
+  /** The mode Samlarkamp: crystals brought home to a base, alone or in teams (FX_R09.01.07). */
+  public static final String MODE_COLLECT = "collect";
+
+  /**
+   * The mode Boll: two teams pull a heavy ball on the tether into the other's goal (FX_R09.01.08).
+   */
+  public static final String MODE_BALL = "ball";
+
+  /** The mode Håll zonen: a point for each second a team alone holds a zone (FX_R09.01.09). */
+  public static final String MODE_HOLD = "hold";
+
+  /** The modes of W8, played alone or in teams with points (docs/adr/0081). */
+  public static final List<String> TEAM_MODES =
+      List.of(MODE_BATTLE, MODE_FLAG, MODE_COLLECT, MODE_BALL, MODE_HOLD);
+
   /** The modes a level can name; more come with later waves. */
-  public static final List<String> MODES = List.of("duel", "race", MODE_WAVES, MODE_MISSION);
+  public static final List<String> MODES =
+      List.of(
+          "duel",
+          "race",
+          MODE_WAVES,
+          MODE_MISSION,
+          MODE_BATTLE,
+          MODE_FLAG,
+          MODE_COLLECT,
+          MODE_BALL,
+          MODE_HOLD);
 
   /** What gravity can be for in a level (FX_R01.08). */
   public static final List<String> ROLES =
@@ -139,6 +188,11 @@ public record LevelDef(
     waves = List.copyOf(waves);
     doors = List.copyOf(doors);
     cargo = List.copyOf(cargo);
+    flags = List.copyOf(flags);
+    balls = List.copyOf(balls);
+    crystals = List.copyOf(crystals);
+    bases = List.copyOf(bases);
+    holdZones = List.copyOf(holdZones);
     if (uniformGravity == null) {
       throw new IllegalArgumentException("uniformGravity must be given; use (0, 0) for none");
     }
@@ -191,6 +245,11 @@ public record LevelDef(
         "none",
         DEFAULT_MIN_VIEW,
         DEFAULT_MAX_VIEW,
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
         List.of(),
         List.of(),
         List.of(),
@@ -281,6 +340,11 @@ public record LevelDef(
         pads,
         zones,
         gates,
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
         List.of(),
         List.of(),
         List.of(),
@@ -384,6 +448,11 @@ public record LevelDef(
         List.of(),
         List.of(),
         List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
         List.of());
   }
 
@@ -483,6 +552,120 @@ public record LevelDef(
         enemies,
         paths,
         waves,
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of(),
+        List.of());
+  }
+
+  /**
+   * A level with everything a level of format 7 had: none of the objects of the team modes.
+   *
+   * @param formatVersion version of the file format
+   * @param name name shown to the player
+   * @param width width of the playing field in e
+   * @param height height of the playing field in e
+   * @param walls solid walls
+   * @param bodies planets and moons
+   * @param freeBodies loose objects
+   * @param spawns start points
+   * @param uniformGravity a pull in a fixed direction over the whole field
+   * @param deadlyWalls true when any contact with a wall destroys a ship
+   * @param description what the level is about
+   * @param builder who built the level
+   * @param edge what the edge of the field does
+   * @param drag the share of its speed an object loses per second
+   * @param fuel how much fuel the ships have
+   * @param modes the modes the level can be played in
+   * @param gravityRole what gravity is for in the level
+   * @param minView the closest the camera comes
+   * @param maxView the farthest the camera goes by itself
+   * @param gravityPoints sources of gravity without a body
+   * @param pads landing pads and stations
+   * @param zones areas with rules of their own
+   * @param gates gates that count when passed
+   * @param turrets cannon turrets
+   * @param pickups pickups
+   * @param containers explosive containers
+   * @param mines mines laid out
+   * @param enemies ships the computer flies
+   * @param paths paths computer ships can follow
+   * @param waves the attacks of the mode Waves
+   * @param doors doors and locks
+   * @param cargo cargo a ship carries on its tether
+   */
+  public LevelDef(
+      int formatVersion,
+      String name,
+      double width,
+      double height,
+      List<WallDef> walls,
+      List<BodyDef> bodies,
+      List<FreeBodyDef> freeBodies,
+      List<SpawnDef> spawns,
+      Point uniformGravity,
+      boolean deadlyWalls,
+      String description,
+      String builder,
+      String edge,
+      double drag,
+      String fuel,
+      List<String> modes,
+      String gravityRole,
+      double minView,
+      double maxView,
+      List<GravityPointDef> gravityPoints,
+      List<PadDef> pads,
+      List<ZoneDef> zones,
+      List<GateDef> gates,
+      List<TurretDef> turrets,
+      List<PickupDef> pickups,
+      List<ContainerDef> containers,
+      List<MineDef> mines,
+      List<EnemyDef> enemies,
+      List<PathDef> paths,
+      List<WaveDef> waves,
+      List<DoorDef> doors,
+      List<CargoDef> cargo) {
+    this(
+        formatVersion,
+        name,
+        width,
+        height,
+        walls,
+        bodies,
+        freeBodies,
+        spawns,
+        uniformGravity,
+        deadlyWalls,
+        description,
+        builder,
+        edge,
+        drag,
+        fuel,
+        modes,
+        gravityRole,
+        minView,
+        maxView,
+        gravityPoints,
+        pads,
+        zones,
+        gates,
+        turrets,
+        pickups,
+        containers,
+        mines,
+        enemies,
+        paths,
+        waves,
+        doors,
+        cargo,
+        List.of(),
+        List.of(),
+        List.of(),
         List.of(),
         List.of());
   }

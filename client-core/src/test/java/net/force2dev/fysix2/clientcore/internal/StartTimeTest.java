@@ -59,7 +59,13 @@ class StartTimeTest {
                 data.levelNames("race"),
                 data.ruleNames(),
                 data.ruleLives());
-        setup.mode = mode;
+        java.util.List<java.util.List<String>> team = new java.util.ArrayList<>();
+        for (String each : net.force2dev.fysix2.format.api.LevelDef.TEAM_MODES) {
+          team.add(data.levelNames(each));
+        }
+        setup.teamLevels(team, java.util.Collections.nCopies(team.size(), Integer.MAX_VALUE));
+        // The duel's, the race's and the waves' as before; a team mode by its place in the menu.
+        setup.mode = mode < 3 ? mode : DuelSetup.modeIndex(name);
         setup.level = level;
         long before = System.nanoTime();
         GameMatch match =

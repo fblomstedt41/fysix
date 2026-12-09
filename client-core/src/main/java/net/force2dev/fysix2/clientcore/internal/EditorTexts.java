@@ -348,6 +348,49 @@ final class EditorTexts {
         "CargoDef.fragility",
         "field.cargoDef.fragility",
         "fieldHelp.cargoDef.fragility");
+    field(labels, help, "SpawnDef.team", "field.spawnDef.team", "fieldHelp.spawnDef.team");
+    field(labels, help, "FlagDef.id", "field.flagDef.id", "fieldHelp.flagDef.id");
+    field(labels, help, "FlagDef.x", "field.flagDef.x", "fieldHelp.flagDef.x");
+    field(labels, help, "FlagDef.y", "field.flagDef.y", "fieldHelp.flagDef.y");
+    field(labels, help, "FlagDef.radius", "field.flagDef.radius", "fieldHelp.flagDef.radius");
+    field(labels, help, "FlagDef.mass", "field.flagDef.mass", "fieldHelp.flagDef.mass");
+    field(labels, help, "FlagDef.team", "field.flagDef.team", "fieldHelp.flagDef.team");
+    field(labels, help, "BallDef.id", "field.ballDef.id", "fieldHelp.ballDef.id");
+    field(labels, help, "BallDef.x", "field.ballDef.x", "fieldHelp.ballDef.x");
+    field(labels, help, "BallDef.y", "field.ballDef.y", "fieldHelp.ballDef.y");
+    field(labels, help, "BallDef.radius", "field.ballDef.radius", "fieldHelp.ballDef.radius");
+    field(labels, help, "BallDef.mass", "field.ballDef.mass", "fieldHelp.ballDef.mass");
+    field(labels, help, "CrystalDef.id", "field.crystalDef.id", "fieldHelp.crystalDef.id");
+    field(labels, help, "CrystalDef.x", "field.crystalDef.x", "fieldHelp.crystalDef.x");
+    field(labels, help, "CrystalDef.y", "field.crystalDef.y", "fieldHelp.crystalDef.y");
+    field(
+        labels,
+        help,
+        "CrystalDef.radius",
+        "field.crystalDef.radius",
+        "fieldHelp.crystalDef.radius");
+    field(labels, help, "CrystalDef.mass", "field.crystalDef.mass", "fieldHelp.crystalDef.mass");
+    field(labels, help, "BaseDef.id", "field.baseDef.id", "fieldHelp.baseDef.id");
+    field(labels, help, "BaseDef.x", "field.baseDef.x", "fieldHelp.baseDef.x");
+    field(labels, help, "BaseDef.y", "field.baseDef.y", "fieldHelp.baseDef.y");
+    field(labels, help, "BaseDef.radius", "field.baseDef.radius", "fieldHelp.baseDef.radius");
+    field(labels, help, "BaseDef.team", "field.baseDef.team", "fieldHelp.baseDef.team");
+    field(labels, help, "HoldZoneDef.id", "field.holdZoneDef.id", "fieldHelp.holdZoneDef.id");
+    field(labels, help, "HoldZoneDef.x", "field.holdZoneDef.x", "fieldHelp.holdZoneDef.x");
+    field(labels, help, "HoldZoneDef.y", "field.holdZoneDef.y", "fieldHelp.holdZoneDef.y");
+    field(labels, help, "HoldZoneDef.body", "field.holdZoneDef.body", "fieldHelp.holdZoneDef.body");
+    field(
+        labels,
+        help,
+        "HoldZoneDef.inner",
+        "field.holdZoneDef.inner",
+        "fieldHelp.holdZoneDef.inner");
+    field(
+        labels,
+        help,
+        "HoldZoneDef.outer",
+        "field.holdZoneDef.outer",
+        "fieldHelp.holdZoneDef.outer");
     LABELS = Collections.unmodifiableMap(labels);
     HELP = Collections.unmodifiableMap(help);
 
@@ -362,6 +405,11 @@ final class EditorTexts {
     choices.put("LevelDef.modes=race", "choice.mode.race");
     choices.put("LevelDef.modes=waves", "choice.mode.waves");
     choices.put("LevelDef.modes=mission", "choice.mode.mission");
+    choices.put("LevelDef.modes=battle", "choice.mode.battle");
+    choices.put("LevelDef.modes=flag", "choice.mode.flag");
+    choices.put("LevelDef.modes=collect", "choice.mode.collect");
+    choices.put("LevelDef.modes=ball", "choice.mode.ball");
+    choices.put("LevelDef.modes=hold", "choice.mode.hold");
     choices.put("LevelDef.gravityRole=sling", "choice.role.sling");
     choices.put("LevelDef.gravityRole=shelter", "choice.role.shelter");
     choices.put("LevelDef.gravityRole=obstacle", "choice.role.obstacle");

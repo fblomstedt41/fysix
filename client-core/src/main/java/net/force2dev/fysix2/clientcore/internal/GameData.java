@@ -33,7 +33,8 @@ public final class GameData {
 
   /**
    * The levels that ship with the game, in the order the menu offers them: five for the duel, two
-   * of them caves, five for the race (FX_R09.11), and one for the waves (FX_R09.01.04).
+   * of them caves, five for the race (FX_R09.11), one for the waves (FX_R09.01.04), and five for
+   * the team modes, three for each (FX_R09.17, docs/adr/0081).
    */
   public static final List<String> LEVELS =
       List.of(
@@ -47,10 +48,16 @@ public final class GameData {
           "levels/kanalen.json",
           "levels/brunnen.json",
           "levels/solvinden.json",
-          "levels/vagbrytaren.json");
+          "levels/vagbrytaren.json",
+          "levels/dubbelstjarnan.json",
+          "levels/mankarusellen.json",
+          "levels/brunnarna.json",
+          "levels/vagskalen.json",
+          "levels/fyrklovern.json");
 
   /** The modes the game offers, in the order the menu offers them (FX_R09.02). */
-  static final List<String> MODES = List.of("duel", "race", "waves");
+  static final List<String> MODES =
+      List.of("duel", "race", "waves", "battle", "flag", "collect", "ball", "hold");
 
   /**
    * The shipped missions, in the order the menu offers them (FX_R09.01.03, docs/adr/0067): the
@@ -341,6 +348,9 @@ public final class GameData {
     return names;
   }
 
+  /** The time limit a team mode's level is checked with: any will do (docs/adr/0081). */
+  private static final double CHECKED_SECONDS = 120;
+
   /**
    * Throws, naming the level, when four ships of a class cannot play it under every rule set. A
    * shipped level is judged with every class a player may fly (FX_R13.10); a player's own level,
@@ -357,15 +367,22 @@ public final class GameData {
           if (MatchSetup.MISSION.equals(mode)) {
             continue;
           }
+          boolean team = LevelDef.TEAM_MODES.contains(mode);
           List<Pilot> pilots = new ArrayList<>();
           for (int i = 0; i < 4; i++) {
-            // In the mode Waves the players fly together (FX_R09.01.04).
+            // In the mode Waves the players fly together (FX_R09.01.04); in a team mode in two
+            // teams, as the setup offers first (docs/adr/0081).
             pilots.add(
-                new Pilot(classes.get(c), MatchSetup.WAVES.equals(mode) ? 0 : i, set.lives()));
+                new Pilot(
+                    classes.get(c),
+                    MatchSetup.WAVES.equals(mode) ? 0 : team ? i % 2 : i,
+                    set.lives()));
           }
+          // A team mode is played with a time limit, the shortest the setup offers will do.
+          RuleSet played = team ? GameMatch.timed(set, CHECKED_SECONDS) : set;
           List<String> problems =
               Simulations.check(
-                  new MatchSetup(level, tuning, set, weapons(), pilots, 0L, mode, enemyShips));
+                  new MatchSetup(level, tuning, played, weapons(), pilots, 0L, mode, enemyShips));
           if (!problems.isEmpty()) {
             // The level, the tuning and the ship class are only wrong together: all are named.
             throw new FormatException(
