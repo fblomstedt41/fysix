@@ -101,7 +101,8 @@ class GameViewTest {
     /** A match of any setup, such as a mission, flown by player 1 in slot 0. */
     Duel(MatchSetup setup) {
       sim = Simulations.create(setup);
-      for (int i = 0; i < setup.pilots().size(); i++) {
+      // An input for every slot, the computer's ships' among them, such as a mother ship's.
+      for (int i = 0; i < sim.view().shipCount(); i++) {
         controls.add(PlayerInput.NONE);
       }
       SettingsDef settings = InputMapperTest.shipped();
@@ -1541,17 +1542,72 @@ class GameViewTest {
 
   @Test
   @Krav("FX_R14.17")
-  void shipsAndShotsAreDrawnAfterEveryParticleFlashAndPuffOfSmoke() {
+  void shipsShotsMotherShipsTeamRingsAndCarriedFlagsAreDrawnAfterEveryEffect() {
     Duel duel = new Duel(stillSpace(), "modern", 2, split(false));
     duel.controls.set(0, new PlayerInput(0f, 1f, PlayerInput.BUTTON_FIRE, Float.NaN));
     duel.frames(40);
     // An explosion over the first ship's way: a flash, sparks and smoke on top of it.
     explode(duel, duel.sim.view().ship(0).x(), duel.sim.view().ship(0).y() + 150, 8000);
     duel.frames(1);
+    assertDrawnAfterEffects(
+        duel,
+        shape ->
+            (shape instanceof DrawList.Dot && shape.colour() == Palette.SHIP)
+                || (shape instanceof DrawList.Polyline line
+                    && line.closed()
+                    && (line.colour() == Palette.SHIP || line.colour() == Palette.FLAME)),
+        "a ship or a shot");
+    // A mother ship is a ship (FX_R12.08): smoke over its bow does not hide its parts, each a
+    // ring, a disc, a barrel or a cross in the computer's colour, or the shield's white rings.
+    Duel mother = new Duel(motherShipMatch());
+    mother.frames(10);
+    var carrier = mother.sim.view().motherShips().get(0);
+    explode(mother, carrier.x() + 150, carrier.y(), 8000);
+    mother.frames(1);
+    assertDrawnAfterEffects(
+        mother,
+        shape ->
+            (shape instanceof DrawList.Disc disc
+                    && (disc.colour() == Palette.EMBER
+                        || (disc.colour() == Palette.LIGHT && !disc.filled())))
+                || (shape instanceof DrawList.Polyline line && line.colour() == Palette.EMBER),
+        "a mother ship's part");
+    // In a flag match the first ship, of the red team, carries the blue flag: the flag over it,
+    // and the ring of each ship's team, are drawn over the smoke as the ships are.
+    Duel flag = new Duel(flagMatch());
+    flag.frames(2);
+    assertEquals(0, flag.sim.view().teams().flags().get(1).carrier(), "the blue flag is carried");
+    explode(flag, flag.sim.view().ship(0).x(), flag.sim.view().ship(0).y() + 150, 8000);
+    flag.frames(1);
+    assertDrawnAfterEffects(
+        flag,
+        shape ->
+            shape instanceof DrawList.Polyline line
+                && line.closed()
+                && line.size() == 3
+                && line.colour() == Palette.WALL,
+        "the carried blue flag's pennant");
+    assertDrawnAfterEffects(
+        flag,
+        shape ->
+            shape instanceof DrawList.Disc disc
+                && !disc.filled()
+                && disc.strength() == 0.6f
+                && (disc.colour() == Palette.EMBER || disc.colour() == Palette.WALL),
+        "a team's ring");
+  }
+
+  /**
+   * Asserts that a pane's scene has a flash, sparks and smoke, and that every shape of a kind comes
+   * after the last of them, so that none is drawn over it.
+   */
+  private static void assertDrawnAfterEffects(
+      Duel duel, java.util.function.Predicate<DrawList.Shape> kind, String what) {
     List<DrawList.Shape> shapes = duel.panes().get(0).scene().shapes();
     int lastEffect = -1;
-    int firstShipOrShot = Integer.MAX_VALUE;
+    int first = Integer.MAX_VALUE;
     int effects = 0;
+    int flashes = 0;
     for (int i = 0; i < shapes.size(); i++) {
       DrawList.Shape shape = shapes.get(i);
       boolean particle =
@@ -1559,22 +1615,81 @@ class GameViewTest {
               && List.of(Palette.FLAME, Palette.EMBER, Palette.SMOKE).contains(shape.colour());
       boolean flash =
           shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.LIGHT;
-      boolean shot = shape instanceof DrawList.Dot && shape.colour() == Palette.SHIP;
-      boolean ship =
-          shape instanceof DrawList.Polyline line
-              && line.closed()
-              && (line.colour() == Palette.SHIP || line.colour() == Palette.FLAME);
       if (particle || flash) {
         lastEffect = i;
         effects++;
-      }
-      if (shot || ship) {
-        firstShipOrShot = Math.min(firstShipOrShot, i);
+        flashes += flash ? 1 : 0;
+      } else if (kind.test(shape)) {
+        first = Math.min(first, i);
       }
     }
-    assertTrue(effects > 100, "exhaust, sparks, smoke and a flash: " + effects);
-    assertTrue(firstShipOrShot < shapes.size(), "a ship or a shot");
-    assertTrue(lastEffect < firstShipOrShot, lastEffect + " is after " + firstShipOrShot);
+    assertTrue(effects > 100 && flashes > 0, "sparks, smoke and a flash: " + effects);
+    assertTrue(first < shapes.size(), what);
+    assertTrue(lastEffect < first, what + " at " + first + " is under an effect at " + lastEffect);
+  }
+
+  /** The shipped mother ship guarding 1200 e before the first of two fighters in still space. */
+  private static MatchSetup motherShipMatch() {
+    LevelDef level =
+        MotherShipCameraTest.withMother(
+            stillSpace(),
+            new net.force2dev.fysix2.format.api.MotherShipDef(
+                "moder", "enemy-carrier", 6200, 10_000, 180, 1, "guard", ""));
+    return new MatchSetup(
+        level,
+        read("data/tuning.json", Formats::readTuning),
+        read("data/rules/modern.json", Formats::readRules),
+        List.of(
+            read("data/weapons/cannon.json", Formats::readWeapon),
+            read("data/weapons/bomb.json", Formats::readWeapon),
+            read("data/weapons/spreader.json", Formats::readWeapon)),
+        List.of(
+            new Pilot(read("data/ships/fighter.json", Formats::readShip), 0, 3),
+            new Pilot(read("data/ships/fighter.json", Formats::readShip), 0, 3)),
+        0L,
+        MatchSetup.DUEL,
+        List.of(
+            read("data/ships/enemy-carrier.json", Formats::readShip),
+            read("data/ships/enemy-drone.json", Formats::readShip)));
+  }
+
+  /**
+   * Erövra flaggan on Dubbelstjärnan, two ships: the red team's first start point moved to touch
+   * the blue flag at home, so that the red ship takes it in the first step.
+   */
+  private static MatchSetup flagMatch() {
+    String file;
+    try {
+      file =
+          Files.readString(
+              Path.of(System.getProperty("fysix.assets")).resolve("levels/dubbelstjarnan.json"));
+    } catch (IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+    // The blue flag stands at (4600, 1500) with a radius of 7; a fighter's is 6.
+    String moved = file.replaceFirst("\"x\": 600,", "\"x\": 4585,");
+    moved = moved.replaceFirst("\"y\": 1250,", "\"y\": 1500,");
+    LevelDef level =
+        Formats.readLevel(
+            new java.io.ByteArrayInputStream(
+                moved.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+            "dubbelstjarnan");
+    ShipDef fighter = read("data/ships/fighter.json", Formats::readShip);
+    return new MatchSetup(
+        level,
+        read("data/tuning.json", Formats::readTuning),
+        net.force2dev.fysix2.clientcore.internal.ShippedMatches.timed(
+            GameSessionTest.data(java.util.Map.of()), 300),
+        List.of(
+            read("data/weapons/cannon.json", Formats::readWeapon),
+            read("data/weapons/bomb.json", Formats::readWeapon)),
+        List.of(new Pilot(fighter, 0, 3), new Pilot(fighter, 1, 3)),
+        0L,
+        MatchSetup.FLAG,
+        List.of(),
+        null,
+        "medium",
+        3);
   }
 
   @Test

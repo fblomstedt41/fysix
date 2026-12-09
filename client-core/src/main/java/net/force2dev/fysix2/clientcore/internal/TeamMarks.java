@@ -51,13 +51,12 @@ final class TeamMarks {
     }
   }
 
-  /** What a match of a team mode shows under the ships: bases, zones, carried flags and teams. */
+  /** What a match of a team mode shows on the ground, under all that flies: bases and zones. */
   static void add(WorldView view, CameraState camera, int width, int height, DrawList out) {
     TeamStatus teams = view.teams();
     if (!teams.on()) {
       return;
     }
-    double scale = Camera.screenScale(height);
     for (BaseDef base : view.bases()) {
       base(base, camera, width, height, out);
     }
@@ -73,6 +72,18 @@ final class TeamMarks {
           height,
           out);
     }
+  }
+
+  /**
+   * What a match of a team mode shows with the ships, over the smoke and sparks (FX_R14.17): the
+   * flags and crystals they carry, and the ring of each ship's team.
+   */
+  static void addCarried(WorldView view, CameraState camera, int width, int height, DrawList out) {
+    TeamStatus teams = view.teams();
+    if (!teams.on()) {
+      return;
+    }
+    double scale = Camera.screenScale(height);
     for (FlagStatus flag : teams.flags()) {
       if (flag.carrier() >= 0) {
         ShipState ship = view.ship(flag.carrier());

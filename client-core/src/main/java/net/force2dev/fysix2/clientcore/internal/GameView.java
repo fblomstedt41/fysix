@@ -716,10 +716,13 @@ public final class GameView {
             height,
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
-              MotherMarks.add(view, computerShapes, camera, width, height, under);
               TeamMarks.add(view, camera, width, height, under);
               addGates(view, camera, width, height, owners, under);
               MissionMarks.draw(goals, camera, width, height, under);
+            },
+            over -> {
+              MotherMarks.add(view, computerShapes, camera, width, height, over);
+              TeamMarks.addCarried(view, camera, width, height, over);
             });
     return new GamePane(
         x,

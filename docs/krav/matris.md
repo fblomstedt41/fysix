@@ -213,7 +213,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R14.13 | Ska | pågår | `AudioTest.aLargerExplosionIsHeardDeeperAndFartherAway`, `GameViewTest.aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore`, `ExplosionTest.theHeavierTheWreckTheMoreShrapnelUpToTheMost`, `OffAxisTest.aHeavierAsteroidExplodesInALargerWaveWithMoreShrapnel` | – |
 | FX_R14.14 | Bör | klar | `GameViewTest.aShipsContactThrowsSparksInProportionToHowHardItHit`, `GameViewTest.aHitOnTheShieldShowsTheSideItCameFromAndFades` | – |
 | FX_R14.16 | Ska | pågår | `GameSessionTest.eachEffectHasItsOwnRowAndTurningOneDownLeavesTheOthers`, `GameViewTest.eachEffectAtHalfIsDrawnAtHalf`, `GameViewTest.eachEffectFollowsItsOwnSettingAndNoOther`, `GameViewTest.withEveryEffectAtNothingTheGameIsDrawnWhole`, `GameViewTest.withTheEffectsAtNothingNoRingBendsThePicture`, `FormatsTest.aVersionOneSettingsFileGivesEachEffectTheShareItHadAndEachIsCheckedOnItsOwn` | – |
-| FX_R14.17 | Ska | klar | `GameViewTest.shipsAndShotsAreDrawnAfterEveryParticleFlashAndPuffOfSmoke` | – |
+| FX_R14.17 | Ska | klar | `GameViewTest.shipsShotsMotherShipsTeamRingsAndCarriedFlagsAreDrawnAfterEveryEffect` | – |
 | FX_R18.17 | Bör | klar | `StepTimeTest.aStepAllocatesNothingForEachObjectItMoves` | – |
 | FX_R19.02 | Ska | pågår | `StepTimeTest.aStepTakesAtMostFourMillisecondsOnAverageUnderFullLoad` | – |
 

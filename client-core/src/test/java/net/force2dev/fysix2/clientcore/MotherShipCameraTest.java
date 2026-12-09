@@ -80,7 +80,8 @@ class MotherShipCameraTest {
         .view();
   }
 
-  private static LevelDef withMother(LevelDef level, MotherShipDef mother) {
+  /** The level with a mother ship. */
+  static LevelDef withMother(LevelDef level, MotherShipDef mother) {
     return new LevelDef(
         level.formatVersion(),
         level.name(),
