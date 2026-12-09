@@ -102,6 +102,7 @@ final class EditorCanvas {
       field(m, aids, camera, scale, out);
     }
     LevelMarks.addPlaced(level, m.turretRadius(), camera, w, h, out);
+    MotherMarks.addPlaced(level.motherShips(), m.data.enemyShips, camera, w, h, out);
     for (PathDef path : level.paths()) {
       pathLine(path, camera, w, h, scale, out);
     }

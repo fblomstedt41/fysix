@@ -3,20 +3,20 @@
   "id": "enemy-carrier",
   "shape": [
     {
-      "x": 176,
+      "x": 178,
       "y": 0
     },
     {
-      "x": 130,
-      "y": 58
+      "x": 135,
+      "y": 66
     },
     {
       "x": 60,
-      "y": 72
+      "y": 80
     },
     {
       "x": -110,
-      "y": 72
+      "y": 80
     },
     {
       "x": -176,
@@ -28,15 +28,15 @@
     },
     {
       "x": -110,
-      "y": -72
+      "y": -80
     },
     {
       "x": 60,
-      "y": -72
+      "y": -80
     },
     {
-      "x": 130,
-      "y": -58
+      "x": 135,
+      "y": -66
     }
   ],
   "radius": 180,
@@ -61,7 +61,7 @@
       {
         "id": "bog",
         "kind": "hull",
-        "x": 145,
+        "x": 150,
         "y": 0,
         "radius": 28,
         "hull": 150,
@@ -74,8 +74,8 @@
         "id": "babord1",
         "kind": "hull",
         "x": 115,
-        "y": 34,
-        "radius": 30,
+        "y": 42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -86,8 +86,8 @@
         "id": "babord2",
         "kind": "hull",
         "x": 60,
-        "y": 34,
-        "radius": 30,
+        "y": 42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -98,8 +98,8 @@
         "id": "babord3",
         "kind": "hull",
         "x": 5,
-        "y": 34,
-        "radius": 30,
+        "y": 42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -110,8 +110,8 @@
         "id": "babord4",
         "kind": "hull",
         "x": -50,
-        "y": 34,
-        "radius": 30,
+        "y": 42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -122,8 +122,8 @@
         "id": "babord5",
         "kind": "hull",
         "x": -105,
-        "y": 34,
-        "radius": 30,
+        "y": 42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -134,8 +134,8 @@
         "id": "styrbord1",
         "kind": "hull",
         "x": 115,
-        "y": -34,
-        "radius": 30,
+        "y": -42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -146,8 +146,8 @@
         "id": "styrbord2",
         "kind": "hull",
         "x": 60,
-        "y": -34,
-        "radius": 30,
+        "y": -42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -158,8 +158,8 @@
         "id": "styrbord3",
         "kind": "hull",
         "x": 5,
-        "y": -34,
-        "radius": 30,
+        "y": -42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -170,8 +170,8 @@
         "id": "styrbord4",
         "kind": "hull",
         "x": -50,
-        "y": -34,
-        "radius": 30,
+        "y": -42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -182,8 +182,8 @@
         "id": "styrbord5",
         "kind": "hull",
         "x": -105,
-        "y": -34,
-        "radius": 30,
+        "y": -42,
+        "radius": 32,
         "hull": 120,
         "weapon": "",
         "directionDegrees": 0,
@@ -193,10 +193,22 @@
       {
         "id": "sköld",
         "kind": "shield",
-        "x": 95,
+        "x": 102,
         "y": 0,
         "radius": 20,
         "hull": 150,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "pansar",
+        "kind": "hull",
+        "x": 62,
+        "y": 0,
+        "radius": 20,
+        "hull": 500,
         "weapon": "",
         "directionDegrees": 0,
         "fieldOfViewDegrees": 0,
@@ -218,9 +230,9 @@
         "id": "hangar",
         "kind": "hangar",
         "x": -40,
-        "y": -58,
+        "y": -66,
         "radius": 18,
-        "hull": 150,
+        "hull": 100,
         "weapon": "",
         "directionDegrees": -90,
         "fieldOfViewDegrees": 0,
@@ -242,7 +254,7 @@
         "id": "framtorn-babord",
         "kind": "turret",
         "x": 75,
-        "y": 66,
+        "y": 82,
         "radius": 10,
         "hull": 80,
         "weapon": "spreader",
@@ -254,7 +266,7 @@
         "id": "framtorn-styrbord",
         "kind": "turret",
         "x": 75,
-        "y": -66,
+        "y": -82,
         "radius": 10,
         "hull": 80,
         "weapon": "spreader",
@@ -266,7 +278,7 @@
         "id": "aktertorn-babord",
         "kind": "turret",
         "x": -95,
-        "y": 66,
+        "y": 82,
         "radius": 10,
         "hull": 80,
         "weapon": "spreader",
@@ -278,7 +290,7 @@
         "id": "aktertorn-styrbord",
         "kind": "turret",
         "x": -95,
-        "y": -66,
+        "y": -82,
         "radius": 10,
         "hull": 80,
         "weapon": "spreader",
@@ -288,12 +300,12 @@
       }
     ],
     "maxSpeed": 25,
-    "sight": 1500,
+    "sight": 2000,
     "standoff": 500,
     "launchShip": "enemy-drone",
-    "launchEvery": 8,
-    "launchMost": 2,
-    "launchTotal": 6,
+    "launchEvery": 20,
+    "launchMost": 1,
+    "launchTotal": 4,
     "pull": 6,
     "pullRange": 700
   }

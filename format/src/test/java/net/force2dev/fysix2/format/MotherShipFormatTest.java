@@ -99,7 +99,7 @@ class MotherShipFormatTest {
         json.replace("\"kind\": \"hangar\"", "\"kind\": \"hull\"")
             .replace("\"directionDegrees\": -90,", "\"directionDegrees\": 0,"),
         "needs a hangar");
-    assertShipRefused(json.replace("\"launchMost\": 2", "\"launchMost\": 17"), "launchMost");
+    assertShipRefused(json.replace("\"launchMost\": 1", "\"launchMost\": 17"), "launchMost");
     assertShipRefused(json.replace("\"pullRange\": 700", "\"pullRange\": 100"), "pullRange");
     assertShipRefused(json.replace("\"maxSpeed\": 25", "\"maxSpeed\": 0"), "maxSpeed");
     assertShipRefused(json.replace("\"id\": \"babord2\"", "\"id\": \"babord1\""), "more than once");

@@ -1,0 +1,104 @@
+{
+  "formatVersion" : 8,
+  "name" : "Belägringen",
+  "width" : 6000.0,
+  "height" : 4000.0,
+  "walls" : [ ],
+  "bodies" : [ {
+    "id" : "Skyddet",
+    "x" : 3300.0,
+    "y" : 3300.0,
+    "radius" : 220.0,
+    "surfaceGravity" : 60.0,
+    "falloff" : 2.0,
+    "range" : 1100.0,
+    "orbit" : null,
+    "slingBonus" : 0.0,
+    "star" : null
+  } ],
+  "freeBodies" : [ ],
+  "spawns" : [ {
+    "x" : 3800.0,
+    "y" : 1300.0,
+    "headingDegrees" : 180.0,
+    "team" : -1
+  } ],
+  "uniformGravity" : {
+    "x" : 0.0,
+    "y" : 0.0
+  },
+  "deadlyWalls" : false,
+  "description" : "Uppdraget Belägringens bana: moderskeppet Härskaren går längs fältets mitt mot stationen i öster. Planeten Skyddet norr om dess väg är ett skydd: ett torn skjuter inte genom en kropp, och bakom den vilar skeppet. Gravitationen är här ett skydd, och moderskeppets egen svaga dragning drar den som kommer nära.",
+  "builder" : "Fysix",
+  "edge" : "wall",
+  "drag" : 0.0,
+  "fuel" : "unlimited",
+  "modes" : [ "mission" ],
+  "gravityRole" : "shelter",
+  "minView" : 160.0,
+  "maxView" : 2400.0,
+  "gravityPoints" : [ ],
+  "pads" : [ ],
+  "zones" : [ {
+    "id" : "stationen",
+    "points" : [ {
+      "x" : 4600.0,
+      "y" : 1200.0
+    }, {
+      "x" : 6000.0,
+      "y" : 1200.0
+    }, {
+      "x" : 6000.0,
+      "y" : 2800.0
+    }, {
+      "x" : 4600.0,
+      "y" : 2800.0
+    } ],
+    "gravity" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "drag" : 0.0,
+    "current" : {
+      "x" : 0.0,
+      "y" : 0.0
+    },
+    "damage" : 0.0,
+    "noFire" : false
+  } ],
+  "gates" : [ ],
+  "turrets" : [ ],
+  "pickups" : [ ],
+  "containers" : [ ],
+  "mines" : [ ],
+  "enemies" : [ ],
+  "paths" : [ {
+    "id" : "anfallet",
+    "points" : [ {
+      "x" : 800.0,
+      "y" : 2000.0
+    }, {
+      "x" : 4800.0,
+      "y" : 2000.0
+    } ],
+    "loop" : false
+  } ],
+  "waves" : [ ],
+  "doors" : [ ],
+  "cargo" : [ ],
+  "flags" : [ ],
+  "balls" : [ ],
+  "crystals" : [ ],
+  "bases" : [ ],
+  "holdZones" : [ ],
+  "motherShips" : [ {
+    "id" : "Härskaren",
+    "ship" : "enemy-carrier",
+    "x" : 800.0,
+    "y" : 2000.0,
+    "headingDegrees" : 0.0,
+    "team" : 1,
+    "behaviour" : "path",
+    "path" : "anfallet"
+  } ]
+}

@@ -716,6 +716,7 @@ public final class GameView {
             height,
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
+              MotherMarks.add(view, computerShapes, camera, width, height, under);
               TeamMarks.add(view, camera, width, height, under);
               addGates(view, camera, width, height, owners, under);
               MissionMarks.draw(goals, camera, width, height, under);
@@ -961,6 +962,10 @@ public final class GameView {
     }
     if (status.invulnerable() > 0 && !status.destroyed()) {
       lines.add(texts.format("hud.protected", Texts.number(status.invulnerable(), 1)));
+    }
+    if (!status.destroyed()) {
+      // A mother ship near: its parts and what is left of them (FX_R03.12, docs/adr/0084).
+      MotherMarks.display(view, state, tuning.cameraFightDistance(), texts, lines);
     }
     // The points of the player's aerobatics, and the stunt just flown (FX_R13.05).
     stunts.display(slot, texts, lines);

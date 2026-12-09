@@ -351,11 +351,14 @@ class MotherShipTest {
   @Krav("FX_R12.08")
   void itLaunchesFightersIntoItsOwnSlotsUntilItsHangarIsLost() {
     // The players' slots first; the mother ship's two fighters' slots after them.
-    Simulation sim = Simulations.create(match(level(3000, 4200, 0), carrier(), pilot(0), pilot(0)));
+    Simulation sim =
+        Simulations.create(match(level(4200, 3000, 180), carrier(), pilot(0), pilot(0)));
     assertEquals(4, sim.view().shipCount());
     assertTrue(sim.view().status(2).destroyed() && sim.view().status(3).destroyed());
+    run(sim, 2 * 120 - 1, Map.of());
+    assertTrue(sim.view().status(2).destroyed(), "not before a launch's time");
     run(sim, 1, Map.of());
-    assertFalse(sim.view().status(2).destroyed(), "a fighter is launched at once");
+    assertFalse(sim.view().status(2).destroyed(), "a fighter a launch's time after it sees one");
     assertEquals(1, sim.view().status(2).team());
     assertEquals("hunt", sim.view().enemy(2).behaviour());
     assertEquals("enemy-drone", sim.view().enemy(2).ship());
@@ -363,13 +366,17 @@ class MotherShipTest {
     MotherShipState.Part hangar = part(sim, "hangar");
     assertTrue(fighter.y() < hangar.y(), "out of its door, to the right of the nose");
     run(sim, 2 * 120, Map.of());
-    assertFalse(sim.view().status(3).destroyed(), "the second after the pause");
+    assertEquals(1, state(sim).fightersLeft(), "the second after the pause");
+    for (int slot = 2; slot < 4; slot++) {
+      ShipState launched = sim.view().ship(slot);
+      assertFalse(sim.view().status(slot).destroyed(), "in play: slot " + slot + " " + launched);
+    }
     run(sim, 4 * 120, Map.of());
     assertEquals(4, sim.view().shipCount(), "no more than two at once: no more slots");
     assertEquals(1, state(sim).fightersLeft());
     // Its hangar lost, it launches no more.
     Simulation lost =
-        Simulations.create(match(level(3000, 4200, 0), carrier(), pilot(0), pilot(0)));
+        Simulations.create(match(level(4200, 3000, 180), carrier(), pilot(0), pilot(0)));
     for (int k = 0; k < 40 && !part(lost, "hangar").destroyed(); k++) {
       MotherShipState.Part at = part(lost, "hangar");
       lost.step(

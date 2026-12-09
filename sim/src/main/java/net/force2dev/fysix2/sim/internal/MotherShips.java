@@ -43,10 +43,11 @@ import net.force2dev.fysix2.sim.api.SimEvent;
  * the last hangar is lost it launches no more fighters. When the core is lost the whole ship is
  * destroyed: every part left breaks up, and the ship explodes as an object of its class's mass.
  *
- * <p><b>Its fighters.</b> While a hangar stands, fighters are left, a ship of another team is
- * within its sight and fewer of its fighters are in play than it may have, it launches one every
- * {@code launchEvery} seconds through its first standing hangar's door, into the first of its slots
- * that is free, with the mother ship's velocity. A fighter hunts; the bots fly it.
+ * <p><b>Its fighters.</b> While a hangar stands and fighters are left, it readies one in {@code
+ * launchEvery} seconds of seeing a ship of another team within its sight, and launches it when
+ * fewer of its fighters are in play than it may have: through its first standing hangar's door,
+ * into the first of its slots that is free, with the mother ship's velocity. So the first comes a
+ * launch's time after it first sees an enemy. A fighter hunts; the bots fly it.
  *
  * <p>Ships of the mother ship's own team do not hurt its parts, unless the rules let teammates hurt
  * each other.
@@ -178,6 +179,8 @@ final class MotherShips {
       heading[m] = StrictMath.toRadians(def.headingDegrees());
       shield[m] = this.classes[m].shield();
       way[m] = 1;
+      // Its first fighter comes a launch's time after it first sees a ship of another team.
+      cooldown[m] = (int) StrictMath.round(kinds[m].launchEvery() * SimConstants.TICKS_PER_SECOND);
       List<PartDef> parts = kinds[m].parts();
       lost[m] = new boolean[parts.size()];
       body[m] = new int[parts.size()];
@@ -589,7 +592,6 @@ final class MotherShips {
           shield[m] = StrictMath.min(ship.shield(), shield[m] + ship.shieldRate() * DT);
         }
       }
-      cooldown[m] = StrictMath.max(0, cooldown[m] - 1);
       launch(m);
     }
   }
@@ -627,9 +629,14 @@ final class MotherShips {
     MotherDef kind = kinds[m];
     if (kind.launchShip().isEmpty()
         || computers == null
-        || cooldown[m] > 0
         || launchedCount[m] >= kind.launchTotal()
+        || !standing(m, PartDef.HANGAR)
         || target(m) < 0) {
+      return;
+    }
+    // The hangar readies its next fighter while it sees a ship of another team.
+    cooldown[m] = StrictMath.max(0, cooldown[m] - 1);
+    if (cooldown[m] > 0) {
       return;
     }
     int slot = -1;
