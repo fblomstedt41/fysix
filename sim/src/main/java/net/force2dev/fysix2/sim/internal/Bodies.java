@@ -37,7 +37,9 @@ final class Bodies {
 
   /**
    * For each body, the work its pull does on an object falling in from the edge of its range to a
-   * whole number of units from its centre: half the square of the escape speed from there.
+   * whole number of units from its centre: half the square of the escape speed from there. Each is
+   * made when first asked for ({@link #fallen(int)}), from the body alone, so it is the same
+   * whenever it is made: a level's check makes the bodies, up to three times, and never asks.
    */
   private final double[][] fallen;
 
@@ -90,9 +92,6 @@ final class Bodies {
     }
     anyAir = air;
     for (int i = 0; i < count; i++) {
-      fallen[i] = fallenTable(defs[i]);
-    }
-    for (int i = 0; i < count; i++) {
       parent[i] = -1;
       OrbitDef orbit = defs[i].orbit();
       if (orbit != null && orbit.around() != null) {
@@ -103,6 +102,14 @@ final class Bodies {
         }
       }
     }
+  }
+
+  /** A body's table of {@link #fallen}, made the first time it is needed. */
+  private double[] fallen(int body) {
+    if (fallen[body] == null) {
+      fallen[body] = fallenTable(defs[body]);
+    }
+    return fallen[body];
   }
 
   private static double[] fallenTable(BodyDef body) {
@@ -134,7 +141,7 @@ final class Bodies {
       double dx = x[i] - px;
       double dy = y[i] - py;
       double distance = StrictMath.sqrt(dx * dx + dy * dy);
-      double[] table = fallen[i];
+      double[] table = fallen(i);
       if (distance < table.length - 1) {
         int below = (int) distance;
         double part = distance - below;
@@ -146,7 +153,7 @@ final class Bodies {
 
   /** The escape speed from a body's own surface, when nothing else pulls. */
   double escapeSpeedFromSurface(int body) {
-    double[] table = fallen[body];
+    double[] table = fallen(body);
     double radius = defs[body].radius();
     int below = (int) radius;
     double part = radius - below;
