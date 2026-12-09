@@ -312,7 +312,7 @@ public final class DuelRecording {
             new Pilot(
                 ship,
                 // A team mode's slot names its team after its class (docs/adr/0083).
-                pilot.length > 5
+                team.length == 3 && pilot.length > 5
                     ? Integer.parseInt(pilot[5])
                     : MatchSetup.WAVES.equals(mode) ? 0 : slot,
                 Integer.parseInt(pilot[0]),

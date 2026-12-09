@@ -16,7 +16,9 @@ import net.force2dev.fysix2.format.api.WeaponDef;
  * @param tuning the tuning values
  * @param rules the rule set (FX_R09.10)
  * @param weapons the weapons the ship classes may carry, by id
- * @param pilots one per player slot, in slot order; slot i starts at the level's start point i
+ * @param pilots one per player slot, in slot order; slot i starts at the level's start point i, but
+ *     in a match of two teams, 0 and 1, each ship starts at a start point of its team, in slot
+ *     order (FX_R07.03.16, docs/adr/0081)
  * @param seed the seed of everything random in the match
  * @param mode how the match is played and won: {@link #DUEL}, {@link #RACE}, {@link #RACE_FIRST},
  *     {@link #WAVES}, {@link #MISSION}, or one of the team modes {@link #BATTLE}, {@link #FLAG},

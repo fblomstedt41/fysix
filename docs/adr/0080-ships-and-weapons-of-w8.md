@@ -1,6 +1,6 @@
 # 0080 The ships and weapons of W8
 
-**Status:** in force. 2026-12-04. Wave W8, part A. Changes `format.api` (weapon format 4, ship format 4, tuning format 8; `SpreadDef`, `HomingDef`, `BeamDef`) and `sim.api` (`Ability.JUMP`, `Ability.SHIELD_PULSE`; `SimEvent.Beamed`, `Jumped`, `ShieldPulsed`; `ShipStatus.abilityCharge`), and adds to `ai.api` a second `Bots.duel`. Written in English at the customer's request.
+**Status:** in force, with an addendum after the merge with part B (2026-12-09, `0083`). 2026-12-04. Wave W8, part A. Changes `format.api` (weapon format 4, ship format 4, tuning format 8; `SpreadDef`, `HomingDef`, `BeamDef`) and `sim.api` (`Ability.JUMP`, `Ability.SHIELD_PULSE`; `SimEvent.Beamed`, `Jumped`, `ShieldPulsed`; `ShipStatus.abilityCharge`), and adds to `ai.api` a second `Bots.duel`. Written in English at the customer's request.
 
 ## Context
 
@@ -173,3 +173,12 @@ How it got there, in eleven rounds: at the first values the Fighter won 95–98 
 
 Whether each class feels different to fly and is worth choosing; whether the spreader, the missile and the laser are fun; whether a missile can be led round a planet by a person as the lab shows a bot's missile losing sight; whether the beam and the darts read on screen; whether the jump's charge and the shield pulse are worth their equipment slot. That is the wave's human check: four people play every mode.
 
+
+## Addendum 2026-12-09: merged with part B
+
+Part B, the team modes (`0081`), was merged onto this part; `0083` records how. What it changes here:
+
+- **FX_R13.10 is done.** The row "skepp och utrustning" is offered in every mode with players' choices, the five team modes too, and `TeamClassesGameTest` shows it in each; the bots in a team mode's free places fly the fighter with its afterburner (`0083`).
+- **Tuning format 8 has seven names:** these five and part B's `mode.reach` and `collect.carry`, in one `TuningV7ToV8`. The reference sums are this note's: part B's two are summed only in a team mode.
+- **The recording:** a slot of a team mode's line names its team after its class, as a sixth field.
+- **`lab-screen.png`** reads "(92 till nedanför)", not "(90 till nedanför)": seven names more than W7's.

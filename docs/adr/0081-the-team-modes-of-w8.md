@@ -1,6 +1,6 @@
 # 0081 The team modes of W8
 
-**Status:** in force. 2026-12-04. Wave W8, part B: the team modes. Written in English at the customer's request. Part A (ship classes, weapons, abilities) and the later part (ranking, tournament, the bots' personality) have notes of their own.
+**Status:** in force, with an addendum after the merge with part A (2026-12-09, `0083`). 2026-12-04. Wave W8, part B: the team modes. Written in English at the customer's request. Part A (ship classes, weapons, abilities) and the later part (ranking, tournament, the bots' personality) have notes of their own.
 
 ## Context
 
@@ -179,3 +179,13 @@ The soak (`./gradlew soak`, 8 min 34 s): 1,000 matches, 17,034,797 steps, 888 de
 3. **Håll zonen.** Here only a team alone in a zone scores. Should every team with ships in it score instead?
 4. **Samlarkamp.** A ship carries at most three crystals (`collect.carry`), and a crystal brought home stands at its home again at once. Is that the game the customer wants?
 5. **The balance proof.** Each level and mode is played 400 times; a draw counts half to each team. The 95 % interval of each share is about ±5 points, so the measured share's being within 45–55 % says the levels are fair to that precision, not finer. Is this the proof the plan means?
+
+## Addendum 2026-12-09: merged with part A
+
+Part A, the ship classes, weapons and abilities (`0080`), was merged with this part; `0083` records how. What it changes here:
+
+- **Tuning format 8 has seven names:** part A's five (`jump.*`, `shieldPulse.*`) and this part's two, in one `TuningV7ToV8`. This part's two are still summed only in a team mode.
+- **A team mode's slot in the recording** names its class fifth and its team sixth, not its team fifth as written above.
+- **Not every ship is the fighter.** A seat chooses any class in a team mode as in the duel; the bots of the free places fly the fighter with its afterburner; every bot in the game flies part A's `Bots.duel`, with all its class carries. `TeamBalanceTest` still measures, as above, medium bots in the fighter with the cannon-only `Bots.duel`: its table is unchanged after the merge, but it is not a measure of the bot the game fields (`0083`).
+- **The reference sums and the recordings of W6's and W7's modes:** this part alone moved neither; merged, the sums are part A's, which its tuning names moved, and each slot of a match's line carries its class.
+- **`lab-screen.png`** reads "(92 till nedanför)", not "(87 till ovanför)".

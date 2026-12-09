@@ -96,16 +96,22 @@ class TeamKitTest {
 
   @Test
   @Krav("FX_R09.09")
-  void botsOfEveryClassFetchTheOtherTeamsFlag() {
+  void botsOfMixedClassesTakeTheOtherTeamsFlag() {
+    // A scout and a bomber on team 0 (red), a defender and a fighter on team 1 (blue).
     List<String> classes = List.of("scout", "defender", "bomber", "fighter");
-    List<SimEvent> events =
-        play("levels/dubbelstjarnan.json", MatchSetup.FLAG, 90, classes, 0, 1, 0, 1);
-    Set<String> taken = new LinkedHashSet<>();
+    int[] teams = {0, 1, 0, 1};
+    List<SimEvent> events = play("levels/dubbelstjarnan.json", MatchSetup.FLAG, 90, classes, teams);
+    Map<String, Set<String>> takers = new LinkedHashMap<>();
     for (SimEvent event : events) {
       if (event instanceof SimEvent.ObjectTaken o) {
-        taken.add(o.id());
+        takers.computeIfAbsent(o.id(), id -> new LinkedHashSet<>()).add(classes.get(o.slot()));
+        int own = o.id().equals("röda-flaggan") ? 0 : 1;
+        assertTrue(teams[o.slot()] != own, "a flag is taken by the other team: " + o);
       }
     }
-    assertEquals(Set.of("röda-flaggan", "blå-flaggan"), taken, "both teams took the other's flag");
+    assertEquals(
+        Set.of("röda-flaggan", "blå-flaggan"),
+        takers.keySet(),
+        "each team took the other's flag: " + takers);
   }
 }
