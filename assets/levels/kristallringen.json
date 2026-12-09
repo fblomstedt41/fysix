@@ -14,11 +14,27 @@
     "range" : 3400.0,
     "orbit" : null,
     "slingBonus" : 0.1,
-    "star" : null
+    "star" : null,
+    "atmosphere" : null
   } ],
   "freeBodies" : [ ],
   "spawns" : [ {
     "x" : 1500.0,
+    "y" : 3500.0,
+    "headingDegrees" : 0.0,
+    "team" : -1
+  }, {
+    "x" : 1500.0,
+    "y" : 3700.0,
+    "headingDegrees" : 0.0,
+    "team" : -1
+  }, {
+    "x" : 1500.0,
+    "y" : 3300.0,
+    "headingDegrees" : 0.0,
+    "team" : -1
+  }, {
+    "x" : 1300.0,
     "y" : 3500.0,
     "headingDegrees" : 0.0,
     "team" : -1

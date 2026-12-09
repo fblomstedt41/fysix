@@ -8,9 +8,10 @@ import java.util.List;
  * Level format 7 to 8. Version 7 is frozen as W7's gate left it (docs/adr/0079); version 8 holds
  * what wave W8's team modes add to a level (docs/adr/0081): flags, balls, crystals, bases and zones
  * to hold, the team of a start point, and the modes Strid, Erövra flaggan, Samlarkamp, Boll and
- * Håll zonen; and the mother ships (docs/adr/0084). A level of version 7 gets none of the objects,
- * and every start point is every team's; it plays exactly as it did. A version 7 file that names
- * one of the new modes, or holds a field of version 8, is refused.
+ * Håll zonen; the mother ships (docs/adr/0084); and a body's atmosphere (docs/adr/0086). A level of
+ * version 7 gets none of the objects, every start point is every team's, and no body has an
+ * atmosphere; it plays exactly as it did. A version 7 file that names one of the new modes, or
+ * holds a field of version 8, is refused.
  */
 public final class LevelV7ToV8 implements Migration {
 
@@ -52,6 +53,18 @@ public final class LevelV7ToV8 implements Migration {
                   "spawns[" + i + "].team: unknown field in version 7");
             }
             spawn.put("team", ANY_TEAM);
+          }
+        }
+      }
+      JsonNode bodies = level.get("bodies");
+      if (bodies != null) {
+        for (int i = 0; i < bodies.size(); i++) {
+          if (bodies.get(i) instanceof ObjectNode body) {
+            if (body.has("atmosphere")) {
+              throw new IllegalArgumentException(
+                  "bodies[" + i + "].atmosphere: unknown field in version 7");
+            }
+            body.putNull("atmosphere");
           }
         }
       }

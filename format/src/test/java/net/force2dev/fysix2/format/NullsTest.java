@@ -63,13 +63,14 @@ class NullsTest {
    * The fields that may be null, each by a decision and its Javadoc: a body that stands still, a
    * planet or moon that is no star, an orbit round a fixed point, and a weapon that fires shots;
    * since W8 a weapon that fires one shot, that flies where it is fired, and that is no beam
-   * (0080), and since W8 a ship of one piece, which is no mother ship (0084). A field added here
-   * needs a decision note.
+   * (0080), and since W8 a ship of one piece, which is no mother ship (0084), and a body without
+   * air (0086). A field added here needs a decision note.
    */
   private static final List<String> NULL_BY_DESIGN =
       List.of(
           "BodyDef.orbit",
           "BodyDef.star",
+          "BodyDef.atmosphere",
           "OrbitDef.around",
           "WeaponDef.mine",
           "WeaponDef.spread",

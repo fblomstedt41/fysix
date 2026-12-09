@@ -37,7 +37,8 @@
     "star" : {
       "heat" : 30.0,
       "reach" : 900.0
-    }
+    },
+    "atmosphere" : null
   } ],
   "freeBodies" : [ ],
   "spawns" : [ {

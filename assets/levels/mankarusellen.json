@@ -15,7 +15,8 @@
       "range": 1500,
       "orbit": null,
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     },
     {
       "id": "norra-månen",
@@ -34,7 +35,8 @@
         "phaseDegrees": 45
       },
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     },
     {
       "id": "södra-månen",
@@ -53,7 +55,8 @@
         "phaseDegrees": 225
       },
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     }
   ],
   "freeBodies": [],

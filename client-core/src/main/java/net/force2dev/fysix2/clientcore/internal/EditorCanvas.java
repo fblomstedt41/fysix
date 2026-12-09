@@ -127,6 +127,11 @@ final class EditorCanvas {
       float x = camera.screenX(at.x(), w);
       float y = camera.screenY(at.y(), h);
       float radius = (float) (body.radius() * m.zoom);
+      if (body.atmosphere() != null) {
+        // Its shell of air, as the game draws it (FX_R04.30).
+        SceneBuilder.addAir(
+            x, y, (float) ((body.radius() + body.atmosphere().height()) * m.zoom), out);
+      }
       out.add(new DrawList.Disc(x, y, radius, true, Palette.BODY, 0.18f));
       out.add(new DrawList.Disc(x, y, radius, false, Palette.BODY, 1f));
       out.add(new DrawList.Disc(x, y, (float) (body.range() * m.zoom), false, Palette.BODY, 0.1f));

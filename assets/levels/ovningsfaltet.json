@@ -34,7 +34,8 @@
     "range" : 1300.0,
     "orbit" : null,
     "slingBonus" : 0.0,
-    "star" : null
+    "star" : null,
+    "atmosphere" : null
   }, {
     "id" : "Järnklotet",
     "x" : 8700.0,
@@ -45,7 +46,8 @@
     "range" : 1700.0,
     "orbit" : null,
     "slingBonus" : 0.15,
-    "star" : null
+    "star" : null,
+    "atmosphere" : null
   } ],
   "freeBodies" : [ {
     "id" : "måltavlan",

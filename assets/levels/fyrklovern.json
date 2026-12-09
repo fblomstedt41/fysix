@@ -15,7 +15,8 @@
       "range": 1400,
       "orbit": null,
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     },
     {
       "id": "nordost",
@@ -27,7 +28,8 @@
       "range": 1400,
       "orbit": null,
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     },
     {
       "id": "sydväst",
@@ -39,7 +41,8 @@
       "range": 1400,
       "orbit": null,
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     },
     {
       "id": "sydost",
@@ -51,7 +54,8 @@
       "range": 1400,
       "orbit": null,
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     }
   ],
   "freeBodies": [],

@@ -20,6 +20,7 @@ import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.editorcore.api.Schema;
 import net.force2dev.fysix2.editorcore.api.SchemaField;
 import net.force2dev.fysix2.editorcore.api.Unit;
+import net.force2dev.fysix2.format.api.AtmosphereDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
@@ -198,6 +199,7 @@ class SchemaTest {
     assertTrue(changed.contains("WallDef.material.damage"), changed.toString());
     assertTrue(changed.contains("ZoneDef.current.y"), changed.toString());
     assertTrue(changed.contains("BodyDef.star.reach"), changed.toString());
+    assertTrue(changed.contains("BodyDef.atmosphere.drag"), changed.toString());
     assertTrue(changed.contains("MineDef.anchored"), changed.toString());
     assertTrue(changed.contains("PickupDef.rounds"), changed.toString());
     assertTrue(changed.contains("PathDef.points"), changed.toString());
@@ -218,8 +220,14 @@ class SchemaTest {
     SchemaField field = SCHEMA.field(type, path);
     if (field.valueType().isRecord()) {
       if (field.optional()) {
-        // A body's orbit or star: set it going, or make it a star, first; then change its parts.
-        Object set = field.valueType() == OrbitDef.class ? DEFAULTS.orbit() : DEFAULTS.star();
+        // A body's orbit, star or air: set it going, make it a star, or give it air, first; then
+        // change its parts.
+        Object set =
+            field.valueType() == OrbitDef.class
+                ? DEFAULTS.orbit()
+                : field.valueType() == AtmosphereDef.class
+                    ? DEFAULTS.atmosphere()
+                    : DEFAULTS.star();
         document.apply(new Edit.SetField(id, path, set));
         assertEquals(set, saved(document, id, path), type.getSimpleName() + "." + path);
       }

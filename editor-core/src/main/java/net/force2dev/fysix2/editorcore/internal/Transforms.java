@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.editorcore.api.Snapping;
+import net.force2dev.fysix2.format.api.AtmosphereDef;
 import net.force2dev.fysix2.format.api.BallDef;
 import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.format.api.BodyDef;
@@ -340,7 +341,11 @@ public final class Transforms {
             "orbit",
             moved,
             "star",
-            body.star() == null ? null : new StarDef(body.star().heat(), body.star().reach() * s)));
+            body.star() == null ? null : new StarDef(body.star().heat(), body.star().reach() * s),
+            "atmosphere",
+            body.atmosphere() == null
+                ? null
+                : new AtmosphereDef(body.atmosphere().height() * s, body.atmosphere().drag())));
   }
 
   /**

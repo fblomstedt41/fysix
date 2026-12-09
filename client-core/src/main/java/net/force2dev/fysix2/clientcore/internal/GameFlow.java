@@ -219,6 +219,12 @@ public final class GameFlow {
     made.carry(data.classes);
     made.nameBots(botNames(data));
     made.missionRules(data.standardRules(MatchSetup.MISSION));
+    // A mission takes as many players as its level has start points, at most four (FX_R09.12).
+    List<Integer> most = new ArrayList<>();
+    for (LevelDef level : data.missionLevels) {
+      most.add(Math.min(MatchSetup.MOST_MISSION_PLAYERS, level.spawns().size()));
+    }
+    made.missionPlayers(most);
     made.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"), shippedOf(data, "waves"));
     List<List<String>> team = new ArrayList<>();
     List<Integer> shipped = new ArrayList<>();
@@ -1092,7 +1098,13 @@ public final class GameFlow {
     }
     // The chosen mission's star limits stand under the list, when there is room for them and
     // for some of the list (docs/adr/0078).
-    List<String> limits = starLimitLines(texts, data.missions.get(setup.level), layout.sideRoom());
+    // The limits on the fuel and the damage are the mission's times the players (FX_R09.12).
+    List<String> limits =
+        starLimitLines(
+            texts,
+            Stars.forPlayers(
+                data.missions.get(setup.level).stars(), Math.max(1, setup.players().size())),
+            layout.sideRoom());
     int room = layout.linesBeside(rows);
     if (room - limits.size() < LIST_LINES) {
       limits = List.of();
@@ -1126,14 +1138,14 @@ public final class GameFlow {
    * star's marks and the most time, fuel and damage it allows. A star without a limit is earned by
    * a win and has no line; a mission with no limit at all has no lines.
    */
-  private static List<String> starLimitLines(Texts texts, MissionDef mission, double width) {
+  private static List<String> starLimitLines(
+      Texts texts, List<MissionDef.Star> stars, double width) {
     List<String> lines = new ArrayList<>();
-    int[] decimals = Stars.decimals(mission.stars());
-    for (int s = 0; s < mission.stars().size(); s++) {
-      String limits = Stars.limits(texts, mission.stars().get(s), decimals);
+    int[] decimals = Stars.decimals(stars);
+    for (int s = 0; s < stars.size(); s++) {
+      String limits = Stars.limits(texts, stars.get(s), decimals);
       if (!limits.isEmpty()) {
-        String line =
-            texts.format("setup.starLimit", Stars.marks(s + 1, mission.stars().size()), limits);
+        String line = texts.format("setup.starLimit", Stars.marks(s + 1, stars.size()), limits);
         lines.add(INDENT + TextMetrics.fit(line, width - TextMetrics.width(INDENT)));
       }
     }
@@ -1925,7 +1937,8 @@ public final class GameFlow {
     if (match.mission != null) {
       lines.add("");
       MissionStatus end = match.view().mission();
-      List<MissionDef.Star> stars = match.mission.stars();
+      // The limits on the fuel and the damage are the mission's times the players (FX_R09.12).
+      List<MissionDef.Star> stars = Stars.forPlayers(match.mission.stars(), match.players.size());
       if (!stars.isEmpty()) {
         // The stars earned, and the time, fuel and damage they were judged by (FX_R13.06), each
         // as exactly as the mission's limits of it are given (docs/adr/0078).

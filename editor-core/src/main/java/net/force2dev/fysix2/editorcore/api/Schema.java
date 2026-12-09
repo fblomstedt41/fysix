@@ -30,6 +30,7 @@ public final class Schema {
     }
     collect(defaults.orbit(), examples);
     collect(defaults.star(), examples);
+    collect(defaults.atmosphere(), examples);
     for (Class<? extends Record> type : types(LevelDef.class)) {
       // A record the defaults have no example of, such as a wave, starts empty.
       if (!examples.containsKey(type)) {

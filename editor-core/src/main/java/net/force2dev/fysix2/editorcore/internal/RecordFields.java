@@ -19,10 +19,10 @@ public final class RecordFields {
 
   /**
    * The fields that may be null: a body without an orbit, an orbit around a fixed point, a body
-   * that is not a star.
+   * that is not a star, a body without air (docs/adr/0086).
    */
   public static final List<String> NULLABLE =
-      List.of("BodyDef.orbit", "OrbitDef.around", "BodyDef.star");
+      List.of("BodyDef.orbit", "OrbitDef.around", "BodyDef.star", "BodyDef.atmosphere");
 
   private RecordFields() {}
 

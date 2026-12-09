@@ -13,10 +13,12 @@ import net.force2dev.fysix2.sim.api.MatchSetup;
  * a handicap (FX_R09.04), the ship class and its equipment, every class open from the start
  * (FX_R03.04, FX_R13.10), and the rounds of its second weapon carried (FX_R03.07). In the mode
  * Waves (FX_R09.01.04) the players fly together, and the row of the series chooses how hard the
- * computer's ships fly instead: a mode of one match. In the mode Mission (FX_R09.01.03) the first
- * seat that plays flies one of the game's missions, with what the mission starts it with, and the
- * row chooses the level of difficulty (docs/adr/0067); the rule set is the one a mission is flown
- * under, shown and not chosen (docs/adr/0078).
+ * computer's ships fly instead: a mode of one match. In the mode Mission (FX_R09.01.03) the seats
+ * that play fly one of the game's missions together, as many as the row of players chooses, at most
+ * as many as the mission's level has start points and four (FX_R09.12, docs/adr/0086), each with
+ * what the mission starts the players with and its own keys; the row of difficulty chooses the
+ * level of difficulty (docs/adr/0067); the rule set is the one a mission is flown under, shown and
+ * not chosen (docs/adr/0078).
  */
 public final class DuelSetup {
 
@@ -481,6 +483,33 @@ public final class DuelSetup {
   /** The rule set a mission is flown under (docs/adr/0078), by its place among the rule sets. */
   private int missionRules;
 
+  /** How many players fly a mission together, as the row of players chooses (FX_R09.12). */
+  private int missionPlayers = 1;
+
+  /** The most players each mission takes, by its place among the missions; one when not told. */
+  private List<Integer> missionMost = List.of();
+
+  /**
+   * Says how many players each mission takes together: as many as its level has start points, at
+   * most four (FX_R09.12, docs/adr/0086).
+   *
+   * @param most the most players of each mission, in the order of the missions
+   */
+  void missionPlayers(List<Integer> most) {
+    missionMost = List.copyOf(most);
+    missionPlayers = Math.min(missionPlayers, mostMissionPlayers());
+  }
+
+  /** The most players the mission chosen takes. */
+  private int mostMissionPlayers() {
+    return mode == MISSION && level < missionMost.size() ? missionMost.get(level) : 1;
+  }
+
+  /** How many players the row of players chooses for the mission chosen (FX_R09.12). */
+  int missionPlayers() {
+    return Math.min(missionPlayers, mostMissionPlayers());
+  }
+
   /**
    * Says which rule set a mission is flown under. A mission is built for one rule set, so the mode
    * Mission has no choice of it: the row shows it and cannot be changed (docs/adr/0078).
@@ -626,7 +655,10 @@ public final class DuelSetup {
     return mode == WAVES || mode == MISSION || teamMode() ? 1 : SERIES[series];
   }
 
-  /** The slots that play, in order; in a mission the first seat that plays, alone. */
+  /**
+   * The slots that play, in order; in a mission the first seats that play, as many as the row of
+   * players chooses.
+   */
   List<Integer> players() {
     return players(PLACES);
   }
@@ -634,7 +666,8 @@ public final class DuelSetup {
   /**
    * The places that play, in order: the seats that play, and in a team mode the places after them
    * that bots fly, until the match has as many ships as chosen, at most as many as the level has
-   * start points (FX_R09.09). In a mission the first seat that plays, alone.
+   * start points (FX_R09.09). In a mission the first seats that play, as many as the row of players
+   * chooses (FX_R09.12).
    *
    * @param most the most ships the level holds
    * @return the places
@@ -642,7 +675,7 @@ public final class DuelSetup {
   List<Integer> players(int most) {
     List<Integer> players = new ArrayList<>();
     for (int i = 0; i < SEATS; i++) {
-      if (seats[i] != Seat.NONE && !(mode == MISSION && !players.isEmpty())) {
+      if (seats[i] != Seat.NONE && !(mode == MISSION && players.size() >= missionPlayers())) {
         players.add(i);
       }
     }
@@ -820,6 +853,12 @@ public final class DuelSetup {
                     default -> "setup.difficultyHard";
                   }),
               true));
+      // How many of the seats that play fly it together (FX_R09.12, docs/adr/0086).
+      rows.add(
+          new MenuRow(
+              texts.get("setup.players"),
+              Integer.toString(missionPlayers()),
+              mostMissionPlayers() > 1));
     } else if (mode == WAVES) {
       // The waves are one match: the row chooses how hard the computer's ships fly instead.
       rows.add(
@@ -862,15 +901,18 @@ public final class DuelSetup {
     }
     for (int i = 0; i < SEATS; i++) {
       if (mode == MISSION) {
-        // The first seat that plays flies the mission, with what the mission starts it with.
+        // The first seats that play fly the mission, as many as the row of players chooses, each
+        // with what the mission starts the players with (FX_R09.12). While fewer play, a seat that
+        // does not may be chosen.
         boolean flies = players().contains(i);
+        boolean open = flies || players().size() < missionPlayers();
         rows.add(
             new MenuRow(
                 texts.format("player.name", i + 1),
                 flies
                     ? (profileOf(i) >= 0 ? profileNames.get(profileOf(i)) : texts.get(seats[i].key))
-                    : "",
-                flies || players().isEmpty()));
+                    : open && missionPlayers() > 1 ? texts.get(seats[i].key) : "",
+                open));
         rows.add(new MenuRow(INDENT + texts.get("setup.lives"), "", false));
         rows.add(new MenuRow(INDENT + texts.get("setup.ship"), "", false));
         rows.add(new MenuRow(INDENT + texts.get("setup.bombs"), "", false));
@@ -944,9 +986,12 @@ public final class DuelSetup {
   /** The rows each player has: who plays, lives, class and equipment, rounds. */
   private static final int PER_PLAYER = 4;
 
-  /** The first of the players' rows: after the team modes' three rows more in those modes. */
+  /**
+   * The first of the players' rows: after the team modes' three rows more in those modes, and the
+   * mission's row of players.
+   */
   private int first() {
-    return teamMode() ? 7 : 4;
+    return teamMode() ? 7 : mode == MISSION ? 5 : 4;
   }
 
   /** The index of the row that starts the duel. */
@@ -995,6 +1040,12 @@ public final class DuelSetup {
       default -> {
         if (teamMode() && row < first()) {
           changeTeamRow(row, direction);
+          return;
+        }
+        if (mode == MISSION && row < first()) {
+          // The row of players: one to the most the mission takes (FX_R09.12).
+          missionPlayers =
+              Math.floorMod(missionPlayers() - 1 + direction, mostMissionPlayers()) + 1;
           return;
         }
         int player = (row - first()) / PER_PLAYER;

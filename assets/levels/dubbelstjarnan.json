@@ -15,7 +15,8 @@
       "range": 1300,
       "orbit": null,
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     },
     {
       "id": "östra",
@@ -27,7 +28,8 @@
       "range": 1300,
       "orbit": null,
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     }
   ],
   "freeBodies": [],

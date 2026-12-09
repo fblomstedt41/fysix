@@ -31,6 +31,7 @@ final class Lab {
         new TetherScene(),
         new MissileAndLaserScene(),
         new MotherShipScene(),
+        new AtmosphereScene(),
         new StepTimeScene());
   }
 

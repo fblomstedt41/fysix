@@ -168,6 +168,21 @@ final class MissionRun {
     return script.pilot(mission(file), level(file));
   }
 
+  /** The player's files with every mission but one won, so that the campaign has that one open. */
+  private static MemoryHome homeWithEveryOtherMissionWon(String file) {
+    MemoryHome home = new MemoryHome();
+    List<ProgressDef.Entry> won = new ArrayList<>();
+    for (String other : missionFiles()) {
+      if (!other.equals(file)) {
+        won.add(new ProgressDef.Entry("", other, 1));
+      }
+    }
+    ByteArrayOutputStream progress = new ByteArrayOutputStream();
+    Formats.writeProgress(new ProgressDef(FormatVersion.PROGRESS, won), progress);
+    home.files.put("framsteg.json", progress.toByteArray());
+    return home;
+  }
+
   /** Plays a shipped mission from the main menu with its own script. */
   static Result fromMenu(String file, double mostSeconds) {
     return fromMenu(file, script(file), mostSeconds, session -> {});
@@ -186,16 +201,7 @@ final class MissionRun {
    */
   static Result fromMenu(
       String file, MissionPilot pilot, double mostSeconds, Consumer<GameSession> eachFrame) {
-    MemoryHome home = new MemoryHome();
-    List<ProgressDef.Entry> won = new ArrayList<>();
-    for (String other : missionFiles()) {
-      if (!other.equals(file)) {
-        won.add(new ProgressDef.Entry("", other, 1));
-      }
-    }
-    ByteArrayOutputStream progress = new ByteArrayOutputStream();
-    Formats.writeProgress(new ProgressDef(FormatVersion.PROGRESS, won), progress);
-    home.files.put("framsteg.json", progress.toByteArray());
+    MemoryHome home = homeWithEveryOtherMissionWon(file);
     GameSessionTest.Game game =
         new GameSessionTest.Game(
             GameSessionTest.shipped(), InputMapperTest.shipped(), System.getLogger("test"), home);
@@ -388,14 +394,153 @@ final class MissionRun {
 
   /** Presses and lets go of player 1's keys so that exactly the actions asked for are held. */
   private static void hold(InputMapper input, Set<Action> held, Set<Action> wanted) {
+    hold(input, 0, held, wanted);
+  }
+
+  /** Presses and lets go of a player's keys so that exactly the actions asked for are held. */
+  private static void hold(InputMapper input, int player, Set<Action> held, Set<Action> wanted) {
     for (Action action : Action.values()) {
       boolean now = wanted.contains(action);
       if (now && held.add(action)) {
-        input.keyDown(input.keyFor(0, action));
+        input.keyDown(input.keyFor(player, action));
       } else if (!now && held.remove(action)) {
-        input.keyUp(input.keyFor(0, action));
+        input.keyUp(input.keyFor(player, action));
       }
     }
+  }
+
+  /**
+   * How a mission flown together from the menu ended (FX_R09.12).
+   *
+   * @param won whether it was won
+   * @param stars the stars the win earned
+   * @param fuel the fuel the players burnt together
+   * @param ships how many ships the match had for the players
+   * @param panes the most panes the screen was split into while it ran
+   * @param blocks the most blocks of the display, one for each person, in all the panes
+   * @param farthest how far each player's ship came from its start point at most, in e
+   * @param recording the recording the game made of it
+   */
+  record Together(
+      boolean won,
+      int stars,
+      double fuel,
+      int ships,
+      int panes,
+      int blocks,
+      List<Double> farthest,
+      net.force2dev.fysix2.session.api.Replay recording) {}
+
+  /**
+   * Plays a shipped mission from the main menu flown together by several scripted pilots, each in
+   * its seat with its own keys (FX_R09.12): the mode Mission, the mission chosen, the row of
+   * players set, each seat a person, and then each pilot's keys frame by frame until the results
+   * are shown.
+   *
+   * @param file the mission's file
+   * @param pilots the scripted pilots, the first seat's first
+   * @param mostSeconds the longest the mission may take
+   * @return how it ended
+   */
+  static Together together(String file, List<MissionPilot> pilots, double mostSeconds) {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            GameSessionTest.shipped(),
+            InputMapperTest.shipped(),
+            System.getLogger("test"),
+            homeWithEveryOtherMissionWon(file));
+    String name = mission(file).name();
+    game.press("Enter");
+    game.select("Läge");
+    for (int i = 0; i < 8 && !game.value("Läge").equals("Uppdrag"); i++) {
+      game.press("Right");
+    }
+    game.select("Uppdrag");
+    for (int i = 0; i < 40 && !game.value("Uppdrag").startsWith(name); i++) {
+      game.press("Right");
+    }
+    game.select("Antal spelare");
+    for (int i = 0;
+        i < 4 && !game.value("Antal spelare").equals(Integer.toString(pilots.size()));
+        i++) {
+      game.press("Right");
+    }
+    if (!game.value("Antal spelare").equals(Integer.toString(pilots.size()))) {
+      throw new AssertionError(name + " is not offered for " + pilots.size() + " players");
+    }
+    for (int seat = 0; seat < pilots.size(); seat++) {
+      game.selectNth("Spelare " + (seat + 1), 1);
+      for (int i = 0; i < 12 && !game.value("Spelare " + (seat + 1)).equals("människa"); i++) {
+        game.press("Right");
+      }
+    }
+    game.select("Starta");
+    game.press("Enter");
+    // Through the briefing.
+    game.press("Enter");
+    if (!game.session.matchVisible() || game.menu() != null) {
+      throw new AssertionError("the mission " + name + " did not start");
+    }
+    GameData data = shipped();
+    InputMapper input = game.session.input();
+    List<Flight> flights = new ArrayList<>();
+    List<Set<Action>> held = new ArrayList<>();
+    List<Double> farthest = new ArrayList<>();
+    WorldView start = game.session.view();
+    for (int slot = 0; slot < pilots.size(); slot++) {
+      flights.add(new Flight(ShippedMatches.tuning(data), ShippedMatches.fighter(data), slot));
+      held.add(EnumSet.noneOf(Action.class));
+      farthest.add(0.0);
+    }
+    double[][] from = new double[pilots.size()][];
+    for (int slot = 0; slot < pilots.size(); slot++) {
+      from[slot] = new double[] {start.ship(slot).x(), start.ship(slot).y()};
+    }
+    int panes = 0;
+    int blocks = 0;
+    for (int f = 0; f < mostSeconds * 60 && game.menu() == null; f++) {
+      for (int slot = 0; slot < pilots.size(); slot++) {
+        Flight flight = flights.get(slot);
+        flight.look(game.session.view());
+        pilots.get(slot).fly(flight);
+        hold(input, slot, held.get(slot), flight.keys());
+      }
+      game.session.frame(FRAME);
+      if (game.menu() == null) {
+        WorldView view = game.session.view();
+        List<GamePane> shown = game.session.panes(1280, 720);
+        panes = Math.max(panes, shown.size());
+        int hud = 0;
+        for (GamePane pane : shown) {
+          hud += pane.hud().size();
+        }
+        blocks = Math.max(blocks, hud);
+        for (int slot = 0; slot < pilots.size(); slot++) {
+          double away =
+              Math.hypot(view.ship(slot).x() - from[slot][0], view.ship(slot).y() - from[slot][1]);
+          farthest.set(slot, Math.max(farthest.get(slot), away));
+        }
+      }
+    }
+    if (game.menu() == null) {
+      throw new AssertionError(
+          "the mission "
+              + name
+              + " was not over after "
+              + mostSeconds
+              + " s; its goals: "
+              + game.session.view().mission().goals());
+    }
+    MissionStatus status = game.session.view().mission();
+    return new Together(
+        status.won(),
+        status.stars(),
+        status.fuel(),
+        pilots.size(),
+        panes,
+        blocks,
+        List.copyOf(farthest),
+        game.recordings.isEmpty() ? null : game.recordings.get(0));
   }
 
   /**

@@ -14,7 +14,8 @@
     "range" : 500.0,
     "orbit" : null,
     "slingBonus" : 0.0,
-    "star" : null
+    "star" : null,
+    "atmosphere" : null
   }, {
     "id" : "Månen",
     "x" : 0.0,
@@ -32,7 +33,8 @@
       "phaseDegrees" : 130.0
     },
     "slingBonus" : 0.0,
-    "star" : null
+    "star" : null,
+    "atmosphere" : null
   } ],
   "freeBodies" : [ ],
   "spawns" : [ {

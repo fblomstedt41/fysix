@@ -151,15 +151,17 @@ public final class JsonCodec {
 
   /**
    * The fields that may be null, each so decided and documented: a body that stands still has no
-   * orbit ({@link BodyDef#orbit}), a planet or moon is no star ({@link BodyDef#star}), an orbit
-   * round the fixed point names no body ({@link OrbitDef#around}), and a weapon that fires shots
-   * lays no mine ({@link WeaponDef#mine}), and a ship of one piece is no mother ship ({@link
-   * ShipDef#mother}). Any other field given as null is refused.
+   * orbit ({@link BodyDef#orbit}), a planet or moon is no star ({@link BodyDef#star}), a body
+   * without air has no atmosphere ({@link BodyDef#atmosphere}), an orbit round the fixed point
+   * names no body ({@link OrbitDef#around}), a weapon that fires shots lays no mine ({@link
+   * WeaponDef#mine}), and a ship of one piece is no mother ship ({@link ShipDef#mother}). Any other
+   * field given as null is refused.
    */
   private static final List<Field> MAY_BE_NULL =
       List.of(
           new Field(BodyDef.class, "orbit"),
           new Field(BodyDef.class, "star"),
+          new Field(BodyDef.class, "atmosphere"),
           new Field(OrbitDef.class, "around"),
           new Field(WeaponDef.class, "mine"),
           new Field(WeaponDef.class, "spread"),

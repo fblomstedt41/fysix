@@ -96,14 +96,29 @@ final class Prediction {
       px += velocity[0] * DT;
       py += velocity[1] * DT;
       // As the step does after moving a ship: the level's drag, the soft edge, the zones' drag
-      // toward their current, and then the wrap (flyglabb.md W5, B2).
-      if (keep != 1 || soft || zones.any()) {
+      // toward their current, the bodies' air (FX_R04.30), and then the wrap (flyglabb.md W5,
+      // B2).
+      if (keep != 1 || soft || zones.any() || bodies.anyAir) {
         velocity[0] =
             velocity[0] * keep + (soft ? Edges.back(px, width, tuning.edgeSoftPush, DT) : 0);
         velocity[1] =
             velocity[1] * keep + (soft ? Edges.back(py, height, tuning.edgeSoftPush, DT) : 0);
         if (zones.any()) {
           zones.drag(px, py, velocity, DT);
+        }
+        // The bodies where the step has them as it slows: at the step's start, moving over it.
+        for (int b = 0; b < bodies.count && bodies.anyAir; b++) {
+          double bx = bodies.positionX(b, at);
+          double by = bodies.positionY(b, at);
+          bodies.air(
+              b,
+              px,
+              py,
+              bx,
+              by,
+              (bodies.positionX(b, at + 1) - bx) / DT,
+              (bodies.positionY(b, at + 1) - by) / DT,
+              velocity);
         }
       }
       if (wraps) {

@@ -34,9 +34,9 @@ class NullFieldTest {
 
   private static final Path ASSETS = Path.of("..", "assets");
 
-  /** The fields that may be null by design, as the format reads them (`0065`). */
+  /** The fields that may be null by design, as the format reads them (`0065`, `0086`). */
   private static final List<String> NULL_BY_DESIGN =
-      List.of("BodyDef.orbit", "BodyDef.star", "OrbitDef.around");
+      List.of("BodyDef.orbit", "BodyDef.star", "BodyDef.atmosphere", "OrbitDef.around");
 
   /** What the shipped data gives a match. */
   private record Data(

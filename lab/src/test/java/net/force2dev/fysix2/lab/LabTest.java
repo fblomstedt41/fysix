@@ -119,10 +119,16 @@ class LabTest {
   }
 
   @Test
+  @Krav("FX_R04.30")
+  void anAtmosphereBrakesByItsDragInsideItsShellAndNothingOutside() {
+    assertRequirementsHold("atmosfar", 4);
+  }
+
+  @Test
   @Krav("FX_R18.08")
   void theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds() {
     assertEquals(0, Report.failedRequirements(results));
-    assertEquals(15, results.size());
+    assertEquals(16, results.size());
   }
 
   @Test

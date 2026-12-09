@@ -4,18 +4,21 @@ import java.util.List;
 
 /**
  * How a mission stands after the latest step (FX_R10.02–FX_R10.05, FX_R10.09, FX_R10.10). Its
- * counters, flags and timers are in the order the mission names them.
+ * counters, flags and timers are in the order the mission names them. With several players
+ * (FX_R09.12) it is the players' together: one mission, one clock, one set of goals.
  *
  * @param seconds how long the mission has run
  * @param goals every goal, in the mission's order, shown or not
  * @param counters the value of each counter
  * @param flags whether each flag is set
  * @param timers the seconds each timer has left; -1 for one that is not running
- * @param held the pickups the player holds, carried or brought home, in the level's order
- * @param fuel the fuel the player has burnt since the mission began; fuel taken on is not taken off
- *     it (FX_R10.10)
- * @param damage the damage the player's ships have taken since the mission began, the shield's and
- *     the hull's together, in points; a ship destroyed outright counts what it had left
+ * @param held the pickups the players hold, carried or brought home, in the level's order; with
+ *     several players, theirs together (FX_R09.12, docs/adr/0086)
+ * @param fuel the fuel the players have burnt since the mission began, together; fuel taken on is
+ *     not taken off it (FX_R10.10). A star's limit on it is the mission's times the players
+ * @param damage the damage the players' ships have taken since the mission began, together, the
+ *     shield's and the hull's, in points; a ship destroyed outright counts what it had left. A
+ *     star's limit on it is the mission's times the players
  * @param over true from the step the mission was won or lost
  * @param won true when it was won
  * @param stars the stars the win earned, 0 to 3, by the mission's limits (FX_R10.10); 0 while it

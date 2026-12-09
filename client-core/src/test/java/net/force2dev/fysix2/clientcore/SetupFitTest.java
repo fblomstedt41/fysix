@@ -232,7 +232,12 @@ class SetupFitTest {
     all.removeIf(String::isEmpty);
     assertTrue(all.size() >= 4, "the whole briefing in the window the game opens with: " + all);
     assertTrue(all.get(all.size() - 1).endsWith("."), "its last line is the text's end: " + all);
-    List<String> low = game.session.menu(1280, 570).lines();
+    // The lowest window with room for two (since the mission's row of players, docs/adr/0086, a
+    // little higher than 570).
+    List<String> low = List.of();
+    for (int height = 540; height <= 720 && low.size() != 2; height += 2) {
+      low = game.session.menu(1280, height).lines();
+    }
     assertEquals(2, low.size(), low.toString());
     assertEquals(all.get(0), low.get(0));
     assertEquals("(" + (all.size() - 1) + " rader till får inte plats)", low.get(1));

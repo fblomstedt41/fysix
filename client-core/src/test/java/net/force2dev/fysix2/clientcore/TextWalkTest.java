@@ -443,6 +443,8 @@ class TextWalkTest {
     place(seen, editor, hand, EditorSession.Tool.BODY, 5000, 1000);
     // W6's objects, and the last planet made a star.
     editor.choose("star", 1);
+    // And given air (FX_R04.30), whose two fields the panel then shows.
+    editor.choose("atmosphere", 1);
     seen.editor(editor);
     place(seen, editor, hand, EditorSession.Tool.TURRET, 1000, 3500);
     place(seen, editor, hand, EditorSession.Tool.PICKUP, 2500, 3500);

@@ -79,9 +79,10 @@ public final class Simulations {
    * a name is reported alone, since ships and turrets name their weapons and computer ships their
    * classes, and nothing else can be judged without it; so is a value the match's tuning set lacks,
    * first. In the mode Mission the mission is judged first: a mission given, a level of difficulty
-   * the game has, one player who flies what the mission starts it with, every name the mission uses
-   * found in the level or the mission, and checkpoints a ship can come back at; a mission that
-   * fails these is listed and not played (FX_R10.12, docs/adr/0067). Like the other check it never
+   * the game has, one to four players on one team, each flying what the mission starts the players
+   * with, and a start point for each (FX_R09.12, docs/adr/0086), every name the mission uses found
+   * in the level or the mission, and checkpoints a ship can come back at; a mission that fails
+   * these is listed and not played (FX_R10.12, docs/adr/0067). Like the other check it never
    * throws, whatever a level, a class or a mission made in memory holds.
    *
    * @param setup the match

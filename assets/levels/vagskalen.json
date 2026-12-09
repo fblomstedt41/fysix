@@ -15,7 +15,8 @@
       "range": 1900,
       "orbit": null,
       "slingBonus": 0.1,
-      "star": null
+      "star": null,
+      "atmosphere": null
     }
   ],
   "freeBodies": [],
