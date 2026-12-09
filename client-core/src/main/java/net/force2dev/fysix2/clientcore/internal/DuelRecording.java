@@ -40,6 +40,7 @@ public final class DuelRecording {
           "data/ships/enemy-fighter.json",
           "data/ships/enemy-bomber.json",
           "data/ships/enemy-minelayer.json",
+          "data/ships/enemy-carrier.json",
           "data/weapons/cannon.json",
           "data/weapons/bomb.json",
           "data/weapons/mine.json",

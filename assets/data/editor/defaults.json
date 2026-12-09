@@ -228,5 +228,15 @@
     "body" : "",
     "inner" : 0,
     "outer" : 200
+  } ],
+  "motherShips" : [ {
+    "id" : "moderskepp",
+    "ship" : "enemy-carrier",
+    "x" : 0,
+    "y" : 0,
+    "headingDegrees" : 0,
+    "team" : 1,
+    "behaviour" : "guard",
+    "path" : ""
   } ]
 }

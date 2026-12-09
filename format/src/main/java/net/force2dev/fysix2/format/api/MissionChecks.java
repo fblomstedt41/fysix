@@ -713,7 +713,7 @@ public final class MissionChecks {
         }
         List<String> there = naming.names(mission, level);
         for (String each : named) {
-          if (each.isEmpty() || there.contains(each)) {
+          if (each.isEmpty() || there.contains(each) || MissionFields.isPart(naming, level, each)) {
             continue;
           }
           problems.add(

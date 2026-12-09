@@ -5,6 +5,7 @@ import java.util.List;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WaveDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
@@ -13,8 +14,11 @@ import net.force2dev.fysix2.format.api.WeaponDef;
  * The slots of the ships the computer flies (FX_R12.06, FX_R12.07). They come after the players':
  * first one for each of the level's computer ships in play from the start, then, in the mode Waves,
  * as many as the largest wave sends in, which each wave fills anew, and in a mission one for each
- * ship of the groups its events send in (FX_R10.04.23). Which of the level's ships a slot flies is
- * what the bots read to know their class and their task; the simulation itself flies nothing.
+ * ship of the groups its events send in (FX_R10.04.23), and last, for each of the level's mother
+ * ships in the level's order, as many as it has fighters in play at once (docs/adr/0084). Which of
+ * the level's ships a slot flies is what the bots read to know their class and their task; the
+ * simulation itself flies nothing. A fighter a mother ship launches is no ship of the level: its
+ * slot flies one made for it, that hunts.
  */
 final class Computers {
 
@@ -42,6 +46,12 @@ final class Computers {
   /** The index in the level's computer ships of the ship each slot flies, or -1 for none yet. */
   private final int[] flies;
 
+  /** What a mother ship's launched fighter in each slot is; null for every other slot. */
+  private final EnemyDef[] launched;
+
+  /** The first of each mother ship's slots, in the level's order. */
+  private final int[] motherFirst;
+
   Computers(
       LevelDef level,
       Ships ships,
@@ -50,7 +60,8 @@ final class Computers {
       boolean waves,
       List<String> groups,
       List<ShipDef> classes,
-      List<WeaponDef> weapons) {
+      List<WeaponDef> weapons,
+      boolean withMotherShips) {
     this.level = level;
     this.ships = ships;
     this.respawns = respawns;
@@ -60,9 +71,67 @@ final class Computers {
     this.first = players;
     this.fixed = fromStart(level);
     this.waveSlots = waves ? largestWave(level) : 0;
-    this.count = slots(level, waves, groups);
+    List<ShipDef> motherClasses = withMotherShips ? classes : List.of();
+    this.count = slots(level, waves, groups, motherClasses);
     this.flies = new int[count];
     java.util.Arrays.fill(flies, -1);
+    this.launched = new EnemyDef[count];
+    this.motherFirst = new int[level.motherShips().size()];
+    int slot = first + slots(level, waves, groups);
+    for (int m = 0; m < motherFirst.length; m++) {
+      motherFirst[m] = slot;
+      slot += launchSlots(level.motherShips().get(m), motherClasses);
+    }
+  }
+
+  /**
+   * How many slots a mother ship's fighters take: as many as it has in play at once; none when the
+   * match lacks its class.
+   */
+  static int launchSlots(MotherShipDef mother, List<ShipDef> classes) {
+    for (ShipDef ship : classes) {
+      if (ship.id().equals(mother.ship()) && ship.mother() != null) {
+        return ship.mother().launchMost();
+      }
+    }
+    return 0;
+  }
+
+  /**
+   * How many slots the computer's ships of a level need, with the mother ships' fighters: those of
+   * {@link #slots(LevelDef, boolean, List)}, then each mother ship's in the level's order.
+   *
+   * @param classes the match's ship classes, which hold the mother ships'
+   */
+  static int slots(LevelDef level, boolean waves, List<String> groups, List<ShipDef> classes) {
+    int n = slots(level, waves, groups);
+    for (MotherShipDef mother : level.motherShips()) {
+      n += launchSlots(mother, classes);
+    }
+    return n;
+  }
+
+  /** The match's ship classes, which a mother ship's fighters fly. */
+  List<ShipDef> classes() {
+    return classes;
+  }
+
+  /** The first of a mother ship's slots for its fighters. */
+  int motherSlot(int mother) {
+    return motherFirst[mother];
+  }
+
+  /**
+   * Puts a fighter a mother ship launches in a slot of the mother ship (docs/adr/0084),
+   * unprotected: it is launched into the fight.
+   *
+   * @param fighter what it is: its class, team and place, and the behaviour hunt
+   */
+  void launch(int slot, EnemyDef fighter) {
+    flies[slot - first] = -1;
+    launched[slot - first] = fighter;
+    ships.equip(slot, classOf(fighter, classes), fighter.team(), weapons);
+    respawns.bringIn(slot, fighter.x(), fighter.y(), fighter.headingDegrees(), false);
   }
 
   /** How many of the level's computer ships are in play from the start. */
@@ -211,13 +280,20 @@ final class Computers {
   private void bringIn(int slot, int enemy, boolean protect) {
     EnemyDef def = level.enemies().get(enemy);
     flies[slot - first] = enemy;
+    launched[slot - first] = null;
     ships.equip(slot, classOf(def, classes), def.team(), weapons);
     respawns.bringIn(slot, def.x(), def.y(), def.headingDegrees(), protect);
   }
 
   /** The computer ship a slot flies now or flew last; null for a player's slot or an unused one. */
   EnemyDef flying(int slot) {
-    if (slot < first || slot >= first + count || flies[slot - first] < 0) {
+    if (slot < first || slot >= first + count) {
+      return null;
+    }
+    if (launched[slot - first] != null) {
+      return launched[slot - first];
+    }
+    if (flies[slot - first] < 0) {
       return null;
     }
     return level.enemies().get(flies[slot - first]);

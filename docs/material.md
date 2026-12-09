@@ -22,6 +22,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/ships/enemy-fighter.json` | Fiendetyp: jaktskeppet | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-bomber.json` | Fiendetyp: bombaren | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-minelayer.json` | Fiendetyp: minläggaren | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/ships/enemy-carrier.json` | Moderskeppet: delar, torn, hangar (`docs/adr/0084`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/tuning.json` | Avstämningsvärden | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/bomb.json` | Vapen: bomben | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/cannon.json` | Vapen: kanonen | Skriven för projektet | Projektets egen; beställaren äger |
@@ -51,6 +52,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/tvillingarna.json` | Bana: Tvillingarna | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/ovningsfaltet.json` | Bana: Övningsfältet (övningsuppdraget, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/skuggsidan.json` | Bana: Skuggsidan (uppdraget Krökta skott, `docs/adr/0076`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `levels/belagringen.json` | Bana: Belägringen, med moderskeppet Härskaren (uppdraget Belägringen, `docs/adr/0084`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/depan.json` | Bana: Depån (uppdraget Rivningen, `docs/adr/0076`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/sparren.json` | Bana: Spärren (uppdraget Tjuven, `docs/adr/0076`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/vagbrytaren.json` | Bana: Vågbrytaren (vågor) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
@@ -70,6 +72,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `missions/krokta-skott.json` | Uppdrag: Krökta skott, på Skuggsidan (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/rivningen.json` | Uppdrag: Rivningen, på Depån (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/tjuven.json` | Uppdrag: Tjuven, på Spärren (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `missions/belagringen.json` | Uppdrag: Belägringen, på Belägringen (`docs/adr/0084`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `campaigns/stjarnvagen.json` | Kampanj: Stjärnvägen, övningen och uppdragen efter den, i två grenar efter Budet (`docs/adr/0073`, `0075`, `0076`, `0077`) | Skriven för projektet i kampanjformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |

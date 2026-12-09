@@ -90,7 +90,9 @@ public interface WorldView {
    * behaviour names, as the level gives it. The slots after the players' are the computer's, in the
    * order {@link Simulations#create} gives; a slot of the mode Waves flies the ships of one wave
    * after another, and this is the one it flies now or flew last; a slot of a mission's group has
-   * its ship from the moment an event sends the group in.
+   * its ship from the moment an event sends the group in; a slot of a mother ship's fighters flies
+   * one made for each fighter it launches, of its launch class and its team, that hunts, named
+   * after the mother ship and the fighter's number (docs/adr/0084).
    *
    * @param slot 0 to {@link #shipCount()} - 1
    * @return the ship as the level has it, or null for a player's slot, and for a computer's slot
@@ -205,6 +207,16 @@ public interface WorldView {
    * @return the turret's current state
    */
   TurretState turret(int index);
+
+  /**
+   * The level's mother ships (FX_R03.12, FX_R07.03.17, docs/adr/0084), destroyed or not, with their
+   * parts. A mother ship's turrets are among its parts, not among {@link #turret(int)}; its parts
+   * are also loose objects of the kind {@link FreeBodyState.Kind#PART} while they stand.
+   *
+   * @return one per mother ship of the level, in level order; empty for a level without, and in the
+   *     flight lab
+   */
+  List<MotherShipState> motherShips();
 
   /**
    * Number of the level's doors (FX_R07.03.06).

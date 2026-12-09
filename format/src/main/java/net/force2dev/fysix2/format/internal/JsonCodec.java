@@ -22,6 +22,7 @@ import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
 /** Strict JSON reading with migration, and readable JSON writing. */
@@ -152,7 +153,8 @@ public final class JsonCodec {
    * The fields that may be null, each so decided and documented: a body that stands still has no
    * orbit ({@link BodyDef#orbit}), a planet or moon is no star ({@link BodyDef#star}), an orbit
    * round the fixed point names no body ({@link OrbitDef#around}), and a weapon that fires shots
-   * lays no mine ({@link WeaponDef#mine}). Any other field given as null is refused.
+   * lays no mine ({@link WeaponDef#mine}), and a ship of one piece is no mother ship ({@link
+   * ShipDef#mother}). Any other field given as null is refused.
    */
   private static final List<Field> MAY_BE_NULL =
       List.of(
@@ -162,7 +164,8 @@ public final class JsonCodec {
           new Field(WeaponDef.class, "mine"),
           new Field(WeaponDef.class, "spread"),
           new Field(WeaponDef.class, "homing"),
-          new Field(WeaponDef.class, "beam"));
+          new Field(WeaponDef.class, "beam"),
+          new Field(ShipDef.class, "mother"));
 
   /** A field of a record of the formats: the record, and the field's name. */
   private record Field(Class<?> record, String name) {}

@@ -43,6 +43,14 @@ final class Respawns {
     this.teams = teamPlay;
   }
 
+  /** The mother ships, whose hulls a ship does not come back inside (docs/adr/0084). */
+  private MotherShips motherShips;
+
+  /** Gives the respawns the mother ships, so that a start point a mother ship covers is taken. */
+  void avoid(MotherShips ships) {
+    this.motherShips = ships.count > 0 ? ships : null;
+  }
+
   /** Tells whether a start point serves a ship (FX_R07.03.16). */
   private boolean serves(int spawn, int slot) {
     return teams == null || teams.serves(spawns.get(spawn), ships.team[slot]);
@@ -98,7 +106,13 @@ final class Respawns {
     int chosen = -1;
     for (int k = 0; k < spawns.size() && chosen < 0; k++) {
       int candidate = (i + k) % spawns.size();
-      if (serves(candidate, i) && !taken(i, spawns.get(candidate), radius)) {
+      // A start point a mother ship lies over is taken too, between its parts as well: a ship
+      // there would come back inside its hull (docs/adr/0084).
+      if (serves(candidate, i)
+          && !taken(i, spawns.get(candidate), radius)
+          && (motherShips == null
+              || !motherShips.covers(
+                  spawns.get(candidate).x(), spawns.get(candidate).y(), radius))) {
         chosen = candidate;
       }
     }

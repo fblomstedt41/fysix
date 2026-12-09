@@ -135,6 +135,8 @@ public final class EditorSession {
     BASE,
     /** Places a zone of Håll zonen (FX_R09.01.09). */
     HOLD_ZONE,
+    /** Places a mother ship: a large ship in parts that moves by itself (FX_R07.03.17). */
+    MOTHER_SHIP,
     /**
      * Composes a group of computer ships that a wave sends in: a click on a ship puts it in the
      * group in hand, or takes it out; the property panel shows the group, its ships by class and

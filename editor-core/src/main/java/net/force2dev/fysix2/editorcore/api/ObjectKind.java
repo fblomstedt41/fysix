@@ -14,6 +14,7 @@ import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.HoldZoneDef;
 import net.force2dev.fysix2.format.api.MineDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
@@ -65,7 +66,9 @@ public enum ObjectKind {
   /** A team's base, or a goal of Boll (FX_R07.03.13). */
   BASE("bases", BaseDef.class),
   /** A zone of Håll zonen (FX_R09.01.09). */
-  HOLD_ZONE("holdZones", HoldZoneDef.class);
+  HOLD_ZONE("holdZones", HoldZoneDef.class),
+  /** A mother ship: a large ship in parts that moves by itself (FX_R07.03.17, docs/adr/0084). */
+  MOTHER_SHIP("motherShips", MotherShipDef.class);
 
   private final String listName;
   private final Class<? extends Record> type;

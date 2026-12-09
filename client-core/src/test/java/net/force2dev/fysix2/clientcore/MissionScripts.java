@@ -60,6 +60,7 @@ final class MissionScripts {
     scripts.put("missions/krokta-skott.json", MissionScripts::kroktaSkott);
     scripts.put("missions/rivningen.json", MissionScripts::rivningen);
     scripts.put("missions/tjuven.json", MissionScripts::tjuven);
+    scripts.put("missions/belagringen.json", MissionScripts::belagringen);
     return scripts;
   }
 
@@ -559,6 +560,14 @@ final class MissionScripts {
         away[0] = 300;
       }
     };
+  }
+
+  /**
+   * Belägringen: the mother ship part by part (docs/adr/0084), from stands out of its turrets'
+   * reach; the fighters it launches are shot first ({@link Siege}).
+   */
+  static MissionPilot belagringen(MissionDef mission, LevelDef level) {
+    return new Siege(MissionRun.weapon("cannon"));
   }
 
   /**

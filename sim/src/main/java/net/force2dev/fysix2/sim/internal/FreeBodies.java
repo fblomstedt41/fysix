@@ -78,6 +78,12 @@ final class FreeBodies {
   /** The slot of the ship whose tether holds each object; -1 for none (FX_R04.24). */
   final int[] tetheredBy = new int[SimConstants.MAX_FREE_BODIES];
 
+  /** The mother ship a part belongs to, by its index in the level; -1 for any other object. */
+  final int[] mother = new int[SimConstants.MAX_FREE_BODIES];
+
+  /** A part's index among its mother ship's class's parts; -1 for any other object. */
+  final int[] part = new int[SimConstants.MAX_FREE_BODIES];
+
   int count;
 
   /** How many objects have been made while the game runs; numbers their names. */
@@ -125,6 +131,8 @@ final class FreeBodies {
     home[count] = -1;
     fragility[count] = 1;
     tetheredBy[count] = -1;
+    mother[count] = -1;
+    part[count] = -1;
     count++;
   }
 
@@ -226,6 +234,37 @@ final class FreeBodies {
   }
 
   /**
+   * Puts a part of a mother ship into the world (FX_R03.12, docs/adr/0084): anchored, moved by its
+   * ship, with its own hull. Its mass is its share of its class's, by its area; it sizes the part's
+   * explosion.
+   *
+   * @param id the part's name in the level
+   * @param motherShip the mother ship's index in the level
+   * @param index the part's index among its class's parts
+   * @param turretIndex the turret it carries, among the match's turrets; -1 for none
+   */
+  void addPart(
+      String id,
+      double px,
+      double py,
+      double radius,
+      double mass,
+      double hull,
+      int team,
+      int motherShip,
+      int index,
+      int turretIndex) {
+    add(new FreeBodyDef(id, px, py, 0, 0, radius, mass, hull, List.of()));
+    int f = count - 1;
+    kind[f] = FreeBodyState.Kind.PART;
+    anchored[f] = true;
+    this.team[f] = team;
+    turret[f] = turretIndex;
+    mother[f] = motherShip;
+    part[f] = index;
+  }
+
+  /**
    * Lays a mine of a weapon that lays mines (FX_R06.04.06): a mine as a level's, of the size, mass
    * and hull the tuning values give mines, named by the running number, that lets the layer's team
    * pass and blows up with the weapon's blast. There must be room for it.
@@ -310,6 +349,8 @@ final class FreeBodies {
     home[i] = home[count];
     fragility[i] = fragility[count];
     tetheredBy[i] = tetheredBy[count];
+    mother[i] = mother[count];
+    part[i] = part[count];
     defs[count] = null;
     kind[count] = null;
     blast[count] = null;
@@ -372,6 +413,7 @@ final class FreeBodies {
                   case FLAG -> 5;
                   case BALL -> 6;
                   case CRYSTAL -> 7;
+                  case PART -> 8;
                 });
         h = StateHash.mix(h, Double.doubleToLongBits(fragility[i]));
         h = StateHash.mix(h, anchored[i] ? 1 : 0);
@@ -379,6 +421,11 @@ final class FreeBodies {
         h = StateHash.mix(h, team[i]);
         h = StateHash.mix(h, Double.doubleToLongBits(trigger[i]));
         h = StateHash.mix(h, turret[i]);
+        if (mother[i] >= 0) {
+          // Only a mother ship's part adds these (docs/adr/0084).
+          h = StateHash.mix(h, mother[i]);
+          h = StateHash.mix(h, part[i]);
+        }
         if (owner[i] >= 0) {
           // Only a laid mine adds these, so that a level's objects sum as they did.
           h = StateHash.mix(h, owner[i]);

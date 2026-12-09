@@ -116,6 +116,11 @@ import net.force2dev.fysix2.format.api.MissionDef;
  *   <li>{@code game-ranking.png}, {@code game-tournament.png}: W8's ranking list between four
  *       profiles, and the table of a tournament of five, a profile, two guests and two named bots,
  *       after four of its ten matches (docs/adr/0082); not references
+ *   <li>{@code game-mother.png}, {@code game-mother-combat.png}: W8's mother ship on a probe level
+ *       of its own (docs/adr/0084): a second in, player 1 before its bow within fighting distance,
+ *       the camera zoomed out on the whole ship and the display naming its parts; and six seconds
+ *       later, player 1 firing at the bow through the shield and a turret firing at player 2; not
+ *       references
  *   <li>{@code game-enemies.png}: one computer ship of each enemy class beside the two players, in
  *       their class outlines
  *   <li>{@code game-race.png}: a race alone in the canal
@@ -185,6 +190,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderTether();
       renderClasses();
       renderStandings();
+      renderMotherShip();
       renderProbeMission();
       renderTestPlay();
       renderEditor();
@@ -1059,6 +1065,34 @@ public final class RenderProbe extends ApplicationAdapter {
     select(game, "Turnering");
     press(game, "Enter");
     renderGameScreen(game, 1280, 720, "game-tournament.png");
+  }
+
+  /**
+   * W8's mother ship (docs/adr/0084): a duel on a probe level with the shipped mother ship guarding
+   * mid-field, player 1 800 e before its bow and player 2 within one turret's reach. A second in,
+   * the camera frames the whole ship; then player 1 holds its fire at the bow for six seconds.
+   */
+  private void renderMotherShip() {
+    GameSession mother =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json") ? asset("probe/mother.json") : asset(path));
+    press(mother, "Enter");
+    select(mother, "Starta");
+    press(mother, "Enter");
+    for (int f = 0; f < 60; f++) {
+      mother.frame(1.0 / 60);
+    }
+    if (mother.view().motherShips().size() != 1) {
+      throw new IllegalStateException("the probe has no mother ship");
+    }
+    renderGameScreen(mother, 1280, 720, "game-mother.png");
+    mother.input().keyDown(".");
+    for (int f = 0; f < 60 * 6; f++) {
+      mother.frame(1.0 / 60);
+    }
+    renderGameScreen(mother, 1280, 720, "game-mother-combat.png");
+    mother.input().keyUp(".");
   }
 
   /** Selects the n-th row with a label, counting from 1. */

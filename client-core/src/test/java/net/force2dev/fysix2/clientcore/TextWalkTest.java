@@ -457,8 +457,10 @@ class TextWalkTest {
     place(seen, editor, hand, EditorSession.Tool.BALL, 3000, 1300);
     place(seen, editor, hand, EditorSession.Tool.CRYSTAL, 1800, 600);
     place(seen, editor, hand, EditorSession.Tool.HOLD_ZONE, 5400, 3400);
+    // And a mother ship (docs/adr/0084).
+    place(seen, editor, hand, EditorSession.Tool.MOTHER_SHIP, 4000, 2400);
     // Taken away again: this level is for duels, which have no such objects.
-    for (int k = 0; k < 5; k++) {
+    for (int k = 0; k < 6; k++) {
       editor.command(EditorSession.Command.UNDO);
     }
     seen.editor(editor);
@@ -1012,6 +1014,12 @@ class TextWalkTest {
               "weapon.rocket",
               "weapon.missile",
               "weapon.laser",
+              // A mother ship near, on the display: the walk meets none; BelagringenTest reads
+              // the lines (docs/adr/0084).
+              "hud.motherShip",
+              "hud.motherCore",
+              "hud.motherParts",
+              "hud.shieldDown",
               // A ship that cannot be played on a player's own level: no walk builds one.
               "setup.cannotStart",
               // The player's own levels: GameSessionTest.aPlayersOwnLevelIsOffered... and

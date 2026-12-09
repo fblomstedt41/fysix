@@ -27,6 +27,7 @@ import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.MatchStatus;
 import net.force2dev.fysix2.sim.api.MissionStatus;
+import net.force2dev.fysix2.sim.api.MotherShipState;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.PredictedPath;
@@ -139,6 +140,9 @@ public final class World implements Simulation {
   /** The team modes of W8, when the match is of one (docs/adr/0081). */
   private final TeamPlay teamPlay;
 
+  /** The level's mother ships, in a match (docs/adr/0084); none in the flight lab. */
+  private final MotherShips motherShips;
+
   /** Whether the level has a star, whose heat is looked for each step. */
   private final boolean stars;
 
@@ -230,7 +234,7 @@ public final class World implements Simulation {
     this.mover = new Mover(walls, bodies, tuning);
     // Only a match has computer ships: the flight lab's level holds none (FX_R12.06).
     List<String> groups = Computers.groupsOf(missionDef);
-    int computerSlots = pilots.isEmpty() ? 0 : Computers.slots(level, wavesMode, groups);
+    int computerSlots = pilots.isEmpty() ? 0 : Computers.slots(level, wavesMode, groups, classes);
     this.ships = new Ships(level.spawns(), players, pilots, weapons, computerSlots);
     int[] starts =
         setup != null && setup.teamMode() ? TeamPlay.starts(level.spawns(), pilots) : null;
@@ -256,6 +260,20 @@ public final class World implements Simulation {
     for (CargoDef cargo : level.cargo()) {
       free.addCargo(cargo, tuning);
     }
+    // Their parts after the level's loose objects; as computer ships, none in the flight lab.
+    this.motherShips =
+        new MotherShips(
+            level,
+            pilots.isEmpty() ? List.of() : level.motherShips(),
+            classes,
+            level.turrets().size(),
+            ships,
+            free,
+            walls,
+            bodies,
+            rules,
+            tuning);
+    pull.pullOf(motherShips);
     this.resets = new Resets(level, free, ships, bodies, tuning);
     this.tethers = new Tethers(ships, free, tuning, walls, level);
     this.landing = new Landing(ships, bodies, walls, allWalls, tuning);
@@ -271,6 +289,7 @@ public final class World implements Simulation {
     this.turrets =
         new Turrets(
             level.turrets(),
+            motherShips.turrets(),
             weapons,
             ships,
             free,
@@ -281,6 +300,8 @@ public final class World implements Simulation {
             tuning,
             level.drag());
     combat.aimWith(turrets);
+    motherShips.mountWith(turrets);
+    combat.carryWith(motherShips);
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
     this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
@@ -288,6 +309,7 @@ public final class World implements Simulation {
     if (teamPlay.byTeam) {
       respawns.serveBy(teamPlay);
     }
+    respawns.avoid(motherShips);
     this.mines = new Mines(ships, free, combat);
     this.pickups =
         new Pickups(level.pickups(), ships, tuning, missionDef != null ? players : ships.count);
@@ -306,7 +328,17 @@ public final class World implements Simulation {
             LevelDef.EDGE_WRAP.equals(level.edge()),
             players);
     this.computers =
-        new Computers(level, ships, respawns, players, wavesMode, groups, classes, weapons);
+        new Computers(
+            level,
+            ships,
+            respawns,
+            players,
+            wavesMode,
+            groups,
+            classes,
+            weapons,
+            !pilots.isEmpty());
+    motherShips.launchWith(computers, waves);
     this.enemyWaves =
         new EnemyWaves(wavesMode, level.waves(), computers, ships, rules, players, tuning);
     this.mission =
@@ -330,6 +362,7 @@ public final class World implements Simulation {
             combat,
             rules,
             tuning);
+    mission.seeMotherShips(motherShips);
     this.abilities =
         new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
     abilities.reachWith(walls, bodies, free, waves, combat);
@@ -474,6 +507,8 @@ public final class World implements Simulation {
     jets.push();
     dragAndSoftEdge();
     looseCollisions.rememberStart();
+    // The mother ships move their parts before the loose objects move (docs/adr/0084).
+    motherShips.move();
     for (int i = 0; i < free.count; i++) {
       moveFreeBody(i, now);
     }
@@ -484,6 +519,8 @@ public final class World implements Simulation {
     turrets.step(now, happened);
     combat.recharge();
     waves.step(now, happened);
+    // After every shot and wave: a ship whose core was lost breaks up; shields and hangars.
+    motherShips.step(now, happened);
     if (LevelDef.EDGE_WRAP.equals(level.edge())) {
       wrap();
     }
@@ -921,6 +958,8 @@ public final class World implements Simulation {
     hash = tethers.hash(resets.hash(doors.hash(mission.hash(hash))));
     // Nor for a match of no team mode (docs/adr/0081).
     hash = teamPlay.hash(hash);
+    // Nor for a level without mother ships (docs/adr/0084).
+    hash = motherShips.hash(hash);
     // The rules decide what happens next, so in a match they are part of the state; the flight
     // lab's sum is what it was before matches came.
     return rules.lastStanding ? rules.hash(hash) : hash;
@@ -1103,6 +1142,11 @@ public final class World implements Simulation {
         throw new IndexOutOfBoundsException("no turret " + index + " of " + turrets.count());
       }
       return turrets.state(index);
+    }
+
+    @Override
+    public List<MotherShipState> motherShips() {
+      return motherShips.states();
     }
 
     @Override

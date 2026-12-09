@@ -21,6 +21,7 @@ import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.GravityPointDef;
 import net.force2dev.fysix2.format.api.HoldZoneDef;
 import net.force2dev.fysix2.format.api.MineDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PathDef;
@@ -187,6 +188,16 @@ public final class Transforms {
                   t.y(enemy.x(), enemy.y()),
                   "headingDegrees",
                   t.angle(enemy.headingDegrees())));
+      case MotherShipDef mother ->
+          RecordFields.copy(
+              mother,
+              changes(
+                  "x",
+                  t.x(mother.x(), mother.y()),
+                  "y",
+                  t.y(mother.x(), mother.y()),
+                  "headingDegrees",
+                  t.angle(mother.headingDegrees())));
       // A door's ends follow the transform; it keeps its width, so that a door scaled up is a
       // longer slab of the same wall.
       case DoorDef door ->

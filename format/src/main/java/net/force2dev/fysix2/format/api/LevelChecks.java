@@ -278,6 +278,7 @@ public final class LevelChecks {
     }
     objects(level, ids, source);
     computerShips(level, ids, source);
+    motherShips(level, ids, source);
     doors(level, ids, source);
     for (CargoDef cargo : level.cargo()) {
       unique(ids, cargo.id(), "cargo", source);
@@ -588,6 +589,30 @@ public final class LevelChecks {
           wave.pause() >= 0 && wave.pause() <= MAX_PAUSE,
           source,
           where + "pause: 0 to " + (long) MAX_PAUSE + " s");
+    }
+  }
+
+  /**
+   * Checks the mother ships (FX_R07.03.17, docs/adr/0084): a name, a class named, a team, and one
+   * of the behaviours, with a path given, maybe empty. Whether the class is one with parts, the
+   * path is there, and the ship fits where it starts is the simulation's check, as for a computer
+   * ship, so that the editor can hold a level whose mother ship has no path yet.
+   */
+  private static void motherShips(LevelDef level, List<String> ids, String source) {
+    for (MotherShipDef mother : level.motherShips()) {
+      unique(ids, mother.id(), "motherShips", source);
+      notReserved(mother.id(), "motherShips", source);
+      String where = "motherShips[" + mother.id() + "].";
+      require(
+          mother.ship() != null && !mother.ship().isBlank(),
+          source,
+          where + "ship: must name the ship class it is");
+      require(mother.team() >= 0, source, where + "team: a team, 0 or more");
+      require(
+          mother.behaviour() != null && MotherShipDef.BEHAVIOURS.contains(mother.behaviour()),
+          source,
+          where + "behaviour: must be one of " + MotherShipDef.BEHAVIOURS);
+      require(mother.path() != null, source, where + "path: must be given, maybe empty");
     }
   }
 

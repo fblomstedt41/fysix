@@ -241,6 +241,10 @@ final class Radar {
     }
     for (int f = 0; f < view.freeBodyCount(); f++) {
       FreeBodyState free = view.freeBody(f);
+      if (free.kind() == FreeBodyState.Kind.PART) {
+        // A mother ship's parts are its one mark, below.
+        continue;
+      }
       // A team mode's flag, ball and crystal are marked larger, a flag in its team's colour
       // (docs/adr/0081).
       boolean mode =
@@ -257,6 +261,7 @@ final class Radar {
                   : mode ? Palette.LIGHT : Palette.SMOKE,
               0.9f * fade));
     }
+    MotherMarks.radar(view, x0, y0, k, scale, fade, out);
     // The bases, and a flag carried, over its carrier.
     for (BaseDef base : view.bases()) {
       out.add(

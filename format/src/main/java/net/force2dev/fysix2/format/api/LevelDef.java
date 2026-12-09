@@ -54,6 +54,8 @@ import java.util.List;
  *     for a level of an older version
  * @param holdZones the zones of Håll zonen (FX_R09.01.09); level format 8, none for a level of an
  *     older version
+ * @param motherShips the mother ships, large ships in parts that the simulation moves
+ *     (FX_R07.03.17, docs/adr/0084); level format 8, none for a level of an older version
  */
 public record LevelDef(
     int formatVersion,
@@ -92,7 +94,8 @@ public record LevelDef(
     List<BallDef> balls,
     List<CrystalDef> crystals,
     List<BaseDef> bases,
-    List<HoldZoneDef> holdZones) {
+    List<HoldZoneDef> holdZones,
+    List<MotherShipDef> motherShips) {
 
   /** The edge is a wall that nothing passes. */
   public static final String EDGE_WALL = "wall";
@@ -193,6 +196,7 @@ public record LevelDef(
     crystals = List.copyOf(crystals);
     bases = List.copyOf(bases);
     holdZones = List.copyOf(holdZones);
+    motherShips = List.copyOf(motherShips);
     if (uniformGravity == null) {
       throw new IllegalArgumentException("uniformGravity must be given; use (0, 0) for none");
     }
@@ -353,6 +357,126 @@ public record LevelDef(
         List.of(),
         List.of(),
         List.of(),
+        List.of());
+  }
+
+  /**
+   * A level with everything a level of format 8 had before its mother ships: none of them.
+   *
+   * @param formatVersion the field of the same name
+   * @param name the field of the same name
+   * @param width the field of the same name
+   * @param height the field of the same name
+   * @param walls the field of the same name
+   * @param bodies the field of the same name
+   * @param freeBodies the field of the same name
+   * @param spawns the field of the same name
+   * @param uniformGravity the field of the same name
+   * @param deadlyWalls the field of the same name
+   * @param description the field of the same name
+   * @param builder the field of the same name
+   * @param edge the field of the same name
+   * @param drag the field of the same name
+   * @param fuel the field of the same name
+   * @param modes the field of the same name
+   * @param gravityRole the field of the same name
+   * @param minView the field of the same name
+   * @param maxView the field of the same name
+   * @param gravityPoints the field of the same name
+   * @param pads the field of the same name
+   * @param zones the field of the same name
+   * @param gates the field of the same name
+   * @param turrets the field of the same name
+   * @param pickups the field of the same name
+   * @param containers the field of the same name
+   * @param mines the field of the same name
+   * @param enemies the field of the same name
+   * @param paths the field of the same name
+   * @param waves the field of the same name
+   * @param doors the field of the same name
+   * @param cargo the field of the same name
+   * @param flags the field of the same name
+   * @param balls the field of the same name
+   * @param crystals the field of the same name
+   * @param bases the field of the same name
+   * @param holdZones the field of the same name
+   */
+  public LevelDef(
+      int formatVersion,
+      String name,
+      double width,
+      double height,
+      List<WallDef> walls,
+      List<BodyDef> bodies,
+      List<FreeBodyDef> freeBodies,
+      List<SpawnDef> spawns,
+      Point uniformGravity,
+      boolean deadlyWalls,
+      String description,
+      String builder,
+      String edge,
+      double drag,
+      String fuel,
+      List<String> modes,
+      String gravityRole,
+      double minView,
+      double maxView,
+      List<GravityPointDef> gravityPoints,
+      List<PadDef> pads,
+      List<ZoneDef> zones,
+      List<GateDef> gates,
+      List<TurretDef> turrets,
+      List<PickupDef> pickups,
+      List<ContainerDef> containers,
+      List<MineDef> mines,
+      List<EnemyDef> enemies,
+      List<PathDef> paths,
+      List<WaveDef> waves,
+      List<DoorDef> doors,
+      List<CargoDef> cargo,
+      List<FlagDef> flags,
+      List<BallDef> balls,
+      List<CrystalDef> crystals,
+      List<BaseDef> bases,
+      List<HoldZoneDef> holdZones) {
+    this(
+        formatVersion,
+        name,
+        width,
+        height,
+        walls,
+        bodies,
+        freeBodies,
+        spawns,
+        uniformGravity,
+        deadlyWalls,
+        description,
+        builder,
+        edge,
+        drag,
+        fuel,
+        modes,
+        gravityRole,
+        minView,
+        maxView,
+        gravityPoints,
+        pads,
+        zones,
+        gates,
+        turrets,
+        pickups,
+        containers,
+        mines,
+        enemies,
+        paths,
+        waves,
+        doors,
+        cargo,
+        flags,
+        balls,
+        crystals,
+        bases,
+        holdZones,
         List.of());
   }
 

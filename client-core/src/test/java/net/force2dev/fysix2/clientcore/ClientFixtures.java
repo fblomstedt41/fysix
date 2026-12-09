@@ -117,6 +117,7 @@ final class ClientFixtures {
     v.put("shieldPulse.damagePerImpulse", 0.012);
     v.put("mode.reach", 4.0);
     v.put("collect.carry", 3.0);
+    v.put("camera.fightDistance", 1200.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
     v.put("camera.openView", 480.0);

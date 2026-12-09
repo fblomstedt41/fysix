@@ -334,5 +334,17 @@
       "inner": 100,
       "outer": 250
     }
+  ],
+  "motherShips": [
+    {
+      "id": "moder",
+      "ship": "enemy-carrier",
+      "x": 6000,
+      "y": 6000,
+      "headingDegrees": 180,
+      "team": 1,
+      "behaviour": "path",
+      "path": ""
+    }
   ]
 }

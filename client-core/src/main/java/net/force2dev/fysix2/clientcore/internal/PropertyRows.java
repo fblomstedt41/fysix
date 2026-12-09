@@ -42,7 +42,11 @@ final class PropertyRows {
    * @param groups the groups of the level's computer ships, for a wave's groups
    * @param ships the classes the game's computer ships fly, for a computer ship's class
    */
-  record Names(Map<ObjectKind, List<String>> objects, List<String> groups, List<String> ships) {
+  record Names(
+      Map<ObjectKind, List<String>> objects,
+      List<String> groups,
+      List<String> ships,
+      List<String> motherClasses) {
 
     /** Copies the lists. */
     Names {
@@ -51,6 +55,12 @@ final class PropertyRows {
       objects = copied;
       groups = List.copyOf(groups);
       ships = List.copyOf(ships);
+      motherClasses = List.copyOf(motherClasses);
+    }
+
+    /** The names with no ship classes besides the computer ships'. */
+    Names(Map<ObjectKind, List<String>> objects, List<String> groups, List<String> ships) {
+      this(objects, groups, ships, List.of());
     }
   }
 
@@ -144,11 +154,12 @@ final class PropertyRows {
     String key = type.getSimpleName() + "." + field.path();
     Object current = read(value, field.path());
     Class<?> valueType = field.valueType();
-    if (field.names() != null || key.equals("EnemyDef.ship")) {
+    if (field.names() != null || key.equals("EnemyDef.ship") || key.equals("MotherShipDef.ship")) {
+      // A computer ship flies a class of one piece; a mother ship is a class with parts.
       List<String> among =
           field.names() != null
               ? names.objects().getOrDefault(field.names(), List.of())
-              : names.ships();
+              : key.equals("EnemyDef.ship") ? names.ships() : names.motherClasses();
       rows.add(named(path, key, field, (String) current, among));
     } else if (key.equals("WaveDef.groups")) {
       rows.add(groups(path, key, (List<?>) current));

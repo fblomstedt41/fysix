@@ -64,6 +64,7 @@ public final class ProbeWorld {
     fields.put("crystals", List.of());
     fields.put("bases", List.of());
     fields.put("holdZones", List.of());
+    fields.put("motherShips", List.of());
     fields.put("bodies", List.of());
     fields.put("gravityPoints", List.of());
     fields.put("zones", List.of());

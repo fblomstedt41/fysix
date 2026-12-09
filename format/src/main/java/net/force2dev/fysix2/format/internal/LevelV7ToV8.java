@@ -8,13 +8,15 @@ import java.util.List;
  * Level format 7 to 8. Version 7 is frozen as W7's gate left it (docs/adr/0079); version 8 holds
  * what wave W8's team modes add to a level (docs/adr/0081): flags, balls, crystals, bases and zones
  * to hold, the team of a start point, and the modes Strid, Erövra flaggan, Samlarkamp, Boll and
- * Håll zonen. A level of version 7 gets none of the objects, and every start point is every team's;
- * it plays exactly as it did. A version 7 file that names one of the new modes, or holds a field of
- * version 8, is refused.
+ * Håll zonen; and the mother ships (docs/adr/0084). A level of version 7 gets none of the objects,
+ * and every start point is every team's; it plays exactly as it did. A version 7 file that names
+ * one of the new modes, or holds a field of version 8, is refused.
  */
 public final class LevelV7ToV8 implements Migration {
 
-  private static final String[] LISTS = {"flags", "balls", "crystals", "bases", "holdZones"};
+  private static final String[] LISTS = {
+    "flags", "balls", "crystals", "bases", "holdZones", "motherShips"
+  };
 
   /** The team of a start point of every team, as {@code SpawnDef.ANY_TEAM} has it. */
   private static final int ANY_TEAM = -1;

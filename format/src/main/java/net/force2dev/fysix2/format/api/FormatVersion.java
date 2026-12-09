@@ -20,8 +20,8 @@ public final class FormatVersion {
    * (docs/adr/0065), frozen at W6's gate (docs/adr/0069), and version 7 the mode Mission
    * (docs/adr/0067), and the doors, cargo and anchored and reset objects of W7 (docs/adr/0068,
    * 0072), and version 8 the team modes' flags, balls, crystals, bases and zones to hold, and the
-   * team of a start point (docs/adr/0081). Raise together with a migration and a file in the old
-   * version among the tests.
+   * team of a start point (docs/adr/0081), and the mother ships (docs/adr/0084). Raise together
+   * with a migration and a file in the old version among the tests.
    */
   public static final int LEVEL = 8;
 
@@ -38,9 +38,10 @@ public final class FormatVersion {
   /**
    * The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021),
    * version 3 the mass of each piece of equipment and the magazines (docs/adr/0060), version 4 the
-   * jump and the shield pulse among the equipment (docs/adr/0080).
+   * jump and the shield pulse among the equipment (docs/adr/0080), version 5 the mother ship: its
+   * parts, motion and fighters (docs/adr/0084).
    */
-  public static final int SHIP = 4;
+  public static final int SHIP = 5;
 
   /**
    * The weapon format this build writes. Version 2 lets a shot explode where it ends

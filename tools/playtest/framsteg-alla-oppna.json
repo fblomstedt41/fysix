@@ -44,5 +44,9 @@
     "player" : "",
     "mission" : "missions/tjuven.json",
     "stars" : 1
+  }, {
+    "player" : "",
+    "mission" : "missions/belagringen.json",
+    "stars" : 1
   } ]
 }

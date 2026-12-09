@@ -18,6 +18,10 @@ import net.force2dev.fysix2.format.api.HoldZoneDef;
 import net.force2dev.fysix2.format.api.LevelChecks;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MotherDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
+import net.force2dev.fysix2.format.api.PartDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.PickupDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -167,6 +171,9 @@ public final class LevelRules {
     if (problems.isEmpty()) {
       computerShips(setup, weapons, groups, problems);
     }
+    if (problems.isEmpty()) {
+      motherShips(setup, groups, problems);
+    }
     if (problems.isEmpty() && setup.isMission()) {
       MissionRules.places(setup, problems);
     }
@@ -307,6 +314,183 @@ public final class LevelRules {
         }
       }
     }
+  }
+
+  /**
+   * The level's mother ships in a match (FX_R07.03.17, docs/adr/0084): each is of a class of the
+   * match with parts, whose turrets fire weapons the match has that fire shots, and whose fighters
+   * are of a class of the match of one piece; its path is one of the level's, for the behaviour
+   * that follows one; every part starts in the field, clear of the walls, the bodies and the paths
+   * of bodies circling a still centre, as an anchored object must; no part's name is another
+   * object's; a mission names only parts its class has; and the parts and the fighters' slots fit
+   * level A with the rest.
+   */
+  private static void motherShips(MatchSetup setup, List<String> groups, List<String> problems) {
+    LevelDef level = setup.level();
+    if (level.motherShips().isEmpty()) {
+      return;
+    }
+    List<String> names = new ArrayList<>();
+    List<String> parts = new ArrayList<>();
+    Walls walls = wallsInPlay(level);
+    Bodies bodies = new Bodies(level.bodies());
+    bodies.update(0);
+    for (MotherShipDef mother : level.motherShips()) {
+      String where = "motherShips[" + mother.id() + "]";
+      ShipDef ship = null;
+      for (ShipDef each : setup.ships()) {
+        if (each.id().equals(mother.ship())) {
+          ship = each;
+        }
+      }
+      if (ship == null || ship.mother() == null) {
+        problems.add(where + ".ship: the match has no mother ship class '" + mother.ship() + "'");
+        continue;
+      }
+      MotherDef kind = ship.mother();
+      named(
+          mother.path(),
+          MotherShipDef.PATH.equals(mother.behaviour()),
+          level.paths().stream().map(PathDef::id).toList(),
+          where + ".path",
+          problems);
+      for (PartDef part : kind.parts()) {
+        if (PartDef.TURRET.equals(part.kind())) {
+          WeaponDef weapon = null;
+          for (WeaponDef each : setup.weapons()) {
+            if (each.id().equals(part.weapon())) {
+              weapon = each;
+            }
+          }
+          if (weapon == null || weapon.laysMines()) {
+            problems.add(
+                where
+                    + ": its turret '"
+                    + part.id()
+                    + "' fires the weapon '"
+                    + part.weapon()
+                    + "', which the match does not have, or which lays mines");
+          }
+        }
+        String name = MotherShipDef.partName(mother.id(), part.id());
+        parts.add(name);
+        double cos = StrictMath.cos(StrictMath.toRadians(mother.headingDegrees()));
+        double sin = StrictMath.sin(StrictMath.toRadians(mother.headingDegrees()));
+        double px = mother.x() + cos * part.x() - sin * part.y();
+        double py = mother.y() + sin * part.x() + cos * part.y();
+        placement(
+            level, walls, bodies, px, py, part.radius(), true, where + "." + part.id(), problems);
+      }
+      if (!kind.launchShip().isEmpty()) {
+        ShipDef fighter = null;
+        for (ShipDef each : setup.ships()) {
+          if (each.id().equals(kind.launchShip())) {
+            fighter = each;
+          }
+        }
+        if (fighter == null || fighter.mother() != null) {
+          problems.add(
+              where
+                  + ": its fighters are of the class '"
+                  + kind.launchShip()
+                  + "', which the match does not have as a ship of one piece");
+        } else {
+          for (String weapon : fighter.weapons()) {
+            if (setup.weapons().stream().noneMatch(w -> w.id().equals(weapon))) {
+              problems.add(
+                  where
+                      + ": its fighters carry the weapon '"
+                      + weapon
+                      + "', which the match does not have");
+            }
+          }
+        }
+      }
+      names.add(mother.id());
+    }
+    if (!problems.isEmpty()) {
+      return;
+    }
+    for (String part : parts) {
+      if (objectNames(level).contains(part)) {
+        problems.add("motherShips: the part '" + part + "' has the name of another object");
+      }
+    }
+    if (setup.isMission()) {
+      for (String name : missionNames(setup.mission())) {
+        for (String mother : names) {
+          String prefix = MotherShipDef.partName(mother, "");
+          if (name.startsWith(prefix)
+              && !parts.contains(name)
+              && !objectNames(level).contains(name)) {
+            problems.add(
+                "the mission names '"
+                    + name
+                    + "', which is no part of the mother ship '"
+                    + mother
+                    + "'");
+          }
+        }
+      }
+    }
+    int slots = Computers.slots(level, setup.waves(), groups, setup.ships());
+    int loose =
+        level.freeBodies().size()
+            + level.containers().size()
+            + level.mines().size()
+            + level.turrets().size()
+            + level.cargo().size()
+            + parts.size();
+    if (loose + setup.pilots().size() + slots > SimConstants.MAX_LEVEL_A) {
+      problems.add(
+          "the level's mother ships have "
+              + parts.size()
+              + " parts; with the other loose objects, the players' ships and "
+              + slots
+              + " slots of computer ships that is more than the "
+              + SimConstants.MAX_LEVEL_A
+              + " a world holds (FX_R05.01.01)");
+    }
+  }
+
+  /** The names of every object of a level that a mission may name. */
+  private static List<String> objectNames(LevelDef level) {
+    List<String> names = new ArrayList<>();
+    level.walls().forEach(o -> names.add(o.id()));
+    level.bodies().forEach(o -> names.add(o.id()));
+    level.freeBodies().forEach(o -> names.add(o.id()));
+    level.gravityPoints().forEach(o -> names.add(o.id()));
+    level.pads().forEach(o -> names.add(o.id()));
+    level.zones().forEach(o -> names.add(o.id()));
+    level.gates().forEach(o -> names.add(o.id()));
+    level.turrets().forEach(o -> names.add(o.id()));
+    level.pickups().forEach(o -> names.add(o.id()));
+    level.containers().forEach(o -> names.add(o.id()));
+    level.mines().forEach(o -> names.add(o.id()));
+    level.enemies().forEach(o -> names.add(o.id()));
+    level.paths().forEach(o -> names.add(o.id()));
+    level.doors().forEach(o -> names.add(o.id()));
+    level.cargo().forEach(o -> names.add(o.id()));
+    level.motherShips().forEach(o -> names.add(o.id()));
+    return names;
+  }
+
+  /** Every object's name a mission's goals, triggers, conditions and actions hold. */
+  private static List<String> missionNames(MissionDef mission) {
+    List<String> names = new ArrayList<>();
+    for (MissionDef.Goal goal : mission.goals()) {
+      names.addAll(goal.objects());
+    }
+    for (MissionDef.Event event : mission.events()) {
+      names.add(event.when().object());
+      for (MissionDef.Condition condition : event.conditions()) {
+        names.add(condition.object());
+      }
+      for (MissionDef.Action action : event.actions()) {
+        names.add(action.object());
+      }
+    }
+    return names;
   }
 
   /**

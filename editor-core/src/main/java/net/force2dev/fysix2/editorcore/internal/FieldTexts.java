@@ -7,6 +7,7 @@ import java.util.Map;
 import net.force2dev.fysix2.editorcore.api.Unit;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.PadDef;
 
 /**
@@ -40,6 +41,7 @@ public final class FieldTexts {
     choices.put("LevelDef.gravityRole", LevelDef.ROLES);
     choices.put("PadDef.services", PadDef.SERVICES);
     choices.put("EnemyDef.behaviour", EnemyDef.BEHAVIOURS);
+    choices.put("MotherShipDef.behaviour", MotherShipDef.BEHAVIOURS);
     CHOICES = Collections.unmodifiableMap(choices);
   }
 
@@ -165,6 +167,10 @@ public final class FieldTexts {
         "LevelDef.holdZones",
         Unit.NONE,
         "The zones of the mode hold, round a place or round a body they go round with.");
+    put.put(
+        "LevelDef.motherShips",
+        Unit.NONE,
+        "Mother ships: large ships in parts, with turrets and a hangar, that move by themselves.");
     put.put("Point.x", Unit.NONE, "The part to the right, in the unit of the field that holds it.");
     put.put("Point.y", Unit.NONE, "The part upward, in the unit of the field that holds it.");
   }
@@ -555,5 +561,32 @@ public final class FieldTexts {
         "The body whose middle is the ring's, which it goes round with; empty for the place.");
     put.put("HoldZoneDef.inner", Unit.E, "The ring's inner radius; 0 for a disc.");
     put.put("HoldZoneDef.outer", Unit.E, "The ring's outer radius, beyond the inner.");
+
+    put.put(
+        "MotherShipDef.id",
+        Unit.NONE,
+        "The mother ship's name, which no other object has. Its parts are named after it.");
+    put.put(
+        "MotherShipDef.ship",
+        Unit.NONE,
+        "Its ship class, by name, one with parts, such as enemy-carrier.");
+    put.put("MotherShipDef.x", Unit.E, "x of its centre where it starts.");
+    put.put("MotherShipDef.y", Unit.E, "y of its centre where it starts.");
+    put.put(
+        "MotherShipDef.headingDegrees",
+        Unit.DEGREES,
+        "The way its nose points there, counter-clockwise from the x axis.");
+    put.put(
+        "MotherShipDef.team",
+        Unit.NONE,
+        "Its team: its turrets and fighters spare that team's ships. A mission's player is team 0.");
+    put.put(
+        "MotherShipDef.behaviour",
+        Unit.NONE,
+        "How it moves: guard where it is, follow a path, or hunt the nearest ship it sees.");
+    put.put(
+        "MotherShipDef.path",
+        Unit.NONE,
+        "The path it follows, by name, when its behaviour is to follow one. Empty otherwise.");
   }
 }

@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV2ToV3;
 import net.force2dev.fysix2.format.internal.ShipV3ToV4;
+import net.force2dev.fysix2.format.internal.ShipV4ToV5;
 import net.force2dev.fysix2.format.internal.StandingsChecks;
 import net.force2dev.fysix2.format.internal.TuningV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV2ToV3;
@@ -86,7 +87,7 @@ public final class Formats {
    * equipment and no magazines. 3 to 4: the equipment it had.
    */
   private static final List<Migration> SHIP_MIGRATIONS =
-      List.of(new ShipV1ToV2(), new ShipV2ToV3(), new ShipV3ToV4());
+      List.of(new ShipV1ToV2(), new ShipV2ToV3(), new ShipV3ToV4(), new ShipV4ToV5());
 
   private Formats() {}
 

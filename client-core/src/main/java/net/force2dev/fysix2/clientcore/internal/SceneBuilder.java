@@ -245,8 +245,9 @@ public final class SceneBuilder {
       FreeBodyState free = view.freeBody(i);
       double fx = free.x() + free.velocityX() * ahead;
       double fy = free.y() + free.velocityY() * ahead;
-      if (free.kind() == FreeBodyState.Kind.TURRET) {
-        // Drawn with the level's marks, barrel and team (LevelMarks).
+      if (free.kind() == FreeBodyState.Kind.TURRET || free.kind() == FreeBodyState.Kind.PART) {
+        // Drawn with the level's marks, barrel and team (LevelMarks), or with its mother ship
+        // (MotherMarks).
         continue;
       }
       if (free.kind() == FreeBodyState.Kind.FLAG

@@ -1,5 +1,7 @@
 package net.force2dev.fysix2.format.internal;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.format.api.BeamDef;
@@ -9,6 +11,8 @@ import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.HomingDef;
 import net.force2dev.fysix2.format.api.LaidMineDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MotherDef;
+import net.force2dev.fysix2.format.api.PartDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.ProgressDef;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -83,7 +87,109 @@ public final class DataChecks {
           source,
           "magazines." + magazine.getKey() + ": 1 to 1000 rounds");
     }
+    if (ship.mother() != null) {
+      mother(ship, source);
+    }
     return ship;
+  }
+
+  /** The most fighters a mother ship may have in play at once: they take slots (docs/adr/0084). */
+  public static final int MOST_LAUNCHED = 16;
+
+  /**
+   * Checks what makes a class a mother ship (FX_R03.12, docs/adr/0084): its parts, each a circle
+   * with a hull within the class's radius, exactly one the core, a turret with a weapon of the
+   * class and a view, and no field used that its kind does not use; its motion; its fighters, which
+   * need a hangar; and its pull. A mother ship carries no equipment and no magazines.
+   */
+  private static void mother(ShipDef ship, String source) {
+    MotherDef mother = ship.mother();
+    require(
+        mother.parts() != null && !mother.parts().isEmpty(), source, "mother.parts: at least one");
+    require(ship.equipment().isEmpty(), source, "equipment: a mother ship carries none");
+    require(ship.magazines().isEmpty(), source, "magazines: a mother ship has none");
+    List<String> ids = new ArrayList<>();
+    int cores = 0;
+    boolean hangar = false;
+    for (PartDef part : mother.parts()) {
+      require(
+          part != null && part.id() != null && !part.id().isBlank(),
+          source,
+          "mother.parts: every part needs an id");
+      String where = "mother.parts[" + part.id() + "].";
+      require(!ids.contains(part.id()), source, where + "id: used more than once");
+      ids.add(part.id());
+      require(
+          PartDef.KINDS.contains(part.kind()),
+          source,
+          where + "kind: must be one of " + PartDef.KINDS);
+      require(
+          Double.isFinite(part.x()) && Double.isFinite(part.y()),
+          source,
+          where + "x, y: must be numbers");
+      require(positive(part.radius()), source, where + "radius: must be positive");
+      require(positive(part.hull()), source, where + "hull: must be positive");
+      require(
+          StrictMath.hypot(part.x(), part.y()) + part.radius() <= ship.radius() + 1e-9,
+          source,
+          where + "x, y, radius: the part must lie within the class's radius");
+      require(part.weapon() != null, source, where + "weapon: must be given, maybe empty");
+      require(
+          Double.isFinite(part.directionDegrees()),
+          source,
+          where + "directionDegrees: must be a number");
+      cores += PartDef.CORE.equals(part.kind()) ? 1 : 0;
+      hangar |= PartDef.HANGAR.equals(part.kind());
+      if (PartDef.TURRET.equals(part.kind())) {
+        require(
+            ship.weapons().contains(part.weapon()),
+            source,
+            where + "weapon: must be one of the class's weapons");
+        require(
+            part.fieldOfViewDegrees() > 0 && part.fieldOfViewDegrees() <= 360,
+            source,
+            where + "fieldOfViewDegrees: above 0 and at most 360");
+        require(positive(part.turnRate()), source, where + "turnRate: must be positive");
+      } else {
+        require(part.weapon().isEmpty(), source, where + "weapon: only a turret has one; empty");
+        require(
+            part.fieldOfViewDegrees() == 0 && part.turnRate() == 0,
+            source,
+            where + "fieldOfViewDegrees, turnRate: only a turret has them; 0");
+        require(
+            part.directionDegrees() == 0 || PartDef.HANGAR.equals(part.kind()),
+            source,
+            where + "directionDegrees: only a turret and a hangar have one; 0");
+      }
+    }
+    require(cores == 1, source, "mother.parts: exactly one core");
+    require(positive(mother.maxSpeed()), source, "mother.maxSpeed: must be positive");
+    require(positive(mother.sight()), source, "mother.sight: must be positive");
+    require(notNegative(mother.standoff()), source, "mother.standoff: must not be negative");
+    require(mother.launchShip() != null, source, "mother.launchShip: must be given, maybe empty");
+    if (mother.launchShip().isEmpty()) {
+      require(
+          mother.launchEvery() == 0 && mother.launchMost() == 0 && mother.launchTotal() == 0,
+          source,
+          "mother.launchEvery, launchMost, launchTotal: 0 for a ship that launches nothing");
+    } else {
+      require(hangar, source, "mother.launchShip: a ship that launches fighters needs a hangar");
+      require(positive(mother.launchEvery()), source, "mother.launchEvery: must be positive");
+      require(
+          mother.launchMost() >= 1 && mother.launchMost() <= MOST_LAUNCHED,
+          source,
+          "mother.launchMost: 1 to " + MOST_LAUNCHED);
+      require(
+          mother.launchTotal() >= 1 && mother.launchTotal() <= 1000,
+          source,
+          "mother.launchTotal: 1 to 1000");
+    }
+    require(notNegative(mother.pull()), source, "mother.pull: must not be negative");
+    require(notNegative(mother.pullRange()), source, "mother.pullRange: must not be negative");
+    require(
+        mother.pull() == 0 ? mother.pullRange() == 0 : mother.pullRange() > ship.radius(),
+        source,
+        "mother.pullRange: beyond the class's radius for a pull; 0 for none");
   }
 
   /**
