@@ -177,8 +177,9 @@ final class MotherMarks {
 
   /**
    * The display's lines for the mother ships near a ship (FX_R03.12): within the camera's fighting
-   * distance of its nearest part, each standing one's shield, core, engine, shield generator,
-   * turrets, hull sections and hangar, by what is left of them.
+   * distance of its nearest part, each standing one's shield, or that its generator is lost; what
+   * is left of its core and its engine; and its turrets and hull sections standing and the fighters
+   * its hangar has left.
    *
    * @param ship the ship whose display it is
    * @param reach the fighting distance
@@ -190,19 +191,20 @@ final class MotherMarks {
       if (mother.destroyed() || !near(mother, ship, reach)) {
         continue;
       }
+      // Three short lines, so that they fit a display in the screen's right corner too.
       lines.add(
           texts.format(
               "hud.motherShip",
               name(mother.id()),
-              Texts.number(mother.shield(), 0),
-              percent(mother, PartDef.CORE),
-              percent(mother, PartDef.ENGINE)));
+              standing(mother, PartDef.SHIELD) > 0
+                  ? Texts.number(mother.shield(), 0)
+                  : texts.get("hud.shieldDown")));
+      lines.add(
+          texts.format(
+              "hud.motherCore", percent(mother, PartDef.CORE), percent(mother, PartDef.ENGINE)));
       lines.add(
           texts.format(
               "hud.motherParts",
-              standing(mother, PartDef.SHIELD) > 0
-                  ? texts.get("hud.partUp")
-                  : texts.get("hud.partLost"),
               standing(mother, PartDef.TURRET),
               count(mother, PartDef.TURRET),
               standing(mother, PartDef.HULL),

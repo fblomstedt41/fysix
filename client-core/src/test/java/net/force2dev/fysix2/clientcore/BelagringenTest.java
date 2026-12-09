@@ -77,7 +77,7 @@ class BelagringenTest {
     assertEquals(3, result.kept());
     // The display named the mother ship's parts while it was near.
     assertTrue(shown[0].startsWith("Härskaren: sköld"), shown[0]);
-    assertTrue(shown[1].startsWith("Sköldgenerator "), shown[1]);
+    assertTrue(shown[1].startsWith("Kärna "), shown[1]);
     for (String goal : List.of("skölden", "tornet", "motorn", "kärnan")) {
       assertEquals(GoalStatus.State.DONE, result.goal(goal), goal);
     }

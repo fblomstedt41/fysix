@@ -1017,9 +1017,9 @@ class TextWalkTest {
               // A mother ship near, on the display: the walk meets none; BelagringenTest reads
               // the lines (docs/adr/0084).
               "hud.motherShip",
+              "hud.motherCore",
               "hud.motherParts",
-              "hud.partUp",
-              "hud.partLost",
+              "hud.shieldDown",
               // A ship that cannot be played on a player's own level: no walk builds one.
               "setup.cannotStart",
               // The player's own levels: GameSessionTest.aPlayersOwnLevelIsOffered... and
