@@ -142,15 +142,13 @@ public final class GameView {
   private double shared = -1;
 
   /**
-   * Where the interface covers the shared pane, as the latest frame laid it out: each display and
-   * the radar (docs/adr/0089); none before the first frame.
+   * The size of the shared pane as the latest frame drew it, the window the game opens with before
+   * any: the displays and the radar the shared camera keeps clear of are laid out in it
+   * (docs/adr/0089).
    */
-  private List<float[]> covered = List.of();
+  private int sharedWidth = ScreenLayout.REFERENCE_WIDTH;
 
-  /** The size of the shared pane the interface was laid out in. */
-  private int coveredWidth;
-
-  private int coveredHeight;
+  private int sharedHeight = ScreenLayout.REFERENCE_HEIGHT;
 
   /**
    * How far the shared picture is raised, as a share of the pane's height: 0, or up to the radar's
@@ -589,8 +587,13 @@ public final class GameView {
    */
   private SharedFrame.View clearTarget(WorldView view) {
     double half = sharedTarget(view);
-    if (players.size() < 2 || covered.isEmpty() || half >= tuning.cameraMaxView()) {
+    if (players.size() < 2 || half >= tuning.cameraMaxView()) {
       return new SharedFrame.View(half, 0);
+    }
+    // The displays as the shared pane shows them now, one in the corner of each seat.
+    List<HudBlock> hud = new ArrayList<>();
+    for (int slot = 0; slot < players.size(); slot++) {
+      hud.add(hud(view, slot, slot, sharedWidth, sharedHeight));
     }
     double[] centre = sharedCentre(view, 0);
     return SharedFrame.clear(
@@ -600,9 +603,9 @@ public final class GameView {
         centre[1],
         half,
         tuning.cameraMaxView(),
-        coveredWidth,
-        coveredHeight,
-        covered);
+        sharedWidth,
+        sharedHeight,
+        SharedFrame.covered(hud, sharedWidth, sharedHeight, textScale));
   }
 
   /** Where the shared camera looks: the middle of the ships in play, or of all when none is. */
@@ -670,9 +673,8 @@ public final class GameView {
       for (int slot = 0; slot < n; slot++) {
         hud.add(hud(view, slot, slot, width, height));
       }
-      covered = SharedFrame.covered(hud, width, height, textScale);
-      coveredWidth = width;
-      coveredHeight = height;
+      sharedWidth = width;
+      sharedHeight = height;
       List<Integer> people = new ArrayList<>();
       for (int slot = 0; slot < n; slot++) {
         if (!bots.get(slot)) {
