@@ -57,7 +57,7 @@ class LanguageTest {
     GameSessionTest.Game game =
         new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), home);
     assertEquals(
-        List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
+        List.of("Spela", "Turnering", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
         labels(game));
     game.select("Inställningar");
     game.press("Enter");
@@ -74,7 +74,8 @@ class LanguageTest {
         "Up/Down: choose   Left/Right: change   Enter: select   Esc: back", game.menu().help());
     game.press("Escape");
     assertEquals(
-        List.of("Play", "Flight lab", "Editor", "Settings", "Profiles", "Quit"), labels(game));
+        List.of("Play", "Tournament", "Flight lab", "Editor", "Settings", "Profiles", "Quit"),
+        labels(game));
     assertEquals("en", game.saved.get(game.saved.size() - 1).language(), "saved on the way out");
 
     // The game is started again: it speaks English from the first menu.
@@ -82,7 +83,8 @@ class LanguageTest {
         new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), home);
     assertEquals("en", next.session.settings().language());
     assertEquals(
-        List.of("Play", "Flight lab", "Editor", "Settings", "Profiles", "Quit"), labels(next));
+        List.of("Play", "Tournament", "Flight lab", "Editor", "Settings", "Profiles", "Quit"),
+        labels(next));
     // And back: Enter on the row changes it too.
     next.select("Settings");
     next.press("Enter");
@@ -97,7 +99,7 @@ class LanguageTest {
   void theMainMenuTheSetupTheMatchAndTheResultsSpeakEnglish() {
     GameSessionTest.Game game = english();
     assertEquals("Fysix 2", game.menu().title());
-    assertEquals("Editor", game.menu().rows().get(2).label());
+    assertEquals("Editor", game.menu().rows().get(3).label());
     assertEquals("Up/Down: choose   Enter: select", game.menu().help());
     game.press("Enter");
     assertEquals("Duel", game.menu().title());
@@ -113,7 +115,7 @@ class LanguageTest {
     // Player 2 a bot, player 1 with one life, as in the Swedish duel of GameSessionTest.
     game.selectNth("Player 2", 1);
     game.press("Right");
-    assertEquals("bot, easy", game.value("Player 2"));
+    assertEquals("bot Bruno, easy", game.value("Player 2"));
     game.selectNth("   lives", 1);
     game.press("Left");
     game.press("Left");
@@ -132,7 +134,7 @@ class LanguageTest {
       }
     }
     assertTrue(hud.contains("Player 1"), hud.toString());
-    assertTrue(hud.contains("Player 2 (bot)"), hud.toString());
+    assertTrue(hud.contains("Bruno (bot)"), hud.toString());
     assertTrue(hud.stream().anyMatch(l -> l.matches("Hull \\d+   Shield \\d+")), hud.toString());
     assertTrue(hud.stream().anyMatch(l -> l.matches("Energy \\d+   Fuel \\d+")), hud.toString());
     assertTrue(
@@ -146,20 +148,20 @@ class LanguageTest {
 
     // The results.
     game.playUntilResults(300);
-    assertEquals("Player 2 wins", game.menu().title());
+    assertEquals("Bruno (bot) wins", game.menu().title());
     assertEquals(List.of("Next match", "Main menu"), labels(game));
     List<String> lines = game.menu().lines();
     assertTrue(lines.get(0).trim().startsWith("shots     hits"), lines.toString());
     assertTrue(lines.get(1).startsWith("Player 1     "), lines.toString());
-    assertTrue(lines.get(2).startsWith("Player 2 bot "), lines.toString());
+    assertTrue(lines.get(2).startsWith("Bruno (bot) "), lines.toString());
     assertTrue(
         lines.get(4).startsWith("Series, first to 2:  player 1: 0  player 2: 1"), lines.get(4));
     // The rows line up under the headings as the font draws them, not by a count of characters.
     ResultsTableTest.assertColumns(lines, "Player 1", "Player 1");
-    ResultsTableTest.assertColumns(lines, "Player 1", "Player 2 bot");
+    ResultsTableTest.assertColumns(lines, "Player 1", "Bruno (bot)");
     game.press("Enter");
     game.playUntilResults(300);
-    assertEquals("Player 2 wins the series", game.menu().title());
+    assertEquals("Bruno (bot) wins the series", game.menu().title());
   }
 
   @Test
@@ -186,14 +188,14 @@ class LanguageTest {
     assertEquals("needs one player", game.value("Start"), "nobody to race");
     game.press("Right");
     game.press("Right");
-    assertEquals("bot", game.value("Player 1"));
+    assertEquals("bot Ada", game.value("Player 1"));
     game.select("Start");
     game.press("Enter");
     game.session.frame(FRAME);
     List<String> hud = game.session.panes(1280, 720).get(0).hud().get(0).lines();
     assertTrue(hud.stream().anyMatch(l -> l.startsWith("Gate 1 of 5   Time ")), hud.toString());
     game.playUntilResults(240);
-    assertTrue(game.menu().title().startsWith("Player 1 wins the race in "), game.menu().title());
+    assertTrue(game.menu().title().startsWith("Ada (bot) wins the race in "), game.menu().title());
     assertEquals(
         "Best time on this level (Modern): 999.5 s  (modified rules)", game.menu().lines().get(0));
   }
@@ -204,7 +206,7 @@ class LanguageTest {
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     GameSessionTest.Game game = new GameSessionTest.Game(Map.of(), speaking("fi"), log);
     assertEquals(
-        List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
+        List.of("Spela", "Turnering", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
         labels(game));
     assertEquals("sv", game.session.settings().language());
     assertEquals(

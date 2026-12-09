@@ -3,9 +3,12 @@ package net.force2dev.fysix2.ai.api;
 import java.util.List;
 import net.force2dev.fysix2.ai.internal.ComputerBot;
 import net.force2dev.fysix2.ai.internal.DuelBot;
+import net.force2dev.fysix2.ai.internal.Personalities;
 import net.force2dev.fysix2.ai.internal.RacingBot;
+import net.force2dev.fysix2.ai.internal.RivalBot;
 import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
@@ -61,6 +64,44 @@ public final class Bots {
   public static Bot duel(
       BotsDef bots, String level, ShipDef ship, List<WeaponDef> weapons, long seed) {
     return new DuelBot(bots.behaviour(), bots.level(level), ship, weapons, seed);
+  }
+
+  /**
+   * A named computer opponent with a personality (FX_R12.09, docs/adr/0082): the duel bot with all
+   * its kit of {@link #duel(BotsDef, String, ShipDef, List, long)}, flying by the bots' data as its
+   * traits change it, and preferring the ship that last shot it down until it has shot that one
+   * down in return. Each trait multiplies the values its effects name by {@code factor^(2 × trait −
+   * 1)}; a cautious one also turns away from the ship it attacks when that one comes nearer than
+   * its caution lets it ({@link PersonalitiesDef#keepAway(PersonalitiesDef.Personality)}). A
+   * personality whose traits are both ½ flies exactly as that duel bot does.
+   *
+   * @param bots the bots' data
+   * @param level the id of the difficulty level, one of {@code bots.levels()}
+   * @param ship the class of the ship the bot flies
+   * @param weapons the match's weapons, among which are the class's
+   * @param seed the seed of its aim error; the same seed gives the same bot
+   * @param personalities the named opponents' data, whose effects say what each trait changes
+   * @param who its name and traits: one of {@code personalities.bots()}, or another
+   * @return the bot
+   * @throws IllegalArgumentException when the data has no such level
+   */
+  public static Rival rival(
+      BotsDef bots,
+      String level,
+      ShipDef ship,
+      List<WeaponDef> weapons,
+      long seed,
+      PersonalitiesDef personalities,
+      PersonalitiesDef.Personality who) {
+    return new RivalBot(
+        who.name(),
+        personalities.keepAway(who),
+        new DuelBot(
+            Personalities.behaviour(bots.behaviour(), personalities.effects(), who),
+            Personalities.level(bots.level(level), personalities.effects(), who),
+            ship,
+            weapons,
+            seed));
   }
 
   /**

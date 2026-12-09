@@ -3,12 +3,14 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bots;
+import net.force2dev.fysix2.ai.api.Rival;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -61,6 +63,18 @@ public final class GameMatch {
 
   /** Whether a bot flies each slot. */
   final List<Boolean> bots = new ArrayList<>();
+
+  /** The name of the bot of each slot, or null for a slot no bot flies (FX_R12.09). */
+  final List<String> botNames = new ArrayList<>();
+
+  /**
+   * Each slot's name: its profile's, its bot's, or null for a player known by number; empty for a
+   * test play from the editor.
+   */
+  final List<String> names = new ArrayList<>();
+
+  /** The named opponents of the match, each told the match's events (FX_R12.09). */
+  final List<Rival> rivals = new ArrayList<>();
 
   final List<SimEvent> events = new ArrayList<>();
   final GameView picture;
@@ -177,16 +191,33 @@ public final class GameMatch {
                   rounds));
       boolean bot = setup.seats[player] == DuelSetup.Seat.BOT;
       bots.add(bot);
-      // A duel's bot flies at the level chosen for its seat, seeded by its slot (FX_R12.04), with
-      // all its class carries and its equipment (docs/adr/0080); a race's bot is the racing bot.
+      // A fighting bot, of a seat or of a team mode's free place, flies at the level chosen for
+      // it, seeded by its slot (FX_R12.04), with all its class carries and its equipment
+      // (docs/adr/0080), as the named opponent of its place with that one's personality and memory
+      // (FX_R12.09, docs/adr/0082, 0085); a race's bot is the racing bot.
       String level = setup.botLevelOf(player);
+      String name = bot ? setup.botNameOf(player) : null;
+      Rival rival =
+          bot && level != null
+              ? Bots.rival(
+                  data.bots,
+                  level,
+                  ship,
+                  data.weapons(),
+                  slot,
+                  data.personalities,
+                  // A setup that names no bots, as a test's, has neutral ones.
+                  name == null
+                      ? PersonalitiesDef.NEUTRAL
+                      : character(data.personalities, setup.botPersonalityOf(player), name))
+              : null;
+      if (rival != null) {
+        rivals.add(rival);
+      }
+      botNames.add(name);
       sources.add(
           bot
-              ? new BotInput(
-                  level == null
-                      ? Bots.racer()
-                      : Bots.duel(data.bots, level, ship, data.weapons(), slot),
-                  slot)
+              ? new BotInput(rival == null ? Bots.racer() : rival, slot)
               : input.source(player, slot));
       flown.add(bot ? (level == null ? DuelRecording.RACER : level) : DuelRecording.PERSON);
     }
@@ -217,6 +248,10 @@ public final class GameMatch {
                     setup.scoreLimit()));
     computers(data, simulation, sources, setup.enemyLevel());
     match = new Match(simulation, sources);
+    for (Rival rival : rivals) {
+      // A named opponent learns who shot it down from the match's events (FX_R12.09).
+      match.addEventListener(rival);
+    }
     recorder =
         new Recorder(
             mission != null
@@ -263,9 +298,21 @@ public final class GameMatch {
     picture.computers(data.enemyShips);
     picture.classes(flies, data.weapons());
     picture.mission(mission);
-    // The bots of a team mode's free places are shown as the computer's ships are (FX_R09.09).
-    List<Integer> shown = players.subList(0, seated(players));
-    picture.dress(looks(shown, seated), names(shown, seated));
+    names.addAll(names(players, seated, botNames));
+    // The bots of a team mode's free places are shown as the computer's ships are (FX_R09.09);
+    // they are named in the results (FX_R12.09, docs/adr/0085).
+    int shown = seated(players);
+    picture.dress(looks(players.subList(0, shown), seated), names.subList(0, shown));
+  }
+
+  /**
+   * The traits of the named bot a place's bot is, under the place's own name: a free place's bot
+   * may be the second of one named bot (docs/adr/0085).
+   */
+  private static PersonalitiesDef.Personality character(
+      PersonalitiesDef personalities, String named, String name) {
+    PersonalitiesDef.Personality who = personalities.bot(named);
+    return new PersonalitiesDef.Personality(name, who.aggression(), who.caution());
   }
 
   /** How many of the places are the seats': those before a team mode's free places. */
@@ -347,12 +394,17 @@ public final class GameMatch {
     return List.of(looks);
   }
 
-  /** Each slot's name: its profile's, or null for the player's number. */
-  private static List<String> names(List<Integer> players, List<ProfilesDef.Profile> seated) {
+  /**
+   * Each slot's name: its profile's, its bot's (FX_R12.09), or null for the player's number. A team
+   * mode's free places have no profile.
+   */
+  private static List<String> names(
+      List<Integer> players, List<ProfilesDef.Profile> seated, List<String> botNames) {
     List<String> names = new ArrayList<>();
-    for (int player : players) {
-      ProfilesDef.Profile profile = seated.get(player);
-      names.add(profile == null ? null : profile.name());
+    for (int slot = 0; slot < players.size(); slot++) {
+      int player = players.get(slot);
+      ProfilesDef.Profile profile = player < seated.size() ? seated.get(player) : null;
+      names.add(profile != null ? profile.name() : botNames.get(slot));
     }
     return names;
   }

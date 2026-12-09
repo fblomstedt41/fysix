@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV2ToV3;
 import net.force2dev.fysix2.format.internal.ShipV3ToV4;
+import net.force2dev.fysix2.format.internal.StandingsChecks;
 import net.force2dev.fysix2.format.internal.TuningV1ToV2;
 import net.force2dev.fysix2.format.internal.TuningV2ToV3;
 import net.force2dev.fysix2.format.internal.TuningV3ToV4;
@@ -397,5 +398,82 @@ public final class Formats {
   public static SoundDef readSound(InputStream in, String source) {
     return DataChecks.sound(
         JsonCodec.read(in, source, SoundDef.class, NO_MIGRATIONS, FormatVersion.SOUND), source);
+  }
+
+  /**
+   * Reads the ranking list between the profiles (FX_R13.11, docs/adr/0082).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the ranking list
+   * @throws FormatException naming the file and the field when it is wrong, or of a newer version
+   */
+  public static RankingDef readRanking(InputStream in, String source) {
+    return StandingsChecks.ranking(
+        JsonCodec.read(in, source, RankingDef.class, NO_MIGRATIONS, FormatVersion.RANKING), source);
+  }
+
+  /**
+   * Writes the ranking list as readable JSON.
+   *
+   * @param ranking the ranking list
+   * @param out receives the JSON text
+   */
+  public static void writeRanking(RankingDef ranking, OutputStream out) {
+    JsonCodec.write(ranking, out);
+  }
+
+  /**
+   * Reads the rules of the ranking and the tournament's table (FX_R13.07, FX_R13.11,
+   * docs/adr/0082).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the rules
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static StandingsDef readStandings(InputStream in, String source) {
+    return StandingsChecks.standings(
+        JsonCodec.read(in, source, StandingsDef.class, NO_MIGRATIONS, FormatVersion.STANDINGS),
+        source);
+  }
+
+  /**
+   * Reads the named computer opponents and what their traits do (FX_R12.09, docs/adr/0082).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the opponents
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static PersonalitiesDef readPersonalities(InputStream in, String source) {
+    return StandingsChecks.personalities(
+        JsonCodec.read(
+            in, source, PersonalitiesDef.class, NO_MIGRATIONS, FormatVersion.PERSONALITIES),
+        source);
+  }
+
+  /**
+   * Reads a tournament under way (FX_R13.07, docs/adr/0082).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the tournament
+   * @throws FormatException naming the file and the field when it is wrong, or of a newer version
+   */
+  public static TournamentDef readTournament(InputStream in, String source) {
+    return StandingsChecks.tournament(
+        JsonCodec.read(in, source, TournamentDef.class, NO_MIGRATIONS, FormatVersion.TOURNAMENT),
+        source);
+  }
+
+  /**
+   * Writes a tournament under way as readable JSON.
+   *
+   * @param tournament the tournament
+   * @param out receives the JSON text
+   */
+  public static void writeTournament(TournamentDef tournament, OutputStream out) {
+    JsonCodec.write(tournament, out);
   }
 }

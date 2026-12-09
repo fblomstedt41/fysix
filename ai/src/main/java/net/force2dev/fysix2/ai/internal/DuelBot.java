@@ -133,6 +133,12 @@ public final class DuelBot implements Bot {
   private boolean holdBrake;
 
   /**
+   * The ship it attacks rather than the nearest while that one is in play, or -1: a named
+   * opponent's memory of the ship that last shot it down (FX_R12.09, docs/adr/0082).
+   */
+  private int grudge = -1;
+
+  /**
    * Creates the bot.
    *
    * @param values how every bot flies
@@ -195,6 +201,46 @@ public final class DuelBot implements Bot {
    */
   public Doing doing() {
     return doing;
+  }
+
+  /**
+   * The ship it holds a grudge against (FX_R12.09).
+   *
+   * @return its slot, or -1 for none
+   */
+  int grudge() {
+    return grudge;
+  }
+
+  /**
+   * The ship it chose to fight the last time it thought.
+   *
+   * @return its slot, or -1 for none
+   */
+  int target() {
+    return target;
+  }
+
+  /**
+   * Gives it a ship to attack rather than the nearest while that one is in play and of another team
+   * (FX_R12.09, docs/adr/0082); -1 takes the nearest again.
+   *
+   * @param slot the ship's slot, or -1
+   */
+  void grudge(int slot) {
+    grudge = slot;
+  }
+
+  /**
+   * The ship it holds a grudge against when that one is in play and of another team, or else the
+   * nearest.
+   */
+  private int grudged(WorldView view, int slot, int nearest) {
+    if (grudge < 0 || grudge == slot || grudge >= view.shipCount()) {
+      return nearest;
+    }
+    ShipStatus other = view.status(grudge);
+    return other.destroyed() || other.team() == view.status(slot).team() ? nearest : grudge;
   }
 
   /**
@@ -334,10 +380,11 @@ public final class DuelBot implements Bot {
     // Drawn every time, so that what it draws does not hang on what it chose to do.
     double error =
         level.aimError() > 0 ? random.nextDouble(-level.aimError(), level.aimError()) : 0;
-    target = nearestEnemy(view, slot, ship, null);
+    target = grudged(view, slot, nearestEnemy(view, slot, ship, null));
     TeamStatus teams = view.teams();
     if (teams.on()) {
-      // In a team mode a ship that carries what is the team's to keep comes first (docs/adr/0081).
+      // In a team mode a ship that carries what is the team's to keep comes first, before a grudge
+      // (docs/adr/0081, 0085).
       int first = TeamTasks.priorityTarget(view, slot, ship, teams, values);
       target = first >= 0 ? first : target;
     }
@@ -635,7 +682,7 @@ public final class DuelBot implements Bot {
    * How far off it fires: the share of the firing range its eagerness gives, and for a duel bot
    * with all its kit no farther than its gun reaches, as the spreader's short fan (FX_R06.04.02).
    */
-  private double range() {
+  double range() {
     double range = values.firingRange() * level.eagerness();
     return orders.abilities() && orders.gun() != null ? StrictMath.min(range, gunReach) : range;
   }

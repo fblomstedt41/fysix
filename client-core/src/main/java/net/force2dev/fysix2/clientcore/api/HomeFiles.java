@@ -5,8 +5,9 @@ import java.util.List;
 /**
  * The player's own files, kept in the user's directory and not in the game's, so that they survive
  * an update of the game (FX_R19.09): the settings, the best times, the profiles, the progress in
- * missions (docs/adr/0070), the player's own levels (FX_R18.14), and the missions and campaigns
- * built in the editor (docs/adr/0071, 0074). The program around the game decides where they lie.
+ * missions (docs/adr/0070), the player's own levels (FX_R18.14), the missions and campaigns built
+ * in the editor (docs/adr/0071, 0074), and the ranking list and a tournament under way
+ * (docs/adr/0082). The program around the game decides where they lie.
  */
 public interface HomeFiles {
 
@@ -47,4 +48,14 @@ public interface HomeFiles {
    *     the file stays under its own name: the name returned is then the one it would have had
    */
   String setAside(String name);
+
+  /**
+   * Removes a file that is no longer needed, such as a tournament that has ended (FX_R13.07,
+   * docs/adr/0082). A file that is not there is no failure.
+   *
+   * @param name the file's name
+   * @return whether the file is gone. When it cannot be removed, the program around the game logs
+   *     why, and it stays as it was
+   */
+  boolean delete(String name);
 }

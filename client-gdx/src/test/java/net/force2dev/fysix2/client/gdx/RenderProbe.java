@@ -16,11 +16,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.zip.Deflater;
 import net.force2dev.fysix2.client.gdx.editor.EditorScreen;
 import net.force2dev.fysix2.client.gdx.editor.EditorSkin;
@@ -111,6 +113,9 @@ import net.force2dev.fysix2.format.api.MissionDef;
  *       (docs/adr/0080): player 1 a defender that has just fired its laser, player 2 a scout firing
  *       its spreader and its missile, and two bots, a bomber and a fighter, firing at the nearest;
  *       not a reference
+ *   <li>{@code game-ranking.png}, {@code game-tournament.png}: W8's ranking list between four
+ *       profiles, and the table of a tournament of five, a profile, two guests and two named bots,
+ *       after four of its ten matches (docs/adr/0082); not references
  *   <li>{@code game-enemies.png}: one computer ship of each enemy class beside the two players, in
  *       their class outlines
  *   <li>{@code game-race.png}: a race alone in the canal
@@ -179,6 +184,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderGame();
       renderTether();
       renderClasses();
+      renderStandings();
       renderProbeMission();
       renderTestPlay();
       renderEditor();
@@ -664,6 +670,11 @@ public final class RenderProbe extends ApplicationAdapter {
     public String setAside(String name) {
       return name;
     }
+
+    @Override
+    public boolean delete(String name) {
+      return false;
+    }
   }
 
   /** A match of a team mode on a level, a number of seconds in, rendered to a file. */
@@ -953,6 +964,101 @@ public final class RenderProbe extends ApplicationAdapter {
     classes.input().keyUp(".");
     classes.input().keyUp("L-Shift");
     classes.input().keyUp("R");
+  }
+
+  /** A profile in the profiles' file, with the keys the settings fill in. */
+  private static String profile(String name, String colour, int matches, int wins) {
+    return "{ \"name\" : \""
+        + name
+        + "\", \"colour\" : \""
+        + colour
+        + "\", \"controls\" : { \"device\" : \"keyboard\", \"steering\" : \"turn\", \"keys\" : { } },"
+        + " \"stats\" : { \"matches\" : "
+        + matches
+        + ", \"wins\" : "
+        + wins
+        + ", \"shotsFired\" : 0, \"hits\" : 0, \"kills\" : 0, \"losses\" : 0, \"ownCrashes\" : 0,"
+        + " \"flightSeconds\" : 0 } }";
+  }
+
+  /** A profile's line on the ranking list. */
+  private static String ranked(String name, int rating, int wins, int draws, int losses) {
+    return "{ \"name\" : \""
+        + name
+        + "\", \"rating\" : "
+        + rating
+        + ", \"matches\" : "
+        + (wins + draws + losses)
+        + ", \"wins\" : "
+        + wins
+        + ", \"draws\" : "
+        + draws
+        + ", \"losses\" : "
+        + losses
+        + " }";
+  }
+
+  /**
+   * W8's ranking list and tournament (docs/adr/0082): four profiles on the ranking's page, and the
+   * table of a tournament of five after four matches, one of them a draw.
+   */
+  private void renderStandings() {
+    Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+    files.put(
+        "profiler.json",
+        ("{ \"formatVersion\" : 1, \"profiles\" : [ "
+                + String.join(
+                    ", ",
+                    profile("Anna", "yellow", 9, 5),
+                    profile("Bertil", "red", 7, 2),
+                    profile("Cecilia", "green", 6, 3),
+                    profile("David", "white", 4, 1))
+                + " ] }")
+            .getBytes(StandardCharsets.UTF_8));
+    files.put(
+        "ranglista.json",
+        ("{ \"formatVersion\" : 1, \"players\" : [ "
+                + String.join(
+                    ", ",
+                    ranked("Anna", 1043, 5, 1, 2),
+                    ranked("Bertil", 968, 2, 1, 4),
+                    ranked("Cecilia", 1021, 3, 0, 2),
+                    ranked("David", 968, 1, 0, 3))
+                + " ] }")
+            .getBytes(StandardCharsets.UTF_8));
+    files.put(
+        "turnering.json",
+        ("{ \"formatVersion\" : 1, \"level\" : \"levels/tvillingarna.json\","
+                + " \"rules\" : \"data/rules/klassisk.json\", \"botLevel\" : \"medium\","
+                + " \"entrants\" : [ { \"kind\" : \"profile\", \"name\" : \"Anna\" },"
+                + " { \"kind\" : \"guest\", \"name\" : \"\" }, { \"kind\" : \"bot\", \"name\" :"
+                + " \"Ada\" }, { \"kind\" : \"guest\", \"name\" : \"\" }, { \"kind\" : \"bot\","
+                + " \"name\" : \"Frej\" } ],"
+                + " \"played\" : [ { \"first\" : 1, \"second\" : 4, \"winner\" : 4 },"
+                + " { \"first\" : 2, \"second\" : 3, \"winner\" : -1 },"
+                + " { \"first\" : 2, \"second\" : 0, \"winner\" : 0 },"
+                + " { \"first\" : 3, \"second\" : 4, \"winner\" : 4 } ] }")
+            .getBytes(StandardCharsets.UTF_8));
+    GameSession game =
+        openGame(
+            RenderProbe::asset,
+            new NoFiles() {
+              @Override
+              public byte[] read(String name) {
+                return files.get(name);
+              }
+            });
+    game.frame(1.0 / 60);
+    select(game, "Profiler");
+    press(game, "Enter");
+    select(game, "Ranglista");
+    press(game, "Enter");
+    renderGameScreen(game, 1280, 720, "game-ranking.png");
+    press(game, "Escape");
+    press(game, "Escape");
+    select(game, "Turnering");
+    press(game, "Enter");
+    renderGameScreen(game, 1280, 720, "game-tournament.png");
   }
 
   /** Selects the n-th row with a label, counting from 1. */

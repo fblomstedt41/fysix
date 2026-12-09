@@ -29,14 +29,18 @@ import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.ProgressDef;
+import net.force2dev.fysix2.format.api.RankingDef;
 import net.force2dev.fysix2.format.api.RecordsDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SoundDef;
+import net.force2dev.fysix2.format.api.StandingsDef;
 import net.force2dev.fysix2.format.api.TextsDef;
+import net.force2dev.fysix2.format.api.TournamentDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.testkit.Krav;
@@ -186,6 +190,18 @@ class NullsTest {
     }
     if (path.startsWith("profiles/")) {
       return new Kind(Formats::readProfiles, ProfilesDef.class);
+    }
+    if (path.startsWith("ranking/")) {
+      return new Kind(Formats::readRanking, RankingDef.class);
+    }
+    if (path.startsWith("tournament/")) {
+      return new Kind(Formats::readTournament, TournamentDef.class);
+    }
+    if (path.equals("data/standings.json")) {
+      return new Kind(Formats::readStandings, StandingsDef.class);
+    }
+    if (path.equals("data/personalities.json")) {
+      return new Kind(Formats::readPersonalities, PersonalitiesDef.class);
     }
     return null;
   }

@@ -18,10 +18,12 @@ import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionChecks;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SoundDef;
+import net.force2dev.fysix2.format.api.StandingsDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
@@ -143,6 +145,12 @@ public final class GameData {
   /** How the bots fly, and their difficulty levels (FX_R12.04). */
   final BotsDef bots;
 
+  /** The named computer opponents and what their traits do (FX_R12.09, docs/adr/0082). */
+  final PersonalitiesDef personalities;
+
+  /** The rules of the ranking list and the tournament's table (FX_R13.07, FX_R13.11). */
+  final StandingsDef standings;
+
   /** The shipped levels, in the order of {@link #LEVELS}. */
   final List<LevelDef> levels = new ArrayList<>();
 
@@ -210,6 +218,16 @@ public final class GameData {
             "levels: the game offers the level '" + level + "', which is missing");
       }
     }
+    personalities =
+        Formats.readPersonalities(
+            bytes(read, "data/personalities.json"), "data/personalities.json");
+    if (personalities.bots().size() < DuelSetup.SEATS) {
+      // Each of the setup's seats names its bot by its place (FX_R12.09, docs/adr/0082).
+      throw new FormatException(
+          "data/personalities.json",
+          "bots: the setup names a bot for each of its " + DuelSetup.SEATS + " seats");
+    }
+    standings = Formats.readStandings(bytes(read, "data/standings.json"), "data/standings.json");
     shippedSettings = Formats.readSettings(bytes(read, "data/settings.json"), "data/settings.json");
     EditorDefaults levelDefaults;
     try {

@@ -1,0 +1,8 @@
+{
+  "formatVersion" : 1,
+  "startRating" : 1000,
+  "ratingStep" : 32,
+  "ratingSpread" : 400,
+  "winPoints" : 3,
+  "drawPoints" : 1
+}

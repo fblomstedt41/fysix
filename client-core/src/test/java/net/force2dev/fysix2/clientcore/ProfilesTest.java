@@ -58,7 +58,7 @@ class ProfilesTest {
     game.select("Profiler");
     game.press("Enter");
     assertEquals("Profiler", game.menu().title());
-    assertEquals(List.of("Ny profil"), labels(game));
+    assertEquals(List.of("Ny profil", "Ranglista"), labels(game));
     game.press("Enter");
     assertEquals("Namn", game.menu().title());
     type(game, "ANNA");
@@ -93,12 +93,12 @@ class ProfilesTest {
     game.press("Enter");
     assertEquals("Det namnet har en annan profil.", game.menu().lines().get(1));
     game.press("Escape");
-    assertEquals(List.of("Anna", "Ny profil"), labels(game));
+    assertEquals(List.of("Anna", "Ny profil", "Ranglista"), labels(game));
     // The next start finds it.
     GameSessionTest.Game next = game(home, null);
     next.select("Profiler");
     next.press("Enter");
-    assertEquals(List.of("Anna", "Ny profil"), labels(next));
+    assertEquals(List.of("Anna", "Ny profil", "Ranglista"), labels(next));
   }
 
   @Test
@@ -119,7 +119,7 @@ class ProfilesTest {
     game.press("Left");
     game.selectNth("Spelare 2", 1);
     game.press("Right");
-    assertEquals("bot, lätt", game.value("Spelare 2"), "Bertil is not offered twice");
+    assertEquals("bot Bruno, lätt", game.value("Spelare 2"), "Bertil is not offered twice");
     game.select("Starta");
     game.press("Enter");
     assertTrue(game.session.matchVisible());
@@ -254,7 +254,7 @@ class ProfilesTest {
     GameSessionTest.Game game = game(home, LanguageTest.speaking("en"));
     game.select("Profiles");
     game.press("Enter");
-    assertEquals(List.of("New profile"), labels(game));
+    assertEquals(List.of("New profile", "Ranking"), labels(game));
     game.press("Enter");
     assertEquals("Name", game.menu().title());
     assertEquals("Type the name   Enter saves   Esc cancels", game.menu().help());
@@ -264,7 +264,7 @@ class ProfilesTest {
     assertEquals("Matches 0   Wins 0", game.menu().lines().get(0));
     game.select("Delete");
     game.press("Enter");
-    assertEquals(List.of("New profile"), labels(game), "deleted");
+    assertEquals(List.of("New profile", "Ranking"), labels(game), "deleted");
     assertEquals(List.of(), saved(home).profiles());
   }
 }

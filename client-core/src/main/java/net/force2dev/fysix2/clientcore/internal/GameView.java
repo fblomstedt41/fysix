@@ -868,7 +868,9 @@ public final class GameView {
     int player = players.get(slot) + 1;
     lines.add(
         bots.get(slot)
-            ? texts.format("hud.playerBot", player)
+            ? names.get(slot) != null
+                ? texts.format("bot.named", names.get(slot))
+                : texts.format("hud.playerBot", player)
             : names.get(slot) != null ? names.get(slot) : texts.format("player.name", player));
     if (status.destroyed()) {
       lines.add(

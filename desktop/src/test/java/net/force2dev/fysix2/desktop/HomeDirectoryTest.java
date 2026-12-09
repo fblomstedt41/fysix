@@ -66,6 +66,21 @@ class HomeDirectoryTest {
   }
 
   @Test
+  @Krav("FX_R19.09")
+  void aFileNoLongerNeededIsRemovedAndOneThatIsNotThereIsNoFailure(@TempDir Path root)
+      throws IOException {
+    HomeDirectory files = new HomeDirectory(root);
+    files.write("turnering.json", new byte[] {1});
+    assertTrue(files.delete("turnering.json"));
+    assertNull(files.read("turnering.json"));
+    assertTrue(files.delete("turnering.json"), "already gone");
+    // A folder that holds a file cannot be removed: it stays, and the call says so.
+    files.write("banor/egen.json", new byte[] {2});
+    assertFalse(files.delete("banor"));
+    assertTrue(Files.exists(root.resolve("banor/egen.json")));
+  }
+
+  @Test
   @Krav("FX_R18.14")
   void theFilesOfAFolderAreListedInOrderAndAMissingFolderHasNone(@TempDir Path root) {
     HomeDirectory files = new HomeDirectory(root);

@@ -169,7 +169,7 @@ class GameSessionTest {
     assertEquals("Duell", game.menu().title());
     game.selectNth("Spelare 2", 1);
     game.press("Right");
-    assertEquals("bot, lätt", game.value("Spelare 2"));
+    assertEquals("bot Bruno, lätt", game.value("Spelare 2"));
     game.selectNth("   liv", 1);
     game.press("Left");
     game.press("Left");
@@ -191,19 +191,19 @@ class GameSessionTest {
     MenuScreen main = game.menu();
     assertEquals("Fysix 2", main.title());
     assertEquals(
-        List.of("Spela", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
+        List.of("Spela", "Turnering", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
         main.rows().stream().map(MenuRow::label).toList());
     assertTrue(main.rows().get(2).enabled(), "the editor is there (FX_R11.01)");
     duelAgainstTheBot(game, "en match");
     // Player 1 keeps its hands off; the bot hunts it down, and it has one life.
     game.playUntilResults(300);
     MenuScreen results = game.menu();
-    assertEquals("Spelare 2 vann", results.title());
+    assertEquals("Bruno (bot) vann", results.title());
 
     assertTrue(results.lines().get(1).startsWith("Spelare 1"), results.lines().toString());
-    assertTrue(results.lines().get(2).startsWith("Spelare 2 bot"), results.lines().toString());
+    assertTrue(results.lines().get(2).startsWith("Bruno (bot)"), results.lines().toString());
     ResultsTableTest.assertColumns(results.lines(), "Spelare 1", "Spelare 1");
-    ResultsTableTest.assertColumns(results.lines(), "Spelare 1", "Spelare 2 bot");
+    ResultsTableTest.assertColumns(results.lines(), "Spelare 1", "Bruno (bot)");
     assertEquals(List.of("Till menyn"), results.rows().stream().map(MenuRow::label).toList());
     game.press("Enter");
     assertEquals("Fysix 2", game.menu().title());
@@ -260,7 +260,7 @@ class GameSessionTest {
     Game game = new Game();
     duelAgainstTheBot(game, "först till 2");
     game.playUntilResults(300);
-    assertEquals("Spelare 2 vann", game.menu().title());
+    assertEquals("Bruno (bot) vann", game.menu().title());
     assertEquals(
         List.of("Nästa match", "Till menyn"),
         game.menu().rows().stream().map(MenuRow::label).toList());
@@ -270,7 +270,7 @@ class GameSessionTest {
     game.press("Enter");
     assertNull(game.menu(), "the next match is on");
     game.playUntilResults(300);
-    assertEquals("Spelare 2 vann serien", game.menu().title());
+    assertEquals("Bruno (bot) vann serien", game.menu().title());
     assertEquals(List.of("Till menyn"), game.menu().rows().stream().map(MenuRow::label).toList());
   }
 
@@ -476,12 +476,14 @@ class GameSessionTest {
     game.press("Enter");
     game.select("Läge");
     game.press("Right");
+    List<String> named = List.of("Ada", "Bruno", "Cleo", "Dag");
     for (int p = 1; p <= 4; p++) {
       game.selectNth("Spelare " + p, 1);
-      for (int i = 0; i < 10 && !game.value("Spelare " + p).equals("bot"); i++) {
+      String bot = "bot " + named.get(p - 1);
+      for (int i = 0; i < 10 && !game.value("Spelare " + p).equals(bot); i++) {
         game.press("Right");
       }
-      assertEquals("bot", game.value("Spelare " + p), "seat " + p);
+      assertEquals(bot, game.value("Spelare " + p), "seat " + p);
     }
     game.select("Starta");
     game.press("Enter");
@@ -495,7 +497,8 @@ class GameSessionTest {
     }
     String results = String.join("\n", game.menu().lines());
     for (int p = 1; p <= 4; p++) {
-      assertTrue(results.contains("Spelare " + p), "racer " + p + " in the results: " + results);
+      String racer = named.get(p - 1) + " (bot)";
+      assertTrue(results.contains(racer), "racer " + p + " in the results: " + results);
     }
   }
 
@@ -512,7 +515,7 @@ class GameSessionTest {
     game.press("Right");
     game.selectNth("Spelare 2", 1);
     game.press("Right");
-    assertEquals("bot", game.value("Spelare 2"));
+    assertEquals("bot Bruno", game.value("Spelare 2"));
     game.select("Starta");
     game.press("Enter");
     game.playUntilResults(300);
@@ -641,14 +644,14 @@ class GameSessionTest {
     // A bot's seat goes easy, medium, hard after the guest, and hard, medium, easy before no one.
     game.selectNth("Spelare 1", 1);
     game.press("Right");
-    assertEquals("bot, lätt", game.value("Spelare 1"));
+    assertEquals("bot Ada, lätt", game.value("Spelare 1"));
     game.selectNth("Spelare 2", 1);
     game.press("Right");
     game.press("Right");
-    assertEquals("bot, medel", game.value("Spelare 2"));
+    assertEquals("bot Bruno, medel", game.value("Spelare 2"));
     game.selectNth("Spelare 3", 1);
     game.press("Left");
-    assertEquals("bot, svår", game.value("Spelare 3"));
+    assertEquals("bot Cleo, svår", game.value("Spelare 3"));
     game.press("Left");
     game.press("Left");
     game.press("Left");
@@ -656,13 +659,13 @@ class GameSessionTest {
     game.press("Right");
     game.press("Right");
     game.press("Right");
-    assertEquals("bot, svår", game.value("Spelare 3"));
+    assertEquals("bot Cleo, svår", game.value("Spelare 3"));
     // In a race a bot's seat is the one racing bot; back in the duel it has its level again.
     game.select("Läge");
     game.press("Right");
-    assertEquals("bot", game.value("Spelare 3"));
+    assertEquals("bot Cleo", game.value("Spelare 3"));
     game.press("Left");
-    assertEquals("bot, svår", game.value("Spelare 3"));
+    assertEquals("bot Cleo, svår", game.value("Spelare 3"));
     for (int player = 1; player <= 3; player++) {
       game.selectNth("   liv", player);
       game.press("Left");
@@ -948,7 +951,7 @@ class GameSessionTest {
     game.press("Right");
     game.selectNth("Spelare 1", 1);
     game.press("Right");
-    assertEquals("bot", game.value("Spelare 1"));
+    assertEquals("bot Ada", game.value("Spelare 1"));
     game.selectNth("Spelare 2", 1);
     game.press("Right");
     game.press("Right");
@@ -956,7 +959,7 @@ class GameSessionTest {
     game.select("Starta");
     game.press("Enter");
     game.playUntilResults(240);
-    assertTrue(game.menu().title().startsWith("Spelare 1 vann loppet på"), game.menu().title());
+    assertTrue(game.menu().title().startsWith("Ada (bot) vann loppet på"), game.menu().title());
     assertEquals(
         "Bästa tid på banan med Modern: 999.5 s", game.menu().lines().get(0), "a bot sets none");
     assertEquals(
@@ -976,7 +979,7 @@ class GameSessionTest {
     if (bot) {
       game.selectNth("Spelare 1", 1);
       game.press("Right");
-      assertEquals("bot", game.value("Spelare 1"));
+      assertEquals("bot Ada", game.value("Spelare 1"));
     }
     game.selectNth("Spelare 2", 1);
     game.press("Right");
@@ -1018,7 +1021,7 @@ class GameSessionTest {
     }
     assertEquals(List.of(1, 2, 3, 4, 5, 6), gates, "every gate in turn");
     game.playUntilResults(60);
-    assertTrue(game.menu().title().startsWith("Spelare 1 vann loppet på"), game.menu().title());
+    assertTrue(game.menu().title().startsWith("Ada (bot) vann loppet på"), game.menu().title());
   }
 
   /** What a pane shows that the race on the widest level is checked by. */
@@ -1365,10 +1368,10 @@ class GameSessionTest {
     for (int f = 0; f < 300 * 60 && game.session.menu() == null; f++) {
       game.session.frame(FRAME);
     }
-    assertEquals("Spelare 2 vann", game.menu().title());
+    assertEquals("Bruno (bot) vann", game.menu().title());
     game.press(".");
     game.press("Enter");
-    assertEquals("Spelare 2 vann", game.menu().title(), "the results stay");
+    assertEquals("Bruno (bot) vann", game.menu().title(), "the results stay");
     for (int f = 0; f < 100; f++) {
       game.session.frame(FRAME);
     }
@@ -1610,7 +1613,7 @@ class GameSessionTest {
     assertEquals("ingen", game.value("Spelare 2"));
     game.selectNth("Spelare 3", 1);
     game.press("Left");
-    assertEquals("bot, svår", game.value("Spelare 3"));
+    assertEquals("bot Cleo, svår", game.value("Spelare 3"));
     game.selectNth("   liv", 3);
     game.press("Right");
     game.press("Right");
@@ -1621,7 +1624,7 @@ class GameSessionTest {
     assertEquals(3, game.session.view().status(0).lives());
     assertEquals(5, game.session.view().status(1).lives(), "player 3's lives in the second slot");
     String hud = game.session.panes(1280, 720).toString();
-    assertTrue(hud.contains("Spelare 3 (bot)"), hud);
+    assertTrue(hud.contains("Cleo (bot)"), hud);
   }
 
   @Test
@@ -1709,7 +1712,7 @@ class GameSessionTest {
     game.press("Enter");
     game.playUntilResults(180);
     List<String> lines = game.menu().lines();
-    assertTrue(lines.get(2).startsWith("Spelare 3 bot"), "player 3, not slot 2: " + lines);
+    assertTrue(lines.get(2).startsWith("Cleo (bot)"), "player 3's bot, not slot 2's: " + lines);
     // Player 1 was in flight from the start until it was destroyed: some seconds.
     String one = lines.get(1);
     java.util.regex.Matcher seconds = java.util.regex.Pattern.compile(" (\\d+) s ").matcher(one);
