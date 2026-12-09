@@ -494,10 +494,14 @@ public final class World implements Simulation {
     for (int i = 0; i < ships.count; i++) {
       // Dry counts only while landed: a racer gliding or falling on an empty tank flies on, to
       // its gate or a pad, and the lost rule takes it if it comes no nearer (flyglabb.md, B3). In
-      // the Waves a stranded player comes back too (level review W6, H1).
+      // the Waves a stranded player comes back too (level review W6, H1). In the team modes a ship
+      // comes back landed dry, or flying dry for longer, and leaves what it carries where it was
+      // (flight-lab judge W8, H1; docs/adr/0090).
       if (!ships.destroyed[i]) {
         boolean dry = abilities.dry(i) && ships.landed(i);
-        if (race.stillDry(i, dry) || enemyWaves.stillDry(i, dry)) {
+        if (race.stillDry(i, dry)
+            || enemyWaves.stillDry(i, dry)
+            || teamPlay.stillDry(i, abilities.dry(i), now, happened)) {
           respawns.comeBack(i, now, happened);
         }
       }

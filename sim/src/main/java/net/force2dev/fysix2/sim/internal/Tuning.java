@@ -134,6 +134,13 @@ public final class Tuning {
   double collectCarry;
 
   /**
+   * How long, in seconds, a ship of a team mode flies on an empty tank before it is brought back,
+   * leaving what it carries; one that sits landed dry comes back after `respawn.delay` (flight-lab
+   * judge W8, H1; docs/adr/0090).
+   */
+  double modeDryTime;
+
+  /**
    * How near a ship's hull must come to a body's surface for a near pass (FX_R13.05), as a share of
    * the body's radius.
    */
@@ -229,6 +236,7 @@ public final class Tuning {
     cargoHull = set.value("cargo.hull");
     modeReach = set.value("mode.reach");
     collectCarry = set.value("collect.carry");
+    modeDryTime = set.value("mode.dryTime");
     featNearPass = set.value("feat.nearPass");
     featCurve = StrictMath.toRadians(set.value("feat.curveDegrees"));
     jumpDistance = set.value("jump.distance");
@@ -319,15 +327,16 @@ public final class Tuning {
           "shieldPulse.impulsePerShield",
           "shieldPulse.reach",
           "shieldPulse.damagePerImpulse",
-          // The team modes' values of W8 (docs/adr/0081).
+          // The team modes' values of W8 (docs/adr/0081), and the time a dry ship flies (0090).
           "mode.reach",
-          "collect.carry");
+          "collect.carry",
+          "mode.dryTime");
 
   /**
    * The values only the team modes use (docs/adr/0081): they are in a match's state sum only when
    * it is of such a mode, so that the sums of every other match are what they were before W8.
    */
-  static final List<String> TEAM_NAMES = List.of("mode.reach", "collect.carry");
+  static final List<String> TEAM_NAMES = List.of("mode.reach", "collect.carry", "mode.dryTime");
 
   /**
    * The names of the values the simulation uses.
@@ -457,6 +466,7 @@ public final class Tuning {
       case "cargo.hull" -> cargoHull;
       case "mode.reach" -> modeReach;
       case "collect.carry" -> collectCarry;
+      case "mode.dryTime" -> modeDryTime;
       case "feat.nearPass" -> featNearPass;
       case "feat.curveDegrees" -> StrictMath.toDegrees(featCurve);
       case "jump.distance" -> jumpDistance;
@@ -540,6 +550,7 @@ public final class Tuning {
       case "cargo.hull" -> cargoHull = value;
       case "mode.reach" -> modeReach = value;
       case "collect.carry" -> collectCarry = value;
+      case "mode.dryTime" -> modeDryTime = value;
       case "feat.nearPass" -> featNearPass = value;
       case "feat.curveDegrees" -> featCurve = StrictMath.toRadians(value);
       case "jump.distance" -> jumpDistance = value;

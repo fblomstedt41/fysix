@@ -1,6 +1,6 @@
 # 0090 The W8 gate's physics fixes
 
-**Status:** being written, 2026-12-10, wave W8. Written in English at the customer's request. Changes no `api` package and no file format.
+**Status:** being written, 2026-12-10, wave W8. Written in English at the customer's request. Changes no `api` package. Adds one name to tuning format 8 (`mode.dryTime`, below); the version stays 8, which is still open in W8 (`0083`).
 
 ## Context
 
@@ -15,6 +15,59 @@ At W8's gate the flight-lab judge (`flyglabb-domare`, report of 2026-12-10 on `a
 **The builder's reading, open to the customer.** Chapter 6 lists the pulse among the weapons, and FX_R07.03.09 names the zone's "eldförbud"; ADR `0080` already withholds the pulse where the rules let no weapon fire. So the pulse is read as a weapon, and the ban holds it too. If the customer wants the pulse allowed in a shelter, it is the one condition in `Abilities.pulse` to take out, and ADR `0080` should then say so.
 
 **Test.** `JumpAndPulseTest.theShieldPulseIsNotSentInsideAZoneThatForbidsFiringAsNoWeaponFiresThere` (FX_R07.03.09): the judge's case, two fighters 30 e apart inside a square zone with the ban; no `ShieldPulsed`, the shield kept, the other not pushed and not hurt. The same zone without the ban lets the pulse go and push the other. Seen to fail on the code before the fix ("no pulse where no weapon fires: expected 0 but was 1"). The judge's probe (`NoFire`) after the fix: the pulse inside the shelter, 0 `ShieldPulsed`, the other ship not hurt and at rest.
+
+## H1. Ships in the team modes run dry and stay stranded (Obstacle)
+
+**What the judge found.** None of the five team levels has a pad or a pickup, lives are endless, and both rule sets burn fuel. A ship that sat landed on an empty tank came back only in a race or the Waves (`World.java`, the stranded rule of `0056` and W6's level review, H1). In 10-minute Samlarkamp matches 47 of 48 medium bots ran dry 156–375 s in, and in 8 of 9 matches the last point came at 212–291 s.
+
+**The builder's choice.** The rule that brings back a ship stranded on an empty tank, as races and the Waves have it, is extended to every team mode, in the simulation, so that it holds on any level a player builds too. Measured with the rule alone (landed dry for `respawn.delay`, 2 s), the score moved to the end of every Samlarkamp match, but a ship that ran dry in flight hardly ever landed. One Fighter flew dry for 376 s of a 10-minute match on Vågskålen (seed 11), others up to 95–134 s on Månkarusellen. A probe of Vågskålen (`DryFlight`, every 20 s of a dry flight) found the dry ships crossing the field at 50–150 e/s, mostly where the pull is 0 or a few e/s², too fast to land where they met a wall. A person there could not land either (reasoned, not flown): with no engine and next to no pull, nothing turns the course. So the rule has a second half in the team modes, the counterpart of the race's lost rule:
+
+- **Landed dry:** a ship that has sat landed on an empty tank for `respawn.delay` (2 s) comes back, as in a race and the Waves.
+- **Flying dry:** a ship that has had an empty tank for `mode.dryTime` (10 s), landed or not, comes back too. The longer time leaves a ship gliding dry the chance to reach its base with what it carries, or a pad on a level that has one; a pad fills the tank and ends the count.
+- **What it carries** (the flag, crystals) it leaves where it was, with its velocity, as a loose object (`ObjectDropped`), as a destroyed carrier drops it. Without that, coming back would carry the enemy's flag or the crystals home for free. A tether is not let go by the rule: the rope stretches from the place it comes back to, and breaks if that is beyond its limit, as any rope does.
+- It **comes back** as a destroyed ship does, at a free start point of its team, at rest, with everything full and the protection of a ship that came back (`Respawns.comeBack`); it is not destroyed, loses nothing and gives no one a point.
+
+**New tuning value.** `mode.dryTime` (10 s), a team-mode value: like `mode.reach` and `collect.carry` it is summed in a match's state only in a team mode, so no reference sum of any other match moves. Tuning format 8 gains the name; the migration from 7 (`TuningV7ToV8`) gives it 10, and the version 7 sample (`format/src/test/resources/data/v7/tuning.json`) now migrates to the shipped file with it (`TeamFormatTest`). `granssnitt.md` says version 8 has 118 names; the simulation uses 77 of them (`SimApiContractTest`), and the test tunings of `sim`, `session` and `client-core` have it. The 10 s is the builder's: a little less than the 12 s the race gives a lost racer (`race.lostTime`), and five times a destroyed ship's wait.
+
+**The customer's question.** The judge named two other ways out; they are not built:
+1. `"fuel": "unlimited"` on the five team levels (FX_R03.09 allows it). The fuel would then not matter in the team modes at all, and the afterburner's cost would be gone there. A player's own level with fuel would still strand ships.
+2. A pad at each base. It keeps fuel as a resource and gives a reason to fly home, but each team level would change and need the level review again, and a player's own level without pads would still strand ships.
+The rule built here holds on every level and changes no level. Either alternative can be added on top of it. **Does the customer want one of them as well, or instead?** And is a ship that runs dry in Håll zonen, landed in the zone, rightly taken out of the zone after 2 s? (It cannot lift off; it would hold the zone for its team as long as it sat there.)
+
+**Tests.** `StrandedInTeamModesTest` (FX_R09.01.05–.09, one for each mode: as the Waves' rule is held under FX_R09.01.04, a mode that strands a ship for good does not play to its time):
+- `inEveryTeamModeAShipLandedWithAnEmptyTankComesBackAndLeavesWhatItCarriedWhereItSat`: in each of the five modes a Fighter takes team 1's flag or a crystal where the mode has them, burns its tank in a short hop and lands. 2 s later it comes back at the next free start point of its team (in its own base, by its own flag), not destroyed, fuelled; nothing scores; what it carried was dropped where it sat and lies there.
+- `inEveryTeamModeAShipDriftingOnAnEmptyTankComesBackAfterTheDryTimeAndLeavesWhatItCarried`: the same with no pull: the ship drifts up and never lands. Half a second short of `mode.dryTime` it still drifts; within a second more it has come back, not destroyed, nothing scored, and what it carried drifts on with the ship's velocity.
+
+Seen to fail on the code before the rule ("battle: never came back"). Faults planted after, each alone:
+
+| Fault | Where | Result |
+|---|---|---|
+| The rule off in every team mode | `TeamPlay.stillDry` returns false | caught ("battle: never came back") |
+| The rule off in Håll zonen only | the same, for `hold` | caught ("hold: never came back") |
+| Nothing dropped: the carrier comes back with what it carries | `drop` not called | caught ("flag: nothing scored by coming back"): the flag was carried home and scored |
+| Only a ship landed dry comes back | the flying half left out | caught by the drifting test ("battle: never came back") |
+| A flying dry ship given `respawn.delay` instead of `mode.dryTime` | `TeamPlay.stillDry` | caught ("battle: drifting up": it was back at its start point already) |
+
+**Measured, before and after.** The judge's probe `TeamFuel`, compiled against this branch's jars: four medium bots in Fighters, two against two, with the afterburner unless named, the setup's "most points". "Dry" is the time a ship's tank was empty, in all and in its longest spell.
+
+| Level, mode, 10 min | Before (`6840bea`): dry per ship, last point | Landed rule only | After: dry per ship (longest spell), last point |
+|---|---|---|---|
+| Månkarusellen, Samlarkamp, seed 7 | 388–397 s; 212 s | 85–172 s (longest 96 s); 592 s | 20 s (10 s); 598 s |
+| Brunnarna, Samlarkamp, seed 7 | 307–430 s; 291 s | 48–95 s (50 s); 598 s | 20–30 s (10 s); 600 s |
+| Vågskålen, Samlarkamp, seed 7 | 343–430 s; 262 s | 38–226 s (128 s); 594 s | 10–30 s (10 s); 597 s |
+| Månkarusellen, Samlarkamp, seed 11 | 388–397 s; 212 s | 85–178 s (134 s); 595 s | 20 s (10 s); 598 s |
+| Brunnarna, Samlarkamp, seed 11 | 353–444 s; 245 s | 56–94 s (48 s); 599 s | 20–30 s (10 s); 600 s |
+| Vågskålen, Samlarkamp, seed 11 | 395–436 s; 243 s | 35–376 s (376 s); 591 s | 15–30 s (10 s); 599 s |
+| The same three, seed 11, no equipment | – | – | 1–30 s (10 s); 596–599 s |
+| Brunnarna, Erövra flaggan, seed 7 | two ships 348 and 484 s | 0–48 s | 10–20 s (10 s) |
+| Vågskålen, Erövra flaggan, seed 7 | two ships 261 and 358 s | 0–130 s | 0–10 s (10 s) |
+| Brunnarna, Boll, seed 7 | one ship 346 s | 0–54 s | 0–20 s (10 s) |
+| The other team matches, seed 7 | at most 64 s | at most 31 s | at most 13 s (10 s) |
+| The 13 level-and-mode pairs, 5 min, seed 23 | Samlarkamp 17–140 s | – | at most 13 s (10 s) |
+
+The bots now play every 10-minute Samlarkamp match to its end: the last point came at 596–600 s in all nine, against 212–291 s before. No ship was dry for more than 10 s at a time. The Strid and Håll zonen matches ended with the same scores at the same last point as before: their ships did not stay dry.
+
+**Not verified.** Whether coming back after 10 s on an empty tank feels fair to a person, and whether a person notices why the ship came back (nothing on the screen says so), are for the play test. The play test should fly a 10-minute Samlarkamp and a 10-minute Erövra flaggan on Brunnarna, as the judge asked.
 
 ## N6. Taking a flag or a crystal through a thin wall (Note)
 
