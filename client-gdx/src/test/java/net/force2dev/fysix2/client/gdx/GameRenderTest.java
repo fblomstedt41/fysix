@@ -208,4 +208,107 @@ class GameRenderTest {
   void aWonMissionsResultsShowItsSummaryItsStarsAndWhatTheNextStarAsks() {
     RenderChainTest.assertMatchesReference("game-results.png", MAX_DIFFERING_FRACTION);
   }
+
+  // W8's images (docs/adr/0089). Each is skipped while it has no reference, until the image review
+  // approves its first one and it is installed in a commit of its own.
+
+  @Test
+  void theFourClassesAreToldApartByTheirOutlinesEachFiringItsWeapons() {
+    RenderChainTest.assertMatchesReference("game-classes.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aBattleOfTwoTeamsShowsEachShipsTeamRingAndThePointsWithEveryOwnShipClearOfTheDisplays() {
+    RenderChainTest.assertMatchesReference("game-battle.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aFlagMatchShowsACarriedFlagClearOfTheRadarAndWhereEachTeamsFlagIs() {
+    RenderChainTest.assertMatchesReference("game-flag.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aCollectingMatchShowsTheCrystalsTheBasesForEveryTeamAndThePoints() {
+    RenderChainTest.assertMatchesReference("game-collect.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aBallMatchShowsTheBallAndBothGoalsClearOfTheRadar() {
+    RenderChainTest.assertMatchesReference("game-ball.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aHoldMatchShowsTheZoneToHoldAsTwoRingsWithTheShipsInIt() {
+    RenderChainTest.assertMatchesReference("game-hold.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void theRankingListShowsTheEloSentenceAndEachProfilesRatingAndRecord() {
+    RenderChainTest.assertMatchesReference("game-ranking.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aTournamentsTableShowsEachEntrantsRecordAndTheNextMatch() {
+    RenderChainTest.assertMatchesReference("game-tournament.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aTeamModesSetupIsTitledByItsModeWithItsLimitLengthTeamsAndSixteenShips() {
+    RenderChainTest.assertMatchesReference("game-team-setup.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aTeamMatchsResultsNameTheWinningTeamAndThePoints() {
+    RenderChainTest.assertMatchesReference("game-team-results.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void theDuelSetupNamesTheBomberAndCountsItsMinesWhenItIsChosen() {
+    RenderChainTest.assertMatchesReference("game-setup-bomber.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aNewTournamentsSetupShowsItsEntrantsProfilesGuestsAndNamedBots() {
+    RenderChainTest.assertMatchesReference("game-tournament-setup.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aTournamentPlayedToItsEndNamesItsWinnerUnderTheTable() {
+    RenderChainTest.assertMatchesReference("game-tournament-end.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aMotherShipWithinFightingDistanceIsFramedWholeWithEachPartByItsKind() {
+    RenderChainTest.assertMatchesReference("game-mother.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aMotherShipUnderFireShowsItsLostSectionOverTheSmokeAndItsShieldGone() {
+    RenderChainTest.assertMatchesReference("game-mother-combat.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aPlanetsShellOfAirIsDrawnFaintRoundItAndNotRoundTheMoon() {
+    RenderChainTest.assertMatchesReference("game-atmosphere.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void aMissionFlownByTwoHasAPaneEachWithTheStepAndTheSharedGoals() {
+    RenderChainTest.assertMatchesReference("game-mission-together.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void theEditorDrawsTheTeamModesObjectsWithAPlacedBallAndAZonesPanel() {
+    RenderChainTest.assertMatchesReference("editor-team.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void theEditorDrawsAMotherShipWhereTheLevelPlacesItWithItsPanel() {
+    RenderChainTest.assertMatchesReference("editor-mother.png", MAX_DIFFERING_FRACTION);
+  }
+
+  @Test
+  void theEditorShowsABodysAirInTheCanvasAndItsFieldsInThePanel() {
+    RenderChainTest.assertMatchesReference("editor-atmosphere.png", MAX_DIFFERING_FRACTION);
+  }
 }
