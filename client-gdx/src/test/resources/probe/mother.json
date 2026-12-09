@@ -18,6 +18,18 @@
       "y": 2522.0,
       "headingDegrees": -90.0,
       "team": -1
+    },
+    {
+      "x": 5600.0,
+      "y": 3600.0,
+      "headingDegrees": 180.0,
+      "team": -1
+    },
+    {
+      "x": 5600.0,
+      "y": 400.0,
+      "headingDegrees": 180.0,
+      "team": -1
     }
   ],
   "uniformGravity": {

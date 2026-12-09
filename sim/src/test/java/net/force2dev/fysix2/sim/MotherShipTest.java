@@ -278,6 +278,21 @@ class MotherShipTest {
       before = now;
     }
     assertTrue(most <= 25 + 1e-9 && most > 20, "its top speed is 25 e/s: " + most);
+    // Along its nose from rest, its acceleration alone limits it: 25 e/s takes over 3 s.
+    LevelDef straight =
+        TestWorlds.level(8000, 8000)
+            .spawn(300, 300, 0)
+            .spawn(7500, 7500, 0)
+            .path(
+                new PathDef("vägen", List.of(new Point(1000, 4000), new Point(7000, 4000)), false))
+            .motherShip(
+                new MotherShipDef(
+                    "moder", "carrier", 1000, 4000, 0, 1, MotherShipDef.PATH, "vägen"))
+            .build();
+    Simulation ahead = Simulations.create(match(straight, carrier, pilot(0), pilot(0)));
+    run(ahead, (int) (3 * TPS), Map.of());
+    double after3 = Math.hypot(state(ahead).velocityX(), state(ahead).velocityY());
+    assertEquals(3 * accel, after3, 0.2, "8 e/s² for 3 s");
     assertTrue(state(sim).x() > 1500, "it went along its path: " + state(sim).x());
     assertTrue(state(sim).moving());
     // Its engine shot away from behind: it brakes to a halt and moves no more.
@@ -390,7 +405,11 @@ class MotherShipTest {
       run(lost, 30, Map.of());
     }
     assertTrue(part(lost, "hangar").destroyed());
+    assertTrue(lost.tick() < 2 * 120, "lost before its first launch");
     assertEquals(0, state(lost).fightersLeft());
+    // With a ship of another team in sight all the while, no fighter comes.
+    run(lost, 6 * 120, Map.of());
+    assertTrue(lost.view().status(2).destroyed() && lost.view().status(3).destroyed());
   }
 
   @Test
@@ -449,7 +468,7 @@ class MotherShipTest {
         Simulations.create(
             new MatchSetup(
                 setup.level(),
-                TestWorlds.tuningWith(Map.of("respawn.delay", 60.0)),
+                TestWorlds.tuningWith(Map.of("respawn.delay", 59.0)),
                 setup.rules(),
                 setup.weapons(),
                 setup.pilots(),
@@ -462,11 +481,20 @@ class MotherShipTest {
             List.of(PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE),
             List.of(new net.force2dev.fysix2.sim.api.Command.Explode(2400, 3010, 20000, 400))),
         e -> {});
-    run(sim, 61 * 120, Map.of());
+    // To the step it comes back in, and where it comes back.
+    for (int t = 0;
+        t < 70 * 120 && (sim.view().status(1).destroyed() || sim.view().status(1).lives() == 3);
+        t++) {
+      run(sim, 1, Map.of());
+    }
     MotherShipState mother = state(sim);
     assertTrue(
         Math.hypot(mother.x() - 2400, mother.y() - 3000) < mother.radius(),
         "the mother ship lies over the start point: " + mother.x());
+    // Between its parts: no part's circle touches a ship there, so only its hull takes the point.
+    for (MotherShipState.Part part : mother.parts()) {
+      assertTrue(Math.hypot(part.x() - 2400, part.y() - 3000) > part.radius() + 6, part.id());
+    }
     ShipState back = sim.view().ship(1);
     assertFalse(sim.view().status(1).destroyed(), "it came back");
     assertTrue(sim.view().status(1).lives() < 3, "it was destroyed");

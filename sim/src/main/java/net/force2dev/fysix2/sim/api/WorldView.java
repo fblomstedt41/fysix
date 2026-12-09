@@ -90,7 +90,9 @@ public interface WorldView {
    * behaviour names, as the level gives it. The slots after the players' are the computer's, in the
    * order {@link Simulations#create} gives; a slot of the mode Waves flies the ships of one wave
    * after another, and this is the one it flies now or flew last; a slot of a mission's group has
-   * its ship from the moment an event sends the group in.
+   * its ship from the moment an event sends the group in; a slot of a mother ship's fighters flies
+   * one made for each fighter it launches, of its launch class and its team, that hunts, named
+   * after the mother ship and the fighter's number (docs/adr/0084).
    *
    * @param slot 0 to {@link #shipCount()} - 1
    * @return the ship as the level has it, or null for a player's slot, and for a computer's slot
