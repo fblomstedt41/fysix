@@ -111,10 +111,16 @@ class MissionMatchTest {
               "medium"),
           "it would not be played"
         });
+    // Two players on a level with one start point; five, more than a mission takes (FX_R09.12).
     cases.add(
         new Object[] {
           with(good, List.of(good.pilots().get(0), new Pilot(fighter, 0, 3)), reachTop(), "medium"),
-          "one player"
+          "1 start points but 2 are needed"
+        });
+    cases.add(
+        new Object[] {
+          with(good, java.util.Collections.nCopies(5, good.pilots().get(0)), reachTop(), "medium"),
+          "one to four players"
         });
     cases.add(
         new Object[] {

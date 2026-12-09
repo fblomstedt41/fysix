@@ -43,6 +43,23 @@ final class Stars {
   }
 
   /**
+   * A mission's stars as a match of some players together is held to them (FX_R09.12,
+   * docs/adr/0086): the time as the mission gives it, the fuel and the damage the mission's times
+   * the players, since those are the players' together.
+   *
+   * @param stars the mission's stars
+   * @param players how many players fly it
+   * @return the stars the match is held to
+   */
+  static List<MissionDef.Star> forPlayers(List<MissionDef.Star> stars, int players) {
+    List<MissionDef.Star> held = new ArrayList<>();
+    for (MissionDef.Star star : stars) {
+      held.add(new MissionDef.Star(star.seconds(), star.fuel() * players, star.damage() * players));
+    }
+    return held;
+  }
+
+  /**
    * How many decimals a mission's time, fuel and damage are written with: for each, the most that
    * any star's limit of it has, so that every limit is shown as the builder gave it and a measure
    * is shown as exactly as the limit it is judged by.

@@ -86,6 +86,7 @@
     "setup.difficultyEasy" : "lätt",
     "setup.difficultyMedium" : "medel",
     "setup.difficultyHard" : "svår",
+    "setup.players" : "Spelare",
     "setup.person" : "människa",
     "setup.bot" : "bot",
     "setup.nobody" : "ingen",

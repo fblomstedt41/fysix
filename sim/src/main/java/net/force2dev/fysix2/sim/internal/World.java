@@ -313,6 +313,7 @@ public final class World implements Simulation {
         new Mission(
             missionDef,
             difficulty,
+            players,
             level,
             ships,
             free,

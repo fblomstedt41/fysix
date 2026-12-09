@@ -9,8 +9,9 @@ import net.force2dev.fysix2.sim.api.Pilot;
 
 /**
  * Decides whether a mission can be played on its level (docs/adr/0067): what the mission names is
- * in the level (FX_R10.12), the player flies what the mission starts it with, and its checkpoints
- * are places a ship can come back at. Like the rest of the check it never throws.
+ * in the level (FX_R10.12), each of its one to four players flies what the mission starts the
+ * players with, on one team (FX_R09.12, docs/adr/0086), and its checkpoints are places a ship can
+ * come back at. Like the rest of the check it never throws.
  */
 final class MissionRules {
 
@@ -18,8 +19,10 @@ final class MissionRules {
 
   /**
    * Lists what makes a mission's match unplayable before the level itself is judged: no mission, a
-   * level of difficulty the game lacks, more or fewer than one player, a name the level lacks, and
-   * a player that does not fly what the mission starts it with.
+   * level of difficulty the game lacks, no player or more than four, players on more than one team,
+   * a name the level lacks, and a player that does not fly what the mission starts the players with
+   * (FX_R09.12, docs/adr/0086). That the level has a start point for each player is the level's
+   * check.
    */
   static void problems(MatchSetup setup, List<String> problems) {
     MissionDef mission = setup.mission();
@@ -31,9 +34,12 @@ final class MissionRules {
       problems.add(
           "difficulty: '" + setup.difficulty() + "' is not one of " + MissionDef.DIFFICULTIES);
     }
-    if (setup.pilots().size() != 1) {
+    int players = setup.pilots().size();
+    if (players < 1 || players > MatchSetup.MOST_MISSION_PLAYERS) {
       problems.add(
-          "a mission is flown by one player; 2–4 together come later (FX_R09.01.03, FX_R09.12)");
+          "a mission is flown by one to four players together, not "
+              + players
+              + " (FX_R09.01.03, FX_R09.12)");
     }
     List<String> named = MissionChecks.references(mission, setup.level());
     for (String problem : named) {
@@ -42,11 +48,25 @@ final class MissionRules {
     if (!named.isEmpty() || setup.pilots().isEmpty()) {
       return;
     }
-    Pilot pilot = setup.pilots().get(0);
-    MissionDef.Start start = mission.start();
+    for (int i = 0; i < players; i++) {
+      Pilot pilot = setup.pilots().get(i);
+      start(pilot, "pilots[" + i + "]", mission.start(), problems);
+      if (i > 0 && pilot.team() != setup.pilots().get(0).team()) {
+        problems.add(
+            "pilots["
+                + i
+                + "]: the players of a mission share one team, the first player's (FX_R09.12)");
+      }
+    }
+  }
+
+  /** Lists how a player does not fly what the mission starts the players with (FX_R10.01). */
+  private static void start(
+      Pilot pilot, String where, MissionDef.Start start, List<String> problems) {
     if (!pilot.ship().id().equals(start.ship())) {
       problems.add(
-          "pilots[0]: flies the class '"
+          where
+              + ": flies the class '"
               + pilot.ship().id()
               + "', but the mission starts the player in '"
               + start.ship()
@@ -54,14 +74,16 @@ final class MissionRules {
     }
     if (pilot.lives() != start.lives()) {
       problems.add(
-          "pilots[0]: has "
+          where
+              + ": has "
               + pilot.lives()
               + " lives, but the mission starts the player with "
               + start.lives());
     }
     if (!pilot.ability().item().equals(start.ability())) {
       problems.add(
-          "pilots[0]: carries '"
+          where
+              + ": carries '"
               + pilot.ability().item()
               + "', but the mission starts the player with '"
               + start.ability()
@@ -69,7 +91,8 @@ final class MissionRules {
     }
     if (!start.rounds().isEmpty() && !start.rounds().equals(pilot.rounds())) {
       problems.add(
-          "pilots[0]: carries the rounds "
+          where
+              + ": carries the rounds "
               + pilot.rounds()
               + ", but the mission starts the player with "
               + start.rounds());

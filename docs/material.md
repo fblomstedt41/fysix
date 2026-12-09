@@ -7,7 +7,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | Fil | Vad | Källa | Licens |
 |---|---|---|---|
 | `data/bots.json` | Hur botarna flyger, och deras tre svårighetsgrader (`docs/adr/0063`) | Skriven för projektet | Projektets egen; beställaren äger |
-| `data/editor/defaults.json` | Editorns förval: en ny bana och vad placerade föremål börjar som, i banformatet (`docs/adr/0058`) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
+| `data/editor/defaults.json` | Editorns förval: en ny bana och vad placerade föremål börjar som, i banformatet (`docs/adr/0058`); since W8 also the atmosphere a body is given (its moon's, `docs/adr/0086`) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `data/editor/mission.json` | Editorns förval för uppdrag: ett nytt uppdrag och vad dess mål, händelser, villkor och åtgärder börjar som, i uppdragsformatet (`docs/adr/0071`) | Skriven för projektet i uppdragsformatet | Projektets egen; beställaren äger |
 | `data/personalities.json` | De namngivna botarna, deras personligheter (anfallslust, försiktighet) och vad dragen ändrar (`docs/adr/0082`); since `0085` the team modes' free places take their names too | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/rules/klassisk.json` | Regeluppsättning | Skriven för projektet | Projektets egen; beställaren äger |
@@ -42,7 +42,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/jatten.json` | Bana: Jätten (uppdraget Snålskjuts, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/kanalen.json` | Bana: Kanalen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/kometbanan.json` | Bana: Kometbanan (uppdraget Kometen, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
-| `levels/kristallringen.json` | Bana: Kristallringen (uppdraget Samlaren, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `levels/kristallringen.json` | Bana: Kristallringen (uppdraget Samlaren, `docs/adr/0075`); since W8 four start points in its base, so that Samlaren can be flown by up to four together (`docs/adr/0086`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/manringen.json` | Bana: Månringen | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/manporten.json` | Bana: Månporten (uppdraget Slungan, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/runt-planeten.json` | Bana: Runt planeten (lopp) | Skriven för hand i banformatet | Projektets egen; beställaren äger |

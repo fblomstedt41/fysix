@@ -20,14 +20,19 @@ import net.force2dev.fysix2.sim.api.WaveState;
  * sees the step's happenings and the world as the step leaves it. Everything it holds is part of
  * the state sum, and nothing in it reads a clock or chance: the same input gives the same mission.
  *
- * <p>The mission is for one player, in slot 0; the computer's ships are its guards and enemies.
+ * <p>The mission is for one to four players together, in the first slots, on one team (FX_R09.12,
+ * docs/adr/0086). A goal, trigger, condition or action of "the player" is the players' together:
+ * met when any of them meets it, and the pickups they take are theirs together, each brought home
+ * by the player who holds it. Each player has its own lives, and the mission is lost when none is
+ * left. The fuel and the damage are the players' together; a star's limits on them are the
+ * mission's times the players. The computer's ships are its guards and enemies.
  */
 final class Mission {
 
   private static final double DT = SimConstants.TICK_SECONDS;
 
-  /** The player's slot: a mission is flown by one player (FX_R09.01.03). */
-  private static final int PLAYER = 0;
+  /** The first player's slot, whose team the players share (FX_R09.12). */
+  private static final int FIRST = 0;
 
   /**
    * The most of the mission's own happenings (a counter changed, a goal settled, a timer run out)
@@ -68,6 +73,9 @@ final class Mission {
 
   /** Whether the match is a mission. */
   final boolean on;
+
+  /** How many players fly the mission together, in the first slots (FX_R09.12). */
+  private final int players;
 
   private final MissionDef def;
   private final String difficulty;
@@ -113,16 +121,22 @@ final class Mission {
 
   private final boolean[] fastEnough;
   private final boolean[] slung;
-  private final boolean[] lapIn;
-  private final double[] lapAngle;
-  private final double[] lapSwept;
-  private final boolean[] slingIn;
-  private final double[] slingAngle;
-  private final double[] slingSwept;
-  private final boolean[] slingTouched;
 
-  /** For each of the level's pickups: not held, held by the player, or brought home. */
+  /** For each goal of aerobatics, each player's lap and sling under way: [goal][player]. */
+  private final boolean[][] lapIn;
+
+  private final double[][] lapAngle;
+  private final double[][] lapSwept;
+  private final boolean[][] slingIn;
+  private final double[][] slingAngle;
+  private final double[][] slingSwept;
+  private final boolean[][] slingTouched;
+
+  /** For each of the level's pickups: not held, held by the players, or brought home. */
   private final int[] pickupState;
+
+  /** For each of the level's pickups held: the player who holds it; -1 for none (FX_R09.12). */
+  private final int[] holder;
 
   /** For each goal to deliver, each cargo it names: whether it has been left in the zone. */
   private final boolean[][] delivered;
@@ -148,12 +162,13 @@ final class Mission {
   /** How many times each of the level's computer ships has been destroyed. */
   private final int[] kills;
 
-  /** The fuel the player has burnt since the mission began (FX_R10.02's fuel limit). */
+  /** The fuel the players have burnt since the mission began, together (FX_R10.02's fuel limit). */
   private double fuelUsed;
 
-  private double lastFuel;
+  /** Each player's fuel after the step before. */
+  private final double[] lastFuel;
 
-  /** The damage the player's ships have taken since the mission began (FX_R10.10). */
+  /** The damage the players' ships have taken since the mission began, together (FX_R10.10). */
   private double damageTaken;
 
   private boolean over;
@@ -177,6 +192,7 @@ final class Mission {
   Mission(
       MissionDef def,
       String difficulty,
+      int players,
       LevelDef level,
       Ships ships,
       FreeBodies free,
@@ -195,6 +211,8 @@ final class Mission {
       Rules rules,
       Tuning tuning) {
     this.on = def != null;
+    this.players = players;
+    this.lastFuel = new double[players];
     this.def = def;
     this.difficulty = difficulty;
     this.level = level;
@@ -228,13 +246,13 @@ final class Mission {
     amount = new double[goals];
     fastEnough = new boolean[goals];
     slung = new boolean[goals];
-    lapIn = new boolean[goals];
-    lapAngle = new double[goals];
-    lapSwept = new double[goals];
-    slingIn = new boolean[goals];
-    slingAngle = new double[goals];
-    slingSwept = new double[goals];
-    slingTouched = new boolean[goals];
+    lapIn = new boolean[goals][players];
+    lapAngle = new double[goals][players];
+    lapSwept = new double[goals][players];
+    slingIn = new boolean[goals][players];
+    slingAngle = new double[goals][players];
+    slingSwept = new double[goals][players];
+    slingTouched = new boolean[goals][players];
     delivered = new boolean[goals][];
     for (int g = 0; g < goals; g++) {
       shown[g] = !def.goals().get(g).hidden();
@@ -244,6 +262,8 @@ final class Mission {
           new boolean[MissionDef.Goal.DELIVER.equals(goal.type()) ? goal.objects().size() : 0];
     }
     pickupState = new int[level.pickups().size()];
+    holder = new int[pickupState.length];
+    java.util.Arrays.fill(holder, -1);
     spent = new boolean[events];
     before = new boolean[events];
     kills = new int[level.enemies().size()];
@@ -268,6 +288,31 @@ final class Mission {
     }
     destroyed = new boolean[watched.size()];
     lost = new boolean[watched.size()];
+  }
+
+  /** Tells whether a slot is one of the players' (FX_R09.12). */
+  private boolean player(int slot) {
+    return slot >= 0 && slot < players;
+  }
+
+  /** Tells whether any player is still in the match: with a life left, or in play. */
+  private boolean anyInMatch() {
+    for (int i = 0; i < players; i++) {
+      if (ships.inMatch(i)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** The first player still in the match; the first player when none is. */
+  private int firstInMatch() {
+    for (int i = 0; i < players; i++) {
+      if (ships.inMatch(i)) {
+        return i;
+      }
+    }
+    return FIRST;
   }
 
   private void watch(String name) {
@@ -318,7 +363,9 @@ final class Mission {
     if (!on) {
       return;
     }
-    lastFuel = ships.fuel[PLAYER];
+    for (int i = 0; i < players; i++) {
+      lastFuel[i] = ships.fuel[i];
+    }
     for (int e = 0; e < def.events().size(); e++) {
       before[e] = state(def.events().get(e).when());
     }
@@ -368,7 +415,7 @@ final class Mission {
           destroyed[w] = true;
         }
       }
-      if (event instanceof SimEvent.Destroyed d && d.slot() != PLAYER) {
+      if (event instanceof SimEvent.Destroyed d && !player(d.slot())) {
         int e = enemyIndex(computers.flying(d.slot()));
         if (e >= 0) {
           kills[e]++;
@@ -385,22 +432,25 @@ final class Mission {
       if (event instanceof SimEvent.TetherReleased left && left(left)) {
         leave(left);
       }
-      if (event instanceof SimEvent.Damaged hurt && hurt.slot() == PLAYER) {
+      if (event instanceof SimEvent.Damaged hurt && player(hurt.slot())) {
         damageTaken += hurt.shieldLoss() + hurt.hullLoss();
       }
-      if (event instanceof SimEvent.PickedUp taken && taken.slot() == PLAYER) {
+      if (event instanceof SimEvent.PickedUp taken && player(taken.slot())) {
         int p = pickups.index(taken.pickup());
         if (p >= 0 && pickupState[p] == NOT_HELD) {
           pickupState[p] = HELD;
+          holder[p] = taken.slot();
         }
       }
     }
-    if (ships.classes[PLAYER] != null) {
-      double fuel = ships.fuel[PLAYER];
-      if (fuel < lastFuel) {
-        fuelUsed += lastFuel - fuel;
+    for (int i = 0; i < players; i++) {
+      if (ships.classes[i] != null) {
+        double fuel = ships.fuel[i];
+        if (fuel < lastFuel[i]) {
+          fuelUsed += lastFuel[i] - fuel;
+        }
+        lastFuel[i] = fuel;
       }
-      lastFuel = fuel;
     }
     lostNow.clear();
     for (int w = 0; w < watched.size(); w++) {
@@ -411,9 +461,9 @@ final class Mission {
     }
   }
 
-  /** Tells whether the player let go of a cargo with the tether, rather than it breaking. */
-  private static boolean left(SimEvent.TetherReleased released) {
-    return released.slot() == PLAYER && !released.broke() && !released.cargo().isEmpty();
+  /** Tells whether a player let go of a cargo with the tether, rather than it breaking. */
+  private boolean left(SimEvent.TetherReleased released) {
+    return player(released.slot()) && !released.broke() && !released.cargo().isEmpty();
   }
 
   /**
@@ -462,7 +512,7 @@ final class Mission {
     if (event instanceof SimEvent.ObjectDestroyed gone) {
       return gone.id();
     }
-    if (event instanceof SimEvent.Destroyed d && d.slot() != PLAYER) {
+    if (event instanceof SimEvent.Destroyed d && !player(d.slot())) {
       EnemyDef enemy = computers.flying(d.slot());
       return enemy == null ? null : enemy.id();
     }
@@ -533,7 +583,7 @@ final class Mission {
             case MissionDef.Goal.PROTECT -> kept(goal) ? PENDING : FAILED;
             case MissionDef.Goal.COLLECT -> collected(goal) >= goal.count() ? DONE : PENDING;
             case MissionDef.Goal.SURVIVE ->
-                ships.inMatch(PLAYER) && time - since[g] >= steps(goal.seconds()) ? DONE : PENDING;
+                anyInMatch() && time - since[g] >= steps(goal.seconds()) ? DONE : PENDING;
             case MissionDef.Goal.HOLD -> held(g, goal) ? DONE : PENDING;
             case MissionDef.Goal.AEROBATICS -> flown(g, goal, world) ? DONE : PENDING;
             case MissionDef.Goal.UNSEEN -> seen(goal) ? FAILED : PENDING;
@@ -576,37 +626,48 @@ final class Mission {
   }
 
   /**
-   * Reach a place (FX_R10.02.01): in the zone, through the gate the way it points, or landed on the
-   * pad; at a speed within the goal's, and landed when it asks.
+   * Reach a place (FX_R10.02.01): a player in the zone, through the gate the way it points, or
+   * landed on the pad; at a speed within the goal's, and landed when it asks. Any player reaches it
+   * for all (FX_R09.12).
    */
   private boolean reached(MissionDef.Goal goal) {
-    if (ships.destroyed[PLAYER]) {
+    for (int i = 0; i < players; i++) {
+      if (reached(goal, i)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Tells whether one player reaches a place in this step. */
+  private boolean reached(MissionDef.Goal goal, int i) {
+    if (ships.destroyed[i]) {
       return false;
     }
-    double speed = StrictMath.hypot(ships.vx[PLAYER], ships.vy[PLAYER]);
+    double speed = StrictMath.hypot(ships.vx[i], ships.vy[i]);
     if (speed < goal.minSpeed() || (goal.maxSpeed() > 0 && speed > goal.maxSpeed())) {
       return false;
     }
-    if (goal.land() && !ships.landed(PLAYER)) {
+    if (goal.land() && !ships.landed(i)) {
       return false;
     }
     int z = zone(goal.place());
     if (z >= 0) {
-      return zones.contains(z, ships.x[PLAYER], ships.y[PLAYER]);
+      return zones.contains(z, ships.x[i], ships.y[i]);
     }
     GateDef gate = gate(goal.place());
     if (gate != null) {
-      return passed(gate);
+      return passed(gate, i);
     }
-    return onPad(pad(goal.place()));
+    return onPad(pad(goal.place()), i);
   }
 
-  /** Tells whether the player passed a gate the way it points in this step. */
-  private boolean passed(GateDef gate) {
-    double px = combat.startX[PLAYER];
-    double py = combat.startY[PLAYER];
-    double dx = ships.x[PLAYER] - px;
-    double dy = ships.y[PLAYER] - py;
+  /** Tells whether a player passed a gate the way it points in this step. */
+  private boolean passed(GateDef gate, int i) {
+    double px = combat.startX[i];
+    double py = combat.startY[i];
+    double dx = ships.x[i] - px;
+    double dy = ships.y[i] - py;
     if (StrictMath.abs(dx) > level.width() / 2 || StrictMath.abs(dy) > level.height() / 2) {
       // Across a wrapping edge: the straight way from where it was is not the way it went.
       return false;
@@ -621,12 +682,12 @@ final class Mission {
     return crossing <= 1 && dx * dirX + dy * dirY > 0;
   }
 
-  /** Tells whether the player stands landed on a pad. */
-  private boolean onPad(int p) {
+  /** Tells whether a player stands landed on a pad. */
+  private boolean onPad(int p, int i) {
     return p >= 0
-        && !ships.destroyed[PLAYER]
-        && ships.landedOn[PLAYER] == Ships.ON_WALL
-        && pads.under(ships.x[PLAYER], ships.y[PLAYER], ships.radius(PLAYER, tuning)) == p;
+        && !ships.destroyed[i]
+        && ships.landedOn[i] == Ships.ON_WALL
+        && pads.under(ships.x[i], ships.y[i], ships.radius(i, tuning)) == p;
   }
 
   /** How many a destroy goal asks for: each object named, and the number of its group. */
@@ -683,14 +744,16 @@ final class Mission {
   }
 
   /**
-   * Collect (FX_R10.02.05): the pickups the player holds, or, with a base, those brought home. The
-   * player brings home what it holds by being in the base's zone or landed on its pad.
+   * Collect (FX_R10.02.05): the pickups the players hold, or, with a base, those brought home. A
+   * player brings home what it holds by being in the base's zone or landed on its pad; what another
+   * player holds stays with that one (FX_R09.12).
    */
   private int collected(MissionDef.Goal goal) {
-    boolean home = goal.place().isEmpty() || atPlace(goal.place());
     int n = 0;
     for (int p = 0; p < pickupState.length; p++) {
-      if (home && pickupState[p] == HELD && !goal.place().isEmpty()) {
+      if (pickupState[p] == HELD
+          && !goal.place().isEmpty()
+          && atPlace(goal.place(), player(holder[p]) ? holder[p] : FIRST)) {
         pickupState[p] = HOME;
       }
       n +=
@@ -701,18 +764,25 @@ final class Mission {
     return n;
   }
 
-  /** Tells whether the player is in a zone, or landed on a pad, of a name. */
-  private boolean atPlace(String place) {
+  /** Tells whether a player is in a zone, or landed on a pad, of a name. */
+  private boolean atPlace(String place, int i) {
     int z = zone(place);
     if (z >= 0) {
-      return !ships.destroyed[PLAYER] && zones.contains(z, ships.x[PLAYER], ships.y[PLAYER]);
+      return !ships.destroyed[i] && zones.contains(z, ships.x[i], ships.y[i]);
     }
-    return onPad(pad(place));
+    return onPad(pad(place), i);
   }
 
-  /** Hold (FX_R10.02.07): the seconds the player has been in the zone, in all. */
+  /**
+   * Hold (FX_R10.02.07): the seconds a player has been in the zone, in all; a step with several of
+   * them there counts once (FX_R09.12).
+   */
   private boolean held(int g, MissionDef.Goal goal) {
-    if (atPlace(goal.place())) {
+    boolean there = false;
+    for (int i = 0; i < players && !there; i++) {
+      there = atPlace(goal.place(), i);
+    }
+    if (there) {
       amount[g] += DT;
     }
     return amount[g] >= goal.seconds() - DT / 2;
@@ -721,65 +791,75 @@ final class Mission {
   /**
    * Aerobatics (FX_R10.02.08): every part asked for, each at some time: a speed, whole laps round a
    * body without landing or leaving its range, and a sling past a body: a quarter of a turn or more
-   * within three of its radii, without touching it.
+   * within three of its radii, without touching it. Each part may be flown by any player; a lap and
+   * a sling are each one player's (FX_R09.12).
    */
   private boolean flown(int g, MissionDef.Goal goal, List<SimEvent> world) {
-    boolean flying = !ships.destroyed[PLAYER] && !ships.landed(PLAYER);
-    double x = ships.x[PLAYER];
-    double y = ships.y[PLAYER];
-    if (goal.minSpeed() > 0
-        && !ships.destroyed[PLAYER]
-        && StrictMath.hypot(ships.vx[PLAYER], ships.vy[PLAYER]) >= goal.minSpeed()) {
-      fastEnough[g] = true;
-    }
     int b = body(goal.body());
-    if (b >= 0) {
-      double dx = x - bodies.x[b];
-      double dy = y - bodies.y[b];
-      boolean in = flying && dx * dx + dy * dy < bodies.defs[b].range() * bodies.defs[b].range();
-      double angle = StrictMath.atan2(dy, dx);
-      if (in && lapIn[g]) {
-        lapSwept[g] += StrictMath.IEEEremainder(angle - lapAngle[g], 2 * StrictMath.PI);
-      } else {
-        lapSwept[g] = 0;
-      }
-      lapIn[g] = in;
-      lapAngle[g] = angle;
-      double laps = StrictMath.floor(StrictMath.abs(lapSwept[g]) / (2 * StrictMath.PI));
-      amount[g] = StrictMath.max(amount[g], laps);
-    }
     int s = body(goal.sling());
-    if (s >= 0) {
-      double dx = x - bodies.x[s];
-      double dy = y - bodies.y[s];
-      double near = SlingPassages.NEAR_ZONE_RADII * bodies.defs[s].radius();
-      boolean in = !ships.destroyed[PLAYER] && dx * dx + dy * dy < near * near;
-      double angle = StrictMath.atan2(dy, dx);
-      if (in && slingIn[g]) {
-        slingSwept[g] += StrictMath.IEEEremainder(angle - slingAngle[g], 2 * StrictMath.PI);
-      } else if (in) {
-        slingSwept[g] = 0;
-        slingTouched[g] = false;
-      } else if (slingIn[g] && !slingTouched[g] && StrictMath.abs(slingSwept[g]) >= SLING_SWEEP) {
-        slung[g] = true;
-      }
-      if (in && (ships.landedOn[PLAYER] == s || touched(world, s))) {
-        slingTouched[g] = true;
-      }
-      slingIn[g] = in;
-      slingAngle[g] = angle;
+    for (int i = 0; i < players; i++) {
+      fly(g, goal, world, b, s, i);
     }
     return (goal.minSpeed() == 0 || fastEnough[g])
         && (b < 0 || amount[g] >= goal.count())
         && (s < 0 || slung[g]);
   }
 
-  /** Tells whether the player hit a body in the step. */
-  private boolean touched(List<SimEvent> world, int b) {
+  /** Follows one player's speed, laps and sling for a goal of aerobatics. */
+  private void fly(int g, MissionDef.Goal goal, List<SimEvent> world, int b, int s, int i) {
+    boolean flying = !ships.destroyed[i] && !ships.landed(i);
+    double x = ships.x[i];
+    double y = ships.y[i];
+    if (goal.minSpeed() > 0
+        && !ships.destroyed[i]
+        && StrictMath.hypot(ships.vx[i], ships.vy[i]) >= goal.minSpeed()) {
+      fastEnough[g] = true;
+    }
+    if (b >= 0) {
+      double dx = x - bodies.x[b];
+      double dy = y - bodies.y[b];
+      boolean in = flying && dx * dx + dy * dy < bodies.defs[b].range() * bodies.defs[b].range();
+      double angle = StrictMath.atan2(dy, dx);
+      if (in && lapIn[g][i]) {
+        lapSwept[g][i] += StrictMath.IEEEremainder(angle - lapAngle[g][i], 2 * StrictMath.PI);
+      } else {
+        lapSwept[g][i] = 0;
+      }
+      lapIn[g][i] = in;
+      lapAngle[g][i] = angle;
+      double laps = StrictMath.floor(StrictMath.abs(lapSwept[g][i]) / (2 * StrictMath.PI));
+      amount[g] = StrictMath.max(amount[g], laps);
+    }
+    if (s >= 0) {
+      double dx = x - bodies.x[s];
+      double dy = y - bodies.y[s];
+      double near = SlingPassages.NEAR_ZONE_RADII * bodies.defs[s].radius();
+      boolean in = !ships.destroyed[i] && dx * dx + dy * dy < near * near;
+      double angle = StrictMath.atan2(dy, dx);
+      if (in && slingIn[g][i]) {
+        slingSwept[g][i] += StrictMath.IEEEremainder(angle - slingAngle[g][i], 2 * StrictMath.PI);
+      } else if (in) {
+        slingSwept[g][i] = 0;
+        slingTouched[g][i] = false;
+      } else if (slingIn[g][i]
+          && !slingTouched[g][i]
+          && StrictMath.abs(slingSwept[g][i]) >= SLING_SWEEP) {
+        slung[g] = true;
+      }
+      if (in && (ships.landedOn[i] == s || touched(world, s, i))) {
+        slingTouched[g][i] = true;
+      }
+      slingIn[g][i] = in;
+      slingAngle[g][i] = angle;
+    }
+  }
+
+  /** Tells whether a player hit a body in the step. */
+  private boolean touched(List<SimEvent> world, int b, int i) {
     for (SimEvent event : world) {
       if (event instanceof SimEvent.Collided hit
           && hit.mover() == SimEvent.Mover.SHIP
-          && hit.moverIndex() == PLAYER
+          && hit.moverIndex() == i
           && hit.surface() == SimEvent.Surface.BODY
           && hit.surfaceId().equals(bodies.defs[b].id())) {
         return true;
@@ -789,15 +869,26 @@ final class Mission {
   }
 
   /**
-   * Unseen (FX_R10.02.09): a guard sees the player when both are in play, the player is within the
+   * Unseen (FX_R10.02.09): a guard sees a player when both are in play, the player is within the
    * goal's sight of it, or within its engine sight while the engine or afterburner burns, and no
-   * wall or body stands between them. The guards are computer ships; a guard sees all round.
+   * wall or body stands between them. The guards are computer ships; a guard sees all round. A
+   * player seen is the players seen (FX_R09.12).
    */
   private boolean seen(MissionDef.Goal goal) {
-    if (ships.destroyed[PLAYER]) {
+    for (int i = 0; i < players; i++) {
+      if (seen(goal, i)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Tells whether a guard sees one player. */
+  private boolean seen(MissionDef.Goal goal, int i) {
+    if (ships.destroyed[i]) {
       return false;
     }
-    boolean burning = ships.thrust[PLAYER] > 0 || ships.burst[PLAYER] > 0;
+    boolean burning = ships.thrust[i] > 0 || ships.burst[i] > 0;
     double reach = burning ? goal.engineSight() : goal.sight();
     for (int slot = computers.first; slot < computers.first + computers.count; slot++) {
       EnemyDef guard = computers.flying(slot);
@@ -806,8 +897,8 @@ final class Mission {
           || (!goal.objects().isEmpty() && !goal.objects().contains(guard.id()))) {
         continue;
       }
-      double dx = ships.x[PLAYER] - ships.x[slot];
-      double dy = ships.y[PLAYER] - ships.y[slot];
+      double dx = ships.x[i] - ships.x[slot];
+      double dy = ships.y[i] - ships.y[slot];
       if (dx * dx + dy * dy <= reach * reach && clear(ships.x[slot], ships.y[slot], dx, dy)) {
         return true;
       }
@@ -894,18 +985,18 @@ final class Mission {
               .anyMatch(
                   event ->
                       event instanceof SimEvent.PickedUp taken
-                          && taken.slot() == PLAYER
+                          && player(taken.slot())
                           && (when.object().isEmpty() || when.object().equals(taken.pickup())));
       case MissionDef.Trigger.LANDED ->
           world.stream()
               .anyMatch(
                   event ->
                       event instanceof SimEvent.Landed landed
-                          && landed.slot() == PLAYER
+                          && player(landed.slot())
                           && (when.object().isEmpty() || when.object().equals(landed.surfaceId())));
       case MissionDef.Trigger.PLAYER_DESTROYED ->
           world.stream()
-              .anyMatch(event -> event instanceof SimEvent.Destroyed d && d.slot() == PLAYER);
+              .anyMatch(event -> event instanceof SimEvent.Destroyed d && player(d.slot()));
       case MissionDef.Trigger.SHOCKWAVE -> waveReached(zone(when.zone()));
       case MissionDef.Trigger.DELIVERED ->
           world.stream()
@@ -1060,15 +1151,23 @@ final class Mission {
       case MissionDef.Condition.EXISTS -> exists(condition.object());
       case MissionDef.Condition.HAS -> {
         int p = pickups.index(condition.object());
-        // A cargo is held on the player's tether (FX_R10.04.17).
-        yield p >= 0
-            ? pickupState[p] != NOT_HELD
-            : !condition.object().isEmpty() && tethers.cargoName(PLAYER).equals(condition.object());
+        // A cargo is held on a player's tether (FX_R10.04.17, FX_R09.12).
+        yield p >= 0 ? pickupState[p] != NOT_HELD : towed(condition.object());
       }
       case MissionDef.Condition.TIME -> compare(time * DT, condition.compare(), condition.value());
       case MissionDef.Condition.DIFFICULTY -> condition.name().equals(difficulty);
       default -> false;
     };
+  }
+
+  /** Tells whether a cargo of a name hangs on a player's tether. */
+  private boolean towed(String name) {
+    for (int i = 0; i < players && !name.isEmpty(); i++) {
+      if (tethers.cargoName(i).equals(name)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static boolean compare(double a, String how, double b) {
@@ -1136,10 +1235,16 @@ final class Mission {
       case MissionDef.Action.PICKUP -> {
         int p = pickups.index(action.name());
         if (p >= 0 && "give".equals(action.option())) {
-          pickups.give(PLAYER, p);
+          // Given to the first player still in the match (FX_R09.12).
+          int to = firstInMatch();
+          pickups.give(to, p);
+          if (pickupState[p] == NOT_HELD) {
+            holder[p] = to;
+          }
           pickupState[p] = StrictMath.max(pickupState[p], HELD);
         } else if (p >= 0) {
           pickupState[p] = NOT_HELD;
+          holder[p] = -1;
         }
       }
       case MissionDef.Action.COUNTER -> {
@@ -1169,7 +1274,10 @@ final class Mission {
           out.add(new SimEvent.MissionSound(now, action.name(), "music".equals(action.option())));
       case MissionDef.Action.CHECKPOINT -> {
         saved = status(null);
-        ships.placeAt(PLAYER, action.x(), action.y(), StrictMath.toRadians(action.value()));
+        // Every player's place to come back at (FX_R10.09, FX_R09.12).
+        for (int i = 0; i < players; i++) {
+          ships.placeAt(i, action.x(), action.y(), StrictMath.toRadians(action.value()));
+        }
         out.add(new SimEvent.CheckpointSaved(now, action.x(), action.y()));
       }
       case MissionDef.Action.MOVE -> move(action.object(), action.x(), action.y());
@@ -1239,7 +1347,8 @@ final class Mission {
     if (!on || over) {
       return;
     }
-    if (!ships.inMatch(PLAYER)) {
+    if (!anyInMatch()) {
+      // No player has a life left (FX_R10.03, FX_R09.12).
       end(false, now, out);
       return;
     }
@@ -1308,19 +1417,20 @@ final class Mission {
     over = true;
     won = winning;
     stars = winning ? starsEarned() : 0;
-    out.add(new SimEvent.MatchOver(now, winning ? ships.team[PLAYER] : Duel.NO_TEAM));
+    out.add(new SimEvent.MatchOver(now, winning ? ships.team[FIRST] : Duel.NO_TEAM));
   }
 
   /**
    * The stars a win earns (FX_R10.10): one for each star, from the first, whose every limit the
-   * mission kept, and every star's before it.
+   * mission kept, and every star's before it. The time is the mission's; the fuel and the damage
+   * are the players' together, held to the star's limit times the players (FX_R09.12).
    */
   private int starsEarned() {
     int earned = 0;
     for (MissionDef.Star star : def.stars()) {
       if (!within(time * DT, star.seconds())
-          || !within(fuelUsed, star.fuel())
-          || !within(damageTaken, star.damage())) {
+          || !within(fuelUsed, star.fuel() * players)
+          || !within(damageTaken, star.damage() * players)) {
         break;
       }
       earned++;
@@ -1337,9 +1447,9 @@ final class Mission {
     return over;
   }
 
-  /** The winning team: the player's when it was won; -1 while it runs or when it was lost. */
+  /** The winning team: the players' when it was won; -1 while it runs or when it was lost. */
   int winner() {
-    return over && won ? ships.team[PLAYER] : Duel.NO_TEAM;
+    return over && won ? ships.team[FIRST] : Duel.NO_TEAM;
   }
 
   /** The steps the mission lasts: its own limit or the rules', the shorter; 0 for none. */
@@ -1369,14 +1479,20 @@ final class Mission {
   }
 
   /**
-   * Tells whether the player (for an empty name), a computer ship or a loose object is in a zone.
+   * Tells whether a player (for an empty name: the first in makes it so, the last out ends it), a
+   * computer ship or a loose object is in a zone.
    */
   private boolean inside(String name, int z) {
     if (z < 0) {
       return false;
     }
     if (name.isEmpty()) {
-      return !ships.destroyed[PLAYER] && zones.contains(z, ships.x[PLAYER], ships.y[PLAYER]);
+      for (int i = 0; i < players; i++) {
+        if (!ships.destroyed[i] && zones.contains(z, ships.x[i], ships.y[i])) {
+          return true;
+        }
+      }
+      return false;
     }
     int e = enemyIndex(name);
     if (e >= 0) {
@@ -1388,12 +1504,12 @@ final class Mission {
   }
 
   /**
-   * The hull of the player (for an empty name), a computer ship or a loose object. One destroyed
-   * has none left; one not yet in play has no number.
+   * The hull of the players (for an empty name: the weakest in play's, FX_R09.12), a computer ship
+   * or a loose object. One destroyed has none left; one not yet in play has no number.
    */
   private double hull(String name) {
     if (name.isEmpty()) {
-      return ships.hull[PLAYER];
+      return playersHull();
     }
     int e = enemyIndex(name);
     if (e >= 0) {
@@ -1411,11 +1527,33 @@ final class Mission {
     return w >= 0 && destroyed[w] ? 0 : Double.NaN;
   }
 
+  /** The weakest hull of the players in play; of them all when none is. */
+  private double playersHull() {
+    double least = Double.POSITIVE_INFINITY;
+    for (int i = 0; i < players; i++) {
+      if (!ships.destroyed[i]) {
+        least = StrictMath.min(least, ships.hull[i]);
+      }
+    }
+    if (least == Double.POSITIVE_INFINITY) {
+      least = ships.hull[FIRST];
+      for (int i = 1; i < players; i++) {
+        least = StrictMath.min(least, ships.hull[i]);
+      }
+    }
+    return least;
+  }
+
+  /** Tells whether a player in a zone is at a speed. */
   private boolean fastIn(int z, double speed) {
-    return z >= 0
-        && !ships.destroyed[PLAYER]
-        && zones.contains(z, ships.x[PLAYER], ships.y[PLAYER])
-        && StrictMath.hypot(ships.vx[PLAYER], ships.vy[PLAYER]) >= speed;
+    for (int i = 0; i < players && z >= 0; i++) {
+      if (!ships.destroyed[i]
+          && zones.contains(z, ships.x[i], ships.y[i])
+          && StrictMath.hypot(ships.vx[i], ships.vy[i]) >= speed) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private int enemyIndex(EnemyDef enemy) {
@@ -1623,16 +1761,25 @@ final class Mission {
       h = StateHash.mix(h, Double.doubleToLongBits(amount[g]));
       h = StateHash.mix(h, fastEnough[g] ? 1 : 0);
       h = StateHash.mix(h, slung[g] ? 1 : 0);
-      h = StateHash.mix(h, lapIn[g] ? 1 : 0);
-      h = StateHash.mix(h, Double.doubleToLongBits(lapAngle[g]));
-      h = StateHash.mix(h, Double.doubleToLongBits(lapSwept[g]));
-      h = StateHash.mix(h, slingIn[g] ? 1 : 0);
-      h = StateHash.mix(h, Double.doubleToLongBits(slingAngle[g]));
-      h = StateHash.mix(h, Double.doubleToLongBits(slingSwept[g]));
-      h = StateHash.mix(h, slingTouched[g] ? 1 : 0);
+      // Each player's lap and sling, the first player's first: one player's as before.
+      for (int i = 0; i < players; i++) {
+        h = StateHash.mix(h, lapIn[g][i] ? 1 : 0);
+        h = StateHash.mix(h, Double.doubleToLongBits(lapAngle[g][i]));
+        h = StateHash.mix(h, Double.doubleToLongBits(lapSwept[g][i]));
+        h = StateHash.mix(h, slingIn[g][i] ? 1 : 0);
+        h = StateHash.mix(h, Double.doubleToLongBits(slingAngle[g][i]));
+        h = StateHash.mix(h, Double.doubleToLongBits(slingSwept[g][i]));
+        h = StateHash.mix(h, slingTouched[g][i] ? 1 : 0);
+      }
     }
     for (int state : pickupState) {
       h = StateHash.mix(h, state);
+    }
+    if (players > 1) {
+      // Who holds each pickup; with one player always the one, and not summed (FX_R09.12).
+      for (int who : holder) {
+        h = StateHash.mix(h, who);
+      }
     }
     for (boolean[] goal : delivered) {
       for (boolean left : goal) {
@@ -1659,7 +1806,9 @@ final class Mission {
       h = StateHash.mix(h, k);
     }
     h = StateHash.mix(h, Double.doubleToLongBits(fuelUsed));
-    h = StateHash.mix(h, Double.doubleToLongBits(lastFuel));
+    for (double fuel : lastFuel) {
+      h = StateHash.mix(h, Double.doubleToLongBits(fuel));
+    }
     h = StateHash.mix(h, Double.doubleToLongBits(damageTaken));
     h = StateHash.mix(h, over ? 1 : 0);
     h = StateHash.mix(h, won ? 1 : 0);

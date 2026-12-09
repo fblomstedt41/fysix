@@ -68,11 +68,18 @@ public record MatchSetup(
   public static final String WAVES = "waves";
 
   /**
-   * One player fulfils a mission's goals (FX_R09.01.03, chapter 10): the match is won when every
-   * required goal is reached, and lost when one fails or the player has no life left (FX_R10.03).
-   * The level must be made for missions; the mission names it.
+   * One to four players together fulfil a mission's goals (FX_R09.01.03, FX_R09.12, chapter 10):
+   * the match is won when every required goal is reached, and lost when one fails or no player has
+   * a life left (FX_R10.03). A goal or trigger of "the player" is the players' together, met by any
+   * of them (docs/adr/0086). The level must be made for missions; the mission names it.
    */
   public static final String MISSION = "mission";
+
+  /**
+   * The most players a mission is flown by together (FX_R09.12, docs/adr/0086); its level must have
+   * a start point for each.
+   */
+  public static final int MOST_MISSION_PLAYERS = 4;
 
   /**
    * Strid (FX_R09.01.05): 2 to 16 ships, each alone or in teams. A team scores a point for each
@@ -186,7 +193,9 @@ public record MatchSetup(
   }
 
   /**
-   * A mission (FX_R09.01.03) for one player, played at a level of difficulty.
+   * A mission (FX_R09.01.03) for one player, played at a level of difficulty; see {@link
+   * #mission(LevelDef, TuningSet, RuleSet, List, List, long, List, MissionDef, String)} for two to
+   * four.
    *
    * @param level the mission's level
    * @param tuning the tuning values
@@ -211,6 +220,36 @@ public record MatchSetup(
       String difficulty) {
     return new MatchSetup(
         level, tuning, rules, weapons, List.of(pilot), seed, MISSION, ships, mission, difficulty);
+  }
+
+  /**
+   * A mission (FX_R09.01.03) for one to four players together (FX_R09.12, docs/adr/0086), played at
+   * a level of difficulty. The players' slots come first, each at its start point; they fly on one
+   * team, the first player's, each with what the mission starts the players with.
+   *
+   * @param level the mission's level
+   * @param tuning the tuning values
+   * @param rules the rule set
+   * @param weapons the weapons
+   * @param pilots the players, in slot order
+   * @param seed the seed
+   * @param ships the ship classes the level's computer ships may fly
+   * @param mission the mission
+   * @param difficulty the level of difficulty, one of {@link MissionDef#DIFFICULTIES}
+   * @return the setup
+   */
+  public static MatchSetup mission(
+      LevelDef level,
+      TuningSet tuning,
+      RuleSet rules,
+      List<WeaponDef> weapons,
+      List<Pilot> pilots,
+      long seed,
+      List<ShipDef> ships,
+      MissionDef mission,
+      String difficulty) {
+    return new MatchSetup(
+        level, tuning, rules, weapons, pilots, seed, MISSION, ships, mission, difficulty);
   }
 
   /**

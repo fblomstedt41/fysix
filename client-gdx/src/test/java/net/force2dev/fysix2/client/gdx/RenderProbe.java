@@ -52,6 +52,7 @@ import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.ProgressDef;
 
 /**
  * Renders fixed scenes through the real pipeline in a hidden window and writes them as PNG files,
@@ -183,6 +184,8 @@ public final class RenderProbe extends ApplicationAdapter {
       renderFlightLab();
       renderGame();
       renderTether();
+      renderAtmosphere();
+      renderMissionTogether();
       renderClasses();
       renderStandings();
       renderProbeMission();
@@ -536,6 +539,7 @@ public final class RenderProbe extends ApplicationAdapter {
             RenderProbe::asset,
             new NoFiles() {
               @Override
+              @SuppressWarnings("ReturnsNullCollection") // HomeFiles: null means no such file.
               public byte[] read(String name) {
                 return name.equals("kampanjer/lang.json") ? file : null;
               }
@@ -675,6 +679,105 @@ public final class RenderProbe extends ApplicationAdapter {
     public boolean delete(String name) {
       return false;
     }
+  }
+
+  /**
+   * W8's atmospheres (docs/adr/0086): a duel on a probe level in place of the first duel level, a
+   * planet with a shell of air beside a moon without, one ship in the shell and one outside it, and
+   * a stone in the air. The shell is drawn faint round the planet. Not a reference.
+   */
+  private void renderAtmosphere() {
+    GameSession air =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json")
+                    ? asset("probe/atmosphere.json")
+                    : asset(path));
+    press(air, "Enter");
+    select(air, "Starta");
+    press(air, "Enter");
+    for (int f = 0; f < 60; f++) {
+      air.frame(1.0 / 60);
+    }
+    if (!air.view().body(0).atmosphere() || air.view().body(1).atmosphere()) {
+      throw new IllegalStateException("the probe's planet has no air, or its moon has");
+    }
+    renderGameScreen(air, 1280, 720, "game-atmosphere.png");
+  }
+
+  /** The shipped missions but Samlaren, won, so that the campaign has Samlaren open. */
+  private static final List<String> WON_BEFORE_SAMLAREN =
+      List.of(
+          "missions/ovningen.json",
+          "missions/slungan.json",
+          "missions/snalskjuts.json",
+          "missions/budet.json",
+          "missions/bogseringen.json",
+          "missions/bargning.json",
+          "missions/kometen.json",
+          "missions/krokta-skott.json",
+          "missions/rivningen.json",
+          "missions/tjuven.json");
+
+  /**
+   * W8's missions for several players (docs/adr/0086): Samlaren flown by two people together, the
+   * setup's row of players at two, the screen split from the start as the settings may ask, two
+   * seconds in. Not a reference.
+   */
+  private void renderMissionTogether() {
+    List<ProgressDef.Entry> won = new ArrayList<>();
+    for (String mission : WON_BEFORE_SAMLAREN) {
+      won.add(new ProgressDef.Entry("", mission, 1));
+    }
+    java.io.ByteArrayOutputStream progress = new java.io.ByteArrayOutputStream();
+    Formats.writeProgress(new ProgressDef(FormatVersion.PROGRESS, won), progress);
+    byte[] saved = progress.toByteArray();
+    GameSession together =
+        openGame(
+            path ->
+                path.equals("data/settings.json")
+                    ? new String(asset(path), StandardCharsets.UTF_8)
+                        .replace("\"splitScreen\" : false", "\"splitScreen\" : true")
+                        .getBytes(StandardCharsets.UTF_8)
+                    : asset(path),
+            new NoFiles() {
+              @Override
+              @SuppressWarnings("ReturnsNullCollection") // HomeFiles: null means no such file.
+              public byte[] read(String name) {
+                return name.equals("framsteg.json") ? saved : super.read(name);
+              }
+            });
+    press(together, "Enter");
+    select(together, "Läge");
+    for (int i = 0; i < 12 && !value(together, "Läge").equals("Uppdrag"); i++) {
+      press(together, "Right");
+    }
+    select(together, "Uppdrag");
+    for (int i = 0; i < 40 && !value(together, "Uppdrag").startsWith("Samlaren"); i++) {
+      press(together, "Right");
+    }
+    select(together, "Spelare");
+    press(together, "Right");
+    select(together, "Starta");
+    press(together, "Enter");
+    press(together, "Enter");
+    for (int f = 0; f < 120; f++) {
+      together.frame(1.0 / 60);
+    }
+    if (together.view().mission().goals().isEmpty() || together.panes(1280, 720).size() != 2) {
+      throw new IllegalStateException("Samlaren is not flown by two in a split screen");
+    }
+    renderGameScreen(together, 1280, 720, "game-mission-together.png");
+  }
+
+  /** The value of the menu's row of a label. */
+  private static String value(GameSession game, String label) {
+    for (var row : game.menu().rows()) {
+      if (row.label().equals(label)) {
+        return row.value();
+      }
+    }
+    throw new IllegalStateException("no row " + label);
   }
 
   /** A match of a team mode on a level, a number of seconds in, rendered to a file. */
@@ -1044,6 +1147,7 @@ public final class RenderProbe extends ApplicationAdapter {
             RenderProbe::asset,
             new NoFiles() {
               @Override
+              @SuppressWarnings("ReturnsNullCollection") // HomeFiles: null means no such file.
               public byte[] read(String name) {
                 return files.get(name);
               }

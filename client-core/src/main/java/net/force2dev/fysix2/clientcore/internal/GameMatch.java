@@ -179,7 +179,8 @@ public final class GameMatch {
       if (second >= 0) {
         rounds.set(second, setup.bombs[player]);
       }
-      // A mission's player flies what the mission starts it with (FX_R10.01).
+      // A mission's players fly what the mission starts them with (FX_R10.01), together on one team
+      // (FX_R09.12).
       pilots.add(
           mission != null
               ? Pilot.forMission(mission, data.fighter, 0)
@@ -229,7 +230,7 @@ public final class GameMatch {
                     data.tuning,
                     rules,
                     data.weapons(),
-                    pilots.get(0),
+                    pilots,
                     0L,
                     data.enemyShips,
                     mission,
@@ -261,8 +262,8 @@ public final class GameMatch {
                     missionPath,
                     GameData.RULE_SETS.get(setup.ruleSet()),
                     setup.difficulty(),
-                    pilots.get(0),
-                    flown.get(0),
+                    pilots,
+                    flown,
                     0L,
                     simulation.view().shipCount())
                 : DuelRecording.header(

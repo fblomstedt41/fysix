@@ -58,6 +58,9 @@ final class Flight {
   /** The share of the engine a planned braking counts on, so that it has some to spare. */
   private static final double BRAKING = 0.45;
 
+  /** The slot of the ship flown: the first player's, or another's in a mission flown together. */
+  private final int slot;
+
   private final double turnStop;
   private final double turnRate;
 
@@ -97,6 +100,19 @@ final class Flight {
    * @param ship the class the mission's ship is of
    */
   Flight(TuningSet tuning, ShipDef ship) {
+    this(tuning, ship, 0);
+  }
+
+  /**
+   * A pilot's hands for the ship of a slot, as a player of a mission flown together has
+   * (FX_R09.12).
+   *
+   * @param tuning the tuning values
+   * @param ship the class the mission's ship is of
+   * @param slot the slot of the ship flown
+   */
+  Flight(TuningSet tuning, ShipDef ship, int slot) {
+    this.slot = slot;
     turnStop = tuning.value("ship.turnStop");
     turnRate = Math.toRadians(ship.turnRate());
     // A frame is two steps: the turn rate climbs a step's worth in each, and the nose moves by
@@ -113,8 +129,8 @@ final class Flight {
   /** Looks at the world before a frame, with no key held yet. */
   void look(WorldView world) {
     view = world;
-    ship = world.ship(0);
-    status = world.status(0);
+    ship = world.ship(slot);
+    status = world.status(slot);
     keys.clear();
     minded = null;
     if (tetherWait > 0) {
