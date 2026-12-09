@@ -661,6 +661,11 @@ public final class RenderProbe extends ApplicationAdapter {
     public String setAside(String name) {
       return name;
     }
+
+    @Override
+    public boolean delete(String name) {
+      return false;
+    }
   }
 
   private static void press(GameSession game, String key) {

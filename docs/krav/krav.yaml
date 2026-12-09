@@ -1747,7 +1747,7 @@ krav:
     prio: Bör
     vag: W8
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R12.10
     text: "Datorstyrda skepp ska inte skjuta på ett skepp som har osårbarhet efter återuppståndelse."
     prio: Ska
@@ -1813,7 +1813,7 @@ krav:
     prio: Bör
     vag: W8
     ursprung: Förebild
-    status: planerad
+    status: pågår
   - id: FX_R13.08
     text: "I Strid ska poängen för ett nedskjutet skepp bero på skillnaden i poäng mellan de två, så att den som ligger under tjänar mer."
     prio: Bör
@@ -1837,7 +1837,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: Granskning
-    status: planerad
+    status: pågår
   - id: FX_R13.12
     text: "Utseenden som inte påverkar spelet (skeppsform, motorflammans färg, explosionsstil) ska kunna låsas upp av stjärnor och flygkonst."
     prio: Bör

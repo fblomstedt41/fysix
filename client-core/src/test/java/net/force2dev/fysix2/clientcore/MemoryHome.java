@@ -55,6 +55,12 @@ public final class MemoryHome implements HomeFiles {
   }
 
   @Override
+  public boolean delete(String name) {
+    files.remove(name);
+    return true;
+  }
+
+  @Override
   public String setAside(String name) {
     String aside = name + ".trasig";
     files.put(aside, files.remove(name));

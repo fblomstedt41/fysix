@@ -19,6 +19,7 @@ import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.format.api.TournamentDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
 import net.force2dev.fysix2.session.api.Series;
 import net.force2dev.fysix2.sim.api.GoalStatus;
@@ -51,7 +52,10 @@ public final class GameFlow {
     PROFILES,
     PROFILE,
     NAME,
-    BRIEFING
+    BRIEFING,
+    RANKING,
+    TOURNAMENT_SETUP,
+    TOURNAMENT
   }
 
   /** The actions in the order the controls menu lists them. */
@@ -83,6 +87,21 @@ public final class GameFlow {
 
   /** Whose progress the mission played adds to: a profile's name, or empty for none. */
   private String missionPlayer = "";
+
+  /** The ranking list between the profiles (FX_R13.11, docs/adr/0082). */
+  private final Ranking ranking;
+
+  /** The tournament under way, kept in the player's files (FX_R13.07, docs/adr/0082). */
+  private final Tournament tournament;
+
+  /** The choices of a new tournament. */
+  private TournamentMenu tournamentMenu = new TournamentMenu();
+
+  /**
+   * The player's own setup while a tournament's match is played with a setup of its own; null when
+   * no tournament's match is.
+   */
+  private DuelSetup ownSetup;
 
   /** What the results say of the best time, after a race. */
   private final List<String> recordLines = new ArrayList<>();
@@ -168,6 +187,12 @@ public final class GameFlow {
             : new MessageBoard(new ClientTuning(data.tuning).boardCharactersPerSecond());
     this.profiles =
         data == null ? null : new ProfileStore(environment.home(), environment.logger());
+    this.ranking =
+        data == null ? null : new Ranking(environment.home(), data.standings, environment.logger());
+    this.tournament =
+        data == null
+            ? null
+            : new Tournament(environment.home(), this::playable, environment.logger());
     this.audio =
         data == null
             ? null
@@ -190,6 +215,7 @@ public final class GameFlow {
             data.ruleNames(),
             data.ruleLives());
     made.carry(data.classes);
+    made.nameBots(botNames(data));
     made.missionRules(data.standardRules(MatchSetup.MISSION));
     made.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"), shippedOf(data, "waves"));
     return made;
@@ -362,6 +388,8 @@ public final class GameFlow {
         series.matchEnded(match.view().match().winner());
         keepBestTime();
         keepProfileStats();
+        keepRanking();
+        keepTournamentMatch();
         keepProgress();
         go(State.RESULTS);
         resultsLock = RESULTS_LOCK_SECONDS;
@@ -419,6 +447,14 @@ public final class GameFlow {
   private void change(int row, int direction) {
     switch (state) {
       case SETUP -> setup.change(row, direction);
+      case TOURNAMENT_SETUP ->
+          tournamentMenu.change(
+              row,
+              direction,
+              data.levelNames(MatchSetup.DUEL).size(),
+              data.ruleNames().size(),
+              profiles.size(),
+              data.personalities.bots().size());
       case PROFILE -> {
         ProfilesDef.Profile p = profiles.get(profileIndex);
         if (row == 1) {
@@ -456,26 +492,61 @@ public final class GameFlow {
             setup.offer(profileNames());
             go(State.SETUP);
           }
-          case 1 -> labRequest = true;
-          case 2 -> {
+          case 1 -> {
+            // A tournament under way is resumed at its table; otherwise a new one is set up.
+            message = "";
+            go(tournament.current() != null ? State.TOURNAMENT : State.TOURNAMENT_SETUP);
+          }
+          case 2 -> labRequest = true;
+          case 3 -> {
             editor = new EditorModel(data, texts(), environment.home(), environment.logger());
             go(State.EDITOR);
           }
-          case 3 -> go(State.SETTINGS);
-          case 4 -> go(State.PROFILES);
-          case 5 -> quit = true;
+          case 4 -> go(State.SETTINGS);
+          case 5 -> go(State.PROFILES);
+          case 6 -> quit = true;
           default -> {}
         }
       }
+      case TOURNAMENT_SETUP -> {
+        if (row != tournamentMenu.startRow()) {
+          change(row, 1);
+        } else if (tournamentMenu.ready()) {
+          tournament.start(
+              tournamentMenu.tournament(
+                  data.levelPaths.get(data.levelsFor(MatchSetup.DUEL).get(tournamentMenu.level())),
+                  GameData.RULE_SETS.get(tournamentMenu.rules()),
+                  profileNames(),
+                  botNames(data)));
+          tournamentMenu = new TournamentMenu();
+          message = "";
+          go(State.TOURNAMENT);
+        }
+      }
+      case TOURNAMENT -> {
+        boolean over = Tournament.next(tournament.current()) == null;
+        if (row == 0 && !over) {
+          playTournamentMatch();
+        } else if (row == 0 || row == 2) {
+          // Played out, or abandoned: either way it is no longer kept.
+          tournament.end();
+          go(State.MAIN);
+        } else {
+          go(State.MAIN);
+        }
+      }
+      case RANKING -> go(State.PROFILES);
       case PROFILES -> {
         nameBuffer.setLength(0);
         if (row < profiles.size()) {
           profileIndex = row;
           keysFrom = 0;
           go(State.PROFILE);
-        } else {
+        } else if (row == profiles.size()) {
           profileIndex = -1;
           go(State.NAME);
+        } else {
+          go(State.RANKING);
         }
       }
       case PROFILE -> {
@@ -494,8 +565,9 @@ public final class GameFlow {
             message = texts().format("profile.keysTaken", keysFrom + 1);
           }
           case 3 -> {
-            // The profile's wins go with it (FX_R13.09).
+            // The profile's wins and its place on the ranking list go with it (FX_R13.09).
             progress.forget(p.name());
+            ranking.forget(p.name());
             profiles.remove(profileIndex);
             go(State.PROFILES);
           }
@@ -550,6 +622,9 @@ public final class GameFlow {
         if (match.mission != null && row == 1) {
           // The same mission from its start, with the same setup (docs/adr/0078).
           startMatch();
+        } else if (ownSetup != null) {
+          // A tournament's match left is not played: it is next again (docs/adr/0082).
+          backToTournament();
         } else {
           match = null;
           go(State.MAIN);
@@ -557,7 +632,9 @@ public final class GameFlow {
       }
       case RESULTS -> {
         int after = afterResults().get(row);
-        if (after == AGAIN) {
+        if (after == TO_TOURNAMENT) {
+          backToTournament();
+        } else if (after == AGAIN) {
           // The next match of a series, or the same mission anew: a series of one, started again.
           if (series.winner() >= 0) {
             series = new Series(setup.winsNeeded());
@@ -624,7 +701,8 @@ public final class GameFlow {
       }
       case FAILED -> quit = true;
       case PROFILES -> go(State.MAIN);
-      case PROFILE -> go(State.PROFILES);
+      case PROFILE, RANKING -> go(State.PROFILES);
+      case TOURNAMENT_SETUP, TOURNAMENT -> go(State.MAIN);
       default -> {}
     }
   }
@@ -691,10 +769,11 @@ public final class GameFlow {
   private void startMatch() {
     // The players with a profile play with its keys (FX_R13.09); the settings stay as they are.
     List<ProfilesDef.Profile> seated = seatedProfiles();
+    List<ProfilesDef.Profile> keyed = keyedProfiles();
     List<SettingsDef.PlayerControlsDef> controls = new ArrayList<>(settings.players());
-    for (int p = 0; p < seated.size(); p++) {
-      if (seated.get(p) != null) {
-        controls.set(p, seated.get(p).controls());
+    for (int p = 0; p < keyed.size(); p++) {
+      if (keyed.get(p) != null) {
+        controls.set(p, keyed.get(p).controls());
       }
     }
     // A profile made before an action came has no key for it, as an older settings file has not:
@@ -706,6 +785,132 @@ public final class GameFlow {
     missionPlayer = progressPlayer();
     match = new GameMatch(data, setup, input, settings, environment.build(), texts(), seated);
     go(State.MATCH);
+  }
+
+  // ---- The ranking and the tournament (FX_R13.11, FX_R13.07, docs/adr/0082) ----
+
+  /** The named bots, in order (FX_R12.09). */
+  private static List<String> botNames(GameData data) {
+    List<String> names = new ArrayList<>();
+    for (var bot : data.personalities.bots()) {
+      names.add(bot.name());
+    }
+    return names;
+  }
+
+  /** The place among the duel's levels of a level's file; -1 when the game has it not. */
+  private int duelLevel(String path) {
+    int index = data.levelPaths.indexOf(path);
+    return index < 0 ? -1 : data.levelsFor(MatchSetup.DUEL).indexOf(index);
+  }
+
+  /**
+   * Tells whether the game has the level, rule set, bots' level and named bots a tournament names.
+   */
+  private boolean playable(TournamentDef t) {
+    boolean bots = true;
+    for (TournamentDef.Entrant e : t.entrants()) {
+      bots &= !TournamentDef.BOT.equals(e.kind()) || botNames(data).contains(e.name());
+    }
+    return bots
+        && duelLevel(t.level()) >= 0
+        && GameData.RULE_SETS.contains(t.rules())
+        && DuelSetup.BOT_LEVELS.contains(t.botLevel());
+  }
+
+  /** Rates a match that ended between the profiles that played it on different sides. */
+  private void keepRanking() {
+    List<String> names = new ArrayList<>();
+    List<Integer> sides = new ArrayList<>();
+    for (int slot = 0; slot < match.players.size(); slot++) {
+      int chosen = setup.profileOf(match.players.get(slot));
+      if (chosen >= 0 && !match.bots.get(slot)) {
+        names.add(profiles.get(chosen).name());
+        sides.add(match.view().status(slot).team());
+      }
+    }
+    ranking.afterMatch(names, sides, match.view().match().winner());
+  }
+
+  /** Starts the tournament's next match, between its two entrants in the first two seats. */
+  private void playTournamentMatch() {
+    TournamentDef t = tournament.current();
+    int[] next = Tournament.next(t);
+    DuelSetup pairing = makeSetup(data);
+    pairing.offer(profileNames());
+    DuelSetup.Seat[] seats = new DuelSetup.Seat[2];
+    int[] seated = new int[2];
+    String[] bots = new String[2];
+    for (int k = 0; k < 2; k++) {
+      TournamentDef.Entrant e = t.entrants().get(next[k]);
+      boolean bot = TournamentDef.BOT.equals(e.kind());
+      seats[k] = bot ? DuelSetup.Seat.BOT : DuelSetup.Seat.PERSON;
+      // A profile taken away since the tournament began plays as a guest.
+      seated[k] = TournamentDef.PROFILE.equals(e.kind()) ? profileIndex(e.name()) : -1;
+      bots[k] = bot ? e.name() : null;
+    }
+    pairing.tournamentMatch(
+        duelLevel(t.level()),
+        GameData.RULE_SETS.indexOf(t.rules()),
+        seats,
+        seated,
+        bots,
+        DuelSetup.BOT_LEVELS.indexOf(t.botLevel()));
+    ownSetup = setup;
+    setup = pairing;
+    String clash = keyClash();
+    if (!clash.isEmpty()) {
+      setup = ownSetup;
+      ownSetup = null;
+      message = clash;
+      return;
+    }
+    message = "";
+    series = new Series(1);
+    startMatch();
+  }
+
+  /** Keeps a tournament's match that ended, by the side that won it. */
+  private void keepTournamentMatch() {
+    if (ownSetup == null) {
+      return;
+    }
+    int[] next = Tournament.next(tournament.current());
+    int side = match.view().match().winner();
+    int winner = TournamentDef.Result.DRAW;
+    for (int k = 0; k < 2; k++) {
+      winner = side >= 0 && match.view().status(k).team() == side ? next[k] : winner;
+    }
+    tournament.played(winner);
+  }
+
+  /** Leaves a tournament's match, played or not, for the tournament's table. */
+  private void backToTournament() {
+    setup = ownSetup;
+    ownSetup = null;
+    match = null;
+    go(State.TOURNAMENT);
+  }
+
+  /**
+   * The profiles whose keys the players fly with: those seated, but in a tournament's match none,
+   * so that its two seats fly with the keys of players 1 and 2 of the settings (docs/adr/0082).
+   */
+  private List<ProfilesDef.Profile> keyedProfiles() {
+    return ownSetup != null
+        ? java.util.Collections.nCopies(DuelSetup.SEATS, null)
+        : seatedProfiles();
+  }
+
+  /** A profile's place by its name, whatever its case; -1 when there is none by that name. */
+  private int profileIndex(String name) {
+    List<String> names = profileNames();
+    for (int i = 0; i < names.size(); i++) {
+      if (names.get(i).equalsIgnoreCase(name)) {
+        return i;
+      }
+    }
+    return -1;
   }
 
   /** Each player's profile in the setup, or null for a guest, a bot or no one. */
@@ -723,7 +928,7 @@ public final class GameFlow {
    * nothing does.
    */
   private String keyClash() {
-    List<ProfilesDef.Profile> seated = seatedProfiles();
+    List<ProfilesDef.Profile> seated = keyedProfiles();
     List<Integer> people = new ArrayList<>();
     for (int p : setup.players()) {
       if (setup.seats[p] == DuelSetup.Seat.PERSON) {
@@ -999,8 +1204,11 @@ public final class GameFlow {
       ProfilesDef.Profile p = profiles.get(profileIndex);
       profiles.set(
           profileIndex, new ProfilesDef.Profile(name, p.colour(), p.controls(), p.stats()));
-      // The profile's wins keep to it under its new name (FX_R13.09).
+      // The profile's wins, its place on the ranking list and its place in a tournament under way
+      // keep to it under its new name (FX_R13.09).
       progress.rename(p.name(), name);
+      ranking.rename(p.name(), name);
+      tournament.rename(p.name(), name);
     }
     keysFrom = 0;
     go(State.PROFILE);
@@ -1044,6 +1252,9 @@ public final class GameFlow {
   /** In {@link #afterResults()}: the match again, with the same setup. */
   private static final int AGAIN = -2;
 
+  /** In {@link #afterResults()}: back to the table of the tournament the match was of. */
+  private static final int TO_TOURNAMENT = -3;
+
   /**
    * What each row of the results leads to, in the rows' order: {@link #TO_MENU}, {@link #AGAIN}, or
    * the index of a mission to go on to. A duel, a race or the waves has the next match while the
@@ -1053,6 +1264,10 @@ public final class GameFlow {
    */
   private List<Integer> afterResults() {
     List<Integer> after = new ArrayList<>();
+    if (ownSetup != null) {
+      // A tournament's match is one match, played once: on to its table (docs/adr/0082).
+      return List.of(TO_TOURNAMENT);
+    }
     if (match.mission == null) {
       if (series.winner() < 0) {
         after.add(AGAIN);
@@ -1078,6 +1293,9 @@ public final class GameFlow {
     if (after == TO_MENU) {
       return "results.menu";
     }
+    if (after == TO_TOURNAMENT) {
+      return "results.tournament";
+    }
     if (after != AGAIN) {
       return "results.nextMission";
     }
@@ -1093,6 +1311,7 @@ public final class GameFlow {
       case MAIN ->
           List.of(
               new MenuRow(texts.get("main.play"), "", true),
+              new MenuRow(texts.get("main.tournament"), "", true),
               new MenuRow(texts.get("main.lab"), "", true),
               new MenuRow(texts.get("main.editor"), "", true),
               new MenuRow(texts.get("main.settings"), "", true),
@@ -1126,8 +1345,18 @@ public final class GameFlow {
           rows.add(new MenuRow(name, "", true));
         }
         rows.add(new MenuRow(texts.get("profiles.new"), "", true));
+        rows.add(new MenuRow(texts.get("profiles.ranking"), "", true));
         yield rows;
       }
+      case RANKING -> List.of(new MenuRow(texts.get("menu.back"), "", true));
+      case TOURNAMENT_SETUP ->
+          tournamentMenu.rows(
+              texts,
+              data.levelNames(MatchSetup.DUEL),
+              data.ruleNames(),
+              profileNames(),
+              botNames(data));
+      case TOURNAMENT -> TournamentMenu.tableRows(texts, tournament.current());
       case PROFILE -> {
         ProfilesDef.Profile p = profiles.get(profileIndex);
         yield List.of(
@@ -1304,8 +1533,30 @@ public final class GameFlow {
                     "profile.progress",
                     progress.wins(profiles.get(profileIndex).name(), data.missionPaths),
                     progress.allStars(profiles.get(profileIndex).name(), data.missionPaths)),
+                rankingLine(texts, profiles.get(profileIndex).name()),
                 message),
             texts.get("help.change"));
+      }
+      case RANKING ->
+          new MenuScreen(
+              texts.get("ranking.title"),
+              rows,
+              selected,
+              TournamentMenu.rankingLines(texts, ranking, data.standings),
+              texts.get("help.choose"));
+      case TOURNAMENT_SETUP ->
+          new MenuScreen(
+              texts.get("tournament.setupTitle"),
+              rows,
+              selected,
+              List.of(message),
+              texts.get("help.change"));
+      case TOURNAMENT -> {
+        List<String> lines =
+            new ArrayList<>(TournamentMenu.tableLines(texts, tournament.current(), data.standings));
+        lines.add(message);
+        yield new MenuScreen(
+            texts.get("tournament.title"), rows, selected, lines, texts.get("help.choose"));
       }
       case NAME ->
           new MenuScreen(
@@ -1324,6 +1575,15 @@ public final class GameFlow {
               texts.get("help.briefing"));
       case MATCH, EDITOR -> null;
     };
+  }
+
+  /** A profile's line on its page of where it stands on the ranking list (FX_R13.11). */
+  private String rankingLine(Texts texts, String name) {
+    var entry = ranking.of(name);
+    return entry == null
+        ? texts.get("profile.unranked")
+        : texts.format(
+            "profile.ranking", ranking.place(name), ranking.table().size(), entry.rating());
   }
 
   /**
@@ -1449,7 +1709,9 @@ public final class GameFlow {
                 store.notice(texts),
                 bestTimes == null ? "" : bestTimes.notice(texts),
                 progress == null ? "" : progress.notice(texts),
-                profiles == null ? "" : profiles.notice(texts)));
+                profiles == null ? "" : profiles.notice(texts),
+                ranking == null ? "" : ranking.notice(texts),
+                tournament == null ? "" : tournament.notice(texts)));
     for (String broken : brokenOwnLevels) {
       all.add(texts.format("notice.ownLevel", broken));
     }
@@ -1490,25 +1752,40 @@ public final class GameFlow {
         return texts.get("results.noFinish");
       }
       int slot = match.players.indexOf(match.players.get(winner));
-      return texts.format(
-          "results.raceWon",
-          match.players.get(winner) + 1,
-          Texts.number(match.view().race(slot).seconds(), 1));
+      String time = Texts.number(match.view().race(slot).seconds(), 1);
+      // A bot or a profile is named by its name (FX_R12.09, FX_R13.09).
+      String name = slotName(texts, winner);
+      return name != null
+          ? texts.format("results.raceWonNamed", name, time)
+          : texts.format("results.raceWon", match.players.get(winner) + 1, time);
     }
     if (winner < 0) {
       return texts.get("results.draw");
     }
     int player = match.players.get(winner) + 1;
-    return series.winsNeeded() > 1 && series.winner() >= 0
-        ? texts.format("results.wonSeries", player)
-        : texts.format("results.won", player);
+    boolean series = this.series.winsNeeded() > 1 && this.series.winner() >= 0;
+    // A bot or a profile is named by its name (FX_R12.09, FX_R13.09).
+    String name = slotName(texts, winner);
+    if (name != null) {
+      return texts.format(series ? "results.wonSeriesNamed" : "results.wonNamed", name);
+    }
+    return series ? texts.format("results.wonSeries", player) : texts.format("results.won", player);
+  }
+
+  /** A slot's name in the results: its profile's, or its bot's as a bot; null for a number. */
+  private String slotName(Texts texts, int slot) {
+    String name = slot < match.names.size() ? match.names.get(slot) : null;
+    if (name == null) {
+      return null;
+    }
+    return match.bots.get(slot) ? texts.format("bot.named", name) : name;
   }
 
   /**
    * Where each heading of the results' header ends, in pixels from the line's start: its words are
    * two spaces or more apart, so that a heading of two words is one.
    */
-  private static List<Integer> columnEnds(String header) {
+  static List<Integer> columnEnds(String header) {
     List<Integer> ends = new ArrayList<>();
     int at = 0;
     while (at < header.length()) {
@@ -1578,9 +1855,13 @@ public final class GameFlow {
     // The players' slots only: the computer's ships have none in the results (FX_R12.06).
     for (int slot = 0; slot < match.players.size(); slot++) {
       PlayerStats s = stats.get(slot);
+      // A bot by its name (FX_R12.09), a profile by its own; others by their number.
+      String name = slotName(texts, slot);
       StringBuilder row =
-          new StringBuilder(texts.format("player.name", match.players.get(slot) + 1))
-              .append(match.bots.get(slot) ? bot : "");
+          name != null
+              ? new StringBuilder(name)
+              : new StringBuilder(texts.format("player.name", match.players.get(slot) + 1))
+                  .append(match.bots.get(slot) ? bot : "");
       List<String> numbers =
           List.of(
               Long.toString(s.shotsFired()),

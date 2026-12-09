@@ -110,7 +110,7 @@ class MapKindsTest {
     for (int i = 0; i < 8 && game.value("Spelare 2").startsWith("bot") != againstTheComputer; i++) {
       game.press(againstTheComputer ? "Right" : "Left");
     }
-    assertEquals(againstTheComputer ? "bot, lätt" : "människa", game.value("Spelare 2"));
+    assertEquals(againstTheComputer ? "bot Bruno, lätt" : "människa", game.value("Spelare 2"));
     game.select("Starta");
     game.press("Enter");
     assertTrue(game.session.matchVisible());

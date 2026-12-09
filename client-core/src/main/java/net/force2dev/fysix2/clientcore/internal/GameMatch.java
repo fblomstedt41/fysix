@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.ai.api.Bots;
+import net.force2dev.fysix2.ai.api.Rival;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
@@ -61,6 +62,18 @@ public final class GameMatch {
 
   /** Whether a bot flies each slot. */
   final List<Boolean> bots = new ArrayList<>();
+
+  /** The name of the bot of each slot, or null for a slot no bot flies (FX_R12.09). */
+  final List<String> botNames = new ArrayList<>();
+
+  /**
+   * Each slot's name: its profile's, its bot's, or null for a player known by number; empty for a
+   * test play from the editor.
+   */
+  final List<String> names = new ArrayList<>();
+
+  /** The named opponents of the match, each told the match's events (FX_R12.09). */
+  final List<Rival> rivals = new ArrayList<>();
 
   final List<SimEvent> events = new ArrayList<>();
   final GameView picture;
@@ -169,15 +182,28 @@ public final class GameMatch {
       boolean bot = setup.seats[player] == DuelSetup.Seat.BOT;
       bots.add(bot);
       // A duel's bot flies at the level chosen for its seat, seeded by its slot (FX_R12.04), with
-      // all its class carries and its equipment (docs/adr/0080); a race's bot is the racing bot.
+      // all its class carries and its equipment (docs/adr/0080), as the named opponent of its seat
+      // with that one's personality and memory (FX_R12.09, docs/adr/0082); a race's bot is the
+      // racing bot.
       String level = setup.botLevelOf(player);
+      Rival rival =
+          bot && level != null
+              ? Bots.rival(
+                  data.bots,
+                  level,
+                  ship,
+                  data.weapons(),
+                  slot,
+                  data.personalities,
+                  data.personalities.bot(setup.botNameOf(player)))
+              : null;
+      if (rival != null) {
+        rivals.add(rival);
+      }
+      botNames.add(bot ? setup.botNameOf(player) : null);
       sources.add(
           bot
-              ? new BotInput(
-                  level == null
-                      ? Bots.racer()
-                      : Bots.duel(data.bots, level, ship, data.weapons(), slot),
-                  slot)
+              ? new BotInput(rival == null ? Bots.racer() : rival, slot)
               : input.source(player, slot));
       flown.add(bot ? (level == null ? DuelRecording.RACER : level) : DuelRecording.PERSON);
     }
@@ -205,6 +231,10 @@ public final class GameMatch {
                     data.enemyShips));
     computers(data, simulation, sources, setup.enemyLevel());
     match = new Match(simulation, sources);
+    for (Rival rival : rivals) {
+      // A named opponent learns who shot it down from the match's events (FX_R12.09).
+      match.addEventListener(rival);
+    }
     recorder =
         new Recorder(
             mission != null
@@ -248,7 +278,8 @@ public final class GameMatch {
     picture.computers(data.enemyShips);
     picture.classes(flies, data.weapons());
     picture.mission(mission);
-    picture.dress(looks(players, seated), names(players, seated));
+    names.addAll(names(players, seated, botNames));
+    picture.dress(looks(players, seated), names);
   }
 
   /**
@@ -297,12 +328,13 @@ public final class GameMatch {
     return List.of(looks);
   }
 
-  /** Each slot's name: its profile's, or null for the player's number. */
-  private static List<String> names(List<Integer> players, List<ProfilesDef.Profile> seated) {
+  /** Each slot's name: its profile's, its bot's (FX_R12.09), or null for the player's number. */
+  private static List<String> names(
+      List<Integer> players, List<ProfilesDef.Profile> seated, List<String> botNames) {
     List<String> names = new ArrayList<>();
-    for (int player : players) {
-      ProfilesDef.Profile profile = seated.get(player);
-      names.add(profile == null ? null : profile.name());
+    for (int slot = 0; slot < players.size(); slot++) {
+      ProfilesDef.Profile profile = seated.get(players.get(slot));
+      names.add(profile != null ? profile.name() : botNames.get(slot));
     }
     return names;
   }

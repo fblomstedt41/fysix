@@ -77,6 +77,18 @@ final class HomeDirectory implements HomeFiles {
   }
 
   @Override
+  public boolean delete(String name) {
+    Path file = root.resolve(name);
+    try {
+      Files.deleteIfExists(file);
+      return true;
+    } catch (IOException e) {
+      LOG.log(Level.ERROR, "Filen gick inte att ta bort: " + file, e);
+      return false;
+    }
+  }
+
+  @Override
   public String setAside(String name) {
     Path file = root.resolve(name);
     String aside = name + ".trasig";

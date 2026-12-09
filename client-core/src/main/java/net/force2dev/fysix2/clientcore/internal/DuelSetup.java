@@ -173,13 +173,80 @@ public final class DuelSetup {
     return mode == 0 || mode == WAVES;
   }
 
-  /** The name of the level a bot's seat shows in a duel. */
-  private static String botKey(int level) {
-    return switch (level) {
-      case 0 -> "setup.botEasy";
-      case 1 -> "setup.botMedium";
-      default -> "setup.botHard";
-    };
+  /** The seats of the setup: the players a match can have. */
+  static final int SEATS = 4;
+
+  /**
+   * The name of the bot of each seat (FX_R12.09, docs/adr/0082): the named opponents in order, seat
+   * by seat, unless a tournament's match seats one of its own.
+   */
+  private final String[] botNames = new String[SEATS];
+
+  /**
+   * Names the bot of each seat by the named opponents, in order.
+   *
+   * @param names the named opponents' names, at least one per seat
+   */
+  void nameBots(List<String> names) {
+    for (int p = 0; p < SEATS; p++) {
+      botNames[p] = names.get(p);
+    }
+  }
+
+  /**
+   * The name of the bot that flies a player's seat (FX_R12.09).
+   *
+   * @return the name, or null when no bot flies it, or the bots have no names
+   */
+  String botNameOf(int player) {
+    return seats[player] == Seat.BOT ? botNames[player] : null;
+  }
+
+  /** What a bot's seat shows: its name and level in a duel, its name in a race (FX_R12.09). */
+  private String botLabel(int player, Texts texts) {
+    String level =
+        texts.get(
+            switch (botLevel[player]) {
+              case 0 -> "setup.difficultyEasy";
+              case 1 -> "setup.difficultyMedium";
+              default -> "setup.difficultyHard";
+            });
+    return fights()
+        ? texts.format("setup.botNamed", botNames[player], level)
+        : texts.format("setup.botRacer", botNames[player]);
+  }
+
+  /**
+   * Sets up one match of a tournament (FX_R13.07, docs/adr/0082): a duel of one match on its level
+   * and rule set, between its two entrants in the first two seats, each in the first class with its
+   * first piece of equipment and a full magazine, with the rule set's lives; the other seats are
+   * empty.
+   *
+   * @param level the level, by its place among the duel's
+   * @param rules the rule set, by its place
+   * @param entrants for each of the two seats: a person, or a bot
+   * @param profiles for each seat a person flies, the profile's place, or -1 for a guest
+   * @param bots for each seat a bot flies, its name
+   * @param botLevel the bots' difficulty level, by its place among {@link #BOT_LEVELS}
+   */
+  void tournamentMatch(
+      int level, int rules, Seat[] entrants, int[] profiles, String[] bots, int botLevel) {
+    mode = 0;
+    this.level = level;
+    this.rules = rules;
+    series = 0;
+    java.util.Arrays.fill(lives, ruleLives.get(rules));
+    for (int p = 0; p < SEATS; p++) {
+      seats[p] = p < entrants.length ? entrants[p] : Seat.NONE;
+      profile[p] = p < entrants.length ? profiles[p] : -1;
+      this.botLevel[p] = botLevel;
+      if (p < entrants.length && bots[p] != null) {
+        botNames[p] = bots[p];
+      }
+      ships[p] = loadouts.get(0).ship();
+      abilities[p] = loadouts.get(0).ability();
+      this.bombs[p] = magazine(p);
+    }
   }
 
   /**
@@ -577,8 +644,8 @@ public final class DuelSetup {
               texts.format("player.name", i + 1),
               profileOf(i) >= 0
                   ? profileNames.get(profileOf(i))
-                  : botLevelOf(i) != null
-                      ? texts.get(botKey(botLevel[i]))
+                  : seats[i] == Seat.BOT && botNames[i] != null
+                      ? botLabel(i, texts)
                       : texts.get(seats[i].key),
               true));
       boolean plays = seats[i] != Seat.NONE;

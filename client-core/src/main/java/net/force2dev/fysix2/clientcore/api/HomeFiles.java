@@ -47,4 +47,14 @@ public interface HomeFiles {
    *     the file stays under its own name: the name returned is then the one it would have had
    */
   String setAside(String name);
+
+  /**
+   * Removes a file that is no longer needed, such as a tournament that has ended (FX_R13.07,
+   * docs/adr/0082). A file that is not there is no failure.
+   *
+   * @param name the file's name
+   * @return whether the file is gone. When it cannot be removed, the program around the game logs
+   *     why, and it stays as it was
+   */
+  boolean delete(String name);
 }

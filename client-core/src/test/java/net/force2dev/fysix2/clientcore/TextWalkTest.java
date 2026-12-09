@@ -1025,7 +1025,49 @@ class TextWalkTest {
               "stunt.nearPass",
               "stunt.lap",
               "stunt.curvedShot",
-              "stunt.movingLanding"));
+              "stunt.movingLanding",
+              // Since docs/adr/0082 every bot of the game has a name, which the walk's matches
+              // show; a bot without one is a setup's or a display's made by a test.
+              "setup.bot",
+              "hud.playerBot",
+              "results.bot",
+              // A person without a profile who wins a duel: TournamentGameTest, in Swedish; one who
+              // wins a series no test shows, since the walk's series is won by a named bot.
+              "results.won",
+              "results.wonSeries",
+              // A person without a profile who wins a race: the walk's races are won by the racing
+              // bot, named; no test shows it since docs/adr/0082.
+              "results.raceWon",
+              // The ranking's page, the tournament's menus, and their broken files:
+              // TournamentGameTest and, for the files, RankingTest and TournamentTest, in Swedish.
+              "profiles.ranking",
+              "profile.ranking",
+              "profile.unranked",
+              "notice.ranking",
+              "notice.tournament",
+              "ranking.title",
+              "ranking.header",
+              "ranking.empty",
+              "ranking.rule",
+              "results.tournament",
+              "tournament.setupTitle",
+              "tournament.botLevel",
+              "tournament.entrant",
+              "tournament.guest",
+              "tournament.guestName",
+              "tournament.start",
+              "tournament.needTwo",
+              "tournament.title",
+              "tournament.rules",
+              "tournament.keys",
+              "tournament.header",
+              "tournament.next",
+              "tournament.play",
+              "tournament.leave",
+              "tournament.abandon",
+              "tournament.won",
+              "tournament.shared",
+              "tournament.end"));
 
   @Test
   @Krav("FX_R16.09")
