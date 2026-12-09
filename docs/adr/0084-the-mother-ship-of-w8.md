@@ -150,6 +150,14 @@ The eleventh mission of Stjärnvägen, opened by Tjuven at the end of the weapon
 
 **The soak** (`./gradlew soak`, 11 min 1 s, run at `7b2bf36`): 1 000 matches, 17 034 797 steps, 888 decided, 112 drawn, 321 at the limit, 0 problems: W7's headline, as `0080` and `0083` found it. No shipped level of the soak has a mother ship. Its `matcher.jsonl` was not compared byte for byte with W7's.
 
+### The images and `quick`
+
+- **`./gradlew :client-gdx:renderTest`** (after `renderProbe`): 49 tests, 6 failed, each an approved image that moved. No reference is changed here; the moved ones are for `bildgranskare`:
+  - the five that already failed on this part's base (`0083`): `lab-screen.png`, now 111 pixels, where the tuning panel's last line reads "(93 till nedanför)", one row more for `camera.fightDistance`, the client's name of tuning 8 that the panel lists with the rest; and `editor.png` (10 089 pixels), `editor-mission.png` (10 131), `editor-campaign.png` (11 701) and `editor-campaign-long.png` (10 060), whose toolbar now holds the tool Moderskepp too and wraps one place further;
+  - one more: **`game-campaign.png`** (24 296 pixels): the campaign beside the mission's setup lists Belägringen, its twelfth mission.
+  - New probe images, not references: `game-mother.png` and `game-mother-combat.png`. Looked at by the builder: the first shows the whole mother ship in the shared view and both displays' three lines; the second the bow lost and the shield gone, player 1's stream of shots, and player 2 hurt by the turret.
+- **`quick`**, every test run again and nothing taken from the build cache (`cleanTest quick --no-build-cache`): 3 min 4 s on this machine while another builder worked on it, against `0083`'s 2 min 4 s for `cleanTest quick`; the commit hooks of this part took about 2 min 10 s. This part's tests in it: `BelagringenTest` 11 s, `MotherShipTest` under a second, `MotherShipCameraTest`, `MotherShipFormatTest` and `MotherShipEditorTest` well under one, and the mission's share of `ShippedMissionsTest` and the chaos run (11 s together with the other missions); the lab's new scene runs in `LabTest`. No test was put in `slowTest`.
+
 ### Planted faults
 
 Each fault was planted alone, the named module's tests run, and the file put back. A fault that did not compile (a constant condition or an unused variable is an error here) was planted again in a form that compiles; only those are counted. 13 faults, at least one for each requirement set done; 13 caught. Three were caught only after their tests were made stronger, which is told in the table.
