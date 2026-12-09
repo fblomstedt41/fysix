@@ -1831,7 +1831,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R13.11
     text: "En lokal ranglista mellan profiler ska bestå mellan spelomgångar och uppdateras efter varje match."
     prio: Ska
