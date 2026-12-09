@@ -124,7 +124,7 @@ public interface WorldView {
 
   /**
    * The bases and goals of a match of a team mode that has them: Erövra flaggan, Samlarkamp and
-   * Boll (FX_R07.03.13).
+   * Boll (FX_R07.03.13); a base of every team only in Samlarkamp, where it is one.
    *
    * @return the bases, in the level's order; empty in any other match
    */

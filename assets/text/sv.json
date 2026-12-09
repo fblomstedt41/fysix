@@ -1170,7 +1170,7 @@
     "setup.teams" : "Lag",
     "setup.twoTeams" : "två lag",
     "setup.alone" : "alla mot alla",
-    "hud.teamScore" : "Röda {0} – Blå {1}",
+    "hud.teamScore" : "Röda {0} - Blå {1}",
     "hud.ownScore" : "Poäng {0}, bäst {1}",
     "hud.timeToPoints" : "{0} s kvar, först till {1}",
     "hud.timeLeft" : "{0} s kvar",

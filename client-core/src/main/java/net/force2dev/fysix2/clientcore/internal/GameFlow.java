@@ -1482,7 +1482,8 @@ public final class GameFlow {
       for (int s : teams.scores()) {
         points.add(Integer.toString(s));
       }
-      String line = String.join(" – ", points);
+      // A hyphen: the interface's font has no dash.
+      String line = String.join(" - ", points);
       if (winner < 0) {
         return texts.format("results.teamDraw", line);
       }

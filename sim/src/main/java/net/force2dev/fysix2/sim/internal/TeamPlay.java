@@ -153,7 +153,15 @@ final class TeamPlay {
     boolean flags = on && MatchSetup.FLAG.equals(mode);
     boolean balls = on && MatchSetup.BALL.equals(mode);
     boolean crystals = on && MatchSetup.COLLECT.equals(mode);
-    this.bases = flags || balls || crystals ? level.bases() : List.of();
+    // A base of every team is for Samlarkamp: in Erövra flaggan and Boll it is no one's goal or
+    // home.
+    List<BaseDef> inPlay = new ArrayList<>();
+    for (BaseDef base : level.bases()) {
+      if (crystals || ((flags || balls) && base.team() >= 0)) {
+        inPlay.add(base);
+      }
+    }
+    this.bases = List.copyOf(inPlay);
     this.zones = on && MatchSetup.HOLD.equals(mode) ? level.holdZones() : List.of();
     this.holder = new int[zones.size()];
     java.util.Arrays.fill(holder, -1);

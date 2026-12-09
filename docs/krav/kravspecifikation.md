@@ -380,7 +380,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.03.10 | Föremålet port ska finnas: passage som räknas. Egenskaper: nummer, riktning, bredd. | Ska | W5 | FS-2007 | klar |
 | FX_R07.03.11 | Föremålet plock ska finnas: föremål som tas upp vid beröring. Egenskaper: bränsle, energi, vapen, massa- eller storleksändring. | Ska | W6 | FS-2007 | pågår |
 | FX_R07.03.12 | Föremålet last ska finnas: kropp som bärs med vajer. Egenskaper: massa, skörhet. | Ska | W7 | FS-2007 | klar |
-| FX_R07.03.13 | Föremålet flagga, boll, kristall ska finnas: spelföremål för lägena i kapitel 9. Egenskaper: massa, hemmabas. | Ska | W8 | FS-2007 | pågår |
+| FX_R07.03.13 | Föremålet flagga, boll, kristall ska finnas: spelföremål för lägena i kapitel 9. Egenskaper: massa, hemmabas. | Ska | W8 | FS-2007 | klar |
 | FX_R07.03.14 | Föremålet explosiv behållare ska finnas: sprängs av skada eller tryckvåg. Egenskaper: styrka. | Ska | W6 | FS-2007 | klar |
 | FX_R07.03.15 | Föremålet maskhål ska finnas: par som flyttar föremål med bibehållen hastighet. Egenskaper: par, radie. | Kan | W8 | FS-2007 | planerad |
 | FX_R07.03.16 | Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning. | Ska | W1 | FS-2007 | pågår |
@@ -395,7 +395,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.10 | Om en banfil saknas eller är trasig ska spelet visa filens namn och felet och gå tillbaka till menyn. Ingen tyst reservbana. | Ska | W1 | Fysix | pågår |
 | FX_R07.11 | Dekor i bakgrund och förgrund ska kunna läggas i lager som rör sig olika fort mot kameran. | Bör | W9 | FS-2007 | planerad |
 | FX_R07.12 | Stora skepp ska kunna ha en egen svag gravitation. | Kan | W8 | Förslag | planerad |
-| FX_R07.13 | Föremål som ett läge eller uppdrag behöver (flagga, boll, last, uppdragsföremål) ska återställas till sin utgångsplats när de förstörs eller lämnar banan. | Ska | W7 | Granskning | pågår |
+| FX_R07.13 | Föremål som ett läge eller uppdrag behöver (flagga, boll, last, uppdragsföremål) ska återställas till sin utgångsplats när de förstörs eller lämnar banan. | Ska | W7 | Granskning | klar |
 | FX_R07.14 | Är en startpunkt upptagen när ett skepp ska återuppstå ska nästa lediga startpunkt för laget användas; finns ingen ska det som står i vägen knuffas undan. | Ska | W3 | Granskning | pågår |
 | FX_R07.15 | Föremål ska kunna ha egenskaperna ankrad (kan inte knuffas) och återställs (flyttas tillbaka enligt FX_R07.13). | Ska | W7 | Granskning | klar |
 <!-- /KRAV-TABELL -->
@@ -501,19 +501,19 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.01.02 | Läget Lopp ska finnas (1–4): genom numrerade portar på tid, eller först i mål. | Ska | W5 | FS-2007 | klar |
 | FX_R09.01.03 | Läget Uppdrag ska finnas (1, senare 2–4 tillsammans): uppfyll uppdragets mål (kapitel 10). | Ska | W7 | FS-2007 | pågår |
 | FX_R09.01.04 | Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall. | Ska | W6 | Förslag | klar |
-| FX_R09.01.05 | Läget Strid ska finnas (2–16, alla mot alla eller lag): flest poäng när tiden är ute, eller först till ett antal. | Ska | W8 | FS-2007 | pågår |
-| FX_R09.01.06 | Läget Erövra flaggan ska finnas (Två lag): hämta motståndarens flagga och ta hem den medan den egna står kvar. | Ska | W8 | FS-2007 | pågår |
-| FX_R09.01.07 | Läget Samlarkamp ska finnas (2–8, ensam eller lag): flest kristaller hemburna till basen; den som bär är tyngre. | Ska | W8 | Önskemål | pågår |
-| FX_R09.01.08 | Läget Boll ska finnas (Två lag): dra en tung boll i vajer till motståndarens mål. | Ska | W8 | Förebild | pågår |
-| FX_R09.01.09 | Läget Håll zonen ska finnas (2–8): poäng för varje sekund i en zon, till exempel en bana runt en måne. | Ska | W8 | Förslag | pågår |
+| FX_R09.01.05 | Läget Strid ska finnas (2–16, alla mot alla eller lag): flest poäng när tiden är ute, eller först till ett antal. | Ska | W8 | FS-2007 | klar |
+| FX_R09.01.06 | Läget Erövra flaggan ska finnas (Två lag): hämta motståndarens flagga och ta hem den medan den egna står kvar. | Ska | W8 | FS-2007 | klar |
+| FX_R09.01.07 | Läget Samlarkamp ska finnas (2–8, ensam eller lag): flest kristaller hemburna till basen; den som bär är tyngre. | Ska | W8 | Önskemål | klar |
+| FX_R09.01.08 | Läget Boll ska finnas (Två lag): dra en tung boll i vajer till motståndarens mål. | Ska | W8 | Förebild | klar |
+| FX_R09.01.09 | Läget Håll zonen ska finnas (2–8): poäng för varje sekund i en zon, till exempel en bana runt en måne. | Ska | W8 | Förslag | klar |
 | FX_R09.02 | Banan ska ange vilka lägen den stöder, och spelet ska bara erbjuda dem. | Ska | W5 | FS-2007 | klar |
 | FX_R09.03 | Alla lägen ska kunna ha tidsgräns. | Ska | W5 | FS-2007 | pågår |
 | FX_R09.04 | I Duell ska antalet liv gå att ställa in per spelare, som handikapp. | Ska | W3 | Förebild | klar |
 | FX_R09.05 | I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas. | Ska | W5 | Förebild | klar |
 | FX_R09.06 | I Lopp ska en skugga av det egna bästa varvet kunna visas. | Bör | W9 | Förslag | planerad |
-| FX_R09.07 | I Erövra flaggan ska ett lag få poäng när motståndarens flagga förs till den egna basen medan den egna flaggan står där. En tappad flagga ska ligga kvar som ett föremål i världen tills den tas eller återförs. | Ska | W8 | FS-2007 | pågår |
-| FX_R09.08 | Flaggor, kristaller och bollar ska vara föremål i nivå A med massa, så att de faller i gravitation, kan knuffas och gör bäraren tyngre. | Ska | W8 | Önskemål | pågår |
-| FX_R09.09 | Lediga platser i flerspelarlägen ska kunna fyllas med datorstyrda skepp. | Ska | W8 | Förebild | pågår |
+| FX_R09.07 | I Erövra flaggan ska ett lag få poäng när motståndarens flagga förs till den egna basen medan den egna flaggan står där. En tappad flagga ska ligga kvar som ett föremål i världen tills den tas eller återförs. | Ska | W8 | FS-2007 | klar |
+| FX_R09.08 | Flaggor, kristaller och bollar ska vara föremål i nivå A med massa, så att de faller i gravitation, kan knuffas och gör bäraren tyngre. | Ska | W8 | Önskemål | klar |
+| FX_R09.09 | Lediga platser i flerspelarlägen ska kunna fyllas med datorstyrda skepp. | Ska | W8 | Förebild | klar |
 | FX_R09.10 | Regler för en match (liv, tid, vapen, skada, gravitation, bränsle) ska sparas som namngivna regeluppsättningar, med en standard per läge. | Ska | W3 | Förebild | klar |
 | FX_R09.11 | Spelet ska levereras med minst 5 duellbanor, varav minst 2 grottbanor med jämn gravitation, och minst 5 loppbanor. Alla ska gå att öppna i editorn. | Ska | W5 | Förslag | klar |
 | FX_R09.12 | Uppdrag ska kunna spelas av 2–4 spelare tillsammans. | Bör | W8 | FS-2007 | planerad |
@@ -521,7 +521,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.14 | Regeluppsättningarna Modern (banprognos, förlåtande väggar, automatisk zoom, slungbonus enligt banan) och Klassisk (dödliga väggar, fast skala, ingen banprognos, ingen slungbonus, inget mjukt fartak) ska medfölja. | Ska | W3 | Granskning | klar |
 | FX_R09.15 | Regeluppsättningen ska kunna ange spelhastighet från 50 till 150 %. | Bör | W3 | Granskning | klar |
 | FX_R09.16 | Spelet ska levereras med ett övningsuppdrag och en kampanj på minst 10 uppdrag, byggda i den egna editorn. | Ska | W7 | Förslag | pågår |
-| FX_R09.17 | Spelet ska levereras med minst 3 banor för varje lagläge. | Ska | W8 | Förslag | pågår |
+| FX_R09.17 | Spelet ska levereras med minst 3 banor för varje lagläge. | Ska | W8 | Förslag | klar |
 <!-- /KRAV-TABELL -->
 
 ## 10. Uppdragssystem

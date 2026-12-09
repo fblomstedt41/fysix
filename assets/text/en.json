@@ -1170,7 +1170,7 @@
     "setup.teams" : "Teams",
     "setup.twoTeams" : "two teams",
     "setup.alone" : "all against all",
-    "hud.teamScore" : "Red {0} – Blue {1}",
+    "hud.teamScore" : "Red {0} - Blue {1}",
     "hud.ownScore" : "Points {0}, best {1}",
     "hud.timeToPoints" : "{0} s left, first to {1}",
     "hud.timeLeft" : "{0} s left",

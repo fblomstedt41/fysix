@@ -10,7 +10,7 @@ W7's gate froze level format 7 and tuning format 7 (`0079`). What W8 adds to a l
 
 ## Decisions
 
-This note is filled in slice by slice; the sections below say what is built so far.
+The sections below say what is built.
 
 ### Level format 8
 
@@ -37,6 +37,8 @@ The two values are in a match's state sum only when the match is of a team mode 
 **Strid (FX_R09.01.05), 2 to 16:** a team scores a point for each ship of another team that its ships destroy (`SimEvent.Destroyed.by`). A ship lost to a wall, a body or its own shot gives no one a point and costs nothing.
 
 **Erövra flaggan (FX_R09.01.06, FX_R09.07), two teams, 2 to 16:** each team's flag stands anchored at its home in its team's base. A ship of the other team that touches it (its circle within `mode.reach` of the flag's) takes it: the flag leaves the world and the carrier is heavier by its mass. A carrier whose centre is inside a base of its own team scores a point, and the flag goes home, but only while its own team's flag stands at home; while its own is away it scores nothing and keeps the flag. A destroyed carrier drops the flag where it was, with the velocity it had: a loose object that falls in gravity and can be pushed (it was inside the ship, so the blast that destroyed the ship and the ship's own explosion do not push it again). A dropped flag lies until a ship of the other team takes it, or a ship of its own team touches it, which returns it home (`FlagReturned`), or it is lost (caught inside a body, or beyond a soft edge), when it is put back at home (FX_R07.13). After a score both flags stand at home. Something put back at home waits while its place is taken (the rule of `0068`: no ship, loose object or body over it).
+
+**Bases:** a base of every team (team -1) counts only in Samlarkamp; in Erövra flaggan and Boll it is no one's home or goal, and `WorldView.bases()` lists it only in Samlarkamp.
 
 **Samlarkamp (FX_R09.01.07), 2 to 8, alone or in teams:** each crystal stands anchored at its home. A ship that touches one takes it, up to `collect.carry`, and is heavier by its mass. A carrier whose centre is inside a base of its team, or of every team (team -1), scores a point for each crystal it carries, and they go home. A destroyed carrier drops its crystals where it was, spread within its circle; a lost crystal goes home.
 
@@ -96,6 +98,58 @@ The levels' descriptions say this in Swedish, with the word of their role, as ev
 - **The editor** (`TeamObjectsEditorTest`, `CheckOfModesAndGoalsTest`, `SchemaTest`, `TransformTest`, `ExtremeNumbersTest`): it places each new object, changes each field, and saves a level that reads back the same; its check names what each mode lacks and a flag outside its base.
 
 **Not shown by a test, for a person to judge:** whether the modes are fun, and whether the bots play them well enough to be worthy opponents; how the objects, the team rings and the display look in motion (the probe images `game-battle.png`, `game-flag.png`, `game-collect.png`, `game-ball.png` and `game-hold.png` are stills, not references); whether a team can be told at a glance.
+
+### The balance (the plan's proof)
+
+`TeamBalanceTest` (tag `slow`, in `slowTest`, part of `check`): every shipped level in each of its team modes, two medium bots against two flying the fighter, 200 seeds each played twice with the slots swapped (team 0 first in the slots, then team 1), so that the order the simulation takes the ships in favours neither; a second of controls drawn from the seed first, as the soak does, so that no two matches play alike. A match lasts at most two minutes and is won at three points. A draw counts half to each team. The test asserts that team 0's share is within 50 ± 5 % on every level and mode, that every match ends, and that most matches end with points scored; it writes `ai/build/bots/lag.md`. 6,000 matches; 610 s on the build machine.
+
+| Level | Mode | Matches | Team 0 won | Team 1 won | Draws | Team 0's share | 95 % interval | With points | At the limit |
+|---|---|---|---|---|---|---|---|---|---|
+| Dubbelstjärnan | battle | 400 | 200 | 195 | 5 | 50.6 % | 45.7–55.5 % | 400 | 396 |
+| Dubbelstjärnan | flag | 400 | 125 | 124 | 151 | 50.1 % | 45.2–55.0 % | 362 | 0 |
+| Dubbelstjärnan | ball | 400 | 110 | 109 | 181 | 50.1 % | 45.2–55.0 % | 240 | 15 |
+| Månkarusellen | battle | 400 | 196 | 199 | 5 | 49.6 % | 44.7–54.5 % | 400 | 397 |
+| Månkarusellen | hold | 400 | 84 | 84 | 232 | 50.0 % | 45.1–54.9 % | 400 | 38 |
+| Månkarusellen | collect | 400 | 200 | 200 | 0 | 50.0 % | 45.1–54.9 % | 400 | 400 |
+| Brunnarna | flag | 400 | 110 | 115 | 175 | 49.4 % | 44.5–54.3 % | 317 | 4 |
+| Brunnarna | collect | 400 | 203 | 195 | 2 | 51.0 % | 46.1–55.9 % | 400 | 400 |
+| Brunnarna | ball | 400 | 41 | 54 | 305 | 48.4 % | 43.5–53.3 % | 97 | 0 |
+| Vågskålen | flag | 400 | 113 | 114 | 173 | 49.9 % | 45.0–54.8 % | 306 | 0 |
+| Vågskålen | hold | 400 | 163 | 147 | 90 | 52.0 % | 47.1–56.9 % | 316 | 287 |
+| Vågskålen | collect | 400 | 198 | 200 | 2 | 49.8 % | 44.9–54.6 % | 400 | 400 |
+| Fyrklövern | battle | 400 | 214 | 182 | 4 | 54.0 % | 49.1–58.9 % | 400 | 394 |
+| Fyrklövern | ball | 400 | 116 | 110 | 174 | 50.7 % | 45.9–55.6 % | 276 | 13 |
+| Fyrklövern | hold | 400 | 199 | 201 | 0 | 49.8 % | 44.9–54.6 % | 400 | 400 |
+
+Every share lies between 48.4 and 54.0 %. The 95 % interval of a share is about ±5 points, so the test shows the levels fair to that precision. **Points:** in Strid, Samlarkamp and Håll zonen on Fyrklövern nearly every match ends at the limit; in Erövra flaggan 77–91 % of the matches have a capture, but none reaches three in two minutes on two of its levels; Boll is the hardest for the bots: a goal in 60 % of the matches on Dubbelstjärnan, 69 % on Fyrklövern, and 24 % on Brunnarna, where the ball must be lifted against the pull. Draws are many in Erövra flaggan, Boll and Håll zonen on Månkarusellen.
+
+### Planted faults
+
+Each fault was planted alone in the worktree, the named module's tests run, and the file put back. A fault that did not compile (an unused variable or method, or a constant condition, is an error here) was planted again in a form that compiles; only those are counted. 15 faults, at least one for each requirement set done; 15 caught.
+
+| Fault | Requirement | Where | Caught by |
+|---|---|---|---|
+| F1 a capture scores while the own flag is away | FX_R09.07 | `TeamPlay.bringHome` | `FlagRuleTest.aTeamScoresOnlyWhenItsOwnFlagStandsAtHomeAndAfterAScoreBothFlagsAreHome` |
+| F2 a team's ship does not return its dropped flag | FX_R09.07 | `TeamPlay.touch` | `FlagRuleTest`: the score test and `aDroppedFlagDriftsAsAnObjectUntilATeamShipTouchesItAndReturnsIt` |
+| F3 a carrier is no heavier | FX_R09.08 | `TeamPlay.weigh` | `FlagRuleTest` (the score test), `TeamModesTest.aCrystalBroughtHomeScoresAndItsCarrierIsHeavierUntilThen` |
+| F4 a dropped object is anchored | FX_R09.08 | `TeamPlay.drops` | three of `FlagRuleTest`, `TeamModesTest.droppedCrystalsAndTheBallFallInGravityAndArePushed` |
+| F5 a kill scores for the victim's team | FX_R09.01.05 | `TeamPlay.kills` | `TeamModesTest`: the limit test and `whenTheTimeIsOutTheMostPointsWinAndEvenPointsAreADraw` |
+| F6 a base of every team takes no crystals | FX_R09.01.07 | `TeamPlay.bringHome` | `TeamModesTest.aCrystalBroughtHomeScoresAndItsCarrierIsHeavierUntilThen` |
+| F7 a goal scores for the goal's own team | FX_R09.01.08 | `TeamPlay.goals` | `TeamModesTest.aBallPulledOnTheTetherIntoTheOtherTeamsGoalScoresAndGoesHome` |
+| F8 a zone of two teams is held | FX_R09.01.09 | `TeamPlay.hold` | `TeamModesTest.aTeamAloneInAZoneScoresAPointEachSecondAndAZoneOfTwoTeamsScoresNothing` |
+| F9 a flag may stand outside its team's base | FX_R07.03.13 | `LevelChecks.teamObjects` | `TeamObjectsEditorTest.aFlagOutsideItsTeamsBaseIsAnErrorTheEditorNames` |
+| F10 nothing beyond a soft edge is lost | FX_R07.13 | `TeamPlay.lost` | `FlagRuleTest.aDroppedFlagThatLeavesTheFieldIsPutBackAtHome`, `TeamModesTest.aBallThatLeavesTheFieldIsPutBackAtHome` |
+| F11 the setup fills no free place | FX_R09.09 | `DuelSetup.players` | both of `TeamGameTest` |
+| F12 a team level not shipped | FX_R09.17 | `GameData.LEVELS` | `TeamLevelsTest.everyTeamModeShipsWithThreeLevelsOrMoreThatArePlayedAndEdited` |
+| F13 Samlarkamp and Håll zonen for sixteen | FX_R09.01.07 | `LevelRules` | `TeamModesTest.eachTeamModeIsForTheNumberOfPlayersAndTheTeamsItNames` |
+| F14 a bot does not fetch the other team's flag | FX_R09.01.06 | `TeamTasks.flagTask` | both of `TeamBotsTest` |
+| F15 the limit of points ends nothing | FX_R09.01.05 | `TeamPlay.check` | `TeamModesTest.inBattleEachShipDestroyedByAnotherTeamScoresAndTheFirstToTheLimitWins` |
+
+**Statuses:** set to done: FX_R09.01.05–.09, FX_R09.07, FX_R09.08, FX_R07.03.13, FX_R07.13 (its last part, flags and balls, `docs/waves/W7/omfang.md`), FX_R09.09 and FX_R09.17. FX_R09.01 and FX_R07.03 stay in progress: their tables hold modes and objects not built yet (missions for several players, the mother ship, the wormhole).
+
+### Reference sums and the modes of W6 and W7
+
+**No reference sum moved.** `DeterminismTest` (sim) and `MatchDeterminismTest` (ai), which hold the reference sums, are unchanged since W7's gate (`ee4ac97`) and pass. What the team modes add is kept out of every other match's state sum: `TeamPlay.hash` adds nothing when the match is of no team mode; the two tuning values of tuning 8 are summed only in a team mode (`Tuning.TEAM_NAMES`); a ship's mass in a mode (`Ships.modeMass`) is 0 in every other mode, and added to the mass as 0 it changes no bit; the new kinds of loose object are in no other match's world. The duel bot asks `WorldView.teams()` and the tether's press only in a team mode. A recording of a match of W6's or W7's modes is written word for word as before; only a team mode's slots carry their team.
 
 ### Not built, and why
 
