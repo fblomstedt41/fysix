@@ -244,6 +244,7 @@ final class EditorPointer {
       case CRYSTAL -> place(ObjectKind.CRYSTAL, wx, wy);
       case BASE -> place(ObjectKind.BASE, wx, wy);
       case HOLD_ZONE -> place(ObjectKind.HOLD_ZONE, wx, wy);
+      case MOTHER_SHIP -> place(ObjectKind.MOTHER_SHIP, wx, wy);
       case TEST -> m.testFrom(new Point(wx, wy));
       default -> {
         // Choosing and turning tools do nothing on a click.

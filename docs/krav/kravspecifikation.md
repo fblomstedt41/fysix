@@ -174,7 +174,7 @@ Skeppsklasserna kommer ur funktionsspecifikationen. Värdena är startvärden:
 | FX_R03.09 | En bana ska kunna ange bränsle som obegränsat, rikligt eller knappt. Med knappt bränsle ska gravitationsslungan vara det billigaste sättet att få fart. | Ska | W5 | Förslag | pågår |
 | FX_R03.10 | Plock i världen ska kunna ändra skeppets massa eller storlek tillfälligt (lättare, tyngre, mindre, större), med synlig förändring av skeppet. | Kan | W8 | Önskemål | klar |
 | FX_R03.11 | Skeppens former ska vara polygoner i datafiler, ritade som linjegrafik. | Ska | W1 | FS-2007 | klar |
-| FX_R03.12 | Moderskepp ska bestå av delar (skrovsektioner, kanontorn, sköldgenerator, motor, kärna) med eget skrov, som kan förstöras var för sig. | Ska | W8 | FS-2007 | planerad |
+| FX_R03.12 | Moderskepp ska bestå av delar (skrovsektioner, kanontorn, sköldgenerator, motor, kärna) med eget skrov, som kan förstöras var för sig. | Ska | W8 | FS-2007 | pågår |
 | FX_R03.13 | Ett moderskepp ska kunna flygas av två spelare, en som styr och en som sköter vapnen. | Kan | W8 | FS-2007 | planerad |
 | FX_R03.14 | Sidomotorer vars kraft inte går genom masscentrum ska kunna ge skeppet vridning som bieffekt. | Kan | W8 | FS-2007 | planerad |
 | FX_R03.15 | Skeppet ska ha resursen bränsle, som förbrukas av gas och tankas på platta eller plockas upp. | Ska | W5 | Förslag | klar |
@@ -384,7 +384,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.03.14 | Föremålet explosiv behållare ska finnas: sprängs av skada eller tryckvåg. Egenskaper: styrka. | Ska | W6 | FS-2007 | klar |
 | FX_R07.03.15 | Föremålet maskhål ska finnas: par som flyttar föremål med bibehållen hastighet. Egenskaper: par, radie. | Kan | W8 | FS-2007 | planerad |
 | FX_R07.03.16 | Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning. | Ska | W1 | FS-2007 | pågår |
-| FX_R07.03.17 | Föremålet moderskepp ska finnas: stort skepp i delar. Egenskaper: delar, vapen, beteende. | Ska | W8 | FS-2007 | planerad |
+| FX_R07.03.17 | Föremålet moderskepp ska finnas: stort skepp i delar. Egenskaper: delar, vapen, beteende. | Ska | W8 | FS-2007 | pågår |
 | FX_R07.03.18 | Föremålet dekor ska finnas: bakgrund och förgrund utan fysik. Egenskaper: lager, parallax. | Bör | W9 | FS-2007 | planerad |
 | FX_R07.04 | Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma. | Ska | W5 | Fysix | pågår |
 | FX_R07.05 | Banans kant ska kunna vara vägg, runtgång (ut på ena sidan, in på andra) eller mjuk gräns, där en växande kraft och en varning för skeppet tillbaka. | Ska | W5 | Förslag | klar |
@@ -394,7 +394,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.09 | Startpunkter ska kontrolleras när banan laddas: en startpunkt inne i en vägg eller kropp, eller där dragningen överstiger Fighterns acceleration, ska ge ett fel och inte en ospelbar bana. | Ska | W1 | Fysix | klar |
 | FX_R07.10 | Om en banfil saknas eller är trasig ska spelet visa filens namn och felet och gå tillbaka till menyn. Ingen tyst reservbana. | Ska | W1 | Fysix | pågår |
 | FX_R07.11 | Dekor i bakgrund och förgrund ska kunna läggas i lager som rör sig olika fort mot kameran. | Bör | W9 | FS-2007 | planerad |
-| FX_R07.12 | Stora skepp ska kunna ha en egen svag gravitation. | Kan | W8 | Förslag | planerad |
+| FX_R07.12 | Stora skepp ska kunna ha en egen svag gravitation. | Kan | W8 | Förslag | pågår |
 | FX_R07.13 | Föremål som ett läge eller uppdrag behöver (flagga, boll, last, uppdragsföremål) ska återställas till sin utgångsplats när de förstörs eller lämnar banan. | Ska | W7 | Granskning | klar |
 | FX_R07.14 | Är en startpunkt upptagen när ett skepp ska återuppstå ska nästa lediga startpunkt för laget användas; finns ingen ska det som står i vägen knuffas undan. | Ska | W3 | Granskning | pågår |
 | FX_R07.15 | Föremål ska kunna ha egenskaperna ankrad (kan inte knuffas) och återställs (flyttas tillbaka enligt FX_R07.13). | Ska | W7 | Granskning | klar |
@@ -423,7 +423,7 @@ När skeppet blir litet på skärmen blir dess riktning svår att se, och den ä
 | FX_R08.01 | Kameran ska följa det egna skeppet och förskjutas i färdriktningen i proportion till farten. | Ska | W1 | Fysix | struken |
 | FX_R08.02 | Zoomen ska räknas automatiskt så att alla aktuella intressepunkter enligt listan ryms i bilden med marginal. | Ska | W2 | Önskemål | pågår |
 | FX_R08.03 | När skeppet är närmare en stor kropps yta än tre ytradier, eller dragningen från den överstiger ett tröskelvärde, ska kameran zooma ut så att både skeppet och kroppen syns. | Ska | W2 | Önskemål | pågår |
-| FX_R08.04 | När ett fiendeskepp som är minst fem gånger längre än det egna är inom stridsavstånd ska kameran zooma ut så att hela det skeppet syns. | Ska | W8 | Önskemål | planerad |
+| FX_R08.04 | När ett fiendeskepp som är minst fem gånger längre än det egna är inom stridsavstånd ska kameran zooma ut så att hela det skeppet syns. | Ska | W8 | Önskemål | pågår |
 | FX_R08.05 | Utan stora föremål i närheten ska kameran zooma in när närmaste vägg är nära, och ut i öppen rymd. | Ska | W2 | Fysix | klar |
 | FX_R08.06 | Kameran ska zooma ut med ökande fart. | Bör | W2 | Förslag | klar |
 | FX_R08.07 | Varje bana ska ange minsta och största zoom. Kan en kropp inte rymmas inom minsta zoom ska kameran visa så mycket som går och radarn resten. | Ska | W5 | Förslag | klar |
@@ -669,7 +669,7 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | FX_R12.05 | På högsta svårighetsgrad ska datorstyrda skepp kunna använda slungor och krökta skott. | Kan | W8 | Förslag | planerad |
 | FX_R12.06 | Fiendetyperna drönare, jaktskepp, bombare, minläggare och kanontorn ska finnas. | Ska | W6 | Förslag | klar |
 | FX_R12.07 | Byggaren ska i editorn kunna ge varje skepp ett beteende: följ en väg, vakta en zon, eskortera, jaga, fly. | Ska | W6 | FS-2007 | klar |
-| FX_R12.08 | Ett moderskepp ska röra sig trögt, låta tornen sikta var för sig, kunna släppa jaktskepp, och ändra beteende när delar slås ut. | Ska | W8 | FS-2007 | planerad |
+| FX_R12.08 | Ett moderskepp ska röra sig trögt, låta tornen sikta var för sig, kunna släppa jaktskepp, och ändra beteende när delar slås ut. | Ska | W8 | FS-2007 | pågår |
 | FX_R12.09 | Datorstyrda motståndare i flerspelarlägen ska ha namn och personlighet (anfallslust, försiktighet) och minnas vem som senast sköt ned dem. | Bör | W8 | Förebild | planerad |
 | FX_R12.10 | Datorstyrda skepp ska inte skjuta på ett skepp som har osårbarhet efter återuppståndelse. | Ska | W3 | Förslag | klar |
 | FX_R12.11 | Svårighet som anpassar sig efter hur spelaren klarar sig. | Kan | Senare | FS-2007 | planerad |

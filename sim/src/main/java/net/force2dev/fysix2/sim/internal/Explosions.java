@@ -71,6 +71,10 @@ final class Explosions {
       // A cargo breaks; it does not explode (FX_R07.03.12).
       return;
     }
+    if (free.kind[f] == FreeBodyState.Kind.PART) {
+      part(f, by, now, out);
+      return;
+    }
     if (free.blast[f] != null) {
       blast(free.x[f], free.y[f], free.blast[f], by, now, out);
       return;
@@ -82,6 +86,32 @@ final class Explosions {
       return;
     }
     explode(free.x[f], free.y[f], free.vx[f], free.vy[f], free.defs[f].mass(), -1, by, now, out);
+  }
+
+  /**
+   * A mother ship's part explodes as an object of its mass, with no shrapnel, and its wave spares
+   * the rest of its ship, so that one part's loss does not take its neighbours (docs/adr/0084).
+   */
+  private void part(int f, int by, long now, List<SimEvent> out) {
+    double mass = free.defs[f].mass();
+    int w;
+    if (mass >= tuning.waveLargeMass) {
+      w = wave(f, tuning.waveLargeImpulse, tuning.waveLargeRadius, by, now, out);
+    } else if (mass >= tuning.waveMediumMass) {
+      w = wave(f, tuning.waveMediumImpulse, tuning.waveMediumRadius, by, now, out);
+    } else {
+      w = wave(f, tuning.waveSmallImpulse, tuning.waveSmallRadius, by, now, out);
+    }
+    for (int k = 0; k < free.count; k++) {
+      if (k != f && free.mother[k] == free.mother[f]) {
+        free.waved[k] |= 1L << w;
+      }
+    }
+  }
+
+  private int wave(int f, double impulse, double reach, int by, long now, List<SimEvent> out) {
+    return waves.start(
+        free.x[f], free.y[f], impulse, reach, tuning.waveDamagePerImpulse, by, now, out);
   }
 
   /**

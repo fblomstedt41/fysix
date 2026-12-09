@@ -3,6 +3,7 @@ package net.force2dev.fysix2.sim.internal;
 import java.util.List;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -460,9 +461,14 @@ final class Combat {
         first = StrictMath.min(first, t);
       }
       int from = Turrets.turretOf(shots.owner[s]);
+      // A mother ship's turret's shot hits no part of its own ship (docs/adr/0084).
+      int carrier = from >= 0 && motherShips != null ? motherShips.carrierOf(from) : -1;
       for (int f = 0; f < free.count; f++) {
         if (from >= 0 && free.turret[f] == from) {
           // A turret's shot leaves from its middle and does not hit the turret itself.
+          continue;
+        }
+        if (carrier >= 0 && free.mother[f] == carrier) {
           continue;
         }
         double t =
@@ -559,7 +565,15 @@ final class Combat {
       return;
     }
     // A cargo takes its fragility's share; anything else all of it (FX_R07.03.12).
-    free.hull[f] -= damage * rules.damageFactor * free.fragility[f];
+    double amount = damage * rules.damageFactor * free.fragility[f];
+    if (free.kind[f] == FreeBodyState.Kind.PART) {
+      // A mother ship's part: its team's ships spare it, and its shield takes the damage first.
+      amount = motherShips.absorb(f, by, amount);
+      if (!(amount > 0)) {
+        return;
+      }
+    }
+    free.hull[f] -= amount;
     if (free.hull[f] <= 0) {
       setOff(f, by, now, out);
     }
@@ -576,6 +590,9 @@ final class Combat {
       explosions.object(f, by, now, out);
     }
     out.add(new SimEvent.ObjectDestroyed(now, free.defs[f].id(), free.x[f], free.y[f], by));
+    if (free.kind[f] == FreeBodyState.Kind.PART) {
+      motherShips.lose(f, by);
+    }
     free.remove(f);
   }
 
@@ -702,6 +719,14 @@ final class Combat {
   /** Gives the combat the turrets, which need the shots and the walls the combat has. */
   void aimWith(Turrets turrets) {
     this.turrets = turrets;
+  }
+
+  /** The level's mother ships, whose parts take damage through their shield. */
+  private MotherShips motherShips;
+
+  /** Gives the combat the mother ships, which need the turrets that need the combat. */
+  void carryWith(MotherShips ships) {
+    this.motherShips = ships;
   }
 
   /** Gives the combat its explosions, which need the waves that need the combat. */

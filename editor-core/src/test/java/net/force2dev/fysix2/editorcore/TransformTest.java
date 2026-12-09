@@ -101,6 +101,11 @@ class TransformTest {
     role(Role.X, "EnemyDef.x");
     role(Role.Y, "EnemyDef.y");
     role(Role.ANGLE, "EnemyDef.headingDegrees");
+    role(Role.KEPT, "MotherShipDef.id", "MotherShipDef.ship", "MotherShipDef.team");
+    role(Role.KEPT, "MotherShipDef.behaviour", "MotherShipDef.path");
+    role(Role.X, "MotherShipDef.x");
+    role(Role.Y, "MotherShipDef.y");
+    role(Role.ANGLE, "MotherShipDef.headingDegrees");
     role(Role.SIZE, "StarDef.reach", "ContainerDef.radius", "MineDef.trigger");
     role(Role.ANGLE, "TurretDef.directionDegrees");
     role(Role.KEPT, "PathDef.id", "PathDef.loop");

@@ -207,6 +207,16 @@ public interface WorldView {
   TurretState turret(int index);
 
   /**
+   * The level's mother ships (FX_R03.12, FX_R07.03.17, docs/adr/0084), destroyed or not, with their
+   * parts. A mother ship's turrets are among its parts, not among {@link #turret(int)}; its parts
+   * are also loose objects of the kind {@link FreeBodyState.Kind#PART} while they stand.
+   *
+   * @return one per mother ship of the level, in level order; empty for a level without, and in the
+   *     flight lab
+   */
+  List<MotherShipState> motherShips();
+
+  /**
    * Number of the level's doors (FX_R07.03.06).
    *
    * @return the number of doors

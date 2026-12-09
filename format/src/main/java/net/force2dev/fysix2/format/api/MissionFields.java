@@ -48,13 +48,17 @@ public final class MissionFields {
     SHIPS(true),
     /** What an event may move: the level's loose objects, containers, mines and cargo. */
     LOOSE(true),
-    /** What moves and can be in a zone: the computer ships and {@link #LOOSE}. */
+    /**
+     * What moves and can be in a zone: the computer ships, {@link #LOOSE} and the mother ships, and
+     * their parts ({@link MissionFields#isPart}).
+     */
     MOVERS(true),
     /** Every ship and object of the level: {@link #MOVERS} and the turrets. */
     THINGS(true),
     /**
      * What can be destroyed: the computer ships, the loose objects with a hull, the containers, the
-     * mines, the turrets with a hull and the cargo.
+     * mines, the turrets with a hull, the cargo, and the mother ships and their parts ({@link
+     * MissionFields#isPart}).
      */
     DESTRUCTIBLE(true),
     /** The groups of the level's computer ships, by the names their ships carry. */
@@ -120,6 +124,7 @@ public final class MissionFields {
         case MOVERS -> {
           names.addAll(SHIPS.names(mission, level));
           names.addAll(LOOSE.names(mission, level));
+          level.motherShips().forEach(m -> names.add(m.id()));
         }
         case THINGS -> {
           names.addAll(MOVERS.names(mission, level));
@@ -133,6 +138,8 @@ public final class MissionFields {
           level.turrets().stream().filter(t -> t.hull() > 0).forEach(t -> names.add(t.id()));
           // A cargo breaks when its hull, the tuning values', is used up.
           level.cargo().forEach(c -> names.add(c.id()));
+          // A mother ship is destroyed with its core (docs/adr/0084).
+          level.motherShips().forEach(m -> names.add(m.id()));
         }
         case GROUPS -> {
           for (EnemyDef enemy : level.enemies()) {
@@ -195,6 +202,34 @@ public final class MissionFields {
     public boolean objects() {
       return among.stream().allMatch(Among::objects);
     }
+  }
+
+  /**
+   * Tells whether a name is that of a part of one of a level's mother ships, in a field that names
+   * what moves, what exists or what can be destroyed: the mother ship's name, a full stop and a
+   * part's own name ({@link MotherShipDef#partName}). The format cannot list a mother ship's parts,
+   * which its ship class holds, so it takes any such name here; the simulation's check refuses a
+   * part the class lacks (docs/adr/0084).
+   *
+   * @param naming what the field names
+   * @param level the level
+   * @param name the name
+   * @return true when the field may name a part and the name is of a part's form
+   */
+  public static boolean isPart(Naming naming, LevelDef level, String name) {
+    if (naming == null
+        || !(naming.among().contains(Among.MOVERS)
+            || naming.among().contains(Among.THINGS)
+            || naming.among().contains(Among.DESTRUCTIBLE))) {
+      return false;
+    }
+    for (MotherShipDef mother : level.motherShips()) {
+      String prefix = MotherShipDef.partName(mother.id(), "");
+      if (name.startsWith(prefix) && name.length() > prefix.length()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** The parts of a mission that have a type and fields by it. */

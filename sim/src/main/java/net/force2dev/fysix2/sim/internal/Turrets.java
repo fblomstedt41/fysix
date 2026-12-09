@@ -23,12 +23,31 @@ import net.force2dev.fysix2.sim.api.TurretState;
  * lose (see {@link FreeBodies}); once it is gone the turret is destroyed. Its shots carry an owner
  * below -1, so that they are no ship's, hurt no ship of the turret's team unless the rules let
  * shots hurt teammates, and do not hit the turret they leave.
+ *
+ * <p>A mother ship's turrets are turrets too, after the level's (docs/adr/0084): mounted, they are
+ * moved and turned by their ship each step ({@link #mount}), see from its heading, lead a ship by
+ * its velocity relative to theirs, and give their shots their own velocity. Their bodies are the
+ * ship's parts; their shots hit no part of their own ship.
  */
 final class Turrets {
 
   private static final double DT = SimConstants.TICK_SECONDS;
 
   private final TurretDef[] defs;
+
+  /** How many of {@link #defs} are the level's own; a mother ship's mounted turrets follow. */
+  private final int levelCount;
+
+  /** Where each turret stands, and the velocity of what carries it: 0 for the level's. */
+  private final double[] x;
+
+  private final double[] y;
+  private final double[] carrierVx;
+  private final double[] carrierVy;
+
+  /** Whether each turret is a mother ship's, which moves. */
+  private final boolean[] mounted;
+
   private final WeaponDef[] weapons;
   private final double[] heading;
   private final double[] direction;
@@ -58,6 +77,7 @@ final class Turrets {
 
   Turrets(
       List<TurretDef> turrets,
+      List<TurretDef> onMotherShips,
       List<WeaponDef> matchWeapons,
       Ships ships,
       FreeBodies free,
@@ -67,7 +87,10 @@ final class Turrets {
       Rules rules,
       Tuning tuning,
       double drag) {
-    this.defs = turrets.toArray(new TurretDef[0]);
+    List<TurretDef> all = new java.util.ArrayList<>(turrets);
+    all.addAll(onMotherShips);
+    this.defs = all.toArray(new TurretDef[0]);
+    this.levelCount = turrets.size();
     this.drag = drag;
     this.bodies = bodies;
     this.ships = ships;
@@ -87,7 +110,15 @@ final class Turrets {
     destroyed = new boolean[n];
     team = new int[n];
     body = new int[n];
+    x = new double[n];
+    y = new double[n];
+    carrierVx = new double[n];
+    carrierVy = new double[n];
+    mounted = new boolean[n];
     for (int t = 0; t < n; t++) {
+      x[t] = defs[t].x();
+      y[t] = defs[t].y();
+      mounted[t] = t >= levelCount;
       for (WeaponDef weapon : matchWeapons) {
         if (weapon.id().equals(defs[t].weapon())) {
           weapons[t] = weapon;
@@ -134,9 +165,9 @@ final class Turrets {
     return h;
   }
 
-  /** The index of the turret of a name, or -1 when the level has none of it. */
+  /** The index of the level's turret of a name, or -1 when the level has none of it. */
   int index(String id) {
-    for (int t = 0; t < defs.length; t++) {
+    for (int t = 0; t < levelCount; t++) {
       if (defs[t].id().equals(id)) {
         return t;
       }
@@ -144,8 +175,37 @@ final class Turrets {
     return -1;
   }
 
+  /** How many turrets the level has of its own; a mother ship's are not counted. */
   int count() {
-    return defs.length;
+    return levelCount;
+  }
+
+  /** The index of the first of a mother ship's turrets: they follow the level's. */
+  int firstMounted() {
+    return levelCount;
+  }
+
+  /**
+   * Moves a mother ship's turret with its ship (docs/adr/0084): to where it stands now, with the
+   * ship's velocity there, its view's middle turned with the ship, and its barrel turned by as much
+   * as the ship turned in the step.
+   *
+   * @param t the turret
+   * @param direction the middle of its view now, in radians
+   * @param turned how far the ship turned in the step, in radians
+   */
+  void mount(int t, double px, double py, double vx, double vy, double direction, double turned) {
+    x[t] = px;
+    y[t] = py;
+    carrierVx[t] = vx;
+    carrierVy[t] = vy;
+    this.direction[t] = direction;
+    heading[t] = StrictMath.IEEEremainder(heading[t] + turned, 2 * StrictMath.PI);
+  }
+
+  /** Where a turret's barrel points, in radians. */
+  double barrel(int t) {
+    return heading[t];
   }
 
   /** Every turret still standing turns toward its target and fires when it can. */
@@ -157,7 +217,8 @@ final class Turrets {
       body[t] = -1;
     }
     for (int f = 0; f < free.count; f++) {
-      if (free.kind[f] == FreeBodyState.Kind.TURRET) {
+      // A level's turret's body, or a mother ship's part that carries a turret.
+      if (free.turret[f] >= 0) {
         body[free.turret[f]] = f;
       }
     }
@@ -180,15 +241,16 @@ final class Turrets {
           && shots.live(owner(t), weapon) < weapon.maxLive()) {
         double cos = StrictMath.cos(heading[t]);
         double sin = StrictMath.sin(heading[t]);
+        // A mother ship's turret gives its shot the ship's velocity there; a level's has none.
         shots.add(
-            defs[t].x(),
-            defs[t].y(),
-            cos * weapon.muzzleSpeed(),
-            sin * weapon.muzzleSpeed(),
+            x[t],
+            y[t],
+            mounted[t] ? cos * weapon.muzzleSpeed() + carrierVx[t] : cos * weapon.muzzleSpeed(),
+            mounted[t] ? sin * weapon.muzzleSpeed() + carrierVy[t] : sin * weapon.muzzleSpeed(),
             owner(t),
             weapon);
         cooldown[t] += SimConstants.TICKS_PER_SECOND / weapon.fireRate();
-        out.add(new SimEvent.TurretFired(now, defs[t].id(), weapon.id(), defs[t].x(), defs[t].y()));
+        out.add(new SimEvent.TurretFired(now, defs[t].id(), weapon.id(), x[t], y[t]));
       }
     }
   }
@@ -202,8 +264,8 @@ final class Turrets {
     double speed = weapon.muzzleSpeed();
     double best = Double.POSITIVE_INFINITY;
     double angle = Double.NaN;
-    double tx = defs[t].x();
-    double ty = defs[t].y();
+    double tx = x[t];
+    double ty = y[t];
     for (int i = 0; i < ships.count; i++) {
       if (ships.destroyed[i]
           || ships.invulnerable[i] > 0
@@ -212,8 +274,9 @@ final class Turrets {
       }
       double px = ships.x[i] - tx;
       double py = ships.y[i] - ty;
-      double vx = ships.vx[i];
-      double vy = ships.vy[i];
+      // A mother ship's turret leads by the ship's velocity relative to its own.
+      double vx = mounted[t] ? ships.vx[i] - carrierVx[t] : ships.vx[i];
+      double vy = mounted[t] ? ships.vy[i] - carrierVy[t] : ships.vy[i];
       double time =
           drag > 0 ? meeting(px, py, vx, vy, speed, drag) : meeting(px, py, vx, vy, speed);
       if (!(time < best) || time > weapon.life()) {
@@ -365,19 +428,11 @@ final class Turrets {
       // Its body may have gone since this step's aim, to a wave or a shot after it.
       gone = true;
       for (int f = 0; f < free.count; f++) {
-        gone &= !(free.kind[f] == FreeBodyState.Kind.TURRET && free.turret[f] == t);
+        gone &= free.turret[f] != t;
       }
     }
     return new TurretState(
-        defs[t].id(),
-        defs[t].x(),
-        defs[t].y(),
-        radius,
-        heading[t],
-        team[t],
-        direction[t],
-        halfView[t] * 2,
-        gone);
+        defs[t].id(), x[t], y[t], radius, heading[t], team[t], direction[t], halfView[t] * 2, gone);
   }
 
   /** Adds the turrets' state to a state sum; a level without turrets adds nothing. */

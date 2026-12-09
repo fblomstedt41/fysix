@@ -116,6 +116,7 @@
     "feat.movingLandingPoints" : 100,
     "feat.shownSeconds" : 2.5,
     "mode.reach" : 4,
-    "collect.carry" : 3
+    "collect.carry" : 3,
+    "camera.fightDistance" : 1200
   }
 }

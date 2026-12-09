@@ -241,7 +241,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R03.13
     text: "Ett moderskepp ska kunna flygas av två spelare, en som styr och en som sköter vapnen."
     prio: Kan
@@ -817,7 +817,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R07.03.18
     text: "Föremålet dekor ska finnas: bakgrund och förgrund utan fysik. Egenskaper: lager, parallax."
     prio: Bör
@@ -877,7 +877,7 @@ krav:
     prio: Kan
     vag: W8
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R07.13
     text: "Föremål som ett läge eller uppdrag behöver (flagga, boll, last, uppdragsföremål) ska återställas till sin utgångsplats när de förstörs eller lämnar banan."
     prio: Ska
@@ -919,7 +919,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R08.05
     text: "Utan stora föremål i närheten ska kameran zooma in när närmaste vägg är nära, och ut i öppen rymd."
     prio: Ska
@@ -1741,7 +1741,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R12.09
     text: "Datorstyrda motståndare i flerspelarlägen ska ha namn och personlighet (anfallslust, försiktighet) och minnas vem som senast sköt ned dem."
     prio: Bör

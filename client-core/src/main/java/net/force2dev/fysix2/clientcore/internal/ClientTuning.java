@@ -17,6 +17,7 @@ public final class ClientTuning {
   private double cameraGravityThreshold;
   private double cameraZoomOutTime;
   private double cameraZoomInTime;
+  private double cameraFightDistance;
   private double assistPathSeconds;
   private double sandboxDistance;
   private double sandboxObjectRadius;
@@ -65,6 +66,7 @@ public final class ClientTuning {
         "camera.gravityThreshold",
         "camera.zoomOutTime",
         "camera.zoomInTime",
+        "camera.fightDistance",
         "assist.pathSeconds",
         "sandbox.distance",
         "sandbox.objectRadius",
@@ -106,6 +108,7 @@ public final class ClientTuning {
           "camera.baseView",
           "camera.openView",
           "camera.maxView",
+          "camera.fightDistance",
           "assist.pathSeconds",
           "sandbox.objectRadius",
           "sandbox.objectMass",
@@ -187,6 +190,7 @@ public final class ClientTuning {
     cameraGravityThreshold = set.value("camera.gravityThreshold");
     cameraZoomOutTime = set.value("camera.zoomOutTime");
     cameraZoomInTime = set.value("camera.zoomInTime");
+    cameraFightDistance = set.value("camera.fightDistance");
     assistPathSeconds = set.value("assist.pathSeconds");
     sandboxDistance = set.value("sandbox.distance");
     sandboxObjectRadius = set.value("sandbox.objectRadius");
@@ -238,6 +242,7 @@ public final class ClientTuning {
       case "camera.gravityThreshold" -> cameraGravityThreshold = value;
       case "camera.zoomOutTime" -> cameraZoomOutTime = value;
       case "camera.zoomInTime" -> cameraZoomInTime = value;
+      case "camera.fightDistance" -> cameraFightDistance = value;
       case "assist.pathSeconds" -> assistPathSeconds = value;
       case "sandbox.distance" -> sandboxDistance = value;
       case "sandbox.objectRadius" -> sandboxObjectRadius = value;
@@ -350,6 +355,16 @@ public final class ClientTuning {
    */
   public double cameraZoomInTime() {
     return cameraZoomInTime;
+  }
+
+  /**
+   * How near a ship must come to a large enemy ship, from the nearest of its parts, for the camera
+   * to show the whole of it (FX_R08.04): its fighting distance.
+   *
+   * @return e
+   */
+  public double cameraFightDistance() {
+    return cameraFightDistance;
   }
 
   /**

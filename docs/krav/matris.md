@@ -14,7 +14,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W5 | 50 | 32 | 50 | 0 |
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 72 | 80 | 0 |
-| W8 | 40 | 20 | 21 | 0 |
+| W8 | 40 | 20 | 26 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
@@ -383,7 +383,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 |---|---|---|---|---|
 | FX_R03.04 | Ska | klar | `ClassBalanceTest.eachPairOfShipClassesWinsBetweenAThirdAndTwoThirdsOfItsDuels`, `ClassValuesTest.betweenEveryTwoClassesTheAccelerationOrTheTurnRateDiffersByAQuarter`, `ClassesGameTest.everyClassWithEveryPieceOfEquipmentAndEveryWeaponIsOfferedFromTheStart`, `ClassesGameTest.eachClassStartsADuelWithItsOwnOutlineAndWeaponsInTheDisplay`, `ClassesGameTest.aBomberIsFlownWithItsOwnWeaponsAndDisplayAndRecordedAsABomber` | – |
 | FX_R03.10 | Kan | klar | `ObjectMarksTest.aShipThatTookAChangeOfMassAndSizeIsDrawnLargerAndWithASecondOutline`, `ObjectMarksTest.aShipMadeLighterAndSmallerIsDrawnSmallerWithAFaintHaloOutside`, `LabTest.theObjectsOfWaveSixMeasureAsTheyShould`, `PickupTest.aChangeOfMassAndSizeLastsItsTimeAndThenTheShipIsAsItWas`, `PickupTest.aShipMadeLighterAndSmallerPushesHarderAndIsHitAsSmaller`, `PickupTest.aShipGrowsOnlyWhereItsLargerCircleFits` | – |
-| FX_R03.12 | Ska | planerad | – | – |
+| FX_R03.12 | Ska | pågår | `MotherShipFormatTest.theShippedMotherShipIsAClassOfPartsWithExactlyOneCore`, `MotherShipFormatTest.eachWrongValueOfAMotherShipIsRefusedAndNamed`, `MotherShipTest.itsPartsAreHitAndDestroyedOneByOneAndTheShieldTakesTheDamageFirst`, `MotherShipTest.aShipBouncesOffAPartAsOffAnAnchoredObjectThatMovesWithItsShip` | – |
 | FX_R03.13 | Kan | planerad | – | – |
 | FX_R03.14 | Kan | planerad | – | – |
 | FX_R04.30 | Bör | planerad | – | – |
@@ -399,10 +399,10 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R07.03 | Ska | pågår | – | – |
 | FX_R07.03.13 | Ska | klar | `TeamObjectsEditorTest.theTeamModesObjectsArePlacedChangedAndSavedAsTheyAre`, `TeamObjectsEditorTest.aFlagOutsideItsTeamsBaseIsAnErrorTheEditorNames`, `TeamFormatTest.aLevelWithEveryTeamObjectIsReadWithEachFieldInPlace`, `TeamFormatTest.eachFieldOfTheTeamObjectsIsCheckedAndAWrongOneIsNamed`, `TeamFormatTest.aLevelHoldsTheObjectsOfItsModesAndWhatEachModeNeeds`, `TeamModesTest.droppedCrystalsAndTheBallFallInGravityAndArePushed` | – |
 | FX_R07.03.15 | Kan | planerad | – | – |
-| FX_R07.03.17 | Ska | planerad | – | – |
+| FX_R07.03.17 | Ska | pågår | `MotherShipFormatTest.theShippedMotherShipIsAClassOfPartsWithExactlyOneCore`, `MotherShipFormatTest.aLevelHoldsItsMotherShipsAndWritesThemBack`, `MotherShipFormatTest.eachWrongFieldOfAMotherShipInALevelIsNamed`, `MotherShipFormatTest.aMissionNamesAMotherShipAndItsPartsAsItNamesAnyObject`, `MotherShipTest.itsPartsAreHitAndDestroyedOneByOneAndTheShieldTakesTheDamageFirst`, `MotherShipTest.theCheckRefusesAMotherShipItCannotPlay` | – |
 | FX_R07.07 | Kan | planerad | – | – |
-| FX_R07.12 | Kan | planerad | – | – |
-| FX_R08.04 | Ska | planerad | – | – |
+| FX_R07.12 | Kan | pågår | `MotherShipTest.aMotherShipPullsWeaklyNearItAndNotBeyondItsRange` | – |
+| FX_R08.04 | Ska | pågår | `MotherShipCameraTest.theCameraFramesAMotherShipWithinFightingDistance`, `MotherShipCameraTest.onlyALargeEnemyShipWithinFightingDistanceCounts` | – |
 | FX_R09.01 | Ska | pågår | `TeamLevelsTest.everyTeamModeShipsWithThreeLevelsOrMoreThatArePlayedAndEdited` | – |
 | FX_R09.01.05 | Ska | klar | `TeamBalanceTest.onEveryMirroredLevelEachTeamWinsHalfTheMatchesWithinFivePoints`, `TeamBotsTest.botsScoreInEveryTeamModeAndEveryMatchEnds`, `TeamGameTest.battleAllAgainstAllOffersUpToSixteenShipsAndEachIsATeamOfItsOwn`, `TeamModesTest.inBattleEachShipDestroyedByAnotherTeamScoresAndTheFirstToTheLimitWins`, `TeamModesTest.whenTheTimeIsOutTheMostPointsWinAndEvenPointsAreADraw`, `TeamModesTest.eachTeamModeIsForTheNumberOfPlayersAndTheTeamsItNames` | – |
 | FX_R09.01.06 | Ska | klar | `TeamBalanceTest.onEveryMirroredLevelEachTeamWinsHalfTheMatchesWithinFivePoints`, `TeamBotsTest.botsScoreInEveryTeamModeAndEveryMatchEnds`, `TeamBotsTest.aBotGoesForTheShipThatCarriesItsTeamsFlagAndOneOfTheOtherTeamFetchesIt`, `TeamGameTest.aFlagMatchOfOnePersonFillsTheFreePlacesWithBotsShowsThePointsAndPlaysBack`, `FlagRuleTest.aTeamScoresOnlyWhenItsOwnFlagStandsAtHomeAndAfterAScoreBothFlagsAreHome`, `TeamModesTest.eachTeamModeIsForTheNumberOfPlayersAndTheTeamsItNames` | – |
@@ -416,7 +416,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R09.17 | Ska | klar | `TeamLevelsTest.everyTeamModeShipsWithThreeLevelsOrMoreThatArePlayedAndEdited` | – |
 | FX_R11.20 | Kan | planerad | – | – |
 | FX_R12.05 | Kan | planerad | – | – |
-| FX_R12.08 | Ska | planerad | – | – |
+| FX_R12.08 | Ska | pågår | `MotherShipTest.theShieldGeneratorsLossDropsTheShieldForGoodAndOpensTheCore`, `MotherShipTest.theShieldRechargesAfterItsPauseWhileTheGeneratorStands`, `MotherShipTest.itMovesSluggishlyAndTheEnginesLossStopsIt`, `MotherShipTest.itsTurretsAimOneByOneAtTheShipOnTheirSide`, `MotherShipTest.itLaunchesFightersIntoItsOwnSlotsUntilItsHangarIsLost`, `MotherShipTest.itStopsShortOfABodyInItsWayRatherThanEnterIt`, `MotherShipTest.aMatchWithAMotherShipPlaysTheSameTwice` | – |
 | FX_R12.09 | Bör | planerad | – | – |
 | FX_R13.07 | Bör | planerad | – | – |
 | FX_R13.10 | Ska | klar | `ClassesGameTest.everyClassWithEveryPieceOfEquipmentAndEveryWeaponIsOfferedFromTheStart`, `TeamClassesGameTest.everyModeWithPlayersChoicesOffersEveryClassWithAllItsEquipmentFromTheStart`, `TeamClassesGameTest.aTeamMatchOfMixedClassesIsRecordedWithEachSlotsClassAndTeamAndPlaysBack` | – |

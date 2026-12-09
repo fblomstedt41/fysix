@@ -391,6 +391,39 @@ final class EditorTexts {
         "HoldZoneDef.outer",
         "field.holdZoneDef.outer",
         "fieldHelp.holdZoneDef.outer");
+    field(labels, help, "MotherShipDef.id", "field.motherShipDef.id", "fieldHelp.motherShipDef.id");
+    field(
+        labels,
+        help,
+        "MotherShipDef.ship",
+        "field.motherShipDef.ship",
+        "fieldHelp.motherShipDef.ship");
+    field(labels, help, "MotherShipDef.x", "field.motherShipDef.x", "fieldHelp.motherShipDef.x");
+    field(labels, help, "MotherShipDef.y", "field.motherShipDef.y", "fieldHelp.motherShipDef.y");
+    field(
+        labels,
+        help,
+        "MotherShipDef.headingDegrees",
+        "field.motherShipDef.headingDegrees",
+        "fieldHelp.motherShipDef.headingDegrees");
+    field(
+        labels,
+        help,
+        "MotherShipDef.team",
+        "field.motherShipDef.team",
+        "fieldHelp.motherShipDef.team");
+    field(
+        labels,
+        help,
+        "MotherShipDef.behaviour",
+        "field.motherShipDef.behaviour",
+        "fieldHelp.motherShipDef.behaviour");
+    field(
+        labels,
+        help,
+        "MotherShipDef.path",
+        "field.motherShipDef.path",
+        "fieldHelp.motherShipDef.path");
     LABELS = Collections.unmodifiableMap(labels);
     HELP = Collections.unmodifiableMap(help);
 
@@ -424,6 +457,9 @@ final class EditorTexts {
     choices.put("EnemyDef.behaviour=escort", "choice.behaviour.escort");
     choices.put("EnemyDef.behaviour=hunt", "choice.behaviour.hunt");
     choices.put("EnemyDef.behaviour=flee", "choice.behaviour.flee");
+    choices.put("MotherShipDef.behaviour=guard", "choice.motherBehaviour.guard");
+    choices.put("MotherShipDef.behaviour=path", "choice.behaviour.path");
+    choices.put("MotherShipDef.behaviour=hunt", "choice.behaviour.hunt");
     CHOICES = Collections.unmodifiableMap(choices);
   }
 

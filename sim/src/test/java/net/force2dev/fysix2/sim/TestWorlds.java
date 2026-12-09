@@ -22,6 +22,7 @@ import net.force2dev.fysix2.format.api.HoldZoneDef;
 import net.force2dev.fysix2.format.api.HomingDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MineDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.PadDef;
 import net.force2dev.fysix2.format.api.PathDef;
@@ -169,6 +170,7 @@ public final class TestWorlds {
     private final List<CrystalDef> crystals = new ArrayList<>();
     private final List<BaseDef> bases = new ArrayList<>();
     private final List<HoldZoneDef> holdZones = new ArrayList<>();
+    private final List<MotherShipDef> motherShips = new ArrayList<>();
     private List<String> modes = List.of("duel");
     private double drag;
 
@@ -477,6 +479,12 @@ public final class TestWorlds {
       return this;
     }
 
+    /** Adds a mother ship (docs/adr/0084). */
+    public Builder motherShip(MotherShipDef mother) {
+      motherShips.add(mother);
+      return this;
+    }
+
     /** Finishes the level. */
     public LevelDef build() {
       return new LevelDef(
@@ -516,7 +524,8 @@ public final class TestWorlds {
           balls,
           crystals,
           bases,
-          holdZones);
+          holdZones,
+          motherShips);
     }
   }
 

@@ -1,0 +1,835 @@
+package net.force2dev.fysix2.sim.internal;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.force2dev.fysix2.format.api.EnemyDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MotherDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
+import net.force2dev.fysix2.format.api.PartDef;
+import net.force2dev.fysix2.format.api.PathDef;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.TurretDef;
+import net.force2dev.fysix2.sim.api.MotherShipState;
+import net.force2dev.fysix2.sim.api.SimConstants;
+import net.force2dev.fysix2.sim.api.SimEvent;
+
+/**
+ * The level's mother ships (FX_R03.12, FX_R07.03.17, FX_R12.08, docs/adr/0084): large ships in
+ * parts that the simulation itself moves, as it moves doors, and that no slot flies.
+ *
+ * <p><b>Its shape.</b> A mother ship is one rigid body whose parts are circles fixed in its frame.
+ * Each part is a loose object of the kind {@code PART} while it stands: anchored, so that nothing
+ * pushes it, moved by its ship each step with the ship's velocity at that point. So ships, loose
+ * objects, shots, beams and shockwaves meet the parts as they meet any anchored object: a ship
+ * bounces off a part by their relative velocity, a shot or a beam stops at the first part on its
+ * way, a wave hurts the parts near its centre. A part's hull is its own; when it is used up the
+ * part explodes as an object of its mass, with no shrapnel, and its wave spares the rest of its
+ * ship.
+ *
+ * <p><b>Its motion.</b> Gravity, waves, shots and collisions do not move it: it holds its course by
+ * its engine. It turns at its class's turn rate at most, and its velocity changes by at most its
+ * acceleration, the engine's force over its mass, toward the speed its behaviour asks along its
+ * nose, up to its top speed: it is sluggish. It moves only to where every part it has left lies in
+ * the field, clear of every wall, of every body where the body will be after the step and of the
+ * path of a body circling a centre that stands still, and of every other anchored object; when the
+ * move does not fit it turns where it stands if that fits, and stops.
+ *
+ * <p><b>What each part's loss does.</b> A hull section covers what lies behind it, and its loss
+ * opens the way in. A turret's loss silences that turret. While a shield generator stands, the
+ * shield takes the damage of every part first and recharges after a pause, and the core takes no
+ * damage at all; when the last generator is lost the shield is gone for good and the core can be
+ * hurt. When the last engine is lost the ship brakes to a halt and moves and turns no more. When
+ * the last hangar is lost it launches no more fighters. When the core is lost the whole ship is
+ * destroyed: every part left breaks up, and the ship explodes as an object of its class's mass.
+ *
+ * <p><b>Its fighters.</b> While a hangar stands, fighters are left, a ship of another team is
+ * within its sight and fewer of its fighters are in play than it may have, it launches one every
+ * {@code launchEvery} seconds through its first standing hangar's door, into the first of its slots
+ * that is free, with the mother ship's velocity. A fighter hunts; the bots fly it.
+ *
+ * <p>Ships of the mother ship's own team do not hurt its parts, unless the rules let teammates hurt
+ * each other.
+ */
+final class MotherShips {
+
+  private static final double DT = SimConstants.TICK_SECONDS;
+
+  /** How far beyond a hangar's circle and a fighter's a launched fighter comes out, in e. */
+  private static final double DOOR_GAP = 4;
+
+  private final MotherShipDef[] defs;
+  private final ShipDef[] classes;
+  private final MotherDef[] kinds;
+  private final PathDef[] paths;
+
+  /** How many mother ships the match has. */
+  final int count;
+
+  final double[] x;
+  final double[] y;
+  final double[] heading;
+  final double[] vx;
+  final double[] vy;
+
+  /** How far each turned in the latest step, in radians. */
+  private final double[] turned;
+
+  private final double[] shield;
+  private final double[] sinceHurt;
+  final boolean[] destroyed;
+
+  /** Whether each part of each mother ship is lost. */
+  private final boolean[][] lost;
+
+  /** The loose object each standing part is, found anew each step; -1 for a lost part. */
+  private final int[][] body;
+
+  /** The match's turret each part carries; -1 for a part that is no turret. */
+  private final int[][] turretOf;
+
+  /** The slot that destroyed each mother ship's core in the step, until the ship breaks up. */
+  private final int[] coreBy;
+
+  private final boolean[] coreLost;
+  private final int[] waypoint;
+  private final int[] way;
+  private final int[] cooldown;
+  private final int[] launchedCount;
+
+  /** The turrets the mother ships carry, as turrets of the match, after the level's. */
+  private final List<TurretDef> mounted = new ArrayList<>();
+
+  private final LevelDef level;
+  private final Ships ships;
+  private final FreeBodies free;
+  private final Walls walls;
+  private final Bodies bodies;
+  private final Rules rules;
+  private final Tuning tuning;
+  private Turrets turrets;
+  private Computers computers;
+  private Waves waves;
+
+  /**
+   * Makes the level's mother ships and puts their parts into the world as loose objects.
+   *
+   * @param motherShips the level's mother ships; empty in the flight lab
+   * @param classes the match's ship classes, which hold the mother ships'
+   * @param firstTurret the match's index of the first turret a mother ship carries: the level's
+   *     turrets come first
+   */
+  MotherShips(
+      LevelDef level,
+      List<MotherShipDef> motherShips,
+      List<ShipDef> classes,
+      int firstTurret,
+      Ships ships,
+      FreeBodies free,
+      Walls walls,
+      Bodies bodies,
+      Rules rules,
+      Tuning tuning) {
+    this.level = level;
+    this.ships = ships;
+    this.free = free;
+    this.walls = walls;
+    this.bodies = bodies;
+    this.rules = rules;
+    this.tuning = tuning;
+    count = motherShips.size();
+    defs = motherShips.toArray(new MotherShipDef[0]);
+    this.classes = new ShipDef[count];
+    kinds = new MotherDef[count];
+    paths = new PathDef[count];
+    x = new double[count];
+    y = new double[count];
+    heading = new double[count];
+    vx = new double[count];
+    vy = new double[count];
+    turned = new double[count];
+    shield = new double[count];
+    sinceHurt = new double[count];
+    destroyed = new boolean[count];
+    lost = new boolean[count][];
+    body = new int[count][];
+    turretOf = new int[count][];
+    coreBy = new int[count];
+    coreLost = new boolean[count];
+    waypoint = new int[count];
+    way = new int[count];
+    cooldown = new int[count];
+    launchedCount = new int[count];
+    for (int m = 0; m < count; m++) {
+      MotherShipDef def = defs[m];
+      for (ShipDef ship : classes) {
+        if (ship.id().equals(def.ship())) {
+          this.classes[m] = ship;
+        }
+      }
+      kinds[m] = this.classes[m].mother();
+      for (PathDef path : level.paths()) {
+        if (path.id().equals(def.path())) {
+          paths[m] = path;
+        }
+      }
+      x[m] = def.x();
+      y[m] = def.y();
+      heading[m] = StrictMath.toRadians(def.headingDegrees());
+      shield[m] = this.classes[m].shield();
+      way[m] = 1;
+      List<PartDef> parts = kinds[m].parts();
+      lost[m] = new boolean[parts.size()];
+      body[m] = new int[parts.size()];
+      turretOf[m] = new int[parts.size()];
+      double area = 0;
+      for (PartDef part : parts) {
+        area += part.radius() * part.radius();
+      }
+      for (int p = 0; p < parts.size(); p++) {
+        PartDef part = parts.get(p);
+        double cos = StrictMath.cos(heading[m]);
+        double sin = StrictMath.sin(heading[m]);
+        double px = x[m] + cos * part.x() - sin * part.y();
+        double py = y[m] + sin * part.x() + cos * part.y();
+        String name = MotherShipDef.partName(def.id(), part.id());
+        turretOf[m][p] = -1;
+        if (PartDef.TURRET.equals(part.kind())) {
+          turretOf[m][p] = firstTurret + mounted.size();
+          mounted.add(
+              new TurretDef(
+                  name,
+                  px,
+                  py,
+                  def.team(),
+                  part.weapon(),
+                  def.headingDegrees() + part.directionDegrees(),
+                  part.fieldOfViewDegrees(),
+                  part.turnRate(),
+                  part.hull()));
+        }
+        // Its mass is its share of the class's by its area: it sizes its explosion.
+        double mass = this.classes[m].mass() * part.radius() * part.radius() / area;
+        free.addPart(
+            name, px, py, part.radius(), mass, part.hull(), def.team(), m, p, turretOf[m][p]);
+      }
+    }
+  }
+
+  /** The turrets the mother ships carry, in the order of the ships and their parts. */
+  List<TurretDef> turrets() {
+    return List.copyOf(mounted);
+  }
+
+  /** Gives the mother ships the match's turrets, whose mounted ones they move. */
+  void mountWith(Turrets matchTurrets) {
+    this.turrets = matchTurrets;
+  }
+
+  /** Gives the mother ships the computer's slots, where their fighters fly, and the waves. */
+  void launchWith(Computers matchComputers, Waves matchWaves) {
+    this.computers = matchComputers;
+    this.waves = matchWaves;
+  }
+
+  /** The mother ship a turret of the match is on, or -1 for a level's turret. */
+  int carrierOf(int turret) {
+    for (int m = 0; m < count; m++) {
+      for (int t : turretOf[m]) {
+        if (t == turret) {
+          return m;
+        }
+      }
+    }
+    return -1;
+  }
+
+  /** The index of the mother ship of a name, or -1 when the level has none of it. */
+  int index(String id) {
+    for (int m = 0; m < count; m++) {
+      if (defs[m].id().equals(id)) {
+        return m;
+      }
+    }
+    return -1;
+  }
+
+  /** The hull of a mother ship's core: what a mission sees as its hull. */
+  double hull(int m) {
+    locate();
+    int core = core(m);
+    return core < 0 || body[m][core] < 0 ? 0 : free.hull[body[m][core]];
+  }
+
+  private int core(int m) {
+    List<PartDef> parts = kinds[m].parts();
+    for (int p = 0; p < parts.size(); p++) {
+      if (PartDef.CORE.equals(parts.get(p).kind())) {
+        return p;
+      }
+    }
+    return -1;
+  }
+
+  /** Finds the loose object of each standing part: objects move in their list when one goes. */
+  private void locate() {
+    for (int m = 0; m < count; m++) {
+      java.util.Arrays.fill(body[m], -1);
+    }
+    for (int f = 0; f < free.count; f++) {
+      if (free.mother[f] >= 0) {
+        body[free.mother[f]][free.part[f]] = f;
+      }
+    }
+  }
+
+  /** Tells whether a mother ship has a part of a kind left. */
+  private boolean standing(int m, String kind) {
+    List<PartDef> parts = kinds[m].parts();
+    for (int p = 0; p < parts.size(); p++) {
+      if (!lost[m][p] && kind.equals(parts.get(p).kind())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * What reaches a part's hull of the damage that hits it: none from a ship of its own team unless
+   * the rules let teammates hurt each other; and while a shield generator stands, what the shield
+   * cannot take, and nothing at all of a hit on the core.
+   *
+   * @param f the part's loose object
+   * @param by the slot of the ship that hurt it, or -1
+   * @param amount the damage, the rules' factor applied
+   * @return what the part's hull loses
+   */
+  double absorb(int f, int by, double amount) {
+    int m = free.mother[f];
+    if (by >= 0 && ships.team[by] == defs[m].team() && !rules.friendlyFire) {
+      return 0;
+    }
+    if (!standing(m, PartDef.SHIELD)) {
+      return amount;
+    }
+    sinceHurt[m] = 0;
+    double taken = StrictMath.min(shield[m], amount);
+    shield[m] -= taken;
+    boolean core = PartDef.CORE.equals(kinds[m].parts().get(free.part[f]).kind());
+    return core ? 0 : amount - taken;
+  }
+
+  /**
+   * A part is lost (FX_R03.12): it is gone from its ship's shape, and its ship changes as its kind
+   * says. The core's loss breaks the ship up at the end of the step, so that no list of objects
+   * shrinks under a loop that walks it.
+   *
+   * @param f the part's loose object, about to be taken out of the world
+   * @param by the slot it is booked on, or -1
+   */
+  void lose(int f, int by) {
+    int m = free.mother[f];
+    int p = free.part[f];
+    lost[m][p] = true;
+    String kind = kinds[m].parts().get(p).kind();
+    if (PartDef.SHIELD.equals(kind) && !standing(m, PartDef.SHIELD)) {
+      shield[m] = 0;
+    }
+    if (PartDef.CORE.equals(kind)) {
+      coreLost[m] = true;
+      coreBy[m] = by;
+    }
+  }
+
+  /**
+   * Moves every mother ship by its behaviour, before the loose objects move, so that what meets a
+   * part in the step meets it where it moved to.
+   */
+  void move() {
+    if (count == 0) {
+      return;
+    }
+    locate();
+    for (int m = 0; m < count; m++) {
+      if (destroyed[m]) {
+        continue;
+      }
+      ShipDef ship = classes[m];
+      MotherDef kind = kinds[m];
+      double accel = ship.engineForce() / ship.mass();
+      double turn = 0;
+      double speed = 0;
+      if (standing(m, PartDef.ENGINE)) {
+        double want = Double.NaN;
+        double toward = Double.NaN;
+        double far = 0;
+        switch (defs[m].behaviour()) {
+          case MotherShipDef.PATH -> {
+            PathDef path = paths[m];
+            if (path != null) {
+              next(m, path, ship.radius());
+              var point = path.points().get(waypoint[m]);
+              toward = StrictMath.atan2(point.y() - y[m], point.x() - x[m]);
+              far = Double.POSITIVE_INFINITY;
+            }
+          }
+          case MotherShipDef.HUNT -> {
+            int target = target(m);
+            if (target >= 0) {
+              double dx = ships.x[target] - x[m];
+              double dy = ships.y[target] - y[m];
+              toward = StrictMath.atan2(dy, dx);
+              far = StrictMath.sqrt(dx * dx + dy * dy) - kind.standoff();
+            }
+          }
+          default -> {
+            // Guard: it stays where it is, keeping its heading.
+          }
+        }
+        if (!Double.isNaN(toward)) {
+          double most = StrictMath.toRadians(ship.turnRate()) * DT;
+          double off = StrictMath.IEEEremainder(toward - heading[m], 2 * StrictMath.PI);
+          turn = StrictMath.max(-most, StrictMath.min(most, off));
+          want = StrictMath.cos(off - turn);
+          if (far > 0 && want > 0) {
+            // Along its nose as far as it faces the way, slowing in time to stop at its standoff.
+            speed = StrictMath.min(kind.maxSpeed(), StrictMath.sqrt(2 * accel * far)) * want;
+          }
+        }
+      }
+      double newHeading = heading[m] + turn;
+      double wantX = StrictMath.cos(newHeading) * speed;
+      double wantY = StrictMath.sin(newHeading) * speed;
+      double dx = wantX - vx[m];
+      double dy = wantY - vy[m];
+      double change = StrictMath.sqrt(dx * dx + dy * dy);
+      double most = accel * DT;
+      if (change > most) {
+        dx *= most / change;
+        dy *= most / change;
+      }
+      double nvx = vx[m] + dx;
+      double nvy = vy[m] + dy;
+      double nx = x[m] + nvx * DT;
+      double ny = y[m] + nvy * DT;
+      if (turn == 0 && nvx == 0 && nvy == 0) {
+        // Still: nothing to judge or move.
+        vx[m] = 0;
+        vy[m] = 0;
+        turned[m] = 0;
+        place(m);
+        continue;
+      }
+      if (fits(m, nx, ny, newHeading)) {
+        x[m] = nx;
+        y[m] = ny;
+        vx[m] = nvx;
+        vy[m] = nvy;
+        heading[m] = newHeading;
+        turned[m] = turn;
+      } else if (turn != 0 && fits(m, x[m], y[m], newHeading)) {
+        vx[m] = 0;
+        vy[m] = 0;
+        heading[m] = newHeading;
+        turned[m] = turn;
+      } else {
+        vx[m] = 0;
+        vy[m] = 0;
+        turned[m] = 0;
+      }
+      place(m);
+    }
+  }
+
+  /** Takes a path's next point when the ship is within its radius of the one it flies to. */
+  private void next(int m, PathDef path, double reach) {
+    int n = path.points().size();
+    var point = path.points().get(waypoint[m]);
+    double dx = point.x() - x[m];
+    double dy = point.y() - y[m];
+    if (dx * dx + dy * dy > reach * reach) {
+      return;
+    }
+    if (path.loop()) {
+      waypoint[m] = (waypoint[m] + 1) % n;
+    } else {
+      if (waypoint[m] + way[m] < 0 || waypoint[m] + way[m] >= n) {
+        way[m] = -way[m];
+      }
+      waypoint[m] += way[m];
+    }
+  }
+
+  /** The nearest ship of another team in play within a mother ship's sight, or -1. */
+  private int target(int m) {
+    int best = -1;
+    double nearest = kinds[m].sight() * kinds[m].sight();
+    for (int i = 0; i < ships.count; i++) {
+      if (ships.classes[i] == null || ships.destroyed[i] || ships.team[i] == defs[m].team()) {
+        continue;
+      }
+      double dx = ships.x[i] - x[m];
+      double dy = ships.y[i] - y[m];
+      double d2 = dx * dx + dy * dy;
+      if (d2 < nearest) {
+        nearest = d2;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Tells whether a mother ship may stand at a place with a heading: every part it has left lies in
+   * the field, clear of the walls, of the bodies where they will be after the step and of the path
+   * of a body circling a still centre, and of every other anchored object.
+   */
+  private boolean fits(int m, double px, double py, double h) {
+    double cos = StrictMath.cos(h);
+    double sin = StrictMath.sin(h);
+    List<PartDef> parts = kinds[m].parts();
+    for (int p = 0; p < parts.size(); p++) {
+      if (lost[m][p]) {
+        continue;
+      }
+      PartDef part = parts.get(p);
+      double r = part.radius();
+      double cx = px + cos * part.x() - sin * part.y();
+      double cy = py + sin * part.x() + cos * part.y();
+      if (cx - r < 0 || cy - r < 0 || cx + r > level.width() || cy + r > level.height()) {
+        return false;
+      }
+      if (walls.contains(cx, cy) || walls.distanceToNearestEdge(cx, cy) < r) {
+        return false;
+      }
+      for (int b = 0; b < bodies.count; b++) {
+        double reach = bodies.defs[b].radius() + r;
+        if (bodies.defs[b].orbit() != null && bodies.circlesStillCentre(b)) {
+          if (bodies.inPathOf(b, cx, cy, r)) {
+            return false;
+          }
+        } else {
+          double bx = cx - bodies.nextX[b];
+          double by = cy - bodies.nextY[b];
+          if (bx * bx + by * by < reach * reach) {
+            return false;
+          }
+        }
+      }
+      for (int f = 0; f < free.count; f++) {
+        if (!free.anchored[f] || free.mother[f] == m) {
+          continue;
+        }
+        double ox = cx - free.x[f];
+        double oy = cy - free.y[f];
+        double reach = free.defs[f].radius() + r;
+        if (ox * ox + oy * oy < reach * reach) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Puts a mother ship's standing parts where its pose has them, each with the ship's velocity at
+   * its centre, and its turrets with them.
+   */
+  private void place(int m) {
+    double cos = StrictMath.cos(heading[m]);
+    double sin = StrictMath.sin(heading[m]);
+    double spin = turned[m] / DT;
+    List<PartDef> parts = kinds[m].parts();
+    for (int p = 0; p < parts.size(); p++) {
+      int f = body[m][p];
+      if (f < 0) {
+        continue;
+      }
+      PartDef part = parts.get(p);
+      double rx = cos * part.x() - sin * part.y();
+      double ry = sin * part.x() + cos * part.y();
+      free.x[f] = x[m] + rx;
+      free.y[f] = y[m] + ry;
+      free.vx[f] = vx[m] - spin * ry;
+      free.vy[f] = vy[m] + spin * rx;
+      if (turretOf[m][p] >= 0 && turrets != null) {
+        turrets.mount(
+            turretOf[m][p],
+            free.x[f],
+            free.y[f],
+            free.vx[f],
+            free.vy[f],
+            heading[m] + StrictMath.toRadians(part.directionDegrees()),
+            turned[m]);
+      }
+    }
+  }
+
+  /**
+   * After everything has fired and every wave has passed: a mother ship whose core was lost breaks
+   * up; the shields recharge; and the hangars launch.
+   */
+  void step(long now, List<SimEvent> out) {
+    if (count == 0) {
+      return;
+    }
+    for (int m = 0; m < count; m++) {
+      if (coreLost[m] && !destroyed[m]) {
+        breakUp(m, now, out);
+      }
+    }
+    for (int m = 0; m < count; m++) {
+      if (destroyed[m]) {
+        continue;
+      }
+      ShipDef ship = classes[m];
+      if (standing(m, PartDef.SHIELD)) {
+        sinceHurt[m] += DT;
+        if (sinceHurt[m] >= ship.shieldDelay()) {
+          shield[m] = StrictMath.min(ship.shield(), shield[m] + ship.shieldRate() * DT);
+        }
+      }
+      cooldown[m] = StrictMath.max(0, cooldown[m] - 1);
+      launch(m);
+    }
+  }
+
+  /**
+   * The core is lost: every part left breaks up, each told of as destroyed, and the ship explodes
+   * once at its centre, as an object of its class's mass, booked on the one who destroyed the core.
+   */
+  private void breakUp(int m, long now, List<SimEvent> out) {
+    destroyed[m] = true;
+    int by = coreBy[m];
+    for (int f = free.count - 1; f >= 0; f--) {
+      if (free.mother[f] == m) {
+        lost[m][free.part[f]] = true;
+        out.add(new SimEvent.ObjectDestroyed(now, free.defs[f].id(), free.x[f], free.y[f], by));
+        free.remove(f);
+      }
+    }
+    shield[m] = 0;
+    vx[m] = 0;
+    vy[m] = 0;
+    double mass = classes[m].mass();
+    if (mass >= tuning.waveLargeMass) {
+      waves.start(x[m], y[m], tuning.waveLargeImpulse, tuning.waveLargeRadius, by, now, out);
+    } else if (mass >= tuning.waveMediumMass) {
+      waves.start(x[m], y[m], tuning.waveMediumImpulse, tuning.waveMediumRadius, by, now, out);
+    } else {
+      waves.start(x[m], y[m], tuning.waveSmallImpulse, tuning.waveSmallRadius, by, now, out);
+    }
+    out.add(new SimEvent.ObjectDestroyed(now, defs[m].id(), x[m], y[m], by));
+  }
+
+  /** Launches a fighter when the hangar may (see the class's comment). */
+  private void launch(int m) {
+    MotherDef kind = kinds[m];
+    if (kind.launchShip().isEmpty()
+        || computers == null
+        || cooldown[m] > 0
+        || launchedCount[m] >= kind.launchTotal()
+        || target(m) < 0) {
+      return;
+    }
+    int slot = -1;
+    int first = computers.motherSlot(m);
+    for (int k = 0; k < kind.launchMost() && slot < 0; k++) {
+      if (ships.destroyed[first + k]) {
+        slot = first + k;
+      }
+    }
+    if (slot < 0) {
+      return;
+    }
+    List<PartDef> parts = kind.parts();
+    for (int p = 0; p < parts.size(); p++) {
+      PartDef part = parts.get(p);
+      if (lost[m][p] || !PartDef.HANGAR.equals(part.kind())) {
+        continue;
+      }
+      ShipDef fighter = null;
+      for (ShipDef each : computers.classes()) {
+        if (each.id().equals(kind.launchShip())) {
+          fighter = each;
+        }
+      }
+      double cos = StrictMath.cos(heading[m]);
+      double sin = StrictMath.sin(heading[m]);
+      double door = heading[m] + StrictMath.toRadians(part.directionDegrees());
+      double out = part.radius() + fighter.radius() + DOOR_GAP;
+      double px = x[m] + cos * part.x() - sin * part.y() + StrictMath.cos(door) * out;
+      double py = y[m] + sin * part.x() + cos * part.y() + StrictMath.sin(door) * out;
+      if (!clearForFighter(px, py, fighter.radius())) {
+        // Its first standing hangar's door is blocked: it waits.
+        return;
+      }
+      launchedCount[m]++;
+      cooldown[m] = (int) StrictMath.round(kind.launchEvery() * SimConstants.TICKS_PER_SECOND);
+      computers.launch(
+          slot,
+          new EnemyDef(
+              defs[m].id() + "-" + launchedCount[m],
+              kind.launchShip(),
+              px,
+              py,
+              StrictMath.toDegrees(door),
+              defs[m].team(),
+              EnemyDef.HUNT,
+              "",
+              "",
+              "",
+              ""));
+      ships.vx[slot] = vx[m];
+      ships.vy[slot] = vy[m];
+      return;
+    }
+  }
+
+  /** Tells whether a fighter fits outside a hangar's door: in the field, in no wall or body. */
+  private boolean clearForFighter(double px, double py, double r) {
+    if (px - r < 0 || py - r < 0 || px + r > level.width() || py + r > level.height()) {
+      return false;
+    }
+    if (walls.contains(px, py) || walls.distanceToNearestEdge(px, py) < r) {
+      return false;
+    }
+    for (int b = 0; b < bodies.count; b++) {
+      double dx = px - bodies.x[b];
+      double dy = py - bodies.y[b];
+      double reach = bodies.defs[b].radius() + r;
+      if (dx * dx + dy * dy < reach * reach) {
+        return false;
+      }
+    }
+    for (int f = 0; f < free.count; f++) {
+      if (free.anchored[f]) {
+        double dx = px - free.x[f];
+        double dy = py - free.y[f];
+        double reach = free.defs[f].radius() + r;
+        if (dx * dx + dy * dy < reach * reach) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Adds the mother ships' own weak gravity at a place to a pull (FX_R07.12): as a gravity point's,
+   * its class's pull at its radius, falling with the square of the distance beyond it, and fading
+   * to nothing at its range. A destroyed ship pulls no more.
+   */
+  void addPull(double px, double py, double[] out) {
+    for (int m = 0; m < count; m++) {
+      MotherDef kind = kinds[m];
+      if (destroyed[m] || kind.pull() == 0) {
+        continue;
+      }
+      double dx = x[m] - px;
+      double dy = y[m] - py;
+      double distance = StrictMath.sqrt(dx * dx + dy * dy);
+      if (distance == 0 || distance >= kind.pullRange()) {
+        continue;
+      }
+      double core = classes[m].radius();
+      double r = StrictMath.max(distance, core);
+      double pull = kind.pull() * (core / r) * (core / r);
+      double fadeStart = kind.pullRange() * 0.8;
+      if (r > fadeStart) {
+        double s = (kind.pullRange() - r) / (kind.pullRange() - fadeStart);
+        pull *= s * s * (3.0 - 2.0 * s);
+      }
+      out[0] += dx / distance * pull;
+      out[1] += dy / distance * pull;
+    }
+  }
+
+  /** Tells whether a mother ship's pull reaches a place. */
+  boolean pulls(double px, double py) {
+    for (int m = 0; m < count; m++) {
+      if (destroyed[m] || kinds[m].pull() == 0) {
+        continue;
+      }
+      double dx = x[m] - px;
+      double dy = y[m] - py;
+      if (dx * dx + dy * dy < kinds[m].pullRange() * kinds[m].pullRange()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** The mother ships as they are now. */
+  List<MotherShipState> states() {
+    locate();
+    List<MotherShipState> states = new ArrayList<>();
+    for (int m = 0; m < count; m++) {
+      List<PartDef> parts = kinds[m].parts();
+      List<MotherShipState.Part> shown = new ArrayList<>();
+      double cos = StrictMath.cos(heading[m]);
+      double sin = StrictMath.sin(heading[m]);
+      for (int p = 0; p < parts.size(); p++) {
+        PartDef part = parts.get(p);
+        int f = body[m][p];
+        double barrel =
+            turretOf[m][p] >= 0 && turrets != null ? turrets.barrel(turretOf[m][p]) : Double.NaN;
+        shown.add(
+            new MotherShipState.Part(
+                MotherShipDef.partName(defs[m].id(), part.id()),
+                part.kind(),
+                x[m] + cos * part.x() - sin * part.y(),
+                y[m] + sin * part.x() + cos * part.y(),
+                part.radius(),
+                f < 0 ? 0 : free.hull[f],
+                part.hull(),
+                f < 0,
+                barrel));
+      }
+      states.add(
+          new MotherShipState(
+              defs[m].id(),
+              classes[m].id(),
+              x[m],
+              y[m],
+              heading[m],
+              vx[m],
+              vy[m],
+              defs[m].team(),
+              classes[m].radius(),
+              kinds[m].length(),
+              shield[m],
+              classes[m].shield(),
+              destroyed[m],
+              !destroyed[m] && standing(m, PartDef.ENGINE),
+              standing(m, PartDef.HANGAR) && !destroyed[m]
+                  ? StrictMath.max(0, kinds[m].launchTotal() - launchedCount[m])
+                  : 0,
+              shown));
+    }
+    return states;
+  }
+
+  /** Adds the mother ships' state to a state sum; a level without them adds nothing. */
+  long hash(long hash) {
+    long h = hash;
+    for (int m = 0; m < count; m++) {
+      h = StateHash.mix(h, Double.doubleToLongBits(x[m]));
+      h = StateHash.mix(h, Double.doubleToLongBits(y[m]));
+      h = StateHash.mix(h, Double.doubleToLongBits(heading[m]));
+      h = StateHash.mix(h, Double.doubleToLongBits(vx[m]));
+      h = StateHash.mix(h, Double.doubleToLongBits(vy[m]));
+      h = StateHash.mix(h, Double.doubleToLongBits(shield[m]));
+      h = StateHash.mix(h, Double.doubleToLongBits(sinceHurt[m]));
+      h = StateHash.mix(h, destroyed[m] ? 1 : 0);
+      h = StateHash.mix(h, waypoint[m]);
+      h = StateHash.mix(h, way[m]);
+      h = StateHash.mix(h, cooldown[m]);
+      h = StateHash.mix(h, launchedCount[m]);
+      for (boolean gone : lost[m]) {
+        h = StateHash.mix(h, gone ? 1 : 0);
+      }
+    }
+    return h;
+  }
+}

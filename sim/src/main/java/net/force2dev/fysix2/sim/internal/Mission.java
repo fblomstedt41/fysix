@@ -1355,7 +1355,24 @@ final class Mission {
   // ---------------------------------------------------------------------------------------------
   // The level's things by name (FX_R10.12)
 
+  /** The level's mother ships, which a mission names as it names any object (docs/adr/0084). */
+  private MotherShips motherShips;
+
+  /** Lets the mission see the mother ships: whether one exists, where it is, its core's hull. */
+  void seeMotherShips(MotherShips ships) {
+    this.motherShips = ships;
+  }
+
+  /** The index of the mother ship of a name, or -1 for none. */
+  private int motherIndex(String name) {
+    return motherShips == null ? -1 : motherShips.index(name);
+  }
+
   private boolean exists(String name) {
+    int m = motherIndex(name);
+    if (m >= 0) {
+      return !motherShips.destroyed[m];
+    }
     int e = enemyIndex(name);
     if (e >= 0) {
       int slot = computers.slotOf(e);
@@ -1378,6 +1395,11 @@ final class Mission {
     if (name.isEmpty()) {
       return !ships.destroyed[PLAYER] && zones.contains(z, ships.x[PLAYER], ships.y[PLAYER]);
     }
+    int m = motherIndex(name);
+    if (m >= 0) {
+      // A mother ship is in a zone when its centre is.
+      return !motherShips.destroyed[m] && zones.contains(z, motherShips.x[m], motherShips.y[m]);
+    }
     int e = enemyIndex(name);
     if (e >= 0) {
       int slot = computers.slotOf(e);
@@ -1394,6 +1416,11 @@ final class Mission {
   private double hull(String name) {
     if (name.isEmpty()) {
       return ships.hull[PLAYER];
+    }
+    int m = motherIndex(name);
+    if (m >= 0) {
+      // A mother ship's hull is its core's.
+      return motherShips.destroyed[m] ? 0 : motherShips.hull(m);
     }
     int e = enemyIndex(name);
     if (e >= 0) {

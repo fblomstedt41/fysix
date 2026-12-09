@@ -58,7 +58,12 @@ public record FreeBodyState(
      * A crystal of Samlarkamp (FX_R07.03.13, FX_R09.01.07): anchored at home, loose when dropped; a
      * carried crystal is not in the world.
      */
-    CRYSTAL
+    CRYSTAL,
+    /**
+     * A part of a mother ship (FX_R03.12, docs/adr/0084): anchored, moved by its ship; its kind and
+     * its ship are in {@link WorldView#motherShips()}, where the ship's parts are drawn from.
+     */
+    PART
   }
 
   /** Copies the outline. */

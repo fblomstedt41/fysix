@@ -391,7 +391,16 @@ public final class GameView {
       anyoneFiring |= firing;
       double wanted =
           autoZoom
-              ? zooms.get(slot).update(view, state, tuning, aspect, seconds, firing ? 0.5 : 1.0)
+              ? zooms
+                  .get(slot)
+                  .update(
+                      view,
+                      state,
+                      view.status(slot).team(),
+                      tuning,
+                      aspect,
+                      seconds,
+                      firing ? 0.5 : 1.0)
               : fixedHalf();
       // Held, the full-zoom key shows the largest view whatever the player's own zoom, so the view
       // asked for is scaled up by it (FX_R08.11).

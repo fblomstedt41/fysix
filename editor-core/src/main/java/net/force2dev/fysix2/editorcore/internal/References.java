@@ -6,6 +6,7 @@ import java.util.Map;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
 
 /**
  * The fields of a level's objects that name another object of the level: a moon's body, and a
@@ -30,7 +31,8 @@ public final class References {
           new Reference(BodyDef.class, "orbit.around", ObjectKind.BODY),
           new Reference(EnemyDef.class, "path", ObjectKind.PATH),
           new Reference(EnemyDef.class, "zone", ObjectKind.ZONE),
-          new Reference(EnemyDef.class, "escort", ObjectKind.ENEMY));
+          new Reference(EnemyDef.class, "escort", ObjectKind.ENEMY),
+          new Reference(MotherShipDef.class, "path", ObjectKind.PATH));
 
   private References() {}
 

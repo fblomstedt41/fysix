@@ -175,5 +175,6 @@
   "balls" : [ ],
   "crystals" : [ ],
   "bases" : [ ],
-  "holdZones" : [ ]
+  "holdZones" : [ ],
+  "motherShips" : [ ]
 }

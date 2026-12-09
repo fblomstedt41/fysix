@@ -16,6 +16,7 @@ import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WaveDef;
 
@@ -160,6 +161,12 @@ public final class Editor {
           changed = RecordFields.with(changed, field, "");
         }
       }
+    }
+    if (changed instanceof MotherShipDef mother
+        && set.path().equals("behaviour")
+        && !MotherShipDef.PATH.equals(mother.behaviour())) {
+      // A mother ship names a path only while it follows one (docs/adr/0084).
+      changed = RecordFields.with(changed, "path", "");
     }
     List<LevelObject> objects = new ArrayList<>(state.objects());
     objects.set(at, new LevelObject(object.id(), changed));

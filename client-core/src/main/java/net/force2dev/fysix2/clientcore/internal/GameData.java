@@ -82,13 +82,17 @@ public final class GameData {
   /** The level of each mission in {@link #missions}. */
   final List<LevelDef> missionLevels = new ArrayList<>();
 
-  /** The ship classes of the enemy types, which the computer flies (FX_R12.06). */
+  /**
+   * The ship classes of the enemy types, which the computer flies (FX_R12.06), and last the mother
+   * ship, which the simulation moves (docs/adr/0084).
+   */
   static final List<String> ENEMY_SHIPS =
       List.of(
           "data/ships/enemy-drone.json",
           "data/ships/enemy-fighter.json",
           "data/ships/enemy-bomber.json",
-          "data/ships/enemy-minelayer.json");
+          "data/ships/enemy-minelayer.json",
+          "data/ships/enemy-carrier.json");
 
   /**
    * The ship classes a player may fly, every one open from the start (FX_R03.04, FX_R13.10,

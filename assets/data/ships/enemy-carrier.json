@@ -1,0 +1,300 @@
+{
+  "formatVersion": 5,
+  "id": "enemy-carrier",
+  "shape": [
+    {
+      "x": 176,
+      "y": 0
+    },
+    {
+      "x": 130,
+      "y": 58
+    },
+    {
+      "x": 60,
+      "y": 72
+    },
+    {
+      "x": -110,
+      "y": 72
+    },
+    {
+      "x": -176,
+      "y": 30
+    },
+    {
+      "x": -176,
+      "y": -30
+    },
+    {
+      "x": -110,
+      "y": -72
+    },
+    {
+      "x": 60,
+      "y": -72
+    },
+    {
+      "x": 130,
+      "y": -58
+    }
+  ],
+  "radius": 180,
+  "mass": 400,
+  "engineForce": 3200,
+  "turnRate": 8,
+  "hull": 1000,
+  "shield": 200,
+  "shieldDelay": 4,
+  "shieldRate": 25,
+  "energy": 0,
+  "energyRate": 0,
+  "fuel": 0,
+  "fuelMass": 0,
+  "weapons": [
+    "spreader"
+  ],
+  "equipment": {},
+  "magazines": {},
+  "mother": {
+    "parts": [
+      {
+        "id": "bog",
+        "kind": "hull",
+        "x": 145,
+        "y": 0,
+        "radius": 28,
+        "hull": 150,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "babord1",
+        "kind": "hull",
+        "x": 115,
+        "y": 34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "babord2",
+        "kind": "hull",
+        "x": 60,
+        "y": 34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "babord3",
+        "kind": "hull",
+        "x": 5,
+        "y": 34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "babord4",
+        "kind": "hull",
+        "x": -50,
+        "y": 34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "babord5",
+        "kind": "hull",
+        "x": -105,
+        "y": 34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "styrbord1",
+        "kind": "hull",
+        "x": 115,
+        "y": -34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "styrbord2",
+        "kind": "hull",
+        "x": 60,
+        "y": -34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "styrbord3",
+        "kind": "hull",
+        "x": 5,
+        "y": -34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "styrbord4",
+        "kind": "hull",
+        "x": -50,
+        "y": -34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "styrbord5",
+        "kind": "hull",
+        "x": -105,
+        "y": -34,
+        "radius": 30,
+        "hull": 120,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "sköld",
+        "kind": "shield",
+        "x": 95,
+        "y": 0,
+        "radius": 20,
+        "hull": 150,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "kärna",
+        "kind": "core",
+        "x": 15,
+        "y": 0,
+        "radius": 24,
+        "hull": 300,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "hangar",
+        "kind": "hangar",
+        "x": -40,
+        "y": -58,
+        "radius": 18,
+        "hull": 150,
+        "weapon": "",
+        "directionDegrees": -90,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "motor",
+        "kind": "engine",
+        "x": -150,
+        "y": 0,
+        "radius": 26,
+        "hull": 200,
+        "weapon": "",
+        "directionDegrees": 0,
+        "fieldOfViewDegrees": 0,
+        "turnRate": 0
+      },
+      {
+        "id": "framtorn-babord",
+        "kind": "turret",
+        "x": 75,
+        "y": 66,
+        "radius": 10,
+        "hull": 80,
+        "weapon": "spreader",
+        "directionDegrees": 60,
+        "fieldOfViewDegrees": 220,
+        "turnRate": 90
+      },
+      {
+        "id": "framtorn-styrbord",
+        "kind": "turret",
+        "x": 75,
+        "y": -66,
+        "radius": 10,
+        "hull": 80,
+        "weapon": "spreader",
+        "directionDegrees": -60,
+        "fieldOfViewDegrees": 220,
+        "turnRate": 90
+      },
+      {
+        "id": "aktertorn-babord",
+        "kind": "turret",
+        "x": -95,
+        "y": 66,
+        "radius": 10,
+        "hull": 80,
+        "weapon": "spreader",
+        "directionDegrees": 120,
+        "fieldOfViewDegrees": 220,
+        "turnRate": 90
+      },
+      {
+        "id": "aktertorn-styrbord",
+        "kind": "turret",
+        "x": -95,
+        "y": -66,
+        "radius": 10,
+        "hull": 80,
+        "weapon": "spreader",
+        "directionDegrees": -120,
+        "fieldOfViewDegrees": 220,
+        "turnRate": 90
+      }
+    ],
+    "maxSpeed": 25,
+    "sight": 1500,
+    "standoff": 500,
+    "launchShip": "enemy-drone",
+    "launchEvery": 8,
+    "launchMost": 2,
+    "launchTotal": 6,
+    "pull": 6,
+    "pullRange": 700
+  }
+}
