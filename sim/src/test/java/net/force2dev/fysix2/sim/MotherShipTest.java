@@ -429,6 +429,53 @@ class MotherShipTest {
   }
 
   @Test
+  @Krav("FX_R03.12")
+  void aShipComesBackAtAnotherStartPointWhenAMotherShipLiesOverItsOwn() {
+    // The ship of slot 1 is destroyed at once and comes back after a minute, when the mother ship
+    // following its path lies over its own start point: it comes back at another.
+    LevelDef level =
+        TestWorlds.level(8000, 8000)
+            .spawn(500, 500, 0)
+            .spawn(2400, 3000, 90)
+            .spawn(7000, 7000, 0)
+            .path(
+                new PathDef("vägen", List.of(new Point(1000, 3000), new Point(7000, 3000)), false))
+            .motherShip(
+                new MotherShipDef(
+                    "moder", "carrier", 1000, 3000, 0, 1, MotherShipDef.PATH, "vägen"))
+            .build();
+    MatchSetup setup = match(level, carrier(), pilot(0), pilot(1));
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                setup.level(),
+                TestWorlds.tuningWith(Map.of("respawn.delay", 60.0)),
+                setup.rules(),
+                setup.weapons(),
+                setup.pilots(),
+                setup.seed(),
+                setup.mode(),
+                setup.ships()));
+    sim.step(
+        new TickInput(
+            sim.tick(),
+            List.of(PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE),
+            List.of(new net.force2dev.fysix2.sim.api.Command.Explode(2400, 3010, 20000, 400))),
+        e -> {});
+    run(sim, 61 * 120, Map.of());
+    MotherShipState mother = state(sim);
+    assertTrue(
+        Math.hypot(mother.x() - 2400, mother.y() - 3000) < mother.radius(),
+        "the mother ship lies over the start point: " + mother.x());
+    ShipState back = sim.view().ship(1);
+    assertFalse(sim.view().status(1).destroyed(), "it came back");
+    assertTrue(sim.view().status(1).lives() < 3, "it was destroyed");
+    assertTrue(
+        Math.hypot(back.x() - mother.x(), back.y() - mother.y()) > mother.radius(),
+        "it came back clear of the mother ship: " + back);
+  }
+
+  @Test
   @Krav("FX_R12.08")
   void itStopsShortOfABodyInItsWayRatherThanEnterIt() {
     LevelDef level =

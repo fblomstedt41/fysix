@@ -309,6 +309,7 @@ public final class World implements Simulation {
     if (teamPlay.byTeam) {
       respawns.serveBy(teamPlay);
     }
+    respawns.avoid(motherShips);
     this.mines = new Mines(ships, free, combat);
     this.pickups =
         new Pickups(level.pickups(), ships, tuning, missionDef != null ? players : ships.count);

@@ -1,0 +1,69 @@
+{
+  "formatVersion": 8,
+  "name": "Moderskeppsprovet",
+  "width": 6000.0,
+  "height": 4000.0,
+  "walls": [],
+  "bodies": [],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 3978.0,
+      "y": 2000.0,
+      "headingDegrees": 180.0,
+      "team": -1
+    },
+    {
+      "x": 3075.0,
+      "y": 2522.0,
+      "headingDegrees": -90.0,
+      "team": -1
+    }
+  ],
+  "uniformGravity": {
+    "x": 0.0,
+    "y": 0.0
+  },
+  "deadlyWalls": false,
+  "description": "Provbana för renderingen: moderskeppet Härskaren håller platsen mitt på fältet, spelare 1 framför dess bog och spelare 2 inom räckhåll för ett torn.",
+  "builder": "Fysix",
+  "edge": "wall",
+  "drag": 0.0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "none",
+  "minView": 160.0,
+  "maxView": 2400.0,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [],
+  "turrets": [],
+  "pickups": [],
+  "containers": [],
+  "mines": [],
+  "enemies": [],
+  "paths": [],
+  "waves": [],
+  "doors": [],
+  "cargo": [],
+  "flags": [],
+  "balls": [],
+  "crystals": [],
+  "bases": [],
+  "holdZones": [],
+  "motherShips": [
+    {
+      "id": "Härskaren",
+      "ship": "enemy-carrier",
+      "x": 3000.0,
+      "y": 2000.0,
+      "headingDegrees": 0.0,
+      "team": 2,
+      "behaviour": "guard",
+      "path": ""
+    }
+  ]
+}

@@ -752,6 +752,25 @@ final class MotherShips {
     }
   }
 
+  /**
+   * Tells whether a circle lies within a mother ship's radius of its centre: over its hull, where
+   * its parts are or between them.
+   */
+  boolean covers(double px, double py, double r) {
+    for (int m = 0; m < count; m++) {
+      if (destroyed[m]) {
+        continue;
+      }
+      double dx = x[m] - px;
+      double dy = y[m] - py;
+      double reach = classes[m].radius() + r;
+      if (dx * dx + dy * dy < reach * reach) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** Tells whether a mother ship's pull reaches a place. */
   boolean pulls(double px, double py) {
     for (int m = 0; m < count; m++) {
