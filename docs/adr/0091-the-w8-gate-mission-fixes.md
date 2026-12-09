@@ -45,6 +45,32 @@ A lone player's Samlaren is played as before: a ship lost with crystals on board
 
 **The scripted run** is now 40.8 s and 8.47 fuel (38.8 s and 8.0 before: the start is 350 e farther west), within the third star's 54 s and 12 with more than a quarter to spare.
 
+### D2 Belägringen: the turret and the engine count only while the core stands
+
+**What was wrong.** When the core goes, every part left breaks up and is told as destroyed (`0084`), in the same step. The goals `tornet` and `motorn` (Destroy) were then reached with it, so a pilot who took out the hangar, the bow and the generator, then a hull section and the core from the side, won with three stars and never fired at the turret or the engine.
+
+**What was done, in data** (`missions/belagringen.json`). A counter `utslagna` counts the turret and the engine as each is destroyed (events `tornet utslaget`, `motorn utslagen`, set off by the trigger `destroyed` of each part). An event before them in the file, `kärnan för tidigt`, set off when the core is destroyed while the counter is below two, tells `för tidigt` ("Kärnan gick innan tornet och motorn var utslagna, och tog dem med sig. De skulle slås ut först.") and ends the mission lost. Events are judged in the file's order within a step, so in the step the core takes the turret with it, the count is still below two. The briefing says it ("går kärnan före tornet och motorn tar den dem med sig, och då är uppdraget förlorat"), and so does the summary of a lost mission.
+
+**Why not "the core may be hurt only once they are gone".** That is the mother ship's rule (the shield generator keeps the core whole), and the format has nothing to add a part to it. A rule that parts broken by the core's loss do not count for the player would be a change of `0084`, and the reviewer names it as the customer's question. The data fix gives the same verdict, the mission is not won that way, and tells the player why.
+
+**What remains.** In the step the core goes, the goals `tornet` and `motorn` are still settled as reached, before the event ends the mission: a goal once settled is not changed (`Mission.settle`). The results then show a lost mission whose list of goals has them ticked; the board and the summary say why it was lost.
+
+**The tests** (`BelagringenTest`, the reviewer's pilot as `Siege` with a plan of parts and sides):
+
+| The flight | Test | Before | After |
+|---|---|---|---|
+| Plan B: hangar, bow, generator, then `babord3` and the core from port | `theTurretAndTheEngineAreNotKnockedOutForThePlayerByBlowingUpTheCoreFirst` | **won** at 81.8 s with three stars (the reviewer: 81.8 s) | lost at 81.8 s, told `för tidigt` |
+| Plan A: hangar, bow, generator, the engine and the core from astern; the turret skipped | (flown with the probe, not kept as a test: the same event ends it) | **won** at 107.3 s with one star (107.3 s) | lost at 107.3 s, told `för tidigt` |
+| The script | `belagringenIsWonFromTheMenuPartByPart` | won at 94.7 s with three stars | the same |
+
+### D3 Belägringen: the text after the engine names the core's open side
+
+`motor` said "Kärnan ligger öppen bakom generatorn: skjut den framifrån". From ahead the armour `pansar` (hull 500) and the hull sections cover the core; from astern the engine's gap is open. It now says "Kärnan ligger öppen bakifrån, i luckan där motorn satt: skjut den därifrån." `Siege`'s comment, which said "the core from ahead" while its code fired from astern, is corrected.
+
+**The test** (`theTextAfterTheEngineSendsThePlayerToTheSideTheCoreIsOpenFrom`) reads the side the text names ("bakifrån" or "framifrån") and flies a pilot that does what the texts say: hangar, bow and generator from ahead, the turret from above and astern, the engine from astern, and the core from the side named. It asks that the mission is won and the core goes within 20 s of the engine.
+- **Before:** the core from ahead went 58.5 s after the engine (86.9 → 145.4 s), won with one star (the reviewer: 58.4 s).
+- **After:** 7.8 s after it (86.9 → 94.7 s), won with three stars.
+
 ## What was not done, and why
 
 - **D5** (Boll on Brunnarna) is the bots builder's.
