@@ -67,8 +67,14 @@ final class TeamMatches {
         m.friendlyFire());
   }
 
-  /** What a match came to. */
-  record Result(int winner, List<Integer> scores, long ticks, boolean atLimit, int points) {}
+  /** What a match came to, and the kinds of points scored in it, each once, in order. */
+  record Result(
+      int winner,
+      List<Integer> scores,
+      long ticks,
+      boolean atLimit,
+      int points,
+      List<SimEvent.Score> kinds) {}
 
   /**
    * Plays a match of fighters flown by medium bots to its end: the given teams in slot order, a
@@ -101,6 +107,7 @@ final class TeamMatches {
     }
     SplittableRandom random = new SplittableRandom(seed);
     int points = 0;
+    List<SimEvent.Score> kinds = new ArrayList<>();
     long most = (long) (seconds * 120) + 1;
     while (!sim.view().match().over()) {
       if (sim.tick() > most) {
@@ -120,11 +127,16 @@ final class TeamMatches {
       List<SimEvent> events = new ArrayList<>();
       sim.step(new TickInput(sim.tick(), inputs, List.of()), events::add);
       for (SimEvent event : events) {
-        points += event instanceof SimEvent.Scored s ? s.points() : 0;
+        if (event instanceof SimEvent.Scored s) {
+          points += s.points();
+          if (!kinds.contains(s.how())) {
+            kinds.add(s.how());
+          }
+        }
       }
     }
     List<Integer> scores = sim.view().teams().scores();
     boolean atLimit = limit > 0 && scores.stream().anyMatch(s -> s >= limit);
-    return new Result(sim.view().match().winner(), scores, sim.tick(), atLimit, points);
+    return new Result(sim.view().match().winner(), scores, sim.tick(), atLimit, points, kinds);
   }
 }

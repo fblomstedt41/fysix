@@ -294,12 +294,14 @@ public final class DuelRecording {
     if (MatchSetup.MISSION.equals(words[0])) {
       return playMission(data, build, replay, words);
     }
-    // A team mode's word is the mode, its limit of points and its length (docs/adr/0081).
+    // A team mode's word is the mode, its limit of points and its length (docs/adr/0081); any
+    // other mode's is the mode alone (docs/adr/0088).
     String[] team = words[0].split("/", -1);
     String mode = team[0];
     if (words.length < 4
-        || !(List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST, MatchSetup.WAVES)
-                .contains(mode)
+        || !((List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST, MatchSetup.WAVES)
+                    .contains(mode)
+                && team.length == 1)
             || (LevelDef.TEAM_MODES.contains(mode) && team.length == 3))) {
       throw new ReplayException("the recording is not of a match: " + replay.header().setup());
     }
@@ -357,20 +359,27 @@ public final class DuelRecording {
     } catch (IllegalArgumentException e) {
       throw new ReplayException("the recording's setup is damaged: " + replay.header().setup());
     }
-    Simulation simulation =
-        Simulations.create(
-            new MatchSetup(
-                data.levels.get(level),
-                data.tuning,
-                played,
-                data.weapons(),
-                pilots,
-                replay.header().seed(),
-                mode,
-                data.enemyShips,
-                null,
-                net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
-                limit));
+    MatchSetup setup =
+        new MatchSetup(
+            data.levels.get(level),
+            data.tuning,
+            played,
+            data.weapons(),
+            pilots,
+            replay.header().seed(),
+            mode,
+            data.enemyShips,
+            null,
+            net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
+            limit);
+    // A line this game cannot have written, such as a team the mode does not have: refused as a
+    // damaged recording, as a mission's is (docs/adr/0088).
+    List<String> problems = Simulations.check(setup);
+    if (!problems.isEmpty()) {
+      throw new ReplayException(
+          "the recording's setup is damaged: " + replay.header().setup() + ": " + problems);
+    }
+    Simulation simulation = Simulations.create(setup);
     ReplayHeader current =
         header(
             data,

@@ -19,10 +19,12 @@ import org.junit.jupiter.api.Test;
  * levels, which are mirrored, each team wins half the matches, 50 ± 5 %. Every level is played in
  * each of its team modes, two medium bots against two, with the slots swapped: for each seed team 0
  * plays once in the first two slots and once in the last two, so that the order the simulation
- * takes the ships in favours neither team. A draw counts half to each. The matches last at most two
- * minutes and are won at three points; the test shows that they end, and how many end with points
- * scored and how many at the limit. Too long for every commit: it runs in {@code check}. The
- * numbers go to build/bots/lag.md in this module.
+ * takes the ships in favours neither team. A draw counts half to each, so a level and mode where no
+ * one scores would be even by draws alone: on every level and mode at least a fifth of the matches
+ * must end with points scored (docs/adr/0088). The matches last at most two minutes and are won at
+ * three points; the test shows that they end, and how many end with points scored and how many at
+ * the limit. Too long for every commit: it runs in {@code check}. The numbers go to
+ * build/bots/lag.md in this module.
  */
 @Tag("slow")
 class TeamBalanceTest {
@@ -33,6 +35,9 @@ class TeamBalanceTest {
   private static final double SECONDS = 120;
 
   private static final int LIMIT = 3;
+
+  /** The least share of a level and mode's matches that must end with points scored. */
+  private static final double SCORED_FLOOR = 0.2;
 
   /** What a level and mode came to. */
   record Row(
@@ -78,16 +83,24 @@ class TeamBalanceTest {
     }
     write(rows, (System.nanoTime() - start) / 1e9);
     List<String> off = new ArrayList<>();
+    List<String> scoreless = new ArrayList<>();
     int withPoints = 0;
     int matches = 0;
     for (Row row : rows) {
       if (StrictMath.abs(row.share0() - 0.5) > 0.05) {
         off.add(row.level() + " " + row.mode() + ": " + row.share0());
       }
+      if (row.withPoints() < SCORED_FLOOR * row.matches()) {
+        scoreless.add(row.level() + " " + row.mode() + ": " + row.withPoints());
+      }
       withPoints += row.withPoints();
       matches += row.matches();
     }
     assertTrue(off.isEmpty(), "a team's share beyond 50 ± 5 %: " + off);
+    assertTrue(
+        scoreless.isEmpty(),
+        "fewer than a fifth of the matches end with points scored, so draws make the share: "
+            + scoreless);
     assertTrue(
         withPoints * 2 > matches,
         "most matches end with points scored: " + withPoints + " of " + matches);
@@ -99,7 +112,8 @@ class TeamBalanceTest {
         String.format(
             Locale.ROOT,
             "Two medium bots against two, %d seeds a level and mode, each played twice with the"
-                + " slots swapped; at most %d s, won at %d points; a draw counts half. %.0f s.%n%n",
+                + " slots swapped; at most %d s, won at %d points; a draw counts half; at least a"
+                + " fifth of each row's matches end with points. %.0f s.%n%n",
             SEEDS,
             (int) SECONDS,
             LIMIT,

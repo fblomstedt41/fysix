@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.clientcore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -10,6 +11,8 @@ import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.internal.DuelRecording;
 import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.session.api.ReplayException;
+import net.force2dev.fysix2.session.api.ReplayHeader;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -102,6 +105,46 @@ class TeamGameTest {
         recorded.endHash(),
         DuelRecording.play(GameSessionTest.data(Map.of()), "test-build", recorded),
         "it plays back");
+  }
+
+  @Test
+  @Krav("FX_R18.09")
+  void aDamagedMatchLineIsRefusedAsADamagedRecordingNotAsAnyOtherError() {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), new MemoryHome());
+    game.press("Enter");
+    mode(game, "Erövra flaggan");
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    game.press("Escape");
+    game.select("Avbryt matchen");
+    game.press("Enter");
+    Replay recorded = game.recordings.get(0);
+    String setup = recorded.header().setup();
+    assertTrue(setup.startsWith("flag/3/") && setup.endsWith(":1"), setup);
+    // A duel's word with a team mode's limit and length; a slot of a third team in a flag match.
+    for (String damaged :
+        List.of(setup.replaceFirst("^flag/", "duel/"), setup.replaceFirst(":1$", ":2"))) {
+      ReplayHeader header = recorded.header();
+      Replay broken =
+          new Replay(
+              new ReplayHeader(
+                  header.build(),
+                  header.levelChecksum(),
+                  header.dataChecksum(),
+                  header.players(),
+                  header.seed(),
+                  damaged),
+              recorded.steps(),
+              recorded.endHash());
+      ReplayException error =
+          assertThrows(
+              ReplayException.class,
+              () -> DuelRecording.play(GameSessionTest.data(Map.of()), "test-build", broken),
+              damaged);
+      assertTrue(error.getMessage().contains(damaged), error.getMessage());
+    }
   }
 
   @Test

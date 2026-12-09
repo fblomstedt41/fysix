@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The duel bot plays each team mode by its priorities (docs/adr/0063, 0081): on a shipped level of
- * each, two bots against two score what the mode scores, and the match ends.
+ * each, two bots against two score what the mode scores, and nothing else, and the match ends.
  */
 class TeamBotsTest {
 
@@ -39,13 +39,20 @@ class TeamBotsTest {
     for (Object[] mode : MODES) {
       LevelDef level = TeamMatches.level((String) mode[1]);
       int points = 0;
+      List<SimEvent.Score> kinds = new ArrayList<>();
       for (long seed = 1; seed <= 4 && points == 0; seed++) {
         TeamMatches.Result result =
             TeamMatches.play(level, (String) mode[0], 120, 3, seed, 0, 0, 1, 1);
         assertTrue(result.ticks() <= 120 * 120, mode[0] + " ended");
         points += result.points();
+        for (SimEvent.Score kind : result.kinds()) {
+          if (!kinds.contains(kind)) {
+            kinds.add(kind);
+          }
+        }
       }
       assertTrue(points > 0, mode[0] + ": the bots scored in four matches of two minutes");
+      assertEquals(List.of(mode[2]), kinds, mode[0] + " scores its own kind of points only");
     }
   }
 
