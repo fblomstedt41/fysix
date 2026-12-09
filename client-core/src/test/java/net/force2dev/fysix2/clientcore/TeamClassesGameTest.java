@@ -98,6 +98,105 @@ class TeamClassesGameTest {
         "every mode the game has");
   }
 
+  /** Moves player 1's class row on to the bomber with the first of its equipment. */
+  private static void bomber(GameSessionTest.Game game) {
+    game.selectNth(CLASS_ROW, 1);
+    for (int press = 0;
+        press < 20 && !selectedValue(game).equals("bombare, efterbrännare");
+        press++) {
+      game.press("Right");
+    }
+    assertEquals("bombare, efterbrännare", selectedValue(game));
+  }
+
+  private static String selectedValue(GameSessionTest.Game game) {
+    return game.menu().rows().get(game.menu().selected()).value();
+  }
+
+  @Test
+  @Krav("FX_R13.10")
+  void everyModeWithPlayersChoicesFliesTheClassChosen() throws IOException {
+    // Each mode is started with player 1 in the bomber, and left again from the pause.
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), new MemoryHome());
+    game.press("Enter");
+    List<String> flown = new ArrayList<>();
+    for (String mode :
+        List.of(
+            "Duell",
+            "Lopp",
+            "Lopp, först i mål",
+            "Vågor",
+            "Strid",
+            "Erövra flaggan",
+            "Samlarkamp",
+            "Boll",
+            "Håll zonen")) {
+      game.select("Läge");
+      for (int i = 0; i < 12 && !mode.equals(game.value("Läge")); i++) {
+        game.press("Right");
+      }
+      assertEquals(mode, game.value("Läge"));
+      bomber(game);
+      game.select("Starta");
+      game.press("Enter");
+      assertTrue(game.session.matchVisible(), mode + ": the match starts");
+      assertEquals(radius("bomber"), game.session.view().ship(0).radius(), 1e-9, mode);
+      flown.add(mode);
+      game.press("Escape");
+      game.select("Avbryt matchen");
+      game.press("Enter");
+      game.press("Enter");
+    }
+    assertEquals(9, flown.size(), "every mode but Uppdrag: " + flown);
+  }
+
+  @Test
+  void aClassThatCannotLiftOffAPlayersOwnLevelIsRefusedAndTheSetupSaysSo() throws IOException {
+    // A player's own level is judged with the fighter alone. A level pulling 140 e/s² down at its
+    // start points: the fighter's engine lifts it off with its heaviest load (163 e/s²), the
+    // bomber's not (120 e/s², docs/adr/0080). Chosen in the bomber, the setup stays and says so.
+    String twins =
+        java.nio.file.Files.readString(
+            Path.of(System.getProperty("fysix.assets")).resolve("levels/tvillingarna.json"));
+    String heavy =
+        twins
+            .replaceFirst("\"name\"\\s*:\\s*\"[^\"]*\"", "\"name\": \"Tung\"")
+            .replaceFirst(
+                "\"uniformGravity\"\\s*:\\s*\\{[^}]*\\}",
+                "\"uniformGravity\": {\"x\": 0, \"y\": -140}");
+    assertTrue(heavy.contains("\"y\": -140"), "the level pulls down");
+    MemoryHome home = new MemoryHome();
+    home.files.put("banor/tung.json", heavy.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    ClientFixtures.Kept log = new ClientFixtures.Kept();
+    GameSessionTest.Game game = new GameSessionTest.Game(Map.of(), null, log, home);
+    assertEquals(List.of(), game.menu().lines(), "the game opens with the level");
+    game.press("Enter");
+    game.select("Bana");
+    for (int i = 0; i < 8 && !"Tung (egen)".equals(game.value("Bana")); i++) {
+      game.press("Right");
+    }
+    assertEquals("Tung (egen)", game.value("Bana"));
+    bomber(game);
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(!game.session.matchVisible(), "no match starts");
+    assertTrue(
+        game.menu().lines().contains("Ett av de valda skeppen kan inte spelas på den här banan"),
+        game.menu().lines().toString());
+    assertEquals(1, log.count("WARNING the match cannot be played"), log.lines.toString());
+    // In the fighter it starts.
+    game.selectNth(CLASS_ROW, 1);
+    for (int press = 0;
+        press < 20 && !selectedValue(game).equals("jagare, efterbrännare");
+        press++) {
+      game.press("Right");
+    }
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible(), "the fighter lifts off it");
+  }
+
   @Test
   @Krav({"FX_R13.10", "FX_R18.09", "FX_R09.09"})
   void aTeamMatchOfMixedClassesIsRecordedWithEachSlotsClassAndTeamAndPlaysBack()

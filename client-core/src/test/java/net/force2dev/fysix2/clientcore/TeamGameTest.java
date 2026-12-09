@@ -59,8 +59,25 @@ class TeamGameTest {
     assertEquals(1, game.session.view().status(1).team());
     assertEquals(0, game.session.view().status(2).team());
     List<String> shown = new ArrayList<>();
+    // Each free place's ship is flown: it uses its engine, turns and fires.
+    boolean[] thrust = new boolean[6];
+    boolean[] turned = new boolean[6];
+    boolean[] fired = new boolean[6];
     for (int f = 0; f < 60 * 130 && game.menu() == null; f++) {
       game.session.frame(GameSessionTest.FRAME);
+      if (game.session.matchVisible()) {
+        var view = game.session.view();
+        for (int slot = 1; slot < 6; slot++) {
+          thrust[slot] |= view.ship(slot).thrust() > 0;
+          turned[slot] |= view.ship(slot).turnRate() != 0;
+        }
+        for (int s = 0; s < view.shotCount(); s++) {
+          int owner = view.shot(s).owner();
+          if (owner >= 0 && owner < 6) {
+            fired[owner] = true;
+          }
+        }
+      }
       if (f % 60 == 0) {
         for (GamePane pane : game.session.panes(1280, 720)) {
           assertEquals(1, pane.hud().size(), "a block for the one person, none for the bots");
@@ -69,6 +86,9 @@ class TeamGameTest {
           }
         }
       }
+    }
+    for (int slot = 1; slot < 6; slot++) {
+      assertTrue(thrust[slot] && turned[slot] && fired[slot], "free place " + slot + " was flown");
     }
     assertTrue(shown.stream().anyMatch(l -> l.startsWith("Röda ")), "the points: " + shown);
     assertTrue(shown.stream().anyMatch(l -> l.contains(" s kvar, först till 3")), shown.toString());

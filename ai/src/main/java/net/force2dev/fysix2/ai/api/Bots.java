@@ -94,7 +94,7 @@ public final class Bots {
       PersonalitiesDef personalities,
       PersonalitiesDef.Personality who) {
     return new RivalBot(
-        who.name(),
+        who,
         personalities.keepAway(who),
         new DuelBot(
             Personalities.behaviour(bots.behaviour(), personalities.effects(), who),

@@ -4,23 +4,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.internal.AutoZoom;
 import net.force2dev.fysix2.clientcore.internal.ClientTuning;
+import net.force2dev.fysix2.clientcore.internal.GameView;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MotherShipDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.MotherShipState;
 import net.force2dev.fysix2.sim.api.Pilot;
+import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
@@ -43,6 +51,13 @@ class MotherShipCameraTest {
 
   /** The shipped mother ship guarding at (10 000, 10 000), nose along x, of team 1. */
   private static WorldView carrierWorld() {
+    return Simulations.create(
+            carrierMatch(new SpawnDef(2000, 2000, 0), new SpawnDef(18_000, 18_000, 0)))
+        .view();
+  }
+
+  /** A match of two fighters of team 0 at the start points, with that mother ship. */
+  private static MatchSetup carrierMatch(SpawnDef first, SpawnDef second) {
     LevelDef bare =
         new LevelDef(
             FormatVersion.LEVEL,
@@ -52,7 +67,7 @@ class MotherShipCameraTest {
             List.of(),
             List.of(),
             List.of(),
-            List.of(new SpawnDef(2000, 2000, 0), new SpawnDef(18_000, 18_000, 0)),
+            List.of(first, second),
             new Point(0, 0),
             false);
     LevelDef level =
@@ -65,19 +80,17 @@ class MotherShipCameraTest {
             read("data/weapons/bomb.json", Formats::readWeapon),
             read("data/weapons/spreader.json", Formats::readWeapon));
     RuleSet rules = read("data/rules/modern.json", Formats::readRules);
-    return Simulations.create(
-            new MatchSetup(
-                level,
-                ClientFixtures.tuning(),
-                rules,
-                weapons,
-                List.of(new Pilot(fighter, 0, 3), new Pilot(fighter, 0, 3)),
-                0L,
-                MatchSetup.DUEL,
-                List.of(
-                    read("data/ships/enemy-carrier.json", Formats::readShip),
-                    read("data/ships/enemy-drone.json", Formats::readShip))))
-        .view();
+    return new MatchSetup(
+        level,
+        ClientFixtures.tuning(),
+        rules,
+        weapons,
+        List.of(new Pilot(fighter, 0, 3), new Pilot(fighter, 0, 3)),
+        0L,
+        MatchSetup.DUEL,
+        List.of(
+            read("data/ships/enemy-carrier.json", Formats::readShip),
+            read("data/ships/enemy-drone.json", Formats::readShip)));
   }
 
   private static LevelDef withMother(LevelDef level, MotherShipDef mother) {
@@ -178,5 +191,46 @@ class MotherShipCameraTest {
     assertTrue(zoom.wanted(world, far, 0, TUNING, ASPECT) > OPEN, "held a quarter farther out");
     ShipState farther = at(10_000, 10_000 + 76 + 1600, 6);
     assertEquals(OPEN, zoom.wanted(world, farther, 0, TUNING, ASPECT), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R08.04")
+  void theGamesCameraFramesTheMotherShipForASecondPlayerByThatPlayersTeam() {
+    // Player 2 flies slot 1, of team 0, within fighting distance of the mother ship of team 1;
+    // player 1 is far away. The game's camera asks the zoom by the slot's team, not its number:
+    // slot 1 taken for team 1 would see the mother ship as its own and keep the open view.
+    MatchSetup setup =
+        carrierMatch(new SpawnDef(2000, 2000, 0), new SpawnDef(10_000, 10_000 + 76 + 1000, 0));
+    Simulation sim = Simulations.create(setup);
+    SettingsDef settings = InputMapperTest.shipped();
+    GameView picture =
+        new GameView(
+            setup.level(),
+            setup.tuning(),
+            setup.pilots().get(0).ship(),
+            setup.weapons(),
+            setup.rules(),
+            settings,
+            List.of(0, 1),
+            List.of(false, false),
+            ClientFixtures.texts("sv"));
+    InputMapper input = new InputMapper(settings);
+    // Every slot idle, the fighters the mother ship may launch included.
+    List<PlayerInput> idle =
+        java.util.Collections.nCopies(sim.view().shipCount(), PlayerInput.NONE);
+    for (int frame = 0; frame < 4 * 60; frame++) {
+      List<SimEvent> events = new ArrayList<>();
+      for (int s = 0; s < 2; s++) {
+        sim.step(new TickInput(sim.tick(), idle, List.of()), events::add);
+      }
+      picture.update(sim.view(), input, events, 1.0 / 60);
+    }
+    MotherShipState mother = sim.view().motherShips().get(0);
+    ShipState second = sim.view().ship(1);
+    assertEquals(0, sim.view().status(1).team());
+    assertTrue(
+        framed(second, picture.half(1), mother.x(), mother.y(), mother.radius()),
+        "player 2 sees the whole mother ship: " + picture.half(1));
+    assertEquals(OPEN, picture.half(0), 1, "player 1, far away, keeps the open view");
   }
 }

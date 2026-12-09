@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.ai.api;
 
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.sim.api.EventSink;
 
 /**
@@ -17,6 +18,14 @@ public interface Rival extends Bot, EventSink {
    * @return the name; empty for one with no name
    */
   String name();
+
+  /**
+   * The personality it flies with: the traits it was made with, under its own name, which a free
+   * place's second of a named bot shares with that bot (docs/adr/0085, 0088).
+   *
+   * @return its personality
+   */
+  PersonalitiesDef.Personality personality();
 
   /**
    * The ship that last shot it down: until it has shot that one down in return, it attacks it

@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.ai.internal;
 
 import net.force2dev.fysix2.ai.api.Rival;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -16,7 +17,7 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 public final class RivalBot implements Rival {
 
-  private final String name;
+  private final PersonalitiesDef.Personality who;
   private final double keepAway;
   private final DuelBot bot;
 
@@ -29,20 +30,25 @@ public final class RivalBot implements Rival {
   /**
    * Creates the opponent.
    *
-   * @param name its name
+   * @param who its personality, under its name
    * @param keepAway how near it lets the ship it attacks come, as a share of its firing range; 0
    *     for as near as the duel bot does
    * @param bot the duel bot it flies as, with the values of its personality
    */
-  public RivalBot(String name, double keepAway, DuelBot bot) {
-    this.name = name;
+  public RivalBot(PersonalitiesDef.Personality who, double keepAway, DuelBot bot) {
+    this.who = who;
     this.keepAway = keepAway;
     this.bot = bot;
   }
 
   @Override
   public String name() {
-    return name;
+    return who.name();
+  }
+
+  @Override
+  public PersonalitiesDef.Personality personality() {
+    return who;
   }
 
   @Override

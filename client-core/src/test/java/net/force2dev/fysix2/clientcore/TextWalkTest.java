@@ -1022,7 +1022,8 @@ class TextWalkTest {
               "hud.motherCore",
               "hud.motherParts",
               "hud.shieldDown",
-              // A ship that cannot be played on a player's own level: no walk builds one.
+              // A ship that cannot be played on a player's own level: no walk builds one;
+              // TeamClassesGameTest.aClassThatCannotLiftOffAPlayersOwnLevel... reaches it.
               "setup.cannotStart",
               // The player's own levels: GameSessionTest.aPlayersOwnLevelIsOffered... and
               // anOwnLevelThatCannotBeReadIsNamed...

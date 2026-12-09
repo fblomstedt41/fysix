@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.testkit.Krav;
@@ -60,6 +61,9 @@ class RivalsInTheGameTest {
     assertEquals(List.of("Ada", "Bruno"), match.botNames);
     assertEquals("Ada", match.rivals.get(0).name());
     assertEquals("Bruno", match.rivals.get(1).name());
+    // Each flies with its named bot's traits, as the shipped data gives them.
+    assertEquals(data.personalities.bot("Ada"), match.rivals.get(0).personality());
+    assertEquals(data.personalities.bot("Bruno"), match.rivals.get(1).personality());
     SimEvent.Destroyed first = null;
     for (int f = 0; f < 60 * 180 && first == null; f++) {
       match.frame(1.0 / 60);
@@ -136,10 +140,19 @@ class RivalsInTheGameTest {
     for (int k = 0; k < bots.size(); k++) {
       assertEquals(bots.get(k), match.rivals.get(k).name());
     }
-    // A second name flies with the first one's personality.
+    // A second name flies with the first one's personality: each rival is made with the traits
+    // of the named bot whose name it bears, "Cleo 2" with Cleo's.
     assertEquals("Cleo 2", setup.botNameOf(match.players.get(12)));
     assertEquals("Cleo", setup.botPersonalityOf(match.players.get(12)));
     assertEquals("Ada", setup.botPersonalityOf(match.players.get(3)));
+    for (int k = 0; k < bots.size(); k++) {
+      PersonalitiesDef.Personality first =
+          data.personalities.bot(bots.get(k).replaceFirst(" \\d+$", ""));
+      assertEquals(
+          new PersonalitiesDef.Personality(bots.get(k), first.aggression(), first.caution()),
+          match.rivals.get(k).personality(),
+          bots.get(k) + " flies with " + first.name() + "'s traits");
+    }
     // Each is told the match's events, a free place's bot too.
     for (int f = 0; f < 60 * 60; f++) {
       match.frame(1.0 / 60);
