@@ -154,7 +154,9 @@ public final class JsonCodec {
    * orbit ({@link BodyDef#orbit}), a planet or moon is no star ({@link BodyDef#star}), a body
    * without air has no atmosphere ({@link BodyDef#atmosphere}), an orbit round the fixed point
    * names no body ({@link OrbitDef#around}), a weapon that fires shots lays no mine ({@link
-   * WeaponDef#mine}), and a ship of one piece is no mother ship ({@link ShipDef#mother}). Any other
+   * WeaponDef#mine}), a weapon of one shot fires no fan ({@link WeaponDef#spread}), one that is not
+   * guided seeks nothing ({@link WeaponDef#homing}) and one that fires shots has no beam ({@link
+   * WeaponDef#beam}), and a ship of one piece is no mother ship ({@link ShipDef#mother}). Any other
    * field given as null is refused.
    */
   private static final List<Field> MAY_BE_NULL =

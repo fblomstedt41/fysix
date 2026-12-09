@@ -20,8 +20,8 @@ public final class FormatVersion {
    * (docs/adr/0065), frozen at W6's gate (docs/adr/0069), and version 7 the mode Mission
    * (docs/adr/0067), and the doors, cargo and anchored and reset objects of W7 (docs/adr/0068,
    * 0072), and version 8 the team modes' flags, balls, crystals, bases and zones to hold, and the
-   * team of a start point (docs/adr/0081), and the mother ships (docs/adr/0084). Raise together
-   * with a migration and a file in the old version among the tests.
+   * team of a start point (docs/adr/0081), the mother ships (docs/adr/0084) and a body's atmosphere
+   * (docs/adr/0086). Raise together with a migration and a file in the old version among the tests.
    */
   public static final int LEVEL = 8;
 
@@ -30,8 +30,9 @@ public final class FormatVersion {
    * (docs/adr/0020), version 3 those of wave W3 (docs/adr/0023), version 4 the shockwave's
    * (docs/adr/0040), version 5 those of wave W5 (docs/adr/0052), version 6 those of wave W6
    * (docs/adr/0062), version 7 the tether's and the cargo's of wave W7 (docs/adr/0068), version 8
-   * those of wave W8: the jump's and the shield pulse's (docs/adr/0080) and the team modes'
-   * (docs/adr/0081), one version (docs/adr/0083).
+   * those of wave W8: the jump's and the shield pulse's (docs/adr/0080), the team modes'
+   * (docs/adr/0081) and the camera's distance of a fight (docs/adr/0084), one version
+   * (docs/adr/0083).
    */
   public static final int TUNING = 8;
 

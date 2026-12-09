@@ -189,3 +189,11 @@ Part A, the ship classes, weapons and abilities (`0080`), was merged with this p
 - **Not every ship is the fighter.** A seat chooses any class in a team mode as in the duel; the bots of the free places fly the fighter with its afterburner; every bot in the game flies part A's `Bots.duel`, with all its class carries. `TeamBalanceTest` still measures, as above, medium bots in the fighter with the cannon-only `Bots.duel`: its table is unchanged after the merge, but it is not a measure of the bot the game fields (`0083`).
 - **The reference sums and the recordings of W6's and W7's modes:** this part alone moved neither; merged, the sums are part A's, which its tuning names moved, and each slot of a match's line carries its class.
 - **`lab-screen.png`** reads "(92 till nedanför)", not "(87 till ovanför)".
+
+## Addendum 2026-12-09: the gate's architecture review
+
+The review (`docs/waves/W8/arkitektur.md`, D1 and D2) found that the contract said less than the code. Nothing in the code changed; the words now follow it:
+
+- **`Simulations.check(MatchSetup)`'s Javadoc** names what a match of a team mode needs, as `LevelRules.teamMode` checks it: a time limit; two to sixteen players, or two to eight in Samlarkamp and Håll zonen; the teams 0 and 1 in Erövra flaggan and Boll; enough start points for each team when teams 0 and 1 play alone; a base for each player's team in Samlarkamp. A limit of points belongs to a team mode only.
+- **`FormatVersion`'s comments** name the mother ships (`0084`) and a body's air (`0086`) in level format 8, and the camera's distance of a fight (`0084`) in tuning format 8; `JsonCodec`'s names every field that may be null.
+- **`granssnitt.md` and `moduler.md`** give tuning 8's 117 names, the nine fields that may be null, parts C and E in the `format`, `client-core` and `editor-core` rows, and point W7's rows of `Simulations`, `WorldView`, `LevelDef` and the recording at W8's.

@@ -75,11 +75,16 @@ public final class Simulations {
    * class of the match of one piece, its path one of the level's for the behaviour that follows
    * one, and every part must start in the field clear of the walls, the bodies and a moving body's
    * path; no part may have another object's name, and a mission may name only parts its class has
-   * (docs/adr/0084). A weapon of the match, or a ship class of {@link MatchSetup#ships()}, without
-   * a name is reported alone, since ships and turrets name their weapons and computer ships their
-   * classes, and nothing else can be judged without it; so is a value the match's tuning set lacks,
-   * first. In the mode Mission the mission is judged first: a mission given, a level of difficulty
-   * the game has, one to four players on one team, each flying what the mission starts the players
+   * (docs/adr/0084). A match of a team mode (docs/adr/0081) needs a time limit (FX_R09.03), two to
+   * sixteen players, or two to eight in Samlarkamp and Håll zonen, and in Erövra flaggan and Boll
+   * the two teams 0 and 1; when it is played by teams 0 and 1 alone, each team needs enough start
+   * points of its own and of every team for its ships (FX_R07.03.16); and in Samlarkamp each
+   * player's team needs a base of its own or of every team. A limit of points belongs to a team
+   * mode only. A weapon of the match, or a ship class of {@link MatchSetup#ships()}, without a name
+   * is reported alone, since ships and turrets name their weapons and computer ships their classes,
+   * and nothing else can be judged without it; so is a value the match's tuning set lacks, first.
+   * In the mode Mission the mission is judged first: a mission given, a level of difficulty the
+   * game has, one to four players on one team, each flying what the mission starts the players
    * with, and a start point for each (FX_R09.12, docs/adr/0086), every name the mission uses found
    * in the level or the mission, and checkpoints a ship can come back at; a mission that fails
    * these is listed and not played (FX_R10.12, docs/adr/0067). Like the other check it never
