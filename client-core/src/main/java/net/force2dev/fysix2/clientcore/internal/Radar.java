@@ -171,6 +171,21 @@ final class Radar {
     return GameScene.colour(players, slot);
   }
 
+  /**
+   * Where the radar stands in a pane: a square at the bottom middle, its side a share of the pane's
+   * height, a margin above the bottom edge.
+   *
+   * @param width width of the pane in pixels
+   * @param height height of the pane in pixels
+   * @return its left, bottom, right and top edges, in pixels from the pane's bottom left corner
+   */
+  static double[] square(int width, int height) {
+    double side = SIDE * height;
+    double left = (width - side) / 2;
+    double bottom = MARGIN * Camera.screenScale(height);
+    return new double[] {left, bottom, left + side, bottom + side};
+  }
+
   /** The map of the level, with the world's longer side across the radar. */
   private static void map(
       WorldView view,
@@ -183,9 +198,10 @@ final class Radar {
       List<GateDef> gates,
       List<GateDef> next,
       List<double[]> goals) {
+    double[] square = square(width, height);
+    double left = square[0];
+    double bottom = square[1];
     double side = SIDE * height;
-    double left = (width - side) / 2;
-    double bottom = MARGIN * scale;
     double k = side / Math.max(view.width(), view.height());
     double x0 = left + (side - view.width() * k) / 2;
     double y0 = bottom + (side - view.height() * k) / 2;
@@ -202,6 +218,16 @@ final class Radar {
           && sx < left + side + margin
           && sy > bottom - margin
           && sy < bottom + side + margin) {
+        fade = FADED;
+      }
+    }
+    // Nor is a team mode's object that the shared camera could not keep clear of it
+    // (docs/adr/0089).
+    for (float[] object : SharedFrame.objects(view, camera, width, height)) {
+      if (object[0] > left - margin
+          && object[0] < left + side + margin
+          && object[1] > bottom - margin
+          && object[1] < bottom + side + margin) {
         fade = FADED;
       }
     }

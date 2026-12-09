@@ -141,6 +141,24 @@ public final class GameView {
   /** The shared camera's view, set each frame; kept while no ship is in play. */
   private double shared = -1;
 
+  /**
+   * Where the interface covers the shared pane, as the latest frame laid it out: each display and
+   * the radar (docs/adr/0089); none before the first frame.
+   */
+  private List<float[]> covered = List.of();
+
+  /** The size of the shared pane the interface was laid out in. */
+  private int coveredWidth;
+
+  private int coveredHeight;
+
+  /**
+   * How far the shared picture is raised, as a share of the pane's height: 0, or up to the radar's
+   * top while something along the bottom would be under the radar; stopped at the world's bottom
+   * edge, the edge stands that high (docs/adr/0089). It moves as smoothly as the zoom.
+   */
+  private double lift;
+
   /** Whether any person held the fire key this frame (FX_R08.16). */
   private boolean anyoneFiring;
 
@@ -411,12 +429,16 @@ public final class GameView {
     }
     particles.update(view, seconds, tuning);
     // The shared view moves as each player's own view does: smoothly, and at half the pace while
-    // anyone fires (FX_R08.16, the builder's reading for the shared camera; docs/adr/0038).
-    double target = sharedTarget(view);
+    // anyone fires (FX_R08.16, the builder's reading for the shared camera; docs/adr/0038). It
+    // aims for a view in which what it frames lies clear of the interface (docs/adr/0089).
+    SharedFrame.View target =
+        split ? new SharedFrame.View(sharedTarget(view), 0) : clearTarget(view);
+    double pace = anyoneFiring ? 0.5 : 1.0;
     shared =
         shared < 0
-            ? target
-            : AutoZoom.approach(shared, target, seconds, tuning, anyoneFiring ? 0.5 : 1.0);
+            ? target.half()
+            : AutoZoom.approach(shared, target.half(), seconds, tuning, pace);
+    lift = AutoZoom.approach(lift, target.lift(), seconds, tuning, pace);
     anyoneFiring = false;
     if (splitFromStart) {
       split = true;
@@ -559,6 +581,30 @@ public final class GameView {
     return Math.max(largest, spread);
   }
 
+  /**
+   * How much the shared camera must show for the seats' ships, and a team mode's objects in the
+   * picture, to lie clear of the displays and the radar (docs/adr/0089, the builder's choice): at
+   * least what the ships ask, and at most the largest view. A view of one seat is that ship's own,
+   * in the middle and stopped at the world's edges as FX_R08.18 asks, and is left as it is.
+   */
+  private SharedFrame.View clearTarget(WorldView view) {
+    double half = sharedTarget(view);
+    if (players.size() < 2 || covered.isEmpty() || half >= tuning.cameraMaxView()) {
+      return new SharedFrame.View(half, 0);
+    }
+    double[] centre = sharedCentre(view, 0);
+    return SharedFrame.clear(
+        view,
+        players.size(),
+        centre[0],
+        centre[1],
+        half,
+        tuning.cameraMaxView(),
+        coveredWidth,
+        coveredHeight,
+        covered);
+  }
+
   /** Where the shared camera looks: the middle of the ships in play, or of all when none is. */
   private double[] sharedCentre(WorldView view, double alpha) {
     if (cameraLeft > 0) {
@@ -589,6 +635,23 @@ public final class GameView {
   }
 
   /**
+   * Where the shared camera looks in a frame, before any shake: at the middle of the ships in play,
+   * showing as much as the shared view has come to, raised as far as it has been to keep the radar
+   * clear, and stopped at the edges of the world, the bottom edge as high as it is raised
+   * (docs/adr/0089).
+   *
+   * @param view the world
+   * @param alpha how far real time has come into the next step
+   * @param width width of the screen in pixels
+   * @param height height of the screen in pixels
+   * @return where the camera looks
+   */
+  public CameraState sharedCamera(WorldView view, double alpha, int width, int height) {
+    double[] centre = sharedCentre(view, alpha);
+    return SharedFrame.place(centre[0], centre[1], sharedHalf(view), lift, view, width, height);
+  }
+
+  /**
    * The panes of the screen.
    *
    * @param view the world
@@ -602,19 +665,14 @@ public final class GameView {
     int n = players.size();
     if (!split) {
       aspect = (double) width / height;
-      double[] centre = sharedCentre(view, alpha);
-      double zoom = height / 2.0 / sharedHalf(view);
-      CameraState camera =
-          Camera.withinWorld(
-              new CameraState(centre[0], centre[1], zoom),
-              width,
-              height,
-              view.width(),
-              view.height());
+      CameraState camera = sharedCamera(view, alpha, width, height);
       List<HudBlock> hud = new ArrayList<>();
       for (int slot = 0; slot < n; slot++) {
         hud.add(hud(view, slot, slot, width, height));
       }
+      covered = SharedFrame.covered(hud, width, height, textScale);
+      coveredWidth = width;
+      coveredHeight = height;
       List<Integer> people = new ArrayList<>();
       for (int slot = 0; slot < n; slot++) {
         if (!bots.get(slot)) {
