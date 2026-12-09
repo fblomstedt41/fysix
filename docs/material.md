@@ -45,6 +45,11 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/depan.json` | Bana: Depån (uppdraget Rivningen, `docs/adr/0076`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/sparren.json` | Bana: Spärren (uppdraget Tjuven, `docs/adr/0076`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/vagbrytaren.json` | Bana: Vågbrytaren (vågor) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
+| `levels/brunnarna.json` | Level: Brunnarna (Erövra flaggan, Samlarkamp, Boll; `docs/adr/0081`) | Written for the project in the level format, mirrored left to right | The project's own; the customer owns it |
+| `levels/dubbelstjarnan.json` | Level: Dubbelstjärnan (Strid, Erövra flaggan, Boll; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
+| `levels/fyrklovern.json` | Level: Fyrklövern (Strid, Boll, Håll zonen; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
+| `levels/mankarusellen.json` | Level: Månkarusellen (Strid, Håll zonen, Samlarkamp; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
+| `levels/vagskalen.json` | Level: Vågskålen (Erövra flaggan, Håll zonen, Samlarkamp; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
 | `missions/ovningen.json` | Uppdrag: Övningen, övningsuppdraget i sex steg, på Övningsfältet (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/slungan.json` | Uppdrag: Slungan, på Månporten (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/snalskjuts.json` | Uppdrag: Snålskjuts, på Jätten (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |

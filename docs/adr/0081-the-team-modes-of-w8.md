@@ -49,3 +49,68 @@ The two values are in a match's state sum only when the match is of a team mode 
 ### The editor
 
 `editorcore.api.ObjectKind` gets `FLAG`, `BALL`, `CRYSTAL`, `BASE` and `HOLD_ZONE`, and `clientcore.api.EditorSession.Tool` a tool for each (keys 2 to 6), as W6 and W7 added theirs: each is placed, moved, turned, scaled and edited field by field, labelled in both languages, and a level the editor saves reads back the same (`TeamObjectsEditorTest`). The modes are set in the level's settings as before. The editor's check judges a level for a team mode as the game plays it, the seats in two teams and the rule set given a time limit. `data/editor/defaults.json` is in level format 8 and holds a prototype of each new object; it names the modes `flag`, `collect`, `ball` and `hold` so that it may hold their objects, and a new level is for none of the modes that need objects of their own. The eleven shipped levels of missions are saved again in version 8, as the editor writes them (only the version, the start points' team and the five empty lists change).
+
+### The bots (FX_R09.09, `0063`)
+
+The duel bot plays the team modes; nothing new is chosen to make a bot of one. Its priorities stay `0063`'s: keep out of a crash, dodge fire, refuel or repair, the task or an attack, patrol. In a team mode the task is the mode's, in `ai.internal.TeamTasks`, a class of its own so that the duel bot's own code is touched in four places only (the coordinator's request, for the merge with part A): `DuelBot.decide` presses the tether's button when `TeamTasks.tetherPress` says so; `DuelBot.think` takes `TeamTasks.priorityTarget` as its target when there is one; `DuelBot.task`, in its default case, hands a team mode to `TeamTasks.task`; and a field `flier` lends `TeamTasks` the bot's own ways of flying (cruise, steer, keep by, attack, push). No other method of `DuelBot` changed.
+
+- **The target first:** a ship of another team that carries the bot's team's flag, holds the ball on its tether, or carries crystals within notice.
+- **Strid:** the nearest ship of another team, as the duel.
+- **Erövra flaggan:** carrying the other team's flag, it goes into its own base and waits there until its flag is home; its own flag dropped, the nearest of its team flies to it and returns it; its own flag carried, it attacks the carrier; a teammate carrying, it keeps by the carrier and attacks what comes near; otherwise it fetches the other team's flag, and in a team of three or more every third ship by slot stays at home and guards the base.
+- **Samlarkamp:** it flies to the nearest crystal, and brings what it carries home when it is full, or when the next crystal lies farther from home than it is.
+- **Boll:** holding the ball, it pulls it past the other team's goal; the ball free, the nearest of its team waits within the tether's reach (above the ball where something pulls) and presses the tether's button; a teammate holding the ball, it keeps by it; an enemy holding it, it attacks; the others wait between the ball and their own goal.
+- **Håll zonen:** to the nearest zone, a place midway between its radii; round a centre that stands still and pulls hard it holds an orbit, as patrolling does, since standing still there it would fall; in the zone it attacks a ship of another team within notice.
+
+`TeamStatus` gives the bots the carry limit and the tether's length, which they need and cannot read elsewhere.
+
+### The game (FX_R16.04, FX_R09.09)
+
+The setup offers each team mode that has levels, after the mission: its rows are the limit of points (most points, or first to 3, 5 or 10), the length (2, 3, 5 or 10 minutes, so every match ends), the ships (2 to 16 in Strid, Erövra flaggan and Boll, 2 to 8 in Samlarkamp and Håll zonen, at most the level's start points) and the teams (two teams, or all against all; Erövra flaggan and Boll always two teams). The four seats are chosen as before; the places they leave free are flown by medium bots (`DuelSetup.PLACES`, 16). The places take turns between the teams; alone, each is a team of its own. Lives are endless and their row is empty. The match is played under the chosen rule set with the chosen length as its time limit.
+
+The display gives each person's block the teams' points (red and blue, or the own and the best), the time left and the limit, what the ship carries (the flag, its crystals of the most, the ball), and in Erövra flaggan where the team's own flag is. Bases are rings in their team's colour (team 0 red, team 1 blue, every team's white); a flag is a pole with a pennant in its team's colour, also over its carrier; the ball a white disc with a ring; a crystal a white diamond, and a carrier's crystals small diamonds beside it; a zone two white rings, filled faintly in its holder's colour; in two teams a ring of the team's colour round every ship. The radar marks flags, the ball, crystals, bases and zones the same way. The editor draws the placed objects alike. The results' title names the winning team or player and the points.
+
+A team mode's recording names the mode, its limit and its length (`flag/3/120`), and each slot its team; it plays back. Every other mode's recording is as before, word for word.
+
+### The levels (FX_R09.17)
+
+Five levels, each for three team modes, so that each mode has three. All are mirrored, so that no side is favoured: four by a half turn round the middle (a place (x, y) has its twin at (width − x, height − y), team 0's things at one, team 1's at the other), and Brunnarna left to right, since its pull is downward. Each has eight start points, four of each team, but Fyrklövern sixteen, eight of each, so that Strid can be played by sixteen.
+
+| Level | Modes | Size (e) | How gravity matters |
+|---|---|---|---|
+| Dubbelstjärnan | Strid, Erövra flaggan, Boll | 5,000 × 3,000 | Two planets stand askew between the bases. A carrier, or a ship pulling the ball, slings round a planet to gain speed home; the ball lies in the middle, where the two pulls cancel, and falls toward the planet it is pushed toward. Role: sling. |
+| Månkarusellen | Strid, Håll zonen, Samlarkamp | 4,400 × 4,400 | Two moons go round a planet, half a turn apart. Each zone to hold is an orbit round a moon and goes round with it: to hold it a ship must keep pace with the moon. Crystals lie where the planet pulls; two bases of every team. Role: obstacle. |
+| Brunnarna | Erövra flaggan, Samlarkamp, Boll | 4,800 × 2,400 | A cave where everything falls (20 e/s² down). The bases hang high at the walls: a flag or crystals make the carrier heavy on the way up, and what is dropped falls to the bottom. The ball lies on the bottom between the two wells and must be lifted to the other team's base. A base of every team in the middle above. Role: obstacle. |
+| Vågskålen | Erövra flaggan, Håll zonen, Samlarkamp | 5,000 × 3,200 | One heavy planet between the bases: the way across goes round it or slings past it, and the zone to hold is an orbit close to it, where a ship that stands still falls. Two bases of every team, above and below the planet. Role: sling. |
+| Fyrklövern | Strid, Boll, Håll zonen | 6,000 × 4,000 | Four planets in a ring round the middle, where their pulls cancel: the ball and the zone lie in that saddle, where a ship stands still but the least push sends it out; round the planets ships sling toward the goals. Role: shelter. |
+
+The levels' descriptions say this in Swedish, with the word of their role, as every shipped level's does (FX_R01.08).
+
+### What the tests show
+
+- **Level and tuning format 8** (`TeamFormatTest`, `FormatsTest`, `NumbersTest`): a level with every team object reads with each field in place and is written and read back the same; a version 7 file gets none of the objects and every start point every team's, and one that holds a field of version 8 or names a new mode is refused; each field of each object is checked and a wrong one named; a level holds only the objects of its modes and what each mode needs; a tuning file of version 7 gets the two values the game ships.
+- **The flag rule** (`FlagRuleTest`): each team takes the other's flag by touch, and its carrier is heavier by the flag's mass and slower to speed up; a carrier blown up drops the flag as a loose object, not anchored; a team brings the other's flag into its base while its own is away and scores nothing; its ship touches its own dropped flag and returns it; then it scores, and both flags stand at home again, the carrier light again. A flag dropped by a moving carrier goes on with the carrier's velocity until a ship of its team touches it. A dropped flag gone beyond a soft edge is put back at home.
+- **The other modes** (`TeamModesTest`): Strid scores a kill for the killer's team and ends at the limit before the clock, or at the time with the most points, even points a draw; a crystal brought home scores a point each and the carrier is heavier until then, and a ship takes no more than `collect.carry`; dropped crystals and the ball fall to the floor and lie there, and a blast pushes them; a ball pulled on the tether into the other team's goal scores for the pulling team, the ship's, and goes home at rest, the tether let go; a ball gone beyond a soft edge is put back and scores nothing; a team alone in a zone scores a point a second, a zone of two teams nothing; a zone round a moon goes round with it; in two teams each ship starts and comes back at its team's start points, lives endless; each mode is for its number of players and its teams, and refused without a time limit.
+- **The bots** (`TeamBotsTest`): in four two-minute matches or fewer of two bots against two, bots score in every mode (a kill, a capture, crystals, a goal, a held second) and every match ends; a bot of team 0 flies to the other team's flag and takes it, and a bot of team 1 then closes on the carrier and fires at it.
+- **The balance** (`TeamBalanceTest`, tag `slow`): below.
+- **The game** (`TeamGameTest`, `TeamLevelsTest`, `TextWalkTest`): a flag match of one person and five bots, chosen in the setup, shows the points, the time and the team's flag, ends with the points in the results' title, and plays back from its recording; Strid on Fyrklövern all against all takes sixteen ships, each its own team, with a block on the display for each person only; each team mode ships with three levels or more, each playable by every number of ships its mode and start points allow, in teams and, where allowed, alone, and opening in the editor without a problem.
+- **The editor** (`TeamObjectsEditorTest`, `CheckOfModesAndGoalsTest`, `SchemaTest`, `TransformTest`, `ExtremeNumbersTest`): it places each new object, changes each field, and saves a level that reads back the same; its check names what each mode lacks and a flag outside its base.
+
+**Not shown by a test, for a person to judge:** whether the modes are fun, and whether the bots play them well enough to be worthy opponents; how the objects, the team rings and the display look in motion (the probe images `game-battle.png`, `game-flag.png`, `game-collect.png`, `game-ball.png` and `game-hold.png` are stills, not references); whether a team can be told at a glance.
+
+### Not built, and why
+
+- **Ship classes, weapons and abilities in the team modes:** part A builds them; here every ship is the fighter, as in the duel's setup.
+- **Ranking, tournament and the bots' names and personality** (FX_R13.07, FX_R13.11, FX_R12.09): the part after this one.
+- **A choice of the free places' bots' difficulty:** they fly at medium; the seats that are bots keep their own level. One row more in the setup if the customer wants it.
+- **The free places' bots in a look of their own:** they are drawn as the computer's ships are, in no player's colour; their team is shown by the team ring. A person must judge whether that is enough.
+- **A point lost for a ship lost on its own in Strid**, and a delay before a crystal brought home comes back: not asked for, and questions below.
+- **A replay of a team match from before this change:** there are none.
+- **Mother ships, atmospheres, missions for several players, wormholes, destructible terrain:** not this part.
+
+### Questions for the customer
+
+1. **Returning a flag.** Here a ship that touches its team's dropped flag returns it home at once. The functional specification says the own flag "must be brought back"; should it instead be carried home, so that the returner is heavier on the way?
+2. **Strid.** Should a ship lost to a wall, a body or its own shot cost its team a point?
+3. **Håll zonen.** Here only a team alone in a zone scores. Should every team with ships in it score instead?
+4. **Samlarkamp.** A ship carries at most three crystals (`collect.carry`), and a crystal brought home stands at its home again at once. Is that the game the customer wants?
+5. **The balance proof.** Each level and mode is played 400 times; a draw counts half to each team. The 95 % interval of each share is about ±5 points, so the measured share's being within 45–55 % says the levels are fair to that precision, not finer. Is this the proof the plan means?

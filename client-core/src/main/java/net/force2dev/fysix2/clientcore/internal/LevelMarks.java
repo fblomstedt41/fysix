@@ -104,6 +104,7 @@ final class LevelMarks {
       DrawList out) {
     double scale = Camera.screenScale(height);
     addFixed(level, null, camera, width, height, List.of(), scale, out);
+    TeamMarks.addPlaced(level, camera, width, height, out);
     for (TurretDef turret : level.turrets()) {
       double direction = Math.toRadians(turret.directionDegrees());
       TurretState placed =

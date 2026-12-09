@@ -1,0 +1,536 @@
+package net.force2dev.fysix2.ai.internal;
+
+import net.force2dev.fysix2.format.api.BaseDef;
+import net.force2dev.fysix2.format.api.BotsDef;
+import net.force2dev.fysix2.sim.api.BodyState;
+import net.force2dev.fysix2.sim.api.FlagStatus;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.ShipStatus;
+import net.force2dev.fysix2.sim.api.TeamStatus;
+import net.force2dev.fysix2.sim.api.TetherState;
+import net.force2dev.fysix2.sim.api.Vec2;
+import net.force2dev.fysix2.sim.api.WorldView;
+import net.force2dev.fysix2.sim.api.ZoneStatus;
+
+/**
+ * The duel bot's tasks in the team modes (FX_R09.01.05–.09, docs/adr/0081), in the place of its
+ * hunt: the fourth of its priorities, "do the task or attack" (FX_R12.02, docs/adr/0063). The first
+ * three, keeping out of a crash, dodging fire and refuelling, stay the bot's own and come first. It
+ * flies by the bot's own ways of flying ({@link Flier}).
+ */
+final class TeamTasks {
+
+  private TeamTasks() {}
+
+  /** What the team tasks ask of the bot that flies: its values, its target and how it flies. */
+  interface Flier {
+
+    /** How every bot flies. */
+    BotsDef.Behaviour values();
+
+    /** The slot it means to shoot at, or -1. */
+    int target();
+
+    /** Notes that it does its task. */
+    void onTask();
+
+    /** Attacks its target. */
+    PlayerInput attacking(WorldView view, ShipState ship, ShipStatus me, double aim);
+
+    /** Flies toward a place at the cruise speed, round a wall in the way. */
+    PlayerInput cruise(WorldView view, ShipState ship, ShipStatus me, double goalX, double goalY);
+
+    /** Flies to a place and stops there, making up for gravity. */
+    PlayerInput steer(ShipState ship, ShipStatus me, double goalX, double goalY, Vec2 pull);
+
+    /** Keeps by another ship. */
+    PlayerInput keepBy(WorldView view, ShipState ship, ShipStatus me, ShipState other);
+
+    /** Points the nose where it wants to push, and pushes. */
+    PlayerInput push(ShipState ship, ShipStatus me, double ax, double ay, double aim);
+  }
+
+  private static double distance(ShipState a, ShipState b) {
+    return StrictMath.hypot(a.x() - b.x(), a.y() - b.y());
+  }
+
+  private static double[] unit(double x, double y) {
+    double length = StrictMath.sqrt(x * x + y * y);
+    return length > 0 ? new double[] {x / length, y / length} : new double[] {0, 0};
+  }
+
+  /**
+   * The ship of another team that the bot goes for first in a team mode: one that carries its
+   * team's flag, holds the ball on its tether, or carries crystals within notice; -1 for none.
+   */
+  static int priorityTarget(
+      WorldView view, int slot, ShipState ship, TeamStatus teams, BotsDef.Behaviour values) {
+    int team = view.status(slot).team();
+    for (FlagStatus flag : teams.flags()) {
+      if (flag.team() == team && flag.carrier() >= 0 && open(view, flag.carrier())) {
+        return flag.carrier();
+      }
+    }
+    for (TetherState tether : view.tethers()) {
+      if (isBall(view, tether.cargo())
+          && view.status(tether.slot()).team() != team
+          && open(view, tether.slot())) {
+        return tether.slot();
+      }
+    }
+    int best = -1;
+    double bestDistance = values.notice();
+    for (int i = 0; i < teams.crystals().size(); i++) {
+      if (teams.crystals().get(i) > 0 && view.status(i).team() != team && open(view, i)) {
+        double d = distance(ship, view.ship(i));
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = i;
+        }
+      }
+    }
+    return best;
+  }
+
+  /** Tells whether a ship is in play and not protected after coming back (FX_R12.10). */
+  private static boolean open(WorldView view, int slot) {
+    ShipStatus status = view.status(slot);
+    return !status.destroyed() && status.invulnerable() <= 0;
+  }
+
+  private static boolean isBall(WorldView view, String id) {
+    if (id.isEmpty()) {
+      return false;
+    }
+    for (int k = 0; k < view.freeBodyCount(); k++) {
+      FreeBodyState body = view.freeBody(k);
+      if (body.kind() == FreeBodyState.Kind.BALL && body.id().equals(id)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * The task of a team mode, by priority, or an attack; null when it patrols. Strid is attacking
+   * the nearest ship of another team. In Erövra flaggan a team of three or more keeps every third
+   * ship, by slot, at home to defend; the others go for the objective.
+   */
+  static PlayerInput task(
+      Flier f, WorldView view, int slot, ShipState ship, ShipStatus me, double aim, double near) {
+    TeamStatus teams = view.teams();
+    return switch (teams.mode()) {
+      case "flag" -> flagTask(f, view, slot, ship, me, aim, near, teams);
+      case "collect" -> collectTask(f, view, slot, ship, me, aim, near, teams);
+      case "ball" -> ballTask(f, view, slot, ship, me, aim, near, teams);
+      case "hold" -> holdTask(f, view, ship, me, aim, near, teams);
+      default -> f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
+    };
+  }
+
+  /** Whether it is a defender: the third, sixth and so on of a team of three or more. */
+  private static boolean defends(WorldView view, int slot) {
+    int team = view.status(slot).team();
+    int size = 0;
+    for (int i = 0; i < view.shipCount(); i++) {
+      size += view.status(i).team() == team && view.enemy(i) == null ? 1 : 0;
+    }
+    return size >= DEFENDED_TEAM && rank(view, slot) % DEFENDED_TEAM == DEFENDED_TEAM - 1;
+  }
+
+  /** The size of a team from which every so many ships defend. */
+  private static final int DEFENDED_TEAM = 3;
+
+  /** Its place among the ships of its team, by slot: 0 for the first. */
+  private static int rank(WorldView view, int slot) {
+    int team = view.status(slot).team();
+    int rank = 0;
+    for (int i = 0; i < slot; i++) {
+      rank += view.status(i).team() == team && view.enemy(i) == null ? 1 : 0;
+    }
+    return rank;
+  }
+
+  /** Tells whether no ship of its team in play is nearer a place than it is. */
+  private static boolean nearestOfTeam(WorldView view, int slot, double x, double y) {
+    int team = view.status(slot).team();
+    ShipState ship = view.ship(slot);
+    double mine = StrictMath.hypot(ship.x() - x, ship.y() - y);
+    for (int i = 0; i < view.shipCount(); i++) {
+      if (i != slot && view.status(i).team() == team && !view.status(i).destroyed()) {
+        ShipState other = view.ship(i);
+        if (StrictMath.hypot(other.x() - x, other.y() - y) < mine) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /** The nearest base of a team, or of every team when those count; null for none. */
+  private static BaseDef base(WorldView view, ShipState ship, int team, boolean anyTeam) {
+    BaseDef best = null;
+    double bestDistance = Double.MAX_VALUE;
+    for (BaseDef base : view.bases()) {
+      if (base.team() == team || (anyTeam && base.team() == BaseDef.ANY_TEAM)) {
+        double d = StrictMath.hypot(base.x() - ship.x(), base.y() - ship.y());
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = base;
+        }
+      }
+    }
+    return best;
+  }
+
+  /**
+   * A place inside a base, toward the middle of the field from its middle, where a ship waits
+   * without bumping what stands at the middle.
+   */
+  private static double[] inside(WorldView view, BaseDef base) {
+    double[] in = unit(view.width() / 2 - base.x(), view.height() / 2 - base.y());
+    if (in[0] == 0 && in[1] == 0) {
+      in = new double[] {0, 1};
+    }
+    return new double[] {
+      base.x() + in[0] * base.radius() / 2, base.y() + in[1] * base.radius() / 2
+    };
+  }
+
+  /** Goes into a base and waits there. */
+  private static PlayerInput toBase(
+      Flier f, WorldView view, ShipState ship, ShipStatus me, BaseDef base) {
+    f.onTask();
+    double[] at = inside(view, base);
+    double d = StrictMath.hypot(at[0] - ship.x(), at[1] - ship.y());
+    if (d > base.radius()) {
+      return f.cruise(view, ship, me, at[0], at[1]);
+    }
+    return f.steer(ship, me, at[0], at[1], view.gravityAt(ship.x(), ship.y()));
+  }
+
+  /**
+   * Erövra flaggan (FX_R09.07): carrying the other team's flag it brings it home; its own flag
+   * dropped, the nearest of the team returns it; its own flag carried, it attacks the carrier (the
+   * priority target); the team's carrier it escorts; a first ship fetches the other's flag, a
+   * second guards the base.
+   */
+  private static PlayerInput flagTask(
+      Flier f,
+      WorldView view,
+      int slot,
+      ShipState ship,
+      ShipStatus me,
+      double aim,
+      double near,
+      TeamStatus teams) {
+    int team = me.team();
+    FlagStatus own = null;
+    FlagStatus theirs = null;
+    for (FlagStatus flag : teams.flags()) {
+      if (flag.team() == team) {
+        own = flag;
+      } else {
+        theirs = flag;
+      }
+    }
+    BaseDef home = base(view, ship, team, false);
+    if (theirs != null && theirs.carrier() == slot && home != null) {
+      return toBase(f, view, ship, me, home);
+    }
+    if (own != null
+        && own.where() == FlagStatus.Where.DROPPED
+        && nearestOfTeam(view, slot, own.x(), own.y())) {
+      f.onTask();
+      return f.cruise(view, ship, me, own.x(), own.y());
+    }
+    if (own != null && own.carrier() >= 0 && f.target() == own.carrier()) {
+      return f.attacking(view, ship, me, aim);
+    }
+    if (theirs != null && theirs.carrier() >= 0) {
+      if (f.target() >= 0 && near < f.values().notice()) {
+        return f.attacking(view, ship, me, aim);
+      }
+      f.onTask();
+      return f.keepBy(view, ship, me, view.ship(theirs.carrier()));
+    }
+    if (!defends(view, slot) && theirs != null) {
+      if (f.target() >= 0 && near < f.values().notice() / 2) {
+        return f.attacking(view, ship, me, aim);
+      }
+      f.onTask();
+      return f.cruise(view, ship, me, theirs.x(), theirs.y());
+    }
+    if (home == null) {
+      return f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
+    }
+    if (f.target() >= 0
+        && StrictMath.hypot(
+                view.ship(f.target()).x() - home.x(), view.ship(f.target()).y() - home.y())
+            < f.values().notice()) {
+      return f.attacking(view, ship, me, aim);
+    }
+    return toBase(f, view, ship, me, home);
+  }
+
+  /**
+   * Samlarkamp (FX_R09.01.07): full, or nearer a base than any crystal, it brings what it carries
+   * home; otherwise it goes for the nearest crystal; a carrier of another team within notice it
+   * attacks (the priority target).
+   */
+  private static PlayerInput collectTask(
+      Flier f,
+      WorldView view,
+      int slot,
+      ShipState ship,
+      ShipStatus me,
+      double aim,
+      double near,
+      TeamStatus teams) {
+    if (f.target() >= 0 && teams.crystals().get(f.target()) > 0 && near < f.values().notice()) {
+      return f.attacking(view, ship, me, aim);
+    }
+    int carrying = teams.crystals().get(slot);
+    BaseDef home = base(view, ship, me.team(), true);
+    FreeBodyState crystal = null;
+    double crystalDistance = Double.MAX_VALUE;
+    for (int k = 0; k < view.freeBodyCount(); k++) {
+      FreeBodyState body = view.freeBody(k);
+      if (body.kind() == FreeBodyState.Kind.CRYSTAL) {
+        double d = StrictMath.hypot(body.x() - ship.x(), body.y() - ship.y());
+        if (d < crystalDistance) {
+          crystalDistance = d;
+          crystal = body;
+        }
+      }
+    }
+    double homeDistance =
+        home == null
+            ? Double.MAX_VALUE
+            : StrictMath.hypot(home.x() - ship.x(), home.y() - ship.y());
+    // Home when full, or when the next crystal lies farther from home than it is: it brings what
+    // it picks up on the way out, and does not carry it deeper into the field.
+    if (home != null
+        && carrying > 0
+        && (carrying >= teams.carry()
+            || crystal == null
+            || homeDistance < crystalDistance
+            || StrictMath.hypot(crystal.x() - home.x(), crystal.y() - home.y()) > homeDistance)) {
+      return toBase(f, view, ship, me, home);
+    }
+    if (crystal != null) {
+      f.onTask();
+      return f.cruise(view, ship, me, crystal.x(), crystal.y());
+    }
+    return f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
+  }
+
+  /**
+   * Boll (FX_R09.01.08): holding the ball it pulls it past the other team's goal; a teammate
+   * holding it, it keeps by it; the ball free, the nearest of the team comes within the tether's
+   * reach of it and hooks it, and the others hold between the ball and their own goal; a ship of
+   * another team holding it it attacks (the priority target).
+   */
+  private static PlayerInput ballTask(
+      Flier f,
+      WorldView view,
+      int slot,
+      ShipState ship,
+      ShipStatus me,
+      double aim,
+      double near,
+      TeamStatus teams) {
+    FreeBodyState ball = ball(view);
+    if (ball == null) {
+      return f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
+    }
+    int holder = -1;
+    for (TetherState tether : view.tethers()) {
+      if (tether.cargo().equals(ball.id())) {
+        holder = tether.slot();
+      }
+    }
+    BaseDef goal = null;
+    for (BaseDef base : view.bases()) {
+      if (base.team() >= 0 && base.team() != me.team()) {
+        goal = base;
+      }
+    }
+    BaseDef own = base(view, ship, me.team(), false);
+    if (holder == slot && goal != null) {
+      // Past the goal, so that the ball it pulls behind it comes into it.
+      double[] on = unit(goal.x() - ball.x(), goal.y() - ball.y());
+      f.onTask();
+      return f.cruise(
+          view, ship, me, goal.x() + on[0] * teams.tether(), goal.y() + on[1] * teams.tether());
+    }
+    if (holder >= 0 && view.status(holder).team() != me.team()) {
+      return f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
+    }
+    if (holder >= 0) {
+      if (f.target() >= 0 && near < f.values().notice()) {
+        return f.attacking(view, ship, me, aim);
+      }
+      f.onTask();
+      return f.keepBy(view, ship, me, view.ship(holder));
+    }
+    if (nearestOfTeam(view, slot, ball.x(), ball.y())) {
+      // To a place within the tether's reach of the ball, above it where something pulls, else on
+      // its own side of it, and there it waits.
+      Vec2 down = view.gravityAt(ball.x(), ball.y());
+      double[] back =
+          StrictMath.hypot(down.x(), down.y()) > f.values().orbitPull()
+              ? unit(-down.x(), -down.y())
+              : unit(ship.x() - ball.x(), ship.y() - ball.y());
+      double reach = teams.tether() * TETHER_SHARE;
+      double px = ball.x() + back[0] * reach;
+      double py = ball.y() + back[1] * reach;
+      f.onTask();
+      if (StrictMath.hypot(px - ship.x(), py - ship.y()) > teams.tether()) {
+        return f.cruise(view, ship, me, px, py);
+      }
+      return f.steer(ship, me, px, py, view.gravityAt(ship.x(), ship.y()));
+    }
+    if (f.target() >= 0 && near < f.values().notice()) {
+      return f.attacking(view, ship, me, aim);
+    }
+    if (own == null) {
+      return null;
+    }
+    f.onTask();
+    double px = own.x() + (ball.x() - own.x()) * GUARD_SHARE;
+    double py = own.y() + (ball.y() - own.y()) * GUARD_SHARE;
+    return f.steer(ship, me, px, py, view.gravityAt(ship.x(), ship.y()));
+  }
+
+  /** How far out from the ball, as a share of the tether's length, a ship waits to hook it. */
+  private static final double TETHER_SHARE = 0.7;
+
+  /** How far from its own goal toward the ball a defender of Boll waits, as a share of the way. */
+  private static final double GUARD_SHARE = 0.3;
+
+  private static FreeBodyState ball(WorldView view) {
+    for (int k = 0; k < view.freeBodyCount(); k++) {
+      if (view.freeBody(k).kind() == FreeBodyState.Kind.BALL) {
+        return view.freeBody(k);
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Whether to press the tether's button this step: in Boll to hook the ball when it is within
+   * reach and nothing is held, and to let go of a ship it hooked by mistake. Every second step,
+   * since a press is the button going down.
+   */
+  static boolean tetherPress(WorldView view, int slot) {
+    TeamStatus teams = view.teams();
+    if (!teams.on() || !"ball".equals(teams.mode()) || (view.tick() & 1) != 0) {
+      return false;
+    }
+    for (TetherState tether : view.tethers()) {
+      if (tether.slot() == slot) {
+        // It holds the ball, and keeps it; or a ship, which it lets go.
+        return tether.towed() >= 0;
+      }
+    }
+    FreeBodyState ball = ball(view);
+    if (ball == null) {
+      return false;
+    }
+    ShipState ship = view.ship(slot);
+    double d = StrictMath.hypot(ball.x() - ship.x(), ball.y() - ship.y());
+    for (TetherState tether : view.tethers()) {
+      if (tether.cargo().equals(ball.id())) {
+        return false;
+      }
+    }
+    return d < teams.tether() * HOOK_SHARE;
+  }
+
+  /** How near the ball, as a share of the tether's length, a bot presses to hook it. */
+  private static final double HOOK_SHARE = 0.97;
+
+  /**
+   * Håll zonen (FX_R09.01.09): to the nearest zone, to a place midway between its radii; there it
+   * holds, and attacks a ship of another team within notice.
+   */
+  private static PlayerInput holdTask(
+      Flier f,
+      WorldView view,
+      ShipState ship,
+      ShipStatus me,
+      double aim,
+      double near,
+      TeamStatus teams) {
+    ZoneStatus best = null;
+    double bestOff = Double.MAX_VALUE;
+    for (ZoneStatus zone : teams.zones()) {
+      double d = StrictMath.hypot(ship.x() - zone.x(), ship.y() - zone.y());
+      double off = StrictMath.abs(d - (zone.inner() + zone.outer()) / 2);
+      if (off < bestOff) {
+        bestOff = off;
+        best = zone;
+      }
+    }
+    if (best == null) {
+      return f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
+    }
+    double[] out = unit(ship.x() - best.x(), ship.y() - best.y());
+    if (out[0] == 0 && out[1] == 0) {
+      out = new double[] {0, 1};
+    }
+    double middle = (best.inner() + best.outer()) / 2;
+    double px = best.x() + out[0] * middle;
+    double py = best.y() + out[1] * middle;
+    double d = StrictMath.hypot(ship.x() - best.x(), ship.y() - best.y());
+    boolean inside = d >= best.inner() && d <= best.outer();
+    if (inside && f.target() >= 0 && near < f.values().notice()) {
+      return f.attacking(view, ship, me, aim);
+    }
+    f.onTask();
+    if (!inside && StrictMath.hypot(px - ship.x(), py - ship.y()) > best.outer() - best.inner()) {
+      return f.cruise(view, ship, me, px, py);
+    }
+    Vec2 pullThere = view.gravityAt(px, py);
+    double inward = -(pullThere.x() * out[0] + pullThere.y() * out[1]);
+    if (inward > f.values().orbitPull() && still(view, best.x(), best.y())) {
+      // A zone round what pulls hard is held in an orbit: standing still there, it would fall.
+      return orbit(f, view, ship, me, best.x(), best.y(), middle);
+    }
+    return f.steer(ship, me, px, py, view.gravityAt(ship.x(), ship.y()));
+  }
+
+  /** Tells whether no moving body has its middle at a place. */
+  private static boolean still(WorldView view, double x, double y) {
+    for (int b = 0; b < view.bodyCount(); b++) {
+      BodyState body = view.body(b);
+      if (body.x() == x && body.y() == y && (body.velocityX() != 0 || body.velocityY() != 0)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Holds a circular orbit of a radius round a place that stands still, the way it turns now. */
+  private static PlayerInput orbit(
+      Flier f, WorldView view, ShipState ship, ShipStatus me, double cx, double cy, double radius) {
+    Vec2 pull = view.gravityAt(ship.x(), ship.y());
+    double rx = ship.x() - cx;
+    double ry = ship.y() - cy;
+    double r = StrictMath.max(1, StrictMath.sqrt(rx * rx + ry * ry));
+    double ux = rx / r;
+    double uy = ry / r;
+    double sense = rx * ship.velocityY() - ry * ship.velocityX() < 0 ? -1 : 1;
+    double inward = -(pull.x() * ux + pull.y() * uy);
+    double circular = StrictMath.sqrt(StrictMath.max(0, inward * r));
+    double outward = (radius - r) * f.values().placeGain();
+    double wantX = -uy * sense * circular + ux * outward;
+    double wantY = ux * sense * circular + uy * outward;
+    double ax = (wantX - ship.velocityX()) * f.values().steerGain() - pull.x();
+    double ay = (wantY - ship.velocityY()) * f.values().steerGain() - pull.y();
+    return f.push(ship, me, ax, ay, StrictMath.atan2(ay, ax));
+  }
+}

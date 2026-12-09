@@ -959,6 +959,38 @@ class TextWalkTest {
   private static final Set<String> NOT_REACHED =
       new TreeSet<>(
           List.of(
+              // The team modes' setup, display and results (docs/adr/0081): TeamGameTest, in
+              // Swedish; the walk plays no team mode.
+              "setup.battle",
+              "setup.flag",
+              "setup.collect",
+              "setup.ball",
+              "setup.hold",
+              "setup.goal",
+              "setup.mostPoints",
+              "setup.firstToPoints",
+              "setup.time",
+              "setup.minutes",
+              "setup.ships",
+              "setup.teams",
+              "setup.twoTeams",
+              "setup.alone",
+              "hud.teamScore",
+              "hud.ownScore",
+              "hud.timeLeft",
+              "hud.timeToPoints",
+              "hud.carriesFlag",
+              "hud.carriesCrystals",
+              "hud.flagHome",
+              "hud.flagCarried",
+              "hud.flagDropped",
+              "hud.flagAway",
+              "hud.towsBall",
+              "results.teamDraw",
+              "results.teamWon",
+              "results.botWon",
+              "team.red",
+              "team.blue",
               // The shipped cannon uses energy, and the fighter has a weapon.
               "weapon.ammo",
               "weapon.none",

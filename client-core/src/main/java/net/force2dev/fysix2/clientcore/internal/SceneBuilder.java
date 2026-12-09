@@ -249,6 +249,19 @@ public final class SceneBuilder {
         // Drawn with the level's marks, barrel and team (LevelMarks).
         continue;
       }
+      if (free.kind() == FreeBodyState.Kind.FLAG
+          || free.kind() == FreeBodyState.Kind.BALL
+          || free.kind() == FreeBodyState.Kind.CRYSTAL) {
+        // The team modes' objects (docs/adr/0081).
+        TeamMarks.addObject(
+            free,
+            camera.screenX(fx, screenWidth),
+            camera.screenY(fy, screenHeight),
+            camera,
+            scale,
+            out);
+        continue;
+      }
       if (free.kind() == FreeBodyState.Kind.CARGO) {
         CargoMarks.addCargo(
             free,

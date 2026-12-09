@@ -19,6 +19,7 @@ import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
+import net.force2dev.fysix2.sim.api.FlagStatus;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MissionStatus;
 import net.force2dev.fysix2.sim.api.PredictedPath;
@@ -27,6 +28,8 @@ import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
 import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.TeamStatus;
+import net.force2dev.fysix2.sim.api.TetherState;
 import net.force2dev.fysix2.sim.api.WavesStatus;
 import net.force2dev.fysix2.sim.api.WorldView;
 
@@ -651,6 +654,7 @@ public final class GameView {
             height,
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
+              TeamMarks.add(view, camera, width, height, under);
               addGates(view, camera, width, height, owners, under);
               MissionMarks.draw(goals, camera, width, height, under);
             });
@@ -817,6 +821,9 @@ public final class GameView {
     } else if (mission != null) {
       // The lines that follow the mission's keep their room: at most four.
       missionLines(view, status, lines, layout.lines() - lines.size() - 4, layout.room(corner));
+    } else if (view.teams().on()) {
+      // In a team mode: the points, the time, and what the ship carries (docs/adr/0081).
+      teamLines(view, slot, lines);
     } else if (race.gates() > 0) {
       // In a race: the next gate and the time, or the time at the finish (FX_R09.05).
       lines.add(
@@ -954,6 +961,53 @@ public final class GameView {
 
   /** How long the display goes on telling of it, in seconds. */
   private double waveBanner;
+
+  /**
+   * The lines of a team mode: the teams' points and the limit, the time left, what the ship
+   * carries, and in Erövra flaggan where the team's own flag is (docs/adr/0081).
+   */
+  private void teamLines(WorldView view, int slot, List<String> lines) {
+    TeamStatus teams = view.teams();
+    int team = view.status(slot).team();
+    List<Integer> scores = teams.scores();
+    if (teams.byTeam() && scores.size() == 2) {
+      lines.add(texts.format("hud.teamScore", scores.get(0), scores.get(1)));
+    } else {
+      int best = 0;
+      for (int s : scores) {
+        best = Math.max(best, s);
+      }
+      lines.add(texts.format("hud.ownScore", team < scores.size() ? scores.get(team) : 0, best));
+    }
+    double left = view.match().secondsLeft();
+    lines.add(
+        teams.scoreLimit() > 0
+            ? texts.format("hud.timeToPoints", Texts.number(left, 0), teams.scoreLimit())
+            : texts.format("hud.timeLeft", Texts.number(left, 0)));
+    for (FlagStatus flag : teams.flags()) {
+      if (flag.carrier() == slot) {
+        lines.add(texts.get("hud.carriesFlag"));
+      }
+      if (flag.team() == team) {
+        lines.add(
+            texts.get(
+                switch (flag.where()) {
+                  case HOME -> "hud.flagHome";
+                  case CARRIED -> "hud.flagCarried";
+                  case DROPPED -> "hud.flagDropped";
+                  case AWAY -> "hud.flagAway";
+                }));
+      }
+    }
+    if (slot < teams.crystals().size() && teams.crystals().get(slot) > 0) {
+      lines.add(texts.format("hud.carriesCrystals", teams.crystals().get(slot), teams.carry()));
+    }
+    for (TetherState tether : view.tethers()) {
+      if (tether.slot() == slot && !tether.cargo().isEmpty() && teams.tether() > 0) {
+        lines.add(texts.get("hud.towsBall"));
+      }
+    }
+  }
 
   /**
    * Draws each slot in a look of its own and names it, as the players' profiles say (FX_R13.09).

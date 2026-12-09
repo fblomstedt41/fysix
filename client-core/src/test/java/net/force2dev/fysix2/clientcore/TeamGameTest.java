@@ -1,0 +1,129 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.GamePane;
+import net.force2dev.fysix2.clientcore.api.HudBlock;
+import net.force2dev.fysix2.clientcore.internal.DuelRecording;
+import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The team modes in the game (docs/adr/0081): chosen in the setup with their limit of points,
+ * length, ships and teams; the places the seats leave free flown by bots (FX_R09.09); played with
+ * the points, the time and what a ship carries on the display; ended with the points in the
+ * results; and recorded, so that they play back.
+ */
+class TeamGameTest {
+
+  /** Goes to the mode in the setup by name, to the right. */
+  private static void mode(GameSessionTest.Game game, String name) {
+    game.select("Läge");
+    for (int i = 0; i < 12 && !name.equals(game.value("Läge")); i++) {
+      game.press("Right");
+    }
+    assertEquals(name, game.value("Läge"));
+  }
+
+  @Test
+  @Krav({"FX_R09.09", "FX_R09.01.06", "FX_R16.04"})
+  void aFlagMatchOfOnePersonFillsTheFreePlacesWithBotsShowsThePointsAndPlaysBack() {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), new MemoryHome());
+    game.press("Enter");
+    mode(game, "Erövra flaggan");
+    assertEquals("Dubbelstjärnan", game.value("Bana"), "the first shipped level of the mode");
+    assertEquals("två lag", game.value("Lag"), "always two teams");
+    game.select("Tid");
+    game.press("Left");
+    assertEquals("2 min", game.value("Tid"));
+    game.select("Skepp");
+    assertEquals("4", game.value("Skepp"));
+    game.press("Right");
+    game.press("Right");
+    assertEquals("6", game.value("Skepp"));
+    // One person; the second seat left empty: five bots fill the places.
+    game.selectNth("Spelare 2", 1);
+    game.press("Left");
+    assertEquals("ingen", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    assertEquals(6, game.session.view().shipCount(), "six ships: the person's and five bots");
+    assertEquals(0, game.session.view().status(0).team());
+    assertEquals(1, game.session.view().status(1).team());
+    assertEquals(0, game.session.view().status(2).team());
+    List<String> shown = new ArrayList<>();
+    for (int f = 0; f < 60 * 130 && game.menu() == null; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+      if (f % 60 == 0) {
+        for (GamePane pane : game.session.panes(1280, 720)) {
+          assertEquals(1, pane.hud().size(), "a block for the one person, none for the bots");
+          for (HudBlock block : pane.hud()) {
+            shown.addAll(block.lines());
+          }
+        }
+      }
+    }
+    assertTrue(shown.stream().anyMatch(l -> l.startsWith("Röda ")), "the points: " + shown);
+    assertTrue(shown.stream().anyMatch(l -> l.contains(" s kvar, först till 3")), shown.toString());
+    assertTrue(shown.contains("Er flagga står hemma"), shown.toString());
+    String title = game.menu().title();
+    assertTrue(title.startsWith("Oavgjort") || title.contains("lag vann"), "the results: " + title);
+    assertTrue(title.matches(".* \\d+ – \\d+"), "with the points: " + title);
+    Replay recorded = game.recordings.get(0);
+    assertTrue(recorded.header().setup().startsWith("flag/3/120 "), recorded.header().setup());
+    assertEquals(
+        recorded.endHash(),
+        DuelRecording.play(GameSessionTest.data(Map.of()), "test-build", recorded),
+        "it plays back");
+  }
+
+  @Test
+  @Krav({"FX_R09.09", "FX_R09.01.05"})
+  void battleAllAgainstAllOffersUpToSixteenShipsAndEachIsATeamOfItsOwn() {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), new MemoryHome());
+    game.press("Enter");
+    mode(game, "Strid");
+    game.select("Bana");
+    for (int i = 0; i < 4 && !"Fyrklövern".equals(game.value("Bana")); i++) {
+      game.press("Right");
+    }
+    assertEquals("Fyrklövern", game.value("Bana"));
+    game.select("Lag");
+    game.press("Right");
+    assertEquals("alla mot alla", game.value("Lag"));
+    game.select("Skepp");
+    List<String> counts = new ArrayList<>();
+    for (int i = 0; i < 15; i++) {
+      counts.add(game.value("Skepp"));
+      game.press("Right");
+    }
+    assertEquals("16", counts.get(12), counts.toString());
+    assertEquals("2", counts.get(13), "and round to two: " + counts);
+    for (int i = 0; i < 16 && !"16".equals(game.value("Skepp")); i++) {
+      game.press("Left");
+    }
+    assertEquals("16", game.value("Skepp"));
+    game.select("Starta");
+    game.press("Enter");
+    assertEquals(16, game.session.view().shipCount());
+    for (int slot = 0; slot < 16; slot++) {
+      assertEquals(slot, game.session.view().status(slot).team(), "alone");
+    }
+    for (int f = 0; f < 120; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    int blocks = 0;
+    for (GamePane pane : game.session.panes(1280, 720)) {
+      blocks += pane.hud().size();
+    }
+    assertEquals(2, blocks, "a block for each of the two persons, none for the fourteen bots");
+  }
+}

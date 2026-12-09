@@ -138,8 +138,13 @@ public final class GameMatch {
     int index = mission == null ? data.levelsFor(MatchSetup.levelMode(mode)).get(setup.level) : -1;
     level = mission == null ? data.levels.get(index) : data.missionLevels.get(setup.level);
     levelPath = mission == null ? data.levelPaths.get(index) : mission.level();
-    rules = data.rules.get(setup.ruleSet());
-    players = setup.players();
+    boolean team = setup.teamMode();
+    // A team mode is played for the length chosen (FX_R09.03, docs/adr/0081).
+    rules =
+        team
+            ? timed(data.rules.get(setup.ruleSet()), setup.seconds())
+            : data.rules.get(setup.ruleSet());
+    players = setup.players(level.spawns().size());
     List<Pilot> pilots = new ArrayList<>();
     List<InputSource> sources = new ArrayList<>();
     List<String> flown = new ArrayList<>();
@@ -159,7 +164,7 @@ public final class GameMatch {
               ? Pilot.forMission(mission, data.fighter, 0)
               : new Pilot(
                   data.fighter,
-                  together ? 0 : slot,
+                  team ? setup.teamOf(slot) : together ? 0 : slot,
                   setup.lives[player],
                   setup.abilities[player],
                   rounds));
@@ -199,7 +204,10 @@ public final class GameMatch {
                     pilots,
                     0L,
                     setup.modeName(),
-                    data.enemyShips));
+                    data.enemyShips,
+                    null,
+                    net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
+                    setup.scoreLimit()));
     computers(data, simulation, sources, setup.enemyLevel());
     match = new Match(simulation, sources);
     recorder =
@@ -223,7 +231,10 @@ public final class GameMatch {
                     pilots,
                     flown,
                     0L,
-                    setup.modeName(),
+                    team
+                        ? DuelRecording.teamMode(
+                            setup.modeName(), setup.scoreLimit(), setup.seconds())
+                        : setup.modeName(),
                     simulation.view().shipCount()));
     match.addInputListener(recorder);
     panel = null;
@@ -239,12 +250,47 @@ public final class GameMatch {
             List.of(data.cannon),
             rules,
             settings,
-            players,
-            bots,
+            players.subList(0, seated(players)),
+            bots.subList(0, seated(players)),
             texts);
     picture.computers(data.enemyShips);
     picture.mission(mission);
-    picture.dress(looks(players, seated), names(players, seated));
+    // The bots of a team mode's free places are shown as the computer's ships are (FX_R09.09).
+    List<Integer> shown = players.subList(0, seated(players));
+    picture.dress(looks(shown, seated), names(shown, seated));
+  }
+
+  /** How many of the places are the seats': those before a team mode's free places. */
+  private static int seated(List<Integer> players) {
+    int n = 0;
+    while (n < players.size() && players.get(n) < DuelSetup.SEATS) {
+      n++;
+    }
+    return n;
+  }
+
+  /** A rule set with a time limit, as a team mode is played (FX_R09.03). */
+  static net.force2dev.fysix2.format.api.RuleSet timed(
+      net.force2dev.fysix2.format.api.RuleSet r, double seconds) {
+    return new net.force2dev.fysix2.format.api.RuleSet(
+        r.formatVersion(),
+        r.id(),
+        r.name(),
+        r.standardFor(),
+        r.lives(),
+        seconds,
+        r.weapons(),
+        r.damageFactor(),
+        r.gravityFactor(),
+        r.fuel(),
+        r.deadlyWalls(),
+        r.slingBonus(),
+        r.softCap(),
+        r.predictedPath(),
+        r.autoZoom(),
+        r.gameSpeed(),
+        r.selfHit(),
+        r.friendlyFire());
   }
 
   /**

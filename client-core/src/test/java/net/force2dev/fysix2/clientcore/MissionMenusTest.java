@@ -120,7 +120,10 @@ class MissionMenusTest {
     game.select("Spela");
     game.press("Enter");
     game.select("Läge");
-    game.press("Right");
+    for (int i = 0; i < 6; i++) {
+      // The team modes of W8 come after the mission (docs/adr/0081).
+      game.press("Right");
+    }
     assertEquals("Duell", game.value("Läge"));
     assertEquals("Klassisk", game.value("Regler"));
     assertTrue(row(game, "Regler").enabled());

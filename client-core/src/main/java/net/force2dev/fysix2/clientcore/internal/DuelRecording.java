@@ -3,7 +3,9 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.session.api.Playback;
 import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.session.api.ReplayException;
@@ -100,7 +102,7 @@ public final class DuelRecording {
     StringBuilder setup =
         new StringBuilder(mode).append(' ').append(level).append(' ').append(rules);
     for (int slot = 0; slot < pilots.size(); slot++) {
-      setup.append(' ').append(slot(pilots.get(slot), flown.get(slot)));
+      setup.append(' ').append(slot(pilots.get(slot), flown.get(slot), mode.contains("/")));
     }
     return new ReplayHeader(
         build,
@@ -147,7 +149,8 @@ public final class DuelRecording {
         Replay.checksum(all.toByteArray()),
         slots,
         seed,
-        String.join(" ", MatchSetup.MISSION, mission, rules, difficulty, slot(pilot, flown)));
+        String.join(
+            " ", MatchSetup.MISSION, mission, rules, difficulty, slot(pilot, flown, false)));
   }
 
   /** The files that decide a match besides its level: the data and the rule set. */
@@ -160,8 +163,19 @@ public final class DuelRecording {
     return all;
   }
 
-  /** A slot in the setup line: lives, equipment, the rounds carried and who flew it. */
-  private static String slot(Pilot pilot, String flown) {
+  /**
+   * The mode's word of a team mode's recording (docs/adr/0081): the mode, its limit of points and
+   * its length in seconds, a slash apart, since the match is played with them.
+   */
+  static String teamMode(String mode, int limit, double seconds) {
+    return mode + "/" + limit + "/" + (long) seconds;
+  }
+
+  /**
+   * A slot in the setup line: lives, equipment, the rounds carried, who flew it, and in a team mode
+   * its team.
+   */
+  private static String slot(Pilot pilot, String flown, boolean team) {
     StringBuilder slot =
         new StringBuilder().append(pilot.lives()).append(':').append(pilot.ability().name());
     // The rounds carried, one number per mount (docs/adr/0060).
@@ -169,8 +183,10 @@ public final class DuelRecording {
     for (int m = 0; m < pilot.rounds().size(); m++) {
       slot.append(m == 0 ? "" : ",").append(pilot.rounds().get(m));
     }
-    // Who flew it: a person, a bot's level or the racing bot (docs/adr/0063).
-    return slot.append(':').append(flown).toString();
+    // Who flew it: a person, a bot's level or the racing bot (docs/adr/0063); and its team, which
+    // a team mode chooses (docs/adr/0081).
+    slot.append(':').append(flown);
+    return team ? slot.append(':').append(pilot.team()).toString() : slot.toString();
   }
 
   /**
@@ -233,9 +249,13 @@ public final class DuelRecording {
     if (MatchSetup.MISSION.equals(words[0])) {
       return playMission(data, build, replay, words);
     }
+    // A team mode's word is the mode, its limit of points and its length (docs/adr/0081).
+    String[] team = words[0].split("/", -1);
+    String mode = team[0];
     if (words.length < 4
-        || !List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST, MatchSetup.WAVES)
-            .contains(words[0])) {
+        || !(List.of(MatchSetup.DUEL, MatchSetup.RACE, MatchSetup.RACE_FIRST, MatchSetup.WAVES)
+                .contains(mode)
+            || (LevelDef.TEAM_MODES.contains(mode) && team.length == 3))) {
       throw new ReplayException("the recording is not of a match: " + replay.header().setup());
     }
     int level = data.levelPaths.indexOf(words[1]);
@@ -259,7 +279,9 @@ public final class DuelRecording {
         pilots.add(
             new Pilot(
                 data.fighter,
-                MatchSetup.WAVES.equals(words[0]) ? 0 : slot,
+                pilot.length > 4
+                    ? Integer.parseInt(pilot[4])
+                    : MatchSetup.WAVES.equals(mode) ? 0 : slot,
                 Integer.parseInt(pilot[0]),
                 Ability.valueOf(pilot[1]),
                 rounds));
@@ -269,17 +291,31 @@ public final class DuelRecording {
     } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
       throw new ReplayException("the recording's setup is damaged: " + replay.header().setup());
     }
+    int limit;
+    RuleSet played;
+    try {
+      limit = team.length == 3 ? Integer.parseInt(team[1]) : 0;
+      played =
+          team.length == 3
+              ? GameMatch.timed(data.rules.get(rules), (double) Long.parseLong(team[2]))
+              : data.rules.get(rules);
+    } catch (IllegalArgumentException e) {
+      throw new ReplayException("the recording's setup is damaged: " + replay.header().setup());
+    }
     Simulation simulation =
         Simulations.create(
             new MatchSetup(
                 data.levels.get(level),
                 data.tuning,
-                data.rules.get(rules),
+                played,
                 data.weapons(),
                 pilots,
                 replay.header().seed(),
-                words[0],
-                data.enemyShips));
+                mode,
+                data.enemyShips,
+                null,
+                net.force2dev.fysix2.format.api.MissionDef.MEDIUM,
+                limit));
     ReplayHeader current =
         header(
             data,

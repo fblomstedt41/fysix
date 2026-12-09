@@ -650,15 +650,13 @@ final class TeamPlay {
     if (!on || over) {
       return;
     }
-    if (scoreLimit > 0) {
-      for (int team = 0; team < score.length; team++) {
-        if (score[team] >= scoreLimit) {
-          end(now, team, out);
-          return;
-        }
-      }
+    boolean atLimit = false;
+    for (int team = 0; team < score.length && scoreLimit > 0; team++) {
+      atLimit |= score[team] >= scoreLimit;
     }
-    if (rules.timeLimitSteps > 0 && ticksDone >= rules.timeLimitSteps) {
+    // At the limit the most points win: two teams may reach it in one step, and then even points
+    // are a draw, as when the time is out.
+    if (atLimit || (rules.timeLimitSteps > 0 && ticksDone >= rules.timeLimitSteps)) {
       int best = Duel.NO_TEAM;
       int most = -1;
       boolean tied = false;
@@ -743,7 +741,17 @@ final class TeamPlay {
       zoneStates.add(
           new ZoneStatus(zone.id(), zoneX[z], zoneY[z], zone.inner(), zone.outer(), holder[z]));
     }
-    return new TeamStatus(true, mode, scores, scoreLimit, flags, crystals, zoneStates, byTeam);
+    return new TeamStatus(
+        true,
+        mode,
+        scores,
+        scoreLimit,
+        flags,
+        crystals,
+        zoneStates,
+        byTeam,
+        MatchSetup.COLLECT.equals(mode) ? (int) tuning.collectCarry : 0,
+        MatchSetup.BALL.equals(mode) ? tuning.tetherLength : 0);
   }
 
   /** The bases in play. */

@@ -16,6 +16,9 @@ import java.util.List;
  * @param zones the zones of Håll zonen; empty in any other mode
  * @param byTeam whether the ships start and come back at the start points of their teams: when the
  *     match is played in two teams, 0 and 1
+ * @param carry the most crystals a ship carries; 0 but in Samlarkamp
+ * @param tether how near a ship's centre must be to the ball's for its tether to hook it, in e; 0
+ *     but in Boll
  */
 public record TeamStatus(
     boolean on,
@@ -25,11 +28,13 @@ public record TeamStatus(
     List<FlagStatus> flags,
     List<Integer> crystals,
     List<ZoneStatus> zones,
-    boolean byTeam) {
+    boolean byTeam,
+    int carry,
+    double tether) {
 
   /** A match of no team mode. */
   public static final TeamStatus NONE =
-      new TeamStatus(false, "", List.of(), 0, List.of(), List.of(), List.of(), false);
+      new TeamStatus(false, "", List.of(), 0, List.of(), List.of(), List.of(), false, 0, 0);
 
   /** Copies the lists. */
   public TeamStatus {

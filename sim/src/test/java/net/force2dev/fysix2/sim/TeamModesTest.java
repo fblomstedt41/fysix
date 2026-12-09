@@ -415,4 +415,124 @@ class TeamModesTest {
     assertTrue(!sim.view().status(2).destroyed(), "it came back: lives are endless");
     assertEquals(500, sim.view().ship(2).x(), 1, "at a start point of team 1");
   }
+
+  // ---- What a match of each mode is for ----
+
+  @Test
+  @Krav({"FX_R09.01.05", "FX_R09.01.06", "FX_R09.01.07", "FX_R09.01.08", "FX_R09.01.09"})
+  void eachTeamModeIsForTheNumberOfPlayersAndTheTeamsItNames() {
+    TestWorlds.Builder field = TestWorlds.level(4000, 4000);
+    for (int i = 0; i < 17; i++) {
+      field.spawn(200 + 200 * i, 2000, 0);
+    }
+    LevelDef level =
+        field
+            .modes(
+                LevelDef.MODE_BATTLE,
+                LevelDef.MODE_FLAG,
+                LevelDef.MODE_COLLECT,
+                LevelDef.MODE_BALL,
+                LevelDef.MODE_HOLD)
+            .base("a", 500, 500, 100, 0)
+            .base("b", 3500, 500, 100, 1)
+            .base("alla", 2000, 500, 100, -1)
+            .flag("fa", 500, 500, 6, 3, 0)
+            .flag("fb", 3500, 500, 6, 3, 1)
+            .ball("boll", 2000, 3000, 12, 40)
+            .crystal("k", 2000, 1000, 5, 2)
+            .holdZone("z", 2000, 3500, "", 0, 200)
+            .build();
+    Object[][] cases = {
+      {MatchSetup.BATTLE, 2, 16},
+      {MatchSetup.FLAG, 2, 16},
+      {MatchSetup.COLLECT, 2, 8},
+      {MatchSetup.BALL, 2, 16},
+      {MatchSetup.HOLD, 2, 8},
+    };
+    for (Object[] c : cases) {
+      String mode = (String) c[0];
+      int least = (int) c[1];
+      int most = (int) c[2];
+      for (int n : new int[] {least - 1, least, most, most + 1}) {
+        int[] teams = new int[n];
+        for (int i = 0; i < n; i++) {
+          teams[i] = i % 2;
+        }
+        List<String> problems =
+            Simulations.check(
+                TestWorlds.teamMatch(
+                    level, mode, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, teams));
+        boolean fits = n >= least && n <= most;
+        assertEquals(fits, problems.isEmpty(), mode + " with " + n + ": " + problems);
+      }
+    }
+    // Alone: every mode but Erövra flaggan and Boll, which are played by two teams.
+    for (String mode : List.of(MatchSetup.BATTLE, MatchSetup.COLLECT, MatchSetup.HOLD)) {
+      assertEquals(
+          List.of(),
+          Simulations.check(
+              TestWorlds.teamMatch(
+                  level, mode, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1, 2)),
+          mode + " alone");
+    }
+    for (String mode : List.of(MatchSetup.FLAG, MatchSetup.BALL)) {
+      assertTrue(
+          Simulations.check(
+                  TestWorlds.teamMatch(
+                      level, mode, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1, 2))
+              .stream()
+              .anyMatch(p -> p.contains("two teams")),
+          mode + " is for two teams");
+    }
+    // A team mode without a time limit would not end: refused (FX_R09.03).
+    assertTrue(
+        Simulations.check(
+                TestWorlds.teamMatch(
+                    level, MatchSetup.BATTLE, TestWorlds.modern(), TestWorlds.tuning(), 0, 0, 1))
+            .stream()
+            .anyMatch(p -> p.contains("time limit")));
+  }
+
+  @Test
+  @Krav({"FX_R07.13", "FX_R09.01.08"})
+  void aBallThatLeavesTheFieldIsPutBackAtHome() {
+    LevelDef level =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_BALL)
+            .edge(LevelDef.EDGE_SOFT)
+            .base("mal-a", 200, 1000, 80, 0)
+            .base("mal-b", 2800, 1000, 80, 1)
+            .ball("boll", 1500, 1900, 12, 40)
+            .spawn(400, 1000, 0, 0)
+            .spawn(2600, 1000, 180, 1)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level, MatchSetup.BALL, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1));
+    // A blast under the ball throws it up beyond the soft edge.
+    List<SimEvent> events =
+        new ArrayList<>(
+            step(
+                sim,
+                List.of(new Command.Explode(1500, 1880, 40_000, 100)),
+                PlayerInput.NONE,
+                PlayerInput.NONE));
+    boolean out = false;
+    boolean back = false;
+    for (int t = 0; t < 120 * 20 && !back; t++) {
+      events = step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+      FreeBodyState b = FlagRuleTest.find(sim, "boll");
+      out |= b == null || b.y() > 2000;
+      back |=
+          events.stream()
+              .anyMatch(e -> e instanceof SimEvent.ObjectReset r && r.id().equals("boll"));
+    }
+    assertTrue(out, "the ball went beyond the edge");
+    assertTrue(back, "and was put back");
+    FreeBodyState b = FlagRuleTest.find(sim, "boll");
+    assertEquals(1500, b.x(), 1e-9);
+    assertEquals(1900, b.y(), 1e-9);
+    assertEquals(List.of(0, 0), sim.view().teams().scores(), "a ball lost scores nothing");
+  }
 }
