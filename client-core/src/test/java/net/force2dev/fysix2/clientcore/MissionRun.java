@@ -459,11 +459,13 @@ final class MissionRun {
     for (int i = 0; i < 40 && !game.value("Uppdrag").startsWith(name); i++) {
       game.press("Right");
     }
-    game.select("Spelare");
-    for (int i = 0; i < 4 && !game.value("Spelare").equals(Integer.toString(pilots.size())); i++) {
+    game.select("Antal spelare");
+    for (int i = 0;
+        i < 4 && !game.value("Antal spelare").equals(Integer.toString(pilots.size()));
+        i++) {
       game.press("Right");
     }
-    if (!game.value("Spelare").equals(Integer.toString(pilots.size()))) {
+    if (!game.value("Antal spelare").equals(Integer.toString(pilots.size()))) {
       throw new AssertionError(name + " is not offered for " + pilots.size() + " players");
     }
     for (int seat = 0; seat < pilots.size(); seat++) {

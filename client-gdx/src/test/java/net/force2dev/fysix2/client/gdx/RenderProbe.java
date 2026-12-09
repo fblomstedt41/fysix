@@ -756,7 +756,7 @@ public final class RenderProbe extends ApplicationAdapter {
     for (int i = 0; i < 40 && !value(together, "Uppdrag").startsWith("Samlaren"); i++) {
       press(together, "Right");
     }
-    select(together, "Spelare");
+    select(together, "Antal spelare");
     press(together, "Right");
     select(together, "Starta");
     press(together, "Enter");

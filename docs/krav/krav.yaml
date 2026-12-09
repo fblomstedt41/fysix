@@ -439,7 +439,7 @@ krav:
     prio: Bör
     vag: W8
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R05.01
     text: "Föremål ska delas i nivåerna A, B och C enligt tabellen, med angivna högsta antal som ska klaras i 60 bildrutor per sekund."
     prio: Ska
@@ -1027,7 +1027,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R09.01.04
     text: "Läget Vågor ska finnas (1–4 tillsammans): överlev allt hårdare anfall."
     prio: Ska
@@ -1129,7 +1129,7 @@ krav:
     prio: Bör
     vag: W8
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R09.13
     text: "Läget Sandlåda ska finnas: fri flygning utan mål, där spelaren kan ställa ut föremål och utlösa explosioner medan spelet pågår."
     prio: Ska

@@ -86,7 +86,7 @@
     "setup.difficultyEasy" : "easy",
     "setup.difficultyMedium" : "medium",
     "setup.difficultyHard" : "hard",
-    "setup.players" : "Players",
+    "setup.players" : "Number of players",
     "setup.person" : "human",
     "setup.bot" : "bot",
     "setup.nobody" : "none",

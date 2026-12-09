@@ -42,7 +42,7 @@
     "anchored" : false,
     "resets" : false
   } ],
-  "spawns" : [ { "x" : 2000, "y" : 1900, "headingDegrees" : 0, "team" : -1 }, { "x" : 2700, "y" : 2050, "headingDegrees" : 180, "team" : -1 } ],
+  "spawns" : [ { "x" : 2000, "y" : 1900, "headingDegrees" : 0, "team" : -1 }, { "x" : 2700, "y" : 2050, "headingDegrees" : 180, "team" : -1 }, { "x" : 800, "y" : 2800, "headingDegrees" : 0, "team" : -1 }, { "x" : 3400, "y" : 600, "headingDegrees" : 180, "team" : -1 } ],
   "uniformGravity" : { "x" : 0, "y" : 0 },
   "deadlyWalls" : false,
   "description" : "Probe level for the picture test: a planet with a shell of air beside a moon without one, a ship in the shell and one outside it. Gravity has no role here.",

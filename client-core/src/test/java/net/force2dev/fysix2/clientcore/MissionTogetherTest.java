@@ -65,20 +65,20 @@ class MissionTogetherTest {
       game.press("Right");
     }
     // The first mission, Övningen: one start point, one player, and the row cannot be changed.
-    assertEquals("1", game.value("Spelare"));
+    assertEquals("1", game.value("Antal spelare"));
     assertTrue(
         game.menu().rows().stream()
-            .noneMatch(row -> row.label().equals("Spelare") && row.enabled()),
+            .noneMatch(row -> row.label().equals("Antal spelare") && row.enabled()),
         "one player only");
     game.select("Uppdrag");
     for (int i = 0; i < 40 && !game.value("Uppdrag").startsWith("Samlaren"); i++) {
       game.press("Right");
     }
     // Samlaren's level has four start points: one to four, and round again.
-    game.select("Spelare");
+    game.select("Antal spelare");
     for (String count : List.of("2", "3", "4", "1")) {
       game.press("Right");
-      assertEquals(count, game.value("Spelare"));
+      assertEquals(count, game.value("Antal spelare"));
     }
   }
 
