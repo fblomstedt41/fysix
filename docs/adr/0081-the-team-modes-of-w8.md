@@ -151,6 +151,17 @@ Each fault was planted alone in the worktree, the named module's tests run, and 
 
 **No reference sum moved.** `DeterminismTest` (sim) and `MatchDeterminismTest` (ai), which hold the reference sums, are unchanged since W7's gate (`ee4ac97`) and pass. What the team modes add is kept out of every other match's state sum: `TeamPlay.hash` adds nothing when the match is of no team mode; the two tuning values of tuning 8 are summed only in a team mode (`Tuning.TEAM_NAMES`); a ship's mass in a mode (`Ships.modeMass`) is 0 in every other mode, and added to the mass as 0 it changes no bit; the new kinds of loose object are in no other match's world. The duel bot asks `WorldView.teams()` and the tether's press only in a team mode. A recording of a match of W6's or W7's modes is written word for word as before; only a team mode's slots carry their team.
 
+### Reference images that move
+
+No reference image is changed here. `./gradlew :client-gdx:renderTest` finds five approved images moved by this part, each for a reason of its own, for `bildgranskare` to judge at the merge:
+
+- `editor.png`, `editor-mission.png`, `editor-campaign.png` and `editor-campaign-long.png` (about 8,300 pixels each, all in the toolbar's rows, y 52 to 95): the toolbar has the five new tools.
+- `lab-screen.png` (65 pixels, x 41 to 48, y 592 to 603): the flight lab's tuning panel reads "(87 till ovanför)" where it read "(85 till ovanför)": tuning 8's two names are two rows more. Part A's names of tuning 8 move it again.
+
+The flight lab (`./gradlew labb`): 65 of 65 requirements met, 6 of 6 guide values within tolerance.
+
+The soak (`./gradlew soak`, 8 min 34 s): 1,000 matches, 17,034,797 steps, 888 decided, 112 drawn, 321 at the time limit, 0 problems: W7's numbers (`docs/waves/W7/telemetri.md`), match for match in the headline. W7's `matcher.jsonl` was not at hand to compare byte for byte.
+
 ### Not built, and why
 
 - **Ship classes, weapons and abilities in the team modes:** part A builds them; here every ship is the fighter, as in the duel's setup.
