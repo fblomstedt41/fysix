@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Snålskjuts",
   "level" : "levels/jatten.json",
-  "briefing" : "Fyrleden ligger i norr, och den som ska in i den måste hålla minst 450 i fart. Men du får bränna högst två och en halv enhet bränsle: mätaren får inte visa under 98. Rakt på räcker det inte. Ge skeppet en knuff söderut, fall under Jätten och bränn resten när du är som närmast den. Där ger samma bränsle mest fart, och du kommer upp mot leden på andra sidan. Kartan visas med N, och den svaga linjen från skeppet visar vart du är på väg de närmaste sekunderna. Vapnen är låsta på hela banan, så ingen rekyl hjälper dig: bara motorn och Jätten ger fart. Ett försök är ett varv förbi Jätten: lämnar skeppet dess drag under 450, eller faller tillbaka mot den, är försöket över.",
+  "briefing" : "Fyrleden ligger i norr, och den som ska in i den måste hålla minst 450 i fart. Men du får bränna högst två och en halv enhet bränsle: mätaren får inte visa under 98. Rakt på räcker det inte. Ge skeppet en knuff söderut, fall under Jätten och bränn resten när du är som närmast den. Där ger samma bränsle mest fart, och du kommer upp mot leden på andra sidan. Kartan visas med N, och den svaga linjen från skeppet visar vart du är på väg de närmaste sekunderna. Vapnen är låsta på hela banan, så ingen rekyl hjälper dig: bara motorn och Jätten ger fart. Ett försök är ett varv förbi Jätten: lämnar skeppet dess drag under 450 och når inte 450 på det bränsle som är kvar, eller faller det tillbaka mot Jätten, är försöket över.",
   "start" : {
     "ship" : "fighter",
     "ability" : "brake",
@@ -11,7 +11,7 @@
   },
   "timeLimit" : 90.0,
   "counters" : [ ],
-  "flags" : [ "fort", "ute", "över", "leden i 450", "förbi" ],
+  "flags" : [ "fort", "ute", "över", "leden i 450", "förbi", "för sakta" ],
   "timers" : [ "slut" ],
   "texts" : [ {
     "id" : "start",
@@ -24,7 +24,7 @@
     "text" : "Ute ur Jättens drag i minst 450! Här ute sjunker farten inte under det: går banan mot fyrleden räcker den."
   }, {
     "id" : "sakta",
-    "text" : "Ute ur Jättens drag i under 450. Här ute ger motorn inte mer än 450, och fyrleden kräver minst det. Försöket är över."
+    "text" : "Ute ur Jättens drag i under 450. Gasa i färdriktningen om bränslet räcker: här ute når motorn 450. Annars är försöket över."
   }, {
     "id" : "tillbaka",
     "text" : "Skeppet missade fyrleden och faller tillbaka mot Jätten. Ett försök är ett varv förbi Jätten: det här är över."
@@ -44,7 +44,7 @@
     "objects" : [ ],
     "group" : "",
     "count" : 0,
-    "minSpeed" : 450.0,
+    "minSpeed" : 449.5,
     "maxSpeed" : 0.0,
     "land" : false,
     "minHull" : 0.0,
@@ -176,7 +176,7 @@
       "object" : "",
       "zone" : "utanför draget i norr",
       "name" : "",
-      "value" : 450.0,
+      "value" : 449.5,
       "option" : ""
     },
     "conditions" : [ {
@@ -205,7 +205,7 @@
       "object" : "",
       "zone" : "utanför draget i söder",
       "name" : "",
-      "value" : 450.0,
+      "value" : 449.5,
       "option" : ""
     },
     "conditions" : [ {
@@ -234,7 +234,7 @@
       "object" : "",
       "zone" : "utanför draget i norr",
       "name" : "",
-      "value" : 450.0,
+      "value" : 449.5,
       "option" : ""
     },
     "conditions" : [ ],
@@ -266,7 +266,7 @@
       "object" : "",
       "zone" : "utanför draget i söder",
       "name" : "",
-      "value" : 450.0,
+      "value" : 449.5,
       "option" : ""
     },
     "conditions" : [ ],
@@ -333,6 +333,15 @@
       "value" : 0.0,
       "reach" : 0.0
     }, {
+      "type" : "flag",
+      "name" : "för sakta",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
       "type" : "timer",
       "name" : "slut",
       "object" : "",
@@ -386,6 +395,15 @@
       "value" : 0.0,
       "reach" : 0.0
     }, {
+      "type" : "flag",
+      "name" : "för sakta",
+      "object" : "",
+      "option" : "set",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
       "type" : "timer",
       "name" : "slut",
       "object" : "",
@@ -396,6 +414,82 @@
       "reach" : 0.0
     } ],
     "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "ikapp i norr",
+    "when" : {
+      "type" : "speed",
+      "object" : "",
+      "zone" : "utanför draget i norr",
+      "name" : "",
+      "value" : 449.5,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "för sakta",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    } ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "option" : "clear",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "för sakta",
+      "object" : "",
+      "option" : "clear",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
+    "delay" : 0.0
+  }, {
+    "id" : "ikapp i söder",
+    "when" : {
+      "type" : "speed",
+      "object" : "",
+      "zone" : "utanför draget i söder",
+      "name" : "",
+      "value" : 449.5,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "för sakta",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    } ],
+    "actions" : [ {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "option" : "clear",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "flag",
+      "name" : "för sakta",
+      "object" : "",
+      "option" : "clear",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
     "delay" : 0.0
   }, {
     "id" : "förbi Jätten",
@@ -533,7 +627,7 @@
       "object" : "",
       "zone" : "fyrleden",
       "name" : "",
-      "value" : 450.0,
+      "value" : 449.5,
       "option" : ""
     },
     "conditions" : [ ],
@@ -612,7 +706,13 @@
       "value" : 0.0,
       "option" : ""
     },
-    "conditions" : [ ],
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "över",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    } ],
     "actions" : [ {
       "type" : "end",
       "name" : "",

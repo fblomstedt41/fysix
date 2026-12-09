@@ -84,10 +84,41 @@ So the planet shelters from nothing the mission has, and a stated role nobody ne
 - **After:** no body; the role is `none`; nothing promises a shelter. `ShippedLevelsTest` asks that nothing pulls on a level whose role is none.
 
 
+### D6 Snålskjuts: a ship out of the pull just under the lane's speed may still top up
+
+**What was wrong.** `sakta`, told when a ship leaves the giant's pull below 450, said "Här ute ger motorn inte mer än 450, och fyrleden kräver minst det. Försöket är över." and started the six-second timer that ends the try. But out of the pull the engine brings a ship to the soft cap, 450, and the lane takes 450: the reviewer's flight M4 (the burn from 14.5 to 35.5 s, 0.1 or 0.3 of the allowance kept back and burnt along the flight once out of the pull) came out at 401 to 449.8 in eleven tries of twelve, nine of them then reached 450.00 within the allowance and were told `runt` ("… räcker den") 0.1 to 0.6 s after `sakta`, and all eleven were ended six seconds after `sakta`.
+
+**A second thing found on the way: 450 is a knife's edge.** The engine stops at the soft cap, and a ship topped up with its nose not quite along its flight comes out at 449.98 or 450.00. The display writes the speed in whole numbers ("Fart 450" from 449.5), while the lane, the speed triggers and `runt` asked for 450.00. In the first run of the test after the text was mended, ships topped up to 450.0 by the display were told `sakta` a second time on crossing from one zone of open space to the other, or came into the lane "too slow" at 449.9.
+
+**What was done** (`missions/snalskjuts.json`):
+- **The lane and the triggers take what the display shows as 450:** the goal `leden`'s least speed and the seven speed triggers at 450 (`runt`, `fort` and `ikapp` in each zone of open space, `fort i leden`) are 449.5, the least speed the display writes as 450. The texts keep saying 450, which is what the player sees. This is how `0077` made the fuel meter's "98" the limit.
+- **A top-up keeps the try going:** `sakta` also sets a flag `för sakta`; new events `ikapp i norr` and `ikapp i söder` (the speed trigger in each zone of open space, with that flag set) clear it and `över`; and the event `slut`, which ends the try when the timer runs out, now needs `över` set. The format cannot stop a timer (a timer's seconds must be above 0), so the timer runs out and finds the try going on. Falling back toward the giant, or coming into the lane too slow, sets `över` and the timer anew, as before.
+- **The words:** `sakta` now says "Ute ur Jättens drag i under 450. Gasa i färdriktningen om bränslet räcker: här ute når motorn 450. Annars är försöket över." The briefing says a try is over when the ship leaves the pull below 450 "och når inte 450 på det bränsle som är kvar".
+
+**The test** (`SnalskjutsTest.aTryOutOfThePullJustUnderTheLanesSpeedThatTopsUpToItIsNotEndedForBeingSlow`) flies M4 with the reviewer's pilot (copied into `burnFrom`, which now can keep some of the allowance back and top up), judges each try as `0077`'s table of burn times does (won, or ended before the clock with its reason standing on the board for five seconds, and `runt` never told below the lane's speed), and asks that no try that reached the lane's speed out of the pull within the allowance is ended by `sakta`. It also reads `sakta`'s words.
+
+| Burn from, kept back | Before (the reviewer's M4) | After (the same pilot) |
+|---|---|---|
+| 14.5 s, 0.1 | `sakta`, `runt`; lost at 36.3 s | `sakta`, `runt`; then out of open space and back into it below 450, `sakta` again; `tillbaka` at 39.6 s, lost at 45.6 s |
+| 14.5 s, 0.3 | reached 448.5 only; `sakta`, lost at 37.9 s | the same |
+| 15.0 s, 0.1 | `sakta`, `runt`; lost at 36.6 s | `sakta`, `runt`; `tillbaka` at 41.0 s, lost at 47.0 s |
+| 15.0 s, 0.3 | `sakta`, `runt`; lost at 38.1 s | **won** at 49.9 s |
+| 15.5 s, 0.1 | `sakta`, `runt`; lost at 36.8 s | out at 449.82, `runt` at once; `tillbaka` at 44.2 s, lost at 50.2 s |
+| 15.5 s, 0.3 | `sakta`, `runt`; lost at 38.2 s | **won** at 47.9 s |
+| 34.0 s, 0.1 | `runt`, `tillbaka`; lost at 60.3 s | the same |
+| 34.0 s, 0.3 | `sakta`, `runt`; lost at 48.5 s | `sakta`, `runt`, `tillbaka`; lost at 60.9 s |
+| 34.5 s, 0.1 and 0.3 | `sakta`, `runt`; lost at 48.3 and 48.9 s | `sakta`, `runt`, `tillbaka`; lost at 60.7 and 61.2 s |
+| 35.5 s, 0.1 | `sakta`, `runt`; lost at 49.1 s | `sakta`, `runt`, `tillbaka`; lost at 61.6 s |
+| 35.5 s, 0.3 | reached 447.9 only; `sakta`, lost at 49.7 s | the same |
+
+So of the nine that topped up, two now win, and seven fly on and are ended when they fall back toward the giant, told why: their paths did not lead into the lane, which the reviewer had not flown. The reviewer's M3 (the burn from 7.5 to 41.5 s, 0.1 kept back and no top-up), replayed with its probe: 14 won, 16 told `sakta`, 3 told `tillbaka`, one struck the giant, as before but for the burn from 15.5 s, which comes out at 449.82: it is now told `runt` at once and `tillbaka` when it falls back (lost at 50.2 s), where it was told `sakta`. The burn from 30.5 s still waits for the clock (the reviewer's N1, which this does not touch). The scripted run is unchanged: 34.3 s, 2.40 fuel, three stars.
+
 ## What was not done, and why
 
 - **D5** (Boll on Brunnarna) is the bots builder's.
 - **W7's D4** (Bärgning's rammed capsules) stays as the W7 gate left it: watched, a question for the customer (`0077`, question 20).
+- **Snålskjuts' `leden`** ("In i fyrleden i under 450: för sakta. Försöket är över.") is the same kind of text as `sakta` was: the lane takes a ship that reaches its speed anywhere inside it, so one that comes in slow with fuel left could still top up there. No flight of the reviewer's or mine did that, and the text was not changed without one.
+- **Snålskjuts' N1** (the burn from 30.5 s waits 46 s for the clock) is the wide loop `0077` names; not touched.
 
 ## Questions for the customer
 
@@ -97,4 +128,4 @@ So the planet shelters from nothing the mission has, and a stated role nobody ne
 
 ## What only a person can judge
 
-Whether two to four people find Samlaren fair when one of them can end it for all by diving with a load; whether the new texts are read and understood.
+Whether a player who reads `sakta` tops up in time, within the six seconds; whether two to four people find Samlaren fair when one of them can end it for all by diving with a load; whether the new texts are read and understood.
