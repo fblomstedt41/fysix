@@ -176,6 +176,66 @@ class TeamModesTest {
 
   @Test
   @Krav("FX_R09.01.07")
+  void crystalsScoreInABaseOfTheCarriersTeamAndNotInTheOtherTeamsBase() {
+    // Two teams with a base each and none of every team. Ship 0 of team 0 takes a crystal between
+    // the bases: flown through team 1's base, it scores nothing and keeps the crystal; flown into
+    // its own, it scores.
+    TestWorlds.Builder field =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_COLLECT)
+            .base("hem-a", 1000, 1000, 100, 0)
+            .base("hem-b", 2000, 1000, 100, 1)
+            .crystal("k1", 1500, 1000, 5, 4);
+    Simulation through =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                field.spawn(1490, 1000, 0, 0).spawn(2500, 1800, 0, 1).build(),
+                MatchSetup.COLLECT,
+                TestWorlds.modernFor(60),
+                TestWorlds.tuning(),
+                0,
+                0,
+                1));
+    step(through, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(1, through.view().teams().crystals().get(0));
+    int inOtherBase = 0;
+    List<SimEvent> events = new ArrayList<>();
+    for (int t = 0; t < 600 && through.view().ship(0).x() < 2090; t++) {
+      events.addAll(step(through, List.of(), FORWARD, PlayerInput.NONE));
+      if (StrictMath.hypot(through.view().ship(0).x() - 2000, through.view().ship(0).y() - 1000)
+          < 100) {
+        inOtherBase++;
+      }
+    }
+    assertTrue(inOtherBase > 0, "it flew through team 1's base");
+    assertEquals(List.of(), scored(events), "the other team's base takes no crystals");
+    assertEquals(1, through.view().teams().crystals().get(0), "it still carries the crystal");
+    Simulation home =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                TestWorlds.level(3000, 2000)
+                    .modes(LevelDef.MODE_COLLECT)
+                    .base("hem-a", 1000, 1000, 100, 0)
+                    .base("hem-b", 2000, 1000, 100, 1)
+                    .crystal("k1", 1500, 1000, 5, 4)
+                    .spawn(1510, 1000, 180, 0)
+                    .spawn(2500, 1800, 0, 1)
+                    .build(),
+                MatchSetup.COLLECT,
+                TestWorlds.modernFor(60),
+                TestWorlds.tuning(),
+                0,
+                0,
+                1));
+    step(home, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+    List<SimEvent.Scored> scores = scored(steps(home, 600, FORWARD, PlayerInput.NONE));
+    assertEquals(1, scores.size(), "its own base takes it");
+    assertEquals(0, scores.get(0).team());
+    assertEquals(SimEvent.Score.CRYSTAL, scores.get(0).how());
+  }
+
+  @Test
+  @Krav("FX_R09.01.07")
   void aShipCarriesNoMoreCrystalsThanTheTuningAllows() {
     Simulation sim =
         Simulations.create(
@@ -370,6 +430,35 @@ class TeamModesTest {
     }
   }
 
+  @Test
+  @Krav("FX_R09.01.09")
+  void aZoneRoundAMoonScoresWhereTheMoonIsNotWhereTheFilePlacesTheZone() {
+    // A moon without pull goes round (1500, 1000) at 10 e/s, from (2000, 1000) upward. Its zone,
+    // a disc of 60 e, stands at (300, 1700) in the file. Team 0's ship waits 40 e to the right of
+    // the moon's start: in the zone until the moon has carried it 45 e on, after 4.47 s. Team 1's
+    // ship waits in the place the file gives the zone.
+    LevelDef level =
+        TestWorlds.level(3000, 2000)
+            .modes(LevelDef.MODE_HOLD)
+            .orbiting("mane", 20, 0, 30, 1500, 1000, 500, 2 * StrictMath.PI * 500 / 10, 0)
+            .holdZone("bana", 300, 1700, "mane", 0, 60)
+            .spawn(2040, 1000, 90, 0)
+            .spawn(300, 1730, 90, 1)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level, MatchSetup.HOLD, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1));
+    steps(sim, 4 * 120, PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(List.of(4, 0), sim.view().teams().scores(), "a point a second, round the moon");
+    assertEquals(0, sim.view().teams().zones().get(0).holder());
+    // The moon goes on and takes the zone with it: the ship, left behind, scores no more.
+    steps(sim, 6 * 120, PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(List.of(4, 0), sim.view().teams().scores(), "left behind by the zone");
+    assertEquals(-1, sim.view().teams().zones().get(0).holder());
+    assertEquals(2040, sim.view().ship(0).x(), 1e-6, "the ship stayed where it was");
+  }
+
   // ---- The teams' start points (FX_R07.03.16) ----
 
   @Test
@@ -491,6 +580,55 @@ class TeamModesTest {
                     level, MatchSetup.BATTLE, TestWorlds.modern(), TestWorlds.tuning(), 0, 0, 1))
             .stream()
             .anyMatch(p -> p.contains("time limit")));
+  }
+
+  @Test
+  @Krav("FX_R07.13")
+  void aBallCrushedByAMovingBodyIsPutBackAtHomeWhenThePlaceIsClear() {
+    // The ball lies in a pocket against a wall, in the path of a moon going round (6000, 6000) at
+    // 120 e/s: the moon closes the pocket and crushes it (as ContactTest's stone). Lost so, it is
+    // put back at home once the moon has passed.
+    LevelDef level =
+        TestWorlds.level(12_000, 12_000)
+            .modes(LevelDef.MODE_BALL)
+            .box("wall", 8152, 3000, 8153, 9000)
+            .box("above", 8100, 6010, 8152, 6020)
+            .box("below", 8100, 5980, 8152, 5990)
+            .orbiting("moon", 150, 0, 900, 6000, 6000, 2000, 2 * StrictMath.PI * 2000 / 120, -20)
+            .base("mal-a", 2000, 2000, 80, 0)
+            .base("mal-b", 10_000, 10_000, 80, 1)
+            .ball("boll", 8146, 6000, 6, 40)
+            .spawn(1000, 1000, 0, 0)
+            .spawn(11_000, 11_000, 180, 1)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level, MatchSetup.BALL, TestWorlds.modernFor(60), TestWorlds.tuning(), 0, 0, 1));
+    boolean crushed = false;
+    boolean gone = false;
+    SimEvent.ObjectReset back = null;
+    for (int t = 0; t < 120 * 25 && back == null; t++) {
+      List<SimEvent> events = step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+      crushed |=
+          events.stream()
+              .anyMatch(e -> e instanceof SimEvent.Crushed c && c.bodyId().equals("moon"));
+      gone |= FlagRuleTest.find(sim, "boll") == null;
+      for (SimEvent e : events) {
+        if (e instanceof SimEvent.ObjectReset r && r.id().equals("boll")) {
+          back = r;
+        }
+      }
+    }
+    assertTrue(crushed, "the moon crushed the ball");
+    assertTrue(gone, "the crushed ball was taken out");
+    assertNotNull(back, "and put back");
+    double clear = StrictMath.hypot(sim.view().body(0).x() - 8146, sim.view().body(0).y() - 6000);
+    assertTrue(clear >= 150 + 6, "when the moon had left its place: " + clear);
+    FreeBodyState b = FlagRuleTest.find(sim, "boll");
+    assertEquals(8146, b.x(), 1e-9);
+    assertEquals(6000, b.y(), 1e-9);
+    assertEquals(0, StrictMath.hypot(b.velocityX(), b.velocityY()), 1e-9);
   }
 
   @Test

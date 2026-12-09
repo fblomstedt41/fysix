@@ -3,8 +3,15 @@ package net.force2dev.fysix2.sim;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
@@ -106,27 +113,105 @@ class NewWeaponsTest {
         1e-9,
         "the volley takes its energy once");
     // Evenly over 40 degrees, centred on the nose (along x).
-    List<Double> angles = new ArrayList<>();
-    for (int s = 0; s < sim.view().shotCount(); s++) {
-      ShotState shot = sim.view().shot(s);
-      angles.add(StrictMath.toDegrees(StrictMath.atan2(shot.velocityY(), shot.velocityX())));
-    }
-    angles.sort(Double::compare);
+    List<Double> angles = fanDegrees(sim);
     assertEquals(-20, angles.get(0), 0.5);
     assertEquals(-10, angles.get(1), 0.5);
     assertEquals(0, angles.get(2), 0.5);
     assertEquals(10, angles.get(3), 0.5);
     assertEquals(20, angles.get(4), 0.5);
+    // Centred on the nose whichever way it points: here at 120 degrees.
+    Simulation turned =
+        duel(
+            TestWorlds.level(100_000, 100_000)
+                .spawn(50_000, 50_000, 120)
+                .spawn(90_000, 90_000, 0)
+                .build(),
+            spreader);
+    TestWorlds.runAll(turned, 1, List.of(FIRE, IDLE));
+    assertEquals(List.of(100.0, 110.0, 120.0, 130.0, 140.0), rounded(fanDegrees(turned)));
     // Short range: the shots end after their life, some 450 e out, where the cannon's reach 1 800.
     double range = spreader.muzzleSpeed() * spreader.life();
     WeaponDef cannon = TestWorlds.cannon();
     assertTrue(range <= cannon.muzzleSpeed() * cannon.life() / 4, "short: " + range);
     TestWorlds.runAll(sim, (int) (spreader.life() * 120) + 1, List.of(IDLE, IDLE));
     assertEquals(0, sim.view().shotCount(), "gone after their life");
-    // Three volleys of five fit under its fifteen in the air; a fourth waits for room.
-    Simulation full = duel(open(50_000, 0, 0), spreader);
-    TestWorlds.runAll(full, 60, List.of(FIRE, IDLE));
-    assertTrue(full.view().shotCount() <= spreader.maxLive(), "" + full.view().shotCount());
+    // The most in the air holds for the whole volley (FX_R06.03). The shipped fifteen is three
+    // whole volleys, which a second's life never fills at 2.5 volleys a second; so with room for
+    // twelve: two volleys fly, and the third waits for room though one more shot would fit.
+    WeaponDef twelve = withMaxLive(spreader, 12);
+    Simulation full = duel(open(50_000, 0, 0), twelve);
+    TestWorlds.runAll(full, 110, List.of(FIRE, IDLE));
+    assertEquals(10, full.view().shotCount(), "the third volley waits for room");
+  }
+
+  /** The directions of the shots in the air, in degrees, smallest first. */
+  private static List<Double> fanDegrees(Simulation sim) {
+    List<Double> angles = new ArrayList<>();
+    for (int s = 0; s < sim.view().shotCount(); s++) {
+      ShotState shot = sim.view().shot(s);
+      angles.add(StrictMath.toDegrees(StrictMath.atan2(shot.velocityY(), shot.velocityX())));
+    }
+    angles.sort(Double::compare);
+    return angles;
+  }
+
+  private static List<Double> rounded(List<Double> degrees) {
+    return degrees.stream().map(d -> (double) StrictMath.round(d)).toList();
+  }
+
+  /** The weapon with another most in the air. */
+  private static WeaponDef withMaxLive(WeaponDef w, int maxLive) {
+    return new WeaponDef(
+        w.formatVersion(),
+        w.id(),
+        w.muzzleSpeed(),
+        w.fireRate(),
+        w.shotMass(),
+        w.shotRadius(),
+        w.damage(),
+        w.impactDamage(),
+        w.life(),
+        w.gravityFactor(),
+        w.energyCost(),
+        w.ammoCost(),
+        maxLive,
+        w.blastImpulse(),
+        w.blastReach(),
+        w.blastDamagePerImpulse(),
+        w.mine(),
+        w.spread(),
+        w.homing(),
+        w.beam());
+  }
+
+  @Test
+  @Krav({"FX_R06.04.02", "FX_R06.04.03", "FX_R06.04.04", "FX_R06.04.05"})
+  void theWeaponsTheseTestsFireAreTheWeaponsTheGameShips() throws IOException {
+    // The tests here fire the copies in TestWorlds. What they assert of them (the spreader's fan
+    // and its reach against the cannon's, the rocket's weight against the cannon's shot and its
+    // wave against the bomb's, the missile's turn, the laser's cost and charge against the
+    // cannon's) holds for the game only if each copy is the file the game ships.
+    Map<String, WeaponDef> copies = new LinkedHashMap<>();
+    copies.put("cannon", TestWorlds.cannon());
+    copies.put("spreader", TestWorlds.spreader());
+    copies.put("rocket", TestWorlds.rocket());
+    copies.put("missile", TestWorlds.missile());
+    copies.put("laser", TestWorlds.laser());
+    for (Map.Entry<String, WeaponDef> copy : copies.entrySet()) {
+      Path file = Path.of("..", "assets", "data", "weapons", copy.getKey() + ".json");
+      try (InputStream in = Files.newInputStream(file)) {
+        assertEquals(
+            Formats.readWeapon(in, file.toString()),
+            copy.getValue(),
+            copy.getKey() + ": the copy in TestWorlds is the shipped file");
+      }
+    }
+    // The bomb's copy takes no rounds, which the older tests lean on; its wave is the shipped one.
+    Path bomb = Path.of("..", "assets", "data", "weapons", "bomb.json");
+    try (InputStream in = Files.newInputStream(bomb)) {
+      assertEquals(
+          Formats.readWeapon(in, bomb.toString()).blastReach(), TestWorlds.bomb().blastReach());
+    }
   }
 
   @Test

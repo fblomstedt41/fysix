@@ -107,6 +107,31 @@ class JumpAndPulseTest {
 
   @Test
   @Krav("FX_R06.04.11")
+  void theJumpGoesAlongTheNoseWhicheverWayTheNosePoints() {
+    // The nose at 120 degrees, up and to the left: the landing lies 120 e along it, not along +x.
+    LevelDef turned =
+        TestWorlds.level(100_000, 100_000)
+            .spawn(50_000, 50_000, 120)
+            .spawn(90_000, 90_000, 180)
+            .build();
+    Simulation sim = duel(turned, Ability.JUMP);
+    double heading = sim.view().ship(0).heading();
+    assertEquals(StrictMath.toRadians(120), heading, 1e-9, "the nose as the start point gives it");
+    List<SimEvent> events = TestWorlds.runAll(sim, 1, List.of(PRESS, IDLE));
+    SimEvent.Jumped jump =
+        events.stream()
+            .filter(SimEvent.Jumped.class::isInstance)
+            .map(SimEvent.Jumped.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(120 * StrictMath.cos(heading), jump.toX() - jump.fromX(), 1e-6, "along the nose");
+    assertEquals(120 * StrictMath.sin(heading), jump.toY() - jump.fromY(), 1e-6, "along the nose");
+    assertEquals(50_000 - 60, sim.view().ship(0).x(), 1e-6, "landed to the left");
+    assertEquals(50_000 + 120 * StrictMath.sin(heading), sim.view().ship(0).y(), 1e-6, "and up");
+  }
+
+  @Test
+  @Krav("FX_R06.04.11")
   void theJumpStopsShortOfAWallInsteadOfPassingIt() {
     LevelDef walled =
         TestWorlds.level(100_000, 100_000)

@@ -504,6 +504,43 @@ class MotherShipTest {
   }
 
   @Test
+  @Krav("FX_R07.03.17")
+  void aHuntingMotherShipTurnsTowardAShipInSightAndStopsAtItsStandoffAndElseStays() {
+    // No turrets, so that nothing shoots the ship it hunts; sight 1 500 e, standoff 400 e.
+    ShipDef unarmed = carrier(parts().subList(0, 5), 200, 0, 0);
+    // A fighter of the other team 1 000 e above it, square to its nose: within its sight.
+    LevelDef inSight =
+        TestWorlds.level(8000, 8000)
+            .spawn(3000, 4000, 0)
+            .spawn(7500, 7500, 0)
+            .motherShip(mother(3000, 3000, MotherShipDef.HUNT, ""))
+            .build();
+    Simulation sim = Simulations.create(match(inSight, unarmed, pilot(0), pilot(0)));
+    run(sim, 60 * 120, Map.of());
+    MotherShipState hunter = state(sim);
+    ShipState hunted = sim.view().ship(0);
+    double dx = hunted.x() - hunter.x();
+    double dy = hunted.y() - hunter.y();
+    double off = Math.IEEEremainder(hunter.heading() - Math.atan2(dy, dx), 2 * Math.PI);
+    assertEquals(0, Math.toDegrees(off), 3, "it turned its nose to the ship it hunts");
+    assertEquals(400, Math.hypot(dx, dy), 15, "it closed to its standoff");
+    assertEquals(0, Math.hypot(hunter.velocityX(), hunter.velocityY()), 0.5, "and stopped there");
+    // The same ship 2 000 e above it, beyond its sight: it stays where it is, as it was.
+    LevelDef outOfSight =
+        TestWorlds.level(8000, 8000)
+            .spawn(3000, 5000, 0)
+            .spawn(7500, 7500, 0)
+            .motherShip(mother(3000, 3000, MotherShipDef.HUNT, ""))
+            .build();
+    Simulation alone = Simulations.create(match(outOfSight, unarmed, pilot(0), pilot(0)));
+    run(alone, 30 * 120, Map.of());
+    assertEquals(3000, state(alone).x(), 1e-9);
+    assertEquals(3000, state(alone).y(), 1e-9);
+    assertEquals(0, state(alone).heading(), 1e-9);
+    assertEquals(0, Math.hypot(state(alone).velocityX(), state(alone).velocityY()), 1e-9);
+  }
+
+  @Test
   @Krav("FX_R12.08")
   void itStopsShortOfABodyInItsWayRatherThanEnterIt() {
     LevelDef level =

@@ -210,6 +210,113 @@ class FlagRuleTest {
   }
 
   @Test
+  @Krav("FX_R09.07")
+  void aDroppedFlagIsTakenAgainByAnotherShipOfTheTeamThatDroppedIt() {
+    // Ships 1 and 2 are team 1's: ship 1 takes team 0's flag and is blown up where it took it;
+    // ship 2 flies to the flag where it lies and carries it on. Team 0's ship is far away.
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                field()
+                    .spawn(3500, 1000, 0, 0)
+                    .spawn(1000 + FLAG + SHIP + 2, 1000, 0, 1)
+                    .spawn(1100, 1000, 180, 1)
+                    .build(),
+                MatchSetup.FLAG,
+                TestWorlds.modernFor(120),
+                TestWorlds.tuningWith(Map.of("respawn.delay", 60.0)),
+                0,
+                0,
+                1,
+                1));
+    List<SimEvent> events = new ArrayList<>();
+    step(sim, events, List.of(), PlayerInput.NONE, PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(1, flag(sim, "flagga-a").carrier());
+    double x1 = sim.view().ship(1).x();
+    step(
+        sim,
+        events,
+        List.of(new Command.Explode(x1 - 3, 1000, 20_000, 30)),
+        PlayerInput.NONE,
+        PlayerInput.NONE,
+        PlayerInput.NONE);
+    assertTrue(sim.view().status(1).destroyed());
+    assertEquals(FlagStatus.Where.DROPPED, flag(sim, "flagga-a").where());
+    boolean taken = false;
+    for (int t = 0; t < 600 && !taken; t++) {
+      int from = events.size();
+      step(sim, events, List.of(), PlayerInput.NONE, PlayerInput.NONE, FORWARD);
+      for (SimEvent e : events.subList(from, events.size())) {
+        taken |= e instanceof SimEvent.ObjectTaken o && o.slot() == 2 && o.id().equals("flagga-a");
+      }
+    }
+    assertTrue(taken, "ship 2 took the dropped flag");
+    assertEquals(FlagStatus.Where.CARRIED, flag(sim, "flagga-a").where());
+    assertEquals(2, flag(sim, "flagga-a").carrier());
+    // It carries it on: the flag is no loose object, and goes where ship 2 goes.
+    for (int t = 0; t < 120; t++) {
+      step(sim, events, List.of(), PlayerInput.NONE, PlayerInput.NONE, FORWARD);
+    }
+    assertEquals(2, flag(sim, "flagga-a").carrier());
+    assertEquals(null, find(sim, "flagga-a"));
+  }
+
+  @Test
+  @Krav("FX_R09.08")
+  void aDroppedFlagFallsInGravityAndABlastPushesIt() {
+    // A pull downward and a floor. Team 0's flag, dropped where its carrier is blown up 1 000 e
+    // above the floor, falls to it and lies; then a blast beside it pushes it along the floor.
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                field()
+                    .uniformGravity(0, -50)
+                    .box("golv", 0, 0, 4000, 40)
+                    .spawn(3500, 1000, 0, 0)
+                    .spawn(1000 + FLAG + SHIP + 2, 1000, 0, 1)
+                    .build(),
+                MatchSetup.FLAG,
+                TestWorlds.modernFor(120),
+                TestWorlds.tuningWith(Map.of("respawn.delay", 60.0)),
+                0,
+                0,
+                1));
+    List<SimEvent> events = new ArrayList<>();
+    step(sim, events, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+    assertEquals(1, flag(sim, "flagga-a").carrier());
+    double x1 = sim.view().ship(1).x();
+    double y1 = sim.view().ship(1).y();
+    step(
+        sim,
+        events,
+        List.of(new Command.Explode(x1 - 3, y1, 20_000, 30)),
+        PlayerInput.NONE,
+        PlayerInput.NONE);
+    FreeBodyState dropped = find(sim, "flagga-a");
+    assertNotNull(dropped);
+    double y = dropped.y();
+    for (int t = 0; t < 3600; t++) {
+      step(sim, events, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+    }
+    FreeBodyState fallen = find(sim, "flagga-a");
+    assertTrue(fallen.y() < y - 500, "it fell: from " + y + " to " + fallen.y());
+    assertEquals(40 + FLAG, fallen.y(), 1, "it lies on the floor");
+    assertEquals(0, StrictMath.hypot(fallen.velocityX(), fallen.velocityY()), 1, "at rest");
+    assertEquals(FlagStatus.Where.DROPPED, flag(sim, "flagga-a").where());
+    double x = fallen.x();
+    step(
+        sim,
+        events,
+        List.of(new Command.Explode(x - 20, fallen.y(), 2000, 100)),
+        PlayerInput.NONE,
+        PlayerInput.NONE);
+    for (int t = 0; t < 60; t++) {
+      step(sim, events, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+    }
+    assertTrue(find(sim, "flagga-a").x() > x + 5, "the blast pushed it");
+  }
+
+  @Test
   @Krav({"FX_R09.07", "FX_R07.13"})
   void aDroppedFlagThatLeavesTheFieldIsPutBackAtHome() {
     // A soft edge: what goes beyond it is lost, and a mode's object comes back where it started.

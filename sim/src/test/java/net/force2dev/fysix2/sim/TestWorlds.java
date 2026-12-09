@@ -613,7 +613,10 @@ public final class TestWorlds {
         FormatVersion.WEAPON, "cannon", 600, 6, 0.05, 1.5, 10, 0.0005, 3, 1, 4, 0, 12);
   }
 
-  /** The bomb as it ships: lobbed at 150 e/s, it explodes after 2 s or where it hits. */
+  /**
+   * The bomb as it ships, but taking no rounds (the shipped one takes one a throw): lobbed at 150
+   * e/s, it explodes after 2 s or where it hits.
+   */
   public static WeaponDef bomb() {
     return new WeaponDef(
         FormatVersion.WEAPON, "bomb", 150, 1, 0.5, 3, 0, 0, 2, 1, 30, 0, 2, 2500, 250, 0.012);
@@ -653,7 +656,7 @@ public final class TestWorlds {
         1.5,
         0.5,
         3,
-        25,
+        27,
         0.0005,
         3,
         1,
