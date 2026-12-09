@@ -50,9 +50,32 @@ class BotsFormatTest {
     assertEquals(shipped.behaviour(), old.behaviour());
     assertEquals(shipped.levels(), old.levels());
     // A file of version 1 may not hold a field of version 2.
-    String v1 = Files.readString(FILE).replace("\"formatVersion\" : 2", "\"formatVersion\" : 1");
+    String v1 = Files.readString(FILE).replace("\"formatVersion\" : 3", "\"formatVersion\" : 1");
     FormatException error = assertThrows(FormatException.class, () -> read(v1));
     assertTrue(error.getMessage().contains("notice"), error.getMessage());
+  }
+
+  @Test
+  @Krav("FX_R18.07")
+  void aFileOfVersionTwoGetsTheTeamModesValuesAsTheGameShipsThem() throws IOException {
+    // Version 3 moved how the bots share the team modes' tasks from their code into the file
+    // (docs/adr/0088); a file of version 2, the one the game shipped before, flies as it did.
+    BotsDef old;
+    try (var in = BotsFormatTest.class.getResourceAsStream("/data/v2/bots.json")) {
+      old = Formats.readBots(in, "data/v2/bots.json");
+    }
+    BotsDef shipped = read(Files.readString(FILE));
+    assertEquals(FormatVersion.BOTS, old.formatVersion());
+    assertEquals(shipped.behaviour(), old.behaviour());
+    assertEquals(shipped.levels(), old.levels());
+    assertEquals(3, shipped.behaviour().defendEvery());
+    assertEquals(0.7, shipped.behaviour().ballWait());
+    assertEquals(0.3, shipped.behaviour().ballGuard());
+    assertEquals(0.97, shipped.behaviour().hookReach());
+    // A file of version 2 may not hold a field of version 3.
+    String v2 = Files.readString(FILE).replace("\"formatVersion\" : 3", "\"formatVersion\" : 2");
+    FormatException error = assertThrows(FormatException.class, () -> read(v2));
+    assertTrue(error.getMessage().contains("defendEvery"), error.getMessage());
   }
 
   @Test
@@ -75,12 +98,17 @@ class BotsFormatTest {
           {"\"margin\" : 55,", "\"margin\" : 0,", "behaviour.margin"},
           {"\"notice\" : 600,", "\"notice\" : 0,", "behaviour.notice"},
           {"\"bombMiss\" : 50", "\"bombMiss\" : -1", "behaviour.bombMiss"},
+          {"\"defendEvery\" : 3", "\"defendEvery\" : 2.5", "behaviour.defendEvery"},
+          {"\"defendEvery\" : 3", "\"defendEvery\" : 1", "behaviour.defendEvery"},
+          {"\"ballWait\" : 0.7", "\"ballWait\" : 0", "behaviour.ballWait"},
+          {"\"ballGuard\" : 0.3", "\"ballGuard\" : 1.5", "behaviour.ballGuard"},
+          {"\"hookReach\" : 0.97", "\"hookReach\" : 1.2", "behaviour.hookReach"},
           {"\"serviceUntil\" : 0.95,", "\"serviceUntil\" : 0.2,", "behaviour.serviceUntil"},
           {"\"closeIn\" : 0.6,", "\"closeIn\" : 1.2,", "behaviour.closeIn"},
           {"\"detourSteps\" : [ 800, 1600 ]", "\"detourSteps\" : [ 800, -1 ]", "detourSteps"},
           {"\"margin\" : 55,", "\"margin\" : 55, \"courage\" : 1,", "courage"},
           {"\"margin\" : 55,", "", "margin"},
-          {"\"formatVersion\" : 2", "\"formatVersion\" : 3", "newer game"},
+          {"\"formatVersion\" : 3", "\"formatVersion\" : 4", "newer game"},
         }) {
       assertTrue(text.contains(bad[0]), bad[0]);
       FormatException error =

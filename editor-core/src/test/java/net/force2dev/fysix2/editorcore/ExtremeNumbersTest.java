@@ -48,8 +48,17 @@ class ExtremeNumbersTest {
   private static final List<Integer> INTS =
       List.of(Integer.MAX_VALUE, Integer.MIN_VALUE, 1_000_000_000, 0, -1);
 
-  /** How long the checks and the aids may take for one level. */
+  /**
+   * How much processor time the checks and the aids may take for one level. Measured on the thread
+   * that runs them, so that a machine busy with other builds does not count (docs/adr/0088).
+   */
   private static final Duration LIMIT = Duration.ofSeconds(3);
+
+  /**
+   * How long one level may take on the clock before it counts as never ending: far beyond what
+   * {@link #LIMIT} of work takes even on a loaded machine.
+   */
+  private static final Duration HANG = Duration.ofSeconds(60);
 
   /** One numeric field: of the level when {@code kind} is null, else of an object of the kind. */
   private record Field(ObjectKind kind, String path, Class<?> type) {
@@ -133,10 +142,14 @@ class ExtremeNumbersTest {
    */
   private static String handled(LevelDef level) {
     String[] played = new String[1];
+    long[] used = new long[1];
+    java.lang.management.ThreadMXBean threads =
+        java.lang.management.ManagementFactory.getThreadMXBean();
     try {
       assertTimeoutPreemptively(
-          LIMIT,
+          HANG,
           () -> {
+            long start = threads.getCurrentThreadCpuTime();
             LevelCheck.check(level, PLAY);
             try {
               PhysicsAids.of(level, PLAY.tuning(), PLAY.fighter());
@@ -166,7 +179,11 @@ class ExtremeNumbersTest {
                 played[0] = played[0] != null ? played[0] : failure;
               }
             }
+            used[0] = threads.getCurrentThreadCpuTime() - start;
           });
+      if (used[0] > LIMIT.toNanos()) {
+        return "took " + used[0] / 1e9 + " s of processor time, more than " + LIMIT;
+      }
       return played[0];
     } catch (RuntimeException | AssertionError | OutOfMemoryError e) {
       return e.toString();

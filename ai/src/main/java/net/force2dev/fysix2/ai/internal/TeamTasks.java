@@ -130,18 +130,19 @@ final class TeamTasks {
     };
   }
 
-  /** Whether it is a defender: the third, sixth and so on of a team of three or more. */
-  private static boolean defends(WorldView view, int slot) {
+  /**
+   * Whether it is a defender: of a team of the bots' {@code defendEvery} ships or more, the last of
+   * each so many by slot, so with three the third, sixth and so on.
+   */
+  private static boolean defends(WorldView view, int slot, BotsDef.Behaviour values) {
+    int every = (int) values.defendEvery();
     int team = view.status(slot).team();
     int size = 0;
     for (int i = 0; i < view.shipCount(); i++) {
       size += view.status(i).team() == team && view.enemy(i) == null ? 1 : 0;
     }
-    return size >= DEFENDED_TEAM && rank(view, slot) % DEFENDED_TEAM == DEFENDED_TEAM - 1;
+    return size >= every && rank(view, slot) % every == every - 1;
   }
-
-  /** The size of a team from which every so many ships defend. */
-  private static final int DEFENDED_TEAM = 3;
 
   /** Its place among the ships of its team, by slot: 0 for the first. */
   private static int rank(WorldView view, int slot) {
@@ -256,7 +257,7 @@ final class TeamTasks {
       f.onTask();
       return f.keepBy(view, ship, me, view.ship(theirs.carrier()));
     }
-    if (!defends(view, slot) && theirs != null) {
+    if (!defends(view, slot, f.values()) && theirs != null) {
       if (f.target() >= 0 && near < f.values().notice() / 2) {
         return f.attacking(view, ship, me, aim);
       }
@@ -384,7 +385,7 @@ final class TeamTasks {
           StrictMath.hypot(down.x(), down.y()) > f.values().orbitPull()
               ? unit(-down.x(), -down.y())
               : unit(ship.x() - ball.x(), ship.y() - ball.y());
-      double reach = teams.tether() * TETHER_SHARE;
+      double reach = teams.tether() * f.values().ballWait();
       double px = ball.x() + back[0] * reach;
       double py = ball.y() + back[1] * reach;
       f.onTask();
@@ -400,16 +401,10 @@ final class TeamTasks {
       return null;
     }
     f.onTask();
-    double px = own.x() + (ball.x() - own.x()) * GUARD_SHARE;
-    double py = own.y() + (ball.y() - own.y()) * GUARD_SHARE;
+    double px = own.x() + (ball.x() - own.x()) * f.values().ballGuard();
+    double py = own.y() + (ball.y() - own.y()) * f.values().ballGuard();
     return f.steer(ship, me, px, py, view.gravityAt(ship.x(), ship.y()));
   }
-
-  /** How far out from the ball, as a share of the tether's length, a ship waits to hook it. */
-  private static final double TETHER_SHARE = 0.7;
-
-  /** How far from its own goal toward the ball a defender of Boll waits, as a share of the way. */
-  private static final double GUARD_SHARE = 0.3;
 
   private static FreeBodyState ball(WorldView view) {
     for (int k = 0; k < view.freeBodyCount(); k++) {
@@ -425,7 +420,7 @@ final class TeamTasks {
    * reach and nothing is held, and to let go of a ship it hooked by mistake. Every second step,
    * since a press is the button going down.
    */
-  static boolean tetherPress(WorldView view, int slot) {
+  static boolean tetherPress(WorldView view, int slot, BotsDef.Behaviour values) {
     TeamStatus teams = view.teams();
     if (!teams.on() || !"ball".equals(teams.mode()) || (view.tick() & 1) != 0) {
       return false;
@@ -447,11 +442,8 @@ final class TeamTasks {
         return false;
       }
     }
-    return d < teams.tether() * HOOK_SHARE;
+    return d < teams.tether() * values.hookReach();
   }
-
-  /** How near the ball, as a share of the tether's length, a bot presses to hook it. */
-  private static final double HOOK_SHARE = 0.97;
 
   /**
    * Håll zonen (FX_R09.01.09): to the nearest zone, to a place midway between its radii; there it

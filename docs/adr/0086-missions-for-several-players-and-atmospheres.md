@@ -1,6 +1,6 @@
 # 0086 Missions for several players, and atmospheres
 
-**Status:** in force. 2026-12-09. Wave W8, part E. Changes `format.api` (level format 8 gets a body's atmosphere), `sim.api` (missions for one to four players, the view of a body's air), `editorcore.api` (the editor's default atmosphere) and the recording's setup line of a mission. Written in English at the customer's request. Part C (the mother ship, `0084`) is built at the same time on its own branch; both add to level format 8, which is W8's and not frozen, and both touch the mission scripts' tests, so a merge is expected there.
+**Status:** in force, with an addendum after the gate's reviews (2026-12-10, `0088`). 2026-12-09. Wave W8, part E. Changes `format.api` (level format 8 gets a body's atmosphere), `sim.api` (missions for one to four players, the view of a body's air), `editorcore.api` (the editor's default atmosphere) and the recording's setup line of a mission. Written in English at the customer's request. Part C (the mother ship, `0084`) is built at the same time on its own branch; both add to level format 8, which is W8's and not frozen, and both touch the mission scripts' tests, so a merge is expected there.
 
 ## Context
 
@@ -158,3 +158,8 @@ New probe images, not references, in `client-gdx/build/render`: **`game-atmosphe
 ## `quick`
 
 `./gradlew cleanTest quick --no-build-cache` with nothing to compile: 3 min 21 s and, again, 3 min 14 s on this machine, both measured while another builder's build ran beside it (load averages 12 to 18); `0085` measured 2 min 13 s on a quieter machine. A measure without the other build is still to be taken. This part's new fast tests take about 9 s of test time together, spread over five modules: `AtmosphereFormatTest` 3.1 s, `MissionTogetherTest` 2.7 s (one shipped mission flown to its end from the menu), `AtmosphereEditorTest` 1.4 s, the lab's new scene about a second of `LabTest`, and `MissionPlayersTest`, `AtmosphereTest` and `AtmosphereSceneTest` under half a second each. Nothing long was added to `quick`; the forty-seed chaos run stays in `slowTest`. `quick` was over its 90 s before this part and still is.
+
+## Addendum, 2026-12-10: the gate's reviews
+
+**Correction (requirement audit part B, N5).** "Consequences" above says FX_R09.01 stays in progress because "every mode of its table but the mother ship's is now done, and that one is part C's". Chapter 9's table has no mode of the mother ship. What keeps FX_R09.01 in progress is the table's "Sandlåda, 1–4": the sandbox is the flight lab's, flown by one (FX_R09.13), and the game's list of modes has none. The status is unchanged; only its reason was wrong. `0088` records the round.
+

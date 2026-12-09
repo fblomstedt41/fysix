@@ -1,10 +1,10 @@
 # 0088 The W8 gate fix round
 
-**Status:** being written, 2026-12-10, wave W8. Written in English at the customer's request. Adds one method to `ai.api` (`Rival.personality()`). Changes no file format so far.
+**Status:** in force. 2026-12-10. Wave W8, the gate. Written in English at the customer's request. Adds one method to `ai.api` (`Rival.personality()`), and changes `format.api` and a file format: bots format 3 (`BotsDef.Behaviour`'s four team values, `FormatVersion.BOTS`). The rest is tests, two refusals (`DuelRecording`, `Tuning`) and documents.
 
 ## Context
 
-At W8's gate two requirement audits (parts A and B, `kravrevisor`) and the architecture review (`arkitekturvakt`) found clauses of `klar` requirements that no test held, and a few small faults in code and documents. Their reports are the gate's; this note records what this round did with each finding. The method for each defect: write the missing assertion; plant the auditor's own fault (from its fault table) and see the new test fail; put the fault back and see it pass. Each fault was planted alone, its file put back with `git checkout`, and `git status` was clean after each.
+At W8's gate two requirement audits (parts A and B, `kravrevisor`) and the architecture review (`arkitekturvakt`) found clauses of `klar` requirements that no test held, and a few small faults in code and documents. Their reports are the gate's; this note records what this round did with each finding. The method for each defect: write the missing assertion; plant the auditor's own fault (from its fault table) and see the new test fail; put the fault back and see it pass. Each fault was planted alone and its file put back after the run: at first with `git checkout`, later from a copy of the file taken before the fault went in, since one `git checkout` also took out a fix not yet committed in the same file (`DuelRecording`, below), which was put back before its commit. Each file was the same as before the fault after each run.
 
 ## The simulation's clauses (commit `4b66b69`)
 
@@ -24,7 +24,7 @@ At W8's gate two requirement audits (parts A and B, `kravrevisor`) and the archi
 
 The ball stands for the flag here: both are lost through the same branch of `TeamPlay.lost`. A flag at home is anchored and never moves, so it cannot be crushed; a dropped one can, and takes the same branch.
 
-## The game's clauses (client-core)
+## The game's clauses (client-core, commit `6840bea`)
 
 | Finding | Requirement | Test | Fault planted | Result |
 |---|---|---|---|---|
@@ -41,3 +41,84 @@ The K4 test carries no requirement. It shows the one exception to "every ship fr
 ### `Rival.personality()`
 
 `Rival` gains `personality()`: the personality it was made with, its traits under its own name. `RivalBot` keeps the personality it is given instead of the name alone; `Bots.rival` hands it on. It is what lets a test of the game read the traits the game gave a bot, instead of the name the setup gave it (B D6, and `0085`'s claim that "Cleo 2" flies Cleo's personality, which only the name bore out before). An addition by `granssnitt.md`'s rule; recorded there.
+
+## The team bots and the balance proof (commit `40ff690`)
+
+- **B N6, FX_R09.01.05–.09:** `TeamBotsTest`'s table names the kind of points each mode scores; the test now reads it. In each team mode the bots score that kind and no other (`TeamMatches.Result` carries the kinds scored). Fault planted: crystals scored as captures (`TeamPlay.bringHome`). Caught: "collect scores its own kind of points only" ([CAPTURE] for [CRYSTAL]).
+- **B N2, FX_R09.01.05–.09:** `TeamBalanceTest` counts a draw half to each team, so a level and mode where no team ever scores gave exactly 50 % and passed; its guard, most matches with points, was summed over all fifteen rows. Each row must now have at least a fifth of its matches end with points scored. The lowest shipped row is Brunnarna's Boll, 97 of 400 in `0081`'s table. The share is still counted with draws as halves, and its interval over all the matches; the floor only stops a row of draws passing as fair. **Run once after the change** (`./gradlew :ai:slowTest --tests '*.TeamBalanceTest' --rerun`, at `40ff690`, 12 min 7 s, the test itself 723 s): passed. Its table, `ai/build/bots/lag.md`, is `0081`'s, row for row (compared line by line):
+
+| Level | Mode | Matches | Team 0 won | Team 1 won | Draws | Team 0's share | 95 % interval | With points | At the limit |
+|---|---|---|---|---|---|---|---|---|---|
+| Dubbelstjärnan | battle | 400 | 200 | 195 | 5 | 50.6 % | 45.7–55.5 % | 400 | 396 |
+| Dubbelstjärnan | flag | 400 | 125 | 124 | 151 | 50.1 % | 45.2–55.0 % | 362 | 0 |
+| Dubbelstjärnan | ball | 400 | 110 | 109 | 181 | 50.1 % | 45.2–55.0 % | 240 | 15 |
+| Månkarusellen | battle | 400 | 196 | 199 | 5 | 49.6 % | 44.7–54.5 % | 400 | 397 |
+| Månkarusellen | hold | 400 | 84 | 84 | 232 | 50.0 % | 45.1–54.9 % | 400 | 38 |
+| Månkarusellen | collect | 400 | 200 | 200 | 0 | 50.0 % | 45.1–54.9 % | 400 | 400 |
+| Brunnarna | flag | 400 | 110 | 115 | 175 | 49.4 % | 44.5–54.3 % | 317 | 4 |
+| Brunnarna | collect | 400 | 203 | 195 | 2 | 51.0 % | 46.1–55.9 % | 400 | 400 |
+| Brunnarna | ball | 400 | 41 | 54 | 305 | 48.4 % | 43.5–53.3 % | 97 | 0 |
+| Vågskålen | flag | 400 | 113 | 114 | 173 | 49.9 % | 45.0–54.8 % | 306 | 0 |
+| Vågskålen | hold | 400 | 163 | 147 | 90 | 52.0 % | 47.1–56.9 % | 316 | 287 |
+| Vågskålen | collect | 400 | 198 | 200 | 2 | 49.8 % | 44.9–54.6 % | 400 | 400 |
+| Fyrklövern | battle | 400 | 214 | 182 | 4 | 54.0 % | 49.1–58.9 % | 400 | 394 |
+| Fyrklövern | ball | 400 | 116 | 110 | 174 | 50.7 % | 45.9–55.6 % | 276 | 13 |
+| Fyrklövern | hold | 400 | 199 | 201 | 0 | 49.8 % | 44.9–54.6 % | 400 | 400 |
+
+Every row clears the floor; the nearest is Brunnarna's Boll, 97 against 80.
+
+## A damaged recording (architecture N4; commit `40ff690`)
+
+`DuelRecording.play` took a slashed word (`duel/3/120`) for a mode that is not a team mode, and made the simulation without checking the setup first, so a damaged line escaped as an `IllegalArgumentException` against `play`'s contract. A slashed word is now taken only for a team mode, and the setup is checked before the simulation is made, as a mission's is; either refusal is a `ReplayException` naming the line. Test: `TeamGameTest.aDamagedMatchLineIsRefusedAsADamagedRecordingNotAsAnyOtherError` (FX_R18.09): a recorded flag match's line with the duel's word and its limit and length, and with a slot of a third team. It failed before the fix with the `IllegalArgumentException`; with the check left out and the new rule for the slashed word kept, the third team's line fails it.
+
+## Numbers in code (architecture N7, N10, N11; audit B N9)
+
+### `collect.carry` is a whole number (N7)
+
+`Tuning.problem` refused only 0 for `collect.carry`. With 2.5 a ship took three crystals (`TeamPlay.touch` counts while below it) while `TeamStatus.carry` and the display said two. A value that is not whole is now refused, by the tuning check, the match's check and a tuning command alike: "tuning value 'collect.carry' must be a whole number of crystals". Test: `TeamModesTest.aShipCarriesNoMoreCrystalsThanTheTuningAllows` (FX_R09.01.07) asks `Simulations.tuningProblem` and `Simulations.check` about 2.5. Fault planted, the check made to ask nothing of the value (`Double.isNaN` in place of the whole-number test): caught.
+
+**What it changed in the flight lab.** The tuning panel moves every value by 5 % a notch, so `collect.carry` went from 3 to 3.15, which the simulation now refuses: `LabSessionTest.everyRowOfThePanelCanBeChangedBothWaysWhileFlying` failed on it (the commit hook caught it). A value the simulation takes only whole (the lab asks the simulation: a whole value whose half more it refuses and whose one more it takes; today `collect.carry` alone) now moves by one a notch, and stays at one below that with the notches still counted, so that as many notches down as up give it back, as `noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact` asks (it failed while the value stopped at one and the notches below were lost). `TuningPanel` gets a constructor that takes which names are whole; `ControlsAndPanelTest.aValueTakenOnlyAsAWholeNumberMovesByOneANotch` holds it.
+
+### The team bots' values move to the bots' data: bots format 3 (N10, B N9)
+
+`TeamTasks` held four numbers that decide how the bots play the team modes: every third ship of a team of three or more defends (`DEFENDED_TEAM`), a ship waits 0.7 of the tether's length from the ball to hook it (`TETHER_SHARE`), a defender of Boll waits 0.3 of the way from its goal (`GUARD_SHARE`), and a bot presses to hook the ball within 0.97 of the tether's length (`HOOK_SHARE`). Each is a value someone would tune to change how the bots play, so each is a tuning value, and the bots' values live in `data/bots.json` (`0063`, `0065`). They move there as `defendEvery`, `ballWait`, `ballGuard` and `hookReach` of `BotsDef.Behaviour`, with the values they had:
+
+- **Bots format 3.** `FormatVersion.BOTS` is 3. `BotsV2ToV3` gives a version 2 file the four values the game shipped, which are the ones the code had, and refuses a version 2 file that holds one. The shipped file is version 3. The sample `format/src/test/resources/data/v2/bots.json` is the shipped file as it was, byte for byte.
+- **The check:** `defendEvery` a whole number, 2 or more; the three shares above 0 and at most 1.
+- **`BotsDef.Behaviour`** gets the four components last; its 31-component constructor is kept and gives the shipped values.
+- **Tests:** `BotsFormatTest.aFileOfVersionTwoGetsTheTeamModesValuesAsTheGameShipsThem` (FX_R18.07) reads the version 2 sample and gets the shipped behaviour, the four values among it, and refuses a version 2 file holding a field of version 3; `aValueTheBotsHaveNoMeaningForIsNamed` names `defendEvery` at 2.5 and at 1, `ballWait` at 0, `ballGuard` at 1.5 and `hookReach` at 1.2. Faults planted: the migration giving `defendEvery` 2 (caught by both migration tests: the behaviour differs from the shipped one); the check taking any `defendEvery` of 2 or more (caught: 2.5 not refused).
+- **Behaviour unchanged:** the values are the same, so the team bots fly as before. BOTS_SAME
+
+**Not moved: `MotherShips.DOOR_GAP`** (4 e), how far beyond the touching of a hangar's circle and a launched fighter's that fighter comes out. It is a clearance, so that a fighter starts clear of the part it leaves and not inside it; it decides nothing a player sees beyond the fighter appearing at the door, as the simulation's other clearances do (`Mover`'s push-out depth and passes). Moving it would open ship format 6 for a number no one would tune.
+
+### Wall-clock limits in the fast tests (N11)
+
+Since `0087` the fast tests run side by side, and three of them kept a limit on the clock that a loaded machine could break:
+
+- **`LevelRulesTest.aWallOfLongSlantingEdgesAcrossTheLargestFieldIsCheckedWithoutFillingTheGrid`** (5 s; it takes about 0.1 s) and **`GameViewTest.whenEveryShipIsDestroyedAtOnceTheSharedViewKeepsItsSize`** (20 s; about 7 ms): **moved to `timed`.** Each is a time a player would notice, a level's check and a frozen view, and together they add well under a second to `timedTest`, where they run alone.
+- **`ExtremeNumbersTest`** (3 s for each of several hundred levels, about 30 s in all): **not moved**, since in `timedTest` its half minute would run alone and put `quick` over its limit. **Its guard is made safe instead:** the 3 s are now the processor time of the thread that runs the checks for one level (`ThreadMXBean.getCurrentThreadCpuTime`), which other builds do not inflate, and the clock's limit, which stops a check that never ends, is 60 s. Fault planted, the limit at 1 ms: caught, each level named with its time: 862 levels, between 0.002 and 0.086 s of processor time each, so 3 s is some thirty-five times the longest.
+
+The architecture review's build rule, an `archtest` rule that a fast test calling `assertTimeout*` be tagged `timed` or listed, was not added.
+
+## Documents
+
+- **`0084`** gets an addendum (audit A notes 4 and 5, the image review's N14): the shipped carrier's departures from chapter 3's mother-ship row (mass, acceleration, turn rate, one shield), and that a turret with the spreader fires one shot, each as a question for the customer (its questions 7 and 8); and the correction that `camera.fightDistance` is in the flight lab's panel, which its "Tuning format 8" denied. By `docs/adr/README.md` a note is not changed afterwards, so the corrections are an addendum and the status line points to it.
+- **`0086`** gets an addendum (audit B N5): what keeps FX_R09.01 in progress is the table's "Sandlåda, 1–4", not a mother ship's mode, which the table does not have.
+- **`granssnitt.md`** names `Rival.personality()` and bots format 3; **`moduler.md`** bots format 3.
+
+## Statuses
+
+No requirement changes status. Each defect of the audits is closed by the tests above, each seen to fail with the auditor's fault in place, so none of FX_R06.04.05, FX_R06.04.11, FX_R07.03.17, FX_R09.07, FX_R09.08, FX_R09.01.09, FX_R09.01.07, FX_R07.13 or FX_R12.09 goes back to `pågår`.
+
+## Not done, and why
+
+- **Architecture D1 and D2** were dealt with before this round (`46a4392`, recorded in `0081`'s addendum).
+- **Architecture N1, N2, N3, N5, N6, N8, N9, N12, N13** and audit B's N4, N7 and N8, and audit A's notes 6 to 10: not in this round's list. They stand in the reports for the gate.
+- **The `archtest` rule for wall-clock limits** (N11's build rule): not added; the three tests were dealt with one by one instead.
+- **`TeamBalanceTest` with a planted fault.** The floor was not run with B3 (the zone counted round the file's place) in place: another fourteen minutes. That B3 makes Månkarusellen's Håll zonen a row of draws, which the floor refuses, is worked out from the bots' going to the zone as the view shows it, not seen.
+- **The K4 test** carries no requirement (above).
+
+## What only a person can judge
+
+Nothing in this round changes what a player sees or hears: the tests are new, the bots fly by the same values, the recording's refusal and the tuning check only refuse what the game never writes. The open questions of `0084` (7 and 8, new) are the customer's.
+

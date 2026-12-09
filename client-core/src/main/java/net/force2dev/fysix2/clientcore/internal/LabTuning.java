@@ -43,7 +43,19 @@ public final class LabTuning {
   public void reset() {
     now = start;
     client = new ClientTuning(now);
-    panel = new TuningPanel(now);
+    panel = new TuningPanel(now, name -> whole(name, now.value(name)));
+  }
+
+  /**
+   * Tells whether the simulation takes a value only as a whole number, as the most crystals a ship
+   * carries (docs/adr/0088): of a whole value given, it refuses half a unit more and takes one
+   * more.
+   */
+  private static boolean whole(String name, double value) {
+    return !ClientTuning.names().contains(name)
+        && value == Math.rint(value)
+        && !Simulations.tuningProblem(name, value + 0.5).isEmpty()
+        && Simulations.tuningProblem(name, value + 1).isEmpty();
   }
 
   /**

@@ -106,6 +106,15 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
    *     lays the next
    * @param bombMiss a computer ship that carries bombs lets one go when the bomb's predicted path
    *     passes this near the target's
+   * @param defendEvery in a team mode, of a team of this many ships or more every so many, the last
+   *     of each so many by slot, defends instead of going for the other team's flag; a whole
+   *     number, 2 or more (docs/adr/0081, 0088)
+   * @param ballWait in Boll, how far from the ball the ship of its team nearest it waits to hook
+   *     it, as a share of the tether's length
+   * @param ballGuard in Boll, how far from its own goal toward the ball a defender waits, as a
+   *     share of the way
+   * @param hookReach in Boll, how near the ball, as a share of the tether's length, it presses to
+   *     hook it
    */
   public record Behaviour(
       double lookAhead,
@@ -138,7 +147,11 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
       double waypoint,
       double escortDistance,
       double mineSpacing,
-      double bombMiss) {
+      double bombMiss,
+      double defendEvery,
+      double ballWait,
+      double ballGuard,
+      double hookReach) {
 
     /** Copies the lists; a file without them is wrong. */
     public Behaviour {
@@ -147,6 +160,114 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
       }
       detourOffsets = List.copyOf(detourOffsets);
       detourSteps = List.copyOf(detourSteps);
+    }
+
+    /**
+     * The values as format 2 had them, with the team modes' values the game shipped when format 3
+     * came (docs/adr/0088): every third ship of a team of three or more defends; in Boll a ship
+     * waits 0.7 of the tether's length from the ball, a defender 0.3 of the way from its goal, and
+     * it hooks within 0.97 of the tether's length.
+     *
+     * @param lookAhead see the record
+     * @param pathStep see the record
+     * @param margin see the record
+     * @param contactGap see the record
+     * @param dodgeTime see the record
+     * @param dodgeMargin see the record
+     * @param dodgeBelow see the record
+     * @param refuelBelow see the record
+     * @param repairBelow see the record
+     * @param serviceUntil see the record
+     * @param serviceGiveUp see the record
+     * @param padApproach see the record
+     * @param descentSpeed see the record
+     * @param landingTilt see the record
+     * @param cruiseSpeed see the record
+     * @param steerGain see the record
+     * @param placeGain see the record
+     * @param aligned see the record
+     * @param closeIn see the record
+     * @param approachSpeed see the record
+     * @param standoff see the record
+     * @param firingRange see the record
+     * @param aimed see the record
+     * @param orbitPull see the record
+     * @param detourOffsets see the record
+     * @param detourSteps see the record
+     * @param notice see the record
+     * @param waypoint see the record
+     * @param escortDistance see the record
+     * @param mineSpacing see the record
+     * @param bombMiss see the record
+     */
+    public Behaviour(
+        double lookAhead,
+        double pathStep,
+        double margin,
+        double contactGap,
+        double dodgeTime,
+        double dodgeMargin,
+        double dodgeBelow,
+        double refuelBelow,
+        double repairBelow,
+        double serviceUntil,
+        double serviceGiveUp,
+        double padApproach,
+        double descentSpeed,
+        double landingTilt,
+        double cruiseSpeed,
+        double steerGain,
+        double placeGain,
+        double aligned,
+        double closeIn,
+        double approachSpeed,
+        double standoff,
+        double firingRange,
+        double aimed,
+        double orbitPull,
+        List<Double> detourOffsets,
+        List<Double> detourSteps,
+        double notice,
+        double waypoint,
+        double escortDistance,
+        double mineSpacing,
+        double bombMiss) {
+      this(
+          lookAhead,
+          pathStep,
+          margin,
+          contactGap,
+          dodgeTime,
+          dodgeMargin,
+          dodgeBelow,
+          refuelBelow,
+          repairBelow,
+          serviceUntil,
+          serviceGiveUp,
+          padApproach,
+          descentSpeed,
+          landingTilt,
+          cruiseSpeed,
+          steerGain,
+          placeGain,
+          aligned,
+          closeIn,
+          approachSpeed,
+          standoff,
+          firingRange,
+          aimed,
+          orbitPull,
+          detourOffsets,
+          detourSteps,
+          notice,
+          waypoint,
+          escortDistance,
+          mineSpacing,
+          bombMiss,
+          3,
+          0.7,
+          0.3,
+          0.97);
     }
   }
 

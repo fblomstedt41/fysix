@@ -89,6 +89,29 @@ class ControlsAndPanelTest {
 
   @Test
   @Krav("FX_R16.11")
+  void aValueTakenOnlyAsAWholeNumberMovesByOneANotch() {
+    // The most crystals a ship carries is whole (docs/adr/0088): five percent of three is no step.
+    TuningPanel panel = new TuningPanel(ClientFixtures.tuning(), "collect.carry"::equals);
+    for (int i = 0;
+        i < panel.size() && !panel.name(panel.selected()).equals("collect.carry");
+        i++) {
+      panel.down();
+    }
+    assertEquals(new TuningPanel.Change("collect.carry", 4.0), panel.adjust(1));
+    assertEquals(new TuningPanel.Change("collect.carry", 3.0), panel.adjust(-1));
+    assertEquals(new TuningPanel.Change("collect.carry", 2.0), panel.adjust(-1));
+    // It stops at one, and as many notches up as down give it back.
+    for (int i = 0; i < 5; i++) {
+      assertEquals(1.0, panel.adjust(-1).value());
+    }
+    for (int i = 0; i < 6; i++) {
+      panel.adjust(1);
+    }
+    assertEquals(3.0, panel.value(panel.selected()));
+  }
+
+  @Test
+  @Krav("FX_R16.11")
   void aValueThatIsZeroCanBeRaisedAndPutBack() {
     TuningPanel panel = new TuningPanel(ClientFixtures.tuning().with("ship.radius", 0.0));
     assertEquals(0.0, panel.adjust(-1).value(), 0.0, "zero is the floor");

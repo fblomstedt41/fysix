@@ -32,6 +32,7 @@ public final class TuningPanel {
   private final List<Double> values = new ArrayList<>();
   private final List<Double> bases = new ArrayList<>();
   private final List<Integer> notches = new ArrayList<>();
+  private final java.util.function.Predicate<String> whole;
   private int selected;
 
   /**
@@ -40,6 +41,18 @@ public final class TuningPanel {
    * @param tuning the tuning data
    */
   public TuningPanel(TuningSet tuning) {
+    this(tuning, name -> false);
+  }
+
+  /**
+   * Creates a panel listing every value of a tuning set, in file order, of which some are taken
+   * only as whole numbers and move by one a notch.
+   *
+   * @param tuning the tuning data
+   * @param whole tells, by name, whether a value is taken only as a whole number
+   */
+  public TuningPanel(TuningSet tuning, java.util.function.Predicate<String> whole) {
+    this.whole = whole;
     for (Map.Entry<String, Double> entry : tuning.values().entrySet()) {
       names.add(entry.getKey());
       values.add(entry.getValue());
@@ -62,7 +75,10 @@ public final class TuningPanel {
    * Changes the selected value by one notch: five percent up or down. The value is its base value
    * times 1.05 to the power of the number of notches, kept to four significant digits, so as many
    * notches down as up gives the base value back exactly. A value never reaches zero or changes
-   * sign this way. A base value of zero goes to 0.01 on the first notch up and grows from there.
+   * sign this way. A base value of zero goes to 0.01 on the first notch up and grows from there. A
+   * value taken only as a whole number moves by one a notch instead, and stays at one below that,
+   * the notches still counted, so that here too as many notches down as up give it back
+   * (docs/adr/0088).
    *
    * @param direction +1 to raise, -1 to lower
    * @return the change to carry out
@@ -77,6 +93,8 @@ public final class TuningPanel {
     double changed;
     if (notch == 0) {
       changed = base;
+    } else if (whole.test(names.get(selected))) {
+      changed = StrictMath.max(1, base + notch);
     } else {
       double raw =
           base == 0 ? ZERO_NOTCH * Math.pow(NOTCH, notch - 1) : base * Math.pow(NOTCH, notch);

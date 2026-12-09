@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 2,
+  "formatVersion" : 3,
   "behaviour" : {
     "lookAhead" : 1.5,
     "pathStep" : 0.1,
@@ -31,7 +31,11 @@
     "waypoint" : 60,
     "escortDistance" : 80,
     "mineSpacing" : 120,
-    "bombMiss" : 50
+    "bombMiss" : 50,
+    "defendEvery" : 3,
+    "ballWait" : 0.7,
+    "ballGuard" : 0.3,
+    "hookReach" : 0.97
   },
   "levels" : [ {
     "id" : "easy",

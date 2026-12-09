@@ -382,6 +382,11 @@ public final class Tuning {
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
+    if (name.equals("collect.carry") && value != StrictMath.rint(value)) {
+      // A ship carries whole crystals; a share would let it take one more than it shows
+      // (docs/adr/0088).
+      return "tuning value 'collect.carry' must be a whole number of crystals: " + value;
+    }
     return null;
   }
 

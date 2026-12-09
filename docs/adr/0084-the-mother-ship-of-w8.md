@@ -1,6 +1,6 @@
 # 0084 The mother ship of W8
 
-**Status:** in force. 2026-12-09. Wave W8, part C. Changes `format.api` (ship format 5: `ShipDef.mother`, `MotherDef`, `PartDef`; level format 8: `LevelDef.motherShips`, `MotherShipDef`; tuning format 8: `camera.fightDistance`; `MissionFields.isPart`), `sim.api` (`WorldView.motherShips()`, `MotherShipState`, `FreeBodyState.Kind.PART`), `editorcore.api` (`ObjectKind.MOTHER_SHIP`) and `clientcore.api` (`EditorSession.Tool.MOTHER_SHIP`). All are additions as `0034` counts them, but for ship format 5, a new version. Written in English at the customer's request.
+**Status:** in force, with an addendum after the gate's reviews (2026-12-10, `0088`). 2026-12-09. Wave W8, part C. Changes `format.api` (ship format 5: `ShipDef.mother`, `MotherDef`, `PartDef`; level format 8: `LevelDef.motherShips`, `MotherShipDef`; tuning format 8: `camera.fightDistance`; `MissionFields.isPart`), `sim.api` (`WorldView.motherShips()`, `MotherShipState`, `FreeBodyState.Kind.PART`), `editorcore.api` (`ObjectKind.MOTHER_SHIP`) and `clientcore.api` (`EditorSession.Tool.MOTHER_SHIP`). All are additions as `0034` counts them, but for ship format 5, a new version. Written in English at the customer's request.
 
 ## Context
 
@@ -208,3 +208,25 @@ Set to done: **FX_R03.12** (`MotherShipTest`, `BelagringenTest`, `MotherShipForm
 ### What only a person can judge
 
 Whether the mother ship feels large and slow, and whether knocking it out part by part is fun; whether its parts and their state read on screen and on the display; whether the camera's zoom out before it is a help or a jolt; whether Belägringen is fair, too easy or too hard, and whether its station, its planet and its time leave room for more than one way to win; whether its turrets' fire and its fighters are a threat worth the name. The probe images `game-mother.png` and `game-mother-combat.png` are stills, not references, for `bildgranskare`.
+
+## Addendum, 2026-12-10: the gate's reviews
+
+The W8 gate's requirement audit (part A, notes 4 and 5) and its image review (N14) found three things this note does not say, or says wrongly. What stands above is not changed; this adds to it and corrects it. `0088` records the round.
+
+- **The shipped carrier departs from chapter 3's row "Moderskepp"** (`docs/krav/kravspecifikation.md`, the class table), which gives mass "5 000 och uppåt", length 150–400 e, acceleration 20 e/s², rotation 30 °/s and "Sköld: per del". `data/ships/enemy-carrier.json` has:
+  - mass 400, which by `0080`'s scale (the data's masses are tenths of the table's) is 4 000, below the row's 5 000;
+  - acceleration 8 e/s² (3 200 / 400), against 20;
+  - rotation 8 °/s, against 30;
+  - one shield for the whole ship while a generator stands, against a shield per part;
+  - length 349 e, within the row's 150–400.
+
+  This note gave no reason for the departures, and none was put to the customer against the row. The one shield is the rule of question 1 above.
+- **A turret given the spreader fires one shot, not a fan.** `Turrets.step` adds one shot of the turret's weapon each time it fires (`Turrets.java:245`–`:253`), so a turret fires the spreader's single shot, with its speed, life and reach (450 e), not its five over 40°. Härskaren's four turrets are spreaders. "Turrets of the spreader (450 e)" above means that.
+- **Correction: `camera.fightDistance` is in the flight lab's tuning panel.** "Tuning format 8" above says it is "not in the flight lab's panel". That is wrong: the panel lists the client's names of `ClientTuning` with the simulation's, `camera.fightDistance` among them, as "The images and `quick`" above says (`lab-screen.png`'s panel reads "(93 till nedanför)", 24 shown and 93 below, 117 values). What holds is that it is the client's and in no state sum.
+- **`hunt` is now flown by a test:** `MotherShipTest.aHuntingMotherShipTurnsTowardAShipInSightAndStopsAtItsStandoffAndElseStays` (`0088`).
+
+### Questions for the customer, added
+
+7. **Chapter 3's mother-ship row:** should the shipped carrier meet the row (mass 5 000 or more, 20 e/s², 30 °/s, a shield per part), or should the row be changed to what the game ships (4 000, 8 e/s², 8 °/s, one shield held up by the generator)?
+8. **A turret with the spreader:** should it fire the spreader's whole fan, as a ship does, instead of one shot?
+

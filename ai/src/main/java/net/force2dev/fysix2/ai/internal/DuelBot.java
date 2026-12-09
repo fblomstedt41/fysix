@@ -288,7 +288,7 @@ public final class DuelBot implements Bot {
     if (holdBrake || (pressAbility && thought)) {
       buttons |= PlayerInput.BUTTON_ABILITY;
     }
-    if (TeamTasks.tetherPress(view, slot)) {
+    if (TeamTasks.tetherPress(view, slot, values)) {
       buttons |= PlayerInput.BUTTON_TETHER;
     }
     if (buttons != 0) {

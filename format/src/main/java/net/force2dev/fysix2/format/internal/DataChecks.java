@@ -453,6 +453,20 @@ public final class DataChecks {
         b.serviceUntil() > b.refuelBelow() && b.serviceUntil() > b.repairBelow(),
         source,
         "behaviour.serviceUntil: must be above refuelBelow and repairBelow");
+    require(
+        positive(b.defendEvery())
+            && b.defendEvery() >= 2
+            && b.defendEvery() == StrictMath.rint(b.defendEvery()),
+        source,
+        "behaviour.defendEvery: a whole number of ships, 2 or more");
+    String[] teamShares = {"ballWait", "ballGuard", "hookReach"};
+    double[] teamValues = {b.ballWait(), b.ballGuard(), b.hookReach()};
+    for (int i = 0; i < teamShares.length; i++) {
+      require(
+          positive(teamValues[i]) && teamValues[i] <= 1,
+          source,
+          "behaviour." + teamShares[i] + ": must be above 0 and at most 1");
+    }
     for (Double offset : b.detourOffsets()) {
       require(
           offset != null && positive(offset), source, "behaviour.detourOffsets: positive lengths");

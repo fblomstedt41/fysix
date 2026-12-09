@@ -249,6 +249,23 @@ class TeamModesTest {
                 1));
     step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE);
     assertEquals(1, sim.view().teams().crystals().get(0));
+    // A ship carries whole crystals: a share of one has no meaning, and is refused, so that what
+    // it takes and what the display says it may carry cannot differ (docs/adr/0088).
+    assertEquals("", Simulations.tuningProblem("collect.carry", 3));
+    assertTrue(
+        Simulations.tuningProblem("collect.carry", 2.5).contains("whole"),
+        Simulations.tuningProblem("collect.carry", 2.5));
+    List<String> problems =
+        Simulations.check(
+            TestWorlds.teamMatch(
+                crystalField().spawn(1290, 1000, 180).spawn(2000, 1500, 0).build(),
+                MatchSetup.COLLECT,
+                TestWorlds.modernFor(60),
+                TestWorlds.tuningWith(Map.of("collect.carry", 2.5)),
+                0,
+                0,
+                1));
+    assertTrue(problems.stream().anyMatch(p -> p.contains("collect.carry")), problems.toString());
   }
 
   // ---- Flags, balls and crystals as objects (FX_R09.08) ----

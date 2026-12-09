@@ -376,6 +376,7 @@ class GameViewTest {
   }
 
   @Test
+  @org.junit.jupiter.api.Tag("timed")
   @Krav("FX_R08.12")
   void whenEveryShipIsDestroyedAtOnceTheSharedViewKeepsItsSize() {
     // Under Klassisk the cave floor is deadly: two ships that do nothing fall onto it and are

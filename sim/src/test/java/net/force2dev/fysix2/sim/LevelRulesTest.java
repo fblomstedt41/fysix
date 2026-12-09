@@ -319,6 +319,7 @@ class LevelRulesTest {
   }
 
   @Test
+  @Tag("timed")
   @Krav({"FX_R04.22", "FX_R19.05"})
   void aWallOfLongSlantingEdgesAcrossTheLargestFieldIsCheckedWithoutFillingTheGrid() {
     // 400 corners zigzagging from one corner of a 200,000 e field to the other: listed in every
