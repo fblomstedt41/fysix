@@ -24,12 +24,13 @@ import net.force2dev.fysix2.sim.api.ZoneStatus;
  * a team reaches the limit of points or the time is out, the most points winning and even points a
  * draw. A ship never runs out of lives in these modes.
  *
- * <p>A flag or a crystal stands anchored at its home until a ship takes it by touching it; then it
- * is out of the world and its mass is its carrier's (FX_R09.08). A carrier that is destroyed drops
- * what it carries where it was, with the velocity it had: a loose object that falls in gravity and
- * can be pushed, until it is taken, returned, or lost. The ball is a loose object from the start.
- * What is lost, as a loose object or a container is (caught inside a body, or gone beyond a soft
- * edge), and what has scored, is put back at its home as soon as the place is clear (FX_R07.13).
+ * <p>A flag or a crystal stands anchored at its home until a ship takes it by touching it, with no
+ * wall between them (docs/adr/0090); then it is out of the world and its mass is its carrier's
+ * (FX_R09.08). A carrier that is destroyed drops what it carries where it was, with the velocity it
+ * had: a loose object that falls in gravity and can be pushed, until it is taken, returned, or
+ * lost. The ball is a loose object from the start. What is lost, as a loose object or a container
+ * is (caught inside a body, or gone beyond a soft edge), and what has scored, is put back at its
+ * home as soon as the place is clear (FX_R07.13).
  */
 final class TeamPlay {
 
@@ -83,6 +84,8 @@ final class TeamPlay {
   private final Ships ships;
   private final FreeBodies free;
   private final Bodies bodies;
+  private final Walls walls;
+  private final int[] nearby;
   private final Waves waves;
   private final Tuning tuning;
   private final Rules rules;
@@ -126,6 +129,7 @@ final class TeamPlay {
       Ships ships,
       FreeBodies free,
       Bodies bodies,
+      Walls walls,
       Waves waves,
       Tuning tuning,
       Rules rules) {
@@ -134,6 +138,8 @@ final class TeamPlay {
     this.ships = ships;
     this.free = free;
     this.bodies = bodies;
+    this.walls = walls;
+    this.nearby = new int[walls.edgeCount];
     this.waves = waves;
     this.tuning = tuning;
     this.rules = rules;
@@ -413,6 +419,8 @@ final class TeamPlay {
 
   /**
    * What a ship touches: a flag it takes or returns, crystals it takes (FX_R09.07, FX_R09.01.07).
+   * Touching takes no wall between the ship's centre and the object's, nor a closed door's: within
+   * reach through a thin wall is not touching (flight-lab judge W8, N6; docs/adr/0090).
    */
   private void touch(int i, long now, List<SimEvent> out) {
     double reach = ships.radius(i, tuning) + tuning.modeReach;
@@ -436,7 +444,8 @@ final class TeamPlay {
       double dx = free.x[f] - ships.x[i];
       double dy = free.y[f] - ships.y[i];
       double touchAt = reach + item.radius;
-      if (dx * dx + dy * dy > touchAt * touchAt) {
+      if (dx * dx + dy * dy > touchAt * touchAt
+          || walls.edgeCrosses(ships.x[i], ships.y[i], free.x[f], free.y[f], nearby)) {
         continue;
       }
       if (item.kind == FreeBodyState.Kind.FLAG) {

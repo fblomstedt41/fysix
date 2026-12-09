@@ -284,7 +284,7 @@ public final class World implements Simulation {
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
     this.waves = new Waves(ships, free, shots, combat, tuning);
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
-    this.teamPlay = new TeamPlay(setup, level, ships, free, bodies, waves, tuning, rules);
+    this.teamPlay = new TeamPlay(setup, level, ships, free, bodies, walls, waves, tuning, rules);
     combat.forbidFireIn(zones);
     this.turrets =
         new Turrets(
