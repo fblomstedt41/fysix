@@ -13,6 +13,7 @@ import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.session.api.BotInput;
 import net.force2dev.fysix2.session.api.InputSource;
 import net.force2dev.fysix2.session.api.Match;
@@ -143,37 +144,39 @@ public final class GameMatch {
     List<Pilot> pilots = new ArrayList<>();
     List<InputSource> sources = new ArrayList<>();
     List<String> flown = new ArrayList<>();
+    List<ShipDef> flies = new ArrayList<>();
     // In the mode Waves the players fly together, on one team (FX_R09.01.04).
     boolean together = MatchSetup.WAVES.equals(mode);
     for (int slot = 0; slot < players.size(); slot++) {
       int player = players.get(slot);
-      // The bombs the player chose, and the rest of the class's magazines full (FX_R03.07).
-      List<Integer> rounds = new ArrayList<>(Pilot.fullLoad(data.fighter));
-      int bombMount = data.fighter.weapons().indexOf("bomb");
-      if (bombMount >= 0) {
-        rounds.set(bombMount, setup.bombs[player]);
+      // The class the player chose (FX_R03.04); a mission's player flies the fighter.
+      ShipDef ship =
+          mission == null && setup.shipOf(player) != null ? setup.shipOf(player) : data.fighter;
+      flies.add(ship);
+      // The rounds of the second weapon the player chose, and the rest of the class's magazines
+      // full (FX_R03.07).
+      List<Integer> rounds = new ArrayList<>(Pilot.fullLoad(ship));
+      int second = ship.weapons().indexOf(setup.secondWeapon(player));
+      if (second >= 0) {
+        rounds.set(second, setup.bombs[player]);
       }
       // A mission's player flies what the mission starts it with (FX_R10.01).
       pilots.add(
           mission != null
               ? Pilot.forMission(mission, data.fighter, 0)
               : new Pilot(
-                  data.fighter,
-                  together ? 0 : slot,
-                  setup.lives[player],
-                  setup.abilities[player],
-                  rounds));
+                  ship, together ? 0 : slot, setup.lives[player], setup.abilities[player], rounds));
       boolean bot = setup.seats[player] == DuelSetup.Seat.BOT;
       bots.add(bot);
-      // A duel's bot flies at the level chosen for its seat, seeded by its slot (FX_R12.04); a
-      // race's bot is the racing bot.
+      // A duel's bot flies at the level chosen for its seat, seeded by its slot (FX_R12.04), with
+      // all its class carries and its equipment (docs/adr/0080); a race's bot is the racing bot.
       String level = setup.botLevelOf(player);
       sources.add(
           bot
               ? new BotInput(
                   level == null
                       ? Bots.racer()
-                      : Bots.duel(data.bots, level, data.fighter, data.cannon, slot),
+                      : Bots.duel(data.bots, level, ship, data.weapons(), slot),
                   slot)
               : input.source(player, slot));
       flown.add(bot ? (level == null ? DuelRecording.RACER : level) : DuelRecording.PERSON);
@@ -243,6 +246,7 @@ public final class GameMatch {
             bots,
             texts);
     picture.computers(data.enemyShips);
+    picture.classes(flies, data.weapons());
     picture.mission(mission);
     picture.dress(looks(players, seated), names(players, seated));
   }

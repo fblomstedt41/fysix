@@ -166,7 +166,7 @@ Skeppsklasserna kommer ur funktionsspecifikationen. Värdena är startvärden:
 | FX_R03.01 | Varje skepp ska ha egenskaperna massa, form, motorkraft, rotationsfart, skrov, sköld, energi, bränslekapacitet och vapenfästen, angivna i en datafil per klass. | Ska | W3 | Önskemål | klar |
 | FX_R03.02 | Skeppets acceleration ska vara motorkraften delad med den totala massan, där totalmassan är summan av skrov, utrustning, ammunition, bränsle och last. | Ska | W3 | Önskemål | pågår |
 | FX_R03.03 | Skeppets storlek ska avgöra träffyta, kollisionsform, hur det syns på radarn och hur kameran ramar in det. | Ska | W3 | Önskemål | pågår |
-| FX_R03.04 | Spelet ska ha minst klasserna Scout, Fighter, Bomber och Defender som spelbara. Mellan två klasser ska acceleration eller rotationsfart skilja minst 25 %. | Ska | W8 | FS-2007 | planerad |
+| FX_R03.04 | Spelet ska ha minst klasserna Scout, Fighter, Bomber och Defender som spelbara. Mellan två klasser ska acceleration eller rotationsfart skilja minst 25 %. | Ska | W8 | FS-2007 | klar |
 | FX_R03.05 | HUD ska visa aktuell massa och förhållandet mellan motorkraft och massa, så att spelaren ser varför skeppet känns tyngre. | Bör | W5 | Förslag | klar |
 | FX_R03.06 | Utrustning och ammunition ska väga, så att valet av last är en avvägning mot kvickhet. | Ska | W5 | Förebild | klar |
 | FX_R03.07 | Utrustning ska väljas före match och kunna bytas när skeppet står landat på en platta. | Ska | W5 | Förebild | klar |
@@ -314,19 +314,19 @@ Skott är föremål i världen: de ärver skeppets fart, har massa, faller i gra
 | FX_R06.01 | Skott ska födas med skeppets hastighet plus vapnets mynningsfart i nosens riktning. | Ska | W3 | Förebild | klar |
 | FX_R06.02 | Varje vapen ska i datafil ange mynningsfart, eldhastighet, skottets massa, skada, livstid, gravitationsfaktor, energi- eller ammunitionskostnad och högsta antal levande skott. | Ska | W3 | Förslag | klar |
 | FX_R06.03 | Antalet levande skott per skepp och vapen ska vara begränsat (förval 12 för kanonen). | Ska | W3 | Förebild | klar |
-| FX_R06.04 | Vapnen och förmågorna i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | planerad |
+| FX_R06.04 | Vapnen och förmågorna i tabellen ska finnas, i de milstolpar som anges. | Ska | W8 | FS-2007 | klar |
 | FX_R06.04.01 | Kanon ska finnas: Snabba, lätta skott. Grundvapen. | Ska | W3 | FS-2007 | klar |
-| FX_R06.04.02 | Spridare ska finnas: Flera skott i solfjäder, kort räckvidd. | Ska | W8 | Förebild | planerad |
-| FX_R06.04.03 | Raket ska finnas: Ostyrd, tung, exploderar med liten tryckvåg. | Ska | W8 | FS-2007 | planerad |
-| FX_R06.04.04 | Målsökande missil ska finnas: Svänger mot målet med begränsad rotationsfart; faller i gravitation och kan luras runt en kropp. | Ska | W8 | FS-2007 | planerad |
-| FX_R06.04.05 | Laser ska finnas: Träffar direkt, drar mycket energi, lång laddtid. Böjs inte av gravitation. | Ska | W8 | FS-2007 | planerad |
+| FX_R06.04.02 | Spridare ska finnas: Flera skott i solfjäder, kort räckvidd. | Ska | W8 | Förebild | klar |
+| FX_R06.04.03 | Raket ska finnas: Ostyrd, tung, exploderar med liten tryckvåg. | Ska | W8 | FS-2007 | klar |
+| FX_R06.04.04 | Målsökande missil ska finnas: Svänger mot målet med begränsad rotationsfart; faller i gravitation och kan luras runt en kropp. | Ska | W8 | FS-2007 | klar |
+| FX_R06.04.05 | Laser ska finnas: Träffar direkt, drar mycket energi, lång laddtid. Böjs inte av gravitation. | Ska | W8 | FS-2007 | klar |
 | FX_R06.04.06 | Mina ska finnas: Läggs ut, faller i gravitation eller ankras; utlöses av närhet. | Ska | W6 | FS-2007 | klar |
 | FX_R06.04.07 | Bomb ska finnas: Exploderar med stor tryckvåg som knuffar mer än den skadar. | Ska | W4 | Förebild | klar |
 | FX_R06.04.08 | Vajer ska finnas: Kopplar last eller annat skepp till det egna (krav FX_R04.24). | Ska | W7 | Förebild | klar |
 | FX_R06.04.09 | Efterbrännare ska finnas: Kort stöt av dubbel motorkraft, drar bränsle. | Ska | W3 | FS-2007 | klar |
 | FX_R06.04.10 | Broms ska finnas: Motorkraft mot färdriktningen utan att vända skeppet. | Ska | W3 | Förebild | klar |
-| FX_R06.04.11 | Hopp ska finnas: Flyttar skeppet en kort sträcka i nosens riktning, lång laddtid. | Ska | W8 | FS-2007 | planerad |
-| FX_R06.04.12 | Sköldstöt ska finnas: Tömmer skölden i en liten tryckvåg runt skeppet. | Ska | W8 | Förslag | planerad |
+| FX_R06.04.11 | Hopp ska finnas: Flyttar skeppet en kort sträcka i nosens riktning, lång laddtid. | Ska | W8 | FS-2007 | klar |
+| FX_R06.04.12 | Sköldstöt ska finnas: Tömmer skölden i en liten tryckvåg runt skeppet. | Ska | W8 | Förslag | klar |
 | FX_R06.05 | Skölden ska ta skada före skrovet och laddas om efter en paus utan skada. Påfyllnaden ska räknas med decimaler så att den fungerar vid alla tidssteg. | Ska | W3 | Fysix | klar |
 | FX_R06.06 | Skada ska bestå av vapnets grundskada plus ett tillägg efter rörelseenergin i träffen. | Bör | W3 | FS-2007 | klar |
 | FX_R06.07 | Ett skepp vars skrov når noll ska explodera med splitter och en tryckvåg vars styrka växer med skeppets massa. | Ska | W4 | Önskemål | klar |
@@ -691,7 +691,7 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | FX_R13.07 | En turnering för upp till åtta lokala spelare ska kunna spelas, alla mot alla, med 3 poäng för vinst och 1 för oavgjort. | Bör | W8 | Förebild | planerad |
 | FX_R13.08 | I Strid ska poängen för ett nedskjutet skepp bero på skillnaden i poäng mellan de två, så att den som ligger under tjänar mer. | Bör | W10 | Förebild | planerad |
 | FX_R13.09 | En spelarprofil ska spara namn, färg, tangenter, framsteg och statistik. | Ska | W5 | FS-2007 | klar |
-| FX_R13.10 | I flerspelarlägen ska alla skepp och vapen vara tillgängliga från början. | Ska | W8 | Förslag | planerad |
+| FX_R13.10 | I flerspelarlägen ska alla skepp och vapen vara tillgängliga från början. | Ska | W8 | Förslag | pågår |
 | FX_R13.11 | En lokal ranglista mellan profiler ska bestå mellan spelomgångar och uppdateras efter varje match. | Ska | W8 | Granskning | planerad |
 | FX_R13.12 | Utseenden som inte påverkar spelet (skeppsform, motorflammans färg, explosionsstil) ska kunna låsas upp av stjärnor och flygkonst. | Bör | W9 | Granskning | planerad |
 <!-- /KRAV-TABELL -->

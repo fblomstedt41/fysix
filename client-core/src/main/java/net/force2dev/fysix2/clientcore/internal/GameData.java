@@ -83,12 +83,38 @@ public final class GameData {
           "data/ships/enemy-bomber.json",
           "data/ships/enemy-minelayer.json");
 
+  /**
+   * The ship classes a player may fly, every one open from the start (FX_R03.04, FX_R13.10,
+   * docs/adr/0080): the fighter first, as the setup offers it first.
+   */
+  public static final List<String> CLASSES =
+      List.of(
+          "data/ships/fighter.json",
+          "data/ships/scout.json",
+          "data/ships/bomber.json",
+          "data/ships/defender.json");
+
+  /** The weapons of W8, which the classes besides the fighter carry (docs/adr/0080). */
+  static final List<String> NEW_WEAPONS =
+      List.of(
+          "data/weapons/spreader.json",
+          "data/weapons/rocket.json",
+          "data/weapons/missile.json",
+          "data/weapons/laser.json");
+
   /** The rule sets that ship with the game; the standard for duel is offered first. */
   public static final List<String> RULE_SETS =
       List.of("data/rules/modern.json", "data/rules/klassisk.json");
 
   final TuningSet tuning;
   final ShipDef fighter;
+
+  /** The classes a player may fly, in the order of {@link #CLASSES}; the fighter is the first. */
+  final List<ShipDef> classes = new ArrayList<>();
+
+  /** The spreader, the rocket, the missile and the laser, in the order of {@link #NEW_WEAPONS}. */
+  private final List<WeaponDef> newWeapons = new ArrayList<>();
+
   final WeaponDef cannon;
 
   /** What a destroyed ship throws out (FX_R05.09). */
@@ -135,7 +161,13 @@ public final class GameData {
     tuning = Formats.readTuning(bytes(read, "data/tuning.json"), "data/tuning.json");
     // The client's values too, so that a wrong one is found here and not when a duel starts.
     ClientTuning.check(tuning, "data/tuning.json");
-    fighter = Formats.readShip(bytes(read, "data/ships/fighter.json"), "data/ships/fighter.json");
+    for (String path : CLASSES) {
+      classes.add(Formats.readShip(bytes(read, path), path));
+    }
+    fighter = classes.get(0);
+    for (String path : NEW_WEAPONS) {
+      newWeapons.add(Formats.readWeapon(bytes(read, path), path));
+    }
     cannon =
         Formats.readWeapon(bytes(read, "data/weapons/cannon.json"), "data/weapons/cannon.json");
     shrapnel =
@@ -152,11 +184,11 @@ public final class GameData {
       levels.add(Formats.readLevel(bytes(read, path), path));
       levelPaths.add(path);
     }
-    // Every level must be playable by four fighters under every rule set, with the weapons the
-    // game has: a ship class with a weapon that is not there, or a start point the fighter does not
-    // fit, is found here and not when a duel starts.
+    // Every level must be playable by four ships of each class under every rule set, with the
+    // weapons the game has: a ship class with a weapon that is not there, or a start point a class
+    // does not fit, is found here and not when a duel starts.
     for (int l = 0; l < levels.size(); l++) {
-      checkPlayable(levels.get(l), levelPaths.get(l));
+      checkPlayable(levels.get(l), levelPaths.get(l), classes.size());
     }
     shipped = levels.size();
     for (String path : CAMPAIGNS) {
@@ -310,28 +342,36 @@ public final class GameData {
   }
 
   /**
-   * Throws, naming the level, when four fighters cannot play it under every rule set. A level made
-   * for missions is judged with each mission that names it, not here.
+   * Throws, naming the level, when four ships of a class cannot play it under every rule set. A
+   * shipped level is judged with every class a player may fly (FX_R13.10); a player's own level,
+   * which the editor judges with the fighter, with the fighter alone, so that a level that played
+   * before W8 still does (docs/adr/0080). A level made for missions is judged with each mission
+   * that names it, not here.
+   *
+   * @param judged how many of the classes, from the first, to judge it with
    */
-  private void checkPlayable(LevelDef level, String path) {
-    for (RuleSet set : rules) {
-      for (String mode : level.modes()) {
-        if (MatchSetup.MISSION.equals(mode)) {
-          continue;
-        }
-        List<Pilot> pilots = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-          // In the mode Waves the players fly together (FX_R09.01.04).
-          pilots.add(new Pilot(fighter, MatchSetup.WAVES.equals(mode) ? 0 : i, set.lives()));
-        }
-        List<String> problems =
-            Simulations.check(
-                new MatchSetup(level, tuning, set, weapons(), pilots, 0L, mode, enemyShips));
-        if (!problems.isEmpty()) {
-          // The level, the tuning and the ship class are only wrong together: all are named.
-          throw new FormatException(
-              path + " (with data/tuning.json and data/ships/fighter.json)",
-              "cannot be played under " + set.name() + ": " + problems);
+  private void checkPlayable(LevelDef level, String path, int judged) {
+    for (int c = 0; c < judged; c++) {
+      for (RuleSet set : rules) {
+        for (String mode : level.modes()) {
+          if (MatchSetup.MISSION.equals(mode)) {
+            continue;
+          }
+          List<Pilot> pilots = new ArrayList<>();
+          for (int i = 0; i < 4; i++) {
+            // In the mode Waves the players fly together (FX_R09.01.04).
+            pilots.add(
+                new Pilot(classes.get(c), MatchSetup.WAVES.equals(mode) ? 0 : i, set.lives()));
+          }
+          List<String> problems =
+              Simulations.check(
+                  new MatchSetup(level, tuning, set, weapons(), pilots, 0L, mode, enemyShips));
+          if (!problems.isEmpty()) {
+            // The level, the tuning and the ship class are only wrong together: all are named.
+            throw new FormatException(
+                path + " (with data/tuning.json and " + CLASSES.get(c) + ")",
+                "cannot be played under " + set.name() + ": " + problems);
+          }
         }
       }
     }
@@ -349,7 +389,7 @@ public final class GameData {
    */
   void addOwnLevel(String path, byte[] content) {
     LevelDef level = Formats.readLevel(new ByteArrayInputStream(content), path);
-    checkPlayable(level, path);
+    checkPlayable(level, path, 1);
     files.put(path, content);
     levels.add(level);
     levelPaths.add(path);
@@ -400,11 +440,13 @@ public final class GameData {
   }
 
   /**
-   * The weapons every match has: the cannon, the bomb, the minelayer's mine, and the shrapnel of
-   * explosions.
+   * The weapons every match has: the cannon, the bomb, the minelayer's mine, the shrapnel of
+   * explosions, and since W8 the spreader, the rocket, the missile and the laser.
    */
   List<WeaponDef> weapons() {
-    return List.of(cannon, bomb, mine, shrapnel);
+    List<WeaponDef> all = new ArrayList<>(List.of(cannon, bomb, mine, shrapnel));
+    all.addAll(newWeapons);
+    return List.copyOf(all);
   }
 
   /** The indices of the levels that can be played in a mode (FX_R09.02). */

@@ -227,7 +227,14 @@ class ShipsAndWeaponsFormatTest {
   }
 
   @Test
+  @Krav("FX_R06.04")
   void theShippedClassesAndWeaponsOfWaveEightReadAsTheirKinds() throws IOException {
+    // Chapter 6's table: each weapon a file of the game's, and the four pieces of equipment; the
+    // tether has a key of its own (0068).
+    for (String id : List.of("cannon", "spreader", "rocket", "missile", "laser", "mine", "bomb")) {
+      assertEquals(id, weapon(id).id());
+    }
+    assertEquals(List.of("afterburner", "brake", "jump", "shieldPulse"), ShipDef.EQUIPMENT);
     for (String id : List.of("scout", "fighter", "bomber", "defender")) {
       try (InputStream in = Files.newInputStream(ASSETS.resolve("data/ships/" + id + ".json"))) {
         ShipDef ship = Formats.readShip(in, id);

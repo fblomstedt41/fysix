@@ -101,6 +101,12 @@ class LabTest {
   }
 
   @Test
+  @Krav({"FX_R06.04.04", "FX_R06.04.05"})
+  void aMissileLedRoundAPlanetDoesNotTurnWhileItIsHiddenAndTheLaserIsNotBent() {
+    assertRequirementsHold("vapen-w8", 3);
+  }
+
+  @Test
   @Krav("FX_R04.24")
   void theTetherHangsSwingsDragsAndBreaksAsItShould() {
     assertRequirementsHold("vajer", 6);
@@ -110,7 +116,7 @@ class LabTest {
   @Krav("FX_R18.08")
   void theLabRunsWithoutGraphicsAndEveryRequirementItChecksHolds() {
     assertEquals(0, Report.failedRequirements(results));
-    assertEquals(13, results.size());
+    assertEquals(14, results.size());
   }
 
   @Test

@@ -426,7 +426,10 @@ class GameSessionTest {
     game.selectNth("Spelare 2", 1);
     game.press("Right");
     game.selectNth("   skepp och utrustning", 2);
-    game.press("Left");
+    // Through the brake, the jump and the shield pulse to none, still in the fighter (0080).
+    for (int press = 0; press < 4; press++) {
+      game.press("Right");
+    }
     assertEquals(
         "jagare, ingen utrustning", game.menu().rows().get(game.menu().selected()).value());
     game.select("Starta");
@@ -456,7 +459,9 @@ class GameSessionTest {
     assertEquals(List.of(0, 1), game.session.view().status(0).rounds());
     game.playUntilResults(300);
     net.force2dev.fysix2.session.api.Replay recorded = game.recordings.get(0);
-    assertTrue(recorded.header().setup().contains(":BRAKE:0,2:person "), recorded.header().setup());
+    assertTrue(
+        recorded.header().setup().contains(":BRAKE:0,2:person:fighter "),
+        recorded.header().setup());
     assertEquals(
         recorded.endHash(),
         net.force2dev.fysix2.clientcore.internal.DuelRecording.play(
@@ -672,7 +677,8 @@ class GameSessionTest {
     assertEquals(
         List.of("easy", "medium", "hard"),
         List.of(words[3], words[4], words[5]).stream()
-            .map(w -> w.substring(w.lastIndexOf(':') + 1))
+            // Who flew is the fourth field; since W8 the class follows it (0080).
+            .map(w -> w.split(":", -1)[3])
             .toList(),
         "the setup line names each slot's level: " + recorded.header().setup());
     net.force2dev.fysix2.session.api.Replay read =
@@ -1437,17 +1443,18 @@ class GameSessionTest {
   @Krav("FX_R19.05")
   void aShipClassWithAWeaponTheGameHasNotIsFoundWhenTheGameOpens() throws IOException {
     Path assets = Path.of(System.getProperty("fysix.assets"));
-    byte[] laser =
+    // Since W8 the game has a laser (0080): the class names a weapon no file holds.
+    byte[] railgun =
         Files.readString(assets.resolve("data/ships/fighter.json"))
-            .replace("\"cannon\"", "\"laser\"")
+            .replace("\"cannon\"", "\"railgun\"")
             .getBytes(java.nio.charset.StandardCharsets.UTF_8);
     Game game =
         new Game(
-            java.util.Map.of("data/ships/fighter.json", laser),
+            java.util.Map.of("data/ships/fighter.json", railgun),
             InputMapperTest.shipped(),
             System.getLogger("t"));
     assertEquals("Spelet kan inte startas", game.menu().title());
-    assertTrue(game.menu().lines().get(0).contains("laser"), game.menu().lines().toString());
+    assertTrue(game.menu().lines().get(0).contains("railgun"), game.menu().lines().toString());
   }
 
   @Test

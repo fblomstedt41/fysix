@@ -66,6 +66,21 @@ public final class GameView {
   /** The primary weapon as the display shows it, with what it uses. */
   private final String weaponLine;
 
+  /** The class each player's slot flies, for its outline and its display (FX_R03.04). */
+  private List<ShipDef> flown = List.of();
+
+  /** The match's weapons, for the display's names of each class's weapons. */
+  private List<WeaponDef> weapons;
+
+  /** The weapons whose shots are drawn as darts with a tail: the rocket and the missile. */
+  private List<String> darts = List.of();
+
+  /** A beam fired, drawn for a moment as it fades (FX_R06.04.05). */
+  private record Beam(double fromX, double fromY, double toX, double toY, int slot, double left) {}
+
+  /** The beams fired lately, fading. */
+  private final List<Beam> beams = new ArrayList<>();
+
   private final List<Integer> players;
 
   /**
@@ -183,6 +198,7 @@ public final class GameView {
     this.ship = ship;
     this.texts = texts;
     this.weaponLine = weaponLine(ship, weapons, texts);
+    this.weapons = List.copyOf(weapons);
     this.players = List.copyOf(players);
     this.looks = this.players;
     this.names = java.util.Collections.nCopies(players.size(), null);
@@ -257,6 +273,22 @@ public final class GameView {
     }
     flashes.update(seconds);
     shieldHits.update(seconds);
+    for (int b = beams.size() - 1; b >= 0; b--) {
+      Beam beam = beams.get(b);
+      if (beam.left() <= seconds) {
+        beams.remove(b);
+      } else {
+        beams.set(
+            b,
+            new Beam(
+                beam.fromX(),
+                beam.fromY(),
+                beam.toX(),
+                beam.toY(),
+                beam.slot(),
+                beam.left() - seconds));
+      }
+    }
     waveBanner = Math.max(0, waveBanner - seconds);
     cameraLeft = Math.max(0, cameraLeft - seconds);
     for (SimEvent event : events) {
@@ -270,6 +302,25 @@ public final class GameView {
           cameraLeft = moved.seconds();
         }
         case SimEvent.Exploded explosion -> explode(view, explosion);
+        // A beam is drawn for as long as an explosion's flash lasts (FX_R06.04.05).
+        case SimEvent.Beamed beam ->
+            beams.add(
+                new Beam(
+                    beam.fromX(),
+                    beam.fromY(),
+                    beam.toX(),
+                    beam.toY(),
+                    beam.slot(),
+                    tuning.explosionFlashLife()));
+        case SimEvent.Jumped jump -> {
+          // A flash where the ship left and where it came out (FX_R06.04.11).
+          if (flashShare > 0) {
+            double radius = view.ship(jump.slot()).radius() * JUMP_FLASH;
+            flashes.add(
+                jump.fromX(), jump.fromY(), radius, tuning.explosionFlashLife(), flashShare);
+            flashes.add(jump.toX(), jump.toY(), radius, tuning.explosionFlashLife(), flashShare);
+          }
+        }
         case SimEvent.Collided hit when hit.mover() == SimEvent.Mover.SHIP ->
             // Sparks in proportion to how hard the ship hit (FX_R14.14).
             particles.emitBurst(
@@ -643,8 +694,10 @@ public final class GameView {
             particles,
             flashes,
             shieldHits,
-            ship,
+            shapes(),
             computerShapes,
+            darts,
+            beamLines(),
             looks,
             predicted,
             width,
@@ -727,9 +780,52 @@ public final class GameView {
     }
   }
 
+  /** The outline of each player's slot. */
+  private List<ShipDef> shapes() {
+    List<ShipDef> shapes = new ArrayList<>();
+    for (int slot = 0; slot < players.size(); slot++) {
+      shapes.add(classOf(slot));
+    }
+    return shapes;
+  }
+
+  /** The beams to draw: from, to, the slot that fired, and how much is left of each, 0 to 1. */
+  private List<double[]> beamLines() {
+    List<double[]> lines = new ArrayList<>();
+    for (Beam beam : beams) {
+      lines.add(
+          new double[] {
+            beam.fromX(),
+            beam.fromY(),
+            beam.toX(),
+            beam.toY(),
+            beam.slot(),
+            beam.left() / tuning.explosionFlashLife()
+          });
+    }
+    return lines;
+  }
+
   /** The weapons' names in the display; a weapon without one is shown by its id. */
   private static String weaponName(String id, Texts texts) {
-    return id.equals("cannon") ? texts.get("weapon.cannon") : id;
+    return switch (id) {
+      case "cannon" -> texts.get("weapon.cannon");
+      case "spreader" -> texts.get("weapon.spreader");
+      case "rocket" -> texts.get("weapon.rocket");
+      case "missile" -> texts.get("weapon.missile");
+      case "laser" -> texts.get("weapon.laser");
+      default -> id;
+    };
+  }
+
+  /** The display's name of a second weapon's rounds: bombs, mines or missiles. */
+  private static String roundsName(String id, Texts texts) {
+    return switch (id) {
+      case "bomb" -> texts.get("hud.rounds.bomb");
+      case "mine" -> texts.get("hud.rounds.mine");
+      case "missile" -> texts.get("hud.rounds.missile");
+      default -> id;
+    };
   }
 
   private static String weaponLine(ShipDef ship, List<WeaponDef> weapons, Texts texts) {
@@ -779,27 +875,38 @@ public final class GameView {
       lines.add(
           texts.format(
               "hud.energyFuel", Texts.number(status.energy(), 0), Texts.number(status.fuel(), 0)));
-      lines.add(texts.format("hud.speedWeapon", Texts.number(state.speed(), 0), weaponLine));
+      lines.add(
+          texts.format(
+              "hud.speedWeapon",
+              Texts.number(state.speed(), 0),
+              slot < flown.size() ? weaponLine(classOf(slot), weapons, texts) : weaponLine));
       // What the ship weighs and what the engine makes of it, so that a heavy load can be seen
       // (FX_R03.05); and what it carries, which a pad can change (FX_R03.07).
       lines.add(
           texts.format(
               "hud.load", Texts.number(status.mass(), 1), Texts.number(status.acceleration(), 0)));
-      int bombMount = ship.weapons().indexOf("bomb");
-      lines.add(
-          texts.format(
-              "hud.kit",
-              texts.get(
+      // The equipment, a jump's charge while it charges (FX_R06.04.11), and the rounds left of the
+      // second weapon: the fighter's bombs, the bomber's mines or the scout's missiles.
+      String kit =
+          status.ability() == net.force2dev.fysix2.sim.api.Ability.JUMP
+                  && status.abilityCharge() > 0
+              ? texts.format("hud.jumpCharging", Texts.number(status.abilityCharge(), 0))
+              : texts.get(
                   switch (status.ability()) {
                     case AFTERBURNER -> "hud.afterburner";
                     case BRAKE -> "hud.brake";
                     case JUMP -> "hud.jump";
                     case SHIELD_PULSE -> "hud.shieldPulse";
                     case NONE -> "hud.noEquipment";
-                  }),
-              bombMount >= 0 && bombMount < status.rounds().size()
-                  ? status.rounds().get(bombMount)
-                  : 0));
+                  });
+      ShipDef flies = classOf(slot);
+      int second = flies.weapons().size() > 1 ? 1 : -1;
+      String secondId = second > 0 ? flies.weapons().get(second) : "";
+      lines.add(
+          second > 0 && flies.magazine(secondId) > 0 && second < status.rounds().size()
+              ? texts.format(
+                  "hud.kit", kit, roundsName(secondId, texts), status.rounds().get(second))
+              : texts.format("hud.kitOnly", kit));
     }
     RaceStatus race = view.race(slot);
     WavesStatus waves = view.waves();
@@ -936,6 +1043,33 @@ public final class GameView {
    */
   void mission(MissionDef played) {
     this.mission = played;
+  }
+
+  /** A jump's flash is this many times the ship's radius across. */
+  private static final double JUMP_FLASH = 2.5;
+
+  /**
+   * Gives the class each player's slot flies, so that each is drawn with its own outline and its
+   * display names its weapons (FX_R03.04, docs/adr/0080).
+   *
+   * @param classes the class of each player's slot
+   * @param matchWeapons the match's weapons
+   */
+  void classes(List<ShipDef> classes, List<WeaponDef> matchWeapons) {
+    this.flown = List.copyOf(classes);
+    this.weapons = List.copyOf(matchWeapons);
+    List<String> tailed = new ArrayList<>();
+    for (WeaponDef weapon : matchWeapons) {
+      if (weapon.seeks() || (weapon.explodes() && weapon.damage() > 0)) {
+        tailed.add(weapon.id());
+      }
+    }
+    this.darts = List.copyOf(tailed);
+  }
+
+  /** The class a player's slot flies. */
+  private ShipDef classOf(int slot) {
+    return slot < flown.size() ? flown.get(slot) : ship;
   }
 
   /**

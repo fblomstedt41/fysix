@@ -10,8 +10,9 @@ import net.force2dev.fysix2.sim.api.MatchSetup;
 /**
  * The choices before a match (FX_R16.04): the mode, level, rule set, series, and for each of four
  * players whether a person, a bot of a difficulty level (FX_R12.04) or no one plays, with lives as
- * a handicap (FX_R09.04), the equipment and the bombs carried (FX_R03.07). In the mode Waves
- * (FX_R09.01.04) the players fly together, and the row of the series chooses how hard the
+ * a handicap (FX_R09.04), the ship class and its equipment, every class open from the start
+ * (FX_R03.04, FX_R13.10), and the rounds of its second weapon carried (FX_R03.07). In the mode
+ * Waves (FX_R09.01.04) the players fly together, and the row of the series chooses how hard the
  * computer's ships fly instead: a mode of one match. In the mode Mission (FX_R09.01.03) the first
  * seat that plays flies one of the game's missions, with what the mission starts it with, and the
  * row chooses the level of difficulty (docs/adr/0067); the rule set is the one a mission is flown
@@ -94,11 +95,23 @@ public final class DuelSetup {
     return mode == MISSION;
   }
 
-  /** The equipment the ship class carries, and none, in the order the menu offers them. */
-  private List<Ability> equipment = List.of(Ability.AFTERBURNER, Ability.BRAKE, Ability.NONE);
+  /**
+   * A choice of the row of the ship: a class, by its place, and a piece of equipment it carries.
+   */
+  private record Loadout(int ship, Ability ability) {}
 
-  /** The most bombs the ship class carries (FX_R03.06). */
-  private int magazine;
+  /**
+   * What the row of the ship offers, in order: for each class, each piece of equipment it carries
+   * and then none (docs/adr/0080).
+   */
+  private List<Loadout> loadouts =
+      List.of(
+          new Loadout(0, Ability.AFTERBURNER),
+          new Loadout(0, Ability.BRAKE),
+          new Loadout(0, Ability.NONE));
+
+  /** The classes a player may fly, in the order the menu offers them; the fighter first. */
+  private List<ShipDef> classes = List.of();
 
   /**
    * Where the player's own levels begin in the duel's list, the race's, the waves' and the
@@ -228,8 +241,14 @@ public final class DuelSetup {
     }
   }
 
-  /** The bombs each player chooses to carry, 0 to the magazine (FX_R03.07). */
+  /**
+   * The rounds of the second weapon each player chooses to carry, such as the fighter's bombs, 0 to
+   * the class's magazine (FX_R03.07).
+   */
   final int[] bombs = new int[4];
+
+  /** The class each player flies, by its place among the classes offered (FX_R03.04). */
+  final int[] ships = new int[4];
 
   private final List<String> ruleNames;
   private final List<Integer> ruleLives;
@@ -414,27 +433,53 @@ public final class DuelSetup {
   }
 
   /**
-   * Offers what a ship class can carry: its pieces of equipment and none, and from none to its
-   * magazine of bombs; every player starts with a full magazine (FX_R03.06, FX_R03.07).
+   * Offers the classes a player may fly, every one from the start (FX_R13.10): each with its pieces
+   * of equipment and none, and from none to the magazine of its second weapon; every player starts
+   * in the first class with its first piece and a full magazine (FX_R03.06, FX_R03.07).
    *
-   * @param ship the class every player flies
+   * @param offered the classes, the first offered first
    */
-  void carry(ShipDef ship) {
-    List<Ability> carried = new ArrayList<>();
-    for (Ability ability : Ability.values()) {
-      if (ability != Ability.NONE && ship.equipment().containsKey(ability.item())) {
-        carried.add(ability);
+  void carry(List<ShipDef> offered) {
+    classes = List.copyOf(offered);
+    List<Loadout> all = new ArrayList<>();
+    for (int c = 0; c < classes.size(); c++) {
+      for (Ability ability : Ability.values()) {
+        if (ability != Ability.NONE && classes.get(c).equipment().containsKey(ability.item())) {
+          all.add(new Loadout(c, ability));
+        }
       }
+      all.add(new Loadout(c, Ability.NONE));
     }
-    carried.add(Ability.NONE);
-    equipment = List.copyOf(carried);
-    magazine = ship.magazine("bomb");
-    java.util.Arrays.fill(bombs, magazine);
+    loadouts = List.copyOf(all);
     for (int i = 0; i < abilities.length; i++) {
-      if (!equipment.contains(abilities[i])) {
-        abilities[i] = equipment.get(0);
+      if (!loadouts.contains(new Loadout(ships[i], abilities[i]))) {
+        ships[i] = loadouts.get(0).ship();
+        abilities[i] = loadouts.get(0).ability();
       }
+      bombs[i] = magazine(i);
     }
+  }
+
+  /** The class a player flies; null before the classes are offered. */
+  ShipDef shipOf(int player) {
+    return classes.isEmpty() ? null : classes.get(ships[player]);
+  }
+
+  /**
+   * The id of the weapon of a player's second mount whose rounds the menu chooses, such as the
+   * fighter's bomb; empty when the class has none that takes rounds.
+   */
+  String secondWeapon(int player) {
+    ShipDef ship = shipOf(player);
+    return ship == null || ship.weapons().size() < 2 || ship.magazine(ship.weapons().get(1)) == 0
+        ? ""
+        : ship.weapons().get(1);
+  }
+
+  /** The most rounds of a player's second weapon its class carries (FX_R03.06). */
+  private int magazine(int player) {
+    String second = secondWeapon(player);
+    return second.isEmpty() ? 0 : shipOf(player).magazine(second);
   }
 
   /**
@@ -540,27 +585,54 @@ public final class DuelSetup {
       rows.add(
           new MenuRow(
               INDENT + texts.get("setup.lives"), plays ? Integer.toString(lives[i]) : "", plays));
+      // The class and the piece of equipment, as "jagare, efterbrännare" (docs/adr/0080).
       String ship =
-          texts.get(
-              switch (abilities[i]) {
-                case AFTERBURNER -> "setup.afterburner";
-                case BRAKE -> "setup.brake";
-                case JUMP -> "setup.jump";
-                case SHIELD_PULSE -> "setup.shieldPulse";
-                case NONE -> "setup.noEquipment";
-              });
+          texts.format(
+              "setup.loadout",
+              shipOf(i) == null ? "" : className(shipOf(i).id(), texts),
+              texts.get(
+                  switch (abilities[i]) {
+                    case AFTERBURNER -> "setup.afterburner";
+                    case BRAKE -> "setup.brake";
+                    case JUMP -> "setup.jump";
+                    case SHIELD_PULSE -> "setup.shieldPulse";
+                    case NONE -> "setup.noEquipment";
+                  }));
       rows.add(new MenuRow(INDENT + texts.get("setup.ship"), plays ? ship : "", plays));
-      boolean armed = plays && magazine > 0;
+      // The row of the rounds is named by the class's second weapon: bombs, mines or missiles.
+      String second = secondWeapon(i);
+      boolean armed = plays && !second.isEmpty();
       rows.add(
           new MenuRow(
-              INDENT + texts.get("setup.bombs"), armed ? Integer.toString(bombs[i]) : "", armed));
+              INDENT + roundsName(second, texts), armed ? Integer.toString(bombs[i]) : "", armed));
     }
     String missing = mode == 0 ? texts.get("setup.needTwo") : texts.get("setup.needOne");
     rows.add(new MenuRow(texts.get("setup.start"), ready() ? "" : missing, ready()));
     return rows;
   }
 
-  /** The rows each player has: who plays, lives, equipment, bombs. */
+  /** A class's name in the menu; a class the texts do not name is shown by its id. */
+  static String className(String id, Texts texts) {
+    return switch (id) {
+      case "fighter" -> texts.get("class.fighter");
+      case "scout" -> texts.get("class.scout");
+      case "bomber" -> texts.get("class.bomber");
+      case "defender" -> texts.get("class.defender");
+      default -> id;
+    };
+  }
+
+  /** The name of the row of a second weapon's rounds: bombs, mines or missiles. */
+  private static String roundsName(String weapon, Texts texts) {
+    return switch (weapon) {
+      case "mine" -> texts.get("setup.rounds.mine");
+      case "missile" -> texts.get("setup.rounds.missile");
+      case "", "bomb" -> texts.get("setup.bombs");
+      default -> weapon;
+    };
+  }
+
+  /** The rows each player has: who plays, lives, class and equipment, rounds. */
   private static final int PER_PLAYER = 4;
 
   /** The index of the row that starts the duel. */
@@ -612,12 +684,18 @@ public final class DuelSetup {
         switch ((row - 4) % PER_PLAYER) {
           case 0 -> nextSeat(player, direction);
           case 1 -> lives[player] = Math.floorMod(lives[player] - 1 + direction, MAX_LIVES) + 1;
-          case 2 ->
-              abilities[player] =
-                  equipment.get(
-                      Math.floorMod(
-                          equipment.indexOf(abilities[player]) + direction, equipment.size()));
-          default -> bombs[player] = Math.floorMod(bombs[player] + direction, magazine + 1);
+          case 2 -> {
+            int at = loadouts.indexOf(new Loadout(ships[player], abilities[player]));
+            Loadout next = loadouts.get(Math.floorMod(at + direction, loadouts.size()));
+            boolean newClass = next.ship() != ships[player];
+            ships[player] = next.ship();
+            abilities[player] = next.ability();
+            if (newClass) {
+              // Another class starts with its own magazine full.
+              bombs[player] = magazine(player);
+            }
+          }
+          default -> bombs[player] = Math.floorMod(bombs[player] + direction, magazine(player) + 1);
         }
       }
     }

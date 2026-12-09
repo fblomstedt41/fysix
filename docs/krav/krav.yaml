@@ -193,7 +193,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R03.05
     text: "HUD ska visa aktuell massa och förhållandet mellan motorkraft och massa, så att spelaren ser varför skeppet känns tyngre."
     prio: Bör
@@ -577,7 +577,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R06.04.01
     text: "Kanon ska finnas: Snabba, lätta skott. Grundvapen."
     prio: Ska
@@ -589,25 +589,25 @@ krav:
     prio: Ska
     vag: W8
     ursprung: Förebild
-    status: planerad
+    status: klar
   - id: FX_R06.04.03
     text: "Raket ska finnas: Ostyrd, tung, exploderar med liten tryckvåg."
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R06.04.04
     text: "Målsökande missil ska finnas: Svänger mot målet med begränsad rotationsfart; faller i gravitation och kan luras runt en kropp."
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R06.04.05
     text: "Laser ska finnas: Träffar direkt, drar mycket energi, lång laddtid. Böjs inte av gravitation."
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R06.04.06
     text: "Mina ska finnas: Läggs ut, faller i gravitation eller ankras; utlöses av närhet."
     prio: Ska
@@ -643,13 +643,13 @@ krav:
     prio: Ska
     vag: W8
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R06.04.12
     text: "Sköldstöt ska finnas: Tömmer skölden i en liten tryckvåg runt skeppet."
     prio: Ska
     vag: W8
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R06.05
     text: "Skölden ska ta skada före skrovet och laddas om efter en paus utan skada. Påfyllnaden ska räknas med decimaler så att den fungerar vid alla tidssteg."
     prio: Ska
@@ -1831,7 +1831,7 @@ krav:
     prio: Ska
     vag: W8
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R13.11
     text: "En lokal ranglista mellan profiler ska bestå mellan spelomgångar och uppdateras efter varje match."
     prio: Ska

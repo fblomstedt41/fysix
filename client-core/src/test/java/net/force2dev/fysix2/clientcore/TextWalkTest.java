@@ -249,8 +249,9 @@ class TextWalkTest {
     menus.selectNth("   " + seen.mark("setup.ship"), 1);
     menus.press("Right");
     seen.menu(menus.menu());
-    // On through the jump and the shield pulse, round to no equipment at all.
-    for (int choice = 0; choice < 3; choice++) {
+    // On through the jump and the shield pulse to no equipment, through the scout, the bomber and
+    // the defender with each of theirs, and round to the fighter with its afterburner (0080).
+    for (int choice = 0; choice < 19; choice++) {
       menus.press("Right");
       seen.menu(menus.menu());
     }
@@ -955,9 +956,21 @@ class TextWalkTest {
               "weapon.none",
               // A ship beyond the soft edge: GameViewTest.
               "hud.outside",
-              // A display of the jump or the shield pulse: no walk flies them yet.
+              // The displays of the jump, the shield pulse and the other classes' weapons: the
+              // walk flies the fighter with its afterburner. ClassesGameTest shows the bomber's
+              // rocket and mines; the rest no test shows yet (docs/adr/0080).
               "hud.jump",
               "hud.shieldPulse",
+              "hud.jumpCharging",
+              "hud.kitOnly",
+              "hud.rounds.mine",
+              "hud.rounds.missile",
+              "weapon.spreader",
+              "weapon.rocket",
+              "weapon.missile",
+              "weapon.laser",
+              // A ship that cannot be played on a player's own level: no walk builds one.
+              "setup.cannotStart",
               // The player's own levels: GameSessionTest.aPlayersOwnLevelIsOffered... and
               // anOwnLevelThatCannotBeReadIsNamed...
               "setup.ownLevel",

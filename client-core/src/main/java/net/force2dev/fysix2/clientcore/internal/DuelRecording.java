@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.session.api.Playback;
 import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.session.api.ReplayException;
@@ -17,8 +18,8 @@ import net.force2dev.fysix2.sim.api.Simulations;
 /**
  * How a duel is recorded and played back (FX_R18.09): the recording's header names the level, the
  * rule set and each slot's lives, ability, rounds and who flew it, and carries the program version
- * and the checksums of the level and of the data the duel was played with (FX_R18.23). Every slot
- * flies the fighter with the game's weapons, on its own team, or in the mode Waves all on one. A
+ * and the checksums of the level and of the data the duel was played with (FX_R18.23). Each slot
+ * flies its class with the game's weapons, on its own team, or in the mode Waves all on one. A
  * bot's controls are recorded like a person's, and so are those of the computer's ships in the
  * slots after the players', so a recording plays back without the bots. A mission is recorded too,
  * its setup line naming the mission, the rule set and the level of difficulty (docs/adr/0070).
@@ -30,6 +31,9 @@ public final class DuelRecording {
       List.of(
           "data/tuning.json",
           "data/ships/fighter.json",
+          "data/ships/scout.json",
+          "data/ships/bomber.json",
+          "data/ships/defender.json",
           "data/ships/enemy-drone.json",
           "data/ships/enemy-fighter.json",
           "data/ships/enemy-bomber.json",
@@ -37,7 +41,11 @@ public final class DuelRecording {
           "data/weapons/cannon.json",
           "data/weapons/bomb.json",
           "data/weapons/mine.json",
-          "data/weapons/shrapnel.json");
+          "data/weapons/shrapnel.json",
+          "data/weapons/spreader.json",
+          "data/weapons/rocket.json",
+          "data/weapons/missile.json",
+          "data/weapons/laser.json");
 
   /** In a recording's setup line: a person flew the slot. */
   static final String PERSON = "person";
@@ -100,7 +108,7 @@ public final class DuelRecording {
     StringBuilder setup =
         new StringBuilder(mode).append(' ').append(level).append(' ').append(rules);
     for (int slot = 0; slot < pilots.size(); slot++) {
-      setup.append(' ').append(slot(pilots.get(slot), flown.get(slot)));
+      setup.append(' ').append(slot(pilots.get(slot), flown.get(slot), true));
     }
     return new ReplayHeader(
         build,
@@ -147,7 +155,8 @@ public final class DuelRecording {
         Replay.checksum(all.toByteArray()),
         slots,
         seed,
-        String.join(" ", MatchSetup.MISSION, mission, rules, difficulty, slot(pilot, flown)));
+        String.join(
+            " ", MatchSetup.MISSION, mission, rules, difficulty, slot(pilot, flown, false)));
   }
 
   /** The files that decide a match besides its level: the data and the rule set. */
@@ -160,8 +169,12 @@ public final class DuelRecording {
     return all;
   }
 
-  /** A slot in the setup line: lives, equipment, the rounds carried and who flew it. */
-  private static String slot(Pilot pilot, String flown) {
+  /**
+   * A slot in the setup line: lives, equipment, the rounds carried, who flew it, and since W8 in a
+   * match the class it flew (docs/adr/0080). A mission's player flies the fighter: its line is as
+   * W7 froze it (docs/adr/0079).
+   */
+  private static String slot(Pilot pilot, String flown, boolean withClass) {
     StringBuilder slot =
         new StringBuilder().append(pilot.lives()).append(':').append(pilot.ability().name());
     // The rounds carried, one number per mount (docs/adr/0060).
@@ -170,7 +183,19 @@ public final class DuelRecording {
       slot.append(m == 0 ? "" : ",").append(pilot.rounds().get(m));
     }
     // Who flew it: a person, a bot's level or the racing bot (docs/adr/0063).
-    return slot.append(':').append(flown).toString();
+    slot.append(':').append(flown);
+    // The class it flew (docs/adr/0080).
+    return withClass ? slot.append(':').append(pilot.ship().id()).toString() : slot.toString();
+  }
+
+  /** The place of a class among the game's by its id, or -1. */
+  private static int classIndex(GameData data, String id) {
+    for (int c = 0; c < data.classes.size(); c++) {
+      if (data.classes.get(c).id().equals(id)) {
+        return c;
+      }
+    }
+    return -1;
   }
 
   /**
@@ -248,8 +273,17 @@ public final class DuelRecording {
     try {
       for (int slot = 0; slot + 3 < words.length; slot++) {
         String[] pilot = words[slot + 3].split(":", -1);
+        // A recording from before W8 does not name the class: every slot flew the fighter.
+        ShipDef ship = data.fighter;
+        if (pilot.length > 4) {
+          int c = classIndex(data, pilot[4]);
+          if (c < 0) {
+            throw new ReplayException("the recording names a ship class this game lacks");
+          }
+          ship = data.classes.get(c);
+        }
         // A recording from before the rounds were recorded flew with full magazines.
-        List<Integer> rounds = Pilot.fullLoad(data.fighter);
+        List<Integer> rounds = Pilot.fullLoad(ship);
         if (pilot.length > 2) {
           rounds = new ArrayList<>();
           for (String number : pilot[2].split(",", -1)) {
@@ -258,7 +292,7 @@ public final class DuelRecording {
         }
         pilots.add(
             new Pilot(
-                data.fighter,
+                ship,
                 MatchSetup.WAVES.equals(words[0]) ? 0 : slot,
                 Integer.parseInt(pilot[0]),
                 Ability.valueOf(pilot[1]),

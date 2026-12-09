@@ -87,38 +87,58 @@ The bot presses the ability button only in the step it thinks, so each press is 
 
 ### The classes and weapons, and the balance
 
-The values come from chapter 3's table and chapter 21, with the masses divided by ten, as the Fighter's 100 is its 10, and the shields by two, as the Fighter's 100 is its 50; acceleration is the bare class with a full tank, as the Fighter's 200. They were then tuned in the data files until each pair of classes lay within 35–65 % (`ClassBalanceTest`). Where a value left the table, the table's is in brackets.
+The values come from chapter 3's table and chapter 21, with the masses divided by ten, as the Fighter's 100 is its 10, and the shields by two, as the Fighter's 100 is its 50; acceleration is the bare class with a full tank, as the Fighter's 200. They were then tuned in the data files until each pair of classes lay within 35–65 % (`ClassBalanceTest`), under one more rule: every class must lift off every start point of every shipped level with its heaviest load (below). Where a value left the table, the table's is in brackets.
 
-| Class | Mass | Radius | Accel. (e/s²) | Turn (°/s) | Hull | Shield | Energy, per s | Weapons | Magazine |
-|---|---|---|---|---|---|---|---|---|---|
-| Scout | 6 | 5 | 280 (1 900 / 6.8) | 360 | 90 (60) | 60 (20) | 100, 20 | spreader, missile | 6 missiles |
-| Fighter | 10 | 6 | 200 | 300 | 100 | 50 | 100, 20 | cannon, bomb | 4 bombs |
-| Bomber | 18 | 8 | 140 (2 720 / 19.4) | 220 | 200 (160) | 80 (60) | 120, 20 | rocket, mine | 3 mines |
-| Defender | 30 | 11 | 100 (3 180 / 31.8) | 160 | 270 (300) | 125 | 200, 30 | laser, bomb | 4 bombs |
+| Class | Mass | Radius | Engine | Accel. bare (e/s²) | Accel. heaviest load | Turn (°/s) | Hull | Shield | Energy, per s | Weapons | Magazine |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Scout | 6 | 5 (5) | 1 900 | 279 (280) | 200 | 360 | 90 (60) | 60 (20) | 100, 20 | spreader, missile | 6 missiles |
+| Fighter | 10 | 6 (6) | 2 200 | 200 | 163 | 300 | 100 | 50 | 100, 20 | cannon, bomb | 4 bombs |
+| Bomber | 18 | 8 (8) | 2 920 | 151 (140) | 120 | 220 | 180 (160) | 70 (60) | 120, 20 | rocket, mine | 2 mines |
+| Defender | 30 | 9.5 (11) | 4 240 | 133 (100) | 120 | 160 | 180 (300) | 85 (125) | 200, 30 | laser, bomb | 4 bombs |
 
-Every class may carry each of the four pieces of equipment; their masses scale with the class: the Fighter's afterburner 0.5, brake 0.3, jump 0.5, shield pulse 0.4, and the others by the class's mass over 10.
+The table's lengths, 10, 12, 16 and 22 e, are read as diameters; the Defender's circle is 9.5, not 11, because Vågbrytaren's start points stand 10 e above its core, and a larger ship would start inside it. Its outline is drawn to 9.5 along the nose and 7.5 across.
+
+Every class may carry each of the four pieces of equipment; their masses scale with the class: the Fighter's afterburner 0.5, brake 0.3, jump 0.5, shield pulse 0.4, and the others' by roughly the class's mass over 10 (the Scout's 0.3, 0.2, 0.3, 0.3; the Bomber's 0.9, 0.5, 0.9, 0.7; the Defender's 1.5, 0.9, 1.5, 1.2).
 
 | Weapon | Speed | Rate /s | Shot mass | Damage | Life s | Energy | Rounds | Most live | Kind |
 |---|---|---|---|---|---|---|---|---|---|
-| Spreader | 450 | 2.5 | 0.04 | 12 a shot | 1.0 | 10 a volley | – | 15 | 5 shots over 40° |
-| Rocket | 350 | 1.5 | 0.5 | 25 | 3 | 15 | – | 3 | wave 800, reach 120, 0.02 per impulse |
-| Missile | 300 | 0.75 | 0.4 | 40 | 5 | – | 1 | 2 | turns 120°/s, sees 800 e, cone 90° |
-| Laser | – | 0.5 | – | 40 | – | 50 | – | – | beam 1 200 e |
+| Spreader | 450 | 2.5 | 0.04 | 12 a shot | 1.0 | 10 a volley | – | 15 | 5 shots over 40°: reach 450 e, a quarter of the cannon's |
+| Rocket | 350 | 1.5 | 0.5 | 27 | 3 | 15 | – | 3 | wave 800 at the centre, reach 120, 0.02 per impulse |
+| Missile | 300 | 0.75 | 0.4 | 40 | 5 | – | 1 | 2 | turns 120°/s, sees 800 e, cone 90° either way |
+| Laser | – | 0.5 | – | 40 | – | 50 | – | – | beam of 1 200 e every 2 s |
 
-**FX_R03.04's 25 %:** between every two classes the acceleration differs by at least 25 % of the larger: 280, 200, 140 and 100 e/s² (the turn rates 360, 300, 220 and 160 differ by at least 17 %). `ClassValuesTest` in `ai` holds the shipped classes to it.
+**FX_R03.04's 25 %:** between every two classes the acceleration or the turn rate differs by at least 25 % of the larger. The accelerations, bare with a full tank, are 279, 200, 151 and 133 e/s²; the turn rates 360, 300, 220 and 160 °/s. The Scout and the Fighter differ by 28 % in acceleration; the Fighter and the Bomber by 27 % in turn rate (25 % less a hair in acceleration); the Bomber and the Defender by 27 % in turn rate; the rest by more. `ClassValuesTest` in `ai` holds the shipped classes to it.
 
-**The balance** (`ClassBalanceTest`, tag `slow`): each pair of classes 40 duels: five duel levels, Modern and Klassisk with a 180 s limit, both start places, two seeds, one with both bots at medium and one at hard; each class with its first piece of equipment (the afterburner) and full magazines; a draw counts half.
+**Every class lifts off every shipped start point.** A start point is checked against the weakest engine among the pilots as they start (`0060`, addendum). The strongest pull at a shipped start point is Vågbrytaren's, 115 e/s². The Bomber and the Defender were first at 2 720 and 3 180, 107 and 94 e/s² with their heaviest load, and the game refused to open: `GameData` judges every shipped level with four ships of every class. Their engines were raised until the heaviest load gives 120, and the Bomber carries two mines, not three, each weighing 2. A player's own level is judged with the Fighter alone, as before W8 (the editor judges a level with the Fighter's heaviest load), so a level that played before still opens; if a class chosen cannot play it, the setup stays and says so (`setup.cannotStart`) instead of starting.
+
+**The balance** (`ClassBalanceTest`, tag `slow`, about 30–55 s on this machine): each pair of classes 40 duels: the five duel levels, Modern and Klassisk with a 180 s limit, both start places, two seeds, one with both bots at medium and one at hard; each class with its first piece of equipment (the afterburner) and full magazines; the first second of each match on controls drawn from its seed, as in the soak; a draw counts half. The report goes to `ai/build/bots/klasser.md`.
 
 | A | B | Matches | A won | B won | Drawn | A's share |
 |---|---|---|---|---|---|---|
 | Scout | Fighter | 40 | 15 | 19 | 6 | 45.0 % |
-| Scout | Bomber | 40 | 15 | 19 | 6 | 45.0 % |
+| Scout | Bomber | 40 | 16 | 19 | 5 | 46.3 % |
 | Scout | Defender | 40 | 17 | 20 | 3 | 46.3 % |
-| Fighter | Bomber | 40 | 13 | 16 | 11 | 46.3 % |
-| Fighter | Defender | 40 | 19 | 15 | 6 | 55.0 % |
-| Bomber | Defender | 40 | 12 | 20 | 8 | 40.0 % |
+| Fighter | Bomber | 40 | 14 | 18 | 8 | 45.0 % |
+| Fighter | Defender | 40 | 22 | 14 | 4 | 60.0 % |
+| Bomber | Defender | 40 | 18 | 17 | 5 | 51.2 % |
 
-How it got there, in five rounds: at the first values the Fighter won 95–98 % against the Bomber and the Defender and 94 % against the Scout. The Bomber's rockets took rounds, six a life, and then it had nothing to fire: the rocket now takes energy. The laser bot fired on its angle and missed most beams: it now fires when the beam would hit, and then the Defender won everything until its laser was brought to 40 every two seconds and its hull to 270. The Scout, whose agility the bots do not use, got the Fighter's toughness and a stronger fan.
+With 40 matches a share's standard error is about 8 points, so the test shows that no pair is lopsided, not that each is even. The equipment was not varied: every bot flew with the afterburner.
+
+How it got there, in eleven rounds: at the first values the Fighter won 95–98 % against the Bomber and the Defender and 94 % against the Scout. The Bomber's rockets took rounds, six a life, and then it had nothing to fire: the rocket now takes energy. The laser bot fired on its angle and missed most beams: it now fires when the beam would hit, and then the Defender won everything until its laser came down to 40 every two seconds. The Scout, whose agility the bots do not use, got the Fighter's toughness and a stronger fan. Then the start points: the stronger engines made the Bomber and the Defender win 70 % against the Fighter, and the Defender's smaller circle made it win 83 % against the Scout; their hulls and shields came down until the table above.
+
+### In the game
+
+- **The classes in `GameData`:** `GameData.CLASSES` lists the four ship files, the Fighter first; `weapons()` gives every match the cannon, the bomb, the mine and the shrapnel as before, and the spreader, the rocket, the missile and the laser after them. Adding weapons to a match's list changes nothing for a Fighter duel: a weapon is found by its id.
+- **Every ship and weapon open from the start (FX_R13.10):** the setup's row "skepp och utrustning" cycles every class with each of its pieces of equipment and none: "jagare, efterbrännare", … "försvarare, ingen utrustning", and round. Nothing is locked: no profile, progress or rank opens a class. The four classes carry every weapon of the game but the shrapnel. The row is offered in every mode with players' choices (duel, race, waves); a mission's player flies what the mission gives it, the Fighter. Part B's team modes use the same setup; they are not in this branch, so FX_R13.10 stays in progress until they are, with the row.
+- **The row of rounds** is named by the class's second weapon: "bomber" for the Fighter and the Defender, "missiler" for the Scout, "minor" for the Bomber; another class starts with its magazine full. The Fighter with its afterburner is first, and its texts are unchanged ("jagare, efterbrännare", "bomber 4"), so the approved `game-setup.png` does not move: the two strings are now made of `setup.loadout` "{0}, {1}", `class.fighter` and `setup.afterburner`, which give the same words.
+- **The display:** the weapon line names each slot's first weapon (Kanon, Spridare, Raket, Laser, each with "(energi)" or "(ammunition)"); the kit line names the equipment, a jump's charge while it charges ("Hopp om 4 s"), and the rounds left of the second weapon by its name ("Bomber 4", "Missiler 6", "Minor 2"). The Fighter's lines are as before.
+- **Drawn:** each player's slot in its class's outline (`GameView.classes`, `GameScene`); a rocket or a missile as a dart with a tail along its flight, four times its radius; a laser's beam as a line in the player's colour from the ship to where it ended, fading over an explosion's flash time (`explosion.flashLife`, 0.25 s); a jump as a flash at both ends, 2.5 times the ship's radius; the shield pulse as the shockwave it is, with its rings and flash.
+- **Sounds:** every weapon's shot sounds as the cannon's (`Sound.SHOT`, on `Fired`), the laser too; the shield pulse sounds as a small explosion (its wave's `Exploded`). **The jump has no sound**: no existing sound fits it, and this part makes no new sound files.
+- **The bots in the game** fly the new `Bots.duel`, with the class and equipment chosen for their seat.
+- **The recording:** each slot of a match's setup line gets a fifth field, the class it flew: `duel levels/tvillingarna.json data/rules/modern.json 3:AFTERBURNER:0,4:person:fighter 3:AFTERBURNER:0,2:easy:bomber`. A line without it is read as the Fighter. A mission's line is as W7 froze it (`0079`): its player flies the Fighter. `DuelRecording.DATA` lists the three new ship files and the four new weapon files, so their checksums bind a recording.
+- **A player's own level** that a class chosen cannot play: the setup logs the problem as a warning and shows `setup.cannotStart`, "Ett av de valda skeppen kan inte spelas på den här banan", instead of starting.
+- **The flight lab:** a scene, "Missilen runt en kropp och lasern i ett starkt drag" (`MissileAndLaserScene`, id `vapen-w8`). A Scout fires a missile past a planet that hides its target: in the 3.2 s the planet hides the target, the missile turns at most 0.06 of its turn rate in a step, which is the pull bending it, not the missile seeking; it passes 106 e above the surface and, in this setup, does not find the target again before its life ends. A Defender fires the laser across a pull of 100 e/s² at a target 1 000 e away: the beam ends level with where it began, and hurts the target by 40 in the step it is fired, where a cannon shot would have fallen 139 e. `LabTest` holds the three requirements.
+- **The probe image** `game-classes.png` (`RenderProbe`, on the probe level `probe/classes.json`): player 1 a Defender just after its laser, player 2 a Scout holding both triggers, and bots in a Bomber and a Fighter. It is written to `client-gdx/build/render`, not installed as a reference.
 
 ## Consequences
 
@@ -127,3 +147,28 @@ How it got there, in five rounds: at the first values the Fighter won 95–98 % 
   - in the classes: the Bomber's engine at 2 400 and its turn at 200, so that it differs from the Defender by under a quarter in both. `ClassValuesTest` failed.
   - in the duel bot, all at once: no equipment used; the laser fired on its angle; the gun's reach left out of its range; a mine laid when the target does not follow. `DuelBotKitTest` failed seven of nine tests.
   - in the simulation, all at once: the spreader's shots all straight ahead; the missile never seeking; the beam reaching ten times its range; a rocket that hurts not exploding where it hits; the jump measuring no distance to a wall edge; the pulse sparing the other ship instead of its own. `NewWeaponsTest` and `JumpAndPulseTest` failed seven of eleven tests, each fault at least once.
+  - in the game, at once: the setup offering the first class only, and the Defender carrying the cannon in place of the laser. `ClassesGameTest` failed all three of its tests.
+- **The soak and the ladder** keep the old `Bots.duel` and the Fighter: their matches are W7's, step for step. The soak was not run to its thousand matches here; `MatchDeterminismTest`, which plays a minute of a bot duel and compares its state sum, passes with the old bot and only the tuning sum recorded again.
+- **Statuses:** done: FX_R03.04, FX_R06.04, FX_R06.04.02, .03, .04, .05, .11 and .12. In progress: FX_R13.10, until the team modes are in (above). Planned, not built here: FX_R06.12 (below), and FX_R03.14, FX_R06.11 and FX_R11.20, which are not this part's.
+
+### Not built, and why
+
+- **FX_R06.12, the laser-only mode where one hit destroys** (Kan): it needs a rule set to say which weapon every ship carries and that one hit destroys, a new field of the rule set format and so its version 2 with a migration and a sample, and a setup that hides the class row under it. Not cheap next to the rest; left planned.
+- **The editor** still judges a level with the Fighter alone; it does not say that a start point is too steep for the Bomber or the Defender.
+- **Varied equipment in the balance:** every bot in `ClassBalanceTest` flies with the afterburner. The jump, the brake and the shield pulse are each shown at work in `DuelBotKitTest`, not in the balance.
+- **The other classes' displays** (the Scout's missiles, the Defender's laser line, a jump charging) are drawn by the same code as the Bomber's, which `ClassesGameTest` shows; the text walk does not reach them, and `TextWalkTest` lists them as not reached.
+
+### Questions for the customer
+
+1. **The table's values versus balance.** To make the duels even between bots, the Scout got 90 hull and 60 shield (the table: 60 and 40 at our halved shields, 20), the Bomber 180 and 70 (160, 60), the Defender 180 and 85 (300, 125), and the Bomber and the Defender stronger engines (bare 151 and 133 e/s² against the table's 140 and 100) so that they lift off Vågbrytaren. Should the classes keep the table's character (a weak Scout, a very tough Defender) and the balance come from elsewhere, or is this acceptable?
+2. **Lengths as diameters:** the table's lengths (10, 12, 16, 22 e) are read as the collision circle's diameter, and the Defender's circle is 9.5, not 11, to fit Vågbrytaren's start points. Or should Vågbrytaren's start points move?
+3. **Which weapons a class carries** is the builder's choice: Scout spreader and missile, Fighter cannon and bomb, Bomber rocket and mine, Defender laser and bomb. Should a player choose the weapons too, or the class decide?
+4. **The rocket takes energy, not rounds,** so that the Bomber always has something to fire; the missile takes rounds, six for the Scout. Is that the intended split?
+5. **The jump stops short of walls** and does not pass through them. Should it pass through a thin wall, as a teleport would?
+6. **The shield pulse** hurts only within a quarter of its reach, as every shockwave does, and needs any shield at all. Should it need a full shield, or hurt more?
+7. **A jump has no sound.** Should one be made in W9 with the other sounds?
+
+### What only a person can judge
+
+Whether each class feels different to fly and is worth choosing; whether the spreader, the missile and the laser are fun; whether a missile can be led round a planet by a person as the lab shows a bot's missile losing sight; whether the beam and the darts read on screen; whether the jump's charge and the shield pulse are worth their equipment slot. That is the wave's human check: four people play every mode.
+

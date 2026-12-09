@@ -107,6 +107,10 @@ import net.force2dev.fysix2.format.api.MissionDef;
  *   <li>{@code editor-testplay.png}: a test play of the same mission from the editor, with the test
  *       play's panel: goals, a counter, a flag, a timer, the events set off, one of them by hand,
  *       and the event to set off next
+ *   <li>{@code game-classes.png}: W8's four ship classes on a probe level of their own
+ *       (docs/adr/0080): player 1 a defender that has just fired its laser, player 2 a scout firing
+ *       its spreader and its missile, and two bots, a bomber and a fighter, firing at the nearest;
+ *       not a reference
  *   <li>{@code game-enemies.png}: one computer ship of each enemy class beside the two players, in
  *       their class outlines
  *   <li>{@code game-race.png}: a race alone in the canal
@@ -171,6 +175,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderFlightLab();
       renderGame();
       renderTether();
+      renderClasses();
       renderProbeMission();
       renderTestPlay();
       renderEditor();
@@ -863,6 +868,66 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     renderGameScreen(tether, 1280, 720, "game-tether.png");
     tether.input().keyUp("W");
+  }
+
+  /**
+   * W8's classes and weapons (docs/adr/0080): player 1 flies the defender, player 2 the scout, and
+   * the bots in seats 3 and 4 the bomber and the fighter. Player 2 holds both its triggers from the
+   * start; player 1 fires its laser, and the picture is of a frame while its beam still shows.
+   */
+  private void renderClasses() {
+    GameSession classes =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json")
+                    ? asset("probe/classes.json")
+                    : asset(path));
+    press(classes, "Enter");
+    // The ship rows offer each class with five choices of equipment: fighter, scout, bomber,
+    // defender.
+    String[] seats = {"Spelare 3", "Spelare 4"};
+    for (String seat : seats) {
+      selectNth(classes, seat, 1);
+      press(classes, "Left");
+    }
+    int[] rights = {15, 5, 10, 0};
+    for (int player = 0; player < 4; player++) {
+      selectNth(classes, "   skepp och utrustning", player + 1);
+      for (int press = 0; press < rights[player]; press++) {
+        press(classes, "Right");
+      }
+    }
+    select(classes, "Starta");
+    press(classes, "Enter");
+    classes.input().keyDown("L-Shift");
+    classes.input().keyDown("R");
+    for (int f = 0; f < 20; f++) {
+      classes.frame(1.0 / 60);
+    }
+    classes.input().keyDown(".");
+    for (int f = 0; f < 4; f++) {
+      classes.frame(1.0 / 60);
+    }
+    renderGameScreen(classes, 1280, 720, "game-classes.png");
+    classes.input().keyUp(".");
+    classes.input().keyUp("L-Shift");
+    classes.input().keyUp("R");
+  }
+
+  /** Selects the n-th row with a label, counting from 1. */
+  private static void selectNth(GameSession game, String label, int n) {
+    for (int i = 0; i < 60; i++) {
+      MenuScreen menu = game.menu();
+      int seen = 0;
+      for (int r = 0; r <= menu.selected(); r++) {
+        seen += menu.rows().get(r).label().equals(label) ? 1 : 0;
+      }
+      if (menu.rows().get(menu.selected()).label().equals(label) && seen == n) {
+        return;
+      }
+      press(game, "Down");
+    }
+    throw new IllegalStateException("no row " + n + " " + label);
   }
 
   /** How many of the tethers of a match pull now. */

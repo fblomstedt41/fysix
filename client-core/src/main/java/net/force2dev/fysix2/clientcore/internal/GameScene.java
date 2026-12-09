@@ -32,8 +32,10 @@ final class GameScene {
       Particles particles,
       Flashes flashes,
       ShieldHits shieldHits,
-      ShipDef shipShape,
+      List<ShipDef> playerShapes,
       List<ShipDef> computerShapes,
+      List<String> darts,
+      List<double[]> beams,
       List<Integer> players,
       List<PredictedPath> paths,
       int width,
@@ -76,13 +78,46 @@ final class GameScene {
     }
     for (int i = 0; i < view.shotCount(); i++) {
       ShotState shot = view.shot(i);
+      double sx = shot.x() + shot.velocityX() * ahead;
+      double sy = shot.y() + shot.velocityY() * ahead;
+      Palette colour = shot.owner() < 0 ? Palette.EMBER : colour(players, shot.owner());
+      if (darts.contains(shot.weaponId())) {
+        // A rocket or a missile is a dart with a tail along its flight (docs/adr/0080).
+        double speed = Math.hypot(shot.velocityX(), shot.velocityY());
+        double tail = shot.radius() * DART_TAIL / Math.max(speed, 1);
+        out.add(
+            new DrawList.Polyline(
+                new float[] {
+                  camera.screenX(sx, width),
+                  camera.screenY(sy, height),
+                  camera.screenX(sx - shot.velocityX() * tail, width),
+                  camera.screenY(sy - shot.velocityY() * tail, height)
+                },
+                false,
+                colour,
+                1f));
+      }
       out.add(
           new DrawList.Dot(
-              camera.screenX(shot.x() + shot.velocityX() * ahead, width),
-              camera.screenY(shot.y() + shot.velocityY() * ahead, height),
+              camera.screenX(sx, width),
+              camera.screenY(sy, height),
               (float) Math.max(2.5 * scale, shot.radius() * 2 * camera.zoom()),
-              shot.owner() < 0 ? Palette.EMBER : colour(players, shot.owner()),
+              colour,
               1f));
+    }
+    for (double[] beam : beams) {
+      // A laser's beam, a straight line that fades (FX_R06.04.05).
+      out.add(
+          new DrawList.Polyline(
+              new float[] {
+                camera.screenX(beam[0], width),
+                camera.screenY(beam[1], height),
+                camera.screenX(beam[2], width),
+                camera.screenY(beam[3], height)
+              },
+              false,
+              colour(players, (int) beam[4]),
+              (float) beam[5]));
     }
     for (int slot = 0; slot < view.shipCount(); slot++) {
       ShipStatus status = view.status(slot);
@@ -101,7 +136,9 @@ final class GameScene {
           status,
           ahead,
           camera,
-          computer ? shapeOf(view.enemy(slot), computerShapes, shipShape) : shipShape,
+          computer
+              ? shapeOf(view.enemy(slot), computerShapes, playerShapes.get(0))
+              : playerShapes.get(slot),
           computer ? -1 : players.get(slot),
           strength,
           width,
@@ -116,6 +153,9 @@ final class GameScene {
     }
     return out;
   }
+
+  /** A dart's tail is this many times its shot's radius long. */
+  private static final double DART_TAIL = 4;
 
   /** How far round the shield the mark of a hit reaches, on each side of where it struck. */
   private static final double MARK_HALF_ANGLE = Math.toRadians(40);

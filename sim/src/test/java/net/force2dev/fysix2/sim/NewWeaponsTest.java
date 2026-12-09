@@ -263,6 +263,11 @@ class NewWeaponsTest {
     assertEquals(10_900 - 6, beam.toX(), 1e-6, "ends on the target's circle");
     assertEquals(0, sim.view().shotCount(), "no shot flies");
     assertTrue(energy - sim.view().status(0).energy() >= laser.energyCost() - 1, "much energy");
+    // Much energy and a long charge, against the cannon's: ten times its cost a shot, and ten
+    // times its time between shots.
+    WeaponDef cannon = TestWorlds.cannon();
+    assertTrue(laser.energyCost() >= 10 * cannon.energyCost());
+    assertTrue(1 / laser.fireRate() >= 10 / cannon.fireRate());
     // A long charge: held down, it fires again only after 1 / rate seconds.
     List<SimEvent> held =
         TestWorlds.runAll(sim, (int) (120 / laser.fireRate()) - 2, List.of(FIRE, IDLE));

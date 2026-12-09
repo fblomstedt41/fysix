@@ -189,7 +189,7 @@ public final class GameFlow {
             data.missionNames(),
             data.ruleNames(),
             data.ruleLives());
-    made.carry(data.fighter);
+    made.carry(data.classes);
     made.missionRules(data.standardRules(MatchSetup.MISSION));
     made.ownFrom(shippedOf(data, "duel"), shippedOf(data, "race"), shippedOf(data, "waves"));
     return made;
@@ -519,7 +519,17 @@ public final class GameFlow {
             board.show(data.missions.get(setup.level).briefing());
             go(State.BRIEFING);
           } else {
-            startMatch();
+            try {
+              startMatch();
+            } catch (IllegalArgumentException e) {
+              // A class chosen cannot play a player's own level, say from a start point its engine
+              // cannot lift it off: the setup stays and says so (docs/adr/0080).
+              environment
+                  .logger()
+                  .log(
+                      System.Logger.Level.WARNING, "the match cannot be played: " + e.getMessage());
+              message = texts().get("setup.cannotStart");
+            }
           }
         } else {
           setup.change(row, 1);

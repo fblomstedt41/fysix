@@ -14,7 +14,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W5 | 50 | 32 | 50 | 0 |
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 71 | 80 | 0 |
-| W8 | 40 | 1 | 8 | 0 |
+| W8 | 40 | 9 | 10 | 0 |
 | W9 | 25 | 0 | 0 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
@@ -381,19 +381,19 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
-| FX_R03.04 | Ska | planerad | `ClassBalanceTest.eachPairOfShipClassesWinsBetweenAThirdAndTwoThirdsOfItsDuels`, `ClassValuesTest.betweenEveryTwoClassesTheAccelerationOrTheTurnRateDiffersByAQuarter` | – |
+| FX_R03.04 | Ska | klar | `ClassBalanceTest.eachPairOfShipClassesWinsBetweenAThirdAndTwoThirdsOfItsDuels`, `ClassValuesTest.betweenEveryTwoClassesTheAccelerationOrTheTurnRateDiffersByAQuarter`, `ClassesGameTest.everyClassWithEveryPieceOfEquipmentAndEveryWeaponIsOfferedFromTheStart`, `ClassesGameTest.eachClassStartsADuelWithItsOwnOutlineAndWeaponsInTheDisplay`, `ClassesGameTest.aBomberIsFlownWithItsOwnWeaponsAndDisplayAndRecordedAsABomber` | – |
 | FX_R03.10 | Kan | klar | `ObjectMarksTest.aShipThatTookAChangeOfMassAndSizeIsDrawnLargerAndWithASecondOutline`, `ObjectMarksTest.aShipMadeLighterAndSmallerIsDrawnSmallerWithAFaintHaloOutside`, `LabTest.theObjectsOfWaveSixMeasureAsTheyShould`, `PickupTest.aChangeOfMassAndSizeLastsItsTimeAndThenTheShipIsAsItWas`, `PickupTest.aShipMadeLighterAndSmallerPushesHarderAndIsHitAsSmaller`, `PickupTest.aShipGrowsOnlyWhereItsLargerCircleFits` | – |
 | FX_R03.12 | Ska | planerad | – | – |
 | FX_R03.13 | Kan | planerad | – | – |
 | FX_R03.14 | Kan | planerad | – | – |
 | FX_R04.30 | Bör | planerad | – | – |
-| FX_R06.04 | Ska | planerad | – | – |
-| FX_R06.04.02 | Ska | planerad | `DuelBotKitTest.aScoutFiresItsSpreaderOnlyWithinTheFansShortReach`, `NewWeaponsTest.theSpreaderFiresAFanOfShotsOnOnePressThatEndsAtAShortRange`, `NewWeaponsTest.theSpreadersFanHitsATargetAtCloseRangeWithSeveralShots` | – |
-| FX_R06.04.03 | Ska | planerad | `DuelBotKitTest.aBomberFiresItsRocketsAndLaysAMineWhereItsTargetFollowsIt`, `NewWeaponsTest.theRocketFliesUnguidedAndHeavyAndExplodesWithASmallWaveWhereItHits` | – |
-| FX_R06.04.04 | Ska | planerad | `DuelBotKitTest.aScoutFiresItsMissileAtATargetAheadWithinItsSight`, `NewWeaponsTest.theMissileTurnsTowardItsTargetNoFasterThanItsTurnRate`, `NewWeaponsTest.theMissileFallsInGravityAndLosesItsTargetBehindABody` | – |
-| FX_R06.04.05 | Ska | planerad | `DuelBotKitTest.aDefenderFiresItsLaserOnlyWhenTheBeamWouldHit`, `NewWeaponsTest.theLaserHitsAtOnceAlongAStraightLineThatGravityDoesNotBend`, `NewWeaponsTest.theLaserStopsAtAWallAndReachesNoFartherThanItsRange` | – |
-| FX_R06.04.11 | Ska | planerad | `DuelBotKitTest.aBotJumpsTowardAFarTargetItsNoseIsOn`, `JumpAndPulseTest.theJumpMovesTheShipAShortWayAlongItsNoseAtOnceAndThenTakesLongToCharge`, `JumpAndPulseTest.theJumpStopsShortOfAWallInsteadOfPassingIt`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
-| FX_R06.04.12 | Ska | planerad | `DuelBotKitTest.aBotSendsItsShieldPulseAtATargetCloseBy`, `JumpAndPulseTest.theShieldPulseEmptiesTheShieldInASmallWaveThatPushesOthersAndNotItsOwnShip`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
+| FX_R06.04 | Ska | klar | `ClassesGameTest.everyClassWithEveryPieceOfEquipmentAndEveryWeaponIsOfferedFromTheStart`, `ShipsAndWeaponsFormatTest.theShippedClassesAndWeaponsOfWaveEightReadAsTheirKinds` | – |
+| FX_R06.04.02 | Ska | klar | `DuelBotKitTest.aScoutFiresItsSpreaderOnlyWithinTheFansShortReach`, `NewWeaponsTest.theSpreaderFiresAFanOfShotsOnOnePressThatEndsAtAShortRange`, `NewWeaponsTest.theSpreadersFanHitsATargetAtCloseRangeWithSeveralShots` | – |
+| FX_R06.04.03 | Ska | klar | `DuelBotKitTest.aBomberFiresItsRocketsAndLaysAMineWhereItsTargetFollowsIt`, `NewWeaponsTest.theRocketFliesUnguidedAndHeavyAndExplodesWithASmallWaveWhereItHits` | – |
+| FX_R06.04.04 | Ska | klar | `DuelBotKitTest.aScoutFiresItsMissileAtATargetAheadWithinItsSight`, `LabTest.aMissileLedRoundAPlanetDoesNotTurnWhileItIsHiddenAndTheLaserIsNotBent`, `NewWeaponsTest.theMissileTurnsTowardItsTargetNoFasterThanItsTurnRate`, `NewWeaponsTest.theMissileFallsInGravityAndLosesItsTargetBehindABody` | – |
+| FX_R06.04.05 | Ska | klar | `DuelBotKitTest.aDefenderFiresItsLaserOnlyWhenTheBeamWouldHit`, `LabTest.aMissileLedRoundAPlanetDoesNotTurnWhileItIsHiddenAndTheLaserIsNotBent`, `NewWeaponsTest.theLaserHitsAtOnceAlongAStraightLineThatGravityDoesNotBend`, `NewWeaponsTest.theLaserStopsAtAWallAndReachesNoFartherThanItsRange` | – |
+| FX_R06.04.11 | Ska | klar | `DuelBotKitTest.aBotJumpsTowardAFarTargetItsNoseIsOn`, `JumpAndPulseTest.theJumpMovesTheShipAShortWayAlongItsNoseAtOnceAndThenTakesLongToCharge`, `JumpAndPulseTest.theJumpStopsShortOfAWallInsteadOfPassingIt`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
+| FX_R06.04.12 | Ska | klar | `DuelBotKitTest.aBotSendsItsShieldPulseAtATargetCloseBy`, `JumpAndPulseTest.theShieldPulseEmptiesTheShieldInASmallWaveThatPushesOthersAndNotItsOwnShip`, `JumpAndPulseTest.aShipWithoutTheJumpOrThePulseDoesNothingWithThem` | – |
 | FX_R06.11 | Kan | planerad | – | – |
 | FX_R06.12 | Kan | planerad | – | – |
 | FX_R07.03 | Ska | planerad | – | – |
@@ -419,7 +419,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R12.08 | Ska | planerad | – | – |
 | FX_R12.09 | Bör | planerad | – | – |
 | FX_R13.07 | Bör | planerad | – | – |
-| FX_R13.10 | Ska | planerad | – | – |
+| FX_R13.10 | Ska | pågår | `ClassesGameTest.everyClassWithEveryPieceOfEquipmentAndEveryWeaponIsOfferedFromTheStart` | – |
 | FX_R13.11 | Ska | planerad | – | – |
 
 ## W9
