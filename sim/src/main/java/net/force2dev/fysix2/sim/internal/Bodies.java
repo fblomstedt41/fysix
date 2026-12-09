@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.sim.internal;
 
 import java.util.List;
+import net.force2dev.fysix2.format.api.AtmosphereDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
 import net.force2dev.fysix2.format.api.StarDef;
@@ -49,6 +50,18 @@ final class Bodies {
   /** The tick at which each body's orbit was stopped, or -1 while it runs (FX_R10.04.26). */
   private final long[] stoppedAt;
 
+  /**
+   * The distance from each body's centre to the top of its shell of air; 0 for a body without
+   * (FX_R04.30).
+   */
+  private final double[] airTop;
+
+  /** What is left of a speed against a body after a step in its air; 1 for a body without. */
+  private final double[] airKeep;
+
+  /** Whether any body has an atmosphere: without, the step need not look for one. */
+  final boolean anyAir;
+
   Bodies(List<BodyDef> bodies) {
     count = bodies.size();
     defs = bodies.toArray(new BodyDef[0]);
@@ -65,6 +78,17 @@ final class Bodies {
     stoppedAt = new long[count];
     java.util.Arrays.fill(strength, 1);
     java.util.Arrays.fill(stoppedAt, -1);
+    airTop = new double[count];
+    airKeep = new double[count];
+    boolean air = false;
+    for (int i = 0; i < count; i++) {
+      AtmosphereDef atmosphere = defs[i].atmosphere();
+      airTop[i] = atmosphere == null ? 0 : defs[i].radius() + atmosphere.height();
+      airKeep[i] =
+          atmosphere == null ? 1 : StrictMath.exp(-atmosphere.drag() * SimConstants.TICK_SECONDS);
+      air |= atmosphere != null;
+    }
+    anyAir = air;
     for (int i = 0; i < count; i++) {
       fallen[i] = fallenTable(defs[i]);
     }
@@ -197,6 +221,33 @@ final class Bodies {
       }
     }
     return false;
+  }
+
+  /**
+   * Slows a velocity at a place by the air of every body whose shell it lies in, over a step: the
+   * air goes with its body, so the velocity against the body keeps {@code e^(-drag·step)} of itself
+   * (FX_R04.30, docs/adr/0086). The bodies are where they are at the current tick; the velocity is
+   * written back into {@code v}.
+   */
+  void airDrag(double px, double py, double[] v) {
+    for (int i = 0; i < count; i++) {
+      air(i, px, py, x[i], y[i], vx[i], vy[i], v);
+    }
+  }
+
+  /**
+   * Slows a velocity at a place by one body's air, the body standing at a place and moving at a
+   * velocity, as {@link #airDrag} does: for the predicted path, whose bodies are where they will
+   * be.
+   */
+  void air(int i, double px, double py, double bx, double by, double bvx, double bvy, double[] v) {
+    double top = airTop[i];
+    double dx = px - bx;
+    double dy = py - by;
+    if (top > 0 && dx * dx + dy * dy < top * top) {
+      v[0] = bvx + (v[0] - bvx) * airKeep[i];
+      v[1] = bvy + (v[1] - bvy) * airKeep[i];
+    }
   }
 
   /** Computes where every body is at {@code tick} and at {@code tick + 1}. */

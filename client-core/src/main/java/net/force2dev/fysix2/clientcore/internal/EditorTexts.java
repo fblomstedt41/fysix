@@ -224,6 +224,24 @@ final class EditorTexts {
     field(labels, help, "BodyDef.star", "field.bodyDef.star", "fieldHelp.bodyDef.star");
     field(labels, help, "StarDef.heat", "field.starDef.heat", "fieldHelp.starDef.heat");
     field(labels, help, "StarDef.reach", "field.starDef.reach", "fieldHelp.starDef.reach");
+    field(
+        labels,
+        help,
+        "BodyDef.atmosphere",
+        "field.bodyDef.atmosphere",
+        "fieldHelp.bodyDef.atmosphere");
+    field(
+        labels,
+        help,
+        "AtmosphereDef.height",
+        "field.atmosphereDef.height",
+        "fieldHelp.atmosphereDef.height");
+    field(
+        labels,
+        help,
+        "AtmosphereDef.drag",
+        "field.atmosphereDef.drag",
+        "fieldHelp.atmosphereDef.drag");
     field(labels, help, "TurretDef.id", "field.turretDef.id", "fieldHelp.turretDef.id");
     field(labels, help, "TurretDef.x", "field.turretDef.x", "fieldHelp.turretDef.x");
     field(labels, help, "TurretDef.y", "field.turretDef.y", "fieldHelp.turretDef.y");

@@ -250,7 +250,7 @@ Planeter och månar går i fasta banor och kan inte knuffas, men allt annat mås
 | FX_R04.27 | Ett landat skepp ska sitta fast på kroppen och följa dess rörelse tills spelaren gasar. Ett test ska visa att ett skepp som står landat på en måne i bana i tio minuter varken tar skada eller rör sig mot ytan. | Ska | W2 | Granskning | klar |
 | FX_R04.28 | Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras. | Ska | W2 | Granskning | pågår |
 | FX_R04.29 | Simuleringen ska använda en enda konvention för enheter och koordinater: längd i e, tid i sekunder, vinklar i radianer moturs från x-axeln, y-axeln uppåt. Konventionen ska vara dokumenterad. | Ska | W1 | Granskning | klar |
-| FX_R04.30 | Kroppar ska kunna ha en atmosfär: ett skal med motstånd som bromsar. | Bör | W8 | Förslag | planerad |
+| FX_R04.30 | Kroppar ska kunna ha en atmosfär: ett skal med motstånd som bromsar. | Bör | W8 | Förslag | pågår |
 <!-- /KRAV-TABELL -->
 
 ## 5. Allt påverkar allt
@@ -516,7 +516,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.09 | Lediga platser i flerspelarlägen ska kunna fyllas med datorstyrda skepp. | Ska | W8 | Förebild | klar |
 | FX_R09.10 | Regler för en match (liv, tid, vapen, skada, gravitation, bränsle) ska sparas som namngivna regeluppsättningar, med en standard per läge. | Ska | W3 | Förebild | klar |
 | FX_R09.11 | Spelet ska levereras med minst 5 duellbanor, varav minst 2 grottbanor med jämn gravitation, och minst 5 loppbanor. Alla ska gå att öppna i editorn. | Ska | W5 | Förslag | klar |
-| FX_R09.12 | Uppdrag ska kunna spelas av 2–4 spelare tillsammans. | Bör | W8 | FS-2007 | planerad |
+| FX_R09.12 | Uppdrag ska kunna spelas av 2–4 spelare tillsammans. | Bör | W8 | FS-2007 | pågår |
 | FX_R09.13 | Läget Sandlåda ska finnas: fri flygning utan mål, där spelaren kan ställa ut föremål och utlösa explosioner medan spelet pågår. | Ska | W2 | Granskning | klar |
 | FX_R09.14 | Regeluppsättningarna Modern (banprognos, förlåtande väggar, automatisk zoom, slungbonus enligt banan) och Klassisk (dödliga väggar, fast skala, ingen banprognos, ingen slungbonus, inget mjukt fartak) ska medfölja. | Ska | W3 | Granskning | klar |
 | FX_R09.15 | Regeluppsättningen ska kunna ange spelhastighet från 50 till 150 %. | Bör | W3 | Granskning | klar |

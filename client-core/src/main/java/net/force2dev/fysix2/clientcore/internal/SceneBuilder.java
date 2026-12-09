@@ -183,9 +183,29 @@ public final class SceneBuilder {
     }
   }
 
+  /** How strongly a body's shell of air is filled: faint, so the stars shine through it. */
+  static final float AIR_FILL = 0.07f;
+
+  /** How strongly the top of a body's shell of air is drawn. */
+  static final float AIR_EDGE = 0.22f;
+
   /**
-   * Draws what every scene has, in this order: the stars, the bodies with the edge of their pull,
-   * the walls, and the loose objects.
+   * Draws a body's shell of air (FX_R04.30): a faint pale disc to the shell's top, with its edge a
+   * little stronger, under the body, which hides the disc's middle.
+   *
+   * @param x the body's centre on the screen
+   * @param y the body's centre on the screen
+   * @param top the shell's top, from the centre, on the screen
+   * @param out receives the shapes
+   */
+  static void addAir(float x, float y, float top, DrawList out) {
+    out.add(new DrawList.Disc(x, y, top, true, Palette.LIGHT, AIR_FILL));
+    out.add(new DrawList.Disc(x, y, top, false, Palette.LIGHT, AIR_EDGE));
+  }
+
+  /**
+   * Draws what every scene has, in this order: the stars, the bodies with their air and the edge of
+   * their pull, the walls, and the loose objects.
    *
    * @param view the world
    * @param ahead seconds of motion to draw moving things ahead by
@@ -209,6 +229,9 @@ public final class SceneBuilder {
       float x = camera.screenX(body.x() + body.velocityX() * ahead, screenWidth);
       float y = camera.screenY(body.y() + body.velocityY() * ahead, screenHeight);
       float radius = (float) (body.radius() * camera.zoom());
+      if (body.atmosphere()) {
+        addAir(x, y, (float) (body.atmosphereReach() * camera.zoom()), out);
+      }
       // A body is solid: it hides the stars behind it before it is tinted.
       out.add(new DrawList.Disc(x, y, radius, true, Palette.BACKGROUND, 1f));
       if (body.star()) {

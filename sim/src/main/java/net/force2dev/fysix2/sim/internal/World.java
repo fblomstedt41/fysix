@@ -644,13 +644,14 @@ public final class World implements Simulation {
 
   /**
    * The level's drag slows everything in flight a little each step (FX_R04.16), and beyond a soft
-   * edge a pull grows with the distance and brings ships and loose objects back (FX_R07.05). The
-   * ships have moved this step already and feel it in the next; the loose objects and the shots
-   * move after it.
+   * edge a pull grows with the distance and brings ships and loose objects back (FX_R07.05); a
+   * zone's drag pulls toward its current, and a body's air slows what flies through its shell
+   * against the body (FX_R04.30). The ships have moved this step already and feel it in the next;
+   * the loose objects and the shots move after it.
    */
   private void dragAndSoftEdge() {
     boolean soft = LevelDef.EDGE_SOFT.equals(level.edge());
-    if (keep == 1 && !soft && !zones.any()) {
+    if (keep == 1 && !soft && !zones.any() && !bodies.anyAir) {
       // Nothing to do; and a velocity of -0 stays -0, as the state sum has always had it.
       return;
     }
@@ -660,10 +661,11 @@ public final class World implements Simulation {
       }
       ships.vx[i] = ships.vx[i] * keep + (soft ? back(ships.x[i], level.width()) : 0);
       ships.vy[i] = ships.vy[i] * keep + (soft ? back(ships.y[i], level.height()) : 0);
-      if (zones.any()) {
+      if (zones.any() || bodies.anyAir) {
         velocity[0] = ships.vx[i];
         velocity[1] = ships.vy[i];
         zones.drag(ships.x[i], ships.y[i], velocity, DT);
+        bodies.airDrag(ships.x[i], ships.y[i], velocity);
         ships.vx[i] = velocity[0];
         ships.vy[i] = velocity[1];
       }
@@ -674,19 +676,21 @@ public final class World implements Simulation {
       }
       free.vx[f] = free.vx[f] * keep + (soft ? back(free.x[f], level.width()) : 0);
       free.vy[f] = free.vy[f] * keep + (soft ? back(free.y[f], level.height()) : 0);
-      if (zones.any()) {
+      if (zones.any() || bodies.anyAir) {
         velocity[0] = free.vx[f];
         velocity[1] = free.vy[f];
         zones.drag(free.x[f], free.y[f], velocity, DT);
+        bodies.airDrag(free.x[f], free.y[f], velocity);
         free.vx[f] = velocity[0];
         free.vy[f] = velocity[1];
       }
     }
-    if (keep != 1 || zones.any()) {
+    if (keep != 1 || zones.any() || bodies.anyAir) {
       for (int s = 0; s < shots.count; s++) {
         velocity[0] = shots.vx[s] * keep;
         velocity[1] = shots.vy[s] * keep;
         zones.drag(shots.x[s], shots.y[s], velocity, DT);
+        bodies.airDrag(shots.x[s], shots.y[s], velocity);
         shots.vx[s] = velocity[0];
         shots.vy[s] = velocity[1];
       }
@@ -1074,7 +1078,9 @@ public final class World implements Simulation {
           def.surfaceGravity(),
           def.range(),
           def.star() == null ? 0 : def.star().heat(),
-          def.star() == null ? 0 : def.star().reach());
+          def.star() == null ? 0 : def.star().reach(),
+          def.atmosphere() == null ? 0 : def.radius() + def.atmosphere().height(),
+          def.atmosphere() == null ? 0 : def.atmosphere().drag());
     }
 
     @Override

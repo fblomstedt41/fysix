@@ -971,6 +971,9 @@ public final class EditorModel {
     } else if (row.shown().kind() == EditorSession.Kind.FLAG && path.equals("star")) {
       // A body made a star gets the defaults' heat and reach (FX_R07.03.02).
       value = (boolean) value ? data.editorDefaults.star() : null;
+    } else if (row.shown().kind() == EditorSession.Kind.FLAG && path.equals("atmosphere")) {
+      // A body given air gets the defaults' shell (FX_R04.30, docs/adr/0086).
+      value = (boolean) value ? data.editorDefaults.atmosphere() : null;
     }
     set(path, value);
   }

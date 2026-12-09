@@ -45,6 +45,10 @@
       "star": {
         "heat": 10,
         "reach": 120
+      },
+      "atmosphere": {
+        "height": 30,
+        "drag": 0.5
       }
     }
   ],

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.editorcore.internal.Levels;
 import net.force2dev.fysix2.editorcore.internal.RecordFields;
+import net.force2dev.fysix2.format.api.AtmosphereDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
@@ -20,8 +21,10 @@ import net.force2dev.fysix2.format.api.StarDef;
  * new level gets, but for the modes that need objects of their own (those of the team modes other
  * than Strid, which the file names so that it may hold their objects), and its first object of each
  * kind is what a placed object of that kind starts as. The first body without an orbit that is not
- * a star is the planet; the first with an orbit gives a body the orbit it starts with when it is
- * set going, and the first star gives a body what it has of a star when it is made one.
+ * a star and has no air is the planet; the first with an orbit gives a body the orbit it starts
+ * with when it is set going, the first star gives a body what it has of a star when it is made one,
+ * and the first body with air gives a body the atmosphere it gets when it is given one
+ * (docs/adr/0086).
  *
  * <p>What a new mission and its parts start as are read from a mission file, {@link #MISSION_FILE},
  * in the same way ({@link #withMission}, docs/adr/0071): its own fields are what a new mission
@@ -46,6 +49,7 @@ public final class EditorDefaults {
   private final Map<ObjectKind, Record> prototypes = new EnumMap<>(ObjectKind.class);
   private final OrbitDef orbit;
   private final StarDef star;
+  private final AtmosphereDef atmosphere;
 
   /** The mission template; null when the defaults have none. */
   private final MissionDef mission;
@@ -55,6 +59,7 @@ public final class EditorDefaults {
     this.prototypes.putAll(level.prototypes);
     this.orbit = level.orbit;
     this.star = level.star;
+    this.atmosphere = level.atmosphere;
     this.mission = mission;
   }
 
@@ -75,14 +80,19 @@ public final class EditorDefaults {
             List.copyOf(modes));
     OrbitDef firstOrbit = null;
     StarDef firstStar = null;
+    AtmosphereDef firstAir = null;
     for (Map.Entry<ObjectKind, Record> object : Levels.objects(template)) {
       Record def = object.getValue();
-      if (def instanceof BodyDef body && (body.orbit() != null || body.star() != null)) {
+      if (def instanceof BodyDef body
+          && (body.orbit() != null || body.star() != null || body.atmosphere() != null)) {
         if (firstOrbit == null) {
           firstOrbit = body.orbit();
         }
         if (firstStar == null) {
           firstStar = body.star();
+        }
+        if (firstAir == null) {
+          firstAir = body.atmosphere();
         }
       } else {
         prototypes.putIfAbsent(object.getKey(), def);
@@ -101,8 +111,13 @@ public final class EditorDefaults {
     if (firstStar == null) {
       throw new IllegalArgumentException(FILE + ": needs a star, for what a body made one gets");
     }
+    if (firstAir == null) {
+      throw new IllegalArgumentException(
+          FILE + ": needs a body with an atmosphere, for what a body given one gets");
+    }
     this.orbit = firstOrbit;
     this.star = firstStar;
+    this.atmosphere = firstAir;
   }
 
   /**
@@ -111,8 +126,8 @@ public final class EditorDefaults {
    * @param template the level read from {@link #FILE}
    * @return the defaults
    * @throws IllegalArgumentException when the level lacks an object of some kind (for bodies, one
-   *     that stands still and is no star), has no body whose orbit circles a fixed point, or no
-   *     star
+   *     that stands still, is no star and has no air), has no body whose orbit circles a fixed
+   *     point, no star, or no body with an atmosphere
    */
   public static EditorDefaults of(LevelDef template) {
     return new EditorDefaults(template);
@@ -262,5 +277,14 @@ public final class EditorDefaults {
    */
   public StarDef star() {
     return star;
+  }
+
+  /**
+   * What a body is given when it is given an atmosphere (FX_R04.30, docs/adr/0086).
+   *
+   * @return the shell's height and drag, as the template's first body with air has them
+   */
+  public AtmosphereDef atmosphere() {
+    return atmosphere;
   }
 }

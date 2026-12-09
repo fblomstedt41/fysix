@@ -8,9 +8,11 @@
   ],
   "bodies" : [
     { "id" : "planet", "x" : 500, "y" : 400, "radius" : 50, "surfaceGravity" : 80, "falloff" : 2, "range" : 300, "orbit" : null, "slingBonus" : 0.15,
-      "star" : { "heat" : 10, "reach" : 120 } },
+      "star" : { "heat" : 10, "reach" : 120 },
+      "atmosphere" : null },
     { "id" : "måne", "x" : 0, "y" : 0, "radius" : 10, "surfaceGravity" : 40, "falloff" : 2, "range" : 80,
-      "orbit" : { "around" : "planet", "centerX" : 0, "centerY" : 0, "radius" : 200, "periodSeconds" : 30, "phaseDegrees" : 0 }, "slingBonus" : 0, "star" : null }
+      "orbit" : { "around" : "planet", "centerX" : 0, "centerY" : 0, "radius" : 200, "periodSeconds" : 30, "phaseDegrees" : 0 }, "slingBonus" : 0, "star" : null,
+ "atmosphere" : null }
   ],
   "freeBodies" : [
     { "id" : "sten", "x" : 500, "y" : 500, "velocityX" : 60, "velocityY" : 0, "radius" : 4, "mass" : 50, "hull" : 0, "shape" : [], "anchored" : false, "resets" : false }

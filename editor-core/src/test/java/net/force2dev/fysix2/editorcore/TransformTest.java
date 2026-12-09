@@ -59,7 +59,9 @@ class TransformTest {
     /** An orbit, which follows its body (tested in CommandsTest and MirrorTest). */
     ORBIT,
     /** What makes a body a star: its reach is scaled with the body (tested below). */
-    STAR
+    STAR,
+    /** A body's air: its height is scaled with the body, its drag kept (tested below). */
+    AIR
   }
 
   private static final Map<String, Role> ROLES = new LinkedHashMap<>();
@@ -88,6 +90,9 @@ class TransformTest {
     role(Role.OUTLINE, "FreeBodyDef.shape");
     role(Role.ORBIT, "BodyDef.orbit");
     role(Role.STAR, "BodyDef.star");
+    role(Role.AIR, "BodyDef.atmosphere");
+    role(Role.KEPT, "AtmosphereDef.drag");
+    role(Role.SIZE, "AtmosphereDef.height");
     role(Role.KEPT, "StarDef.heat", "TurretDef.id", "TurretDef.team", "TurretDef.weapon");
     role(Role.KEPT, "TurretDef.fieldOfViewDegrees", "TurretDef.turnRate", "TurretDef.hull");
     role(Role.KEPT, "PickupDef.id", "PickupDef.fuel", "PickupDef.energy", "PickupDef.weapon");
@@ -229,6 +234,19 @@ class TransformTest {
     BodyDef star = (BodyDef) document.object(id).def();
     assertEquals(DEFAULTS.star().heat(), star.star().heat());
     assertEquals(2 * DEFAULTS.star().reach(), star.star().reach(), EPS);
+  }
+
+  @Test
+  @Krav({"FX_R11.04", "FX_R04.30"})
+  void aBodysAirReachesAsHighAgainWhenItsBodyIsScaledTwiceAndItsDragStays() {
+    LevelDocument document = LevelDocument.create(DEFAULTS);
+    document.apply(new Edit.Place(ObjectKind.BODY, 100, 200));
+    ObjectId id = last(document, ObjectKind.BODY);
+    document.apply(new Edit.SetField(id, "atmosphere", DEFAULTS.atmosphere()));
+    document.apply(new Edit.Scale(List.of(id), 0, 0, 2));
+    BodyDef body = (BodyDef) document.object(id).def();
+    assertEquals(DEFAULTS.atmosphere().drag(), body.atmosphere().drag());
+    assertEquals(2 * DEFAULTS.atmosphere().height(), body.atmosphere().height(), EPS);
   }
 
   /** Gives the object's directions and vectors values that a turn would show. */

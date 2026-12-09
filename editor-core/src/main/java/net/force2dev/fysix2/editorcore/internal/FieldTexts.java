@@ -228,6 +228,17 @@ public final class FieldTexts {
         "StarDef.reach",
         Unit.E,
         "The distance from the centre beyond which the heat hurts nothing; beyond the surface.");
+    put.put(
+        "BodyDef.atmosphere",
+        Unit.NONE,
+        "The body's shell of air, which slows what moves through it against the body. None for a"
+            + " body without air.");
+    put.put("AtmosphereDef.height", Unit.E, "How far the shell of air reaches above the surface.");
+    put.put(
+        "AtmosphereDef.drag",
+        Unit.PER_SECOND,
+        "How hard the air slows what moves through it against the body: the share of the speed"
+            + " lost in a second is 1 - e^(-drag). Above 0, at most 10.");
     put.put("OrbitDef.around", Unit.NONE, "The body this one circles, or none for a fixed point.");
     put.put(
         "OrbitDef.centerX", Unit.E, "x of the fixed point circled. Not used when circling a body.");

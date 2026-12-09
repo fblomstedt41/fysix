@@ -37,7 +37,8 @@
     "star" : {
       "heat" : 25.0,
       "reach" : 420.0
-    }
+    },
+    "atmosphere" : null
   }, {
     "id" : "Kometen",
     "x" : 0.0,
@@ -55,7 +56,8 @@
       "phaseDegrees" : 180.0
     },
     "slingBonus" : 0.0,
-    "star" : null
+    "star" : null,
+    "atmosphere" : null
   } ],
   "freeBodies" : [ ],
   "spawns" : [ {

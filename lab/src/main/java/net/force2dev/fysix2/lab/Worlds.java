@@ -2,6 +2,7 @@ package net.force2dev.fysix2.lab;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.AtmosphereDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -61,6 +62,47 @@ final class Worlds {
     Builder body(
         String id, double x, double y, double radius, double gravity, double range, double bonus) {
       bodies.add(new BodyDef(id, x, y, radius, gravity, 2, range, null, bonus));
+      return this;
+    }
+
+    /** A body that stands still with a shell of air, or none for null (FX_R04.30). */
+    Builder body(
+        String id,
+        double x,
+        double y,
+        double radius,
+        double gravity,
+        double range,
+        AtmosphereDef air) {
+      bodies.add(new BodyDef(id, x, y, radius, gravity, 2, range, null, 0, null, air));
+      return this;
+    }
+
+    /** A body circling a fixed point with a shell of air (FX_R04.30). */
+    Builder orbiting(
+        String id,
+        double radius,
+        double gravity,
+        double range,
+        double centreX,
+        double centreY,
+        double orbitRadius,
+        double period,
+        double phaseDegrees,
+        AtmosphereDef air) {
+      bodies.add(
+          new BodyDef(
+              id,
+              centreX,
+              centreY,
+              radius,
+              gravity,
+              2,
+              range,
+              new OrbitDef(null, centreX, centreY, orbitRadius, period, phaseDegrees),
+              0,
+              null,
+              air));
       return this;
     }
 

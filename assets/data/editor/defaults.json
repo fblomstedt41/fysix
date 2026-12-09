@@ -18,7 +18,8 @@
     "range" : 1500,
     "orbit" : null,
     "slingBonus" : 0,
-    "star" : null
+    "star" : null,
+    "atmosphere" : null
   }, {
     "id" : "moon",
     "x" : 3000,
@@ -29,7 +30,8 @@
     "range" : 500,
     "orbit" : { "around" : null, "centerX" : 3000, "centerY" : 2000, "radius" : 700, "periodSeconds" : 60, "phaseDegrees" : 90 },
     "slingBonus" : 0,
-    "star" : null
+    "star" : null,
+    "atmosphere" : { "height" : 40, "drag" : 0.6 }
   }, {
     "id" : "star",
     "x" : 5300,
@@ -40,7 +42,8 @@
     "range" : 900,
     "orbit" : null,
     "slingBonus" : 0,
-    "star" : { "heat" : 20, "reach" : 400 }
+    "star" : { "heat" : 20, "reach" : 400 },
+    "atmosphere" : null
   } ],
   "freeBodies" : [ {
     "id" : "stone",

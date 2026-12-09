@@ -237,6 +237,21 @@ public final class LevelChecks {
             source,
             where + "star.reach: must be beyond the surface and not exceed " + (long) MAX_RANGE);
       }
+      AtmosphereDef air = body.atmosphere();
+      if (air != null) {
+        require(
+            Double.isFinite(air.height())
+                && air.height() > 0
+                && body.radius() + air.height() <= MAX_RANGE,
+            source,
+            where
+                + "atmosphere.height: must be positive, and the shell's top not beyond "
+                + (long) MAX_RANGE);
+        require(
+            Double.isFinite(air.drag()) && air.drag() > 0 && air.drag() <= MAX_ZONE_DRAG,
+            source,
+            where + "atmosphere.drag: must be above 0 and at most " + (long) MAX_ZONE_DRAG);
+      }
     }
     for (BodyDef body : level.bodies()) {
       OrbitDef orbit = body.orbit();

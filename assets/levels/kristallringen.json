@@ -14,7 +14,8 @@
     "range" : 3400.0,
     "orbit" : null,
     "slingBonus" : 0.1,
-    "star" : null
+    "star" : null,
+    "atmosphere" : null
   } ],
   "freeBodies" : [ ],
   "spawns" : [ {
