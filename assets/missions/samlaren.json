@@ -10,7 +10,7 @@
     "lives" : 3
   },
   "timeLimit" : 150.0,
-  "counters" : [ "kristaller", "ombord" ],
+  "counters" : [ "kristaller" ],
   "flags" : [ ],
   "timers" : [ ],
   "texts" : [ {
@@ -24,7 +24,7 @@
     "text" : "Atmosfären river i skrovet! Gasa i sidled och utåt, annars är skeppet förlorat."
   }, {
     "id" : "fullt",
-    "text" : "Sex kristaller ombord. Gasa i färdriktningen så vidgas banan, och flyg hem till basen."
+    "text" : "Sex kristaller är tagna. Gasa i färdriktningen så vidgas banan, och flyg hem till basen med dem."
   }, {
     "id" : "slukad",
     "text" : "Dimjätten tog skeppet, men det var tomt. Tas ett skepp med kristaller ombord är uppdraget förlorat."
@@ -163,15 +163,6 @@
       "y" : 0.0,
       "value" : 1.0,
       "reach" : 0.0
-    }, {
-      "type" : "counter",
-      "name" : "ombord",
-      "object" : "",
-      "option" : "add",
-      "x" : 0.0,
-      "y" : 0.0,
-      "value" : 1.0,
-      "reach" : 0.0
     } ],
     "repeat" : true,
     "delay" : 0.0
@@ -199,74 +190,16 @@
     "repeat" : false,
     "delay" : 0.0
   }, {
-    "id" : "hemma",
-    "when" : {
-      "type" : "zone",
-      "object" : "",
-      "zone" : "basen",
-      "name" : "",
-      "value" : 0.0,
-      "option" : "enter"
-    },
-    "conditions" : [ ],
-    "actions" : [ {
-      "type" : "counter",
-      "name" : "ombord",
-      "object" : "",
-      "option" : "set",
-      "x" : 0.0,
-      "y" : 0.0,
-      "value" : 0.0,
-      "reach" : 0.0
-    } ],
-    "repeat" : true,
-    "delay" : 0.0
-  }, {
-    "id" : "slukad",
-    "when" : {
-      "type" : "playerDestroyed",
-      "object" : "",
-      "zone" : "",
-      "name" : "",
-      "value" : 0.0,
-      "option" : ""
-    },
-    "conditions" : [ {
-      "type" : "counter",
-      "name" : "ombord",
-      "object" : "",
-      "compare" : "=",
-      "value" : 0.0
-    } ],
-    "actions" : [ {
-      "type" : "text",
-      "name" : "slukad",
-      "object" : "",
-      "option" : "",
-      "x" : 0.0,
-      "y" : 0.0,
-      "value" : 0.0,
-      "reach" : 0.0
-    } ],
-    "repeat" : true,
-    "delay" : 0.0
-  }, {
     "id" : "lasten förlorad",
     "when" : {
-      "type" : "playerDestroyed",
+      "type" : "lost",
       "object" : "",
       "zone" : "",
       "name" : "",
       "value" : 0.0,
       "option" : ""
     },
-    "conditions" : [ {
-      "type" : "counter",
-      "name" : "ombord",
-      "object" : "",
-      "compare" : ">",
-      "value" : 0.0
-    } ],
+    "conditions" : [ ],
     "actions" : [ {
       "type" : "end",
       "name" : "",
@@ -278,6 +211,29 @@
       "reach" : 0.0
     } ],
     "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "slukad",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "slukad",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : true,
     "delay" : 0.0
   } ],
   "stars" : [ {

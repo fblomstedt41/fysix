@@ -261,6 +261,53 @@ class MissionPlayersTest {
     assertTrue(home.view().mission().won());
   }
 
+  @Test
+  @Krav({"FX_R09.12", "FX_R10.02.05", "FX_R10.04.37"})
+  void whatAShipHoldsIsLostWithItAndOnlyItsOwnLoadIsLost() {
+    // The W8 gate's mission review, D1 (docs/adr/0091): Samlaren counted what was on board for
+    // all its players at once, so a teammate's empty crash lost the mission, and a ship that the
+    // giant took came back at the base with its crystals. Now what a player's ship holds and has
+    // not brought home is lost with that ship, and nothing else is.
+    MissionDef mission =
+        mission()
+            .counters("förlorade")
+            .goal(goal("hem", MissionDef.Goal.COLLECT).place("bas").count(1))
+            .event(
+                MissionKit.on(
+                    "lasten förlorad",
+                    MissionKit.lost(""),
+                    List.of(),
+                    true,
+                    0,
+                    MissionKit.counter("förlorade", "add", 1)))
+            .build();
+    // A deadly floor under a pull; the crystal above player 1, whose start point is in the base.
+    LevelDef level =
+        zone(level().pickup(crystal(300, 400)), "bas", 200, 50, 400, 300)
+            .uniformGravity(0, -100)
+            .deadlyWalls()
+            .build();
+    Simulation sim = Simulations.create(setup(level, mission, 2));
+    runUntil(sim, () -> !sim.view().mission().held().isEmpty(), UP, UP);
+    assertEquals(List.of("kristall"), sim.view().mission().held(), "player 1 took it");
+    // Player 2, holding nothing, falls onto the floor while player 1 climbs with the crystal.
+    runUntil(sim, () -> sim.view().status(1).destroyed(), UP, PlayerInput.NONE);
+    assertTrue(sim.view().status(1).destroyed(), "player 2 was lost");
+    assertEquals(List.of(0), sim.view().mission().counters(), "nothing was lost with it");
+    assertEquals(List.of("kristall"), sim.view().mission().held(), "player 1 still holds it");
+    // Player 1 falls with it: the crystal is lost with the ship, and it does not come home when
+    // the ship comes back at its start point in the base.
+    runUntil(sim, () -> sim.view().status(0).destroyed(), PlayerInput.NONE, UP);
+    assertTrue(sim.view().status(0).destroyed(), "player 1 was lost");
+    assertEquals(List.of(1), sim.view().mission().counters(), "the crystal was lost with it");
+    assertEquals(List.of(), sim.view().mission().held());
+    runUntil(sim, () -> !sim.view().status(0).destroyed(), UP, UP);
+    run(sim, 30, PlayerInput.NONE, UP);
+    assertFalse(sim.view().status(0).destroyed(), "player 1 is back");
+    assertEquals(GoalStatus.State.PENDING, MissionKit.state(sim, "hem"), "brought nothing home");
+    assertFalse(sim.view().mission().over());
+  }
+
   private static PickupDef crystal(double x, double y) {
     return new PickupDef("kristall", x, y, 1, 0, "", 0, 1, 1);
   }

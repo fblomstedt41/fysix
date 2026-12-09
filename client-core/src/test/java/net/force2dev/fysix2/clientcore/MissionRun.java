@@ -420,6 +420,8 @@ final class MissionRun {
    * @param blocks the most blocks of the display, one for each person, in all the panes
    * @param farthest how far each player's ship came from its start point at most, in e
    * @param recording the recording the game made of it
+   * @param seconds the mission's time at its end
+   * @param lives each player's lives left at the end, the first player's first
    */
   record Together(
       boolean won,
@@ -429,7 +431,27 @@ final class MissionRun {
       int panes,
       int blocks,
       List<Double> farthest,
-      net.force2dev.fysix2.session.api.Replay recording) {}
+      net.force2dev.fysix2.session.api.Replay recording,
+      double seconds,
+      List<Integer> lives) {
+
+    /** The run in a line, for a failure's message. */
+    String told() {
+      return String.format(
+          Locale.ROOT,
+          "%s with %d stars in %.1f s, fuel %.1f, lives left %s",
+          won ? "won" : "lost",
+          stars,
+          seconds,
+          fuel,
+          lives);
+    }
+  }
+
+  /** Plays a shipped mission flown together from the main menu (FX_R09.12). */
+  static Together together(String file, List<MissionPilot> pilots, double mostSeconds) {
+    return together(file, pilots, mostSeconds, session -> {});
+  }
 
   /**
    * Plays a shipped mission from the main menu flown together by several scripted pilots, each in
@@ -440,9 +462,11 @@ final class MissionRun {
    * @param file the mission's file
    * @param pilots the scripted pilots, the first seat's first
    * @param mostSeconds the longest the mission may take
+   * @param eachFrame what a test looks at after each frame of the mission
    * @return how it ended
    */
-  static Together together(String file, List<MissionPilot> pilots, double mostSeconds) {
+  static Together together(
+      String file, List<MissionPilot> pilots, double mostSeconds, Consumer<GameSession> eachFrame) {
     GameSessionTest.Game game =
         new GameSessionTest.Game(
             GameSessionTest.shipped(),
@@ -506,6 +530,7 @@ final class MissionRun {
         hold(input, slot, held.get(slot), flight.keys());
       }
       game.session.frame(FRAME);
+      eachFrame.accept(game.session);
       if (game.menu() == null) {
         WorldView view = game.session.view();
         List<GamePane> shown = game.session.panes(1280, 720);
@@ -532,6 +557,10 @@ final class MissionRun {
               + game.session.view().mission().goals());
     }
     MissionStatus status = game.session.view().mission();
+    List<Integer> lives = new ArrayList<>();
+    for (int slot = 0; slot < pilots.size(); slot++) {
+      lives.add(game.session.view().status(slot).lives());
+    }
     return new Together(
         status.won(),
         status.stars(),
@@ -540,7 +569,9 @@ final class MissionRun {
         panes,
         blocks,
         List.copyOf(farthest),
-        game.recordings.isEmpty() ? null : game.recordings.get(0));
+        game.recordings.isEmpty() ? null : game.recordings.get(0),
+        status.seconds(),
+        List.copyOf(lives));
   }
 
   /**

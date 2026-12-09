@@ -1,0 +1,59 @@
+# 0091 The W8 gate's mission fixes
+
+**Status:** in force. 2026-12-10. Wave W8, the gate's fix round. Answers the level and mission review of the W8 gate (`gate8/reports/banor.md`, reviewed at `46a4392`): its defects D1 to D4 and D6, and its notes N3 to N5 and N7. Adds to `0077` (W7's mission review), `0084` (the mother ship) and `0086` (missions for several players). No `api` package and no file format changes. One rule of the simulation changes (`sim.internal.Mission`, below), and otherwise mission files, level files and tests. Written in English at the customer's request; the game's texts stay Swedish.
+
+## Context
+
+The reviewer flew the shipped missions with pilots of its own and found that Samlaren, flown by several players, counted what was on board for all of them at once (D1), that Belägringen was won without two of its required goals (D2), that a text and a stated role of Belägringen were wrong (D3, D4), and that Snålskjuts ended tries the engine could still win (D6). Its probes were temporary; their sources and outputs were kept in the session's scratch folder, and the flights below were replayed with them or with tests that copy them.
+
+The method is `0077`'s: **each shortcut or wrong outcome the reviewer flew becomes a permanent test that plays it** through the game's own key mapper and expects the right outcome. It is run and seen to fail on the shipped files before they are changed, and the mission's own script must still win it with three stars (`ShippedMissionsTest`, `ShippedMissionChaosTest`).
+
+Left to others: D5 (Boll on Brunnarna almost goalless with the game's bots) is the bots builder's. W7's D4 (Bärgning's capsules rammed home) stays watched as the W7 gate left it. The team levels' fuel and pads are not touched here: the physics builder handles the empty tank by a rule.
+
+## Decisions
+
+### D1 Samlaren for two to four players: each ship's load is its own (FX_R09.12)
+
+**What was wrong.** Samlaren's rule against W7's shortcut B2 (a ship the giant takes brings its crystals home when it comes back at the base) was a shared counter, `ombord`: taken crystals added to it, any player entering the base set it to nothing, and a player lost while it was above nothing lost the mission. With several players a zone trigger sees the players as one (`0086`), and the counter could not tell whose crystals they were. And three of the four start points lay in 10.6 to 11.0 e/s² of the giant's pull, so a ship nobody flew fell into it in 13.6 s.
+
+**Why not in data.** The mission format has no counter, trigger or condition of one player: every one of them is the players' together (`0086`). No arrangement of events can tell whose ship was lost or whose crystals came home. So the rule moved into the simulation, where the holder of each pickup is already known.
+
+**The rule (`sim.internal.Mission`).** What a player's ship holds and has not brought home is **lost with that ship**, and nothing else is:
+
+- the pickup leaves `MissionStatus.held`, does not count for a goal to collect, does not make the condition `has` hold, and never comes home;
+- it is told to the trigger `lost`: by its name, and, with no object named, when a goal to collect counts it (the pickups a goal to collect counts are among the objects the mission needs);
+- what another player holds, and what is home, is untouched.
+
+A lone player's Samlaren is played as before: a ship lost with crystals on board loses the mission, an empty one costs a life.
+
+**Samlaren's files.**
+- `missions/samlaren.json`: the counter `ombord` and the event `hemma` are gone. `lasten förlorad` is set off by the trigger `lost` with no object, and ends the mission lost; it stands before `slukad`, so that a loaded ship's loss ends the mission before the text for an empty one is told. `slukad` has no condition: a ship whose loss does not end the mission was empty. The briefing's rule ("Ett skepp som jätten tar med kristaller ombord tar uppdraget med sig; ett tomt skepp kostar bara ett liv") is now true of each ship.
+- **N7:** `fullt`, told when the players have taken six together, said "Sex kristaller ombord", which two ships of three each are not. It now says "Sex kristaller är tagna. … flyg hem till basen med dem."
+- `levels/kristallringen.json`: the four start points stand at x 1 150, y 3 200 to 3 800, in the base and 3 450 e or more from the giant's middle, beyond its range of 3 400: **nothing pulls at a ship that is not flown.** They stood at x 1 300 and 1 500.
+
+**The tests** (`client-core`, `SamlarenTogetherTest`, each from the menu with every seat on its own keys; `sim`, `MissionPlayersTest`):
+
+| The reviewer's flight | Test | Before (shipped files) | After |
+|---|---|---|---|
+| S1: player 2 dives into the giant empty while player 1 carries | `anEmptyTeammateLostCostsItsOwnLifeWhileAnotherCarriesCrystalsAndTheMissionGoesOn` | **lost** at 26.4 s (the reviewer: 22.1 s) | player 2 loses one life; won at 40.8 s (one star: the dive's damage counts) |
+| S3: player 2 waits in the base; player 1 brings three home, then dives empty | `aTeammateWaitingInTheBaseLeavesAnotherShipThatBroughtItsCrystalsHomeOneLifeToLoseEmpty` | **lost** at 40.7 s (36.4 s) | player 1 loses one life; won at 85.8 s with one star |
+| S2: player 2 steps out of the base and in; player 1 then dives with its crystals | `aShipTheGiantTakesWithCrystalsOnBoardLosesTheMissionWhateverItsTeammateDid` | **won** at 30.2 s with one star (30.2 s) | lost at 30.4 s, player 1 diving with six crystals and two lives left |
+| S4: three and four players, the third and fourth seats never touched | `aSeatThatNeverMovesIsNotTakenByTheGiantAndTheOthersWin` | **lost** at 29.2 s with three players (29.2 s; four: 24.0 s), the third seat lost twice | won at 40.8 s with three stars by the two scripted seats, with three players and with four; no idle ship is lost; every start point feels no pull |
+| (the rule itself) | `MissionPlayersTest.whatAShipHoldsIsLostWithItAndOnlyItsOwnLoadIsLost` | the crystal stayed held after its ship's loss | an empty teammate's loss loses nothing; the holder's loses the crystal, which is not brought home when the ship comes back in the base |
+
+"Before" for the four flights is the shipped files with the old rule (the rule's change was set aside, the tests run, and the change put back). W7's single-player tests of the rule (`SamlarenTest`) pass unchanged.
+
+**The scripted run** is now 40.8 s and 8.47 fuel (38.8 s and 8.0 before: the start is 350 e farther west), within the third star's 54 s and 12 with more than a quarter to spare.
+
+## What was not done, and why
+
+- **D5** (Boll on Brunnarna) is the bots builder's.
+- **W7's D4** (Bärgning's rammed capsules) stays as the W7 gate left it: watched, a question for the customer (`0077`, question 20).
+
+## Questions for the customer
+
+1. **Samlaren together: a loaded ship lost ends the mission for every player**, as it does for a lone player. Or shall a loaded ship's crystals go back to the ring and the ship lose only its life, which would be gentler for two to four beginners? The second would be another rule of the simulation, or a mission format that can put a pickup back.
+
+## What only a person can judge
+
+Whether two to four people find Samlaren fair when one of them can end it for all by diving with a load; whether the new texts are read and understood.

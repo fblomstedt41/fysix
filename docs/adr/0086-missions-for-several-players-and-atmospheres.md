@@ -158,3 +158,7 @@ New probe images, not references, in `client-gdx/build/render`: **`game-atmosphe
 ## `quick`
 
 `./gradlew cleanTest quick --no-build-cache` with nothing to compile: 3 min 21 s and, again, 3 min 14 s on this machine, both measured while another builder's build ran beside it (load averages 12 to 18); `0085` measured 2 min 13 s on a quieter machine. A measure without the other build is still to be taken. This part's new fast tests take about 9 s of test time together, spread over five modules: `AtmosphereFormatTest` 3.1 s, `MissionTogetherTest` 2.7 s (one shipped mission flown to its end from the menu), `AtmosphereEditorTest` 1.4 s, the lab's new scene about a second of `LabTest`, and `MissionPlayersTest`, `AtmosphereTest` and `AtmosphereSceneTest` under half a second each. Nothing long was added to `quick`; the forty-seed chaos run stays in `slowTest`. `quick` was over its 90 s before this part and still is.
+
+## Addendum 2026-12-10: a ship's load is its own (`0091`)
+
+"Collect counts the pickups the players hold together" stands, with one change: a pickup that a player's ship holds and has not brought home is lost when that ship is destroyed. It leaves `MissionStatus.held`, counts for no goal, and is told to the trigger `lost`. So Samlaren's rule (a ship lost with crystals on board loses the mission, an empty one costs a life) holds for each ship of two to four, and a seat nobody flies stands where nothing pulls. `0091` has the reasons and the flights.

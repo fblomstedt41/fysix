@@ -931,3 +931,7 @@ Each fault was planted alone in a copy of the committed tree (`git archive`), in
 - **20. Bärgning: shall a capsule pushed home by the hull count as rescued?** If not: shall the mission format be able to see whether a cargo is towed (for example a condition "towed out of a zone", or a Deliver goal that asks the cargo to have been on the tether since it left a zone), or shall a strike hurt a capsule at a lower speed than it hurts a ship?
 - **21. Snålskjuts: one pass per try.** A ship that comes out of the giant's pull below 450, falls back toward it after its pass, or comes into the lane too slow is told so, and the try ends six seconds later. Is that the rule wanted, or shall a try go on to the clock while it might in principle still win?
 - **22. Slungan's moon text is told once per mission.** Enough, or shall it come again after a while for a player still standing there?
+
+## Addendum 2026-12-10: B2 by a rule (`0091`)
+
+Samlaren's guard against B2 is no longer the counter `ombord`, which could not tell one player's crystals from another's when several fly together. What a player's ship holds and has not brought home is now lost with that ship (a rule of the simulation), and Samlaren ends lost when a crystal is lost (the trigger `lost`). A lone player's mission is played as above; `SamlarenTest` passes unchanged. `0091` has the reasons and the flights.
