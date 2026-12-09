@@ -73,9 +73,20 @@ val quick =
       group = "verification"
       dependsOn(kravCheck)
       subprojects.forEach { sub ->
-        dependsOn(sub.tasks.matching { it.name == "spotlessCheck" || it.name == "test" })
+        dependsOn(
+            sub.tasks.matching {
+              it.name == "spotlessCheck" || it.name == "test" || it.name == "timedTest"
+            })
       }
     }
+
+// A test whose limit is a time runs once every module's other fast tests are done, so that the
+// machine is not busy with them (docs/adr/0087).
+subprojects {
+  tasks.matching { it.name == "timedTest" }.configureEach {
+    mustRunAfter(rootProject.subprojects.map { sub -> sub.tasks.matching { it.name == "test" } })
+  }
+}
 
 tasks.named("check") {
   dependsOn(quick)

@@ -7,6 +7,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.format.api.BodyDef;
@@ -35,7 +37,19 @@ final class BotWorlds {
     T read(InputStream in, String source);
   }
 
+  /**
+   * Each file read once for all the tests of a run, since nothing changes it and what is read is
+   * immutable: a test that asks a computer's pilot made afresh at every step would otherwise read
+   * the same nine files thousands of times (docs/adr/0087).
+   */
+  private static final Map<String, Object> READ = new ConcurrentHashMap<>();
+
+  @SuppressWarnings("unchecked") // A path is always read by the same reader.
   private static <T> T read(String path, Reader<T> reader) {
+    return (T) READ.computeIfAbsent(path, file -> readFile(file, reader));
+  }
+
+  private static <T> T readFile(String path, Reader<T> reader) {
     try (InputStream in = Files.newInputStream(ASSETS.resolve(path))) {
       return reader.read(in, path);
     } catch (IOException e) {

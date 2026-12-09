@@ -20,6 +20,7 @@ import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** The editor's window, worked with the mouse and the keys as a player works it (FX_R11). */
@@ -435,6 +436,7 @@ class EditorWindowTest {
   }
 
   @Test
+  @Tag("timed")
   @Krav("FX_R11.01")
   void testPlayStartsWithinTwoSecondsWhereChosenAndGoesBackToTheEditor() {
     GameSessionTest.Game game = EditorSessionTest.inEditor();

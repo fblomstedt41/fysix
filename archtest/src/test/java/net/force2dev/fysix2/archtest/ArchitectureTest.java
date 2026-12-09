@@ -17,7 +17,15 @@ import java.util.List;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
+/**
+ * The architecture rules, run against the program's classes and against planted faults. Its tests
+ * share the classes imported once, and ArchUnit's are not known to be safe from two threads, so
+ * they run one after another (docs/adr/0087).
+ */
+@Execution(ExecutionMode.SAME_THREAD)
 class ArchitectureTest {
 
   private static final String ROOT = "net.force2dev.fysix2";

@@ -44,12 +44,23 @@ final class Lab {
     }
   }
 
-  /** Runs every scene with the shipped tuning values. */
+  /**
+   * Runs every scene with the shipped tuning values, the results in report order. The scenes share
+   * nothing, so they run side by side; the step time's scene reads the clock, so it runs alone once
+   * the others are done (docs/adr/0087).
+   */
   static List<SceneResult> runAll(Path assets) {
     TuningSet tuning = shippedTuning(assets);
-    List<SceneResult> results = new ArrayList<>();
-    for (Scene scene : scenes()) {
-      results.add(scene.run(tuning, assets));
+    List<Scene> scenes = scenes();
+    List<SceneResult> results =
+        new ArrayList<>(
+            scenes.parallelStream()
+                .map(scene -> scene instanceof StepTimeScene ? null : scene.run(tuning, assets))
+                .toList());
+    for (int i = 0; i < scenes.size(); i++) {
+      if (results.get(i) == null) {
+        results.set(i, scenes.get(i).run(tuning, assets));
+      }
     }
     return results;
   }

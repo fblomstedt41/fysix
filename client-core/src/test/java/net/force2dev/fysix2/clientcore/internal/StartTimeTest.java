@@ -12,6 +12,7 @@ import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -31,6 +32,7 @@ class StartTimeTest {
   }
 
   @Test
+  @Tag("timed")
   @Krav("FX_R19.04")
   void theGameReachesItsMainMenuWithinFiveSecondsAndLoadsEveryLevelWithinTwo() {
     long start = System.nanoTime();

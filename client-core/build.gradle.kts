@@ -16,6 +16,9 @@ tasks.test {
   systemProperty("fysix.assets", assets.absolutePath)
 }
 
+// The fast tests whose limit is a time read the game's files too (docs/adr/0087).
+tasks.named<Test>("timedTest") { systemProperty("fysix.assets", assets.absolutePath) }
+
 // The long chaos run over the shipped missions reads the game's files too (docs/adr/0073), and
 // writes its counts, mission by mission, to a report (docs/adr/0077).
 tasks.named<Test>("slowTest") {

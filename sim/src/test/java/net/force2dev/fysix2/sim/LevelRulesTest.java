@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class LevelRulesTest {
@@ -268,6 +269,7 @@ class LevelRulesTest {
   }
 
   @Test
+  @Tag("timed")
   @Krav({"FX_R04.19", "FX_R07.05"})
   void theSeamsOfTheLargestWrappingLevelAreCheckedInAMomentWhateverItHolds() {
     // The architecture review's slow cases: 200,000 e each way, a thousand walls, and loose

@@ -14,8 +14,13 @@ import java.nio.file.Path;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Isolated;
 
-/** The player's own files in the user's directory. */
+/**
+ * The player's own files in the user's directory. Isolated: a test changes {@code user.home}, which
+ * every test in the JVM shares.
+ */
+@Isolated
 class HomeDirectoryTest {
 
   @Test
