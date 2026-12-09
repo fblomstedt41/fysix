@@ -39,6 +39,25 @@ class EditorSessionTest {
   }
 
   @Test
+  void theHelpLineNamesTheKeyOfEveryToolInBothLanguages() {
+    for (String language : List.of("sv", "en")) {
+      GameSessionTest.Game game =
+          new GameSessionTest.Game(
+              java.util.Map.of(), LanguageTest.speaking(language), System.getLogger("test"));
+      game.select("Editor");
+      game.press("Enter");
+      EditorSession editor = game.session.editor();
+      // The help gives each key and what it does, two spaces apart: "V välj  R vrid  ...".
+      List<String> told = List.of(editor.help().split("  "));
+      for (EditorSession.Button tool : editor.tools()) {
+        assertTrue(
+            told.stream().anyMatch(said -> said.startsWith(tool.shortcut() + " ")),
+            language + ": " + tool.shortcut() + " (" + tool.label() + ") in " + editor.help());
+      }
+    }
+  }
+
+  @Test
   @Krav({"FX_R11.06", "FX_R11.02"})
   void thePropertyPanelShowsTheLevelsFieldsWithLabelHelpUnitAndValue() {
     EditorSession editor = inEditor().session.editor();
