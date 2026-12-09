@@ -10,6 +10,7 @@ import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
@@ -195,7 +196,10 @@ public final class GameMatch {
                   data.weapons(),
                   slot,
                   data.personalities,
-                  data.personalities.bot(setup.botNameOf(player)))
+                  // A setup that names no bots, as a test's, has neutral ones.
+                  setup.botNameOf(player) == null
+                      ? PersonalitiesDef.NEUTRAL
+                      : data.personalities.bot(setup.botNameOf(player)))
               : null;
       if (rival != null) {
         rivals.add(rival);

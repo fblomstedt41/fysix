@@ -31,8 +31,9 @@ import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
  * The game's states and how the keys move between them (FX_R16.04, FX_R16.05): main menu, duel
- * setup, match, pause, results, settings, a player's controls, choosing a key, the key tester, and
- * the editor (FX_R11.01).
+ * setup, match, pause, results, settings, a player's controls, choosing a key, the key tester, the
+ * editor (FX_R11.01), and since docs/adr/0082 the ranking list (FX_R13.11) and the tournament
+ * (FX_R13.07).
  */
 public final class GameFlow {
 

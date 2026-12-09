@@ -74,6 +74,8 @@ final class TournamentMenu {
       List<String> profiles,
       List<String> bots) {
     forget(profiles.size(), bots.size());
+    // A list of levels made shorter, as when the player's own are read again, keeps a level.
+    level = Math.min(level, levels.size() - 1);
     List<MenuRow> rows = new ArrayList<>();
     rows.add(new MenuRow(texts.get("setup.level"), levels.get(level), true));
     rows.add(new MenuRow(texts.get("setup.rules"), ruleNames.get(rules), true));
