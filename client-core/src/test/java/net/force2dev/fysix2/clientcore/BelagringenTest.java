@@ -6,8 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
+import net.force2dev.fysix2.format.api.PartDef;
+import net.force2dev.fysix2.format.api.PathDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MotherShipState;
 import net.force2dev.fysix2.sim.api.SimConstants;
@@ -203,5 +211,58 @@ class BelagringenTest {
             + " s";
     assertTrue(match.mission().won(), told);
     assertTrue(core - engine < 20, "the core went soon after the engine: " + told);
+  }
+
+  @Test
+  @Krav("FX_R01.08")
+  void theLevelCallsItsGravityAShelterOnlyIfABodyStandsWithinTheTurretsReachOfTheirTrack() {
+    // The review's D4: the level's role was a shelter, its description and the briefing said that
+    // no turret fires through the planet Skyddet; but the planet lay 988 e from the turrets' track,
+    // and they reach 450 e, so no ship within their reach ever had it between itself and them.
+    // Worked out from the files: each turret's track along the mother ship's path, and how near
+    // each body's surface comes to it.
+    LevelDef level = MissionRun.level(FILE);
+    MotherShipDef mother = level.motherShips().get(0);
+    String path = "data/ships/" + mother.ship() + ".json";
+    ShipDef carrier =
+        Formats.readShip(new java.io.ByteArrayInputStream(MissionRun.bytes(path)), path);
+    PathDef way =
+        level.paths().stream().filter(p -> p.id().equals(mother.path())).findFirst().orElseThrow();
+    double nearest = Double.MAX_VALUE;
+    double reach = 0;
+    for (PartDef part : carrier.mother().parts()) {
+      if (!part.kind().equals(PartDef.TURRET)) {
+        continue;
+      }
+      WeaponDef gun = MissionRun.weapon(part.weapon());
+      reach = Math.max(reach, gun.muzzleSpeed() * gun.life());
+      for (int k = 0; k + 1 < way.points().size(); k++) {
+        Point a = way.points().get(k);
+        Point b = way.points().get(k + 1);
+        double heading = Math.atan2(b.y() - a.y(), b.x() - a.x());
+        // The turret's place beside the path, the mother ship heading along it.
+        double ox = part.x() * Math.cos(heading) - part.y() * Math.sin(heading);
+        double oy = part.x() * Math.sin(heading) + part.y() * Math.cos(heading);
+        for (BodyDef body : level.bodies()) {
+          double surface =
+              toSegment(body.x(), body.y(), a.x() + ox, a.y() + oy, b.x() + ox, b.y() + oy)
+                  - body.radius();
+          nearest = Math.min(nearest, surface);
+        }
+      }
+    }
+    boolean shelters = nearest < reach;
+    String told = "the nearest body's surface is " + nearest + " e from a turret's track";
+    assertEquals(shelters, level.gravityRole().equals("shelter"), told);
+    assertEquals(shelters, MissionRun.mission(FILE).briefing().contains("ett skydd"), told);
+    assertEquals(shelters, level.description().contains("ett skydd"), told);
+  }
+
+  /** How far a point lies from a segment. */
+  private static double toSegment(double x, double y, double x0, double y0, double x1, double y1) {
+    double dx = x1 - x0;
+    double dy = y1 - y0;
+    double t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
   }
 }

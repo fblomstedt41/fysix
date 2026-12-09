@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Belägringen",
   "level" : "levels/belagringen.json",
-  "briefing" : "Moderskeppet Härskaren går mot stationen i öster, och når det dit är stationen förlorad. Det är byggt i delar: skrovsektioner, fyra kanontorn, en sköldgenerator, en hangar, en motor och en kärna, och varje del slås ut för sig. Så länge sköldgeneratorn står tar skölden skadan först, och kärnan tar ingen skada alls. Bogsektionen skyddar generatorn framifrån. Tornen når bara 450 e: håll avståndet och skjut på håll. Slå ut sköldgeneratorn, aktertornet på babordssidan, motorn innan Härskaren når stationen, och sist kärnan: går kärnan före tornet och motorn tar den dem med sig, och då är uppdraget förlorat. Hangaren släpper jaktskepp så länge den står. Planeten Skyddet norr om vägen är ett skydd: inget torn skjuter genom den.",
+  "briefing" : "Moderskeppet Härskaren går mot stationen i öster, och når det dit är stationen förlorad. Det är byggt i delar: skrovsektioner, fyra kanontorn, en sköldgenerator, en hangar, en motor och en kärna, och varje del slås ut för sig. Så länge sköldgeneratorn står tar skölden skadan först, och kärnan tar ingen skada alls. Bogsektionen skyddar generatorn framifrån. Tornen når bara 450 e: håll avståndet och skjut på håll. Slå ut sköldgeneratorn, aktertornet på babordssidan, motorn innan Härskaren når stationen, och sist kärnan: går kärnan före tornet och motorn tar den dem med sig, och då är uppdraget förlorat. Hangaren släpper jaktskepp så länge den står.",
   "start" : {
     "ship" : "fighter",
     "ability" : "afterburner",

@@ -208,3 +208,11 @@ Set to done: **FX_R03.12** (`MotherShipTest`, `BelagringenTest`, `MotherShipForm
 ### What only a person can judge
 
 Whether the mother ship feels large and slow, and whether knocking it out part by part is fun; whether its parts and their state read on screen and on the display; whether the camera's zoom out before it is a help or a jolt; whether Belägringen is fair, too easy or too hard, and whether its station, its planet and its time leave room for more than one way to win; whether its turrets' fire and its fighters are a threat worth the name. The probe images `game-mother.png` and `game-mother-combat.png` are stills, not references, for `bildgranskare`.
+
+## Addendum 2026-12-10: Belägringen after the W8 gate's mission review (`0091`)
+
+- **The order holds.** Blowing up the core before the aft turret and the engine broke them up and ticked their goals; the mission now ends lost when the core goes first, and says why.
+- **The text after the engine** names the core's open side, astern, where it said ahead.
+- **The planet Skyddet is gone.** It lay 998 e from the turrets' track against their 450 e reach and sheltered from nothing; the level's gravity role is now `none`.
+
+`0091` has the reasons, the tests and the flights.

@@ -71,6 +71,19 @@ A lone player's Samlaren is played as before: a ship lost with crystals on board
 - **Before:** the core from ahead went 58.5 s after the engine (86.9 → 145.4 s), won with one star (the reviewer: 58.4 s).
 - **After:** 7.8 s after it (86.9 → 94.7 s), won with three stars.
 
+### D4 Belägringen: its gravity's role corrected to none, and the planet taken away
+
+**What was wrong.** The level's role was `shelter`; its description and the briefing said that no turret fires through the planet Skyddet. The planet's surface lay 998 e from the nearest turret's track, and the turrets reach 450 e (450 e/s for a second): no ship within their reach ever had the planet between itself and them.
+
+**Which, and why: the words, and the planet with them.** A shelter from the turrets cannot be built with this planet. Its diameter, 440 e, is nearly the turrets' reach, so a ship on its far side is out of reach whatever the planet shelters it from; a body small enough would have to stand beside the mother ship's path, where its parts must keep clear of it (`MotherShips.fits`), and whether that plays well is for a flight by a person. Nor is it a shelter from the launched fighters, as the reviewer thought it might be. Flown with a probe for 120 s: a ship landed on the planet's far side was never approached and took no damage, but neither did a ship held still in open space at the same distance from the path (x 1 800); a ship landed on the side toward the path was hunted down and lost three times from 90.7 s. The distance from the mother ship, whose hangar launches while it sees a ship within 2 000 e, is what protects, not the planet. Its pull reached the script's stand for the turret only at the edge of its range: without the planet the scripted run is 93.0 s, 1.7 s sooner, with the same damage and three stars.
+
+So the planet shelters from nothing the mission has, and a stated role nobody needs is a defect (W7's B4). The planet is taken out of `levels/belagringen.json`, the role is `none`, and the description says so: "Gravitationen spelar ingen roll här: ingen kropp drar, och moderskeppets egen dragning är svag och når bara 700 e ut." The briefing's sentence on the planet is gone.
+
+**The test** (`BelagringenTest.theLevelCallsItsGravityAShelterOnlyIfABodyStandsWithinTheTurretsReachOfTheirTrack`) works out from the files each turret's track along the mother ship's path (the carrier's parts, the path, the turret's weapon), and how near each body's surface comes to it. A body within the turrets' reach must stand there exactly when the level's role is `shelter` and when the briefing and the description say "ett skydd".
+- **Before:** the nearest body's surface was 998 e from a turret's track, and the level and the briefing called it a shelter: failed.
+- **After:** no body; the role is `none`; nothing promises a shelter. `ShippedLevelsTest` asks that nothing pulls on a level whose role is none.
+
+
 ## What was not done, and why
 
 - **D5** (Boll on Brunnarna) is the bots builder's.
@@ -79,6 +92,8 @@ A lone player's Samlaren is played as before: a ship lost with crystals on board
 ## Questions for the customer
 
 1. **Samlaren together: a loaded ship lost ends the mission for every player**, as it does for a lone player. Or shall a loaded ship's crystals go back to the ring and the ship lose only its life, which would be gentler for two to four beginners? The second would be another rule of the simulation, or a mission format that can put a pickup back.
+
+2. **Belägringen without its planet.** The planet Skyddet sheltered from nothing and is gone, and the level's gravity has no role. Shall the level get a body whose role is real, for example one the mother ship's path passes close by, so that a ship in its lee is hidden from a turret within reach? That needs flights by a person.
 
 ## What only a person can judge
 
