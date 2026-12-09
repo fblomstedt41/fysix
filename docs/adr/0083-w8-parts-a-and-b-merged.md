@@ -1,6 +1,6 @@
 # 0083 W8's parts A and B merged
 
-**Status:** in force. 2026-12-09. Wave W8: part A (`0080`, the ship classes, weapons and abilities) and part B (`0081`, the team modes) merged into one. Changes `format.api` (tuning format 8 is one version of seven names) and the recording's setup line; fills FX_R13.10. Written in English at the customer's request.
+**Status:** in force, with an addendum after part D was merged (2026-12-09, `0085`). 2026-12-09. Wave W8: part A (`0080`, the ship classes, weapons and abilities) and part B (`0081`, the team modes) merged into one. Changes `format.api` (tuning format 8 is one version of seven names) and the recording's setup line; fills FX_R13.10. Written in English at the customer's request.
 
 ## Context
 
@@ -122,3 +122,7 @@ Part B's two names are summed only in a team mode, and none of the three is one,
 ### What only a person can judge
 
 Whether a scout, a bomber or a defender is worth choosing in each team mode, beside the fighters of the free places; whether the free places should fly a class of their own or a mix; whether the classes keep the team modes fair when the seats choose differently.
+
+## Addendum, 2026-12-09: part D merged
+
+Part D (`0082`) was merged onto this merge; `0085` records how. What it changes here: every bot of a seat or of a free place flies part A's duel bot with all its class carries as before, now made by `Bots.rival` as a named bot with a personality and a memory of who shot it down; with a neutral personality it flies as `Bots.duel` does. The free places' bots still fly the fighter with its afterburner.

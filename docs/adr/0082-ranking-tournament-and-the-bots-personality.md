@@ -1,6 +1,6 @@
 # 0082 Ranking, tournament and the bots' personality
 
-**Status:** in force. 2026-12-09. Wave W8, part D. Adds four file formats to `format.api` (`RankingDef`, `StandingsDef`, `PersonalitiesDef`, `TournamentDef`, each version 1), adds to `ai.api` (`Bots.rival`, `Rival`) and to `clientcore.api` (`HomeFiles.delete`). Written in English at the customer's request.
+**Status:** in force, with an addendum after the merge with parts A and B (2026-12-09, `0085`). 2026-12-09. Wave W8, part D. Adds four file formats to `format.api` (`RankingDef`, `StandingsDef`, `PersonalitiesDef`, `TournamentDef`, each version 1), adds to `ai.api` (`Bots.rival`, `Rival`) and to `clientcore.api` (`HomeFiles.delete`). Written in English at the customer's request.
 
 ## Context
 
@@ -117,3 +117,11 @@ The test holds a cautious bot to firing from more than 1.1 times the neutral one
 ### What only a person can judge
 
 Whether the bots feel like characters; whether a cautious bot that turns away is fun or only annoying; whether the ranking's numbers mean something to players; whether a tournament of eight on one keyboard works in practice. That is the wave's human check.
+
+## Addendum, 2026-12-09: merged with parts A and B
+
+This part was merged onto parts A and B (`0083`); `0085` records how. What it changes here:
+
+- **The grudge in a team mode.** `think` takes the grudge, then a team mode's priority target (a ship that carries the bot's flag, pulls the ball or carries crystals), which wins. A grudge chooses among the other team's ships when no one carries anything.
+- **The team modes are built.** Every bot of a team mode, of a seat or of a free place, is a named rival with all its class carries. The free places take the names no seat's bot has, in the data's order, then the list again with a number ("Ada 2"), with the personality of the name they bear.
+- **A team match is ranked** by the rule above, its teams the sides; a test plays one (`TournamentGameTest`).
