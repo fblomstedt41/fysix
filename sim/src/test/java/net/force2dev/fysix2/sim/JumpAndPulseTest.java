@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
@@ -198,6 +199,42 @@ class JumpAndPulseTest {
     // With the shield empty the button does nothing; it recharges after its pause.
     List<SimEvent> empty = TestWorlds.runAll(sim, 1, List.of(PRESS, IDLE));
     assertEquals(0, empty.stream().filter(SimEvent.ShieldPulsed.class::isInstance).count());
+  }
+
+  @Test
+  @Krav("FX_R07.03.09")
+  void theShieldPulseIsNotSentInsideAZoneThatForbidsFiringAsNoWeaponFiresThere() {
+    // The flight-lab judge's case at the W8 gate (B1): the other fighter 30 e away, both inside
+    // a shelter like Bastionerna's. Without the ban the same zone lets the pulse go.
+    for (boolean noFire : new boolean[] {true, false}) {
+      Point none = new Point(0, 0);
+      LevelDef level =
+          TestWorlds.level(100_000, 100_000)
+              .spawn(10_000, 50_000, 0)
+              .spawn(10_030, 50_000, 180)
+              .zone("skydd", 9_900, 49_900, 10_100, 50_100, none, 0, none, 0, noFire)
+              .build();
+      Simulation sim = duel(level, Ability.SHIELD_PULSE);
+      double shield = sim.view().status(0).shield();
+      List<SimEvent> events = new ArrayList<>(TestWorlds.runAll(sim, 1, List.of(PRESS, IDLE)));
+      events.addAll(TestWorlds.runAll(sim, 60, List.of(IDLE, IDLE)));
+      long pulses = events.stream().filter(SimEvent.ShieldPulsed.class::isInstance).count();
+      double hurt =
+          events.stream()
+              .filter(e -> e instanceof SimEvent.Damaged d && d.slot() == 1)
+              .mapToDouble(
+                  e -> ((SimEvent.Damaged) e).shieldLoss() + ((SimEvent.Damaged) e).hullLoss())
+              .sum();
+      if (noFire) {
+        assertEquals(0, pulses, "no pulse where no weapon fires");
+        assertEquals(shield, sim.view().status(0).shield(), 1e-9, "the shield is kept");
+        assertEquals(0, sim.view().ship(1).speed(), 1e-9, "the other is not pushed");
+        assertEquals(0, hurt, 1e-9, "nor hurt");
+      } else {
+        assertEquals(1, pulses, "a zone without the ban lets it go");
+        assertTrue(sim.view().ship(1).speed() > 20, "and it pushes the other");
+      }
+    }
   }
 
   @Test
