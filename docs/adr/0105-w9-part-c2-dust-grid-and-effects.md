@@ -190,3 +190,33 @@ How all of it looks and feels in motion: whether the dust reads as dust drawn by
 - `GameScene.build` takes the dust, the lens strength and a hook for the background; `SceneBuilder.addWorld` has a form with the lens and the hook. `Match` gains `setSlowdown` and `LEAST_SLOWDOWN`.
 - The settings menu has a row more; the rows that open the controls are one further down.
 - The flight lab draws no dust, no grid and no bent light; its levels are drawn as before but for the particles, which now bounce off its walls.
+
+## Addendum 2026-12-10: the architecture review
+
+The architecture review of part C2 (in the coordinator's scratchpad, `w9-reports/arkitektur-del-c2.md`) found two defects and some notes. This addendum records what was done; the text above stands as written.
+
+- **D1, the look in data.** The sentence under "What only a person can judge", that the values are in the tuning file, was not true of the look itself. Eight more client values move to tuning format 9 (`TuningV8ToV9`, `assets/data/tuning.json`): `grid.strength` 0.12, `dust.strength` 0.45, `dust.size` 1.5 px, `dust.streak` 0.25 s, `dust.longestStreak` 14 px, `speedLines.count` 8, `speedLines.strength` 0.55, `speedLines.length` 46 px. The speed lines' place round the ship (2.2 and 3 of its lengths) and their pace (2.5 passes a second) stay in code as the shape of the effect. `GameViewTest.farFromTheOrigin…` leaves the grid out by the shipped `grid.strength`, not a written number. Part C2 now has 27 client values in tuning format 9.
+- **D2.** `Slowdown.allowed()`, which nothing called, is removed; the rule is applied where an explosion is taken (`Slowdown.explosion`).
+- **N1, bounds.** `ClientTuning.ceiling(name)` and `floor(name)` give each client name's bounds, and `problem` refuses a value outside them: at most 1 for the shares `particle.bounce`, `flash.calm`, `light.haze`, `grid.strength`, `dust.strength`, `speedLines.strength` and `slowdown.pace`; at most 20 000 for `dust.most`; at most 32 for `speedLines.count` (taken to the nearest whole number, since the flight lab's panel moves it in fractions); at least 0.1, the match loop's floor (`Match.LEAST_SLOWDOWN`), for `slowdown.pace`; and above 0 for `dust.size`. The other client names keep the bounds they had (not negative; above zero where listed). The review's proposal of a table for every name, with a test that each has a row, is left to the coordinator.
+- **N2, bodies once a frame.** The particles and the dust ask the world for its bodies once a frame (`BodyDiscs`), not once for every particle and body; `Particles.inBody` is gone.
+- **N3.** The lens loop takes a plain square root, and a lens that cannot move a star in the pane by a quarter of a pixel is passed over once, before the stars (`Starfield.within`).
+- **N4.** `Dust.put`, `GameView.dust()`, `BendingGrid.displacement` and `Starfield.draw` without lenses are named in their Javadoc as the tests' specification; the claim that the render probe uses the first two was wrong and is gone.
+- **N6, doors.** The particles and the dust bounce off the level's fixed walls (`WorldView.walls()`), not off its doors, open or shut: exhaust and dust pass through a closed door. The builder's choice for now: a door's shape changes as it moves, and the index of edges is built once for the walls. Whether it shows is for the play test.
+- **N9.** `RenderProbe`'s Javadoc of the speed lines' picture now says what the probe does: a dive past the planet on the same level.
+- **D4, the background's order (the coordinator's decision).** Behind the play field the order is: the stars, with their light bent by the bodies; then part E's back decor; then the grid; then the world (bodies, walls, loose objects). At the merge with part E, `SceneBuilder.addWorld` keeps one background hook, which draws the back decor and then the grid, after the bent stars.
+- **D3 (the coordinator's decision).** The settings format stays at version 3 for W9; `grid` stays a line of `SettingsV2ToV3`.
+
+Tests: `LookValuesTest` (`client-core`, internal) changes each of the eight values and sees the grid's strength, the dust's size, strength and streak, and the speed lines' count, strength and length change with them. `ClientTuningBoundsTest` (FX_R19.05) refuses each bound and takes every shipped value. `LookTuningFormatTest` names three of the new values. `LabSessionTest.noAmountOfPressingInThePanel…` no longer expects a value with a bound to be back where it started after its notches up and down, as it already did not for the simulation's gravity factors: it stops at its ceiling going up, or at its floor going down.
+
+Faults planted, each caught:
+
+| Fault | Caught by |
+|---|---|
+| the grid's strength fixed at 0.12 | `LookValuesTest` |
+| the dust's size fixed | `LookValuesTest` |
+| the speed lines' count fixed | `LookValuesTest` |
+| no ceiling on shares | `ClientTuningBoundsTest` |
+| a body's disc compared by its radius, not its square | `ParticlesAtWallsTest`, `DustTest` |
+| every lens passed over | `BentLightTest` |
+
+The bounds test was seen to fail before the bounds were written; the look test could not compile before the values existed.

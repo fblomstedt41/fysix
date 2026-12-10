@@ -29,7 +29,7 @@ class SpeedLinesTest {
 
   private static List<DrawList.Polyline> lines(SpeedLines lines, ShipState ship, double share) {
     DrawList out = new DrawList();
-    lines.add(ship, share, 640, 360, 12, 1, out);
+    lines.add(ship, share, 640, 360, 12, 1, TUNING, out);
     List<DrawList.Polyline> found = new ArrayList<>();
     for (DrawList.Shape shape : out.shapes()) {
       found.add((DrawList.Polyline) shape);

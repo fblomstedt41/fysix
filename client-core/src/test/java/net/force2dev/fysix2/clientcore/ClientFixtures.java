@@ -190,6 +190,14 @@ final class ClientFixtures {
     v.put("slowdown.size", 3.5);
     v.put("slowdown.pace", 0.35);
     v.put("slowdown.seconds", 0.6);
+    v.put("grid.strength", 0.12);
+    v.put("dust.strength", 0.45);
+    v.put("dust.size", 1.5);
+    v.put("dust.streak", 0.25);
+    v.put("dust.longestStreak", 14.0);
+    v.put("speedLines.count", 8.0);
+    v.put("speedLines.strength", 0.55);
+    v.put("speedLines.length", 46.0);
     return new TuningSet(1, v);
   }
 

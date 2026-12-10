@@ -45,12 +45,20 @@ public final class TuningV8ToV9 implements Migration {
     "speedLines.fullOver",
     "slowdown.size",
     "slowdown.pace",
-    "slowdown.seconds"
+    "slowdown.seconds",
+    "grid.strength",
+    "dust.strength",
+    "dust.size",
+    "dust.streak",
+    "dust.longestStreak",
+    "speedLines.count",
+    "speedLines.strength",
+    "speedLines.length"
   };
 
   private static final double[] VALUES = {
     0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3, 0.4, 4, 8, 4000, 0.6, 0.5, 0.4, 220, 1200,
-    150, 64, 1.5, 40, 0.5, 0.8, 400, 3.5, 0.35, 0.6
+    150, 64, 1.5, 40, 0.5, 0.8, 400, 3.5, 0.35, 0.6, 0.12, 0.45, 1.5, 0.25, 14, 8, 0.55, 46
   };
 
   /** Creates the migration. */

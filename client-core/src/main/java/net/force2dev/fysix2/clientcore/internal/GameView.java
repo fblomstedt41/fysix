@@ -637,13 +637,15 @@ public final class GameView {
             camera.screenY(ship.y() + ship.velocityY() * ahead, height),
             ship.radius() * 2 * camera.zoom(),
             scale,
+            tuning,
             out);
       }
     }
   }
 
   /**
-   * The match's star dust (FX_R14.08), for the tests and the render probe.
+   * The match's star dust (FX_R14.08). The game never asks for it: it is the tests' way to see the
+   * dust the match keeps.
    *
    * @return the dust
    */
@@ -892,7 +894,7 @@ public final class GameView {
             width,
             height,
             calm,
-            tuning.lensStrength(),
+            tuning,
             back -> {
               if (grid) {
                 BendingGrid.add(

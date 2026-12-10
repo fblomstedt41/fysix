@@ -148,6 +148,14 @@
     "speedLines.fullOver" : 400,
     "slowdown.size" : 3.5,
     "slowdown.pace" : 0.35,
-    "slowdown.seconds" : 0.6
+    "slowdown.seconds" : 0.6,
+    "grid.strength" : 0.12,
+    "dust.strength" : 0.45,
+    "dust.size" : 1.5,
+    "dust.streak" : 0.25,
+    "dust.longestStreak" : 14,
+    "speedLines.count" : 8,
+    "speedLines.strength" : 0.55,
+    "speedLines.length" : 46
   }
 }

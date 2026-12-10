@@ -26,6 +26,28 @@ public final class Starfield {
   /** A lens that would move a star less than this many pixels is passed over. */
   private static final double LEAST_BEND = 0.25;
 
+  /**
+   * The lenses that may move a star in the pane by {@link #LEAST_BEND} or more: a lens moves a star
+   * at distance r by less than E² / r, so one whose E² is below that bound at its nearest point of
+   * the pane is passed over once, not for every star.
+   */
+  private static double[] within(double[] lenses, int screenWidth, int screenHeight) {
+    double[] kept = new double[lenses.length];
+    int n = 0;
+    for (int k = 0; k + 2 < lenses.length; k += 3) {
+      double dx = Math.max(0, Math.max(-lenses[k], lenses[k] - screenWidth));
+      double dy = Math.max(0, Math.max(-lenses[k + 1], lenses[k + 1] - screenHeight));
+      double nearest = Math.sqrt(dx * dx + dy * dy);
+      double e = lenses[k + 2];
+      if (e * e >= LEAST_BEND * nearest) {
+        kept[n++] = lenses[k];
+        kept[n++] = lenses[k + 1];
+        kept[n++] = e;
+      }
+    }
+    return java.util.Arrays.copyOf(kept, n);
+  }
+
   /** The surface pull at which a body's lens is {@code lens.strength} of its radius, in e/s². */
   private static final double REFERENCE_PULL = 100;
 
@@ -77,6 +99,8 @@ public final class Starfield {
    * @param out receives the stars
    */
   public static void draw(CameraState camera, int screenWidth, int screenHeight, DrawList out) {
+    // The stars straight, with no body to bend their light: the tests' specification of the
+    // starfield itself. The game draws them through the lenses of its bodies.
     draw(camera, screenWidth, screenHeight, new double[0], out);
   }
 
@@ -102,6 +126,7 @@ public final class Starfield {
     }
     double scale = Camera.screenScale(screenHeight);
     double cell = CELL * scale;
+    lenses = within(lenses, screenWidth, screenHeight);
     for (int layer = 0; layer < PARALLAX.length; layer++) {
       // The layer's own camera position: a fraction of the real one, in screen pixels.
       double originX = camera.x() * camera.zoom() * PARALLAX[layer];
@@ -121,7 +146,7 @@ public final class Starfield {
           for (int k = 0; k + 2 < lenses.length; k += 3) {
             double dx = sx - lenses[k];
             double dy = sy - lenses[k + 1];
-            double r = Math.hypot(dx, dy);
+            double r = Math.sqrt(dx * dx + dy * dy);
             double e = lenses[k + 2];
             if (r <= 0 || e * e < LEAST_BEND * r) {
               continue;

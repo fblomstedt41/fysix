@@ -924,9 +924,10 @@ public final class RenderProbe extends ApplicationAdapter {
   /**
    * W9's part C2 (docs/adr/0105): on a probe level of its own, a heavy planet in thick star dust,
    * with the bending grid and the stars bent round it, after six seconds of the dust's swirl
-   * (game-dust.png). On another, of empty space, player 1 at full thrust to the right until it
-   * flies over the soft limit of speed (game-speedlines.png). On the light's probe level a mine
-   * goes off under player 2, and its wave ripples the grid (game-grid-wave.png).
+   * (game-dust.png); then, on the same level, player 1 started high above the planet's left side
+   * and diving past it at full thrust until it flies over 700 e/s, well over the soft limit of
+   * speed (game-speedlines.png). On the light's probe level a mine goes off under player 2, and its
+   * wave ripples the grid (game-grid-wave.png).
    */
   private void renderEffects() {
     GameSession effects =

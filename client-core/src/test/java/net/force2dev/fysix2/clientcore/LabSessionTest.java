@@ -426,7 +426,9 @@ class LabSessionTest {
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
       }
-      if (!name.startsWith("gravity.")) {
+      // A value that met its ceiling going up, or its floor going down, does not come back where it
+      // started (docs/adr/0105).
+      if (!name.startsWith("gravity.") && !bounded(name)) {
         assertEquals(start, rig.selectedValue(), name + " is back where it started");
       }
       rig.press(Control.PANEL_DOWN);
@@ -435,9 +437,19 @@ class LabSessionTest {
     List<String> values = rig.flights.get(0).tuning();
     int marked = 0;
     for (String line : values) {
-      marked += line.contains("(startvärde") ? 1 : 0;
+      String name = line.substring(0, line.indexOf(' '));
+      marked += line.contains("(startvärde") && !bounded(name) ? 1 : 0;
     }
-    assertEquals(2, marked, "only the two gravity factors ended away from their start: " + values);
+    assertEquals(
+        2,
+        marked,
+        "of the values without bounds, only the two gravity factors ended away: " + values);
+  }
+
+  /** Whether a client value has a ceiling, or a floor above 0 (docs/adr/0105). */
+  private static boolean bounded(String name) {
+    return ClientTuning.names().contains(name)
+        && (ClientTuning.ceiling(name) < Double.POSITIVE_INFINITY || ClientTuning.floor(name) > 0);
   }
 
   @Test

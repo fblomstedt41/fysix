@@ -2,7 +2,6 @@ package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.clientcore.api.Palette;
-import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.Vec2;
 import net.force2dev.fysix2.sim.api.WorldView;
@@ -36,6 +35,9 @@ public final class Particles {
 
   /** The walls the particles bounce off (FX_R05.07). */
   private final WallIndex walls = new WallIndex();
+
+  /** The bodies, read once a frame, at which the particles die (FX_R05.07). */
+  private final BodyDiscs bodies = new BodyDiscs();
 
   /** The bodies passing through the particles push them aside (FX_R05.07). */
   private final Wakes wakes = new Wakes();
@@ -198,6 +200,7 @@ public final class Particles {
    */
   public void update(WorldView view, double seconds, ClientTuning tuning) {
     walls.use(view.walls());
+    bodies.read(view);
     double keep = tuning.particleBounce();
     for (int i = count - 1; i >= 0; i--) {
       age[i] += seconds;
@@ -213,25 +216,12 @@ public final class Particles {
       x[i] += vx[i] * seconds;
       y[i] += vy[i] * seconds;
       walls.bounce(x, y, vx, vy, i, fromX, fromY, keep);
-      if (inBody(view, x[i], y[i])) {
+      if (bodies.inside(x[i], y[i])) {
         remove(i);
       }
     }
     wakes.push(
         view, x, y, vx, vy, count, tuning.particleWakeReach(), tuning.particleWakePush(), seconds);
-  }
-
-  /** Whether a point lies inside one of the world's bodies. */
-  static boolean inBody(WorldView view, double px, double py) {
-    for (int b = 0; b < view.bodyCount(); b++) {
-      BodyState body = view.body(b);
-      double dx = px - body.x();
-      double dy = py - body.y();
-      if (dx * dx + dy * dy < body.radius() * body.radius()) {
-        return true;
-      }
-    }
-    return false;
   }
 
   /**

@@ -34,6 +34,9 @@ class LookTuningFormatTest {
     assertEquals(5.0, old.value("light.starReach"));
     assertEquals(0.4, old.value("particle.bounce"));
     assertEquals(4.0, old.value("particle.wakeReach"));
+    assertEquals(0.12, old.value("grid.strength"));
+    assertEquals(0.45, old.value("dust.strength"));
+    assertEquals(8.0, old.value("speedLines.count"));
     TuningSet shipped;
     try (InputStream in = Files.newInputStream(Path.of("..", "assets", "data", "tuning.json"))) {
       shipped = Formats.readTuning(in, "tuning.json");

@@ -46,15 +46,16 @@ final class GameScene {
       int width,
       int height,
       boolean calm,
-      double lens,
+      ClientTuning tuning,
       java.util.function.Consumer<DrawList> background,
       java.util.function.Consumer<DrawList> level,
       java.util.function.Consumer<DrawList> overEffects) {
     double scale = Camera.screenScale(height);
     DrawList out = new DrawList(SceneBuilder.lineWidth(scale));
     double ahead = alpha * SimConstants.TICK_SECONDS;
-    SceneBuilder.addWorld(view, ahead, camera, width, height, scale, lens, background, out);
-    SceneBuilder.addDust(dust, camera, width, height, scale, out);
+    SceneBuilder.addWorld(
+        view, ahead, camera, width, height, scale, tuning.lensStrength(), background, out);
+    SceneBuilder.addDust(dust, camera, width, height, scale, tuning, out);
     // The level's marks and gates lie on the world, under everything that flies (bildgranskare
     // W5, B2): a ship on a pad or in a gate is drawn whole over them.
     level.accept(out);

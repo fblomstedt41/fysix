@@ -98,13 +98,13 @@ class BendingGridTest {
     assertEquals(40 * 0.75 * 0.3, calm[0], 1e-9, "flash.calm of the ripple");
   }
 
-  /** The grid's lines in a pane: faint lines of the solid colour. */
+  /** The grid's lines in a pane: lines of the solid colour, as faint as grid.strength. */
   private static List<DrawList.Polyline> gridLines(GamePane pane) {
     List<DrawList.Polyline> lines = new ArrayList<>();
     for (DrawList.Shape shape : pane.scene().shapes()) {
       if (shape instanceof DrawList.Polyline line
           && line.colour() == Palette.SOLID
-          && line.strength() == 0.12f) {
+          && line.strength() == (float) ClientFixtures.clientTuning().gridStrength()) {
         lines.add(line);
       }
     }

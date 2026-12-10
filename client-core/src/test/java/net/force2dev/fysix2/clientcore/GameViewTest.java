@@ -1062,7 +1062,10 @@ class GameViewTest {
         if (shape instanceof DrawList.Dot dot && dot.colour() != Palette.WHITE) {
           shapes.add(new float[] {dot.x(), dot.y()});
         } else if (shape instanceof DrawList.Polyline line
-            && !(line.colour() == Palette.SOLID && line.strength() == 0.12f)) {
+            && !(line.colour() == Palette.SOLID
+                && line.strength()
+                    == (float)
+                        read("data/tuning.json", Formats::readTuning).value("grid.strength"))) {
           // The background grid is left out: its squares lie fixed in the world, so a level moved
           // by an offset that is no whole number of squares shows them elsewhere (docs/adr/0105).
           for (int i = 0; i < line.size(); i++) {

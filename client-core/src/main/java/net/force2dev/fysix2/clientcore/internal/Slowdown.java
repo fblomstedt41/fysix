@@ -26,15 +26,6 @@ public final class Slowdown {
   }
 
   /**
-   * Tells whether the match may slow down at all.
-   *
-   * @return true for one player without fewer flashes
-   */
-  public boolean allowed() {
-    return allowed;
-  }
-
-  /**
    * An explosion went off: one as large as {@code slowdown.size} or larger slows the match down,
    * from the start again.
    *

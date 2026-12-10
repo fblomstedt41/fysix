@@ -80,6 +80,14 @@ public final class ClientTuning {
   private double slowdownSize;
   private double slowdownPace;
   private double slowdownSeconds;
+  private double gridStrength;
+  private double dustStrength;
+  private double dustSize;
+  private double dustStreak;
+  private double dustLongestStreak;
+  private double speedLinesCount;
+  private double speedLinesStrength;
+  private double speedLinesLength;
 
   /**
    * The names of the values the client uses.
@@ -158,7 +166,15 @@ public final class ClientTuning {
         "speedLines.fullOver",
         "slowdown.size",
         "slowdown.pace",
-        "slowdown.seconds");
+        "slowdown.seconds",
+        "grid.strength",
+        "dust.strength",
+        "dust.size",
+        "dust.streak",
+        "dust.longestStreak",
+        "speedLines.count",
+        "speedLines.strength",
+        "speedLines.length");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -185,7 +201,64 @@ public final class ClientTuning {
           "light.engineReach",
           "light.explosionReach",
           "light.starReach",
-          "particle.wakeReach");
+          "particle.wakeReach",
+          "dust.size");
+
+  /**
+   * The values that are shares, at most 1: a bounce that kept more than all of the speed would gain
+   * it, a strength above 1 means nothing, and a calm flash or haze above 1 would be brighter than
+   * the full one (docs/adr/0105).
+   */
+  private static final List<String> SHARES =
+      List.of(
+          "particle.bounce",
+          "flash.calm",
+          "light.haze",
+          "grid.strength",
+          "dust.strength",
+          "speedLines.strength",
+          "slowdown.pace");
+
+  /** The most grains of star dust a level may hold: each is kept in memory and moved each frame. */
+  static final double MOST_DUST_GRAINS = 20_000;
+
+  /** The most speed lines round a ship. */
+  static final double MOST_SPEED_LINES = 32;
+
+  /**
+   * The slowest share of its speed a slowdown may take a match to (FX_R14.18): the match loop's own
+   * floor.
+   */
+  static final double LEAST_SLOWDOWN_PACE = net.force2dev.fysix2.session.api.Match.LEAST_SLOWDOWN;
+
+  /**
+   * The largest value a client name may have: 1 for a share, a store's or a count's largest, and no
+   * limit for the others (docs/adr/0105).
+   *
+   * @param name the name of the value
+   * @return the ceiling, or infinity for none
+   */
+  public static double ceiling(String name) {
+    if (SHARES.contains(name)) {
+      return 1;
+    }
+    return switch (name) {
+      case "dust.most" -> MOST_DUST_GRAINS;
+      case "speedLines.count" -> MOST_SPEED_LINES;
+      default -> Double.POSITIVE_INFINITY;
+    };
+  }
+
+  /**
+   * The smallest value a client name may have: the match loop's floor for the slowdown's pace, and
+   * 0 for the others (docs/adr/0105).
+   *
+   * @param name the name of the value
+   * @return the floor
+   */
+  public static double floor(String name) {
+    return name.equals("slowdown.pace") ? LEAST_SLOWDOWN_PACE : 0;
+  }
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -200,6 +273,12 @@ public final class ClientTuning {
     }
     if (value == 0 && POSITIVE.contains(name)) {
       return "must be greater than zero";
+    }
+    if (value > ceiling(name)) {
+      return "must be at most " + ceiling(name) + ": " + value;
+    }
+    if (value < floor(name)) {
+      return "must be at least " + floor(name) + ": " + value;
     }
     return "";
   }
@@ -317,6 +396,14 @@ public final class ClientTuning {
     slowdownSize = set.value("slowdown.size");
     slowdownPace = set.value("slowdown.pace");
     slowdownSeconds = set.value("slowdown.seconds");
+    gridStrength = set.value("grid.strength");
+    dustStrength = set.value("dust.strength");
+    dustSize = set.value("dust.size");
+    dustStreak = set.value("dust.streak");
+    dustLongestStreak = set.value("dust.longestStreak");
+    speedLinesCount = set.value("speedLines.count");
+    speedLinesStrength = set.value("speedLines.strength");
+    speedLinesLength = set.value("speedLines.length");
   }
 
   /**
@@ -399,6 +486,14 @@ public final class ClientTuning {
       case "slowdown.size" -> slowdownSize = value;
       case "slowdown.pace" -> slowdownPace = value;
       case "slowdown.seconds" -> slowdownSeconds = value;
+      case "grid.strength" -> gridStrength = value;
+      case "dust.strength" -> dustStrength = value;
+      case "dust.size" -> dustSize = value;
+      case "dust.streak" -> dustStreak = value;
+      case "dust.longestStreak" -> dustLongestStreak = value;
+      case "speedLines.count" -> speedLinesCount = value;
+      case "speedLines.strength" -> speedLinesStrength = value;
+      case "speedLines.length" -> speedLinesLength = value;
       default -> {
         return false;
       }
@@ -1063,5 +1158,80 @@ public final class ClientTuning {
    */
   public double slowdownSeconds() {
     return slowdownSeconds;
+  }
+
+  /**
+   * How strongly the background grid is drawn, 0 to 1 (FX_R14.10).
+   *
+   * @return the value of {@code grid.strength}
+   */
+  public double gridStrength() {
+    return gridStrength;
+  }
+
+  /**
+   * How strongly a grain of star dust is drawn, fully seen, 0 to 1 (FX_R14.08).
+   *
+   * @return the value of {@code dust.strength}
+   */
+  public double dustStrength() {
+    return dustStrength;
+  }
+
+  /**
+   * How many pixels across a grain of star dust is drawn, at the reference height (FX_R14.08).
+   *
+   * @return the value of {@code dust.size}
+   */
+  public double dustSize() {
+    return dustSize;
+  }
+
+  /**
+   * A moving grain of star dust is drawn as a streak as long as it moves in this many seconds
+   * (FX_R14.08).
+   *
+   * @return the value of {@code dust.streak}
+   */
+  public double dustStreak() {
+    return dustStreak;
+  }
+
+  /**
+   * The longest streak of a grain of star dust, in pixels at the reference height (FX_R14.08).
+   *
+   * @return the value of {@code dust.longestStreak}
+   */
+  public double dustLongestStreak() {
+    return dustLongestStreak;
+  }
+
+  /**
+   * The most speed lines round a ship at once, up to 32, taken to the nearest whole number
+   * (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.count}
+   */
+  public double speedLinesCount() {
+    return speedLinesCount;
+  }
+
+  /**
+   * How strongly a speed line is drawn at full, 0 to 1 (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.strength}
+   */
+  public double speedLinesStrength() {
+    return speedLinesStrength;
+  }
+
+  /**
+   * How long a speed line is at full, in pixels at the reference height; half as long at least
+   * (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.length}
+   */
+  public double speedLinesLength() {
+    return speedLinesLength;
   }
 }

@@ -19,9 +19,6 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 public final class BendingGrid {
 
-  /** How strongly the grid is drawn: faint, under everything else. */
-  static final float STRENGTH = 0.12f;
-
   /** A point is moved at most this share of its way to the nearest body's middle. */
   static final double MOST_TOWARD = 0.8;
 
@@ -35,7 +32,9 @@ public final class BendingGrid {
 
   /**
    * How far the grid's point at a place is moved: toward the bodies by the pull, and outward from
-   * each wave whose front is near.
+   * each wave whose front is near. The game moves the grid's points through {@link #add}, which
+   * reads the world once for all of them; this one point at a time is the tests' specification of
+   * the bend.
    *
    * @param view the world
    * @param x x of the point
@@ -157,6 +156,7 @@ public final class BendingGrid {
     }
     double side = spacing(camera, scale, tuning);
     Field field = new Field(view, tuning, calm);
+    float strength = (float) tuning.gridStrength();
     double halfWidth = screenWidth / 2.0 / camera.zoom() + side;
     double halfHeight = screenHeight / 2.0 / camera.zoom() + side;
     long firstColumn = (long) Math.floor((camera.x() - halfWidth) / side);
@@ -190,7 +190,7 @@ public final class BendingGrid {
         xy[r * 2] = sx[r][c];
         xy[r * 2 + 1] = sy[r][c];
       }
-      out.add(new DrawList.Polyline(xy, false, Palette.SOLID, STRENGTH));
+      out.add(new DrawList.Polyline(xy, false, Palette.SOLID, strength));
     }
     for (int r = 0; r < along; r += PIECES) {
       float[] xy = new float[across * 2];
@@ -198,7 +198,7 @@ public final class BendingGrid {
         xy[c * 2] = sx[r][c];
         xy[c * 2 + 1] = sy[r][c];
       }
-      out.add(new DrawList.Polyline(xy, false, Palette.SOLID, STRENGTH));
+      out.add(new DrawList.Polyline(xy, false, Palette.SOLID, strength));
     }
   }
 }

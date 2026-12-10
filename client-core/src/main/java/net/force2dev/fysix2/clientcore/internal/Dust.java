@@ -29,6 +29,7 @@ public final class Dust {
   private final SplittableRandom random;
   private final WallIndex walls = new WallIndex();
   private final Wakes wakes = new Wakes();
+  private final BodyDiscs bodies = new BodyDiscs();
   private double[] x = new double[0];
   private double[] y = new double[0];
   private double[] vx = new double[0];
@@ -80,6 +81,7 @@ public final class Dust {
     vy = new double[wanted];
     age = new double[wanted];
     walls.use(view.walls());
+    bodies.read(view);
     count = wanted;
     for (int i = 0; i < count; i++) {
       place(view, i);
@@ -102,7 +104,7 @@ public final class Dust {
     for (int t = 0; t < TRIES; t++) {
       x[i] = random.nextDouble() * view.width();
       y[i] = random.nextDouble() * view.height();
-      if (!Particles.inBody(view, x[i], y[i]) && !walls.inside(x[i], y[i])) {
+      if (!bodies.inside(x[i], y[i]) && !walls.inside(x[i], y[i])) {
         break;
       }
     }
@@ -112,8 +114,9 @@ public final class Dust {
   }
 
   /**
-   * Puts one grain where it is wanted, moving as given and fully seen, for the tests and the
-   * pictures of the render probe. It takes the place of the grain of that number.
+   * Puts one grain where it is wanted, moving as given and fully seen. The game never calls it: it
+   * is the tests' way to set a grain up exactly, part of their specification of the dust. It takes
+   * the place of the grain of that number.
    *
    * @param i 0 to {@link #count()} - 1
    * @param px x of the grain
@@ -143,6 +146,7 @@ public final class Dust {
       return;
     }
     walls.use(view.walls());
+    bodies.read(view);
     double pull = tuning.dustGravity();
     double swirl = tuning.dustSwirl();
     double settle = Math.exp(-tuning.dustDrag() * seconds);
@@ -224,7 +228,7 @@ public final class Dust {
           || y[i] < 0
           || x[i] > view.width()
           || y[i] > view.height()
-          || Particles.inBody(view, x[i], y[i])) {
+          || bodies.inside(x[i], y[i])) {
         place(view, i);
       }
     }

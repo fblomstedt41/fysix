@@ -13,15 +13,6 @@ import net.force2dev.fysix2.sim.api.ShipState;
  */
 public final class SpeedLines {
 
-  /** The most lines round a ship at once. */
-  static final int LINES = 8;
-
-  /** How strongly a line is drawn at full. */
-  static final float STRENGTH = 0.55f;
-
-  /** A line is this many pixels long at the reference height at full, half as long at least. */
-  private static final double LENGTH = 46;
-
   /** The lines lie within this many of the ship's drawn lengths of it, across its way and along. */
   private static final double ACROSS = 2.2;
 
@@ -91,8 +82,8 @@ public final class SpeedLines {
   }
 
   /**
-   * Adds a ship's lines: as many of {@link #LINES} as its share, each along its way, streaming
-   * backward past it.
+   * Adds a ship's lines: as many of {@code speedLines.count} as its share, as strong and as long as
+   * the tuning says, each along its way, streaming backward past it.
    *
    * @param ship the ship
    * @param share how strongly it shows its speed, 0 to 1
@@ -100,6 +91,7 @@ public final class SpeedLines {
    * @param y the ship's middle on the screen
    * @param shipPixels how long the ship is drawn, in pixels
    * @param scale the screen's size against the reference screen
+   * @param tuning the client's values
    * @param out receives the lines
    */
   public void add(
@@ -109,6 +101,7 @@ public final class SpeedLines {
       float y,
       double shipPixels,
       double scale,
+      ClientTuning tuning,
       DrawList out) {
     if (share <= 0) {
       return;
@@ -117,8 +110,8 @@ public final class SpeedLines {
     double dirX = speed > 1 ? ship.velocityX() / speed : Math.cos(ship.heading());
     double dirY = speed > 1 ? ship.velocityY() / speed : Math.sin(ship.heading());
     double size = Math.max(shipPixels, 8 * scale);
-    double length = LENGTH * scale * (0.5 + 0.5 * share);
-    int lines = (int) Math.ceil(LINES * share);
+    double length = tuning.speedLinesLength() * scale * (0.5 + 0.5 * share);
+    int lines = (int) Math.ceil(Math.rint(tuning.speedLinesCount()) * share);
     for (int k = 0; k < lines; k++) {
       // Each line has a place across the way of its own, and streams from ahead to behind.
       double across = (((k * 0.618034) % 1.0) * 2 - 1) * ACROSS * size;
@@ -136,7 +129,7 @@ public final class SpeedLines {
               },
               false,
               Palette.WHITE,
-              (float) (STRENGTH * share)));
+              (float) (tuning.speedLinesStrength() * share)));
     }
   }
 }
