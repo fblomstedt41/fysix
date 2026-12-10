@@ -1,6 +1,6 @@
 # 0080 The ships and weapons of W8
 
-**Status:** in force, with an addendum after the merge with part B (2026-12-09, `0083`). 2026-12-04. Wave W8, part A. Changes `format.api` (weapon format 4, ship format 4, tuning format 8; `SpreadDef`, `HomingDef`, `BeamDef`) and `sim.api` (`Ability.JUMP`, `Ability.SHIELD_PULSE`; `SimEvent.Beamed`, `Jumped`, `ShieldPulsed`; `ShipStatus.abilityCharge`), and adds to `ai.api` a second `Bots.duel`. Written in English at the customer's request.
+**Status:** in force, with an addendum after the merge with part B (2026-12-09, `0083`) and one on the Scout's engine (2026-12-10, `0090`). 2026-12-04. Wave W8, part A. Changes `format.api` (weapon format 4, ship format 4, tuning format 8; `SpreadDef`, `HomingDef`, `BeamDef`) and `sim.api` (`Ability.JUMP`, `Ability.SHIELD_PULSE`; `SimEvent.Beamed`, `Jumped`, `ShieldPulsed`; `ShipStatus.abilityCharge`), and adds to `ai.api` a second `Bots.duel`. Written in English at the customer's request.
 
 ## Context
 
@@ -182,3 +182,11 @@ Part B, the team modes (`0081`), was merged onto this part; `0083` records how. 
 - **Tuning format 8 has seven names:** these five and part B's `mode.reach` and `collect.carry`, in one `TuningV7ToV8`. The reference sums are this note's: part B's two are summed only in a team mode.
 - **The recording:** a slot of a team mode's line names its team after its class, as a sixth field.
 - **`lab-screen.png`** reads "(92 till nedanför)", not "(90 till nedanför)": seven names more than W7's.
+
+## Addendum, 2026-12-10: the Scout's engine is `0090`'s
+
+The W8 gate's requirements audit, round 2 (N9), found that this note's class table still gives the Scout's engine as 1 900 and its acceleration as 279, with no pointer to the change after it.
+
+- **The Scout's engine is 2 150, not 1 900,** since `0090` (N5): FX_R03.04's 25 % is read there as the classes are flown, with full magazines and each piece of equipment, and the Scout and the Fighter missed it with the old engine. `0090`'s table is the current one for the Scout: bare with a full tank **316.2 e/s²**, as it starts 226.3–233.7 e/s², turn rate 360 °/s unchanged. The other classes are as in the table above, and so is the balance table's "before" column; `0090` has the balance after.
+- **The Scout now departs further from chapter 3.** Chapter 3's class table (`kravspecifikation.md`) gives the Scout 280 e/s² empty. This note's table gave 279 (280), within a hair of it; the Scout now has 316, 13 % above. `0090` does not mention chapter 3's table.
+- **Question for the customer,** added to this note's first question: the Scout's acceleration bare is now 316 e/s² against chapter 3's 280, so that it differs from the Fighter by a quarter as the two are flown. Is that acceptable, or should the 25 % come from elsewhere (`0090` tried the turn rate, 400 °/s, and it broke the duel balance against the Defender)?

@@ -1,6 +1,6 @@
 # 0088 The W8 gate fix round
 
-**Status:** in force. 2026-12-10. Wave W8, the gate. Written in English at the customer's request. Adds one method to `ai.api` (`Rival.personality()`), and changes `format.api` and a file format: bots format 3 (`BotsDef.Behaviour`'s four team values, `FormatVersion.BOTS`). The rest is tests, two refusals (`DuelRecording`, `Tuning`) and documents.
+**Status:** in force. 2026-12-10. With an addendum of 2026-12-10 on the requirements audit's second round. Wave W8, the gate. Written in English at the customer's request. Adds one method to `ai.api` (`Rival.personality()`), and changes `format.api` and a file format: bots format 3 (`BotsDef.Behaviour`'s four team values, `FormatVersion.BOTS`). The rest is tests, two refusals (`DuelRecording`, `Tuning`) and documents.
 
 ## Context
 
@@ -123,3 +123,30 @@ No requirement changes status. Each defect of the audits is closed by the tests 
 
 Nothing in this round changes what a player sees or hears in the game: the tests are new, the bots fly by the same values, the recording's refusal and the tuning check only refuse what the game never writes. In the flight lab, the panel now moves `collect.carry` by one a notch. The open questions of `0084` (7 and 8, new) are the customer's.
 
+
+## Addendum, 2026-12-10: the requirements audit, round 2
+
+The gate's requirements audit ran a second round on `w8` at `e978efa` (`gate8/reports/krav-runda-2.md`): no obstacle, two defects (D1, D2) and fourteen notes. This round closed both defects and eight notes. The method is the one above: write the missing assertion, plant the auditor's own fault (its K-number in the report's fault table), see the new test fail, put the fault back from a copy or with `git checkout` of the file it went into, and see the test pass. Each fault was planted alone and run against the test's own class.
+
+| Item | Requirement (status) | Test | Fault planted | Result with the fault | Commit |
+|---|---|---|---|---|---|
+| D1: the jump along the nose only from rest | FX_R06.04.11 (klar) | `JumpAndPulseTest.aShipMovingAcrossItsNoseJumpsAlongTheNoseNotAlongItsTravel`: thrust along +x, the nose turned to 120°, the jump while coasting | K01, the jump along the velocity when the ship moves faster than 1 e/s (`Abilities.jump`) | caught: "along the nose ==> expected: <-60.0…> but was: <120.0>" | `028fc5e` |
+| D2: the role and description tests read 16 levels, not 29 | FX_R01.08 (pågår) | `ShippedLevelsTest`'s two FX_R01.08 tests now read 28 levels: `GameData.LEVELS` and the levels of the campaigns' missions, and ask that no other file under `assets/levels` but the flight lab's is left out | K17, Belägringen's role `sling`; K18, "en slunga" in Kristallringen's description | K17 caught: "Belägringen says in its description that gravity is slung"; K18 caught by `everyLevelsDescriptionNamesNoRoleForItsGravityButTheOneItsFileGives` | `eda0814` |
+| N2: the equipment chosen in a team mode | FX_R13.10 (klar) | `TeamClassesGameTest.everyModeWithPlayersChoicesFliesTheClassChosen` now chooses "bombare, broms" and asserts the brake as well as the bomber's radius in all nine modes | K20, the team modes flying the afterburner whatever is chosen (`GameMatch`) | caught: "Strid: the brake ==> expected: <BRAKE> but was: <AFTERBURNER>" | `ba2dd29` |
+| N3: a crushed flag, not only the ball | FX_R07.13 (klar) | `TeamModesTest.aDroppedFlagCrushedByAMovingBodyIsPutBackAtHomeWhenThePlaceIsClear`: a dropped flag held in the ball test's pocket by a zone, crushed by the moon, put back anchored at home | K06, a crushed object lost only if it is the ball (`TeamPlay.lost`) | caught: "the crushed flag was taken out" | `7b68419` |
+| N4: the way home not level | FX_R09.01.05 (klar) | `BroughtBackDryTest.aShotBelowAShipBroughtBackDryFromAboveItsStartFliesOn`: ship 0 drifts straight up, a shot lies on the way down | K23, the recorded start reset along x only (`World.bringBackDry`) | caught: "from above: at rest … expected: <0.0> but was: <2.727…>" (the shot met it on the swept way) | `7b68419` |
+| N5: returning one's own flag through a wall | FX_R04.18 (pågår) | `TakingObjectsTest.aShipDoesNotReturnItsOwnDroppedFlagThroughAWall`: a dropped flag held against a wall 0.1 and 1 e thick, the ship against the far face within reach; returned with no wall | K09, the wall check skipped for a ship touching its own team's flag (`TeamPlay.touch`) | caught: "not through a wall 0.1 e thick ==> expected: <false> but was: <true>" | `7b68419` |
+| N6: a pad ends the count of flying dry | none (a rule of `0090`, not a requirement's clause) | `StrandedInTeamModesTest.aPadThatFillsTheTankEndsTheCountOfFlyingDry`: two dry flights, each shorter than `mode.dryTime` and together longer, with a fuel pad between them | K24, the count not reset when the tank is filled (`TeamPlay.stillDry`) | caught: "flight 1: not brought back, 9.98 s dry in all" | `7b68419` |
+| N10: a hunter passes by its own team | FX_R07.03.17 (klar) | `MotherShipTest.aHuntingMotherShipPassesByAShipOfItsOwnTeamAndHuntsTheOther`: its own team's fighter nearer than the other team's | K02, the hunter takes the nearest ship of any team (`MotherShips.target`) | caught: "it turned its nose to the other team's ship ==> expected: <0.0> but was: <164.4>" | `7b68419` |
+| N9: `0080`'s class table | FX_R03.04 (klar) | – (a document) | – | `0080` has an addendum: the Scout's engine is `0090`'s 2 150, its acceleration 316 e/s² against chapter 3's 280, as a question for the customer | this addendum's commit |
+| N11: `moduler.md`'s lab row | – | – (a document) | – | the row names `AbilitiesScene` | this addendum's commit |
+
+**What D2 found in the mission levels.** Four levels whose role is `resource` (Kometbanan, Kristallringen, Skuggsidan, Spärren) said "Gravitationen är verktyget", which names no role of FX_R01.08's list; they now say "Gravitationen är resursen, ett verktyg: …". The test's word for an obstacle now takes "hindret" as well as "hinder" (Budvägen, Blyklotet, Härden), and its rule for a sling now takes a body in orbit as well as one with a sling bonus (Månporten). `0091`'s addendum has the detail, and corrects its "all 29 shipped levels".
+
+**Tags.** N4's test cites FX_R09.01.05, as the level test beside it does (the audit's N13 on such thin tags stands). N6's test cites no requirement: it holds a rule of `0090`, and no requirement's text names the pad or the count. N3's, N5's, N10's and N2's cite the requirement the audit placed the note under.
+
+**Statuses.** No requirement changes status. FX_R06.04.11 stays `klar`: its clause "i nosens riktning" is now shown for a ship whose travel and nose differ. FX_R01.08 and FX_R04.18 stay `pågår`.
+
+**Not done in this round, as the caller asked:** N1 (FX_R12.09's bot half held only by the slow `PersonalityTest`), N7 (a lost load and a goal to collect without a base), N8 (the radar's part of the shared camera's safe area), N12 (the balance proof read, not run), N13 (thin tags) and N14 (the pulse sparing its sender held only by the lab). They are for the gate report or the bots round.
+
+**Not covered.** The flight lab's level, `flyglabb.json`, is not read by `ShippedLevelsTest`: it is the lab's, and its description names no role. Nothing here was flown or looked at: whether a jump in flight feels right, and whether "resursen, ett verktyg" reads well, are for the play test.
