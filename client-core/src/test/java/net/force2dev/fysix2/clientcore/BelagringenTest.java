@@ -6,10 +6,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MotherShipDef;
+import net.force2dev.fysix2.format.api.PartDef;
+import net.force2dev.fysix2.format.api.PathDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.GoalStatus;
 import net.force2dev.fysix2.sim.api.MotherShipState;
+import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
@@ -116,5 +125,144 @@ class BelagringenTest {
         match.told(SimEvent.ObjectDestroyed.class).stream()
             .noneMatch(d -> d.id().equals("Härskaren.kärna")));
     assertTrue(mission.goals().stream().allMatch(g -> !g.id().equals("kärnan") || g.required()));
+  }
+
+  /**
+   * When a part of Härskaren was destroyed, in the mission's seconds; not a number if it was not.
+   */
+  private static double destroyedAt(MissionRun.Match match, String part) {
+    for (SimEvent.ObjectDestroyed gone : match.told(SimEvent.ObjectDestroyed.class)) {
+      if (gone.id().equals("Härskaren." + part)) {
+        return gone.tick() * SimConstants.TICK_SECONDS;
+      }
+    }
+    return Double.NaN;
+  }
+
+  private static String text(String id) {
+    return MissionRun.mission(FILE).texts().stream()
+        .filter(text -> text.id().equals(id))
+        .findFirst()
+        .orElseThrow()
+        .text();
+  }
+
+  @Test
+  @Krav({"FX_R09.16", "FX_R12.08"})
+  void theTurretAndTheEngineAreNotKnockedOutForThePlayerByBlowingUpTheCoreFirst() {
+    // The W8 gate's mission review, D2 (docs/adr/0091): when the core goes, every part left breaks
+    // up, and that ticked the goals for the turret and the engine. Its plan B: the hangar, then the
+    // bow and the generator from ahead, then the hull section babord3 and the core behind it from
+    // port, the turret and the engine never fired at. Before, it was won with three stars at 81.8
+    // s.
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    Siege planned =
+        new Siege(
+            MissionRun.weapon("cannon"),
+            List.of("hangar", "bog", "sköld", "babord3", "kärna"),
+            List.of(-100.0, 0.0, 0.0, 90.0, 90.0));
+    match.fly(planned, 300, () -> match.mission().over());
+    double core = destroyedAt(match, "kärna");
+    String told =
+        (match.mission().won() ? "won" : "lost")
+            + " at "
+            + match.mission().seconds()
+            + " s with "
+            + match.mission().stars()
+            + " stars; the core went at "
+            + core
+            + " s";
+    assertFalse(Double.isNaN(core), "the plan blew up the core: " + told);
+    assertEquals(core, destroyedAt(match, "aktertorn-babord"), "the turret broke up with it");
+    assertEquals(core, destroyedAt(match, "motor"), "and the engine");
+    assertTrue(match.mission().over(), told);
+    assertFalse(match.mission().won(), "won without the turret and the engine: " + told);
+    assertEquals(
+        "för tidigt", match.told(SimEvent.MissionText.class).getLast().id(), "and told why");
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theTextAfterTheEngineSendsThePlayerToTheSideTheCoreIsOpenFrom() {
+    // The review's D3: the text told when the engine goes said to fire at the core from ahead,
+    // where the armour (500 hull) and the hull sections cover it, and followed, the core went 58.4
+    // s after the engine. A pilot that does what the texts say, the core from the side `motor`
+    // names, wins, with the core gone soon after the engine.
+    String after = text("motor");
+    double side = after.contains("bakifrån") ? 180 : after.contains("framifrån") ? 0 : Double.NaN;
+    assertFalse(Double.isNaN(side), "the text names a side: " + after);
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    Siege following =
+        new Siege(
+            MissionRun.weapon("cannon"),
+            List.of("hangar", "bog", "sköld", "aktertorn-babord", "motor", "kärna"),
+            List.of(-100.0, 0.0, 0.0, 120.0, 180.0, side));
+    match.fly(following, 300, () -> match.mission().over());
+    double engine = destroyedAt(match, "motor");
+    double core = destroyedAt(match, "kärna");
+    String told =
+        (match.mission().won() ? "won" : "lost")
+            + " at "
+            + match.mission().seconds()
+            + " s; the engine went at "
+            + engine
+            + " s and the core at "
+            + core
+            + " s";
+    assertTrue(match.mission().won(), told);
+    assertTrue(core - engine < 20, "the core went soon after the engine: " + told);
+  }
+
+  @Test
+  @Krav("FX_R01.08")
+  void theLevelCallsItsGravityAShelterOnlyIfABodyStandsWithinTheTurretsReachOfTheirTrack() {
+    // The review's D4: the level's role was a shelter, its description and the briefing said that
+    // no turret fires through the planet Skyddet; but the planet lay 988 e from the turrets' track,
+    // and they reach 450 e, so no ship within their reach ever had it between itself and them.
+    // Worked out from the files: each turret's track along the mother ship's path, and how near
+    // each body's surface comes to it.
+    LevelDef level = MissionRun.level(FILE);
+    MotherShipDef mother = level.motherShips().get(0);
+    String path = "data/ships/" + mother.ship() + ".json";
+    ShipDef carrier =
+        Formats.readShip(new java.io.ByteArrayInputStream(MissionRun.bytes(path)), path);
+    PathDef way =
+        level.paths().stream().filter(p -> p.id().equals(mother.path())).findFirst().orElseThrow();
+    double nearest = Double.MAX_VALUE;
+    double reach = 0;
+    for (PartDef part : carrier.mother().parts()) {
+      if (!part.kind().equals(PartDef.TURRET)) {
+        continue;
+      }
+      WeaponDef gun = MissionRun.weapon(part.weapon());
+      reach = Math.max(reach, gun.muzzleSpeed() * gun.life());
+      for (int k = 0; k + 1 < way.points().size(); k++) {
+        Point a = way.points().get(k);
+        Point b = way.points().get(k + 1);
+        double heading = Math.atan2(b.y() - a.y(), b.x() - a.x());
+        // The turret's place beside the path, the mother ship heading along it.
+        double ox = part.x() * Math.cos(heading) - part.y() * Math.sin(heading);
+        double oy = part.x() * Math.sin(heading) + part.y() * Math.cos(heading);
+        for (BodyDef body : level.bodies()) {
+          double surface =
+              toSegment(body.x(), body.y(), a.x() + ox, a.y() + oy, b.x() + ox, b.y() + oy)
+                  - body.radius();
+          nearest = Math.min(nearest, surface);
+        }
+      }
+    }
+    boolean shelters = nearest < reach;
+    String told = "the nearest body's surface is " + nearest + " e from a turret's track";
+    assertEquals(shelters, level.gravityRole().equals("shelter"), told);
+    assertEquals(shelters, MissionRun.mission(FILE).briefing().contains("ett skydd"), told);
+    assertEquals(shelters, level.description().contains("ett skydd"), told);
+  }
+
+  /** How far a point lies from a segment. */
+  private static double toSegment(double x, double y, double x0, double y0, double x1, double y1) {
+    double dx = x1 - x0;
+    double dy = y1 - y0;
+    double t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(x - x0 - t * dx, y - y0 - t * dy);
   }
 }

@@ -79,7 +79,7 @@ class SamlarenTest {
     }
     assertTrue(top > giant.radius(), "the atmosphere lies over the ground");
     assertTrue(deepest[0] > top, "and never down in the atmosphere: " + deepest[0]);
-    // The scripted pilot's run: 3 stars (39 s, 8 units of fuel, no damage).
+    // The scripted pilot's run: 3 stars (41 s, 8.5 units of fuel, no damage).
     assertEquals(3, result.stars(), result.told());
     assertEquals(3, result.kept());
   }

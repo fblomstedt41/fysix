@@ -115,7 +115,7 @@
     "y": 0
   },
   "deadlyWalls": false,
-  "description": "Två månar går runt en planet, ett halvt varv från varandra. Gravitationen är ett hinder som rör sig: zonen att hålla är en bana runt en måne och följer med den, och den som håller den måste gå i bana med månen; kristallerna ligger där planeten drar.",
+  "description": "Två månar går runt en planet, ett halvt varv från varandra. Gravitationen är ett hinder som rör sig: zonen att hålla är en bana runt en måne och följer med den, och den som håller den måste hålla takten med månen. Baserna och de flesta kristallerna ligger utanför dragen; bara de fyra närmast planeten känner den, och svagt.",
   "builder": "Fysix 2",
   "edge": "wall",
   "drag": 0,

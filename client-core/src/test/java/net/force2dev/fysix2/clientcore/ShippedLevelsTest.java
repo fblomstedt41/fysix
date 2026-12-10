@@ -86,6 +86,26 @@ class ShippedLevelsTest {
     assertEquals(WORDS.size(), roles.size(), "every role is used by some level: " + roles);
   }
 
+  @Test
+  @Krav("FX_R01.08")
+  void everyLevelsDescriptionNamesNoRoleForItsGravityButTheOneItsFileGives() throws IOException {
+    // The W8 gate's level review, N4 (docs/adr/0091): Vågskålen's file said sling and its
+    // description "både hinder och resurs", and Fyrklövern's "ett skydd och en slunga". A reader
+    // is told one role, the file's. The word for none, "ingen", is a common word, and not asked.
+    List<String> wrong = new ArrayList<>();
+    for (LevelDef level : levels()) {
+      String said = level.description().toLowerCase(Locale.ROOT);
+      for (Map.Entry<String, String> role : WORDS.entrySet()) {
+        if (!role.getKey().equals(level.gravityRole())
+            && !role.getKey().equals("none")
+            && said.contains(role.getValue())) {
+          wrong.add(level.name() + " is " + level.gravityRole() + " and says " + role.getValue());
+        }
+      }
+    }
+    assertEquals(List.of(), wrong);
+  }
+
   /** The ends of a gate's line across its direction. */
   private static double[] ends(net.force2dev.fysix2.format.api.GateDef gate) {
     double a = Math.toRadians(gate.directionDegrees());

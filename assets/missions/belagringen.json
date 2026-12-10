@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Belägringen",
   "level" : "levels/belagringen.json",
-  "briefing" : "Moderskeppet Härskaren går mot stationen i öster, och når det dit är stationen förlorad. Det är byggt i delar: skrovsektioner, fyra kanontorn, en sköldgenerator, en hangar, en motor och en kärna, och varje del slås ut för sig. Så länge sköldgeneratorn står tar skölden skadan först, och kärnan tar ingen skada alls. Bogsektionen skyddar generatorn framifrån. Tornen når bara 450 e: håll avståndet och skjut på håll. Slå ut sköldgeneratorn, aktertornet på babordssidan, motorn innan Härskaren når stationen, och sist kärnan. Hangaren släpper jaktskepp så länge den står. Planeten Skyddet norr om vägen är ett skydd: inget torn skjuter genom den.",
+  "briefing" : "Moderskeppet Härskaren går mot stationen i öster, och når det dit är stationen förlorad. Det är byggt i delar: skrovsektioner, fyra kanontorn, en sköldgenerator, en hangar, en motor och en kärna, och varje del slås ut för sig. Så länge sköldgeneratorn står tar skölden skadan först, och kärnan tar ingen skada alls. Bogsektionen skyddar generatorn framifrån. Tornen når bara 450 e: håll avståndet och skjut på håll. Slå ut sköldgeneratorn, aktertornet på babordssidan, motorn innan Härskaren når stationen, och sist kärnan: går kärnan före tornet och motorn tar den dem med sig, och då är uppdraget förlorat. Hangaren släpper jaktskepp så länge den står.",
   "start" : {
     "ship" : "fighter",
     "ability" : "afterburner",
@@ -10,7 +10,7 @@
     "lives" : 3
   },
   "timeLimit" : 300.0,
-  "counters" : [ ],
+  "counters" : [ "utslagna" ],
   "flags" : [ ],
   "timers" : [ ],
   "texts" : [ {
@@ -24,13 +24,16 @@
     "text" : "Tornet är tyst. Motorn sitter i aktern: skjut den bakifrån innan Härskaren når stationen."
   }, {
     "id" : "motor",
-    "text" : "Motorn är utslagen och Härskaren står still. Kärnan ligger öppen bakom generatorn: skjut den framifrån."
+    "text" : "Motorn är utslagen och Härskaren står still. Kärnan ligger öppen bakifrån, i luckan där motorn satt: skjut den därifrån."
   }, {
     "id" : "framme",
     "text" : "Härskaren nådde stationen."
   }, {
     "id" : "igen",
     "text" : "Skeppet gick förlorat. Håll dig utom tornens räckhåll, 450 e, och skjut jaktskeppen först."
+  }, {
+    "id" : "för tidigt",
+    "text" : "Kärnan gick innan tornet och motorn var utslagna, och tog dem med sig. De skulle slås ut först."
   } ],
   "goals" : [ {
     "id" : "skölden",
@@ -290,6 +293,90 @@
     } ],
     "repeat" : true,
     "delay" : 0.0
+  }, {
+    "id" : "kärnan för tidigt",
+    "when" : {
+      "type" : "destroyed",
+      "object" : "Härskaren.kärna",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "compare" : "<",
+      "value" : 2.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "för tidigt",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    }, {
+      "type" : "end",
+      "name" : "",
+      "object" : "",
+      "option" : "lost",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tornet utslaget",
+    "when" : {
+      "type" : "destroyed",
+      "object" : "Härskaren.aktertorn-babord",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "option" : "add",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 1.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "motorn utslagen",
+    "when" : {
+      "type" : "destroyed",
+      "object" : "Härskaren.motor",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ ],
+    "actions" : [ {
+      "type" : "counter",
+      "name" : "utslagna",
+      "object" : "",
+      "option" : "add",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 1.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
   } ],
   "stars" : [ {
     "seconds" : 0.0,
@@ -305,5 +392,5 @@
     "damage" : 60.0
   } ],
   "summaryWon" : "Härskaren är borta: sköldgeneratorn, tornet, motorn och sist kärnan, del för del.",
-  "summaryLost" : "Härskaren står kvar, eller nådde stationen. Skjut bogen och sköldgeneratorn framifrån på håll, tornet ovanifrån, motorn bakifrån innan den når stationen, och sist kärnan."
+  "summaryLost" : "Härskaren stod kvar, nådde stationen eller sprängdes innan tornet och motorn var utslagna. Skjut bogen och sköldgeneratorn framifrån på håll, tornet ovanifrån, motorn bakifrån innan den når stationen, och sist kärnan."
 }

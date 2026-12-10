@@ -61,6 +61,9 @@ final class Mission {
   private static final int HELD = 1;
   private static final int HOME = 2;
 
+  /** Held by a player whose ship was destroyed before it brought it home (docs/adr/0091). */
+  private static final int GONE = 3;
+
   private static final int COUNTER = 0;
   private static final int GOAL = 1;
   private static final int TIMER = 2;
@@ -132,7 +135,10 @@ final class Mission {
   private final double[][] slingSwept;
   private final boolean[][] slingTouched;
 
-  /** For each of the level's pickups: not held, held by the players, or brought home. */
+  /**
+   * For each of the level's pickups: not held, held by the players, brought home, or lost with the
+   * ship that held it.
+   */
   private final int[] pickupState;
 
   /** For each of the level's pickups held: the player who holds it; -1 for none (FX_R09.12). */
@@ -273,6 +279,10 @@ final class Mission {
         if (MissionDef.Goal.PROTECT.equals(goal.type())
             || MissionDef.Goal.DELIVER.equals(goal.type())) {
           goal.objects().forEach(name -> add(needed, name));
+        }
+        if (MissionDef.Goal.COLLECT.equals(goal.type())) {
+          // A goal to collect counts every pickup of the level (docs/adr/0091).
+          level.pickups().forEach(pickup -> add(needed, pickup.id()));
         }
       }
       for (MissionDef.Event event : def.events()) {
@@ -457,6 +467,25 @@ final class Mission {
       if (!lost[w] && isLost(w)) {
         lost[w] = true;
         lostNow.add(watched.get(w));
+      }
+    }
+    for (SimEvent event : world) {
+      if (event instanceof SimEvent.Destroyed d && player(d.slot())) {
+        loseLoad(d.slot());
+      }
+    }
+  }
+
+  /**
+   * What a player's ship holds and has not brought home is lost with the ship, and only what it
+   * holds: a teammate's load is its own (FX_R09.12, docs/adr/0091).
+   */
+  private void loseLoad(int slot) {
+    for (int p = 0; p < pickupState.length; p++) {
+      if (pickupState[p] == HELD && holder[p] == slot) {
+        pickupState[p] = GONE;
+        holder[p] = -1;
+        lostNow.add(level.pickups().get(p).id());
       }
     }
   }
@@ -758,7 +787,7 @@ final class Mission {
       }
       n +=
           goal.place().isEmpty()
-              ? (pickupState[p] != NOT_HELD ? 1 : 0)
+              ? (pickupState[p] == HELD || pickupState[p] == HOME ? 1 : 0)
               : (pickupState[p] == HOME ? 1 : 0);
     }
     return n;
@@ -1152,7 +1181,7 @@ final class Mission {
       case MissionDef.Condition.HAS -> {
         int p = pickups.index(condition.object());
         // A cargo is held on a player's tether (FX_R10.04.17, FX_R09.12).
-        yield p >= 0 ? pickupState[p] != NOT_HELD : towed(condition.object());
+        yield p >= 0 ? pickupState[p] == HELD || pickupState[p] == HOME : towed(condition.object());
       }
       case MissionDef.Condition.TIME -> compare(time * DT, condition.compare(), condition.value());
       case MissionDef.Condition.DIFFICULTY -> condition.name().equals(difficulty);
@@ -1730,7 +1759,7 @@ final class Mission {
     }
     List<String> holding = new ArrayList<>();
     for (int p = 0; p < pickupState.length; p++) {
-      if (pickupState[p] != NOT_HELD) {
+      if (pickupState[p] == HELD || pickupState[p] == HOME) {
         holding.add(level.pickups().get(p).id());
       }
     }
@@ -1757,7 +1786,10 @@ final class Mission {
   private int countCollected(MissionDef.Goal goal) {
     int n = 0;
     for (int state : pickupState) {
-      n += goal.place().isEmpty() ? (state != NOT_HELD ? 1 : 0) : (state == HOME ? 1 : 0);
+      n +=
+          goal.place().isEmpty()
+              ? (state == HELD || state == HOME ? 1 : 0)
+              : (state == HOME ? 1 : 0);
     }
     return n;
   }

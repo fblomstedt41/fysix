@@ -173,10 +173,24 @@ class SnalskjutsTest {
    * @param out the ship's speed when it first came out of the giant's pull; -1 if it never did
    * @param promised the ship's speed in each frame just after the text "runt" was told
    * @param lane the ship's speed when it came into the lane; -1 if it never did
+   * @param fastest the ship's highest speed out of the giant's pull; -1 if it never came out
    */
-  private record Try(MissionRun.Match match, double out, List<Double> promised, double lane) {}
+  private record Try(
+      MissionRun.Match match, double out, List<Double> promised, double lane, double fastest) {}
 
   private static Try burnFrom(double from, boolean brake) {
+    return burnFrom(from, brake, 0.1, false);
+  }
+
+  /**
+   * A try as {@link #burnFrom(double, boolean)} flies it, with some of what the goal allows kept
+   * back from the burn, and that rest burnt along the flight once out of the giant's pull, up to
+   * the lane's speed, when the pilot tops up.
+   *
+   * @param keep how much of what the goal allows is kept back from the burn
+   * @param topUp whether the rest is burnt out of the pull
+   */
+  private static Try burnFrom(double from, boolean brake, double keep, boolean topUp) {
     MissionDef mission = MissionRun.mission(FILE);
     double budget = MissionScripts.goal(mission, "leden").fuelLimit();
     LevelDef level = MissionRun.level(FILE);
@@ -189,6 +203,8 @@ class SnalskjutsTest {
     boolean[] pushed = {false};
     double[] out = {-1};
     double[] into = {-1};
+    double[] fastest = {-1};
+    double asked = MissionScripts.goal(mission, "leden").minSpeed();
     List<Double> promised = new ArrayList<>();
     int[] heard = {0};
     match.fly(
@@ -204,6 +220,9 @@ class SnalskjutsTest {
           if (out[0] < 0 && r > range) {
             out[0] = ship.speed();
           }
+          if (r > range) {
+            fastest[0] = Math.max(fastest[0], ship.speed());
+          }
           if (into[0] < 0 && MissionScripts.inside(lane, ship.x(), ship.y())) {
             into[0] = ship.speed();
           }
@@ -215,6 +234,15 @@ class SnalskjutsTest {
           }
           heard[0] = match.events.size();
           double burnt = flight.view().mission().fuel();
+          if (topUp && r > range) {
+            // Out of the pull below the lane's speed, the rest along the flight, up to it.
+            if (pushed[0] && burnt < budget - 0.03 && ship.speed() < asked + 1) {
+              if (flight.turnTo(Math.atan2(ship.velocityY(), ship.velocityX())) < Flight.EXACT) {
+                flight.push(ship.velocityX(), ship.velocityY(), Flight.EXACT);
+              }
+            }
+            return;
+          }
           if (!pushed[0] && frame[0]++ % 6 == 0) {
             // Where the path ahead comes nearest the giant, with the engine off, as the script's
             // push looks.
@@ -237,7 +265,7 @@ class SnalskjutsTest {
             return;
           }
           pushed[0] |= burnt > 0.05;
-          if (flight.view().mission().seconds() >= from && burnt < budget - 0.1) {
+          if (flight.view().mission().seconds() >= from && burnt < budget - keep) {
             if (flight.turnTo(Math.atan2(ship.velocityY(), ship.velocityX())) < Flight.EXACT) {
               flight.push(ship.velocityX(), ship.velocityY(), Flight.EXACT);
             }
@@ -251,7 +279,7 @@ class SnalskjutsTest {
         },
         mission.timeLimit() + 5,
         () -> match.mission().over());
-    return new Try(match, out[0], promised, into[0]);
+    return new Try(match, out[0], promised, into[0], fastest[0]);
   }
 
   /** How a try ended, in a line; and what is wrong with how it ended, if anything. */
@@ -348,6 +376,52 @@ class SnalskjutsTest {
     assertEquals("leden", braked.match().told(SimEvent.MissionText.class).getLast().id(), how);
     assertTrue(
         braked.match().mission().fuel() <= MissionScripts.goal(mission, "leden").fuelLimit());
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aTryOutOfThePullJustUnderTheLanesSpeedThatTopsUpToItIsNotEndedForBeingSlow() {
+    // The W8 gate's mission review, D6 (docs/adr/0091): out of the giant's pull, the engine brings
+    // a ship to the lane's 450 and no further, and the lane takes 450. Its flight M4: the burn from
+    // 14.5 to 35.5 s with some of the allowance kept back, and that rest burnt along the flight
+    // once out of the pull. Eleven of twelve came out at 401 to 449.8 and were told at once that
+    // the try was over; nine then reached 450 within the allowance, were told "runt", and were
+    // ended six seconds after the first text all the same. Now a try that reaches the lane's
+    // speed out of the pull goes on, and every try still ends before the clock with its reason
+    // on the board.
+    MissionDef mission = MissionRun.mission(FILE);
+    double asked = MissionScripts.goal(mission, "leden").minSpeed();
+    double budget = MissionScripts.goal(mission, "leden").fuelLimit();
+    List<String> table = new ArrayList<>();
+    List<String> wrong = new ArrayList<>();
+    int slowThenFast = 0;
+    for (double from : new double[] {14.5, 15.0, 15.5, 34.0, 34.5, 35.5}) {
+      for (double keep : new double[] {0.1, 0.3}) {
+        String at = from + " s, " + keep + " kept";
+        Try flown = burnFrom(from, false, keep, true);
+        String how = ended(flown, at, wrong);
+        List<String> texts =
+            flown.match().told(SimEvent.MissionText.class).stream().map(t -> t.id()).toList();
+        boolean fast = flown.fastest() >= asked && flown.match().mission().fuel() <= budget;
+        slowThenFast += fast && texts.contains("sakta") ? 1 : 0;
+        if (fast && !flown.match().mission().won() && texts.getLast().equals("sakta")) {
+          wrong.add(at + ": reached " + round(flown.fastest()) + " out of the pull, and was ended");
+        }
+        table.add(how + ", fastest out of the pull " + round(flown.fastest()) + ", texts " + texts);
+      }
+    }
+    assertEquals(List.of(), wrong, String.join("; ", table));
+    assertTrue(slowThenFast > 0, "some came out slow and topped up: " + String.join("; ", table));
+    // The text told when a ship comes out slow says what the lane takes and what the engine can
+    // still give, not that the try is over.
+    String slow =
+        mission.texts().stream()
+            .filter(text -> text.id().equals("sakta"))
+            .findFirst()
+            .orElseThrow()
+            .text();
+    assertFalse(slow.contains("Försöket är över"), slow);
+    assertTrue(slow.contains("når motorn 450"), slow);
   }
 
   @Test

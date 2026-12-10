@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.clientcore;
 
 import java.io.ByteArrayInputStream;
+import java.util.List;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
@@ -17,7 +18,9 @@ import net.force2dev.fysix2.sim.api.WorldView;
  * station with the mother ship at a stand on the side its target part is open to, out of every
  * turret's reach, and fires at the part, leading it by the mother ship's motion: the nose section
  * and then the shield generator behind it from ahead, the port stern turret from above and astern,
- * the engine from astern, and the core from ahead once the generator is gone.
+ * the engine from astern, and the core from astern, through the gap the engine leaves
+ * (docs/adr/0091). A test's pilot may instead follow a plan of its own: parts, each from a side of
+ * its own.
  */
 final class Siege implements MissionPilot {
 
@@ -44,6 +47,12 @@ final class Siege implements MissionPilot {
   /** The part the pilot fires at in a test of a shortcut, by its own name; empty for the goals'. */
   private final String only;
 
+  /** A test's plan: the parts in their order, by their own names; empty for the goals'. */
+  private final List<String> plan;
+
+  /** The side each part of the plan is fired at from, in degrees from the mother ship's nose. */
+  private final List<Double> sides;
+
   Siege(WeaponDef cannon) {
     this(cannon, "");
   }
@@ -53,8 +62,26 @@ final class Siege implements MissionPilot {
    * shows is not enough.
    */
   Siege(WeaponDef cannon, String only) {
+    this(cannon, only, List.of(), List.of());
+  }
+
+  /**
+   * A pilot that knocks out the parts of a plan in its order, each fired at from its own side, the
+   * hangar first while it stands, whatever the goals say: a test's way through the mission.
+   *
+   * @param cannon the weapon fired
+   * @param plan the parts, by their own names, in the order they are fired at
+   * @param sides the side each is fired at from, in degrees from the mother ship's nose
+   */
+  Siege(WeaponDef cannon, List<String> plan, List<Double> sides) {
+    this(cannon, "", plan, sides);
+  }
+
+  private Siege(WeaponDef cannon, String only, List<String> plan, List<Double> sides) {
     this.cannon = cannon;
     this.only = only;
+    this.plan = List.copyOf(plan);
+    this.sides = List.copyOf(sides);
     this.dogfighter =
         Bots.duel(
             Formats.readBots(
@@ -93,7 +120,9 @@ final class Siege implements MissionPilot {
     String target =
         standing(mother, "hangar")
             ? "hangar"
-            : only.isEmpty() ? target(flight.goal(), mother) : only.replace(ASTERN, "");
+            : !plan.isEmpty()
+                ? planned(mother)
+                : only.isEmpty() ? target(flight.goal(), mother) : only.replace(ASTERN, "");
     MotherShipState.Part part = part(mother, target);
     if (part == null || part.destroyed()) {
       flight.meet(
@@ -107,7 +136,9 @@ final class Siege implements MissionPilot {
     }
     double side =
         mother.heading()
-            + (only.endsWith(ASTERN) && !target.equals("hangar") ? Math.PI : side(target));
+            + (plan.contains(target)
+                ? Math.toRadians(sides.get(plan.indexOf(target)))
+                : only.endsWith(ASTERN) && !target.equals("hangar") ? Math.PI : side(target));
     double standX = part.x() + Math.cos(side) * STAND;
     double standY = part.y() + Math.sin(side) * STAND;
     ShipState ship = flight.ship();
@@ -189,6 +220,16 @@ final class Siege implements MissionPilot {
       flight.fire();
     }
     return true;
+  }
+
+  /** The first part of the plan still standing; empty when every one is down. */
+  private String planned(MotherShipState mother) {
+    for (String part : plan) {
+      if (standing(mother, part)) {
+        return part;
+      }
+    }
+    return "";
   }
 
   /** The part a goal asks for: the nose section first, which covers the shield generator. */

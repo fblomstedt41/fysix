@@ -163,3 +163,6 @@ New probe images, not references, in `client-gdx/build/render`: **`game-atmosphe
 
 **Correction (requirement audit part B, N5).** "Consequences" above says FX_R09.01 stays in progress because "every mode of its table but the mother ship's is now done, and that one is part C's". Chapter 9's table has no mode of the mother ship. What keeps FX_R09.01 in progress is the table's "Sandlåda, 1–4": the sandbox is the flight lab's, flown by one (FX_R09.13), and the game's list of modes has none. The status is unchanged; only its reason was wrong. `0088` records the round.
 
+## Addendum 2026-12-10: a ship's load is its own (`0091`)
+
+"Collect counts the pickups the players hold together" stands, with one change: a pickup that a player's ship holds and has not brought home is lost when that ship is destroyed. It leaves `MissionStatus.held`, counts for no goal, and is told to the trigger `lost`. So Samlaren's rule (a ship lost with crystals on board loses the mission, an empty one costs a life) holds for each ship of two to four, and a seat nobody flies stands where nothing pulls. `0091` has the reasons and the flights.

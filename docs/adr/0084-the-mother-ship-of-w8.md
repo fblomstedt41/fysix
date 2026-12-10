@@ -230,3 +230,10 @@ The W8 gate's requirement audit (part A, notes 4 and 5) and its image review (N1
 7. **Chapter 3's mother-ship row:** should the shipped carrier meet the row (mass 5 000 or more, 20 e/s², 30 °/s, a shield per part), or should the row be changed to what the game ships (4 000, 8 e/s², 8 °/s, one shield held up by the generator)?
 8. **A turret with the spreader:** should it fire the spreader's whole fan, as a ship does, instead of one shot?
 
+## Addendum 2026-12-10: Belägringen after the W8 gate's mission review (`0091`)
+
+- **The order holds.** Blowing up the core before the aft turret and the engine broke them up and ticked their goals; the mission now ends lost when the core goes first, and says why.
+- **The text after the engine** names the core's open side, astern, where it said ahead.
+- **The planet Skyddet is gone.** It lay 998 e from the turrets' track against their 450 e reach and sheltered from nothing; the level's gravity role is now `none`.
+
+`0091` has the reasons, the tests and the flights.
