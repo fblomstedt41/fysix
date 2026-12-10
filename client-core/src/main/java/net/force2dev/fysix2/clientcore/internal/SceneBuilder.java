@@ -178,7 +178,8 @@ public final class SceneBuilder {
 
   /**
    * Adds the exhaust and the sparks, each in the colour and strength of its age (FX_R14.07). The
-   * flight lab and the game's panes both draw them here.
+   * flight lab and the game's panes both draw them here. A particle outside the pane is left out,
+   * since drawing it would cost a shape for nothing (docs/adr/0105).
    */
   static void addParticles(
       Particles particles,
@@ -187,14 +188,17 @@ public final class SceneBuilder {
       int screenHeight,
       double scale,
       DrawList out) {
+    float spark = (float) Math.max(scale, 2.0 * camera.zoom());
+    float puff = (float) Math.max(scale, 6.0 * camera.zoom());
     for (int i = 0; i < particles.count(); i++) {
-      out.add(
-          new DrawList.Dot(
-              camera.screenX(particles.x(i), screenWidth),
-              camera.screenY(particles.y(i), screenHeight),
-              (float) Math.max(scale, (particles.smoke(i) ? 6.0 : 2.0) * camera.zoom()),
-              particles.colour(i),
-              particles.strength(i)));
+      boolean smoke = particles.smoke(i);
+      float size = smoke ? puff : spark;
+      float x = camera.screenX(particles.x(i), screenWidth);
+      float y = camera.screenY(particles.y(i), screenHeight);
+      if (x < -size || y < -size || x > screenWidth + size || y > screenHeight + size) {
+        continue;
+      }
+      out.add(new DrawList.Dot(x, y, size, particles.colour(i), particles.strength(i)));
     }
   }
 

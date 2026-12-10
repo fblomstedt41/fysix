@@ -61,6 +61,9 @@ public final class ClientTuning {
   private double lightStarReach;
   private double lightHaze;
   private double flashCalm;
+  private double particleBounce;
+  private double particleWakeReach;
+  private double particleWakePush;
 
   /**
    * The names of the values the client uses.
@@ -120,7 +123,10 @@ public final class ClientTuning {
         "light.star",
         "light.starReach",
         "light.haze",
-        "flash.calm");
+        "flash.calm",
+        "particle.bounce",
+        "particle.wakeReach",
+        "particle.wakePush");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -146,7 +152,8 @@ public final class ClientTuning {
           "feat.shownSeconds",
           "light.engineReach",
           "light.explosionReach",
-          "light.starReach");
+          "light.starReach",
+          "particle.wakeReach");
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -259,6 +266,9 @@ public final class ClientTuning {
     lightStarReach = set.value("light.starReach");
     lightHaze = set.value("light.haze");
     flashCalm = set.value("flash.calm");
+    particleBounce = set.value("particle.bounce");
+    particleWakeReach = set.value("particle.wakeReach");
+    particleWakePush = set.value("particle.wakePush");
   }
 
   /**
@@ -322,6 +332,9 @@ public final class ClientTuning {
       case "light.starReach" -> lightStarReach = value;
       case "light.haze" -> lightHaze = value;
       case "flash.calm" -> flashCalm = value;
+      case "particle.bounce" -> particleBounce = value;
+      case "particle.wakeReach" -> particleWakeReach = value;
+      case "particle.wakePush" -> particleWakePush = value;
       default -> {
         return false;
       }
@@ -804,5 +817,33 @@ public final class ClientTuning {
    */
   public double flashCalm() {
     return flashCalm;
+  }
+
+  /**
+   * The share of its speed across a wall that a particle or a grain of dust keeps as it bounces off
+   * it (FX_R05.07).
+   *
+   * @return the value of {@code particle.bounce}
+   */
+  public double particleBounce() {
+    return particleBounce;
+  }
+
+  /**
+   * How far a passing body pushes the particles and the dust aside, in its radii (FX_R05.07).
+   *
+   * @return the value of {@code particle.wakeReach}
+   */
+  public double particleWakeReach() {
+    return particleWakeReach;
+  }
+
+  /**
+   * How hard a passing body pushes the particles and the dust aside, per second (FX_R05.07).
+   *
+   * @return the value of {@code particle.wakePush}
+   */
+  public double particleWakePush() {
+    return particleWakePush;
   }
 }

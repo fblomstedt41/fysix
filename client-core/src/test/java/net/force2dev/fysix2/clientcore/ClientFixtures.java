@@ -171,6 +171,9 @@ final class ClientFixtures {
     v.put("light.starReach", 5.0);
     v.put("light.haze", 0.1);
     v.put("flash.calm", 0.3);
+    v.put("particle.bounce", 0.4);
+    v.put("particle.wakeReach", 4.0);
+    v.put("particle.wakePush", 8.0);
     return new TuningSet(1, v);
   }
 

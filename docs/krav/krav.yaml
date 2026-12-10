@@ -499,7 +499,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R05.08
     text: "En tryckvåg ska ge alla föremål den passerar en knuff utåt från centrum, i omvänd proportion till föremålets massa (kapitel 14)."
     prio: Ska

@@ -15,7 +15,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 75 | 80 | 0 |
 | W8 | 40 | 30 | 31 | 0 |
-| W9 | 30 | 0 | 7 | 0 |
+| W9 | 30 | 1 | 8 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
 
@@ -427,7 +427,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
 | FX_R04.25 | Bör | planerad | – | – |
-| FX_R05.07 | Bör | planerad | – | – |
+| FX_R05.07 | Bör | klar | `ParticlesAtWallsTest.aSparkBouncesOffAWallKeepingPartOfItsSpeedAcrossIt`, `ParticlesAtWallsTest.aParticleThatReachesAFixedBodyDies`, `ParticlesAtWallsTest.particlesSwirlAsideForAShipPassingThroughThem`, `ParticlesAtWallsTest.aLooseRockPassingThroughSmokePushesItAsideAndTheShipsOwnExhaustIsNotPushed` | – |
 | FX_R07.03.18 | Bör | planerad | – | – |
 | FX_R07.11 | Bör | planerad | – | – |
 | FX_R08.17 | Kan | planerad | – | – |
