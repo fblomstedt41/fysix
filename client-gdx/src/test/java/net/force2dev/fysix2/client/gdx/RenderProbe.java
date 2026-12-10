@@ -292,6 +292,7 @@ public final class RenderProbe extends ApplicationAdapter {
           List.of(new WorldStage(swatches)));
     }
     renderFlash();
+    renderInterfaceGlow();
     // The full chain as the game draws it (bildgranskare W9 A, D2): the front, the two lights of
     // lit.png with the shipped haze, and the shipped glow; and the same frame without each stage's
     // part, so that a test can see each stage act on its own.
@@ -372,6 +373,47 @@ public final class RenderProbe extends ApplicationAdapter {
     FLASH_X - 12f,
     FLASH_Y - 11f
   };
+
+  /** Where the interface's glow probe draws its filled yellow disc, and how large. */
+  static final float INTERFACE_X = 200f;
+
+  static final float INTERFACE_Y = 150f;
+
+  static final float INTERFACE_RADIUS = 40f;
+
+  /**
+   * A filled yellow disc, as large as the thick strokes of big text, drawn in the interface's layer
+   * and laid over the ground with the glow as the game ships it (FX_R16.16, docs/adr/0103,
+   * addendum).
+   */
+  private void renderInterfaceGlow() {
+    ClientTuning tuning = shippedTuning();
+    DrawList list = new DrawList(1.6f);
+    list.add(
+        new DrawList.Disc(INTERFACE_X, INTERFACE_Y, INTERFACE_RADIUS, true, Palette.YELLOW, 1f));
+    net.force2dev.fysix2.client.gdx.render.OverlayPainter overlay =
+        new net.force2dev.fysix2.client.gdx.render.OverlayPainter();
+    net.force2dev.fysix2.client.gdx.render.InterfaceLayer layer =
+        new net.force2dev.fysix2.client.gdx.render.InterfaceLayer(WIDTH, HEIGHT);
+    FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, WIDTH, HEIGHT, false);
+    try {
+      layer.draw(
+          new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), Lights.glow(tuning)),
+          (w, h) -> overlay.paint(list, w, h, ColourVision.NORMAL));
+      screen.begin();
+      Gdx.gl.glClearColor(
+          Palette.BACKGROUND.red(), Palette.BACKGROUND.green(), Palette.BACKGROUND.blue(), 1f);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+      layer.present(0, 0, WIDTH, HEIGHT);
+      Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, WIDTH, HEIGHT);
+      screen.end();
+      write("interface-glow.png", pixels);
+    } finally {
+      screen.dispose();
+      layer.dispose();
+      overlay.dispose();
+    }
+  }
 
   /**
    * An explosion's flash at its first brightness, as the game draws it, a filled white disc, with
