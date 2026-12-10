@@ -1,5 +1,6 @@
 // Conventions shared by every Java module: Java 21 toolchain, warnings as errors, Error Prone,
 // formatting and JUnit.
+import java.time.Duration
 import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
@@ -62,6 +63,9 @@ tasks.register<Test>("timedTest") {
   testClassesDirs = project.the<SourceSetContainer>()["test"].output.classesDirs
   classpath = project.the<SourceSetContainer>()["test"].runtimeClasspath
   useJUnitPlatform { includeTags("timed") }
+  // Three tests of a few seconds each: a run that stands still fails by name instead of holding up
+  // quick (docs/adr/0087, addendum of 2026-12-10).
+  timeout = Duration.ofMinutes(10)
 }
 
 val slowTest =
@@ -71,6 +75,14 @@ val slowTest =
       testClassesDirs = project.the<SourceSetContainer>()["test"].output.classesDirs
       classpath = project.the<SourceSetContainer>()["test"].runtimeClasspath
       useJUnitPlatform { includeTags("slow") }
+      // The longest slow class takes about 13 minutes alone and the whole of ai's slowTest about 25:
+      // an hour stops a run that hangs with a failure that names the task, where one once stood
+      // ten hours with no verdict. The JVM gets the fast tests' heap and collector, so that a slow
+      // run does not take a quarter of the machine's memory beside other builds (docs/adr/0087,
+      // addendum of 2026-12-10).
+      timeout = Duration.ofMinutes(60)
+      maxHeapSize = "1g"
+      jvmArgs("-XX:+UseSerialGC")
     }
 
 tasks.named("check") { dependsOn(slowTest) }

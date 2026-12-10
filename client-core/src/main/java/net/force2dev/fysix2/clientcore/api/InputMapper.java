@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.clientcore.api;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -326,23 +327,25 @@ public final class InputMapper {
   /**
    * Which controls of a gamepad drive each action in a match (docs/adr/0095): the left stick
    * steers, the right trigger gives gas, and the rest are buttons. An action with two controls is
-   * driven by either.
+   * driven by either. Fixed at start-up: the map cannot be changed, and its lists are immutable.
    */
-  private static final Map<Action, List<PadControl>> PAD_LAYOUT = new EnumMap<>(Action.class);
+  private static final Map<Action, List<PadControl>> PAD_LAYOUT = padLayout();
 
-  static {
-    PAD_LAYOUT.put(Action.TURN_LEFT, List.of(PadControl.LEFT_STICK));
-    PAD_LAYOUT.put(Action.TURN_RIGHT, List.of(PadControl.LEFT_STICK));
-    PAD_LAYOUT.put(Action.THRUST, List.of(PadControl.RIGHT_TRIGGER));
-    PAD_LAYOUT.put(Action.RETRO, List.of(PadControl.LEFT_STICK_PRESS));
-    PAD_LAYOUT.put(Action.FIRE, List.of(PadControl.A, PadControl.RIGHT_BUMPER));
-    PAD_LAYOUT.put(Action.ABILITY, List.of(PadControl.B, PadControl.LEFT_BUMPER));
-    PAD_LAYOUT.put(Action.SECONDARY, List.of(PadControl.X));
-    PAD_LAYOUT.put(Action.TETHER, List.of(PadControl.LEFT_TRIGGER));
-    PAD_LAYOUT.put(Action.ZOOM_FULL, List.of(PadControl.Y));
-    PAD_LAYOUT.put(Action.ZOOM_IN, List.of(PadControl.DPAD_UP));
-    PAD_LAYOUT.put(Action.ZOOM_OUT, List.of(PadControl.DPAD_DOWN));
-    PAD_LAYOUT.put(Action.MAP, List.of(PadControl.BACK));
+  private static Map<Action, List<PadControl>> padLayout() {
+    Map<Action, List<PadControl>> layout = new EnumMap<>(Action.class);
+    layout.put(Action.TURN_LEFT, List.of(PadControl.LEFT_STICK));
+    layout.put(Action.TURN_RIGHT, List.of(PadControl.LEFT_STICK));
+    layout.put(Action.THRUST, List.of(PadControl.RIGHT_TRIGGER));
+    layout.put(Action.RETRO, List.of(PadControl.LEFT_STICK_PRESS));
+    layout.put(Action.FIRE, List.of(PadControl.A, PadControl.RIGHT_BUMPER));
+    layout.put(Action.ABILITY, List.of(PadControl.B, PadControl.LEFT_BUMPER));
+    layout.put(Action.SECONDARY, List.of(PadControl.X));
+    layout.put(Action.TETHER, List.of(PadControl.LEFT_TRIGGER));
+    layout.put(Action.ZOOM_FULL, List.of(PadControl.Y));
+    layout.put(Action.ZOOM_IN, List.of(PadControl.DPAD_UP));
+    layout.put(Action.ZOOM_OUT, List.of(PadControl.DPAD_DOWN));
+    layout.put(Action.MAP, List.of(PadControl.BACK));
+    return Collections.unmodifiableMap(layout);
   }
 
   /**

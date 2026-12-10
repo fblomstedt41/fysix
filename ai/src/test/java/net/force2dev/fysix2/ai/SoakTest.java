@@ -397,11 +397,17 @@ class SoakTest {
     int[] teams = new int[ships];
     List<PersonalitiesDef.Personality> who = new ArrayList<>();
     List<String> names = new ArrayList<>();
-    // Seated as the game seats a seat's bot and the free places after it (client-core's
-    // DuelSetup, docs/adr/0096): the first place flies a named bot that turns with the seed, and
-    // the others take the data's team order, skipping that one's name (at most eight ships, so
-    // no name comes twice). The teams alternate by place, as the setup makes them, so every named
-    // bot plays on both sides of the team order's split.
+    // Not the game's seating, on purpose. In the game (client-core's DuelSetup.nameBots and
+    // botNameOf, docs/adr/0096) a seat's bot is that seat's own named opponent, always the same
+    // one, and the free places after the four seats take the data's team order without the seats'
+    // names; so each named bot is always on the same side. Here the first place stands for a seat
+    // that flies a bot, and its named bot turns with the seed, so that over the seeds every named
+    // bot flies that place and plays on both sides of the team order's split, and the soak's
+    // team-0 share says something about the order. The other places follow the game's rule: the
+    // team order, skipping the first place's name (at most eight ships, so no name comes twice),
+    // and the teams alternate by place. Nothing ties this copy to DuelSetup, which ai's tests
+    // cannot see; client-core's TeamSeatsTest shows the game's own seating (gate architecture
+    // review, round 3, N3).
     PersonalitiesDef.Personality first = named.get((int) (seed % named.size()));
     List<String> free = new ArrayList<>(GameBots.personalities().teamOrder());
     free.remove(first.name());
