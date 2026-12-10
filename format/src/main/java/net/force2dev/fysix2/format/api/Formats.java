@@ -16,6 +16,7 @@ import net.force2dev.fysix2.format.internal.LevelV5ToV6;
 import net.force2dev.fysix2.format.internal.LevelV6ToV7;
 import net.force2dev.fysix2.format.internal.LevelV7ToV8;
 import net.force2dev.fysix2.format.internal.Migration;
+import net.force2dev.fysix2.format.internal.PersonalitiesV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV2ToV3;
@@ -457,7 +458,11 @@ public final class Formats {
   public static PersonalitiesDef readPersonalities(InputStream in, String source) {
     return StandingsChecks.personalities(
         JsonCodec.read(
-            in, source, PersonalitiesDef.class, NO_MIGRATIONS, FormatVersion.PERSONALITIES),
+            in,
+            source,
+            PersonalitiesDef.class,
+            List.of(new PersonalitiesV1ToV2()),
+            FormatVersion.PERSONALITIES),
         source);
   }
 

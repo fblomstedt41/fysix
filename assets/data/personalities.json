@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 1,
+  "formatVersion" : 2,
   "keepAway" : 1,
   "effects" : [
     {
@@ -94,5 +94,6 @@
       "aggression" : 0.4,
       "caution" : 0.2
     }
-  ]
+  ],
+  "teamOrder" : [ "Gry", "Frej", "Holger", "Ada", "Bruno", "Dag", "Esme", "Cleo" ]
 }

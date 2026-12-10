@@ -203,7 +203,7 @@ class NullsTest {
     if (path.equals("data/standings.json")) {
       return new Kind(Formats::readStandings, StandingsDef.class);
     }
-    if (path.equals("data/personalities.json")) {
+    if (path.matches("data/(v\\d+/)?personalities\\.json")) {
       return new Kind(Formats::readPersonalities, PersonalitiesDef.class);
     }
     return null;

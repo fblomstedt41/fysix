@@ -40,7 +40,7 @@ class RivalsInTheGameTest {
         new DuelSetup(
             data.levelNames("duel"), data.levelNames("race"), data.ruleNames(), data.ruleLives());
     setup.carry(data.classes);
-    setup.nameBots(List.of("Ada", "Bruno", "Cleo", "Dag"));
+    setup.nameBots(List.of("Ada", "Bruno", "Cleo", "Dag"), List.of("Ada", "Bruno", "Cleo", "Dag"));
     // Two bots, medium, on the first duel level.
     setup.tournamentMatch(
         0,
@@ -98,7 +98,7 @@ class RivalsInTheGameTest {
     for (var bot : data.personalities.bots()) {
       named.add(bot.name());
     }
-    setup.nameBots(named);
+    setup.nameBots(named, data.personalities.teamOrder());
     List<List<String>> team = new java.util.ArrayList<>();
     for (String mode : net.force2dev.fysix2.format.api.LevelDef.TEAM_MODES) {
       team.add(data.levelNames(mode));
@@ -128,12 +128,24 @@ class RivalsInTheGameTest {
             texts,
             java.util.Collections.nCopies(4, null));
     assertEquals(16, match.players.size());
-    // The seat's bot is Cleo, the third; the free places take the others in order, then the list
-    // again, each name with its number.
+    // The seat's bot is Cleo, the third; the free places take the others in the data's team order
+    // (docs/adr/0096), then the list again, each name with its number.
     List<String> bots =
         List.of(
-            "Cleo", "Ada", "Bruno", "Dag", "Esme", "Frej", "Gry", "Holger", "Ada 2", "Bruno 2",
-            "Cleo 2", "Dag 2", "Esme 2", "Frej 2");
+            "Cleo",
+            "Gry",
+            "Frej",
+            "Holger",
+            "Ada",
+            "Bruno",
+            "Dag",
+            "Esme",
+            "Gry 2",
+            "Frej 2",
+            "Holger 2",
+            "Ada 2",
+            "Bruno 2",
+            "Dag 2");
     assertEquals(bots, match.botNames.subList(2, 16));
     assertEquals(bots, match.names.subList(2, 16), "named in the results' rows");
     assertEquals(14, match.rivals.size(), "each of the fourteen a named opponent");
@@ -141,10 +153,10 @@ class RivalsInTheGameTest {
       assertEquals(bots.get(k), match.rivals.get(k).name());
     }
     // A second name flies with the first one's personality: each rival is made with the traits
-    // of the named bot whose name it bears, "Cleo 2" with Cleo's.
-    assertEquals("Cleo 2", setup.botNameOf(match.players.get(12)));
-    assertEquals("Cleo", setup.botPersonalityOf(match.players.get(12)));
-    assertEquals("Ada", setup.botPersonalityOf(match.players.get(3)));
+    // of the named bot whose name it bears, "Holger 2" with Holger's.
+    assertEquals("Holger 2", setup.botNameOf(match.players.get(12)));
+    assertEquals("Holger", setup.botPersonalityOf(match.players.get(12)));
+    assertEquals("Gry", setup.botPersonalityOf(match.players.get(3)));
     for (int k = 0; k < bots.size(); k++) {
       PersonalitiesDef.Personality first =
           data.personalities.bot(bots.get(k).replaceFirst(" \\d+$", ""));

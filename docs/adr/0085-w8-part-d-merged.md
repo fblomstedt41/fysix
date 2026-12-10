@@ -1,6 +1,6 @@
 # 0085 W8's part D merged
 
-**Status:** in force. 2026-12-09. Wave W8: part D (`0082`, the ranking list, the tournament and the named bots) merged onto parts A and B (`0083`). Changes no `api` package and no file format beyond what `0082` brought; decides where the grudge meets a team mode's priority target, and how the bots of a team mode's free places are named. Written in English at the customer's request. (`0084` is the mother ship's, part C, built at the same time.)
+**Status:** in force, with an addendum on the free places' order (2026-12-10, `0096`). 2026-12-09. Wave W8: part D (`0082`, the ranking list, the tournament and the named bots) merged onto parts A and B (`0083`). Changes no `api` package and no file format beyond what `0082` brought; decides where the grudge meets a team mode's priority target, and how the bots of a team mode's free places are named. Written in English at the customer's request. (`0084` is the mother ship's, part C, built at the same time.)
 
 ## Context
 
@@ -105,3 +105,7 @@ A recording names a bot by its level (`easy`, `medium`, `hard`) or as the racing
 ### What only a person can judge
 
 Whether sixteen bots with eight names and their numbers read well in the results; whether a cautious bot that turns away from a flag carrier is a character or a weak teammate; whether a grudge should ever beat a flag carrier.
+
+## Addendum, 2026-12-10: the free places' order (`0096`)
+
+The free places no longer take the named bots in the data's order but in the order the named opponents' file gives for them, `teamOrder` (format 2), which deals the bots to the two teams so that one person with bots does not always face the same four (telemetry W8 round 2, D4). The rule is otherwise as above: the names no seat's bot has, then the list again, each with its number. A file of format 1 gets its bots' order, the seating described above.

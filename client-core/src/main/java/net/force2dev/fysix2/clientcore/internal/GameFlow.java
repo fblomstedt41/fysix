@@ -218,7 +218,7 @@ public final class GameFlow {
             data.ruleNames(),
             data.ruleLives());
     made.carry(data.classes);
-    made.nameBots(botNames(data));
+    made.nameBots(botNames(data), data.personalities.teamOrder());
     made.missionRules(data.standardRules(MatchSetup.MISSION));
     // A mission takes as many players as its level has start points, at most four (FX_R09.12).
     List<Integer> most = new ArrayList<>();
