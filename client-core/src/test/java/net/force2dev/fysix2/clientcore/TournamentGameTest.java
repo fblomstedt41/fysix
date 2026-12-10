@@ -325,7 +325,7 @@ class TournamentGameTest {
     game.playUntilResults(200);
     MenuScreen results = game.menu();
     assertTrue(results != null, "the match ended");
-    assertTrue(results.title().startsWith("Blå lag vann  0 - 3"), results.title());
+    assertTrue(results.title().startsWith("Blå laget vann  0 - 3"), results.title());
     // Each pair on different teams is one game, from the ratings before the match: Anna (1100)
     // loses to Bo (1000), -20 and +20; Carl (new, 1000) loses to Bo, -16 and +16. Anna and Carl
     // are teammates, not rated against each other (else Anna -4 and Carl +4 more); the bot is no

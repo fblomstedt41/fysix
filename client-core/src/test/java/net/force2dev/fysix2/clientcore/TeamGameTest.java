@@ -97,7 +97,8 @@ class TeamGameTest {
     assertTrue(shown.stream().anyMatch(l -> l.contains(" s kvar, först till 3")), shown.toString());
     assertTrue(shown.contains("Er flagga står hemma"), shown.toString());
     String title = game.menu().title();
-    assertTrue(title.startsWith("Oavgjort") || title.contains("lag vann"), "the results: " + title);
+    assertTrue(
+        title.startsWith("Oavgjort") || title.contains("laget vann"), "the results: " + title);
     assertTrue(title.matches(".* \\d+ - \\d+"), "with the points: " + title);
     Replay recorded = game.recordings.get(0);
     assertTrue(recorded.header().setup().startsWith("flag/3/120 "), recorded.header().setup());

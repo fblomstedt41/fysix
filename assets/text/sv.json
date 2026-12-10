@@ -1230,7 +1230,7 @@
     "hud.carriesCrystals" : "Kristaller {0} av {1}",
     "hud.towsBall" : "Du drar bollen",
     "results.teamDraw" : "Oavgjort  {0}",
-    "results.teamWon" : "{0} lag vann  {1}",
+    "results.teamWon" : "{0} laget vann  {1}",
     "results.botWon" : "Bot {0} vann  {1}",
     "team.red" : "Röda",
     "team.blue" : "Blå",
