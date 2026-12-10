@@ -91,5 +91,6 @@
     "path" : "anfallet"
   } ],
   "music" : "pursuit",
-  "decor" : [ ]
+  "decor" : [ ],
+  "dust" : 30.0
 }

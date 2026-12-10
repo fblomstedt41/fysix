@@ -161,5 +161,6 @@
   "holdZones": [],
   "motherShips": [],
   "music": "pursuit",
-  "decor": [ ]
+  "decor": [ ],
+  "dust": 45
 }

@@ -125,6 +125,9 @@ public final class GameView {
    */
   private final boolean calm;
 
+  /** Whether the background grid is shown (FX_R14.10). */
+  private final boolean grid;
+
   /** The colours the panes are drawn in, for the player's colour vision (FX_R16.10). */
   private final ColourVision colours;
 
@@ -145,6 +148,18 @@ public final class GameView {
 
   /** The laps of a race as they are flown, and the best lap's ghost (FX_R09.06). */
   private final Ghost ghost;
+
+  /** The speed lines of a sling and of speed over the soft limit (FX_R14.15). */
+  private final SpeedLines speedLines;
+
+  /** The soft limit of speed of the rules, in e/s; infinite under rules without one. */
+  private final double softCap;
+
+  /** A short slowdown at a huge explosion, in a game of one player (FX_R14.18). */
+  private final Slowdown slowdown;
+
+  /** The star dust, as thick as the level says (FX_R14.08). */
+  private final Dust dust = new Dust(3L);
 
   private final Flashes flashes = new Flashes();
   private final ShieldHits shieldHits;
@@ -254,6 +269,14 @@ public final class GameView {
     this.shakeShare = calm ? 0 : settings.shake();
     this.flashShare = settings.flashes() * (calm ? tuning.flashCalm() : 1);
     this.colours = ColourVision.of(settings.colourVision());
+    this.grid = settings.grid();
+    this.speedLines = new SpeedLines(players.size());
+    this.softCap = rules.softCap() ? tuningSet.value("speed.softCap") : Double.POSITIVE_INFINITY;
+    int people = 0;
+    for (boolean bot : bots) {
+      people += bot ? 0 : 1;
+    }
+    this.slowdown = new Slowdown(people, calm);
     this.split = splitFromStart;
     ghost = new Ghost(players.size());
     shake = new double[players.size()];
@@ -345,6 +368,7 @@ public final class GameView {
       switch (event) {
         case SimEvent.MissionText text -> missionText.show(text.text());
         case SimEvent.Aerobatics flown -> stunts.add(flown);
+        case SimEvent.SlingBonus sling -> speedLines.sling(sling.slot(), tuning);
         case SimEvent.CameraMoved moved -> {
           // The camera goes to the place for a while, and then back to the players (FX_R08.13).
           cameraX = moved.x();
@@ -399,6 +423,7 @@ public final class GameView {
         default -> {}
       }
     }
+    speedLines.update(seconds);
     typed += missionText.type(seconds);
     stunts.age(seconds);
     for (int slot = players.size(); slot < view.shipCount(); slot++) {
@@ -458,6 +483,10 @@ public final class GameView {
               : wanted;
     }
     particles.update(view, seconds, tuning);
+    if (!dust.filled()) {
+      dust.fill(view, level.dust(), particleShare, tuning);
+    }
+    dust.update(view, seconds, tuning);
     // Each racing ship's lap, for the best lap's ghost (FX_R09.06, docs/adr/0106).
     ghost.record(view, tuning.ghostSampleSeconds());
     // The shared view moves as each player's own view does: smoothly, and at half the pace while
@@ -557,6 +586,7 @@ public final class GameView {
    */
   private void explode(WorldView view, SimEvent.Exploded explosion) {
     double size = size(explosion, tuning);
+    slowdown.explosion(size, tuning);
     double x = explosion.x();
     double y = explosion.y();
     if (flashShare > 0) {
@@ -672,6 +702,63 @@ public final class GameView {
    */
   public Particles particles() {
     return particles;
+  }
+
+  /**
+   * The share of its speed the match is to run at in the next frame: below 1 for a moment after a
+   * huge explosion in a game of one player, else 1 (FX_R14.18).
+   *
+   * @return more than 0, at most 1
+   */
+  public double pace() {
+    return slowdown.pace(tuning);
+  }
+
+  /**
+   * Lets real time pass for the slowdown, which lasts a moment of real time whatever the game's
+   * pace.
+   *
+   * @param seconds real time since the previous frame
+   */
+  public void passRealTime(double seconds) {
+    slowdown.pass(seconds);
+  }
+
+  /**
+   * The speed lines of the players' ships in play (FX_R14.15): over the effects, under the ships.
+   */
+  private void addSpeedLines(
+      WorldView view, double alpha, CameraState camera, int width, int height, DrawList out) {
+    double ahead = alpha * SimConstants.TICK_SECONDS;
+    double scale = Camera.screenScale(height);
+    for (int slot = 0; slot < players.size(); slot++) {
+      if (view.status(slot).destroyed()) {
+        continue;
+      }
+      ShipState ship = view.ship(slot);
+      double share = speedLines.share(slot, ship, softCap, tuning);
+      if (share > 0) {
+        speedLines.add(
+            ship,
+            share,
+            camera.screenX(ship.x() + ship.velocityX() * ahead, width),
+            camera.screenY(ship.y() + ship.velocityY() * ahead, height),
+            ship.radius() * 2 * camera.zoom(),
+            scale,
+            tuning,
+            out);
+      }
+    }
+  }
+
+  /**
+   * The match's star dust (FX_R14.08). The game never asks for it: it is the tests' way to see the
+   * dust the match keeps.
+   *
+   * @return the dust
+   */
+  public Dust dust() {
+    return dust;
   }
 
   /**
@@ -903,6 +990,7 @@ public final class GameView {
             alpha,
             camera,
             particles,
+            dust,
             flashes,
             shieldHits,
             shapes(),
@@ -917,6 +1005,13 @@ public final class GameView {
             height,
             calm,
             (float) tuning.flashCalmProtected(),
+            tuning,
+            back -> {
+              if (grid) {
+                BendingGrid.add(
+                    view, camera, width, height, Camera.screenScale(height), tuning, calm, back);
+              }
+            },
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
               addGhost(view, alpha, camera, width, height, under);
@@ -925,6 +1020,7 @@ public final class GameView {
               MissionMarks.draw(goals, camera, width, height, under);
             },
             over -> {
+              addSpeedLines(view, alpha, camera, width, height, over);
               MotherMarks.add(view, computerShapes, camera, width, height, over);
               TeamMarks.addCarried(view, camera, width, height, over);
             });

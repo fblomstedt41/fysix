@@ -18,7 +18,11 @@ import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.session.api.InputSource;
 import net.force2dev.fysix2.session.api.Match;
 import net.force2dev.fysix2.session.api.MatchStats;
+import net.force2dev.fysix2.session.api.Playback;
 import net.force2dev.fysix2.session.api.PlayerStats;
+import net.force2dev.fysix2.session.api.Recorder;
+import net.force2dev.fysix2.session.api.Replay;
+import net.force2dev.fysix2.session.api.ReplayHeader;
 import net.force2dev.fysix2.session.api.Series;
 import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.sim.api.MatchSetup;
@@ -187,6 +191,43 @@ class DuelSessionTest {
     assertEquals(fast.stateHash(), slow.stateHash());
     assertThrows(IllegalArgumentException.class, () -> slow.setSpeed(0.4));
     assertThrows(IllegalArgumentException.class, () -> slow.setSpeed(1.6));
+  }
+
+  @Test
+  @Krav("FX_R14.18")
+  void aShortSlowdownTakesFewerStepsASecondAndARecordingOfItPlaysBackTheSame() {
+    // A match slowed to 0.35 for half a second and one at full speed, with the same controls.
+    Match slowed = new Match(duel(Ability.NONE), List.of(new Hand(), new Hand()));
+    Match steady = new Match(duel(Ability.NONE), List.of(new Hand(), new Hand()));
+    Recorder recorder =
+        new Recorder(
+            new ReplayHeader(
+                "slowdown",
+                Replay.checksum(new byte[] {1}),
+                Replay.checksum(new byte[] {2}),
+                2,
+                0L));
+    slowed.addInputListener(recorder);
+    for (int frame = 0; frame < 30; frame++) {
+      slowed.setSlowdown(0.35);
+      slowed.advance(1.0 / 60, e -> {});
+    }
+    slowed.setSlowdown(1);
+    assertTrue(slowed.tick() < 25, "about 0.35 of 60 steps: " + slowed.tick());
+    for (int frame = 0; frame < 30; frame++) {
+      slowed.advance(1.0 / 60, e -> {});
+    }
+    while (steady.tick() < slowed.tick()) {
+      steady.step(e -> {});
+    }
+    assertEquals(steady.stateHash(), slowed.stateHash(), "the same course, only slower");
+    // Its recording holds the steps, not the slowdown: it plays back to the same state.
+    Replay replay = recorder.finish(slowed.stateHash());
+    Simulation fresh = duel(Ability.NONE);
+    Playback.run(replay, replay.header(), fresh, e -> {});
+    assertEquals(slowed.stateHash(), fresh.stateHash());
+    assertThrows(IllegalArgumentException.class, () -> slowed.setSlowdown(0.05));
+    assertThrows(IllegalArgumentException.class, () -> slowed.setSlowdown(1.2));
   }
 
   @Test

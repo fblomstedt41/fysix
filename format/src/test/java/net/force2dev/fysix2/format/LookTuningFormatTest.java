@@ -33,6 +33,11 @@ class LookTuningFormatTest {
     assertEquals(0.08, old.value("glow.threshold"));
     assertEquals(70.0, old.value("light.engineReach"));
     assertEquals(5.0, old.value("light.starReach"));
+    assertEquals(0.4, old.value("particle.bounce"));
+    assertEquals(4.0, old.value("particle.wakeReach"));
+    assertEquals(0.12, old.value("grid.strength"));
+    assertEquals(0.45, old.value("dust.strength"));
+    assertEquals(8.0, old.value("speedLines.count"));
     // And, since the reviews of part A, the light's and the flashes' last values and the blur's
     // spreads (docs/adr/0100, addendum 2026-12-10).
     assertEquals(1.2, old.value("light.nozzle"));

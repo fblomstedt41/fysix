@@ -59,12 +59,13 @@ class BlockFormatTest {
   @Test
   @Krav({"FX_R11.13", "FX_R11.14"})
   void aBlocksLevelOfAnOlderVersionFollowsTheLevelFormatsMigrations() throws IOException {
-    // The sample's objects as level format 8 had them: no music and no decor.
+    // The sample's objects as level format 8 had them: no music, no decor and no dust.
     String v8 =
         sample()
             .replace("\"formatVersion\" : 9", "\"formatVersion\" : 8")
             .replace("    \"music\" : \"orbit\",\n", "")
-            .replace(",\n    \"decor\" : []", "");
+            .replace(",\n    \"decor\" : []", "")
+            .replace(",\n    \"dust\" : 30", "");
     BlockDef block = read(v8);
     assertEquals(FormatVersion.LEVEL, block.parts().formatVersion());
     assertEquals(read(sample()).parts().walls(), block.parts().walls());

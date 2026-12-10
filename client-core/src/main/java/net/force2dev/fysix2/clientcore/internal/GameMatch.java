@@ -592,9 +592,16 @@ public final class GameMatch {
   /** Lets a frame of real time pass; the events of its steps are kept until the next frame. */
   void frame(double seconds) {
     events.clear();
+    // A moment slower after a huge explosion in a game of one player (FX_R14.18): fewer steps this
+    // frame, the same steps, so the course of the match and its recording are unchanged.
+    double pace = picture.pace();
+    match.setSlowdown(pace);
     match.advance(seconds, events::add);
+    if (!match.paused()) {
+      picture.passRealTime(seconds);
+    }
     // The picture's own clocks run on game time, like everything else in the match (FX_R02.13).
-    picture.update(match.view(), input, events, seconds * rules.gameSpeed());
+    picture.update(match.view(), input, events, seconds * rules.gameSpeed() * pace);
     if (match.view().match().over()) {
       overFor += seconds;
     }

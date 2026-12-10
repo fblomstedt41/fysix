@@ -97,7 +97,8 @@ class EditorSessionTest {
             "gravityRole",
             "minView",
             "maxView",
-            "music"),
+            "music",
+            "dust"),
         editor.properties().stream().map(EditorSession.PropertyRow::path).toList());
   }
 

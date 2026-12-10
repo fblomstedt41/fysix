@@ -9,7 +9,8 @@ import net.force2dev.fysix2.sim.api.WorldView;
 /**
  * Exhaust, sparks and smoke (level C of chapter 5): they are seen and nothing else. Each is born
  * with the velocity of what made it plus its own, and then moves freely in the gravity field
- * (FX_R05.06).
+ * (FX_R05.06). They bounce off walls, die at fixed bodies and swirl aside for bodies that pass
+ * through them (FX_R05.07).
  *
  * <p>The particles read the world through {@link WorldView} and have no way to change it
  * (FX_R05.15).
@@ -37,6 +38,16 @@ public final class Particles {
   private final Palette[] hot;
 
   private final SplittableRandom random;
+
+  /** The walls the particles bounce off (FX_R05.07). */
+  private final WallIndex walls = new WallIndex();
+
+  /** The bodies, read once a frame, at which the particles die (FX_R05.07). */
+  private final BodyDiscs bodies = new BodyDiscs();
+
+  /** The bodies passing through the particles push them aside (FX_R05.07). */
+  private final Wakes wakes = new Wakes();
+
   private int count;
   private double owed;
 
@@ -262,13 +273,18 @@ public final class Particles {
   }
 
   /**
-   * Moves every particle and removes those whose time is up or that have reached a body.
+   * Moves every particle; one whose time is up or that has reached a body is removed, one that
+   * reaches a wall bounces off it, and those a ship, a loose object or a moving body passes through
+   * swirl aside (FX_R05.07).
    *
-   * @param view the world, for its gravity and bodies
+   * @param view the world, for its gravity, bodies and walls
    * @param seconds time passed
    * @param tuning the client's tuning values
    */
   public void update(WorldView view, double seconds, ClientTuning tuning) {
+    walls.use(view.walls());
+    bodies.read(view);
+    double keep = tuning.particleBounce();
     for (int i = count - 1; i >= 0; i--) {
       age[i] += seconds;
       if (age[i] >= life[i]) {
@@ -278,18 +294,17 @@ public final class Particles {
       Vec2 gravity = view.gravityAt(x[i], y[i]);
       vx[i] += gravity.x() * tuning.exhaustGravityFactor() * seconds;
       vy[i] += gravity.y() * tuning.exhaustGravityFactor() * seconds;
+      double fromX = x[i];
+      double fromY = y[i];
       x[i] += vx[i] * seconds;
       y[i] += vy[i] * seconds;
-      for (int b = 0; b < view.bodyCount(); b++) {
-        double dx = x[i] - view.body(b).x();
-        double dy = y[i] - view.body(b).y();
-        double radius = view.body(b).radius();
-        if (dx * dx + dy * dy < radius * radius) {
-          remove(i);
-          break;
-        }
+      walls.bounce(x, y, vx, vy, i, fromX, fromY, keep);
+      if (bodies.inside(x[i], y[i])) {
+        remove(i);
       }
     }
+    wakes.push(
+        view, x, y, vx, vy, count, tuning.particleWakeReach(), tuning.particleWakePush(), seconds);
   }
 
   /**

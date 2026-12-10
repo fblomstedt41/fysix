@@ -400,5 +400,6 @@
       "colour": "white",
       "strength": 0.15
     }
-  ]
+  ],
+  "dust": 30
 }

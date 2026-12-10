@@ -84,5 +84,6 @@
   "holdZones" : [ ],
   "motherShips" : [ ],
   "music" : "drift",
-  "decor" : [ ]
+  "decor" : [ ],
+  "dust" : 30.0
 }

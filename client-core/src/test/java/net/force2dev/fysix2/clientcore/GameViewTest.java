@@ -1061,7 +1061,13 @@ class GameViewTest {
           duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene().shapes()) {
         if (shape instanceof DrawList.Dot dot && dot.colour() != Palette.WHITE) {
           shapes.add(new float[] {dot.x(), dot.y()});
-        } else if (shape instanceof DrawList.Polyline line) {
+        } else if (shape instanceof DrawList.Polyline line
+            && !(line.colour() == Palette.SOLID
+                && line.strength()
+                    == (float)
+                        read("data/tuning.json", Formats::readTuning).value("grid.strength"))) {
+          // The background grid is left out: its squares lie fixed in the world, so a level moved
+          // by an offset that is no whole number of squares shows them elsewhere (docs/adr/0105).
           for (int i = 0; i < line.size(); i++) {
             shapes.add(new float[] {line.x(i), line.y(i)});
           }

@@ -22,8 +22,8 @@ public final class FormatVersion {
    * 0072), and version 8 the team modes' flags, balls, crystals, bases and zones to hold, and the
    * team of a start point (docs/adr/0081), the mother ships (docs/adr/0084) and a body's atmosphere
    * (docs/adr/0086), and version 9 what wave W9 adds, one version for the wave: the music the level
-   * is played to (docs/adr/0101) and its decor (docs/adr/0106). Raise together with a migration and
-   * a file in the old version among the tests.
+   * is played to (docs/adr/0101), its decor (docs/adr/0106) and how thick its star dust lies
+   * (docs/adr/0105). Raise together with a migration and a file in the old version among the tests.
    */
   public static final int LEVEL = 9;
 

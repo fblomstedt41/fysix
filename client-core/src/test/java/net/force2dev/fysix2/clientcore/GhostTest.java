@@ -310,6 +310,7 @@ class GhostTest {
         s.textScale(),
         s.colourVision(),
         s.fewerFlashes(),
-        ghost);
+        ghost,
+        s.grid());
   }
 }

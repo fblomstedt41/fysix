@@ -10,8 +10,9 @@ import java.util.Map;
  * Level format 8 to 9. Version 8 is frozen as W8's gate left it (docs/adr/0098); version 9 holds
  * what wave W9 adds to a level, one version for the wave (docs/adr/0101). Each field W9 adds is one
  * line of {@link #ADDED}: its name and what a level of version 8 gets. A level of version 8 plays
- * as it did, now with the standard music, {@code orbit}, and with no decor. A version 8 file that
- * holds a field of version 9 is refused.
+ * as it did, now with the standard music, {@code orbit}, with no decor and with the standard star
+ * dust, 30 grains per square of 1000 e. A version 8 file that holds a field of version 9 is
+ * refused.
  */
 public final class LevelV8ToV9 implements Migration {
 
@@ -26,6 +27,8 @@ public final class LevelV8ToV9 implements Migration {
     ADDED.put("music", JsonNodeFactory.instance.textNode("orbit"));
     // Decor behind and in front of the play field: none (docs/adr/0106).
     ADDED.put("decor", JsonNodeFactory.instance.arrayNode());
+    // How thick the star dust lies: LevelDef.DUST_DEFAULT (docs/adr/0105).
+    ADDED.put("dust", JsonNodeFactory.instance.numberNode(30.0));
   }
 
   /** Creates the migration. */

@@ -186,6 +186,33 @@ final class ClientFixtures {
     // The ghost of the best lap: kept ten times a second, drawn at 0.3.
     v.put("ghost.sampleSeconds", 0.1);
     v.put("ghost.strength", 0.3);
+    v.put("particle.bounce", 0.4);
+    v.put("particle.wakeReach", 4.0);
+    v.put("particle.wakePush", 8.0);
+    v.put("dust.most", 4000.0);
+    v.put("dust.gravity", 0.6);
+    v.put("dust.swirl", 0.5);
+    v.put("dust.drag", 0.4);
+    v.put("dust.jetReach", 220.0);
+    v.put("dust.jetPush", 1200.0);
+    v.put("dust.wavePush", 150.0);
+    v.put("grid.spacing", 64.0);
+    v.put("grid.bend", 1.5);
+    v.put("grid.ripple", 40.0);
+    v.put("lens.strength", 0.5);
+    v.put("speedLines.seconds", 0.8);
+    v.put("speedLines.fullOver", 400.0);
+    v.put("slowdown.size", 3.5);
+    v.put("slowdown.pace", 0.35);
+    v.put("slowdown.seconds", 0.6);
+    v.put("grid.strength", 0.12);
+    v.put("dust.strength", 0.45);
+    v.put("dust.size", 1.5);
+    v.put("dust.streak", 0.25);
+    v.put("dust.longestStreak", 14.0);
+    v.put("speedLines.count", 8.0);
+    v.put("speedLines.strength", 0.55);
+    v.put("speedLines.length", 46.0);
     return new TuningSet(1, v);
   }
 
@@ -326,6 +353,7 @@ final class ClientFixtures {
         level.holdZones(),
         level.motherShips(),
         level.music(),
-        decor);
+        decor,
+        level.dust());
   }
 }

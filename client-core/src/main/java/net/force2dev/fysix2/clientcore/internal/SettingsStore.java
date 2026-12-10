@@ -102,6 +102,7 @@ final class SettingsStore {
         1,
         SettingsDef.NORMAL_COLOURS,
         false,
+        true,
         true);
   }
 }

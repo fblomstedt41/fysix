@@ -44,6 +44,7 @@ class AccessibilitySettingsFormatTest {
     assertEquals(FormatVersion.SETTINGS, old.formatVersion());
     assertEquals("normal", old.colourVision());
     assertFalse(old.fewerFlashes());
+    assertTrue(old.grid(), "the background grid is shown (docs/adr/0105)");
     SettingsDef shipped;
     try (InputStream in = Files.newInputStream(SHIPPED)) {
       shipped = Formats.readSettings(in, "settings.json");
@@ -60,6 +61,13 @@ class AccessibilitySettingsFormatTest {
                         "\"textScale\" : 1.0", "\"textScale\" : 1.0, \"fewerFlashes\" : true")),
                 "v2.json"),
         "version 2 had no such field");
+    assertThrows(
+        FormatException.class,
+        () ->
+            Formats.readSettings(
+                text(two.replace("\"textScale\" : 1.0", "\"textScale\" : 1.0, \"grid\" : false")),
+                "v2.json"),
+        "version 2 had no grid");
   }
 
   @Test

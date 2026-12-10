@@ -73,7 +73,7 @@ public final class Formats {
    * in a fixed direction and ordinary walls. 5 to 6: no stars, turrets, pickups, containers or
    * mines. 6 to 7: no doors or cargo, and nothing anchored or put back. 7 to 8: none of the team
    * modes' objects, and every start point every team's. 8 to 9: the music every older level is
-   * played to.
+   * played to, and its star dust (docs/adr/0105).
    */
   private static final List<Migration> LEVEL_MIGRATIONS =
       List.of(

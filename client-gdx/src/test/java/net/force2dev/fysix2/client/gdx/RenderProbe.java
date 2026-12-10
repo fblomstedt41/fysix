@@ -235,6 +235,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderTether();
       renderAtmosphere();
       renderLight();
+      renderEffects();
       renderMissionTogether();
       renderClasses();
       renderStandings();
@@ -1265,6 +1266,63 @@ public final class RenderProbe extends ApplicationAdapter {
       throw new UncheckedIOException(e);
     }
     light.input().keyUp("Up");
+  }
+
+  /**
+   * W9's part C2 (docs/adr/0105): on a probe level of its own, a heavy planet in thick star dust,
+   * with the bending grid and the stars bent round it, after six seconds of the dust's swirl
+   * (game-dust.png); then, on the same level, player 1 started high above the planet's left side
+   * and diving past it at full thrust until it flies over 700 e/s, well over the soft limit of
+   * speed (game-speedlines.png). On the light's probe level a mine goes off under player 2, and its
+   * wave ripples the grid (game-grid-wave.png).
+   */
+  private void renderEffects() {
+    GameSession effects =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json")
+                    ? asset("probe/effects.json")
+                    : asset(path));
+    press(effects, "Enter");
+    select(effects, "Starta");
+    press(effects, "Enter");
+    for (int f = 0; f < 360; f++) {
+      effects.frame(1.0 / 60);
+    }
+    renderGameScreen(effects, 1280, 720, "game-dust.png");
+    // Player 1 dives past the heavy planet at full thrust: near it the engine may push past the
+    // soft limit, and the fall adds to it (FX_R04.15). The picture is taken once it flies well
+    // over the limit.
+    effects.input().keyDown("Up");
+    double fastest = 0;
+    for (int f = 0; f < 900; f++) {
+      effects.frame(1.0 / 60);
+      net.force2dev.fysix2.sim.api.ShipState ship = effects.view().ship(0);
+      double speed = Math.hypot(ship.velocityX(), ship.velocityY());
+      fastest = effects.view().status(0).destroyed() ? fastest : Math.max(fastest, speed);
+      if (!effects.view().status(0).destroyed() && speed > 700) {
+        break;
+      }
+    }
+    if (fastest <= 700) {
+      throw new IllegalStateException("player 1 never flew over 700 e/s: " + fastest);
+    }
+    renderGameScreen(effects, 1280, 720, "game-speedlines.png");
+    effects.input().keyUp("Up");
+    GameSession wave =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json") ? asset("probe/light.json") : asset(path));
+    press(wave, "Enter");
+    select(wave, "Starta");
+    press(wave, "Enter");
+    for (int f = 0; f < 18; f++) {
+      wave.frame(1.0 / 60);
+    }
+    if (wave.view().waveCount() == 0) {
+      throw new IllegalStateException("the light's probe level has no wave under way");
+    }
+    renderGameScreen(wave, 1280, 720, "game-grid-wave.png");
   }
 
   /**

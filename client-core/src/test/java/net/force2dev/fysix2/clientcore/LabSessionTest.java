@@ -434,7 +434,12 @@ class LabSessionTest {
         rig.press(Control.PANEL_MORE);
       }
       // The simulation also takes a share of W9's part C1 only up to 1 (docs/adr/0104).
-      if (share || SHARES.contains(name)) {
+      if (share) {
+        // A client value stays within its ceiling: 1 for a share (docs/adr/0105, merge).
+        assertTrue(
+            Double.parseDouble(rig.selectedValue()) <= ClientTuning.ceiling(name),
+            name + " stays within its ceiling");
+      } else if (SHARES.contains(name)) {
         assertTrue(Double.parseDouble(rig.selectedValue()) <= 1, name + " stays a share");
       } else if (!name.startsWith("gravity.")) {
         assertEquals(start, rig.selectedValue(), name + " is back where it started");
@@ -448,8 +453,9 @@ class LabSessionTest {
       marked += line.contains("(startvärde") ? 1 : 0;
     }
     // Five shares, and part E's two values with a ceiling below 1: the share at which split panes
-    // join and the ghost's strength (docs/adr/0106).
-    assertEquals(7, capped, "the client's values with a ceiling");
+    // join and the ghost's strength (docs/adr/0106); and part C2's seven with a ceiling: five
+    // shares, the most grains of dust and the most speed lines (docs/adr/0105).
+    assertEquals(14, capped, "the client's values with a ceiling");
     assertEquals(
         2 + capped + SHARES.size(),
         marked,

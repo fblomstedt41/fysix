@@ -257,5 +257,6 @@
     "closed" : false,
     "colour" : "white",
     "strength" : 0.25
-  } ]
+  } ],
+  "dust" : 30
 }
