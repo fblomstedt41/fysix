@@ -802,6 +802,7 @@ public final class GameView {
             beamLines(),
             looks,
             predicted,
+            level.decor(),
             width,
             height,
             calm,

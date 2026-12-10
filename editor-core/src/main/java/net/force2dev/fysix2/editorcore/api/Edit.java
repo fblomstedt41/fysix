@@ -88,6 +88,25 @@ public sealed interface Edit {
   }
 
   /**
+   * Draws new decor through the given points, behind or in front of the play field (FX_R11.18,
+   * docs/adr/0106); its name, depth, colour and strength are the editor's defaults'. With a mirror
+   * on, its images are drawn too (FX_R11.10). A layer the format does not name is refused; with
+   * fewer than two points, as a path, it is drawn and the level cannot be saved until it has them.
+   *
+   * @param layer {@link net.force2dev.fysix2.format.api.DecorDef#BACK} or {@link
+   *     net.force2dev.fysix2.format.api.DecorDef#FRONT}
+   * @param points the line's points in order
+   * @param closed true when the line goes on from the last point to the first
+   */
+  record AddDecor(String layer, List<Point> points, boolean closed) implements Edit {
+
+    /** Copies the list. */
+    public AddDecor {
+      points = List.copyOf(points);
+    }
+  }
+
+  /**
    * Renames a group of computer ships (FX_R11.22): every ship of the group, every wave that sends
    * the group in, and the mission's goals and events that name it take the new name. A name that is
    * empty, or that another group has, is refused, and so is a group no ship and no wave has.

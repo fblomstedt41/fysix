@@ -495,6 +495,15 @@ class TextWalkTest {
     hand.click(5400, 3800);
     hand.key("Enter");
     seen.editor(editor);
+    // Decor behind the field, too short at first, chosen with its fields (docs/adr/0106).
+    editor.tool(EditorSession.Tool.DECOR_BACK);
+    hand.click(300, 3800);
+    hand.key("Enter");
+    seen.editor(editor);
+    hand.click(900, 3900);
+    seen.editor(editor);
+    hand.key("Enter");
+    seen.editor(editor);
     walkTheComputersShips(seen, editor, hand);
     walkTheMission(seen, editor, hand, home);
     walkTheCampaign(seen, editor, home);

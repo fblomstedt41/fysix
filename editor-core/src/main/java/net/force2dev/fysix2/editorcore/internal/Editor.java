@@ -13,6 +13,7 @@ import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.editorcore.api.Symmetry;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -99,6 +100,7 @@ public final class Editor {
           case Edit.Place place -> place(state, place);
           case Edit.AddPolygon polygon -> addPolygon(state, polygon);
           case Edit.AddPath path -> addPath(state, path);
+          case Edit.AddDecor decor -> addDecor(state, decor);
           case Edit.RenameGroup rename -> renameGroup(state, rename);
           case Edit.Move move -> {
             finite(move.dx(), move.dy());
@@ -270,6 +272,22 @@ public final class Editor {
             "loop",
             path.loop());
     return withImages(state, named(state, ObjectKind.PATH, drawn, List.of()));
+  }
+
+  private State addDecor(State state, Edit.AddDecor decor) {
+    if (!DecorDef.LAYERS.contains(decor.layer())) {
+      throw new IllegalArgumentException("decor lies in one of " + DecorDef.LAYERS);
+    }
+    finite(decor.points());
+    Record drawn =
+        RecordFields.with(
+            RecordFields.with(
+                RecordFields.with(defaults.prototype(ObjectKind.DECOR), "points", decor.points()),
+                "closed",
+                decor.closed()),
+            "layer",
+            decor.layer());
+    return withImages(state, named(state, ObjectKind.DECOR, drawn, List.of()));
   }
 
   private static void finite(List<Point> points) {

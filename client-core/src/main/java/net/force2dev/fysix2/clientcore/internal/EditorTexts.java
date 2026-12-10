@@ -346,6 +346,23 @@ final class EditorTexts {
     field(labels, help, "PathDef.id", "field.pathDef.id", "fieldHelp.pathDef.id");
     field(labels, help, "PathDef.points", "field.pathDef.points", "fieldHelp.pathDef.points");
     field(labels, help, "PathDef.loop", "field.pathDef.loop", "fieldHelp.pathDef.loop");
+    field(labels, help, "DecorDef.id", "field.decorDef.id", "fieldHelp.decorDef.id");
+    field(labels, help, "DecorDef.layer", "field.decorDef.layer", "fieldHelp.decorDef.layer");
+    field(
+        labels,
+        help,
+        "DecorDef.parallax",
+        "field.decorDef.parallax",
+        "fieldHelp.decorDef.parallax");
+    field(labels, help, "DecorDef.points", "field.decorDef.points", "fieldHelp.decorDef.points");
+    field(labels, help, "DecorDef.closed", "field.decorDef.closed", "fieldHelp.decorDef.closed");
+    field(labels, help, "DecorDef.colour", "field.decorDef.colour", "fieldHelp.decorDef.colour");
+    field(
+        labels,
+        help,
+        "DecorDef.strength",
+        "field.decorDef.strength",
+        "fieldHelp.decorDef.strength");
     field(labels, help, "WaveDef.groups", "field.waveDef.groups", "fieldHelp.waveDef.groups");
     field(labels, help, "WaveDef.pause", "field.waveDef.pause", "fieldHelp.waveDef.pause");
     field(labels, help, "DoorDef.id", "field.doorDef.id", "fieldHelp.doorDef.id");
@@ -471,6 +488,10 @@ final class EditorTexts {
     choices.put("LevelDef.music=drift", "choice.music.drift");
     choices.put("LevelDef.music=orbit", "choice.music.orbit");
     choices.put("LevelDef.music=pursuit", "choice.music.pursuit");
+    choices.put("DecorDef.layer=back", "choice.decorLayer.back");
+    choices.put("DecorDef.layer=front", "choice.decorLayer.front");
+    choices.put("DecorDef.colour=white", "choice.decorColour.white");
+    choices.put("DecorDef.colour=solid", "choice.decorColour.solid");
     choices.put("PadDef.services=fuel", "choice.service.fuel");
     choices.put("PadDef.services=repair", "choice.service.repair");
     choices.put("PadDef.services=equipment", "choice.service.equipment");

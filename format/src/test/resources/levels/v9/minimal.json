@@ -50,5 +50,6 @@
   "bases" : [ ],
   "holdZones" : [ ],
   "motherShips" : [ ],
-  "music" : "orbit"
+  "music" : "orbit",
+  "decor" : [ ]
 }

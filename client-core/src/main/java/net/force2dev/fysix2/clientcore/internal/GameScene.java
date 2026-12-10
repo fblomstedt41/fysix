@@ -3,6 +3,7 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.sim.api.PredictedPath;
@@ -14,10 +15,10 @@ import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
  * Builds what one pane of a duel shows: the world, the predicted paths, the exhaust, sparks and
- * smoke, the flashes of explosions, the shots, the mother ships and what the ships carry, and the
- * ships, each player in a colour and with a mark of its own (FX_R14.19). The shots, the mother
- * ships, a carried flag, the teams' rings and the ships come after every effect, so that no effect
- * hides them (FX_R14.17).
+ * smoke, the flashes of explosions, the shots, the mother ships and what the ships carry, the
+ * ships, each player in a colour and with a mark of its own (FX_R14.19), and the level's decor
+ * behind and in front of all that (docs/adr/0106). The shots, the mother ships, a carried flag, the
+ * teams' rings and the ships come after every effect, so that no effect hides them (FX_R14.17).
  */
 final class GameScene {
 
@@ -42,6 +43,7 @@ final class GameScene {
       List<double[]> beams,
       List<Integer> players,
       List<PredictedPath> paths,
+      List<DecorDef> decor,
       int width,
       int height,
       boolean calm,
@@ -50,7 +52,19 @@ final class GameScene {
     double scale = Camera.screenScale(height);
     DrawList out = new DrawList(SceneBuilder.lineWidth(scale));
     double ahead = alpha * SimConstants.TICK_SECONDS;
-    SceneBuilder.addWorld(view, ahead, camera, width, height, scale, out);
+    // The decor behind the field lies over the stars and under everything of the field
+    // (docs/adr/0106).
+    SceneBuilder.addWorld(
+        view,
+        ahead,
+        camera,
+        width,
+        height,
+        scale,
+        behind ->
+            DecorMarks.add(
+                decor, DecorDef.BACK, view.width(), view.height(), camera, width, height, behind),
+        out);
     // The level's marks and gates lie on the world, under everything that flies (bildgranskare
     // W5, B2): a ship on a pad or in a gate is drawn whole over them.
     level.accept(out);
@@ -165,6 +179,8 @@ final class GameScene {
             view.ship(slot), ahead, shieldHits.angle(slot), mark, camera, width, height, out);
       }
     }
+    // The decor in front of the field, over everything of it; faint lines that hide nothing.
+    DecorMarks.add(decor, DecorDef.FRONT, view.width(), view.height(), camera, width, height, out);
     return out;
   }
 

@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 8,
+  "formatVersion" : 9,
   "name" : "New level",
   "width" : 6000,
   "height" : 4000,
@@ -241,5 +241,21 @@
     "team" : 1,
     "behaviour" : "guard",
     "path" : ""
+  } ],
+  "music" : "orbit",
+  "decor" : [ {
+    "id" : "dekor",
+    "layer" : "back",
+    "parallax" : 0.5,
+    "points" : [ {
+      "x" : 0,
+      "y" : 0
+    }, {
+      "x" : 400,
+      "y" : 200
+    } ],
+    "closed" : false,
+    "colour" : "white",
+    "strength" : 0.25
   } ]
 }
