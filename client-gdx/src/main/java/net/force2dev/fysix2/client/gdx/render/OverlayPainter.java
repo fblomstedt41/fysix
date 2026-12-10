@@ -7,9 +7,10 @@ import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
 
 /**
- * Draws a pane's interface shapes, the radar and the arrows at the edge (FX_R08.14), on top of the
- * finished world image. It is called from the interface step of the chain, after every world stage,
- * so the shapes are never distorted (FX_R14.03).
+ * Draws interface shapes: a pane's radar, its arrows at the edge (FX_R08.14) and the backdrops
+ * under text over the world (FX_R16.20), and the line art behind the main menu. Since W9 it draws
+ * into the interface's layer, which is laid over the finished world image with its glow
+ * (docs/adr/0103), so the shapes are never lit or distorted (FX_R14.03).
  */
 public final class OverlayPainter implements Disposable {
 

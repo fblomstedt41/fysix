@@ -20,9 +20,10 @@ dependencies {
 val renderDir = layout.buildDirectory.dir("render")
 val assetsDir = rootProject.layout.projectDirectory.dir("assets")
 
-// The font test reads the interface's font from the game's files (docs/adr/0103).
+// The font test reads the interface's font from the game's files (docs/adr/0103); only the fonts'
+// folder is an input, so that a change to the game's data does not run these tests again.
 tasks.test {
-  inputs.dir(assetsDir).withPathSensitivity(PathSensitivity.RELATIVE)
+  inputs.dir(assetsDir.dir("fonts")).withPathSensitivity(PathSensitivity.RELATIVE)
   systemProperty("fysix.assets", assetsDir.asFile.absolutePath)
 }
 

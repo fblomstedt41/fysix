@@ -41,9 +41,10 @@ public final class EditorSkin {
     text = recolour(text, "link-label", Palette.SOLID);
     text = recolour(text, "vis-red", Palette.RED);
     Skin skin = new Skin(new TextureAtlas(Gdx.files.classpath(SKIN + "uiskin.atlas")));
-    BitmapFont font = InterfaceFont.standard();
-    skin.add("default-font", font, BitmapFont.class);
-    skin.add("small-font", font, BitmapFont.class);
+    // A font of its own for each name: the skin frees each resource it holds, and one font under
+    // two names was freed twice (docs/adr/0103, addendum).
+    skin.add("default-font", InterfaceFont.standard(), BitmapFont.class);
+    skin.add("small-font", InterfaceFont.standard(), BitmapFont.class);
     byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
     skin.load(
         new FileHandle(json.path()) {
