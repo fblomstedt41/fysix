@@ -53,16 +53,26 @@ class RenderChainTest {
     return family + "-" + System.getProperty("os.arch").toLowerCase(Locale.ROOT);
   }
 
+  /**
+   * The reference of an image. On a platform that keeps references, a missing one fails the test,
+   * so that an image nobody approved cannot pass by being skipped; on any other platform the test
+   * is skipped.
+   */
   private static BufferedImage reference(String name) {
-    String resource = "/golden/" + platform() + "/" + name;
+    String folder = "/golden/" + platform() + "/";
+    String resource = folder + name;
     try (InputStream in = RenderChainTest.class.getResourceAsStream(resource)) {
-      assumeTrue(
-          in != null,
+      String missing =
           "no reference image "
               + resource
               + "; review build/render/"
               + name
-              + " and add it under client-gdx/src/test/resources");
+              + " and add it under client-gdx/src/test/resources";
+      if (RenderChainTest.class.getResource(folder) != null) {
+        assertTrue(in != null, missing);
+      } else {
+        assumeTrue(in != null, missing);
+      }
       return ImageIO.read(in);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
