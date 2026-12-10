@@ -73,6 +73,13 @@ rm "$clone/repo/stray.txt"
 echo "" >> "$clone/repo/README.md"
 refuses "an unstaged change" "unstaged changes"
 (cd "$clone/repo" && git checkout -q README.md)
+# One planted file per marker of an unresolved conflict; the refusal names the file.
+for marker in '<<<<<<< HEAD' '=======' '>>>>>>> w9-a' '||||||| merged common ancestors'; do
+  printf '# Notes\n\nkept\n%s\nlost\n' "$marker" > "$clone/repo/conflicted.md"
+  (cd "$clone/repo" && git add conflicted.md)
+  refuses "a staged file with the conflict marker '$marker'" "conflicted.md"
+  (cd "$clone/repo" && git rm -q --cached conflicted.md && rm conflicted.md)
+done
 api=$(cd "$clone/repo" && git ls-files | grep -E '/api/[^/]+\.java$' | head -1)
 echo "// touched" >> "$clone/repo/$api"
 (cd "$clone/repo" && git add "$api")

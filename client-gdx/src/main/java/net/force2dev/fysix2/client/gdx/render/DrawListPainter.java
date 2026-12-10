@@ -14,8 +14,8 @@ import net.force2dev.fysix2.clientcore.api.Palette;
  * drawn, where and in which order is all in the list.
  *
  * <p>Lines and the edges of filled circles are drawn smooth (docs/adr/0100): each line is a strip
- * as wide as the list's lines, with an edge one pixel wide on either side that fades from the
- * line's strength to nothing, so that a slanted line has no steps.
+ * of full strength as wide as the list's lines less one pixel, with an edge one pixel wide on
+ * either side that fades from the line's strength to nothing, so that a slanted line has no steps.
  */
 public final class DrawListPainter implements WorldStage.Painter {
 

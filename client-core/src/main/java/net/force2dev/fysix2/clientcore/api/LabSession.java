@@ -461,16 +461,17 @@ public final class LabSession {
 
   /**
    * What the render chain needs to draw the lab's world: the fronts of explosions, the light of the
-   * ship's engine and of suns, and the glow (FX_R14.12). The lab has no flashes of explosions, so
-   * none of their light.
+   * ship's engine and of suns, the glow (FX_R14.12), and the colours for the player's colour vision
+   * (FX_R16.10). The lab has no flashes of explosions, so none of their light.
    *
    * @param screenWidth width of the screen in pixels
    * @param screenHeight height of the screen in pixels
-   * @return the frame; with no fronts and no lights when the lab has stopped
+   * @param colours the colours to draw in, as the game's settings choose them
+   * @return the frame; with no fronts, no lights and no glow when the lab has stopped
    */
-  public FrameContext frame(int screenWidth, int screenHeight) {
+  public FrameContext frame(int screenWidth, int screenHeight, ColourVision colours) {
     if (stopped()) {
-      return new FrameContext(screenWidth, screenHeight, List.of());
+      return FrameContext.plain(screenWidth, screenHeight, colours);
     }
     ClientTuning client = tuning.client();
     return new FrameContext(
@@ -485,7 +486,8 @@ public final class LabSession {
             screenHeight,
             client,
             1.0),
-        Lights.glow(client));
+        Lights.glow(client),
+        colours);
   }
 
   /**

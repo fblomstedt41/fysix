@@ -41,7 +41,8 @@ public record GamePane(
   }
 
   /**
-   * What the render chain needs to draw the pane's world: its size, fronts, lights and glow.
+   * What the render chain needs to draw the pane's world: its size, fronts, lights, glow and
+   * colours for the player's colour vision.
    *
    * @return the frame
    */
