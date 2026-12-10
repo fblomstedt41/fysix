@@ -162,7 +162,7 @@
     "y": 0
   },
   "deadlyWalls": false,
-  "description": "Fyra planeter i en ring kring mitten, där deras drag tar ut varandra. Gravitationen är ett skydd och en slunga: i sadeln mitt emellan dem ligger bollen och zonen att hålla, där ett skepp står stilla men knuffas ut av minsta stöt, och runt planeterna slungar man sig mot målen.",
+  "description": "Fyra planeter i en ring kring mitten, där deras drag tar ut varandra. Gravitationen är ett skydd: planeterna står mellan lagen. I sadeln mitt emellan dem ligger bollen och zonen att hålla, där dragen är så svaga att ett skepp håller sig kvar med en lätt hand på gasen, och runt planeterna kan man ta fart mot målen.",
   "builder": "Fysix 2",
   "edge": "wall",
   "drag": 0,

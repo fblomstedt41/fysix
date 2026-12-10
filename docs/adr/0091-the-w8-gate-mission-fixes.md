@@ -113,6 +113,24 @@ So the planet shelters from nothing the mission has, and a stated role nobody ne
 
 So of the nine that topped up, two now win, and seven fly on and are ended when they fall back toward the giant, told why: their paths did not lead into the lane, which the reviewer had not flown. The reviewer's M3 (the burn from 7.5 to 41.5 s, 0.1 kept back and no top-up), replayed with its probe: 14 won, 16 told `sakta`, 3 told `tillbaka`, one struck the giant, as before but for the burn from 15.5 s, which comes out at 449.82: it is now told `runt` at once and `tillbaka` when it falls back (lost at 50.2 s), where it was told `sakta`. The burn from 30.5 s still waits for the clock (the reviewer's N1, which this does not touch). The scripted run is unchanged: 34.3 s, 2.40 fuel, three stars.
 
+### N3, N4 and N5: the team levels' descriptions say what their files hold
+
+Texts only; no object, body, base or zone was moved. Each sentence the reviewer found untrue was rewritten to what the file holds, and Vågskålen's role field was set to what its description and its file say.
+
+| Level | Said | Now says | Why |
+|---|---|---|---|
+| Månkarusellen (obstacle) | "kristallerna ligger där planeten drar" | "Baserna och de flesta kristallerna ligger utanför dragen; bara de fyra närmast planeten känner den, och svagt." | Four crystals of ten lie within a pull (the reviewer: 1.3 to 3.0 e/s²); six, and both bases, lie in none (N3) |
+| Brunnarna (obstacle) | "Två brunnar i en grotta …, med lagens baser högt uppe vid väggarna" | "En grotta där allt faller nedåt, med två tak som hänger mitt i den och lagens baser vid väggarna, under halva höjden." | The file has two hanging slabs, and the team bases stand at y 900 of 2 400 (N5). The level keeps its name |
+| Dubbelstjärnan (sling) | "den som bär flaggan eller drar bollen hem tar fart runt en planet" | "på den raka vägen mellan baserna drar de bara svagt, men den som bär flaggan eller drar bollen kan ta fart runt en av dem" | The straight way between the bases feels at most 5.5 e/s²: the sling is a choice (N5) |
+| Fyrklövern (shelter) | "Gravitationen är ett skydd och en slunga: … där ett skepp står stilla men knuffas ut av minsta stöt, och runt planeterna slungar man sig mot målen" | "Gravitationen är ett skydd: planeterna står mellan lagen. … där dragen är så svaga att ett skepp håller sig kvar med en lätt hand på gasen, och runt planeterna kan man ta fart mot målen" | The saddle's zone pulls 0.3 to 2.9 e/s² (N5), and a description names one role (N4's point) |
+| Vågskålen (**sling → obstacle**) | "Gravitationen är både hinder och resurs: … måste runt planeten eller slunga sig förbi den" | "En tung planet mitt emellan lagens baser, på den raka vägen mellan dem. Gravitationen är ett hinder: den som vill över till andra sidan måste runt planeten, …" | The file's role and the description named three roles between them (N4). What the file holds is a planet on the straight way between the bases and a zone where a ship standing still falls: an obstacle. Its slinging is no more than any planet's |
+
+**The tests:**
+- `ShippedLevelsTest.everyLevelsDescriptionNamesNoRoleForItsGravityButTheOneItsFileGives` (all 29 shipped levels): a description uses no other role's word than its own; "ingen" is a common word and is not asked. **Before:** Vågskålen (sling) said "hinder" and "resurs", Fyrklövern (shelter) "slunga". **After:** none.
+- `TeamLevelsTest.eachTeamLevelsDescriptionSaysOnlyWhatItsFileHolds`: a table of sentences, the old and the new, each with what the file must hold for it to be true, judged when the words are in the description, worked out from the file and a match on it, with the fighter's engine as the measure ("weak" is at most a tenth of it). Every team level must have a sentence judged. **Before:** the four old sentences above were not so. **After:** every sentence judged is so: four crystals of ten within a pull and the bases in none; the team bases below half the height and two walls; at most a tenth of the engine on the straight way between Dubbelstjärnan's bases and in Fyrklövern's saddle; Vågskålen's planet across the straight way, and more than a tenth of the engine everywhere in its zone.
+
+Not judged by a test: Fyrklövern's "planeterna står mellan lagen" (their start points lie west and east of all four planets) and the reviewer's other remarks on these levels (N2, the ball on a planet; Vågskålen's surface trapping a loaded heavy ship, computed only), which ask for more than words.
+
 ## What was not done, and why
 
 - **D5** (Boll on Brunnarna) is the bots builder's.
