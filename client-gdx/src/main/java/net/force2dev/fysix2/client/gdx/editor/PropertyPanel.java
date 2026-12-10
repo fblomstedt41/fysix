@@ -77,7 +77,7 @@ final class PropertyPanel extends VisTable {
 
   /** Shows the editor's rows as they are now; call each frame. */
   void refresh() {
-    heading.setText(EditorSkin.printable(editor.propertiesTitle()));
+    heading.setText(editor.propertiesTitle());
     List<EditorSession.PropertyRow> now = editor.properties();
     List<String> nowShape = new ArrayList<>();
     for (EditorSession.PropertyRow row : now) {
@@ -131,28 +131,24 @@ final class PropertyPanel extends VisTable {
     float unitColumn = 0;
     for (EditorSession.PropertyRow row : now) {
       if (row.kind() != EditorSession.Kind.BUTTON) {
-        labelColumn =
-            Math.max(labelColumn, new VisLabel(EditorSkin.printable(row.label())).getPrefWidth());
-        unitColumn =
-            Math.max(unitColumn, new VisLabel(EditorSkin.printable(row.unit())).getPrefWidth());
+        labelColumn = Math.max(labelColumn, new VisLabel(row.label()).getPrefWidth());
+        unitColumn = Math.max(unitColumn, new VisLabel(row.unit()).getPrefWidth());
       }
     }
     float beside = width - labelColumn - LABEL_GAP - unitColumn - WIDGET_GAP;
     for (EditorSession.PropertyRow row : now) {
       if (row.kind() == EditorSession.Kind.BUTTON) {
         // A button row is its button, which says what it does in the row's label.
-        VisTextButton button = new VisTextButton(EditorSkin.printable(row.label()));
+        VisTextButton button = new VisTextButton(row.label());
         button.addListener(changed(() -> editor.choose(row.path(), 0)));
-        new Tooltip.Builder(EditorSkin.printable(row.help())).target(button).build();
+        new Tooltip.Builder(row.help()).target(button).build();
         rows.add(button).left().colspan(3).padTop(2);
         rows.row().padTop(2);
         fields.put(row.path(), List.of(button));
         continue;
       }
-      VisLabel label = new VisLabel(EditorSkin.printable(row.label()));
-      new Tooltip.Builder(EditorSkin.printable(row.help() + "\n" + row.preset()))
-          .target(label)
-          .build();
+      VisLabel label = new VisLabel(row.label());
+      new Tooltip.Builder(row.help() + "\n" + row.preset()).target(label).build();
       labels.add(label);
       List<Actor> widgets = widgets(row);
       fields.put(row.path(), widgets);
@@ -176,7 +172,7 @@ final class PropertyPanel extends VisTable {
         }
       }
       rows.add(cell).left().growX();
-      VisLabel unit = new VisLabel(EditorSkin.printable(row.unit()));
+      VisLabel unit = new VisLabel(row.unit());
       labels.add(unit);
       rows.add(unit).left().padLeft(WIDGET_GAP);
       rows.row().padTop(2);
@@ -254,7 +250,7 @@ final class PropertyPanel extends VisTable {
       case CHOICE -> {
         VisSelectBox<String> list = new VisSelectBox<>();
         List<String> words = new ArrayList<>();
-        row.choices().forEach(word -> words.add(EditorSkin.printable(word)));
+        row.choices().forEach(word -> words.add(word));
         list.setItems(words.toArray(new String[0]));
         list.addListener(changed(() -> editor.choose(path, list.getSelectedIndex())));
         yield List.of(list);
@@ -263,14 +259,14 @@ final class PropertyPanel extends VisTable {
         List<Actor> boxes = new ArrayList<>();
         for (int i = 0; i < row.choices().size(); i++) {
           int index = i;
-          VisCheckBox box = new VisCheckBox(EditorSkin.printable(row.choices().get(i)));
+          VisCheckBox box = new VisCheckBox(row.choices().get(i));
           box.addListener(changed(() -> editor.choose(path, index)));
           boxes.add(box);
         }
         yield boxes;
       }
       case INFO -> {
-        VisLabel info = new VisLabel(EditorSkin.printable(row.value()));
+        VisLabel info = new VisLabel(row.value());
         info.setAlignment(Align.left);
         info.setWrap(true);
         yield List.of(info);
@@ -307,7 +303,7 @@ final class PropertyPanel extends VisTable {
               ((VisCheckBox) widgets.get(i)).setChecked(row.chosen().get(i));
             }
           }
-          case INFO -> ((VisLabel) widgets.get(0)).setText(EditorSkin.printable(row.value()));
+          case INFO -> ((VisLabel) widgets.get(0)).setText(row.value());
           case BUTTON -> {
             // A button's word is its row's; it has no value to show.
           }

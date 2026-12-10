@@ -453,9 +453,10 @@ class LabSessionTest {
       marked += line.contains("(startvärde") ? 1 : 0;
     }
     // Five shares, and part E's two values with a ceiling below 1: the share at which split panes
-    // join and the ghost's strength (docs/adr/0106); and part C2's seven with a ceiling: five
-    // shares, the most grains of dust and the most speed lines (docs/adr/0105).
-    assertEquals(14, capped, "the client's values with a ceiling");
+    // join and the ghost's strength (docs/adr/0106); part C2's seven with a ceiling: five shares,
+    // the most grains of dust and the most speed lines (docs/adr/0105); and part B's share of the
+    // ground the backdrop lays (docs/adr/0103).
+    assertEquals(15, capped, "the client's values with a ceiling");
     assertEquals(
         2 + capped + SHARES.size(),
         marked,

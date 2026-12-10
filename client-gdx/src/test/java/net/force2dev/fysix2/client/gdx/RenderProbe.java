@@ -29,15 +29,12 @@ import net.force2dev.fysix2.client.gdx.editor.EditorSkin;
 import net.force2dev.fysix2.client.gdx.render.DistortionStage;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
 import net.force2dev.fysix2.client.gdx.render.GlowStage;
-import net.force2dev.fysix2.client.gdx.render.HudPainter;
 import net.force2dev.fysix2.client.gdx.render.LabInterface;
 import net.force2dev.fysix2.client.gdx.render.LightStage;
-import net.force2dev.fysix2.client.gdx.render.MenuPainter;
-import net.force2dev.fysix2.client.gdx.render.OverlayPainter;
-import net.force2dev.fysix2.client.gdx.render.PaneDividers;
 import net.force2dev.fysix2.client.gdx.render.ProbeScene;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.RenderStage;
+import net.force2dev.fysix2.client.gdx.render.ScreenPainter;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.client.gdx.render.WorldStage;
 import net.force2dev.fysix2.clientcore.api.AudioPort;
@@ -302,6 +299,7 @@ public final class RenderProbe extends ApplicationAdapter {
           List.of(new WorldStage(swatches)));
     }
     renderFlash();
+    renderInterfaceGlow();
     // The full chain as the game draws it (bildgranskare W9 A, D2): the front, the two lights of
     // lit.png with the shipped haze, and the shipped glow; and the same frame without each stage's
     // part, so that a test can see each stage act on its own.
@@ -382,6 +380,47 @@ public final class RenderProbe extends ApplicationAdapter {
     FLASH_X - 12f,
     FLASH_Y - 11f
   };
+
+  /** Where the interface's glow probe draws its filled yellow disc, and how large. */
+  static final float INTERFACE_X = 200f;
+
+  static final float INTERFACE_Y = 150f;
+
+  static final float INTERFACE_RADIUS = 40f;
+
+  /**
+   * A filled yellow disc, as large as the thick strokes of big text, drawn in the interface's layer
+   * and laid over the ground with the glow as the game ships it (FX_R16.16, docs/adr/0103,
+   * addendum).
+   */
+  private void renderInterfaceGlow() {
+    ClientTuning tuning = shippedTuning();
+    DrawList list = new DrawList(1.6f);
+    list.add(
+        new DrawList.Disc(INTERFACE_X, INTERFACE_Y, INTERFACE_RADIUS, true, Palette.YELLOW, 1f));
+    net.force2dev.fysix2.client.gdx.render.OverlayPainter overlay =
+        new net.force2dev.fysix2.client.gdx.render.OverlayPainter();
+    net.force2dev.fysix2.client.gdx.render.InterfaceLayer layer =
+        new net.force2dev.fysix2.client.gdx.render.InterfaceLayer(WIDTH, HEIGHT);
+    FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, WIDTH, HEIGHT, false);
+    try {
+      layer.draw(
+          new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), Lights.glow(tuning)),
+          (w, h) -> overlay.paint(list, w, h, ColourVision.NORMAL));
+      screen.begin();
+      Gdx.gl.glClearColor(
+          Palette.BACKGROUND.red(), Palette.BACKGROUND.green(), Palette.BACKGROUND.blue(), 1f);
+      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+      layer.present(0, 0, WIDTH, HEIGHT);
+      Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, WIDTH, HEIGHT);
+      screen.end();
+      write("interface-glow.png", pixels);
+    } finally {
+      screen.dispose();
+      layer.dispose();
+      overlay.dispose();
+    }
+  }
 
   /**
    * An explosion's flash at its first brightness, as the game draws it, a filled white disc, with
@@ -2257,49 +2296,12 @@ public final class RenderProbe extends ApplicationAdapter {
   }
 
   private void renderGameScreen(GameSession game, int width, int height, String file) {
-    DrawListPainter painter = new DrawListPainter();
-    TextPainter text = new TextPainter();
+    // Drawn as the program draws it (docs/adr/0103).
+    ScreenPainter painter = new ScreenPainter();
     FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
-    PaneDividers dividers = new PaneDividers();
-    OverlayPainter overlay = new OverlayPainter();
-    text.colours(game.colours());
-    List<RenderPipeline> pipelines = new java.util.ArrayList<>();
     try {
+      painter.paint(game, width, height, screen::bind);
       screen.begin();
-      Gdx.gl.glClearColor(
-          Palette.BACKGROUND.red(), Palette.BACKGROUND.green(), Palette.BACKGROUND.blue(), 1f);
-      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-      screen.end();
-      if (game.matchVisible()) {
-        List<GamePane> panes = game.panes(width, height);
-        for (GamePane pane : panes) {
-          RenderPipeline pipeline = RenderPipeline.standard(pane.width(), pane.height(), painter);
-          pipelines.add(pipeline);
-          painter.show(pane.scene());
-          pipeline.render(pane.frame());
-          screen.begin();
-          pipeline.present(
-              pane.x(),
-              pane.y(),
-              pane.width(),
-              pane.height(),
-              (w, h) -> {
-                overlay.paint(pane.overlay(), w, h, game.colours());
-                HudPainter.paint(text, w, h, pane.hud(), 1.0);
-              });
-          screen.end();
-        }
-        screen.begin();
-        dividers.paint(width, height, panes);
-        screen.end();
-      }
-      screen.begin();
-      Gdx.gl.glViewport(0, 0, width, height);
-      MenuScreen menu = game.menu(width, height);
-      if (menu != null) {
-        overlay.paint(game.menuArt(width, height), width, height, game.colours());
-        MenuPainter.paint(text, width, height, menu, 1.0);
-      }
       Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
       screen.end();
       ByteBuffer bytes = pixels.getPixels();
@@ -2308,13 +2310,8 @@ public final class RenderProbe extends ApplicationAdapter {
       }
       write(file, pixels);
     } finally {
-      for (RenderPipeline pipeline : pipelines) {
-        pipeline.dispose();
-      }
       screen.dispose();
-      dividers.dispose();
-      overlay.dispose();
-      text.dispose();
+      painter.dispose();
     }
   }
 

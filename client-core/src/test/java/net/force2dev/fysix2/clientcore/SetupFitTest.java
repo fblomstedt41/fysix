@@ -55,8 +55,15 @@ class SetupFitTest {
         MenuScreen menu = game.session.menu(window[0], window[1]);
         assertEquals(
             List.of(),
-            ScreenFit.faults(menu, window[0], window[1]),
-            "mission " + (m + 1) + " chosen, in a window of " + window[0] + " by " + window[1]);
+            ScreenFit.faults(menu, window[0], window[1]).stream()
+                .filter(fault -> !fault.contains(" was cut: "))
+                .toList(),
+            "names far longer than the column beside the rows are cut there by design; mission "
+                + (m + 1)
+                + " chosen, in a window of "
+                + window[0]
+                + " by "
+                + window[1]);
         String chosen = chosenLine(menu);
         assertTrue(chosen.startsWith("> " + (m + 1) + ". "), chosen);
         for (String line : menu.side()) {
@@ -203,16 +210,21 @@ class SetupFitTest {
     assertTrue(game.value("Uppdrag").endsWith("**·"), game.value("Uppdrag"));
   }
 
-  /** The faults of a menu's lists, the rows and their values left aside. */
+  /**
+   * The faults of a menu's lists, the rows and their values left aside. A campaign of the player's
+   * own whose names are far longer than the column beside the rows has them cut there by design;
+   * the shipped campaign's are whole (ScreenWalkFitTest).
+   */
   private static List<String> listFaults(MenuScreen menu, int width, int height) {
     return ScreenFit.faults(menu, width, height).stream()
         .filter(fault -> fault.startsWith("line ") || fault.startsWith("side line "))
+        .filter(fault -> !fault.contains(" was cut: "))
         .toList();
   }
 
   @Test
   @Krav("FX_R10.11")
-  void inAWindowTooLowForItsListsTheSetupLeavesLinesOutAndSaysHowManyAndDrawsNoneOverTheHelp() {
+  void inAWindowTooLowForItsListsTheSetupSaysHowManyLinesStandBelowAndReadsOnToThem() {
     GameSessionTest.Game game =
         new GameSessionTest.Game(
             GameSessionTest.shipped(), InputMapperTest.shipped(), System.getLogger("test"));
@@ -232,16 +244,34 @@ class SetupFitTest {
     all.removeIf(String::isEmpty);
     assertTrue(all.size() >= 4, "the whole briefing in the window the game opens with: " + all);
     assertTrue(all.get(all.size() - 1).endsWith("."), "its last line is the text's end: " + all);
-    // The lowest window with room for two (since the mission's row of players, docs/adr/0086, a
-    // little higher than 570).
-    List<String> low = List.of();
-    for (int height = 540; height <= 720 && low.size() != 2; height += 2) {
-      low = game.session.menu(1280, height).lines();
+    // The lowest window with room for three lines under the rows (since the mission's row of
+    // players, docs/adr/0086, a little higher than 570): the briefing's first line, and a line that
+    // says how many stand below. Down on the last row reads on to each of them, and Up back
+    // (docs/adr/0103, addendum 2026-12-11).
+    int lowest = 540;
+    while (lowest < 720 && game.session.menu(1280, lowest).lines().size() != 3) {
+      lowest += 2;
     }
-    assertEquals(2, low.size(), low.toString());
-    assertEquals(all.get(0), low.get(0));
-    assertEquals("(" + (all.size() - 1) + " rader till får inte plats)", low.get(1));
-    // The briefing's board, typed to its end, shows its latest lines and counts those above.
+    MenuScreen low = game.session.menu(1280, lowest);
+    assertEquals(List.of("", all.get(0), "(" + (all.size() - 1) + " rader nedanför)"), low.lines());
+    List<String> read = new ArrayList<>(List.of(low.lines().get(1)));
+    int presses = 0;
+    for (; presses < 80 && ScreenFit.below(low) > 0; presses++) {
+      game.press("Down");
+      low = game.session.menu(1280, lowest);
+      if (!low.lines().get(1).equals(read.get(read.size() - 1))) {
+        read.add(low.lines().get(1));
+      }
+    }
+    assertEquals(all, read, "every line of the briefing, read on to");
+    for (int p = 0; p < presses; p++) {
+      game.session.menu(1280, lowest);
+      game.press("Up");
+    }
+    assertEquals(all.get(0), game.session.menu(1280, lowest).lines().get(1), "and back");
+    game.session.menu(1280, 720);
+    // The briefing's board, typed to its end, shows its latest lines and counts those above; Up
+    // reads back to its first.
     game.select("Starta");
     game.press("Enter");
     for (int f = 0; f < 60 * 20; f++) {
@@ -251,12 +281,17 @@ class SetupFitTest {
     assertTrue(whole.size() >= 4, whole.toString());
     List<String> board = game.session.menu(1280, 230).lines();
     assertEquals(
-        List.of(
-            "(" + (whole.size() - 2) + " rader ovanför)",
-            whole.get(whole.size() - 2),
-            whole.get(whole.size() - 1)),
+        List.of("(" + (whole.size() - 1) + " rader ovanför)", whole.get(whole.size() - 1), ""),
         board,
         "a board of three lines");
+    for (int p = 0; p < whole.size() - 1; p++) {
+      game.session.menu(1280, 230);
+      game.press("Up");
+    }
+    assertEquals(
+        List.of("", whole.get(0), "(" + (whole.size() - 1) + " rader nedanför)"),
+        game.session.menu(1280, 230).lines(),
+        "read back to the first line");
     // In the smallest window the board holds the whole briefing: the setup may count lines it
     // leaves out, but before the mission starts the player has been shown every word.
     assertEquals(whole, game.session.menu(1024, 640).lines(), "the whole briefing on the board");

@@ -136,7 +136,9 @@ class SlowdownInTheGameTest {
             s.colourVision(),
             true,
             s.ghost(),
-            s.grid());
+            s.grid(),
+            s.toggleThrust(),
+            s.toggleAbility());
     GameMatch quiet = duel(DuelSetup.Seat.BOT, calm);
     assertEquals(60.0, (double) stepsAfter(quiet, 4), 1, "fewer flashes: never");
   }

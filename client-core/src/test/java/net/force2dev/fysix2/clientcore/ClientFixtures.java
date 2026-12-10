@@ -179,6 +179,7 @@ final class ClientFixtures {
     v.put("light.nozzle", 1.2);
     v.put("light.explosionYellow", 0.4);
     v.put("flash.calmProtected", 0.55);
+    v.put("backdrop.strength", 0.9);
     v.put("glow.tightSpread", 1.0);
     v.put("glow.wideSpread", 1.6);
     // W9 part E: the panes join below this share of the largest view (docs/adr/0106).

@@ -32,7 +32,7 @@ class TournamentGameTest {
   }
 
   /** Two profiles: Anna with player 2's keys, Bo with player 1's. */
-  private static MemoryHome annaAndBo() {
+  static MemoryHome annaAndBo() {
     SettingsDef shipped = InputMapperTest.shipped();
     MemoryHome home = new MemoryHome();
     ByteArrayOutputStream out = new ByteArrayOutputStream();

@@ -1,6 +1,9 @@
 import org.gradle.internal.os.OperatingSystem
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 // The program a player starts: its window and the start check of its package, and the tasks that
 // package it, check the package and measure the frame time (docs/adr/0102).
@@ -14,6 +17,8 @@ dependencies {
   implementation(libs.gdx.backend.lwjgl3)
   runtimeOnly(libs.gdx.controllers.desktop)
   runtimeOnly(variantOf(libs.gdx.platform) { classifier("natives-desktop") })
+  // FreeType's native code for Windows, Linux and macOS, for the interface's font (docs/adr/0103).
+  runtimeOnly(variantOf(libs.gdx.freetype.platform) { classifier("natives-desktop") })
   testImplementation(project(":testkit"))
 }
 
@@ -114,14 +119,62 @@ val otherSystems =
     listOf("windows", "linux", "macos").filter {
       it != (if (os.isWindows) "windows" else if (os.isMacOsX) "macos" else "linux")
     }
+// The native code of this system in a jar that carries every system's (`-natives-desktop`, of
+// libGDX and of its FreeType extension): the other systems' libraries are left out (docs/adr/0103,
+// addendum).
+val thisSystemsLibraries =
+    if (os.isWindows) listOf(".dll") else if (os.isMacOsX) listOf(".dylib") else listOf(".so")
+val allSystemsLibraries = listOf(".dll", ".dylib", ".so")
+val nativesForThisSystem by
+    tasks.registering {
+      description = "Copies the desktop natives jars with only this system's libraries."
+      val runtime = configurations.runtimeClasspath
+      val out = packageDir.map { it.dir("natives") }
+      inputs.files(runtime)
+      outputs.dir(out)
+      doLast {
+        val dir = out.get().asFile
+        dir.deleteRecursively()
+        dir.mkdirs()
+        for (jar in runtime.get().files.filter { it.name.endsWith("-natives-desktop.jar") }) {
+          ZipFile(jar).use { zip ->
+            ZipOutputStream(dir.resolve(jar.name).outputStream()).use { kept ->
+              for (entry in zip.entries().toList()) {
+                val library = allSystemsLibraries.any { entry.name.endsWith(it) }
+                if (library && thisSystemsLibraries.none { entry.name.endsWith(it) }) {
+                  continue
+                }
+                kept.putNextEntry(ZipEntry(entry.name))
+                zip.getInputStream(entry).use { it.copyTo(kept) }
+                kept.closeEntry()
+              }
+            }
+          }
+        }
+      }
+    }
+
 val packageInput by
     tasks.registering(Sync::class) {
       description = "Gathers the jars of the program for jpackage."
       from(tasks.jar)
       from(configurations.runtimeClasspath) {
-        exclude { file -> otherSystems.any { file.name.contains("-natives-$it") } }
+        exclude { file ->
+          otherSystems.any { file.name.contains("-natives-$it") } ||
+              file.name.endsWith("-natives-desktop.jar")
+        }
       }
+      from(nativesForThisSystem)
       into(packageDir.map { it.dir("input") })
+    }
+
+// The font's licence travels beside the program, where a player can open it, as the credits say
+// (FX_R16.17, docs/adr/0103, addendum): in the package's own files, in a folder named "fonts".
+val packageContent by
+    tasks.registering(Sync::class) {
+      description = "Gathers the files that travel beside the program in the package."
+      from(rootProject.layout.projectDirectory.file("assets/fonts/TitilliumWeb-OFL.txt"))
+      into(packageDir.map { it.dir("content/fonts") })
     }
 
 val appImage by
@@ -129,8 +182,10 @@ val appImage by
       description =
           "Builds the game with its own Java for this system into desktop/build/package/image."
       group = "distribution"
-      dependsOn(packageInput)
+      dependsOn(packageInput, packageContent)
       val input = packageDir.map { it.dir("input") }
+      val content = packageDir.map { it.dir("content/fonts") }
+      inputs.dir(content)
       val image = packageDir.map { it.dir("image") }
       val mainJar = tasks.jar.flatMap { it.archiveFileName }
       inputs.dir(input)
@@ -155,6 +210,8 @@ val appImage by
             image.get().asFile.path,
             "--add-modules",
             runtimeModules.joinToString(","),
+            "--app-content",
+            content.get().asFile.path,
             "--jlink-options",
             "--compress=zip-6 --strip-debug --no-header-files --no-man-pages --strip-native-commands")
         if (os.isMacOsX) {
@@ -202,6 +259,14 @@ tasks.register("packageCheck") {
               os.isWindows -> "$appName/$appName.exe"
               else -> "$appName/bin/$appName"
             })
+    // The font's licence beside the program, where the credits say it is (docs/adr/0103).
+    val licence =
+        image.get().asFile.walkTopDown().any {
+          it.name == "TitilliumWeb-OFL.txt" && it.parentFile.name == "fonts"
+        }
+    if (!licence) {
+      throw GradleException("The package lacks fonts/TitilliumWeb-OFL.txt beside the program")
+    }
     val dir = work.get().asFile
     dir.deleteRecursively()
     val cwd = dir.resolve("start-folder").apply { mkdirs() }

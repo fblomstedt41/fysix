@@ -41,7 +41,10 @@ public final class DrawListPainter implements WorldStage.Painter {
   @Override
   public void paint(ShapeRenderer shapes, FrameContext context) {
     Gdx.gl.glEnable(GL20.GL_BLEND);
-    Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+    // Colours blend by their strength; the target's own alpha adds up, so that a clear layer of
+    // the interface keeps how much it covers (docs/adr/0103). An opaque target stays opaque.
+    Gdx.gl.glBlendFuncSeparate(
+        GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA, GL20.GL_ONE, GL20.GL_ONE_MINUS_SRC_ALPHA);
     shapes.setAutoShapeType(true);
     // Everything is drawn as filled triangles: the line width of the graphics driver cannot be
     // relied on above one pixel, and its lines have no smooth edge.
@@ -80,6 +83,8 @@ public final class DrawListPainter implements WorldStage.Painter {
           float half = dot.size() / 2f;
           shapes.rect(dot.x() - half, dot.y() - half, dot.size(), dot.size());
         }
+        case DrawList.Panel panel ->
+            shapes.rect(panel.x(), panel.y(), panel.width(), panel.height());
       }
     }
     shapes.end();

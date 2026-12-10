@@ -14,6 +14,18 @@ The plan's human check for W9 is "Ljud och känsla. Paketet går på en annan da
 
 The values are in `assets/data/audio.json` and the parameter files under `assets/sounds/` and `assets/music/`; `./gradlew sounds` remakes the files after a change.
 
+## The menu and text pass: what only a person can judge
+
+Part B (`docs/adr/0103`) leaves these to the human check. FX_R16.16 to FX_R16.20 are proposals the customer has not confirmed (origin `Obekräftat`); whatever their status, the customer confirms, changes or strikes each.
+
+- **FX_R16.17, the font.** Is Titillium Web SemiBold a suitable font for the game, and does it read well at the standard size (15 px in a 720 px window) and at the largest? Is it sharp at every text size on the screen the game is played on? The sample sheet is `docs/waves/W9/font-samples/`.
+- **FX_R16.16, one look through the glow.** Do the menus, displays, results and radar read well through the glow, or does the halo round the text tire the eye? Does the editor's panel, in B's colours but VisUI's grey shapes and not through the glow, belong with the rest?
+- **FX_R16.20, backdrops.** Does the text over the world read in play, over bright explosions and suns? Is the panel's edge welcome, or too hard?
+- **FX_R16.18, wording.** Do the Swedish and English texts read well and consistently, the new help lines ("Upp/ned: välj rad  ·  Enter: välj") among them, and the English names of the levels?
+- **FX_R16.13, the credits' licences.** The credits name libGDX, gdx-freetype, gdx-controllers, VisUI, LWJGL, Jackson, the font's OFL and FreeType's acknowledgement. The package also carries, by the review of part B, at least OpenAL Soft (LGPL) and GLFW (zlib) through LWJGL, SDL through gdx-controllers, and the Java runtime (GPLv2 with the Classpath Exception); this was assumed, not checked. Is the list complete enough, and must those licences ship with the package?
+- **FX_R16.18, what does not fit.** On the screens the walk reaches, none of the game's own text is cut or left out any more where the player cannot reach it (`docs/adr/0103`, addendum 2026-12-11). In 1024 × 640 at the standard size, the team modes' setup shows the level's description beside the rows. Where a window has no room, the lines say how many stand above and below, and Down on the last row reads on a line at a time; the results' table is split into two or three tables at 200 %. Does reading on that way work for a player, and does the description beside the rows read well?
+- **FX_R16.15, text size.** Is 200 % usable in a small window, where the rows scroll and the text under and beside them follows them in the same list, read on to with Down?
+
 ## The look of part C2: what only a person can judge
 
 Part C2 (`docs/adr/0105`) draws star dust, a background grid, bent starlight, speed lines and particles at walls and bodies, and slows a one-player match at a huge explosion. The tests show where each thing is drawn and how it moves; whether it looks and feels right in motion only a person can say.

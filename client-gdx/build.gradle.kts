@@ -9,13 +9,23 @@ dependencies {
   api(libs.gdx.controllers.core)
   // The editor's widgets: scene2d with the VisUI skin (docs/adr/0058).
   implementation(libs.visui)
+  // The interface's font, drawn sharp at each size it is shown at (docs/adr/0103).
+  implementation(libs.gdx.freetype)
   testImplementation(project(":testkit"))
   testImplementation(libs.gdx.backend.lwjgl3)
   testRuntimeOnly(variantOf(libs.gdx.platform) { classifier("natives-desktop") })
+  testRuntimeOnly(variantOf(libs.gdx.freetype.platform) { classifier("natives-desktop") })
 }
 
 val renderDir = layout.buildDirectory.dir("render")
 val assetsDir = rootProject.layout.projectDirectory.dir("assets")
+
+// The font test reads the interface's font from the game's files (docs/adr/0103); only the fonts'
+// folder is an input, so that a change to the game's data does not run these tests again.
+tasks.test {
+  inputs.dir(assetsDir.dir("fonts")).withPathSensitivity(PathSensitivity.RELATIVE)
+  systemProperty("fysix.assets", assetsDir.asFile.absolutePath)
+}
 
 // Renders the probe scenes through the real pipeline in a hidden window and writes PNG files.
 // It runs outside the test worker because GLFW must own the first thread on macOS.

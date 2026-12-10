@@ -6,8 +6,9 @@ import java.util.Map;
 /**
  * The player's settings, kept between runs: controls per player, sound, picture, flight aid, text
  * and, since version 3, the colours for the player's colour vision and fewer flashes (FX_R16.06,
- * FX_R02.05, FX_R16.10), whether a race shows the ghost of the best lap (FX_R09.06) and whether the
- * background grid is shown (FX_R14.10). Written by the game; read strictly, like every other file.
+ * FX_R02.05, FX_R16.10), whether a race shows the ghost of the best lap (FX_R09.06), whether the
+ * background grid is shown (FX_R14.10), and whether thrust and the ability are held or toggled
+ * (FX_R16.10). Written by the game; read strictly, like every other file.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param players the controls of player 1 to 4, in order
@@ -35,6 +36,12 @@ import java.util.Map;
  *     version 3, and true for a file of an older version
  * @param grid true to show the background grid that bends toward the bodies (FX_R14.10,
  *     docs/adr/0105)
+ * @param toggleThrust true when a press of the thrust key or a pull of the throttle turns the
+ *     engine on and the next turns it off; false when the engine runs while held (FX_R16.10,
+ *     docs/adr/0103)
+ * @param toggleAbility true when a press of the ability's button turns an ability that acts while
+ *     held, the brake, on and the next turns it off; false when it acts while held (FX_R16.10,
+ *     docs/adr/0103)
  */
 public record SettingsDef(
     int formatVersion,
@@ -58,7 +65,9 @@ public record SettingsDef(
     String colourVision,
     boolean fewerFlashes,
     boolean ghost,
-    boolean grid) {
+    boolean grid,
+    boolean toggleThrust,
+    boolean toggleAbility) {
 
   /**
    * The word for style B's own colours, which a player has until they choose others (docs/adr/0100,
@@ -80,8 +89,9 @@ public record SettingsDef(
 
   /**
    * Settings without W9's later fields, each at its default: the ghost of the best lap shown in a
-   * race (docs/adr/0106) and the background grid shown (docs/adr/0105). Parts of W9 that add a
-   * field give it its default here.
+   * race (docs/adr/0106), the background grid shown (docs/adr/0105), and thrust and the ability
+   * held, as the game had them before the choice (docs/adr/0103). Parts of W9 that add a field give
+   * it its default here.
    *
    * @param formatVersion the field of the same name
    * @param players the field of the same name
@@ -147,7 +157,9 @@ public record SettingsDef(
         colourVision,
         fewerFlashes,
         true,
-        true);
+        true,
+        false,
+        false);
   }
 
   /**
@@ -208,7 +220,9 @@ public record SettingsDef(
         NORMAL_COLOURS,
         false,
         true,
-        true);
+        true,
+        false,
+        false);
   }
 
   /**

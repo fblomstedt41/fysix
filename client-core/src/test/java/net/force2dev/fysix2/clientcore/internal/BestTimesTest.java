@@ -160,7 +160,9 @@ class BestTimesTest {
                     throw new java.io.UncheckedIOException(e);
                   }
                 })
-            .get("en");
+            .get("en")
+            // The game tells the texts the key of each shipped rule set's name (docs/adr/0103).
+            .naming(java.util.Map.of("Klassisk", "rules.klassisk"));
     MemoryHome home = new MemoryHome();
     home.files.put(BestTimes.FILE, "{".getBytes(StandardCharsets.UTF_8));
     BestTimes times = new BestTimes(home, LOG);
@@ -168,7 +170,7 @@ class BestTimesTest {
         "Your best times could not be read and were saved as rekord.json.trasig.",
         times.notice(english));
     assertEquals(
-        List.of("Best time on this level (Klassisk): 61.0 s  (modified rules)  New record!"),
+        List.of("Best time on this level (Classic): 61.0 s  (modified rules)  New record!"),
         times.afterRace(
             LEVEL, "race", CLASSIC, List.of(done(61)), List.of(false), List.of(), english));
   }

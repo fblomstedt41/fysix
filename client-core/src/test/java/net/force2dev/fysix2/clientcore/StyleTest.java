@@ -144,6 +144,8 @@ class StyleTest {
           }
         }
         case DrawList.Dot dot -> left = Math.min(left, dot.x());
+        // The main menu has nothing under it, so no backdrop (docs/adr/0103).
+        case DrawList.Panel panel -> throw new AssertionError("a backdrop behind the main menu");
       }
     }
     assertTrue(planet && ship, "a planet and player 1's ship");
@@ -165,6 +167,7 @@ class StyleTest {
     return switch (shape) {
       case DrawList.Disc disc -> disc.x() - disc.radius();
       case DrawList.Dot dot -> dot.x();
+      case DrawList.Panel panel -> panel.x();
       case DrawList.Polyline line -> {
         float x = Float.MAX_VALUE;
         for (int i = 0; i < line.size(); i++) {

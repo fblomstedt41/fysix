@@ -62,5 +62,7 @@
   "colourVision" : "normal",
   "fewerFlashes" : false,
   "ghost" : true,
-  "grid" : true
+  "grid" : true,
+  "toggleThrust" : false,
+  "toggleAbility" : false
 }

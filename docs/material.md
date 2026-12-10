@@ -34,6 +34,8 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/weapons/rocket.json` | Vapen: raketen (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/missile.json` | Vapen: den målsökande missilen (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/laser.json` | Vapen: lasern (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
+| `fonts/TitilliumWeb-SemiBold.ttf` | The interface's font, Titillium Web SemiBold: menus, displays, results, the lab and the editor's panel (FX_R16.17, `docs/adr/0103`) | Titillium Web by the Accademia di Belle Arti di Urbino; the file from Google Fonts' repository (`github.com/google/fonts`, `ofl/titilliumweb`), fetched 2026-12-10, unchanged | SIL Open Font License 1.1 (`fonts/TitilliumWeb-OFL.txt`) |
+| `fonts/TitilliumWeb-OFL.txt` | The font's licence, which ships with it (FX_R16.17) | From the same folder of Google Fonts' repository, unchanged | The licence's own text |
 | `levels/bastionerna.json` | Bana: Bastionerna (duell) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/blyklotet.json` | Bana: Blyklotet (uppdraget Bogseringen, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/brunnen.json` | Bana: Brunnen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
@@ -82,6 +84,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `missions/belagringen.json` | Uppdrag: Belägringen, på Belägringen (`docs/adr/0084`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `campaigns/stjarnvagen.json` | Kampanj: Stjärnvägen, övningen och uppdragen efter den, i två grenar efter Budet (`docs/adr/0073`, `0075`, `0076`, `0077`) | Skriven för projektet i kampanjformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
+| `shaders/glow-over.frag` | Shader that lays the interface's layer and its glow over the picture (`docs/adr/0103`) | Written for the project | The project's own; the customer owns it |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow-blur.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow-bright.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
@@ -139,6 +142,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `stress/level.json` | The stress level of FX_R19.01, for measuring the frame time: four start points, 196 rocks, a planet with a moon, walls (`docs/adr/0102`). Not in any menu | Made once by a seeded script in the level format, kept as data | The project's own; the customer owns it |
 | `stress/sprayer.json` | The stress level's ship: the fighter with the spray and a hull that does not run out (`docs/adr/0102`) | Written for the project | The project's own; the customer owns it |
 | `stress/spray.json` | The stress level's weapon: a fan of 12 shots, 60 times a second (`docs/adr/0102`) | Written for the project | The project's own; the customer owns it |
+| `text/names/en.json` | The English names of the shipped levels and rule sets, by the names their files give them (FX_R16.09, `docs/adr/0103`) | Written for the project | The project's own; the customer owns it |
 | `text/en.json` | Gränssnittets texter på engelska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
 | `text/sv.json` | Gränssnittets texter på svenska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
 

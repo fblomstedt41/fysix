@@ -72,6 +72,21 @@ class GameViewTest {
 
     /** A duel where slot i is flown by player {@code who.get(i)}. */
     Duel(LevelDef map, String rules, List<Integer> who, SettingsDef settings) {
+      this(map, rules, who, settings, Ability.AFTERBURNER);
+    }
+
+    /** A duel whose ships carry an ability. */
+    Duel(String level, String rules, int players, SettingsDef settings, Ability ability) {
+      this(
+          read("levels/" + level + ".json", Formats::readLevel),
+          rules,
+          java.util.stream.IntStream.range(0, players).boxed().toList(),
+          settings,
+          ability);
+    }
+
+    private Duel(
+        LevelDef map, String rules, List<Integer> who, SettingsDef settings, Ability ability) {
       int players = who.size();
       TuningSet tuning = read("data/tuning.json", Formats::readTuning);
       ShipDef fighter = read("data/ships/fighter.json", Formats::readShip);
@@ -80,7 +95,7 @@ class GameViewTest {
       List<Pilot> pilots = new ArrayList<>();
       List<Boolean> bots = new ArrayList<>();
       for (int i = 0; i < players; i++) {
-        pilots.add(new Pilot(fighter, i, 3, Ability.AFTERBURNER));
+        pilots.add(new Pilot(fighter, i, 3, ability));
         bots.add(false);
         controls.add(PlayerInput.NONE);
       }

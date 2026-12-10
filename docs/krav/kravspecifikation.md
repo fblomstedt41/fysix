@@ -770,14 +770,14 @@ libGDX ljud kan ställa styrka, tonhöjd och sidoläge per ljud, men har inget f
 | FX_R16.10 | Gränssnittet ska ha färgval som fungerar vid nedsatt färgseende, möjlighet att minska blixtar, och val mellan att hålla och växla för gas och förmågor. | Bör | W9 | Förslag | pågår |
 | FX_R16.11 | I utvecklingsläge ska en panel visa bildfrekvens, stegtid, antal föremål per nivå och reglage för avstämningsvärden. | Ska | W1 | Förslag | klar |
 | FX_R16.12 | Spelare ska kunna chatta med varandra i nätverksspel. | Bör | W10 | FS-2007 | planerad |
-| FX_R16.13 | En förevisning som spelar upp en inspelad match bakom huvudmenyn, samt eftertexter. | Kan | W9 | FS-2007 | planerad |
+| FX_R16.13 | En förevisning som spelar upp en inspelad match bakom huvudmenyn, samt eftertexter. | Kan | W9 | FS-2007 | pågår |
 | FX_R16.14 | Inställningarna ska ha en tangenttestare som visar vilka tangenter som går att hålla nere samtidigt. | Bör | W3 | Granskning | klar |
 | FX_R16.15 | Textstorleken i gränssnittet ska gå att ställa in. | Bör | W3 | Granskning | pågår |
-| FX_R16.16 | Menyer, HUD, resultat och editorns panel ska ritas i spelets bildstil och genom glöden, med samma färgroller, typografi och avstånd på alla skärmar. | Bör | W9 | Obekräftat | planerad |
-| FX_R16.17 | Gränssnittet ska använda ett medföljande typsnitt med fri licens, med å, ä, ö och tecken som ², skarpt i varje textstorlek och med siffror av samma bredd i HUD:en. Licensen ska följa med spelet och nämnas i eftertexterna. | Bör | W9 | Obekräftat | planerad |
-| FX_R16.18 | Varje skärm ska vara genomgången för layout, ordval och enhetlighet på svenska och engelska, och dess texter ska få plats från 1024 × 640 på båda språken. | Bör | W9 | Obekräftat | planerad |
-| FX_R16.19 | Menyernas hjälprader ska nämna knapparna för den enhet spelaren styr med, tangentbord eller handkontroll. | Bör | W9 | Obekräftat | planerad |
-| FX_R16.20 | Text som ritas över spelvärlden, som resultat och provspelets panel, ska ha en bakgrund som håller den läsbar över allt som ritas under. | Bör | W9 | Obekräftat | planerad |
+| FX_R16.16 | Menyer, HUD, resultat och editorns panel ska ritas i spelets bildstil och genom glöden, med samma färgroller, typografi och avstånd på alla skärmar. | Bör | W9 | Obekräftat | pågår |
+| FX_R16.17 | Gränssnittet ska använda ett medföljande typsnitt med fri licens, med å, ä, ö och tecken som ², skarpt i varje textstorlek och med siffror av samma bredd i HUD:en. Licensen ska följa med spelet och nämnas i eftertexterna. | Bör | W9 | Obekräftat | pågår |
+| FX_R16.18 | Varje skärm ska vara genomgången för layout, ordval och enhetlighet på svenska och engelska, och dess texter ska få plats från 1024 × 640 på båda språken. | Bör | W9 | Obekräftat | pågår |
+| FX_R16.19 | Menyernas hjälprader ska nämna knapparna för den enhet spelaren styr med, tangentbord eller handkontroll. | Bör | W9 | Obekräftat | klar |
+| FX_R16.20 | Text som ritas över spelvärlden, som resultat och provspelets panel, ska ha en bakgrund som håller den läsbar över allt som ritas under. | Bör | W9 | Obekräftat | pågår |
 <!-- /KRAV-TABELL -->
 
 ## 17. Nätverk

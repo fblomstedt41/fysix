@@ -114,7 +114,8 @@ final class BestTimes {
     }
     StringBuilder line =
         new StringBuilder(
-            texts.format("records.best", rules.name(), Texts.number(best.seconds(), 1)));
+            texts.format(
+                "records.best", texts.name(rules.name()), Texts.number(best.seconds(), 1)));
     if (best.changedRules()) {
       line.append(SEPARATOR).append(texts.get("records.changedRules"));
     }

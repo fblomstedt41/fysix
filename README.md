@@ -38,7 +38,7 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W5 | Loppet på tid och först i mål, för en till fyra: portar i ordning, ett förstört, torrt eller vilset skepp tillbaka vid senaste porten med tidstillägg, bästa tider per bana och regeluppsättning | Testerna i `sim` och `client-core` |
 | W5 | Utrustning och ammunition väger, och lasten väljs i menyn | Testerna i `sim` och `client-core` |
 | W5 | Spelarens egna filer i hemkatalogen: inställningar, rekord, profiler och egna banor; en trasig fil flyttas undan eller nämns, och spelet startar ändå | Testerna i `client-core` och `desktop` |
-| W5 | Gränssnittets texter på svenska och engelska. Banornas och regeluppsättningarnas namn är svenska | Testerna i `client-core` och `archtest` |
+| W5 | Gränssnittets texter på svenska och engelska. Sedan W9 har de medföljande banorna och regeluppsättningarna engelska namn på engelska; uppdragens namn och genomgångar är svenska (`docs/adr/0103`) | Testerna i `client-core` och `archtest` |
 | W5 | Tio banor: fem duellbanor, två av dem grottor, och fem loppbanor, en av dem 100 000 e bred. Alla klarar kontrollen, öppnas i editorn, och loppboten tar sig i mål på alla fem | Testerna i `client-core`, `ai` och `editor-core` |
 | W5 | Editorns logik: dokument med 500 steg ångra, varje fälts beskrivning, enhet och förval, kontrollen, spegeln, gravitationsfältet och banprognosen, föremålslistan; och fönstrets logik: verktyg, paneler, översiktskarta, tangenter, provspel | Testerna i `editor-core` och `client-core`. Om en bana kan byggas på en kvart utan hjälp är inte prövat av någon människa |
 | W6 | Stjärnor, kanontorn som siktar och leder sitt skott, plock, explosiva behållare och minor som utlöser varandra | Testerna i `sim`; `./gradlew labb` |

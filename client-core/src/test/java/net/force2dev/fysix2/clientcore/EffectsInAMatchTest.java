@@ -77,7 +77,9 @@ class EffectsInAMatchTest {
         s.colourVision(),
         s.fewerFlashes(),
         s.ghost(),
-        s.grid());
+        s.grid(),
+        s.toggleThrust(),
+        s.toggleAbility());
   }
 
   @Test

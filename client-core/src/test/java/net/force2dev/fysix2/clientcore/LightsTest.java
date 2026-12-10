@@ -335,7 +335,8 @@ class LightsTest {
             "light.haze",
             "light.explosionYellow",
             "flash.calm",
-            "flash.calmProtected")) {
+            "flash.calmProtected",
+            "backdrop.strength")) {
       assertEquals("", ClientTuning.problem(name, 1.0), name + " may be whole");
       assertTrue(!ClientTuning.problem(name, 1.01).isEmpty(), name + " may not be more");
     }

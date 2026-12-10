@@ -145,7 +145,11 @@ class MapViewTest {
                         && Math.abs(d.x() - fit.x(sx)) < 4
                         && Math.abs(d.y() - fit.y(sy)) < 4),
         "the player's own position");
-    assertTrue(pane.overlay().shapes().isEmpty(), "no radar over the map");
+    // Only the displays' backdrops (docs/adr/0103): no radar over the map.
+    assertTrue(
+        pane.overlay().shapes().stream()
+            .allMatch(shape -> shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Panel),
+        "no radar over the map");
     assertTrue(pane.rings().isEmpty(), "the map is not bent by explosions");
     // Let go, and the world is back.
     game.session.frame(GameSessionTest.FRAME);

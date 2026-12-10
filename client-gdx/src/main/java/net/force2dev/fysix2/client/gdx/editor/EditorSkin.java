@@ -9,10 +9,12 @@ import com.kotcrab.vis.ui.VisUI;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import net.force2dev.fysix2.client.gdx.render.InterfaceFont;
+import net.force2dev.fysix2.clientcore.api.Palette;
 
 /**
- * The look of the editor's widgets: VisUI's skin with the game's own font, which has the Swedish
- * letters that VisUI's font lacks (FX_R16.09).
+ * The look of the editor's widgets: VisUI's skin with the interface's font (FX_R16.17,
+ * docs/adr/0103), which has the Swedish letters that VisUI's font lacks (FX_R16.09).
  */
 public final class EditorSkin {
 
@@ -32,9 +34,17 @@ public final class EditorSkin {
             .replaceFirst(
                 "com\\.badlogic\\.gdx\\.graphics\\.g2d\\.BitmapFont: \\{(?:[^{}]|\\{[^{}]*\\})*\\},",
                 "");
+    // The skin's named colours take style B's roles (docs/adr/0103): text in its white, what is
+    // chosen or a link in the solid blue, what is wrong in the red.
+    text = recolour(text, "white", Palette.WHITE);
+    text = recolour(text, "vis-blue", Palette.SOLID);
+    text = recolour(text, "link-label", Palette.SOLID);
+    text = recolour(text, "vis-red", Palette.RED);
     Skin skin = new Skin(new TextureAtlas(Gdx.files.classpath(SKIN + "uiskin.atlas")));
-    skin.add("default-font", new BitmapFont(), BitmapFont.class);
-    skin.add("small-font", new BitmapFont(), BitmapFont.class);
+    // A font of its own for each name: the skin frees each resource it holds, and one font under
+    // two names was freed twice (docs/adr/0103, addendum).
+    skin.add("default-font", InterfaceFont.standard(), BitmapFont.class);
+    skin.add("small-font", InterfaceFont.standard(), BitmapFont.class);
     byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
     skin.load(
         new FileHandle(json.path()) {
@@ -46,21 +56,25 @@ public final class EditorSkin {
     VisUI.load(skin);
   }
 
+  /** A named colour of the skin's description set to one of the palette's. */
+  private static String recolour(String skin, String name, Palette colour) {
+    return skin.replaceFirst(
+        "(?m)^(\\s*)" + java.util.regex.Pattern.quote(name) + ": \\{[^}]*\\}",
+        "$1"
+            + name
+            + ": {a: 1, b: "
+            + colour.blue()
+            + ", g: "
+            + colour.green()
+            + ", r: "
+            + colour.red()
+            + " }");
+  }
+
   /** Frees the skin, when the program ends. */
   public static void dispose() {
     if (VisUI.isLoaded()) {
       VisUI.dispose();
     }
-  }
-
-  /**
-   * A text as the game's font can show it: the font has no raised two, so it is written plain, as
-   * the game's other text is.
-   *
-   * @param text the text
-   * @return the text with what the font lacks replaced
-   */
-  public static String printable(String text) {
-    return text.replace('²', '2');
   }
 }

@@ -1001,6 +1001,30 @@ class TextWalkTest {
           List.of(
               // Start leaves the key tester, so the tester never shows it held; no action has it.
               "pad.start",
+              // The help lines for a gamepad (docs/adr/0103): HelpLinesTest, in both languages;
+              // the walk steers the menus with keys.
+              "help.briefing.pad",
+              "help.change.pad",
+              "help.choose.pad",
+              "help.controls.pad",
+              "help.failed.pad",
+              "help.pause.pad",
+              // The walk's key tester holds a gamepad's button, so its help is the gamepad's.
+              "help.keyTest",
+              // Thrust or the ability toggled (docs/adr/0103): HoldOrToggleTest, in Swedish.
+              "value.toggle",
+              // Rows scrolled at a large text size (docs/adr/0103): ScreenWalkFitTest and
+              // TextSizeTest, with the shipped texts; the walk keeps the standard size.
+              "menu.rowsAbove",
+              "menu.rowsBelow",
+              // The credits' screen (docs/adr/0103): CreditsTest, in both languages; the walk sees
+              // its row in the main menu.
+              "credits.title",
+              "credits.game",
+              "credits.font",
+              "credits.libraries",
+              "credits.sound",
+              "credits.freetype",
               // The team modes' setup, display and results (docs/adr/0081): TeamGameTest, in
               // Swedish; the walk plays no team mode.
               "setup.battle",
@@ -1128,7 +1152,7 @@ class TextWalkTest {
               // menu's rows than the window has room for: SetupFitTest, in Swedish.
               "campaign.above",
               "campaign.below",
-              "menu.more",
+              "menu.below",
               "menu.above",
               // More goals than the display has room for, more of a list than the test play's
               // panel has, and an event's name too long for the line of its keys: ListsFitTest,

@@ -311,6 +311,8 @@ class GhostTest {
         s.colourVision(),
         s.fewerFlashes(),
         ghost,
-        s.grid());
+        s.grid(),
+        s.toggleThrust(),
+        s.toggleAbility());
   }
 }

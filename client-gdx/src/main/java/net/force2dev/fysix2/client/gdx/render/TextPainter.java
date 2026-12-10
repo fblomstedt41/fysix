@@ -1,23 +1,29 @@
 package net.force2dev.fysix2.client.gdx.render;
 
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.clientcore.api.TextMetrics;
 
 /**
- * Draws lines of text with libGDX's built-in font. Used for the interface, which is drawn after the
- * world and never distorted.
+ * Draws lines of text in the interface's font (FX_R16.17, docs/adr/0103), made sharp at the size it
+ * is drawn at, each letter where {@link TextMetrics} places it.
  */
 public final class TextPainter implements Disposable {
 
   private final SpriteBatch batch = new SpriteBatch();
-  private final BitmapFont font = new BitmapFont();
+  private final InterfaceFont fonts = new InterfaceFont();
+  private final GlyphLayout layout = new GlyphLayout();
+  private BitmapFont font;
+  private float scale = 1f;
   private ColourVision colours = ColourVision.NORMAL;
 
-  /** Creates the painter and loads the font. */
+  /** Creates the painter and opens the font. */
   public TextPainter() {}
 
   /**
@@ -34,12 +40,17 @@ public final class TextPainter implements Disposable {
    *
    * @param width width of the target in pixels
    * @param height height of the target in pixels
-   * @param scale size of the text; 1 is the font's own size
+   * @param scale size of the text; 1 is the standard size, {@link TextMetrics#SIZE} pixels
    */
   public void begin(int width, int height, float scale) {
+    this.scale = scale;
+    this.font = fonts.at(scale);
     batch.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
-    font.getData().setScale(scale);
     batch.enableBlending();
+    // Colours blend by their strength; the target's own alpha adds up, so that a clear layer of
+    // the interface keeps how much the text covers (docs/adr/0103).
+    batch.setBlendFunctionSeparate(
+        GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA, GL20.GL_ONE, GL20.GL_ONE_MINUS_SRC_ALPHA);
     batch.begin();
   }
 
@@ -48,7 +59,7 @@ public final class TextPainter implements Disposable {
    *
    * @param lines the lines, top first
    * @param x left edge of the text
-   * @param top y of the top of the first line
+   * @param top y of the top of the first line: the top of its capitals
    * @param colour the colour
    * @param strength 0 to 1
    * @return y just below the last line, for placing more text under it
@@ -57,16 +68,12 @@ public final class TextPainter implements Disposable {
     font.setColor(colours.red(colour), colours.green(colour), colours.blue(colour), strength);
     float y = top;
     for (String line : lines) {
-      font.draw(batch, printable(line), x, y);
-      y -= font.getLineHeight();
+      layout.setText(font, line);
+      InterfaceFont.place(layout, scale);
+      font.draw(batch, layout, x, y);
+      y -= TextMetrics.LINE_HEIGHT * scale;
     }
     return y;
-  }
-
-  /** The built-in font has no raised two; write the plain digit instead of dropping it. */
-  private String printable(String line) {
-    // hasGlyph answers true for any character once the font has a stand-in glyph; ask directly.
-    return font.getData().getGlyph('²') != null ? line : line.replace('²', '2');
   }
 
   /** Finishes drawing text. */
@@ -77,6 +84,6 @@ public final class TextPainter implements Disposable {
   @Override
   public void dispose() {
     batch.dispose();
-    font.dispose();
+    fonts.dispose();
   }
 }

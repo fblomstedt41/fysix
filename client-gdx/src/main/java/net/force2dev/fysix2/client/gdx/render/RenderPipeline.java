@@ -29,6 +29,12 @@ public final class RenderPipeline implements Disposable {
   private final SpriteBatch screenBatch;
   private FrameBuffer last;
 
+  /** The interface of the pane, drawn through the glow; made at its first use. */
+  private InterfaceLayer layer;
+
+  /** Whether the layer was drawn for the frame last rendered. */
+  private boolean layered;
+
   /**
    * Creates a pipeline.
    *
@@ -75,7 +81,28 @@ public final class RenderPipeline implements Disposable {
       input = target.getColorBufferTexture();
     }
     last = target;
+    layered = false;
     return input;
+  }
+
+  /**
+   * Draws one frame through every stage, and the frame's interface into a layer of its own, which
+   * {@link #present(int, int, int, int)} lays over the world with the glow (FX_R16.16,
+   * docs/adr/0103). The interface is drawn after every world stage and is never lit or distorted
+   * (FX_R14.03).
+   *
+   * @param context the frame to draw; its size must equal the pipeline's
+   * @param ui draws the interface, in the pipeline's pixels
+   * @return the finished world image; valid until the next call
+   */
+  public Texture render(FrameContext context, InterfacePainter ui) {
+    Texture world = render(context);
+    if (layer == null) {
+      layer = new InterfaceLayer(width, height);
+    }
+    layer.draw(context, ui);
+    layered = true;
+    return world;
   }
 
   /** Draws the interface on top of the finished world image. */
@@ -102,6 +129,23 @@ public final class RenderPipeline implements Disposable {
    */
   public void present(int targetWidth, int targetHeight, InterfacePainter ui) {
     present(0, 0, targetWidth, targetHeight, ui);
+  }
+
+  /**
+   * Copies the finished world image to a part of the bound target, stretched to its size, and lays
+   * the interface drawn with {@link #render(FrameContext, InterfacePainter)} over it, through the
+   * glow.
+   *
+   * @param x left edge of the part, in pixels
+   * @param y lower edge of the part, in pixels
+   * @param targetWidth width of the part in pixels
+   * @param targetHeight height of the part in pixels
+   */
+  public void present(int x, int y, int targetWidth, int targetHeight) {
+    present(x, y, targetWidth, targetHeight, (w, h) -> {});
+    if (layered) {
+      layer.present(x, y, targetWidth, targetHeight);
+    }
   }
 
   /**
@@ -161,6 +205,9 @@ public final class RenderPipeline implements Disposable {
 
   @Override
   public void dispose() {
+    if (layer != null) {
+      layer.dispose();
+    }
     for (RenderStage stage : stages) {
       stage.dispose();
     }

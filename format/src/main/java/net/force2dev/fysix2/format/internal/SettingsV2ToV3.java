@@ -10,11 +10,12 @@ import net.force2dev.fysix2.format.api.SettingsDef;
 
 /**
  * Settings format 2 to 3. Version 3 holds what wave W9 adds to the settings, one version for the
- * wave (docs/adr/0100, 0106): the colours for the player's colour vision and fewer flashes
- * (FX_R16.10), and whether a race shows the ghost of the best lap (FX_R09.06), and whether the
- * background grid is shown (FX_R14.10, docs/adr/0105). Each field W9 adds is one line of {@link
- * #ADDED}: its name and what a file of version 2 gets, which is how the game behaved before. A
- * version 2 file that already names one is refused.
+ * wave (docs/adr/0100, 0103, 0106): the colours for the player's colour vision and fewer flashes
+ * (FX_R16.10), whether a race shows the ghost of the best lap (FX_R09.06), whether the background
+ * grid is shown (FX_R14.10, docs/adr/0105), and whether thrust and the ability are held or toggled
+ * (FX_R16.10, docs/adr/0103). Each field W9 adds is one line of {@link #ADDED}: its name and what a
+ * file of version 2 gets, which is how the game behaved before. A version 2 file that already names
+ * one is refused.
  */
 public final class SettingsV2ToV3 implements Migration {
 
@@ -30,6 +31,9 @@ public final class SettingsV2ToV3 implements Migration {
     ADDED.put("ghost", BooleanNode.TRUE);
     // The background grid shown (docs/adr/0105).
     ADDED.put("grid", BooleanNode.TRUE);
+    // Thrust and the ability held (docs/adr/0103).
+    ADDED.put("toggleThrust", BooleanNode.FALSE);
+    ADDED.put("toggleAbility", BooleanNode.FALSE);
   }
 
   /** Creates the migration. */

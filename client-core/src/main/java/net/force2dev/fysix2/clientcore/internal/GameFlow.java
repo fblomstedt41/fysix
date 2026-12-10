@@ -1,12 +1,14 @@
 package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GameSession;
+import net.force2dev.fysix2.clientcore.api.Glow;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.MenuKey;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
@@ -61,7 +63,8 @@ public final class GameFlow {
     BRIEFING,
     RANKING,
     TOURNAMENT_SETUP,
-    TOURNAMENT
+    TOURNAMENT,
+    CREDITS
   }
 
   /** The actions in the order the controls menu lists them. */
@@ -80,6 +83,13 @@ public final class GameFlow {
   private final SettingsStore store;
   private SettingsDef settings;
   private InputMapper input;
+
+  /** How the interface's lines glow: the tuning's glow, or none without data. */
+  private final Glow glow;
+
+  /** How much of the ground a backdrop under a menu over a match lays (FX_R16.20). */
+  private final float backdrop;
+
   private DuelSetup setup;
   private final MenuList list = new MenuList();
   private final AudioDirector audio;
@@ -111,6 +121,20 @@ public final class GameFlow {
 
   /** What the results say of the best time, after a race. */
   private final List<String> recordLines = new ArrayList<>();
+
+  /**
+   * The window the menu was last shown in: the keys read on through the menu the player sees
+   * (docs/adr/0103, addendum 2026-12-11).
+   */
+  private int shownWidth = ScreenLayout.REFERENCE_WIDTH;
+
+  private int shownHeight = ScreenLayout.REFERENCE_HEIGHT;
+
+  /**
+   * How far the player has read on through text the window has no room for: lines past those the
+   * menu shows first, or, on the briefing's board, which shows its latest lines, back from them.
+   */
+  private int readOn;
 
   private State state;
   private GameMatch match;
@@ -151,7 +175,8 @@ public final class GameFlow {
       String failure,
       GameSession.Environment environment) {
     this.data = languages == null ? null : gameData;
-    this.languages = languages == null ? builtIn() : languages;
+    this.languages =
+        languages == null ? builtIn() : naming(languages, gameData == null ? null : gameData);
     this.failure = failure;
     this.environment = environment;
     this.store =
@@ -172,6 +197,12 @@ public final class GameFlow {
     this.settings =
         data == null ? settings : SettingsEditor.withMissingKeys(settings, data.shippedSettings);
     this.input = new InputMapper(this.settings);
+    // The glow of the tuning values, made once; none on the screen that says the game's files
+    // cannot be read, where there are no tuning values (docs/adr/0103, addendum).
+    ClientTuning tuning = data == null ? null : new ClientTuning(data.tuning);
+    this.glow = tuning == null ? Glow.NONE : Lights.glow(tuning);
+    // Without data there is no match, and so no backdrop to draw.
+    this.backdrop = tuning == null ? 1f : (float) tuning.backdropStrength();
     List<String> unknown = InputMapper.unknownActions(settings);
     if (!unknown.isEmpty()) {
       environment
@@ -255,6 +286,17 @@ public final class GameFlow {
     return languages.get(settings.language());
   }
 
+  /** The texts of each language, knowing the keys of the shipped levels' and rule sets' names. */
+  private static Map<String, Texts> naming(Map<String, Texts> languages, GameData data) {
+    if (data == null) {
+      return languages;
+    }
+    Map<String, String> keys = data.nameKeys();
+    Map<String, Texts> named = new LinkedHashMap<>();
+    languages.forEach((language, texts) -> named.put(language, texts.naming(keys)));
+    return named;
+  }
+
   /**
    * The input mapper of the settings in force.
    *
@@ -315,12 +357,16 @@ public final class GameFlow {
     if ((next == State.MAIN || next == State.SETUP || next == State.BRIEFING)
         && (state == State.RESULTS || state == State.PAUSE)) {
       // A match played with profiles' keys is over: the settings' own keys are in force again.
-      input = new InputMapper(settings);
+      input = new InputMapper(settings, input.padInUse());
     }
     state = next;
     list.reset();
+    readOn = 0;
     message = "";
     input.clearPresses();
+    // What is toggled on is turned off with a new screen, so that no engine runs on into the next
+    // (docs/adr/0103, addendum).
+    input.releaseToggles();
   }
 
   /**
@@ -430,11 +476,15 @@ public final class GameFlow {
     }
     list.selected(rows);
     if (input.takeMenuPress(MenuKey.UP)) {
-      list.move(rows, -1);
+      if (!read(rows, -1)) {
+        list.move(rows, -1);
+      }
       sound(Sound.MENU_MOVE);
     }
     if (input.takeMenuPress(MenuKey.DOWN)) {
-      list.move(rows, 1);
+      if (!read(rows, 1)) {
+        list.move(rows, 1);
+      }
       sound(Sound.MENU_MOVE);
     }
     int selected = list.selected(rows);
@@ -515,7 +565,7 @@ public final class GameFlow {
 
   private void applyControls(SettingsDef changed) {
     settings = changed;
-    input = new InputMapper(settings);
+    input = new InputMapper(settings, input.padInUse());
   }
 
   private void choose(int row) {
@@ -538,7 +588,8 @@ public final class GameFlow {
           }
           case 4 -> go(State.SETTINGS);
           case 5 -> go(State.PROFILES);
-          case 6 -> quit = true;
+          case 6 -> go(State.CREDITS);
+          case 7 -> quit = true;
           default -> {}
         }
       }
@@ -570,6 +621,7 @@ public final class GameFlow {
         }
       }
       case RANKING -> go(State.PROFILES);
+      case CREDITS -> go(State.MAIN);
       case PROFILES -> {
         nameBuffer.setLength(0);
         if (row < profiles.size()) {
@@ -723,7 +775,7 @@ public final class GameFlow {
       case PAUSE -> resume();
       case SETTINGS -> {
         store.save(settings);
-        input = new InputMapper(settings);
+        input = new InputMapper(settings, input.padInUse());
         go(State.MAIN);
       }
       case CONTROLS, KEY_TEST -> {
@@ -736,6 +788,7 @@ public final class GameFlow {
       case FAILED -> quit = true;
       case PROFILES -> go(State.MAIN);
       case PROFILE, RANKING -> go(State.PROFILES);
+      case CREDITS -> go(State.MAIN);
       case TOURNAMENT_SETUP, TOURNAMENT -> go(State.MAIN);
       default -> {}
     }
@@ -829,7 +882,8 @@ public final class GameFlow {
     input =
         new InputMapper(
             SettingsEditor.withMissingKeys(
-                SettingsEditor.withPlayers(settings, controls), data.shippedSettings));
+                SettingsEditor.withPlayers(settings, controls), data.shippedSettings),
+            input.padInUse());
     missionPlayer = progressPlayer();
     match = new GameMatch(data, setup, input, settings, environment.build(), texts(), seated);
     wearLooks(seated);
@@ -1177,7 +1231,7 @@ public final class GameFlow {
    * shows the missions round the chosen one ({@link CampaignList}). Under the list stand the star
    * limits of the mission chosen ({@link #starLimitLines}).
    */
-  private List<String> campaignLines(Texts texts, ScreenLayout.Menu layout, int rows) {
+  private List<String> campaignLines(Texts texts, int room, double width) {
     String chosen = data.missionPaths.get(setup.level);
     var campaign = data.campaignOf(chosen);
     String player = progressPlayer();
@@ -1206,8 +1260,7 @@ public final class GameFlow {
             texts,
             Stars.forPlayers(
                 data.missions.get(setup.level).stars(), Math.max(1, setup.players().size())),
-            layout.sideRoom());
-    int room = layout.linesBeside(rows);
+            width);
     if (room - limits.size() < LIST_LINES) {
       limits = List.of();
     }
@@ -1220,7 +1273,7 @@ public final class GameFlow {
                 lines,
                 at,
                 room - limits.size(),
-                layout.sideRoom()));
+                width));
     beside.addAll(limits);
     return beside;
   }
@@ -1444,6 +1497,7 @@ public final class GameFlow {
               new MenuRow(texts.get("main.editor"), "", true),
               new MenuRow(texts.get("main.settings"), "", true),
               new MenuRow(texts.get("main.profiles"), "", true),
+              new MenuRow(texts.get("main.credits"), "", true),
               new MenuRow(texts.get("menu.quit"), "", true));
       case SETUP -> setup.mission() ? missionRows(texts) : setup.rows(texts);
       case PAUSE ->
@@ -1476,7 +1530,7 @@ public final class GameFlow {
         rows.add(new MenuRow(texts.get("profiles.ranking"), "", true));
         yield rows;
       }
-      case RANKING -> List.of(new MenuRow(texts.get("menu.back"), "", true));
+      case RANKING, CREDITS -> List.of(new MenuRow(texts.get("menu.back"), "", true));
       case TOURNAMENT_SETUP ->
           tournamentMenu.rows(
               texts,
@@ -1531,92 +1585,257 @@ public final class GameFlow {
     if (state == State.MATCH || state == State.EDITOR) {
       return null;
     }
+    shownWidth = width;
+    shownHeight = height;
+    return view(width, height).screen();
+  }
+
+  /**
+   * A menu as shown in a window, and how much of its text stands above and below what is shown.
+   *
+   * @param screen what is shown
+   * @param above how many lines or rows stand above what is shown
+   * @param below how many stand below it
+   * @param read how far the player has read on to show this
+   * @param latestFirst whether the text shows its latest lines first, as the briefing's board does
+   */
+  private record View(MenuScreen screen, int above, int below, int read, boolean latestFirst) {
+    View(MenuScreen screen) {
+      this(screen, 0, 0, 0, false);
+    }
+  }
+
+  /**
+   * The menu shown now, fitted to a window (FX_R16.18, docs/adr/0103 and its addendum of
+   * 2026-12-11). Every line is whole: a line wider than the window is wrapped at its words. What
+   * the window has no room for is read on to with the keys: the lines under the rows scroll when
+   * there is room for some of them, and otherwise the rows, and the lines after them, scroll as one
+   * list. Nothing is left out where the player cannot reach it.
+   */
+  private View view(int width, int height) {
     Texts texts = texts();
     List<MenuRow> rows = rows();
     int selected = rows.isEmpty() ? -1 : list.selected(rows);
     ScreenLayout.Menu layout = new ScreenLayout.Menu(width, height, settings().textScale());
     MenuScreen menu = menu(texts, rows, selected, layout);
-    return new MenuScreen(
-        menu.title(),
-        rows,
-        selected,
-        fitted(menu.lines(), rows.size(), layout, texts),
-        menu.help(),
-        menu.side());
+    List<String> lines = whole(menu.lines(), layout.lineRoom());
+    int used = lines.size();
+    while (used > 0 && lines.get(used - 1).isEmpty()) {
+      used--;
+    }
+    int room = layout.linesUnder(rows.size());
+    if (rows.size() > layout.rowsRoom() || (used > room && room < LEAST_READ)) {
+      if (state == State.SETUP && setup.mission()) {
+        // The campaign follows the rows whole, in the width of the list, whatever room there was
+        // beside them.
+        menu =
+            new MenuScreen(
+                menu.title(),
+                rows,
+                selected,
+                menu.lines(),
+                menu.help(),
+                campaignLines(
+                    texts,
+                    WHOLE_CAMPAIGN,
+                    layout.lineRoom() - TextMetrics.width(ScreenLayout.Menu.MARKER)));
+      }
+      return scrolled(menu, layout, texts);
+    }
+    if (used <= room) {
+      return new View(
+          new MenuScreen(menu.title(), rows, selected, lines, menu.help(), menu.side()));
+    }
+    return readable(menu, lines.subList(0, used), room, texts);
+  }
+
+  /** Room for every line of a campaign: more than a campaign has. */
+  private static final int WHOLE_CAMPAIGN = 1000;
+
+  /** The fewest lines under the rows worth reading on through: one, and a line above and below. */
+  private static final int LEAST_READ = 3;
+
+  /** The lines, each no wider than a width: a wider one wrapped at its words. */
+  private static List<String> whole(List<String> lines, double room) {
+    List<String> whole = new ArrayList<>();
+    for (String line : lines) {
+      if (TextMetrics.width(line) <= room) {
+        whole.add(line);
+      } else {
+        whole.addAll(TextFit.wrap(line, room));
+      }
+    }
+    return whole;
   }
 
   /**
-   * The line art behind the menu shown now (docs/adr/0100): the main menu's, or nothing.
+   * The lines under the rows when the window has room for some of them: a line that says how many
+   * stand above, those that are read now, and one that says how many stand below. Down on the last
+   * row reads on; Up reads back before it moves the choice. The briefing's board shows its latest
+   * lines as it types them, and Up reads back from them. A message under the setup stays in view.
+   */
+  private View readable(MenuScreen menu, List<String> lines, int room, Texts texts) {
+    boolean keep = state == State.SETUP && !message.isEmpty() && room > LEAST_READ;
+    List<String> text = keep ? lines.subList(0, lines.size() - 1) : lines;
+    int shown = room - 2 - (keep ? 1 : 0);
+    int last = Math.max(0, text.size() - shown);
+    int first = fromEnd() ? Math.max(0, last - readOn) : Math.min(last, readOn);
+    int below = Math.max(0, text.size() - first - shown);
+    List<String> visible = new ArrayList<>();
+    visible.add(first > 0 ? texts.format("menu.above", first) : "");
+    visible.addAll(text.subList(first, Math.min(text.size(), first + shown)));
+    visible.add(below > 0 ? texts.format("menu.below", below) : "");
+    if (keep) {
+      visible.add(lines.get(lines.size() - 1));
+    }
+    return new View(
+        new MenuScreen(
+            menu.title(), menu.rows(), menu.selected(), visible, menu.help(), menu.side()),
+        first,
+        below,
+        fromEnd() ? last - first : first,
+        fromEnd());
+  }
+
+  /**
+   * Whether the lines under the rows, read on through, show their latest lines first: the
+   * briefing's board, as it types them.
+   */
+  private boolean fromEnd() {
+    return state == State.BRIEFING;
+  }
+
+  /**
+   * Reads on or back through text the window has no room for, as Up or Down asks: Down on the last
+   * row reads on, and Up reads back before it moves the choice. On the briefing's board, which
+   * shows its latest lines, Up on the first row reads back and Down towards them again.
+   *
+   * @return whether it read; if not, the key moves the choice
+   */
+  private boolean read(List<MenuRow> rows, int direction) {
+    View view = view(shownWidth, shownHeight);
+    int selected = list.selected(rows);
+    boolean latest = view.latestFirst();
+    boolean onward = latest ? direction < 0 : direction > 0;
+    boolean atEnd = latest ? selected == firstEnabled(rows) : selected == lastEnabled(rows);
+    int more = latest ? view.above() : view.below();
+    if (onward && more > 0 && atEnd) {
+      readOn = view.read() + 1;
+      return true;
+    }
+    if (!onward && view.read() > 0) {
+      readOn = view.read() - 1;
+      return true;
+    }
+    readOn = 0;
+    return false;
+  }
+
+  private static int firstEnabled(List<MenuRow> rows) {
+    for (int r = 0; r < rows.size(); r++) {
+      if (rows.get(r).enabled()) {
+        return r;
+      }
+    }
+    return -1;
+  }
+
+  private static int lastEnabled(List<MenuRow> rows) {
+    for (int r = rows.size() - 1; r >= 0; r--) {
+      if (rows.get(r).enabled()) {
+        return r;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * A menu whose rows the window has no room for, as at a large text size in a small window
+   * (FX_R16.18, docs/adr/0103): the rows round the selected one, a row that says how many stand
+   * above and one how many below, which cannot be chosen. The text under and beside the rows
+   * follows them in the same list, wrapped to the window, and is read on to with Down on the last
+   * row (addendum 2026-12-11); before, it was left out.
+   */
+  private View scrolled(MenuScreen menu, ScreenLayout.Menu layout, Texts texts) {
+    List<MenuRow> rows = menu.rows();
+    List<MenuRow> all = new ArrayList<>(rows);
+    double room = layout.lineRoom() - TextMetrics.width(ScreenLayout.Menu.MARKER);
+    for (List<String> text : List.of(menu.lines(), menu.side())) {
+      List<String> lines = new ArrayList<>(whole(text, room));
+      while (!lines.isEmpty() && lines.get(lines.size() - 1).isEmpty()) {
+        lines.remove(lines.size() - 1);
+      }
+      if (!lines.isEmpty()) {
+        all.add(new MenuRow("", "", false));
+      }
+      for (String line : lines) {
+        all.add(new MenuRow(line, "", false));
+      }
+    }
+    int selected = Math.max(0, menu.selected());
+    // Room for the rows shown and the two that tell of the others.
+    int shown = Math.max(1, layout.rowsRoom() - 2);
+    int base = Math.max(0, Math.min(rows.size() - shown, selected - shown / 2));
+    int first = Math.max(0, Math.min(all.size() - shown, base + readOn));
+    int end = Math.min(all.size(), first + shown);
+    List<MenuRow> visible = new ArrayList<>();
+    visible.add(new MenuRow(first > 0 ? texts.format("menu.rowsAbove", first) : "", "", false));
+    visible.addAll(all.subList(first, end));
+    int below = all.size() - end;
+    visible.add(new MenuRow(below > 0 ? texts.format("menu.rowsBelow", below) : "", "", false));
+    boolean inView = menu.selected() >= first && menu.selected() < end;
+    return new View(
+        new MenuScreen(
+            menu.title(),
+            visible,
+            inView ? menu.selected() - first + 1 : -1,
+            List.of(),
+            menu.help(),
+            List.of()),
+        first,
+        below,
+        Math.max(0, first - base),
+        false);
+  }
+
+  /**
+   * What is drawn behind the menu shown now: the main menu's line art (docs/adr/0100), and under a
+   * menu shown over a match, the pause or the results, a backdrop round its text (FX_R16.20,
+   * docs/adr/0103).
    *
    * @param width the window's width in pixels
    * @param height the window's height in pixels
    * @return the shapes, in the window's pixels
    */
   public DrawList menuArt(int width, int height) {
-    return state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
-  }
-
-  /** How the lines under a menu's rows are shortened when there is not room for them all. */
-  private enum Shortened {
-    /** The first lines are shown, and a last line says how many more there are. */
-    END,
-    /** The same, and the message, the last line, is kept in view under that line. */
-    END_BEFORE_MESSAGE,
-    /** The last lines are shown, as a text being typed out; a first line says how many went. */
-    START
+    DrawList art = state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
+    MenuScreen menu = menu(width, height);
+    if (match != null && menu != null) {
+      art.add(
+          Backdrops.menu(
+              menu, new ScreenLayout.Menu(width, height, settings().textScale()), backdrop));
+    }
+    return art;
   }
 
   /**
-   * The lines under a menu's rows as the window has room for them: each no wider than the window,
-   * and no more of them than stand clear of the key help ({@link ScreenLayout.Menu}). Lines that
-   * fit are passed on as they are.
+   * How the interface's lines glow, as the world's do (FX_R16.16, docs/adr/0103).
+   *
+   * @return the glow of the tuning values
    */
-  private List<String> fitted(List<String> lines, int rows, ScreenLayout.Menu layout, Texts texts) {
-    List<String> fitted = new ArrayList<>();
-    for (String line : lines) {
-      fitted.add(TextMetrics.fit(line, layout.lineRoom()));
-    }
-    int used = fitted.size();
-    while (used > 0 && fitted.get(used - 1).isEmpty()) {
-      used--;
-    }
-    int room = layout.linesUnder(rows);
-    if (used <= room) {
-      return fitted;
-    }
-    if (room == 0) {
-      return List.of();
-    }
-    Shortened how =
-        state == State.BRIEFING
-            ? Shortened.START
-            : state == State.SETUP && !message.isEmpty() && room >= 2
-                ? Shortened.END_BEFORE_MESSAGE
-                : Shortened.END;
-    List<String> shown = new ArrayList<>();
-    switch (how) {
-      case START -> {
-        shown.add(texts.format("menu.above", used - (room - 1)));
-        shown.addAll(fitted.subList(used - (room - 1), used));
-      }
-      case END_BEFORE_MESSAGE -> {
-        shown.addAll(fitted.subList(0, room - 2));
-        shown.add(texts.format("menu.more", used - 1 - (room - 2)));
-        shown.add(fitted.get(used - 1));
-      }
-      case END -> {
-        shown.addAll(fitted.subList(0, room - 1));
-        shown.add(texts.format("menu.more", used - (room - 1)));
-      }
-    }
-    return shown;
+  public Glow glow() {
+    return glow;
   }
 
   private MenuScreen menu(Texts texts, List<MenuRow> rows, int selected, ScreenLayout.Menu layout) {
     return switch (state) {
       case MAIN ->
           new MenuScreen(
-              texts.get("main.title"), rows, selected, notices(texts), texts.get("help.choose"));
+              texts.get("main.title"),
+              rows,
+              selected,
+              notices(texts),
+              help(texts, "help.choose", "help.choose.pad"));
       case SETUP ->
           new MenuScreen(
               texts.get(
@@ -1630,25 +1849,42 @@ public final class GameFlow {
                   }),
               rows,
               selected,
-              setupLines(),
-              texts.get("help.change"),
-              setup.mission() ? campaignLines(texts, layout, rows.size()) : List.of());
+              besideTheRows(layout, rows.size()) ? List.of(message) : setupLines(),
+              help(texts, "help.change", "help.change.pad"),
+              // Beside the rows only where there is room for a line of some length (docs/adr/0103).
+              setup.mission() && layout.sideRoom() >= SIDE_LEAST
+                  ? campaignLines(texts, layout.linesBeside(rows.size()), layout.sideRoom())
+                  : besideTheRows(layout, rows.size())
+                      ? TextFit.wrap(levelDescription(), layout.sideRoom())
+                      : List.of());
       case PAUSE ->
           new MenuScreen(
-              texts.get("pause.title"), rows, selected, List.of(), texts.get("help.pause"));
+              texts.get("pause.title"),
+              rows,
+              selected,
+              List.of(),
+              help(texts, "help.pause", "help.pause.pad"));
       case RESULTS ->
           new MenuScreen(
-              resultTitle(texts), rows, selected, resultLines(texts), texts.get("help.choose"));
+              resultTitle(texts),
+              rows,
+              selected,
+              resultLines(texts, layout.lineRoom()),
+              help(texts, "help.choose", "help.choose.pad"));
       case SETTINGS ->
           new MenuScreen(
-              texts.get("settings.title"), rows, selected, List.of(), texts.get("help.change"));
+              texts.get("settings.title"),
+              rows,
+              selected,
+              List.of(),
+              help(texts, "help.change", "help.change.pad"));
       case CONTROLS ->
           new MenuScreen(
               texts.format("controls.title", controlsPlayer + 1),
               rows,
               selected,
               List.of(message),
-              texts.get("help.controls"));
+              help(texts, "help.controls", "help.controls.pad"));
       case REBIND ->
           new MenuScreen(
               texts.format("controls.title", controlsPlayer + 1),
@@ -1659,17 +1895,25 @@ public final class GameFlow {
               "");
       case KEY_TEST ->
           new MenuScreen(
-              texts.get("keyTest.title"), rows, -1, keyTestLines(texts), texts.get("help.keyTest"));
+              texts.get("keyTest.title"),
+              rows,
+              -1,
+              keyTestLines(texts),
+              help(texts, "help.keyTest", "help.keyTest.pad"));
       case FAILED ->
           new MenuScreen(
               texts.get("failed.title"),
               rows,
               selected,
               List.of(failure),
-              texts.get("help.failed"));
+              help(texts, "help.failed", "help.failed.pad"));
       case PROFILES ->
           new MenuScreen(
-              texts.get("profiles.title"), rows, selected, List.of(), texts.get("help.choose"));
+              texts.get("profiles.title"),
+              rows,
+              selected,
+              List.of(),
+              help(texts, "help.choose", "help.choose.pad"));
       case PROFILE -> {
         ProfilesDef.Stats s = profiles.get(profileIndex).stats();
         yield new MenuScreen(
@@ -1690,28 +1934,40 @@ public final class GameFlow {
                 texts.format("profile.stunts", s.stuntPoints()),
                 nextLookLine(texts, profiles.get(profileIndex)),
                 message),
-            texts.get("help.change"));
+            help(texts, "help.change", "help.change.pad"));
       }
+      case CREDITS ->
+          // The credits, each part wrapped to the window (FX_R16.13, docs/adr/0103).
+          new MenuScreen(
+              texts.get("credits.title"),
+              rows,
+              selected,
+              creditLines(texts, layout),
+              help(texts, "help.choose", "help.choose.pad"));
       case RANKING ->
           new MenuScreen(
               texts.get("ranking.title"),
               rows,
               selected,
               TournamentMenu.rankingLines(texts, ranking, data.standings),
-              texts.get("help.choose"));
+              help(texts, "help.choose", "help.choose.pad"));
       case TOURNAMENT_SETUP ->
           new MenuScreen(
               texts.get("tournament.setupTitle"),
               rows,
               selected,
               List.of(message),
-              texts.get("help.change"));
+              help(texts, "help.change", "help.change.pad"));
       case TOURNAMENT -> {
         List<String> lines =
             new ArrayList<>(TournamentMenu.tableLines(texts, tournament.current(), data.standings));
         lines.add(message);
         yield new MenuScreen(
-            texts.get("tournament.title"), rows, selected, lines, texts.get("help.choose"));
+            texts.get("tournament.title"),
+            rows,
+            selected,
+            lines,
+            help(texts, "help.choose", "help.choose.pad"));
       }
       case NAME ->
           new MenuScreen(
@@ -1727,9 +1983,35 @@ public final class GameFlow {
               rows,
               selected,
               wrap(board.visible(), DESCRIPTION_WIDTH),
-              texts.get("help.briefing"));
+              help(texts, "help.briefing", "help.briefing.pad"));
       case MATCH, EDITOR -> null;
     };
+  }
+
+  /** The credits' parts, each wrapped to the window and a blank line between them. */
+  private static List<String> creditLines(Texts texts, ScreenLayout.Menu layout) {
+    List<String> lines = new ArrayList<>();
+    for (String key :
+        List.of(
+            "credits.game",
+            "credits.font",
+            "credits.libraries",
+            "credits.sound",
+            "credits.freetype")) {
+      if (!lines.isEmpty()) {
+        lines.add("");
+      }
+      lines.addAll(TextFit.wrap(texts.get(key), layout.lineRoom()));
+    }
+    return lines;
+  }
+
+  /**
+   * A menu's help line for the device the menus are steered with: the keys, or a gamepad's buttons
+   * once a gamepad is used (FX_R16.19, docs/adr/0103).
+   */
+  private String help(Texts texts, String keys, String pad) {
+    return texts.get(input.padInUse() ? pad : keys);
   }
 
   /** A profile's line on its page of where it stands on the ranking list (FX_R13.11). */
@@ -1750,6 +2032,9 @@ public final class GameFlow {
     return state == State.EDITOR ? editor : null;
   }
 
+  /** The least room beside the rows, in pixels at the standard size, worth a line of text there. */
+  private static final double SIDE_LEAST = 160;
+
   /** The longest line of a level's description in the setup menu, in characters. */
   static final int DESCRIPTION_WIDTH = 80;
 
@@ -1765,11 +2050,30 @@ public final class GameFlow {
       lines.add(message);
       return lines;
     }
-    LevelDef level =
-        data.levels.get(data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level));
-    List<String> lines = new ArrayList<>(wrap(level.description(), DESCRIPTION_WIDTH));
+    List<String> lines = new ArrayList<>(wrap(levelDescription(), DESCRIPTION_WIDTH));
     lines.add(message);
     return lines;
+  }
+
+  /** The description of the level chosen in the setup of a mode that is not a mission. */
+  private String levelDescription() {
+    return data.levels
+        .get(data.levelsFor(MatchSetup.levelMode(setup.modeName())).get(setup.level))
+        .description();
+  }
+
+  /**
+   * Whether the level's description stands beside the setup's rows: when the window has no room for
+   * it under them, as beside the five team modes' many rows in the smallest window, and room for it
+   * whole beside them (FX_R16.18, docs/adr/0103, addendum 2026-12-11).
+   */
+  private boolean besideTheRows(ScreenLayout.Menu layout, int rows) {
+    if (setup.mission() || layout.sideRoom() < SIDE_LEAST) {
+      return false;
+    }
+    int under = wrap(levelDescription(), DESCRIPTION_WIDTH).size() + (message.isEmpty() ? 0 : 1);
+    return under > layout.linesUnder(rows)
+        && TextFit.wrap(levelDescription(), layout.sideRoom()).size() <= layout.linesBeside(rows);
   }
 
   /** Breaks a text into lines of at most a width, at spaces; a longer word stands alone. */
@@ -1973,6 +2277,65 @@ public final class GameFlow {
   }
 
   /**
+   * The results' header in parts that each fit a width with the room for a name before it: the
+   * first part as it is, the others after as many spaces as the header's name column. The whole
+   * header when it fits.
+   */
+  static List<String> headerParts(String header, double room) {
+    if (TextMetrics.width(header) <= room) {
+      return List.of(header);
+    }
+    int start = 0;
+    while (start < header.length() && header.charAt(start) == ' ') {
+      start++;
+    }
+    String names = header.substring(0, start);
+    List<String> parts = new ArrayList<>();
+    int from = start;
+    while (from < header.length()) {
+      int end = from;
+      int cut = -1;
+      while (end < header.length()) {
+        int next = header.indexOf(GAP, end + 1);
+        next = next < 0 ? header.length() : next;
+        if (cut >= 0 && TextMetrics.width(names + header.substring(from, next)) > room) {
+          break;
+        }
+        cut = next;
+        end = next;
+        while (end < header.length() && header.charAt(end) == ' ') {
+          end++;
+        }
+      }
+      parts.add(names + header.substring(from, cut));
+      from = end;
+    }
+    return parts;
+  }
+
+  /** A table of the results: its header, then each player's name and numbers under it. */
+  private static List<String> table(
+      String header, List<String> names, List<List<String>> numbers, int from) {
+    List<String> lines = new ArrayList<>();
+    lines.add(header);
+    List<Integer> columns = columnEnds(header);
+    for (int p = 0; p < names.size(); p++) {
+      StringBuilder row = new StringBuilder(names.get(p));
+      int count = from == 0 && columns.isEmpty() ? numbers.get(p).size() : columns.size();
+      for (int c = 0; c < count && from + c < numbers.get(p).size(); c++) {
+        String number = numbers.get(p).get(from + c);
+        // Under its heading; with a header that does not name the columns, a gap apart.
+        int end = c < columns.size() ? columns.get(c) : 0;
+        int room = end - TextMetrics.width(row.toString()) - TextMetrics.width(number);
+        int spaces = Math.max(1, Math.round(room / (float) TextMetrics.width(" ")));
+        row.append(" ".repeat(spaces)).append(number);
+      }
+      lines.add(row.toString());
+    }
+    return lines;
+  }
+
+  /**
    * Where each heading of the results' header ends, in pixels from the line's start: its words are
    * two spaces or more apart, so that a heading of two words is one.
    */
@@ -2049,9 +2412,13 @@ public final class GameFlow {
    * end of its column's heading, set there by the widths the interface's font gives the letters
    * ({@link TextMetrics}), to within half a space: the font's letters are not one width, so a count
    * of characters does not line a row up with its headings. Each language's header names the nine
-   * columns two spaces or more apart, after room for a player's name.
+   * columns two spaces or more apart, after room for a player's name. A table wider than the window
+   * is split into tables of the columns that fit, one under the other, each with the players' names
+   * (FX_R16.18, docs/adr/0103, addendum 2026-12-11).
+   *
+   * @param room the width a line may have, in pixels at the standard size
    */
-  private List<String> resultLines(Texts texts) {
+  private List<String> resultLines(Texts texts, double room) {
     List<String> lines = new ArrayList<>(recordLines);
     if (match.mission != null && !board.visible().isEmpty()) {
       // The mission's summary, typed out first (FX_R10.07).
@@ -2059,21 +2426,21 @@ public final class GameFlow {
       lines.add("");
     }
     String header = texts.get("results.header");
-    lines.add(header);
-    List<Integer> columns = columnEnds(header);
     String bot = " " + texts.get("results.bot");
     List<PlayerStats> stats = match.stats.players();
+    List<String> names = new ArrayList<>();
+    List<List<String>> numbers = new ArrayList<>();
     // The players' slots only: the computer's ships have none in the results (FX_R12.06).
     for (int slot = 0; slot < match.players.size(); slot++) {
       PlayerStats s = stats.get(slot);
       // A bot by its name (FX_R12.09), a profile by its own; others by their number.
       String name = slotName(texts, slot);
-      StringBuilder row =
+      names.add(
           name != null
-              ? new StringBuilder(name)
-              : new StringBuilder(texts.format("player.name", match.players.get(slot) + 1))
-                  .append(match.bots.get(slot) ? bot : "");
-      List<String> numbers =
+              ? name
+              : texts.format("player.name", match.players.get(slot) + 1)
+                  + (match.bots.get(slot) ? bot : ""));
+      numbers.add(
           List.of(
               Long.toString(s.shotsFired()),
               Long.toString(s.hits()),
@@ -2083,15 +2450,15 @@ public final class GameFlow {
               String.format(Locale.ROOT, "%.0f s", s.flightSeconds()),
               String.format(Locale.ROOT, "%.0f", s.fuelUsed()),
               String.format(Locale.ROOT, "%.0f", s.topSpeed()),
-              Long.toString(s.slings()));
-      for (int n = 0; n < numbers.size(); n++) {
-        // Under its heading; with a header that does not name the columns, a gap apart.
-        int end = n < columns.size() ? columns.get(n) : 0;
-        int room = end - TextMetrics.width(row.toString()) - TextMetrics.width(numbers.get(n));
-        int spaces = Math.max(1, Math.round(room / (float) TextMetrics.width(" ")));
-        row.append(" ".repeat(spaces)).append(numbers.get(n));
+              Long.toString(s.slings())));
+    }
+    List<String> parts = headerParts(header, room);
+    for (int p = 0; p < parts.size(); p++) {
+      if (p > 0) {
+        lines.add("");
       }
-      lines.add(row.toString());
+      int from = columnEnds(String.join("", parts.subList(0, p))).size();
+      lines.addAll(table(parts.get(p), names, numbers, from));
     }
     WavesStatus waves = match.view().waves();
     if (waves.waves() > 0) {

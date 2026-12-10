@@ -135,7 +135,9 @@ class BendingGridTest {
         s.colourVision(),
         s.fewerFlashes(),
         s.ghost(),
-        grid);
+        grid,
+        s.toggleThrust(),
+        s.toggleAbility());
   }
 
   @Test

@@ -19,8 +19,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * (FX_R09.06). And, since part C2 (docs/adr/0105), how the particles bounce off walls and swirl
  * aside for passing bodies (FX_R05.07), the star dust (FX_R14.08), the bending grid (FX_R14.10),
  * the bent starlight (FX_R14.11), the speed lines (FX_R14.15) and the slowdown at huge explosions
- * (FX_R14.18), with how strongly the grid, the dust and the speed lines are drawn. A version 8 file
- * gets them with the values the game ships with.
+ * (FX_R14.18), with how strongly the grid, the dust and the speed lines are drawn. And, since part
+ * B (docs/adr/0103), how much of the ground the backdrop under text over the world lays
+ * (FX_R16.20). A version 8 file gets them with the values the game ships with.
  */
 public final class TuningV8ToV9 implements Migration {
 
@@ -79,13 +80,15 @@ public final class TuningV8ToV9 implements Migration {
     "dust.longestStreak",
     "speedLines.count",
     "speedLines.strength",
-    "speedLines.length"
+    "speedLines.length",
+    // Part B, since its review (docs/adr/0103, addendum 2026-12-10).
+    "backdrop.strength"
   };
 
   private static final double[] VALUES = {
     0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3, 1.0, 1.6, 1.2, 0.4, 0.55, 0.4, 0.5, 0.2, 1,
     25, 0.8, 0.1, 0.3, 0.4, 4, 8, 4000, 0.6, 0.5, 0.4, 220, 1200, 150, 64, 1.5, 40, 0.5, 0.8, 400,
-    3.5, 0.35, 0.6, 0.12, 0.45, 1.5, 0.25, 14, 8, 0.55, 46
+    3.5, 0.35, 0.6, 0.12, 0.45, 1.5, 0.25, 14, 8, 0.55, 46, 0.9
   };
 
   /** Creates the migration. */

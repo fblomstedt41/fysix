@@ -209,4 +209,27 @@ class GlowAndLightRenderTest {
       }
     }
   }
+
+  @Test
+  @Krav("FX_R16.16")
+  void theInterfacesLayerGlowsByTheWorldsRuleAndAYellowFillKeepsItsYellow() {
+    BufferedImage image = rendered("interface-glow.png");
+    int x = Math.round(RenderProbe.INTERFACE_X);
+    int y = image.getHeight() - 1 - Math.round(RenderProbe.INTERFACE_Y);
+    int middle = image.getRGB(x, y);
+    // Glow.layer: yellow at full strength has no room left, so its halo adds nothing to it.
+    int[] yellow = {
+      Math.round(Palette.YELLOW.red() * 255),
+      Math.round(Palette.YELLOW.green() * 255),
+      Math.round(Palette.YELLOW.blue() * 255)
+    };
+    for (int c = 0; c < 3; c++) {
+      int now = (middle >> (16 - 8 * c)) & 0xFF;
+      assertEquals(yellow[c], now, 3, "channel " + c + " of " + Integer.toHexString(middle));
+    }
+    // Just outside the disc the halo lies on the ground.
+    int outside = image.getRGB(x + Math.round(RenderProbe.INTERFACE_RADIUS) + 4, y);
+    int ground = Math.round(Palette.BACKGROUND.red() * 255);
+    assertTrue(((outside >> 16) & 0xFF) > ground + 20, "a halo: " + Integer.toHexString(outside));
+  }
 }

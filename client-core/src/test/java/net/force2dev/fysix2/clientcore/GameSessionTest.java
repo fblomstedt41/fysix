@@ -128,7 +128,7 @@ class GameSessionTest {
     }
 
     void select(String label) {
-      for (int i = 0; i < 40 && !selected().equals(label); i++) {
+      for (int i = 0; i < 120 && !selected().equals(label); i++) {
         press("Down");
       }
       assertEquals(label, selected());
@@ -191,7 +191,15 @@ class GameSessionTest {
     MenuScreen main = game.menu();
     assertEquals("Fysix 2", main.title());
     assertEquals(
-        List.of("Spela", "Turnering", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
+        List.of(
+            "Spela",
+            "Turnering",
+            "Flyglabb",
+            "Editor",
+            "Inställningar",
+            "Profiler",
+            "Eftertexter",
+            "Avsluta"),
         main.rows().stream().map(MenuRow::label).toList());
     assertTrue(main.rows().get(2).enabled(), "the editor is there (FX_R11.01)");
     duelAgainstTheBot(game, "en match");
@@ -1085,7 +1093,7 @@ class GameSessionTest {
   }
 
   /** The shipped Tvillingarna under another name, as a player's own level. */
-  private static byte[] ownLevel(String name) throws IOException {
+  static byte[] ownLevel(String name) throws IOException {
     String text =
         Files.readString(
             Path.of(System.getProperty("fysix.assets")).resolve("levels/tvillingarna.json"));
@@ -1161,13 +1169,12 @@ class GameSessionTest {
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     Game game = new Game(java.util.Map.of(), null, log, home);
     assertEquals("Fysix 2", game.menu().title(), "the game opens");
-    assertEquals(1, game.menu().lines().size(), game.menu().lines().toString());
+    // One notice, wrapped whole to the window (docs/adr/0103, addendum 2026-12-11).
+    String notice = String.join(" ", game.menu().lines());
     assertTrue(
-        game.menu()
-            .lines()
-            .get(0)
-            .startsWith("En egen bana gick inte att läsa: banor/a-trasig.json"),
+        notice.startsWith("En egen bana gick inte att läsa: banor/a-trasig.json"),
         game.menu().lines().toString());
+    assertEquals(1, notice.split("gick inte att läsa", -1).length - 1, notice);
     assertEquals(1, log.count("WARNING en egen bana gick inte att läsa"), log.lines.toString());
     assertTrue(home.files.containsKey("banor/a-trasig.json"), "the player's file is left alone");
     game.press("Enter");
@@ -1805,5 +1812,67 @@ class GameSessionTest {
       }
       last = x;
     }
+  }
+
+  /**
+   * Every query the screen's painter makes each frame (ScreenPainter in client-gdx), at the
+   * window's two sizes: none may fail on the screen that says the game cannot start.
+   */
+  private static void paintedEveryFrame(Game game) {
+    for (int[] window : ScreenFit.WINDOWS) {
+      game.session.settings();
+      game.session.colours();
+      if (game.session.matchVisible()) {
+        game.session.panes(window[0], window[1]);
+      }
+      MenuScreen menu = game.session.menu(window[0], window[1]);
+      if (menu != null) {
+        game.session.menuArt(window[0], window[1]);
+        game.session.menuFrame(window[0], window[1]);
+      }
+    }
+  }
+
+  @Test
+  @Krav({"FX_R19.05", "FX_R07.10"})
+  void theScreenThatSaysTheGameCannotStartIsPaintedWithBrokenDataOrTextsAndAGamepad() {
+    String english =
+        new String(ClientFixtures.asset("text/en.json"), java.nio.charset.StandardCharsets.UTF_8);
+    List<Game> games =
+        List.of(
+            new Game("levels/grottan.json"),
+            new Game(
+                java.util.Map.of(
+                    "text/en.json",
+                    english
+                        .replace("    \"hud.out\" : \"Out\",\n", "")
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                InputMapperTest.shipped(),
+                System.getLogger("test")));
+    for (Game game : games) {
+      assertEquals("Spelet kan inte startas", game.menu().title());
+      paintedEveryFrame(game);
+      // A gamepad's help on the same screen, in the game's own words when the texts are broken.
+      game.session.input().gamepad(1, InputMapperTest.pad(0f, -1f, 0f));
+      game.session.frame(FRAME);
+      assertTrue(game.menu().help().contains("A"), game.menu().help());
+      paintedEveryFrame(game);
+    }
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aBrokenFileOfEnglishNamesIsNamedOnTheScreenThatSaysTheGameCannotStart() {
+    Game game =
+        new Game(
+            java.util.Map.of(
+                "text/names/en.json", "{".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    assertTrue(
+        String.join(" ", game.menu().lines()).contains("text/names/en.json"),
+        game.menu().lines().toString());
+    paintedEveryFrame(game);
   }
 }

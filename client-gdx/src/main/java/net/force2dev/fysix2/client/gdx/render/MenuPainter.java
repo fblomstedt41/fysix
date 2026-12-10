@@ -36,8 +36,11 @@ public final class MenuPainter {
       MenuRow row = menu.rows().get(i);
       Palette colour = i == menu.selected() ? Palette.YELLOW : Palette.WHITE;
       float strength = row.enabled() ? 1f : 0.4f;
-      String label = (i == menu.selected() ? "> " : "   ") + row.label();
-      text.lines(List.of(label), layout.left(), layout.rowTop(i), colour, strength);
+      if (i == menu.selected()) {
+        text.lines(
+            List.of(ScreenLayout.Menu.MARKER), layout.left(), layout.rowTop(i), colour, strength);
+      }
+      text.lines(List.of(row.label()), layout.labelLeft(), layout.rowTop(i), colour, strength);
       text.lines(List.of(row.value()), layout.valueLeft(), layout.rowTop(i), colour, strength);
     }
     text.lines(menu.side(), layout.sideLeft(), layout.rowTop(0), Palette.WHITE, 0.85f);

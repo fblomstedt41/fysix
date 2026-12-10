@@ -23,14 +23,20 @@ public final class SettingsEditor {
   /** The row of fewer flashes (FX_R16.10). */
   static final int FEWER_FLASHES = 16;
 
+  /** The row that chooses whether thrust is held or toggled (FX_R16.10, docs/adr/0103). */
+  static final int TOGGLE_THRUST = 17;
+
+  /** The row that chooses whether the ability is held or toggled. */
+  static final int TOGGLE_ABILITY = 18;
+
   /** The row of the ghost of the best lap in a race (FX_R09.06, docs/adr/0106). */
-  static final int GHOST = 17;
+  static final int GHOST = 19;
 
   /** The row of the background grid (FX_R14.10). */
-  static final int GRID = 18;
+  static final int GRID = 20;
 
   /** The rows of the settings menu that open another menu. */
-  static final int CONTROLS_FIRST = 19;
+  static final int CONTROLS_FIRST = 21;
 
   /** The row of the language, after the controls of each player and the key tester. */
   static final int LANGUAGE = CONTROLS_FIRST + InputMapper.PLAYERS + 1;
@@ -43,6 +49,10 @@ public final class SettingsEditor {
 
   private static String percent(double share, Texts texts) {
     return texts.format("value.percent", Math.round(share * 100));
+  }
+
+  private static String holdOrToggle(boolean toggle, Texts texts) {
+    return toggle ? texts.get("value.toggle") : texts.get("value.hold");
   }
 
   private static String onOff(boolean on, Texts texts) {
@@ -75,6 +85,10 @@ public final class SettingsEditor {
         new MenuRow(
             texts.get("settings.colourVision"), texts.get(visionKey(s.colourVision())), true));
     rows.add(new MenuRow(texts.get("settings.fewerFlashes"), onOff(s.fewerFlashes(), texts), true));
+    rows.add(
+        new MenuRow(texts.get("settings.thrust"), holdOrToggle(s.toggleThrust(), texts), true));
+    rows.add(
+        new MenuRow(texts.get("settings.ability"), holdOrToggle(s.toggleAbility(), texts), true));
     rows.add(new MenuRow(texts.get("settings.ghost"), onOff(s.ghost(), texts), true));
     rows.add(new MenuRow(texts.get("settings.grid"), onOff(s.grid(), texts), true));
     for (int p = 0; p < InputMapper.PLAYERS; p++) {
@@ -183,7 +197,9 @@ public final class SettingsEditor {
         s.colourVision(),
         s.fewerFlashes(),
         s.ghost(),
-        s.grid());
+        s.grid(),
+        s.toggleThrust(),
+        s.toggleAbility());
   }
 
   private static double step(double value, int direction, double step, double min, double max) {
@@ -218,6 +234,8 @@ public final class SettingsEditor {
     boolean fewerFlashes = s.fewerFlashes();
     boolean ghost = s.ghost();
     boolean grid = s.grid();
+    boolean toggleThrust = s.toggleThrust();
+    boolean toggleAbility = s.toggleAbility();
     switch (row) {
       case 0 -> volumeAll = step(volumeAll, direction, 0.1, 0, 1);
       case 1 -> volumeEffects = step(volumeEffects, direction, 0.1, 0, 1);
@@ -241,6 +259,8 @@ public final class SettingsEditor {
       case FEWER_FLASHES -> fewerFlashes = !fewerFlashes;
       case GHOST -> ghost = !ghost;
       case GRID -> grid = !grid;
+      case TOGGLE_THRUST -> toggleThrust = !toggleThrust;
+      case TOGGLE_ABILITY -> toggleAbility = !toggleAbility;
       default -> {
         return s;
       }
@@ -267,7 +287,9 @@ public final class SettingsEditor {
         vision,
         fewerFlashes,
         ghost,
-        grid);
+        grid,
+        toggleThrust,
+        toggleAbility);
   }
 
   /**
@@ -400,6 +422,8 @@ public final class SettingsEditor {
         s.colourVision(),
         s.fewerFlashes(),
         s.ghost(),
-        s.grid());
+        s.grid(),
+        s.toggleThrust(),
+        s.toggleAbility());
   }
 }

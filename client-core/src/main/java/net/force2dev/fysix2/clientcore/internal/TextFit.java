@@ -36,4 +36,32 @@ final class TextFit {
     }
     return line.apply(name.substring(0, kept).stripTrailing() + TextMetrics.CUT);
   }
+
+  /**
+   * A text wrapped at whole words into lines no wider than a room; a word wider than the room on
+   * its own is cut.
+   *
+   * @param text the text
+   * @param room how wide a line may be, in pixels as {@link TextMetrics#width} counts
+   * @return the lines
+   */
+  static java.util.List<String> wrap(String text, double room) {
+    java.util.List<String> lines = new java.util.ArrayList<>();
+    String line = "";
+    for (String word : java.util.List.of(text.split(" ", -1))) {
+      String longer = line.isEmpty() ? word : line + " " + word;
+      if (TextMetrics.width(longer) <= room) {
+        line = longer;
+      } else {
+        if (!line.isEmpty()) {
+          lines.add(line);
+        }
+        line = TextMetrics.fit(word, room);
+      }
+    }
+    if (!line.isEmpty()) {
+      lines.add(line);
+    }
+    return lines;
+  }
 }

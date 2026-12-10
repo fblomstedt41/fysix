@@ -169,6 +169,7 @@
     "dust.longestStreak" : 14,
     "speedLines.count" : 8,
     "speedLines.strength" : 0.55,
-    "speedLines.length" : 46
+    "speedLines.length" : 46,
+    "backdrop.strength" : 0.9
   }
 }

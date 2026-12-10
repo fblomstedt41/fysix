@@ -97,6 +97,9 @@ public final class ClientTuning {
   private double speedLinesStrength;
   private double speedLinesLength;
 
+  /** How much of the ground the backdrop under text over the world lays (FX_R16.20). */
+  private double backdropStrength;
+
   /**
    * The names of the values the client uses.
    *
@@ -190,7 +193,8 @@ public final class ClientTuning {
         "dust.longestStreak",
         "speedLines.count",
         "speedLines.strength",
-        "speedLines.length");
+        "speedLines.length",
+        "backdrop.strength");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -232,7 +236,8 @@ public final class ClientTuning {
           "light.haze",
           "light.explosionYellow",
           "flash.calm",
-          "flash.calmProtected");
+          "flash.calmProtected",
+          "backdrop.strength");
 
   /**
    * The values that are shares, at most 1: a bounce that kept more than all of the speed would gain
@@ -456,6 +461,7 @@ public final class ClientTuning {
     speedLinesCount = set.value("speedLines.count");
     speedLinesStrength = set.value("speedLines.strength");
     speedLinesLength = set.value("speedLines.length");
+    backdropStrength = set.value("backdrop.strength");
   }
 
   /**
@@ -554,6 +560,7 @@ public final class ClientTuning {
       case "speedLines.count" -> speedLinesCount = value;
       case "speedLines.strength" -> speedLinesStrength = value;
       case "speedLines.length" -> speedLinesLength = value;
+      case "backdrop.strength" -> backdropStrength = value;
       default -> {
         return false;
       }
@@ -1114,6 +1121,16 @@ public final class ClientTuning {
    */
   public double flashCalmProtected() {
     return flashCalmProtected;
+  }
+
+  /**
+   * How much of the ground the backdrop under text over the world lays over it (FX_R16.20,
+   * docs/adr/0103, addendum).
+   *
+   * @return a share of the ground's strength, 0 to 1
+   */
+  public double backdropStrength() {
+    return backdropStrength;
   }
 
   /**

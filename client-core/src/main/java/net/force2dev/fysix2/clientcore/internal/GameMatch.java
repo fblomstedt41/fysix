@@ -647,14 +647,16 @@ public final class GameMatch {
     }
     // A test play's panel, in the upper right corner of its one pane.
     GamePane pane = panes.get(0);
-    List<HudBlock> hud = new ArrayList<>(pane.hud());
-    hud.add(
+    ScreenLayout.Hud layout = new ScreenLayout.Hud(pane.width(), pane.height(), textScale);
+    HudBlock block =
         panel.block(
             match.tick() * SimConstants.TICK_SECONDS,
             stats.players().get(0),
             match.view().mission(),
-            new ScreenLayout.Hud(pane.width(), pane.height(), textScale).lines(),
-            new ScreenLayout.Hud(pane.width(), pane.height(), textScale).room(1)));
+            layout.lines(),
+            layout.room(1));
+    List<HudBlock> hud = new ArrayList<>(pane.hud());
+    hud.add(block);
     List<GamePane> shown = new ArrayList<>(panes);
     shown.set(
         0,
@@ -668,7 +670,8 @@ public final class GameMatch {
             pane.lights(),
             pane.glow(),
             pane.colours(),
-            pane.overlay(),
+            // The panel stands on a backdrop too, under the radar (FX_R16.20).
+            Backdrops.under(List.of(block), layout, pane.overlay(), picture.backdrop()),
             hud));
     return shown;
   }

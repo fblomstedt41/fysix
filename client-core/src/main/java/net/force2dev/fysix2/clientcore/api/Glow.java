@@ -42,6 +42,24 @@ public record Glow(float tight, float wide, float threshold, float tightSpread, 
     return Light.scaledToFull(out);
   }
 
+  /**
+   * What the glow makes of one point of the interface's layer (FX_R16.16, docs/adr/0103, addendum):
+   * the layer's colour, already times how much it covers, with the halo added by {@link #add}'s
+   * rule, by the room the layer's own colour has left. The point keeps its cover, so that where the
+   * layer is clear only the halo is laid over the picture. The layer is laid with one and one less
+   * its cover; there the halo adds to the picture as light does, by the room the layer had, since
+   * the picture's own colour is not known to the layer. The interface layer's shader computes the
+   * same.
+   *
+   * @param layer red, green, blue and cover of the point, 0 to 1, the colours times the cover
+   * @param halo red, green and blue of the halo there
+   * @return red, green, blue and cover, 0 to 1
+   */
+  public static float[] layer(float[] layer, float[] halo) {
+    float[] lit = add(new float[] {layer[0], layer[1], layer[2]}, halo);
+    return new float[] {lit[0], lit[1], lit[2], layer[3]};
+  }
+
   /** Rejects values the stages cannot draw. */
   public Glow {
     if (!(tight >= 0f) || !(wide >= 0f)) {

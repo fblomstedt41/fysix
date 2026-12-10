@@ -20,6 +20,11 @@ class LanguageTest {
 
   /** The shipped settings, but for the language. */
   static SettingsDef speaking(String language) {
+    return speaking(language, InputMapperTest.shipped().textScale());
+  }
+
+  /** The shipped settings in a language, at a text size. */
+  static SettingsDef speaking(String language, double textScale) {
     SettingsDef s = InputMapperTest.shipped();
     return new SettingsDef(
         s.formatVersion(),
@@ -39,7 +44,7 @@ class LanguageTest {
         s.zoom(),
         s.splitScreen(),
         language,
-        s.textScale(),
+        textScale,
         s.colourVision(),
         s.fewerFlashes());
   }
@@ -59,7 +64,15 @@ class LanguageTest {
     GameSessionTest.Game game =
         new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), home);
     assertEquals(
-        List.of("Spela", "Turnering", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
+        List.of(
+            "Spela",
+            "Turnering",
+            "Flyglabb",
+            "Editor",
+            "Inställningar",
+            "Profiler",
+            "Eftertexter",
+            "Avsluta"),
         labels(game));
     game.select("Inställningar");
     game.press("Enter");
@@ -73,10 +86,19 @@ class LanguageTest {
     assertEquals("Master volume", labels(game).get(0));
     assertEquals("80%", game.value("Master volume"));
     assertEquals(
-        "Up/Down: choose   Left/Right: change   Enter: select   Esc: back", game.menu().help());
+        "Up/Down: choose  ·  Left/Right: change  ·  Enter: select  ·  Esc: back",
+        game.menu().help());
     game.press("Escape");
     assertEquals(
-        List.of("Play", "Tournament", "Flight lab", "Editor", "Settings", "Profiles", "Quit"),
+        List.of(
+            "Play",
+            "Tournament",
+            "Flight lab",
+            "Editor",
+            "Settings",
+            "Profiles",
+            "Credits",
+            "Quit"),
         labels(game));
     assertEquals("en", game.saved.get(game.saved.size() - 1).language(), "saved on the way out");
 
@@ -85,7 +107,15 @@ class LanguageTest {
         new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), home);
     assertEquals("en", next.session.settings().language());
     assertEquals(
-        List.of("Play", "Tournament", "Flight lab", "Editor", "Settings", "Profiles", "Quit"),
+        List.of(
+            "Play",
+            "Tournament",
+            "Flight lab",
+            "Editor",
+            "Settings",
+            "Profiles",
+            "Credits",
+            "Quit"),
         labels(next));
     // And back: Enter on the row changes it too.
     next.select("Settings");
@@ -102,7 +132,7 @@ class LanguageTest {
     GameSessionTest.Game game = english();
     assertEquals("Fysix 2", game.menu().title());
     assertEquals("Editor", game.menu().rows().get(3).label());
-    assertEquals("Up/Down: choose   Enter: select", game.menu().help());
+    assertEquals("Up/Down: choose  ·  Enter: select", game.menu().help());
     game.press("Enter");
     assertEquals("Duel", game.menu().title());
     assertEquals(
@@ -208,7 +238,15 @@ class LanguageTest {
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     GameSessionTest.Game game = new GameSessionTest.Game(Map.of(), speaking("fi"), log);
     assertEquals(
-        List.of("Spela", "Turnering", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
+        List.of(
+            "Spela",
+            "Turnering",
+            "Flyglabb",
+            "Editor",
+            "Inställningar",
+            "Profiler",
+            "Eftertexter",
+            "Avsluta"),
         labels(game));
     assertEquals("sv", game.session.settings().language());
     assertEquals(

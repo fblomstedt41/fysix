@@ -557,6 +557,41 @@ public final class GameData {
     return lives;
   }
 
+  /**
+   * The keys of the shipped levels' and rule sets' names in the files of names (docs/adr/0103), by
+   * the names their files give: {@code levels.} and the level file's name with its dashes taken out
+   * by a capital, and {@code rules.} and the rule set's id.
+   *
+   * @return the keys by name
+   */
+  Map<String, String> nameKeys() {
+    Map<String, String> keys = new LinkedHashMap<>();
+    for (int l = 0; l < LEVELS.size(); l++) {
+      String file = LEVELS.get(l).substring(LEVELS.get(l).lastIndexOf('/') + 1);
+      keys.put(levels.get(l).name(), "levels." + camel(file.substring(0, file.length() - 5)));
+    }
+    for (RuleSet set : rules) {
+      keys.put(set.name(), "rules." + camel(set.id()));
+    }
+    return keys;
+  }
+
+  /** A file's name as a part of a key: "runt-planeten" as "runtPlaneten". */
+  static String camel(String name) {
+    StringBuilder out = new StringBuilder();
+    boolean up = false;
+    for (int i = 0; i < name.length(); i++) {
+      char c = name.charAt(i);
+      if (c == '-') {
+        up = true;
+      } else {
+        out.append(up ? Character.toUpperCase(c) : c);
+        up = false;
+      }
+    }
+    return out.toString();
+  }
+
   List<String> ruleNames() {
     List<String> names = new ArrayList<>();
     for (RuleSet set : rules) {

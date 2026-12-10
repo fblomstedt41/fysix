@@ -41,7 +41,7 @@ public final class ScreenLayout {
    *
    * @param height the height of the window or pane in pixels
    * @param textScale the player's text size, 1 for the standard size
-   * @return the size, 1 for the font's own
+   * @return the size, 1 for the standard size
    */
   public static float scale(int height, double textScale) {
     return (float) (Math.max(1f, height / (float) REFERENCE_HEIGHT) * textScale);
@@ -54,6 +54,9 @@ public final class ScreenLayout {
    * name the top of a line of text.
    */
   public static final class Menu {
+
+    /** What marks the selected row, before its label; the other rows' labels stand level. */
+    public static final String MARKER = "> ";
 
     private static final float MARGIN = 48f;
     private static final float TITLE_SCALE = 1.6f;
@@ -87,7 +90,7 @@ public final class ScreenLayout {
     /**
      * The size the menu's text is drawn at.
      *
-     * @return the size, 1 for the font's own
+     * @return the size, 1 for the standard size
      */
     public float scale() {
       return scale;
@@ -96,7 +99,7 @@ public final class ScreenLayout {
     /**
      * The size the title is drawn at.
      *
-     * @return the size, 1 for the font's own
+     * @return the size, 1 for the standard size
      */
     public float titleScale() {
       return scale * TITLE_SCALE;
@@ -118,6 +121,16 @@ public final class ScreenLayout {
      */
     public float left() {
       return MARGIN * scale;
+    }
+
+    /**
+     * The left edge of the rows' labels, after the room of the {@link #MARKER}, which stands at
+     * {@link #left()}.
+     *
+     * @return x in pixels
+     */
+    public float labelLeft() {
+      return left() + TextMetrics.width(MARKER) * scale;
     }
 
     /**
@@ -190,6 +203,17 @@ public final class ScreenLayout {
     }
 
     /**
+     * How many rows there is room for, clear of the key help: as many as stand above it with the
+     * room the letters need.
+     *
+     * @return the number of rows; at least 1
+     */
+    public int rowsRoom() {
+      float room = rowTop(0) - helpTop() - HELP_CLEARANCE * scale;
+      return Math.max(1, (int) Math.floor(room / lineHeight()));
+    }
+
+    /**
      * How many lines there is room for beside the rows: one beside each row, as far as the rows
      * stand clear of the key help. The text beside the rows does not go on below them, where the
      * lines under the rows may reach it.
@@ -205,7 +229,7 @@ public final class ScreenLayout {
     /**
      * How wide a row's value may be without reaching the text beside the rows.
      *
-     * @return the width in pixels at the font's own size, as {@link TextMetrics#width} counts
+     * @return the width in pixels at the standard size, as {@link TextMetrics#width} counts
      */
     public static double valueRoom() {
       return SIDE_COLUMN - VALUE_COLUMN - COLUMN_GAP;
@@ -215,7 +239,7 @@ public final class ScreenLayout {
      * How wide a line beside the rows may be without passing the window's right edge, less the
      * margin.
      *
-     * @return the width in pixels at the font's own size; 0 when there is no room
+     * @return the width in pixels at the standard size; 0 when there is no room
      */
     public double sideRoom() {
       return Math.max(0, width / (double) scale - 2 * MARGIN - SIDE_COLUMN);
@@ -225,7 +249,7 @@ public final class ScreenLayout {
      * How wide a line under the rows, the title at its own size left aside, or the key help may be
      * without passing the window's right edge, less the margin.
      *
-     * @return the width in pixels at the font's own size; 0 when there is no room
+     * @return the width in pixels at the standard size; 0 when there is no room
      */
     public double lineRoom() {
       return Math.max(0, width / (double) scale - 2 * MARGIN);
@@ -238,7 +262,7 @@ public final class ScreenLayout {
    */
   public static final class Hud {
 
-    /** How wide a display may be, in pixels at the font's own size: those on the right start. */
+    /** How wide a display may be, in pixels at the standard size: those on the right start. */
     public static final float BLOCK_WIDTH = 230f;
 
     private static final float MARGIN = 14f;
@@ -263,7 +287,7 @@ public final class ScreenLayout {
     /**
      * The size the displays' text is drawn at.
      *
-     * @return the size, 1 for the font's own
+     * @return the size, 1 for the standard size
      */
     public float scale() {
       return scale;
@@ -306,7 +330,7 @@ public final class ScreenLayout {
      * width less the margins.
      *
      * @param corner 0 upper left, 1 upper right, 2 lower left, 3 lower right
-     * @return the width in pixels at the font's own size, as {@link TextMetrics#width} counts
+     * @return the width in pixels at the standard size, as {@link TextMetrics#width} counts
      */
     public double room(int corner) {
       return corner % 2 == 1 ? BLOCK_WIDTH : Math.max(0, width / (double) scale - 2 * MARGIN);

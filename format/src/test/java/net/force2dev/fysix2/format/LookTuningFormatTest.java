@@ -52,6 +52,8 @@ class LookTuningFormatTest {
     assertEquals(0.2, old.value("object.friction"));
     assertEquals(1.0, old.value("wave.shadowGrace"));
     assertEquals(25.0, old.value("spin.most"));
+    // And, since the review of part B, the backdrop under text over the world (docs/adr/0103).
+    assertEquals(0.9, old.value("backdrop.strength"));
     TuningSet shipped;
     try (InputStream in = Files.newInputStream(Path.of("..", "assets", "data", "tuning.json"))) {
       shipped = Formats.readTuning(in, "tuning.json");
