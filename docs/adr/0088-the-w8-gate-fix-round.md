@@ -67,11 +67,13 @@ The K4 test carries no requirement. It shows the one exception to "every ship fr
 
 Every row clears the floor; the nearest is Brunnarna's Boll, 97 against 80.
 
+**The floor bites.** Run once more with audit B's fault B3 planted (the zone's points counted round its place in the file, not round its moon; the test 784 s): Månkarusellen's Håll zonen came to 400 draws of 400, no match with points, team 0's share exactly 50.0 %, the other fourteen rows as before. The share's own assertion passed it, as the audit said it would (it comes first in the test, and the failure was the floor's); the old guard summed over all rows would have passed it too (4 714 of 6 000 with points, counted from the table). The floor failed the test: "fewer than a fifth of the matches end with points scored, so draws make the share: [Månkarusellen hold: 0]".
+
 ## A damaged recording (architecture N4; commit `40ff690`)
 
 `DuelRecording.play` took a slashed word (`duel/3/120`) for a mode that is not a team mode, and made the simulation without checking the setup first, so a damaged line escaped as an `IllegalArgumentException` against `play`'s contract. A slashed word is now taken only for a team mode, and the setup is checked before the simulation is made, as a mission's is; either refusal is a `ReplayException` naming the line. Test: `TeamGameTest.aDamagedMatchLineIsRefusedAsADamagedRecordingNotAsAnyOtherError` (FX_R18.09): a recorded flag match's line with the duel's word and its limit and length, and with a slot of a third team. It failed before the fix with the `IllegalArgumentException`; with the check left out and the new rule for the slashed word kept, the third team's line fails it.
 
-## Numbers in code (architecture N7, N10, N11; audit B N9)
+## Numbers in code (architecture N7, N10, N11; audit B N9; commit `fc640e9`)
 
 ### `collect.carry` is a whole number (N7)
 
@@ -87,7 +89,7 @@ Every row clears the floor; the nearest is Brunnarna's Boll, 97 against 80.
 - **The check:** `defendEvery` a whole number, 2 or more; the three shares above 0 and at most 1.
 - **`BotsDef.Behaviour`** gets the four components last; its 31-component constructor is kept and gives the shipped values.
 - **Tests:** `BotsFormatTest.aFileOfVersionTwoGetsTheTeamModesValuesAsTheGameShipsThem` (FX_R18.07) reads the version 2 sample and gets the shipped behaviour, the four values among it, and refuses a version 2 file holding a field of version 3; `aValueTheBotsHaveNoMeaningForIsNamed` names `defendEvery` at 2.5 and at 1, `ballWait` at 0, `ballGuard` at 1.5 and `hookReach` at 1.2. Faults planted: the migration giving `defendEvery` 2 (caught by both migration tests: the behaviour differs from the shipped one); the check taking any `defendEvery` of 2 or more (caught: 2.5 not refused).
-- **Behaviour unchanged:** the values are the same, so the team bots fly as before. BOTS_SAME
+- **Behaviour unchanged:** the values are the same, so the team bots fly as before. Shown, not only argued: `TeamBalanceTest` run again at `fc640e9` (17 min 17 s at a load average near 70) wrote the same table as at `40ff690`, row for row, over its 6 000 matches of medium bots in every team mode.
 
 **Not moved: `MotherShips.DOOR_GAP`** (4 e), how far beyond the touching of a hangar's circle and a launched fighter's that fighter comes out. It is a clearance, so that a fighter starts clear of the part it leaves and not inside it; it decides nothing a player sees beyond the fighter appearing at the door, as the simulation's other clearances do (`Mover`'s push-out depth and passes). Moving it would open ship format 6 for a number no one would tune.
 
@@ -96,11 +98,11 @@ Every row clears the floor; the nearest is Brunnarna's Boll, 97 against 80.
 Since `0087` the fast tests run side by side, and three of them kept a limit on the clock that a loaded machine could break:
 
 - **`LevelRulesTest.aWallOfLongSlantingEdgesAcrossTheLargestFieldIsCheckedWithoutFillingTheGrid`** (5 s; it takes about 0.1 s) and **`GameViewTest.whenEveryShipIsDestroyedAtOnceTheSharedViewKeepsItsSize`** (20 s; about 7 ms): **moved to `timed`.** Each is a time a player would notice, a level's check and a frozen view, and together they add well under a second to `timedTest`, where they run alone.
-- **`ExtremeNumbersTest`** (3 s for each of several hundred levels, about 30 s in all): **not moved**, since in `timedTest` its half minute would run alone and put `quick` over its limit. **Its guard is made safe instead:** the 3 s are now the processor time of the thread that runs the checks for one level (`ThreadMXBean.getCurrentThreadCpuTime`), which other builds do not inflate, and the clock's limit, which stops a check that never ends, is 60 s. Fault planted, the limit at 1 ms: caught, each level named with its time: 862 levels, between 0.002 and 0.086 s of processor time each, so 3 s is some thirty-five times the longest.
+- **`ExtremeNumbersTest`** (3 s for each of 862 levels, about 30 s in all): **not moved**, since in `timedTest` its half minute would run alone and put `quick` over its limit. **Its guard is made safe instead:** the 3 s are now the processor time of the thread that runs the checks for one level (`ThreadMXBean.getCurrentThreadCpuTime`), which other builds do not inflate, and the clock's limit, which stops a check that never ends, is 60 s. Fault planted, the limit at 1 ms: caught, each level named with its time: 862 levels, between 0.002 and 0.086 s of processor time each, so 3 s is some thirty-five times the longest.
 
 The architecture review's build rule, an `archtest` rule that a fast test calling `assertTimeout*` be tagged `timed` or listed, was not added.
 
-## Documents
+## Documents (commit `fc640e9`)
 
 - **`0084`** gets an addendum (audit A notes 4 and 5, the image review's N14): the shipped carrier's departures from chapter 3's mother-ship row (mass, acceleration, turn rate, one shield), and that a turret with the spreader fires one shot, each as a question for the customer (its questions 7 and 8); and the correction that `camera.fightDistance` is in the flight lab's panel, which its "Tuning format 8" denied. By `docs/adr/README.md` a note is not changed afterwards, so the corrections are an addendum and the status line points to it.
 - **`0086`** gets an addendum (audit B N5): what keeps FX_R09.01 in progress is the table's "Sandlåda, 1–4", not a mother ship's mode, which the table does not have.
@@ -115,10 +117,9 @@ No requirement changes status. Each defect of the audits is closed by the tests 
 - **Architecture D1 and D2** were dealt with before this round (`46a4392`, recorded in `0081`'s addendum).
 - **Architecture N1, N2, N3, N5, N6, N8, N9, N12, N13** and audit B's N4, N7 and N8, and audit A's notes 6 to 10: not in this round's list. They stand in the reports for the gate.
 - **The `archtest` rule for wall-clock limits** (N11's build rule): not added; the three tests were dealt with one by one instead.
-- **`TeamBalanceTest` with a planted fault.** The floor was not run with B3 (the zone counted round the file's place) in place: another fourteen minutes. That B3 makes Månkarusellen's Håll zonen a row of draws, which the floor refuses, is worked out from the bots' going to the zone as the view shows it, not seen.
 - **The K4 test** carries no requirement (above).
 
 ## What only a person can judge
 
-Nothing in this round changes what a player sees or hears: the tests are new, the bots fly by the same values, the recording's refusal and the tuning check only refuse what the game never writes. The open questions of `0084` (7 and 8, new) are the customer's.
+Nothing in this round changes what a player sees or hears in the game: the tests are new, the bots fly by the same values, the recording's refusal and the tuning check only refuse what the game never writes. In the flight lab, the panel now moves `collect.carry` by one a notch. The open questions of `0084` (7 and 8, new) are the customer's.
 
