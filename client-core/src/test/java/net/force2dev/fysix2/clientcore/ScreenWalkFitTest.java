@@ -24,6 +24,17 @@ class ScreenWalkFitTest {
   /** The window the game opens with, and the smallest. */
   private static final int[][] WINDOWS = {{1280, 720}, {1024, 640}};
 
+  /** The tester's file that opens every mission of the shipped campaign. */
+  private static byte[] allOpen() {
+    try {
+      return java.nio.file.Files.readAllBytes(
+          java.nio.file.Path.of(System.getProperty("fysix.assets"))
+              .resolveSibling("tools/playtest/framsteg-alla-oppna.json"));
+    } catch (java.io.IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+  }
+
   /** The standard text size, one between, and the largest the settings offer. */
   private static final double[] SIZES = {1.0, 1.5, 2.0};
 
@@ -38,12 +49,16 @@ class ScreenWalkFitTest {
     int readOn;
 
     Walk(String language, double size, Map<String, byte[]> files) {
+      this(language, size, files, new MemoryHome());
+    }
+
+    Walk(String language, double size, Map<String, byte[]> files, MemoryHome home) {
       this.language = language;
       this.size = size;
       this.texts = ClientFixtures.texts(language);
       this.game =
           new GameSessionTest.Game(
-              files, LanguageTest.speaking(language, size), System.getLogger("test"));
+              files, LanguageTest.speaking(language, size), System.getLogger("test"), home);
     }
 
     String text(String key) {
@@ -182,6 +197,65 @@ class ScreenWalkFitTest {
     walk.look("a mission's results");
   }
 
+  /**
+   * With two profiles: a profile's page, with the looks it wears (docs/adr/0106), and the table of
+   * a tournament between them.
+   */
+  private static void walkTheProfiles(Walk walk) {
+    walk.open("main.profiles");
+    walk.game.select("Anna");
+    walk.game.press("Enter");
+    walk.look("a profile's page");
+    walk.game.press("Escape");
+    walk.game.press("Escape");
+    walk.open("main.tournament");
+    walk.look("a tournament's setup");
+    for (String[] entrant : List.of(new String[] {"1", "Anna"}, new String[] {"2", "Bo"})) {
+      String row = walk.texts.format("tournament.entrant", Integer.parseInt(entrant[0]));
+      walk.game.select(row);
+      for (int i = 0; i < 30 && !walk.game.value(row).equals(entrant[1]); i++) {
+        walk.game.press("Right");
+      }
+    }
+    walk.open("tournament.start");
+    assertEquals(walk.text("tournament.title"), walk.game.menu().title());
+    walk.look("a tournament's table");
+  }
+
+  /**
+   * Flykten (docs/adr/0104), with every mission open: its briefing, its displays as the star
+   * explodes, and its results when the wave has caught the ship that waited.
+   */
+  private static void walkFlykten(Walk walk) {
+    walk.open("main.play");
+    walk.select("setup.mode");
+    for (int i = 0;
+        i < 10 && !walk.game.value(walk.text("setup.mode")).equals(walk.text("setup.mission"));
+        i++) {
+      walk.game.press("Right");
+    }
+    walk.select("setup.missionRow");
+    for (int i = 0;
+        i < 20 && !walk.game.value(walk.text("setup.missionRow")).startsWith("Flykten");
+        i++) {
+      walk.game.press("Right");
+    }
+    assertTrue(walk.game.value(walk.text("setup.missionRow")).startsWith("Flykten"));
+    walk.look("Flykten's setup");
+    walk.open("setup.start");
+    walk.look("Flykten's briefing");
+    walk.game.press("Enter");
+    for (int f = 0; f < 7 * 60; f++) {
+      walk.game.session.frame(GameSessionTest.FRAME);
+    }
+    walk.look("Flykten's displays");
+    walk.game.playUntilResults(60);
+    for (int f = 0; f < 1200; f++) {
+      walk.game.session.frame(GameSessionTest.FRAME);
+    }
+    walk.look("Flykten's results");
+  }
+
   @Test
   @Krav("FX_R16.18")
   void everyScreenFitsTheSmallestWindowInBothLanguagesAtEveryTextSizeUpToTheLargest() {
@@ -197,13 +271,20 @@ class ScreenWalkFitTest {
             new Walk(
                 language, size, Map.of("missions/prov.json", MissionGameTest.wonAfterASecond()));
         walkAMission(mission);
-        faults.addAll(menus.faults);
-        faults.addAll(mission.faults);
-        screens += menus.screens + mission.screens;
-        readOn += menus.readOn + mission.readOn;
+        Walk profiles = new Walk(language, size, Map.of(), TournamentGameTest.annaAndBo());
+        walkTheProfiles(profiles);
+        MemoryHome open = new MemoryHome();
+        open.files.put("framsteg.json", allOpen());
+        Walk flykten = new Walk(language, size, GameSessionTest.shipped(), open);
+        walkFlykten(flykten);
+        for (Walk walk : List.of(menus, mission, profiles, flykten)) {
+          faults.addAll(walk.faults);
+          screens += walk.screens;
+          readOn += walk.readOn;
+        }
       }
     }
-    assertTrue(screens > 80, "screens looked at: " + screens);
+    assertTrue(screens > 120, "screens looked at: " + screens);
     // Text the window has no room for, at the larger sizes, is read on to with the keys.
     assertTrue(readOn > 0, "screens read on through: " + readOn);
     assertEquals(List.of(), faults, faults.size() + " faults");
