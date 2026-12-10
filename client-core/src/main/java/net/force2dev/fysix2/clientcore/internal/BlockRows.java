@@ -47,6 +47,10 @@ final class BlockRows {
     for (String file : m.home.list(FOLDER)) {
       String path = FOLDER + "/" + file;
       byte[] bytes = m.home.read(path);
+      if (bytes == null) {
+        // Gone since the folder was listed.
+        continue;
+      }
       try {
         blocks.add(Formats.readBlock(new ByteArrayInputStream(bytes), path));
         paths.add(path);
@@ -175,9 +179,13 @@ final class BlockRows {
       return;
     }
     BlockDef block;
+    byte[] bytes = m.home.read(m.blockInHand);
+    if (bytes == null) {
+      m.status = m.texts.format("editor.blockUnreadable", m.blockInHand);
+      return;
+    }
     try {
-      block =
-          Formats.readBlock(new ByteArrayInputStream(m.home.read(m.blockInHand)), m.blockInHand);
+      block = Formats.readBlock(new ByteArrayInputStream(bytes), m.blockInHand);
     } catch (FormatException | IllegalArgumentException e) {
       m.logger.log(
           System.Logger.Level.WARNING, "ett byggblock gick inte att läsa: " + m.blockInHand, e);

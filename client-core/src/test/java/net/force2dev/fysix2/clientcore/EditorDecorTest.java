@@ -91,6 +91,8 @@ class EditorDecorTest {
     DecorDef front = editor.level().decor().get(1);
     assertEquals(DecorDef.FRONT, front.layer());
     assertFalse(front.closed());
+    assertEquals(
+        "2 punkter", EditorSessionTest.row(editor, "points").value(), "points, as a path's");
     // Its fields in the panel: the layer and colour among the format's words.
     EditorSession.PropertyRow layer = EditorSessionTest.row(editor, "layer");
     assertEquals(EditorSession.Kind.CHOICE, layer.kind());
