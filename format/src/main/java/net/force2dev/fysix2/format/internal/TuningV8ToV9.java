@@ -8,9 +8,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * the lines glow in their tight and their wide step and how bright a part of the picture must be to
  * glow; and how strongly engines, explosions and suns light up what is near them, how far their
  * light reaches, and how much of it shows as a haze on the empty ground; and how much of a flash is
- * kept with fewer flashes (FX_R16.10); and since part C2 how the particles bounce off walls and
- * swirl aside for passing bodies (FX_R05.07, docs/adr/0105). A version 8 file gets them with the
- * values the game ships with.
+ * kept with fewer flashes (FX_R16.10); and since part C2 (docs/adr/0105) how the particles bounce
+ * off walls and swirl aside for passing bodies (FX_R05.07), the star dust (FX_R14.08), the bending
+ * grid (FX_R14.10), the bent starlight (FX_R14.11), the speed lines (FX_R14.15) and the slowdown at
+ * huge explosions (FX_R14.18). A version 8 file gets them with the values the game ships with.
  */
 public final class TuningV8ToV9 implements Migration {
 

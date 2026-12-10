@@ -188,6 +188,10 @@ class DustTest {
     for (net.force2dev.fysix2.clientcore.api.DrawList.Shape shape : pane.scene().shapes()) {
       if (shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Dot dot) {
         dots.add(Math.round(dot.x()) + "," + Math.round(dot.y()));
+      } else if (shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Polyline line
+          && line.size() == 2) {
+        // A moving grain is a streak from where it is back along its way.
+        dots.add(Math.round(line.x(0)) + "," + Math.round(line.y(0)));
       }
     }
     net.force2dev.fysix2.clientcore.internal.CameraState camera =
@@ -222,5 +226,46 @@ class DustTest {
     GameViewTest.Duel duel = new GameViewTest.Duel(level, "modern", 1, InputMapperTest.shipped());
     duel.frames(1);
     assertEquals(45 * 5 * 3, duel.view.dust().count());
+  }
+
+  @Test
+  @Krav("FX_R14.08")
+  void aMovingGrainIsDrawnAsAStreakBackAlongItsWay() {
+    // The fixtures' world, far from its planet; a grain moving right at 100 e/s, one at rest.
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 1);
+    duel.frames(1);
+    Dust dust = duel.view.dust();
+    net.force2dev.fysix2.clientcore.internal.CameraState camera =
+        duel.view.sharedCamera(duel.sim.view(), 0, 1280, 720);
+    double cx = camera.x();
+    double cy = camera.y();
+    for (int i = 0; i < dust.count(); i++) {
+      dust.put(i, -10_000, -10_000, 0, 0);
+    }
+    dust.put(0, cx, cy, 100 / camera.zoom() / 0.25 / 10, 0);
+    dust.put(1, cx, cy + 50 / camera.zoom(), 0, 0);
+    java.util.List<net.force2dev.fysix2.clientcore.api.DrawList.Shape> shapes =
+        duel.panes().get(0).scene().shapes();
+    float sx = camera.screenX(cx, 1280);
+    float sy = camera.screenY(cy, 720);
+    boolean streak = false;
+    boolean dot = false;
+    for (net.force2dev.fysix2.clientcore.api.DrawList.Shape shape : shapes) {
+      if (shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Polyline line
+          && line.size() == 2
+          && Math.abs(line.x(0) - sx) < 0.01
+          && Math.abs(line.y(0) - sy) < 0.01) {
+        streak = true;
+        assertEquals(sx - 10, line.x(1), 0.01, "10 px back along its way");
+        assertEquals(sy, line.y(1), 0.01);
+      }
+      if (shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Dot d
+          && Math.abs(d.x() - sx) < 0.01
+          && Math.abs(d.y() - camera.screenY(cy + 50 / camera.zoom(), 720)) < 0.01) {
+        dot = true;
+      }
+    }
+    assertTrue(streak, "the moving grain is a streak");
+    assertTrue(dot, "the grain at rest a dot");
   }
 }

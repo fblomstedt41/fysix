@@ -1,12 +1,12 @@
 # 0105 W9 part C2: star dust, the bending grid and the effects
 
-**Status:** being written on branch `w9-c2`; in force when part C2 is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes the tuning format (version 9, W9's one version: new names) the level format (version 9, W9's one version: `dust`, a line of `LevelV8ToV9`'s table; `format.api.LevelDef`) the settings format (version 3, W9's one version: `grid`; `format.api.SettingsDef`) and adds `Match.setSlowdown` to `session.api`.
+**Status:** written on branch `w9-c2`; in force when part C2 is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes the tuning format (version 9, W9's one version: new names) the level format (version 9, W9's one version: `dust`, a line of `LevelV8ToV9`'s table; `format.api.LevelDef`) the settings format (version 3, W9's one version: `grid`; `format.api.SettingsDef`) and adds `Match.setSlowdown` to `session.api`.
 
 ## Context
 
 Part C of W9 (`0099`) is built in two halves: C1 the simulation's side (the world wave, waves damped behind walls, turning objects, Flykten) and C2, this note, what is only seen: star dust (FX_R14.08), the bending grid (FX_R14.10), starlight bent near heavy bodies (FX_R14.11), speed lines (the visual half of FX_R14.15), particles at walls and bodies (FX_R05.07), and a short slowdown at huge explosions (FX_R14.18). All of it is drawn in style B through part A's chain (`0100`), and none of it may change what happens in a match: the particles and the dust are not simulation (FX_R05.15).
 
-This note is written in steps with the part's commits.
+This note was written in steps with the part's commits.
 
 ## Decisions
 
@@ -19,7 +19,7 @@ This note is written in steps with the part's commits.
 
 ### Star dust (FX_R14.08)
 
-- **Where:** `Dust` in `client-core`, one store per match (`GameView`), spread over the level the first frame and drawn in each pane after the world and before the level's marks (`SceneBuilder.addDust`): small faint white grains, 1.5 px at 720 px height, at strength 0.45.
+- **Where:** `Dust` in `client-core`, one store per match (`GameView`), spread over the level the first frame and drawn in each pane after the world and before the level's marks (`SceneBuilder.addDust`): small faint white grains, 1.5 px at 720 px height, at strength 0.45; a grain that moves is drawn as a streak back along its way, as long as it moves in a quarter of a second and at most 14 px, so that its fall and swirl show and it is told from the still stars. The first probe pictures drew every grain as a dot, and the dust could not be told from the stars.
 - **How thick:** the level's new field `dust`, in grains per square of 1000 e by 1000 e, times the player's share of particles (FX_R14.16), and at most `dust.most` (4000) whatever the level's size. At the standard 30 a duel level of 7000 × 4500 e holds 945 grains, and a view at play zoom some 30 to 100 of them. A level larger than about 133 million square e gets fewer than it asks for (Solvinden, 100 000 × 20 000 e, about 2 a square).
 - **Drawn toward the bodies and swirling round them:** each grain is pulled by `dust.gravity` (0.6) of the world's pull where it is (`WorldView.gravityAt`) and driven across the pull, counterclockwise, by `dust.swirl` (0.5) of it, and loses `dust.drag` (0.4) of its speed a second, so that it spirals in and does not race. A grain that reaches a body, or leaves the level, comes back at a random place in the level outside the bodies and walls, unseen, and fades in over a second; so the dust stays as thick as the level says, and is thicker near the bodies, where it falls.
 - **Pushed by ships:** as the particles are (`Wakes`, above).
@@ -114,7 +114,7 @@ Both runs were made on a machine loaded by the other builders of W9 (load averag
 | particles never die in a body | `aParticleThatReachesAFixedBodyDies` |
 | particles outside the pane drawn | `particlesOutsideThePaneAreLeftOutOfTheDrawList` |
 
-`DustTest` in `client-core` (FX_R14.08): the level's density over its area, times the settings' share, at most `dust.most`, none in a body; a grain 800 e from the fixtures' planet comes nearer in two seconds and goes round it counterclockwise; a passing ship pushes it aside; a thrusting engine blows the grains behind it backward, not those ahead or outside its cone, and half thrust does not reach as far; a wave's front throws a grain it has just passed outward at 150 e/s times what is left of the wave, and not one ahead of it or one it passed long ago; a grain that reaches the planet comes back elsewhere, unseen, and fades in over a second; the dust leaves the simulation untouched (FX_R05.15); a match spreads its level's dust (Grottan, of format 5, the standard 945 grains; Dubbelstjärnan its own 45 a square, 675) and draws every grain in its pane. `DustFormatTest` in `format`: a level's dust written and read back; a level of version 8 gets 30 and one naming `dust` is refused; below 0 or above 500 refused, naming the field; every shipped level of version 9 names its dust.
+`DustTest` in `client-core` (FX_R14.08): the level's density over its area, times the settings' share, at most `dust.most`, none in a body; a grain 800 e from the fixtures' planet comes nearer in two seconds and goes round it counterclockwise; a passing ship pushes it aside; a thrusting engine blows the grains behind it backward, not those ahead or outside its cone, and half thrust does not reach as far; a wave's front throws a grain it has just passed outward at 150 e/s times what is left of the wave, and not one ahead of it or one it passed long ago; a grain that reaches the planet comes back elsewhere, unseen, and fades in over a second; the dust leaves the simulation untouched (FX_R05.15); a match spreads its level's dust (Grottan, of format 5, the standard 945 grains; Dubbelstjärnan its own 45 a square, 675) and draws every grain in its pane; a moving grain is a streak 10 px back along its way when it moves 10 px in a quarter of a second, and a grain at rest a dot. `DustFormatTest` in `format`: a level's dust written and read back; a level of version 8 gets 30 and one naming `dust` is refused; below 0 or above 500 refused, naming the field; every shipped level of version 9 names its dust.
 
 | Fault planted | Caught by |
 |---|---|
@@ -128,6 +128,7 @@ Both runs were made on a machine loaded by the other builders of W9 (load averag
 | a grain coming back fully seen | `aGrainThatReachesABodyComesBackElsewhereFadingIn` |
 | the match ignoring the level's density | `aMatchTakesHowThickTheDustLiesFromItsLevel` |
 | the dust not drawn | `aMatchSpreadsTheLevelsDustAndDrawsTheGrainsInItsPane` |
+| every grain a dot, moving or not | `aMovingGrainIsDrawnAsAStreakBackAlongItsWay` |
 
 Two plants proved nothing at first and the tests were made sharper: a wave pushing every grain inside its front passed until a grain the front had passed long ago was added; a jet as long at half thrust passed until a grain beyond half the jet's reach was added. A first plant of "no swirl" left half the swirl in and proved nothing; planted whole it was caught.
 
@@ -161,3 +162,30 @@ Two plants proved nothing at first and the tests were made sharper: a wave pushi
 | the match loop ignoring the slowdown | `aShortSlowdownTakesFewerSteps…`, `aHugeExplosionSlowsAGameOfOnePlayer…` |
 | a slowdown with two people | `neverWithTwoPeople…` |
 | a slowdown with fewer flashes | `neverWithTwoPeople…` |
+
+## The probe's pictures
+
+`RenderProbe` draws three new pictures through the game's own chain (`renderEffects`), on a probe level of version 9, `probe/effects.json` (a heavy planet, radius 260 and pull 300, in dust of 120 a square, and a block of wall), and on part A's light level:
+
+- `game-dust.png`: six seconds after the start, the dust's streaks falling toward the planet and turning round it counterclockwise, the grid bent toward it, the stars seen through its lens;
+- `game-speedlines.png`: player 1, started 1300 e above the planet's left side heading down, diving past it at full thrust until it flies over 700 e/s (the engine may push past the soft limit within a body's pull, and the fall adds; FX_R04.15), with its speed lines;
+- `game-grid-wave.png`: 18 frames after the start on the light's level, the mine's wave rippling the grid.
+
+All the probe's pictures, 71 of them, were rendered at the end and looked at by the builder (in the coordinator's scratchpad, `w9c2-render/`). Every picture of a match now shows the grid and the dust, so every reference image of a match moves; this branch installs none, and the render tests fail against the old references until the image review approves new ones in a `golden` commit.
+
+## Requirements
+
+- `klar`: **FX_R05.07** (particles bounce off walls, die at fixed bodies, swirl aside for passing bodies), **FX_R14.08** (the star dust, drawn toward the bodies, swirling, pushed by ships, jets and waves, its density per level), **FX_R14.11** (starlight bent near heavy bodies), **FX_R14.18** (a short slowdown at very large explosions in a game of one player): the tests above show each as its text reads.
+- `pågår`, with `manuell: docs/waves/W9/grindrapport.md`: **FX_R14.10**, whose text asks for a grid "så att gravitationen syns": the tests show the grid bending in proportion to the pull and rippling with the waves, and that it can be turned off; whether it makes gravity seen, and is not too busy, only a person can say. **FX_R14.15**: both halves are built (the sound in part D); whether the sling and the speed are seen and heard only a person can say. The questions are in the gate report.
+- **FX_R19.01** stays `pågår` (`0102`): measured within the limit after C2, on a loaded machine; the gate's measurement is to be made alone.
+
+## What only a person can judge
+
+How all of it looks and feels in motion: whether the dust reads as dust drawn by gravity or as noise, and whether 30 grains a square is sparse enough; whether its streaks and the speed lines can be told apart; whether the grid shows gravity or crowds the picture, in B's colours and through the glow (B's risk of "a busy grid", `0099`); whether the bent stars are noticed at all, and whether they look like bending light or like a fault; whether the particles' bouncing and swirling aside look natural; and whether the slowdown at a huge explosion feels like a moment of weight or like the game stuttering. The values are in `assets/data/tuning.json` and the level files.
+
+## Consequences
+
+- Three formats changed within W9's versions: level format 9 gains `dust`, settings format 3 gains `grid`, tuning format 9 gains nineteen client values. Parts B, C1 and E change the same versions; whoever merges keeps the lines of all (`LevelV8ToV9`'s table, `SettingsV2ToV3`, `TuningV8ToV9`), and a version 9 level or a version 3 settings file saved between parts is refused once a part adds a field it lacks (`0101`).
+- `GameScene.build` takes the dust, the lens strength and a hook for the background; `SceneBuilder.addWorld` has a form with the lens and the hook. `Match` gains `setSlowdown` and `LEAST_SLOWDOWN`.
+- The settings menu has a row more; the rows that open the controls are one further down.
+- The flight lab draws no dust, no grid and no bent light; its levels are drawn as before but for the particles, which now bounce off its walls.

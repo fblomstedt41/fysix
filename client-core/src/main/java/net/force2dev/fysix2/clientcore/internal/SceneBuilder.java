@@ -208,9 +208,16 @@ public final class SceneBuilder {
   /** A grain of dust is this many pixels across at the reference height. */
   private static final double DUST_SIZE = 1.5;
 
+  /** A moving grain is drawn as a streak as long as it moves in this many seconds. */
+  static final double DUST_STREAK_SECONDS = 0.25;
+
+  /** The longest streak of a grain, in pixels at the reference height. */
+  private static final double LONGEST_STREAK = 14;
+
   /**
    * Adds the star dust (FX_R14.08): small faint white grains, each fading in as it comes. A grain
-   * outside the pane is left out.
+   * that moves is drawn as a short streak back along its way, so that the dust's fall and swirl
+   * show, and it is told from the still stars. A grain outside the pane is left out.
    */
   static void addDust(
       Dust dust,
@@ -220,13 +227,31 @@ public final class SceneBuilder {
       double scale,
       DrawList out) {
     float size = (float) (DUST_SIZE * scale);
+    double longest = LONGEST_STREAK * scale;
     for (int i = 0; i < dust.count(); i++) {
       float x = camera.screenX(dust.x(i), screenWidth);
       float y = camera.screenY(dust.y(i), screenHeight);
-      if (x < -size || y < -size || x > screenWidth + size || y > screenHeight + size) {
+      if (x < -longest || y < -longest || x > screenWidth + longest || y > screenHeight + longest) {
         continue;
       }
-      out.add(new DrawList.Dot(x, y, size, Palette.WHITE, (float) (DUST_STRENGTH * dust.seen(i))));
+      float strength = (float) (DUST_STRENGTH * dust.seen(i));
+      double tailX = -dust.velocityX(i) * DUST_STREAK_SECONDS * camera.zoom();
+      double tailY = -dust.velocityY(i) * DUST_STREAK_SECONDS * camera.zoom();
+      double tail = Math.sqrt(tailX * tailX + tailY * tailY);
+      if (tail <= size) {
+        out.add(new DrawList.Dot(x, y, size, Palette.WHITE, strength));
+        continue;
+      }
+      if (tail > longest) {
+        tailX *= longest / tail;
+        tailY *= longest / tail;
+      }
+      out.add(
+          new DrawList.Polyline(
+              new float[] {x, y, (float) (x + tailX), (float) (y + tailY)},
+              false,
+              Palette.WHITE,
+              strength));
     }
   }
 

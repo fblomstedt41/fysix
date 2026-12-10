@@ -1,0 +1,113 @@
+{
+  "formatVersion": 9,
+  "name": "Effekterna",
+  "width": 8000,
+  "height": 4000,
+  "walls": [
+    {
+      "id": "block",
+      "points": [
+        {
+          "x": 3400,
+          "y": 1500
+        },
+        {
+          "x": 3600,
+          "y": 1500
+        },
+        {
+          "x": 3600,
+          "y": 1700
+        },
+        {
+          "x": 3400,
+          "y": 1700
+        }
+      ],
+      "material": {
+        "bounce": 1,
+        "friction": 1,
+        "damage": 1
+      }
+    }
+  ],
+  "bodies": [
+    {
+      "id": "tung",
+      "x": 2000,
+      "y": 2000,
+      "radius": 260,
+      "surfaceGravity": 300,
+      "falloff": 2,
+      "range": 1600,
+      "orbit": null,
+      "slingBonus": 0,
+      "star": null,
+      "atmosphere": null
+    }
+  ],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 1600,
+      "y": 3300,
+      "headingDegrees": -90,
+      "team": -1
+    },
+    {
+      "x": 2700,
+      "y": 1700,
+      "headingDegrees": 180,
+      "team": -1
+    },
+    {
+      "x": 6000,
+      "y": 1000,
+      "headingDegrees": 0,
+      "team": -1
+    },
+    {
+      "x": 6000,
+      "y": 3000,
+      "headingDegrees": 180,
+      "team": -1
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "Probe level for the picture tests of W9's part C2 (docs/adr/0105): a heavy planet in thick star dust with the bending grid and its stars bent round it, player 1 above it, then at full thrust diving past it, well over the soft limit of speed; a block of wall to the right. Gravity has no role here.",
+  "builder": "Fysix 2",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "none",
+  "minView": 300,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [],
+  "turrets": [],
+  "pickups": [],
+  "containers": [],
+  "mines": [],
+  "enemies": [],
+  "paths": [],
+  "waves": [],
+  "doors": [],
+  "cargo": [],
+  "flags": [],
+  "balls": [],
+  "crystals": [],
+  "bases": [],
+  "holdZones": [],
+  "motherShips": [],
+  "music": "none",
+  "dust": 120
+}
