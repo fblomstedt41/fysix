@@ -49,7 +49,7 @@
     "y" : 0.0
   },
   "deadlyWalls" : false,
-  "description" : "Uppdraget Tjuvens bana: ett valv bakom en spärr, tre vakter som hör motorer, och planeten Smygklotet vid spärrens ände. Gravitationen är verktyget: bara den kan böja en motorlös bana runt spärren och in i valvet.",
+  "description" : "Uppdraget Tjuvens bana: ett valv bakom en spärr, tre vakter som hör motorer, och planeten Smygklotet vid spärrens ände. Gravitationen är resursen, ett verktyg: bara den kan böja en motorlös bana runt spärren och in i valvet.",
   "builder" : "Fysix",
   "edge" : "wall",
   "drag" : 0.0,

@@ -71,7 +71,7 @@
     "y" : 0.0
   },
   "deadlyWalls" : false,
-  "description" : "Uppdraget Kometens bana: en liten komet i snabb bana runt Glöden, med en sond på ytan. Gravitationen är verktyget: kometens svaga drag håller kvar sonden och tar ner den som har kometens fart.",
+  "description" : "Uppdraget Kometens bana: en liten komet i snabb bana runt Glöden, med en sond på ytan. Gravitationen är resursen, ett verktyg: kometens svaga drag håller kvar sonden och tar ner den som har kometens fart.",
   "builder" : "Fysix",
   "edge" : "soft",
   "drag" : 0.0,

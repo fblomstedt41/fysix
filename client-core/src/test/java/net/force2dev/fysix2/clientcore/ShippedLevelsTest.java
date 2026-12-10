@@ -11,8 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
+import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.internal.GameData;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.CampaignDef;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.ZoneDef;
@@ -22,24 +25,77 @@ import org.junit.jupiter.api.Test;
 /** The levels the game ships with, as files (FX_R01.08). */
 class ShippedLevelsTest {
 
-  /** The word for each role that a level's description must use, as it is said in Swedish. */
+  /**
+   * The word for each role that a level's description must use, as it is said in Swedish; for an
+   * obstacle, "hinder" or its definite form "hindret".
+   */
   private static final Map<String, String> WORDS =
       Map.of(
           "sling", "slung",
           "shelter", "skydd",
-          "obstacle", "hinder",
+          "obstacle", "hinder|hindret",
           "resource", "resurs",
           "none", "ingen");
 
+  private static final Path ASSETS = Path.of(System.getProperty("fysix.assets"));
+
+  /** The levels of the game's menus, in {@link GameData#LEVELS}. */
   private static List<LevelDef> levels() throws IOException {
-    Path assets = Path.of(System.getProperty("fysix.assets"));
+    return read(GameData.LEVELS);
+  }
+
+  /**
+   * Every level the game ships to be played: the menus' levels and the level each mission of the
+   * game's campaigns names. The flight lab's level is the lab's, not one to play, and is left out;
+   * that no other file under {@code assets/levels} is left out is asked here too.
+   */
+  private static List<LevelDef> shippedLevels() throws IOException {
+    List<String> paths = new ArrayList<>(GameData.LEVELS);
+    for (String campaign : GameData.CAMPAIGNS) {
+      CampaignDef def;
+      try (InputStream in = Files.newInputStream(ASSETS.resolve(campaign))) {
+        def = Formats.readCampaign(in, campaign);
+      }
+      for (CampaignDef.Entry entry : def.missions()) {
+        try (InputStream in = Files.newInputStream(ASSETS.resolve(entry.mission()))) {
+          String level = Formats.readMission(in, entry.mission()).level();
+          if (!paths.contains(level)) {
+            paths.add(level);
+          }
+        }
+      }
+    }
+    List<String> files;
+    try (Stream<Path> listed = Files.list(ASSETS.resolve("levels"))) {
+      files =
+          listed
+              .map(path -> "levels/" + path.getFileName())
+              .filter(name -> name.endsWith(".json") && !name.equals(LabSession.LEVEL_FILE))
+              .sorted()
+              .toList();
+    }
+    assertEquals(files, paths.stream().sorted().toList(), "every level file is read");
+    return read(paths);
+  }
+
+  private static List<LevelDef> read(List<String> paths) throws IOException {
     List<LevelDef> levels = new ArrayList<>();
-    for (String path : GameData.LEVELS) {
-      try (InputStream in = Files.newInputStream(assets.resolve(path))) {
+    for (String path : paths) {
+      try (InputStream in = Files.newInputStream(ASSETS.resolve(path))) {
         levels.add(Formats.readLevel(in, path));
       }
     }
     return levels;
+  }
+
+  /** Tells whether a text holds a word, or one of the words a {@code |} separates. */
+  private static boolean says(String text, String words) {
+    for (String word : words.split("\\|", -1)) {
+      if (text.contains(word)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Tells whether anything on the level pulls: a body, a gravity point, a zone or the level. */
@@ -57,13 +113,14 @@ class ShippedLevelsTest {
   @Test
   @Krav("FX_R01.08")
   void everyLevelSaysWhatGravityIsForAndIsBuiltForIt() throws IOException {
+    // The menus' levels and the missions' (the W8 gate's requirements audit, round 2, D2).
     List<String> roles = new ArrayList<>();
-    for (LevelDef level : levels()) {
+    for (LevelDef level : shippedLevels()) {
       String role = level.gravityRole();
       String word = WORDS.get(role);
       assertTrue(word != null, level.name() + ": a role from the list, not " + role);
       assertTrue(
-          level.description().toLowerCase(Locale.ROOT).contains(word),
+          says(level.description().toLowerCase(Locale.ROOT), word),
           level.name()
               + " says in its description that gravity is "
               + word
@@ -75,8 +132,10 @@ class ShippedLevelsTest {
         assertTrue(anyGravity(level), level.name() + ": something pulls");
       }
       if (role.equals("sling")) {
+        // A body with the game's sling bonus, or a body in orbit, which lends a ship passing
+        // behind it its own speed (Månporten, the level of the mission Slungan).
         assertTrue(
-            level.bodies().stream().anyMatch(b -> b.slingBonus() > 0),
+            level.bodies().stream().anyMatch(b -> b.slingBonus() > 0 || b.orbit() != null),
             level.name() + ": a body to sling round");
       }
       if (!roles.contains(role)) {
@@ -92,13 +151,14 @@ class ShippedLevelsTest {
     // The W8 gate's level review, N4 (docs/adr/0091): Vågskålen's file said sling and its
     // description "både hinder och resurs", and Fyrklövern's "ett skydd och en slunga". A reader
     // is told one role, the file's. The word for none, "ingen", is a common word, and not asked.
+    // Since round 2 of the gate's requirements audit (D2), the missions' levels too.
     List<String> wrong = new ArrayList<>();
-    for (LevelDef level : levels()) {
+    for (LevelDef level : shippedLevels()) {
       String said = level.description().toLowerCase(Locale.ROOT);
       for (Map.Entry<String, String> role : WORDS.entrySet()) {
         if (!role.getKey().equals(level.gravityRole())
             && !role.getKey().equals("none")
-            && said.contains(role.getValue())) {
+            && says(said, role.getValue())) {
           wrong.add(level.name() + " is " + level.gravityRole() + " and says " + role.getValue());
         }
       }

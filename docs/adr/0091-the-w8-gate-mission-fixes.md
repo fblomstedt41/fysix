@@ -1,6 +1,6 @@
 # 0091 The W8 gate's mission fixes
 
-**Status:** in force. 2026-12-10. Wave W8, the gate's fix round. Answers the level and mission review of the W8 gate (`gate8/reports/banor.md`, reviewed at `46a4392`): its defects D1 to D4 and D6, and its notes N3 to N5 and N7. Adds to `0077` (W7's mission review), `0084` (the mother ship) and `0086` (missions for several players). No `api` package and no file format changes. One rule of the simulation changes (`sim.internal.Mission`, below), and otherwise mission files, level files and tests. Written in English at the customer's request; the game's texts stay Swedish.
+**Status:** in force. 2026-12-10. Wave W8, the gate's fix round. Answers the level and mission review of the W8 gate (`gate8/reports/banor.md`, reviewed at `46a4392`): its defects D1 to D4 and D6, and its notes N3 to N5 and N7. Adds to `0077` (W7's mission review), `0084` (the mother ship) and `0086` (missions for several players). No `api` package and no file format changes. One rule of the simulation changes (`sim.internal.Mission`, below), and otherwise mission files, level files and tests. Written in English at the customer's request; the game's texts stay Swedish. Corrected by the addendum of 2026-12-10 below (what `ShippedLevelsTest` reads).
 
 ## Context
 
@@ -155,3 +155,19 @@ Not judged by a test: Fyrklövern's "planeterna står mellan lagen" (their start
 ## What only a person can judge
 
 Whether a player who reads `sakta` tops up in time, within the six seconds; whether two to four people find Samlaren fair when one of them can end it for all by diving with a load; whether a player who blows up Belägringen's core too early understands `för tidigt` beside a list of goals that shows the turret and the engine ticked; whether Belägringen looks the poorer without its planet; whether the new texts and descriptions are read and understood, and whether they match the levels as a person sees them (no image was looked at here).
+
+## Addendum, 2026-12-10: what `ShippedLevelsTest` reads (the requirements audit, round 2, D2)
+
+**What was wrong.** Under "N3, N4 and N5" this note says that `ShippedLevelsTest.everyLevelsDescriptionNamesNoRoleForItsGravityButTheOneItsFileGives` covers "all 29 shipped levels", and under D4 that `ShippedLevelsTest` asks that nothing pulls on a level whose role is none. Both tests read the 16 levels of `GameData.LEVELS` only. No mission level was read, Belägringen among them: the auditor changed its role to `sling` (K17) and added "en slunga" to Kristallringen's description (K18), and both passed every test of `client-core`.
+
+**What the tests read now.** Both of `ShippedLevelsTest`'s FX_R01.08 tests read 28 levels: the 16 of `GameData.LEVELS` and the 12 that the missions of the game's campaigns name. The 29th file under `assets/levels`, `flyglabb.json`, is the flight lab's (`LabSession.LEVEL_FILE`), not a level to play, and is left out. The test asks that these 28 and the lab's are every file under `assets/levels`, so a level added later is read or the test fails.
+
+**What they found, and what was changed.**
+- Kometbanan, Kristallringen, Skuggsidan and Spärren have the role `resource`; their descriptions said "Gravitationen är verktyget", which names no role of FX_R01.08's list. They now say "Gravitationen är resursen, ett verktyg: …", the rest unchanged. These descriptions are not shown in the game: a mission's setup shows its briefing (`GameFlow.setupLines`), and the reference images that open a mission in the editor open Övningen and Belägringen, whose descriptions are unchanged.
+- The test's word for an obstacle is now "hinder" or its definite form "hindret". Budvägen, Blyklotet and Härden say "Gravitationen är hindret", which is the role's word.
+- The test's rule for a sling now accepts a body in orbit as well as one with a sling bonus. Månporten, Slungan's level, has the role `sling` and no sling bonus; its moon goes round the planet and lends a ship passing behind it its speed, as its description says. Whether that is the sling FX_R01.08 means is the reading of this note, not a ruling.
+- No mission level's role changed.
+
+**Faults planted again.** K17 (Belägringen's role `sling`): caught by `everyLevelSaysWhatGravityIsForAndIsBuiltForIt` ("Belägringen says in its description that gravity is slung"). K18 ("en slunga" in Kristallringen's description): caught by `everyLevelsDescriptionNamesNoRoleForItsGravityButTheOneItsFileGives`.
+
+**Not covered.** The flight lab's level (role `resource`, and its description names no role). Whether a person reading "resursen, ett verktyg" understands it is for the play test.

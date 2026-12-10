@@ -41,7 +41,7 @@
     "y" : 0.0
   },
   "deadlyWalls" : false,
-  "description" : "Uppdraget Krökta skotts bana: ett kanontorn och dess radarmast bakom den tunga planeten Svartklotet. Gravitationen är verktyget: där tornet ser skeppet är vapnen utstörda, så skotten måste böjas runt planeten.",
+  "description" : "Uppdraget Krökta skotts bana: ett kanontorn och dess radarmast bakom den tunga planeten Svartklotet. Gravitationen är resursen, ett verktyg: där tornet ser skeppet är vapnen utstörda, så skotten måste böjas runt planeten.",
   "builder" : "Fysix",
   "edge" : "wall",
   "drag" : 0.0,

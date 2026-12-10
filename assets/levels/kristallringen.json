@@ -44,7 +44,7 @@
     "y" : 0.0
   },
   "deadlyWalls" : false,
-  "description" : "Uppdraget Samlarens bana: gasjätten Dimjätten med en ring av kristaller tätt intill. Gravitationen är verktyget: vid ringen drar jätten hårdare än motorn orkar, så bara en bana håller skeppet uppe.",
+  "description" : "Uppdraget Samlarens bana: gasjätten Dimjätten med en ring av kristaller tätt intill. Gravitationen är resursen, ett verktyg: vid ringen drar jätten hårdare än motorn orkar, så bara en bana håller skeppet uppe.",
   "builder" : "Fysix",
   "edge" : "soft",
   "drag" : 0.0,
