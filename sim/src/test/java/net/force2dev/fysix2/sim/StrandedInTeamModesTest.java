@@ -228,4 +228,65 @@ class StrandedInTeamModesTest {
       }
     }
   }
+
+  @Test
+  void aPadThatFillsTheTankEndsTheCountOfFlyingDry() {
+    // The W8 gate's requirements audit, round 2, N6 (docs/adr/0090: "a pad fills the tank and ends
+    // the count"). A weak pull and a fuel pad under ship 0's start point. Ship 0 burns its tank in
+    // one push up, falls back onto the pad dry after most of mode.dryTime, fills its tank there,
+    // and does the same again: each flight is dry for less than mode.dryTime, both together for
+    // more. It is never brought back.
+    double dryTime = TestWorlds.tuning().value("mode.dryTime");
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .box("golv", 0, 0, 4000, 100)
+            .uniformGravity(0, -5)
+            .fuel(LevelDef.FUEL_PLENTY)
+            .modes(LevelDef.MODE_BATTLE)
+            .spawn(1000, 107, 90, 0)
+            .spawn(3000, 107, 90, 1)
+            .pad("depå", 1000, 100, 60, 0, "fuel")
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level,
+                MatchSetup.BATTLE,
+                TestWorlds.modernFor(120),
+                TestWorlds.tuning().with("fuel.engineRate", 1000),
+                0,
+                0,
+                1));
+    double tank = sim.view().status(0).fuel();
+    List<SimEvent> events = new ArrayList<>();
+    double dryInAll = 0;
+    for (int flight = 0; flight < 2; flight++) {
+      int pushed = 0;
+      while (sim.view().status(0).fuel() > 0 && pushed < 120) {
+        events.addAll(run(sim, 1, UP));
+        pushed++;
+      }
+      assertEquals(0, sim.view().status(0).fuel(), "flight " + flight + ": an empty tank");
+      int dry = 0;
+      while (sim.view().status(0).fuel() <= 0 && dry < 120 * 30) {
+        events.addAll(run(sim, 1, PlayerInput.NONE));
+        dry++;
+      }
+      assertTrue(
+          events.stream().noneMatch(e -> e instanceof SimEvent.Respawned r && r.slot() == 0),
+          "flight " + flight + ": not brought back, " + (dryInAll + dry / 120.0) + " s dry in all");
+      assertTrue(sim.view().ship(0).landed(), "flight " + flight + ": landed on the pad");
+      assertTrue(dry < dryTime * 120, "flight " + flight + ": dry for less: " + dry / 120.0);
+      dryInAll += dry / 120.0;
+      // On the pad until the tank is full again.
+      for (int t = 0; t < 120 * 30 && sim.view().status(0).fuel() < tank; t++) {
+        events.addAll(run(sim, 1, PlayerInput.NONE));
+      }
+      assertEquals(tank, sim.view().status(0).fuel(), 1e-9, "flight " + flight + ": filled");
+    }
+    assertTrue(dryInAll > dryTime, "dry for longer in all: " + dryInAll);
+    assertTrue(
+        events.stream().noneMatch(e -> e instanceof SimEvent.Respawned r && r.slot() == 0),
+        "the pad ended each count: ship 0 was never brought back");
+  }
 }

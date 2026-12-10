@@ -541,6 +541,33 @@ class MotherShipTest {
   }
 
   @Test
+  @Krav("FX_R07.03.17")
+  void aHuntingMotherShipPassesByAShipOfItsOwnTeamAndHuntsTheOther() {
+    // The W8 gate's requirements audit, round 2, N10: a fighter of the mother ship's own team
+    // 500 e below it, nearer than the other team's fighter 1 000 e above it. It hunts the other.
+    ShipDef unarmed = carrier(parts().subList(0, 5), 200, 0, 0);
+    LevelDef level =
+        TestWorlds.level(8000, 8000)
+            .spawn(3000, 4000, 0)
+            .spawn(7500, 7500, 0)
+            .spawn(3000, 2500, 0)
+            .motherShip(mother(3000, 3000, MotherShipDef.HUNT, ""))
+            .build();
+    Simulation sim = Simulations.create(match(level, unarmed, pilot(0), pilot(0), pilot(1)));
+    run(sim, 60 * 120, Map.of());
+    MotherShipState hunter = state(sim);
+    ShipState hunted = sim.view().ship(0);
+    double dx = hunted.x() - hunter.x();
+    double dy = hunted.y() - hunter.y();
+    double off = Math.IEEEremainder(hunter.heading() - Math.atan2(dy, dx), 2 * Math.PI);
+    assertEquals(0, Math.toDegrees(off), 3, "it turned its nose to the other team's ship");
+    assertEquals(400, Math.hypot(dx, dy), 15, "and closed to its standoff from it");
+    ShipState own = sim.view().ship(2);
+    assertEquals(3000, own.x(), 1e-9, "its own team's ship was not approached: " + own);
+    assertEquals(2500, own.y(), 1e-9, "its own team's ship was not approached: " + own);
+  }
+
+  @Test
   @Krav("FX_R12.08")
   void itStopsShortOfABodyInItsWayRatherThanEnterIt() {
     LevelDef level =

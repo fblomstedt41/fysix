@@ -308,6 +308,39 @@ class BroughtBackDryTest {
     assertEquals(shot.x() + shot.velocityX() * DT, sim.view().shot(0).x(), 1e-6, "it flies on");
   }
 
+  @Test
+  @Krav("FX_R09.01.05")
+  void aShotBelowAShipBroughtBackDryFromAboveItsStartFliesOn() {
+    // The W8 gate's requirements audit, round 2, N4: the way home is not level. Ship 0 starts
+    // facing up and drifts up; ship 1 sits 300 e below ship 0's start point, facing up. Its one
+    // shot, fired late, lies on the straight way down between ship 0 and its start point when
+    // ship 0 is brought back, and has not reached ship 0.
+    LevelDef level =
+        TestWorlds.level(4000, 4000)
+            .fuel(LevelDef.FUEL_PLENTY)
+            .modes(LevelDef.MODE_BATTLE)
+            .spawn(HOME_X, 1000, 90, 0)
+            .spawn(HOME_X, 700, 90, 1)
+            .build();
+    Simulation alone = teamMatch(level, MatchSetup.BATTLE, 1000);
+    burnTheTank(alone);
+    long backAt = untilBack(alone, 120 * 12).tick();
+    Simulation sim = teamMatch(level, MatchSetup.BATTLE, 1000);
+    burnTheTank(sim);
+    while (sim.tick() < backAt - 70) {
+      step(sim);
+    }
+    step(sim, PlayerInput.NONE, FIRE);
+    assertEquals(1, sim.view().shotCount(), "ship 1 fired");
+    Back back = untilBack(sim, 120);
+    assertEquals(backAt, back.tick(), "it comes back in the same step as alone");
+    assertTrue(back.ship().y() > 1000 + 30, "it was above its start point: " + back.ship());
+    ShotState shot = back.shots().get(0);
+    broughtHomeAtRest(sim, back, HOME_X, 1000, shot.x(), shot.y(), shot.radius(), "from above");
+    assertEquals(1, sim.view().shotCount(), "the shot was not taken by the ship that came back");
+    assertEquals(shot.y() + shot.velocityY() * DT, sim.view().shot(0).y(), 1e-6, "it flies on");
+  }
+
   /** A floor with a weak pull, and ship 0's start point on it, its nose 15° right of up. */
   private static TestWorlds.Builder floor() {
     return TestWorlds.level(4000, 4000)

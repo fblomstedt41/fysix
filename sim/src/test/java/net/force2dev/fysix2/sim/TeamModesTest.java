@@ -10,7 +10,9 @@ import java.util.Map;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.OrbitDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.sim.api.Command;
+import net.force2dev.fysix2.sim.api.FlagStatus;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -646,6 +648,80 @@ class TeamModesTest {
     assertEquals(8146, b.x(), 1e-9);
     assertEquals(6000, b.y(), 1e-9);
     assertEquals(0, StrictMath.hypot(b.velocityX(), b.velocityY()), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R07.13")
+  void aDroppedFlagCrushedByAMovingBodyIsPutBackAtHomeWhenThePlaceIsClear() {
+    // The W8 gate's requirements audit, round 2, N3: as the ball above, a flag. The pocket and
+    // the moon are the ball's; the moon comes round later. Team 1's ship takes team 0's flag at
+    // once, flies toward the pocket and is blown up; the flag drifts on into the pocket, where a
+    // zone pulls it against the wall and holds it, until the moon closes the pocket and crushes
+    // it. It is put back at home.
+    LevelDef level =
+        TestWorlds.level(12_000, 12_000)
+            .modes(LevelDef.MODE_FLAG)
+            .box("wall", 8152, 3000, 8153, 9000)
+            .box("above", 8100, 6010, 8152, 6020)
+            .box("below", 8100, 5980, 8152, 5990)
+            .orbiting("moon", 150, 0, 900, 6000, 6000, 2000, 2 * StrictMath.PI * 2000 / 120, -60)
+            .zone("ficka", 8000, 5990, 8152, 6010, new Point(200, 0), 5, new Point(0, 0), 0, false)
+            .base("bas-a", 7000, 6000, 80, 0)
+            .flag("flagga-a", 7000, 6000, 4, 3, 0)
+            .base("bas-b", 2000, 2000, 80, 1)
+            .flag("flagga-b", 2000, 2000, 6, 3, 1)
+            .spawn(1000, 1000, 0, 0)
+            .spawn(7000 + 4 + 6 + 2, 6000, 0, 1)
+            .build();
+    Simulation sim =
+        Simulations.create(
+            TestWorlds.teamMatch(
+                level,
+                MatchSetup.FLAG,
+                TestWorlds.modernFor(120),
+                TestWorlds.tuningWith(Map.of("respawn.delay", 100.0)),
+                0,
+                0,
+                1));
+    PlayerInput forward = new PlayerInput(0f, 1f, 0, Float.NaN);
+    for (int t = 0; t < 120; t++) {
+      step(sim, List.of(), PlayerInput.NONE, forward);
+    }
+    assertEquals(1, FlagRuleTest.flag(sim, "flagga-a").carrier(), "ship 1 carries the flag");
+    double x1 = sim.view().ship(1).x();
+    step(
+        sim,
+        List.of(new Command.Explode(x1 - 3, 6000, 20_000, 30)),
+        PlayerInput.NONE,
+        PlayerInput.NONE);
+    assertEquals(FlagStatus.Where.DROPPED, FlagRuleTest.flag(sim, "flagga-a").where());
+    boolean inPocket = false;
+    boolean crushed = false;
+    boolean gone = false;
+    SimEvent.ObjectReset back = null;
+    for (int t = 0; t < 120 * 40 && back == null; t++) {
+      List<SimEvent> events = step(sim, List.of(), PlayerInput.NONE, PlayerInput.NONE);
+      FreeBodyState f = FlagRuleTest.find(sim, "flagga-a");
+      inPocket |= f != null && f.x() > 8100;
+      crushed |=
+          events.stream()
+              .anyMatch(e -> e instanceof SimEvent.Crushed c && c.bodyId().equals("moon"));
+      gone |= f == null;
+      for (SimEvent e : events) {
+        if (e instanceof SimEvent.ObjectReset r && r.id().equals("flagga-a")) {
+          back = r;
+        }
+      }
+    }
+    assertTrue(inPocket, "the dropped flag lay in the pocket");
+    assertTrue(crushed, "the moon crushed the flag");
+    assertTrue(gone, "the crushed flag was taken out");
+    assertNotNull(back, "and put back");
+    FreeBodyState f = FlagRuleTest.find(sim, "flagga-a");
+    assertEquals(7000, f.x(), 1e-9);
+    assertEquals(6000, f.y(), 1e-9);
+    assertTrue(f.anchored(), "it stands anchored at home");
+    assertEquals(FlagStatus.Where.HOME, FlagRuleTest.flag(sim, "flagga-a").where());
   }
 
   @Test
