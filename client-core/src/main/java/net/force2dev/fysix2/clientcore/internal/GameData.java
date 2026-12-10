@@ -167,6 +167,9 @@ public final class GameData {
   /** The values that decide how the sound behaves (docs/adr/0101). */
   final AudioValues audio;
 
+  /** What unlocks the looks a profile can choose (FX_R13.12, docs/adr/0106). */
+  final Looks looks;
+
   /** The settings the game ships with, whose keys an older settings file may lack. */
   final SettingsDef shippedSettings;
 
@@ -270,6 +273,7 @@ public final class GameData {
     audio =
         AudioValues.of(
             Formats.readAudio(bytes(read, AudioValues.FILE), AudioValues.FILE), AudioValues.FILE);
+    looks = new Looks(Formats.readLooks(bytes(read, Looks.FILE), Looks.FILE));
   }
 
   private ByteArrayInputStream bytes(Function<String, byte[]> read, String path) {

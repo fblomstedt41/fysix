@@ -40,12 +40,14 @@ class AccessibilitySettingsFormatTest {
       assertNotNull(in, "the version 2 settings fixture is missing");
       old = Formats.readSettings(in, "data/v2/settings.json");
     }
-    assertEquals(3, FormatVersion.SETTINGS);
+    // Version 4 adds the ghost of the best lap, shown in an older file (docs/adr/0106).
+    assertTrue(old.ghost());
     assertEquals(FormatVersion.SETTINGS, old.formatVersion());
     assertEquals("normal", old.colourVision());
     assertFalse(old.fewerFlashes());
     assertFalse(old.toggleThrust(), "thrust held, as before");
     assertFalse(old.toggleAbility(), "the ability held, as before");
+    assertTrue(old.grid(), "the background grid is shown (docs/adr/0105)");
     SettingsDef shipped;
     try (InputStream in = Files.newInputStream(SHIPPED)) {
       shipped = Formats.readSettings(in, "settings.json");
@@ -71,6 +73,13 @@ class AccessibilitySettingsFormatTest {
                         "\"textScale\" : 1.0", "\"textScale\" : 1.0, \"toggleThrust\" : true")),
                 "v2.json"),
         "nor this one");
+    assertThrows(
+        FormatException.class,
+        () ->
+            Formats.readSettings(
+                text(two.replace("\"textScale\" : 1.0", "\"textScale\" : 1.0, \"grid\" : false")),
+                "v2.json"),
+        "version 2 had no grid");
   }
 
   @Test

@@ -13,8 +13,8 @@ import net.force2dev.fysix2.sim.api.RaceStatus;
 
 /**
  * The best time on each level, per mode and rule set, saved in the player's own directory
- * (FX_R09.05, FX_R13.04). A file that cannot be read is set aside, and the game starts without best
- * times and says so (FX_R19.10).
+ * (FX_R09.05, FX_R13.04), with the ghost of its lap (FX_R09.06, docs/adr/0106). A file that cannot
+ * be read is set aside, and the game starts without best times and says so (FX_R19.10).
  */
 final class BestTimes {
 
@@ -84,6 +84,8 @@ final class BestTimes {
    * @param rules the rules played by
    * @param races each slot's race
    * @param bots whether a bot flew each slot
+   * @param laps each slot's lap as the picture kept it, so that a new best time keeps its ghost
+   *     (FX_R09.06)
    * @param texts the interface's texts
    * @return the lines for the results; none when the level has no best time yet
    */
@@ -93,16 +95,19 @@ final class BestTimes {
       RuleSet rules,
       List<RaceStatus> races,
       List<Boolean> bots,
+      List<List<RecordsDef.Sample>> laps,
       Texts texts) {
     double fastest = Double.POSITIVE_INFINITY;
+    List<RecordsDef.Sample> lap = List.of();
     for (int slot = 0; slot < races.size(); slot++) {
-      if (!bots.get(slot) && races.get(slot).finished()) {
-        fastest = Math.min(fastest, races.get(slot).seconds());
+      if (!bots.get(slot) && races.get(slot).finished() && races.get(slot).seconds() < fastest) {
+        fastest = races.get(slot).seconds();
+        lap = slot < laps.size() ? laps.get(slot) : List.of();
       }
     }
     boolean changed = !rules.standardFor().contains(mode);
     boolean beaten =
-        fastest < Double.POSITIVE_INFINITY && offer(level, mode, rules.id(), changed, fastest);
+        fastest < Double.POSITIVE_INFINITY && offer(level, mode, rules.id(), changed, fastest, lap);
     RecordsDef.Entry best = best(level, mode, rules.id());
     if (best == null) {
       return List.of();
@@ -124,11 +129,18 @@ final class BestTimes {
   private static final String SEPARATOR = "  ";
 
   /**
-   * Offers a time: it is kept, and the file written, when it beats the best or there is none.
+   * Offers a time with the ghost of its lap: it is kept, and the file written, when it beats the
+   * best or there is none.
    *
    * @return true when it is a new best time
    */
-  boolean offer(String level, String mode, String rules, boolean changedRules, double seconds) {
+  boolean offer(
+      String level,
+      String mode,
+      String rules,
+      boolean changedRules,
+      double seconds,
+      List<RecordsDef.Sample> lap) {
     RecordsDef.Entry old = best(level, mode, rules);
     if (old != null && old.seconds() <= seconds) {
       return false;
@@ -136,7 +148,7 @@ final class BestTimes {
     if (old != null) {
       records.remove(old);
     }
-    records.add(new RecordsDef.Entry(level, mode, rules, changedRules, seconds));
+    records.add(new RecordsDef.Entry(level, mode, rules, changedRules, seconds, lap));
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeRecords(new RecordsDef(FormatVersion.RECORDS, records), out);
     files.write(FILE, out.toByteArray());

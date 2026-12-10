@@ -246,7 +246,7 @@ Planeter och månar går i fasta banor och kan inte knuffas, men allt annat mås
 | FX_R04.22 | Sökningen efter möjliga krockar ska använda ett rutnät som också kontrollerar grannrutor. | Ska | W1 | Fysix | pågår |
 | FX_R04.23 | Fria föremål (asteroider, last, skrot) ska kunna gå i bana. Ett test ska visa att en cirkelbana på två ytradiers avstånd håller sig inom 5 % i tio minuter. | Ska | W1 | Fysix | klar |
 | FX_R04.24 | En vajer ska kunna koppla ihop skepp och last, med längd, styvhet och brottgräns, så att lasten svänger och drar i skeppet. | Bör | W7 | Förebild | klar |
-| FX_R04.25 | Fria föremål ska kunna rotera och få vridning av krockar. | Bör | W9 | Förslag | planerad |
+| FX_R04.25 | Fria föremål ska kunna rotera och få vridning av krockar. | Bör | W9 | Förslag | klar |
 | FX_R04.26 | Krock, studs och landning mot en kropp i rörelse ska räknas mot ytans egen hastighet i kontaktpunkten. | Ska | W2 | Granskning | klar |
 | FX_R04.27 | Ett landat skepp ska sitta fast på kroppen och följa dess rörelse tills spelaren gasar. Ett test ska visa att ett skepp som står landat på en måne i bana i tio minuter varken tar skada eller rör sig mot ytan. | Ska | W2 | Granskning | klar |
 | FX_R04.28 | Ett föremål som kläms mellan en kropp i rörelse och en vägg eller annan kropp ska flyttas åt det håll där det finns plats och ta skada; finns ingen plats ska det förstöras. | Ska | W2 | Granskning | pågår |
@@ -278,7 +278,7 @@ Nivå C ändrar aldrig spelets utgång. Det som för spelaren ser ut som att par
 | FX_R05.04 | Ett skepp som skjuter ska få en rekyl motsvarande skottets rörelsemängd. | Bör | W4 | Förslag | klar |
 | FX_R05.05 | Varje skepp som gasar ska ha en motorstråle: en kon bakom skeppet, med räckvidd och styrka i proportion till motorkraften, som trycker undan föremål i nivå A och B. | Ska | W4 | Önskemål | klar |
 | FX_R05.06 | Motorstoftet ska födas med skeppets hastighet plus utblåsets, och därefter röra sig fritt under gravitation, tryckvågor och andra motorstrålar. | Ska | W1 | Önskemål | pågår |
-| FX_R05.07 | Partiklar ska studsa mot eller dö vid väggar och fasta kroppar, och virvla undan för kroppar som passerar. | Bör | W9 | Önskemål | planerad |
+| FX_R05.07 | Partiklar ska studsa mot eller dö vid väggar och fasta kroppar, och virvla undan för kroppar som passerar. | Bör | W9 | Önskemål | klar |
 | FX_R05.08 | En tryckvåg ska ge alla föremål den passerar en knuff utåt från centrum, i omvänd proportion till föremålets massa (kapitel 14). | Ska | W4 | Önskemål | pågår |
 | FX_R05.09 | En explosion ska kasta ut splitter i nivå B med massa, som skadar och knuffar det som träffas. | Ska | W4 | Önskemål | klar |
 | FX_R05.10 | Minor, bränslebehållare och andra explosiva föremål ska kunna utlösas av skada och tryckvågor, så att kedjereaktioner uppstår. | Bör | W6 | Förslag | klar |
@@ -386,7 +386,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.03.15 | Föremålet maskhål ska finnas: par som flyttar föremål med bibehållen hastighet. Egenskaper: par, radie. | Kan | W8 | FS-2007 | planerad |
 | FX_R07.03.16 | Föremålet startpunkt ska finnas: där skepp börjar och återuppstår. Egenskaper: lag, riktning. | Ska | W1 | FS-2007 | pågår |
 | FX_R07.03.17 | Föremålet moderskepp ska finnas: stort skepp i delar. Egenskaper: delar, vapen, beteende. | Ska | W8 | FS-2007 | klar |
-| FX_R07.03.18 | Föremålet dekor ska finnas: bakgrund och förgrund utan fysik. Egenskaper: lager, parallax. | Bör | W9 | FS-2007 | planerad |
+| FX_R07.03.18 | Föremålet dekor ska finnas: bakgrund och förgrund utan fysik. Egenskaper: lager, parallax. | Bör | W9 | FS-2007 | klar |
 | FX_R07.04 | Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma. | Ska | W5 | Fysix | pågår |
 | FX_R07.05 | Banans kant ska kunna vara vägg, runtgång (ut på ena sidan, in på andra) eller mjuk gräns, där en växande kraft och en varning för skeppet tillbaka. | Ska | W5 | Förslag | klar |
 | FX_R07.06 | Väggar ska ha material som anger studs, friktion och skada. | Ska | W5 | Förebild | klar |
@@ -394,7 +394,7 @@ En bana är en yta med föremål och regler. Den kan vara en skärm stor eller t
 | FX_R07.08 | Plattor ska kunna tillhöra ett lag eller vara öppna för alla. | Ska | W5 | Förebild | klar |
 | FX_R07.09 | Startpunkter ska kontrolleras när banan laddas: en startpunkt inne i en vägg eller kropp, eller där dragningen överstiger Fighterns acceleration, ska ge ett fel och inte en ospelbar bana. | Ska | W1 | Fysix | klar |
 | FX_R07.10 | Om en banfil saknas eller är trasig ska spelet visa filens namn och felet och gå tillbaka till menyn. Ingen tyst reservbana. | Ska | W1 | Fysix | pågår |
-| FX_R07.11 | Dekor i bakgrund och förgrund ska kunna läggas i lager som rör sig olika fort mot kameran. | Bör | W9 | FS-2007 | planerad |
+| FX_R07.11 | Dekor i bakgrund och förgrund ska kunna läggas i lager som rör sig olika fort mot kameran. | Bör | W9 | FS-2007 | klar |
 | FX_R07.12 | Stora skepp ska kunna ha en egen svag gravitation. | Kan | W8 | Förslag | klar |
 | FX_R07.13 | Föremål som ett läge eller uppdrag behöver (flagga, boll, last, uppdragsföremål) ska återställas till sin utgångsplats när de förstörs eller lämnar banan. | Ska | W7 | Granskning | klar |
 | FX_R07.14 | Är en startpunkt upptagen när ett skepp ska återuppstå ska nästa lediga startpunkt för laget användas; finns ingen ska det som står i vägen knuffas undan. | Ska | W3 | Granskning | pågår |
@@ -437,7 +437,7 @@ När skeppet blir litet på skärmen blir dess riktning svår att se, och den ä
 | FX_R08.14 | En radar ska visa kroppar, väggar, skepp och mål utanför bilden, och pilar i bildens kant ska peka mot närmaste mål och närmaste fiende. | Ska | W4 | Förebild | klar |
 | FX_R08.15 | Skärmskak ska läggas på kameran som en förskjutning som avtar i tiden, och skalas med en inställning från 0 till 100 %. | Ska | W4 | Förslag | klar |
 | FX_R08.16 | Medan spelaren skjuter ska zoomen ändras högst hälften så fort som annars. | Bör | W3 | Granskning | klar |
-| FX_R08.17 | Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra. | Kan | W9 | FS-2007 | planerad |
+| FX_R08.17 | Rutorna i en delad bild ska kunna gå ihop till en gemensam bild när spelarna närmar sig varandra. | Kan | W9 | FS-2007 | klar |
 | FX_R08.18 | Det egna skeppet ska alltid stå i bildens mitt. Vid banans ytterkant ska bilden stanna, så att kanten ligger längs skärmens kant och skeppet rör sig ut från mitten mot den; på väg därifrån ska skeppet stå i mitten igen så snart bilden får plats. | Ska | W1 | Önskemål | klar |
 <!-- /KRAV-TABELL -->
 
@@ -511,7 +511,7 @@ Varje idé är vald för att använda minst en av spelets särdrag. Alla ska gå
 | FX_R09.03 | Alla lägen ska kunna ha tidsgräns. | Ska | W5 | FS-2007 | pågår |
 | FX_R09.04 | I Duell ska antalet liv gå att ställa in per spelare, som handikapp. | Ska | W3 | Förebild | klar |
 | FX_R09.05 | I Lopp ska portarna tas i ordning. Ett förstört skepp ska återuppstå vid senaste port med ett tidstillägg. Bästa tid per bana ska sparas. | Ska | W5 | Förebild | klar |
-| FX_R09.06 | I Lopp ska en skugga av det egna bästa varvet kunna visas. | Bör | W9 | Förslag | planerad |
+| FX_R09.06 | I Lopp ska en skugga av det egna bästa varvet kunna visas. | Bör | W9 | Förslag | klar |
 | FX_R09.07 | I Erövra flaggan ska ett lag få poäng när motståndarens flagga förs till den egna basen medan den egna flaggan står där. En tappad flagga ska ligga kvar som ett föremål i världen tills den tas eller återförs. | Ska | W8 | FS-2007 | klar |
 | FX_R09.08 | Flaggor, kristaller och bollar ska vara föremål i nivå A med massa, så att de faller i gravitation, kan knuffas och gör bäraren tyngre. | Ska | W8 | Önskemål | klar |
 | FX_R09.09 | Lediga platser i flerspelarlägen ska kunna fyllas med datorstyrda skepp. | Ska | W8 | Förebild | klar |
@@ -638,12 +638,12 @@ Editorn är en del av spelet och ritar banan med samma grafik som spelet. Det vi
 | FX_R11.10 | Ett spegelverktyg ska kunna hålla en bana symmetrisk i två eller fyra delar, för rättvisa flerspelarbanor. | Bör | W5 | Förebild | pågår |
 | FX_R11.11 | Mål och händelser ska byggas i formulär med rullistor, där föremål väljs genom att klicka på dem i banan. | Ska | W7 | Önskemål | klar |
 | FX_R11.12 | Editorn ska kontrollera banan och lista fel: startpunkt i vägg eller kropp, för stark dragning vid start, mål som pekar på föremål eller zoner som saknas, zon som ligger helt i en vägg, läge utan nödvändiga föremål. | Ska | W5 | Fysix | klar |
-| FX_R11.13 | Ett urval ska kunna sparas som byggblock och återanvändas i andra banor. | Bör | W9 | Förslag | planerad |
+| FX_R11.13 | Ett urval ska kunna sparas som byggblock och återanvändas i andra banor. | Bör | W9 | Förslag | klar |
 | FX_R11.14 | Banfilen ska vara läsbar JSON med versionsnummer. Äldre versioner ska läsas in och föras över; okända fält ska ge ett fel som anger fältets namn. | Ska | W1 | Fysix | klar |
 | FX_R11.15 | En bana ska kunna lämnas ut som en enda fil och läsas in av någon annan. | Ska | W5 | Förslag | pågår |
 | FX_R11.16 | Provspel ska visa tid, bränsle, högsta fart och skada, som underlag för stjärngränser och rekord. | Bör | W7 | Förslag | klar |
 | FX_R11.17 | Editorn ska ha fri panorering och zoom, översiktskarta och tangentbordsgenvägar för de vanligaste verktygen. | Ska | W5 | Förslag | klar |
-| FX_R11.18 | Dekor ska kunna läggas i lager bakom och framför spelplanet. | Bör | W9 | FS-2007 | planerad |
+| FX_R11.18 | Dekor ska kunna läggas i lager bakom och framför spelplanet. | Bör | W9 | FS-2007 | klar |
 | FX_R11.19 | Kampanjer ska sättas ihop i editorn: ordning, upplåsning och texter. | Bör | W7 | Förslag | klar |
 | FX_R11.20 | En editor för skeppsformer och skeppsklasser. | Kan | W8 | Förslag | planerad |
 | FX_R11.21 | Provspelet ska ha en panel som visar utlösta händelser i ordning, räknarnas värden och målens läge, och där en händelse kan utlösas för hand. | Ska | W7 | Granskning | klar |
@@ -694,7 +694,7 @@ Datorstyrda skepp flyger med samma fysik och samma reglage som spelaren. XPilots
 | FX_R13.09 | En spelarprofil ska spara namn, färg, tangenter, framsteg och statistik. | Ska | W5 | FS-2007 | klar |
 | FX_R13.10 | I flerspelarlägen ska alla skepp och vapen vara tillgängliga från början. | Ska | W8 | Förslag | klar |
 | FX_R13.11 | En lokal ranglista mellan profiler ska bestå mellan spelomgångar och uppdateras efter varje match. | Ska | W8 | Granskning | klar |
-| FX_R13.12 | Utseenden som inte påverkar spelet (skeppsform, motorflammans färg, explosionsstil) ska kunna låsas upp av stjärnor och flygkonst. | Bör | W9 | Granskning | planerad |
+| FX_R13.12 | Utseenden som inte påverkar spelet (skeppsform, motorflammans färg, explosionsstil) ska kunna låsas upp av stjärnor och flygkonst. | Bör | W9 | Granskning | pågår |
 <!-- /KRAV-TABELL -->
 
 ## 14. Effekter
@@ -713,21 +713,21 @@ Effekter ska förstärka det som händer, inte dölja det. Forskningen som spela
 | FX_R14.03 | Allt som ritas i världen (bakgrund, kroppar, väggar, skepp, skott, partiklar) ska förvrängas av vågfronten när den passerar. Gränssnittet ska inte förvrängas. | Ska | W4 | Önskemål | pågår |
 | FX_R14.04 | Minst åtta vågor ska kunna förvränga bilden samtidigt. | Ska | W4 | Förslag | pågår |
 | FX_R14.05 | Vågor ska finnas i storlekarna liten, medel och stor. Explosionens storlek ska följa det förstörda föremålets massa. | Ska | W4 | Önskemål | klar |
-| FX_R14.06 | Knuffen från en våg ska dämpas bakom väggar och fasta kroppar. | Bör | W9 | Förslag | planerad |
+| FX_R14.06 | Knuffen från en våg ska dämpas bakom väggar och fasta kroppar. | Bör | W9 | Förslag | klar |
 | FX_R14.07 | Motorstoftet ska byta färg med åldern, från vitt och gult vid munstycket över rött till grått, och tona till genomskinligt under sin livstid. | Ska | W1 | FS-2007 | klar |
-| FX_R14.08 | Stjärnstoft, glesa partiklar i spelvärlden, ska dras mot kroppar, virvla runt dem och knuffas av skepp, motorstrålar och tryckvågor. Tätheten ska anges per bana. | Ska | W9 | Önskemål | planerad |
+| FX_R14.08 | Stjärnstoft, glesa partiklar i spelvärlden, ska dras mot kroppar, virvla runt dem och knuffas av skepp, motorstrålar och tryckvågor. Tätheten ska anges per bana. | Ska | W9 | Önskemål | klar |
 | FX_R14.09 | En fjärran stjärnbakgrund i lager ska röra sig mot kameran så att egen fart och riktning går att bedöma även i tom rymd. | Ska | W1 | Förebild | klar |
-| FX_R14.10 | Ett bakgrundsnät ska kunna visas, som buktar in mot kroppar i proportion till dragningen och krusas av tryckvågor, så att gravitationen syns. | Bör | W9 | Förslag | planerad |
-| FX_R14.11 | Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar. | Kan | W9 | Önskemål | planerad |
+| FX_R14.10 | Ett bakgrundsnät ska kunna visas, som buktar in mot kroppar i proportion till dragningen och krusas av tryckvågor, så att gravitationen syns. | Bör | W9 | Förslag | pågår |
+| FX_R14.11 | Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar. | Kan | W9 | Önskemål | klar |
 | FX_R14.12 | Linjegrafiken ska ha glöd, och ljuskällor (motorer, explosioner, stjärnor) ska lysa upp det som är nära. | Bör | W9 | Förslag | pågår |
 | FX_R14.13 | En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa. | Ska | W4 | Önskemål | pågår |
 | FX_R14.14 | Väggkontakt ska ge gnistor i proportion till farten, och en sköldträff ska visa från vilket håll den kom. | Bör | W4 | Förslag | klar |
 | FX_R14.15 | En lyckad slunga och fart över det mjuka taket ska synas och höras, till exempel som fartstreck och en stigande ton. | Bör | W9 | Förslag | pågår |
 | FX_R14.16 | Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0. | Ska | W4 | Förslag | pågår |
 | FX_R14.17 | Skepp och skott ska alltid ritas ovanpå partiklar och rök och aldrig döljas av effekter. | Ska | W4 | Förebild | klar |
-| FX_R14.18 | Kort tidsfördröjning vid mycket stora explosioner i enspelarläge. | Kan | W9 | Förslag | planerad |
+| FX_R14.18 | Kort tidsfördröjning vid mycket stora explosioner i enspelarläge. | Kan | W9 | Förslag | klar |
 | FX_R14.19 | Bildstilen ska vara linjegrafik mot mörk bakgrund med högst åtta grundfärger. Spelare och lag ska skiljas åt med både färg och form. | Ska | W1 | FS-2007 | pågår |
-| FX_R14.20 | En världsvåg, som når hela banan, ska finnas och kunna utlösas av uppdrag. | Ska | W9 | Önskemål | planerad |
+| FX_R14.20 | En världsvåg, som når hela banan, ska finnas och kunna utlösas av uppdrag. | Ska | W9 | Önskemål | klar |
 <!-- /KRAV-TABELL -->
 
 ## 15. Ljud och musik

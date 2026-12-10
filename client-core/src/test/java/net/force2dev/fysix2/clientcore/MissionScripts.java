@@ -61,6 +61,7 @@ final class MissionScripts {
     scripts.put("missions/rivningen.json", MissionScripts::rivningen);
     scripts.put("missions/tjuven.json", MissionScripts::tjuven);
     scripts.put("missions/belagringen.json", MissionScripts::belagringen);
+    scripts.put("missions/flykten.json", MissionScripts::flykten);
     return scripts;
   }
 
@@ -162,6 +163,31 @@ final class MissionScripts {
       if (flight.flying()) {
         sling.fly(flight);
       }
+    };
+  }
+
+  /**
+   * Flykten (docs/adr/0104, addendum): from wherever the ship is, full throttle with the nose at a
+   * point beside the star's flank on the ship's side, 1.75 times the heat's reach from its centre,
+   * until the ship is past the star; then at the middle of the system's edge. The star's pull bends
+   * the run round its flank, and its sling bonus and the engine's higher limit near it carry the
+   * ship out ahead of the world wave.
+   */
+  static MissionPilot flykten(MissionDef mission, LevelDef level) {
+    BodyDef star = body(level, "Novan");
+    Point edge = middle(level, "systemgränsen");
+    double out = star.star().reach() * 1.75;
+    return flight -> {
+      if (!flight.flying()) {
+        return;
+      }
+      ShipState ship = flight.ship();
+      Point to = edge;
+      if (ship.x() < star.x()) {
+        to = new Point(star.x(), star.y() + (ship.y() >= star.y() ? out : -out));
+      }
+      flight.turnTo(Math.atan2(to.y() - ship.y(), to.x() - ship.x()));
+      flight.thrust();
     };
   }
 

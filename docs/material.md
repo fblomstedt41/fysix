@@ -24,6 +24,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/ships/enemy-minelayer.json` | Fiendetyp: minläggaren | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-carrier.json` | Moderskeppet: delar, torn, hangar (`docs/adr/0084`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/tuning.json` | Avstämningsvärden | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/looks.json` | What unlocks each look a profile can choose: the stars and points of aerobatics each asks (`docs/adr/0106`) | Written for the project | The project's own; the customer owns it |
 | `data/audio.json` | The values that decide how the sound behaves: the gravity tone, a passing wave, the speed tone, the music's layers, and which contact and landing are heard (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
 | `data/weapons/bomb.json` | Vapen: bomben | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/cannon.json` | Vapen: kanonen | Skriven för projektet | Projektets egen; beställaren äger |
@@ -49,6 +50,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/kristallringen.json` | Bana: Kristallringen (uppdraget Samlaren, `docs/adr/0075`); since W8 four start points in its base, so that Samlaren can be flown by up to four together (`docs/adr/0086`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/manringen.json` | Bana: Månringen | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/manporten.json` | Bana: Månporten (uppdraget Slungan, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `levels/novan.json` | Bana: Novan (uppdraget Flykten, `docs/adr/0104`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/runt-planeten.json` | Bana: Runt planeten (lopp) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/snalskjutsen.json` | Bana: Snålskjutsen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/solvinden.json` | Bana: Solvinden (lopp, 100 000 e bred) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
@@ -75,6 +77,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `missions/samlaren.json` | Uppdrag: Samlaren, på Kristallringen (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/bargning.json` | Uppdrag: Bärgning, på Härden (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/kometen.json` | Uppdrag: Kometen, på Kometbanan (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `missions/flykten.json` | Uppdrag: Flykten, på Novan (`docs/adr/0104`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/krokta-skott.json` | Uppdrag: Krökta skott, på Skuggsidan (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/rivningen.json` | Uppdrag: Rivningen, på Depån (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/tjuven.json` | Uppdrag: Tjuven, på Spärren (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |

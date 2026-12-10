@@ -44,6 +44,16 @@ final class StuntScore {
     left[slot] = tuning.featShownSeconds();
   }
 
+  /**
+   * The points a player's stunts have given in the match so far.
+   *
+   * @param slot the player's slot
+   * @return the sum
+   */
+  int points(int slot) {
+    return slot < points.length ? points[slot] : 0;
+  }
+
   /** Lets the time a stunt is shown run down. */
   void age(double seconds) {
     for (int slot = 0; slot < left.length; slot++) {

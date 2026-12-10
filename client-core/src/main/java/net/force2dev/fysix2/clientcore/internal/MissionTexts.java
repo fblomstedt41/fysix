@@ -304,6 +304,7 @@ final class MissionTexts {
     options.put("stop", "missionOption.stop");
     options.put("explosion", "missionOption.explosion");
     options.put("wave", "missionOption.wave");
+    options.put("world", "missionOption.world");
     options.put("give", "missionOption.give");
     options.put("take", "missionOption.take");
     options.put("set", "missionOption.set");

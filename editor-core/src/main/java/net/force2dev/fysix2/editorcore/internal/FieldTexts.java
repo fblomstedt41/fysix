@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.force2dev.fysix2.editorcore.api.Unit;
+import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MotherShipDef;
@@ -40,6 +41,8 @@ public final class FieldTexts {
     choices.put("LevelDef.modes", LevelDef.MODES);
     choices.put("LevelDef.gravityRole", LevelDef.ROLES);
     choices.put("LevelDef.music", LevelDef.MUSIC);
+    choices.put("DecorDef.layer", DecorDef.LAYERS);
+    choices.put("DecorDef.colour", DecorDef.COLOURS);
     choices.put("PadDef.services", PadDef.SERVICES);
     choices.put("EnemyDef.behaviour", EnemyDef.BEHAVIOURS);
     choices.put("MotherShipDef.behaviour", MotherShipDef.BEHAVIOURS);
@@ -126,6 +129,11 @@ public final class FieldTexts {
         "The music the level is played to, in three layers that follow the play: calm, tension and"
             + " battle. None for silence.");
     put.put(
+        "LevelDef.dust",
+        Unit.NONE,
+        "How thick the star dust lies: grains per square of 1000 e by 1000 e, 0 for none. The dust"
+            + " is drawn toward the bodies and swirls round them; it is only seen.");
+    put.put(
         "LevelDef.minView",
         Unit.E,
         "The closest the camera comes: the distance from the middle of the picture to its top.");
@@ -177,6 +185,11 @@ public final class FieldTexts {
         "LevelDef.motherShips",
         Unit.NONE,
         "Mother ships: large ships in parts, with turrets and a hangar, that move by themselves.");
+    put.put(
+        "LevelDef.decor",
+        Unit.NONE,
+        "Decor: lines behind and in front of the play field, without physics, each moving at a"
+            + " speed of its own against the camera.");
     put.put("Point.x", Unit.NONE, "The part to the right, in the unit of the field that holds it.");
     put.put("Point.y", Unit.NONE, "The part upward, in the unit of the field that holds it.");
   }
@@ -494,6 +507,31 @@ public final class FieldTexts {
         "The group it comes in with when a wave sends the group in. Empty for a ship in play from"
             + " the start.");
 
+    put.put("DecorDef.id", Unit.NONE, "The decor's name, which no other object has.");
+    put.put(
+        "DecorDef.layer",
+        Unit.NONE,
+        "Behind the play field, under everything of it, or in front of it, over everything.");
+    put.put(
+        "DecorDef.parallax",
+        Unit.NONE,
+        "How much slower behind, or faster in front, than the field it moves against the camera:"
+            + " 0 with the field, 0.5 at half or one and a half its speed. Less than 1.");
+    put.put("DecorDef.points", Unit.E, "The line's points in order, at least two.");
+    put.put(
+        "DecorDef.closed",
+        Unit.NONE,
+        "Whether the line goes on from the last point to the first; an outline is never filled.");
+    put.put(
+        "DecorDef.colour",
+        Unit.NONE,
+        "White, as the stars, or the blue of what is solid; never a player's or a warning's.");
+    put.put(
+        "DecorDef.strength",
+        Unit.NONE,
+        "How strongly it is drawn: above 0 and at most "
+            + DecorDef.MOST_STRENGTH
+            + ", so that it is never taken for a wall.");
     put.put("PathDef.id", Unit.NONE, "The path's name, which no other object has.");
     put.put("PathDef.points", Unit.E, "The points in order, at least two.");
     put.put(

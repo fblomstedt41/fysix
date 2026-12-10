@@ -53,6 +53,11 @@ final class SwedishLiterals {
               "the folder of the player's own missions among the player's files, as banor is of"
                   + " the own levels (docs/adr/0078); a folder's name, the same in every language"),
           new Exemption(
+              "BlockRows.java",
+              "byggblock",
+              "the folder of the player's building blocks among the player's files, as banor is of"
+                  + " the own levels (docs/adr/0106); a folder's name, the same in every language"),
+          new Exemption(
               "LabTuning.java",
               "   (startvärde %s)",
               "written into the values file saved beside a flight, for the developer; not shown"),

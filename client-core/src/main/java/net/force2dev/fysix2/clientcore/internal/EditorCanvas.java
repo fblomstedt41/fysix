@@ -13,6 +13,7 @@ import net.force2dev.fysix2.editorcore.api.ObjectList;
 import net.force2dev.fysix2.editorcore.api.PhysicsAids;
 import net.force2dev.fysix2.editorcore.api.Symmetry;
 import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.GateDef;
@@ -96,6 +97,9 @@ final class EditorCanvas {
     PhysicsAids aids = m.aids();
 
     grid(m, level, camera, out);
+    // The decor behind the field, where it stands with the camera at the field's middle, under
+    // everything of the field (FX_R11.18, docs/adr/0106).
+    DecorMarks.addPlaced(level.decor(), DecorDef.BACK, camera, w, h, out);
     out.add(rectangle(camera, w, h, 0, 0, level.width(), level.height(), Palette.WHITE, 0.5f));
     mirrorLines(m, level, camera, out);
     if (m.field && aids != null) {
@@ -183,6 +187,8 @@ final class EditorCanvas {
     for (GateDef gate : level.gates()) {
       gateLine(gate, camera, w, h, out);
     }
+    // The decor in front of the field, over everything of it.
+    DecorMarks.addPlaced(level.decor(), DecorDef.FRONT, camera, w, h, out);
     probe(m, aids, camera, scale, out);
     chosen(m, camera, scale, out);
     pointer(m, camera, out);

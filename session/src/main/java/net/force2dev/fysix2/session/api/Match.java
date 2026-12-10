@@ -43,6 +43,7 @@ public final class Match {
   private double unspent;
   private boolean paused;
   private double speed = 1.0;
+  private double slowdown = 1.0;
 
   /** The slowest and fastest game speed a rule set may ask for (FX_R09.15). */
   public static final double MIN_SPEED = 0.5;
@@ -132,6 +133,25 @@ public final class Match {
     this.speed = speed;
   }
 
+  /** The slowest a short slowdown may make the game, as a share of its speed (FX_R14.18). */
+  public static final double LEAST_SLOWDOWN = 0.1;
+
+  /**
+   * Slows the game down for a moment on top of its speed, such as at a huge explosion in a game of
+   * one player (FX_R14.18). As with {@link #setSpeed}, the steps stay the same and only how many
+   * are taken per second of real time changes, so the course of the game, and its recording, do not
+   * depend on it. The caller sets it each frame and sets it back to 1 when the moment is over.
+   *
+   * @param share {@link #LEAST_SLOWDOWN} to 1 of the game's speed; 1 for none
+   * @throws IllegalArgumentException outside that range
+   */
+  public void setSlowdown(double share) {
+    if (!(share >= LEAST_SLOWDOWN && share <= 1)) {
+      throw new IllegalArgumentException("a slowdown must be 0.1 to 1 of the speed: " + share);
+    }
+    this.slowdown = share;
+  }
+
   /**
    * Lets real time pass. Nothing happens while the game is paused.
    *
@@ -146,7 +166,7 @@ public final class Match {
     if (paused) {
       return 0;
     }
-    unspent += StrictMath.max(0, seconds) * speed;
+    unspent += StrictMath.max(0, seconds) * speed * slowdown;
     int steps = 0;
     while (unspent >= SimConstants.TICK_SECONDS && steps < MAX_STEPS_PER_ADVANCE) {
       step(events);

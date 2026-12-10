@@ -43,6 +43,8 @@ class HoldOrToggleTest {
         s.textScale(),
         s.colourVision(),
         s.fewerFlashes(),
+        s.ghost(),
+        s.grid(),
         thrust,
         ability);
   }

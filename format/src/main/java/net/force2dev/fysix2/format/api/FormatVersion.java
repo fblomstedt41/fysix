@@ -22,8 +22,8 @@ public final class FormatVersion {
    * 0072), and version 8 the team modes' flags, balls, crystals, bases and zones to hold, and the
    * team of a start point (docs/adr/0081), the mother ships (docs/adr/0084) and a body's atmosphere
    * (docs/adr/0086), and version 9 what wave W9 adds, one version for the wave: the music the level
-   * is played to (docs/adr/0101). Raise together with a migration and a file in the old version
-   * among the tests.
+   * is played to (docs/adr/0101), its decor (docs/adr/0106) and how thick its star dust lies
+   * (docs/adr/0105). Raise together with a migration and a file in the old version among the tests.
    */
   public static final int LEVEL = 9;
 
@@ -59,7 +59,9 @@ public final class FormatVersion {
 
   /**
    * The settings format this build writes. Version 2 sets each effect on its own (docs/adr/0047);
-   * version 3 adds the colours for the player's colour vision and fewer flashes (docs/adr/0100).
+   * version 3 holds what W9 adds, one version for the wave: the colours for the player's colour
+   * vision and fewer flashes (docs/adr/0100), and whether a race shows the ghost of the best lap
+   * (docs/adr/0106).
    */
   public static final int SETTINGS = 3;
 
@@ -75,11 +77,22 @@ public final class FormatVersion {
    */
   public static final int AUDIO = 1;
 
-  /** The best times format this build writes. */
-  public static final int RECORDS = 1;
+  /**
+   * The best times format this build writes. Version 2 keeps the ghost of each best time's lap
+   * (docs/adr/0106).
+   */
+  public static final int RECORDS = 2;
 
-  /** The players' profiles format this build writes. */
-  public static final int PROFILES = 1;
+  /**
+   * The players' profiles format this build writes. Version 2 keeps their looks (docs/adr/0106).
+   */
+  public static final int PROFILES = 2;
+
+  /** The format of what unlocks the looks, {@code data/looks.json} (docs/adr/0106). */
+  public static final int LOOKS = 1;
+
+  /** The format of a building block of the editor (docs/adr/0106). */
+  public static final int BLOCK = 1;
 
   /** The format of the interface's texts, one file per language, that this build reads. */
   public static final int TEXTS = 1;

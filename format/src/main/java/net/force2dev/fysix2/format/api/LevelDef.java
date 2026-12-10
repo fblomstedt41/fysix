@@ -59,6 +59,12 @@ import java.util.List;
  * @param music the music the level is played to: one of {@link #MUSIC}, {@link #MUSIC_NONE} for
  *     none (FX_R15.06, docs/adr/0101); level format 9, {@link #MUSIC_DEFAULT} for a level of an
  *     older version
+ * @param decor lines drawn behind and in front of the play field, without physics, each layer
+ *     moving at a speed of its own against the camera (FX_R07.03.18, FX_R07.11, docs/adr/0106);
+ *     level format 9, none for a level of an older version
+ * @param dust how thick the star dust lies in the level: grains per square of 1000 e by 1000 e, 0
+ *     for none, at most {@link #MOST_DUST} (FX_R14.08, docs/adr/0105); level format 9, {@link
+ *     #DUST_DEFAULT} for a level of an older version
  */
 public record LevelDef(
     int formatVersion,
@@ -99,7 +105,18 @@ public record LevelDef(
     List<BaseDef> bases,
     List<HoldZoneDef> holdZones,
     List<MotherShipDef> motherShips,
-    String music) {
+    String music,
+    List<DecorDef> decor,
+    double dust) {
+
+  /**
+   * How thick the star dust lies in a level of a version before 9, and in a new level: grains per
+   * square of 1000 e by 1000 e (docs/adr/0105).
+   */
+  public static final double DUST_DEFAULT = 30;
+
+  /** The thickest star dust a level may ask for, in grains per square of 1000 e by 1000 e. */
+  public static final double MOST_DUST = 500;
 
   /** No music: the level is played to its sounds alone. */
   public static final String MUSIC_NONE = "none";
@@ -214,6 +231,7 @@ public record LevelDef(
     bases = List.copyOf(bases);
     holdZones = List.copyOf(holdZones);
     motherShips = List.copyOf(motherShips);
+    decor = List.copyOf(decor);
     if (uniformGravity == null) {
       throw new IllegalArgumentException("uniformGravity must be given; use (0, 0) for none");
     }
@@ -379,7 +397,7 @@ public record LevelDef(
 
   /**
    * A level with everything a level of format 8 had: the music of an older level, {@link
-   * #MUSIC_DEFAULT}.
+   * #MUSIC_DEFAULT}, no decor, and its star dust, {@link #DUST_DEFAULT}.
    *
    * @param formatVersion the field of the same name
    * @param name the field of the same name
@@ -498,7 +516,9 @@ public record LevelDef(
         bases,
         holdZones,
         motherShips,
-        MUSIC_DEFAULT);
+        MUSIC_DEFAULT,
+        List.of(),
+        DUST_DEFAULT);
   }
 
   /**

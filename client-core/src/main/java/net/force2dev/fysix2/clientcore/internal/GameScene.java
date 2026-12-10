@@ -3,7 +3,9 @@ package net.force2dev.fysix2.clientcore.internal;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.Palette;
+import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.sim.api.PredictedPath;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -13,11 +15,12 @@ import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
- * Builds what one pane of a duel shows: the world, the predicted paths, the exhaust, sparks and
- * smoke, the flashes of explosions, the shots, the mother ships and what the ships carry, and the
- * ships, each player in a colour and with a mark of its own (FX_R14.19). The shots, the mother
- * ships, a carried flag, the teams' rings and the ships come after every effect, so that no effect
- * hides them (FX_R14.17).
+ * Builds what one pane of a duel shows: the world, the star dust, the predicted paths, the exhaust,
+ * sparks and smoke, the flashes of explosions, the shots, the mother ships and what the ships
+ * carry, the ships, each player in a colour and with a mark of its own (FX_R14.19), and the level's
+ * decor behind and in front of all that (docs/adr/0106). The shots, the mother ships, a carried
+ * flag, the teams' rings and the ships come after every effect, so that no effect hides them
+ * (FX_R14.17).
  */
 final class GameScene {
 
@@ -31,6 +34,7 @@ final class GameScene {
       double alpha,
       CameraState camera,
       Particles particles,
+      Dust dust,
       Flashes flashes,
       ShieldHits shieldHits,
       List<ShipDef> playerShapes,
@@ -39,16 +43,37 @@ final class GameScene {
       List<double[]> beams,
       List<Integer> players,
       List<PredictedPath> paths,
+      List<ProfilesDef.Look> worn,
+      List<DecorDef> decor,
       int width,
       int height,
       boolean calm,
       float steady,
+      ClientTuning tuning,
+      java.util.function.Consumer<DrawList> background,
       java.util.function.Consumer<DrawList> level,
       java.util.function.Consumer<DrawList> overEffects) {
     double scale = Camera.screenScale(height);
     DrawList out = new DrawList(SceneBuilder.lineWidth(scale));
     double ahead = alpha * SimConstants.TICK_SECONDS;
-    SceneBuilder.addWorld(view, ahead, camera, width, height, scale, out);
+    // Behind the play field, in this order (docs/adr/0105, 0106): the stars, their light bent by
+    // the
+    // bodies; the level's decor behind the field; the background grid; then the field itself.
+    SceneBuilder.addWorld(
+        view,
+        ahead,
+        camera,
+        width,
+        height,
+        scale,
+        tuning.lensStrength(),
+        behind -> {
+          DecorMarks.add(
+              decor, DecorDef.BACK, view.width(), view.height(), camera, width, height, behind);
+          background.accept(behind);
+        },
+        out);
+    SceneBuilder.addDust(dust, camera, width, height, scale, tuning, out);
     // The level's marks and gates lie on the world, under everything that flies (bildgranskare
     // W5, B2): a ship on a pad or in a gate is drawn whole over them.
     level.accept(out);
@@ -152,6 +177,7 @@ final class GameScene {
               ? playerShapes.get(slot)
               : shapeOf(view.enemy(slot), computerShapes, playerShapes.get(0)),
           computer ? -1 : players.get(slot),
+          computer || slot >= worn.size() ? ProfilesDef.STANDARD : worn.get(slot).shape(),
           strength,
           width,
           height,
@@ -163,6 +189,8 @@ final class GameScene {
             view.ship(slot), ahead, shieldHits.angle(slot), mark, camera, width, height, out);
       }
     }
+    // The decor in front of the field, over everything of it; faint lines that hide nothing.
+    DecorMarks.add(decor, DecorDef.FRONT, view.width(), view.height(), camera, width, height, out);
     return out;
   }
 
@@ -240,6 +268,7 @@ final class GameScene {
       CameraState camera,
       ShipDef shape,
       int player,
+      String look,
       float strength,
       int width,
       int height,
@@ -322,6 +351,100 @@ final class GameScene {
               segment(
                   shipX, shipY, cos, sin, -5, 0, -9, 0, enlarge, camera, width, height, colour,
                   strength));
+    }
+    addShapeLook(
+        look, shape, shipX, shipY, cos, sin, enlarge, camera, width, height, colour, strength, out);
+  }
+
+  /** How far back a fin reaches, as a share of the class's length from nose to stern. */
+  private static final double FIN_BACK = 0.3;
+
+  /** How far out a fin reaches, as a share of the class's length. */
+  private static final double FIN_OUT = 0.2;
+
+  /** Where a spine begins behind the nose, as a share of the nose's distance from the middle. */
+  private static final double SPINE_FROM = 0.9;
+
+  /**
+   * The lines a ship's shape look adds to its class's outline (FX_R13.12, docs/adr/0106): fins out
+   * and back from the two stern corners, or a spine along the middle from near the nose to the
+   * middle. The outline, its size and the player's mark stay as they are, so that the class and the
+   * player are told apart as before (FX_R14.19); the lines are the player's colour.
+   */
+  private static void addShapeLook(
+      String look,
+      ShipDef shape,
+      double shipX,
+      double shipY,
+      double cos,
+      double sin,
+      double enlarge,
+      CameraState camera,
+      int width,
+      int height,
+      Palette colour,
+      float strength,
+      DrawList out) {
+    List<Point> points = shape.shape();
+    double nose = Double.NEGATIVE_INFINITY;
+    double stern = Double.POSITIVE_INFINITY;
+    for (Point p : points) {
+      nose = Math.max(nose, p.x());
+      stern = Math.min(stern, p.x());
+    }
+    double length = nose - stern;
+    switch (look) {
+      case ProfilesDef.FINS -> {
+        // The corner farthest back on each side.
+        Point left = null;
+        Point right = null;
+        for (Point p : points) {
+          if (p.y() > 0 && (left == null || p.x() < left.x())) {
+            left = p;
+          }
+          if (p.y() < 0 && (right == null || p.x() < right.x())) {
+            right = p;
+          }
+        }
+        for (Point corner : java.util.Arrays.asList(left, right)) {
+          if (corner != null) {
+            out.add(
+                segment(
+                    shipX,
+                    shipY,
+                    cos,
+                    sin,
+                    corner.x(),
+                    corner.y(),
+                    corner.x() - FIN_BACK * length,
+                    corner.y() + Math.signum(corner.y()) * FIN_OUT * length,
+                    enlarge,
+                    camera,
+                    width,
+                    height,
+                    colour,
+                    strength));
+          }
+        }
+      }
+      case ProfilesDef.SPINE ->
+          out.add(
+              segment(
+                  shipX,
+                  shipY,
+                  cos,
+                  sin,
+                  SPINE_FROM * nose,
+                  0,
+                  0,
+                  0,
+                  enlarge,
+                  camera,
+                  width,
+                  height,
+                  colour,
+                  strength));
+      default -> {}
     }
   }
 

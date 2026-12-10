@@ -18,6 +18,8 @@ import net.force2dev.fysix2.format.internal.LevelV7ToV8;
 import net.force2dev.fysix2.format.internal.LevelV8ToV9;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.PersonalitiesV1ToV2;
+import net.force2dev.fysix2.format.internal.ProfilesV1ToV2;
+import net.force2dev.fysix2.format.internal.RecordsV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV2ToV3;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
@@ -71,7 +73,7 @@ public final class Formats {
    * in a fixed direction and ordinary walls. 5 to 6: no stars, turrets, pickups, containers or
    * mines. 6 to 7: no doors or cargo, and nothing anchored or put back. 7 to 8: none of the team
    * modes' objects, and every start point every team's. 8 to 9: the music every older level is
-   * played to.
+   * played to, and its star dust (docs/adr/0105).
    */
   private static final List<Migration> LEVEL_MIGRATIONS =
       List.of(
@@ -212,9 +214,21 @@ public final class Formats {
    */
   public static RecordsDef readRecords(InputStream in, String source) {
     RecordsDef records =
-        JsonCodec.read(in, source, RecordsDef.class, NO_MIGRATIONS, FormatVersion.RECORDS);
+        JsonCodec.read(
+            in, source, RecordsDef.class, List.of(new RecordsV1ToV2()), FormatVersion.RECORDS);
     for (int i = 0; i < records.records().size(); i++) {
       RecordsDef.Entry entry = records.records().get(i);
+      // The ghost's moments go forward in time from the race's start (FX_R09.06).
+      double before = 0;
+      for (int k = 0; k < entry.ghost().size(); k++) {
+        RecordsDef.Sample sample = entry.ghost().get(k);
+        if (!(sample.t() >= before) || !Double.isFinite(sample.t())) {
+          throw new FormatException(
+              source,
+              "records[" + i + "].ghost[" + k + "].t: must not be before the moment before it");
+        }
+        before = sample.t();
+      }
       if (!(entry.seconds() > 0) || !Double.isFinite(entry.seconds())) {
         throw new FormatException(source, "records[" + i + "].seconds: must be a positive time");
       }
@@ -250,9 +264,69 @@ public final class Formats {
    * @throws FormatException naming the file and the field when it is wrong
    */
   public static ProfilesDef readProfiles(InputStream in, String source) {
+    // Version 1 to 2: the standard looks, and no points of aerobatics (docs/adr/0106).
     return DataChecks.profiles(
-        JsonCodec.read(in, source, ProfilesDef.class, NO_MIGRATIONS, FormatVersion.PROFILES),
+        JsonCodec.read(
+            in, source, ProfilesDef.class, List.of(new ProfilesV1ToV2()), FormatVersion.PROFILES),
         source);
+  }
+
+  /**
+   * Reads a building block of the editor (FX_R11.13, docs/adr/0106): its name, and objects of a
+   * level, which is brought up to the current level format by the level format's migrations. A
+   * block whose level is of a newer version, that holds no object, or two objects of one name, is
+   * refused, naming the file and the field.
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the block
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static BlockDef readBlock(InputStream in, String source) {
+    // The level inside follows the level format's migrations, so that a block saved under an older
+    // level format reads under this one (docs/adr/0106, addendum).
+    return DataChecks.block(
+        JsonCodec.read(
+            in,
+            source,
+            BlockDef.class,
+            NO_MIGRATIONS,
+            FormatVersion.BLOCK,
+            "parts",
+            LEVEL_MIGRATIONS,
+            FormatVersion.LEVEL),
+        source);
+  }
+
+  /**
+   * Writes a building block as readable JSON (docs/adr/0106).
+   *
+   * @param block the block
+   * @param out receives the JSON text
+   * @throws IllegalArgumentException when the block or its level says it is of another version
+   */
+  public static void writeBlock(BlockDef block, OutputStream out) {
+    if (block.formatVersion() != FormatVersion.BLOCK
+        || block.parts().formatVersion() != FormatVersion.LEVEL) {
+      throw new IllegalArgumentException("a block is written in the current versions only");
+    }
+    // Only a block that reads back is written.
+    DataChecks.block(block, "the block " + block.name());
+    JsonCodec.write(block, out);
+  }
+
+  /**
+   * Reads what unlocks the looks a profile can choose, {@code data/looks.json} (FX_R13.12,
+   * docs/adr/0106).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the looks
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static LooksDef readLooks(InputStream in, String source) {
+    return DataChecks.looks(
+        JsonCodec.read(in, source, LooksDef.class, NO_MIGRATIONS, FormatVersion.LOOKS), source);
   }
 
   /**

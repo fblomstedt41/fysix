@@ -90,5 +90,7 @@
     "behaviour" : "path",
     "path" : "anfallet"
   } ],
-  "music" : "pursuit"
+  "music" : "pursuit",
+  "decor" : [ ],
+  "dust" : 30.0
 }

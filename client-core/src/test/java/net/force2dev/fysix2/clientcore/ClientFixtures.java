@@ -118,6 +118,11 @@ final class ClientFixtures {
     v.put("mode.reach", 4.0);
     v.put("collect.carry", 3.0);
     v.put("mode.dryTime", 10.0);
+    v.put("wave.shadowShare", 0.4);
+    v.put("spin.inertia", 0.5);
+    v.put("object.friction", 0.2);
+    v.put("wave.shadowGrace", 1.0);
+    v.put("spin.most", 25.0);
     v.put("camera.fightDistance", 1200.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
@@ -177,6 +182,38 @@ final class ClientFixtures {
     v.put("backdrop.strength", 0.9);
     v.put("glow.tightSpread", 1.0);
     v.put("glow.wideSpread", 1.6);
+    // W9 part E: the panes join below this share of the largest view (docs/adr/0106).
+    v.put("camera.joinShare", 0.8);
+    // The ghost of the best lap: kept ten times a second, drawn at 0.3.
+    v.put("ghost.sampleSeconds", 0.1);
+    v.put("ghost.strength", 0.3);
+    v.put("particle.bounce", 0.4);
+    v.put("particle.wakeReach", 4.0);
+    v.put("particle.wakePush", 8.0);
+    v.put("dust.most", 4000.0);
+    v.put("dust.gravity", 0.6);
+    v.put("dust.swirl", 0.5);
+    v.put("dust.drag", 0.4);
+    v.put("dust.jetReach", 220.0);
+    v.put("dust.jetPush", 1200.0);
+    v.put("dust.wavePush", 150.0);
+    v.put("grid.spacing", 64.0);
+    v.put("grid.bend", 1.5);
+    v.put("grid.ripple", 40.0);
+    v.put("lens.strength", 0.5);
+    v.put("speedLines.seconds", 0.8);
+    v.put("speedLines.fullOver", 400.0);
+    v.put("slowdown.size", 3.5);
+    v.put("slowdown.pace", 0.35);
+    v.put("slowdown.seconds", 0.6);
+    v.put("grid.strength", 0.12);
+    v.put("dust.strength", 0.45);
+    v.put("dust.size", 1.5);
+    v.put("dust.streak", 0.25);
+    v.put("dust.longestStreak", 14.0);
+    v.put("speedLines.count", 8.0);
+    v.put("speedLines.strength", 0.55);
+    v.put("speedLines.length", 46.0);
     return new TuningSet(1, v);
   }
 
@@ -265,5 +302,59 @@ final class ClientFixtures {
       }
       return n;
     }
+  }
+
+  /**
+   * A level with other decor (docs/adr/0106).
+   *
+   * @param level the level
+   * @param decor its decor instead of its own
+   * @return the level with the decor
+   */
+  static net.force2dev.fysix2.format.api.LevelDef withDecor(
+      net.force2dev.fysix2.format.api.LevelDef level,
+      List<net.force2dev.fysix2.format.api.DecorDef> decor) {
+    return new net.force2dev.fysix2.format.api.LevelDef(
+        level.formatVersion(),
+        level.name(),
+        level.width(),
+        level.height(),
+        level.walls(),
+        level.bodies(),
+        level.freeBodies(),
+        level.spawns(),
+        level.uniformGravity(),
+        level.deadlyWalls(),
+        level.description(),
+        level.builder(),
+        level.edge(),
+        level.drag(),
+        level.fuel(),
+        level.modes(),
+        level.gravityRole(),
+        level.minView(),
+        level.maxView(),
+        level.gravityPoints(),
+        level.pads(),
+        level.zones(),
+        level.gates(),
+        level.turrets(),
+        level.pickups(),
+        level.containers(),
+        level.mines(),
+        level.enemies(),
+        level.paths(),
+        level.waves(),
+        level.doors(),
+        level.cargo(),
+        level.flags(),
+        level.balls(),
+        level.crystals(),
+        level.bases(),
+        level.holdZones(),
+        level.motherShips(),
+        level.music(),
+        decor,
+        level.dust());
   }
 }

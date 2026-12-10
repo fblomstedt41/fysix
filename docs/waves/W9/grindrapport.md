@@ -10,6 +10,7 @@ The plan's human check for W9 is "Ljud och känsla. Paketet går på en annan da
 - **FX_R15.05, a passing wave.** Is the thump heard when a pressure wave passes the camera? Does the rest of the sound going lower and deeper for a moment feel like a wave passing, and not like a fault?
 - **FX_R15.06, the music.** Do the three pieces (Drift, Orbit, Pursuit) sound like music worth hearing? Does each piece's calm, tension and battle layer sound calm, tense and like battle, and do the layers sit together as they come in? Do they come in at the right moments (an enemy within 900 e, a fight within 700 e)?
 - **FX_R14.15, the sound half.** Is the rising tone of a sling and of speed over the soft limit welcome, or tiring?
+- **FX_R14.15, the visual half** (part C2, `docs/adr/0105`). Are the speed lines of a sling and of speed over the soft limit seen, and do they read as speed?
 
 The values are in `assets/data/audio.json` and the parameter files under `assets/sounds/` and `assets/music/`; `./gradlew sounds` remakes the files after a change.
 
@@ -22,8 +23,49 @@ Part B (`docs/adr/0103`) leaves these to the human check. FX_R16.16 to FX_R16.20
 - **FX_R16.20, backdrops.** Does the text over the world read in play, over bright explosions and suns? Is the panel's edge welcome, or too hard?
 - **FX_R16.18, wording.** Do the Swedish and English texts read well and consistently, the new help lines ("Upp/ned: välj rad  ·  Enter: välj") among them, and the English names of the levels?
 - **FX_R16.13, the credits' licences.** The credits name libGDX, gdx-freetype, gdx-controllers, VisUI, LWJGL, Jackson, the font's OFL and FreeType's acknowledgement. The package also carries, by the review of part B, at least OpenAL Soft (LGPL) and GLFW (zlib) through LWJGL, SDL through gdx-controllers, and the Java runtime (GPLv2 with the Classpath Exception); this was assumed, not checked. Is the list complete enough, and must those licences ship with the package?
-- **FX_R16.18, what does not fit.** Nothing of the game's own text is cut or left out any more where the player cannot reach it (`docs/adr/0103`, addendum 2026-12-11). In 1024 × 640 at the standard size, the team modes' setup shows the level's description beside the rows. Where a window has no room, the lines say how many stand above and below, and Down on the last row reads on a line at a time; the results' table is split into two or three tables at 200 %. Does reading on that way work for a player, and does the description beside the rows read well?
+- **FX_R16.18, what does not fit.** On the screens the walk reaches, none of the game's own text is cut or left out any more where the player cannot reach it (`docs/adr/0103`, addendum 2026-12-11). In 1024 × 640 at the standard size, the team modes' setup shows the level's description beside the rows. Where a window has no room, the lines say how many stand above and below, and Down on the last row reads on a line at a time; the results' table is split into two or three tables at 200 %. Does reading on that way work for a player, and does the description beside the rows read well?
 - **FX_R16.15, text size.** Is 200 % usable in a small window, where the rows scroll and the text under and beside them follows them in the same list, read on to with Down?
+
+## The look of part C2: what only a person can judge
+
+Part C2 (`docs/adr/0105`) draws star dust, a background grid, bent starlight, speed lines and particles at walls and bodies, and slows a one-player match at a huge explosion. The tests show where each thing is drawn and how it moves; whether it looks and feels right in motion only a person can say.
+
+- **FX_R14.10, the bending grid.** Does the grid make gravity seen, near a planet and as a wave passes? Is it too busy, or too faint, in style B's colours and through the glow? (It is `pågår` for this question.)
+- Do the star dust, the speed lines and the particles bouncing off walls read as intended in play, and is any of it tiring?
+- **FX_R14.11, bent starlight.** Is the starlight bending round a heavy body noticed at all in play, and does it read as light bent by gravity, or as a fault in the picture?
+- **FX_R14.18, the slowdown: the builder's reading, to be confirmed.** The builder reads "enspelarläge" as one person at the screen, with bots allowed to play, and turns the slowdown off with "Färre blixtar", as the shake is. Is that the meaning you intended? Question: "Should the short slowdown at a huge explosion happen whenever one person plays (also against bots), and never with fewer flashes?"
+- **FX_R14.18, how it feels.** Does the moment of slowdown at a huge explosion (0.35 of the speed, back to full over 0.6 s) feel like weight, or like the game stuttering?
+
+## The human check "Flykten ser ut och känns som tänkt": what it must answer
+
+Part C1 (`docs/adr/0104` and its addendum) built Flykten and the world wave. The star explodes 5.5 s after the start, before any ship can be out, and its wave chases every flight to the system's edge. The tests show that a run past the star's flank wins ahead of the wave (the scripted pilot in 8.4 s, the front some 1 200 e behind it), that the ways round outside the star's pull, waiting by the edge and doing nothing all lose, that each loss is told by its cause, and that it never locks; not whether it is fair or feels as meant.
+
+- **Time and understanding.** The briefing is read before the start. Are 5.5 s, the short start text and the warning at 2.5 s enough to act on? In the probes a rough run (the throttle held, the nose at a point beside the star until past it) still wins after a hesitation of up to 2 s if aimed 500–600 e from the star's centre, and up to 1 s if aimed 500–1 000 e out; after 3 s every such run is lost. Is that too hard for a first try, or right for the end of a branch?
+- **The chase.** Is the wave seen coming behind the ship, and does it feel like being chased? Does the warning come early enough?
+- **Fairness.** Is it fair that the wave destroys a ship it catches inside the system's edge?
+- **The look.** Do the star's explosion and the wave sweeping the whole level look as meant (part C2's effects)? Is the star's heat near the pass clear enough to avoid?
+- **Things that turn.** Since C1 every loose object that is not anchored turns by the friction of its contacts: asteroids (drawn turned), and also cargo, mines, and the ball, flags and crystals of the team modes, which are not drawn turned. Does a ball or a cargo that rolls look and play right?
+
+## Part E: what only a person can judge, and what still lacks a test
+
+Part E (`docs/adr/0106`) leaves these questions to W9's human check and play test. The tests show the decor's layers, speeds, order, place and strength, the ghost's place, and the looks' lines and colours. They cannot show how any of it looks or feels.
+
+- **Decor, under FX_R14.19 and the play test.** FX_R07.03.18, FX_R07.11 and FX_R11.18 are `klar`: their texts are shown whole by tests (the requirements audit, `w9-reports/krav-del-e.md`, N1). What is left is a question for FX_R14.19, the picture's colours and shapes, which is `pågår`, and for the play test.
+  - In a level with decor behind and in front of the field, does the decor read as far behind and near in front as the camera moves?
+  - Is it ever taken for a wall, a planet or a ship, at play zoom and under the glow?
+  - Does decor in front of the field hide a ship or a shot too much?
+  - Are the two tools (keys 8 and 9), and the decor's fields, easy to use?
+
+  No shipped level has decor yet; the probe pictures `game-decor.png` and `editor-decor.png` show a test level's.
+- **FX_R13.12, looks.**
+  - Are the fins, the spine, the white-hot and own-colour flames, and the ring and ember explosions worth unlocking?
+  - Are the players still told apart by colour and mark when they wear them?
+  - Are the thresholds in `assets/data/looks.json` fair: 3, 6 and 12 stars; 1500, 3000 and 6000 points of aerobatics?
+- **Still without a test: FX_R13.12 stays `pågår` whatever is signed here.** No test plays a match in which a profile's player flies stunts and then finds the points in the profile's file (`GameFlow.keepProfileStats`). A person can only fly a stunt by hand. A signature on the questions above does not make FX_R13.12 `klar`; a test of that link does.
+- **FX_R09.06, a question for the customer:** the ghost is of the best time set on this computer under the level's rules, by whichever person set it (records belong to the player's directory, not to a profile). If "det egna bästa varvet" means one ghost per profile, the requirement is only partly met. Please answer at the gate.
+- **Not requirements, but for the play test:**
+  - Is the ghost of the best lap (`ghost.strength` 0.3) ever taken for a ship?
+  - Is the cut between one pane and two (`camera.joinShare` 0.8) too abrupt?
 
 ## Signatures
 

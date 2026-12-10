@@ -409,7 +409,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R04.26
     text: "Krock, studs och landning mot en kropp i rörelse ska räknas mot ytans egen hastighet i kontaktpunkten."
     prio: Ska
@@ -499,7 +499,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R05.08
     text: "En tryckvåg ska ge alla föremål den passerar en knuff utåt från centrum, i omvänd proportion till föremålets massa (kapitel 14)."
     prio: Ska
@@ -823,7 +823,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.04
     text: "Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma."
     prio: Ska
@@ -871,7 +871,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R07.12
     text: "Stora skepp ska kunna ha en egen svag gravitation."
     prio: Kan
@@ -997,7 +997,7 @@ krav:
     prio: Kan
     vag: W9
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R08.18
     text: "Det egna skeppet ska alltid stå i bildens mitt. Vid banans ytterkant ska bilden stanna, så att kanten ligger längs skärmens kant och skeppet rör sig ut från mitten mot den; på väg därifrån ska skeppet stå i mitten igen så snart bilden får plats."
     prio: Ska
@@ -1093,7 +1093,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R09.07
     text: "I Erövra flaggan ska ett lag få poäng när motståndarens flagga förs till den egna basen medan den egna flaggan står där. En tappad flagga ska ligga kvar som ett föremål i världen tills den tas eller återförs."
     prio: Ska
@@ -1603,7 +1603,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R11.14
     text: "Banfilen ska vara läsbar JSON med versionsnummer. Äldre versioner ska läsas in och föras över; okända fält ska ge ett fel som anger fältets namn."
     prio: Ska
@@ -1633,7 +1633,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: FS-2007
-    status: planerad
+    status: klar
   - id: FX_R11.19
     text: "Kampanjer ska sättas ihop i editorn: ordning, upplåsning och texter."
     prio: Bör
@@ -1843,7 +1843,8 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Granskning
-    status: planerad
+    status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R14.01
     text: "En tryckvåg ska vara en händelse i simuleringen med centrum, energi, frontfart, frontbredd och största radie. Den ska skapas en gång per explosion."
     prio: Ska
@@ -1879,7 +1880,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R14.07
     text: "Motorstoftet ska byta färg med åldern, från vitt och gult vid munstycket över rött till grått, och tona till genomskinligt under sin livstid."
     prio: Ska
@@ -1891,7 +1892,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R14.09
     text: "En fjärran stjärnbakgrund i lager ska röra sig mot kameran så att egen fart och riktning går att bedöma även i tom rymd."
     prio: Ska
@@ -1903,13 +1904,14 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R14.11
     text: "Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar."
     prio: Kan
     vag: W9
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R14.12
     text: "Linjegrafiken ska ha glöd, och ljuskällor (motorer, explosioner, stjärnor) ska lysa upp det som är nära."
     prio: Bör
@@ -1934,6 +1936,7 @@ krav:
     vag: W9
     ursprung: Förslag
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R14.16
     text: "Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0."
     prio: Ska
@@ -1951,7 +1954,7 @@ krav:
     prio: Kan
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R14.19
     text: "Bildstilen ska vara linjegrafik mot mörk bakgrund med högst åtta grundfärger. Spelare och lag ska skiljas åt med både färg och form."
     prio: Ska
@@ -1963,7 +1966,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R15.01
     text: "Motorn ska ha ett oavbrutet ljud som följer gaspådraget i styrka och ton, och vara spelets djupaste ljud."
     prio: Ska

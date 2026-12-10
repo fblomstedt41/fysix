@@ -29,8 +29,14 @@ public final class SettingsEditor {
   /** The row that chooses whether the ability is held or toggled. */
   static final int TOGGLE_ABILITY = 18;
 
+  /** The row of the ghost of the best lap in a race (FX_R09.06, docs/adr/0106). */
+  static final int GHOST = 19;
+
+  /** The row of the background grid (FX_R14.10). */
+  static final int GRID = 20;
+
   /** The rows of the settings menu that open another menu. */
-  static final int CONTROLS_FIRST = 19;
+  static final int CONTROLS_FIRST = 21;
 
   /** The row of the language, after the controls of each player and the key tester. */
   static final int LANGUAGE = CONTROLS_FIRST + InputMapper.PLAYERS + 1;
@@ -83,6 +89,8 @@ public final class SettingsEditor {
         new MenuRow(texts.get("settings.thrust"), holdOrToggle(s.toggleThrust(), texts), true));
     rows.add(
         new MenuRow(texts.get("settings.ability"), holdOrToggle(s.toggleAbility(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.ghost"), onOff(s.ghost(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.grid"), onOff(s.grid(), texts), true));
     for (int p = 0; p < InputMapper.PLAYERS; p++) {
       rows.add(
           new MenuRow(
@@ -188,6 +196,8 @@ public final class SettingsEditor {
         s.textScale(),
         s.colourVision(),
         s.fewerFlashes(),
+        s.ghost(),
+        s.grid(),
         s.toggleThrust(),
         s.toggleAbility());
   }
@@ -222,6 +232,8 @@ public final class SettingsEditor {
     double text = s.textScale();
     String vision = s.colourVision();
     boolean fewerFlashes = s.fewerFlashes();
+    boolean ghost = s.ghost();
+    boolean grid = s.grid();
     boolean toggleThrust = s.toggleThrust();
     boolean toggleAbility = s.toggleAbility();
     switch (row) {
@@ -245,6 +257,8 @@ public final class SettingsEditor {
         vision = visions.get(Math.floorMod(visions.indexOf(vision) + direction, visions.size()));
       }
       case FEWER_FLASHES -> fewerFlashes = !fewerFlashes;
+      case GHOST -> ghost = !ghost;
+      case GRID -> grid = !grid;
       case TOGGLE_THRUST -> toggleThrust = !toggleThrust;
       case TOGGLE_ABILITY -> toggleAbility = !toggleAbility;
       default -> {
@@ -272,6 +286,8 @@ public final class SettingsEditor {
         text,
         vision,
         fewerFlashes,
+        ghost,
+        grid,
         toggleThrust,
         toggleAbility);
   }
@@ -405,6 +421,8 @@ public final class SettingsEditor {
         s.textScale(),
         s.colourVision(),
         s.fewerFlashes(),
+        s.ghost(),
+        s.grid(),
         s.toggleThrust(),
         s.toggleAbility());
   }

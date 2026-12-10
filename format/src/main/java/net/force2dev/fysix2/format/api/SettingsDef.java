@@ -5,9 +5,10 @@ import java.util.Map;
 
 /**
  * The player's settings, kept between runs: controls per player, sound, picture, flight aid, text
- * and, since version 3, the colours for the player's colour vision, fewer flashes and whether
- * thrust and the ability are held or toggled (FX_R16.06, FX_R02.05, FX_R16.10). Written by the
- * game; read strictly, like every other file.
+ * and, since version 3, the colours for the player's colour vision and fewer flashes (FX_R16.06,
+ * FX_R02.05, FX_R16.10), whether a race shows the ghost of the best lap (FX_R09.06), whether the
+ * background grid is shown (FX_R14.10), and whether thrust and the ability are held or toggled
+ * (FX_R16.10). Written by the game; read strictly, like every other file.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param players the controls of player 1 to 4, in order
@@ -31,6 +32,10 @@ import java.util.Map;
  *     (FX_R16.10, docs/adr/0100)
  * @param fewerFlashes true for fewer and softer flashes: no shake, explosions' flashes and their
  *     light dimmed, and a protected ship not blinking (FX_R16.10, docs/adr/0100)
+ * @param ghost true to show the ghost of the best lap in a race (FX_R09.06, docs/adr/0106); in
+ *     version 3, and true for a file of an older version
+ * @param grid true to show the background grid that bends toward the bodies (FX_R14.10,
+ *     docs/adr/0105)
  * @param toggleThrust true when a press of the thrust key or a pull of the throttle turns the
  *     engine on and the next turns it off; false when the engine runs while held (FX_R16.10,
  *     docs/adr/0103)
@@ -59,6 +64,8 @@ public record SettingsDef(
     double textScale,
     String colourVision,
     boolean fewerFlashes,
+    boolean ghost,
+    boolean grid,
     boolean toggleThrust,
     boolean toggleAbility) {
 
@@ -81,28 +88,31 @@ public record SettingsDef(
   }
 
   /**
-   * Settings with thrust and the ability held, as the game had them before the choice.
+   * Settings without W9's later fields, each at its default: the ghost of the best lap shown in a
+   * race (docs/adr/0106), the background grid shown (docs/adr/0105), and thrust and the ability
+   * held, as the game had them before the choice (docs/adr/0103). Parts of W9 that add a field give
+   * it its default here.
    *
-   * @param formatVersion version of the file format
-   * @param players the controls of player 1 to 4
-   * @param volumeAll the volume of everything
-   * @param volumeEffects the volume of the sound effects
-   * @param volumeMusic the volume of the music
-   * @param volumeInterface the volume of the interface sounds
-   * @param fullscreen true for full screen
-   * @param vsync true to wait for the display between frames
-   * @param distortion how much the shockwaves bend the picture
-   * @param shake how much the picture shakes at an explosion
-   * @param flashes how bright the flashes of explosions are
-   * @param particles how much exhaust, sparks and smoke are drawn
-   * @param predictedPath true to show the predicted path
-   * @param autoZoom true for the automatic zoom
-   * @param zoom the player's own zoom factor
-   * @param splitScreen true to split the screen from the start
-   * @param language the language of the interface
-   * @param textScale the size of the interface text
-   * @param colourVision the colours for the player's colour vision
-   * @param fewerFlashes true for fewer and softer flashes
+   * @param formatVersion the field of the same name
+   * @param players the field of the same name
+   * @param volumeAll the field of the same name
+   * @param volumeEffects the field of the same name
+   * @param volumeMusic the field of the same name
+   * @param volumeInterface the field of the same name
+   * @param fullscreen the field of the same name
+   * @param vsync the field of the same name
+   * @param distortion the field of the same name
+   * @param shake the field of the same name
+   * @param flashes the field of the same name
+   * @param particles the field of the same name
+   * @param predictedPath the field of the same name
+   * @param autoZoom the field of the same name
+   * @param zoom the field of the same name
+   * @param splitScreen the field of the same name
+   * @param language the field of the same name
+   * @param textScale the field of the same name
+   * @param colourVision the field of the same name
+   * @param fewerFlashes the field of the same name
    */
   public SettingsDef(
       int formatVersion,
@@ -146,6 +156,8 @@ public record SettingsDef(
         textScale,
         colourVision,
         fewerFlashes,
+        true,
+        true,
         false,
         false);
   }
@@ -207,6 +219,8 @@ public record SettingsDef(
         textScale,
         NORMAL_COLOURS,
         false,
+        true,
+        true,
         false,
         false);
   }

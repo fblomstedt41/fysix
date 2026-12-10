@@ -19,9 +19,11 @@ import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.LooksDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
+import net.force2dev.fysix2.format.api.RecordsDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.TournamentDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
@@ -532,9 +534,23 @@ public final class GameFlow {
           profiles.set(
               profileIndex,
               new ProfilesDef.Profile(
-                  p.name(), ProfilesDef.COLOURS.get(colour), p.controls(), p.stats()));
+                  p.name(), ProfilesDef.COLOURS.get(colour), p.controls(), p.stats(), p.look()));
         } else if (row == 2) {
           keysFrom = Math.floorMod(keysFrom + direction, 4);
+        } else if (row >= FIRST_LOOK_ROW && row < DELETE_ROW) {
+          // The looks the profile has unlocked, in turn (FX_R13.12).
+          String kind = LooksDef.KINDS.get(row - FIRST_LOOK_ROW);
+          List<String> open = data.looks.open(kind, stars(p), p.stats().stuntPoints());
+          int now = Math.max(0, open.indexOf(Looks.of(p.look(), kind)));
+          String chosen = open.get(Math.floorMod(now + direction, open.size()));
+          profiles.set(
+              profileIndex,
+              new ProfilesDef.Profile(
+                  p.name(),
+                  p.colour(),
+                  p.controls(),
+                  p.stats(),
+                  Looks.with(p.look(), kind, chosen)));
         }
       }
       case SETTINGS -> settings = SettingsEditor.change(settings, row, direction);
@@ -631,10 +647,10 @@ public final class GameFlow {
             profiles.set(
                 profileIndex,
                 new ProfilesDef.Profile(
-                    p.name(), p.colour(), settings.players().get(keysFrom), p.stats()));
+                    p.name(), p.colour(), settings.players().get(keysFrom), p.stats(), p.look()));
             message = texts().format("profile.keysTaken", keysFrom + 1);
           }
-          case 3 -> {
+          case DELETE_ROW -> {
             // The profile's wins and its place on the ranking list go with it (FX_R13.09).
             progress.forget(p.name());
             ranking.forget(p.name());
@@ -870,6 +886,8 @@ public final class GameFlow {
             input.padInUse());
     missionPlayer = progressPlayer();
     match = new GameMatch(data, setup, input, settings, environment.build(), texts(), seated);
+    wearLooks(seated);
+    showGhost();
     hearMatch();
     go(State.MATCH);
   }
@@ -1065,8 +1083,74 @@ public final class GameFlow {
               s.kills(),
               s.losses(),
               s.ownCrashes(),
-              s.flightSeconds()));
+              s.flightSeconds(),
+              // The points of the match's aerobatics, which unlock looks (FX_R13.12).
+              match.picture.stuntPoints(slot)));
     }
+  }
+
+  /** The stars a profile's player has won in the game's missions, which unlock looks. */
+  private int stars(ProfilesDef.Profile profile) {
+    return progress.allStars(profile.name(), data.missionPaths);
+  }
+
+  /**
+   * Dresses each seat with a profile in the looks it has chosen and unlocked, and every other seat
+   * in the standard looks (FX_R13.12, docs/adr/0106).
+   */
+  private void wearLooks(List<ProfilesDef.Profile> seated) {
+    List<ProfilesDef.Look> worn = new ArrayList<>();
+    for (int player : match.players) {
+      ProfilesDef.Profile profile = player < seated.size() ? seated.get(player) : null;
+      worn.add(
+          profile == null
+              ? ProfilesDef.Look.STANDARD
+              : data.looks.worn(profile.look(), stars(profile), profile.stats().stuntPoints()));
+    }
+    match.picture.wear(worn);
+  }
+
+  /** The kind of look each of the profile page's rows of looks chooses, from its first. */
+  private static final int FIRST_LOOK_ROW = 3;
+
+  /** The profile page's row that removes the profile: after a row for each kind of look. */
+  private static final int DELETE_ROW = 6;
+
+  /** The name of a look in the language in force; every key is named whole (TextKeysTest). */
+  static String lookWord(Texts texts, String kind, String id) {
+    return texts.get(
+        switch (kind) {
+          case LooksDef.SHAPE ->
+              switch (id) {
+                case ProfilesDef.FINS -> "look.shape.fins";
+                case ProfilesDef.SPINE -> "look.shape.spine";
+                default -> "look.shape.standard";
+              };
+          case LooksDef.FLAME ->
+              switch (id) {
+                case ProfilesDef.WHITE_FLAME -> "look.flame.white";
+                case ProfilesDef.OWN_FLAME -> "look.flame.player";
+                default -> "look.flame.standard";
+              };
+          default ->
+              switch (id) {
+                case ProfilesDef.RING -> "look.explosion.ring";
+                case ProfilesDef.EMBERS -> "look.explosion.embers";
+                default -> "look.explosion.standard";
+              };
+        });
+  }
+
+  /** The line of a profile's page that tells the next look to unlock, or that all are open. */
+  private String nextLookLine(Texts texts, ProfilesDef.Profile p) {
+    LooksDef.Look next = data.looks.next(stars(p), p.stats().stuntPoints());
+    return next == null
+        ? texts.get("profile.allLooks")
+        : texts.format(
+            "profile.nextLook",
+            lookWord(texts, next.kind(), next.id()),
+            next.stars(),
+            next.stunts());
   }
 
   /**
@@ -1299,7 +1383,8 @@ public final class GameFlow {
     } else {
       ProfilesDef.Profile p = profiles.get(profileIndex);
       profiles.set(
-          profileIndex, new ProfilesDef.Profile(name, p.colour(), p.controls(), p.stats()));
+          profileIndex,
+          new ProfilesDef.Profile(name, p.colour(), p.controls(), p.stats(), p.look()));
       // The profile's wins, its place on the ranking list and its place in a tournament under way
       // keep to it under its new name (FX_R13.09).
       progress.rename(p.name(), name);
@@ -1460,6 +1545,18 @@ public final class GameFlow {
             new MenuRow(texts.get("profile.name"), p.name(), true),
             new MenuRow(texts.get("profile.colour"), texts.get(colourKey(p.colour())), true),
             new MenuRow(texts.get("profile.keysFrom"), Integer.toString(keysFrom + 1), true),
+            new MenuRow(
+                texts.get("profile.shape"),
+                lookWord(texts, LooksDef.SHAPE, p.look().shape()),
+                true),
+            new MenuRow(
+                texts.get("profile.flame"),
+                lookWord(texts, LooksDef.FLAME, p.look().flame()),
+                true),
+            new MenuRow(
+                texts.get("profile.explosion"),
+                lookWord(texts, LooksDef.EXPLOSION, p.look().explosion()),
+                true),
             new MenuRow(texts.get("profile.delete"), "", true));
       }
       case BRIEFING -> List.of(new MenuRow(texts.get("briefing.start"), "", true));
@@ -1834,6 +1931,8 @@ public final class GameFlow {
                     progress.wins(profiles.get(profileIndex).name(), data.missionPaths),
                     progress.allStars(profiles.get(profileIndex).name(), data.missionPaths)),
                 rankingLine(texts, profiles.get(profileIndex).name()),
+                texts.format("profile.stunts", s.stuntPoints()),
+                nextLookLine(texts, profiles.get(profileIndex)),
                 message),
             help(texts, "help.change", "help.change.pad"));
       }
@@ -2267,6 +2366,23 @@ public final class GameFlow {
     return down;
   }
 
+  /**
+   * Shows, in a race, the ghost of the best lap on its level under its rules, when the settings
+   * show it and the best time kept one (FX_R09.06, docs/adr/0106).
+   */
+  private void showGhost() {
+    if (!settings.ghost()
+        || bestTimes == null
+        || !MatchSetup.RACE.equals(MatchSetup.levelMode(match.mode))) {
+      return;
+    }
+    RecordsDef.Entry best =
+        bestTimes.best(match.levelPath, MatchSetup.levelMode(match.mode), match.rules.id());
+    if (best != null) {
+      match.picture.ghost().show(best.ghost());
+    }
+  }
+
   /** Offers a race's times to the best times, and keeps what the results say of them. */
   private void keepBestTime() {
     recordLines.clear();
@@ -2274,8 +2390,10 @@ public final class GameFlow {
       return;
     }
     List<RaceStatus> races = new ArrayList<>();
+    List<List<RecordsDef.Sample>> laps = new ArrayList<>();
     for (int slot = 0; slot < match.players.size(); slot++) {
       races.add(match.view().race(slot));
+      laps.add(match.picture.ghost().lap(slot));
     }
     recordLines.addAll(
         bestTimes.afterRace(
@@ -2285,6 +2403,7 @@ public final class GameFlow {
             match.rules,
             races,
             match.bots,
+            laps,
             texts()));
   }
 

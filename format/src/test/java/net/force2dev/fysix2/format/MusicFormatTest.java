@@ -52,11 +52,17 @@ class MusicFormatTest {
     }
   }
 
-  /** A version 8 sample made a version 9 level that names its music. */
+  /**
+   * A version 8 sample made a version 9 level that names its music, and has no decor and the
+   * standard star dust (docs/adr/0105).
+   */
   private static String version9(String v8, String music) {
     String json = v8.replace("\"formatVersion\" : 8", "\"formatVersion\" : 9");
     int end = json.lastIndexOf('}');
-    return json.substring(0, end) + ", \"music\" : \"" + music + "\"\n}\n";
+    return json.substring(0, end)
+        + ", \"music\" : \""
+        + music
+        + "\", \"decor\" : [ ], \"dust\" : 30\n}\n";
   }
 
   @Test

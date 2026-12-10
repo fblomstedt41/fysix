@@ -18,6 +18,9 @@ public final class ClientTuning {
   private double cameraZoomOutTime;
   private double cameraZoomInTime;
   private double cameraFightDistance;
+  private double cameraJoinShare;
+  private double ghostSampleSeconds;
+  private double ghostStrength;
   private double assistPathSeconds;
   private double sandboxDistance;
   private double sandboxObjectRadius;
@@ -66,6 +69,33 @@ public final class ClientTuning {
   private double lightNozzle;
   private double lightExplosionYellow;
   private double flashCalmProtected;
+  private double particleBounce;
+  private double particleWakeReach;
+  private double particleWakePush;
+  private double dustMost;
+  private double dustGravity;
+  private double dustSwirl;
+  private double dustDrag;
+  private double dustJetReach;
+  private double dustJetPush;
+  private double dustWavePush;
+  private double gridSpacing;
+  private double gridBend;
+  private double gridRipple;
+  private double lensStrength;
+  private double speedLinesSeconds;
+  private double speedLinesFullOver;
+  private double slowdownSize;
+  private double slowdownPace;
+  private double slowdownSeconds;
+  private double gridStrength;
+  private double dustStrength;
+  private double dustSize;
+  private double dustStreak;
+  private double dustLongestStreak;
+  private double speedLinesCount;
+  private double speedLinesStrength;
+  private double speedLinesLength;
 
   /** How much of the ground the backdrop under text over the world lays (FX_R16.20). */
   private double backdropStrength;
@@ -86,6 +116,9 @@ public final class ClientTuning {
         "camera.zoomOutTime",
         "camera.zoomInTime",
         "camera.fightDistance",
+        "camera.joinShare",
+        "ghost.sampleSeconds",
+        "ghost.strength",
         "assist.pathSeconds",
         "sandbox.distance",
         "sandbox.objectRadius",
@@ -134,6 +167,33 @@ public final class ClientTuning {
         "light.nozzle",
         "light.explosionYellow",
         "flash.calmProtected",
+        "particle.bounce",
+        "particle.wakeReach",
+        "particle.wakePush",
+        "dust.most",
+        "dust.gravity",
+        "dust.swirl",
+        "dust.drag",
+        "dust.jetReach",
+        "dust.jetPush",
+        "dust.wavePush",
+        "grid.spacing",
+        "grid.bend",
+        "grid.ripple",
+        "lens.strength",
+        "speedLines.seconds",
+        "speedLines.fullOver",
+        "slowdown.size",
+        "slowdown.pace",
+        "slowdown.seconds",
+        "grid.strength",
+        "dust.strength",
+        "dust.size",
+        "dust.streak",
+        "dust.longestStreak",
+        "speedLines.count",
+        "speedLines.strength",
+        "speedLines.length",
         "backdrop.strength");
   }
 
@@ -145,6 +205,9 @@ public final class ClientTuning {
           "camera.openView",
           "camera.maxView",
           "camera.fightDistance",
+          "camera.joinShare",
+          "ghost.sampleSeconds",
+          "ghost.strength",
           "assist.pathSeconds",
           "sandbox.objectRadius",
           "sandbox.objectMass",
@@ -161,6 +224,8 @@ public final class ClientTuning {
           "light.engineReach",
           "light.explosionReach",
           "light.starReach",
+          "particle.wakeReach",
+          "dust.size",
           "glow.tightSpread",
           "glow.wideSpread");
 
@@ -173,6 +238,64 @@ public final class ClientTuning {
           "flash.calm",
           "flash.calmProtected",
           "backdrop.strength");
+
+  /**
+   * The values that are shares, at most 1: a bounce that kept more than all of the speed would gain
+   * it, a strength above 1 means nothing, and a calm flash or haze above 1 would be brighter than
+   * the full one (docs/adr/0105).
+   */
+  private static final List<String> SHARES =
+      List.of(
+          "particle.bounce",
+          "flash.calm",
+          "light.haze",
+          "grid.strength",
+          "dust.strength",
+          "speedLines.strength",
+          "slowdown.pace");
+
+  /** The most grains of star dust a level may hold: each is kept in memory and moved each frame. */
+  static final double MOST_DUST_GRAINS = 20_000;
+
+  /** The most speed lines round a ship. */
+  static final double MOST_SPEED_LINES = 32;
+
+  /**
+   * The slowest share of its speed a slowdown may take a match to (FX_R14.18): the match loop's own
+   * floor.
+   */
+  static final double LEAST_SLOWDOWN_PACE = net.force2dev.fysix2.session.api.Match.LEAST_SLOWDOWN;
+
+  /**
+   * The largest value a client name may have: 1 for a share, a store's or a count's largest, and no
+   * limit for the others (docs/adr/0105).
+   *
+   * @param name the name of the value
+   * @return the ceiling, or infinity for none
+   */
+  public static double ceiling(String name) {
+    if (SHARES.contains(name) || AT_MOST_WHOLE.contains(name)) {
+      return 1;
+    }
+    return switch (name) {
+      case "dust.most" -> MOST_DUST_GRAINS;
+      case "speedLines.count" -> MOST_SPEED_LINES;
+      case "ghost.strength" -> 0.5;
+      case "camera.joinShare" -> 1;
+      default -> Double.POSITIVE_INFINITY;
+    };
+  }
+
+  /**
+   * The smallest value a client name may have: the match loop's floor for the slowdown's pace, and
+   * 0 for the others (docs/adr/0105).
+   *
+   * @param name the name of the value
+   * @return the floor
+   */
+  public static double floor(String name) {
+    return name.equals("slowdown.pace") ? LEAST_SLOWDOWN_PACE : 0;
+  }
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -190,6 +313,21 @@ public final class ClientTuning {
     }
     if (value > 1 && AT_MOST_WHOLE.contains(name)) {
       return "is a share and must be at most 1: " + value;
+    }
+    if (name.equals("ghost.strength") && value > 0.5) {
+      // A ghost as strong as a ship would be taken for one (docs/adr/0106).
+      return "must be at most 0.5";
+    }
+    if (name.equals("camera.joinShare") && value >= 1) {
+      // The panes join below this share of the largest view and split above the largest: at 1
+      // or more there is no room between, and the picture would jump at one threshold.
+      return "must be less than 1";
+    }
+    if (value > ceiling(name)) {
+      return "must be at most " + ceiling(name) + ": " + value;
+    }
+    if (value < floor(name)) {
+      return "must be at least " + floor(name) + ": " + value;
     }
     return "";
   }
@@ -245,6 +383,9 @@ public final class ClientTuning {
     cameraZoomOutTime = set.value("camera.zoomOutTime");
     cameraZoomInTime = set.value("camera.zoomInTime");
     cameraFightDistance = set.value("camera.fightDistance");
+    cameraJoinShare = set.value("camera.joinShare");
+    ghostSampleSeconds = set.value("ghost.sampleSeconds");
+    ghostStrength = set.value("ghost.strength");
     assistPathSeconds = set.value("assist.pathSeconds");
     sandboxDistance = set.value("sandbox.distance");
     sandboxObjectRadius = set.value("sandbox.objectRadius");
@@ -293,6 +434,33 @@ public final class ClientTuning {
     lightNozzle = set.value("light.nozzle");
     lightExplosionYellow = set.value("light.explosionYellow");
     flashCalmProtected = set.value("flash.calmProtected");
+    particleBounce = set.value("particle.bounce");
+    particleWakeReach = set.value("particle.wakeReach");
+    particleWakePush = set.value("particle.wakePush");
+    dustMost = set.value("dust.most");
+    dustGravity = set.value("dust.gravity");
+    dustSwirl = set.value("dust.swirl");
+    dustDrag = set.value("dust.drag");
+    dustJetReach = set.value("dust.jetReach");
+    dustJetPush = set.value("dust.jetPush");
+    dustWavePush = set.value("dust.wavePush");
+    gridSpacing = set.value("grid.spacing");
+    gridBend = set.value("grid.bend");
+    gridRipple = set.value("grid.ripple");
+    lensStrength = set.value("lens.strength");
+    speedLinesSeconds = set.value("speedLines.seconds");
+    speedLinesFullOver = set.value("speedLines.fullOver");
+    slowdownSize = set.value("slowdown.size");
+    slowdownPace = set.value("slowdown.pace");
+    slowdownSeconds = set.value("slowdown.seconds");
+    gridStrength = set.value("grid.strength");
+    dustStrength = set.value("dust.strength");
+    dustSize = set.value("dust.size");
+    dustStreak = set.value("dust.streak");
+    dustLongestStreak = set.value("dust.longestStreak");
+    speedLinesCount = set.value("speedLines.count");
+    speedLinesStrength = set.value("speedLines.strength");
+    speedLinesLength = set.value("speedLines.length");
     backdropStrength = set.value("backdrop.strength");
   }
 
@@ -314,6 +482,9 @@ public final class ClientTuning {
       case "camera.zoomOutTime" -> cameraZoomOutTime = value;
       case "camera.zoomInTime" -> cameraZoomInTime = value;
       case "camera.fightDistance" -> cameraFightDistance = value;
+      case "camera.joinShare" -> cameraJoinShare = value;
+      case "ghost.sampleSeconds" -> ghostSampleSeconds = value;
+      case "ghost.strength" -> ghostStrength = value;
       case "assist.pathSeconds" -> assistPathSeconds = value;
       case "sandbox.distance" -> sandboxDistance = value;
       case "sandbox.objectRadius" -> sandboxObjectRadius = value;
@@ -362,6 +533,33 @@ public final class ClientTuning {
       case "light.nozzle" -> lightNozzle = value;
       case "light.explosionYellow" -> lightExplosionYellow = value;
       case "flash.calmProtected" -> flashCalmProtected = value;
+      case "particle.bounce" -> particleBounce = value;
+      case "particle.wakeReach" -> particleWakeReach = value;
+      case "particle.wakePush" -> particleWakePush = value;
+      case "dust.most" -> dustMost = value;
+      case "dust.gravity" -> dustGravity = value;
+      case "dust.swirl" -> dustSwirl = value;
+      case "dust.drag" -> dustDrag = value;
+      case "dust.jetReach" -> dustJetReach = value;
+      case "dust.jetPush" -> dustJetPush = value;
+      case "dust.wavePush" -> dustWavePush = value;
+      case "grid.spacing" -> gridSpacing = value;
+      case "grid.bend" -> gridBend = value;
+      case "grid.ripple" -> gridRipple = value;
+      case "lens.strength" -> lensStrength = value;
+      case "speedLines.seconds" -> speedLinesSeconds = value;
+      case "speedLines.fullOver" -> speedLinesFullOver = value;
+      case "slowdown.size" -> slowdownSize = value;
+      case "slowdown.pace" -> slowdownPace = value;
+      case "slowdown.seconds" -> slowdownSeconds = value;
+      case "grid.strength" -> gridStrength = value;
+      case "dust.strength" -> dustStrength = value;
+      case "dust.size" -> dustSize = value;
+      case "dust.streak" -> dustStreak = value;
+      case "dust.longestStreak" -> dustLongestStreak = value;
+      case "speedLines.count" -> speedLinesCount = value;
+      case "speedLines.strength" -> speedLinesStrength = value;
+      case "speedLines.length" -> speedLinesLength = value;
       case "backdrop.strength" -> backdropStrength = value;
       default -> {
         return false;
@@ -453,6 +651,35 @@ public final class ClientTuning {
    */
   public double cameraFightDistance() {
     return cameraFightDistance;
+  }
+
+  /**
+   * Below what share of the largest view the shared view must come for the panes of a split screen
+   * to join (FX_R08.17, docs/adr/0106); they split again only beyond the largest view, so that the
+   * picture does not jump back and forth at one threshold.
+   *
+   * @return a share above 0 and below 1
+   */
+  public double cameraJoinShare() {
+    return cameraJoinShare;
+  }
+
+  /**
+   * How often a racing ship's place is kept for the ghost of its lap (FX_R09.06, docs/adr/0106).
+   *
+   * @return seconds of the race between two kept moments
+   */
+  public double ghostSampleSeconds() {
+    return ghostSampleSeconds;
+  }
+
+  /**
+   * How strongly the ghost of the best lap is drawn: faint, so that it is not taken for a ship.
+   *
+   * @return a share of the player's colour, above 0 and at most 0.5
+   */
+  public double ghostStrength() {
+    return ghostStrength;
   }
 
   /**
@@ -904,5 +1131,262 @@ public final class ClientTuning {
    */
   public double backdropStrength() {
     return backdropStrength;
+  }
+
+  /**
+   * The share of its speed across a wall that a particle or a grain of dust keeps as it bounces off
+   * it (FX_R05.07).
+   *
+   * @return the value of {@code particle.bounce}
+   */
+  public double particleBounce() {
+    return particleBounce;
+  }
+
+  /**
+   * How far a passing body pushes the particles and the dust aside, in its radii (FX_R05.07).
+   *
+   * @return the value of {@code particle.wakeReach}
+   */
+  public double particleWakeReach() {
+    return particleWakeReach;
+  }
+
+  /**
+   * How hard a passing body pushes the particles and the dust aside, per second (FX_R05.07).
+   *
+   * @return the value of {@code particle.wakePush}
+   */
+  public double particleWakePush() {
+    return particleWakePush;
+  }
+
+  /**
+   * The most grains of star dust there may be in a level, whatever its size and density
+   * (FX_R14.08).
+   *
+   * @return the value of {@code dust.most}
+   */
+  public double dustMost() {
+    return dustMost;
+  }
+
+  /**
+   * How much of the pull of the bodies acts on the star dust (FX_R14.08).
+   *
+   * @return the value of {@code dust.gravity}
+   */
+  public double dustGravity() {
+    return dustGravity;
+  }
+
+  /**
+   * How strongly the star dust is driven round the bodies, across their pull, as a share of the
+   * pull (FX_R14.08).
+   *
+   * @return the value of {@code dust.swirl}
+   */
+  public double dustSwirl() {
+    return dustSwirl;
+  }
+
+  /**
+   * The share of its speed a grain of star dust loses each second, so that it comes to rest
+   * (FX_R14.08).
+   *
+   * @return the value of {@code dust.drag}
+   */
+  public double dustDrag() {
+    return dustDrag;
+  }
+
+  /**
+   * How far behind its nozzle an engine at full thrust pushes the star dust, in e (FX_R14.08).
+   *
+   * @return the value of {@code dust.jetReach}
+   */
+  public double dustJetReach() {
+    return dustJetReach;
+  }
+
+  /**
+   * How hard an engine at full thrust pushes the star dust at its nozzle, in e/s² (FX_R14.08).
+   *
+   * @return the value of {@code dust.jetPush}
+   */
+  public double dustJetPush() {
+    return dustJetPush;
+  }
+
+  /**
+   * The speed a pressure wave's front gives the star dust as it passes, at the wave's start, in e/s
+   * (FX_R14.08).
+   *
+   * @return the value of {@code dust.wavePush}
+   */
+  public double dustWavePush() {
+    return dustWavePush;
+  }
+
+  /**
+   * The side of a square of the background grid on the screen, at least, in pixels at the reference
+   * height; 0 draws no grid (FX_R14.10).
+   *
+   * @return the value of {@code grid.spacing}
+   */
+  public double gridSpacing() {
+    return gridSpacing;
+  }
+
+  /**
+   * How far the background grid is moved toward the bodies, per e/s² of pull, in e (s²)
+   * (FX_R14.10).
+   *
+   * @return the value of {@code grid.bend}
+   */
+  public double gridBend() {
+    return gridBend;
+  }
+
+  /**
+   * How far the front of a pressure wave ripples the background grid outward at the wave's start,
+   * in e (FX_R14.10).
+   *
+   * @return the value of {@code grid.ripple}
+   */
+  public double gridRipple() {
+    return gridRipple;
+  }
+
+  /**
+   * How strongly a body bends the stars' light: its lens as a share of its radius at a surface pull
+   * of 100 e/s² (FX_R14.11).
+   *
+   * @return the value of {@code lens.strength}
+   */
+  public double lensStrength() {
+    return lensStrength;
+  }
+
+  /**
+   * How long a successful sling's speed lines are shown, fading, in seconds (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.seconds}
+   */
+  public double speedLinesSeconds() {
+    return speedLinesSeconds;
+  }
+
+  /**
+   * How far over the soft limit of speed a ship flies before its speed lines are at full, in e/s
+   * (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.fullOver}
+   */
+  public double speedLinesFullOver() {
+    return speedLinesFullOver;
+  }
+
+  /**
+   * How large an explosion slows a one-player match down, 1 being the reference push (FX_R14.18).
+   *
+   * @return the value of {@code slowdown.size}
+   */
+  public double slowdownSize() {
+    return slowdownSize;
+  }
+
+  /**
+   * The share of its speed a one-player match runs at just after a huge explosion (FX_R14.18).
+   *
+   * @return the value of {@code slowdown.pace}
+   */
+  public double slowdownPace() {
+    return slowdownPace;
+  }
+
+  /**
+   * How long, in real time, a one-player match takes to come back to full speed after a huge
+   * explosion (FX_R14.18).
+   *
+   * @return the value of {@code slowdown.seconds}
+   */
+  public double slowdownSeconds() {
+    return slowdownSeconds;
+  }
+
+  /**
+   * How strongly the background grid is drawn, 0 to 1 (FX_R14.10).
+   *
+   * @return the value of {@code grid.strength}
+   */
+  public double gridStrength() {
+    return gridStrength;
+  }
+
+  /**
+   * How strongly a grain of star dust is drawn, fully seen, 0 to 1 (FX_R14.08).
+   *
+   * @return the value of {@code dust.strength}
+   */
+  public double dustStrength() {
+    return dustStrength;
+  }
+
+  /**
+   * How many pixels across a grain of star dust is drawn, at the reference height (FX_R14.08).
+   *
+   * @return the value of {@code dust.size}
+   */
+  public double dustSize() {
+    return dustSize;
+  }
+
+  /**
+   * A moving grain of star dust is drawn as a streak as long as it moves in this many seconds
+   * (FX_R14.08).
+   *
+   * @return the value of {@code dust.streak}
+   */
+  public double dustStreak() {
+    return dustStreak;
+  }
+
+  /**
+   * The longest streak of a grain of star dust, in pixels at the reference height (FX_R14.08).
+   *
+   * @return the value of {@code dust.longestStreak}
+   */
+  public double dustLongestStreak() {
+    return dustLongestStreak;
+  }
+
+  /**
+   * The most speed lines round a ship at once, up to 32, taken to the nearest whole number
+   * (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.count}
+   */
+  public double speedLinesCount() {
+    return speedLinesCount;
+  }
+
+  /**
+   * How strongly a speed line is drawn at full, 0 to 1 (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.strength}
+   */
+  public double speedLinesStrength() {
+    return speedLinesStrength;
+  }
+
+  /**
+   * How long a speed line is at full, in pixels at the reference height; half as long at least
+   * (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.length}
+   */
+  public double speedLinesLength() {
+    return speedLinesLength;
   }
 }

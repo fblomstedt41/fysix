@@ -433,7 +433,13 @@ class LabSessionTest {
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
       }
+      // The simulation also takes a share of W9's part C1 only up to 1 (docs/adr/0104).
       if (share) {
+        // A client value stays within its ceiling: 1 for a share (docs/adr/0105, merge).
+        assertTrue(
+            Double.parseDouble(rig.selectedValue()) <= ClientTuning.ceiling(name),
+            name + " stays within its ceiling");
+      } else if (SHARES.contains(name)) {
         assertTrue(Double.parseDouble(rig.selectedValue()) <= 1, name + " stays a share");
       } else if (!name.startsWith("gravity.")) {
         assertEquals(start, rig.selectedValue(), name + " is back where it started");
@@ -446,12 +452,20 @@ class LabSessionTest {
     for (String line : values) {
       marked += line.contains("(startvärde") ? 1 : 0;
     }
-    assertEquals(6, capped, "the six shares among the client's values");
+    // Five shares, and part E's two values with a ceiling below 1: the share at which split panes
+    // join and the ghost's strength (docs/adr/0106); part C2's seven with a ceiling: five shares,
+    // the most grains of dust and the most speed lines (docs/adr/0105); and part B's share of the
+    // ground the backdrop lays (docs/adr/0103).
+    assertEquals(15, capped, "the client's values with a ceiling");
     assertEquals(
-        2 + capped,
+        2 + capped + SHARES.size(),
         marked,
-        "only the two gravity factors and the shares ended away from their start: " + values);
+        "only the two gravity factors and the values with a ceiling ended away from their start: "
+            + values);
   }
+
+  /** The simulation's values that are shares, from 0 to 1 (docs/adr/0104). */
+  private static final List<String> SHARES = List.of("wave.shadowShare", "object.friction");
 
   @Test
   @Krav("FX_R04.01")

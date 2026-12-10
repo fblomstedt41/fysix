@@ -336,6 +336,7 @@ class ShippedMissionsTest {
     assertEquals(
         List.of(
             "missions/bargning.json Härden",
+            "missions/flykten.json Novan",
             "missions/krokta-skott.json Svartklotet",
             "missions/samlaren.json Dimjätten",
             "missions/snalskjuts.json Jätten",

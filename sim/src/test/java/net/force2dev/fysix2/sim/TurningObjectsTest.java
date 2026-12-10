@@ -1,0 +1,265 @@
+package net.force2dev.fysix2.sim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import net.force2dev.fysix2.format.api.FreeBodyDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.sim.api.FreeBodyState;
+import net.force2dev.fysix2.sim.api.Simulation;
+import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Loose objects turn (FX_R04.25, docs/adr/0104): each has an angle and a spin, and the friction of
+ * a contact, against a wall, a body, a ship or another object, acts at the point where they touch,
+ * so that it turns the object as well as slowing it. An object is a disc, of inertia {@code
+ * spin.inertia} times its mass times its radius squared.
+ */
+class TurningObjectsTest {
+
+  /** The tuning's share of m·r² that a loose object's inertia is. */
+  private static final double INERTIA = 0.5;
+
+  /** The angular momentum about the origin of a world's loose objects. */
+  private static double angularMomentum(Simulation sim) {
+    double sum = 0;
+    for (int i = 0; i < sim.view().freeBodyCount(); i++) {
+      FreeBodyState f = sim.view().freeBody(i);
+      sum += f.mass() * (f.x() * f.velocityY() - f.y() * f.velocityX());
+      sum += INERTIA * f.mass() * f.radius() * f.radius() * f.spin();
+    }
+    return sum;
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void aStoneThatStrikesAWallAtASlantLeavesItTurningAndSlowerAlongIt() {
+    // No gravity; a stone flies down and to the right at 45 degrees onto a floor.
+    LevelDef level =
+        TestWorlds.level(20_000, 4000)
+            .box("floor", 0, 0, 20_000, 40)
+            .spawn(500, 3500, 0)
+            .free("stone", 1000, 300, 200, -200, 5, 2)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    assertEquals(0, sim.view().freeBody(0).spin());
+    assertEquals(0, sim.view().freeBody(0).angle());
+    TestWorlds.coast(sim, 240);
+    FreeBodyState after = sim.view().freeBody(0);
+    assertTrue(after.velocityY() > 0, "it bounced: " + after);
+    // The floor's friction, 0.1 of the push across it (200 in and 100 out), took 30 e/s from the
+    // speed along it and gave it to the turn: clockwise, as a wheel rolling to the right.
+    assertEquals(200 - 0.1 * 300, after.velocityX(), 1e-6, after.toString());
+    // The push of 30 e/s on a disc of inertia 0.5 m r² turns it by 30 / (0.5 · 5) rad/s.
+    assertEquals(-30 / (INERTIA * 5), after.spin(), 1e-6);
+    assertTrue(after.angle() < 0);
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void aStoneLyingOnTheFloorIsTurnedUntilItRollsAndSlowedAsBefore() {
+    // Gravity down, a floor, and a stone set down on it sliding to the right at 200 e/s.
+    LevelDef level =
+        TestWorlds.level(20_000, 2000)
+            .uniformGravity(0, -100)
+            .box("floor", 0, 0, 20_000, 40)
+            .spawn(500, 1500, 0)
+            .free("stone", 1000, 45, 200, 0, 5, 2)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 120);
+    FreeBodyState early = sim.view().freeBody(0);
+    // Pressed by gravity alone, the floor takes 0.1 of gravity's pull each second from its speed,
+    // as before W9, and gives it to the turn: clockwise, but not yet rolling.
+    assertEquals(190, early.velocityX(), 1, early.toString());
+    assertTrue(early.spin() < -1, early.toString());
+    assertTrue(early.velocityX() + early.spin() * 5 > 50, "its point of contact still slides");
+    TestWorlds.coast(sim, 120 * 9);
+    FreeBodyState late = sim.view().freeBody(0);
+    // Rolling once the slip is gone: the point that touches the floor stands still, and what the
+    // friction has left slows the rolling as it slowed the sliding.
+    assertEquals(100, late.velocityX(), 1.5, late.toString());
+    assertEquals(-late.velocityX() / 5, late.spin(), 1e-9, late.toString());
+    assertTrue(late.angle() < -100, "turned through " + late.angle() + " radians");
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void twoStonesThatMeetOffCentreSetEachOtherTurningAndKeepTheirMomentum() {
+    // One stone runs into another a little off its centre, in open space.
+    LevelDef level =
+        TestWorlds.level(20_000, 20_000)
+            .spawn(500, 500, 0)
+            .free("runner", 10_000, 10_000, 200, 0, 10, 2)
+            .free("struck", 10_060, 10_012, 0, 0, 10, 2)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    double before = angularMomentum(sim);
+    TestWorlds.coast(sim, 60);
+    FreeBodyState runner = sim.view().freeBody(0);
+    FreeBodyState struck = sim.view().freeBody(1);
+    assertTrue(Math.abs(runner.spin()) > 1, "the runner turns: " + runner.spin());
+    assertTrue(Math.abs(struck.spin()) > 1, "the struck one turns: " + struck.spin());
+    // Friction at one point pushes the two surfaces apart along it: both turn the same way.
+    assertEquals(Math.signum(runner.spin()), Math.signum(struck.spin()));
+    // Momentum and angular momentum are kept.
+    assertEquals(400, 2 * runner.velocityX() + 2 * struck.velocityX(), 1e-6);
+    assertEquals(0, 2 * runner.velocityY() + 2 * struck.velocityY(), 1e-6);
+    assertEquals(before, angularMomentum(sim), Math.abs(before) * 1e-6);
+    // In open space a turning stone turns on at its spin.
+    double angle = struck.angle();
+    TestWorlds.coast(sim, 60);
+    assertEquals(struck.spin(), sim.view().freeBody(1).spin(), 1e-12);
+    assertEquals(angle + struck.spin() * 0.5, sim.view().freeBody(1).angle(), 1e-9);
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void aShipThatHitsAStoneOffCentreSetsItTurningAndAnAnchoredOneNeverTurns() {
+    LevelDef level =
+        TestWorlds.level(20_000, 20_000)
+            .spawn(10_000, 10_000, 0)
+            .free("stone", 9900, 10_008, 200, 0, 5, 2)
+            .free(new FreeBodyDef("post", 10_000, 10_200, 0, 0, 10, 5, 0, List.of(), true, false))
+            .free("thrown", 10_008, 10_100, 0, 200, 5, 2)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 60);
+    assertTrue(Math.abs(sim.view().freeBody(0).spin()) > 1, "the stone the ship met turns");
+    assertTrue(Math.abs(sim.view().freeBody(2).spin()) > 1, "the one that hit the post turns");
+    assertEquals(0, sim.view().freeBody(1).spin(), "the anchored post does not");
+    assertEquals(0, sim.view().freeBody(1).angle());
+  }
+
+  /** How much a world's loose objects move and turn over a time, after it has settled. */
+  private static double[] stillness(Simulation sim, int settle, int watch) {
+    TestWorlds.coast(sim, settle);
+    int n = sim.view().freeBodyCount();
+    double[] x = new double[n];
+    double[] y = new double[n];
+    double[] a = new double[n];
+    for (int i = 0; i < n; i++) {
+      x[i] = sim.view().freeBody(i).x();
+      y[i] = sim.view().freeBody(i).y();
+      a[i] = sim.view().freeBody(i).angle();
+    }
+    double fastest = 0;
+    for (int t = 0; t < watch; t++) {
+      TestWorlds.step(sim);
+      for (int i = 0; i < n; i++) {
+        FreeBodyState f = sim.view().freeBody(i);
+        fastest = Math.max(fastest, Math.hypot(f.velocityX(), f.velocityY()));
+      }
+    }
+    double moved = 0;
+    double turned = 0;
+    for (int i = 0; i < n; i++) {
+      FreeBodyState f = sim.view().freeBody(i);
+      moved = Math.max(moved, Math.hypot(f.x() - x[i], f.y() - y[i]));
+      turned = Math.max(turned, Math.abs(f.angle() - a[i]));
+    }
+    return new double[] {fastest, moved, turned};
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void aHeapOfStonesComesToRestOnAPlanetOnAFloorAndInANotch() {
+    // The flight-lab review's D1 (docs/adr/0104, addendum): three stones heaped, two side by side
+    // and one on them, held by the friction between them, jittered for ever and the top one
+    // turned. A heap comes to rest, as before W9.
+    double h = Math.sqrt(20 * 20 - 10 * 10);
+    LevelDef planet =
+        TestWorlds.level(20_000, 20_000)
+            .spawn(500, 500, 0)
+            .body("planet", 10_000, 10_000, 500, 80, 4000)
+            .free("left", 9990, 10_510, 0, 0, 10, 5)
+            .free("right", 10_010, 10_510, 0, 0, 10, 5)
+            .free("top", 10_000, 10_510 + h, 0, 0, 10, 5)
+            .build();
+    // A floor of more friction and less bounce than the standard wall.
+    LevelDef floor =
+        TestWorlds.level(20_000, 4000)
+            .uniformGravity(0, -200)
+            .wall("floor", new WallDef.Material(0.6, 2, 1), 0, 0, 20_000, 0, 20_000, 40, 0, 40)
+            .spawn(500, 3500, 0)
+            .free("left", 9990, 50, 0, 0, 10, 5)
+            .free("right", 10_010, 50, 0, 0, 10, 5)
+            .free("top", 10_000, 50 + h, 0, 0, 10, 5)
+            .build();
+    // Two stones in a notch of two walls at 45 degrees.
+    LevelDef notch =
+        TestWorlds.level(20_000, 4000)
+            .uniformGravity(0, -80)
+            .wall("left", 9000, 1000, 10_000, 0, 10_000, -40, 9000, 960)
+            .wall("right", 10_000, 0, 11_000, 1000, 11_000, 960, 10_000, -40)
+            .spawn(500, 3500, 0)
+            .free("low", 10_000, 10 * Math.sqrt(2) + 2, 0, 0, 10, 5)
+            .free("high", 10_003, 10 * Math.sqrt(2) + 24, 0, 0, 10, 5)
+            .build();
+    for (LevelDef level : List.of(planet, floor, notch)) {
+      Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+      double[] still = stillness(sim, 120 * 30, 120 * 30);
+      String told =
+          level.walls().size()
+              + " walls: fastest "
+              + still[0]
+              + ", moved "
+              + still[1]
+              + ", turned "
+              + still[2];
+      if (level.walls().size() != 2) {
+        // Wedged in a notch, a stone's speed jitters below 1 e/s as it did before W9, though it
+        // goes nowhere and does not turn.
+        assertTrue(still[0] < 0.05, told);
+      }
+      assertTrue(still[1] < 0.01, told);
+      assertTrue(still[2] < 0.01, told);
+    }
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void aStoneThatStrikesAPlanetAtASlantLeavesItTurning() {
+    // The requirements audit's D2 (docs/adr/0104, addendum): a body's surface turns a stone as a
+    // wall's does, by the body's friction. A planet of almost no pull; the stone comes down onto
+    // its top at 45 degrees.
+    LevelDef level =
+        TestWorlds.level(20_000, 20_000)
+            .spawn(500, 500, 0)
+            .body("planet", 10_000, 10_000, 500, 0.001, 600)
+            .free("stone", 9700, 10_805, 200, -200, 5, 2)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 240);
+    FreeBodyState after = sim.view().freeBody(0);
+    assertTrue(after.velocityY() > 0, "it bounced: " + after);
+    // body.friction 0.2 of the push across the surface (200 in and 0.3 of it out) is 52 e/s,
+    // taken from the speed along it and given to the turn: 52 / (0.5 · 5) rad/s, clockwise.
+    assertEquals(200 - 0.2 * 260, after.velocityX(), 0.05, after.toString());
+    assertEquals(-52 / (INERTIA * 5), after.spin(), 0.05);
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void noObjectTurnsFasterThanTheTuningsMostSpin() {
+    // The flight-lab review's N4 (docs/adr/0104, addendum): a small stone that strikes a floor
+    // at a slant would turn at 30 rad/s; it is held to spin.most, 25, and the rest
+    // of the turn is lost. Its speed along the floor is what the friction left it.
+    LevelDef level =
+        TestWorlds.level(20_000, 4000)
+            .box("floor", 0, 0, 20_000, 40)
+            .spawn(500, 3500, 0)
+            .free("stone", 1000, 300, 400, -200, 2, 2)
+            .build();
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, 240);
+    FreeBodyState after = sim.view().freeBody(0);
+    assertTrue(after.velocityY() > 0, "it bounced: " + after);
+    assertEquals(400 - 0.1 * 300, after.velocityX(), 1e-6);
+    assertEquals(-25, after.spin(), 1e-12, "30 rad/s held to the most");
+  }
+}

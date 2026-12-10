@@ -178,7 +178,8 @@ public final class SceneBuilder {
 
   /**
    * Adds the exhaust and the sparks, each in the colour and strength of its age (FX_R14.07). The
-   * flight lab and the game's panes both draw them here.
+   * flight lab and the game's panes both draw them here. A particle outside the pane is left out,
+   * since drawing it would cost a shape for nothing (docs/adr/0105).
    */
   static void addParticles(
       Particles particles,
@@ -187,14 +188,61 @@ public final class SceneBuilder {
       int screenHeight,
       double scale,
       DrawList out) {
+    float spark = (float) Math.max(scale, 2.0 * camera.zoom());
+    float puff = (float) Math.max(scale, 6.0 * camera.zoom());
     for (int i = 0; i < particles.count(); i++) {
+      boolean smoke = particles.smoke(i);
+      float size = smoke ? puff : spark;
+      float x = camera.screenX(particles.x(i), screenWidth);
+      float y = camera.screenY(particles.y(i), screenHeight);
+      if (x < -size || y < -size || x > screenWidth + size || y > screenHeight + size) {
+        continue;
+      }
+      out.add(new DrawList.Dot(x, y, size, particles.colour(i), particles.strength(i)));
+    }
+  }
+
+  /**
+   * Adds the star dust (FX_R14.08): small faint white grains, each fading in as it comes. A grain
+   * that moves is drawn as a short streak back along its way, so that the dust's fall and swirl
+   * show, and it is told from the still stars. A grain outside the pane is left out. Its size,
+   * strength and streak are the tuning's ({@code dust.*}).
+   */
+  static void addDust(
+      Dust dust,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double scale,
+      ClientTuning tuning,
+      DrawList out) {
+    float size = (float) (tuning.dustSize() * scale);
+    double longest = tuning.dustLongestStreak() * scale;
+    double streak = tuning.dustStreak();
+    for (int i = 0; i < dust.count(); i++) {
+      float x = camera.screenX(dust.x(i), screenWidth);
+      float y = camera.screenY(dust.y(i), screenHeight);
+      if (x < -longest || y < -longest || x > screenWidth + longest || y > screenHeight + longest) {
+        continue;
+      }
+      float strength = (float) (tuning.dustStrength() * dust.seen(i));
+      double tailX = -dust.velocityX(i) * streak * camera.zoom();
+      double tailY = -dust.velocityY(i) * streak * camera.zoom();
+      double tail = Math.sqrt(tailX * tailX + tailY * tailY);
+      if (tail <= size) {
+        out.add(new DrawList.Dot(x, y, size, Palette.WHITE, strength));
+        continue;
+      }
+      if (tail > longest) {
+        tailX *= longest / tail;
+        tailY *= longest / tail;
+      }
       out.add(
-          new DrawList.Dot(
-              camera.screenX(particles.x(i), screenWidth),
-              camera.screenY(particles.y(i), screenHeight),
-              (float) Math.max(scale, (particles.smoke(i) ? 6.0 : 2.0) * camera.zoom()),
-              particles.colour(i),
-              particles.strength(i)));
+          new DrawList.Polyline(
+              new float[] {x, y, (float) (x + tailX), (float) (y + tailY)},
+              false,
+              Palette.WHITE,
+              strength));
     }
   }
 
@@ -238,7 +286,41 @@ public final class SceneBuilder {
       int screenHeight,
       double scale,
       DrawList out) {
-    Starfield.draw(camera, screenWidth, screenHeight, out);
+    addWorld(view, ahead, camera, screenWidth, screenHeight, scale, 0, back -> {}, out);
+  }
+
+  /**
+   * Draws what every scene has, with the stars' light bent near heavy bodies (FX_R14.11) and what
+   * lies between the stars and the bodies: the level's decor behind the play field (docs/adr/0106)
+   * and the background grid (FX_R14.10), in that order, as the caller draws them.
+   *
+   * @param view the world
+   * @param ahead seconds of motion to draw moving things ahead by
+   * @param camera where the camera looks
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @param scale the screen's size against the reference screen
+   * @param lens how strongly the bodies bend the stars' light, {@code lens.strength}; 0 for not
+   * @param background draws what lies over the stars and under the bodies
+   * @param out receives the shapes
+   */
+  static void addWorld(
+      WorldView view,
+      double ahead,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double scale,
+      double lens,
+      java.util.function.Consumer<DrawList> background,
+      DrawList out) {
+    Starfield.draw(
+        camera,
+        screenWidth,
+        screenHeight,
+        Starfield.lenses(view, ahead, camera, screenWidth, screenHeight, lens),
+        out);
+    background.accept(out);
     for (int i = 0; i < view.bodyCount(); i++) {
       BodyState body = view.body(i);
       float x = camera.screenX(body.x() + body.velocityX() * ahead, screenWidth);
@@ -327,11 +409,16 @@ public final class SceneBuilder {
                 Palette.WHITE,
                 Palette.GREY));
       } else {
-        // An asteroid is drawn as its outline (FX_R07.03.04).
+        // An asteroid is drawn as its outline (FX_R07.03.04), turned as far as it has turned
+        // (FX_R04.25, docs/adr/0104).
+        double turn = free.angle() + free.spin() * ahead;
+        double cos = Math.cos(turn);
+        double sin = Math.sin(turn);
         float[] xy = new float[free.shape().size() * 2];
         for (int k = 0; k < free.shape().size(); k++) {
-          xy[k * 2] = camera.screenX(fx + free.shape().get(k).x(), screenWidth);
-          xy[k * 2 + 1] = camera.screenY(fy + free.shape().get(k).y(), screenHeight);
+          Point p = free.shape().get(k);
+          xy[k * 2] = camera.screenX(fx + p.x() * cos - p.y() * sin, screenWidth);
+          xy[k * 2 + 1] = camera.screenY(fy + p.x() * sin + p.y() * cos, screenHeight);
         }
         out.add(new DrawList.Polyline(xy, true, Palette.WHITE, Palette.GREY));
       }

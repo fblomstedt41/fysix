@@ -111,6 +111,10 @@ public final class LevelChecks {
     require(
         oneOf(level.music(), LevelDef.MUSIC), source, "music: must be one of " + LevelDef.MUSIC);
     require(
+        Double.isFinite(level.dust()) && level.dust() >= 0 && level.dust() <= LevelDef.MOST_DUST,
+        source,
+        "dust: must be 0 to " + (long) LevelDef.MOST_DUST + " grains per square of 1000 e");
+    require(
         Double.isFinite(level.drag()) && level.drag() >= 0 && level.drag() < 1,
         source,
         "drag: must be at least 0 and below 1 per second");
@@ -308,6 +312,7 @@ public final class LevelChecks {
           source,
           where + "fragility: must not be negative; 0 for a cargo that cannot be hurt");
     }
+    decor(level, ids, source);
     require(!level.spawns().isEmpty(), source, "spawns: a level needs at least one start point");
     // Last, so that a field's own check names it first where it has one.
     finite(level, "", source);
@@ -630,6 +635,37 @@ public final class LevelChecks {
           source,
           where + "behaviour: must be one of " + MotherShipDef.BEHAVIOURS);
       require(mother.path() != null, source, where + "path: must be given, maybe empty");
+    }
+  }
+
+  /**
+   * Checks the level's decor (FX_R07.03.18, FX_R07.11, docs/adr/0106): a layer and a colour the
+   * format names, a parallax of at least 0 and less than 1, a strength above 0 and at most {@link
+   * DecorDef#MOST_STRENGTH}, and two points or more. Its name is unique among the level's objects.
+   */
+  private static void decor(LevelDef level, List<String> ids, String source) {
+    for (DecorDef decor : level.decor()) {
+      unique(ids, decor.id(), "decor", source);
+      String where = "decor[" + decor.id() + "].";
+      require(
+          oneOf(decor.layer(), DecorDef.LAYERS),
+          source,
+          where + "layer: must be one of " + DecorDef.LAYERS);
+      require(
+          Double.isFinite(decor.parallax()) && decor.parallax() >= 0 && decor.parallax() < 1,
+          source,
+          where + "parallax: at least 0 and less than 1");
+      require(
+          oneOf(decor.colour(), DecorDef.COLOURS),
+          source,
+          where + "colour: must be one of " + DecorDef.COLOURS);
+      require(
+          Double.isFinite(decor.strength())
+              && decor.strength() > 0
+              && decor.strength() <= DecorDef.MOST_STRENGTH,
+          source,
+          where + "strength: above 0 and at most " + DecorDef.MOST_STRENGTH);
+      require(decor.points().size() >= 2, source, where + "points: at least two");
     }
   }
 

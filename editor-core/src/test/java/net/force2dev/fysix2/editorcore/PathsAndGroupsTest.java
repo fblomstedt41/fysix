@@ -365,7 +365,9 @@ class PathsAndGroupsTest {
         document.apply(
             kind == ObjectKind.PATH
                 ? new Edit.AddPath(points, false)
-                : new Edit.AddPolygon(kind, points));
+                : kind == ObjectKind.DECOR
+                    ? new Edit.AddDecor("back", points, false)
+                    : new Edit.AddPolygon(kind, points));
         boolean saved;
         try {
           document.file("points.json");
