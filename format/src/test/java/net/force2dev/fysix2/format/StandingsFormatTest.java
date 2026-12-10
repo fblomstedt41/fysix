@@ -167,6 +167,12 @@ class StandingsFormatTest {
         StandingsFormatTest::personalities, good.replace("\"closeIn\"", "\"level\""), "value");
     assertRejected(
         StandingsFormatTest::personalities, good.replace("\"closeIn\"", "\"aim\""), "value");
+    // A whole number of ships would be scaled to a fraction, which the team bots cut off unseen
+    // (docs/adr/0092, addendum of 2026-12-10).
+    assertRejected(
+        StandingsFormatTest::personalities,
+        good.replace("\"closeIn\"", "\"defendEvery\""),
+        "value");
     assertRejected(StandingsFormatTest::personalities, good.replace("0.5 }", "0 }"), "factor");
     assertRejected(StandingsFormatTest::personalities, good.replace("0.5 }", "25 }"), "factor");
     assertRejected(StandingsFormatTest::personalities, good.replace("0.5,", "1.5,"), "keepAway");

@@ -171,3 +171,12 @@ Whether a player who reads `sakta` tops up in time, within the six seconds; whet
 **Faults planted again.** K17 (Belägringen's role `sling`): caught by `everyLevelSaysWhatGravityIsForAndIsBuiltForIt` ("Belägringen says in its description that gravity is slung"). K18 ("en slunga" in Kristallringen's description): caught by `everyLevelsDescriptionNamesNoRoleForItsGravityButTheOneItsFileGives`.
 
 **Not covered.** The flight lab's level (role `resource`, and its description names no role). Whether a person reading "resursen, ett verktyg" understands it is for the play test.
+
+## Addendum, 2026-12-10: the gate's architecture review, round 2
+
+The architecture review of the gate, round 2 (`gate8/reports/arkitektur-runda-2.md`, on `8d1a7ce`, note N4), found that the rule of D1 above changes what a mission file means, and that `MissionDef`, where a mission's author looks, did not say so. The format and its version are unchanged; only the Javadoc of `format.api.MissionDef` changes:
+
+- `Trigger.LOST`: an object is lost, the one named or, with no object named, any the mission needs. A pickup a player's ship holds and has not brought home is lost with that ship when it is destroyed, and only what that ship holds; a goal to collect makes every pickup of the level one the mission needs (`Mission.loseLoad` and the needed objects, `sim.internal.Mission`).
+- `Condition.HAS`: a pickup lost with the ship that held it, destroyed before it brought the pickup home, is held no more and never comes back.
+
+`docs/arkitektur/granssnitt.md` already said this (the `MatchSetup` row); it is not changed for this.

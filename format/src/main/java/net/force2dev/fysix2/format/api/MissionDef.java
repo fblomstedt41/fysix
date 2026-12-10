@@ -317,7 +317,12 @@ public record MissionDef(
     /** A shockwave reaches a zone (FX_R10.04.13). */
     public static final String SHOCKWAVE = "shockwave";
 
-    /** An object the mission needs is lost (FX_R10.04.37). */
+    /**
+     * An object is lost (FX_R10.04.37): the one named, or with no object named, any the mission
+     * needs. A pickup a player's ship holds and has not brought home is lost with that ship when it
+     * is destroyed, and only what that ship holds; a goal to collect makes every pickup of the
+     * level one the mission needs (docs/adr/0091).
+     */
     public static final String LOST = "lost";
 
     /** A cargo is left: the player lets go of it with the tether, not broken (FX_R10.04.06). */
@@ -366,7 +371,11 @@ public record MissionDef(
     /** An object is still there (FX_R10.04.16). */
     public static final String EXISTS = "exists";
 
-    /** The player holds a pickup, or a cargo on its tether (FX_R10.04.17). */
+    /**
+     * The player holds a pickup, or a cargo on its tether (FX_R10.04.17). A pickup lost with the
+     * ship that held it, destroyed before it brought the pickup home, is held no more and never
+     * comes back (docs/adr/0091).
+     */
     public static final String HAS = "has";
 
     /** The mission's time is before or after a limit (FX_R10.04.18). */

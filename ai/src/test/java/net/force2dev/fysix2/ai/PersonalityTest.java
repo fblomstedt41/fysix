@@ -103,6 +103,51 @@ class PersonalityTest {
     assertEquals("Ada", rival("medium", DATA.bot("Ada"), 1).name());
   }
 
+  /** The whole numbers of the bots' data, which no trait may change: a count of ships. */
+  private static final List<String> WHOLE = List.of("defendEvery");
+
+  /**
+   * The shipped personalities scale the bots' data to values the bot can fly by: each a number,
+   * above nothing where the data's is (the hard level's aim error stays 0), and a whole number
+   * untouched. A share may pass 1, as Cleo's {@code dodgeBelow} does, and keeps its meaning
+   * (docs/adr/0092, addendum of 2026-12-10).
+   */
+  @Test
+  void everyNamedOpponentFliesByFiniteValuesAboveNothingAndTheWholeNumbersAsTheDataHasThem()
+      throws ReflectiveOperationException {
+    BotsDef bots = BotWorlds.bots();
+    List<PersonalitiesDef.Effect> effects = DATA.effects();
+    for (PersonalitiesDef.Personality who : DATA.bots()) {
+      assertScaled(
+          who.name(), bots.behaviour(), Personalities.behaviour(bots.behaviour(), effects, who));
+      for (BotsDef.Level level : bots.levels()) {
+        assertScaled(
+            who.name() + " at " + level.id(), level, Personalities.level(level, effects, who));
+      }
+    }
+  }
+
+  private static void assertScaled(String who, Record data, Record scaled)
+      throws ReflectiveOperationException {
+    for (RecordComponent component : data.getClass().getRecordComponents()) {
+      if (component.getType() != double.class) {
+        continue;
+      }
+      double from = (Double) component.getAccessor().invoke(data);
+      double to = (Double) component.getAccessor().invoke(scaled);
+      String what = who + ", " + component.getName() + ": " + from + " becomes " + to;
+      assertTrue(Double.isFinite(to), what);
+      if (from > 0) {
+        assertTrue(to > 0, what);
+      } else {
+        assertEquals(from, to, what);
+      }
+      if (WHOLE.contains(component.getName())) {
+        assertEquals(from, to, what + ", a whole number");
+      }
+    }
+  }
+
   /** Slot 0 the bot, slot 1 a ship 700 e east, slot 2 a ship 300 e north: nearer. */
   private static Simulation threeShips() {
     return Simulations.create(

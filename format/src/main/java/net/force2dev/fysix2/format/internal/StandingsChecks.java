@@ -25,6 +25,12 @@ public final class StandingsChecks {
   /** The smallest factor of a trait's effect; the largest is its inverse. */
   private static final double SMALLEST_FACTOR = 0.05;
 
+  /**
+   * The numbers of the bots' data that must be whole: {@code defendEvery}, a count of ships, which
+   * the team bots take as a whole number. No trait may change them.
+   */
+  private static final List<String> WHOLE_VALUES = List.of("defendEvery");
+
   /** The farthest a rating may lie from nothing, so that sums of ratings stay exact. */
   private static final int LARGEST_RATING = 1_000_000;
 
@@ -113,7 +119,9 @@ public final class StandingsChecks {
   }
 
   /**
-   * The values a trait may change: the numbers of the bots' data, every bot's and a level's.
+   * The values a trait may change: the numbers of the bots' data, every bot's and a level's, but
+   * not a whole number, which a factor would make a fraction (docs/adr/0092, addendum of
+   * 2026-12-10).
    *
    * @return their names
    */
@@ -121,7 +129,7 @@ public final class StandingsChecks {
     List<String> names = new ArrayList<>();
     for (Class<?> type : List.of(BotsDef.Behaviour.class, BotsDef.Level.class)) {
       for (RecordComponent component : type.getRecordComponents()) {
-        if (component.getType() == double.class) {
+        if (component.getType() == double.class && !WHOLE_VALUES.contains(component.getName())) {
           names.add(component.getName());
         }
       }
@@ -141,7 +149,7 @@ public final class StandingsChecks {
     require(
         personalities.keepAway() >= 0 && personalities.keepAway() <= 1,
         source,
-        "keepAway: a share of the firing range, 0 to 1");
+        "keepAway: a share of the distance a bot closes in to (closeIn of its firing range), 0 to 1");
     require(whole(personalities.effects()), source, "effects: a list");
     List<String> values = traitValues();
     List<String> seen = new ArrayList<>();
@@ -155,7 +163,7 @@ public final class StandingsChecks {
       require(
           values.contains(effect.value()),
           source,
-          where + "value: a number of the bots' data, one of " + values);
+          where + "value: a number of the bots' data that is not a whole one, one of " + values);
       require(
           effect.factor() >= SMALLEST_FACTOR && effect.factor() <= 1 / SMALLEST_FACTOR,
           source,

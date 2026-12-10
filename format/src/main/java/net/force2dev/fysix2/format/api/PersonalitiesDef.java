@@ -15,6 +15,35 @@ import java.util.List;
  * does. A share of where it stops closing in, so that a cautious bot still has room to fire at
  * every level (docs/adr/0092).
  *
+ * <p>An effect may name any number of {@link BotsDef.Behaviour} or {@link BotsDef.Level} but a
+ * whole one, {@code defendEvery}, which a factor would make a fraction. The scaled values are not
+ * held to the bounds the bots' format sets on its file, and a share the effects carry above 1 keeps
+ * its meaning (docs/adr/0092, addendum of 2026-12-10):
+ *
+ * <ul>
+ *   <li>{@code dodgeBelow} above 1: the bot dodges fire whatever its shield, and never sends a
+ *       shield pulse, which it sends only at a shield of at least that share;
+ *   <li>{@code refuelBelow} or {@code repairBelow} above 1: it is always low on fuel, or hull. It
+ *       goes to a pad of its team that gives fuel, or mends, whenever the level has one, and back
+ *       to one as soon as it has left, until it gives up a trip; with all its kit and no such pad
+ *       for fuel, or that trip given up, it always saves its fuel for keeping out of a crash: it
+ *       neither dodges nor gives gas to close in or back off;
+ *   <li>{@code serviceUntil} above 1: once landed on a pad that gives what it came for, it stays
+ *       there;
+ *   <li>{@code closeIn} above 1: it stops closing in beyond its firing range, and fires only when
+ *       the target or the pull brings it nearer;
+ *   <li>{@code burstAbove} above 1: it never lights the afterburner;
+ *   <li>{@code ballWait} or {@code hookReach} above 1: in Boll it waits for the ball, or tries to
+ *       hook it, from farther than its tether's length; {@code ballGuard} above 1: a defender waits
+ *       beyond the ball, on the side away from its own goal;
+ *   <li>{@code eagerness} above 1: it fires from farther than the bots' firing range, a bot with
+ *       all its kit no farther than its gun reaches, and closes in faster than their approach
+ *       speed, by that share.
+ * </ul>
+ *
+ * <p>With the shipped file, Cleo's {@code dodgeBelow} comes to about 1.05, and the hard level's
+ * {@code eagerness} to about 1.6 for Frej, 1.46 for Ada and 1.1 for Bruno and Gry.
+ *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param keepAway how near a bot of caution 1 lets the ship it attacks come before it backs off
  *     from it, as a share of the distance it closes in to: from 0 to 1
@@ -74,7 +103,8 @@ public record PersonalitiesDef(
    *
    * @param trait {@link #AGGRESSION} or {@link #CAUTION}
    * @param value the name of a number in the bots' data: a field of {@link BotsDef.Behaviour} or of
-   *     {@link BotsDef.Level}, such as {@code closeIn} or {@code eagerness}
+   *     {@link BotsDef.Level}, such as {@code closeIn} or {@code eagerness}, but not the whole
+   *     number {@code defendEvery}
    * @param factor what the trait at 1 multiplies the value by; at 0 the value is divided by it.
    *     Below 1 for a value the trait lowers. From 0.05 to 20
    */

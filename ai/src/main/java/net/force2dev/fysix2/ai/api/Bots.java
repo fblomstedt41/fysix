@@ -47,11 +47,20 @@ public final class Bots {
    * ShipDef, WeaponDef, long)}. Its first mount it fires at its aim as that bot fires its gun, and
    * no farther than the gun reaches: the cannon, the spreader's short fan, or the laser, which it
    * aims straight at the target. Its second mount it uses by its kind: a bomb or a rocket it lets
-   * go when its predicted path meets the target's, without coming at the target from above; a
-   * seeking missile it fires when the target lies ahead within the missile's sight; mines it lays
-   * when the target follows it. The afterburner it lights to close in on a target beyond its range;
-   * the brake it holds while it keeps out of a crash at speed; the jump it makes along a dodge or
-   * toward a far target its nose is on; the shield pulse it sends when the target is close.
+   * go when its predicted path meets the target's, without coming at the target from above, but not
+   * when the bot, coasting on its own predicted path, would itself lie within the blast's reach
+   * where the bomb meets the target or where the bomb's life ends (docs/adr/0092); a seeking
+   * missile it fires when the target lies ahead within the missile's sight; mines it lays when the
+   * target follows it. The afterburner it lights while it closes in on a target beyond its range
+   * with its nose on it, only while it closes slower than its approach speed (the bots' {@link
+   * BotsDef.Behaviour#approachSpeed} times its level's eagerness) and its tank holds more than
+   * {@link BotsDef.Behaviour#burstAbove} of the most fuel it has had (docs/adr/0092); the brake it
+   * holds while it keeps out of a crash at speed; the jump it makes along a dodge or toward a far
+   * target its nose is on; the shield pulse it sends when the target is close and its shield is at
+   * least the share below which it dodges. Low on fuel, below {@link BotsDef.Behaviour#refuelBelow}
+   * of the most it has had, with no pad of its team that gives fuel or after giving up its trip to
+   * one, it keeps what is left for keeping out of a crash: it neither dodges fire nor gives gas to
+   * close in (docs/adr/0092).
    *
    * @param bots the bots' data
    * @param level the id of the level, one of {@code bots.levels()}
@@ -73,8 +82,9 @@ public final class Bots {
    * down in return. Each trait multiplies the values its effects name by {@code factor^(2 × trait −
    * 1)}; a cautious one also backs off from the ship it attacks when that one closes in nearer than
    * its caution lets it ({@link PersonalitiesDef#keepAway(PersonalitiesDef.Personality)}), to a
-   * clear place at that distance, below keeping out of a crash and dodging fire (docs/adr/0092). A
-   * personality whose traits are both ½ flies exactly as that duel bot does.
+   * clear place at that distance, below keeping out of a crash and dodging fire, and not while it
+   * saves its fuel (docs/adr/0092). A personality whose traits are both ½ flies exactly as that
+   * duel bot does.
    *
    * @param bots the bots' data
    * @param level the id of the difficulty level, one of {@code bots.levels()}
