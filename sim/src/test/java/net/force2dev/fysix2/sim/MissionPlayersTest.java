@@ -282,8 +282,9 @@ class MissionPlayersTest {
                     MissionKit.counter("förlorade", "add", 1)))
             .build();
     // A deadly floor under a pull; the crystal above player 1, whose start point is in the base.
+    // A spare lies far out of the way, so that the goal can still be reached when one is lost.
     LevelDef level =
-        zone(level().pickup(crystal(300, 400)), "bas", 200, 50, 400, 300)
+        zone(level().pickup(crystal(300, 400)).pickup(spare()), "bas", 200, 50, 400, 300)
             .uniformGravity(0, -100)
             .deadlyWalls()
             .build();
@@ -310,6 +311,56 @@ class MissionPlayersTest {
 
   private static PickupDef crystal(double x, double y) {
     return new PickupDef("kristall", x, y, 1, 0, "", 0, 1, 1);
+  }
+
+  /** A crystal far up in a corner, out of the way of the ships that climb and fall. */
+  private static PickupDef spare() {
+    return new PickupDef("reserv", 3800, 2800, 1, 0, "", 0, 1, 1);
+  }
+
+  @Test
+  @Krav({"FX_R10.02.05", "FX_R10.03"})
+  void aGoalToCollectThatALostLoadLeavesShortFailsAndOnlyThen() {
+    // The full check's chaos run (docs/adr/0097): a goal that needed every crystal of the level
+    // went on after one was lost with the ship that held it, neither won nor lost, for ever. Now
+    // a goal to collect fails, and a required one loses the mission, when fewer pickups than it
+    // asks for can still count; while enough are left, it goes on.
+    MissionDef mission =
+        mission().goal(goal("hem", MissionDef.Goal.COLLECT).place("bas").count(1)).build();
+    for (boolean spare : new boolean[] {true, false}) {
+      TestWorlds.Builder pickups = level().pickup(crystal(300, 400));
+      LevelDef level =
+          zone(spare ? pickups.pickup(spare()) : pickups, "bas", 200, 50, 400, 300)
+              .uniformGravity(0, -100)
+              .deadlyWalls()
+              .build();
+      Simulation sim = Simulations.create(setup(level, mission, 1));
+      runUntil(sim, () -> !sim.view().mission().held().isEmpty(), UP);
+      assertEquals(List.of("kristall"), sim.view().mission().held(), "the player took it");
+      // It climbs on into the deadly ceiling, never back through the base.
+      List<SimEvent> fall = runUntil(sim, () -> sim.view().status(0).destroyed(), UP);
+      assertTrue(sim.view().status(0).destroyed(), "the player struck the ceiling with it");
+      assertEquals(List.of(), sim.view().mission().held(), "it was lost with the ship");
+      if (spare) {
+        run(sim, 120, PlayerInput.NONE);
+        assertEquals(GoalStatus.State.PENDING, MissionKit.state(sim, "hem"), "the spare is left");
+        assertFalse(sim.view().mission().over(), "a spare left: the mission goes on");
+      } else {
+        fall.addAll(run(sim, 1, PlayerInput.NONE));
+        assertEquals(GoalStatus.State.FAILED, MissionKit.state(sim, "hem"), "none is left");
+        assertTrue(sim.view().mission().over(), "the mission ends, not locked");
+        assertFalse(sim.view().mission().won(), "lost");
+        assertTrue(
+            fall.stream()
+                .anyMatch(
+                    e ->
+                        e instanceof SimEvent.GoalChanged changed
+                            && changed.goal().equals("hem")
+                            && changed.state() == GoalStatus.State.FAILED
+                            && changed.shown()),
+            "the player is told the goal failed");
+      }
+    }
   }
 
   @Test

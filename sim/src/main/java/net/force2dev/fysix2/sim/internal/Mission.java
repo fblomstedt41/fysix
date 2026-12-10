@@ -610,7 +610,7 @@ final class Mission {
             case MissionDef.Goal.DESTROY ->
                 destroyedCount(goal) >= destroyNeeded(goal) ? DONE : PENDING;
             case MissionDef.Goal.PROTECT -> kept(goal) ? PENDING : FAILED;
-            case MissionDef.Goal.COLLECT -> collected(goal) >= goal.count() ? DONE : PENDING;
+            case MissionDef.Goal.COLLECT -> collectedOrShort(goal);
             case MissionDef.Goal.SURVIVE ->
                 anyInMatch() && time - since[g] >= steps(goal.seconds()) ? DONE : PENDING;
             case MissionDef.Goal.HOLD -> held(g, goal) ? DONE : PENDING;
@@ -791,6 +791,23 @@ final class Mission {
               : (pickupState[p] == HOME ? 1 : 0);
     }
     return n;
+  }
+
+  /**
+   * Collect (FX_R10.02.05, FX_R10.03): reached when enough are collected; failed when fewer of the
+   * level's pickups than it asks for can still count, because the rest were lost with the ships
+   * that held them. Without this a goal that needs every pickup would go on for ever once one is
+   * lost: neither won nor lost (docs/adr/0097).
+   */
+  private int collectedOrShort(MissionDef.Goal goal) {
+    if (collected(goal) >= goal.count()) {
+      return DONE;
+    }
+    int left = 0;
+    for (int state : pickupState) {
+      left += state == GONE ? 0 : 1;
+    }
+    return left < goal.count() ? FAILED : PENDING;
   }
 
   /** Tells whether a player is in a zone, or landed on a pad, of a name. */

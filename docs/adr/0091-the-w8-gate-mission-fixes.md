@@ -1,6 +1,6 @@
 # 0091 The W8 gate's mission fixes
 
-**Status:** in force. 2026-12-10. Wave W8, the gate's fix round. Answers the level and mission review of the W8 gate (`gate8/reports/banor.md`, reviewed at `46a4392`): its defects D1 to D4 and D6, and its notes N3 to N5 and N7. Adds to `0077` (W7's mission review), `0084` (the mother ship) and `0086` (missions for several players). No `api` package and no file format changes. One rule of the simulation changes (`sim.internal.Mission`, below), and otherwise mission files, level files and tests. Written in English at the customer's request; the game's texts stay Swedish. Corrected by the addendum of 2026-12-10 below (what `ShippedLevelsTest` reads).
+**Status:** in force. 2026-12-10. Wave W8, the gate's fix round. Answers the level and mission review of the W8 gate (`gate8/reports/banor.md`, reviewed at `46a4392`): its defects D1 to D4 and D6, and its notes N3 to N5 and N7. Adds to `0077` (W7's mission review), `0084` (the mother ship) and `0086` (missions for several players). No `api` package and no file format changes. One rule of the simulation changes (`sim.internal.Mission`, below), and otherwise mission files, level files and tests. Written in English at the customer's request; the game's texts stay Swedish. Corrected by the addendum of 2026-12-10 below (what `ShippedLevelsTest` reads). The rule of D1 is completed by `0097`: a goal to collect fails when the loads lost leave too few pickups for it.
 
 ## Context
 

@@ -206,7 +206,11 @@ public record MissionDef(
     /** Keep objects until the end (FX_R10.02.03). */
     public static final String PROTECT = "protect";
 
-    /** Take a number of pickups, or bring them home (FX_R10.02.05). */
+    /**
+     * Take a number of pickups, or bring them home (FX_R10.02.05). It fails when fewer of the
+     * level's pickups than it asks for can still count, the rest lost with the ships that held them
+     * (docs/adr/0097).
+     */
     public static final String COLLECT = "collect";
 
     /** Stay in the match for a time (FX_R10.02.06). */
