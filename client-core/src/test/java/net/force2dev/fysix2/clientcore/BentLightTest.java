@@ -116,6 +116,16 @@ class BentLightTest {
     double[] twice = Starfield.lenses(four, 0, new CameraState(0, 0, 0.5), 1280, 720, 0.8);
     assertEquals(2 * lenses[2], twice[2], 1e-9);
     assertEquals(0, Starfield.lenses(view, 0, new CameraState(0, 0, 0.5), 1280, 720, 0).length);
+    // One lens for every body: the planet, the giant and the moon of the flight lab's level.
+    assertEquals(3 * view.bodyCount(), lenses.length);
+    for (int b = 0; b < view.bodyCount(); b++) {
+      net.force2dev.fysix2.sim.api.BodyState each = view.body(b);
+      assertEquals(
+          0.8 * each.radius() * Math.sqrt(each.surfaceGravity() / 100) * 0.5,
+          lenses[b * 3 + 2],
+          1e-9,
+          "the lens of " + each.id());
+    }
   }
 
   @Test
@@ -146,5 +156,32 @@ class BentLightTest {
       moved += Math.hypot(shown.x() - star.x(), shown.y() - star.y()) > 0.5 ? 1 : 0;
     }
     assertTrue(moved > 3, "stars bent away from the planet: " + moved);
+  }
+
+  @Test
+  @Krav("FX_R14.11")
+  void eachOfTwoHeavyBodiesBendsTheLightNearIt() {
+    // Two lenses of 80 px, at the screen's left and right thirds.
+    List<DrawList.Dot> straight = stars(new double[0]);
+    List<DrawList.Dot> bent = stars(new double[] {427, 360, 80, 853, 360, 80});
+    int nearLeft = 0;
+    int nearRight = 0;
+    for (int i = 0; i < straight.size(); i++) {
+      DrawList.Dot a = straight.get(i);
+      DrawList.Dot b = bent.get(i);
+      double left = Math.hypot(a.x() - 427, a.y() - 360);
+      double right = Math.hypot(a.x() - 853, a.y() - 360);
+      if (left < 150) {
+        nearLeft++;
+        assertTrue(
+            Math.hypot(b.x() - 427, b.y() - 360) - left > 10, "pushed out from the left one");
+      }
+      if (right < 150) {
+        nearRight++;
+        assertTrue(
+            Math.hypot(b.x() - 853, b.y() - 360) - right > 10, "pushed out from the right one");
+      }
+    }
+    assertTrue(nearLeft > 0 && nearRight > 0, "stars near both: " + nearLeft + ", " + nearRight);
   }
 }

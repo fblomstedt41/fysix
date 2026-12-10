@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.internal.ClientTuning;
 import net.force2dev.fysix2.clientcore.internal.Particles;
+import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.Simulation;
@@ -170,5 +171,21 @@ class ParticlesAtWallsTest {
       n += shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Dot ? 1 : 0;
     }
     return n;
+  }
+
+  @Test
+  @Krav("FX_R05.07")
+  void aMovingMoonPassingThroughSmokePushesItAside() {
+    // A moon of radius 50 flying up at 200 e/s at (40 000, 40 000), in place of the fixtures'
+    // planet; still smoke ahead of it and to its right.
+    Simulation sim = ClientFixtures.simulation();
+    BodyState moon = new BodyState("moon", 40_000, 40_000, 0, 200, 50, 40, 400, 0, 0);
+    WorldView view = new AlteredWorld(sim.view()).answer("body", args -> moon).view();
+    Particles particles = new Particles(10, 1);
+    particles.emitSmoke(40_060, 40_090, 1, 0, 10);
+    particles.update(view, 0.05, TUNING);
+    assertEquals(1, particles.count(), "outside the moon, alive");
+    assertTrue(particles.velocityX(0) > 20, "aside, to the right: " + particles.velocityX(0));
+    assertTrue(particles.velocityY(0) > 0, "and along with the moon");
   }
 }

@@ -20,6 +20,9 @@ Part C2 (`docs/adr/0105`) draws star dust, a background grid, bent starlight, sp
 
 - **FX_R14.10, the bending grid.** Does the grid make gravity seen, near a planet and as a wave passes? Is it too busy, or too faint, in style B's colours and through the glow? (It is `pågår` for this question.)
 - Do the star dust, the speed lines and the particles bouncing off walls read as intended in play, and is any of it tiring?
+- **FX_R14.11, bent starlight.** Is the starlight bending round a heavy body noticed at all in play, and does it read as light bent by gravity, or as a fault in the picture?
+- **FX_R14.18, the slowdown: the builder's reading, to be confirmed.** The builder reads "enspelarläge" as one person at the screen, with bots allowed to play, and turns the slowdown off with "Färre blixtar", as the shake is. Is that the meaning you intended? Question: "Should the short slowdown at a huge explosion happen whenever one person plays (also against bots), and never with fewer flashes?"
+- **FX_R14.18, how it feels.** Does the moment of slowdown at a huge explosion (0.35 of the speed, back to full over 0.6 s) feel like weight, or like the game stuttering?
 
 ## Signatures
 
