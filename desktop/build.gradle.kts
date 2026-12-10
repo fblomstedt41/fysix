@@ -1,4 +1,6 @@
 import org.gradle.internal.os.OperatingSystem
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 // The program a player starts. Only window set-up lives here.
 plugins {
@@ -84,4 +86,150 @@ tasks.register<JavaExec>("smoke") {
   }
   doLast { keepAwake?.destroy() }
   outputs.upToDateWhen { false }
+}
+
+// The game as a program with its own Java (FX_R19.08, docs/adr/0102): jpackage, from the JDK the
+// build compiles with, makes a program for the system the build runs on (an .app on macOS, a
+// folder with Fysix2.exe on Windows, one with bin/Fysix2 on Linux), with a runtime of only the Java
+// modules the game uses. The game's files travel in its jar. Not signed.
+val os: OperatingSystem = OperatingSystem.current()
+val jdkHome =
+    javaToolchains
+        .launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+        .map { it.metadata.installationPath.asFile }
+val packageDir = layout.buildDirectory.dir("package")
+val appName = "Fysix2"
+
+// The Java modules the game and its libraries use, as jdeps finds them in the program's jars
+// (`jdeps --print-module-deps`), and java.logging, which carries the game's log (docs/adr/0102).
+// java.desktop is there for Jackson and libGDX's backend; parts the game does not call, but
+// leaving it out has not been shown safe.
+val runtimeModules =
+    listOf("java.base", "java.desktop", "java.logging", "java.sql", "jdk.unsupported")
+
+// The program's jars. A library's native code for another system is left out of the package, as
+// it can never be loaded there; the build's class path keeps them all (FX_R18.26).
+val otherSystems =
+    listOf("windows", "linux", "macos").filter {
+      it != (if (os.isWindows) "windows" else if (os.isMacOsX) "macos" else "linux")
+    }
+val packageInput by
+    tasks.registering(Sync::class) {
+      description = "Gathers the jars of the program for jpackage."
+      from(tasks.jar)
+      from(configurations.runtimeClasspath) {
+        exclude { file -> otherSystems.any { file.name.contains("-natives-$it") } }
+      }
+      into(packageDir.map { it.dir("input") })
+    }
+
+val appImage by
+    tasks.registering(Exec::class) {
+      description =
+          "Builds the game with its own Java for this system into desktop/build/package/image."
+      group = "distribution"
+      dependsOn(packageInput)
+      val input = packageDir.map { it.dir("input") }
+      val image = packageDir.map { it.dir("image") }
+      val mainJar = tasks.jar.flatMap { it.archiveFileName }
+      inputs.dir(input)
+      outputs.dir(image)
+      doFirst {
+        delete(image)
+        executable = jdkHome.get().resolve("bin/jpackage" + if (os.isWindows) ".exe" else "").path
+        args(
+            "--type",
+            "app-image",
+            "--name",
+            appName,
+            "--app-version",
+            "1.0",
+            "--input",
+            input.get().asFile.path,
+            "--main-jar",
+            mainJar.get(),
+            "--main-class",
+            "net.force2dev.fysix2.desktop.DesktopLauncher",
+            "--dest",
+            image.get().asFile.path,
+            "--add-modules",
+            runtimeModules.joinToString(","),
+            "--jlink-options",
+            "--compress=zip-6 --strip-debug --no-header-files --no-man-pages --strip-native-commands")
+        if (os.isMacOsX) {
+          args(
+              "--java-options",
+              "-XstartOnFirstThread",
+              "--mac-package-identifier",
+              "net.force2dev.fysix2",
+              "--mac-package-name",
+              "Fysix 2")
+        }
+      }
+      doLast {
+        val root = image.get().asFile
+        fun megabytes(dir: File) =
+            dir.walkTopDown().filter { it.isFile }.sumOf { it.length() } / 1_000_000.0
+        val runtime = root.walkTopDown().first { it.isDirectory && it.name == "runtime" }
+        logger.lifecycle(
+            String.format(
+                Locale.ROOT,
+                "The package: %s, %.1f MB, of which the Java runtime %.1f MB",
+                root.listFiles()!!.first().path,
+                megabytes(root),
+                megabytes(runtime)))
+      }
+    }
+
+// The scripted run of the package (W9's automatic proof): starts the packaged program, not the
+// build's class path, from an empty folder and with a home folder of its own, as on a computer that
+// has never run the game; it fails unless the main menu is drawn within FX_R19.04's 5 s and nothing
+// is logged as an error (StartCheck). The report is build/package-check/report.md. Needs an awake
+// display.
+tasks.register("packageCheck") {
+  description = "Starts the packaged game, checks that it reaches its main menu in time."
+  group = "verification"
+  dependsOn(appImage)
+  val image = packageDir.map { it.dir("image") }
+  val work = rootProject.layout.buildDirectory.dir("package-check")
+  outputs.upToDateWhen { false }
+  doLast {
+    val launcher =
+        image.get().asFile.resolve(
+            when {
+              os.isMacOsX -> "$appName.app/Contents/MacOS/$appName"
+              os.isWindows -> "$appName/$appName.exe"
+              else -> "$appName/bin/$appName"
+            })
+    val dir = work.get().asFile
+    dir.deleteRecursively()
+    val cwd = dir.resolve("start-folder").apply { mkdirs() }
+    val home = dir.resolve("home").apply { mkdirs() }
+    val report = dir.resolve("report.md")
+    val output = dir.resolve("output.log")
+    val keepAwake =
+        if (os.isMacOsX) ProcessBuilder("caffeinate", "-d", "-i", "-u", "-t", "120").start()
+        else null
+    try {
+      val process =
+          ProcessBuilder(launcher.path, "--start-check", report.path)
+              .directory(cwd)
+              .redirectErrorStream(true)
+              .redirectOutput(output)
+              .apply { environment()["JAVA_TOOL_OPTIONS"] = "-Duser.home=${home.path}" }
+              .start()
+      if (!process.waitFor(90, TimeUnit.SECONDS)) {
+        process.destroyForcibly()
+        throw GradleException("The packaged game did not end in 90 s; its output: $output")
+      }
+      val text = if (report.exists()) report.readText() else "(no report)"
+      logger.lifecycle(text)
+      if (process.exitValue() != 0) {
+        throw GradleException(
+            "The start check of the package failed (exit ${process.exitValue()}): $report, $output")
+      }
+    } finally {
+      keepAwake?.destroy()
+    }
+  }
 }

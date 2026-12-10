@@ -2438,7 +2438,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R19.01
     text: "Spelet ska hålla 60 bildrutor per sekund i 1920 × 1080 på referensdatorn (Apple M1 med inbyggd grafik) i en stressbana med 200 kroppar, 2 000 lätta föremål, 20 000 partiklar och 8 tryckvågor: under en minut får högst 1 % av bildrutorna ta längre än 16,7 ms."
     prio: Ska
@@ -2486,7 +2486,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R19.09
     text: "Inställningar, profiler, rekord, framsteg och egna banor ska sparas i användarens hemkatalog och överleva en uppdatering av spelet."
     prio: Ska

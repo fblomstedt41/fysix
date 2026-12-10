@@ -864,7 +864,7 @@ Gränssnitten mellan modulerna beskrivs i `docs/arkitektur/` och ändras bara me
 | FX_R18.23 | En inspelad match ska bära programversion och kontrollsummor för bana och datafiler, och vägra spelas upp när de inte stämmer. | Ska | W1 | Granskning | klar |
 | FX_R18.24 | Ritningen ska räknas relativt kameran, så att precisionen är densamma överallt i en stor bana. | Ska | W1 | Granskning | klar |
 | FX_R18.25 | En ändring av ett gränssnitt mellan moduler eller av ett filformat ska ha en beslutsnotering i samma commit. | Ska | W0 | Önskemål | klar |
-| FX_R18.26 | Spelet ska gå att bygga och köra på Windows, macOS och Linux. | Ska | W9 | Önskemål | planerad |
+| FX_R18.26 | Spelet ska gå att bygga och köra på Windows, macOS och Linux. | Ska | W9 | Önskemål | pågår |
 <!-- /KRAV-TABELL -->
 
 **Tester som ska finnas från W1** (FX_R18.08), utom sköldtestet som kommer med skölden i W3. De första sex låser fel som kodanalysen fann i gamla Fysix:
@@ -894,7 +894,7 @@ Prestandatalen är mål. De mäts första gången i W1 och W4 och justeras däre
 | FX_R19.05 | Felaktiga datafiler ska ge ett felmeddelande som anger fil och fält, inte en krasch. | Ska | W1 | Fysix | klar |
 | FX_R19.06 | Ett fel i spelslingan ska loggas en gång och föra spelaren till menyn, inte upprepas varje bildruta. | Ska | W1 | Fysix | pågår |
 | FX_R19.07 | Spelet ska kunna spelas utan nätverksanslutning. | Ska | W1 | Förslag | klar |
-| FX_R19.08 | Spelet ska kunna lämnas ut som ett paket med egen Java-miljö, så att användaren inte behöver installera Java. | Ska | W9 | Förslag | planerad |
+| FX_R19.08 | Spelet ska kunna lämnas ut som ett paket med egen Java-miljö, så att användaren inte behöver installera Java. | Ska | W9 | Förslag | pågår |
 | FX_R19.09 | Inställningar, profiler, rekord, framsteg och egna banor ska sparas i användarens hemkatalog och överleva en uppdatering av spelet. | Ska | W5 | Förslag | klar |
 | FX_R19.10 | En trasig inställnings-, profil- eller sparfil ska sparas undan och ersättas med förval, med ett besked till spelaren. | Ska | W5 | Granskning | klar |
 <!-- /KRAV-TABELL -->

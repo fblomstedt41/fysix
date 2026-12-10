@@ -74,6 +74,10 @@ Kräver en Java-installation som Gradle kan starta med (prövat med Java 24); Ja
                          1 föremål, 2 explosion, Tab reglagen, R börjar om, F helskärm,
                          Esc tillbaka till menyn. Varje flygning sparas i flygningar/
 ./gradlew labb           kör fysiklabbet; rapport och diagram i build/labb/
+./gradlew :desktop:appImage      bygg spelet med egen Java för det här systemet i
+                         desktop/build/package/image (på macOS Fysix2.app); osignerat
+./gradlew :desktop:packageCheck  starta paketet och kontrollera att huvudmenyn nås inom 5 s
+                         utan loggade fel; rapport i build/package-check/report.md (vaken skärm)
 ./gradlew soak           1 000 botmatcher; rapport i build/soak/rapport.md
 ./gradlew sounds         gör ljudfilerna ur parameterfilerna i assets/sounds/
 ./gradlew quick          det varje commit måste klara: format, snabba tester, arkitektur, krav

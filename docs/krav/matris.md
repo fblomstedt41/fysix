@@ -453,9 +453,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R16.18 | Bör | planerad | – | – |
 | FX_R16.19 | Bör | planerad | – | – |
 | FX_R16.20 | Bör | planerad | – | – |
-| FX_R18.26 | Ska | planerad | – | – |
+| FX_R18.26 | Ska | pågår | – | – |
 | FX_R19.01 | Ska | planerad | – | – |
-| FX_R19.08 | Ska | planerad | – | – |
+| FX_R19.08 | Ska | pågår | – | – |
 
 ## W10
 
