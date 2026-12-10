@@ -85,14 +85,33 @@ public final class DuelSetup {
    */
   static final int PLACES = SEATS + 16;
 
-  /** The limits of points a team mode offers; 0 for none, when the most points win. */
-  private static final int[] GOALS = {0, 3, 5, 10};
+  /**
+   * The limits of points each team mode offers, in the order of the team modes among {@link
+   * #MODES}; 0 for none, when the most points win. Each mode's are scaled to how it scores, so that
+   * a match of the default length is decided by play and not over seconds after the first arrival
+   * (docs/adr/0094): a kill, a capture or a goal is one point and comes seldom; Samlarkamp scores a
+   * point a crystal brought home, and Håll zonen a point a second a team holds a zone alone. They
+   * are the menu's choices, as {@link #MINUTES} and {@link #SERIES} are.
+   */
+  private static final int[][] GOALS = {
+    {0, 3, 5, 10}, // Strid
+    {0, 3, 5, 10}, // Erövra flaggan
+    {0, 10, 20, 30}, // Samlarkamp
+    {0, 3, 5, 10}, // Boll
+    {0, 30, 60, 100} // Håll zonen
+  };
+
+  /**
+   * Each team mode's limit of points before one is chosen, an index into its {@link #GOALS}: first
+   * to 3 in Strid, Erövra flaggan and Boll, to 20 in Samlarkamp and to 60 in Håll zonen.
+   */
+  private static final int[] DEFAULT_GOAL = {1, 1, 2, 1, 2};
 
   /** The lengths of a match of a team mode it offers, in minutes (FX_R09.03). */
   private static final int[] MINUTES = {2, 3, 5, 10};
 
-  /** The limit of points chosen, an index into {@link #GOALS}. */
-  private int goal = 1;
+  /** The limit of points chosen in each team mode, an index into its {@link #GOALS}. */
+  private final int[] goal = DEFAULT_GOAL.clone();
 
   /** The length chosen, an index into {@link #MINUTES}. */
   private int minutes = 1;
@@ -133,7 +152,7 @@ public final class DuelSetup {
 
   /** The limit of points chosen; 0 for none. */
   int scoreLimit() {
-    return teamMode() ? GOALS[goal] : 0;
+    return teamMode() ? GOALS[mode - FIRST_TEAM][goal[mode - FIRST_TEAM]] : 0;
   }
 
   /** The length of a match of a team mode, in seconds. */
@@ -1032,7 +1051,8 @@ public final class DuelSetup {
         if (mode == WAVES || mode == MISSION) {
           enemyLevel = Math.floorMod(enemyLevel + direction, BOT_LEVELS.size());
         } else if (teamMode()) {
-          goal = Math.floorMod(goal + direction, GOALS.length);
+          int t = mode - FIRST_TEAM;
+          goal[t] = Math.floorMod(goal[t] + direction, GOALS[t].length);
         } else {
           series = Math.floorMod(series + direction, SERIES.length);
         }
