@@ -33,6 +33,7 @@ public final class Texts {
           "failed.title", "Spelet kan inte startas",
           "menu.quit", "Avsluta",
           "help.failed", "Enter: avsluta",
+          "help.failed.pad", "A: avsluta",
           "lab.cannotStart", "Flyglabbet kan inte startas:",
           "lab.quitHelp", "Esc avslutar.");
 

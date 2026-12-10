@@ -143,4 +143,61 @@ class HoldOrToggleTest {
     tap(game.session.input(), "Up");
     assertEquals(1f, thrust(game.session.input(), 0), "the game's controls toggle at once");
   }
+
+  /** A duel against no one, with thrust and the ability toggled, the ship's ability chosen. */
+  private static GameSessionTest.Game toggledDuel(String equipment) {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            java.util.Map.of(),
+            choosing(InputMapperTest.shipped(), true, true),
+            System.getLogger("test"));
+    game.press("Enter");
+    if (equipment != null) {
+      game.selectNth("   skepp och utrustning", 1);
+      for (int i = 0; i < 24 && !game.value("   skepp och utrustning").contains(equipment); i++) {
+        game.press("Right");
+      }
+      assertTrue(game.value("   skepp och utrustning").contains(equipment), equipment);
+    }
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    return game;
+  }
+
+  @Test
+  @Krav("FX_R16.10")
+  void inAMatchAToggledEngineRunsAfterTheKeyIsLetGoAndStopsAtTheNextPress() {
+    GameSessionTest.Game game = toggledDuel(null);
+    for (int f = 0; f < 30; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    double still = game.session.view().ship(0).speed();
+    game.press("Up");
+    for (int f = 0; f < 60; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertTrue(game.session.view().ship(0).thrust() > 0, "the engine runs, the key let go");
+    double faster = game.session.view().ship(0).speed();
+    assertTrue(faster > still + 20, "the ship speeds up: " + still + " to " + faster);
+    game.press("Up");
+    game.session.frame(GameSessionTest.FRAME);
+    assertEquals(0.0, game.session.view().ship(0).thrust(), "the next press stops it");
+  }
+
+  @Test
+  @Krav("FX_R16.10")
+  void inAMatchAToggledBrakeStaysOnAfterTheKeyIsLetGo() {
+    GameSessionTest.Game game = toggledDuel("broms");
+    assertEquals(Ability.BRAKE, game.session.view().status(0).ability());
+    String key = InputMapperTest.shipped().players().get(0).keys().get("ABILITY");
+    game.press(key);
+    for (int f = 0; f < 10; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertTrue(game.session.view().status(0).braking(), "the brake on, the key let go");
+    game.press(key);
+    game.session.frame(GameSessionTest.FRAME);
+    assertFalse(game.session.view().status(0).braking(), "the next press turns it off");
+  }
 }

@@ -1814,4 +1814,50 @@ class GameSessionTest {
       last = x;
     }
   }
+
+  /**
+   * Every query the screen's painter makes each frame (ScreenPainter in client-gdx), at the
+   * window's two sizes: none may fail on the screen that says the game cannot start.
+   */
+  private static void paintedEveryFrame(Game game) {
+    for (int[] window : ScreenFit.WINDOWS) {
+      game.session.settings();
+      game.session.colours();
+      if (game.session.matchVisible()) {
+        game.session.panes(window[0], window[1]);
+      }
+      MenuScreen menu = game.session.menu(window[0], window[1]);
+      if (menu != null) {
+        game.session.menuArt(window[0], window[1]);
+        game.session.menuFrame(window[0], window[1]);
+      }
+    }
+  }
+
+  @Test
+  @Krav({"FX_R19.05", "FX_R07.10"})
+  void theScreenThatSaysTheGameCannotStartIsPaintedWithBrokenDataOrTextsAndAGamepad() {
+    String english =
+        new String(ClientFixtures.asset("text/en.json"), java.nio.charset.StandardCharsets.UTF_8);
+    List<Game> games =
+        List.of(
+            new Game("levels/grottan.json"),
+            new Game(
+                java.util.Map.of(
+                    "text/en.json",
+                    english
+                        .replace("    \"hud.out\" : \"Out\",\n", "")
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                InputMapperTest.shipped(),
+                System.getLogger("test")));
+    for (Game game : games) {
+      assertEquals("Spelet kan inte startas", game.menu().title());
+      paintedEveryFrame(game);
+      // A gamepad's help on the same screen, in the game's own words when the texts are broken.
+      game.session.input().gamepad(1, InputMapperTest.pad(0f, -1f, 0f));
+      game.session.frame(FRAME);
+      assertTrue(game.menu().help().contains("A"), game.menu().help());
+      paintedEveryFrame(game);
+    }
+  }
 }

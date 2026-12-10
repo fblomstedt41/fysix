@@ -78,6 +78,18 @@ public final class InputMapper {
    * @param settings the settings
    */
   public InputMapper(SettingsDef settings) {
+    this(settings, false);
+  }
+
+  /**
+   * Creates the mapper for the players' controls in the settings, keeping which device steers the
+   * menus, as when the settings change or a match ends (FX_R16.19, docs/adr/0103, addendum).
+   *
+   * @param settings the settings
+   * @param padInUse whether a gamepad steered the menus last, as {@link #padInUse()} told before
+   */
+  public InputMapper(SettingsDef settings, boolean padInUse) {
+    this.padLast = padInUse;
     this.players = settings.players();
     this.toggleThrust = settings.toggleThrust();
     this.toggleAbility = settings.toggleAbility();
@@ -332,6 +344,15 @@ public final class InputMapper {
   }
 
   /**
+   * Turns off thrust and the ability where the settings toggle them (FX_R16.10, docs/adr/0103,
+   * addendum), as when the screen changes, so that no engine runs on into the next screen.
+   */
+  public void releaseToggles() {
+    java.util.Arrays.fill(thrustOn, false);
+    java.util.Arrays.fill(abilityOn, false);
+  }
+
+  /**
    * Whether the menus are steered with a gamepad: a gamepad's button was pressed or its stick or a
    * trigger moved since the last key went down. The menus' help then names the gamepad's buttons
    * (FX_R16.19, docs/adr/0103).
@@ -357,9 +378,6 @@ public final class InputMapper {
   /** Forgets every press not yet asked about, for example when a screen changes. */
   public void clearPresses() {
     lastKey = null;
-    // What is toggled on is turned off with a new screen, so that no engine runs into the next.
-    java.util.Arrays.fill(thrustOn, false);
-    java.util.Arrays.fill(abilityOn, false);
     menuPressed.clear();
     for (Set<Action> set : pressed) {
       set.clear();
@@ -484,10 +502,13 @@ public final class InputMapper {
     Set<Action> now = held.get(player);
     // Toggled, the brake, the one ability that acts while held, stays on from one press to the
     // next; an ability that acts once per press reaches the ship at each press (docs/adr/0103).
-    boolean ability =
-        (toggleAbility && actsWhileHeld(view, slot))
-            ? abilityOn[player]
-            : now.contains(Action.ABILITY);
+    boolean holds = actsWhileHeld(view, slot);
+    if (!holds) {
+      // A ship whose ability acts once per press keeps nothing toggled, so that the brake, taken
+      // at an equipment pad, starts off.
+      abilityOn[player] = false;
+    }
+    boolean ability = (toggleAbility && holds) ? abilityOn[player] : now.contains(Action.ABILITY);
     int buttons =
         (now.contains(Action.FIRE) ? PlayerInput.BUTTON_FIRE : 0)
             | (ability ? PlayerInput.BUTTON_ABILITY : 0)

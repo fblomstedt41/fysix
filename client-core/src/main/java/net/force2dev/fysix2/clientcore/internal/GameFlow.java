@@ -81,6 +81,10 @@ public final class GameFlow {
   private final SettingsStore store;
   private SettingsDef settings;
   private InputMapper input;
+
+  /** How the interface's lines glow: the tuning's glow, or none without data. */
+  private final Glow glow;
+
   private DuelSetup setup;
   private final MenuList list = new MenuList();
   private final AudioDirector audio;
@@ -174,6 +178,9 @@ public final class GameFlow {
     this.settings =
         data == null ? settings : SettingsEditor.withMissingKeys(settings, data.shippedSettings);
     this.input = new InputMapper(this.settings);
+    // The glow of the tuning values, made once; none on the screen that says the game's files
+    // cannot be read, where there are no tuning values (docs/adr/0103, addendum).
+    this.glow = data == null ? Glow.NONE : Lights.glow(new ClientTuning(data.tuning));
     List<String> unknown = InputMapper.unknownActions(settings);
     if (!unknown.isEmpty()) {
       environment
@@ -328,12 +335,15 @@ public final class GameFlow {
     if ((next == State.MAIN || next == State.SETUP || next == State.BRIEFING)
         && (state == State.RESULTS || state == State.PAUSE)) {
       // A match played with profiles' keys is over: the settings' own keys are in force again.
-      input = new InputMapper(settings);
+      input = new InputMapper(settings, input.padInUse());
     }
     state = next;
     list.reset();
     message = "";
     input.clearPresses();
+    // What is toggled on is turned off with a new screen, so that no engine runs on into the next
+    // (docs/adr/0103, addendum).
+    input.releaseToggles();
   }
 
   /**
@@ -514,7 +524,7 @@ public final class GameFlow {
 
   private void applyControls(SettingsDef changed) {
     settings = changed;
-    input = new InputMapper(settings);
+    input = new InputMapper(settings, input.padInUse());
   }
 
   private void choose(int row) {
@@ -724,7 +734,7 @@ public final class GameFlow {
       case PAUSE -> resume();
       case SETTINGS -> {
         store.save(settings);
-        input = new InputMapper(settings);
+        input = new InputMapper(settings, input.padInUse());
         go(State.MAIN);
       }
       case CONTROLS, KEY_TEST -> {
@@ -831,7 +841,8 @@ public final class GameFlow {
     input =
         new InputMapper(
             SettingsEditor.withMissingKeys(
-                SettingsEditor.withPlayers(settings, controls), data.shippedSettings));
+                SettingsEditor.withPlayers(settings, controls), data.shippedSettings),
+            input.padInUse());
     missionPlayer = progressPlayer();
     match = new GameMatch(data, setup, input, settings, environment.build(), texts(), seated);
     hearMatch();
@@ -1521,7 +1532,7 @@ public final class GameFlow {
    * @return the glow of the tuning values
    */
   public Glow glow() {
-    return Lights.glow(new ClientTuning(data.tuning));
+    return glow;
   }
 
   /** How the lines under a menu's rows are shortened when there is not room for them all. */

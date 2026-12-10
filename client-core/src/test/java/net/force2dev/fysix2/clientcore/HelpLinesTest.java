@@ -116,4 +116,25 @@ class HelpLinesTest {
       }
     }
   }
+
+  @Test
+  @Krav("FX_R16.19")
+  void theGamepadsHelpStaysWhenTheSettingsOrAMatchAreLeftWithTheGamepad() {
+    Texts texts = ClientFixtures.texts("sv");
+    GameSessionTest.Game game = new GameSessionTest.Game();
+    padSelect(game, texts.get("main.settings"));
+    padPress(game, PadControl.A);
+    padPress(game, PadControl.START);
+    assertEquals(texts.get("main.title"), game.menu().title());
+    namesThePad(game.menu().help(), texts, "the main menu after the settings");
+    padSelect(game, texts.get("main.play"));
+    padPress(game, PadControl.A);
+    padSelect(game, texts.get("setup.start"));
+    padPress(game, PadControl.A);
+    padPress(game, PadControl.START);
+    padSelect(game, texts.get("pause.abandon"));
+    padPress(game, PadControl.A);
+    assertFalse(game.session.matchVisible(), "the match is left");
+    namesThePad(game.menu().help(), texts, "the menu after the match");
+  }
 }
