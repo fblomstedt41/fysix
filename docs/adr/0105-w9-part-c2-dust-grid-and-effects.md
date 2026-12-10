@@ -220,3 +220,5 @@ Faults planted, each caught:
 | every lens passed over | `BentLightTest` |
 
 The bounds test was seen to fail before the bounds were written; the look test could not compile before the values existed.
+
+Frame time after these fixes, at `a839665`, `caffeinate -d -i ./gradlew :desktop:frameTime` on the M1 at 1920 × 1080: mean 5.63 ms, 50th percentile 5.89 ms, 99th 8.61 ms, 99.9th 16.29 ms, longest 55.44 ms, **0.09 %** of the frames over 16.7 ms, with the full load held (200 bodies, 20 000 particles, 8 waves); the match and the picture moved on in 2.79 ms of the mean frame. Load average 72 to 66, again from the other builders.
