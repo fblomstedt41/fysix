@@ -1,5 +1,7 @@
 package net.force2dev.fysix2.clientcore.api;
 
+import net.force2dev.fysix2.format.api.SettingsDef;
+
 /**
  * The colours the game is drawn in, chosen for the player's colour vision (FX_R16.10,
  * docs/adr/0100). Each choice keeps the eight roles of {@link Palette} and each colour in its
@@ -10,7 +12,7 @@ package net.force2dev.fysix2.clientcore.api;
 public enum ColourVision {
   /** Style B's colours as the customer chose them. */
   NORMAL(
-      "normal",
+      SettingsDef.NORMAL_COLOURS,
       Palette.MINT.rgb(),
       Palette.YELLOW.rgb(),
       Palette.ROSE.rgb(),

@@ -17,6 +17,9 @@ public final class LightStage extends FullscreenStage {
 
   private final float[] colours = new float[FrameContext.MAX_LIGHTS * 3];
 
+  /** How much of each light shows on the empty ground. */
+  private final float[] hazes = new float[FrameContext.MAX_LIGHTS];
+
   /** Compiles the light shader. */
   public LightStage() {
     super("light");
@@ -36,11 +39,12 @@ public final class LightStage extends FullscreenStage {
       colours[i * 3] = used ? context.colours().red(light.colour()) : 0f;
       colours[i * 3 + 1] = used ? context.colours().green(light.colour()) : 0f;
       colours[i * 3 + 2] = used ? context.colours().blue(light.colour()) : 0f;
+      hazes[i] = used ? light.haze() : 0f;
     }
     shader.setUniformf("u_resolution", context.width(), context.height());
     shader.setUniformi("u_lightCount", active.size());
     shader.setUniform4fv("u_lights", lights, 0, lights.length);
     shader.setUniform3fv("u_colours", colours, 0, colours.length);
-    shader.setUniformf("u_haze", context.glow().haze());
+    shader.setUniform1fv("u_hazes", hazes, 0, hazes.length);
   }
 }

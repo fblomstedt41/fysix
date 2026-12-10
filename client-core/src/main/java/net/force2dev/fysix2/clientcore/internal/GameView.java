@@ -805,6 +805,7 @@ public final class GameView {
             width,
             height,
             calm,
+            (float) tuning.flashCalmProtected(),
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
               TeamMarks.add(view, camera, width, height, under);

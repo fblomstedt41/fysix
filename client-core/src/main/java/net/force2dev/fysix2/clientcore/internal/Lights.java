@@ -23,14 +23,8 @@ import net.force2dev.fysix2.sim.api.WorldView;
  */
 public final class Lights {
 
-  /** The nozzle lies this many ship radii behind the ship's middle. */
-  private static final double NOZZLE = 1.2;
-
   /** A light smaller than this many pixels across lights nothing worth drawing. */
   private static final double SMALLEST_REACH = 1.0;
-
-  /** An explosion's light is yellow for this share of its flash's life, then red. */
-  private static final double YELLOW_SHARE = 0.4;
 
   private Lights() {}
 
@@ -44,9 +38,9 @@ public final class Lights {
     return new Glow(
         (float) tuning.glowTight(),
         (float) tuning.glowWide(),
-        // A threshold above the brightest white leaves nothing to glow.
-        (float) Math.min(1.0, tuning.glowThreshold()),
-        (float) tuning.lightHaze());
+        (float) tuning.glowThreshold(),
+        (float) tuning.glowTightSpread(),
+        (float) tuning.glowWideSpread());
   }
 
   /**
@@ -107,8 +101,9 @@ public final class Lights {
         continue;
       }
       double heading = ship.heading() + ship.turnRate() * ahead;
-      double x = ship.x() + ship.velocityX() * ahead - Math.cos(heading) * ship.radius() * NOZZLE;
-      double y = ship.y() + ship.velocityY() * ahead - Math.sin(heading) * ship.radius() * NOZZLE;
+      double back = ship.radius() * tuning.lightNozzle();
+      double x = ship.x() + ship.velocityX() * ahead - Math.cos(heading) * back;
+      double y = ship.y() + ship.velocityY() * ahead - Math.sin(heading) * back;
       add(
           lights,
           camera.screenX(x, width),
@@ -116,6 +111,7 @@ public final class Lights {
           tuning.lightEngineReach() * zoom,
           Palette.YELLOW,
           tuning.lightEngine() * thrust,
+          tuning,
           width,
           height);
     }
@@ -125,8 +121,9 @@ public final class Lights {
           camera.screenX(flashes.x(i), width),
           camera.screenY(flashes.y(i), height),
           flashes.radius(i) * tuning.lightExplosionReach() * zoom,
-          flashes.ageShare(i) < YELLOW_SHARE ? Palette.YELLOW : Palette.RED,
+          flashes.ageShare(i) < tuning.lightExplosionYellow() ? Palette.YELLOW : Palette.RED,
           tuning.lightExplosion() * flashes.strength(i),
+          tuning,
           width,
           height);
     }
@@ -142,6 +139,7 @@ public final class Lights {
           body.radius() * tuning.lightStarReach() * zoom,
           Palette.YELLOW,
           tuning.lightStar(),
+          tuning,
           width,
           height);
     }
@@ -152,7 +150,7 @@ public final class Lights {
         : lights;
   }
 
-  /** Adds a light if it shines at all and reaches into the pane. */
+  /** Adds a light, with the haze of the tuning values, if it shines at all and reaches the pane. */
   private static void add(
       List<Light> lights,
       float x,
@@ -160,6 +158,7 @@ public final class Lights {
       double reach,
       Palette colour,
       double strength,
+      ClientTuning tuning,
       int width,
       int height) {
     if (strength <= 0 || reach < SMALLEST_REACH) {
@@ -168,6 +167,7 @@ public final class Lights {
     if (x + reach < 0 || x - reach > width || y + reach < 0 || y - reach > height) {
       return;
     }
-    lights.add(new Light(x, y, (float) reach, colour, (float) strength));
+    lights.add(
+        new Light(x, y, (float) reach, colour, (float) strength, (float) tuning.lightHaze()));
   }
 }

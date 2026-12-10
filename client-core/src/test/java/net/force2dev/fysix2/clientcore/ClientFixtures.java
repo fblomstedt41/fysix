@@ -176,6 +176,11 @@ final class ClientFixtures {
     v.put("light.starReach", 5.0);
     v.put("light.haze", 0.1);
     v.put("flash.calm", 0.3);
+    v.put("light.nozzle", 1.2);
+    v.put("light.explosionYellow", 0.4);
+    v.put("flash.calmProtected", 0.55);
+    v.put("glow.tightSpread", 1.0);
+    v.put("glow.wideSpread", 1.6);
     return new TuningSet(1, v);
   }
 

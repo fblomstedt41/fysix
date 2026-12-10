@@ -181,7 +181,11 @@ class ColourVisionSettingTest {
     List<Float> steady = protectedOutline(settings("normal", true));
     assertFalse(steady.isEmpty());
     for (float strength : steady) {
-      assertEquals(0.55f, strength, 0f, "steadily faint: " + steady);
+      assertEquals(
+          ClientFixtures.clientTuning().flashCalmProtected(),
+          strength,
+          1e-6,
+          "steadily faint: " + steady);
     }
   }
 }

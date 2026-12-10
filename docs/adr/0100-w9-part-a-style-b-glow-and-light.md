@@ -1,6 +1,6 @@
 # 0100 W9 part A: style B, glow and light
 
-**Status:** being written on branch `w9-a`; in force when part A is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes `clientcore.api` (`Palette`, `HudBlock`, `GameSession.menuArt` and `colours`, `Light`, `Glow`, `ColourVision`, `FrameContext`, `GamePane`, `LabSession.frame`), `client-gdx`'s `RenderStage`, standard chain and painters, the tuning format (version 9), the settings format (version 3, `SettingsDef`) and the Javadoc of `format.api.ProfilesDef`.
+**Status:** in force since part A was merged into `w9`; changed by the addendum of 2026-12-10, the reviews of part A (at the end). 2026-12-10, wave W9. Written in English at the customer's request. Changes `clientcore.api` (`Palette`, `HudBlock`, `GameSession.menuArt` and `colours`, `Light`, `Glow`, `ColourVision`, `FrameContext`, `GamePane`, `LabSession.frame`), `client-gdx`'s `RenderStage`, standard chain and painters, the tuning format (version 9), the settings format (version 3, `SettingsDef`) and the Javadoc of `format.api.ProfilesDef`.
 
 ## Context
 
@@ -247,3 +247,66 @@ Three plants proved nothing and were replaced: dropping the check that an engine
 - Two builders changing the settings format at once would both take version 3; part B's hold-or-toggle choice belongs in the same version when the parts are merged.
 - Whether the colour-vision choices work for people with impaired colour vision is computed, not seen: the simulation is a model, and only such players can say. Whether fewer flashes is enough for players sensitive to flashing only they can say.
 - Only a person can judge how the glow and the light look in motion: whether the glow pulses or smears as things move, whether a light reads as light, and whether any of it tires the eye.
+
+## Addendum, 2026-12-10: the reviews of part A
+
+Answers the image review of part A (`bildgranskare`, at `5f638a1`: O1, D1, D2) and the architecture review (`arkitekturvakt`, at `5f638a1`: D2, D3 and notes N4 to N7 and N10 to N12). Built on branch `w9-afix` from `w9` at `f007847`. The text above stands as it was decided; where this addendum changes it, this addendum holds.
+
+### A glow or a haze never washes a colour past its own full strength (O1, D1)
+
+The image review refused `game-light.png`: the flash of a mine close up was a disc of pure white in which player 2, alive, could not be seen (FX_R14.17, which is done). It refused `game-map.png` and `game-door-map.png`: the map's filled bodies came out cyan, #51FFFF to #57FFFF, not the solid #3399E0, and player 1's mark #74FFFF (FX_R14.19, at most eight colours). Both had one cause, as the review inferred: `glow.frag` added the two halos to the picture and cut each channel at full. Inside a large bright shape the halo is the shape's own bright part, 1.7 times over with the shipped steps (0.9 + 0.8), so every channel there went to full: white over a flash, cyan over the blue.
+
+The rule is now the one `Light.brighten` already kept for the light itself: **what the glow and the haze add to a point is in proportion to the room the point has left below its own full strength, (1 − its brightest channel)²**, and a sum past full is scaled back as a whole (`Glow.add`, new, and `Light.brighten`'s haze; `glow.frag` and `light.frag` compute the same). On the dark ground (#05040F) the room is 0.89, so the halo round a line and the haze round a light show nearly whole; on a colour at full strength the room is 0, so a ship's outline on a flash, a sun's body or a filled shape keep their colour. The square, not the room itself, keeps a filled body in the solid blue within a few levels of 255 (the plain room would have brightened it to #37ADFF); the glow on the ground is a tenth weaker than before.
+
+What changes in the pictures: a flash is no longer white but takes the colour of its own light, a warm cream while its light is yellow and a pink-grey when it turns red, because the light brightens and tints it and the glow no longer drives it to white. A ship on it keeps its colour: player 2's yellow, lit by the flash's yellow light and its own engine at the shipped values, is a saturated yellow-orange on a pale cream. That is told apart by saturation rather than by hue, the weakest case, and a person at the screen must judge whether it is enough in motion.
+
+Tests, each seen to fail before the change:
+
+- `LightsTest.theGlowAddsAHaloOnTheGroundButNeverWashesAColourPastItsOwnFullStrength` (FX_R14.12, FX_R14.17, FX_R14.19): player 2's yellow under the halo of a white flash at the shipped glow is exactly its yellow; the solid blue under its own halo stays within 6 levels; the ground takes more than 0.8 of a halo; a halo past full keeps its hue. Against the old rule (add, then cut at full) it failed on the yellow's green channel.
+- `LightsTest.theHazeOfALightDoesNotWashAColourAtItsFullStrength` (FX_R14.12, FX_R14.17): with the old haze it failed.
+- `GlowAndLightRenderTest.aShipOnTheLargestFlashKeepsItsColourThroughTheLightAndTheGlow` (render, FX_R14.17, FX_R14.12): the probe draws `flash.png`, a white flash 150 px in radius, larger than the 108 px of `game-light.png`, at its first brightness, with player 2's outline on its middle, through the standard chain with the explosion's light, the engine's and the glow at the shipped values. At least 60 pixels in the ship's box are in reach of player 2's yellow (hue within 15°, saturation and brightness at least 0.6), and the flash 40 px round it is not. With the old shaders: 0 pixels.
+- `GlowAndLightRenderTest.theMapsFilledBodiesKeepTheSolidBlueThroughTheGlow` (render, FX_R14.19, FX_R14.12): the probe writes where `game-map.png`'s filled bodies lie (`game-map-bodies.txt`), and each is the solid blue as strongly as the map draws it on the ground, within 16 levels. With the old shaders: #53FFFF where #2E8ACB was expected.
+
+### The haze is the light's (architecture N6)
+
+`LightStage` read the haze from the frame's `Glow`, so a frame without glow lit without haze: turning the glow off changed the light stage. The haze is now a component of each `Light` (`Light.haze`, from `light.haze`, set by `Lights` on every light it makes), and `Glow` no longer has one. `Light(x, y, reach, colour, strength)` keeps its meaning as a light with no haze. `Light.brighten` takes the haze falling on a point as a colour, each light's colour times its strength there times its haze, as `light.frag` sums it per light (`u_hazes`). `FrameContext` and `GamePane` are unchanged.
+
+### The light's and the flashes' last values in the tuning file (architecture D3)
+
+Five values that the play test may want to move were numbers in code beside their siblings in the tuning file. They are now in tuning format 9, which is still W9's one version: `TuningV8ToV9` gives a version 8 file them with the values below, the shipped file has them, and `LookTuningFormatTest` checks them on the version 8 sample.
+
+| Name | Value | Meaning | Was |
+|---|---|---|---|
+| `glow.tightSpread` | 1.0 | how far apart the tight step's blur samples lie, in pixels of its half-size copy | `GlowStage.TIGHT_SPREAD` |
+| `glow.wideSpread` | 1.6 | the same for the wide step, in pixels of its quarter-size copy | `GlowStage.WIDE_SPREAD` |
+| `light.nozzle` | 1.2 | where an engine's light sits, in ship radii behind the ship's middle | `Lights.NOZZLE` |
+| `light.explosionYellow` | 0.4 | for how much of its flash's life an explosion's light is yellow before it turns red | `Lights.YELLOW_SHARE` |
+| `flash.calmProtected` | 0.55 | how strongly a protected ship is drawn, steadily, with fewer flashes (FX_R16.10) | `GameScene.PROTECTED_CALM` |
+
+The spreads travel to `GlowStage` in the frame's `Glow`, which is now `Glow(tight, wide, threshold, tightSpread, wideSpread)`. The values are the same as before, so no picture moves by this. The style constants (`SceneBuilder.LINE`, the rim's rings, the dash, `BODY_FILL`, `Palette.GREY`) stay in code, as the review accepts, by `0100`'s decision that the look's colours and line widths are code.
+
+### Upper bounds on the new values (architecture N12)
+
+`ClientTuning.problem` now also refuses a share above 1: `glow.threshold`, `light.haze`, `light.explosionYellow`, `flash.calm` and `flash.calmProtected`, so that fewer flashes cannot make a flash brighter. A tuning file with one is refused naming the file and the value (FX_R19.05), and the lab's panel does not take it. `Lights.glow` no longer cuts the threshold at 1, since a file cannot give more. The two spreads must be greater than zero. The amounts of the glow and the strengths of the lights keep no upper bound: more than 1 has a meaning for them. `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact` changed with it, for that reason: the five shares now stop at the last notch below 1, as the gravity factors stop below 2, so they no longer come back exactly to where they started; the test names them by asking `ClientTuning.problem`, checks that they stay at most 1, and counts them among the values that end away from their start.
+
+Tests, each seen to fail first: `LookTuningFormatTest` (the five on the version 8 sample: `missing tuning value 'light.nozzle'` before the migration had them); `LightsTest`: the engine's light sits `light.nozzle` radii back and carries `light.haze`, an explosion's light is yellow for `light.explosionYellow` of its frames give or take one, a pane's frame carries the glow's spreads and its lights the haze, and `aShareOfTheLightsOrOfTheFlashesAboveWholeIsRefusedAndABlurMustSpread`; `ColourVisionSettingTest`: a protected ship is drawn steadily at `flash.calmProtected`.
+
+### The full chain's probe shows every stage (image review D2)
+
+`chain.png` and `screen.png` were drawn with `FrameContext(width, height, rings)`, which since part A means no light and no glow, so `chain.png` was byte for byte `distorted.png`, and `RenderChainTest.aShockwaveAndGlowVisiblyChangeTheImage` passed on the distortion alone. The probe now draws them through the standard chain with the front, the two lights of `lit.png` with the shipped haze, and the shipped glow, and also writes the same frame without its front (`chain-flat.png`), without its lights (`chain-unlit.png`) and without its glow (`chain-noglow.png`). The old test is renamed for what it shows, `theFullChainLooksDifferentFromThePlainWorldImage`, and `RenderChainTest.eachStageOfTheFullChainChangesTheImage` (render, FX_R14.12) asks that `chain.png` differ from each of the three in more than 0.2 % of its pixels by more than 8 levels. With the old frame it failed: `chain-unlit.png` was the same as `chain.png` to the last pixel. `RenderProbe`'s Javadoc names the four stages. `chain.png` and `screen.png` therefore move and return to the image review; this branch installs no reference.
+
+### The lab's frame takes the colour vision (architecture N4)
+
+`LabMode` in `desktop` took `LabSession.frame(width, height)` and rebuilt the `FrameContext` to put the colours for the player's colour vision in, so the decision of which colours the lab draws in sat in `desktop`. `LabSession.frame(width, height, colours)` now takes them and returns the whole frame, and `LabMode` renders it as it is; a stopped lab gives `FrameContext.plain` in those colours. `desktop` no longer calls a `FrameContext` constructor, which the review's proposed build rule (its D1) needs first; the rule itself is not added here. Test: `LabSessionTest.theLabsFrameIsDrawnInTheColoursForThePlayersColourVision` (FX_R16.10), each colour vision on the frame with the engine's light, and on a stopped lab's; it did not compile before the change.
+
+### Smaller notes of the architecture review
+
+- **N5, `Light.falloff`, `Light.brighten`, `Light.at` and now `Glow.add`** are public but not called by production code. They are deliberate: they are the specification of what `light.frag` and `glow.frag` compute, written once in `client-core` where a fast test can hold them, and the render tests (`GlowAndLightRenderTest`) hold the shaders to them pixel by pixel (`lit.png`) or by the property they promise (`flash.png`, the map's bodies). A later sweep for unused public code (FX_R18.11) must not remove them.
+- **N7, four Javadoc comments that did not match the code:** `GlowStage` now says the wide step's samples lie as far apart as the frame's glow says, 1.6 pixels of its copy as shipped, not "twice as wide"; `DrawListPainter` says the full-strength strip is the line's width less one pixel; `GamePane.frame()` names the colours it carries; and `SettingsDef`'s constructor in version 1's shape says it gives style B's own colours and every flash.
+- **N10, the `FormatVersion` row of `granssnitt.md`:** it now reads "avstämning 9 (one version for W9: the glow, the light and fewer flashes, …; version 8 was W8's one version: …)", where it read as if 9 were W8's one version. `FormatVersionRowTest` reads the numbers outside the parentheses and still passes.
+- **N11, the word `"normal"`** is written once, `SettingsDef.NORMAL_COLOURS` (new, `format.api`), the first of `COLOUR_VISIONS`; `SettingsDef`'s constructor in version 1's shape, `SettingsStore`, `SettingsV2ToV3` and `ColourVision.NORMAL` use it. Nothing behaves differently, so no test was added; `ColourVisionTest` and `AccessibilitySettingsFormatTest` still pass.
+
+**Left as they are**, as the review allows: D1, the merge hazard with part F, is a note for the merge, which has been done (`f007847`): `Game.drawMatch` renders `pane.frame()` and paints the overlay in `pane.colours()`, read in the source, not run; its proposed archtest rule against `FrameContext` constructors in `desktop` and `client-gdx` main is not added (N4 makes it possible; `OverlayPainter` and `EditorScreen` use `FrameContext.plain`, which the rule would allow). N1 (frozen items changed by decision, and `0036`'s question answered by `RenderStage.prepare`: yes, a stage may own targets of its own) and N2 (`moduler.md` in a later commit) are process, recorded here. N3 (`GameView.particles()`) was the merge's. N8 (the two migrations' policies for a new name in an old file) and N9 (the format tests that compare with the whole shipped file, which part B's and the play test's changes will break) are left for whoever changes those files next. The proposed build rules 2 and 3 (that `ColourVision` keeps the ground, blue and white, which `ColourVisionTest` already asks; and an archtest rule on `Palette.red/green/blue`) are not added.
+
+**What these changes do to the pictures:** every game image moves a little, since the glow on the ground is about a tenth weaker and full-strength colours no longer take a halo; the flashes, the map's bodies, the suns' bodies and `chain.png` and `screen.png` move most. No reference is installed on this branch; all return to the image review.
+

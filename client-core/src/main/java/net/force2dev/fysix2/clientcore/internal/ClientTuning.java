@@ -61,6 +61,11 @@ public final class ClientTuning {
   private double lightStarReach;
   private double lightHaze;
   private double flashCalm;
+  private double glowTightSpread;
+  private double glowWideSpread;
+  private double lightNozzle;
+  private double lightExplosionYellow;
+  private double flashCalmProtected;
 
   /**
    * The names of the values the client uses.
@@ -120,7 +125,12 @@ public final class ClientTuning {
         "light.star",
         "light.starReach",
         "light.haze",
-        "flash.calm");
+        "flash.calm",
+        "glow.tightSpread",
+        "glow.wideSpread",
+        "light.nozzle",
+        "light.explosionYellow",
+        "flash.calmProtected");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -146,7 +156,18 @@ public final class ClientTuning {
           "feat.shownSeconds",
           "light.engineReach",
           "light.explosionReach",
-          "light.starReach");
+          "light.starReach",
+          "glow.tightSpread",
+          "glow.wideSpread");
+
+  /** The values that are shares of a whole and so may not be more than 1 (FX_R19.05). */
+  private static final List<String> AT_MOST_WHOLE =
+      List.of(
+          "glow.threshold",
+          "light.haze",
+          "light.explosionYellow",
+          "flash.calm",
+          "flash.calmProtected");
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -161,6 +182,9 @@ public final class ClientTuning {
     }
     if (value == 0 && POSITIVE.contains(name)) {
       return "must be greater than zero";
+    }
+    if (value > 1 && AT_MOST_WHOLE.contains(name)) {
+      return "is a share and must be at most 1: " + value;
     }
     return "";
   }
@@ -259,6 +283,11 @@ public final class ClientTuning {
     lightStarReach = set.value("light.starReach");
     lightHaze = set.value("light.haze");
     flashCalm = set.value("flash.calm");
+    glowTightSpread = set.value("glow.tightSpread");
+    glowWideSpread = set.value("glow.wideSpread");
+    lightNozzle = set.value("light.nozzle");
+    lightExplosionYellow = set.value("light.explosionYellow");
+    flashCalmProtected = set.value("flash.calmProtected");
   }
 
   /**
@@ -322,6 +351,11 @@ public final class ClientTuning {
       case "light.starReach" -> lightStarReach = value;
       case "light.haze" -> lightHaze = value;
       case "flash.calm" -> flashCalm = value;
+      case "glow.tightSpread" -> glowTightSpread = value;
+      case "glow.wideSpread" -> glowWideSpread = value;
+      case "light.nozzle" -> lightNozzle = value;
+      case "light.explosionYellow" -> lightExplosionYellow = value;
+      case "flash.calmProtected" -> flashCalmProtected = value;
       default -> {
         return false;
       }
@@ -804,5 +838,54 @@ public final class ClientTuning {
    */
   public double flashCalm() {
     return flashCalm;
+  }
+
+  /**
+   * How far apart the samples of the tight step's blur lie, in pixels of its half-size copy
+   * (FX_R14.12): the wider, the wider and softer the tight halo.
+   *
+   * @return pixels of the copy
+   */
+  public double glowTightSpread() {
+    return glowTightSpread;
+  }
+
+  /**
+   * How far apart the samples of the wide step's blur lie, in pixels of its quarter-size copy
+   * (FX_R14.12).
+   *
+   * @return pixels of the copy
+   */
+  public double glowWideSpread() {
+    return glowWideSpread;
+  }
+
+  /**
+   * Where an engine's light sits: this many ship radii behind the ship's middle (FX_R14.12).
+   *
+   * @return ship radii
+   */
+  public double lightNozzle() {
+    return lightNozzle;
+  }
+
+  /**
+   * For how much of its flash's life an explosion's light is yellow before it turns red
+   * (FX_R14.12).
+   *
+   * @return a share, 0 to 1
+   */
+  public double lightExplosionYellow() {
+    return lightExplosionYellow;
+  }
+
+  /**
+   * How strongly a protected ship is drawn, steadily instead of blinking, with fewer flashes
+   * (FX_R16.10).
+   *
+   * @return a share of its strength, 0 to 1
+   */
+  public double flashCalmProtected() {
+    return flashCalmProtected;
   }
 }

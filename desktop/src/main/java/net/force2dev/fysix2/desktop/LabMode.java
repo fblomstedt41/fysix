@@ -11,7 +11,6 @@ import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.Controls;
-import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.FrameTimer;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 
@@ -92,11 +91,8 @@ final class LabMode {
         Gdx.graphics.getFramesPerSecond(),
         () -> {
           painter.show(lab.scene(width, height));
-          FrameContext frame = lab.frame(width, height);
           // The lab is drawn in the colours for the player's colour vision too (FX_R16.10).
-          pipeline.render(
-              new FrameContext(
-                  width, height, frame.rings(), frame.lights(), frame.glow(), colours));
+          pipeline.render(lab.frame(width, height, colours));
           pipeline.present(width, height, this::drawInterface);
         });
     return true;

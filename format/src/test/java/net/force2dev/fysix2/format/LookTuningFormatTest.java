@@ -33,6 +33,13 @@ class LookTuningFormatTest {
     assertEquals(0.08, old.value("glow.threshold"));
     assertEquals(70.0, old.value("light.engineReach"));
     assertEquals(5.0, old.value("light.starReach"));
+    // And, since the reviews of part A, the light's and the flashes' last values and the blur's
+    // spreads (docs/adr/0100, addendum 2026-12-10).
+    assertEquals(1.2, old.value("light.nozzle"));
+    assertEquals(0.4, old.value("light.explosionYellow"));
+    assertEquals(0.55, old.value("flash.calmProtected"));
+    assertEquals(1.0, old.value("glow.tightSpread"));
+    assertEquals(1.6, old.value("glow.wideSpread"));
     // And W9's part C1's: the shadow of a wave, a loose object's inertia and the friction of an
     // impact with one (docs/adr/0104).
     assertEquals(0.4, old.value("wave.shadowShare"));
