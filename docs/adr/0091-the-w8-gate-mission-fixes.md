@@ -59,9 +59,9 @@ A lone player's Samlaren is played as before: a ship lost with crystals on board
 
 | The flight | Test | Before | After |
 |---|---|---|---|
-| Plan B: hangar, bow, generator, then `babord3` and the core from port | `theTurretAndTheEngineAreNotKnockedOutForThePlayerByBlowingUpTheCoreFirst` | **won** at 81.8 s with three stars (the reviewer: 81.8 s) | lost at 81.8 s, told `för tidigt` |
+| Plan B: hangar, bow, generator, then `babord3` and the core from port | `theTurretAndTheEngineAreNotKnockedOutForThePlayerByBlowingUpTheCoreFirst` | **won** at 81.8 s with three stars (the reviewer: 81.8 s) | lost at 81.8 s, told `för tidigt` (81.1 s on the final files, without the planet, D4) |
 | Plan A: hangar, bow, generator, the engine and the core from astern; the turret skipped | (flown with the probe, not kept as a test: the same event ends it) | **won** at 107.3 s with one star (107.3 s) | lost at 107.3 s, told `för tidigt` |
-| The script | `belagringenIsWonFromTheMenuPartByPart` | won at 94.7 s with three stars | the same |
+| The script | `belagringenIsWonFromTheMenuPartByPart` | won at 94.7 s with three stars | the same (93.0 s on the final files) |
 
 ### D3 Belägringen: the text after the engine names the core's open side
 
@@ -69,7 +69,7 @@ A lone player's Samlaren is played as before: a ship lost with crystals on board
 
 **The test** (`theTextAfterTheEngineSendsThePlayerToTheSideTheCoreIsOpenFrom`) reads the side the text names ("bakifrån" or "framifrån") and flies a pilot that does what the texts say: hangar, bow and generator from ahead, the turret from above and astern, the engine from astern, and the core from the side named. It asks that the mission is won and the core goes within 20 s of the engine.
 - **Before:** the core from ahead went 58.5 s after the engine (86.9 → 145.4 s), won with one star (the reviewer: 58.4 s).
-- **After:** 7.8 s after it (86.9 → 94.7 s), won with three stars.
+- **After:** 7.8 s after it (86.9 → 94.7 s), won with three stars. On the final files, without the planet (D4): 7.7 s (85.3 → 93.0 s), where the core from ahead takes 46.8 s.
 
 ### D4 Belägringen: its gravity's role corrected to none, and the planet taken away
 
@@ -82,7 +82,6 @@ So the planet shelters from nothing the mission has, and a stated role nobody ne
 **The test** (`BelagringenTest.theLevelCallsItsGravityAShelterOnlyIfABodyStandsWithinTheTurretsReachOfTheirTrack`) works out from the files each turret's track along the mother ship's path (the carrier's parts, the path, the turret's weapon), and how near each body's surface comes to it. A body within the turrets' reach must stand there exactly when the level's role is `shelter` and when the briefing and the description say "ett skydd".
 - **Before:** the nearest body's surface was 998 e from a turret's track, and the level and the briefing called it a shelter: failed.
 - **After:** no body; the role is `none`; nothing promises a shelter. `ShippedLevelsTest` asks that nothing pulls on a level whose role is none.
-
 
 ### D6 Snålskjuts: a ship out of the pull just under the lane's speed may still top up
 
@@ -138,6 +137,15 @@ Not judged by a test: Fyrklövern's "planeterna står mellan lagen" (their start
 - **Snålskjuts' `leden`** ("In i fyrleden i under 450: för sakta. Försöket är över.") is the same kind of text as `sakta` was: the lane takes a ship that reaches its speed anywhere inside it, so one that comes in slow with fuel left could still top up there. No flight of the reviewer's or mine did that, and the text was not changed without one.
 - **Snålskjuts' N1** (the burn from 30.5 s waits 46 s for the clock) is the wide loop `0077` names; not touched.
 
+## Consequences
+
+- **The rule of D1 touches `sim.internal.Mission`** (a pickup's state "lost with its ship", what the trigger `lost` counts as needed). No `api` type changes; `granssnitt.md`'s row of `MatchSetup` says it. Only Samlaren among the shipped missions has pickups, so no other shipped mission plays differently. No reference sum moved: `DeterminismTest`, `MatchDeterminismTest` and `flight.replay` are no missions and pass unchanged. The flight lab was not run: it has no mission, and nothing of the physics changed.
+- **Tests added:** `sim`: one (`MissionPlayersTest`); `client-core`: four in the new `SamlarenTogetherTest`, three in `BelagringenTest`, one in `SnalskjutsTest`, one in `ShippedLevelsTest`, one in `TeamLevelsTest`. `MissionRun.together` gained a look at each frame, and its result the mission's time and each player's lives; `Siege` can follow a test's plan of parts and sides. `./gradlew cleanTest cleanTimedTest quick --no-build-cache` on the final files: 65 s, at a load average of 20 to 42 from other builders' work. By their classes' own times in that run, `BelagringenTest` takes 33.7 s (five tests, each a flight of up to 145 s of the mission; `0087` measured it at 15.9 s with two), `SamlarenTogetherTest` 14.3 s, `SnalskjutsTest` 5.5 s, and the rest about a second each. The classes run side by side, so `BelagringenTest` is now among the longest and bounds `client-core`'s share of `quick`.
+- **The mission scripts' runs, on the final files:** Samlaren 40.8 s, 8.47 fuel, three stars; Belägringen 93.0 s, 29 damage, three stars; Snålskjuts 34.3 s, 2.40 fuel, three stars. Each keeps more than a quarter to spare on its third star's limits (`ShippedMissionsTest`).
+- **The slow chaos run** (`./gradlew :client-core:slowTest --tests '*ShippedMissionChaosTest*'`, 421 s at a load average of 34 to 66) passes on the final files. From the report (`client-core/build/chaos/uppdrag.md`): after 60 s of chaos, Samlaren was over in 15 runs of 100 (all by `lasten förlorad`), and the script won 83 of the 85 it was handed (2 lost by `lasten förlorad`); Belägringen was over in 64 (all on lives), and the script won 24 of 36 (7 lost on lives, 5 at the station), none ended by `kärnan för tidigt`; Snålskjuts was over in all 100 on the fuel goal, as before. After 5 s, the script won every mission but Snålskjuts (1 of 17, the rest on lives and `slut`), Tjuven (22 of 35), Budet (30 of 37), Krökta skott (39 of 40) and Samlaren (39 of 40, one lost by `lasten förlorad`). No run was failed for a ship held down.
+- **Images:** no reference image changes. Kristallringen's start points moved, so the probe image `game-mission-together.png` (Samlaren flown by two, not a reference) will show the ships 350 e farther west. Nothing was rendered here.
+- **Merging:** besides the mission and level files and their tests, this touches `Mission.java` in `sim` and `MissionRun.java`, `Siege.java` and the shipped-level tests in `client-core`. The team levels' fuel and pads are untouched; five of their descriptions and Vågskålen's role changed.
+
 ## Questions for the customer
 
 1. **Samlaren together: a loaded ship lost ends the mission for every player**, as it does for a lone player. Or shall a loaded ship's crystals go back to the ring and the ship lose only its life, which would be gentler for two to four beginners? The second would be another rule of the simulation, or a mission format that can put a pickup back.
@@ -146,4 +154,4 @@ Not judged by a test: Fyrklövern's "planeterna står mellan lagen" (their start
 
 ## What only a person can judge
 
-Whether a player who reads `sakta` tops up in time, within the six seconds; whether two to four people find Samlaren fair when one of them can end it for all by diving with a load; whether the new texts are read and understood.
+Whether a player who reads `sakta` tops up in time, within the six seconds; whether two to four people find Samlaren fair when one of them can end it for all by diving with a load; whether a player who blows up Belägringen's core too early understands `för tidigt` beside a list of goals that shows the turret and the engine ticked; whether Belägringen looks the poorer without its planet; whether the new texts and descriptions are read and understood, and whether they match the levels as a person sees them (no image was looked at here).
