@@ -270,15 +270,28 @@ class ShippedMissionChaosTest {
       // The script does take over: of the runs handed to it still going on, it wins at least
       // one in each mission. A mission that random thrust loses by its own rule is the
       // exception, since that is an end and no lock: one that limits the fuel, whatever the
-      // chaos; and, after more than a short push, one in which the engine must not be heard.
-      List<MissionDef.Goal> goals = MissionRun.mission(entry.getKey()).goals();
+      // chaos; one that a wave of its own ends lost when the wave comes to a zone, set off at a
+      // time, so that random flight while it comes loses it (Flykten, docs/adr/0104); and,
+      // after more than a short push, one in which the engine must not be heard.
+      MissionDef mission = MissionRun.mission(entry.getKey());
+      List<MissionDef.Goal> goals = mission.goals();
       boolean limited = goals.stream().anyMatch(goal -> goal.required() && goal.fuelLimit() > 0);
+      boolean waved =
+          mission.events().stream()
+              .anyMatch(
+                  event ->
+                      event.when().type().equals(MissionDef.Trigger.SHOCKWAVE)
+                          && event.actions().stream()
+                              .anyMatch(
+                                  a ->
+                                      a.type().equals(MissionDef.Action.END)
+                                          && a.option().equals("lost")));
       boolean heard =
           seconds >= 30
               && goals.stream()
                   .anyMatch(goal -> goal.required() && goal.type().equals(MissionDef.Goal.UNSEEN));
       assertTrue(
-          limited || heard || entry.getValue().wonByScript > 0,
+          limited || waved || heard || entry.getValue().wonByScript > 0,
           entry.getKey()
               + " was never won by its script after the chaos, in "
               + seeds

@@ -61,6 +61,7 @@ final class MissionScripts {
     scripts.put("missions/rivningen.json", MissionScripts::rivningen);
     scripts.put("missions/tjuven.json", MissionScripts::tjuven);
     scripts.put("missions/belagringen.json", MissionScripts::belagringen);
+    scripts.put("missions/flykten.json", MissionScripts::flykten);
     return scripts;
   }
 
@@ -158,6 +159,28 @@ final class MissionScripts {
             new Point(gate.x(), gate.y()),
             moon.radius() * 1.8,
             new Point(hub.x(), hub.y()));
+    return flight -> {
+      if (flight.flying()) {
+        sling.fly(flight);
+      }
+    };
+  }
+
+  /**
+   * Flykten (docs/adr/0104): from where the ship starts, at once, a sling past the star's flank
+   * with the engine on, clear of its heat, toward the middle of the system's edge in the east; out
+   * over the edge before the star's world wave comes there.
+   */
+  static MissionPilot flykten(MissionDef mission, LevelDef level) {
+    BodyDef star = body(level, "Novan");
+    SpawnDef start = level.spawns().get(0);
+    Sling sling =
+        new Sling(
+            star.id(),
+            new Point(start.x(), start.y()),
+            middle(level, "systemgränsen"),
+            star.star().reach() * 1.4,
+            null);
     return flight -> {
       if (flight.flying()) {
         sling.fly(flight);

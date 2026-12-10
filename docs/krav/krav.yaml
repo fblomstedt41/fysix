@@ -409,7 +409,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R04.26
     text: "Krock, studs och landning mot en kropp i rörelse ska räknas mot ytans egen hastighet i kontaktpunkten."
     prio: Ska
@@ -1879,7 +1879,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R14.07
     text: "Motorstoftet ska byta färg med åldern, från vitt och gult vid munstycket över rött till grått, och tona till genomskinligt under sin livstid."
     prio: Ska
@@ -1963,7 +1963,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R15.01
     text: "Motorn ska ha ett oavbrutet ljud som följer gaspådraget i styrka och ton, och vara spelets djupaste ljud."
     prio: Ska

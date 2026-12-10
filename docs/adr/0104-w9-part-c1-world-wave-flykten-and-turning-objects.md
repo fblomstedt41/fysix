@@ -1,6 +1,6 @@
 # 0104 W9 part C1: the world wave, Flykten and objects that turn
 
-**Status:** being written on branch `w9-c1`; in force when part C1 is merged into `w9`. 2026-12-10, wave W9, part C (`0099`), its first half; the visual effects of part C are C2's. Written in English at the customer's request. Changes `sim.api` (`FreeBodyState.angle` and `spin`, an addition as `0034` counts them, with the old constructor kept), `format.api` (`MissionDef.Action.WORLD_WAVE`, a new word of the action `explode` in mission format 1, `MissionFields`, `MissionChecks`), the tuning format within version 9 (three names), and the simulation. This note is written in steps with the part's commits: the physics; and the mission Flykten.
+**Status:** written on branch `w9-c1`; in force when part C1 is merged into `w9`. 2026-12-10, wave W9, part C (`0099`), its first half; the visual effects of part C are C2's. Written in English at the customer's request. Changes `sim.api` (`FreeBodyState.angle` and `spin`, an addition as `0034` counts them, with the old constructor kept), `format.api` (`MissionDef.Action.WORLD_WAVE`, a new word of the action `explode` in mission format 1, `MissionFields`, `MissionChecks`), the tuning format within version 9 (three names), and the simulation. This note was written in steps with the part's commits: the physics; and the mission Flykten, with a new level and its place in the campaign.
 
 ## Context
 
@@ -36,6 +36,29 @@
 - **Why the rolling is slowed by the friction left.** Without it a rolling object would roll on forever, and in a frame that moves, such as a probe lying on a comet in orbit, it would roll round the comet instead of staying where it lies (Kometen was won in 61.7 s with two stars in a first try without it, against 44.5 s and three stars before W9). The rolling is slowed far more than a real ball's would be; the game wants things to come to rest on planets as they did.
 - **Drawn.** An asteroid's outline is drawn turned by its angle (`SceneBuilder`); a round stone is a disc and shows no turn.
 - **No level field.** Nothing starts turning; the level format gets no field for a spin, since no level needs one.
+
+### Flykten
+
+**The idea.** The star Novan is about to explode. Ten seconds after the start its world wave goes out through the whole level, and it destroys what it catches inside the system's edge in the east. The star stands between the ship and the edge. The engine alone, round the star outside its strong pull, is too slow; a sling past the star's flank with the engine on gets out in time. The level's role for gravity is `sling` (FX_R01.08).
+
+**Why the sling is faster.** Near a body the engine may take a ship to the soft cap plus the escape speed where it is (FX_R04.15), and within a body's range speed above the soft cap does not fall back. So a dive at the star's flank with the engine on reaches some 900 e/s, where open space allows 450, and the star's pull, which the ship climbs out of, takes less than the dive gave (the Oberth effect). Novan also gives the game's sling bonus (`slingBonus` 0.2, FX_R04.14): a ship that swings round it, coming in fast enough and not touching it, gains a share of its speed by how far round it went. The script's pass swings 121° and gains 108 e/s.
+
+**The level, `levels/novan.json`** (level format 9, the music `pursuit`):
+
+- a field of 24 000 × 9 000 e with a soft edge; Novan at (3 000, 4 500), radius 250, surface gravity 900, falloff 2, range 7 000, a star's heat of 40 a second within 400 e of its centre (FX_R07.03.02), sling bonus 0.2;
+- the ship starts at rest 1 500 e west of the star's centre, nose east; the pull there is 25 e/s², and a ship that does nothing falls into the star in 8 s;
+- the zone `systemgränsen`, the system's edge: x 6 000 to 7 000, y 1 500 to 7 500, 3 000 e east of the star at its nearest;
+- the zone `vapenlåset` over the field and 1 200 e beyond, where no weapon fires (`ZoneDef.noFire`), as in Bärgning: no recoil as an engine and no bomb as a push (`0077`).
+
+The field is long so that the world wave, with the mission's largest impulse (20 000, `MissionChecks`' most), is deadly as far as the edge: its reach is 21 477 e, it hurts within a quarter of that, and at the edge's nearest point it does 177 points to a ship, more than the fighter's hull and shield together (150). Beyond the edge the wave throws what it meets and sweeps on to the far corner, 27 s after it started.
+
+**The mission, `missions/flykten.json`** (mission format 1): the fighter with no equipment, its weapons locked by the zone, one life, a clock of 40 s that never comes into play. The events: the start's text; at 6 s "Fyra sekunder kvar!"; at 10 s the flag `novan gick`, the world wave from the star's centre with impulse 20 000, and its text; and when the wave comes to `systemgränsen`, the text "Tryckvågen nådde systemgränsen före dig." and the mission lost. The one goal, `ut`: reach `systemgränsen`. Stars: the second asks for at most 60 damage, the third for at most 11 s and 10 damage (the star's heat). The texts are in Swedish, as every shipped mission's; missions have no text keys, and English names of missions and levels are part B's (FX_R16.09).
+
+**How it is lost.** By the wave coming to the edge before the ship (at 13.75 s), whatever the ship is doing; by a ship destroyed, by the wave, the star's surface or its heat, since it has one life. A ship the wave catches inside the edge is destroyed, so none is thrown over the edge by the wave that caught it; a ship far off, which the wave does not harm, has lost when the wave comes to the edge.
+
+**In the campaign.** After Samlaren, as the last mission of the branch of the tether and of flight (Bogseringen, Kometen, Bärgning, Samlaren); the other branch ends with Belägringen's battle. It asks for a sling past a body that stands still, harder than Slungan's, under a clock, and a pilot who has come that far has flown every manoeuvre it needs. The campaign's description says so. Each mission is still opened by one (`0077`).
+
+**Proven by the scripted pilot** (`MissionScripts.flykten`): from the start, at once, `Sling` past the star's flank 560 e from its centre (1.4 times the heat's reach), engine on, toward the middle of the edge. It wins in 7.6 s, with 7.1 units of fuel and no damage, with three stars, before the wave is set off; its fastest is 907 e/s. From the menu (`FlyktenTest.flyktenIsWonFromTheMenu…`) and in `ShippedMissionsTest`, the editor's check and its saving the files byte for byte among them.
 
 ### The values
 
@@ -99,6 +122,29 @@ On the way it showed a fault of the first build, and the grace of 1 e above is i
 
 The tests of the shadow and of the world wave were run before the code and failed (the shadow's push was the open one's; the word `world` was refused); the tests of the turn failed to compile before `FreeBodyState` had its angle and spin.
 
+### Flykten's tests
+
+- `FlyktenTest`:
+  - won from the menu by the script with three stars, before the wave is set off;
+  - the wave is a world wave from the star's centre, told at 10 s with the farthest corner for its reach, and where it first comes to the edge it does more than the fighter's hull and shield;
+  - the shortcut of riding the wave: a ship that waits just inside the edge, at two places, is destroyed, and one far off to the north-west is unharmed and has lost as the wave comes to the edge, at 13.75 s, told why on the board;
+  - the way round outside the star's pull, with the engine alone at 500, 700 and 900 e/s, never nearer than 1 000 e, is not won; a pilot who does nothing falls into the star; the script's sling passes within 600 e, faster than the soft cap by 300 e/s, gets the star's sling bonus and takes no damage.
+- `ShippedMissionsTest`: the script's three stars and the limits' margins, the editor's check and files, the campaign's order, and Novan among the bodies a ship cannot lift from, whose heat takes it.
+- `ShippedMissionChaosTest` (quick, three seeds of 20 s): never locked. The run's rule that the script must win one run in each mission has a third exception, beside a limit on fuel and a guard who hears: a mission that a wave of its own ends lost when the wave comes to a zone. Random flight while the wave comes loses Flykten, which is an end and no lock; in the quick run it is over before the script takes over. The slow run (`slow`) was not run here.
+- `SetupFitTest`, `AudioTest`'s inventory (`docs/material.md`) and the tester's progress file (`tools/playtest/framsteg-alla-oppna.json`) name the new files.
+
+**Faults planted** in the mission's file, one at a time, each caught: the wave's impulse 8 000 (the edge is no longer deadly: the test of the edge, and the ship waiting by it, which is not destroyed); the loss tied to the weapon lock's zone, which the wave reaches at once (the ship far off loses at 10 s, not as the wave comes to the edge); the star exploding at 30 s (the way round wins).
+
+### What only a person can judge of Flykten
+
+- Whether ten seconds and the two texts are enough for a player who has just read the briefing to understand what to do, and whether the sling feels like the way out or like a trick. The script's 7.6 s leaves 6 s to the wave's coming to the edge; a person will be slower and less exact.
+- Whether a player who is a little late sees the wave coming and feels chased by it, and whether one who wins before 10 s, as the script does, misses the explosion; the wave is not seen by a pilot who has left already. Moving the explosion earlier makes the mission harder; it is one number in the mission's file.
+- Whether being destroyed by a wave one has not seen yet, inside the edge, is fair.
+- How the explosion and the wave look (part C2's effects, W9's human check), and the star's heat near the pass.
+
 ## Requirements
 
-- FX_R14.20, FX_R14.06 and FX_R04.25: `pågår` while the part is built.
+- **FX_R14.20** `klar`: `WorldWaveTest` shows the world wave reaching the whole level and set off by a mission, and `FlyktenTest` a shipped mission setting it off. How it looks is the human check's, for Flykten.
+- **FX_R14.06** `klar`: `WaveShadowTest`, the push damped behind walls and bodies.
+- **FX_R04.25** `klar`: `TurningObjectsTest`, loose objects that turn and get their spin from walls, bodies, objects and ships; `CameraAndSceneTest`, an asteroid drawn turned.
+- FX_R09.16 stays `pågår`, as `0077` left it.
