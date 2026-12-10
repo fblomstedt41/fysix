@@ -70,8 +70,11 @@ class TextBackdropTest {
     return boxes;
   }
 
-  private static List<float[]> hudBoxes(GamePane pane) {
-    ScreenLayout.Hud at = new ScreenLayout.Hud(pane.width(), pane.height(), 1.0);
+  /** The text sizes measured: the standard, one between and the largest the settings offer. */
+  private static final double[] SIZES = {1.0, 1.5, 2.0};
+
+  private static List<float[]> hudBoxes(GamePane pane, double size) {
+    ScreenLayout.Hud at = new ScreenLayout.Hud(pane.width(), pane.height(), size);
     List<float[]> boxes = new ArrayList<>();
     for (HudBlock block : pane.hud()) {
       float top = at.top(block.corner(), block.lines().size());
@@ -148,11 +151,11 @@ class TextBackdropTest {
     assertTrue(contrast >= READABLE, "the help over white on the backdrop: " + contrast);
   }
 
-  private static GameSessionTest.Game missionWonAfterASecond() {
+  private static GameSessionTest.Game missionWonAfterASecond(double size) {
     GameSessionTest.Game game =
         new GameSessionTest.Game(
             Map.of("missions/prov.json", MissionGameTest.wonAfterASecond()),
-            InputMapperTest.shipped(),
+            LanguageTest.speaking("sv", size),
             System.getLogger("test"));
     game.press("Enter");
     game.select("Läge");
@@ -168,7 +171,13 @@ class TextBackdropTest {
   @Test
   @Krav("FX_R16.20")
   void thePauseAndTheResultsOverTheWorldStandOnABackdropThatKeepsThemReadable() {
-    GameSessionTest.Game game = missionWonAfterASecond();
+    for (double size : SIZES) {
+      pauseAndResults(size);
+    }
+  }
+
+  private static void pauseAndResults(double size) {
+    GameSessionTest.Game game = missionWonAfterASecond(size);
     game.session.frame(GameSessionTest.FRAME);
     game.press("Escape");
     List<String> seen = new ArrayList<>();
@@ -180,12 +189,14 @@ class TextBackdropTest {
       assertTrue(game.session.matchVisible(), screen + " is shown over the match");
       for (int[] window : ScreenFit.WINDOWS) {
         MenuScreen menu = game.session.menu(window[0], window[1]);
-        ScreenLayout.Menu at = new ScreenLayout.Menu(window[0], window[1], 1.0);
+        ScreenLayout.Menu at = new ScreenLayout.Menu(window[0], window[1], size);
         DrawList art = game.session.menuArt(window[0], window[1]);
         List<DrawList.Panel> panels = panels(art);
         assertFalse(panels.isEmpty(), screen + " has a backdrop");
         assertEquals(
-            List.of(), uncovered(panels, menuBoxes(menu, at)), screen + ": text off the backdrop");
+            List.of(),
+            uncovered(panels, menuBoxes(menu, at)),
+            screen + " at " + size + ": text off the backdrop");
         panels.forEach(TextBackdropTest::readableOverWhite);
       }
       seen.add(screen);
@@ -205,13 +216,22 @@ class TextBackdropTest {
   @Test
   @Krav("FX_R16.20")
   void everyDisplayOverTheWorldStandsOnABackdropDrawnBeforeTheRadar() {
-    GameSessionTest.Game game = missionWonAfterASecond();
+    for (double size : SIZES) {
+      displays(size);
+    }
+  }
+
+  private static void displays(double size) {
+    GameSessionTest.Game game = missionWonAfterASecond(size);
     game.session.frame(GameSessionTest.FRAME);
     for (int[] window : ScreenFit.WINDOWS) {
       for (GamePane pane : game.session.panes(window[0], window[1])) {
         List<DrawList.Panel> panels = panels(pane.overlay());
         assertFalse(panels.isEmpty(), "the display has a backdrop");
-        assertEquals(List.of(), uncovered(panels, hudBoxes(pane)), "a line off its backdrop");
+        assertEquals(
+            List.of(),
+            uncovered(panels, hudBoxes(pane, size)),
+            "a line off its backdrop at " + size);
         // The backdrops come first, so that the radar and the arrows are drawn over them.
         for (int i = 0; i < panels.size(); i++) {
           assertTrue(pane.overlay().shapes().get(i) instanceof DrawList.Panel, "drawn first");
@@ -239,6 +259,6 @@ class TextBackdropTest {
     assertTrue(game.session.matchVisible(), editor.status());
     GamePane pane = game.session.panes(1280, 720).get(0);
     assertTrue(pane.hud().stream().anyMatch(block -> block.corner() == 1), "the panel is shown");
-    assertEquals(List.of(), uncovered(panels(pane.overlay()), hudBoxes(pane)));
+    assertEquals(List.of(), uncovered(panels(pane.overlay()), hudBoxes(pane, 1.0)));
   }
 }

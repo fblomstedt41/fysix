@@ -200,4 +200,21 @@ class HoldOrToggleTest {
     game.session.frame(GameSessionTest.FRAME);
     assertFalse(game.session.view().status(0).braking(), "the next press turns it off");
   }
+
+  @Test
+  @Krav("FX_R16.10")
+  void aToggledEngineIsTurnedOffWhenTheScreenChangesSoItDoesNotRunOnAfterAPause() {
+    GameSessionTest.Game game = toggledDuel(null);
+    game.press("Up");
+    for (int f = 0; f < 10; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertTrue(game.session.view().ship(0).thrust() > 0, "toggled on");
+    game.press("Escape");
+    game.press("Escape");
+    for (int f = 0; f < 10; f++) {
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    assertEquals(0.0, game.session.view().ship(0).thrust(), "off after the pause");
+  }
 }

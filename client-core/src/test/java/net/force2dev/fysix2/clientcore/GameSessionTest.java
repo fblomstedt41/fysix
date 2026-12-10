@@ -1860,4 +1860,20 @@ class GameSessionTest {
       paintedEveryFrame(game);
     }
   }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aBrokenFileOfEnglishNamesIsNamedOnTheScreenThatSaysTheGameCannotStart() {
+    Game game =
+        new Game(
+            java.util.Map.of(
+                "text/names/en.json", "{".getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    assertEquals("Spelet kan inte startas", game.menu().title());
+    assertTrue(
+        String.join(" ", game.menu().lines()).contains("text/names/en.json"),
+        game.menu().lines().toString());
+    paintedEveryFrame(game);
+  }
 }

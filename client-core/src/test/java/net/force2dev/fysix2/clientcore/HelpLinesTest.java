@@ -137,4 +137,106 @@ class HelpLinesTest {
     assertFalse(game.session.matchVisible(), "the match is left");
     namesThePad(game.menu().help(), texts, "the menu after the match");
   }
+
+  /**
+   * The keys a keyboard's help line may name, as each language writes them, and the menu keys each
+   * stands for: the arrows, Enter and Escape, which always act in the menus (InputMapper's menu
+   * keys). And the gamepad's: the stick's steps, A and Start.
+   */
+  private static final Map<String, List<String>> KEYS =
+      Map.of(
+          "sv", List.of("Upp/ned", "Vänster/höger", "Enter", "Esc"),
+          "en", List.of("Up/Down", "Left/Right", "Enter", "Esc"));
+
+  private static final Map<String, List<String>> PAD =
+      Map.of(
+          "sv", List.of("Spaken upp/ned", "Spaken åt sidan", "A", "Start"),
+          "en", List.of("Stick up/down", "Stick left/right", "A", "Start"));
+
+  @Test
+  @Krav({"FX_R02.07", "FX_R16.19"})
+  void everyHelpLineNamesOnlyTheKeysAndButtonsThatActInTheMenus() {
+    for (String language : List.of("sv", "en")) {
+      Texts texts = ClientFixtures.texts(language);
+      for (String key :
+          List.of(
+              "help.choose",
+              "help.change",
+              "help.briefing",
+              "help.pause",
+              "help.controls",
+              "help.keyTest",
+              "help.failed",
+              "name.help")) {
+        held(texts.get(key), KEYS.get(language), language + " " + key);
+        if (!key.equals("name.help")) {
+          held(texts.get(key + ".pad"), PAD.get(language), language + " " + key + ".pad");
+        }
+      }
+    }
+  }
+
+  /** Each part of a help line, "key: what it does", names one of the keys given. */
+  private static void held(String help, List<String> keys, String where) {
+    for (String part : help.split("  ·  ", -1)) {
+      int colon = part.indexOf(':');
+      if (colon < 0) {
+        // A part without a key: what to do, such as "Hold the keys you want to use together".
+        continue;
+      }
+      assertTrue(keys.contains(part.substring(0, colon)), where + " names " + part);
+    }
+  }
+
+  @Test
+  @Krav("FX_R16.19")
+  void everyMenuReachedWithTheGamepadAloneNamesItsButtons() {
+    Texts texts = ClientFixtures.texts("sv");
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            Map.of("missions/prov.json", MissionGameTest.wonAfterASecond()),
+            InputMapperTest.shipped(),
+            System.getLogger("test"));
+    padDown(game);
+    for (String[] way :
+        List.of(
+            new String[] {"main.settings", "controls 1"},
+            new String[] {"main.settings", "keyTest.title"},
+            new String[] {"main.profiles", ""},
+            new String[] {"main.profiles", "profiles.ranking"},
+            new String[] {"main.credits", ""},
+            new String[] {"main.tournament", ""})) {
+      padSelect(game, texts.get(way[0]));
+      padPress(game, PadControl.A);
+      if (way[1].equals("controls 1")) {
+        padSelect(game, texts.format("controls.title", 1));
+        padPress(game, PadControl.A);
+      } else if (!way[1].isEmpty()) {
+        padSelect(game, texts.get(way[1]));
+        padPress(game, PadControl.A);
+      }
+      namesThePad(game.menu().help(), texts, game.menu().title());
+      while (!game.menu().title().equals(texts.get("main.title"))) {
+        padPress(game, PadControl.START);
+      }
+    }
+    // A mission's briefing and results, reached and played with the gamepad alone.
+    padSelect(game, texts.get("main.play"));
+    padPress(game, PadControl.A);
+    padSelect(game, texts.get("setup.mode"));
+    for (int i = 0;
+        i < 10 && !game.value(texts.get("setup.mode")).equals(texts.get("setup.mission"));
+        i++) {
+      game.session.input().gamepad(1, InputMapperTest.pad(1f, 0f, 0f));
+      game.session.frame(GameSessionTest.FRAME);
+      game.session.input().gamepad(1, GamepadState.IDLE);
+      game.session.frame(GameSessionTest.FRAME);
+    }
+    padSelect(game, texts.get("setup.start"));
+    padPress(game, PadControl.A);
+    namesThePad(game.menu().help(), texts, "the briefing");
+    padPress(game, PadControl.A);
+    game.playUntilResults(10);
+    namesThePad(game.menu().help(), texts, "the results");
+  }
 }

@@ -22,6 +22,7 @@ Part B (`docs/adr/0103`) leaves these to the human check. FX_R16.16 to FX_R16.20
 - **FX_R16.20, backdrops.** Does the text over the world read in play, over bright explosions and suns? Is the panel's edge welcome, or too hard?
 - **FX_R16.18, wording.** Do the Swedish and English texts read well and consistently, the new help lines ("Upp/ned: välj rad  ·  Enter: välj") among them, and the English names of the levels?
 - **FX_R16.13, the credits' licences.** The credits name libGDX, gdx-freetype, gdx-controllers, VisUI, LWJGL, Jackson, the font's OFL and FreeType's acknowledgement. The package also carries, by the review of part B, at least OpenAL Soft (LGPL) and GLFW (zlib) through LWJGL, SDL through gdx-controllers, and the Java runtime (GPLv2 with the Classpath Exception); this was assumed, not checked. Is the list complete enough, and must those licences ship with the package?
+- **FX_R16.18, what does not fit.** Some text is cut or left out (`docs/adr/0103`, the addendum after the requirements audit). At the standard size in 1024 × 640, the team modes' setup shows only the first line of a level's description. At 200 %, a mission's results, the credits (FreeType's acknowledgement among them) and the key tester are cut. Is that acceptable for now?
 - **FX_R16.15, text size.** Is 200 % usable in a small window, where the rows scroll and the text beside and under them is left out?
 
 ## Signatures
