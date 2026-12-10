@@ -76,6 +76,66 @@ class LightsTest {
     assertEquals(0.1f * yellow[0], ground[0], 1e-6f);
   }
 
+  private static float[] rgb(Palette colour) {
+    return new float[] {colour.red(), colour.green(), colour.blue()};
+  }
+
+  private static float[] times(float[] colour, double share) {
+    return new float[] {
+      (float) (colour[0] * share), (float) (colour[1] * share), (float) (colour[2] * share)
+    };
+  }
+
+  @Test
+  @Krav({"FX_R14.12", "FX_R14.17", "FX_R14.19"})
+  void theGlowAddsAHaloOnTheGroundButNeverWashesAColourPastItsOwnFullStrength() {
+    Glow glow = Lights.glow(TUNING);
+    double steps = glow.tight() + glow.wide();
+    // The halo inside a large shape is the shape's bright part, less the threshold, from each step.
+    float[] white = rgb(Palette.WHITE);
+    float[] flash = times(new float[] {1, 1, 1}, (1 - glow.threshold()) * steps);
+    // Player 2's yellow on a flash at its brightest stays player 2's yellow (bildgranskare W9 A,
+    // O1): the glow adds nothing to a colour at its full strength.
+    float[] yellow = rgb(Palette.YELLOW);
+    float[] onFlash = Glow.add(yellow, flash);
+    for (int c = 0; c < 3; c++) {
+      assertEquals(yellow[c], onFlash[c], 1e-6f, "player 2's yellow on a flash, channel " + c);
+    }
+    // A filled body in the solid blue keeps its colour: no cyan (bildgranskare W9 A, D1).
+    float[] solid = rgb(Palette.SOLID);
+    float[] halo = new float[3];
+    for (int c = 0; c < 3; c++) {
+      halo[c] = (float) (Math.max(0, solid[c] - glow.threshold()) * steps);
+    }
+    float[] body = Glow.add(solid, halo);
+    for (int c = 0; c < 3; c++) {
+      assertEquals(solid[c], body[c], 6 / 255f, "the solid blue, channel " + c);
+    }
+    // On the empty ground the halo shows nearly whole: that is the glow.
+    float[] ground = rgb(Palette.BACKGROUND);
+    float[] near = times(white, 0.3);
+    float[] glowing = Glow.add(ground, near);
+    for (int c = 0; c < 3; c++) {
+      assertTrue(glowing[c] > ground[c] + 0.8f * near[c], "the halo on the ground, channel " + c);
+    }
+    // A halo stronger than full is scaled back as a whole, keeping its hue.
+    float[] strong = Glow.add(new float[3], new float[] {2f, 1f, 0f});
+    assertEquals(1f, strong[0], 1e-6f);
+    assertEquals(0.5f, strong[1], 1e-6f);
+  }
+
+  @Test
+  @Krav({"FX_R14.12", "FX_R14.17"})
+  void theHazeOfALightDoesNotWashAColourAtItsFullStrength() {
+    float[] yellow = rgb(Palette.YELLOW);
+    float[] light = times(yellow, 2);
+    float[] lit = Light.brighten(yellow, light, 0.5f);
+    float[] alone = Light.brighten(yellow, light, 0f);
+    for (int c = 0; c < 3; c++) {
+      assertEquals(alone[c], lit[c], 1e-6f, "no haze on a colour at full strength, channel " + c);
+    }
+  }
+
   /** The fixtures' ship above its planet, seen from right above it. */
   private static List<Light> lights(Simulation sim, double zoom) {
     var ship = sim.view().ship(0);

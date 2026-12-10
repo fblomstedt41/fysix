@@ -1,6 +1,6 @@
 # 0100 W9 part A: style B, glow and light
 
-**Status:** being written on branch `w9-a`; in force when part A is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes `clientcore.api` (`Palette`, `HudBlock`, `GameSession.menuArt` and `colours`, `Light`, `Glow`, `ColourVision`, `FrameContext`, `GamePane`, `LabSession.frame`), `client-gdx`'s `RenderStage`, standard chain and painters, the tuning format (version 9), the settings format (version 3, `SettingsDef`) and the Javadoc of `format.api.ProfilesDef`.
+**Status:** in force since part A was merged into `w9`; changed by the addendum of 2026-12-10, the reviews of part A (at the end). 2026-12-10, wave W9. Written in English at the customer's request. Changes `clientcore.api` (`Palette`, `HudBlock`, `GameSession.menuArt` and `colours`, `Light`, `Glow`, `ColourVision`, `FrameContext`, `GamePane`, `LabSession.frame`), `client-gdx`'s `RenderStage`, standard chain and painters, the tuning format (version 9), the settings format (version 3, `SettingsDef`) and the Javadoc of `format.api.ProfilesDef`.
 
 ## Context
 
@@ -247,3 +247,23 @@ Three plants proved nothing and were replaced: dropping the check that an engine
 - Two builders changing the settings format at once would both take version 3; part B's hold-or-toggle choice belongs in the same version when the parts are merged.
 - Whether the colour-vision choices work for people with impaired colour vision is computed, not seen: the simulation is a model, and only such players can say. Whether fewer flashes is enough for players sensitive to flashing only they can say.
 - Only a person can judge how the glow and the light look in motion: whether the glow pulses or smears as things move, whether a light reads as light, and whether any of it tires the eye.
+
+## Addendum, 2026-12-10: the reviews of part A
+
+Answers the image review of part A (`bildgranskare`, at `5f638a1`: O1, D1, D2) and the architecture review (`arkitekturvakt`, at `5f638a1`: D2, D3 and notes N4 to N7 and N10 to N12). Built on branch `w9-afix` from `w9` at `f007847`. The text above stands as it was decided; where this addendum changes it, this addendum holds.
+
+### A glow or a haze never washes a colour past its own full strength (O1, D1)
+
+The image review refused `game-light.png`: the flash of a mine close up was a disc of pure white in which player 2, alive, could not be seen (FX_R14.17, which is done). It refused `game-map.png` and `game-door-map.png`: the map's filled bodies came out cyan, #51FFFF to #57FFFF, not the solid #3399E0, and player 1's mark #74FFFF (FX_R14.19, at most eight colours). Both had one cause, as the review inferred: `glow.frag` added the two halos to the picture and cut each channel at full. Inside a large bright shape the halo is the shape's own bright part, 1.7 times over with the shipped steps (0.9 + 0.8), so every channel there went to full: white over a flash, cyan over the blue.
+
+The rule is now the one `Light.brighten` already kept for the light itself: **what the glow and the haze add to a point is in proportion to the room the point has left below its own full strength, (1 − its brightest channel)²**, and a sum past full is scaled back as a whole (`Glow.add`, new, and `Light.brighten`'s haze; `glow.frag` and `light.frag` compute the same). On the dark ground (#05040F) the room is 0.89, so the halo round a line and the haze round a light show nearly whole; on a colour at full strength the room is 0, so a ship's outline on a flash, a sun's body or a filled shape keep their colour. The square, not the room itself, keeps a filled body in the solid blue within a few levels of 255 (the plain room would have brightened it to #37ADFF); the glow on the ground is a tenth weaker than before.
+
+What changes in the pictures: a flash is no longer white but takes the colour of its own light, a warm cream while its light is yellow and a pink-grey when it turns red, because the light brightens and tints it and the glow no longer drives it to white. A ship on it keeps its colour: player 2's yellow, lit by the flash's yellow light and its own engine at the shipped values, is a saturated yellow-orange on a pale cream. That is told apart by saturation rather than by hue, the weakest case, and a person at the screen must judge whether it is enough in motion.
+
+Tests, each seen to fail before the change:
+
+- `LightsTest.theGlowAddsAHaloOnTheGroundButNeverWashesAColourPastItsOwnFullStrength` (FX_R14.12, FX_R14.17, FX_R14.19): player 2's yellow under the halo of a white flash at the shipped glow is exactly its yellow; the solid blue under its own halo stays within 6 levels; the ground takes more than 0.8 of a halo; a halo past full keeps its hue. Against the old rule (add, then cut at full) it failed on the yellow's green channel.
+- `LightsTest.theHazeOfALightDoesNotWashAColourAtItsFullStrength` (FX_R14.12, FX_R14.17): with the old haze it failed.
+- `GlowAndLightRenderTest.aShipOnTheLargestFlashKeepsItsColourThroughTheLightAndTheGlow` (render, FX_R14.17, FX_R14.12): the probe draws `flash.png`, a white flash 150 px in radius, larger than the 108 px of `game-light.png`, at its first brightness, with player 2's outline on its middle, through the standard chain with the explosion's light, the engine's and the glow at the shipped values. At least 60 pixels in the ship's box are in reach of player 2's yellow (hue within 15°, saturation and brightness at least 0.6), and the flash 40 px round it is not. With the old shaders: 0 pixels.
+- `GlowAndLightRenderTest.theMapsFilledBodiesKeepTheSolidBlueThroughTheGlow` (render, FX_R14.19, FX_R14.12): the probe writes where `game-map.png`'s filled bodies lie (`game-map-bodies.txt`), and each is the solid blue as strongly as the map draws it on the ground, within 16 levels. With the old shaders: #53FFFF where #2E8ACB was expected.
+

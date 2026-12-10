@@ -2,7 +2,9 @@
 // what lies under it by its colour and strength, most at its centre and falling smoothly to
 // nothing at its reach, (1 - d^2)^2 as Light.falloff in client-core; never past a colour's own full
 // strength, so that no colour is washed to white; and a little of it also shows on the empty
-// ground as a haze. The same as Light.brighten; which sources there are and how strong is decided
+// ground as a haze, in proportion to the room a point has left below its own full strength,
+// (1 - brightest)^2, so that the haze does not wash a colour at full strength either. The same as
+// Light.brighten; which sources there are and how strong is decided
 // in client-core.
 #ifdef GL_ES
 precision mediump float;
@@ -35,5 +37,11 @@ void main() {
   if (top > 1.0) {
     lit = lit / top;
   }
-  gl_FragColor = vec4(min(lit + light * u_haze, vec3(1.0)), 1.0);
+  float left = max(1.0 - max(max(lit.r, lit.g), lit.b), 0.0);
+  lit += light * u_haze * (left * left);
+  top = max(max(lit.r, lit.g), lit.b);
+  if (top > 1.0) {
+    lit = lit / top;
+  }
+  gl_FragColor = vec4(lit, 1.0);
 }

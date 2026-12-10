@@ -94,6 +94,8 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       disc of each player's colour and the red, in the colours for each colour vision (FX_R16.10)
  *   <li>{@code glow-tight.png}, {@code glow-wide.png}: the scene through the glow stage, with its
  *       tight step only and with its wide step only (FX_R14.12)
+ *   <li>{@code flash.png}: an explosion's flash at its first brightness with player 2's ship on its
+ *       middle, through the standard chain with the light and glow the game ships (FX_R14.17)
  *   <li>{@code game-enemies-redGreen.png}: the enemies' picture in the colours for red-green colour
  *       vision, chosen in the settings menu (FX_R16.10)
  *   <li>{@code timing-game.properties}: the mean frame time at 1920x1080 of the light probe's game
@@ -172,6 +174,8 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *   <li>{@code game-briefing.png}, {@code game-map.png}, {@code game-tutorial.png}: the tutorial's
  *       briefing a second into being typed out, the map of its level, and its first step six
  *       seconds in
+ *   <li>{@code game-map-bodies.txt}: where {@code game-map.png}'s bodies filled in the solid blue
+ *       lie, and how strongly they are drawn
  * </ul>
  *
  * <p>The images that have a reference are those {@code GameRenderTest}, {@code FlightLabRenderTest}
@@ -286,6 +290,7 @@ public final class RenderProbe extends ApplicationAdapter {
           new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), Glow.NONE, vision),
           List.of(new WorldStage(swatches)));
     }
+    renderFlash();
     RenderPipeline standard = RenderPipeline.standard(WIDTH, HEIGHT, new ProbeScene());
     try {
       standard.render(wave);
@@ -294,6 +299,74 @@ public final class RenderProbe extends ApplicationAdapter {
     } finally {
       standard.dispose();
     }
+  }
+
+  /** The middle of the flash in {@code flash.png}, and of player 2's ship on it. */
+  static final float FLASH_X = WIDTH / 2f;
+
+  static final float FLASH_Y = HEIGHT / 2f;
+
+  /**
+   * The flash's radius in {@code flash.png}: larger than the 108 px of the flash that hid player 2
+   * in W9's first {@code game-light.png} (bildgranskare W9 A, O1), so that the glow inside it is
+   * all it can be.
+   */
+  static final float FLASH_RADIUS = 150f;
+
+  /**
+   * Player 2's ship in {@code flash.png}: a closed outline about the flash's middle, nose right.
+   */
+  static final float[] FLASH_SHIP = {
+    FLASH_X + 18f,
+    FLASH_Y,
+    FLASH_X - 12f,
+    FLASH_Y + 11f,
+    FLASH_X - 6f,
+    FLASH_Y,
+    FLASH_X - 12f,
+    FLASH_Y - 11f
+  };
+
+  /**
+   * An explosion's flash at its first brightness, as the game draws it, a filled white disc, with
+   * player 2's ship on its middle, its engine thrusting; through the standard chain with the
+   * explosion's and the engine's light and the glow as the game ships them (FX_R14.17).
+   */
+  private void renderFlash() {
+    ClientTuning tuning = shippedTuning();
+    DrawListPainter painter = new DrawListPainter();
+    DrawList list = new DrawList(1.6f);
+    list.add(new DrawList.Disc(FLASH_X, FLASH_Y, FLASH_RADIUS, true, Palette.WHITE, 1f));
+    list.add(new DrawList.Polyline(FLASH_SHIP, true, Palette.YELLOW, 1f));
+    painter.show(list);
+    List<Light> lights =
+        List.of(
+            new Light(
+                FLASH_X,
+                FLASH_Y,
+                (float) (FLASH_RADIUS * tuning.lightExplosionReach()),
+                Palette.YELLOW,
+                (float) tuning.lightExplosion()),
+            new Light(
+                FLASH_X - 18f,
+                FLASH_Y,
+                (float) tuning.lightEngineReach(),
+                Palette.YELLOW,
+                (float) tuning.lightEngine()));
+    RenderPipeline pipeline = RenderPipeline.standard(WIDTH, HEIGHT, painter);
+    try {
+      pipeline.render(new FrameContext(WIDTH, HEIGHT, List.of(), lights, Lights.glow(tuning)));
+      write("flash.png", pipeline.readPixels());
+    } finally {
+      pipeline.dispose();
+    }
+  }
+
+  /** The client's values as the game ships them. */
+  private static ClientTuning shippedTuning() {
+    return new ClientTuning(
+        Formats.readTuning(
+            new java.io.ByteArrayInputStream(asset("data/tuning.json")), "tuning.json"));
   }
 
   /** The colours of the swatches in {@code colours-*.png}, left to right. */
@@ -1267,6 +1340,7 @@ public final class RenderProbe extends ApplicationAdapter {
     mission.input().keyDown("N");
     mission.frame(1.0 / 60);
     renderGameScreen(mission, 1280, 720, "game-map.png");
+    writeFilledBodies(mission, 1280, 720, "game-map-bodies.txt");
     mission.input().keyUp("N");
     for (int f = 0; f < 60 * 4; f++) {
       mission.frame(1.0 / 60);
@@ -1820,6 +1894,36 @@ public final class RenderProbe extends ApplicationAdapter {
     renderGameScreen(game, 1280, 720, "editor-testplay.png");
   }
 
+  /**
+   * Where the bodies filled in the solid blue lie in the screen a game shows, for a test of their
+   * colour after the chain (bildgranskare W9 A, D1): a line "x y strength" for each, x from the
+   * left and y from the top, as an image's rows run.
+   */
+  private void writeFilledBodies(GameSession game, int width, int height, String file) {
+    StringBuilder lines = new StringBuilder();
+    for (GamePane pane : game.panes(width, height)) {
+      for (DrawList.Shape shape : pane.scene().shapes()) {
+        if (shape instanceof DrawList.Disc disc
+            && disc.filled()
+            && disc.colour() == Palette.SOLID
+            && disc.radius() >= 4f) {
+          lines.append(
+              String.format(
+                  Locale.ROOT,
+                  "%d %d %.3f%n",
+                  Math.round(pane.x() + disc.x()),
+                  Math.round(height - 1 - (pane.y() + disc.y())),
+                  disc.strength()));
+        }
+      }
+    }
+    try {
+      Files.writeString(outputDir.resolve(file), lines);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
   private void renderGameScreen(GameSession game, int width, int height, String file) {
     DrawListPainter painter = new DrawListPainter();
     TextPainter text = new TextPainter();
@@ -1898,11 +2002,7 @@ public final class RenderProbe extends ApplicationAdapter {
       lights.add(
           new Light(width * (i + 1) / 17f, height * (i % 4 + 1) / 5f, 300f, Palette.YELLOW, 1f));
     }
-    Glow glow =
-        Lights.glow(
-            new ClientTuning(
-                Formats.readTuning(
-                    new java.io.ByteArrayInputStream(asset("data/tuning.json")), "tuning.json")));
+    Glow glow = Lights.glow(shippedTuning());
     FrameContext context = new FrameContext(width, height, rings, lights, glow);
     RenderPipeline pipeline = RenderPipeline.standard(width, height, new ProbeScene());
     try {

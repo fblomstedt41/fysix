@@ -46,8 +46,10 @@ public record Light(float x, float y, float reach, Palette colour, float strengt
    * one plus the light falling there; if that would take the brightest channel past full, the whole
    * colour is scaled back until it is just full, so that a light brightens a faint line but never
    * washes a colour to white: a player's ship keeps its colour by its own engine. Then a little of
-   * the light, the haze, is added, so that the light reads on the empty ground too. The light
-   * stage's shader computes the same.
+   * the light, the haze, is added, so that the light reads on the empty ground too; like the glow
+   * ({@link Glow#add(float[], float[])}), in proportion to the room the point has left below its
+   * full strength, so that the haze does not wash a colour at full strength either (addendum
+   * 2026-12-10). The light stage's shader computes the same.
    *
    * @param colour red, green and blue of the point, 0 to 1
    * @param light red, green and blue of all the light falling there: each light's colour times its
@@ -57,15 +59,35 @@ public record Light(float x, float y, float reach, Palette colour, float strengt
    */
   public static float[] brighten(float[] colour, float[] light, float haze) {
     float[] lit = new float[3];
-    float top = 0;
     for (int c = 0; c < 3; c++) {
       lit[c] = colour[c] * (1 + light[c]);
-      top = Math.max(top, lit[c]);
     }
+    lit = scaledToFull(lit);
+    float room = room(lit);
     for (int c = 0; c < 3; c++) {
-      lit[c] = Math.min(1f, (top > 1 ? lit[c] / top : lit[c]) + light[c] * haze);
+      lit[c] += light[c] * haze * room;
     }
-    return lit;
+    return scaledToFull(lit);
+  }
+
+  /**
+   * How much room a colour has left below its own full strength, for what the haze and the glow
+   * add: (1 − its brightest channel)², 1 on black and 0 on a colour at full strength.
+   */
+  static float room(float[] colour) {
+    float left = 1 - Math.max(colour[0], Math.max(colour[1], colour[2]));
+    return Math.max(0f, left) * Math.max(0f, left);
+  }
+
+  /** The colour, scaled back as a whole until its brightest channel is just full, if it is past. */
+  static float[] scaledToFull(float[] colour) {
+    float top = Math.max(colour[0], Math.max(colour[1], colour[2]));
+    if (top > 1) {
+      for (int c = 0; c < 3; c++) {
+        colour[c] /= top;
+      }
+    }
+    return colour;
   }
 
   /**

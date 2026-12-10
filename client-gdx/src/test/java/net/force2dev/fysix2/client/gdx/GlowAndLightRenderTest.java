@@ -3,11 +3,13 @@ package net.force2dev.fysix2.client.gdx;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import javax.imageio.ImageIO;
 import net.force2dev.fysix2.client.gdx.render.ProbeScene;
 import net.force2dev.fysix2.clientcore.api.Light;
@@ -27,13 +29,17 @@ class GlowAndLightRenderTest {
   /** Rounding on the graphics card: a level or two of 255 per channel. */
   private static final int ROUNDING = 3;
 
-  private static BufferedImage rendered(String name) {
+  private static Path written(String name) {
     String dir = System.getProperty("fysix.renderDir");
     assertTrue(dir != null, "system property fysix.renderDir is not set; run ./gradlew renderTest");
     Path file = Path.of(dir).resolve(name);
     assertTrue(Files.exists(file), "the render probe did not write " + file);
+    return file;
+  }
+
+  private static BufferedImage rendered(String name) {
     try {
-      return ImageIO.read(file.toFile());
+      return ImageIO.read(written(name).toFile());
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
@@ -123,5 +129,84 @@ class GlowAndLightRenderTest {
     int y = 40;
     assertEquals(brightness(world, x, y), brightness(tight, x, y), ROUNDING);
     assertEquals(brightness(world, x, y), brightness(wide, x, y), ROUNDING);
+  }
+
+  /**
+   * Whether a pixel, given as 0xRRGGBB, is in reach of a role's colour: its hue within 15 degrees
+   * of the role's, and both its saturation and its brightness at least 0.6, so that neither white
+   * nor a pale tint of the colour counts.
+   */
+  private static boolean inReach(int rgb, Palette role) {
+    float[] pixel = Color.RGBtoHSB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, null);
+    int own = role.rgb();
+    float[] colour = Color.RGBtoHSB((own >> 16) & 0xFF, (own >> 8) & 0xFF, own & 0xFF, null);
+    float hue = Math.abs(pixel[0] - colour[0]);
+    hue = Math.min(hue, 1 - hue) * 360;
+    return hue <= 15 && pixel[1] >= 0.6f && pixel[2] >= 0.6f;
+  }
+
+  @Test
+  @Krav({"FX_R14.17", "FX_R14.12"})
+  void aShipOnTheLargestFlashKeepsItsColourThroughTheLightAndTheGlow() {
+    BufferedImage flash = rendered("flash.png");
+    float[] ship = RenderProbe.FLASH_SHIP;
+    float left = Float.MAX_VALUE;
+    float right = -Float.MAX_VALUE;
+    float bottom = Float.MAX_VALUE;
+    float top = -Float.MAX_VALUE;
+    for (int i = 0; i < ship.length; i += 2) {
+      left = Math.min(left, ship[i]);
+      right = Math.max(right, ship[i]);
+      bottom = Math.min(bottom, ship[i + 1]);
+      top = Math.max(top, ship[i + 1]);
+    }
+    int yellow = 0;
+    for (int y = Math.round(bottom) - 2; y <= Math.round(top) + 2; y++) {
+      for (int x = Math.round(left) - 2; x <= Math.round(right) + 2; x++) {
+        yellow += inReach(flash.getRGB(x, flash.getHeight() - 1 - y), Palette.YELLOW) ? 1 : 0;
+      }
+    }
+    // The outline is about 90 px long: most of it is player 2's yellow, not washed white.
+    assertTrue(yellow >= 60, "player 2's yellow pixels on the flash: " + yellow);
+    // The flash round the ship is not in reach of the yellow: the ship is told apart from it.
+    for (int a = 0; a < 12; a++) {
+      double angle = a * Math.PI / 6;
+      int x = (int) Math.round(RenderProbe.FLASH_X + 40 * Math.cos(angle));
+      int y = (int) Math.round(RenderProbe.FLASH_Y + 40 * Math.sin(angle));
+      int rgb = flash.getRGB(x, flash.getHeight() - 1 - y);
+      assertTrue(
+          !inReach(rgb, Palette.YELLOW),
+          "the flash at " + x + ", " + y + " looks like the ship: " + Integer.toHexString(rgb));
+    }
+  }
+
+  @Test
+  @Krav({"FX_R14.19", "FX_R14.12"})
+  void theMapsFilledBodiesKeepTheSolidBlueThroughTheGlow() throws IOException {
+    BufferedImage map = rendered("game-map.png");
+    List<String> bodies = Files.readAllLines(written("game-map-bodies.txt"));
+    assertTrue(!bodies.isEmpty(), "the map shows no filled body");
+    for (String line : bodies) {
+      String[] parts = line.trim().split(" +", -1);
+      int x = Integer.parseInt(parts[0]);
+      int y = Integer.parseInt(parts[1]);
+      float strength = Float.parseFloat(parts[2]);
+      int rgb = map.getRGB(x, y);
+      // The solid blue as strongly as the map draws it on the ground, and the glow adds at most a
+      // little to it: never the cyan of W9's first map (bildgranskare W9 A, D1).
+      float[] solid = {Palette.SOLID.red(), Palette.SOLID.green(), Palette.SOLID.blue()};
+      float[] ground = {
+        Palette.BACKGROUND.red(), Palette.BACKGROUND.green(), Palette.BACKGROUND.blue()
+      };
+      for (int c = 0; c < 3; c++) {
+        int expected = Math.round((solid[c] * strength + ground[c] * (1 - strength)) * 255);
+        int now = (rgb >> (16 - 8 * c)) & 0xFF;
+        assertEquals(
+            expected,
+            now,
+            16,
+            "the body at " + x + ", " + y + " in channel " + c + ": " + Integer.toHexString(rgb));
+      }
+    }
   }
 }
