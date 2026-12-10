@@ -1,6 +1,6 @@
 # 0090 The W8 gate's physics fixes
 
-**Status:** being written, 2026-12-10, wave W8. Written in English at the customer's request. Changes no `api` package, but for one Javadoc sentence of `SimEvent.TetherReleased` in the addendum of 2026-12-10. Adds one name to tuning format 8 (`mode.dryTime`, below); the version stays 8, which is still open in W8 (`0083`).
+**Status:** in force, 2026-12-10, wave W8. Written in English at the customer's request. Changes no `api` package, but for one Javadoc sentence of `SimEvent.TetherReleased` in the addendum of 2026-12-10. Adds one name to tuning format 8 (`mode.dryTime`, below); the version stays 8, which is still open in W8 (`0083`).
 
 ## Context
 
