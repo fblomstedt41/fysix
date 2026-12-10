@@ -233,3 +233,48 @@ tasks.register("packageCheck") {
     }
   }
 }
+
+// The frame time of FX_R19.01 (docs/adr/0102): the stress level in the real window at 1920 × 1080
+// pixels, without vertical sync, for a minute after ten seconds of warm-up; the report is
+// build/frame-time/report.md, every frame's time build/frame-time/frames.csv. A measurement, not a
+// test: it does not fail on the time. Run it on the reference computer, awake and with nothing else
+// running. -Pfysix.frameSeconds sets the measured time. The collector's log is
+// build/frame-time/gc.log.
+tasks.register<JavaExec>("frameTime") {
+  description = "Measures the frame time in the stress level; writes build/frame-time/report.md."
+  group = "verification"
+  classpath = sourceSets.test.get().runtimeClasspath
+  mainClass = "net.force2dev.fysix2.desktop.FrameTimeRun"
+  workingDir = rootProject.layout.projectDirectory.dir("assets").asFile
+  // The collector's pauses, to tell them from the game's own time in a long frame.
+  val gcLog = rootProject.layout.buildDirectory.file("frame-time/gc.log").get().asFile
+  jvmArgs("-Xlog:gc:file=${gcLog.absolutePath}")
+  doFirst { gcLog.parentFile.mkdirs() }
+  // -Pfysix.frameProfile=true also records a profile for Java Flight Recorder, profile.jfr.
+  if (findProperty("fysix.frameProfile") == "true") {
+    val profile = gcLog.resolveSibling("profile.jfr")
+    jvmArgs("-XX:StartFlightRecording=settings=profile,filename=${profile.absolutePath}")
+  }
+  val seconds = (findProperty("fysix.frameSeconds") ?: "60").toString()
+  args(
+      "10",
+      seconds,
+      rootProject.layout.buildDirectory.file("frame-time/report.md").get().asFile.absolutePath)
+  if (os.isMacOsX) {
+    jvmArgs("-XstartOnFirstThread")
+  }
+  var keepAwake: Process? = null
+  doFirst {
+    if (os.isMacOsX) {
+      keepAwake =
+          ProcessBuilder("caffeinate", "-d", "-i", "-u", "-t", (seconds.toDouble() + 60).toInt().toString())
+              .start()
+    }
+  }
+  doLast {
+    keepAwake?.destroy()
+    logger.lifecycle(
+        rootProject.layout.buildDirectory.file("frame-time/report.md").get().asFile.readText())
+  }
+  outputs.upToDateWhen { false }
+}

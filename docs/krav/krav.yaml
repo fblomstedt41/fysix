@@ -2444,7 +2444,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R19.02
     text: "Ett simuleringssteg ska i snitt ta högst 4 ms vid samma last."
     prio: Ska
