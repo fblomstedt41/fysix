@@ -211,6 +211,66 @@ class BelagringenTest {
             + " s";
     assertTrue(match.mission().won(), told);
     assertTrue(core - engine < 20, "the core went soon after the engine: " + told);
+    double turret = destroyedAt(match, "aktertorn-babord");
+    assertEquals(List.of("torn"), toldAt(match, turret), "told when the turret went: " + told);
+    assertEquals(List.of("motor"), toldAt(match, engine), "told when the engine went: " + told);
+  }
+
+  /** The ids of the texts told in the step a part of Härskaren was destroyed at, in seconds. */
+  private static List<String> toldAt(MissionRun.Match match, double seconds) {
+    return match.told(SimEvent.MissionText.class).stream()
+        .filter(text -> text.tick() * SimConstants.TICK_SECONDS == seconds)
+        .map(SimEvent.MissionText::id)
+        .toList();
+  }
+
+  /** The texts told in the step a part of Härskaren was destroyed at, in seconds, as one string. */
+  private static String saidAt(MissionRun.Match match, double seconds) {
+    return String.join(" ", toldAt(match, seconds).stream().map(BelagringenTest::text).toList());
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void anEngineKnockedOutBeforeTheTurretSendsThePlayerToTheTurretNotTheCore() {
+    // The W8 gate's levels review, round 2, B1 (docs/adr/0094): the text told when the engine went
+    // always sent the player to the core, but a core blown up while the turret stands loses the
+    // mission (`för tidigt`). A pilot that takes the engine before the turret, as the goal "before
+    // it reaches the station" invites, must be sent to the turret first, then to the core, and
+    // following that it wins.
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    Siege engineFirst =
+        new Siege(
+            MissionRun.weapon("cannon"),
+            List.of("hangar", "bog", "sköld", "motor", "aktertorn-babord", "kärna"),
+            List.of(-100.0, 0.0, 0.0, 180.0, 120.0, 180.0));
+    match.fly(engineFirst, 300, () -> match.mission().over());
+    double engine = destroyedAt(match, "motor");
+    double turret = destroyedAt(match, "aktertorn-babord");
+    double core = destroyedAt(match, "kärna");
+    String told =
+        (match.mission().won() ? "won" : "lost")
+            + " at "
+            + match.mission().seconds()
+            + " s; the engine went at "
+            + engine
+            + " s, the turret at "
+            + turret
+            + " s and the core at "
+            + core
+            + " s; told "
+            + match.told(SimEvent.MissionText.class).stream()
+                .map(SimEvent.MissionText::id)
+                .toList();
+    assertTrue(engine < turret, "the engine went first: " + told);
+    String afterEngine = saidAt(match, engine);
+    assertTrue(afterEngine.contains("aktertornet"), "sent to the turret: " + afterEngine);
+    assertFalse(afterEngine.contains("skjut den därifrån"), "not to the core: " + afterEngine);
+    String afterTurret = saidAt(match, turret);
+    assertTrue(
+        afterTurret.contains("Kärnan") && afterTurret.contains("bakifrån"),
+        "then to the core, from astern: " + afterTurret);
+    assertFalse(afterTurret.contains("Motorn sitter"), "not to the engine: " + afterTurret);
+    assertTrue(match.mission().won(), told);
   }
 
   @Test

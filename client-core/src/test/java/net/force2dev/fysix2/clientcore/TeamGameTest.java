@@ -108,6 +108,92 @@ class TeamGameTest {
         "it plays back");
   }
 
+  /** The limits of points the setup offers each team mode, its default first (docs/adr/0094). */
+  private static final Map<String, List<String>> LIMITS = new java.util.LinkedHashMap<>();
+
+  static {
+    List<String> fewPoints =
+        List.of("först till 3 poäng", "först till 5 poäng", "först till 10 poäng", "flest poäng");
+    LIMITS.put("Strid", fewPoints);
+    LIMITS.put("Erövra flaggan", fewPoints);
+    LIMITS.put(
+        "Samlarkamp",
+        List.of(
+            "först till 20 poäng", "först till 30 poäng", "flest poäng", "först till 10 poäng"));
+    LIMITS.put("Boll", fewPoints);
+    LIMITS.put(
+        "Håll zonen",
+        List.of(
+            "först till 60 poäng", "först till 100 poäng", "flest poäng", "först till 30 poäng"));
+  }
+
+  @Test
+  @Krav("FX_R16.04")
+  void eachTeamModeOffersLimitsOfPointsScaledToHowItScoresAndKeepsItsOwnChoice() {
+    // The W8 gate's levels review, round 2, B2 (docs/adr/0094): every team mode started at first
+    // to 3 points, and Håll zonen (a point a second a team holds a zone alone) and Samlarkamp (a
+    // point a crystal brought home) were then over seconds after the first arrival.
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), new MemoryHome());
+    game.press("Enter");
+    for (Map.Entry<String, List<String>> mode : LIMITS.entrySet()) {
+      mode(game, mode.getKey());
+      game.select("Mål");
+      List<String> offered = new ArrayList<>();
+      for (int i = 0; i < mode.getValue().size(); i++) {
+        offered.add(game.value("Mål"));
+        game.press("Right");
+      }
+      assertEquals(mode.getValue(), offered, mode.getKey() + ", from its default");
+      assertEquals(mode.getValue().get(0), game.value("Mål"), "and round to it");
+    }
+    // A choice is the mode's own: another mode's is not changed by it.
+    mode(game, "Håll zonen");
+    game.select("Mål");
+    game.press("Right");
+    assertEquals(LIMITS.get("Håll zonen").get(1), game.value("Mål"));
+    mode(game, "Samlarkamp");
+    assertEquals(LIMITS.get("Samlarkamp").get(0), game.value("Mål"));
+    mode(game, "Håll zonen");
+    assertEquals(LIMITS.get("Håll zonen").get(1), game.value("Mål"));
+    game.select("Mål");
+    game.press("Left");
+    assertEquals(LIMITS.get("Håll zonen").get(0), game.value("Mål"));
+    // The match is played to the mode's default, and its recording's line carries it.
+    game.select("Starta");
+    game.press("Enter");
+    assertTrue(game.session.matchVisible());
+    assertEquals(60, game.session.view().teams().scoreLimit());
+    game.press("Escape");
+    game.select("Avbryt matchen");
+    game.press("Enter");
+    Replay recorded = game.recordings.get(0);
+    String setup = recorded.header().setup();
+    assertTrue(setup.startsWith("hold/60/180 "), setup);
+    assertEquals(
+        recorded.endHash(),
+        DuelRecording.play(GameSessionTest.data(Map.of()), "test-build", recorded),
+        "it plays back");
+    // A line written before, at the old default of first to 3, is still read and played: the
+    // match was left before any point, so the limit did not decide it.
+    ReplayHeader header = recorded.header();
+    Replay old =
+        new Replay(
+            new ReplayHeader(
+                header.build(),
+                header.levelChecksum(),
+                header.dataChecksum(),
+                header.players(),
+                header.seed(),
+                setup.replaceFirst("^hold/60/", "hold/3/")),
+            recorded.steps(),
+            recorded.endHash());
+    assertEquals(
+        recorded.endHash(),
+        DuelRecording.play(GameSessionTest.data(Map.of()), "test-build", old),
+        "the old line plays back");
+  }
+
   @Test
   @Krav("FX_R18.09")
   void aDamagedMatchLineIsRefusedAsADamagedRecordingNotAsAnyOtherError() {
