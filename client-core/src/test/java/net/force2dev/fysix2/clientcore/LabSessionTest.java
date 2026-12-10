@@ -232,7 +232,7 @@ class LabSessionTest {
 
   private static double shipLength(DrawList list) {
     DrawList.Polyline ship = (DrawList.Polyline) list.shapes().get(list.shapes().size() - 1);
-    assertEquals(Palette.SHIP, ship.colour());
+    assertEquals(Palette.MINT, ship.colour());
     double longest = 0;
     for (int i = 0; i < ship.size(); i++) {
       for (int k = 0; k < ship.size(); k++) {
@@ -493,7 +493,7 @@ class LabSessionTest {
   private static List<DrawList.Shape> shipColoured(DrawList list) {
     List<DrawList.Shape> found = new ArrayList<>();
     for (DrawList.Shape shape : list.shapes()) {
-      if (shape.colour() == Palette.SHIP) {
+      if (shape.colour() == Palette.MINT) {
         found.add(shape);
       }
     }
@@ -548,10 +548,10 @@ class LabSessionTest {
     int arrows = 0;
     for (DrawList.Shape shape : with.shapes()) {
       if (shape instanceof DrawList.Polyline line && !line.closed()) {
-        if (line.size() > 10 && line.colour() == Palette.LIGHT) {
+        if (line.size() > 10 && line.colour() == Palette.WHITE) {
           path = line;
         } else if (line.size() == 5
-            && (line.colour() == Palette.LIGHT || line.colour() == Palette.BODY)) {
+            && (line.colour() == Palette.WHITE || line.colour() == Palette.SOLID)) {
           arrows++;
         }
       }
@@ -566,7 +566,7 @@ class LabSessionTest {
     assertTrue(path.y(path.size() - 1) < 360f, "the path ends below the ship");
     boolean marked = false;
     for (DrawList.Shape shape : with.shapes()) {
-      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.EMBER) {
+      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.RED) {
         assertEquals(path.x(path.size() - 1), disc.x(), 1e-3);
         assertEquals(path.y(path.size() - 1), disc.y(), 1e-3);
         marked = true;
@@ -576,9 +576,9 @@ class LabSessionTest {
     // The arrows: speed points up for a rising ship, gravity down.
     for (DrawList.Shape shape : with.shapes()) {
       if (shape instanceof DrawList.Polyline line && !line.closed() && line.size() == 5) {
-        if (line.colour() == Palette.LIGHT) {
+        if (line.colour() == Palette.WHITE) {
           assertTrue(line.y(1) > line.y(0), "the speed arrow points up");
-        } else if (line.colour() == Palette.BODY) {
+        } else if (line.colour() == Palette.SOLID) {
           assertTrue(line.y(1) < line.y(0), "the gravity arrow points down");
         }
       }
@@ -591,7 +591,7 @@ class LabSessionTest {
           shape instanceof DrawList.Polyline line
               && !line.closed()
               && line.size() >= 5
-              && line.colour() != Palette.SHIP,
+              && line.colour() != Palette.MINT,
           "no path and no arrows: " + shape);
     }
     rig.press(Control.AID_TOGGLE);
@@ -906,7 +906,7 @@ class LabSessionTest {
   /** How many pixels a world unit is drawn as, read from the stone's circle of radius 14. */
   private static double pixelsPerUnit(DrawList list) {
     for (DrawList.Shape shape : list.shapes()) {
-      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.SMOKE) {
+      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.WHITE) {
         return disc.radius() / 14.0;
       }
     }
@@ -928,9 +928,9 @@ class LabSessionTest {
     for (DrawList.Shape shape : rig.lab.scene(1280, 720).shapes()) {
       if (shape instanceof DrawList.Polyline line && !line.closed() && line.size() == 5) {
         double length = Math.hypot(line.x(1) - line.x(0), line.y(1) - line.y(0));
-        if (line.colour() == Palette.LIGHT) {
+        if (line.colour() == Palette.WHITE) {
           speedArrow = length;
-        } else if (line.colour() == Palette.BODY) {
+        } else if (line.colour() == Palette.SOLID) {
           pullArrow = length;
         }
       }
@@ -943,7 +943,7 @@ class LabSessionTest {
       if (shape instanceof DrawList.Polyline line
           && !line.closed()
           && line.size() == 5
-          && line.colour() == Palette.BODY) {
+          && line.colour() == Palette.SOLID) {
         assertEquals(2 * 0.6 * pull, Math.hypot(line.x(1) - line.x(0), line.y(1) - line.y(0)), 0.1);
       }
     }

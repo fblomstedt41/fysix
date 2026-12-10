@@ -2,7 +2,7 @@ package net.force2dev.fysix2.client.gdx.render;
 
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Disposable;
-import java.util.List;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
 
@@ -25,12 +25,13 @@ public final class OverlayPainter implements Disposable {
    * @param list the shapes
    * @param width width of the bound part of the target, in pixels
    * @param height height of the bound part of the target, in pixels
+   * @param colours the colours for the player's colour vision (FX_R16.10)
    */
-  public void paint(DrawList list, int width, int height) {
+  public void paint(DrawList list, int width, int height, ColourVision colours) {
     shapes.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
     shapes.updateMatrices();
     painter.show(list);
-    painter.paint(shapes, new FrameContext(width, height, List.of()));
+    painter.paint(shapes, FrameContext.plain(width, height, colours));
   }
 
   @Override

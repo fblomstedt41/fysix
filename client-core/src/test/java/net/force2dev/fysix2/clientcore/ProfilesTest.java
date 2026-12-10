@@ -69,7 +69,7 @@ class ProfilesTest {
     game.press("Delete");
     game.press("Enter");
     assertEquals("Anna", game.menu().title(), "the profile's page");
-    assertEquals("grön", game.value("Färg"), "the first free colour");
+    assertEquals("mint", game.value("Färg"), "the first free colour: player 1's, mint");
     assertEquals("Matcher 0   Vinster 0", game.menu().lines().get(0));
     game.select("Färg");
     game.press("Right");
@@ -129,7 +129,8 @@ class ProfilesTest {
         "player 1 flies with Bertil's keys");
     HudBlock display = game.session.panes(1280, 720).get(0).hud().get(0);
     assertEquals("Bertil", display.lines().get(0));
-    assertEquals(Palette.EMBER, display.colour(), "in Bertil's red");
+    // The profile file's "red" is the fourth player's colour, indigo since style B (docs/adr/0100).
+    assertEquals(Palette.INDIGO, display.colour(), "in Bertil's colour");
     game.playUntilResults(300);
     ProfilesDef.Stats stats = saved(home).profiles().get(0).stats();
     assertEquals(1, stats.matches());
@@ -260,7 +261,7 @@ class ProfilesTest {
     assertEquals("Type the name   Enter saves   Esc cancels", game.menu().help());
     type(game, "DORA");
     game.press("Enter");
-    assertEquals("green", game.value("Colour"));
+    assertEquals("mint", game.value("Colour"));
     assertEquals("Matches 0   Wins 0", game.menu().lines().get(0));
     game.select("Delete");
     game.press("Enter");

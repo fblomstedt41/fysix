@@ -39,7 +39,9 @@ class LanguageTest {
         s.zoom(),
         s.splitScreen(),
         language,
-        s.textScale());
+        s.textScale(),
+        s.colourVision(),
+        s.fewerFlashes());
   }
 
   private static List<String> labels(GameSessionTest.Game game) {

@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.clientcore.api.Action;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.clientcore.api.Light;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.Ring;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
@@ -114,8 +116,19 @@ public final class GameView {
   /** How much the picture shakes at an explosion, from the settings (FX_R08.15). */
   private final double shakeShare;
 
-  /** How bright the flashes of explosions are, from the settings (FX_R14.16). */
+  /**
+   * How bright the flashes of explosions and jumps are, and their light, from the settings
+   * (FX_R14.16); dimmed further with fewer flashes (FX_R16.10).
+   */
   private final double flashShare;
+
+  /**
+   * Fewer flashes (FX_R16.10): no shake, dimmer flashes, and a protected ship that does not blink.
+   */
+  private final boolean calm;
+
+  /** The colours the panes are drawn in, for the player's colour vision (FX_R16.10). */
+  private final ColourVision colours;
 
   private final List<AutoZoom> zooms = new ArrayList<>();
   private final double[] half;
@@ -229,8 +242,10 @@ public final class GameView {
     this.afterburnerFactor = tuningSet.value("afterburner.factor");
     this.particleShare = settings.particles();
     this.distortion = settings.distortion();
-    this.shakeShare = settings.shake();
-    this.flashShare = settings.flashes();
+    this.calm = settings.fewerFlashes();
+    this.shakeShare = calm ? 0 : settings.shake();
+    this.flashShare = settings.flashes() * (calm ? tuning.flashCalm() : 1);
+    this.colours = ColourVision.of(settings.colourVision());
     this.split = splitFromStart;
     shake = new double[players.size()];
     shieldHits = new ShieldHits(players.size());
@@ -539,7 +554,10 @@ public final class GameView {
   }
 
   /**
-   * The match's particles, for the stress level that keeps them full (FX_R19.01, docs/adr/0102).
+   * The match's particles: the exhaust, sparks and smoke in flight (FX_R14.07, FX_R14.13), for the
+   * stress level that keeps them full (FX_R19.01, docs/adr/0102) and for the tests, since style B's
+   * young exhaust and sparks are white as the stars are and the store, not the colour, tells them
+   * apart (docs/adr/0100).
    *
    * @return the particles
    */
@@ -747,6 +765,9 @@ public final class GameView {
             MapView.build(
                 level, view, MissionMarks.of(mission, level, view), owners, looks, width, height),
             List.of(),
+            List.of(),
+            Lights.glow(tuning),
+            colours,
             new DrawList(),
             hud);
       }
@@ -783,6 +804,7 @@ public final class GameView {
             predicted,
             width,
             height,
+            calm,
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
               TeamMarks.add(view, camera, width, height, under);
@@ -793,6 +815,8 @@ public final class GameView {
               MotherMarks.add(view, computerShapes, camera, width, height, over);
               TeamMarks.addCarried(view, camera, width, height, over);
             });
+    List<Light> lights =
+        Lights.of(view, alpha, camera, width, height, tuning, afterburnerFactor, flashes);
     return new GamePane(
         x,
         y,
@@ -800,6 +824,9 @@ public final class GameView {
         height,
         scene,
         rings,
+        lights,
+        Lights.glow(tuning),
+        colours,
         Radar.build(
             view,
             still,
@@ -846,7 +873,7 @@ public final class GameView {
                 camera.screenY(gate.y() + hy, height)
               },
               false,
-              Palette.LIGHT,
+              Palette.WHITE,
               strength));
       // A chevron at the middle, pointing the way the gate is passed.
       double size = gate.width() / 8;
@@ -861,7 +888,7 @@ public final class GameView {
                 camera.screenY(gate.y() - dirY * size - hy / 4, height)
               },
               false,
-              Palette.LIGHT,
+              Palette.WHITE,
               strength));
     }
   }

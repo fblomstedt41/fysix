@@ -11,7 +11,11 @@ import java.util.List;
  */
 public record ProfilesDef(int formatVersion, List<Profile> profiles) {
 
-  /** The colours a profile can fly in: the four players' colours, by name. */
+  /**
+   * The colours a profile can fly in: the four players' colours, by the names they had before the
+   * style of W9. Since then they stand for mint, yellow, rose and indigo (docs/adr/0100); the words
+   * in the file are kept, so that no profile changes.
+   */
   public static final List<String> COLOURS = List.of("green", "yellow", "white", "red");
 
   /** Copies the list; a file without one is wrong. */

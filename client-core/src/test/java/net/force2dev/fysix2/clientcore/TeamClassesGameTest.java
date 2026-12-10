@@ -310,7 +310,7 @@ class TeamClassesGameTest {
       for (DrawList.Shape shape : game.session.panes(1280, 720).get(0).scene().shapes()) {
         if (shape instanceof DrawList.Polyline line
             && line.closed()
-            && line.colour() == Palette.EMBER) {
+            && line.colour() == Palette.RED) {
           List<double[]> points = new ArrayList<>();
           for (int i = 0; i < line.size(); i++) {
             points.add(new double[] {line.x(i), line.y(i)});

@@ -162,7 +162,7 @@ class MapKindsTest {
           WorldView view = game.session.view();
           assertEquals(1, panes.size(), "the two fly close: one pane for both");
           List<Palette> colours = colours(panes);
-          assertEquals(List.of(Palette.SHIP, Palette.FLAME), colours, "the players' colours");
+          assertEquals(List.of(Palette.MINT, Palette.YELLOW), colours, "the players' colours");
           String when =
               "with " + String.join(" and ", keys) + " held in a window " + window[0] + " wide";
           MapPicture.assertShows(
@@ -219,7 +219,7 @@ class MapKindsTest {
         WorldView view = game.session.view();
         assertEquals(2, panes.size(), "a pane for each player");
         List<Palette> colours = colours(panes);
-        assertEquals(List.of(Palette.SHIP, Palette.FLAME), colours);
+        assertEquals(List.of(Palette.MINT, Palette.YELLOW), colours);
         for (int slot = 0; slot < 2; slot++) {
           boolean holds = List.of(keys).contains(slot == 0 ? "N" : "Tab");
           String when =

@@ -274,8 +274,8 @@ class WavesGameTest {
     List<double[]> model = new ArrayList<>();
     drone.shape().forEach(p -> model.add(new double[] {p.x(), p.y()}));
     List<Double> droneSides = sides(model);
-    assertEquals(List.of(), outlines(drawn.get(0), Palette.EMBER), "no computer ship yet");
-    List<List<Double>> embers = outlines(drawn.get(1), Palette.EMBER);
+    assertEquals(List.of(), outlines(drawn.get(0), Palette.RED), "no computer ship yet");
+    List<List<Double>> embers = outlines(drawn.get(1), Palette.RED);
     assertEquals(1, embers.size(), "one outline in the embers' colour: " + embers);
     assertEquals(droneSides.size(), embers.get(0).size(), "the drone's corners");
     for (int i = 0; i < droneSides.size(); i++) {
@@ -318,7 +318,7 @@ class WavesGameTest {
       }
     }
     assertEquals(1, tops.size(), "the pad's top");
-    assertEquals(Palette.LIGHT, tops.get(0).colour(), "the shared team's pad");
+    assertEquals(Palette.WHITE, tops.get(0).colour(), "the shared team's pad");
     // The first wave comes after 5 s. The line that it has come lasts waves.bannerSeconds (3 s):
     // six samples half a second apart, give or take one, while the wave lasts longer (krav.md W6,
     // N4).

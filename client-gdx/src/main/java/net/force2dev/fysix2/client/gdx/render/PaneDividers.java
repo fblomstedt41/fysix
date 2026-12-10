@@ -34,7 +34,7 @@ public final class PaneDividers implements Disposable {
     shapes.updateMatrices();
     shapes.begin(ShapeRenderer.ShapeType.Filled);
     // Not the walls' colour, so that the line is never taken for a wall.
-    Palette colour = Palette.LIGHT;
+    Palette colour = Palette.WHITE;
     shapes.setColor(colour.red(), colour.green(), colour.blue(), 0.45f);
     for (GamePane pane : panes) {
       if (pane.x() > 0) {

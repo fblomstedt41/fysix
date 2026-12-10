@@ -73,7 +73,7 @@ final class MapView {
               (float) (bottom + view.height() * scale)
             },
             true,
-            Palette.LIGHT,
+            Palette.WHITE,
             0.5f));
     for (WallDef wall : view.walls()) {
       if (wall.id().startsWith(LevelChecks.EDGE_WALL_PREFIX)) {
@@ -86,7 +86,7 @@ final class MapView {
         xy[i * 2] = (float) (left + points.get(i).x() * scale);
         xy[i * 2 + 1] = (float) (bottom + points.get(i).y() * scale);
       }
-      out.add(new DrawList.Polyline(xy, true, Palette.WALL, 0.8f));
+      out.add(new DrawList.Polyline(xy, true, Palette.SOLID, 0.8f));
     }
     for (int d = 0; d < view.doorCount(); d++) {
       DoorState door = view.door(d);
@@ -100,7 +100,7 @@ final class MapView {
                 (float) (bottom + (door.y() + (door.toY() - door.y()) * reach) * scale)
               },
               false,
-              Palette.WALL,
+              Palette.SOLID,
               0.8f));
     }
     for (int b = 0; b < view.bodyCount(); b++) {
@@ -126,8 +126,8 @@ final class MapView {
                 (float) (bottom + cy * scale),
                 (float) (def.orbit().radius() * scale),
                 false,
-                Palette.SMOKE,
-                0.6f));
+                Palette.WHITE,
+                0.6f * Palette.GREY));
       }
       out.add(
           new DrawList.Disc(
@@ -135,7 +135,7 @@ final class MapView {
               (float) (bottom + body.y() * scale),
               (float) Math.max(LEAST, body.radius() * scale),
               true,
-              Palette.BODY,
+              Palette.SOLID,
               0.9f));
     }
     for (double[] goal : goals) {
@@ -145,7 +145,7 @@ final class MapView {
               (float) (bottom + goal[1] * scale),
               GOAL_RING,
               false,
-              Palette.FLAME,
+              Palette.YELLOW,
               0.9f));
     }
     for (int slot = 0; slot < view.shipCount(); slot++) {
@@ -156,8 +156,7 @@ final class MapView {
       float x = (float) (left + ship.x() * scale);
       float y = (float) (bottom + ship.y() * scale);
       boolean own = owners.contains(slot);
-      Palette colour =
-          slot < looks.size() ? PlayerLook.COLOURS.get(looks.get(slot)) : Palette.EMBER;
+      Palette colour = slot < looks.size() ? PlayerLook.COLOURS.get(looks.get(slot)) : Palette.RED;
       out.add(new DrawList.Dot(x, y, own ? LEAST * 2 : LEAST, colour, own ? 1f : 0.7f));
       if (own) {
         // The player's own position, ringed so that it is found at once.

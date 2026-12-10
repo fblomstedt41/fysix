@@ -58,7 +58,7 @@ public final class Starfield {
                   (float) (column * cell + inCellX - originX + screenWidth / 2.0),
                   (float) (row * cell + inCellY - originY + screenHeight / 2.0),
                   (float) ((1.0 + layer * 0.5) * scale),
-                  Palette.LIGHT,
+                  Palette.WHITE,
                   brightness));
         }
       }

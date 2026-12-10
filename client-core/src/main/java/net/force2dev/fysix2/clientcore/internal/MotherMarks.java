@@ -64,7 +64,7 @@ final class MotherMarks {
                 camera.screenY(mother.y(), height),
                 (float) (mother.radius() * 1.08 * camera.zoom()),
                 false,
-                Palette.LIGHT,
+                Palette.WHITE,
                 alpha));
       }
       for (MotherShipState.Part part : mother.parts()) {
@@ -98,7 +98,7 @@ final class MotherMarks {
       xy[i * 2] = camera.screenX(x + p.x() * cos - p.y() * sin, width);
       xy[i * 2 + 1] = camera.screenY(y + p.x() * sin + p.y() * cos, height);
     }
-    return new DrawList.Polyline(xy, true, Palette.EMBER, 1f);
+    return new DrawList.Polyline(xy, true, Palette.RED, 1f);
   }
 
   /**
@@ -118,21 +118,21 @@ final class MotherMarks {
     float y = camera.screenY(part.y(), height);
     float r = (float) Math.max(SMALLEST_PART * scale, part.radius() * camera.zoom());
     if (part.destroyed()) {
-      out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, LOST));
+      out.add(new DrawList.Disc(x, y, r, false, Palette.RED, LOST));
       out.add(
           new DrawList.Polyline(
-              new float[] {x - r, y - r, x + r, y + r}, false, Palette.EMBER, LOST));
+              new float[] {x - r, y - r, x + r, y + r}, false, Palette.RED, LOST));
       out.add(
           new DrawList.Polyline(
-              new float[] {x - r, y + r, x + r, y - r}, false, Palette.EMBER, LOST));
+              new float[] {x - r, y + r, x + r, y - r}, false, Palette.RED, LOST));
       return;
     }
     // What is left of its hull shows as how bright it is.
     float whole = (float) (0.45 + 0.55 * part.hull() / Math.max(1, part.fullHull()));
     switch (part.kind()) {
-      case PartDef.HULL -> out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, 0.5f * whole));
+      case PartDef.HULL -> out.add(new DrawList.Disc(x, y, r, false, Palette.RED, 0.5f * whole));
       case PartDef.TURRET -> {
-        out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, whole));
+        out.add(new DrawList.Disc(x, y, r, false, Palette.RED, whole));
         float barrel = (float) (r * BARREL);
         out.add(
             new DrawList.Polyline(
@@ -143,15 +143,15 @@ final class MotherMarks {
                   y + (float) Math.sin(part.barrel()) * barrel
                 },
                 false,
-                Palette.EMBER,
+                Palette.RED,
                 whole));
       }
       case PartDef.SHIELD -> {
-        out.add(new DrawList.Disc(x, y, r, false, Palette.LIGHT, whole));
-        out.add(new DrawList.Disc(x, y, r * 0.6f, false, Palette.LIGHT, whole));
+        out.add(new DrawList.Disc(x, y, r, false, Palette.WHITE, whole));
+        out.add(new DrawList.Disc(x, y, r * 0.6f, false, Palette.WHITE, whole));
       }
       case PartDef.ENGINE -> {
-        out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, whole));
+        out.add(new DrawList.Disc(x, y, r, false, Palette.RED, whole));
         out.add(
             new DrawList.Polyline(
                 new float[] {
@@ -161,16 +161,16 @@ final class MotherMarks {
                   y - (float) Math.sin(heading) * r * 1.8f
                 },
                 false,
-                Palette.FLAME,
+                Palette.YELLOW,
                 whole));
       }
-      case PartDef.CORE -> out.add(new DrawList.Disc(x, y, r, true, Palette.EMBER, 0.8f * whole));
+      case PartDef.CORE -> out.add(new DrawList.Disc(x, y, r, true, Palette.RED, 0.8f * whole));
       default -> {
         // The hangar: a ring with a bar across, its door.
-        out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, whole));
+        out.add(new DrawList.Disc(x, y, r, false, Palette.RED, whole));
         out.add(
             new DrawList.Polyline(
-                new float[] {x - r * 0.6f, y, x + r * 0.6f, y}, false, Palette.EMBER, whole));
+                new float[] {x - r * 0.6f, y, x + r * 0.6f, y}, false, Palette.RED, whole));
       }
     }
   }
@@ -276,8 +276,8 @@ final class MotherMarks {
       float x = (float) (x0 + mother.x() * k);
       float y = (float) (y0 + mother.y() * k);
       float r = (float) Math.max(RADAR_MARK * scale, mother.radius() * k);
-      out.add(new DrawList.Disc(x, y, r, true, Palette.EMBER, 0.6f * fade));
-      out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, 0.95f * fade));
+      out.add(new DrawList.Disc(x, y, r, true, Palette.RED, 0.6f * fade));
+      out.add(new DrawList.Disc(x, y, r, false, Palette.RED, 0.95f * fade));
     }
   }
 
@@ -300,14 +300,14 @@ final class MotherMarks {
       float y = camera.screenY(mother.y(), height);
       if (ship == null) {
         float r = (float) Math.max(6, 60 * camera.zoom());
-        out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, 0.8f));
+        out.add(new DrawList.Disc(x, y, r, false, Palette.RED, 0.8f));
         out.add(
             new DrawList.Polyline(
                 new float[] {
                   x, y, x + (float) Math.cos(heading) * r, y + (float) Math.sin(heading) * r
                 },
                 false,
-                Palette.EMBER,
+                Palette.RED,
                 0.8f));
         continue;
       }
@@ -321,7 +321,7 @@ final class MotherMarks {
                 camera.screenY(mother.y() + part.x() * sin + part.y() * cos, height),
                 (float) Math.max(1, part.radius() * camera.zoom()),
                 PartDef.CORE.equals(part.kind()),
-                Palette.EMBER,
+                Palette.RED,
                 0.6f));
       }
     }

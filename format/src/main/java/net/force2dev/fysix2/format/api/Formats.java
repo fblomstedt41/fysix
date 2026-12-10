@@ -19,6 +19,7 @@ import net.force2dev.fysix2.format.internal.LevelV8ToV9;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.PersonalitiesV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
+import net.force2dev.fysix2.format.internal.SettingsV2ToV3;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV2ToV3;
 import net.force2dev.fysix2.format.internal.ShipV3ToV4;
@@ -31,6 +32,7 @@ import net.force2dev.fysix2.format.internal.TuningV4ToV5;
 import net.force2dev.fysix2.format.internal.TuningV5ToV6;
 import net.force2dev.fysix2.format.internal.TuningV6ToV7;
 import net.force2dev.fysix2.format.internal.TuningV7ToV8;
+import net.force2dev.fysix2.format.internal.TuningV8ToV9;
 import net.force2dev.fysix2.format.internal.WeaponV1ToV2;
 import net.force2dev.fysix2.format.internal.WeaponV2ToV3;
 import net.force2dev.fysix2.format.internal.WeaponV3ToV4;
@@ -61,7 +63,8 @@ public final class Formats {
           new TuningV4ToV5(),
           new TuningV5ToV6(),
           new TuningV6ToV7(),
-          new TuningV7ToV8());
+          new TuningV7ToV8(),
+          new TuningV8ToV9());
 
   /**
    * Level format 1 to 2: every body gets the slingshot bonus it did not have, none. 2 to 3: no pull
@@ -191,7 +194,11 @@ public final class Formats {
   public static SettingsDef readSettings(InputStream in, String source) {
     return DataChecks.settings(
         JsonCodec.read(
-            in, source, SettingsDef.class, List.of(new SettingsV1ToV2()), FormatVersion.SETTINGS),
+            in,
+            source,
+            SettingsDef.class,
+            List.of(new SettingsV1ToV2(), new SettingsV2ToV3()),
+            FormatVersion.SETTINGS),
         source);
   }
 

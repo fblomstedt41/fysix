@@ -17,8 +17,14 @@ import net.force2dev.fysix2.format.api.SettingsDef;
  */
 public final class SettingsEditor {
 
+  /** The row of the colours for the player's colour vision (FX_R16.10). */
+  static final int COLOUR_VISION = 15;
+
+  /** The row of fewer flashes (FX_R16.10). */
+  static final int FEWER_FLASHES = 16;
+
   /** The rows of the settings menu that open another menu. */
-  static final int CONTROLS_FIRST = 15;
+  static final int CONTROLS_FIRST = 17;
 
   /** The row of the language, after the controls of each player and the key tester. */
   static final int LANGUAGE = CONTROLS_FIRST + InputMapper.PLAYERS + 1;
@@ -59,6 +65,10 @@ public final class SettingsEditor {
     rows.add(new MenuRow(texts.get("settings.zoom"), Texts.number(s.zoom(), 2), true));
     rows.add(new MenuRow(texts.get("settings.splitScreen"), onOff(s.splitScreen(), texts), true));
     rows.add(new MenuRow(texts.get("settings.textSize"), percent(s.textScale(), texts), true));
+    rows.add(
+        new MenuRow(
+            texts.get("settings.colourVision"), texts.get(visionKey(s.colourVision())), true));
+    rows.add(new MenuRow(texts.get("settings.fewerFlashes"), onOff(s.fewerFlashes(), texts), true));
     for (int p = 0; p < InputMapper.PLAYERS; p++) {
       rows.add(
           new MenuRow(
@@ -68,6 +78,15 @@ public final class SettingsEditor {
     rows.add(new MenuRow(texts.get("settings.language"), texts.get("language.name"), true));
     rows.add(new MenuRow(texts.get("menu.back"), "", true));
     return rows;
+  }
+
+  /** The key of the name of a choice of colours for colour vision (FX_R16.10). */
+  private static String visionKey(String vision) {
+    return switch (vision) {
+      case "redGreen" -> "vision.redGreen";
+      case "blueYellow" -> "vision.blueYellow";
+      default -> "vision.normal";
+    };
   }
 
   static String device(SettingsDef.PlayerControlsDef player, Texts texts) {
@@ -152,7 +171,9 @@ public final class SettingsEditor {
         s.zoom(),
         s.splitScreen(),
         language,
-        s.textScale());
+        s.textScale(),
+        s.colourVision(),
+        s.fewerFlashes());
   }
 
   private static double step(double value, int direction, double step, double min, double max) {
@@ -183,6 +204,8 @@ public final class SettingsEditor {
     double zoom = s.zoom();
     boolean split = s.splitScreen();
     double text = s.textScale();
+    String vision = s.colourVision();
+    boolean fewerFlashes = s.fewerFlashes();
     switch (row) {
       case 0 -> volumeAll = step(volumeAll, direction, 0.1, 0, 1);
       case 1 -> volumeEffects = step(volumeEffects, direction, 0.1, 0, 1);
@@ -199,6 +222,11 @@ public final class SettingsEditor {
       case 12 -> zoom = Math.max(0.25, Math.min(8, zoom * (direction > 0 ? 1.25 : 0.8)));
       case 13 -> split = !split;
       case 14 -> text = step(text, direction, 0.25, 0.75, 2);
+      case COLOUR_VISION -> {
+        List<String> visions = SettingsDef.COLOUR_VISIONS;
+        vision = visions.get(Math.floorMod(visions.indexOf(vision) + direction, visions.size()));
+      }
+      case FEWER_FLASHES -> fewerFlashes = !fewerFlashes;
       default -> {
         return s;
       }
@@ -221,7 +249,9 @@ public final class SettingsEditor {
         zoom,
         split,
         s.language(),
-        text);
+        text,
+        vision,
+        fewerFlashes);
   }
 
   /**
@@ -350,6 +380,8 @@ public final class SettingsEditor {
         s.zoom(),
         s.splitScreen(),
         s.language(),
-        s.textScale());
+        s.textScale(),
+        s.colourVision(),
+        s.fewerFlashes());
   }
 }

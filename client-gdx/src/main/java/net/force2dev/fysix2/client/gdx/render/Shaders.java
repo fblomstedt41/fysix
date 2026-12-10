@@ -11,7 +11,8 @@ final class Shaders {
 
   /**
    * Compiles a full-screen pass: the shared vertex shader plus the named fragment shader. The
-   * constant {@code MAX_RINGS} is defined for the shader from {@link FrameContext#MAX_RINGS}.
+   * constants {@code MAX_RINGS} and {@code MAX_LIGHTS} are defined for the shader from {@link
+   * FrameContext#MAX_RINGS} and {@link FrameContext#MAX_LIGHTS}.
    *
    * @param fragmentName file name without extension, for example {@code "distortion"}
    * @return the compiled program; the caller disposes it
@@ -22,6 +23,8 @@ final class Shaders {
     String fragment =
         "#define MAX_RINGS "
             + FrameContext.MAX_RINGS
+            + "\n#define MAX_LIGHTS "
+            + FrameContext.MAX_LIGHTS
             + "\n"
             + Gdx.files.internal("shaders/" + fragmentName + ".frag").readString("UTF-8");
     ShaderProgram program = new ShaderProgram(vertex, fragment);

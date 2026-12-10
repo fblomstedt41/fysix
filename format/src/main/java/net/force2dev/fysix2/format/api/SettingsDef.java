@@ -4,8 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The player's settings, kept between runs: controls per player, sound, picture, flight aid and
- * text (FX_R16.06, FX_R02.05). Written by the game; read strictly, like every other file.
+ * The player's settings, kept between runs: controls per player, sound, picture, flight aid, text
+ * and, since version 3, the colours for the player's colour vision and fewer flashes (FX_R16.06,
+ * FX_R02.05, FX_R16.10). Written by the game; read strictly, like every other file.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param players the controls of player 1 to 4, in order
@@ -25,6 +26,10 @@ import java.util.Map;
  * @param splitScreen true to split the screen from the start in local play (FX_R08.12)
  * @param language the language of the interface, such as {@code "sv"}
  * @param textScale the size of the interface text, 0.75 to 2 (FX_R16.15)
+ * @param colourVision the colours for the player's colour vision: one of {@link #COLOUR_VISIONS}
+ *     (FX_R16.10, docs/adr/0100)
+ * @param fewerFlashes true for fewer and softer flashes: no shake, explosions' flashes and their
+ *     light dimmed, and a protected ship not blinking (FX_R16.10, docs/adr/0100)
  */
 public record SettingsDef(
     int formatVersion,
@@ -44,7 +49,15 @@ public record SettingsDef(
     double zoom,
     boolean splitScreen,
     String language,
-    double textScale) {
+    double textScale,
+    String colourVision,
+    boolean fewerFlashes) {
+
+  /**
+   * The colours a player can choose for their colour vision: style B's own, those for red-green and
+   * those for blue-yellow colour blindness (docs/adr/0100).
+   */
+  public static final List<String> COLOUR_VISIONS = List.of("normal", "redGreen", "blueYellow");
 
   /** Copies the list. */
   public SettingsDef {
@@ -104,7 +117,9 @@ public record SettingsDef(
         zoom,
         splitScreen,
         language,
-        textScale);
+        textScale,
+        "normal",
+        false);
   }
 
   /**

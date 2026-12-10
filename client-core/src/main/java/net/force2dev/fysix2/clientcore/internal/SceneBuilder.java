@@ -34,6 +34,10 @@ public final class SceneBuilder {
   static final double RING_BELOW = 12.0;
 
   static final double RING_RADIUS = 10.0;
+
+  /** The width of the world's lines, in pixels at the reference height (docs/adr/0100). */
+  static final double LINE = 1.6;
+
   static final double RING_ARROW = 9.0;
 
   /** The arrows of the flight aid: pixels on the reference screen per e/s and per e/s². */
@@ -105,7 +109,7 @@ public final class SceneBuilder {
       Aid aid) {
     // Sizes given in pixels are meant for the reference screen and grow with the screen.
     double scale = Camera.screenScale(screenHeight);
-    DrawList out = new DrawList((float) Math.max(1.0, scale));
+    DrawList out = new DrawList(lineWidth(scale));
     double ahead = alpha * SimConstants.TICK_SECONDS;
     addWorld(view, ahead, camera, screenWidth, screenHeight, scale, out);
 
@@ -120,7 +124,7 @@ public final class SceneBuilder {
           screenWidth,
           screenHeight,
           scale,
-          Palette.LIGHT,
+          Palette.WHITE,
           out);
     }
 
@@ -132,15 +136,15 @@ public final class SceneBuilder {
       float y = camera.screenY(ship.y() + ship.velocityY() * ahead, screenHeight);
       if (aid.arrows() && slot == 0) {
         Vec2 pull = view.gravityAt(ship.x(), ship.y());
-        addArrow(x, y, pull.x(), pull.y(), GRAVITY_ARROW, scale, Palette.BODY, out);
-        addArrow(x, y, ship.velocityX(), ship.velocityY(), SPEED_ARROW, scale, Palette.LIGHT, out);
+        addArrow(x, y, pull.x(), pull.y(), GRAVITY_ARROW, scale, Palette.SOLID, out);
+        addArrow(x, y, ship.velocityX(), ship.velocityY(), SPEED_ARROW, scale, Palette.WHITE, out);
       }
       double length = ship.radius() * 2 * camera.zoom();
       double heading = ship.heading() + ship.turnRate() * ahead;
       if (length < RING_BELOW * scale) {
         // Too small to read: a ring shows where the ship is and an arrow which way it points.
         float ring = (float) (RING_RADIUS * scale);
-        out.add(new DrawList.Disc(x, y, ring, false, Palette.SHIP, 0.6f));
+        out.add(new DrawList.Disc(x, y, ring, false, Palette.MINT, 0.6f));
         float cos = (float) Math.cos(heading);
         float sin = (float) Math.sin(heading);
         float tip = ring + (float) (RING_ARROW * scale);
@@ -150,7 +154,7 @@ public final class SceneBuilder {
             x + cos * tip,
             y + sin * tip,
             scale,
-            Palette.SHIP,
+            Palette.MINT,
             0.9f,
             out);
       }
@@ -159,6 +163,17 @@ public final class SceneBuilder {
       out.add(shipOutline(ship, ahead, camera, shipShape, screenWidth, screenHeight, enlarge));
     }
     return out;
+  }
+
+  /**
+   * The width of the world's lines on a screen: a little heavier than a pixel, so that the glow has
+   * something to bloom from (docs/adr/0100), and never thinner than that on a small screen.
+   *
+   * @param scale the screen's size against the reference screen
+   * @return pixels
+   */
+  static float lineWidth(double scale) {
+    return (float) (LINE * Math.max(1.0, scale));
   }
 
   /**
@@ -199,8 +214,8 @@ public final class SceneBuilder {
    * @param out receives the shapes
    */
   static void addAir(float x, float y, float top, DrawList out) {
-    out.add(new DrawList.Disc(x, y, top, true, Palette.LIGHT, AIR_FILL));
-    out.add(new DrawList.Disc(x, y, top, false, Palette.LIGHT, AIR_EDGE));
+    out.add(new DrawList.Disc(x, y, top, true, Palette.WHITE, AIR_FILL));
+    out.add(new DrawList.Disc(x, y, top, false, Palette.WHITE, AIR_EDGE));
   }
 
   /**
@@ -238,12 +253,11 @@ public final class SceneBuilder {
         addStar(body, x, y, radius, camera, scale, out);
         continue;
       }
-      out.add(new DrawList.Disc(x, y, radius, true, Palette.BODY, 0.18f));
-      out.add(new DrawList.Disc(x, y, radius, false, Palette.BODY, 1f));
-      // The edge of the body's pull, faint, so the field can be read.
-      out.add(
-          new DrawList.Disc(
-              x, y, (float) (body.range() * camera.zoom()), false, Palette.BODY, 0.12f));
+      out.add(new DrawList.Disc(x, y, radius, true, Palette.SOLID, BODY_FILL));
+      out.add(new DrawList.Disc(x, y, radius, false, Palette.SOLID, 1f));
+      addRim(x, y, radius, scale, out);
+      // The edge of the body's pull, faint and broken, so the field can be read.
+      addReach(x, y, (float) (body.range() * camera.zoom()), scale, out);
     }
 
     for (WallDef wall : view.walls()) {
@@ -257,8 +271,7 @@ public final class SceneBuilder {
       // edges, so that rubber and spikes can be told from rock (FX_R07.06).
       WallDef.Material material = wall.material();
       out.add(
-          new DrawList.Polyline(
-              xy, true, material.damage() > 1 ? Palette.EMBER : Palette.WALL, 1f));
+          new DrawList.Polyline(xy, true, material.damage() > 1 ? Palette.RED : Palette.SOLID, 1f));
       if (material.bounce() > 1) {
         addSpringDots(xy, scale, out);
       }
@@ -311,8 +324,8 @@ public final class SceneBuilder {
                 camera.screenY(fy, screenHeight),
                 (float) Math.max(1.5 * scale, free.radius() * camera.zoom()),
                 false,
-                Palette.SMOKE,
-                1f));
+                Palette.WHITE,
+                Palette.GREY));
       } else {
         // An asteroid is drawn as its outline (FX_R07.03.04).
         float[] xy = new float[free.shape().size() * 2];
@@ -320,11 +333,65 @@ public final class SceneBuilder {
           xy[k * 2] = camera.screenX(fx + free.shape().get(k).x(), screenWidth);
           xy[k * 2 + 1] = camera.screenY(fy + free.shape().get(k).y(), screenHeight);
         }
-        out.add(new DrawList.Polyline(xy, true, Palette.SMOKE, 1f));
+        out.add(new DrawList.Polyline(xy, true, Palette.WHITE, Palette.GREY));
       }
     }
     for (TetherState tether : view.tethers()) {
       CargoMarks.addTether(tether, view, ahead, camera, screenWidth, screenHeight, out);
+    }
+  }
+
+  /** How strongly a planet or a moon is filled: faint, so that its outline carries it. */
+  static final float BODY_FILL = 0.07f;
+
+  /** How many rings a body's soft rim has, and their gap in pixels at the reference height. */
+  static final int RIM_RINGS = 3;
+
+  private static final double RIM_STEP = 2.5;
+
+  /** How strongly the innermost ring of the rim is drawn; each further one is fainter. */
+  private static final float RIM_STRENGTH = 0.4f;
+
+  /**
+   * A body's soft rim (docs/adr/0100, style B's "atmosphere"): three rings just outside the
+   * outline, each fainter than the one inside it, which the glow softens into a haze. It is drawn
+   * on every planet and moon and lies close to the outline, so that it is not taken for the air
+   * that some bodies have (FX_R04.30), whose shell is drawn in white to its top.
+   */
+  static void addRim(float x, float y, float radius, double scale, DrawList out) {
+    for (int k = 1; k <= RIM_RINGS; k++) {
+      float ring = radius + k * (float) (RIM_STEP * scale + radius * 0.012);
+      out.add(new DrawList.Disc(x, y, ring, false, Palette.SOLID, RIM_STRENGTH / k));
+    }
+  }
+
+  /** The length of a dash of a body's reach, in pixels at the reference height. */
+  private static final double DASH = 10;
+
+  /** How strongly the edge of a body's pull is drawn. */
+  static final float REACH = 0.22f;
+
+  /** The most dashes a body's reach is drawn with, however large it is on the screen. */
+  private static final int MOST_DASHES = 400;
+
+  /**
+   * Where a body's pull ends (FX_R04.08): a faint circle of dashes, as long as the gaps between
+   * them, in the colour of what is solid.
+   */
+  static void addReach(float x, float y, float radius, double scale, DrawList out) {
+    int dashes =
+        (int) Math.max(12, Math.min(MOST_DASHES, 2 * Math.PI * radius / (2 * DASH * scale)));
+    int points = 4;
+    for (int d = 0; d < dashes; d++) {
+      double a0 = 2 * Math.PI * d / dashes;
+      double a1 = a0 + Math.PI / dashes;
+      float[] xy = new float[points * 2];
+      for (int i = 0; i < points; i++) {
+        double a = a0 + (a1 - a0) * i / (points - 1);
+        xy[i * 2] = x + (float) (Math.cos(a) * radius);
+        xy[i * 2 + 1] = y + (float) (Math.sin(a) * radius);
+      }
+      out.add(new DrawList.Polyline(xy, false, Palette.SOLID, REACH));
     }
   }
 
@@ -349,17 +416,17 @@ public final class SceneBuilder {
           new DrawList.Polyline(
               new float[] {x - h, y - h, x + h, y - h, x + h, y + h, x - h, y + h},
               true,
-              Palette.FLAME,
+              Palette.YELLOW,
               1f));
       out.add(
           new DrawList.Polyline(
-              new float[] {x - h, y - h, x + h, y + h}, false, Palette.FLAME, 0.7f));
+              new float[] {x - h, y - h, x + h, y + h}, false, Palette.YELLOW, 0.7f));
       out.add(
           new DrawList.Polyline(
-              new float[] {x - h, y + h, x + h, y - h}, false, Palette.FLAME, 0.7f));
+              new float[] {x - h, y + h, x + h, y - h}, false, Palette.YELLOW, 0.7f));
       return;
     }
-    out.add(new DrawList.Disc(x, y, r, false, Palette.EMBER, 1f));
+    out.add(new DrawList.Disc(x, y, r, false, Palette.RED, 1f));
     for (int k = 0; k < MINE_SPIKES; k++) {
       double angle = 2 * Math.PI * k / MINE_SPIKES;
       float cos = (float) Math.cos(angle);
@@ -368,7 +435,7 @@ public final class SceneBuilder {
           new DrawList.Polyline(
               new float[] {x + cos * r, y + sin * r, x + cos * r * 1.7f, y + sin * r * 1.7f},
               false,
-              Palette.EMBER,
+              Palette.RED,
               1f));
     }
     if (free.anchored()) {
@@ -378,12 +445,12 @@ public final class SceneBuilder {
           new DrawList.Polyline(
               new float[] {x, y - r * 1.7f, x, foot, x - r, foot, x + r, foot},
               false,
-              Palette.EMBER,
+              Palette.RED,
               0.8f));
     }
     out.add(
         new DrawList.Disc(
-            x, y, (float) (free.trigger() * camera.zoom()), false, Palette.EMBER, 0.15f));
+            x, y, (float) (free.trigger() * camera.zoom()), false, Palette.RED, 0.15f));
   }
 
   /** How many rays a star has round its rim. */
@@ -407,8 +474,8 @@ public final class SceneBuilder {
       CameraState camera,
       double scale,
       DrawList out) {
-    out.add(new DrawList.Disc(x, y, radius, true, Palette.FLAME, 0.45f));
-    out.add(new DrawList.Disc(x, y, radius, false, Palette.FLAME, 1f));
+    out.add(new DrawList.Disc(x, y, radius, true, Palette.YELLOW, 0.45f));
+    out.add(new DrawList.Disc(x, y, radius, false, Palette.YELLOW, 1f));
     double ray = Math.max(SHORTEST_RAY * scale, radius * RAY_SHARE);
     for (int k = 0; k < STAR_RAYS; k++) {
       double angle = 2 * Math.PI * k / STAR_RAYS;
@@ -420,15 +487,13 @@ public final class SceneBuilder {
           new DrawList.Polyline(
               new float[] {x + cos * from, y + sin * from, x + cos * to, y + sin * to},
               false,
-              Palette.FLAME,
+              Palette.YELLOW,
               0.8f));
     }
     out.add(
         new DrawList.Disc(
-            x, y, (float) (body.heatReach() * camera.zoom()), false, Palette.EMBER, 0.3f));
-    out.add(
-        new DrawList.Disc(
-            x, y, (float) (body.range() * camera.zoom()), false, Palette.BODY, 0.12f));
+            x, y, (float) (body.heatReach() * camera.zoom()), false, Palette.RED, 0.3f));
+    addReach(x, y, (float) (body.range() * camera.zoom()), scale, out);
   }
 
   /** The predicted path: a faint line from the ship, with a mark where it runs into a body. */
@@ -461,7 +526,7 @@ public final class SceneBuilder {
               camera.screenY(ys[ys.length - 1], screenHeight),
               (float) (5 * scale),
               false,
-              Palette.EMBER,
+              Palette.RED,
               0.9f));
     }
   }
@@ -543,7 +608,7 @@ public final class SceneBuilder {
                 (float) (x0 + (x1 - x0) * t),
                 (float) (y0 + (y1 - y0) * t),
                 (float) (2 * scale),
-                Palette.WALL,
+                Palette.SOLID,
                 0.8f));
       }
     }
@@ -594,6 +659,6 @@ public final class SceneBuilder {
       xy[i * 2] = camera.screenX(shipX + px * cos - py * sin, screenWidth);
       xy[i * 2 + 1] = camera.screenY(shipY + px * sin + py * cos, screenHeight);
     }
-    return new DrawList.Polyline(xy, true, Palette.SHIP, 1f);
+    return new DrawList.Polyline(xy, true, Palette.MINT, 1f);
   }
 }

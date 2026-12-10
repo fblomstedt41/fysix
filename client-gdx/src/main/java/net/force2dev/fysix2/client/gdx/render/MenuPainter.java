@@ -29,21 +29,21 @@ public final class MenuPainter {
       TextPainter text, int width, int height, MenuScreen menu, double textScale) {
     ScreenLayout.Menu layout = new ScreenLayout.Menu(width, height, textScale);
     text.begin(width, height, layout.titleScale());
-    text.lines(List.of(menu.title()), layout.left(), layout.titleTop(), Palette.LIGHT, 1f);
+    text.lines(List.of(menu.title()), layout.left(), layout.titleTop(), Palette.WHITE, 1f);
     text.end();
     text.begin(width, height, layout.scale());
     for (int i = 0; i < menu.rows().size(); i++) {
       MenuRow row = menu.rows().get(i);
-      Palette colour = i == menu.selected() ? Palette.FLAME : Palette.LIGHT;
+      Palette colour = i == menu.selected() ? Palette.YELLOW : Palette.WHITE;
       float strength = row.enabled() ? 1f : 0.4f;
       String label = (i == menu.selected() ? "> " : "   ") + row.label();
       text.lines(List.of(label), layout.left(), layout.rowTop(i), colour, strength);
       text.lines(List.of(row.value()), layout.valueLeft(), layout.rowTop(i), colour, strength);
     }
-    text.lines(menu.side(), layout.sideLeft(), layout.rowTop(0), Palette.LIGHT, 0.85f);
+    text.lines(menu.side(), layout.sideLeft(), layout.rowTop(0), Palette.WHITE, 0.85f);
     text.lines(
-        menu.lines(), layout.left(), layout.lineTop(menu.rows().size(), 0), Palette.LIGHT, 0.85f);
-    text.lines(List.of(menu.help()), layout.left(), layout.helpTop(), Palette.LIGHT, 0.5f);
+        menu.lines(), layout.left(), layout.lineTop(menu.rows().size(), 0), Palette.WHITE, 0.85f);
+    text.lines(List.of(menu.help()), layout.left(), layout.helpTop(), Palette.WHITE, 0.5f);
     text.end();
   }
 }

@@ -547,6 +547,10 @@ public final class DataChecks {
         source,
         "textScale: must be 0.75 to 2");
     require(!settings.language().isBlank(), source, "language: must not be empty");
+    require(
+        SettingsDef.COLOUR_VISIONS.contains(settings.colourVision()),
+        source,
+        "colourVision: one of " + SettingsDef.COLOUR_VISIONS);
     return settings;
   }
 

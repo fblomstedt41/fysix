@@ -778,7 +778,9 @@ class GameSessionTest {
             shipped.zoom(),
             shipped.splitScreen(),
             shipped.language(),
-            shipped.textScale());
+            shipped.textScale(),
+            shipped.colourVision(),
+            shipped.fewerFlashes());
     Game game = new Game(java.util.Map.of(), old, System.getLogger("test"));
     assertEquals(
         shipped.players().get(0).keys().get("SECONDARY"),
@@ -889,7 +891,7 @@ class GameSessionTest {
                     s instanceof net.force2dev.fysix2.clientcore.api.DrawList.Polyline line
                         && line.closed()
                         && line.size() == 3
-                        && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT),
+                        && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.WHITE),
         "an arrow toward gate 1");
   }
 
@@ -914,7 +916,7 @@ class GameSessionTest {
     List<net.force2dev.fysix2.clientcore.api.DrawList.Dot> marks = new ArrayList<>();
     for (var shape : overlay) {
       if (shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Dot dot
-          && dot.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT) {
+          && dot.colour() == net.force2dev.fysix2.clientcore.api.Palette.WHITE) {
         marks.add(dot);
       }
     }
@@ -947,7 +949,7 @@ class GameSessionTest {
       if (shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Polyline line
           && line.closed()
           && line.size() == 3
-          && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT) {
+          && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.WHITE) {
         arrow = line;
       }
     }
@@ -1078,7 +1080,7 @@ class GameSessionTest {
                   s instanceof DrawList.Polyline line
                       && line.closed()
                       && line.size() == 3
-                      && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.LIGHT);
+                      && line.colour() == net.force2dev.fysix2.clientcore.api.Palette.WHITE);
     }
   }
 

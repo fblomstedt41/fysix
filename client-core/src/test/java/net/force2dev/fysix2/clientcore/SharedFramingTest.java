@@ -169,7 +169,9 @@ class SharedFramingTest {
             shipped.zoom(),
             false,
             shipped.language(),
-            shipped.textScale());
+            shipped.textScale(),
+            shipped.colourVision(),
+            shipped.fewerFlashes());
     InputMapper input = new InputMapper(settings);
     List<GameView> views = new ArrayList<>();
     for (int w = 0; w < WINDOWS.length; w++) {

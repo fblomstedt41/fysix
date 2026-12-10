@@ -99,6 +99,8 @@ final class SettingsStore {
         1,
         false,
         Texts.DEFAULT,
-        1);
+        1,
+        "normal",
+        false);
   }
 }

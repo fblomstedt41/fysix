@@ -147,17 +147,17 @@ class DoorDrawingTest {
     GameViewTest.Duel game = mission();
     game.frames(30);
     List<DrawList.Shape> moving = scene(game);
-    assertEquals(3, count(moving, Palette.WALL, 4, true, TRACK), "where each door can come");
-    assertEquals(1, count(moving, Palette.FLAME, 3, false, 1f), "the moving door's chevron");
-    long stripes = count(moving, Palette.FLAME, 2, false, 0.8f);
+    assertEquals(3, count(moving, Palette.SOLID, 4, true, TRACK), "where each door can come");
+    assertEquals(1, count(moving, Palette.YELLOW, 3, false, 1f), "the moving door's chevron");
+    long stripes = count(moving, Palette.YELLOW, 2, false, 0.8f);
     assertTrue(stripes >= 2, "stripes across the closed door and the moving one: " + stripes);
     // At 30 e/s the third door is open after ten seconds: no chevron, no stripes but the closed
     // door's.
     game.frames(600);
     List<DrawList.Shape> still = scene(game);
-    assertEquals(0, count(still, Palette.FLAME, 3, false, 1f), "nothing moves");
-    assertEquals(3, count(still, Palette.WALL, 4, true, TRACK));
-    long closedStripes = count(still, Palette.FLAME, 2, false, 0.8f);
+    assertEquals(0, count(still, Palette.YELLOW, 3, false, 1f), "nothing moves");
+    assertEquals(3, count(still, Palette.SOLID, 4, true, TRACK));
+    long closedStripes = count(still, Palette.YELLOW, 2, false, 0.8f);
     assertTrue(
         closedStripes > 0 && closedStripes < stripes,
         "only the closed door is striped: " + closedStripes + " of " + stripes);

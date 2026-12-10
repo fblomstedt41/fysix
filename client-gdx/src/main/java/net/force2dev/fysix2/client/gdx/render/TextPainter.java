@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.Disposable;
 import java.util.List;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.Palette;
 
 /**
@@ -14,9 +15,19 @@ public final class TextPainter implements Disposable {
 
   private final SpriteBatch batch = new SpriteBatch();
   private final BitmapFont font = new BitmapFont();
+  private ColourVision colours = ColourVision.NORMAL;
 
   /** Creates the painter and loads the font. */
   public TextPainter() {}
+
+  /**
+   * Sets the colours the text is drawn in, for the player's colour vision (FX_R16.10).
+   *
+   * @param colours the colours
+   */
+  public void colours(ColourVision colours) {
+    this.colours = colours;
+  }
 
   /**
    * Starts drawing text on a target of the given size.
@@ -43,7 +54,7 @@ public final class TextPainter implements Disposable {
    * @return y just below the last line, for placing more text under it
    */
   public float lines(List<String> lines, float x, float top, Palette colour, float strength) {
-    font.setColor(colour.red(), colour.green(), colour.blue(), strength);
+    font.setColor(colours.red(colour), colours.green(colour), colours.blue(colour), strength);
     float y = top;
     for (String line : lines) {
       font.draw(batch, printable(line), x, y);

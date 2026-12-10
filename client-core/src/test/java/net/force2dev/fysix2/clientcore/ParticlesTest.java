@@ -68,10 +68,15 @@ class ParticlesTest {
   @Test
   @Krav("FX_R14.07")
   void exhaustGoesFromWhiteYellowOverRedToGreyAndFadesAway() {
-    assertEquals(Palette.FLAME, Particles.colourAt(0.0));
-    assertEquals(Palette.EMBER, Particles.colourAt(0.4));
-    assertEquals(Palette.SMOKE, Particles.colourAt(0.8));
+    // White-hot at the nozzle, then yellow, red, and grey: white drawn faint (docs/adr/0100).
+    assertEquals(Palette.WHITE, Particles.colourAt(0.0));
+    assertEquals(Palette.YELLOW, Particles.colourAt(0.15));
+    assertEquals(Palette.RED, Particles.colourAt(0.4));
+    assertEquals(Palette.WHITE, Particles.colourAt(0.8));
+    assertTrue(Particles.greyAt(0.8) && !Particles.greyAt(0.0));
     assertEquals(1.0f, Particles.strengthAt(0.0), 0f);
+    assertEquals(
+        0.2f * Palette.GREY, Particles.strengthAt(0.8), 1e-6f, "grey is white drawn faint");
     assertTrue(Particles.strengthAt(0.5) < Particles.strengthAt(0.2));
     assertEquals(0.0f, Particles.strengthAt(1.0), 0f);
   }

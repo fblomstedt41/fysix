@@ -34,9 +34,10 @@ public final class FormatVersion {
    * (docs/adr/0062), version 7 the tether's and the cargo's of wave W7 (docs/adr/0068), version 8
    * those of wave W8: the jump's and the shield pulse's (docs/adr/0080), the team modes'
    * (docs/adr/0081), the camera's distance of a fight (docs/adr/0084) and how long a team mode's
-   * ship flies on an empty tank (docs/adr/0090), one version (docs/adr/0083).
+   * ship flies on an empty tank (docs/adr/0090), one version (docs/adr/0083); version 9 those of
+   * W9's glow and light (docs/adr/0100).
    */
-  public static final int TUNING = 8;
+  public static final int TUNING = 9;
 
   /**
    * The ship format this build writes. Version 2 holds the whole ship class (docs/adr/0021),
@@ -56,8 +57,11 @@ public final class FormatVersion {
   /** The rule set format this build writes. */
   public static final int RULES = 1;
 
-  /** The settings format this build writes. */
-  public static final int SETTINGS = 2;
+  /**
+   * The settings format this build writes. Version 2 sets each effect on its own (docs/adr/0047);
+   * version 3 adds the colours for the player's colour vision and fewer flashes (docs/adr/0100).
+   */
+  public static final int SETTINGS = 3;
 
   /** The sound parameter format this build writes. */
   public static final int SOUND = 1;

@@ -8,6 +8,7 @@ import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
 import net.force2dev.fysix2.client.gdx.render.LabInterface;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.Controls;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
@@ -28,11 +29,20 @@ final class LabMode {
   private final TextPainter text;
   private final LabSession lab;
   private RenderPipeline pipeline;
+
+  /** The colours for the player's colour vision (FX_R16.10). */
+  private final ColourVision colours;
+
   private int width;
   private int height;
 
-  LabMode(TextPainter text, Consumer<LabSession.Flight> flights, String language) {
+  LabMode(
+      TextPainter text,
+      Consumer<LabSession.Flight> flights,
+      String language,
+      ColourVision colours) {
     this.text = text;
+    this.colours = colours;
     this.lab =
         LabSession.open(
             LabMode::read,
@@ -82,7 +92,11 @@ final class LabMode {
         Gdx.graphics.getFramesPerSecond(),
         () -> {
           painter.show(lab.scene(width, height));
-          pipeline.render(new FrameContext(width, height, lab.rings(width, height)));
+          FrameContext frame = lab.frame(width, height);
+          // The lab is drawn in the colours for the player's colour vision too (FX_R16.10).
+          pipeline.render(
+              new FrameContext(
+                  width, height, frame.rings(), frame.lights(), frame.glow(), colours));
           pipeline.present(width, height, this::drawInterface);
         });
     return true;

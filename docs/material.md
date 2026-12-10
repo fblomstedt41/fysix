@@ -80,6 +80,9 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `campaigns/stjarnvagen.json` | Kampanj: Stjärnvägen, övningen och uppdragen efter den, i två grenar efter Budet (`docs/adr/0073`, `0075`, `0076`, `0077`) | Skriven för projektet i kampanjformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
+| `shaders/glow-blur.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
+| `shaders/glow-bright.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
+| `shaders/light.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/pass.vert` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `sounds/bump.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
 | `sounds/bump.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |

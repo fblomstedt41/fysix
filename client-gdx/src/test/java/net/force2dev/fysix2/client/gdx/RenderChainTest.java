@@ -153,7 +153,10 @@ class RenderChainTest {
     int centre = world.getRGB(world.getWidth() / 2, world.getHeight() / 2) & 0xFFFFFF;
     int corner = world.getRGB(2, 2) & 0xFFFFFF;
     assertTrue(centre != 0, "the centre of the image is black; the scene was not drawn");
-    assertTrue(corner == 0, "the corner should be empty background");
+    // Since style B the ground is a deep blue-black, not black (docs/adr/0100).
+    assertTrue(
+        corner == net.force2dev.fysix2.clientcore.api.Palette.BACKGROUND.rgb(),
+        "the corner should be empty background: " + Integer.toHexString(corner));
     // The ship's nose points right: the hull reaches further right than left of centre.
     int right = brightColumns(world, world.getWidth() / 2, world.getWidth());
     int left = brightColumns(world, 0, world.getWidth() / 2);

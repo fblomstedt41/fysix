@@ -117,6 +117,28 @@ public final class GameSession {
   }
 
   /**
+   * The line art drawn behind the menu, under its text (docs/adr/0100): behind the main menu a
+   * planet with its rim and the edge of its pull, a moon and a ship; behind any other menu nothing.
+   *
+   * @param width the window's width in pixels
+   * @param height the window's height in pixels
+   * @return the shapes, in the window's pixels, origin lower left
+   */
+  public DrawList menuArt(int width, int height) {
+    return flow.menuArt(width, height);
+  }
+
+  /**
+   * The colours to draw in, for the player's colour vision (FX_R16.10): the menus, the displays,
+   * the radar and the editor's canvas take them, as the panes' frames do.
+   *
+   * @return the choice in the settings
+   */
+  public ColourVision colours() {
+    return ColourVision.of(flow.settings().colourVision());
+  }
+
+  /**
    * Tells whether a match is to be drawn: while it is played, paused, or ending.
    *
    * @return true when there is a match on the screen
@@ -166,6 +188,9 @@ public final class GameSession {
               pane.height(),
               pane.scene(),
               pane.rings(),
+              pane.lights(),
+              pane.glow(),
+              pane.colours(),
               new DrawList(),
               List.of()));
     }

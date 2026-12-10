@@ -22,7 +22,7 @@ class PathLineTest {
     double[] ys = {900, 950, 990, 30, 80, 100, 110, 120};
     CameraState camera = new CameraState(500, 500, 1);
     DrawList out = new DrawList(1f);
-    SceneBuilder.addLine(xs, ys, 1000, 1000, camera, 1000, 1000, Palette.LIGHT, 1f, out);
+    SceneBuilder.addLine(xs, ys, 1000, 1000, camera, 1000, 1000, Palette.WHITE, 1f, out);
     List<DrawList.Polyline> lines = new ArrayList<>();
     for (DrawList.Shape shape : out.shapes()) {
       lines.add((DrawList.Polyline) shape);
@@ -45,7 +45,7 @@ class PathLineTest {
         camera,
         1000,
         1000,
-        Palette.LIGHT,
+        Palette.WHITE,
         1f,
         straight);
     assertEquals(1, straight.shapes().size());

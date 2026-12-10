@@ -89,6 +89,19 @@ class ObjectMarksTest {
   }
 
   private static long lines(
+      List<DrawList.Shape> scene, Palette colour, int points, boolean closed, float strength) {
+    return scene.stream()
+        .filter(
+            s ->
+                s instanceof DrawList.Polyline l
+                    && l.colour() == colour
+                    && l.size() == points
+                    && l.closed() == closed
+                    && l.strength() == strength)
+        .count();
+  }
+
+  private static long lines(
       List<DrawList.Shape> scene, Palette colour, int points, boolean closed) {
     return scene.stream()
         .filter(
@@ -104,7 +117,7 @@ class ObjectMarksTest {
     for (int i = 0; i < scene.size(); i++) {
       if (scene.get(i) instanceof DrawList.Polyline l
           && l.closed()
-          && l.colour() == Palette.SHIP
+          && l.colour() == Palette.MINT
           && l.size() == 4
           && l.strength() > 0.5f
           && i > 0) {
@@ -130,31 +143,32 @@ class ObjectMarksTest {
     assertTrue(
         scene.stream()
             .anyMatch(
-                s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.FLAME),
+                s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.YELLOW),
         "a star is filled bright");
     // The container: a yellow square with a cross.
-    assertEquals(1, lines(scene, Palette.FLAME, 4, true), "a crate");
+    assertEquals(1, lines(scene, Palette.YELLOW, 4, true), "a crate");
     assertEquals(
-        12 + 2, lines(scene, Palette.FLAME, 2, false), "the star's rays, the crate's cross");
+        12 + 2, lines(scene, Palette.YELLOW, 2, false), "the star's rays, the crate's cross");
     // The mines: red rings with six spikes each, besides the red turret's barrel and the
     // pickup's tick for its rounds; the anchored one on a foot.
-    assertEquals(
-        6 + 6 + 1 + 1, lines(scene, Palette.EMBER, 2, false), "spikes, a barrel and a tick");
-    assertEquals(1, lines(scene, Palette.EMBER, 4, false), "one foot: the anchored mine's");
+    assertEquals(6 + 6 + 1 + 1, lines(scene, Palette.RED, 2, false), "spikes, a barrel and a tick");
+    assertEquals(1, lines(scene, Palette.RED, 4, false), "one foot: the anchored mine's");
     // The turrets: one of player 1's team in its colour, one for all in red, each with a barrel;
     // the first's view has edges.
     assertTrue(
         scene.stream()
             .anyMatch(
-                s -> s instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.SHIP),
+                s -> s instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.MINT),
         "player 1's turret");
-    assertEquals(1 + 2, lines(scene, Palette.SHIP, 2, false), "its barrel and two view edges");
+    assertEquals(1 + 2, lines(scene, Palette.MINT, 2, false), "its barrel and two view edges");
     // The pickup: a white diamond with a mark per thing it holds.
-    assertEquals(1, lines(scene, Palette.LIGHT, 4, true), "a diamond");
+    // The diamond is white and the square of a change of size white drawn faint, as grey is.
+    assertEquals(1, lines(scene, Palette.WHITE, 4, true, 1f), "a diamond");
     assertTrue(
-        scene.stream().anyMatch(s -> s instanceof DrawList.Dot d && d.colour() == Palette.FLAME));
-    assertEquals(1, lines(scene, Palette.SMOKE, 4, true), "the square of a change of size");
-    assertEquals(1, lines(scene, Palette.SMOKE, 5, false), "the arrow of a change of mass");
+        scene.stream().anyMatch(s -> s instanceof DrawList.Dot d && d.colour() == Palette.YELLOW));
+    assertEquals(
+        1, lines(scene, Palette.WHITE, 4, true, Palette.GREY), "the square of a change of size");
+    assertEquals(1, lines(scene, Palette.WHITE, 5, false), "the arrow of a change of mass");
   }
 
   @Test
@@ -172,7 +186,7 @@ class ObjectMarksTest {
                 s ->
                     s instanceof DrawList.Polyline l
                         && l.closed()
-                        && l.colour() == Palette.SHIP
+                        && l.colour() == Palette.MINT
                         && l.size() == 4)
             .map(DrawList.Polyline.class::cast)
             .toList();
@@ -187,7 +201,7 @@ class ObjectMarksTest {
                 s ->
                     s instanceof DrawList.Polyline l
                         && l.closed()
-                        && l.colour() != Palette.SHIP
+                        && l.colour() != Palette.MINT
                         && l.size() == 4
                         && l.strength() > 0.5f
                         && Math.abs(width(l) - outer / 1.5) < outer * 0.05)
@@ -212,7 +226,7 @@ class ObjectMarksTest {
                 s ->
                     s instanceof DrawList.Polyline l
                         && l.closed()
-                        && l.colour() == Palette.SHIP
+                        && l.colour() == Palette.MINT
                         && l.size() == 4)
             .map(DrawList.Polyline.class::cast)
             .toList();
@@ -228,7 +242,7 @@ class ObjectMarksTest {
                 s ->
                     s instanceof DrawList.Polyline l
                         && l.closed()
-                        && l.colour() == Palette.FLAME
+                        && l.colour() == Palette.YELLOW
                         && l.size() == 4)
             .map(DrawList.Polyline.class::cast)
             .findFirst()

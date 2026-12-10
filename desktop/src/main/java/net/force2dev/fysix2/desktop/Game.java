@@ -22,12 +22,13 @@ import net.force2dev.fysix2.client.gdx.render.OverlayPainter;
 import net.force2dev.fysix2.client.gdx.render.PaneDividers;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
-import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.Replay;
 
@@ -39,6 +40,9 @@ import net.force2dev.fysix2.session.api.Replay;
 final class Game extends ApplicationAdapter {
 
   private static final Logger LOG = System.getLogger(Game.class.getName());
+
+  /** The colour of empty space, which the window is cleared to. */
+  private static final Palette GROUND = Palette.BACKGROUND;
 
   private final Consumer<LabSession.Flight> flights;
   private final Consumer<Replay> recordings;
@@ -145,11 +149,12 @@ final class Game extends ApplicationAdapter {
       if (editor == null) {
         EditorSkin.load();
         editor = new EditorScreen(editing, Gdx.input::isKeyPressed);
+        editor.colours(game.colours());
         editor.resize(width, height);
         Gdx.input.setInputProcessor(editor.input());
       }
       Gdx.gl.glViewport(0, 0, width, height);
-      Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
+      Gdx.gl.glClearColor(GROUND.red(), GROUND.green(), GROUND.blue(), 1f);
       Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
       editor.render(Gdx.graphics.getDeltaTime());
       return;
@@ -163,7 +168,8 @@ final class Game extends ApplicationAdapter {
     }
     if (game.takeLabRequest()) {
       // The lab speaks the language of the game's settings (FX_R16.09).
-      lab = new LabMode(text, flights, game.settings().language());
+      text.colours(game.colours());
+      lab = new LabMode(text, flights, game.settings().language(), game.colours());
       lab.resize(width, height);
       return;
     }
@@ -174,14 +180,18 @@ final class Game extends ApplicationAdapter {
       return;
     }
     Gdx.gl.glViewport(0, 0, width, height);
-    Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
+    Gdx.gl.glClearColor(GROUND.red(), GROUND.green(), GROUND.blue(), 1f);
     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     double textScale = game.settings().textScale();
+    // The colours for the player's colour vision, for everything drawn this frame (FX_R16.10).
+    ColourVision colours = game.colours();
+    text.colours(colours);
     if (game.matchVisible()) {
       drawMatch(game.panes(width, height), textScale);
     }
     MenuScreen menu = game.menu(width, height);
     if (menu != null) {
+      overlay.paint(game.menuArt(width, height), width, height, colours);
       MenuPainter.paint(text, width, height, menu, textScale);
     }
   }
@@ -198,14 +208,17 @@ final class Game extends ApplicationAdapter {
     for (GamePane pane : panes) {
       RenderPipeline pipeline = pipeline(pane.width(), pane.height());
       painter.show(pane.scene());
-      pipeline.render(new FrameContext(pane.width(), pane.height(), pane.rings()));
+      // The pane's whole frame: its fronts, its lights, the glow and the colours for the player's
+      // colour vision (FX_R14.12, FX_R16.10, docs/adr/0100).
+      pipeline.render(pane.frame());
+      text.colours(pane.colours());
       pipeline.present(
           pane.x(),
           pane.y(),
           pane.width(),
           pane.height(),
           (w, h) -> {
-            overlay.paint(pane.overlay(), w, h);
+            overlay.paint(pane.overlay(), w, h, pane.colours());
             HudPainter.paint(text, w, h, pane.hud(), textScale);
           });
     }

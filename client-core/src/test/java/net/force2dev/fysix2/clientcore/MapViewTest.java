@@ -61,7 +61,7 @@ class MapViewTest {
     for (DrawList.Shape shape : scene.shapes()) {
       if (shape instanceof DrawList.Polyline line
           && line.closed()
-          && line.colour() == Palette.LIGHT
+          && line.colour() == Palette.WHITE
           && line.size() == 4) {
         double left = Math.min(line.x(0), line.x(2));
         double right = Math.max(line.x(0), line.x(2));
@@ -119,7 +119,7 @@ class MapViewTest {
     Fit fit = fit(pane, level);
     BodyDef east = level.bodies().stream().filter(b -> b.id().equals("öster")).findFirst().get();
     assertTrue(
-        disc(pane.scene(), fit.x(east.x()), fit.y(east.y()), -1, true, Palette.BODY),
+        disc(pane.scene(), fit.x(east.x()), fit.y(east.y()), -1, true, Palette.SOLID),
         "a body where it lies");
     BodyDef moon =
         level.bodies().stream().filter(b -> b.id().equals("lillmånen")).findFirst().get();
@@ -130,7 +130,7 @@ class MapViewTest {
             fit.y(east.y()),
             moon.orbit().radius() * fit.scale(),
             false,
-            Palette.SMOKE),
+            Palette.WHITE),
         "the moon's orbit round its planet");
     // Player 1, at the first start point, ringed in its own colour.
     double sx = level.spawns().get(0).x();
@@ -141,7 +141,7 @@ class MapViewTest {
                 s ->
                     s instanceof DrawList.Disc d
                         && !d.filled()
-                        && d.colour() == Palette.SHIP
+                        && d.colour() == Palette.MINT
                         && Math.abs(d.x() - fit.x(sx)) < 4
                         && Math.abs(d.y() - fit.y(sy)) < 4),
         "the player's own position");
@@ -166,7 +166,7 @@ class MapViewTest {
   private static List<DrawList.Disc> ownRings(GamePane pane) {
     List<DrawList.Disc> rings = new java.util.ArrayList<>();
     for (DrawList.Shape shape : pane.scene().shapes()) {
-      if (shape instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.SHIP) {
+      if (shape instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.MINT) {
         rings.add(d);
       }
     }
@@ -218,10 +218,10 @@ class MapViewTest {
             fit.y(moonNow.y()),
             moonNow.radius() * fit.scale(),
             true,
-            Palette.BODY),
+            Palette.SOLID),
         "the moon where it is now");
     assertFalse(
-        disc(pane.scene(), fit.x(moonAtFirst.x()), fit.y(moonAtFirst.y()), -1, true, Palette.BODY),
+        disc(pane.scene(), fit.x(moonAtFirst.x()), fit.y(moonAtFirst.y()), -1, true, Palette.SOLID),
         "no moon where it started");
   }
 
@@ -242,7 +242,7 @@ class MapViewTest {
     GamePane pane = held(game);
     Fit fit = fit(pane, level);
     assertTrue(
-        disc(pane.scene(), fit.x(1500), fit.y(1000), 150 * fit.scale(), true, Palette.BODY),
+        disc(pane.scene(), fit.x(1500), fit.y(1000), 150 * fit.scale(), true, Palette.SOLID),
         "the sphere in the middle");
     // The three crystals and the home pad, each ringed where it lies.
     for (double[] at :
@@ -252,11 +252,11 @@ class MapViewTest {
             new double[] {2400, 400},
             new double[] {300, 40})) {
       assertTrue(
-          disc(pane.scene(), fit.x(at[0]), fit.y(at[1]), -1, false, Palette.FLAME),
+          disc(pane.scene(), fit.x(at[0]), fit.y(at[1]), -1, false, Palette.YELLOW),
           "a goal at " + at[0] + ", " + at[1]);
     }
     // The hidden goal at the lookout is not shown.
-    assertFalse(disc(pane.scene(), fit.x(2500), fit.y(1500), -1, false, Palette.FLAME));
+    assertFalse(disc(pane.scene(), fit.x(2500), fit.y(1500), -1, false, Palette.YELLOW));
   }
 
   // ---- From the second requirements audit (krav-runda-2 D2)
@@ -267,7 +267,7 @@ class MapViewTest {
     for (DrawList.Shape shape : scene.shapes()) {
       if (shape instanceof DrawList.Polyline line
           && line.closed()
-          && line.colour() == Palette.WALL
+          && line.colour() == Palette.SOLID
           && line.size() == points.size()) {
         boolean same = true;
         for (int i = 0; i < points.size(); i++) {
@@ -300,7 +300,7 @@ class MapViewTest {
     }
     long outlines =
         pane.scene().shapes().stream()
-            .filter(s -> s instanceof DrawList.Polyline l && l.colour() == Palette.WALL)
+            .filter(s -> s instanceof DrawList.Polyline l && l.colour() == Palette.SOLID)
             .count();
     assertEquals(4, outlines, "and no other: the field's edge is the frame");
   }
@@ -337,7 +337,7 @@ class MapViewTest {
     assertTrue(
         Math.hypot(view.ship(0).x() - view.ship(1).x(), view.ship(0).y() - view.ship(1).y()) > 500,
         "the two ships are far apart");
-    Palette[] colours = {Palette.SHIP, Palette.FLAME};
+    Palette[] colours = {Palette.MINT, Palette.YELLOW};
     for (int slot = 0; slot < 2; slot++) {
       GamePane pane = panes.get(slot);
       Fit fit = fit(pane, level);
@@ -425,7 +425,7 @@ class MapViewTest {
   private static boolean ringedInTheWorld(GamePane pane, double x, double y) {
     List<DrawList.Disc> rings = new ArrayList<>();
     for (DrawList.Shape shape : pane.scene().shapes()) {
-      if (shape instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.FLAME) {
+      if (shape instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.YELLOW) {
         rings.add(d);
       }
     }
@@ -449,7 +449,7 @@ class MapViewTest {
     for (DrawList.Shape shape : radar.shapes()) {
       if (shape instanceof DrawList.Polyline frame
           && frame.closed()
-          && frame.colour() == Palette.LIGHT
+          && frame.colour() == Palette.WHITE
           && frame.size() == 4) {
         // The first such outline is the field's.
         double left = Math.min(frame.x(0), frame.x(2));
@@ -458,7 +458,7 @@ class MapViewTest {
         double scale = (right - left) / level.width();
         for (DrawList.Shape mark : radar.shapes()) {
           if (mark instanceof DrawList.Dot dot
-              && dot.colour() == Palette.FLAME
+              && dot.colour() == Palette.YELLOW
               && Math.abs(dot.x() - (left + x * scale)) < 1
               && Math.abs(dot.y() - (bottom + y * scale)) < 1) {
             return true;
@@ -471,7 +471,7 @@ class MapViewTest {
   }
 
   private static boolean ringedOnTheMap(GamePane map, Fit fit, double x, double y) {
-    return disc(map.scene(), fit.x(x), fit.y(y), 7, false, Palette.FLAME);
+    return disc(map.scene(), fit.x(x), fit.y(y), 7, false, Palette.YELLOW);
   }
 
   @Test

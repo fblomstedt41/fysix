@@ -45,19 +45,29 @@ class FlightLabRenderTest {
     return argb & 0xFF;
   }
 
-  /** The ship's green: strong green, clearly less red and blue. */
+  /**
+   * Player 1's mint, told by its hue: green well above red and above blue, which tells it from the
+   * solid blue. Since style B (docs/adr/0100) its lines are smooth and 1.6 px wide, so their edge
+   * pixels are mint fading into the ground; the old test of strong green missed them.
+   */
   private static boolean isShip(int argb) {
-    return green(argb) > 150 && red(argb) < green(argb) - 60 && blue(argb) < green(argb) - 40;
+    return green(argb) > 80 && green(argb) > red(argb) + 40 && green(argb) > blue(argb) + 15;
   }
 
-  /** Old exhaust: strong red, little green and blue. */
+  /**
+   * Old exhaust: red well above green and blue. Near the engine its light and the glow brighten it
+   * towards orange (docs/adr/0100), so it is told by its hue, not by a low green.
+   */
   private static boolean isEmber(int argb) {
-    return red(argb) > 150 && green(argb) < 130 && blue(argb) < 90;
+    return red(argb) > 150 && red(argb) > green(argb) + 80 && red(argb) > blue(argb) + 80;
   }
 
-  /** Fresh exhaust: near white with a yellow tint. */
+  /**
+   * Fresh exhaust: yellow or a warm white. Since style B it is white-hot at the nozzle and then
+   * yellow (docs/adr/0100); the stars are a bluish white, which this leaves out.
+   */
   private static boolean isFlame(int argb) {
-    return red(argb) > 200 && green(argb) > 190 && blue(argb) > 90 && blue(argb) < red(argb) - 40;
+    return red(argb) > 230 && green(argb) > 200 && blue(argb) < red(argb) - 20;
   }
 
   /**
@@ -124,9 +134,9 @@ class FlightLabRenderTest {
         nearCentre,
         countAll(lab, FlightLabRenderTest::isShip),
         "nothing else on the screen has the ship's colour");
-    // An outline, not a filled shape: the outline is about 70 pixels with its glow, a filled ship
-    // about 180.
-    assertTrue(nearCentre < 120, "the ship is an outline: " + nearCentre);
+    // An outline, not a filled shape: the outline is about 130 pixels with its smooth 1.6 px lines
+    // and glow (docs/adr/0100), a filled ship about 250.
+    assertTrue(nearCentre < 180, "the ship is an outline: " + nearCentre);
   }
 
   @Test
@@ -184,7 +194,8 @@ class FlightLabRenderTest {
         if (Math.hypot(x - centre[0], y - centre[1]) <= 40) {
           int argb = wide.getRGB(x, y);
           light += red(argb) + green(argb) + blue(argb) > 150 ? 1 : 0;
-          tinted += red(argb) >= 25 ? 1 : 0;
+          // Since style B the planet is tinted with the solid blue (docs/adr/0100).
+          tinted += blue(argb) >= 35 ? 1 : 0;
         }
       }
     }
@@ -230,7 +241,8 @@ class FlightLabRenderTest {
       for (int x = 660; x < 740; x++) {
         int argb = start.getRGB(x, y);
         light += red(argb) + green(argb) + blue(argb) > 150 ? 1 : 0;
-        tinted += red(argb) >= 25 ? 1 : 0;
+        // Since style B the planet is tinted with the solid blue (docs/adr/0100).
+        tinted += blue(argb) >= 35 ? 1 : 0;
       }
     }
     assertEquals(0, light, "light pixels in the planet beside the arrow");
@@ -241,8 +253,9 @@ class FlightLabRenderTest {
       boolean onRow = false;
       for (int x = 637; x <= 642; x++) {
         int argb = start.getRGB(x, y);
-        // Drawn at part strength over the planet's tint: clearly lighter than the tint, and warm.
-        onRow |= red(argb) > 100 && green(argb) > 75 && blue(argb) < green(argb);
+        // Drawn at part strength over the planet's tint: clearly lighter than the tint, and in the
+        // solid blue, which the bodies have since style B (docs/adr/0100).
+        onRow |= blue(argb) > 150 && green(argb) > 80 && red(argb) < green(argb);
       }
       arrow += onRow ? 1 : 0;
     }
@@ -269,10 +282,14 @@ class FlightLabRenderTest {
     BufferedImage liftoff = rendered("lab-liftoff.png");
     int[] ship = shipBox(liftoff);
     assertTrue(countAll(liftoff, FlightLabRenderTest::isFlame) >= 20, "fresh exhaust");
-    assertTrue(countAll(liftoff, FlightLabRenderTest::isEmber) >= 20, "older exhaust");
-    // The exhaust is below the ship, not above it.
+    // Near the engine its light and the glow turn much of the red exhaust orange or white
+    // (docs/adr/0100): fewer pixels are plainly red than before style B, which needed twenty.
+    assertTrue(countAll(liftoff, FlightLabRenderTest::isEmber) >= 10, "older exhaust");
+    // The exhaust is below the ship, not above it: below its middle, since the glow round the
+    // fresh exhaust is mint enough to reach the ship's box.
+    int middle = (ship[1] + ship[3]) / 2;
     assertEquals(0, count(liftoff, FlightLabRenderTest::isEmber, 0, 0, 1280, ship[1]));
-    assertTrue(count(liftoff, FlightLabRenderTest::isEmber, 0, ship[3], 1280, 720) >= 20);
+    assertTrue(count(liftoff, FlightLabRenderTest::isEmber, 0, middle, 1280, 720) >= 10);
   }
 
   /**
@@ -286,13 +303,9 @@ class FlightLabRenderTest {
     for (int y = 0; y < image.getHeight(); y++) {
       for (int x = 0; x < leftOf; x++) {
         int argb = image.getRGB(x, y);
-        // The tint: about a fifth of the body colour (204, 158, 89), clearly lighter than the faint
-        // ring that marks the reach of the planet's pull.
-        if (red(argb) >= 45
-            && red(argb) <= 75
-            && green(argb) >= 18
-            && green(argb) < red(argb)
-            && blue(argb) < green(argb)) {
+        // The tint: since style B the solid blue at 0.07 over the ground, about (8, 13, 42)
+        // (docs/adr/0100); darker than the dashed edge of the pull and the glow round the rim.
+        if (blue(argb) >= 38 && blue(argb) <= 48 && green(argb) <= 17 && red(argb) <= 12) {
           sumX += x;
           sumY += y;
           n++;

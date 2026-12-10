@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 2,
+  "formatVersion" : 3,
   "players" : [ {
     "device" : "keyboard",
     "steering" : "turn",
@@ -58,5 +58,7 @@
   "zoom" : 1.0,
   "splitScreen" : false,
   "language" : "sv",
-  "textScale" : 1.0
+  "textScale" : 1.0,
+  "colourVision" : "normal",
+  "fewerFlashes" : false
 }

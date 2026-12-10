@@ -26,12 +26,11 @@ public final class HudPainter {
     ScreenLayout.Hud layout = new ScreenLayout.Hud(width, height, textScale);
     text.begin(width, height, layout.scale());
     for (HudBlock block : blocks) {
-      text.lines(
-          block.lines(),
-          layout.left(block.corner()),
-          layout.top(block.corner(), block.lines().size()),
-          block.colour(),
-          0.95f);
+      float x = layout.left(block.corner());
+      float top = layout.top(block.corner(), block.lines().size());
+      for (int i = 0; i < block.lines().size(); i++) {
+        top = text.lines(List.of(block.lines().get(i)), x, top, block.lineColour(i), 0.95f);
+      }
     }
     text.end();
   }

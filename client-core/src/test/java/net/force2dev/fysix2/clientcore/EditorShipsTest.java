@@ -107,9 +107,9 @@ class EditorShipsTest {
     assertEquals(EditorSession.Kind.FLAG, row(editor, "loop").kind());
     assertEquals("3 punkter", row(editor, "points").value());
     // Both drawn in the computer's colour: the open one as a line, the loop closed.
-    assertTrue(drawn(editor, hand, Palette.EMBER, false, open.points()), "the open path");
-    assertTrue(drawn(editor, hand, Palette.EMBER, true, loop.points()), "the loop");
-    assertFalse(drawn(editor, hand, Palette.EMBER, true, open.points()), "the open one is open");
+    assertTrue(drawn(editor, hand, Palette.RED, false, open.points()), "the open path");
+    assertTrue(drawn(editor, hand, Palette.RED, true, loop.points()), "the loop");
+    assertFalse(drawn(editor, hand, Palette.RED, true, open.points()), "the open one is open");
     // In the object list; chosen from it, its points are edited as a wall's corners.
     hand.key("Escape");
     editor.goTo(objectNamed(editor, "path-1 (väg)"));
@@ -286,7 +286,8 @@ class EditorShipsTest {
     // The group in hand is ringed on the canvas.
     long rings =
         editor.canvas(EditorHand.WIDTH, EditorHand.HEIGHT).shapes().stream()
-            .filter(s -> s instanceof DrawList.Disc d && d.colour() == Palette.FLAME && !d.filled())
+            .filter(
+                s -> s instanceof DrawList.Disc d && d.colour() == Palette.YELLOW && !d.filled())
             .count();
     assertEquals(1, rings, "the one ship of the group");
     // Renamed, and a second group.

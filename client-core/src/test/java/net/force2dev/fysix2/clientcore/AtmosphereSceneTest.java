@@ -68,7 +68,7 @@ class AtmosphereSceneTest {
     int firstSolid = -1;
     for (int i = 0; i < shapes.size(); i++) {
       if (shapes.get(i) instanceof DrawList.Disc disc) {
-        if (disc.colour() == Palette.LIGHT) {
+        if (disc.colour() == Palette.WHITE) {
           air.add(i);
           // At the shell's top: 250 e from the centre at half size; around the planet.
           assertEquals(125f, disc.radius(), 1e-3f);
