@@ -267,3 +267,27 @@ Tests, each seen to fail before the change:
 - `GlowAndLightRenderTest.aShipOnTheLargestFlashKeepsItsColourThroughTheLightAndTheGlow` (render, FX_R14.17, FX_R14.12): the probe draws `flash.png`, a white flash 150 px in radius, larger than the 108 px of `game-light.png`, at its first brightness, with player 2's outline on its middle, through the standard chain with the explosion's light, the engine's and the glow at the shipped values. At least 60 pixels in the ship's box are in reach of player 2's yellow (hue within 15°, saturation and brightness at least 0.6), and the flash 40 px round it is not. With the old shaders: 0 pixels.
 - `GlowAndLightRenderTest.theMapsFilledBodiesKeepTheSolidBlueThroughTheGlow` (render, FX_R14.19, FX_R14.12): the probe writes where `game-map.png`'s filled bodies lie (`game-map-bodies.txt`), and each is the solid blue as strongly as the map draws it on the ground, within 16 levels. With the old shaders: #53FFFF where #2E8ACB was expected.
 
+### The haze is the light's (architecture N6)
+
+`LightStage` read the haze from the frame's `Glow`, so a frame without glow lit without haze: turning the glow off changed the light stage. The haze is now a component of each `Light` (`Light.haze`, from `light.haze`, set by `Lights` on every light it makes), and `Glow` no longer has one. `Light(x, y, reach, colour, strength)` keeps its meaning as a light with no haze. `Light.brighten` takes the haze falling on a point as a colour, each light's colour times its strength there times its haze, as `light.frag` sums it per light (`u_hazes`). `FrameContext` and `GamePane` are unchanged.
+
+### The light's and the flashes' last values in the tuning file (architecture D3)
+
+Five values that the play test may want to move were numbers in code beside their siblings in the tuning file. They are now in tuning format 9, which is still W9's one version: `TuningV8ToV9` gives a version 8 file them with the values below, the shipped file has them, and `LookTuningFormatTest` checks them on the version 8 sample.
+
+| Name | Value | Meaning | Was |
+|---|---|---|---|
+| `glow.tightSpread` | 1.0 | how far apart the tight step's blur samples lie, in pixels of its half-size copy | `GlowStage.TIGHT_SPREAD` |
+| `glow.wideSpread` | 1.6 | the same for the wide step, in pixels of its quarter-size copy | `GlowStage.WIDE_SPREAD` |
+| `light.nozzle` | 1.2 | where an engine's light sits, in ship radii behind the ship's middle | `Lights.NOZZLE` |
+| `light.explosionYellow` | 0.4 | for how much of its flash's life an explosion's light is yellow before it turns red | `Lights.YELLOW_SHARE` |
+| `flash.calmProtected` | 0.55 | how strongly a protected ship is drawn, steadily, with fewer flashes (FX_R16.10) | `GameScene.PROTECTED_CALM` |
+
+The spreads travel to `GlowStage` in the frame's `Glow`, which is now `Glow(tight, wide, threshold, tightSpread, wideSpread)`. The values are the same as before, so no picture moves by this. The style constants (`SceneBuilder.LINE`, the rim's rings, the dash, `BODY_FILL`, `Palette.GREY`) stay in code, as the review accepts, by `0100`'s decision that the look's colours and line widths are code.
+
+### Upper bounds on the new values (architecture N12)
+
+`ClientTuning.problem` now also refuses a share above 1: `glow.threshold`, `light.haze`, `light.explosionYellow`, `flash.calm` and `flash.calmProtected`, so that fewer flashes cannot make a flash brighter. A tuning file with one is refused naming the file and the value (FX_R19.05), and the lab's panel does not take it. `Lights.glow` no longer cuts the threshold at 1, since a file cannot give more. The two spreads must be greater than zero. The amounts of the glow and the strengths of the lights keep no upper bound: more than 1 has a meaning for them. `LabSessionTest.noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact` changed with it, for that reason: the five shares now stop at the last notch below 1, as the gravity factors stop below 2, so they no longer come back exactly to where they started; the test names them by asking `ClientTuning.problem`, checks that they stay at most 1, and counts them among the values that end away from their start.
+
+Tests, each seen to fail first: `LookTuningFormatTest` (the five on the version 8 sample: `missing tuning value 'light.nozzle'` before the migration had them); `LightsTest`: the engine's light sits `light.nozzle` radii back and carries `light.haze`, an explosion's light is yellow for `light.explosionYellow` of its frames give or take one, a pane's frame carries the glow's spreads and its lights the haze, and `aShareOfTheLightsOrOfTheFlashesAboveWholeIsRefusedAndABlurMustSpread`; `ColourVisionSettingTest`: a protected ship is drawn steadily at `flash.calmProtected`.
+

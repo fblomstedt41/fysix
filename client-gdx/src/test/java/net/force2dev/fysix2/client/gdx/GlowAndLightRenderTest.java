@@ -74,7 +74,7 @@ class GlowAndLightRenderTest {
           falling[c] = tint[c] * strength;
         }
         // The frame has no haze; the rule is client-core's, which the shader mirrors.
-        float[] after = Light.brighten(before, falling, 0f);
+        float[] after = Light.brighten(before, falling, new float[3]);
         for (int c = 0; c < 3; c++) {
           int shift = 16 - 8 * c;
           int expected = Math.round(after[c] * 255);

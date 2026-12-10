@@ -17,7 +17,7 @@ uniform vec2 u_resolution;
 uniform int u_lightCount;
 uniform vec4 u_lights[MAX_LIGHTS];   // x, y, reach in pixels, strength
 uniform vec3 u_colours[MAX_LIGHTS];
-uniform float u_haze;
+uniform float u_hazes[MAX_LIGHTS];   // how much of each light shows on the empty ground
 
 varying vec2 v_texCoords;
 
@@ -25,11 +25,14 @@ void main() {
   vec2 pixel = v_texCoords * u_resolution;
   vec3 base = texture2D(u_texture, v_texCoords).rgb;
   vec3 light = vec3(0.0);
+  vec3 haze = vec3(0.0);
   for (int i = 0; i < MAX_LIGHTS; i++) {
     if (i < u_lightCount) {
       float share = length(pixel - u_lights[i].xy) / u_lights[i].z;
       float near = max(1.0 - share * share, 0.0);
-      light += u_colours[i] * (u_lights[i].w * near * near);
+      vec3 falling = u_colours[i] * (u_lights[i].w * near * near);
+      light += falling;
+      haze += falling * u_hazes[i];
     }
   }
   vec3 lit = base * (1.0 + light);
@@ -38,7 +41,7 @@ void main() {
     lit = lit / top;
   }
   float left = max(1.0 - max(max(lit.r, lit.g), lit.b), 0.0);
-  lit += light * u_haze * (left * left);
+  lit += haze * (left * left);
   top = max(max(lit.r, lit.g), lit.b);
   if (top > 1.0) {
     lit = lit / top;

@@ -407,8 +407,14 @@ class LabSessionTest {
     Rig rig = shipped();
     rig.press(Control.PANEL_TOGGLE);
     int rows = Simulations.tuningNames().size() + ClientTuning.names().size();
+    int capped = 0;
     for (int row = 0; row < rows; row++) {
       String name = rig.selectedName();
+      // A client value that is a share stops at the last notch below 1, as the gravity factors
+      // stop below 2 (docs/adr/0100, addendum 2026-12-10), and so does not come back exactly.
+      boolean share =
+          ClientTuning.names().contains(name) && !ClientTuning.problem(name, 1e6).isEmpty();
+      capped += share ? 1 : 0;
       String start = rig.selectedValue();
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
@@ -426,7 +432,9 @@ class LabSessionTest {
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
       }
-      if (!name.startsWith("gravity.")) {
+      if (share) {
+        assertTrue(Double.parseDouble(rig.selectedValue()) <= 1, name + " stays a share");
+      } else if (!name.startsWith("gravity.")) {
         assertEquals(start, rig.selectedValue(), name + " is back where it started");
       }
       rig.press(Control.PANEL_DOWN);
@@ -437,7 +445,11 @@ class LabSessionTest {
     for (String line : values) {
       marked += line.contains("(startvärde") ? 1 : 0;
     }
-    assertEquals(2, marked, "only the two gravity factors ended away from their start: " + values);
+    assertEquals(5, capped, "the five shares among the client's values");
+    assertEquals(
+        2 + capped,
+        marked,
+        "only the two gravity factors and the shares ended away from their start: " + values);
   }
 
   @Test

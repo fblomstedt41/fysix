@@ -270,11 +270,11 @@ public final class RenderProbe extends ApplicationAdapter {
         List.of(new WorldStage(new ProbeScene()), new LightStage()));
     save(
         "glow-tight.png",
-        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), new Glow(1f, 0f, GLOW_THRESHOLD, 0f)),
+        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), step(1f, 0f)),
         List.of(new WorldStage(new ProbeScene()), new GlowStage(WIDTH, HEIGHT)));
     save(
         "glow-wide.png",
-        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), new Glow(0f, 1f, GLOW_THRESHOLD, 0f)),
+        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), step(0f, 1f)),
         List.of(new WorldStage(new ProbeScene()), new GlowStage(WIDTH, HEIGHT)));
     // The colours for each colour vision (FX_R16.10): a filled disc of each player's colour and
     // the red, drawn by the program's painter in the colours the frame carries.
@@ -346,13 +346,15 @@ public final class RenderProbe extends ApplicationAdapter {
                 FLASH_Y,
                 (float) (FLASH_RADIUS * tuning.lightExplosionReach()),
                 Palette.YELLOW,
-                (float) tuning.lightExplosion()),
+                (float) tuning.lightExplosion(),
+                (float) tuning.lightHaze()),
             new Light(
                 FLASH_X - 18f,
                 FLASH_Y,
                 (float) tuning.lightEngineReach(),
                 Palette.YELLOW,
-                (float) tuning.lightEngine()));
+                (float) tuning.lightEngine(),
+                (float) tuning.lightHaze()));
     RenderPipeline pipeline = RenderPipeline.standard(WIDTH, HEIGHT, painter);
     try {
       pipeline.render(new FrameContext(WIDTH, HEIGHT, List.of(), lights, Lights.glow(tuning)));
@@ -367,6 +369,14 @@ public final class RenderProbe extends ApplicationAdapter {
     return new ClientTuning(
         Formats.readTuning(
             new java.io.ByteArrayInputStream(asset("data/tuning.json")), "tuning.json"));
+  }
+
+  /**
+   * The glow's steps by the given amounts, at the fixed scene's threshold and the shipped spreads.
+   */
+  private static Glow step(float tight, float wide) {
+    Glow shipped = Lights.glow(shippedTuning());
+    return new Glow(tight, wide, GLOW_THRESHOLD, shipped.tightSpread(), shipped.wideSpread());
   }
 
   /** The colours of the swatches in {@code colours-*.png}, left to right. */
