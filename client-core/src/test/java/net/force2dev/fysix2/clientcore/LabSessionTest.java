@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.FlightFiles;
@@ -784,6 +785,22 @@ class LabSessionTest {
     }
     assertEquals(FrameContext.MAX_RINGS, rig.lab.rings(1280, 720).size());
     assertFalse(rig.lab.stopped());
+  }
+
+  @Test
+  @Krav("FX_R16.10")
+  void theLabsFrameIsDrawnInTheColoursForThePlayersColourVision() {
+    Rig rig = shipped();
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.lab.frame(FRAME);
+    for (ColourVision vision : ColourVision.values()) {
+      FrameContext frame = rig.lab.frame(1280, 720, vision);
+      assertEquals(vision, frame.colours(), "the frame carries the colours it was given");
+      assertFalse(frame.lights().isEmpty(), "and the engine's light");
+    }
+    rig.lab.close();
+    assertEquals(
+        ColourVision.RED_GREEN, rig.lab.frame(1280, 720, ColourVision.RED_GREEN).colours());
   }
 
   @Test

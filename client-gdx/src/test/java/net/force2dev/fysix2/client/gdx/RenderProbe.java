@@ -659,9 +659,12 @@ public final class RenderProbe extends ApplicationAdapter {
     RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
     TextPainter text = new TextPainter();
     try {
-      FrameContext frame = lab.frame(width, height);
+      FrameContext frame = lab.frame(width, height, ColourVision.NORMAL);
       pipeline.render(
-          flat ? new FrameContext(width, height, List.of(), frame.lights(), frame.glow()) : frame);
+          flat
+              ? new FrameContext(
+                  width, height, List.of(), frame.lights(), frame.glow(), frame.colours())
+              : frame);
       if (!withInterface) {
         write(file, pipeline.readPixels());
       } else if (lab.stopped()) {
