@@ -192,3 +192,32 @@ The profile's page has three new rows after *Ta tangenterna från spelare*: *Ske
 ### Status
 
 FX_R13.12 stays `pågår`. Shown: the looks, what unlocks them, the choice in the profile, and that each is drawn as chosen. Not shown by a test: a whole match played with a profile in which stunts are flown, ending with the points in the profile's file. The steps are tested apart: the match's points (`theMatchsAerobaticsAreCounted…`), and their sum in the profile file (`LooksFormatTest`). `GameFlow.keepProfileStats` joins them in one line, which no test drives. Whether the looks are worth unlocking only a person can judge (`docs/waves/W9/grindrapport.md`).
+
+## Addendum, 2026-12-10: building blocks
+
+This step changes `format.api` (a new block format 1: `BlockDef`, `Formats.readBlock` and `writeBlock`), `editorcore.api` (`Edit.PlaceBlock`, `LevelDocument.block`) and `clientcore.api` (`EditorSession.Tool.BLOCK`), additions as `0034` counts them.
+
+### A selection saved and used again (FX_R11.13)
+
+- **Block format 1:** `BlockDef(formatVersion, name, parts)`. `parts` is a level of the current level format holding the block's objects, moved so that the box round them begins at (0, 0); its field is that box. Its other fields (modes, music, edge and so on) are kept from the level the block was cut from and mean nothing to a level it is put in. A block's own check (`DataChecks.block`) asks for a name of 1 to 32 characters, a level of the current level version, at least one object, and a name of its own for every named object; it does not ask what a whole level asks (a start point, the objects a mode needs), since a block is a part of a level. The level a block is put in is judged by the editor's check as always. When the level format next changes, the block format gets a version and a migration that moves its level along. The sample is `format/src/test/resources/blocks/v1/port.json`.
+- **Where blocks live:** in the player's own files, the folder `byggblock/`, one block a file, named from the block's name as an own level is (`byggblock/två-väggar.json`). No folder of the game's has that name.
+- **In the editor:** a new tool, *Byggblock* (key 0). Its panel has the name to save under, a button that saves the chosen objects as a block (chosen first with the choose tool, by clicking or a box), and the blocks there are, by name, read from the folder each time the panel is shown; a block that cannot be read is left out and the status names it. With a block in hand, a click puts it in the level, the middle of its box at the place (fastened to the grid when snapping is on), and its objects are chosen.
+- **Put in as a copy is:** `Edit.PlaceBlock` gives each object a name no other object of the level has, as a copy gets (`planet-2`), and what the block's objects name among themselves names the new names: a moon circles the block's own planet, a computer ship follows the block's own path. A name that the block's objects give to something outside the block is kept, and the check lists it if the level lacks it. The whole block is one step of undo. A mirror makes no images of a placed block, as of a copy.
+
+### Tests
+
+- `BlockFormatTest` (`format`): the sample read and written back; a name empty or too long, a level of another version, two objects of one name, a block of nothing, and a block of another version refused and named.
+- `BlocksTest` (`editor-core`): a selection saved as a block in its own box, written and read back, and an empty selection refused; a planet, its moon and a wall put in another level that has a planet of the same name: each with a name of its own, the moon circling the block's planet, moved together with the box's middle at the place, and taken away in one undo; a block put twice gives each copy names of its own, and the level saves.
+- `EditorBlocksTest` (`client-core`): two walls drawn, chosen with a box and saved under a name with the tool's button, after a save with nothing chosen is refused; the block listed in a new level and in the next run; a click with none in hand says so; chosen and clicked, the two walls are put in with the box's middle at the click and as far apart as they were; one undo takes them away.
+- `TextWalkTest` walks the tool: decor saved as a block, put in and undone; it lists the tool's three refusals among the keys it does not reach.
+
+| Fault | Caught by |
+|---|---|
+| a placed block's objects keep naming the old names | `aBlockIsPutInAnotherLevel…` |
+| a block placed with its corner, not its middle, at the click | `aBlockIsPutInAnotherLevel…` |
+| a block cut without moving to its own box | `aSelectionIsSavedAsABlock…` |
+| two objects of a block of one name taken | `aBlockTheFormatCannotUse…` |
+
+### Status
+
+FX_R11.13 is `klar`: a selection is saved as a block, kept among the player's files, offered in another level and in the next run, and put in it (`EditorBlocksTest`). Whether the tool is easy to use is for the play test.

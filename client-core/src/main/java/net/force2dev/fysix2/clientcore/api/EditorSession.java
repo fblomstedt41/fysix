@@ -145,6 +145,11 @@ public final class EditorSession {
     /** Draws decor in front of the play field, as {@link #DECOR_BACK} does behind it. */
     DECOR_FRONT,
     /**
+     * Saves the chosen objects as a building block among the player's own files, and puts the block
+     * chosen in the property panel where it is clicked (FX_R11.13, docs/adr/0106).
+     */
+    BLOCK,
+    /**
      * Composes a group of computer ships that a wave sends in: a click on a ship puts it in the
      * group in hand, or takes it out; the property panel shows the group, its ships by class and
      * count, and the waves that send it (FX_R11.22).

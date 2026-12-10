@@ -120,6 +120,20 @@ public final class LevelDocument {
   }
 
   /**
+   * Objects of the level as a building block, to be saved and put in other levels (FX_R11.13,
+   * docs/adr/0106): moved together so that the box round them begins at (0, 0), in a level of the
+   * current format whose field is that box. The level itself does not change.
+   *
+   * @param ids the objects
+   * @param name the block's name
+   * @return the block
+   * @throws IllegalArgumentException when no object is given, or one the level lacks
+   */
+  public net.force2dev.fysix2.format.api.BlockDef block(List<ObjectId> ids, String name) {
+    return editor.block(state, ids, name);
+  }
+
+  /**
    * The level's objects, in the order of the file: kind by kind, and each kind in its own order.
    *
    * @return the objects with their ids

@@ -226,6 +226,7 @@ final class EditorPointer {
         drawingStatus();
       }
       case GROUP -> GroupRows.click(m, hit(x, y));
+      case BLOCK -> BlockRows.click(m, m.snapped(wx, wy));
       case MISSION -> MissionRows.click(m, hit(x, y), m.snapped(wx, wy));
       case BODY -> place(ObjectKind.BODY, wx, wy);
       case FREE_BODY -> place(ObjectKind.FREE_BODY, wx, wy);

@@ -107,6 +107,19 @@ public sealed interface Edit {
   }
 
   /**
+   * Puts a building block in the level (FX_R11.13, docs/adr/0106): each of its objects as it is,
+   * moved together so that the middle of the block's box is at the place given, each with a name no
+   * other object of the level has, as a copy has; what its objects name among themselves, as a moon
+   * its body or a computer ship its path, names their new names. One step of undo.
+   *
+   * @param block the block
+   * @param x where the middle of the block's box goes
+   * @param y where the middle of the block's box goes
+   */
+  record PlaceBlock(net.force2dev.fysix2.format.api.BlockDef block, double x, double y)
+      implements Edit {}
+
+  /**
    * Renames a group of computer ships (FX_R11.22): every ship of the group, every wave that sends
    * the group in, and the mission's goals and events that name it take the new name. A name that is
    * empty, or that another group has, is refused, and so is a group no ship and no wave has.

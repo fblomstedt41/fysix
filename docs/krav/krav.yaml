@@ -1605,7 +1605,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R11.14
     text: "Banfilen ska vara läsbar JSON med versionsnummer. Äldre versioner ska läsas in och föras över; okända fält ska ge ett fel som anger fältets namn."
     prio: Ska

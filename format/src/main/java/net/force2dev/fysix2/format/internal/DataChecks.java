@@ -5,11 +5,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.format.api.BeamDef;
+import net.force2dev.fysix2.format.api.BlockDef;
 import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.CampaignDef;
 import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.HomingDef;
 import net.force2dev.fysix2.format.api.LaidMineDef;
+import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.LooksDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.MotherDef;
@@ -21,6 +24,7 @@ import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SoundDef;
+import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.SpreadDef;
 import net.force2dev.fysix2.format.api.TextsDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -717,6 +721,78 @@ public final class DataChecks {
           where + "look.explosion: one of " + ProfilesDef.EXPLOSIONS);
     }
     return profiles;
+  }
+
+  /**
+   * Checks a building block (FX_R11.13, docs/adr/0106): its name, its objects of the current level
+   * format, at least one, each named but the start points, and no two of one name.
+   *
+   * @param block the block read
+   * @param source the file's name, for the message
+   * @return the same block
+   * @throws FormatException naming the first field that is wrong
+   */
+  public static BlockDef block(BlockDef block, String source) {
+    String name = block.name();
+    if (name == null || name.isBlank() || name.length() > BlockDef.LONGEST_NAME) {
+      throw new FormatException(
+          source, "name: 1 to " + BlockDef.LONGEST_NAME + " characters, not only spaces");
+    }
+    LevelDef parts = block.parts();
+    if (parts.formatVersion() != FormatVersion.LEVEL) {
+      throw new FormatException(
+          source,
+          "parts.formatVersion: a block's objects are of level format "
+              + FormatVersion.LEVEL
+              + ", not "
+              + parts.formatVersion());
+    }
+    if (!(parts.width() >= 0) || !(parts.height() >= 0)) {
+      throw new FormatException(source, "parts.width, parts.height: the box round the objects");
+    }
+    java.util.List<String> names = new java.util.ArrayList<>();
+    int objects = parts.spawns().size();
+    for (java.lang.reflect.RecordComponent component : LevelDef.class.getRecordComponents()) {
+      if (component.getType() != java.util.List.class || component.getName().equals("modes")) {
+        continue;
+      }
+      java.util.List<?> list;
+      try {
+        list = (java.util.List<?>) component.getAccessor().invoke(parts);
+      } catch (ReflectiveOperationException e) {
+        throw new IllegalStateException("a block's objects cannot be read", e);
+      }
+      for (Object object : list) {
+        if (!(object instanceof Record record) || object instanceof SpawnDef) {
+          continue;
+        }
+        for (java.lang.reflect.RecordComponent field : record.getClass().getRecordComponents()) {
+          if (field.getName().equals("id") && field.getType() == String.class) {
+            String id;
+            try {
+              id = (String) field.getAccessor().invoke(record);
+            } catch (ReflectiveOperationException e) {
+              throw new IllegalStateException("a block's objects cannot be read", e);
+            }
+            if (id == null || id.isBlank() || names.contains(id)) {
+              throw new FormatException(
+                  source,
+                  "parts."
+                      + component.getName()
+                      + "["
+                      + id
+                      + "].id: every object of a block has a name no other of its objects has");
+            }
+            names.add(id);
+            objects++;
+          }
+        }
+      }
+    }
+    if (objects == 0) {
+      throw new FormatException(source, "parts: at least one object");
+    }
+    return block;
   }
 
   /**

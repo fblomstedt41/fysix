@@ -504,6 +504,18 @@ class TextWalkTest {
     seen.editor(editor);
     hand.key("Enter");
     seen.editor(editor);
+    // The decor saved as a building block and put in again, and taken away (docs/adr/0106).
+    editor.tool(EditorSession.Tool.BLOCK);
+    seen.editor(editor);
+    hand.click(3000, 3800);
+    seen.editor(editor);
+    editor.choose("blockSave", 0);
+    seen.editor(editor);
+    editor.choose("block", 0);
+    seen.editor(editor);
+    hand.click(3000, 3800);
+    seen.editor(editor);
+    editor.command(EditorSession.Command.UNDO);
     walkTheComputersShips(seen, editor, hand);
     walkTheMission(seen, editor, hand, home);
     walkTheCampaign(seen, editor, home);
@@ -1081,6 +1093,12 @@ class TextWalkTest {
               "look.explosion.standard",
               "look.explosion.ring",
               "look.explosion.embers",
+              // The building block tool's refusals: a save with nothing chosen
+              // (EditorBlocksTest), a name with no letter or one too long, and a block that cannot
+              // be read; no test shows the last two yet (docs/adr/0106).
+              "editor.blockNeedsChoice",
+              "editor.blockBadName",
+              "editor.blockUnreadable",
               // The colours for red-green and for blue-yellow colour vision:
               // ColourVisionSettingTest.
               "vision.redGreen",

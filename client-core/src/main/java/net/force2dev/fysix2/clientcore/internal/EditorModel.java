@@ -89,7 +89,7 @@ public final class EditorModel {
 
   /** The keys of the tools (FX_R11.17). */
   static final Map<Tool, String> TOOL_KEYS =
-      keys(Tool.class, "VREWZYBASGPOKLCIHDX23456789UJ1QT".split(""));
+      keys(Tool.class, "VREWZYBASGPOKLCIHDX234567890UJ1QT".split(""));
 
   /** The keys of the commands. */
   static final Map<Command, String> COMMAND_KEYS =
@@ -149,6 +149,12 @@ public final class EditorModel {
    * name a new group will have once a ship is put in it.
    */
   String group = "";
+
+  /** The name the block tool saves the chosen objects under (FX_R11.13). */
+  String blockName;
+
+  /** The file of the building block in hand, among the player's own; null when none is. */
+  String blockInHand;
 
   /**
    * The part of the mission the mission tool's panel shows (FX_R11.11): empty for the mission
@@ -212,6 +218,7 @@ public final class EditorModel {
   public EditorModel(GameData data, Texts texts, HomeFiles home, System.Logger logger) {
     this.data = data;
     this.texts = texts;
+    this.blockName = texts.get("editor.blockBase");
     this.home = home;
     this.logger = logger;
     this.schema = Schema.of(data.editorDefaults);
@@ -366,6 +373,7 @@ public final class EditorModel {
       case MOTHER_SHIP -> texts.get("tool.motherShip");
       case DECOR_BACK -> texts.get("tool.decorBack");
       case DECOR_FRONT -> texts.get("tool.decorFront");
+      case BLOCK -> texts.get("tool.block");
       case GROUP -> texts.get("tool.group");
       case MISSION -> texts.get("tool.mission");
       case CAMPAIGN -> texts.get("tool.campaign");
@@ -774,6 +782,9 @@ public final class EditorModel {
     if (tool == Tool.GROUP) {
       return texts.format("editor.groupTitle", group);
     }
+    if (tool == Tool.BLOCK) {
+      return texts.format("editor.blockTitle", selection.size());
+    }
     if (selection.size() > 1) {
       return texts.format("editor.chosenMany", selection.size());
     }
@@ -803,6 +814,9 @@ public final class EditorModel {
     LevelDef level = document.level();
     if (tool == Tool.GROUP) {
       return GroupRows.of(this);
+    }
+    if (tool == Tool.BLOCK) {
+      return BlockRows.of(this);
     }
     if (tool == Tool.MISSION) {
       return MissionRows.of(this);
@@ -902,6 +916,10 @@ public final class EditorModel {
       GroupRows.enter(this, path, text);
       return;
     }
+    if (tool == Tool.BLOCK) {
+      BlockRows.enter(this, path, text);
+      return;
+    }
     if (tool == Tool.MISSION) {
       MissionRows.enter(this, row, text);
       return;
@@ -947,6 +965,10 @@ public final class EditorModel {
     Object value = row.values().get(index);
     if (tool == Tool.GROUP) {
       GroupRows.choose(this, path, value);
+      return;
+    }
+    if (tool == Tool.BLOCK) {
+      BlockRows.choose(this, path, value);
       return;
     }
     Matcher waveGroups = WAVE_GROUPS.matcher(path);

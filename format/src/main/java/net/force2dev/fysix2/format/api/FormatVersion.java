@@ -90,6 +90,9 @@ public final class FormatVersion {
   /** The format of what unlocks the looks, {@code data/looks.json} (docs/adr/0106). */
   public static final int LOOKS = 1;
 
+  /** The format of a building block of the editor (docs/adr/0106). */
+  public static final int BLOCK = 1;
+
   /** The format of the interface's texts, one file per language, that this build reads. */
   public static final int TEXTS = 1;
 

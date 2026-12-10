@@ -12,9 +12,11 @@ import net.force2dev.fysix2.editorcore.api.LevelObject;
 import net.force2dev.fysix2.editorcore.api.ObjectId;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.editorcore.api.Symmetry;
+import net.force2dev.fysix2.format.api.BlockDef;
 import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
+import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MotherShipDef;
@@ -101,6 +103,7 @@ public final class Editor {
           case Edit.AddPolygon polygon -> addPolygon(state, polygon);
           case Edit.AddPath path -> addPath(state, path);
           case Edit.AddDecor decor -> addDecor(state, decor);
+          case Edit.PlaceBlock block -> placeBlock(state, block);
           case Edit.RenameGroup rename -> renameGroup(state, rename);
           case Edit.Move move -> {
             finite(move.dx(), move.dy());
@@ -366,6 +369,89 @@ public final class Editor {
       ids.add(twin.id());
     }
     return transform(withCopies, ids, Affine.translation(copy.dx(), copy.dy()));
+  }
+
+  /**
+   * The chosen objects as a building block (FX_R11.13, docs/adr/0106): moved together so that the
+   * box round them begins at (0, 0), in a level of the current format whose field is that box.
+   *
+   * @param state the state
+   * @param targets the objects
+   * @param name the block's name
+   * @return the block
+   * @throws IllegalArgumentException when no object is chosen
+   */
+  public BlockDef block(State state, List<ObjectId> targets, String name) {
+    Set<ObjectId> chosen = chosen(state, targets);
+    if (chosen.isEmpty()) {
+      throw new IllegalArgumentException("a block needs at least one object");
+    }
+    double left = Double.POSITIVE_INFINITY;
+    double bottom = Double.POSITIVE_INFINITY;
+    double right = Double.NEGATIVE_INFINITY;
+    double top = Double.NEGATIVE_INFINITY;
+    for (LevelObject object : state.objects()) {
+      if (chosen.contains(object.id())) {
+        double[] box = Shapes.box(object.def());
+        left = StrictMath.min(left, box[0]);
+        bottom = StrictMath.min(bottom, box[1]);
+        right = StrictMath.max(right, box[2]);
+        top = StrictMath.max(top, box[3]);
+      }
+    }
+    State moved = transform(state, targets, Affine.translation(-left, -bottom));
+    List<LevelObject> parts = new ArrayList<>();
+    for (LevelObject object : moved.objects()) {
+      if (chosen.contains(object.id())) {
+        parts.add(object);
+      }
+    }
+    Map<String, Object> field = new LinkedHashMap<>();
+    field.put("formatVersion", FormatVersion.LEVEL);
+    field.put("name", name);
+    field.put("width", right - left);
+    field.put("height", top - bottom);
+    return new BlockDef(
+        FormatVersion.BLOCK,
+        name,
+        Levels.assemble(RecordFields.copy(state.settings(), field), parts));
+  }
+
+  private State placeBlock(State state, Edit.PlaceBlock place) {
+    finite(place.x(), place.y());
+    LevelDef parts = place.block().parts();
+    // Each object named as a copy is, and what it names among the block's own named anew.
+    Map<ObjectKind, Map<String, String>> renamed = new LinkedHashMap<>();
+    List<LevelObject> twins = new ArrayList<>();
+    List<String> taken = new ArrayList<>();
+    for (Map.Entry<ObjectKind, Record> object : Levels.objects(parts)) {
+      LevelObject twin = named(state, object.getKey(), object.getValue(), taken);
+      String name = Levels.name(object.getValue());
+      if (name != null) {
+        renamed
+            .computeIfAbsent(object.getKey(), k -> new LinkedHashMap<>())
+            .put(name, Levels.name(twin.def()));
+        taken.add(Levels.name(twin.def()));
+      }
+      twins.add(twin);
+    }
+    List<LevelObject> pointed = new ArrayList<>();
+    List<ObjectId> ids = new ArrayList<>();
+    for (LevelObject twin : twins) {
+      Record def = twin.def();
+      for (Map.Entry<ObjectKind, Map<String, String>> kind : renamed.entrySet()) {
+        def = References.renamed(def, kind.getKey(), kind.getValue());
+      }
+      pointed.add(new LevelObject(twin.id(), def));
+      ids.add(twin.id());
+    }
+    if (pointed.isEmpty()) {
+      throw new IllegalArgumentException("the block has no object");
+    }
+    return transform(
+        insert(state, pointed),
+        ids,
+        Affine.translation(place.x() - parts.width() / 2, place.y() - parts.height() / 2));
   }
 
   private static State delete(State state, Edit.Delete delete) {

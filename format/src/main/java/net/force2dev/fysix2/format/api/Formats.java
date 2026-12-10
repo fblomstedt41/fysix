@@ -273,6 +273,36 @@ public final class Formats {
   }
 
   /**
+   * Reads a building block of the editor (FX_R11.13, docs/adr/0106): its name, and objects of a
+   * level of the current level format. A block whose level is of another version, that holds no
+   * object, or two objects of one name, is refused, naming the file and the field.
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the block
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static BlockDef readBlock(InputStream in, String source) {
+    return DataChecks.block(
+        JsonCodec.read(in, source, BlockDef.class, NO_MIGRATIONS, FormatVersion.BLOCK), source);
+  }
+
+  /**
+   * Writes a building block as readable JSON (docs/adr/0106).
+   *
+   * @param block the block
+   * @param out receives the JSON text
+   * @throws IllegalArgumentException when the block or its level says it is of another version
+   */
+  public static void writeBlock(BlockDef block, OutputStream out) {
+    if (block.formatVersion() != FormatVersion.BLOCK
+        || block.parts().formatVersion() != FormatVersion.LEVEL) {
+      throw new IllegalArgumentException("a block is written in the current versions only");
+    }
+    JsonCodec.write(block, out);
+  }
+
+  /**
    * Reads what unlocks the looks a profile can choose, {@code data/looks.json} (FX_R13.12,
    * docs/adr/0106).
    *
