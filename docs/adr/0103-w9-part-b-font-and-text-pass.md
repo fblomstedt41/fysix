@@ -1,6 +1,6 @@
 # 0103 W9 part B: the font and the text pass
 
-**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`: `TextMetrics` (the font's file, size, letters and advances), `DrawList.Panel` (new), `ScreenLayout.Menu.MARKER` and `labelLeft` (new), `GameSession.menuFrame` (new) and what `GameSession.menuArt` and `GamePane.overlay` hold, `InputMapper.padInUse` (new); and `client-gdx`'s render package (`InterfaceFont`, `InterfaceLayer`, `ScreenPainter`, `GlowStage.over`, `RenderPipeline.render(FrameContext, InterfacePainter)` and `present(x, y, width, height)`, all new). Grows with the part's commits.
+**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`: `TextMetrics` (the font's file, size, letters and advances), `DrawList.Panel` (new), `ScreenLayout.Menu.MARKER` and `labelLeft` (new), `GameSession.menuFrame` (new) and what `GameSession.menuArt` and `GamePane.overlay` hold, `InputMapper.padInUse` (new); `format.api.SettingsDef` (two fields in settings format 3, `toggleThrust` and `toggleAbility`, and a constructor without them); and `client-gdx`'s render package (`InterfaceFont`, `InterfaceLayer`, `ScreenPainter`, `GlowStage.over`, `RenderPipeline.render(FrameContext, InterfacePainter)` and `present(x, y, width, height)`, all new). Grows with the part's commits.
 
 ## Context
 
@@ -58,6 +58,18 @@ Two texts stay the keyboard's whatever the device, since what they ask for is do
 
 The help lines' wording changed with it, in both languages, to one form: the key, a colon and what it does, the parts set apart by a middle dot (`Upp/ned: välj rad  ·  Enter: välj`), where the Swedish lines read "Upp och ned väljer rad   Enter väljer" and the English "Up/Down: choose   Enter: select", parted by three spaces, which in the new font are only nine pixels.
 
+### Hold or toggle thrust and the ability (FX_R16.10)
+
+Two settings, global like the other accessibility settings, after "Färre blixtar": **Gas** (thrust) and **Förmåga** (ability), each *håll* (hold) or *växla* (toggle).
+
+- **Thrust toggled:** a press of a keyboard player's thrust key turns the engine on at full thrust and the next press turns it off. A gamepad's throttle toggles too: a pull past its dead zone turns it on at full thrust and the next pull turns it off; the throttle's steps are lost while toggled, which is what toggling asks.
+- **The ability toggled:** a press turns on an ability that acts while held, which today is only the **brake**, and the next press turns it off. The afterburner, the jump and the shield pulse act once per press whether held or not; toggled, they would act only at every other press, so they keep reaching the ship press by press. Which ability a ship carries the input reads from the world (`ShipStatus.ability`), as an equipment pad may change it.
+- What is toggled on is turned off when the screen changes (a pause, the results, a new match), so that no engine runs on into the next.
+
+The builder's reading of FX_R16.10's "val mellan att hålla och växla för gas och förmågor"; whether a choice per player would serve better, when two players at one computer need different things, is for the customer.
+
+**The settings file.** Part A made settings format 3 within W9 (`0100`); the two fields join it, not a version 4: `toggleThrust` and `toggleAbility`, both false in the shipped settings. `SettingsV2ToV3` gives a version 2 file both held, as the game had it, and refuses a version 2 file that names either. A version 3 file written during W9 before these fields, which no released game wrote, would be refused for the missing fields.
+
 ## Tests
 
 `InterfaceFontTest` in `client-gdx` reads the font file with FreeType, without a window (FX_R16.17):
@@ -103,3 +115,15 @@ The first run found the panel of a test play without a backdrop: it is added to 
 | the pause's gamepad help names Esc | both |
 
 `TextWalkTest` lists the gamepad's help lines among the keys its walk does not reach (`HelpLinesTest` reaches them), and the keyboard's help of the key tester, since its walk holds a gamepad's button there. `LanguageTest`'s two English help lines follow the new wording.
+
+`HoldOrToggleTest` in `client-core` (FX_R16.10, FX_R16.06): held, the engine runs while the key is down and the throttle gives as much as it is pulled; toggled, a press or a pull turns it on and the next off, player by player. Toggled, the brake stays on from one press to the next, and the afterburner reaches the ship at each press and is let go after it; held, the brake is off when let go. The rows "Gas" and "Förmåga" go from *håll* to *växla*, are saved, and the game's controls toggle at once. `AccessibilitySettingsFormatTest` in `format`: a version 2 file gets both held; a version 2 file naming `toggleThrust` is refused; both are read and written back unchanged.
+
+| Fault planted | Caught by |
+|---|---|
+| toggled thrust ignored on the keyboard | `heldTheEngineRuns…`, `thrustAndTheAbility…` |
+| the throttle never toggles | `heldTheEngineRuns…` |
+| every ability toggled, the afterburner too | `toggledTheBrakeStaysOn…` |
+| the migration gives a version 2 file toggled thrust | `aVersionTwoSettingsFile…` |
+| the migration lets a version 2 file name `toggleThrust` | `aVersionTwoSettingsFile…` |
+
+Two plants first seemed caught by the failures of the plant before them: they did not compile under Error Prone, and the old results were read. The planting script now clears the results first and says when a plant does not build; both were planted again in a form that builds, and were caught. `TextWalkTest` lists `value.toggle` among the keys its walk does not reach.

@@ -21,8 +21,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Settings format 3 keeps the colours for the player's colour vision and fewer flashes (FX_R16.10,
- * docs/adr/0100). A version 2 file gets style B's own colours and every flash, and keeps its own
- * values; a colour vision the game does not have is refused, naming the file and the field.
+ * docs/adr/0100), and whether thrust and the ability are held or toggled (docs/adr/0103). A version
+ * 2 file gets style B's own colours, every flash and both held, and keeps its own values; a colour
+ * vision the game does not have is refused, naming the file and the field.
  */
 class AccessibilitySettingsFormatTest {
 
@@ -43,6 +44,8 @@ class AccessibilitySettingsFormatTest {
     assertEquals(FormatVersion.SETTINGS, old.formatVersion());
     assertEquals("normal", old.colourVision());
     assertFalse(old.fewerFlashes());
+    assertFalse(old.toggleThrust(), "thrust held, as before");
+    assertFalse(old.toggleAbility(), "the ability held, as before");
     SettingsDef shipped;
     try (InputStream in = Files.newInputStream(SHIPPED)) {
       shipped = Formats.readSettings(in, "settings.json");
@@ -59,6 +62,31 @@ class AccessibilitySettingsFormatTest {
                         "\"textScale\" : 1.0", "\"textScale\" : 1.0, \"fewerFlashes\" : true")),
                 "v2.json"),
         "version 2 had no such field");
+    assertThrows(
+        FormatException.class,
+        () ->
+            Formats.readSettings(
+                text(
+                    two.replace(
+                        "\"textScale\" : 1.0", "\"textScale\" : 1.0, \"toggleThrust\" : true")),
+                "v2.json"),
+        "nor this one");
+  }
+
+  @Test
+  void holdingOrTogglingThrustAndTheAbilityIsKept() throws IOException {
+    String text = Files.readString(SHIPPED);
+    SettingsDef read =
+        Formats.readSettings(
+            text(
+                text.replace("\"toggleThrust\" : false", "\"toggleThrust\" : true")
+                    .replace("\"toggleAbility\" : false", "\"toggleAbility\" : true")),
+            "s.json");
+    assertTrue(read.toggleThrust());
+    assertTrue(read.toggleAbility());
+    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+    Formats.writeSettings(read, out);
+    assertEquals(read, Formats.readSettings(new ByteArrayInputStream(out.toByteArray()), "s.json"));
   }
 
   @Test

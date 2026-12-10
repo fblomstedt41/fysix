@@ -5,8 +5,9 @@ import java.util.Map;
 
 /**
  * The player's settings, kept between runs: controls per player, sound, picture, flight aid, text
- * and, since version 3, the colours for the player's colour vision and fewer flashes (FX_R16.06,
- * FX_R02.05, FX_R16.10). Written by the game; read strictly, like every other file.
+ * and, since version 3, the colours for the player's colour vision, fewer flashes and whether
+ * thrust and the ability are held or toggled (FX_R16.06, FX_R02.05, FX_R16.10). Written by the
+ * game; read strictly, like every other file.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param players the controls of player 1 to 4, in order
@@ -30,6 +31,12 @@ import java.util.Map;
  *     (FX_R16.10, docs/adr/0100)
  * @param fewerFlashes true for fewer and softer flashes: no shake, explosions' flashes and their
  *     light dimmed, and a protected ship not blinking (FX_R16.10, docs/adr/0100)
+ * @param toggleThrust true when a press of the thrust key or a pull of the throttle turns the
+ *     engine on and the next turns it off; false when the engine runs while held (FX_R16.10,
+ *     docs/adr/0103)
+ * @param toggleAbility true when a press of the ability's button turns an ability that acts while
+ *     held, the brake, on and the next turns it off; false when it acts while held (FX_R16.10,
+ *     docs/adr/0103)
  */
 public record SettingsDef(
     int formatVersion,
@@ -51,7 +58,9 @@ public record SettingsDef(
     String language,
     double textScale,
     String colourVision,
-    boolean fewerFlashes) {
+    boolean fewerFlashes,
+    boolean toggleThrust,
+    boolean toggleAbility) {
 
   /**
    * The colours a player can choose for their colour vision: style B's own, those for red-green and
@@ -62,6 +71,76 @@ public record SettingsDef(
   /** Copies the list. */
   public SettingsDef {
     players = List.copyOf(players);
+  }
+
+  /**
+   * Settings with thrust and the ability held, as the game had them before the choice.
+   *
+   * @param formatVersion version of the file format
+   * @param players the controls of player 1 to 4
+   * @param volumeAll the volume of everything
+   * @param volumeEffects the volume of the sound effects
+   * @param volumeMusic the volume of the music
+   * @param volumeInterface the volume of the interface sounds
+   * @param fullscreen true for full screen
+   * @param vsync true to wait for the display between frames
+   * @param distortion how much the shockwaves bend the picture
+   * @param shake how much the picture shakes at an explosion
+   * @param flashes how bright the flashes of explosions are
+   * @param particles how much exhaust, sparks and smoke are drawn
+   * @param predictedPath true to show the predicted path
+   * @param autoZoom true for the automatic zoom
+   * @param zoom the player's own zoom factor
+   * @param splitScreen true to split the screen from the start
+   * @param language the language of the interface
+   * @param textScale the size of the interface text
+   * @param colourVision the colours for the player's colour vision
+   * @param fewerFlashes true for fewer and softer flashes
+   */
+  public SettingsDef(
+      int formatVersion,
+      List<PlayerControlsDef> players,
+      double volumeAll,
+      double volumeEffects,
+      double volumeMusic,
+      double volumeInterface,
+      boolean fullscreen,
+      boolean vsync,
+      double distortion,
+      double shake,
+      double flashes,
+      double particles,
+      boolean predictedPath,
+      boolean autoZoom,
+      double zoom,
+      boolean splitScreen,
+      String language,
+      double textScale,
+      String colourVision,
+      boolean fewerFlashes) {
+    this(
+        formatVersion,
+        players,
+        volumeAll,
+        volumeEffects,
+        volumeMusic,
+        volumeInterface,
+        fullscreen,
+        vsync,
+        distortion,
+        shake,
+        flashes,
+        particles,
+        predictedPath,
+        autoZoom,
+        zoom,
+        splitScreen,
+        language,
+        textScale,
+        colourVision,
+        fewerFlashes,
+        false,
+        false);
   }
 
   /**
@@ -119,6 +198,8 @@ public record SettingsDef(
         language,
         textScale,
         "normal",
+        false,
+        false,
         false);
   }
 

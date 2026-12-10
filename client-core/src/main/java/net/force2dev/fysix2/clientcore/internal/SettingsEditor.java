@@ -23,8 +23,14 @@ public final class SettingsEditor {
   /** The row of fewer flashes (FX_R16.10). */
   static final int FEWER_FLASHES = 16;
 
+  /** The row that chooses whether thrust is held or toggled (FX_R16.10, docs/adr/0103). */
+  static final int TOGGLE_THRUST = 17;
+
+  /** The row that chooses whether the ability is held or toggled. */
+  static final int TOGGLE_ABILITY = 18;
+
   /** The rows of the settings menu that open another menu. */
-  static final int CONTROLS_FIRST = 17;
+  static final int CONTROLS_FIRST = 19;
 
   /** The row of the language, after the controls of each player and the key tester. */
   static final int LANGUAGE = CONTROLS_FIRST + InputMapper.PLAYERS + 1;
@@ -37,6 +43,10 @@ public final class SettingsEditor {
 
   private static String percent(double share, Texts texts) {
     return texts.format("value.percent", Math.round(share * 100));
+  }
+
+  private static String holdOrToggle(boolean toggle, Texts texts) {
+    return toggle ? texts.get("value.toggle") : texts.get("value.hold");
   }
 
   private static String onOff(boolean on, Texts texts) {
@@ -69,6 +79,10 @@ public final class SettingsEditor {
         new MenuRow(
             texts.get("settings.colourVision"), texts.get(visionKey(s.colourVision())), true));
     rows.add(new MenuRow(texts.get("settings.fewerFlashes"), onOff(s.fewerFlashes(), texts), true));
+    rows.add(
+        new MenuRow(texts.get("settings.thrust"), holdOrToggle(s.toggleThrust(), texts), true));
+    rows.add(
+        new MenuRow(texts.get("settings.ability"), holdOrToggle(s.toggleAbility(), texts), true));
     for (int p = 0; p < InputMapper.PLAYERS; p++) {
       rows.add(
           new MenuRow(
@@ -173,7 +187,9 @@ public final class SettingsEditor {
         language,
         s.textScale(),
         s.colourVision(),
-        s.fewerFlashes());
+        s.fewerFlashes(),
+        s.toggleThrust(),
+        s.toggleAbility());
   }
 
   private static double step(double value, int direction, double step, double min, double max) {
@@ -206,6 +222,8 @@ public final class SettingsEditor {
     double text = s.textScale();
     String vision = s.colourVision();
     boolean fewerFlashes = s.fewerFlashes();
+    boolean toggleThrust = s.toggleThrust();
+    boolean toggleAbility = s.toggleAbility();
     switch (row) {
       case 0 -> volumeAll = step(volumeAll, direction, 0.1, 0, 1);
       case 1 -> volumeEffects = step(volumeEffects, direction, 0.1, 0, 1);
@@ -227,6 +245,8 @@ public final class SettingsEditor {
         vision = visions.get(Math.floorMod(visions.indexOf(vision) + direction, visions.size()));
       }
       case FEWER_FLASHES -> fewerFlashes = !fewerFlashes;
+      case TOGGLE_THRUST -> toggleThrust = !toggleThrust;
+      case TOGGLE_ABILITY -> toggleAbility = !toggleAbility;
       default -> {
         return s;
       }
@@ -251,7 +271,9 @@ public final class SettingsEditor {
         s.language(),
         text,
         vision,
-        fewerFlashes);
+        fewerFlashes,
+        toggleThrust,
+        toggleAbility);
   }
 
   /**
@@ -382,6 +404,8 @@ public final class SettingsEditor {
         s.language(),
         s.textScale(),
         s.colourVision(),
-        s.fewerFlashes());
+        s.fewerFlashes(),
+        s.toggleThrust(),
+        s.toggleAbility());
   }
 }

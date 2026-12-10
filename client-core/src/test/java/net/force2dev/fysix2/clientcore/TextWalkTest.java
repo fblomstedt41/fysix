@@ -990,6 +990,8 @@ class TextWalkTest {
               "help.pause.pad",
               // The walk's key tester holds a gamepad's button, so its help is the gamepad's.
               "help.keyTest",
+              // Thrust or the ability toggled (docs/adr/0103): HoldOrToggleTest, in Swedish.
+              "value.toggle",
               // The team modes' setup, display and results (docs/adr/0081): TeamGameTest, in
               // Swedish; the walk plays no team mode.
               "setup.battle",

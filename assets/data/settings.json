@@ -60,5 +60,7 @@
   "language" : "sv",
   "textScale" : 1.0,
   "colourVision" : "normal",
-  "fewerFlashes" : false
+  "fewerFlashes" : false,
+  "toggleThrust" : false,
+  "toggleAbility" : false
 }

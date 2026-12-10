@@ -62,6 +62,16 @@ public final class InputMapper {
   /** Whether a gamepad was used since the last key, for the menus' help (FX_R16.19). */
   private boolean padLast;
 
+  /** Whether a press turns thrust, and the ability that acts while held, on and the next off. */
+  private final boolean toggleThrust;
+
+  private final boolean toggleAbility;
+
+  /** Each player's thrust and ability as toggled (FX_R16.10, docs/adr/0103). */
+  private final boolean[] thrustOn = new boolean[PLAYERS];
+
+  private final boolean[] abilityOn = new boolean[PLAYERS];
+
   /**
    * Creates the mapper for the players' controls in the settings.
    *
@@ -69,6 +79,8 @@ public final class InputMapper {
    */
   public InputMapper(SettingsDef settings) {
     this.players = settings.players();
+    this.toggleThrust = settings.toggleThrust();
+    this.toggleAbility = settings.toggleAbility();
     for (int p = 0; p < PLAYERS; p++) {
       Map<Action, String> map = new EnumMap<>(Action.class);
       for (Map.Entry<String, String> entry : players.get(p).keys().entrySet()) {
@@ -161,6 +173,7 @@ public final class InputMapper {
       for (Map.Entry<Action, String> entry : keys.get(p).entrySet()) {
         if (entry.getValue().equals(key) && held.get(p).add(entry.getKey())) {
           pressed.get(p).add(entry.getKey());
+          toggle(p, entry.getKey());
           MenuKey alias = menuAlias(entry.getKey());
           if (alias != null) {
             menuPressed.add(alias);
@@ -235,6 +248,9 @@ public final class InputMapper {
     }
     for (int p = 0; p < PLAYERS; p++) {
       if (players.get(p).device().equals("gamepad" + pad)) {
+        if (newlyDown(state, before, PadControl.RIGHT_TRIGGER)) {
+          toggle(p, Action.THRUST);
+        }
         for (Map.Entry<Action, List<PadControl>> entry : PAD_LAYOUT.entrySet()) {
           if (BY_BUTTON.contains(entry.getKey())) {
             boolean down = false;
@@ -262,10 +278,21 @@ public final class InputMapper {
     };
   }
 
+  /** A new press of thrust or the ability turns it on or off, where the settings toggle it. */
+  private void toggle(int player, Action action) {
+    if (action == Action.THRUST && toggleThrust) {
+      thrustOn[player] = !thrustOn[player];
+    }
+    if (action == Action.ABILITY && toggleAbility) {
+      abilityOn[player] = !abilityOn[player];
+    }
+  }
+
   private void setHeld(int player, Action action, boolean down) {
     if (down) {
       if (held.get(player).add(action)) {
         pressed.get(player).add(action);
+        toggle(player, action);
       }
     } else {
       held.get(player).remove(action);
@@ -330,6 +357,9 @@ public final class InputMapper {
   /** Forgets every press not yet asked about, for example when a screen changes. */
   public void clearPresses() {
     lastKey = null;
+    // What is toggled on is turned off with a new screen, so that no engine runs into the next.
+    java.util.Arrays.fill(thrustOn, false);
+    java.util.Arrays.fill(abilityOn, false);
     menuPressed.clear();
     for (Set<Action> set : pressed) {
       set.clear();
@@ -452,16 +482,25 @@ public final class InputMapper {
 
   private PlayerInput input(int player, int slot, WorldView view) {
     Set<Action> now = held.get(player);
+    // Toggled, the brake, the one ability that acts while held, stays on from one press to the
+    // next; an ability that acts once per press reaches the ship at each press (docs/adr/0103).
+    boolean ability =
+        (toggleAbility && actsWhileHeld(view, slot))
+            ? abilityOn[player]
+            : now.contains(Action.ABILITY);
     int buttons =
         (now.contains(Action.FIRE) ? PlayerInput.BUTTON_FIRE : 0)
-            | (now.contains(Action.ABILITY) ? PlayerInput.BUTTON_ABILITY : 0)
+            | (ability ? PlayerInput.BUTTON_ABILITY : 0)
             | (now.contains(Action.SECONDARY) ? PlayerInput.BUTTON_SECONDARY : 0)
             | (now.contains(Action.TETHER) ? PlayerInput.BUTTON_TETHER : 0);
     SettingsDef.PlayerControlsDef controls = players.get(player);
     boolean retro = now.contains(Action.RETRO);
     if (controls.device().startsWith("gamepad")) {
       GamepadState pad = pads[Integer.parseInt(controls.device().substring(7)) - 1];
-      float throttle = Math.max(0f, Math.min(1f, pad.rightTrigger()));
+      float throttle =
+          toggleThrust
+              ? (thrustOn[player] ? 1f : 0f)
+              : Math.max(0f, Math.min(1f, pad.rightTrigger()));
       if (controls.steering().equals("point")) {
         // The stick points; at rest, the retro button turns the nose against the travel.
         double length = Math.hypot(pad.stickX(), pad.stickY());
@@ -479,7 +518,15 @@ public final class InputMapper {
     float turn =
         (now.contains(Action.TURN_RIGHT) ? 1f : 0f) - (now.contains(Action.TURN_LEFT) ? 1f : 0f);
     float aim = retro && turn == 0f ? against(view, slot) : Float.NaN;
-    return new PlayerInput(turn, now.contains(Action.THRUST) ? 1f : 0f, buttons, aim);
+    boolean thrust = toggleThrust ? thrustOn[player] : now.contains(Action.THRUST);
+    return new PlayerInput(turn, thrust ? 1f : 0f, buttons, aim);
+  }
+
+  /** Whether the ability of the ship in a slot acts while its button is held: the brake. */
+  private static boolean actsWhileHeld(WorldView view, int slot) {
+    return view != null
+        && slot < view.shipCount()
+        && view.status(slot).ability() == net.force2dev.fysix2.sim.api.Ability.BRAKE;
   }
 
   /** The direction against a ship's travel, or none when it is all but still (FX_R02.15). */
