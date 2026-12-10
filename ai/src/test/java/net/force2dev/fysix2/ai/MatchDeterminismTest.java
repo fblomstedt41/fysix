@@ -37,9 +37,12 @@ class MatchDeterminismTest {
    * with those left out of the sum it is the value before, 0x9623fde489aaff52 (0080). Recorded
    * again in W9's part C1, when the tuning values gained the shadow of a wave and the turn of a
    * loose object; with those three left out of the sum it is the value before, 0x67babce9189b0f90,
-   * with the shadow and the turning on: the duel turns nothing and shades no push (0104).
+   * with the shadow and the turning on: the duel turns nothing and shades no push (0104). Recorded
+   * again after the part's reviews, when the tuning values gained the grace of a wave's shadow and
+   * the most spin; with those five left out it is the same value before, 0x67babce9189b0f90 (0104,
+   * addendum).
    */
-  static final long REFERENCE_AFTER_ONE_MINUTE = 0x258bcfd3d5d24b8dL;
+  static final long REFERENCE_AFTER_ONE_MINUTE = 0x4ba26170f03cd841L;
 
   private static long duel(LevelDef level, boolean classic, int steps) throws IOException {
     Simulation sim =

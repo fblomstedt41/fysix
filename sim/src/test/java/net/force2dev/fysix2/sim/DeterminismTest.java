@@ -104,9 +104,11 @@ class DeterminismTest {
    * 0xe647ccfbd394ee05 (0080). Recorded again in W9's part C1, when the tuning values gained the
    * shadow of a wave and the turn of a loose object; with those three left out of the sum it is the
    * value before, 0xf4e9a937045e0a77, with the shadow and the turning on: the script turns nothing
-   * and sets off no wave (0104).
+   * and sets off no wave (0104). Recorded again after the part's reviews, when the tuning values
+   * gained the grace of a wave's shadow and the most spin; with those five left out it is the same
+   * value before, 0xf4e9a937045e0a77 (0104, addendum).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x20df7e041f97854eL;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x3dc6b311882869e2L;
 
   @Test
   @Krav("FX_R04.03")

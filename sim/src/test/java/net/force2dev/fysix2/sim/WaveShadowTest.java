@@ -165,4 +165,64 @@ class WaveShadowTest {
     assertEquals(hurt[1], hurt[0], 1e-9, "the same behind the wall");
     assertTrue(setOff[0] && setOff[1], "the container is set off with the wall and without");
   }
+
+  @Test
+  @Krav("FX_R14.06")
+  void aMovingMoonShadesFromBothItsFacesAsItStoodWhenTheBlastCame() {
+    // The flight-lab review's D2 (docs/adr/0104, addendum): a moon at 120 e/s that moved over a
+    // blast's centre stopped shading. A blast 2 e off its leading face and one 2 e off its trailing
+    // face: a stone straight through the moon is shaded both times, and a stone on the blast's own
+    // side is not.
+    double period = 2 * Math.PI * 2000 / 120;
+    for (int face : new int[] {1, -1}) {
+      // At phase 0 the moon stands at (8 000, 6 000) and moves up: its leading face is above.
+      double cy = 6000 + face * 152;
+      LevelDef level =
+          TestWorlds.level(20_000, 20_000)
+              .spawn(2000, 2000, 0)
+              .orbiting("moon", 150, 0.001, 160, 6000, 6000, 2000, period, 0)
+              .free("through", 8000, cy - face * 452, 0, 0, 5, 2)
+              .free("own side", 8000, cy + face * 452, 0, 0, 5, 2)
+              .build();
+      Simulation sim = Simulations.create(level, tuning(), 1);
+      blast(sim, 8000, cy, 1000);
+      double open = 1000 * (1 - 452.0 / 1000) / 2;
+      String side = face > 0 ? "leading" : "trailing";
+      assertEquals(SHADOW * open, speed(sim, 0), 3, "through the moon, from its " + side + " face");
+      assertEquals(open, speed(sim, 1), 3, "on the blast's side of its " + side + " face");
+    }
+  }
+
+  @Test
+  @Krav("FX_R14.06")
+  void aShotBehindAWallIsPushedByTheShadowsShare() {
+    // A shot fired straight up, and a blast 100 e to its left: with a wall between, and without.
+    double[] pushed = new double[2];
+    for (int k = 0; k < 2; k++) {
+      TestWorlds.Builder builder = TestWorlds.level(20_000, 20_000).spawn(10_000, 5000, 90);
+      if (k == 0) {
+        builder.box("screen", 9940, 4900, 9950, 5600);
+      }
+      Simulation sim =
+          Simulations.create(
+              new net.force2dev.fysix2.sim.api.MatchSetup(
+                  builder.build(),
+                  tuning(),
+                  TestWorlds.modern(),
+                  List.of(TestWorlds.cannon()),
+                  List.of(new net.force2dev.fysix2.sim.api.Pilot(TestWorlds.fighter(), 0, 3)),
+                  0L));
+      List<PlayerInput> fire = List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
+      sim.step(new TickInput(sim.tick(), fire, List.of()), e -> {});
+      double x = sim.view().shot(0).x();
+      double y = sim.view().shot(0).y();
+      step(sim, new Command.Explode(x - 100, y, 1000, 1000));
+      for (int t = 0; t < 30; t++) {
+        step(sim);
+      }
+      pushed[k] = sim.view().shot(0).velocityX();
+    }
+    assertTrue(pushed[1] > 5, "pushed in the open: " + pushed[1]);
+    assertEquals(SHADOW * pushed[1], pushed[0], 0.05, "behind the wall");
+  }
 }

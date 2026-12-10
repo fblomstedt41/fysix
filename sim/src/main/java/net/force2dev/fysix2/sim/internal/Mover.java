@@ -31,7 +31,7 @@ final class Mover {
    * step is the object lying against the surface, not hitting it: it does not bounce and is not
    * reported.
    */
-  private static final double RESTING_FACTOR = 2.0;
+  static final double RESTING_FACTOR = 2.0;
 
   private static final int PUSH_OUT_PASSES = 4;
 
@@ -301,7 +301,14 @@ final class Mover {
     // lying still loses little; it can never be turned around.
     double tangentX = rvx - normalSpeed * hitNormalX;
     double tangentY = rvy - normalSpeed * hitNormalY;
-    if (inertia > 0 && radius > 0) {
+    double along = tangentX * -hitNormalY + tangentY * hitNormalX;
+    boolean still = resting && StrictMath.abs(along) < REPORT_SPEED;
+    if (inertia > 0 && radius > 0 && still) {
+      // Lying on the surface and all but still: at rest, as before W9, and not turned by the
+      // jitter of its contacts (docs/adr/0104, the flight-lab review's D1).
+      spin = 0;
+    }
+    if (inertia > 0 && radius > 0 && !still) {
       slideAndTurn(rvx, rvy, friction * (impact + bounceSpeed));
       vx = surfaceVx + touchSlide * -hitNormalY + bounceSpeed * hitNormalX;
       vy = surfaceVy + touchSlide * hitNormalX + bounceSpeed * hitNormalY;

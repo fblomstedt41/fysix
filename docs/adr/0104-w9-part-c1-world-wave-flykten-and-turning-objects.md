@@ -151,3 +151,88 @@ Nothing was rendered for this part. Pictures that may move, for the image review
 - **FX_R14.06** `klar`: `WaveShadowTest`, the push damped behind walls and bodies.
 - **FX_R04.25** `klar`: `TurningObjectsTest`, loose objects that turn and get their spin from walls, bodies, objects and ships; `CameraAndSceneTest`, an asteroid drawn turned.
 - FX_R09.16 stays `pågår`, as `0077` left it.
+
+## Addendum 2026-12-10: the reviews of part C1
+
+The part's four reviews (`scratchpad/w9-reports/`, not in the repository): missions (`banor-del-c1.md`, D1–D3, N1–N6), requirements (`krav-del-c1.md`, D1–D2, N1–N5), physics (`flyglabb-del-c1.md`, D1–D2, N1–N7) and architecture (`arkitektur-del-c1.md`, D1–D2, N1–N8). What is above stands as written; where this addendum differs, this addendum holds.
+
+### Flykten, made again (missions D1–D3, N1–N3)
+
+The first Flykten did not play as it said. Holding the throttle round the star 1 000–1 350 e out won with three stars, since inside Novan's range of 7 000 e the engine may go to the soft cap plus the escape speed and nothing falls back (D1). The star exploded at 10 s, after a typical win at 7.6 s, so the wave was seen mostly in losses, and the win's summary told of a wave that had not come (D2). Every loss was told as the wave's, also a dive into the star at 3.5 s (D3). The warning at 6 s came after the pass (N2), and the script passed the star 454 e from its centre, not 560 (N3).
+
+**The new design.** The star goes **5.5 s** after the start, before any ship can be out, and its wave chases every flight to the edge.
+- **Novan's range is 2 500 e** (was 7 000). Within it the engine's higher limit and the star's sling bonus give a run past the flank its speed; a way round outside it is held near the soft cap and falls back to it. What makes the way round lose is the early explosion and the farther edge: with the range planted back at 7 000, the test's sweep of ways round still loses, but the reviewer's way by (2 000, 6 400) is then lost at the edge instead of being taken by the wave.
+- **The field is 32 000 × 9 000** (was 24 000), and the system's edge, the zone `systemgränsen`, lies **3 500 e** east of the star (x 6 500 to 7 500, was 6 000 to 7 000). The wave's reach is now 29 347 e; it hurts within a quarter of that, and at the edge's nearest point it does 209 points, more than the fighter's 150, so a ship it catches inside the edge is still destroyed. It comes to the edge at 5.5 + 3 500 / 800 = 9.875 s.
+- **The events:** at the start "Novan exploderar strax! Full gas mot dess norra flank!"; at 2.5 s "Tre sekunder! Tätt förbi Novan, sedan österut.", before any run passes the star (the script passes at 3.9 s); at 5.5 s the flag, the world wave and "Novan exploderade! Vågen jagar dig: ut över gränsen!"; when the wave comes to the edge "Tryckvågen nådde systemgränsen före dig." and the mission lost.
+- **Each loss told by its cause** (D3): a ship destroyed before the star goes is told "Novans hetta eller yta tog skeppet. Passera tätt, men utanför hettan."; one destroyed after it, "Tryckvågen hann ikapp skeppet. Dyk mot Novans flank genast."; the wave at the edge, as above. A ship that the star destroys after 5.5 s is told it was the wave; the wave reaches any ship that close within half a second. The summary of a loss names every end: the star's heat, its surface, its wave and the wave at the edge, with the one advice that fits them all. The summary of a win, a wave sweeping out behind the ship, is now always true: every win comes after 5.5 s. The 40 s clock still stands behind it all and is never reached.
+- **The briefing** says what is true: the star goes in five and a half seconds, the way round outside its pull is too long and the wave takes a ship there, and a run past the flank close but outside the heat is the way out.
+- **The script** (`MissionScripts.flykten`) no longer uses `Sling`: from wherever the ship is, it holds the throttle with the nose at a point beside the star's flank on the ship's side, 700 e from its centre (1.75 times the heat's reach), until past the star, and then at the middle of the edge. It wins in **8.36 s** with three stars, 8.4 units of fuel and no damage, passing the star **482 e** from its centre (the heat reaches 400) with the sling bonus; when the star goes it is 1 444 e out, and the front is some 1 200 e behind it when it crosses the edge. The third star asks for 11 s and 10 damage.
+
+**How the way round was shown to lose** (D1). With the reviewer's way of flying (the throttle held, the nose at a waypoint until past the star, then at the edge), `FlyktenTest.theWayRoundOutsideTheStarsPullIsCaughtByTheWave…` flies the reviewer's two ways, aiming at (2 000, 6 400) and (2 000, 5 200), and a sweep of sixteen waypoints from x 1 000 to 4 000 and 1 300 to 3 400 e above the star; every flight that keeps 1 000 e or more from the star is lost (the wave takes them, at 7.3 and 9.7 s for the reviewer's two). A probe that flew 63 waypoints (x 1 000 to 4 000, 500 to 4 000 e above the star) found no win that kept 800 e out.
+
+**How a person's time was judged** (the probe's grid, not in the repository): the same held throttle, with a wait of 0 to 3 s before it and the nose at a point 300 to 1 400 e above the star. It wins after a wait of up to 2 s aimed 500–600 e out, up to 1.5 s aimed 500–800 e out, up to 1 s aimed 500–1 000 e out, and with no wait aimed 400–1 200 e out (28 of 72 flights); aimed 300 e out it meets the star, and after 3 s every flight is lost. The briefing is read before the start, the start's text takes about 1.4 s to type at the board's 40 characters a second, and the warning comes at 2.5 s. Whether that is fair for a first try is the human check's (`grindrapport.md`); `FlyktenTest` keeps the six flights aimed 500 and 600 e out after 0, 1 and 2 s as wins.
+
+**The chaos runs.** The quick run's 20 s of chaos always outlast Flykten, which is over by 9.9 s whatever is flown; no script can then win, so the exception stays. It now says only what its comment says (missions N1, requirements N2, architecture N3): `ShippedMissionChaosTest.ownWorldWave`, a mission that sets off a world wave of its own at a time and is lost when a wave comes to a zone. `theRunsExceptionForAWaveIsOnlyForAMissionsOwnWorldWaveSetOffAtATime` shows it false for Flykten with the wave set off at the start, with an explosion in place of the world wave, and with the wave at the edge winning instead. The script now flies from wherever the ship is, so after a short chaos it can win; the slow run's counts are below.
+
+**N4 (the end of the tether branch)** and **N5 (Rivningen's reactor throws the ship at 40% of before, top speed 1 265 to 776 e/s)** are left to the customer and the human check. **N6 (cargo that turns is not drawn turned)** is a question in `grindrapport.md`.
+
+### Physics (physics D1–D2, N1–N4)
+
+- **A heap comes to rest** (D1). Three stones heaped on a planet jittered for ever and the top one turned, about 0.6 rad in 30 s; the object friction held the heap and turned the old jitter of its contacts into a turn. Two changes:
+  - the friction of an impact between objects (`LooseCollisions.rub`) acts only when they close faster than gravity presses them together in a step, `Mover.RESTING_FACTOR` (2) times the step times the stronger pull either feels; things that lie on each other meet without friction, as before W9;
+  - an object that lies on a wall or a body (a resting contact, as `Mover` has always told them) and slides slower than `Mover.REPORT_SPEED` (1 e/s) is at rest: it is slowed as before W9 and its spin is 0.
+  
+  `TurningObjectsTest.aHeapOfStonesComesToRestOnAPlanetOnAFloorAndInANotch`: three stones on a planet and on a floor of more friction and less bounce than the standard wall, and two stones in a notch of walls at 45°, settled 30 s and watched 30 s: none moves 0.01 e or turns 0.01 rad; on the planet and the floor none goes faster than 0.05 e/s. In the notch the speed still jitters below 0.5 e/s, as it did before W9 (the reviewer measured 0.53–0.68 e/s on `f007847f`), though nothing moves.
+- **A moving body's shadow** (D2): the bodies are now taken where they stood when the wave started (`Waves.bodyX`, `bodyY`, `inside`, kept per wave and summed with it), and a body the wave started inside does not shade it. A moon at 120 e/s that moved over a blast 2 e off its leading face stopped shading; now `WaveShadowTest.aMovingMoonShadesFromBothItsFacesAsItStoodWhenTheBlastCame` gives 0.4 through the moon from both faces and the full push on the blast's own side.
+- **The grace is a tuning value** (N2): `wave.shadowGrace`, 1 e, in tuning 9 (`TuningV8ToV9`). Its two edges: a wave whose centre lies deeper than the grace inside a wall shades everything, its own side too; and a wall no thicker than the grace does not shade a blast on its face. No shipped wall is that thin (the reviewer's estimate: 30 e or more over all 79).
+- **The most spin** (N4): `spin.most`, 25 rad/s, about a quarter of a turn a frame at 60 frames a second; what a contact would add beyond it is lost. `TurningObjectsTest.noObjectTurnsFasterThanTheTuningsMostSpin`.
+- **What else moved** (N1), measured on the scripts: Kometen 44.53 s and 13.55 fuel before W9, 43.93 s and 13.32 now; Bärgning 58.66 s and 29.54 before, 58.68 s and 29.68 now; the lab's pendulum 6.92 s before, 6.93 s now (7.01 ± 0.21); all three stars and every requirement as before. The other ten missions are unchanged.
+- **Not changed:** the small energy rise of one resting two-stone contact (N3) and speeds above the hard cap after object impacts (N5), both from before W9; shots and waves give no spin, only contacts (N7).
+
+### Requirements (requirements D1–D2, N1, N3–N5)
+
+- **D1:** `WorldWaveTest.fromTheUpperRightQuarterAWorldWaveReachesTheLowerLeftCorner`: from (5 000, 2 500) of a field of 6 000 by 3 000 the reach is to (0, 0), and an object by that corner is pushed toward it by the right impulse. With the reach planted to the upper right corner it fails. FX_R14.20 was only partly shown until this commit; with it, it stays `klar`.
+- **D2:** `TurningObjectsTest.aStoneThatStrikesAPlanetAtASlantLeavesItTurning`: a stone onto a planet's top at 45°, its speed along the surface and its spin as `body.friction` gives them. Planted, no turning at bodies, it fails.
+- **N1:** `WaveShadowTest.aShotBehindAWallIsPushedByTheShadowsShare`. Planted, shots unshaded, it fails.
+- **N3:** the README's row no longer names the lab as its evidence.
+- **N4:** `FlyktenTest` pins the explosion at 5.5 s and the warning at 2.5 s.
+- **N5:** the sentence above that "a spinning stone that strikes it is driven along by its spin" is read from the code, not shown by a test.
+
+### Architecture (D2, N1, N2, N7, N8)
+
+- **D2:** `granssnitt.md`'s `TuningSet` row has a dated addendum on version 9: 82 simulation names.
+- **N1:** `SimApiContractTest.aLooseObjectsStateMadeWithTheConstructorOfBeforeW9HasNotTurned`.
+- **N2:** every loose object that is not anchored turns: stones and asteroids, cargo, containers and mines that are not anchored, and the team modes' ball, flags and crystals when loose. Only asteroids are drawn turned. The question is in `grindrapport.md`.
+- **N7:** a world wave's `reach` must be 0 (`MissionChecks`), so the field stays free; `WorldWaveTest` shows one with a reach of 500 refused.
+- **N8:** `FreeBodyState.angle`'s Javadoc says it is not wrapped.
+- **D1** (merging: the four conflicting files, `novan.json` saved again in the merged level 9 with C2's and E's fields, the generated documents) is the merge's, as the coordinator asked; nothing was merged here.
+
+### The reference sums
+
+Two more names (`wave.shadowGrace`, `spin.most`) and, in a scene with a wave and a body, the bodies' places kept per wave are summed now:
+
+| Sum | Before W9 | Part C1 | After the review fixes |
+|---|---|---|---|
+| `DeterminismTest` | `0xf4e9a937045e0a77` | `0x20df7e041f97854e` | `0x3dc6b311882869e2` |
+| `MatchDeterminismTest` | `0x67babce9189b0f90` | `0x258bcfd3d5d24b8d` | `0x4ba26170f03cd841` |
+| Replay v1 sample's end | `65d12372cebf7c6f` | `dfa1070746051082` | `af15a76ba4d009e6` |
+| The lab's flight after 120 s | `0x3109249f7b185a09` | `0x7688be876f811834` | `0x2b919ad11f9020d8` |
+
+With the five new names left out of the loop in `World.stateHash` (a change made for the check and put back), all four gave the values before W9: `0xf4e9a937045e0a77`, `0x67babce9189b0f90`, `65d12372cebf7c6f` and `0x3109249f7b185a09`. None of the four scripts sets off a wave beside a body, turns anything, or heaps anything.
+
+`./gradlew labb`: 98 of 98 requirements and 6 of 6 guide values.
+
+### Tests and faults
+
+New or changed: `TurningObjectsTest` (the heap, a planet's turn, the most spin), `WaveShadowTest` (a moving moon, a shot), `WorldWaveTest` (the upper right quarter, a world wave's reach refused), `SimApiContractTest` (82 names, the two values' limits, the old constructor), `LookTuningFormatTest`, `FlyktenTest` (made again for the new design), `ShippedMissionChaosTest` (the narrowed exception and its test).
+
+**Faults planted**, one at a time or in different places at once, each caught by the test named and taken out again:
+- the reach always to the upper right corner (`fromTheUpperRightQuarter…`);
+- shots unshaded (`aShotBehindAWall…`);
+- the shadow from the bodies where they are when the front arrives, the old rule (`aMovingMoonShades…`);
+- no turning at bodies (`aStoneThatStrikesAPlanet…`);
+- no most spin (`noObjectTurns…`);
+- the object friction in every contact, and the still contact turned (`aHeapOfStones…`, which failed with each before its fix: 0.59 rad on the planet, then 1.65 rad in the notch);
+- in Flykten's files: the star's range back to 7 000 e (`eachLossIsToldByWhatCausedIt`: the way round is lost at the edge, not taken by the wave; the sweep still loses); the wave's impulse 8 000 (the edge no longer deadly: `theStarExplodesBeforeAnyShip…`, `aShipThatWaitsForTheWave…` and `eachLossIsTold…`); and the texts of the star's loss and the wave's swapped (`eachLossIsTold…`).
+
+**The slow chaos run**, alone under `nice` (`./gradlew :client-core:slowTest --tests '*ShippedMissionChaosTest*'`, 4.5 minutes; a first try was ended when its Gradle daemon was killed from outside and was run again): passes, no mission locked. Flykten: after 60 s of chaos all 100 runs were over during the chaos (lost with the ship); after 5 s, 38 of 40 were handed to the script and it won none. The script now flies from wherever the ship is, but 5 s of random flight leave 4.9 s before the wave comes to the edge, which no flight from there makes; the exception, narrowed, still carries the rule for Flykten. Every other mission's counts are as before this round.

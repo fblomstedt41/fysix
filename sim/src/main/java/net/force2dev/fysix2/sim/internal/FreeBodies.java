@@ -402,6 +402,14 @@ final class FreeBodies {
     return anchored[i] ? 0 : tuning.spinInertia;
   }
 
+  /**
+   * A spin held to the tuning's most, either way (docs/adr/0104, addendum): a spin of more than a
+   * fraction of a turn a frame would be seen as flicker, not turning. What is taken is lost.
+   */
+  static double capped(double spin, Tuning tuning) {
+    return StrictMath.max(-tuning.spinMost, StrictMath.min(tuning.spinMost, spin));
+  }
+
   /** Adds every object's state to a state sum, in a fixed order. */
   long hash(long hash) {
     long h = StateHash.mix(hash, count);

@@ -101,6 +101,8 @@ public final class Fixtures {
     v.put("wave.shadowShare", 0.4);
     v.put("spin.inertia", 0.5);
     v.put("object.friction", 0.2);
+    v.put("wave.shadowGrace", 1.0);
+    v.put("spin.most", 25.0);
     return new TuningSet(1, v);
   }
 

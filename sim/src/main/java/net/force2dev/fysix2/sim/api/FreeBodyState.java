@@ -20,7 +20,7 @@ import net.force2dev.fysix2.format.api.Point;
  * @param team a mine's team, whose ships it lets pass, a turret's, or a flag's; -1 for none
  * @param trigger how near a ship must come to set off a mine, in e; 0 for any other object
  * @param angle how far the object has turned since it came into the world, in radians counter
- *     clockwise; since W9 (FX_R04.25, docs/adr/0104)
+ *     clockwise, not wrapped: it grows past a whole turn; since W9 (FX_R04.25, docs/adr/0104)
  * @param spin how fast it turns, in radians per second counter clockwise; since W9
  */
 public record FreeBodyState(

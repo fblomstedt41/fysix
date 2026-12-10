@@ -423,7 +423,7 @@ public record MissionDef(
    *     when it comes back there, in degrees; {@link #TURRET}: the turret's new team, or -1 for
    *     none
    * @param reach {@link #EXPLODE}: how far the shockwave travels, in e; a world wave's reach is the
-   *     level's, from its centre to the farthest corner of the field, and this field is not read
+   *     level's, from its centre to the farthest corner of the field: this field is 0 and not read
    */
   public record Action(
       String type,

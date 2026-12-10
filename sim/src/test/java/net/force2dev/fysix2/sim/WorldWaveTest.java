@@ -102,5 +102,36 @@ class WorldWaveTest {
         List.of(),
         Simulations.check(MissionKit.setup(level, atStart(world(300, 100, 20_000)))),
         "a world wave's reach is the level's, and its own field is not asked for");
+    // And the field is 0, free for a later meaning (the architecture review's N7, 0104, addendum).
+    MissionDef withReach =
+        atStart(
+            new MissionDef.Action(MissionDef.Action.EXPLODE, "", "", "world", 300, 100, 2000, 500));
+    assertTrue(
+        Simulations.check(MissionKit.setup(level, withReach)).toString().contains("reach"),
+        "a world wave with a reach of its own is refused");
+  }
+
+  @Test
+  @Krav("FX_R14.20")
+  void fromTheUpperRightQuarterAWorldWaveReachesTheLowerLeftCorner() {
+    // The requirements audit's D1 (docs/adr/0104, addendum): a reach always to the upper right
+    // corner passed every test whose centre lay low and left. From (5 000, 2 500) of a field of
+    // 6 000 by 3 000 the farthest corner is (0, 0).
+    LevelDef level =
+        TestWorlds.level(6000, 3000)
+            .modes(LevelDef.MODE_MISSION)
+            .spawn(5800, 300, 90)
+            .free("far", 200, 200, 0, 0, 5, 10)
+            .build();
+    Simulation sim = play(level, atStart(world(5000, 2500, 20_000)));
+    coast(sim, 1);
+    double reach = Math.hypot(5000, 2500);
+    assertEquals(reach, sim.view().wave(0).reach(), 1e-9, "the lower left corner");
+    coast(sim, (int) Math.ceil(reach / 800 * 120) + 20);
+    double out = Math.hypot(4800, 2300);
+    double expected = 20_000 * (1 - out / reach) / 10;
+    var far = sim.view().freeBody(0);
+    assertEquals(expected, Math.hypot(far.velocityX(), far.velocityY()), expected * 0.05);
+    assertTrue(far.velocityX() < 0 && far.velocityY() < 0, "pushed toward the corner");
   }
 }

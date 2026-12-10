@@ -13,16 +13,14 @@ import net.force2dev.fysix2.sim.api.WaveState;
  *
  * <p>Behind a wall or a body, seen from the wave's centre, the push is damped to the tuning's share
  * (FX_R14.06, docs/adr/0104): what a straight line from the centre meets a wall edge or a body on
- * the way to is in the wave's shadow. A body the wave starts inside does not shade it. What a wave
- * hurts and what it sets off are not damped: the shadow is of the push alone.
+ * the way to is in the wave's shadow. The bodies are taken where they were when the wave started,
+ * and a body it started inside does not shade it. What a wave hurts and what it sets off are not
+ * damped: the shadow is of the push alone.
  */
 final class Waves {
 
   /** As many waves as there are bits in a {@code long}. */
   static final int MAX = 64;
-
-  /** How near the centre, in e, a wall may be crossed without shading: the wall it bursts on. */
-  private static final double SHADOW_GRACE = 1;
 
   private static final double DT = SimConstants.TICK_SECONDS;
 
@@ -37,6 +35,15 @@ final class Waves {
   private final int[] by = new int[MAX];
   private final long[] started = new long[MAX];
   private final boolean[] live = new boolean[MAX];
+
+  /**
+   * Where each body was when each wave started, and whether the wave started inside it: the shadow
+   * is cast by the bodies as the blast found them (FX_R14.06, docs/adr/0104, addendum).
+   */
+  private final double[][] bodyX;
+
+  private final double[][] bodyY;
+  private final boolean[][] inside;
   private final long[] shipPushed;
 
   private final Ships ships;
@@ -65,6 +72,9 @@ final class Waves {
     this.tuning = tuning;
     this.shipPushed = new long[ships.count];
     this.nearby = new int[walls.edgeCount];
+    this.bodyX = new double[MAX][bodies.count];
+    this.bodyY = new double[MAX][bodies.count];
+    this.inside = new boolean[MAX][bodies.count];
   }
 
   /**
@@ -138,6 +148,14 @@ final class Waves {
     this.by[w] = by;
     started[w] = now;
     live[w] = true;
+    for (int b = 0; b < bodies.count; b++) {
+      bodyX[w][b] = bodies.x[b];
+      bodyY[w][b] = bodies.y[b];
+      double ox = cx - bodies.x[b];
+      double oy = cy - bodies.y[b];
+      double radius = bodies.defs[b].radius();
+      inside[w][b] = ox * ox + oy * oy <= radius * radius;
+    }
     out.add(new SimEvent.Exploded(now, cx, cy, push, speed[w], width[w], far));
     return w;
   }
@@ -256,11 +274,10 @@ final class Waves {
     double dx = px - cx;
     double dy = py - cy;
     for (int b = 0; b < bodies.count; b++) {
-      double ox = cx - bodies.x[b];
-      double oy = cy - bodies.y[b];
-      double radius = bodies.defs[b].radius();
-      if (ox * ox + oy * oy > radius * radius
-          && Geometry.pathReachesCircle(ox, oy, dx, dy, radius) <= 1) {
+      if (!inside[w][b]
+          && Geometry.pathReachesCircle(
+                  cx - bodyX[w][b], cy - bodyY[w][b], dx, dy, bodies.defs[b].radius())
+              <= 1) {
         return tuning.waveShadowShare;
       }
     }
@@ -279,7 +296,7 @@ final class Waves {
               cx, cy, dx, dy, walls.ax[e], walls.ay[e], walls.bx[e], walls.by[e]);
       // A wall the wave bursts against does not shade its own side: a blast on a wall's face, or
       // a hair inside it, is not behind it.
-      if (t <= 1 && t * length > SHADOW_GRACE) {
+      if (t <= 1 && t * length > tuning.waveShadowGrace) {
         return tuning.waveShadowShare;
       }
     }
@@ -334,6 +351,11 @@ final class Waves {
       h = StateHash.mix(h, Double.doubleToLongBits(impulse[w]));
       h = StateHash.mix(h, Double.doubleToLongBits(hurtRate[w]));
       h = StateHash.mix(h, by[w]);
+      for (int b = 0; b < bodies.count; b++) {
+        h = StateHash.mix(h, Double.doubleToLongBits(bodyX[w][b]));
+        h = StateHash.mix(h, Double.doubleToLongBits(bodyY[w][b]));
+        h = StateHash.mix(h, inside[w][b] ? 1 : 0);
+      }
       for (int i = 0; i < ships.count; i++) {
         h = StateHash.mix(h, shipPushed[i]);
       }

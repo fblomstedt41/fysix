@@ -173,6 +173,15 @@ public final class Tuning {
   double waveShadowShare;
 
   /**
+   * How near a wave's centre, in e, a wall may be crossed without shading: the wall the blast
+   * bursts on, its face or a hair inside it (FX_R14.06, docs/adr/0104, addendum).
+   */
+  double waveShadowGrace;
+
+  /** The fastest a loose object turns, in radians a second (FX_R04.25). */
+  double spinMost;
+
+  /**
    * A loose object's moment of inertia as a share of its mass times its radius squared: 0.5 for a
    * disc (FX_R04.25, docs/adr/0104).
    */
@@ -264,6 +273,8 @@ public final class Tuning {
     pulseReach = set.value("shieldPulse.reach");
     pulseDamagePerImpulse = set.value("shieldPulse.damagePerImpulse");
     waveShadowShare = set.value("wave.shadowShare");
+    waveShadowGrace = set.value("wave.shadowGrace");
+    spinMost = set.value("spin.most");
     spinInertia = set.value("spin.inertia");
     objectFriction = set.value("object.friction");
   }
@@ -356,7 +367,10 @@ public final class Tuning {
           // W9's waves damped behind walls and bodies, and loose objects that turn (0104).
           "wave.shadowShare",
           "spin.inertia",
-          "object.friction");
+          "object.friction",
+          // The review's fixes of part C1 (0104, addendum).
+          "wave.shadowGrace",
+          "spin.most");
 
   /**
    * The values only the team modes use (docs/adr/0081): they are in a match's state sum only when
@@ -414,7 +428,8 @@ public final class Tuning {
             || name.equals("cargo.hull")
             || name.equals("shieldPulse.reach")
             || name.equals("collect.carry")
-            || name.equals("spin.inertia"))
+            || name.equals("spin.inertia")
+            || name.equals("spin.most"))
         && value == 0) {
       return "tuning value '" + name + "' must be greater than zero";
     }
@@ -512,6 +527,8 @@ public final class Tuning {
       case "wave.shadowShare" -> waveShadowShare;
       case "spin.inertia" -> spinInertia;
       case "object.friction" -> objectFriction;
+      case "wave.shadowGrace" -> waveShadowGrace;
+      case "spin.most" -> spinMost;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     };
   }
@@ -599,6 +616,8 @@ public final class Tuning {
       case "wave.shadowShare" -> waveShadowShare = value;
       case "spin.inertia" -> spinInertia = value;
       case "object.friction" -> objectFriction = value;
+      case "wave.shadowGrace" -> waveShadowGrace = value;
+      case "spin.most" -> spinMost = value;
       default -> throw new IllegalArgumentException("not a simulation tuning value: " + name);
     }
   }

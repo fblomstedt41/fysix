@@ -172,7 +172,7 @@ class SimApiContractTest {
   @Test
   @Krav("FX_R01.07")
   void theSimulationNamesTheTuningValuesItUsesAndRefusesOthers() {
-    assertEquals(80, Simulations.tuningNames().size());
+    assertEquals(82, Simulations.tuningNames().size());
     assertTrue(Simulations.tuningNames().contains("ship.thrustAccel"));
     assertEquals(
         Simulations.tuningNames().size(),
@@ -212,5 +212,34 @@ class SimApiContractTest {
     }
     assertEquals("", Simulations.tuningProblem("spin.inertia", 0.5));
     assertNotEquals("", Simulations.tuningProblem("spin.inertia", 0), "spin.inertia 0");
+    // After the part's reviews (0104, addendum): a grace of 0 or more e, and a most spin above 0.
+    assertEquals("", Simulations.tuningProblem("wave.shadowGrace", 0));
+    assertNotEquals("", Simulations.tuningProblem("wave.shadowGrace", -1), "a negative grace");
+    assertEquals("", Simulations.tuningProblem("spin.most", 25));
+    assertNotEquals("", Simulations.tuningProblem("spin.most", 0), "spin.most 0");
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void aLooseObjectsStateMadeWithTheConstructorOfBeforeW9HasNotTurned() {
+    // The architecture review's N1 (docs/adr/0104, addendum): the constructor of thirteen fields
+    // is kept, and gives an angle and a spin of 0.
+    var state =
+        new net.force2dev.fysix2.sim.api.FreeBodyState(
+            "stone",
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0,
+            List.of(),
+            net.force2dev.fysix2.sim.api.FreeBodyState.Kind.LOOSE,
+            false,
+            -1,
+            0);
+    assertEquals(0, state.angle());
+    assertEquals(0, state.spin());
   }
 }

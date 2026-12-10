@@ -304,7 +304,7 @@ public final class World implements Simulation {
     combat.carryWith(motherShips);
     this.jets = new Jets(ships, free, shots, tuning);
     this.collisions = new ShipCollisions(ships, walls, bodies, combat, tuning);
-    this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, tuning);
+    this.looseCollisions = new LooseCollisions(ships, free, walls, bodies, combat, pull, tuning);
     this.respawns = new Respawns(ships, level.spawns(), walls, bodies, free, tuning);
     if (teamPlay.byTeam) {
       respawns.serveBy(teamPlay);
@@ -927,7 +927,7 @@ public final class World implements Simulation {
     free.vx[i] = mover.vx;
     free.vy[i] = mover.vy;
     // It turns at the spin its contacts left it (FX_R04.25).
-    free.spin[i] = mover.spin;
+    free.spin[i] = FreeBodies.capped(mover.spin, tuning);
     free.angle[i] += free.spin[i] * DT;
     if (mover.crushedBy != Mover.NONE && !free.crushed[i]) {
       happened.add(

@@ -38,6 +38,8 @@ class LookTuningFormatTest {
     assertEquals(0.4, old.value("wave.shadowShare"));
     assertEquals(0.5, old.value("spin.inertia"));
     assertEquals(0.2, old.value("object.friction"));
+    assertEquals(1.0, old.value("wave.shadowGrace"));
+    assertEquals(25.0, old.value("spin.most"));
     TuningSet shipped;
     try (InputStream in = Files.newInputStream(Path.of("..", "assets", "data", "tuning.json"))) {
       shipped = Formats.readTuning(in, "tuning.json");

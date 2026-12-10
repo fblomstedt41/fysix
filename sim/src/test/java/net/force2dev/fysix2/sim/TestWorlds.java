@@ -135,6 +135,8 @@ public final class TestWorlds {
     values.put("wave.shadowShare", 0.4);
     values.put("spin.inertia", 0.5);
     values.put("object.friction", 0.2);
+    values.put("wave.shadowGrace", 1.0);
+    values.put("spin.most", 25.0);
     return new TuningSet(1, values);
   }
 

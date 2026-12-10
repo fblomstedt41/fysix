@@ -25,8 +25,10 @@ final class LooseCollisions {
   private final Walls walls;
   private final Bodies bodies;
   private final Combat combat;
+  private final Gravity pull;
   private final Tuning tuning;
   private final int[] nearby;
+  private final double[] gravity = new double[2];
 
   /** Where each loose object was before it moved in the step. */
   private final double[] startX = new double[SimConstants.MAX_FREE_BODIES];
@@ -46,12 +48,19 @@ final class LooseCollisions {
   private final double[] knocks = new double[SimConstants.MAX_FREE_BODIES];
 
   LooseCollisions(
-      Ships ships, FreeBodies free, Walls walls, Bodies bodies, Combat combat, Tuning tuning) {
+      Ships ships,
+      FreeBodies free,
+      Walls walls,
+      Bodies bodies,
+      Combat combat,
+      Gravity pull,
+      Tuning tuning) {
     this.ships = ships;
     this.free = free;
     this.walls = walls;
     this.bodies = bodies;
     this.combat = combat;
+    this.pull = pull;
     this.tuning = tuning;
     this.nearby = new int[walls.edgeCount];
   }
@@ -246,7 +255,12 @@ final class LooseCollisions {
             : -(1 + tuning.shipRestitution) * closing / (1 / ma + 1 / mb);
     velocity(a, vx(a) + impulse / ma * nx, vy(a) + impulse / ma * ny);
     velocity(b, vx(b) - impulse / mb * nx, vy(b) - impulse / mb * ny);
-    rub(a, b, nx, ny, ra, rb, impulse);
+    if (-closing > Mover.RESTING_FACTOR * DT * StrictMath.max(pullOn(a), pullOn(b))) {
+      // Things that lie on each other, pressed together by no more than gravity in a step, keep
+      // the impact without friction, as before W9: a heap comes to rest (docs/adr/0104, the
+      // flight-lab review's D1).
+      rub(a, b, nx, ny, ra, rb, impulse);
+    }
     if (t > 0) {
       // They met during the step: from where they touched, each finishes the step with its new
       // velocity, unless that would take it into or through a wall, or into a body.
@@ -315,6 +329,13 @@ final class LooseCollisions {
     turn(b, -rb * push * inverseInertia(b));
   }
 
+  /** How hard gravity pulls at one, as much of it as it feels, in e/s². */
+  private double pullOn(int k) {
+    pull.at(x(k), y(k), gravity);
+    double factor = ship(k) ? tuning.gravityShipFactor : tuning.gravityFreeBodyFactor;
+    return StrictMath.sqrt(gravity[0] * gravity[0] + gravity[1] * gravity[1]) * factor;
+  }
+
   private double spin(int k) {
     return ship(k) ? 0 : free.spin[k - ships.count];
   }
@@ -336,7 +357,8 @@ final class LooseCollisions {
 
   private void turn(int k, double change) {
     if (!ship(k) && change != 0) {
-      free.spin[k - ships.count] += change;
+      int f = k - ships.count;
+      free.spin[f] = FreeBodies.capped(free.spin[f] + change, tuning);
     }
   }
 
