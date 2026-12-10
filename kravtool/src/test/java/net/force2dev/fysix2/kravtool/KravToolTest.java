@@ -219,6 +219,16 @@ class KravToolTest {
   }
 
   @Test
+  void aProposalAwaitingTheCustomersWordIsAnOriginOfItsOwn() throws IOException {
+    registry(
+        entry("FX_R01.01", "planerad").replace("ursprung: Förslag", "ursprung: Obekräftat"),
+        entry("FX_R01.02", "planerad").replace("ursprung: Förslag", "ursprung: Gissning"));
+    List<String> problems =
+        Registry.parse(Files.readString(root.resolve(KravTool.REGISTRY))).problems();
+    assertOneProblemContaining(problems, "FX_R01.02: unknown ursprung 'Gissning'");
+  }
+
+  @Test
   void staleGeneratedDocumentsFail() throws IOException {
     registry(entry("FX_R01.01", "planerad"));
     specification("<!-- KRAV-TABELL kapitel=01 -->\n<!-- /KRAV-TABELL -->\n");

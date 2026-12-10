@@ -48,6 +48,7 @@ Det här är den kravspecifikation som funktionsspecifikationen från 2007–201
 | Förebild | Hämtat från Turboraketti, Gravity Force, XPilot eller genren i övrigt |
 | Förslag | Ifyllnad av en lucka, godkänd 2026-11-28 |
 | Granskning | Tillkommet genom granskningen av version 0.1 |
+| Obekräftat | Förslag som väntar på beställarens besked; byter märkning när beställaren svarat |
 
 **Enheter**: längd i världsenheter (e), där 1 e är en bildpunkt vid zoom 1,0. Tid i sekunder. Massa i massenheter där referensskeppet (Fighter utan last) väger 100. Alla siffror i kraven är startvärden som ska gå att ändra i datafiler (krav FX_R01.07).
 
@@ -772,6 +773,11 @@ libGDX ljud kan ställa styrka, tonhöjd och sidoläge per ljud, men har inget f
 | FX_R16.13 | En förevisning som spelar upp en inspelad match bakom huvudmenyn, samt eftertexter. | Kan | W9 | FS-2007 | planerad |
 | FX_R16.14 | Inställningarna ska ha en tangenttestare som visar vilka tangenter som går att hålla nere samtidigt. | Bör | W3 | Granskning | klar |
 | FX_R16.15 | Textstorleken i gränssnittet ska gå att ställa in. | Bör | W3 | Granskning | pågår |
+| FX_R16.16 | Menyer, HUD, resultat och editorns panel ska ritas i spelets bildstil och genom glöden, med samma färgroller, typografi och avstånd på alla skärmar. | Bör | W9 | Obekräftat | planerad |
+| FX_R16.17 | Gränssnittet ska använda ett medföljande typsnitt med fri licens, med å, ä, ö och tecken som ², skarpt i varje textstorlek och med siffror av samma bredd i HUD:en. Licensen ska följa med spelet och nämnas i eftertexterna. | Bör | W9 | Obekräftat | planerad |
+| FX_R16.18 | Varje skärm ska vara genomgången för layout, ordval och enhetlighet på svenska och engelska, och dess texter ska få plats från 1024 × 640 på båda språken. | Bör | W9 | Obekräftat | planerad |
+| FX_R16.19 | Menyernas hjälprader ska nämna knapparna för den enhet spelaren styr med, tangentbord eller handkontroll. | Bör | W9 | Obekräftat | planerad |
+| FX_R16.20 | Text som ritas över spelvärlden, som resultat och provspelets panel, ska ha en bakgrund som håller den läsbar över allt som ritas under. | Bör | W9 | Obekräftat | planerad |
 <!-- /KRAV-TABELL -->
 
 ## 17. Nätverk

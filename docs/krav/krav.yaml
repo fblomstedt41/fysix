@@ -2127,6 +2127,36 @@ krav:
     vag: W3
     ursprung: Granskning
     status: pågår
+  - id: FX_R16.16
+    text: "Menyer, HUD, resultat och editorns panel ska ritas i spelets bildstil och genom glöden, med samma färgroller, typografi och avstånd på alla skärmar."
+    prio: Bör
+    vag: W9
+    ursprung: Obekräftat
+    status: planerad
+  - id: FX_R16.17
+    text: "Gränssnittet ska använda ett medföljande typsnitt med fri licens, med å, ä, ö och tecken som ², skarpt i varje textstorlek och med siffror av samma bredd i HUD:en. Licensen ska följa med spelet och nämnas i eftertexterna."
+    prio: Bör
+    vag: W9
+    ursprung: Obekräftat
+    status: planerad
+  - id: FX_R16.18
+    text: "Varje skärm ska vara genomgången för layout, ordval och enhetlighet på svenska och engelska, och dess texter ska få plats från 1024 × 640 på båda språken."
+    prio: Bör
+    vag: W9
+    ursprung: Obekräftat
+    status: planerad
+  - id: FX_R16.19
+    text: "Menyernas hjälprader ska nämna knapparna för den enhet spelaren styr med, tangentbord eller handkontroll."
+    prio: Bör
+    vag: W9
+    ursprung: Obekräftat
+    status: planerad
+  - id: FX_R16.20
+    text: "Text som ritas över spelvärlden, som resultat och provspelets panel, ska ha en bakgrund som håller den läsbar över allt som ritas under."
+    prio: Bör
+    vag: W9
+    ursprung: Obekräftat
+    status: planerad
   - id: FX_R17.01
     text: "Servern ska äga simuleringen. Klienter skickar bara sina reglage och får aldrig bestämma positioner eller träffar."
     prio: Ska
