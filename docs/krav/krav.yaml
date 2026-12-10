@@ -2135,7 +2135,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Obekräftat
-    status: planerad
+    status: pågår
   - id: FX_R16.17
     text: "Gränssnittet ska använda ett medföljande typsnitt med fri licens, med å, ä, ö och tecken som ², skarpt i varje textstorlek och med siffror av samma bredd i HUD:en. Licensen ska följa med spelet och nämnas i eftertexterna."
     prio: Bör
@@ -2159,7 +2159,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Obekräftat
-    status: planerad
+    status: pågår
   - id: FX_R17.01
     text: "Servern ska äga simuleringen. Klienter skickar bara sina reglage och får aldrig bestämma positioner eller träffar."
     prio: Ska

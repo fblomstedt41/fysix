@@ -1,6 +1,6 @@
 # 0103 W9 part B: the font and the text pass
 
-**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`'s `TextMetrics` (the font's file, size, letters and advances). Grows with the part's commits.
+**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`: `TextMetrics` (the font's file, size, letters and advances), `DrawList.Panel` (new), `ScreenLayout.Menu.MARKER` and `labelLeft` (new), `GameSession.menuFrame` (new) and what `GameSession.menuArt` and `GamePane.overlay` hold; and `client-gdx`'s render package (`InterfaceFont`, `InterfaceLayer`, `ScreenPainter`, `GlowStage.over`, `RenderPipeline.render(FrameContext, InterfacePainter)` and `present(x, y, width, height)`, all new). Grows with the part's commits.
 
 ## Context
 
@@ -32,6 +32,24 @@ The four with tabular digits, Titillium Web Regular and SemiBold, Oxanium Medium
 
 `²` is now drawn as `²`: the stand-in that wrote it as a plain 2 is gone from the painters and the editor.
 
+### The interface through the glow (FX_R16.16)
+
+`0100` drew the menus' art, the menus, the displays and the radar after the chain, outside the glow. Now every part of the interface is drawn into a **clear layer of its own** (`InterfaceLayer`): its text and shapes, the glow's two halos made of the layer's bright parts by the same `GlowStage` with the same values as the world's, and the layer laid over the picture with its halos (`glow-over.frag`; the layer's colours are already times their cover, so it is laid with one and one less the cover). So the interface glows as the world does, but the world's glow is not made twice where a menu lies over it, and the interface is still never lit or bent (FX_R14.03). Each pane's radar, arrows and displays are drawn in the pane's layer, after its chain (`RenderPipeline.render(FrameContext, InterfacePainter)`, then `present(x, y, width, height)`); a menu, its art and its backdrop in a layer the size of the window, with the frame `GameSession.menuFrame` gives (the tuning's glow and the colours for colour vision, no light). The program and the render probe now draw a frame of the game through one painter (`ScreenPainter`), so that the probe's pictures are the game's. The flight lab, a tool for the developer, keeps drawing its text after its chain.
+
+Lines and text drawn in the layer blend their colour by their strength and add their cover to the layer's (`glBlendFuncSeparate`); on the world's opaque targets this changes nothing.
+
+### Text over the world stands on a backdrop (FX_R16.20)
+
+W8's image review found the results drawn straight on the world (N27, N34). Now:
+
+- a menu shown over a match, the pause and the results, has **one panel of the ground's colour round all its text**, from four pixels above the title to a line below the key help's top, padded 8 pixels at the standard size (`Backdrops.menu`, in `GameSession.menuArt`); a menu with nothing under it has none;
+- each player's display, and the panel of a test play, has a panel round its lines, padded 4 pixels, drawn first in the pane's interface so that the radar and the arrows lie over it (`Backdrops.under`, in `GamePane.overlay`);
+- the panel lays the ground over the world at **0.9** of its strength (`Backdrops.STRENGTH`). Over full white, the dimmest text the interface writes there, the key help at half strength, keeps a contrast of 4.6 to 1, above the 4.5 to 1 that WCAG asks of text; the builder's choice, a little more than the dark glass of the sketch.
+
+A panel is a new shape of `DrawList`, `Panel`: a filled rectangle.
+
+The rows' labels now stand level: the marker of the selected row, `> `, stands at the left edge and every label after its room (`ScreenLayout.Menu.labelLeft`), where the unselected rows were indented by three spaces, two pixels short of the marker in the new font.
+
 ## Tests
 
 `InterfaceFontTest` in `client-gdx` reads the font file with FreeType, without a window (FX_R16.17):
@@ -51,3 +69,19 @@ The four with tabular digits, Titillium Web Regular and SemiBold, Oxanium Medium
 A line 14 pixels high was planted too and not caught: every letter of the font stands within 14 pixels, so the test does not hold the line to 18; 18 is a choice of spacing, not the font's.
 
 Every other test of the client logic passed with the new numbers unchanged: the new font's letters at 15 pixels are within a pixel or two of the old font's.
+
+`TextBackdropTest` in `client-core` (FX_R16.20) measures each line where the painters place it:
+
+- the pause and the results over a mission's world, in both windows: every line of the title, rows, values, lines, side text and key help lies within a backdrop, of the ground's colour, under which the key help over full white keeps a contrast of at least 4.5 to 1;
+- the main menu and the setup, with nothing under them, have no backdrop;
+- every line of every display stands on a backdrop, and the backdrops are the pane's first interface shapes;
+- the panel of a test play of a shipped mission stands on one.
+
+| Fault planted | Caught by |
+|---|---|
+| no backdrop under a menu over a match | `thePauseAndTheResults…` |
+| a backdrop of 0.7 | `thePauseAndTheResults…`, `everyDisplay…` (contrast 3.1) |
+| the menu's backdrop stops at the key help's top | `thePauseAndTheResults…` |
+| the displays' backdrops drawn over the radar | `everyDisplay…` |
+
+The first run found the panel of a test play without a backdrop: it is added to the pane after the pane is built (`GameMatch.panes`), and now brings its own.

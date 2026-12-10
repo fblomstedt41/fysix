@@ -14,7 +14,7 @@ import java.util.List;
 public final class DrawList {
 
   /** One thing to draw. */
-  public sealed interface Shape permits Polyline, Disc, Dot {
+  public sealed interface Shape permits Polyline, Disc, Dot, Panel {
 
     /**
      * The colour of the shape.
@@ -126,6 +126,19 @@ public final class DrawList {
    * @param strength 0 to 1
    */
   public record Dot(float x, float y, float size, Palette colour, float strength)
+      implements Shape {}
+
+  /**
+   * A filled rectangle: the backdrop under text drawn over the world (FX_R16.20, docs/adr/0103).
+   *
+   * @param x left edge
+   * @param y lower edge
+   * @param width width in pixels
+   * @param height height in pixels
+   * @param colour the colour
+   * @param strength 0 to 1
+   */
+  public record Panel(float x, float y, float width, float height, Palette colour, float strength)
       implements Shape {}
 
   private final List<Shape> shapes = new ArrayList<>();

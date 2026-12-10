@@ -7,6 +7,7 @@ import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GameSession;
+import net.force2dev.fysix2.clientcore.api.Glow;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.MenuKey;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
@@ -1449,14 +1450,30 @@ public final class GameFlow {
   }
 
   /**
-   * The line art behind the menu shown now (docs/adr/0100): the main menu's, or nothing.
+   * What is drawn behind the menu shown now: the main menu's line art (docs/adr/0100), and under a
+   * menu shown over a match, the pause or the results, a backdrop round its text (FX_R16.20,
+   * docs/adr/0103).
    *
    * @param width the window's width in pixels
    * @param height the window's height in pixels
    * @return the shapes, in the window's pixels
    */
   public DrawList menuArt(int width, int height) {
-    return state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
+    DrawList art = state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
+    MenuScreen menu = menu(width, height);
+    if (match != null && menu != null) {
+      art.add(Backdrops.menu(menu, new ScreenLayout.Menu(width, height, settings().textScale())));
+    }
+    return art;
+  }
+
+  /**
+   * How the interface's lines glow, as the world's do (FX_R16.16, docs/adr/0103).
+   *
+   * @return the glow of the tuning values
+   */
+  public Glow glow() {
+    return Lights.glow(new ClientTuning(data.tuning));
   }
 
   /** How the lines under a menu's rows are shortened when there is not room for them all. */

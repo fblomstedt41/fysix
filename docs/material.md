@@ -81,6 +81,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `missions/belagringen.json` | Uppdrag: Belägringen, på Belägringen (`docs/adr/0084`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `campaigns/stjarnvagen.json` | Kampanj: Stjärnvägen, övningen och uppdragen efter den, i två grenar efter Budet (`docs/adr/0073`, `0075`, `0076`, `0077`) | Skriven för projektet i kampanjformatet | Projektets egen; beställaren äger |
 | `shaders/distortion.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
+| `shaders/glow-over.frag` | Shader that lays the interface's layer and its glow over the picture (`docs/adr/0103`) | Written for the project | The project's own; the customer owns it |
 | `shaders/glow.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow-blur.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |
 | `shaders/glow-bright.frag` | Skuggningsprogram för ritkedjan | Skriven för projektet | Projektets egen; beställaren äger |

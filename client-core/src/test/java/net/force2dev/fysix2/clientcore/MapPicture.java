@@ -134,7 +134,11 @@ final class MapPicture {
       List<Palette> colours,
       String when) {
     Fit fit = fit(map, level);
-    assertTrue(map.overlay().shapes().isEmpty(), "no radar over the map " + when);
+    // Only the displays' backdrops (docs/adr/0103): no radar over the map.
+    assertTrue(
+        map.overlay().shapes().stream()
+            .allMatch(shape -> shape instanceof net.force2dev.fysix2.clientcore.api.DrawList.Panel),
+        "no radar over the map " + when);
     assertTrue(map.rings().isEmpty(), "the map is not bent by explosions " + when);
 
     // The walls of the level, each as its own outline, and no other outline.

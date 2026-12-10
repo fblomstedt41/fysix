@@ -26,6 +26,7 @@ public final class GlowStage implements RenderStage {
   private final ShaderProgram bright;
   private final ShaderProgram blur;
   private final ShaderProgram combine;
+  private final ShaderProgram over;
   private final SpriteBatch batch;
   private final FrameBuffer half;
   private final FrameBuffer halfSpare;
@@ -42,6 +43,7 @@ public final class GlowStage implements RenderStage {
     bright = Shaders.fullscreenPass("glow-bright");
     blur = Shaders.fullscreenPass("glow-blur");
     combine = Shaders.fullscreenPass("glow");
+    over = Shaders.fullscreenPass("glow-over");
     batch = new SpriteBatch(1);
     half = target(width / 2, height / 2);
     halfSpare = target(width / 2, height / 2);
@@ -127,8 +129,40 @@ public final class GlowStage implements RenderStage {
     batch.end();
   }
 
+  /**
+   * Lays a clear layer over the bound target with the halos {@link #prepare} made of it: the layer
+   * of the interface (FX_R16.16, docs/adr/0103). The layer's colours are taken as already times its
+   * cover; where it is clear the target shows, and the halos add to it.
+   *
+   * @param context the frame, for how much of each halo is added
+   * @param layer the layer, prepared
+   * @param width width of the bound target in pixels
+   * @param height height of the bound target in pixels
+   */
+  public void over(FrameContext context, Texture layer, int width, int height) {
+    Glow glow = context.glow();
+    boolean glows = glow.tight() > 0 || glow.wide() > 0;
+    half.getColorBufferTexture().bind(1);
+    quarter.getColorBufferTexture().bind(2);
+    Gdx.gl.glActiveTexture(GL20.GL_TEXTURE0);
+    batch.setShader(over);
+    batch.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
+    batch.enableBlending();
+    batch.setBlendFunction(GL20.GL_ONE, GL20.GL_ONE_MINUS_SRC_ALPHA);
+    batch.begin();
+    over.setUniformi("u_tight", 1);
+    over.setUniformi("u_wide", 2);
+    over.setUniformf("u_amountTight", glows ? glow.tight() : 0f);
+    over.setUniformf("u_amountWide", glows ? glow.wide() : 0f);
+    batch.draw(layer, 0, 0, width, height, 0, 0, layer.getWidth(), layer.getHeight(), false, true);
+    batch.end();
+    batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+    batch.disableBlending();
+  }
+
   @Override
   public void dispose() {
+    over.dispose();
     batch.dispose();
     bright.dispose();
     blur.dispose();

@@ -6,28 +6,20 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import java.lang.System.Logger;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 import net.force2dev.fysix2.client.gdx.audio.GdxAudio;
 import net.force2dev.fysix2.client.gdx.editor.EditorScreen;
 import net.force2dev.fysix2.client.gdx.editor.EditorSkin;
 import net.force2dev.fysix2.client.gdx.input.GdxGamepads;
-import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
-import net.force2dev.fysix2.client.gdx.render.HudPainter;
-import net.force2dev.fysix2.client.gdx.render.MenuPainter;
-import net.force2dev.fysix2.client.gdx.render.OverlayPainter;
-import net.force2dev.fysix2.client.gdx.render.PaneDividers;
-import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
+import net.force2dev.fysix2.client.gdx.render.ScreenPainter;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
-import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.LabSession;
-import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.Replay;
@@ -46,11 +38,13 @@ final class Game extends ApplicationAdapter {
 
   private final Consumer<LabSession.Flight> flights;
   private final Consumer<Replay> recordings;
-  private final DrawListPainter painter = new DrawListPainter();
-  private final Map<String, RenderPipeline> pipelines = new HashMap<>();
+
+  /** Draws the game's frames: the panes, the menus and their text (docs/adr/0103). */
+  private ScreenPainter screen;
+
+  /** The flight lab's text. */
   private TextPainter text;
-  private PaneDividers dividers;
-  private OverlayPainter overlay;
+
   private GdxAudio audio;
   private GameSession game;
   private LabMode lab;
@@ -72,9 +66,8 @@ final class Game extends ApplicationAdapter {
 
   @Override
   public void create() {
+    screen = new ScreenPainter();
     text = new TextPainter();
-    dividers = new PaneDividers();
-    overlay = new OverlayPainter();
     audio = new GdxAudio();
     game =
         GameSession.open(
@@ -114,12 +107,9 @@ final class Game extends ApplicationAdapter {
   public void resize(int newWidth, int newHeight) {
     width = newWidth;
     height = newHeight;
-    // The pipelines are made for the pane sizes of the old window; free them, so that resizing
-    // does not leave framebuffers behind on the graphics card.
-    for (RenderPipeline pipeline : pipelines.values()) {
-      pipeline.dispose();
-    }
-    pipelines.clear();
+    // The targets are made for the sizes of the old window; free them, so that resizing does not
+    // leave framebuffers behind on the graphics card.
+    screen.resized();
     if (lab != null) {
       lab.resize(width, height);
     }
@@ -179,21 +169,7 @@ final class Game extends ApplicationAdapter {
     if (width <= 0 || height <= 0) {
       return;
     }
-    Gdx.gl.glViewport(0, 0, width, height);
-    Gdx.gl.glClearColor(GROUND.red(), GROUND.green(), GROUND.blue(), 1f);
-    Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-    double textScale = game.settings().textScale();
-    // The colours for the player's colour vision, for everything drawn this frame (FX_R16.10).
-    ColourVision colours = game.colours();
-    text.colours(colours);
-    if (game.matchVisible()) {
-      drawMatch(game.panes(width, height), textScale);
-    }
-    MenuScreen menu = game.menu(width, height);
-    if (menu != null) {
-      overlay.paint(game.menuArt(width, height), width, height, colours);
-      MenuPainter.paint(text, width, height, menu, textScale);
-    }
+    screen.paint(game, width, height, FrameBuffer::unbind);
   }
 
   /**
@@ -205,31 +181,7 @@ final class Game extends ApplicationAdapter {
    * @param textScale the player's text size
    */
   void drawMatch(List<GamePane> panes, double textScale) {
-    for (GamePane pane : panes) {
-      RenderPipeline pipeline = pipeline(pane.width(), pane.height());
-      painter.show(pane.scene());
-      // The pane's whole frame: its fronts, its lights, the glow and the colours for the player's
-      // colour vision (FX_R14.12, FX_R16.10, docs/adr/0100).
-      pipeline.render(pane.frame());
-      text.colours(pane.colours());
-      pipeline.present(
-          pane.x(),
-          pane.y(),
-          pane.width(),
-          pane.height(),
-          (w, h) -> {
-            overlay.paint(pane.overlay(), w, h, pane.colours());
-            HudPainter.paint(text, w, h, pane.hud(), textScale);
-          });
-    }
-    dividers.paint(width, height, panes);
-  }
-
-  /** One pipeline per pane size, made once and kept until the window changes size. */
-  private RenderPipeline pipeline(int paneWidth, int paneHeight) {
-    return pipelines.computeIfAbsent(
-        paneWidth + "x" + paneHeight,
-        key -> RenderPipeline.standard(paneWidth, paneHeight, painter));
+    screen.paintMatch(panes, textScale, width, height, FrameBuffer::unbind);
   }
 
   /** The game, for the smoke test that drives the real window. */
@@ -251,12 +203,8 @@ final class Game extends ApplicationAdapter {
       editor.dispose();
     }
     EditorSkin.dispose();
-    for (RenderPipeline pipeline : pipelines.values()) {
-      pipeline.dispose();
-    }
     audio.dispose();
-    dividers.dispose();
-    overlay.dispose();
+    screen.dispose();
     text.dispose();
   }
 

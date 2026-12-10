@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.client.gdx.render;
 
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -46,6 +47,10 @@ public final class TextPainter implements Disposable {
     this.font = fonts.at(scale);
     batch.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
     batch.enableBlending();
+    // Colours blend by their strength; the target's own alpha adds up, so that a clear layer of
+    // the interface keeps how much the text covers (docs/adr/0103).
+    batch.setBlendFunctionSeparate(
+        GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA, GL20.GL_ONE, GL20.GL_ONE_MINUS_SRC_ALPHA);
     batch.begin();
   }
 

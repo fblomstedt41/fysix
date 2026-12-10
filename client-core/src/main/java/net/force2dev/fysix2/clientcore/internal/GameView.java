@@ -768,7 +768,7 @@ public final class GameView {
             List.of(),
             Lights.glow(tuning),
             colours,
-            new DrawList(),
+            Backdrops.under(hud, new ScreenLayout.Hud(width, height, textScale), new DrawList()),
             hud);
       }
     }
@@ -827,16 +827,19 @@ public final class GameView {
         lights,
         Lights.glow(tuning),
         colours,
-        Radar.build(
-            view,
-            still,
-            width,
-            height,
-            looks,
-            owners,
-            gates,
-            goals,
-            LevelDef.EDGE_WRAP.equals(level.edge())),
+        Backdrops.under(
+            hud,
+            new ScreenLayout.Hud(width, height, textScale),
+            Radar.build(
+                view,
+                still,
+                width,
+                height,
+                looks,
+                owners,
+                gates,
+                goals,
+                LevelDef.EDGE_WRAP.equals(level.edge()))),
         hud);
   }
 

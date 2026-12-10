@@ -207,6 +207,7 @@ class CameraAndSceneTest {
             assertEquals(2 * line.y(k), other.y(k), 0.01);
           }
         }
+        case DrawList.Panel panel -> throw new AssertionError("the world has no backdrop");
       }
     }
   }

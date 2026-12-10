@@ -117,8 +117,10 @@ public final class GameSession {
   }
 
   /**
-   * The line art drawn behind the menu, under its text (docs/adr/0100): behind the main menu a
-   * planet with its rim and the edge of its pull, a moon and a ship; behind any other menu nothing.
+   * What is drawn behind the menu, under its text: behind the main menu line art, a planet with its
+   * rim and the edge of its pull, a moon and a ship (docs/adr/0100); behind a menu shown over a
+   * match, the pause or the results, a backdrop of the ground's colour round its text, so that it
+   * reads over the world (FX_R16.20, docs/adr/0103); behind any other menu nothing.
    *
    * @param width the window's width in pixels
    * @param height the window's height in pixels
@@ -126,6 +128,19 @@ public final class GameSession {
    */
   public DrawList menuArt(int width, int height) {
     return flow.menuArt(width, height);
+  }
+
+  /**
+   * The frame the interface is drawn in over the whole window: the menus, their art and backdrops,
+   * drawn through the glow as the world is (FX_R16.16, docs/adr/0103), in the colours for the
+   * player's colour vision; no fronts and no light, which fall on the world only.
+   *
+   * @param width the window's width in pixels
+   * @param height the window's height in pixels
+   * @return the frame
+   */
+  public FrameContext menuFrame(int width, int height) {
+    return new FrameContext(width, height, List.of(), List.of(), flow.glow(), colours());
   }
 
   /**

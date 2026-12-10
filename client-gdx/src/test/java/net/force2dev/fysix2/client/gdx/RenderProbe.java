@@ -29,15 +29,12 @@ import net.force2dev.fysix2.client.gdx.editor.EditorSkin;
 import net.force2dev.fysix2.client.gdx.render.DistortionStage;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
 import net.force2dev.fysix2.client.gdx.render.GlowStage;
-import net.force2dev.fysix2.client.gdx.render.HudPainter;
 import net.force2dev.fysix2.client.gdx.render.LabInterface;
 import net.force2dev.fysix2.client.gdx.render.LightStage;
-import net.force2dev.fysix2.client.gdx.render.MenuPainter;
-import net.force2dev.fysix2.client.gdx.render.OverlayPainter;
-import net.force2dev.fysix2.client.gdx.render.PaneDividers;
 import net.force2dev.fysix2.client.gdx.render.ProbeScene;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.RenderStage;
+import net.force2dev.fysix2.client.gdx.render.ScreenPainter;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.client.gdx.render.WorldStage;
 import net.force2dev.fysix2.clientcore.api.AudioPort;
@@ -1821,49 +1818,12 @@ public final class RenderProbe extends ApplicationAdapter {
   }
 
   private void renderGameScreen(GameSession game, int width, int height, String file) {
-    DrawListPainter painter = new DrawListPainter();
-    TextPainter text = new TextPainter();
+    // Drawn as the program draws it (docs/adr/0103).
+    ScreenPainter painter = new ScreenPainter();
     FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
-    PaneDividers dividers = new PaneDividers();
-    OverlayPainter overlay = new OverlayPainter();
-    text.colours(game.colours());
-    List<RenderPipeline> pipelines = new java.util.ArrayList<>();
     try {
+      painter.paint(game, width, height, screen::bind);
       screen.begin();
-      Gdx.gl.glClearColor(
-          Palette.BACKGROUND.red(), Palette.BACKGROUND.green(), Palette.BACKGROUND.blue(), 1f);
-      Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-      screen.end();
-      if (game.matchVisible()) {
-        List<GamePane> panes = game.panes(width, height);
-        for (GamePane pane : panes) {
-          RenderPipeline pipeline = RenderPipeline.standard(pane.width(), pane.height(), painter);
-          pipelines.add(pipeline);
-          painter.show(pane.scene());
-          pipeline.render(pane.frame());
-          screen.begin();
-          pipeline.present(
-              pane.x(),
-              pane.y(),
-              pane.width(),
-              pane.height(),
-              (w, h) -> {
-                overlay.paint(pane.overlay(), w, h, game.colours());
-                HudPainter.paint(text, w, h, pane.hud(), 1.0);
-              });
-          screen.end();
-        }
-        screen.begin();
-        dividers.paint(width, height, panes);
-        screen.end();
-      }
-      screen.begin();
-      Gdx.gl.glViewport(0, 0, width, height);
-      MenuScreen menu = game.menu(width, height);
-      if (menu != null) {
-        overlay.paint(game.menuArt(width, height), width, height, game.colours());
-        MenuPainter.paint(text, width, height, menu, 1.0);
-      }
       Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);
       screen.end();
       ByteBuffer bytes = pixels.getPixels();
@@ -1872,13 +1832,8 @@ public final class RenderProbe extends ApplicationAdapter {
       }
       write(file, pixels);
     } finally {
-      for (RenderPipeline pipeline : pipelines) {
-        pipeline.dispose();
-      }
       screen.dispose();
-      dividers.dispose();
-      overlay.dispose();
-      text.dispose();
+      painter.dispose();
     }
   }
 

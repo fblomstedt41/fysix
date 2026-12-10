@@ -55,6 +55,9 @@ public final class ScreenLayout {
    */
   public static final class Menu {
 
+    /** What marks the selected row, before its label; the other rows' labels stand level. */
+    public static final String MARKER = "> ";
+
     private static final float MARGIN = 48f;
     private static final float TITLE_SCALE = 1.6f;
     private static final float GAP = 12f;
@@ -118,6 +121,16 @@ public final class ScreenLayout {
      */
     public float left() {
       return MARGIN * scale;
+    }
+
+    /**
+     * The left edge of the rows' labels, after the room of the {@link #MARKER}, which stands at
+     * {@link #left()}.
+     *
+     * @return x in pixels
+     */
+    public float labelLeft() {
+      return left() + TextMetrics.width(MARKER) * scale;
     }
 
     /**
