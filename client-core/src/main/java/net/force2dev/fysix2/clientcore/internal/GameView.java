@@ -568,11 +568,11 @@ public final class GameView {
     String style =
         owner < 0 || owner >= worn.size() ? ProfilesDef.STANDARD : worn.get(owner).explosion();
     switch (style) {
-      case "ring" ->
+      case ProfilesDef.RING ->
           // A ring of sparks, as many, at the fastest spark's speed (docs/adr/0106).
           particles.emitRing(
               x, y, sparks, tuning.explosionSparkSpeed() * size, tuning.explosionSparkLife());
-      case "embers" ->
+      case ProfilesDef.EMBERS ->
           particles.emitBurst(
               x,
               y,
@@ -1401,8 +1401,8 @@ public final class GameView {
   private Palette flame(int slot) {
     String look = slot < worn.size() ? worn.get(slot).flame() : ProfilesDef.STANDARD;
     return switch (look) {
-      case "white" -> Palette.WHITE;
-      case "player" -> GameScene.colour(looks, slot);
+      case ProfilesDef.WHITE_FLAME -> Palette.WHITE;
+      case ProfilesDef.OWN_FLAME -> GameScene.colour(looks, slot);
       default -> Palette.YELLOW;
     };
   }

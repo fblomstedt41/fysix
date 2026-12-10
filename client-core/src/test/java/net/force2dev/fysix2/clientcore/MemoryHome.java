@@ -21,8 +21,12 @@ public final class MemoryHome implements HomeFiles {
    */
   public final List<String> unreadable = new ArrayList<>();
 
+  /** The name of every file read, in order, for tests that count reads. */
+  public final List<String> read = new ArrayList<>();
+
   @Override
   public byte[] read(String name) {
+    read.add(name);
     if (unreadable.contains(name)) {
       throw new java.io.UncheckedIOException(new java.io.IOException("the disk failed: " + name));
     }

@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 4,
+  "formatVersion" : 3,
   "players" : [ {
     "device" : "keyboard",
     "steering" : "turn",

@@ -1063,18 +1063,27 @@ public final class GameFlow {
   private static final int DELETE_ROW = 6;
 
   /** The name of a look in the language in force; every key is named whole (TextKeysTest). */
-  private static String lookWord(Texts texts, String kind, String id) {
+  static String lookWord(Texts texts, String kind, String id) {
     return texts.get(
-        switch (kind + "." + id) {
-          case "shape.fins" -> "look.shape.fins";
-          case "shape.spine" -> "look.shape.spine";
-          case "flame.white" -> "look.flame.white";
-          case "flame.player" -> "look.flame.player";
-          case "flame.standard" -> "look.flame.standard";
-          case "explosion.ring" -> "look.explosion.ring";
-          case "explosion.embers" -> "look.explosion.embers";
-          case "explosion.standard" -> "look.explosion.standard";
-          default -> "look.shape.standard";
+        switch (kind) {
+          case LooksDef.SHAPE ->
+              switch (id) {
+                case ProfilesDef.FINS -> "look.shape.fins";
+                case ProfilesDef.SPINE -> "look.shape.spine";
+                default -> "look.shape.standard";
+              };
+          case LooksDef.FLAME ->
+              switch (id) {
+                case ProfilesDef.WHITE_FLAME -> "look.flame.white";
+                case ProfilesDef.OWN_FLAME -> "look.flame.player";
+                default -> "look.flame.standard";
+              };
+          default ->
+              switch (id) {
+                case ProfilesDef.RING -> "look.explosion.ring";
+                case ProfilesDef.EMBERS -> "look.explosion.embers";
+                default -> "look.explosion.standard";
+              };
         });
   }
 

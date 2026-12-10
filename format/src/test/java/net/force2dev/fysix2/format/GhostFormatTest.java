@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The ghost of the best lap kept with the best time (records format 2), and the setting that shows
- * it (settings format 4) (FX_R09.06, docs/adr/0106).
+ * it (settings format 3, W9's one version) (FX_R09.06, docs/adr/0106).
  */
 class GhostFormatTest {
 
@@ -90,18 +90,20 @@ class GhostFormatTest {
 
   @Test
   @Krav({"FX_R09.06", "FX_R11.14"})
-  void theGhostIsShownByASettingOnUnlessASettingsFileOfVersionThreeSaysOtherwise()
-      throws IOException {
-    assertEquals(4, FormatVersion.SETTINGS);
-    String v3 = fixture("/data/v3/settings.json");
-    SettingsDef old = settings(v3);
-    assertTrue(old.ghost(), "a version 3 file shows the ghost");
+  void theGhostIsShownByASettingOnForAnOlderFileAndKeptInVersionThree() throws IOException {
+    // W9's settings are one version, 3, with every part's fields (docs/adr/0106, addendum).
+    assertEquals(3, FormatVersion.SETTINGS);
+    String v2 = fixture("/data/v2/settings.json");
+    assertTrue(settings(v2).ghost(), "a version 2 file shows the ghost");
     assertRejected(
-        () -> settings(v3.replace("\"fewerFlashes\" :", "\"ghost\" : false, \"fewerFlashes\" :")),
+        () -> settings(v2.replace("\"textScale\" : 1.0", "\"textScale\" : 1.0, \"ghost\" : false")),
         "ghost");
-    String v4 =
-        v3.replace("\"formatVersion\" : 3", "\"formatVersion\" : 4")
-            .replace("\"fewerFlashes\" : false", "\"fewerFlashes\" : false, \"ghost\" : false");
-    assertEquals(false, settings(v4).ghost());
+    String shipped =
+        new String(
+            java.nio.file.Files.readAllBytes(
+                java.nio.file.Path.of("..", "assets", "data", "settings.json")),
+            StandardCharsets.UTF_8);
+    assertTrue(shipped.contains("\"formatVersion\" : 3"), "the shipped settings are of version 3");
+    assertEquals(false, settings(shipped.replace("\"ghost\" : true", "\"ghost\" : false")).ghost());
   }
 }

@@ -59,10 +59,11 @@ public final class FormatVersion {
 
   /**
    * The settings format this build writes. Version 2 sets each effect on its own (docs/adr/0047);
-   * version 3 adds the colours for the player's colour vision and fewer flashes (docs/adr/0100);
-   * version 4 whether a race shows the ghost of the best lap (docs/adr/0106).
+   * version 3 holds what W9 adds, one version for the wave: the colours for the player's colour
+   * vision and fewer flashes (docs/adr/0100), and whether a race shows the ghost of the best lap
+   * (docs/adr/0106).
    */
-  public static final int SETTINGS = 4;
+  public static final int SETTINGS = 3;
 
   /** The sound parameter format this build writes. */
   public static final int SOUND = 1;

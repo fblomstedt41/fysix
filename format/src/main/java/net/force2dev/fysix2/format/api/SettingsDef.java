@@ -6,8 +6,8 @@ import java.util.Map;
 /**
  * The player's settings, kept between runs: controls per player, sound, picture, flight aid, text
  * and, since version 3, the colours for the player's colour vision and fewer flashes (FX_R16.06,
- * FX_R02.05, FX_R16.10), and since version 4 whether a race shows the ghost of the best lap
- * (FX_R09.06). Written by the game; read strictly, like every other file.
+ * FX_R02.05, FX_R16.10) and whether a race shows the ghost of the best lap (FX_R09.06). Written by
+ * the game; read strictly, like every other file.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param players the controls of player 1 to 4, in order
@@ -31,8 +31,8 @@ import java.util.Map;
  *     (FX_R16.10, docs/adr/0100)
  * @param fewerFlashes true for fewer and softer flashes: no shake, explosions' flashes and their
  *     light dimmed, and a protected ship not blinking (FX_R16.10, docs/adr/0100)
- * @param ghost true to show the ghost of the best lap in a race (FX_R09.06, docs/adr/0106); since
- *     version 4, and true for a file of an older version
+ * @param ghost true to show the ghost of the best lap in a race (FX_R09.06, docs/adr/0106); in
+ *     version 3, and true for a file of an older version
  */
 public record SettingsDef(
     int formatVersion,
@@ -69,7 +69,8 @@ public record SettingsDef(
   }
 
   /**
-   * Settings of version 3, which show the ghost of the best lap in a race (docs/adr/0106).
+   * Settings without W9's later fields, each at its default: the ghost of the best lap shown in a
+   * race (docs/adr/0106). Parts of W9 that add a field give it its default here.
    *
    * @param formatVersion the field of the same name
    * @param players the field of the same name

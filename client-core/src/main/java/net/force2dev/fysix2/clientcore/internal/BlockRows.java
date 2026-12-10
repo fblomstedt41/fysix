@@ -39,11 +39,15 @@ final class BlockRows {
   private BlockRows() {}
 
   /**
-   * The blocks among the player's files that can be read, each with its file, in the order of the
-   * folder. One that cannot be read is left out, and the status says so.
+   * Reads the blocks among the player's files that can be read, in the order of the folder, and
+   * keeps them in the editor: when the tool is taken and after a save, not each time the panel is
+   * shown. One that cannot be read is left out, logged and named in the status.
+   *
+   * @param m the editor
    */
-  private static List<BlockDef> saved(EditorModel m, List<String> paths) {
+  static void read(EditorModel m) {
     List<BlockDef> blocks = new ArrayList<>();
+    List<String> paths = new ArrayList<>();
     for (String file : m.home.list(FOLDER)) {
       String path = FOLDER + "/" + file;
       byte[] bytes = m.home.read(path);
@@ -60,7 +64,8 @@ final class BlockRows {
         m.status = m.texts.format("editor.blockUnreadable", path);
       }
     }
-    return blocks;
+    m.blocks = List.copyOf(blocks);
+    m.blockPaths = List.copyOf(paths);
   }
 
   /**
@@ -84,8 +89,8 @@ final class BlockRows {
             List.of(),
             List.of()));
     rows.add(MissionRows.button(SAVE, texts, "editor.blockSave", "editor.blockSaveHelp", ""));
-    List<String> paths = new ArrayList<>();
-    List<BlockDef> blocks = saved(m, paths);
+    List<String> paths = m.blockPaths;
+    List<BlockDef> blocks = m.blocks;
     List<String> words = new ArrayList<>();
     List<Boolean> chosen = new ArrayList<>();
     List<Object> values = new ArrayList<>();
@@ -109,7 +114,7 @@ final class BlockRows {
   }
 
   private static String nameOf(List<BlockDef> blocks, List<String> paths, String path) {
-    int at = paths.indexOf(path);
+    int at = path == null ? -1 : paths.indexOf(path);
     return at < 0 ? "" : blocks.get(at).name();
   }
 
@@ -163,6 +168,7 @@ final class BlockRows {
       return;
     }
     m.blockInHand = path;
+    read(m);
     m.status = m.texts.format("editor.blockSaved", m.blockName, path);
   }
 
@@ -178,20 +184,12 @@ final class BlockRows {
       m.status = m.texts.get("editor.blockNoneInHand");
       return;
     }
-    BlockDef block;
-    byte[] bytes = m.home.read(m.blockInHand);
-    if (bytes == null) {
+    int listed = m.blockPaths.indexOf(m.blockInHand);
+    if (listed < 0) {
       m.status = m.texts.format("editor.blockUnreadable", m.blockInHand);
       return;
     }
-    try {
-      block = Formats.readBlock(new ByteArrayInputStream(bytes), m.blockInHand);
-    } catch (FormatException | IllegalArgumentException e) {
-      m.logger.log(
-          System.Logger.Level.WARNING, "ett byggblock gick inte att läsa: " + m.blockInHand, e);
-      m.status = m.texts.format("editor.blockUnreadable", m.blockInHand);
-      return;
-    }
+    BlockDef block = m.blocks.get(listed);
     List<ObjectId> before = new ArrayList<>();
     for (LevelObject object : m.document.objects()) {
       before.add(object.id());

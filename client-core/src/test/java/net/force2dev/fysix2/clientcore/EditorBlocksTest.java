@@ -106,4 +106,41 @@ class EditorBlocksTest {
     assertEquals(List.of(), fresh.level().walls());
     assertNotNull(home.files.get("byggblock/två-väggar.json"));
   }
+
+  @Test
+  @Krav("FX_R11.13")
+  void theBlocksAreReadWhenTheToolIsTakenAndAfterASaveNotEachTimeThePanelIsShown() {
+    MemoryHome home = new MemoryHome();
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), home);
+    game.select("Editor");
+    game.press("Enter");
+    EditorSession editor = game.session.editor();
+    EditorHand hand = new EditorHand(editor);
+    wall(hand, 1000, 1000);
+    hand.key("Escape");
+    hand.key("V");
+    hand.drag(900, 900, 1500, 1400);
+    hand.key("0");
+    editor.enter("blockName", "Vägg");
+    editor.choose("blockSave", 0);
+    editor.enter("blockName", "Vägg två");
+    editor.choose("blockSave", 0);
+    // Shown in many frames, the panel reads no file again.
+    home.read.clear();
+    for (int frame = 0; frame < 60; frame++) {
+      editor.properties();
+      editor.propertiesTitle();
+    }
+    assertEquals(List.of(), home.read, "no block file read while the panel is shown");
+    assertEquals(
+        List.of("Vägg två", "Vägg"),
+        EditorSessionTest.row(editor, "block").choices(),
+        "in the order of their files, vägg-två.json before vägg.json");
+    // Taking the tool again reads each block once.
+    hand.key("V");
+    hand.key("0");
+    long blocks = home.read.stream().filter(name -> name.startsWith("byggblock/")).count();
+    assertEquals(2, blocks, home.read.toString());
+  }
 }

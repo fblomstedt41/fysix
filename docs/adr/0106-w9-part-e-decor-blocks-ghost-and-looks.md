@@ -238,3 +238,41 @@ The render probe (`./gradlew :client-gdx:renderProbe`) draws six new pictures, w
 While looking at `editor-decor.png` the builder found that the panel counted a decor's points as *hörn* (corners), as for a wall; it now says *punkter*, as for a path (commit `389e1f8`, with `EditorDecorTest`'s check of it).
 
 The pictures are in the session's folder for the image review, `w9e-render/`, beside the other probe pictures as part E's branch draws them.
+
+## Addendum, 2026-12-10: the architecture review's fixes
+
+Part E's architecture review (`w9-reports/arkitektur-del-e.md`) found three defects and eight notes. This addendum corrects what the note says above it where the review showed it wrong. This step changes `format.api` (settings back to version 3; `ProfilesDef`'s look constants; `Formats.readBlock` migrating the block's level; `writeBlock` checking the block; the 39-argument `LevelDef` constructor removed).
+
+**D1: settings format 4 is withdrawn; the ghost is in settings 3.** `0100` makes settings 3 the wave's one version, and parts B and C2 add their fields to it. Settings format 4, `SettingsV3ToV4` and the version 3 sample `data/v3/settings.json` are gone; `FormatVersion.SETTINGS` is 3 again and the shipped settings are version 3. `SettingsV2ToV3` is now a table of W9's fields with what a version 2 file gets (`colourVision` normal, `fewerFlashes` false, `ghost` true), one line each, in the shape of `LevelV8ToV9.ADDED`, so that B's and C2's fields merge as one line each. A version 2 file that names one is refused. `SettingsDef` keeps one convenience constructor of 20 values, the settings without W9's later fields, which gives each its default (today the ghost shown; B's and C2's fields join it at their merge). Where the note above says "settings format 4" and "`SettingsV3ToV4`" it is withdrawn; the old-version sample is `data/v2/settings.json` (W8's). A settings file written by a W9 build between parts is refused once a later part adds a field, as for level 9 (`0101`).
+
+**D2: the block tool reads the folder when it is taken and after a save.** The parsed blocks are kept in the editor (`EditorModel.blocks`, `blockPaths`) by `BlockRows.read`, which logs and sets the status only when it reads. A click puts the kept block in. The property panel, which is rebuilt every frame, reads nothing. Where the note says the blocks are "read from the folder each time the panel is shown", it is withdrawn.
+
+**D3:** `moduler.md`'s `format` row names decor, settings 3 with the ghost, records 2, profiles 2, looks format 1 and block format 1.
+
+**N1: a block's level follows the level format.** `readBlock` brings `parts` up to the current level format through the level format's own migrations before reading it (`JsonCodec.read` with an inner field and its migrations), so a block saved under level format 9 reads under 10 with no block migration, and a newer level is refused naming `parts.formatVersion`. The block format changes only when the block's own shape does. The sentence above that "the block format gets a version and a migration that moves its level along" is withdrawn. A block keeps only what it needs: its objects and their box; its level's other fields are the editor's new level's (`EditorDefaults.newLevel`), not the description, music, modes or waves of the level it was cut from.
+
+**N2:** the constructor "a level of format 9 before its decor" is removed; nothing called it. The sentence in the first step that names it is withdrawn.
+
+**N3: what the ghost's moments are.** The ghost is kept by the picture once a frame, at the first frame past each `ghost.sampleSeconds` of race time and at the first frame after the finish. So the moments depend on the frame rate by up to a frame. The sentence above that "the moments are the same at any frame rate" is withdrawn. Each moment's time is the simulation's step times its length, so the ghost is drawn where its ship was at that race time, whatever the frame rate of the race that shows it.
+
+**N4: the look ids are constants.** `ProfilesDef.FINS`, `SPINE`, `WHITE_FLAME`, `OWN_FLAME`, `RING` and `EMBERS`, used by the drawing code and the profile page instead of literals. `LooksTest.everyLookOfEveryKindIsDrawnUnlikeTheStandard` walks every id of every list. `LookWordsTest` checks that each id has a name of its own on the profile page, in both languages.
+
+**N7:** a profiles version 2 sample, `format/src/test/resources/profiles/v2/profiler.json`, with a look and points; `NullsTest` walks it.
+
+**N8:** `granssnitt.md`'s `LooksDef` row is whole; `writeBlock` runs the block's check before writing; `DataChecks.block` uses the imported types.
+
+**Left, as the coordinator decided:** N5 (an explosion is matched to a destroyed player's ship by place and step; a slot in `SimEvent.Exploded` is for W10's review of the events) and N6 (a placed block's computer ships keep their group's name, so they join a wave of the level that sends that group).
+
+**The order behind the play field** (decided with part C2's review, D4): the stars, with C2's light bent near heavy bodies; then the decor behind the field; then C2's bending grid; then the world. When the parts are merged, `SceneBuilder.addWorld` keeps one background hook that draws them in that order. Part E alone draws the stars, then the decor, then the world.
+
+Tests and faults planted, each caught by the test named:
+
+| Fault | Caught by |
+|---|---|
+| `SettingsV2ToV3` without its line for `ghost` | `theGhostIsShownByASettingOnForAnOlderFile…` |
+| the block panel reading the folder each time it is shown | `theBlocksAreReadWhenTheToolIsTaken…` (`EditorBlocksTest`) |
+| `readBlock` without the level's migrations | `aBlocksLevelOfAnOlderVersionFollows…` |
+| `writeBlock` without the check | `aBlockIsCheckedBeforeItIsWritten` |
+| a block keeping its source level's fields | `aSelectionIsSavedAsABlock…` (`BlocksTest`) |
+| the embers explosion drawn as the standard | `everyLookOfEveryKindIsDrawnUnlikeTheStandard`, `aPlayersShipExplodesInItsStyle…` |
+| the spine named as the standard on the profile page | `everyLookOfEveryKindHasANameOfItsOwn` |

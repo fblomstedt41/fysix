@@ -67,7 +67,14 @@ class BlocksTest {
   void aSelectionIsSavedAsABlockInItsOwnBoxAndReadBack() {
     LevelDocument document = made();
     ObjectId wall = last(document, ObjectKind.WALL);
+    document.apply(new Edit.SetLevelField("description", "Banan blocket skärs ur"));
+    document.apply(new Edit.SetLevelField("music", LevelDef.MUSIC_NONE));
     BlockDef block = document.block(List.of(wall), "Hörn");
+    // Only what a block needs: its objects and its box; the rest is a new level's, not the
+    // level's it was cut from.
+    assertEquals(DEFAULTS.newLevel().description(), block.parts().description());
+    assertEquals(DEFAULTS.newLevel().music(), block.parts().music());
+    assertEquals(DEFAULTS.newLevel().waves(), block.parts().waves());
     assertEquals("Hörn", block.name());
     assertEquals(FormatVersion.BLOCK, block.formatVersion());
     assertEquals(1, block.parts().walls().size());

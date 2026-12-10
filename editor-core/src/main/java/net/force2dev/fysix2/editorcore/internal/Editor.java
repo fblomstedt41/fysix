@@ -373,7 +373,8 @@ public final class Editor {
 
   /**
    * The chosen objects as a building block (FX_R11.13, docs/adr/0106): moved together so that the
-   * box round them begins at (0, 0), in a level of the current format whose field is that box.
+   * box round them begins at (0, 0), in a level of the current format whose field is that box and
+   * whose other fields are a new level's.
    *
    * @param state the state
    * @param targets the objects
@@ -414,7 +415,9 @@ public final class Editor {
     return new BlockDef(
         FormatVersion.BLOCK,
         name,
-        Levels.assemble(RecordFields.copy(state.settings(), field), parts));
+        // Only what a block needs: its objects and their box. The level's own fields are a new
+        // level's, so that the source level's description, music or waves are not kept in it.
+        Levels.assemble(RecordFields.copy(Levels.settings(defaults.newLevel()), field), parts));
   }
 
   private State placeBlock(State state, Edit.PlaceBlock place) {

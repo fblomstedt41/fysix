@@ -57,6 +57,33 @@ class BlockFormatTest {
   }
 
   @Test
+  @Krav({"FX_R11.13", "FX_R11.14"})
+  void aBlocksLevelOfAnOlderVersionFollowsTheLevelFormatsMigrations() throws IOException {
+    // The sample's objects as level format 8 had them: no music and no decor.
+    String v8 =
+        sample()
+            .replace("\"formatVersion\" : 9", "\"formatVersion\" : 8")
+            .replace("    \"music\" : \"orbit\",\n", "")
+            .replace(",\n    \"decor\" : []", "");
+    BlockDef block = read(v8);
+    assertEquals(FormatVersion.LEVEL, block.parts().formatVersion());
+    assertEquals(read(sample()).parts().walls(), block.parts().walls());
+    assertEquals(java.util.List.of(), block.parts().decor());
+    // The level's migration refuses what its version did not have, naming where it is.
+    assertRejected(
+        v8.replace("\"motherShips\" : []", "\"motherShips\" : [], \"decor\" : []"), "decor");
+  }
+
+  @Test
+  @Krav("FX_R11.13")
+  void aBlockIsCheckedBeforeItIsWritten() throws IOException {
+    BlockDef block = read(sample());
+    BlockDef unnamed = new BlockDef(block.formatVersion(), " ", block.parts());
+    assertThrows(
+        FormatException.class, () -> Formats.writeBlock(unnamed, new ByteArrayOutputStream()));
+  }
+
+  @Test
   @Krav({"FX_R11.13", "FX_R19.05"})
   void aBlockTheFormatCannotUseIsRefusedAndNamed() throws IOException {
     String sample = sample();
@@ -64,9 +91,9 @@ class BlockFormatTest {
     assertRejected(
         sample.replace("\"Port med torn\"", "\"" + "x".repeat(BlockDef.LONGEST_NAME + 1) + "\""),
         "name");
-    // The level inside is of the level format this build has.
+    // A level inside from a newer game is refused, naming the field.
     assertRejected(
-        sample.replace("\"formatVersion\" : 9", "\"formatVersion\" : 8"), "parts.formatVersion");
+        sample.replace("\"formatVersion\" : 9", "\"formatVersion\" : 99"), "parts.formatVersion");
     // Two of its objects cannot share a name.
     assertRejected(sample.replace("\"id\" : \"vägg-2\"", "\"id\" : \"vägg-1\""), "vägg-1");
     // A block of nothing.

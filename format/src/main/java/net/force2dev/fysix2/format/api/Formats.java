@@ -22,7 +22,6 @@ import net.force2dev.fysix2.format.internal.ProfilesV1ToV2;
 import net.force2dev.fysix2.format.internal.RecordsV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV2ToV3;
-import net.force2dev.fysix2.format.internal.SettingsV3ToV4;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV2ToV3;
 import net.force2dev.fysix2.format.internal.ShipV3ToV4;
@@ -200,7 +199,7 @@ public final class Formats {
             in,
             source,
             SettingsDef.class,
-            List.of(new SettingsV1ToV2(), new SettingsV2ToV3(), new SettingsV3ToV4()),
+            List.of(new SettingsV1ToV2(), new SettingsV2ToV3()),
             FormatVersion.SETTINGS),
         source);
   }
@@ -274,8 +273,9 @@ public final class Formats {
 
   /**
    * Reads a building block of the editor (FX_R11.13, docs/adr/0106): its name, and objects of a
-   * level of the current level format. A block whose level is of another version, that holds no
-   * object, or two objects of one name, is refused, naming the file and the field.
+   * level, which is brought up to the current level format by the level format's migrations. A
+   * block whose level is of a newer version, that holds no object, or two objects of one name, is
+   * refused, naming the file and the field.
    *
    * @param in the JSON text
    * @param source the file's name, for error messages
@@ -283,8 +283,19 @@ public final class Formats {
    * @throws FormatException naming the file and the field when it is wrong
    */
   public static BlockDef readBlock(InputStream in, String source) {
+    // The level inside follows the level format's migrations, so that a block saved under an older
+    // level format reads under this one (docs/adr/0106, addendum).
     return DataChecks.block(
-        JsonCodec.read(in, source, BlockDef.class, NO_MIGRATIONS, FormatVersion.BLOCK), source);
+        JsonCodec.read(
+            in,
+            source,
+            BlockDef.class,
+            NO_MIGRATIONS,
+            FormatVersion.BLOCK,
+            "parts",
+            LEVEL_MIGRATIONS,
+            FormatVersion.LEVEL),
+        source);
   }
 
   /**
@@ -299,6 +310,8 @@ public final class Formats {
         || block.parts().formatVersion() != FormatVersion.LEVEL) {
       throw new IllegalArgumentException("a block is written in the current versions only");
     }
+    // Only a block that reads back is written.
+    DataChecks.block(block, "the block " + block.name());
     JsonCodec.write(block, out);
   }
 

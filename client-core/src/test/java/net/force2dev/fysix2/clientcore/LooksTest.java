@@ -292,4 +292,77 @@ class LooksTest {
             > 1,
         "not a ring");
   }
+
+  /**
+   * What a ship of a look leaves in the particles when it explodes: each spark's speed and colour.
+   */
+  private static List<String> explosion(String style) {
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 1);
+    duel.view.wear(
+        List.of(new ProfilesDef.Look(ProfilesDef.STANDARD, ProfilesDef.STANDARD, style)));
+    var ship = duel.sim.view().ship(0);
+    duel.view.update(
+        duel.sim.view(),
+        duel.input,
+        List.of(
+            new SimEvent.Destroyed(5, 0, -1, SimEvent.DamageCause.WALL, ship.x(), ship.y()),
+            new SimEvent.Exploded(5, ship.x(), ship.y(), 4000, 300, 40, 300)),
+        0);
+    duel.view.update(duel.sim.view(), duel.input, List.of(), 0.1);
+    Particles particles = duel.view.particles();
+    List<String> sparks = new ArrayList<>();
+    for (int i = 0; i < particles.count(); i++) {
+      if (!particles.smoke(i)) {
+        sparks.add(
+            Math.round(Math.hypot(particles.velocityX(i), particles.velocityY(i)))
+                + " "
+                + particles.colour(i));
+      }
+    }
+    return sparks;
+  }
+
+  /** The colours of the young exhaust of a ship burning with a flame's look. */
+  private static java.util.Set<Palette> flame(String look) {
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 1);
+    duel.view.wear(List.of(new ProfilesDef.Look(ProfilesDef.STANDARD, look, ProfilesDef.STANDARD)));
+    duel.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
+    duel.frames(20);
+    java.util.Set<Palette> colours = new java.util.TreeSet<>();
+    Particles particles = duel.view.particles();
+    for (int i = 0; i < particles.count(); i++) {
+      double age = particles.ageFraction(i);
+      if (age >= 0.08 && age < 0.25) {
+        colours.add(particles.colour(i));
+      }
+    }
+    return colours;
+  }
+
+  @Test
+  @Krav({"FX_R13.12", "FX_R14.19"})
+  void everyLookOfEveryKindIsDrawnUnlikeTheStandard() {
+    List<float[]> plain = lines(dressed(1, ProfilesDef.Look.STANDARD), Palette.MINT);
+    for (String shape : ProfilesDef.SHAPES) {
+      if (!shape.equals(ProfilesDef.STANDARD)) {
+        List<float[]> drawn =
+            lines(
+                dressed(1, new ProfilesDef.Look(shape, ProfilesDef.STANDARD, ProfilesDef.STANDARD)),
+                Palette.MINT);
+        assertTrue(drawn.size() > plain.size(), shape);
+      }
+    }
+    java.util.Set<Palette> yellow = flame(ProfilesDef.STANDARD);
+    for (String look : ProfilesDef.FLAMES) {
+      if (!look.equals(ProfilesDef.STANDARD)) {
+        assertFalse(flame(look).equals(yellow), look);
+      }
+    }
+    List<String> standard = explosion(ProfilesDef.STANDARD);
+    for (String style : ProfilesDef.EXPLOSIONS) {
+      if (!style.equals(ProfilesDef.STANDARD)) {
+        assertFalse(explosion(style).equals(standard), style);
+      }
+    }
+  }
 }

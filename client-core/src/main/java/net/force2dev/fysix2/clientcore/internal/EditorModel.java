@@ -156,6 +156,12 @@ public final class EditorModel {
   /** The file of the building block in hand, among the player's own; null when none is. */
   String blockInHand;
 
+  /** The building blocks among the player's files, as last read (BlockRows.read). */
+  List<net.force2dev.fysix2.format.api.BlockDef> blocks = List.of();
+
+  /** The file of each of {@link #blocks}. */
+  List<String> blockPaths = List.of();
+
   /**
    * The part of the mission the mission tool's panel shows (FX_R11.11): empty for the mission
    * itself, {@code "goals.N"}, {@code "events.N"}, or the texts and names.
@@ -514,6 +520,10 @@ public final class EditorModel {
     if (next == Tool.CAMPAIGN) {
       // The missions a campaign can name are looked for each time the tool is taken.
       campaigns.lookForMissions();
+    }
+    if (next == Tool.BLOCK) {
+      // The blocks are read when the tool is taken, not each time the panel is shown.
+      BlockRows.read(this);
     }
     if (next == Tool.GROUP) {
       // The group of a chosen ship in one; else the group last in hand; else the level's first,

@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.format.internal;
 
+import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -750,15 +751,15 @@ public final class DataChecks {
     if (!(parts.width() >= 0) || !(parts.height() >= 0)) {
       throw new FormatException(source, "parts.width, parts.height: the box round the objects");
     }
-    java.util.List<String> names = new java.util.ArrayList<>();
+    List<String> names = new ArrayList<>();
     int objects = parts.spawns().size();
-    for (java.lang.reflect.RecordComponent component : LevelDef.class.getRecordComponents()) {
-      if (component.getType() != java.util.List.class || component.getName().equals("modes")) {
+    for (RecordComponent component : LevelDef.class.getRecordComponents()) {
+      if (component.getType() != List.class || component.getName().equals("modes")) {
         continue;
       }
-      java.util.List<?> list;
+      List<?> list;
       try {
-        list = (java.util.List<?>) component.getAccessor().invoke(parts);
+        list = (List<?>) component.getAccessor().invoke(parts);
       } catch (ReflectiveOperationException e) {
         throw new IllegalStateException("a block's objects cannot be read", e);
       }
@@ -766,7 +767,7 @@ public final class DataChecks {
         if (!(object instanceof Record record) || object instanceof SpawnDef) {
           continue;
         }
-        for (java.lang.reflect.RecordComponent field : record.getClass().getRecordComponents()) {
+        for (RecordComponent field : record.getClass().getRecordComponents()) {
           if (field.getName().equals("id") && field.getType() == String.class) {
             String id;
             try {

@@ -108,6 +108,16 @@ class LooksFormatTest {
 
   @Test
   @Krav("FX_R13.12")
+  void theVersionTwoSampleKeepsItsLooksAndPoints() throws IOException {
+    ProfilesDef.Profile ada = profiles(fixture("/profiles/v2/profiler.json")).profiles().get(0);
+    assertEquals(
+        new ProfilesDef.Look(ProfilesDef.FINS, ProfilesDef.OWN_FLAME, ProfilesDef.RING),
+        ada.look());
+    assertEquals(450, ada.stats().stuntPoints());
+  }
+
+  @Test
+  @Krav("FX_R13.12")
   void theShippedLooksFileNamesEveryLookOnceWithTheStandardOnesOpenAndTheOthersLocked()
       throws IOException {
     LooksDef shipped;

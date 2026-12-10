@@ -387,7 +387,7 @@ final class GameScene {
     }
     double length = nose - stern;
     switch (look) {
-      case "fins" -> {
+      case ProfilesDef.FINS -> {
         // The corner farthest back on each side.
         Point left = null;
         Point right = null;
@@ -420,7 +420,7 @@ final class GameScene {
           }
         }
       }
-      case "spine" ->
+      case ProfilesDef.SPINE ->
           out.add(
               segment(
                   shipX,

@@ -21,23 +21,43 @@ public record ProfilesDef(int formatVersion, List<Profile> profiles) {
   /** The standard look of each kind, which every profile has open (FX_R13.12). */
   public static final String STANDARD = "standard";
 
+  /** A ship's shape: fins out and back from the two stern corners. */
+  public static final String FINS = "fins";
+
+  /** A ship's shape: a spine along the middle from near the nose. */
+  public static final String SPINE = "spine";
+
+  /** An engine's flame: white-hot where the standard is yellow. */
+  public static final String WHITE_FLAME = "white";
+
+  /** An engine's flame: in the player's own colour where the standard is yellow. */
+  public static final String OWN_FLAME = "player";
+
+  /** An explosion: its sparks in an even ring, all as fast. */
+  public static final String RING = "ring";
+
+  /** An explosion: its sparks hot in the player's own colour. */
+  public static final String EMBERS = "embers";
+
   /**
    * The ships' shapes a profile can choose (FX_R13.12, docs/adr/0106): lines drawn on the class's
    * outline, which keeps its outline and the player's mark: none, fins at the stern, or a spine
    * from the nose.
    */
-  public static final List<String> SHAPES = List.of(STANDARD, "fins", "spine");
+  public static final List<String> SHAPES = List.of(STANDARD, ProfilesDef.FINS, ProfilesDef.SPINE);
 
   /**
    * The colours of the engine's flame: the standard yellow, white-hot, or the player's own colour.
    */
-  public static final List<String> FLAMES = List.of(STANDARD, "white", "player");
+  public static final List<String> FLAMES =
+      List.of(STANDARD, ProfilesDef.WHITE_FLAME, ProfilesDef.OWN_FLAME);
 
   /**
    * The styles of the ship's explosion: sparks every way, a ring of sparks, or embers in the
    * player's colour.
    */
-  public static final List<String> EXPLOSIONS = List.of(STANDARD, "ring", "embers");
+  public static final List<String> EXPLOSIONS =
+      List.of(STANDARD, ProfilesDef.RING, ProfilesDef.EMBERS);
 
   /** Copies the list; a file without one is wrong. */
   public ProfilesDef {
