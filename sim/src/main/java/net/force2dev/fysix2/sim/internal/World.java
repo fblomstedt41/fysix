@@ -282,7 +282,7 @@ public final class World implements Simulation {
     this.sandbox = new Sandbox(level, walls, bodies, free);
     this.prediction = new Prediction(bodies, tuning, pull, rules, ships, level, zones);
     this.combat = new Combat(ships, shots, walls, bodies, free, pull, rules, tuning, weapons);
-    this.waves = new Waves(ships, free, shots, combat, tuning);
+    this.waves = new Waves(ships, free, shots, combat, walls, bodies, tuning);
     combat.explodeWith(new Explosions(ships, free, shots, waves, tuning, weapons));
     this.teamPlay = new TeamPlay(setup, level, ships, free, bodies, walls, waves, tuning, rules);
     combat.forbidFireIn(zones);
@@ -850,6 +850,9 @@ public final class World implements Simulation {
     mover.y = ships.y[i];
     mover.vx = velocity[0];
     mover.vy = velocity[1];
+    // A ship's heading is its pilot's: no contact turns it.
+    mover.spin = 0;
+    mover.inertia = 0;
     double ax = gx + tx;
     double ay = gy + ty;
     final int slot = i;
@@ -902,6 +905,8 @@ public final class World implements Simulation {
     mover.y = free.y[i];
     mover.vx = velocity[0];
     mover.vy = velocity[1];
+    mover.spin = free.spin[i];
+    mover.inertia = free.inertiaShare(i, tuning);
     final int index = i;
     mover.move(
         free.defs[i].radius(),
@@ -921,6 +926,9 @@ public final class World implements Simulation {
     free.y[i] = mover.y;
     free.vx[i] = mover.vx;
     free.vy[i] = mover.vy;
+    // It turns at the spin its contacts left it (FX_R04.25).
+    free.spin[i] = mover.spin;
+    free.angle[i] += free.spin[i] * DT;
     if (mover.crushedBy != Mover.NONE && !free.crushed[i]) {
       happened.add(
           new SimEvent.Crushed(

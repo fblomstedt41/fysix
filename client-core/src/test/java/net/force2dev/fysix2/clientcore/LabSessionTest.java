@@ -426,7 +426,13 @@ class LabSessionTest {
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
       }
-      if (!name.startsWith("gravity.")) {
+      // The simulation takes a share of W9's part C1 up to 1 (docs/adr/0104): the panel stops at
+      // the last notch below, as for a gravity factor, and comes back to another value.
+      boolean bounded = name.startsWith("gravity.") || SHARES.contains(name);
+      if (SHARES.contains(name)) {
+        assertTrue(Double.parseDouble(start) <= 1, name);
+      }
+      if (!bounded) {
         assertEquals(start, rig.selectedValue(), name + " is back where it started");
       }
       rig.press(Control.PANEL_DOWN);
@@ -437,8 +443,14 @@ class LabSessionTest {
     for (String line : values) {
       marked += line.contains("(startvärde") ? 1 : 0;
     }
-    assertEquals(2, marked, "only the two gravity factors ended away from their start: " + values);
+    assertEquals(
+        4,
+        marked,
+        "only the two gravity factors and the two shares ended away from their start: " + values);
   }
+
+  /** The simulation's values that are shares, from 0 to 1 (docs/adr/0104). */
+  private static final List<String> SHARES = List.of("wave.shadowShare", "object.friction");
 
   @Test
   @Krav("FX_R04.01")

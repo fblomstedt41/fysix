@@ -409,9 +409,11 @@ public record MissionDef(
    *     acted on, by name
    * @param option {@link #SHOW_GOAL}: "show" or "hide"; {@link #SET_GOAL}: "done" or "failed";
    *     {@link #ORBIT}: "start" or "stop"; {@link #EXPLODE}: {@code explosion}, which also hurts
-   *     near its centre, or "wave", which only pushes; {@link #PICKUP}: "give" or "take"; {@link
-   *     #COUNTER}: "set" or "add"; {@link #FLAG}: "set", "clear" or "toggle"; {@link #SOUND}:
-   *     "sound" or "music"; {@link #END}: "won" or "lost"; {@link #DOOR}: "open" or "close"
+   *     near its centre, "wave", which only pushes, or {@link #WORLD_WAVE}, a world wave that
+   *     reaches the whole level and hurts near its centre (FX_R14.20, since W9 in mission format 1,
+   *     docs/adr/0104); {@link #PICKUP}: "give" or "take"; {@link #COUNTER}: "set" or "add"; {@link
+   *     #FLAG}: "set", "clear" or "toggle"; {@link #SOUND}: "sound" or "music"; {@link #END}: "won"
+   *     or "lost"; {@link #DOOR}: "open" or "close"
    * @param x {@link #EXPLODE}, {@link #CAMERA}, {@link #CHECKPOINT}, {@link #MOVE}: x of the place
    * @param y the same places' y
    * @param value {@link #GRAVITY}: what the source's strength is multiplied by, 0 (off) to 4, 1 as
@@ -420,7 +422,8 @@ public record MissionDef(
    *     #CAMERA}: how many seconds the camera stays; {@link #CHECKPOINT}: the way the ship points
    *     when it comes back there, in degrees; {@link #TURRET}: the turret's new team, or -1 for
    *     none
-   * @param reach {@link #EXPLODE}: how far the shockwave travels, in e
+   * @param reach {@link #EXPLODE}: how far the shockwave travels, in e; a world wave's reach is the
+   *     level's, from its centre to the farthest corner of the field, and this field is not read
    */
   public record Action(
       String type,
@@ -452,6 +455,13 @@ public record MissionDef(
 
     /** Set off an explosion or a shockwave (FX_R10.04.27). */
     public static final String EXPLODE = "explode";
+
+    /**
+     * The option of {@link #EXPLODE} that sets off a world wave: a shockwave that reaches the whole
+     * level, from its centre to the farthest corner of the field, and hurts near its centre as an
+     * explosion does (FX_R14.20, docs/adr/0104).
+     */
+    public static final String WORLD_WAVE = "world";
 
     /** Give the player a pickup, or take one from the player (FX_R10.04.28). */
     public static final String PICKUP = "pickup";

@@ -246,6 +246,7 @@ final class LooseCollisions {
             : -(1 + tuning.shipRestitution) * closing / (1 / ma + 1 / mb);
     velocity(a, vx(a) + impulse / ma * nx, vy(a) + impulse / ma * ny);
     velocity(b, vx(b) - impulse / mb * nx, vy(b) - impulse / mb * ny);
+    rub(a, b, nx, ny, ra, rb, impulse);
     if (t > 0) {
       // They met during the step: from where they touched, each finishes the step with its new
       // velocity, unless that would take it into or through a wall, or into a body.
@@ -277,6 +278,65 @@ final class LooseCollisions {
       double damage = over * tuning.shipDamageFactor;
       hurt(a, b, damage, cx, cy, now, out);
       hurt(b, a, damage, cx, cy, now, out);
+    }
+  }
+
+  /**
+   * The friction of an impact (FX_R04.25, docs/adr/0104): where the two touch, a push along the
+   * contact against the slip of the two surfaces there, at most the tuning's share of the impact's
+   * own push and never more than stops the slip. It acts on the point of contact, so it turns a
+   * loose object as well as moving it; a ship's heading is its pilot's, and it takes only the push.
+   * Momentum is kept, and between two loose objects the angular momentum too. An impact in which
+   * nothing can turn, a ship's against an anchored object, has no friction, as before W9: a ship
+   * that leans on a laid mine slides off it.
+   *
+   * @param nx the contact's normal, from b to a
+   * @param impulse the impact's push along the normal, on a
+   */
+  private void rub(int a, int b, double nx, double ny, double ra, double rb, double impulse) {
+    if (tuning.objectFriction <= 0 || (inverseInertia(a) == 0 && inverseInertia(b) == 0)) {
+      return;
+    }
+    double tx = -ny;
+    double ty = nx;
+    // The point of contact moves with its object and with the object's turn: a point at -ra·n
+    // from a's middle moves by -spin·ra along the tangent, one at +rb·n from b's by +spin·rb.
+    double slip = (vx(a) - vx(b)) * tx + (vy(a) - vy(b)) * ty - spin(a) * ra - spin(b) * rb;
+    double give =
+        inverseMass(a) + inverseMass(b) + inverseInertia(a) * ra * ra + inverseInertia(b) * rb * rb;
+    if (slip == 0 || give == 0) {
+      return;
+    }
+    double most = tuning.objectFriction * StrictMath.abs(impulse);
+    double push = StrictMath.min(StrictMath.abs(slip) / give, most) * (slip > 0 ? -1 : 1);
+    velocity(a, vx(a) + push * inverseMass(a) * tx, vy(a) + push * inverseMass(a) * ty);
+    velocity(b, vx(b) - push * inverseMass(b) * tx, vy(b) - push * inverseMass(b) * ty);
+    turn(a, -ra * push * inverseInertia(a));
+    turn(b, -rb * push * inverseInertia(b));
+  }
+
+  private double spin(int k) {
+    return ship(k) ? 0 : free.spin[k - ships.count];
+  }
+
+  private double inverseMass(int k) {
+    return anchored(k) ? 0 : 1 / mass(k);
+  }
+
+  /** One over the moment of inertia; 0 for what does not turn: a ship, or an anchored object. */
+  private double inverseInertia(int k) {
+    if (ship(k)) {
+      return 0;
+    }
+    int f = k - ships.count;
+    double share = free.inertiaShare(f, tuning);
+    double r = free.defs[f].radius();
+    return share > 0 && r > 0 ? 1 / (share * free.defs[f].mass() * r * r) : 0;
+  }
+
+  private void turn(int k, double change) {
+    if (!ship(k) && change != 0) {
+      free.spin[k - ships.count] += change;
     }
   }
 

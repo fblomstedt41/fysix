@@ -424,8 +424,10 @@ public final class MissionChecks {
           require(
               action.value() > 0 && action.value() <= MAX_BLAST,
               where + ".value: the impulse, above 0 and at most " + (long) MAX_BLAST);
+          // A world wave's reach is the level's; its own field is not read (docs/adr/0104).
           require(
-              action.reach() > 0 && action.reach() <= MAX_REACH,
+              MissionDef.Action.WORLD_WAVE.equals(action.option())
+                  || (action.reach() > 0 && action.reach() <= MAX_REACH),
               where + ".reach: above 0 and at most " + (long) MAX_REACH);
         }
         case MissionDef.Action.COUNTER -> {

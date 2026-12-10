@@ -15,7 +15,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 75 | 80 | 0 |
 | W8 | 40 | 30 | 31 | 0 |
-| W9 | 30 | 0 | 7 | 0 |
+| W9 | 30 | 0 | 10 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
 
@@ -426,7 +426,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 
 | ID | Prio | Status | Tester | Mänsklig kontroll |
 |---|---|---|---|---|
-| FX_R04.25 | Bör | planerad | – | – |
+| FX_R04.25 | Bör | pågår | `CameraAndSceneTest.anAsteroidThatTurnsIsDrawnTurned`, `SimApiContractTest.theShareOfAShadedPushAndTheFrictionOfAnImpactAreSharesAndAnObjectHasAnInertia`, `TurningObjectsTest.aStoneThatStrikesAWallAtASlantLeavesItTurningAndSlowerAlongIt`, `TurningObjectsTest.aStoneLyingOnTheFloorIsTurnedUntilItRollsAndSlowedAsBefore`, `TurningObjectsTest.twoStonesThatMeetOffCentreSetEachOtherTurningAndKeepTheirMomentum`, `TurningObjectsTest.aShipThatHitsAStoneOffCentreSetsItTurningAndAnAnchoredOneNeverTurns` | – |
 | FX_R05.07 | Bör | planerad | – | – |
 | FX_R07.03.18 | Bör | planerad | – | – |
 | FX_R07.11 | Bör | planerad | – | – |
@@ -435,14 +435,14 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R11.13 | Bör | planerad | – | – |
 | FX_R11.18 | Bör | planerad | – | – |
 | FX_R13.12 | Bör | planerad | – | – |
-| FX_R14.06 | Bör | planerad | – | – |
+| FX_R14.06 | Bör | pågår | `SimApiContractTest.theShareOfAShadedPushAndTheFrictionOfAnImpactAreSharesAndAnObjectHasAnInertia`, `WaveShadowTest.anObjectBehindAWallIsPushedByTheShadowsShareOfWhatOneInTheOpenGets`, `WaveShadowTest.aWaveThatBurstsOnAWallsFaceShadesOnlyWhatLiesBehindTheWall`, `WaveShadowTest.anObjectBehindABodyIsShadedButABodyTheWaveStartsInShadesNothing`, `WaveShadowTest.aWallShadesTheShipsPushButNotWhatTheWaveHurtsNorWhatItSetsOff` | – |
 | FX_R14.08 | Ska | planerad | – | – |
 | FX_R14.10 | Bör | planerad | – | – |
 | FX_R14.11 | Kan | planerad | – | – |
 | FX_R14.12 | Bör | pågår | `LightsTest.lightFallsOffSmoothlyFromItsCentreToNothingAtItsReach`, `LightsTest.aLightBrightensAFaintLineButNeverWashesAColourToWhite`, `LightsTest.anEngineLightsAtItsNozzleOnlyWhileItThrustsAndAsMuchAsItThrusts`, `LightsTest.aSunShinesSteadilyAsFarAsItsRadiiSayAndAPlanetGivesNoLight`, `LightsTest.anExplosionLightsAsBrightAsItsFlashYellowAndThenRedAndGoesOutWithIt`, `LightsTest.aPaneKeepsTheSixteenStrongestLightsAndItsFrameCarriesThemAndTheGlow`, `LightsTest.aPanesFrameCarriesItsLightsAndTheGlowOfTheTuningValues`, `GlowAndLightRenderTest.aLightBrightensWhatIsDrawnNearItByItsFalloffAndNothingBeyondItsReach`, `GlowAndLightRenderTest.theGlowHasATightStepCloseToTheLinesAndAWideStepThatReachesFarther` | – |
 | FX_R14.15 | Bör | pågår | `SoundOfTheWorldTest.aSlingIsHeardAsARisingToneAndSpeedOverTheSoftLimitAsATone` | – |
 | FX_R14.18 | Kan | planerad | – | – |
-| FX_R14.20 | Ska | planerad | – | – |
+| FX_R14.20 | Ska | pågår | `WorldWaveTest.aMissionSetsOffAWorldWaveThatReachesTheFarthestCornerOfTheLevel`, `WorldWaveTest.aWorldWaveHurtsNearItsCentreAsAnExplosionDoes`, `WorldWaveTest.theMissionFormatOffersTheWorldWaveAndItsCheckIgnoresTheReach` | – |
 | FX_R15.04 | Bör | pågår | `SoundOfTheWorldTest.theGravityToneIsLowAndGrowsWithThePullWhereTheShipIs`, `SoundOfTheWorldTest.withSeveralPlayersTheToneFollowsTheStrongestPullAmongTheirShips`, `SoundOfTheWorldTest.aDestroyedPlayersShipSetsNoGravityTone` | `docs/waves/W9/grindrapport.md` |
 | FX_R15.05 | Bör | pågår | `SoundOfTheWorldTest.aWaveDucksTheRestOfTheSoundForAMomentAndThenLetsItBack`, `SoundOfTheWorldTest.aPressureWavePassingTheCameraIsHeardAsAThumpAndTheRestGoesLowerAndDeeper`, `SoundOfTheWorldTest.everyOtherSoundDucksUnderAPassingWaveTheTonesWhatPlaysAlreadyAndWhatStarts`, `SoundOfTheWorldTest.inASplitScreenAWavePassingAnyCameraIsHeard`, `SoundOfTheWorldTest.theThumpIsAsStrongAsTheWaveWhereItPasses`, `SoundOfTheWorldTest.aWaveThatEndsBeforeTheCameraOrIsTooWeakThereIsNotHeard` | `docs/waves/W9/grindrapport.md` |
 | FX_R15.06 | Bör | pågår | `EditorSessionTest.theLevelsMusicIsChosenAmongTheGamesPiecesInThePropertyPanel`, `MusicTest.theLayersFollowTheSituationCalmTensionBattleAndBackWithTheClockOfTheCaller`, `MusicTest.aFightBringsTheTensionToo`, `MusicTest.theSituationIsReadFromTheWorldEnemiesNearShotsAndDamage`, `MusicTest.theLevelsPiecePlaysItsThreeLayersTogetherAndTheFightBringsThemIn`, `MusicTest.aMissionChangesTheMusicOrSilencesItAndPlaysASoundOnce`, `MusicTest.theLevelChoosesTheMusicTheGamePlays`, `SoundCheckTest.eachPieceOfMusicIsThreeLayersOfOneLengthMadeFromItsParameterFile`, `MusicFormatTest.aLevelNamesItsMusicAndIsWrittenAndReadBackWithIt`, `MusicFormatTest.aLevelOfVersionEightIsPlayedToTheStandardMusicAndOneThatNamesMusicIsRefused`, `MusicFormatTest.musicTheGameDoesNotHaveIsRefusedAndNamed`, `MusicFormatTest.aPieceOfMusicIsReadFromItsParametersInThreeLayers` | `docs/waves/W9/grindrapport.md` |

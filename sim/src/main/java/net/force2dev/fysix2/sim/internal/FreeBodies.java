@@ -27,6 +27,14 @@ final class FreeBodies {
   final double[] vx = new double[SimConstants.MAX_FREE_BODIES];
   final double[] vy = new double[SimConstants.MAX_FREE_BODIES];
 
+  /**
+   * How far each object has turned, in radians counter clockwise, and how fast it turns, in radians
+   * per second (FX_R04.25, docs/adr/0104). An object comes into the world at rest, unturned.
+   */
+  final double[] angle = new double[SimConstants.MAX_FREE_BODIES];
+
+  final double[] spin = new double[SimConstants.MAX_FREE_BODIES];
+
   /** Whether each object was left inside a body at the end of the latest step. */
   final boolean[] crushed = new boolean[SimConstants.MAX_FREE_BODIES];
 
@@ -115,6 +123,8 @@ final class FreeBodies {
     y[count] = def.y();
     vx[count] = def.velocityX();
     vy[count] = def.velocityY();
+    angle[count] = 0;
+    spin[count] = 0;
     crushed[count] = false;
     hull[count] = def.hull();
     waved[count] = 0;
@@ -333,6 +343,8 @@ final class FreeBodies {
     y[i] = y[count];
     vx[i] = vx[count];
     vy[i] = vy[count];
+    angle[i] = angle[count];
+    spin[i] = spin[count];
     crushed[i] = crushed[count];
     hull[i] = hull[count];
     waved[i] = waved[count];
@@ -377,7 +389,17 @@ final class FreeBodies {
         kind[i],
         anchored[i],
         team[i],
-        trigger[i]);
+        trigger[i],
+        angle[i],
+        spin[i]);
+  }
+
+  /**
+   * The share of an object's mass times its radius squared that its moment of inertia is, from the
+   * tuning (FX_R04.25); 0 for an anchored object, which does not turn.
+   */
+  double inertiaShare(int i, Tuning tuning) {
+    return anchored[i] ? 0 : tuning.spinInertia;
   }
 
   /** Adds every object's state to a state sum, in a fixed order. */
@@ -394,6 +416,12 @@ final class FreeBodies {
       h = StateHash.mix(h, Double.doubleToLongBits(y[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(vx[i]));
       h = StateHash.mix(h, Double.doubleToLongBits(vy[i]));
+      if (angle[i] != 0 || spin[i] != 0) {
+        // Only an object that has turned adds these (docs/adr/0104), so that a world in which
+        // nothing turns sums as it did.
+        h = StateHash.mix(h, Double.doubleToLongBits(angle[i]));
+        h = StateHash.mix(h, Double.doubleToLongBits(spin[i]));
+      }
       if (kind[i] == FreeBodyState.Kind.LOOSE && anchored[i]) {
         // Only an anchored stone adds it (FX_R07.15), so that a world of stones sums as it did.
         h = StateHash.mix(h, 1);

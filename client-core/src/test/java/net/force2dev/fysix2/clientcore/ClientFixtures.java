@@ -118,6 +118,9 @@ final class ClientFixtures {
     v.put("mode.reach", 4.0);
     v.put("collect.carry", 3.0);
     v.put("mode.dryTime", 10.0);
+    v.put("wave.shadowShare", 0.4);
+    v.put("spin.inertia", 0.5);
+    v.put("object.friction", 0.2);
     v.put("camera.fightDistance", 1200.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);

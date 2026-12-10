@@ -101,9 +101,12 @@ class DeterminismTest {
    * been told of; with that left out of the sum it is the value before, 0x0acdee8adce132c5 (0070,
    * the addendum on a landing). Recorded again in W8, when the tuning values gained the jump's and
    * the shield pulse's five; with those left out of the sum it is the value before,
-   * 0xe647ccfbd394ee05 (0080).
+   * 0xe647ccfbd394ee05 (0080). Recorded again in W9's part C1, when the tuning values gained the
+   * shadow of a wave and the turn of a loose object; with those three left out of the sum it is the
+   * value before, 0xf4e9a937045e0a77, with the shadow and the turning on: the script turns nothing
+   * and sets off no wave (0104).
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xf4e9a937045e0a77L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x20df7e041f97854eL;
 
   @Test
   @Krav("FX_R04.03")

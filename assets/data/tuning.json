@@ -129,6 +129,9 @@
     "light.star" : 0.7,
     "light.starReach" : 5,
     "light.haze" : 0.1,
-    "flash.calm" : 0.3
+    "flash.calm" : 0.3,
+    "wave.shadowShare" : 0.4,
+    "spin.inertia" : 0.5,
+    "object.friction" : 0.2
   }
 }

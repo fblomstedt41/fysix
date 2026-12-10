@@ -172,7 +172,7 @@ class SimApiContractTest {
   @Test
   @Krav("FX_R01.07")
   void theSimulationNamesTheTuningValuesItUsesAndRefusesOthers() {
-    assertEquals(77, Simulations.tuningNames().size());
+    assertEquals(80, Simulations.tuningNames().size());
     assertTrue(Simulations.tuningNames().contains("ship.thrustAccel"));
     assertEquals(
         Simulations.tuningNames().size(),
@@ -197,5 +197,20 @@ class SimApiContractTest {
                         List.of(new Command.SetTuning("ship.mass", 100))),
                     event -> {}));
     assertTrue(unknown.getMessage().contains("ship.mass"), unknown.getMessage());
+  }
+
+  @Test
+  @Krav({"FX_R14.06", "FX_R04.25"})
+  void theShareOfAShadedPushAndTheFrictionOfAnImpactAreSharesAndAnObjectHasAnInertia() {
+    // W9's part C1 (docs/adr/0104): a share of the push, and a friction, from 0 to 1; an inertia
+    // above 0, which an object that turns is divided by.
+    for (String share : List.of("wave.shadowShare", "object.friction")) {
+      assertEquals("", Simulations.tuningProblem(share, 0));
+      assertEquals("", Simulations.tuningProblem(share, 1));
+      assertNotEquals("", Simulations.tuningProblem(share, 1.01), share);
+      assertNotEquals("", Simulations.tuningProblem(share, -0.1), share);
+    }
+    assertEquals("", Simulations.tuningProblem("spin.inertia", 0.5));
+    assertNotEquals("", Simulations.tuningProblem("spin.inertia", 0), "spin.inertia 0");
   }
 }
