@@ -47,6 +47,7 @@ import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.Ring;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.FormatVersion;
@@ -694,7 +695,8 @@ public final class RenderProbe extends ApplicationAdapter {
     try {
       target.begin();
       Gdx.gl.glViewport(0, 0, width, height);
-      Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
+      Gdx.gl.glClearColor(
+          Palette.BACKGROUND.red(), Palette.BACKGROUND.green(), Palette.BACKGROUND.blue(), 1f);
       Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
       // The stage's viewport and the scroll pane's clipping count in the window's points; the
       // frame buffer has pixels, so they are taken as pixels while it is drawn.
@@ -1653,7 +1655,8 @@ public final class RenderProbe extends ApplicationAdapter {
     List<RenderPipeline> pipelines = new java.util.ArrayList<>();
     try {
       screen.begin();
-      Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
+      Gdx.gl.glClearColor(
+          Palette.BACKGROUND.red(), Palette.BACKGROUND.green(), Palette.BACKGROUND.blue(), 1f);
       Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
       screen.end();
       if (game.matchVisible()) {
@@ -1683,6 +1686,7 @@ public final class RenderProbe extends ApplicationAdapter {
       Gdx.gl.glViewport(0, 0, width, height);
       MenuScreen menu = game.menu(width, height);
       if (menu != null) {
+        overlay.paint(game.menuArt(width, height), width, height);
         MenuPainter.paint(text, width, height, menu, 1.0);
       }
       Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);

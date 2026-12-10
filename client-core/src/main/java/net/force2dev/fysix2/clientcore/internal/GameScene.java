@@ -44,7 +44,7 @@ final class GameScene {
       java.util.function.Consumer<DrawList> level,
       java.util.function.Consumer<DrawList> overEffects) {
     double scale = Camera.screenScale(height);
-    DrawList out = new DrawList((float) Math.max(1.0, scale));
+    DrawList out = new DrawList(SceneBuilder.lineWidth(scale));
     double ahead = alpha * SimConstants.TICK_SECONDS;
     SceneBuilder.addWorld(view, ahead, camera, width, height, scale, out);
     // The level's marks and gates lie on the world, under everything that flies (bildgranskare
@@ -75,14 +75,14 @@ final class GameScene {
               camera.screenY(flashes.y(i), height),
               (float) (flashes.radius(i) * camera.zoom()),
               true,
-              Palette.LIGHT,
+              Palette.WHITE,
               flashes.strength(i)));
     }
     for (int i = 0; i < view.shotCount(); i++) {
       ShotState shot = view.shot(i);
       double sx = shot.x() + shot.velocityX() * ahead;
       double sy = shot.y() + shot.velocityY() * ahead;
-      Palette colour = shot.owner() < 0 ? Palette.EMBER : colour(players, shot.owner());
+      Palette colour = shot.owner() < 0 ? Palette.RED : colour(players, shot.owner());
       if (darts.contains(shot.weaponId())) {
         // A rocket or a missile is a dart with a tail along its flight (docs/adr/0080).
         double speed = Math.hypot(shot.velocityX(), shot.velocityY());
@@ -197,7 +197,7 @@ final class GameScene {
       xy[i * 2] = (float) (cx + Math.cos(a) * radius);
       xy[i * 2 + 1] = (float) (cy + Math.sin(a) * radius);
     }
-    out.add(new DrawList.Polyline(xy, false, Palette.LIGHT, strength));
+    out.add(new DrawList.Polyline(xy, false, Palette.WHITE, strength));
   }
 
   static Palette colour(List<Integer> players, int slot) {
@@ -205,10 +205,10 @@ final class GameScene {
   }
 
   /**
-   * The colour of a ship the computer flies and of its shots (FX_R12.06): the embers'. Player 4
-   * shares it, but its ships have outlines of their own and no player's mark.
+   * The colour of a ship the computer flies and of its shots (FX_R12.06): red, which no player has
+   * (docs/adr/0100). Its ships also have outlines of their own and no player's mark.
    */
-  static final Palette COMPUTER = Palette.EMBER;
+  static final Palette COMPUTER = Palette.RED;
 
   /** The class a computer ship flies, by its id, for its outline; the player's when none. */
   private static ShipDef shapeOf(

@@ -139,7 +139,7 @@ final class TestPanel implements EventSink {
     if (mission != null) {
       missionLines(status, lines, room, width);
     }
-    return new HudBlock(Palette.LIGHT, lines.subList(0, Math.min(lines.size(), room)), 1);
+    return new HudBlock(Palette.WHITE, lines.subList(0, Math.min(lines.size(), room)), 1);
   }
 
   /** A list of the panel: its heading, and a line for each thing it lists. */

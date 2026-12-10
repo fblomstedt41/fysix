@@ -51,12 +51,12 @@ final class CargoMarks {
         new DrawList.Polyline(
             new float[] {x - h, y - h, x + h, y - h, x + h, y + h, x - h, y + h},
             true,
-            Palette.BODY,
+            Palette.SOLID,
             1f));
     // A band across it; screen y grows upward.
-    out.add(new DrawList.Polyline(new float[] {x - h, y, x + h, y}, false, Palette.BODY, 0.7f));
+    out.add(new DrawList.Polyline(new float[] {x - h, y, x + h, y}, false, Palette.SOLID, 0.7f));
     // A ring on top, to hook it by.
-    out.add(new DrawList.Disc(x, y + h + r * 0.3f, r * 0.3f, false, Palette.BODY, 0.9f));
+    out.add(new DrawList.Disc(x, y + h + r * 0.3f, r * 0.3f, false, Palette.SOLID, 0.9f));
   }
 
   /**
@@ -99,13 +99,13 @@ final class CargoMarks {
         xy[k * 2] = camera.screenX(sx + (ox - sx) * t, width);
         xy[k * 2 + 1] = camera.screenY(sy + (oy - sy) * t - drop, height);
       }
-      out.add(new DrawList.Polyline(xy, false, Palette.SMOKE, 0.7f));
+      out.add(new DrawList.Polyline(xy, false, Palette.WHITE, 0.7f * Palette.GREY));
       return;
     }
     Palette colour =
         tether.tension() >= NEAR_BREAK
-            ? Palette.EMBER
-            : tether.tension() >= STRAINED ? Palette.FLAME : Palette.LIGHT;
+            ? Palette.RED
+            : tether.tension() >= STRAINED ? Palette.YELLOW : Palette.WHITE;
     out.add(
         new DrawList.Polyline(
             new float[] {

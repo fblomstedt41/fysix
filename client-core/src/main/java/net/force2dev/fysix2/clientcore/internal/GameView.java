@@ -495,6 +495,16 @@ public final class GameView {
   }
 
   /**
+   * The exhaust, sparks and smoke in flight (FX_R14.07, FX_R14.13). Since style B the young exhaust
+   * and sparks are white, as the stars are, so the store and not the colour tells them apart.
+   *
+   * @return the particles
+   */
+  public Particles particles() {
+    return particles;
+  }
+
+  /**
    * How far a pane's camera is thrown about now (FX_R08.15).
    *
    * @param pane 0 for the shared camera, or a slot's pane when the screen is split
@@ -837,7 +847,7 @@ public final class GameView {
                 camera.screenY(gate.y() + hy, height)
               },
               false,
-              Palette.LIGHT,
+              Palette.WHITE,
               strength));
       // A chevron at the middle, pointing the way the gate is passed.
       double size = gate.width() / 8;
@@ -852,7 +862,7 @@ public final class GameView {
                 camera.screenY(gate.y() - dirY * size - hy / 4, height)
               },
               false,
-              Palette.LIGHT,
+              Palette.WHITE,
               strength));
     }
   }

@@ -36,7 +36,7 @@ class DoorChevronTest {
         out.shapes().stream()
             .filter(shape -> shape instanceof DrawList.Polyline)
             .map(shape -> (DrawList.Polyline) shape)
-            .filter(line -> line.colour() == Palette.FLAME && line.size() == 3 && !line.closed())
+            .filter(line -> line.colour() == Palette.YELLOW && line.size() == 3 && !line.closed())
             .toList();
     assertEquals(1, chevrons.size(), "a moving door has one chevron");
     return chevrons.get(0);

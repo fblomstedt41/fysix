@@ -174,7 +174,7 @@ final class LevelMarks {
       addZone(zone, camera, width, height, scale, out);
     }
     for (GravityPointDef point : level.gravityPoints()) {
-      Palette colour = point.strength() < 0 ? Palette.EMBER : Palette.BODY;
+      Palette colour = point.strength() < 0 ? Palette.RED : Palette.SOLID;
       float x = camera.screenX(point.x(), width);
       float y = camera.screenY(point.y(), height);
       out.add(
@@ -216,7 +216,7 @@ final class LevelMarks {
       double scale,
       DrawList out) {
     Palette colour =
-        turret.team() < 0 ? Palette.EMBER : teamColour(view, turret.team(), players, Palette.LIGHT);
+        turret.team() < 0 ? Palette.RED : teamColour(view, turret.team(), players, Palette.WHITE);
     float x = camera.screenX(turret.x(), width);
     float y = camera.screenY(turret.y(), height);
     float r = (float) Math.max(SMALLEST_TURRET * scale, turret.radius() * camera.zoom());
@@ -273,26 +273,26 @@ final class LevelMarks {
     float h = (float) (PICKUP * scale);
     out.add(
         new DrawList.Polyline(
-            new float[] {x, y - h, x + h, y, x, y + h, x - h, y}, true, Palette.LIGHT, 1f));
+            new float[] {x, y - h, x + h, y, x, y + h, x - h, y}, true, Palette.WHITE, 1f));
     float mark = (float) (MARK * scale * 0.5);
     float at = x - h / 2;
     if (pickup.fuel() > 0) {
-      out.add(new DrawList.Dot(at, y, mark * 2, Palette.FLAME, 1f));
+      out.add(new DrawList.Dot(at, y, mark * 2, Palette.YELLOW, 1f));
       at += h / 3;
     }
     if (pickup.energy() > 0) {
-      out.add(new DrawList.Disc(at, y, mark, false, Palette.LIGHT, 1f));
+      out.add(new DrawList.Disc(at, y, mark, false, Palette.WHITE, 1f));
       at += h / 3;
     }
     if (pickup.rounds() > 0) {
       out.add(
-          new DrawList.Polyline(
-              new float[] {at, y - mark, at, y + mark}, false, Palette.EMBER, 1f));
+          new DrawList.Polyline(new float[] {at, y - mark, at, y + mark}, false, Palette.RED, 1f));
       at += h / 3;
     }
     if (pickup.mass() != 1) {
       float tip = pickup.mass() > 1 ? -mark * 1.5f : mark * 1.5f;
-      SceneBuilder.addHeadedLine(at, y - tip, at, y + tip, scale * 0.4, Palette.SMOKE, 1f, out);
+      SceneBuilder.addHeadedLine(
+          at, y - tip, at, y + tip, scale * 0.4, Palette.WHITE, Palette.GREY, out);
       at += h / 3;
     }
     if (pickup.size() != 1) {
@@ -301,8 +301,8 @@ final class LevelMarks {
           new DrawList.Polyline(
               new float[] {at - s, y - s, at + s, y - s, at + s, y + s, at - s, y + s},
               true,
-              Palette.SMOKE,
-              1f));
+              Palette.WHITE,
+              Palette.GREY));
     }
   }
 
@@ -310,10 +310,10 @@ final class LevelMarks {
       ZoneDef zone, CameraState camera, int width, int height, double scale, DrawList out) {
     Palette colour =
         zone.damage() > 0
-            ? Palette.EMBER
+            ? Palette.RED
             : zone.noFire()
-                ? Palette.LIGHT
-                : zone.drag() > 0 || moves(zone.current()) ? Palette.SMOKE : Palette.BODY;
+                ? Palette.WHITE
+                : zone.drag() > 0 || moves(zone.current()) ? Palette.WHITE : Palette.SOLID;
     float[] xy = new float[zone.points().size() * 2];
     double cx = 0;
     double cy = 0;
@@ -324,9 +324,12 @@ final class LevelMarks {
       cx += xy[i * 2] / zone.points().size();
       cy += xy[i * 2 + 1] / zone.points().size();
     }
-    out.add(new DrawList.Polyline(xy, true, colour, ZONE));
-    arrow(zone.current(), (float) cx, (float) cy, scale, Palette.SMOKE, out);
-    arrow(zone.gravity(), (float) cx, (float) cy, scale, Palette.BODY, out);
+    // A zone that slows or carries along is white drawn faint, the grey of what drifts
+    // (docs/adr/0100).
+    boolean grey = colour == Palette.WHITE && !zone.noFire();
+    out.add(new DrawList.Polyline(xy, true, colour, grey ? ZONE * Palette.GREY : ZONE));
+    arrow(zone.current(), (float) cx, (float) cy, scale, Palette.WHITE, out);
+    arrow(zone.gravity(), (float) cx, (float) cy, scale, Palette.SOLID, out);
     if (zone.noFire()) {
       // A cross: no firing here.
       float r = (float) (MARK * 2 * scale);
@@ -334,13 +337,13 @@ final class LevelMarks {
           new DrawList.Polyline(
               new float[] {(float) cx - r, (float) cy - r, (float) cx + r, (float) cy + r},
               false,
-              Palette.LIGHT,
+              Palette.WHITE,
               ZONE));
       out.add(
           new DrawList.Polyline(
               new float[] {(float) cx - r, (float) cy + r, (float) cx + r, (float) cy - r},
               false,
-              Palette.LIGHT,
+              Palette.WHITE,
               ZONE));
     }
   }
@@ -393,7 +396,7 @@ final class LevelMarks {
       List<Integer> players,
       double scale,
       DrawList out) {
-    Palette owner = teamColour(view, pad.team(), players, Palette.LIGHT);
+    Palette owner = teamColour(view, pad.team(), players, Palette.WHITE);
     float left = camera.screenX(pad.x() - pad.width() / 2, width);
     float right = camera.screenX(pad.x() + pad.width() / 2, width);
     float top = camera.screenY(pad.y(), height);
@@ -403,9 +406,9 @@ final class LevelMarks {
     float y = top + mark * 2;
     for (String service : pad.services()) {
       switch (service) {
-        case PadDef.FUEL -> out.add(new DrawList.Dot(x, y, mark, Palette.FLAME, 1f));
-        case PadDef.REPAIR -> out.add(new DrawList.Dot(x, y, mark, Palette.SHIP, 1f));
-        case PadDef.EQUIPMENT -> out.add(new DrawList.Dot(x, y, mark, Palette.LIGHT, 1f));
+        case PadDef.FUEL -> out.add(new DrawList.Dot(x, y, mark, Palette.YELLOW, 1f));
+        case PadDef.REPAIR -> out.add(new DrawList.Dot(x, y, mark, Palette.MINT, 1f));
+        case PadDef.EQUIPMENT -> out.add(new DrawList.Dot(x, y, mark, Palette.WHITE, 1f));
         default ->
             // A flag on a pole: the checkpoint.
             out.add(

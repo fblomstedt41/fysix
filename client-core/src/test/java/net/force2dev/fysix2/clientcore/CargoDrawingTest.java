@@ -110,34 +110,34 @@ class CargoDrawingTest {
             .anyMatch(
                 s ->
                     s instanceof DrawList.Polyline l
-                        && l.colour() == Palette.BODY
+                        && l.colour() == Palette.SOLID
                         && l.size() == 4
                         && l.closed()),
         "the crate");
     assertTrue(
         before.stream()
             .anyMatch(
-                s -> s instanceof DrawList.Disc d && d.colour() == Palette.BODY && !d.filled()),
+                s -> s instanceof DrawList.Disc d && d.colour() == Palette.SOLID && !d.filled()),
         "its ring");
-    long slackBefore = count(before, Palette.SMOKE, 9);
+    long slackBefore = count(before, Palette.WHITE, 9);
     long straightBefore =
-        count(before, Palette.LIGHT, 2)
-            + count(before, Palette.FLAME, 2)
-            + count(before, Palette.EMBER, 2);
+        count(before, Palette.WHITE, 2)
+            + count(before, Palette.YELLOW, 2)
+            + count(before, Palette.RED, 2);
     game.controls.set(0, new PlayerInput(0f, 0f, PlayerInput.BUTTON_TETHER, Float.NaN));
     game.frames(1);
     game.controls.set(0, PlayerInput.NONE);
     game.frames(1);
     List<DrawList.Shape> slack = scene(game);
-    assertEquals(slackBefore + 1, count(slack, Palette.SMOKE, 9), "hooked 50 e off: it sags");
+    assertEquals(slackBefore + 1, count(slack, Palette.WHITE, 9), "hooked 50 e off: it sags");
     game.controls.set(0, new PlayerInput(0f, 1f, 0, Float.NaN));
     game.frames(40);
     List<DrawList.Shape> taut = scene(game);
     long straight =
-        count(taut, Palette.LIGHT, 2)
-            + count(taut, Palette.FLAME, 2)
-            + count(taut, Palette.EMBER, 2);
+        count(taut, Palette.WHITE, 2)
+            + count(taut, Palette.YELLOW, 2)
+            + count(taut, Palette.RED, 2);
     assertEquals(straightBefore + 1, straight, "pulling, it is a straight line");
-    assertEquals(slackBefore, count(taut, Palette.SMOKE, 9), "and no longer sags");
+    assertEquals(slackBefore, count(taut, Palette.WHITE, 9), "and no longer sags");
   }
 }

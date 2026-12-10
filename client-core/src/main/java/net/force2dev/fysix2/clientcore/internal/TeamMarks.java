@@ -34,9 +34,9 @@ final class TeamMarks {
   /** The colour of a team: red, blue, or white for every team's and for teams beyond two. */
   static Palette colour(int team) {
     return switch (team) {
-      case 0 -> Palette.EMBER;
-      case 1 -> Palette.WALL;
-      default -> Palette.LIGHT;
+      case 0 -> Palette.RED;
+      case 1 -> Palette.SOLID;
+      default -> Palette.WHITE;
     };
   }
 
@@ -195,15 +195,15 @@ final class TeamMarks {
     if (holder >= 0) {
       out.add(new DrawList.Disc(x, y, on, true, colour(holder), 0.12f));
     }
-    out.add(new DrawList.Disc(x, y, on, false, Palette.LIGHT, 0.6f));
+    out.add(new DrawList.Disc(x, y, on, false, Palette.WHITE, 0.6f));
     if (in > 0) {
-      out.add(new DrawList.Disc(x, y, in, false, Palette.LIGHT, 0.6f));
+      out.add(new DrawList.Disc(x, y, in, false, Palette.WHITE, 0.6f));
     }
   }
 
   /** A pole with a pennant; screen y grows upward. */
   private static void flag(float x, float y, float r, Palette colour, DrawList out) {
-    out.add(new DrawList.Polyline(new float[] {x, y - r, x, y + 2 * r}, false, Palette.LIGHT, 1f));
+    out.add(new DrawList.Polyline(new float[] {x, y - r, x, y + 2 * r}, false, Palette.WHITE, 1f));
     out.add(
         new DrawList.Polyline(
             new float[] {x, y + 2 * r, x + 1.6f * r, y + 1.4f * r, x, y + 0.8f * r},
@@ -213,8 +213,8 @@ final class TeamMarks {
   }
 
   private static void ball(float x, float y, float r, DrawList out) {
-    out.add(new DrawList.Disc(x, y, r, true, Palette.LIGHT, 0.8f));
-    out.add(new DrawList.Disc(x, y, r * 1.3f, false, Palette.LIGHT, 0.9f));
+    out.add(new DrawList.Disc(x, y, r, true, Palette.WHITE, 0.8f));
+    out.add(new DrawList.Disc(x, y, r * 1.3f, false, Palette.WHITE, 0.9f));
   }
 
   private static void crystal(float x, float y, float r, DrawList out) {
@@ -222,7 +222,7 @@ final class TeamMarks {
         new DrawList.Polyline(
             new float[] {x, y + r, x + 0.7f * r, y, x, y - r, x - 0.7f * r, y},
             true,
-            Palette.LIGHT,
+            Palette.WHITE,
             1f));
   }
 }

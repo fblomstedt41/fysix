@@ -95,14 +95,16 @@ class MissionGameTest {
     // picture, and the goals ringed in the world and dotted on the radar.
     List<DrawList.Disc> rings = new ArrayList<>();
     for (DrawList.Shape shape : pane.scene().shapes()) {
-      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.FLAME && !disc.filled()) {
+      if (shape instanceof DrawList.Disc disc
+          && disc.colour() == Palette.YELLOW
+          && !disc.filled()) {
         rings.add(disc);
       }
     }
     assertTrue(rings.size() >= 4, "the three crystals and the pad: " + rings.size());
     long dots =
         pane.overlay().shapes().stream()
-            .filter(s -> s instanceof DrawList.Dot dot && dot.colour() == Palette.FLAME)
+            .filter(s -> s instanceof DrawList.Dot dot && dot.colour() == Palette.YELLOW)
             .count();
     assertTrue(dots >= 4, "on the radar: " + dots);
     // With the camera on the planet, the pad lies off the picture to the left.
@@ -117,7 +119,7 @@ class MissionGameTest {
             .anyMatch(
                 s ->
                     s instanceof DrawList.Disc disc
-                        && disc.colour() == Palette.FLAME
+                        && disc.colour() == Palette.YELLOW
                         && disc.x() > 0
                         && disc.x() < 640
                         && disc.y() >= 0

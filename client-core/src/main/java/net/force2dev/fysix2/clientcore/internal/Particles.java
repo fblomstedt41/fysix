@@ -280,13 +280,13 @@ public final class Particles {
 
   /**
    * The colour a particle is drawn in now: smoke is grey all its life, exhaust and sparks turn from
-   * yellow over red to grey.
+   * white and yellow over red to grey. Grey is white drawn faint (docs/adr/0100).
    *
    * @param i 0 to {@link #count()} - 1
    * @return the colour
    */
   public Palette colour(int i) {
-    return smoke[i] ? Palette.SMOKE : colourAt(ageFraction(i));
+    return smoke[i] ? Palette.WHITE : colourAt(ageFraction(i));
   }
 
   /**
@@ -296,32 +296,61 @@ public final class Particles {
    * @return 1 to 0
    */
   public float strength(int i) {
-    float strength = strengthAt(ageFraction(i));
-    return smoke[i] ? strength * SMOKE_STRENGTH : strength;
+    if (smoke[i]) {
+      return fadeAt(ageFraction(i)) * SMOKE_STRENGTH * Palette.GREY;
+    }
+    return strengthAt(ageFraction(i));
   }
 
+  /** Exhaust is white-hot at the nozzle for this share of its life, then yellow. */
+  private static final double WHITE_HOT = 0.08;
+
+  /** Exhaust is yellow until this share of its life, then red. */
+  private static final double YELLOW_UNTIL = 0.25;
+
+  /** Exhaust is red until this share of its life, then grey. */
+  private static final double RED_UNTIL = 0.6;
+
   /**
-   * The colour of exhaust at a given age: white-yellow at the nozzle, then red, then grey
-   * (FX_R14.07).
+   * The colour of exhaust at a given age: white and yellow at the nozzle, then red, then grey,
+   * which is white drawn faint (FX_R14.07).
    *
    * @param ageFraction 0 to 1
    * @return the base colour
    */
   public static Palette colourAt(double ageFraction) {
-    if (ageFraction < 0.25) {
-      return Palette.FLAME;
+    if (ageFraction < WHITE_HOT) {
+      return Palette.WHITE;
     }
-    return ageFraction < 0.6 ? Palette.EMBER : Palette.SMOKE;
+    if (ageFraction < YELLOW_UNTIL) {
+      return Palette.YELLOW;
+    }
+    return ageFraction < RED_UNTIL ? Palette.RED : Palette.WHITE;
+  }
+
+  /**
+   * Whether exhaust of a given age is grey: old, and drawn as faint white.
+   *
+   * @param ageFraction 0 to 1
+   * @return true once it has passed red
+   */
+  public static boolean greyAt(double ageFraction) {
+    return ageFraction >= RED_UNTIL;
   }
 
   /**
    * How strongly exhaust is drawn at a given age: full at birth, fading to nothing at the end of
-   * its life (FX_R14.07).
+   * its life, and once grey as faint as grey is drawn (FX_R14.07).
    *
    * @param ageFraction 0 to 1
    * @return 1 to 0
    */
   public static float strengthAt(double ageFraction) {
+    float fade = fadeAt(ageFraction);
+    return greyAt(ageFraction) ? fade * Palette.GREY : fade;
+  }
+
+  private static float fadeAt(double ageFraction) {
     return (float) Math.max(0.0, 1.0 - ageFraction);
   }
 }

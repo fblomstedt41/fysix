@@ -302,7 +302,7 @@ class EditorWindowTest {
   private static float[] fieldCorner(EditorSession editor) {
     for (DrawList.Shape shape : editor.canvas(1280, 720).shapes()) {
       if (shape instanceof DrawList.Polyline line
-          && line.colour() == Palette.LIGHT
+          && line.colour() == Palette.WHITE
           && line.strength() == 0.5f
           && line.size() == 4) {
         return new float[] {line.x(0), line.y(0)};
@@ -375,8 +375,7 @@ class EditorWindowTest {
     List<DrawList.Shape> withField = editor.canvas(1280, 720).shapes();
     assertTrue(withField.size() > plain + 30, "the field's arrows, within the planet's reach");
     assertTrue(
-        withField.stream()
-            .anyMatch(s -> s instanceof DrawList.Disc d && d.colour() == Palette.EMBER),
+        withField.stream().anyMatch(s -> s instanceof DrawList.Disc d && d.colour() == Palette.RED),
         "the engine's boundary");
     hand.key("F");
     // A moon, and the time slider moving it round its orbit.
@@ -395,7 +394,7 @@ class EditorWindowTest {
             .anyMatch(
                 s ->
                     s instanceof DrawList.Disc d
-                        && d.colour() == Palette.BODY
+                        && d.colour() == Palette.SOLID
                         && d.strength() == 0.35f),
         "its orbit is drawn");
     // A probe body let go with a drag, and its path drawn.
@@ -406,7 +405,7 @@ class EditorWindowTest {
             .anyMatch(
                 s ->
                     s instanceof DrawList.Polyline l
-                        && l.colour() == Palette.FLAME
+                        && l.colour() == Palette.YELLOW
                         && l.strength() == 0.8f
                         && l.size() > 50),
         "the probe's path");
@@ -426,7 +425,7 @@ class EditorWindowTest {
   private static float[] moon(EditorSession editor) {
     for (DrawList.Shape shape : editor.canvas(1280, 720).shapes()) {
       if (shape instanceof DrawList.Disc disc
-          && disc.colour() == Palette.BODY
+          && disc.colour() == Palette.SOLID
           && disc.strength() == 1f
           && disc.radius() < 15) {
         return new float[] {disc.x(), disc.y()};

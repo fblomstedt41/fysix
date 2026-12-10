@@ -62,7 +62,7 @@ final class MapPicture {
   static Fit fit(GamePane pane, LevelDef level) {
     List<DrawList.Polyline> frames = new ArrayList<>();
     for (DrawList.Shape shape : pane.scene().shapes()) {
-      if (shape instanceof DrawList.Polyline line && line.colour() == Palette.LIGHT) {
+      if (shape instanceof DrawList.Polyline line && line.colour() == Palette.WHITE) {
         frames.add(line);
       }
     }
@@ -149,7 +149,7 @@ final class MapPicture {
       for (DrawList.Shape shape : map.scene().shapes()) {
         if (shape instanceof DrawList.Polyline line
             && line.closed()
-            && line.colour() == Palette.WALL
+            && line.colour() == Palette.SOLID
             && line.size() == points.size()) {
           boolean same = true;
           for (int i = 0; i < points.size(); i++) {
@@ -168,7 +168,7 @@ final class MapPicture {
       for (DrawList.Shape shape : map.scene().shapes()) {
         if (shape instanceof DrawList.Polyline line
             && line.closed()
-            && line.colour() == Palette.WALL
+            && line.colour() == Palette.SOLID
             && line.size() == 4) {
           // Two corners at the top's two ends, and the other two under them.
           int left = 0;
@@ -189,7 +189,8 @@ final class MapPicture {
     assertEquals(
         walls + level.pads().size(),
         count(
-            map, s -> s instanceof DrawList.Polyline l && l.closed() && l.colour() == Palette.WALL),
+            map,
+            s -> s instanceof DrawList.Polyline l && l.closed() && l.colour() == Palette.SOLID),
         "the walls and the pads on the map " + when);
 
     // The doors, each as far out of its frame as it is now.
@@ -203,7 +204,7 @@ final class MapPicture {
         found |=
             shape instanceof DrawList.Polyline line
                 && !line.closed()
-                && line.colour() == Palette.WALL
+                && line.colour() == Palette.SOLID
                 && line.size() == 2
                 && Math.abs(line.x(0) - fit.x(door.x())) < 1.5
                 && Math.abs(line.y(0) - fit.y(door.y())) < 1.5
@@ -227,7 +228,7 @@ final class MapPicture {
         view.doorCount(),
         count(
             map,
-            s -> s instanceof DrawList.Polyline l && !l.closed() && l.colour() == Palette.WALL),
+            s -> s instanceof DrawList.Polyline l && !l.closed() && l.colour() == Palette.SOLID),
         "the doors on the map " + when);
 
     // The bodies where they are now, and the orbit of each that has one.
@@ -241,7 +242,7 @@ final class MapPicture {
           discs(
                   map,
                   true,
-                  Palette.BODY,
+                  Palette.SOLID,
                   fit.x(body.x()),
                   fit.y(body.y()),
                   Math.max(LEAST, body.radius() * fit.scale()))
@@ -264,7 +265,7 @@ final class MapPicture {
         cy = centre.y();
       }
       assertTrue(
-          discs(map, false, Palette.SMOKE, fit.x(cx), fit.y(cy), def.orbit().radius() * fit.scale())
+          discs(map, false, Palette.WHITE, fit.x(cx), fit.y(cy), def.orbit().radius() * fit.scale())
               >= 1,
           "the orbit of "
               + body.id()
@@ -283,11 +284,11 @@ final class MapPicture {
     }
     assertEquals(
         view.bodyCount(),
-        count(map, s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.BODY),
+        count(map, s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.SOLID),
         "the bodies on the map " + when);
     assertEquals(
         orbits,
-        count(map, s -> s instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.SMOKE),
+        count(map, s -> s instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.WHITE),
         "the orbits on the map " + when);
 
     // The goals still to reach.

@@ -192,7 +192,7 @@ class EditorMissionTest {
   /** The rings of the mission tool on the canvas. */
   private static long rings(EditorSession editor) {
     return editor.canvas(EditorHand.WIDTH, EditorHand.HEIGHT).shapes().stream()
-        .filter(s -> s instanceof DrawList.Disc d && d.colour() == Palette.FLAME && !d.filled())
+        .filter(s -> s instanceof DrawList.Disc d && d.colour() == Palette.YELLOW && !d.filled())
         .count();
   }
 

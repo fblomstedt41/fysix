@@ -205,10 +205,10 @@ class EditorDetailTest {
     for (GravitySource source : sources) {
       float x = hand.x(source.x());
       float y = hand.y(source.y());
-      assertTrue(disc(shapes, x, y, source.range() * hand.zoom(), Palette.LIGHT), "reach");
+      assertTrue(disc(shapes, x, y, source.range() * hand.zoom(), Palette.WHITE), "reach");
       assertTrue(source.engineBoundary() > 0, source.toString());
       assertTrue(
-          disc(shapes, x, y, source.engineBoundary() * hand.zoom(), Palette.EMBER), "boundary");
+          disc(shapes, x, y, source.engineBoundary() * hand.zoom(), Palette.RED), "boundary");
     }
   }
 
@@ -235,10 +235,11 @@ class EditorDetailTest {
             hand.x(orbit.centerX()),
             hand.y(orbit.centerY()),
             orbit.radius() * hand.zoom(),
-            Palette.BODY),
+            Palette.SOLID),
         "the circle round the planet");
     assertTrue(
-        disc(shapes, hand.x(moon.x()), hand.y(moon.y()), moon.radius() * hand.zoom(), Palette.BODY),
+        disc(
+            shapes, hand.x(moon.x()), hand.y(moon.y()), moon.radius() * hand.zoom(), Palette.SOLID),
         "the moon at 20 s");
   }
 
@@ -260,7 +261,7 @@ class EditorDetailTest {
     boolean drawn = false;
     for (DrawList.Shape shape : editor.canvas(1280, 720).shapes()) {
       if (shape instanceof DrawList.Polyline line
-          && line.colour() == Palette.FLAME
+          && line.colour() == Palette.YELLOW
           && line.strength() == 0.8f) {
         drawn =
             Math.abs(line.x(line.size() - 1) - hand.x(end.x())) < PIXEL
@@ -291,7 +292,7 @@ class EditorDetailTest {
 
   private static DrawList.Disc planet(EditorSession editor) {
     for (DrawList.Shape shape : editor.canvas(1280, 720).shapes()) {
-      if (shape instanceof DrawList.Disc d && d.colour() == Palette.BODY && d.strength() == 1f) {
+      if (shape instanceof DrawList.Disc d && d.colour() == Palette.SOLID && d.strength() == 1f) {
         return d;
       }
     }
@@ -353,9 +354,9 @@ class EditorDetailTest {
     List<DrawList.Shape> shapes = editor.canvas(1280, 720).shapes();
     assertTrue(
         shapes.stream()
-            .anyMatch(s -> s instanceof DrawList.Polyline l && l.colour() == Palette.EMBER));
+            .anyMatch(s -> s instanceof DrawList.Polyline l && l.colour() == Palette.RED));
     assertTrue(
-        shapes.stream().anyMatch(s -> s instanceof DrawList.Dot d && d.colour() == Palette.WALL));
+        shapes.stream().anyMatch(s -> s instanceof DrawList.Dot d && d.colour() == Palette.SOLID));
   }
 
   @Test
@@ -385,11 +386,11 @@ class EditorDetailTest {
         double distance = Math.hypot(px - x, py - y);
         if (Math.abs(distance - boundary) > 2) {
           assertEquals(
-              distance < boundary ? Palette.EMBER : Palette.BODY,
+              distance < boundary ? Palette.RED : Palette.SOLID,
               arrow.colour(),
               "the arrow " + distance + " px from the planet, its boundary at " + boundary);
         }
-        if (arrow.colour() == Palette.EMBER) {
+        if (arrow.colour() == Palette.RED) {
           red++;
         } else {
           plain++;
@@ -419,9 +420,9 @@ class EditorDetailTest {
     assertEquals(800, Math.hypot(place.x() - 2500, place.y() - 1800), 1e-6);
     List<DrawList.Shape> shapes = editor.canvas(1280, 720).shapes();
     assertTrue(
-        disc(shapes, hand.x(2500), hand.y(1800), 800 * hand.zoom(), Palette.BODY), "the circle");
+        disc(shapes, hand.x(2500), hand.y(1800), 800 * hand.zoom(), Palette.SOLID), "the circle");
     assertTrue(
-        disc(shapes, hand.x(place.x()), hand.y(place.y()), 200 * hand.zoom(), Palette.BODY),
+        disc(shapes, hand.x(place.x()), hand.y(place.y()), 200 * hand.zoom(), Palette.SOLID),
         "the planet a quarter of the way round at 10 s");
   }
 
@@ -445,7 +446,7 @@ class EditorDetailTest {
             .anyMatch(
                 s ->
                     s instanceof DrawList.Disc d
-                        && d.colour() == Palette.BODY
+                        && d.colour() == Palette.SOLID
                         && Math.abs(d.x() - 100) < PIXEL
                         && Math.abs(d.y() - 65) < PIXEL
                         && Math.abs(d.radius() - 200 * map) < PIXEL),
@@ -455,7 +456,7 @@ class EditorDetailTest {
             .anyMatch(
                 s ->
                     s instanceof DrawList.Polyline l
-                        && l.colour() == Palette.WALL
+                        && l.colour() == Palette.SOLID
                         && Math.abs(l.x(0) - (100 + (1000 - level.width() / 2) * map)) < PIXEL),
         "the wall");
     double[] frame = frame(shapes);
@@ -472,7 +473,7 @@ class EditorDetailTest {
   /** The left, lower, right and upper edges of the overview map's frame of the canvas. */
   private static double[] frame(List<DrawList.Shape> shapes) {
     for (DrawList.Shape shape : shapes) {
-      if (shape instanceof DrawList.Polyline l && l.colour() == Palette.FLAME) {
+      if (shape instanceof DrawList.Polyline l && l.colour() == Palette.YELLOW) {
         double[] edges = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
         for (int i = 0; i < l.size(); i++) {
           edges[0] = Math.min(edges[0], l.x(i));

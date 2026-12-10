@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.utils.Disposable;
 import java.util.List;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
+import net.force2dev.fysix2.clientcore.api.Palette;
 
 /**
  * Runs the stages in order, each drawing into an off-screen target and reading the previous one.
@@ -16,6 +17,9 @@ import net.force2dev.fysix2.clientcore.api.FrameContext;
  * <p>Two targets are used in turn, so a pipeline of any length needs only two images.
  */
 public final class RenderPipeline implements Disposable {
+
+  /** The colour of empty space, which each target is cleared to. */
+  private static final Palette GROUND = Palette.BACKGROUND;
 
   private final int width;
   private final int height;
@@ -63,7 +67,7 @@ public final class RenderPipeline implements Disposable {
       target = useFirst ? first : second;
       useFirst = !useFirst;
       target.begin();
-      Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
+      Gdx.gl.glClearColor(GROUND.red(), GROUND.green(), GROUND.blue(), 1f);
       Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
       stage.render(context, input);
       target.end();

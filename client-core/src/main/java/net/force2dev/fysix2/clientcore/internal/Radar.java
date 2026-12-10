@@ -89,7 +89,7 @@ final class Radar {
             camera,
             width,
             height,
-            Palette.FLAME,
+            Palette.YELLOW,
             scale,
             out);
       }
@@ -102,7 +102,7 @@ final class Radar {
             camera,
             width,
             height,
-            Palette.LIGHT,
+            Palette.WHITE,
             scale,
             out);
       }
@@ -240,7 +240,7 @@ final class Radar {
             0.8f * fade));
     out.add(
         rectangle(
-            x0, y0, x0 + view.width() * k, y0 + view.height() * k, Palette.LIGHT, 0.35f * fade));
+            x0, y0, x0 + view.width() * k, y0 + view.height() * k, Palette.WHITE, 0.35f * fade));
     for (WallDef wall : view.walls()) {
       if (wall.id().startsWith(LevelChecks.EDGE_WALL_PREFIX)) {
         // The walls round the field lie just outside it; the radar draws the field's edge itself.
@@ -252,7 +252,7 @@ final class Radar {
         xy[i * 2] = (float) (x0 + points.get(i).x() * k);
         xy[i * 2 + 1] = (float) (y0 + points.get(i).y() * k);
       }
-      out.add(new DrawList.Polyline(xy, true, Palette.WALL, 0.8f * fade));
+      out.add(new DrawList.Polyline(xy, true, Palette.SOLID, 0.8f * fade));
     }
     for (int b = 0; b < view.bodyCount(); b++) {
       BodyState body = view.body(b);
@@ -262,7 +262,7 @@ final class Radar {
               (float) (y0 + body.y() * k),
               (float) Math.max(1.5 * scale, body.radius() * k),
               true,
-              Palette.BODY,
+              Palette.SOLID,
               0.9f * fade));
     }
     for (int f = 0; f < view.freeBodyCount(); f++) {
@@ -284,8 +284,8 @@ final class Radar {
               (float) ((mode ? free.kind() == FreeBodyState.Kind.CRYSTAL ? 3 : 5 : 2) * scale),
               free.kind() == FreeBodyState.Kind.FLAG
                   ? TeamMarks.colour(free.team())
-                  : mode ? Palette.LIGHT : Palette.SMOKE,
-              0.9f * fade));
+                  : Palette.WHITE,
+              (mode ? 0.9f : 0.9f * Palette.GREY) * fade));
     }
     MotherMarks.radar(view, x0, y0, k, scale, fade, out);
     // The bases, and a flag carried, over its carrier.
@@ -317,7 +317,7 @@ final class Radar {
               (float) (y0 + zone.y() * k),
               (float) Math.max(3 * scale, zone.outer() * k),
               false,
-              zone.holder() >= 0 ? TeamMarks.colour(zone.holder()) : Palette.LIGHT,
+              zone.holder() >= 0 ? TeamMarks.colour(zone.holder()) : Palette.WHITE,
               0.8f * fade));
     }
     // The part of the world the pane shows, kept inside the map.
@@ -329,7 +329,7 @@ final class Radar {
             y0 + clamp(camera.y() - halfHeight, view.height()) * k,
             x0 + clamp(camera.x() + halfWidth, view.width()) * k,
             y0 + clamp(camera.y() + halfHeight, view.height()) * k,
-            Palette.LIGHT,
+            Palette.WHITE,
             0.6f * fade));
     // The gates of a race, and larger the next gate of the pane's players: the goals (FX_R08.14).
     for (GateDef gate : gates) {
@@ -339,7 +339,7 @@ final class Radar {
               (float) (x0 + gate.x() * k),
               (float) (y0 + gate.y() * k),
               (float) ((goal ? 5 : 3) * scale),
-              Palette.LIGHT,
+              Palette.WHITE,
               (goal ? 1f : 0.5f) * fade));
     }
     // A mission's goals still to reach (FX_R10.08).
@@ -349,7 +349,7 @@ final class Radar {
               (float) (x0 + goal[0] * k),
               (float) (y0 + goal[1] * k),
               (float) (5 * scale),
-              Palette.FLAME,
+              Palette.YELLOW,
               fade));
     }
     for (int slot = 0; slot < view.shipCount(); slot++) {

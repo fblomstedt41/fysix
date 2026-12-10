@@ -164,7 +164,7 @@ final class MissionMarks {
               camera.screenY(mark[1], height),
               (float) (RING * camera.zoom()),
               false,
-              Palette.FLAME,
+              Palette.YELLOW,
               0.8f));
     }
   }

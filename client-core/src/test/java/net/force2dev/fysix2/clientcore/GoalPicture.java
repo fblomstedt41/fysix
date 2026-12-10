@@ -234,7 +234,7 @@ final class GoalPicture {
   private static List<DrawList.Disc> rings(GamePane pane) {
     List<DrawList.Disc> rings = new ArrayList<>();
     for (DrawList.Shape shape : pane.scene().shapes()) {
-      if (shape instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.FLAME) {
+      if (shape instanceof DrawList.Disc d && !d.filled() && d.colour() == Palette.YELLOW) {
         rings.add(d);
       }
     }
@@ -250,7 +250,7 @@ final class GoalPicture {
     for (DrawList.Shape shape : pane.overlay().shapes()) {
       if (shape instanceof DrawList.Polyline line
           && line.closed()
-          && line.colour() == Palette.LIGHT
+          && line.colour() == Palette.WHITE
           && line.size() == 4) {
         outlines.add(
             new double[] {
@@ -333,7 +333,7 @@ final class GoalPicture {
     double scale = (field[2] - field[0]) / view.width();
     List<Place> dotted = new ArrayList<>();
     for (DrawList.Shape mark : pane.overlay().shapes()) {
-      if (mark instanceof DrawList.Dot dot && dot.colour() == Palette.FLAME) {
+      if (mark instanceof DrawList.Dot dot && dot.colour() == Palette.YELLOW) {
         dotted.add(new Place((dot.x() - field[0]) / scale, (dot.y() - field[1]) / scale));
       }
     }

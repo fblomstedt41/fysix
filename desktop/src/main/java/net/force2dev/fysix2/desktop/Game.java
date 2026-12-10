@@ -28,6 +28,7 @@ import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.session.api.Replay;
 
@@ -39,6 +40,9 @@ import net.force2dev.fysix2.session.api.Replay;
 final class Game extends ApplicationAdapter {
 
   private static final Logger LOG = System.getLogger(Game.class.getName());
+
+  /** The colour of empty space, which the window is cleared to. */
+  private static final Palette GROUND = Palette.BACKGROUND;
 
   private final Consumer<LabSession.Flight> flights;
   private final Consumer<Replay> recordings;
@@ -149,7 +153,7 @@ final class Game extends ApplicationAdapter {
         Gdx.input.setInputProcessor(editor.input());
       }
       Gdx.gl.glViewport(0, 0, width, height);
-      Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
+      Gdx.gl.glClearColor(GROUND.red(), GROUND.green(), GROUND.blue(), 1f);
       Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
       editor.render(Gdx.graphics.getDeltaTime());
       return;
@@ -174,7 +178,7 @@ final class Game extends ApplicationAdapter {
       return;
     }
     Gdx.gl.glViewport(0, 0, width, height);
-    Gdx.gl.glClearColor(0f, 0f, 0.02f, 1f);
+    Gdx.gl.glClearColor(GROUND.red(), GROUND.green(), GROUND.blue(), 1f);
     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     double textScale = game.settings().textScale();
     if (game.matchVisible()) {
@@ -197,6 +201,7 @@ final class Game extends ApplicationAdapter {
     }
     MenuScreen menu = game.menu(width, height);
     if (menu != null) {
+      overlay.paint(game.menuArt(width, height), width, height);
       MenuPainter.paint(text, width, height, menu, textScale);
     }
   }

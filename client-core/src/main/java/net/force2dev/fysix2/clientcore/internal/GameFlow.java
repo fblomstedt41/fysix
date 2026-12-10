@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Action;
+import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.MenuKey;
@@ -1157,13 +1158,17 @@ public final class GameFlow {
     return lines;
   }
 
-  /** The text of a profile's colour. */
+  /**
+   * The text of a profile's colour. The profile file names the four colours as they were before
+   * style B, green, yellow, white and red, which now stand for the colours of players 1 to 4: mint,
+   * yellow, rose and indigo (docs/adr/0100); the file keeps its words, so that no profile changes.
+   */
   private static String colourKey(String colour) {
     return switch (colour) {
       case "yellow" -> "colour.yellow";
-      case "white" -> "colour.white";
-      case "red" -> "colour.red";
-      default -> "colour.green";
+      case "white" -> "colour.rose";
+      case "red" -> "colour.indigo";
+      default -> "colour.mint";
     };
   }
 
@@ -1425,6 +1430,17 @@ public final class GameFlow {
         fitted(menu.lines(), rows.size(), layout, texts),
         menu.help(),
         menu.side());
+  }
+
+  /**
+   * The line art behind the menu shown now (docs/adr/0100): the main menu's, or nothing.
+   *
+   * @param width the window's width in pixels
+   * @param height the window's height in pixels
+   * @return the shapes, in the window's pixels
+   */
+  public DrawList menuArt(int width, int height) {
+    return state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
   }
 
   /** How the lines under a menu's rows are shortened when there is not room for them all. */

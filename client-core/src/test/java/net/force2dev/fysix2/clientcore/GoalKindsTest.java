@@ -412,7 +412,7 @@ class GoalKindsTest {
         view,
         GoalPicture.marks(mission, level, view),
         List.of(0),
-        List.of(Palette.SHIP),
+        List.of(Palette.MINT),
         when);
     game.session.frame(GameSessionTest.FRAME);
   }

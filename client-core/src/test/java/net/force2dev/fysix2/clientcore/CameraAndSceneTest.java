@@ -106,7 +106,7 @@ class CameraAndSceneTest {
         SceneBuilder.build(
             sim.view(), 0, camera, new Particles(10, 1), ClientFixtures.ship(), W, H);
     DrawList.Polyline ship = (DrawList.Polyline) list.shapes().get(list.shapes().size() - 1);
-    assertEquals(Palette.SHIP, ship.colour());
+    assertEquals(Palette.MINT, ship.colour());
     // Nose 7 e ahead of the centre at zoom 2, pointing right.
     assertEquals(640 + 14, ship.x(0), 1e-3);
     assertEquals(360, ship.y(0), 1e-3);
@@ -144,24 +144,29 @@ class CameraAndSceneTest {
     int wall = -1;
     int stone = -1;
     int firstExhaust = -1;
+    // Planets and walls share the colour of what is solid and are told apart by shape: a body is
+    // a circle, a wall a closed outline (docs/adr/0100). Stars and the hottest exhaust are both
+    // white dots; the stars are those before the first body.
     for (int i = 0; i < shapes.size(); i++) {
       DrawList.Shape shape = shapes.get(i);
-      if (shape instanceof DrawList.Dot && shape.colour() == Palette.LIGHT) {
+      if (shape instanceof DrawList.Dot && shape.colour() == Palette.WHITE && firstBody < 0) {
         lastStar = i;
-      } else if (shape.colour() == Palette.BODY && firstBody < 0) {
-        firstBody = i;
-      } else if (shape.colour() == Palette.WALL) {
+      } else if (shape instanceof DrawList.Disc && shape.colour() == Palette.SOLID) {
+        firstBody = firstBody < 0 ? i : firstBody;
+      } else if (shape instanceof DrawList.Polyline line
+          && line.closed()
+          && shape.colour() == Palette.SOLID) {
         wall = i;
-      } else if (shape instanceof DrawList.Disc && shape.colour() == Palette.SMOKE) {
+      } else if (shape instanceof DrawList.Disc && shape.colour() == Palette.WHITE) {
         stone = i;
-      } else if (shape instanceof DrawList.Dot && firstExhaust < 0) {
+      } else if (shape instanceof DrawList.Dot && stone >= 0 && firstExhaust < 0) {
         firstExhaust = i;
       }
     }
     assertTrue(lastStar >= 0 && firstBody > lastStar, "bodies are drawn over the stars");
     assertTrue(wall > firstBody && stone > wall, "then walls, then loose objects");
     assertTrue(firstExhaust > stone, "then exhaust");
-    assertEquals(Palette.SHIP, shapes.get(shapes.size() - 1).colour(), "the ship is on top");
+    assertEquals(Palette.MINT, shapes.get(shapes.size() - 1).colour(), "the ship is on top");
   }
 
   @Test
@@ -178,8 +183,9 @@ class CameraAndSceneTest {
         SceneBuilder.build(sim.view(), 0, normal, particles, ClientFixtures.ship(), W, H);
     DrawList two =
         SceneBuilder.build(sim.view(), 0, dense, particles, ClientFixtures.ship(), 2 * W, 2 * H);
-    assertEquals(1f, one.lineWidth(), 0f);
-    assertEquals(2f, two.lineWidth(), 0f, "lines are twice as wide, so they look the same");
+    // Style B's lines are 1.6 pixels wide at the reference height (docs/adr/0100).
+    assertEquals(1.6f, one.lineWidth(), 1e-6f);
+    assertEquals(3.2f, two.lineWidth(), 1e-6f, "lines are twice as wide, so they look the same");
     assertEquals(one.shapes().size(), two.shapes().size());
     for (int i = 0; i < one.shapes().size(); i++) {
       switch (one.shapes().get(i)) {
@@ -234,7 +240,7 @@ class CameraAndSceneTest {
 
   private static DrawList.Disc stone(DrawList list) {
     for (DrawList.Shape shape : list.shapes()) {
-      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.SMOKE) {
+      if (shape instanceof DrawList.Disc disc && disc.colour() == Palette.WHITE) {
         return disc;
       }
     }
@@ -286,7 +292,7 @@ class CameraAndSceneTest {
         assertEquals(1f, disc.strength(), 0f);
         assertEquals(300f, disc.radius(), 1e-3f);
         cover = i;
-      } else if (shapes.get(i) instanceof DrawList.Dot dot && dot.colour() == Palette.LIGHT) {
+      } else if (shapes.get(i) instanceof DrawList.Dot dot && dot.colour() == Palette.WHITE) {
         lastStar = i;
       }
     }
@@ -343,8 +349,8 @@ class CameraAndSceneTest {
     DrawList atStep = SceneBuilder.build(sim.view(), 0, camera, none, ClientFixtures.ship(), W, H);
     DrawList halfway =
         SceneBuilder.build(sim.view(), 0.5, camera, none, ClientFixtures.ship(), W, H);
-    DrawList.Disc before = disc(atStep, Palette.BODY);
-    DrawList.Disc after = disc(halfway, Palette.BODY);
+    DrawList.Disc before = disc(atStep, Palette.SOLID);
+    DrawList.Disc after = disc(halfway, Palette.SOLID);
     assertEquals(moon.velocityX() / 240 * 4, after.x() - before.x(), 1e-3);
     assertEquals(moon.velocityY() / 240 * 4, after.y() - before.y(), 1e-3);
   }
@@ -392,10 +398,14 @@ class CameraAndSceneTest {
     DrawList scene =
         SceneBuilder.build(
             sim.view(), 0, camera, new Particles(10, 1), ClientFixtures.ship(), W, H);
-    assertEquals(640.08f, disc(scene, Palette.BODY).x(), 1e-4f, "the body");
+    assertEquals(640.08f, disc(scene, Palette.SOLID).x(), 1e-4f, "the body");
     float wallLeft = Float.MAX_VALUE;
     for (DrawList.Shape shape : scene.shapes()) {
-      if (shape.colour() == Palette.WALL && shape instanceof DrawList.Polyline line) {
+      // The wall is the closed outline; the body's reach is drawn in open dashes of the same
+      // colour.
+      if (shape.colour() == Palette.SOLID
+          && shape instanceof DrawList.Polyline line
+          && line.closed()) {
         for (int i = 0; i < line.size(); i++) {
           wallLeft = Math.min(wallLeft, line.x(i));
         }
@@ -432,9 +442,9 @@ class CameraAndSceneTest {
     DrawList.Polyline outline = null;
     int circles = 0;
     for (DrawList.Shape shape : scene.shapes()) {
-      if (shape.colour() == Palette.SMOKE && shape instanceof DrawList.Polyline line) {
+      if (shape.colour() == Palette.WHITE && shape instanceof DrawList.Polyline line) {
         outline = line;
-      } else if (shape.colour() == Palette.SMOKE && shape instanceof DrawList.Disc) {
+      } else if (shape.colour() == Palette.WHITE && shape instanceof DrawList.Disc) {
         circles++;
       }
     }

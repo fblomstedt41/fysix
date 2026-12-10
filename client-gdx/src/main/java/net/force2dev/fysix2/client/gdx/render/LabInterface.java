@@ -43,13 +43,13 @@ public final class LabInterface {
     float scale = Math.max(1f, height / REFERENCE_HEIGHT);
     float margin = MARGIN * scale;
     text.begin(width, height, scale);
-    float below = text.lines(status, margin, height - margin, Palette.LIGHT, 0.9f);
+    float below = text.lines(status, margin, height - margin, Palette.WHITE, 0.9f);
     if (!panel.isEmpty()) {
-      below = text.lines(List.of("", panelHelp), margin, below, Palette.LIGHT, 0.6f);
-      text.lines(panel, margin, below, Palette.FLAME, 0.9f);
-      text.lines(panelValues, margin + VALUE_COLUMN * scale, below, Palette.FLAME, 0.9f);
+      below = text.lines(List.of("", panelHelp), margin, below, Palette.WHITE, 0.6f);
+      text.lines(panel, margin, below, Palette.YELLOW, 0.9f);
+      text.lines(panelValues, margin + VALUE_COLUMN * scale, below, Palette.YELLOW, 0.9f);
     }
-    text.lines(List.of(help), margin, margin + 16 * scale, Palette.LIGHT, 0.5f);
+    text.lines(List.of(help), margin, margin + 16 * scale, Palette.WHITE, 0.5f);
     text.end();
   }
 
@@ -65,7 +65,7 @@ public final class LabInterface {
     float scale = Math.max(1f, height / REFERENCE_HEIGHT);
     float margin = MARGIN * scale;
     text.begin(width, height, scale);
-    text.lines(lines, margin, height - margin, Palette.EMBER, 1f);
+    text.lines(lines, margin, height - margin, Palette.RED, 1f);
     text.end();
   }
 }

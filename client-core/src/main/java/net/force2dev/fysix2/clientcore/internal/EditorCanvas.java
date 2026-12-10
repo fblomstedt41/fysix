@@ -67,7 +67,7 @@ final class EditorCanvas {
                   camera.screenY(listed.y(), m.height),
                   (float) (size + GROUP_RING * scale),
                   false,
-                  Palette.FLAME,
+                  Palette.YELLOW,
                   0.9f));
         }
       }
@@ -78,9 +78,9 @@ final class EditorCanvas {
       float y = camera.screenY(place.y(), m.height);
       float arm = (float) (GROUP_RING * scale);
       out.add(
-          new DrawList.Polyline(new float[] {x - arm, y, x + arm, y}, false, Palette.FLAME, 1f));
+          new DrawList.Polyline(new float[] {x - arm, y, x + arm, y}, false, Palette.YELLOW, 1f));
       out.add(
-          new DrawList.Polyline(new float[] {x, y - arm, x, y + arm}, false, Palette.FLAME, 1f));
+          new DrawList.Polyline(new float[] {x, y - arm, x, y + arm}, false, Palette.YELLOW, 1f));
     }
   }
 
@@ -96,7 +96,7 @@ final class EditorCanvas {
     PhysicsAids aids = m.aids();
 
     grid(m, level, camera, out);
-    out.add(rectangle(camera, w, h, 0, 0, level.width(), level.height(), Palette.LIGHT, 0.5f));
+    out.add(rectangle(camera, w, h, 0, 0, level.width(), level.height(), Palette.WHITE, 0.5f));
     mirrorLines(m, level, camera, out);
     if (m.field && aids != null) {
       field(m, aids, camera, scale, out);
@@ -114,7 +114,7 @@ final class EditorCanvas {
                 camera.screenY(enemy.y(), h),
                 (float) (GROUP_RING * scale),
                 false,
-                Palette.FLAME,
+                Palette.YELLOW,
                 0.9f));
       }
     }
@@ -132,9 +132,9 @@ final class EditorCanvas {
         SceneBuilder.addAir(
             x, y, (float) ((body.radius() + body.atmosphere().height()) * m.zoom), out);
       }
-      out.add(new DrawList.Disc(x, y, radius, true, Palette.BODY, 0.18f));
-      out.add(new DrawList.Disc(x, y, radius, false, Palette.BODY, 1f));
-      out.add(new DrawList.Disc(x, y, (float) (body.range() * m.zoom), false, Palette.BODY, 0.1f));
+      out.add(new DrawList.Disc(x, y, radius, true, Palette.SOLID, 0.18f));
+      out.add(new DrawList.Disc(x, y, radius, false, Palette.SOLID, 1f));
+      out.add(new DrawList.Disc(x, y, (float) (body.range() * m.zoom), false, Palette.SOLID, 0.1f));
       BodyPlace.Circle orbit = places == null ? null : places.get(i).orbit();
       if (orbit != null) {
         out.add(
@@ -143,13 +143,13 @@ final class EditorCanvas {
                 camera.screenY(orbit.centerY(), h),
                 (float) (orbit.radius() * m.zoom),
                 false,
-                Palette.BODY,
+                Palette.SOLID,
                 0.35f));
       }
     }
     for (WallDef wall : level.walls()) {
       // As the game draws walls: red when they hurt more, dotted when they bounce more.
-      Palette colour = wall.material().damage() > 1 ? Palette.EMBER : Palette.WALL;
+      Palette colour = wall.material().damage() > 1 ? Palette.RED : Palette.SOLID;
       float[] xy = screen(wall.points(), camera, w, h);
       out.add(new DrawList.Polyline(xy, true, colour, 1f));
       if (wall.material().bounce() > 1) {
@@ -162,14 +162,19 @@ final class EditorCanvas {
       if (free.shape().isEmpty()) {
         out.add(
             new DrawList.Disc(
-                x, y, (float) Math.max(2, free.radius() * m.zoom), false, Palette.SMOKE, 1f));
+                x,
+                y,
+                (float) Math.max(2, free.radius() * m.zoom),
+                false,
+                Palette.WHITE,
+                Palette.GREY));
       } else {
         float[] xy = new float[free.shape().size() * 2];
         for (int k = 0; k < free.shape().size(); k++) {
           xy[k * 2] = camera.screenX(free.x() + free.shape().get(k).x(), w);
           xy[k * 2 + 1] = camera.screenY(free.y() + free.shape().get(k).y(), h);
         }
-        out.add(new DrawList.Polyline(xy, true, Palette.SMOKE, 1f));
+        out.add(new DrawList.Polyline(xy, true, Palette.WHITE, Palette.GREY));
       }
     }
     for (SpawnDef spawn : level.spawns()) {
@@ -195,12 +200,14 @@ final class EditorCanvas {
     for (double x = Math.ceil(left / EditorModel.GRID) * EditorModel.GRID;
         x <= right;
         x += EditorModel.GRID) {
-      out.add(line(camera, m.width, m.height, x, bottom, x, top, Palette.SMOKE, 0.12f));
+      out.add(
+          line(camera, m.width, m.height, x, bottom, x, top, Palette.WHITE, 0.12f * Palette.GREY));
     }
     for (double y = Math.ceil(bottom / EditorModel.GRID) * EditorModel.GRID;
         y <= top;
         y += EditorModel.GRID) {
-      out.add(line(camera, m.width, m.height, left, y, right, y, Palette.SMOKE, 0.12f));
+      out.add(
+          line(camera, m.width, m.height, left, y, right, y, Palette.WHITE, 0.12f * Palette.GREY));
     }
   }
 
@@ -209,10 +216,10 @@ final class EditorCanvas {
     double cx = level.width() / 2;
     double cy = level.height() / 2;
     if (symmetry == Symmetry.LEFT_RIGHT || symmetry == Symmetry.QUARTERS) {
-      out.add(line(camera, m.width, m.height, cx, 0, cx, level.height(), Palette.FLAME, 0.4f));
+      out.add(line(camera, m.width, m.height, cx, 0, cx, level.height(), Palette.YELLOW, 0.4f));
     }
     if (symmetry == Symmetry.TOP_BOTTOM || symmetry == Symmetry.QUARTERS) {
-      out.add(line(camera, m.width, m.height, 0, cy, level.width(), cy, Palette.FLAME, 0.4f));
+      out.add(line(camera, m.width, m.height, 0, cy, level.width(), cy, Palette.YELLOW, 0.4f));
     }
     if (symmetry == Symmetry.HALF_TURN) {
       out.add(
@@ -221,7 +228,7 @@ final class EditorCanvas {
               camera.screenY(cy, m.height),
               (float) MARK,
               false,
-              Palette.FLAME,
+              Palette.YELLOW,
               0.6f));
     }
   }
@@ -247,18 +254,18 @@ final class EditorCanvas {
           sample.pullY(),
           ARROW_PER_PULL,
           scale,
-          sample.beyondEngine() ? Palette.EMBER : Palette.BODY,
+          sample.beyondEngine() ? Palette.RED : Palette.SOLID,
           out);
     }
     for (GravitySource source : aids.sources(m.time)) {
       float x = camera.screenX(source.x(), m.width);
       float y = camera.screenY(source.y(), m.height);
       out.add(
-          new DrawList.Disc(x, y, (float) (source.range() * m.zoom), false, Palette.LIGHT, 0.3f));
+          new DrawList.Disc(x, y, (float) (source.range() * m.zoom), false, Palette.WHITE, 0.3f));
       if (source.engineBoundary() > 0) {
         out.add(
             new DrawList.Disc(
-                x, y, (float) (source.engineBoundary() * m.zoom), false, Palette.EMBER, 0.8f));
+                x, y, (float) (source.engineBoundary() * m.zoom), false, Palette.RED, 0.8f));
       }
     }
   }
@@ -270,7 +277,7 @@ final class EditorCanvas {
     }
     float x = camera.screenX(m.probeFrom.x(), m.width);
     float y = camera.screenY(m.probeFrom.y(), m.height);
-    out.add(new DrawList.Disc(x, y, (float) (3 * scale), true, Palette.FLAME, 1f));
+    out.add(new DrawList.Disc(x, y, (float) (3 * scale), true, Palette.YELLOW, 1f));
     Point velocity = m.probeVelocity;
     if (velocity.x() != 0 || velocity.y() != 0) {
       SceneBuilder.addHeadedLine(
@@ -279,7 +286,7 @@ final class EditorCanvas {
           camera.screenX(m.probeFrom.x() + velocity.x(), m.width),
           camera.screenY(m.probeFrom.y() + velocity.y(), m.height),
           scale,
-          Palette.FLAME,
+          Palette.YELLOW,
           0.6f,
           out);
     }
@@ -306,7 +313,16 @@ final class EditorCanvas {
     }
     LevelDef level = m.document.level();
     SceneBuilder.addLine(
-        xs, ys, level.width(), level.height(), camera, m.width, m.height, Palette.FLAME, 0.8f, out);
+        xs,
+        ys,
+        level.width(),
+        level.height(),
+        camera,
+        m.width,
+        m.height,
+        Palette.YELLOW,
+        0.8f,
+        out);
   }
 
   /** The chosen objects: a box round each, and the corners of one chosen wall, zone or path. */
@@ -329,7 +345,7 @@ final class EditorCanvas {
               centre.y() - halfHeight,
               centre.x() + halfWidth,
               centre.y() + halfHeight,
-              Palette.FLAME,
+              Palette.YELLOW,
               0.9f));
     }
     List<Point> corners = m.pointer.chosenCorners();
@@ -340,7 +356,7 @@ final class EditorCanvas {
                 camera.screenX(corner.x(), m.width),
                 camera.screenY(corner.y(), m.height),
                 (float) (MARK * scale * 0.7),
-                Palette.FLAME,
+                Palette.YELLOW,
                 1f));
       }
     }
@@ -362,7 +378,7 @@ final class EditorCanvas {
               p.drawing.get(p.drawing.size() - 1), m.worldX(m.cursorX), m.worldY(m.cursorY));
       xy[p.drawing.size() * 2] = camera.screenX(next.x(), m.width);
       xy[p.drawing.size() * 2 + 1] = camera.screenY(next.y(), m.height);
-      out.add(new DrawList.Polyline(xy, false, Palette.FLAME, 1f));
+      out.add(new DrawList.Polyline(xy, false, Palette.YELLOW, 1f));
     }
     switch (p.drag) {
       case BOX ->
@@ -370,7 +386,7 @@ final class EditorCanvas {
               new DrawList.Polyline(
                   new float[] {p.downX, p.downY, p.nowX, p.downY, p.nowX, p.nowY, p.downX, p.nowY},
                   true,
-                  Palette.LIGHT,
+                  Palette.WHITE,
                   0.6f));
       case MOVE -> {
         Point offset = p.moveOffset();
@@ -388,7 +404,7 @@ final class EditorCanvas {
                   y - half,
                   x + half,
                   y + half,
-                  Palette.FLAME,
+                  Palette.YELLOW,
                   0.5f));
         }
       }
@@ -397,10 +413,10 @@ final class EditorCanvas {
         float cy = camera.screenY(p.pivotY, m.height);
         out.add(
             new DrawList.Polyline(
-                new float[] {cx, cy, p.nowX, p.nowY}, false, Palette.FLAME, 0.7f));
+                new float[] {cx, cy, p.nowX, p.nowY}, false, Palette.YELLOW, 0.7f));
         out.add(
             new DrawList.Disc(
-                cx, cy, (float) Math.hypot(p.nowX - cx, p.nowY - cy), false, Palette.FLAME, 0.3f));
+                cx, cy, (float) Math.hypot(p.nowX - cx, p.nowY - cy), false, Palette.YELLOW, 0.3f));
       }
       default -> {
         // Nothing is being dragged.
@@ -435,16 +451,19 @@ final class EditorCanvas {
     }
     out.add(
         new DrawList.Polyline(
-            new float[] {0, 0, width, 0, width, height, 0, height}, true, Palette.SMOKE, 1f));
+            new float[] {0, 0, width, 0, width, height, 0, height},
+            true,
+            Palette.WHITE,
+            Palette.GREY));
     LevelDef level = m.document.level();
     CameraState camera = overviewCamera(level, width, height);
     double zoom = camera.zoom();
     out.add(
-        rectangle(camera, width, height, 0, 0, level.width(), level.height(), Palette.LIGHT, 0.6f));
+        rectangle(camera, width, height, 0, 0, level.width(), level.height(), Palette.WHITE, 0.6f));
     for (WallDef wall : level.walls()) {
       out.add(
           new DrawList.Polyline(
-              screen(wall.points(), camera, width, height), true, Palette.WALL, 0.8f));
+              screen(wall.points(), camera, width, height), true, Palette.SOLID, 0.8f));
     }
     for (int i = 0; i < level.bodies().size(); i++) {
       BodyDef body = level.bodies().get(i);
@@ -455,7 +474,7 @@ final class EditorCanvas {
               camera.screenY(at.y(), height),
               (float) Math.max(1.5, body.radius() * zoom),
               true,
-              Palette.BODY,
+              Palette.SOLID,
               0.8f));
     }
     for (SpawnDef spawn : level.spawns()) {
@@ -464,7 +483,7 @@ final class EditorCanvas {
               camera.screenX(spawn.x(), width),
               camera.screenY(spawn.y(), height),
               3f,
-              Palette.SHIP,
+              Palette.MINT,
               1f));
     }
     out.add(
@@ -476,7 +495,7 @@ final class EditorCanvas {
             m.worldY(0),
             m.worldX(m.width),
             m.worldY(m.height),
-            Palette.FLAME,
+            Palette.YELLOW,
             0.9f));
     return out;
   }
@@ -523,7 +542,7 @@ final class EditorCanvas {
       xy[i * 2] = x + (float) (Math.cos(heading + angles[i]) * lengths[i]);
       xy[i * 2 + 1] = y + (float) (Math.sin(heading + angles[i]) * lengths[i]);
     }
-    out.add(new DrawList.Polyline(xy, true, Palette.SHIP, 1f));
+    out.add(new DrawList.Polyline(xy, true, Palette.MINT, 1f));
   }
 
   /** A gate: a line across its direction, with a chevron the way it is passed. */
@@ -541,7 +560,7 @@ final class EditorCanvas {
             gate.y() - hy,
             gate.x() + hx,
             gate.y() + hy,
-            Palette.LIGHT,
+            Palette.WHITE,
             1f));
     double size = gate.width() / 8;
     out.add(
@@ -555,7 +574,7 @@ final class EditorCanvas {
               camera.screenY(gate.y() - dirY * size - hy / 4, h)
             },
             false,
-            Palette.LIGHT,
+            Palette.WHITE,
             1f));
   }
 

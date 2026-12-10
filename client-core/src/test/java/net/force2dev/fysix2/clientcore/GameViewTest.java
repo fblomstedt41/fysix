@@ -198,17 +198,17 @@ class GameViewTest {
     // Player 1 green: the outline alone. Player 2 yellow: the outline and a dot. Small as they are
     // here, both also have a ring and an arrow.
     List<DrawList.Shape> green =
-        scene.shapes().stream().filter(shape -> shape.colour() == Palette.SHIP).toList();
+        scene.shapes().stream().filter(shape -> shape.colour() == Palette.MINT).toList();
     List<DrawList.Shape> yellow =
         scene.shapes().stream()
-            .filter(shape -> shape.colour() == Palette.FLAME && !(shape instanceof DrawList.Dot))
+            .filter(shape -> shape.colour() == Palette.YELLOW && !(shape instanceof DrawList.Dot))
             .toList();
     assertEquals(
         1,
         green.stream().filter(shape -> shape instanceof DrawList.Polyline p && p.closed()).count(),
         "one outline");
     assertTrue(yellow.stream().anyMatch(shape -> shape instanceof DrawList.Disc d && d.filled()));
-    assertTrue(shapesIn(scene, Palette.SHIP) >= 1 && shapesIn(scene, Palette.FLAME) >= 2);
+    assertTrue(shapesIn(scene, Palette.MINT) >= 1 && shapesIn(scene, Palette.YELLOW) >= 2);
   }
 
   @Test
@@ -231,8 +231,8 @@ class GameViewTest {
             "Mål")) {
       assertTrue(all.contains(part), part + " in " + all);
     }
-    assertEquals(Palette.SHIP, hud.colour());
-    assertEquals(Palette.FLAME, cave.panes().get(0).hud().get(1).colour());
+    assertEquals(Palette.MINT, hud.colour());
+    assertEquals(Palette.YELLOW, cave.panes().get(0).hud().get(1).colour());
   }
 
   @Test
@@ -363,7 +363,7 @@ class GameViewTest {
     Duel cave = new Duel("grottan", "modern", 2);
     cave.frames(1);
     DrawList scene = cave.panes().get(0).scene();
-    for (Palette colour : List.of(Palette.SHIP, Palette.FLAME)) {
+    for (Palette colour : List.of(Palette.MINT, Palette.YELLOW)) {
       assertTrue(
           scene.shapes().stream()
               .anyMatch(s -> s.colour() == colour && s instanceof DrawList.Disc d && !d.filled()),
@@ -437,8 +437,8 @@ class GameViewTest {
             twins.sim.view().ship(0).y() - twins.sim.view().ship(1).y());
     assertTrue(apart > 1000, "still far apart: " + apart);
     DrawList scene = twins.panes().get(0).scene();
-    assertTrue(outlineInside(scene, Palette.SHIP, 1280, 720), "player 1 in the picture");
-    assertTrue(outlineInside(scene, Palette.FLAME, 1280, 720), "player 2 in the picture");
+    assertTrue(outlineInside(scene, Palette.MINT, 1280, 720), "player 1 in the picture");
+    assertTrue(outlineInside(scene, Palette.YELLOW, 1280, 720), "player 2 in the picture");
   }
 
   @Test
@@ -518,7 +518,7 @@ class GameViewTest {
   /** The span of the first player's ship as drawn in its own pane, in pixels. */
   private static double shipSpan(DrawList scene) {
     for (DrawList.Shape shape : scene.shapes()) {
-      if (shape.colour() == Palette.SHIP
+      if (shape.colour() == Palette.MINT
           && shape instanceof DrawList.Polyline line
           && line.closed()) {
         double minX = Double.MAX_VALUE;
@@ -613,12 +613,12 @@ class GameViewTest {
     duel.frames(2);
     // The ships stand still, so the camera does too: only the shot moves between steps.
     float atStep =
-        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP).x();
+        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.MINT).x();
     float halfway =
-        dot(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP).x();
+        dot(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.MINT).x();
     duel.sim.step(new TickInput(duel.sim.tick(), duel.controls, List.of()), e -> {});
     float nextStep =
-        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP).x();
+        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.MINT).x();
     assertTrue(nextStep - atStep > 1, "the shot moves on screen: " + (nextStep - atStep));
     assertEquals((nextStep - atStep) / 2, halfway - atStep, 1e-3, "half a step, half the way");
   }
@@ -635,11 +635,11 @@ class GameViewTest {
     double youngStrength = 0;
     double oldStrength = 0;
     for (DrawList.Shape shape : scene.shapes()) {
-      if (shape instanceof DrawList.Dot dot && dot.colour() == Palette.FLAME) {
+      if (shape instanceof DrawList.Dot dot && dot.colour() == Palette.YELLOW) {
         young++;
         youngStrength += dot.strength();
       } else if (shape instanceof DrawList.Dot dot
-          && (dot.colour() == Palette.EMBER || dot.colour() == Palette.SMOKE)) {
+          && (dot.colour() == Palette.RED || dot.colour() == Palette.WHITE)) {
         old++;
         oldStrength += dot.strength();
       }
@@ -726,9 +726,9 @@ class GameViewTest {
     assertEquals(1, duel.panes().size(), "one shared pane");
     assertTrue(duel.sim.view().ship(0).velocityX() > 100, "the ships are moving");
     float atStep =
-        noseX(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+        noseX(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.MINT);
     float halfway =
-        noseX(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP);
+        noseX(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.MINT);
     assertEquals(atStep, halfway, 1e-3, "the camera moved on with the ships");
   }
 
@@ -770,9 +770,9 @@ class GameViewTest {
     assertEquals(1, duel.panes().size(), "one shared pane");
     assertTrue(duel.sim.view().ship(0).velocityY() > 100, "the ships are moving up");
     float atStep =
-        noseY(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+        noseY(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.MINT);
     float halfway =
-        noseY(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP);
+        noseY(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.MINT);
     assertEquals(atStep, halfway, 1e-3, "the camera moved up with the ships");
   }
 
@@ -788,12 +788,12 @@ class GameViewTest {
     duel.frames(90);
     assertEquals(1, duel.panes().size(), "one shared pane");
     float atStep =
-        noseY(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+        noseY(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.MINT);
     float halfway =
-        noseY(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP);
+        noseY(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.MINT);
     duel.sim.step(new TickInput(duel.sim.tick(), duel.controls, List.of()), e -> {});
     float nextStep =
-        noseY(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+        noseY(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.MINT);
     assertTrue(nextStep - atStep > 0.5, "the ship moves up on screen: " + (nextStep - atStep));
     assertEquals(
         0.5, (halfway - atStep) / (nextStep - atStep), 0.02, "half a step, about half the way");
@@ -811,12 +811,12 @@ class GameViewTest {
     duel.frames(2);
     // The ships stand still, so the camera does too: only the shot moves between steps.
     float atStep =
-        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP).y();
+        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.MINT).y();
     float halfway =
-        dot(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP).y();
+        dot(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.MINT).y();
     duel.sim.step(new TickInput(duel.sim.tick(), duel.controls, List.of()), e -> {});
     float nextStep =
-        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP).y();
+        dot(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.MINT).y();
     assertTrue(nextStep - atStep > 1, "the shot moves up on screen: " + (nextStep - atStep));
     assertEquals((nextStep - atStep) / 2, halfway - atStep, 1e-3, "half a step, half the way");
   }
@@ -831,7 +831,7 @@ class GameViewTest {
     DrawList scene = duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene();
     DrawList.Disc ring =
         scene.shapes().stream()
-            .filter(s -> s.colour() == Palette.SHIP && s instanceof DrawList.Disc d && !d.filled())
+            .filter(s -> s.colour() == Palette.MINT && s instanceof DrawList.Disc d && !d.filled())
             .map(DrawList.Disc.class::cast)
             .findFirst()
             .orElseThrow();
@@ -839,7 +839,7 @@ class GameViewTest {
         scene.shapes().stream()
             .filter(
                 s ->
-                    s.colour() == Palette.SHIP && s instanceof DrawList.Polyline p && p.size() == 5)
+                    s.colour() == Palette.MINT && s instanceof DrawList.Polyline p && p.size() == 5)
             .map(DrawList.Polyline.class::cast)
             .findFirst()
             .orElseThrow();
@@ -952,9 +952,9 @@ class GameViewTest {
     double rate = duel.sim.view().ship(0).turnRate();
     assertTrue(Math.abs(rate) > 1, "turning: " + rate);
     double atStep =
-        headingOf(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.SHIP);
+        headingOf(duel.view.panes(duel.sim.view(), 0, 1280, 720).get(0).scene(), Palette.MINT);
     double halfway =
-        headingOf(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.SHIP);
+        headingOf(duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene(), Palette.MINT);
     assertEquals(
         rate / 240, Math.IEEEremainder(halfway - atStep, 2 * Math.PI), 1e-4, "half a step's turn");
   }
@@ -977,7 +977,7 @@ class GameViewTest {
       double span = 0;
       boolean ring = false;
       for (DrawList.Shape shape : scene.shapes()) {
-        if (shape.colour() == Palette.SHIP
+        if (shape.colour() == Palette.MINT
             && shape instanceof DrawList.Polyline line
             && line.closed()) {
           float min = Float.MAX_VALUE;
@@ -988,7 +988,7 @@ class GameViewTest {
           }
           span = Math.max(span, max - min);
         }
-        ring |= shape.colour() == Palette.SHIP && shape instanceof DrawList.Disc d && !d.filled();
+        ring |= shape.colour() == Palette.MINT && shape instanceof DrawList.Disc d && !d.filled();
       }
       assertTrue(span >= 6 * scale - 1e-3, "never shorter than six pixels: " + span);
       if (span < 12 * scale - 0.5) {
@@ -1044,7 +1044,7 @@ class GameViewTest {
       List<float[]> shapes = new ArrayList<>();
       for (DrawList.Shape shape :
           duel.view.panes(duel.sim.view(), 0.5, 1280, 720).get(0).scene().shapes()) {
-        if (shape instanceof DrawList.Dot dot && dot.colour() != Palette.LIGHT) {
+        if (shape instanceof DrawList.Dot dot && dot.colour() != Palette.WHITE) {
           shapes.add(new float[] {dot.x(), dot.y()});
         } else if (shape instanceof DrawList.Polyline line) {
           for (int i = 0; i < line.size(); i++) {
@@ -1118,11 +1118,11 @@ class GameViewTest {
     DrawList.Disc ring = null;
     DrawList.Polyline arrow = null;
     for (DrawList.Shape shape : scene.shapes()) {
-      if (shape.colour() == Palette.SHIP && shape instanceof DrawList.Disc d && !d.filled()) {
+      if (shape.colour() == Palette.MINT && shape instanceof DrawList.Disc d && !d.filled()) {
         ring = d;
       } else if (ring != null
           && arrow == null
-          && shape.colour() == Palette.SHIP
+          && shape.colour() == Palette.MINT
           && shape instanceof DrawList.Polyline line
           && !line.closed()) {
         arrow = line;
@@ -1210,11 +1210,21 @@ class GameViewTest {
   private static double flashRadius(DrawList scene) {
     double largest = 0;
     for (DrawList.Shape shape : scene.shapes()) {
-      if (shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.LIGHT) {
+      if (shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.WHITE) {
         largest = Math.max(largest, disc.radius());
       }
     }
     return largest;
+  }
+
+  /** How many of a duel's particles in flight are smoke, or are not. */
+  private static long particles(Duel duel, boolean smoke) {
+    var particles = duel.view.particles();
+    long count = 0;
+    for (int i = 0; i < particles.count(); i++) {
+      count += particles.smoke(i) == smoke ? 1 : 0;
+    }
+    return count;
   }
 
   private static long dotsIn(DrawList scene, Palette colour) {
@@ -1245,8 +1255,10 @@ class GameViewTest {
       explode(duel, 5000, 10_150, impulses[k]);
       DrawList scene = duel.panes().get(0).scene();
       flash[k] = flashRadius(scene);
-      sparks[k] = dotsIn(scene, Palette.FLAME);
-      smoke[k] = dotsIn(scene, Palette.SMOKE);
+      // Young sparks are white and smoke is faint white, as stars are (docs/adr/0100): both are
+      // counted in the store, and drawn as every particle is (CameraAndSceneTest).
+      sparks[k] = particles(duel, false);
+      smoke[k] = particles(duel, true);
       shake[k] = duel.view.shake(0);
     }
     for (int k = 1; k < 3; k++) {
@@ -1278,7 +1290,7 @@ class GameViewTest {
       duel.frames(2);
       explode(duel, 5000, 10_150, 2000);
       shake[k] = duel.view.shake(0);
-      DrawList.Polyline outline = outline(duel.panes().get(0).scene(), Palette.SHIP);
+      DrawList.Polyline outline = outline(duel.panes().get(0).scene(), Palette.MINT);
       shipX[k] = outline.x(0);
       shipY[k] = outline.y(0);
       frames.add(radarFrame(duel.panes().get(0)));
@@ -1307,7 +1319,7 @@ class GameViewTest {
     for (DrawList.Shape shape : pane.overlay().shapes()) {
       if (shape instanceof DrawList.Polyline line
           && line.size() == 4
-          && line.colour() == Palette.LIGHT
+          && line.colour() == Palette.WHITE
           && line.strength() == 0.6f) {
         List<Float> corners = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
@@ -1355,8 +1367,8 @@ class GameViewTest {
     // The flash: half as bright.
     assertEquals(flashStrength(a.scene()) / 2, flashStrength(b.scene()), 1e-4);
     // The particles: about half as many sparks, smoke and exhaust.
-    long many = dots(a.scene()) - dotsIn(a.scene(), Palette.LIGHT);
-    long fewer = dots(b.scene()) - dotsIn(b.scene(), Palette.LIGHT);
+    long many = dots(a.scene()) - dotsIn(a.scene(), Palette.WHITE);
+    long fewer = dots(b.scene()) - dotsIn(b.scene(), Palette.WHITE);
     assertEquals(many / 2.0, (double) fewer, many * 0.05, "particles");
     // The shake: half as far.
     assertEquals(full.view.shake(0) / 2, half.view.shake(0), 1e-12);
@@ -1381,15 +1393,15 @@ class GameViewTest {
         a.rings().get(0).strength() * 0.8, b.rings().get(0).strength(), 1e-4, "distortion");
     assertEquals(full.view.shake(0) * 0.6, mixed.view.shake(0), 1e-12, "shake");
     assertEquals(flashStrength(a.scene()) * 0.4, flashStrength(b.scene()), 1e-4, "flashes");
-    long many = dots(a.scene()) - dotsIn(a.scene(), Palette.LIGHT);
-    long fewer = dots(b.scene()) - dotsIn(b.scene(), Palette.LIGHT);
+    long many = dots(a.scene()) - dotsIn(a.scene(), Palette.WHITE);
+    long fewer = dots(b.scene()) - dotsIn(b.scene(), Palette.WHITE);
     assertEquals(many * 0.2, (double) fewer, many * 0.05, "particles");
   }
 
   private static double flashStrength(DrawList scene) {
     double strongest = 0;
     for (DrawList.Shape shape : scene.shapes()) {
-      if (shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.LIGHT) {
+      if (shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.WHITE) {
         strongest = Math.max(strongest, disc.strength());
       }
     }
@@ -1410,24 +1422,24 @@ class GameViewTest {
     DrawList with = full.panes().get(0).scene();
     // No flash, spark, smoke, exhaust, ring or shake...
     assertEquals(0, flashRadius(without));
-    assertEquals(0, dotsIn(without, Palette.SMOKE));
-    assertEquals(0, dotsIn(without, Palette.EMBER));
+    assertEquals(0, plain.view.particles().count(), "no spark, smoke or exhaust");
+    assertEquals(0, dotsIn(without, Palette.RED));
     assertEquals(List.of(), plain.panes().get(0).rings());
     assertEquals(0, plain.view.shake(0));
-    assertTrue(flashRadius(with) > 0 && dotsIn(with, Palette.SMOKE) > 0, "the full one has them");
+    assertTrue(flashRadius(with) > 0 && full.view.particles().count() > 0, "the full one has them");
     // ...but both ships, every shot and both displays are there, as with every effect on.
     List<GamePane> panes = plain.panes();
     for (int p = 0; p < panes.size(); p++) {
-      for (Palette colour : List.of(Palette.SHIP, Palette.FLAME)) {
+      for (Palette colour : List.of(Palette.MINT, Palette.YELLOW)) {
         assertEquals(
             outlines(full.panes().get(p).scene(), colour),
             outlines(panes.get(p).scene(), colour),
             "outlines in " + colour);
       }
     }
-    assertEquals(1, outlines(without, Palette.SHIP), "the first ship in its pane");
+    assertEquals(1, outlines(without, Palette.MINT), "the first ship in its pane");
     assertTrue(plain.sim.view().shotCount() > 0, "the first ship has fired");
-    assertEquals(plain.sim.view().shotCount(), dotsIn(without, Palette.SHIP), "every shot drawn");
+    assertEquals(plain.sim.view().shotCount(), dotsIn(without, Palette.MINT), "every shot drawn");
     assertEquals(2, panes.stream().mapToInt(pane -> pane.hud().size()).sum(), "both displays");
   }
 
@@ -1454,7 +1466,8 @@ class GameViewTest {
       DrawList overlay = pane.overlay();
       long bodies =
           overlay.shapes().stream()
-              .filter(s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.BODY)
+              .filter(
+                  s -> s instanceof DrawList.Disc d && d.filled() && d.colour() == Palette.SOLID)
               .count();
       assertEquals(world.bodyCount(), bodies, "every body");
       // Every wall of the level; the walls round the field are left to the radar's own frame.
@@ -1466,9 +1479,9 @@ class GameViewTest {
                           .startsWith(net.force2dev.fysix2.format.api.LevelChecks.EDGE_WALL_PREFIX))
               .count();
       assertEquals(4, world.walls().size() - levelWalls, "the four round the field");
-      assertEquals(levelWalls, outlines(overlay, Palette.WALL), "every wall of the level");
-      DrawList.Dot first = dot(overlay, Palette.SHIP);
-      DrawList.Dot second = dot(overlay, Palette.FLAME);
+      assertEquals(levelWalls, outlines(overlay, Palette.SOLID), "every wall of the level");
+      DrawList.Dot first = dot(overlay, Palette.MINT);
+      DrawList.Dot second = dot(overlay, Palette.YELLOW);
       // The first ship starts left and above the second, in the world and on the radar.
       assertTrue(first.x() < second.x() && first.y() > second.y(), "ships placed as in the world");
       // The radar sits at the bottom, in the middle, inside the pane.
@@ -1479,7 +1492,7 @@ class GameViewTest {
       for (DrawList.Shape shape : overlay.shapes()) {
         if (shape instanceof DrawList.Polyline line
             && line.size() == 4
-            && line.colour() == Palette.LIGHT
+            && line.colour() == Palette.WHITE
             && line.strength() == 0.6f) {
           frame = line;
         }
@@ -1521,7 +1534,7 @@ class GameViewTest {
     List<DrawList.Polyline> arrows = arrows(pane);
     assertEquals(1, arrows.size(), "one arrow, for the one player of the pane");
     DrawList.Polyline arrow = arrows.get(0);
-    assertEquals(Palette.LIGHT, arrow.colour(), "in the third player's colour");
+    assertEquals(Palette.ROSE, arrow.colour(), "in the third player's colour, rose");
     float tipX = arrow.x(0);
     float tipY = arrow.y(0);
     assertTrue(tipX > 0 && tipX < pane.width() && tipY > 0 && tipY < pane.height(), "inside");
@@ -1553,10 +1566,10 @@ class GameViewTest {
     assertDrawnAfterEffects(
         duel,
         shape ->
-            (shape instanceof DrawList.Dot && shape.colour() == Palette.SHIP)
+            (shape instanceof DrawList.Dot && shape.colour() == Palette.MINT)
                 || (shape instanceof DrawList.Polyline line
                     && line.closed()
-                    && (line.colour() == Palette.SHIP || line.colour() == Palette.FLAME)),
+                    && (line.colour() == Palette.MINT || line.colour() == Palette.YELLOW)),
         "a ship or a shot");
     // A mother ship is a ship (FX_R12.08): smoke over its bow does not hide its parts, each a
     // ring, a disc, a barrel or a cross in the computer's colour, or the shield's white rings.
@@ -1569,9 +1582,9 @@ class GameViewTest {
         mother,
         shape ->
             (shape instanceof DrawList.Disc disc
-                    && (disc.colour() == Palette.EMBER
-                        || (disc.colour() == Palette.LIGHT && !disc.filled())))
-                || (shape instanceof DrawList.Polyline line && line.colour() == Palette.EMBER),
+                    && (disc.colour() == Palette.RED
+                        || (disc.colour() == Palette.WHITE && !disc.filled())))
+                || (shape instanceof DrawList.Polyline line && line.colour() == Palette.RED),
         "a mother ship's part");
     // In a flag match the first ship, of the red team, carries the blue flag: the flag over it,
     // and the ring of each ship's team, are drawn over the smoke as the ships are.
@@ -1586,7 +1599,7 @@ class GameViewTest {
             shape instanceof DrawList.Polyline line
                 && line.closed()
                 && line.size() == 3
-                && line.colour() == Palette.WALL,
+                && line.colour() == Palette.SOLID,
         "the carried blue flag's pennant");
     assertDrawnAfterEffects(
         flag,
@@ -1594,7 +1607,7 @@ class GameViewTest {
             shape instanceof DrawList.Disc disc
                 && !disc.filled()
                 && disc.strength() == 0.6f
-                && (disc.colour() == Palette.EMBER || disc.colour() == Palette.WALL),
+                && (disc.colour() == Palette.RED || disc.colour() == Palette.SOLID),
         "a team's ring");
   }
 
@@ -1613,9 +1626,9 @@ class GameViewTest {
       DrawList.Shape shape = shapes.get(i);
       boolean particle =
           shape instanceof DrawList.Dot
-              && List.of(Palette.FLAME, Palette.EMBER, Palette.SMOKE).contains(shape.colour());
+              && List.of(Palette.YELLOW, Palette.RED, Palette.WHITE).contains(shape.colour());
       boolean flash =
-          shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.LIGHT;
+          shape instanceof DrawList.Disc disc && disc.filled() && disc.colour() == Palette.WHITE;
       if (particle || flash) {
         lastEffect = i;
         effects++;
@@ -1716,7 +1729,8 @@ class GameViewTest {
                   ship.y(),
                   speeds[k])),
           FRAME);
-      sparks[k] = dotsIn(duel.panes().get(0).scene(), Palette.FLAME);
+      // Sparks are born white, as the stars are (docs/adr/0100): they are counted in the store.
+      sparks[k] = duel.view.particles().count();
     }
     // contact.sparksPerSpeed 0.1: ten sparks at 100 e/s, forty at 400.
     assertEquals(10, sparks[0]);
@@ -1729,7 +1743,7 @@ class GameViewTest {
     Duel duel = new Duel(stillSpace(), "modern", 2, split(false));
     duel.frames(2);
     var ship = duel.sim.view().ship(0);
-    DrawList.Polyline hull = outline(duel.panes().get(0).scene(), Palette.SHIP);
+    DrawList.Polyline hull = outline(duel.panes().get(0).scene(), Palette.MINT);
     float shipX = 0;
     float shipY = 0;
     for (int i = 0; i < hull.size(); i++) {
@@ -1782,7 +1796,7 @@ class GameViewTest {
       if (shape instanceof DrawList.Polyline line
           && !line.closed()
           && line.size() == 7
-          && line.colour() == Palette.LIGHT) {
+          && line.colour() == Palette.WHITE) {
         found.add(line);
       }
     }
@@ -1929,7 +1943,7 @@ class GameViewTest {
     List<DrawList.Shape> radar = duel.panes().get(0).overlay().shapes();
     DrawList.Disc planet =
         radar.stream()
-            .filter(s -> s.colour() == Palette.BODY && s instanceof DrawList.Disc)
+            .filter(s -> s.colour() == Palette.SOLID && s instanceof DrawList.Disc)
             .map(DrawList.Disc.class::cast)
             .findFirst()
             .orElseThrow();
@@ -1937,7 +1951,7 @@ class GameViewTest {
         radar.stream()
             .filter(
                 s ->
-                    s.colour() == Palette.LIGHT
+                    s.colour() == Palette.WHITE
                         && s instanceof DrawList.Polyline line
                         && line.closed()
                         && line.size() == 4)
@@ -2015,16 +2029,16 @@ class GameViewTest {
             .filter(l -> l.y(0) == l.y(1))
             .toList();
     DrawList.Polyline own =
-        tops.stream().filter(l -> l.colour() == Palette.SHIP).findFirst().orElseThrow();
+        tops.stream().filter(l -> l.colour() == Palette.MINT).findFirst().orElseThrow();
     DrawList.Polyline open =
-        tops.stream().filter(l -> l.colour() == Palette.LIGHT).findFirst().orElseThrow();
+        tops.stream().filter(l -> l.colour() == Palette.WHITE).findFirst().orElseThrow();
     assertTrue(own.y(0) < open.y(0), "the own pad lies lower on the screen, whose y is up");
     // The marks lie under the ships: drawn before the first ship's outline.
     int firstShip = -1;
     for (int i = 0; i < scene.size() && firstShip < 0; i++) {
       if (scene.get(i) instanceof DrawList.Polyline l
           && l.closed()
-          && l.colour() == Palette.SHIP
+          && l.colour() == Palette.MINT
           && l.strength() > 0.5f) {
         firstShip = i;
       }
@@ -2035,12 +2049,12 @@ class GameViewTest {
       if (shape instanceof DrawList.Polyline l
           && l.closed()
           && l.size() == 4
-          && (l.colour() == Palette.EMBER || l.colour() == Palette.LIGHT)) {
+          && (l.colour() == Palette.RED || l.colour() == Palette.WHITE)) {
         assertTrue(scene.indexOf(shape) < firstShip, "the zone under the ship");
       }
     }
     // A mark above a pad per service: fuel yellow, repair green, a flag; equipment white.
-    for (Palette colour : List.of(Palette.FLAME, Palette.SHIP)) {
+    for (Palette colour : List.of(Palette.YELLOW, Palette.MINT)) {
       assertTrue(
           scene.stream()
               .anyMatch(
@@ -2057,7 +2071,7 @@ class GameViewTest {
                     s instanceof DrawList.Polyline l
                         && l.size() == 4
                         && !l.closed()
-                        && l.colour() == Palette.SHIP
+                        && l.colour() == Palette.MINT
                         && above(l.x(2), l.y(2), own)),
         "a flag on the own pad");
     assertTrue(
@@ -2065,7 +2079,7 @@ class GameViewTest {
             .anyMatch(
                 s ->
                     s instanceof DrawList.Dot d
-                        && d.colour() == Palette.LIGHT
+                        && d.colour() == Palette.WHITE
                         && above(d.x(), d.y(), open)),
         "equipment on the open pad");
     // A zone that hurts in red, with its current; a zone without fire in white, with a cross.
@@ -2076,19 +2090,19 @@ class GameViewTest {
             .filter(l -> l.strength() < 0.5f)
             .toList();
     assertEquals(
-        List.of(Palette.EMBER, Palette.LIGHT), zones.stream().map(DrawList.Shape::colour).toList());
+        List.of(Palette.RED, Palette.WHITE), zones.stream().map(DrawList.Shape::colour).toList());
     assertTrue(
         scene.stream()
             .anyMatch(
                 s ->
                     s instanceof DrawList.Polyline l
-                        && l.colour() == Palette.SMOKE
+                        && l.colour() == Palette.WHITE
                         && l.size() == 5
                         && l.x(1) > l.x(0)
                         && l.y(1) == l.y(0)),
         "the current flows to the right");
     // The gravity points: sand where one pulls, red where one pushes, each with its reach faintly.
-    for (Palette colour : List.of(Palette.BODY, Palette.EMBER)) {
+    for (Palette colour : List.of(Palette.SOLID, Palette.RED)) {
       assertEquals(
           2,
           scene.stream()
@@ -2139,13 +2153,13 @@ class GameViewTest {
         scene.stream()
             .filter(s -> s instanceof DrawList.Polyline l && l.closed() && l.size() == 4)
             .map(DrawList.Polyline.class::cast)
-            .filter(l -> l.colour() == Palette.WALL || l.colour() == Palette.EMBER)
+            .filter(l -> l.colour() == Palette.SOLID || l.colour() == Palette.RED)
             // The three squares; the walls round the field are long strips.
             .filter(l -> Math.abs(Math.abs(l.x(2) - l.x(0)) - Math.abs(l.y(2) - l.y(0))) < 1)
             .sorted(java.util.Comparator.comparingDouble(l -> l.x(0)))
             .toList();
     assertEquals(
-        List.of(Palette.WALL, Palette.EMBER, Palette.WALL),
+        List.of(Palette.SOLID, Palette.RED, Palette.SOLID),
         walls.stream().map(DrawList.Shape::colour).toList(),
         "rock, spikes, rubber from left to right");
     for (int w = 0; w < 3; w++) {
@@ -2159,7 +2173,7 @@ class GameViewTest {
               .filter(
                   s ->
                       s instanceof DrawList.Dot d
-                          && d.colour() == Palette.WALL
+                          && d.colour() == Palette.SOLID
                           && d.x() >= left
                           && d.x() <= right
                           && d.y() >= low
@@ -2216,7 +2230,7 @@ class GameViewTest {
           pane.overlay().shapes().stream()
               .filter(
                   s ->
-                      s.colour() == Palette.FLAME
+                      s.colour() == Palette.YELLOW
                           && s instanceof DrawList.Polyline l
                           && l.closed()
                           && l.size() == 3)

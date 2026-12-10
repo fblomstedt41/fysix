@@ -64,7 +64,7 @@ final class DoorMarks {
                 camera.screenY(door.y() + uy * (at + door.width()) - ny, height)
               },
               false,
-              Palette.FLAME,
+              Palette.YELLOW,
               STRIPES));
     }
     if (door.moving()) {
@@ -83,7 +83,7 @@ final class DoorMarks {
           new DrawList.Polyline(
               new float[] {baseX + sideX, baseY + sideY, tipX, tipY, baseX - sideX, baseY - sideY},
               false,
-              Palette.FLAME,
+              Palette.YELLOW,
               1f));
     }
   }
@@ -145,7 +145,7 @@ final class DoorMarks {
           camera.screenY(y - ny, height)
         },
         true,
-        Palette.WALL,
+        Palette.SOLID,
         strength);
   }
 }
