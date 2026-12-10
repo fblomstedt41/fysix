@@ -778,7 +778,9 @@ class GameSessionTest {
             shipped.zoom(),
             shipped.splitScreen(),
             shipped.language(),
-            shipped.textScale());
+            shipped.textScale(),
+            shipped.colourVision(),
+            shipped.fewerFlashes());
     Game game = new Game(java.util.Map.of(), old, System.getLogger("test"));
     assertEquals(
         shipped.players().get(0).keys().get("SECONDARY"),

@@ -41,7 +41,9 @@ import net.force2dev.fysix2.client.gdx.render.RenderStage;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.client.gdx.render.WorldStage;
 import net.force2dev.fysix2.clientcore.api.AudioPort;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.Control;
+import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.GamePane;
@@ -88,6 +90,8 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       with its front and, the same moment, without
  *   <li>{@code lit.png}: the scene lit by one white light, through the world and light stages only
  *       (FX_R14.12)
+ *   <li>{@code colours-normal.png}, {@code colours-redGreen.png}, {@code colours-blueYellow.png}: a
+ *       disc of each player's colour and the red, in the colours for each colour vision (FX_R16.10)
  *   <li>{@code glow-tight.png}, {@code glow-wide.png}: the scene through the glow stage, with its
  *       tight step only and with its wide step only (FX_R14.12)
  *   <li>{@code game-light.png}: a game on a probe level of its own, with an engine under thrust by
@@ -269,6 +273,20 @@ public final class RenderProbe extends ApplicationAdapter {
         "glow-wide.png",
         new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), new Glow(0f, 1f, GLOW_THRESHOLD, 0f)),
         List.of(new WorldStage(new ProbeScene()), new GlowStage(WIDTH, HEIGHT)));
+    // The colours for each colour vision (FX_R16.10): a filled disc of each player's colour and
+    // the red, drawn by the program's painter in the colours the frame carries.
+    for (ColourVision vision : ColourVision.values()) {
+      DrawListPainter swatches = new DrawListPainter();
+      DrawList list = new DrawList();
+      for (int i = 0; i < SWATCHES.size(); i++) {
+        list.add(new DrawList.Disc(swatchX(i), HEIGHT / 2f, 20f, true, SWATCHES.get(i), 1f));
+      }
+      swatches.show(list);
+      save(
+          "colours-" + vision.id() + ".png",
+          new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), Glow.NONE, vision),
+          List.of(new WorldStage(swatches)));
+    }
     RenderPipeline standard = RenderPipeline.standard(WIDTH, HEIGHT, new ProbeScene());
     try {
       standard.render(wave);
@@ -277,6 +295,15 @@ public final class RenderProbe extends ApplicationAdapter {
     } finally {
       standard.dispose();
     }
+  }
+
+  /** The colours of the swatches in {@code colours-*.png}, left to right. */
+  static final List<Palette> SWATCHES =
+      List.of(Palette.MINT, Palette.YELLOW, Palette.ROSE, Palette.INDIGO, Palette.RED);
+
+  /** Where the middle of a swatch is, from the left. */
+  static float swatchX(int i) {
+    return WIDTH * (i + 1) / (SWATCHES.size() + 1f);
   }
 
   /** The light of {@code lit.png}: between the lines of the fixed scene's grid, lower right. */
@@ -1721,6 +1748,7 @@ public final class RenderProbe extends ApplicationAdapter {
     FrameBuffer screen = new FrameBuffer(Pixmap.Format.RGBA8888, width, height, false);
     PaneDividers dividers = new PaneDividers();
     OverlayPainter overlay = new OverlayPainter();
+    text.colours(game.colours());
     List<RenderPipeline> pipelines = new java.util.ArrayList<>();
     try {
       screen.begin();
@@ -1742,7 +1770,7 @@ public final class RenderProbe extends ApplicationAdapter {
               pane.width(),
               pane.height(),
               (w, h) -> {
-                overlay.paint(pane.overlay(), w, h);
+                overlay.paint(pane.overlay(), w, h, game.colours());
                 HudPainter.paint(text, w, h, pane.hud(), 1.0);
               });
           screen.end();
@@ -1755,7 +1783,7 @@ public final class RenderProbe extends ApplicationAdapter {
       Gdx.gl.glViewport(0, 0, width, height);
       MenuScreen menu = game.menu(width, height);
       if (menu != null) {
-        overlay.paint(game.menuArt(width, height), width, height);
+        overlay.paint(game.menuArt(width, height), width, height, game.colours());
         MenuPainter.paint(text, width, height, menu, 1.0);
       }
       Pixmap pixels = Pixmap.createFromFrameBuffer(0, 0, width, height);

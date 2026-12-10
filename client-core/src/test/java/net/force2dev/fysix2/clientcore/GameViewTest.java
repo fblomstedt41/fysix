@@ -581,6 +581,11 @@ class GameViewTest {
     return new Duel(stillSpace(), "modern", 2, split(false));
   }
 
+  /** The same, with settings of the test's own. */
+  static Duel duelInStillSpace(SettingsDef settings) {
+    return new Duel(stillSpace(), "modern", 2, settings);
+  }
+
   /** An explosion set off in a duel, and the picture carried forward by its frame. */
   static void explodeAt(Duel duel, double x, double y, double impulse) {
     explode(duel, x, y, impulse);
@@ -1214,7 +1219,9 @@ class GameViewTest {
         s.zoom(),
         s.splitScreen(),
         s.language(),
-        s.textScale());
+        s.textScale(),
+        s.colourVision(),
+        s.fewerFlashes());
   }
 
   private static double flashRadius(DrawList scene) {

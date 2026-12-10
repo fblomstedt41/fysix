@@ -55,8 +55,11 @@ public final class FormatVersion {
   /** The rule set format this build writes. */
   public static final int RULES = 1;
 
-  /** The settings format this build writes. */
-  public static final int SETTINGS = 2;
+  /**
+   * The settings format this build writes. Version 2 sets each effect on its own (docs/adr/0047);
+   * version 3 adds the colours for the player's colour vision and fewer flashes (docs/adr/0100).
+   */
+  public static final int SETTINGS = 3;
 
   /** The sound parameter format this build writes. */
   public static final int SOUND = 1;

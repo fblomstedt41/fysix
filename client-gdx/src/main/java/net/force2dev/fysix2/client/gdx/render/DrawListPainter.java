@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.Palette;
@@ -46,10 +47,15 @@ public final class DrawListPainter implements WorldStage.Painter {
     // relied on above one pixel, and its lines have no smooth edge.
     shapes.begin(ShapeRenderer.ShapeType.Filled);
     float width = list.lineWidth();
+    // The colours for the player's colour vision (FX_R16.10).
+    ColourVision colours = context.colours();
     for (DrawList.Shape shape : list.shapes()) {
       Palette colour = shape.colour();
-      solid.set(colour.red(), colour.green(), colour.blue(), shape.strength());
-      clear.set(colour.red(), colour.green(), colour.blue(), 0f);
+      float red = colours.red(colour);
+      float green = colours.green(colour);
+      float blue = colours.blue(colour);
+      solid.set(red, green, blue, shape.strength());
+      clear.set(red, green, blue, 0f);
       shapes.setColor(solid);
       switch (shape) {
         case DrawList.Polyline line -> {

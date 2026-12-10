@@ -1,12 +1,12 @@
 # 0100 W9 part A: style B, glow and light
 
-**Status:** being written on branch `w9-a`; in force when part A is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes `clientcore.api` (`Palette`, `HudBlock`, `GameSession.menuArt`, `Light`, `Glow`, `FrameContext`, `GamePane`, `LabSession.frame`), `client-gdx`'s `RenderStage` and standard chain, the tuning format (version 9) and the Javadoc of `format.api.ProfilesDef`.
+**Status:** being written on branch `w9-a`; in force when part A is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes `clientcore.api` (`Palette`, `HudBlock`, `GameSession.menuArt` and `colours`, `Light`, `Glow`, `ColourVision`, `FrameContext`, `GamePane`, `LabSession.frame`), `client-gdx`'s `RenderStage`, standard chain and painters, the tuning format (version 9), the settings format (version 3, `SettingsDef`) and the Javadoc of `format.api.ProfilesDef`.
 
 ## Context
 
 The customer chose visual direction B, "made for the glow", for W9 (`0099`). Part A makes it real: B's palette and its roles, the planets' look, smooth lines 1.6 px wide, the display's colours, line art behind the main menu, the editor's canvas in the new colours; the glow in two steps and light from engines, explosions and suns (FX_R14.12); and the visual part of accessibility, a colour choice for impaired colour vision and fewer flashes (FX_R16.10). B's sketch (`worktree-agent-a8ba1d63cae26bdc9-B`, `8bc87ba`, `d23fdf7`) drew today's eight constants in B's colours through a switch in the painters (`ProposalLook`). That switch is not taken: the palette itself changes.
 
-This note is written in steps with the part's commits: the style, then the glow, the light and the smooth lines.
+This note is written in steps with the part's commits: the style; the glow, the light and the smooth lines; and the visual part of accessibility.
 
 ## Decisions
 
@@ -82,12 +82,51 @@ The glow and light values are client values in `assets/data/tuning.json`, read b
 | `light.star` | 0.7 | a sun |
 | `light.starReach` | 5 | how far a sun's light reaches, in its radii |
 | `light.haze` | 0.1 | how much of a light shows on the empty ground |
+| `flash.calm` | 0.3 | how much of a flash, and of its light, is kept with fewer flashes (FX_R16.10) |
 
 They are the builder's first values, set by looking at still pictures; the play test will judge them in motion.
 
 ### Frame cost
 
 The probe's timing (`timing.properties`, `RenderProbe.measureFullChain`) runs the whole chain at 1920 × 1080 on this Apple M1, with the fixed W0 scene, eight fronts, sixteen lights and the shipped glow: **2.4 ms** a frame (mean of 120). Before part A the same measure, with eight fronts and the single-pass glow, gave 0.66 ms. So the light stage and the glow in two steps cost about 1.7 ms a frame at most. The world's drawing on the processor (the triangles of the smooth lines) is not in that number: the probe's scene is drawn with lines of its own. FX_R19.01's frame time is part F's measurement.
+
+### Colours for impaired colour vision (FX_R16.10)
+
+A new setting, **Färgseende** (colour vision): *normalt*, *rött-grönt* or *blått-gult*. Each is a column of the colour table (`ColourVision`): the four players' colours and the red move, the ground, the solid blue and the white stay. Each moved colour stays within about 20° of hue of style B's, so mint stays a green and indigo a blue-violet, and the profile's colour names stay true.
+
+| Role | normal (B) | red-green | blue-yellow |
+|---|---|---|---|
+| player 1, mint | #59F2A6 | #69E3AC | #1EC844 |
+| player 2, yellow | #FFDB40 | #FFFF40 | #F5DB00 |
+| player 3, rose | #F26B99 | #E7037E | #FF6ACD |
+| player 4, indigo | #7366FF | #4368FF | #726ECF |
+| enemies and warnings, red | #FF4C26 | #F1130D | #EF0000 |
+
+**How they were checked and chosen.** As the proposal did (`docs/waves/W9/visual-proposal/proposal.md`, "Colour vision"): each colour as normal vision and the three common kinds of colour blindness see it, by the simulation of Machado, Oliveira and Fernandes (2009) at full strength on linear sRGB, and the CIEDE2000 difference of each pair in CIE Lab (D65). The six colours that must be told apart are the four players', the red and the shared white; each player's is also compared with the solid blue. The builder searched by computer (hill-climbing from B's colours, several seeds) for the colours that keep the weakest pair farthest apart for the kinds each choice is for, with each colour's hue kept within 20° of B's, its lightness at least 50 and its chroma at least 45, so that it shows on the dark ground and keeps its colour under the glow; then each found colour was rounded to the hex above.
+
+| Weakest pair (CIEDE2000) | normal | red-weak (protan) | green-weak (deutan) | blue-weak (tritan) | against the solid blue |
+|---|---|---|---|---|---|
+| B's own colours | 25.8 | 13.8 | 15.2 | 11.4 | 7.6 (deutan) |
+| red-green, over normal, protan and deutan | | 20.3 | | | 9.9 |
+| blue-yellow, over normal and tritan | | | | 24.4 | 12.4 |
+
+About 2 to 5 looks the same and above about 20 is clearly different. So the red-green choice keeps the six clearly apart for both red-green kinds, where B's own colours were at 13.8; the blue-yellow choice raises 11.4 to 24.4. A player against the walls stays weaker (about 10 to 12): walls and players are told apart by shape as well. These figures are the builder's own computation; the proposal's figures for B (15, 13, 14, 12) were made by a method its notes do not record, and this computation does not reproduce them exactly.
+
+The choice reaches everything drawn: the panes (`GamePane.colours`, carried in `FrameContext.colours` to the painter and the light stage), the radar and arrows (`OverlayPainter`), the menus, displays and texts (`TextPainter.colours`), the main menu's art, the editor's canvas (`EditorScreen.colours`) and the flight lab (`LabMode`). The marks that tell the players apart by shape are unchanged in every choice.
+
+### Fewer flashes (FX_R16.10)
+
+A new setting, **Färre blixtar** (fewer flashes), on or off. With it on:
+
+- the picture does not **shake** at explosions;
+- the **flash** of an explosion or a jump is 0.3 as bright (`flash.calm`, in the tuning file), and so is its **light**, which follows the flash; the glow, which grows from what is bright, is dimmed with them;
+- a **protected ship does not blink** five times a second; it is drawn steadily at 0.55 of its strength.
+
+The settings "Skärmskak" and "Blixtar" keep their sliders; fewer flashes acts on top of them. The builder reads FX_R16.10's "möjlighet att minska blixtar" as this one switch: one place to turn the flashing down, as accessibility settings commonly have. That no pattern of the game still flashes three or more times a second when it is on is not shown: only the sources above were gone through.
+
+### The settings file, version 3
+
+The settings file gains `colourVision` (`normal`, `redGreen` or `blueYellow`, `SettingsDef.COLOUR_VISIONS`) and `fewerFlashes`. That is settings format **version 3**; `SettingsV2ToV3` gives a version 2 file style B's own colours and every flash, as the game had them, and refuses a version 2 file that already names either field; `format/src/test/resources/data/v2/settings.json` is a version 2 sample (the shipped settings of W8). A colour vision the game does not have is refused, naming the file and the field (FX_R19.05). The settings menu has the two rows after "Textstorlek"; the rows that open the controls move two down. FX_R16.10's choice between holding and toggling for thrust and abilities is part B's.
 
 ### The editor's canvas
 
@@ -110,7 +149,9 @@ The customer chose a direction (`0099`). These are the builder's reading of it, 
 - the teams' colours kept: red, the solid blue and white;
 - what lights (engines, explosions, suns) and what does not (planets, walls, shots, background stars); FX_R14.12 names "motorer, explosioner, stjärnor", read as engines, explosions and suns;
 - light falls on everything drawn in the world, players and enemies alike, and never on the interface;
-- the glow's and the light's values.
+- the glow's and the light's values;
+- the colour-vision choices, how they were searched for, and that the profile's colour names stay the same in each;
+- fewer flashes as one switch with those three effects.
 
 ## Tests
 
@@ -144,6 +185,14 @@ Faults planted, one at a time, each caught by the test named:
 - a pane keeps the sixteen strongest lights, strongest first; a frame with seventeen is refused;
 - a pane's frame carries its lights and the glow of the tuning values, in two steps.
 
+`ColourVisionTest` in `client-core` (FX_R16.10), with the simulation and CIEDE2000 in a test helper, `ColourDifference`, whose CIEDE2000 gives Sharma's test values: the red-green choice keeps the six colours at least 20 apart for normal, protan and deutan vision, more than 5 better than B's, and the players at least 9.5 from the solid blue and better than B's; the blue-yellow choice at least 24 for normal and tritan vision, more than 10 better than B's, and 12 from the blue; B's own colours above 11 for every kind; every choice keeps each colour within 21° of B's hue and the ground, blue and white unchanged, and its words are the settings file's.
+
+`ColourVisionSettingTest` in `client-core` (FX_R16.10, FX_R16.06): the menu row cycles normal, red-green, blue-yellow and back, the game's colours change at once and are saved; the panes' frames carry the choice; fewer flashes is a row that is saved; with it an explosion shakes nothing and its flash and light are 0.3 of what they are without; a protected ship blinks without it and is steadily 0.55 with it.
+
+`AccessibilitySettingsFormatTest` in `format`: a version 2 file gets normal colours and every flash, and equals the shipped settings otherwise; a version 2 file naming `fewerFlashes` is refused; each colour vision is read and an unknown one refused naming the file and the field (FX_R19.05).
+
+`ColoursRenderTest` in `client-gdx` (tag `render`, FX_R16.10): the probe draws a disc of each player's colour and the red in each choice's colours (`colours-normal.png`, `colours-redGreen.png`, `colours-blueYellow.png`), and the middle of each disc is the colour the choice gives its role, within two levels of 255.
+
 `LookTuningFormatTest` in `format`: a version 8 tuning file gets the glow and light values the game ships, and keeps its own.
 
 `GlowAndLightRenderTest` in `client-gdx` (tag `render`, FX_R14.12), on the probe's fixed scene, with no reference image: every pixel of `lit.png` is the world's pixel brightened by exactly the falloff `client-core` computes, within three levels of 255, and unchanged beyond the reach; in `glow-tight.png` and `glow-wide.png` both steps add light just outside the bright beacon, only the wide step reaches 20 px out, and the ground far from anything bright, and the grid below the threshold, do not glow.
@@ -160,8 +209,18 @@ Faults planted, one at a time, each caught by the test named:
 | the wide step no wider than the tight | `theGlowHasATightStep…` (render) |
 | the wide step added as much as the tight step says | `theGlowHasATightStep…` (render) |
 | the threshold all but ignored | `theGlowHasATightStep…` (render) |
+| the picture shakes with fewer flashes | `withFewerFlashesAnExplosion…` |
+| flashes as bright with fewer flashes | `withFewerFlashesAnExplosion…` |
+| a protected ship blinks with fewer flashes | `withFewerFlashesAProtectedShip…` |
+| the row of fewer flashes only turns it off | `fewerFlashesIsChosenInTheSettings` |
+| a pane's frame drops its colours | `theColoursForColourVision…` |
+| the red-green indigo back to B's | `theRedGreenColours…` |
+| the blue-yellow red back to B's | `theBlueYellowColours…` |
+| the painter ignores the frame's colours | `eachColourVisionsSwatches…` (render) |
+| a version 2 file gets fewer flashes | `aVersionTwoSettingsFile…` |
+| any colour vision word accepted | `aColourVisionTheGameDoesNotHave…` |
 
-Two plants proved nothing and were replaced: dropping the check that an engine thrusts changed nothing, since a light of no strength is left out anyway; and dropping a uniform from a shader stopped the probe, since a shader with an unused uniform is refused.
+Three plants proved nothing and were replaced: dropping the check that an engine thrusts changed nothing, since a light of no strength is left out anyway; dropping a uniform from a shader stopped the probe, since a shader with an unused uniform is refused; and a protected ship's steady branch made unreachable with `&& false` did not compile.
 
 ## Consequences
 
@@ -171,4 +230,6 @@ Two plants proved nothing and were replaced: dropping the check that an engine t
 - `Palette` was frozen at the W3 gate (`0031`, `0034`); this note changes it. Its constants are renamed, so any code outside this repository that named them would not compile; there is none.
 - B's risks for the play test (`0099`): a planet and a wall told apart by shape only; indigo text ("Spelare 4") dim on the dark ground; glow smearing small player marks at play zoom. Only a person can judge them.
 - An explosion's flash, a filled white disc, is lit by its own light and glows: close up it is a white disc that covers what is under it for a moment (`game-light.png`). Whether that is too much is for the play test; fewer flashes softens it.
+- Two builders changing the settings format at once would both take version 3; part B's hold-or-toggle choice belongs in the same version when the parts are merged.
+- Whether the colour-vision choices work for people with impaired colour vision is computed, not seen: the simulation is a model, and only such players can say. Whether fewer flashes is enough for players sensitive to flashing only they can say.
 - Only a person can judge how the glow and the light look in motion: whether the glow pulses or smears as things move, whether a light reads as light, and whether any of it tires the eye.

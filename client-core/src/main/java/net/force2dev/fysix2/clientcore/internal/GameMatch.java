@@ -660,6 +660,7 @@ public final class GameMatch {
             pane.rings(),
             pane.lights(),
             pane.glow(),
+            pane.colours(),
             pane.overlay(),
             hud));
     return shown;

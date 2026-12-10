@@ -32,9 +32,10 @@ public final class LightStage extends FullscreenStage {
       lights[i * 4 + 1] = used ? light.y() : 0f;
       lights[i * 4 + 2] = used ? light.reach() : 1f;
       lights[i * 4 + 3] = used ? light.strength() : 0f;
-      colours[i * 3] = used ? light.colour().red() : 0f;
-      colours[i * 3 + 1] = used ? light.colour().green() : 0f;
-      colours[i * 3 + 2] = used ? light.colour().blue() : 0f;
+      // A light has the colour of its source, for the player's colour vision (FX_R16.10).
+      colours[i * 3] = used ? context.colours().red(light.colour()) : 0f;
+      colours[i * 3 + 1] = used ? context.colours().green(light.colour()) : 0f;
+      colours[i * 3 + 2] = used ? context.colours().blue(light.colour()) : 0f;
     }
     shader.setUniformf("u_resolution", context.width(), context.height());
     shader.setUniformi("u_lightCount", active.size());

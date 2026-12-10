@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.IntPredicate;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.EditorSession.Heading;
@@ -364,13 +365,25 @@ public final class EditorScreen implements Disposable {
     stage.draw();
   }
 
+  /** The colours the canvas is drawn in, for the player's colour vision (FX_R16.10). */
+  private ColourVision colours = ColourVision.NORMAL;
+
+  /**
+   * Sets the colours the canvas is drawn in, for the player's colour vision (FX_R16.10).
+   *
+   * @param colours the colours
+   */
+  public void colours(ColourVision colours) {
+    this.colours = colours;
+  }
+
   /** Draws a list of shapes in a part of the window. */
   private void paint(DrawList list, int x, int y, int width, int height) {
     HdpiUtils.glViewport(x, y, width, height);
     shapes.getProjectionMatrix().setToOrtho2D(0, 0, width, height);
     shapes.updateMatrices();
     painter.show(list);
-    painter.paint(shapes, new FrameContext(width, height, List.of()));
+    painter.paint(shapes, FrameContext.plain(width, height, colours));
     Gdx.gl.glFlush();
   }
 

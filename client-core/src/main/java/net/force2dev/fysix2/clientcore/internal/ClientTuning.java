@@ -60,6 +60,7 @@ public final class ClientTuning {
   private double lightStar;
   private double lightStarReach;
   private double lightHaze;
+  private double flashCalm;
 
   /**
    * The names of the values the client uses.
@@ -118,7 +119,8 @@ public final class ClientTuning {
         "light.explosionReach",
         "light.star",
         "light.starReach",
-        "light.haze");
+        "light.haze",
+        "flash.calm");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -256,6 +258,7 @@ public final class ClientTuning {
     lightStar = set.value("light.star");
     lightStarReach = set.value("light.starReach");
     lightHaze = set.value("light.haze");
+    flashCalm = set.value("flash.calm");
   }
 
   /**
@@ -318,6 +321,7 @@ public final class ClientTuning {
       case "light.star" -> lightStar = value;
       case "light.starReach" -> lightStarReach = value;
       case "light.haze" -> lightHaze = value;
+      case "flash.calm" -> flashCalm = value;
       default -> {
         return false;
       }
@@ -791,5 +795,14 @@ public final class ClientTuning {
    */
   public double lightHaze() {
     return lightHaze;
+  }
+
+  /**
+   * How much of a flash's brightness, and of its light, is kept with fewer flashes (FX_R16.10).
+   *
+   * @return a share
+   */
+  public double flashCalm() {
+    return flashCalm;
   }
 }

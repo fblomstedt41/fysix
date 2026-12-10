@@ -1,0 +1,94 @@
+package net.force2dev.fysix2.format;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.FormatVersion;
+import net.force2dev.fysix2.format.api.Formats;
+import net.force2dev.fysix2.format.api.SettingsDef;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Settings format 3 keeps the colours for the player's colour vision and fewer flashes (FX_R16.10,
+ * docs/adr/0100). A version 2 file gets style B's own colours and every flash, and keeps its own
+ * values; a colour vision the game does not have is refused, naming the file and the field.
+ */
+class AccessibilitySettingsFormatTest {
+
+  private static final Path SHIPPED = Path.of("..", "assets", "data", "settings.json");
+
+  private static InputStream text(String text) {
+    return new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8));
+  }
+
+  @Test
+  void aVersionTwoSettingsFileGetsStyleBsOwnColoursAndEveryFlash() throws IOException {
+    SettingsDef old;
+    try (InputStream in = getClass().getResourceAsStream("/data/v2/settings.json")) {
+      assertNotNull(in, "the version 2 settings fixture is missing");
+      old = Formats.readSettings(in, "data/v2/settings.json");
+    }
+    assertEquals(3, FormatVersion.SETTINGS);
+    assertEquals(FormatVersion.SETTINGS, old.formatVersion());
+    assertEquals("normal", old.colourVision());
+    assertFalse(old.fewerFlashes());
+    SettingsDef shipped;
+    try (InputStream in = Files.newInputStream(SHIPPED)) {
+      shipped = Formats.readSettings(in, "settings.json");
+    }
+    assertEquals(shipped, old, "the version 2 sample is the shipped settings of W8");
+    String two =
+        Files.readString(Path.of("src", "test", "resources", "data", "v2", "settings.json"));
+    assertThrows(
+        FormatException.class,
+        () ->
+            Formats.readSettings(
+                text(
+                    two.replace(
+                        "\"textScale\" : 1.0", "\"textScale\" : 1.0, \"fewerFlashes\" : true")),
+                "v2.json"),
+        "version 2 had no such field");
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void aColourVisionTheGameDoesNotHaveIsRefusedNamingTheFileAndTheField() throws IOException {
+    String text = Files.readString(SHIPPED);
+    for (String vision : SettingsDef.COLOUR_VISIONS) {
+      SettingsDef read =
+          Formats.readSettings(
+              text(
+                  text.replace(
+                      "\"colourVision\" : \"normal\"", "\"colourVision\" : \"" + vision + "\"")),
+              "s.json");
+      assertEquals(vision, read.colourVision());
+    }
+    FormatException error =
+        assertThrows(
+            FormatException.class,
+            () ->
+                Formats.readSettings(
+                    text(
+                        text.replace(
+                            "\"colourVision\" : \"normal\"", "\"colourVision\" : \"grön\"")),
+                    "s.json"));
+    assertTrue(
+        error.getMessage().contains("s.json") && error.getMessage().contains("colourVision"),
+        error.getMessage());
+    SettingsDef calm =
+        Formats.readSettings(
+            text(text.replace("\"fewerFlashes\" : false", "\"fewerFlashes\" : true")), "s.json");
+    assertTrue(calm.fewerFlashes());
+  }
+}

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.clientcore.api.Action;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
@@ -115,8 +116,19 @@ public final class GameView {
   /** How much the picture shakes at an explosion, from the settings (FX_R08.15). */
   private final double shakeShare;
 
-  /** How bright the flashes of explosions are, from the settings (FX_R14.16). */
+  /**
+   * How bright the flashes of explosions and jumps are, and their light, from the settings
+   * (FX_R14.16); dimmed further with fewer flashes (FX_R16.10).
+   */
   private final double flashShare;
+
+  /**
+   * Fewer flashes (FX_R16.10): no shake, dimmer flashes, and a protected ship that does not blink.
+   */
+  private final boolean calm;
+
+  /** The colours the panes are drawn in, for the player's colour vision (FX_R16.10). */
+  private final ColourVision colours;
 
   private final List<AutoZoom> zooms = new ArrayList<>();
   private final double[] half;
@@ -230,8 +242,10 @@ public final class GameView {
     this.afterburnerFactor = tuningSet.value("afterburner.factor");
     this.particleShare = settings.particles();
     this.distortion = settings.distortion();
-    this.shakeShare = settings.shake();
-    this.flashShare = settings.flashes();
+    this.calm = settings.fewerFlashes();
+    this.shakeShare = calm ? 0 : settings.shake();
+    this.flashShare = settings.flashes() * (calm ? tuning.flashCalm() : 1);
+    this.colours = ColourVision.of(settings.colourVision());
     this.split = splitFromStart;
     shake = new double[players.size()];
     shieldHits = new ShieldHits(players.size());
@@ -751,6 +765,7 @@ public final class GameView {
             List.of(),
             List.of(),
             Lights.glow(tuning),
+            colours,
             new DrawList(),
             hud);
       }
@@ -787,6 +802,7 @@ public final class GameView {
             predicted,
             width,
             height,
+            calm,
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
               TeamMarks.add(view, camera, width, height, under);
@@ -808,6 +824,7 @@ public final class GameView {
         rings,
         lights,
         Lights.glow(tuning),
+        colours,
         Radar.build(
             view,
             still,

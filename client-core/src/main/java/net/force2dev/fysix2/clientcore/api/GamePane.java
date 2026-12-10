@@ -15,6 +15,7 @@ import java.util.List;
  * @param rings the explosion fronts to bend the pane's image with
  * @param lights the sources of light that light up the pane's world, strongest first (FX_R14.12)
  * @param glow how the pane's lines glow (FX_R14.12)
+ * @param colours the colours the pane is drawn in, for the player's colour vision (FX_R16.10)
  * @param overlay interface shapes drawn after the distortion, in the pane's own pixels: the radar
  *     and the arrows at the edge (FX_R08.14)
  * @param hud the heads-up display of the players shown in the pane
@@ -28,6 +29,7 @@ public record GamePane(
     List<Ring> rings,
     List<Light> lights,
     Glow glow,
+    ColourVision colours,
     DrawList overlay,
     List<HudBlock> hud) {
 
@@ -44,6 +46,6 @@ public record GamePane(
    * @return the frame
    */
   public FrameContext frame() {
-    return new FrameContext(width, height, rings, lights, glow);
+    return new FrameContext(width, height, rings, lights, glow, colours);
   }
 }

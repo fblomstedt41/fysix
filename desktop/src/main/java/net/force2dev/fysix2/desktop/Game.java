@@ -22,6 +22,7 @@ import net.force2dev.fysix2.client.gdx.render.OverlayPainter;
 import net.force2dev.fysix2.client.gdx.render.PaneDividers;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
@@ -148,6 +149,7 @@ final class Game extends ApplicationAdapter {
       if (editor == null) {
         EditorSkin.load();
         editor = new EditorScreen(editing, Gdx.input::isKeyPressed);
+        editor.colours(game.colours());
         editor.resize(width, height);
         Gdx.input.setInputProcessor(editor.input());
       }
@@ -166,7 +168,8 @@ final class Game extends ApplicationAdapter {
     }
     if (game.takeLabRequest()) {
       // The lab speaks the language of the game's settings (FX_R16.09).
-      lab = new LabMode(text, flights, game.settings().language());
+      text.colours(game.colours());
+      lab = new LabMode(text, flights, game.settings().language(), game.colours());
       lab.resize(width, height);
       return;
     }
@@ -180,6 +183,9 @@ final class Game extends ApplicationAdapter {
     Gdx.gl.glClearColor(GROUND.red(), GROUND.green(), GROUND.blue(), 1f);
     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     double textScale = game.settings().textScale();
+    // The colours for the player's colour vision, for everything drawn this frame (FX_R16.10).
+    ColourVision colours = game.colours();
+    text.colours(colours);
     if (game.matchVisible()) {
       List<GamePane> panes = game.panes(width, height);
       for (GamePane pane : panes) {
@@ -192,7 +198,7 @@ final class Game extends ApplicationAdapter {
             pane.width(),
             pane.height(),
             (w, h) -> {
-              overlay.paint(pane.overlay(), w, h);
+              overlay.paint(pane.overlay(), w, h, colours);
               HudPainter.paint(text, w, h, pane.hud(), textScale);
             });
       }
@@ -200,7 +206,7 @@ final class Game extends ApplicationAdapter {
     }
     MenuScreen menu = game.menu(width, height);
     if (menu != null) {
-      overlay.paint(game.menuArt(width, height), width, height);
+      overlay.paint(game.menuArt(width, height), width, height, colours);
       MenuPainter.paint(text, width, height, menu, textScale);
     }
   }

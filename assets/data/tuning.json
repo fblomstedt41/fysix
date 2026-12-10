@@ -128,6 +128,7 @@
     "light.explosionReach" : 2.5,
     "light.star" : 0.7,
     "light.starReach" : 5,
-    "light.haze" : 0.1
+    "light.haze" : 0.1,
+    "flash.calm" : 0.3
   }
 }

@@ -170,6 +170,7 @@ final class ClientFixtures {
     v.put("light.star", 0.7);
     v.put("light.starReach", 5.0);
     v.put("light.haze", 0.1);
+    v.put("flash.calm", 0.3);
     return new TuningSet(1, v);
   }
 

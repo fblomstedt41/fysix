@@ -1055,6 +1055,10 @@ class TextWalkTest {
               "profile.stats2",
               "profile.stats3",
               "profile.stats4",
+              // The colours for red-green and for blue-yellow colour vision:
+              // ColourVisionSettingTest.
+              "vision.redGreen",
+              "vision.blueYellow",
               "colour.mint",
               "colour.yellow",
               "colour.rose",
