@@ -1,6 +1,6 @@
 # 0092 The W8 gate's bot fixes
 
-**Status:** in force. 2026-12-10, wave W8, the gate. Written in English at the customer's request. Changes `format.api` and a file format: bots format 4 (`BotsDef.Behaviour.burstAbove`, `FormatVersion.BOTS`), and the meaning of one value of the personalities' file (`keepAway`, below; the format version stays 1). No `ai.api` signature changes; `Bots.rival`'s Javadoc says what a cautious bot now does.
+**Status:** in force, with an addendum on D2 (2026-12-10, `0093`). 2026-12-10, wave W8, the gate. Written in English at the customer's request. Changes `format.api` and a file format: bots format 4 (`BotsDef.Behaviour.burstAbove`, `FormatVersion.BOTS`), and the meaning of one value of the personalities' file (`keepAway`, below; the format version stays 1). No `ai.api` signature changes; `Bots.rival`'s Javadoc says what a cautious bot now does.
 
 ## Context
 
@@ -258,3 +258,7 @@ What the rows say beyond the probes: with four against four Boll scores less tha
 ## What only a person can judge
 
 Whether the cautious bots read as characters, whether the team modes are fun against these bots, whether a ship lifting the ball off Brunnarna's floor or settling onto a planet to return a flag looks like a pilot or a glitch. I cannot watch the game; these are for the playtest.
+
+## Addendum, 2026-12-10: D2 and `0093`
+
+`0093` takes D2's choice (a) as the lead builder's reading, open to the customer: `ClassBalanceTest` asserts the 35–65 % band for the game's neutral pilot (Dag, both traits ½) alone, and reports the eight named personalities in `ai/build/bots/klasser.md` without asserting them. The hull and shield of the Scout, the Bomber and the Defender were retuned in the ship files against this note's bot; the neutral pilot's six pairs now lie within 40.0–56.3 % on the test's seeds, and 18 of the 48 personality pairs lie outside the band (25 in D2's table "after"). D2's question, whether the band must hold for every named personality, stays open; `0093` has the tables.
