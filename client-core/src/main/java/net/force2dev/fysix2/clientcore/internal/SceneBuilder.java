@@ -238,7 +238,33 @@ public final class SceneBuilder {
       int screenHeight,
       double scale,
       DrawList out) {
+    addWorld(view, ahead, camera, screenWidth, screenHeight, scale, behind -> {}, out);
+  }
+
+  /**
+   * Draws what every scene has, with what lies behind the play field between the stars and the
+   * bodies: the level's decor behind it (docs/adr/0106).
+   *
+   * @param view the world
+   * @param ahead seconds of motion to draw moving things ahead by
+   * @param camera where the camera looks
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @param scale the screen's size against the reference screen
+   * @param behind adds what lies behind the play field, over the stars
+   * @param out receives the shapes
+   */
+  static void addWorld(
+      WorldView view,
+      double ahead,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double scale,
+      java.util.function.Consumer<DrawList> behind,
+      DrawList out) {
     Starfield.draw(camera, screenWidth, screenHeight, out);
+    behind.accept(out);
     for (int i = 0; i < view.bodyCount(); i++) {
       BodyState body = view.body(i);
       float x = camera.screenX(body.x() + body.velocityX() * ahead, screenWidth);

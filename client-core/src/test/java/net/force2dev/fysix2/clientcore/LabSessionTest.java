@@ -447,11 +447,14 @@ class LabSessionTest {
     for (String line : values) {
       marked += line.contains("(startvärde") ? 1 : 0;
     }
-    assertEquals(5, capped, "the five shares among the client's values");
+    // Five shares, and part E's two values with a ceiling below 1: the share at which split panes
+    // join and the ghost's strength (docs/adr/0106).
+    assertEquals(7, capped, "the client's values with a ceiling");
     assertEquals(
         2 + capped + SHARES.size(),
         marked,
-        "only the two gravity factors and the shares ended away from their start: " + values);
+        "only the two gravity factors and the values with a ceiling ended away from their start: "
+            + values);
   }
 
   /** The simulation's values that are shares, from 0 to 1 (docs/adr/0104). */

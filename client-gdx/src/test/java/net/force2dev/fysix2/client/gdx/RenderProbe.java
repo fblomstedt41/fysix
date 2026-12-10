@@ -249,6 +249,12 @@ public final class RenderProbe extends ApplicationAdapter {
       renderTeamEditor();
       renderMotherEditor();
       renderAtmosphereEditor();
+      renderDecor();
+      renderDecorEditor();
+      renderBlockEditor();
+      renderGhost();
+      renderLooks();
+      renderJoined();
       Files.write(outputDir.resolve(LAYOUT_REPORT), layout);
       measureFullChain();
     } catch (IOException e) {
@@ -875,6 +881,212 @@ public final class RenderProbe extends ApplicationAdapter {
       throw new IllegalStateException("the probe gave no body air: " + editor.status());
     }
     renderEditorScreen(editor, "editor-atmosphere.png");
+  }
+
+  /** The probe's own levels in place of the first duel level, Tvillingarna. */
+  private static LabSession.Assets replacing(String probe) {
+    return path -> path.equals("levels/tvillingarna.json") ? asset("probe/" + probe) : asset(path);
+  }
+
+  /** A player's own files kept in memory, which the probe can write and read again. */
+  private static class MemoryFiles implements HomeFiles {
+    private final Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+
+    MemoryFiles with(String name, String content) {
+      files.put(name, content.getBytes(StandardCharsets.UTF_8));
+      return this;
+    }
+
+    @Override
+    @SuppressWarnings("ReturnsNullCollection") // HomeFiles: null means no such file.
+    public byte[] read(String name) {
+      return files.get(name);
+    }
+
+    @Override
+    public boolean write(String name, byte[] content) {
+      files.put(name, content);
+      return true;
+    }
+
+    @Override
+    public List<String> list(String folder) {
+      List<String> names = new ArrayList<>();
+      for (String name : files.keySet()) {
+        if (name.startsWith(folder + "/")) {
+          names.add(name.substring(folder.length() + 1));
+        }
+      }
+      return names;
+    }
+
+    @Override
+    public String setAside(String name) {
+      return name;
+    }
+
+    @Override
+    public boolean delete(String name) {
+      return files.remove(name) != null;
+    }
+  }
+
+  /**
+   * W9 part E's decor (docs/adr/0106): a probe level with a nebula and ridges behind the field, a
+   * girder in front of it, a planet and a pillar; the two players fly up a little, so that the
+   * layers have moved against the camera at their own speeds.
+   */
+  private void renderDecor() {
+    GameSession decor = openGame(replacing("decor.json"));
+    press(decor, "Enter");
+    select(decor, "Starta");
+    press(decor, "Enter");
+    decor.input().keyDown("Up");
+    decor.input().keyDown("W");
+    for (int f = 0; f < 70; f++) {
+      decor.frame(1.0 / 60);
+    }
+    decor.input().keyUp("Up");
+    decor.input().keyUp("W");
+    if (decor.view().shipCount() < 2) {
+      throw new IllegalStateException("the decor probe has no duel");
+    }
+    renderGameScreen(decor, 1280, 720, "game-decor.png");
+  }
+
+  /** The decor probe's level in the editor, the nebula chosen and the back decor's tool in hand. */
+  private void renderDecorEditor() {
+    GameSession game = openGame(replacing("decor.json"));
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    editor.open(editor.levels().indexOf("levels/tvillingarna.json"));
+    if (editor.level().decor().isEmpty()) {
+      throw new IllegalStateException("the editor shows no decor: " + editor.status());
+    }
+    choose(editor, "nebulosa");
+    renderEditorScreen(editor, "editor-decor.png");
+  }
+
+  /**
+   * The building block tool (docs/adr/0106): the decor probe's pillar and planet chosen and saved
+   * as a block, the panel listing it, and the block put in again beside them.
+   */
+  private void renderBlockEditor() {
+    MemoryFiles home = new MemoryFiles();
+    GameSession game = openGame(replacing("decor.json"), home);
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    editor.open(editor.levels().indexOf("levels/tvillingarna.json"));
+    choose(editor, "pelare");
+    editor.tool(EditorSession.Tool.BLOCK);
+    editor.enter("blockName", "Pelaren");
+    editor.choose("blockSave", 0);
+    editor.choose("block", 0);
+    if (home.list("byggblock").isEmpty()) {
+      throw new IllegalStateException("the probe saved no block: " + editor.status());
+    }
+    renderEditorScreen(editor, "editor-block.png");
+  }
+
+  /** The best lap's ghost on Runt planeten: it flies ahead of player 1, who has just set off. */
+  private static final String GHOST_RECORDS =
+      "{ \"formatVersion\" : 2, \"records\" : [ { \"level\" : \"levels/runt-planeten.json\","
+          + " \"mode\" : \"race\", \"rules\" : \"modern\", \"changedRules\" : false, \"seconds\" :"
+          + " 61.5, \"ghost\" : [ { \"t\" : 0.0, \"x\" : 1000.0, \"y\" : 2700.0, \"heading\" : 0.44 }, { \"t\" : 0.1, \"x\" : 1030.0, \"y\" : 2714.0, \"heading\" : 0.44 }, { \"t\" : 0.2, \"x\" : 1060.0, \"y\" : 2728.0, \"heading\" : 0.44 }, { \"t\" : 0.3, \"x\" : 1090.0, \"y\" : 2742.0, \"heading\" : 0.44 }, { \"t\" : 0.4, \"x\" : 1120.0, \"y\" : 2756.0, \"heading\" : 0.44 }, { \"t\" : 0.5, \"x\" : 1150.0, \"y\" : 2770.0, \"heading\" : 0.44 }, { \"t\" : 0.6, \"x\" : 1180.0, \"y\" : 2784.0, \"heading\" : 0.44 }, { \"t\" : 0.7, \"x\" : 1210.0, \"y\" : 2798.0, \"heading\" : 0.44 }, { \"t\" : 0.8, \"x\" : 1240.0, \"y\" : 2812.0, \"heading\" : 0.44 }, { \"t\" : 0.9, \"x\" : 1270.0, \"y\" : 2826.0, \"heading\" : 0.44 }, { \"t\" : 1.0, \"x\" : 1300.0, \"y\" : 2840.0, \"heading\" : 0.44 }, { \"t\" : 1.1, \"x\" : 1330.0, \"y\" : 2854.0, \"heading\" : 0.44 }, { \"t\" : 1.2, \"x\" : 1360.0, \"y\" : 2868.0, \"heading\" : 0.44 }, { \"t\" : 1.3, \"x\" : 1390.0, \"y\" : 2882.0, \"heading\" : 0.44 }, { \"t\" : 1.4, \"x\" : 1420.0, \"y\" : 2896.0, \"heading\" : 0.44 }, { \"t\" : 1.5, \"x\" : 1450.0, \"y\" : 2910.0, \"heading\" : 0.44 }, { \"t\" : 1.6, \"x\" : 1480.0, \"y\" : 2924.0, \"heading\" : 0.44 }, { \"t\" : 1.7, \"x\" : 1510.0, \"y\" : 2938.0, \"heading\" : 0.44 }, { \"t\" : 1.8, \"x\" : 1540.0, \"y\" : 2952.0, \"heading\" : 0.44 }, { \"t\" : 1.9, \"x\" : 1570.0, \"y\" : 2966.0, \"heading\" : 0.44 }, { \"t\" : 2.0, \"x\" : 1600.0, \"y\" : 2980.0, \"heading\" : 0.44 }, { \"t\" : 2.1, \"x\" : 1630.0, \"y\" : 2994.0, \"heading\" : 0.44 }, { \"t\" : 2.2, \"x\" : 1660.0, \"y\" : 3008.0, \"heading\" : 0.44 }, { \"t\" : 2.3, \"x\" : 1690.0, \"y\" : 3022.0, \"heading\" : 0.44 }, { \"t\" : 2.4, \"x\" : 1720.0, \"y\" : 3036.0, \"heading\" : 0.44 }, { \"t\" : 2.5, \"x\" : 1750.0, \"y\" : 3050.0, \"heading\" : 0.44 }, { \"t\" : 2.6, \"x\" : 1780.0, \"y\" : 3064.0, \"heading\" : 0.44 }, { \"t\" : 2.7, \"x\" : 1810.0, \"y\" : 3078.0, \"heading\" : 0.44 }, { \"t\" : 2.8, \"x\" : 1840.0, \"y\" : 3092.0, \"heading\" : 0.44 }, { \"t\" : 2.9, \"x\" : 1870.0, \"y\" : 3106.0, \"heading\" : 0.44 }, { \"t\" : 3.0, \"x\" : 1900.0, \"y\" : 3120.0, \"heading\" : 0.44 } ] } ] }";
+
+  /**
+   * W9 part E's ghost of the best lap (FX_R09.06): a race from the menu on a level whose best time
+   * kept a ghost, the ghost faint in player 1's colour ahead of the players.
+   */
+  private void renderGhost() {
+    MemoryFiles home = new MemoryFiles().with("rekord.json", GHOST_RECORDS);
+    GameSession race = openGame(RenderProbe::asset, home);
+    race.frame(1.0 / 60);
+    press(race, "Enter");
+    select(race, "Läge");
+    press(race, "Right");
+    select(race, "Starta");
+    press(race, "Enter");
+    for (int f = 0; f < 90; f++) {
+      race.frame(1.0 / 60);
+    }
+    renderGameScreen(race, 1280, 720, "game-ghost.png");
+  }
+
+  /**
+   * W9 part E's looks (FX_R13.12): a profile with six stars and 7000 points of aerobatics wears the
+   * fins, the flame in its own colour and the ring explosion, on an open field of its own beside
+   * player 2 in the standard looks; both burn their engines.
+   */
+  private void renderLooks() {
+    String profiles =
+        "{ \"formatVersion\" : 2, \"profiles\" : [ { \"name\" : \"Ada\", \"colour\" : \"green\","
+            + " \"controls\" : { \"device\" : \"keyboard\", \"steering\" : \"turn\", \"keys\" : {"
+            + " \"TURN_LEFT\" : \"Left\", \"TURN_RIGHT\" : \"Right\", \"THRUST\" : \"Up\", \"FIRE\" :"
+            + " \".\" } }, \"stats\" : { \"matches\" : 9, \"wins\" : 4, \"shotsFired\" : 0, \"hits\" : 0,"
+            + " \"kills\" : 0, \"losses\" : 0, \"ownCrashes\" : 0, \"flightSeconds\" : 900,"
+            + " \"stuntPoints\" : 7000 }, \"look\" : { \"shape\" : \"fins\", \"flame\" : \"player\","
+            + " \"explosion\" : \"ring\" } } ] }";
+    String progress =
+        "{ \"formatVersion\" : 1, \"won\" : [ { \"player\" : \"Ada\", \"mission\" :"
+            + " \"missions/ovningen.json\", \"stars\" : 3 }, { \"player\" : \"Ada\", \"mission\" :"
+            + " \"missions/slungan.json\", \"stars\" : 3 } ] }";
+    MemoryFiles home =
+        new MemoryFiles().with("profiler.json", profiles).with("framsteg.json", progress);
+    GameSession game = openGame(replacing("looks.json"), home);
+    game.frame(1.0 / 60);
+    press(game, "Enter");
+    selectNth(game, "Spelare 1", 1);
+    press(game, "Right");
+    select(game, "Starta");
+    press(game, "Enter");
+    // Both zoom in, so that the fins show at the ships' size.
+    game.input().keyDown("L");
+    game.input().keyDown("2");
+    for (int f = 0; f < 60; f++) {
+      game.frame(1.0 / 60);
+    }
+    game.input().keyUp("L");
+    game.input().keyUp("2");
+    game.input().keyDown("Up");
+    game.input().keyDown("W");
+    for (int f = 0; f < 40; f++) {
+      game.frame(1.0 / 60);
+    }
+    renderGameScreen(game, 1280, 720, "game-looks.png");
+  }
+
+  /**
+   * W9 part E's split screens that join (FX_R08.17): two players far apart on an open field fly
+   * toward each other; their panes join into one when they are close enough for one view.
+   */
+  private void renderJoined() {
+    GameSession game = openGame(replacing("join.json"));
+    press(game, "Enter");
+    select(game, "Starta");
+    press(game, "Enter");
+    game.frame(1.0 / 60);
+    if (game.panes(1280, 720).size() < 2) {
+      throw new IllegalStateException("the join probe does not start split");
+    }
+    game.input().keyDown("Up");
+    game.input().keyDown("W");
+    for (int f = 0; f < 60 * 60 && game.panes(1280, 720).size() > 1; f++) {
+      game.frame(1.0 / 60);
+    }
+    game.input().keyUp("Up");
+    game.input().keyUp("W");
+    if (game.panes(1280, 720).size() > 1) {
+      throw new IllegalStateException("the join probe's panes never joined");
+    }
+    for (int f = 0; f < 20; f++) {
+      game.frame(1.0 / 60);
+    }
+    renderGameScreen(game, 1280, 720, "game-joined.png");
   }
 
   private static String longMission(int mission) {

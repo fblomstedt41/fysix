@@ -13,8 +13,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * And, since W9's part C1 (docs/adr/0104), the share of a wave's push that reaches behind a wall or
  * a body (FX_R14.06), and a loose object's inertia and the friction of an impact with one, which
  * turn it (FX_R04.25); and, after that part's reviews, how near a wave's centre a wall may be
- * crossed without shading and the fastest an object turns. A version 8 file gets them with the
- * values the game ships with.
+ * crossed without shading and the fastest an object turns. And, since part E (docs/adr/0106), below
+ * what share of the largest view the panes of a split screen join (FX_R08.17), and how often a
+ * racing ship's place is kept for the ghost of the best lap and how strongly the ghost is drawn
+ * (FX_R09.06). A version 8 file gets them with the values the game ships with.
  */
 public final class TuningV8ToV9 implements Migration {
 
@@ -41,12 +43,16 @@ public final class TuningV8ToV9 implements Migration {
     "spin.inertia",
     "object.friction",
     "wave.shadowGrace",
-    "spin.most"
+    "spin.most",
+    // Part E (docs/adr/0106).
+    "camera.joinShare",
+    "ghost.sampleSeconds",
+    "ghost.strength"
   };
 
   private static final double[] VALUES = {
     0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3, 1.0, 1.6, 1.2, 0.4, 0.55, 0.4, 0.5, 0.2, 1,
-    25
+    25, 0.8, 0.1, 0.3
   };
 
   /** Creates the migration. */

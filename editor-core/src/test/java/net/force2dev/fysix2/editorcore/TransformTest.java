@@ -126,6 +126,9 @@ class TransformTest {
     role(Role.Y, "CargoDef.y");
     role(Role.SIZE, "CargoDef.radius");
     role(Role.CORNERS, "PathDef.points");
+    role(Role.KEPT, "DecorDef.id", "DecorDef.layer", "DecorDef.parallax", "DecorDef.closed");
+    role(Role.KEPT, "DecorDef.colour", "DecorDef.strength");
+    role(Role.CORNERS, "DecorDef.points");
     // W8's team modes (docs/adr/0081): a team, a mass and a body's name are kept.
     role(Role.KEPT, "SpawnDef.team");
     role(Role.KEPT, "FlagDef.id", "FlagDef.mass", "FlagDef.team");

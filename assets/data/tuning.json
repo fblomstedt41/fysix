@@ -139,6 +139,9 @@
     "spin.inertia" : 0.5,
     "object.friction" : 0.2,
     "wave.shadowGrace" : 1,
-    "spin.most" : 25
+    "spin.most" : 25,
+    "camera.joinShare" : 0.8,
+    "ghost.sampleSeconds" : 0.1,
+    "ghost.strength" : 0.3
   }
 }

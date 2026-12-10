@@ -1,0 +1,72 @@
+{
+  "formatVersion": 9,
+  "name": "Mötet",
+  "width": 16000,
+  "height": 6000,
+  "walls": [],
+  "bodies": [],
+  "freeBodies": [],
+  "spawns": [
+    {
+      "x": 3000,
+      "y": 3000,
+      "headingDegrees": 0,
+      "team": -1
+    },
+    {
+      "x": 13000,
+      "y": 3200,
+      "headingDegrees": 180,
+      "team": -1
+    },
+    {
+      "x": 3000,
+      "y": 1000,
+      "headingDegrees": 0,
+      "team": -1
+    },
+    {
+      "x": 13000,
+      "y": 5000,
+      "headingDegrees": 180,
+      "team": -1
+    }
+  ],
+  "uniformGravity": {
+    "x": 0,
+    "y": 0
+  },
+  "deadlyWalls": false,
+  "description": "",
+  "builder": "Provet",
+  "edge": "wall",
+  "drag": 0,
+  "fuel": "plenty",
+  "modes": [
+    "duel"
+  ],
+  "gravityRole": "none",
+  "minView": 160,
+  "maxView": 2400,
+  "gravityPoints": [],
+  "pads": [],
+  "zones": [],
+  "gates": [],
+  "turrets": [],
+  "pickups": [],
+  "containers": [],
+  "mines": [],
+  "enemies": [],
+  "paths": [],
+  "waves": [],
+  "doors": [],
+  "cargo": [],
+  "flags": [],
+  "balls": [],
+  "crystals": [],
+  "bases": [],
+  "holdZones": [],
+  "motherShips": [],
+  "music": "orbit",
+  "decor": []
+}

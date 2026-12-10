@@ -112,5 +112,6 @@
   "bases" : [ ],
   "holdZones" : [ ],
   "motherShips" : [ ],
-  "music" : "pursuit"
+  "music" : "pursuit",
+  "decor" : [ ]
 }

@@ -16,6 +16,7 @@ import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -42,9 +43,6 @@ import net.force2dev.fysix2.sim.api.WorldView;
  * sparks, smoke and shake (FX_R14.13), and the heads-up display (FX_R16.01).
  */
 public final class GameView {
-
-  /** A shared view this much smaller than the largest view is needed before the panes join. */
-  static final double JOIN = 0.8;
 
   /** How much room the shared camera leaves around the ships. */
   static final double MARGIN = 1.2;
@@ -138,6 +136,16 @@ public final class GameView {
 
   private final double[] factor;
   private final Particles particles = new Particles(MAX_PARTICLES, 1L);
+
+  /** Each slot's looks (FX_R13.12): the standard until the players' profiles say otherwise. */
+  private List<ProfilesDef.Look> worn = List.of();
+
+  /** The players' ships destroyed in the events of this frame. */
+  private final List<SimEvent.Destroyed> destroyed = new ArrayList<>();
+
+  /** The laps of a race as they are flown, and the best lap's ghost (FX_R09.06). */
+  private final Ghost ghost;
+
   private final Flashes flashes = new Flashes();
   private final ShieldHits shieldHits;
 
@@ -247,6 +255,7 @@ public final class GameView {
     this.flashShare = settings.flashes() * (calm ? tuning.flashCalm() : 1);
     this.colours = ColourVision.of(settings.colourVision());
     this.split = splitFromStart;
+    ghost = new Ghost(players.size());
     shake = new double[players.size()];
     shieldHits = new ShieldHits(players.size());
     half = new double[players.size()];
@@ -325,6 +334,13 @@ public final class GameView {
     }
     waveBanner = Math.max(0, waveBanner - seconds);
     cameraLeft = Math.max(0, cameraLeft - seconds);
+    // Which explosions are a player's ship's, for the style of its explosion (FX_R13.12).
+    destroyed.clear();
+    for (SimEvent event : events) {
+      if (event instanceof SimEvent.Destroyed gone && gone.slot() < players.size()) {
+        destroyed.add(gone);
+      }
+    }
     for (SimEvent event : events) {
       switch (event) {
         case SimEvent.MissionText text -> missionText.show(text.text());
@@ -400,7 +416,8 @@ public final class GameView {
             state,
             (status.afterburner() ? afterburnerFactor : state.thrust()) * particleShare,
             seconds,
-            tuning);
+            tuning,
+            flame(slot));
       }
       int player = players.get(slot);
       boolean person = !bots.get(slot);
@@ -441,6 +458,8 @@ public final class GameView {
               : wanted;
     }
     particles.update(view, seconds, tuning);
+    // Each racing ship's lap, for the best lap's ghost (FX_R09.06, docs/adr/0106).
+    ghost.record(view, tuning.ghostSampleSeconds());
     // The shared view moves as each player's own view does: smoothly, and at half the pace while
     // anyone fires (FX_R08.16, the builder's reading for the shared camera; docs/adr/0038). It
     // aims for a view in which what it frames lies clear of the interface (docs/adr/0089).
@@ -453,13 +472,71 @@ public final class GameView {
             : AutoZoom.approach(shared, target.half(), seconds, tuning, pace);
     lift = AutoZoom.approach(lift, target.lift(), seconds, tuning, pace);
     anyoneFiring = false;
-    if (splitFromStart) {
-      split = true;
-    } else if (shared > tuning.cameraMaxView()) {
-      split = true;
-    } else if (shared < JOIN * tuning.cameraMaxView()) {
-      split = false;
+    split = splitFromStart || splitAfter(split, shared, tuning);
+  }
+
+  /**
+   * The points a player's aerobatics have given in the match, which a profile keeps to unlock looks
+   * (FX_R13.05, FX_R13.12).
+   *
+   * @param slot the player's slot
+   * @return the sum
+   */
+  public int stuntPoints(int slot) {
+    return stunts.points(slot);
+  }
+
+  /**
+   * The laps of the race being flown, and the ghost of the best lap shown in it (FX_R09.06).
+   *
+   * @return the race's ghost
+   */
+  public Ghost ghost() {
+    return ghost;
+  }
+
+  /**
+   * Draws the best lap's ghost where its ship was at this moment of the race, faint, in the colour
+   * of the first player who is a person, on the level and under everything that flies (FX_R09.06,
+   * docs/adr/0106).
+   */
+  private void addGhost(
+      WorldView view, double alpha, CameraState camera, int width, int height, DrawList out) {
+    int person = bots.indexOf(false);
+    if (person < 0) {
+      return;
     }
+    ghost.draw(
+        (view.tick() + alpha) * SimConstants.TICK_SECONDS,
+        classOf(person),
+        GameScene.colour(looks, person),
+        (float) tuning.ghostStrength(),
+        camera,
+        width,
+        height,
+        out);
+  }
+
+  /**
+   * Whether the screen is split after a frame (FX_R08.12, FX_R08.17, docs/adr/0106): the panes of a
+   * split screen join into one shared view when the shared view comes below {@code
+   * camera.joinShare} of the largest view, and split again when it goes beyond the largest view.
+   * Between the two the screen stays as it was, so that players at the edge of one threshold do not
+   * make the picture jump back and forth.
+   *
+   * @param split whether the screen was split
+   * @param shared how much the shared view shows now: the distance from the middle to the top, in e
+   * @param tuning the client's values, with the largest view and the share
+   * @return whether it is split now
+   */
+  public static boolean splitAfter(boolean split, double shared, ClientTuning tuning) {
+    if (shared > tuning.cameraMaxView()) {
+      return true;
+    }
+    if (shared < tuning.cameraJoinShare() * tuning.cameraMaxView()) {
+      return false;
+    }
+    return split;
   }
 
   /**
@@ -486,14 +563,29 @@ public final class GameView {
       flashes.add(
           x, y, tuning.explosionFlashRadius() * size, tuning.explosionFlashLife(), flashShare);
     }
-    particles.emitBurst(
-        x,
-        y,
-        0,
-        0,
-        (int) Math.round(tuning.explosionSparks() * size * particleShare),
-        tuning.explosionSparkSpeed() * size,
-        tuning.explosionSparkLife());
+    int sparks = (int) Math.round(tuning.explosionSparks() * size * particleShare);
+    int owner = owner(explosion);
+    String style =
+        owner < 0 || owner >= worn.size() ? ProfilesDef.STANDARD : worn.get(owner).explosion();
+    switch (style) {
+      case ProfilesDef.RING ->
+          // A ring of sparks, as many, at the fastest spark's speed (docs/adr/0106).
+          particles.emitRing(
+              x, y, sparks, tuning.explosionSparkSpeed() * size, tuning.explosionSparkLife());
+      case ProfilesDef.EMBERS ->
+          particles.emitBurst(
+              x,
+              y,
+              0,
+              0,
+              sparks,
+              tuning.explosionSparkSpeed() * size,
+              tuning.explosionSparkLife(),
+              GameScene.colour(looks, owner));
+      default ->
+          particles.emitBurst(
+              x, y, 0, 0, sparks, tuning.explosionSparkSpeed() * size, tuning.explosionSparkLife());
+    }
     particles.emitSmoke(
         x,
         y,
@@ -508,6 +600,23 @@ public final class GameView {
       shake[pane] = Math.max(shake[pane], tuning.shakeAmplitude() * size * near * shakeShare);
     }
   }
+
+  /**
+   * The player's slot whose ship an explosion is, when a player's ship was destroyed where it
+   * happened in the same step; -1 for any other explosion.
+   */
+  private int owner(SimEvent.Exploded explosion) {
+    for (SimEvent.Destroyed gone : destroyed) {
+      if (gone.tick() == explosion.tick()
+          && Math.hypot(gone.x() - explosion.x(), gone.y() - explosion.y()) < SAME_PLACE) {
+        return gone.slot();
+      }
+    }
+    return -1;
+  }
+
+  /** How near, in e, an explosion must be to a destroyed ship to be that ship's. */
+  private static final double SAME_PLACE = 1e-6;
 
   /**
    * How far a pane's camera is thrown about now (FX_R08.15).
@@ -802,12 +911,15 @@ public final class GameView {
             beamLines(),
             looks,
             predicted,
+            worn,
+            level.decor(),
             width,
             height,
             calm,
             (float) tuning.flashCalmProtected(),
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
+              addGhost(view, alpha, camera, width, height, under);
               TeamMarks.add(view, camera, width, height, under);
               addGates(view, camera, width, height, owners, under);
               MissionMarks.draw(goals, camera, width, height, under);
@@ -1273,5 +1385,26 @@ public final class GameView {
   void dress(List<Integer> looks, List<String> names) {
     this.looks = List.copyOf(looks);
     this.names = new ArrayList<>(names);
+  }
+
+  /**
+   * Draws each slot in the looks its player has chosen and unlocked: the ship's shape, the colour
+   * of its engine's flame and the style of its explosion (FX_R13.12, docs/adr/0106). They change
+   * the picture only; the simulation is given none of them.
+   *
+   * @param worn each slot's looks, the standard for a slot without a profile
+   */
+  public void wear(List<ProfilesDef.Look> worn) {
+    this.worn = List.copyOf(worn);
+  }
+
+  /** The colour between white and red of a slot's exhaust and sparks, by its flame's look. */
+  private Palette flame(int slot) {
+    String look = slot < worn.size() ? worn.get(slot).flame() : ProfilesDef.STANDARD;
+    return switch (look) {
+      case ProfilesDef.WHITE_FLAME -> Palette.WHITE;
+      case ProfilesDef.OWN_FLAME -> GameScene.colour(looks, slot);
+      default -> Palette.YELLOW;
+    };
   }
 }

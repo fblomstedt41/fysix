@@ -181,6 +181,11 @@ final class ClientFixtures {
     v.put("flash.calmProtected", 0.55);
     v.put("glow.tightSpread", 1.0);
     v.put("glow.wideSpread", 1.6);
+    // W9 part E: the panes join below this share of the largest view (docs/adr/0106).
+    v.put("camera.joinShare", 0.8);
+    // The ghost of the best lap: kept ten times a second, drawn at 0.3.
+    v.put("ghost.sampleSeconds", 0.1);
+    v.put("ghost.strength", 0.3);
     return new TuningSet(1, v);
   }
 
@@ -269,5 +274,58 @@ final class ClientFixtures {
       }
       return n;
     }
+  }
+
+  /**
+   * A level with other decor (docs/adr/0106).
+   *
+   * @param level the level
+   * @param decor its decor instead of its own
+   * @return the level with the decor
+   */
+  static net.force2dev.fysix2.format.api.LevelDef withDecor(
+      net.force2dev.fysix2.format.api.LevelDef level,
+      List<net.force2dev.fysix2.format.api.DecorDef> decor) {
+    return new net.force2dev.fysix2.format.api.LevelDef(
+        level.formatVersion(),
+        level.name(),
+        level.width(),
+        level.height(),
+        level.walls(),
+        level.bodies(),
+        level.freeBodies(),
+        level.spawns(),
+        level.uniformGravity(),
+        level.deadlyWalls(),
+        level.description(),
+        level.builder(),
+        level.edge(),
+        level.drag(),
+        level.fuel(),
+        level.modes(),
+        level.gravityRole(),
+        level.minView(),
+        level.maxView(),
+        level.gravityPoints(),
+        level.pads(),
+        level.zones(),
+        level.gates(),
+        level.turrets(),
+        level.pickups(),
+        level.containers(),
+        level.mines(),
+        level.enemies(),
+        level.paths(),
+        level.waves(),
+        level.doors(),
+        level.cargo(),
+        level.flags(),
+        level.balls(),
+        level.crystals(),
+        level.bases(),
+        level.holdZones(),
+        level.motherShips(),
+        level.music(),
+        decor);
   }
 }

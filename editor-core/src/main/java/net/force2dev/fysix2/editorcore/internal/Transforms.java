@@ -14,6 +14,7 @@ import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.CrystalDef;
+import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FlagDef;
@@ -282,6 +283,14 @@ public final class Transforms {
           points.add(t.apply(p));
         }
         yield RecordFields.copy(path, changes("points", points));
+      }
+      case DecorDef decor -> {
+        // Decor is its points; its depth, colour and strength are kept (docs/adr/0106).
+        List<Point> points = new ArrayList<>();
+        for (Point p : decor.points()) {
+          points.add(t.apply(p));
+        }
+        yield RecordFields.copy(decor, changes("points", points));
       }
       default -> throw new IllegalArgumentException("not an object of a level: " + def.getClass());
     };

@@ -39,7 +39,8 @@ class AccessibilitySettingsFormatTest {
       assertNotNull(in, "the version 2 settings fixture is missing");
       old = Formats.readSettings(in, "data/v2/settings.json");
     }
-    assertEquals(3, FormatVersion.SETTINGS);
+    // Version 4 adds the ghost of the best lap, shown in an older file (docs/adr/0106).
+    assertTrue(old.ghost());
     assertEquals(FormatVersion.SETTINGS, old.formatVersion());
     assertEquals("normal", old.colourVision());
     assertFalse(old.fewerFlashes());

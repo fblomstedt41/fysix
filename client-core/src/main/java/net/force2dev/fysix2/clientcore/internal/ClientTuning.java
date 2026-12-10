@@ -18,6 +18,9 @@ public final class ClientTuning {
   private double cameraZoomOutTime;
   private double cameraZoomInTime;
   private double cameraFightDistance;
+  private double cameraJoinShare;
+  private double ghostSampleSeconds;
+  private double ghostStrength;
   private double assistPathSeconds;
   private double sandboxDistance;
   private double sandboxObjectRadius;
@@ -83,6 +86,9 @@ public final class ClientTuning {
         "camera.zoomOutTime",
         "camera.zoomInTime",
         "camera.fightDistance",
+        "camera.joinShare",
+        "ghost.sampleSeconds",
+        "ghost.strength",
         "assist.pathSeconds",
         "sandbox.distance",
         "sandbox.objectRadius",
@@ -141,6 +147,9 @@ public final class ClientTuning {
           "camera.openView",
           "camera.maxView",
           "camera.fightDistance",
+          "camera.joinShare",
+          "ghost.sampleSeconds",
+          "ghost.strength",
           "assist.pathSeconds",
           "sandbox.objectRadius",
           "sandbox.objectMass",
@@ -185,6 +194,15 @@ public final class ClientTuning {
     }
     if (value > 1 && AT_MOST_WHOLE.contains(name)) {
       return "is a share and must be at most 1: " + value;
+    }
+    if (name.equals("ghost.strength") && value > 0.5) {
+      // A ghost as strong as a ship would be taken for one (docs/adr/0106).
+      return "must be at most 0.5";
+    }
+    if (name.equals("camera.joinShare") && value >= 1) {
+      // The panes join below this share of the largest view and split above the largest: at 1
+      // or more there is no room between, and the picture would jump at one threshold.
+      return "must be less than 1";
     }
     return "";
   }
@@ -240,6 +258,9 @@ public final class ClientTuning {
     cameraZoomOutTime = set.value("camera.zoomOutTime");
     cameraZoomInTime = set.value("camera.zoomInTime");
     cameraFightDistance = set.value("camera.fightDistance");
+    cameraJoinShare = set.value("camera.joinShare");
+    ghostSampleSeconds = set.value("ghost.sampleSeconds");
+    ghostStrength = set.value("ghost.strength");
     assistPathSeconds = set.value("assist.pathSeconds");
     sandboxDistance = set.value("sandbox.distance");
     sandboxObjectRadius = set.value("sandbox.objectRadius");
@@ -308,6 +329,9 @@ public final class ClientTuning {
       case "camera.zoomOutTime" -> cameraZoomOutTime = value;
       case "camera.zoomInTime" -> cameraZoomInTime = value;
       case "camera.fightDistance" -> cameraFightDistance = value;
+      case "camera.joinShare" -> cameraJoinShare = value;
+      case "ghost.sampleSeconds" -> ghostSampleSeconds = value;
+      case "ghost.strength" -> ghostStrength = value;
       case "assist.pathSeconds" -> assistPathSeconds = value;
       case "sandbox.distance" -> sandboxDistance = value;
       case "sandbox.objectRadius" -> sandboxObjectRadius = value;
@@ -446,6 +470,35 @@ public final class ClientTuning {
    */
   public double cameraFightDistance() {
     return cameraFightDistance;
+  }
+
+  /**
+   * Below what share of the largest view the shared view must come for the panes of a split screen
+   * to join (FX_R08.17, docs/adr/0106); they split again only beyond the largest view, so that the
+   * picture does not jump back and forth at one threshold.
+   *
+   * @return a share above 0 and below 1
+   */
+  public double cameraJoinShare() {
+    return cameraJoinShare;
+  }
+
+  /**
+   * How often a racing ship's place is kept for the ghost of its lap (FX_R09.06, docs/adr/0106).
+   *
+   * @return seconds of the race between two kept moments
+   */
+  public double ghostSampleSeconds() {
+    return ghostSampleSeconds;
+  }
+
+  /**
+   * How strongly the ghost of the best lap is drawn: faint, so that it is not taken for a ship.
+   *
+   * @return a share of the player's colour, above 0 and at most 0.5
+   */
+  public double ghostStrength() {
+    return ghostStrength;
   }
 
   /**
