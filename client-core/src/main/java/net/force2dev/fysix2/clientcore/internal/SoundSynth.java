@@ -24,7 +24,16 @@ public final class SoundSynth {
    * @return the bytes of a WAV file
    */
   public static byte[] wav(SoundDef sound) {
-    short[] samples = samples(sound);
+    return wav(samples(sound));
+  }
+
+  /**
+   * Writes samples as a WAV file of 16 bit mono at {@link #RATE} samples per second.
+   *
+   * @param samples the samples
+   * @return the bytes of the file
+   */
+  public static byte[] wav(short[] samples) {
     ByteArrayOutputStream out = new ByteArrayOutputStream(44 + samples.length * 2);
     int data = samples.length * 2;
     out.writeBytes(new byte[] {'R', 'I', 'F', 'F'});

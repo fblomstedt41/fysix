@@ -1,5 +1,5 @@
 {
-  "formatVersion": 8,
+  "formatVersion": 9,
   "name": "Dubbelstjärnan",
   "width": 5000,
   "height": 3000,
@@ -159,5 +159,6 @@
     }
   ],
   "holdZones": [],
-  "motherShips": []
+  "motherShips": [],
+  "music": "pursuit"
 }

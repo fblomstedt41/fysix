@@ -96,8 +96,21 @@ class EditorSessionTest {
             "modes",
             "gravityRole",
             "minView",
-            "maxView"),
+            "maxView",
+            "music"),
         editor.properties().stream().map(EditorSession.PropertyRow::path).toList());
+  }
+
+  @Test
+  @Krav("FX_R15.06")
+  void theLevelsMusicIsChosenAmongTheGamesPiecesInThePropertyPanel() {
+    EditorSession editor = inEditor().session.editor();
+    assertEquals("Omlopp", row(editor, "music").value(), "a new level is played to Orbit");
+    assertEquals("Förval: Omlopp", row(editor, "music").preset());
+    editor.choose("music", 1);
+    assertEquals("Drift", row(editor, "music").value());
+    editor.choose("music", 0);
+    assertEquals("ingen", row(editor, "music").value(), "or to no music");
   }
 
   @Test

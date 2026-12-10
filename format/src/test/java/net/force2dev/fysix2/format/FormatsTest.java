@@ -46,7 +46,7 @@ class FormatsTest {
 
   /** The example level in the current version of the format. */
   private static String minimal() throws IOException {
-    return fixture("/levels/v8/minimal.json");
+    return fixture("/levels/v9/minimal.json");
   }
 
   /**
@@ -108,7 +108,8 @@ class FormatsTest {
   @Krav({"FX_R11.14", "FX_R07.01"})
   void aLevelOfTheCurrentVersionIsReadWithEveryFieldInPlace() throws IOException {
     LevelDef level = read(minimal());
-    assertEquals(8, level.formatVersion());
+    assertEquals(9, level.formatVersion());
+    assertEquals("orbit", level.music());
     assertEquals(new StarDef(10, 120), level.bodies().get(0).star());
     assertNull(level.bodies().get(1).star());
     assertEquals(
@@ -162,7 +163,7 @@ class FormatsTest {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     Formats.writeLevel(old, out);
     String written = out.toString(StandardCharsets.UTF_8);
-    assertTrue(written.contains("\"formatVersion\" : 8"), written);
+    assertTrue(written.contains("\"formatVersion\" : 9"), written);
     assertTrue(written.contains("\"hull\""), written);
     assertTrue(written.contains("\"slingBonus\""), written);
     assertEquals(old, read(written));
@@ -565,12 +566,12 @@ class FormatsTest {
   @Krav("FX_R11.14")
   void aFileFromANewerGameIsRejectedWithBothVersions() throws IOException {
     assertRejected(
-        minimal().replace("\"formatVersion\" : 8", "\"formatVersion\" : 9"),
+        minimal().replace("\"formatVersion\" : 9", "\"formatVersion\" : 10"),
         "formatVersion",
         "version 9",
-        "up to version 8");
-    assertRejected(minimal().replace("\"formatVersion\" : 8,", ""), "formatVersion");
-    assertRejected(minimal().replace("\"formatVersion\" : 8", "\"formatVersion\" : 0"), "0");
+        "up to version 9");
+    assertRejected(minimal().replace("\"formatVersion\" : 9,", ""), "formatVersion");
+    assertRejected(minimal().replace("\"formatVersion\" : 9", "\"formatVersion\" : 0"), "0");
   }
 
   @Test

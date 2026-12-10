@@ -203,6 +203,7 @@ public final class GameFlow {
                 environment.audio(),
                 data.sounds,
                 new ClientTuning(data.tuning),
+                data.audio,
                 settings,
                 environment.logger());
   }
@@ -751,7 +752,21 @@ public final class GameFlow {
       return;
     }
     testPlay = true;
+    hearMatch();
     go(State.MATCH);
+  }
+
+  /**
+   * Tells the sound of the match that begins: its players, the level's music (FX_R15.06) and the
+   * soft limit of speed of its rules (FX_R14.15).
+   */
+  private void hearMatch() {
+    if (audio != null) {
+      audio.match(
+          match.players.size(),
+          match.level.music(),
+          match.rules.softCap() ? data.tuning.value("speed.softCap") : Double.POSITIVE_INFINITY);
+    }
   }
 
   /** Passes on to the editor, and to the log, why a test play could not start. */
@@ -800,6 +815,7 @@ public final class GameFlow {
                 SettingsEditor.withPlayers(settings, controls), data.shippedSettings));
     missionPlayer = progressPlayer();
     match = new GameMatch(data, setup, input, settings, environment.build(), texts(), seated);
+    hearMatch();
     go(State.MATCH);
   }
 
