@@ -235,9 +235,21 @@ class TextWalkTest {
     menus.select(seen.mark("keyTest.title"));
     menus.press("Enter");
     menus.session.input().keyDown("F9");
+    menus
+        .session
+        .input()
+        .gamepad(
+            1,
+            new net.force2dev.fysix2.clientcore.api.GamepadState(
+                0f,
+                0f,
+                0f,
+                0f,
+                java.util.EnumSet.of(net.force2dev.fysix2.clientcore.api.PadControl.Y)));
     menus.session.frame(FRAME);
     seen.menu(menus.menu());
     menus.session.input().keyUp("F9");
+    menus.session.input().gamepad(1, net.force2dev.fysix2.clientcore.api.GamepadState.IDLE);
     menus.press("Escape");
     menus.press("Escape");
     menus.select(seen.mark("main.play"));
@@ -966,6 +978,8 @@ class TextWalkTest {
   private static final Set<String> NOT_REACHED =
       new TreeSet<>(
           List.of(
+              // Start leaves the key tester, so the tester never shows it held; no action has it.
+              "pad.start",
               // The team modes' setup, display and results (docs/adr/0081): TeamGameTest, in
               // Swedish; the walk plays no team mode.
               "setup.battle",

@@ -7,6 +7,7 @@ import java.util.Map;
 import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
+import net.force2dev.fysix2.clientcore.api.PadControl;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.SettingsDef;
 
@@ -73,6 +74,38 @@ public final class SettingsEditor {
     return player.device().equals("keyboard")
         ? texts.get("device.keyboard")
         : texts.format("device.gamepad", player.device().substring(7));
+  }
+
+  /** The controls of a gamepad by their names, either of them, or "–" when there is none. */
+  static String padNames(List<PadControl> controls, Texts texts) {
+    if (controls.isEmpty()) {
+      return "–";
+    }
+    List<String> names = new ArrayList<>();
+    for (PadControl control : controls) {
+      names.add(texts.get(padKey(control)));
+    }
+    return String.join(" / ", names);
+  }
+
+  /** The key of a gamepad control's name in the menus. */
+  static String padKey(PadControl control) {
+    return switch (control) {
+      case LEFT_STICK -> "pad.stick";
+      case LEFT_STICK_PRESS -> "pad.stickPress";
+      case RIGHT_TRIGGER -> "pad.rt";
+      case LEFT_TRIGGER -> "pad.lt";
+      case A -> "pad.a";
+      case B -> "pad.b";
+      case X -> "pad.x";
+      case Y -> "pad.y";
+      case LEFT_BUMPER -> "pad.lb";
+      case RIGHT_BUMPER -> "pad.rb";
+      case BACK -> "pad.back";
+      case START -> "pad.start";
+      case DPAD_UP -> "pad.dpadUp";
+      case DPAD_DOWN -> "pad.dpadDown";
+    };
   }
 
   /** The key of an action's name in the menus. */
@@ -208,11 +241,11 @@ public final class SettingsEditor {
                 : texts.get("controls.turn"),
             !keyboard));
     for (Action action : Action.values()) {
-      // A gamepad is shown for what it drives, and nothing for the rest (FX_R02.07).
+      // A gamepad is shown by its controls for the action (FX_R02.07, docs/adr/0095).
       String key =
-          input.gamepadDrives(player, action)
-              ? device(controls, texts)
-              : input.keyFor(player, action);
+          keyboard
+              ? input.keyFor(player, action)
+              : padNames(input.gamepadControls(player, action), texts);
       rows.add(new MenuRow(texts.get(actionKey(action)), key, keyboard));
     }
     rows.add(new MenuRow(texts.get("menu.back"), "", true));

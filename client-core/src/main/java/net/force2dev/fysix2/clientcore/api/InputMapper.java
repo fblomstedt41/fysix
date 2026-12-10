@@ -193,7 +193,9 @@ public final class InputMapper {
   }
 
   /**
-   * Reports what a gamepad says now. Buttons pressed since the last report count as presses.
+   * Reports what a gamepad says now. Buttons pressed since the last report count as presses. In the
+   * menus A chooses, Start goes back (and pauses a match), and the left stick steps; in a match the
+   * layout of {@link #gamepadControls} holds.
    *
    * @param pad 1 to 4
    * @param state the pad's state
@@ -201,10 +203,10 @@ public final class InputMapper {
   public void gamepad(int pad, GamepadState state) {
     GamepadState before = pads[pad - 1];
     pads[pad - 1] = state;
-    if (state.confirm() && !before.confirm()) {
+    if (newlyDown(state, before, PadControl.A)) {
       menuPressed.add(MenuKey.CONFIRM);
     }
-    if (state.back() && !before.back()) {
+    if (newlyDown(state, before, MENU_BACK)) {
       menuPressed.add(MenuKey.BACK);
     }
     // The stick moves through the menus: a push past the dead zone is one step.
@@ -222,11 +224,31 @@ public final class InputMapper {
     }
     for (int p = 0; p < PLAYERS; p++) {
       if (players.get(p).device().equals("gamepad" + pad)) {
-        setHeld(p, Action.FIRE, state.fire());
-        setHeld(p, Action.ABILITY, state.ability());
-        setHeld(p, Action.ZOOM_FULL, state.zoomFull());
+        for (Map.Entry<Action, List<PadControl>> entry : PAD_LAYOUT.entrySet()) {
+          if (BY_BUTTON.contains(entry.getKey())) {
+            boolean down = false;
+            for (PadControl control : entry.getValue()) {
+              down |= isDown(state, control);
+            }
+            setHeld(p, entry.getKey(), down);
+          }
+        }
       }
     }
+  }
+
+  private static boolean newlyDown(GamepadState now, GamepadState before, PadControl control) {
+    return isDown(now, control) && !isDown(before, control);
+  }
+
+  /** Whether a control is down: a button held, a trigger pulled or the stick tilted. */
+  private static boolean isDown(GamepadState state, PadControl control) {
+    return switch (control) {
+      case LEFT_STICK -> Math.hypot(state.stickX(), state.stickY()) >= DEAD_ZONE;
+      case RIGHT_TRIGGER -> state.rightTrigger() >= DEAD_ZONE;
+      case LEFT_TRIGGER -> state.leftTrigger() >= HALF;
+      default -> state.buttons().contains(control);
+    };
   }
 
   private void setHeld(int player, Action action, boolean down) {
@@ -301,15 +323,39 @@ public final class InputMapper {
     return List.copyOf(heldKeys);
   }
 
-  /** The actions a gamepad drives: the stick turns, the trigger gives gas, and four buttons. */
-  private static final java.util.Set<Action> GAMEPAD_ACTIONS =
-      java.util.EnumSet.of(
-          Action.TURN_LEFT,
-          Action.TURN_RIGHT,
-          Action.THRUST,
-          Action.FIRE,
-          Action.ABILITY,
-          Action.ZOOM_FULL);
+  /**
+   * Which controls of a gamepad drive each action in a match (docs/adr/0095): the left stick
+   * steers, the right trigger gives gas, and the rest are buttons. An action with two controls is
+   * driven by either.
+   */
+  private static final Map<Action, List<PadControl>> PAD_LAYOUT = new EnumMap<>(Action.class);
+
+  static {
+    PAD_LAYOUT.put(Action.TURN_LEFT, List.of(PadControl.LEFT_STICK));
+    PAD_LAYOUT.put(Action.TURN_RIGHT, List.of(PadControl.LEFT_STICK));
+    PAD_LAYOUT.put(Action.THRUST, List.of(PadControl.RIGHT_TRIGGER));
+    PAD_LAYOUT.put(Action.RETRO, List.of(PadControl.LEFT_STICK_PRESS));
+    PAD_LAYOUT.put(Action.FIRE, List.of(PadControl.A, PadControl.RIGHT_BUMPER));
+    PAD_LAYOUT.put(Action.ABILITY, List.of(PadControl.B, PadControl.LEFT_BUMPER));
+    PAD_LAYOUT.put(Action.SECONDARY, List.of(PadControl.X));
+    PAD_LAYOUT.put(Action.TETHER, List.of(PadControl.LEFT_TRIGGER));
+    PAD_LAYOUT.put(Action.ZOOM_FULL, List.of(PadControl.Y));
+    PAD_LAYOUT.put(Action.ZOOM_IN, List.of(PadControl.DPAD_UP));
+    PAD_LAYOUT.put(Action.ZOOM_OUT, List.of(PadControl.DPAD_DOWN));
+    PAD_LAYOUT.put(Action.MAP, List.of(PadControl.BACK));
+  }
+
+  /**
+   * The actions a gamepad drives by its buttons; the stick and the throttle act through numbers.
+   */
+  private static final Set<Action> BY_BUTTON =
+      EnumSet.complementOf(EnumSet.of(Action.TURN_LEFT, Action.TURN_RIGHT, Action.THRUST));
+
+  /** The button that goes back in the menus and pauses a match. */
+  private static final PadControl MENU_BACK = PadControl.START;
+
+  /** A trigger pulled this far counts as pressed. */
+  private static final float HALF = 0.5f;
 
   /**
    * The key a player has for an action, as the menus show it (FX_R02.07).
@@ -335,7 +381,38 @@ public final class InputMapper {
    * @return true when the player uses a gamepad and the gamepad has a control for the action
    */
   public boolean gamepadDrives(int player, Action action) {
-    return !players.get(player).device().equals("keyboard") && GAMEPAD_ACTIONS.contains(action);
+    return !gamepadControls(player, action).isEmpty();
+  }
+
+  /**
+   * The controls of a player's gamepad that drive an action, as the menus show them (FX_R02.07).
+   *
+   * @param player 0 to 3
+   * @param action the action
+   * @return the controls, either of which drives it; empty for a player on the keyboard
+   */
+  public List<PadControl> gamepadControls(int player, Action action) {
+    if (players.get(player).device().equals("keyboard")) {
+      return List.of();
+    }
+    return PAD_LAYOUT.getOrDefault(action, List.of());
+  }
+
+  /**
+   * The controls of a gamepad that are down right now, in the order of {@link PadControl}, for the
+   * key tester: the stick when tilted, a trigger when pulled.
+   *
+   * @param pad 1 to 4
+   * @return the controls
+   */
+  public List<PadControl> heldPadControls(int pad) {
+    List<PadControl> down = new ArrayList<>();
+    for (PadControl control : PadControl.values()) {
+      if (isDown(pads[pad - 1], control)) {
+        down.add(control);
+      }
+    }
+    return down;
   }
 
   /**
@@ -357,27 +434,38 @@ public final class InputMapper {
             | (now.contains(Action.SECONDARY) ? PlayerInput.BUTTON_SECONDARY : 0)
             | (now.contains(Action.TETHER) ? PlayerInput.BUTTON_TETHER : 0);
     SettingsDef.PlayerControlsDef controls = players.get(player);
+    boolean retro = now.contains(Action.RETRO);
     if (controls.device().startsWith("gamepad")) {
       GamepadState pad = pads[Integer.parseInt(controls.device().substring(7)) - 1];
-      float throttle = Math.max(0f, Math.min(1f, pad.throttle()));
+      float throttle = Math.max(0f, Math.min(1f, pad.rightTrigger()));
       if (controls.steering().equals("point")) {
+        // The stick points; at rest, the retro button turns the nose against the travel.
         double length = Math.hypot(pad.stickX(), pad.stickY());
-        float aim = length >= AIM_ZONE ? (float) Math.atan2(pad.stickY(), pad.stickX()) : Float.NaN;
+        float aim =
+            length >= AIM_ZONE
+                ? (float) Math.atan2(pad.stickY(), pad.stickX())
+                : retro ? against(view, slot) : Float.NaN;
         return new PlayerInput(0f, throttle, buttons, aim);
       }
       float turn =
           Math.abs(pad.stickX()) < DEAD_ZONE ? 0f : Math.max(-1f, Math.min(1f, pad.stickX()));
-      return new PlayerInput(turn, throttle, buttons, Float.NaN);
+      float aim = retro && turn == 0f ? against(view, slot) : Float.NaN;
+      return new PlayerInput(turn, throttle, buttons, aim);
     }
     float turn =
         (now.contains(Action.TURN_RIGHT) ? 1f : 0f) - (now.contains(Action.TURN_LEFT) ? 1f : 0f);
-    float aim = Float.NaN;
-    if (now.contains(Action.RETRO) && turn == 0f && view != null) {
-      ShipState ship = view.ship(slot);
-      if (ship.speed() > SLOWEST_RETRO) {
-        aim = (float) Math.atan2(-ship.velocityY(), -ship.velocityX());
-      }
-    }
+    float aim = retro && turn == 0f ? against(view, slot) : Float.NaN;
     return new PlayerInput(turn, now.contains(Action.THRUST) ? 1f : 0f, buttons, aim);
+  }
+
+  /** The direction against a ship's travel, or none when it is all but still (FX_R02.15). */
+  private static float against(WorldView view, int slot) {
+    if (view == null) {
+      return Float.NaN;
+    }
+    ShipState ship = view.ship(slot);
+    return ship.speed() > SLOWEST_RETRO
+        ? (float) Math.atan2(-ship.velocityY(), -ship.velocityX())
+        : Float.NaN;
   }
 }
