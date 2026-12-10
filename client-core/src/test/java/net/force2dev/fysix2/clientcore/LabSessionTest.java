@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.FlightFiles;
@@ -407,8 +408,14 @@ class LabSessionTest {
     Rig rig = shipped();
     rig.press(Control.PANEL_TOGGLE);
     int rows = Simulations.tuningNames().size() + ClientTuning.names().size();
+    int capped = 0;
     for (int row = 0; row < rows; row++) {
       String name = rig.selectedName();
+      // A client value that is a share stops at the last notch below 1, as the gravity factors
+      // stop below 2 (docs/adr/0100, addendum 2026-12-10), and so does not come back exactly.
+      boolean share =
+          ClientTuning.names().contains(name) && !ClientTuning.problem(name, 1e6).isEmpty();
+      capped += share ? 1 : 0;
       String start = rig.selectedValue();
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
@@ -426,7 +433,9 @@ class LabSessionTest {
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
       }
-      if (!name.startsWith("gravity.")) {
+      if (share) {
+        assertTrue(Double.parseDouble(rig.selectedValue()) <= 1, name + " stays a share");
+      } else if (!name.startsWith("gravity.")) {
         assertEquals(start, rig.selectedValue(), name + " is back where it started");
       }
       rig.press(Control.PANEL_DOWN);
@@ -437,7 +446,11 @@ class LabSessionTest {
     for (String line : values) {
       marked += line.contains("(startvärde") ? 1 : 0;
     }
-    assertEquals(2, marked, "only the two gravity factors ended away from their start: " + values);
+    assertEquals(5, capped, "the five shares among the client's values");
+    assertEquals(
+        2 + capped,
+        marked,
+        "only the two gravity factors and the shares ended away from their start: " + values);
   }
 
   @Test
@@ -772,6 +785,22 @@ class LabSessionTest {
     }
     assertEquals(FrameContext.MAX_RINGS, rig.lab.rings(1280, 720).size());
     assertFalse(rig.lab.stopped());
+  }
+
+  @Test
+  @Krav("FX_R16.10")
+  void theLabsFrameIsDrawnInTheColoursForThePlayersColourVision() {
+    Rig rig = shipped();
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.lab.frame(FRAME);
+    for (ColourVision vision : ColourVision.values()) {
+      FrameContext frame = rig.lab.frame(1280, 720, vision);
+      assertEquals(vision, frame.colours(), "the frame carries the colours it was given");
+      assertFalse(frame.lights().isEmpty(), "and the engine's light");
+    }
+    rig.lab.close();
+    assertEquals(
+        ColourVision.RED_GREEN, rig.lab.frame(1280, 720, ColourVision.RED_GREEN).colours());
   }
 
   @Test

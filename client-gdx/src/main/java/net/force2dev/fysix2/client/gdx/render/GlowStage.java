@@ -12,16 +12,13 @@ import net.force2dev.fysix2.clientcore.api.Glow;
 
 /**
  * The glow in two steps (FX_R14.12). What is brighter than the threshold is copied at half size and
- * blurred a little: the tight halo. That is copied again at a quarter size and blurred twice as
- * wide, twice over: the wide halo. Both are added to the picture, each as much as the frame's
- * {@link Glow} says. Blurring small copies keeps the cost low at any size of screen.
+ * blurred a little: the tight halo. That is copied again at a quarter size and blurred twice over,
+ * its samples as far apart as the frame's {@link Glow#wideSpread()} says (1.6 pixels of the copy as
+ * the game ships): the wide halo. Both are added to the picture as {@link Glow#add(float[],
+ * float[])} says, each as much as the frame's {@link Glow} says. Blurring small copies keeps the
+ * cost low at any size of screen.
  */
 public final class GlowStage implements RenderStage {
-
-  /** How far apart the blur's samples lie, in pixels of its copy: the tight and the wide step. */
-  private static final float TIGHT_SPREAD = 1.0f;
-
-  private static final float WIDE_SPREAD = 1.6f;
 
   private final ShaderProgram bright;
   private final ShaderProgram blur;
@@ -74,11 +71,11 @@ public final class GlowStage implements RenderStage {
     bright.setUniformf("u_texel", 1f / input.getWidth(), 1f / input.getHeight());
     bright.setUniformf("u_threshold", glow.threshold());
     pass(bright, input, half);
-    blurred(half, halfSpare, TIGHT_SPREAD);
+    blurred(half, halfSpare, glow.tightSpread());
     // The wide step: the tight halo at a quarter size, blurred wider, twice.
     pass(null, half.getColorBufferTexture(), quarter);
-    blurred(quarter, quarterSpare, WIDE_SPREAD);
-    blurred(quarter, quarterSpare, WIDE_SPREAD);
+    blurred(quarter, quarterSpare, glow.wideSpread());
+    blurred(quarter, quarterSpare, glow.wideSpread());
   }
 
   /** Blurs an image across into the spare, and from the spare up and down back into it. */

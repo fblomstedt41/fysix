@@ -29,5 +29,18 @@ if printf '%s\n' "$staged" | grep -Eq '/api/.*\.java$'; then
   fi
 fi
 
+# A staged file must not hold the markers of an unresolved merge conflict. On 2026-12-10 a merge
+# was committed with them in two Markdown files, which no test reads.
+conflicted=$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r file; do
+  if git show ":$file" | grep -Iq -E '^(<<<<<<< |=======$|\|\|\|\|\|\|\| |>>>>>>> )'; then
+    printf '%s\n' "$file"
+  fi
+done)
+if [ -n "$conflicted" ]; then
+  echo "pre-commit: staged files hold the markers of an unresolved merge conflict:" >&2
+  printf '%s\n' "$conflicted" | sed 's/^/            /' >&2
+  exit 1
+fi
+
 echo "pre-commit: running ./gradlew quick"
 ./gradlew quick --quiet --console=plain

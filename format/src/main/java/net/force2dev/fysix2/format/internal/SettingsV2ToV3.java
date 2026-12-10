@@ -2,6 +2,7 @@ package net.force2dev.fysix2.format.internal;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import net.force2dev.fysix2.format.api.SettingsDef;
 
 /**
  * Settings format 2 to 3. Version 3 adds the colours for the player's colour vision and fewer
@@ -29,7 +30,7 @@ public final class SettingsV2ToV3 implements Migration {
           throw new IllegalArgumentException("unknown field '" + field + "' in version 2");
         }
       }
-      settings.put("colourVision", "normal");
+      settings.put("colourVision", SettingsDef.NORMAL_COLOURS);
       settings.put("fewerFlashes", false);
       settings.put("toggleThrust", false);
       settings.put("toggleAbility", false);
