@@ -823,8 +823,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: FS-2007
-    status: pågår
-    manuell: docs/waves/W9/grindrapport.md
+    status: klar
   - id: FX_R07.04
     text: "Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma."
     prio: Ska
@@ -872,8 +871,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: FS-2007
-    status: pågår
-    manuell: docs/waves/W9/grindrapport.md
+    status: klar
   - id: FX_R07.12
     text: "Stora skepp ska kunna ha en egen svag gravitation."
     prio: Kan
@@ -1635,8 +1633,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: FS-2007
-    status: pågår
-    manuell: docs/waves/W9/grindrapport.md
+    status: klar
   - id: FX_R11.19
     text: "Kampanjer ska sättas ihop i editorn: ordning, upplåsning och texter."
     prio: Bör

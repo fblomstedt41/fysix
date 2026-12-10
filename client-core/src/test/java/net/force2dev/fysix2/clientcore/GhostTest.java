@@ -192,7 +192,100 @@ class GhostTest {
     game.press("Right");
     assertEquals("av", game.value("Skugga i lopp"));
     assertEquals(false, game.session.settings().ghost());
-    assertEquals(FormatVersion.SETTINGS, game.session.settings().formatVersion());
+    game.press("Escape");
+    SettingsDef kept = game.saved.get(game.saved.size() - 1);
+    assertEquals(false, kept.ghost(), "read back from the player's files");
+    assertEquals(FormatVersion.SETTINGS, kept.formatVersion());
+  }
+
+  /**
+   * A race level of one gate straight ahead of the start, in place of Runt planeten: a person who
+   * holds the engine on finishes it.
+   */
+  private static byte[] straightRace() {
+    List<net.force2dev.fysix2.format.api.SpawnDef> spawns = new ArrayList<>();
+    for (int i = 0; i < 4; i++) {
+      spawns.add(new net.force2dev.fysix2.format.api.SpawnDef(1000, 800 + 200 * i, 0));
+    }
+    LevelDef straight =
+        new LevelDef(
+            FormatVersion.LEVEL,
+            "Rakt fram",
+            4000,
+            2000,
+            List.of(),
+            List.of(),
+            List.of(),
+            spawns,
+            new net.force2dev.fysix2.format.api.Point(0, 0),
+            false,
+            "",
+            "",
+            LevelDef.EDGE_WALL,
+            0,
+            LevelDef.FUEL_PLENTY,
+            List.of("race"),
+            "none",
+            LevelDef.DEFAULT_MIN_VIEW,
+            LevelDef.DEFAULT_MAX_VIEW,
+            List.of(),
+            List.of(),
+            List.of(),
+            List.of(new net.force2dev.fysix2.format.api.GateDef("mål", 1, 1700, 1000, 0, 1200)));
+    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+    Formats.writeLevel(straight, out);
+    return out.toByteArray();
+  }
+
+  /** Starts a race on the straight level from the menu, player 1 alone, a person. */
+  private static GameSessionTest.Game raceAlone(MemoryHome home) {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            java.util.Map.of("levels/runt-planeten.json", straightRace()),
+            InputMapperTest.shipped(),
+            System.getLogger("test"),
+            home);
+    game.press("Enter");
+    game.select("Läge");
+    game.press("Right");
+    game.selectNth("Spelare 2", 1);
+    for (int i = 0; i < 4 && !game.value("Spelare 2").equals("ingen"); i++) {
+      game.press("Right");
+    }
+    assertEquals("ingen", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+    return game;
+  }
+
+  @Test
+  @Krav("FX_R09.06")
+  void aPersonsFinishedLapIsKeptAsTheBestTimesGhostAndShownInTheNextRace() {
+    MemoryHome home = new MemoryHome();
+    GameSessionTest.Game first = raceAlone(home);
+    assertTrue(first.session.view().race(0).gates() > 0, "a race");
+    first.session.input().keyDown("Up");
+    first.playUntilResults(30);
+    first.session.input().keyUp("Up");
+    byte[] records = home.files.get("rekord.json");
+    assertTrue(records != null, "the best time is written");
+    RecordsDef.Entry best =
+        Formats.readRecords(new java.io.ByteArrayInputStream(records), "rekord.json")
+            .records()
+            .get(0);
+    assertTrue(best.ghost().size() >= 5, "the lap is kept with it: " + best.ghost().size());
+    RecordsDef.Sample start = best.ghost().get(0);
+    assertEquals(1000, start.x(), 5, "from the start point");
+    // The next race shows it, faint in player 1's colour.
+    GameSessionTest.Game next = raceAlone(home);
+    boolean drawn = false;
+    for (int f = 0; f < 10; f++) {
+      next.session.frame(1.0 / 60);
+    }
+    for (GamePane pane : next.session.panes(W, H)) {
+      drawn |= outline(pane, Palette.MINT, 0.3f) != null;
+    }
+    assertTrue(drawn, "the ghost of the lap just flown");
   }
 
   private static SettingsDef withGhost(SettingsDef s, boolean ghost) {

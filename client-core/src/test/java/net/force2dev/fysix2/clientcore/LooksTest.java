@@ -365,4 +365,101 @@ class LooksTest {
       }
     }
   }
+
+  /**
+   * A duel from the menu on Grottan, player 1 a person with player 1's keys, with or without the
+   * profile Ada seated, who has three stars and wears the fins, the own-colour flame and the ring.
+   */
+  private static GameSessionTest.Game duel(boolean seated) {
+    MemoryHome home = new MemoryHome();
+    if (seated) {
+      ProfilesDef.Profile ada =
+          new ProfilesDef.Profile(
+              "Ada",
+              "green",
+              InputMapperTest.shipped().players().get(0),
+              new ProfilesDef.Stats(0, 0, 0, 0, 0, 0, 0, 0, 7000),
+              new ProfilesDef.Look(ProfilesDef.FINS, ProfilesDef.OWN_FLAME, ProfilesDef.RING));
+      ByteArrayOutputStream out = new ByteArrayOutputStream();
+      Formats.writeProfiles(new ProfilesDef(FormatVersion.PROFILES, List.of(ada)), out);
+      home.files.put("profiler.json", out.toByteArray());
+      ByteArrayOutputStream won = new ByteArrayOutputStream();
+      Formats.writeProgress(
+          new net.force2dev.fysix2.format.api.ProgressDef(
+              FormatVersion.PROGRESS,
+              List.of(
+                  new net.force2dev.fysix2.format.api.ProgressDef.Entry(
+                      "Ada", "missions/prov.json", 3))),
+          won);
+      home.files.put("framsteg.json", won.toByteArray());
+    }
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            Map.of(), InputMapperTest.shipped(), System.getLogger("test"), home);
+    game.press("Enter");
+    game.select("Bana");
+    game.press("Right");
+    if (seated) {
+      game.selectNth("Spelare 1", 1);
+      game.press("Right");
+      assertEquals("Ada", game.value("Spelare 1"));
+    }
+    game.select("Starta");
+    game.press("Enter");
+    game.session.input().keyDown("Up");
+    game.session.input().keyDown("W");
+    for (int f = 0; f < 120; f++) {
+      game.session.frame(1.0 / 60);
+    }
+    return game;
+  }
+
+  /** The open lines in a colour at full strength in a game's panes: a mark, or a look's lines. */
+  private static long openLines(GameSessionTest.Game game, Palette colour) {
+    long open = 0;
+    for (var pane : game.session.panes(W, H)) {
+      for (DrawList.Shape shape : pane.scene().shapes()) {
+        if (shape instanceof DrawList.Polyline line
+            && !line.closed()
+            && line.colour() == colour
+            && line.strength() == 1f
+            && line.size() == 2) {
+          open++;
+        }
+      }
+    }
+    return open;
+  }
+
+  @Test
+  @Krav("FX_R13.12")
+  void aSeatedProfileFliesInTheLooksItChoseAndTheMatchPlaysAsWithout() {
+    GameSessionTest.Game plain = duel(false);
+    GameSessionTest.Game dressed = duel(true);
+    // The profile's fins: two lines more for player 1's ship than the standard look has.
+    assertEquals(openLines(plain, Palette.MINT) + 2, openLines(dressed, Palette.MINT));
+    // Its own-colour flame: young exhaust in mint, where the standard is yellow.
+    assertEquals(0, dots(plain, Palette.MINT));
+    assertTrue(dots(dressed, Palette.MINT) > 0);
+    // The looks change the picture only: both matches play the same, step by step.
+    var a = plain.session.view();
+    var b = dressed.session.view();
+    assertEquals(a.tick(), b.tick());
+    for (int slot = 0; slot < a.shipCount(); slot++) {
+      assertEquals(a.ship(slot).x(), b.ship(slot).x(), 0, "slot " + slot);
+      assertEquals(a.ship(slot).y(), b.ship(slot).y(), 0, "slot " + slot);
+      assertEquals(a.ship(slot).heading(), b.ship(slot).heading(), 0, "slot " + slot);
+      assertEquals(a.status(slot), b.status(slot), "slot " + slot);
+    }
+  }
+
+  private static long dots(GameSessionTest.Game game, Palette colour) {
+    long dots = 0;
+    for (var pane : game.session.panes(W, H)) {
+      for (DrawList.Shape shape : pane.scene().shapes()) {
+        dots += shape instanceof DrawList.Dot dot && dot.colour() == colour ? 1 : 0;
+      }
+    }
+    return dots;
+  }
 }

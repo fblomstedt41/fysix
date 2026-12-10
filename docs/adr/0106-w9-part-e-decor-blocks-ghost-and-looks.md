@@ -276,3 +276,32 @@ Tests and faults planted, each caught by the test named:
 | a block keeping its source level's fields | `aSelectionIsSavedAsABlock…` (`BlocksTest`) |
 | the embers explosion drawn as the standard | `everyLookOfEveryKindIsDrawnUnlikeTheStandard`, `aPlayersShipExplodesInItsStyle…` |
 | the spine named as the standard on the profile page | `everyLookOfEveryKindHasANameOfItsOwn` |
+
+## Addendum, 2026-12-10: the requirements audit's fixes
+
+Part E's requirements audit (`w9-reports/krav-del-e.md`) found two defects and six notes. This addendum corrects what the note says above it where the audit showed it claimed more than its tests.
+
+**D1: FX_R09.06, the whole path is now tested.** A new test (`GhostTest.aPersonsFinishedLapIsKeptAsTheBestTimesGhostAndShownInTheNextRace`) drives it from the menu.
+- A person races alone on a level of one gate straight ahead, given in place of Runt planeten, and holds the engine on until the results.
+- `rekord.json` then holds the best time with the lap as its ghost, starting at the start point.
+- The next race from the menu draws the ghost.
+
+The audit's fault, the finished lap given to the best times as empty (`GameFlow.keepBestTime`), fails it. FX_R09.06 stays `klar`. The earlier statement that the ghost is "kept, stored, shown" rested on a lap given by hand for "stored". It is now shown through the game itself.
+
+**D2: FX_R13.12, one link of two is now tested.** The statement above, "Shown: the looks, what unlocks them, the choice in the profile, and that each is drawn as chosen", claimed more than its tests showed.
+- **Now tested:** a profile seated in a duel from the menu flies in the looks it chose (`GameFlow.wearLooks`). Its fins add two lines and its own-colour flame puts mint in the exhaust. The audit's fault, every seat in the standard look, fails the test (`LooksTest.aSeatedProfileFliesInTheLooksItChoseAndTheMatchPlaysAsWithout`).
+- **Still untested:** a match's points of aerobatics reaching the profile (`GameFlow.keepProfileStats`). No test plays a match in which a person flies a stunt.
+
+FX_R13.12 stays `pågår`, and `grindrapport.md` says that a signature there does not make it `klar`.
+
+**N3: looks do not affect play.** The same test plays the duel with and without the profile seated, with the same keys held for two seconds. Both matches have every ship at the same place and heading with the same status, step for step.
+
+**N1: decor is `klar`.** The texts of FX_R07.03.18, FX_R07.11 and FX_R11.18 are shown whole by tests: the audit's five faults on them were all caught. They are `klar` without a manual check. The questions about how decor reads (depth, never taken for a wall, front decor hiding a ship, the tools' ease) move to FX_R14.19 and the play test, in `grindrapport.md`'s part E section.
+
+**N4:** `GhostTest`'s settings row now reads the setting back from the player's files after leaving the menu, as its comment says.
+
+**N5: in the game, decor stands where the editor shows it.** A new test places a wall corner and a decor's first point at the same place of the field and starts the player at the field's middle. In the pane the decor's point is drawn on the corner, which is where the editor draws it (`DecorTest.withTheCameraAtTheFieldsMiddleDecorStands…`). The audit's fault, the field's size given as 0, fails it.
+
+**N6:** `grindrapport.md`'s part E section says plainly what still lacks a test.
+
+**N2** (the reading of "det egna bästa varvet") is put to the customer in the gate report. No answer is recorded here.

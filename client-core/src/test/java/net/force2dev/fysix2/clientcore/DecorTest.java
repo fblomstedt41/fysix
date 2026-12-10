@@ -13,6 +13,7 @@ import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
@@ -218,5 +219,51 @@ class DecorTest {
     }
     assertTrue(
         with.view().ship(0).y() > 10_200, "flew up through both: " + with.view().ship(0).y());
+  }
+
+  @Test
+  @Krav("FX_R07.03.18")
+  void withTheCameraAtTheFieldsMiddleDecorStandsInTheGameWhereTheEditorShowsIt() {
+    // The player starts at the field's middle; a wall's corner and the nebula's first point are
+    // the same place of the field, and the editor draws the nebula there.
+    LevelDef plain = open(List.of(NEBULA));
+    WallDef marker =
+        new WallDef(
+            "märke",
+            List.of(
+                NEBULA.points().get(0),
+                new Point(NEBULA.points().get(0).x() + 50, NEBULA.points().get(0).y()),
+                new Point(NEBULA.points().get(0).x() + 50, NEBULA.points().get(0).y() + 50)));
+    LevelDef level =
+        ClientFixtures.withDecor(
+            new LevelDef(
+                plain.formatVersion(),
+                plain.name(),
+                plain.width(),
+                plain.height(),
+                List.of(marker),
+                List.of(),
+                List.of(),
+                List.of(new SpawnDef(10_000, 10_000, 90)),
+                new Point(0, 0),
+                false),
+            List.of(NEBULA));
+    GameViewTest.Duel duel = new GameViewTest.Duel(level, "modern", 1, InputMapperTest.shipped());
+    duel.frames(1);
+    float[] corner = null;
+    float[] decor = null;
+    for (DrawList.Shape shape : duel.view.panes(duel.sim.view(), 0, W, H).get(0).scene().shapes()) {
+      if (shape instanceof DrawList.Polyline line
+          && line.size() == 3
+          && line.colour() == Palette.SOLID
+          && line.strength() == 1f) {
+        corner = new float[] {line.x(0), line.y(0)};
+      } else if (shape instanceof DrawList.Polyline line && line.strength() == 0.25f) {
+        decor = new float[] {line.x(0), line.y(0)};
+      }
+    }
+    assertTrue(corner != null && decor != null);
+    assertEquals(corner[0], decor[0], 0.5, "x");
+    assertEquals(corner[1], decor[1], 0.5, "y");
   }
 }
