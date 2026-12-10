@@ -36,6 +36,22 @@ public final class Dust {
   private double[] age = new double[0];
   private int count;
   private boolean filled;
+  private double[] jetScratch = new double[0];
+  private double[] waveScratch = new double[0];
+
+  private double[] jetScratch(int ships) {
+    if (jetScratch.length < ships * 5) {
+      jetScratch = new double[ships * 5];
+    }
+    return jetScratch;
+  }
+
+  private double[] waveScratch(int waves) {
+    if (waveScratch.length < waves * 5) {
+      waveScratch = new double[waves * 5];
+    }
+    return waveScratch;
+  }
 
   /**
    * Creates dust that is not yet spread.
@@ -132,44 +148,69 @@ public final class Dust {
     double settle = Math.exp(-tuning.dustDrag() * seconds);
     double keep = tuning.particleBounce();
     double cone = Math.cos(Math.toRadians(2 * tuning.exhaustSpread()));
+    // The jets and the waves are read from the world once a frame, not once a grain.
+    int jets = 0;
+    double[] jet = jetScratch(view.shipCount());
+    for (int slot = 0; slot < view.shipCount(); slot++) {
+      ShipState ship = view.ship(slot);
+      if (ship.thrust() <= 0 || view.status(slot).destroyed()) {
+        continue;
+      }
+      // The jet leaves the nozzle backward, as far as the engine is pushing.
+      double dirX = -Math.cos(ship.heading());
+      double dirY = -Math.sin(ship.heading());
+      jet[jets * 5] = ship.x() + dirX * ship.radius();
+      jet[jets * 5 + 1] = ship.y() + dirY * ship.radius();
+      jet[jets * 5 + 2] = dirX;
+      jet[jets * 5 + 3] = dirY;
+      jet[jets * 5 + 4] = ship.thrust();
+      jets++;
+    }
+    int waves = 0;
+    double[] front = waveScratch(view.waveCount());
+    for (int w = 0; w < view.waveCount(); w++) {
+      WaveState wave = view.wave(w);
+      double left = 1 - wave.radius() / wave.reach();
+      if (left <= 0) {
+        continue;
+      }
+      front[waves * 5] = wave.x();
+      front[waves * 5 + 1] = wave.y();
+      front[waves * 5 + 2] = wave.radius();
+      front[waves * 5 + 3] = wave.radius() - wave.frontSpeed() * seconds;
+      front[waves * 5 + 4] = tuning.dustWavePush() * left;
+      waves++;
+    }
     for (int i = 0; i < count; i++) {
       age[i] += seconds;
       Vec2 g = view.gravityAt(x[i], y[i]);
       // Toward the bodies, and across the pull, counterclockwise round them.
       double ax = g.x() * pull + g.y() * swirl;
       double ay = g.y() * pull - g.x() * swirl;
-      for (int slot = 0; slot < view.shipCount(); slot++) {
-        ShipState ship = view.ship(slot);
-        if (ship.thrust() <= 0 || view.status(slot).destroyed()) {
-          continue;
-        }
-        // The jet leaves the nozzle backward, as far as the engine is pushing.
-        double reach = tuning.dustJetReach() * ship.thrust();
-        double dirX = -Math.cos(ship.heading());
-        double dirY = -Math.sin(ship.heading());
-        double dx = x[i] - (ship.x() + dirX * ship.radius());
-        double dy = y[i] - (ship.y() + dirY * ship.radius());
+      for (int k = 0; k < jets; k++) {
+        double dirX = jet[k * 5 + 2];
+        double dirY = jet[k * 5 + 3];
+        double thrust = jet[k * 5 + 4];
+        double reach = tuning.dustJetReach() * thrust;
+        double dx = x[i] - jet[k * 5];
+        double dy = y[i] - jet[k * 5 + 1];
         double along = dx * dirX + dy * dirY;
-        double distance = Math.hypot(dx, dy);
-        if (along > 0 && along < reach && along >= distance * cone) {
-          double push = tuning.dustJetPush() * ship.thrust() * (1 - along / reach);
+        if (along > 0 && along < reach && along >= Math.sqrt(dx * dx + dy * dy) * cone) {
+          double push = tuning.dustJetPush() * thrust * (1 - along / reach);
           ax += dirX * push;
           ay += dirY * push;
         }
       }
       vx[i] = (vx[i] + ax * seconds) * settle;
       vy[i] = (vy[i] + ay * seconds) * settle;
-      for (int w = 0; w < view.waveCount(); w++) {
+      for (int k = 0; k < waves; k++) {
         // A front that has passed the grain in this frame throws it outward, as hard as the wave
         // still is.
-        WaveState wave = view.wave(w);
-        double left = 1 - wave.radius() / wave.reach();
-        double dx = x[i] - wave.x();
-        double dy = y[i] - wave.y();
-        double distance = Math.hypot(dx, dy);
-        double before = wave.radius() - wave.frontSpeed() * seconds;
-        if (left > 0 && distance > 0 && distance <= wave.radius() && distance > before) {
-          double kick = tuning.dustWavePush() * left;
+        double dx = x[i] - front[k * 5];
+        double dy = y[i] - front[k * 5 + 1];
+        double distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance > 0 && distance <= front[k * 5 + 2] && distance > front[k * 5 + 3]) {
+          double kick = front[k * 5 + 4];
           vx[i] += dx / distance * kick;
           vy[i] += dy / distance * kick;
         }

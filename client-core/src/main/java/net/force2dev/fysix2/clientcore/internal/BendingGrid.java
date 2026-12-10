@@ -29,7 +29,7 @@ public final class BendingGrid {
   private static final double RIPPLE_WIDTHS = 2;
 
   /** Each line is drawn as straight pieces this many to a square of the grid. */
-  private static final int PIECES = 4;
+  private static final int PIECES = 3;
 
   private BendingGrid() {}
 
@@ -46,37 +46,75 @@ public final class BendingGrid {
    */
   public static double[] displacement(
       WorldView view, double x, double y, ClientTuning tuning, boolean calm) {
-    Vec2 g = view.gravityAt(x, y);
-    double dx = g.x() * tuning.gridBend();
-    double dy = g.y() * tuning.gridBend();
-    double nearest = Double.MAX_VALUE;
-    for (int b = 0; b < view.bodyCount(); b++) {
-      BodyState body = view.body(b);
-      nearest = Math.min(nearest, Math.hypot(x - body.x(), y - body.y()));
-    }
-    double length = Math.hypot(dx, dy);
-    double most = nearest * MOST_TOWARD;
-    if (length > most) {
-      dx *= most / length;
-      dy *= most / length;
-    }
-    double ripple = tuning.gridRipple() * (calm ? tuning.flashCalm() : 1);
-    for (int w = 0; w < view.waveCount(); w++) {
-      WaveState wave = view.wave(w);
-      double left = 1 - wave.radius() / wave.reach();
-      double ox = x - wave.x();
-      double oy = y - wave.y();
-      double distance = Math.hypot(ox, oy);
-      double width = wave.frontWidth() * RIPPLE_WIDTHS;
-      double off = (distance - wave.radius()) / width;
-      if (left <= 0 || distance <= 0 || Math.abs(off) >= 1) {
-        continue;
+    return new Field(view, tuning, calm).at(x, y);
+  }
+
+  /** What moves the grid in a frame, read from the world once: the bodies and the waves. */
+  private static final class Field {
+    private final WorldView view;
+    private final double bend;
+    private final double[] bodies;
+    private final double[] waves;
+
+    Field(WorldView view, ClientTuning tuning, boolean calm) {
+      this.view = view;
+      this.bend = tuning.gridBend();
+      bodies = new double[view.bodyCount() * 2];
+      for (int b = 0; b < view.bodyCount(); b++) {
+        BodyState body = view.body(b);
+        bodies[b * 2] = body.x();
+        bodies[b * 2 + 1] = body.y();
       }
-      double bump = (1 - off * off) * (1 - off * off) * ripple * left;
-      dx += ox / distance * bump;
-      dy += oy / distance * bump;
+      double ripple = tuning.gridRipple() * (calm ? tuning.flashCalm() : 1);
+      double[] found = new double[view.waveCount() * 5];
+      int n = 0;
+      for (int w = 0; w < view.waveCount(); w++) {
+        WaveState wave = view.wave(w);
+        double left = 1 - wave.radius() / wave.reach();
+        if (left <= 0) {
+          continue;
+        }
+        found[n * 5] = wave.x();
+        found[n * 5 + 1] = wave.y();
+        found[n * 5 + 2] = wave.radius();
+        found[n * 5 + 3] = wave.frontWidth() * RIPPLE_WIDTHS;
+        found[n * 5 + 4] = ripple * left;
+        n++;
+      }
+      waves = java.util.Arrays.copyOf(found, n * 5);
     }
-    return new double[] {dx, dy};
+
+    double[] at(double x, double y) {
+      Vec2 g = view.gravityAt(x, y);
+      double dx = g.x() * bend;
+      double dy = g.y() * bend;
+      double nearest = Double.MAX_VALUE;
+      for (int b = 0; b < bodies.length; b += 2) {
+        double bx = x - bodies[b];
+        double by = y - bodies[b + 1];
+        nearest = Math.min(nearest, bx * bx + by * by);
+      }
+      nearest = Math.sqrt(nearest);
+      double length = Math.sqrt(dx * dx + dy * dy);
+      double most = nearest * MOST_TOWARD;
+      if (length > most) {
+        dx *= most / length;
+        dy *= most / length;
+      }
+      for (int w = 0; w < waves.length; w += 5) {
+        double ox = x - waves[w];
+        double oy = y - waves[w + 1];
+        double distance = Math.sqrt(ox * ox + oy * oy);
+        double off = (distance - waves[w + 2]) / waves[w + 3];
+        if (distance <= 0 || Math.abs(off) >= 1) {
+          continue;
+        }
+        double bump = (1 - off * off) * (1 - off * off) * waves[w + 4];
+        dx += ox / distance * bump;
+        dy += oy / distance * bump;
+      }
+      return new double[] {dx, dy};
+    }
   }
 
   /**
@@ -118,6 +156,7 @@ public final class BendingGrid {
       return;
     }
     double side = spacing(camera, scale, tuning);
+    Field field = new Field(view, tuning, calm);
     double halfWidth = screenWidth / 2.0 / camera.zoom() + side;
     double halfHeight = screenHeight / 2.0 / camera.zoom() + side;
     long firstColumn = (long) Math.floor((camera.x() - halfWidth) / side);
@@ -140,7 +179,7 @@ public final class BendingGrid {
           continue;
         }
         double x = firstColumn * side + c * step;
-        double[] moved = displacement(view, x, y, tuning, calm);
+        double[] moved = field.at(x, y);
         sx[r][c] = camera.screenX(x + moved[0], screenWidth);
         sy[r][c] = camera.screenY(y + moved[1], screenHeight);
       }

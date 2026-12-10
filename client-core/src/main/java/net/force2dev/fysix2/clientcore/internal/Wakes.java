@@ -196,7 +196,7 @@ final class Wakes {
           // The body's velocity against the point's: only a point it comes toward is pushed.
           double ux = bvx - vx[i];
           double uy = bvy - vy[i];
-          double speed = Math.hypot(ux, uy);
+          double speed = Math.sqrt(ux * ux + uy * uy);
           if (speed < STILL || dx * ux + dy * uy <= 0) {
             continue;
           }
@@ -206,7 +206,7 @@ final class Wakes {
           double along = dx * ax + dy * ay;
           double sx = dx - along * ax;
           double sy = dy - along * ay;
-          double side = Math.hypot(sx, sy);
+          double side = Math.sqrt(sx * sx + sy * sy);
           if (side < 1e-9) {
             // Straight ahead: aside to the left of the way.
             sx = -ay;

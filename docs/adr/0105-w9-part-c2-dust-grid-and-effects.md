@@ -34,7 +34,7 @@ Level format 9 is W9's one version (`0101`). Part C2 adds **`dust`**, a number: 
 
 ### The bending grid (FX_R14.10)
 
-- **What:** faint lines of the solid colour (#3399E0 at 0.12), square in the world, drawn over the stars and under the bodies (`BendingGrid`, through a hook of `SceneBuilder.addWorld` that the game's panes use). A square's side is a power of two in e, so that on the screen it is from once to twice `grid.spacing` (64 px at 720 px height); the lines are fixed in the world and move with it. Each line is drawn in four pieces a square.
+- **What:** faint lines of the solid colour (#3399E0 at 0.12), square in the world, drawn over the stars and under the bodies (`BendingGrid`, through a hook of `SceneBuilder.addWorld` that the game's panes use). A square's side is a power of two in e, so that on the screen it is from once to twice `grid.spacing` (64 px at 720 px height); the lines are fixed in the world and move with it. Each line is drawn in three pieces a square.
 - **Bent toward the bodies in proportion to the pull:** each point of a line is moved by the world's pull there (`WorldView.gravityAt`, every body, gravity point and zone) times `grid.bend` (1.5 e per e/s²): at the surface of a planet pulling 80 e/s², 120 e. It is never moved more than 0.8 of its way to the nearest body's middle, so a line never passes through a body's middle. Since the pull grows toward a body, nearer points move further and the lines never cross.
 - **Rippled by pressure waves:** where a wave's front is, within twice its width on either side, a point is moved outward by `grid.ripple` (40 e) times what is left of the wave, in a smooth bump ((1 − u²)², u the distance from the front in those widths).
 - **Fewer flashes:** the ripple is kept at `flash.calm` (0.3); the bend, which does not flash, stays.
@@ -89,6 +89,19 @@ Client values in `assets/data/tuning.json`, tuning format 9 (W9's one version, `
 | `slowdown.size` | 3.5 | how large an explosion slows a game of one player |
 | `slowdown.pace` | 0.35 | the share of its speed the match runs at just after it |
 | `slowdown.seconds` | 0.6 s | how long, in real time, it takes to come back to full |
+
+### Frame time (FX_R19.01)
+
+The stress level (`0102`, format 5) gets the standard dust: 30 grains a square over 12 000 × 8 000 e, 2 880 grains; and the grid is on, as the game ships. `caffeinate -d -i ./gradlew :desktop:frameTime` on the builder's M1, 60 s after 10 s of warm-up, at 1920 × 1080:
+
+| Run | At | Mean | 50th | 99th | 99.9th | Longest | Over 16.7 ms | Load average |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `1d94676`, all of C2 as first built | 11.48 ms | 11.02 ms | 21.31 ms | 32.48 ms | 50.52 ms | **2.07 %** | 42 to 91 |
+| 2 | the dust and the grid made cheaper (below) | 6.02 ms | 6.16 ms | 10.57 ms | 18.79 ms | 24.80 ms | **0.13 %** | 24 to 47 |
+
+Run 1 was over the limit. A sampling of the stress match's frames without a window showed why: the dust and the grid asked the world for its waves (`WorldView.wave`, which sorts the live waves anew on each call), its ships and their status once for every grain and every point of the grid, some 25 000 calls a frame; and `Math.hypot`, which is careful and slow, in their inner loops. They now read the waves, the jets and the bodies once a frame, and take a plain square root. The grid's lines are drawn in three pieces a square, not four. Measured the same way without a window, in two rounds, the frame's own work with all of C2 was then 4.6 to 5.2 ms against 4.0 to 4.3 ms with the dust, the grid and the wakes turned off; the rest of C2's cost, most of it the pull asked at each grain and each point of the grid (`WorldView.gravityAt`), is under a millisecond. Of run 2's mean frame: 2.95 ms the match and the picture moved on, 0.44 ms the panes made into shapes, 1.70 ms the drawing calls, 0.93 ms the rest.
+
+Both runs were made on a machine loaded by the other builders of W9 (load averages of 24 to 91 on eight cores), which lengthens the frames; part F's runs were made at 34 to 63. The gate's measurement, on the M1 awake and alone, is still to be made (`0102`).
 
 ## Tests
 
