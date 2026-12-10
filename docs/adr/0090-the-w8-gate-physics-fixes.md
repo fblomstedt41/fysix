@@ -284,3 +284,25 @@ It is stuck for about two minutes, not for good. The question for the play test 
 - **The judge's bot matches** (`DryBack`, 75 ten-minute matches) were not run again.
 - **The reviews `CLAUDE.md` asks for** after a change to the simulation (`flyglabb-domare` after `./gradlew labb`, and `arkitekturvakt` for the `api` Javadoc) were not run in this round. They are the gate's to run on the merged branch.
 - **Nothing was flown by hand,** and nothing seen or heard. Whether a ship that comes back looks right, and N9 and N11, are for the play test.
+
+## Addendum, 2026-12-10: the flight lab's round 3, N12
+
+### N12. A ship brought back dry kept its tracking round the bodies (Note)
+
+The judge's third round found that `bringBackDry`, added for B2 above, put the ship at its start point but left what `Feats` and `SlingPassages` knew of its way round the bodies. A destroyed ship has both wiped. So a ship taken home from a body's near zone was seen to leave the zone, untouched, in that step, and scored a near pass or a sling from the jump home (the judge's probe `FeatBack`). Points moved only in the client's stunt score; physics, the match score and determinism were not touched.
+
+**Decision.** `bringBackDry` now forgets the ship's passages (`SlingPassages.forget`) and its aerobatics (`Feats.forget`), as a destroyed ship's are. A ship brought back on an empty tank has passed no body on the way: no near pass, sling or lap, and no slingshot bonus.
+
+**Shown.** `BroughtBackDryTest.aShipBroughtBackDryFromABodysNearZoneHasMadeNoStuntAndGetsNoSlingBonus` (FX_R13.05, FX_R04.14). In Strid a Fighter drifts dry 692 e from its start point and is brought back there. A body of radius 100, with almost no pull and a slingshot bonus, lies where it then is:
+- straight ahead, its hull 5 e from the surface;
+- beside its way, its hull 15 e from the surface at the nearest, 80 e past the closest point and about 100° round.
+
+It makes no stunt, earns no bonus and hits nothing in the step it comes back, the step after, when it gives gas, or the 2 s after that. Each fault was planted on its own:
+- without `Feats.forget`, the ahead case fails with a `NEAR_PASS`, and the beside case with a `SLING` and a `NEAR_PASS`;
+- without `SlingPassages.forget`, the beside case fails with a `SlingBonus` of 0.46 e/s for 100°, paid as the ship gives gas at home.
+
+**Not shown.** A lap scored by the jump home, which the judge reasoned can happen when the start point lies in the body's range, was not set up; `Feats.forget` clears the lap's tracking too, and that is reasoned, not run.
+
+**Reference sums.** Unchanged: `DeterminismTest` `0xf4e9a937045e0a77`, `MatchDeterminismTest` `0x67babce9189b0f90`, and the lab's state sum after 120 s `0x3109249f7b185a09`; the lab holds 98 of 98 requirements and 6 of 6 guide values.
+
+**Not done.** The judge was not asked to run `FeatBack` again; nothing was flown by hand or seen on the screen.

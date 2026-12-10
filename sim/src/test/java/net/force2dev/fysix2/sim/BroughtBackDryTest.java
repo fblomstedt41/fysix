@@ -26,8 +26,9 @@ import org.junit.jupiter.api.Test;
  * A ship brought back on an empty tank is put at its start point in the middle of a step. It did
  * not fly there: it arrives at rest, lets go of its tether, and nothing on the straight way from
  * where it was to its start point meets it, neither what it dropped, nor a shot in flight, nor a
- * loose object (flight-lab judge W8, round 2, B2; docs/adr/0090). A team mode, a race and the Waves
- * bring a ship back the same way.
+ * loose object (flight-lab judge W8, round 2, B2; docs/adr/0090). Nor did it pass a body: it makes
+ * no aerobatics and earns no slingshot bonus on the way (round 3, N12). A team mode, a race and the
+ * Waves bring a ship back the same way.
  */
 class BroughtBackDryTest {
 
@@ -339,6 +340,85 @@ class BroughtBackDryTest {
     broughtHomeAtRest(sim, back, HOME_X, 1000, shot.x(), shot.y(), shot.radius(), "from above");
     assertEquals(1, sim.view().shotCount(), "the shot was not taken by the ship that came back");
     assertEquals(shot.y() + shot.velocityY() * DT, sim.view().shot(0).y(), 1e-6, "it flies on");
+  }
+
+  @Test
+  @Krav({"FX_R13.05", "FX_R04.14"})
+  void aShipBroughtBackDryFromABodysNearZoneHasMadeNoStuntAndGetsNoSlingBonus() {
+    // The flight lab's round 3, N12. Ship 0 burns its tank and drifts right from its start point
+    // in Strid until it has had an empty tank for mode.dryTime. A body of radius 100 with almost no
+    // pull lies where the ship is when it is brought back: straight ahead, the hull 5 e from the
+    // surface, so that it would have struck it; or beside the way, the hull 15 e from the surface
+    // and 80 e past the closest point, more than a quarter turn round the body. The body gives a
+    // slingshot bonus, and the ship gives gas as it is home. Taken away from the near zone, the
+    // ship has passed nothing, as a ship destroyed there.
+    LevelDef plain =
+        TestWorlds.level(4000, 4000)
+            .fuel(LevelDef.FUEL_PLENTY)
+            .modes(LevelDef.MODE_BATTLE)
+            .spawn(HOME_X, HOME_Y, 0, 0)
+            .spawn(3500, 500, 180, 1)
+            .build();
+    Simulation alone = teamMatch(plain, MatchSetup.BATTLE, 300);
+    burnTheTank(alone);
+    ShipState was = untilBack(alone, 120 * 12).ship();
+    double radius = 100;
+    double hull = radius + was.radius();
+    double[][] places = {{was.x() + hull + 5, was.y()}, {was.x() - 80, was.y() + hull + 15}};
+    String[] whats = {"ahead", "beside"};
+    for (int p = 0; p < places.length; p++) {
+      String what = whats[p];
+      double bx = places[p][0];
+      double by = places[p][1];
+      LevelDef level =
+          TestWorlds.level(4000, 4000)
+              .fuel(LevelDef.FUEL_PLENTY)
+              .modes(LevelDef.MODE_BATTLE)
+              .spawn(HOME_X, HOME_Y, 0, 0)
+              .spawn(3500, 500, 180, 1)
+              .body("klot", bx, by, radius, 0.1, 400, 0.5)
+              .build();
+      Simulation sim = teamMatch(level, MatchSetup.BATTLE, 300);
+      burnTheTank(sim);
+      List<SimEvent> events = new ArrayList<>();
+      Back back = null;
+      double nearest = Double.MAX_VALUE;
+      for (int t = 0; t < 120 * 12 && back == null; t++) {
+        long tick = sim.tick();
+        ShipState ship = sim.view().ship(0);
+        nearest = StrictMath.min(nearest, StrictMath.hypot(ship.x() - bx, ship.y() - by) - hull);
+        List<SimEvent> step = step(sim);
+        events.addAll(step);
+        if (step.stream().anyMatch(e -> e instanceof SimEvent.Respawned r && r.slot() == 0)) {
+          back = new Back(tick, ship, 0, List.of(), List.of(), step);
+        }
+      }
+      assertTrue(back != null, what + ": ship 0 came back");
+      ShipState before = back.ship();
+      assertTrue(
+          StrictMath.hypot(before.x() - bx, before.y() - by) < 3 * radius,
+          what + ": it was in the near zone: " + before);
+      assertTrue(
+          nearest > 0 && nearest <= 0.25 * radius,
+          what + ": its hull came within a quarter radius of the surface: " + nearest + " e");
+      events.addAll(step(sim, GAS));
+      assertTrue(sim.view().ship(0).velocityX() > 0, what + ": it flies off home");
+      for (int t = 0; t < 120 * 2; t++) {
+        events.addAll(step(sim));
+      }
+      assertEquals(
+          List.of(),
+          events.stream()
+              .filter(
+                  e ->
+                      (e instanceof SimEvent.Aerobatics a && a.slot() == 0)
+                          || (e instanceof SimEvent.SlingBonus b && b.slot() == 0)
+                          || (e instanceof SimEvent.Collided c
+                              && c.mover() == SimEvent.Mover.SHIP
+                              && c.moverIndex() == 0))
+              .toList(),
+          what + ": no stunt, no bonus and no hit for ship 0, brought back from " + before);
+    }
   }
 
   /** A floor with a weak pull, and ship 0's start point on it, its nose 15° right of up. */
