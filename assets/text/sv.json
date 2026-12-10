@@ -94,7 +94,7 @@
     "campaign.locked" : "{0}. {1}  låst: vinn först {2}",
     "campaign.above" : "({0} till ovanför)",
     "campaign.below" : "({0} till nedanför)",
-    "menu.more" : "({0} rader till får inte plats)",
+    "menu.below" : "({0} rader nedanför)",
     "menu.above" : "({0} rader ovanför)",
     "menu.rowsAbove" : "({0} rader ovanför)",
     "menu.rowsBelow" : "({0} rader nedanför)",

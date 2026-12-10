@@ -14,8 +14,10 @@ import org.junit.jupiter.api.Test;
 /**
  * Every screen of the menus and a match fits from the smallest window, 1024 by 640, in Swedish and
  * in English, at the standard, a larger and the largest text size (FX_R16.18, docs/adr/0103):
- * nothing passes an edge, reaches the key help or the column beside it ({@link ScreenFit}). The
- * screens are walked with the shipped texts, as a player reaches them with the keys.
+ * nothing passes an edge, reaches the key help or the column beside it, and nothing is cut with
+ * "..." ({@link ScreenFit}). What a window has no room for is read on to with the keys, every line
+ * and row of it (docs/adr/0103, addendum 2026-12-11). The screens are walked with the shipped
+ * texts, as a player reaches them with the keys.
  */
 class ScreenWalkFitTest {
 
@@ -33,6 +35,7 @@ class ScreenWalkFitTest {
     final String language;
     final List<String> faults = new ArrayList<>();
     int screens;
+    int readOn;
 
     Walk(String language, double size, Map<String, byte[]> files) {
       this.language = language;
@@ -55,9 +58,46 @@ class ScreenWalkFitTest {
         MenuScreen menu = game.session.menu(window[0], window[1]);
         if (menu != null) {
           ScreenFit.faults(menu, window[0], window[1], size).forEach(f -> faults.add(at + f));
+          readThrough(at, window);
         }
         ScreenFit.faults(game.session.panes(window[0], window[1]), size)
             .forEach(f -> faults.add(at + f));
+        ScreenFit.cuts(game.session.panes(window[0], window[1])).forEach(f -> faults.add(at + f));
+      }
+    }
+
+    /**
+     * Reads on, with the keys, through what a menu has no room for in a window, measuring each
+     * step, and back again, so that the walk goes on from where it was. What the menu says stands
+     * below what is shown (or above, on the briefing's board, which shows its latest lines) must be
+     * reached, a line or row a press: nothing is left out where the player cannot reach it.
+     */
+    void readThrough(String at, int[] window) {
+      MenuScreen menu = game.session.menu(window[0], window[1]);
+      boolean back = ScreenFit.below(menu) == 0;
+      String on = back ? "Up" : "Down";
+      String undo = back ? "Down" : "Up";
+      int hidden = back ? ScreenFit.above(menu) : ScreenFit.below(menu);
+      if (hidden == 0) {
+        return;
+      }
+      readOn++;
+      int presses = 0;
+      // Down moves the choice to the last row before it reads on: at most a press a row.
+      for (int limit = hidden + menu.rows().size() + 60; hidden > 0 && presses < limit; ) {
+        game.press(on);
+        presses++;
+        menu = game.session.menu(window[0], window[1]);
+        hidden = back ? ScreenFit.above(menu) : ScreenFit.below(menu);
+        ScreenFit.faults(menu, window[0], window[1], size)
+            .forEach(f -> faults.add(at + "read on: " + f));
+      }
+      if (hidden > 0) {
+        faults.add(at + hidden + " lines or rows not reached in " + presses + " presses");
+      }
+      for (int p = 0; p < presses; p++) {
+        game.session.menu(window[0], window[1]);
+        game.press(undo);
       }
     }
 
@@ -147,6 +187,7 @@ class ScreenWalkFitTest {
   void everyScreenFitsTheSmallestWindowInBothLanguagesAtEveryTextSizeUpToTheLargest() {
     List<String> faults = new ArrayList<>();
     int screens = 0;
+    int readOn = 0;
     for (String language : List.of("sv", "en")) {
       for (double size : SIZES) {
         Walk menus = new Walk(language, size, Map.of());
@@ -159,9 +200,12 @@ class ScreenWalkFitTest {
         faults.addAll(menus.faults);
         faults.addAll(mission.faults);
         screens += menus.screens + mission.screens;
+        readOn += menus.readOn + mission.readOn;
       }
     }
     assertTrue(screens > 80, "screens looked at: " + screens);
+    // Text the window has no room for, at the larger sizes, is read on to with the keys.
+    assertTrue(readOn > 0, "screens read on through: " + readOn);
     assertEquals(List.of(), faults, faults.size() + " faults");
   }
 }

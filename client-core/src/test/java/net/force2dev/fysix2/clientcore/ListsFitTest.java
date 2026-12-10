@@ -292,9 +292,24 @@ class ListsFitTest {
       MenuScreen results = game.session.menu(window[0], window[1]);
       assertEquals(List.of(), ScreenFit.faults(results, window[0], window[1]));
       List<String> lines = results.lines();
-      assertTrue(lines.get(0).startsWith("En sammanfattning som går över flera"), "" + lines);
+      assertTrue(lines.get(1).startsWith("En sammanfattning som går över flera"), "" + lines);
       assertTrue(lines.stream().anyMatch(line -> line.startsWith("Stjärnor ")), "" + lines);
-      assertTrue(lines.get(lines.size() - 1).matches("\\(\\d+ rader till får inte plats\\)"));
+      // What does not fit is read on to with Down: the last goal too (docs/adr/0103, addendum
+      // 2026-12-11).
+      assertTrue(ScreenFit.below(results) > 0, "" + lines);
+      for (int press = 0; press < 80 && ScreenFit.below(results) > 0; press++) {
+        game.press("Down");
+        results = game.session.menu(window[0], window[1]);
+        assertEquals(List.of(), ScreenFit.faults(results, window[0], window[1]));
+      }
+      assertEquals(0, ScreenFit.below(results), "read to the end: " + results.lines());
+      assertTrue(
+          results.lines().stream().anyMatch(line -> line.contains("nummer 40,")),
+          "the last goal: " + results.lines());
+      // And back: Down past the end goes to the first row again, and the summary is in view.
+      game.press("Down");
+      assertTrue(
+          game.session.menu(window[0], window[1]).lines().get(1).startsWith("En sammanfattning"));
     }
   }
 }

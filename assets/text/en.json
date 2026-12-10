@@ -94,7 +94,7 @@
     "campaign.locked" : "{0}. {1}  locked: first win {2}",
     "campaign.above" : "({0} more above)",
     "campaign.below" : "({0} more below)",
-    "menu.more" : "({0} more lines do not fit)",
+    "menu.below" : "({0} lines below)",
     "menu.above" : "({0} lines above)",
     "menu.rowsAbove" : "({0} rows above)",
     "menu.rowsBelow" : "({0} rows below)",

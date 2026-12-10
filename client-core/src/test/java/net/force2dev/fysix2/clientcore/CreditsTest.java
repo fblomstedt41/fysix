@@ -1,21 +1,21 @@
 package net.force2dev.fysix2.clientcore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
-import net.force2dev.fysix2.clientcore.api.TextMetrics;
 import net.force2dev.fysix2.clientcore.internal.Texts;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
 /**
  * The credits (FX_R16.13, docs/adr/0103): a screen from the main menu that names the game, the font
- * and its licence (FX_R16.17), and the libraries the game is built with, in both languages, whole
- * in the smallest window at the largest text size.
+ * and its licence (FX_R16.17), and the libraries the game is built with, in both languages; every
+ * line of it is reached in the smallest window at every text size (FX_R16.18).
  */
 class CreditsTest {
 
@@ -58,25 +58,44 @@ class CreditsTest {
   }
 
   @Test
-  @Krav("FX_R16.13")
-  void theCreditsAreWrappedToTheWindowWholeAtTheStandardSizeAndFitAtTheLargest() {
+  @Krav({"FX_R16.13", "FX_R16.17", "FX_R16.18"})
+  void everyLineOfTheCreditsIsReachedInBothWindowsInBothLanguagesAtEveryTextSize() {
     for (String language : List.of("sv", "en")) {
-      for (double size : new double[] {1.0, 2.0}) {
-        GameSessionTest.Game game =
-            new GameSessionTest.Game(
-                Map.of(), LanguageTest.speaking(language, size), System.getLogger("test"));
-        Texts texts = ClientFixtures.texts(language);
-        game.select(texts.get("main.credits"));
-        game.press("Enter");
-        MenuScreen credits = game.session.menu(1024, 640);
-        String where = language + " at " + size;
-        assertEquals(List.of(), ScreenFit.faults(credits, 1024, 640, size), where);
-        for (String line : credits.lines()) {
-          assertFalse(line.endsWith(TextMetrics.CUT), where + ": cut, not wrapped: " + line);
-        }
-        if (size == 1.0) {
-          String last = credits.lines().get(credits.lines().size() - 1);
-          assertTrue(last.contains("FreeType"), where + ": every line in view, the last " + last);
+      Texts texts = ClientFixtures.texts(language);
+      for (double size : new double[] {1.0, 1.5, 2.0}) {
+        for (int[] window : ScreenFit.WINDOWS) {
+          GameSessionTest.Game game =
+              new GameSessionTest.Game(
+                  Map.of(), LanguageTest.speaking(language, size), System.getLogger("test"));
+          game.select(texts.get("main.credits"));
+          game.press("Enter");
+          String where = language + " at " + size + " in " + window[0] + "x" + window[1];
+          // Every line seen, reading on with Down until nothing stands below.
+          Set<String> seen = new LinkedHashSet<>();
+          MenuScreen credits = game.session.menu(window[0], window[1]);
+          for (int press = 0; press < 80; press++) {
+            assertEquals(List.of(), ScreenFit.faults(credits, window[0], window[1], size), where);
+            credits.lines().forEach(seen::add);
+            credits.rows().forEach(row -> seen.add(row.label()));
+            seen.removeIf(ScreenFit::marker);
+            if (ScreenFit.below(credits) == 0) {
+              break;
+            }
+            game.press("Down");
+            credits = game.session.menu(window[0], window[1]);
+          }
+          assertEquals(0, ScreenFit.below(credits), where + ": read to the end");
+          String all = String.join(" ", seen);
+          for (String part :
+              List.of(
+                  "credits.game",
+                  "credits.font",
+                  "credits.libraries",
+                  "credits.sound",
+                  "credits.freetype")) {
+            assertTrue(all.contains(texts.get(part)), where + ": " + part + " whole in " + all);
+          }
+          assertTrue(all.contains("The FreeType Project"), where + ": FreeType's acknowledgement");
         }
       }
     }

@@ -128,7 +128,7 @@ class GameSessionTest {
     }
 
     void select(String label) {
-      for (int i = 0; i < 40 && !selected().equals(label); i++) {
+      for (int i = 0; i < 120 && !selected().equals(label); i++) {
         press("Down");
       }
       assertEquals(label, selected());
@@ -1169,13 +1169,12 @@ class GameSessionTest {
     ClientFixtures.Kept log = new ClientFixtures.Kept();
     Game game = new Game(java.util.Map.of(), null, log, home);
     assertEquals("Fysix 2", game.menu().title(), "the game opens");
-    assertEquals(1, game.menu().lines().size(), game.menu().lines().toString());
+    // One notice, wrapped whole to the window (docs/adr/0103, addendum 2026-12-11).
+    String notice = String.join(" ", game.menu().lines());
     assertTrue(
-        game.menu()
-            .lines()
-            .get(0)
-            .startsWith("En egen bana gick inte att läsa: banor/a-trasig.json"),
+        notice.startsWith("En egen bana gick inte att läsa: banor/a-trasig.json"),
         game.menu().lines().toString());
+    assertEquals(1, notice.split("gick inte att läsa", -1).length - 1, notice);
     assertEquals(1, log.count("WARNING en egen bana gick inte att läsa"), log.lines.toString());
     assertTrue(home.files.containsKey("banor/a-trasig.json"), "the player's file is left alone");
     game.press("Enter");

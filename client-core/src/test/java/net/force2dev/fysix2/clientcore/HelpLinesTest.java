@@ -239,4 +239,45 @@ class HelpLinesTest {
     game.playUntilResults(10);
     namesThePad(game.menu().help(), texts, "the results");
   }
+
+  /** Tilts the stick right and back: the value of the chosen row one step on. */
+  private static void padRight(GameSessionTest.Game game) {
+    game.session.input().gamepad(1, InputMapperTest.pad(1f, 0f, 0f));
+    game.session.frame(GameSessionTest.FRAME);
+    game.session.input().gamepad(1, GamepadState.IDLE);
+    game.session.frame(GameSessionTest.FRAME);
+  }
+
+  @Test
+  @Krav("FX_R16.19")
+  void aProfilesPageAndTheTournamentsTableReachedWithTheGamepadAloneNameItsButtons() {
+    Texts texts = ClientFixtures.texts("sv");
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            Map.of(), null, System.getLogger("test"), TournamentGameTest.annaAndBo());
+    padDown(game);
+    padSelect(game, texts.get("main.profiles"));
+    padPress(game, PadControl.A);
+    padSelect(game, "Anna");
+    padPress(game, PadControl.A);
+    assertEquals("Anna", game.menu().title(), "a profile's page");
+    namesThePad(game.menu().help(), texts, "a profile's page");
+    while (!game.menu().title().equals(texts.get("main.title"))) {
+      padPress(game, PadControl.START);
+    }
+    padSelect(game, texts.get("main.tournament"));
+    padPress(game, PadControl.A);
+    for (String[] entrant : List.of(new String[] {"1", "Anna"}, new String[] {"2", "Bo"})) {
+      String row = texts.format("tournament.entrant", Integer.parseInt(entrant[0]));
+      padSelect(game, row);
+      for (int i = 0; i < 30 && !game.value(row).equals(entrant[1]); i++) {
+        padRight(game);
+      }
+      assertEquals(entrant[1], game.value(row));
+    }
+    padSelect(game, texts.get("tournament.start"));
+    padPress(game, PadControl.A);
+    assertEquals(texts.get("tournament.title"), game.menu().title(), "the tournament's table");
+    namesThePad(game.menu().help(), texts, "the tournament's table");
+  }
 }

@@ -1108,7 +1108,7 @@ class TextWalkTest {
               // menu's rows than the window has room for: SetupFitTest, in Swedish.
               "campaign.above",
               "campaign.below",
-              "menu.more",
+              "menu.below",
               "menu.above",
               // More goals than the display has room for, more of a list than the test play's
               // panel has, and an event's name too long for the line of its keys: ListsFitTest,
