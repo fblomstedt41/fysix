@@ -113,11 +113,6 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `sounds/warning-hull.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
 | `sounds/wave.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
 | `sounds/wave.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
-<<<<<<< HEAD
-| `stress/level.json` | The stress level of FX_R19.01, for measuring the frame time: four start points, 196 rocks, a planet with a moon, walls (`docs/adr/0102`). Not in any menu | Made once by a seeded script in the level format, kept as data | The project's own; the customer owns it |
-| `stress/sprayer.json` | The stress level's ship: the fighter with the spray and a hull that does not run out (`docs/adr/0102`) | Written for the project | The project's own; the customer owns it |
-| `stress/spray.json` | The stress level's weapon: a fan of 12 shots, 60 times a second (`docs/adr/0102`) | Written for the project | The project's own; the customer owns it |
-=======
 | `sounds/gravity.json` | The gravity tone: the sound's parameters (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
 | `sounds/gravity.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
 | `sounds/sling.json` | The rising tone of a sling: the sound's parameters (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
@@ -135,7 +130,9 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `sounds/music-pursuit-calm.wav` | The calm layer of the music Pursuit, one loop, as long as the piece's other layers | Synthesised from `music/pursuit.json` by `./gradlew sounds` | The project's own; the customer owns it |
 | `sounds/music-pursuit-tension.wav` | The tension layer of the music Pursuit, one loop, as long as the piece's other layers | Synthesised from `music/pursuit.json` by `./gradlew sounds` | The project's own; the customer owns it |
 | `sounds/music-pursuit-battle.wav` | The battle layer of the music Pursuit, one loop, as long as the piece's other layers | Synthesised from `music/pursuit.json` by `./gradlew sounds` | The project's own; the customer owns it |
->>>>>>> w9-d
+| `stress/level.json` | The stress level of FX_R19.01, for measuring the frame time: four start points, 196 rocks, a planet with a moon, walls (`docs/adr/0102`). Not in any menu | Made once by a seeded script in the level format, kept as data | The project's own; the customer owns it |
+| `stress/sprayer.json` | The stress level's ship: the fighter with the spray and a hull that does not run out (`docs/adr/0102`) | Written for the project | The project's own; the customer owns it |
+| `stress/spray.json` | The stress level's weapon: a fan of 12 shots, 60 times a second (`docs/adr/0102`) | Written for the project | The project's own; the customer owns it |
 | `text/en.json` | Gränssnittets texter på engelska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
 | `text/sv.json` | Gränssnittets texter på svenska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
 
