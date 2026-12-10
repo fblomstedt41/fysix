@@ -54,10 +54,17 @@ public record SettingsDef(
     boolean fewerFlashes) {
 
   /**
+   * The word for style B's own colours, which a player has until they choose others (docs/adr/0100,
+   * addendum 2026-12-10: the one place it is written).
+   */
+  public static final String NORMAL_COLOURS = "normal";
+
+  /**
    * The colours a player can choose for their colour vision: style B's own, those for red-green and
    * those for blue-yellow colour blindness (docs/adr/0100).
    */
-  public static final List<String> COLOUR_VISIONS = List.of("normal", "redGreen", "blueYellow");
+  public static final List<String> COLOUR_VISIONS =
+      List.of(NORMAL_COLOURS, "redGreen", "blueYellow");
 
   /** Copies the list. */
   public SettingsDef {
@@ -65,7 +72,8 @@ public record SettingsDef(
   }
 
   /**
-   * Settings with one share for all the effects, as version 1 had.
+   * Settings with one share for all the effects, as version 1 had, style B's own colours ({@link
+   * #NORMAL_COLOURS}) and every flash (no fewer flashes).
    *
    * @param formatVersion version of the file format
    * @param players the controls of player 1 to 4
@@ -118,7 +126,7 @@ public record SettingsDef(
         splitScreen,
         language,
         textScale,
-        "normal",
+        NORMAL_COLOURS,
         false);
   }
 
