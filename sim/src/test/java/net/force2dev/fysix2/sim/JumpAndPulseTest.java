@@ -133,6 +133,35 @@ class JumpAndPulseTest {
 
   @Test
   @Krav("FX_R06.04.11")
+  void aShipMovingAcrossItsNoseJumpsAlongTheNoseNotAlongItsTravel() {
+    // Thrust along +x, then turn the nose to 120 degrees and coast: the ship travels along +x
+    // with its nose pointing up and to the left. The jump goes along the nose.
+    Simulation sim = duel(open(90_000, 90_000), Ability.JUMP);
+    float nose = (float) StrictMath.toRadians(120);
+    TestWorlds.runAll(sim, 60, List.of(new PlayerInput(0f, 1f, 0, 0f), IDLE));
+    TestWorlds.runAll(sim, 120, List.of(new PlayerInput(0f, 0f, 0, nose), IDLE));
+    double heading = sim.view().ship(0).heading();
+    assertEquals(nose, heading, 1e-6, "the nose turned to 120 degrees");
+    double vx = sim.view().ship(0).velocityX();
+    double vy = sim.view().ship(0).velocityY();
+    assertTrue(vx > 50, "the ship travels along +x: " + vx);
+    assertEquals(0, vy, 1e-6, "and only along +x");
+    List<SimEvent> events =
+        TestWorlds.runAll(
+            sim, 1, List.of(new PlayerInput(0f, 0f, PlayerInput.BUTTON_ABILITY, nose), IDLE));
+    SimEvent.Jumped jump =
+        events.stream()
+            .filter(SimEvent.Jumped.class::isInstance)
+            .map(SimEvent.Jumped.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(120 * StrictMath.cos(heading), jump.toX() - jump.fromX(), 1e-6, "along the nose");
+    assertEquals(120 * StrictMath.sin(heading), jump.toY() - jump.fromY(), 1e-6, "along the nose");
+    assertEquals(vx, sim.view().ship(0).velocityX(), 1e-6, "it keeps its velocity");
+  }
+
+  @Test
+  @Krav("FX_R06.04.11")
   void theJumpStopsShortOfAWallInsteadOfPassingIt() {
     LevelDef walled =
         TestWorlds.level(100_000, 100_000)
