@@ -6,7 +6,8 @@ import java.util.Map;
 /**
  * The player's settings, kept between runs: controls per player, sound, picture, flight aid, text
  * and, since version 3, the colours for the player's colour vision and fewer flashes (FX_R16.06,
- * FX_R02.05, FX_R16.10). Written by the game; read strictly, like every other file.
+ * FX_R02.05, FX_R16.10), and since version 4 whether a race shows the ghost of the best lap
+ * (FX_R09.06). Written by the game; read strictly, like every other file.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param players the controls of player 1 to 4, in order
@@ -30,6 +31,8 @@ import java.util.Map;
  *     (FX_R16.10, docs/adr/0100)
  * @param fewerFlashes true for fewer and softer flashes: no shake, explosions' flashes and their
  *     light dimmed, and a protected ship not blinking (FX_R16.10, docs/adr/0100)
+ * @param ghost true to show the ghost of the best lap in a race (FX_R09.06, docs/adr/0106); since
+ *     version 4, and true for a file of an older version
  */
 public record SettingsDef(
     int formatVersion,
@@ -51,7 +54,8 @@ public record SettingsDef(
     String language,
     double textScale,
     String colourVision,
-    boolean fewerFlashes) {
+    boolean fewerFlashes,
+    boolean ghost) {
 
   /**
    * The colours a player can choose for their colour vision: style B's own, those for red-green and
@@ -62,6 +66,75 @@ public record SettingsDef(
   /** Copies the list. */
   public SettingsDef {
     players = List.copyOf(players);
+  }
+
+  /**
+   * Settings of version 3, which show the ghost of the best lap in a race (docs/adr/0106).
+   *
+   * @param formatVersion the field of the same name
+   * @param players the field of the same name
+   * @param volumeAll the field of the same name
+   * @param volumeEffects the field of the same name
+   * @param volumeMusic the field of the same name
+   * @param volumeInterface the field of the same name
+   * @param fullscreen the field of the same name
+   * @param vsync the field of the same name
+   * @param distortion the field of the same name
+   * @param shake the field of the same name
+   * @param flashes the field of the same name
+   * @param particles the field of the same name
+   * @param predictedPath the field of the same name
+   * @param autoZoom the field of the same name
+   * @param zoom the field of the same name
+   * @param splitScreen the field of the same name
+   * @param language the field of the same name
+   * @param textScale the field of the same name
+   * @param colourVision the field of the same name
+   * @param fewerFlashes the field of the same name
+   */
+  public SettingsDef(
+      int formatVersion,
+      List<PlayerControlsDef> players,
+      double volumeAll,
+      double volumeEffects,
+      double volumeMusic,
+      double volumeInterface,
+      boolean fullscreen,
+      boolean vsync,
+      double distortion,
+      double shake,
+      double flashes,
+      double particles,
+      boolean predictedPath,
+      boolean autoZoom,
+      double zoom,
+      boolean splitScreen,
+      String language,
+      double textScale,
+      String colourVision,
+      boolean fewerFlashes) {
+    this(
+        formatVersion,
+        players,
+        volumeAll,
+        volumeEffects,
+        volumeMusic,
+        volumeInterface,
+        fullscreen,
+        vsync,
+        distortion,
+        shake,
+        flashes,
+        particles,
+        predictedPath,
+        autoZoom,
+        zoom,
+        splitScreen,
+        language,
+        textScale,
+        colourVision,
+        fewerFlashes,
+        true);
   }
 
   /**

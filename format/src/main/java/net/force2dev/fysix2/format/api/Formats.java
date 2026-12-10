@@ -18,8 +18,10 @@ import net.force2dev.fysix2.format.internal.LevelV7ToV8;
 import net.force2dev.fysix2.format.internal.LevelV8ToV9;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.PersonalitiesV1ToV2;
+import net.force2dev.fysix2.format.internal.RecordsV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV2ToV3;
+import net.force2dev.fysix2.format.internal.SettingsV3ToV4;
 import net.force2dev.fysix2.format.internal.ShipV1ToV2;
 import net.force2dev.fysix2.format.internal.ShipV2ToV3;
 import net.force2dev.fysix2.format.internal.ShipV3ToV4;
@@ -197,7 +199,7 @@ public final class Formats {
             in,
             source,
             SettingsDef.class,
-            List.of(new SettingsV1ToV2(), new SettingsV2ToV3()),
+            List.of(new SettingsV1ToV2(), new SettingsV2ToV3(), new SettingsV3ToV4()),
             FormatVersion.SETTINGS),
         source);
   }
@@ -212,9 +214,21 @@ public final class Formats {
    */
   public static RecordsDef readRecords(InputStream in, String source) {
     RecordsDef records =
-        JsonCodec.read(in, source, RecordsDef.class, NO_MIGRATIONS, FormatVersion.RECORDS);
+        JsonCodec.read(
+            in, source, RecordsDef.class, List.of(new RecordsV1ToV2()), FormatVersion.RECORDS);
     for (int i = 0; i < records.records().size(); i++) {
       RecordsDef.Entry entry = records.records().get(i);
+      // The ghost's moments go forward in time from the race's start (FX_R09.06).
+      double before = 0;
+      for (int k = 0; k < entry.ghost().size(); k++) {
+        RecordsDef.Sample sample = entry.ghost().get(k);
+        if (!(sample.t() >= before) || !Double.isFinite(sample.t())) {
+          throw new FormatException(
+              source,
+              "records[" + i + "].ghost[" + k + "].t: must not be before the moment before it");
+        }
+        before = sample.t();
+      }
       if (!(entry.seconds() > 0) || !Double.isFinite(entry.seconds())) {
         throw new FormatException(source, "records[" + i + "].seconds: must be a positive time");
       }

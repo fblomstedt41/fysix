@@ -8,8 +8,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * the lines glow in their tight and their wide step and how bright a part of the picture must be to
  * glow; and how strongly engines, explosions and suns light up what is near them, how far their
  * light reaches, and how much of it shows as a haze on the empty ground; and how much of a flash is
- * kept with fewer flashes (FX_R16.10). A version 8 file gets them with the values the game ships
- * with.
+ * kept with fewer flashes (FX_R16.10); and below what share of the largest view the panes of a
+ * split screen join (FX_R08.17), and how often a racing ship's place is kept for the ghost of the
+ * best lap and how strongly the ghost is drawn (FX_R09.06) (docs/adr/0106). A version 8 file gets
+ * them with the values the game ships with.
  */
 public final class TuningV8ToV9 implements Migration {
 
@@ -24,10 +26,15 @@ public final class TuningV8ToV9 implements Migration {
     "light.star",
     "light.starReach",
     "light.haze",
-    "flash.calm"
+    "flash.calm",
+    "camera.joinShare",
+    "ghost.sampleSeconds",
+    "ghost.strength"
   };
 
-  private static final double[] VALUES = {0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3};
+  private static final double[] VALUES = {
+    0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3, 0.8, 0.1, 0.3
+  };
 
   /** Creates the migration. */
   public TuningV8ToV9() {}

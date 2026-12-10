@@ -171,6 +171,11 @@ final class ClientFixtures {
     v.put("light.starReach", 5.0);
     v.put("light.haze", 0.1);
     v.put("flash.calm", 0.3);
+    // W9 part E: the panes join below this share of the largest view (docs/adr/0106).
+    v.put("camera.joinShare", 0.8);
+    // The ghost of the best lap: kept ten times a second, drawn at 0.3.
+    v.put("ghost.sampleSeconds", 0.1);
+    v.put("ghost.strength", 0.3);
     return new TuningSet(1, v);
   }
 

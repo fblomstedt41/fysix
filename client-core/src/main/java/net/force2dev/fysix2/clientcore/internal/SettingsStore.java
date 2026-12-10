@@ -101,6 +101,7 @@ final class SettingsStore {
         Texts.DEFAULT,
         1,
         "normal",
-        false);
+        false,
+        true);
   }
 }

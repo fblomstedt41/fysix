@@ -23,8 +23,11 @@ public final class SettingsEditor {
   /** The row of fewer flashes (FX_R16.10). */
   static final int FEWER_FLASHES = 16;
 
+  /** The row of the ghost of the best lap in a race (FX_R09.06, docs/adr/0106). */
+  static final int GHOST = 17;
+
   /** The rows of the settings menu that open another menu. */
-  static final int CONTROLS_FIRST = 17;
+  static final int CONTROLS_FIRST = 18;
 
   /** The row of the language, after the controls of each player and the key tester. */
   static final int LANGUAGE = CONTROLS_FIRST + InputMapper.PLAYERS + 1;
@@ -69,6 +72,7 @@ public final class SettingsEditor {
         new MenuRow(
             texts.get("settings.colourVision"), texts.get(visionKey(s.colourVision())), true));
     rows.add(new MenuRow(texts.get("settings.fewerFlashes"), onOff(s.fewerFlashes(), texts), true));
+    rows.add(new MenuRow(texts.get("settings.ghost"), onOff(s.ghost(), texts), true));
     for (int p = 0; p < InputMapper.PLAYERS; p++) {
       rows.add(
           new MenuRow(
@@ -173,7 +177,8 @@ public final class SettingsEditor {
         language,
         s.textScale(),
         s.colourVision(),
-        s.fewerFlashes());
+        s.fewerFlashes(),
+        s.ghost());
   }
 
   private static double step(double value, int direction, double step, double min, double max) {
@@ -206,6 +211,7 @@ public final class SettingsEditor {
     double text = s.textScale();
     String vision = s.colourVision();
     boolean fewerFlashes = s.fewerFlashes();
+    boolean ghost = s.ghost();
     switch (row) {
       case 0 -> volumeAll = step(volumeAll, direction, 0.1, 0, 1);
       case 1 -> volumeEffects = step(volumeEffects, direction, 0.1, 0, 1);
@@ -227,6 +233,7 @@ public final class SettingsEditor {
         vision = visions.get(Math.floorMod(visions.indexOf(vision) + direction, visions.size()));
       }
       case FEWER_FLASHES -> fewerFlashes = !fewerFlashes;
+      case GHOST -> ghost = !ghost;
       default -> {
         return s;
       }
@@ -251,7 +258,8 @@ public final class SettingsEditor {
         s.language(),
         text,
         vision,
-        fewerFlashes);
+        fewerFlashes,
+        ghost);
   }
 
   /**
@@ -382,6 +390,7 @@ public final class SettingsEditor {
         s.language(),
         s.textScale(),
         s.colourVision(),
-        s.fewerFlashes());
+        s.fewerFlashes(),
+        s.ghost());
   }
 }

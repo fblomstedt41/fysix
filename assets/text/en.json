@@ -159,6 +159,7 @@
     "vision.redGreen" : "red-green",
     "vision.blueYellow" : "blue-yellow",
     "settings.fewerFlashes" : "Fewer flashes",
+    "settings.ghost" : "Ghost in races",
     "settings.language" : "Language",
     "language.name" : "English",
     "value.on" : "on",

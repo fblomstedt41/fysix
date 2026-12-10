@@ -997,7 +997,7 @@ krav:
     prio: Kan
     vag: W9
     ursprung: FS-2007
-    status: pågår
+    status: klar
   - id: FX_R08.18
     text: "Det egna skeppet ska alltid stå i bildens mitt. Vid banans ytterkant ska bilden stanna, så att kanten ligger längs skärmens kant och skeppet rör sig ut från mitten mot den; på väg därifrån ska skeppet stå i mitten igen så snart bilden får plats."
     prio: Ska
@@ -1093,7 +1093,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: pågår
+    status: klar
   - id: FX_R09.07
     text: "I Erövra flaggan ska ett lag få poäng när motståndarens flagga förs till den egna basen medan den egna flaggan står där. En tappad flagga ska ligga kvar som ett föremål i världen tills den tas eller återförs."
     prio: Ska

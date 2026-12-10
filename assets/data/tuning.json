@@ -129,6 +129,9 @@
     "light.star" : 0.7,
     "light.starReach" : 5,
     "light.haze" : 0.1,
-    "flash.calm" : 0.3
+    "flash.calm" : 0.3,
+    "camera.joinShare" : 0.8,
+    "ghost.sampleSeconds" : 0.1,
+    "ghost.strength" : 0.3
   }
 }

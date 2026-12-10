@@ -91,3 +91,46 @@ Faults planted, each caught by the test named:
 ## Statuses after this step
 
 FX_R07.03.18, FX_R07.11 and FX_R11.18 stay `pågår`: what the tests show is the decor's format, its layers and speeds, its order and strength, the simulation never seeing it, and the editor's tools, forms, undo and check. No shipped level has decor yet, and whether decor reads as depth, and is never taken for something solid, in a real level at play zoom is for W9's play test and image review (`manuell: docs/waves/W9/grindrapport.md`).
+
+## Addendum, 2026-12-10: split screens that join, and the ghost of the best lap
+
+This step changes `format.api` (records format 2, `RecordsDef.Sample`; settings format 4, `SettingsDef.ghost`) and the tuning file within tuning format 9 (three client values, three lines of `TuningV8ToV9`'s table).
+
+### Split screens that join (FX_R08.17)
+
+Since W3 the game has one shared camera while the players fit in its largest view and one pane each when they do not (FX_R08.12); the panes joined again when the shared view came below 0.8 of the largest view, a constant in `GameView`. That is FX_R08.17's behaviour already, for any number of players: all panes join into one when all players are close. What was missing is the requirement's own proof and the rule that values live in data.
+
+- **Two thresholds, apart.** The panes join when the shared view comes below `camera.joinShare` of the largest view, and split again only when it goes beyond the largest view. Between the two the screen stays as it was. The shared view also moves smoothly toward what the ships ask (`AutoZoom.approach`), so it cannot cross both thresholds in one frame. Players hovering at one distance therefore do not make the picture jump between one pane and two.
+- **The value in data:** `camera.joinShare` = 0.8, a client value in `assets/data/tuning.json`; the check refuses 0 and 1 or more, which would leave no room between the thresholds. `GameView.splitAfter` is the rule, in `client-core`.
+- **What it does not do:** with *Delad skärm från början* on, the screen stays split (FX_R08.12's "fast delad skärm"). Three or four players' panes join all at once, not two of them into one pane while the others stay apart: the builder reads "gå ihop till en gemensam bild" as all into one. The switch between one pane and two is a cut, not an animation; whether it feels abrupt only a person can judge.
+
+### The ghost of the best lap (FX_R09.06)
+
+- **What a lap is.** A race in Lopp is one run through every gate (`RaceStatus`); the "lap" is that run, from the race's first step to the step its ship finishes.
+- **Kept as it is flown.** `Ghost` in `client-core` keeps each racing ship's place and heading at its first step, every `ghost.sampleSeconds` (0.1 s) of race time after, and at the step it finishes, as `RecordsDef.Sample(t, x, y, heading)`, read from the `WorldView` the picture already has. Race time is the simulation's step times its length, so the moments are the same at any frame rate.
+- **Stored with the best time.** When a race gives a new best time, the lap of the fastest player who is a person is kept with it in `rekord.json`, per level, mode and rule set as the best times are (`0057`). That is **records format 2**: `RecordsDef.Entry.ghost`; `RecordsV1ToV2` gives a version 1 best time no ghost and refuses a version 1 file naming one; `format/src/test/resources/records/v1/rekord.json` is the version 1 sample (W5's) and `records/v2/rekord.json` a version 2 one. A ghost whose moments go back in time is refused naming the moment, so that the game sets the file aside (FX_R19.10). A bot's time keeps nothing, as before. A lap of 60 s is about 600 moments, some 60 kB of text.
+- **"The player's own."** The records belong to the computer's player directory, not to a profile, so the ghost is of the best time set on this computer under those rules, by whichever person set it. Profiles could have their own later; the builder did not add that.
+- **A setting shows it:** *Skugga i lopp* (on by default) in the settings menu, after *Färre blixtar*; **settings format 4** adds `ghost`, and `SettingsV3ToV4` gives a version 3 file `true`; `format/src/test/resources/data/v3/settings.json` is the version 3 sample (W9 part A's shipped settings). When a race starts with the setting on and the best time of its level, mode and rules has a ghost, the ghost is shown.
+- **Drawn faint, in the player's colour, never in the simulation.** The ghost is the outline of the first person's class, at its place at this moment of the race, between two kept moments in a straight line and turned the shorter way, drawn at `ghost.strength` (0.3) of the colour of the first player who is a person, steady, without the player's mark, on the level and under everything that flies. After its last moment it is gone. It is drawn only by the picture; the simulation never sees it, and nothing collides with it. The check refuses `ghost.strength` above 0.5 so that a ghost is never as strong as a ship.
+- **Told from a real ship.** A ghost is drawn at 0.3, steady and without a mark; a protected ship blinks between 1 and 0.3 five times a second, or with fewer flashes is steady at 0.55 with its mark. With several players the ghost is in the first person's colour only. Whether a ghost is ever taken for a ship in play only a person can judge.
+
+### Tests
+
+- `PanesJoinTest` (`client-core`, FX_R08.17): the split holds between the thresholds and changes only beyond them, from the tuning file's share, and a share of 0 or 1 is refused; two players far apart are split, come close and share one pane, drift past each other and split again, more than 15 % farther apart than they joined.
+- `GhostFormatTest` (`format`): a best time with its ghost written and read back; a version 1 time has none, and one naming a ghost is refused; a ghost going back in time is refused and named; settings of version 3 show the ghost, one naming it is refused, version 4 keeps its value.
+- `GhostTest` (`client-core`, FX_R09.06): the lap kept ten times a second where the ship was; the same race flown again with its own ghost keeps the ghost within 3 px of the ship for 140 frames, and the ghost is gone after its end; none without a ghost shown; between moments straight and the shorter way round; a race started from the menu shows the best time's ghost with the setting on and none with it off, and the settings row turns it off.
+- `BestTimesTest` (`client-core`): a new best time keeps the fastest person's lap, not a bot's, in the file and in the next run; a slower time leaves it.
+- `RecordsFormatTest`, `AccessibilitySettingsFormatTest` and `FormatVersionRowTest` follow the new versions; `LabSessionTest` counts `camera.joinShare` and `ghost.strength` among the values with a ceiling, which the lab panel stops below, as it did the gravity factors.
+
+| Fault | Caught by |
+|---|---|
+| one threshold: joined whenever the view fits | `theSplitHoldsBetweenTheThresholds…` |
+| the ghost turned the long way round | `betweenTwoMomentsTheGhostGoes…` |
+| the ghost of the first person, not the fastest | `aNewBestTimeKeepsTheGhost…`, `aBotsTimeAndAnUnfinishedRace…` |
+| the ghost drawn at full strength | `theGhostIsWhereTheBestLapsShipWas…`, `aRaceShowsTheBestTimesGhost…` |
+| the setting ignored | `aRaceShowsTheBestTimesGhost…` |
+| records read without `RecordsV1ToV2` | `aBestTimeOfVersionOneHasNoGhost…`, `RecordsFormatTest` |
+
+### Statuses
+
+FX_R08.17 is `klar`: the tests show the panes joining as the players come close, and splitting again, with the hysteresis from data. FX_R09.06 is `klar`: a ghost of the best lap is kept, stored, shown in Lopp when the setting says so, and drawn faint in the player's colour. How either feels in play is left to W9's play test.

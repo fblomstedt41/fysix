@@ -404,6 +404,7 @@ class LabSessionTest {
   @Test
   @Krav({"FX_R16.11", "FX_R01.07"})
   void noAmountOfPressingInThePanelStopsTheLabAndStepsBackAreExact() {
+    List<String> ceilings = List.of("camera.joinShare", "ghost.strength");
     Rig rig = shipped();
     rig.press(Control.PANEL_TOGGLE);
     int rows = Simulations.tuningNames().size() + ClientTuning.names().size();
@@ -426,7 +427,10 @@ class LabSessionTest {
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
       }
-      if (!name.startsWith("gravity.")) {
+      // Values with a ceiling stop at the last notch below it, so going down and up again does not
+      // bring them back: the gravity factors, and since W9 part E the share at which split panes
+      // join and the ghost's strength (docs/adr/0106).
+      if (!name.startsWith("gravity.") && !ceilings.contains(name)) {
         assertEquals(start, rig.selectedValue(), name + " is back where it started");
       }
       rig.press(Control.PANEL_DOWN);
@@ -437,7 +441,11 @@ class LabSessionTest {
     for (String line : values) {
       marked += line.contains("(startvärde") ? 1 : 0;
     }
-    assertEquals(2, marked, "only the two gravity factors ended away from their start: " + values);
+    assertEquals(
+        2 + ceilings.size(),
+        marked,
+        "only the two gravity factors and the values with a ceiling ended away from their start: "
+            + values);
   }
 
   @Test

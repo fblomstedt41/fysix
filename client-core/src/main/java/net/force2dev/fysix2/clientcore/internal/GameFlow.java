@@ -20,6 +20,7 @@ import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ProfilesDef;
+import net.force2dev.fysix2.format.api.RecordsDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.TournamentDef;
 import net.force2dev.fysix2.session.api.PlayerStats;
@@ -816,6 +817,7 @@ public final class GameFlow {
                 SettingsEditor.withPlayers(settings, controls), data.shippedSettings));
     missionPlayer = progressPlayer();
     match = new GameMatch(data, setup, input, settings, environment.build(), texts(), seated);
+    showGhost();
     hearMatch();
     go(State.MATCH);
   }
@@ -1904,6 +1906,23 @@ public final class GameFlow {
     return down;
   }
 
+  /**
+   * Shows, in a race, the ghost of the best lap on its level under its rules, when the settings
+   * show it and the best time kept one (FX_R09.06, docs/adr/0106).
+   */
+  private void showGhost() {
+    if (!settings.ghost()
+        || bestTimes == null
+        || !MatchSetup.RACE.equals(MatchSetup.levelMode(match.mode))) {
+      return;
+    }
+    RecordsDef.Entry best =
+        bestTimes.best(match.levelPath, MatchSetup.levelMode(match.mode), match.rules.id());
+    if (best != null) {
+      match.picture.ghost().show(best.ghost());
+    }
+  }
+
   /** Offers a race's times to the best times, and keeps what the results say of them. */
   private void keepBestTime() {
     recordLines.clear();
@@ -1911,8 +1930,10 @@ public final class GameFlow {
       return;
     }
     List<RaceStatus> races = new ArrayList<>();
+    List<List<RecordsDef.Sample>> laps = new ArrayList<>();
     for (int slot = 0; slot < match.players.size(); slot++) {
       races.add(match.view().race(slot));
+      laps.add(match.picture.ghost().lap(slot));
     }
     recordLines.addAll(
         bestTimes.afterRace(
@@ -1922,6 +1943,7 @@ public final class GameFlow {
             match.rules,
             races,
             match.bots,
+            laps,
             texts()));
   }
 
