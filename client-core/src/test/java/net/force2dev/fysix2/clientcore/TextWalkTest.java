@@ -980,6 +980,16 @@ class TextWalkTest {
           List.of(
               // Start leaves the key tester, so the tester never shows it held; no action has it.
               "pad.start",
+              // The help lines for a gamepad (docs/adr/0103): HelpLinesTest, in both languages;
+              // the walk steers the menus with keys.
+              "help.briefing.pad",
+              "help.change.pad",
+              "help.choose.pad",
+              "help.controls.pad",
+              "help.failed.pad",
+              "help.pause.pad",
+              // The walk's key tester holds a gamepad's button, so its help is the gamepad's.
+              "help.keyTest",
               // The team modes' setup, display and results (docs/adr/0081): TeamGameTest, in
               // Swedish; the walk plays no team mode.
               "setup.battle",

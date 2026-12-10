@@ -1536,7 +1536,11 @@ public final class GameFlow {
     return switch (state) {
       case MAIN ->
           new MenuScreen(
-              texts.get("main.title"), rows, selected, notices(texts), texts.get("help.choose"));
+              texts.get("main.title"),
+              rows,
+              selected,
+              notices(texts),
+              help(texts, "help.choose", "help.choose.pad"));
       case SETUP ->
           new MenuScreen(
               texts.get(
@@ -1551,24 +1555,36 @@ public final class GameFlow {
               rows,
               selected,
               setupLines(),
-              texts.get("help.change"),
+              help(texts, "help.change", "help.change.pad"),
               setup.mission() ? campaignLines(texts, layout, rows.size()) : List.of());
       case PAUSE ->
           new MenuScreen(
-              texts.get("pause.title"), rows, selected, List.of(), texts.get("help.pause"));
+              texts.get("pause.title"),
+              rows,
+              selected,
+              List.of(),
+              help(texts, "help.pause", "help.pause.pad"));
       case RESULTS ->
           new MenuScreen(
-              resultTitle(texts), rows, selected, resultLines(texts), texts.get("help.choose"));
+              resultTitle(texts),
+              rows,
+              selected,
+              resultLines(texts),
+              help(texts, "help.choose", "help.choose.pad"));
       case SETTINGS ->
           new MenuScreen(
-              texts.get("settings.title"), rows, selected, List.of(), texts.get("help.change"));
+              texts.get("settings.title"),
+              rows,
+              selected,
+              List.of(),
+              help(texts, "help.change", "help.change.pad"));
       case CONTROLS ->
           new MenuScreen(
               texts.format("controls.title", controlsPlayer + 1),
               rows,
               selected,
               List.of(message),
-              texts.get("help.controls"));
+              help(texts, "help.controls", "help.controls.pad"));
       case REBIND ->
           new MenuScreen(
               texts.format("controls.title", controlsPlayer + 1),
@@ -1579,17 +1595,25 @@ public final class GameFlow {
               "");
       case KEY_TEST ->
           new MenuScreen(
-              texts.get("keyTest.title"), rows, -1, keyTestLines(texts), texts.get("help.keyTest"));
+              texts.get("keyTest.title"),
+              rows,
+              -1,
+              keyTestLines(texts),
+              help(texts, "help.keyTest", "help.keyTest.pad"));
       case FAILED ->
           new MenuScreen(
               texts.get("failed.title"),
               rows,
               selected,
               List.of(failure),
-              texts.get("help.failed"));
+              help(texts, "help.failed", "help.failed.pad"));
       case PROFILES ->
           new MenuScreen(
-              texts.get("profiles.title"), rows, selected, List.of(), texts.get("help.choose"));
+              texts.get("profiles.title"),
+              rows,
+              selected,
+              List.of(),
+              help(texts, "help.choose", "help.choose.pad"));
       case PROFILE -> {
         ProfilesDef.Stats s = profiles.get(profileIndex).stats();
         yield new MenuScreen(
@@ -1608,7 +1632,7 @@ public final class GameFlow {
                     progress.allStars(profiles.get(profileIndex).name(), data.missionPaths)),
                 rankingLine(texts, profiles.get(profileIndex).name()),
                 message),
-            texts.get("help.change"));
+            help(texts, "help.change", "help.change.pad"));
       }
       case RANKING ->
           new MenuScreen(
@@ -1616,20 +1640,24 @@ public final class GameFlow {
               rows,
               selected,
               TournamentMenu.rankingLines(texts, ranking, data.standings),
-              texts.get("help.choose"));
+              help(texts, "help.choose", "help.choose.pad"));
       case TOURNAMENT_SETUP ->
           new MenuScreen(
               texts.get("tournament.setupTitle"),
               rows,
               selected,
               List.of(message),
-              texts.get("help.change"));
+              help(texts, "help.change", "help.change.pad"));
       case TOURNAMENT -> {
         List<String> lines =
             new ArrayList<>(TournamentMenu.tableLines(texts, tournament.current(), data.standings));
         lines.add(message);
         yield new MenuScreen(
-            texts.get("tournament.title"), rows, selected, lines, texts.get("help.choose"));
+            texts.get("tournament.title"),
+            rows,
+            selected,
+            lines,
+            help(texts, "help.choose", "help.choose.pad"));
       }
       case NAME ->
           new MenuScreen(
@@ -1645,9 +1673,17 @@ public final class GameFlow {
               rows,
               selected,
               wrap(board.visible(), DESCRIPTION_WIDTH),
-              texts.get("help.briefing"));
+              help(texts, "help.briefing", "help.briefing.pad"));
       case MATCH, EDITOR -> null;
     };
+  }
+
+  /**
+   * A menu's help line for the device the menus are steered with: the keys, or a gamepad's buttons
+   * once a gamepad is used (FX_R16.19, docs/adr/0103).
+   */
+  private String help(Texts texts, String keys, String pad) {
+    return texts.get(input.padInUse() ? pad : keys);
   }
 
   /** A profile's line on its page of where it stands on the ranking list (FX_R13.11). */

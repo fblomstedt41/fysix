@@ -59,6 +59,9 @@ public final class InputMapper {
   private final Set<MenuKey> menuPressed = EnumSet.noneOf(MenuKey.class);
   private String lastKey;
 
+  /** Whether a gamepad was used since the last key, for the menus' help (FX_R16.19). */
+  private boolean padLast;
+
   /**
    * Creates the mapper for the players' controls in the settings.
    *
@@ -146,6 +149,7 @@ public final class InputMapper {
       return;
     }
     lastKey = key;
+    padLast = false;
     MenuKey menu = MENU_KEYS.get(key);
     if (menu != null) {
       menuPressed.add(menu);
@@ -204,6 +208,12 @@ public final class InputMapper {
   public void gamepad(int pad, GamepadState state) {
     GamepadState before = pads[pad - 1];
     pads[pad - 1] = state;
+    // A button pressed or the stick tilted makes the gamepad the device in use (FX_R16.19).
+    for (PadControl control : PadControl.values()) {
+      if (newlyDown(state, before, control)) {
+        padLast = true;
+      }
+    }
     if (newlyDown(state, before, PadControl.A)) {
       menuPressed.add(MenuKey.CONFIRM);
     }
@@ -292,6 +302,17 @@ public final class InputMapper {
    */
   public boolean takeMenuPress(MenuKey key) {
     return menuPressed.remove(key);
+  }
+
+  /**
+   * Whether the menus are steered with a gamepad: a gamepad's button was pressed or its stick or a
+   * trigger moved since the last key went down. The menus' help then names the gamepad's buttons
+   * (FX_R16.19, docs/adr/0103).
+   *
+   * @return true after a gamepad was used, false at the start and after a key
+   */
+  public boolean padInUse() {
+    return padLast;
   }
 
   /**

@@ -32,7 +32,7 @@ public final class Texts {
       orderedMap(
           "failed.title", "Spelet kan inte startas",
           "menu.quit", "Avsluta",
-          "help.failed", "Enter avslutar",
+          "help.failed", "Enter: avsluta",
           "lab.cannotStart", "Flyglabbet kan inte startas:",
           "lab.quitHelp", "Esc avslutar.");
 

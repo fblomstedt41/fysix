@@ -258,7 +258,7 @@ class ProfilesTest {
     assertEquals(List.of("New profile", "Ranking"), labels(game));
     game.press("Enter");
     assertEquals("Name", game.menu().title());
-    assertEquals("Type the name   Enter saves   Esc cancels", game.menu().help());
+    assertEquals("Type the name  ·  Enter: save  ·  Esc: cancel", game.menu().help());
     type(game, "DORA");
     game.press("Enter");
     assertEquals("mint", game.value("Colour"));

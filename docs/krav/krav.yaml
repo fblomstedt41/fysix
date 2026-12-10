@@ -2153,7 +2153,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Obekräftat
-    status: planerad
+    status: klar
   - id: FX_R16.20
     text: "Text som ritas över spelvärlden, som resultat och provspelets panel, ska ha en bakgrund som håller den läsbar över allt som ritas under."
     prio: Bör

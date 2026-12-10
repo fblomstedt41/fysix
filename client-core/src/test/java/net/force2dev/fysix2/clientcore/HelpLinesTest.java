@@ -1,0 +1,119 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.GamepadState;
+import net.force2dev.fysix2.clientcore.api.PadControl;
+import net.force2dev.fysix2.clientcore.internal.Texts;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The menus' help lines name the buttons of the device the player steers the menus with (FX_R16.19,
+ * docs/adr/0103): the keys while the keyboard is used, the gamepad's buttons once a gamepad is
+ * used, and the keys again at the next key. The W8 play test found them naming only keys (`0099`).
+ */
+class HelpLinesTest {
+
+  private static void padPress(GameSessionTest.Game game, PadControl button) {
+    game.session.input().gamepad(1, new GamepadState(0f, 0f, 0f, 0f, EnumSet.of(button)));
+    game.session.frame(GameSessionTest.FRAME);
+    game.session.input().gamepad(1, GamepadState.IDLE);
+    game.session.frame(GameSessionTest.FRAME);
+  }
+
+  /** Tilts the stick down and back, one step down in a menu. */
+  private static void padDown(GameSessionTest.Game game) {
+    game.session
+        .input()
+        .gamepad(1, new GamepadState(0f, -1f, 0f, 0f, EnumSet.noneOf(PadControl.class)));
+    game.session.frame(GameSessionTest.FRAME);
+    game.session.input().gamepad(1, GamepadState.IDLE);
+    game.session.frame(GameSessionTest.FRAME);
+  }
+
+  private static void padSelect(GameSessionTest.Game game, String label) {
+    for (int i = 0; i < 40 && !game.selected().equals(label); i++) {
+      padDown(game);
+    }
+    assertEquals(label, game.selected());
+  }
+
+  /** Whether a help line names the gamepad's buttons for the menus and none of the keys. */
+  private static void namesThePad(String help, Texts texts, String where) {
+    assertTrue(help.contains(texts.get("pad.a")) || help.contains(texts.get("pad.start")), where);
+    for (String key : List.of("Enter", "Esc")) {
+      assertFalse(help.contains(key), where + " names a key: " + help);
+    }
+  }
+
+  private static void namesTheKeys(String help, String where) {
+    assertTrue(help.contains("Enter") || help.contains("Esc"), where + ": " + help);
+    assertFalse(help.contains("Start"), where + " names a button: " + help);
+  }
+
+  @Test
+  @Krav("FX_R16.19")
+  void onceAGamepadMovesThroughTheMenusEveryHelpLineNamesItsButtonsInBothLanguages() {
+    for (String language : List.of("sv", "en")) {
+      Texts texts = ClientFixtures.texts(language);
+      GameSessionTest.Game game =
+          new GameSessionTest.Game(
+              Map.of(), LanguageTest.speaking(language), System.getLogger("test"));
+      namesTheKeys(game.menu().help(), language + " main menu, at the start");
+      padDown(game);
+      namesThePad(game.menu().help(), texts, language + " main menu");
+      // Into the setup with A, and on into the settings and the key tester.
+      padPress(game, PadControl.A);
+      namesThePad(game.menu().help(), texts, language + " setup");
+      assertTrue(game.menu().help().contains(texts.get("pad.start")), "the button that goes back");
+      padPress(game, PadControl.START);
+      padSelect(game, texts.get("main.settings"));
+      padPress(game, PadControl.A);
+      assertEquals(texts.get("settings.title"), game.menu().title());
+      namesThePad(game.menu().help(), texts, language + " settings");
+      // A match, paused from the pad.
+      padPress(game, PadControl.START);
+      padSelect(game, texts.get("main.play"));
+      padPress(game, PadControl.A);
+      padSelect(game, texts.get("setup.start"));
+      padPress(game, PadControl.A);
+      assertTrue(game.session.matchVisible());
+      padPress(game, PadControl.START);
+      assertEquals(texts.get("pause.title"), game.menu().title());
+      namesThePad(game.menu().help(), texts, language + " pause");
+      // A key goes back to the keys.
+      game.press("Down");
+      namesTheKeys(game.menu().help(), language + " pause after a key");
+    }
+  }
+
+  @Test
+  @Krav("FX_R16.19")
+  void everyHelpLineHasAGamepadsWordingThatNamesItsButtons() {
+    for (String language : List.of("sv", "en")) {
+      Texts texts = ClientFixtures.texts(language);
+      for (String key :
+          List.of(
+              "help.choose",
+              "help.change",
+              "help.briefing",
+              "help.pause",
+              "help.controls",
+              "help.keyTest",
+              "help.failed")) {
+        namesTheKeys(texts.get(key), language + " " + key);
+        String pad = texts.get(key + ".pad");
+        assertTrue(
+            pad.contains(texts.get("pad.a")) || pad.contains(texts.get("pad.start")),
+            language + " " + key + ".pad: " + pad);
+        assertFalse(pad.contains("Enter") || pad.contains("Esc"), language + " " + key + ".pad");
+      }
+    }
+  }
+}

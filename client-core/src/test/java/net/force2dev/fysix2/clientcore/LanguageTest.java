@@ -73,7 +73,8 @@ class LanguageTest {
     assertEquals("Master volume", labels(game).get(0));
     assertEquals("80%", game.value("Master volume"));
     assertEquals(
-        "Up/Down: choose   Left/Right: change   Enter: select   Esc: back", game.menu().help());
+        "Up/Down: choose  ·  Left/Right: change  ·  Enter: select  ·  Esc: back",
+        game.menu().help());
     game.press("Escape");
     assertEquals(
         List.of("Play", "Tournament", "Flight lab", "Editor", "Settings", "Profiles", "Quit"),
@@ -102,7 +103,7 @@ class LanguageTest {
     GameSessionTest.Game game = english();
     assertEquals("Fysix 2", game.menu().title());
     assertEquals("Editor", game.menu().rows().get(3).label());
-    assertEquals("Up/Down: choose   Enter: select", game.menu().help());
+    assertEquals("Up/Down: choose  ·  Enter: select", game.menu().help());
     game.press("Enter");
     assertEquals("Duel", game.menu().title());
     assertEquals(

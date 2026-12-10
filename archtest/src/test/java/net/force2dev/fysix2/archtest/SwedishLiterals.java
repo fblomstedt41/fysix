@@ -62,7 +62,7 @@ final class SwedishLiterals {
               "the failure screen when the text files cannot be read; TextsTest holds these"
                   + " words to the Swedish file's"),
           new Exemption("Texts.java", "Avsluta", "as above"),
-          new Exemption("Texts.java", "Enter avslutar", "as above"),
+          new Exemption("Texts.java", "Enter: avsluta", "as above"),
           new Exemption("Texts.java", "Flyglabbet kan inte startas:", "as above"),
           new Exemption("Texts.java", "Esc avslutar.", "as above"),
           new Exemption(

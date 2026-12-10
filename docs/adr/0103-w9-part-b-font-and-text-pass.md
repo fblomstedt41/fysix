@@ -1,6 +1,6 @@
 # 0103 W9 part B: the font and the text pass
 
-**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`: `TextMetrics` (the font's file, size, letters and advances), `DrawList.Panel` (new), `ScreenLayout.Menu.MARKER` and `labelLeft` (new), `GameSession.menuFrame` (new) and what `GameSession.menuArt` and `GamePane.overlay` hold; and `client-gdx`'s render package (`InterfaceFont`, `InterfaceLayer`, `ScreenPainter`, `GlowStage.over`, `RenderPipeline.render(FrameContext, InterfacePainter)` and `present(x, y, width, height)`, all new). Grows with the part's commits.
+**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`: `TextMetrics` (the font's file, size, letters and advances), `DrawList.Panel` (new), `ScreenLayout.Menu.MARKER` and `labelLeft` (new), `GameSession.menuFrame` (new) and what `GameSession.menuArt` and `GamePane.overlay` hold, `InputMapper.padInUse` (new); and `client-gdx`'s render package (`InterfaceFont`, `InterfaceLayer`, `ScreenPainter`, `GlowStage.over`, `RenderPipeline.render(FrameContext, InterfacePainter)` and `present(x, y, width, height)`, all new). Grows with the part's commits.
 
 ## Context
 
@@ -50,6 +50,14 @@ A panel is a new shape of `DrawList`, `Panel`: a filled rectangle.
 
 The rows' labels now stand level: the marker of the selected row, `> `, stands at the left edge and every label after its room (`ScreenLayout.Menu.labelLeft`), where the unselected rows were indented by three spaces, two pixels short of the marker in the new font.
 
+### Help lines for the device in use (FX_R16.19)
+
+W8's play test found the menus' help naming only keys (N3 of its protocol). Every help line now has a wording for a gamepad (`help.choose.pad` and so on, in both files), naming the buttons that steer the menus as `InputMapper` has them (`0095`): the stick steps, A chooses, Start goes back. Which is shown follows the device last used: `InputMapper.padInUse` is true from the moment a gamepad's button is pressed or its stick or a trigger moves, and false again at the next key. A game starts with the keys. The keyboard's wording keeps naming the keys that always work in the menus (FX_R02.07: the arrows, Enter, Esc).
+
+Two texts stay the keyboard's whatever the device, since what they ask for is done on the keyboard: the name being typed (`name.help`) and the prompt for a new key (`rebind.prompt`); the gamepad's help of the controls menu says that the new key is chosen on the keyboard. The editor and the flight lab are steered with the keyboard and the mouse and keep their help.
+
+The help lines' wording changed with it, in both languages, to one form: the key, a colon and what it does, the parts set apart by a middle dot (`Upp/ned: välj rad  ·  Enter: välj`), where the Swedish lines read "Upp och ned väljer rad   Enter väljer" and the English "Up/Down: choose   Enter: select", parted by three spaces, which in the new font are only nine pixels.
+
 ## Tests
 
 `InterfaceFontTest` in `client-gdx` reads the font file with FreeType, without a window (FX_R16.17):
@@ -85,3 +93,13 @@ Every other test of the client logic passed with the new numbers unchanged: the 
 | the displays' backdrops drawn over the radar | `everyDisplay…` |
 
 The first run found the panel of a test play without a backdrop: it is added to the pane after the pane is built (`GameMatch.panes`), and now brings its own.
+
+`HelpLinesTest` in `client-core` (FX_R16.19), in both languages: the main menu starts with the keys' help; after a step of the gamepad's stick the main menu, the setup, the settings and a match's pause (reached and paused with the gamepad alone) name its buttons and no key, the setup naming Start to go back; a key brings back the keys' help. Every help line has a gamepad's wording that names A or Start and neither Enter nor Esc, and a keyboard's that names Enter or Esc and not Start.
+
+| Fault planted | Caught by |
+|---|---|
+| a gamepad never counts as in use | `onceAGamepadMoves…` |
+| a key does not bring back the keys' help | `onceAGamepadMoves…` |
+| the pause's gamepad help names Esc | both |
+
+`TextWalkTest` lists the gamepad's help lines among the keys its walk does not reach (`HelpLinesTest` reaches them), and the keyboard's help of the key tester, since its walk holds a gamepad's button there. `LanguageTest`'s two English help lines follow the new wording.
