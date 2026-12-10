@@ -178,27 +178,38 @@ final class Game extends ApplicationAdapter {
     Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
     double textScale = game.settings().textScale();
     if (game.matchVisible()) {
-      List<GamePane> panes = game.panes(width, height);
-      for (GamePane pane : panes) {
-        RenderPipeline pipeline = pipeline(pane.width(), pane.height());
-        painter.show(pane.scene());
-        pipeline.render(new FrameContext(pane.width(), pane.height(), pane.rings()));
-        pipeline.present(
-            pane.x(),
-            pane.y(),
-            pane.width(),
-            pane.height(),
-            (w, h) -> {
-              overlay.paint(pane.overlay(), w, h);
-              HudPainter.paint(text, w, h, pane.hud(), textScale);
-            });
-      }
-      dividers.paint(width, height, panes);
+      drawMatch(game.panes(width, height), textScale);
     }
     MenuScreen menu = game.menu(width, height);
     if (menu != null) {
       MenuPainter.paint(text, width, height, menu, textScale);
     }
+  }
+
+  /**
+   * Draws the panes of a match, each through its own pipeline with its display, and the lines
+   * between them. The frame-time measurement draws its stress level through here too, so that it
+   * draws as the game does (docs/adr/0102).
+   *
+   * @param panes the panes, laid out in the window
+   * @param textScale the player's text size
+   */
+  void drawMatch(List<GamePane> panes, double textScale) {
+    for (GamePane pane : panes) {
+      RenderPipeline pipeline = pipeline(pane.width(), pane.height());
+      painter.show(pane.scene());
+      pipeline.render(new FrameContext(pane.width(), pane.height(), pane.rings()));
+      pipeline.present(
+          pane.x(),
+          pane.y(),
+          pane.width(),
+          pane.height(),
+          (w, h) -> {
+            overlay.paint(pane.overlay(), w, h);
+            HudPainter.paint(text, w, h, pane.hud(), textScale);
+          });
+    }
+    dividers.paint(width, height, panes);
   }
 
   /** One pipeline per pane size, made once and kept until the window changes size. */

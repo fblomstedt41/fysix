@@ -152,7 +152,8 @@ class NullsTest {
     String path = name.replaceFirst("^\\.\\./assets/", "").replaceFirst("^src/test/resources/", "");
     if (path.startsWith("levels/")
         || path.equals("data/editor/defaults.json")
-        || path.equals("missions/level.json")) {
+        || path.equals("missions/level.json")
+        || path.equals("stress/level.json")) {
       return new Kind(Formats::readLevel, LevelDef.class);
     }
     if (path.startsWith("missions/") || path.equals("data/editor/mission.json")) {
@@ -164,10 +165,10 @@ class NullsTest {
     if (path.startsWith("progress/")) {
       return new Kind(Formats::readProgress, ProgressDef.class);
     }
-    if (path.matches("data/(v\\d+/)?ships/.*")) {
+    if (path.matches("data/(v\\d+/)?ships/.*") || path.equals("stress/sprayer.json")) {
       return new Kind(Formats::readShip, ShipDef.class);
     }
-    if (path.matches("data/(v\\d+/)?weapons/.*")) {
+    if (path.matches("data/(v\\d+/)?weapons/.*") || path.equals("stress/spray.json")) {
       return new Kind(Formats::readWeapon, WeaponDef.class);
     }
     if (path.matches("data/(v\\d+/)?rules/.*")) {

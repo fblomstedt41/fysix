@@ -15,7 +15,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 73 | 80 | 0 |
 | W8 | 40 | 30 | 31 | 0 |
-| W9 | 30 | 0 | 0 | 0 |
+| W9 | 30 | 0 | 1 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
 
@@ -453,9 +453,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R16.18 | Bör | planerad | – | – |
 | FX_R16.19 | Bör | planerad | – | – |
 | FX_R16.20 | Bör | planerad | – | – |
-| FX_R18.26 | Ska | planerad | – | – |
-| FX_R19.01 | Ska | planerad | – | – |
-| FX_R19.08 | Ska | planerad | – | – |
+| FX_R18.26 | Ska | pågår | – | – |
+| FX_R19.01 | Ska | pågår | `StressMatchTest.theLoadIsHeldWhenFramesAreShorterThanASimulationStep`, `StressMatchTest.theStressLevelHoldsTwoHundredBodiesTwoThousandShotsTwentyThousandParticlesAndEightWaves` | – |
+| FX_R19.08 | Ska | pågår | – | – |
 
 ## W10
 

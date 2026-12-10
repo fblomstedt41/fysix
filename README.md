@@ -54,6 +54,8 @@ Bara sådant som en testkörning eller en människa har visat står här. Bevise
 | W8 | Skeppsklasserna Scout, Fighter, Bomber och Defender, minst 25 % isär i acceleration eller vridfart; vapnen spridare, raket, målsökande robot och laser; förmågorna hopp och sköldpuls. Varje par av klasser vinner 35–65 % av sina dueller med spelets neutrala bot; för varje namngiven bot gäller det inte | Testerna i `sim` och `ai`; `./gradlew :ai:slowTest`; `./gradlew labb` |
 | W8 | Moderskeppet med delar som slås ut var för sig, torn och hangar; uppdrag för två till fyra spelare; atmosfär runt en kropp | Testerna i `sim`, `format` och `client-core`; bildtesterna i `client-gdx` |
 | W8 | Ranglista, turnering och botarnas personligheter; en handkontroll når varje handling en spelare på tangentbordet har. Handkontroller är inte prövade med riktig hårdvara | Testerna i `format`, `ai` och `client-core` |
+| W9 | Spelet som paket med egen Java för macOS: `Fysix2.app`, 68 MB, varav Java 51 MB. Paketet startar från en tom katalog och når huvudmenyn utan loggade fel (3,6–4,7 s första gången efter bygget, under 2 s sedan). Osignerat. Bara byggt och startat på byggarens Mac; inte prövat på en annan dator, och Windows och Linux är varken byggda eller körda | `./gradlew :desktop:packageCheck` |
+| W9 | Bildtiden i stressbanan i 1920 × 1080: 0,03 % av bildrutorna över 16,7 ms (högst 1 %), 294 bilder per sekund utan bildsynk; mätt på byggarens M1 medan andra byggen belastade datorn, före W9:s glöd, ljus, stjärnstoft och nät | `./gradlew :desktop:frameTime`; `docs/adr/0102` |
 
 W2 i fönster är startat av byggaren 2026-11-29 och gick i 14 sekunder utan fel enligt loggen; det avbröts utifrån, så ingen flygning sparades. W3 i fönster är startat av byggaren 2026-11-30 och stod i huvudmenyn i knappt 30 sekunder utan fel; röktestet gick igen efter grindens rättningar (`58efdfd`) utan fel. W4 och W5 i fönster: röktestet körde en duell mellan två botar i en minut utan loggade fel, senast vid W5-grinden (`6f4bf51`: huvudmenyn efter 2,3 s, duellen 0,04 s efter tangenten). Editorns fönster och loppen är bara ritade till bilder och prövade genom logiken, inte spelade i fönstret. Ingen har sett det eller hört ljudet, och ingen handkontroll är prövad. Hur zoomen, flyghjälpen, sandlådan, duellen och ljuden känns och låter står därför inte i tabellen.
 
@@ -74,6 +76,12 @@ Kräver en Java-installation som Gradle kan starta med (prövat med Java 24); Ja
                          1 föremål, 2 explosion, Tab reglagen, R börjar om, F helskärm,
                          Esc tillbaka till menyn. Varje flygning sparas i flygningar/
 ./gradlew labb           kör fysiklabbet; rapport och diagram i build/labb/
+./gradlew :desktop:appImage      bygg spelet med egen Java för det här systemet i
+                         desktop/build/package/image (på macOS Fysix2.app); osignerat
+./gradlew :desktop:packageCheck  starta paketet och kontrollera att huvudmenyn nås inom 5 s
+                         utan loggade fel; rapport i build/package-check/report.md (vaken skärm)
+./gradlew :desktop:frameTime     mät bildtiden i stressbanan (FX_R19.01) i 1920 × 1080 en minut;
+                         rapport i build/frame-time/report.md (vaken skärm, inget annat igång)
 ./gradlew soak           1 000 botmatcher; rapport i build/soak/rapport.md
 ./gradlew sounds         gör ljudfilerna ur parameterfilerna i assets/sounds/
 ./gradlew quick          det varje commit måste klara: format, snabba tester, arkitektur, krav

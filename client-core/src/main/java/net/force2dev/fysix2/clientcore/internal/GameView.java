@@ -539,6 +539,15 @@ public final class GameView {
   }
 
   /**
+   * The match's particles, for the stress level that keeps them full (FX_R19.01, docs/adr/0102).
+   *
+   * @return the particles
+   */
+  public Particles particles() {
+    return particles;
+  }
+
+  /**
    * How much the shared camera shows: the view of the latest frame, or before the first frame what
    * it will ask for.
    *
