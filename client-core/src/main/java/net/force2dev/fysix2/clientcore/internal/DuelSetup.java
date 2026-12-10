@@ -854,12 +854,14 @@ public final class DuelSetup {
                   default -> "setup.hold";
                 }),
             levelNames.stream().skip(1).anyMatch(names -> !names.isEmpty())));
-    // The shipped levels and rule sets are named in the language in force (docs/adr/0103).
-    String levelName = texts.name(levels().get(level));
+    // A shipped level is named in the language in force, found by its file; a level of the
+    // player's own keeps its name (docs/adr/0103 and its addendum).
+    boolean own = level >= ownFrom[list()];
+    String levelName = levels().get(level);
     rows.add(
         new MenuRow(
             texts.get(mode == MISSION ? "setup.missionRow" : "setup.level"),
-            level >= ownFrom[list()] ? texts.format("setup.ownLevel", levelName) : levelName,
+            own ? texts.format("setup.ownLevel", levelName) : texts.name(levelName),
             true));
     // A mission is flown under the rule set it was built for: shown, not chosen (docs/adr/0078).
     rows.add(

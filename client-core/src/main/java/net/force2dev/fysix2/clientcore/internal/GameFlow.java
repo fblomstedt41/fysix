@@ -85,6 +85,9 @@ public final class GameFlow {
   /** How the interface's lines glow: the tuning's glow, or none without data. */
   private final Glow glow;
 
+  /** How much of the ground a backdrop under a menu over a match lays (FX_R16.20). */
+  private final float backdrop;
+
   private DuelSetup setup;
   private final MenuList list = new MenuList();
   private final AudioDirector audio;
@@ -180,7 +183,10 @@ public final class GameFlow {
     this.input = new InputMapper(this.settings);
     // The glow of the tuning values, made once; none on the screen that says the game's files
     // cannot be read, where there are no tuning values (docs/adr/0103, addendum).
-    this.glow = data == null ? Glow.NONE : Lights.glow(new ClientTuning(data.tuning));
+    ClientTuning tuning = data == null ? null : new ClientTuning(data.tuning);
+    this.glow = tuning == null ? Glow.NONE : Lights.glow(tuning);
+    // Without data there is no match, and so no backdrop to draw.
+    this.backdrop = tuning == null ? 1f : (float) tuning.backdropStrength();
     List<String> unknown = InputMapper.unknownActions(settings);
     if (!unknown.isEmpty()) {
       environment
@@ -1521,7 +1527,9 @@ public final class GameFlow {
     DrawList art = state == State.MAIN ? MenuArt.draw(width, height) : new DrawList();
     MenuScreen menu = menu(width, height);
     if (match != null && menu != null) {
-      art.add(Backdrops.menu(menu, new ScreenLayout.Menu(width, height, settings().textScale())));
+      art.add(
+          Backdrops.menu(
+              menu, new ScreenLayout.Menu(width, height, settings().textScale()), backdrop));
     }
     return art;
   }

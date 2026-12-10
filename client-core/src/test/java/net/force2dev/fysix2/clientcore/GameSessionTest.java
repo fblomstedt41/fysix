@@ -1093,7 +1093,7 @@ class GameSessionTest {
   }
 
   /** The shipped Tvillingarna under another name, as a player's own level. */
-  private static byte[] ownLevel(String name) throws IOException {
+  static byte[] ownLevel(String name) throws IOException {
     String text =
         Files.readString(
             Path.of(System.getProperty("fysix.assets")).resolve("levels/tvillingarna.json"));

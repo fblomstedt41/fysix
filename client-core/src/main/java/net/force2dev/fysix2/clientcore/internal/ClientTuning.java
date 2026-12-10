@@ -67,6 +67,9 @@ public final class ClientTuning {
   private double lightExplosionYellow;
   private double flashCalmProtected;
 
+  /** How much of the ground the backdrop under text over the world lays (FX_R16.20). */
+  private double backdropStrength;
+
   /**
    * The names of the values the client uses.
    *
@@ -130,7 +133,8 @@ public final class ClientTuning {
         "glow.wideSpread",
         "light.nozzle",
         "light.explosionYellow",
-        "flash.calmProtected");
+        "flash.calmProtected",
+        "backdrop.strength");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -167,7 +171,8 @@ public final class ClientTuning {
           "light.haze",
           "light.explosionYellow",
           "flash.calm",
-          "flash.calmProtected");
+          "flash.calmProtected",
+          "backdrop.strength");
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -288,6 +293,7 @@ public final class ClientTuning {
     lightNozzle = set.value("light.nozzle");
     lightExplosionYellow = set.value("light.explosionYellow");
     flashCalmProtected = set.value("flash.calmProtected");
+    backdropStrength = set.value("backdrop.strength");
   }
 
   /**
@@ -356,6 +362,7 @@ public final class ClientTuning {
       case "light.nozzle" -> lightNozzle = value;
       case "light.explosionYellow" -> lightExplosionYellow = value;
       case "flash.calmProtected" -> flashCalmProtected = value;
+      case "backdrop.strength" -> backdropStrength = value;
       default -> {
         return false;
       }
@@ -887,5 +894,15 @@ public final class ClientTuning {
    */
   public double flashCalmProtected() {
     return flashCalmProtected;
+  }
+
+  /**
+   * How much of the ground the backdrop under text over the world lays over it (FX_R16.20,
+   * docs/adr/0103, addendum).
+   *
+   * @return a share of the ground's strength, 0 to 1
+   */
+  public double backdropStrength() {
+    return backdropStrength;
   }
 }

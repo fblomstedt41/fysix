@@ -446,7 +446,7 @@ class LabSessionTest {
     for (String line : values) {
       marked += line.contains("(startvärde") ? 1 : 0;
     }
-    assertEquals(5, capped, "the five shares among the client's values");
+    assertEquals(6, capped, "the six shares among the client's values");
     assertEquals(
         2 + capped,
         marked,

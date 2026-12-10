@@ -9,8 +9,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * bright a part of the picture must be to glow; how strongly engines, explosions and suns light up
  * what is near them, how far their light reaches, and how much of it shows as a haze on the empty
  * ground; where an engine's light sits and how long an explosion's light stays yellow; and how much
- * of a flash is kept, and how strongly a protected ship is drawn, with fewer flashes (FX_R16.10). A
- * version 8 file gets them with the values the game ships with.
+ * of a flash is kept, and how strongly a protected ship is drawn, with fewer flashes (FX_R16.10);
+ * and how much of the ground the backdrop under text over the world lays (FX_R16.20). A version 8
+ * file gets them with the values the game ships with.
  */
 public final class TuningV8ToV9 implements Migration {
 
@@ -31,11 +32,13 @@ public final class TuningV8ToV9 implements Migration {
     "glow.wideSpread",
     "light.nozzle",
     "light.explosionYellow",
-    "flash.calmProtected"
+    "flash.calmProtected",
+    // Since the review of part B (docs/adr/0103, addendum 2026-12-10).
+    "backdrop.strength"
   };
 
   private static final double[] VALUES = {
-    0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3, 1.0, 1.6, 1.2, 0.4, 0.55
+    0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3, 1.0, 1.6, 1.2, 0.4, 0.55, 0.9
   };
 
   /** Creates the migration. */

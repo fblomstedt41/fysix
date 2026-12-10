@@ -16,12 +16,6 @@ import net.force2dev.fysix2.clientcore.api.TextMetrics;
  */
 final class Backdrops {
 
-  /**
-   * How much of the ground the backdrop lays over the world. Over full white, the key help at half
-   * strength keeps a contrast of about 4.6 to 1, the 4.5 to 1 that WCAG asks of text.
-   */
-  static final float STRENGTH = 0.9f;
-
   /** The room kept round the text, in pixels at the standard size. */
   private static final float PAD = 8f;
 
@@ -31,14 +25,15 @@ final class Backdrops {
   private Backdrops() {}
 
   /** The panel round a box, padded, as left, bottom, right and top. */
-  private static DrawList.Panel panel(float left, float bottom, float right, float top, float pad) {
+  private static DrawList.Panel panel(
+      float left, float bottom, float right, float top, float pad, float strength) {
     return new DrawList.Panel(
         left - pad,
         bottom - pad,
         right - left + 2 * pad,
         top - bottom + 2 * pad,
         Palette.BACKGROUND,
-        STRENGTH);
+        strength);
   }
 
   /**
@@ -46,9 +41,11 @@ final class Backdrops {
    *
    * @param menu the menu
    * @param at where its parts stand
+   * @param strength how much of the ground the panel lays over the world: the tuning's {@code
+   *     backdrop.strength}
    * @return the panel
    */
-  static DrawList.Panel menu(MenuScreen menu, ScreenLayout.Menu at) {
+  static DrawList.Panel menu(MenuScreen menu, ScreenLayout.Menu at, float strength) {
     float scale = at.scale();
     float right = at.left() + TextMetrics.width(menu.title()) * at.titleScale();
     for (int r = 0; r < menu.rows().size(); r++) {
@@ -66,7 +63,7 @@ final class Backdrops {
     right = Math.max(right, at.left() + TextMetrics.width(menu.help()) * scale);
     float top = at.titleTop() + RISE * at.titleScale();
     float bottom = at.helpTop() - at.lineHeight();
-    return panel(at.left(), bottom, right, top, PAD * scale);
+    return panel(at.left(), bottom, right, top, PAD * scale, strength);
   }
 
   /**
@@ -76,9 +73,10 @@ final class Backdrops {
    * @param hud the displays
    * @param at where they stand in the pane
    * @param over the shapes drawn over the backdrops: the radar and the arrows
+   * @param strength how much of the ground a panel lays over the world
    * @return the backdrops and then the shapes
    */
-  static DrawList under(List<HudBlock> hud, ScreenLayout.Hud at, DrawList over) {
+  static DrawList under(List<HudBlock> hud, ScreenLayout.Hud at, DrawList over, float strength) {
     DrawList list = new DrawList(over.lineWidth());
     float scale = at.scale();
     for (HudBlock block : hud) {
@@ -92,7 +90,7 @@ final class Backdrops {
       float left = at.left(block.corner());
       float top = at.top(block.corner(), block.lines().size());
       float bottom = top - block.lines().size() * at.lineHeight();
-      list.add(panel(left, bottom, left + widest, top + RISE * scale, PAD / 2 * scale));
+      list.add(panel(left, bottom, left + widest, top + RISE * scale, PAD / 2 * scale, strength));
     }
     over.shapes().forEach(list::add);
     return list;

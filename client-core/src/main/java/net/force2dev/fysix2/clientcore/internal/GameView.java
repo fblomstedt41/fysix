@@ -768,7 +768,8 @@ public final class GameView {
             List.of(),
             Lights.glow(tuning),
             colours,
-            Backdrops.under(hud, new ScreenLayout.Hud(width, height, textScale), new DrawList()),
+            Backdrops.under(
+                hud, new ScreenLayout.Hud(width, height, textScale), new DrawList(), backdrop()),
             hud);
       }
     }
@@ -840,7 +841,8 @@ public final class GameView {
                 owners,
                 gates,
                 goals,
-                LevelDef.EDGE_WRAP.equals(level.edge()))),
+                LevelDef.EDGE_WRAP.equals(level.edge())),
+            backdrop()),
         hud);
   }
 
@@ -967,6 +969,15 @@ public final class GameView {
   /** Tells whether a ship is outside the playing field. */
   private static boolean outside(WorldView view, ShipState ship) {
     return ship.x() < 0 || ship.y() < 0 || ship.x() > view.width() || ship.y() > view.height();
+  }
+
+  /**
+   * How much of the ground a backdrop under text over the world lays: the tuning's value.
+   *
+   * @return 0 to 1
+   */
+  float backdrop() {
+    return (float) tuning.backdropStrength();
   }
 
   /**

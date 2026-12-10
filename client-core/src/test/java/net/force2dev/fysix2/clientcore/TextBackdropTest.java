@@ -128,6 +128,12 @@ class TextBackdropTest {
    */
   private static void readableOverWhite(DrawList.Panel panel) {
     assertEquals(Palette.BACKGROUND, panel.colour(), "the backdrop is the ground");
+    double shipped =
+        net.force2dev.fysix2.format.api.Formats.readTuning(
+                new java.io.ByteArrayInputStream(ClientFixtures.asset("data/tuning.json")),
+                "data/tuning.json")
+            .value("backdrop.strength");
+    assertEquals((float) shipped, panel.strength(), "as strong as the tuning's backdrop.strength");
     float a = panel.strength();
     double under =
         luminance(

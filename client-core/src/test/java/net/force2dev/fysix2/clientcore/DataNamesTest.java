@@ -105,4 +105,30 @@ class DataNamesTest {
             .contains(next),
         next);
   }
+
+  @Test
+  @Krav("FX_R16.09")
+  void aLevelOfThePlayersOwnNamedLikeAShippedOneKeepsItsOwnNameInEnglish() throws IOException {
+    MemoryHome home = new MemoryHome();
+    home.files.put("banor/egen.json", GameSessionTest.ownLevel("Grottan"));
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            Map.of(), LanguageTest.speaking("en"), System.getLogger("test"), home);
+    game.press("Enter");
+    game.select("Level");
+    List<String> seen = new java.util.ArrayList<>();
+    for (int i = 0; i < 12; i++) {
+      seen.add(game.value("Level"));
+      game.press("Right");
+    }
+    assertTrue(seen.contains("The Cave"), "the shipped one in English: " + seen);
+    assertTrue(seen.contains("Grottan (yours)"), "the player's own keeps its name: " + seen);
+  }
+
+  @Test
+  @Krav("FX_R16.09")
+  void everyShippedLevelHasANameOfItsOwnSoThatItsFileIsFoundByIt() {
+    List<String> names = new java.util.ArrayList<>(shippedNames().values());
+    assertEquals(names.size(), new java.util.HashSet<>(names).size(), names.toString());
+  }
 }
