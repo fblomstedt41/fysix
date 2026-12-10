@@ -26,6 +26,46 @@ class MissionNamesTest {
     assertEquals(MissionDef.DIFFICULTIES, DuelSetup.BOT_LEVELS);
   }
 
+  /** The game read with the test mission replaced by another text. */
+  private static FormatException refused(String mission) {
+    return assertThrows(
+        FormatException.class,
+        () ->
+            GameData.read(
+                path -> {
+                  if (path.equals("missions/prov.json")) {
+                    return mission.getBytes(StandardCharsets.UTF_8);
+                  }
+                  if (path.equals(GameData.CAMPAIGNS.get(0))) {
+                    return TestFiles.bytes(TestFiles.CAMPAIGN);
+                  }
+                  try {
+                    return Files.readAllBytes(ASSETS.resolve(path));
+                  } catch (IOException e) {
+                    return TestFiles.bytes(path);
+                  }
+                }));
+  }
+
+  @Test
+  @Krav("FX_R10.04.32")
+  void aMissionThatChangesToMusicTheGameLacksOrPlaysALoopStopsTheGameAtStart() throws IOException {
+    String prov = new String(TestFiles.bytes("missions/prov.json"), StandardCharsets.UTF_8);
+    String sound =
+        "\"name\": \"explosion\",\n          \"object\": \"\",\n          \"option\": \"sound\"";
+    assertTrue(prov.contains(sound), "the test mission plays the explosion");
+    FormatException waltz =
+        refused(
+            prov.replace(
+                sound, sound.replace("explosion", "waltz").replace("\"sound\"", "\"music\"")));
+    assertTrue(waltz.getMessage().contains("no music named 'waltz'"), waltz.getMessage());
+    // A loop, or a layer of music, is no sound a mission plays once.
+    for (String loop : new String[] {"gravity", "engine", "music-orbit-calm"}) {
+      FormatException error = refused(prov.replace(sound, sound.replace("explosion", loop)));
+      assertTrue(error.getMessage().contains("no sound named '" + loop + "'"), error.getMessage());
+    }
+  }
+
   @Test
   @Krav("FX_R10.04.32")
   void aMissionThatPlaysASoundTheGameLacksStopsTheGameAtStart() throws IOException {

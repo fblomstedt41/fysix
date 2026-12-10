@@ -50,6 +50,8 @@ class FormatVersionRowTest {
     CONSTANT_OF.put("ställningsregler", "STANDINGS");
     CONSTANT_OF.put("personligheter", "PERSONALITIES");
     CONSTANT_OF.put("turnering", "TOURNAMENT");
+    CONSTANT_OF.put("musik", "MUSIC");
+    CONSTANT_OF.put("ljudvärden", "AUDIO");
   }
 
   /** A name followed by a version, such as {@code skepp 5}. */

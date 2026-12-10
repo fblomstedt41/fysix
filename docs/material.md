@@ -24,6 +24,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/ships/enemy-minelayer.json` | Fiendetyp: minläggaren | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/ships/enemy-carrier.json` | Moderskeppet: delar, torn, hangar (`docs/adr/0084`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/tuning.json` | Avstämningsvärden | Skriven för projektet | Projektets egen; beställaren äger |
+| `data/audio.json` | The values that decide how the sound behaves: the gravity tone, a passing wave, the speed tone, the music's layers, and which contact and landing are heard (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
 | `data/weapons/bomb.json` | Vapen: bomben | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/cannon.json` | Vapen: kanonen | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/mine.json` | Vapen: minläggarens minor | Skriven för projektet | Projektets egen; beställaren äger |
@@ -61,6 +62,9 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/fyrklovern.json` | Level: Fyrklövern (Strid, Boll, Håll zonen; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
 | `levels/mankarusellen.json` | Level: Månkarusellen (Strid, Håll zonen, Samlarkamp; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
 | `levels/vagskalen.json` | Level: Vågskålen (Erövra flaggan, Håll zonen, Samlarkamp; `docs/adr/0081`) | Written for the project in the level format, mirrored by a half turn | The project's own; the customer owns it |
+| `music/drift.json` | The parameters of the music Drift, slow and open (A minor, 76 beats a minute): three layers, calm, tension and battle (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
+| `music/orbit.json` | The parameters of the music Orbit, the standard piece, steady (D minor, 100 beats a minute): three layers, calm, tension and battle (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
+| `music/pursuit.json` | The parameters of the music Pursuit, fast (E minor, 132 beats a minute): three layers, calm, tension and battle (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
 | `missions/ovningen.json` | Uppdrag: Övningen, övningsuppdraget i sex steg, på Övningsfältet (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/slungan.json` | Uppdrag: Slungan, på Månporten (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/snalskjuts.json` | Uppdrag: Snålskjuts, på Jätten (`docs/adr/0073`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
@@ -109,6 +113,23 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `sounds/warning-hull.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
 | `sounds/wave.json` | Ljudets parametrar | Skriven för projektet | Projektets egen; beställaren äger |
 | `sounds/wave.wav` | Ljudfil, 16 bit mono 22 050 Hz | Syntetiserad ur parameterfilen bredvid av `./gradlew sounds` | Projektets egen; beställaren äger |
+| `sounds/gravity.json` | The gravity tone: the sound's parameters (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
+| `sounds/gravity.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/sling.json` | The rising tone of a sling: the sound's parameters (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
+| `sounds/sling.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/speed.json` | The tone of speed over the soft limit: the sound's parameters (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
+| `sounds/speed.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/thump.json` | The thump of a passing pressure wave: the sound's parameters (`docs/adr/0101`) | Written for the project | The project's own; the customer owns it |
+| `sounds/thump.wav` | Sound file, 16 bit mono 22 050 Hz | Synthesised from the parameter file beside it by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/music-drift-calm.wav` | The calm layer of the music Drift, one loop, as long as the piece's other layers | Synthesised from `music/drift.json` by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/music-drift-tension.wav` | The tension layer of the music Drift, one loop, as long as the piece's other layers | Synthesised from `music/drift.json` by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/music-drift-battle.wav` | The battle layer of the music Drift, one loop, as long as the piece's other layers | Synthesised from `music/drift.json` by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/music-orbit-calm.wav` | The calm layer of the music Orbit, one loop, as long as the piece's other layers | Synthesised from `music/orbit.json` by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/music-orbit-tension.wav` | The tension layer of the music Orbit, one loop, as long as the piece's other layers | Synthesised from `music/orbit.json` by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/music-orbit-battle.wav` | The battle layer of the music Orbit, one loop, as long as the piece's other layers | Synthesised from `music/orbit.json` by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/music-pursuit-calm.wav` | The calm layer of the music Pursuit, one loop, as long as the piece's other layers | Synthesised from `music/pursuit.json` by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/music-pursuit-tension.wav` | The tension layer of the music Pursuit, one loop, as long as the piece's other layers | Synthesised from `music/pursuit.json` by `./gradlew sounds` | The project's own; the customer owns it |
+| `sounds/music-pursuit-battle.wav` | The battle layer of the music Pursuit, one loop, as long as the piece's other layers | Synthesised from `music/pursuit.json` by `./gradlew sounds` | The project's own; the customer owns it |
 | `text/en.json` | Gränssnittets texter på engelska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
 | `text/sv.json` | Gränssnittets texter på svenska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
 

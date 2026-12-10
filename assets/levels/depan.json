@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 8,
+  "formatVersion" : 9,
   "name" : "Depån",
   "width" : 6400.0,
   "height" : 3600.0,
@@ -200,5 +200,6 @@
   "crystals" : [ ],
   "bases" : [ ],
   "holdZones" : [ ],
-  "motherShips" : [ ]
+  "motherShips" : [ ],
+  "music" : "drift"
 }

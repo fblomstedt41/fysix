@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 8,
+  "formatVersion" : 9,
   "name" : "Kometbanan",
   "width" : 6400.0,
   "height" : 5200.0,
@@ -226,5 +226,6 @@
   "crystals" : [ ],
   "bases" : [ ],
   "holdZones" : [ ],
-  "motherShips" : [ ]
+  "motherShips" : [ ],
+  "music" : "drift"
 }

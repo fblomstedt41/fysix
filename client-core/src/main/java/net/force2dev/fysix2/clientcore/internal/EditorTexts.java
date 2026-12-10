@@ -64,6 +64,7 @@ final class EditorTexts {
         "LevelDef.gravityRole",
         "field.levelDef.gravityRole",
         "fieldHelp.levelDef.gravityRole");
+    field(labels, help, "LevelDef.music", "field.levelDef.music", "fieldHelp.levelDef.music");
     field(labels, help, "LevelDef.minView", "field.levelDef.minView", "fieldHelp.levelDef.minView");
     field(labels, help, "LevelDef.waves", "field.levelDef.waves", "fieldHelp.levelDef.waves");
     field(labels, help, "LevelDef.maxView", "field.levelDef.maxView", "fieldHelp.levelDef.maxView");
@@ -466,6 +467,10 @@ final class EditorTexts {
     choices.put("LevelDef.gravityRole=obstacle", "choice.role.obstacle");
     choices.put("LevelDef.gravityRole=resource", "choice.role.resource");
     choices.put("LevelDef.gravityRole=none", "choice.role.none");
+    choices.put("LevelDef.music=none", "choice.music.none");
+    choices.put("LevelDef.music=drift", "choice.music.drift");
+    choices.put("LevelDef.music=orbit", "choice.music.orbit");
+    choices.put("LevelDef.music=pursuit", "choice.music.pursuit");
     choices.put("PadDef.services=fuel", "choice.service.fuel");
     choices.put("PadDef.services=repair", "choice.service.repair");
     choices.put("PadDef.services=equipment", "choice.service.equipment");

@@ -1,5 +1,5 @@
 {
-  "formatVersion": 8,
+  "formatVersion": 9,
   "name": "Vågskålen",
   "width": 5000,
   "height": 3200,
@@ -218,5 +218,6 @@
       "outer": 620
     }
   ],
-  "motherShips": []
+  "motherShips": [],
+  "music": "pursuit"
 }

@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionChecks;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MusicDef;
 import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
@@ -163,6 +164,9 @@ public final class GameData {
 
   final Map<Sound, SoundDef> sounds = new EnumMap<>(Sound.class);
 
+  /** The values that decide how the sound behaves (docs/adr/0101). */
+  final AudioValues audio;
+
   /** The settings the game ships with, whose keys an older settings file may lack. */
   final SettingsDef shippedSettings;
 
@@ -210,6 +214,19 @@ public final class GameData {
       checkPlayable(levels.get(l), levelPaths.get(l), classes.size());
     }
     shipped = levels.size();
+    // The sounds before the missions, whose sounds are checked against them.
+    Map<String, MusicDef> pieces = new LinkedHashMap<>();
+    for (Sound sound : Sound.values()) {
+      if (MusicSynth.isMusic(sound)) {
+        // A layer of music is played by its piece's parameters (docs/adr/0101).
+        String path = "music/" + MusicSynth.piece(sound) + ".json";
+        MusicDef piece = pieces.computeIfAbsent(path, p -> Formats.readMusic(bytes(read, p), p));
+        sounds.put(sound, MusicSynth.def(piece, sound));
+      } else {
+        String path = "sounds/" + sound.id() + ".json";
+        sounds.put(sound, Formats.readSound(bytes(read, path), path));
+      }
+    }
     for (String path : CAMPAIGNS) {
       readCampaign(read, path);
     }
@@ -250,10 +267,9 @@ public final class GameData {
     } catch (IllegalArgumentException e) {
       throw new FormatException(EditorDefaults.MISSION_FILE, e.getMessage());
     }
-    for (Sound sound : Sound.values()) {
-      String path = "sounds/" + sound.id() + ".json";
-      sounds.put(sound, Formats.readSound(bytes(read, path), path));
-    }
+    audio =
+        AudioValues.of(
+            Formats.readAudio(bytes(read, AudioValues.FILE), AudioValues.FILE), AudioValues.FILE);
   }
 
   private ByteArrayInputStream bytes(Function<String, byte[]> read, String path) {
@@ -276,24 +292,27 @@ public final class GameData {
     if (!named.isEmpty()) {
       throw new FormatException(path, named.get(0));
     }
-    // A sound the game does not have would be silent (FX_R10.04.32); music waits for W9.
+    // A sound or a piece of music the game does not have would be silent (FX_R10.04.32).
     for (MissionDef.Event event : mission.events()) {
       for (int a = 0; a < event.actions().size(); a++) {
         MissionDef.Action action = event.actions().get(a);
-        boolean sound =
-            MissionDef.Action.SOUND.equals(action.type()) && "sound".equals(action.option());
-        if (sound
-            && java.util.Arrays.stream(Sound.values())
-                .noneMatch(s -> s.id().equals(action.name()))) {
+        if (!MissionDef.Action.SOUND.equals(action.type())) {
+          continue;
+        }
+        String where = "events[" + event.id() + "].actions[" + a + "].name: ";
+        if ("music".equals(action.option())) {
+          if (!LevelDef.MUSIC.contains(action.name())) {
+            throw new FormatException(
+                path,
+                where + "the game has no music named '" + action.name() + "'; " + LevelDef.MUSIC);
+          }
+        } else if (AudioDirector.missionSound(action.name(), sounds) == null) {
           throw new FormatException(
               path,
-              "events["
-                  + event.id()
-                  + "].actions["
-                  + a
-                  + "].name: the game has no sound named '"
+              where
+                  + "the game has no sound named '"
                   + action.name()
-                  + "'");
+                  + "' that a mission can play");
         }
       }
     }

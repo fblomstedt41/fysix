@@ -568,7 +568,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.02.08 | Måltypen Flygkonst ska finnas: uppfyllt när en fart, en bana eller en slunga har uppnåtts. Inställningar: minsta fart, antal varv runt en kropp, slunga förbi en viss kropp. | Ska | W7 | Önskemål | klar |
 | FX_R10.02.09 | Måltypen Osedd ska finnas: uppfyllt när ingen vakt har upptäckt skeppet. Inställningar: vilka vakter. | Ska | W7 | Önskemål | klar |
 | FX_R10.03 | Ett uppdrag ska vara vunnet när alla obligatoriska mål är uppfyllda, och förlorat när ett obligatoriskt mål misslyckas eller spelaren saknar liv. | Ska | W7 | Förslag | klar |
-| FX_R10.04 | Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04 | Händelser ska ha formen när–om–gör med valen i tabellen. En händelse ska kunna ha flera villkor, som alla ska gälla, och kunna gälla en gång eller varje gång, med valfri fördröjning. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.01 | Utlösaren »uppdraget börjar« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.02 | Utlösaren »en tid har gått« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.03 | Utlösaren »ett föremål går in i eller ut ur en zon« ska finnas. | Ska | W7 | Önskemål | klar |
@@ -600,7 +600,7 @@ Varje mål kan vara obligatoriskt, valfritt eller dolt tills en händelse visar 
 | FX_R10.04.29 | Åtgärden »ändra en räknare eller flagga« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.30 | Åtgärden »starta en tidräknare« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.31 | Åtgärden »flytta kameran« ska finnas. | Ska | W7 | Önskemål | klar |
-| FX_R10.04.32 | Åtgärden »spela ett ljud eller byt musik« ska finnas. | Ska | W7 | Önskemål | pågår |
+| FX_R10.04.32 | Åtgärden »spela ett ljud eller byt musik« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.33 | Åtgärden »spara kontrollpunkt« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.34 | Åtgärden »flytta ett föremål« ska finnas. | Ska | W7 | Önskemål | klar |
 | FX_R10.04.35 | Åtgärden »byt lag på ett torn« ska finnas. | Ska | W7 | Önskemål | klar |
@@ -722,7 +722,7 @@ Effekter ska förstärka det som händer, inte dölja det. Forskningen som spela
 | FX_R14.12 | Linjegrafiken ska ha glöd, och ljuskällor (motorer, explosioner, stjärnor) ska lysa upp det som är nära. | Bör | W9 | Förslag | planerad |
 | FX_R14.13 | En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa. | Ska | W4 | Önskemål | pågår |
 | FX_R14.14 | Väggkontakt ska ge gnistor i proportion till farten, och en sköldträff ska visa från vilket håll den kom. | Bör | W4 | Förslag | klar |
-| FX_R14.15 | En lyckad slunga och fart över det mjuka taket ska synas och höras, till exempel som fartstreck och en stigande ton. | Bör | W9 | Förslag | planerad |
+| FX_R14.15 | En lyckad slunga och fart över det mjuka taket ska synas och höras, till exempel som fartstreck och en stigande ton. | Bör | W9 | Förslag | pågår |
 | FX_R14.16 | Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0. | Ska | W4 | Förslag | pågår |
 | FX_R14.17 | Skepp och skott ska alltid ritas ovanpå partiklar och rök och aldrig döljas av effekter. | Ska | W4 | Förebild | klar |
 | FX_R14.18 | Kort tidsfördröjning vid mycket stora explosioner i enspelarläge. | Kan | W9 | Förslag | planerad |
@@ -742,14 +742,14 @@ libGDX ljud kan ställa styrka, tonhöjd och sidoläge per ljud, men har inget f
 | FX_R15.01 | Motorn ska ha ett oavbrutet ljud som följer gaspådraget i styrka och ton, och vara spelets djupaste ljud. | Ska | W3 | Förebild | klar |
 | FX_R15.02 | Varje händelse ska ha ett eget ljud: skott, sköldträff, skrovträff, väggkontakt, explosion i varje storlek, plock, landning, tankning, målsökning och varningar för lågt bränsle och skrov. Inga två ska dela ljud. | Ska | W3 | FS-2007 | pågår |
 | FX_R15.03 | Ljud ska placeras i sidled och dämpas efter avståndet till kameran. | Ska | W3 | Förslag | klar |
-| FX_R15.04 | Gravitationen ska höras: en låg ton som växer med dragningen där skeppet är. | Bör | W9 | Förslag | planerad |
-| FX_R15.05 | När en tryckvåg passerar kameran ska en duns höras, och övrigt ljud ska sänkas i styrka och ton en kort stund. | Bör | W9 | Förslag | planerad |
-| FX_R15.06 | Musik ska finnas i lager som följer läget: lugn, spänning, strid. Banan ska välja musik. | Bör | W9 | FS-2007 | planerad |
-| FX_R15.07 | Ljudstyrka ska ställas in var för sig för allt, effekter, musik och gränssnitt. | Ska | W3 | Fysix | pågår |
+| FX_R15.04 | Gravitationen ska höras: en låg ton som växer med dragningen där skeppet är. | Bör | W9 | Förslag | pågår |
+| FX_R15.05 | När en tryckvåg passerar kameran ska en duns höras, och övrigt ljud ska sänkas i styrka och ton en kort stund. | Bör | W9 | Förslag | pågår |
+| FX_R15.06 | Musik ska finnas i lager som följer läget: lugn, spänning, strid. Banan ska välja musik. | Bör | W9 | FS-2007 | pågår |
+| FX_R15.07 | Ljudstyrka ska ställas in var för sig för allt, effekter, musik och gränssnitt. | Ska | W3 | Fysix | klar |
 | FX_R15.08 | Minst 32 ljud ska kunna spelas samtidigt. När alla röster är upptagna ska det minst viktiga ljudet ge plats för ett viktigare, enligt en angiven förtursordning. Ljudresurser ska återanvändas och frigöras; ljud får inte laddas eller skapas i spelslingan. | Ska | W3 | Fysix | klar |
 | FX_R15.09 | Ljudfel ska loggas och inte tystas ned. | Ska | W3 | Fysix | klar |
 | FX_R15.10 | Alla ljud ska ligga som filer som går att byta ut. | Bör | W3 | Förslag | klar |
-| FX_R15.11 | Ljudeffekter och musik ska skapas ur parameterfiler i projektet (syntes), så att varje ljud går att återskapa och ändra. | Ska | W3 | Önskemål | pågår |
+| FX_R15.11 | Ljudeffekter och musik ska skapas ur parameterfiler i projektet (syntes), så att varje ljud går att återskapa och ändra. | Ska | W3 | Önskemål | klar |
 | FX_R15.12 | Projektet ska ha en förteckning över allt ljud-, bild- och textmaterial med källa och licens. | Ska | W3 | Granskning | pågår |
 <!-- /KRAV-TABELL -->
 

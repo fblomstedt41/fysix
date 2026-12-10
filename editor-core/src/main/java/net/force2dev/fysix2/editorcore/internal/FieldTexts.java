@@ -39,6 +39,7 @@ public final class FieldTexts {
     choices.put("LevelDef.fuel", LevelDef.FUELS);
     choices.put("LevelDef.modes", LevelDef.MODES);
     choices.put("LevelDef.gravityRole", LevelDef.ROLES);
+    choices.put("LevelDef.music", LevelDef.MUSIC);
     choices.put("PadDef.services", PadDef.SERVICES);
     choices.put("EnemyDef.behaviour", EnemyDef.BEHAVIOURS);
     choices.put("MotherShipDef.behaviour", MotherShipDef.BEHAVIOURS);
@@ -119,6 +120,11 @@ public final class FieldTexts {
         "LevelDef.gravityRole",
         Unit.NONE,
         "What gravity is for in the level: a sling, a shelter, an obstacle, a resource, or nothing.");
+    put.put(
+        "LevelDef.music",
+        Unit.NONE,
+        "The music the level is played to, in three layers that follow the play: calm, tension and"
+            + " battle. None for silence.");
     put.put(
         "LevelDef.minView",
         Unit.E,

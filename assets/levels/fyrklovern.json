@@ -1,5 +1,5 @@
 {
-  "formatVersion": 8,
+  "formatVersion": 9,
   "name": "Fyrklövern",
   "width": 6000,
   "height": 4000,
@@ -225,5 +225,6 @@
       "outer": 260
     }
   ],
-  "motherShips": []
+  "motherShips": [],
+  "music": "pursuit"
 }

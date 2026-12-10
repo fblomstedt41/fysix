@@ -519,16 +519,23 @@ final class MissionRows {
     };
   }
 
-  /** The names a field that names something chooses among: the format's, and the game's sounds. */
+  /**
+   * The names a field that names something chooses among: the format's, and the game's sounds and
+   * music.
+   */
   private static List<String> names(
       EditorModel m, MissionDef mission, MissionFields.Naming naming) {
     List<String> names = new ArrayList<>();
     for (MissionFields.Among among : naming.among()) {
       List<String> each = new ArrayList<>();
       if (among == MissionFields.Among.SOUNDS) {
+        // The sounds a mission plays once, and then the music it can change to (FX_R10.04.32).
         for (Sound sound : Sound.values()) {
-          each.add(sound.id());
+          if (AudioDirector.missionSound(sound.id(), m.data.sounds) != null) {
+            each.add(sound.id());
+          }
         }
+        each.addAll(net.force2dev.fysix2.format.api.LevelDef.MUSIC);
       } else {
         each.addAll(among.names(mission, m.document.level()));
       }

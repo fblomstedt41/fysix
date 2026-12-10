@@ -12,6 +12,7 @@ import net.force2dev.fysix2.format.api.HomingDef;
 import net.force2dev.fysix2.format.api.LaidMineDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.MotherDef;
+import net.force2dev.fysix2.format.api.MusicDef;
 import net.force2dev.fysix2.format.api.PartDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.ProgressDef;
@@ -21,6 +22,7 @@ import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SoundDef;
 import net.force2dev.fysix2.format.api.SpreadDef;
 import net.force2dev.fysix2.format.api.TextsDef;
+import net.force2dev.fysix2.format.api.TuningSet;
 import net.force2dev.fysix2.format.api.WeaponDef;
 
 /** Rejects ship classes, weapons and rule sets whose values the game has no meaning for. */
@@ -765,5 +767,98 @@ public final class DataChecks {
       }
     }
     return texts;
+  }
+
+  /** The longest loop of music, in seconds: every layer is held in memory as a sound. */
+  private static final double LONGEST_MUSIC = 30;
+
+  /** A token of a note pattern: a whole number of semitones, a hold or a rest. */
+  private static final Pattern NOTE = Pattern.compile("-?\\d{1,2}|-|\\.");
+
+  /**
+   * Checks the parameters of a piece of music (docs/adr/0101).
+   *
+   * @param music the parameters
+   * @param source name used in the error message
+   * @return the same parameters
+   * @throws FormatException naming the first value that is wrong
+   */
+  public static MusicDef music(MusicDef music, String source) {
+    require(music.tempo() >= 30 && music.tempo() <= 300, source, "tempo: 30 to 300 beats a minute");
+    require(music.beats() >= 1 && music.beats() <= 128, source, "beats: 1 to 128");
+    require(music.steps() >= 1 && music.steps() <= 8, source, "steps: 1 to 8 a beat");
+    require(
+        music.seconds() <= LONGEST_MUSIC,
+        source,
+        "beats, tempo: the loop must be at most " + (long) LONGEST_MUSIC + " s");
+    require(music.root() >= 20 && music.root() <= 2000, source, "root: 20 to 2000 Hz");
+    require(share(music.volume()), source, "volume: must be 0 to 1");
+    List<String> names = new ArrayList<>();
+    for (MusicDef.Layer layer : music.layers()) {
+      names.add(layer.name());
+    }
+    require(
+        names.equals(MusicDef.LAYERS),
+        source,
+        "layers: one of each of " + MusicDef.LAYERS + ", in that order");
+    int total = music.beats() * music.steps();
+    for (MusicDef.Layer layer : music.layers()) {
+      require(!layer.voices().isEmpty(), source, "layers." + layer.name() + ": at least one voice");
+      for (int v = 0; v < layer.voices().size(); v++) {
+        MusicDef.Voice voice = layer.voices().get(v);
+        String where = "layers." + layer.name() + ".voices[" + v + "].";
+        require(
+            MusicDef.WAVES.contains(voice.wave()),
+            source,
+            where + "wave: one of " + MusicDef.WAVES);
+        List<String> tokens = voice.tokens();
+        for (String token : tokens) {
+          require(
+              NOTE.matcher(token).matches(),
+              source,
+              where + "notes: '" + token + "' is no note, hold (-) or rest (.)");
+        }
+        require(
+            !tokens.get(0).equals("-"),
+            source,
+            where + "notes: a pattern must not start with a hold");
+        require(
+            total % tokens.size() == 0,
+            source,
+            where + "notes: " + tokens.size() + " steps do not divide the loop's " + total);
+        require(voice.octave() >= -3 && voice.octave() <= 3, source, where + "octave: -3 to 3");
+        require(share(voice.volume()), source, where + "volume: must be 0 to 1");
+        require(
+            voice.attack() >= 0.002 && voice.attack() <= 2,
+            source,
+            where + "attack: 0.002 to 2 s, so that no note starts with a click");
+        require(
+            voice.release() >= 0.002 && voice.release() <= music.seconds() / 2,
+            source,
+            where + "release: 0.002 s to half the loop, so that no note ends with a click");
+        require(voice.sweep() >= -24 && voice.sweep() <= 24, source, where + "sweep: -24 to 24");
+        require(share(voice.noise()), source, where + "noise: must be 0 to 1");
+      }
+    }
+    return music;
+  }
+
+  /**
+   * Checks the values that decide how the sound behaves (docs/adr/0101): every one a number.
+   *
+   * @param values the values
+   * @param source name used in the error message
+   * @return the same values
+   * @throws FormatException naming the first value that is wrong
+   */
+  public static TuningSet audio(TuningSet values, String source) {
+    require(!values.values().isEmpty(), source, "values: at least one");
+    for (Map.Entry<String, Double> entry : values.values().entrySet()) {
+      require(
+          entry.getValue() != null && Double.isFinite(entry.getValue()),
+          source,
+          "values." + entry.getKey() + ": must be a number");
+    }
+    return values;
   }
 }

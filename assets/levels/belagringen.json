@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 8,
+  "formatVersion" : 9,
   "name" : "Belägringen",
   "width" : 6000.0,
   "height" : 4000.0,
@@ -89,5 +89,6 @@
     "team" : 1,
     "behaviour" : "path",
     "path" : "anfallet"
-  } ]
+  } ],
+  "music" : "pursuit"
 }

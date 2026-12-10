@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 8,
+  "formatVersion" : 9,
   "name" : "Spärren",
   "width" : 4200.0,
   "height" : 3150.0,
@@ -348,5 +348,6 @@
   "crystals" : [ ],
   "bases" : [ ],
   "holdZones" : [ ],
-  "motherShips" : [ ]
+  "motherShips" : [ ],
+  "music" : "drift"
 }

@@ -29,6 +29,7 @@ import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MusicDef;
 import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.ProgressDef;
@@ -187,6 +188,12 @@ class NullsTest {
     }
     if (path.startsWith("sounds/")) {
       return new Kind(Formats::readSound, SoundDef.class);
+    }
+    if (path.startsWith("music/")) {
+      return new Kind(Formats::readMusic, MusicDef.class);
+    }
+    if (path.equals("data/audio.json")) {
+      return new Kind(Formats::readAudio, TuningSet.class);
     }
     if (path.startsWith("records/")) {
       return new Kind(Formats::readRecords, RecordsDef.class);
