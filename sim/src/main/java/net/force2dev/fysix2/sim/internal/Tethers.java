@@ -262,6 +262,26 @@ final class Tethers {
     out.add(new SimEvent.TetherReleased(now, s, cargo, towed, other[0], other[1], broke));
   }
 
+  /**
+   * Lets go of what a ship's tether holds, and of the tether that tows it, with no event: the ship
+   * is brought back on an empty tank, put at its start point without flying there, and its {@link
+   * SimEvent.Respawned} tells of it, as the destruction tells of a destroyed ship's
+   * (docs/adr/0090).
+   */
+  void letGo(int s) {
+    for (int f = 0; f < free.count; f++) {
+      if (free.tetheredBy[f] == s) {
+        free.tetheredBy[f] = -1;
+      }
+    }
+    towing[s] = -1;
+    for (int o = 0; o < ships.count; o++) {
+      if (towing[o] == s) {
+        towing[o] = -1;
+      }
+    }
+  }
+
   /** The name of the cargo a ship's tether holds; empty for none. */
   String cargoName(int s) {
     int f = cargoOf(s);

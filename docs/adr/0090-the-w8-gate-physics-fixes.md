@@ -1,6 +1,6 @@
 # 0090 The W8 gate's physics fixes
 
-**Status:** being written, 2026-12-10, wave W8. Written in English at the customer's request. Changes no `api` package. Adds one name to tuning format 8 (`mode.dryTime`, below); the version stays 8, which is still open in W8 (`0083`).
+**Status:** being written, 2026-12-10, wave W8. Written in English at the customer's request. Changes no `api` package, but for one Javadoc sentence of `SimEvent.TetherReleased` in the addendum of 2026-12-10. Adds one name to tuning format 8 (`mode.dryTime`, below); the version stays 8, which is still open in W8 (`0083`).
 
 ## Context
 
@@ -24,7 +24,7 @@ At W8's gate the flight-lab judge (`flyglabb-domare`, report of 2026-12-10 on `a
 
 - **Landed dry:** a ship that has sat landed on an empty tank for `respawn.delay` (2 s) comes back, as in a race and the Waves.
 - **Flying dry:** a ship that has had an empty tank for `mode.dryTime` (10 s), landed or not, comes back too. The longer time leaves a ship gliding dry the chance to reach its base with what it carries, or a pad on a level that has one; a pad fills the tank and ends the count.
-- **What it carries** (the flag, crystals) it leaves where it was, with its velocity, as a loose object (`ObjectDropped`), as a destroyed carrier drops it. Without that, coming back would carry the enemy's flag or the crystals home for free. A tether is not let go by the rule: the rope stretches from the place it comes back to, and breaks if that is beyond its limit, as any rope does (read, not tested).
+- **What it carries** (the flag, crystals) it leaves where it was, with its velocity, as a loose object (`ObjectDropped`), as a destroyed carrier drops it. Without that, coming back would carry the enemy's flag or the crystals home for free. A tether is not let go by the rule: the rope stretches from the place it comes back to, and breaks if that is beyond its limit, as any rope does (read, not tested). *Changed by the addendum of 2026-12-10 (B2): the ship's tethers now let go when it is brought back.*
 - It **comes back** as a destroyed ship does, at a free start point of its team, at rest, with everything full and the protection of a ship that came back (`Respawns.comeBack`); it is not destroyed, loses nothing and gives no one a point.
 
 **New tuning value.** `mode.dryTime` (10 s), a team-mode value: like `mode.reach` and `collect.carry` it is summed in a match's state only in a team mode, so no reference sum of any other match moves. Tuning format 8 gains the name; the migration from 7 (`TuningV7ToV8`) gives it 10, and the version 7 sample (`format/src/test/resources/data/v7/tuning.json`) now migrates to the shipped file with it (`TeamFormatTest`). `granssnitt.md` says version 8 has 118 names; the simulation uses 77 of them (`SimApiContractTest`), and the test tunings of `sim`, `session` and `client-core` have it. The 10 s is the builder's: a little less than the 12 s the race gives a lost racer (`race.lostTime`), and five times a destroyed ship's wait.
@@ -169,7 +169,7 @@ The judge's notes N1, N2, N3, N4 and N7 are left as they are. Nothing in them br
 - **N1. A mother ship can push a ship wholly inside one of its parts.** A Fighter caught between the carrier's bow and a 1 e wall ended inside the bow's circle (15.5 e of overlap); one landed on a planet ended covered by the bow (12 e). Neither was hurt or pushed through anything, and both flew out when they turned. From inside the bow a ship's shots hit the bow at once, and the bow shields it from every enemy shot. *Does being pinned inside a mother ship's bow look and play acceptably?*
 - **N2. The ball's tether breaks easily.** At full gas from rest the classes take up 10–40 e of slack with the ball (mass 40) without breaking the tether, and 0–15 e with the afterburner; the Defender's afterburner breaks it even taut. *Is that the challenge Boll should have, or a frustration?* The levers are `tether.breakForce` and the ball's mass.
 - **N3. The jump adds height energy and can yank the tether.** A jump straight up from the ground of a g-110 planet ends in a landing at 132 e/s; a jump that stretches the tether just under its limit yanks the ship to 42.5 e/s and the ball to 14.3 e/s. *Is a jump that ends in a hard landing fair?*
-- **N4. A Bomber with three crystals cannot lift straight up off Vågskålen's planet** (its acceleration 97–99 e/s² against 103.5 there, with no equipment, the brake or the pulse). It gets away by tilting at full gas, by a rocket jump, or with the afterburner or the jump; nothing on the screen says so. Since H1's rule, a Bomber that keeps pressing "up" there burns its tank (140 units, about 140 s at full gas) and then comes back within 10 s, leaving its crystals where it sat (reasoned from the rule, not run). *Should the game tell a carrier that it is too heavy to lift, or should the carry limit or the Bomber change?*
+- **N4. A Bomber with three crystals cannot lift straight up off Vågskålen's planet** (its acceleration 97–99 e/s² against 103.5 there, with no equipment, the brake or the pulse). It gets away by tilting at full gas, by a rocket jump, or with the afterburner or the jump; nothing on the screen says so. Since H1's rule, a Bomber that keeps pressing "up" there burns its tank (140 units, about 140 s at full gas) and then comes back within 10 s, leaving its crystals where it sat (reasoned from the rule, not run). *The judge ran it, and that is not what happens; see the addendum of 2026-12-10.* *Should the game tell a carrier that it is too heavy to lift, or should the carry limit or the Bomber change?*
 - **N7. Dense air is a trap a builder can make.** At the editor's highest drag (10 a second) a Fighter needs 17.8 s at full gas to leave a 200 e shell over a g-110 planet, the Defender 31.3 s, and a pilot burning the afterburner can run dry inside it; everything that falls in lands at about 11 e/s. No shipped level has air. *Should the editor warn of a shell this dense, or cap the drag lower?* In a team mode such a ship is now brought back by H1's rule once it has been dry for 10 s (reasoned, not run).
 
 The play test should also fly a 10-minute Samlarkamp and a 10-minute Erövra flaggan on Brunnarna, to see H1 gone for a person (the judge's request), and say whether the Scout's stronger engine (N5) makes it too strong.
@@ -184,3 +184,103 @@ The play test should also fly a 10-minute Samlarkamp and a 10-minute Erövra fla
 - **`granssnitt.md`'s `FormatVersion` row** lists tuning 8's names by part (`0083`, `0084`) and does not yet name `mode.dryTime`; the `TuningSet` row does, with the count. Branch `w8` changes the same line (the bots' format), so it is left for the merge to add, to keep the branches merging cleanly.
 - **The reviews** that `CLAUDE.md` asks for after a change to the simulation, the tuning values and a file format (`flyglabb-domare` after `./gradlew labb`, and `arkitekturvakt`) were not run in this round; they are the gate's to run on the merged branch.
 - **Nothing was flown by hand,** and nothing heard or seen. Whether the Scout with its stronger engine feels too strong, whether 10 s dry feels fair, and whether Bastionerna's shelters now feel safe, are for the play test.
+
+## Addendum, 2026-12-10: the judge's second round (B2, N4, N9, N10, N11)
+
+The flight-lab judge's second round (`flyglabb-domare`, report of 2026-12-10 on `2ef238b`) closed H1 and B1. It found one Defect in H1's fix (B2), corrected this record's N4, and left three new notes (N9–N11). B2 and N10 are fixed here; N9 and N11 go to the customer and the play test. One `api` change: a Javadoc sentence of `TetherReleased` (below). No format changes.
+
+### B2. A ship brought back on an empty tank was swept from where it was to its start point (Defect)
+
+**What the judge found.** `World.advance` records each ship's place at the start of the step (`combat.rememberStart()`). It then brings a ship stranded dry back in the middle of the step (`Respawns.comeBack`). After that, the loose objects (`LooseCollisions`) and the shots (`Combat.moveShots`) are met against each ship's path from its recorded start to where it is now. So the ship came back as if it had flown the straight line from where it was to its start point in one step:
+- In Boll, a ship towing the ball away from home was put down next to the ball, 299–454 e from its start point, with the ball still on the tether. In bot matches on scarce fuel this happened 811–3,149 e from the start point.
+- A Samlarkamp carrier of two or three crystals was hit by one of its own dropped crystals in every run (2,560 of 2,560). It reached its start point moving at 1.6–40 e/s.
+- An enemy shot on the line was absorbed.
+
+The jump moves a ship the same way, and it resets the recorded start (`Abilities.jump`).
+
+**A race and the Waves had it too.** The race's and the Waves' dry rules (W5, W6) bring a ship back through the same `comeBack`, at the same point in the step. So does the race's lost rule (a racer that comes no nearer its next gate for `race.lostTime`). The tests below show a shot on the way absorbed in a race and in the Waves before the fix. Two other returns do not have the fault (read, not tested):
+- A destroyed ship comes back in `Respawns.step`, before the step's start is recorded.
+- A computer ship is brought in (`Computers`) after the step's shots and loose objects have been met, or, when a mission's event is set off by hand, before the start is recorded.
+
+**What was done.** All three dry rules now go through `World.bringBackDry`, which does two things after `comeBack`:
+- **It sets the ship's recorded start to where it is put** (`combat.startX/Y`), as the jump does. The step's loose objects and shots then meet the ship at its start point, and nothing on the way.
+- **It lets go of the ship's tethers** (`Tethers.letGo`): what the ship's tether held, and the tether of a ship that towed it. This changes the line under H1 above, "A tether is not let go by the rule". Fixing the start alone, a ship towing the ball came home with the rope stretched from its start point. It broke a step later if the ball was more than about 90 e away (80 e of rope and 10 e of stretch at the break force). Within that distance the ship kept the ball, refuelled and protected, beside its base. That is the free carry home that the dry rule takes from a carrier of the flag or crystals. Now the ball is left where it was, with its velocity, as the flag and the crystals are.
+
+The tether lets go with no `TetherReleased`, as a destroyed ship's tether does: the `Respawned` tells of it. `TetherReleased`'s Javadoc now says so. That is the one `api` change, and `granssnitt.md` notes it. A mission's delivery, which listens for a cargo let go by hand (`TetherReleased` with `broke` false), sees nothing: no mission has a dry rule.
+
+**Left as it is: the ship that is pushed aside.** When the place a dry ship comes back to is taken (every start point of its team, or a racer's last gate), `Respawns.pushAside` moves what stands there aside, in the middle of the step. Another ship moved so keeps its recorded start, so what lies on its short way can meet it. The way is at most about twice the two ships' radii (reasoned, not run), and it needs that place taken at the moment of a dry return. It is not tested, and is for the judge to weigh.
+
+**Tests.** `BroughtBackDryTest`, in `sim`, six tests. In each one, ship 0 was more than 30 e from its start point, and the thing named lay across the straight way home. After the step it came back in, the ship is exactly at its start point, at rest, with no `Collided` of its own in that step.
+
+| Test | Requirement | On the code before the fix |
+|---|---|---|
+| `aShipTowingTheBallBroughtBackDryArrivesHomeAtRestAndLetsTheBallGoWhereItWas`: Boll. The ball is on the tether, trailing on the way home after a second of full gas and 10 s dry. Afterwards there is no tether, and the ball keeps its velocity and place | FX_R09.01.08 | failed: put down beside the ball, 399 e from its start point, at 49.3 e/s |
+| `aCarrierOfCrystalsBroughtBackDryIsNotHitByTheCrystalsItDropped`: Samlarkamp, two crystals. They keep the ship's momentum | FX_R09.01.07 | failed: home, but moving at 3.51 e/s |
+| `aShotOnTheWayHomeOfAShipBroughtBackDryFliesOn`: Strid. An enemy shot lies between the ship and its start point and flies on | FX_R09.01.05 | failed: the shot absorbed; home at 2.73 e/s, the shot's momentum |
+| `aShotOnTheWayHomeOfARacerBroughtBackDryFliesOn`: a racer landed dry beside its start point; the other racer's shot along the floor | FX_R09.05 | failed as the Strid test (see below) |
+| `aShotOnTheWayHomeOfAPlayerBroughtBackDryInTheWavesFliesOn`: the same in the Waves; the drone's shot | FX_R09.01.04 | failed as the Strid test (see below) |
+| `aShipBroughtBackDryLetsGoOfTheShipItTowsAndIsLetGoByTheShipThatTowsIt`: Strid. Ship 0 tows ship 1, and is towed by it | FX_R09.01.05, FX_R06.04.08 | written after the let-go; seen to fail only with faults planted (below) |
+
+Two tests did not go straight from failing to passing:
+- **The race and the Waves.** Their first version fired the shot three steps too late: the shot then met the ship where it was put, fix or no fix. They also first had a stone lying on the floor in place of a shot. That passed on the code before the fix, because a ship that comes back at rest closes on nothing at rest. With the shot fired earlier, both were seen to fail with the start left unfixed (the first fault below). That fault is the code before the fix for them, since neither tows anything.
+- **The towing test** was written after `letGo` was built. It was seen to fail only with the faults planted.
+
+**Faults planted.** Each fault was planted alone, and the fix's files were put back from a copy afterwards:
+
+| Fault | Result |
+|---|---|
+| The recorded start left as before (the two assignments taken out) | caught by the five sweep tests. Ball: "at its start point … expected 1000.0 but was 1399.02". Collect: "at rest … 3.51". Strid, race and Waves: "at rest … 2.73" |
+| The tethers not let go (`letGo` not called) | caught by the ball test ("its tether let go of the ball") and the towing test ("towing: the tether let go") |
+| Only what the tether held let go | caught ("towing: the tether let go") |
+| The ship that tows it keeps its tether | caught ("towed: the tether let go") |
+
+**The judge's probes after the fix.** Run against this fix's jars. They were compiled outside the repository and are not committed.
+
+| Probe | Before (the judge's round 2) | After |
+|---|---|---|
+| `Sweep shots`, 120 returns | 17 touched something on the way | 0 |
+| `Sweep rock`, 160 returns | 64; the ship 701–716 e from its start point | 0 |
+| `BallBack`, four classes, seven start points | Scout, Fighter and Bomber put down next to the ball, 299–454 e away, still towing | all 28 at their start point at 0 e/s, rope gone, the ball at its own speed (the Defender had lost the ball before, as in round 2) |
+| `DryDrop wall`, 20 runs a case: 240 runs, 480 drops | hit by what it dropped in every run with two or three crystals | 0 hit; 0 beyond the wall |
+
+The judge's 75 ten-minute bot matches (`DryBack`) were not run again.
+
+**The reference sums did not move.** `DeterminismTest` (`0xf4e9a937045e0a77`) and `MatchDeterminismTest` (`0x67babce9189b0f90`) pass, run with `--rerun`. Neither script brings a ship back dry. `./gradlew labb` gives:
+- 98 of 98 requirements and 6 of 6 guide values;
+- every row of the gate's copy (`gate8/labb/matvarden.csv`) the same, except the three step times;
+- the five plots byte for byte the gate's;
+- the scripted flight's state sum the gate's, `0x3109249f7b185a09`.
+
+No value was recorded anew.
+
+### N10. A lab row's label (Note)
+
+The row "Hopp mot en vägg 1 e bort: sträcka" measured a jump at a wall 1 e thick whose face is 50 e ahead. It now reads "Hopp mot en vägg 1 e tjock, 50 e bort: sträcka". The value, 42 e, is the same. No test reads the label.
+
+### N4, corrected
+
+Under "The other notes" above, this record reasoned that a Bomber with three crystals pressing "up" on Vågskålen "burns its tank … and then comes back within 10 s, leaving its crystals where it sat". The judge ran it (`StuckBomber`), and that is not what happens:
+- The Bomber stays on the ground under full gas until 126.6 s.
+- By then the burnt fuel's mass has left it. Its acceleration reaches 103.8 e/s² against the 103.5 there, with 14.4 units of fuel left, and it climbs.
+- It is never landed and dry at the same time, so the dry rule never takes it.
+
+It is stuck for about two minutes, not for good. The question for the play test stands: *should the game tell a carrier that it is too heavy to lift, or should the carry limit or the Bomber change?*
+
+### Questions for the customer and the play test
+
+- **N9. The shield pulse pushes through walls of any thickness.**
+  - The judge's probe (`PulseWall`): two Fighters 60 e apart. With no wall, and with walls 1, 20 and 40 e thick between them, the other ship is pushed to the same 36.06 e/s.
+  - Every pressure wave has done this since W4, explosions too. `Waves` tests no walls, ADR `0040` does not mention walls, and FX_R05.08 says the push reaches "alla föremål den passerar".
+  - The pulse is the one wave a player sends at will at close range. A Defender can push, and within 40 e hurt, a ship on the far side of a thin wall.
+  - *Customer: should a wall stop a pressure wave, the pulse's or every one's? Play test: does a push through a wall feel wrong?* Not changed.
+- **N11. Nothing on the screen says why a dry ship came back.**
+  - A ship carrying the enemy flag may sit landed and dry at its own base, waiting for its own flag to come home. It drops the flag there after 2 s and comes back at a start point of its base, from where it can take the flag again at once.
+  - In the judge's pad probe, a ship that came back 12 e from its drop took its crystal again at once. This was not measured on a shipped flag level.
+  - *Customer: should a sign or a sound say why a ship came back? Play test: does a player understand it, and does the flag carrier's quick return look like a fault?* Not changed.
+
+### Not done
+
+- **The ship that is pushed aside** in the middle of the step keeps its recorded start (above): reasoned, not tested, not changed.
+- **The judge's bot matches** (`DryBack`, 75 ten-minute matches) were not run again.
+- **The reviews `CLAUDE.md` asks for** after a change to the simulation (`flyglabb-domare` after `./gradlew labb`, and `arkitekturvakt` for the `api` Javadoc) were not run in this round. They are the gate's to run on the merged branch.
+- **Nothing was flown by hand,** and nothing seen or heard. Whether a ship that comes back looks right, and N9 and N11, are for the play test.

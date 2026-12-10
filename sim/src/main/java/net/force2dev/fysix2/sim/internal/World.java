@@ -502,7 +502,7 @@ public final class World implements Simulation {
         if (race.stillDry(i, dry)
             || enemyWaves.stillDry(i, dry)
             || teamPlay.stillDry(i, abilities.dry(i), now, happened)) {
-          respawns.comeBack(i, now, happened);
+          bringBackDry(i, now);
         }
       }
     }
@@ -551,6 +551,20 @@ public final class World implements Simulation {
     } else {
       duel.check(now, tick, happened);
     }
+  }
+
+  /**
+   * Brings back a ship stranded on an empty tank, in the middle of the step. It is put at its start
+   * point and did not fly there: the loose objects and shots of the step meet it where it is put,
+   * and nothing on the way, as after a jump; and its tethers let go (flight-lab judge W8, round 2,
+   * B2; docs/adr/0090). A destroyed ship comes back before the step's start is recorded, and its
+   * tethers let go when it was destroyed.
+   */
+  private void bringBackDry(int i, long now) {
+    respawns.comeBack(i, now, happened);
+    combat.startX[i] = ships.x[i];
+    combat.startY[i] = ships.y[i];
+    tethers.letGo(i);
   }
 
   /** Tells whether a circle fits at a place: in no wall, and touching no wall or body. */
