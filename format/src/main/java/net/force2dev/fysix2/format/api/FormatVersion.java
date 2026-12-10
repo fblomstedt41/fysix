@@ -72,9 +72,10 @@ public final class FormatVersion {
   /**
    * The bots' data format this build reads (docs/adr/0063). Version 2 adds what the ships the
    * computer flies need (docs/adr/0065); version 3 how the bots share the team modes' tasks
-   * (docs/adr/0088).
+   * (docs/adr/0088); version 4 how full a tank a duel bot lights its afterburner from
+   * (docs/adr/0092).
    */
-  public static final int BOTS = 3;
+  public static final int BOTS = 4;
 
   /** The mission format this build reads (docs/adr/0067). */
   public static final int MISSION = 1;

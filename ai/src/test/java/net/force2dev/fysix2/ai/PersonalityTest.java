@@ -74,7 +74,7 @@ class PersonalityTest {
     // Aggression at its most: eagerness up by its factor, closing in and dodging down by theirs.
     PersonalitiesDef.Personality fierce = new PersonalitiesDef.Personality("F", 1, 0.5);
     BotsDef.Behaviour f = Personalities.behaviour(values, DATA.effects(), fierce);
-    assertEquals(values.closeIn() * 0.4, f.closeIn(), 1e-12);
+    assertEquals(values.closeIn() * 0.6, f.closeIn(), 1e-12);
     assertEquals(values.dodgeBelow() * 0.4, f.dodgeBelow(), 1e-12);
     assertEquals(values.margin(), f.margin(), "caution's own value is left alone");
     assertEquals(
@@ -86,7 +86,7 @@ class PersonalityTest {
     BotsDef.Behaviour c = Personalities.behaviour(values, DATA.effects(), careful);
     assertEquals(values.margin() * 1.6, c.margin(), 1e-12);
     assertEquals(values.repairBelow() * 1.5, c.repairBelow(), 1e-12);
-    assertEquals(values.closeIn() * 1.5, c.closeIn(), 1e-12);
+    assertEquals(values.closeIn() * 1.2, c.closeIn(), 1e-12);
     assertEquals(medium, Personalities.level(medium, DATA.effects(), careful));
     // A neutral rival flies step for step as the duel bot with all its kit.
     Simulation a = Simulations.create(BotWorlds.match(DuelBotTest.open(6200, 5900), 3, 3));

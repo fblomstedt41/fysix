@@ -115,6 +115,9 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
    *     share of the way
    * @param hookReach in Boll, how near the ball, as a share of the tether's length, it presses to
    *     hook it
+   * @param burstAbove a duel bot lights its afterburner only while its tank holds more than this
+   *     share of the most fuel it has had: a burst burns twenty times the engine's fuel a second
+   *     (docs/adr/0092)
    */
   public record Behaviour(
       double lookAhead,
@@ -151,7 +154,8 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
       double defendEvery,
       double ballWait,
       double ballGuard,
-      double hookReach) {
+      double hookReach,
+      double burstAbove) {
 
     /** Copies the lists; a file without them is wrong. */
     public Behaviour {
@@ -160,6 +164,122 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
       }
       detourOffsets = List.copyOf(detourOffsets);
       detourSteps = List.copyOf(detourSteps);
+    }
+
+    /**
+     * The values as format 3 had them, with the afterburner's share the game shipped when format 4
+     * came (docs/adr/0092): a duel bot lights its afterburner only while its tank holds more than
+     * 0.8 of the most it has had.
+     *
+     * @param lookAhead see the record
+     * @param pathStep see the record
+     * @param margin see the record
+     * @param contactGap see the record
+     * @param dodgeTime see the record
+     * @param dodgeMargin see the record
+     * @param dodgeBelow see the record
+     * @param refuelBelow see the record
+     * @param repairBelow see the record
+     * @param serviceUntil see the record
+     * @param serviceGiveUp see the record
+     * @param padApproach see the record
+     * @param descentSpeed see the record
+     * @param landingTilt see the record
+     * @param cruiseSpeed see the record
+     * @param steerGain see the record
+     * @param placeGain see the record
+     * @param aligned see the record
+     * @param closeIn see the record
+     * @param approachSpeed see the record
+     * @param standoff see the record
+     * @param firingRange see the record
+     * @param aimed see the record
+     * @param orbitPull see the record
+     * @param detourOffsets see the record
+     * @param detourSteps see the record
+     * @param notice see the record
+     * @param waypoint see the record
+     * @param escortDistance see the record
+     * @param mineSpacing see the record
+     * @param bombMiss see the record
+     * @param defendEvery see the record
+     * @param ballWait see the record
+     * @param ballGuard see the record
+     * @param hookReach see the record
+     */
+    public Behaviour(
+        double lookAhead,
+        double pathStep,
+        double margin,
+        double contactGap,
+        double dodgeTime,
+        double dodgeMargin,
+        double dodgeBelow,
+        double refuelBelow,
+        double repairBelow,
+        double serviceUntil,
+        double serviceGiveUp,
+        double padApproach,
+        double descentSpeed,
+        double landingTilt,
+        double cruiseSpeed,
+        double steerGain,
+        double placeGain,
+        double aligned,
+        double closeIn,
+        double approachSpeed,
+        double standoff,
+        double firingRange,
+        double aimed,
+        double orbitPull,
+        List<Double> detourOffsets,
+        List<Double> detourSteps,
+        double notice,
+        double waypoint,
+        double escortDistance,
+        double mineSpacing,
+        double bombMiss,
+        double defendEvery,
+        double ballWait,
+        double ballGuard,
+        double hookReach) {
+      this(
+          lookAhead,
+          pathStep,
+          margin,
+          contactGap,
+          dodgeTime,
+          dodgeMargin,
+          dodgeBelow,
+          refuelBelow,
+          repairBelow,
+          serviceUntil,
+          serviceGiveUp,
+          padApproach,
+          descentSpeed,
+          landingTilt,
+          cruiseSpeed,
+          steerGain,
+          placeGain,
+          aligned,
+          closeIn,
+          approachSpeed,
+          standoff,
+          firingRange,
+          aimed,
+          orbitPull,
+          detourOffsets,
+          detourSteps,
+          notice,
+          waypoint,
+          escortDistance,
+          mineSpacing,
+          bombMiss,
+          defendEvery,
+          ballWait,
+          ballGuard,
+          hookReach,
+          0.8);
     }
 
     /**

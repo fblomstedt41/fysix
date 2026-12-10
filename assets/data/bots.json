@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 3,
+  "formatVersion" : 4,
   "behaviour" : {
     "lookAhead" : 1.5,
     "pathStep" : 0.1,
@@ -35,7 +35,8 @@
     "defendEvery" : 3,
     "ballWait" : 0.7,
     "ballGuard" : 0.3,
-    "hookReach" : 0.97
+    "hookReach" : 0.97,
+    "burstAbove" : 0.8
   },
   "levels" : [ {
     "id" : "easy",

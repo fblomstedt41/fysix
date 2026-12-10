@@ -11,33 +11,28 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.SplittableRandom;
 import java.util.stream.IntStream;
-import net.force2dev.fysix2.ai.api.Bot;
-import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WeaponDef;
 import net.force2dev.fysix2.sim.api.Ability;
-import net.force2dev.fysix2.sim.api.MatchSetup;
-import net.force2dev.fysix2.sim.api.Pilot;
-import net.force2dev.fysix2.sim.api.PlayerInput;
-import net.force2dev.fysix2.sim.api.Simulation;
-import net.force2dev.fysix2.sim.api.Simulations;
-import net.force2dev.fysix2.sim.api.TickInput;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
- * Duels between bots flying every pair of ship classes, each with all its class carries and the
- * first piece of equipment it offers (docs/adr/0080): on every shipped duel level, under both rule
- * sets, from both start places, with two seeds each, one at the medium level and one at the hard:
- * 40 matches a pair. The plan's proof for W8 is that each pair's share lies within 35–65 % (a draw
- * counts half). Too long for every commit: it runs in {@code check}. The numbers go to
- * build/bots/klasser.md in this module.
+ * Duels between the bots the game fields ({@link GameBots}) flying every pair of ship classes, each
+ * with all its class carries and the first piece of equipment it offers, the afterburner, as the
+ * setup gives it (docs/adr/0080): on every shipped duel level, under both rule sets, from both
+ * start places, with two seeds each, one at the medium level and one at the hard: 40 matches a
+ * pair. Both sides fly one named personality, so that the pairing is of classes only; every named
+ * personality is played, for the game seats the four first in a duel and a tournament or a team
+ * mode's free places fly all of them (docs/adr/0085, 0092). The plan's proof for W8 is that each
+ * pair's share lies within 35–65 % (a draw counts half). Too long for every commit: it runs in
+ * {@code check}. The numbers go to build/bots/klasser.md in this module.
  */
 @Tag("slow")
 class ClassBalanceTest {
@@ -63,8 +58,9 @@ class ClassBalanceTest {
   private static final List<String> WEAPONS =
       List.of("cannon", "bomb", "mine", "shrapnel", "spreader", "rocket", "missile", "laser");
 
-  /** What a pairing came to; A is the first class named. */
-  record Pairing(String a, String b, int matches, int winsA, int winsB, int draws, int timeUps) {
+  /** What a pairing came to for one personality; A is the first class named. */
+  record Pairing(
+      String who, String a, String b, int matches, int winsA, int winsB, int draws, int timeUps) {
 
     double shareA() {
       return (winsA + draws / 2.0) / matches;
@@ -101,42 +97,40 @@ class ClassBalanceTest {
     return Ability.NONE;
   }
 
-  /** Plays one duel of two classes; tells who won: 0, 1, or -1 for a draw, and whether in time. */
+  /**
+   * Plays one duel of two classes, both flown by the game's bot of one personality; tells who won:
+   * 0, 1, or -1 for a draw, and whether in time.
+   */
   static int[] duel(
-      LevelDef level, RuleSet rules, ShipDef first, ShipDef second, String bots, long seed) {
-    List<WeaponDef> weapons = weapons();
-    List<Pilot> pilots =
-        List.of(
-            new Pilot(first, 0, rules.lives(), firstEquipment(first)),
-            new Pilot(second, 1, rules.lives(), firstEquipment(second)));
-    Simulation sim =
-        Simulations.create(new MatchSetup(level, BotWorlds.tuning(), rules, weapons, pilots, 0L));
-    Bot[] pilotsBots = {
-      Bots.duel(BotWorlds.bots(), bots, first, weapons, seed * 2),
-      Bots.duel(BotWorlds.bots(), bots, second, weapons, seed * 2 + 1)
-    };
-    SplittableRandom random = new SplittableRandom(seed);
-    while (!sim.view().match().over()) {
-      List<PlayerInput> inputs = new ArrayList<>();
-      for (int k = 0; k < 2; k++) {
-        // A second of controls drawn from the match's own seed, as in the soak, so that no two
-        // matches play alike.
-        inputs.add(
-            sim.tick() < 120
-                ? new PlayerInput(
-                    (float) random.nextDouble(-1, 1),
-                    (float) random.nextDouble(),
-                    random.nextBoolean() ? PlayerInput.BUTTON_FIRE : 0,
-                    Float.NaN)
-                : pilotsBots[k].decide(sim.view(), k));
-      }
-      sim.step(new TickInput(sim.tick(), inputs, List.of()), event -> {});
-    }
-    return new int[] {sim.view().match().winner(), sim.tick() >= TIME_LIMIT * 120 ? 1 : 0};
+      LevelDef level,
+      RuleSet rules,
+      ShipDef first,
+      ShipDef second,
+      String bots,
+      long seed,
+      PersonalitiesDef.Personality who) {
+    GameBots.Duel duel =
+        GameBots.duel(
+            level,
+            rules,
+            new ShipDef[] {first, second},
+            new String[] {bots, bots},
+            new PersonalitiesDef.Personality[] {who, who},
+            seed);
+    return new int[] {duel.winner(), duel.timeUp() ? 1 : 0};
   }
 
-  /** Every pairing of two classes, played; the pairs are played side by side. */
+  /** Every pairing of two classes for every named personality; played side by side. */
   static List<Pairing> play() throws IOException {
+    List<Pairing> all = new ArrayList<>();
+    for (PersonalitiesDef.Personality who : GameBots.named()) {
+      all.addAll(play(who));
+    }
+    return all;
+  }
+
+  /** Every pairing of two classes for one personality; the pairs are played side by side. */
+  static List<Pairing> play(PersonalitiesDef.Personality who) throws IOException {
     List<LevelDef> levels = new ArrayList<>();
     for (String path : DuelLevelsTest.DUEL_LEVELS) {
       levels.add(DuelLevelsTest.level(path));
@@ -173,8 +167,8 @@ class ClassBalanceTest {
                       String bots = BOT_LEVELS.get(s % BOT_LEVELS.size());
                       int[] result =
                           slotA == 0
-                              ? duel(level, rule, shipA, shipB, bots, seed)
-                              : duel(level, rule, shipB, shipA, bots, seed);
+                              ? duel(level, rule, shipA, shipB, bots, seed, who)
+                              : duel(level, rule, shipB, shipA, bots, seed, who);
                       matches++;
                       timeUps += result[1];
                       if (result[0] < 0) {
@@ -188,36 +182,45 @@ class ClassBalanceTest {
                   }
                 }
               }
-              return new Pairing(a, b, matches, winsA, winsB, draws, timeUps);
+              return new Pairing(who.name(), a, b, matches, winsA, winsB, draws, timeUps);
             })
         .toList();
   }
 
   private static void write(List<Pairing> pairings, double seconds) throws IOException {
-    StringBuilder report = new StringBuilder("# Skeppsklasserna mot varandra\n\n");
+    StringBuilder report = new StringBuilder("# The ship classes against each other\n\n");
     report.append(
-        "Varje par: fem duellbanor, två regeluppsättningar, båda startplatserna, två frön (botar "
-            + "på medel och på svår); varje klass med allt den bär och sin första utrustning; "
-            + "matchen slutar senast efter "
+        "Each pair: five duel levels, two rule sets, both start places, two seeds (bots at medium "
+            + "and at hard); every class with all it carries and the afterburner; both sides the "
+            + "game's bot of one named personality; a duel ends after "
             + (int) TIME_LIMIT
-            + " s, och då oavgjort, som räknas till hälften.\n\n");
-    report.append("| A | B | Matcher | A vann | B vann | Oavgjort | Slut på tid | A:s andel |\n");
-    report.append("|---|---|---|---|---|---|---|---|\n");
-    for (Pairing p : pairings) {
-      report.append(
-          String.format(
-              Locale.ROOT,
-              "| %s | %s | %d | %d | %d | %d | %d | %.1f %% |%n",
-              p.a(),
-              p.b(),
-              p.matches(),
-              p.winsA(),
-              p.winsB(),
-              p.draws(),
-              p.timeUps(),
-              100 * p.shareA()));
+            + " s at the latest, and is then drawn, which counts half. Outside 35–65 % in bold.\n\n");
+    report.append("| Personality |");
+    List<Pairing> first = pairings.subList(0, 6);
+    for (Pairing p : first) {
+      report.append(' ').append(p.a()).append(" v ").append(p.b()).append(" |");
     }
-    report.append(String.format(Locale.ROOT, "%nKörtid: %.0f s.%n", seconds));
+    report.append(" On the clock |\n|---|---|---|---|---|---|---|---|\n");
+    for (int i = 0; i < pairings.size(); i += 6) {
+      report.append("| ").append(pairings.get(i).who()).append(" |");
+      int clock = 0;
+      for (Pairing p : pairings.subList(i, i + 6)) {
+        boolean out = p.shareA() < LEAST || p.shareA() > MOST;
+        report.append(
+            String.format(
+                Locale.ROOT,
+                " %s%d–%d–%d, %.1f %%%s |",
+                out ? "**" : "",
+                p.winsA(),
+                p.winsB(),
+                p.draws(),
+                100 * p.shareA(),
+                out ? "**" : ""));
+        clock += p.timeUps();
+      }
+      report.append(' ').append(clock).append(" of 240 |\n");
+    }
+    report.append(String.format(Locale.ROOT, "%n%.0f s.%n", seconds));
     Path out = Path.of("build", "bots", "klasser.md");
     Files.createDirectories(out.getParent());
     Files.writeString(out, report.toString(), StandardCharsets.UTF_8);
@@ -225,7 +228,8 @@ class ClassBalanceTest {
 
   @Test
   @Krav("FX_R03.04")
-  void eachPairOfShipClassesWinsBetweenAThirdAndTwoThirdsOfItsDuels() throws IOException {
+  void eachPairOfShipClassesWinsBetweenAThirdAndTwoThirdsOfItsDuelsWhateverThePersonality()
+      throws IOException {
     long start = System.nanoTime();
     List<Pairing> pairings = play();
     write(pairings, (System.nanoTime() - start) / 1e9);
