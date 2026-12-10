@@ -397,10 +397,17 @@ class SoakTest {
     int[] teams = new int[ships];
     List<PersonalitiesDef.Personality> who = new ArrayList<>();
     List<String> names = new ArrayList<>();
+    // Seated as the game seats a seat's bot and the free places after it (client-core's
+    // DuelSetup, docs/adr/0096): the first place flies a named bot that turns with the seed, and
+    // the others take the data's team order, skipping that one's name (at most eight ships, so
+    // no name comes twice). The teams alternate by place, as the setup makes them, so every named
+    // bot plays on both sides of the team order's split.
+    PersonalitiesDef.Personality first = named.get((int) (seed % named.size()));
+    List<String> free = new ArrayList<>(GameBots.personalities().teamOrder());
+    free.remove(first.name());
     for (int i = 0; i < ships; i++) {
-      // The teams alternate by place, as the setup makes them; the named bots turn with the seed.
       teams[i] = (i + order) % 2;
-      PersonalitiesDef.Personality p = named.get((int) ((seed + i) % named.size()));
+      PersonalitiesDef.Personality p = i == 0 ? first : GameBots.named(free.get(i - 1));
       who.add(p);
       names.add("\"" + p.name() + "\"");
     }

@@ -107,8 +107,10 @@ public record BotsDef(int formatVersion, Behaviour behaviour, List<Level> levels
    * @param bombMiss a computer ship that carries bombs lets one go when the bomb's predicted path
    *     passes this near the target's
    * @param defendEvery in a team mode, of a team of this many ships or more every so many, the last
-   *     of each so many by slot, defends instead of going for the other team's flag; a whole
-   *     number, 2 or more (docs/adr/0081, 0088)
+   *     of each so many by slot, defends instead of going for the other team's flag; in Håll zonen,
+   *     of a team of two or more, the first of each so many by slot holds its zone and the others
+   *     go to contest a zone another team holds alone; a whole number, 2 or more (docs/adr/0081,
+   *     0088, 0096)
    * @param ballWait in Boll, how far from the ball the ship of its team nearest it waits to hook
    *     it, as a share of the tether's length
    * @param ballGuard in Boll, how far from its own goal toward the ball a defender waits, as a

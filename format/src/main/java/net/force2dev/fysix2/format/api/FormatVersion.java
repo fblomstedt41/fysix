@@ -94,8 +94,11 @@ public final class FormatVersion {
   /** The format of the ranking's and the tournament's rules, which this build reads (0082). */
   public static final int STANDINGS = 1;
 
-  /** The format of the named computer opponents, which this build reads (docs/adr/0082). */
-  public static final int PERSONALITIES = 1;
+  /**
+   * The format of the named computer opponents, which this build reads (docs/adr/0082); 2 since the
+   * order of the team modes' free places (docs/adr/0096).
+   */
+  public static final int PERSONALITIES = 2;
 
   /** The format of a tournament under way, which this build writes (docs/adr/0082). */
   public static final int TOURNAMENT = 1;

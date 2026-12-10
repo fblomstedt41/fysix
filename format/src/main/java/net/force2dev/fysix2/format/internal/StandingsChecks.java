@@ -190,6 +190,22 @@ public final class StandingsChecks {
       require(bot.aggression() >= 0 && bot.aggression() <= 1, source, where + "aggression: 0 to 1");
       require(bot.caution() >= 0 && bot.caution() <= 1, source, where + "caution: 0 to 1");
     }
+    require(
+        whole(personalities.teamOrder())
+            && personalities.teamOrder().size() == personalities.bots().size(),
+        source,
+        "teamOrder: a list of every bot's name once");
+    List<String> ordered = new ArrayList<>();
+    for (int i = 0; i < personalities.teamOrder().size(); i++) {
+      String name = personalities.teamOrder().get(i);
+      boolean known = false;
+      for (PersonalitiesDef.Personality bot : personalities.bots()) {
+        known |= bot.name().equals(name);
+      }
+      require(known, source, "teamOrder[" + i + "]: '" + name + "' is not a bot's name");
+      require(!ordered.contains(name), source, "teamOrder[" + i + "]: '" + name + "' twice");
+      ordered.add(name);
+    }
     return personalities;
   }
 

@@ -192,6 +192,57 @@ class StandingsFormatTest {
   }
 
   @Test
+  @Krav("FX_R18.07")
+  void aFileOfTheNamedOpponentsOfVersionOneSeatsTheTeamsFreePlacesInTheOpponentsOrder()
+      throws IOException {
+    // Version 2 holds the order in which a team mode's free places take the opponents' names
+    // (docs/adr/0096); the game took the opponents' own order before, and a file of version 1
+    // gets that order.
+    PersonalitiesDef old;
+    try (var in = StandingsFormatTest.class.getResourceAsStream("/data/v1/personalities.json")) {
+      old = Formats.readPersonalities(in, "data/v1/personalities.json");
+    }
+    assertEquals(FormatVersion.PERSONALITIES, old.formatVersion());
+    assertEquals(
+        List.of("Ada", "Bruno", "Cleo", "Dag", "Esme", "Frej", "Gry", "Holger"), old.teamOrder());
+    PersonalitiesDef shipped;
+    try (InputStream in = Files.newInputStream(ASSETS.resolve("data/personalities.json"))) {
+      shipped = Formats.readPersonalities(in, "data/personalities.json");
+    }
+    assertEquals(old.bots(), shipped.bots(), "the opponents are the same");
+    assertEquals(old.effects(), shipped.effects());
+    // A file of version 1 may not hold a field of version 2.
+    String v1 =
+        "{ \"formatVersion\" : 1, \"keepAway\" : 0.5, \"effects\" : [],"
+            + " \"bots\" : [ { \"name\" : \"Ada\", \"aggression\" : 0.8, \"caution\" : 0.2 } ],"
+            + " \"teamOrder\" : [ \"Ada\" ] }";
+    assertRejected(StandingsFormatTest::personalities, v1, "teamOrder");
+  }
+
+  @Test
+  @Krav("FX_R19.05")
+  void theTeamOrderNamesEveryOpponentOnce() {
+    String good =
+        "{ \"formatVersion\" : 2, \"keepAway\" : 0.5, \"effects\" : [],"
+            + " \"bots\" : [ { \"name\" : \"Ada\", \"aggression\" : 0.8, \"caution\" : 0.2 },"
+            + " { \"name\" : \"Bo\", \"aggression\" : 0.5, \"caution\" : 0.5 } ],"
+            + " \"teamOrder\" : [ \"Bo\", \"Ada\" ] }";
+    assertEquals(List.of("Bo", "Ada"), personalities(good).teamOrder());
+    assertRejected(
+        StandingsFormatTest::personalities,
+        good.replace("[ \"Bo\", \"Ada\" ]", "[ \"Bo\", \"Cleo\" ]"),
+        "teamOrder[1]: 'Cleo' is not a bot's name");
+    assertRejected(
+        StandingsFormatTest::personalities,
+        good.replace("[ \"Bo\", \"Ada\" ]", "[ \"Bo\", \"Bo\" ]"),
+        "teamOrder[1]: 'Bo' twice");
+    assertRejected(
+        StandingsFormatTest::personalities,
+        good.replace("[ \"Bo\", \"Ada\" ]", "[ \"Bo\" ]"),
+        "teamOrder: a list of every bot's name once");
+  }
+
+  @Test
   @Krav({"FX_R13.07", "FX_R13.11", "FX_R12.09"})
   void theShippedRulesGiveThreePointsForAWinAndOneForADrawAndEveryOpponentADistinctName()
       throws IOException {

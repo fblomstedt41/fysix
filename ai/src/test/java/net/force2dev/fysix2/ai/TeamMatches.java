@@ -161,8 +161,9 @@ final class TeamMatches {
    * of each kind; each ship's deaths by cause; the objects taken, dropped and returned; the bombs
    * and mines let go and the afterburner's bursts; the idle spells, when a ship in play stayed
    * within {@link #IDLE_REACH} of one place for {@link #IDLE_SECONDS}; when the first point came
-   * and the longest spell without one; and the share of the ships' time in play spent inside a zone
-   * to hold.
+   * and the longest spell without one; the share of the ships' time in play spent inside a zone to
+   * hold; and how near two ships of different teams in play came, after the first second
+   * (docs/adr/0096), or infinity when they never were in play together.
    */
   record Played(
       int winner,
@@ -180,7 +181,8 @@ final class TeamMatches {
       int idleSpells,
       double firstPoint,
       double longestWithoutPoint,
-      double inZone) {
+      double inZone,
+      double closest) {
 
     /** The points scored in all. */
     int points() {
@@ -247,6 +249,7 @@ final class TeamMatches {
     int idle = 0;
     long inPlay = 0;
     long inZone = 0;
+    double closest = Double.POSITIVE_INFINITY;
     while (!sim.view().match().over()) {
       if (sim.tick() > most) {
         throw new AssertionError("the match did not end: seed " + seed);
@@ -302,6 +305,14 @@ final class TeamMatches {
               "ship " + i + " is inside a wall at step " + sim.tick() + ": " + ship);
         }
         inPlay++;
+        for (int j = i + 1; j < n && tick >= 120; j++) {
+          if (teams[j] != teams[i] && !sim.view().status(j).destroyed()) {
+            ShipState other = sim.view().ship(j);
+            closest =
+                StrictMath.min(
+                    closest, StrictMath.hypot(ship.x() - other.x(), ship.y() - other.y()));
+          }
+        }
         for (ZoneStatus zone : sim.view().teams().zones()) {
           double d = StrictMath.hypot(ship.x() - zone.x(), ship.y() - zone.y());
           if (d >= zone.inner() && d <= zone.outer()) {
@@ -339,6 +350,7 @@ final class TeamMatches {
         idle,
         firstAndLast[0] < 0 ? -1 : firstAndLast[0] / 120.0,
         longest[0] / 120.0,
-        inPlay == 0 ? 0 : inZone / (double) inPlay);
+        inPlay == 0 ? 0 : inZone / (double) inPlay,
+        closest);
   }
 }

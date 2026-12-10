@@ -296,19 +296,21 @@ public final class DuelSetup {
   private final String[] botNames = new String[SEATS];
 
   /**
-   * The named opponents, in order, whom the bots of a team mode's free places are (docs/adr/0085);
-   * empty when the bots have no names.
+   * The named opponents in the order the bots of a team mode's free places take them (docs/adr/
+   * 0085, 0096); empty when the bots have no names.
    */
   private List<String> named = List.of();
 
   /**
    * Names the bot of each seat by the named opponents, in order; the bots of a team mode's free
-   * places take the names no seat's bot has.
+   * places take the names no seat's bot has, in the team order.
    *
    * @param names the named opponents' names, at least one per seat
+   * @param teamOrder the same names in the order a team mode's free places take them: since the
+   *     teams alternate by place, the order deals the opponents to the two teams (docs/adr/0096)
    */
-  void nameBots(List<String> names) {
-    named = List.copyOf(names);
+  void nameBots(List<String> names, List<String> teamOrder) {
+    named = List.copyOf(teamOrder);
     for (int p = 0; p < SEATS; p++) {
       botNames[p] = names.get(p);
     }
@@ -317,8 +319,8 @@ public final class DuelSetup {
   /**
    * The name of the bot that flies a place (FX_R12.09). A seat's is the named opponent of the seat.
    * A team mode's free places take, in order, the named opponents no seat's bot is, in the data's
-   * order; with every name taken they begin the list again, each name with its number, as "Ada 2"
-   * (docs/adr/0085).
+   * team order (docs/adr/0096); with every name taken they begin the list again, each name with its
+   * number, as "Ada 2" (docs/adr/0085).
    *
    * @param player the place
    * @return the name, or null when no bot flies it, or the bots have no names
@@ -353,8 +355,8 @@ public final class DuelSetup {
   }
 
   /**
-   * Which name a free place's bot takes: its place in the named opponents' list said over and over,
-   * the first time without numbers, skipping the names the seats' bots have.
+   * Which name a free place's bot takes: its place in the team order said over and over, the first
+   * time without numbers, skipping the names the seats' bots have.
    */
   private int freeName(int player) {
     List<String> taken = new ArrayList<>();

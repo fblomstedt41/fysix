@@ -49,9 +49,18 @@ import java.util.List;
  *     from it, as a share of the distance it closes in to: from 0 to 1
  * @param effects what each trait changes
  * @param bots the named opponents, in the order the game offers them
+ * @param teamOrder the order in which a team mode's free places take the named opponents' names:
+ *     every name of {@code bots} once. The teams alternate by place, so the order deals the
+ *     opponents to the two teams; the shipped order is measured to give a team of one person and
+ *     bots an even match (docs/adr/0096). Since format 2; a file of format 1 gets the order of
+ *     {@code bots}, as the game seated them before
  */
 public record PersonalitiesDef(
-    int formatVersion, double keepAway, List<Effect> effects, List<Personality> bots) {
+    int formatVersion,
+    double keepAway,
+    List<Effect> effects,
+    List<Personality> bots,
+    List<String> teamOrder) {
 
   /** The trait of eagerness to attack. */
   public static final String AGGRESSION = "aggression";
@@ -69,6 +78,7 @@ public record PersonalitiesDef(
   public PersonalitiesDef {
     effects = MissionDef.copy(effects);
     bots = MissionDef.copy(bots);
+    teamOrder = MissionDef.copy(teamOrder);
   }
 
   /**
