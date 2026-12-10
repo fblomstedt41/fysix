@@ -18,6 +18,7 @@ import net.force2dev.fysix2.clientcore.internal.DuelRecording;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.session.api.Replay;
 import net.force2dev.fysix2.session.api.ReplayHeader;
+import net.force2dev.fysix2.sim.api.Ability;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -100,13 +101,17 @@ class TeamClassesGameTest {
 
   /** Moves player 1's class row on to the bomber with the first of its equipment. */
   private static void bomber(GameSessionTest.Game game) {
+    bomber(game, "efterbrännare");
+  }
+
+  /** Moves player 1's class row on to the bomber with a piece of its equipment. */
+  private static void bomber(GameSessionTest.Game game, String equipment) {
+    String wanted = "bombare, " + equipment;
     game.selectNth(CLASS_ROW, 1);
-    for (int press = 0;
-        press < 20 && !selectedValue(game).equals("bombare, efterbrännare");
-        press++) {
+    for (int press = 0; press < 20 && !selectedValue(game).equals(wanted); press++) {
       game.press("Right");
     }
-    assertEquals("bombare, efterbrännare", selectedValue(game));
+    assertEquals(wanted, selectedValue(game));
   }
 
   private static String selectedValue(GameSessionTest.Game game) {
@@ -116,7 +121,9 @@ class TeamClassesGameTest {
   @Test
   @Krav("FX_R13.10")
   void everyModeWithPlayersChoicesFliesTheClassChosen() throws IOException {
-    // Each mode is started with player 1 in the bomber, and left again from the pause.
+    // Each mode is started with player 1 in the bomber with the brake, neither the first piece of
+    // equipment nor none (the W8 gate's requirements audit, round 2, N2), and left again from the
+    // pause.
     GameSessionTest.Game game =
         new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), new MemoryHome());
     game.press("Enter");
@@ -137,11 +144,12 @@ class TeamClassesGameTest {
         game.press("Right");
       }
       assertEquals(mode, game.value("Läge"));
-      bomber(game);
+      bomber(game, "broms");
       game.select("Starta");
       game.press("Enter");
       assertTrue(game.session.matchVisible(), mode + ": the match starts");
       assertEquals(radius("bomber"), game.session.view().ship(0).radius(), 1e-9, mode);
+      assertEquals(Ability.BRAKE, game.session.view().status(0).ability(), mode + ": the brake");
       flown.add(mode);
       game.press("Escape");
       game.select("Avbryt matchen");
