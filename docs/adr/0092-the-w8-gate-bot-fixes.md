@@ -1,6 +1,6 @@
 # 0092 The W8 gate's bot fixes
 
-**Status:** being written, 2026-12-10, wave W8, the gate. Written in English at the customer's request. Changes `format.api` and a file format: bots format 4 (`BotsDef.Behaviour.burstAbove`, `FormatVersion.BOTS`), and the meaning of one value of the personalities' file (`keepAway`, below; the format version stays 1). No `ai.api` signature changes; `Bots.rival`'s Javadoc says what a cautious bot now does.
+**Status:** in force. 2026-12-10, wave W8, the gate. Written in English at the customer's request. Changes `format.api` and a file format: bots format 4 (`BotsDef.Behaviour.burstAbove`, `FormatVersion.BOTS`), and the meaning of one value of the personalities' file (`keepAway`, below; the format version stays 1). No `ai.api` signature changes; `Bots.rival`'s Javadoc says what a cautious bot now does.
 
 ## Context
 
@@ -8,7 +8,7 @@ At W8's gate the telemetry analyst (`telemetrianalytiker`, report of 2026-12-10 
 
 The method: the proofs were first made to fly the bot the game makes (`GameBots`, a test helper that builds a bot as `GameMatch` does: `Bots.rival` with the shipped bots' and personalities' data, all the game's weapons in the game's order, and a pilot of the class with the setup's default equipment, the afterburner, and full magazines; the game seeds a bot by its slot, the tests by the duel, so that no two duels fly alike). Each changed test was run on the code as it was (`32a54f4`) and seen to fail; then the bot was changed until it passed. Faults were planted alone on the finished code, each from a copy of the file, and the file put back after.
 
-All measurements below were made on this machine at load averages of 13–40, by the tests themselves or by probes outside the repository built on the analyst's (`telemetri-w8/probe`, reused and extended: `LadderRun`, `LadderSeeds`, `CrashProbe`, `ClassRun`, `ClassSeeds`, `TeamRun`, `TeamTrace`, `DuelTrace`). "Before" is `32a54f4` (the analyst's `46a4392` plus `0088`–`0090`; the fighter's duels did not change between them, the Scout's engine did).
+All measurements below were made on this machine at load averages of 2–40, by the tests themselves or by probes outside the repository built on the analyst's (`telemetri-w8/probe`, reused and extended: `LadderRun`, `LadderSeeds`, `CrashProbe`, `ClassRun`, `ClassSeeds`, `TeamRun`, `TeamTrace`, `DuelTrace`). "Before" is `32a54f4` (the analyst's `46a4392` plus `0088`–`0090`; the fighter's duels did not change between them, the Scout's engine did).
 
 ## O1. The game's bots crash, and the ladder fails for the cautious (Obstacle)
 
@@ -31,7 +31,7 @@ Run on `32a54f4`: both failed. Wins of the harder bot, W–L–D, and duels with
 
 ### Why they crashed (probe `CrashProbe`)
 
-For each death against a planet or a wall the probe logged the 2 s before it. In 120 duels of the neutral bot: 14 of 21 crash deaths came with an **empty tank** (the ship was dry and could not keep out of a crash), and most of the rest within 1.5 s of a bomb's blast at 8–20 e from the ship, its own bomb's in most of them. Where the fuel went, per duel of two ships: the afterburner 105–157 fuel (it burns 20 a second, twenty times the engine; the bot lit it again at every thought while closing in, down to half the tank), crash avoidance 33–65, dodging 8–35, the attack's gas 39–73. Of the cautious bots, Cleo's traits gave `closeIn` 1.20 (she stopped closing in beyond her own firing range, so two Cleos never fired) and `dodgeBelow` 1.05 (she dodged every shot whatever her shield), and the keep-away flew her at full thrust away from her target with no look at the scenery, ahead of the duel bot's own crash avoidance.
+For each death against a planet or a wall the probe logged the 2 s before it. In 120 duels of the neutral bot: 14 of 21 crash deaths came with an **empty tank** (the ship was dry and could not keep out of a crash), and most of the rest within 1.5 s of a bomb's blast at 8–20 e from the ship, its own bomb's in most of them. Where the fuel went, per duel of two ships, measured after a first version of the fixes (the afterburner already held back while closing fast): the afterburner still 105–157 fuel (it burns 20 a second, twenty times the engine, and the bot lit it down to half the tank), crash avoidance 33–65, dodging 8–35, the attack's gas 39–73. Of the cautious bots, Cleo's traits gave `closeIn` 1.20 (she stopped closing in beyond her own firing range, so two Cleos never fired) and `dodgeBelow` 1.05 (she dodged every shot whatever her shield), and the keep-away flew her at full thrust away from her target with no look at the scenery, ahead of the duel bot's own crash avoidance.
 
 ### What was done
 
@@ -41,7 +41,7 @@ All in `DuelBot` unless said; the duel bot of the computer's ships and the canno
 2. **Bombs:** the kit bot lets a bomb go only when, coasting, it would be beyond the bomb's blast reach both where the bomb meets the target and where the bomb's life ends. A milder rule (let it go unless its own wave would throw it into a wall, a body or the edge, by the wave's impulse over its mass) was tried; it kept more bombs and let more ships die (below).
 3. **Fuel:** a kit bot low on fuel (below `refuelBelow` of its tank) with no pad to fill up at, or that gave up its trip to one, saves its fuel for keeping out of a crash: it neither dodges nor gives gas to close in or back off.
 4. **The keep-away** moves from `RivalBot` (which replaced the duel bot's controls after it had chosen them, at every step, with full thrust away from the target) into the duel bot's attack, below keeping out of a crash and dodging fire. With `s = keepAway × (2·caution − 1)` and the keep distance `s` of the distance the bot closes in to (`closeIn` of its firing range), a cautious bot backs off while the gap to its target closes within the keep distance, and whatever the gap does within `s` of the keep distance: a bot of the most caution always within its keep distance (`PersonalityTest`'s cautious bot), Cleo (`s` 0.8) only once her target is nearer still. It backs off only to a clear place (in the field, not in or within its margin of a wall or body, in sight) on its own side of the target at the keep distance, at most at the cruise speed and making up for gravity, as it flies to any place; otherwise it stands and fights. Two variants were measured and left: backing off whenever within the keep distance (the harder Cleo, whose firing range is longer, then backed off where the easier one fired: hard beat medium in 43 % of 120 duels on other seeds) and backing off only while the gap closes (`PersonalityTest`'s two cautious bots then spent 17.8 % of their time within 400 e, against 8.9 % allowed). The keep distance had been a share of the firing range; as a share of where the bot stops closing in, it never lies beyond where the bot fires. `keepAway` goes from 0.7 to 1 in `data/personalities.json` (the bound is 0 to 1); `PersonalitiesDef`'s Javadoc says what it means now; the file's version stays 1.
-5. **The personalities' effects on `closeIn`** (`data/personalities.json`): aggression's factor 0.4 → 0.6, caution's 1.5 → 1.2. With the old factors a bot of little aggression had `closeIn` above 1 (Cleo 1.20, Esme 0.96) and stopped closing in before it could fire; now the eight bots lie between 0.36 (Frej, Ada) and 0.85 (Cleo). `PersonalityTest`'s scaling test asserts the new factors. The dodge factors were left as they were: making them milder did not change the outcome (probe runs, not kept).
+5. **The personalities' effects on `closeIn`** (`data/personalities.json`): aggression's factor 0.4 → 0.6, caution's 1.5 → 1.2. With the old factors a bot of little aggression had `closeIn` near or above 1 (Cleo 1.20, Esme 0.96) and stopped closing in at or beyond its firing range; now the eight bots lie between 0.33 (Frej) and 0.85 (Cleo). `PersonalityTest`'s scaling test asserts the new factors. The dodge factors were left as they were: a milder pair was tried in probe runs and was not needed for the proofs.
 
 **Bots format 4.** `burstAbove` replaces the half tank that was a number in the code (CLAUDE.md: tuning values in data files). `BotsDef.Behaviour` gets the component last; a new constructor of format 3's components gives 0.8, as the old one of format 2's chains to it. `BotsV3ToV4` gives a version 3 file the shipped 0.8, so every file the game shipped before flies as the game now flies, the same rule `0088` chose for version 3, and refuses a version 3 file that holds the field. The check: above 0 and at most 1. The sample `format/src/test/resources/data/v3/bots.json` is the shipped file as it was, byte for byte. Tests (`BotsFormatTest`, FX_R18.07, FX_R19.05): `aFileOfVersionThreeGetsTheAfterburnersShareAsTheGameShipsIt` (and the version 1 and 2 tests read version 4 files); `aValueTheBotsHaveNoMeaningForIsNamed` names `burstAbove` at 0 and at 1.5, and version 5 as a newer game's.
 
@@ -167,7 +167,7 @@ After (this round's bot):
 | Brunnarna | Boll | 46 | 94 | 0.27 | 0.56 | 30 | 9 |
 | Fyrklövern | Boll | 106 | 131 | 0.83 | 0.99 | 49 | 23 |
 
-Every level of both modes scores more, and Boll on Brunnarna has a goal in 47 % of matches against 23 %. **Not reached:** three captures in two minutes stay rare (no flag match of the 600 reached the limit; nine Boll matches did), the first point still comes after about a minute, and Boll on Brunnarna is still the least scoring row. The O1 fixes cost Erövra flaggan points before the carrier's dodge (with them and the touch, at `keepAway` 0.7: Brunnarna 1.31 a match, Vågskålen 0.94): the bots shoot better and lose fewer ships to their own bombs and walls, so carriers lived less long.
+Every level of both modes scores more points a match (on Dubbelstjärnan's flags in slightly fewer matches), and Boll on Brunnarna has a goal in 47 % of matches against 23 %. **Not reached:** three captures in two minutes stay rare (no flag match of the 600 reached the limit; eleven Boll matches did), the first point still comes after about a minute, and Boll on Brunnarna is still the least scoring row. The O1 fixes cost Erövra flaggan points before the carrier's dodge (with them and the touch, at `keepAway` 0.7: Brunnarna 1.31 a match, Vågskålen 0.94): the bots shoot better and lose fewer ships to their own bombs and walls, so carriers lived less long.
 
 **Faults planted** (each alone, the same probe and rows, 200 matches):
 
@@ -204,3 +204,57 @@ The setup's default for one person and three free places in a team mode of four:
 | Fyrklövern | Håll zonen | 72.0 % | 70.0 % |
 
 **The default team is more lopsided after, not less**, in every mode with fighting: the person's side wins 83–91 % of Strid. The O1 fixes did not even the sides; why the side of the neutral bot and Bruno gains was not traced. It is the playtest's question whether a person with Bruno as a teammate feels helped or finds the opponents weak; the setup's choice of who plays whom is not changed here.
+
+## D3. The soak plays W8 (Defect)
+
+**What was found.** `./gradlew soak` played the five duel levels with the old cannon-only bot in fighters, and so nothing of W8.
+
+**What was done.** `SoakTest` keeps its thousand duels exactly as before, the same bot, levels, rule sets, seeds and report, so that their numbers compare with W6's and W7's, and then plays a second part with the game's own named bots (`TeamMatches.playGame`, `GameBots`):
+
+- every team mode on each of its shipped levels, two against two and four against four, fighters as a team mode's free places fly them, medium, three minutes and first to three as the setup gives a team mode, twenty seeds each played with the teams in both orders (1 200 matches); the named bots turn with the seed, the teams alternate by place as the setup makes them;
+- duels between every pair of ship classes, both sides one named personality, for each of the eight: the five duel levels under both rule sets, the start places and the levels medium and hard taking turns, forty duels a pair (1 920 duels).
+
+Each W8 match is checked as the duels are (every number a number, no ship in play inside a wall, the match ends at its limit), and has a line in `matcher-w8.jsonl` beside `matcher.jsonl`: the level, mode, ships, seed, named bots, winner, scores, points by kind, deaths by cause (wall and body apart), objects taken, dropped and returned, bombs and mines let go, afterburner bursts, idle spells (a ship in play staying within 25 e of one place for 10 s), when the first point came, the longest spell without one and the share of time in a zone. The report, `build/soak/rapport.md`, gets a section "W8: the team modes and the classes" with a row per level, mode and size and a row per personality and class pair. The W8 part runs on four threads (`fysix.soak.threads`), each match on its own, so its results do not depend on the threads; `fysix.soak.w8seeds` sets its seeds. No test asserts its numbers beyond the checks: it is a log for the telemetry review.
+
+**Run once** (`./gradlew soak`, 13 min 3 s at a load average of 3–6; a first run with six seeds took 10 min 4 s, and the seeds were raised to twenty for steadier rows). The duel part is W7's to the byte: `matcher.jsonl` is the gate's (`gate8/soak/matcher.jsonl`) byte for byte, 1 000 matches, 17 034 797 steps, 888 decided, 112 drawn, 321 at the limit, 0 problems. The W8 part: 1 200 team matches and 1 920 class duels in 285 s on four threads, **0 problems**. Its summary, by mode over the five levels (two against two / four against four; per match):
+
+| Mode | At the limit | With no point | Points | First point (s) | Shot down | Wall or body deaths | Taken / dropped / returned | Bombs | Idle spells |
+|---|---|---|---|---|---|---|---|---|---|
+| Strid | 119 / 120 of 120 | 0 / 0 | 4.0 / 4.1 | 27 / 13 | 3.8 / 3.9 | 0.03 / 0.07 | – | 6.8 / 5.8 | 0.02 / 0 |
+| Erövra flaggan | 13 / 1 | 4 / 27 | 2.5 / 1.3 | 67 / 75 | 4.1 / 11.3 | 0.09 / 0.17 | 5.8 / 2.7 / 1.8 and 6.9 / 5.1 / 3.0 | 10.6 / 19.7 | 0.05 / 1.32 |
+| Boll | 7 / 1 | 34 / 81 | 1.2 / 0.44 | 73 / 91 | 8.0 / 15.3 | 0.12 / 0.41 | – | 12.6 / 20.4 | 0.68 / 0.09 |
+| Håll zonen | 108 / 109 | 10 / 4 | 3.9 / 3.8 | 17 / 27 | 0.6 / 4.3 | 0 / 0.04 | – | 1.7 / 6.7 | 0 / 0 |
+| Samlarkamp | 120 / 120 | 0 / 0 | 4.7 / 4.6 | 14 / 14 | 0 / 0.2 | 0 / 0 | 6.2 / 0 / 0 and 7.6 / 0.3 / 0 | 0.1 / 0.4 | 0 / 0 |
+
+What the rows say beyond the probes: with four against four Boll scores less than with two (Brunnarna 31 of 40 matches without a goal, Dubbelstjärnan and Fyrklövern 24 and 26), and Erövra flaggan on Brunnarna with eight ships has idle spells, two a match (a ship staying put for ten seconds or more, by the probe's look the bases' defenders); Samlarkamp and Håll zonen on Månkarusellen end in 10–24 s at the setup's limit of three; Boll with eight ships has a wall or body death in 37 of 120 matches, every other mode in at most 18. The class duels give each class's share of its duels by personality, the same picture as D2 on other seeds: the Scout 4–5 % for Ada and Frej and 63–81 % for the others, the Bomber 89–90 % for Ada and Frej.
+
+## Checks run
+
+- **Reference sums did not move.** `DeterminismTest` (`0xf4e9a937045e0a77`) and `MatchDeterminismTest` (`0x67babce9189b0f90`) pass, run again with `--rerun` after the last change; the flight lab's sum after 120 s is `0x3109249f7b185a09`, as in `0090` (`./gradlew labb`). None of them flies the kit bot or a team mode; the old cannon-only `Bots.duel` and the computer's ships fly exactly as before (each change asks for the kit or a personality), which the soak's duel part shows to the byte.
+- **Slow tests changed or touched, run one at a time:** `BotLadderTest` passes; `PersonalityTest` passes; `TeamBalanceTest` passes (478 s); `ClassBalanceTest` **fails** (D2); `EnemyLadderTest` passes (four tests, 43 s; the computer's ships fly as before).
+- **`./gradlew quick`** passes, by the commit hook at each commit.
+- **Not run:** the full `check` (render tests and every module's slow tests); nothing this round changes the renderer or another module's slow tests.
+
+## What was not done, and why
+
+- **The class balance (D2) does not hold** for any named personality; the proof fails and is left failing. Class tactics under the traits were not built; one tried (a floor under how near a bot closes in) did nothing. The question is the customer's (above).
+- **`TeamBalanceTest` still flies the old cannon-only bot.** Making the plan's proof of the team sides fly the game's bots changes the proof; the analyst found the sides fair with the game's bots too (N2), and this round's soak and probe show the game's bots per row. Not changed without the customer's word.
+- **The teams in Håll zonen do not contest each other's zone**, and Samlarkamp stays a race the teams run apart (N4): no task for going after the other team's zone or crystals was built.
+- **Three captures in two minutes stay rare**, and the first point still decides most flag and ball matches (N3); Boll on Brunnarna is improved but still the least scoring row. The levels were not changed.
+- **Crash deaths by an enemy's bomb** count against a level's bound, as W6's test counts every death against a wall or a body; the bots do not dodge bombs. The bound holds with them counted.
+- **The default team for one person** (N5) is more lopsided than before; the setup's seating was not changed.
+- **`BotLadderTest`'s margins are thin** in two cells (Dag at easy 3 of 40, the bound; Cleo's hard step 23 of 40); on other seeds the bounds held (above). The test keeps W6's sample of two seeds.
+- The probes stay outside the repository (`telemetri-w8/`, `botprobe/` in the session's scratchpad).
+
+## Questions for the customer and the playtest
+
+1. **D2.** Which of (a)–(c) above for the class balance under the named personalities?
+2. **Cautious bots.** Play a duel against Cleo (seat 3) on Tvillingarna and Gruvan. She now backs off to a clear place and fights; does she read as careful, or as shy? Among bots, 35–39 of her 40 ladder duels at each step still ran to the clock.
+3. **Håll zonen on Månkarusellen.** The bots now ride with the moons and hold their zones; at the setup's limit of three points a match is over in about ten seconds, and each team holds its own zone. Which limit and length, and should bots contest the other team's zone?
+4. **Boll and Erövra flaggan.** Do matches against the bots now feel alive on Brunnarna and Vågskålen? Bots score a goal on Brunnarna in about half the matches of two minutes, and a flag match against bots seldom reaches three.
+5. **The default team** (N5): with Bruno as a teammate a person's side wins 83–91 % of Strid among bots. Does it feel too easy?
+6. **Bombs.** The game's bots now drop a bomb only when they are outside its blast, a quarter to a third as many as before. Do they still feel dangerous with bombs?
+
+## What only a person can judge
+
+Whether the cautious bots read as characters, whether the team modes are fun against these bots, whether a ship lifting the ball off Brunnarna's floor or settling onto a planet to return a flag looks like a pilot or a glitch. I cannot watch the game; these are for the playtest.
