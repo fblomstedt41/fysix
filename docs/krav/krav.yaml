@@ -1891,7 +1891,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R14.09
     text: "En fjärran stjärnbakgrund i lager ska röra sig mot kameran så att egen fart och riktning går att bedöma även i tom rymd."
     prio: Ska
@@ -1903,13 +1903,14 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R14.11
     text: "Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar."
     prio: Kan
     vag: W9
     ursprung: Önskemål
-    status: planerad
+    status: klar
   - id: FX_R14.12
     text: "Linjegrafiken ska ha glöd, och ljuskällor (motorer, explosioner, stjärnor) ska lysa upp det som är nära."
     prio: Bör

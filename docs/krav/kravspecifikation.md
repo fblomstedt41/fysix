@@ -715,10 +715,10 @@ Effekter ska förstärka det som händer, inte dölja det. Forskningen som spela
 | FX_R14.05 | Vågor ska finnas i storlekarna liten, medel och stor. Explosionens storlek ska följa det förstörda föremålets massa. | Ska | W4 | Önskemål | klar |
 | FX_R14.06 | Knuffen från en våg ska dämpas bakom väggar och fasta kroppar. | Bör | W9 | Förslag | planerad |
 | FX_R14.07 | Motorstoftet ska byta färg med åldern, från vitt och gult vid munstycket över rött till grått, och tona till genomskinligt under sin livstid. | Ska | W1 | FS-2007 | klar |
-| FX_R14.08 | Stjärnstoft, glesa partiklar i spelvärlden, ska dras mot kroppar, virvla runt dem och knuffas av skepp, motorstrålar och tryckvågor. Tätheten ska anges per bana. | Ska | W9 | Önskemål | planerad |
+| FX_R14.08 | Stjärnstoft, glesa partiklar i spelvärlden, ska dras mot kroppar, virvla runt dem och knuffas av skepp, motorstrålar och tryckvågor. Tätheten ska anges per bana. | Ska | W9 | Önskemål | klar |
 | FX_R14.09 | En fjärran stjärnbakgrund i lager ska röra sig mot kameran så att egen fart och riktning går att bedöma även i tom rymd. | Ska | W1 | Förebild | klar |
-| FX_R14.10 | Ett bakgrundsnät ska kunna visas, som buktar in mot kroppar i proportion till dragningen och krusas av tryckvågor, så att gravitationen syns. | Bör | W9 | Förslag | planerad |
-| FX_R14.11 | Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar. | Kan | W9 | Önskemål | planerad |
+| FX_R14.10 | Ett bakgrundsnät ska kunna visas, som buktar in mot kroppar i proportion till dragningen och krusas av tryckvågor, så att gravitationen syns. | Bör | W9 | Förslag | pågår |
+| FX_R14.11 | Ljuset från stjärnor i bakgrunden ska böjas nära tunga kroppar. | Kan | W9 | Önskemål | klar |
 | FX_R14.12 | Linjegrafiken ska ha glöd, och ljuskällor (motorer, explosioner, stjärnor) ska lysa upp det som är nära. | Bör | W9 | Förslag | pågår |
 | FX_R14.13 | En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa. | Ska | W4 | Önskemål | pågår |
 | FX_R14.14 | Väggkontakt ska ge gnistor i proportion till farten, och en sköldträff ska visa från vilket håll den kom. | Bör | W4 | Förslag | klar |

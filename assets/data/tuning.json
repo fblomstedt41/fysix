@@ -132,6 +132,17 @@
     "flash.calm" : 0.3,
     "particle.bounce" : 0.4,
     "particle.wakeReach" : 4,
-    "particle.wakePush" : 8
+    "particle.wakePush" : 8,
+    "dust.most" : 4000,
+    "dust.gravity" : 0.6,
+    "dust.swirl" : 0.5,
+    "dust.drag" : 0.4,
+    "dust.jetReach" : 220,
+    "dust.jetPush" : 1200,
+    "dust.wavePush" : 150,
+    "grid.spacing" : 64,
+    "grid.bend" : 1.5,
+    "grid.ripple" : 40,
+    "lens.strength" : 0.5
   }
 }

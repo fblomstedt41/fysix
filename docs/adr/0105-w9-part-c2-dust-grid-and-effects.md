@@ -1,6 +1,6 @@
 # 0105 W9 part C2: star dust, the bending grid and the effects
 
-**Status:** being written on branch `w9-c2`; in force when part C2 is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes the tuning format (version 9, W9's one version: new names).
+**Status:** being written on branch `w9-c2`; in force when part C2 is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes the tuning format (version 9, W9's one version: new names) the level format (version 9, W9's one version: `dust`, a line of `LevelV8ToV9`'s table; `format.api.LevelDef`) and the settings format (version 3, W9's one version: `grid`; `format.api.SettingsDef`).
 
 ## Context
 
@@ -17,6 +17,40 @@ This note is written in steps with the part's commits.
 - **Swirling aside** (`Wakes`): every ship in play, every loose object that moves and every moving body pushes the particles it comes toward aside and a little along with it: within `particle.wakeReach` (4) of its radii, the push is its speed against the particle times (1 − distance / reach) times `particle.wakePush` (8) per second, never more than that speed in one frame; aside across its way, and half as much along it. A particle the body moves away from is not pushed, so a ship's own exhaust leaves it as before. The particles are sorted into a grid of cells each frame (at least 64 e, at most 65 536 cells), so that each body tries only the particles near it.
 - **A particle outside its pane is no longer drawn** (`SceneBuilder.addParticles`): it cost a shape in every frame for nothing.
 
+### Star dust (FX_R14.08)
+
+- **Where:** `Dust` in `client-core`, one store per match (`GameView`), spread over the level the first frame and drawn in each pane after the world and before the level's marks (`SceneBuilder.addDust`): small faint white grains, 1.5 px at 720 px height, at strength 0.45.
+- **How thick:** the level's new field `dust`, in grains per square of 1000 e by 1000 e, times the player's share of particles (FX_R14.16), and at most `dust.most` (4000) whatever the level's size. At the standard 30 a duel level of 7000 × 4500 e holds 945 grains, and a view at play zoom some 30 to 100 of them. A level larger than about 133 million square e gets fewer than it asks for (Solvinden, 100 000 × 20 000 e, about 2 a square).
+- **Drawn toward the bodies and swirling round them:** each grain is pulled by `dust.gravity` (0.6) of the world's pull where it is (`WorldView.gravityAt`) and driven across the pull, counterclockwise, by `dust.swirl` (0.5) of it, and loses `dust.drag` (0.4) of its speed a second, so that it spirals in and does not race. A grain that reaches a body, or leaves the level, comes back at a random place in the level outside the bodies and walls, unseen, and fades in over a second; so the dust stays as thick as the level says, and is thicker near the bodies, where it falls.
+- **Pushed by ships:** as the particles are (`Wakes`, above).
+- **Pushed by engine jets:** a thrusting engine pushes the grains in a cone behind its nozzle (twice `exhaust.spread`, 24° each way) out to `dust.jetReach` (220 e) times its thrust, by `dust.jetPush` (1200 e/s²) times its thrust, falling to nothing at the end of the jet.
+- **Pushed by pressure waves:** a wave's front that passes a grain in a frame throws it outward at `dust.wavePush` (150 e/s) times what is left of the wave (1 − front / reach).
+- **Walls:** a grain bounces off them as a particle does.
+- **Not simulation:** the dust reads `WorldView` and changes nothing; with the same steps a match with dust and one without end in the same state (FX_R05.15).
+
+### The level format: `dust`
+
+Level format 9 is W9's one version (`0101`). Part C2 adds **`dust`**, a number: grains per square of 1000 e by 1000 e, 0 for none, at most 500 (`LevelDef.MOST_DUST`); the level's check refuses another, naming the field (FX_R19.05). It is one line of `LevelV8ToV9`'s table: a level of version 8 or older gets **30** (`LevelDef.DUST_DEFAULT`), and a version 8 file that names `dust` is refused. `LevelDef`'s constructor of version 8 gives 30 too. The 17 shipped levels of version 9 name their dust: 30, but Dubbelstjärnan 45 (its two suns in a dusty field), Jätten 40 and Härden 20; the version 9 sample (`levels/v9/minimal.json`) has 30, the standard, so that it equals the older samples brought up to version 9 in `FormatsTest`. The editor offers the field among the level's properties ("Stjärnstoft", "Star dust").
+
+### The bending grid (FX_R14.10)
+
+- **What:** faint lines of the solid colour (#3399E0 at 0.12), square in the world, drawn over the stars and under the bodies (`BendingGrid`, through a hook of `SceneBuilder.addWorld` that the game's panes use). A square's side is a power of two in e, so that on the screen it is from once to twice `grid.spacing` (64 px at 720 px height); the lines are fixed in the world and move with it. Each line is drawn in four pieces a square.
+- **Bent toward the bodies in proportion to the pull:** each point of a line is moved by the world's pull there (`WorldView.gravityAt`, every body, gravity point and zone) times `grid.bend` (1.5 e per e/s²): at the surface of a planet pulling 80 e/s², 120 e. It is never moved more than 0.8 of its way to the nearest body's middle, so a line never passes through a body's middle. Since the pull grows toward a body, nearer points move further and the lines never cross.
+- **Rippled by pressure waves:** where a wave's front is, within twice its width on either side, a point is moved outward by `grid.ripple` (40 e) times what is left of the wave, in a smooth bump ((1 − u²)², u the distance from the front in those widths).
+- **Fewer flashes:** the ripple is kept at `flash.calm` (0.3); the bend, which does not flash, stays.
+- **Turned on and off in the settings:** a new row "Bakgrundsnät" ("Background grid") after "Färre blixtar", on by default. The grid is not drawn in the flight lab, on the map, in the menus or in the editor.
+
+### The settings format: `grid`
+
+Settings format 3 is W9's one version (`0100`). Part C2 adds **`grid`**, true or false. `SettingsV2ToV3` gives a version 2 file `true` and refuses one that names it; `SettingsDef`'s constructor of the twenty fields before it gives `true`. The shipped settings name it. The rows that open the controls move one down (`SettingsEditor.CONTROLS_FIRST` is 18).
+
+### Starlight bent near heavy bodies (FX_R14.11)
+
+- **Where:** in `client-core`, on the stars' places (`Starfield`), not as a stage of the render chain. A stage bends everything drawn; the requirement asks for the stars' light alone, behind the bodies, and a stage would also bend the planet that does the bending. Done on the stars' places it is pure and is tested without a window.
+- **How:** each body is a lens. A star seen r pixels from a body's middle is seen at (r + √(r² + 4E²)) / 2 along the same line, as through a gravitational lens (its outer image); E, the body's lens, is `lens.strength` (0.5) times its radius times √(surface pull / 100 e/s²), so it grows with the root of the body's mass (surface pull times radius squared), and with the zoom. A star near a heavy body is pushed out from it, a star far from it hardly moves: at r ≫ E it moves about E² / r. A lens that would move a star less than 0.25 px is passed over. The flight lab's planet Hemma (radius 300, pull 80) has a lens of 134 e; the giant Jätten (500, 250) 395 e.
+- The first value, 0.8, gave Jätten a lens larger than its radius: a ring round it with no stars in it, and a sky moved by tens of pixels at the far side of the screen. 0.5 keeps every shipped body's lens within its radius.
+- Only the game's panes bend the light; the flight lab draws its stars straight.
+
 ### The values, in the tuning file
 
 Client values in `assets/data/tuning.json`, tuning format 9 (W9's one version, `0100`); `TuningV8ToV9` gives a version 8 file the same values.
@@ -26,6 +60,17 @@ Client values in `assets/data/tuning.json`, tuning format 9 (W9's one version, `
 | `particle.bounce` | 0.4 | the share of its speed across a wall a particle keeps |
 | `particle.wakeReach` | 4 | how far a passing body pushes, in its radii |
 | `particle.wakePush` | 8 /s | how hard it pushes |
+| `dust.most` | 4000 | the most grains of dust in a level |
+| `dust.gravity` | 0.6 | how much of the pull acts on the dust |
+| `dust.swirl` | 0.5 | how strongly it is driven round the bodies, as a share of the pull |
+| `dust.drag` | 0.4 /s | the share of its speed a grain loses a second |
+| `dust.jetReach` | 220 e | how far an engine at full thrust pushes the dust |
+| `dust.jetPush` | 1200 e/s² | how hard, at the nozzle |
+| `dust.wavePush` | 150 e/s | the speed a wave's front gives the dust as it passes, at the wave's start |
+| `grid.spacing` | 64 px | the least side of a square of the grid on the screen, at 720 px height |
+| `grid.bend` | 1.5 e per e/s² | how far the grid is moved toward the bodies |
+| `grid.ripple` | 40 e | how far a wave's front ripples it, at the wave's start |
+| `lens.strength` | 0.5 | a body's lens as a share of its radius, at a surface pull of 100 e/s² |
 
 ## Tests
 
@@ -37,3 +82,38 @@ Client values in `assets/data/tuning.json`, tuning format 9 (W9's one version, `
 | a particle keeps all its speed across a wall | `aSparkBouncesOffAWall…` |
 | particles never die in a body | `aParticleThatReachesAFixedBodyDies` |
 | particles outside the pane drawn | `particlesOutsideThePaneAreLeftOutOfTheDrawList` |
+
+`DustTest` in `client-core` (FX_R14.08): the level's density over its area, times the settings' share, at most `dust.most`, none in a body; a grain 800 e from the fixtures' planet comes nearer in two seconds and goes round it counterclockwise; a passing ship pushes it aside; a thrusting engine blows the grains behind it backward, not those ahead or outside its cone, and half thrust does not reach as far; a wave's front throws a grain it has just passed outward at 150 e/s times what is left of the wave, and not one ahead of it or one it passed long ago; a grain that reaches the planet comes back elsewhere, unseen, and fades in over a second; the dust leaves the simulation untouched (FX_R05.15); a match spreads its level's dust (Grottan, of format 5, the standard 945 grains; Dubbelstjärnan its own 45 a square, 675) and draws every grain in its pane. `DustFormatTest` in `format`: a level's dust written and read back; a level of version 8 gets 30 and one naming `dust` is refused; below 0 or above 500 refused, naming the field; every shipped level of version 9 names its dust.
+
+| Fault planted | Caught by |
+|---|---|
+| no swirl | `aGrainIsDrawnTowardABodyAndSwirlsRoundIt` |
+| the swirl clockwise | `aGrainIsDrawnTowardABodyAndSwirlsRoundIt` |
+| no pull | `aGrainIsDrawnTowardABodyAndSwirlsRoundIt` |
+| the jet without its cone | `anEngineJetBlowsTheDustBehindTheShipAway` |
+| the jet as long at any thrust | `anEngineJetBlowsTheDustBehindTheShipAway` |
+| a wave pushing every grain inside its front | `aPressureWaveThrowsTheDustOutward…` |
+| the settings' share ignored | `theLevelSaysHowThickTheDustLies…` |
+| a grain coming back fully seen | `aGrainThatReachesABodyComesBackElsewhereFadingIn` |
+| the match ignoring the level's density | `aMatchTakesHowThickTheDustLiesFromItsLevel` |
+| the dust not drawn | `aMatchSpreadsTheLevelsDustAndDrawsTheGrainsInItsPane` |
+
+Two plants proved nothing at first and the tests were made sharper: a wave pushing every grain inside its front passed until a grain the front had passed long ago was added; a jet as long at half thrust passed until a grain beyond half the jet's reach was added. A first plant of "no swirl" left half the swirl in and proved nothing; planted whole it was caught.
+
+`BendingGridTest` in `client-core` (FX_R14.10): a point 700, 1000 and 1400 e from the fixtures' planet is moved toward it by 1.5 times the pull there at each distance, and not at all beyond its reach; a point never more than 0.8 of its way to the body's middle, however strong the pull; a wave's front moves a point on it outward by 40 e times what is left of the wave, less off the front, and nothing before the front or after it; with fewer flashes 0.3 of that; a match draws the grid bent near the flight lab's planet, and none with the setting off; the settings row turns it off and keeps it. `AccessibilitySettingsFormatTest` in `format`: a version 2 file gets the grid, and one naming `grid` is refused.
+
+`BentLightTest` in `client-core` (FX_R14.11): with a lens of 80 px every star is seen at (r + √(r² + 4E²)) / 2 along its own line, moved more than 20 px within 200 px and under 11 px beyond 600 px; a heavier lens moves every star more and a lens of 4 px less than a pixel; a body's lens is `lens.strength` times its radius times the root of its pull over 100, and four times the pull gives twice the lens; a match draws its stars where its bodies' lenses show them, some of them moved.
+
+`GameViewTest.farFromTheOriginADuelIsDrawnExactlyAsNearIt` (FX_R18.24) leaves the grid out: its squares lie fixed in the world, so the level moved by an offset that is no whole number of squares shows them elsewhere.
+
+| Fault planted | Caught by |
+|---|---|
+| the bend by the root of the pull | `theGridIsMovedTowardABodyInProportionToThePull` |
+| no limit to the bend | `nearABodyThePointNeverPassesItsMiddle` |
+| the ripple as strong all the wave's way | `theFrontOfAPressureWaveRipplesTheGridOutward`, `withFewerFlashes…` |
+| fewer flashes ignored by the ripple | `withFewerFlashesTheRippleIsCalmer` |
+| the grid drawn whatever the setting | `aMatchDrawsTheGridBent…` |
+| the settings row not changing the grid | `theGridIsTurnedOnAndOffInTheSettings` |
+| the lens growing with the mass, not its root | `aBodysLensGrowsWithTheRootOfItsMass` |
+| a star moved out by E, not as through a lens | `aStarIsSeenPushedOut…`, `aHeavierBodyBends…` |
+| the match's stars not bent | `aMatchShowsTheStarsBentNearItsPlanet` |

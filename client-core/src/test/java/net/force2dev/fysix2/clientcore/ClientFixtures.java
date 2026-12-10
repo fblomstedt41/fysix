@@ -174,6 +174,17 @@ final class ClientFixtures {
     v.put("particle.bounce", 0.4);
     v.put("particle.wakeReach", 4.0);
     v.put("particle.wakePush", 8.0);
+    v.put("dust.most", 4000.0);
+    v.put("dust.gravity", 0.6);
+    v.put("dust.swirl", 0.5);
+    v.put("dust.drag", 0.4);
+    v.put("dust.jetReach", 220.0);
+    v.put("dust.jetPush", 1200.0);
+    v.put("dust.wavePush", 150.0);
+    v.put("grid.spacing", 64.0);
+    v.put("grid.bend", 1.5);
+    v.put("grid.ripple", 40.0);
+    v.put("lens.strength", 0.5);
     return new TuningSet(1, v);
   }
 

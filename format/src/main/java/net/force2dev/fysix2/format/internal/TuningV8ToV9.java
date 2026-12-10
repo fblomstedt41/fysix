@@ -28,11 +28,23 @@ public final class TuningV8ToV9 implements Migration {
     "flash.calm",
     "particle.bounce",
     "particle.wakeReach",
-    "particle.wakePush"
+    "particle.wakePush",
+    "dust.most",
+    "dust.gravity",
+    "dust.swirl",
+    "dust.drag",
+    "dust.jetReach",
+    "dust.jetPush",
+    "dust.wavePush",
+    "grid.spacing",
+    "grid.bend",
+    "grid.ripple",
+    "lens.strength"
   };
 
   private static final double[] VALUES = {
-    0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3, 0.4, 4, 8
+    0.9, 0.8, 0.08, 0.9, 70, 1.0, 2.5, 0.7, 5, 0.1, 0.3, 0.4, 4, 8, 4000, 0.6, 0.5, 0.4, 220, 1200,
+    150, 64, 1.5, 40, 0.5
   };
 
   /** Creates the migration. */

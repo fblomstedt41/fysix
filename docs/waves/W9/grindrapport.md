@@ -13,6 +13,13 @@ The plan's human check for W9 is "Ljud och känsla. Paketet går på en annan da
 
 The values are in `assets/data/audio.json` and the parameter files under `assets/sounds/` and `assets/music/`; `./gradlew sounds` remakes the files after a change.
 
+## The look of part C2: what only a person can judge
+
+Part C2 (`docs/adr/0105`) draws star dust, a background grid, bent starlight, speed lines and particles at walls and bodies, and slows a one-player match at a huge explosion. The tests show where each thing is drawn and how it moves; whether it looks and feels right in motion only a person can say.
+
+- **FX_R14.10, the bending grid.** Does the grid make gravity seen, near a planet and as a wave passes? Is it too busy, or too faint, in style B's colours and through the glow? (It is `pågår` for this question.)
+- Do the star dust, the speed lines and the particles bouncing off walls read as intended in play, and is any of it tiring?
+
 ## Signatures
 
 None yet.

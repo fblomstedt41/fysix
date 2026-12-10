@@ -64,6 +64,17 @@ public final class ClientTuning {
   private double particleBounce;
   private double particleWakeReach;
   private double particleWakePush;
+  private double dustMost;
+  private double dustGravity;
+  private double dustSwirl;
+  private double dustDrag;
+  private double dustJetReach;
+  private double dustJetPush;
+  private double dustWavePush;
+  private double gridSpacing;
+  private double gridBend;
+  private double gridRipple;
+  private double lensStrength;
 
   /**
    * The names of the values the client uses.
@@ -126,7 +137,18 @@ public final class ClientTuning {
         "flash.calm",
         "particle.bounce",
         "particle.wakeReach",
-        "particle.wakePush");
+        "particle.wakePush",
+        "dust.most",
+        "dust.gravity",
+        "dust.swirl",
+        "dust.drag",
+        "dust.jetReach",
+        "dust.jetPush",
+        "dust.wavePush",
+        "grid.spacing",
+        "grid.bend",
+        "grid.ripple",
+        "lens.strength");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -269,6 +291,17 @@ public final class ClientTuning {
     particleBounce = set.value("particle.bounce");
     particleWakeReach = set.value("particle.wakeReach");
     particleWakePush = set.value("particle.wakePush");
+    dustMost = set.value("dust.most");
+    dustGravity = set.value("dust.gravity");
+    dustSwirl = set.value("dust.swirl");
+    dustDrag = set.value("dust.drag");
+    dustJetReach = set.value("dust.jetReach");
+    dustJetPush = set.value("dust.jetPush");
+    dustWavePush = set.value("dust.wavePush");
+    gridSpacing = set.value("grid.spacing");
+    gridBend = set.value("grid.bend");
+    gridRipple = set.value("grid.ripple");
+    lensStrength = set.value("lens.strength");
   }
 
   /**
@@ -335,6 +368,17 @@ public final class ClientTuning {
       case "particle.bounce" -> particleBounce = value;
       case "particle.wakeReach" -> particleWakeReach = value;
       case "particle.wakePush" -> particleWakePush = value;
+      case "dust.most" -> dustMost = value;
+      case "dust.gravity" -> dustGravity = value;
+      case "dust.swirl" -> dustSwirl = value;
+      case "dust.drag" -> dustDrag = value;
+      case "dust.jetReach" -> dustJetReach = value;
+      case "dust.jetPush" -> dustJetPush = value;
+      case "dust.wavePush" -> dustWavePush = value;
+      case "grid.spacing" -> gridSpacing = value;
+      case "grid.bend" -> gridBend = value;
+      case "grid.ripple" -> gridRipple = value;
+      case "lens.strength" -> lensStrength = value;
       default -> {
         return false;
       }
@@ -845,5 +889,112 @@ public final class ClientTuning {
    */
   public double particleWakePush() {
     return particleWakePush;
+  }
+
+  /**
+   * The most grains of star dust there may be in a level, whatever its size and density
+   * (FX_R14.08).
+   *
+   * @return the value of {@code dust.most}
+   */
+  public double dustMost() {
+    return dustMost;
+  }
+
+  /**
+   * How much of the pull of the bodies acts on the star dust (FX_R14.08).
+   *
+   * @return the value of {@code dust.gravity}
+   */
+  public double dustGravity() {
+    return dustGravity;
+  }
+
+  /**
+   * How strongly the star dust is driven round the bodies, across their pull, as a share of the
+   * pull (FX_R14.08).
+   *
+   * @return the value of {@code dust.swirl}
+   */
+  public double dustSwirl() {
+    return dustSwirl;
+  }
+
+  /**
+   * The share of its speed a grain of star dust loses each second, so that it comes to rest
+   * (FX_R14.08).
+   *
+   * @return the value of {@code dust.drag}
+   */
+  public double dustDrag() {
+    return dustDrag;
+  }
+
+  /**
+   * How far behind its nozzle an engine at full thrust pushes the star dust, in e (FX_R14.08).
+   *
+   * @return the value of {@code dust.jetReach}
+   */
+  public double dustJetReach() {
+    return dustJetReach;
+  }
+
+  /**
+   * How hard an engine at full thrust pushes the star dust at its nozzle, in e/s² (FX_R14.08).
+   *
+   * @return the value of {@code dust.jetPush}
+   */
+  public double dustJetPush() {
+    return dustJetPush;
+  }
+
+  /**
+   * The speed a pressure wave's front gives the star dust as it passes, at the wave's start, in e/s
+   * (FX_R14.08).
+   *
+   * @return the value of {@code dust.wavePush}
+   */
+  public double dustWavePush() {
+    return dustWavePush;
+  }
+
+  /**
+   * The side of a square of the background grid on the screen, at least, in pixels at the reference
+   * height; 0 draws no grid (FX_R14.10).
+   *
+   * @return the value of {@code grid.spacing}
+   */
+  public double gridSpacing() {
+    return gridSpacing;
+  }
+
+  /**
+   * How far the background grid is moved toward the bodies, per e/s² of pull, in e (s²)
+   * (FX_R14.10).
+   *
+   * @return the value of {@code grid.bend}
+   */
+  public double gridBend() {
+    return gridBend;
+  }
+
+  /**
+   * How far the front of a pressure wave ripples the background grid outward at the wave's start,
+   * in e (FX_R14.10).
+   *
+   * @return the value of {@code grid.ripple}
+   */
+  public double gridRipple() {
+    return gridRipple;
+  }
+
+  /**
+   * How strongly a body bends the stars' light: its lens as a share of its radius at a surface pull
+   * of 100 e/s² (FX_R14.11).
+   *
+   * @return the value of {@code lens.strength}
+   */
+  public double lensStrength() {
+    return lensStrength;
   }
 }

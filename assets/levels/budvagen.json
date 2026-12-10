@@ -248,5 +248,6 @@
   "bases" : [ ],
   "holdZones" : [ ],
   "motherShips" : [ ],
-  "music" : "drift"
+  "music" : "drift",
+  "dust" : 30.0
 }

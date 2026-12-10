@@ -13,11 +13,11 @@ import net.force2dev.fysix2.sim.api.SimConstants;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
- * Builds what one pane of a duel shows: the world, the predicted paths, the exhaust, sparks and
- * smoke, the flashes of explosions, the shots, the mother ships and what the ships carry, and the
- * ships, each player in a colour and with a mark of its own (FX_R14.19). The shots, the mother
- * ships, a carried flag, the teams' rings and the ships come after every effect, so that no effect
- * hides them (FX_R14.17).
+ * Builds what one pane of a duel shows: the world, the star dust, the predicted paths, the exhaust,
+ * sparks and smoke, the flashes of explosions, the shots, the mother ships and what the ships
+ * carry, and the ships, each player in a colour and with a mark of its own (FX_R14.19). The shots,
+ * the mother ships, a carried flag, the teams' rings and the ships come after every effect, so that
+ * no effect hides them (FX_R14.17).
  */
 final class GameScene {
 
@@ -34,6 +34,7 @@ final class GameScene {
       double alpha,
       CameraState camera,
       Particles particles,
+      Dust dust,
       Flashes flashes,
       ShieldHits shieldHits,
       List<ShipDef> playerShapes,
@@ -45,12 +46,15 @@ final class GameScene {
       int width,
       int height,
       boolean calm,
+      double lens,
+      java.util.function.Consumer<DrawList> background,
       java.util.function.Consumer<DrawList> level,
       java.util.function.Consumer<DrawList> overEffects) {
     double scale = Camera.screenScale(height);
     DrawList out = new DrawList(SceneBuilder.lineWidth(scale));
     double ahead = alpha * SimConstants.TICK_SECONDS;
-    SceneBuilder.addWorld(view, ahead, camera, width, height, scale, out);
+    SceneBuilder.addWorld(view, ahead, camera, width, height, scale, lens, background, out);
+    SceneBuilder.addDust(dust, camera, width, height, scale, out);
     // The level's marks and gates lie on the world, under everything that flies (bildgranskare
     // W5, B2): a ship on a pad or in a gate is drawn whole over them.
     level.accept(out);

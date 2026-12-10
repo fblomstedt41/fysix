@@ -202,6 +202,34 @@ public final class SceneBuilder {
     }
   }
 
+  /** How strongly a grain of star dust is drawn, fully seen: faint, so that it does not crowd. */
+  static final float DUST_STRENGTH = 0.45f;
+
+  /** A grain of dust is this many pixels across at the reference height. */
+  private static final double DUST_SIZE = 1.5;
+
+  /**
+   * Adds the star dust (FX_R14.08): small faint white grains, each fading in as it comes. A grain
+   * outside the pane is left out.
+   */
+  static void addDust(
+      Dust dust,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double scale,
+      DrawList out) {
+    float size = (float) (DUST_SIZE * scale);
+    for (int i = 0; i < dust.count(); i++) {
+      float x = camera.screenX(dust.x(i), screenWidth);
+      float y = camera.screenY(dust.y(i), screenHeight);
+      if (x < -size || y < -size || x > screenWidth + size || y > screenHeight + size) {
+        continue;
+      }
+      out.add(new DrawList.Dot(x, y, size, Palette.WHITE, (float) (DUST_STRENGTH * dust.seen(i))));
+    }
+  }
+
   /** How strongly a body's shell of air is filled: faint, so the stars shine through it. */
   static final float AIR_FILL = 0.07f;
 
@@ -242,7 +270,40 @@ public final class SceneBuilder {
       int screenHeight,
       double scale,
       DrawList out) {
-    Starfield.draw(camera, screenWidth, screenHeight, out);
+    addWorld(view, ahead, camera, screenWidth, screenHeight, scale, 0, back -> {}, out);
+  }
+
+  /**
+   * Draws what every scene has, with the stars' light bent near heavy bodies (FX_R14.11) and what
+   * lies between the stars and the bodies, such as the background grid (FX_R14.10).
+   *
+   * @param view the world
+   * @param ahead seconds of motion to draw moving things ahead by
+   * @param camera where the camera looks
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @param scale the screen's size against the reference screen
+   * @param lens how strongly the bodies bend the stars' light, {@code lens.strength}; 0 for not
+   * @param background draws what lies over the stars and under the bodies
+   * @param out receives the shapes
+   */
+  static void addWorld(
+      WorldView view,
+      double ahead,
+      CameraState camera,
+      int screenWidth,
+      int screenHeight,
+      double scale,
+      double lens,
+      java.util.function.Consumer<DrawList> background,
+      DrawList out) {
+    Starfield.draw(
+        camera,
+        screenWidth,
+        screenHeight,
+        Starfield.lenses(view, ahead, camera, screenWidth, screenHeight, lens),
+        out);
+    background.accept(out);
     for (int i = 0; i < view.bodyCount(); i++) {
       BodyState body = view.body(i);
       float x = camera.screenX(body.x() + body.velocityX() * ahead, screenWidth);

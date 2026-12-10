@@ -250,5 +250,6 @@
     }
   ],
   "motherShips": [],
-  "music": "pursuit"
+  "music": "pursuit",
+  "dust": 30
 }

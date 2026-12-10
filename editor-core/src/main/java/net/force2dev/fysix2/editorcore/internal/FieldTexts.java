@@ -126,6 +126,11 @@ public final class FieldTexts {
         "The music the level is played to, in three layers that follow the play: calm, tension and"
             + " battle. None for silence.");
     put.put(
+        "LevelDef.dust",
+        Unit.NONE,
+        "How thick the star dust lies: grains per square of 1000 e by 1000 e, 0 for none. The dust"
+            + " is drawn toward the bodies and swirls round them; it is only seen.");
+    put.put(
         "LevelDef.minView",
         Unit.E,
         "The closest the camera comes: the distance from the middle of the picture to its top.");

@@ -5,8 +5,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * Settings format 2 to 3. Version 3 adds the colours for the player's colour vision and fewer
- * flashes (FX_R16.10, docs/adr/0100); a version 2 file gets style B's own colours and every flash,
- * as the game had them.
+ * flashes (FX_R16.10, docs/adr/0100), and whether the background grid is shown (FX_R14.10,
+ * docs/adr/0105); a version 2 file gets style B's own colours, every flash and the grid.
  */
 public final class SettingsV2ToV3 implements Migration {
 
@@ -21,7 +21,7 @@ public final class SettingsV2ToV3 implements Migration {
   @Override
   public JsonNode apply(JsonNode document) {
     if (document instanceof ObjectNode settings) {
-      for (String field : new String[] {"colourVision", "fewerFlashes"}) {
+      for (String field : new String[] {"colourVision", "fewerFlashes", "grid"}) {
         if (settings.has(field)) {
           // Version 2 had no such field, and an unknown field is an error in any version.
           throw new IllegalArgumentException("unknown field '" + field + "' in version 2");
@@ -29,6 +29,7 @@ public final class SettingsV2ToV3 implements Migration {
       }
       settings.put("colourVision", "normal");
       settings.put("fewerFlashes", false);
+      settings.put("grid", true);
     }
     return document;
   }

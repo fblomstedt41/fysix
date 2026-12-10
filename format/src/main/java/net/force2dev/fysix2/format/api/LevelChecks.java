@@ -111,6 +111,10 @@ public final class LevelChecks {
     require(
         oneOf(level.music(), LevelDef.MUSIC), source, "music: must be one of " + LevelDef.MUSIC);
     require(
+        Double.isFinite(level.dust()) && level.dust() >= 0 && level.dust() <= LevelDef.MOST_DUST,
+        source,
+        "dust: must be 0 to " + (long) LevelDef.MOST_DUST + " grains per square of 1000 e");
+    require(
         Double.isFinite(level.drag()) && level.drag() >= 0 && level.drag() < 1,
         source,
         "drag: must be at least 0 and below 1 per second");

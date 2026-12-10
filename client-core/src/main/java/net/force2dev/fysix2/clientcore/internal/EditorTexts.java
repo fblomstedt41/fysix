@@ -65,6 +65,7 @@ final class EditorTexts {
         "field.levelDef.gravityRole",
         "fieldHelp.levelDef.gravityRole");
     field(labels, help, "LevelDef.music", "field.levelDef.music", "fieldHelp.levelDef.music");
+    field(labels, help, "LevelDef.dust", "field.levelDef.dust", "fieldHelp.levelDef.dust");
     field(labels, help, "LevelDef.minView", "field.levelDef.minView", "fieldHelp.levelDef.minView");
     field(labels, help, "LevelDef.waves", "field.levelDef.waves", "fieldHelp.levelDef.waves");
     field(labels, help, "LevelDef.maxView", "field.levelDef.maxView", "fieldHelp.levelDef.maxView");

@@ -127,6 +127,9 @@ public final class GameView {
    */
   private final boolean calm;
 
+  /** Whether the background grid is shown (FX_R14.10). */
+  private final boolean grid;
+
   /** The colours the panes are drawn in, for the player's colour vision (FX_R16.10). */
   private final ColourVision colours;
 
@@ -138,6 +141,10 @@ public final class GameView {
 
   private final double[] factor;
   private final Particles particles = new Particles(MAX_PARTICLES, 1L);
+
+  /** The star dust, as thick as the level says (FX_R14.08). */
+  private final Dust dust = new Dust(3L);
+
   private final Flashes flashes = new Flashes();
   private final ShieldHits shieldHits;
 
@@ -246,6 +253,7 @@ public final class GameView {
     this.shakeShare = calm ? 0 : settings.shake();
     this.flashShare = settings.flashes() * (calm ? tuning.flashCalm() : 1);
     this.colours = ColourVision.of(settings.colourVision());
+    this.grid = settings.grid();
     this.split = splitFromStart;
     shake = new double[players.size()];
     shieldHits = new ShieldHits(players.size());
@@ -441,6 +449,10 @@ public final class GameView {
               : wanted;
     }
     particles.update(view, seconds, tuning);
+    if (!dust.filled()) {
+      dust.fill(view, level.dust(), particleShare, tuning);
+    }
+    dust.update(view, seconds, tuning);
     // The shared view moves as each player's own view does: smoothly, and at half the pace while
     // anyone fires (FX_R08.16, the builder's reading for the shared camera; docs/adr/0038). It
     // aims for a view in which what it frames lies clear of the interface (docs/adr/0089).
@@ -563,6 +575,15 @@ public final class GameView {
    */
   public Particles particles() {
     return particles;
+  }
+
+  /**
+   * The match's star dust (FX_R14.08), for the tests and the render probe.
+   *
+   * @return the dust
+   */
+  public Dust dust() {
+    return dust;
   }
 
   /**
@@ -794,6 +815,7 @@ public final class GameView {
             alpha,
             camera,
             particles,
+            dust,
             flashes,
             shieldHits,
             shapes(),
@@ -805,6 +827,13 @@ public final class GameView {
             width,
             height,
             calm,
+            tuning.lensStrength(),
+            back -> {
+              if (grid) {
+                BendingGrid.add(
+                    view, camera, width, height, Camera.screenScale(height), tuning, calm, back);
+              }
+            },
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
               TeamMarks.add(view, camera, width, height, under);
