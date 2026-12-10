@@ -221,6 +221,8 @@ Faults planted, one at a time, each caught by the test named:
 | the wide step no wider than the tight | `theGlowHasATightStep…` (render) |
 | the wide step added as much as the tight step says | `theGlowHasATightStep…` (render) |
 | the threshold all but ignored | `theGlowHasATightStep…` (render) |
+| a light may wash a colour to white, in `Light.brighten` | `aLightBrightensAFaintLine…` |
+| the same in the shader | `aLightBrightens…` (render), whose second light falls on the bright nose of the scene's ship |
 | the picture shakes with fewer flashes | `withFewerFlashesAnExplosion…` |
 | flashes as bright with fewer flashes | `withFewerFlashesAnExplosion…` |
 | a protected ship blinks with fewer flashes | `withFewerFlashesAProtectedShip…` |

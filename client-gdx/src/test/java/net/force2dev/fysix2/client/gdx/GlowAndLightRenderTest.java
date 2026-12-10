@@ -53,14 +53,14 @@ class GlowAndLightRenderTest {
   void aLightBrightensWhatIsDrawnNearItByItsFalloffAndNothingBeyondItsReach() {
     BufferedImage world = rendered("world.png");
     BufferedImage lit = rendered("lit.png");
-    Light light =
-        new Light(
-            RenderProbe.LIGHT_X, RenderProbe.LIGHT_Y, RenderProbe.LIGHT_REACH, Palette.WHITE, 1f);
     float[] tint = {Palette.WHITE.red(), Palette.WHITE.green(), Palette.WHITE.blue()};
     int brightened = 0;
     for (int y = 0; y < world.getHeight(); y++) {
       for (int x = 0; x < world.getWidth(); x++) {
-        float strength = (float) light.at(x + 0.5, y + 0.5);
+        float strength = 0;
+        for (Light light : RenderProbe.LIGHTS) {
+          strength += (float) light.at(x + 0.5, y + 0.5);
+        }
         float[] before = new float[3];
         float[] falling = new float[3];
         for (int c = 0; c < 3; c++) {
@@ -83,6 +83,12 @@ class GlowAndLightRenderTest {
       }
     }
     assertTrue(brightened > 50, "the grid near the light is brighter: " + brightened);
+    // The ship's bright green nose, under the second light, keeps its colour: not washed white.
+    int noseX = Math.round(RenderProbe.LIGHTS.get(1).x()) - 1;
+    int noseY = Math.round(RenderProbe.LIGHTS.get(1).y());
+    int red = channel(lit, noseX, noseY, 16);
+    int green = channel(lit, noseX, noseY, 8);
+    assertTrue(green > 200 && red < green - 80, "the lit nose stays green: " + red + ", " + green);
   }
 
   /** How much the glow added at a distance to the right of the scene's beacon. */

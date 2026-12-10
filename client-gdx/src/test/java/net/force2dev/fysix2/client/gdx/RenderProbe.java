@@ -262,12 +262,7 @@ public final class RenderProbe extends ApplicationAdapter {
     // the glow's tight step and its wide step each by itself.
     save(
         "lit.png",
-        new FrameContext(
-            WIDTH,
-            HEIGHT,
-            List.of(),
-            List.of(new Light(LIGHT_X, LIGHT_Y, LIGHT_REACH, Palette.WHITE, 1f)),
-            Glow.NONE),
+        new FrameContext(WIDTH, HEIGHT, List.of(), LIGHTS, Glow.NONE),
         List.of(new WorldStage(new ProbeScene()), new LightStage()));
     save(
         "glow-tight.png",
@@ -315,6 +310,15 @@ public final class RenderProbe extends ApplicationAdapter {
 
   static final int LIGHT_Y = 120;
   static final int LIGHT_REACH = 60;
+
+  /**
+   * The lights of {@code lit.png}: one among the grid's faint lines, and one on the bright nose of
+   * the scene's ship, which it must not wash to white.
+   */
+  static final List<Light> LIGHTS =
+      List.of(
+          new Light(LIGHT_X, LIGHT_Y, LIGHT_REACH, Palette.WHITE, 1f),
+          new Light(WIDTH / 2f + HEIGHT / 4f, HEIGHT / 2f, LIGHT_REACH, Palette.WHITE, 1f));
 
   /** How bright a part of the fixed scene must be to glow: the ship, not the dim grid. */
   static final float GLOW_THRESHOLD = 0.3f;
