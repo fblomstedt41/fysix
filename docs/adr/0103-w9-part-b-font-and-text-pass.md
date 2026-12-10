@@ -1,6 +1,6 @@
 # 0103 W9 part B: the font and the text pass
 
-**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`: `TextMetrics` (the font's file, size, letters and advances), `DrawList.Panel` (new), `ScreenLayout.Menu.MARKER` and `labelLeft` (new), `GameSession.menuFrame` (new) and what `GameSession.menuArt` and `GamePane.overlay` hold, `InputMapper.padInUse` (new); `format.api.SettingsDef` (two fields in settings format 3, `toggleThrust` and `toggleAbility`, and a constructor without them); and `client-gdx`'s render package (`InterfaceFont`, `InterfaceLayer`, `ScreenPainter`, `GlowStage.over`, `RenderPipeline.render(FrameContext, InterfacePainter)` and `present(x, y, width, height)`, all new). Grows with the part's commits.
+**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`: `TextMetrics` (the font's file, size, letters and advances), `DrawList.Panel` (new), `ScreenLayout.Menu.MARKER` and `labelLeft` (new), `GameSession.menuFrame` (new) and what `GameSession.menuArt` and `GamePane.overlay` hold, `InputMapper.padInUse` (new); a new file of names per language, `assets/text/names/en.json`, in the texts format; `format.api.SettingsDef` (two fields in settings format 3, `toggleThrust` and `toggleAbility`, and a constructor without them); and `client-gdx`'s render package (`InterfaceFont`, `InterfaceLayer`, `ScreenPainter`, `GlowStage.over`, `RenderPipeline.render(FrameContext, InterfacePainter)` and `present(x, y, width, height)`, all new). Grows with the part's commits.
 
 ## Context
 
@@ -70,6 +70,19 @@ The builder's reading of FX_R16.10's "val mellan att hålla och växla för gas 
 
 **The settings file.** Part A made settings format 3 within W9 (`0100`); the two fields join it, not a version 4: `toggleThrust` and `toggleAbility`, both false in the shipped settings. `SettingsV2ToV3` gives a version 2 file both held, as the game had it, and refuses a version 2 file that names either. A version 3 file written during W9 before these fields, which no released game wrote, would be refused for the missing fields.
 
+### English names for the shipped levels and rule sets (FX_R16.09)
+
+`0059` left the names from the data files in Swedish in both languages, a question for the customer. They now have English names, shown when English is chosen and at once when the language changes: in the setup's level and rules rows and in the line of the best time.
+
+**Where they live: a file of names per language, `assets/text/names/en.json`, in the texts format, keyed by file** (`levels.` and the level file's name with its dashes taken out by a capital, such as `levels.runtPlaneten`; `rules.` and the rule set's id). Why:
+
+- **No level or rule format changes.** A name per language in each level file would change the level format (a version, a migration, a sample) and every shipped level; the names are the interface's words, and the texts already live per language under `assets/text`.
+- **Keyed by file, not by name**, so that a level of the player's own named like a shipped one keeps its own name, and a shipped level that is renamed is still found. The keys follow the texts format's rule of dotted names, which a name with å or a space would not.
+- **Swedish has no file:** the files' own names are Swedish. A language without a name for something shows the file's own name, as it does for the player's levels.
+- The names are kept out of `sv.json` and `en.json`, whose every key the code names whole (`TextKeysTest`): these keys come from the data, not the code.
+
+`GameData.nameKeys` gives each shipped name its key; the game's `Texts` are told them (`Texts.naming`), and `Texts.name` gives a name in the language in force. The English names are the builder's: The Twins, The Cave, The Moon Ring, Round the Planet and so on, and Modern and Classic; whether they read well is for the customer. The missions' names and briefings stay Swedish in both languages: FX_R16.09's open part named the levels and rule sets, and a mission's briefing is a text of its own file; that is open.
+
 ## Tests
 
 `InterfaceFontTest` in `client-gdx` reads the font file with FreeType, without a window (FX_R16.17):
@@ -127,3 +140,11 @@ The first run found the panel of a test play without a backdrop: it is added to 
 | the migration lets a version 2 file name `toggleThrust` | `aVersionTwoSettingsFile…` |
 
 Two plants first seemed caught by the failures of the plant before them: they did not compile under Error Prone, and the old results were read. The planting script now clears the results first and says when a plant does not build; both were planted again in a form that builds, and were caught. `TextWalkTest` lists `value.toggle` among the keys its walk does not reach.
+
+`DataNamesTest` in `client-core` (FX_R16.09): every shipped level and rule set has an English name under its key, and every key is of a shipped level or rule set; there is no file of Swedish names; the setup names the level and the rules in Swedish, and in English, The Twins and Classic, at once after the language changes, and so does the next level chosen.
+
+| Fault planted | Caught by |
+|---|---|
+| the rules row not named in the language | `theSetupNamesTheLevel…` |
+| Grottan without an English name | both |
+| the game's texts not told the keys | `theSetupNamesTheLevel…` |

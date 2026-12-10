@@ -41,9 +41,32 @@ public final class Texts {
 
   private final Map<String, String> texts;
 
-  private Texts(String source, Map<String, String> texts) {
+  /** The names of the shipped levels and rule sets in this language, by their keys. */
+  private final Map<String, String> names;
+
+  /** The keys of the shipped levels' and rule sets' names, by the names their files give. */
+  private final Map<String, String> nameKeys;
+
+  private Texts(
+      String source,
+      Map<String, String> texts,
+      Map<String, String> names,
+      Map<String, String> nameKeys) {
     this.source = source;
     this.texts = texts;
+    this.names = names;
+    this.nameKeys = nameKeys;
+  }
+
+  /**
+   * These texts, knowing the keys of the shipped levels' and rule sets' names (docs/adr/0103).
+   *
+   * @param keys the key of each name, such as {@code "levels.tvillingarna"}, by the name the file
+   *     gives, such as {@code "Tvillingarna"}
+   * @return the texts
+   */
+  public Texts naming(Map<String, String> keys) {
+    return new Texts(source, texts, names, Map.copyOf(keys));
   }
 
   private static Map<String, String> orderedMap(String... keysAndTexts) {
@@ -65,6 +88,18 @@ public final class Texts {
   }
 
   /**
+   * The file of a language's names of the shipped levels and rule sets (docs/adr/0103): a text file
+   * keyed {@code levels.} and the level file's name, its dashes taken out by a capital, or {@code
+   * rules.} and the rule set's id. The default language has none; the files' own names are its.
+   *
+   * @param language the language, such as {@code "en"}
+   * @return its path relative to the assets
+   */
+  public static String namesFile(String language) {
+    return "text/names/" + language + ".json";
+  }
+
+  /**
    * Reads the texts of every language and checks that the files agree: the same keys, and the same
    * placeholders for each key.
    *
@@ -82,7 +117,17 @@ public final class Texts {
         throw new FormatException(path, "the file is missing");
       }
       TextsDef def = Formats.readTexts(new ByteArrayInputStream(content), path);
-      all.put(language, new Texts(path, def.texts()));
+      // The default language names the levels and rule sets as their files do.
+      byte[] names = language.equals(DEFAULT) ? null : read.apply(namesFile(language));
+      all.put(
+          language,
+          new Texts(
+              path,
+              def.texts(),
+              names == null
+                  ? Map.of()
+                  : Formats.readTexts(new ByteArrayInputStream(names), namesFile(language)).texts(),
+              Map.of()));
     }
     Texts first = all.get(DEFAULT);
     for (Texts other : all.values()) {
@@ -134,7 +179,19 @@ public final class Texts {
    * @return texts that hold only the failure screen's keys
    */
   public static Texts builtIn() {
-    return new Texts("the game's own words", BUILT_IN);
+    return new Texts("the game's own words", BUILT_IN, Map.of(), Map.of());
+  }
+
+  /**
+   * The name of a shipped level or rule set in this language (FX_R16.09, docs/adr/0103).
+   *
+   * @param name the name its file gives it
+   * @return the name in this language; a name the language has none for, such as of a level of the
+   *     player's own, as it is
+   */
+  public String name(String name) {
+    String key = nameKeys.get(name);
+    return key != null && names.containsKey(key) ? names.get(key) : name;
   }
 
   /**

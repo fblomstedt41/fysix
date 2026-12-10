@@ -139,6 +139,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `stress/level.json` | The stress level of FX_R19.01, for measuring the frame time: four start points, 196 rocks, a planet with a moon, walls (`docs/adr/0102`). Not in any menu | Made once by a seeded script in the level format, kept as data | The project's own; the customer owns it |
 | `stress/sprayer.json` | The stress level's ship: the fighter with the spray and a hull that does not run out (`docs/adr/0102`) | Written for the project | The project's own; the customer owns it |
 | `stress/spray.json` | The stress level's weapon: a fan of 12 shots, 60 times a second (`docs/adr/0102`) | Written for the project | The project's own; the customer owns it |
+| `text/names/en.json` | The English names of the shipped levels and rule sets, by the names their files give them (FX_R16.09, `docs/adr/0103`) | Written for the project | The project's own; the customer owns it |
 | `text/en.json` | Gränssnittets texter på engelska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
 | `text/sv.json` | Gränssnittets texter på svenska (FX_R16.09) | Skriven för projektet | Projektets egen; beställaren äger |
 

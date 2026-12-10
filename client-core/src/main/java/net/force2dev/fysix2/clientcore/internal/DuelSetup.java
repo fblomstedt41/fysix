@@ -854,14 +854,17 @@ public final class DuelSetup {
                   default -> "setup.hold";
                 }),
             levelNames.stream().skip(1).anyMatch(names -> !names.isEmpty())));
-    String levelName = levels().get(level);
+    // The shipped levels and rule sets are named in the language in force (docs/adr/0103).
+    String levelName = texts.name(levels().get(level));
     rows.add(
         new MenuRow(
             texts.get(mode == MISSION ? "setup.missionRow" : "setup.level"),
             level >= ownFrom[list()] ? texts.format("setup.ownLevel", levelName) : levelName,
             true));
     // A mission is flown under the rule set it was built for: shown, not chosen (docs/adr/0078).
-    rows.add(new MenuRow(texts.get("setup.rules"), ruleNames.get(ruleSet()), mode != MISSION));
+    rows.add(
+        new MenuRow(
+            texts.get("setup.rules"), texts.name(ruleNames.get(ruleSet())), mode != MISSION));
     if (mode == MISSION) {
       // A mission is one match: the row chooses its level of difficulty (FX_R10.04.19).
       rows.add(

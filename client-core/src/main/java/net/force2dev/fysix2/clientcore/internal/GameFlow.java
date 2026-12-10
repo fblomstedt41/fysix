@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.clientcore.internal;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -150,7 +151,8 @@ public final class GameFlow {
       String failure,
       GameSession.Environment environment) {
     this.data = languages == null ? null : gameData;
-    this.languages = languages == null ? builtIn() : languages;
+    this.languages =
+        languages == null ? builtIn() : naming(languages, gameData == null ? null : gameData);
     this.failure = failure;
     this.environment = environment;
     this.store =
@@ -252,6 +254,17 @@ public final class GameFlow {
   /** The interface's words in the language of the settings in force (FX_R16.09). */
   private Texts texts() {
     return languages.get(settings.language());
+  }
+
+  /** The texts of each language, knowing the keys of the shipped levels' and rule sets' names. */
+  private static Map<String, Texts> naming(Map<String, Texts> languages, GameData data) {
+    if (data == null) {
+      return languages;
+    }
+    Map<String, String> keys = data.nameKeys();
+    Map<String, Texts> named = new LinkedHashMap<>();
+    languages.forEach((language, texts) -> named.put(language, texts.naming(keys)));
+    return named;
   }
 
   /**
