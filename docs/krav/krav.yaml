@@ -2117,7 +2117,7 @@ krav:
     prio: Kan
     vag: W9
     ursprung: FS-2007
-    status: planerad
+    status: pågår
   - id: FX_R16.14
     text: "Inställningarna ska ha en tangenttestare som visar vilka tangenter som går att hålla nere samtidigt."
     prio: Bör
@@ -2136,18 +2136,21 @@ krav:
     vag: W9
     ursprung: Obekräftat
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R16.17
     text: "Gränssnittet ska använda ett medföljande typsnitt med fri licens, med å, ä, ö och tecken som ², skarpt i varje textstorlek och med siffror av samma bredd i HUD:en. Licensen ska följa med spelet och nämnas i eftertexterna."
     prio: Bör
     vag: W9
     ursprung: Obekräftat
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R16.18
     text: "Varje skärm ska vara genomgången för layout, ordval och enhetlighet på svenska och engelska, och dess texter ska få plats från 1024 × 640 på båda språken."
     prio: Bör
     vag: W9
     ursprung: Obekräftat
-    status: planerad
+    status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R16.19
     text: "Menyernas hjälprader ska nämna knapparna för den enhet spelaren styr med, tangentbord eller handkontroll."
     prio: Bör
@@ -2160,6 +2163,7 @@ krav:
     vag: W9
     ursprung: Obekräftat
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R17.01
     text: "Servern ska äga simuleringen. Klienter skickar bara sina reglage och får aldrig bestämma positioner eller träffar."
     prio: Ska

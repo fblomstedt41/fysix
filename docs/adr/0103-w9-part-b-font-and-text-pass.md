@@ -95,7 +95,7 @@ A row **Eftertexter** (Credits) in the main menu, before Avsluta, opens a screen
 
 | Change | Why |
 |---|---|
-| **The rows scroll** when the window has no room for them all (`ScreenLayout.Menu.rowsRoom`): the rows round the chosen one, with a row above saying how many more stand above, and one below how many below (`menu.rowsAbove`, `menu.rowsBelow`), which cannot be chosen; the window follows the choice | at 200 % in 1024 × 640 the settings' 27 rows and the setup's 20 reached past the key help. While the rows scroll, the text under and beside them (a level's description, a mission's campaign) is not shown: there is no room for it |
+| **The rows scroll** when the window has no room for them all (`ScreenLayout.Menu.rowsRoom`): the rows round the chosen one, with a row above saying how many more stand above, and one below how many below (`menu.rowsAbove`, `menu.rowsBelow`), which cannot be chosen; the window follows the choice | at 200 % in 1024 × 640 the settings' 26 rows and the setup's twenty or so reached past the key help. While the rows scroll, the text under and beside them (a level's description, a mission's campaign) is not shown: there is no room for it |
 | **The text beside the rows is left out where its column has under 160 pixels** at the standard size | at 200 % the column starts past the window's edge; at 150 % in 1024 × 640 it would hold a few letters and "...". No test holds this: no screen of the walk fits its rows and has so little room beside them |
 | **The rows' labels stand level**, the marker of the chosen row before them | in the new font three spaces are two pixels narrower than the marker |
 | **The help lines read "key: what it does"**, parted by a middle dot, in both languages | the Swedish and English forms differed, and three spaces part too little in the new font |
@@ -143,7 +143,7 @@ Every other test of the client logic passed with the new numbers unchanged: the 
 | the menu's backdrop stops at the key help's top | `thePauseAndTheResults…` |
 | the displays' backdrops drawn over the radar | `everyDisplay…` |
 
-The first run found the panel of a test play without a backdrop: it is added to the pane after the pane is built (`GameMatch.panes`), and now brings its own.
+The first run found the panel of a test play without a backdrop: it is added to the pane after the pane is built (`GameMatch.panes`), and now brings its own. Eight tests of the map (`MapViewTest`, `MapPicture`, `GoalKindsTest` and others through them) held that no radar is drawn over the map by an empty overlay; they now allow the displays' backdrops in it and nothing else.
 
 `HelpLinesTest` in `client-core` (FX_R16.19), in both languages: the main menu starts with the keys' help; after a step of the gamepad's stick the main menu, the setup, the settings and a match's pause (reached and paused with the gamepad alone) name its buttons and no key, the setup naming Start to go back; a key brings back the keys' help. Every help line has a gamepad's wording that names A or Start and neither Enter nor Esc, and a keyboard's that names Enter or Esc and not Start.
 
@@ -194,3 +194,36 @@ The first credits called Fysix 2 "ett spel om flygning"; `ArchitectureTest`'s ru
 | the side text kept with no room | not caught: see the table of changes |
 
 `TextWalkTest` lists `menu.rowsAbove` and `menu.rowsBelow` among the keys its walk, at the standard size, does not reach.
+
+## Images
+
+Every reference image moves: the font, the glow on the interface and the backdrops. This branch installs none; the render tests that compare with references fail until the image review approves new ones and a `golden` commit installs them, as part A's do. The probe's pictures of this branch were rendered on 2026-12-10 (the builder's scratch folder `w9b-render`, 68 pictures) and looked at by the builder: the menus, the setup, the pause and results over the world, split screens and the editor show the new font sharp, with `²`, glowing; the backdrops show as a darker panel under the results. FreeType's `Pixmap already disposed!` appears in the probe's output, from libGDX's own disposal of a generated font; it names no error and changes no picture.
+
+## Statuses
+
+| Requirement | Status | Why |
+|---|---|---|
+| FX_R16.16 | pågår, human check | the menus, displays, results and radar are drawn through the glow and in one set of colour roles and type sizes; the editor's panel takes the colours and the font but keeps VisUI's grey shapes and is not drawn through the glow; how it looks is a person's |
+| FX_R16.17 | pågår, human check | the font, its licence in the game and the credits, `²` and digits of one width are tested; sharp at every size is seen in the pictures, not tested |
+| FX_R16.18 | pågår, human check | every screen walked fits at 1024 × 640 in both languages and at every text size; whether the wording reads well is a person's |
+| FX_R16.19 | klar | `HelpLinesTest` shows the whole requirement |
+| FX_R16.20 | pågår, human check | the backdrops and their contrast over white are tested; readability in play is a person's; the flight lab's text has none |
+| FX_R16.06 | pågår | the language and text size act at once (`LanguageTest`, `TextSizeTest`) and hold or toggle is a setting; the requirement's other parts are not this part's |
+| FX_R16.09 | pågår | the shipped levels and rule sets have English names; the missions' names and briefings are Swedish in both languages, and the customer has not read the English |
+| FX_R16.10 | pågår | hold or toggle is built and tested; part A's colour vision and fewer flashes wait for a person |
+| FX_R16.13 | pågår | the credits are built and tested; the demo behind the main menu is not built |
+| FX_R16.15 | pågår | the text size acts on the menus and displays at once; the editor's panel and the flight lab keep the standard size (W5's N18) |
+
+FX_R16.16 to FX_R16.20 stay proposals the customer has not confirmed, whatever their status (`0099`).
+
+## What only a person can judge
+
+Listed for the gate in `docs/waves/W9/grindrapport.md`: whether Titillium Web suits the game and reads at every size; whether the text reads through the glow or the halo tires the eye; whether the backdrops keep the text readable in play and look right; whether the Swedish and English wording, the new help lines and the English names read well; whether 200 % is usable in a small window. The builder cannot see the game in motion or judge its feel.
+
+## Open
+
+- The demo behind the main menu (FX_R16.13).
+- The editor's panel through the glow and in B's shapes; the editor and the flight lab at the player's text size.
+- The flight lab's text over its world without a backdrop.
+- The missions' names and briefings in English.
+- Hold or toggle per player rather than for all.
