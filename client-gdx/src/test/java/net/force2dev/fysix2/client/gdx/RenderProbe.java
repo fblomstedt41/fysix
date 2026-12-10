@@ -73,9 +73,13 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *   <li>{@code world.png}: the scene after the world stage only
  *   <li>{@code norings.png}: world and distortion with no shockwave fronts
  *   <li>{@code distorted.png}: world and distortion with one front, without glow
- *   <li>{@code chain.png}: the program's standard chain (world, distortion, glow) with one front
+ *   <li>{@code chain.png}: the program's standard chain (world, light, distortion, glow) with one
+ *       front, the two lights of {@code lit.png} with the shipped haze, and the shipped glow
  *   <li>{@code screen.png}: the same frame presented at screen size with an interface marker drawn
  *       last, right on the shockwave front
+ *   <li>{@code chain-flat.png}, {@code chain-unlit.png}, {@code chain-noglow.png}: the frame of
+ *       {@code chain.png} through the same chain without its front, without its lights, and without
+ *       its glow
  *   <li>{@code lab.png}, {@code lab-dense.png}, {@code lab-wide.png}: the flight lab drawn by the
  *       program's own code from the probe's frozen data: at the start zoom, on a screen twice as
  *       dense, and zoomed out with the zoom key
@@ -291,14 +295,59 @@ public final class RenderProbe extends ApplicationAdapter {
           List.of(new WorldStage(swatches)));
     }
     renderFlash();
+    // The full chain as the game draws it (bildgranskare W9 A, D2): the front, the two lights of
+    // lit.png with the shipped haze, and the shipped glow; and the same frame without each stage's
+    // part, so that a test can see each stage act on its own.
+    FrameContext full = chainFrame();
     RenderPipeline standard = RenderPipeline.standard(WIDTH, HEIGHT, new ProbeScene());
     try {
-      standard.render(wave);
+      standard.render(full);
       write("chain.png", standard.readPixels());
       write("screen.png", presented(standard));
+      standard.render(
+          new FrameContext(WIDTH, HEIGHT, List.of(), full.lights(), full.glow(), full.colours()));
+      write("chain-flat.png", standard.readPixels());
+      standard.render(
+          new FrameContext(WIDTH, HEIGHT, full.rings(), List.of(), full.glow(), full.colours()));
+      write("chain-unlit.png", standard.readPixels());
+      Glow none = full.glow();
+      standard.render(
+          new FrameContext(
+              WIDTH,
+              HEIGHT,
+              full.rings(),
+              full.lights(),
+              new Glow(0f, 0f, none.threshold(), none.tightSpread(), none.wideSpread()),
+              full.colours()));
+      write("chain-noglow.png", standard.readPixels());
     } finally {
       standard.dispose();
     }
+  }
+
+  /**
+   * The frame of {@code chain.png} and {@code screen.png}: the front of {@code distorted.png}, the
+   * lights of {@code lit.png} with the shipped haze, and the shipped glow.
+   */
+  private static FrameContext chainFrame() {
+    ClientTuning tuning = shippedTuning();
+    List<Light> lights = new ArrayList<>();
+    for (Light light : LIGHTS) {
+      lights.add(
+          new Light(
+              light.x(),
+              light.y(),
+              light.reach(),
+              light.colour(),
+              light.strength(),
+              (float) tuning.lightHaze()));
+    }
+    return new FrameContext(
+        WIDTH,
+        HEIGHT,
+        List.of(new Ring(RING_X, RING_Y, RING_RADIUS, 18f, 14f)),
+        lights,
+        Lights.glow(tuning));
   }
 
   /** The middle of the flash in {@code flash.png}, and of player 2's ship on it. */
