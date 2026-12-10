@@ -243,7 +243,8 @@ final class AbilitiesScene implements Scene {
     double from = sim.view().ship(0).x();
     step(sim, PRESS);
     ShipState after = sim.view().ship(0);
-    out.add(Measurement.info("Hopp mot en vägg 1 e bort: sträcka", after.x() - from, "e"));
+    out.add(
+        Measurement.info("Hopp mot en vägg 1 e tjock, 50 e bort: sträcka", after.x() - from, "e"));
     out.add(
         Measurement.atLeast(
             "Hopp mot en vägg: skeppets kant kvar framför väggen",
