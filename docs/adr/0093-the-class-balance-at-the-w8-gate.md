@@ -78,6 +78,20 @@ A's share of its duels, a draw half; outside 35–65 % in bold. "Test seeds" is 
 - **Images.** The display shows a player's hull and shield as numbers ("Skrov {0}   Sköld {1}"). `game-classes.png` (`RenderProbe`, player 1 a Defender, player 2 a Scout) therefore shows the new numbers. It has no installed reference yet (`GameRenderTest` skips it until the image review approves its first one, `0089`), so no reference image moves; the image to be reviewed changes. `game-setup-bomber.png` shows the setup's rows (class, equipment, mines), not hull or shield, and should not move. Not rendered here.
 - **No code of the bots changed,** and no tactics by class: data only.
 
+## Checks run
+
+- **`./gradlew spotlessApply kravGenerate quick`** passes, and the commit hook ran `quick` again at the commit (`94182ac`). It holds `ClassValuesTest` and `ClassesAsFlownTest` (FX_R03.04's 25 %), `DeterminismTest`, `MatchDeterminismTest`, `LabTest`, `DuelBotKitTest`, `TeamKitTest`, and the client-core tests that open the game with every shipped level judged with every class (`ClassesGameTest`, `TeamClassesGameTest`, `GameSessionTest`, `WavesGameTest`).
+- **`./gradlew labb`**: the state sum after 120 s is `0x3109249f7b185a09`, as in `0090` and `0092`; `vapen-w8`'s numbers as above.
+- **`./gradlew :ai:slowTest --rerun`, the whole task, hung.** Started at 05:03 at a load average of 5–18, with other builds on the machine. By 05:12 four of its five classes had written their reports (`stege.md`, `klasser.md`, `klasser-neutral.md`, `fiender.md`, `personalities.md`), each the same as in the runs below save the line of seconds; `TeamBalanceTest` never wrote `lag.md`. The run then stood with no CPU for 9 h 41 min while the disk fell to 731 MB free (the machine swapping), until the lead builder stopped it; it wrote no test results, so it gives no verdict. Why it hung was not traced: low disk and swap under a load of up to 88 is the likeliest cause, not shown. On the lead builder's word the whole task was not run again; each class was run alone instead (`./gradlew :ai:slowTest --tests … --rerun`, one at a time, the free disk checked before each, 5.7–8.6 GB):
+
+| Class | Result | Time | What it gave |
+|---|---|---|---|
+| `ClassBalanceTest` | passes (2 tests) | 6 min 6 s (neutral 43 s, eight personalities 321 s, at a load average falling from 63 to 10) | the tables above, the same duel for duel as the first run (24 s and 295 s at a lower load) |
+| `BotLadderTest` | passes (2 tests) | 1 min 24 s (82 s in the test) | `0092`'s table "after", every cell the same; it flies fighters only |
+| `PersonalityTest` (its slow test) | passes | 6 s | `0092`'s numbers: the cautious bot fires from 543 e against 447, two cautious bots 6.6 % at close quarters against 14.9 %, the aggressive bot 76.2 shots a duel against 37.7 |
+| `EnemyLadderTest` | passes (4 tests) | 45 s | the computer's ships, no player class |
+| `TeamBalanceTest`, last and alone | passes | 8 min 49 s (527 s in the test) | team 0's share 47.6–54.0 % on every row, `0092`'s rows; it flies the cannon-only bot in fighters |
+
 ## What was not done
 
 - **The band for every named personality** (`0092`, D2 (b) and (c)) was not built or judged: no class tactics under the traits, and the play test has not been run. The table above is the data for that question.
