@@ -10,6 +10,7 @@ import net.force2dev.fysix2.format.api.CampaignDef;
 import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.HomingDef;
 import net.force2dev.fysix2.format.api.LaidMineDef;
+import net.force2dev.fysix2.format.api.LooksDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.MotherDef;
 import net.force2dev.fysix2.format.api.MusicDef;
@@ -696,11 +697,73 @@ public final class DataChecks {
               && s.kills() >= 0
               && s.losses() >= 0
               && s.ownCrashes() >= 0
-              && notNegative(s.flightSeconds()),
+              && notNegative(s.flightSeconds())
+              && s.stuntPoints() >= 0,
           source,
           where + "stats: counts not negative, and no more wins than matches");
+      ProfilesDef.Look look = p.look();
+      require(look != null, source, where + "look: the profile's looks");
+      require(
+          ProfilesDef.SHAPES.contains(look.shape()),
+          source,
+          where + "look.shape: one of " + ProfilesDef.SHAPES);
+      require(
+          ProfilesDef.FLAMES.contains(look.flame()),
+          source,
+          where + "look.flame: one of " + ProfilesDef.FLAMES);
+      require(
+          ProfilesDef.EXPLOSIONS.contains(look.explosion()),
+          source,
+          where + "look.explosion: one of " + ProfilesDef.EXPLOSIONS);
     }
     return profiles;
+  }
+
+  /**
+   * Checks what unlocks the looks (FX_R13.12, docs/adr/0106): every look of the game named once, of
+   * a kind the game has, the standard ones open from the start and every number not negative.
+   *
+   * @param looks the file's looks
+   * @param source the file's name, for the message
+   * @return the same looks
+   * @throws FormatException naming the first look that is wrong
+   */
+  public static LooksDef looks(LooksDef looks, String source) {
+    require(looks.looks() != null, source, "looks: a list of every look");
+    java.util.List<String> seen = new java.util.ArrayList<>();
+    for (int i = 0; i < looks.looks().size(); i++) {
+      LooksDef.Look look = looks.looks().get(i);
+      String where = "looks[" + i + "].";
+      require(look != null, source, where + ": a look");
+      require(
+          LooksDef.KINDS.contains(look.kind()),
+          source,
+          where + "kind: '" + look.kind() + "', one of " + LooksDef.KINDS);
+      require(
+          LooksDef.ids(look.kind()).contains(look.id()),
+          source,
+          where + "id: '" + look.id() + "', one of " + LooksDef.ids(look.kind()));
+      require(
+          !seen.contains(look.kind() + "." + look.id()),
+          source,
+          where + "id: '" + look.id() + "' is named twice");
+      seen.add(look.kind() + "." + look.id());
+      require(look.stars() >= 0, source, where + "stars: not negative");
+      require(look.stunts() >= 0, source, where + "stunts: not negative");
+      require(
+          !look.id().equals(ProfilesDef.STANDARD) || (look.stars() == 0 && look.stunts() == 0),
+          source,
+          where + "the standard look is open from the start: 0 stars and 0 stunts");
+    }
+    for (String kind : LooksDef.KINDS) {
+      for (String id : LooksDef.ids(kind)) {
+        require(
+            seen.contains(kind + "." + id),
+            source,
+            "looks: the " + kind + " '" + id + "' is missing");
+      }
+    }
+    return looks;
   }
 
   /**

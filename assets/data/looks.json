@@ -1,0 +1,14 @@
+{
+  "formatVersion" : 1,
+  "looks" : [
+    { "kind" : "shape", "id" : "standard", "stars" : 0, "stunts" : 0 },
+    { "kind" : "shape", "id" : "fins", "stars" : 3, "stunts" : 0 },
+    { "kind" : "shape", "id" : "spine", "stars" : 12, "stunts" : 0 },
+    { "kind" : "flame", "id" : "standard", "stars" : 0, "stunts" : 0 },
+    { "kind" : "flame", "id" : "white", "stars" : 0, "stunts" : 1500 },
+    { "kind" : "flame", "id" : "player", "stars" : 0, "stunts" : 6000 },
+    { "kind" : "explosion", "id" : "standard", "stars" : 0, "stunts" : 0 },
+    { "kind" : "explosion", "id" : "ring", "stars" : 6, "stunts" : 0 },
+    { "kind" : "explosion", "id" : "embers", "stars" : 6, "stunts" : 3000 }
+  ]
+}

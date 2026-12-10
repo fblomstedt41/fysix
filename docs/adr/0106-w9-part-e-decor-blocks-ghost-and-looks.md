@@ -134,3 +134,61 @@ Since W3 the game has one shared camera while the players fit in its largest vie
 ### Statuses
 
 FX_R08.17 is `klar`: the tests show the panes joining as the players come close, and splitting again, with the hysteresis from data. FX_R09.06 is `klar`: a ghost of the best lap is kept, stored, shown in Lopp when the setting says so, and drawn faint in the player's colour. How either feels in play is left to W9's play test.
+
+## Addendum, 2026-12-10: looks to unlock
+
+This step changes `format.api`: profiles format 2 (`ProfilesDef.Look`, `Profile.look`, `Stats.stuntPoints`, the lists `SHAPES`, `FLAMES`, `EXPLOSIONS`) and a new looks format 1 (`LooksDef`, `Formats.readLooks`, `data/looks.json`).
+
+### What a look is (FX_R13.12)
+
+Three kinds, as the requirement names them, three of each, the first the standard every profile has:
+
+| Kind | Looks | What it changes |
+|---|---|---|
+| ship's shape (`shape`) | `standard`, `fins`, `spine` | lines added to the class's outline: fins out and back from the two stern corners, 0.3 and 0.2 of the class's length; or a spine along the middle from 0.9 of the nose to the middle |
+| engine's flame (`flame`) | `standard`, `white`, `player` | the colour of the exhaust between its white-hot start and its red: yellow, white, or the player's own colour |
+| explosion (`explosion`) | `standard`, `ring`, `embers` | the sparks of the player's ship's explosion when it is destroyed: every way at random speeds; as many in an even ring at the fastest speed; or every way, hot in the player's colour |
+
+**Never in play.** A look is held by the profile and given to the picture (`GameView.wear`) only: the simulation, the recording and the match's setup never see one. The ship's class, outline, size and hull are its own; the flash, the smoke, the shake and the light of an explosion, and the pressure wave, are as before. An explosion is the player's ship's when a player's ship was destroyed at its place in the same step; every other explosion is drawn as always.
+
+**Players told apart as before (FX_R14.19).** A shape look adds lines and never changes the outline or the player's mark (none, a dot, a bar across, a tail behind); the test checks that every line the standard look draws, outline and mark, is drawn the same in each look. The fins leave the stern corners slanting out, where no mark is; the spine lies inside the outline along the middle, where only the bar crosses it. Every look is drawn in the player's own colour. The flame keeps the white start and the red and grey after, so FX_R14.07's words stay true; an own-colour flame is the player's own colour, never another's. Whether a player wearing a look is ever taken for another, only the play test can say.
+
+### What unlocks a look
+
+`data/looks.json`, **looks format 1**: every look of the game once, with the fewest stars won in missions and points of aerobatics flown that open it; both must be reached. The standard looks are open from the start; the check refuses a look the game lacks, one named twice, one left out, a negative number, and a standard look that asks anything. The builder's first values:
+
+| Look | Stars | Points of aerobatics |
+|---|---|---|
+| fins | 3 | 0 |
+| spine | 12 | 0 |
+| white-hot flame | 0 | 1500 |
+| own-colour flame | 0 | 6000 |
+| ring explosion | 6 | 0 |
+| embers explosion | 6 | 3000 |
+
+A sling is 100 points and a whole lap round a body 200 (tuning, `0070`), so 1500 is about a dozen stunts. The stars are the profile's best stars over the game's missions, as its page already shows them (`Progress.allStars`). The points of aerobatics were counted per match only; a profile now keeps their sum (`Stats.stuntPoints`), added at the end of each match played with it, as its other numbers are.
+
+### Chosen in the profile
+
+The profile's page has three new rows after *Ta tangenterna från spelare*: *Skeppsform*, *Motorflamma* and *Explosion*; each steps through the looks of its kind that the profile has open, and the choice is saved in `profiler.json` at once. Two new lines tell the profile's points of aerobatics and the next look to unlock: of the looks not yet open, the one that asks the fewest stars, then the fewest points. *Ta bort* moves from row 3 to row 6. A profile file that names a look not open (one written elsewhere) is drawn in the standard look of that kind.
+
+**Profiles format 2:** `Profile.look` and `Stats.stuntPoints`; `ProfilesV1ToV2` gives a profile of version 1 the standard looks and no points, and refuses a version 1 file naming either; `format/src/test/resources/profiles/v1/profiler.json` is the version 1 sample (W5's). The profile file is not frozen (`0098`); no profile file is shipped.
+
+### Tests
+
+- `LooksFormatTest` (`format`): a profile of version 1 has the standard looks and no points, and one naming a look is refused; a profile's looks and points written and read back, and a look the game lacks refused and named; the shipped looks file names every look once in the game's order, the standard ones open; a looks file with a look twice, one missing, one the game lacks, a kind it lacks or a negative number refused and named.
+- `LooksTest` (`client-core`): a look opens at the stars and points the data asks, both; what is worn falls back to the standard; the next look; the profile's page steps through the open looks only and the file keeps the choice and the points; a match's aerobatics counted for the profile; a shape adds two fins or one spine for each outline and keeps every line of the standard look, for each of the four players; the flame in the chosen colour between the white nozzle and the red; a player's ship explodes in its style and any other explosion as always.
+- `TextWalkTest` lists the looks' texts among those the walk does not reach (it makes no profile; `LooksTest` reaches them in Swedish); `TextKeysTest` finds each named whole in `GameFlow`; `AudioTest` finds `data/looks.json` in `docs/material.md`.
+
+| Fault | Caught by |
+|---|---|
+| a look opened by stars alone | `aLookOpensAtTheStars…`, `theProfilesPageOffers…` |
+| the own-colour flame burning yellow | `theFlameBurnsInTheChosenColour…` |
+| `ProfilesV1ToV2` left out | both `LooksFormatTest` tests of profiles |
+| a shape look drawn instead of the outline | `aShapeAddsLinesToTheOutline…` |
+| every explosion in the first player's style | `aPlayersShipExplodesInItsStyle…` |
+| the page stepping through every look, open or not | `theProfilesPageOffers…` |
+
+### Status
+
+FX_R13.12 stays `pågår`. Shown: the looks, what unlocks them, the choice in the profile, and that each is drawn as chosen. Not shown by a test: a whole match played with a profile in which stunts are flown, ending with the points in the profile's file. The steps are tested apart: the match's points (`theMatchsAerobaticsAreCounted…`), and their sum in the profile file (`LooksFormatTest`). `GameFlow.keepProfileStats` joins them in one line, which no test drives. Whether the looks are worth unlocking only a person can judge (`docs/waves/W9/grindrapport.md`).

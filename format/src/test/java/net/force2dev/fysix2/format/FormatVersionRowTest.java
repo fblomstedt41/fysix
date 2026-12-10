@@ -46,6 +46,7 @@ class FormatVersionRowTest {
     CONSTANT_OF.put("uppdrag", "MISSION");
     CONSTANT_OF.put("kampanj", "CAMPAIGN");
     CONSTANT_OF.put("framsteg", "PROGRESS");
+    CONSTANT_OF.put("utseenden", "LOOKS");
     CONSTANT_OF.put("ranglista", "RANKING");
     CONSTANT_OF.put("ställningsregler", "STANDINGS");
     CONSTANT_OF.put("personligheter", "PERSONALITIES");

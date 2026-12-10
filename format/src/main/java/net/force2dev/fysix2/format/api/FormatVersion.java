@@ -82,8 +82,13 @@ public final class FormatVersion {
    */
   public static final int RECORDS = 2;
 
-  /** The players' profiles format this build writes. */
-  public static final int PROFILES = 1;
+  /**
+   * The players' profiles format this build writes. Version 2 keeps their looks (docs/adr/0106).
+   */
+  public static final int PROFILES = 2;
+
+  /** The format of what unlocks the looks, {@code data/looks.json} (docs/adr/0106). */
+  public static final int LOOKS = 1;
 
   /** The format of the interface's texts, one file per language, that this build reads. */
   public static final int TEXTS = 1;

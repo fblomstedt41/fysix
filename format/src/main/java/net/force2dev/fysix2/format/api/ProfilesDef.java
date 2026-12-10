@@ -18,6 +18,27 @@ public record ProfilesDef(int formatVersion, List<Profile> profiles) {
    */
   public static final List<String> COLOURS = List.of("green", "yellow", "white", "red");
 
+  /** The standard look of each kind, which every profile has open (FX_R13.12). */
+  public static final String STANDARD = "standard";
+
+  /**
+   * The ships' shapes a profile can choose (FX_R13.12, docs/adr/0106): lines drawn on the class's
+   * outline, which keeps its outline and the player's mark: none, fins at the stern, or a spine
+   * from the nose.
+   */
+  public static final List<String> SHAPES = List.of(STANDARD, "fins", "spine");
+
+  /**
+   * The colours of the engine's flame: the standard yellow, white-hot, or the player's own colour.
+   */
+  public static final List<String> FLAMES = List.of(STANDARD, "white", "player");
+
+  /**
+   * The styles of the ship's explosion: sparks every way, a ring of sparks, or embers in the
+   * player's colour.
+   */
+  public static final List<String> EXPLOSIONS = List.of(STANDARD, "ring", "embers");
+
   /** Copies the list; a file without one is wrong. */
   public ProfilesDef {
     if (profiles == null) {
@@ -33,9 +54,40 @@ public record ProfilesDef(int formatVersion, List<Profile> profiles) {
    * @param colour the colour the player flies in: one of {@link #COLOURS}
    * @param controls the player's keys and how a gamepad steers, as in the settings
    * @param stats what the player has done in the matches played with the profile
+   * @param look the looks the player has chosen (FX_R13.12); since version 2, standard for a
+   *     profile of version 1
    */
   public record Profile(
-      String name, String colour, SettingsDef.PlayerControlsDef controls, Stats stats) {}
+      String name, String colour, SettingsDef.PlayerControlsDef controls, Stats stats, Look look) {
+
+    /**
+     * A profile with the standard looks.
+     *
+     * @param name the player's name
+     * @param colour the colour the player flies in
+     * @param controls the player's keys
+     * @param stats what the player has done
+     */
+    public Profile(
+        String name, String colour, SettingsDef.PlayerControlsDef controls, Stats stats) {
+      this(name, colour, controls, stats, Look.STANDARD);
+    }
+  }
+
+  /**
+   * The looks a player has chosen, which change the picture and never the play (FX_R13.12,
+   * docs/adr/0106).
+   *
+   * @param shape one of {@link #SHAPES}
+   * @param flame one of {@link #FLAMES}
+   * @param explosion one of {@link #EXPLOSIONS}
+   */
+  public record Look(String shape, String flame, String explosion) {
+
+    /** The standard of each kind. */
+    public static final Look STANDARD =
+        new Look(ProfilesDef.STANDARD, ProfilesDef.STANDARD, ProfilesDef.STANDARD);
+  }
 
   /**
    * What a player has done, added up over the matches played with the profile.
@@ -48,6 +100,8 @@ public record ProfilesDef(int formatVersion, List<Profile> profiles) {
    * @param losses the times the player's ship was destroyed
    * @param ownCrashes the times the player crashed into something on its own
    * @param flightSeconds the seconds flown
+   * @param stuntPoints the points of the aerobatics flown (FX_R13.05), which unlock looks
+   *     (FX_R13.12); since version 2
    */
   public record Stats(
       int matches,
@@ -57,10 +111,35 @@ public record ProfilesDef(int formatVersion, List<Profile> profiles) {
       int kills,
       int losses,
       int ownCrashes,
-      double flightSeconds) {
+      double flightSeconds,
+      int stuntPoints) {
 
     /** Nothing done yet. */
-    public static final Stats NONE = new Stats(0, 0, 0, 0, 0, 0, 0, 0);
+    public static final Stats NONE = new Stats(0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+    /**
+     * What a player has done, without points of aerobatics, as version 1 kept it.
+     *
+     * @param matches the matches played to their end
+     * @param wins the matches won
+     * @param shotsFired the shots fired
+     * @param hits the shots that hit a ship
+     * @param kills the ships destroyed
+     * @param losses the times the player's ship was destroyed
+     * @param ownCrashes the times the player crashed into something on its own
+     * @param flightSeconds the seconds flown
+     */
+    public Stats(
+        int matches,
+        int wins,
+        int shotsFired,
+        int hits,
+        int kills,
+        int losses,
+        int ownCrashes,
+        double flightSeconds) {
+      this(matches, wins, shotsFired, hits, kills, losses, ownCrashes, flightSeconds, 0);
+    }
 
     /**
      * These and another match's together.
@@ -77,7 +156,8 @@ public record ProfilesDef(int formatVersion, List<Profile> profiles) {
           kills + match.kills,
           losses + match.losses,
           ownCrashes + match.ownCrashes,
-          flightSeconds + match.flightSeconds);
+          flightSeconds + match.flightSeconds,
+          stuntPoints + match.stuntPoints);
     }
   }
 }

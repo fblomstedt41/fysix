@@ -16,6 +16,7 @@ import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.format.api.GateDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
@@ -135,6 +136,12 @@ public final class GameView {
 
   private final double[] factor;
   private final Particles particles = new Particles(MAX_PARTICLES, 1L);
+
+  /** Each slot's looks (FX_R13.12): the standard until the players' profiles say otherwise. */
+  private List<ProfilesDef.Look> worn = List.of();
+
+  /** The players' ships destroyed in the events of this frame. */
+  private final List<SimEvent.Destroyed> destroyed = new ArrayList<>();
 
   /** The laps of a race as they are flown, and the best lap's ghost (FX_R09.06). */
   private final Ghost ghost;
@@ -327,6 +334,13 @@ public final class GameView {
     }
     waveBanner = Math.max(0, waveBanner - seconds);
     cameraLeft = Math.max(0, cameraLeft - seconds);
+    // Which explosions are a player's ship's, for the style of its explosion (FX_R13.12).
+    destroyed.clear();
+    for (SimEvent event : events) {
+      if (event instanceof SimEvent.Destroyed gone && gone.slot() < players.size()) {
+        destroyed.add(gone);
+      }
+    }
     for (SimEvent event : events) {
       switch (event) {
         case SimEvent.MissionText text -> missionText.show(text.text());
@@ -402,7 +416,8 @@ public final class GameView {
             state,
             (status.afterburner() ? afterburnerFactor : state.thrust()) * particleShare,
             seconds,
-            tuning);
+            tuning,
+            flame(slot));
       }
       int player = players.get(slot);
       boolean person = !bots.get(slot);
@@ -458,6 +473,17 @@ public final class GameView {
     lift = AutoZoom.approach(lift, target.lift(), seconds, tuning, pace);
     anyoneFiring = false;
     split = splitFromStart || splitAfter(split, shared, tuning);
+  }
+
+  /**
+   * The points a player's aerobatics have given in the match, which a profile keeps to unlock looks
+   * (FX_R13.05, FX_R13.12).
+   *
+   * @param slot the player's slot
+   * @return the sum
+   */
+  public int stuntPoints(int slot) {
+    return stunts.points(slot);
   }
 
   /**
@@ -537,14 +563,29 @@ public final class GameView {
       flashes.add(
           x, y, tuning.explosionFlashRadius() * size, tuning.explosionFlashLife(), flashShare);
     }
-    particles.emitBurst(
-        x,
-        y,
-        0,
-        0,
-        (int) Math.round(tuning.explosionSparks() * size * particleShare),
-        tuning.explosionSparkSpeed() * size,
-        tuning.explosionSparkLife());
+    int sparks = (int) Math.round(tuning.explosionSparks() * size * particleShare);
+    int owner = owner(explosion);
+    String style =
+        owner < 0 || owner >= worn.size() ? ProfilesDef.STANDARD : worn.get(owner).explosion();
+    switch (style) {
+      case "ring" ->
+          // A ring of sparks, as many, at the fastest spark's speed (docs/adr/0106).
+          particles.emitRing(
+              x, y, sparks, tuning.explosionSparkSpeed() * size, tuning.explosionSparkLife());
+      case "embers" ->
+          particles.emitBurst(
+              x,
+              y,
+              0,
+              0,
+              sparks,
+              tuning.explosionSparkSpeed() * size,
+              tuning.explosionSparkLife(),
+              GameScene.colour(looks, owner));
+      default ->
+          particles.emitBurst(
+              x, y, 0, 0, sparks, tuning.explosionSparkSpeed() * size, tuning.explosionSparkLife());
+    }
     particles.emitSmoke(
         x,
         y,
@@ -559,6 +600,23 @@ public final class GameView {
       shake[pane] = Math.max(shake[pane], tuning.shakeAmplitude() * size * near * shakeShare);
     }
   }
+
+  /**
+   * The player's slot whose ship an explosion is, when a player's ship was destroyed where it
+   * happened in the same step; -1 for any other explosion.
+   */
+  private int owner(SimEvent.Exploded explosion) {
+    for (SimEvent.Destroyed gone : destroyed) {
+      if (gone.tick() == explosion.tick()
+          && Math.hypot(gone.x() - explosion.x(), gone.y() - explosion.y()) < SAME_PLACE) {
+        return gone.slot();
+      }
+    }
+    return -1;
+  }
+
+  /** How near, in e, an explosion must be to a destroyed ship to be that ship's. */
+  private static final double SAME_PLACE = 1e-6;
 
   /**
    * How far a pane's camera is thrown about now (FX_R08.15).
@@ -853,6 +911,7 @@ public final class GameView {
             beamLines(),
             looks,
             predicted,
+            worn,
             level.decor(),
             width,
             height,
@@ -1325,5 +1384,26 @@ public final class GameView {
   void dress(List<Integer> looks, List<String> names) {
     this.looks = List.copyOf(looks);
     this.names = new ArrayList<>(names);
+  }
+
+  /**
+   * Draws each slot in the looks its player has chosen and unlocked: the ship's shape, the colour
+   * of its engine's flame and the style of its explosion (FX_R13.12, docs/adr/0106). They change
+   * the picture only; the simulation is given none of them.
+   *
+   * @param worn each slot's looks, the standard for a slot without a profile
+   */
+  public void wear(List<ProfilesDef.Look> worn) {
+    this.worn = List.copyOf(worn);
+  }
+
+  /** The colour between white and red of a slot's exhaust and sparks, by its flame's look. */
+  private Palette flame(int slot) {
+    String look = slot < worn.size() ? worn.get(slot).flame() : ProfilesDef.STANDARD;
+    return switch (look) {
+      case "white" -> Palette.WHITE;
+      case "player" -> GameScene.colour(looks, slot);
+      default -> Palette.YELLOW;
+    };
   }
 }

@@ -111,7 +111,9 @@ final class ProfileStore {
   void record(int i, ProfilesDef.Stats match) {
     ProfilesDef.Profile p = profiles.get(i);
     profiles.set(
-        i, new ProfilesDef.Profile(p.name(), p.colour(), p.controls(), p.stats().plus(match)));
+        i,
+        new ProfilesDef.Profile(
+            p.name(), p.colour(), p.controls(), p.stats().plus(match), p.look()));
     save();
   }
 

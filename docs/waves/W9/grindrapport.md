@@ -13,6 +13,15 @@ The plan's human check for W9 is "Ljud och känsla. Paketet går på en annan da
 
 The values are in `assets/data/audio.json` and the parameter files under `assets/sounds/` and `assets/music/`; `./gradlew sounds` remakes the files after a change.
 
+## Part E: what only a person can judge
+
+Part E (`docs/adr/0106`) leaves these questions to W9's human check and play test. The tests show the decor's layers, speeds, order and strength, the ghost's place and the looks' lines and colours; they cannot show how any of it looks or feels.
+
+- **FX_R07.03.18, FX_R07.11, decor.** In a level with decor behind and in front of the field, does the decor read as far behind and near in front as the camera moves? Is it ever taken for a wall, a planet or a ship, at play zoom and under the glow? Does decor in front of the field hide a ship or a shot too much? No shipped level has decor yet; the probe pictures `decor.png` and `editor-decor.png` show a test level's.
+- **FX_R11.18, decor in the editor.** Are the two tools (keys 8 and 9) and the decor's fields easy to use, and is it clear on the canvas what lies behind and what in front?
+- **FX_R13.12, looks.** Are the fins, the spine, the white-hot and own-colour flames and the ring and ember explosions worth unlocking, and are the players still told apart by colour and mark when they wear them? Are the thresholds in `assets/data/looks.json` (3, 6 and 12 stars; 1500, 3000 and 6000 points of aerobatics) fair?
+- **Not requirements, but for the play test:** whether the ghost of the best lap (`ghost.strength` 0.3) is ever taken for a ship; whether the cut between one pane and two (`camera.joinShare` 0.8) is too abrupt.
+
 ## Signatures
 
 None yet.

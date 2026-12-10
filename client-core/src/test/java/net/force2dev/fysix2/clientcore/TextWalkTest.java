@@ -1064,6 +1064,23 @@ class TextWalkTest {
               "profile.stats2",
               "profile.stats3",
               "profile.stats4",
+              // The profile's looks and what unlocks them, in Swedish: LooksTest
+              // (docs/adr/0106). The walk makes no profile.
+              "profile.shape",
+              "profile.flame",
+              "profile.explosion",
+              "profile.stunts",
+              "profile.nextLook",
+              "profile.allLooks",
+              "look.shape.standard",
+              "look.shape.fins",
+              "look.shape.spine",
+              "look.flame.standard",
+              "look.flame.white",
+              "look.flame.player",
+              "look.explosion.standard",
+              "look.explosion.ring",
+              "look.explosion.embers",
               // The colours for red-green and for blue-yellow colour vision:
               // ColourVisionSettingTest.
               "vision.redGreen",

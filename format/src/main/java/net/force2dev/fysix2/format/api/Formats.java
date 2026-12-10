@@ -18,6 +18,7 @@ import net.force2dev.fysix2.format.internal.LevelV7ToV8;
 import net.force2dev.fysix2.format.internal.LevelV8ToV9;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.PersonalitiesV1ToV2;
+import net.force2dev.fysix2.format.internal.ProfilesV1ToV2;
 import net.force2dev.fysix2.format.internal.RecordsV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV2ToV3;
@@ -264,9 +265,25 @@ public final class Formats {
    * @throws FormatException naming the file and the field when it is wrong
    */
   public static ProfilesDef readProfiles(InputStream in, String source) {
+    // Version 1 to 2: the standard looks, and no points of aerobatics (docs/adr/0106).
     return DataChecks.profiles(
-        JsonCodec.read(in, source, ProfilesDef.class, NO_MIGRATIONS, FormatVersion.PROFILES),
+        JsonCodec.read(
+            in, source, ProfilesDef.class, List.of(new ProfilesV1ToV2()), FormatVersion.PROFILES),
         source);
+  }
+
+  /**
+   * Reads what unlocks the looks a profile can choose, {@code data/looks.json} (FX_R13.12,
+   * docs/adr/0106).
+   *
+   * @param in the JSON text
+   * @param source the file's name, for error messages
+   * @return the looks
+   * @throws FormatException naming the file and the field when it is wrong
+   */
+  public static LooksDef readLooks(InputStream in, String source) {
+    return DataChecks.looks(
+        JsonCodec.read(in, source, LooksDef.class, NO_MIGRATIONS, FormatVersion.LOOKS), source);
   }
 
   /**

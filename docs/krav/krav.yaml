@@ -824,6 +824,7 @@ krav:
     vag: W9
     ursprung: FS-2007
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R07.04
     text: "Varje egenskap som lagras i en banfil ska ha verkan i spelet och gå att ändra i editorn. Fält som läses in men inte används får inte förekomma."
     prio: Ska
@@ -872,6 +873,7 @@ krav:
     vag: W9
     ursprung: FS-2007
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R07.12
     text: "Stora skepp ska kunna ha en egen svag gravitation."
     prio: Kan
@@ -1634,6 +1636,7 @@ krav:
     vag: W9
     ursprung: FS-2007
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R11.19
     text: "Kampanjer ska sättas ihop i editorn: ordning, upplåsning och texter."
     prio: Bör
@@ -1844,6 +1847,7 @@ krav:
     vag: W9
     ursprung: Granskning
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R14.01
     text: "En tryckvåg ska vara en händelse i simuleringen med centrum, energi, frontfart, frontbredd och största radie. Den ska skapas en gång per explosion."
     prio: Ska
