@@ -1,4 +1,5 @@
-# Runs the same Gradle tasks as the local hooks. Not yet exercised: the repository has no remote.
+# Runs the same Gradle tasks as the local hooks, and builds the package on each system (job
+# package). Not yet exercised: the repository has no remote.
 # Known gaps to settle when a remote is added (see docs/genomforandeplan.md, section 9):
 #  - render tests need a display; on Linux they are expected to need xvfb and software OpenGL,
 #    and reference images per platform. Until that is proven the render job may fail.

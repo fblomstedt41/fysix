@@ -2,7 +2,8 @@ import org.gradle.internal.os.OperatingSystem
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-// The program a player starts. Only window set-up lives here.
+// The program a player starts: its window and the start check of its package, and the tasks that
+// package it, check the package and measure the frame time (docs/adr/0102).
 plugins {
   id("fysix.gdx-module")
   application
@@ -224,6 +225,15 @@ tasks.register("packageCheck") {
       }
       val text = if (report.exists()) report.readText() else "(no report)"
       logger.lifecycle(text)
+      // libGDX and GLFW write their own errors past the game's log, to the program's output.
+      val unlogged =
+          output.readLines().filter { line ->
+            listOf("Exception", "GLFW Error", "ERROR").any { line.contains(it) }
+          }
+      if (unlogged.isNotEmpty()) {
+        throw GradleException(
+            "The packaged game wrote errors past its log ($output):\n" + unlogged.joinToString("\n"))
+      }
       if (process.exitValue() != 0) {
         throw GradleException(
             "The start check of the package failed (exit ${process.exitValue()}): $report, $output")

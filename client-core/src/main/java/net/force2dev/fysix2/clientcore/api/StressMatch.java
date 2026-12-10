@@ -191,12 +191,17 @@ public final class StressMatch {
     while (particles.count() < PARTICLES) {
       // Spread over the level by two primes, so that they lie all over the picture.
       long n = particlesSet++;
+      int before = particles.count();
       particles.emitSmoke(
           (double) ((n * 7919L) % (long) level.width()),
           (double) ((n * 104_729L) % (long) level.height()),
           1,
           60,
           PARTICLE_LIFE);
+      if (particles.count() == before) {
+        throw new IllegalStateException(
+            "the picture's particle store holds fewer than " + PARTICLES + ": " + before);
+      }
     }
   }
 
