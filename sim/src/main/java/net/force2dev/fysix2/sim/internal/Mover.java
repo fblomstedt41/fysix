@@ -31,7 +31,7 @@ final class Mover {
    * step is the object lying against the surface, not hitting it: it does not bounce and is not
    * reported.
    */
-  private static final double RESTING_FACTOR = 2.0;
+  static final double RESTING_FACTOR = 2.0;
 
   private static final int PUSH_OUT_PASSES = 4;
 
@@ -55,6 +55,18 @@ final class Mover {
   double y;
   double vx;
   double vy;
+
+  /**
+   * How fast the circle turns, in radians per second counter clockwise, and its moment of inertia
+   * as a share of its mass times its radius squared; 0 for a circle that does not turn, a ship. A
+   * circle that turns is turned by the friction where it touches (FX_R04.25, docs/adr/0104).
+   */
+  double spin;
+
+  double inertia;
+
+  /** The radius of the circle being moved. */
+  private double radius;
 
   // The earliest contact found by the current search.
   /** The speed the object gained from gravity and thrust in this step. */
@@ -115,6 +127,7 @@ final class Mover {
    */
   void move(double radius, double forceSpeed, ContactListener listener) {
     this.forceSpeed = forceSpeed;
+    this.radius = radius;
     touchedBody = NONE;
     touchedWall = false;
     touchSpeed = 0;
@@ -288,15 +301,59 @@ final class Mover {
     // lying still loses little; it can never be turned around.
     double tangentX = rvx - normalSpeed * hitNormalX;
     double tangentY = rvy - normalSpeed * hitNormalY;
-    double tangentSpeed = StrictMath.sqrt(tangentX * tangentX + tangentY * tangentY);
-    double loss = StrictMath.min(tangentSpeed, friction * (impact + bounceSpeed));
-    double keep = tangentSpeed > 0 ? (tangentSpeed - loss) / tangentSpeed : 0;
-    touchSlide = tangentSpeed - loss;
-    vx = surfaceVx + tangentX * keep + bounceSpeed * hitNormalX;
-    vy = surfaceVy + tangentY * keep + bounceSpeed * hitNormalY;
+    double along = tangentX * -hitNormalY + tangentY * hitNormalX;
+    boolean still = resting && StrictMath.abs(along) < REPORT_SPEED;
+    if (inertia > 0 && radius > 0 && still) {
+      // Lying on the surface and all but still: at rest, as before W9, and not turned by the
+      // jitter of its contacts (docs/adr/0104, the flight-lab review's D1).
+      spin = 0;
+    }
+    if (inertia > 0 && radius > 0 && !still) {
+      slideAndTurn(rvx, rvy, friction * (impact + bounceSpeed));
+      vx = surfaceVx + touchSlide * -hitNormalY + bounceSpeed * hitNormalX;
+      vy = surfaceVy + touchSlide * hitNormalX + bounceSpeed * hitNormalY;
+      touchSlide = StrictMath.abs(touchSlide);
+    } else {
+      double tangentSpeed = StrictMath.sqrt(tangentX * tangentX + tangentY * tangentY);
+      double loss = StrictMath.min(tangentSpeed, friction * (impact + bounceSpeed));
+      double keep = tangentSpeed > 0 ? (tangentSpeed - loss) / tangentSpeed : 0;
+      touchSlide = tangentSpeed - loss;
+      vx = surfaceVx + tangentX * keep + bounceSpeed * hitNormalX;
+      vy = surfaceVy + tangentY * keep + bounceSpeed * hitNormalY;
+    }
     if (!resting && impact >= REPORT_SPEED) {
       listener.contact(hitIsBody, hitIsBody ? hitIndex : walls.wallOf[hitIndex], x, y, impact);
     }
+  }
+
+  /**
+   * Friction on a circle that turns (FX_R04.25, docs/adr/0104). It first acts against the slip of
+   * the point that touches, which is the speed along the surface less the spin times the radius: it
+   * takes from the speed along the surface and gives to the spin, never more than stops the slip. A
+   * disc that strikes a surface at a slant leaves it turning. What the friction has left once the
+   * point no longer slips slows the rolling, as it slowed a sliding object before W9: a stone lying
+   * on a planet comes to rest, rolling as it stops, and the speed along the surface is what it was
+   * without the turn but where a spin drives it. Leaves the speed along the surface, signed along
+   * the tangent (-ny, nx), in {@link #touchSlide}.
+   *
+   * @param rvx the velocity against the surface, before the contact
+   * @param most the most the friction may take from the speed along the surface
+   */
+  private void slideAndTurn(double rvx, double rvy, double most) {
+    double along = rvx * -hitNormalY + rvy * hitNormalX;
+    double slip = along - spin * radius;
+    // A push along the surface changes the slip by itself and by the turn it gives: 1 + 1/k.
+    double change = StrictMath.min(StrictMath.abs(slip) / (1 + 1 / inertia), most);
+    double push = slip > 0 ? -change : change;
+    along += push;
+    spin -= push / (inertia * radius);
+    double left = most - change;
+    if (left > 0) {
+      // It rolls: what is left of the friction slows it, and it goes on rolling.
+      along = along > 0 ? StrictMath.max(0, along - left) : StrictMath.min(0, along + left);
+      spin = along / radius;
+    }
+    touchSlide = along;
   }
 
   /**

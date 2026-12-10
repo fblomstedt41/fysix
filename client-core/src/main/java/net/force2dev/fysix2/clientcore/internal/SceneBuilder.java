@@ -327,11 +327,16 @@ public final class SceneBuilder {
                 Palette.WHITE,
                 Palette.GREY));
       } else {
-        // An asteroid is drawn as its outline (FX_R07.03.04).
+        // An asteroid is drawn as its outline (FX_R07.03.04), turned as far as it has turned
+        // (FX_R04.25, docs/adr/0104).
+        double turn = free.angle() + free.spin() * ahead;
+        double cos = Math.cos(turn);
+        double sin = Math.sin(turn);
         float[] xy = new float[free.shape().size() * 2];
         for (int k = 0; k < free.shape().size(); k++) {
-          xy[k * 2] = camera.screenX(fx + free.shape().get(k).x(), screenWidth);
-          xy[k * 2 + 1] = camera.screenY(fy + free.shape().get(k).y(), screenHeight);
+          Point p = free.shape().get(k);
+          xy[k * 2] = camera.screenX(fx + p.x() * cos - p.y() * sin, screenWidth);
+          xy[k * 2 + 1] = camera.screenY(fy + p.x() * sin + p.y() * cos, screenHeight);
         }
         out.add(new DrawList.Polyline(xy, true, Palette.WHITE, Palette.GREY));
       }
