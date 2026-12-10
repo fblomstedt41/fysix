@@ -149,7 +149,7 @@ final class TeamTasks {
       case "flag" -> flagTask(f, view, slot, ship, me, aim, near, teams);
       case "collect" -> collectTask(f, view, slot, ship, me, aim, near, teams);
       case "ball" -> ballTask(f, view, slot, ship, me, aim, near, teams);
-      case "hold" -> holdTask(f, view, ship, me, aim, near, teams);
+      case "hold" -> holdTask(f, view, slot, ship, me, aim, near, teams);
       default -> f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
     };
   }
@@ -505,44 +505,48 @@ final class TeamTasks {
   }
 
   /**
-   * Håll zonen (FX_R09.01.09): to the nearest zone, to a place midway between its radii; there it
-   * holds, and attacks a ship of another team within notice. A zone that goes round with its moon
-   * it holds in the moon's frame: it matches the moon's velocity and closes on its place in the
-   * zone at most at the cruise speed, so it leads the zone rather than trailing it (docs/adr/0092).
+   * Håll zonen (FX_R09.01.09): to the zone it holds or contests ({@link #zoneFor}), to a place
+   * midway between its radii; there it holds, and attacks a ship of another team within notice with
+   * a line of fire clear of the bodies. A ship of another team in the zone that it cannot shoot at
+   * so, beyond notice or behind a body, it contests: it goes round the zone toward that ship rather
+   * than sitting where it is, so that a shared zone, which scores for nobody, is fought over
+   * (docs/adr/0096). A zone that goes round with its moon it holds in the moon's frame: it matches
+   * the moon's velocity and closes on its place in the zone at most at the cruise speed, so it
+   * leads the zone rather than trailing it (docs/adr/0092).
    */
   private static PlayerInput holdTask(
       Flier f,
       WorldView view,
+      int slot,
       ShipState ship,
       ShipStatus me,
       double aim,
       double near,
       TeamStatus teams) {
-    ZoneStatus best = null;
-    double bestOff = Double.MAX_VALUE;
-    for (ZoneStatus zone : teams.zones()) {
-      double d = StrictMath.hypot(ship.x() - zone.x(), ship.y() - zone.y());
-      double off = StrictMath.abs(d - (zone.inner() + zone.outer()) / 2);
-      if (off < bestOff) {
-        bestOff = off;
-        best = zone;
-      }
-    }
+    ZoneStatus best = zoneFor(view, slot, ship, me.team(), teams, f.values());
     if (best == null) {
       return f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
     }
-    double[] out = unit(ship.x() - best.x(), ship.y() - best.y());
+    double d = StrictMath.hypot(ship.x() - best.x(), ship.y() - best.y());
+    boolean inside = d >= best.inner() && d <= best.outer();
+    int rival = inside ? rivalIn(view, me.team(), ship, best) : -1;
+    if (inside
+        && f.target() >= 0
+        && near < f.values().notice()
+        && (rival < 0 || clearOfBodies(view, ship, view.ship(f.target())))) {
+      return f.attacking(view, ship, me, aim);
+    }
+    // Contesting, its place in the zone is on the side of the ship it contests; else on its own.
+    double[] out =
+        rival >= 0
+            ? unit(view.ship(rival).x() - best.x(), view.ship(rival).y() - best.y())
+            : unit(ship.x() - best.x(), ship.y() - best.y());
     if (out[0] == 0 && out[1] == 0) {
       out = new double[] {0, 1};
     }
     double middle = (best.inner() + best.outer()) / 2;
     double px = best.x() + out[0] * middle;
     double py = best.y() + out[1] * middle;
-    double d = StrictMath.hypot(ship.x() - best.x(), ship.y() - best.y());
-    boolean inside = d >= best.inner() && d <= best.outer();
-    if (inside && f.target() >= 0 && near < f.values().notice()) {
-      return f.attacking(view, ship, me, aim);
-    }
     f.onTask();
     BodyState carrier = moving(view, best.x(), best.y());
     if (carrier != null) {
@@ -554,10 +558,128 @@ final class TeamTasks {
     Vec2 pullThere = view.gravityAt(px, py);
     double inward = -(pullThere.x() * out[0] + pullThere.y() * out[1]);
     if (inward > f.values().orbitPull() && still(view, best.x(), best.y())) {
-      // A zone round what pulls hard is held in an orbit: standing still there, it would fall.
-      return orbit(f, view, ship, me, best.x(), best.y(), middle);
+      // A zone round what pulls hard is held in an orbit: standing still there, it would fall. To
+      // contest it goes round the way that is shorter to the ship it contests.
+      double sense = 0;
+      if (rival >= 0) {
+        ShipState other = view.ship(rival);
+        double rx = ship.x() - best.x();
+        double ry = ship.y() - best.y();
+        sense = rx * (other.y() - best.y()) - ry * (other.x() - best.x()) < 0 ? -1 : 1;
+      }
+      return orbit(f, view, ship, me, best.x(), best.y(), middle, sense);
     }
     return f.steer(ship, me, px, py, view.gravityAt(ship.x(), ship.y()));
+  }
+
+  /**
+   * The zone a ship of Håll zonen goes to (docs/adr/0096). One in a zone its team holds, with no
+   * other ship of its team there, keeps it. Of a team of two or more, one ship of each of the bots'
+   * {@code defendEvery}, by slot and the first among them, holds the zone nearest it; the others go
+   * to contest the nearest zone that another team holds alone, when there is one, so that a team
+   * does not sit on its zone while the other team sits on another. Otherwise the nearest zone.
+   */
+  private static ZoneStatus zoneFor(
+      WorldView view,
+      int slot,
+      ShipState ship,
+      int team,
+      TeamStatus teams,
+      BotsDef.Behaviour values) {
+    ZoneStatus nearest = null;
+    double nearestOff = Double.MAX_VALUE;
+    ZoneStatus theirs = null;
+    double theirsDistance = Double.MAX_VALUE;
+    for (ZoneStatus zone : teams.zones()) {
+      double d = StrictMath.hypot(ship.x() - zone.x(), ship.y() - zone.y());
+      if (zone.holder() == team && d >= zone.inner() && d <= zone.outer()) {
+        if (aloneOfTeamIn(view, slot, team, zone)) {
+          return zone;
+        }
+      }
+      double off = StrictMath.abs(d - (zone.inner() + zone.outer()) / 2);
+      if (off < nearestOff) {
+        nearestOff = off;
+        nearest = zone;
+      }
+      if (zone.holder() >= 0 && zone.holder() != team && d < theirsDistance) {
+        theirsDistance = d;
+        theirs = zone;
+      }
+    }
+    return theirs != null && contests(view, slot, values) ? theirs : nearest;
+  }
+
+  /**
+   * Whether a ship goes to contest a zone another team holds: of a team of two or more, all but one
+   * of each of the bots' {@code defendEvery} by slot, the first of them holding (docs/adr/0096).
+   */
+  private static boolean contests(WorldView view, int slot, BotsDef.Behaviour values) {
+    int every = (int) values.defendEvery();
+    int team = view.status(slot).team();
+    int size = 0;
+    for (int i = 0; i < view.shipCount(); i++) {
+      size += view.status(i).team() == team && view.enemy(i) == null ? 1 : 0;
+    }
+    return size >= 2 && rank(view, slot) % every != 0;
+  }
+
+  /** Tells whether no other ship of a team in play is inside a zone. */
+  private static boolean aloneOfTeamIn(WorldView view, int slot, int team, ZoneStatus zone) {
+    for (int i = 0; i < view.shipCount(); i++) {
+      if (i != slot && view.status(i).team() == team && inside(view, i, zone)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Tells whether a ship in play is inside a zone. */
+  private static boolean inside(WorldView view, int i, ZoneStatus zone) {
+    if (view.status(i).destroyed()) {
+      return false;
+    }
+    ShipState other = view.ship(i);
+    double d = StrictMath.hypot(other.x() - zone.x(), other.y() - zone.y());
+    return d >= zone.inner() && d <= zone.outer();
+  }
+
+  /** The nearest ship of another team in play inside a zone; -1 for none. */
+  private static int rivalIn(WorldView view, int team, ShipState ship, ZoneStatus zone) {
+    int best = -1;
+    double bestDistance = Double.MAX_VALUE;
+    for (int i = 0; i < view.shipCount(); i++) {
+      if (view.status(i).team() != team && inside(view, i, zone)) {
+        double d = distance(ship, view.ship(i));
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = i;
+        }
+      }
+    }
+    return best;
+  }
+
+  /** Tells whether the line between two ships passes clear of every body. */
+  private static boolean clearOfBodies(WorldView view, ShipState a, ShipState b) {
+    double dx = b.x() - a.x();
+    double dy = b.y() - a.y();
+    double length2 = dx * dx + dy * dy;
+    for (int k = 0; k < view.bodyCount(); k++) {
+      BodyState body = view.body(k);
+      double t =
+          length2 > 0
+              ? StrictMath.max(
+                  0,
+                  StrictMath.min(1, ((body.x() - a.x()) * dx + (body.y() - a.y()) * dy) / length2))
+              : 0;
+      double cx = a.x() + dx * t - body.x();
+      double cy = a.y() + dy * t - body.y();
+      if (cx * cx + cy * cy < body.radius() * body.radius()) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** Tells whether no moving body has its middle at a place. */
@@ -601,16 +723,26 @@ final class TeamTasks {
     return f.push(ship, me, ax, ay, StrictMath.atan2(ay, ax));
   }
 
-  /** Holds a circular orbit of a radius round a place that stands still, the way it turns now. */
+  /**
+   * Holds a circular orbit of a radius round a place that stands still: the way it turns now for a
+   * sense of 0, else counterclockwise for 1 and clockwise for -1.
+   */
   private static PlayerInput orbit(
-      Flier f, WorldView view, ShipState ship, ShipStatus me, double cx, double cy, double radius) {
+      Flier f,
+      WorldView view,
+      ShipState ship,
+      ShipStatus me,
+      double cx,
+      double cy,
+      double radius,
+      double turn) {
     Vec2 pull = view.gravityAt(ship.x(), ship.y());
     double rx = ship.x() - cx;
     double ry = ship.y() - cy;
     double r = StrictMath.max(1, StrictMath.sqrt(rx * rx + ry * ry));
     double ux = rx / r;
     double uy = ry / r;
-    double sense = rx * ship.velocityY() - ry * ship.velocityX() < 0 ? -1 : 1;
+    double sense = turn != 0 ? turn : rx * ship.velocityY() - ry * ship.velocityX() < 0 ? -1 : 1;
     double inward = -(pull.x() * ux + pull.y() * uy);
     double circular = StrictMath.sqrt(StrictMath.max(0, inward * r));
     double outward = (radius - r) * f.values().placeGain();

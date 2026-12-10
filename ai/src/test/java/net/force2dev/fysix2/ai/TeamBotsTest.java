@@ -74,13 +74,13 @@ class TeamBotsTest {
   @Krav("FX_R09.09")
   void inHoldTheZoneOnTheMoonCarouselTheGamesBotsKeepPaceWithTheMoonsAndHoldTheirZones() {
     // Each zone to hold on Månkarusellen is a ring round a moon that goes round the planet, so a
-    // bot must keep pace with the moon to stay in it (docs/adr/0081, 0092). Four of the game's
-    // bots, as the four seats name them, two against two, for a minute with no limit of points.
+    // bot must keep pace with the moon to stay in it (docs/adr/0081, 0092). Two of the game's
+    // bots, as the first two seats name them, one against one, for a minute with no limit of
+    // points: a team of one has no ship to send to the other moon, so each holds the zone nearest
+    // it (docs/adr/0096; a team of two contests, as the next test shows).
     LevelDef level = TeamMatches.level("levels/mankarusellen.json");
-    List<PersonalitiesDef.Personality> who = new ArrayList<>();
-    for (String name : List.of("Ada", "Bruno", "Cleo", "Dag")) {
-      who.add(GameBots.named(name));
-    }
+    List<PersonalitiesDef.Personality> who =
+        List.of(GameBots.named("Ada"), GameBots.named("Bruno"));
     for (long seed = 1; seed <= 2; seed++) {
       TeamMatches.Played match =
           TeamMatches.playGame(
@@ -90,14 +90,90 @@ class TeamBotsTest {
               0,
               seed,
               "medium",
-              Collections.nCopies(4, BotWorlds.fighter()),
-              new int[] {0, 1, 0, 1},
+              Collections.nCopies(2, BotWorlds.fighter()),
+              new int[] {0, 1},
               who);
       String where = String.format(Locale.ROOT, "seed %d: %s", seed, match);
       assertTrue(match.inZone() > 0.5, "most of the ships' time in a zone, " + where);
       assertTrue(
           match.pointsByKind().getOrDefault(SimEvent.Score.HOLD, 0) > 60,
           "a team holds a zone for more than a minute of the two teams' minutes, " + where);
+    }
+  }
+
+  @Test
+  @Krav("FX_R09.09")
+  void inHoldTheZoneOnTheMoonCarouselABotOfEachTeamGoesToContestTheZoneTheOtherTeamHolds() {
+    // Each team holds the moon nearest it; with nothing sending a ship to the other moon, the teams
+    // never met (telemetry W8 round 2, D2: never within 1,530 e). Of a team of two, the second by
+    // slot goes to contest the zone the other team holds alone, the first holds (docs/adr/0096).
+    // Four of the game's bots, as the four seats name them, two against two, for a minute.
+    LevelDef level = TeamMatches.level("levels/mankarusellen.json");
+    List<PersonalitiesDef.Personality> who = new ArrayList<>();
+    for (String name : List.of("Ada", "Bruno", "Cleo", "Dag")) {
+      who.add(GameBots.named(name));
+    }
+    double notice = BotWorlds.bots().behaviour().notice();
+    for (long seed = 1; seed <= 2; seed++) {
+      TeamMatches.Played match =
+          TeamMatches.playGame(
+              level,
+              MatchSetup.HOLD,
+              45,
+              0,
+              seed,
+              "medium",
+              Collections.nCopies(4, BotWorlds.fighter()),
+              new int[] {0, 1, 0, 1},
+              who);
+      assertTrue(
+          match.closest() < notice,
+          String.format(
+              Locale.ROOT,
+              "seed %d: ships of the two teams came within notice, %.0f e, of each other in 45"
+                  + " s; nearest %.0f e",
+              seed,
+              notice,
+              match.closest()));
+    }
+  }
+
+  @Test
+  @Krav("FX_R09.09")
+  void inHoldTheZoneTwoBotsSharingTheRingRoundVagskalensPlanetGoRoundItToEachOther() {
+    // Vågskålen's one zone is a ring round its planet. A shared zone scores for nobody, and two
+    // bots that each held the ring on its own side sat 1,075 e apart across the planet for the
+    // whole match (telemetry W8 round 2, D1). A bot that shares its zone with a ship it cannot
+    // shoot at goes round the zone toward it (docs/adr/0096). One against one, so that no bot
+    // goes to contest a zone: it is the shared zone that brings them together. The pairs and
+    // seeds are those the soak seats that sat apart before.
+    LevelDef level = TeamMatches.level("levels/vagskalen.json");
+    double notice = BotWorlds.bots().behaviour().notice();
+    long[] seeds = {3, 5};
+    String[][] pairs = {{"Dag", "Esme"}, {"Frej", "Gry"}};
+    for (int k = 0; k < seeds.length; k++) {
+      TeamMatches.Played match =
+          TeamMatches.playGame(
+              level,
+              MatchSetup.HOLD,
+              60,
+              0,
+              seeds[k],
+              "medium",
+              Collections.nCopies(2, BotWorlds.fighter()),
+              new int[] {0, 1},
+              List.of(GameBots.named(pairs[k][0]), GameBots.named(pairs[k][1])));
+      assertTrue(
+          match.closest() < notice,
+          String.format(
+              Locale.ROOT,
+              "seed %d, %s against %s: the two came within notice, %.0f e, of each other in a"
+                  + " minute; nearest %.0f e",
+              seeds[k],
+              pairs[k][0],
+              pairs[k][1],
+              notice,
+              match.closest()));
     }
   }
 

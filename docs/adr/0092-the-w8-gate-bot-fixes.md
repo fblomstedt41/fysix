@@ -1,6 +1,6 @@
 # 0092 The W8 gate's bot fixes
 
-**Status:** in force, with an addendum on D2 (2026-12-10, `0093`). 2026-12-10, wave W8, the gate. Written in English at the customer's request. Changes `format.api` and a file format: bots format 4 (`BotsDef.Behaviour.burstAbove`, `FormatVersion.BOTS`), and the meaning of one value of the personalities' file (`keepAway`, below; the format version stays 1). No `ai.api` signature changes; `Bots.rival`'s Javadoc says what a cautious bot now does.
+**Status:** in force, with addenda on D2 (2026-12-10, `0093`) and question 3 (2026-12-10, `0096`). 2026-12-10, wave W8, the gate. Written in English at the customer's request. Changes `format.api` and a file format: bots format 4 (`BotsDef.Behaviour.burstAbove`, `FormatVersion.BOTS`), and the meaning of one value of the personalities' file (`keepAway`, below; the format version stays 1). No `ai.api` signature changes; `Bots.rival`'s Javadoc says what a cautious bot now does.
 
 ## Context
 
@@ -320,3 +320,7 @@ Each test passes with the code as committed. The reference sums did not move (no
 ## Correction, 2026-12-10: a test's time
 
 The addendum of the requirements audit's round 3 gives `BotLevelInTheGameTest` 2.5 s. Its builder measured about 3 s alone and 8.1 s inside the commit hook's `quick`, under another build's load.
+
+## Addendum, 2026-12-10: question 3 and `0096`
+
+Question 3 asked whether bots should contest the other team's zone in Håll zonen. It has no answer from the customer. The telemetry review's round 2 found two of the mode's three levels without a contest among bots: on Vågskålen a quarter of two-against-two matches ended 0–0 (D1), and on Månkarusellen the teams never came within 1,530 e (D2). `0096` makes the bots contest, as the lead builder's choice, open to the customer: a bot that shares its zone with a ship it cannot shoot at goes round the zone toward it, and of a team of two or more one in each `defendEvery` holds while the others go to the zone the other team holds alone. The test `TeamBotsTest.inHoldTheZoneOnTheMoonCarouselTheGamesBotsKeepPaceWithTheMoonsAndHoldTheirZones`, named in this note, now flies one against one, where no bot contests; `0096` says why. The question stays open.
