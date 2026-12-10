@@ -124,3 +124,15 @@ With every task forced, `client-core`'s tests start some 42 s after the first mo
 - **The commit hook keeps eight cores busy for about a minute**, where before it ended with one core busy for two minutes.
 - **Not done, and what more would take:** opening the game still checks every level under every class, rule set and mode, each time a test opens it (a quarter of `client-core`'s samples after this change, its level checks a sixth), and `format`'s `LevelChecks.structure` builds the message for every number it checks before it knows whether the number is wrong (about a tenth). Both are production code and were left alone. With every task forced, `quick` is at its limit (89 and 92 s): compiling with Error Prone along the chain of modules comes before `client-core`'s tests can start, and this change does not touch it. A larger heap for the Gradle daemon, which compiles in its own 1 GB, was not tried.
 - **Not reviewed:** `arkitekturvakt` (the build changed) and `flyglabb-domare` (`sim` changed) were not run, at the request of the one who asked for this change.
+
+## Addendum, 2026-12-10: the gate's architecture review, round 3
+
+The review's D1: a whole `./gradlew :ai:slowTest` hung at the W8 gate (`0093`, "Checks run") and stood for almost ten hours with no verdict, and `slowTest` had neither a time limit nor this note's heap and collector. Changed in `build-logic/src/main/kotlin/fysix.java-base.gradle.kts`, for every module:
+
+- **`slowTest` stops after 60 minutes** (Gradle's task `timeout`), and fails with the task's name. The longest slow class takes about 13 minutes alone (`TeamBalanceTest`, `0096`) and the whole of `ai`'s `slowTest` about 25 (`0085`, `0093`), so an hour leaves room for a busy machine and stops a hang.
+- **`slowTest` gets the fast tests' JVM:** at most 1 GB of heap and the serial collector, as `test` has had since this note. It had Gradle's default heap, a quarter of the machine's memory. The slow tests still run one test at a time; `ClassBalanceTest` and `BotLadderTest` run parallel streams inside that one JVM.
+- **`timedTest` stops after 10 minutes.** Its three tests take a few seconds together.
+
+**How it was shown:** an init script outside the repository printed each `Test` task's configured `timeout`, `maxHeapSize` and `jvmArgs`: every module's `slowTest` gives `PT1H`, `1g` and `[-XX:+UseSerialGC]`, its `timedTest` `PT10M`, and `test` is unchanged. `quick` passes with the change.
+
+**Not shown:** the slow tests were not run with the new heap and collector, nor was `check`. Whether 1 GB is enough for `ClassBalanceTest`'s and `BotLadderTest`'s parallel streams, and how much slower the serial collector makes them, is not measured; an out-of-memory error would now fail the task by name, where before it had a larger heap. Why the whole task hung was not traced. The gate still needs one whole `./gradlew check` at the tip.
