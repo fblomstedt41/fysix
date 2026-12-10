@@ -221,3 +221,20 @@ This step changes `format.api` (a new block format 1: `BlockDef`, `Formats.readB
 ### Status
 
 FX_R11.13 is `klar`: a selection is saved as a block, kept among the player's files, offered in another level and in the next run, and put in it (`EditorBlocksTest`). Whether the tool is easy to use is for the play test.
+
+## Addendum, 2026-12-10: the probe pictures, and a fix
+
+The render probe (`./gradlew :client-gdx:renderProbe`) draws six new pictures, with three probe levels of their own under `client-gdx/src/test/resources/probe/` (`decor.json`, `join.json`, `looks.json`, read by `ProbeLevelsTest` at every commit). No reference image is installed or changed: references move only in a `golden` commit of their own after the image review.
+
+| Picture | What it shows | What the builder saw |
+|---|---|---|
+| `game-decor.png` | a duel on `decor.json` after the players have flown up a little: a nebula (white, 0.2 and 0.3) and ridges (blue, 0.3) behind the field, a girder and its struts (blue 0.2, white 0.15) in front, a planet and a pillar | the decor lies faint under the bright pillar and the planet's outline, and the ridges and girder, though blue, are clearly fainter than the pillar; whether a player could still take the ridges for a wall in motion is the image review's and the play test's |
+| `editor-decor.png` | the same level in the editor, the nebula chosen | the decor drawn where it stands, behind the planet's outline; the panel's rows layer, parallax, points, closed, colour and strength |
+| `editor-block.png` | the pillar chosen and saved as the block *Pelaren* with the block tool | the tool's panel: the name, the button, the block listed; the tool bar has its third row with *Dekor bakom*, *Dekor framför* and *Byggblock* |
+| `game-ghost.png` | a race on Runt planeten whose best time kept a ghost, 1.5 s in | the ghost as a faint mint outline ahead of the players, who have not moved; it is small and faint at the race's zoom, which is what was meant, and whether it is seen enough only a person can say |
+| `game-looks.png` | the profile Ada (fins, the flame in her own colour, the ring explosion) beside player 2 in the standard looks, both zoomed in and burning | Ada's fins splay from the stern; her exhaust is white, then mint, then red and grey, player 2's white, yellow, red and grey; player 2 keeps the dot of its mark |
+| `game-joined.png` | two players who started 10 000 e apart on `join.json`, flown toward each other until their panes joined | one pane with both ships, their displays in the two corners |
+
+While looking at `editor-decor.png` the builder found that the panel counted a decor's points as *hörn* (corners), as for a wall; it now says *punkter*, as for a path (commit `389e1f8`, with `EditorDecorTest`'s check of it).
+
+The pictures are in the session's folder for the image review, `w9e-render/`, beside the other probe pictures as part E's branch draws them.
