@@ -61,7 +61,8 @@ public final class GameFlow {
     BRIEFING,
     RANKING,
     TOURNAMENT_SETUP,
-    TOURNAMENT
+    TOURNAMENT,
+    CREDITS
   }
 
   /** The actions in the order the controls menu lists them. */
@@ -536,7 +537,8 @@ public final class GameFlow {
           }
           case 4 -> go(State.SETTINGS);
           case 5 -> go(State.PROFILES);
-          case 6 -> quit = true;
+          case 6 -> go(State.CREDITS);
+          case 7 -> quit = true;
           default -> {}
         }
       }
@@ -568,6 +570,7 @@ public final class GameFlow {
         }
       }
       case RANKING -> go(State.PROFILES);
+      case CREDITS -> go(State.MAIN);
       case PROFILES -> {
         nameBuffer.setLength(0);
         if (row < profiles.size()) {
@@ -734,6 +737,7 @@ public final class GameFlow {
       case FAILED -> quit = true;
       case PROFILES -> go(State.MAIN);
       case PROFILE, RANKING -> go(State.PROFILES);
+      case CREDITS -> go(State.MAIN);
       case TOURNAMENT_SETUP, TOURNAMENT -> go(State.MAIN);
       default -> {}
     }
@@ -1373,6 +1377,7 @@ public final class GameFlow {
               new MenuRow(texts.get("main.editor"), "", true),
               new MenuRow(texts.get("main.settings"), "", true),
               new MenuRow(texts.get("main.profiles"), "", true),
+              new MenuRow(texts.get("main.credits"), "", true),
               new MenuRow(texts.get("menu.quit"), "", true));
       case SETUP -> setup.mission() ? missionRows(texts) : setup.rows(texts);
       case PAUSE ->
@@ -1405,7 +1410,7 @@ public final class GameFlow {
         rows.add(new MenuRow(texts.get("profiles.ranking"), "", true));
         yield rows;
       }
-      case RANKING -> List.of(new MenuRow(texts.get("menu.back"), "", true));
+      case RANKING, CREDITS -> List.of(new MenuRow(texts.get("menu.back"), "", true));
       case TOURNAMENT_SETUP ->
           tournamentMenu.rows(
               texts,
@@ -1647,6 +1652,14 @@ public final class GameFlow {
                 message),
             help(texts, "help.change", "help.change.pad"));
       }
+      case CREDITS ->
+          // The credits, each part wrapped to the window (FX_R16.13, docs/adr/0103).
+          new MenuScreen(
+              texts.get("credits.title"),
+              rows,
+              selected,
+              creditLines(texts, layout),
+              help(texts, "help.choose", "help.choose.pad"));
       case RANKING ->
           new MenuScreen(
               texts.get("ranking.title"),
@@ -1689,6 +1702,24 @@ public final class GameFlow {
               help(texts, "help.briefing", "help.briefing.pad"));
       case MATCH, EDITOR -> null;
     };
+  }
+
+  /** The credits' parts, each wrapped to the window and a blank line between them. */
+  private static List<String> creditLines(Texts texts, ScreenLayout.Menu layout) {
+    List<String> lines = new ArrayList<>();
+    for (String key :
+        List.of(
+            "credits.game",
+            "credits.font",
+            "credits.libraries",
+            "credits.sound",
+            "credits.freetype")) {
+      if (!lines.isEmpty()) {
+        lines.add("");
+      }
+      lines.addAll(TextFit.wrap(texts.get(key), layout.lineRoom()));
+    }
+    return lines;
   }
 
   /**

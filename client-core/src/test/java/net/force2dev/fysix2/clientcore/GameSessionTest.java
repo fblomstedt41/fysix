@@ -191,7 +191,15 @@ class GameSessionTest {
     MenuScreen main = game.menu();
     assertEquals("Fysix 2", main.title());
     assertEquals(
-        List.of("Spela", "Turnering", "Flyglabb", "Editor", "Inställningar", "Profiler", "Avsluta"),
+        List.of(
+            "Spela",
+            "Turnering",
+            "Flyglabb",
+            "Editor",
+            "Inställningar",
+            "Profiler",
+            "Eftertexter",
+            "Avsluta"),
         main.rows().stream().map(MenuRow::label).toList());
     assertTrue(main.rows().get(2).enabled(), "the editor is there (FX_R11.01)");
     duelAgainstTheBot(game, "en match");

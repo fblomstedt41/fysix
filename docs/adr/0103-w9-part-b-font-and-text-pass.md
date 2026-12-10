@@ -83,6 +83,12 @@ The builder's reading of FX_R16.10's "val mellan att hålla och växla för gas 
 
 `GameData.nameKeys` gives each shipped name its key; the game's `Texts` are told them (`Texts.naming`), and `Texts.name` gives a name in the language in force. The English names are the builder's: The Twins, The Cave, The Moon Ring, Round the Planet and so on, and Modern and Classic; whether they read well is for the customer. The missions' names and briefings stay Swedish in both languages: FX_R16.09's open part named the levels and rule sets, and a mission's briefing is a text of its own file; that is open.
 
+### Credits (FX_R16.13)
+
+A row **Eftertexter** (Credits) in the main menu, before Avsluta, opens a screen naming the game; the font, Titillium Web by the Accademia di Belle Arti di Urbino, its licence, the SIL Open Font License 1.1, and where the licence ships (`fonts/TitilliumWeb-OFL.txt`); the libraries the program carries and their licences (libGDX, gdx-freetype, gdx-controllers and VisUI under the Apache License 2.0, LWJGL under a BSD licence, Jackson under the Apache License 2.0); that sound and music are made by code; and FreeType's acknowledgement, which its licence asks for, in its own English words in both languages. Each part is wrapped at whole words to the window (`TextFit.wrap`), with a blank line between parts; its one row, or Esc, goes back.
+
+**The demo behind the main menu**, FX_R16.13's other half (a recorded match played behind it), **is not built**: the time went to the pass over the screens. The main menu keeps part A's line art. FX_R16.13 stays in progress.
+
 ## Tests
 
 `InterfaceFontTest` in `client-gdx` reads the font file with FreeType, without a window (FX_R16.17):
@@ -148,3 +154,12 @@ Two plants first seemed caught by the failures of the plant before them: they di
 | the rules row not named in the language | `theSetupNamesTheLevel…` |
 | Grottan without an English name | both |
 | the game's texts not told the keys | `theSetupNamesTheLevel…` |
+
+`CreditsTest` in `client-core` (FX_R16.13, FX_R16.17): in both languages the main menu's row before the way out opens the credits, which name Fysix 2, Titillium Web, the SIL Open Font License 1.1, the licence's file, libGDX, LWJGL and The FreeType Project; Esc and the row go back. In the smallest window, at the standard and the largest text size, the credits fit (`ScreenFit`) and no line is cut; at the standard size every line is in view.
+
+| Fault planted | Caught by |
+|---|---|
+| the English credits do not name the font's licence | `theCreditsNameTheGame…` |
+| the credits' parts cut to the window, not wrapped | `theCreditsAreWrapped…` |
+
+The first credits called Fysix 2 "ett spel om flygning"; `ArchitectureTest`'s rule on Swedish words in the code takes its words from `sv.json`, and then found "flygning-", a file name's start in `FlightFiles`. The credits now say "ett rymdspel". The tests that list the main menu's rows (`GameSessionTest`, `LanguageTest`) have the new row.

@@ -992,6 +992,14 @@ class TextWalkTest {
               "help.keyTest",
               // Thrust or the ability toggled (docs/adr/0103): HoldOrToggleTest, in Swedish.
               "value.toggle",
+              // The credits' screen (docs/adr/0103): CreditsTest, in both languages; the walk sees
+              // its row in the main menu.
+              "credits.title",
+              "credits.game",
+              "credits.font",
+              "credits.libraries",
+              "credits.sound",
+              "credits.freetype",
               // The team modes' setup, display and results (docs/adr/0081): TeamGameTest, in
               // Swedish; the walk plays no team mode.
               "setup.battle",

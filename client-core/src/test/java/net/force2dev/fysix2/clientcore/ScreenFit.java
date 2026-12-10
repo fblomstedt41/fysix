@@ -35,7 +35,16 @@ final class ScreenFit {
    * @return a line for each fault; empty when everything fits
    */
   static List<String> faults(MenuScreen menu, int width, int height) {
-    ScreenLayout.Menu at = new ScreenLayout.Menu(width, height, 1.0);
+    return faults(menu, width, height, 1.0);
+  }
+
+  /**
+   * What of a menu does not fit a window, at a text size.
+   *
+   * @return a line for each fault; empty when everything fits
+   */
+  static List<String> faults(MenuScreen menu, int width, int height, double textScale) {
+    ScreenLayout.Menu at = new ScreenLayout.Menu(width, height, textScale);
     List<String> faults = new ArrayList<>();
     float floor = at.helpTop() + RISE * at.scale();
     float titleRight = at.left() + TextMetrics.width(menu.title()) * at.titleScale();
