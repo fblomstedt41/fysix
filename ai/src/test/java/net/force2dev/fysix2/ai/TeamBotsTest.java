@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -53,6 +56,37 @@ class TeamBotsTest {
       }
       assertTrue(points > 0, mode[0] + ": the bots scored in four matches of two minutes");
       assertEquals(List.of(mode[2]), kinds, mode[0] + " scores its own kind of points only");
+    }
+  }
+
+  @Test
+  @Krav("FX_R09.09")
+  void inHoldTheZoneOnTheMoonCarouselTheGamesBotsKeepPaceWithTheMoonsAndHoldTheirZones() {
+    // Each zone to hold on Månkarusellen is a ring round a moon that goes round the planet, so a
+    // bot must keep pace with the moon to stay in it (docs/adr/0081, 0092). Four of the game's
+    // bots, as the four seats name them, two against two, for a minute with no limit of points.
+    LevelDef level = TeamMatches.level("levels/mankarusellen.json");
+    List<PersonalitiesDef.Personality> who = new ArrayList<>();
+    for (String name : List.of("Ada", "Bruno", "Cleo", "Dag")) {
+      who.add(GameBots.named(name));
+    }
+    for (long seed = 1; seed <= 2; seed++) {
+      TeamMatches.Played match =
+          TeamMatches.playGame(
+              level,
+              MatchSetup.HOLD,
+              60,
+              0,
+              seed,
+              "medium",
+              Collections.nCopies(4, BotWorlds.fighter()),
+              new int[] {0, 1, 0, 1},
+              who);
+      String where = String.format(Locale.ROOT, "seed %d: %s", seed, match);
+      assertTrue(match.inZone() > 0.5, "most of the ships' time in a zone, " + where);
+      assertTrue(
+          match.pointsByKind().getOrDefault(SimEvent.Score.HOLD, 0) > 60,
+          "a team holds a zone for more than a minute of the two teams' minutes, " + where);
     }
   }
 

@@ -6,20 +6,27 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.ai.api.Bot;
+import net.force2dev.fysix2.ai.api.Rival;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.ZoneStatus;
 
 /** Bot matches of the team modes on the shipped levels made for them (docs/adr/0081). */
 final class TeamMatches {
@@ -138,5 +145,200 @@ final class TeamMatches {
     List<Integer> scores = sim.view().teams().scores();
     boolean atLimit = limit > 0 && scores.stream().anyMatch(s -> s >= limit);
     return new Result(sim.view().match().winner(), scores, sim.tick(), atLimit, points, kinds);
+  }
+
+  /**
+   * How long a ship in play must stay within {@link #IDLE_REACH} of one place for a spell of it to
+   * count as idle.
+   */
+  static final double IDLE_SECONDS = 10;
+
+  /** How near one place a ship must stay to be idle. */
+  static final double IDLE_REACH = 25;
+
+  /**
+   * What a match of the game's bots came to, with what happened in it (docs/adr/0092): the points
+   * of each kind; each ship's deaths by cause; the objects taken, dropped and returned; the bombs
+   * and mines let go and the afterburner's bursts; the idle spells, when a ship in play stayed
+   * within {@link #IDLE_REACH} of one place for {@link #IDLE_SECONDS}; when the first point came
+   * and the longest spell without one; and the share of the ships' time in play spent inside a zone
+   * to hold.
+   */
+  record Played(
+      int winner,
+      List<Integer> scores,
+      long ticks,
+      boolean atLimit,
+      Map<SimEvent.Score, Integer> pointsByKind,
+      Map<SimEvent.DamageCause, Integer> deathsByCause,
+      int taken,
+      int dropped,
+      int returned,
+      int bombs,
+      int mines,
+      int bursts,
+      int idleSpells,
+      double firstPoint,
+      double longestWithoutPoint,
+      double inZone) {
+
+    /** The points scored in all. */
+    int points() {
+      int n = 0;
+      for (int p : pointsByKind.values()) {
+        n += p;
+      }
+      return n;
+    }
+
+    /** The deaths of a cause. */
+    int deaths(SimEvent.DamageCause cause) {
+      return deathsByCause.getOrDefault(cause, 0);
+    }
+  }
+
+  /**
+   * Plays a match of the game's bots ({@link GameBots}) to its end: each slot's class, team and
+   * named personality given, at a difficulty level, a second of controls drawn from the seed first.
+   * As the soak does, it fails when a ship in play is not at a number or lies inside a wall.
+   */
+  static Played playGame(
+      LevelDef level,
+      String mode,
+      double seconds,
+      int limit,
+      long seed,
+      String difficulty,
+      List<ShipDef> classes,
+      int[] teams,
+      List<PersonalitiesDef.Personality> who) {
+    List<Pilot> pilots = new ArrayList<>();
+    for (int i = 0; i < teams.length; i++) {
+      pilots.add(GameBots.pilot(classes.get(i), teams[i], 3));
+    }
+    Simulation sim =
+        Simulations.create(
+            new MatchSetup(
+                level,
+                BotWorlds.tuning(),
+                modernFor(seconds),
+                GameBots.weapons(),
+                pilots,
+                seed,
+                mode,
+                List.of(),
+                null,
+                MissionDef.MEDIUM,
+                limit));
+    Rival[] bots = new Rival[teams.length];
+    for (int i = 0; i < teams.length; i++) {
+      bots[i] = GameBots.bot(difficulty, classes.get(i), who.get(i), seed * 16 + i);
+    }
+    SplittableRandom random = new SplittableRandom(seed);
+    Map<SimEvent.Score, Integer> byKind = new EnumMap<>(SimEvent.Score.class);
+    Map<SimEvent.DamageCause, Integer> byCause = new EnumMap<>(SimEvent.DamageCause.class);
+    int[] counts = new int[6];
+    long[] firstAndLast = {-1, 0};
+    long[] longest = {0};
+    long most = (long) (seconds * 120) + 1;
+    int n = teams.length;
+    double[][] anchor = new double[n][3];
+    boolean[] burning = new boolean[n];
+    int idle = 0;
+    long inPlay = 0;
+    long inZone = 0;
+    while (!sim.view().match().over()) {
+      if (sim.tick() > most) {
+        throw new AssertionError("the match did not end: seed " + seed);
+      }
+      List<PlayerInput> inputs = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+        inputs.add(
+            sim.tick() < 120
+                ? new PlayerInput(
+                    (float) random.nextDouble(-1, 1),
+                    (float) random.nextDouble(),
+                    random.nextBoolean() ? PlayerInput.BUTTON_FIRE : 0,
+                    Float.NaN)
+                : bots[i].decide(sim.view(), i));
+      }
+      long tick = sim.tick();
+      sim.step(
+          new TickInput(tick, inputs, List.of()),
+          event -> {
+            for (Rival bot : bots) {
+              bot.accept(event);
+            }
+            switch (event) {
+              case SimEvent.Scored s -> {
+                byKind.merge(s.how(), s.points(), Integer::sum);
+                longest[0] = StrictMath.max(longest[0], tick - firstAndLast[1]);
+                firstAndLast[0] = firstAndLast[0] < 0 ? tick : firstAndLast[0];
+                firstAndLast[1] = tick;
+              }
+              case SimEvent.Destroyed d -> byCause.merge(d.cause(), 1, Integer::sum);
+              case SimEvent.ObjectTaken t -> counts[0]++;
+              case SimEvent.ObjectDropped d -> counts[1]++;
+              case SimEvent.FlagReturned r -> counts[2]++;
+              case SimEvent.Fired f when "bomb".equals(f.weaponId()) -> counts[3]++;
+              case SimEvent.Fired f when "mine".equals(f.weaponId()) -> counts[4]++;
+              default -> {}
+            }
+          });
+      for (int i = 0; i < n; i++) {
+        boolean burns = !sim.view().status(i).destroyed() && sim.view().status(i).afterburner();
+        counts[5] += burns && !burning[i] ? 1 : 0;
+        burning[i] = burns;
+        if (sim.view().status(i).destroyed()) {
+          anchor[i][2] = -1;
+          continue;
+        }
+        ShipState ship = sim.view().ship(i);
+        if (!Double.isFinite(ship.x() + ship.y() + ship.velocityX() + ship.velocityY())) {
+          throw new IllegalStateException("ship " + i + " is not at a number: " + ship);
+        }
+        if (SoakTest.insideWall(level.walls(), ship.x(), ship.y())) {
+          throw new IllegalStateException(
+              "ship " + i + " is inside a wall at step " + sim.tick() + ": " + ship);
+        }
+        inPlay++;
+        for (ZoneStatus zone : sim.view().teams().zones()) {
+          double d = StrictMath.hypot(ship.x() - zone.x(), ship.y() - zone.y());
+          if (d >= zone.inner() && d <= zone.outer()) {
+            inZone++;
+            break;
+          }
+        }
+        if (anchor[i][2] < 0
+            || StrictMath.hypot(ship.x() - anchor[i][0], ship.y() - anchor[i][1]) > IDLE_REACH) {
+          anchor[i][0] = ship.x();
+          anchor[i][1] = ship.y();
+          anchor[i][2] = tick;
+        } else if (tick - anchor[i][2] == (long) (IDLE_SECONDS * 120)) {
+          // Counted once a spell, as it reaches its length.
+          idle++;
+        }
+      }
+    }
+    longest[0] = StrictMath.max(longest[0], sim.tick() - firstAndLast[1]);
+    List<Integer> scores = sim.view().teams().scores();
+    boolean atLimit = limit > 0 && scores.stream().anyMatch(sc -> sc >= limit);
+    return new Played(
+        sim.view().match().winner(),
+        scores,
+        sim.tick(),
+        atLimit,
+        byKind,
+        byCause,
+        counts[0],
+        counts[1],
+        counts[2],
+        counts[3],
+        counts[4],
+        counts[5],
+        idle,
+        firstAndLast[0] < 0 ? -1 : firstAndLast[0] / 120.0,
+        longest[0] / 120.0,
+        inPlay == 0 ? 0 : inZone / (double) inPlay);
   }
 }

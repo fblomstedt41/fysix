@@ -8,13 +8,16 @@ import java.util.List;
  * with ½ neutral. The effects say which of the values a bot flies by each trait changes, and how
  * much: a value is multiplied by {@code factor^(2 × trait − 1)} for each effect on it, the factor
  * at a trait of 1, its inverse at 0, so a neutral trait leaves every value exactly as the bots'
- * data has it. Caution also makes a bot that attacks turn away from a target nearer than a share of
- * its own firing range, {@code keepAway × (2 × caution − 1)}: {@code keepAway} at a caution of 1,
- * none at ½ or below. A share, so that a cautious bot still has room to fire at every level.
+ * data has it. Caution also makes a bot that attacks keep its distance: with {@code s = keepAway ×
+ * (2 × caution − 1)}, {@code keepAway} at a caution of 1 and none at ½ or below, it backs off from
+ * a target that closes in nearer than {@code s} of the distance it closes in to (its {@code
+ * closeIn} of its firing range), and from one nearer than {@code s} of that, whatever the target
+ * does. A share of where it stops closing in, so that a cautious bot still has room to fire at
+ * every level (docs/adr/0092).
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
- * @param keepAway how near a bot of caution 1 lets the ship it attacks come before it turns away
- *     from it, as a share of its firing range: from 0 to 1
+ * @param keepAway how near a bot of caution 1 lets the ship it attacks come before it backs off
+ *     from it, as a share of the distance it closes in to: from 0 to 1
  * @param effects what each trait changes
  * @param bots the named opponents, in the order the game offers them
  */
@@ -56,10 +59,11 @@ public record PersonalitiesDef(
   }
 
   /**
-   * How near a bot of a personality lets the ship it attacks come before it turns away.
+   * How near a bot of a personality lets the ship it attacks come before it backs off.
    *
    * @param who the personality
-   * @return the share of its firing range; 0, never, at a caution of ½ or below
+   * @return the share {@code s} of the distance it closes in to; 0, never, at a caution of ½ or
+   *     below
    */
   public double keepAway(Personality who) {
     return keepAway * StrictMath.max(0, 2 * who.caution() - 1);

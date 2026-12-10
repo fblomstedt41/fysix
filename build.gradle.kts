@@ -2,7 +2,7 @@
 //
 //   ./gradlew quick         every commit: formatting, fast tests, architecture rules, requirement check
 //   ./gradlew check         every push:   quick + slow tests + render tests
-//   ./gradlew soak          wave gate:    a thousand bot matches, report in build/soak/rapport.md
+//   ./gradlew soak          wave gate:    a thousand bot duels and W8's team and class matches, report in build/soak/rapport.md
 //   ./gradlew sounds        makes assets/sounds/*.wav from the parameter files beside them
 //   ./gradlew kravGenerate  regenerates docs/krav/matris.md and the tables in the specification
 plugins { base }
@@ -56,7 +56,7 @@ tasks.register("perf") {
 }
 
 tasks.register("soak") {
-  description = "Runs a thousand bot matches and writes build/soak/rapport.md (docs/adr/0028)."
+  description = "Runs a thousand bot duels and W8's team modes and class duels; writes build/soak/rapport.md (docs/adr/0028, 0092)."
   group = "verification"
   dependsOn(":ai:soakTest")
 }

@@ -85,6 +85,12 @@ public final class DuelBot implements Bot {
   /** The slot it means to shoot at, or -1. */
   private int target = -1;
 
+  /**
+   * How near a cautious bot lets the ship it attacks come, as a share of the distance it closes in
+   * to, before it backs off (FX_R12.09, docs/adr/0082, 0092); 0 for as near as it comes.
+   */
+  private double keepAway;
+
   /** Where its nose must point for a shot at the target, or NaN when it may not fire. */
   private double attackAim = Double.NaN;
 
@@ -100,8 +106,24 @@ public final class DuelBot implements Bot {
   /** Whether it gave up a trip to a pad in this life: then it tries no more until the next. */
   private boolean gaveUp;
 
+  /**
+   * Whether it saves its fuel for keeping out of a crash: low on fuel with no pad to fill up at, it
+   * neither dodges nor gives gas to close in or back off (docs/adr/0092).
+   */
+  private boolean saving;
+
   /** The pad it is going to or sits on, as an index into the level's pads, or -1. */
   private int pad = -1;
+
+  /**
+   * A place its task last took it to touch, as a flag or the ball lying on a surface, or NaN for
+   * none: within {@link #touchReach} of it, it lets its coming path pass as near a wall, the edge
+   * or a body as its contact gap, not its margin (docs/adr/0092).
+   */
+  private double touchX = Double.NaN;
+
+  private double touchY;
+  private double touchReach;
 
   /** The place it hovers at, or NaN when it is not hovering. */
   private double holdX = Double.NaN;
@@ -232,6 +254,16 @@ public final class DuelBot implements Bot {
   }
 
   /**
+   * Makes it cautious (FX_R12.09, docs/adr/0082, 0092): while it attacks, it backs off from a
+   * target that closes in nearer than a share of the distance it closes in to.
+   *
+   * @param share the share; 0 for none
+   */
+  void keepAway(double share) {
+    keepAway = share;
+  }
+
+  /**
    * The ship it holds a grudge against when that one is in play and of another team, or else the
    * nearest.
    */
@@ -253,6 +285,7 @@ public final class DuelBot implements Bot {
       // A new life starts with fresh thoughts.
       lastThought = Long.MIN_VALUE;
       pad = -1;
+      touchX = Double.NaN;
       gaveUp = false;
       holdX = Double.NaN;
       orbiting = -1;
@@ -423,7 +456,13 @@ public final class DuelBot implements Bot {
       doing = Doing.AVOID_CRASH;
       return new PlayerInput(0f, 1f, 0, (float) away);
     }
-    double dodge = dodge(view, slot, ship);
+    // A duel bot with all its kit, low on fuel with no pad to fill up at, keeps what is left for
+    // keeping out of a crash: a dry ship cannot (docs/adr/0092).
+    saving =
+        orders.abilities()
+            && me.fuel() < values.refuelBelow() * tank
+            && (gaveUp || nearestPad(view, ship, me.team(), true, false) < 0);
+    double dodge = saving ? Double.NaN : dodge(view, slot, ship);
     if (!Double.isNaN(dodge)) {
       doing = Doing.AVOID_SHOT;
       return new PlayerInput(0f, 1f, 0, (float) dodge);
@@ -433,6 +472,7 @@ public final class DuelBot implements Bot {
       doing = Doing.SERVICE;
       return service;
     }
+    touchX = Double.NaN;
     PlayerInput task = task(view, slot, ship, me, aim);
     if (task != null) {
       return task;
@@ -662,15 +702,37 @@ public final class DuelBot implements Bot {
             : view.predictPath(
                     other.x(), other.y(), other.velocityX(), other.velocityY(), life, points)
                 .points();
+    List<Vec2> ownPath =
+        orders.abilities()
+            ? view.predictPath(ship.x(), ship.y(), ship.velocityX(), ship.velocityY(), life, points)
+                .points()
+            : List.of();
     for (int k = 0; k < bombPath.size(); k++) {
       Vec2 at = bombPath.get(k);
       double tx = other.landed() || targetPath.isEmpty() ? other.x() : nth(targetPath, k).x();
       double ty = other.landed() || targetPath.isEmpty() ? other.y() : nth(targetPath, k).y();
       if (StrictMath.hypot(at.x() - tx, at.y() - ty) < values.bombMiss()) {
-        return true;
+        // A duel bot with all its kit not when it would be within the blast itself where the bomb
+        // meets the target, or where the bomb's life ends: the wave would throw it into the scenery
+        // as hard as the target (docs/adr/0092).
+        Vec2 end = bombPath.get(bombPath.size() - 1);
+        return !orders.abilities()
+            || (clearOfBlast(ownPath, k, at, bomb)
+                && clearOfBlast(ownPath, bombPath.size() - 1, end, bomb));
       }
     }
     return false;
+  }
+
+  /**
+   * Tells whether the ship, coasting, lies beyond a blast's reach at the k-th point of its path.
+   */
+  private static boolean clearOfBlast(List<Vec2> ownPath, int k, Vec2 blast, WeaponDef bomb) {
+    if (ownPath.isEmpty()) {
+      return true;
+    }
+    Vec2 me = nth(ownPath, k);
+    return StrictMath.hypot(me.x() - blast.x(), me.y() - blast.y()) > bomb.blastReach();
   }
 
   /** The k-th point of a path, or its last when it ended sooner. */
@@ -742,9 +804,11 @@ public final class DuelBot implements Bot {
     double distance = Double.POSITIVE_INFINITY;
     double off = StrictMath.PI;
     boolean clear = false;
+    double closingSpeed = 0;
     if (target >= 0) {
       ShipState other = view.ship(target);
       distance = distance(ship, other);
+      closingSpeed = closing(ship, other);
       off =
           StrictMath.abs(
               StrictMath.IEEEremainder(
@@ -754,7 +818,14 @@ public final class DuelBot implements Bot {
     }
     boolean closing = doing == Doing.ATTACK && distance > range() && clear;
     switch (me.ability()) {
-      case AFTERBURNER -> pressAbility = closing && off < values.aligned() && me.fuel() > tank / 2;
+      case AFTERBURNER ->
+          // A burst only where the attack gives gas anyway: not on top of an approach already as
+          // fast as it closes in, which spends the tank and comes in too fast (docs/adr/0092).
+          pressAbility =
+              closing
+                  && off < values.aligned()
+                  && me.fuel() > values.burstAbove() * tank
+                  && closingSpeed < values.approachSpeed() * level.eagerness();
       case BRAKE -> holdBrake = doing == Doing.AVOID_CRASH && ship.speed() > values.approachSpeed();
       case JUMP -> {
         double dodgeOff =
@@ -805,7 +876,7 @@ public final class DuelBot implements Bot {
         landing != null
             && !along.isEmpty()
             && aboveColumn(landing, ship, along.get(along.size() - 1));
-    if (!path.endsOn().isEmpty() && !underPad) {
+    if (!path.endsOn().isEmpty() && !underPad && !touching(ship, along.get(along.size() - 1))) {
       for (int b = 0; b < view.bodyCount(); b++) {
         BodyState body = view.body(b);
         if (body.id().equals(path.endsOn())) {
@@ -816,13 +887,16 @@ public final class DuelBot implements Bot {
       }
     }
     String skip = landing == null ? "" : landing.id();
-    double reach = ship.radius() + values.margin();
+    double margin = ship.radius() + values.margin();
     List<WallDef> walls = view.walls();
     for (Vec2 point : path.points()) {
       if (landing != null && aboveColumn(landing, ship, point)) {
         // Sinking onto the pad it wants: the pad, and what lies under it, is no danger.
         continue;
       }
+      // Coming slowly to what it goes to touch, it may come as near the surface that object lies on
+      // as its contact gap (docs/adr/0092).
+      double reach = touching(ship, point) ? ship.radius() + values.contactGap() : margin;
       double[] nearest = Walls.nearestPoint(walls, point.x(), point.y(), skip);
       boolean inside = Walls.inside(walls, point.x(), point.y(), skip);
       if (nearest != null && (inside || nearest[2] < reach)) {
@@ -884,6 +958,18 @@ public final class DuelBot implements Bot {
   }
 
   /**
+   * Tells whether a point of its coming path lies within the reach of the place its task takes it
+   * to touch, for a ship that comes no faster than its cruise speed; false when it goes to touch
+   * nothing.
+   */
+  private boolean touching(ShipState ship, Vec2 point) {
+    if (Double.isNaN(touchX) || ship.speed() > values.cruiseSpeed()) {
+      return false;
+    }
+    return StrictMath.hypot(point.x() - touchX, point.y() - touchY) < touchReach;
+  }
+
+  /**
    * The pad the ship is sinking onto, or null: it is going to it, is above it, and sinks and drifts
    * no faster than twice the descent speed.
    */
@@ -911,13 +997,13 @@ public final class DuelBot implements Bot {
   /**
    * Where to point to get out of the way of the shot of another team that will come within reach
    * soonest, or NaN when none will within the dodge time, or its shield is still strong enough to
-   * take it. It thrusts across the shot's line, to the side it already lies on, or, when it lies on
-   * the line, to the side its nose is nearer.
+   * take it and it carries no flag. It thrusts across the shot's line, to the side it already lies
+   * on, or, when it lies on the line, to the side its nose is nearer.
    */
   private double dodge(WorldView view, int slot, ShipState ship) {
     ShipStatus me = view.status(slot);
-    if (me.shield() >= values.dodgeBelow() * fullShield) {
-      // The shield takes it: trade fire.
+    if (me.shield() >= values.dodgeBelow() * fullShield && !TeamTasks.carriesFlag(view, slot)) {
+      // The shield takes it: trade fire. A flag's carrier does not trade (docs/adr/0092).
       return Double.NaN;
     }
     int team = me.team();
@@ -1112,6 +1198,13 @@ public final class DuelBot implements Bot {
         }
 
         @Override
+        public void touch(double x, double y, double reach) {
+          touchX = x;
+          touchY = y;
+          touchReach = reach;
+        }
+
+        @Override
         public PlayerInput attacking(WorldView view, ShipState ship, ShipStatus me, double aim) {
           return DuelBot.this.attacking(view, ship, me, aim);
         }
@@ -1183,18 +1276,74 @@ public final class DuelBot implements Bot {
         return new PlayerInput(0f, 1f, 0, (float) StrictMath.atan2(-dy, -dx));
       }
     }
-    double closing =
-        distance > 0
-            ? ((ship.velocityX() - other.velocityX()) * dx
-                    + (ship.velocityY() - other.velocityY()) * dy)
-                / distance
-            : 0;
+    // A cautious bot backs off while the gap closes within the distance it keeps, and whatever the
+    // gap does within that distance's own share of it: a bot of the most caution always within its
+    // keep distance, a less cautious one only once its target is nearer still (docs/adr/0092).
+    double keep = keepAway * values.closeIn() * range();
+    if (keepAway > 0
+        && !saving
+        && distance < keep
+        && (closing(ship, other) > 0 || distance < keepAway * keep)) {
+      PlayerInput back = backOff(view, ship, me, other);
+      if (back != null) {
+        return back;
+      }
+    }
+    double closing = closing(ship, other);
     double range = range();
     float thrust =
-        distance > values.closeIn() * range && closing < values.approachSpeed() * level.eagerness()
+        !saving
+                && distance > values.closeIn() * range
+                && closing < values.approachSpeed() * level.eagerness()
             ? 1f
             : 0f;
     return new PlayerInput(0f, thrust, 0, (float) aim);
+  }
+
+  /** How fast it closes on another ship: their relative velocity along the line between them. */
+  private static double closing(ShipState ship, ShipState other) {
+    double dx = other.x() - ship.x();
+    double dy = other.y() - ship.y();
+    double distance = StrictMath.sqrt(dx * dx + dy * dy);
+    return distance > 0
+        ? ((ship.velocityX() - other.velocityX()) * dx
+                + (ship.velocityY() - other.velocityY()) * dy)
+            / distance
+        : 0;
+  }
+
+  /**
+   * A cautious bot backs off from a target too near (FX_R12.09, docs/adr/0082, 0092): to the place
+   * on its own side of the target at the distance it keeps, at most at the cruise speed and making
+   * up for gravity, as it flies to any place. It does not run: null when that place lies outside
+   * the field, in a wall or a body, within its margin of one, or behind a wall, and it stands and
+   * fights.
+   */
+  private PlayerInput backOff(WorldView view, ShipState ship, ShipStatus me, ShipState other) {
+    double[] away = unit(ship.x() - other.x(), ship.y() - other.y());
+    if (away[0] == 0 && away[1] == 0) {
+      return null;
+    }
+    double keep = keepAway * values.closeIn() * range();
+    double gx = other.x() + away[0] * keep;
+    double gy = other.y() + away[1] * keep;
+    double reach = ship.radius() + values.margin();
+    if (gx < reach || gy < reach || gx > view.width() - reach || gy > view.height() - reach) {
+      return null;
+    }
+    double[] wall = Walls.nearestPoint(view.walls(), gx, gy);
+    if ((wall != null && wall[2] < reach)
+        || Walls.inside(view.walls(), gx, gy)
+        || !Walls.clearLine(view.walls(), ship.x(), ship.y(), gx, gy)) {
+      return null;
+    }
+    for (int b = 0; b < view.bodyCount(); b++) {
+      BodyState body = view.body(b);
+      if (StrictMath.hypot(gx - body.x(), gy - body.y()) < body.radius() + reach) {
+        return null;
+      }
+    }
+    return steer(ship, me, gx, gy, view.gravityAt(ship.x(), ship.y()));
   }
 
   /**

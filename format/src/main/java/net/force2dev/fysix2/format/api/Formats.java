@@ -5,6 +5,7 @@ import java.io.OutputStream;
 import java.util.List;
 import net.force2dev.fysix2.format.internal.BotsV1ToV2;
 import net.force2dev.fysix2.format.internal.BotsV2ToV3;
+import net.force2dev.fysix2.format.internal.BotsV3ToV4;
 import net.force2dev.fysix2.format.internal.DataChecks;
 import net.force2dev.fysix2.format.internal.JsonCodec;
 import net.force2dev.fysix2.format.internal.LevelV1ToV2;
@@ -295,7 +296,7 @@ public final class Formats {
             in,
             source,
             BotsDef.class,
-            List.of(new BotsV1ToV2(), new BotsV2ToV3()),
+            List.of(new BotsV1ToV2(), new BotsV2ToV3(), new BotsV3ToV4()),
             FormatVersion.BOTS),
         source);
   }

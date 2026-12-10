@@ -15,8 +15,10 @@ import java.util.Map;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
+import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
@@ -32,7 +34,10 @@ import org.junit.jupiter.api.Test;
  * of (`./gradlew soak`). Every match begins with a second of controls drawn from its own seed, so
  * that no two play alike, and has a time limit, so that every match ends. After every step: every
  * number is a number, no ship in play is inside a wall, and the step did not fail. The report goes
- * to build/soak/rapport.md.
+ * to build/soak/rapport.md. The duels are W6's, flown by the old cannon-only bot as before, so that
+ * their numbers compare with W6's and W7's; a second part plays what W8 brought with the game's own
+ * named bots, every team mode on its levels and duels between the ship classes, with a line per
+ * match in matcher-w8.jsonl (docs/adr/0092).
  */
 @Tag("soak")
 class SoakTest {
@@ -68,7 +73,8 @@ class SoakTest {
         r.friendlyFire());
   }
 
-  private static boolean insideWall(List<WallDef> walls, double px, double py) {
+  /** Tells whether a place lies inside a wall, by the even-odd rule. */
+  static boolean insideWall(List<WallDef> walls, double px, double py) {
     for (WallDef wall : walls) {
       boolean in = false;
       List<Point> polygon = wall.points();
@@ -280,13 +286,381 @@ class SoakTest {
     if (problems.isEmpty()) {
       report.append("Inga.\n");
     }
+    List<String> w8Problems = new ArrayList<>();
+    StringBuilder w8Lines = new StringBuilder();
+    report.append(w8(w8Lines, w8Problems));
     Path out = Path.of(System.getProperty("fysix.soak.report", "build/soak/rapport.md"));
     Files.createDirectories(out.getParent());
     Files.writeString(out, report.toString(), StandardCharsets.UTF_8);
     Files.writeString(
         out.resolveSibling("matcher.jsonl"), perMatch.toString(), StandardCharsets.UTF_8);
+    Files.writeString(
+        out.resolveSibling("matcher-w8.jsonl"), w8Lines.toString(), StandardCharsets.UTF_8);
     assertEquals(List.of(), problems);
+    assertEquals(List.of(), w8Problems);
     assertEquals(MATCHES, decided + draws);
     assertTrue(steps > 0);
+  }
+
+  /** The seeds of each team level, mode and size, and of each class pair and personality. */
+  private static final int W8_SEEDS = Integer.getInteger("fysix.soak.w8seeds", 20);
+
+  /** The W8 part plays side by side on this many threads; each match is its own. */
+  private static final int W8_THREADS = Integer.getInteger("fysix.soak.threads", 4);
+
+  /** A team match as the setup gives one by default: three minutes, first to three. */
+  private static final double TEAM_SECONDS = 180;
+
+  private static final int TEAM_LIMIT = 3;
+
+  /** The sizes of the team matches: two against two, and four against four. */
+  private static final List<Integer> TEAM_SIZES = List.of(4, 8);
+
+  /** What one W8 match came to: its line for matcher-w8.jsonl, and its row's numbers. */
+  private record W8Match(String row, String line, TeamMatches.Played team, List<Integer> duel) {}
+
+  /**
+   * The soak's part for W8 (docs/adr/0092): every team mode on each of its shipped levels, two
+   * against two and four against four, with the game's own named bots in fighters as a team mode's
+   * free places fly them, three minutes and first to three as the setup gives it; and duels between
+   * every pair of ship classes, both flown by the game's bot of one named personality, for every
+   * named personality. Each match is checked as the duels are, and has a line in matcher-w8.jsonl.
+   */
+  private static String w8(StringBuilder lines, List<String> problems) throws IOException {
+    long start = System.nanoTime();
+    List<java.util.concurrent.Callable<W8Match>> jobs = new ArrayList<>();
+    List<PersonalitiesDef.Personality> named = GameBots.named();
+    for (String path : TeamMatches.LEVELS) {
+      LevelDef level = TeamMatches.level(path);
+      for (String mode : level.modes()) {
+        for (int ships : TEAM_SIZES) {
+          for (long seed = 1; seed <= W8_SEEDS; seed++) {
+            for (int order = 0; order < 2; order++) {
+              long s = seed;
+              int o = order;
+              jobs.add(() -> teamMatch(level, mode, ships, s, o, named));
+            }
+          }
+        }
+      }
+    }
+    List<LevelDef> duelLevels = new ArrayList<>();
+    for (String path : DuelLevelsTest.DUEL_LEVELS) {
+      duelLevels.add(DuelLevelsTest.level(path));
+    }
+    List<RuleSet> ruleSets =
+        List.of(limited(BotWorlds.modern()), limited(DuelLevelsTest.classic()));
+    List<String> classes = ClassBalanceTest.CLASSES;
+    for (PersonalitiesDef.Personality who : named) {
+      for (int a = 0; a < classes.size(); a++) {
+        for (int b = a + 1; b < classes.size(); b++) {
+          for (int k = 0; k < W8_SEEDS * 2; k++) {
+            int ca = a;
+            int cb = b;
+            int slotA = k % 2;
+            long seed = 9_000_000L + 10_000L * (ca * 4 + cb) + k;
+            LevelDef level = duelLevels.get(k % duelLevels.size());
+            RuleSet rules = ruleSets.get((k / duelLevels.size()) % 2);
+            jobs.add(() -> classDuel(level, rules, classes, ca, cb, slotA, seed, who));
+          }
+        }
+      }
+    }
+    java.util.concurrent.ExecutorService pool =
+        java.util.concurrent.Executors.newFixedThreadPool(W8_THREADS);
+    List<W8Match> done = new ArrayList<>();
+    try {
+      List<java.util.concurrent.Future<W8Match>> futures = pool.invokeAll(jobs);
+      for (int i = 0; i < futures.size(); i++) {
+        try {
+          done.add(futures.get(i).get());
+        } catch (java.util.concurrent.ExecutionException e) {
+          problems.add("W8 match " + i + ": " + e.getCause());
+        }
+      }
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IOException(e);
+    } finally {
+      pool.shutdown();
+    }
+    return w8Report(done, lines, problems, (System.nanoTime() - start) / 1e9);
+  }
+
+  private static W8Match teamMatch(
+      LevelDef level,
+      String mode,
+      int ships,
+      long seed,
+      int order,
+      List<PersonalitiesDef.Personality> named) {
+    int[] teams = new int[ships];
+    List<PersonalitiesDef.Personality> who = new ArrayList<>();
+    List<String> names = new ArrayList<>();
+    for (int i = 0; i < ships; i++) {
+      // The teams alternate by place, as the setup makes them; the named bots turn with the seed.
+      teams[i] = (i + order) % 2;
+      PersonalitiesDef.Personality p = named.get((int) ((seed + i) % named.size()));
+      who.add(p);
+      names.add("\"" + p.name() + "\"");
+    }
+    String where =
+        level.name() + ", " + mode + ", " + ships + " ships, seed " + seed + ", order " + order;
+    TeamMatches.Played m;
+    try {
+      m =
+          TeamMatches.playGame(
+              level,
+              mode,
+              TEAM_SECONDS,
+              TEAM_LIMIT,
+              seed,
+              "medium",
+              java.util.Collections.nCopies(ships, BotWorlds.fighter()),
+              teams,
+              who);
+    } catch (RuntimeException e) {
+      throw new IllegalStateException(where + ": " + e.getMessage(), e);
+    }
+    String line =
+        String.format(
+            Locale.ROOT,
+            "{\"kind\":\"team\",\"level\":\"%s\",\"mode\":\"%s\",\"ships\":%d,"
+                + "\"seed\":%d,\"order\":%d,\"bots\":%s,\"steps\":%d,\"winner\":%d,"
+                + "\"scores\":%s,\"atLimit\":%b,\"points\":%s,\"deaths\":%s,\"taken\":%d,"
+                + "\"dropped\":%d,\"returned\":%d,\"bombs\":%d,\"mines\":%d,"
+                + "\"afterburner\":%d,\"idleSpells\":%d,\"firstPoint\":%.1f,"
+                + "\"longestWithoutPoint\":%.1f,\"inZone\":%.3f}%n",
+            level.name(),
+            mode,
+            ships,
+            seed,
+            order,
+            names,
+            m.ticks(),
+            m.winner(),
+            m.scores(),
+            m.atLimit(),
+            json(m.pointsByKind()),
+            json(m.deathsByCause()),
+            m.taken(),
+            m.dropped(),
+            m.returned(),
+            m.bombs(),
+            m.mines(),
+            m.bursts(),
+            m.idleSpells(),
+            m.firstPoint(),
+            m.longestWithoutPoint(),
+            m.inZone());
+    return new W8Match(level.name() + " | " + mode + " | " + ships, line, m, null);
+  }
+
+  private static W8Match classDuel(
+      LevelDef level,
+      RuleSet rules,
+      List<String> classes,
+      int a,
+      int b,
+      int slotA,
+      long seed,
+      PersonalitiesDef.Personality who) {
+    ShipDef shipA = ClassBalanceTest.ship(classes.get(a));
+    ShipDef shipB = ClassBalanceTest.ship(classes.get(b));
+    // The levels medium and hard take turns by pairs of duels, so that each meets both places.
+    String difficulty = (seed / 2) % 2 == 0 ? "medium" : "hard";
+    GameBots.Duel d =
+        GameBots.duel(
+            level,
+            rules,
+            slotA == 0 ? new ShipDef[] {shipA, shipB} : new ShipDef[] {shipB, shipA},
+            new String[] {difficulty, difficulty},
+            new PersonalitiesDef.Personality[] {who, who},
+            seed);
+    // A's result: 1 a win, 0 a loss, -1 a draw; whether on the clock; whether a ship crashed.
+    int result = d.winner() < 0 ? -1 : d.winner() == slotA ? 1 : 0;
+    int crashed = d.crashes().get(0) + d.crashes().get(1) > 0 ? 1 : 0;
+    String line =
+        String.format(
+            Locale.ROOT,
+            "{\"kind\":\"classes\",\"bot\":\"%s\",\"a\":\"%s\",\"b\":\"%s\","
+                + "\"slotA\":%d,\"level\":\"%s\",\"rules\":\"%s\",\"difficulty\":\"%s\","
+                + "\"seed\":%d,\"steps\":%d,\"winner\":%d,\"timeUp\":%b,\"crashes\":%s}%n",
+            who.name(),
+            classes.get(a),
+            classes.get(b),
+            slotA,
+            level.name(),
+            rules.id(),
+            difficulty,
+            seed,
+            d.ticks(),
+            d.winner(),
+            d.timeUp(),
+            d.crashes());
+    return new W8Match(
+        who.name() + " | " + classes.get(a) + " | " + classes.get(b),
+        line,
+        null,
+        List.of(result, d.timeUp() ? 1 : 0, crashed));
+  }
+
+  private static String json(Map<? extends Enum<?>, Integer> counts) {
+    StringBuilder b = new StringBuilder("{");
+    for (Map.Entry<? extends Enum<?>, Integer> e : counts.entrySet()) {
+      b.append(b.length() > 1 ? "," : "")
+          .append('"')
+          .append(e.getKey().name().toLowerCase(Locale.ROOT))
+          .append("\":")
+          .append(e.getValue());
+    }
+    return b.append('}').toString();
+  }
+
+  private static String w8Report(
+      List<W8Match> done, StringBuilder lines, List<String> problems, double seconds) {
+    Map<String, List<TeamMatches.Played>> teams = new LinkedHashMap<>();
+    Map<String, List<List<Integer>>> duels = new LinkedHashMap<>();
+    for (W8Match m : done) {
+      lines.append(m.line());
+      if (m.team() != null) {
+        teams.computeIfAbsent(m.row(), r -> new ArrayList<>()).add(m.team());
+      } else {
+        duels.computeIfAbsent(m.row(), r -> new ArrayList<>()).add(m.duel());
+      }
+    }
+    StringBuilder r = new StringBuilder("\n## W8: the team modes and the classes\n\n");
+    int teamMatches = 0;
+    for (List<TeamMatches.Played> list : teams.values()) {
+      teamMatches += list.size();
+    }
+    int duelCount = 0;
+    for (List<List<Integer>> list : duels.values()) {
+      duelCount += list.size();
+    }
+    r.append(
+        String.format(
+            Locale.ROOT,
+            "%d team matches and %d class duels of the game's own named bots, %.0f s on %d"
+                + " threads (docs/adr/0092). Team matches: every team mode on each of its levels,"
+                + " %d seeds, each played with the teams in both orders, fighters, medium, %.0f s,"
+                + " first to %d. A line per match in matcher-w8.jsonl. Problems: %d.%n%n",
+            teamMatches,
+            duelCount,
+            seconds,
+            W8_THREADS,
+            W8_SEEDS,
+            TEAM_SECONDS,
+            TEAM_LIMIT,
+            problems.size()));
+    r.append(
+        "| Level | Mode | Ships | Matches | Team 0's share | Drawn | At the limit | With no point"
+            + " | Mean length (s) | Points a match | First point (s) | Longest spell without a"
+            + " point (s) | Shot down a match | Wall or body a match | Taken / dropped / returned"
+            + " a match | Bombs a match | Afterburner a match | Idle spells a match | In a zone"
+            + " |\n");
+    r.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+    for (Map.Entry<String, List<TeamMatches.Played>> e : teams.entrySet()) {
+      List<TeamMatches.Played> list = e.getValue();
+      double n = list.size();
+      double share = 0;
+      int drawn = 0;
+      int atLimit = 0;
+      int none = 0;
+      double length = 0;
+      double points = 0;
+      double first = 0;
+      int firsts = 0;
+      double gap = 0;
+      double shot = 0;
+      double crash = 0;
+      double taken = 0;
+      double dropped = 0;
+      double returned = 0;
+      double bombs = 0;
+      double bursts = 0;
+      double idle = 0;
+      double zone = 0;
+      for (TeamMatches.Played m : list) {
+        share += m.winner() == 0 ? 1 : m.winner() < 0 ? 0.5 : 0;
+        drawn += m.winner() < 0 ? 1 : 0;
+        atLimit += m.atLimit() ? 1 : 0;
+        none += m.points() == 0 ? 1 : 0;
+        length += m.ticks() / 120.0;
+        points += m.points();
+        if (m.firstPoint() >= 0) {
+          first += m.firstPoint();
+          firsts++;
+        }
+        gap += m.longestWithoutPoint();
+        shot += m.deaths(SimEvent.DamageCause.SHOT);
+        crash += m.deaths(SimEvent.DamageCause.WALL) + m.deaths(SimEvent.DamageCause.BODY);
+        taken += m.taken();
+        dropped += m.dropped();
+        returned += m.returned();
+        bombs += m.bombs();
+        bursts += m.bursts();
+        idle += m.idleSpells();
+        zone += m.inZone();
+      }
+      r.append(
+          String.format(
+              Locale.ROOT,
+              "| %s | %d | %.1f %% | %d | %d | %d | %.0f | %.2f | %s | %.0f | %.2f | %.2f |"
+                  + " %.1f / %.1f / %.1f | %.1f | %.1f | %.2f | %.2f |%n",
+              e.getKey(),
+              list.size(),
+              100 * share / n,
+              drawn,
+              atLimit,
+              none,
+              length / n,
+              points / n,
+              firsts == 0 ? "–" : String.format(Locale.ROOT, "%.0f", first / firsts),
+              gap / n,
+              shot / n,
+              crash / n,
+              taken / n,
+              dropped / n,
+              returned / n,
+              bombs / n,
+              bursts / n,
+              idle / n,
+              zone / n));
+    }
+    r.append(
+        "\nClass duels: both sides one named personality; each pair on the five duel levels"
+            + " under both rule sets, the start places and the levels medium and hard taking turns."
+            + " A's share counts a draw half.\n\n");
+    r.append(
+        "| Personality | A | B | Duels | A's share | On the clock | With a wall or body death |\n");
+    r.append("|---|---|---|---|---|---|---|\n");
+    for (Map.Entry<String, List<List<Integer>>> e : duels.entrySet()) {
+      double share = 0;
+      int clock = 0;
+      int crashes = 0;
+      for (List<Integer> d : e.getValue()) {
+        share += d.get(0) == 1 ? 1 : d.get(0) < 0 ? 0.5 : 0;
+        clock += d.get(1);
+        crashes += d.get(2);
+      }
+      r.append(
+          String.format(
+              Locale.ROOT,
+              "| %s | %d | %.1f %% | %d | %d |%n",
+              e.getKey(),
+              e.getValue().size(),
+              100 * share / e.getValue().size(),
+              clock,
+              crashes));
+    }
+    r.append("\nProblems in the W8 part:\n\n");
+    for (String problem : problems) {
+      r.append("- ").append(problem).append('\n');
+    }
+    if (problems.isEmpty()) {
+      r.append("None.\n");
+    }
+    return r.toString();
   }
 }

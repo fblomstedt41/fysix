@@ -1,6 +1,6 @@
 {
   "formatVersion" : 1,
-  "keepAway" : 0.7,
+  "keepAway" : 1,
   "effects" : [
     {
       "trait" : "aggression",
@@ -15,7 +15,7 @@
     {
       "trait" : "aggression",
       "value" : "closeIn",
-      "factor" : 0.4
+      "factor" : 0.6
     },
     {
       "trait" : "aggression",
@@ -25,7 +25,7 @@
     {
       "trait" : "caution",
       "value" : "closeIn",
-      "factor" : 1.5
+      "factor" : 1.2
     },
     {
       "trait" : "caution",

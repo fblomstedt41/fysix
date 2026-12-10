@@ -36,6 +36,12 @@ final class TeamTasks {
     /** Notes that it does its task. */
     void onTask();
 
+    /**
+     * Notes the place its task takes it to touch, as an object lying on a surface: within the reach
+     * of it, it may come as near that surface as its contact gap.
+     */
+    void touch(double x, double y, double reach);
+
     /** Attacks its target. */
     PlayerInput attacking(WorldView view, ShipState ship, ShipStatus me, double aim);
 
@@ -92,6 +98,24 @@ final class TeamTasks {
       }
     }
     return best;
+  }
+
+  /**
+   * Tells whether a ship carries a flag in Erövra flaggan: it then dodges fire whatever its shield,
+   * for its team scores only if it comes home (docs/adr/0092). Not the ball, whose weight on the
+   * tether swings a dodging ship into the scenery.
+   */
+  static boolean carriesFlag(WorldView view, int slot) {
+    TeamStatus teams = view.teams();
+    if (!teams.on()) {
+      return false;
+    }
+    for (FlagStatus flag : teams.flags()) {
+      if (flag.carrier() == slot) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Tells whether a ship is in play and not protected after coming back (FX_R12.10). */
@@ -200,6 +224,39 @@ final class TeamTasks {
     };
   }
 
+  /**
+   * Goes to touch an object, as a flag: at the cruise speed, round a wall in the way; but where the
+   * object lies on a surface, within its margin of a wall, the edge or a body, it comes in slowly
+   * and stops there, and may come as near that surface as its contact gap (docs/adr/0092).
+   */
+  private static PlayerInput toTouch(
+      Flier f, WorldView view, ShipState ship, ShipStatus me, double x, double y) {
+    double reach = ship.radius() + f.values().margin();
+    if (!onSurface(view, x, y, reach) || !Walls.clearLine(view.walls(), ship.x(), ship.y(), x, y)) {
+      return f.cruise(view, ship, me, x, y);
+    }
+    f.touch(x, y, reach);
+    return f.steer(ship, me, x, y, view.gravityAt(ship.x(), ship.y()));
+  }
+
+  /** Tells whether a place lies within a distance of a wall, the edge or a body's surface. */
+  private static boolean onSurface(WorldView view, double x, double y, double reach) {
+    double[] wall = Walls.nearestPoint(view.walls(), x, y);
+    if (wall != null && wall[2] < reach) {
+      return true;
+    }
+    if (x < reach || y < reach || x > view.width() - reach || y > view.height() - reach) {
+      return true;
+    }
+    for (int b = 0; b < view.bodyCount(); b++) {
+      BodyState body = view.body(b);
+      if (StrictMath.hypot(x - body.x(), y - body.y()) < body.radius() + reach) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /** Goes into a base and waits there. */
   private static PlayerInput toBase(
       Flier f, WorldView view, ShipState ship, ShipStatus me, BaseDef base) {
@@ -245,7 +302,7 @@ final class TeamTasks {
         && own.where() == FlagStatus.Where.DROPPED
         && nearestOfTeam(view, slot, own.x(), own.y())) {
       f.onTask();
-      return f.cruise(view, ship, me, own.x(), own.y());
+      return toTouch(f, view, ship, me, own.x(), own.y());
     }
     if (own != null && own.carrier() >= 0 && f.target() == own.carrier()) {
       return f.attacking(view, ship, me, aim);
@@ -262,7 +319,7 @@ final class TeamTasks {
         return f.attacking(view, ship, me, aim);
       }
       f.onTask();
-      return f.cruise(view, ship, me, theirs.x(), theirs.y());
+      return toTouch(f, view, ship, me, theirs.x(), theirs.y());
     }
     if (home == null) {
       return f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
@@ -389,6 +446,8 @@ final class TeamTasks {
       double px = ball.x() + back[0] * reach;
       double py = ball.y() + back[1] * reach;
       f.onTask();
+      // The ball may lie on the floor: it waits within the tether's reach all the same.
+      f.touch(px, py, ship.radius() + f.values().margin());
       if (StrictMath.hypot(px - ship.x(), py - ship.y()) > teams.tether()) {
         return f.cruise(view, ship, me, px, py);
       }
@@ -447,7 +506,9 @@ final class TeamTasks {
 
   /**
    * Håll zonen (FX_R09.01.09): to the nearest zone, to a place midway between its radii; there it
-   * holds, and attacks a ship of another team within notice.
+   * holds, and attacks a ship of another team within notice. A zone that goes round with its moon
+   * it holds in the moon's frame: it matches the moon's velocity and closes on its place in the
+   * zone at most at the cruise speed, so it leads the zone rather than trailing it (docs/adr/0092).
    */
   private static PlayerInput holdTask(
       Flier f,
@@ -483,6 +544,10 @@ final class TeamTasks {
       return f.attacking(view, ship, me, aim);
     }
     f.onTask();
+    BodyState carrier = moving(view, best.x(), best.y());
+    if (carrier != null) {
+      return follow(f, view, ship, me, carrier, px, py);
+    }
     if (!inside && StrictMath.hypot(px - ship.x(), py - ship.y()) > best.outer() - best.inner()) {
       return f.cruise(view, ship, me, px, py);
     }
@@ -497,13 +562,43 @@ final class TeamTasks {
 
   /** Tells whether no moving body has its middle at a place. */
   private static boolean still(WorldView view, double x, double y) {
+    return moving(view, x, y) == null;
+  }
+
+  /** The moving body whose middle is at a place, as a zone that goes round with a moon; null. */
+  private static BodyState moving(WorldView view, double x, double y) {
     for (int b = 0; b < view.bodyCount(); b++) {
       BodyState body = view.body(b);
       if (body.x() == x && body.y() == y && (body.velocityX() != 0 || body.velocityY() != 0)) {
-        return false;
+        return body;
       }
     }
-    return true;
+    return null;
+  }
+
+  /**
+   * Keeps to a place that moves with a body: its velocity is the body's, and it closes on the place
+   * at most at the cruise speed, making up for gravity, as it keeps by a ship.
+   */
+  private static PlayerInput follow(
+      Flier f,
+      WorldView view,
+      ShipState ship,
+      ShipStatus me,
+      BodyState body,
+      double px,
+      double py) {
+    double cx = (px - ship.x()) * f.values().placeGain();
+    double cy = (py - ship.y()) * f.values().placeGain();
+    double closing = StrictMath.hypot(cx, cy);
+    if (closing > f.values().cruiseSpeed()) {
+      cx *= f.values().cruiseSpeed() / closing;
+      cy *= f.values().cruiseSpeed() / closing;
+    }
+    Vec2 pull = view.gravityAt(ship.x(), ship.y());
+    double ax = (body.velocityX() + cx - ship.velocityX()) * f.values().steerGain() - pull.x();
+    double ay = (body.velocityY() + cy - ship.velocityY()) * f.values().steerGain() - pull.y();
+    return f.push(ship, me, ax, ay, StrictMath.atan2(ay, ax));
   }
 
   /** Holds a circular orbit of a radius round a place that stands still, the way it turns now. */

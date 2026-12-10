@@ -71,8 +71,9 @@ public final class Bots {
    * its kit of {@link #duel(BotsDef, String, ShipDef, List, long)}, flying by the bots' data as its
    * traits change it, and preferring the ship that last shot it down until it has shot that one
    * down in return. Each trait multiplies the values its effects name by {@code factor^(2 × trait −
-   * 1)}; a cautious one also turns away from the ship it attacks when that one comes nearer than
-   * its caution lets it ({@link PersonalitiesDef#keepAway(PersonalitiesDef.Personality)}). A
+   * 1)}; a cautious one also backs off from the ship it attacks when that one closes in nearer than
+   * its caution lets it ({@link PersonalitiesDef#keepAway(PersonalitiesDef.Personality)}), to a
+   * clear place at that distance, below keeping out of a crash and dodging fire (docs/adr/0092). A
    * personality whose traits are both ½ flies exactly as that duel bot does.
    *
    * @param bots the bots' data
