@@ -671,7 +671,8 @@ public final class GameMatch {
             pane.glow(),
             pane.colours(),
             // The panel stands on a backdrop too, under the radar (FX_R16.20).
-            Backdrops.under(List.of(block), layout, pane.overlay(), picture.backdrop()),
+            Backdrops.under(
+                List.of(block), layout, pane.overlay(), picture.backdrop(), picture.inPlay(0)),
             hud));
     return shown;
   }

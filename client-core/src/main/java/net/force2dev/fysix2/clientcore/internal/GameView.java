@@ -220,6 +220,12 @@ public final class GameView {
   private double cameraLeft;
 
   /**
+   * What in play each pane of the last {@link #panes} showed, for a display laid over a pane
+   * afterwards ({@link Backdrops#inPlay}).
+   */
+  private final List<List<float[]>> inPlay = new ArrayList<>();
+
+  /**
    * Starts the picture of a duel.
    *
    * @param level the level, for the camera's closest and farthest view (FX_R08.07)
@@ -888,6 +894,7 @@ public final class GameView {
    */
   public List<GamePane> panes(WorldView view, double alpha, int width, int height) {
     List<GamePane> panes = new ArrayList<>();
+    inPlay.clear();
     int n = players.size();
     if (!split) {
       aspect = (double) width / height;
@@ -934,6 +941,23 @@ public final class GameView {
     return panes;
   }
 
+  /** Keeps what in play a pane shows, and gives it back. */
+  private List<float[]> remember(List<float[]> shown) {
+    inPlay.add(shown);
+    return shown;
+  }
+
+  /**
+   * What in play a pane of the last {@link #panes} showed, so that a display laid over it later
+   * fades its backdrop as the pane's own do.
+   *
+   * @param pane the pane's index
+   * @return each ship and shot as its centre and radius on the pane, in pixels
+   */
+  List<float[]> inPlay(int pane) {
+    return inPlay.get(pane);
+  }
+
   /**
    * One pane: the world through the shaken camera, and the radar and arrows of the still one, since
    * the interface does not shake.
@@ -965,7 +989,11 @@ public final class GameView {
             Lights.glow(tuning),
             colours,
             Backdrops.under(
-                hud, new ScreenLayout.Hud(width, height, textScale), new DrawList(), backdrop()),
+                hud,
+                new ScreenLayout.Hud(width, height, textScale),
+                new DrawList(),
+                backdrop(),
+                remember(List.of())),
             hud);
       }
     }
@@ -1050,7 +1078,8 @@ public final class GameView {
                 gates,
                 goals,
                 LevelDef.EDGE_WRAP.equals(level.edge())),
-            backdrop()),
+            backdrop(),
+            remember(Backdrops.inPlay(view, camera, width, height))),
         hud);
   }
 
