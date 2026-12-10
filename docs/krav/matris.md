@@ -15,7 +15,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 75 | 80 | 0 |
 | W8 | 40 | 30 | 31 | 0 |
-| W9 | 30 | 0 | 7 | 0 |
+| W9 | 30 | 0 | 8 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
 
@@ -449,7 +449,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R16.10 | Bör | pågår | `ColourVisionSettingTest.theColoursForColourVisionAreChosenInTheSettingsAndColourTheGame`, `ColourVisionSettingTest.fewerFlashesIsChosenInTheSettings`, `ColourVisionSettingTest.withFewerFlashesAnExplosionShakesNothingAndItsFlashAndLightAreDimmed`, `ColourVisionSettingTest.withFewerFlashesAProtectedShipDoesNotBlink`, `ColourVisionTest.theRedGreenColoursKeepThePlayersTheEnemiesAndTheSharedApartForRedGreenVision`, `ColourVisionTest.theBlueYellowColoursKeepThePlayersTheEnemiesAndTheSharedApartForBlueYellowVision`, `ColourVisionTest.styleBsOwnColoursAreNotTheSameForAnyColourVisionThatIsChecked`, `ColourVisionTest.eachChoiceKeepsEveryColourInItsFamilySoTheNamesStayTrue`, `ColoursRenderTest.eachColourVisionsSwatchesAreDrawnInItsOwnColours` | – |
 | FX_R16.13 | Kan | planerad | – | – |
 | FX_R16.16 | Bör | planerad | – | – |
-| FX_R16.17 | Bör | planerad | – | – |
+| FX_R16.17 | Bör | pågår | `InterfaceFontTest.theFontAndItsLicenceShipWithTheGame`, `InterfaceFontTest.everyLetterTheLogicCountsWithIsTheFontsOwnAdvanceAtTheStandardSize`, `InterfaceFontTest.theFontHasTheSwedishLettersTheRaisedTwoAndDigitsOfOneWidth` | – |
 | FX_R16.18 | Bör | planerad | – | – |
 | FX_R16.19 | Bör | planerad | – | – |
 | FX_R16.20 | Bör | planerad | – | – |

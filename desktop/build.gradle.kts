@@ -14,6 +14,8 @@ dependencies {
   implementation(libs.gdx.backend.lwjgl3)
   runtimeOnly(libs.gdx.controllers.desktop)
   runtimeOnly(variantOf(libs.gdx.platform) { classifier("natives-desktop") })
+  // FreeType's native code for Windows, Linux and macOS, for the interface's font (docs/adr/0103).
+  runtimeOnly(variantOf(libs.gdx.freetype.platform) { classifier("natives-desktop") })
   testImplementation(project(":testkit"))
 }
 

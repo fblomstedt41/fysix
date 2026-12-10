@@ -138,42 +138,32 @@ public final class EditorScreen implements Disposable {
     // The files first, so that opening and saving are in sight at once (bildgranskare W5, N14).
     VisTable opening = new VisTable();
     opening.add(levels).growX().padRight(4);
-    VisTextButton open = new VisTextButton(EditorSkin.printable(editor.heading(Heading.OPEN)));
+    VisTextButton open = new VisTextButton(editor.heading(Heading.OPEN));
     open.addListener(changed(() -> editor.open(levels.getSelectedIndex())));
     opening.add(open);
     side.add(opening).growX().row();
     VisTable saving = new VisTable();
     saving.add(name).growX().padRight(4);
-    VisTextButton save =
-        new VisTextButton(EditorSkin.printable(editor.heading(Heading.SAVE_AS_OWN)));
+    VisTextButton save = new VisTextButton(editor.heading(Heading.SAVE_AS_OWN));
     save.addListener(changed(() -> editor.saveAsOwn(name.getText())));
     saving.add(save);
     side.add(saving).growX().padTop(4).row();
     side.add(properties).growX().top().padTop(8).row();
-    side.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.OBJECTS))))
-        .left()
-        .padTop(8)
-        .row();
+    side.add(new VisLabel(editor.heading(Heading.OBJECTS))).left().padTop(8).row();
     VisTable searching = new VisTable();
-    searching.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.SEARCH)))).padRight(4);
+    searching.add(new VisLabel(editor.heading(Heading.SEARCH))).padRight(4);
     searching.add(search).growX();
     search.setTextFieldListener((field, c) -> editor.search(field.getText()));
     side.add(searching).growX().row();
     objects.addListener(listChosen(objects, editor::goTo));
     side.add(list(objects)).growX().height(110).row();
-    side.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.PROBLEMS))))
-        .left()
-        .padTop(8)
-        .row();
+    side.add(new VisLabel(editor.heading(Heading.PROBLEMS))).left().padTop(8).row();
     problems.addListener(listChosen(problems, editor::showProblem));
     side.add(list(problems)).growX().height(90).row();
-    side.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.READING))))
-        .left()
-        .padTop(8)
-        .row();
+    side.add(new VisLabel(editor.heading(Heading.READING))).left().padTop(8).row();
     side.add(reading).left().row();
     VisTable speed = new VisTable();
-    speed.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.PASS_SPEED)))).padRight(4);
+    speed.add(new VisLabel(editor.heading(Heading.PASS_SPEED))).padRight(4);
     speed.add(passSpeed).width(80);
     passSpeed.setTextFieldListener(
         (field, c) -> {
@@ -183,7 +173,7 @@ public final class EditorScreen implements Disposable {
         });
     side.add(speed).left().row();
     VisTable slider = new VisTable();
-    slider.add(new VisLabel(EditorSkin.printable(editor.heading(Heading.TIME)))).padRight(4);
+    slider.add(new VisLabel(editor.heading(Heading.TIME))).padRight(4);
     slider.add(time).growX();
     time.addListener(changed(() -> editor.time(time.getValue())));
     side.add(slider).growX().padTop(4).row();
@@ -391,28 +381,28 @@ public final class EditorScreen implements Disposable {
   private void refresh() {
     updating = true;
     try {
-      title.setText(EditorSkin.printable(editor.title()));
-      status.setText(EditorSkin.printable(editor.status()));
-      help.setText(keptTogether(EditorSkin.printable(editor.help())));
+      title.setText(editor.title());
+      status.setText(editor.status());
+      help.setText(keptTogether(editor.help()));
       show(commands, editor.buttons());
       show(tools, editor.tools());
       properties.refresh();
       items(objects, editor.objects());
       items(problems, editor.problems());
-      reading.setText(EditorSkin.printable(String.join("\n", editor.reading())));
+      reading.setText(String.join("\n", editor.reading()));
       if (!passSpeed.hasKeyboardFocus()) {
         passSpeed.setText(editor.passSpeed());
       }
       time.setRange(0, (float) editor.timeSpan());
       time.setValue((float) editor.time());
       List<String> files = new ArrayList<>();
-      editor.levels().forEach(level -> files.add(EditorSkin.printable(level)));
+      editor.levels().forEach(level -> files.add(level));
       if (!files.equals(listOf(levels))) {
         levels.setItems(files.toArray(new String[0]));
       }
       // The list shows the file last asked for, whoever asked; after that it is the player's to
       // choose in again.
-      String opened = EditorSkin.printable(editor.opened());
+      String opened = editor.opened();
       if (!opened.equals(shownOpened)) {
         shownOpened = opened;
         if (files.contains(opened)) {
@@ -470,7 +460,7 @@ public final class EditorScreen implements Disposable {
   private static void show(List<VisTextButton> widgets, List<EditorSession.Button> buttons) {
     for (int i = 0; i < widgets.size(); i++) {
       EditorSession.Button button = buttons.get(i);
-      String label = EditorSkin.printable(button.label());
+      String label = button.label();
       String text = button.active() ? "[" + label + "]" : label;
       if (!widgets.get(i).getText().toString().equals(text)) {
         widgets.get(i).setText(text);
@@ -483,7 +473,7 @@ public final class EditorScreen implements Disposable {
     List<String> texts = new ArrayList<>();
     int chosen = -1;
     for (int i = 0; i < rows.size(); i++) {
-      texts.add(EditorSkin.printable(rows.get(i).text()));
+      texts.add(rows.get(i).text());
       if (rows.get(i).selected() && chosen < 0) {
         chosen = i;
       }

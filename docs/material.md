@@ -33,6 +33,8 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `data/weapons/rocket.json` | Vapen: raketen (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/missile.json` | Vapen: den målsökande missilen (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
 | `data/weapons/laser.json` | Vapen: lasern (`docs/adr/0080`) | Skriven för projektet | Projektets egen; beställaren äger |
+| `fonts/TitilliumWeb-SemiBold.ttf` | The interface's font, Titillium Web SemiBold: menus, displays, results, the lab and the editor's panel (FX_R16.17, `docs/adr/0103`) | Titillium Web by the Accademia di Belle Arti di Urbino; the file from Google Fonts' repository (`github.com/google/fonts`, `ofl/titilliumweb`), fetched 2026-12-10, unchanged | SIL Open Font License 1.1 (`fonts/TitilliumWeb-OFL.txt`) |
+| `fonts/TitilliumWeb-OFL.txt` | The font's licence, which ships with it (FX_R16.17) | From the same folder of Google Fonts' repository, unchanged | The licence's own text |
 | `levels/bastionerna.json` | Bana: Bastionerna (duell) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/blyklotet.json` | Bana: Blyklotet (uppdraget Bogseringen, `docs/adr/0075`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/brunnen.json` | Bana: Brunnen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |

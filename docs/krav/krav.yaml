@@ -2141,7 +2141,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Obekräftat
-    status: planerad
+    status: pågår
   - id: FX_R16.18
     text: "Varje skärm ska vara genomgången för layout, ordval och enhetlighet på svenska och engelska, och dess texter ska få plats från 1024 × 640 på båda språken."
     prio: Bör
