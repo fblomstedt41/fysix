@@ -695,19 +695,55 @@ class GameSessionTest {
 
   @Test
   @Krav("FX_R02.07")
-  void aPlayerWithAGamepadIsShownItsGamepadForWhatItDrivesAndNothingForTheRest() {
+  void aPlayerWithAGamepadIsShownTheControlOfItsGamepadForEveryAction() {
     Game game = new Game();
     game.select("Inställningar");
     game.press("Enter");
     game.select("Styrning, spelare 3");
     game.press("Enter");
     assertEquals("Styrning, spelare 3", game.menu().title());
-    assertEquals("handkontroll 1", game.value("Skjut"));
-    assertEquals("handkontroll 1", game.value("Gas"));
-    // A gamepad has no input for these.
-    assertEquals("–", game.value("Vänd mot färden"));
-    assertEquals("–", game.value("Andra vapnet"));
-    assertEquals("–", game.value("Zooma in"));
+    assertEquals("handkontroll 1", game.value("Enhet"));
+    assertEquals("vänster spak", game.value("Sväng vänster"));
+    assertEquals("vänster spak", game.value("Sväng höger"));
+    assertEquals("RT", game.value("Gas"));
+    assertEquals("tryck vänster spak", game.value("Vänd mot färden"));
+    assertEquals("A / RB", game.value("Skjut"));
+    assertEquals("B / LB", game.value("Förmåga"));
+    assertEquals("X", game.value("Andra vapnet"));
+    assertEquals("LT", game.value("Vajer"));
+    assertEquals("Y", game.value("Zooma ut helt"));
+    assertEquals("styrkors upp", game.value("Zooma in"));
+    assertEquals("styrkors ned", game.value("Zooma ut"));
+    assertEquals("Back", game.value("Karta"));
+  }
+
+  @Test
+  void theKeyTesterListsTheControlsHeldOnEachGamepad() {
+    Game game = new Game();
+    game.select("Inställningar");
+    game.press("Enter");
+    game.select("Tangenttestare");
+    game.press("Enter");
+    game.session
+        .input()
+        .gamepad(
+            2,
+            new net.force2dev.fysix2.clientcore.api.GamepadState(
+                0f,
+                1f,
+                1f,
+                0f,
+                java.util.EnumSet.of(
+                    net.force2dev.fysix2.clientcore.api.PadControl.X,
+                    net.force2dev.fysix2.clientcore.api.PadControl.LEFT_BUMPER)));
+    game.session.frame(FRAME);
+    assertEquals("Tangenttestare", game.menu().title());
+    assertEquals(
+        List.of(
+            "Nere just nu (0): ",
+            "Handkontroll 2: vänster spak  LT  X  LB",
+            "Saknas en tangent ni håller, klarar tangentbordet inte just den kombinationen."),
+        game.menu().lines());
   }
 
   @Test

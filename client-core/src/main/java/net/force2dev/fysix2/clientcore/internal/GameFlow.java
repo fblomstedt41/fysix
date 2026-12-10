@@ -10,6 +10,7 @@ import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.MenuKey;
 import net.force2dev.fysix2.clientcore.api.MenuRow;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
+import net.force2dev.fysix2.clientcore.api.PadControl;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
 import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.clientcore.api.TextMetrics;
@@ -1750,6 +1751,16 @@ public final class GameFlow {
     List<String> held = input.heldKeys();
     List<String> lines = new ArrayList<>();
     lines.add(texts.format("keyTest.held", held.size(), String.join(GAP, held)));
+    // Each gamepad with something held, by its controls' names (docs/adr/0095).
+    for (int pad = 1; pad <= InputMapper.PLAYERS; pad++) {
+      List<String> names = new ArrayList<>();
+      for (PadControl control : input.heldPadControls(pad)) {
+        names.add(texts.get(SettingsEditor.padKey(control)));
+      }
+      if (!names.isEmpty()) {
+        lines.add(texts.format("keyTest.pad", pad, String.join(GAP, names)));
+      }
+    }
     lines.add(texts.get("keyTest.missing"));
     return lines;
   }

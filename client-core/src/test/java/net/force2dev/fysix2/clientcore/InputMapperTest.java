@@ -16,6 +16,7 @@ import net.force2dev.fysix2.clientcore.api.Action;
 import net.force2dev.fysix2.clientcore.api.GamepadState;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
 import net.force2dev.fysix2.clientcore.api.MenuKey;
+import net.force2dev.fysix2.clientcore.api.PadControl;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -54,6 +55,20 @@ class InputMapperTest {
         s.splitScreen(),
         s.language(),
         s.textScale());
+  }
+
+  /**
+   * A gamepad with its stick, its right trigger and the buttons held; the left trigger released.
+   */
+  static GamepadState pad(float stickX, float stickY, float rightTrigger, PadControl... buttons) {
+    return new GamepadState(
+        stickX,
+        stickY,
+        0f,
+        rightTrigger,
+        List.of(buttons).isEmpty()
+            ? java.util.EnumSet.noneOf(PadControl.class)
+            : java.util.EnumSet.copyOf(List.of(buttons)));
   }
 
   private static PlayerInput input(InputMapper mapper, int player) {
@@ -121,7 +136,7 @@ class InputMapperTest {
     // name the gamepad, see GameSessionTest).
     assertEquals("–", before.keyFor(2, Action.FIRE));
     assertTrue(before.gamepadDrives(2, Action.FIRE));
-    assertFalse(before.gamepadDrives(2, Action.RETRO), "a gamepad has no control to turn back");
+    assertTrue(before.gamepadDrives(2, Action.RETRO), "a gamepad drives every action");
     assertFalse(before.gamepadDrives(0, Action.FIRE), "player 1 is on the keyboard");
     Map<String, String> keys = new LinkedHashMap<>(shipped.players().get(1).keys());
     keys.put("FIRE", "Space");
@@ -149,20 +164,111 @@ class InputMapperTest {
     SettingsDef s =
         with(shipped, 1, new SettingsDef.PlayerControlsDef("gamepad2", "turn", Map.of()));
     InputMapper mapper = new InputMapper(s);
-    mapper.gamepad(1, new GamepadState(0f, 1f, 0.37f, true, false, false, false, false));
+    mapper.gamepad(1, pad(0f, 1f, 0.37f, PadControl.A));
     PlayerInput pointing = input(mapper, 2);
     assertEquals(0.37f, pointing.thrust());
     assertEquals((float) (Math.PI / 2), pointing.aimAngle(), 1e-6);
     assertTrue(pointing.isHeld(PlayerInput.BUTTON_FIRE));
-    mapper.gamepad(1, new GamepadState(0.3f, 0.2f, 0f, false, false, false, false, false));
+    mapper.gamepad(1, pad(0.3f, 0.2f, 0f));
     assertTrue(Float.isNaN(input(mapper, 2).aimAngle()), "a small push gives no direction");
-    mapper.gamepad(2, new GamepadState(0.6f, 0f, 1f, false, true, false, false, false));
+    mapper.gamepad(2, pad(0.6f, 0f, 1f, PadControl.B));
     PlayerInput turning = input(mapper, 1);
     assertEquals(0.6f, turning.turn());
     assertTrue(Float.isNaN(turning.aimAngle()));
     assertTrue(turning.isHeld(PlayerInput.BUTTON_ABILITY));
-    mapper.gamepad(2, new GamepadState(0.1f, 0f, 0f, false, false, false, false, false));
+    mapper.gamepad(2, pad(0.1f, 0f, 0f));
     assertEquals(0f, input(mapper, 1).turn(), "inside the dead zone");
+  }
+
+  @Test
+  @Krav("FX_R02.06")
+  void everyActionAKeyboardPlayerHasReachesTheShipFromAGamepad() {
+    // A moving ship in slot 1, for turning against the travel.
+    GameViewTest.Duel duel = new GameViewTest.Duel("tvillingarna", "modern", 2);
+    duel.controls.set(1, new PlayerInput(0.4f, 1f, 0, Float.NaN));
+    duel.frames(60);
+    ShipState ship = duel.sim.view().ship(1);
+    assertTrue(ship.speed() > 50, "moving: " + ship.speed());
+    float back = (float) Math.atan2(-ship.velocityY(), -ship.velocityX());
+    // Player 3 is on gamepad 1; it is given turning, as player 4 keeps the shipped pointing.
+    SettingsDef s =
+        with(shipped(), 2, new SettingsDef.PlayerControlsDef("gamepad1", "turn", Map.of()));
+    GamepadState leftTrigger =
+        new GamepadState(0f, 0f, 1f, 0f, java.util.EnumSet.noneOf(PadControl.class));
+    for (Action action : Action.values()) {
+      GamepadState state =
+          switch (action) {
+            case TURN_LEFT -> pad(-1f, 0f, 0f);
+            case TURN_RIGHT -> pad(1f, 0f, 0f);
+            case THRUST -> pad(0f, 0f, 1f);
+            case RETRO -> pad(0f, 0f, 0f, PadControl.LEFT_STICK_PRESS);
+            case FIRE -> pad(0f, 0f, 0f, PadControl.A);
+            case ABILITY -> pad(0f, 0f, 0f, PadControl.B);
+            case SECONDARY -> pad(0f, 0f, 0f, PadControl.X);
+            case TETHER -> leftTrigger;
+            case ZOOM_FULL -> pad(0f, 0f, 0f, PadControl.Y);
+            case ZOOM_IN -> pad(0f, 0f, 0f, PadControl.DPAD_UP);
+            case ZOOM_OUT -> pad(0f, 0f, 0f, PadControl.DPAD_DOWN);
+            case MAP -> pad(0f, 0f, 0f, PadControl.BACK);
+          };
+      InputMapper mapper = new InputMapper(s);
+      mapper.gamepad(1, state);
+      // What the ship is given, as the match asks for it.
+      PlayerInput in = mapper.source(2, 1).inputFor(duel.sim.tick(), duel.sim.view());
+      String what = action + " from " + state;
+      switch (action) {
+        case TURN_LEFT -> assertEquals(-1f, in.turn(), what);
+        case TURN_RIGHT -> assertEquals(1f, in.turn(), what);
+        case THRUST -> assertEquals(1f, in.thrust(), what);
+        case RETRO -> assertEquals(back, in.aimAngle(), 1e-6, what);
+        case FIRE -> assertEquals(PlayerInput.BUTTON_FIRE, in.buttons(), what);
+        case ABILITY -> assertEquals(PlayerInput.BUTTON_ABILITY, in.buttons(), what);
+        case SECONDARY -> assertEquals(PlayerInput.BUTTON_SECONDARY, in.buttons(), what);
+        case TETHER -> assertEquals(PlayerInput.BUTTON_TETHER, in.buttons(), what);
+        // The view's actions: the picture asks whether they are held.
+        case ZOOM_FULL, ZOOM_IN, ZOOM_OUT, MAP -> assertEquals(0, in.buttons(), what);
+      }
+      if (action != Action.TURN_LEFT && action != Action.TURN_RIGHT && action != Action.THRUST) {
+        assertTrue(mapper.isHeld(2, action), what + " held");
+        assertTrue(mapper.takePress(2, action), what + " pressed");
+        for (Action other : Action.values()) {
+          assertEquals(other == action, mapper.isHeld(2, other), what + ": " + other);
+        }
+      }
+      for (int player : List.of(0, 1, 3)) {
+        for (Action other : Action.values()) {
+          assertFalse(mapper.isHeld(player, other), what + " reaches player " + (player + 1));
+        }
+      }
+      mapper.gamepad(1, GamepadState.IDLE);
+      assertEquals(
+          new PlayerInput(0f, 0f, 0, Float.NaN),
+          mapper.source(2, 1).inputFor(duel.sim.tick(), duel.sim.view()),
+          what + ", let go");
+    }
+    // The second button of the fire and of the ability.
+    InputMapper mapper = new InputMapper(s);
+    mapper.gamepad(1, pad(0f, 0f, 0f, PadControl.RIGHT_BUMPER, PadControl.LEFT_BUMPER));
+    assertEquals(
+        PlayerInput.BUTTON_FIRE | PlayerInput.BUTTON_ABILITY,
+        mapper.source(2, 1).inputFor(duel.sim.tick(), duel.sim.view()).buttons());
+    // The map's button does not pause the match; Start does.
+    mapper.clearPresses();
+    mapper.gamepad(1, pad(0f, 0f, 0f, PadControl.BACK));
+    assertFalse(mapper.takeMenuPress(MenuKey.BACK), "Back shows the map, it does not pause");
+    // Player 4 points with the stick: with the stick at rest, the stick's press turns back.
+    mapper.gamepad(2, pad(0.1f, 0.1f, 0f, PadControl.LEFT_STICK_PRESS));
+    assertEquals(
+        back,
+        mapper.source(3, 1).inputFor(duel.sim.tick(), duel.sim.view()).aimAngle(),
+        1e-6,
+        "pointing, the stick at rest");
+    mapper.gamepad(2, pad(0f, 1f, 0f, PadControl.LEFT_STICK_PRESS));
+    assertEquals(
+        (float) (Math.PI / 2),
+        mapper.source(3, 1).inputFor(duel.sim.tick(), duel.sim.view()).aimAngle(),
+        1e-6,
+        "the stick pointing wins");
   }
 
   @Test
@@ -172,11 +278,11 @@ class InputMapperTest {
     mapper.keyDown("Down");
     mapper.keyDown("Enter");
     mapper.keyDown("W");
-    mapper.gamepad(1, new GamepadState(0f, 0f, 0f, false, false, false, false, true));
+    mapper.gamepad(1, pad(0f, 0f, 0f, PadControl.START));
     assertTrue(mapper.takeMenuPress(MenuKey.DOWN));
     assertTrue(mapper.takeMenuPress(MenuKey.CONFIRM));
     assertTrue(mapper.takeMenuPress(MenuKey.UP), "player 2's thrust moves up");
-    assertTrue(mapper.takeMenuPress(MenuKey.BACK), "the gamepad's back button");
+    assertTrue(mapper.takeMenuPress(MenuKey.BACK), "the gamepad's Start button");
     mapper.keyDown("Left");
     mapper.clearPresses();
     assertFalse(mapper.takeMenuPress(MenuKey.LEFT));
@@ -196,9 +302,9 @@ class InputMapperTest {
 
   @Test
   @Krav("FX_R02.14")
-  void aGamepadsBackButtonHeldDownPausesOnce() {
+  void aGamepadsStartButtonHeldDownPausesOnce() {
     InputMapper mapper = new InputMapper(shipped());
-    GamepadState back = new GamepadState(0f, 0f, 0f, false, false, false, false, true);
+    GamepadState back = pad(0f, 0f, 0f, PadControl.START);
     // The gamepad is read every frame; a button held for many frames is one press.
     mapper.gamepad(1, back);
     assertTrue(mapper.takeMenuPress(MenuKey.BACK));
@@ -210,11 +316,11 @@ class InputMapperTest {
     mapper.gamepad(1, back);
     assertTrue(mapper.takeMenuPress(MenuKey.BACK), "a new press after the button went up");
     // The confirm button and a push of the stick are one step each, however long they are held.
-    GamepadState confirm = new GamepadState(0f, 0f, 0f, false, false, false, true, false);
-    GamepadState up = new GamepadState(0f, 1f, 0f, false, false, false, false, false);
-    GamepadState down = new GamepadState(0f, -1f, 0f, false, false, false, false, false);
-    GamepadState right = new GamepadState(1f, 0f, 0f, false, false, false, false, false);
-    GamepadState left = new GamepadState(-1f, 0f, 0f, false, false, false, false, false);
+    GamepadState confirm = pad(0f, 0f, 0f, PadControl.A);
+    GamepadState up = pad(0f, 1f, 0f);
+    GamepadState down = pad(0f, -1f, 0f);
+    GamepadState right = pad(1f, 0f, 0f);
+    GamepadState left = pad(-1f, 0f, 0f);
     java.util.Map<GamepadState, MenuKey> keys =
         java.util.Map.of(
             confirm, MenuKey.CONFIRM,
