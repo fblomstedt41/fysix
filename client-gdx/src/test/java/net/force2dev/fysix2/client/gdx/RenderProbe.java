@@ -177,6 +177,24 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       seconds in
  *   <li>{@code game-map-bodies.txt}: where {@code game-map.png}'s bodies filled in the solid blue
  *       lie, and how strongly they are drawn
+ *   <li>{@code interface-glow.png}: a filled yellow disc drawn in the interface's layer and laid
+ *       over the ground through the glow the game ships (FX_R16.16, docs/adr/0103)
+ *   <li>{@code game-dust.png}, {@code game-speedlines.png}, {@code game-grid-wave.png}: W9 part
+ *       C2's effects (docs/adr/0105): a heavy planet in thick star dust with the bending grid and
+ *       the bent stars; player 1 diving past it at over 700 e/s with its speed lines; and a mine's
+ *       wave rippling the grid on the light's probe level
+ *   <li>{@code game-decor.png}: W9 part E's decor on a probe level of its own, the layers moved
+ *       against the camera at their own speeds (docs/adr/0106)
+ *   <li>{@code editor-decor.png}: the decor probe's level in the editor, its nebula chosen with the
+ *       tool Välj in hand
+ *   <li>{@code editor-block.png}: the building block tool, the decor probe's pillar chosen and
+ *       saved as a block, the panel listing it and the block taken in hand, not placed
+ *   <li>{@code game-ghost.png}: a race on Runt planeten with the ghost of the best lap ahead of
+ *       player 1 (FX_R09.06)
+ *   <li>{@code game-looks.png}: a profile wearing unlocked looks, the fins, the flame in its own
+ *       colour and the ring explosion, beside player 2 in the standard looks (FX_R13.12)
+ *   <li>{@code game-joined.png}: two players' split panes joined into one as they came close
+ *       (FX_R08.17)
  * </ul>
  *
  * <p>The images that have a reference are those {@code GameRenderTest}, {@code FlightLabRenderTest}
@@ -994,7 +1012,7 @@ public final class RenderProbe extends ApplicationAdapter {
     renderGameScreen(decor, 1280, 720, "game-decor.png");
   }
 
-  /** The decor probe's level in the editor, the nebula chosen and the back decor's tool in hand. */
+  /** The decor probe's level in the editor, its nebula chosen with the tool Välj in hand. */
   private void renderDecorEditor() {
     GameSession game = openGame(replacing("decor.json"));
     game.frame(1.0 / 60);
@@ -1010,8 +1028,9 @@ public final class RenderProbe extends ApplicationAdapter {
   }
 
   /**
-   * The building block tool (docs/adr/0106): the decor probe's pillar and planet chosen and saved
-   * as a block, the panel listing it, and the block put in again beside them.
+   * The building block tool (docs/adr/0106): the decor probe's pillar chosen and saved as a block
+   * named Pelaren, the panel listing it, and the block taken in hand to be put in; it is not
+   * placed.
    */
   private void renderBlockEditor() {
     MemoryFiles home = new MemoryFiles();

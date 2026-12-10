@@ -1,6 +1,6 @@
 # 0106 W9 part E: decor, building blocks, the ghost and looks
 
-**Status:** being written on branch `w9-e`, in steps with the part's commits; each later step is a dated addendum below. In force when part E is merged into `w9`. 2026-12-10, wave W9, part E (`0099`). Written in English at the customer's request. This first step changes `format.api` (level format 9 gets `decor`, a new record `DecorDef`), `editorcore.api` (`ObjectKind.DECOR`, `Edit.AddDecor`) and `clientcore.api` (`EditorSession.Tool.DECOR_BACK` and `DECOR_FRONT`), additions as `0034` counts them.
+**Status:** in force since part E was merged into `w9` (`01274ad9`); written in steps with the part's commits, each later step a dated addendum below, and changed by the addenda at the end, of 2026-12-10 and 2026-12-11. 2026-12-10, wave W9, part E (`0099`). Written in English at the customer's request. This first step changes `format.api` (level format 9 gets `decor`, a new record `DecorDef`), `editorcore.api` (`ObjectKind.DECOR`, `Edit.AddDecor`) and `clientcore.api` (`EditorSession.Tool.DECOR_BACK` and `DECOR_FRONT`), additions as `0034` counts them.
 
 ## Context
 
@@ -305,3 +305,7 @@ FX_R13.12 stays `pågår`, and `grindrapport.md` says that a signature there doe
 **N6:** `grindrapport.md`'s part E section says plainly what still lacks a test.
 
 **N2** (the reading of "det egna bästa varvet") is put to the customer in the gate report. No answer is recorded here.
+
+## Addendum, 2026-12-11: which profiles format is frozen (the gate's architecture review, N2)
+
+The paragraph "Profiles format 2" says "The profile file is not frozen (`0098`)". That cites the wrong note and says too little: profiles format 1, and records format 1, were frozen at the W5 gate (`0064`), and this part followed the procedure for a frozen format (a version 2, a migration from version 1 and W5's version 1 sample kept). What is not frozen is version 2 of each. `granssnitt.md`'s `RecordsDef` and `ProfilesDef` rows now say so. Nothing in the code changes.

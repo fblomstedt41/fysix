@@ -1,6 +1,6 @@
 # 0104 W9 part C1: the world wave, Flykten and objects that turn
 
-**Status:** written on branch `w9-c1`; in force when part C1 is merged into `w9`. 2026-12-10, wave W9, part C (`0099`), its first half; the visual effects of part C are C2's. Written in English at the customer's request. Changes `sim.api` (`FreeBodyState.angle` and `spin`, an addition as `0034` counts them, with the old constructor kept), `format.api` (`MissionDef.Action.WORLD_WAVE`, a new word of the action `explode` in mission format 1, `MissionFields`, `MissionChecks`), the tuning format within version 9 (three names), and the simulation. This note was written in steps with the part's commits: the physics; and the mission Flykten, with a new level and its place in the campaign.
+**Status:** in force since part C1 was merged into `w9` (`5e70def2`); changed by the addendum at the end, of 2026-12-10. 2026-12-10, wave W9, part C (`0099`), its first half; the visual effects of part C are C2's. Written in English at the customer's request. Changes `sim.api` (`FreeBodyState.angle` and `spin`, an addition as `0034` counts them, with the old constructor kept), `format.api` (`MissionDef.Action.WORLD_WAVE`, a new word of the action `explode` in mission format 1, `MissionFields`, `MissionChecks`), the tuning format within version 9 (three names), and the simulation. This note was written in steps with the part's commits: the physics; and the mission Flykten, with a new level and its place in the campaign.
 
 ## Context
 
