@@ -1063,6 +1063,13 @@ final class Mission {
     };
   }
 
+  /** How far from a point the farthest corner of the level's field is. */
+  private double farthestCorner(double px, double py) {
+    double dx = StrictMath.max(px, level.width() - px);
+    double dy = StrictMath.max(py, level.height() - py);
+    return StrictMath.sqrt(dx * dx + dy * dy);
+  }
+
   /** Tells whether a shockwave's front came to a zone in the step (FX_R10.04.13). */
   private boolean waveReached(int z) {
     for (int w = 0; w < waves.count(); w++) {
@@ -1268,16 +1275,21 @@ final class Mission {
           bodies.start(b, time);
         }
       }
-      case MissionDef.Action.EXPLODE ->
-          waves.start(
-              action.x(),
-              action.y(),
-              action.value(),
-              action.reach(),
-              "explosion".equals(action.option()) ? tuning.waveDamagePerImpulse : 0,
-              -1,
-              now,
-              out);
+      case MissionDef.Action.EXPLODE -> {
+        // A world wave reaches the whole level: from its centre to the farthest corner of the
+        // field (FX_R14.20, docs/adr/0104). It hurts near its centre as an explosion does.
+        boolean world = MissionDef.Action.WORLD_WAVE.equals(action.option());
+        double reach = world ? farthestCorner(action.x(), action.y()) : action.reach();
+        waves.start(
+            action.x(),
+            action.y(),
+            action.value(),
+            reach,
+            world || "explosion".equals(action.option()) ? tuning.waveDamagePerImpulse : 0,
+            -1,
+            now,
+            out);
+      }
       case MissionDef.Action.PICKUP -> {
         int p = pickups.index(action.name());
         if (p >= 0 && "give".equals(action.option())) {
@@ -1374,6 +1386,7 @@ final class Mission {
     free.y[f] = y;
     free.vx[f] = 0;
     free.vy[f] = 0;
+    free.spin[f] = 0;
   }
 
   private String text(String id) {

@@ -1,0 +1,297 @@
+package net.force2dev.fysix2.clientcore;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.force2dev.fysix2.clientcore.internal.ShippedMatches;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.ShipDef;
+import net.force2dev.fysix2.format.api.TuningSet;
+import net.force2dev.fysix2.format.api.ZoneDef;
+import net.force2dev.fysix2.sim.api.GoalStatus;
+import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.WaveState;
+import net.force2dev.fysix2.testkit.Krav;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The shipped mission Flykten (docs/adr/0104 and its addendum, the idea table of chapter 9): out
+ * over the system's edge before the world wave of the exploding star Novan comes there. The star
+ * goes five and a half seconds in, before any ship can be out, and its wave chases every flight.
+ * Novan stands between the ship and the edge; only a run past its flank, where its pull and its
+ * sling bonus give speed, stays ahead of the wave, and the way round outside its pull is caught.
+ */
+class FlyktenTest {
+
+  static final String FILE = "missions/flykten.json";
+
+  /** When the star explodes, as the mission's file says: pinned by the tests below. */
+  private static final double NOVA = 5.5;
+
+  /** The mission's world wave, as its file sets it off. */
+  private static MissionDef.Action blast(MissionDef mission) {
+    for (MissionDef.Event event : mission.events()) {
+      for (MissionDef.Action action : event.actions()) {
+        if (action.type().equals(MissionDef.Action.EXPLODE)) {
+          return action;
+        }
+      }
+    }
+    throw new AssertionError("Flykten sets off no wave");
+  }
+
+  /** When an event of the mission, set off at a time, happens. */
+  private static double at(MissionDef mission, String id) {
+    for (MissionDef.Event event : mission.events()) {
+      if (event.id().equals(id)) {
+        assertEquals(MissionDef.Trigger.TIME, event.when().type(), id + " is set off at a time");
+        return event.when().value();
+      }
+    }
+    throw new AssertionError("Flykten has no event " + id);
+  }
+
+  /**
+   * A pilot with the throttle held all the way: after a wait, the nose at one place until the ship
+   * is past the star, and then at the middle of the edge. The rough flight a person makes.
+   */
+  private static MissionPilot held(double wait, Point first) {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef star = MissionScripts.body(level, "Novan");
+    Point edge = MissionScripts.middle(level, "systemgränsen");
+    return flight -> {
+      if (!flight.flying() || flight.view().mission().seconds() < wait) {
+        return;
+      }
+      Point to = flight.ship().x() < star.x() ? first : edge;
+      flight.turnTo(Math.atan2(to.y() - flight.ship().y(), to.x() - flight.ship().x()));
+      flight.thrust();
+    };
+  }
+
+  /** A flight and what it showed. */
+  private record Flown(MissionRun.Match match, double nearest, double ahead, String told) {}
+
+  /**
+   * Flies a pilot to the mission's end: how near the star the ship came, and how far ahead of the
+   * wave's front it was when it was out (negative when it was not out).
+   */
+  private static Flown fly(String name, MissionPilot pilot) {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef star = MissionScripts.body(level, "Novan");
+    MissionRun.Match match = new MissionRun.Match(MissionRun.shipped(), FILE);
+    double[] nearest = {Double.MAX_VALUE};
+    match.fly(
+        flight -> {
+          nearest[0] =
+              Math.min(
+                  nearest[0],
+                  Math.hypot(flight.ship().x() - star.x(), flight.ship().y() - star.y()));
+          pilot.fly(flight);
+        },
+        40,
+        () -> match.mission().over());
+    double ahead = -1;
+    if (match.mission().won() && match.view().waveCount() > 0) {
+      WaveState wave = match.view().wave(0);
+      ahead =
+          Math.hypot(match.view().ship(0).x() - wave.x(), match.view().ship(0).y() - wave.y())
+              - wave.radius();
+    }
+    List<SimEvent.MissionText> texts = match.told(SimEvent.MissionText.class);
+    String told =
+        String.format(
+            Locale.ROOT,
+            "%s: %s at %.2f s, %s, nearest the star %.0f, ahead of the wave %.0f, last told %s",
+            name,
+            match.mission().won() ? "won" : "lost",
+            match.mission().seconds(),
+            match.view().status(0).destroyed() ? "destroyed" : "whole",
+            nearest[0],
+            ahead,
+            texts.isEmpty() ? "" : texts.getLast().id());
+    return new Flown(match, nearest[0], ahead, told);
+  }
+
+  @Test
+  @Krav({"FX_R09.16", "FX_R14.20"})
+  void flyktenIsWonFromTheMenuOutAheadOfTheStarsWave() {
+    MissionRun.Result result = MissionRun.fromMenu(FILE, 60);
+    assertTrue(result.won(), result.told());
+    assertEquals("Flykten: uppdraget klart", result.title());
+    assertEquals(GoalStatus.State.DONE, result.goal("ut"));
+    // The scripted pilot's run: 3 stars (8.4 s, no damage), after the star exploded at 5.5 s.
+    assertEquals(3, result.stars(), result.told());
+    assertEquals(3, result.kept());
+    assertTrue(result.seconds() > NOVA, result.told());
+  }
+
+  @Test
+  @Krav({"FX_R09.16", "FX_R14.20"})
+  void theStarExplodesBeforeAnyShipIsOutAndItsWaveIsDeadlyAsFarAsTheEdge() {
+    MissionDef mission = MissionRun.mission(FILE);
+    LevelDef level = MissionRun.level(FILE);
+    TuningSet tuning = ShippedMatches.tuning(MissionRun.shipped());
+    ShipDef fighter = ShippedMatches.fighter(MissionRun.shipped());
+    BodyDef star = MissionScripts.body(level, "Novan");
+    // The requirements audit's N4 (docs/adr/0104, addendum): the times pinned. The warning before
+    // the run passes the star, the explosion before any ship is out.
+    assertEquals(NOVA, at(mission, "novan"), "the star explodes at 5.5 s");
+    assertEquals(2.5, at(mission, "varning"), "three seconds' warning");
+    MissionDef.Action blast = blast(mission);
+    assertEquals(MissionDef.Action.WORLD_WAVE, blast.option(), "a world wave");
+    assertEquals(star.x(), blast.x());
+    assertEquals(star.y(), blast.y(), "from the star's centre");
+    // Played: the wave is told as it starts, with the whole level for its reach, while the
+    // script's ship is on its way out past the star, not yet out.
+    Flown script = fly("the script", MissionRun.script(FILE));
+    List<SimEvent.Exploded> waves = script.match().told(SimEvent.Exploded.class);
+    assertEquals(1, waves.size(), waves.toString());
+    double far =
+        Math.hypot(
+            Math.max(star.x(), level.width() - star.x()),
+            Math.max(star.y(), level.height() - star.y()));
+    assertEquals(far, waves.get(0).reach(), 1e-9, "to the farthest corner of the field");
+    assertEquals(NOVA * 120, (double) waves.get(0).tick(), 1);
+    long warned =
+        script.match().told(SimEvent.MissionText.class).stream()
+            .filter(t -> t.id().equals("varning"))
+            .findFirst()
+            .orElseThrow()
+            .tick();
+    assertTrue(script.match().mission().won(), script.told());
+    // The ship was out ahead of the wave's front, which was coming: within the camera's widest
+    // view behind it.
+    assertTrue(script.ahead() > 0 && script.ahead() < 2400, script.told());
+    // A ship the wave takes inside the edge, with a full shield and hull, is destroyed: so none
+    // is thrown out over the edge by the wave that took it.
+    ZoneDef edge = MissionScripts.zone(level, "systemgränsen");
+    double nearest = Double.MAX_VALUE;
+    for (Point corner : edge.points()) {
+      nearest = Math.min(nearest, corner.x() - star.x());
+    }
+    double within = tuning.value("wave.damageReach") * far;
+    double hurt = blast.value() * tuning.value("wave.damagePerImpulse") * (1 - nearest / within);
+    assertTrue(
+        hurt > fighter.hull() + fighter.shield(),
+        "at the edge, " + nearest + " e out, the wave takes " + hurt);
+    // And the warning came before the script's run passed the star.
+    assertTrue(warned < 3.0 * 120, "warned at tick " + warned);
+  }
+
+  @Test
+  @Krav({"FX_R09.16", "FX_R14.20"})
+  void aShipThatWaitsForTheWaveByTheEdgeIsDestroyedAndOneFarOffLosesWhenTheWaveComesThere() {
+    // The shortcut of riding the wave: a ship that waits just inside the edge, for the wave to
+    // throw it over. And one that waits far off to the north-west, where the wave does it no
+    // harm: the mission is lost when the wave comes to the edge first, and the board says so.
+    List<String> runs = new ArrayList<>();
+    for (double[] place : new double[][] {{6300, 4500}, {6000, 5000}, {1000, 8500}}) {
+      Flown waiting =
+          fly(
+              "waiting at " + place[0] + ", " + place[1],
+              flight -> {
+                if (flight.flying()) {
+                  flight.flyTo(place[0], place[1], 700, 0);
+                }
+              });
+      runs.add(waiting.told());
+      assertFalse(waiting.match().mission().won(), waiting.told() + "; all: " + runs);
+      assertEquals(place[0] > 3000, waiting.match().view().status(0).destroyed(), waiting.told());
+    }
+    Flown far =
+        fly(
+            "far off",
+            flight -> {
+              if (flight.flying()) {
+                flight.flyTo(1000, 8500, 700, 0);
+              }
+            });
+    assertTrue(far.told().endsWith("last told sent"), far.told());
+    double comes = NOVA + (6500 - 3000) / 800.0;
+    assertEquals(comes, far.match().mission().seconds(), 0.05, "lost as the wave comes there");
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void theWayRoundOutsideTheStarsPullIsCaughtByTheWaveAndOnlyARunPastItsFlankGetsOut() {
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef star = MissionScripts.body(level, "Novan");
+    // The mission review's D1 (docs/adr/0104, addendum): the throttle held all the way, the nose
+    // at a place north of the star until past it and then at the edge. Its two ways round, and a
+    // sweep of others; every one that keeps 1 000 e or more from the star's centre is lost.
+    List<Point> ways = new ArrayList<>();
+    ways.add(new Point(2000, 6400));
+    ways.add(new Point(2000, 5200));
+    for (double x = 1000; x <= 4000; x += 1000) {
+      for (double up = 1300; up <= 3400; up += 700) {
+        ways.add(new Point(x, star.y() + up));
+      }
+    }
+    List<String> round = new ArrayList<>();
+    int wide = 0;
+    for (Point way : ways) {
+      Flown flown = fly("held at " + way, held(0, way));
+      round.add(flown.told());
+      if (flown.nearest() >= 1000) {
+        wide++;
+        assertFalse(flown.match().mission().won(), flown.told() + "; all: " + round);
+      }
+    }
+    assertTrue(wide >= 12, "most of the sweep is a way round: " + round);
+    // The same held throttle at the flank, 500 or 600 e out from the star's centre, wins after a
+    // wait of up to two seconds: the run a person makes after the briefing.
+    for (double wait : new double[] {0, 1, 2}) {
+      for (double out : new double[] {500, 600}) {
+        Flown flown =
+            fly("flank " + out + " after " + wait, held(wait, new Point(3000, 4500 + out)));
+        assertTrue(flown.match().mission().won(), flown.told());
+        assertFalse(flown.match().told(SimEvent.SlingBonus.class).isEmpty(), flown.told());
+      }
+    }
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void eachLossIsToldByWhatCausedIt() {
+    // The mission review's D3 (docs/adr/0104, addendum). Straight at the star: its heat or its
+    // surface, before it explodes. The way round: the wave takes the ship. Far off: the wave
+    // comes to the edge first.
+    Flown dive =
+        fly(
+            "dive",
+            flight -> {
+              if (flight.flying()) {
+                flight.turnTo(0);
+                flight.thrust();
+              }
+            });
+    assertTrue(dive.match().view().status(0).destroyed(), dive.told());
+    assertTrue(dive.match().mission().seconds() < NOVA, dive.told());
+    assertTrue(dive.told().endsWith("last told stjärnan"), dive.told());
+    Flown wide = fly("round", held(0, new Point(2000, 6400)));
+    assertTrue(wide.told().endsWith("last told tagen"), wide.told());
+    assertTrue(wide.match().view().status(0).destroyed(), wide.told());
+    // A pilot who does nothing falls toward the star and is taken by the wave on the way.
+    Flown idle = fly("idle", flight -> {});
+    assertFalse(idle.match().mission().won(), idle.told());
+    // The texts name what the board says, and the summary names every end.
+    MissionDef mission = MissionRun.mission(FILE);
+    String lost = mission.summaryLost();
+    assertTrue(lost.contains("hetta") && lost.contains("tryckvåg") && lost.contains("gränsen"));
+    // The script's run, and every win, is out after the star exploded: the win's summary of a
+    // wave behind the ship is true.
+    Flown script = fly("the script", MissionRun.script(FILE));
+    assertTrue(script.match().mission().seconds() > NOVA, script.told());
+    assertTrue(mission.summaryWon().contains("tryckvåg"));
+    assertEquals(0, script.match().mission().damage(), "clear of the heat: " + script.told());
+    assertTrue(script.nearest() > 400 && script.nearest() < 700, script.told());
+  }
+}

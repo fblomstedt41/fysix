@@ -168,7 +168,8 @@ class EditorMissionTest {
     press(editor, "mission.addAction");
     choose(editor, "events.0.actions.0.type", "utlös en explosion eller tryckvåg");
     assertEquals(
-        List.of("explosion", "tryckvåg"), row(editor, "events.0.actions.0.option").choices());
+        List.of("explosion", "tryckvåg", "världsvåg"),
+        row(editor, "events.0.actions.0.option").choices());
     choose(editor, "mission.pick", "Gör 1: plats");
     hand.click(3510, 2490);
     MissionDef.Action blast = editor.mission().events().get(0).actions().get(0);

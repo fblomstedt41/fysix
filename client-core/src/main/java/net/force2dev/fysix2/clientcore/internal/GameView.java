@@ -916,6 +916,7 @@ public final class GameView {
             width,
             height,
             calm,
+            (float) tuning.flashCalmProtected(),
             under -> {
               LevelMarks.add(level, view, camera, width, height, looks, under);
               addGhost(view, alpha, camera, width, height, under);

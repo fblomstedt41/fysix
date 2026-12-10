@@ -26,9 +26,6 @@ final class GameScene {
   /** A protected ship blinks: this many times a second. */
   private static final double BLINKS = 5.0;
 
-  /** How strongly a protected ship is drawn, steadily, with fewer flashes (FX_R16.10). */
-  static final float PROTECTED_CALM = 0.55f;
-
   private GameScene() {}
 
   static DrawList build(
@@ -49,6 +46,7 @@ final class GameScene {
       int width,
       int height,
       boolean calm,
+      float steady,
       java.util.function.Consumer<DrawList> level,
       java.util.function.Consumer<DrawList> overEffects) {
     double scale = Camera.screenScale(height);
@@ -153,7 +151,7 @@ final class GameScene {
       float strength = 1f;
       if (status.invulnerable() > 0 && calm) {
         // With fewer flashes a protected ship does not blink: it is drawn steadily faint.
-        strength = PROTECTED_CALM;
+        strength = steady;
       } else if (status.invulnerable() > 0) {
         long phase = (long) Math.floor(view.tick() * SimConstants.TICK_SECONDS * BLINKS * 2);
         strength = phase % 2 == 0 ? 1f : 0.3f;

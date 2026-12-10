@@ -118,6 +118,11 @@ final class ClientFixtures {
     v.put("mode.reach", 4.0);
     v.put("collect.carry", 3.0);
     v.put("mode.dryTime", 10.0);
+    v.put("wave.shadowShare", 0.4);
+    v.put("spin.inertia", 0.5);
+    v.put("object.friction", 0.2);
+    v.put("wave.shadowGrace", 1.0);
+    v.put("spin.most", 25.0);
     v.put("camera.fightDistance", 1200.0);
     v.put("camera.zoom", 1.0);
     v.put("camera.baseView", 240.0);
@@ -171,6 +176,11 @@ final class ClientFixtures {
     v.put("light.starReach", 5.0);
     v.put("light.haze", 0.1);
     v.put("flash.calm", 0.3);
+    v.put("light.nozzle", 1.2);
+    v.put("light.explosionYellow", 0.4);
+    v.put("flash.calmProtected", 0.55);
+    v.put("glow.tightSpread", 1.0);
+    v.put("glow.wideSpread", 1.6);
     // W9 part E: the panes join below this share of the largest view (docs/adr/0106).
     v.put("camera.joinShare", 0.8);
     // The ghost of the best lap: kept ten times a second, drawn at 0.3.

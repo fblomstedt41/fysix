@@ -13,8 +13,9 @@ import net.force2dev.fysix2.format.api.TuningSet;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tuning format 9 holds the values of W9's glow and light (docs/adr/0100); a file of format 8 gets
- * them, with the values the game ships with, and keeps its own.
+ * Tuning format 9 holds the values of W9's glow and light (docs/adr/0100), and of its waves damped
+ * behind walls and its loose objects that turn (0104); a file of format 8 gets them, with the
+ * values the game ships with, and keeps its own.
  */
 class LookTuningFormatTest {
 
@@ -32,6 +33,20 @@ class LookTuningFormatTest {
     assertEquals(0.08, old.value("glow.threshold"));
     assertEquals(70.0, old.value("light.engineReach"));
     assertEquals(5.0, old.value("light.starReach"));
+    // And, since the reviews of part A, the light's and the flashes' last values and the blur's
+    // spreads (docs/adr/0100, addendum 2026-12-10).
+    assertEquals(1.2, old.value("light.nozzle"));
+    assertEquals(0.4, old.value("light.explosionYellow"));
+    assertEquals(0.55, old.value("flash.calmProtected"));
+    assertEquals(1.0, old.value("glow.tightSpread"));
+    assertEquals(1.6, old.value("glow.wideSpread"));
+    // And W9's part C1's: the shadow of a wave, a loose object's inertia and the friction of an
+    // impact with one (docs/adr/0104).
+    assertEquals(0.4, old.value("wave.shadowShare"));
+    assertEquals(0.5, old.value("spin.inertia"));
+    assertEquals(0.2, old.value("object.friction"));
+    assertEquals(1.0, old.value("wave.shadowGrace"));
+    assertEquals(25.0, old.value("spin.most"));
     TuningSet shipped;
     try (InputStream in = Files.newInputStream(Path.of("..", "assets", "data", "tuning.json"))) {
       shipped = Formats.readTuning(in, "tuning.json");

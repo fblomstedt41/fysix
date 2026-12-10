@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "name": "Stjärnvägen",
-  "description": "Övningen först, sedan Slungan, Snålskjuts och Budet. Efter Budet öppnas två vägar: vajerns och vapnens, och vapnens slutar med Belägringen.",
+  "description": "Övningen först, sedan Slungan, Snålskjuts och Budet. Efter Budet öppnas två vägar: vajerns och vapnens. Vajerns slutar med Flykten och vapnens med Belägringen.",
   "missions": [
     { "mission": "missions/ovningen.json", "after": [] },
     { "mission": "missions/slungan.json", "after": ["missions/ovningen.json"] },
@@ -11,6 +11,7 @@
     { "mission": "missions/kometen.json", "after": ["missions/bogseringen.json"] },
     { "mission": "missions/bargning.json", "after": ["missions/kometen.json"] },
     { "mission": "missions/samlaren.json", "after": ["missions/bargning.json"] },
+    { "mission": "missions/flykten.json", "after": ["missions/samlaren.json"] },
     { "mission": "missions/rivningen.json", "after": ["missions/budet.json"] },
     { "mission": "missions/krokta-skott.json", "after": ["missions/rivningen.json"] },
     { "mission": "missions/tjuven.json", "after": ["missions/krokta-skott.json"] },

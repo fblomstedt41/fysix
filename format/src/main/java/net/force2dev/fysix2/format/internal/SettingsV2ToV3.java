@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.force2dev.fysix2.format.api.SettingsDef;
 
 /**
  * Settings format 2 to 3. Version 3 holds what wave W9 adds to the settings, one version for the
@@ -21,7 +22,7 @@ public final class SettingsV2ToV3 implements Migration {
 
   static {
     // Style B's own colours (docs/adr/0100).
-    ADDED.put("colourVision", JsonNodeFactory.instance.textNode("normal"));
+    ADDED.put("colourVision", JsonNodeFactory.instance.textNode(SettingsDef.NORMAL_COLOURS));
     // Every flash (docs/adr/0100).
     ADDED.put("fewerFlashes", BooleanNode.FALSE);
     // The ghost of the best lap shown in a race (docs/adr/0106).

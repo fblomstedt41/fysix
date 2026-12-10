@@ -140,11 +140,27 @@ class RenderChainTest {
   }
 
   @Test
-  void aShockwaveAndGlowVisiblyChangeTheImage() {
+  void theFullChainLooksDifferentFromThePlainWorldImage() {
     ImageDiff.Result result = ImageDiff.compare(rendered("chain.png"), rendered("world.png"), 8);
     assertTrue(
         result.differingFraction() > 0.01,
         "the full chain looks the same as the plain world image: " + result);
+  }
+
+  /**
+   * Each stage of the full chain changes its image on its own (bildgranskare W9 A, D2): the chain
+   * drawn without one stage's part differs from {@code chain.png} where that stage acts.
+   */
+  @Test
+  @Krav("FX_R14.12")
+  void eachStageOfTheFullChainChangesTheImage() {
+    BufferedImage chain = rendered("chain.png");
+    for (String without : new String[] {"chain-flat.png", "chain-unlit.png", "chain-noglow.png"}) {
+      ImageDiff.Result result = ImageDiff.compare(chain, rendered(without), 8);
+      assertTrue(
+          result.differingFraction() > 0.002,
+          "the chain looks the same as " + without + ", drawn without one stage: " + result);
+    }
   }
 
   @Test

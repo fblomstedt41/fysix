@@ -13,6 +13,16 @@ The plan's human check for W9 is "Ljud och känsla. Paketet går på en annan da
 
 The values are in `assets/data/audio.json` and the parameter files under `assets/sounds/` and `assets/music/`; `./gradlew sounds` remakes the files after a change.
 
+## The human check "Flykten ser ut och känns som tänkt": what it must answer
+
+Part C1 (`docs/adr/0104` and its addendum) built Flykten and the world wave. The star explodes 5.5 s after the start, before any ship can be out, and its wave chases every flight to the system's edge. The tests show that a run past the star's flank wins ahead of the wave (the scripted pilot in 8.4 s, the front some 1 200 e behind it), that the ways round outside the star's pull, waiting by the edge and doing nothing all lose, that each loss is told by its cause, and that it never locks; not whether it is fair or feels as meant.
+
+- **Time and understanding.** The briefing is read before the start. Are 5.5 s, the short start text and the warning at 2.5 s enough to act on? In the probes a rough run (the throttle held, the nose at a point beside the star until past it) still wins after a hesitation of up to 2 s if aimed 500–600 e from the star's centre, and up to 1 s if aimed 500–1 000 e out; after 3 s every such run is lost. Is that too hard for a first try, or right for the end of a branch?
+- **The chase.** Is the wave seen coming behind the ship, and does it feel like being chased? Does the warning come early enough?
+- **Fairness.** Is it fair that the wave destroys a ship it catches inside the system's edge?
+- **The look.** Do the star's explosion and the wave sweeping the whole level look as meant (part C2's effects)? Is the star's heat near the pass clear enough to avoid?
+- **Things that turn.** Since C1 every loose object that is not anchored turns by the friction of its contacts: asteroids (drawn turned), and also cargo, mines, and the ball, flags and crystals of the team modes, which are not drawn turned. Does a ball or a cargo that rolls look and play right?
+
 ## Part E: what only a person can judge, and what still lacks a test
 
 Part E (`docs/adr/0106`) leaves these questions to W9's human check and play test. The tests show the decor's layers, speeds, order, place and strength, the ghost's place, and the looks' lines and colours. They cannot show how any of it looks or feels.

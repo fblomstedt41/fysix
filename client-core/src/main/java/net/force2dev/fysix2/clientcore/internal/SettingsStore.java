@@ -100,7 +100,7 @@ final class SettingsStore {
         false,
         Texts.DEFAULT,
         1,
-        "normal",
+        SettingsDef.NORMAL_COLOURS,
         false,
         true);
   }

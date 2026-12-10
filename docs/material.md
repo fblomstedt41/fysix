@@ -48,6 +48,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `levels/kristallringen.json` | Bana: Kristallringen (uppdraget Samlaren, `docs/adr/0075`); since W8 four start points in its base, so that Samlaren can be flown by up to four together (`docs/adr/0086`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/manringen.json` | Bana: Månringen | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/manporten.json` | Bana: Månporten (uppdraget Slungan, `docs/adr/0073`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `levels/novan.json` | Bana: Novan (uppdraget Flykten, `docs/adr/0104`) | Skriven för projektet i banformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `levels/runt-planeten.json` | Bana: Runt planeten (lopp) | Skriven för hand i banformatet | Projektets egen; beställaren äger |
 | `levels/snalskjutsen.json` | Bana: Snålskjutsen (lopp) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
 | `levels/solvinden.json` | Bana: Solvinden (lopp, 100 000 e bred) | Skriven för projektet i banformatet | Projektets egen; beställaren äger |
@@ -74,6 +75,7 @@ Allt ljud-, bild- och textmaterial som spelet levereras med, med källa och lice
 | `missions/samlaren.json` | Uppdrag: Samlaren, på Kristallringen (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/bargning.json` | Uppdrag: Bärgning, på Härden (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/kometen.json` | Uppdrag: Kometen, på Kometbanan (`docs/adr/0075`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
+| `missions/flykten.json` | Uppdrag: Flykten, på Novan (`docs/adr/0104`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/krokta-skott.json` | Uppdrag: Krökta skott, på Skuggsidan (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/rivningen.json` | Uppdrag: Rivningen, på Depån (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
 | `missions/tjuven.json` | Uppdrag: Tjuven, på Spärren (`docs/adr/0076`) | Skriven för projektet i uppdragsformatet, sparad som editorn skriver den | Projektets egen; beställaren äger |
