@@ -277,3 +277,38 @@ The architecture review of the gate, round 2 (`gate8/reports/arkitektur-runda-2.
 - **No shipped bot changes.** `assets/data/personalities.json` names no `defendEvery`, and the scaling code is unchanged, so every named bot flies by the same values as before. The reference sums did not move: `DeterminismTest` (`0xf4e9a937045e0a77`) and `MatchDeterminismTest` (`0x67babce9189b0f90`) pass, run with `--rerun` after the change. Neither flies a named personality, so they show only that nothing else moved.
 
 Not done: the review's build rule for D1 (a test that reads `granssnitt.md`'s `FormatVersion` row against the constants) was not built.
+
+## Addendum, 2026-12-10: the gate's requirements audit, round 3
+
+The requirements audit of the gate, round 3 (`gate8/reports/krav-runda-3.md`, on `8d1a7ce`), found that faults on the game's bot passed every fast test and were caught only by slow ones in `check`: K19, D1 and K31 on the personality (its note N1, round 2's N1 not closed), B1 on the level (N2); and that this note's D5 rules had no test at all (N8). Its defect D1 (`granssnitt.md` described the rejected keep-away) and its note N7 (`StandingsChecks`' stale `keepAway` message) were already fixed in `d4fbe8f` (the addendum above). This round adds fast tests in `quick`; no production code changes, and no seam was needed.
+
+**Tests added.**
+
+| Test | Module | Tag | What it shows |
+|---|---|---|---|
+| `PersonalityTest.theGamesNamedOpponentFliesTheValuesItsPersonalityGivesItAtItsLevel` | ai | FX_R12.09 | `Bots.rival` of each of the eight named opponents, at each level, flies step for step for 4 s as a `RivalBot` over a kit `DuelBot` built from `Personalities.behaviour`/`level` of that personality and level and `PersonalitiesDef.keepAway(who)`; and each one but the neutral Dag flies otherwise than the neutral `Bots.duel` at some level, so the scene tells the values apart (1.9 s) |
+| `PersonalityTest.aCautiousBotBacksAwayFromATargetTooNearWhereANeutralOneHoldsItsGround` | ai | FX_R12.09 | A target standing 350 e off: a bot of caution 1 moves back more than 100 e in 3 s, and 50 e more than a neutral bot (which drifts back by its recoil only), at medium (−138 against −57 e) and hard (−248 against −52 e). The easy level is left out: there the cautious bot keeps 360 e, too little to tell from the drift (0.5 s) |
+| `PersonalityTest.anAggressiveBotOpensFireOnAFarTargetSoonerThanANeutralOne` | ai | FX_R12.09 | A target standing 1 200 e off: a bot of aggression 1 fires within 3 s at each level and before the neutral one (steps 216, 0, 0 against never, 234, 138) (0.4 s) |
+| `BotLevelInTheGameTest.eachBotOfAMatchFliesTheLevelChosenForItsSeat` | client-core | FX_R12.04 | A `GameMatch` of two bot seats the setup names no one (so neutral), at each of the three levels: the controls the match takes from each, step for step for 5 s, are those of `Bots.duel` with all its kit at the level chosen, the seat's class, seeded by the slot as the game seeds it (2.5 s, most of it reading the game's data) |
+| `TeamBotsTest.aCautiousBotComesDownNearTheFloorToHookTheBallLyingThere` | ai | none | Boll on Brunnarna: Cleo, whose caution gives the widest margin, hooks the ball lying on the floor within a minute at each level (22–39 s) (1.0 s) |
+| `TeamBotsTest.aBotTouchesAFlagLyingOnAPlanetsSurfaceAndTakesIt` | ai | none | Vågskålen with team 1's flag and base moved onto the planet's surface: the game's bot (Dag, medium) takes the flag within 30 s (it does in 10.4 s) (0.4 s) |
+| `TeamBotsTest.aBotCarryingAFlagDodgesFireWithItsShieldFullWhereWithoutTheFlagItTakesTheShot` | ai | none | In the same scene, a shot added from above (`AlteredView`), the shield full: on the way to the flag the bot does not dodge; carrying it, it dodges at every fourth step of 5 s where it is not keeping out of a crash (1.1 s) |
+
+The D5 tests carry no tag. FX_R09.09 asks that free places of the multiplayer modes can be filled with bots; these show how a bot plays a ball or a flag that lies on a surface and how a carrier flies, not that a place is filled, and no other requirement's text names these rules.
+
+**Faults planted**, each alone, from the file as committed, put back after; the module's fast tests run (`:ai:test`, and `:client-core:test --tests '*BotLevelInTheGameTest'` for the personality and level faults):
+
+| Fault | Where | Result |
+|---|---|---|
+| K19: `Bots.rival` builds its duel bot and keep-away from `NEUTRAL`, keeping name and traits | `Bots.rival` | **caught in quick** by all three new `PersonalityTest` tests ("Ada at easy"; "medium: the cautious bot moved −56.9, the neutral −56.9"; "easy: first shots at steps −1 and −1") |
+| D1: the cautious bot never backs off (`keepAway > 0` → `keepAway > 1`) | `DuelBot`, the attack's keep-away | **caught in quick** by the caution test ("medium: the cautious bot moved −56.9, the neutral −56.9"; at the first scene tried, 400 e, by −62 against −35) |
+| K31: aggression has no effect (`Bots.rival` scales by `(who.name, 0.5, who.caution)`) | `Bots.rival` | **caught in quick** by the values test ("Ada at easy") and the aggression test ("easy: first shots at steps −1 and −1") |
+| B1: `Bots.rival` flies every level as medium | `Bots.rival` | **caught in quick** by `BotLevelInTheGameTest` ("easy, step 0") and the values test ("Ada at easy") |
+| B1′: `GameMatch` passes `"medium"` to `Bots.rival` instead of the seat's level | `GameMatch` | **caught in quick** by `BotLevelInTheGameTest` ("easy, step 0"); `RivalsInTheGameTest` and `GameSessionTest` (whose level test reads the recording's header) pass |
+| P1: no touch at the ball's waiting place (`f.touch` given a reach of −1) | `TeamTasks.ballTask` | **caught in quick** by the ball test ("easy: … the ship's lowest 104.7"). The first version flew Dag, medium: it hooked the ball with or without the rule (34.5 s and 38.3 s), so it was changed to Cleo, who in a probe of 90 s at each level never hooked it without the rule (3 of 3; 9 of the 24 personality and level pairs in all), and always with it |
+| P2: no touch for a flag (it cruises to it, as before `0092`) | `TeamTasks.toTouch` | **caught in quick** by the flag test, and by the carrier test, which needs the flag taken |
+| P3: a flag's carrier dodges only below its shield's share, as before | `DuelBot.dodge` | **caught in quick** by the carrier test ("with the flag, step 308: expected AVOID_SHOT but was TASK") |
+
+Each test passes with the code as committed. The reference sums did not move (no production code changed): `DeterminismTest` `0xf4e9a937045e0a77` and `MatchDeterminismTest` `0x67babce9189b0f90` pass in `quick`.
+
+**Not shown by these tests.** The scenes are single ones on one seed each: they show that the rules act, not how much they score over many matches, which stays with the slow `PersonalityTest`, `BotLadderTest` and the probes above. The caution test uses a bot of caution 1, not a shipped personality (Cleo, caution 0.9, backs off in the same scene at hard but not at medium, where her keep distance is shorter); the values test covers the shipped ones. Whether the bots read as their characters stays with the playtest.

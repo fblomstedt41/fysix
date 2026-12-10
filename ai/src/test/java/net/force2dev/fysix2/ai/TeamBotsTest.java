@@ -1,23 +1,34 @@
 package net.force2dev.fysix2.ai;
 
+import static java.lang.Double.NaN;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import net.force2dev.fysix2.ai.api.Bot;
+import net.force2dev.fysix2.ai.api.Bots;
+import net.force2dev.fysix2.ai.internal.DuelBot;
+import net.force2dev.fysix2.format.api.BaseDef;
+import net.force2dev.fysix2.format.api.BodyDef;
+import net.force2dev.fysix2.format.api.FlagDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
 import net.force2dev.fysix2.sim.api.PlayerInput;
+import net.force2dev.fysix2.sim.api.ShipState;
+import net.force2dev.fysix2.sim.api.ShotState;
 import net.force2dev.fysix2.sim.api.SimEvent;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
+import net.force2dev.fysix2.sim.api.TetherState;
 import net.force2dev.fysix2.sim.api.TickInput;
+import net.force2dev.fysix2.sim.api.WorldView;
 import net.force2dev.fysix2.testkit.Krav;
 import org.junit.jupiter.api.Test;
 
@@ -149,5 +160,193 @@ class TeamBotsTest {
         "team 1's bot closes on the carrier: " + before + " to " + after);
     assertTrue(fired > 0, "and fires at it");
     assertEquals(1, sim.view().status(1).team());
+  }
+
+  /**
+   * A team match of the game's kit on a level: slot 0 of team 0 and slot 1 of team 1, both pilots
+   * as the setup gives them by default.
+   */
+  private static Simulation twoTeams(LevelDef level, String mode) {
+    return Simulations.create(
+        new MatchSetup(
+            level,
+            BotWorlds.tuning(),
+            TeamMatches.modernFor(120),
+            GameBots.weapons(),
+            List.of(
+                GameBots.pilot(BotWorlds.fighter(), 0, 3),
+                GameBots.pilot(BotWorlds.fighter(), 1, 3)),
+            1L,
+            mode,
+            List.of(),
+            null,
+            MissionDef.MEDIUM,
+            0));
+  }
+
+  /** Steps a match with a bot in slot 0 and slot 1 still, until a step's events say so. */
+  private static int stepUntil(
+      Simulation sim, Bot bot, int seconds, java.util.function.Predicate<SimEvent> what) {
+    for (int t = 0; t < 120 * seconds; t++) {
+      List<SimEvent> events = new ArrayList<>();
+      sim.step(
+          new TickInput(
+              sim.tick(), List.of(bot.decide(sim.view(), 0), PlayerInput.NONE), List.of()),
+          events::add);
+      if (events.stream().anyMatch(what)) {
+        return t;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * In Boll on Brunnarna the ball lies on the floor, and the hook reaches it only from nearer the
+   * floor than a cautious bot's margin and the path it would coast in the pull: the game's bot
+   * comes that near to hook it (docs/adr/0092 D5, item 1). Cleo, the named opponent of most caution
+   * and so the widest margin, hooks it within a minute at each level; without that rule she hovers
+   * over the ball out of reach (seen for 90 s at each level).
+   */
+  @Test
+  void aCautiousBotComesDownNearTheFloorToHookTheBallLyingThere() {
+    LevelDef level = TeamMatches.level("levels/brunnarna.json");
+    for (String difficulty : BotWorlds.LEVELS) {
+      Simulation sim = twoTeams(level, MatchSetup.BALL);
+      Bot bot = GameBots.bot(difficulty, BotWorlds.fighter(), GameBots.named("Cleo"), 1);
+      int hooked = -1;
+      double lowest = Double.MAX_VALUE;
+      for (int t = 0; t < 120 * 60 && hooked < 0; t++) {
+        sim.step(
+            new TickInput(
+                sim.tick(), List.of(bot.decide(sim.view(), 0), PlayerInput.NONE), List.of()),
+            e -> {});
+        lowest = StrictMath.min(lowest, sim.view().ship(0).y());
+        for (TetherState tether : sim.view().tethers()) {
+          if (tether.slot() == 0 && tether.cargo().equals("bollen")) {
+            hooked = t;
+          }
+        }
+      }
+      assertTrue(
+          hooked >= 0,
+          difficulty
+              + ": Cleo hooked the ball within a minute; the ball at y "
+              + sim.view().freeBody(0).y()
+              + ", the ship's lowest "
+              + lowest);
+    }
+  }
+
+  /**
+   * Vågskålen with team 1's flag, and its base, moved onto the planet's surface, on the side that
+   * faces team 0: a flag that lies within the bot's margin of a body. Every other part of the level
+   * is copied as it is, so that the test does not repeat the level format's long list.
+   */
+  private static LevelDef flagOnThePlanet() {
+    LevelDef level = TeamMatches.level("levels/vagskalen.json");
+    BodyDef planet = level.bodies().get(0);
+    double x = planet.x() - planet.radius() - 8;
+    List<FlagDef> flags =
+        List.of(level.flags().get(0), new FlagDef("blå-flaggan", x, planet.y(), 7, 4, 1));
+    List<BaseDef> bases =
+        List.of(level.bases().get(0), new BaseDef("blå-basen", x - 130, planet.y(), 200, 1));
+    try {
+      RecordComponent[] parts = LevelDef.class.getRecordComponents();
+      Object[] values = new Object[parts.length];
+      Class<?>[] types = new Class<?>[parts.length];
+      for (int i = 0; i < parts.length; i++) {
+        types[i] = parts[i].getType();
+        String name = parts[i].getName();
+        values[i] =
+            name.equals("flags")
+                ? flags
+                : name.equals("bases") ? bases : parts[i].getAccessor().invoke(level);
+      }
+      return LevelDef.class.getDeclaredConstructor(types).newInstance(values);
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  /**
+   * A flag lying on a planet's surface the game's bot comes in to and touches, though the surface
+   * lies within its margin (docs/adr/0092 D5, item 1). Without that rule it cruises at it and its
+   * crash avoidance holds it off.
+   */
+  @Test
+  void aBotTouchesAFlagLyingOnAPlanetsSurfaceAndTakesIt() {
+    Simulation sim = twoTeams(flagOnThePlanet(), MatchSetup.FLAG);
+    Bot bot = GameBots.bot("medium", BotWorlds.fighter(), GameBots.named("Dag"), 1);
+    int taken =
+        stepUntil(
+            sim,
+            bot,
+            30,
+            e ->
+                e instanceof SimEvent.ObjectTaken o
+                    && o.slot() == 0
+                    && o.id().equals("blå-flaggan"));
+    assertTrue(taken >= 0, "the bot took the flag on the planet within half a minute");
+  }
+
+  /** What a bot that thinks for the first time chooses in a world. */
+  private static DuelBot.Doing fresh(WorldView view) {
+    DuelBot bot =
+        (DuelBot) Bots.duel(BotWorlds.bots(), "medium", BotWorlds.fighter(), GameBots.weapons(), 0);
+    bot.decide(view, 0);
+    return bot.doing();
+  }
+
+  /** A shot of slot 1 coming down on slot 0 from 140 e above, at 700 e/s. */
+  private static ShotState shotFromAbove(WorldView view) {
+    ShipState me = view.ship(0);
+    return new ShotState(
+        me.x(), me.y() + 140, me.velocityX(), me.velocityY() - 700, 2, 1, "cannon", 0);
+  }
+
+  /**
+   * A flag's carrier dodges fire whatever its shield, for its team scores only if it comes home
+   * (docs/adr/0092 D5, item 2): on its way to the flag, with its shield full, the bot takes a shot
+   * from above on its shield and flies on; carrying the flag home it dodges the same shot. Looked
+   * at every fourth step of five seconds each way, where it is not keeping out of a crash.
+   */
+  @Test
+  void aBotCarryingAFlagDodgesFireWithItsShieldFullWhereWithoutTheFlagItTakesTheShot() {
+    Simulation sim = twoTeams(flagOnThePlanet(), MatchSetup.FLAG);
+    Bot bot = GameBots.bot("medium", BotWorlds.fighter(), GameBots.named("Dag"), 1);
+    double full = BotWorlds.fighter().shield();
+    int compared = 0;
+    for (int t = 0; t < 120 * 5; t++) {
+      WorldView view = sim.view();
+      assertEquals(full, view.status(0).shield());
+      if (t % 4 == 0 && fresh(view) != DuelBot.Doing.AVOID_CRASH) {
+        WorldView underFire = new AlteredView(view, List.of(shotFromAbove(view)), 0, NaN, NaN);
+        assertTrue(fresh(underFire) != DuelBot.Doing.AVOID_SHOT, "without the flag, step " + t);
+        compared++;
+      }
+      sim.step(
+          new TickInput(
+              sim.tick(), List.of(bot.decide(sim.view(), 0), PlayerInput.NONE), List.of()),
+          e -> {});
+    }
+    assertTrue(
+        stepUntil(sim, bot, 30, e -> e instanceof SimEvent.ObjectTaken o && o.slot() == 0) >= 0,
+        "it took the flag");
+    int dodged = 0;
+    for (int t = 0; t < 120 * 5; t++) {
+      WorldView view = sim.view();
+      assertEquals(full, view.status(0).shield());
+      assertEquals(0, view.teams().flags().get(1).carrier(), "it carries the flag");
+      if (t % 4 == 0 && fresh(view) != DuelBot.Doing.AVOID_CRASH) {
+        WorldView underFire = new AlteredView(view, List.of(shotFromAbove(view)), 0, NaN, NaN);
+        assertEquals(DuelBot.Doing.AVOID_SHOT, fresh(underFire), "with the flag, step " + t);
+        dodged++;
+      }
+      sim.step(
+          new TickInput(
+              sim.tick(), List.of(bot.decide(sim.view(), 0), PlayerInput.NONE), List.of()),
+          e -> {});
+    }
+    assertTrue(compared > 60 && dodged > 60, compared + " steps without, " + dodged + " with");
   }
 }

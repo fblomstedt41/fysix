@@ -18,7 +18,9 @@ import java.util.SplittableRandom;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.ai.api.Bots;
 import net.force2dev.fysix2.ai.api.Rival;
+import net.force2dev.fysix2.ai.internal.DuelBot;
 import net.force2dev.fysix2.ai.internal.Personalities;
+import net.force2dev.fysix2.ai.internal.RivalBot;
 import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -26,6 +28,7 @@ import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.SpawnDef;
+import net.force2dev.fysix2.sim.api.EventSink;
 import net.force2dev.fysix2.sim.api.FlagStatus;
 import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.Pilot;
@@ -355,6 +358,153 @@ class PersonalityTest {
       assertEquals(2, torn.shotDownBy());
       assertEquals(1, firstShotDownInTeams(flag, torn, 1, 60), level + ": the flag's carrier");
       assertEquals(2, torn.shotDownBy(), "it still remembers who shot it down");
+    }
+  }
+
+  /**
+   * A duel of the game's kit on an empty field: slot 0 at 5 000, 5 000, heading east, and a fighter
+   * that does nothing a gap east of it. Both are pilots as the setup gives them by default.
+   */
+  private static Simulation stillTarget(double gap) {
+    return Simulations.create(
+        new MatchSetup(
+            DuelBotTest.open(5000 + gap, 5000),
+            BotWorlds.tuning(),
+            BotWorlds.modern(),
+            GameBots.weapons(),
+            List.of(
+                GameBots.pilot(BotWorlds.fighter(), 0, 3),
+                GameBots.pilot(BotWorlds.fighter(), 1, 3)),
+            0L));
+  }
+
+  /** The game's named opponent, as {@code GameMatch} makes one. */
+  private static Rival gameRival(String level, PersonalitiesDef.Personality who, long seed) {
+    return Bots.rival(
+        BotWorlds.bots(), level, BotWorlds.fighter(), GameBots.weapons(), seed, DATA, who);
+  }
+
+  /** Where a bot learns the match's events, as the game tells a named opponent them. */
+  private static EventSink told(Bot bot) {
+    return bot instanceof EventSink sink ? sink : e -> {};
+  }
+
+  /** Each step's controls of a bot in slot 0 of {@link #stillTarget}, for some seconds. */
+  private static List<PlayerInput> flown(Bot bot, double gap, int seconds) {
+    Simulation sim = stillTarget(gap);
+    List<PlayerInput> controls = new ArrayList<>();
+    for (int t = 0; t < 120 * seconds; t++) {
+      PlayerInput input = bot.decide(sim.view(), 0);
+      controls.add(input);
+      sim.step(new TickInput(sim.tick(), List.of(input, PlayerInput.NONE), List.of()), told(bot));
+    }
+    return controls;
+  }
+
+  /**
+   * The game's bot flies the values its personality gives it (FX_R12.09, docs/adr/0082, 0092 N1):
+   * {@code Bots.rival} of each named opponent, at each difficulty level, flies step for step as the
+   * duel bot with all its kit made from {@code Personalities}' values of that personality and level
+   * and its caution's keep-away; and every named opponent but the neutral Dag flies otherwise than
+   * the neutral bot at some level, so that the scene tells the values apart.
+   */
+  @Test
+  @Krav("FX_R12.09")
+  void theGamesNamedOpponentFliesTheValuesItsPersonalityGivesItAtItsLevel() {
+    BotsDef bots = BotWorlds.bots();
+    for (PersonalitiesDef.Personality who : DATA.bots()) {
+      boolean differs = false;
+      for (String level : BotWorlds.LEVELS) {
+        Bot expected =
+            new RivalBot(
+                who,
+                DATA.keepAway(who),
+                new DuelBot(
+                    Personalities.behaviour(bots.behaviour(), DATA.effects(), who),
+                    Personalities.level(bots.level(level), DATA.effects(), who),
+                    BotWorlds.fighter(),
+                    GameBots.weapons(),
+                    5));
+        List<PlayerInput> game = flown(gameRival(level, who, 5), 1200, 4);
+        assertEquals(flown(expected, 1200, 4), game, who.name() + " at " + level);
+        Bot neutral = Bots.duel(bots, level, BotWorlds.fighter(), GameBots.weapons(), 5);
+        differs |= !flown(neutral, 1200, 4).equals(game);
+      }
+      assertEquals(
+          who.aggression() != 0.5 || who.caution() != 0.5,
+          differs,
+          who.name() + " flies otherwise than the neutral bot exactly when it has a trait");
+    }
+  }
+
+  /** Where slot 0 is along x after some seconds of a bot in {@link #stillTarget}, from 5 000. */
+  private static double movedAlong(Bot bot, double gap, int seconds) {
+    Simulation sim = stillTarget(gap);
+    for (int t = 0; t < 120 * seconds; t++) {
+      sim.step(
+          new TickInput(
+              sim.tick(), List.of(bot.decide(sim.view(), 0), PlayerInput.NONE), List.of()),
+          told(bot));
+    }
+    return sim.view().ship(0).x() - 5000;
+  }
+
+  /**
+   * Caution makes the game's bot keep its distance (FX_R12.09, docs/adr/0092 item 4): from a target
+   * standing 350 e off, nearer than a bot of the most caution lets one come, it backs away, more
+   * than 100 e in three seconds and 50 e farther than a neutral bot, which holds its ground and
+   * fires, drifting back only by its shots' recoil. At the medium and hard levels; at the easy one
+   * the cautious bot keeps 360 e, too little to tell from the drift.
+   */
+  @Test
+  @Krav("FX_R12.09")
+  void aCautiousBotBacksAwayFromATargetTooNearWhereANeutralOneHoldsItsGround() {
+    PersonalitiesDef.Personality cautious = new PersonalitiesDef.Personality("cautious", 0.5, 1);
+    for (String level : List.of("medium", "hard")) {
+      double careful = movedAlong(gameRival(level, cautious, 1), 350, 3);
+      double neutral = movedAlong(gameRival(level, PersonalitiesDef.NEUTRAL, 1), 350, 3);
+      String what = level + ": the cautious bot moved " + careful + ", the neutral " + neutral;
+      assertTrue(careful < -100 && careful < neutral - 50, what);
+    }
+  }
+
+  /** The step slot 0 first fires in {@link #stillTarget}, or -1 when it does not in the time. */
+  private static int firstShot(Bot bot, double gap, int seconds) {
+    Simulation sim = stillTarget(gap);
+    for (int t = 0; t < 120 * seconds; t++) {
+      List<SimEvent> events = new ArrayList<>();
+      sim.step(
+          new TickInput(
+              sim.tick(), List.of(bot.decide(sim.view(), 0), PlayerInput.NONE), List.of()),
+          e -> {
+            events.add(e);
+            told(bot).accept(e);
+          });
+      for (SimEvent e : events) {
+        if (e instanceof SimEvent.Fired f && f.slot() == 0) {
+          return t;
+        }
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Aggression makes the game's bot attack sooner (FX_R12.09): at each level, against a target
+   * standing 1 200 e off, a bot of the most aggression opens fire within three seconds, and before
+   * the neutral bot does, if that one does at all.
+   */
+  @Test
+  @Krav("FX_R12.09")
+  void anAggressiveBotOpensFireOnAFarTargetSoonerThanANeutralOne() {
+    PersonalitiesDef.Personality aggressive =
+        new PersonalitiesDef.Personality("aggressive", 1, 0.5);
+    for (String level : BotWorlds.LEVELS) {
+      int eager = firstShot(gameRival(level, aggressive, 1), 1200, 3);
+      int neutral = firstShot(gameRival(level, PersonalitiesDef.NEUTRAL, 1), 1200, 3);
+      String what = level + ": first shots at steps " + eager + " and " + neutral;
+      assertTrue(eager >= 0, what);
+      assertTrue(neutral < 0 || eager < neutral, what);
     }
   }
 
