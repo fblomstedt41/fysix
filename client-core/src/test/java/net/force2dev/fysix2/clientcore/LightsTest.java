@@ -56,6 +56,26 @@ class LightsTest {
     assertThrows(IllegalArgumentException.class, () -> new Light(0, 0, 0, Palette.YELLOW, 1));
   }
 
+  @Test
+  @Krav("FX_R14.12")
+  void aLightBrightensAFaintLineButNeverWashesAColourToWhite() {
+    float[] white = {1f, 1f, 1f};
+    // A faint grey line under a white light of strength 1 is twice as bright.
+    float[] faint = Light.brighten(new float[] {0.2f, 0.2f, 0.2f}, white, 0f);
+    assertEquals(0.4f, faint[0], 1e-6f);
+    // Player 1's mint at full strength by its own engine's yellow light at full: still mint,
+    // its brightest channel full and the others below it, not white.
+    float[] yellow = {Palette.YELLOW.red(), Palette.YELLOW.green(), Palette.YELLOW.blue()};
+    float[] mint = {Palette.MINT.red(), Palette.MINT.green(), Palette.MINT.blue()};
+    float[] lit = Light.brighten(mint, new float[] {yellow[0], yellow[1], yellow[2]}, 0f);
+    assertEquals(1f, lit[1], 1e-6f, "green is full");
+    assertTrue(
+        lit[0] < 0.5f && lit[2] < 0.6f, "red and blue stay well below: " + lit[0] + " " + lit[2]);
+    // The haze adds a little of the light, on the empty ground too.
+    float[] ground = Light.brighten(new float[] {0f, 0f, 0f}, yellow, 0.1f);
+    assertEquals(0.1f * yellow[0], ground[0], 1e-6f);
+  }
+
   /** The fixtures' ship above its planet, seen from right above it. */
   private static List<Light> lights(Simulation sim, double zoom) {
     var ship = sim.view().ship(0);

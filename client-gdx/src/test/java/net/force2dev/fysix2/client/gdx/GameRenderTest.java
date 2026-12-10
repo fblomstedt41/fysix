@@ -59,6 +59,14 @@ class GameRenderTest {
     return r > 180 && g > 170 && b < r - 40;
   }
 
+  /** The display's numbers: white. */
+  private static boolean white(int argb) {
+    int r = (argb >> 16) & 0xFF;
+    int g = (argb >> 8) & 0xFF;
+    int b = argb & 0xFF;
+    return r > 180 && g > 180 && b > 180;
+  }
+
   /** The divider: a light grey, not the walls' blue. */
   private static boolean divider(int argb) {
     int r = (argb >> 16) & 0xFF;
@@ -79,8 +87,11 @@ class GameRenderTest {
   void aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays() {
     BufferedImage split = rendered("game-split.png");
     assertTrue(count(split, 638, 0, 642, 720, GameRenderTest::divider) > 700, "the divider");
-    assertTrue(count(split, 0, 0, 300, 110, GameRenderTest::green) > 300, "player 1's display");
-    assertTrue(count(split, 640, 0, 940, 110, GameRenderTest::yellow) > 300, "player 2's display");
+    // Since style B the name is in the player's colour and the numbers white (docs/adr/0100).
+    assertTrue(count(split, 0, 0, 300, 30, GameRenderTest::green) > 80, "player 1's name");
+    assertTrue(count(split, 0, 30, 300, 140, GameRenderTest::white) > 1000, "player 1's numbers");
+    assertTrue(count(split, 640, 0, 940, 30, GameRenderTest::yellow) > 80, "player 2's name");
+    assertTrue(count(split, 640, 30, 940, 140, GameRenderTest::white) > 1000, "player 2's numbers");
     RenderChainTest.assertMatchesReference("game-split.png", MAX_DIFFERING_FRACTION);
   }
 
@@ -98,9 +109,10 @@ class GameRenderTest {
   void aSharedDuelShowsBothPlayersInTheirColoursInOnePane() {
     BufferedImage shared = rendered("game-shared.png");
     assertTrue(count(shared, 638, 0, 642, 720, GameRenderTest::divider) < 300, "no divider");
-    assertTrue(count(shared, 0, 0, 300, 110, GameRenderTest::green) > 300, "player 1's display");
-    assertTrue(
-        count(shared, 980, 0, 1280, 110, GameRenderTest::yellow) > 300, "player 2's display");
+    // Since style B the name is in the player's colour and the numbers white (docs/adr/0100).
+    assertTrue(count(shared, 0, 0, 300, 30, GameRenderTest::green) > 80, "player 1's name");
+    assertTrue(count(shared, 980, 0, 1280, 30, GameRenderTest::yellow) > 80, "player 2's name");
+    assertTrue(count(shared, 0, 30, 300, 140, GameRenderTest::white) > 1000, "player 1's numbers");
     RenderChainTest.assertMatchesReference("game-shared.png", MAX_DIFFERING_FRACTION);
   }
 

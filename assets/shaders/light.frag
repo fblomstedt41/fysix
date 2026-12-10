@@ -1,7 +1,9 @@
 // Lights up what is drawn near each of up to MAX_LIGHTS sources (FX_R14.12). A light brightens
 // what lies under it by its colour and strength, most at its centre and falling smoothly to
-// nothing at its reach, (1 - d^2)^2 as Light.falloff in client-core; a little of it also shows on
-// the empty ground as a haze. Which sources there are and how strong is decided in client-core.
+// nothing at its reach, (1 - d^2)^2 as Light.falloff in client-core; never past a colour's own full
+// strength, so that no colour is washed to white; and a little of it also shows on the empty
+// ground as a haze. The same as Light.brighten; which sources there are and how strong is decided
+// in client-core.
 #ifdef GL_ES
 precision mediump float;
 #endif
@@ -28,5 +30,10 @@ void main() {
       light += u_colours[i] * (u_lights[i].w * near * near);
     }
   }
-  gl_FragColor = vec4(min(base + base * light + light * u_haze, vec3(1.0)), 1.0);
+  vec3 lit = base * (1.0 + light);
+  float top = max(max(lit.r, lit.g), lit.b);
+  if (top > 1.0) {
+    lit = lit / top;
+  }
+  gl_FragColor = vec4(min(lit + light * u_haze, vec3(1.0)), 1.0);
 }

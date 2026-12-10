@@ -62,7 +62,7 @@ FX_R14.07 asks the exhaust to go "från vitt och gult vid munstycket över rött
 - a **sun** shines steadily, in yellow, out to five of its radii;
 - planets, walls, shots, loose objects and the background stars give **no light**.
 
-A light brightens whatever is drawn in the world near it: each channel of the picture times one plus the light's colour times its strength times the falloff, (1 − (d / reach)²)², which is 1 at the centre and falls smoothly to nothing at the reach (`Light.falloff`). A little of each light (the haze) shows on the empty ground too, so that a light reads where nothing is drawn. Light falls on the world only: the interface, the radar and the menus are drawn after the chain and are never lit. A pane has at most sixteen lights (`FrameContext.MAX_LIGHTS`), the strongest; a light whose reach does not touch the pane is left out. The flight lab has engines and suns but no flashes, so no light of explosions.
+A light brightens whatever is drawn in the world near it: each channel of the picture times one plus the light's colour times its strength times the falloff, (1 − (d / reach)²)², which is 1 at the centre and falls smoothly to nothing at the reach (`Light.falloff`). If that would take the brightest channel past full, the whole colour is scaled back until it is just full (`Light.brighten`): a light brightens faint lines, fills and rims, but never washes a colour to white. Without that rule the first pictures showed player 1's ship washed white by its own engine, which would undo telling the players apart by colour. A little of each light (the haze) shows on the empty ground too, so that a light reads where nothing is drawn. Light falls on the world only: the interface, the radar and the menus are drawn after the chain and are never lit. A pane has at most sixteen lights (`FrameContext.MAX_LIGHTS`), the strongest; a light whose reach does not touch the pane is left out. The flight lab has engines and suns but no flashes, so no light of explosions.
 
 The chain is now world, light, distortion, glow: light falls on the world before the shockwaves bend it, so what is lit bends with it, and the glow comes last, so lit lines glow more. `GamePane` carries its lights and glow, and `GamePane.frame()` gives the whole `FrameContext`; `LabSession.frame(width, height)` does the same for the lab. `FrameContext(width, height, rings)` keeps its meaning: no light and no glow, for the interface and for tests of a single stage.
 
@@ -90,8 +90,8 @@ They are the builder's first values, set by looking at still pictures; the play 
 
 Measured by the render probe on this Apple M1 at 1920 × 1080, the mean of 120 frames, in a hidden window:
 
-- **The whole chain** (`timing.properties`, `RenderProbe.measureFullChain`): the fixed W0 scene with eight fronts, sixteen lights and the shipped glow took **2.4 to 4.3 ms** a frame over four runs. Before part A the same measure, with eight fronts and the single-pass glow, gave 0.66 ms. So the light stage and the glow in two steps cost about 2 to 3.5 ms a frame at most.
-- **A game's frame** (`timing-game.properties`): the light probe's scene of 435 shapes with three lights, painted with smooth lines by the program's painter and through the standard chain, took **3.4 to 3.5 ms**. Building the scene and the simulation are not in it.
+- **The whole chain** (`timing.properties`, `RenderProbe.measureFullChain`): the fixed W0 scene with eight fronts, sixteen lights and the shipped glow took **2.4 to 4.3 ms** a frame over three runs. Before part A the same measure, with eight fronts and the single-pass glow, gave 0.66 ms. So the light stage and the glow in two steps cost about 2 to 3.5 ms a frame at most.
+- **A game's frame** (`timing-game.properties`): the light probe's scene of 435 shapes with three lights, painted with smooth lines by the program's painter and through the standard chain, took **3.4 to 3.5 ms** over two runs. Building the scene and the simulation are not in it.
 
 The numbers varied from run to run by up to a factor of two; why was not found (other work on the computer, or the graphics card's clock, may vary). Either way they leave most of the 16.7 ms of a frame at 60 frames a second. FX_R19.01's frame time, in its stress level with 20 000 particles and 200 bodies, is part F's measurement; the smooth lines draw six triangles where a wide line drew two, which matters most where much is drawn, and only that measurement can show whether it is too much.
 
@@ -168,7 +168,13 @@ The customer chose a direction (`0099`). These are the builder's reading of it, 
 - a planet's rim of three fading rings close to the outline, and the dashed edge of its pull: on the circle of the reach, the dashes covering half of it;
 - the world's lines are 1.6 px; the display's name line in the player's colour and the rest white; the main menu's art stands to the right of the rows, and no other menu has art.
 
-About thirty existing checks follow the new roles. Each changed for one of four reasons: a constant was renamed (`WALL` → `SOLID` and so on); planets and walls now share a colour, so a test that told them apart by colour tells them apart by shape (a circle against a closed outline; the dashes of the reach are open lines); young exhaust, sparks and stars are all white, so tests that counted sparks or smoke by colour now count them in the particle store (`GameView.particles()`); and the player colours are new (player 3's arrow is rose, a profile's "red" is indigo, the first free colour is mint). The line width checks are 1.6 and 3.2 instead of 1 and 2.
+About thirty existing checks in `client-core` follow the new roles. Each changed for one of four reasons: a constant was renamed (`WALL` → `SOLID` and so on); planets and walls now share a colour, so a test that told them apart by colour tells them apart by shape (a circle against a closed outline; the dashes of the reach are open lines); young exhaust, sparks and stars are all white, so tests that counted sparks or smoke by colour now count them in the particle store (`GameView.particles()`); and the player colours are new (player 3's arrow is rose, a profile's "red" is indigo, the first free colour is mint). The line width checks are 1.6 and 3.2 instead of 1 and 2.
+
+Some render tests check properties of the pictures without a reference image, and they too follow the new look, each for a stated reason (in the test's comment):
+
+- `RenderChainTest`: the empty corner is the ground's #05040F, not black;
+- `GameRenderTest`: a display's name line is in the player's colour (more than 80 pixels) and its numbers white (more than 1000), where the whole display was in the player's colour (more than 300);
+- `FlightLabRenderTest`: player 1's mint is told by its hue, since the smooth lines' edge pixels fade into the ground; an outline is under 180 such pixels, where it was under 120, since the lines are heavier; fresh exhaust is yellow or a warm white, not the old pale yellow; old exhaust is told by red well above green and blue, since near the engine its light and the glow turn it orange, and a second of lift-off needs 10 such pixels below the ship's middle, where it needed 20 below its box; the planet's tint is the solid blue at 0.07, about (8, 13, 42), not the sand colour's fifth.
 
 Faults planted, one at a time, each caught by the test named:
 
@@ -184,6 +190,7 @@ Faults planted, one at a time, each caught by the test named:
 `LightsTest` in `client-core` (FX_R14.12):
 
 - the falloff is 1 at the centre, 0.5625 halfway, 0 at the reach and beyond, and falls all the way;
+- a light doubles a faint grey line, keeps player 1's mint mint by its own engine's yellow light (green full, red and blue well below), and adds its haze on the empty ground;
 - an engine lights at its nozzle only while it thrusts, as much as it thrusts, 70 e out; a planet gives no light;
 - a sun shines steadily as far as five radii, and lights nothing in a pane its light does not reach;
 - an explosion lights as bright as its flash, yellow and then red, fading every frame, and goes out with it (also FX_R14.13);
@@ -200,7 +207,7 @@ Faults planted, one at a time, each caught by the test named:
 
 `LookTuningFormatTest` in `format`: a version 8 tuning file gets the glow and light values the game ships, and keeps its own.
 
-`GlowAndLightRenderTest` in `client-gdx` (tag `render`, FX_R14.12), on the probe's fixed scene, with no reference image: every pixel of `lit.png` is the world's pixel brightened by exactly the falloff `client-core` computes, within three levels of 255, and unchanged beyond the reach; in `glow-tight.png` and `glow-wide.png` both steps add light just outside the bright beacon, only the wide step reaches 20 px out, and the ground far from anything bright, and the grid below the threshold, do not glow.
+`GlowAndLightRenderTest` in `client-gdx` (tag `render`, FX_R14.12), on the probe's fixed scene, with no reference image: every pixel of `lit.png` is the world's pixel brightened as `Light.brighten` and the falloff in `client-core` say, within three levels of 255, and unchanged beyond the reach; in `glow-tight.png` and `glow-wide.png` both steps add light just outside the bright beacon, only the wide step reaches 20 px out, and the ground far from anything bright, and the grid below the threshold, do not glow.
 
 | Fault | Caught by |
 |---|---|

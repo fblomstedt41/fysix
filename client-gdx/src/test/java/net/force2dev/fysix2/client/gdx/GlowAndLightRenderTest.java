@@ -60,18 +60,25 @@ class GlowAndLightRenderTest {
     int brightened = 0;
     for (int y = 0; y < world.getHeight(); y++) {
       for (int x = 0; x < world.getWidth(); x++) {
-        double strength = light.at(x + 0.5, y + 0.5);
+        float strength = (float) light.at(x + 0.5, y + 0.5);
+        float[] before = new float[3];
+        float[] falling = new float[3];
+        for (int c = 0; c < 3; c++) {
+          before[c] = channel(world, x, y, 16 - 8 * c) / 255f;
+          falling[c] = tint[c] * strength;
+        }
+        // The frame has no haze; the rule is client-core's, which the shader mirrors.
+        float[] after = Light.brighten(before, falling, 0f);
         for (int c = 0; c < 3; c++) {
           int shift = 16 - 8 * c;
-          int before = channel(world, x, y, shift);
-          int expected = (int) Math.min(255, Math.round(before * (1 + tint[c] * strength)));
+          int expected = Math.round(after[c] * 255);
           int now = channel(lit, x, y, shift);
           assertEquals(
               expected,
               now,
               ROUNDING,
               "at " + x + ", " + y + " in channel " + c + ", lit by " + strength);
-          brightened += now > before + ROUNDING ? 1 : 0;
+          brightened += now > Math.round(before[c] * 255) + ROUNDING ? 1 : 0;
         }
       }
     }

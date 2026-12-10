@@ -439,7 +439,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R14.08 | Ska | planerad | – | – |
 | FX_R14.10 | Bör | planerad | – | – |
 | FX_R14.11 | Kan | planerad | – | – |
-| FX_R14.12 | Bör | pågår | `LightsTest.lightFallsOffSmoothlyFromItsCentreToNothingAtItsReach`, `LightsTest.anEngineLightsAtItsNozzleOnlyWhileItThrustsAndAsMuchAsItThrusts`, `LightsTest.aSunShinesSteadilyAsFarAsItsRadiiSayAndAPlanetGivesNoLight`, `LightsTest.anExplosionLightsAsBrightAsItsFlashYellowAndThenRedAndGoesOutWithIt`, `LightsTest.aPaneKeepsTheSixteenStrongestLightsAndItsFrameCarriesThemAndTheGlow`, `LightsTest.aPanesFrameCarriesItsLightsAndTheGlowOfTheTuningValues`, `GlowAndLightRenderTest.aLightBrightensWhatIsDrawnNearItByItsFalloffAndNothingBeyondItsReach`, `GlowAndLightRenderTest.theGlowHasATightStepCloseToTheLinesAndAWideStepThatReachesFarther` | – |
+| FX_R14.12 | Bör | pågår | `LightsTest.lightFallsOffSmoothlyFromItsCentreToNothingAtItsReach`, `LightsTest.aLightBrightensAFaintLineButNeverWashesAColourToWhite`, `LightsTest.anEngineLightsAtItsNozzleOnlyWhileItThrustsAndAsMuchAsItThrusts`, `LightsTest.aSunShinesSteadilyAsFarAsItsRadiiSayAndAPlanetGivesNoLight`, `LightsTest.anExplosionLightsAsBrightAsItsFlashYellowAndThenRedAndGoesOutWithIt`, `LightsTest.aPaneKeepsTheSixteenStrongestLightsAndItsFrameCarriesThemAndTheGlow`, `LightsTest.aPanesFrameCarriesItsLightsAndTheGlowOfTheTuningValues`, `GlowAndLightRenderTest.aLightBrightensWhatIsDrawnNearItByItsFalloffAndNothingBeyondItsReach`, `GlowAndLightRenderTest.theGlowHasATightStepCloseToTheLinesAndAWideStepThatReachesFarther` | – |
 | FX_R14.15 | Bör | planerad | – | – |
 | FX_R14.18 | Kan | planerad | – | – |
 | FX_R14.20 | Ska | planerad | – | – |
