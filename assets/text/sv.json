@@ -330,7 +330,7 @@
     "editor.reading" : "Vid markören",
     "editor.passSpeed" : "Passagens fart (e/s)",
     "editor.time" : "Speltid (s)",
-    "editor.help" : "V välj  R vrid  E skala  W vägg  Z zon  Y väg  B planet  A löst föremål  S start  G gravitationspunkt  P platta  O port  K kanontorn  L plock  C behållare  I mina  H fiende  D dörr  X last  U grupp  J uppdrag  1 kampanj  Q provkropp  T provspela här  F5 provspela  F fält  M spegel  N fästning  Home hela banan  piltangenter och hjul flyttar och zoomar  Ctrl+Z ångra  Ctrl+Y gör om  Ctrl+D kopiera  Delete ta bort  Esc tillbaka",
+    "editor.help" : "V välj  R vrid  E skala  W vägg  Z zon  Y väg  B planet  A löst föremål  S start  G gravitationspunkt  P platta  O port  K kanontorn  L plock  C behållare  I mina  H fiende  D dörr  X last  2 flagga  3 boll  4 kristall  5 bas  6 håll-zon  7 moderskepp  U grupp  J uppdrag  1 kampanj  Q provkropp  T provspela här  F5 provspela  F fält  M spegel  N fästning  Home hela banan  piltangenter och hjul flyttar och zoomar  Ctrl+Z ångra  Ctrl+Y gör om  Ctrl+D kopiera  Delete ta bort  Esc tillbaka",
     "editor.chosenMany" : "{0} föremål valda",
     "editor.objectLine" : "{0} ({1})",
     "editor.ownFile" : "{0} (egen)",

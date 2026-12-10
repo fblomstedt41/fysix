@@ -1494,7 +1494,9 @@ public final class GameFlow {
                     case MatchSetup.DUEL -> "setup.title";
                     case MatchSetup.WAVES -> "setup.wavesTitle";
                     case MatchSetup.MISSION -> "setup.missionTitle";
-                    default -> "setup.raceTitle";
+                    case MatchSetup.RACE, MatchSetup.RACE_FIRST -> "setup.raceTitle";
+                    // A team mode's setup is titled by its mode (bildgranskare W8, D4).
+                    default -> "setup." + setup.modeName();
                   }),
               rows,
               selected,

@@ -116,6 +116,21 @@ public final class ShippedMatches {
     return data.weapons();
   }
 
+  /**
+   * A fighting bot as the game seats one that names no opponent: a fighter at the middle level,
+   * with neutral traits, seeded by its slot.
+   */
+  public static net.force2dev.fysix2.ai.api.Rival bot(GameData data, int slot) {
+    return Bots.rival(
+        data.bots,
+        "medium",
+        data.fighter,
+        data.weapons(),
+        slot,
+        data.personalities,
+        net.force2dev.fysix2.format.api.PersonalitiesDef.NEUTRAL);
+  }
+
   /** The game's first rule set with a time limit, as the setup plays a team mode. */
   public static net.force2dev.fysix2.format.api.RuleSet timed(GameData data, double seconds) {
     return GameMatch.timed(data.rules.get(0), seconds);

@@ -330,7 +330,7 @@
     "editor.reading" : "At the cursor",
     "editor.passSpeed" : "Speed of a pass (e/s)",
     "editor.time" : "Game time (s)",
-    "editor.help" : "V select  R turn  E scale  W wall  Z zone  Y path  B planet  A loose object  S start  G gravity point  P pad  O gate  K turret  L pickup  C container  I mine  H enemy  D door  X cargo  U group  J mission  1 campaign  Q probe  T test here  F5 test play  F field  M mirror  N snap  Home whole level  arrow keys and wheel pan and zoom  Ctrl+Z undo  Ctrl+Y redo  Ctrl+D copy  Delete delete  Esc back",
+    "editor.help" : "V select  R turn  E scale  W wall  Z zone  Y path  B planet  A loose object  S start  G gravity point  P pad  O gate  K turret  L pickup  C container  I mine  H enemy  D door  X cargo  2 flag  3 ball  4 crystal  5 base  6 hold zone  7 mother ship  U group  J mission  1 campaign  Q probe  T test here  F5 test play  F field  M mirror  N snap  Home whole level  arrow keys and wheel pan and zoom  Ctrl+Z undo  Ctrl+Y redo  Ctrl+D copy  Delete delete  Esc back",
     "editor.chosenMany" : "{0} objects chosen",
     "editor.objectLine" : "{0} ({1})",
     "editor.ownFile" : "{0} (own)",

@@ -14,9 +14,10 @@ import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
  * Builds what one pane of a duel shows: the world, the predicted paths, the exhaust, sparks and
- * smoke, the flashes of explosions, the shots and the ships, each player in a colour and with a
- * mark of its own (FX_R14.19). The shots and the ships come last, so that no effect hides them
- * (FX_R14.17).
+ * smoke, the flashes of explosions, the shots, the mother ships and what the ships carry, and the
+ * ships, each player in a colour and with a mark of its own (FX_R14.19). The shots, the mother
+ * ships, a carried flag, the teams' rings and the ships come after every effect, so that no effect
+ * hides them (FX_R14.17).
  */
 final class GameScene {
 
@@ -40,7 +41,8 @@ final class GameScene {
       List<PredictedPath> paths,
       int width,
       int height,
-      java.util.function.Consumer<DrawList> level) {
+      java.util.function.Consumer<DrawList> level,
+      java.util.function.Consumer<DrawList> overEffects) {
     double scale = Camera.screenScale(height);
     DrawList out = new DrawList((float) Math.max(1.0, scale));
     double ahead = alpha * SimConstants.TICK_SECONDS;
@@ -119,6 +121,10 @@ final class GameScene {
               colour(players, (int) beam[4]),
               (float) beam[5]));
     }
+    // The mother ships, the flags and crystals the ships carry and the rings of their teams are
+    // ships' and what is on them: over the smoke and sparks, under the small ships (bildgranskare
+    // W8, D2).
+    overEffects.accept(out);
     for (int slot = 0; slot < view.shipCount(); slot++) {
       ShipStatus status = view.status(slot);
       if (status.destroyed()) {

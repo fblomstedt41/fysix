@@ -148,6 +148,22 @@ class TeamGameTest {
   }
 
   @Test
+  @Krav("FX_R16.04")
+  void aTeamModesSetupIsTitledByItsModeAndARacesByTheRace() {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(Map.of(), null, System.getLogger("test"), new MemoryHome());
+    game.press("Enter");
+    for (String name : List.of("Strid", "Erövra flaggan", "Samlarkamp", "Boll", "Håll zonen")) {
+      mode(game, name);
+      assertEquals(name, game.menu().title(), "the setup of " + name);
+    }
+    mode(game, "Lopp");
+    assertEquals("Lopp", game.menu().title());
+    mode(game, "Lopp, först i mål");
+    assertEquals("Lopp", game.menu().title());
+  }
+
+  @Test
   @Krav({"FX_R09.09", "FX_R09.01.05"})
   void battleAllAgainstAllOffersUpToSixteenShipsAndEachIsATeamOfItsOwn() {
     GameSessionTest.Game game =

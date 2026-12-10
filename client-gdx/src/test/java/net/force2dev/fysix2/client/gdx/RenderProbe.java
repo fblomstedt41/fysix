@@ -112,22 +112,36 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       and the event to set off next
  *   <li>{@code game-classes.png}: W8's four ship classes on a probe level of their own
  *       (docs/adr/0080): player 1 a defender that has just fired its laser, player 2 a scout firing
- *       its spreader and its missile, and two bots, a bomber and a fighter, firing at the nearest;
- *       not a reference
+ *       its spreader and its missile, and two bots, a bomber and a fighter, firing at the nearest
  *   <li>{@code game-ranking.png}, {@code game-tournament.png}: W8's ranking list between four
  *       profiles, and the table of a tournament of five, a profile, two guests and two named bots,
- *       after four of its ten matches (docs/adr/0082); not references
+ *       after four of its ten matches (docs/adr/0082)
+ *   <li>{@code game-team-setup.png}, {@code game-team-results.png}: the setup of Strid on
+ *       Fyrklövern with sixteen ships, and the results of a match of Strid of two minutes played to
+ *       its end (docs/adr/0081)
+ *   <li>{@code game-setup-bomber.png}: the duel's setup with player 1 in the bomber (docs/adr/0080)
+ *   <li>{@code game-tournament-setup.png}, {@code game-tournament-end.png}: a new tournament's
+ *       setup with a profile and a named bot among its entrants, and a tournament of three played
+ *       to its end (docs/adr/0082)
  *   <li>{@code game-mother.png}, {@code game-mother-combat.png}: W8's mother ship on a probe level
  *       of its own (docs/adr/0084): a second in, player 1 before its bow within fighting distance,
  *       the camera zoomed out on the whole ship and the display naming its parts; and six seconds
- *       later, player 1 firing at the bow through the shield and a turret firing at player 2; not
- *       references
+ *       later, player 1 firing at the bow through the shield and a turret firing at player 2
+ *   <li>{@code game-atmosphere.png}: W8's atmospheres on a probe level of their own
+ *       (docs/adr/0086): a planet's shell of air, a moon without, a ship and a stone in the air
+ *   <li>{@code game-mission-together.png}: W8's Samlaren flown by two people in a split screen
+ *       (docs/adr/0086)
+ *   <li>{@code editor-team.png}, {@code editor-mother.png}, {@code editor-atmosphere.png}: W8's
+ *       objects in the editor: Vågskålen's flags, bases, crystals and zone with a ball placed, the
+ *       zone's panel; Belägringen's mother ship and its panel; and Tvillingarna's western planet
+ *       given air, the air's fields in the panel (docs/adr/0081, 0084, 0086)
  *   <li>{@code game-enemies.png}: one computer ship of each enemy class beside the two players, in
  *       their class outlines
  *   <li>{@code game-race.png}: a race alone in the canal
  *   <li>{@code game-battle.png}, {@code game-flag.png}, {@code game-collect.png}, {@code
  *       game-ball.png}, {@code game-hold.png}: the team modes of W8, each on a shipped level of its
- *       own, two persons and bots, some seconds in (docs/adr/0081)
+ *       own, two persons and bots, some seconds in (docs/adr/0081), the shared camera keeping what
+ *       it frames clear of the interface (docs/adr/0089)
  *   <li>{@code game-waves.png}: the mode Waves on Vågbrytaren, two players together, two seconds
  *       into the first wave
  *   <li>{@code game-campaign.png}: the tutorial's setup with the shipped campaign beside its rows
@@ -193,6 +207,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderMissionTogether();
       renderClasses();
       renderStandings();
+      renderW8Menus();
       renderMotherShip();
       renderProbeMission();
       renderTestPlay();
@@ -200,6 +215,9 @@ public final class RenderProbe extends ApplicationAdapter {
       renderMissionEditor();
       renderCampaignEditor();
       renderLongCampaign();
+      renderTeamEditor();
+      renderMotherEditor();
+      renderAtmosphereEditor();
       Files.write(outputDir.resolve(LAYOUT_REPORT), layout);
       measureFullChain();
     } catch (IOException e) {
@@ -564,6 +582,86 @@ public final class RenderProbe extends ApplicationAdapter {
     renderEditorScreen(editor, "editor-campaign-long.png");
   }
 
+  /** The editor, entered from the main menu, with a file of its list open. */
+  private static EditorSession editorOn(String file) {
+    GameSession game = openGame();
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    int index = editor.levels().indexOf(file);
+    if (index < 0) {
+      throw new IllegalStateException("the editor has no file " + file);
+    }
+    editor.open(index);
+    return editor;
+  }
+
+  /** Chooses the first object of the open level whose name holds a text, as its list finds it. */
+  private static void choose(EditorSession editor, String name) {
+    editor.search(name);
+    if (editor.objects().isEmpty()) {
+      throw new IllegalStateException("the editor finds no object " + name);
+    }
+    editor.goTo(0);
+    editor.search("");
+  }
+
+  /**
+   * W8's objects of the team modes in the editor (docs/adr/0081): Vågskålen, with its flags, bases
+   * for each team and for every team, crystals and zone to hold, and a ball placed with the ball's
+   * tool; the zone chosen, its panel showing its body and its inner and outer radius.
+   */
+  private void renderTeamEditor() {
+    EditorSession editor = editorOn("levels/vagskalen.json");
+    // The canvas as the editor first shows it, 1280 by 720 with the whole level: a click at a point
+    // of the level, as the editor's own tests make one.
+    editor.canvas(1280, 720);
+    var level = editor.level();
+    double zoom = 0.9 * Math.min(1280 / level.width(), 720 / level.height());
+    float x = (float) ((1500 - level.width() / 2) * zoom + 640);
+    float y = (float) ((1000 - level.height() / 2) * zoom + 360);
+    editor.tool(EditorSession.Tool.BALL);
+    editor.pointerMoved(x, y);
+    editor.pointerDown(x, y, 0, false);
+    editor.pointerUp(x, y, 0);
+    if (editor.level().balls().size() != 1) {
+      throw new IllegalStateException("the probe placed no ball: " + editor.status());
+    }
+    editor.tool(EditorSession.Tool.SELECT);
+    choose(editor, "banan");
+    renderEditorScreen(editor, "editor-team.png");
+  }
+
+  /**
+   * W8's mother ship in the editor (docs/adr/0084): the mission Belägringen, whose level places the
+   * shipped mother ship Härskaren; the mother ship chosen, its panel showing its class, team,
+   * behaviour and path.
+   */
+  private void renderMotherEditor() {
+    EditorSession editor = editorOn("missions/belagringen.json (uppdrag)");
+    editor.tool(EditorSession.Tool.SELECT);
+    choose(editor, "Härskaren");
+    renderEditorScreen(editor, "editor-mother.png");
+  }
+
+  /**
+   * W8's atmospheres in the editor (docs/adr/0086): Tvillingarna with its western planet chosen and
+   * given air 320 e high, the canvas showing the shell and the panel the air's height and drag.
+   */
+  private void renderAtmosphereEditor() {
+    EditorSession editor = editorOn("levels/tvillingarna.json");
+    choose(editor, "väster");
+    editor.choose("atmosphere", 1);
+    // A shell of air as high as the planet is wide, so that it shows in the fitted canvas.
+    editor.enter("atmosphere.height", "320");
+    if (editor.level().bodies().stream()
+        .noneMatch(body -> body.atmosphere() != null && body.atmosphere().height() == 320)) {
+      throw new IllegalStateException("the probe gave no body air: " + editor.status());
+    }
+    renderEditorScreen(editor, "editor-atmosphere.png");
+  }
+
   private static String longMission(int mission) {
     return "uppdrag/ett-uppdrag-med-ett-mycket-langt-filnamn-nummer-" + mission + ".json";
   }
@@ -690,7 +788,7 @@ public final class RenderProbe extends ApplicationAdapter {
   /**
    * W8's atmospheres (docs/adr/0086): a duel on a probe level in place of the first duel level, a
    * planet with a shell of air beside a moon without, one ship in the shell and one outside it, and
-   * a stone in the air. The shell is drawn faint round the planet. Not a reference.
+   * a stone in the air. The shell is drawn faint round the planet.
    */
   private void renderAtmosphere() {
     GameSession air =
@@ -728,7 +826,7 @@ public final class RenderProbe extends ApplicationAdapter {
   /**
    * W8's missions for several players (docs/adr/0086): Samlaren flown by two people together, the
    * setup's row of players at two, the screen split from the start as the settings may ask, two
-   * seconds in. Not a reference.
+   * seconds in.
    */
   private void renderMissionTogether() {
     List<ProgressDef.Entry> won = new ArrayList<>();
@@ -957,7 +1055,8 @@ public final class RenderProbe extends ApplicationAdapter {
     // The team modes of W8 (docs/adr/0081), each on a shipped level of its own, the two seats and
     // bots in the free places, some seconds in: the points and the time on the display, the
     // bases, flags, ball, crystals and zones drawn and on the radar, and a ring of each ship's
-    // team. Not references: a person judges them.
+    // team. Since the image review of W8's gate (D1, docs/adr/0089) the shared camera keeps the
+    // people's ships and the mode's objects clear of the displays and the radar.
     teamProbe("Strid", "Fyrklövern", 25, "game-battle.png");
     teamProbe("Erövra flaggan", "Dubbelstjärnan", 25, "game-flag.png");
     teamProbe("Samlarkamp", "Månkarusellen", 12, "game-collect.png");
@@ -1197,6 +1296,121 @@ public final class RenderProbe extends ApplicationAdapter {
     }
     renderGameScreen(mother, 1280, 720, "game-mother-combat.png");
     mother.input().keyUp(".");
+  }
+
+  /** Changes a row of the menu, to the right, until it has a value. */
+  private static void change(GameSession game, String label, String wanted, int most) {
+    select(game, label);
+    for (int i = 0; i < most && !value(game, label).equals(wanted); i++) {
+      press(game, "Right");
+    }
+    if (!value(game, label).equals(wanted)) {
+      throw new IllegalStateException(label + " is " + value(game, label) + ", not " + wanted);
+    }
+  }
+
+  /** A tournament's file, of three entrants: a profile, a guest and a named bot. */
+  private static String tournament(String played) {
+    return "{ \"formatVersion\" : 1, \"level\" : \"levels/tvillingarna.json\","
+        + " \"rules\" : \"data/rules/klassisk.json\", \"botLevel\" : \"medium\","
+        + " \"entrants\" : [ { \"kind\" : \"profile\", \"name\" : \"Anna\" },"
+        + " { \"kind\" : \"guest\", \"name\" : \"\" }, { \"kind\" : \"bot\", \"name\" :"
+        + " \"Ada\" } ], \"played\" : [ "
+        + played
+        + " ] }";
+  }
+
+  /**
+   * W8's menus (docs/adr/0080, 0081, 0082): the setup of a team mode, Strid on Fyrklövern with
+   * sixteen ships; the duel's setup with player 1 in the bomber; the results of a match of Strid
+   * played to its end, two people idle and two bots; and a new tournament's setup and one played to
+   * its end.
+   */
+  private void renderW8Menus() {
+    GameSession team = openGame();
+    press(team, "Enter");
+    change(team, "Läge", "Strid", 12);
+    change(team, "Bana", "Fyrklövern", 6);
+    change(team, "Skepp", "16", 16);
+    renderGameScreen(team, 1280, 720, "game-team-setup.png");
+    change(team, "Skepp", "4", 16);
+    select(team, "Tid");
+    for (int i = 0; i < 4 && !value(team, "Tid").equals("2 min"); i++) {
+      press(team, "Left");
+    }
+    select(team, "Starta");
+    press(team, "Enter");
+    for (int f = 0; f < 60 * 130 && team.menu() == null; f++) {
+      team.frame(1.0 / 60);
+    }
+    if (team.menu() == null || !team.menu().title().matches(".* \\d+ - \\d+")) {
+      throw new IllegalStateException(
+          "the match of Strid did not end with its points: "
+              + (team.menu() == null ? "no results" : team.menu().title()));
+    }
+    renderGameScreen(team, 1280, 720, "game-team-results.png");
+
+    // The duel's setup, player 1's ship row moved on from the fighter's five choices of equipment
+    // and the scout's five to the bomber.
+    GameSession bomber = openGame();
+    press(bomber, "Enter");
+    selectNth(bomber, "   skepp och utrustning", 1);
+    for (int i = 0; i < 10; i++) {
+      press(bomber, "Right");
+    }
+    renderGameScreen(bomber, 1280, 720, "game-setup-bomber.png");
+
+    // A new tournament: two profiles and the named bots to choose from; its third entrant a bot.
+    Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+    files.put(
+        "profiler.json",
+        ("{ \"formatVersion\" : 1, \"profiles\" : [ "
+                + String.join(", ", profile("Anna", "yellow", 9, 5), profile("Bertil", "red", 7, 2))
+                + " ] }")
+            .getBytes(StandardCharsets.UTF_8));
+    GameSession fresh = openGame(RenderProbe::asset, filesOf(files));
+    fresh.frame(1.0 / 60);
+    select(fresh, "Turnering");
+    press(fresh, "Enter");
+    selectNth(fresh, "Deltagare 1", 1);
+    press(fresh, "Right");
+    selectNth(fresh, "Deltagare 3", 1);
+    for (int i = 0; i < 4; i++) {
+      press(fresh, "Right");
+    }
+    renderGameScreen(fresh, 1280, 720, "game-tournament-setup.png");
+
+    // A tournament of three played to its end, its matches in the order the game plays them: Ada
+    // won both of hers, and Anna the one against the guest.
+    files.put(
+        "turnering.json",
+        tournament(
+                "{ \"first\" : 1, \"second\" : 2, \"winner\" : 2 },"
+                    + " { \"first\" : 2, \"second\" : 0, \"winner\" : 2 },"
+                    + " { \"first\" : 0, \"second\" : 1, \"winner\" : 0 }")
+            .getBytes(StandardCharsets.UTF_8));
+    GameSession ended = openGame(RenderProbe::asset, filesOf(files));
+    ended.frame(1.0 / 60);
+    select(ended, "Turnering");
+    press(ended, "Enter");
+    if (!ended.menu().title().equals("Turnering")
+        || ended.menu().lines().stream()
+            .noneMatch(line -> line.startsWith("Turneringen är slut."))) {
+      throw new IllegalStateException(
+          "the probe's tournament is not at its end: " + ended.menu().lines());
+    }
+    renderGameScreen(ended, 1280, 720, "game-tournament-end.png");
+  }
+
+  /** A player's own files, read from a map and none written. */
+  private static HomeFiles filesOf(Map<String, byte[]> files) {
+    return new NoFiles() {
+      @Override
+      @SuppressWarnings("ReturnsNullCollection") // HomeFiles: null means no such file.
+      public byte[] read(String name) {
+        return files.get(name);
+      }
+    };
   }
 
   /** Selects the n-th row with a label, counting from 1. */

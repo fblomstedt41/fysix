@@ -93,7 +93,8 @@ class MotherShipCameraTest {
             read("data/ships/enemy-drone.json", Formats::readShip)));
   }
 
-  private static LevelDef withMother(LevelDef level, MotherShipDef mother) {
+  /** The level with a mother ship. */
+  static LevelDef withMother(LevelDef level, MotherShipDef mother) {
     return new LevelDef(
         level.formatVersion(),
         level.name(),
