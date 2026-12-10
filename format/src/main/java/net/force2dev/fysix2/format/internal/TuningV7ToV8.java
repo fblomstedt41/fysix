@@ -8,15 +8,15 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  * (docs/adr/0083). Those of the ships and weapons (docs/adr/0080) are the jump's distance and
  * charge time (FX_R06.04.11), and the shield pulse's impulse per shield point, reach and damage per
  * unit of impulse (FX_R06.04.12). Those of the team modes (docs/adr/0081) are how far beyond
- * touching a ship reaches a flag or a crystal to take it, and how many crystals a ship carries at
- * most. That of the mother ship (docs/adr/0084) is the fighting distance within which the camera
- * shows the whole of a large enemy ship. A version 7 file gets them with the values the game ships
- * with.
+ * touching a ship reaches a flag or a crystal to take it, how many crystals a ship carries at most,
+ * and how long a ship flies on an empty tank before it is brought back (docs/adr/0090). That of the
+ * mother ship (docs/adr/0084) is the fighting distance within which the camera shows the whole of a
+ * large enemy ship. A version 7 file gets them with the values the game ships with.
  */
 public final class TuningV7ToV8 implements Migration {
 
   // The ships' and weapons' names (docs/adr/0080), then the team modes' (docs/adr/0081), then the
-  // mother ship's (docs/adr/0084).
+  // mother ship's (docs/adr/0084), then the team modes' time a dry ship flies (docs/adr/0090).
   private static final String[] NAMES = {
     "jump.distance",
     "jump.charge",
@@ -25,10 +25,11 @@ public final class TuningV7ToV8 implements Migration {
     "shieldPulse.damagePerImpulse",
     "mode.reach",
     "collect.carry",
-    "camera.fightDistance"
+    "camera.fightDistance",
+    "mode.dryTime"
   };
 
-  private static final double[] VALUES = {120, 6, 15, 160, 0.012, 4, 3, 1200};
+  private static final double[] VALUES = {120, 6, 15, 160, 0.012, 4, 3, 1200, 10};
 
   /** Creates the migration. */
   public TuningV7ToV8() {}

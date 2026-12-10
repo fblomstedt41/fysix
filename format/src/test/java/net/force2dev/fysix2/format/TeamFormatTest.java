@@ -219,6 +219,7 @@ class TeamFormatTest {
     assertEquals(8, FormatVersion.TUNING);
     assertEquals(4.0, old.value("mode.reach"));
     assertEquals(3.0, old.value("collect.carry"));
+    assertEquals(10.0, old.value("mode.dryTime"));
     TuningSet shipped;
     try (InputStream in =
         java.nio.file.Files.newInputStream(

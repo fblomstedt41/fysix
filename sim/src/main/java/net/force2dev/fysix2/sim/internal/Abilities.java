@@ -211,11 +211,11 @@ final class Abilities {
    * Sends a shield pulse: the whole shield goes into a wave round the ship, of the pulse's impulse
    * per point of shield and its reach, which pushes and hurts others but never the ship itself
    * (FX_R06.04.12). The shield recharges after its pause, as after a hit. Only where the rules let
-   * weapons fire, and only with a shield to empty; like firing, it ends the protection of a ship
-   * that came back.
+   * weapons fire and not inside a zone that forbids firing, as a weapon (docs/adr/0090), and only
+   * with a shield to empty; like firing, it ends the protection of a ship that came back.
    */
   private void pulse(int i, long now, List<SimEvent> out) {
-    if (!rules.weapons || ships.shield[i] <= 0) {
+    if (!rules.weapons || combat.fireForbidden(i) || ships.shield[i] <= 0) {
       return;
     }
     double impulse = ships.shield[i] * tuning.pulseImpulsePerShield;

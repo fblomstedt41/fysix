@@ -101,8 +101,7 @@ final class Combat {
       }
       ships.cooldown[i] = StrictMath.max(0, ships.cooldown[i] - 1);
       ships.secondCooldown[i] = StrictMath.max(0, ships.secondCooldown[i] - 1);
-      if (zones != null && zones.noFire(ships.x[i], ships.y[i])) {
-        // No weapon fires inside a zone that forbids it (FX_R07.03.09).
+      if (fireForbidden(i)) {
         continue;
       }
       if (inputs.get(i).isHeld(PlayerInput.BUTTON_FIRE)
@@ -739,6 +738,14 @@ final class Combat {
 
   void forbidFireIn(Zones zones) {
     this.zones = zones;
+  }
+
+  /**
+   * Tells whether a ship stands in a zone that forbids firing, where no weapon fires
+   * (FX_R07.03.09), nor the shield pulse (flight-lab judge W8, B1; docs/adr/0090).
+   */
+  boolean fireForbidden(int i) {
+    return zones != null && zones.noFire(ships.x[i], ships.y[i]);
   }
 
   /**

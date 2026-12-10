@@ -31,8 +31,8 @@ public final class FormatVersion {
    * (docs/adr/0040), version 5 those of wave W5 (docs/adr/0052), version 6 those of wave W6
    * (docs/adr/0062), version 7 the tether's and the cargo's of wave W7 (docs/adr/0068), version 8
    * those of wave W8: the jump's and the shield pulse's (docs/adr/0080), the team modes'
-   * (docs/adr/0081) and the camera's distance of a fight (docs/adr/0084), one version
-   * (docs/adr/0083).
+   * (docs/adr/0081), the camera's distance of a fight (docs/adr/0084) and how long a team mode's
+   * ship flies on an empty tank (docs/adr/0090), one version (docs/adr/0083).
    */
   public static final int TUNING = 8;
 

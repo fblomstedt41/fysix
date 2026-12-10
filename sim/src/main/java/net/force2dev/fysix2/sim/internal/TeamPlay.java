@@ -24,12 +24,17 @@ import net.force2dev.fysix2.sim.api.ZoneStatus;
  * a team reaches the limit of points or the time is out, the most points winning and even points a
  * draw. A ship never runs out of lives in these modes.
  *
- * <p>A flag or a crystal stands anchored at its home until a ship takes it by touching it; then it
- * is out of the world and its mass is its carrier's (FX_R09.08). A carrier that is destroyed drops
- * what it carries where it was, with the velocity it had: a loose object that falls in gravity and
- * can be pushed, until it is taken, returned, or lost. The ball is a loose object from the start.
- * What is lost, as a loose object or a container is (caught inside a body, or gone beyond a soft
- * edge), and what has scored, is put back at its home as soon as the place is clear (FX_R07.13).
+ * <p>A flag or a crystal stands anchored at its home until a ship takes it by touching it, with no
+ * wall between them (docs/adr/0090); then it is out of the world and its mass is its carrier's
+ * (FX_R09.08). A carrier that is destroyed drops what it carries where it was, with the velocity it
+ * had: a loose object that falls in gravity and can be pushed, until it is taken, returned, or
+ * lost. The ball is a loose object from the start. What is lost, as a loose object or a container
+ * is (caught inside a body, or gone beyond a soft edge), and what has scored, is put back at its
+ * home as soon as the place is clear (FX_R07.13).
+ *
+ * <p>A ship on an empty tank is stranded: it comes back once it has sat landed so for the delay of
+ * a destroyed ship, as in a race and the Waves, or once it has flown so for `mode.dryTime`; what it
+ * carries it leaves where it was (flight-lab judge W8, H1; docs/adr/0090).
  */
 final class TeamPlay {
 
@@ -83,6 +88,8 @@ final class TeamPlay {
   private final Ships ships;
   private final FreeBodies free;
   private final Bodies bodies;
+  private final Walls walls;
+  private final int[] nearby;
   private final Waves waves;
   private final Tuning tuning;
   private final Rules rules;
@@ -112,6 +119,12 @@ final class TeamPlay {
 
   private final double[] zoneY;
 
+  /** How long each ship has sat landed on an empty tank. */
+  private final Stranded stranded;
+
+  /** How many steps in a row each ship has had an empty tank, landed or not. */
+  private final int[] dryFor;
+
   /** Each ship's velocity at the end of the step before: what a destroyed carrier drops with. */
   private final double[] lastVx;
 
@@ -126,6 +139,7 @@ final class TeamPlay {
       Ships ships,
       FreeBodies free,
       Bodies bodies,
+      Walls walls,
       Waves waves,
       Tuning tuning,
       Rules rules) {
@@ -134,6 +148,8 @@ final class TeamPlay {
     this.ships = ships;
     this.free = free;
     this.bodies = bodies;
+    this.walls = walls;
+    this.nearby = new int[walls.edgeCount];
     this.waves = waves;
     this.tuning = tuning;
     this.rules = rules;
@@ -169,6 +185,8 @@ final class TeamPlay {
     this.zoneY = new double[zones.size()];
     this.lastVx = new double[ships.count];
     this.lastVy = new double[ships.count];
+    this.stranded = new Stranded(ships.count, tuning);
+    this.dryFor = new int[ships.count];
     if (flags) {
       for (FlagDef f : level.flags()) {
         items.add(
@@ -369,50 +387,78 @@ final class TeamPlay {
   /** A destroyed carrier drops what it carries where it was, with the velocity it had. */
   private void drops(long now, List<SimEvent> out) {
     for (int i = 0; i < players; i++) {
-      if (!ships.destroyed[i]) {
-        continue;
-      }
-      List<Item> carried = new ArrayList<>();
-      for (Item item : items) {
-        if (item.where == Where.CARRIED && item.carrier == i) {
-          carried.add(item);
-        }
-      }
-      for (int k = 0; k < carried.size(); k++) {
-        Item item = carried.get(k);
-        // Several are spread round where the ship was, within its circle, so that they do not lie
-        // one in another.
-        double angle = carried.size() == 1 ? 0 : 2 * StrictMath.PI * k / carried.size();
-        double spread = carried.size() == 1 ? 0 : ships.radius(i, tuning) * 0.5;
-        double x = ships.x[i] + StrictMath.cos(angle) * spread;
-        double y = ships.y[i] + StrictMath.sin(angle) * spread;
-        item.carrier = -1;
-        if (free.room() <= 0) {
-          item.where = Where.AWAY;
-          continue;
-        }
-        free.addModeObject(
-            item.id,
-            x,
-            y,
-            lastVx[i],
-            lastVy[i],
-            item.radius,
-            item.mass,
-            item.kind,
-            item.team,
-            false);
-        // It was inside the ship: the fronts that passed the ship, and the ship's own explosion,
-        // have pushed it already as part of the ship.
-        free.waved[free.count - 1] = waves.liveBits();
-        item.where = Where.LOOSE;
-        out.add(new SimEvent.ObjectDropped(now, i, item.id, x, y));
+      if (ships.destroyed[i]) {
+        drop(i, lastVx[i], lastVy[i], now, out);
       }
     }
   }
 
+  /** A ship lets go of what it carries where it is, with a velocity. */
+  private void drop(int i, double vx, double vy, long now, List<SimEvent> out) {
+    List<Item> carried = new ArrayList<>();
+    for (Item item : items) {
+      if (item.where == Where.CARRIED && item.carrier == i) {
+        carried.add(item);
+      }
+    }
+    for (int k = 0; k < carried.size(); k++) {
+      Item item = carried.get(k);
+      // Several are spread round where the ship was, within its circle, so that they do not lie
+      // one in another.
+      double angle = carried.size() == 1 ? 0 : 2 * StrictMath.PI * k / carried.size();
+      double spread = carried.size() == 1 ? 0 : ships.radius(i, tuning) * 0.5;
+      double x = ships.x[i] + StrictMath.cos(angle) * spread;
+      double y = ships.y[i] + StrictMath.sin(angle) * spread;
+      item.carrier = -1;
+      if (free.room() <= 0) {
+        item.where = Where.AWAY;
+        continue;
+      }
+      free.addModeObject(
+          item.id, x, y, vx, vy, item.radius, item.mass, item.kind, item.team, false);
+      // It was inside the ship: the fronts that passed the ship, and the ship's own explosion,
+      // have pushed it already as part of the ship.
+      free.waved[free.count - 1] = waves.liveBits();
+      item.where = Where.LOOSE;
+      out.add(new SimEvent.ObjectDropped(now, i, item.id, x, y));
+    }
+  }
+
+  /**
+   * Counts one step of a ship toward being stranded on an empty tank, in a match where fuel is
+   * burnt (flight-lab judge W8, H1; docs/adr/0090). A ship that has sat landed so for as long as a
+   * destroyed ship waits (`respawn.delay`), as in a race and the Waves, or that has had an empty
+   * tank for `mode.dryTime`, landed or not, leaves what it carries where it is, with its velocity,
+   * and is to be brought back. A ship gliding on an empty tank is given the longer time, to reach
+   * its base or a pad.
+   *
+   * @param dry whether its tank is empty
+   * @return whether it is to be brought back now
+   */
+  boolean stillDry(int i, boolean dry, long now, List<SimEvent> out) {
+    if (!on || over || i >= players) {
+      stranded.reset(i);
+      dryFor[i] = 0;
+      return false;
+    }
+    boolean sat = stranded.count(i, dry && ships.landed(i));
+    dryFor[i] = dry ? dryFor[i] + 1 : 0;
+    long flown =
+        StrictMath.max(1, StrictMath.round(tuning.modeDryTime * SimConstants.TICKS_PER_SECOND));
+    if (!sat && dryFor[i] < flown) {
+      return false;
+    }
+    stranded.reset(i);
+    dryFor[i] = 0;
+    drop(i, ships.vx[i], ships.vy[i], now, out);
+    weigh();
+    return true;
+  }
+
   /**
    * What a ship touches: a flag it takes or returns, crystals it takes (FX_R09.07, FX_R09.01.07).
+   * Touching takes no wall between the ship's centre and the object's, nor a closed door's: within
+   * reach through a thin wall is not touching (flight-lab judge W8, N6; docs/adr/0090).
    */
   private void touch(int i, long now, List<SimEvent> out) {
     double reach = ships.radius(i, tuning) + tuning.modeReach;
@@ -436,7 +482,8 @@ final class TeamPlay {
       double dx = free.x[f] - ships.x[i];
       double dy = free.y[f] - ships.y[i];
       double touchAt = reach + item.radius;
-      if (dx * dx + dy * dy > touchAt * touchAt) {
+      if (dx * dx + dy * dy > touchAt * touchAt
+          || walls.edgeCrosses(ships.x[i], ships.y[i], free.x[f], free.y[f], nearby)) {
         continue;
       }
       if (item.kind == FreeBodyState.Kind.FLAG) {
@@ -793,6 +840,10 @@ final class TeamPlay {
     }
     for (int z = 0; z < holder.length; z++) {
       h = StateHash.mix(h, holder[z]);
+    }
+    for (int i = 0; i < ships.count; i++) {
+      h = StateHash.mix(h, stranded.ticks(i));
+      h = StateHash.mix(h, dryFor[i]);
     }
     for (int i = 0; i < ships.count; i++) {
       h = StateHash.mix(h, Double.doubleToLongBits(lastVx[i]));

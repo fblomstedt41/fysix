@@ -131,6 +131,7 @@ public final class TestWorlds {
     values.put("shieldPulse.damagePerImpulse", 0.012);
     values.put("mode.reach", 4.0);
     values.put("collect.carry", 3.0);
+    values.put("mode.dryTime", 10.0);
     return new TuningSet(1, values);
   }
 

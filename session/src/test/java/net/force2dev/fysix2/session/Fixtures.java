@@ -97,6 +97,7 @@ public final class Fixtures {
     v.put("shieldPulse.damagePerImpulse", 0.012);
     v.put("mode.reach", 4.0);
     v.put("collect.carry", 3.0);
+    v.put("mode.dryTime", 10.0);
     return new TuningSet(1, v);
   }
 
