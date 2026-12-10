@@ -1,6 +1,6 @@
 # 0105 W9 part C2: star dust, the bending grid and the effects
 
-**Status:** being written on branch `w9-c2`; in force when part C2 is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes the tuning format (version 9, W9's one version: new names) the level format (version 9, W9's one version: `dust`, a line of `LevelV8ToV9`'s table; `format.api.LevelDef`) and the settings format (version 3, W9's one version: `grid`; `format.api.SettingsDef`).
+**Status:** being written on branch `w9-c2`; in force when part C2 is merged into `w9`. 2026-12-10, wave W9. Written in English at the customer's request. Changes the tuning format (version 9, W9's one version: new names) the level format (version 9, W9's one version: `dust`, a line of `LevelV8ToV9`'s table; `format.api.LevelDef`) the settings format (version 3, W9's one version: `grid`; `format.api.SettingsDef`) and adds `Match.setSlowdown` to `session.api`.
 
 ## Context
 
@@ -51,6 +51,19 @@ Settings format 3 is W9's one version (`0100`). Part C2 adds **`grid`**, true or
 - The first value, 0.8, gave Jätten a lens larger than its radius: a ring round it with no stars in it, and a sky moved by tens of pixels at the far side of the screen. 0.5 keeps every shipped body's lens within its radius.
 - Only the game's panes bend the light; the flight lab draws its stars straight.
 
+### Speed lines (FX_R14.15, the visual half)
+
+- **When:** a player's ship that gets a sling's bonus (`SimEvent.SlingBonus`) shows speed lines for `speedLines.seconds` (0.8 s), fading; a ship faster than the soft limit of the rules (`speed.softCap`, when the rule set has one) shows them as long as it is, growing to full at `speedLines.fullOver` (400 e/s) over the limit. The stronger of the two counts. Under rules without a soft limit only the sling shows them. The computer's ships show none.
+- **What:** up to eight short faint white lines (`SpeedLines`) along the ship's way, each 23 to 46 px long at 720 px height, within 2.2 of the ship's drawn length across its way and 3 along it, streaming backward past it 2.5 times a second; as many of the eight, and as strong (0.55 at full), as the share. Drawn over the effects and under the ships (FX_R14.17).
+- The sound half, the rising tone, is part D's (`0101`).
+
+### A short slowdown at huge explosions (FX_R14.18)
+
+- **When:** an explosion of size `slowdown.size` (3.5) or more (the size of `0055`: the root of its push over the reference push; a large wave's push of 8000, of a thing of 500 mass or more, is 3.65, a medium wave's 1.8). The first value, 3, slowed the test plays of the editor at a mine made as strong as 6000 (3.16), which two tests of the panel's time caught; 3.5 leaves only the largest, in a match with **one person at the screen** (bots may play). Never with two or more people: in a shared screen one player's moment would be forced on the others, and the game has no network play. Never with **fewer flashes** (FX_R16.10): like the shake, it is a sudden change of the picture, and the setting turns those off. The builder's reading, open to the customer.
+- **How much:** the match runs at `slowdown.pace` (0.35) of its speed at once, and comes back to full over `slowdown.seconds` (0.6 s of real time) along (1 − 0.35) · t² + 0.35, flat at first so the moment lingers. A second huge explosion starts it again.
+- **Where:** the decision and the curve in `client-core` (`Slowdown`, owned by `GameView`, which sees the explosions and knows the seats and the settings); the pace in the match loop, `session`'s `Match.setSlowdown(share)`, 0.1 to 1 of the game speed, on top of the rule set's speed (FX_R09.15). `GameMatch.frame` sets it before each frame's steps and runs the picture's clocks at the same pace. The simulation is not touched: it takes the same steps, fewer of them a second.
+- **Recordings:** a recording holds the steps and their input, not the pace, so a slowed match is recorded step for step and plays back to the same state; played back, it is not slowed, since a recording is played without a picture. The game has no viewer of recordings that would show the moment again.
+
 ### The values, in the tuning file
 
 Client values in `assets/data/tuning.json`, tuning format 9 (W9's one version, `0100`); `TuningV8ToV9` gives a version 8 file the same values.
@@ -71,6 +84,11 @@ Client values in `assets/data/tuning.json`, tuning format 9 (W9's one version, `
 | `grid.bend` | 1.5 e per e/s² | how far the grid is moved toward the bodies |
 | `grid.ripple` | 40 e | how far a wave's front ripples it, at the wave's start |
 | `lens.strength` | 0.5 | a body's lens as a share of its radius, at a surface pull of 100 e/s² |
+| `speedLines.seconds` | 0.8 s | how long a sling's speed lines show, fading |
+| `speedLines.fullOver` | 400 e/s | how far over the soft limit the lines are at full |
+| `slowdown.size` | 3.5 | how large an explosion slows a game of one player |
+| `slowdown.pace` | 0.35 | the share of its speed the match runs at just after it |
+| `slowdown.seconds` | 0.6 s | how long, in real time, it takes to come back to full |
 
 ## Tests
 
@@ -117,3 +135,16 @@ Two plants proved nothing at first and the tests were made sharper: a wave pushi
 | the lens growing with the mass, not its root | `aBodysLensGrowsWithTheRootOfItsMass` |
 | a star moved out by E, not as through a lens | `aStarIsSeenPushedOut…`, `aHeavierBodyBends…` |
 | the match's stars not bent | `aMatchShowsTheStarsBentNearItsPlanet` |
+
+`SpeedLinesTest` in `client-core` (FX_R14.15): a sling shows the lines at full, for the slinging player's ship only, at half after 0.4 s and none after 0.8 s; under the limit none, 100 e/s over it a quarter (two lines), at least 400 over it all eight, and none under rules without a limit; every line lies along the ship's way, pointing backward, and most of them move backward between two frames; a match draws a player's sling's eight lines.
+
+`SlowdownInTheGameTest` in `client-core` (FX_R14.18), on a duel of the game's own match (`GameMatch`): after an explosion of size 3.5 with one person and a bot, half a second of real time holds fewer than 45 of its 60 steps, and after a small one all 60; the pace is 0.35 at once, 0.5125 after 0.3 s and 1 after 0.6 s, and an explosion of 3.4 slows nothing; with two people, and with fewer flashes, never; a slowed match is recorded step for step and the game plays its recording back to the same state (FX_R18.09). `MissionMenusTest.aMissionStartedAgainFromThePauseMenu…` follows the slowdown: its mission sets off an explosion of 20 000 (size 5.8), so after 3.5 s of real time the mission's clock shows 3.25 s, and the second try is played 0.3 s longer before its text is typed out. `DuelSessionTest.aShortSlowdownTakesFewerStepsASecond…` in `session`: a match slowed to 0.35 for half a second takes under 25 steps where one at full speed takes 60, ends in the same state step for step, and its recording plays back to it; a share below 0.1 or above 1 is refused.
+
+| Fault planted | Caught by |
+|---|---|
+| the slingshot's event ignored by the picture | `aMatchDrawsTheLinesOfAPlayersSling` |
+| the soft limit fixed, whatever the rules | `speedOverTheSoftLimitShows…` |
+| the lines streaming forward | `theLinesLieAlongTheShipsWay…` (after a first plant passed: it compared the sum of the lines' moves, which the lines starting again could outweigh; now it counts them) |
+| the match loop ignoring the slowdown | `aShortSlowdownTakesFewerSteps…`, `aHugeExplosionSlowsAGameOfOnePlayer…` |
+| a slowdown with two people | `neverWithTwoPeople…` |
+| a slowdown with fewer flashes | `neverWithTwoPeople…` |

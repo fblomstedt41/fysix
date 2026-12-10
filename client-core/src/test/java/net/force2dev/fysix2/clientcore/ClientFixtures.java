@@ -185,6 +185,11 @@ final class ClientFixtures {
     v.put("grid.bend", 1.5);
     v.put("grid.ripple", 40.0);
     v.put("lens.strength", 0.5);
+    v.put("speedLines.seconds", 0.8);
+    v.put("speedLines.fullOver", 400.0);
+    v.put("slowdown.size", 3.5);
+    v.put("slowdown.pace", 0.35);
+    v.put("slowdown.seconds", 0.6);
     return new TuningSet(1, v);
   }
 

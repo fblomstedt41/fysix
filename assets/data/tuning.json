@@ -143,6 +143,11 @@
     "grid.spacing" : 64,
     "grid.bend" : 1.5,
     "grid.ripple" : 40,
-    "lens.strength" : 0.5
+    "lens.strength" : 0.5,
+    "speedLines.seconds" : 0.8,
+    "speedLines.fullOver" : 400,
+    "slowdown.size" : 3.5,
+    "slowdown.pace" : 0.35,
+    "slowdown.seconds" : 0.6
   }
 }

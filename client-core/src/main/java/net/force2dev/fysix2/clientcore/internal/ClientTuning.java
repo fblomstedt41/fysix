@@ -75,6 +75,11 @@ public final class ClientTuning {
   private double gridBend;
   private double gridRipple;
   private double lensStrength;
+  private double speedLinesSeconds;
+  private double speedLinesFullOver;
+  private double slowdownSize;
+  private double slowdownPace;
+  private double slowdownSeconds;
 
   /**
    * The names of the values the client uses.
@@ -148,7 +153,12 @@ public final class ClientTuning {
         "grid.spacing",
         "grid.bend",
         "grid.ripple",
-        "lens.strength");
+        "lens.strength",
+        "speedLines.seconds",
+        "speedLines.fullOver",
+        "slowdown.size",
+        "slowdown.pace",
+        "slowdown.seconds");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -302,6 +312,11 @@ public final class ClientTuning {
     gridBend = set.value("grid.bend");
     gridRipple = set.value("grid.ripple");
     lensStrength = set.value("lens.strength");
+    speedLinesSeconds = set.value("speedLines.seconds");
+    speedLinesFullOver = set.value("speedLines.fullOver");
+    slowdownSize = set.value("slowdown.size");
+    slowdownPace = set.value("slowdown.pace");
+    slowdownSeconds = set.value("slowdown.seconds");
   }
 
   /**
@@ -379,6 +394,11 @@ public final class ClientTuning {
       case "grid.bend" -> gridBend = value;
       case "grid.ripple" -> gridRipple = value;
       case "lens.strength" -> lensStrength = value;
+      case "speedLines.seconds" -> speedLinesSeconds = value;
+      case "speedLines.fullOver" -> speedLinesFullOver = value;
+      case "slowdown.size" -> slowdownSize = value;
+      case "slowdown.pace" -> slowdownPace = value;
+      case "slowdown.seconds" -> slowdownSeconds = value;
       default -> {
         return false;
       }
@@ -996,5 +1016,52 @@ public final class ClientTuning {
    */
   public double lensStrength() {
     return lensStrength;
+  }
+
+  /**
+   * How long a successful sling's speed lines are shown, fading, in seconds (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.seconds}
+   */
+  public double speedLinesSeconds() {
+    return speedLinesSeconds;
+  }
+
+  /**
+   * How far over the soft limit of speed a ship flies before its speed lines are at full, in e/s
+   * (FX_R14.15).
+   *
+   * @return the value of {@code speedLines.fullOver}
+   */
+  public double speedLinesFullOver() {
+    return speedLinesFullOver;
+  }
+
+  /**
+   * How large an explosion slows a one-player match down, 1 being the reference push (FX_R14.18).
+   *
+   * @return the value of {@code slowdown.size}
+   */
+  public double slowdownSize() {
+    return slowdownSize;
+  }
+
+  /**
+   * The share of its speed a one-player match runs at just after a huge explosion (FX_R14.18).
+   *
+   * @return the value of {@code slowdown.pace}
+   */
+  public double slowdownPace() {
+    return slowdownPace;
+  }
+
+  /**
+   * How long, in real time, a one-player match takes to come back to full speed after a huge
+   * explosion (FX_R14.18).
+   *
+   * @return the value of {@code slowdown.seconds}
+   */
+  public double slowdownSeconds() {
+    return slowdownSeconds;
   }
 }

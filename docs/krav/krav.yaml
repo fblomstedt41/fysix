@@ -1935,6 +1935,7 @@ krav:
     vag: W9
     ursprung: Förslag
     status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R14.16
     text: "Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0."
     prio: Ska
@@ -1952,7 +1953,7 @@ krav:
     prio: Kan
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: klar
   - id: FX_R14.19
     text: "Bildstilen ska vara linjegrafik mot mörk bakgrund med högst åtta grundfärger. Spelare och lag ska skiljas åt med både färg och form."
     prio: Ska

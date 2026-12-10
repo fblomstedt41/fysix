@@ -294,7 +294,9 @@ class MissionMenusTest {
     play(game, 3.5);
     game.session.input().keyUp("Up");
     MissionStatus left = game.session.view().mission();
-    assertEquals(3.5, left.seconds(), 0.1);
+    // A quarter of a second less on the mission's clock: the explosion of 20 000 slows a game of
+    // one player for a moment (FX_R14.18, docs/adr/0105).
+    assertEquals(3.25, left.seconds(), 0.1);
     assertEquals(2, game.session.view().status(0).lives(), "the explosion cost a life");
     assertEquals(GoalStatus.State.DONE, goal(game, "porten").state());
     assertEquals(List.of(1), left.counters());
@@ -329,7 +331,9 @@ class MissionMenusTest {
     assertTrue(hud(game).contains(FIRST_TEXT), hud(game).toString());
     // It goes on as the first did: the same events at the same times.
     assertEquals(2, game.session.view().status(0).lives());
-    play(game, 1.5);
+    // A little longer than the first try's 3.5 s, which lost a quarter of a second to the moment
+    // slower at the explosion (FX_R14.18): the text is typed out by then.
+    play(game, 1.8);
     assertTrue(hud(game).contains("> Bränslelagret är förlorat."), hud(game).toString());
 
     // The try that was left is kept as a recording of its own, as an abandoned match's is.
