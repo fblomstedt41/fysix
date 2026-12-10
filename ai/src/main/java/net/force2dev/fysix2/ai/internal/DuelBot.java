@@ -115,6 +115,16 @@ public final class DuelBot implements Bot {
   /** The pad it is going to or sits on, as an index into the level's pads, or -1. */
   private int pad = -1;
 
+  /**
+   * A place its task last took it to touch, as a flag or the ball lying on a surface, or NaN for
+   * none: within {@link #touchReach} of it, it lets its coming path pass as near a wall, the edge
+   * or a body as its contact gap, not its margin (docs/adr/0092).
+   */
+  private double touchX = Double.NaN;
+
+  private double touchY;
+  private double touchReach;
+
   /** The place it hovers at, or NaN when it is not hovering. */
   private double holdX = Double.NaN;
 
@@ -275,6 +285,7 @@ public final class DuelBot implements Bot {
       // A new life starts with fresh thoughts.
       lastThought = Long.MIN_VALUE;
       pad = -1;
+      touchX = Double.NaN;
       gaveUp = false;
       holdX = Double.NaN;
       orbiting = -1;
@@ -461,6 +472,7 @@ public final class DuelBot implements Bot {
       doing = Doing.SERVICE;
       return service;
     }
+    touchX = Double.NaN;
     PlayerInput task = task(view, slot, ship, me, aim);
     if (task != null) {
       return task;
@@ -864,7 +876,7 @@ public final class DuelBot implements Bot {
         landing != null
             && !along.isEmpty()
             && aboveColumn(landing, ship, along.get(along.size() - 1));
-    if (!path.endsOn().isEmpty() && !underPad) {
+    if (!path.endsOn().isEmpty() && !underPad && !touching(ship, along.get(along.size() - 1))) {
       for (int b = 0; b < view.bodyCount(); b++) {
         BodyState body = view.body(b);
         if (body.id().equals(path.endsOn())) {
@@ -875,13 +887,16 @@ public final class DuelBot implements Bot {
       }
     }
     String skip = landing == null ? "" : landing.id();
-    double reach = ship.radius() + values.margin();
+    double margin = ship.radius() + values.margin();
     List<WallDef> walls = view.walls();
     for (Vec2 point : path.points()) {
       if (landing != null && aboveColumn(landing, ship, point)) {
         // Sinking onto the pad it wants: the pad, and what lies under it, is no danger.
         continue;
       }
+      // Coming slowly to what it goes to touch, it may come as near the surface that object lies on
+      // as its contact gap (docs/adr/0092).
+      double reach = touching(ship, point) ? ship.radius() + values.contactGap() : margin;
       double[] nearest = Walls.nearestPoint(walls, point.x(), point.y(), skip);
       boolean inside = Walls.inside(walls, point.x(), point.y(), skip);
       if (nearest != null && (inside || nearest[2] < reach)) {
@@ -943,6 +958,18 @@ public final class DuelBot implements Bot {
   }
 
   /**
+   * Tells whether a point of its coming path lies within the reach of the place its task takes it
+   * to touch, for a ship that comes no faster than its cruise speed; false when it goes to touch
+   * nothing.
+   */
+  private boolean touching(ShipState ship, Vec2 point) {
+    if (Double.isNaN(touchX) || ship.speed() > values.cruiseSpeed()) {
+      return false;
+    }
+    return StrictMath.hypot(point.x() - touchX, point.y() - touchY) < touchReach;
+  }
+
+  /**
    * The pad the ship is sinking onto, or null: it is going to it, is above it, and sinks and drifts
    * no faster than twice the descent speed.
    */
@@ -970,13 +997,13 @@ public final class DuelBot implements Bot {
   /**
    * Where to point to get out of the way of the shot of another team that will come within reach
    * soonest, or NaN when none will within the dodge time, or its shield is still strong enough to
-   * take it. It thrusts across the shot's line, to the side it already lies on, or, when it lies on
-   * the line, to the side its nose is nearer.
+   * take it and it carries no flag. It thrusts across the shot's line, to the side it already lies
+   * on, or, when it lies on the line, to the side its nose is nearer.
    */
   private double dodge(WorldView view, int slot, ShipState ship) {
     ShipStatus me = view.status(slot);
-    if (me.shield() >= values.dodgeBelow() * fullShield) {
-      // The shield takes it: trade fire.
+    if (me.shield() >= values.dodgeBelow() * fullShield && !TeamTasks.carriesFlag(view, slot)) {
+      // The shield takes it: trade fire. A flag's carrier does not trade (docs/adr/0092).
       return Double.NaN;
     }
     int team = me.team();
@@ -1168,6 +1195,13 @@ public final class DuelBot implements Bot {
         @Override
         public void onTask() {
           doing = Doing.TASK;
+        }
+
+        @Override
+        public void touch(double x, double y, double reach) {
+          touchX = x;
+          touchY = y;
+          touchReach = reach;
         }
 
         @Override

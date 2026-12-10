@@ -68,7 +68,8 @@ class SoakTest {
         r.friendlyFire());
   }
 
-  private static boolean insideWall(List<WallDef> walls, double px, double py) {
+  /** Tells whether a place lies inside a wall, by the even-odd rule. */
+  static boolean insideWall(List<WallDef> walls, double px, double py) {
     for (WallDef wall : walls) {
       boolean in = false;
       List<Point> polygon = wall.points();

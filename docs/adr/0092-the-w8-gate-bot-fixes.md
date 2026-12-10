@@ -126,3 +126,81 @@ After (this round's bot):
 - **Class tactics under the traits were not built.** The finding's example, aggression making the Scout close to cannon range, did not prove to be the cause (above), and the class values were tuned in `0080` and `0090` against the neutral bot only; tuning the classes again is the flight-lab judge's and the customer's call, and changes FX_R03.04's margins.
 
 **Question for the customer (D2).** The plan's proof "Dueller mellan skeppsklasser ligger inom 35–65 %" holds for no named personality of the game's bots, before this round for three. Choose one: (a) the proof is for the neutral pilot only and the classes are retuned against this round's bot (the Scout too strong by 5–6 points against the Fighter and the Defender); (b) the bots get class tactics under their traits in a later round, and the band waits; (c) the band is judged by the play test, people against people. `ClassBalanceTest` fails in `check` until one is chosen. FX_R03.04's own text (the four classes, 25 % apart in acceleration or turn rate) is shown by `ClassesAsFlownTest` and `ClassValuesTest`, which pass; its status is not changed here.
+
+## D1. Håll zonen on Månkarusellen: no bot held a zone (Defect)
+
+**What was found.** Each zone to hold on Månkarusellen is a ring (110–280 e) round a moon that goes round the planet at about 85 e/s. `TeamTasks.holdTask` aimed at the ring's middle as it stood and cruised there; the orbit it holds round a still zone it does not use for a moving one; so the bots trailed at 300–370 e from the moon and held nothing after their first approach.
+
+**What was done.** A zone whose middle is a moving body is held in that body's frame (`TeamTasks.follow`): the bot's wanted velocity is the body's, plus a closing on its place in the ring (the point midway between the radii on its own side) at the place gain, at most the cruise speed, making up for gravity, as it keeps by a ship it escorts. So it leads the zone instead of trailing it. Still zones are held as before.
+
+**Test.** `TeamBotsTest.inHoldTheZoneOnTheMoonCarouselTheGamesBotsKeepPaceWithTheMoonsAndHoldTheirZones` (FX_R09.09): four of the game's bots (Ada, Bruno, Cleo, Dag, teams alternating as the setup makes them), a minute with no limit of points, seeds 1 and 2: more than half the ships' time in play inside a ring, and more than 60 points by holding. Fault planted, the moving branch never taken: caught, "most of the ships' time in a zone, seed 1: … pointsByKind={HOLD=2} … inZone=0.0165625".
+
+**Measured** (probe `TeamRun`, the game's bots in fighters with their kit, the eight named bots turning with the seed, two against two, 20 seeds each played with the teams in both orders):
+
+| Månkarusellen, Håll zonen | Before | After |
+|---|---|---|
+| 120 s, first to 3: at the limit / drawn, of 40 | 2 / 28 | 40 / 4 |
+| First point, mean | 8.5 s | 7.8 s |
+| 120 s, no limit: points a match | 3.7 | 225.8 |
+| Share of the ships' time in play inside a ring | 0.01 | 0.94 |
+
+**What it shows.** The bots now hold their zones; the match is no longer empty. But each team holds the zone nearest it and the two never meet: with no limit 34 of 40 matches were drawn, nobody died, and at the setup's limit of three points a match is over in about ten seconds. Whether a team should go for the zone the other holds is a new task, not built here (questions below).
+
+## D5 and N3. Boll and Erövra flaggan score little (level review D5, telemetry N3)
+
+**What was found** (traces, `TeamTrace`). In Boll on Brunnarna the ball lies on the floor of the field, and the hook reaches 80 e from its middle: a ship must hover within about 90 e of the floor, where its crash avoidance (its margin 55 e, and the path it would coast in the pull of 20 e/s²) pushed it up again. Two bots hovered 100–200 e over the ball for up to a minute without hooking it. In Erövra flaggan on Vågskålen a flag dropped on the planet lay on its surface; the bot sent to return it circled the planet for a minute, held off by the same margin, and its team could not capture, for a capture needs its own flag home. Carriers of a flag were shot down on their way home in most runs (taken 4.5 flags a match, dropped 2.5).
+
+**What was done.** No level was changed.
+
+1. **Touching an object on a surface.** A team task can name a place it goes to touch (`Flier.touch`): the ball's waiting place, or a flag to take or return that lies within the bot's margin of a wall, the edge or a body. Within its normal reach (radius and margin) of that place, and coming no faster than its cruise speed, the bot lets its coming path pass as near a surface as its contact gap (8 e) instead of its margin, and a path that ends on a body there is no danger. It comes to such a flag slowly and stops there (`steer`), instead of cruising through. This is the pad's rule (`0063`, level review W6 B1) for another kind of place.
+2. **A flag's carrier dodges** fire whatever its shield: its team scores only if it comes home. Not the ball's: tried on both, a bot dodging with the heavy ball on its tether swung into the scenery (Fyrklövern: 42 crash deaths in 200 matches against 25, and fewer goals), so the ball's carrier trades fire as before.
+3. A flag's carrier waiting at home for its own flag was let fight a ship that came near (probe only): no change in captures; not kept.
+
+**Measured** (probe `TeamRun`: the game's bots in fighters with their kit, medium, the eight named bots turning with the seed, two against two, 100 seeds each played with the teams in both orders, 200 matches a row, 120 s, first to 3, as `TeamBalanceTest` plays):
+
+| Level | Mode | Matches with points, before | after | Points a match, before | after | Wall or body deaths in 200, before | after |
+|---|---|---|---|---|---|---|---|
+| Dubbelstjärnan | Erövra flaggan | 178 | 172 | 1.45 | 1.61 | 16 | 4 |
+| Brunnarna | Erövra flaggan | 176 | 175 | 1.59 | 1.70 | 29 | 3 |
+| Vågskålen | Erövra flaggan | 137 | 171 | 1.00 | 1.42 | 40 | 17 |
+| Dubbelstjärnan | Boll | 118 | 128 | 0.93 | 1.05 | 70 | 28 |
+| Brunnarna | Boll | 46 | 94 | 0.27 | 0.56 | 30 | 9 |
+| Fyrklövern | Boll | 106 | 131 | 0.83 | 0.99 | 49 | 23 |
+
+Every level of both modes scores more, and Boll on Brunnarna has a goal in 47 % of matches against 23 %. **Not reached:** three captures in two minutes stay rare (no flag match of the 600 reached the limit; nine Boll matches did), the first point still comes after about a minute, and Boll on Brunnarna is still the least scoring row. The O1 fixes cost Erövra flaggan points before the carrier's dodge (with them and the touch, at `keepAway` 0.7: Brunnarna 1.31 a match, Vågskålen 0.94): the bots shoot better and lose fewer ships to their own bombs and walls, so carriers lived less long.
+
+**Faults planted** (each alone, the same probe and rows, 200 matches):
+
+| Fault | Result |
+|---|---|
+| P1, no touch at the ball's waiting place (`f.touch` given a reach of −1) | Boll on Brunnarna 78 matches with points and 0.42 points a match, against 94 and 0.56: caught by the probe |
+| P2, no touch for a flag (it cruises to it, as before) | Erövra flaggan 169 / 169 / 170 matches with points, 1.63 / 1.68 / 1.40 a match, against 172 / 175 / 171 and 1.61 / 1.70 / 1.42: **no difference beyond chance**. The trace above shows a flag on Vågskålen's planet returned in 7 s that lay a minute before; how often a flag lands on a surface is too rare to move these rows |
+| P3, a flag's carrier dodges only below its shield's share, as before | Brunnarna 1.47 and Vågskålen 1.07 points a match against 1.70 and 1.42: caught on those two; Dubbelstjärnan 1.65 against 1.61, not |
+
+No test of the repository asserts these numbers: they are a probe's, and `TeamBalanceTest`'s floor (a fifth of each row's matches with points) is far below them. The soak's W8 part (D3) now reports every row's points, matches without a point and the objects taken, dropped and returned, so a gate reads them.
+
+**`TeamBalanceTest`** (the plan's proof of the team sides; it flies the cannon-only `Bots.duel`, whose team tasks D1 and D5 change too) was run once after (`./gradlew :ai:slowTest --tests '*TeamBalanceTest'`, 478 s): it passes, team 0's share 47.6–54.0 % on every row. Rows that moved against `0088`'s table: Månkarusellen Håll zonen 400 of 400 matches at the limit (was 38; drawn 12, was 232); Brunnarna Boll 182 matches with points (was 97); Vågskålen Erövra flaggan 338 (was 306); Brunnarna Erövra flaggan 294 (was 317). The test still flies the old bot; making it fly the game's would be a change of the plan's proof, which this round did not make (below).
+
+## N5. The default team for one person, measured again
+
+The setup's default for one person and three free places in a team mode of four: the person and Bruno against Ada and Cleo (`DuelSetup`, read by the analyst). Measured as the analyst did (`TeamRun`, a neutral bot in the person's place, 50 seeds each played with the sides swapped, 100 matches a row, 120 s, first to 3), the share of the person's side, a draw half:
+
+| Level | Mode | Before | After |
+|---|---|---|---|
+| Dubbelstjärnan | Strid | 69.5 % | 90.5 % |
+| Dubbelstjärnan | Erövra flaggan | 53.5 % | 63.5 % |
+| Dubbelstjärnan | Boll | 58.0 % | 70.0 % |
+| Månkarusellen | Strid | 67.0 % | 89.0 % |
+| Månkarusellen | Håll zonen | 49.0 % | 46.0 % |
+| Månkarusellen | Samlarkamp | 51.0 % | 51.0 % |
+| Brunnarna | Erövra flaggan | 61.0 % | 81.5 % |
+| Brunnarna | Samlarkamp | 57.0 % | 57.0 % |
+| Brunnarna | Boll | 54.5 % | 66.0 % |
+| Vågskålen | Erövra flaggan | 51.5 % | 66.0 % |
+| Vågskålen | Håll zonen | 70.5 % | 67.5 % |
+| Vågskålen | Samlarkamp | 52.0 % | 62.0 % |
+| Fyrklövern | Strid | 90.0 % | 83.0 % |
+| Fyrklövern | Boll | 67.0 % | 58.0 % |
+| Fyrklövern | Håll zonen | 72.0 % | 70.0 % |
+
+**The default team is more lopsided after, not less**, in every mode with fighting: the person's side wins 83–91 % of Strid. The O1 fixes did not even the sides; why the side of the neutral bot and Bruno gains was not traced. It is the playtest's question whether a person with Bruno as a teammate feels helped or finds the opponents weak; the setup's choice of who plays whom is not changed here.
