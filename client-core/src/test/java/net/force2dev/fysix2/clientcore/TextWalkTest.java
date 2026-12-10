@@ -992,6 +992,10 @@ class TextWalkTest {
               "help.keyTest",
               // Thrust or the ability toggled (docs/adr/0103): HoldOrToggleTest, in Swedish.
               "value.toggle",
+              // Rows scrolled at a large text size (docs/adr/0103): ScreenWalkFitTest and
+              // TextSizeTest, with the shipped texts; the walk keeps the standard size.
+              "menu.rowsAbove",
+              "menu.rowsBelow",
               // The credits' screen (docs/adr/0103): CreditsTest, in both languages; the walk sees
               // its row in the main menu.
               "credits.title",

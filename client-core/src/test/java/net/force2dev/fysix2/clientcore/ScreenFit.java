@@ -108,9 +108,18 @@ final class ScreenFit {
    * @return a line for each fault; empty when everything fits
    */
   static List<String> faults(List<GamePane> panes) {
+    return faults(panes, 1.0);
+  }
+
+  /**
+   * What of the displays of a screen's panes does not fit them, at a text size.
+   *
+   * @return a line for each fault; empty when everything fits
+   */
+  static List<String> faults(List<GamePane> panes, double textScale) {
     List<String> faults = new ArrayList<>();
     for (GamePane pane : panes) {
-      ScreenLayout.Hud at = new ScreenLayout.Hud(pane.width(), pane.height(), 1.0);
+      ScreenLayout.Hud at = new ScreenLayout.Hud(pane.width(), pane.height(), textScale);
       for (HudBlock block : pane.hud()) {
         float top = at.top(block.corner(), block.lines().size());
         float bottom = top - block.lines().size() * at.lineHeight();

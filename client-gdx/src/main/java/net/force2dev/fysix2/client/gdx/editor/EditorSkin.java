@@ -10,6 +10,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import net.force2dev.fysix2.client.gdx.render.InterfaceFont;
+import net.force2dev.fysix2.clientcore.api.Palette;
 
 /**
  * The look of the editor's widgets: VisUI's skin with the interface's font (FX_R16.17,
@@ -33,6 +34,12 @@ public final class EditorSkin {
             .replaceFirst(
                 "com\\.badlogic\\.gdx\\.graphics\\.g2d\\.BitmapFont: \\{(?:[^{}]|\\{[^{}]*\\})*\\},",
                 "");
+    // The skin's named colours take style B's roles (docs/adr/0103): text in its white, what is
+    // chosen or a link in the solid blue, what is wrong in the red.
+    text = recolour(text, "white", Palette.WHITE);
+    text = recolour(text, "vis-blue", Palette.SOLID);
+    text = recolour(text, "link-label", Palette.SOLID);
+    text = recolour(text, "vis-red", Palette.RED);
     Skin skin = new Skin(new TextureAtlas(Gdx.files.classpath(SKIN + "uiskin.atlas")));
     BitmapFont font = InterfaceFont.standard();
     skin.add("default-font", font, BitmapFont.class);
@@ -46,6 +53,21 @@ public final class EditorSkin {
           }
         });
     VisUI.load(skin);
+  }
+
+  /** A named colour of the skin's description set to one of the palette's. */
+  private static String recolour(String skin, String name, Palette colour) {
+    return skin.replaceFirst(
+        "(?m)^(\\s*)" + java.util.regex.Pattern.quote(name) + ": \\{[^}]*\\}",
+        "$1"
+            + name
+            + ": {a: 1, b: "
+            + colour.blue()
+            + ", g: "
+            + colour.green()
+            + ", r: "
+            + colour.red()
+            + " }");
   }
 
   /** Frees the skin, when the program ends. */

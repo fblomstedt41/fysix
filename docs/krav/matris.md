@@ -9,13 +9,13 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W0 | 10 | 8 | 3 | 0 |
 | W1 | 56 | 31 | 49 | 1 |
 | W2 | 18 | 12 | 18 | 0 |
-| W3 | 59 | 39 | 57 | 0 |
+| W3 | 59 | 39 | 58 | 0 |
 | W4 | 30 | 15 | 29 | 0 |
 | W5 | 50 | 32 | 50 | 0 |
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 75 | 80 | 0 |
 | W8 | 40 | 30 | 31 | 0 |
-| W9 | 30 | 1 | 11 | 0 |
+| W9 | 30 | 1 | 12 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
 
@@ -177,9 +177,9 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R16.01 | Ska | klar | `GameViewTest.theHeadsUpDisplayShowsWhatTheShipHasLeftItsSpeedWeaponLivesAndGoal`, `GameViewTest.theDisplayShowsWhatTheShipHasLeftAsItChanges`, `GameViewTest.theDisplayShowsTheFuelBurntAndTheLivesLost`, `GameRenderTest.aSplitDuelHasAPaneForEachPlayerWithADividerAndTheirDisplays` | – |
 | FX_R16.04 | Ska | pågår | `GameSessionTest.theMenusLeadFromTheMainMenuThroughADuelAndItsResultsToTheEnd`, `MissionGameTest.aMissionIsChosenInTheSetupWithItsDifficultyAndBriefing`, `MissionMenusTest.aMissionIsFlownUnderModernAndTheSetupsRuleRowShowsItAndCannotBeChangedThere`, `MissionMenusTest.aMissionStartedAgainFromThePauseMenuIsAFreshMissionAndItsRecordingIsTheNewTrys`, `MissionMenusTest.thePauseMenuOfADuelHasNoRowThatStartsAgain`, `MissionMenusTest.afterALostMissionTheResultsOfferToTryAgainAndTheMissionStartsAnew`, `MissionMenusTest.afterAWonMissionTheResultsOfferTheMissionItOpenedAndToFlyItAgain`, `TeamClassesGameTest.everyModeWithPlayersChoicesOffersEveryClassWithAllItsEquipmentFromTheStart`, `TeamGameTest.aFlagMatchOfOnePersonFillsTheFreePlacesWithBotsShowsThePointsAndPlaysBack`, `TeamGameTest.eachTeamModeOffersLimitsOfPointsScaledToHowItScoresAndKeepsItsOwnChoice`, `TeamGameTest.aTeamModesSetupIsTitledByItsModeAndARacesByTheRace`, `WavesGameTest.theWavesAreChosenPlayedShownEndedWithTheirResultsAndRecorded`, `GameRenderTest.theMainMenuAndTheDuelSetupMatchTheirReferences` | – |
 | FX_R16.05 | Ska | pågår | `GameSessionTest.escapePausesAndWhilePausedNoGameTimePasses`, `GameSessionTest.escapeGoesBackFromEveryMenuAndTheProgramEndsFromTheMainMenu`, `InputMapperTest.theMenusAreReachedFromTheFixedKeysFromEveryPlayersKeysAndFromGamepads`, `GameRenderTest.thePauseMenuIsDrawnOverTheMatchWithoutTheDisplays`, `GameTest.theWindowEndsTheProgramWhenTheGameAsksAndOnlyThen` | – |
-| FX_R16.06 | Ska | pågår | `ColourVisionSettingTest.theColoursForColourVisionAreChosenInTheSettingsAndColourTheGame`, `ColourVisionSettingTest.fewerFlashesIsChosenInTheSettings`, `ColourVisionSettingTest.withFewerFlashesAnExplosionShakesNothingAndItsFlashAndLightAreDimmed`, `ColourVisionSettingTest.withFewerFlashesAProtectedShipDoesNotBlink`, `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.settingsThatNameAnActionTheGameHasNotStillOpenTheGame`, `GameViewTest.theEffectsSettingDecidesHowMuchExhaustAndHowManyFrontsAreDrawn`, `HoldOrToggleTest.thrustAndTheAbilityAreChosenInTheSettingsAndActAtOnce`, `MusicTest.theVolumeOfTheMusicSetsTheMusicAndOnlyTheMusic`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
+| FX_R16.06 | Ska | pågår | `ColourVisionSettingTest.theColoursForColourVisionAreChosenInTheSettingsAndColourTheGame`, `ColourVisionSettingTest.fewerFlashesIsChosenInTheSettings`, `ColourVisionSettingTest.withFewerFlashesAnExplosionShakesNothingAndItsFlashAndLightAreDimmed`, `ColourVisionSettingTest.withFewerFlashesAProtectedShipDoesNotBlink`, `GameSessionTest.theSettingsChangeAtOnceShowTheKeysInForceAndAreSavedOnTheWayOut`, `GameSessionTest.settingsThatNameAnActionTheGameHasNotStillOpenTheGame`, `GameViewTest.theEffectsSettingDecidesHowMuchExhaustAndHowManyFrontsAreDrawn`, `HoldOrToggleTest.thrustAndTheAbilityAreChosenInTheSettingsAndActAtOnce`, `MusicTest.theVolumeOfTheMusicSetsTheMusicAndOnlyTheMusic`, `TextSizeTest.theTextSizeIsChosenInTheSettingsAndSizesTheMenusAtOnce`, `FormatsTest.theSettingsAreReadWrittenAndCheckedLikeEveryOtherFile` | – |
 | FX_R16.14 | Bör | klar | `GameSessionTest.theKeyTesterListsTheKeysHeldTogether`, `InputMapperTest.theKeyTesterSeesEveryKeyHeldAtOnce` | – |
-| FX_R16.15 | Bör | pågår | – | – |
+| FX_R16.15 | Bör | pågår | `TextSizeTest.theTextSizeIsChosenInTheSettingsAndSizesTheMenusAtOnce` | – |
 | FX_R18.02 | Ska | pågår | – | – |
 
 ## W4
@@ -450,7 +450,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R16.13 | Kan | planerad | `CreditsTest.theCreditsNameTheGameTheFontAndItsLicenceAndTheLibrariesInBothLanguages`, `CreditsTest.theCreditsAreWrappedToTheWindowWholeAtTheStandardSizeAndFitAtTheLargest` | – |
 | FX_R16.16 | Bör | pågår | – | – |
 | FX_R16.17 | Bör | pågår | `CreditsTest.theCreditsNameTheGameTheFontAndItsLicenceAndTheLibrariesInBothLanguages`, `InterfaceFontTest.theFontAndItsLicenceShipWithTheGame`, `InterfaceFontTest.everyLetterTheLogicCountsWithIsTheFontsOwnAdvanceAtTheStandardSize`, `InterfaceFontTest.theFontHasTheSwedishLettersTheRaisedTwoAndDigitsOfOneWidth` | – |
-| FX_R16.18 | Bör | planerad | – | – |
+| FX_R16.18 | Bör | planerad | `ScreenWalkFitTest.everyScreenFitsTheSmallestWindowInBothLanguagesAtEveryTextSizeUpToTheLargest` | – |
 | FX_R16.19 | Bör | klar | `HelpLinesTest.onceAGamepadMovesThroughTheMenusEveryHelpLineNamesItsButtonsInBothLanguages`, `HelpLinesTest.everyHelpLineHasAGamepadsWordingThatNamesItsButtons` | – |
 | FX_R16.20 | Bör | pågår | `TextBackdropTest.thePauseAndTheResultsOverTheWorldStandOnABackdropThatKeepsThemReadable`, `TextBackdropTest.aMenuWithNothingUnderItHasNoBackdrop`, `TextBackdropTest.everyDisplayOverTheWorldStandsOnABackdropDrawnBeforeTheRadar`, `TextBackdropTest.thePanelOfATestPlayStandsOnABackdrop` | – |
 | FX_R18.26 | Ska | pågår | – | – |

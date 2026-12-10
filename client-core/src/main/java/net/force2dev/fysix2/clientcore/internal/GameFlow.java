@@ -1458,6 +1458,9 @@ public final class GameFlow {
     int selected = rows.isEmpty() ? -1 : list.selected(rows);
     ScreenLayout.Menu layout = new ScreenLayout.Menu(width, height, settings().textScale());
     MenuScreen menu = menu(texts, rows, selected, layout);
+    if (rows.size() > layout.rowsRoom()) {
+      return scrolled(menu, layout, texts);
+    }
     return new MenuScreen(
         menu.title(),
         rows,
@@ -1465,6 +1468,33 @@ public final class GameFlow {
         fitted(menu.lines(), rows.size(), layout, texts),
         menu.help(),
         menu.side());
+  }
+
+  /**
+   * A menu whose rows the window has no room for, as at a large text size in a small window
+   * (FX_R16.18, docs/adr/0103): the rows round the selected one, a row that says how many stand
+   * above and one how many below, which cannot be chosen; no text beside or under the rows, which
+   * would have no room.
+   */
+  private static MenuScreen scrolled(MenuScreen menu, ScreenLayout.Menu layout, Texts texts) {
+    List<MenuRow> rows = menu.rows();
+    int room = layout.rowsRoom();
+    int selected = Math.max(0, menu.selected());
+    // Room for the rows shown and the two that tell of the others.
+    int shown = Math.max(1, room - 2);
+    int first = Math.max(0, Math.min(rows.size() - shown, selected - shown / 2));
+    List<MenuRow> visible = new ArrayList<>();
+    visible.add(new MenuRow(first > 0 ? texts.format("menu.rowsAbove", first) : "", "", false));
+    visible.addAll(rows.subList(first, first + shown));
+    int below = rows.size() - first - shown;
+    visible.add(new MenuRow(below > 0 ? texts.format("menu.rowsBelow", below) : "", "", false));
+    return new MenuScreen(
+        menu.title(),
+        visible,
+        menu.selected() < 0 ? -1 : selected - first + 1,
+        List.of(),
+        menu.help(),
+        List.of());
   }
 
   /**
@@ -1574,7 +1604,10 @@ public final class GameFlow {
               selected,
               setupLines(),
               help(texts, "help.change", "help.change.pad"),
-              setup.mission() ? campaignLines(texts, layout, rows.size()) : List.of());
+              // Beside the rows only where there is room for a line of some length (docs/adr/0103).
+              setup.mission() && layout.sideRoom() >= SIDE_LEAST
+                  ? campaignLines(texts, layout, rows.size())
+                  : List.of());
       case PAUSE ->
           new MenuScreen(
               texts.get("pause.title"),
@@ -1747,6 +1780,9 @@ public final class GameFlow {
   public EditorModel editor() {
     return state == State.EDITOR ? editor : null;
   }
+
+  /** The least room beside the rows, in pixels at the standard size, worth a line of text there. */
+  private static final double SIDE_LEAST = 160;
 
   /** The longest line of a level's description in the setup menu, in characters. */
   static final int DESCRIPTION_WIDTH = 80;

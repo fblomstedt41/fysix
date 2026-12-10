@@ -1,6 +1,6 @@
 # 0103 W9 part B: the font and the text pass
 
-**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`: `TextMetrics` (the font's file, size, letters and advances), `DrawList.Panel` (new), `ScreenLayout.Menu.MARKER` and `labelLeft` (new), `GameSession.menuFrame` (new) and what `GameSession.menuArt` and `GamePane.overlay` hold, `InputMapper.padInUse` (new); a new file of names per language, `assets/text/names/en.json`, in the texts format; `format.api.SettingsDef` (two fields in settings format 3, `toggleThrust` and `toggleAbility`, and a constructor without them); and `client-gdx`'s render package (`InterfaceFont`, `InterfaceLayer`, `ScreenPainter`, `GlowStage.over`, `RenderPipeline.render(FrameContext, InterfacePainter)` and `present(x, y, width, height)`, all new). Grows with the part's commits.
+**Status:** being written on branch `w9-b`; in force when part B is merged into `w9`. 2026-12-10, wave W9, part B (`0099`). Written in English at the customer's request. Changes `clientcore.api`: `TextMetrics` (the font's file, size, letters and advances), `DrawList.Panel` (new), `ScreenLayout.Menu.MARKER`, `labelLeft` and `rowsRoom` (new), `GameSession.menuFrame` (new) and what `GameSession.menuArt` and `GamePane.overlay` hold, `InputMapper.padInUse` (new); a new file of names per language, `assets/text/names/en.json`, in the texts format; `format.api.SettingsDef` (two fields in settings format 3, `toggleThrust` and `toggleAbility`, and a constructor without them); and `client-gdx`'s render package (`InterfaceFont`, `InterfaceLayer`, `ScreenPainter`, `GlowStage.over`, `RenderPipeline.render(FrameContext, InterfacePainter)` and `present(x, y, width, height)`, all new). Grows with the part's commits.
 
 ## Context
 
@@ -89,6 +89,26 @@ A row **Eftertexter** (Credits) in the main menu, before Avsluta, opens a screen
 
 **The demo behind the main menu**, FX_R16.13's other half (a recorded match played behind it), **is not built**: the time went to the pass over the screens. The main menu keeps part A's line art. FX_R16.13 stays in progress.
 
+### The walk over every screen (FX_R16.18)
+
+`ScreenWalkFitTest` walks the screens a player reaches with the keys, with the shipped texts, in Swedish and English, at the standard text size, 150 % and the largest, 200 %, and measures each in the window the game opens with and in the smallest, 1024 × 640: the main menu, the setup of every mode, the tournament, the settings, a keyboard player's and a gamepad player's controls, the key tester, the profiles, the credits, a duel's displays and its pause, a mission's briefing, displays and results. At the standard size everything fitted already, in both languages, with the new font. At 200 % the rows of the setup and the settings reached the key help, and the campaign beside a mission's rows passed the right edge. What changed, and why:
+
+| Change | Why |
+|---|---|
+| **The rows scroll** when the window has no room for them all (`ScreenLayout.Menu.rowsRoom`): the rows round the chosen one, with a row above saying how many more stand above, and one below how many below (`menu.rowsAbove`, `menu.rowsBelow`), which cannot be chosen; the window follows the choice | at 200 % in 1024 × 640 the settings' 27 rows and the setup's 20 reached past the key help. While the rows scroll, the text under and beside them (a level's description, a mission's campaign) is not shown: there is no room for it |
+| **The text beside the rows is left out where its column has under 160 pixels** at the standard size | at 200 % the column starts past the window's edge; at 150 % in 1024 × 640 it would hold a few letters and "...". No test holds this: no screen of the walk fits its rows and has so little room beside them |
+| **The rows' labels stand level**, the marker of the chosen row before them | in the new font three spaces are two pixels narrower than the marker |
+| **The help lines read "key: what it does"**, parted by a middle dot, in both languages | the Swedish and English forms differed, and three spaces part too little in the new font |
+| **The help lines name the gamepad's buttons** once a gamepad is used | FX_R16.19 |
+| **A Credits row** before Avsluta | FX_R16.13 |
+| **Hold or toggle rows** after Färre blixtar | FX_R16.10 |
+| **The shipped levels and rule sets named in English** in English | FX_R16.09 |
+| **The editor's panel takes style B's colour roles**: the skin's white is B's white, its blue (what is chosen, links) the solid blue, its red B's red | one set of colour roles (FX_R16.16); its grey shapes are VisUI's own and stay |
+
+Wording read and left as it was: the other titles, rows and lines of the walk read consistently in each language; English texts that are longer than their Swedish fit at every size. Whether the wording reads well to a player is for a person.
+
+Not walked: the editor's window, which VisUI lays out (its panel is held to 400 pixels by `EditorPanelFitTest`, at the standard size, in Swedish); the flight lab's screen; a split screen of four.
+
 ## Tests
 
 `InterfaceFontTest` in `client-gdx` reads the font file with FreeType, without a window (FX_R16.17):
@@ -163,3 +183,14 @@ Two plants first seemed caught by the failures of the plant before them: they di
 | the credits' parts cut to the window, not wrapped | `theCreditsAreWrapped…` |
 
 The first credits called Fysix 2 "ett spel om flygning"; `ArchitectureTest`'s rule on Swedish words in the code takes its words from `sv.json`, and then found "flygning-", a file name's start in `FlightFiles`. The credits now say "ett rymdspel". The tests that list the main menu's rows (`GameSessionTest`, `LanguageTest`) have the new row.
+
+`ScreenWalkFitTest` in `client-core` (FX_R16.18): the walk above, in two languages, three text sizes and two windows: no fault. `TextSizeTest` (FX_R16.15, FX_R16.06): the row Textstorlek goes from 100 % to 200 %; the size is in force at once and saved; the menu and display layouts grow with it; in 1024 × 640 fewer rows have room, the chosen row stays in view between a row of those above and one of those below, and every row is reached by moving down.
+
+| Fault planted | Caught by |
+|---|---|
+| rows never scrolled | `everyScreenFits…` (630 faults) |
+| the English key help of the setup made longer | `everyScreenFits…` (26 faults) |
+| the scrolled rows always from the first | `theTextSizeIsChosen…` |
+| the side text kept with no room | not caught: see the table of changes |
+
+`TextWalkTest` lists `menu.rowsAbove` and `menu.rowsBelow` among the keys its walk, at the standard size, does not reach.

@@ -96,6 +96,8 @@
     "campaign.below" : "({0} till nedanför)",
     "menu.more" : "({0} rader till får inte plats)",
     "menu.above" : "({0} rader ovanför)",
+    "menu.rowsAbove" : "({0} rader ovanför)",
+    "menu.rowsBelow" : "({0} rader nedanför)",
     "setup.difficulty" : "Svårighetsgrad",
     "setup.difficultyEasy" : "lätt",
     "setup.difficultyMedium" : "medel",

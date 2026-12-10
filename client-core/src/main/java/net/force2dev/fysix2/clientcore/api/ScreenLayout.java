@@ -203,6 +203,17 @@ public final class ScreenLayout {
     }
 
     /**
+     * How many rows there is room for, clear of the key help: as many as stand above it with the
+     * room the letters need.
+     *
+     * @return the number of rows; at least 1
+     */
+    public int rowsRoom() {
+      float room = rowTop(0) - helpTop() - HELP_CLEARANCE * scale;
+      return Math.max(1, (int) Math.floor(room / lineHeight()));
+    }
+
+    /**
      * How many lines there is room for beside the rows: one beside each row, as far as the rows
      * stand clear of the key help. The text beside the rows does not go on below them, where the
      * lines under the rows may reach it.
