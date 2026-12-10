@@ -20,9 +20,9 @@ import java.util.stream.Stream;
 import net.force2dev.fysix2.clientcore.api.AudioPort;
 import net.force2dev.fysix2.clientcore.api.Sound;
 import net.force2dev.fysix2.clientcore.internal.AudioDirector;
+import net.force2dev.fysix2.clientcore.internal.AudioValues;
 import net.force2dev.fysix2.clientcore.internal.ClientTuning;
 import net.force2dev.fysix2.clientcore.internal.SoundFiles;
-import net.force2dev.fysix2.clientcore.internal.SoundSynth;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.SoundDef;
@@ -49,8 +49,26 @@ class AudioTest {
     Sound brokenChange;
     long next;
 
+    /**
+     * Every call stays within the port's range (`AudioPort`): volume 0 to 1, pitch 0.5 to 2, pan -1
+     * to 1. A call outside it fails the test that made it.
+     */
+    static void inRange(Sound sound, float volume, float pitch, float pan) {
+      if (!(volume >= 0 && volume <= 1 && pitch >= 0.5f && pitch <= 2 && pan >= -1 && pan <= 1)) {
+        throw new AssertionError(
+            sound
+                + " outside the port's range: volume "
+                + volume
+                + ", pitch "
+                + pitch
+                + ", pan "
+                + pan);
+      }
+    }
+
     @Override
     public long play(Sound sound, float volume, float pitch, float pan, boolean loop) {
+      inRange(sound, volume, pitch, pan);
       if (sound == broken) {
         throw new IllegalStateException("no source for " + sound);
       }
@@ -65,6 +83,7 @@ class AudioTest {
 
     @Override
     public void change(Sound sound, long voice, float volume, float pitch, float pan) {
+      inRange(sound, volume, pitch, pan);
       if (sound == brokenChange) {
         throw new IllegalStateException("no source for " + sound);
       }
@@ -124,6 +143,14 @@ class AudioTest {
     return sounds;
   }
 
+  static AudioValues values() {
+    try (java.io.InputStream in = Files.newInputStream(ASSETS.resolve(AudioValues.FILE))) {
+      return AudioValues.of(Formats.readAudio(in, AudioValues.FILE), AudioValues.FILE);
+    } catch (IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+  }
+
   static ClientTuning tuning() {
     try (java.io.InputStream in = Files.newInputStream(ASSETS.resolve("data/tuning.json"))) {
       return new ClientTuning(Formats.readTuning(in, "data/tuning.json"));
@@ -132,7 +159,7 @@ class AudioTest {
     }
   }
 
-  private static SettingsDef volumes(double effects, double ui) {
+  static SettingsDef volumes(double effects, double ui) {
     SettingsDef s = InputMapperTest.shipped();
     return new SettingsDef(
         s.formatVersion(),
@@ -161,7 +188,7 @@ class AudioTest {
     Recorder port = new Recorder();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     duel.frames(1);
     audio.update(duel.sim.view(), List.of(), duel.view.listeners(duel.sim.view()), 1.0 / 60);
     assertEquals(List.of(Sound.ENGINE, Sound.ENGINE), port.played(), "one engine per ship");
@@ -195,7 +222,7 @@ class AudioTest {
     Recorder port = new Recorder();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     List<SimEvent> events =
         List.of(
             new SimEvent.Fired(1, 0, "cannon", 0, 0),
@@ -227,10 +254,11 @@ class AudioTest {
         port.calls.stream().filter(c -> c.sound() == Sound.WAVE).findFirst().orElseThrow();
     assertEquals(0f, wave.pan());
     assertEquals(sounds().get(Sound.WAVE).volume(), wave.volume(), 1e-6);
-    // A mission's sound is heard by its name; its music waits for the game's music (W9).
+    // A mission's sound is heard by its name; a piece the game lacks changes no music.
     Recorder missionPort = new Recorder();
     AudioDirector missionAudio =
-        new AudioDirector(missionPort, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(
+            missionPort, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     missionAudio.update(
         duel.sim.view(),
         List.of(
@@ -257,7 +285,7 @@ class AudioTest {
     Recorder port = new Recorder();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     List<SimEvent> resting = List.of(new SimEvent.ShipsCollided(1, 0, 1, 0, 0, 0.3));
     for (int step = 0; step < 120; step++) {
       audio.update(duel.sim.view(), resting, HERE, 1.0 / 120);
@@ -274,7 +302,7 @@ class AudioTest {
     Recorder port = new Recorder();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     List<SimEvent> landing = List.of(new SimEvent.Landed(1, 0, SimEvent.Surface.WALL, "w", 0.3));
     for (int step = 0; step < 120; step++) {
       audio.update(duel.sim.view(), step % 2 == 0 ? landing : List.of(), HERE, 1.0 / 120);
@@ -327,7 +355,7 @@ class AudioTest {
                 0L));
     Recorder port = new Recorder();
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     List<AudioDirector.Listener> camera = List.of(new AudioDirector.Listener(10_150, 10_000, 1000));
     List<PlayerInput> inputs =
         List.of(PlayerInput.NONE, new PlayerInput(0f, 0f, PlayerInput.BUTTON_FIRE, Float.NaN));
@@ -368,7 +396,7 @@ class AudioTest {
   void effectsAndInterfaceHaveVolumesOfTheirOwn() {
     Recorder port = new Recorder();
     AudioDirector quietEffects =
-        new AudioDirector(port, sounds(), tuning(), volumes(0, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(0, 1), System.getLogger("t"));
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
     quietEffects.update(
         duel.sim.view(), List.of(new SimEvent.Fired(1, 0, "cannon", 0, 0)), HERE, 0.01);
@@ -377,7 +405,8 @@ class AudioTest {
     assertTrue(port.played().contains(Sound.MENU_MOVE));
     Recorder other = new Recorder();
     AudioDirector quietMenus =
-        new AudioDirector(other, sounds(), tuning(), volumes(1, 0), System.getLogger("t"));
+        new AudioDirector(
+            other, sounds(), tuning(), values(), volumes(1, 0), System.getLogger("t"));
     quietMenus.ui(Sound.MENU_MOVE);
     quietMenus.update(
         duel.sim.view(), List.of(new SimEvent.Fired(1, 0, "cannon", 0, 0)), HERE, 0.01);
@@ -391,7 +420,7 @@ class AudioTest {
     Recorder port = new Recorder();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     List<SimEvent> shots = new ArrayList<>();
     for (int i = 0; i < 40; i++) {
       shots.add(new SimEvent.Fired(1, 0, "cannon", 0, 0));
@@ -431,7 +460,8 @@ class AudioTest {
       for (double x : new double[] {0, 2500}) {
         Recorder port = new Recorder();
         AudioDirector audio =
-            new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+            new AudioDirector(
+                port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
         audio.update(
             duel.sim.view(),
             List.of(new SimEvent.Exploded(1, x, 0, impulses[k], 800, 60, 1000)),
@@ -462,7 +492,7 @@ class AudioTest {
     port.broken = Sound.SHOT;
     Log log = new Log();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
-    AudioDirector audio = new AudioDirector(port, sounds(), tuning(), volumes(1, 1), log);
+    AudioDirector audio = new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), log);
     List<SimEvent> events =
         List.of(
             new SimEvent.Fired(1, 0, "cannon", 0, 0),
@@ -483,7 +513,7 @@ class AudioTest {
       SoundDef def = SoundFiles.read(ASSETS, sound);
       assertEquals(sound.id(), def.id());
       assertArrayEquals(
-          SoundSynth.wav(def),
+          SoundFiles.make(ASSETS, sound),
           Files.readAllBytes(wav),
           sound.id() + ".wav is not what its parameters make; run ./gradlew sounds");
     }
@@ -528,10 +558,40 @@ class AudioTest {
             s.splitScreen(),
             s.language(),
             s.textScale());
-    new AudioDirector(full, sounds(), tuning(), volumes(1, 1), System.getLogger("t"))
+    new AudioDirector(full, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"))
         .ui(Sound.MENU_MOVE);
-    new AudioDirector(half, sounds(), tuning(), halfAll, System.getLogger("t")).ui(Sound.MENU_MOVE);
+    new AudioDirector(half, sounds(), tuning(), values(), halfAll, System.getLogger("t"))
+        .ui(Sound.MENU_MOVE);
     assertEquals(full.calls.get(0).volume() / 2, half.calls.get(0).volume(), 1e-6);
+    // In a match: an effect, the engine and the music each at half (FX_R15.07, "allt").
+    GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 1);
+    duel.frames(1);
+    Recorder[] ports = {new Recorder(), new Recorder()};
+    SettingsDef[] settings = {volumes(1, 1), halfAll};
+    for (int i = 0; i < 2; i++) {
+      AudioDirector audio =
+          new AudioDirector(
+              ports[i], sounds(), tuning(), values(), settings[i], System.getLogger("t"));
+      audio.match(1, "orbit", Double.POSITIVE_INFINITY);
+      var ship = duel.sim.view().ship(0);
+      audio.update(
+          duel.sim.view(),
+          List.of(new SimEvent.Fired(1, 0, "cannon", ship.x(), ship.y())),
+          duel.view.listeners(duel.sim.view()),
+          1.0 / 60);
+    }
+    for (Sound sound : List.of(Sound.SHOT, Sound.ENGINE, Sound.MUSIC_ORBIT_CALM)) {
+      float whole = firstPlay(ports[0], sound).volume();
+      assertTrue(whole > 0, sound + " heard");
+      assertEquals(whole / 2, firstPlay(ports[1], sound).volume(), 1e-6, sound.id());
+    }
+  }
+
+  private static Recorder.Call firstPlay(Recorder port, Sound sound) {
+    return port.calls.stream()
+        .filter(c -> c.what().equals("play") && c.sound() == sound)
+        .findFirst()
+        .orElseThrow();
   }
 
   @Test
@@ -540,7 +600,7 @@ class AudioTest {
     Recorder port = new Recorder();
     port.refused = Sound.MENU_MOVE;
     Log log = new Log();
-    AudioDirector audio = new AudioDirector(port, sounds(), tuning(), volumes(1, 1), log);
+    AudioDirector audio = new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), log);
     audio.ui(Sound.MENU_MOVE);
     audio.ui(Sound.MENU_MOVE);
     assertEquals(1, log.lines.size(), log.lines.toString());
@@ -554,7 +614,7 @@ class AudioTest {
     Recorder port = new Recorder();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     duel.controls.set(0, new PlayerInput(0f, 1f, PlayerInput.BUTTON_ABILITY, Float.NaN));
     float highest = 0;
     boolean lit = false;
@@ -598,7 +658,7 @@ class AudioTest {
   private static float[] shotAt(GameViewTest.Duel duel, double x) {
     Recorder port = new Recorder();
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     audio.update(duel.sim.view(), List.of(new SimEvent.Fired(1, 0, "cannon", x, 0)), HERE, 0.001);
     Recorder.Call shot =
         port.calls.stream().filter(c -> c.sound() == Sound.SHOT).findFirst().orElseThrow();
@@ -611,7 +671,7 @@ class AudioTest {
     Recorder port = new Recorder();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     // Two explosions and thirty shots take every voice.
     List<SimEvent> events = new ArrayList<>();
     events.add(new SimEvent.Exploded(1, 0, 0, 2000, 800, 60, 1000));
@@ -636,7 +696,7 @@ class AudioTest {
     Recorder port = new Recorder();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
     AudioDirector audio =
-        new AudioDirector(port, sounds(), tuning(), volumes(1, 1), System.getLogger("t"));
+        new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), System.getLogger("t"));
     // A camera far to the left of both ships: every engine is to the right.
     var ship = duel.sim.view().ship(0);
     List<AudioDirector.Listener> left =
@@ -672,7 +732,7 @@ class AudioTest {
     port.brokenChange = Sound.ENGINE;
     Log log = new Log();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
-    AudioDirector audio = new AudioDirector(port, sounds(), tuning(), volumes(1, 1), log);
+    AudioDirector audio = new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), log);
     for (int f = 0; f < 3; f++) {
       duel.frames(1);
       audio.update(duel.sim.view(), List.of(), HERE, 1.0 / 60);
@@ -689,7 +749,7 @@ class AudioTest {
     port.refused = Sound.MENU_MOVE;
     Log log = new Log();
     GameViewTest.Duel duel = new GameViewTest.Duel("grottan", "modern", 2);
-    AudioDirector audio = new AudioDirector(port, sounds(), tuning(), volumes(1, 1), log);
+    AudioDirector audio = new AudioDirector(port, sounds(), tuning(), values(), volumes(1, 1), log);
     for (int k = 0; k < 3; k++) {
       audio.update(duel.sim.view(), List.of(new SimEvent.Fired(1, 0, "cannon", 0, 0)), HERE, 0.01);
       audio.ui(Sound.MENU_MOVE);

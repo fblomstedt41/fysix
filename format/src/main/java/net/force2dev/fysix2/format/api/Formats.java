@@ -15,6 +15,7 @@ import net.force2dev.fysix2.format.internal.LevelV4ToV5;
 import net.force2dev.fysix2.format.internal.LevelV5ToV6;
 import net.force2dev.fysix2.format.internal.LevelV6ToV7;
 import net.force2dev.fysix2.format.internal.LevelV7ToV8;
+import net.force2dev.fysix2.format.internal.LevelV8ToV9;
 import net.force2dev.fysix2.format.internal.Migration;
 import net.force2dev.fysix2.format.internal.PersonalitiesV1ToV2;
 import net.force2dev.fysix2.format.internal.SettingsV1ToV2;
@@ -69,7 +70,8 @@ public final class Formats {
    * Level format 1 to 2: every body gets the slingshot bonus it did not have, none. 2 to 3: no pull
    * in a fixed direction and ordinary walls. 5 to 6: no stars, turrets, pickups, containers or
    * mines. 6 to 7: no doors or cargo, and nothing anchored or put back. 7 to 8: none of the team
-   * modes' objects, and every start point every team's.
+   * modes' objects, and every start point every team's. 8 to 9: the music every older level is
+   * played to.
    */
   private static final List<Migration> LEVEL_MIGRATIONS =
       List.of(
@@ -79,7 +81,8 @@ public final class Formats {
           new LevelV4ToV5(),
           new LevelV5ToV6(),
           new LevelV6ToV7(),
-          new LevelV7ToV8());
+          new LevelV7ToV8(),
+          new LevelV8ToV9());
 
   /**
    * Weapon format 1 to 2: a weapon that does not explode. 2 to 3: one that lays no mines. 3 to 4:
@@ -414,6 +417,35 @@ public final class Formats {
   public static SoundDef readSound(InputStream in, String source) {
     return DataChecks.sound(
         JsonCodec.read(in, source, SoundDef.class, NO_MIGRATIONS, FormatVersion.SOUND), source);
+  }
+
+  /**
+   * Reads the parameters of a piece of music (FX_R15.06, FX_R15.11, docs/adr/0101).
+   *
+   * @param in the JSON text
+   * @param source name used in error messages
+   * @return the parameters
+   * @throws FormatException when the file cannot be used
+   */
+  public static MusicDef readMusic(InputStream in, String source) {
+    return DataChecks.music(
+        JsonCodec.read(in, source, MusicDef.class, NO_MIGRATIONS, FormatVersion.MUSIC), source);
+  }
+
+  /**
+   * Reads the values that decide how the sound behaves: the gravity tone, a passing wave, the
+   * music's layers and the speed tone (docs/adr/0101). They are named numbers as the tuning values
+   * are, in a file of their own, {@code data/audio.json}, of the format {@link
+   * FormatVersion#AUDIO}.
+   *
+   * @param in the JSON text
+   * @param source name used in error messages
+   * @return the values
+   * @throws FormatException when the file cannot be used
+   */
+  public static TuningSet readAudio(InputStream in, String source) {
+    return DataChecks.audio(
+        JsonCodec.read(in, source, TuningSet.class, NO_MIGRATIONS, FormatVersion.AUDIO), source);
   }
 
   /**

@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 8,
+  "formatVersion" : 9,
   "name" : "Kristallringen",
   "width" : 8200.0,
   "height" : 7000.0,
@@ -345,5 +345,6 @@
   "crystals" : [ ],
   "bases" : [ ],
   "holdZones" : [ ],
-  "motherShips" : [ ]
+  "motherShips" : [ ],
+  "music" : "drift"
 }

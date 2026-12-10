@@ -29,6 +29,7 @@ import net.force2dev.fysix2.format.api.FormatException;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.MissionDef;
+import net.force2dev.fysix2.format.api.MusicDef;
 import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.ProfilesDef;
 import net.force2dev.fysix2.format.api.ProgressDef;
@@ -152,7 +153,8 @@ class NullsTest {
     String path = name.replaceFirst("^\\.\\./assets/", "").replaceFirst("^src/test/resources/", "");
     if (path.startsWith("levels/")
         || path.equals("data/editor/defaults.json")
-        || path.equals("missions/level.json")) {
+        || path.equals("missions/level.json")
+        || path.equals("stress/level.json")) {
       return new Kind(Formats::readLevel, LevelDef.class);
     }
     if (path.startsWith("missions/") || path.equals("data/editor/mission.json")) {
@@ -164,10 +166,10 @@ class NullsTest {
     if (path.startsWith("progress/")) {
       return new Kind(Formats::readProgress, ProgressDef.class);
     }
-    if (path.matches("data/(v\\d+/)?ships/.*")) {
+    if (path.matches("data/(v\\d+/)?ships/.*") || path.equals("stress/sprayer.json")) {
       return new Kind(Formats::readShip, ShipDef.class);
     }
-    if (path.matches("data/(v\\d+/)?weapons/.*")) {
+    if (path.matches("data/(v\\d+/)?weapons/.*") || path.equals("stress/spray.json")) {
       return new Kind(Formats::readWeapon, WeaponDef.class);
     }
     if (path.matches("data/(v\\d+/)?rules/.*")) {
@@ -187,6 +189,12 @@ class NullsTest {
     }
     if (path.startsWith("sounds/")) {
       return new Kind(Formats::readSound, SoundDef.class);
+    }
+    if (path.startsWith("music/")) {
+      return new Kind(Formats::readMusic, MusicDef.class);
+    }
+    if (path.equals("data/audio.json")) {
+      return new Kind(Formats::readAudio, TuningSet.class);
     }
     if (path.startsWith("records/")) {
       return new Kind(Formats::readRecords, RecordsDef.class);

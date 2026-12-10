@@ -21,9 +21,11 @@ public final class FormatVersion {
    * (docs/adr/0067), and the doors, cargo and anchored and reset objects of W7 (docs/adr/0068,
    * 0072), and version 8 the team modes' flags, balls, crystals, bases and zones to hold, and the
    * team of a start point (docs/adr/0081), the mother ships (docs/adr/0084) and a body's atmosphere
-   * (docs/adr/0086). Raise together with a migration and a file in the old version among the tests.
+   * (docs/adr/0086), and version 9 what wave W9 adds, one version for the wave: the music the level
+   * is played to (docs/adr/0101). Raise together with a migration and a file in the old version
+   * among the tests.
    */
-  public static final int LEVEL = 8;
+  public static final int LEVEL = 9;
 
   /**
    * The tuning format this build writes. Version 2 holds the values added in wave W2
@@ -63,6 +65,15 @@ public final class FormatVersion {
 
   /** The sound parameter format this build writes. */
   public static final int SOUND = 1;
+
+  /** The format of a piece of music's parameters, which this build reads (docs/adr/0101). */
+  public static final int MUSIC = 1;
+
+  /**
+   * The format of the values that decide how the sound behaves, {@code data/audio.json}, which this
+   * build reads (docs/adr/0101).
+   */
+  public static final int AUDIO = 1;
 
   /** The best times format this build writes. */
   public static final int RECORDS = 1;

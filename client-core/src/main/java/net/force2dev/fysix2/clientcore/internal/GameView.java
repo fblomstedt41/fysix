@@ -510,16 +510,6 @@ public final class GameView {
   }
 
   /**
-   * The exhaust, sparks and smoke in flight (FX_R14.07, FX_R14.13). Since style B the young exhaust
-   * and sparks are white, as the stars are, so the store and not the colour tells them apart.
-   *
-   * @return the particles
-   */
-  public Particles particles() {
-    return particles;
-  }
-
-  /**
    * How far a pane's camera is thrown about now (FX_R08.15).
    *
    * @param pane 0 for the shared camera, or a slot's pane when the screen is split
@@ -561,6 +551,18 @@ public final class GameView {
           new AudioDirector.Listener(state.x(), state.y(), half[slot] / factor[slot] * aspect));
     }
     return listeners;
+  }
+
+  /**
+   * The match's particles: the exhaust, sparks and smoke in flight (FX_R14.07, FX_R14.13), for the
+   * stress level that keeps them full (FX_R19.01, docs/adr/0102) and for the tests, since style B's
+   * young exhaust and sparks are white as the stars are and the store, not the colour, tells them
+   * apart (docs/adr/0100).
+   *
+   * @return the particles
+   */
+  public Particles particles() {
+    return particles;
   }
 
   /**

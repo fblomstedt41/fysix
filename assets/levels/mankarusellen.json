@@ -1,5 +1,5 @@
 {
-  "formatVersion": 8,
+  "formatVersion": 9,
   "name": "Månkarusellen",
   "width": 4400,
   "height": 4400,
@@ -249,5 +249,6 @@
       "outer": 280
     }
   ],
-  "motherShips": []
+  "motherShips": [],
+  "music": "pursuit"
 }

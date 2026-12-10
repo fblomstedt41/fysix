@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 8,
+  "formatVersion" : 9,
   "name" : "Härden",
   "width" : 5400.0,
   "height" : 5600.0,
@@ -266,5 +266,6 @@
   "crystals" : [ ],
   "bases" : [ ],
   "holdZones" : [ ],
-  "motherShips" : [ ]
+  "motherShips" : [ ],
+  "music" : "drift"
 }

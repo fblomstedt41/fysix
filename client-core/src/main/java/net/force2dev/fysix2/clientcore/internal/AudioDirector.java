@@ -9,11 +9,14 @@ import java.util.Map;
 import java.util.Set;
 import net.force2dev.fysix2.clientcore.api.AudioPort;
 import net.force2dev.fysix2.clientcore.api.Sound;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.MusicDef;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.SoundDef;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.ShipStatus;
 import net.force2dev.fysix2.sim.api.SimEvent;
+import net.force2dev.fysix2.sim.api.WaveState;
 import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
@@ -21,25 +24,18 @@ import net.force2dev.fysix2.sim.api.WorldView;
  * follows its throttle, placed left or right and quieter with distance from the nearest camera, at
  * the volume of its kind. When every voice is taken, the least important sound gives way to a more
  * important one.
+ *
+ * <p>Since W9 (docs/adr/0101) also, in a match: the gravity tone, which grows with the strongest
+ * pull on a player's ship (FX_R15.04); a thump when a pressure wave passes a camera, and the rest
+ * of the sound lowered in volume and pitch for a moment (FX_R15.05); a rising tone after a sling
+ * and as a player's ship goes over the soft limit of speed (FX_R14.15); and the music of the level,
+ * in three layers that follow the situation, which a mission can change (FX_R15.06, FX_R10.04.32).
+ * The music and the two tones play outside the 32 voices of the effects.
  */
 public final class AudioDirector {
 
   /** The most sounds heard at once (FX_R15.08). The window program has more sources than this. */
   public static final int VOICES = 32;
-
-  /** Contact slower than this is not heard, with a wall or a body or between ships. */
-  private static final double QUIET_CONTACT = 20;
-
-  /**
-   * A ship that lands again this soon, in seconds, after its last landing is not heard again: one
-   * at the bottom of a pile is pushed off the floor and lands again every other step.
-   */
-  private static final double LANDING_AGAIN = 1;
-
-  /** Below this many hull points, and this much fuel, the warnings sound. */
-  private static final double WARN_HULL = 30;
-
-  private static final double WARN_FUEL = 20;
 
   /** The lowest and highest pitch the sound system plays. */
   private static final double LOWEST_PITCH = 0.5;
@@ -55,13 +51,46 @@ public final class AudioDirector {
    */
   public record Listener(double x, double y, double halfWidth) {}
 
-  private record Voice(Sound sound, long id, int priority, double endsAt, int engineOf) {}
+  /**
+   * A sound playing in one of the voices.
+   *
+   * @param volume its volume before a passing wave lowers it
+   * @param pitch its pitch before a passing wave lowers it
+   * @param ducked true when a passing wave lowers it
+   */
+  private record Voice(
+      Sound sound,
+      long id,
+      int priority,
+      double endsAt,
+      int engineOf,
+      double volume,
+      double pitch,
+      double pan,
+      boolean ducked) {}
+
+  /** The three layers of a piece of music that play, and how loud the piece is while it fades. */
+  private static final class Playing {
+    final Sound[] layers = new Sound[MusicDef.LAYERS.size()];
+    final long[] voices = new long[MusicDef.LAYERS.size()];
+    double level = 1;
+
+    Playing(String piece) {
+      for (int i = 0; i < layers.length; i++) {
+        layers[i] = MusicSynth.sound(piece, MusicDef.LAYERS.get(i));
+        voices[i] = -1;
+      }
+    }
+  }
 
   private final AudioPort port;
   private final Map<Sound, SoundDef> sounds;
 
   /** The client's values, for the size of explosions. */
   private final ClientTuning tuning;
+
+  /** The sound's own values (docs/adr/0101). */
+  private final AudioValues values;
 
   private final System.Logger logger;
   private final Set<Sound> failed = EnumSet.noneOf(Sound.class);
@@ -72,12 +101,43 @@ public final class AudioDirector {
   private boolean[] warnedFuel = new boolean[0];
   private double[] landedAt = new double[0];
 
+  /** The players of the match: its first slots. None outside a match. */
+  private int players;
+
+  /** The soft limit of speed of the match's rules; infinite when they have none. */
+  private double softCap = Double.POSITIVE_INFINITY;
+
+  /** The voices of the gravity tone and the speed tone; -1 while they do not play. */
+  private long gravityVoice = -1;
+
+  private long speedVoice = -1;
+
+  /** The piece of music the match plays, or {@link LevelDef#MUSIC_NONE}. */
+  private String music = LevelDef.MUSIC_NONE;
+
+  /** The layers of the piece that play now; null for none. */
+  private Playing playing;
+
+  /** Pieces that fade out after a change of music. */
+  private final List<Playing> fading = new ArrayList<>();
+
+  private MusicMood mood;
+
+  private Duck duck;
+
+  /** How far down the duck was in the previous frame. */
+  private double ducked;
+
+  /** The waves under way in the previous frame, to tell how far each has come since. */
+  private List<WaveState> waves = List.of();
+
   /**
    * Creates the director.
    *
    * @param port where sounds are played
    * @param sounds the parameters of every sound, for its kind, importance and length
    * @param tuning the client's values, for how large an explosion is
+   * @param values the sound's own values (docs/adr/0101)
    * @param settings the volumes
    * @param logger where failures of the sound system are logged
    */
@@ -85,13 +145,51 @@ public final class AudioDirector {
       AudioPort port,
       Map<Sound, SoundDef> sounds,
       ClientTuning tuning,
+      AudioValues values,
       SettingsDef settings,
       System.Logger logger) {
     this.port = port;
     this.sounds = new EnumMap<>(sounds);
     this.tuning = tuning;
+    this.values = values;
     this.settings = settings;
     this.logger = logger;
+    this.mood = new MusicMood(values);
+    this.duck = new Duck(values.duckAttack(), values.duckHold(), values.duckRelease());
+  }
+
+  /**
+   * A match begins: from its next frame, the gravity tone, the speed tone and the level's music
+   * play, for the players of the first slots.
+   *
+   * @param players how many of the first slots the players fly
+   * @param music the level's music: one of {@link LevelDef#MUSIC}
+   * @param softCap the soft limit of speed of the match's rules, in e/s; infinite for none
+   */
+  public void match(int players, String music, double softCap) {
+    stopAll();
+    this.players = players;
+    this.softCap = softCap;
+    this.music = known(music) ? music : LevelDef.MUSIC_NONE;
+    mood = new MusicMood(values);
+    duck = new Duck(values.duckAttack(), values.duckHold(), values.duckRelease());
+    ducked = 0;
+    waves = List.of();
+  }
+
+  /**
+   * The piece of music the match plays now.
+   *
+   * @return one of {@link LevelDef#MUSIC}
+   */
+  public String music() {
+    return music;
+  }
+
+  /** Tells whether the game has a piece of music, or whether it is none. */
+  private static boolean known(String piece) {
+    return LevelDef.MUSIC.contains(piece)
+        && (piece.equals(LevelDef.MUSIC_NONE) || MusicSynth.sound(piece, MusicDef.CALM) != null);
   }
 
   /**
@@ -118,7 +216,7 @@ public final class AudioDirector {
    * @param sound the sound
    */
   public void ui(Sound sound) {
-    start(sound, 1, 1, 0, -1);
+    start(sound, 1, 1, 0, -1, true);
   }
 
   /**
@@ -144,6 +242,7 @@ public final class AudioDirector {
   public void update(
       WorldView view, List<SimEvent> events, List<Listener> listeners, double seconds) {
     pass(seconds);
+    duck.pass(seconds);
     for (SimEvent event : events) {
       switch (event) {
         case SimEvent.Fired fired -> at(Sound.SHOT, fired.x(), fired.y(), listeners);
@@ -158,12 +257,12 @@ public final class AudioDirector {
           }
         }
         case SimEvent.Collided hit -> {
-          if (hit.mover() == SimEvent.Mover.SHIP && hit.impactSpeed() >= QUIET_CONTACT) {
+          if (hit.mover() == SimEvent.Mover.SHIP && hit.impactSpeed() >= values.quietContact()) {
             at(Sound.CONTACT, hit.x(), hit.y(), listeners);
           }
         }
         case SimEvent.ShipsCollided bump -> {
-          if (bump.impactSpeed() >= QUIET_CONTACT) {
+          if (bump.impactSpeed() >= values.quietContact()) {
             at(Sound.BUMP, bump.x(), bump.y(), listeners);
           }
         }
@@ -178,7 +277,8 @@ public final class AudioDirector {
                 reach,
                 Math.max(LOWEST_PITCH, Math.min(HIGHEST_PITCH, 1 / Math.sqrt(size))),
                 pan(explosion.x(), explosion.y(), listeners),
-                -1);
+                -1,
+                true);
           }
         }
         case SimEvent.Landed landed -> {
@@ -186,7 +286,7 @@ public final class AudioDirector {
             landedAt = new double[view.shipCount()];
             Arrays.fill(landedAt, Double.NEGATIVE_INFINITY);
           }
-          if (clock - landedAt[landed.slot()] >= LANDING_AGAIN) {
+          if (clock - landedAt[landed.slot()] >= values.landingAgain()) {
             ShipState ship = view.ship(landed.slot());
             at(Sound.LANDING, ship.x(), ship.y(), listeners);
           }
@@ -194,21 +294,289 @@ public final class AudioDirector {
         }
         case SimEvent.Respawned back -> at(Sound.RESPAWN, back.x(), back.y(), listeners);
         // A wave coming in concerns every player: heard from no side, at full strength.
-        case SimEvent.WaveBegan began -> start(Sound.WAVE, 1, 1, 0, -1);
-        case SimEvent.MissionSound mission when !mission.music() -> {
+        case SimEvent.WaveBegan began -> start(Sound.WAVE, 1, 1, 0, -1, true);
+        // A player's sling is heard as a rising tone from the ship (FX_R14.15).
+        case SimEvent.SlingBonus sling when sling.slot() < players -> {
+          ShipState ship = view.ship(sling.slot());
+          at(Sound.SLING, ship.x(), ship.y(), listeners);
+        }
+        case SimEvent.MissionSound mission when mission.music() -> change(mission.name());
+        case SimEvent.MissionSound mission -> {
           // A mission's sound is heard as the interface's are, wherever the camera is
-          // (FX_R10.04.32). The game has no music yet: a change of music waits for it (W9).
-          for (Sound sound : Sound.values()) {
-            if (sound.id().equals(mission.name())) {
-              ui(sound);
-            }
+          // (FX_R10.04.32): one played once, not one the director keeps running.
+          Sound sound = missionSound(mission.name());
+          if (sound != null) {
+            ui(sound);
           }
         }
         default -> {}
       }
     }
+    waves(view, listeners);
     warnings(view, listeners);
     engines(view, listeners);
+    if (players > 0) {
+      gravity(view);
+      speed(view);
+      music(view, events, seconds);
+    }
+    duckPlaying();
+  }
+
+  /**
+   * The sound a mission may play by a name: one that plays once, neither a loop nor a layer of
+   * music (FX_R10.04.32).
+   *
+   * @param name the name the mission gives
+   * @return the sound, or null when the game has none of that name a mission can play
+   */
+  public Sound missionSound(String name) {
+    return missionSound(name, sounds);
+  }
+
+  /**
+   * The sound a mission may play by a name: one whose parameters say it plays once and that is no
+   * layer of music (FX_R10.04.32).
+   *
+   * @param name the name the mission gives
+   * @param sounds the parameters of every sound, which say which loop
+   * @return the sound, or null when the game has none of that name a mission can play
+   */
+  public static Sound missionSound(String name, Map<Sound, SoundDef> sounds) {
+    for (Sound sound : Sound.values()) {
+      if (sound.id().equals(name) && !MusicSynth.isMusic(sound) && !sounds.get(sound).loop()) {
+        return sound;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * A pressure wave whose front has passed a camera since the previous frame is heard as a thump,
+   * as strong as the wave is there, and lowers the rest of the sound for a moment (FX_R15.05).
+   */
+  private void waves(WorldView view, List<Listener> listeners) {
+    List<WaveState> now = new ArrayList<>();
+    for (int i = 0; i < view.waveCount(); i++) {
+      WaveState wave = view.wave(i);
+      now.add(wave);
+      double before = 0;
+      for (WaveState old : waves) {
+        if (old.x() == wave.x()
+            && old.y() == wave.y()
+            && old.impulse() == wave.impulse()
+            && old.reach() == wave.reach()) {
+          before = old.radius();
+        }
+      }
+      double strongest = 0;
+      for (Listener listener : listeners) {
+        double distance = Math.hypot(listener.x() - wave.x(), listener.y() - wave.y());
+        if (distance > before && distance <= wave.radius() && distance < wave.reach()) {
+          double size = Math.min(1, Math.sqrt(wave.impulse() / tuning.explosionReferenceImpulse()));
+          strongest = Math.max(strongest, size * (1 - distance / wave.reach()));
+        }
+      }
+      if (strongest >= values.waveQuiet() && strongest > 0) {
+        start(Sound.THUMP, strongest, 1, 0, -1, false);
+        duck.trigger(strongest);
+      }
+    }
+    waves = now;
+  }
+
+  /** What a passing wave leaves of the volume now. */
+  private double duckVolume() {
+    return 1 - values.duckVolume() * duck.level();
+  }
+
+  /** What a passing wave leaves of the pitch now. */
+  private double duckPitch() {
+    return 1 - values.duckPitch() * duck.level();
+  }
+
+  /** While the duck moves, the sounds that play once follow it. */
+  private void duckPlaying() {
+    double level = duck.level();
+    if (level == ducked) {
+      return;
+    }
+    ducked = level;
+    for (Voice voice : voices) {
+      if (voice.ducked && voice.engineOf < 0) {
+        change(
+            voice.sound,
+            voice.id,
+            voice.volume * duckVolume(),
+            voice.pitch * duckPitch(),
+            voice.pan);
+      }
+    }
+  }
+
+  /**
+   * The gravity tone: one for all players, as loud and as high as the strongest pull on a living
+   * player's ship, between the quiet and the full pull (FX_R15.04). Heard from no side.
+   */
+  private void gravity(WorldView view) {
+    double level = 0;
+    for (int slot = 0; slot < Math.min(players, view.shipCount()); slot++) {
+      if (!view.status(slot).destroyed()) {
+        ShipState ship = view.ship(slot);
+        double pull = view.gravityAt(ship.x(), ship.y()).length();
+        double share =
+            (pull - values.gravityQuiet()) / (values.gravityFull() - values.gravityQuiet());
+        level = Math.max(level, Math.max(0, Math.min(1, share)));
+      }
+    }
+    double pitch =
+        values.gravityLowPitch() + (values.gravityHighPitch() - values.gravityLowPitch()) * level;
+    gravityVoice = steady(Sound.GRAVITY, gravityVoice, level, pitch);
+  }
+
+  /**
+   * The speed tone: heard and rising as the fastest living player's ship goes over the soft limit
+   * of speed, full at a set speed over it (FX_R14.15).
+   */
+  private void speed(WorldView view) {
+    double level = 0;
+    for (int slot = 0; slot < Math.min(players, view.shipCount()); slot++) {
+      if (!view.status(slot).destroyed()) {
+        ShipState ship = view.ship(slot);
+        double over = Math.hypot(ship.velocityX(), ship.velocityY()) - softCap;
+        level = Math.max(level, Math.max(0, Math.min(1, over / values.speedFullOver())));
+      }
+    }
+    double pitch =
+        values.speedLowPitch() + (values.speedHighPitch() - values.speedLowPitch()) * level;
+    speedVoice = steady(Sound.SPEED, speedVoice, level, pitch);
+  }
+
+  /**
+   * Starts or changes a tone that runs for the whole match, outside the voices of the effects.
+   *
+   * @return its voice, or -1 when it could not be started
+   */
+  private long steady(Sound sound, long voice, double level, double pitch) {
+    double volume = level * categoryVolume(sound) * sounds.get(sound).volume() * duckVolume();
+    double heard = Math.max(LOWEST_PITCH, Math.min(HIGHEST_PITCH, pitch * duckPitch()));
+    if (voice < 0) {
+      return play(sound, volume, heard, 0, true);
+    }
+    change(sound, voice, volume, heard, 0);
+    return voice;
+  }
+
+  /** Starts a sound outside the voices of the effects; a failure is logged. */
+  private long play(Sound sound, double volume, double pitch, double pan, boolean loop) {
+    try {
+      long id = send(sound, volume, pitch, pan, loop);
+      if (id < 0) {
+        failed(sound, null);
+      }
+      return id;
+    } catch (RuntimeException e) {
+      failed(sound, e);
+      return -1;
+    }
+  }
+
+  /**
+   * Starts a sound on the port. Every play and change goes to the port within its range: volume 0
+   * to 1, pitch 0.5 to 2, pan -1 to 1, whatever a passing wave has done to them.
+   */
+  private long send(Sound sound, double volume, double pitch, double pan, boolean loop) {
+    return port.play(
+        sound,
+        (float) within(volume, 0, 1, 0),
+        (float) within(pitch, LOWEST_PITCH, HIGHEST_PITCH, 1),
+        (float) within(pan, -1, 1, 0),
+        loop);
+  }
+
+  /** A value held within a range; a value that is no number, the range's own fallback. */
+  private static double within(double value, double low, double high, double otherwise) {
+    return Double.isNaN(value) ? otherwise : Math.max(low, Math.min(high, value));
+  }
+
+  private void change(Sound sound, long voice, double volume, double pitch, double pan) {
+    try {
+      port.change(
+          sound,
+          voice,
+          (float) within(volume, 0, 1, 0),
+          (float) within(pitch, LOWEST_PITCH, HIGHEST_PITCH, 1),
+          (float) within(pan, -1, 1, 0));
+    } catch (RuntimeException e) {
+      failed(sound, e);
+    }
+  }
+
+  /** A mission changes the music: to another of the game's pieces, or to none (FX_R10.04.32). */
+  private void change(String piece) {
+    if (!known(piece) || piece.equals(music)) {
+      return;
+    }
+    if (playing != null) {
+      fading.add(playing);
+      playing = null;
+    }
+    music = piece;
+  }
+
+  /**
+   * The music: the three layers of the piece, started together so that they loop together, each as
+   * loud as the situation asks (FX_R15.06); a piece changed from fades out and stops.
+   */
+  private void music(WorldView view, List<SimEvent> events, double seconds) {
+    mood.update(MusicMood.situation(view, events, players, values), seconds);
+    double volume = categoryVolume(Sound.MUSIC_ORBIT_CALM) * duckVolume();
+    double pitch = duckPitch();
+    for (Playing old : new ArrayList<>(fading)) {
+      old.level -= seconds / values.musicFade();
+      if (old.level <= 0) {
+        stop(old);
+        fading.remove(old);
+      } else {
+        layers(old, volume * old.level, pitch);
+      }
+    }
+    if (playing == null && !music.equals(LevelDef.MUSIC_NONE)) {
+      playing = new Playing(music);
+    }
+    if (playing != null) {
+      layers(playing, volume, pitch);
+    }
+  }
+
+  /** Plays or changes each layer of a piece: started all in the same frame, never again. */
+  private void layers(Playing piece, double volume, double pitch) {
+    boolean start = piece.voices[0] < 0;
+    for (int i = 0; i < piece.layers.length; i++) {
+      double layer = volume * mood.volume(MusicDef.LAYERS.get(i));
+      if (start) {
+        piece.voices[i] = play(piece.layers[i], layer, pitch, 0, true);
+      } else if (piece.voices[i] >= 0) {
+        change(piece.layers[i], piece.voices[i], layer, pitch, 0);
+      }
+    }
+  }
+
+  private void stop(Playing piece) {
+    for (int i = 0; i < piece.layers.length; i++) {
+      if (piece.voices[i] >= 0) {
+        stopVoice(piece.layers[i], piece.voices[i]);
+        piece.voices[i] = -1;
+      }
+    }
+  }
+
+  private void stopVoice(Sound sound, long voice) {
+    try {
+      port.stop(sound, voice);
+    } catch (RuntimeException e) {
+      failed(sound, e);
+    }
   }
 
   /** The warnings sound once when the hull or the fuel runs low, and again after recovering. */
@@ -225,8 +593,8 @@ public final class AudioDirector {
         continue;
       }
       ShipState ship = view.ship(slot);
-      boolean lowHull = status.hull() < WARN_HULL;
-      boolean lowFuel = status.fuel() < WARN_FUEL;
+      boolean lowHull = status.hull() < values.warnHull();
+      boolean lowFuel = status.fuel() < values.warnFuel();
       if (lowHull && !warnedHull[slot]) {
         at(Sound.LOW_HULL, ship.x(), ship.y(), listeners);
       }
@@ -258,27 +626,45 @@ public final class AudioDirector {
       double pitch = 0.8 + 0.5 * throttle + (status.afterburner() ? 0.3 : 0);
       double pan = pan(ship.x(), ship.y(), listeners);
       if (engine == null) {
-        start(Sound.ENGINE, volume, pitch, pan, slot);
+        start(Sound.ENGINE, volume, pitch, pan, slot, true);
       } else {
-        try {
-          port.change(
-              Sound.ENGINE,
-              engine.id,
-              (float) (volume * categoryVolume(Sound.ENGINE) * sounds.get(Sound.ENGINE).volume()),
-              (float) pitch,
-              (float) pan);
-        } catch (RuntimeException e) {
-          failed(Sound.ENGINE, e);
-        }
+        change(
+            Sound.ENGINE,
+            engine.id,
+            volume
+                * categoryVolume(Sound.ENGINE)
+                * sounds.get(Sound.ENGINE).volume()
+                * duckVolume(),
+            pitch * duckPitch(),
+            pan);
       }
     }
   }
 
-  /** Stops every sound, as when a match ends or is paused. */
+  /**
+   * Stops every sound, as when a match ends or is paused. The gravity tone, the speed tone and the
+   * music start again with the match's next frame.
+   */
   public void stopAll() {
     for (Voice voice : new ArrayList<>(voices)) {
       stop(voice);
     }
+    if (gravityVoice >= 0) {
+      stopVoice(Sound.GRAVITY, gravityVoice);
+      gravityVoice = -1;
+    }
+    if (speedVoice >= 0) {
+      stopVoice(Sound.SPEED, speedVoice);
+      speedVoice = -1;
+    }
+    if (playing != null) {
+      stop(playing);
+      playing = null;
+    }
+    for (Playing old : fading) {
+      stop(old);
+    }
+    fading.clear();
   }
 
   private Voice engineOf(int slot) {
@@ -293,7 +679,7 @@ public final class AudioDirector {
   private void at(Sound sound, double x, double y, List<Listener> listeners) {
     double reach = reach(x, y, listeners);
     if (reach > 0) {
-      start(sound, reach, 1, pan(x, y, listeners), -1);
+      start(sound, reach, 1, pan(x, y, listeners), -1, true);
     }
   }
 
@@ -353,7 +739,13 @@ public final class AudioDirector {
     return nearest == null ? 0 : Math.max(-1, Math.min(1, (x - nearest.x()) / nearest.halfWidth()));
   }
 
-  private void start(Sound sound, double reach, double pitch, double pan, int engineOf) {
+  /**
+   * Starts a sound in one of the voices.
+   *
+   * @param ducked true when a passing wave lowers it (FX_R15.05)
+   */
+  private void start(
+      Sound sound, double reach, double pitch, double pan, int engineOf, boolean ducked) {
     SoundDef def = sounds.get(sound);
     double volume = reach * categoryVolume(sound) * def.volume();
     if (!(volume > 0) && engineOf < 0) {
@@ -373,7 +765,9 @@ public final class AudioDirector {
       stop(least);
     }
     try {
-      long id = port.play(sound, (float) volume, (float) pitch, (float) pan, def.loop());
+      double down = ducked ? duckVolume() : 1;
+      double deeper = ducked ? duckPitch() : 1;
+      long id = send(sound, volume * down, pitch * deeper, pan, def.loop());
       if (id >= 0) {
         voices.add(
             new Voice(
@@ -381,7 +775,11 @@ public final class AudioDirector {
                 id,
                 def.priority(),
                 def.loop() ? Double.MAX_VALUE : clock + def.duration(),
-                engineOf));
+                engineOf,
+                volume,
+                pitch,
+                pan,
+                ducked));
       } else {
         // libGDX says a sound could not be started by giving no voice, not by throwing.
         failed(sound, null);

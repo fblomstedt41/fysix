@@ -1237,7 +1237,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.01
     text: "Utlösaren »uppdraget börjar« ska finnas."
     prio: Ska
@@ -1429,7 +1429,7 @@ krav:
     prio: Ska
     vag: W7
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R10.04.33
     text: "Åtgärden »spara kontrollpunkt« ska finnas."
     prio: Ska
@@ -1933,7 +1933,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R14.16
     text: "Förvrängning, skärmskak, blixtar och partikelmängd ska kunna ställas var för sig från 0 till 100 %. Spelet ska vara fullt spelbart med allt på 0."
     prio: Ska
@@ -1987,25 +1987,28 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R15.05
     text: "När en tryckvåg passerar kameran ska en duns höras, och övrigt ljud ska sänkas i styrka och ton en kort stund."
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R15.06
     text: "Musik ska finnas i lager som följer läget: lugn, spänning, strid. Banan ska välja musik."
     prio: Bör
     vag: W9
     ursprung: FS-2007
-    status: planerad
+    status: pågår
+    manuell: docs/waves/W9/grindrapport.md
   - id: FX_R15.07
     text: "Ljudstyrka ska ställas in var för sig för allt, effekter, musik och gränssnitt."
     prio: Ska
     vag: W3
     ursprung: Fysix
-    status: pågår
+    status: klar
   - id: FX_R15.08
     text: "Minst 32 ljud ska kunna spelas samtidigt. När alla röster är upptagna ska det minst viktiga ljudet ge plats för ett viktigare, enligt en angiven förtursordning. Ljudresurser ska återanvändas och frigöras; ljud får inte laddas eller skapas i spelslingan."
     prio: Ska
@@ -2029,7 +2032,7 @@ krav:
     prio: Ska
     vag: W3
     ursprung: Önskemål
-    status: pågår
+    status: klar
   - id: FX_R15.12
     text: "Projektet ska ha en förteckning över allt ljud-, bild- och textmaterial med källa och licens."
     prio: Ska
@@ -2438,13 +2441,13 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Önskemål
-    status: planerad
+    status: pågår
   - id: FX_R19.01
     text: "Spelet ska hålla 60 bildrutor per sekund i 1920 × 1080 på referensdatorn (Apple M1 med inbyggd grafik) i en stressbana med 200 kroppar, 2 000 lätta föremål, 20 000 partiklar och 8 tryckvågor: under en minut får högst 1 % av bildrutorna ta längre än 16,7 ms."
     prio: Ska
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R19.02
     text: "Ett simuleringssteg ska i snitt ta högst 4 ms vid samma last."
     prio: Ska
@@ -2486,7 +2489,7 @@ krav:
     prio: Ska
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R19.09
     text: "Inställningar, profiler, rekord, framsteg och egna banor ska sparas i användarens hemkatalog och överleva en uppdatering av spelet."
     prio: Ska

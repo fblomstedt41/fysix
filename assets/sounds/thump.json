@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "thump",
+  "category": "effect",
+  "priority": 9,
+  "wave": "sine",
+  "frequency": 150,
+  "frequencyEnd": 95,
+  "noise": 0.35,
+  "attack": 0.005,
+  "decay": 0.15,
+  "sustain": 0.3,
+  "release": 0.35,
+  "duration": 0.6,
+  "volume": 0.9,
+  "loop": false
+}

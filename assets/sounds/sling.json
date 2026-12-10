@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "id": "sling",
+  "category": "effect",
+  "priority": 6,
+  "wave": "sine",
+  "frequency": 300,
+  "frequencyEnd": 1200,
+  "noise": 0.0,
+  "attack": 0.02,
+  "decay": 0.1,
+  "sustain": 0.6,
+  "release": 0.25,
+  "duration": 0.6,
+  "volume": 0.45,
+  "loop": false
+}

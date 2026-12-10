@@ -41,11 +41,17 @@ public final class DesktopLauncher {
   /**
    * Program entry point.
    *
-   * @param args not used
+   * @param args none to play; {@code --start-check <report>} for the start check of the package
+   *     ({@link StartCheck})
    */
   public static void main(String[] args) {
     Lwjgl3ApplicationConfiguration config = configuration("Fysix 2");
     try {
+      Path check = StartCheck.reportFile(args);
+      if (check != null) {
+        StartCheck.run(check, config, new Game(flight -> {}, replay -> {}));
+        return;
+      }
       // The Gradle task `run` says where flights and duels are saved; started any other way, none
       // are.
       String flightDir = System.getProperty("fysix.flightDir");

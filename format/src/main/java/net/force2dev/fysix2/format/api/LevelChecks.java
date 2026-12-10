@@ -109,6 +109,8 @@ public final class LevelChecks {
         source,
         "gravityRole: must be one of " + LevelDef.ROLES);
     require(
+        oneOf(level.music(), LevelDef.MUSIC), source, "music: must be one of " + LevelDef.MUSIC);
+    require(
         Double.isFinite(level.drag()) && level.drag() >= 0 && level.drag() < 1,
         source,
         "drag: must be at least 0 and below 1 per second");
