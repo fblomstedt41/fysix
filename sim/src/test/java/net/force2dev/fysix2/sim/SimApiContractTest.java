@@ -172,7 +172,7 @@ class SimApiContractTest {
   @Test
   @Krav("FX_R01.07")
   void theSimulationNamesTheTuningValuesItUsesAndRefusesOthers() {
-    assertEquals(77, Simulations.tuningNames().size());
+    assertEquals(82, Simulations.tuningNames().size());
     assertTrue(Simulations.tuningNames().contains("ship.thrustAccel"));
     assertEquals(
         Simulations.tuningNames().size(),
@@ -197,5 +197,49 @@ class SimApiContractTest {
                         List.of(new Command.SetTuning("ship.mass", 100))),
                     event -> {}));
     assertTrue(unknown.getMessage().contains("ship.mass"), unknown.getMessage());
+  }
+
+  @Test
+  @Krav({"FX_R14.06", "FX_R04.25"})
+  void theShareOfAShadedPushAndTheFrictionOfAnImpactAreSharesAndAnObjectHasAnInertia() {
+    // W9's part C1 (docs/adr/0104): a share of the push, and a friction, from 0 to 1; an inertia
+    // above 0, which an object that turns is divided by.
+    for (String share : List.of("wave.shadowShare", "object.friction")) {
+      assertEquals("", Simulations.tuningProblem(share, 0));
+      assertEquals("", Simulations.tuningProblem(share, 1));
+      assertNotEquals("", Simulations.tuningProblem(share, 1.01), share);
+      assertNotEquals("", Simulations.tuningProblem(share, -0.1), share);
+    }
+    assertEquals("", Simulations.tuningProblem("spin.inertia", 0.5));
+    assertNotEquals("", Simulations.tuningProblem("spin.inertia", 0), "spin.inertia 0");
+    // After the part's reviews (0104, addendum): a grace of 0 or more e, and a most spin above 0.
+    assertEquals("", Simulations.tuningProblem("wave.shadowGrace", 0));
+    assertNotEquals("", Simulations.tuningProblem("wave.shadowGrace", -1), "a negative grace");
+    assertEquals("", Simulations.tuningProblem("spin.most", 25));
+    assertNotEquals("", Simulations.tuningProblem("spin.most", 0), "spin.most 0");
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void aLooseObjectsStateMadeWithTheConstructorOfBeforeW9HasNotTurned() {
+    // The architecture review's N1 (docs/adr/0104, addendum): the constructor of thirteen fields
+    // is kept, and gives an angle and a spin of 0.
+    var state =
+        new net.force2dev.fysix2.sim.api.FreeBodyState(
+            "stone",
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0,
+            List.of(),
+            net.force2dev.fysix2.sim.api.FreeBodyState.Kind.LOOSE,
+            false,
+            -1,
+            0);
+    assertEquals(0, state.angle());
+    assertEquals(0, state.spin());
   }
 }

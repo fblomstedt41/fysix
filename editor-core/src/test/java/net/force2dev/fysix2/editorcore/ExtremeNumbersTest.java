@@ -247,6 +247,8 @@ class ExtremeNumbersTest {
     places.put(ObjectKind.HOLD_ZONE, new double[] {2500, 3500});
     // A mother ship, clear of the moon's path and every other object (docs/adr/0084).
     places.put(ObjectKind.MOTHER_SHIP, new double[] {3500, 400});
+    // W9's decor, which nothing touches (docs/adr/0106).
+    places.put(ObjectKind.DECOR, new double[] {3000, 2000});
     for (ObjectKind kind : ObjectKind.values()) {
       double[] at = places.get(kind);
       assertTrue(at != null, "a place for " + kind);

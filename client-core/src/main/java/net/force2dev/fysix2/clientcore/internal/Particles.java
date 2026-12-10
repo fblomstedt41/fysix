@@ -31,6 +31,12 @@ public final class Particles {
   /** Whether each particle is smoke, which stays grey, and not exhaust or a spark. */
   private final boolean[] smoke;
 
+  /**
+   * The colour each exhaust particle or spark has after its white-hot start and before it turns
+   * red: yellow, or the colour of a look the player has chosen (FX_R13.12, docs/adr/0106).
+   */
+  private final Palette[] hot;
+
   private final SplittableRandom random;
 
   /** The walls the particles bounce off (FX_R05.07). */
@@ -60,6 +66,7 @@ public final class Particles {
     age = new double[capacity];
     life = new double[capacity];
     smoke = new boolean[capacity];
+    hot = new Palette[capacity];
     random = new SplittableRandom(seed);
   }
 
@@ -84,6 +91,22 @@ public final class Particles {
    * @param tuning the client's values
    */
   public void emitExhaust(ShipState ship, double thrust, double seconds, ClientTuning tuning) {
+    emitExhaust(ship, thrust, seconds, tuning, Palette.YELLOW);
+  }
+
+  /**
+   * Emits exhaust behind a ship, hot in a colour of its own: the colour of the engine's flame a
+   * player has chosen (FX_R13.12, docs/adr/0106). It is white at the nozzle, then that colour, then
+   * red and grey, as every exhaust is (FX_R14.07).
+   *
+   * @param ship the ship
+   * @param thrust the engine's share
+   * @param seconds the time to emit for
+   * @param tuning the client's values
+   * @param flame the colour between white and red
+   */
+  public void emitExhaust(
+      ShipState ship, double thrust, double seconds, ClientTuning tuning, Palette flame) {
     owed += thrust * tuning.exhaustRate() * seconds;
     while (owed >= 1.0) {
       owed -= 1.0;
@@ -97,7 +120,8 @@ public final class Particles {
           ship.velocityX() + Math.cos(direction) * speed,
           ship.velocityY() + Math.sin(direction) * speed,
           tuning.exhaustLife() * (0.6 + 0.8 * random.nextDouble()),
-          false);
+          false,
+          flame);
     }
   }
 
@@ -114,7 +138,56 @@ public final class Particles {
    */
   public void emitBurst(
       double px, double py, double pvx, double pvy, int sparks, double speed, double lifetime) {
-    emit(px, py, pvx, pvy, sparks, speed, lifetime, false);
+    emitBurst(px, py, pvx, pvy, sparks, speed, lifetime, Palette.YELLOW);
+  }
+
+  /**
+   * Throws out sparks in every direction, hot in a colour of their own: embers in the player's
+   * colour, as a look of an explosion (FX_R13.12, docs/adr/0106).
+   *
+   * @param px x of the point
+   * @param py y of the point
+   * @param pvx the velocity the sparks share, to the right
+   * @param pvy the velocity the sparks share, upward
+   * @param sparks how many
+   * @param speed the fastest spark's speed, in e/s
+   * @param lifetime the longest life of a spark, in seconds
+   * @param colour the colour between white and red
+   */
+  public void emitBurst(
+      double px,
+      double py,
+      double pvx,
+      double pvy,
+      int sparks,
+      double speed,
+      double lifetime,
+      Palette colour) {
+    emit(px, py, pvx, pvy, sparks, speed, lifetime, false, colour);
+  }
+
+  /**
+   * Throws out sparks in a ring: one way each, evenly round, all as fast, so that they spread as a
+   * growing ring, as a look of an explosion (FX_R13.12, docs/adr/0106).
+   *
+   * @param px x of the point
+   * @param py y of the point
+   * @param sparks how many
+   * @param speed the sparks' speed, in e/s
+   * @param lifetime the sparks' life, in seconds
+   */
+  public void emitRing(double px, double py, int sparks, double speed, double lifetime) {
+    for (int i = 0; i < sparks; i++) {
+      double direction = 2 * Math.PI * i / sparks;
+      spawn(
+          px,
+          py,
+          Math.cos(direction) * speed,
+          Math.sin(direction) * speed,
+          lifetime,
+          false,
+          Palette.YELLOW);
+    }
   }
 
   /**
@@ -127,7 +200,7 @@ public final class Particles {
    * @param lifetime the longest life of a puff, in seconds
    */
   public void emitSmoke(double px, double py, int puffs, double speed, double lifetime) {
-    emit(px, py, 0, 0, puffs, speed, lifetime, true);
+    emit(px, py, 0, 0, puffs, speed, lifetime, true, Palette.YELLOW);
   }
 
   private void emit(
@@ -138,7 +211,8 @@ public final class Particles {
       int n,
       double speed,
       double lifetime,
-      boolean isSmoke) {
+      boolean isSmoke,
+      Palette colour) {
     for (int i = 0; i < n; i++) {
       double direction = random.nextDouble() * 2 * Math.PI;
       double fast = speed * (0.2 + 0.8 * random.nextDouble());
@@ -148,12 +222,19 @@ public final class Particles {
           pvx + Math.cos(direction) * fast,
           pvy + Math.sin(direction) * fast,
           lifetime * (0.4 + 0.6 * random.nextDouble()),
-          isSmoke);
+          isSmoke,
+          colour);
     }
   }
 
   private void spawn(
-      double px, double py, double pvx, double pvy, double lifetime, boolean isSmoke) {
+      double px,
+      double py,
+      double pvx,
+      double pvy,
+      double lifetime,
+      boolean isSmoke,
+      Palette colour) {
     if (count == capacity) {
       removeOldest();
     }
@@ -164,6 +245,7 @@ public final class Particles {
     age[count] = 0;
     life[count] = lifetime;
     smoke[count] = isSmoke;
+    hot[count] = colour;
     count++;
   }
 
@@ -187,6 +269,7 @@ public final class Particles {
     age[i] = age[count];
     life[i] = life[count];
     smoke[i] = smoke[count];
+    hot[i] = hot[count];
   }
 
   /**
@@ -301,7 +384,7 @@ public final class Particles {
    * @return the colour
    */
   public Palette colour(int i) {
-    return smoke[i] ? Palette.WHITE : colourAt(ageFraction(i));
+    return smoke[i] ? Palette.WHITE : colourAt(ageFraction(i), hot[i]);
   }
 
   /**
@@ -334,11 +417,23 @@ public final class Particles {
    * @return the base colour
    */
   public static Palette colourAt(double ageFraction) {
+    return colourAt(ageFraction, Palette.YELLOW);
+  }
+
+  /**
+   * The colour of exhaust at a given age, hot in a colour of its own after the white of the nozzle
+   * (FX_R13.12): white, then that colour, then red, then grey.
+   *
+   * @param ageFraction 0 to 1
+   * @param hot the colour between white and red, yellow as standard
+   * @return the base colour
+   */
+  public static Palette colourAt(double ageFraction, Palette hot) {
     if (ageFraction < WHITE_HOT) {
       return Palette.WHITE;
     }
     if (ageFraction < YELLOW_UNTIL) {
-      return Palette.YELLOW;
+      return hot;
     }
     return ageFraction < RED_UNTIL ? Palette.RED : Palette.WHITE;
   }

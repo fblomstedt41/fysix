@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.force2dev.fysix2.clientcore.api.ColourVision;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.FlightFiles;
@@ -407,8 +408,14 @@ class LabSessionTest {
     Rig rig = shipped();
     rig.press(Control.PANEL_TOGGLE);
     int rows = Simulations.tuningNames().size() + ClientTuning.names().size();
+    int capped = 0;
     for (int row = 0; row < rows; row++) {
       String name = rig.selectedName();
+      // A client value that is a share stops at the last notch below 1, as the gravity factors
+      // stop below 2 (docs/adr/0100, addendum 2026-12-10), and so does not come back exactly.
+      boolean share =
+          ClientTuning.names().contains(name) && !ClientTuning.problem(name, 1e6).isEmpty();
+      capped += share ? 1 : 0;
       String start = rig.selectedValue();
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
@@ -426,9 +433,15 @@ class LabSessionTest {
       for (int i = 0; i < 60; i++) {
         rig.press(Control.PANEL_MORE);
       }
-      // A value that met its ceiling going up, or its floor going down, does not come back where it
-      // started (docs/adr/0105).
-      if (!name.startsWith("gravity.") && !bounded(name)) {
+      // The simulation also takes a share of W9's part C1 only up to 1 (docs/adr/0104).
+      if (share) {
+        // A client value stays within its ceiling: 1 for a share (docs/adr/0105, merge).
+        assertTrue(
+            Double.parseDouble(rig.selectedValue()) <= ClientTuning.ceiling(name),
+            name + " stays within its ceiling");
+      } else if (SHARES.contains(name)) {
+        assertTrue(Double.parseDouble(rig.selectedValue()) <= 1, name + " stays a share");
+      } else if (!name.startsWith("gravity.")) {
         assertEquals(start, rig.selectedValue(), name + " is back where it started");
       }
       rig.press(Control.PANEL_DOWN);
@@ -437,20 +450,21 @@ class LabSessionTest {
     List<String> values = rig.flights.get(0).tuning();
     int marked = 0;
     for (String line : values) {
-      String name = line.substring(0, line.indexOf(' '));
-      marked += line.contains("(startvärde") && !bounded(name) ? 1 : 0;
+      marked += line.contains("(startvärde") ? 1 : 0;
     }
+    // Five shares, and part E's two values with a ceiling below 1: the share at which split panes
+    // join and the ghost's strength (docs/adr/0106); and part C2's seven with a ceiling: five
+    // shares, the most grains of dust and the most speed lines (docs/adr/0105).
+    assertEquals(14, capped, "the client's values with a ceiling");
     assertEquals(
-        2,
+        2 + capped + SHARES.size(),
         marked,
-        "of the values without bounds, only the two gravity factors ended away: " + values);
+        "only the two gravity factors and the values with a ceiling ended away from their start: "
+            + values);
   }
 
-  /** Whether a client value has a ceiling, or a floor above 0 (docs/adr/0105). */
-  private static boolean bounded(String name) {
-    return ClientTuning.names().contains(name)
-        && (ClientTuning.ceiling(name) < Double.POSITIVE_INFINITY || ClientTuning.floor(name) > 0);
-  }
+  /** The simulation's values that are shares, from 0 to 1 (docs/adr/0104). */
+  private static final List<String> SHARES = List.of("wave.shadowShare", "object.friction");
 
   @Test
   @Krav("FX_R04.01")
@@ -784,6 +798,22 @@ class LabSessionTest {
     }
     assertEquals(FrameContext.MAX_RINGS, rig.lab.rings(1280, 720).size());
     assertFalse(rig.lab.stopped());
+  }
+
+  @Test
+  @Krav("FX_R16.10")
+  void theLabsFrameIsDrawnInTheColoursForThePlayersColourVision() {
+    Rig rig = shipped();
+    rig.lab.controls().set(Control.THRUST, true);
+    rig.lab.frame(FRAME);
+    for (ColourVision vision : ColourVision.values()) {
+      FrameContext frame = rig.lab.frame(1280, 720, vision);
+      assertEquals(vision, frame.colours(), "the frame carries the colours it was given");
+      assertFalse(frame.lights().isEmpty(), "and the engine's light");
+    }
+    rig.lab.close();
+    assertEquals(
+        ColourVision.RED_GREEN, rig.lab.frame(1280, 720, ColourVision.RED_GREEN).colours());
   }
 
   @Test

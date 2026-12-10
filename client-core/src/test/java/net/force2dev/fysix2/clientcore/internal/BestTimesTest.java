@@ -64,7 +64,8 @@ class BestTimesTest {
   }
 
   private static List<String> race(BestTimes times, RuleSet rules, double seconds) {
-    return times.afterRace(LEVEL, "race", rules, List.of(done(seconds)), List.of(false), SWEDISH);
+    return times.afterRace(
+        LEVEL, "race", rules, List.of(done(seconds)), List.of(false), List.of(), SWEDISH);
   }
 
   @Test
@@ -114,11 +115,18 @@ class BestTimesTest {
             MODERN,
             List.of(done(30), new RaceStatus(3, 5, false, 90)),
             List.of(true, false),
+            List.of(),
             SWEDISH));
     assertTrue(home.files.isEmpty(), "nothing written");
     // The fastest of two players is the one kept.
     times.afterRace(
-        LEVEL, "race", MODERN, List.of(done(55), done(48)), List.of(false, false), SWEDISH);
+        LEVEL,
+        "race",
+        MODERN,
+        List.of(done(55), done(48)),
+        List.of(false, false),
+        List.of(),
+        SWEDISH);
     assertEquals(48, times.best(LEVEL, "race", "modern").seconds());
   }
 
@@ -161,6 +169,34 @@ class BestTimesTest {
         times.notice(english));
     assertEquals(
         List.of("Best time on this level (Klassisk): 61.0 s  (modified rules)  New record!"),
-        times.afterRace(LEVEL, "race", CLASSIC, List.of(done(61)), List.of(false), english));
+        times.afterRace(
+            LEVEL, "race", CLASSIC, List.of(done(61)), List.of(false), List.of(), english));
+  }
+
+  @Test
+  @Krav("FX_R09.06")
+  void aNewBestTimeKeepsTheGhostOfTheFastestPlayersLapAndASlowerOneLeavesIt() {
+    MemoryHome home = new MemoryHome();
+    BestTimes times = new BestTimes(home, LOG);
+    List<net.force2dev.fysix2.format.api.RecordsDef.Sample> slow =
+        List.of(new net.force2dev.fysix2.format.api.RecordsDef.Sample(0, 1, 1, 0));
+    List<net.force2dev.fysix2.format.api.RecordsDef.Sample> fast =
+        List.of(new net.force2dev.fysix2.format.api.RecordsDef.Sample(0, 2, 2, 0));
+    List<net.force2dev.fysix2.format.api.RecordsDef.Sample> bot =
+        List.of(new net.force2dev.fysix2.format.api.RecordsDef.Sample(0, 3, 3, 0));
+    times.afterRace(
+        LEVEL,
+        "race",
+        MODERN,
+        List.of(done(55), done(48), done(30)),
+        List.of(false, false, true),
+        List.of(slow, fast, bot),
+        SWEDISH);
+    assertEquals(fast, times.best(LEVEL, "race", "modern").ghost(), "the fastest person's");
+    // Kept in the file, and read again in the next run.
+    assertEquals(fast, new BestTimes(home, LOG).best(LEVEL, "race", "modern").ghost());
+    times.afterRace(
+        LEVEL, "race", MODERN, List.of(done(60)), List.of(false), List.of(slow), SWEDISH);
+    assertEquals(fast, times.best(LEVEL, "race", "modern").ghost(), "a slower lap leaves it");
   }
 }

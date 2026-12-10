@@ -11,6 +11,7 @@ import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.editorcore.api.ObjectKind;
 import net.force2dev.fysix2.editorcore.api.Schema;
 import net.force2dev.fysix2.editorcore.api.SchemaField;
+import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.PathDef;
 import net.force2dev.fysix2.format.api.Point;
@@ -215,9 +216,11 @@ final class PropertyRows {
     }
   }
 
-  /** How the points of a record are counted: a path's are points, a polygon's corners. */
+  /**
+   * How the points of a record are counted: a path's and decor's are points, a polygon's corners.
+   */
   private static String pointsWord(Class<?> type) {
-    return type == PathDef.class ? "editor.points" : "editor.corners";
+    return type == PathDef.class || type == DecorDef.class ? "editor.points" : "editor.corners";
   }
 
   /**
@@ -246,7 +249,10 @@ final class PropertyRows {
     } else if (value instanceof List<?> list && field.elementType() == Point.class) {
       text =
           texts.format(
-              field.type().equals("PathDef") ? "editor.points" : "editor.corners", list.size());
+              field.type().equals("PathDef") || field.type().equals("DecorDef")
+                  ? "editor.points"
+                  : "editor.corners",
+              list.size());
     } else if (value instanceof List<?> list) {
       text = format(list.size());
     } else if (!field.choices().isEmpty()) {

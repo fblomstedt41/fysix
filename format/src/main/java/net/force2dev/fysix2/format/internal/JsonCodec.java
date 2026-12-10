@@ -61,36 +61,45 @@ public final class JsonCodec {
    */
   public static <T> T read(
       InputStream in, String source, Class<T> type, List<Migration> migrations, int current) {
+    return read(in, source, type, migrations, current, null, List.of(), 0);
+  }
+
+  /**
+   * Reads a versioned document that holds a versioned document of another kind in one of its
+   * fields, migrating each to its current version first: a building block holds a level, which
+   * follows the level format's migrations (docs/adr/0106).
+   *
+   * @param in the JSON text
+   * @param source name used in error messages
+   * @param type the record type of the current version
+   * @param migrations the migrations available for the document, one per old version
+   * @param current the version of the document that the game reads and writes
+   * @param field the field holding the inner document; null for none
+   * @param fieldMigrations the migrations of the inner document
+   * @param fieldCurrent the version of the inner document that the game reads and writes
+   * @param <T> the record type
+   * @return the document as a record
+   * @throws FormatException naming the source and the field when the document cannot be used
+   */
+  public static <T> T read(
+      InputStream in,
+      String source,
+      Class<T> type,
+      List<Migration> migrations,
+      int current,
+      String field,
+      List<Migration> fieldMigrations,
+      int fieldCurrent) {
     try {
       JsonNode tree = MAPPER.readTree(in);
       if (tree == null || !tree.isObject()) {
         throw new FormatException(source, "the file must contain a JSON object");
       }
       finite(tree, "", source);
-      JsonNode versionNode = tree.get("formatVersion");
-      if (versionNode == null || !versionNode.isInt()) {
-        throw new FormatException(source, "formatVersion: missing or not a whole number");
-      }
-      int version = versionNode.asInt();
-      if (version < 1) {
-        throw new FormatException(source, "formatVersion: " + version + " is not a version");
-      }
-      if (version > current) {
-        throw new FormatException(
-            source,
-            "formatVersion: the file is version "
-                + version
-                + " but this game reads up to version "
-                + current
-                + "; it was made by a newer game");
-      }
-      while (version < current) {
-        tree = migrate(tree, version, migrations, source);
-        version++;
-        // The document is now of the next version, whatever the migration did to the number.
-        if (tree instanceof ObjectNode object) {
-          object.put("formatVersion", version);
-        }
+      tree = upgrade(tree, "", migrations, current, source);
+      if (field != null && tree.get(field) instanceof ObjectNode inner) {
+        ((ObjectNode) tree)
+            .set(field, upgrade(inner, field + ".", fieldMigrations, fieldCurrent, source));
       }
       nulls(tree, type, "", source);
       return MAPPER.treeToValue(tree, type);
@@ -250,19 +259,55 @@ public final class JsonCodec {
     return Object.class;
   }
 
+  /**
+   * Brings a document of an old version up to the current one, naming its version field by the path
+   * it has in the file.
+   */
+  private static JsonNode upgrade(
+      JsonNode document, String path, List<Migration> migrations, int current, String source) {
+    JsonNode tree = document;
+    JsonNode versionNode = tree.get("formatVersion");
+    if (versionNode == null || !versionNode.isInt()) {
+      throw new FormatException(source, path + "formatVersion: missing or not a whole number");
+    }
+    int version = versionNode.asInt();
+    if (version < 1) {
+      throw new FormatException(source, path + "formatVersion: " + version + " is not a version");
+    }
+    if (version > current) {
+      throw new FormatException(
+          source,
+          path
+              + "formatVersion: the file is version "
+              + version
+              + " but this game reads up to version "
+              + current
+              + "; it was made by a newer game");
+    }
+    while (version < current) {
+      tree = migrate(tree, version, migrations, path, source);
+      version++;
+      // The document is now of the next version, whatever the migration did to the number.
+      if (tree instanceof ObjectNode object) {
+        object.put("formatVersion", version);
+      }
+    }
+    return tree;
+  }
+
   private static JsonNode migrate(
-      JsonNode tree, int version, List<Migration> migrations, String source) {
+      JsonNode tree, int version, List<Migration> migrations, String path, String source) {
     for (Migration migration : migrations) {
       if (migration.from() == version) {
         try {
           return migration.apply(tree);
         } catch (IllegalArgumentException e) {
-          throw new FormatException(source, e.getMessage());
+          throw new FormatException(source, path + e.getMessage());
         }
       }
     }
     throw new FormatException(
-        source, "formatVersion: no migration from version " + version + " is available");
+        source, path + "formatVersion: no migration from version " + version + " is available");
   }
 
   private static String fieldPath(JsonMappingException e) {

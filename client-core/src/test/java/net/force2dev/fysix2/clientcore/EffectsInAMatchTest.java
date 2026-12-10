@@ -76,6 +76,7 @@ class EffectsInAMatchTest {
         s.textScale(),
         s.colourVision(),
         s.fewerFlashes(),
+        s.ghost(),
         s.grid());
   }
 

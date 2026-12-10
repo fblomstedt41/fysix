@@ -1,15 +1,20 @@
 package net.force2dev.fysix2.format.internal;
 
+import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import net.force2dev.fysix2.format.api.BeamDef;
+import net.force2dev.fysix2.format.api.BlockDef;
 import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.CampaignDef;
 import net.force2dev.fysix2.format.api.FormatException;
+import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.HomingDef;
 import net.force2dev.fysix2.format.api.LaidMineDef;
+import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.LooksDef;
 import net.force2dev.fysix2.format.api.MissionDef;
 import net.force2dev.fysix2.format.api.MotherDef;
 import net.force2dev.fysix2.format.api.MusicDef;
@@ -20,6 +25,7 @@ import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.SoundDef;
+import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.SpreadDef;
 import net.force2dev.fysix2.format.api.TextsDef;
 import net.force2dev.fysix2.format.api.TuningSet;
@@ -696,11 +702,145 @@ public final class DataChecks {
               && s.kills() >= 0
               && s.losses() >= 0
               && s.ownCrashes() >= 0
-              && notNegative(s.flightSeconds()),
+              && notNegative(s.flightSeconds())
+              && s.stuntPoints() >= 0,
           source,
           where + "stats: counts not negative, and no more wins than matches");
+      ProfilesDef.Look look = p.look();
+      require(look != null, source, where + "look: the profile's looks");
+      require(
+          ProfilesDef.SHAPES.contains(look.shape()),
+          source,
+          where + "look.shape: one of " + ProfilesDef.SHAPES);
+      require(
+          ProfilesDef.FLAMES.contains(look.flame()),
+          source,
+          where + "look.flame: one of " + ProfilesDef.FLAMES);
+      require(
+          ProfilesDef.EXPLOSIONS.contains(look.explosion()),
+          source,
+          where + "look.explosion: one of " + ProfilesDef.EXPLOSIONS);
     }
     return profiles;
+  }
+
+  /**
+   * Checks a building block (FX_R11.13, docs/adr/0106): its name, its objects of the current level
+   * format, at least one, each named but the start points, and no two of one name.
+   *
+   * @param block the block read
+   * @param source the file's name, for the message
+   * @return the same block
+   * @throws FormatException naming the first field that is wrong
+   */
+  public static BlockDef block(BlockDef block, String source) {
+    String name = block.name();
+    if (name == null || name.isBlank() || name.length() > BlockDef.LONGEST_NAME) {
+      throw new FormatException(
+          source, "name: 1 to " + BlockDef.LONGEST_NAME + " characters, not only spaces");
+    }
+    LevelDef parts = block.parts();
+    if (parts.formatVersion() != FormatVersion.LEVEL) {
+      throw new FormatException(
+          source,
+          "parts.formatVersion: a block's objects are of level format "
+              + FormatVersion.LEVEL
+              + ", not "
+              + parts.formatVersion());
+    }
+    if (!(parts.width() >= 0) || !(parts.height() >= 0)) {
+      throw new FormatException(source, "parts.width, parts.height: the box round the objects");
+    }
+    List<String> names = new ArrayList<>();
+    int objects = parts.spawns().size();
+    for (RecordComponent component : LevelDef.class.getRecordComponents()) {
+      if (component.getType() != List.class || component.getName().equals("modes")) {
+        continue;
+      }
+      List<?> list;
+      try {
+        list = (List<?>) component.getAccessor().invoke(parts);
+      } catch (ReflectiveOperationException e) {
+        throw new IllegalStateException("a block's objects cannot be read", e);
+      }
+      for (Object object : list) {
+        if (!(object instanceof Record record) || object instanceof SpawnDef) {
+          continue;
+        }
+        for (RecordComponent field : record.getClass().getRecordComponents()) {
+          if (field.getName().equals("id") && field.getType() == String.class) {
+            String id;
+            try {
+              id = (String) field.getAccessor().invoke(record);
+            } catch (ReflectiveOperationException e) {
+              throw new IllegalStateException("a block's objects cannot be read", e);
+            }
+            if (id == null || id.isBlank() || names.contains(id)) {
+              throw new FormatException(
+                  source,
+                  "parts."
+                      + component.getName()
+                      + "["
+                      + id
+                      + "].id: every object of a block has a name no other of its objects has");
+            }
+            names.add(id);
+            objects++;
+          }
+        }
+      }
+    }
+    if (objects == 0) {
+      throw new FormatException(source, "parts: at least one object");
+    }
+    return block;
+  }
+
+  /**
+   * Checks what unlocks the looks (FX_R13.12, docs/adr/0106): every look of the game named once, of
+   * a kind the game has, the standard ones open from the start and every number not negative.
+   *
+   * @param looks the file's looks
+   * @param source the file's name, for the message
+   * @return the same looks
+   * @throws FormatException naming the first look that is wrong
+   */
+  public static LooksDef looks(LooksDef looks, String source) {
+    require(looks.looks() != null, source, "looks: a list of every look");
+    java.util.List<String> seen = new java.util.ArrayList<>();
+    for (int i = 0; i < looks.looks().size(); i++) {
+      LooksDef.Look look = looks.looks().get(i);
+      String where = "looks[" + i + "].";
+      require(look != null, source, where + ": a look");
+      require(
+          LooksDef.KINDS.contains(look.kind()),
+          source,
+          where + "kind: '" + look.kind() + "', one of " + LooksDef.KINDS);
+      require(
+          LooksDef.ids(look.kind()).contains(look.id()),
+          source,
+          where + "id: '" + look.id() + "', one of " + LooksDef.ids(look.kind()));
+      require(
+          !seen.contains(look.kind() + "." + look.id()),
+          source,
+          where + "id: '" + look.id() + "' is named twice");
+      seen.add(look.kind() + "." + look.id());
+      require(look.stars() >= 0, source, where + "stars: not negative");
+      require(look.stunts() >= 0, source, where + "stunts: not negative");
+      require(
+          !look.id().equals(ProfilesDef.STANDARD) || (look.stars() == 0 && look.stunts() == 0),
+          source,
+          where + "the standard look is open from the start: 0 stars and 0 stunts");
+    }
+    for (String kind : LooksDef.KINDS) {
+      for (String id : LooksDef.ids(kind)) {
+        require(
+            seen.contains(kind + "." + id),
+            source,
+            "looks: the " + kind + " '" + id + "' is missing");
+      }
+    }
+    return looks;
   }
 
   /**

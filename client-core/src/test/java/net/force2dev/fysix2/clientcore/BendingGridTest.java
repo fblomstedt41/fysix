@@ -134,6 +134,7 @@ class BendingGridTest {
         s.textScale(),
         s.colourVision(),
         s.fewerFlashes(),
+        s.ghost(),
         grid);
   }
 

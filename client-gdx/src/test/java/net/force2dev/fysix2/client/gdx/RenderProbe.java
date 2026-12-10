@@ -73,9 +73,13 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *   <li>{@code world.png}: the scene after the world stage only
  *   <li>{@code norings.png}: world and distortion with no shockwave fronts
  *   <li>{@code distorted.png}: world and distortion with one front, without glow
- *   <li>{@code chain.png}: the program's standard chain (world, distortion, glow) with one front
+ *   <li>{@code chain.png}: the program's standard chain (world, light, distortion, glow) with one
+ *       front, the two lights of {@code lit.png} with the shipped haze, and the shipped glow
  *   <li>{@code screen.png}: the same frame presented at screen size with an interface marker drawn
  *       last, right on the shockwave front
+ *   <li>{@code chain-flat.png}, {@code chain-unlit.png}, {@code chain-noglow.png}: the frame of
+ *       {@code chain.png} through the same chain without its front, without its lights, and without
+ *       its glow
  *   <li>{@code lab.png}, {@code lab-dense.png}, {@code lab-wide.png}: the flight lab drawn by the
  *       program's own code from the probe's frozen data: at the start zoom, on a screen twice as
  *       dense, and zoomed out with the zoom key
@@ -94,6 +98,8 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       disc of each player's colour and the red, in the colours for each colour vision (FX_R16.10)
  *   <li>{@code glow-tight.png}, {@code glow-wide.png}: the scene through the glow stage, with its
  *       tight step only and with its wide step only (FX_R14.12)
+ *   <li>{@code flash.png}: an explosion's flash at its first brightness with player 2's ship on its
+ *       middle, through the standard chain with the light and glow the game ships (FX_R14.17)
  *   <li>{@code game-enemies-redGreen.png}: the enemies' picture in the colours for red-green colour
  *       vision, chosen in the settings menu (FX_R16.10)
  *   <li>{@code timing-game.properties}: the mean frame time at 1920x1080 of the light probe's game
@@ -172,6 +178,8 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *   <li>{@code game-briefing.png}, {@code game-map.png}, {@code game-tutorial.png}: the tutorial's
  *       briefing a second into being typed out, the map of its level, and its first step six
  *       seconds in
+ *   <li>{@code game-map-bodies.txt}: where {@code game-map.png}'s bodies filled in the solid blue
+ *       lie, and how strongly they are drawn
  * </ul>
  *
  * <p>The images that have a reference are those {@code GameRenderTest}, {@code FlightLabRenderTest}
@@ -242,6 +250,12 @@ public final class RenderProbe extends ApplicationAdapter {
       renderTeamEditor();
       renderMotherEditor();
       renderAtmosphereEditor();
+      renderDecor();
+      renderDecorEditor();
+      renderBlockEditor();
+      renderGhost();
+      renderLooks();
+      renderJoined();
       Files.write(outputDir.resolve(LAYOUT_REPORT), layout);
       measureFullChain();
     } catch (IOException e) {
@@ -267,11 +281,11 @@ public final class RenderProbe extends ApplicationAdapter {
         List.of(new WorldStage(new ProbeScene()), new LightStage()));
     save(
         "glow-tight.png",
-        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), new Glow(1f, 0f, GLOW_THRESHOLD, 0f)),
+        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), step(1f, 0f)),
         List.of(new WorldStage(new ProbeScene()), new GlowStage(WIDTH, HEIGHT)));
     save(
         "glow-wide.png",
-        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), new Glow(0f, 1f, GLOW_THRESHOLD, 0f)),
+        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), step(0f, 1f)),
         List.of(new WorldStage(new ProbeScene()), new GlowStage(WIDTH, HEIGHT)));
     // The colours for each colour vision (FX_R16.10): a filled disc of each player's colour and
     // the red, drawn by the program's painter in the colours the frame carries.
@@ -287,14 +301,138 @@ public final class RenderProbe extends ApplicationAdapter {
           new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), Glow.NONE, vision),
           List.of(new WorldStage(swatches)));
     }
+    renderFlash();
+    // The full chain as the game draws it (bildgranskare W9 A, D2): the front, the two lights of
+    // lit.png with the shipped haze, and the shipped glow; and the same frame without each stage's
+    // part, so that a test can see each stage act on its own.
+    FrameContext full = chainFrame();
     RenderPipeline standard = RenderPipeline.standard(WIDTH, HEIGHT, new ProbeScene());
     try {
-      standard.render(wave);
+      standard.render(full);
       write("chain.png", standard.readPixels());
       write("screen.png", presented(standard));
+      standard.render(
+          new FrameContext(WIDTH, HEIGHT, List.of(), full.lights(), full.glow(), full.colours()));
+      write("chain-flat.png", standard.readPixels());
+      standard.render(
+          new FrameContext(WIDTH, HEIGHT, full.rings(), List.of(), full.glow(), full.colours()));
+      write("chain-unlit.png", standard.readPixels());
+      Glow none = full.glow();
+      standard.render(
+          new FrameContext(
+              WIDTH,
+              HEIGHT,
+              full.rings(),
+              full.lights(),
+              new Glow(0f, 0f, none.threshold(), none.tightSpread(), none.wideSpread()),
+              full.colours()));
+      write("chain-noglow.png", standard.readPixels());
     } finally {
       standard.dispose();
     }
+  }
+
+  /**
+   * The frame of {@code chain.png} and {@code screen.png}: the front of {@code distorted.png}, the
+   * lights of {@code lit.png} with the shipped haze, and the shipped glow.
+   */
+  private static FrameContext chainFrame() {
+    ClientTuning tuning = shippedTuning();
+    List<Light> lights = new ArrayList<>();
+    for (Light light : LIGHTS) {
+      lights.add(
+          new Light(
+              light.x(),
+              light.y(),
+              light.reach(),
+              light.colour(),
+              light.strength(),
+              (float) tuning.lightHaze()));
+    }
+    return new FrameContext(
+        WIDTH,
+        HEIGHT,
+        List.of(new Ring(RING_X, RING_Y, RING_RADIUS, 18f, 14f)),
+        lights,
+        Lights.glow(tuning));
+  }
+
+  /** The middle of the flash in {@code flash.png}, and of player 2's ship on it. */
+  static final float FLASH_X = WIDTH / 2f;
+
+  static final float FLASH_Y = HEIGHT / 2f;
+
+  /**
+   * The flash's radius in {@code flash.png}: larger than the 108 px of the flash that hid player 2
+   * in W9's first {@code game-light.png} (bildgranskare W9 A, O1), so that the glow inside it is
+   * all it can be.
+   */
+  static final float FLASH_RADIUS = 150f;
+
+  /**
+   * Player 2's ship in {@code flash.png}: a closed outline about the flash's middle, nose right.
+   */
+  static final float[] FLASH_SHIP = {
+    FLASH_X + 18f,
+    FLASH_Y,
+    FLASH_X - 12f,
+    FLASH_Y + 11f,
+    FLASH_X - 6f,
+    FLASH_Y,
+    FLASH_X - 12f,
+    FLASH_Y - 11f
+  };
+
+  /**
+   * An explosion's flash at its first brightness, as the game draws it, a filled white disc, with
+   * player 2's ship on its middle, its engine thrusting; through the standard chain with the
+   * explosion's and the engine's light and the glow as the game ships them (FX_R14.17).
+   */
+  private void renderFlash() {
+    ClientTuning tuning = shippedTuning();
+    DrawListPainter painter = new DrawListPainter();
+    DrawList list = new DrawList(1.6f);
+    list.add(new DrawList.Disc(FLASH_X, FLASH_Y, FLASH_RADIUS, true, Palette.WHITE, 1f));
+    list.add(new DrawList.Polyline(FLASH_SHIP, true, Palette.YELLOW, 1f));
+    painter.show(list);
+    List<Light> lights =
+        List.of(
+            new Light(
+                FLASH_X,
+                FLASH_Y,
+                (float) (FLASH_RADIUS * tuning.lightExplosionReach()),
+                Palette.YELLOW,
+                (float) tuning.lightExplosion(),
+                (float) tuning.lightHaze()),
+            new Light(
+                FLASH_X - 18f,
+                FLASH_Y,
+                (float) tuning.lightEngineReach(),
+                Palette.YELLOW,
+                (float) tuning.lightEngine(),
+                (float) tuning.lightHaze()));
+    RenderPipeline pipeline = RenderPipeline.standard(WIDTH, HEIGHT, painter);
+    try {
+      pipeline.render(new FrameContext(WIDTH, HEIGHT, List.of(), lights, Lights.glow(tuning)));
+      write("flash.png", pipeline.readPixels());
+    } finally {
+      pipeline.dispose();
+    }
+  }
+
+  /** The client's values as the game ships them. */
+  private static ClientTuning shippedTuning() {
+    return new ClientTuning(
+        Formats.readTuning(
+            new java.io.ByteArrayInputStream(asset("data/tuning.json")), "tuning.json"));
+  }
+
+  /**
+   * The glow's steps by the given amounts, at the fixed scene's threshold and the shipped spreads.
+   */
+  private static Glow step(float tight, float wide) {
+    Glow shipped = Lights.glow(shippedTuning());
+    return new Glow(tight, wide, GLOW_THRESHOLD, shipped.tightSpread(), shipped.wideSpread());
   }
 
   /** The colours of the swatches in {@code colours-*.png}, left to right. */
@@ -528,9 +666,12 @@ public final class RenderProbe extends ApplicationAdapter {
     RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
     TextPainter text = new TextPainter();
     try {
-      FrameContext frame = lab.frame(width, height);
+      FrameContext frame = lab.frame(width, height, ColourVision.NORMAL);
       pipeline.render(
-          flat ? new FrameContext(width, height, List.of(), frame.lights(), frame.glow()) : frame);
+          flat
+              ? new FrameContext(
+                  width, height, List.of(), frame.lights(), frame.glow(), frame.colours())
+              : frame);
       if (!withInterface) {
         write(file, pipeline.readPixels());
       } else if (lab.stopped()) {
@@ -741,6 +882,212 @@ public final class RenderProbe extends ApplicationAdapter {
       throw new IllegalStateException("the probe gave no body air: " + editor.status());
     }
     renderEditorScreen(editor, "editor-atmosphere.png");
+  }
+
+  /** The probe's own levels in place of the first duel level, Tvillingarna. */
+  private static LabSession.Assets replacing(String probe) {
+    return path -> path.equals("levels/tvillingarna.json") ? asset("probe/" + probe) : asset(path);
+  }
+
+  /** A player's own files kept in memory, which the probe can write and read again. */
+  private static class MemoryFiles implements HomeFiles {
+    private final Map<String, byte[]> files = new java.util.LinkedHashMap<>();
+
+    MemoryFiles with(String name, String content) {
+      files.put(name, content.getBytes(StandardCharsets.UTF_8));
+      return this;
+    }
+
+    @Override
+    @SuppressWarnings("ReturnsNullCollection") // HomeFiles: null means no such file.
+    public byte[] read(String name) {
+      return files.get(name);
+    }
+
+    @Override
+    public boolean write(String name, byte[] content) {
+      files.put(name, content);
+      return true;
+    }
+
+    @Override
+    public List<String> list(String folder) {
+      List<String> names = new ArrayList<>();
+      for (String name : files.keySet()) {
+        if (name.startsWith(folder + "/")) {
+          names.add(name.substring(folder.length() + 1));
+        }
+      }
+      return names;
+    }
+
+    @Override
+    public String setAside(String name) {
+      return name;
+    }
+
+    @Override
+    public boolean delete(String name) {
+      return files.remove(name) != null;
+    }
+  }
+
+  /**
+   * W9 part E's decor (docs/adr/0106): a probe level with a nebula and ridges behind the field, a
+   * girder in front of it, a planet and a pillar; the two players fly up a little, so that the
+   * layers have moved against the camera at their own speeds.
+   */
+  private void renderDecor() {
+    GameSession decor = openGame(replacing("decor.json"));
+    press(decor, "Enter");
+    select(decor, "Starta");
+    press(decor, "Enter");
+    decor.input().keyDown("Up");
+    decor.input().keyDown("W");
+    for (int f = 0; f < 70; f++) {
+      decor.frame(1.0 / 60);
+    }
+    decor.input().keyUp("Up");
+    decor.input().keyUp("W");
+    if (decor.view().shipCount() < 2) {
+      throw new IllegalStateException("the decor probe has no duel");
+    }
+    renderGameScreen(decor, 1280, 720, "game-decor.png");
+  }
+
+  /** The decor probe's level in the editor, the nebula chosen and the back decor's tool in hand. */
+  private void renderDecorEditor() {
+    GameSession game = openGame(replacing("decor.json"));
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    editor.open(editor.levels().indexOf("levels/tvillingarna.json"));
+    if (editor.level().decor().isEmpty()) {
+      throw new IllegalStateException("the editor shows no decor: " + editor.status());
+    }
+    choose(editor, "nebulosa");
+    renderEditorScreen(editor, "editor-decor.png");
+  }
+
+  /**
+   * The building block tool (docs/adr/0106): the decor probe's pillar and planet chosen and saved
+   * as a block, the panel listing it, and the block put in again beside them.
+   */
+  private void renderBlockEditor() {
+    MemoryFiles home = new MemoryFiles();
+    GameSession game = openGame(replacing("decor.json"), home);
+    game.frame(1.0 / 60);
+    select(game, "Editor");
+    press(game, "Enter");
+    EditorSession editor = game.editor();
+    editor.open(editor.levels().indexOf("levels/tvillingarna.json"));
+    choose(editor, "pelare");
+    editor.tool(EditorSession.Tool.BLOCK);
+    editor.enter("blockName", "Pelaren");
+    editor.choose("blockSave", 0);
+    editor.choose("block", 0);
+    if (home.list("byggblock").isEmpty()) {
+      throw new IllegalStateException("the probe saved no block: " + editor.status());
+    }
+    renderEditorScreen(editor, "editor-block.png");
+  }
+
+  /** The best lap's ghost on Runt planeten: it flies ahead of player 1, who has just set off. */
+  private static final String GHOST_RECORDS =
+      "{ \"formatVersion\" : 2, \"records\" : [ { \"level\" : \"levels/runt-planeten.json\","
+          + " \"mode\" : \"race\", \"rules\" : \"modern\", \"changedRules\" : false, \"seconds\" :"
+          + " 61.5, \"ghost\" : [ { \"t\" : 0.0, \"x\" : 1000.0, \"y\" : 2700.0, \"heading\" : 0.44 }, { \"t\" : 0.1, \"x\" : 1030.0, \"y\" : 2714.0, \"heading\" : 0.44 }, { \"t\" : 0.2, \"x\" : 1060.0, \"y\" : 2728.0, \"heading\" : 0.44 }, { \"t\" : 0.3, \"x\" : 1090.0, \"y\" : 2742.0, \"heading\" : 0.44 }, { \"t\" : 0.4, \"x\" : 1120.0, \"y\" : 2756.0, \"heading\" : 0.44 }, { \"t\" : 0.5, \"x\" : 1150.0, \"y\" : 2770.0, \"heading\" : 0.44 }, { \"t\" : 0.6, \"x\" : 1180.0, \"y\" : 2784.0, \"heading\" : 0.44 }, { \"t\" : 0.7, \"x\" : 1210.0, \"y\" : 2798.0, \"heading\" : 0.44 }, { \"t\" : 0.8, \"x\" : 1240.0, \"y\" : 2812.0, \"heading\" : 0.44 }, { \"t\" : 0.9, \"x\" : 1270.0, \"y\" : 2826.0, \"heading\" : 0.44 }, { \"t\" : 1.0, \"x\" : 1300.0, \"y\" : 2840.0, \"heading\" : 0.44 }, { \"t\" : 1.1, \"x\" : 1330.0, \"y\" : 2854.0, \"heading\" : 0.44 }, { \"t\" : 1.2, \"x\" : 1360.0, \"y\" : 2868.0, \"heading\" : 0.44 }, { \"t\" : 1.3, \"x\" : 1390.0, \"y\" : 2882.0, \"heading\" : 0.44 }, { \"t\" : 1.4, \"x\" : 1420.0, \"y\" : 2896.0, \"heading\" : 0.44 }, { \"t\" : 1.5, \"x\" : 1450.0, \"y\" : 2910.0, \"heading\" : 0.44 }, { \"t\" : 1.6, \"x\" : 1480.0, \"y\" : 2924.0, \"heading\" : 0.44 }, { \"t\" : 1.7, \"x\" : 1510.0, \"y\" : 2938.0, \"heading\" : 0.44 }, { \"t\" : 1.8, \"x\" : 1540.0, \"y\" : 2952.0, \"heading\" : 0.44 }, { \"t\" : 1.9, \"x\" : 1570.0, \"y\" : 2966.0, \"heading\" : 0.44 }, { \"t\" : 2.0, \"x\" : 1600.0, \"y\" : 2980.0, \"heading\" : 0.44 }, { \"t\" : 2.1, \"x\" : 1630.0, \"y\" : 2994.0, \"heading\" : 0.44 }, { \"t\" : 2.2, \"x\" : 1660.0, \"y\" : 3008.0, \"heading\" : 0.44 }, { \"t\" : 2.3, \"x\" : 1690.0, \"y\" : 3022.0, \"heading\" : 0.44 }, { \"t\" : 2.4, \"x\" : 1720.0, \"y\" : 3036.0, \"heading\" : 0.44 }, { \"t\" : 2.5, \"x\" : 1750.0, \"y\" : 3050.0, \"heading\" : 0.44 }, { \"t\" : 2.6, \"x\" : 1780.0, \"y\" : 3064.0, \"heading\" : 0.44 }, { \"t\" : 2.7, \"x\" : 1810.0, \"y\" : 3078.0, \"heading\" : 0.44 }, { \"t\" : 2.8, \"x\" : 1840.0, \"y\" : 3092.0, \"heading\" : 0.44 }, { \"t\" : 2.9, \"x\" : 1870.0, \"y\" : 3106.0, \"heading\" : 0.44 }, { \"t\" : 3.0, \"x\" : 1900.0, \"y\" : 3120.0, \"heading\" : 0.44 } ] } ] }";
+
+  /**
+   * W9 part E's ghost of the best lap (FX_R09.06): a race from the menu on a level whose best time
+   * kept a ghost, the ghost faint in player 1's colour ahead of the players.
+   */
+  private void renderGhost() {
+    MemoryFiles home = new MemoryFiles().with("rekord.json", GHOST_RECORDS);
+    GameSession race = openGame(RenderProbe::asset, home);
+    race.frame(1.0 / 60);
+    press(race, "Enter");
+    select(race, "Läge");
+    press(race, "Right");
+    select(race, "Starta");
+    press(race, "Enter");
+    for (int f = 0; f < 90; f++) {
+      race.frame(1.0 / 60);
+    }
+    renderGameScreen(race, 1280, 720, "game-ghost.png");
+  }
+
+  /**
+   * W9 part E's looks (FX_R13.12): a profile with six stars and 7000 points of aerobatics wears the
+   * fins, the flame in its own colour and the ring explosion, on an open field of its own beside
+   * player 2 in the standard looks; both burn their engines.
+   */
+  private void renderLooks() {
+    String profiles =
+        "{ \"formatVersion\" : 2, \"profiles\" : [ { \"name\" : \"Ada\", \"colour\" : \"green\","
+            + " \"controls\" : { \"device\" : \"keyboard\", \"steering\" : \"turn\", \"keys\" : {"
+            + " \"TURN_LEFT\" : \"Left\", \"TURN_RIGHT\" : \"Right\", \"THRUST\" : \"Up\", \"FIRE\" :"
+            + " \".\" } }, \"stats\" : { \"matches\" : 9, \"wins\" : 4, \"shotsFired\" : 0, \"hits\" : 0,"
+            + " \"kills\" : 0, \"losses\" : 0, \"ownCrashes\" : 0, \"flightSeconds\" : 900,"
+            + " \"stuntPoints\" : 7000 }, \"look\" : { \"shape\" : \"fins\", \"flame\" : \"player\","
+            + " \"explosion\" : \"ring\" } } ] }";
+    String progress =
+        "{ \"formatVersion\" : 1, \"won\" : [ { \"player\" : \"Ada\", \"mission\" :"
+            + " \"missions/ovningen.json\", \"stars\" : 3 }, { \"player\" : \"Ada\", \"mission\" :"
+            + " \"missions/slungan.json\", \"stars\" : 3 } ] }";
+    MemoryFiles home =
+        new MemoryFiles().with("profiler.json", profiles).with("framsteg.json", progress);
+    GameSession game = openGame(replacing("looks.json"), home);
+    game.frame(1.0 / 60);
+    press(game, "Enter");
+    selectNth(game, "Spelare 1", 1);
+    press(game, "Right");
+    select(game, "Starta");
+    press(game, "Enter");
+    // Both zoom in, so that the fins show at the ships' size.
+    game.input().keyDown("L");
+    game.input().keyDown("2");
+    for (int f = 0; f < 60; f++) {
+      game.frame(1.0 / 60);
+    }
+    game.input().keyUp("L");
+    game.input().keyUp("2");
+    game.input().keyDown("Up");
+    game.input().keyDown("W");
+    for (int f = 0; f < 40; f++) {
+      game.frame(1.0 / 60);
+    }
+    renderGameScreen(game, 1280, 720, "game-looks.png");
+  }
+
+  /**
+   * W9 part E's split screens that join (FX_R08.17): two players far apart on an open field fly
+   * toward each other; their panes join into one when they are close enough for one view.
+   */
+  private void renderJoined() {
+    GameSession game = openGame(replacing("join.json"));
+    press(game, "Enter");
+    select(game, "Starta");
+    press(game, "Enter");
+    game.frame(1.0 / 60);
+    if (game.panes(1280, 720).size() < 2) {
+      throw new IllegalStateException("the join probe does not start split");
+    }
+    game.input().keyDown("Up");
+    game.input().keyDown("W");
+    for (int f = 0; f < 60 * 60 && game.panes(1280, 720).size() > 1; f++) {
+      game.frame(1.0 / 60);
+    }
+    game.input().keyUp("Up");
+    game.input().keyUp("W");
+    if (game.panes(1280, 720).size() > 1) {
+      throw new IllegalStateException("the join probe's panes never joined");
+    }
+    for (int f = 0; f < 20; f++) {
+      game.frame(1.0 / 60);
+    }
+    renderGameScreen(game, 1280, 720, "game-joined.png");
   }
 
   private static String longMission(int mission) {
@@ -1325,6 +1672,7 @@ public final class RenderProbe extends ApplicationAdapter {
     mission.input().keyDown("N");
     mission.frame(1.0 / 60);
     renderGameScreen(mission, 1280, 720, "game-map.png");
+    writeFilledBodies(mission, 1280, 720, "game-map-bodies.txt");
     mission.input().keyUp("N");
     for (int f = 0; f < 60 * 4; f++) {
       mission.frame(1.0 / 60);
@@ -1878,6 +2226,36 @@ public final class RenderProbe extends ApplicationAdapter {
     renderGameScreen(game, 1280, 720, "editor-testplay.png");
   }
 
+  /**
+   * Where the bodies filled in the solid blue lie in the screen a game shows, for a test of their
+   * colour after the chain (bildgranskare W9 A, D1): a line "x y strength" for each, x from the
+   * left and y from the top, as an image's rows run.
+   */
+  private void writeFilledBodies(GameSession game, int width, int height, String file) {
+    StringBuilder lines = new StringBuilder();
+    for (GamePane pane : game.panes(width, height)) {
+      for (DrawList.Shape shape : pane.scene().shapes()) {
+        if (shape instanceof DrawList.Disc disc
+            && disc.filled()
+            && disc.colour() == Palette.SOLID
+            && disc.radius() >= 4f) {
+          lines.append(
+              String.format(
+                  Locale.ROOT,
+                  "%d %d %.3f%n",
+                  Math.round(pane.x() + disc.x()),
+                  Math.round(height - 1 - (pane.y() + disc.y())),
+                  disc.strength()));
+        }
+      }
+    }
+    try {
+      Files.writeString(outputDir.resolve(file), lines);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
   private void renderGameScreen(GameSession game, int width, int height, String file) {
     DrawListPainter painter = new DrawListPainter();
     TextPainter text = new TextPainter();
@@ -1956,11 +2334,7 @@ public final class RenderProbe extends ApplicationAdapter {
       lights.add(
           new Light(width * (i + 1) / 17f, height * (i % 4 + 1) / 5f, 300f, Palette.YELLOW, 1f));
     }
-    Glow glow =
-        Lights.glow(
-            new ClientTuning(
-                Formats.readTuning(
-                    new java.io.ByteArrayInputStream(asset("data/tuning.json")), "tuning.json")));
+    Glow glow = Lights.glow(shippedTuning());
     FrameContext context = new FrameContext(width, height, rings, lights, glow);
     RenderPipeline pipeline = RenderPipeline.standard(width, height, new ProbeScene());
     try {

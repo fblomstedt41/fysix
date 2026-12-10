@@ -362,7 +362,8 @@ public final class MissionFields {
         case MissionDef.Action.SHOW_GOAL -> List.of("show", "hide");
         case MissionDef.Action.SET_GOAL -> List.of("done", "failed");
         case MissionDef.Action.ORBIT -> List.of("start", "stop");
-        case MissionDef.Action.EXPLODE -> List.of("explosion", "wave");
+        case MissionDef.Action.EXPLODE ->
+            List.of("explosion", "wave", MissionDef.Action.WORLD_WAVE);
         case MissionDef.Action.PICKUP -> List.of("give", "take");
         case MissionDef.Action.COUNTER -> List.of("set", "add");
         case MissionDef.Action.FLAG -> List.of("set", "clear", "toggle");

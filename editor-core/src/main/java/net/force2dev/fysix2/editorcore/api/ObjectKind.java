@@ -6,6 +6,7 @@ import net.force2dev.fysix2.format.api.BodyDef;
 import net.force2dev.fysix2.format.api.CargoDef;
 import net.force2dev.fysix2.format.api.ContainerDef;
 import net.force2dev.fysix2.format.api.CrystalDef;
+import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.DoorDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.FlagDef;
@@ -68,7 +69,12 @@ public enum ObjectKind {
   /** A zone of Håll zonen (FX_R09.01.09). */
   HOLD_ZONE("holdZones", HoldZoneDef.class),
   /** A mother ship: a large ship in parts that moves by itself (FX_R07.03.17, docs/adr/0084). */
-  MOTHER_SHIP("motherShips", MotherShipDef.class);
+  MOTHER_SHIP("motherShips", MotherShipDef.class),
+  /**
+   * Decor: lines behind or in front of the play field, without physics (FX_R07.03.18, FX_R11.18,
+   * docs/adr/0106).
+   */
+  DECOR("decor", DecorDef.class);
 
   private final String listName;
   private final Class<? extends Record> type;
@@ -116,22 +122,22 @@ public enum ObjectKind {
 
   /**
    * Whether objects of this kind are drawn point by point, and their points can be added, moved and
-   * removed one by one (FX_R11.03, FX_R11.23): the polygons, and the paths, whose points are a line
-   * flown in order.
+   * removed one by one (FX_R11.03, FX_R11.23): the polygons, the paths, whose points are a line
+   * flown in order, and decor, whose points are a line drawn (FX_R11.18).
    *
-   * @return true for walls, zones and paths
+   * @return true for walls, zones, paths and decor
    */
   public boolean drawn() {
-    return polygon() || this == PATH;
+    return polygon() || this == PATH || this == DECOR;
   }
 
   /**
    * The fewest points an object of this kind that is drawn has in a level file: three corners for a
-   * polygon, two points for a path.
+   * polygon, two points for a path or decor.
    *
    * @return the least number of points; 0 for a kind that is not drawn
    */
   public int fewestPoints() {
-    return polygon() ? 3 : this == PATH ? 2 : 0;
+    return polygon() ? 3 : this == PATH || this == DECOR ? 2 : 0;
   }
 }

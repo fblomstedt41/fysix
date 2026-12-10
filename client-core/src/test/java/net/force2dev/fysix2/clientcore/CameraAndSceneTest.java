@@ -454,4 +454,50 @@ class CameraAndSceneTest {
     assertEquals(640 + 9 * 4, outline.x(0), 1e-3);
     assertEquals(1, circles, "the stone");
   }
+
+  @Test
+  @Krav("FX_R04.25")
+  void anAsteroidThatTurnsIsDrawnTurned() {
+    // An asteroid struck off its centre by a stone turns (docs/adr/0104), and its outline with it.
+    List<Point> rock = List.of(new Point(9, 0), new Point(-6, 7), new Point(-6, -7));
+    LevelDef level =
+        new LevelDef(
+            4,
+            "rocks",
+            40_000,
+            40_000,
+            List.of(),
+            List.of(),
+            List.of(
+                new net.force2dev.fysix2.format.api.FreeBodyDef(
+                    "rock", 20_000, 20_000, 0, 0, 8, 40, 15, rock),
+                new net.force2dev.fysix2.format.api.FreeBodyDef(
+                    "stone", 19_900, 20_010, 300, 0, 8, 40)),
+            List.of(new SpawnDef(5000, 5000, 0)),
+            new Point(0, 0),
+            false);
+    Simulation sim = Simulations.create(level, ClientFixtures.tuning(), 1);
+    for (int t = 0; t < 120; t++) {
+      sim.step(
+          new net.force2dev.fysix2.sim.api.TickInput(
+              t, List.of(net.force2dev.fysix2.sim.api.PlayerInput.NONE), List.of()),
+          event -> {});
+    }
+    var turned = sim.view().freeBody(0);
+    assertTrue(Math.abs(turned.angle()) > 0.1, "it turns: " + turned);
+    CameraState camera = new CameraState(turned.x(), turned.y(), 4);
+    DrawList scene =
+        SceneBuilder.build(
+            sim.view(), 0, camera, new Particles(10, 1), ClientFixtures.ship(), W, H);
+    DrawList.Polyline outline = null;
+    for (DrawList.Shape shape : scene.shapes()) {
+      if (shape.colour() == Palette.WHITE && shape instanceof DrawList.Polyline line) {
+        outline = line;
+      }
+    }
+    assertTrue(outline != null && outline.closed(), "the asteroid's outline");
+    // Its nose 9 e from its centre, turned by its angle, at 4 pixels per unit.
+    assertEquals(640 + 9 * 4 * Math.cos(turned.angle()), outline.x(0), 1e-3);
+    assertEquals(360 + 9 * 4 * Math.sin(turned.angle()), outline.y(0), 1e-3);
+  }
 }

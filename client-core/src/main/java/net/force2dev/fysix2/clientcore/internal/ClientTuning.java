@@ -18,6 +18,9 @@ public final class ClientTuning {
   private double cameraZoomOutTime;
   private double cameraZoomInTime;
   private double cameraFightDistance;
+  private double cameraJoinShare;
+  private double ghostSampleSeconds;
+  private double ghostStrength;
   private double assistPathSeconds;
   private double sandboxDistance;
   private double sandboxObjectRadius;
@@ -61,6 +64,11 @@ public final class ClientTuning {
   private double lightStarReach;
   private double lightHaze;
   private double flashCalm;
+  private double glowTightSpread;
+  private double glowWideSpread;
+  private double lightNozzle;
+  private double lightExplosionYellow;
+  private double flashCalmProtected;
   private double particleBounce;
   private double particleWakeReach;
   private double particleWakePush;
@@ -105,6 +113,9 @@ public final class ClientTuning {
         "camera.zoomOutTime",
         "camera.zoomInTime",
         "camera.fightDistance",
+        "camera.joinShare",
+        "ghost.sampleSeconds",
+        "ghost.strength",
         "assist.pathSeconds",
         "sandbox.distance",
         "sandbox.objectRadius",
@@ -148,6 +159,11 @@ public final class ClientTuning {
         "light.starReach",
         "light.haze",
         "flash.calm",
+        "glow.tightSpread",
+        "glow.wideSpread",
+        "light.nozzle",
+        "light.explosionYellow",
+        "flash.calmProtected",
         "particle.bounce",
         "particle.wakeReach",
         "particle.wakePush",
@@ -185,6 +201,9 @@ public final class ClientTuning {
           "camera.openView",
           "camera.maxView",
           "camera.fightDistance",
+          "camera.joinShare",
+          "ghost.sampleSeconds",
+          "ghost.strength",
           "assist.pathSeconds",
           "sandbox.objectRadius",
           "sandbox.objectMass",
@@ -202,7 +221,18 @@ public final class ClientTuning {
           "light.explosionReach",
           "light.starReach",
           "particle.wakeReach",
-          "dust.size");
+          "dust.size",
+          "glow.tightSpread",
+          "glow.wideSpread");
+
+  /** The values that are shares of a whole and so may not be more than 1 (FX_R19.05). */
+  private static final List<String> AT_MOST_WHOLE =
+      List.of(
+          "glow.threshold",
+          "light.haze",
+          "light.explosionYellow",
+          "flash.calm",
+          "flash.calmProtected");
 
   /**
    * The values that are shares, at most 1: a bounce that kept more than all of the speed would gain
@@ -239,12 +269,14 @@ public final class ClientTuning {
    * @return the ceiling, or infinity for none
    */
   public static double ceiling(String name) {
-    if (SHARES.contains(name)) {
+    if (SHARES.contains(name) || AT_MOST_WHOLE.contains(name)) {
       return 1;
     }
     return switch (name) {
       case "dust.most" -> MOST_DUST_GRAINS;
       case "speedLines.count" -> MOST_SPEED_LINES;
+      case "ghost.strength" -> 0.5;
+      case "camera.joinShare" -> 1;
       default -> Double.POSITIVE_INFINITY;
     };
   }
@@ -273,6 +305,18 @@ public final class ClientTuning {
     }
     if (value == 0 && POSITIVE.contains(name)) {
       return "must be greater than zero";
+    }
+    if (value > 1 && AT_MOST_WHOLE.contains(name)) {
+      return "is a share and must be at most 1: " + value;
+    }
+    if (name.equals("ghost.strength") && value > 0.5) {
+      // A ghost as strong as a ship would be taken for one (docs/adr/0106).
+      return "must be at most 0.5";
+    }
+    if (name.equals("camera.joinShare") && value >= 1) {
+      // The panes join below this share of the largest view and split above the largest: at 1
+      // or more there is no room between, and the picture would jump at one threshold.
+      return "must be less than 1";
     }
     if (value > ceiling(name)) {
       return "must be at most " + ceiling(name) + ": " + value;
@@ -334,6 +378,9 @@ public final class ClientTuning {
     cameraZoomOutTime = set.value("camera.zoomOutTime");
     cameraZoomInTime = set.value("camera.zoomInTime");
     cameraFightDistance = set.value("camera.fightDistance");
+    cameraJoinShare = set.value("camera.joinShare");
+    ghostSampleSeconds = set.value("ghost.sampleSeconds");
+    ghostStrength = set.value("ghost.strength");
     assistPathSeconds = set.value("assist.pathSeconds");
     sandboxDistance = set.value("sandbox.distance");
     sandboxObjectRadius = set.value("sandbox.objectRadius");
@@ -377,6 +424,11 @@ public final class ClientTuning {
     lightStarReach = set.value("light.starReach");
     lightHaze = set.value("light.haze");
     flashCalm = set.value("flash.calm");
+    glowTightSpread = set.value("glow.tightSpread");
+    glowWideSpread = set.value("glow.wideSpread");
+    lightNozzle = set.value("light.nozzle");
+    lightExplosionYellow = set.value("light.explosionYellow");
+    flashCalmProtected = set.value("flash.calmProtected");
     particleBounce = set.value("particle.bounce");
     particleWakeReach = set.value("particle.wakeReach");
     particleWakePush = set.value("particle.wakePush");
@@ -424,6 +476,9 @@ public final class ClientTuning {
       case "camera.zoomOutTime" -> cameraZoomOutTime = value;
       case "camera.zoomInTime" -> cameraZoomInTime = value;
       case "camera.fightDistance" -> cameraFightDistance = value;
+      case "camera.joinShare" -> cameraJoinShare = value;
+      case "ghost.sampleSeconds" -> ghostSampleSeconds = value;
+      case "ghost.strength" -> ghostStrength = value;
       case "assist.pathSeconds" -> assistPathSeconds = value;
       case "sandbox.distance" -> sandboxDistance = value;
       case "sandbox.objectRadius" -> sandboxObjectRadius = value;
@@ -467,6 +522,11 @@ public final class ClientTuning {
       case "light.starReach" -> lightStarReach = value;
       case "light.haze" -> lightHaze = value;
       case "flash.calm" -> flashCalm = value;
+      case "glow.tightSpread" -> glowTightSpread = value;
+      case "glow.wideSpread" -> glowWideSpread = value;
+      case "light.nozzle" -> lightNozzle = value;
+      case "light.explosionYellow" -> lightExplosionYellow = value;
+      case "flash.calmProtected" -> flashCalmProtected = value;
       case "particle.bounce" -> particleBounce = value;
       case "particle.wakeReach" -> particleWakeReach = value;
       case "particle.wakePush" -> particleWakePush = value;
@@ -584,6 +644,35 @@ public final class ClientTuning {
    */
   public double cameraFightDistance() {
     return cameraFightDistance;
+  }
+
+  /**
+   * Below what share of the largest view the shared view must come for the panes of a split screen
+   * to join (FX_R08.17, docs/adr/0106); they split again only beyond the largest view, so that the
+   * picture does not jump back and forth at one threshold.
+   *
+   * @return a share above 0 and below 1
+   */
+  public double cameraJoinShare() {
+    return cameraJoinShare;
+  }
+
+  /**
+   * How often a racing ship's place is kept for the ghost of its lap (FX_R09.06, docs/adr/0106).
+   *
+   * @return seconds of the race between two kept moments
+   */
+  public double ghostSampleSeconds() {
+    return ghostSampleSeconds;
+  }
+
+  /**
+   * How strongly the ghost of the best lap is drawn: faint, so that it is not taken for a ship.
+   *
+   * @return a share of the player's colour, above 0 and at most 0.5
+   */
+  public double ghostStrength() {
+    return ghostStrength;
   }
 
   /**
@@ -976,6 +1065,55 @@ public final class ClientTuning {
    */
   public double flashCalm() {
     return flashCalm;
+  }
+
+  /**
+   * How far apart the samples of the tight step's blur lie, in pixels of its half-size copy
+   * (FX_R14.12): the wider, the wider and softer the tight halo.
+   *
+   * @return pixels of the copy
+   */
+  public double glowTightSpread() {
+    return glowTightSpread;
+  }
+
+  /**
+   * How far apart the samples of the wide step's blur lie, in pixels of its quarter-size copy
+   * (FX_R14.12).
+   *
+   * @return pixels of the copy
+   */
+  public double glowWideSpread() {
+    return glowWideSpread;
+  }
+
+  /**
+   * Where an engine's light sits: this many ship radii behind the ship's middle (FX_R14.12).
+   *
+   * @return ship radii
+   */
+  public double lightNozzle() {
+    return lightNozzle;
+  }
+
+  /**
+   * For how much of its flash's life an explosion's light is yellow before it turns red
+   * (FX_R14.12).
+   *
+   * @return a share, 0 to 1
+   */
+  public double lightExplosionYellow() {
+    return lightExplosionYellow;
+  }
+
+  /**
+   * How strongly a protected ship is drawn, steadily instead of blinking, with fewer flashes
+   * (FX_R16.10).
+   *
+   * @return a share of its strength, 0 to 1
+   */
+  public double flashCalmProtected() {
+    return flashCalmProtected;
   }
 
   /**

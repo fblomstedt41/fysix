@@ -5,9 +5,9 @@ import java.util.Map;
 
 /**
  * The player's settings, kept between runs: controls per player, sound, picture, flight aid, text
- * and, since version 3, the colours for the player's colour vision, fewer flashes and the
- * background grid (FX_R16.06, FX_R02.05, FX_R16.10, FX_R14.10). Written by the game; read strictly,
- * like every other file.
+ * and, since version 3, the colours for the player's colour vision and fewer flashes (FX_R16.06,
+ * FX_R02.05, FX_R16.10), whether a race shows the ghost of the best lap (FX_R09.06) and whether the
+ * background grid is shown (FX_R14.10). Written by the game; read strictly, like every other file.
  *
  * @param formatVersion version of the file format, see {@link FormatVersion}
  * @param players the controls of player 1 to 4, in order
@@ -31,6 +31,8 @@ import java.util.Map;
  *     (FX_R16.10, docs/adr/0100)
  * @param fewerFlashes true for fewer and softer flashes: no shake, explosions' flashes and their
  *     light dimmed, and a protected ship not blinking (FX_R16.10, docs/adr/0100)
+ * @param ghost true to show the ghost of the best lap in a race (FX_R09.06, docs/adr/0106); in
+ *     version 3, and true for a file of an older version
  * @param grid true to show the background grid that bends toward the bodies (FX_R14.10,
  *     docs/adr/0105)
  */
@@ -55,13 +57,21 @@ public record SettingsDef(
     double textScale,
     String colourVision,
     boolean fewerFlashes,
+    boolean ghost,
     boolean grid) {
+
+  /**
+   * The word for style B's own colours, which a player has until they choose others (docs/adr/0100,
+   * addendum 2026-12-10: the one place it is written).
+   */
+  public static final String NORMAL_COLOURS = "normal";
 
   /**
    * The colours a player can choose for their colour vision: style B's own, those for red-green and
    * those for blue-yellow colour blindness (docs/adr/0100).
    */
-  public static final List<String> COLOUR_VISIONS = List.of("normal", "redGreen", "blueYellow");
+  public static final List<String> COLOUR_VISIONS =
+      List.of(NORMAL_COLOURS, "redGreen", "blueYellow");
 
   /** Copies the list. */
   public SettingsDef {
@@ -69,28 +79,30 @@ public record SettingsDef(
   }
 
   /**
-   * Settings as version 3 had them before the background grid: the grid shown (docs/adr/0105).
+   * Settings without W9's later fields, each at its default: the ghost of the best lap shown in a
+   * race (docs/adr/0106) and the background grid shown (docs/adr/0105). Parts of W9 that add a
+   * field give it its default here.
    *
-   * @param formatVersion version of the file format
-   * @param players the controls of player 1 to 4
-   * @param volumeAll the volume of everything
-   * @param volumeEffects the volume of the sound effects
-   * @param volumeMusic the volume of the music
-   * @param volumeInterface the volume of the interface sounds
-   * @param fullscreen true for full screen
-   * @param vsync true to wait for the display between frames
-   * @param distortion how much the shockwaves bend the picture
-   * @param shake how much the picture shakes
-   * @param flashes how bright the flashes are
-   * @param particles how much exhaust, sparks and smoke are drawn
-   * @param predictedPath true to show the predicted path
-   * @param autoZoom true for the automatic zoom
-   * @param zoom the player's own zoom factor
-   * @param splitScreen true to split the screen from the start
-   * @param language the language of the interface
-   * @param textScale the size of the interface text
-   * @param colourVision the colours for the player's colour vision
-   * @param fewerFlashes true for fewer and softer flashes
+   * @param formatVersion the field of the same name
+   * @param players the field of the same name
+   * @param volumeAll the field of the same name
+   * @param volumeEffects the field of the same name
+   * @param volumeMusic the field of the same name
+   * @param volumeInterface the field of the same name
+   * @param fullscreen the field of the same name
+   * @param vsync the field of the same name
+   * @param distortion the field of the same name
+   * @param shake the field of the same name
+   * @param flashes the field of the same name
+   * @param particles the field of the same name
+   * @param predictedPath the field of the same name
+   * @param autoZoom the field of the same name
+   * @param zoom the field of the same name
+   * @param splitScreen the field of the same name
+   * @param language the field of the same name
+   * @param textScale the field of the same name
+   * @param colourVision the field of the same name
+   * @param fewerFlashes the field of the same name
    */
   public SettingsDef(
       int formatVersion,
@@ -134,11 +146,13 @@ public record SettingsDef(
         textScale,
         colourVision,
         fewerFlashes,
+        true,
         true);
   }
 
   /**
-   * Settings with one share for all the effects, as version 1 had.
+   * Settings with one share for all the effects, as version 1 had, style B's own colours ({@link
+   * #NORMAL_COLOURS}) and every flash (no fewer flashes).
    *
    * @param formatVersion version of the file format
    * @param players the controls of player 1 to 4
@@ -191,8 +205,9 @@ public record SettingsDef(
         splitScreen,
         language,
         textScale,
-        "normal",
+        NORMAL_COLOURS,
         false,
+        true,
         true);
   }
 

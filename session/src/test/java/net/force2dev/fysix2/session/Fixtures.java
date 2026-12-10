@@ -98,6 +98,11 @@ public final class Fixtures {
     v.put("mode.reach", 4.0);
     v.put("collect.carry", 3.0);
     v.put("mode.dryTime", 10.0);
+    v.put("wave.shadowShare", 0.4);
+    v.put("spin.inertia", 0.5);
+    v.put("object.friction", 0.2);
+    v.put("wave.shadowGrace", 1.0);
+    v.put("spin.most", 25.0);
     return new TuningSet(1, v);
   }
 

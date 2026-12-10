@@ -208,6 +208,12 @@ class NullsTest {
     if (path.startsWith("tournament/")) {
       return new Kind(Formats::readTournament, TournamentDef.class);
     }
+    if (path.startsWith("blocks/")) {
+      return new Kind(Formats::readBlock, net.force2dev.fysix2.format.api.BlockDef.class);
+    }
+    if (path.equals("data/looks.json")) {
+      return new Kind(Formats::readLooks, net.force2dev.fysix2.format.api.LooksDef.class);
+    }
     if (path.equals("data/standings.json")) {
       return new Kind(Formats::readStandings, StandingsDef.class);
     }

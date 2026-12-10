@@ -61,7 +61,7 @@ class RecordsFormatTest {
         sample().replace("\"level\" : \"levels/runt-planeten.json\"", "\"level\" : null"),
         "records[0]");
     assertRejected(sample().replace("\"mode\" : \"race\",", ""), "mode");
-    assertRejected(sample().replace("\"formatVersion\" : 1", "\"formatVersion\" : 2"), "version 2");
+    assertRejected(sample().replace("\"formatVersion\" : 1", "\"formatVersion\" : 3"), "version 3");
     assertRejected("{ \"formatVersion\" : 1 }", "records");
     assertRejected("{ \"formatVersion\" : 1, \"records\" : null }", "records: must be a list");
     assertRejected("{ \"formatVersion\" : 1, \"records\" : [ {", "not valid JSON");

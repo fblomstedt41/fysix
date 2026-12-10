@@ -291,7 +291,8 @@ public final class SceneBuilder {
 
   /**
    * Draws what every scene has, with the stars' light bent near heavy bodies (FX_R14.11) and what
-   * lies between the stars and the bodies, such as the background grid (FX_R14.10).
+   * lies between the stars and the bodies: the level's decor behind the play field (docs/adr/0106)
+   * and the background grid (FX_R14.10), in that order, as the caller draws them.
    *
    * @param view the world
    * @param ahead seconds of motion to draw moving things ahead by
@@ -408,11 +409,16 @@ public final class SceneBuilder {
                 Palette.WHITE,
                 Palette.GREY));
       } else {
-        // An asteroid is drawn as its outline (FX_R07.03.04).
+        // An asteroid is drawn as its outline (FX_R07.03.04), turned as far as it has turned
+        // (FX_R04.25, docs/adr/0104).
+        double turn = free.angle() + free.spin() * ahead;
+        double cos = Math.cos(turn);
+        double sin = Math.sin(turn);
         float[] xy = new float[free.shape().size() * 2];
         for (int k = 0; k < free.shape().size(); k++) {
-          xy[k * 2] = camera.screenX(fx + free.shape().get(k).x(), screenWidth);
-          xy[k * 2 + 1] = camera.screenY(fy + free.shape().get(k).y(), screenHeight);
+          Point p = free.shape().get(k);
+          xy[k * 2] = camera.screenX(fx + p.x() * cos - p.y() * sin, screenWidth);
+          xy[k * 2 + 1] = camera.screenY(fy + p.x() * sin + p.y() * cos, screenHeight);
         }
         out.add(new DrawList.Polyline(xy, true, Palette.WHITE, Palette.GREY));
       }
