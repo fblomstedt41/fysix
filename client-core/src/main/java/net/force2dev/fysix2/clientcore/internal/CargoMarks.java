@@ -45,18 +45,22 @@ final class CargoMarks {
         out);
   }
 
+  /**
+   * A crate: white, as everything shared is, so that it is not taken for a piece of a wall
+   * (docs/adr/0100).
+   */
   private static void crate(float x, float y, float r, DrawList out) {
     float h = r * 0.8f;
     out.add(
         new DrawList.Polyline(
             new float[] {x - h, y - h, x + h, y - h, x + h, y + h, x - h, y + h},
             true,
-            Palette.SOLID,
+            Palette.WHITE,
             1f));
     // A band across it; screen y grows upward.
-    out.add(new DrawList.Polyline(new float[] {x - h, y, x + h, y}, false, Palette.SOLID, 0.7f));
+    out.add(new DrawList.Polyline(new float[] {x - h, y, x + h, y}, false, Palette.WHITE, 0.7f));
     // A ring on top, to hook it by.
-    out.add(new DrawList.Disc(x, y + h + r * 0.3f, r * 0.3f, false, Palette.SOLID, 0.9f));
+    out.add(new DrawList.Disc(x, y + h + r * 0.3f, r * 0.3f, false, Palette.WHITE, 0.9f));
   }
 
   /**

@@ -105,19 +105,20 @@ class CargoDrawingTest {
     GameViewTest.Duel game = duel();
     game.frames(1);
     List<DrawList.Shape> before = scene(game);
+    // The crate is white, as shared things are since style B (docs/adr/0100).
     assertTrue(
         before.stream()
             .anyMatch(
                 s ->
                     s instanceof DrawList.Polyline l
-                        && l.colour() == Palette.SOLID
+                        && l.colour() == Palette.WHITE
                         && l.size() == 4
                         && l.closed()),
         "the crate");
     assertTrue(
         before.stream()
             .anyMatch(
-                s -> s instanceof DrawList.Disc d && d.colour() == Palette.SOLID && !d.filled()),
+                s -> s instanceof DrawList.Disc d && d.colour() == Palette.WHITE && !d.filled()),
         "its ring");
     long slackBefore = count(before, Palette.WHITE, 9);
     long straightBefore =

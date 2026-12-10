@@ -88,7 +88,12 @@ They are the builder's first values, set by looking at still pictures; the play 
 
 ### Frame cost
 
-The probe's timing (`timing.properties`, `RenderProbe.measureFullChain`) runs the whole chain at 1920 × 1080 on this Apple M1, with the fixed W0 scene, eight fronts, sixteen lights and the shipped glow: **2.4 ms** a frame (mean of 120). Before part A the same measure, with eight fronts and the single-pass glow, gave 0.66 ms. So the light stage and the glow in two steps cost about 1.7 ms a frame at most. The world's drawing on the processor (the triangles of the smooth lines) is not in that number: the probe's scene is drawn with lines of its own. FX_R19.01's frame time is part F's measurement.
+Measured by the render probe on this Apple M1 at 1920 × 1080, the mean of 120 frames, in a hidden window:
+
+- **The whole chain** (`timing.properties`, `RenderProbe.measureFullChain`): the fixed W0 scene with eight fronts, sixteen lights and the shipped glow took **2.4 to 4.3 ms** a frame over four runs. Before part A the same measure, with eight fronts and the single-pass glow, gave 0.66 ms. So the light stage and the glow in two steps cost about 2 to 3.5 ms a frame at most.
+- **A game's frame** (`timing-game.properties`): the light probe's scene of 435 shapes with three lights, painted with smooth lines by the program's painter and through the standard chain, took **3.4 to 3.5 ms**. Building the scene and the simulation are not in it.
+
+The numbers varied from run to run by up to a factor of two; why was not found (other work on the computer, or the graphics card's clock, may vary). Either way they leave most of the 16.7 ms of a frame at 60 frames a second. FX_R19.01's frame time, in its stress level with 20 000 particles and 200 bodies, is part F's measurement; the smooth lines draw six triangles where a wide line drew two, which matters most where much is drawn, and only that measurement can show whether it is too much.
 
 ### Colours for impaired colour vision (FX_R16.10)
 

@@ -94,6 +94,10 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       disc of each player's colour and the red, in the colours for each colour vision (FX_R16.10)
  *   <li>{@code glow-tight.png}, {@code glow-wide.png}: the scene through the glow stage, with its
  *       tight step only and with its wide step only (FX_R14.12)
+ *   <li>{@code game-enemies-redGreen.png}: the enemies' picture in the colours for red-green colour
+ *       vision, chosen in the settings menu (FX_R16.10)
+ *   <li>{@code timing-game.properties}: the mean frame time at 1920x1080 of the light probe's game
+ *       scene, painted and through the standard chain
  *   <li>{@code game-light.png}: a game on a probe level of its own, with an engine under thrust by
  *       a floor, a mine just gone off and a sun, each lighting what is near (FX_R14.12)
  *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts, sixteen
@@ -904,7 +908,53 @@ public final class RenderProbe extends ApplicationAdapter {
               + light.panes(1280, 720).stream().map(GamePane::lights).toList());
     }
     renderGameScreen(light, 1280, 720, "game-light.png");
+    try {
+      timeGame(light);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
     light.input().keyUp("Up");
+  }
+
+  /**
+   * What a frame of a game costs at 1920x1080 on this computer: the scene of the light's probe
+   * level, its lines drawn smooth by the program's painter, through the standard chain with its
+   * lights and glow. The simulation and the building of the scene are not in it.
+   */
+  private void timeGame(GameSession game) throws IOException {
+    int width = 1920;
+    int height = 1080;
+    GamePane pane = game.panes(width, height).get(0);
+    DrawListPainter painter = new DrawListPainter();
+    painter.show(pane.scene());
+    RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
+    try {
+      for (int i = 0; i < 10; i++) {
+        pipeline.render(pane.frame());
+      }
+      Gdx.gl.glFinish();
+      long start = System.nanoTime();
+      for (int i = 0; i < TIMED_FRAMES; i++) {
+        pipeline.render(pane.frame());
+      }
+      Gdx.gl.glFinish();
+      double meanMillis = (System.nanoTime() - start) / 1_000_000.0 / TIMED_FRAMES;
+      Files.writeString(
+          outputDir.resolve("timing-game.properties"),
+          String.format(
+              Locale.ROOT,
+              "renderer=%s%nwidth=%d%nheight=%d%nshapes=%d%nlights=%d%nframes=%d%n"
+                  + "meanFrameMillis=%.3f%n",
+              Gdx.gl.glGetString(GL20.GL_RENDERER),
+              width,
+              height,
+              pane.scene().shapes().size(),
+              pane.lights().size(),
+              TIMED_FRAMES,
+              meanMillis));
+    } finally {
+      pipeline.dispose();
+    }
   }
 
   /** The shipped missions but Samlaren, won, so that the campaign has Samlaren open. */
@@ -1105,6 +1155,30 @@ public final class RenderProbe extends ApplicationAdapter {
       enemies.frame(1.0 / 60);
     }
     renderGameScreen(enemies, 1280, 720, "game-enemies.png");
+
+    // The same in the colours for red-green colour vision, chosen in the settings (FX_R16.10).
+    GameSession redGreen =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json")
+                    ? asset("probe/enemies.json")
+                    : asset(path));
+    select(redGreen, "Inställningar");
+    press(redGreen, "Enter");
+    select(redGreen, "Färgseende");
+    press(redGreen, "Right");
+    press(redGreen, "Escape");
+    select(redGreen, "Spela");
+    press(redGreen, "Enter");
+    select(redGreen, "Starta");
+    press(redGreen, "Enter");
+    for (int f = 0; f < 30; f++) {
+      redGreen.frame(1.0 / 60);
+    }
+    if (redGreen.colours() != ColourVision.RED_GREEN) {
+      throw new IllegalStateException("the probe did not choose the red-green colours");
+    }
+    renderGameScreen(redGreen, 1280, 720, "game-enemies-redGreen.png");
 
     // A race alone in the canal: gates, currents, the race display and the goal on the radar.
     GameSession race = openGame();
