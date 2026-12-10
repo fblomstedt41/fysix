@@ -1,6 +1,7 @@
 package net.force2dev.fysix2.clientcore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -95,6 +96,44 @@ class ShippedMissionChaosTest {
         throw new UncheckedIOException(e);
       }
     }
+  }
+
+  /**
+   * The run's third exception, shown on planted variants of Flykten: it holds for a mission that
+   * sets off its own world wave at a time and is lost when a wave comes to a zone, and for nothing
+   * less. Not tagged with a requirement: it shows what the harness spares.
+   */
+  @Test
+  void theRunsExceptionForAWaveIsOnlyForAMissionsOwnWorldWaveSetOffAtATime() {
+    String file = "missions/flykten.json";
+    String text = new String(MissionRun.bytes(file), StandardCharsets.UTF_8);
+    assertTrue(ownWorldWave(MissionRun.mission(file)), "Flykten as it ships");
+    int novan = text.indexOf("\"id\" : \"novan\"");
+    int when = text.indexOf("\"type\" : \"time\"", novan);
+    int value = text.indexOf("\"value\" : 5.5", when);
+    String atStart =
+        text.substring(0, when)
+            + "\"type\" : \"start\""
+            + text.substring(when + 15, value)
+            + "\"value\" : 0.0"
+            + text.substring(value + 13);
+    assertFalse(ownWorldWave(read(atStart, file)), "a world wave set off at the start");
+    int world = text.indexOf("\"option\" : \"world\"");
+    int reach = text.indexOf("\"reach\" : 0.0", world);
+    String noWave =
+        text.substring(0, world)
+            + "\"option\" : \"explosion\""
+            + text.substring(world + 18, reach)
+            + "\"reach\" : 500.0"
+            + text.substring(reach + 13);
+    assertFalse(ownWorldWave(read(noWave, file)), "an explosion, not a world wave");
+    String noLoss = text.replace("\"option\" : \"lost\"", "\"option\" : \"won\"");
+    assertFalse(ownWorldWave(read(noLoss, file)), "a wave at the edge that does not lose it");
+  }
+
+  private static MissionDef read(String text, String file) {
+    return net.force2dev.fysix2.format.api.Formats.readMission(
+        new java.io.ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)), file);
   }
 
   /**
@@ -270,22 +309,13 @@ class ShippedMissionChaosTest {
       // The script does take over: of the runs handed to it still going on, it wins at least
       // one in each mission. A mission that random thrust loses by its own rule is the
       // exception, since that is an end and no lock: one that limits the fuel, whatever the
-      // chaos; one that a wave of its own ends lost when the wave comes to a zone, set off at a
-      // time, so that random flight while it comes loses it (Flykten, docs/adr/0104); and,
-      // after more than a short push, one in which the engine must not be heard.
+      // chaos; one that its own world wave, set off at a time, ends lost when the wave comes to a
+      // zone, so that random flight while it comes loses it (Flykten, docs/adr/0104 and its
+      // addendum); and, after more than a short push, one in which the engine must not be heard.
       MissionDef mission = MissionRun.mission(entry.getKey());
       List<MissionDef.Goal> goals = mission.goals();
       boolean limited = goals.stream().anyMatch(goal -> goal.required() && goal.fuelLimit() > 0);
-      boolean waved =
-          mission.events().stream()
-              .anyMatch(
-                  event ->
-                      event.when().type().equals(MissionDef.Trigger.SHOCKWAVE)
-                          && event.actions().stream()
-                              .anyMatch(
-                                  a ->
-                                      a.type().equals(MissionDef.Action.END)
-                                          && a.option().equals("lost")));
+      boolean waved = ownWorldWave(mission);
       boolean heard =
           seconds >= 30
               && goals.stream()
@@ -299,6 +329,35 @@ class ShippedMissionChaosTest {
               + report);
     }
     return report;
+  }
+
+  /**
+   * Tells whether a mission sets off a world wave of its own at a time, and is lost when a wave
+   * comes to a zone: the clock of such a mission runs whatever the player does (docs/adr/0104,
+   * addendum; the reviews' N1 and N3 asked that the rule say no more than this).
+   */
+  static boolean ownWorldWave(MissionDef mission) {
+    boolean setOff =
+        mission.events().stream()
+            .anyMatch(
+                event ->
+                    event.when().type().equals(MissionDef.Trigger.TIME)
+                        && event.actions().stream()
+                            .anyMatch(
+                                a ->
+                                    a.type().equals(MissionDef.Action.EXPLODE)
+                                        && a.option().equals(MissionDef.Action.WORLD_WAVE)));
+    boolean endsIt =
+        mission.events().stream()
+            .anyMatch(
+                event ->
+                    event.when().type().equals(MissionDef.Trigger.SHOCKWAVE)
+                        && event.actions().stream()
+                            .anyMatch(
+                                a ->
+                                    a.type().equals(MissionDef.Action.END)
+                                        && a.option().equals("lost")));
+    return setOff && endsIt;
   }
 
   /** The run's counts as a table, for the file and for a failure's message. */

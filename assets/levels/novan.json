@@ -1,7 +1,7 @@
 {
   "formatVersion" : 9,
   "name" : "Novan",
-  "width" : 24000.0,
+  "width" : 32000.0,
   "height" : 9000.0,
   "walls" : [ ],
   "bodies" : [ {
@@ -11,7 +11,7 @@
     "radius" : 250.0,
     "surfaceGravity" : 900.0,
     "falloff" : 2.0,
-    "range" : 7000.0,
+    "range" : 2500.0,
     "orbit" : null,
     "slingBonus" : 0.2,
     "star" : {
@@ -32,7 +32,7 @@
     "y" : 0.0
   },
   "deadlyWalls" : false,
-  "description" : "Uppdraget Flyktens bana: stjärnan Novan, som exploderar, och systemgränsen i öster. Gravitationen är slungan: nära stjärnan ger motorn mer fart än i öppen rymd, Novan ger den som svänger runt den en slungbonus, och bara den vägen hinner ut före tryckvågen.",
+  "description" : "Uppdraget Flyktens bana: stjärnan Novan, som exploderar, och systemgränsen i öster. Gravitationen är slungan: i Novans drag ger motorn mer fart än i öppen rymd, och Novan ger den som svänger runt den en slungbonus. Bara den vägen hinner ut före tryckvågen; den som tar vägen runt utanför draget tas av den.",
   "builder" : "Fysix",
   "edge" : "soft",
   "drag" : 0.0,
@@ -46,16 +46,16 @@
   "zones" : [ {
     "id" : "systemgränsen",
     "points" : [ {
-      "x" : 6000.0,
+      "x" : 6500.0,
       "y" : 1500.0
     }, {
-      "x" : 7000.0,
+      "x" : 7500.0,
       "y" : 1500.0
     }, {
-      "x" : 7000.0,
+      "x" : 7500.0,
       "y" : 7500.0
     }, {
-      "x" : 6000.0,
+      "x" : 6500.0,
       "y" : 7500.0
     } ],
     "gravity" : {
@@ -75,10 +75,10 @@
       "x" : -1200.0,
       "y" : -1200.0
     }, {
-      "x" : 25200.0,
+      "x" : 33200.0,
       "y" : -1200.0
     }, {
-      "x" : 25200.0,
+      "x" : 33200.0,
       "y" : 10200.0
     }, {
       "x" : -1200.0,

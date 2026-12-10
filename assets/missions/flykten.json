@@ -2,7 +2,7 @@
   "formatVersion" : 1,
   "name" : "Flykten",
   "level" : "levels/novan.json",
-  "briefing" : "Novan, stjärnan du står intill, exploderar om tio sekunder. Då far en tryckvåg ut genom hela systemet, och den förstör allt den hinner ikapp innanför systemgränsen i öster. Novan står mellan dig och gränsen, och motorn ensam tar dig inte runt den i tid. Dyk i stället mot Novans flank med gasen i botten: nära stjärnan drar den hårt, och där ger motorn mer fart än i öppen rymd. Passera tätt förbi, men inte så tätt att hettan bränner dig, och låt draget slunga dig ut mot gränsen. Vapnen är låsta här.",
+  "briefing" : "Novan, stjärnan du står intill, exploderar om fem och en halv sekund. Tryckvågen far då ut genom hela systemet och förstör allt den hinner ikapp innanför systemgränsen i öster. Novan står mellan dig och gränsen, och vägen runt utanför dess drag är för lång: vågen tar dig där. Ge i stället full gas genast, mot en punkt strax norr om Novan. Nära stjärnan drar den hårt, och där ger motorn mer fart än i öppen rymd. Passera tätt förbi, men inte så tätt att hettan bränner dig, och låt draget slunga dig österut. Vågen kommer bakom dig; håll farten tills du är över gränsen. Vapnen är låsta här.",
   "start" : {
     "ship" : "fighter",
     "ability" : "",
@@ -15,16 +15,22 @@
   "timers" : [ ],
   "texts" : [ {
     "id" : "start",
-    "text" : "Novan exploderar om tio sekunder! Dyk mot stjärnans flank med full gas och slunga dig österut över systemgränsen."
+    "text" : "Novan exploderar strax! Full gas mot dess norra flank!"
   }, {
     "id" : "varning",
-    "text" : "Fyra sekunder kvar! Tätt förbi Novan med full gas, ut mot gränsen."
+    "text" : "Tre sekunder! Tätt förbi Novan, sedan österut."
   }, {
     "id" : "vågen",
-    "text" : "Novan har exploderat! Tryckvågen sveper genom hela systemet."
+    "text" : "Novan exploderade! Vågen jagar dig: ut över gränsen!"
   }, {
     "id" : "sent",
     "text" : "Tryckvågen nådde systemgränsen före dig."
+  }, {
+    "id" : "stjärnan",
+    "text" : "Novans hetta eller yta tog skeppet. Passera tätt, men utanför hettan."
+  }, {
+    "id" : "tagen",
+    "text" : "Tryckvågen hann ikapp skeppet. Dyk mot Novans flank genast."
   } ],
   "goals" : [ {
     "id" : "ut",
@@ -79,7 +85,7 @@
       "object" : "",
       "zone" : "",
       "name" : "",
-      "value" : 6.0,
+      "value" : 2.5,
       "option" : ""
     },
     "conditions" : [ ],
@@ -102,7 +108,7 @@
       "object" : "",
       "zone" : "",
       "name" : "",
-      "value" : 10.0,
+      "value" : 5.5,
       "option" : ""
     },
     "conditions" : [ ],
@@ -168,6 +174,64 @@
     } ],
     "repeat" : false,
     "delay" : 0.0
+  }, {
+    "id" : "stjärnan",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "novan gick",
+      "object" : "",
+      "compare" : "",
+      "value" : 0.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "stjärnan",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
+  }, {
+    "id" : "tagen",
+    "when" : {
+      "type" : "playerDestroyed",
+      "object" : "",
+      "zone" : "",
+      "name" : "",
+      "value" : 0.0,
+      "option" : ""
+    },
+    "conditions" : [ {
+      "type" : "flag",
+      "name" : "novan gick",
+      "object" : "",
+      "compare" : "",
+      "value" : 1.0
+    } ],
+    "actions" : [ {
+      "type" : "text",
+      "name" : "tagen",
+      "object" : "",
+      "option" : "",
+      "x" : 0.0,
+      "y" : 0.0,
+      "value" : 0.0,
+      "reach" : 0.0
+    } ],
+    "repeat" : false,
+    "delay" : 0.0
   } ],
   "stars" : [ {
     "seconds" : 0.0,
@@ -182,6 +246,6 @@
     "fuel" : 0.0,
     "damage" : 10.0
   } ],
-  "summaryWon" : "Du hann ut. Bakom dig sveper Novans tryckvåg genom systemet, men den når dig aldrig: stjärnans eget drag slungade dig ut.",
-  "summaryLost" : "Tryckvågen hann före. Dyk mot Novans flank med gasen i botten direkt från start: nära stjärnan ger motorn mer fart, och draget slungar dig ut mot gränsen i öster."
+  "summaryWon" : "Du hann ut. Bakom dig sveper Novans tryckvåg ut genom systemet, men du var över gränsen före den: stjärnans eget drag slungade dig ut.",
+  "summaryLost" : "Novans hetta, dess yta eller dess tryckvåg tog skeppet, eller så nådde vågen gränsen före dig. Ge full gas genast mot en punkt strax norr om Novan, passera tätt men utanför hettan, och låt draget slunga dig österut."
 }
