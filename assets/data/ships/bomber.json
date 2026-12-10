@@ -6,7 +6,7 @@
   "mass" : 18,
   "engineForce" : 2920,
   "turnRate" : 220,
-  "hull" : 180,
+  "hull" : 165,
   "shield" : 70,
   "shieldDelay" : 3,
   "shieldRate" : 10,

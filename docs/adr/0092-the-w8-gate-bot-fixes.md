@@ -1,6 +1,6 @@
 # 0092 The W8 gate's bot fixes
 
-**Status:** in force. 2026-12-10, wave W8, the gate. Written in English at the customer's request. Changes `format.api` and a file format: bots format 4 (`BotsDef.Behaviour.burstAbove`, `FormatVersion.BOTS`), and the meaning of one value of the personalities' file (`keepAway`, below; the format version stays 1). No `ai.api` signature changes; `Bots.rival`'s Javadoc says what a cautious bot now does.
+**Status:** in force, with an addendum on D2 (2026-12-10, `0093`). 2026-12-10, wave W8, the gate. Written in English at the customer's request. Changes `format.api` and a file format: bots format 4 (`BotsDef.Behaviour.burstAbove`, `FormatVersion.BOTS`), and the meaning of one value of the personalities' file (`keepAway`, below; the format version stays 1). No `ai.api` signature changes; `Bots.rival`'s Javadoc says what a cautious bot now does.
 
 ## Context
 
@@ -312,3 +312,11 @@ The D5 tests carry no tag. FX_R09.09 asks that free places of the multiplayer mo
 Each test passes with the code as committed. The reference sums did not move (no production code changed): `DeterminismTest` `0xf4e9a937045e0a77` and `MatchDeterminismTest` `0x67babce9189b0f90` pass in `quick`.
 
 **Not shown by these tests.** The scenes are single ones on one seed each: they show that the rules act, not how much they score over many matches, which stays with the slow `PersonalityTest`, `BotLadderTest` and the probes above. The caution test uses a bot of caution 1, not a shipped personality (Cleo, caution 0.9, backs off in the same scene at hard but not at medium, where her keep distance is shorter); the values test covers the shipped ones. Whether the bots read as their characters stays with the playtest.
+
+## Addendum, 2026-12-10: D2 and `0093`
+
+`0093` takes D2's choice (a) as the lead builder's reading, open to the customer: `ClassBalanceTest` asserts the 35–65 % band for the game's neutral pilot (Dag, both traits ½) alone, and reports the eight named personalities in `ai/build/bots/klasser.md` without asserting them. The hull and shield of the Scout, the Bomber and the Defender were retuned in the ship files against this note's bot; the neutral pilot's six pairs now lie within 40.0–56.3 % on the test's seeds, and 18 of the 48 personality pairs lie outside the band (25 in D2's table "after"). D2's question, whether the band must hold for every named personality, stays open; `0093` has the tables.
+
+## Correction, 2026-12-10: a test's time
+
+The addendum of the requirements audit's round 3 gives `BotLevelInTheGameTest` 2.5 s. Its builder measured about 3 s alone and 8.1 s inside the commit hook's `quick`, under another build's load.

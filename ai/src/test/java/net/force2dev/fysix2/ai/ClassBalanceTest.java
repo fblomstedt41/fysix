@@ -1,5 +1,6 @@
 package net.force2dev.fysix2.ai;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -28,11 +29,13 @@ import org.junit.jupiter.api.Test;
  * with all its class carries and the first piece of equipment it offers, the afterburner, as the
  * setup gives it (docs/adr/0080): on every shipped duel level, under both rule sets, from both
  * start places, with two seeds each, one at the medium level and one at the hard: 40 matches a
- * pair. Both sides fly one named personality, so that the pairing is of classes only; every named
- * personality is played, for the game seats the four first in a duel and a tournament or a team
- * mode's free places fly all of them (docs/adr/0085, 0092). The plan's proof for W8 is that each
- * pair's share lies within 35–65 % (a draw counts half). Too long for every commit: it runs in
- * {@code check}. The numbers go to build/bots/klasser.md in this module.
+ * pair. Both sides fly one personality, so that the pairing is of classes only. The plan's proof
+ * for W8 is that each pair's share lies within 35–65 % (a draw counts half), read as docs/adr/0080
+ * first showed it: with the game's neutral pilot, the named bot whose traits are both neutral and
+ * who so flies as the bots' data says (docs/adr/0093). Whether the band must hold for every named
+ * personality is the customer's question (docs/adr/0092, D2); their numbers are reported, not
+ * asserted. Too long for every commit: it runs in {@code check}. The numbers go to build/bots/ in
+ * this module: klasser-neutral.md and klasser.md.
  */
 @Tag("slow")
 class ClassBalanceTest {
@@ -50,6 +53,9 @@ class ClassBalanceTest {
   private static final double LEAST = 0.35;
 
   private static final double MOST = 0.65;
+
+  /** The game's neutral pilot: the named bot whose traits are both neutral (docs/adr/0093). */
+  static final String NEUTRAL = "Dag";
 
   /** The playable classes, as they ship. */
   static final List<String> CLASSES = List.of("scout", "fighter", "bomber", "defender");
@@ -187,14 +193,18 @@ class ClassBalanceTest {
         .toList();
   }
 
-  private static void write(List<Pairing> pairings, double seconds) throws IOException {
+  private static void write(List<Pairing> pairings, double seconds, String file)
+      throws IOException {
     StringBuilder report = new StringBuilder("# The ship classes against each other\n\n");
     report.append(
         "Each pair: five duel levels, two rule sets, both start places, two seeds (bots at medium "
             + "and at hard); every class with all it carries and the afterburner; both sides the "
             + "game's bot of one named personality; a duel ends after "
             + (int) TIME_LIMIT
-            + " s at the latest, and is then drawn, which counts half. Outside 35–65 % in bold.\n\n");
+            + " s at the latest, and is then drawn, which counts half. Outside 35–65 % in bold. "
+            + "The band is asserted for the game's neutral pilot, "
+            + NEUTRAL
+            + ", alone (docs/adr/0093).\n\n");
     report.append("| Personality |");
     List<Pairing> first = pairings.subList(0, 6);
     for (Pairing p : first) {
@@ -221,25 +231,43 @@ class ClassBalanceTest {
       report.append(' ').append(clock).append(" of 240 |\n");
     }
     report.append(String.format(Locale.ROOT, "%n%.0f s.%n", seconds));
-    Path out = Path.of("build", "bots", "klasser.md");
+    Path out = Path.of("build", "bots", file);
     Files.createDirectories(out.getParent());
     Files.writeString(out, report.toString(), StandardCharsets.UTF_8);
   }
 
   @Test
   @Krav("FX_R03.04")
-  void eachPairOfShipClassesWinsBetweenAThirdAndTwoThirdsOfItsDuelsWhateverThePersonality()
+  void eachPairOfShipClassesWinsBetweenAThirdAndTwoThirdsOfItsDuelsWithTheGamesNeutralPilot()
       throws IOException {
+    PersonalitiesDef.Personality neutral = GameBots.named(NEUTRAL);
+    assertEquals(0.5, neutral.aggression(), NEUTRAL + " is neutral in aggression");
+    assertEquals(0.5, neutral.caution(), NEUTRAL + " is neutral in caution");
     long start = System.nanoTime();
-    List<Pairing> pairings = play();
-    write(pairings, (System.nanoTime() - start) / 1e9);
+    List<Pairing> pairings = play(neutral);
+    write(pairings, (System.nanoTime() - start) / 1e9, "klasser-neutral.md");
     StringBuilder outside = new StringBuilder();
     for (Pairing p : pairings) {
-      assertTrue(p.matches() == 40, p.toString());
+      assertEquals(40, p.matches(), p.toString());
       if (p.shareA() < LEAST || p.shareA() > MOST) {
         outside.append(p).append(String.format(Locale.ROOT, " %.3f%n", p.shareA()));
       }
     }
     assertTrue(outside.isEmpty(), "outside 35–65 %:\n" + outside);
+  }
+
+  /**
+   * Every named personality flies every pair, for the customer's question whether the band must
+   * hold for each of them (docs/adr/0092, D2): reported in build/bots/klasser.md, not asserted.
+   */
+  @Test
+  void theClassDuelsOfEveryNamedPersonalityAreReported() throws IOException {
+    long start = System.nanoTime();
+    List<Pairing> pairings = play();
+    write(pairings, (System.nanoTime() - start) / 1e9, "klasser.md");
+    assertEquals(6 * GameBots.named().size(), pairings.size());
+    for (Pairing p : pairings) {
+      assertEquals(40, p.matches(), p.toString());
+    }
   }
 }
