@@ -1915,7 +1915,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R14.13
     text: "En explosion ska bestå av blixt, splitter, gnistor, rök, tryckvåg, ljud och skärmskak, alla skalade efter det förstörda föremålets massa."
     prio: Ska
@@ -2096,7 +2096,7 @@ krav:
     prio: Bör
     vag: W9
     ursprung: Förslag
-    status: planerad
+    status: pågår
   - id: FX_R16.11
     text: "I utvecklingsläge ska en panel visa bildfrekvens, stegtid, antal föremål per nivå och reglage för avstämningsvärden."
     prio: Ska

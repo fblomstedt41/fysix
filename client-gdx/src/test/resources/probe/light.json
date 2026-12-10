@@ -1,0 +1,163 @@
+{
+  "formatVersion" : 8,
+  "name" : "Ljuset",
+  "width" : 3000,
+  "height" : 2000,
+  "walls" : [
+    {
+      "id" : "golv",
+      "points" : [
+        {
+          "x" : 500,
+          "y" : 560
+        },
+        {
+          "x" : 2100,
+          "y" : 560
+        },
+        {
+          "x" : 2100,
+          "y" : 600
+        },
+        {
+          "x" : 500,
+          "y" : 600
+        }
+      ],
+      "material" : {
+        "bounce" : 1,
+        "friction" : 1,
+        "damage" : 1
+      }
+    },
+    {
+      "id" : "pelare",
+      "points" : [
+        {
+          "x" : 1500,
+          "y" : 600
+        },
+        {
+          "x" : 1540,
+          "y" : 600
+        },
+        {
+          "x" : 1540,
+          "y" : 900
+        },
+        {
+          "x" : 1500,
+          "y" : 900
+        }
+      ],
+      "material" : {
+        "bounce" : 1,
+        "friction" : 1,
+        "damage" : 1
+      }
+    }
+  ],
+  "bodies" : [
+    {
+      "id" : "sol",
+      "x" : 1450,
+      "y" : 1000,
+      "radius" : 40,
+      "surfaceGravity" : 5,
+      "falloff" : 2,
+      "range" : 150,
+      "orbit" : null,
+      "slingBonus" : 0,
+      "star" : {
+        "heat" : 10,
+        "reach" : 90
+      },
+      "atmosphere" : null
+    },
+    {
+      "id" : "måne",
+      "x" : 1700,
+      "y" : 760,
+      "radius" : 40,
+      "surfaceGravity" : 5,
+      "falloff" : 2,
+      "range" : 150,
+      "orbit" : null,
+      "slingBonus" : 0,
+      "star" : null,
+      "atmosphere" : null
+    }
+  ],
+  "freeBodies" : [],
+  "spawns" : [
+    {
+      "x" : 800,
+      "y" : 640,
+      "headingDegrees" : 90,
+      "team" : -1
+    },
+    {
+      "x" : 1200,
+      "y" : 640,
+      "headingDegrees" : 90,
+      "team" : -1
+    },
+    {
+      "x" : 800,
+      "y" : 1600,
+      "headingDegrees" : 0,
+      "team" : -1
+    },
+    {
+      "x" : 2400,
+      "y" : 1600,
+      "headingDegrees" : 180,
+      "team" : -1
+    }
+  ],
+  "uniformGravity" : {
+    "x" : 0,
+    "y" : 0
+  },
+  "deadlyWalls" : false,
+  "description" : "Probe level for the picture test of W9's light: player 1 lifting off a floor under thrust, a mine going off under player 2, a sun beside a moon and a pillar. Gravity has no role here.",
+  "builder" : "Fysix 2",
+  "edge" : "wall",
+  "drag" : 0,
+  "fuel" : "plenty",
+  "modes" : [
+    "duel"
+  ],
+  "gravityRole" : "none",
+  "minView" : 300,
+  "maxView" : 2400,
+  "gravityPoints" : [],
+  "pads" : [],
+  "zones" : [],
+  "gates" : [],
+  "turrets" : [],
+  "pickups" : [],
+  "containers" : [],
+  "mines" : [
+    {
+      "id" : "mina",
+      "x" : 1200,
+      "y" : 612,
+      "anchored" : true,
+      "team" : -1,
+      "trigger" : 40,
+      "strength" : 800
+    }
+  ],
+  "enemies" : [],
+  "paths" : [],
+  "waves" : [],
+  "doors" : [],
+  "cargo" : [],
+  "flags" : [],
+  "balls" : [],
+  "crystals" : [],
+  "bases" : [],
+  "holdZones" : [],
+  "motherShips" : []
+}

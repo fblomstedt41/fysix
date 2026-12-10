@@ -15,7 +15,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | W6 | 15 | 13 | 15 | 0 |
 | W7 | 80 | 73 | 80 | 0 |
 | W8 | 40 | 30 | 31 | 0 |
-| W9 | 30 | 0 | 0 | 0 |
+| W9 | 30 | 0 | 1 | 0 |
 | W10 | 22 | 0 | 0 | 0 |
 | Senare | 4 | 0 | 0 | 0 |
 
@@ -210,7 +210,7 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R14.03 | Ska | pågår | `GameViewTest.theRingsThatBendThePictureAreTheSimulationsWavesAtMostEightNewestFirst`, `GameViewTest.withTheEffectsAtNothingNoRingBendsThePicture`, `RenderChainTest.interfaceIsDrawnLastAndIsNotDistorted`, `RenderChainTest.theShockwaveBendsTheImageAroundItsOwnCentre` | – |
 | FX_R14.04 | Ska | pågår | `GameViewTest.theRingsThatBendThePictureAreTheSimulationsWavesAtMostEightNewestFirst`, `FrameContextTest.acceptsUpToEightShockwaveFronts` | – |
 | FX_R14.05 | Ska | klar | `ExplosionTest.aDestroyedShipExplodesWithOneWaveWhoseSizeFollowsItsMass`, `OffAxisTest.aHeavierAsteroidExplodesInALargerWaveWithMoreShrapnel` | – |
-| FX_R14.13 | Ska | pågår | `AudioTest.aLargerExplosionIsHeardDeeperAndFartherAway`, `GameViewTest.aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore`, `ExplosionTest.theHeavierTheWreckTheMoreShrapnelUpToTheMost`, `OffAxisTest.aHeavierAsteroidExplodesInALargerWaveWithMoreShrapnel` | – |
+| FX_R14.13 | Ska | pågår | `AudioTest.aLargerExplosionIsHeardDeeperAndFartherAway`, `GameViewTest.aLargerExplosionHasALargerFlashMoreSparksAndSmokeAndShakesTheCameraMore`, `LightsTest.anExplosionLightsAsBrightAsItsFlashYellowAndThenRedAndGoesOutWithIt`, `ExplosionTest.theHeavierTheWreckTheMoreShrapnelUpToTheMost`, `OffAxisTest.aHeavierAsteroidExplodesInALargerWaveWithMoreShrapnel` | – |
 | FX_R14.14 | Bör | klar | `GameViewTest.aShipsContactThrowsSparksInProportionToHowHardItHit`, `GameViewTest.aHitOnTheShieldShowsTheSideItCameFromAndFades` | – |
 | FX_R14.16 | Ska | pågår | `GameSessionTest.eachEffectHasItsOwnRowAndTurningOneDownLeavesTheOthers`, `GameViewTest.eachEffectAtHalfIsDrawnAtHalf`, `GameViewTest.eachEffectFollowsItsOwnSettingAndNoOther`, `GameViewTest.withEveryEffectAtNothingTheGameIsDrawnWhole`, `GameViewTest.withTheEffectsAtNothingNoRingBendsThePicture`, `FormatsTest.aVersionOneSettingsFileGivesEachEffectTheShareItHadAndEachIsCheckedOnItsOwn` | – |
 | FX_R14.17 | Ska | klar | `GameViewTest.shipsShotsMotherShipsTeamRingsAndCarriedFlagsAreDrawnAfterEveryEffect` | – |
@@ -439,14 +439,14 @@ Genererad av `./gradlew kravGenerate` ur `krav.yaml` och testernas `@Krav`-märk
 | FX_R14.08 | Ska | planerad | – | – |
 | FX_R14.10 | Bör | planerad | – | – |
 | FX_R14.11 | Kan | planerad | – | – |
-| FX_R14.12 | Bör | planerad | – | – |
+| FX_R14.12 | Bör | pågår | `LightsTest.lightFallsOffSmoothlyFromItsCentreToNothingAtItsReach`, `LightsTest.anEngineLightsAtItsNozzleOnlyWhileItThrustsAndAsMuchAsItThrusts`, `LightsTest.aSunShinesSteadilyAsFarAsItsRadiiSayAndAPlanetGivesNoLight`, `LightsTest.anExplosionLightsAsBrightAsItsFlashYellowAndThenRedAndGoesOutWithIt`, `LightsTest.aPaneKeepsTheSixteenStrongestLightsAndItsFrameCarriesThemAndTheGlow`, `LightsTest.aPanesFrameCarriesItsLightsAndTheGlowOfTheTuningValues`, `GlowAndLightRenderTest.aLightBrightensWhatIsDrawnNearItByItsFalloffAndNothingBeyondItsReach`, `GlowAndLightRenderTest.theGlowHasATightStepCloseToTheLinesAndAWideStepThatReachesFarther` | – |
 | FX_R14.15 | Bör | planerad | – | – |
 | FX_R14.18 | Kan | planerad | – | – |
 | FX_R14.20 | Ska | planerad | – | – |
 | FX_R15.04 | Bör | planerad | – | – |
 | FX_R15.05 | Bör | planerad | – | – |
 | FX_R15.06 | Bör | planerad | – | – |
-| FX_R16.10 | Bör | planerad | – | – |
+| FX_R16.10 | Bör | pågår | – | – |
 | FX_R16.13 | Kan | planerad | – | – |
 | FX_R16.16 | Bör | planerad | – | – |
 | FX_R16.17 | Bör | planerad | – | – |

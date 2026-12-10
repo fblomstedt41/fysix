@@ -1,5 +1,5 @@
 {
-  "formatVersion" : 8,
+  "formatVersion" : 9,
   "values" : {
     "ship.radius" : 6,
     "ship.thrustAccel" : 200,
@@ -118,6 +118,16 @@
     "mode.reach" : 4,
     "collect.carry" : 3,
     "mode.dryTime" : 10,
-    "camera.fightDistance" : 1200
+    "camera.fightDistance" : 1200,
+    "glow.tight" : 0.9,
+    "glow.wide" : 0.8,
+    "glow.threshold" : 0.08,
+    "light.engine" : 0.9,
+    "light.engineReach" : 70,
+    "light.explosion" : 1.0,
+    "light.explosionReach" : 2.5,
+    "light.star" : 0.7,
+    "light.starReach" : 5,
+    "light.haze" : 0.1
   }
 }

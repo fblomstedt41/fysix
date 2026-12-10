@@ -8,6 +8,7 @@ import net.force2dev.fysix2.clientcore.api.DrawList;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.HudBlock;
 import net.force2dev.fysix2.clientcore.api.InputMapper;
+import net.force2dev.fysix2.clientcore.api.Light;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.Ring;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
@@ -748,6 +749,8 @@ public final class GameView {
             MapView.build(
                 level, view, MissionMarks.of(mission, level, view), owners, looks, width, height),
             List.of(),
+            List.of(),
+            Lights.glow(tuning),
             new DrawList(),
             hud);
       }
@@ -794,6 +797,8 @@ public final class GameView {
               MotherMarks.add(view, computerShapes, camera, width, height, over);
               TeamMarks.addCarried(view, camera, width, height, over);
             });
+    List<Light> lights =
+        Lights.of(view, alpha, camera, width, height, tuning, afterburnerFactor, flashes);
     return new GamePane(
         x,
         y,
@@ -801,6 +806,8 @@ public final class GameView {
         height,
         scene,
         rings,
+        lights,
+        Lights.glow(tuning),
         Radar.build(
             view,
             still,

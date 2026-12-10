@@ -85,6 +85,11 @@ final class Flashes {
     return radius[i];
   }
 
+  /** How much of a flash's life has passed: 0 when it is lit, nearly 1 as it goes out. */
+  double ageShare(int i) {
+    return age[i] / life[i];
+  }
+
   /** How bright a flash is now: its first brightness, falling evenly to nothing over its life. */
   float strength(int i) {
     return (float) (brightness[i] * Math.max(0.0, 1.0 - age[i] / life[i]));

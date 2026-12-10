@@ -66,6 +66,7 @@ public final class RenderPipeline implements Disposable {
     for (RenderStage stage : stages) {
       target = useFirst ? first : second;
       useFirst = !useFirst;
+      stage.prepare(context, input);
       target.begin();
       Gdx.gl.glClearColor(GROUND.red(), GROUND.green(), GROUND.blue(), 1f);
       Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -124,11 +125,11 @@ public final class RenderPipeline implements Disposable {
     ui.paint(targetWidth, targetHeight);
   }
 
-  /** Glow of the standard chain. Becomes a tuning value in a data file with the W9 glow. */
-  public static final float STANDARD_GLOW = 0.6f;
-
   /**
-   * The chain the program uses: world, distortion, glow. Tests render through this same chain.
+   * The chain the program uses: world, light, distortion, glow (FX_R14.12, FX_R14.03). The light
+   * falls on the world before the shockwaves bend it, so that what is lit is bent with it, and the
+   * glow comes last, so that lit lines glow the more. How much each does comes with each frame
+   * ({@link FrameContext}). Tests render through this same chain.
    *
    * @param width width of the off-screen targets in pixels
    * @param height height of the off-screen targets in pixels
@@ -139,7 +140,11 @@ public final class RenderPipeline implements Disposable {
     return new RenderPipeline(
         width,
         height,
-        List.of(new WorldStage(world), new DistortionStage(), new GlowStage(STANDARD_GLOW)));
+        List.of(
+            new WorldStage(world),
+            new LightStage(),
+            new DistortionStage(),
+            new GlowStage(width, height)));
   }
 
   /**

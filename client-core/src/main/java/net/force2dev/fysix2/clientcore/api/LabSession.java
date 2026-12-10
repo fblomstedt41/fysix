@@ -12,6 +12,7 @@ import net.force2dev.fysix2.clientcore.internal.ClientTuning;
 import net.force2dev.fysix2.clientcore.internal.LabFiles;
 import net.force2dev.fysix2.clientcore.internal.LabHud;
 import net.force2dev.fysix2.clientcore.internal.LabTuning;
+import net.force2dev.fysix2.clientcore.internal.Lights;
 import net.force2dev.fysix2.clientcore.internal.Particles;
 import net.force2dev.fysix2.clientcore.internal.SandboxActions;
 import net.force2dev.fysix2.clientcore.internal.SceneBuilder;
@@ -456,6 +457,35 @@ public final class LabSession {
         screenWidth,
         screenHeight,
         1);
+  }
+
+  /**
+   * What the render chain needs to draw the lab's world: the fronts of explosions, the light of the
+   * ship's engine and of suns, and the glow (FX_R14.12). The lab has no flashes of explosions, so
+   * none of their light.
+   *
+   * @param screenWidth width of the screen in pixels
+   * @param screenHeight height of the screen in pixels
+   * @return the frame; with no fronts and no lights when the lab has stopped
+   */
+  public FrameContext frame(int screenWidth, int screenHeight) {
+    if (stopped()) {
+      return new FrameContext(screenWidth, screenHeight, List.of());
+    }
+    ClientTuning client = tuning.client();
+    return new FrameContext(
+        screenWidth,
+        screenHeight,
+        rings(screenWidth, screenHeight),
+        Lights.of(
+            match.view(),
+            match.alpha(),
+            camera(screenWidth, screenHeight),
+            screenWidth,
+            screenHeight,
+            client,
+            1.0),
+        Lights.glow(client));
   }
 
   /**

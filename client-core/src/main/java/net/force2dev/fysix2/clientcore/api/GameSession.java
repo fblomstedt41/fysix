@@ -178,6 +178,8 @@ public final class GameSession {
               pane.height(),
               pane.scene(),
               pane.rings(),
+              pane.lights(),
+              pane.glow(),
               new DrawList(),
               List.of()));
     }

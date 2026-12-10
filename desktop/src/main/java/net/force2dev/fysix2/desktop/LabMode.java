@@ -10,7 +10,6 @@ import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.clientcore.api.Control;
 import net.force2dev.fysix2.clientcore.api.Controls;
-import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.FrameTimer;
 import net.force2dev.fysix2.clientcore.api.LabSession;
 
@@ -82,7 +81,7 @@ final class LabMode {
         Gdx.graphics.getFramesPerSecond(),
         () -> {
           painter.show(lab.scene(width, height));
-          pipeline.render(new FrameContext(width, height, lab.rings(width, height)));
+          pipeline.render(lab.frame(width, height));
           pipeline.present(width, height, this::drawInterface);
         });
     return true;

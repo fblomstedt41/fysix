@@ -28,8 +28,10 @@ import net.force2dev.fysix2.client.gdx.editor.EditorScreen;
 import net.force2dev.fysix2.client.gdx.editor.EditorSkin;
 import net.force2dev.fysix2.client.gdx.render.DistortionStage;
 import net.force2dev.fysix2.client.gdx.render.DrawListPainter;
+import net.force2dev.fysix2.client.gdx.render.GlowStage;
 import net.force2dev.fysix2.client.gdx.render.HudPainter;
 import net.force2dev.fysix2.client.gdx.render.LabInterface;
+import net.force2dev.fysix2.client.gdx.render.LightStage;
 import net.force2dev.fysix2.client.gdx.render.MenuPainter;
 import net.force2dev.fysix2.client.gdx.render.OverlayPainter;
 import net.force2dev.fysix2.client.gdx.render.PaneDividers;
@@ -44,12 +46,16 @@ import net.force2dev.fysix2.clientcore.api.EditorSession;
 import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
+import net.force2dev.fysix2.clientcore.api.Glow;
 import net.force2dev.fysix2.clientcore.api.HomeFiles;
 import net.force2dev.fysix2.clientcore.api.LabSession;
+import net.force2dev.fysix2.clientcore.api.Light;
 import net.force2dev.fysix2.clientcore.api.MenuScreen;
 import net.force2dev.fysix2.clientcore.api.Palette;
 import net.force2dev.fysix2.clientcore.api.Ring;
 import net.force2dev.fysix2.clientcore.api.ScreenLayout;
+import net.force2dev.fysix2.clientcore.internal.ClientTuning;
+import net.force2dev.fysix2.clientcore.internal.Lights;
 import net.force2dev.fysix2.format.api.FormatVersion;
 import net.force2dev.fysix2.format.api.Formats;
 import net.force2dev.fysix2.format.api.MissionDef;
@@ -80,7 +86,14 @@ import net.force2dev.fysix2.format.api.ProgressDef;
  *       the frame after an object is put out in front of the ship
  *   <li>{@code lab-blast.png}, {@code lab-blast-flat.png}: a third of a second after an explosion,
  *       with its front and, the same moment, without
- *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts at 1920x1080
+ *   <li>{@code lit.png}: the scene lit by one white light, through the world and light stages only
+ *       (FX_R14.12)
+ *   <li>{@code glow-tight.png}, {@code glow-wide.png}: the scene through the glow stage, with its
+ *       tight step only and with its wide step only (FX_R14.12)
+ *   <li>{@code game-light.png}: a game on a probe level of its own, with an engine under thrust by
+ *       a floor, a mine just gone off and a sun, each lighting what is near (FX_R14.12)
+ *   <li>{@code timing.properties}: mean frame time of the full chain with eight fronts, sixteen
+ *       lights and the shipped glow at 1920x1080
  *   <li>{@code editor.png}: the level editor's window on Tvillingarna, with the gravity field shown
  *       and the moon chosen
  *   <li>{@code editor-mission.png}: the editor's mission tool on the shipped tutorial, its goal to
@@ -205,6 +218,7 @@ public final class RenderProbe extends ApplicationAdapter {
       renderGame();
       renderTether();
       renderAtmosphere();
+      renderLight();
       renderMissionTogether();
       renderClasses();
       renderStandings();
@@ -236,6 +250,25 @@ public final class RenderProbe extends ApplicationAdapter {
     save("world.png", calm, List.of(new WorldStage(new ProbeScene())));
     save("norings.png", calm, List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
     save("distorted.png", wave, List.of(new WorldStage(new ProbeScene()), new DistortionStage()));
+    // W9's light and glow (FX_R14.12), each stage alone on the fixed scene: one white light, and
+    // the glow's tight step and its wide step each by itself.
+    save(
+        "lit.png",
+        new FrameContext(
+            WIDTH,
+            HEIGHT,
+            List.of(),
+            List.of(new Light(LIGHT_X, LIGHT_Y, LIGHT_REACH, Palette.WHITE, 1f)),
+            Glow.NONE),
+        List.of(new WorldStage(new ProbeScene()), new LightStage()));
+    save(
+        "glow-tight.png",
+        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), new Glow(1f, 0f, GLOW_THRESHOLD, 0f)),
+        List.of(new WorldStage(new ProbeScene()), new GlowStage(WIDTH, HEIGHT)));
+    save(
+        "glow-wide.png",
+        new FrameContext(WIDTH, HEIGHT, List.of(), List.of(), new Glow(0f, 1f, GLOW_THRESHOLD, 0f)),
+        List.of(new WorldStage(new ProbeScene()), new GlowStage(WIDTH, HEIGHT)));
     RenderPipeline standard = RenderPipeline.standard(WIDTH, HEIGHT, new ProbeScene());
     try {
       standard.render(wave);
@@ -245,6 +278,15 @@ public final class RenderProbe extends ApplicationAdapter {
       standard.dispose();
     }
   }
+
+  /** The light of {@code lit.png}: between the lines of the fixed scene's grid, lower right. */
+  static final int LIGHT_X = 520;
+
+  static final int LIGHT_Y = 120;
+  static final int LIGHT_REACH = 60;
+
+  /** How bright a part of the fixed scene must be to glow: the ship, not the dim grid. */
+  static final float GLOW_THRESHOLD = 0.3f;
 
   /**
    * Centre of the shockwave front, above the middle of the image so that a front drawn at the wrong
@@ -450,7 +492,9 @@ public final class RenderProbe extends ApplicationAdapter {
     RenderPipeline pipeline = RenderPipeline.standard(width, height, painter);
     TextPainter text = new TextPainter();
     try {
-      pipeline.render(new FrameContext(width, height, flat ? List.of() : lab.rings(width, height)));
+      FrameContext frame = lab.frame(width, height);
+      pipeline.render(
+          flat ? new FrameContext(width, height, List.of(), frame.lights(), frame.glow()) : frame);
       if (!withInterface) {
         write(file, pipeline.readPixels());
       } else if (lab.stopped()) {
@@ -809,6 +853,31 @@ public final class RenderProbe extends ApplicationAdapter {
       throw new IllegalStateException("the probe's planet has no air, or its moon has");
     }
     renderGameScreen(air, 1280, 720, "game-atmosphere.png");
+  }
+
+  /**
+   * W9's light in a game (FX_R14.12): on a probe level of its own, player 1 lifts off a floor under
+   * thrust, a mine has just gone off under player 2, and a sun shines beside a moon and a pillar.
+   */
+  private void renderLight() {
+    GameSession light =
+        openGame(
+            path ->
+                path.equals("levels/tvillingarna.json") ? asset("probe/light.json") : asset(path));
+    press(light, "Enter");
+    select(light, "Starta");
+    press(light, "Enter");
+    light.input().keyDown("Up");
+    for (int f = 0; f < 6; f++) {
+      light.frame(1.0 / 60);
+    }
+    if (light.panes(1280, 720).stream().allMatch(pane -> pane.lights().size() < 3)) {
+      throw new IllegalStateException(
+          "the probe's level shows too few lights: "
+              + light.panes(1280, 720).stream().map(GamePane::lights).toList());
+    }
+    renderGameScreen(light, 1280, 720, "game-light.png");
+    light.input().keyUp("Up");
   }
 
   /** The shipped missions but Samlaren, won, so that the campaign has Samlaren open. */
@@ -1665,7 +1734,7 @@ public final class RenderProbe extends ApplicationAdapter {
           RenderPipeline pipeline = RenderPipeline.standard(pane.width(), pane.height(), painter);
           pipelines.add(pipeline);
           painter.show(pane.scene());
-          pipeline.render(new FrameContext(pane.width(), pane.height(), pane.rings()));
+          pipeline.render(pane.frame());
           screen.begin();
           pipeline.present(
               pane.x(),
@@ -1707,7 +1776,10 @@ public final class RenderProbe extends ApplicationAdapter {
     }
   }
 
-  /** Technical spike S2: what the full chain costs with the largest number of fronts. */
+  /**
+   * Technical spike S2: what the full chain costs with the largest number of fronts, and since W9
+   * the largest number of lights and the glow as the game ships it (FX_R14.12).
+   */
   private void measureFullChain() throws IOException {
     int width = 1920;
     int height = 1080;
@@ -1715,7 +1787,17 @@ public final class RenderProbe extends ApplicationAdapter {
     for (int i = 0; i < FrameContext.MAX_RINGS; i++) {
       rings.add(new Ring(width * (i + 1) / 9f, height / 2f, 120f + 40f * i, 24f, 16f));
     }
-    FrameContext context = new FrameContext(width, height, rings);
+    List<Light> lights = new ArrayList<>();
+    for (int i = 0; i < FrameContext.MAX_LIGHTS; i++) {
+      lights.add(
+          new Light(width * (i + 1) / 17f, height * (i % 4 + 1) / 5f, 300f, Palette.YELLOW, 1f));
+    }
+    Glow glow =
+        Lights.glow(
+            new ClientTuning(
+                Formats.readTuning(
+                    new java.io.ByteArrayInputStream(asset("data/tuning.json")), "tuning.json")));
+    FrameContext context = new FrameContext(width, height, rings, lights, glow);
     RenderPipeline pipeline = RenderPipeline.standard(width, height, new ProbeScene());
     try {
       for (int i = 0; i < 10; i++) {
@@ -1731,11 +1813,14 @@ public final class RenderProbe extends ApplicationAdapter {
       String report =
           String.format(
               Locale.ROOT,
-              "renderer=%s%nwidth=%d%nheight=%d%nrings=%d%nframes=%d%nmeanFrameMillis=%.3f%n",
+              "renderer=%s%nwidth=%d%nheight=%d%nrings=%d%nlights=%d%nglow=%s%nframes=%d%n"
+                  + "meanFrameMillis=%.3f%n",
               Gdx.gl.glGetString(GL20.GL_RENDERER),
               width,
               height,
               rings.size(),
+              lights.size(),
+              glow,
               TIMED_FRAMES,
               meanMillis);
       Files.writeString(outputDir.resolve("timing.properties"), report);

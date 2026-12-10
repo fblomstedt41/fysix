@@ -23,7 +23,6 @@ import net.force2dev.fysix2.client.gdx.render.PaneDividers;
 import net.force2dev.fysix2.client.gdx.render.RenderPipeline;
 import net.force2dev.fysix2.client.gdx.render.TextPainter;
 import net.force2dev.fysix2.clientcore.api.EditorSession;
-import net.force2dev.fysix2.clientcore.api.FrameContext;
 import net.force2dev.fysix2.clientcore.api.GamePane;
 import net.force2dev.fysix2.clientcore.api.GameSession;
 import net.force2dev.fysix2.clientcore.api.LabSession;
@@ -186,7 +185,7 @@ final class Game extends ApplicationAdapter {
       for (GamePane pane : panes) {
         RenderPipeline pipeline = pipeline(pane.width(), pane.height());
         painter.show(pane.scene());
-        pipeline.render(new FrameContext(pane.width(), pane.height(), pane.rings()));
+        pipeline.render(pane.frame());
         pipeline.present(
             pane.x(),
             pane.y(),

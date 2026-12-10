@@ -159,6 +159,17 @@ final class ClientFixtures {
     v.put("feat.curvedShotPoints", 150.0);
     v.put("feat.movingLandingPoints", 100.0);
     v.put("feat.shownSeconds", 2.5);
+    // W9's glow and light (docs/adr/0100), as the game ships them.
+    v.put("glow.tight", 0.9);
+    v.put("glow.wide", 0.8);
+    v.put("glow.threshold", 0.08);
+    v.put("light.engine", 0.9);
+    v.put("light.engineReach", 70.0);
+    v.put("light.explosion", 1.0);
+    v.put("light.explosionReach", 2.5);
+    v.put("light.star", 0.7);
+    v.put("light.starReach", 5.0);
+    v.put("light.haze", 0.1);
     return new TuningSet(1, v);
   }
 

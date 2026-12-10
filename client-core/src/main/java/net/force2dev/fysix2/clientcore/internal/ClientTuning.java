@@ -50,6 +50,16 @@ public final class ClientTuning {
   private double featCurvedShotPoints;
   private double featMovingLandingPoints;
   private double featShownSeconds;
+  private double glowTight;
+  private double glowWide;
+  private double glowThreshold;
+  private double lightEngine;
+  private double lightEngineReach;
+  private double lightExplosion;
+  private double lightExplosionReach;
+  private double lightStar;
+  private double lightStarReach;
+  private double lightHaze;
 
   /**
    * The names of the values the client uses.
@@ -98,7 +108,17 @@ public final class ClientTuning {
         "feat.lapPoints",
         "feat.curvedShotPoints",
         "feat.movingLandingPoints",
-        "feat.shownSeconds");
+        "feat.shownSeconds",
+        "glow.tight",
+        "glow.wide",
+        "glow.threshold",
+        "light.engine",
+        "light.engineReach",
+        "light.explosion",
+        "light.explosionReach",
+        "light.star",
+        "light.starReach",
+        "light.haze");
   }
 
   /** The values that must be greater than zero for the client to have a meaning for them. */
@@ -121,7 +141,10 @@ public final class ClientTuning {
           "shake.seconds",
           "shield.markLife",
           "board.charsPerSecond",
-          "feat.shownSeconds");
+          "feat.shownSeconds",
+          "light.engineReach",
+          "light.explosionReach",
+          "light.starReach");
 
   /**
    * Says what is wrong with giving a value to one of the client's names.
@@ -223,6 +246,16 @@ public final class ClientTuning {
     featCurvedShotPoints = set.value("feat.curvedShotPoints");
     featMovingLandingPoints = set.value("feat.movingLandingPoints");
     featShownSeconds = set.value("feat.shownSeconds");
+    glowTight = set.value("glow.tight");
+    glowWide = set.value("glow.wide");
+    glowThreshold = set.value("glow.threshold");
+    lightEngine = set.value("light.engine");
+    lightEngineReach = set.value("light.engineReach");
+    lightExplosion = set.value("light.explosion");
+    lightExplosionReach = set.value("light.explosionReach");
+    lightStar = set.value("light.star");
+    lightStarReach = set.value("light.starReach");
+    lightHaze = set.value("light.haze");
   }
 
   /**
@@ -275,6 +308,16 @@ public final class ClientTuning {
       case "feat.curvedShotPoints" -> featCurvedShotPoints = value;
       case "feat.movingLandingPoints" -> featMovingLandingPoints = value;
       case "feat.shownSeconds" -> featShownSeconds = value;
+      case "glow.tight" -> glowTight = value;
+      case "glow.wide" -> glowWide = value;
+      case "glow.threshold" -> glowThreshold = value;
+      case "light.engine" -> lightEngine = value;
+      case "light.engineReach" -> lightEngineReach = value;
+      case "light.explosion" -> lightExplosion = value;
+      case "light.explosionReach" -> lightExplosionReach = value;
+      case "light.star" -> lightStar = value;
+      case "light.starReach" -> lightStarReach = value;
+      case "light.haze" -> lightHaze = value;
       default -> {
         return false;
       }
@@ -656,5 +699,97 @@ public final class ClientTuning {
    */
   public double featShownSeconds() {
     return featShownSeconds;
+  }
+
+  /**
+   * How much of the tight halo the lines glow with (FX_R14.12).
+   *
+   * @return a share of the picture
+   */
+  public double glowTight() {
+    return glowTight;
+  }
+
+  /**
+   * How much of the wide, soft halo the lines glow with (FX_R14.12).
+   *
+   * @return a share of the picture
+   */
+  public double glowWide() {
+    return glowWide;
+  }
+
+  /**
+   * How bright a part of the picture must be before it glows, so that the ground keeps its colour
+   * (FX_R14.12).
+   *
+   * @return 0 to 1
+   */
+  public double glowThreshold() {
+    return glowThreshold;
+  }
+
+  /**
+   * How much an engine at full thrust brightens what lies at its nozzle (FX_R14.12).
+   *
+   * @return 1 doubles it
+   */
+  public double lightEngine() {
+    return lightEngine;
+  }
+
+  /**
+   * How far an engine's light reaches (FX_R14.12).
+   *
+   * @return world units
+   */
+  public double lightEngineReach() {
+    return lightEngineReach;
+  }
+
+  /**
+   * How much an explosion's light brightens what lies at its middle, at its first brightness
+   * (FX_R14.12).
+   *
+   * @return 1 doubles it
+   */
+  public double lightExplosion() {
+    return lightExplosion;
+  }
+
+  /**
+   * How far an explosion's light reaches, in radii of its flash (FX_R14.12).
+   *
+   * @return flash radii
+   */
+  public double lightExplosionReach() {
+    return lightExplosionReach;
+  }
+
+  /**
+   * How much a sun brightens what lies at its rim (FX_R14.12).
+   *
+   * @return 1 doubles it
+   */
+  public double lightStar() {
+    return lightStar;
+  }
+
+  /**
+   * How far a sun's light reaches, in radii of the sun (FX_R14.12).
+   *
+   * @return radii of the sun
+   */
+  public double lightStarReach() {
+    return lightStarReach;
+  }
+
+  /**
+   * How much of a light shows on the empty ground round it, as a haze (FX_R14.12).
+   *
+   * @return a share of the light
+   */
+  public double lightHaze() {
+    return lightHaze;
   }
 }

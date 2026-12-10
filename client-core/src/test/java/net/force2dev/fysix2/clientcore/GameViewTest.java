@@ -576,6 +576,16 @@ class GameViewTest {
     assertEquals(2400.0, twins.view.half(0) / twins.view.factor(0), 1e-9, "all the way out");
   }
 
+  /** Two people far apart in empty space, each in a pane of its own. */
+  static Duel duelInStillSpace() {
+    return new Duel(stillSpace(), "modern", 2, split(false));
+  }
+
+  /** An explosion set off in a duel, and the picture carried forward by its frame. */
+  static void explodeAt(Duel duel, double x, double y, double impulse) {
+    explode(duel, x, y, impulse);
+  }
+
   /** An empty level where two ships stand still, far apart, facing each other. */
   private static LevelDef stillSpace() {
     return new LevelDef(
