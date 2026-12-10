@@ -145,6 +145,11 @@ The new seating test was written with the shipped order in the data and run agai
 
 **Not shown by these tests.** That the shipped order is even: the probe's tables show that, on 40 matches a row, and they are not a test.
 
+## The reference sums and the slow tests
+
+- **The reference sums** did not move: `DeterminismTest` (`0xf4e9a937045e0a77`) and `MatchDeterminismTest` (`0x67babce9189b0f90`) pass in `quick`, run by the commit hook for each of the two commits. Neither plays a team mode or reads the team order.
+- **Slow tests in `ai`**, one class at a time (`./gradlew :ai:slowTest --tests …`), after both parts, at a load average of 18–43 from other builds: `BotLadderTest` passes (60 s; duels, which neither part touches); `PersonalityTest` passes (5 s); `ClassBalanceTest` passes (4 min 15 s; duels); `TeamBalanceTest`, last and alone, passes (12 min 34 s; 750 s in the test). It flies the cannon-only bot, two against two, whose hold task part 1 changes: team 0's share 47.6–54.0 % on every row. The Håll zonen rows: Månkarusellen 50.0 % (400 at the limit of 3, 12 drawn, as `0092` reported), Vågskålen 50.2 % and Fyrklövern 49.8 % (400 at the limit each). At its limit of 3 the matches end before a contesting ship arrives on Månkarusellen, so the test hardly sees part 1. The soak and `check` were not run.
+
 ## What stays the customer's
 
 - **Whether the bots should contest at all** (`0092`, question 3). It is not answered. The lead builder chose to make them contest because without it two of Håll zonen's three levels are not a contest among bots (D1, D2). The customer may undo it.
