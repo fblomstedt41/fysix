@@ -14,6 +14,11 @@ val assets = rootDir.resolve("assets")
 tasks.test {
   inputs.dir(assets).withPathSensitivity(PathSensitivity.RELATIVE)
   systemProperty("fysix.assets", assets.absolutePath)
+  // SoakLimitsTest reads the soak's copy of the setup's limits of points; a change to the copy must
+  // run it again, or the commit hook passes on an old result (docs/adr/0109).
+  inputs
+      .file(rootDir.resolve("ai/src/test/java/net/force2dev/fysix2/ai/SoakTest.java"))
+      .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // The fast tests whose limit is a time read the game's files too (docs/adr/0087).

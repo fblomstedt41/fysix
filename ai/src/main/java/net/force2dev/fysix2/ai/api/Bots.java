@@ -104,6 +104,43 @@ public final class Bots {
       long seed,
       PersonalitiesDef personalities,
       PersonalitiesDef.Personality who) {
+    return rival(bots, level, ship, weapons, seed, personalities, who, List.of());
+  }
+
+  /**
+   * A named computer opponent of {@link #rival(BotsDef, String, ShipDef, List, long,
+   * PersonalitiesDef, PersonalitiesDef.Personality)} that knows the personality of the bot of each
+   * slot of the match, so that the ships of a team share the tasks of two team modes by how boldly
+   * they fly rather than by their slots (docs/adr/0109). Of a team of n ships, ranked with the
+   * ships whose personality it does not know (a person's) first by slot, then the least cautious
+   * bot first, of the same caution the more aggressive, and then by slot, the first {@code ceil(n /
+   * defendEvery)} keep to their own task and the others contest: in Håll zonen they go to contest a
+   * zone the other team holds alone (docs/adr/0096); in Samlarkamp, while they carry nothing, they
+   * go after the nearest carrier of another team wherever it is, and with none they collect.
+   * Knowing no personality, it ranks the ships of a team by slot.
+   *
+   * @param bots the bots' data
+   * @param level the id of the difficulty level, one of {@code bots.levels()}
+   * @param ship the class of the ship the bot flies
+   * @param weapons the match's weapons, among which are the class's
+   * @param seed the seed of its aim error; the same seed gives the same bot
+   * @param personalities the named opponents' data, whose effects say what each trait changes
+   * @param who its name and traits: one of {@code personalities.bots()}, or another
+   * @param crew the personality of the bot of each slot of the match, by slot, with {@code who} at
+   *     the bot's own slot; null for a slot whose ship no named opponent flies, as a person's; the
+   *     list itself is not null, and is copied. A slot beyond its end counts as a person's
+   * @return the bot
+   * @throws IllegalArgumentException when the data has no such level
+   */
+  public static Rival rival(
+      BotsDef bots,
+      String level,
+      ShipDef ship,
+      List<WeaponDef> weapons,
+      long seed,
+      PersonalitiesDef personalities,
+      PersonalitiesDef.Personality who,
+      List<PersonalitiesDef.Personality> crew) {
     return new RivalBot(
         who,
         personalities.keepAway(who),
@@ -112,7 +149,8 @@ public final class Bots {
             Personalities.level(bots.level(level), personalities.effects(), who),
             ship,
             weapons,
-            seed));
+            seed),
+        crew);
   }
 
   /**

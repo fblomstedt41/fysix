@@ -1,7 +1,9 @@
 package net.force2dev.fysix2.ai.internal;
 
+import java.util.List;
 import net.force2dev.fysix2.format.api.BaseDef;
 import net.force2dev.fysix2.format.api.BotsDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.sim.api.BodyState;
 import net.force2dev.fysix2.sim.api.FlagStatus;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
@@ -32,6 +34,12 @@ final class TeamTasks {
 
     /** The slot it means to shoot at, or -1. */
     int target();
+
+    /**
+     * The personality of the bot of each slot of the match, by slot, null where none is known;
+     * empty when none is known (docs/adr/0109).
+     */
+    List<PersonalitiesDef.Personality> crew();
 
     /** Notes that it does its task. */
     void onTask();
@@ -336,7 +344,9 @@ final class TeamTasks {
   /**
    * Samlarkamp (FX_R09.01.07): full, or nearer a base than any crystal, it brings what it carries
    * home; otherwise it goes for the nearest crystal; a carrier of another team within notice it
-   * attacks (the priority target).
+   * attacks (the priority target). A ship that {@link #contests} and carries nothing contests the
+   * crystals (docs/adr/0109): it goes after the nearest carrier of another team in play, wherever
+   * it is, and attacks it once within notice; with none, it collects as the others do.
    */
   private static PlayerInput collectTask(
       Flier f,
@@ -351,6 +361,13 @@ final class TeamTasks {
       return f.attacking(view, ship, me, aim);
     }
     int carrying = teams.crystals().get(slot);
+    if (carrying == 0 && contests(view, slot, f.values(), f.crew())) {
+      int carrier = carrierOfAnother(view, ship, me.team(), teams);
+      if (carrier >= 0) {
+        f.onTask();
+        return f.cruise(view, ship, me, view.ship(carrier).x(), view.ship(carrier).y());
+      }
+    }
     BaseDef home = base(view, ship, me.team(), true);
     FreeBodyState crystal = null;
     double crystalDistance = Double.MAX_VALUE;
@@ -383,6 +400,22 @@ final class TeamTasks {
       return f.cruise(view, ship, me, crystal.x(), crystal.y());
     }
     return f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
+  }
+
+  /** The nearest carrier of crystals of another team in play, wherever it is; -1 for none. */
+  private static int carrierOfAnother(WorldView view, ShipState ship, int team, TeamStatus teams) {
+    int best = -1;
+    double bestDistance = Double.MAX_VALUE;
+    for (int i = 0; i < view.shipCount(); i++) {
+      if (teams.crystals().get(i) > 0 && view.status(i).team() != team && open(view, i)) {
+        double d = distance(ship, view.ship(i));
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = i;
+        }
+      }
+    }
+    return best;
   }
 
   /**
@@ -523,7 +556,7 @@ final class TeamTasks {
       double aim,
       double near,
       TeamStatus teams) {
-    ZoneStatus best = zoneFor(view, slot, ship, me.team(), teams, f.values());
+    ZoneStatus best = zoneFor(view, slot, ship, me.team(), teams, f.values(), f.crew());
     if (best == null) {
       return f.target() >= 0 ? f.attacking(view, ship, me, aim) : null;
     }
@@ -573,11 +606,11 @@ final class TeamTasks {
   }
 
   /**
-   * The zone a ship of Håll zonen goes to (docs/adr/0096). One in a zone its team holds, with no
-   * other ship of its team there, keeps it. Of a team of two or more, one ship of each of the bots'
-   * {@code defendEvery}, by slot and the first among them, holds the zone nearest it; the others go
-   * to contest the nearest zone that another team holds alone, when there is one, so that a team
-   * does not sit on its zone while the other team sits on another. Otherwise the nearest zone.
+   * The zone a ship of Håll zonen goes to (docs/adr/0096, 0109). One in a zone its team holds, with
+   * no other ship of its team there, keeps it. One that {@link #contests} goes to contest the
+   * nearest zone that another team holds alone, when there is one, so that a team does not sit on
+   * its zone while the other team sits on another. Otherwise the nearest zone, which the boldest of
+   * a team hold.
    */
   private static ZoneStatus zoneFor(
       WorldView view,
@@ -585,7 +618,8 @@ final class TeamTasks {
       ShipState ship,
       int team,
       TeamStatus teams,
-      BotsDef.Behaviour values) {
+      BotsDef.Behaviour values,
+      List<PersonalitiesDef.Personality> crew) {
     ZoneStatus nearest = null;
     double nearestOff = Double.MAX_VALUE;
     ZoneStatus theirs = null;
@@ -607,21 +641,60 @@ final class TeamTasks {
         theirs = zone;
       }
     }
-    return theirs != null && contests(view, slot, values) ? theirs : nearest;
+    return theirs != null && contests(view, slot, values, crew) ? theirs : nearest;
   }
 
   /**
-   * Whether a ship goes to contest a zone another team holds: of a team of two or more, all but one
-   * of each of the bots' {@code defendEvery} by slot, the first of them holding (docs/adr/0096).
+   * Whether a ship contests: in Håll zonen it goes to contest a zone another team holds, in
+   * Samlarkamp the other team's crystals (docs/adr/0096, 0109). Of a team of n ships, the {@code
+   * ceil(n / defendEvery)} first by {@link #boldRank} keep to their own task, and the others
+   * contest; so a team of one never contests, and of two the second does.
    */
-  private static boolean contests(WorldView view, int slot, BotsDef.Behaviour values) {
+  private static boolean contests(
+      WorldView view, int slot, BotsDef.Behaviour values, List<PersonalitiesDef.Personality> crew) {
     int every = (int) values.defendEvery();
     int team = view.status(slot).team();
     int size = 0;
     for (int i = 0; i < view.shipCount(); i++) {
       size += view.status(i).team() == team && view.enemy(i) == null ? 1 : 0;
     }
-    return size >= 2 && rank(view, slot) % every != 0;
+    return boldRank(view, slot, crew) >= (size + every - 1) / every;
+  }
+
+  /**
+   * Its place among the ships of its team by how boldly their bots fly (docs/adr/0109): first the
+   * ships whose personality is not known, as a person's, by slot; then the bots, the least cautious
+   * first, of the same caution the more aggressive first, and then by slot. With no personality
+   * known, this is the place by slot.
+   */
+  private static int boldRank(WorldView view, int slot, List<PersonalitiesDef.Personality> crew) {
+    int team = view.status(slot).team();
+    int rank = 0;
+    for (int i = 0; i < view.shipCount(); i++) {
+      if (i != slot
+          && view.status(i).team() == team
+          && view.enemy(i) == null
+          && bolder(crew, i, slot)) {
+        rank++;
+      }
+    }
+    return rank;
+  }
+
+  /** Tells whether the ship of one slot comes before another's in {@link #boldRank}. */
+  private static boolean bolder(List<PersonalitiesDef.Personality> crew, int i, int j) {
+    PersonalitiesDef.Personality a = i < crew.size() ? crew.get(i) : null;
+    PersonalitiesDef.Personality b = j < crew.size() ? crew.get(j) : null;
+    if (a == null || b == null) {
+      return a == null && (b != null || i < j);
+    }
+    if (a.caution() != b.caution()) {
+      return a.caution() < b.caution();
+    }
+    if (a.aggression() != b.aggression()) {
+      return a.aggression() > b.aggression();
+    }
+    return i < j;
   }
 
   /** Tells whether no other ship of a team in play is inside a zone. */

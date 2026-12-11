@@ -1,12 +1,14 @@
 package net.force2dev.fysix2.ai.internal;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.ai.api.Bot;
 import net.force2dev.fysix2.format.api.BotsDef;
 import net.force2dev.fysix2.format.api.EnemyDef;
 import net.force2dev.fysix2.format.api.PadDef;
+import net.force2dev.fysix2.format.api.PersonalitiesDef;
 import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WallDef;
@@ -161,6 +163,12 @@ public final class DuelBot implements Bot {
   private int grudge = -1;
 
   /**
+   * The personality of the bot of each slot of the match, by slot, null where none is known, as for
+   * a person's slot; empty when none is known (docs/adr/0109).
+   */
+  private List<PersonalitiesDef.Personality> crew = List.of();
+
+  /**
    * Creates the bot.
    *
    * @param values how every bot flies
@@ -261,6 +269,16 @@ public final class DuelBot implements Bot {
    */
   void keepAway(double share) {
     keepAway = share;
+  }
+
+  /**
+   * Tells it the personality of the bot of each slot of the match, by which the ships of a team
+   * share the tasks of Håll zonen and Samlarkamp (docs/adr/0109).
+   *
+   * @param bySlot each slot's personality, null where none is known, as for a person's slot
+   */
+  void crew(List<PersonalitiesDef.Personality> bySlot) {
+    crew = Collections.unmodifiableList(new ArrayList<>(bySlot));
   }
 
   /**
@@ -1190,6 +1208,11 @@ public final class DuelBot implements Bot {
         @Override
         public int target() {
           return target;
+        }
+
+        @Override
+        public List<PersonalitiesDef.Personality> crew() {
+          return crew;
         }
 
         @Override

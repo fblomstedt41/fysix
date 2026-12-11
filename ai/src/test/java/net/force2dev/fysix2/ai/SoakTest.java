@@ -20,6 +20,7 @@ import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.RuleSet;
 import net.force2dev.fysix2.format.api.ShipDef;
 import net.force2dev.fysix2.format.api.WallDef;
+import net.force2dev.fysix2.sim.api.MatchSetup;
 import net.force2dev.fysix2.sim.api.PlayerInput;
 import net.force2dev.fysix2.sim.api.ShipState;
 import net.force2dev.fysix2.sim.api.SimEvent;
@@ -308,23 +309,48 @@ class SoakTest {
   /** The W8 part plays side by side on this many threads; each match is its own. */
   private static final int W8_THREADS = Integer.getInteger("fysix.soak.threads", 4);
 
-  /** A team match as the setup gives one by default: three minutes, first to three. */
+  /** A team match as the setup gives one by default: three minutes. */
   private static final double TEAM_SECONDS = 180;
 
-  private static final int TEAM_LIMIT = 3;
+  /**
+   * Each team mode's limit of points as the setup gives it by default (docs/adr/0094, 0109): a copy
+   * of client-core's {@code DuelSetup.GOALS} and {@code DEFAULT_GOAL}, which ai's tests cannot see.
+   * client-core's {@code SoakLimitsTest} reads these lines and checks them against the setup.
+   */
+  static final Map<String, Integer> TEAM_LIMITS = new LinkedHashMap<>();
+
+  static {
+    TEAM_LIMITS.put(MatchSetup.BATTLE, 3);
+    TEAM_LIMITS.put(MatchSetup.FLAG, 3);
+    TEAM_LIMITS.put(MatchSetup.COLLECT, 20);
+    TEAM_LIMITS.put(MatchSetup.BALL, 3);
+    TEAM_LIMITS.put(MatchSetup.HOLD, 60);
+  }
+
+  /**
+   * The team modes that are played a second time with one person's seating (docs/adr/0109): the two
+   * whose tasks the bots share by personality.
+   */
+  private static final List<String> PERSON_MODES = List.of(MatchSetup.HOLD, MatchSetup.COLLECT);
 
   /** The sizes of the team matches: two against two, and four against four. */
   private static final List<Integer> TEAM_SIZES = List.of(4, 8);
 
-  /** What one W8 match came to: its line for matcher-w8.jsonl, and its row's numbers. */
-  private record W8Match(String row, String line, TeamMatches.Played team, List<Integer> duel) {}
+  /**
+   * What one W8 match came to: its line for matcher-w8.jsonl, and its row's numbers; for a team
+   * match the team of its first place, the person's in one person's seating.
+   */
+  private record W8Match(
+      String row, String line, TeamMatches.Played team, int side, List<Integer> duel) {}
 
   /**
    * The soak's part for W8 (docs/adr/0092): every team mode on each of its shipped levels, two
    * against two and four against four, with the game's own named bots in fighters as a team mode's
-   * free places fly them, three minutes and first to three as the setup gives it; and duels between
-   * every pair of ship classes, both flown by the game's bot of one named personality, for every
-   * named personality. Each match is checked as the duels are, and has a line in matcher-w8.jsonl.
+   * free places fly them, three minutes and to the mode's limit of points as the setup gives it
+   * (docs/adr/0109); Håll zonen and Samlarkamp once more with one person's seating, a neutral bot
+   * in the person's place; and duels between every pair of ship classes, both flown by the game's
+   * bot of one named personality, for every named personality. Each match is checked as the duels
+   * are, and has a line in matcher-w8.jsonl.
    */
   private static String w8(StringBuilder lines, List<String> problems) throws IOException {
     long start = System.nanoTime();
@@ -338,7 +364,10 @@ class SoakTest {
             for (int order = 0; order < 2; order++) {
               long s = seed;
               int o = order;
-              jobs.add(() -> teamMatch(level, mode, ships, s, o, named));
+              jobs.add(() -> teamMatch(level, mode, ships, s, o, named, false));
+              if (PERSON_MODES.contains(mode)) {
+                jobs.add(() -> teamMatch(level, mode, ships, s, o, named, true));
+              }
             }
           }
         }
@@ -393,7 +422,8 @@ class SoakTest {
       int ships,
       long seed,
       int order,
-      List<PersonalitiesDef.Personality> named) {
+      List<PersonalitiesDef.Personality> named,
+      boolean person) {
     int[] teams = new int[ships];
     List<PersonalitiesDef.Personality> who = new ArrayList<>();
     List<String> names = new ArrayList<>();
@@ -408,17 +438,34 @@ class SoakTest {
     // and the teams alternate by place. Nothing ties this copy to DuelSetup, which ai's tests
     // cannot see; client-core's TeamSeatsTest shows the game's own seating (gate architecture
     // review, round 3, N3).
-    PersonalitiesDef.Personality first = named.get((int) (seed % named.size()));
+    // With one person's seating (docs/adr/0109) the first place is the person's, flown by a neutral
+    // bot that the other bots know no personality for, and the free places take the team order, as
+    // DuelSetup seats one person (client-core's TeamSeatsTest).
+    PersonalitiesDef.Personality first = person ? null : named.get((int) (seed % named.size()));
     List<String> free = new ArrayList<>(GameBots.personalities().teamOrder());
-    free.remove(first.name());
+    if (first != null) {
+      free.remove(first.name());
+    }
     for (int i = 0; i < ships; i++) {
       teams[i] = (i + order) % 2;
       PersonalitiesDef.Personality p = i == 0 ? first : GameBots.named(free.get(i - 1));
       who.add(p);
-      names.add("\"" + p.name() + "\"");
+      names.add("\"" + (p == null ? "person" : p.name()) + "\"");
     }
+    String seating = person ? "person" : "soak";
     String where =
-        level.name() + ", " + mode + ", " + ships + " ships, seed " + seed + ", order " + order;
+        level.name()
+            + ", "
+            + mode
+            + ", "
+            + ships
+            + " ships, seed "
+            + seed
+            + ", order "
+            + order
+            + ", "
+            + seating
+            + " seating";
     TeamMatches.Played m;
     try {
       m =
@@ -426,7 +473,7 @@ class SoakTest {
               level,
               mode,
               TEAM_SECONDS,
-              TEAM_LIMIT,
+              TEAM_LIMITS.get(mode),
               seed,
               "medium",
               java.util.Collections.nCopies(ships, BotWorlds.fighter()),
@@ -438,15 +485,18 @@ class SoakTest {
     String line =
         String.format(
             Locale.ROOT,
-            "{\"kind\":\"team\",\"level\":\"%s\",\"mode\":\"%s\",\"ships\":%d,"
-                + "\"seed\":%d,\"order\":%d,\"bots\":%s,\"steps\":%d,\"winner\":%d,"
+            "{\"kind\":\"team\",\"seating\":\"%s\",\"level\":\"%s\",\"mode\":\"%s\","
+                + "\"ships\":%d,\"limit\":%d,\"seed\":%d,\"order\":%d,\"bots\":%s,\"steps\":%d,"
+                + "\"winner\":%d,"
                 + "\"scores\":%s,\"atLimit\":%b,\"points\":%s,\"deaths\":%s,\"taken\":%d,"
                 + "\"dropped\":%d,\"returned\":%d,\"bombs\":%d,\"mines\":%d,"
                 + "\"afterburner\":%d,\"idleSpells\":%d,\"firstPoint\":%.1f,"
-                + "\"longestWithoutPoint\":%.1f,\"inZone\":%.3f}%n",
+                + "\"longestWithoutPoint\":%.1f,\"inZone\":%.3f,\"closest\":%.1f}%n",
+            seating,
             level.name(),
             mode,
             ships,
+            TEAM_LIMITS.get(mode),
             seed,
             order,
             names,
@@ -465,8 +515,15 @@ class SoakTest {
             m.idleSpells(),
             m.firstPoint(),
             m.longestWithoutPoint(),
-            m.inZone());
-    return new W8Match(level.name() + " | " + mode + " | " + ships, line, m, null);
+            m.inZone(),
+            Double.isInfinite(m.closest()) ? -1 : m.closest());
+    // The row's key ends with the side of the first place: the person's in one person's seating.
+    return new W8Match(
+        (person ? "person | " : "soak | ") + level.name() + " | " + mode + " | " + ships,
+        line,
+        m,
+        order,
+        null);
   }
 
   private static W8Match classDuel(
@@ -515,6 +572,7 @@ class SoakTest {
         who.name() + " | " + classes.get(a) + " | " + classes.get(b),
         line,
         null,
+        -1,
         List.of(result, d.timeUp() ? 1 : 0, crashed));
   }
 
@@ -530,21 +588,30 @@ class SoakTest {
     return b.append('}').toString();
   }
 
+  /** The median of distances, to the whole e; "–" where ships of two teams never met in play. */
+  private static String median(List<Double> values) {
+    List<Double> sorted = new ArrayList<>(values);
+    java.util.Collections.sort(sorted);
+    int n = sorted.size();
+    double m = n % 2 == 1 ? sorted.get(n / 2) : (sorted.get(n / 2 - 1) + sorted.get(n / 2)) / 2;
+    return Double.isInfinite(m) ? "–" : String.format(Locale.ROOT, "%.0f", m);
+  }
+
   private static String w8Report(
       List<W8Match> done, StringBuilder lines, List<String> problems, double seconds) {
-    Map<String, List<TeamMatches.Played>> teams = new LinkedHashMap<>();
+    Map<String, List<W8Match>> teams = new LinkedHashMap<>();
     Map<String, List<List<Integer>>> duels = new LinkedHashMap<>();
     for (W8Match m : done) {
       lines.append(m.line());
       if (m.team() != null) {
-        teams.computeIfAbsent(m.row(), r -> new ArrayList<>()).add(m.team());
+        teams.computeIfAbsent(m.row(), r -> new ArrayList<>()).add(m);
       } else {
         duels.computeIfAbsent(m.row(), r -> new ArrayList<>()).add(m.duel());
       }
     }
     StringBuilder r = new StringBuilder("\n## W8: the team modes and the classes\n\n");
     int teamMatches = 0;
-    for (List<TeamMatches.Played> list : teams.values()) {
+    for (List<W8Match> list : teams.values()) {
       teamMatches += list.size();
     }
     int duelCount = 0;
@@ -557,26 +624,37 @@ class SoakTest {
             "%d team matches and %d class duels of the game's own named bots, %.0f s on %d"
                 + " threads (docs/adr/0092). Team matches: every team mode on each of its levels,"
                 + " %d seeds, each played with the teams in both orders, fighters, medium, %.0f s,"
-                + " first to %d. A line per match in matcher-w8.jsonl. Problems: %d.%n%n",
+                + " to the mode's limit of points as the setup gives it, %s (docs/adr/0109)."
+                + " Seating \"soak\": the first place flies a named bot that turns with the seed, the"
+                + " others the team order; \"person\": the first place is a person's, flown by a"
+                + " neutral bot, the others the team order, as the game seats one person. The first"
+                + " place's side is its team's share, a draw half: the person's side in the seating"
+                + " \"person\". The nearest approach is the least distance between ships of the two"
+                + " teams in a match, after the first second. A line per match in matcher-w8.jsonl."
+                + " Problems: %d.%n%n",
             teamMatches,
             duelCount,
             seconds,
             W8_THREADS,
             W8_SEEDS,
             TEAM_SECONDS,
-            TEAM_LIMIT,
+            TEAM_LIMITS,
             problems.size()));
     r.append(
-        "| Level | Mode | Ships | Matches | Team 0's share | Drawn | At the limit | With no point"
-            + " | Mean length (s) | Points a match | First point (s) | Longest spell without a"
-            + " point (s) | Shot down a match | Wall or body a match | Taken / dropped / returned"
-            + " a match | Bombs a match | Afterburner a match | Idle spells a match | In a zone"
-            + " |\n");
-    r.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
-    for (Map.Entry<String, List<TeamMatches.Played>> e : teams.entrySet()) {
-      List<TeamMatches.Played> list = e.getValue();
+        "| Seating | Level | Mode | Ships | Matches | Team 0's share | The first place's side |"
+            + " Drawn | At the limit | With no point | Mean length (s) | Points a match | First"
+            + " point (s) | Longest spell without a point (s) | Shot down a match | Wall or body a"
+            + " match | Taken / dropped / returned a match | Bombs a match | Afterburner a match |"
+            + " Idle spells a match | In a zone | Nearest approach, median (e) |\n");
+    r.append(
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"
+            + "---|\n");
+    for (Map.Entry<String, List<W8Match>> e : teams.entrySet()) {
+      List<W8Match> list = e.getValue();
       double n = list.size();
       double share = 0;
+      double side = 0;
+      List<Double> nearest = new ArrayList<>();
       int drawn = 0;
       int atLimit = 0;
       int none = 0;
@@ -594,8 +672,11 @@ class SoakTest {
       double bursts = 0;
       double idle = 0;
       double zone = 0;
-      for (TeamMatches.Played m : list) {
+      for (W8Match w : list) {
+        TeamMatches.Played m = w.team();
         share += m.winner() == 0 ? 1 : m.winner() < 0 ? 0.5 : 0;
+        side += m.winner() == w.side() ? 1 : m.winner() < 0 ? 0.5 : 0;
+        nearest.add(m.closest());
         drawn += m.winner() < 0 ? 1 : 0;
         atLimit += m.atLimit() ? 1 : 0;
         none += m.points() == 0 ? 1 : 0;
@@ -619,11 +700,12 @@ class SoakTest {
       r.append(
           String.format(
               Locale.ROOT,
-              "| %s | %d | %.1f %% | %d | %d | %d | %.0f | %.2f | %s | %.0f | %.2f | %.2f |"
-                  + " %.1f / %.1f / %.1f | %.1f | %.1f | %.2f | %.2f |%n",
+              "| %s | %d | %.1f %% | %.1f %% | %d | %d | %d | %.0f | %.2f | %s | %.0f | %.2f |"
+                  + " %.2f | %.1f / %.1f / %.1f | %.1f | %.1f | %.2f | %.2f | %s |%n",
               e.getKey(),
               list.size(),
               100 * share / n,
+              100 * side / n,
               drawn,
               atLimit,
               none,
@@ -639,7 +721,8 @@ class SoakTest {
               bombs / n,
               bursts / n,
               idle / n,
-              zone / n));
+              zone / n,
+              median(nearest)));
     }
     r.append(
         "\nClass duels: both sides one named personality; each pair on the five duel levels"

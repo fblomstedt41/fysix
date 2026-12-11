@@ -105,9 +105,10 @@ class TeamBotsTest {
   @Krav("FX_R09.09")
   void inHoldTheZoneOnTheMoonCarouselABotOfEachTeamGoesToContestTheZoneTheOtherTeamHolds() {
     // Each team holds the moon nearest it; with nothing sending a ship to the other moon, the teams
-    // never met (telemetry W8 round 2, D2: never within 1,530 e). Of a team of two, the second by
-    // slot goes to contest the zone the other team holds alone, the first holds (docs/adr/0096).
-    // Four of the game's bots, as the four seats name them, two against two, for a minute.
+    // never met (telemetry W8 round 2, D2: never within 1,530 e). Of a team of two, one goes to
+    // contest the zone the other team holds alone, the other holds (docs/adr/0096); the more
+    // cautious contests (docs/adr/0109: Cleo and Bruno here). Four of the game's bots, as the four
+    // seats name them, two against two, for 45 s.
     LevelDef level = TeamMatches.level("levels/mankarusellen.json");
     List<PersonalitiesDef.Personality> who = new ArrayList<>();
     for (String name : List.of("Ada", "Bruno", "Cleo", "Dag")) {
@@ -132,6 +133,124 @@ class TeamBotsTest {
               Locale.ROOT,
               "seed %d: ships of the two teams came within notice, %.0f e, of each other in 45"
                   + " s; nearest %.0f e",
+              seed,
+              notice,
+              match.closest()));
+    }
+  }
+
+  @Test
+  @Krav({"FX_R09.09", "FX_R12.09"})
+  void inHoldTheZoneTheBoldestBotOfATeamHoldsAndTheMoreCautiousGoesToContest() {
+    // A cautious bot that holds loses its zone, and the team order put the cautious Gry first, so
+    // that she held for the other team in every match with one person (telemetry W8 round 3, D1).
+    // Which bot of a team holds is chosen by personality, not by slot: the least cautious holds
+    // (docs/adr/0109). Two against two on Månkarusellen, no limit: Gry, first by slot of her team
+    // and the most cautious of it, goes to contest the zone Ada holds for the other team, and
+    // Holger, the boldest, holds the zone that Cleo comes to contest.
+    LevelDef level = TeamMatches.level("levels/mankarusellen.json");
+    List<String> names = List.of("Gry", "Ada", "Holger", "Cleo");
+    List<PersonalitiesDef.Personality> who = new ArrayList<>();
+    for (String name : names) {
+      who.add(GameBots.named(name));
+    }
+    for (long seed = 1; seed <= 2; seed++) {
+      String[] most = mostTimeInZone(level, seed, who, 45);
+      String where = String.format(Locale.ROOT, "seed %d: %s in %s", seed, names, List.of(most));
+      assertEquals(most[1], most[0], "Gry contests the zone Ada holds, " + where);
+      assertEquals(most[3], most[2], "Cleo contests the zone Holger holds, " + where);
+      assertTrue(!most[0].equals(most[2]), "Gry and Holger keep apart, " + where);
+    }
+  }
+
+  /**
+   * Plays Håll zonen of the game's bots, two teams alternating by slot, and gives the zone each
+   * slot spent most of its time in play inside, after the first second; "none" for none.
+   */
+  private static String[] mostTimeInZone(
+      LevelDef level, long seed, List<PersonalitiesDef.Personality> who, double seconds) {
+    int n = who.size();
+    List<java.util.Map<String, Integer>> ticks = new ArrayList<>();
+    for (int i = 0; i < n; i++) {
+      ticks.add(new java.util.LinkedHashMap<>());
+    }
+    int[] teams = new int[n];
+    for (int i = 0; i < n; i++) {
+      teams[i] = i % 2;
+    }
+    TeamMatches.playGame(
+        level,
+        MatchSetup.HOLD,
+        seconds,
+        0,
+        seed,
+        "medium",
+        Collections.nCopies(n, BotWorlds.fighter()),
+        teams,
+        who,
+        view -> {
+          if (view.tick() < 120) {
+            return;
+          }
+          for (int i = 0; i < n; i++) {
+            if (view.status(i).destroyed()) {
+              continue;
+            }
+            ShipState ship = view.ship(i);
+            for (var zone : view.teams().zones()) {
+              double d = StrictMath.hypot(ship.x() - zone.x(), ship.y() - zone.y());
+              if (d >= zone.inner() && d <= zone.outer()) {
+                ticks.get(i).merge(zone.id(), 1, Integer::sum);
+              }
+            }
+          }
+        });
+    String[] most = new String[n];
+    for (int i = 0; i < n; i++) {
+      most[i] = "none";
+      int best = 0;
+      for (var e : ticks.get(i).entrySet()) {
+        if (e.getValue() > best) {
+          best = e.getValue();
+          most[i] = e.getKey();
+        }
+      }
+    }
+    return most;
+  }
+
+  @Test
+  @Krav("FX_R09.09")
+  void inCollectOnTheMoonCarouselABotOfEachTeamContestsTheOtherTeamsCrystals() {
+    // Two against two on Månkarusellen, each team collected on its own side and brought its
+    // crystals to a base the other team did not use: a race with the teams never nearer than
+    // 2,443 e (median; telemetry W8 round 3, D3). Of a team of two, the more cautious bot, carrying
+    // nothing, goes after a carrier of the other team wherever it is (docs/adr/0109). Four of the
+    // game's bots, as the four seats name them, for a minute.
+    LevelDef level = TeamMatches.level("levels/mankarusellen.json");
+    List<PersonalitiesDef.Personality> who = new ArrayList<>();
+    for (String name : List.of("Ada", "Bruno", "Cleo", "Dag")) {
+      who.add(GameBots.named(name));
+    }
+    double notice = BotWorlds.bots().behaviour().notice();
+    for (long seed = 1; seed <= 2; seed++) {
+      TeamMatches.Played match =
+          TeamMatches.playGame(
+              level,
+              MatchSetup.COLLECT,
+              60,
+              0,
+              seed,
+              "medium",
+              Collections.nCopies(4, BotWorlds.fighter()),
+              new int[] {0, 1, 0, 1},
+              who);
+      assertTrue(
+          match.closest() < notice,
+          String.format(
+              Locale.ROOT,
+              "seed %d: ships of the two teams came within notice, %.0f e, of each other in a"
+                  + " minute; nearest %.0f e",
               seed,
               notice,
               match.closest()));
