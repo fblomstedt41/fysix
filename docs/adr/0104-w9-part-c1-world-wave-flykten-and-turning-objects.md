@@ -262,3 +262,51 @@ The W9 gate's levels review (`scratchpad/w9-reports/banor-grind.md`, on `w9` at 
 **The reference sums do not move.** `DeterminismTest` (`0x3dc6b311882869e2`) and `MatchDeterminismTest` (`0x4ba26170f03cd841`) pass as they stand: neither plays a mission, and the rule keeps no state of its own; it reads the mission's end, which was summed already.
 
 **Faults planted** in `Mission.spares`, one at a time, each caught by the `sim` test and taken out again: every ship spared, the computer's too ("the computer's ship is taken as before"); a lost mission sparing too ("lost before the wave came: the wave takes the ship").
+
+### Flykten a little easier (the customer's answer; the review's N1)
+
+**What was tight.** The reviewer measured that a held-throttle run had to start by about 2.1 s (2.0 s turning first, 1.5 s with a feathered throttle), aimed 250–550 e above the star's surface, and that the warning at 2.5 s ("Tre sekunder!") came after the last chance to start. 28 of the 72 held flights of the addendum above won.
+
+**The change, in data** (`missions/flykten.json`; the level is unchanged):
+- **The star explodes at 6.5 s** (was 5.5). The wave comes to the edge at 6.5 + 3 500 / 800 = 10.875 s.
+- **The warning comes at 2 s** (was 2.5) and says to start: "Starta nu! Full gas tätt förbi Novans norra flank, sedan österut." Its first words are on the board at about 2.25 s, a second before the last held start that wins (3.3 s). The old text counted three seconds, which no longer fits, and a count is no use to a player who has not started.
+- **The briefing** says "sex och en halv sekund". The start text, the loss texts and the summaries are unchanged; they name no time.
+- The stars are unchanged (the third: 11 s and 10 damage). The script still wins in 8.36 s with three stars, passing 482 e from the star's centre; later and wider wins now often earn two.
+
+**Why a second, and not the edge too.** With a probe that flies the reviewer's hands from the files changed in memory (scratch code, not in the repository), five variants were measured. The latest start is the latest wait, in steps of 0.1 s from 1 s, after which a run aimed 300–1 500 e above the star's centre (steps of 50) still wins; "of 72" is the reviewer's grid (waits 0–2.5 s by 0.5, aims 300–1 400 e by 100); "keeping 1 000 out" counts the wins, among 323 held waypoint flights (x 500–4 500, 300–4 000 e above the star) and 110 arcs (a heading of 20–120° for 0.5–5 s, then the edge), that never came within 1 000 e of the star's centre.
+
+| Variant | Latest start: held / turn first / 70 % throttle | Held wins of 72 | Wins keeping 1 000 out (widest win) | The script |
+|---|---|---|---|---|
+| 5.5 s (the gate) | 2.0 s / 1.9 s / none | 28 | 0 (853 e) | 8.36 s, 3 stars |
+| **6.5 s (chosen)** | **3.3 s / 3.2 s / 2.0 s** | **51** | **2 (1 099 e)** | **8.36 s, 3 stars** |
+| 6.5 s, the edge 500 e farther | 3.3 s / 3.1 s / 1.9 s | 46 | 1 (1 011 e) | 9.16 s: the third star's 11 s would have to grow |
+| 7.0 s, the edge 500 e farther | 4.0 s / 3.7 s / 2.5 s | 54 | 3 (1 114 e) | 9.16 s |
+
+The chosen variant widens the window by more than a second for every hand and nearly doubles the held wins, as the customer's option said, and changes one number. A farther edge gave no later start and needed a new third star.
+
+The held grid after the change (as the reviewer's: columns aim 300…1 500 e out in steps of 100; a digit is a win with that many stars; `S` the star took the ship, `w` the wave, `e` lost at the edge):
+
+```
+held wait 0.0: S233333333333
+held wait 0.5: SS33333333333
+held wait 1.0: SS333333333ee
+held wait 1.5: SS33333333eee
+held wait 2.0: SS2333333eeww
+held wait 2.5: SS233333ewwww
+held wait 3.0: SS2333ewwwwww
+held wait 3.5: SSwwwwwwwwwww
+```
+
+A player who reads the start text first and starts at 1.5 s now wins aimed 500–1 200 e out (250–950 e above the surface), where the gate's files allowed 500–800 e.
+
+**The sling is still the only way out.** Every win the probes saw passes within 1 100 e of the star's centre, deep in its pull (2 500 e range), where the engine's higher limit and the sling bonus give the speed. The reviewer's two ways round, aiming at (2 000, 6 400) and (2 000, 5 200), are taken by the wave at 10.57 s and 8.12 s (1 309 and 1 098 e from the star at their nearest). The test's sweep of sixteen waypoints loses every flight that keeps 1 000 e out, as before. What widened is the corridor of the sling: wins keeping 800 e out went from 1 waypoint flight and 2 arcs to 26 and 13, and two flights won keeping just over 1 000 e (the widest 1 099 e). Planted at 8 s, the explosion lets the way round win (the sweep's waypoint (3 000, 6 500) won 1 011 e out, and a run started at 4 s won): the window cannot be widened by the clock alone much further.
+
+**Tests** (`FlyktenTest`; each run on the gate's files and seen to fail first):
+- `theStarExplodesBeforeAnyShipIsOutAndItsWaveIsDeadlyAsFarAsTheEdge` pins the explosion at 6.5 s and the warning at 2 s (`NOVA`, `WARNING`).
+- `aRunStartedOneSecondAfterTheWarningStillWinsAndOneStartedAtFourSecondsDoesNot`: held runs started at 3 s aimed 500 and 600 e out win; held runs started at 4 s lose at every aim from 300 to 1 500 e. On the gate's files the first run started at 3 s was taken by the wave.
+- `aShipThatHasWonIsWholeWhileTheEndIsShownThoughTheWavePassesIt` (D1) now flies a run started at 3.2 s, aimed 600 e out: it wins, the front throws it after the win, and it is whole.
+- The other tests stand as they were: the way round and the sweep lose, the six flank runs after 0–2 s win, each loss is told by its cause, the script wins from the menu with three stars. `ShippedMissionChaosTest`'s planted variants of Flykten now look for the explosion at 6.5 s.
+
+**Faults planted** in the mission's file, one at a time, each caught and taken out again: the explosion back at 5.5 s with the warning at 2 s (the run started at 3 s, aimed 500 e out, is taken by the wave at 5.95 s); the explosion at 8 s (a run started at 4 s wins, and the sweep's way round by (3 000, 6 500) wins).
+
+**What only a person can judge.** Whether 6.5 s and a warning to start at 2 s feel fair for a first try; whether "Starta nu!" is read in time; whether a run that wins late, with the wave throwing the ship past the edge after the win, looks like an escape; and whether two stars for a late or wide win is right.

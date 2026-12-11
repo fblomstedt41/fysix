@@ -32,11 +32,18 @@ class FlyktenTest {
 
   static final String FILE = "missions/flykten.json";
 
-  /** When the star explodes, as the mission's file says: pinned by the tests below. */
-  private static final double NOVA = 5.5;
+  /**
+   * When the star explodes, as the mission's file says: pinned by the tests below. 5.5 s until the
+   * customer's answer of 2026-12-11 made the mission a little easier (docs/adr/0104, addendum
+   * 2026-12-11).
+   */
+  private static final double NOVA = 6.5;
+
+  /** When the warning to start comes: before the last moment a held run can start and win. */
+  private static final double WARNING = 2;
 
   /** The wait before a held run that still wins, late: the wave passes it just after the win. */
-  private static final double LATE_WIN = 2;
+  private static final double LATE_WIN = 3.2;
 
   /** The mission's world wave, as its file sets it off. */
   private static MissionDef.Action blast(MissionDef mission) {
@@ -146,8 +153,8 @@ class FlyktenTest {
     BodyDef star = MissionScripts.body(level, "Novan");
     // The requirements audit's N4 (docs/adr/0104, addendum): the times pinned. The warning before
     // the run passes the star, the explosion before any ship is out.
-    assertEquals(NOVA, at(mission, "novan"), "the star explodes at 5.5 s");
-    assertEquals(2.5, at(mission, "varning"), "three seconds' warning");
+    assertEquals(NOVA, at(mission, "novan"), "the star explodes at 6.5 s");
+    assertEquals(WARNING, at(mission, "varning"), "the warning to start at 2 s");
     MissionDef.Action blast = blast(mission);
     assertEquals(MissionDef.Action.WORLD_WAVE, blast.option(), "a world wave");
     assertEquals(star.x(), blast.x());
@@ -346,5 +353,31 @@ class FlyktenTest {
     assertTrue(counted.find(), row);
     assertEquals("0", counted.group(1), "no loss: " + row);
     assertEquals("0", counted.group(2), "no crash: " + row);
+  }
+
+  @Test
+  @Krav("FX_R09.16")
+  void aRunStartedOneSecondAfterTheWarningStillWinsAndOneStartedAtFourSecondsDoesNot() {
+    // The customer's answer of 2026-12-11 (docs/adr/0104, addendum 2026-12-11): a little easier,
+    // the warning before the last chance to start, the sling still the only way out. At the gate
+    // the last held run that won started at about 2 s, aimed 450-650 e out, and the warning came
+    // at 2.5 s. Now the warning comes at 2 s; a held run started a second after it still wins aimed
+    // 500 or 600 e out, and one started at 4 s loses wherever it aims.
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef star = MissionScripts.body(level, "Novan");
+    assertEquals(WARNING, at(MissionRun.mission(FILE), "varning"));
+    for (double out : new double[] {500, 600}) {
+      Flown late =
+          fly(
+              "flank " + out + " after " + (WARNING + 1),
+              held(WARNING + 1, new Point(3000, 4500 + out)));
+      assertTrue(late.match().mission().won(), late.told());
+    }
+    List<String> tooLate = new ArrayList<>();
+    for (double out = 300; out <= 1500; out += 100) {
+      Flown flown = fly("flank " + out + " after 4", held(4, new Point(star.x(), star.y() + out)));
+      tooLate.add(flown.told());
+      assertFalse(flown.match().mission().won(), flown.told() + "; all: " + tooLate);
+    }
   }
 }

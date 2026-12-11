@@ -51,13 +51,21 @@ Part C2 (`docs/adr/0105`) draws star dust, a background grid, bent starlight, sp
 
 ## The human check "Flykten ser ut och känns som tänkt": what it must answer
 
-Part C1 (`docs/adr/0104` and its addendum) built Flykten and the world wave. The star explodes 5.5 s after the start, before any ship can be out, and its wave chases every flight to the system's edge. The tests show that a run past the star's flank wins ahead of the wave (the scripted pilot in 8.4 s, the front some 1 200 e behind it), that the ways round outside the star's pull, waiting by the edge and doing nothing all lose, that each loss is told by its cause, and that it never locks; not whether it is fair or feels as meant.
+Part C1 (`docs/adr/0104` and its addendum) built Flykten and the world wave. After the customer's answer of 2026-12-11 ("Make it a little easier") the star explodes 6.5 s after the start (was 5.5 s), before any ship can be out, and its wave chases every flight to the system's edge; the warning "Starta nu!" comes at 2 s (`0104`, addendum 2026-12-11). The tests show that a run past the star's flank wins ahead of the wave (the scripted pilot in 8.4 s, the front some 1 200 e behind it), that the ways round outside the star's pull, waiting by the edge and doing nothing all lose, that each loss is told by its cause, that a ship that has won is not destroyed while the end is shown (the gate's levels review, D1), and that it never locks; not whether it is fair or feels as meant.
 
-- **Time and understanding.** The briefing is read before the start. Are 5.5 s, the short start text and the warning at 2.5 s enough to act on? In the probes a rough run (the throttle held, the nose at a point beside the star until past it) still wins after a hesitation of up to 2 s if aimed 500–600 e from the star's centre, and up to 1 s if aimed 500–1 000 e out; after 3 s every such run is lost. Is that too hard for a first try, or right for the end of a branch?
-- **The chase.** Is the wave seen coming behind the ship, and does it feel like being chased? Does the warning come early enough?
+- **Time and understanding.** The briefing is read before the start. Are 6.5 s, the short start text and the warning to start at 2 s enough to act on? In the probes a rough run (the throttle held, the nose at a point beside the star until past it) wins if it starts by about **3.3 s** (3.2 s turning first and only then thrusting, 2.0 s with the throttle on 70 % of the time), aimed 500–700 e from the star's centre; started at 1.5 s, after reading the start text, it wins aimed 500–1 200 e out (250–950 e above the surface). At the gate, before the change, the last start was about 2 s and the warning came after it; 51 of the reviewer's 72 held flights win now, against 28. Is that fair for a first try, or right for the end of a branch?
+- **The chase.** Is the wave seen coming behind the ship, and does it feel like being chased? Is "Starta nu!" read in time? A late win is thrown on by the wave after the end and is not hurt: does that look like an escape?
 - **Fairness.** Is it fair that the wave destroys a ship it catches inside the system's edge?
 - **The look.** Do the star's explosion and the wave sweeping the whole level look as meant (part C2's effects)? Is the star's heat near the pass clear enough to avoid?
 - **Things that turn.** Since C1 every loose object that is not anchored turns by the friction of its contacts: asteroids (drawn turned), and also cargo, mines, and the ball, flags and crystals of the team modes, which are not drawn turned. Does a ball or a cargo that rolls look and play right?
+
+## Belägringen's moon: what only a person can judge
+
+After the customer's answer of 2026-12-11 ("Yes, add a body"), Belägringen has the moon Klippan beside Härskaren's path, south of it, and its gravity's role is a shelter (`docs/adr/0091`, addendum 2026-12-11). A test shows that a ship landed in its lee is within the starboard turrets' reach for 51 s as Härskaren goes by and is never hit, where a ship at the same place without the moon takes 439. The path is straight, not bent round the moon as the customer's option named: every bend tried cost the scripted pilot its third star or its margin.
+
+- Does a player see Klippan as a place to hide, and use it? Is a shelter on the starboard side any use while the goals ask for the port turret and the engine astern?
+- Would the path bending round the moon play better?
+- How does the moon look beside the mother ship?
 
 ## Part E: what only a person can judge, and what still lacks a test
 
