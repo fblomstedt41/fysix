@@ -332,3 +332,18 @@ The customer answered on 2026-12-11 "Keep, and show why (Recommended)". The opti
 **Fault planted:** the line on every comeback, destroyed or not. It is caught by `aShipDestroyedAndBackIsNotToldItRanDry` (frame 119).
 
 **Not verified:** whether a player sees and understands the line in play, and whether 4 s is long enough. Those are the play test's.
+
+## Addendum, 2026-12-11, later: `Respawned`'s Javadoc names the dry return (the W9 gate's architecture review, round 2, D2)
+
+The architecture review's second round (`scratchpad/w9-reports/arkitektur-grind-runda-2.md`, not in the repository) found that `SimEvent.Respawned`'s Javadoc said "A destroyed ship came back". Since this note's rule (W8), `World.bringBackDry` brings a ship that was not destroyed back through `Respawns.comeBack`, which tells the same event. `GameView` reads exactly that case as a dry return (the addendum above). The event is frozen (`0055`, `0098`), and its Javadoc is the contract a reader codes against, W10's network client among them. That reader could not have learned the case without reading `World`.
+
+**What was done.** Only the Javadoc changes; the event's shape and when it is told are unchanged. It now says:
+- a ship came back, at rest, with everything full and protected for a while;
+- either after it was destroyed (FX_R02.10), or without being destroyed, when brought back for running dry: a racer landed dry, a player stranded dry in the Waves, or a ship of a team match landed dry or flying dry too long;
+- a reader that must tell the two apart looks for the ship's `Destroyed` before it, and a dry return has none.
+
+`docs/arkitektur/granssnitt.md`'s `SimEvent` row says the same.
+
+**Test.** No new test: the contract the Javadoc now states is already shown by `StrandedInTeamModesTest.inEveryTeamModeAShipDriftingOnAnEmptyTankComesBackAfterTheDryTimeAndLeavesWhatItCarried`. In every team mode it finds the ship's `Respawned` with no `Destroyed` among the events. The race and the Waves have their own tests in `BroughtBackDryTest`. The review's second rule (that no other path tells `Respawned` for a living ship) is not built. The only call to `Respawns.comeBack` outside the respawn delay is `World.bringBackDry`, which can be checked by reading `World`.
+
+**For W10.** If a later comeback without a destruction is added (a wormhole, a ship placed by a mission), `GameView`'s reading would show "Tom tank" for it. A cause on the event would need a decision on the frozen shape. That is left to W10's freeze note, as the review suggests.

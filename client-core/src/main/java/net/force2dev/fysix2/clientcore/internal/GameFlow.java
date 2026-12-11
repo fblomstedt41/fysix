@@ -651,9 +651,11 @@ public final class GameFlow {
             message = texts().format("profile.keysTaken", keysFrom + 1);
           }
           case DELETE_ROW -> {
-            // The profile's wins and its place on the ranking list go with it (FX_R13.09).
+            // The profile's wins, its place on the ranking list and the ghosts of its best laps go
+            // with it (FX_R13.09, FX_R09.06).
             progress.forget(p.name());
             ranking.forget(p.name());
+            bestTimes.forget(p.name());
             profiles.remove(profileIndex);
             go(State.PROFILES);
           }
@@ -1385,11 +1387,12 @@ public final class GameFlow {
       profiles.set(
           profileIndex,
           new ProfilesDef.Profile(name, p.colour(), p.controls(), p.stats(), p.look()));
-      // The profile's wins, its place on the ranking list and its place in a tournament under way
-      // keep to it under its new name (FX_R13.09).
+      // The profile's wins, its place on the ranking list, its place in a tournament under way and
+      // the ghosts of its best laps keep to it under its new name (FX_R13.09, FX_R09.06).
       progress.rename(p.name(), name);
       ranking.rename(p.name(), name);
       tournament.rename(p.name(), name);
+      bestTimes.rename(p.name(), name);
     }
     keysFrom = 0;
     go(State.PROFILE);

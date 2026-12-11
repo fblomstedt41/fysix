@@ -357,3 +357,22 @@ FX_R09.06 stays `klar`. With the customer's reading, "det egna bästa varvet" is
 The paragraph "Statuses after this step" says that FX_R07.03.18, FX_R07.11 and FX_R11.18 stay `pågår`, with `manuell: docs/waves/W9/grindrapport.md`. That paragraph is withdrawn. The addendum "the requirements audit's fixes" (its N1) replaced it: the three are `klar` on their tests, without a human check, which is what `krav.yaml` says. The questions on how decor reads belong to FX_R14.19 and the play test, in `grindrapport.md`. Nothing else changes.
 
 **The requirements audit's N6:** `LooksTest.theMatchsAerobaticsAreCountedForTheProfile` checked the points the match's picture counts (`GameView.stuntPoints`), not the profile. It is renamed `theMatchsAerobaticsAreCountedInTheMatch`. Where this note names the old name, the new one is meant. That the points reach the profile (`GameFlow.keepProfileStats`) is still untested, as the gate report says.
+
+## Addendum, 2026-12-11, later: a profile's ghosts follow its name (the gate's architecture review, round 2, D1)
+
+The architecture review's second round (`scratchpad/w9-reports/arkitektur-grind-runda-2.md`, not in the repository) found that a renamed profile lost its ghosts. `GameFlow` renamed the profile's wins, its ranking row and its tournament entry, but nothing renamed a ghost. `BestTimes` matches a ghost by the profile's name, so after a rename the profile raced no ghost, and its laps stayed in `rekord.json` under the old name for any new profile of that name.
+
+**What was done.**
+- **A renamed profile's ghosts follow it.** `BestTimes.rename(from, to)` is called beside the other three when a profile is renamed. Names are matched regardless of case, as `Progress` matches them.
+- **A deleted profile's ghosts go with it.** `BestTimes.forget(profile)` is called beside `Progress.forget` and `Ranking.forget`. This changes the line "A profile removed keeps its ghosts in the file … The builder left this as it is" above, which no longer holds. A ghost is the profile's own best lap (the customer's answer 3, `0107`), and wins go with the profile, so its laps go too. Otherwise a new profile that takes the name would race a stranger's lap as its own.
+- **The best times stay.** They are no one's (FX_R09.05) and are not touched by a rename or a deletion.
+- **A tournament under way** is renamed as before, and is not changed when a profile is deleted. That is unchanged from W8 and outside this fix.
+
+No format changes: the file keeps its shape, and only the names in it change.
+
+**Test.** `ProfileRenameTest.aRenamedProfileKeepsEverythingKeptByItsNameAndADeletedOneTakesItAway` (`client-core`) works through the menu. It starts from player files holding two profiles, Anna and Cilla, each with a win, a ranking row, a tournament entry and a ghost, plus a guest's ghost and a best time.
+- **Renamed** Anna → Bodil: no file in the player's directory still holds "Anna", and each of the four files the game keeps by a profile's name (`framsteg.json`, `ranglista.json`, `turnering.json`, `rekord.json`) holds "Bodil". Cilla's and the guest's are unchanged.
+- **Deleted:** the wins, the ranking row and the ghost are gone, and Cilla's ghost, the guest's ghost and the best time stay.
+- The check over every file catches a fifth store that keeps the old name, if one is added later.
+
+It failed before the fix ("rekord.json still holds the old name"). With the deletion fault planted (no `forget`), it fails with "rekord.json still holds the deleted one".

@@ -209,6 +209,42 @@ final class BestTimes {
     return true;
   }
 
+  /**
+   * A profile is renamed: the ghosts of its best laps keep to it under its new name, as its wins do
+   * (FX_R13.09). The best times are no one's and stay as they are.
+   *
+   * @param from the old name
+   * @param to the new name
+   */
+  void rename(String from, String to) {
+    boolean changed = false;
+    for (int i = 0; i < ghosts.size(); i++) {
+      RecordsDef.Ghost ghost = ghosts.get(i);
+      if (ghost.profile().equalsIgnoreCase(from)) {
+        ghosts.set(
+            i,
+            new RecordsDef.Ghost(
+                to, ghost.level(), ghost.mode(), ghost.rules(), ghost.seconds(), ghost.lap()));
+        changed = true;
+      }
+    }
+    if (changed) {
+      save();
+    }
+  }
+
+  /**
+   * A profile is taken away: the ghosts of its best laps go with it, as its wins do. The best times
+   * stay.
+   *
+   * @param profile the profile's name
+   */
+  void forget(String profile) {
+    if (ghosts.removeIf(ghost -> ghost.profile().equalsIgnoreCase(profile))) {
+      save();
+    }
+  }
+
   /** Writes the best times and the ghosts to the player's file. */
   private void save() {
     ByteArrayOutputStream out = new ByteArrayOutputStream();

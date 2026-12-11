@@ -248,7 +248,11 @@ public sealed interface SimEvent
       implements SimEvent {}
 
   /**
-   * A destroyed ship came back, with everything full and protected for a while (FX_R02.10).
+   * A ship came back, at rest, with everything full and protected for a while: after it was
+   * destroyed (FX_R02.10), or, without being destroyed, when it was brought back for running dry on
+   * an empty tank (docs/adr/0090): a racer that stays landed dry, a player stranded dry in the
+   * Waves, or a ship of a team match landed dry or flying dry too long. A reader that must tell the
+   * two apart looks for the ship's {@link Destroyed} before it; a dry return has none.
    *
    * @param tick the step in which it happened
    * @param slot the ship's slot

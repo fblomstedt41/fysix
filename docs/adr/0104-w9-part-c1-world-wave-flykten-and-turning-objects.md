@@ -361,3 +361,50 @@ A player who reads the start text first and starts at 1.5 s now wins aimed 500�
 ### A note on the render tests
 
 `./gradlew :client-gdx:renderTest` on these commits failed three tests before the new reference: `editor-mother.png` (this round's moon; replaced in its own `golden` commit after the image review approved it), and two others: `game-mission-together.png`, whose reference is still W8's look (it was not among the 49 references W9 installed in `644e0d53`), so it fails without this round too; and `FlightLabRenderTest.theFirstViewShowsTheShipStandingOnThePlanetWithReadableText` ("the gravity arrow points down into the planet: 6 pixels"), which shows the flight lab's level, not a mission, and so cannot meet the rule of D1. I did not render the commit before this round to show the second fails there too. Both are left to the image review.
+
+## Addendum 2026-12-11, later: the wave seen in every win (the W9 gate's levels review, round 2)
+
+The levels review's second round (`scratchpad/w9-reports/banor-grind-runda-2.md`, on `w9` at `83bd8af0`, not in the repository) found one defect, D1, and among its notes N2 on Flykten. What is above stands as written; where this addendum differs, this addendum holds.
+
+### What was wrong (D1)
+
+With the star going at 6.5 s, a run that starts at once and passes close is some 2 200 e ahead of the star when it explodes. The camera follows the ship at 0.45–0.65 px per e, so a 1 280 × 720 pane shows 1 050–1 430 e to each side. The reviewer measured that the wave's ring never crossed the pane in 6 of 103 wins from the menu (the script among them), and crossed it for at most 0.5 s in 5 more. The run the briefing teaches was the one that never saw the chaser. `FlyktenTest` said otherwise: it counted the front "within the camera's widest view" when it was less than 2 400 e behind, but 2 400 e is `camera.maxView`, the most the camera can show, not what it showed.
+
+### What was done: the camera goes to the star when it explodes
+
+The event `novan` now also moves the camera (the action `camera`, `0067`, FX_R08.13) to the star's centre (3 000, 4 500) for 1.5 s. It is data only, in `missions/flykten.json`. The game already carries the action out: the shared camera looks at the place for the seconds given, at the zoom it had, and then goes back to the player. The simulation only tells it (`SimEvent.CameraMoved`), so no flight changes. The script's run is the same as before (from the menu it wins at 8.35 s with three stars), and every other test of the mission passes unchanged.
+
+**Why this, and not a marker at the edge.**
+- The review asked that the wave be *seen*. A marker at the pane's edge would point at the front, but the ring, the flash and the bent grid would still be off the picture.
+- The action was made for this ("Ett uppdrag ska kunna styra kameran till en plats en stund och sedan lämna tillbaka den", FX_R08.13), and no shipped mission used it yet. A marker would be new client code that only one mission needs.
+- Centred on the star, the pane shows the flash and the ring from its start until it passes the pane's corners, whatever the run. A camera that frames both the star and the ship would need a new meaning for the action, which `MissionGameTest` pins as "the camera goes to the place".
+- Both together were not needed: the cut shows every win the explosion and the wave starting out, and the board says "Vågen jagar dig" at the same moment.
+
+**Why it does not make the mission harder.** I measured this with a probe flown from the menu (scratch code, deleted after):
+- **A run that is near the star at 6.5 s keeps its ship in the picture all the time.** These are the late starts (held, waits 2.5–3.3 s, 258–691 e from the star's centre at the explosion), which still have the heat to pass. The camera on the star's centre shows a ship that close.
+- **A run already past the star loses its ship from the picture for up to the 1.5 s.** These are the fast starts (wait 0, some 2 260 e out; wait 1.5, 1 209 e out, 0.7 s off the picture; wait 2, 872 e out, 0.2 s). They are past the heat and in open space, nose east, with nothing to meet before the edge.
+- Whether that cut is a help or a nuisance to a person is the human check's.
+
+### Tests and faults
+
+- **New: `FlyktenTest.everyWinSeesTheStarExplodeAndItsWaveCrossThePicture`.** It plays from the menu, as the game draws it at 1 280 × 720, and measures each frame whether a ring of the pane (`GamePane.rings`, in the pane's pixels) passes through the pane. It counts that time from the start to the results. It flies the script; held runs started at once aimed 400, 600 and 800 e above the star's centre (the review's runs that never saw the wave); and later held runs (2 s at 600 e, 3.2 s at 500 e). Each must win, and in each the ring must be in the picture for 1 s or more.
+  - Measured: 1.77 s in the script's run and in the three started at once; 5.53 s and 6.42 s in the later ones.
+  - Before the camera move, the script's run had 0.00 s and the test failed. That run is the fault planted: the mission without the move.
+- **Changed: `theStarExplodesBeforeAnyShipIsOut…`.** It no longer counts "ahead < 2 400" as seen. It asks only that the ship is out ahead of the front, and names the new test for what the pane shows.
+- **New: `FlyktenTest.theWholeWarningIsTypedBeforeTheLastStartThatWins`** (the review's N2, below). The board, from the menu, has typed the whole warning by 3.12 s on the mission's clock. Before the change it took until 3.62 s, and the test failed.
+
+### The warning shortened (N2)
+
+The warning was "Starta nu! Full gas tätt förbi Novans norra flank, sedan österut." (65 characters). "Starta nu!" was on the board by 2.23 s, but at the board's 40 characters a second the whole was typed only at 3.60 s. That is after the last held start that wins (3.3 s held, 3.2 s turning first), so a player who read to the end before acting had lost. It is now **"Starta nu! Tätt norr om Novan, sedan österut!"** (45 characters), typed by 3.12 s. "Full gas" went: the start text has just said it ("Full gas mot dess norra flank!"), and "Starta nu!" asks for the same. The way (close, north of the star, then east) is kept.
+
+### Corrections
+
+- **Two stars come from the heat, not from a late or wide pass.** The addendum above says "later and wider wins now often earn two", and asks whether "two stars for a late or wide win" is right. That was wrong. In the reviewer's flights (N2) every two-star win passed within the heat and took 10–20 damage. All 99 wins that kept 900 e or more from the star's centre earned three (10.0–10.9 s, no damage). The third star asks for 11 s and at most 10 damage, so grazing the heat is what costs it. These figures are the reviewer's; I did not fly them again.
+- **The front at the script's win.** The addendum of 2026-12-10 says the front is "some 1 200 e behind" the script's ship when it crosses the edge. That was true with the star at 5.5 s. With 6.5 s the reviewer measured 2 044 e. `docs/waves/W9/grindrapport.md` is corrected.
+
+### What only a person can judge
+
+- Does the cut to the star read as "the star exploded, the wave is coming", and is the jump back to the ship clear, or jarring?
+- Does a fast run, whose ship is out of the picture for 1.5 s in open space, feel any less in control?
+- Is the shorter warning clear enough without "Full gas"?
+- Whether the flash, the sound and the short slowdown add to it, I cannot see or hear.
