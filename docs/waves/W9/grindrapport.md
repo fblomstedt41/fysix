@@ -30,7 +30,7 @@ FX_R16.10 is `pågår` until a person has answered here. The tests show that the
 
 ## The menu and text pass: what only a person can judge
 
-Part B (`docs/adr/0103`) leaves these to the human check. FX_R16.16 to FX_R16.20 are proposals the customer has not confirmed (origin `Obekräftat`); whatever their status, the customer confirms, changes or strikes each.
+Part B (`docs/adr/0103`) leaves these to the human check. FX_R16.16 to FX_R16.20 began as proposals; the customer confirmed all five on 2026-12-11 ("Confirm all five (Recommended)"; `docs/adr/0107`, answer 1), and their origin is now `Önskemål`. That answer did not settle their statuses: the questions below still wait for the human check.
 
 - **FX_R16.17, the font.** Is Titillium Web SemiBold a suitable font for the game, and does it read well at the standard size (15 px in a 720 px window) and at the largest? Is it sharp at every text size on the screen the game is played on? The sample sheet is `docs/waves/W9/font-samples/`. The customer chose on 2026-12-11 to keep the font ("Keep Titillium Web (Recommended)"; `docs/adr/0107`, answer 2); whether it reads well and is sharp is still asked here.
 - **FX_R16.16, one look through the glow.** Do the menus, displays, results and radar read well through the glow, or does the halo round the text tire the eye? Does the editor's panel, in B's colours but VisUI's grey shapes and not through the glow, belong with the rest?
