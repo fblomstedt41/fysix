@@ -219,3 +219,17 @@ A bend turns the mother ship while the script, and a person, is firing at it fro
 **What only a person can judge.** Whether a player sees Klippan as a place to hide and uses it; whether a shelter on the starboard side, while the goals ask for the port turret and the engine astern, is any use in play, or only a rest; whether the bend the customer named would be better; and how the moon looks beside the mother ship.
 
 **The slow chaos run** (`./gradlew :client-core:slowTest --tests '*ShippedMissionChaosTest*'`, alone under `nice`, 5 min 11 s, on `45d320b8`) passes: no mission locked. Belägringen: after 60 s of chaos, 68 of 100 runs were over during the chaos (all on lives), and the script won 17 of the 32 it was handed (8 lost on lives, 7 at the station); before the moon the same run gave 64 over and 24 of 36 won (7 on lives, 5 at the station). After 5 s of chaos the script won all 40, as before.
+
+## Addendum, 2026-12-11, later: Klippan's texts say where the lee is (the W9 gate's levels review, round 2, N4)
+
+The levels review's second round (`scratchpad/w9-reports/banor-grind-runda-2.md`, on `w9` at `83bd8af0`, not in the repository) flew lee pilots landed round the moon's far side. Landed due south, 30° east of south and 60° east of south, the turrets took nothing. Landed 30° west of south they took 43, and 60° west of south 278. The texts said "landa på dess södra sida" (land on its south side), which promises the south-west face too.
+
+**What was done.** The two texts now name the part of the moon the measurements show to shelter, and no more:
+- the briefing: "landa rakt söder eller sydost om den, så skyms du för tornen fast de är nära";
+- the level's description: "ett skepp landat rakt söder eller sydost om den är inom styrbordstornens räckhåll men skyms av månen".
+
+"Sydost" (45° east of south) lies inside what the reviewer measured as safe (up to 60° east of south), so the text is true with a margin. The text after a lost ship ("eller i lä bakom Klippan") names no side and is unchanged. The moon, the level and the mission's rules are unchanged.
+
+**Test.** `BelagringenTest.aShipLandedInTheLeeOfTheMoon…` now also lands 45° east of the far side, south-east of the moon at (2 676, 1 634). A turret was within reach there for 63.1 s summed over the turrets, and its fire took 0. Due south, as before: 51.2 s, 0. The test also asks that the briefing and the level's description say "rakt söder eller sydost om", and not "södra sida". It was run before the texts changed: the landing south-east passed and the text check failed.
+
+**What only a person can judge.** Whether a player finds that part of the moon and lands there, and whether the lee is any use while the goals lie ahead, to port and astern (the review's questions, unchanged).

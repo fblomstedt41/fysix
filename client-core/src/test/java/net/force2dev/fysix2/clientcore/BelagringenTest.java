@@ -341,6 +341,19 @@ class BelagringenTest {
    */
   private static Held hold(
       net.force2dev.fysix2.clientcore.internal.GameData data, boolean land, double x, double y) {
+    return hold(data, land, 0, x, y);
+  }
+
+  /**
+   * As {@link #hold(net.force2dev.fysix2.clientcore.internal.GameData, boolean, double, double)},
+   * landed that many radians toward the east of the moon's side away from the path.
+   */
+  private static Held hold(
+      net.force2dev.fysix2.clientcore.internal.GameData data,
+      boolean land,
+      double east,
+      double x,
+      double y) {
     MissionRun.Match match = new MissionRun.Match(data, FILE);
     LevelDef level = MissionRun.level(FILE);
     WeaponDef spreader = MissionRun.weapon("spreader");
@@ -375,7 +388,7 @@ class BelagringenTest {
             return;
           }
           if (land) {
-            there[0] = flight.land(moon.id(), away);
+            there[0] = flight.land(moon.id(), away + east);
           } else {
             flight.flyTo(x, y, 250, 0);
             there[0] = Math.hypot(flight.ship().x() - x, flight.ship().y() - y) < 20;
@@ -414,6 +427,22 @@ class BelagringenTest {
     assertFalse(Double.isNaN(landed.seconds()), "it landed: " + landed.told());
     assertTrue(landed.exposed() > 20, "within the turrets' reach: " + landed.told());
     assertEquals(0, landed.hurt(), "in the lee: " + landed.told());
+    // The W9 gate's levels review, round 2, N4 (docs/adr/0091, addendum 2026-12-11, later): the
+    // texts said "its south side", but landed 30 degrees west of south the turrets took 43, and
+    // 60 degrees west 278. They now say due south or south-east of it, as far as the lee goes, and
+    // landed south-east it is a lee too.
+    LevelDef level = MissionRun.level(FILE);
+    assertTrue(
+        level.bodies().get(0).y() < level.paths().get(0).points().get(0).y(),
+        "the moon lies south of Härskaren's path");
+    Held southEast = hold(MissionRun.shipped(), true, Math.PI / 4, 0, 0);
+    assertFalse(Double.isNaN(southEast.seconds()), "it landed: " + southEast.told());
+    assertTrue(southEast.exposed() > 20, "within the turrets' reach: " + southEast.told());
+    assertEquals(0, southEast.hurt(), "in the lee, south-east: " + southEast.told());
+    for (String said : List.of(MissionRun.mission(FILE).briefing(), level.description())) {
+      assertTrue(said.contains("rakt söder eller sydost om"), said);
+      assertFalse(said.contains("södra sida"), said);
+    }
     String path = MissionRun.mission(FILE).level();
     String text = new String(MissionRun.bytes(path), java.nio.charset.StandardCharsets.UTF_8);
     String bare = text.replaceFirst("(?s)\"bodies\" : \\[ \\{.*?\\} \\],", "\"bodies\" : [ ],");

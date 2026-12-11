@@ -29,7 +29,7 @@
     "y" : 0.0
   },
   "deadlyWalls" : false,
-  "description" : "Uppdraget Belägringens bana: moderskeppet Härskaren går längs fältets mitt mot stationen i öster, tätt förbi månen Klippan söder om sin väg. Gravitationen är ett skydd: Klippan står så nära Härskarens väg att ett skepp på dess södra sida är inom styrbordstornens räckhåll men skyms av månen, och ett torn skjuter inte genom en kropp. Månens svaga drag håller ett landat skepp kvar där.",
+  "description" : "Uppdraget Belägringens bana: moderskeppet Härskaren går längs fältets mitt mot stationen i öster, tätt förbi månen Klippan söder om sin väg. Gravitationen är ett skydd: Klippan står så nära Härskarens väg att ett skepp landat rakt söder eller sydost om den är inom styrbordstornens räckhåll men skyms av månen, och ett torn skjuter inte genom en kropp. Månens svaga drag håller ett landat skepp kvar där.",
   "builder" : "Fysix",
   "edge" : "wall",
   "drag" : 0.0,
