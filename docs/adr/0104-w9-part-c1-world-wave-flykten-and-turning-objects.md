@@ -408,3 +408,135 @@ The warning was "Starta nu! Full gas tätt förbi Novans norra flank, sedan öst
 - Does a fast run, whose ship is out of the picture for 1.5 s in open space, feel any less in control?
 - Is the shorter warning clear enough without "Full gas"?
 - Whether the flash, the sound and the short slowdown add to it, I cannot see or hear.
+
+## Addendum 2026-12-11, latest: a heap at rest stops turning (the W9 gate's flight-lab review, round 1, B1)
+
+The W9 gate's flight-lab review (`docs/waves/W9/flyglabb.md`, B1) found that stones and asteroids lying still in a heap two or more deep keep turning for ever. In its flat bins of 40 stones, 20 to 34 turned while none moved 0.5 e, the worst 15.5 rad a minute; on a planet, asteroids that had not moved 0.02 e in ten minutes turned up to about 380° a minute.
+
+### The cause
+
+The reviewer's reading holds, with one addition.
+
+- **The gate.** In a heap the weight of the stones above makes every contact jitter: the speeds of the stones swing by several e/s from one step to the next, though they go nowhere. So most contacts between objects close faster than the gate of `LooseCollisions.collide` (2 · g / 120 a step). They get the friction of `rub`, which turns the jitter into spin, and never reach the still rule, `rest`.
+- **The addition: the floor too.** The bottom row's contacts with the floor or the planet are pressed by the same weight, so `Mover` does not find them resting, and its still rule (`Mover.bounce`, "still") does not hold either. The friction of `Mover.slideAndTurn` then turns the bottom stones by the jitter of their speed along the floor. In my first trials, after the stones touching only stones were stopped, it was the bottom row and the stones against the side walls that still turned.
+- **Even the gated contacts.** Two in three of the contacts below the gate slide along each other at 1 e/s or more by their speeds, which is too fast for `rest`.
+
+Measured in a settled bin of 40 stones under gravity 80 (seed 2 below), over 10 s after two minutes: 62 % of 54 734 contacts between objects were above the gate, and 64 % of 17 340 contacts with a wall were not resting. In those 10 s no stone moved 0.1 e.
+
+So a rule that reads the speeds of one step can seldom tell a stone at rest in a heap. I did not run the review's first suggestion, the still rule for every contact by its slide alone: in the count above only one contact in four slid slower than 1 e/s. I tried these, each on the bins and planet heaps below:
+
+- the still rule judged by where two that met had moved in the step, instead of their speeds; and the same for walls and bodies, with the step's turn undone;
+- no bounce for contacts below the gate, or for contacts already closed when the step began;
+- speeds taken out where the separation pushes two apart.
+
+Each left stones turning in most of the bins under gravity 50 and 80: 6 to 40 of 40 in each, up to tens of radians a minute. The last two did not quiet the jitter either: it comes from settling one contact at a time, once a step, not from the bounce.
+
+### What was done: an object is judged by its drift
+
+Each loose object now has a **drift** (`FreeBodies.driftX`, `driftY`): how far it moved in each step, smoothed over half a second (`LooseCollisions.DRIFT_TIME`, 0.5 s; each step adds 1/60 of the new value). The movement is measured against the body nearest the object within that body's reach, so a stone on a moon in orbit drifts as the moon does not; where no body reaches, it is measured against the level. Over a few steps the jitter cancels: a stone that goes nowhere has a drift of a small fraction of an e/s, while the speed of one step may be 10 e/s.
+
+At the end of each step, after the impacts and the separation (`LooseCollisions.settle`), an object that touched anything in the step and whose drift is under `Mover.REPORT_SPEED` (1 e/s, the speed of the other still rules) is at rest. "Anything" means a wall, a body, a ship or another object. An object at rest:
+
+- stops turning: its spin is 0;
+- does not turn in the step: its angle is put back to what it was before it moved.
+
+The second part matters for the bottom row. The floor's friction gives such a stone a spin during its move, and it turns by that spin in the same step. With only the spin stopped at the end of the step, the bottom row of a planet heap still turned, one asteroid by 7.8 rad a minute.
+
+Like the other still rules, this only takes spin away, so it adds no energy. Nothing else changes:
+
+- The two still rules of a contact (`rest`, `Mover`'s "still"), the gate and the friction stay as they were.
+- An object that touches nothing keeps its spin, in open space or in a resisting medium (the review's N3 is unchanged).
+- An anchored object has no drift.
+- `Mission`'s move of an object to a place, at rest, sets its drift to 0.
+
+**Why 0.5 s, and why in the code.** With 1/16 of the new value each step (about 0.07 s), the heaps still turned. With 0.5 s none of the eight heaps below turned. With 1 s, two stones in one settled bin turned 0.9 rad in a minute, and the lag was twice as long. The cost of the lag is that a stone at rest that is struck starts to turn a few steps late: one set moving at 30 e/s passes 1 e/s of drift in its third step, and one at 3 e/s after about 0.2 s. `DRIFT_TIME` is a constant of the contact rules, like `Mover.RESTING_FACTOR` and `REPORT_SPEED`, not a value of play. So it is in the code, not in `tuning.json`.
+
+**A moving moon.** I checked the frame only on a single layer of ten stones on a moon in orbit at 42 e/s. They lie still and do not turn, before the change and after it. I did not build a heap two deep on a moving body, since walls cannot ride a body.
+
+### Test
+
+`TurningObjectsTest.aHeapManyStonesDeepComesToRestInTurningAsInPlace` (FX_R04.25, in `quick`). It uses three heaps:
+
+- two bins 200 e wide, with 40 stones of radius 8 to 12 dropped in rows of seven, under gravity 35 and 80;
+- 30 shaped asteroids of radius 8 to 13 in a notch between two walls on top of a planet (radius 300, surface gravity 80).
+
+The stones lie four to six deep. Each heap settles two minutes and is watched half a minute. Then:
+
+- three quarters of the heap moves less than 0.1 e (all of each does);
+- every object that moves less than 0.1 e turns less than 0.01 rad;
+- the heap is more than two of its largest stones high.
+
+The seeds (`Props`; a failure names its seed) are ones whose heaps have settled by two minutes. Without the change the test fails on its first heap (seed 5, gravity 35): the stones of the bottom row turned up to 0.39 rad in the half minute, and those above them too.
+
+### Before and after
+
+The judge's probes are scratch programs not in the repository, so I built my own of the same kinds (a scratch test, run on this build and on the build before it, and not committed):
+
+- bins 200 e wide with walls 1 200 e high, the heap five or six deep;
+- the planet heap of the test above, three or four deep.
+
+Each settled, then was watched one minute. "Turning" counts objects that moved less than 0.5 e in that minute and turned more than 0.01 rad, as the review counted.
+
+| Heap | Before: still, turning, worst | After: still, turning, worst |
+|---|---|---|
+| Bin, g 50, seed 5, after 5 min | 40, 38, 44.6 rad | 40, 0, 0 |
+| Bin, g 80, seed 2, after 5 min | 40, 40, 33.9 rad | 40, 0, 0 |
+| Bin, g 80, seed 6, after 5 min | 40, 36, 30.5 rad | 40, 0, 0 |
+| Bin, g 35, seed 1, after 5 min | 40, 39, 4.3 rad | 40, 0, 0 |
+| Planet, seed 1, after 3 min / 10 min | 30, 23, 1.48 rad / 30, 23, 1.48 rad | 30, 0, 0 / 30, 0, 0 |
+| Planet, seed 2, after 3 min / 10 min | 30, 21, 9.42 rad / 30, 20, 9.39 rad | 30, 0, 0 / 30, 0, 0 |
+
+**A wider sweep:** 24 bins (g 35, 50 and 80, seeds 1 to 8) and 8 planet heaps (seeds 1 to 8), each watched minute by minute for six minutes. Before the change:
+
+- in the last minute, every heap that lay all still had 21 or more objects turning;
+- the worst stone turned 155 rad in the minute.
+
+After the change, in the last minute:
+
+- 18 of the 24 bins and 7 of the 8 planet heaps lay all still. In none of those bins did a stone turn. In two of those planet heaps one asteroid each turned, 0.011 and 0.12 rad.
+- In the heaps that were still sliding, stones that moved less than 0.5 e could turn: up to 14 of 40, at most 3.5 rad. A stone carried along by a slide turns with it.
+
+**Coming to rest in place** is about the same before and after. The heaps are chaotic, so any change to them sends each heap a different way.
+
+| In the last minute of six | Before | After |
+|---|---|---|
+| Bins lying all still | 20 of 24 | 18 of 24 |
+| Planet heaps lying all still | 5 of 8 | 7 of 8 |
+| Stone-minutes lying still, bins | 873 of 960 | 848 of 960 |
+| Stone-minutes lying still, planet heaps | 224 of 240 | 239 of 240 |
+
+In both builds a few heaps still slide or throw out a stone after five minutes. The fastest stone in a sliding bin reached 162 e/s after the change, against 50 e/s at most before it. I cannot tell whether that is the change or chance. The drift only takes spin away, but a heap without spin settles differently. The judge may want to look at it.
+
+**What it does not do:** a stone that still hops on top of a heap that has not settled (it moves a tenth of an e in half a minute) can pick up a little turn whenever its drift passes 1 e/s. In the gravity 80 bin of seed 6, the top stone turned 0.17 rad in the half minute after three minutes. After five minutes it lay still and did not turn.
+
+### The reference sums
+
+The drift is state, and it is summed once it is not 0 (`FreeBodies.hash`). A world in which no loose object ever moves sums as before.
+
+| Sum | Before | After |
+|---|---|---|
+| `DeterminismTest` | `0x3dc6b311882869e2` | `0xd6ecf9de551e44a8` |
+| `MatchDeterminismTest` | `0x4ba26170f03cd841` | `0x4ba26170f03cd841` (unchanged) |
+| Replay v1 sample's end, `replay/v1/flight.replay` | `af15a76ba4d009e6` | `dd92c0fad2e95663` |
+| The lab's flight after 120 s | `0x2b919ad11f9020d8` | `0x1e14f245d0ef8b0a` |
+
+**Why three moved and one did not.** Their scripts have loose objects that move, so a drift appears in the sum. The duel of `MatchDeterminismTest` has no loose object that moves.
+
+**No course moved.** With the drift left out of the sum (a change made for the check and put back), all four gave the values before:
+
+- `DeterminismTest` and `MatchDeterminismTest` passed with their old values;
+- `ReplayTest` passed against the old `end` line (15 tests);
+- `./gradlew labb` summed its flight to `0x2b919ad11f9020d8`.
+
+None of the scripts has an object lying at rest and turning, so the rule finds nothing to stop. The replay sample's `end` line is recorded again, as before.
+
+`./gradlew labb` gives 98 of 98 requirements and 6 of 6 guide values. Its measurements are the same, line for line, as with the drift left out of the sum. The only differences are the sum and the machine's step times; the pendulum still gives 6.925 s.
+
+### A correction: the review's N1 was not "2 of 451"
+
+The addendum "a stone at rest on stones stops turning" (2026-12-11) counted the remaining turning as "2 of 451" still stones and called it the review's N1. That held only for one-layer bins of 24 stones. In heaps two or more deep it was most of the stones: 20 to 34 of 40 in the judge's bins, and 36 to 40 of 40 in mine (above). That addendum's tests heaped two or three stones, too few to see it. The text above stands as written; this corrects it.
+
+### What only a person can judge
+
+- Whether a heap that has come to rest looks at rest: asteroids are drawn turned, so a turning one was visible.
+- Whether a stone that is struck and starts to turn a few steps late looks right.

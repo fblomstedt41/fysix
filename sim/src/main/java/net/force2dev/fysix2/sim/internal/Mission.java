@@ -1387,6 +1387,8 @@ final class Mission {
     free.vx[f] = 0;
     free.vy[f] = 0;
     free.spin[f] = 0;
+    free.driftX[f] = 0;
+    free.driftY[f] = 0;
   }
 
   private String text(String id) {

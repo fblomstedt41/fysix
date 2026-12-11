@@ -106,9 +106,12 @@ class DeterminismTest {
    * value before, 0xf4e9a937045e0a77, with the shadow and the turning on: the script turns nothing
    * and sets off no wave (0104). Recorded again after the part's reviews, when the tuning values
    * gained the grace of a wave's shadow and the most spin; with those five left out it is the same
-   * value before, 0xf4e9a937045e0a77 (0104, addendum).
+   * value before, 0xf4e9a937045e0a77 (0104, addendum). Recorded again when a loose object gained
+   * its drift, which the sum covers once the object has moved; with the drift left out of the sum
+   * it is the value before, 0x3dc6b311882869e2: the script's stones turn nothing (0104, addendum "a
+   * heap at rest stops turning").
    */
-  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0x3dc6b311882869e2L;
+  static final long REFERENCE_HASH_AFTER_ONE_MINUTE = 0xd6ecf9de551e44a8L;
 
   @Test
   @Krav("FX_R04.03")

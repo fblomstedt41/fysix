@@ -20,6 +20,13 @@ final class LooseCollisions {
   /** Rounds of pushing apart what still overlaps after the impacts. */
   private static final int SEPARATION_PASSES = 4;
 
+  /**
+   * The time over which a loose object's drift is smoothed, in seconds: long beside the jitter of a
+   * heap's contacts, which turns about from one step to the next, and short enough that a stone set
+   * rolling turns within a few steps (docs/adr/0104, addendum "a heap at rest stops turning").
+   */
+  private static final double DRIFT_TIME = 0.5;
+
   private final Ships ships;
   private final FreeBodies free;
   private final Walls walls;
@@ -34,6 +41,12 @@ final class LooseCollisions {
   private final double[] startX = new double[SimConstants.MAX_FREE_BODIES];
 
   private final double[] startY = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** How far each loose object had turned before it moved in the step. */
+  private final double[] startAngle = new double[SimConstants.MAX_FREE_BODIES];
+
+  /** Whether each loose object touched a wall, a body, a ship or another object in the step. */
+  private final boolean[] touching = new boolean[SimConstants.MAX_FREE_BODIES];
 
   /** The damage each loose object takes in the step, given once all impacts are known. */
   private final double[] objectDamage = new double[SimConstants.MAX_FREE_BODIES];
@@ -70,8 +83,15 @@ final class LooseCollisions {
     for (int f = 0; f < free.count; f++) {
       startX[f] = free.x[f];
       startY[f] = free.y[f];
+      startAngle[f] = free.angle[f];
+      touching[f] = false;
       knocks[f] = 0;
     }
+  }
+
+  /** Notes that a loose object touched a wall or a body as it moved. */
+  void touched(int f) {
+    touching[f] = true;
   }
 
   /** Notes the damage a loose object took knocking against a wall or a body as it moved. */
@@ -117,6 +137,7 @@ final class LooseCollisions {
         break;
       }
     }
+    settle();
     if (knocked) {
       // A cargo's knocks against walls and bodies are hurt with its impacts, in one pass, so that
       // an object that breaks and is replaced by the last one takes no other's damage
@@ -255,6 +276,10 @@ final class LooseCollisions {
             : -(1 + tuning.shipRestitution) * closing / (1 / ma + 1 / mb);
     velocity(a, vx(a) + impulse / ma * nx, vy(a) + impulse / ma * ny);
     velocity(b, vx(b) - impulse / mb * nx, vy(b) - impulse / mb * ny);
+    if (!ship(a)) {
+      touching[a - ships.count] = true;
+    }
+    touching[b - ships.count] = true;
     if (-closing > Mover.RESTING_FACTOR * DT * StrictMath.max(pullOn(a), pullOn(b))) {
       // Things that lie on each other, pressed together by no more than gravity in a step, keep
       // the impact without friction, as before W9: a heap comes to rest (docs/adr/0104, the
@@ -347,6 +372,61 @@ final class LooseCollisions {
     }
     stop(a);
     stop(b);
+  }
+
+  /**
+   * A heap at rest stops turning (FX_R04.25; docs/adr/0104, addendum "a heap at rest stops
+   * turning"). In a heap two or more deep the weight of the stones above makes every contact
+   * jitter: speeds of several e/s, which turn about from step to step, though nothing goes
+   * anywhere. The still rules of a contact read the speeds of one step ({@link #rest}, and Mover's
+   * for walls and bodies), so they seldom hold there, and the friction of the jitter turns the
+   * stones for ever. Here an object is judged by where it has gone instead: its drift, how far it
+   * moved in each step, against the body nearest it within that body's reach (or the level, when
+   * there is none), smoothed over {@link #DRIFT_TIME}. Over a few steps the jitter cancels, so the
+   * drift of an object that goes nowhere is small. An object that touched something in the step and
+   * whose drift is under {@code Mover.REPORT_SPEED}, the still rules' speed, is at rest: it stops
+   * turning, and does not turn in the step. Like the other still rules it only takes spin away.
+   */
+  private void settle() {
+    double share = DT / DRIFT_TIME;
+    for (int f = 0; f < free.count; f++) {
+      if (free.anchored[f]) {
+        continue;
+      }
+      double sx = free.x[f] - startX[f];
+      double sy = free.y[f] - startY[f];
+      int frame = frame(free.x[f], free.y[f]);
+      if (frame != Mover.NONE) {
+        sx -= bodies.vx[frame] * DT;
+        sy -= bodies.vy[frame] * DT;
+      }
+      free.driftX[f] += (sx / DT - free.driftX[f]) * share;
+      free.driftY[f] += (sy / DT - free.driftY[f]) * share;
+      double drift =
+          StrictMath.sqrt(free.driftX[f] * free.driftX[f] + free.driftY[f] * free.driftY[f]);
+      if (touching[f] && drift < Mover.REPORT_SPEED && inverseInertia(f + ships.count) > 0) {
+        free.spin[f] = 0;
+        free.angle[f] = startAngle[f];
+      }
+    }
+  }
+
+  /**
+   * The body whose surface lies nearest a point, of those whose reach it is within, or {@code
+   * Mover.NONE}: what a loose object there lies on or falls toward, and moves with when it is at
+   * rest, as a stone on a moon in orbit does.
+   */
+  private int frame(double px, double py) {
+    int nearest = Mover.NONE;
+    double best = Double.POSITIVE_INFINITY;
+    for (int i = 0; i < bodies.count; i++) {
+      double d = distance(px, py, bodies.nextX[i], bodies.nextY[i]);
+      if (d < bodies.defs[i].range() && d - bodies.defs[i].radius() < best) {
+        best = d - bodies.defs[i].radius();
+        nearest = i;
+      }
+    }
+    return nearest;
   }
 
   /** Stops one turning, when it is a loose object that can turn. */

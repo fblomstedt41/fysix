@@ -35,6 +35,16 @@ final class FreeBodies {
 
   final double[] spin = new double[SimConstants.MAX_FREE_BODIES];
 
+  /**
+   * Each object's drift: how fast it has moved against the body nearest it within that body's reach
+   * (or the level, when there is none), smoothed over the last half second or so, in e/s. It tells
+   * an object at rest in a heap, whose speed jitters from step to step though it goes nowhere
+   * (docs/adr/0104, addendum "a heap at rest stops turning"; {@link LooseCollisions}).
+   */
+  final double[] driftX = new double[SimConstants.MAX_FREE_BODIES];
+
+  final double[] driftY = new double[SimConstants.MAX_FREE_BODIES];
+
   /** Whether each object was left inside a body at the end of the latest step. */
   final boolean[] crushed = new boolean[SimConstants.MAX_FREE_BODIES];
 
@@ -125,6 +135,8 @@ final class FreeBodies {
     vy[count] = def.velocityY();
     angle[count] = 0;
     spin[count] = 0;
+    driftX[count] = 0;
+    driftY[count] = 0;
     crushed[count] = false;
     hull[count] = def.hull();
     waved[count] = 0;
@@ -345,6 +357,8 @@ final class FreeBodies {
     vy[i] = vy[count];
     angle[i] = angle[count];
     spin[i] = spin[count];
+    driftX[i] = driftX[count];
+    driftY[i] = driftY[count];
     crushed[i] = crushed[count];
     hull[i] = hull[count];
     waved[i] = waved[count];
@@ -429,6 +443,12 @@ final class FreeBodies {
         // nothing turns sums as it did.
         h = StateHash.mix(h, Double.doubleToLongBits(angle[i]));
         h = StateHash.mix(h, Double.doubleToLongBits(spin[i]));
+      }
+      if (driftX[i] != 0 || driftY[i] != 0) {
+        // Only an object that has moved adds these, so that a world in which nothing moves sums as
+        // it did (docs/adr/0104, addendum "a heap at rest stops turning").
+        h = StateHash.mix(h, Double.doubleToLongBits(driftX[i]));
+        h = StateHash.mix(h, Double.doubleToLongBits(driftY[i]));
       }
       if (kind[i] == FreeBodyState.Kind.LOOSE && anchored[i]) {
         // Only an anchored stone adds it (FX_R07.15), so that a world of stones sums as it did.
