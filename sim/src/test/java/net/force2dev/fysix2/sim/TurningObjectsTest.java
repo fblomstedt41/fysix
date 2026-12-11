@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.SplittableRandom;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
@@ -15,6 +16,7 @@ import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.testkit.Krav;
 import net.force2dev.fysix2.testkit.Props;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -323,6 +325,25 @@ class TurningObjectsTest {
    * dropped into it in rows of seven: once settled they lie five or six deep.
    */
   private static LevelDef bin(SplittableRandom random, double g) {
+    return binOf(random, g).build();
+  }
+
+  /**
+   * The bin of {@link #bin}, under gravity 80, with a moon of radius 100 going round above it at 60
+   * e/s, 1 400 to 3 400 e from it, one turn in 105 s. Its reach is {@code reach}: 4 000 e covers
+   * the bin all the way round, while 2 000 e covers it only while the moon passes low, 36 s of each
+   * turn. The pull is too weak to stir the heap: with surface gravity 60 it is at most 0.3 e/s². It
+   * starts at {@code phase} degrees; at 150 it comes into reach at 2 min 4 s and leaves at 2 min 36
+   * s.
+   */
+  private static LevelDef binUnderAMoon(
+      SplittableRandom random, double gravity, double reach, double phase) {
+    return binOf(random, 80)
+        .orbiting("moon", 100, gravity, reach, 10_000, 2500, 1000, 2 * Math.PI * 1000 / 60, phase)
+        .build();
+  }
+
+  private static TestWorlds.Builder binOf(SplittableRandom random, double g) {
     TestWorlds.Builder level =
         TestWorlds.level(20_000, 4000)
             .uniformGravity(0, -g)
@@ -342,7 +363,7 @@ class TurningObjectsTest {
           radius,
           radius * radius / 20);
     }
-    return level.build();
+    return level;
   }
 
   /**
@@ -384,12 +405,37 @@ class TurningObjectsTest {
     return level.build();
   }
 
+  /** What a heap did while watched; see {@link #watch}. */
+  private record Watched(
+      int count, int still, double height, double fastest, String fastestId, String turning) {
+
+    /**
+     * Most of the heap lay still, and no stone in it went faster than 20 e/s: a heap whose wedged
+     * stones store speed they do not move by (R2-N1 of round 2) is not at rest.
+     */
+    boolean atRest() {
+      return still >= count * 3 / 4 && fastest < 20;
+    }
+
+    String told() {
+      return String.format(
+          Locale.ROOT,
+          "%d of %d lie still, the fastest %s at %.1f e/s, %.0f e high;%s",
+          still,
+          count,
+          fastestId,
+          fastest,
+          height,
+          turning);
+    }
+  }
+
   /**
-   * Lets a heap settle, then watches it: every object that does not move 0.1 e while watched must
-   * not turn 0.01 rad either, and most of the heap must lie that still. Fails with the figures. (A
+   * Lets a heap settle, then watches it: counts the objects that do not move 0.1 e while watched,
+   * names those of them that turn 0.01 rad or more, and keeps the fastest speed of any object. (A
    * stone that creeps a few tenths of an e as the heap settles rolls, and may turn.)
    */
-  private static void restsInTurningAsInPlace(LevelDef level, int settle, int watch) {
+  private static Watched watch(LevelDef level, int settle, int watch) {
     Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
     TestWorlds.coast(sim, settle);
     int n = sim.view().freeBodyCount();
@@ -402,7 +448,19 @@ class TurningObjectsTest {
       y[i] = f.y();
       a[i] = f.angle();
     }
-    TestWorlds.coast(sim, watch);
+    double fastest = 0;
+    String fastestId = "";
+    for (int t = 0; t < watch; t++) {
+      TestWorlds.step(sim);
+      for (int i = 0; i < n; i++) {
+        FreeBodyState f = sim.view().freeBody(i);
+        double speed = Math.hypot(f.velocityX(), f.velocityY());
+        if (speed > fastest) {
+          fastest = speed;
+          fastestId = f.id();
+        }
+      }
+    }
     int still = 0;
     double low = Double.POSITIVE_INFINITY;
     double high = Double.NEGATIVE_INFINITY;
@@ -418,17 +476,30 @@ class TurningObjectsTest {
         if (turned >= 0.01) {
           turning.append(
               String.format(
+                  Locale.ROOT,
                   " %s at %.1f, %.1f moved %.3f e and turned %.3f rad;",
-                  f.id(), f.x(), f.y(), moved, turned));
+                  f.id(),
+                  f.x(),
+                  f.y(),
+                  moved,
+                  turned));
         }
       }
     }
-    String told = still + " of " + n + " lie still;" + turning;
+    return new Watched(n, still, high - low, fastest, fastestId, turning.toString());
+  }
+
+  /**
+   * Lets a heap settle and watches it ({@link #watch}): no object that lies still may turn, and
+   * most of the heap must lie still. Fails with the figures.
+   */
+  private static void restsInTurningAsInPlace(LevelDef level, int settle, int watch) {
+    Watched heap = watch(level, settle, watch);
     // The heap is three or more deep: its top lies more than two of its largest stones above its
     // bottom.
-    assertTrue(high - low > 2 * 26, "a heap " + (high - low) + " e high: " + told);
-    assertTrue(still >= n * 3 / 4, told);
-    assertTrue(turning.length() == 0, told);
+    assertTrue(heap.height() > 2 * 26, "a heap: " + heap.told());
+    assertTrue(heap.still() >= heap.count() * 3 / 4, heap.told());
+    assertTrue(heap.turning().isEmpty(), heap.told());
   }
 
   @Test
@@ -438,13 +509,68 @@ class TurningObjectsTest {
     // turning"): in a bin of forty stones, 20 to 34 lay still and turned, up to 15.5 rad a
     // minute, and on a planet asteroids lying three deep turned up to a full turn a minute. The
     // weight of the stones above makes every contact jitter, so the still rules of a contact
-    // seldom held. Bins under gravity 35 and 80 and asteroids on a planet, each settled two
-    // minutes and watched half a minute. The seeds are ones whose heap has settled by then. A heap
-    // that has not may still turn a little where a stone hops: in the bin under gravity 80 of seed
-    // 6 the top stone still hops after three minutes, going 0.14 e in half a minute, and turns
-    // 0.17 rad; after five minutes it lies still and does not turn.
-    Props.forAll(1, 5, random -> restsInTurningAsInPlace(bin(random, 35), 120 * 120, 120 * 30));
-    Props.forAll(1, 5, random -> restsInTurningAsInPlace(bin(random, 80), 120 * 120, 120 * 30));
-    Props.forAll(1, 2, random -> restsInTurningAsInPlace(planetHeap(random), 120 * 120, 120 * 30));
+    // seldom held. Round 2, R2-B1 (addendum "a heap near a moving moon"): a heap on walls inside
+    // the reach of a moon in orbit turned as before, its drift measured against the moon. Here a
+    // bin under a moon whose reach covers it, a bin that a moon passes over, coming into reach 4 s
+    // into the watched minute and leaving it 32 s later, and asteroids on a planet: each settled
+    // two minutes and watched one.
+    // The seeds are ones whose heap has settled by then; the slow test below takes every seed of
+    // a range.
+    Props.forAll(
+        1,
+        5,
+        random -> restsInTurningAsInPlace(binUnderAMoon(random, 1, 4000, 0), 120 * 120, 120 * 60));
+    Props.forAll(
+        1,
+        8,
+        random ->
+            restsInTurningAsInPlace(binUnderAMoon(random, 1, 2000, 150), 120 * 120, 120 * 60));
+    Props.forAll(1, 2, random -> restsInTurningAsInPlace(planetHeap(random), 120 * 120, 120 * 60));
+  }
+
+  @Test
+  @Tag("slow")
+  @Krav("FX_R04.25")
+  void deepHeapsOfEverySeedInARangeThatComeToRestDoNotTurn() {
+    // Round 2, R2-N4: the test above picks its seeds. Here eight seeds of each kind of heap, none
+    // picked, each settled two minutes and watched one. A heap is at rest when three quarters of
+    // it lie still and no stone in it goes faster than 20 e/s. The bound is read off this range:
+    // the fastest heap at rest in which no still stone turns reaches 19.8 e/s; in the bin under
+    // g 80 of seed 6 two stones store 22 to 25 e/s every second without moving (R2-N1), and a
+    // stone on top turns 0.08 rad in two seconds of it. In every heap at rest, no stone that lies
+    // still may turn; and at least two heaps of each kind must be at rest, so that the test cannot
+    // pass by finding none.
+    List<String> kinds = List.of("bin g35", "bin g80", "moon over", "moon passing", "planet");
+    StringBuilder told = new StringBuilder();
+    StringBuilder turning = new StringBuilder();
+    StringBuilder few = new StringBuilder();
+    for (String kind : kinds) {
+      int atRest = 0;
+      for (long seed = 1; seed <= 8; seed++) {
+        SplittableRandom random = new SplittableRandom(seed);
+        LevelDef level =
+            switch (kind) {
+              case "bin g35" -> bin(random, 35);
+              case "bin g80" -> bin(random, 80);
+              case "moon over" -> binUnderAMoon(random, 1, 4000, 0);
+              case "moon passing" -> binUnderAMoon(random, 1, 2000, 150);
+              default -> planetHeap(random);
+            };
+        Watched heap = watch(level, 120 * 120, 120 * 60);
+        String line = kind + ", seed " + seed + ": " + heap.told();
+        told.append('\n').append(line);
+        if (heap.atRest()) {
+          atRest++;
+          if (!heap.turning().isEmpty()) {
+            turning.append('\n').append(line);
+          }
+        }
+      }
+      if (atRest < 2) {
+        few.append('\n').append(kind).append(": ").append(atRest).append(" of 8 at rest");
+      }
+    }
+    assertTrue(turning.length() == 0, "still stones turn in heaps at rest:" + turning + told);
+    assertTrue(few.length() == 0, "too few heaps at rest:" + few + told);
   }
 }
