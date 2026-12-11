@@ -262,8 +262,8 @@ final class Waves {
 
   /**
    * How much of a wave's push reaches a point: all of it in the open, the tuning's share behind a
-   * wall or a body, seen from the wave's centre (FX_R14.06). The bodies are where they are now; a
-   * body the centre lies inside does not count.
+   * wall or a body, seen from the wave's centre (FX_R14.06). The bodies are where they stood when
+   * the wave started; a body the wave started inside does not count.
    */
   private double shade(int w, double px, double py) {
     if (tuning.waveShadowShare >= 1) {
