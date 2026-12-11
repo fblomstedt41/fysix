@@ -309,3 +309,45 @@ FX_R13.12 stays `pågår`, and `grindrapport.md` says that a signature there doe
 ## Addendum, 2026-12-11: which profiles format is frozen (the gate's architecture review, N2)
 
 The paragraph "Profiles format 2" says "The profile file is not frozen (`0098`)". That cites the wrong note and says too little: profiles format 1, and records format 1, were frozen at the W5 gate (`0064`), and this part followed the procedure for a frozen format (a version 2, a migration from version 1 and W5's version 1 sample kept). What is not frozen is version 2 of each. `granssnitt.md`'s `RecordsDef` and `ProfilesDef` rows now say so. Nothing in the code changes.
+
+## Addendum, 2026-12-11: the ghost per profile (the customer's answer 3 in `0107`)
+
+The customer answered on 2026-12-11 that the ghost of the best lap is to be kept per profile, "so each player races their own best lap" (`0107`, answer 3, word for word there). This step changes `format.api` within records format 2 (`RecordsDef.ghosts`, a new record `RecordsDef.Ghost`; `RecordsDef.Entry` loses `ghost`).
+
+**What it replaces.** The paragraph "The player's own" above says the ghost is "of the best time set on this computer under those rules, by whichever person set it", and that "Profiles could have their own later; the builder did not add that". Both sentences are withdrawn. So are "Stored with the best time" and the line "a new best time keeps the fastest person's lap" under Tests, as far as they say the ghost is kept with the best time.
+
+### What is kept, and where
+
+- **The best times stay the computer's** (FX_R09.05): one per level, mode and rule set, whoever set it. The question was about the ghost only.
+- **The ghosts are kept beside them, one per profile** and per level, mode and rule set: `RecordsDef.Ghost(profile, level, mode, rules, seconds, lap)` in the list `ghosts` of `rekord.json`.
+  - After a race, each person who finished offers their lap to their own profile's ghost. It is kept when it is faster than the profile's best lap there, or when the profile has none. It need not be a best time: a slower player keeps their own best lap.
+  - A bot keeps nothing, as before.
+- **A person without a profile** (a guest seat) is the builder's choice: the guests share one ghost, under the profile name "" (empty). That keeps the game as it was for a player who never makes a profile. A profile cannot be named "", so the two never mix.
+- **Shown per player.** When a race starts with the setting on, each person's slot is shown their own profile's ghost: `Ghost.show(slot, lap)`. It is drawn at the slot's own colour and class (`GameView.addGhost`). Two people with profiles each see their own ghost; both ghosts are drawn in every pane, each in its player's colour. The guests' shared ghost is shown once, in the colour of the first guest.
+- **A profile removed** keeps its ghosts in the file. A new profile of the same name races them. The builder left this as it is.
+
+### Within records format 2, not a version 3
+
+Records format 2 came with W9 and is not frozen (the addendum above on which profiles format is frozen, and `0098`, which freezes what W8's gate froze). W9 keeps one version per format for the wave, as with settings 3 (this note's architecture-review addendum, D1) and level 9 (`0101`). So the change is made within version 2:
+
+- `RecordsV1ToV2` now gives a version 1 file an empty `ghosts`, and refuses a version 1 file that names `ghosts`.
+- A version 2 file written by a W9 build before this change, with a `ghost` in a best time, is refused: the field is unknown. The game sets the file aside and starts without best times, and says so (FX_R19.10). Only W9 builds before the gate wrote such files; no version 2 file has been handed to anyone with a release.
+- `format/src/test/resources/records/v2/rekord.json` is the new version 2 sample: two best times, Ada's ghost and a guest's ghost. The version 1 sample is W5's, unchanged.
+
+### Tests
+
+- `GhostTest.eachProfileRacesTheGhostOfItsOwnBestLap` (`client-core`, FX_R09.06), from the menu with two profiles:
+  - Ada races at once and finishes.
+  - Bo waits 2 s at the start, then races the same way, slower.
+  - The best time is Ada's, one entry.
+  - In Bo's next race, standing still for 1.5 s, his ghost stands on his ship (within 3 px). In Ada's next race, her ghost is more than 10 px ahead of hers.
+  - Before the change it failed: Bo was shown Ada's ghost, 193 px ahead.
+- `BestTimesTest.eachProfileKeepsTheGhostOfItsOwnBestLapAndASlowerOneLeavesIt` (FX_R09.06): one race of Ada, Bo, a guest and a bot keeps three ghosts, each its own, and none for the bot. The best time is Bo's. The file keeps them. A slower lap leaves a profile's ghost, and a faster lap that is no best time replaces it.
+- `GhostFormatTest` (FX_R09.06, FX_R11.14, FX_R19.10): the version 2 sample read and written back; a version 1 file has no ghosts, and one naming them is refused; a lap going back in time, a ghost without a profile and one without a time are refused, each named; a best time carrying a `ghost`, as written before this change, is refused.
+- `GhostTest`'s other tests and the render probe's `game-ghost.png` read their ghosts from the new list, as a guest's.
+
+**Fault planted:** every slot's profile given as "" in `GameFlow.slotProfiles`. It is caught by `eachProfileRacesTheGhostOfItsOwnBestLap` ("Bo races his own lap, which waited", 193 px).
+
+### Status
+
+FX_R09.06 stays `klar`. With the customer's reading, "det egna bästa varvet" is the profile's own, and the tests show it kept, stored, shown and drawn per profile. Whether a ghost is ever taken for a ship is still the play test's.

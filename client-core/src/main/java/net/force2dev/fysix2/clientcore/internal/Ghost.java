@@ -14,15 +14,15 @@ import net.force2dev.fysix2.sim.api.WorldView;
 
 /**
  * The ghost of the best lap in a race (FX_R09.06, docs/adr/0106): each ship's lap kept as where it
- * was every so often from the start, and the best lap's ghost drawn where that ship was at the same
- * moment of the race, faint, in the player's colour. Only the picture has it; the simulation never
- * sees a ghost.
+ * was every so often from the start, and for each player the ghost of their own best lap (docs/adr
+ * /0107) drawn where that ship was at the same moment of the race, faint, in the player's colour.
+ * Only the picture has it; the simulation never sees a ghost.
  */
 public final class Ghost {
 
   private final List<List<RecordsDef.Sample>> laps = new ArrayList<>();
   private final List<Boolean> done = new ArrayList<>();
-  private List<RecordsDef.Sample> shown = List.of();
+  private final List<List<RecordsDef.Sample>> shown = new ArrayList<>();
 
   /**
    * No lap yet, and no ghost shown.
@@ -33,6 +33,7 @@ public final class Ghost {
     for (int slot = 0; slot < slots; slot++) {
       laps.add(new ArrayList<>());
       done.add(false);
+      shown.add(List.of());
     }
   }
 
@@ -71,12 +72,13 @@ public final class Ghost {
   }
 
   /**
-   * Shows a lap as the ghost: the best time's, as the records keep it.
+   * Shows a lap as a slot's ghost: its player's best lap, as the records keep it.
    *
+   * @param slot the slot whose player races it, in whose colour it is drawn
    * @param lap the lap's moments; empty for no ghost
    */
-  public void show(List<RecordsDef.Sample> lap) {
-    shown = List.copyOf(lap);
+  public void show(int slot, List<RecordsDef.Sample> lap) {
+    shown.set(slot, List.copyOf(lap));
   }
 
   /**
@@ -110,10 +112,11 @@ public final class Ghost {
   }
 
   /**
-   * Draws the ghost at a moment of the race: the ship's outline, as large as it is drawn in play,
-   * faint and steady, in the player's colour, without the player's mark, so that it is not taken
-   * for a ship that is there.
+   * Draws a slot's ghost at a moment of the race: the ship's outline, as large as it is drawn in
+   * play, faint and steady, in the player's colour, without the player's mark, so that it is not
+   * taken for a ship that is there.
    *
+   * @param slot the slot whose ghost it is
    * @param t seconds of the race
    * @param shape the outline of the class the ghost flew
    * @param colour the player's colour
@@ -124,6 +127,7 @@ public final class Ghost {
    * @param out receives the outline
    */
   void draw(
+      int slot,
       double t,
       ShipDef shape,
       Palette colour,
@@ -132,7 +136,7 @@ public final class Ghost {
       int width,
       int height,
       DrawList out) {
-    double[] where = at(shown, t);
+    double[] where = at(shown.get(slot), t);
     if (where == null) {
       return;
     }

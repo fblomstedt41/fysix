@@ -75,7 +75,7 @@ Part E (`docs/adr/0106`) leaves these questions to W9's human check and play tes
   - Are the players still told apart by colour and mark when they wear them?
   - Are the thresholds in `assets/data/looks.json` fair: 3, 6 and 12 stars; 1500, 3000 and 6000 points of aerobatics?
 - **Still without a test: FX_R13.12 stays `pågår` whatever is signed here.** No test plays a match in which a profile's player flies stunts and then finds the points in the profile's file (`GameFlow.keepProfileStats`). A person can only fly a stunt by hand. A signature on the questions above does not make FX_R13.12 `klar`; a test of that link does.
-- **FX_R09.06, a question for the customer:** the ghost is of the best time set on this computer under the level's rules, by whichever person set it (records belong to the player's directory, not to a profile). If "det egna bästa varvet" means one ghost per profile, the requirement is only partly met. Please answer at the gate.
+- **FX_R09.06, answered by the customer on 2026-12-11** ("Per profile (Recommended)"; `docs/adr/0107`, answer 3): the ghost of the best lap is now kept and shown per profile, each player racing their own; the people without a profile share one. The best times stay the computer's. Built and tested in `docs/adr/0106`'s addendum of 2026-12-11; FX_R09.06 stays `klar`.
 - **Not requirements, but for the play test:**
   - Is the ghost of the best lap (`ghost.strength` 0.3) ever taken for a ship?
   - Is the cut between one pane and two (`camera.joinShare` 0.8) too abrupt?

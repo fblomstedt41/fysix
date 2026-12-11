@@ -118,7 +118,7 @@ class GhostTest {
     // The same race flown again, the same way, with the first one's ghost: the ghost is on the
     // ship all the way.
     GameViewTest.Duel again = race();
-    again.view.ghost().show(lap);
+    again.view.ghost().show(0, lap);
     for (int f = 0; f < 140; f++) {
       again.frames(1);
       GamePane pane = again.view.panes(again.sim.view(), 0, W, H).get(0);
@@ -161,7 +161,9 @@ class GhostTest {
     String saved =
         "{ \"formatVersion\": 2, \"records\": [ { \"level\": \"levels/runt-planeten.json\","
             + " \"mode\": \"race\", \"rules\": \"modern\", \"changedRules\": false,"
-            + " \"seconds\": 99.5, \"ghost\": [ { \"t\": 0, \"x\": 1100, \"y\": 2700, \"heading\":"
+            + " \"seconds\": 99.5 } ], \"ghosts\": [ { \"profile\": \"\", \"level\":"
+            + " \"levels/runt-planeten.json\", \"mode\": \"race\", \"rules\": \"modern\","
+            + " \"seconds\": 99.5, \"lap\": [ { \"t\": 0, \"x\": 1100, \"y\": 2700, \"heading\":"
             + " 0 }, { \"t\": 100, \"x\": 1100, \"y\": 2700, \"heading\": 0 } ] } ] }";
     for (boolean shown : List.of(true, false)) {
       MemoryHome home = new MemoryHome();
@@ -258,6 +260,94 @@ class GhostTest {
     return game;
   }
 
+  /** Starts a race on the straight level from the menu, player 1 alone, seated as a profile. */
+  private static GameSessionTest.Game raceAs(MemoryHome home, String profile) {
+    GameSessionTest.Game game =
+        new GameSessionTest.Game(
+            java.util.Map.of("levels/runt-planeten.json", straightRace()),
+            InputMapperTest.shipped(),
+            System.getLogger("test"),
+            home);
+    game.press("Enter");
+    game.select("Läge");
+    game.press("Right");
+    game.selectNth("Spelare 1", 1);
+    for (int i = 0; i < 6 && !game.value("Spelare 1").equals(profile); i++) {
+      game.press("Right");
+    }
+    assertEquals(profile, game.value("Spelare 1"));
+    game.selectNth("Spelare 2", 1);
+    for (int i = 0; i < 4 && !game.value("Spelare 2").equals("ingen"); i++) {
+      game.press("Right");
+    }
+    assertEquals("ingen", game.value("Spelare 2"));
+    game.select("Starta");
+    game.press("Enter");
+    return game;
+  }
+
+  /** How far ahead of the ship, along x on the screen, the ghost is drawn; NaN when none is. */
+  private static float ghostAhead(GameSessionTest.Game game) {
+    for (GamePane pane : game.session.panes(W, H)) {
+      float[] ghost = outline(pane, Palette.MINT, 0.3f);
+      float[] ship = outline(pane, Palette.MINT, 1f);
+      if (ghost != null && ship != null) {
+        return ghost[0] - ship[0];
+      }
+    }
+    return Float.NaN;
+  }
+
+  @Test
+  @Krav("FX_R09.06")
+  void eachProfileRacesTheGhostOfItsOwnBestLap() {
+    // The customer's answer of 2026-12-11 (docs/adr/0107, answer 3): one ghost per profile.
+    MemoryHome home = new MemoryHome();
+    List<net.force2dev.fysix2.format.api.ProfilesDef.Profile> profiles = new ArrayList<>();
+    for (String name : List.of("Ada", "Bo")) {
+      profiles.add(
+          new net.force2dev.fysix2.format.api.ProfilesDef.Profile(
+              name,
+              "green",
+              InputMapperTest.shipped().players().get(0),
+              net.force2dev.fysix2.format.api.ProfilesDef.Stats.NONE));
+    }
+    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+    Formats.writeProfiles(
+        new net.force2dev.fysix2.format.api.ProfilesDef(FormatVersion.PROFILES, profiles), out);
+    home.files.put("profiler.json", out.toByteArray());
+    // Ada flies at once; Bo waits two seconds at the start, then flies the same way, slower.
+    for (String name : List.of("Ada", "Bo")) {
+      GameSessionTest.Game game = raceAs(home, name);
+      for (int f = 0; f < (name.equals("Bo") ? 120 : 0); f++) {
+        game.session.frame(1.0 / 60);
+      }
+      game.session.input().keyDown("Up");
+      game.playUntilResults(30);
+      game.session.input().keyUp("Up");
+    }
+    // The best time is still the computer's: Ada's.
+    RecordsDef records =
+        Formats.readRecords(
+            new java.io.ByteArrayInputStream(home.files.get("rekord.json")), "rekord.json");
+    assertEquals(1, records.records().size());
+    // Each next race, standing still at the start for a second and a half, shows its profile's
+    // own lap: Bo's ghost still waits where he does, Ada's has left.
+    for (String name : List.of("Bo", "Ada")) {
+      GameSessionTest.Game game = raceAs(home, name);
+      for (int f = 0; f < 90; f++) {
+        game.session.frame(1.0 / 60);
+      }
+      float ahead = ghostAhead(game);
+      assertTrue(!Float.isNaN(ahead), name + "'s race shows a ghost");
+      if (name.equals("Bo")) {
+        assertEquals(0, ahead, 3, "Bo races his own lap, which waited");
+      } else {
+        assertTrue(ahead > 10, "Ada races her own lap, which left at once: " + ahead);
+      }
+    }
+  }
+
   @Test
   @Krav("FX_R09.06")
   void aPersonsFinishedLapIsKeptAsTheBestTimesGhostAndShownInTheNextRace() {
@@ -269,12 +359,13 @@ class GhostTest {
     first.session.input().keyUp("Up");
     byte[] records = home.files.get("rekord.json");
     assertTrue(records != null, "the best time is written");
-    RecordsDef.Entry best =
+    RecordsDef.Ghost best =
         Formats.readRecords(new java.io.ByteArrayInputStream(records), "rekord.json")
-            .records()
+            .ghosts()
             .get(0);
-    assertTrue(best.ghost().size() >= 5, "the lap is kept with it: " + best.ghost().size());
-    RecordsDef.Sample start = best.ghost().get(0);
+    assertEquals("", best.profile(), "a person without a profile");
+    assertTrue(best.lap().size() >= 5, "the lap is kept: " + best.lap().size());
+    RecordsDef.Sample start = best.lap().get(0);
     assertEquals(1000, start.x(), 5, "from the start point");
     // The next race shows it, faint in player 1's colour.
     GameSessionTest.Game next = raceAlone(home);

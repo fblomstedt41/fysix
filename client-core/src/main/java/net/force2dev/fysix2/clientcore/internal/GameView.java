@@ -531,25 +531,27 @@ public final class GameView {
   }
 
   /**
-   * Draws the best lap's ghost where its ship was at this moment of the race, faint, in the colour
-   * of the first player who is a person, on the level and under everything that flies (FX_R09.06,
-   * docs/adr/0106).
+   * Draws each person's ghost, of their own best lap, where its ship was at this moment of the
+   * race, faint, in that player's colour, on the level and under everything that flies (FX_R09.06,
+   * docs/adr/0106, 0107).
    */
   private void addGhost(
       WorldView view, double alpha, CameraState camera, int width, int height, DrawList out) {
-    int person = bots.indexOf(false);
-    if (person < 0) {
-      return;
+    for (int slot = 0; slot < bots.size(); slot++) {
+      if (bots.get(slot)) {
+        continue;
+      }
+      ghost.draw(
+          slot,
+          (view.tick() + alpha) * SimConstants.TICK_SECONDS,
+          classOf(slot),
+          GameScene.colour(looks, slot),
+          (float) tuning.ghostStrength(),
+          camera,
+          width,
+          height,
+          out);
     }
-    ghost.draw(
-        (view.tick() + alpha) * SimConstants.TICK_SECONDS,
-        classOf(person),
-        GameScene.colour(looks, person),
-        (float) tuning.ghostStrength(),
-        camera,
-        width,
-        height,
-        out);
   }
 
   /**
