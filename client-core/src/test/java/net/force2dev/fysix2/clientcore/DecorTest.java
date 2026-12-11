@@ -12,6 +12,7 @@ import net.force2dev.fysix2.clientcore.internal.DecorMarks;
 import net.force2dev.fysix2.format.api.DecorDef;
 import net.force2dev.fysix2.format.api.LevelDef;
 import net.force2dev.fysix2.format.api.Point;
+import net.force2dev.fysix2.format.api.SettingsDef;
 import net.force2dev.fysix2.format.api.SpawnDef;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.PlayerInput;
@@ -219,6 +220,83 @@ class DecorTest {
     }
     assertTrue(
         with.view().ship(0).y() > 10_200, "flew up through both: " + with.view().ship(0).y());
+  }
+
+  @Test
+  @Krav({"FX_R07.03.18", "FX_R07.11"})
+  void inAMatchDecorMovesAgainstTheFieldAsTheCameraMovesBehindSlowerAndInFrontFaster() {
+    // Two matches alike but for where the player starts, 300 e apart along x, so that the camera
+    // looks at two places of the field. A wall's corner moves across the pane as the field does;
+    // the nebula behind it at 0.4 of that, the girder in front at 1.3 times it.
+    float[][] here = marksInAMatch(10_000);
+    float[][] there = marksInAMatch(10_300);
+    float field = there[0][0] - here[0][0];
+    assertTrue(field < -100, "the field moves against the camera: " + field);
+    assertEquals(0.4 * field, there[1][0] - here[1][0], 0.5, "the nebula behind");
+    assertEquals(1.3 * field, there[2][0] - here[2][0], 0.5, "the girder in front");
+    for (int mark = 0; mark < 3; mark++) {
+      assertEquals(here[mark][1], there[mark][1], 0.5, "the camera moved along x only");
+    }
+  }
+
+  /** A wall's corner, the nebula's first point and the girder's, in the pane of a match. */
+  private static float[][] marksInAMatch(double startX) {
+    LevelDef plain = open(List.of());
+    WallDef marker =
+        new WallDef(
+            "märke",
+            List.of(new Point(9_900, 9_900), new Point(9_950, 9_900), new Point(9_950, 9_950)));
+    LevelDef level =
+        ClientFixtures.withDecor(
+            new LevelDef(
+                plain.formatVersion(),
+                plain.name(),
+                plain.width(),
+                plain.height(),
+                List.of(marker),
+                List.of(),
+                List.of(),
+                List.of(new SpawnDef(startX, 10_000, 90)),
+                new Point(0, 0),
+                false),
+            List.of(NEBULA, GIRDER));
+    // Without the automatic zoom, so that the two cameras look at the same scale.
+    SettingsDef s = InputMapperTest.shipped();
+    SettingsDef fixedScale =
+        new SettingsDef(
+            s.formatVersion(),
+            s.players(),
+            s.volumeAll(),
+            s.volumeEffects(),
+            s.volumeMusic(),
+            s.volumeInterface(),
+            s.fullscreen(),
+            s.vsync(),
+            s.effects(),
+            s.predictedPath(),
+            false,
+            s.zoom(),
+            s.splitScreen(),
+            s.language(),
+            s.textScale());
+    GameViewTest.Duel duel = new GameViewTest.Duel(level, "modern", 1, fixedScale);
+    duel.frames(1);
+    float[] corner = null;
+    float[] nebula = null;
+    float[] girder = null;
+    for (DrawList.Shape shape : duel.view.panes(duel.sim.view(), 0, W, H).get(0).scene().shapes()) {
+      if (shape instanceof DrawList.Polyline line && line.colour() == Palette.SOLID) {
+        if (line.size() == 3 && line.strength() == 1f) {
+          corner = new float[] {line.x(0), line.y(0)};
+        } else if (line.strength() == 0.2f) {
+          girder = new float[] {line.x(0), line.y(0)};
+        }
+      } else if (shape instanceof DrawList.Polyline line && line.strength() == 0.25f) {
+        nebula = new float[] {line.x(0), line.y(0)};
+      }
+    }
+    assertTrue(corner != null && nebula != null && girder != null, "all three are drawn");
+    return new float[][] {corner, nebula, girder};
   }
 
   @Test
