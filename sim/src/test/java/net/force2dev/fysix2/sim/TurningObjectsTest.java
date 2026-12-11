@@ -3,14 +3,18 @@ package net.force2dev.fysix2.sim;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.SplittableRandom;
 import net.force2dev.fysix2.format.api.FreeBodyDef;
 import net.force2dev.fysix2.format.api.LevelDef;
+import net.force2dev.fysix2.format.api.Point;
 import net.force2dev.fysix2.format.api.WallDef;
 import net.force2dev.fysix2.sim.api.FreeBodyState;
 import net.force2dev.fysix2.sim.api.Simulation;
 import net.force2dev.fysix2.sim.api.Simulations;
 import net.force2dev.fysix2.testkit.Krav;
+import net.force2dev.fysix2.testkit.Props;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -312,5 +316,135 @@ class TurningObjectsTest {
     assertTrue(after.velocityY() > 0, "it bounced: " + after);
     assertEquals(400 - 0.1 * 300, after.velocityX(), 1e-6);
     assertEquals(-25, after.spin(), 1e-12, "30 rad/s held to the most");
+  }
+
+  /**
+   * A bin 200 e wide on a floor, under gravity {@code g}, with forty stones of radius 8 to 12
+   * dropped into it in rows of seven: once settled they lie five or six deep.
+   */
+  private static LevelDef bin(SplittableRandom random, double g) {
+    TestWorlds.Builder level =
+        TestWorlds.level(20_000, 4000)
+            .uniformGravity(0, -g)
+            .box("floor", 0, 0, 20_000, 40)
+            .box("left", 9860, 0, 9900, 1200)
+            .box("right", 10_100, 0, 10_140, 1200)
+            .spawn(500, 3500, 0);
+    for (int i = 0; i < 40; i++) {
+      double radius = 8 + 4 * random.nextDouble();
+      double x = 9913 + 26 * (i % 7) + random.nextDouble() * 2 - 1;
+      level.free(
+          "s" + i,
+          x,
+          60 + 28 * (i / 7),
+          random.nextDouble() * 10 - 5,
+          0,
+          radius,
+          radius * radius / 20);
+    }
+    return level.build();
+  }
+
+  /**
+   * Thirty shaped asteroids of radius 8 to 13 dropped into a notch 200 e wide, between two walls on
+   * top of a planet of radius 300 and surface gravity 80: once settled they lie three or four deep.
+   */
+  private static LevelDef planetHeap(SplittableRandom random) {
+    TestWorlds.Builder level =
+        TestWorlds.level(20_000, 20_000)
+            .spawn(500, 500, 0)
+            .body("planet", 10_000, 10_000, 300, 80, 4000)
+            .wall("left", 9880, 10_250, 9900, 10_250, 9900, 10_600, 9880, 10_600)
+            .wall("right", 10_100, 10_250, 10_120, 10_250, 10_120, 10_600, 10_100, 10_600);
+    for (int i = 0; i < 30; i++) {
+      double radius = 8 + 5 * random.nextDouble();
+      List<Point> shape = new ArrayList<>();
+      int corners = 5 + random.nextInt(3);
+      for (int j = 0; j < corners; j++) {
+        double a = 2 * Math.PI * j / corners;
+        double d = radius * (0.75 + 0.25 * random.nextDouble());
+        shape.add(
+            new Point(
+                Math.round(d * Math.cos(a) * 100) / 100.0,
+                Math.round(d * Math.sin(a) * 100) / 100.0));
+      }
+      double x = 9915 + 28 * (i % 7) + random.nextDouble() * 2 - 1;
+      level.free(
+          new FreeBodyDef(
+              "a" + i,
+              x,
+              10_330 + 28 * (i / 7),
+              random.nextDouble() * 6 - 3,
+              0,
+              radius,
+              radius * radius / 10,
+              40,
+              shape));
+    }
+    return level.build();
+  }
+
+  /**
+   * Lets a heap settle, then watches it: every object that does not move 0.1 e while watched must
+   * not turn 0.01 rad either, and most of the heap must lie that still. Fails with the figures. (A
+   * stone that creeps a few tenths of an e as the heap settles rolls, and may turn.)
+   */
+  private static void restsInTurningAsInPlace(LevelDef level, int settle, int watch) {
+    Simulation sim = Simulations.create(level, TestWorlds.tuning(), 1);
+    TestWorlds.coast(sim, settle);
+    int n = sim.view().freeBodyCount();
+    double[] x = new double[n];
+    double[] y = new double[n];
+    double[] a = new double[n];
+    for (int i = 0; i < n; i++) {
+      FreeBodyState f = sim.view().freeBody(i);
+      x[i] = f.x();
+      y[i] = f.y();
+      a[i] = f.angle();
+    }
+    TestWorlds.coast(sim, watch);
+    int still = 0;
+    double low = Double.POSITIVE_INFINITY;
+    double high = Double.NEGATIVE_INFINITY;
+    StringBuilder turning = new StringBuilder();
+    for (int i = 0; i < n; i++) {
+      FreeBodyState f = sim.view().freeBody(i);
+      low = Math.min(low, f.y());
+      high = Math.max(high, f.y());
+      double moved = Math.hypot(f.x() - x[i], f.y() - y[i]);
+      double turned = Math.abs(f.angle() - a[i]);
+      if (moved < 0.1) {
+        still++;
+        if (turned >= 0.01) {
+          turning.append(
+              String.format(
+                  " %s at %.1f, %.1f moved %.3f e and turned %.3f rad;",
+                  f.id(), f.x(), f.y(), moved, turned));
+        }
+      }
+    }
+    String told = still + " of " + n + " lie still;" + turning;
+    // The heap is three or more deep: its top lies more than two of its largest stones above its
+    // bottom.
+    assertTrue(high - low > 2 * 26, "a heap " + (high - low) + " e high: " + told);
+    assertTrue(still >= n * 3 / 4, told);
+    assertTrue(turning.length() == 0, told);
+  }
+
+  @Test
+  @Krav("FX_R04.25")
+  void aHeapManyStonesDeepComesToRestInTurningAsInPlace() {
+    // The W9 gate's flight-lab review, B1 (docs/adr/0104, addendum "a heap at rest stops
+    // turning"): in a bin of forty stones, 20 to 34 lay still and turned, up to 15.5 rad a
+    // minute, and on a planet asteroids lying three deep turned up to a full turn a minute. The
+    // weight of the stones above makes every contact jitter, so the still rules of a contact
+    // seldom held. Bins under gravity 35 and 80 and asteroids on a planet, each settled two
+    // minutes and watched half a minute. The seeds are ones whose heap has settled by then. A heap
+    // that has not may still turn a little where a stone hops: in the bin under gravity 80 of seed
+    // 6 the top stone still hops after three minutes, going 0.14 e in half a minute, and turns
+    // 0.17 rad; after five minutes it lies still and does not turn.
+    Props.forAll(1, 5, random -> restsInTurningAsInPlace(bin(random, 35), 120 * 120, 120 * 30));
+    Props.forAll(1, 5, random -> restsInTurningAsInPlace(bin(random, 80), 120 * 120, 120 * 30));
+    Props.forAll(1, 2, random -> restsInTurningAsInPlace(planetHeap(random), 120 * 120, 120 * 30));
   }
 }
