@@ -364,6 +364,7 @@ public final class World implements Simulation {
             rules,
             tuning);
     mission.seeMotherShips(motherShips);
+    combat.judgeWith(mission);
     this.abilities =
         new Abilities(ships, rules, tuning, LevelDef.FUEL_UNLIMITED.equals(level.fuel()));
     abilities.reachWith(walls, bodies, free, waves, combat);

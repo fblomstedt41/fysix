@@ -6,6 +6,7 @@ import static net.force2dev.fysix2.sim.MissionKit.mission;
 import static net.force2dev.fysix2.sim.MissionKit.on;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -339,5 +340,60 @@ class MissionMatchTest {
     Simulation sim = Simulations.create(duel);
     assertEquals(net.force2dev.fysix2.sim.api.MissionStatus.NONE, sim.view().mission());
     assertEquals(List.of(), sim.view().mission().goals());
+  }
+
+  /** A mission that sets off a world wave at the start and is won, or lost, at a time. */
+  private static Simulation endedAt(double seconds, boolean won) {
+    // A field of 8 000 by 4 000; the wave from (1 000, 2 000) reaches its far corner and hurts
+    // within a quarter of that, 1 820 e. The player's ship and a computer's ship stand 1 000 e
+    // from its centre, where it takes 180, more than a fighter's hull and shield.
+    LevelDef level =
+        TestWorlds.level(8000, 4000)
+            .modes(LevelDef.MODE_MISSION)
+            .spawn(2000, 2000, 90)
+            .enemy(MissionKit.enemy("raider", 1000, 3000, ""))
+            .build();
+    MissionDef mission =
+        mission()
+            .event(
+                on(
+                    "go",
+                    MissionKit.start(),
+                    new MissionDef.Action(
+                        MissionDef.Action.EXPLODE, "", "", "world", 1000, 2000, 20_000, 0)))
+            .event(on("won", MissionKit.every(seconds), MissionKit.end(won)))
+            .build();
+    return MissionKit.play(level, mission);
+  }
+
+  @Test
+  void aPlayersShipIsNotHurtOnceTheMissionIsWonButTheComputersShipsStillAre() {
+    // The W9 gate's levels review, D1: the world goes on after a mission's end while the game
+    // shows it, and the wave a mission had set off took a ship that had won (Flykten). Once the
+    // mission is won the players' ships are hurt no more; the computer's are, as before, and so is
+    // a player's when the mission was lost.
+    Simulation late = endedAt(3, true);
+    List<SimEvent> before = MissionKit.coast(late, 4 * 120);
+    assertTrue(late.view().mission().won());
+    assertTrue(
+        MissionKit.only(before, SimEvent.Destroyed.class).stream().anyMatch(d -> d.slot() == 0),
+        "won after the wave passed: the wave took the ship on its way");
+    Simulation early = endedAt(0.5, true);
+    List<SimEvent> after = MissionKit.coast(early, 4 * 120);
+    assertTrue(early.view().mission().won());
+    assertTrue(
+        MissionKit.only(after, SimEvent.Damaged.class).stream().noneMatch(d -> d.slot() == 0),
+        "won before the wave came: the ship is not hurt");
+    assertFalse(early.view().status(0).destroyed());
+    assertTrue(
+        MissionKit.only(after, SimEvent.Destroyed.class).stream().anyMatch(d -> d.slot() == 1),
+        "the computer's ship is taken as before");
+    // A lost mission spares nothing.
+    Simulation lost = endedAt(0.5, false);
+    List<SimEvent> afterLoss = MissionKit.coast(lost, 4 * 120);
+    assertFalse(lost.view().mission().won());
+    assertTrue(
+        MissionKit.only(afterLoss, SimEvent.Destroyed.class).stream().anyMatch(d -> d.slot() == 0),
+        "lost before the wave came: the wave takes the ship");
   }
 }

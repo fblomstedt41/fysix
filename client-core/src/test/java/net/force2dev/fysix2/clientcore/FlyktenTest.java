@@ -35,6 +35,9 @@ class FlyktenTest {
   /** When the star explodes, as the mission's file says: pinned by the tests below. */
   private static final double NOVA = 5.5;
 
+  /** The wait before a held run that still wins, late: the wave passes it just after the win. */
+  private static final double LATE_WIN = 2;
+
   /** The mission's world wave, as its file sets it off. */
   private static MissionDef.Action blast(MissionDef mission) {
     for (MissionDef.Event event : mission.events()) {
@@ -293,5 +296,55 @@ class FlyktenTest {
     assertTrue(mission.summaryWon().contains("tryckvåg"));
     assertEquals(0, script.match().mission().damage(), "clear of the heat: " + script.told());
     assertTrue(script.nearest() > 400 && script.nearest() < 700, script.told());
+  }
+
+  @Test
+  @Krav({"FX_R09.16", "FX_R14.20"})
+  void aShipThatHasWonIsWholeWhileTheEndIsShownThoughTheWavePassesIt() {
+    // The W9 gate's levels review, D1 (docs/adr/0104, addendum 2026-12-11): the game shows the
+    // world for two seconds after the end, and the wave, still deadly just past the edge, took 12
+    // of 28 rough wins in that time; the results then counted a loss and a crash. A late win,
+    // played from the menu, through the end and to the results: the front comes to the ship after
+    // the win, and throws it (its speed jumps), and the ship is whole.
+    LevelDef level = MissionRun.level(FILE);
+    BodyDef star = MissionScripts.body(level, "Novan");
+    boolean[] passed = {false};
+    boolean[] gone = {false};
+    double[] speed = {Double.NaN};
+    MissionRun.Result result =
+        MissionRun.fromMenu(
+            FILE,
+            held(LATE_WIN, new Point(star.x(), star.y() + 600)),
+            60,
+            session -> {
+              var view = session.view();
+              if (!view.mission().won()) {
+                return;
+              }
+              gone[0] |= view.status(0).destroyed();
+              double now = view.ship(0).speed();
+              for (int w = 0; w < view.waveCount(); w++) {
+                WaveState wave = view.wave(w);
+                double away = Math.hypot(view.ship(0).x() - wave.x(), view.ship(0).y() - wave.y());
+                passed[0] |= now > speed[0] + 100 && wave.radius() + 200 > away;
+              }
+              speed[0] = now;
+            });
+    assertTrue(result.won(), result.told());
+    assertFalse(gone[0], "the ship that had won was destroyed while the end was shown");
+    assertTrue(
+        passed[0], "the front came to the ship and threw it after the win: " + result.told());
+    String row =
+        result.lines().stream()
+            .filter(line -> line.startsWith("Spelare 1"))
+            .findFirst()
+            .orElseThrow();
+    // Spelare 1, then shots, hits, kills, losses and crashes.
+    java.util.regex.Matcher counted =
+        java.util.regex.Pattern.compile("Spelare 1\\s+\\d+\\s+\\d+\\s+\\d+\\s+(\\d+)\\s+(\\d+)\\s")
+            .matcher(row);
+    assertTrue(counted.find(), row);
+    assertEquals("0", counted.group(1), "no loss: " + row);
+    assertEquals("0", counted.group(2), "no crash: " + row);
   }
 }
